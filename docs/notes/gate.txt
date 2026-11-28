@@ -1,8 +1,8 @@
-# gate of Merge batch/HG1: uRGENT, ahead of all (Jerus, desk chat 2026-11-28: "did the inflation broke?", then "Yes, send it"): an empty shop starves a town and the screens say nothing. His new city (m84, 1,075 people, 0.9.219): Retail never stocks groceries from founding (cash 0.23, no supplier credit, an empty pantry, 32 farms), 97.5% hungry, the index never bases ("rate in ~37 mo" for ever), the rule reads 0% inflation, and the top bar says "Nothing needs you". The cause found and broken; hunger on the needs; the index bases without groceries on real outside prices, 0.9.221
+# gate of Merge batch/PW9-G: after ASH1 (its small grid step): wires ready with the power (0.9.209). A utility builds no more generation than its wires can carry, ordering the Substation (or ASH1's small unit) and lines with it; cause the 31 stations behind 10 MW as the red, 0.9.222
 # date: 2026-11-28
 # earth-2.bin: named
 # nightly: 2026-11-27 03:12 0.9.215 c71984995 4,000 months: OK in 578 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 1 standing miss(es), 0 first-night miss(es), 1 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-11-27-c71984995-Kh1HaGNd; SaveSlotCheck | the median due month, 25.4 ms, holds the clock at most CLOCK_MS (25 ms) | previous 22.3, tonight 25.8, budget 25 ms | attribution inconclusive: boundary did not confirm
-# suite: 252 harnesses run in 1373s: 237 passed, 15 failed
+# suite: 258 harnesses run in 1827s: 241 passed, 17 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -54,6 +54,11 @@ CarCheck | the fixture: one household's money buys a car at the price the draw i
 CarCheck | fixture: a month of cars all off a ship whose two roundings part: the cells' sum at cost / units against the ship's one product FAIL  66 cars, 1 step(s) of the import price; paid 57.618517858107566, the ship's product 56.430517858107560; 9.0 cars on the makers' shelves
 CarCheck | ...and the imports declared are what the households paid, not the ship's product: to the bit FAIL  declared 56.430517858107564, paid 57.618517858107566
 CarCheck | 3 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  27 Rod Mills, 6.6 minutes
+CopperRefiningCheck | 1 FAILED
+LongPlaytest | exit 1
+LongPlaytest | FAIL a building on the map moved                        2 time(s), months 1803-1807
 Village1900Check | exit 1
 Village1900Check | today's twin's homes ask a household alone under 1.5 times TARGET_RENT_BURDEN, the line the 1900 village's are over    FAIL  0.451
 Village1900Check | 1 FAILED

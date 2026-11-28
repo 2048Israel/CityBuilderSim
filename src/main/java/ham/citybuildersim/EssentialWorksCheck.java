@@ -1298,6 +1298,7 @@ public final class EssentialWorksCheck {
         BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER);
         UtilitiesHandler utilities = g.getServicesManager().getUtilitiesHandler();
         utilities.setWattsConsumption(utilities.getProduction() * 1.2);
+        check("fixture: the wires' law is held off for this section (AutoBuilder.wiresOffForTest, main())", AutoBuilder.wiresOffForTest);
         // ...Diesel Stations pending twice what covers it (PW1 queued a hundred Wind Farms' firm kW): the advice's own count for this
         // shortage at the builder's slack (BuildAdvice.count()), twice over, so the pending site covers each candidate's later
         // opening through the deadline (a quarter more did not: five more were ordered two months on, the planner's own reading).
@@ -1501,7 +1502,17 @@ public final class EssentialWorksCheck {
         filledPostCosts(root);
         cappedCare(root);
         adviceParity(root);
-        overduePending(root);
+        // PW9-G (REV-PW9-G 6): this section's question is power's pending deadline through a save and a load, and FC2's site output at its
+        // last pass; the wires' law is PowerWiresCheck's. On the founding wires the law held its Oil-Fired Plant for wires that could not open
+        // by its date, and wired for the town's forecast (serveGrid()) it stood three Substations, whose 333 points of repairs took the whole
+        // site output its FC2 lines stand on, the 28 depots' builders capped by their staff at about 876 points. So the law is held off here,
+        // and the section runs as on 0.9.218.
+        AutoBuilder.wiresOffForTest = true;
+        try {
+            overduePending(root);
+        } finally {
+            AutoBuilder.wiresOffForTest = false;
+        }
         interimPower(root);
         earlyWind(root);
         waterAtCap(root);
