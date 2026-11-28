@@ -125,3 +125,72 @@ No `SAVE_FORMAT` bump (the old-saves rule, `docs/contract.md`): an old save has 
 Gson leaves it null, so the shadow starts at the dial; its price index's array is `CORE_TAIL` short, so the
 core starts its ring at the load and the rule reads the headline for a year (`restore()` takes either length).
 Both are what the new game does on the same month; nothing reads wrongly.
+
+## Finding 4, measured again: the call was the rule's volatility
+
+The call is priced on a Ho-Lee tree at the volatility of the city's own short rate (`Game.rateVolatility()`: the
+standard deviation of the monthly changes of the `interestRate` history over `CallTree.VOL_MONTHS` (60), times
+√12, floored at `RATE_VOL_FLOOR`, 0.75 points). Ashbourne's last 60 months (m181-241): **4.70 points a year**
+(its dial's, 4.82). Its inflation replayed under the smoothed rule on the core (`target/ash/py/vol.py`, no
+feedback): **0.91 points a year**, the path 4.50, 4.50, 3.25, 3.25, 5.75, 8.25, 9.50, 10.50, 12.50, 14.00, 13.00%
+every six months where the dial ran 6.05, 5.79, 3.38, 2.65, 11.71, 22.38, 15.90, 9.53, 14.97, 17.82, 13.57%.
+
+The ten-year call on a new 30-year, priced by `CallTree.optionSpread()` on a fresh city's curve (fair 3.96%;
+Ashbourne's save is format 66 and this build reads 67 only, so its own curve could not be loaded; the scratch
+driver is `target/ash/drv/`):
+
+| volatility, a year | 0.75 (the floor) | 0.91 (smoothed) | 1.0 | 1.5 | 2.0 | 3.0 | 4.70 (Ashbourne's) |
+|---|---|---|---|---|---|---|---|
+| the call adds | 59 bp | 75 bp | 83 bp | 128 bp | 169 bp | 236 bp | 316 bp |
+
+At Ashbourne's volatility the tree gives 316 bp on this curve, the finding's 302 on its own; at the smoothed
+rule's, 75 bp. Kalotay's 25-50 bp is at 30-45 bp of normal volatility, under even the floor here, and the
+finding's "up to 1-2 points in very volatile years" is the 1.5-3 point row. So the tree prices in the real range once
+the rate moves as a real one does; the 302 bp was finding 7's jumps, and this batch mends it. What is left is
+the model's: Ho-Lee has no mean reversion, so a twenty-year yield at the call moves one for one with the
+short rate, where a real long yield moves less than the short rate (Hull-White's variance levels off); that
+leans the call dear, unmeasured here, but at a real bank's volatility the price is already in the real range. Not queued: the measured price is inside the real range.
+
+## The checks
+
+- `./batch-check.sh --fast`: green.
+- The harnesses that read the rule, one at a time (`-Dcbs.parallel=1`): CurrencyRegimeCheck, CurveCheck,
+  MonetaryCheck, ExpectationsCheck, DeskCheck, CurrencyCheck, GoldStandardCheck, PegAnchorCheck,
+  PolicyOpenCheck, CreditCrunchCheck, MoneyDatesCheck, ChartCheck, SaveFileCheck, ReadPathCheck, ReloadCheck,
+  HungerCheck, CentralBankPaceCheck, PassThroughCheck, GroceryCheck, HousingDoorCheck, OrderDoorCheck,
+  RateRuleCheck. Red, then mended or restated: CurrencyRegimeCheck (3, the dial asserted equal to the rule's
+  rate whole), CurveCheck (6, the same, and its fixture set the headline's year only), CurrencyCheck (2, main's
+  known HT1-H lines; its 45% year was on the headline's ring only, and now the dial reaches 67.50%); all three
+  green after. OrderDoorCheck: main's known red (gate.txt). CreditCrunchCheck: see the known-reds row.
+- `RateRuleCheck`: green, every section; its section 4 mix hand-over red with the mend removed (the dial at
+  6.75% where it stood at 5.00%).
+- CentralBankCheck, run directly: see below.
+
+### CreditCrunchCheck: the played city moved
+
+Section 4's city is played to m270 under the rule, so a smoothed rule on the core plays another city: main's
+known red there (HT1-H, "after the native household issue means the next slice still lacks mortgage
+capital") now passes, and the section's opening fixture, "the prior bank offer issues new shares in a listed
+bank at its native traded price", is red: in this m270 city the bank has no traded shares before the hand
+offer. Every assertion of the section after it passes. That is a fixture finding its condition in a played
+city, HT1-H's class, so it passes by name there (the known-reds row).
+
+## For the manual
+
+- **The central bank's rule smooths.** Handed the dial, the rule moves it in quarter points toward the rate it
+  wants, closing half the distance in about nine months, as real central banks do. A one-month jump in prices
+  moves the rate a step, not a point and a half, and there is no jump back a year later.
+- **The rule reads core inflation**: the price index less food (groceries, meals), energy (petrol, lamp oil,
+  home coal) and the city's fees. A harvest failure or a coal shock moves the rate less than a broad rise in
+  prices; a fee the player raises does not move it at all. The Policy tab shows core inflation beside the
+  headline, and the advice names it. In its first year (a new city, or a save from before this change) the rule
+  reads the headline.
+- **Under a band's mix**, the currency's part acts at once; only the inflation part is smoothed.
+- **"The rule disagrees with the dial"** shows only while the player holds the dial.
+
+## Left for Jerus
+
+- **D15 and the smoothing** (the ship file's pending row ASH2-A): `YieldCurve.DRIFT_MONTHS`, his, says the
+  market expects the dial's gap to the rule to close by a factor of e in 6 months; the rule now closes it in a
+  9-month half-life, an e-fold of 13. Moved to 13, the market would expect the bank it has; at 6 the curve's
+  front end expects the dial to reach the rule twice as fast as it does. Left at 6.
