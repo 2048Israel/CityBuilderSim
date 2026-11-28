@@ -1,8 +1,10 @@
 # PW9-G — wires ready with the power: notes
 
 **Resume here (2026-11-28):** the law 2043a414a + 61db49b7e; REV-PW9-G's seven P1s mended in c9168e6fe, 626bec463,
-5bc768cc8 and 9b39ee4a0 (the promise narrowed to power's own orders, re-dated with the wires), with PowerWiresCheck's
-sections; g4 measured on 5bc768cc8 (law on, off, the promise off), g5 on 9b39ee4a0 (narrowed). Next: REV-PW9-G's second look.
+5bc768cc8 and 9b39ee4a0 (the promise narrowed to power's own orders, re-dated with the wires); the second look's two
+in 02fb8cd33 (the promise as the carry relied on by each month, discharged; the frontier with no window, re-read after
+the later cuts), with PowerWiresCheck's sections; g4 measured on 5bc768cc8, g5 on 9b39ee4a0, g6 on 02fb8cd33 (law on,
+off, the promise off, with the economy's columns). Next: REV-PW9-G's third look.
 The measuring observer is `target/PW9-G-measure/observer.patch` (+ `PW9GMeasureCheck.java`), never committed:
 `git apply` it, run `-Dpw9g.main=true ... ./batch-check.sh PW9GMeasureCheck`, then `git checkout` it away.
 
@@ -85,14 +87,15 @@ already reach the wires' share, held whole with the WIRES line, and the next tem
   Substation (155) the loads past it, chosen by the advice's ranking as GRID already does. No plant is resized.
 - **Held figures:** no new writer. The nested step places through `place()`, so `buildStack` raises the AP1 scope's
   site stamp, HeldPosts (AP5) and the warrant (AP7) as it does for any order.
-- **Saves:** one new field, no format bump. `AutoBuilder.State.wiresDue` (the promise's months, REV-PW9-G 3) is written
-  by Gson with the rest of the builder's state; an old save has none and reads an empty set, which is what a city with
-  no plant waiting on its wires has. `Cut.WIRES`, `wiresAt` and `wiresStepped` live only inside one pass.
+- **Saves:** one new field, no format bump. `AutoBuilder.State.wiresPromised` (the promise, REV-PW9-G 3: each month's
+  carry relied on, {month, kW} pairs) is written by Gson with the rest of the builder's state; an old save has none and
+  reads an empty promise, which is what a city with no plant waiting on its wires has. A pair that is not two finite
+  numbers, or a kW not above 0, is dropped on reading. `Cut.WIRES`, `wiresAt` and `wiresStepped` live only inside one pass.
 - **A harness's door:** `AutoBuilder.wiresOffForTest` (static, never saved), so PowerWiresCheck runs one fixture with
   the law on and off, and EssentialWorksCheck's deadline section isolates power's deadline from it. It holds off the
   promise too (`wiresBind`). `wiresDue` is the builder's own state, not a held figure: nothing caches a reading of it.
 
-## REV-PW9-G's seven P1s and their mends (c9168e6fe, 626bec463, 5bc768cc8, 9b39ee4a0; PowerWiresCheck 3, 6-12)
+## REV-PW9-G's seven P1s and the second look's two, and their mends (c9168e6fe, 626bec463, 5bc768cc8, 9b39ee4a0, 02fb8cd33; PowerWiresCheck 3, 6-12)
 
 1. **Reoffer.** A funded POWER ask was placed by `reoffer()` straight to its count, past the wires. It now goes through
    `wiresCarry` before the crew guard, as the step's order does: the wires short of it are ordered first (GRID's
@@ -101,32 +104,58 @@ already reach the wires' share, held whole with the WIRES line, and the next tem
    ordered first, cut, held) is red with the reoffer block deleted (M7).
 2. **The frontier.** The law read the plan's binding date alone, so wires opening between the plant's commissioning
    and that date were credited at months they were not yet up. `Wires.dates(m)` now runs from the month m opens by
-   (`AutoBuilder.wait`) to the date, at most the year before it, as the plan's frontier runs (`WorksValue.frontier`).
+   (`AutoBuilder.wait`) to the date. It first stopped at the year before the date, as the plan's frontier runs
+   (`WorksValue.frontier`); the second look found that a count opening sooner than that, the card's own or the fewer
+   the wires, the builders or the money left, was never read in its first months, and the harness's oracle copied
+   the window. Both read from the count's own commissioning now, and the count is read again after the builders',
+   the payback's, the ground's and the money's cuts (`AutoBuilder.wiresFinal`, in the step and in `reoffer`; the
+   largest count no more than it the frontier allows, unit by unit down). Section 8's card x 7 opens in 15.0 months
+   of its date 28: the window gave 2 of 7, its own commissioning none (M8c). Section 8 (b): the counts the frontier
+   allows run in one piece from one unit in four towns (up to 0, 9, 11 and 0), so a later cut leaves a count it
+   allows whenever it allows the plant: the re-read changes nothing there (M8f: green), and is kept as the reading
+   the law states. Its cash town (the card x 22 opening in 28.2 months of its date 40, 2 of it in 15.0) places 0;
+   with the window, 2, cut DEBT (M8c).
    At each month the plants read that month's own peak block (`BuildAdvice.powerAheadAt`), and the wires that month's
    season (`BuildAdvice.gridInMonth`). Section 8, and 3(a)'s count now read by the harness's own frontier (9 of 19),
    are red with the date alone (M8: 11 of 19 in 3(a), 7 of 7 against 2 in 8). Section 8's town stands on its
    founding plants at the carry, so it asserts the plants offered past the carry before the wires open: 6,406
    kW-months under the law against 8,164 with it off.
 3. **The promise.** A wire date the law accepted was not kept against later orders. A placed plant now records the
-   first month it relies on the wires on site (`AutoBuilder.wiresDue`, saved in `State.wiresDue`), where the grid's
-   first unit, the plant on the crews, is read open by then. Until that month passes, the crew guard keeps it against
-   power's own later orders as it keeps a lacked measure's quoted first completion (`pendingDelay`): a power order,
-   short now or not, is held where it opens the grid's soonest first unit later and that unit then falls past the
-   earliest due: "Power waits to preserve the opening of the wires Power's plants were ordered with." The town's
+   carry it relies on the wires on site for, by each month it stands that the law binds it and the standing wires
+   fall short (`AutoBuilder.wiresPromised`, saved in `State.wiresPromised`): the carry of the units the queue reads open
+   then with it on the crews, no more than the load asked of the wires nor the plants' share of it, kept only where it
+   is more than the standing wires carry and the queue reads the wires carrying it by then (`Wires.relied`,
+   `promiseWires`). A month's carry no more than an earlier month's is dropped as kept by it. Until its month passes,
+   the crew guard keeps each against power's own later orders as it keeps a lacked measure's quoted first completion
+   (`pendingDelay`): a power order, short now or not, is held, or cut to the most that keeps every carry, where the
+   wires the queue reads carrying it by its month would not with the order on the crews, or, read short already, would
+   reach it later still: "Power waits to preserve the opening of the wires Power's plants were ordered with." A carry
+   the standing wires already have is discharged at the pass's start, its plant served. The town's
    other works are never held for it (the orchestrator's call on the second look): a street, care or school order is
    placed whole, and where it puts the wires past a due, the due moves to their new month (`AutoBuilder.redateWires`,
    read around every placement), the plants' generation waiting with its wires. FERC Order 2003-A's coupled milestones
    are the precedent: a generator waits for its interconnection, its commercial operation re-dated with the upgrade's
-   in-service date, and the region's other works do not wait for the generator. Section 9: a plant placed with due
-   +23 months; 2 more Steam that slow the unit from 21.2 to 22.4 months are placed; 3 more, the unit then read at 24.7
-   months and pushed to 25.3, are held, 0 of 3; the unit opens by its month; the due is gone the month after; a save
-   round trip keeps it. Its second town has General care at its line now in Walk-in Clinics, the reserve at its most
-   (50%), and 71 houses by hand on the crews, which leave the wires read open in the due's own month (26). The pass
-   places one clinic, whole, the wires then read open in month 28, and the due is 28. The town's power is served now
+   in-service date, and the region's other works do not wait for the generator. Section 9 (02fb8cd33): a plant x 7 placed relying
+   on 10.60 MW by month 26, 11.56 by 30 and 12.68 by 31; 2 more Steam that keep every carry are placed (the last
+   month's carry rises to 14.03 MW with them); 3 more, which leave one short, are held, 0 of 3; each carry stands by
+   its month (20 MW at month 31); none is kept past its month; a save round trip keeps them. Its second town has
+   General care at its line now in Walk-in Clinics, the reserve at its most (50%), and 71 houses by hand on the
+   crews, which leave the first carry read in its own month (26). The pass places one clinic, whole, the first carry
+   then read by month 28, and the promise moves to 28. The town's power is served now
    (plants stood): short now, its plants' quoted first completion held the clinic by the crew guard's own law (PW3's).
    Red with `wiresBind` false (M9), with only a unit read on time protected (M9b), in 3(b) with every promise
    recorded (M9c), with the promise binding every order but the grid's (M9n: the clinic held, 0 of 1) and with no
    re-date (M9r: the due stays at 26).
+   The second look: 9b39ee4a0's promise protected the grid's soonest unit alone, against the earliest due. A plant
+   relying on two units by its month could have the second put past it by later power, the first on time; and once
+   the first opened, the same due protected an unrelated next unit. Section 9 (b) (five units on order, the builders
+   tripled, the reserve at its most): the plant x 19 relies on 11.66 MW by month 18 and 19.18 MW by 19, two units;
+   power's next order, 15 wanted (10 allowed by the frontier), would put the second unit's carry to month 20 with the
+   first open by 12; it is cut to 7 by the builders, the most that keeps both. Red with the first month's carry alone
+   kept (M9a: 9 and 9 (b)). Section 9 (c): the standing wires carry the last promise at month 12, before its month 31;
+   the pass keeps nothing, and power's order that would slow the next unit on site past month 31 is placed, 3 of 3.
+   Red with no discharge (M9k: the three promises kept). Under the carry reading a discharged promise could hold
+   nothing anyway, since the standing carry meets it with any order; the discharge keeps the state a plant's own.
    - The first form (c9168e6fe) counted the units open by each due with and without the order. It protected nothing
      once the queue's own reading had the unit past it (both none), and section 9's first fixture placed a plant
      order that slowed it further. The second (626bec463) recorded every due: 3(b)'s two starved depots read the
@@ -153,24 +182,34 @@ already reach the wires' share, held whole with the WIRES line, and the next tem
 - ★ **The frontier reads each month's own season, not the window's.** The plan's window (the busiest month from the
   opening to the horizon) is the date's reading; a month before it is that month's dispatch. Rejected: the window at
   every month, which cut plants for a July peak in a March they would stand through.
-- ★ **The promise is the wires' first completion, kept as the crew guard keeps one.** One law for both: a unit read
-  late is held from opening later still, and a promise the queue reads broken when it is made is none.
+- ★ **The promise is the carry a plant relies on by each month, kept as the crew guard keeps a first completion.**
+  One law for both: a carry read late is held from coming later still, and a promise the queue reads broken when it
+  is made is none. Read as capacity, not as units (the second look): the wires a plant needs by a month are a carry,
+  and a later plant may take the crews of any unit but the ones whose carry the earlier plant counts on. The
+  precedent is the generator interconnection agreement: the capacity a generator is studied and contracted for is
+  its interconnection service, and the network upgrades it needs keep their in-service dates (FERC pro forma LGIA,
+  article 5.9.1, the reviewer's own).
+- ★ **The frontier has no window, and the count is read again after the later cuts.** The plan's frontier stops a
+  year before its date because the plan forecasts the date's own peak; the wires' law reads every month the plant
+  stands, so each count is read from its own commissioning. The re-read after the builders', the payback's, the
+  ground's and the money's cuts changes nothing in the towns measured, since the counts allowed run in one piece
+  from one unit (section 8 (b)): the plants and the wires share the crews, so fewer plants open their wires sooner
+  too. It is kept because the law is stated of the count ordered, not of the count the cut began from, and a grid
+  site the city's crews do not build (handed abroad whole, its opening its own) could part them.
 - ★ **The promise binds power's own later orders alone, short now or not** (the second look's call, as recommended
   after g4). A plant that put its predecessor's wires past their month would leave both behind them. A street, a care
   centre or a school does not wait for a generator; where it makes the wires late, the due moves with them. Re-dated
   rather than the plant's site held: the builder has no hold on a site's crews but the player's hand (the order, the
   rushes, the shells), and a plant that opens before its wires serves only what they carry, as a generator waits for
   its interconnection. Every order still waits, as before, for a service short now (the crew guard's own law).
-- **Left as it was: a due protects the grid's soonest unit on site.** Once the unit a plant relied on opens, a due
-  not yet passed protects the next one, so power's orders that slow it are held until the due's month, which the
-  re-date can carry to the wires' quoted opening. The crews' quote is slow in a small town: section 9's second town
-  opened its first unit before month 20 against month 28 quoted. Each due would need the unit it relied on; not
-  this batch's, and power's orders alone are bound.
+- **Mended in the second look: a due protected the grid's soonest unit on site.** 9b39ee4a0 kept it as left; the
+  second look made it a P1 (the next unit protected once the first opened, a second unit relied on not protected).
+  The carry reading and the discharge above mend both (sections 9 (b) and 9 (c)).
 - ★ **The abroad floor is the wires' reader's alone.** `WorksValue.openBy`, which the power plan and the plants'
   share read, is PW3's and unchanged: a plant site part abroad is read as the city's crews would build it. Changing
   it would move the power plan itself, which is not this batch's. Cancelled sites are dropped for both (`building()`).
 
-### After the mends (g4, 5bc768cc8 merged with main's CBK3; g5, 9b39ee4a0, the promise narrowed; the same observer, one tree)
+### After the mends (g4, 5bc768cc8 merged with main's CBK3; g5, 9b39ee4a0, the promise narrowed; g6, 02fb8cd33, the second look's; the same observer, one tree)
 
 Main's own figures below (g0) are a city CBK3 has since changed: on this tree the 1900 city leaves g0's at month 18
 (295 people against 294), before any power order. So the law is measured against itself held off (`-Dpw9g.off=true`,
@@ -195,6 +234,41 @@ false, measuring only).
   month 85 and stays level with it or above it to month 130 (7,345 against 7,307 at month 120). The gap opens in the
   last forty months, as the city grows fastest, as promise-off's does: a path, not power. Of the 556, 220 are the
   frontier's (promise off, 16,303), and 336 follow the three held passes, against 596 for the wide promise's 31 holds.
+- **g6 is g5, figure for figure.** On 02fb8cd33 (the promise as the carry relied on, discharged; the frontier with no
+  window, read again after the later cuts) the modern city ends at 15,967 with the law on, 16,303 with the promise
+  off and 16,523 with the law off, and the 1900 city at 23,446 with the law on and with the promise off, energy served
+  in full as before: the "narrowed" columns stand for it. The observer adds the economy's columns (`<label>-econ.csv`:
+  homes, jobs, the migrants' two draws, the builders' output, cash, the points on site by category), read below.
+- **Where the 556 go: homes, then the people and the jobs they bring. No energy was short.** The city's arrivals follow
+  the homes' draw (3,002 against a jobs' draw of 10,737 at month 150, law off), and that draw follows the homes
+  standing. With the law on against the promise off, household capacity is level to month 125 (8,912 against 8,898),
+  then 34 short at month 130, 98 at 140, 312 at 150 and 408 at 180. Arrivals are 10 to 30 a month fewer from month
+  145 (124 against 144 at 150, 121 against 151 at 155), and the jobs follow the people (8,689 against 8,883 at 180).
+  Energy is served in full in every month of all three runs, and no job waited on power.
+- **Why fewer homes: power's points on the builders' one queue.** The landlords order to the shortage (the jobs
+  standing and on site, times 2.25, against the homes standing and on site). What rations them is the price of a
+  point: each home is priced on the months of work ahead of it on the builders' queue (`BuildersShort.meanPremium`),
+  and the lender tests the loan grown over the wait (`RealEstate.plan`). Power's plants and wires stand on the same
+  queue. The law-on path from the three held passes of months 79-81 had more of the town's own works on site by
+  month 115 (24.6k points of infrastructure against 19.0k), and the homes on site at month 120 were 92 units against
+  145 (164 with the law off). At month 120 the law held 0 of 6 steam stations for their wires (the wires to carry
+  more could not be ordered with them). At month 121 the ranking's next card was placed, a Diesel Station ($1.65M, 3,110 points,
+  opening at month 152, after its wires: allowed, as a generator is timed to its interconnection), and the nine steam
+  stations and their substation at month 122. From month 125 the queue held 3,000 to 5,000 points more than with the
+  promise off (67.2k against 63.9k at 125, 57.0k against 52.3k at 130) on the same builders' output (2,800 to 3,100
+  points a month), and the city's cash was lower (by 6 to 19% at months 140 to 180). Power ordered nothing after month
+  122, against promise-off's five more steam stations by month 163, and spent $1.0M more on plants ($4.51M against
+  $3.52M). The 220 of promise-off against off are the same mechanism by the frontier's timing. Law off ordered 8 steam
+  stations and a substation at month 104, 3 at 108-112 and 3 with a substation at 120. Promise off ordered 2 and a substation at 104, was held
+  for its wires at months 118-119, and ordered 9 and a substation at 120, power's points bunched as the homes start
+  (household capacity 78 short of off at month 130, 246 at 140, 122 at 180).
+- ★ **The mechanism is real; the Diesel is the law plus the ranking's lump.** One construction sector builds the homes
+  and the utility, and its price rises with the work ahead of it: a power project in a small town crowds out its
+  housing through the same crews, as the boomtowns of the oil sands and the Bakken found. That is the model's
+  construction market, not this batch's, and holding a plant its wires cannot carry is the law's point. The batch's
+  part is the order: held at month 120, power fell to the ranking's next card, a long-lead Diesel the law allows, and
+  then to the steam stations a month later, so the town carried both on its queue. The ranking's choice of the next
+  card when the first is held for its wires is PW3's plan, unchanged here; it is noted, not mended.
 
 - **The population with the wide promise (g4), named.** The 1900 city has no fall: it ends 865 people above the law held off. The modern city
   ends 816 under it (4.9%), with energy served in full in every month of all three runs. 596 of those people are the
@@ -275,7 +349,7 @@ the ensemble judges it.
 
 ## The checks
 
-- **PowerWiresCheck** (new, in AllChecks after TownGridCheck), 97 assertions, sections:
+- **PowerWiresCheck** (new, in AllChecks after TownGridCheck), 110 assertions, sections:
   1. the wires' physics;
   2. the wires ordered with the power, law on and off the same month by month where nothing holds the wires;
   3. (a) cut, to the count the harness's own frontier allows (9 of 19; the date alone, 11), and (b) held, behind
@@ -285,18 +359,24 @@ the ensemble judges it.
   5. the grid's season at its date and latitude (45, -35, NaN);
   6. the allowance a search: a count is allowed only if every smaller one is;
   7. a funded ask (REV-PW9-G 1): the wires ordered first, the plants cut, or held with the ask's line;
-  8. the frontier (2): a grid unit opening between the plant's commissioning and its date;
-  9. the promise (3): placed, held against power's own orders, kept, expired, saved; and in a second town a care
-     order placed whole past it, the due moved to the wires' new month;
+  8. the frontier (2): a grid unit opening between the plant's commissioning and its date, read from the count's own
+     commissioning; (b) the counts a later cut leaves: allowed in one piece from one unit in four towns, and a
+     cash cut to two units that open before their wires ordered no more than the wires allow;
+  9. the promise (3): the carry relied on by each month, placed, held against power's own orders, kept, expired,
+     saved; and in a second town a care order placed whole past it, the promise moved to the wires' new month;
+     (b) two units relied on, power's next order cut to the most that keeps the second's month; (c) a promise the
+     standing wires carry discharged, power's order that slows the next unit placed;
   10. a rushed grid site (4), 11. an abroad grid site (5): no unit credited before it opens;
   12. a cancelled grid site (7): no carry read from it;
   13. the money audit to the cent over all 387 months run.
 
   Red by mutation, each restored: M1 the door forced and M2 no nested step (section 2); M3 `allows` true (3(a)
   uncut, 3(b) placed); M4 the wires without the order's points (section 8); M5 the old season reader (section 5);
-  M7 no reoffer block (section 7, four lines); M8 the date alone (3(a), 8); M9 `wiresBind` false, M9b only a unit
-  read on time kept (section 9); M9c every promise recorded (3(b)); M9n the promise binding every order but the
-  grid's and M9r no re-date (section 9's second town); M10 a rushed site's later units read alone
+  M7 no reoffer block (section 7, four lines); M8 the date alone (3(a), 8); M8c the window from 11 months before
+  the date (8: 2 of 7 against 0; 8 (b): 2 of 22, cut DEBT, against 0); M8f no re-read after the later cuts (green:
+  the counts allowed run in one piece); M9 `wiresBind` false, M9b only a unit read on time kept (section 9); M9a
+  the first month's carry alone kept (9 and 9 (b)); M9k no discharge (9 (c)); M9c every promise recorded (3(b));
+  M9n the promise binding every order but the grid's and M9r no re-date (section 9's second town); M10 a rushed site's later units read alone
   (section 10, 9 months over); M11 no abroad floor (section 11, 38 months over); M12 cancelling sites counted
   (section 12).
 - **SubstationCheck** "the same order machinery": the fixture's edge was this month's season. It is now the season

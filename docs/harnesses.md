@@ -2,7 +2,7 @@
 
 Generated 2026-11-28 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**265 harness files, 30,875 labelled assertions.** AllChecks runs 265 of them.
+**265 harness files, 30,888 labelled assertions.** AllChecks runs 265 of them.
 
 ## Which harnesses read which class
 
@@ -29608,7 +29608,7 @@ _(no printed sections or labelled assertions found)_
   - L372 power row/tariff/history observations survive the actual save/load, ending-state changes and older incomplete books
   - L373 the saved closing dispatch feeds the next native month without being rebuilt from ending state
 
-## PowerWiresCheck.java - 86 labelled assertions
+## PowerWiresCheck.java - 99 labelled assertions
 
 > The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G).
 > 
@@ -29624,105 +29624,121 @@ _(no printed sections or labelled assertions found)_
 >      through, and serves what it asked less what it left. No law here: it is the physics the law answers to.
 > ...
 
-- **L374 1. the condition and its real effect**
-  - L395 fixture: the wires are the founding grid's (
-  - L396 fixture: the plants offer well past the wires (
-  - L397 no half-block is served more than the wires carry
-  - L398 load is left unserved (
-  - L399 the plants generate no more than the wires let through (
-  - L400 served is asked less unserved (
-- **L553 2. the wires are ordered with the power: the law on, and off as 0.9.218 had it**
-  - L568 fixture: no service's first completion is protected, and the wires carry today's peak (
-  - L569 fixture: the power card is Diesel Stations (
-  - L570 fixture: the order's window season (
-  - L571 fixture: the plants are short at the plant's opening (
-  - L586 one pass orders the wires (step
-  - L587 ...and the wires then carry the load at the plant's date (the wires' share
-  - L591 every order has opened (
-  - L592 no month of the
-  - L609 where nothing holds the wires the law changes nothing: law on and law off have the same plants standing, grid standing and kWh served in each of
-  - L612 law on serves of the load asked no less than law off (
-  - L712 fixture: General care lacks now and its first completion is protected (
-  - L714 fixture: the wires' order for the plant's load (
-  - L717 fixture: the plants are short of the wires' share (
-  - L720 fixture: the plants are at the wires' share (
-  - L736 the wires' step is held by the builders, ordering none, and says it waits to preserve
-  - L738 ...and the school's promised months are what they were (
-  - L740 the plants' order is cut for the wires (
-  - L745 the plants' order is held whole by the wires (
-  - L755 the grid is ordered while the centres go up only in a month it is lacked now (
-  - L778 law on orders fewer plant units than law off (
-  - L790 ...and the protected care centre is as far along under law on as under law off in every month (
-  - L791 each month law on's plants bound and law off's did not, law on had fewer plants standing: they were still being built, not cut short (
-  - L814 (i) law on's wire-bound months are law off's (
-  - L816 (ii) the plants standing at the run's start alone offer more than the carry (
-  - L818 (iii) the grid is ordered in the first month it is lacked now (lacked in run month
-  - L820 (iv) every due the law kept during the run (
-- **L827 4 (a) wires that carry the load at the plant's date: the order is not cut and no wires are ordered**
-  - L847 fixture: the plants are short at the plant's date (
-  - L857 the plants' order is placed whole, not cut for the wires
-  - L858 no grid unit is ordered in the pass
-- **L873 4 (b) an order the plants on site already serve the load for, behind short wires: not cut**
-  - L898 fixture: the card is the Wind Farm, the plants serve the load at its date (
-  - L907 the spread's order is placed whole, not cut for the wires (
-- **L919 5. the grid's peak at its date and latitude**
-  - L956 fixture: the town draws (
-  - L957 NOW reads the dispatch's own month at the latitude exactly, at 45, -35 and NaN, in every month of the year
-  - L958 ...which for -35 is not the north's month in the
-  - L959 a future date reads the highest season over its opening to its horizon, for
-  - L960 a window holding the year's highest month reads above the present month's season (
-- **L981 6. the allowance is a search: a count is allowed only if every smaller one is**
-  - L984 fixture: the town has a power card of several units behind wires short at its date
-  - L995 the counts the rule allows are 1 to
-- **L1037 7. a funded ask is placed through the wires too: the wires ordered first, the plants cut to the count they allow, or held with the ask's ...**
-  - L1044 (a) fixture: the plants are short at the plant's opening (
-  - L1052 (a) the pass orders the wires (step
-  - L1053 ...the ask is placed and closed, and the wires then carry the load at the plant's date (
-  - L1059 (b) fixture: the ask is for
-  - L1066 (b) the wires' step runs before the plant is placed and is held by the builders (step
-  - L1068 ...the plant is placed cut WIRES to the frontier's count (
-  - L1074 (c) fixture: a power card
-  - L1086 (c) the plants are held whole (
-- **L1128 8. the frontier: wires that carry the load at the plant's date and not in the months before**
-  - L1133 fixture: the town has a power card
-  - L1142 fixture: the plant opens (
-  - L1144 fixture: at its date the wires carry the load (
-  - L1146 fixture: the date alone would allow more (
-  - L1153 the order is cut WIRES to the frontier's count (
-  - L1174 fixture: in both runs the plants open (months
-  - L1175 from the plants' opening to the wires' the law's cut leaves less offered past the carry than the date alone's (0.9.218's) order does (
-  - L1177 ...the first pass ordering fewer plant units (
-- **L1277 9. the promise: the wires a plant was ordered with open by its month, and hold power's own later orders that would put them past it**
-  - L1281 fixture: the town has a power card
-  - L1287 fixture: grid units on order and the standing wires short in a month the plant stands, the plants on site serving none of it (due +
-  - L1292 the plant is placed (step
-  - L1301 a save round trip keeps the dues (
-  - L1312 the grid units the due counted (
-  - L1314 the due is gone the month after it passes (month
-  - L1347 overtaken: fixture: the plant's pass records a due
-  - L1351 overtaken: fixture: the queue reads the wires open by the due (month
-  - L1355 overtaken: fixture: the town's power lacks nothing now (
-  - L1381 overtaken: fixture: with the homes on the crews the queue reads the wires open by the due (month
-  - L1385 overtaken: fixture:
-  - L1396 overtaken: fixture: the pass orders the town's care (
-  - L1400 overtaken: no order of the town's other works is held for the wires: each placed whole (
-  - L1401 overtaken: the due moves with the wires: none falls before their opening, month
-- **L1432 10. a rushed grid site: the units the wires are credited by a date are no more than open by it**
-  - L1474 fixture: the site of
-  - L1475 fixture: the plant's
-  - L1476 fixture: the real openings with the plant fall more than a month past the quote alone for
-  - L1478 the units credited by a date are no more than open by it, in each of
-- **L1488 11. an abroad grid site: no unit is credited before the foreign crews can build it, and no more than open by a date**
-  - L1528 fixture: the site is handed abroad at a pace that opens its last unit (
-  - L1530 fixture: all the units open within
-  - L1531 no unit is credited before the foreign crews' floor (abroadUnitFloor) in any of
-  - L1532 no more units are credited by a date than open by it (
-- **L1541 12. a cancelled grid site: the law reads no carry from it, as in the same town with no grid site**
-  - L1547 fixture: the town has a power card
-  - L1555 fixture: the site is being cancelled and its units would carry the plant if counted (
-  - L1564 the plant is held or cut as in the same town with no grid site (
-- **L1572 13. the money audit stays exact over the months run**
-  - L1575 every one of the
+- **L399 1. the condition and its real effect**
+  - L420 fixture: the wires are the founding grid's (
+  - L421 fixture: the plants offer well past the wires (
+  - L422 no half-block is served more than the wires carry
+  - L423 load is left unserved (
+  - L424 the plants generate no more than the wires let through (
+  - L425 served is asked less unserved (
+- **L583 2. the wires are ordered with the power: the law on, and off as 0.9.218 had it**
+  - L598 fixture: no service's first completion is protected, and the wires carry today's peak (
+  - L599 fixture: the power card is Diesel Stations (
+  - L600 fixture: the order's window season (
+  - L601 fixture: the plants are short at the plant's opening (
+  - L616 one pass orders the wires (step
+  - L617 ...and the wires then carry the load at the plant's date (the wires' share
+  - L621 every order has opened (
+  - L622 no month of the
+  - L639 where nothing holds the wires the law changes nothing: law on and law off have the same plants standing, grid standing and kWh served in each of
+  - L642 law on serves of the load asked no less than law off (
+  - L742 fixture: General care lacks now and its first completion is protected (
+  - L744 fixture: the wires' order for the plant's load (
+  - L747 fixture: the plants are short of the wires' share (
+  - L750 fixture: the plants are at the wires' share (
+  - L766 the wires' step is held by the builders, ordering none, and says it waits to preserve
+  - L768 ...and the school's promised months are what they were (
+  - L770 the plants' order is cut for the wires (
+  - L775 the plants' order is held whole by the wires (
+  - L785 the grid is ordered while the centres go up only in a month it is lacked now (
+  - L808 law on orders fewer plant units than law off (
+  - L820 ...and the protected care centre is as far along under law on as under law off in every month (
+  - L821 each month law on's plants bound and law off's did not, law on had fewer plants standing: they were still being built, not cut short (
+  - L844 (i) law on's wire-bound months are law off's (
+  - L846 (ii) the plants standing at the run's start alone offer more than the carry (
+  - L848 (iii) the grid is ordered in the first month it is lacked now (lacked in run month
+  - L850 (iv) every promise the law kept during the run (
+- **L857 4 (a) wires that carry the load at the plant's date: the order is not cut and no wires are ordered**
+  - L877 fixture: the plants are short at the plant's date (
+  - L887 the plants' order is placed whole, not cut for the wires
+  - L888 no grid unit is ordered in the pass
+- **L903 4 (b) an order the plants on site already serve the load for, behind short wires: not cut**
+  - L928 fixture: the card is the Wind Farm, the plants serve the load at its date (
+  - L937 the spread's order is placed whole, not cut for the wires (
+- **L949 5. the grid's peak at its date and latitude**
+  - L986 fixture: the town draws (
+  - L987 NOW reads the dispatch's own month at the latitude exactly, at 45, -35 and NaN, in every month of the year
+  - L988 ...which for -35 is not the north's month in the
+  - L989 a future date reads the highest season over its opening to its horizon, for
+  - L990 a window holding the year's highest month reads above the present month's season (
+- **L1011 6. the allowance is a search: a count is allowed only if every smaller one is**
+  - L1014 fixture: the town has a power card of several units behind wires short at its date
+  - L1025 the counts the rule allows are 1 to
+- **L1067 7. a funded ask is placed through the wires too: the wires ordered first, the plants cut to the count they allow, or held with the ask's ...**
+  - L1074 (a) fixture: the plants are short at the plant's opening (
+  - L1082 (a) the pass orders the wires (step
+  - L1083 ...the ask is placed and closed, and the wires then carry the load at the plant's date (
+  - L1089 (b) fixture: the ask is for
+  - L1096 (b) the wires' step runs before the plant is placed and is held by the builders (step
+  - L1098 ...the plant is placed cut WIRES to the frontier's count (
+  - L1104 (c) fixture: a power card
+  - L1116 (c) the plants are held whole (
+- **L1161 8. the frontier: wires that carry the load at the plant's date and not in the months before**
+  - L1166 fixture: the town has a power card
+  - L1175 fixture: the plant opens (
+  - L1177 fixture: at its date the wires carry the load (
+  - L1179 fixture: the date alone would allow more (
+  - L1186 the order is cut WIRES to the frontier's count (
+  - L1207 fixture: in both runs the plants open (months
+  - L1208 from the plants' opening to the wires' the law's cut leaves less offered past the carry than the date alone's (0.9.218's) order does (
+  - L1210 ...the first pass ordering fewer plant units (
+- **L1228 8 (b) the count a later cut leaves is read from its own commissioning: fewer open sooner, and no sooner than its wires allow**
+  - L1234 cut: fixture: the town has a power card (reserve
+  - L1245 cut: the counts the frontier allows run in one piece from one unit (reserve
+  - L1258 cash: fixture: the card opens before its date less 11 months, and the fewer the money pays for sooner still, into months its wires do not carry (
+  - L1268 cash: fixture: the cash pays for
+  - L1273 cash: the plant is ordered no more than its wires allow from the commissioning of the count ordered (
+- **L1404 9. the promise: the carry a plant was ordered with, kept by each month it relies on it against power's own later orders**
+  - L1408 fixture: the town has a power card
+  - L1414 fixture: grid units on order and the standing wires short in months the plant stands, the plants on site serving none of it (
+  - L1420 the plant is placed (step
+  - L1426 a save round trip keeps the promises (
+  - L1445 each carry the law kept for the plant stands by its month (
+  - L1447 no promise is kept past its month (month
+- **L1467 9 (b) the carry relied on: a plant relying on two units by its months; power's order that would put the second past them is cut, the firs...**
+  - L1469 two: fixture: a town whose plant relies on two units in a month and whose next power order would put the second past it, the first on time
+  - L1498 two: (builders x
+  - L1531 two: the order is cut by the builders to the most that keeps the second unit's carry by its month (
+- **L1542 9 (c) a promise kept is discharged: once the wires carrying it stand it keeps nothing, and power's order that slows the next unit is placed**
+  - L1546 kept: fixture: the plant's pass records a promise
+  - L1555 kept: fixture: the standing wires carry every promise before the last one's month (month
+  - L1570 kept: fixture: one unit of power's order slows the next unit on site past the kept promise's month
+  - L1573 kept: the pass keeps nothing for the promise the standing wires carry (
+  - L1578 kept: power's order that slows the next unit is placed, not held for it (
+  - L1598 overtaken: fixture: the plant's pass records a promise
+  - L1603 overtaken: fixture: the queue reads the wires carrying the first promise by its month (
+  - L1607 overtaken: fixture: the town's power lacks nothing now (
+  - L1632 overtaken: fixture: with the homes on the crews the queue reads the wires carrying the first promise by its month (
+  - L1636 overtaken: fixture:
+  - L1647 overtaken: fixture: the pass orders the town's care (
+  - L1651 overtaken: no order of the town's other works is held for the wires: each placed whole (
+  - L1652 overtaken: the promise moves with the wires: its carry kept by month
+- **L1684 10. a rushed grid site: the units the wires are credited by a date are no more than open by it**
+  - L1726 fixture: the site of
+  - L1727 fixture: the plant's
+  - L1728 fixture: the real openings with the plant fall more than a month past the quote alone for
+  - L1730 the units credited by a date are no more than open by it, in each of
+- **L1740 11. an abroad grid site: no unit is credited before the foreign crews can build it, and no more than open by a date**
+  - L1780 fixture: the site is handed abroad at a pace that opens its last unit (
+  - L1782 fixture: all the units open within
+  - L1783 no unit is credited before the foreign crews' floor (abroadUnitFloor) in any of
+  - L1784 no more units are credited by a date than open by it (
+- **L1793 12. a cancelled grid site: the law reads no carry from it, as in the same town with no grid site**
+  - L1799 fixture: the town has a power card
+  - L1807 fixture: the site is being cancelled and its units would carry the plant if counted (
+  - L1816 the plant is held or cut as in the same town with no grid site (
+- **L1824 13. the money audit stays exact over the months run**
+  - L1827 every one of the
 
 ## PriceLevelCheck.java - 102 labelled assertions
 
