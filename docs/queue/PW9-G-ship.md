@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-PW9-G-sah9XSEd -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — PW9-G, wires ready with the power — 2026-11-28, ready, see docs/queue/PW9-G-notes.md
 A utility orders no generation past what its wires will carry (REV-PW9 P1-b: 0.9.218's modern city ordered a 21 MW
