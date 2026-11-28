@@ -7,7 +7,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 
 /**
  * The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G).
@@ -53,11 +52,19 @@ import java.util.TreeSet;
  *      with the ask's own line, the ask still open and what it raised unchanged.
  *
  *   8. THE FRONTIER (REV-PW9-G 2). A plant that opens months before its date, and a grid unit on site that opens between the two: the wires carry
- *      the load at the date and not in the months before, so the order is cut to the count the harness's own frontier allows, and no month from
- *      the plant's opening to the wires' is wire-bound.
+ *      the load at the date and not in the months before, so the order is cut to the count the harness's own frontier allows, read from each
+ *      count's own commissioning with no window before the date (REV-PW9-G's second look: one that began 11 months before it passed 2 of 7 here),
+ *      and no month from the plant's opening to the wires' is wire-bound.
+ *      (b) THE COUNT A LATER CUT LEAVES. In four towns the counts the frontier allows run in one piece from one unit, so a count the money, the
+ *      builders or the payback leave is one it allows whenever it allows the plant; and with cash for two units of a card that opens before its
+ *      date less 11 months, the plant is ordered no more than its wires allow from the commissioning of the count ordered.
  *
- *   9. THE PROMISE (REV-PW9-G 3). A plant placed relying on grid units on site records the month they are due by; while it stands an automatic order
- *      whose points would put a unit past it is held by the builders, the units are open by it, it goes the month after it passes, and a save keeps it.
+ *   9. THE PROMISE (REV-PW9-G 3 and its second look). A plant placed relying on grid units on site records the carry it relies on by each month (the
+ *      units the queue reads open with it, no more than the load nor the plants' share of it); while that stands an order of power's own that
+ *      would leave a carry short by its month is held by the builders, the carry stands by each month, a promise goes once its month passes, a save
+ *      keeps it, and the town's other works are never held for it but move it with the wires. (b) A plant relying on two units by a month: power's
+ *      next order, which would put the second past it with the first on time, is cut to the most that keeps both. (c) A promise the standing wires
+ *      carry already keeps nothing, and power's order that slows the next unit on site is placed.
  *
  *  10. A RUSHED GRID SITE (REV-PW9-G 4). Units on a rushed site, and a plant's points on the same crews: the units the wires are credited by a date
  *      are no more than open by it.
@@ -286,7 +293,7 @@ public final class PowerWiresCheck {
 
     /**
      * The law's rule read again by the harness (REV-PW9-G 2) from the model's own parts, for a power suggestion: a count's months run from the whole
-     * month its quote opens it by (AutoBuilder.wait()), never more than a year before its date, to the date; at each the plants on site open by then
+     * month its quote opens it by (AutoBuilder.wait()), however long before its date (REV-PW9-G's second look), to the date; at each the plants on site open by then
      * (WorksValue.openBy()), the plan's load there (BuildAdvice.powerAheadAt()) and the wires on site open by then with the count's points on the crews
      * (WorksValue.openByAfter()); a month the plants on site serve alone is exempt; the m-th unit is allowed where, in every month not exempt, the wires
      * carry the load with m on the crews, or the plants with m - 1 serve less than the wires do. `window` false reads the date alone (what the law was
@@ -313,7 +320,7 @@ public final class PowerWiresCheck {
             List<Double> d = new ArrayList<>();
             double lead = AutoBuilder.wait(g, card, Math.max(1, n));
             if (window && Double.isFinite(lead))
-                for (double month = Math.max(Math.ceil(lead), Math.floor(p.months()) - 11); month < p.months(); month++) d.add(month);
+                for (double month = Math.ceil(lead); month < p.months(); month++) d.add(month);
             d.add(p.months());
             return d;
         }
@@ -326,17 +333,22 @@ public final class PowerWiresCheck {
 
         boolean exempt(double d) { return !(AutoBuilder.servedAt(g, POWER, plantsAt(d), power(d)) < 1); }
 
+        /** The wires' carry and the load asked of them at month d, kW, with `open` of the grid's units on site open: at the date the grid's plan, before it the month's own season. */
+        double[] pair(Map<BuildingsTemplate, Long> open, double d) {
+            return d == p.months() ? BuildAdvice.supplyDemand(g, GRID, open, load(d)) : BuildAdvice.gridInMonth(g, open, load(d));
+        }
+
         /** The wires' served share at month d with `open` of the grid's units on site open. */
         double carried(Map<BuildingsTemplate, Long> open, double d) {
-            if (d == p.months()) return AutoBuilder.servedAt(g, GRID, open, load(d));
-            double[] sd = BuildAdvice.gridInMonth(g, open, load(d));
+            double[] sd = pair(open, d);
             return sd[1] > 0 ? sd[0] / sd[1] : Double.POSITIVE_INFINITY;
         }
 
+        /** The grid's units on site open by month d with m of the plant on the crews. */
+        Map<BuildingsTemplate, Long> openWith(long m, double d) { return WorksValue.openByAfter(g, grid, d, card.template(), m, m < 1 ? 0 : orderPoints(g, card.template(), m)); }
+
         /** ...with m of the plant on the crews (none: the queue as it stands). */
-        double wires(long m, double d) {
-            return carried(WorksValue.openByAfter(g, grid, d, card.template(), m, m < 1 ? 0 : orderPoints(g, card.template(), m)), d);
-        }
+        double wires(long m, double d) { return carried(openWith(m, d), d); }
 
         boolean allows(long m) {
             if (m < 1) return true;
@@ -350,11 +362,24 @@ public final class PowerWiresCheck {
         /** The most units allowed, each smaller count allowed too. */
         long least() { long n = 0; while (n < card.count() && allows(n + 1)) n++; return n; }
 
-        /** The first month n of the plant relies on wires on site (the month the law records): bound there, the standing wires short of its load; NaN for none. */
-        double due(long n) {
-            if (BuildAdvice.units(grid) == 0) return Double.NaN;
-            for (double d : dates(n)) if (!exempt(d) && carried(Map.of(), d) < 1) return d;
-            return Double.NaN;
+        /**
+         * What n of the plant relies on the wires on site for (the law's promise, REV-PW9-G 3 and its second look), months from now: each month it stands
+         * not exempt and the standing wires short, the carry the units open by then with n on the crews give, no more than the load asked of the wires nor
+         * than the plants' share of it, where that is more than the standing wires carry.
+         */
+        java.util.TreeMap<Double, Double> relied(long n) {
+            java.util.TreeMap<Double, Double> r = new java.util.TreeMap<>();
+            if (BuildAdvice.units(grid) == 0 || n < 1) return r;
+            for (double d : dates(n)) {
+                if (exempt(d)) continue;
+                double[] standing = pair(Map.of(), d);
+                if (!(standing[0] < standing[1])) continue;
+                double[] read = pair(openWith(n, d), d);
+                double share = AutoBuilder.servedAt(g, POWER, BuildAdvice.plus(plantsAt(d), card.template(), n), power(d));
+                double kw = Math.min(read[0], read[1] * Math.min(1, share));
+                if (kw > standing[0] + 1e-3) r.put(d, kw);
+            }
+            return r;
         }
     }
 
@@ -407,7 +432,7 @@ public final class PowerWiresCheck {
 
     /** What a run of native months found. */
     static final class Run {
-        int months, wireBound, gridWhileHeld, firstGrid = -1, openedAt = -1, lackedAt = -1, gridAt = -1, duesWithoutPlant;
+        int months, wireBound, gridWhileHeld, firstGrid = -1, openedAt = -1, lackedAt = -1, gridAt = -1, duesWithoutPlant, duesMoved;
         /** The dues the law recorded, month by month as "month: due". */
         final List<String> dues = new ArrayList<>();
     }
@@ -510,7 +535,7 @@ public final class PowerWiresCheck {
         for (int i = 0; i < most; i++) {
             boolean lackedBefore = BuildAdvice.lacksNow(g, GRID);
             boolean heldBefore = care != null && BuildAdvice.units(BuildAdvice.onSite(g, care)) > 0;
-            TreeSet<Double> duesBefore = new TreeSet<>(auto.wiresDue());
+            java.util.TreeMap<Double, Double> duesBefore = new java.util.TreeMap<>(auto.wiresPromised());
             d.peakNow = wires(g)[1];
             quietly(() -> g.simulateMonths(1));
             AUDIT.add(g.getLastMoneyAudit().residual);
@@ -518,9 +543,14 @@ public final class PowerWiresCheck {
             d.passed(g);
             d.struck(g);
             boolean placed = auto.steps().stream().anyMatch(s -> s.measure().equals(POWER) && s.ordered() > 0);
-            for (double due : auto.wiresDue()) if (!duesBefore.contains(due)) {
-                r.dues.add(String.format("month %d: due by month %.0f%s", g.getMonth() - 1, due, placed ? "" : " (no plant placed)"));
-                if (!placed) r.duesWithoutPlant++;
+            int passMonth = g.getMonth() - 1;
+            for (Map.Entry<Double, Double> due : auto.wiresPromised().entrySet()) if (!duesBefore.containsKey(due.getKey())) {
+                // ...or moved there with the wires (AutoBuilder.redateWires()): a promise not yet past, of no more carry, gone the same month.
+                boolean moved = !placed && duesBefore.entrySet().stream().anyMatch(b -> b.getKey() >= passMonth && !auto.wiresPromised().containsKey(b.getKey())
+                        && b.getValue() <= due.getValue() + 1e-3);
+                r.dues.add(String.format("month %d: %.2f MW due by month %.0f%s", passMonth, due.getValue() / 1000, due.getKey(), placed ? "" : moved ? " (moved with the wires)" : " (no plant placed)"));
+                if (moved) r.duesMoved++;
+                else if (!placed) r.duesWithoutPlant++;
             }
             if (lackedBefore && r.lackedAt < 0) r.lackedAt = i;
             if (auto.steps().stream().anyMatch(s -> s.measure().equals(GRID) && s.ordered() > 0) && r.gridAt < 0) r.gridAt = i;
@@ -817,8 +847,8 @@ public final class PowerWiresCheck {
                 + " months the peak exceeds the carry in both runs (" + notPast + " not): they are wire-bound with the law or without it", firmAtStart > carryAtStart && notPast == 0);
         check("(iii) the grid is ordered in the first month it is lacked now (lacked in run month " + r.lackedAt + ", ordered in " + r.gridAt + ")", r.lackedAt >= 0 && r.gridAt == r.lackedAt);
         for (String line : r.dues) OUT.println("   due: " + line);
-        check("(iv) every due the law kept during the run (" + r.dues.size() + ") was recorded in a month a plant was placed (" + r.duesWithoutPlant + " were not); the wires meeting them is section 9's",
-                r.duesWithoutPlant == 0);
+        check("(iv) every promise the law kept during the run (" + r.dues.size() + ") was recorded in a month a plant was placed, or moved there with the wires by another order ("
+                + r.duesMoved + " moved, " + r.duesWithoutPlant + " neither); the wires meeting them is section 9's", r.duesWithoutPlant == 0);
     }
 
     // ------------------------------------------------------------------------------------------------------------------ 4
@@ -1097,10 +1127,13 @@ public final class PowerWiresCheck {
      * The town of sections 8 and 9: the Small Steam Station the one plant known, the founding wires with a peak that passes them at the year's high season,
      * `units` distribution units ordered through the game's own build path, the automatic builder on at slack 0 (and so no unit standing).
      */
-    static Game wiresTown(String label, long units) {
+    static Game wiresTown(String label, long units) { return wiresTown(label, units, UNDER_CARRY); }
+
+    /** wiresTown() with the town's peak today at `share` of the founding wires' carry. */
+    static Game wiresTown(String label, long units, double share) {
         Game g = town(label, STEAM);
         advanceTo(g, lowestMonth());
-        drawPast(g, UNDER_CARRY * g.getServicesManager().getUtilitiesHandler().getFoundingGridKw());
+        drawPast(g, share * g.getServicesManager().getUtilitiesHandler().getFoundingGridKw());
         quietly(() -> {
             if (units > 0) g.buildStack(g.getBuildingManager().getTemplate(Substations.DISTRIBUTION_ID), units, false);
             g.getAutoBuilder().setSlack(0, null);
@@ -1177,65 +1210,162 @@ public final class PowerWiresCheck {
         check("...the first pass ordering fewer plant units (" + power.ordered() + " against " + offFirst + ")", power.ordered() < offFirst);
     }
 
-    // ------------------------------------------------------------------------------------------------------------------ 9
+    /** Section 8 (b): the town's peak today, as a share of the founding wires' carry: high, so that the plant's months start soon after it is ordered. */
+    static final double CASH_DRAW = .97;
+
+    /** Section 8 (b): the plant units the money pays for, fewer than the card, so that they open sooner. */
+    static final long CASH_UNITS = 2;
 
     /**
-     * The grid's soonest first unit on site as the crew guard reads it (AutoBuilder.wiresDelayed(): each site's quote or its foreign crews' floor, the later), without
-     * and with `n` of the suggestion on the crews: {before, after}.
+     * 8 (b): the count a later cut leaves, read from its own commissioning. First the frontier's counts in four towns (section 8's wires on order and section
+     * 9's, the builder's reserve none and at its most): those it allows run in one piece from one unit, so a count the money, the builders or the payback
+     * leave a plant is one the frontier allows whenever it allows the plant; AutoBuilder.wiresFinal() reads it again all the same. Then section 8's town at
+     * the reserve's most, whose card opens before its date less 11 months, with cash for CASH_UNITS and no borrowing: those open sooner still, before its
+     * wires, and the plant is ordered no more than the wires allow from its own commissioning - none - where a window that began 11 months before the
+     * date (REV-PW9-G's second look) passed the fewer the money left.
      */
-    static double[] firstUnit(Game g, BuildAdvice.Suggestion s, long n) {
-        BuildingManager bm = g.getBuildingManager();
-        double output = g.getBuildingOutputAtEveryPost(), points = orderPoints(g, s.template(), n), before = Double.POSITIVE_INFINITY, after = Double.POSITIVE_INFINITY;
-        for (Map.Entry<BuildingsTemplate, Long> e : building(g, GRID, false).entrySet()) {
-            if (e.getValue() <= 0) continue;
-            BuildingsTemplate t = e.getKey();
-            double floor = bm.abroadUnitFloor(t, 1);
-            double old = Math.max(bm.siteUnitMonths(t, 1, output), floor), proposed = Math.max(bm.siteUnitMonthsAfter(t, 1, output, s.template(), n, points), floor);
-            if (Double.isFinite(old)) before = Math.min(before, old);
-            if (!Double.isNaN(proposed)) after = Math.min(after, proposed);
-        }
-        return new double[] {before, after};
-    }
-
-    /** Whether the guard holds that reading: the first unit opens later with the order, and past the earliest due. */
-    static boolean guardHolds(Game g, double[] reading, double firstDue) {
-        return Double.isFinite(reading[0]) && reading[1] > reading[0] + 1e-9 && g.getMonth() + Math.ceil(reading[1] - 1e-9) > firstDue;
-    }
-
-    /** The months to the grid's soonest first unit on site as the queue reads it now (firstUnit()'s before, no order). */
-    static double unitMonths(Game g) {
-        BuildingManager bm = g.getBuildingManager();
-        double output = g.getBuildingOutputAtEveryPost(), soonest = Double.POSITIVE_INFINITY;
-        for (Map.Entry<BuildingsTemplate, Long> e : building(g, GRID, false).entrySet())
-            if (e.getValue() > 0) {
-                double m = Math.max(bm.siteUnitMonths(e.getKey(), 1, output), bm.abroadUnitFloor(e.getKey(), 1));
-                if (!Double.isNaN(m)) soonest = Math.min(soonest, m);
+    static void frontierCut() {
+        OUT.println("--- 8 (b) the count a later cut leaves is read from its own commissioning: fewer open sooner, and no sooner than its wires allow ---");
+        Game cashTown = null;
+        for (double slack : new double[] {AutoBuilder.SLACK_MOST, 0}) for (long units : new long[] {FRONTIER_UNITS, PROMISE_UNITS}) {
+            Game town = wiresTown("frontier-cut", units, CASH_DRAW);
+            quietly(() -> town.getAutoBuilder().setSlack(slack, null));
+            BuildAdvice.Suggestion c = powerCard(town);
+            if (c == null || c.ahead() == null) { check("cut: fixture: the town has a power card (reserve " + slack + ", " + units + " units on order)", false); continue; }
+            Frontier fr = new Frontier(town, c, true, false);
+            StringBuilder by = new StringBuilder();
+            long last = 0, gaps = 0;
+            for (long m = 1; m <= c.count(); m++) {
+                boolean yes = fr.allows(m);
+                if (yes && m > last + 1) gaps++;
+                if (yes) last = m;
+                by.append(String.format(" %d:%s@%.1f", m, yes ? "y" : "n", AutoBuilder.wait(town, c, m)));
             }
-        return soonest;
+            OUT.printf("   cut: reserve %.2f, %d units on order: the card %s x %d, its date %.1f; allowed by count, opening in:%s%n", slack, units, c.template().getName(), c.count(), c.ahead().months(), by);
+            check("cut: the counts the frontier allows run in one piece from one unit (reserve " + slack + ", " + units + " units on order: up to " + last + ", " + gaps + " gaps)", gaps == 0);
+            if (cashTown == null && units == FRONTIER_UNITS && slack == AutoBuilder.SLACK_MOST) cashTown = town;
+        }
+        if (cashTown == null) return;
+        Game g = cashTown;
+        AutoBuilder auto = g.getAutoBuilder();
+        BuildAdvice.Suggestion card = powerCard(g);
+        Frontier f = new Frontier(g, card, true, false);
+        long paid = Math.min(CASH_UNITS, card.count() - 1), allowedPaid = 0;
+        for (long m = paid; m >= 1 && allowedPaid == 0; m--) if (f.allows(m)) allowedPaid = m;
+        double leadWhole = AutoBuilder.wait(g, card, card.count()), leadPaid = AutoBuilder.wait(g, card, paid), window = Math.floor(card.ahead().months()) - 11;
+        OUT.printf("   cash: the card x %d opens in %.1f months, %d of it in %.1f, its date %.1f (11 months before it, %.0f); the frontier allows %d of the %d%n", card.count(), leadWhole, paid, leadPaid,
+                card.ahead().months(), window, allowedPaid, paid);
+        check("cash: fixture: the card opens before its date less 11 months, and the fewer the money pays for sooner still, into months its wires do not carry (" + leadWhole + ", " + leadPaid
+                + " against " + window + "; " + allowedPaid + " of " + paid + " allowed)", leadWhole < window && leadPaid < leadWhole && allowedPaid < paid);
+        // The money: cash for `paid` of them over the builder's reserve, and nothing borrowed (the limit at 0, cash anyway on).
+        double lo = AutoBuilder.total(g, card, paid), hi = AutoBuilder.total(g, card, paid + 1);
+        quietly(() -> {
+            auto.setDebtLimit(0, null);
+            auto.setCashAnyway(true, null);
+            for (int i = 0; i < 4; i++) g.setCashForTest(g.getCash() + (lo + hi) / 2 - AutoBuilder.spendable(g));
+        });
+        OUT.printf("   cash: spendable %.0f, %d of them cost %.0f and %d cost %.0f%n", AutoBuilder.spendable(g), paid, lo, paid + 1, hi);
+        check("cash: fixture: the cash pays for " + paid + " and not " + (paid + 1), AutoBuilder.spendable(g) >= lo && AutoBuilder.spendable(g) < hi);
+        quietly(() -> auto.pass(g));
+        OUT.println("   cash: the pass:" + said(auto));
+        int at = stepOf(auto, POWER, false);
+        AutoBuilder.Step s = at < 0 ? null : auto.steps().get(at);
+        check("cash: the plant is ordered no more than its wires allow from the commissioning of the count ordered (" + (s == null ? "no step" : s.ordered() + " of " + s.wanted() + ", cut " + s.cut())
+                + "; allowed " + allowedPaid + " of the " + paid + " the money pays for)", s != null && s.ordered() <= allowedPaid && (s.ordered() == 0 || f.allows(s.ordered())));
     }
 
-    /** Whether the queue already reads the grid's first unit past the due, with no order of the plant's. */
-    static boolean unitLate(Game g, double firstDue) {
+    // ------------------------------------------------------------------------------------------------------------------ 9
+
+    /** The grid's carry, kW, with `open` of its units on site open as well as those standing: the founding wires and the units (Substations.carryKw(), the harness's own count). */
+    static double carryWith(Game g, Map<BuildingsTemplate, Long> open) {
         BuildingManager bm = g.getBuildingManager();
-        double output = g.getBuildingOutputAtEveryPost();
-        for (Map.Entry<BuildingsTemplate, Long> e : building(g, GRID, false).entrySet())
-            if (e.getValue() > 0 && g.getMonth() + Math.ceil(Math.max(bm.siteUnitMonths(e.getKey(), 1, output), bm.abroadUnitFloor(e.getKey(), 1)) - 1e-9) > firstDue) return true;
+        long sub = bm.getQuantity(Substations.ID), dist = bm.getQuantity(Substations.DISTRIBUTION_ID);
+        for (Map.Entry<BuildingsTemplate, Long> e : open.entrySet()) {
+            if (e.getKey().getId() == Substations.ID) sub += e.getValue();
+            if (e.getKey().getId() == Substations.DISTRIBUTION_ID) dist += e.getValue();
+        }
+        return Substations.carryKw(g.getServicesManager().getUtilitiesHandler().getFoundingGridKw(), sub, dist);
+    }
+
+    /** The carry one more distribution unit than stands would give: the wires' next unit. */
+    static double nextUnitKw(Game g) { return carryWith(g, Map.of(g.getBuildingManager().getTemplate(Substations.DISTRIBUTION_ID), 1L)); }
+
+    /** The grid's carry `months` from now: its units on site open by then as the frontier reads them (WorksValue.openByAfter()), with `n` of `t` on the crews (none: t null). */
+    static double carryBy(Game g, double months, BuildingsTemplate t, long n) {
+        return carryWith(g, WorksValue.openByAfter(g, building(g, GRID, false), months, t, n, t == null || n < 1 ? 0 : orderPoints(g, t, n)));
+    }
+
+    /** The months a promise's reading runs to at most. */
+    static final int CARRY_MOST = 600;
+
+    /** The first whole month from now by which the grid carries `kw` (carryBy()), read month by month; -1 for none within CARRY_MOST. */
+    static int monthsToCarry(Game g, double kw, BuildingsTemplate t, long n) {
+        if (carryWith(g, building(g, GRID, false)) < kw - 1e-3) return -1;
+        for (int m = 0; m <= CARRY_MOST; m++) if (carryBy(g, m, t, n) >= kw - 1e-3) return m;
+        return -1;
+    }
+
+    /**
+     * Whether the guard holds `n` of `t` for the promises the builder keeps (AutoBuilder.wiresDelayed(), read from outside): a carry the queue reads by its
+     * month that the order would leave short, or one read short already that it would reach later still.
+     */
+    static boolean breaks(Game g, BuildingsTemplate t, long n) {
+        for (Map.Entry<Double, Double> e : g.getAutoBuilder().wiresPromised().entrySet()) {
+            double months = e.getKey() - g.getMonth(), kw = e.getValue();
+            if (carryBy(g, months, null, 0) >= kw - 1e-3) {
+                if (carryBy(g, months, t, n) < kw - 1e-3) return true;
+            } else {
+                int was = monthsToCarry(g, kw, null, 0), with = monthsToCarry(g, kw, t, n);
+                if (was >= 0 && (with < 0 || with > was)) return true;
+            }
+        }
         return false;
+    }
+
+    /** Whether the queue reads some promise's carry short by its month, no order of the plant's on the crews. */
+    static boolean anyLate(Game g) {
+        for (Map.Entry<Double, Double> e : g.getAutoBuilder().wiresPromised().entrySet())
+            if (carryBy(g, e.getKey() - g.getMonth(), null, 0) < e.getValue() - 1e-3) return true;
+        return false;
+    }
+
+    /**
+     * What the builder should keep for a plant just placed in a town that kept nothing before, relying on `relied` (Frontier.relied(), months from `month0`):
+     * each month absolute where the queue, the plant now on the crews, reads the wires carrying it by then; a month whose carry an earlier one asks as much of
+     * dropped (the carry only grows as units open).
+     */
+    static java.util.TreeMap<Double, Double> kept(Game g, int month0, java.util.TreeMap<Double, Double> relied) {
+        java.util.TreeMap<Double, Double> k = new java.util.TreeMap<>();
+        double most = Double.NEGATIVE_INFINITY;
+        for (Map.Entry<Double, Double> e : relied.entrySet())
+            if (carryBy(g, e.getKey(), null, 0) >= e.getValue() - 1e-3 && e.getValue() > most + 1e-3) { k.put(month0 + e.getKey(), e.getValue()); most = e.getValue(); }
+        return k;
+    }
+
+    /** Whether two promise maps hold the same months with the same carry (to a watt). */
+    static boolean same(Map<Double, Double> a, Map<Double, Double> b) {
+        if (!a.keySet().equals(b.keySet())) return false;
+        for (Map.Entry<Double, Double> e : a.entrySet()) if (Math.abs(e.getValue() - b.get(e.getKey())) > 1e-3) return false;
+        return true;
+    }
+
+    /** A promise map for the log: month and MW. */
+    static String promised(Map<Double, Double> m) {
+        StringBuilder b = new StringBuilder("{");
+        for (Map.Entry<Double, Double> e : m.entrySet()) b.append(b.length() > 1 ? ", " : "").append(String.format("m%.1f: %.2f MW", e.getKey(), e.getValue() / 1000));
+        return b.append('}').toString();
     }
 
     static final String PROMISE_WORDS = "waits to preserve the opening of the wires Power's plants were ordered with";
 
     /**
-     * While a due stands, the town's draw grows until the pass would place an order the wires allow whose first unit the guard reads later and past the earliest due;
-     * then the pass holds it. `counter`: the first order whose reading leaves the unit on time or unslowed is placed on the way, and the plants it puts on the crews
-     * leave the queue reading the unit past the due already (the case the first reading of 0.9.219 left unprotected: it held only a unit read on time).
+     * While a promise stands, the town's draw grows until the pass would place an order the wires allow that the guard holds (breaks(): one unit of it leaves a
+     * promised carry short by its month); then the pass holds it. `counter`: the first order the guard lets through whole is placed on the way.
      */
     static void heavyHeld(Game g, String what, boolean counter) {
         AutoBuilder auto = g.getAutoBuilder();
-        double first = auto.wiresDue().first();
-        check(what + "fixture: the queue reads the grid's first unit by the earliest due (month " + first + ") before any order", !unitLate(g, first));
+        check(what + "fixture: the queue reads the wires carrying every promise by its month before any order (" + promised(auto.wiresPromised()) + ")", !anyLate(g));
         BuildAdvice.Suggestion heavy = null;
-        double[] reading = null;
         boolean counterDone = !counter;
         double peak0 = wires(g)[1];
         for (double more = 1.05; more <= 3.0 && heavy == null; more += .1) {
@@ -1244,25 +1374,22 @@ public final class PowerWiresCheck {
             if (c == null || c.ahead() == null) continue;
             long allowed = Math.min(c.count(), new Frontier(g, c, true, false).least());
             if (allowed < 1) continue;
-            double[] one = firstUnit(g, c, 1), whole = firstUnit(g, c, allowed);
-            if (guardHolds(g, one, auto.wiresDue().first())) { heavy = c; reading = one; }
-            else if (!counterDone && !guardHolds(g, whole, auto.wiresDue().first())) {
+            if (breaks(g, c.template(), 1)) heavy = c;
+            else if (!counterDone && !breaks(g, c.template(), allowed)) {
                 counterDone = true;
                 quietly(() -> auto.pass(g));
                 int at = stepOf(auto, POWER, false);
                 AutoBuilder.Step s = at < 0 ? null : auto.steps().get(at);
                 boolean line = auto.held().stream().anyMatch(h -> h.contains(PROMISE_WORDS));
-                OUT.printf("   %scounter-case: %d x %s, the first unit reads %.2f months without it and %.2f with (due month %.0f, now %d); the pass:%s%n", what, allowed, c.template().getName(),
-                        whole[0], whole[1], auto.wiresDue().first(), g.getMonth(), said(auto));
-                check(what + "an order whose reading leaves the first unit on time or unslowed is placed (" + (s == null ? "no step" : s.ordered() + " of " + allowed + ", cut " + s.cut()) + ")",
+                OUT.printf("   %scounter-case: %d x %s, every promise kept with it (month %d); the pass:%s; wiresPromised %s%n", what, allowed, c.template().getName(), g.getMonth(), said(auto),
+                        promised(auto.wiresPromised()));
+                check(what + "an order that leaves every promised carry by its month is placed (" + (s == null ? "no step" : s.ordered() + " of " + allowed + ", cut " + s.cut()) + ")",
                         s != null && s.ordered() == allowed && s.cut() != AutoBuilder.Cut.BUILDERS && !line);
             }
         }
-        OUT.printf("   %sthe order the pass would place: %s; its first unit reads %s months without it and %s with one unit of it, the earliest due month %.0f, now %d%n", what,
-                heavy == null ? "none" : heavy.count() + " x " + heavy.template().getName(), reading == null ? "-" : String.format("%.2f", reading[0]), reading == null ? "-" : String.format("%.2f", reading[1]),
-                first, g.getMonth());
-        check(what + "fixture: the order the pass would place opens the grid's first unit later (" + (reading == null ? "none" : reading[1] + " against " + reading[0]) + ") and past the earliest due, the queue already reading it past (" + unitLate(g, first) + ")",
-                heavy != null && counterDone && guardHolds(g, reading, auto.wiresDue().first()) && unitLate(g, first));
+        OUT.printf("   %sthe order the pass would place: %s; month %d, wiresPromised %s, the queue reading one short already: %s%n", what,
+                heavy == null ? "none" : heavy.count() + " x " + heavy.template().getName(), g.getMonth(), promised(auto.wiresPromised()), anyLate(g));
+        check(what + "fixture: one unit of the order the pass would place leaves a promised carry short by its month, or later still", heavy != null && counterDone);
         if (heavy == null) return;
         quietly(() -> auto.pass(g));
         OUT.println("   " + what + "a pass:" + said(auto));
@@ -1274,69 +1401,193 @@ public final class PowerWiresCheck {
     }
 
     static void promise() {
-        OUT.println("--- 9. the promise: the wires a plant was ordered with open by its month, and hold power's own later orders that would put them past it ---");
+        OUT.println("--- 9. the promise: the carry a plant was ordered with, kept by each month it relies on it against power's own later orders ---");
         Game g = wiresTown("promise", PROMISE_UNITS);
         AutoBuilder auto = g.getAutoBuilder();
         BuildAdvice.Suggestion card = powerCard(g);
         if (card == null || card.ahead() == null) { check("fixture: the town has a power card", false); return; }
         Frontier f = new Frontier(g, card, true, false);
         long least = f.least();
-        double due = f.due(least);
+        java.util.TreeMap<Double, Double> relied = f.relied(least);
         int month0 = g.getMonth();
-        OUT.printf("   the card %s x %d, the frontier allows %d; the plant relies on the wires on site from month +%.0f%n", card.template().getName(), card.count(), least, due);
-        check("fixture: grid units on order and the standing wires short in a month the plant stands, the plants on site serving none of it (due +" + due + ")",
-                least >= 1 && Double.isFinite(due) && BuildAdvice.units(building(g, GRID, false)) > 0);
-        if (!Double.isFinite(due)) return;
+        OUT.printf("   the card %s x %d, the frontier allows %d; it relies on the wires on site for %s (months from now)%n", card.template().getName(), card.count(), least, promised(relied));
+        check("fixture: grid units on order and the standing wires short in months the plant stands, the plants on site serving none of it (" + relied.size() + " months)",
+                least >= 1 && !relied.isEmpty() && BuildAdvice.units(building(g, GRID, false)) > 0);
+        if (relied.isEmpty()) return;
         quietly(() -> auto.pass(g));
-        OUT.println("   the pass:" + said(auto) + "; wiresDue " + auto.wiresDue());
-        check("the plant is placed (step " + stepOf(auto, POWER, true) + ") and the law records the month it relies on the wires by (" + (month0 + due) + "): wiresDue " + auto.wiresDue(),
-                stepOf(auto, POWER, true) >= 0 && auto.wiresDue().contains(month0 + due));
-        double by = month0 + due;
-        long counted = BuildAdvice.units(WorksValue.openByAfter(g, building(g, GRID, false), due, null, 0, 0));
-        long units0 = gridUnits(g);
-        // The save keeps the due: the state through Gson into the city another game's.
+        java.util.TreeMap<Double, Double> expect = kept(g, month0, relied);
+        OUT.println("   the pass:" + said(auto) + "; wiresPromised " + promised(auto.wiresPromised()));
+        check("the plant is placed (step " + stepOf(auto, POWER, true) + ") and the law keeps the carry it relies on by each month, as the harness reads it (" + promised(expect) + ")",
+                stepOf(auto, POWER, true) >= 0 && !expect.isEmpty() && same(expect, auto.wiresPromised()));
+        // The save keeps the promises: the state through Gson into the city another game's.
         AutoBuilder.State back = new com.google.gson.Gson().fromJson(new com.google.gson.Gson().toJson(auto.toState()), AutoBuilder.State.class);
         Game other2 = city("promise-load", 1);
         quietly(() -> other2.getAutoBuilder().restore(back));
-        check("a save round trip keeps the dues (" + auto.wiresDue() + " and " + other2.getAutoBuilder().wiresDue() + ")", !auto.wiresDue().isEmpty() && auto.wiresDue().equals(other2.getAutoBuilder().wiresDue()));
-        // While the due stands, an order of power's own that would put the first unit past it: the town's draw grows, so that the pass orders more plants (a plant
-        // that put its predecessor's wires past its opening would leave both behind them). The town's other works are 9's second town (overtaken()).
+        check("a save round trip keeps the promises (" + promised(auto.wiresPromised()) + " and " + promised(other2.getAutoBuilder().wiresPromised()) + ")",
+                !auto.wiresPromised().isEmpty() && same(auto.wiresPromised(), other2.getAutoBuilder().wiresPromised()));
+        // While the promises stand, an order of power's own that would leave one short: the town's draw grows, so that the pass orders more plants (a plant that put
+        // its predecessor's wires past its opening would leave both behind them). The town's other works are 9's second town (overtaken()).
         heavyHeld(g, "", true);
-        // Run on: the units the due counted are open by its month, and it is gone the month after it passes.
-        int to = (int) Math.ceil(by) - g.getMonth();
-        Delivery trace = new Delivery("on");
-        Run ran = run(g, null, to, trace, true);
-        for (String t : ran.dues) OUT.println("   due: " + t);
-        long open = gridUnits(g) - units0;
-        OUT.printf("   month %d (due by %.0f): %d of the %d units the due counted are open; wiresDue %s%n", g.getMonth(), by, open, counted, auto.wiresDue());
-        check("the grid units the due counted (" + counted + ") are open by its month (" + open + ")", counted >= 1 && open >= counted);
-        months(g, 2);
-        check("the due is gone the month after it passes (month " + g.getMonth() + ", wiresDue " + auto.wiresDue() + ")", !auto.wiresDue().contains(by));
+        // Run on to the last promise's month: each carry kept for the plant stands by its month, and none is kept past it.
+        double last = expect.lastKey();
+        List<String> missed = new ArrayList<>();
+        java.util.TreeMap<Double, Double> pending = new java.util.TreeMap<>(expect);
+        while (!pending.isEmpty() && g.getMonth() <= Math.ceil(last) + 1) {
+            months(g, 1);
+            for (java.util.Iterator<Map.Entry<Double, Double>> it = pending.entrySet().iterator(); it.hasNext(); ) {
+                Map.Entry<Double, Double> e = it.next();
+                if (Math.ceil(e.getKey() - 1e-9) > g.getMonth()) continue;
+                if (carryWith(g, Map.of()) < e.getValue() - 1e-3) missed.add(String.format("m%.1f: %.2f of %.2f MW", e.getKey(), carryWith(g, Map.of()) / 1000, e.getValue() / 1000));
+                it.remove();
+            }
+        }
+        OUT.printf("   month %d (the last promise month %.1f): the wires carry %.2f MW; wiresPromised %s%n", g.getMonth(), last, carryWith(g, Map.of()) / 1000, promised(auto.wiresPromised()));
+        check("each carry the law kept for the plant stands by its month (" + promised(expect) + (missed.isEmpty() ? "" : "; short " + missed) + ")", pending.isEmpty() && missed.isEmpty());
+        months(g, 1);
+        check("no promise is kept past its month (month " + g.getMonth() + ", wiresPromised " + promised(auto.wiresPromised()) + ")",
+                auto.wiresPromised().keySet().stream().noneMatch(m -> m < g.getMonth() - 1));
+        twoUnits();
+        discharged();
         overtaken();
     }
 
+    /** Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. */
+    static final double[] TWO_CREWS = {3, 2, 2.5, 1.5};
 
-    /** Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read open by their due (each a few points: the finest load the crews take). */
-    static final String HOME = "House";
+    /** Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. */
+    static final long TWO_GRID_UNITS = 5;
 
-    /** The grid's soonest first unit with `n` of t ordered on the crews (the crews' quote, as firstUnit()'s after). */
-    static double unitMonthsWith(Game g, BuildingsTemplate t, long n) {
-        BuildingManager bm = g.getBuildingManager();
-        double output = g.getBuildingOutputAtEveryPost(), points = orderPoints(g, t, n), soonest = Double.POSITIVE_INFINITY;
-        for (Map.Entry<BuildingsTemplate, Long> e : building(g, GRID, false).entrySet())
-            if (e.getValue() > 0) {
-                double m = Math.max(bm.siteUnitMonthsAfter(e.getKey(), 1, output, t, n, points), bm.abroadUnitFloor(e.getKey(), 1));
-                if (!Double.isNaN(m)) soonest = Math.min(soonest, m);
+    /**
+     * 9 (b): the carry relied on, not the first unit. Section 9's town with more wires on order (TWO_GRID_UNITS), at the builder's highest reserve, its builders
+     * raised (Construction Depots, TWO_CREWS tried in turn) until the plant relies on two of the wires' units in a month after its opening; then the order
+     * the wires allow power next, whose points would put the second unit past that month, the first still on time: 9b39ee4a0's reading (the soonest unit
+     * against the earliest month) placed it whole; the law cuts it to the most that keeps both.
+     */
+    static void twoUnits() {
+        OUT.println("--- 9 (b) the carry relied on: a plant relying on two units by its months; power's order that would put the second past them is cut, the first on time ---");
+        for (double crews : TWO_CREWS) if (twoUnitsWith(crews)) return;
+        check("two: fixture: a town whose plant relies on two units in a month and whose next power order would put the second past it, the first on time", false);
+    }
+
+    /** One try of 9 (b) at `crews` times the town's builders: false where the fixture does not arise there (said why), true once its assertions ran. */
+    static boolean twoUnitsWith(double crews) {
+        Game g = wiresTown("promise-two", TWO_GRID_UNITS);
+        AutoBuilder auto = g.getAutoBuilder();
+        double out0 = g.getBuildingOutputAtEveryPost();
+        quietly(() -> {
+            BuildingManager bm = g.getBuildingManager();
+            for (int guard = 0; guard < 80 && g.getBuildingOutputAtEveryPost() < crews * out0; guard++) {
+                bm.addStack(named(g, "Construction Depot"), 1, true);
+                g.getServicesManager().updateServices();
             }
-        return soonest;
+            auto.setSlack(AutoBuilder.SLACK_MOST, null);
+        });
+        BuildAdvice.Suggestion card = powerCard(g);
+        if (card == null || card.ahead() == null) { OUT.printf("   two: builders x%.1f: no power card%n", crews); return false; }
+        Frontier f = new Frontier(g, card, true, false);
+        long least = f.least();
+        java.util.TreeMap<Double, Double> relied = f.relied(least);
+        double one = nextUnitKw(g), most = relied.isEmpty() ? 0 : java.util.Collections.max(relied.values());
+        OUT.printf("   two: builders x%.1f (%d, from %.0f): the card %s x %d at reserve %.2f, the frontier allows %d; it relies on %s; the founding wires and one unit carry %.2f MW%n", crews,
+                g.getBuildingOutputAtEveryPost(), out0, card.template().getName(), card.count(), auto.getSlack(), least, promised(relied), one / 1000);
+        if (!(least >= 1 && most > one + 1e-3)) { OUT.println("   two: ...it relies on no more than one unit's carry"); return false; }
+        quietly(() -> auto.pass(g));
+        OUT.println("   two: the pass:" + said(auto) + "; wiresPromised " + promised(auto.wiresPromised()));
+        double second = auto.wiresPromised().entrySet().stream().filter(e -> e.getValue() > one + 1e-3).map(Map.Entry::getKey).findFirst().orElse(Double.NaN);
+        double first = auto.wiresDue().isEmpty() ? Double.NaN : auto.wiresDue().first();
+        check("two: (builders x" + crews + ") the law keeps the second unit's carry by its month (m" + second + ") as well as the first's (m" + first + ")", Double.isFinite(second) && Double.isFinite(first));
+        if (!Double.isFinite(second) || !Double.isFinite(first)) return true;
+        // The draw grows until the order the wires allow power next would leave the second unit's carry short by its month, the first unit still open by the first month.
+        BuildAdvice.Suggestion heavy = null;
+        long n = 0;
+        int firstWith = -1, secondWith = -1;
+        {
+            double kw = auto.wiresPromised().get(second), peak0 = wires(g)[1];
+            for (double more = 1.05; more <= 1.6 && heavy == null; more += .05) {
+                drawPast(g, more * peak0);
+                BuildAdvice.Suggestion c = powerCard(g);
+                long allowed = c == null || c.ahead() == null ? 0 : Math.min(c.count(), new Frontier(g, c, true, false).least());
+                if (allowed < 1) continue;
+                int a = monthsToCarry(g, one, c.template(), allowed), b = monthsToCarry(g, kw, c.template(), allowed);
+                if (a >= 0 && g.getMonth() + a <= first && breaks(g, c.template(), allowed)) {
+                    heavy = c;
+                    n = allowed;
+                    firstWith = a;
+                    secondWith = b;
+                }
+            }
+        }
+        if (heavy == null) { OUT.printf("   two: ...no order power places next would put the second unit past its month (m%.1f) with the first on time (m%.1f)%n", second, first); return false; }
+        OUT.printf("   two: the order the pass would place: %d x %s; with it the first unit opens by month %d (first promise m%.1f), the second's carry by month %d (m%.1f)%n",
+                n, heavy.template().getName(), g.getMonth() + firstWith, first, g.getMonth() + secondWith, second);
+        BuildingsTemplate t = heavy.template();
+        long upTo = 0;                                        // the most of it that leaves every promise, unit by unit
+        while (upTo < n && !breaks(g, t, upTo + 1)) upTo++;
+        long kept = upTo;
+        quietly(() -> auto.pass(g));
+        OUT.println("   two: a pass:" + said(auto) + "; the most of it that keeps every promise " + kept);
+        int at = stepOf(auto, POWER, false);
+        AutoBuilder.Step s = at < 0 ? null : auto.steps().get(at);
+        check("two: the order is cut by the builders to the most that keeps the second unit's carry by its month (" + (s == null ? "no step" : s.ordered() + " of " + s.wanted() + ", cut " + s.cut())
+                + "; " + kept + " of " + n + ")", s != null && s.ordered() == kept && kept < n && s.cut() == AutoBuilder.Cut.BUILDERS);
+        return true;
     }
 
     /**
-     * 9's second town: section 9's, its plant placed and its due recorded; then its power served now (plants stood), its General care stood at the line now in
+     * 9 (c): a promise kept is discharged. Section 9's town, its plant placed and its promise recorded, run with the builder off until the standing wires carry
+     * the promise, before its month; then the pass keeps nothing for it, and an order of power's own that slows the next unit on site (which no plant relied
+     * on) past that month is placed.
+     */
+    static void discharged() {
+        OUT.println("--- 9 (c) a promise kept is discharged: once the wires carrying it stand it keeps nothing, and power's order that slows the next unit is placed ---");
+        Game g = wiresTown("promise-kept", PROMISE_UNITS);
+        AutoBuilder auto = g.getAutoBuilder();
+        quietly(() -> auto.pass(g));
+        if (auto.wiresPromised().isEmpty()) { check("kept: fixture: the plant's pass records a promise", false); return; }
+        java.util.TreeMap<Double, Double> was = new java.util.TreeMap<>(auto.wiresPromised());
+        double month = was.lastKey(), kw = was.lastEntry().getValue();
+        OUT.println("   kept: the plant's pass:" + said(auto) + "; wiresPromised " + promised(was));
+        quietly(() -> auto.setOn(false, null));
+        int ran = 0;
+        while (carryWith(g, Map.of()) < kw - 1e-3 && g.getMonth() < month && ran++ < 200) months(g, 1);
+        quietly(() -> auto.setOn(true, null));
+        OUT.printf("   kept: month %d, the standing wires carry %.2f MW (the last promise %.2f MW by m%.1f)%n", g.getMonth(), carryWith(g, Map.of()) / 1000, kw / 1000, month);
+        check("kept: fixture: the standing wires carry every promise before the last one's month (month " + g.getMonth() + " against m" + month + "), units left on site ("
+                + BuildAdvice.units(building(g, GRID, false)) + ")", carryWith(g, Map.of()) >= kw - 1e-3 && g.getMonth() < month && BuildAdvice.units(building(g, GRID, false)) > 0);
+        // The draw grows until one unit of power's order would slow the next unit on site past the promise's month (9b39ee4a0's guard held it then).
+        BuildAdvice.Suggestion heavy = null;
+        double next = nextUnitKw(g), peak0 = wires(g)[1];
+        int without = -1, with = -1;
+        for (double more = 1.05; more <= 3.0 && heavy == null; more += .05) {
+            drawPast(g, more * peak0);
+            BuildAdvice.Suggestion c = powerCard(g);
+            if (c == null || c.ahead() == null || Math.min(c.count(), new Frontier(g, c, true, false).least()) < 1) continue;
+            int a = monthsToCarry(g, next, null, 0), b = monthsToCarry(g, next, c.template(), 1);
+            if (a >= 0 && (b < 0 || b > a) && (b < 0 || g.getMonth() + b > month)) { heavy = c; without = a; with = b; }
+        }
+        OUT.printf("   kept: the order the pass would place: %s; the next unit opens by month %d, with one unit of it %d (the old month m%.1f)%n",
+                heavy == null ? "none" : heavy.count() + " x " + heavy.template().getName(), g.getMonth() + without, with < 0 ? -1 : g.getMonth() + with, month);
+        check("kept: fixture: one unit of power's order slows the next unit on site past the kept promise's month", heavy != null);
+        quietly(() -> auto.pass(g));
+        OUT.println("   kept: the pass:" + said(auto) + "; wiresPromised " + promised(auto.wiresPromised()));
+        check("kept: the pass keeps nothing for the promise the standing wires carry (" + promised(was) + " then, " + promised(auto.wiresPromised()) + " now)",
+                was.entrySet().stream().noneMatch(e -> auto.wiresPromised().containsKey(e.getKey())));
+        if (heavy == null) return;
+        int at = stepOf(auto, POWER, false);
+        boolean line = auto.held().stream().anyMatch(h -> h.contains(PROMISE_WORDS));
+        check("kept: power's order that slows the next unit is placed, not held for it (" + (at < 0 ? "no step" : auto.steps().get(at).ordered() + " of " + auto.steps().get(at).wanted() + ", cut "
+                + auto.steps().get(at).cut()) + ")", at >= 0 && auto.steps().get(at).ordered() >= 1 && !line);
+    }
+
+    /** Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crews take). */
+    static final String HOME = "House";
+
+    /**
+     * 9's second town: section 9's, its plant placed and its promise recorded; then its power served now (plants stood), its General care stood at the line now in
      * its least unit (the one offered for it), the reserve raised to its most, so that care wants an order at its date and lacks nothing now, and homes going up
-     * by hand on the same crews, as many as leave the wires read open by their due. Their orders are placed whole though they put the
-     * wires past the due (a generator waits for its interconnection; the town's works do not wait for the generator), and the due moves with the wires to
-     * their new month, against which power's own later orders are then held (9's first town, heavyHeld()).
+     * by hand on the same crews, as many as leave the wires read carrying the first promise by its month. Their orders are placed whole though they leave the
+     * wires short of it then (a generator waits for its interconnection; the town's works do not wait for the generator), and the promise moves with the wires to
+     * the month they carry it by, against which power's own later orders are then held (9's first town, heavyHeld()).
      * The draw's lever is not used here: the water works it stands take the builders' workers, and the plants stood leave the frontier allowing no plant.
      */
     static void overtaken() {
@@ -1344,16 +1595,17 @@ public final class PowerWiresCheck {
         AutoBuilder auto = g.getAutoBuilder();
         BuildingManager bm = g.getBuildingManager();
         quietly(() -> auto.pass(g));
-        if (auto.wiresDue().isEmpty()) { check("overtaken: fixture: the plant's pass records a due", false); return; }
-        double due = auto.wiresDue().first(), before = unitMonths(g);
+        if (auto.wiresPromised().isEmpty()) { check("overtaken: fixture: the plant's pass records a promise", false); return; }
+        double due = auto.wiresDue().first(), kw = auto.wiresPromised().get(due);
         int month = g.getMonth();
-        OUT.printf("   overtaken: the plant's pass:%s; due month %.0f, the first unit reads %.2f months (month %d)%n", said(auto), due, before, month);
-        check("overtaken: fixture: the queue reads the wires open by the due (month " + (month + Math.ceil(before - 1e-9)) + " by " + due + ")",
-                Double.isFinite(before) && month + Math.ceil(before - 1e-9) <= due);
+        OUT.printf("   overtaken: the plant's pass:%s; wiresPromised %s, the first promise's carry by month %d (month %d)%n", said(auto), promised(auto.wiresPromised()),
+                month + monthsToCarry(g, kw, null, 0), month);
+        check("overtaken: fixture: the queue reads the wires carrying the first promise by its month (" + (month + monthsToCarry(g, kw, null, 0)) + " by " + due + ")",
+                carryBy(g, due - month, null, 0) >= kw - 1e-3);
         // The town's power served now, so that no order waits for its plants' first completion (the crew guard's own law for a measure short now, PW3's): plants stood.
         plantsTo(g, plants(g)[1] * PowerDispatch.PLAN_PEAK_SEASON / PowerDispatch.PLAN_PEAK_HOUR, STEAM);
-        check("overtaken: fixture: the town's power lacks nothing now (" + Math.round(plants(g)[0]) + " kW firm), its due standing (wiresDue " + auto.wiresDue() + ")",
-                !BuildAdvice.lacksNow(g, POWER) && auto.wiresDue().contains(due));
+        check("overtaken: fixture: the town's power lacks nothing now (" + Math.round(plants(g)[0]) + " kW firm), its promise standing (" + promised(auto.wiresPromised()) + ")",
+                !BuildAdvice.lacksNow(g, POWER) && auto.wiresPromised().containsKey(due));
         java.util.Set<BuildingsTemplate> known = new java.util.HashSet<>(), least = new java.util.HashSet<>();
         for (BuildingsTemplate t : bm.getTemplates()) if (bm.isTemplateKnown(t)) known.add(t);
         quietly(() -> {
@@ -1369,37 +1621,37 @@ public final class PowerWiresCheck {
             bm.setTemplateKnown(t -> known.contains(t) && (least.contains(t) || !CARE.serves(t)));
             auto.setSlack(AutoBuilder.SLACK_MOST, null);
         });
-        // The homes by hand: the most the crews' quote leaves the wires open by the due with.
+        // The homes by hand: the most the crews' quote leaves the wires carrying the first promise by its month with.
         BuildingsTemplate home = named(g, HOME);
         long lo = 0, hi = 1;
-        while (hi < 1_000_000 && month + Math.ceil(unitMonthsWith(g, home, hi) - 1e-9) <= due) { lo = hi; hi *= 2; }
-        while (hi - lo > 1) { long mid = lo + (hi - lo) / 2; if (month + Math.ceil(unitMonthsWith(g, home, mid) - 1e-9) <= due) lo = mid; else hi = mid; }
+        while (hi < 1_000_000 && carryBy(g, due - month, home, hi) >= kw - 1e-3) { lo = hi; hi *= 2; }
+        while (hi - lo > 1) { long mid = lo + (hi - lo) / 2; if (carryBy(g, due - month, home, mid) >= kw - 1e-3) lo = mid; else hi = mid; }
         long homes = lo;
         if (homes > 0) quietly(() -> g.buildStack(home, homes, false));
-        double loaded = unitMonths(g);
-        OUT.printf("   overtaken: %d %s by hand on site: the first unit reads %.2f months (month %.0f, due %.0f)%n", homes, HOME, loaded, month + Math.ceil(loaded - 1e-9), due);
-        check("overtaken: fixture: with the homes on the crews the queue reads the wires open by the due (month " + (month + Math.ceil(loaded - 1e-9)) + " by " + due + ")",
-                month + Math.ceil(loaded - 1e-9) <= due);
+        OUT.printf("   overtaken: %d %s by hand on site: the first promise's carry by month %d (m%.1f)%n", homes, HOME, month + monthsToCarry(g, kw, null, 0), due);
+        check("overtaken: fixture: with the homes on the crews the queue reads the wires carrying the first promise by its month (" + (month + monthsToCarry(g, kw, null, 0)) + " by " + due + ")",
+                carryBy(g, due - month, null, 0) >= kw - 1e-3);
         BuildAdvice.Ahead reserve = BuildAdvice.opening(g, 0, auto.getSlack());
         double[] sd = BuildAdvice.supplyDemand(g, CARE, Map.of(), BuildAdvice.NOW);
         check("overtaken: fixture: " + CARE.label() + " lacks nothing now (" + Math.round(sd[0]) + " of " + Math.round(sd[1]) + ", in " + least.stream().map(BuildingsTemplate::getName).toList() + ") and is short at the reserve "
                 + auto.getSlack() + ", nothing of it on site", !BuildAdvice.lacksNow(g, CARE) && !BuildAdvice.maintained(g, CARE, Map.of(), reserve) && BuildAdvice.units(BuildAdvice.onSite(g, CARE)) == 0);
         quietly(() -> auto.pass(g));
-        OUT.printf("   overtaken: the pass at reserve %.2f:%s; wiresDue %s%n", auto.getSlack(), said(auto), auto.wiresDue());
+        OUT.printf("   overtaken: the pass at reserve %.2f:%s; wiresPromised %s%n", auto.getSlack(), said(auto), promised(auto.wiresPromised()));
         for (String h : auto.held()) OUT.println("   held: " + (h.length() > 240 ? h.substring(0, 240) : h));
         List<String> others = new ArrayList<>();
         for (AutoBuilder.Step st : auto.steps())
             if (st.measure().kind() != BuildAdvice.Kind.POWER && st.measure().kind() != BuildAdvice.Kind.GRID && st.ordered() >= 1)
                 others.add(st.ordered() + " " + st.building() + " (" + st.measure().label() + ")");
-        double after = unitMonths(g);
-        double opens = month + Math.ceil(after - 1e-9);
-        check("overtaken: fixture: the pass orders the town's care (" + others + ") and the wires then open past the due (month " + opens + " against " + due + ")",
-                !others.isEmpty() && opens > due);
+        int to = monthsToCarry(g, kw, null, 0);
+        double opens = month + to;
+        check("overtaken: fixture: the pass orders the town's care (" + others + ") and the wires then carry the first promise only past its month (month " + opens + " against " + due + ")",
+                !others.isEmpty() && to >= 0 && opens > due);
         boolean otherHeld = auto.held().stream().anyMatch(h -> h.contains(PROMISE_WORDS) && !h.startsWith(POWER.label() + " "));
         boolean whole = auto.steps().stream().noneMatch(st -> st.measure().kind() != BuildAdvice.Kind.POWER && st.measure().kind() != BuildAdvice.Kind.GRID && st.ordered() < st.wanted());
         check("overtaken: no order of the town's other works is held for the wires: each placed whole (" + others + ")", !otherHeld && whole);
-        check("overtaken: the due moves with the wires: none falls before their opening, month " + opens + " (wiresDue " + auto.wiresDue() + ")",
-                !auto.wiresDue().isEmpty() && auto.wiresDue().first() >= opens - 1e-9 && auto.wiresDue().contains(opens));
+        check("overtaken: the promise moves with the wires: its carry kept by month " + opens + ", none before it (" + promised(auto.wiresPromised()) + ")",
+                auto.wiresPromised().containsKey(opens) && auto.wiresPromised().get(opens) >= kw - 1e-3
+                        && auto.wiresPromised().headMap(opens).values().stream().noneMatch(v -> v >= kw - 1e-3));
     }
 
     // ------------------------------------------------------------------------------------------------------------------ 10
@@ -1588,6 +1840,7 @@ public final class PowerWiresCheck {
         searched();
         reoffered();
         frontier();
+        frontierCut();
         promise();
         rushed();
         abroad();
