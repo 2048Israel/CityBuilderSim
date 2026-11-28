@@ -263,9 +263,17 @@ false, measuring only).
   for its wires at months 118-119, and ordered 9 and a substation at 120, power's points bunched as the homes start
   (household capacity 78 short of off at month 130, 246 at 140, 122 at 180).
 - ★ **The mechanism is real; the Diesel is the law plus the ranking's lump.** One construction sector builds the homes
-  and the utility, and its price rises with the work ahead of it: a power project in a small town crowds out its
-  housing through the same crews, as the boomtowns of the oil sands and the Bakken found. That is the model's
-  construction market, not this batch's, and holding a plant its wires cannot carry is the law's point. The batch's
+  and the utility, and its price rises with the work ahead of it: a power project crowds out the town's housing
+  through the same crews, in its cost and in the financing over its wait. The Reserve Bank of Australia's liaison
+  reports it (Statement on Monetary Policy, February 2024, "Box A: Insights from Liaison",
+  https://www.rba.gov.au/publications/smp/2024/feb/box-a-insights-from-liaison.html): residential builders and civil
+  contractors "regularly note competition from non-residential construction activity in sourcing materials and
+  labour, which is maintaining upwards pressure on costs", the capacity to deliver the projects "remains stretched",
+  higher-density projects face "elevated costs for land, financing and construction", and home building is expected
+  to slow "as builders work through the backlog of construction work". The box gives no figure for the effect: the
+  3.4% (556 of 16,523) is the model's own magnitude, in a small town whose power orders are a large share of the
+  builders' queue. REV-PW9-G's third look accepted it as credible crowding-out. That is the model's construction
+  market, not this batch's, and holding a plant its wires cannot carry is the law's point. The batch's
   part is the order: held at month 120, power fell to the ranking's next card, a long-lead Diesel the law allows, and
   then to the steam stations a month later, so the town carried both on its queue. The ranking's choice of the next
   card when the first is held for its wires is PW3's plan, unchanged here; it is noted, not mended.

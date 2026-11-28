@@ -781,6 +781,37 @@ public final class Retail extends Sector {
         return rate > 0 ? rate : 1;
     }
 
+    /**
+     * A SHOP THE TOWN GOES SHORT OF IS STAFFED AT THE FILL (HG1, 2026-11-28; Sector.unitsAtTheFill()): of a shop (a
+     * building with coverage; never a station), as many as close the gap the shops standing and on site leave at
+     * their nameplate (basketsShort()), and no more (REV-HG1): an order of more is read the ordinary way. Jerus's 1900
+     * city was held out of every shop by the spare-worker test for 79 months, 97.5% hungry.
+     */
+    @Override
+    protected long unitsAtTheFill(BuildingsTemplate t) {
+        if (t == null || !(t.getCoverage() > 0)) return 0;
+        double gap = basketsShort();
+        return gap > 0 ? (long) Math.ceil(gap / t.getCoverage()) : 0;
+    }
+
+    /** The baskets the households need that the shops standing and on site, at their nameplate coverage, cannot serve (HG1); 0 when they can. */
+    public double basketsShort() {
+        ham.citybuildersim.HouseholdBalance households = game == null ? null : game.getHouseholdBalance();
+        double needed = households != null ? households.groceriesNeeded() : population;
+        return needed > 0 ? Math.max(0, needed - getStoreCoverage() - storeCoverageOnSite()) : 0;
+    }
+
+    /**
+     * Whether the town goes without shops (HG1): the shops standing and on site, at their nameplate coverage, serve
+     * fewer baskets than the households need (HouseholdBalance.groceriesNeeded(), a basket a head). Nameplate, not at
+     * the operating rate: a shop short of staff is not a shop the town goes without, and in a town with no spare
+     * workers another shop staffed at the fill only spreads them thinner (GW0/GW1; the dry run's GroundSkipCheck town,
+     * where shops at the operating rate stayed short and kept being added).
+     */
+    public boolean townGoesShort() {
+        return basketsShort() > 0;
+    }
+
     /*
      * THE INVESTMENT TEST COUNTS THE STAFF (0.7.106, batch P5; Jerus's A18,
      * 2026-10-10, "all rec"). What a shop or a station would clear a month -
