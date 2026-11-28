@@ -140,10 +140,15 @@ public class DebtManager {
        0.79 a quarter, a half-life of 8.8 months; English, Nelson and Sack
        2003, 0.72-0.78), in quarter points (Bernanke, "Gradualism", 2004).
 
-       So the city's rule runs the world's: each month the rule holds the
-       dial its shadow closes RULE_CLOSE of its gap to the rule's rate, and
-       the dial moves in whole RULE_STEPs toward the shadow (plus, under a
-       band's mix, the currency's term, which acts at once), never past it.
+       So the city's rule runs the world's shadow: each month the rule holds
+       the dial its shadow closes RULE_CLOSE of its gap to the rule's rate,
+       and the dial is the whole RULE_STEP nearest the shadow (plus, under a
+       band's mix, the currency's term, which acts at once). NEAREST, NOT
+       TOWARD: the world's rate moves in whole steps toward its shadow and
+       never past it, and a city's rule that did so stood a step off its own
+       rate for good once on target (3.25% where Standard says 3.00%, the
+       shadow closing on 3.00% and never reaching it); a real bank sets the
+       quarter point nearest where it wants the rate.
        Every strictness alike: the shadow closes on that strictness's rule.
        While the rule does not hold the dial (the player's hand, a peg, gold,
        a band's currency aim, no year of prices yet) the shadow is the dial,
@@ -155,16 +160,16 @@ public class DebtManager {
     /** The months for the rule's shadow to close half its gap to the rule's rate: the world's banks' (PolicyRates.RULE_HALF_LIFE; an estimated rule's quarterly smoothing of about 0.8, Clarida, Gali and Gertler 2000). */
     public static final int RULE_HALF_LIFE = PolicyRates.RULE_HALF_LIFE;
 
-    /** The step the dial moves in under the rule: a quarter point, the world's banks' (PolicyRates.STEP). */
+    /** The step the dial moves in under the rule, and the grid it stands on: a quarter point, the world's banks' (PolicyRates.STEP). */
     public static final double RULE_STEP = PolicyRates.STEP;
 
     /** The share of its gap to the rule's rate the shadow closes in a month: one less 0.5 to the 1 over RULE_HALF_LIFE. */
     public static final double RULE_CLOSE = 1 - StrictMath.pow(.5, 1.0 / RULE_HALF_LIFE);
 
-    /** Where the rule has the rate, the shadow the dial follows in whole steps; NaN until a month, a hand-over or a load sets it, and then read as the dial. */
+    /** Where the rule has the rate, the shadow the dial stands at the step nearest; NaN until a month, a hand-over or a load sets it, and then read as the dial. */
     private double ruleShadow = Double.NaN;
 
-    /** The rule's shadow (ASH2): where the rule has the rate, which the dial follows in whole RULE_STEPs; the dial itself while the rule does not hold it. */
+    /** The rule's shadow (ASH2): where the rule has the rate, which the dial stands at the whole RULE_STEP nearest; the dial itself while the rule does not hold it. */
     public double getRuleShadow() { return Double.isFinite(ruleShadow) ? ruleShadow : baseRate; }
 
     /** The shadow a save carried (ASH2); one that is not a number (a save from before it) leaves the shadow at the dial. */
@@ -176,9 +181,10 @@ public class DebtManager {
     /**
      * The rule's month (ASH2): the shadow closes RULE_CLOSE of its gap to the
      * rule's rate at this inflation (advisedPolicyRate(), the city's target
-     * and strictness), and the dial moves in whole RULE_STEPs toward the
+     * and strictness), and the dial is the whole RULE_STEP nearest the
      * shadow plus `extra` (the currency's term under a band's mix, 0
-     * otherwise), held inside the dial's bounds, never past it. Returns the
+     * otherwise), held inside the dial's bounds - so it moves in whole steps,
+     * after the first month a hand-over from a dial off the grid. Returns the
      * dial it set.
      */
     public double ruleMonth(double inflation, double extra) {
@@ -186,8 +192,7 @@ public class DebtManager {
         shadow += RULE_CLOSE * (advisedPolicyRate(inflation) - shadow);
         ruleShadow = shadow;
         double aim = Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, shadow + extra));
-        int steps = (int) ((aim - baseRate) / RULE_STEP);
-        setPolicyRate(baseRate + steps * RULE_STEP);
+        setPolicyRate(Math.rint(aim / RULE_STEP) * RULE_STEP);
         return baseRate;
     }
 
@@ -648,7 +653,7 @@ public class DebtManager {
                 TAYLOR_WEIGHT) + smoothWords();
     }
 
-    /** ...and, with the rule on the dial (ASH2), how it gets there: whole steps toward its shadow, which closes half its gap in RULE_HALF_LIFE months; nothing with the player's hand on it. */
+    /** ...and, with the rule on the dial (ASH2), how it gets there: the whole step nearest its shadow, which closes half its gap in RULE_HALF_LIFE months; nothing with the player's hand on it. */
     private String smoothWords() {
         return autopilot ? String.format(" The rule moves the dial toward it in steps of %s points, half the way in %d months.",
                 java.math.BigDecimal.valueOf(RULE_STEP * 100).stripTrailingZeros().toPlainString(), RULE_HALF_LIFE) : "";

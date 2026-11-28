@@ -14482,7 +14482,7 @@ public class Game {
          *
          * SINCE ASH2 THE RULE SMOOTHS AND READS THE CORE (DebtManager, THE RULE SMOOTHS): where the inflation rule (or a
          * band's mix) has the dial, its shadow closes on the rule at the core's year (PriceIndex.ruleInflation()) and the
-         * dial moves in whole quarter points toward it, the mix's currency term at once; every other month the shadow is
+         * dial stands at the quarter point nearest it, the mix's currency term at once; every other month the shadow is
          * the dial (followDial()), so a hand-over, the first year of prices or the end of a peg starts the rule where the
          * dial stands.
          */
