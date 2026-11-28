@@ -202,6 +202,11 @@ the work ran on a copy in C:\Users\Jerus\AppData\Local\Temp\hg1-scratch\ (scratc
        of capital after the households' issue) is not found there. The index doing what the brief asks; the
        fixture finds its condition in the played city instead of causing it: named with HT1-H, whose row is
        exactly that class.
+  3. Box run cbs-gate-HG1-cDUEnKuz (21:03-21:26 UTC), on 6289d4e57 (the limit, main CBK2 merged), the pick ALL,
+     266 harnesses: **green, gate exit 0**, the suite known red only (exit 3) in 15 harnesses. HG1's own two
+     are the lines its ship file names: Village1900Check (0.451) and CreditCrunchCheck 4's m270 premise (:669).
+     The box's first wording of CreditCrunchCheck's red (:728, the prior bank offer) did not recur, so it needs
+     no row. Its gate-run line is on the ship file's first line.
 
 ## 5. Where it meets other batches
 

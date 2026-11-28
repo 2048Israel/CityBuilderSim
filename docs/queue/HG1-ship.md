@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HG1-cDUEnKuz -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — HG1, an empty shop starves a town — 2026-11-28, ready, see docs/queue/HG1-notes.md
