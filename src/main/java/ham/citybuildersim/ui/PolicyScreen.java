@@ -472,7 +472,7 @@ final class PolicyScreen {
                 levelTone(needLevel(needs, CityNeeds.Kind.WAGES)), "Wages: the ladder against the floor"));
         String savers = "savers " + ratePct(ui.game.getBank().depositRate());
         out.add(new Cell("THE POLICY RATE", pct2(market.getPolicyRate()), px.hasRate()
-                        ? "the rule says " + pct2(market.advisedPolicyRate(px.inflation())) + " · " + savers : savers,
+                        ? "the rule says " + pct2(market.advisedPolicyRate(px.ruleInflation())) + " · " + savers : savers,
                 Palette.TEXT_HEAD, "Money: the rate line, the rule and the central bank"));
         PolicyPreview.Promises p = PolicyPreview.promises(ui.game);
         out.add(new Cell("PROMISES", money(p.total()), p.pensionGap() > 0
@@ -1304,7 +1304,7 @@ final class PolicyScreen {
         DebtManager market = ui.game.getDebtManager();
         PriceIndex px = ui.game.getPriceIndex();
         double dial = market.getPolicyRate(), city = market.getRate(), world = market.worldRate();
-        double rule = px.hasRate() ? market.advisedPolicyRate(px.inflation()) : Double.NaN;
+        double rule = px.hasRate() ? market.advisedPolicyRate(px.ruleInflation()) : Double.NaN;
         double top = Math.max(.03, 1.25 * Math.max(Math.max(dial, city), Math.max(world, Double.isFinite(rule) ? rule : 0)));
         List<Tick> ticks = new ArrayList<>();
         ticks.add(new Tick(world, Palette.TEXT_SPENT, 2, null, worldsRate() + " " + pct2(world)));
@@ -1473,18 +1473,19 @@ final class PolicyScreen {
 
         /* --------------------------- the price of money --------------------------- */
         if (px.hasRate()) {
-            double advised = market.advisedPolicyRate(px.inflation());
-            double rule = market.ruleRate(px.inflation());
-            if (Math.abs(advised - market.getPolicyRate()) >= .01) {
+            double advised = market.advisedPolicyRate(px.ruleInflation());
+            double rule = market.ruleRate(px.ruleInflation());
+            // ...with the player's hand on the dial: the rule's own walks there in steps (ASH2), and is no disagreement.
+            if (!market.isAutopilot() && Math.abs(advised - market.getPolicyRate()) >= .01) {
                 // The rule's own figure, and the dial's stop when that is
                 // what bounds it - see DebtManager.ruleRate() (2026-09-21).
                 out.add(new Flag(Palette.ACCENT, "The rule disagrees with the dial",
                         String.format("The policy rate is %.2f%% and the rule would set it "
-                        + "at %.2f%%%s. Inflation is running at %+.1f%% against a %s "
+                        + "at %.2f%%%s. Core inflation, less food, energy and fees, is running at %+.1f%% against a %s "
                         + "target.", market.getPolicyRate() * 100, rule * 100,
                         Math.abs(rule - advised) > 1e-9
                                 ? String.format(" - the dial stops at %.2f%%", advised * 100) : "",
-                        px.inflation() * 100, DebtManager.targetWords(market.getInflationTarget())),
+                        px.ruleInflation() * 100, DebtManager.targetWords(market.getInflationTarget())),
                         MONEY, "The policy rate", "The policy rate"));
             }
         }
@@ -3360,10 +3361,11 @@ final class PolicyScreen {
                     offTarget(e, target) ? Palette.WARN : Palette.TEXT_LABEL, false,
                     "Inflation, year on year: " + signedPct1(inflation) + "; smoothed over a year, what trust in the bank"
                     + " is judged on: " + signedPct1(e.getSmoothedInflation())));
-            out.add(new RateMark(market.advisedPolicyRate(inflation), "rule " + pct2(market.advisedPolicyRate(inflation)),
-                    Palette.TEXT_LABEL, true, "What the rule would set at this inflation"
-                    + (Math.abs(market.ruleRate(inflation) - market.advisedPolicyRate(inflation)) > 1e-9
-                        ? " - it says " + pct2(market.ruleRate(inflation)) + ", and the dial stops there" : "")));
+            double core = px.ruleInflation();   // what the rule reads, less food, energy and the city's fees (ASH2)
+            out.add(new RateMark(market.advisedPolicyRate(core), "rule " + pct2(market.advisedPolicyRate(core)),
+                    Palette.TEXT_LABEL, true, "What the rule would set at core inflation (less food, energy and the city's fees), "
+                    + signedPct1(core) + (Math.abs(market.ruleRate(core) - market.advisedPolicyRate(core)) > 1e-9
+                        ? " - it says " + pct2(market.ruleRate(core)) + ", and the dial stops there" : "")));
         }
         out.add(new RateMark(target, "target " + DebtManager.targetWords(target), Palette.TEXT_MUTED, true,
                 market.getStrictness() == DebtManager.Strictness.STANDARD ? "The inflation target the rule aims at"
@@ -3452,7 +3454,7 @@ final class PolicyScreen {
         if (market.isTied()) return tiedDialCard(market, rate);
         Bank bank = ui.game.getBank();
         Ladder ladder = ownLadder("policy", rate, DebtManager.MIN_POLICY_RATE, DebtManager.MAX_POLICY_RATE, .0005, Money::pct2);
-        double advised = px.hasRate() ? market.advisedPolicyRate(px.inflation()) : Double.NaN;
+        double advised = px.hasRate() ? market.advisedPolicyRate(px.ruleInflation()) : Double.NaN;
         if (Double.isFinite(advised)) ladder.marks(new double[] {advised}, new String[] {"rule"});
         FlowPane steps = Kept.flow(6, 6);
         for (int pct : DIAL_STEPS) {
@@ -3555,9 +3557,10 @@ final class PolicyScreen {
                 .wide(360).build());
         // Struck from the rule at both targets - DebtManager.ruleRate(inflation, target) - on this month's
         // inflation once there is a year of it, and on 5% as the example until there is.
-        double example = px.hasRate() ? inflation : .05;
+        double core = px.ruleInflation();   // what the rule reads, less food, energy and the city's fees (ASH2)
+        double example = px.hasRate() ? core : .05;
         double otherTarget = target > 1e-9 ? 0 : DebtManager.DEFAULT_INFLATION_TARGET;
-        String reason = px.hasRate() ? market.adviceReason(inflation)
+        String reason = px.hasRate() ? market.adviceReason(core)
                 : "There is not yet a year of prices to measure inflation against. The rule has nothing to say until there is.";
         // A point of target moves the rule's rate by 1 - TAYLOR_WEIGHT at any inflation since 0.7.42
         // (DebtManager.ruleRate(): the target lifts the neutral rate a point, and the gap it fights
@@ -3595,13 +3598,14 @@ final class PolicyScreen {
         if (px.hasRate()) {
             c.getChildren().addAll(Kept.scope("inflation", () -> {
                 List<Node> lines = new ArrayList<>();
-                double advised = market.advisedPolicyRate(inflation), ruleSays = market.ruleRate(inflation);
+                double advised = market.advisedPolicyRate(core), ruleSays = market.ruleRate(core);
                 lines.add(cardLine("What the rule would set", pct2(ruleSays), null));
                 if (Math.abs(ruleSays - advised) > 1e-9) {
                     lines.add(Kept.scope("stops", () -> cardLine(ruleSays > advised ? "...but the dial stops at" : "...but the dial cannot go below",
                             pct2(advised), null)));
                 }
                 lines.add(cardLine("Inflation, year on year", signedPct1(inflation), null));
+                lines.add(cardLine("...less food, energy and fees, what the rule reads", signedPct1(core), null));
                 // The band reads what trust is judged on (0.7.45; the UI spec's D4): the year's rate smoothed,
                 // a TOLERANCE either side of the target.
                 Expectations e = ui.game.getExpectations();
@@ -3878,7 +3882,7 @@ final class PolicyScreen {
         PriceIndex px = g.getPriceIndex();
         double target = market.getInflationTarget(), neutral = market.neutralRate();
         // The lean's own yardstick since 0.7.52: what holding the target takes - the Standard rule's advice.
-        double rule = market.holdingRate(px.hasRate() ? px.inflation() : target), dial = market.getPolicyRate();
+        double rule = market.holdingRate(px.hasRate() ? px.ruleInflation() : target), dial = market.getPolicyRate();
         if (miss > 0 ? rule <= neutral : rule >= neutral) {
             return "no lean counted: " + (market.getStrictness() == DebtManager.Strictness.STANDARD ? "the rule" : "the Standard rule")
                     + " reads the year's rate, on the other side of the target";
@@ -5140,8 +5144,8 @@ final class PolicyScreen {
         boolean aims = fx.getRegime() == ForeignAccounts.Regime.BAND;
         if (a == DebtManager.Aim.CURRENCY && aims) return pct2(market.currencyRate(gap));
         if (!px.hasRate()) return null;
-        if (a == DebtManager.Aim.MIX && aims) return pct2(market.mixRate(px.inflation(), gap));
-        return pct2(market.advisedPolicyRate(px.inflation()));
+        if (a == DebtManager.Aim.MIX && aims) return pct2(market.mixRate(px.ruleInflation(), gap));
+        return pct2(market.advisedPolicyRate(px.ruleInflation()));
     }
 
     /** ...as a sentence: "It would set the dial to 3.10% now.", or that it has nothing to read yet. */

@@ -762,7 +762,7 @@ public final class CityNeeds {
             reading = String.format("trust falling: %.1f pts %s the target", Math.abs(miss) * 100, miss >= 0 ? "over" : "under");
             if (e.getLean() < 1) {
                 PriceIndex index = game.getPriceIndex();
-                double rule = rates.holdingRate(index.hasRate() ? index.inflation() : rates.getInflationTarget());
+                double rule = rates.holdingRate(index.hasRate() ? index.ruleInflation() : rates.getInflationTarget());
                 double gap = rule - rates.getPolicyRate();
                 reading += String.format(", the dial %.1f pts %s the %s", Math.abs(gap) * 100, gap >= 0 ? "under" : "over",
                         rates.getStrictness() == DebtManager.Strictness.STANDARD ? "rule" : "Standard rule");

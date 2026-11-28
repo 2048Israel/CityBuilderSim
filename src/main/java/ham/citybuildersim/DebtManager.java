@@ -119,7 +119,76 @@ public class DebtManager {
             decided(DecisionLog.CENTRAL_BANK, on ? "Central bank rate handed to the rule"
                                                  : "Central bank rate taken back by hand");
         }
+        // A hand-over starts the rule's shadow where the dial stands (ASH2): the rule moves on from there.
+        if (on && !autopilot) ruleShadow = baseRate;
         this.autopilot = on;
+    }
+
+    /* -----------------------------------------------------------------------
+       THE RULE SMOOTHS (ASH2, 2026-11-28)
+
+       Jerus's Ashbourne findings 7, 14 and 14b. With the rule on the dial the
+       top of every month set the dial to advisedPolicyRate() on the year's
+       inflation, whole: a 1% move in one month's prices moved the dial 1.5
+       points, and moved it back a year later as that month left the window
+       (261 bp in two months, m192-199); a food shock took it from 11.7% to
+       22.4% in six months, and every swing was the bank's, which funds
+       overnight at the rate. The world's banks never did that (PolicyRates:
+       a shadow closing half its gap in RULE_HALF_LIFE months, the rate in
+       whole STEPs toward it), and no real one does: an estimated rule closes
+       about a fifth of its gap a quarter (Clarida, Gali and Gertler 2000,
+       0.79 a quarter, a half-life of 8.8 months; English, Nelson and Sack
+       2003, 0.72-0.78), in quarter points (Bernanke, "Gradualism", 2004).
+
+       So the city's rule runs the world's: each month the rule holds the
+       dial its shadow closes RULE_CLOSE of its gap to the rule's rate, and
+       the dial moves in whole RULE_STEPs toward the shadow (plus, under a
+       band's mix, the currency's term, which acts at once), never past it.
+       Every strictness alike: the shadow closes on that strictness's rule.
+       While the rule does not hold the dial (the player's hand, a peg, gold,
+       a band's currency aim, no year of prices yet) the shadow is the dial,
+       so a hand-over never jumps. Saved (DataSave.policyRuleShadow); a save
+       from before it starts the shadow at the dial. What the rule reads is
+       the core (PriceIndex.ruleInflation()), so it looks through food.
+       ----------------------------------------------------------------------- */
+
+    /** The months for the rule's shadow to close half its gap to the rule's rate: the world's banks' (PolicyRates.RULE_HALF_LIFE; an estimated rule's quarterly smoothing of about 0.8, Clarida, Gali and Gertler 2000). */
+    public static final int RULE_HALF_LIFE = PolicyRates.RULE_HALF_LIFE;
+
+    /** The step the dial moves in under the rule: a quarter point, the world's banks' (PolicyRates.STEP). */
+    public static final double RULE_STEP = PolicyRates.STEP;
+
+    /** The share of its gap to the rule's rate the shadow closes in a month: one less 0.5 to the 1 over RULE_HALF_LIFE. */
+    public static final double RULE_CLOSE = 1 - StrictMath.pow(.5, 1.0 / RULE_HALF_LIFE);
+
+    /** Where the rule has the rate, the shadow the dial follows in whole steps; NaN until a month, a hand-over or a load sets it, and then read as the dial. */
+    private double ruleShadow = Double.NaN;
+
+    /** The rule's shadow (ASH2): where the rule has the rate, which the dial follows in whole RULE_STEPs; the dial itself while the rule does not hold it. */
+    public double getRuleShadow() { return Double.isFinite(ruleShadow) ? ruleShadow : baseRate; }
+
+    /** The shadow a save carried (ASH2); one that is not a number (a save from before it) leaves the shadow at the dial. */
+    public void setRuleShadow(double shadow) { ruleShadow = Double.isFinite(shadow) ? shadow : Double.NaN; }
+
+    /** The rule does not hold the dial this month (ASH2): its shadow is the dial, so a hand-over starts there. */
+    public void followDial() { ruleShadow = baseRate; }
+
+    /**
+     * The rule's month (ASH2): the shadow closes RULE_CLOSE of its gap to the
+     * rule's rate at this inflation (advisedPolicyRate(), the city's target
+     * and strictness), and the dial moves in whole RULE_STEPs toward the
+     * shadow plus `extra` (the currency's term under a band's mix, 0
+     * otherwise), held inside the dial's bounds, never past it. Returns the
+     * dial it set.
+     */
+    public double ruleMonth(double inflation, double extra) {
+        double shadow = getRuleShadow();
+        shadow += RULE_CLOSE * (advisedPolicyRate(inflation) - shadow);
+        ruleShadow = shadow;
+        double aim = Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, shadow + extra));
+        int steps = (int) ((aim - baseRate) / RULE_STEP);
+        setPolicyRate(baseRate + steps * RULE_STEP);
+        return baseRate;
     }
 
     /* -----------------------------------------------------------------------
@@ -558,8 +627,8 @@ public class DebtManager {
         String target = targetWords(inflationTarget);
         if (strictness != Strictness.STANDARD) return strictReason(inflation, advised, target);
         if (Math.abs(inflation - inflationTarget) < .002) {
-            return String.format("Inflation is %.1f%%, on its %s target. Hold at %.2f%%.",
-                    inflation * 100, target, advised * 100);
+            return String.format("Core inflation, less food, energy and fees, is %.1f%%, on its %s target. Hold at %.2f%%.",
+                    inflation * 100, target, advised * 100) + smoothWords();
         }
         double rule = ruleRate(inflation);
         String says = rule > MAX_POLICY_RATE
@@ -571,23 +640,29 @@ public class DebtManager {
                         rule * 100, MIN_POLICY_RATE * 100)
                 : String.format("the rule says %.2f%%", advised * 100);
         return String.format(
-                "Inflation is %.1f%% against a %s target, so %s "
+                "Core inflation, less food, energy and fees, is %.1f%% against a %s target, so %s "
                 + "- %s a point of inflation by %.1f points of rate, which is what it "
                 + "takes to make money genuinely dearer rather than only nominally.",
                 inflation * 100, target, says,
                 inflation > inflationTarget ? "meeting" : "giving back",
-                TAYLOR_WEIGHT);
+                TAYLOR_WEIGHT) + smoothWords();
+    }
+
+    /** ...and, with the rule on the dial (ASH2), how it gets there: whole steps toward its shadow, which closes half its gap in RULE_HALF_LIFE months; nothing with the player's hand on it. */
+    private String smoothWords() {
+        return autopilot ? String.format(" The rule moves the dial toward it in steps of %s points, half the way in %d months.",
+                java.math.BigDecimal.valueOf(RULE_STEP * 100).stripTrailingZeros().toPlainString(), RULE_HALF_LIFE) : "";
     }
 
     /** adviceReason() off Standard (0.7.52): what this strictness aims at, and what the rule says against it - a loose bank's band over its aim only (0.7.81), Standard's rule under it. */
     private String strictReason(double inflation, double advised, String target) {
         double aim = strictness.aim(inflationTarget), band = strictness.band();
-        String bank = String.format("Inflation is %.1f%% against a %s target, and a %s bank %s", inflation * 100, target,
+        String bank = String.format("Core inflation, less food, energy and fees, is %.1f%% against a %s target, and a %s bank %s", inflation * 100, target,
                 strictness.words.toLowerCase(Locale.ROOT), aimWords());
         boolean asStandard = band > 0 && inflation < aim;
         if (band > 0 ? !asStandard && inflation <= aim + band : Math.abs(inflation - aim) <= .002) {
             return String.format("%s: %s, so it holds %.2f%%.", bank,
-                    band > 0 ? "this is inside the band it lets be" : "this is on its aim", advised * 100);
+                    band > 0 ? "this is inside the band it lets be" : "this is on its aim", advised * 100) + smoothWords();
         }
         double rule = ruleRate(inflation);
         String says = rule > MAX_POLICY_RATE
@@ -599,7 +674,7 @@ public class DebtManager {
                 inflation > aim ? "meeting" : "giving back",
                 asStandard ? "under the target" : band > 0 ? "past the band" : "off its aim",
                 java.math.BigDecimal.valueOf(asStandard ? TAYLOR_WEIGHT : strictness.weight).stripTrailingZeros().toPlainString(),
-                asStandard ? ", as Standard does" : "");
+                asStandard ? ", as Standard does" : "") + smoothWords();
     }
     private double currentRate = baseRate;
     private double GDP;
