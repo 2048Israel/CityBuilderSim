@@ -1,8 +1,8 @@
-# ASH3 - four small mends from Ashbourne
+# ASH3 - four small mends from Ashbourne, and the founding year's hunger (HG2)
 
 Jerus, desk chat, 2026-11-27, from his Ashbourne findings (see ASH1's head for
 his words). The findings are in `docs/queue/ASH-findings.md`; this batch takes
-13, 15, 10 and 6. Ashbourne is his save: copies on scratch only, and each
+13, 15, 10 and 6, and HG2 (part 5). Ashbourne is his save: copies on scratch only, and each
 condition caused on a fixture of the batch's own.
 
 ## 1. The buyback shows the bank's loss (finding 13)
@@ -60,6 +60,27 @@ condition caused on a fixture of the batch's own.
   - Retail weighs every format it could staff.
   - A short shelf raises the price above its floor before anyone goes hungry.
   - Check reality for how fast a real grocer reprices a shortage.
+
+
+## 5. The founding year goes hungry (HG2, bundled in 2026-11-28)
+
+- **What happens now.** HG1 (0.9.221) left this over, in its notes'
+  section 6. In HungerCheck's default-founded city:
+  - nearly the whole town goes hungry from about month 4;
+  - its first shop sells only at about month 15-17;
+  - FOOD on NEEDS YOU now says so, red, with Build > Shops.
+- **What is known.** HG1 did not trace the cause. It is not HG1's staffing
+  gate, since the default arrivals hold the diploma. It is pre-existing on
+  main.
+- **What changes.**
+  - Trace why Retail waits, month by month from the founding: the format it
+    weighs, its first stock, the build time, its cash and credit.
+  - Mend it at the cause, not with a grant. It may be part 4's own cause, a
+    format never weighed or a shelf that never reprices.
+  - Check reality for how fast a real settlement's first store opens and
+    stocks.
+- **The check.** A default-founded town is fed within a bounded number of
+  months of its founding, on a fixture that is red on main.
 
 ## The checks
 
