@@ -120,7 +120,7 @@ public class DebtManager {
                                                  : "Central bank rate taken back by hand");
         }
         // A hand-over starts the rule's shadow where the dial stands (ASH2): the rule moves on from there.
-        if (on && !autopilot) ruleShadow = baseRate;
+        if (on && !autopilot) ruleShadow = Double.NaN;
         this.autopilot = on;
     }
 
@@ -152,7 +152,10 @@ public class DebtManager {
        Every strictness alike: the shadow closes on that strictness's rule.
        While the rule does not hold the dial (the player's hand, a peg, gold,
        a band's currency aim, no year of prices yet) the shadow is the dial,
-       so a hand-over never jumps. Saved (DataSave.policyRuleShadow); a save
+       so a hand-over never jumps: held unset, and the first month the rule
+       holds the dial again starts from the dial less that month's extra, so
+       a band's currency aim handed to the mix does not count the gap twice
+       (the dial it left already carries it). Saved (DataSave.policyRuleShadow); a save
        from before it starts the shadow at the dial. What the rule reads is
        the core (PriceIndex.ruleInflation()), so it looks through food.
        ----------------------------------------------------------------------- */
@@ -166,17 +169,20 @@ public class DebtManager {
     /** The share of its gap to the rule's rate the shadow closes in a month: one less 0.5 to the 1 over RULE_HALF_LIFE. */
     public static final double RULE_CLOSE = 1 - StrictMath.pow(.5, 1.0 / RULE_HALF_LIFE);
 
-    /** Where the rule has the rate, the shadow the dial stands at the step nearest; NaN until a month, a hand-over or a load sets it, and then read as the dial. */
+    /** Where the rule has the rate, the shadow the dial stands at the step nearest; NaN while the rule does not hold the dial (before a month of it, after a hand-over, an old save), and then read as the dial. */
     private double ruleShadow = Double.NaN;
 
     /** The rule's shadow (ASH2): where the rule has the rate, which the dial stands at the whole RULE_STEP nearest; the dial itself while the rule does not hold it. */
     public double getRuleShadow() { return Double.isFinite(ruleShadow) ? ruleShadow : baseRate; }
 
-    /** The shadow a save carried (ASH2); one that is not a number (a save from before it) leaves the shadow at the dial. */
+    /** The shadow as held, for the save (ASH2): NaN while the rule does not hold the dial, so a reload starts the next ruled month exactly as the unbroken game does. */
+    public double heldRuleShadow() { return ruleShadow; }
+
+    /** The shadow a save carried (ASH2); one that is not a number (a save from before it, or one made while the rule did not hold the dial) leaves the shadow at the dial. */
     public void setRuleShadow(double shadow) { ruleShadow = Double.isFinite(shadow) ? shadow : Double.NaN; }
 
     /** The rule does not hold the dial this month (ASH2): its shadow is the dial, so a hand-over starts there. */
-    public void followDial() { ruleShadow = baseRate; }
+    public void followDial() { ruleShadow = Double.NaN; }
 
     /**
      * The rule's month (ASH2): the shadow closes RULE_CLOSE of its gap to the
@@ -188,12 +194,25 @@ public class DebtManager {
      * dial it set.
      */
     public double ruleMonth(double inflation, double extra) {
-        double shadow = getRuleShadow();
-        shadow += RULE_CLOSE * (advisedPolicyRate(inflation) - shadow);
-        ruleShadow = shadow;
-        double aim = Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, shadow + extra));
-        setPolicyRate(Math.rint(aim / RULE_STEP) * RULE_STEP);
+        ruleShadow = nextShadow(inflation, extra);
+        setPolicyRate(onTheGrid(ruleShadow + extra));
         return baseRate;
+    }
+
+    /** The dial ruleMonth() would set at this inflation and extra, read without setting it (ASH2): what a harness compares the month with. Pure. */
+    public double ruledDial(double inflation, double extra) {
+        return onTheGrid(nextShadow(inflation, extra) + extra);
+    }
+
+    /** The shadow the rule's month moves to: from the shadow held, or while the rule did not hold the dial from the dial less this month's extra (the dial it left carries the currency's term already), RULE_CLOSE of the way to the rule's rate. */
+    private double nextShadow(double inflation, double extra) {
+        double shadow = Double.isFinite(ruleShadow) ? ruleShadow : baseRate - extra;
+        return shadow + RULE_CLOSE * (advisedPolicyRate(inflation) - shadow);
+    }
+
+    /** The whole RULE_STEP nearest an aim, inside the dial's bounds. */
+    private static double onTheGrid(double aim) {
+        return Math.rint(Math.max(MIN_POLICY_RATE, Math.min(MAX_POLICY_RATE, aim)) / RULE_STEP) * RULE_STEP;
     }
 
     /* -----------------------------------------------------------------------

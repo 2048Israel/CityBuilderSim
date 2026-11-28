@@ -18457,7 +18457,7 @@ public class Game {
         dataSave.setStruckRate(economyManager.getStruckRate());   // ...and the D$ it was struck at (AN1)
         dataSave.setPolicyRate(debtManager.getPolicyRate());
         dataSave.setPolicyAutopilot(debtManager.isAutopilot());   // the rule's hand on the dial (from R1d to OP1 a 1900 city's rule could be saved still waiting for its bank)
-        dataSave.setPolicyRuleShadow(debtManager.getRuleShadow());   // ...and where the rule has the rate, its shadow (ASH2)
+        dataSave.setPolicyRuleShadow(debtManager.heldRuleShadow());   // ...and where the rule has the rate, its shadow (ASH2; none while it does not hold the dial)
         // ...and what the autopilot aims at and the spread the dial stands at under a peg (XR2).
         dataSave.setPolicyAim(debtManager.getAim().name());
         dataSave.setPegSpread(debtManager.getPegSpread());

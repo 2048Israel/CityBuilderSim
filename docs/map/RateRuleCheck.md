@@ -1,4 +1,4 @@
-# RateRuleCheck.java - 921 lines · 41 methods · 32 constants · harnesses
+# RateRuleCheck.java - 961 lines · 43 methods · 33 constants · harnesses
 
 `ham/citybuildersim/RateRuleCheck.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
 
@@ -45,7 +45,7 @@
 > 
 > Every city lives in GameFiles.scratch(); none touches a save slot 1-9 (the one save is slot 10 of a scratch folder).
 
-**Uses:** [DebtManager](DebtManager.md) (87), [PriceIndex](PriceIndex.md) (67), [Game](Game.md) (8), [ForeignAccounts](ForeignAccounts.md) (7), [GameFiles](GameFiles.md) (6), [MoneyAudit](MoneyAudit.md) (3), [CentralBankCheck](CentralBankCheck.md) (1)
+**Uses:** [DebtManager](DebtManager.md) (94), [PriceIndex](PriceIndex.md) (67), [Game](Game.md) (8), [ForeignAccounts](ForeignAccounts.md) (7), [GameFiles](GameFiles.md) (6), [MoneyAudit](MoneyAudit.md) (3), [DataSave](DataSave.md) (2), [CentralBankCheck](CentralBankCheck.md) (1)
 
 ## Sections
 
@@ -57,8 +57,8 @@
 | 443 | 2. a food-and-energy shock |
 | 542 | 3. every strictness |
 | 584 | 4. the hand-over, the first rate, the game |
-| 782 | 5. the save |
-| 909 | 6. the money audit |
+| 809 | 5. the save |
+| 949 | 6. the money audit |
 
 ## Constants
 
@@ -94,8 +94,9 @@
 | 303 | `RateRuleCheck.townAudit` | `new Audit(), reloadedAudit = new Audit()` |  |
 | 545 | `RateRuleCheck.CONSTANT` | `.06` | Fixture: the constant inflation the strictness cases hold the rule at. |
 | 586 | `RateRuleCheck.HAND_DIAL` | `.06, STALE_SHADOW =.12, ELSEWHERE =.08` |  |
-| 646 | `RateRuleCheck.MEAL_RISE` | `1.004, SHELF_RISE = 1.003, FLAT_RENT = 100, FLAT_LUXURY = 50, MEAL_BASE = 20,...` | Fixture: rent and luxury held flat, meals dearer a month, groceries from the month after the basing at their own rise. |
-| 647 | `RateRuleCheck.RENT_SPEND` | `3000, LUXURY_SPEND = 400, MEAL_SPEND = 800, SHELF_SPEND = 1500` |  |
+| 630 | `RateRuleCheck.MIX_TERM` | `.02` | The currency's term a band's mix adds to the rule's dial, in the hand-over's case: two points, so a term counted twice is far off a half step. |
+| 673 | `RateRuleCheck.MEAL_RISE` | `1.004, SHELF_RISE = 1.003, FLAT_RENT = 100, FLAT_LUXURY = 50, MEAL_BASE = 20,...` | Fixture: rent and luxury held flat, meals dearer a month, groceries from the month after the basing at their own rise. |
+| 674 | `RateRuleCheck.RENT_SPEND` | `3000, LUXURY_SPEND = 400, MEAL_SPEND = 800, SHELF_SPEND = 1500` |  |
 
 ## Fields (state)
 
@@ -123,7 +124,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 58 | 864 | **type** `public class RateRuleCheck` | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). |
+| 58 | 904 | **type** `public class RateRuleCheck` | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). |
 | 64 | 1 | `static void check(String label, boolean ok)` |  |
 | 66 | 6 | `static void check(String label, boolean ok, String detail)` |  |
 | 74 | 3 | `static void near(String label, double actual, double expected, double tol)` | A figure against the harness's own, to an absolute tolerance. |
@@ -183,29 +184,31 @@
 |---:|---:|---|---|
 | 547 | 36 | `static void sectionThree()` |  |
 
-### 4. the hand-over, the first rate, the game (lines 584-781)
+### 4. the hand-over, the first rate, the game (lines 584-808)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 588 | 8 | `static void sectionFour()` |  |
-| 597 | 30 | `static void theHandOver()` |  |
-| 629 | 15 | `static void theFirstRate()` | A newly based bare index at a faster pace: before its first rate the dial is untouched, and at it the dial moves no more than the bound. |
-| 654 | 47 | `static void theCoreAcrossAJoinAndARebase()` | A basket based without groceries (rent, a luxury and meals bought) with every core price held flat: the groceries come a month after the basing, join the basket a year later (PriceIndex.WEIGHT_MONTHS), and the basket ... |
-| 703 | 78 | `static void theTownPlayed()` | The town the sections 4 and 5 play: stood up as CentralBankCheck's towns are, on a scratch folder, and played to a year of prices. |
+| 597 | 31 | `static void theHandOver()` |  |
+| 637 | 17 | `static void theMixHandedOver()` | A band's currency aim handed to the mix (the builder's own finding, ASH2): the dial the currency's aim left carries the gap's term already, and a rule that started its shadow at that dial added the term again on top, ... |
+| 656 | 15 | `static void theFirstRate()` | A newly based bare index at a faster pace: before its first rate the dial is untouched, and at it the dial moves no more than the bound. |
+| 681 | 47 | `static void theCoreAcrossAJoinAndARebase()` | A basket based without groceries (rent, a luxury and meals bought) with every core price held flat: the groceries come a month after the basing, join the basket a year later (PriceIndex.WEIGHT_MONTHS), and the basket ... |
+| 730 | 78 | `static void theTownPlayed()` | The town the sections 4 and 5 play: stood up as CentralBankCheck's towns are, on a scratch folder, and played to a year of prices. |
 
-### 5. the save (lines 782-908)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 784 | 24 | `static void sectionFive() throws Exception` |  |
-| 810 | 26 | `static void theSavedRule() throws Exception` | A fresh Game on the same files loads the slot: the shadow, the dial and the core come back, and a month played on both gives the same again. |
-| 838 | 8 | `static GameFiles copiedTo(String label) throws java.io.IOException` | The slot's files copied to another scratch folder, so a case can rewrite them without touching the save. |
-| 848 | 30 | `static void anOldSave() throws Exception` | A save from before ASH2: no shadow, the price index's array without the core's tail. |
-| 880 | 28 | `static void theBareIndexSaved()` | A bare index restored from its array, whole and less CORE_TAIL. |
-
-### 6. the money audit (lines 909-921)
+### 5. the save (lines 809-948)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 911 | 10 | `static void sectionSix()` |  |
+| 811 | 25 | `static void sectionFive() throws Exception` |  |
+| 838 | 10 | `static void theFollowedShadowSaved()` | A save made while the rule does not hold the dial carries no shadow, so a reload starts the rule's next month from the dial, as the unbroken game does. |
+| 850 | 26 | `static void theSavedRule() throws Exception` | A fresh Game on the same files loads the slot: the shadow, the dial and the core come back, and a month played on both gives the same again. |
+| 878 | 8 | `static GameFiles copiedTo(String label) throws java.io.IOException` | The slot's files copied to another scratch folder, so a case can rewrite them without touching the save. |
+| 888 | 30 | `static void anOldSave() throws Exception` | A save from before ASH2: no shadow, the price index's array without the core's tail. |
+| 920 | 28 | `static void theBareIndexSaved()` | A bare index restored from its array, whole and less CORE_TAIL. |
+
+### 6. the money audit (lines 949-961)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 951 | 10 | `static void sectionSix()` |  |
 

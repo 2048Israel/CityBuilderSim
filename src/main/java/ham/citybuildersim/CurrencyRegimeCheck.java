@@ -1325,33 +1325,43 @@ public class CurrencyRegimeCheck {
                 fx.getRegime() == BAND && gap > .04 && expected > dm.worldRate());
         same("a band, the autopilot aiming at the currency: currencyRate(gap)", dialAfter(g), expected);
 
+        // ASH2: the inflation rule smooths (DebtManager.ruleMonth(): a shadow closing RULE_CLOSE of its gap a month, the dial the quarter
+        // point nearest it), reading the core (PriceIndex.ruleInflation()); a mix adds the gap's term at once. So the dial a month sets is
+        // ruledDial() read before it, not the rule's rate whole; what the aim picks is unchanged.
         quietly(() -> dm.setAim(DebtManager.Aim.MIX));
         bandWithGap(g, .05);
         gap = fx.currencyGap();
-        double inflation = g.getPriceIndex().inflation();
-        expected = dm.mixRate(inflation, gap);
+        double inflation = g.getPriceIndex().ruleInflation();
+        double term = DebtManager.CURRENCY_WEIGHT * gap, left = dm.getPolicyRate(), mix = dm.mixRate(inflation, gap);
+        expected = dm.ruledDial(inflation, term);
         assertTrue("fixture: a mix of the rule and the gap is not the rule alone, nor the gap alone",
-                Math.abs(expected - dm.advisedPolicyRate(inflation)) > 1e-4 && Math.abs(expected - dm.currencyRate(gap)) > 1e-4);
-        same("a band, the autopilot aiming at a mix: mixRate(inflation, gap)", dialAfter(g), expected);
+                Math.abs(mix - dm.advisedPolicyRate(inflation)) > 1e-4 && Math.abs(mix - dm.currencyRate(gap)) > 1e-4);
+        assertTrue("fixture: the mix's first month follows the currency's aim, so the rule's shadow is unset and reads as the dial it left",
+                Double.isNaN(dm.heldRuleShadow()) && left == dm.getRuleShadow());
+        same("a band, the autopilot aiming at a mix: the rule's month with CURRENCY_WEIGHT of the gap on top, ruledDial(ruleInflation(), term)", dialAfter(g), expected);
+        close("...its shadow starts from the dial the currency's aim left less the term, so the gap counts once, and closes RULE_CLOSE on the rule",
+                dm.getRuleShadow(), (left - term) + DebtManager.RULE_CLOSE * (dm.advisedPolicyRate(inflation) - (left - term)), 1e-12);
+        assertTrue("...and the dial moved from where the currency's aim left it toward mixRate(), RULE_CLOSE of the way, to a half step",
+                Math.abs(dm.getPolicyRate() - (left + DebtManager.RULE_CLOSE * (mix - left))) <= DebtManager.RULE_STEP / 2 + 1e-12);
 
         quietly(() -> dm.setAim(DebtManager.Aim.INFLATION));
         bandWithGap(g, .05);
-        expected = dm.advisedPolicyRate(g.getPriceIndex().inflation());
-        same("a band, the autopilot aiming at inflation: the inflation rule", dialAfter(g), expected);
+        expected = dm.ruledDial(g.getPriceIndex().ruleInflation(), 0);
+        same("a band, the autopilot aiming at inflation: the inflation rule's month, ruledDial(ruleInflation(), 0)", dialAfter(g), expected);
 
-        // Lean (and Float) with any aim: the inflation rule, exactly as advisedPolicyRate().
+        // Lean (and Float) with any aim: the inflation rule's month, exactly as ruledDial() says before it.
         int leanRight = 0, cases = 0;
         for (ForeignAccounts.Regime regime : new ForeignAccounts.Regime[] { LEAN, FLOAT }) {
             for (DebtManager.Aim aim : DebtManager.Aim.values()) {
                 final ForeignAccounts.Regime r = regime;
                 final DebtManager.Aim a = aim;
                 quietly(() -> { dm.setAim(a); g.setCurrencyRegime(r); });
-                double rule2 = dm.advisedPolicyRate(g.getPriceIndex().inflation());
+                double rule2 = dm.ruledDial(g.getPriceIndex().ruleInflation(), 0);
                 cases++;
                 if (fx.getRegime() == regime && Double.compare(dialAfter(g), rule2) == 0) leanRight++;
             }
         }
-        assertTrue("under Lean or Float, whatever the aim: the policy rate is the inflation rule's advisedPolicyRate(), exactly (" + leanRight + " of " + cases + " cases)",
+        assertTrue("under Lean or Float, whatever the aim: the policy rate is the inflation rule's month, ruledDial(ruleInflation(), 0), exactly (" + leanRight + " of " + cases + " cases)",
                 leanRight == cases);
 
         // The autopilot off in a band leaves the dial where the player put it.

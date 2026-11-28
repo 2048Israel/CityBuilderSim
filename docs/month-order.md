@@ -85,8 +85,8 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 59. **L14489** `ForeignAccounts.Regime fxRegime = foreign.getRegime();` → [ForeignAccounts.getRegime](map/ForeignAccounts.md) (L1722)  
    _THE AUTOPILOT (0.7.0), before anything is priced: with the rule's hand on the dial, the dial goes where the rule says - DebtManager .advisedPolicyRate() on the year's inflation - and holds where it..._
 60. **L14490** `boolean ruled = false;`
-61. **L14491** `if (fxRegime == ForeignAccounts.Regime.PEG) {   // Canada's gold (R0f) is a peg to the US$ at par, so it is tied here...` → [DebtManager.setPolicyRate](map/DebtManager.md) (L79), [DebtManager.tiedRate](map/DebtManager.md) (L299), [ForeignAccounts.currencyGap](map/ForeignAccounts.md) (L1824), [DebtManager.isAutopilot](map/DebtManager.md) (L116), [DebtManager.getAim](map/DebtManager.md) (L259), [DebtManager.goldRate](map/DebtManager.md) (L315), [Game.getGoldCover](map/Game.md) (L6333), [DebtManager.currencyRate](map/DebtManager.md) (L288), [PriceIndex.hasRate](map/PriceIndex.md) (L662), [DebtManager.ruleMonth](map/DebtManager.md) (L190), [PriceIndex.ruleInflation](map/PriceIndex.md) (L683)
-62. **L14505** `if (!ruled) debtManager.followDial();` → [DebtManager.followDial](map/DebtManager.md) (L179)
+61. **L14491** `if (fxRegime == ForeignAccounts.Regime.PEG) {   // Canada's gold (R0f) is a peg to the US$ at par, so it is tied here...` → [DebtManager.setPolicyRate](map/DebtManager.md) (L79), [DebtManager.tiedRate](map/DebtManager.md) (L318), [ForeignAccounts.currencyGap](map/ForeignAccounts.md) (L1824), [DebtManager.isAutopilot](map/DebtManager.md) (L116), [DebtManager.getAim](map/DebtManager.md) (L278), [DebtManager.goldRate](map/DebtManager.md) (L334), [Game.getGoldCover](map/Game.md) (L6333), [DebtManager.currencyRate](map/DebtManager.md) (L307), [PriceIndex.hasRate](map/PriceIndex.md) (L662), [DebtManager.ruleMonth](map/DebtManager.md) (L196), [PriceIndex.ruleInflation](map/PriceIndex.md) (L683)
+62. **L14505** `if (!ruled) debtManager.followDial();` → [DebtManager.followDial](map/DebtManager.md) (L185)
 63. **L14509** `strikeTheCurve();` → [Game.strikeTheCurve](map/Game.md) (L15850)  
    _THE CURVE'S EXPECTATIONS, struck once a month after the dial is set (autopilot or not): see strikeTheCurve()._
 64. **L14516** `settleTreasury();` → [Game.settleTreasury](map/Game.md) (L20747)  
@@ -113,7 +113,7 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 77. **L14594** `householdsTakeTheirShare();` → [Game.householdsTakeTheirShare](map/Game.md) (L19517)
 78. **L14595** `estateCustody.consolidatePaper();` → [EstateCustody.consolidatePaper](map/EstateCustody.md) (L107)
 79. **L14596** `if (settleProbeForTest != null) settleProbeForTest.accept(true);`
-80. **L14597** `debtManager.processAllDebts(this);` → [DebtManager.processAllDebts](map/DebtManager.md) (L1679)
+80. **L14597** `debtManager.processAllDebts(this);` → [DebtManager.processAllDebts](map/DebtManager.md) (L1698)
 81. **L14601** `strikeGovernmentBooks();` → [Game.strikeGovernmentBooks](map/Game.md) (L15870)  
    _The government's books, over the same window as the treasury bridge and after the month's coupon has actually been paid._
 82. **L14612** `BusinessDebtManager lender = economyManager.getBusinessDebtManager();` → [EconomyManager.getBusinessDebtManager](map/EconomyManager.md) (L53)  
@@ -124,7 +124,7 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 85. **L14619** `bank.takeLoanFees(lender.getFeesThisMonth());` → [Bank.takeLoanFees](map/Bank.md) (L3343)  
    _...and the fee on what it lent the businesses, which they were handed their loans net of (0.7.7): pool to pool, so it cancels._
 86. **L14620** `bank.takeRepayment(lender.getRepaidThisMonth() + bankPrincipalRepaidThisMonth);` → [Bank.takeRepayment](map/Bank.md) (L3177)
-87. **L14636** `bank.takeDiscount(debtManager.getAccretedForBank() + legacyDiscountDue);` → [Bank.takeDiscount](map/Bank.md) (L2922), [DebtManager.getAccretedForBank](map/DebtManager.md) (L3229)  
+87. **L14636** `bank.takeDiscount(debtManager.getAccretedForBank() + legacyDiscountDue);` → [Bank.takeDiscount](map/Bank.md) (L2922), [DebtManager.getAccretedForBank](map/DebtManager.md) (L3248)  
    _THE DISCOUNT ACCRETES (0.7.1)._
 88. **L14637** `legacyDiscountDue = 0;`
 89. **L14641** `cityDebtRaisedForBank = 0;`  
@@ -154,13 +154,13 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _================================================================= AND THE MONEY THAT LEAVES BECAUSE THE RATE IS BAD._
 107. **L14746** `hotMoney.setRiskOff(worldRiskOffLevel());` → [CapitalFlows.setRiskOff](map/CapitalFlows.md) (L707), [Game.worldRiskOffLevel](map/Game.md) (L2419)  
    _The risk-off the world is in (XR4): handed once here, it holds for the hot money's month below as well._
-108. **L14747** `double carryMoved = hotMoney.carryTakeMonth(` → [CapitalFlows.carryTakeMonth](map/CapitalFlows.md) (L542), [DebtManager.worldRate](map/DebtManager.md) (L946), [DebtManager.countryPremium](map/DebtManager.md) (L1272), [Bank.headroom](map/Bank.md) (L5800)
+108. **L14747** `double carryMoved = hotMoney.carryTakeMonth(` → [CapitalFlows.carryTakeMonth](map/CapitalFlows.md) (L542), [DebtManager.worldRate](map/DebtManager.md) (L965), [DebtManager.countryPremium](map/DebtManager.md) (L1291), [Bank.headroom](map/Bank.md) (L5800)
 109. **L14753** `if (carryMoved > 0)      bank.lendCarry(carryMoved);` → [Bank.lendCarry](map/Bank.md) (L653)
 110. **L14754** `else if (carryMoved < 0) bank.repayCarry(-carryMoved);` → [Bank.repayCarry](map/Bank.md) (L661)
 111. **L14755** `bank.takeCarryInterest(hotMoney.carryInterestOn(carryRate));` → [Bank.takeCarryInterest](map/Bank.md) (L678), [CapitalFlows.carryInterestOn](map/CapitalFlows.md) (L608)
 112. **L14759** `refreshBank();` → [Game.refreshBank](map/Game.md) (L5262)  
    _The book just moved, so the capacity every line below reads has to be the one that includes it - strain, and what funding costs._
-113. **L14769** `bank.setForeignFundingRate(debtManager.localWholesaleRate(Bank.WHOLESALE_TERM_MONTHS));` → [Bank.setForeignFundingRate](map/Bank.md) (L3593), [DebtManager.localWholesaleRate](map/DebtManager.md) (L1294)  
+113. **L14769** `bank.setForeignFundingRate(debtManager.localWholesaleRate(Bank.WHOLESALE_TERM_MONTHS));` → [Bank.setForeignFundingRate](map/Bank.md) (L3593), [DebtManager.localWholesaleRate](map/DebtManager.md) (L1313)  
    _WHAT THE WORLD WOULD PAY TO PARK HERE was handed to the bank here as a function until 0.7.7, for the deposit rate's bid for hot money (rule 3, off CapitalFlows.arrivalsAt(), deleted in 0.7.8 with n..._
 114. **L14770** `bank.fundToCover(debtManager.getPolicyRate(), centralBank.getWindowDeferred(), centralBank.getAdvancesToBank());` → [Bank.fundToCover](map/Bank.md) (L3613), [DebtManager.getPolicyRate](map/DebtManager.md) (L77), [CentralBank.getWindowDeferred](map/CentralBank.md) (L400), [CentralBank.getAdvancesToBank](map/CentralBank.md) (L990)
 115. **L14783** `centralBank.payInterestOnReserves(bank.getPlacementIncome());` → [CentralBank.payInterestOnReserves](map/CentralBank.md) (L403), [Bank.getPlacementIncome](map/Bank.md) (L3914)  
@@ -177,7 +177,7 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _...and the central bank's: its profit struck, to be remitted at the top of next month, or its loss carried._
 123. **L14817** `pushCostOfFundsToTheDebtMarket();` → [Game.pushCostOfFundsToTheDebtMarket](map/Game.md) (L15818)  
    _...AND THE PRICE OF MONEY IS FINAL WITH IT._
-124. **L14818** `debtManager.updateInterest();` → [DebtManager.updateInterest](map/DebtManager.md) (L3419)
+124. **L14818** `debtManager.updateInterest();` → [DebtManager.updateInterest](map/DebtManager.md) (L3438)
 125. **L14828** `householdBalance.creditDepositInterest(bank.getDepositInterestToHouseholds());` → [HouseholdBalance.creditDepositInterest](map/HouseholdBalance.md) (L5613), [Bank.getDepositInterestToHouseholds](map/Bank.md) (L3404)  
    _...AND THE SAVERS ARE PAID._
 126. **L14829** `double sectorInterest = bank.getDepositInterestToSectors();` → [Bank.getDepositInterestToSectors](map/Bank.md) (L3405)
@@ -192,13 +192,13 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 132. **L14889** `bondMarket.takeMonth(month, exchange.cityMarketValue(equity));` → [BondMarket.takeMonth](map/BondMarket.md) (L1309), [Exchange.cityMarketValue](map/Exchange.md) (L1975)  
    _...AND THE BONDS TRADE (0.7.12): the month's coupons paid to their holders, last month's orders withdrawn, every bond valued and every participant's orders posted again - after the shares, and befo..._
 133. **L14890** `strikeBankBonds();` → [Game.strikeBankBonds](map/Game.md) (L5373)
-134. **L14895** `outward.setPaperBook(debtManager.firmBookRatio(), debtManager.firmBookYield());` → [OutwardInvestment.setPaperBook](map/OutwardInvestment.md) (L452), [DebtManager.firmBookRatio](map/DebtManager.md) (L3170), [DebtManager.firmBookYield](map/DebtManager.md) (L3176)  
+134. **L14895** `outward.setPaperBook(debtManager.firmBookRatio(), debtManager.firmBookYield());` → [OutwardInvestment.setPaperBook](map/OutwardInvestment.md) (L452), [DebtManager.firmBookRatio](map/DebtManager.md) (L3189), [DebtManager.firmBookYield](map/DebtManager.md) (L3195)  
    _The businesses' paper at today's curve, struck here as the households' book yield is a few lines below, so paper bought at this month's settle is read at its own yield and not at the short rate it ..._
-135. **L14896** `outward.takeMonth(bank.depositRate(), debtManager.worldRate(),` → [OutwardInvestment.takeMonth](map/OutwardInvestment.md) (L248), [Bank.depositRate](map/Bank.md) (L3397), [DebtManager.worldRate](map/DebtManager.md) (L946), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)
-136. **L14900** `householdBalance.investAbroad(bank.depositRate(), debtManager.worldRate(), foreign.getRate());` → [HouseholdBalance.investAbroad](map/HouseholdBalance.md) (L4648), [Bank.depositRate](map/Bank.md) (L3397), [DebtManager.worldRate](map/DebtManager.md) (L946), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
+135. **L14896** `outward.takeMonth(bank.depositRate(), debtManager.worldRate(),` → [OutwardInvestment.takeMonth](map/OutwardInvestment.md) (L248), [Bank.depositRate](map/Bank.md) (L3397), [DebtManager.worldRate](map/DebtManager.md) (L965), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)
+136. **L14900** `householdBalance.investAbroad(bank.depositRate(), debtManager.worldRate(), foreign.getRate());` → [HouseholdBalance.investAbroad](map/HouseholdBalance.md) (L4648), [Bank.depositRate](map/Bank.md) (L3397), [DebtManager.worldRate](map/DebtManager.md) (L965), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
    _...and the households, by the same rule, with what the owners were just paid._
-137. **L14901** `estateCustody.payForeignCoupon(debtManager.worldRate(), foreign.getRate());` → [EstateCustody.payForeignCoupon](map/EstateCustody.md) (L111), [DebtManager.worldRate](map/DebtManager.md) (L946), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)
-138. **L14904** `householdBalance.sellPaperForSpread(debtManager.householdBookYield(), bank.depositRate());` → [HouseholdBalance.sellPaperForSpread](map/HouseholdBalance.md) (L4986), [DebtManager.householdBookYield](map/DebtManager.md) (L3199), [Bank.depositRate](map/Bank.md) (L3397)  
+137. **L14901** `estateCustody.payForeignCoupon(debtManager.worldRate(), foreign.getRate());` → [EstateCustody.payForeignCoupon](map/EstateCustody.md) (L111), [DebtManager.worldRate](map/DebtManager.md) (L965), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)
+138. **L14904** `householdBalance.sellPaperForSpread(debtManager.householdBookYield(), bank.depositRate());` → [HouseholdBalance.sellPaperForSpread](map/HouseholdBalance.md) (L4986), [DebtManager.householdBookYield](map/DebtManager.md) (L3218), [Bank.depositRate](map/Bank.md) (L3397)  
    _...and the city's paper, when the spread that brought them in has gone (0.7.1): home to the bank's desk, a little a month._
 139. **L14922** `bank.resolveIfFailed();` → [Bank.resolveIfFailed](map/Bank.md) (L2010)  
    _...AND IF WHAT LANDED AFTER THE CLOSE BROKE IT, IT HAS FAILED THIS MONTH (0.7.8)._
@@ -209,7 +209,7 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 143. **L14960** `hotMoney.setMonth(month);` → [CapitalFlows.setMonth](map/CapitalFlows.md) (L748)
 144. **L14963** `hotMoney.setDoubt(foreign.getDoubtShare());` → [CapitalFlows.setDoubt](map/CapitalFlows.md) (L651), [ForeignAccounts.getDoubtShare](map/ForeignAccounts.md) (L1836)  
    _The hot money takes the break chance of itself home under a peg (XR2): the share the last reprice left, 0 under every other regime._
-145. **L14964** `hotMoney.takeMonth(` → [CapitalFlows.takeMonth](map/CapitalFlows.md) (L380), [Bank.depositRate](map/Bank.md) (L3397), [DebtManager.getRate](map/DebtManager.md) (L1506), [DebtManager.worldRate](map/DebtManager.md) (L946), [DebtManager.countryPremium](map/DebtManager.md) (L1272), [EconomyManager.getMonthGdp](map/EconomyManager.md) (L2586), [ForeignAccounts.getReserves](map/ForeignAccounts.md) (L2799), [Game.yearlyDepreciation](map/Game.md) (L17640), [Bank.isInsolvent](map/Bank.md) (L1918), [DebtManager.getMonthsSinceForeignDefault](map/DebtManager.md) (L1444)
+145. **L14964** `hotMoney.takeMonth(` → [CapitalFlows.takeMonth](map/CapitalFlows.md) (L380), [Bank.depositRate](map/Bank.md) (L3397), [DebtManager.getRate](map/DebtManager.md) (L1525), [DebtManager.worldRate](map/DebtManager.md) (L965), [DebtManager.countryPremium](map/DebtManager.md) (L1291), [EconomyManager.getMonthGdp](map/EconomyManager.md) (L2586), [ForeignAccounts.getReserves](map/ForeignAccounts.md) (L2799), [Game.yearlyDepreciation](map/Game.md) (L17640), [Bank.isInsolvent](map/Bank.md) (L1918), [DebtManager.getMonthsSinceForeignDefault](map/DebtManager.md) (L1463)
 146. **L14986** `double hotMoved = hotMoney.getStock() - hotBefore;` → [CapitalFlows.getStock](map/CapitalFlows.md) (L634)  
    _THE MONEY MOVES FOR REAL, and now it moves where the audit can see it._
 147. **L14987** `if (hotMoved > 0)      bank.receiveHotMoney(hotMoved);` → [Bank.receiveHotMoney](map/Bank.md) (L1794)
@@ -237,28 +237,28 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 162. **L15072** `foreign.setMoneyBase(centralBank.m0(), centralBank.goldRetirable());   // M0 is the gold cover's base, handed right b...` → [ForeignAccounts.setMoneyBase](map/ForeignAccounts.md) (L1619), [CentralBank.m0](map/CentralBank.md) (L1003), [CentralBank.goldRetirable](map/CentralBank.md) (L1013)
 163. **L15073** `foreign.repriceCurrency();` → [ForeignAccounts.repriceCurrency](map/ForeignAccounts.md) (L913)  
    _M0 is the gold cover's base, handed right before the reprice (GD3), and what a sale can retire of it (FB14)_
-164. **L15081** `if (foreign.brokeThisMonth()) {` → [ForeignAccounts.brokeThisMonth](map/ForeignAccounts.md) (L1838), [Expectations.pegBroke](map/Expectations.md) (L313), [GameLog.note](map/GameLog.md) (L161), [ForeignAccounts.getLastBreakCause](map/ForeignAccounts.md) (L1843), [Game.getCurrency](map/Game.md) (L3004), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259), [DebtManager.dropGoldAim](map/DebtManager.md) (L321)  
+164. **L15081** `if (foreign.brokeThisMonth()) {` → [ForeignAccounts.brokeThisMonth](map/ForeignAccounts.md) (L1838), [Expectations.pegBroke](map/Expectations.md) (L313), [GameLog.note](map/GameLog.md) (L161), [ForeignAccounts.getLastBreakCause](map/ForeignAccounts.md) (L1843), [Game.getCurrency](map/Game.md) (L3004), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259), [DebtManager.dropGoldAim](map/DebtManager.md) (L340)  
    _...AND A PEG THAT BROKE (XR2, star 4): credibility takes its dent, and the log says so - by the vault or by doubt, and where the D$ landed._
 165. **L15090** `noteTheWorldMoneys(rateBeforeReprice);` → [Game.noteTheWorldMoneys](map/Game.md) (L2548)  
    _...AND THE WORLD'S NEWS (WN4): money that ran to safety abroad, a world peg that broke._
 166. **L15101** `if (foreign.getRegime() == ForeignAccounts.Regime.GOLD) centralBank.goldPaidOut(foreign.getDefenceLocal());` → [ForeignAccounts.getRegime](map/ForeignAccounts.md) (L1722), [CentralBank.goldPaidOut](map/CentralBank.md) (L884), [ForeignAccounts.getDefenceLocal](map/ForeignAccounts.md) (L869)  
    _...and what the vault's dollars fetched, if the reprice defended the currency: the central bank's equity line, booked here, after the audit, because no pool moves on it - a capital transaction agai..._
 167. **L15102** `else centralBank.dollarsSold(foreign.getDefenceLocal());` → [CentralBank.dollarsSold](map/CentralBank.md) (L827), [ForeignAccounts.getDefenceLocal](map/ForeignAccounts.md) (L869)
-168. **L15120** `economyManager.getNationalAccounts().setDebtExchangeGain(debtManager.revalueForeign(foreign.getRate()));` → [EconomyManager.getNationalAccounts](map/EconomyManager.md) (L56), [DebtManager.revalueForeign](map/DebtManager.md) (L1030), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
+168. **L15120** `economyManager.getNationalAccounts().setDebtExchangeGain(debtManager.revalueForeign(foreign.getRate()));` → [EconomyManager.getNationalAccounts](map/EconomyManager.md) (L56), [DebtManager.revalueForeign](map/DebtManager.md) (L1049), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
    _CD7: the same press books the exchange gain (loss) on the dollar paper - each piece's carrying value in dollars times the move from the rate it was last valued at - on the month the strike already ..._
-169. **L15121** `foreign.takeForeignDebt(debtManager.getForeignPrincipalUsd(), foreign.getRate());` → [ForeignAccounts.takeForeignDebt](map/ForeignAccounts.md) (L2753), [DebtManager.getForeignPrincipalUsd](map/DebtManager.md) (L1051), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)
+169. **L15121** `foreign.takeForeignDebt(debtManager.getForeignPrincipalUsd(), foreign.getRate());` → [ForeignAccounts.takeForeignDebt](map/ForeignAccounts.md) (L2753), [DebtManager.getForeignPrincipalUsd](map/DebtManager.md) (L1070), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)
 170. **L15128** `foreign.revalueVault();` → [ForeignAccounts.revalueVault](map/ForeignAccounts.md) (L3149)  
    _...AND THE VAULT IS WORTH WHAT IT IS WORTH, the same line in the same place (2026-09-21): the vault is kept in dollars, so the reprice just moved its local value, and this books the move as a reval..._
-171. **L15129** `debtManager.setTrade(foreign.monthlyExports(), foreign.importCover());` → [DebtManager.setTrade](map/DebtManager.md) (L1180), [ForeignAccounts.monthlyExports](map/ForeignAccounts.md) (L2626), [ForeignAccounts.importCover](map/ForeignAccounts.md) (L2607)
-172. **L15130** `debtManager.ageForeignStanding();` → [DebtManager.ageForeignStanding](map/DebtManager.md) (L1437)
+171. **L15129** `debtManager.setTrade(foreign.monthlyExports(), foreign.importCover());` → [DebtManager.setTrade](map/DebtManager.md) (L1199), [ForeignAccounts.monthlyExports](map/ForeignAccounts.md) (L2626), [ForeignAccounts.importCover](map/ForeignAccounts.md) (L2607)
+172. **L15130** `debtManager.ageForeignStanding();` → [DebtManager.ageForeignStanding](map/DebtManager.md) (L1456)
 173. **L15131** `checkForeignSolvency();` → [Game.checkForeignSolvency](map/Game.md) (L13346)
 174. **L15144** `priceIndex.takeMonth(indexPrices(), indexSpends(), indexFees(), indexFeeSpends(), month);` → [PriceIndex.takeMonth](map/PriceIndex.md) (L251), [Game.indexPrices](map/Game.md) (L17402), [Game.indexSpends](map/Game.md) (L17439), [Game.indexFees](map/Game.md) (L17460), [Game.indexFeeSpends](map/Game.md) (L17476)  
    _...AND WHAT THE MONTH COST A FAMILY._
-175. **L15156** `double target = debtManager.getInflationTarget();` → [DebtManager.getInflationTarget](map/DebtManager.md) (L367)  
+175. **L15156** `double target = debtManager.getInflationTarget();` → [DebtManager.getInflationTarget](map/DebtManager.md) (L386)  
    _The lean is measured against what holding the target takes - the Standard rule's advice and the neutral rate - at any strictness (0.7.52, DebtManager's HOW STRICT); at Standard they are the rule's ..._
 176. **L15160** `expectations.financed(centralBank.turnFinancing(economyManager.getNationalAccounts().getAnnualGdp()));` → [Expectations.financed](map/Expectations.md) (L271), [CentralBank.turnFinancing](map/CentralBank.md) (L1085), [EconomyManager.getNationalAccounts](map/EconomyManager.md) (L56)  
    _...and what the central bank has lent the treasury at auction lately, against the last twelve months' GDP (CBK2; the national accounts' rolling year - EconomyManager.getYearGdp() is struck only at ..._
-177. **L15161** `expectations.takeMonth(priceIndex, target, debtManager.getPolicyRate(),` → [Expectations.takeMonth](map/Expectations.md) (L163), [DebtManager.getPolicyRate](map/DebtManager.md) (L77), [DebtManager.neutralRate](map/DebtManager.md) (L622), [DebtManager.holdingRate](map/DebtManager.md) (L576), [PriceIndex.hasRate](map/PriceIndex.md) (L662), [PriceIndex.ruleInflation](map/PriceIndex.md) (L683)
+177. **L15161** `expectations.takeMonth(priceIndex, target, debtManager.getPolicyRate(),` → [Expectations.takeMonth](map/Expectations.md) (L163), [DebtManager.getPolicyRate](map/DebtManager.md) (L77), [DebtManager.neutralRate](map/DebtManager.md) (L641), [DebtManager.holdingRate](map/DebtManager.md) (L595), [PriceIndex.hasRate](map/PriceIndex.md) (L662), [PriceIndex.ruleInflation](map/PriceIndex.md) (L683)
 178. **L15164** `handOnExpectations();` → [Game.handOnExpectations](map/Game.md) (L17539)  
    _at what the rule reads, the core (ASH2)_
 179. **L15167** `rateHistory[month % 12] = foreign.getRate();` → [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
@@ -335,7 +335,7 @@ Generated 2026-11-28 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
    _The repair bill on the housing stock, before EITHER statement runs - it is an expense on one of them and revenue on the other._
 25. **L15451** `chargeFreight();` → [Game.chargeFreight](map/Game.md) (L8967)  
    _...and the freight bill on the month's trade, for exactly the same reason: an expense on eleven sets of books and revenue on a twelfth._
-26. **L15454** `outward.payCoupons(debtManager.worldRate(), foreign.getRate(), economyManager);` → [OutwardInvestment.payCoupons](map/OutwardInvestment.md) (L218), [DebtManager.worldRate](map/DebtManager.md) (L946), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
+26. **L15454** `outward.payCoupons(debtManager.worldRate(), foreign.getRate(), economyManager);` → [OutwardInvestment.payCoupons](map/OutwardInvestment.md) (L218), [DebtManager.worldRate](map/DebtManager.md) (L965), [ForeignAccounts.getRate](map/ForeignAccounts.md) (L1259)  
    _...and the coupon on the dollars its businesses hold abroad, struck as a line of their profit and kept abroad: the profit tax and the dividend see it, the till pays them (HD1, 2026-10-29; HD2, 2026..._
 27. **L15468** `ham.citybuildersim.sectors.Construction construction = getSectors().construction();` → [Game.getSectors](map/Game.md) (L3260)  
    _THE MONTH'S BUILDING WORK, AS THE STATEMENT WILL CARRY IT._

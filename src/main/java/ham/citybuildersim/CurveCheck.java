@@ -270,9 +270,9 @@ public class CurveCheck {
         return g[0];
     }
 
-    /** The inflation the month's top reads: the year's, or the target before there is one (Game.strikeTheCurve()). */
+    /** The inflation the month's top reads: the rule's year (ruleInflation(), the core since ASH2), or the target before there is one (Game.strikeTheCurve()). */
     static double inflationRead(Game g) {
-        return g.getPriceIndex().hasRate() ? g.getPriceIndex().inflation() : g.getDebtManager().getInflationTarget();
+        return g.getPriceIndex().hasRate() ? g.getPriceIndex().ruleInflation() : g.getDebtManager().getInflationTarget();
     }
 
     /**
@@ -296,6 +296,10 @@ public class CurveCheck {
         double[] saved = px.toSaveArray();
         int seen = (int) Math.round(saved[SEEN]);
         saved[RING + seen % PriceIndex.WINDOW] = saved[RING + (seen - 1) % PriceIndex.WINDOW] / (1 + inflation);
+        // ASH2: the rule reads the core (ruleInflation(): less food, energy and fees), whose ring is the array's last WINDOW slots after its
+        // count (PriceIndex.CORE_TAIL); set there too where the core has a year, so the rule and the curve read the figure set either way.
+        int coreAt = saved.length - PriceIndex.WINDOW, coreSeen = (int) Math.round(saved[coreAt - 1]);
+        if (coreSeen > PriceIndex.WINDOW) saved[coreAt + coreSeen % PriceIndex.WINDOW] = saved[coreAt + (coreSeen - 1) % PriceIndex.WINDOW] / (1 + inflation);
         px.restore(saved);
     }
 
@@ -443,11 +447,11 @@ public class CurveCheck {
         shock(c);
         double target = dm.getInflationTarget();
         out.printf("   the autopilot city at month %d, its inflation set to %.4f (the target %.4f and SHOCK): Standard's rule %.4f, Strict's %.4f%n",
-                c.getMonth(), c.getPriceIndex().inflation(), target,
-                dm.advisedPolicyRate(c.getPriceIndex().inflation(), DebtManager.Strictness.STANDARD),
-                dm.advisedPolicyRate(c.getPriceIndex().inflation(), DebtManager.Strictness.STRICT));
+                c.getMonth(), c.getPriceIndex().ruleInflation(), target,
+                dm.advisedPolicyRate(c.getPriceIndex().ruleInflation(), DebtManager.Strictness.STANDARD),
+                dm.advisedPolicyRate(c.getPriceIndex().ruleInflation(), DebtManager.Strictness.STRICT));
         check("fixture: the inflation the rule reads is set SHOCK over the target, and the city expects the target",
-                Math.abs(c.getPriceIndex().inflation() - (target + SHOCK)) < 1e-12 && c.getExpectations().getExpectedInflation() == target);
+                Math.abs(c.getPriceIndex().ruleInflation() - (target + SHOCK)) < 1e-12 && c.getExpectations().getExpectedInflation() == target);
         autopilotMonth(c, "Standard");
 
         dm.setStrictness(DebtManager.Strictness.STRICT);
@@ -467,7 +471,7 @@ public class CurveCheck {
     /** Whether, at the inflation the price index reads now, Strict advises a rate more than a tenth of a point from Standard's, both off the ends of the dial. */
     static boolean strictnessMatters(Game c) {
         if (!c.getPriceIndex().hasRate()) return false;
-        double inflation = c.getPriceIndex().inflation();
+        double inflation = c.getPriceIndex().ruleInflation();
         DebtManager dm = c.getDebtManager();
         double strict = dm.advisedPolicyRate(inflation, DebtManager.Strictness.STRICT);
         double standard = dm.advisedPolicyRate(inflation, DebtManager.Strictness.STANDARD);
@@ -481,26 +485,31 @@ public class CurveCheck {
     /** One press of the autopilot city, read against what the month's top read just before it. */
     static void autopilotMonth(Game c, String at) {
         DebtManager dm = c.getDebtManager();
-        double inflation = c.getPriceIndex().inflation();
+        double inflation = c.getPriceIndex().ruleInflation();
         double expected = c.getExpectations().getExpectedInflation();
+        double stood = dm.getPolicyRate(), said = dm.ruledDial(inflation, 0);
         // FS13, 2026-11-20: the premise of the last line, caused by the shock the caller set: the rule at the inflation read is over the rule
         // at where the city expects it to settle, by the rule's own figures (advisedPolicyRate()), before the month has run.
         check("fixture: at " + at + " the rule at the inflation read is over the rule at where the city expects it to settle by more than half a point",
                 dm.advisedPolicyRate(inflation) - dm.advisedPolicyRate(expected) > RULE_FALLS_BY);
         pressQuietly(c);
         check("at " + at + ": the curve's expectations are struck", dm.isStruck());
-        same("at " + at + ": the struck inflation is the price index's, as read just before the press",
+        same("at " + at + ": the struck inflation is the rule's (ruleInflation()), as read just before the press",
                 dm.getStruckInflation(), inflation);
         same("at " + at + ": the struck expectation is the city's, as read just before the press",
                 dm.getStruckExpected(), expected);
-        close("at " + at + ": the rule at the struck inflation IS the dial", dm.advisedPolicyRate(dm.getStruckInflation()),
-                dm.getPolicyRate(), 1e-12);
+        // ASH2: the rule smooths, so the dial is the rule's month (ruledDial(), read before the press), on its way to the rule's rate, not the rate.
+        close("at " + at + ": the dial is the rule's month at the struck inflation, as ruledDial() said before the press",
+                dm.getPolicyRate(), said, 0);
+        double rule = dm.advisedPolicyRate(dm.getStruckInflation());
+        check("at " + at + ": ...and it stands no further from the rule's rate at the struck inflation than it stood, to a half step",
+                Math.abs(rule - dm.getPolicyRate()) <= Math.abs(rule - stood) + DebtManager.RULE_STEP / 2 + 1e-12);
         double drift = YieldCurve.DRIFT_MONTHS;
         double ruleThen = dm.advisedPolicyRate(
                 inflationIn(dm.getStruckInflation(), dm.getStruckExpected(), drift));
-        close("at " + at + ": the gap the market expects to close is the floor over the dial, a DRIFT_MONTHS e-fold of it",
+        close("at " + at + ": the gap the market expects to close is the floor over the rule's rate at the struck inflation, a DRIFT_MONTHS e-fold of it",
                 dm.expectedDialIn(YieldCurve.DRIFT_MONTHS) - ruleThen,
-                (dm.floorRate() - dm.getPolicyRate()) * Math.exp(-1), 1e-12);
+                (dm.floorRate() - rule) * Math.exp(-1), 1e-12);
         check("at " + at + ": the inflation is above where the city expects it to settle, so the rule is expected to fall",
                 Math.abs(dm.expectedDialIn(0) - dm.expectedDialIn(YieldCurve.HORIZON - 1)) > RULE_FALLS_BY);
     }

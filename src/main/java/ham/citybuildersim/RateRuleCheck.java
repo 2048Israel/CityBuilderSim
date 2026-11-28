@@ -623,6 +623,33 @@ public class RateRuleCheck {
         check("...and the dial, falling, stands at the step nearest the shadow and under where it was", Math.abs(d.getPolicyRate() - d.getRuleShadow()) <= DebtManager.RULE_STEP / 2 + 1e-12
                         && d.getPolicyRate() < was,
                 String.format("dial %.5f, shadow %.5f", d.getPolicyRate(), d.getRuleShadow()));
+        theMixHandedOver();
+    }
+
+    /** The currency's term a band's mix adds to the rule's dial, in the hand-over's case: two points, so a term counted twice is far off a half step. */
+    static final double MIX_TERM = .02;
+
+    /**
+     * A band's currency aim handed to the mix (the builder's own finding, ASH2): the dial the currency's aim left carries the gap's term
+     * already, and a rule that started its shadow at that dial added the term again on top, for months. The first month of the mix starts
+     * from the dial less the term, so the dial stays where it stood while the rule's rate is the dial less the term.
+     */
+    static void theMixHandedOver() {
+        DebtManager m = new DebtManager();
+        m.setInflationTarget(STEADY);
+        m.setAutopilot(true);
+        double rate = m.advisedPolicyRate(STEADY), stood = rate + MIX_TERM;
+        m.setPolicyRate(stood);
+        m.followDial();
+        check("fixture: the dial the currency's aim left is the rule's rate and the term, on the grid, and the rule does not hold it",
+                Math.abs(stood / DebtManager.RULE_STEP - Math.rint(stood / DebtManager.RULE_STEP)) < 1e-9 && bits(m.getPolicyRate(), stood) && Double.isNaN(m.heldRuleShadow()),
+                String.format("rate %.5f, the dial %.5f", rate, m.getPolicyRate()));
+        double said = m.ruledDial(STEADY, MIX_TERM);
+        m.ruleMonth(STEADY, MIX_TERM);
+        check("the first month of the mix leaves the dial where it stood, to a half step: the gap's term counted once",
+                Math.abs(m.getPolicyRate() - stood) <= DebtManager.RULE_STEP / 2 + 1e-12, String.format("the dial %.5f, it stood at %.5f", m.getPolicyRate(), stood));
+        near("...its shadow is the rule's rate, the dial less the term", m.getRuleShadow(), rate, 1e-12);
+        check("...and ruledDial(), read before the month, said that dial to the bit", bits(said, m.getPolicyRate()), String.format("%.12f against %.12f", said, m.getPolicyRate()));
     }
 
     /** A newly based bare index at a faster pace: before its first rate the dial is untouched, and at it the dial moves no more than the bound. */
@@ -803,7 +830,20 @@ public class RateRuleCheck {
         theSavedRule();
         anOldSave();
         theBareIndexSaved();
+        theFollowedShadowSaved();
         endSection(5);
+    }
+
+    /** A save made while the rule does not hold the dial carries no shadow, so a reload starts the rule's next month from the dial, as the unbroken game does. */
+    static void theFollowedShadowSaved() {
+        DebtManager d = new DebtManager();
+        d.setPolicyRate(HAND_DIAL);
+        d.setRuleShadow(STALE_SHADOW);
+        d.followDial();
+        DataSave s = new DataSave();
+        s.setPolicyRuleShadow(d.heldRuleShadow());
+        check("a save made while the rule does not hold the dial carries no shadow (heldRuleShadow() is NaN, policyRuleShadow null), and the shadow still reads as the dial",
+                Double.isNaN(d.heldRuleShadow()) && s.getPolicyRuleShadow() == null && bits(d.getRuleShadow(), HAND_DIAL));
     }
 
     /** A fresh Game on the same files loads the slot: the shadow, the dial and the core come back, and a month played on both gives the same again. */

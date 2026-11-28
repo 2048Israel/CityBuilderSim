@@ -57,12 +57,71 @@ food half off m205-213.
 ## The calls taken
 
 - ★ **The smoothing is the world's**: the shadow closes half its gap to the rule's rate in
-  `PolicyRates.RULE_HALF_LIFE` (9) months, and the dial moves in whole `PolicyRates.STEP`s (a quarter point)
-  toward it, never past it. The real estimates above give 8.8 months; one dial for both keeps them alike.
-  Every Strictness smooths through the same shadow; only what it closes on differs.
+  `PolicyRates.RULE_HALF_LIFE` (9) months, and the dial stands on the quarter-point grid (`PolicyRates.STEP`)
+  nearest the shadow. The real estimates above give 8.8 months; one dial for both keeps them alike. Every
+  Strictness smooths through the same shadow; only what it closes on differs.
+- ★ **Nearest the shadow, not stepped toward it.** The world's `PolicyRates` truncates toward its shadow, a
+  step at a time. Copied, that left the city's dial a step off its own rule for good: on target, a shadow at
+  3.00% and a dial at 3.25%, because the last step was never taken (RateRuleCheck's first draft found it).
+  The nearest step is within an eighth of a point of the shadow always, and it moves only when the shadow
+  crosses a half-step, so it still moves in quarter points, several at once only when the shadow does.
 - ★ **The measure is core: the index less food, energy and the city's fees** (groceries, meals, petrol, lamp
   oil, home coal and services out; rent, luxury and new cars in), chained and priced as the index is, over
   the same twelve months. The CNB's definition (food, fuels and administered prices out). The fees are the
   city's own dials (HG1: "inside the loop"), so a fee the player raises does not move the rate. Not momentum:
   every rule estimated above reads a year-on-year or forecast measure, and a six-month window doubles a
   one-month spike's reach; the shadow carries the smoothing.
+- ★ **The currency's term under a band's mix acts at once, and counts once.** The mix adds
+  `CURRENCY_WEIGHT` × the gap to the smoothed rule's shadow, unsmoothed: a band is defended the month the
+  D$ leaves it, as the band's currency aim is (`currencyRate()`, unsmoothed too). The builder's own finding
+  in the restatement: the shadow, set to the dial while the rule did not hold it, carried the term the
+  currency's aim had put in the dial, and the mix's first month added it again (two points of the gap's term:
+  the dial at 6.75% where it stood at 5.00%, the excess closing at the half-life; `RateRuleCheck` section 4,
+  red with the mend removed). Now while the rule does not hold the dial the
+  shadow is unset (`followDial()`, a hand-over, an old save), and the first ruled month starts it at the dial
+  less that month's term; with no term (every case but the mix) that is the dial, to the bit.
+- ★ **The rule's lean in the expectations reads the core too.** `Expectations`' "behind the curve" lean
+  measures the dial against `holdingRate()` at `ruleInflation()`, as `CityNeeds`' card does: the smoothing's
+  lag is the bank being behind its own rule, and the market reads it so; the rule's measure, not the
+  headline, is what it is behind.
+
+## What was built
+
+- `PriceIndex`: the core (`coreInflation()`, `hasCoreRate()`, `ruleInflation()`, `getCoreIndex()`,
+  `getCoreWeight()`; `outOfCore(k)` names the six components out), chained across a basket's relink as the
+  parity level is (XR1), its own thirteen-month ring; saved as a tail of `CORE_TAIL` slots on the array.
+- `DebtManager`: the banner THE RULE SMOOTHS; `RULE_HALF_LIFE`, `RULE_STEP`, `RULE_CLOSE` (the world's dials,
+  `PolicyRates`); the shadow (`getRuleShadow()`, `heldRuleShadow()`, `setRuleShadow()`, `followDial()`);
+  `ruleMonth(inflation, extra)` and its pure twin `ruledDial()`; the reasons say core and the steps.
+- `Game`: the month's autopilot branch calls `ruleMonth(priceIndex.ruleInflation(), the mix's term)` and
+  `followDial()` when the rule does not hold the dial; the curve's struck inflation and the expectations'
+  holding rate read `ruleInflation()`; the save writes the shadow as held, the load reads it.
+- `DataSave.policyRuleShadow` (null on an older save, and on one made while the rule did not hold the dial).
+- `CityNeeds`, `PolicyPreview`, `ui/PolicyScreen`, `ui/CentralBankScreen`: every rule reading
+  (`advisedPolicyRate`, `ruleRate`, `holdingRate`, `mixRate`, `adviceReason`) at `ruleInflation()`. The rate's
+  mark names the core; the target card adds the core's line ("less food, energy and fees, what the rule
+  reads"); "The rule disagrees with the dial" shows only while the player holds the dial (under the rule the
+  dial is a step or two behind the rule's rate by design, and the flag would stand every month of a move);
+  the central bank's card says what the rule reads.
+- `LongPlaytest`: the hand player's advised rate and the monetary log line read `ruleInflation()` (the default
+  trace moves).
+- `RateRuleCheck` (new, in `AllChecks` after `HungerCheck`): the brief's six checks as its sections.
+- Restated to the smoothed rule (check reality: every real rule smooths): `CurrencyRegimeCheck` section 7 (the
+  mix, the inflation aim, Lean and Float: the month's dial is `ruledDial()` read before it, and the mix counts
+  the gap once), `CurrencyCheck`'s 45% city (the year put on the core's ring too, the shadow at the rule's rate,
+  so the dial still passes the old stop).
+
+## Held figures (AP5-AP8)
+
+No new writer of a held figure. The curve's expected path (`YieldCurve.expectedPath`) keys its cache on the
+struck inflation, and `strikeTheCurve()` now strikes `ruleInflation()`: the same writer, struck once a month
+after the dial is set, as before; the path's cache raises on a new struck figure as it did. The auction's
+book and the households' bond orders read the dial and the curve, both set in the month as before. The
+shadow is a new figure, held by nothing.
+
+## Saves
+
+No `SAVE_FORMAT` bump (the old-saves rule, `docs/contract.md`): an old save has no `policyRuleShadow`, and
+Gson leaves it null, so the shadow starts at the dial; its price index's array is `CORE_TAIL` short, so the
+core starts its ring at the load and the rule reads the headline for a year (`restore()` takes either length).
+Both are what the new game does on the same month; nothing reads wrongly.
