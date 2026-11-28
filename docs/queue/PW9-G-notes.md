@@ -4,7 +4,8 @@
 5bc768cc8 and 9b39ee4a0 (the promise narrowed to power's own orders, re-dated with the wires); the second look's two
 in 02fb8cd33 (the promise as the carry relied on by each month, discharged; the frontier with no window, re-read after
 the later cuts), with PowerWiresCheck's sections; g4 measured on 5bc768cc8, g5 on 9b39ee4a0, g6 on 02fb8cd33 (law on,
-off, the promise off, with the economy's columns). Next: REV-PW9-G's third look.
+off, the promise off, with the economy's columns). REV-PW9-G's third look: SHIP on c94bcc43a. Main 51b863bd6 (0.9.221)
+merged at 30278c59f; the ensemble on it PASS (docs/ensemble/PW9-G.md). Next: the dry run, after ASH4's.
 The measuring observer is `target/PW9-G-measure/observer.patch` (+ `PW9GMeasureCheck.java`), never committed:
 `git apply` it, run `-Dpw9g.main=true ... ./batch-check.sh PW9GMeasureCheck`, then `git checkout` it away.
 
@@ -405,6 +406,23 @@ the ensemble judges it.
 - **WorksFinanceCheck** "an early street cannot cover a later highway's saved promise": its 290 MW town stood on
   the founding 10 MW, so the wind reserve was held for the wires before the crew guard it isolates was asked. It now
   gets `EssentialWorksCheck.serveGrid`, as that file's isolated orders do, with a fixture line of its own.
+
+## The ensemble (label PW9-G, on 30278c59f: c94bcc43a merged with main's 0.9.221)
+
+80 of 80 runs on the gate box, scored here against `docs/ensemble/0.9.221.md` (HG1's), its baseline committed as
+`docs/ensemble/PW9-G.md`. **Batch verdict PASS**: the hard criteria 10 of 10 (M1, no month's money audit failed under
+any policy; F1, no run with a LongPlaytest finding, 0 of 16 under each, as the baseline), 23 of 26 criteria passed (one
+retired, none vacuous). Two verdicts changed, both info rows, a stop for neither (`docs/contract.md` 4):
+
+- ZERO_HOT H2, inflation in months 342-402 (the autopilot back) minus its AUTO2 twin's: -0.10% [-3.70% to 2.92%]
+  against the baseline's -0.50% [-5.10% to 2.63%], 10 of 16 seeds below the second half's excess against the 12 asked:
+  VACUOUS to FAIL (the baseline had no reading to judge).
+- HIGH R2, unemployment minus its twin: +0.41 points [-0.64 to 3.82] against +0.54 [-0.63 to 4.21], under the +0.50
+  median asked: PASS to FAIL.
+
+Each median moved less than its seeds' spread. The others hold their verdicts: AUTO2 A1, inflation from month 240,
+2.83% [1.86% to 3.59%] against 2.88% (PASS, 12 of 16 in band); AUTO2 A2, the longest spell of inflation over 10%, 13
+months as the baseline's (FAIL, as it was).
 
 ## For the manual
 
