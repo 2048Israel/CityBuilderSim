@@ -495,6 +495,11 @@ was never written.
       failures were not traced, and no null placed them.
   - None is placed: no null ran on 0.9.219. Neither the sign nor the size of any of these is validated by a real
     measure.
+- **Main 0.9.221 (CBK2, then HG1), merged at `34e2988c7`: the ensemble is not run again.** No file is changed by
+  both. HG1's Retail staffing reads `HouseholdBalance.groceriesNeeded()`, the cells' baskets (`c.need`), not a
+  cushion, `everyday` or take-home. CityNeeds only reads the hunger getters, and nothing on the cushion paths reads
+  `PriceIndex`. CBK2's default trace is main's. On the merge, AshbourneCheck and SaveFileCheck pass, and every figure
+  they print is the 0.9.219 merge's.
 - **The ensemble on the spending fix: PASS, hard 10 of 10** (label ASH4d). It ran on the
   gate box at `e91b8dfe8`, 80 of 80 runs in 32.3 min, and was scored here against `docs/ensemble/0.9.218.md`.
   22 of 25 criteria pass.
