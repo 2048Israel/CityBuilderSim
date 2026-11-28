@@ -13787,8 +13787,10 @@ public class Game {
        the press.
          - what falls due: Debt.principalDueNextMonth(), piece by piece, at
            home and abroad;
-         - the netting: surplusOverLastYear(), the national accounts' own
-           balance over the last Rollover.NETTING_MONTHS, less what the ledger
+         - the netting: operatingSurplusOverLastYear() since ASH3, the
+           national accounts' own balance less the exchange gain, with the
+           city's capital spending added back (surplusOverLastYear() before),
+           over the last Rollover.NETTING_MONTHS, less what the ledger
            says earlier rollovers netted in those months - and, since 0.7.14,
            what the city's fund took of it at a year end (one ledger,
            Rollover.noteFundTook()) and the dial's share of this year so far,
@@ -13928,6 +13930,29 @@ public class Game {
         return sum;
     }
 
+    /**
+     * The OPERATING surplus over the last Rollover.NETTING_MONTHS, what the
+     * rollover nets a maturity against since ASH3 (Ashbourne finding 10): the
+     * surplus above with the city's capital spending added back, month by
+     * month (HistorySave's "cityCapital"). WHY: a Cr 22.1M prepaid substation
+     * made Ashbourne's year read -Cr 22M while its operating surplus ran
+     * Cr 170-360k a month, and the rollover re-borrowed a maturity the year
+     * could have paid. Governments net what they borrow against the operating
+     * balance and finance capital apart (the IMF's GFSM 2014: the net
+     * operating balance, before the net acquisition of nonfinancial assets).
+     * A save from before ASH3 has no capital months and reads as before for
+     * them. The fund's pay-in keeps the whole surplus (surplusOverLastYear()).
+     */
+    public double operatingSurplusOverLastYear() {
+        double[] surplus = historySave.aligned("surplus");
+        double[] capital = historySave.aligned("cityCapital");
+        double sum = surplusOverLastYear();
+        for (int i = Math.max(0, surplus.length - Rollover.NETTING_MONTHS); i < surplus.length; i++) {
+            if (!Double.isNaN(surplus[i])) sum += exchangeFromEnd(capital, surplus.length, i);
+        }
+        return sum;
+    }
+
     /** What a piece falling due rolls into: the quote functions' instrument, its term in their units, abroad or not and in which money (null at home), and whether it is foreign paper rolled at home. */
     private record RollsInto(String type, int term, boolean foreign, String money, boolean atHomeForDollars) { }
 
@@ -14003,7 +14028,7 @@ public class Game {
         // none.
         double itsRolls = centralBankRolls(itsDue);
         double market = due - itsRolls;
-        double surplus = surplusOverLastYear();
+        double surplus = operatingSurplusOverLastYear();
         // What earlier rollovers netted and the city's fund took of it (one
         // ledger since 0.7.14), and the dial's share of this year so far,
         // which the fund's year-end pay-in will take first (fundReservation():
