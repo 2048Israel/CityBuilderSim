@@ -623,6 +623,29 @@ public abstract class Sector {
      */
     protected long unitsAtTheFill(BuildingsTemplate t) { return 0; }
 
+    /* ----- ...AND IS READ BY THE SHARE OF ITS JOB IT WOULD DO (ASH3, HG2, 2026-11-28) -----
+     * For such an order the share at the fill is the share of its posts the fill staffs. What the town goes without
+     * is the order's job, not its posts: a shop's job is the gap it is ordered to close, never more than its
+     * nameplate. So the gate reads, beside the two shares above, the share of that job the order staffed at the fill
+     * would do (jobShareAtTheFill(); Retail: the fill's share of the order's nameplate over the baskets the town is
+     * short, up to all of them), and the 80% is the share of the job. A shop whose nameplate is the gap or less reads
+     * as before (its job is its nameplate); only the order that closes the gap with room to spare reads higher.
+     *
+     * WHY. HungerCheck's default-founded city went hungry from month 3 and had its first shop at month 12 (HG1's
+     * left-over, HG2; docs/queue/ASH3-notes.md has the trace). Its founding offers 44 posts to its first 7 workers,
+     * so every post fills at about a sixth, the Convenience Store's with them: 20% of its posts at month 2, 65% at
+     * month 10, and the gate refused it until month 11. But at a fifth of its 480 baskets it hands over 96, and the
+     * town needed 12: one shop staffed at the fill feeds the whole town, and the 80% kept every one of them hungry
+     * for a year. A settlement's store opens with the settlement, staffed by its keeper (the notes' sources).
+     */
+
+    /**
+     * The share of an order's job its posts would do staffed at the fill (ASH3; above), given `atTheFill`, the share
+     * of its posts the fill staffs (shareAtTheFill()). For every sector but the shops the job is the posts, and this
+     * is `atTheFill`; Retail overrides.
+     */
+    protected double jobShareAtTheFill(BuildingsTemplate t, long count, double atTheFill) { return atTheFill; }
+
     /**
      * The share of an order's posts the city's fill would staff once they join the posts offered (HG1): each band's
      * workers placed by PopulationManager.fillByBand() over the posts with the order's added, the band's fill, times
@@ -825,8 +848,11 @@ public abstract class Sector {
         double share = fillable / total;
         if (fromDrawn > 0) share = Math.round(share / DRAWN_SHARE_GRID) * DRAWN_SHARE_GRID;
         // ...or, for an order of a building the town goes without no larger than its gap (HG1, unitsAtTheFill()), the share
-        // the city's fill would staff it at.
-        if (Math.max(1, count) <= unitsAtTheFill(t)) share = Math.max(share, shareAtTheFill(people, posts, wanted, total));
+        // the city's fill would staff it at, or the share of its job that staffing would do (ASH3, jobShareAtTheFill()).
+        if (Math.max(1, count) <= unitsAtTheFill(t)) {
+            double atTheFill = shareAtTheFill(people, posts, wanted, total);
+            share = Math.max(share, Math.max(atTheFill, jobShareAtTheFill(t, Math.max(1, count), atTheFill)));
+        }
         if (share <= SHARE_ROUNDING) share = 0;
         double shareNow = fillableNow / total;
         if (shareNow <= SHARE_ROUNDING) shareNow = 0;

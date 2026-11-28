@@ -671,8 +671,17 @@ public final class Retail extends Sector {
         lastScarcityMultiple = target / floor;
         lastDeliveredShare = demandAtPrice > 0 ? Math.max(0, Math.min(1, rProductsSold / demandAtPrice)) : 1;
 
+        /*
+         * A SHORT SHELF UNDER ITS FLOOR STILL PRICES ITS SHORTAGE (ASH3, Ashbourne finding 6). A shelf under its floor
+         * catches up FLOOR_CATCH_UP of the gap to it; until ASH3 that was all it did, whatever the sale said. While the
+         * stock's cost rose each month the floor rose with it, the shelf sat just under it month after month, and a
+         * shortage the clearing price read never reached the price: Ashbourne went 5.7% hungry with the shelf on its
+         * floor. Now a short shelf (a target over the floor) takes the higher of the catch-up and the step toward its
+         * target that a shelf on its floor would take. A shelf with nothing short catches up as before, to the byte.
+         */
+        double catchUp = storeSellPrice + (floor * (1 + expectedMonthly) - storeSellPrice) * FLOOR_CATCH_UP;
         storeSellPrice = storeSellPrice < floor
-                ? storeSellPrice + (floor * (1 + expectedMonthly) - storeSellPrice) * FLOOR_CATCH_UP
+                ? (target > floor ? Math.max(catchUp, stickyPrice(storeSellPrice, target, expectedMonthly, CLEAR_SPEED)) : catchUp)
                 : stickyPrice(storeSellPrice, target, expectedMonthly, CLEAR_SPEED);
     }
 
@@ -729,17 +738,42 @@ public final class Retail extends Sector {
         BuildingsTemplate best = null;
         double bestScore = 0, demandAtOpening = 0;
 
-        for (BuildingsTemplate t : buildings.getTemplatesBySector(sector)) {
-            if (t.getCoverage() <= 0) continue;
-            double lead = plans.leadTime(t, 1, output);
-            double months = lead + BusinessInvestment.horizonFor(lead);
-            // Capped at what the city could actually house - a plateaued city
-            // otherwise forecasts its way to seventeen times the coverage
-            // anyone can shop in - and the baskets grown with the people.
-            double projected = Math.min(population + plans.getPopulationGrowth() * months,
-                    Math.max(population, plans.reachablePopulation()));
-            double forecast = population > 0 ? atTheFloor * projected / population : atTheFloor;
-            if (forecast <= supply * (1 + BusinessInvestment.TARGET_HEADROOM)) continue;
+        /*
+         * EVERY FORMAT IS WEIGHED ON ONE SHORTAGE, AND ORDERED WITH THE HEADROOM TO SPARE (ASH3, Ashbourne finding 6).
+         * Each format's forecast reads the baskets wanted by its own opening (its lead) and horizon. Until ASH3 a format
+         * whose forecast showed no shortage was not weighed at all: at months 195-196 the town went 5.7% hungry, the Small
+         * Grocery Store's longer wait saw the shortage and the city could staff 61% of it, and the Convenience Store,
+         * which opens sooner and had no college post, was never looked at; three city-built ones ended the hunger in two
+         * months. Now the town is short if any format's forecast says so, and then every format is weighed and the one
+         * that pays best of those the city could staff is ordered, sized on its own forecast and at least one. And the
+         * shortage is read as TARGET_HEADROOM says, "below this much spare capacity, start building": the shops order
+         * while they still have that much to spare, as the screen's "builds to 5% spare" says, not once they are that
+         * much short. A shop's shortfall is people with no basket; Ashbourne's 5.7% was the old reading's dead band.
+         */
+        java.util.List<BuildingsTemplate> formats = buildings.getTemplatesBySector(sector);
+        double[] forecastOf = new double[formats.size()];
+        boolean shortSomewhere = false;
+        int i = 0;
+        for (BuildingsTemplate t : formats) {
+            double forecast = 0;
+            if (t.getCoverage() > 0) {
+                double lead = plans.leadTime(t, 1, output);
+                double months = lead + BusinessInvestment.horizonFor(lead);
+                // Capped at what the city could actually house - a plateaued city
+                // otherwise forecasts its way to seventeen times the coverage
+                // anyone can shop in - and the baskets grown with the people.
+                double projected = Math.min(population + plans.getPopulationGrowth() * months,
+                        Math.max(population, plans.reachablePopulation()));
+                forecast = population > 0 ? atTheFloor * projected / population : atTheFloor;
+                if (shortOf(forecast, supply)) shortSomewhere = true;
+            }
+            forecastOf[i++] = forecast;
+        }
+
+        i = 0;
+        for (BuildingsTemplate t : formats) {
+            double forecast = forecastOf[i++];
+            if (t.getCoverage() <= 0 || !shortSomewhere) continue;
 
             double monthlyIncome = t.getCoverage() * rate * (storeSellPrice - getFoodPrice());
             // ...and one the city could staff (0.7.18; see Sector.staffing()).
@@ -765,7 +799,8 @@ public final class Retail extends Sector {
             return BusinessInvestment.Decision.no(sector, "what the shops can hand over is ahead of what is wanted");
         }
 
-        int quantity = plans.orderSize(demandAtOpening - supply, best.getCoverage() * rate, best);
+        int quantity = plans.orderSize(demandAtOpening * (1 + BusinessInvestment.TARGET_HEADROOM) - supply,
+                best.getCoverage() * rate, best);
         if (quantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
         // No more of them than the city could staff together (0.7.18).
         quantity = staffableCount(best, quantity);
@@ -773,6 +808,15 @@ public final class Retail extends Sector {
         return new BusinessInvestment.Decision(sector, best, quantity,
                 String.format("%,.0f baskets forecast against %,.0f the shops can hand over", demandAtOpening, supply),
                 true);
+    }
+
+    /**
+     * Whether the shops are short of a forecast (ASH3; plan()): what they can hand over leaves less than
+     * TARGET_HEADROOM of it to spare, "below this much spare capacity, start building". Until ASH3 they ordered only once
+     * the forecast passed the hand-over by the headroom, so a town could sit that much short with nothing ordered.
+     */
+    public static boolean shortOf(double forecast, double supply) {
+        return forecast > 0 && supply < forecast * (1 + BusinessInvestment.TARGET_HEADROOM);
     }
 
     /** The operating rate a new shop is planned at: the sector's own, or full with none yet (see the note above plan()). */
@@ -792,6 +836,21 @@ public final class Retail extends Sector {
         if (t == null || !(t.getCoverage() > 0)) return 0;
         double gap = basketsShort();
         return gap > 0 ? (long) Math.ceil(gap / t.getCoverage()) : 0;
+    }
+
+    /**
+     * ...AND READ BY THE SHARE OF ITS JOB (ASH3, HG2; Sector.jobShareAtTheFill()): the order's job is the baskets it is
+     * ordered to serve, the town's gap at the nameplate (basketsShort()) and never more than its own nameplate; staffed
+     * at the fill it hands over the fill's share of its nameplate. The share of the job is that over the job, up to all
+     * of it. An order whose nameplate is no more than the gap reads `atTheFill`, as in HG1. HungerCheck's default town
+     * needed 12 baskets at month 2, and a Convenience Store at a fifth of its 480 would hand over 96.
+     */
+    @Override
+    protected double jobShareAtTheFill(BuildingsTemplate t, long count, double atTheFill) {
+        double gap = basketsShort();
+        double nameplate = t == null ? 0 : t.getCoverage() * (double) Math.max(1, count);
+        if (!(gap > 0) || !(nameplate > 0)) return atTheFill;
+        return Math.min(1, atTheFill * nameplate / Math.min(gap, nameplate));
     }
 
     /** The baskets the households need that the shops standing and on site, at their nameplate coverage, cannot serve (HG1); 0 when they can. */

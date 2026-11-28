@@ -7414,12 +7414,19 @@ public class Game {
              * rather than blaming the land: the loan it needed was more than
              * the bank's capital rule lets a borrower's debt grow this month
              * (BusinessDebtManager.canFundProject()). Not a land shortage, so
-             * not filed as one.
+             * not filed as one. ...or, with no growth rule on (an infinite
+             * growth), more than the room its capital leaves for new building
+             * loans this month (projectRoom()): until ASH3 that said "lets a
+             * borrower's debt grow Infinity%" (HG2's trace, a founding city's
+             * first shop held two months by its young bank).
              */
             lastInvestment.put(slot, credit.isKeepGoingOnly()
                     ? String.format("Holding: the bank is under its capital minimum and lends only"
                             + " to keep its borrowers going - %s would need credit",
                             decision.template.getName())
+                    : Double.isInfinite(credit.getCapitalGrowth())
+                    ? String.format("Holding: the bank's capital leaves too little room for new building loans"
+                            + " this month - %s would need more credit than that", decision.template.getName())
                     : String.format("Holding: the bank is rebuilding its capital and lets a borrower's"
                             + " debt grow %.2f%% this month - %s would need more credit than that",
                             credit.getCapitalGrowth() * 100, decision.template.getName()));
