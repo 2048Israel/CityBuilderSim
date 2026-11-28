@@ -1,14 +1,17 @@
-# gate of Merge batch/CBK2: after CBK1 and CBK3: QE and QT at the player's pace (Jerus, the same chat: "setting it at 10% doesnt mean it goes to 10% right away, just means thats teh cap"): the holdings dial a cap and a pace dial; QT by runoff or by sale at market; an auction share at the auction's price inside the cap; a "direct purchases allowed" law, default off (the Fed's rule), on costing credibility calibrated from real cases; the defaults unchanged, 0.9.220
+# gate of Merge batch/HG1: uRGENT, ahead of all (Jerus, desk chat 2026-11-28: "did the inflation broke?", then "Yes, send it"): an empty shop starves a town and the screens say nothing. His new city (m84, 1,075 people, 0.9.219): Retail never stocks groceries from founding (cash 0.23, no supplier credit, an empty pantry, 32 farms), 97.5% hungry, the index never bases ("rate in ~37 mo" for ever), the rule reads 0% inflation, and the top bar says "Nothing needs you". The cause found and broken; hunger on the needs; the index bases without groceries on real outside prices, 0.9.221
 # date: 2026-11-28
 # earth-2.bin: named
 # nightly: 2026-11-27 03:12 0.9.215 c71984995 4,000 months: OK in 578 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 1 standing miss(es), 0 first-night miss(es), 1 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-11-27-c71984995-Kh1HaGNd; SaveSlotCheck | the median due month, 25.4 ms, holds the clock at most CLOCK_MS (25 ms) | previous 22.3, tonight 25.8, budget 25 ms | attribution inconclusive: boundary did not confirm
-# suite: 253 harnesses run in 1511s: 239 passed, 14 failed
+# suite: 252 harnesses run in 1373s: 237 passed, 15 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
+CreditCrunchCheck | exit 1
+CreditCrunchCheck | FAIL fixture: after the native household issue means the next slice still lacks mortgage capital
+CreditCrunchCheck | CreditCrunchCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -16,9 +19,6 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
-AutoBuildCheck | exit 1
-AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
-AutoBuildCheck | 1 FAILED
 SectorFlowCheck | exit 1
 SectorFlowCheck | ...and its outputs, goods and work billed, to its revenue                                            FAIL
 SectorFlowCheck | ...and both are the SectorBooks month the Income page draws                                          FAIL
@@ -33,14 +33,14 @@ HoldersCheck | fixture: in the middle - the households still hold some          
 HoldersCheck | 3 FAILED
 DenominationCheck | exit 1
 DenominationCheck | the same people live there, to the person                      FAIL
-DenominationCheck | the same output                                                FAIL  9.7444923516 != 9.7484156961  (0.000402 apart)
-DenominationCheck | ...and the same year of it                                     FAIL  103.3814997263 != 103.1360057589  (0.00238 apart)
-DenominationCheck | the same rent                                                  FAIL  0.0001223519 != 0.0001223869  (0.000286 apart)
-DenominationCheck | the same price level                                           FAIL  1.6451926160 != 1.6491481951  (0.00240 apart)
-DenominationCheck | the same currency                                              FAIL  0.0117679986 != 0.0118456382  (0.00655 apart)
-DenominationCheck | the same treasury                                              FAIL  629.1644260067 != 629.0098141686  (0.000246 apart)
-DenominationCheck | the same shops' till                                           FAIL  0.0655998294 != 0.0610370486  (0.0748 apart)
-DenominationCheck | the same bank                                                  FAIL  80.1771494193 != 80.7244743733  (0.00678 apart)
+DenominationCheck | the same output                                                FAIL  9.6523349493 != 9.8069185082  (0.0158 apart)
+DenominationCheck | ...and the same year of it                                     FAIL  106.0640963352 != 103.7853553376  (0.0220 apart)
+DenominationCheck | the same rent                                                  FAIL  0.0001259258 != 0.0001209592  (0.0411 apart)
+DenominationCheck | the same price level                                           FAIL  1.6792633427 != 1.6504649923  (0.0174 apart)
+DenominationCheck | the same currency                                              FAIL  0.0121554277 != 0.0119808012  (0.0146 apart)
+DenominationCheck | the same treasury                                              FAIL  627.2792165350 != 629.8647289487  (0.00410 apart)
+DenominationCheck | the same shops' till                                           FAIL  0.4160930579 != 0.0652971418  (5.37 apart)
+DenominationCheck | the same bank                                                  FAIL  78.0809132310 != 79.2592507675  (0.0149 apart)
 DenominationCheck | 9 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
@@ -54,8 +54,11 @@ CarCheck | the fixture: one household's money buys a car at the price the draw i
 CarCheck | fixture: a month of cars all off a ship whose two roundings part: the cells' sum at cost / units against the ship's one product FAIL  66 cars, 1 step(s) of the import price; paid 57.618517858107566, the ship's product 56.430517858107560; 9.0 cars on the makers' shelves
 CarCheck | ...and the imports declared are what the households paid, not the ship's product: to the bit FAIL  declared 56.430517858107564, paid 57.618517858107566
 CarCheck | 3 FAILED
+Village1900Check | exit 1
+Village1900Check | today's twin's homes ask a household alone under 1.5 times TARGET_RENT_BURDEN, the line the 1900 village's are over    FAIL  0.451
+Village1900Check | 1 FAILED
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 28 month(s) FAIL
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 3 month(s) FAIL
 GroundSkipCheck | 1 FAILED
 UiSteadyCheck | exit 1
 UiSteadyCheck | 2. 054-government-revenue: an unchanged redraw makes no node new and lets none go (540 nodes)    FAIL  2 made, 2 lost: Label "Capital gains: assessed ..." in Column; LabeledText in Label

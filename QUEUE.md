@@ -29,7 +29,6 @@ stuff".
 
 | batch | what | brief |
 |---|---|---|
-| HG1 | URGENT, ahead of all (Jerus, desk chat 2026-11-28: "did the inflation broke?", then "Yes, send it"): an empty shop starves a town and the screens say nothing. His new city (m84, 1,075 people, 0.9.219): Retail never stocks groceries from founding (cash 0.23, no supplier credit, an empty pantry, 32 farms), 97.5% hungry, the index never bases ("rate in ~37 mo" for ever), the rule reads 0% inflation, and the top bar says "Nothing needs you". The cause found and broken; hunger on the needs; the index bases without groceries on real outside prices | [HG1](docs/queue/HG1.md) |
 | WD1 | The world file's makers: FAOSTAT, USGS and EIA downloaded, their output figures in `tools/world/` where the fallback estimate stands now, and a re-bake after LC3's (WN0-M; Jerus, 2026-10-31: "Take all (Recommended)"); with LC3-L's ★1 (the household consumption deflator at the re-bake) and ★3 (R2 read again at its ensemble), and WN3-D (each seller's base-year unit value from BACI's tonnes), folded in from Pending on 2026-11-16 | [WD1](docs/queue/WD1.md) |
 | EP1b | The world from 1900: world-1.bin rebuilt from 1900 (people and output replayed, the moneys before the euro on gold and Bretton Woods, the nations under their 1900 ruler, the eight banks' real rates), one re-bake with LC3's and WD1's, a new file and release (his); WorldData's stand-in century retired where the file reaches (EP1's calls 5-9; Jerus, 2026-10-30); with EP1-H (the 1900-1912 US CPI shipped cited as HSUS series E 135, read against a public-domain copy), folded in from Pending on 2026-11-16 | [EP1b](docs/queue/EP1b.md) |
 | ASH2 | After CBK3, beside CBK2: the city's rate rule smooths (the world's shadow and steps) and looks through food and energy, from Ashbourne findings 7, 14, 14b (the rule went 11.7% to 22.4% on a food shock while the month ran at 7.1%), finding 4's call re-measured after; a saved shadow. An ensemble | [ASH2](docs/queue/ASH2.md) |
@@ -126,6 +125,7 @@ stuff".
 | BFW1 | Price the bank's own wholesale credit risk and close new market funding in resolution | docs/queue/BFW1.md |
 | BPM1 | Carry and amortize the bank's purchased treasury-bond premiums; stop the inherited immediate premium capital write-down | docs/queue/BPM1.md |
 | BWP1 | Price opening overdue window principal past its due tranche at the OC10 past-due rate, after CBK3; preserve once-only base interest and reserve-capped repayment | docs/queue/CBK3-notes.md#bwp1-deferred-principal-at-the-past-due-rate |
+| HG2 | The founding year goes hungry: a default-founded city's first shop sells only at about month 15-17, nearly the whole town hungry from month 4 (now shown red on FOOD); trace why Retail waits and mend it at the cause | docs/queue/HG1-notes.md, section 6 |
 
 ### UI
 
