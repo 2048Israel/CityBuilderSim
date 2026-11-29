@@ -322,6 +322,8 @@ scroller at a fraction above 0, and a rebuilt scroller is still red. The case is
 The flicker itself is main's: `Bank.payoutStance()` is struck fresh from each month's equity, with no hysteresis around
 the minimum. It is queued as BKH1, with no build here (the ship file's Queued section; its brief is `docs/queue/BKH1.md`).
 UX2, which changes how Kept holds a scroller's place, merges this KeptCheck after ASH2 ships.
+Local run on 4cedd5d82, Monocle: KeptCheck ALL OK, exit 0. In section 106 the Income statement page reads "stayed: true
+(at 0.000000, -310 px to scroll)", and the Inflation & credibility page "stayed: true (at 0.000000, -305 px to scroll)".
 
 CentralBankCheck on 8ccd64cc0, run directly here, passed every check, in 2,710 s. The 12 harnesses that read the lean,
 credibility or the holding rate are green on it: ExpectationsCheck, MonetaryCheck, CurveCheck, CurrencyRegimeCheck,
