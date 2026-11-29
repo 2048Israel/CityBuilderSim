@@ -828,6 +828,13 @@ public class ParkingCheck {
         includedPool.included += 1;
         check("...as is one whose included rights moved and its lettable bays did not", refused(() -> target.restore(included))
                 && gson.toJson(target.forSave()).equals(intact));
+        Parking.State overRights = target.forSave();
+        Parking.PoolState allIncluded = overRights.pools.stream().filter(p -> p.recipe == form("C14").id()).findFirst().orElseThrow();
+        boolean fullyIncluded = allIncluded.lettable == 0 && allIncluded.supply > 0 && allIncluded.included == allIncluded.supply;
+        allIncluded.included += 1;
+        check("...and one whose all-included pool (C14, nothing to let) holds a right more than its bays, which the clamp alone "
+                + "let through: refused, the model intact", fullyIncluded && refused(() -> target.restore(overRights))
+                && gson.toJson(target.forSave()).equals(intact));
 
         // REV-RES4 3: the next car's quote follows the asks a reprice strikes, with no allocation between them.
         Parking.State weighed = busy().forSave();

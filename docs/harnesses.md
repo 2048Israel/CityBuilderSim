@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**270 harness files, 31,591 labelled assertions.** AllChecks runs 270 of them.
+**270 harness files, 31,592 labelled assertions.** AllChecks runs 270 of them.
 
 ## Which harnesses read which class
 
@@ -27927,7 +27927,7 @@ _(no printed sections or labelled assertions found)_
   - L363 nopause neither pauses nor starts the game
   - L365 every other pause is %PAUSE%
 
-## ParkingCheck.java - 247 labelled assertions
+## ParkingCheck.java - 248 labelled assertions
 
 > The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on
 > a synthetic fixture built from the recipes; no Game).
@@ -28084,112 +28084,113 @@ _(no printed sections or labelled assertions found)_
   - L820 ...and one a single bit under them
   - L824 a snapshot whose lettable bays are not its supply less its included rights is refused, the model intact
   - L829 ...as is one whose included rights moved and its lettable bays did not
-  - L848 a reprice moves the asks (
-  - L852 ...and a snapshot carries the weights, so a reload quotes the same
-  - L855 a null snapshot resets the model
-  - L859 an older save with none of it restores an empty model
-  - L880 redenominate(10): every ask, anchor, carry, receipt, account, its interest, bill and the new-car figure x 10
-  - L882 ...no quantity moved: bays, demand, shares, unserved
-  - L891 ...each pool's receipts still its scaled leases' bills to the bit, so the redenominated snapshot loads (REV-RES4 5)
-  - L996 month
-  - L998 month
-  - L1009 fixture: the housing market is active and a Construction Depot stands
-  - L1011 fixture: 3 C08 and 4 C07 stand at once
-  - L1012 fixture: 3 C08 and 3 C07 are ordered through the gates and are on site
-  - L1047 not vacuous: leases were struck in
-  - L1049 ...and both the C08 and the C07 pool let bays
-  - L1050 ...and the next car was quoted a positive fee in
-  - L1051 ...the stacks ordered through the gates completed into supply (C08
-  - L1061 fixture: 6 C08 and 3 C07 stand
-  - L1065 fixture: the C08 pool lets bays at its ask and holds none of the facility in common (
-  - L1068 a transfer between months: .4 of the facility is the common account's
-  - L1079 the transfer's own month bills at the share struck before it: billedShare
-  - L1082 a second transfer: the month bills at
-  - L1085 the month after the transfer bills at the share it was struck at (
-  - L1110 not vacuous: the common account took in money, and the facility's carry left it owing or paid
-  - L1122 fixture: 2 C08 stand and no other housing does
-  - L1126 fixture: the pool stands at 2 x
-  - L1128 a stack of 2 ordered through the gates, a depot present, is on site (
-  - L1131 on site it adds no supply: S stays
-  - L1146 the stack completed in
-  - L1148 every month the pool's supply was the standing structures x
-  - L1149 on completion the pool's supply grew by exactly 2 x
-  - L1159 fixture:
-  - L1160 retiring
-  - L1162 the bays were let past what is left before the trim (
-  - L1164 no lease is left past the trimmed lettable (
-  - L1166 after the trim
-  - L1176 fixture: 4 C08 stand and no other housing does
-  - L1181 fixture: the households' cars pass the pool's lettable bays (demand
-  - L1188 the parking month deletes no car: the households' cars were
-  - L1192 cars with no bay are counted: unserved
-  - L1193 ...and split into its reasons: fullPool
-  - L1194 ...the shortage is the full pool's: fullPool
-  - L1197 every pool lets no more than its lettable bays (C08:
-  - L1198 the pool's own unserved is what its households could not park (
-  - L1202 the month after
-  - L1212 fixture: 8 C07 stand
-  - L1221 fixture: the L homes carry included rights (
-  - L1227 a part of the title moved between owners:
-  - L1229 the included rights moved with the titles exactly: real estate
-  - L1233 ...the owners' rights still sum to the structures' (
-  - L1236 the pool's I is unchanged by the transfer, struck again the next month (
-  - L1237 the month after the transfer
-  - L1238 ...and the rights the owners hold still sum to I (
-  - L1292 every form that lets bays was built and measured (
-  - L1301 fixture: 5 C08 and 4 C07 stand
-  - L1305 fixture: the households own no car yet and no bay is let (cars
-  - L1307 the early city saves natively (slot 12)
-  - L1313 fixture: bays are let (
-  - L1317 the city saves natively (slot 10)
-  - L1322 the loaded city's parking is the saved city's, every figure
-  - L1323 ...and its lease cohorts, bills and common account read the same
-  - L1327 both advance one month: the leases are equal to the bit
-  - L1328 ...the whole of the parking state is, to the bit and as saved text
-  - L1329 ...Real Estate's parkingLet is (
-  - L1330 ...the households' parking bill is (
-  - L1337 the save carries the parking by name
-  - L1346 an old save (no parking key) loads with no leases, no receipts and no bill for any cell
-  - L1349 ...its next month strikes the leases afresh (
-  - L1350 the old save's month, pool
-  - L1354 ...and the month after bills what it struck: the households pay the bays and Real Estate books its share
-  - L1355 ...Real Estate's parkingLet is the struck share
-  - L1356 the old save's second month, pool
-  - L1383 fixture: 3 C08 and 4 C07 stand at once
-  - L1390 fixture: a cell the family matrix does not hold leases bays and is billed (
-  - L1399 fixture: the pool bills at its half share, the share its transfer struck (
-  - L1400 fixture: the cell's bill stands in the month before (
-  - L1439 fixture: two pools hold cash (30 and 10) and none has been paid interest
-  - L1441 interest of 2 on 40 is credited whole
-  - L1442 ...to the first pool, 30 of the 40
-  - L1443 ...and to the second, 10 of the 40
-  - L1444 ...each account's cash grew by its share
-  - L1445 ...a pool with no cash earned none
-  - L1447 ...and the accounts hold the 40 and the interest
-  - L1448 ...the model's total is the pools' sum
-  - L1450 the interest is in the snapshot: the first pool's saved figure is its share
-  - L1452 a month in which the bank pays nothing resets every pool's figure and moves no cash
-  - L1454 ...as does a negative figure, which no account is charged
-  - L1456 no account holds cash: the interest has nowhere to go, nothing is credited and none is recorded
-  - L1461 ...nor where every account is empty (the figure of a month before is cleared)
-  - L1509 fixture: 6 C08 and 3 C07 stand
-  - L1515 fixture: both pools are held wholly in common
-  - L1555 not vacuous: the accounts held cash in
-  - L1583 fixture: 5 C08 and 4 C07 stand
-  - L1595 fixture: bays are let (
-  - L1597 the city saves natively (slot 10)
-  - L1608 the copy at K =
-  - L1613 every pool figure is classed here as K times or the city's own, so a figure added to the model fails until ScaleCheck.scale() is told
-  - L1623 each pool's figures are K times (bays, bills, cash, interest, cars) or the city's own (ask, anchor, shares, recipe)
-  - L1631 each lease is the same cohort with its bays and bill K times (
-  - L1638 ...and each pool's receipts are exactly its scaled leases' bills, the figure a load holds them to
-  - L1641 the cars unserved by cell are K times (
-  - L1642 ...and the cars counted by reason, and the weight the next car's fee is struck over
-  - L1645 ...while the next car's fee and the month are the city's own
-  - L1646 the parking the households were billed in the month is K times
-  - L1667 fixture: 4 C08 and 6 C07 stand, and the auto-builder is on with Real Estate's investment free
-  - L1744 the city ran 36 months with the auto-builder on and its pools stand (
-  - L1761 every figure measured is finite (
+  - L835 ...and one whose all-included pool (C14, nothing to let) holds a right more than its bays, which the clamp alone
+  - L855 a reprice moves the asks (
+  - L859 ...and a snapshot carries the weights, so a reload quotes the same
+  - L862 a null snapshot resets the model
+  - L866 an older save with none of it restores an empty model
+  - L887 redenominate(10): every ask, anchor, carry, receipt, account, its interest, bill and the new-car figure x 10
+  - L889 ...no quantity moved: bays, demand, shares, unserved
+  - L898 ...each pool's receipts still its scaled leases' bills to the bit, so the redenominated snapshot loads (REV-RES4 5)
+  - L1003 month
+  - L1005 month
+  - L1016 fixture: the housing market is active and a Construction Depot stands
+  - L1018 fixture: 3 C08 and 4 C07 stand at once
+  - L1019 fixture: 3 C08 and 3 C07 are ordered through the gates and are on site
+  - L1054 not vacuous: leases were struck in
+  - L1056 ...and both the C08 and the C07 pool let bays
+  - L1057 ...and the next car was quoted a positive fee in
+  - L1058 ...the stacks ordered through the gates completed into supply (C08
+  - L1068 fixture: 6 C08 and 3 C07 stand
+  - L1072 fixture: the C08 pool lets bays at its ask and holds none of the facility in common (
+  - L1075 a transfer between months: .4 of the facility is the common account's
+  - L1086 the transfer's own month bills at the share struck before it: billedShare
+  - L1089 a second transfer: the month bills at
+  - L1092 the month after the transfer bills at the share it was struck at (
+  - L1117 not vacuous: the common account took in money, and the facility's carry left it owing or paid
+  - L1129 fixture: 2 C08 stand and no other housing does
+  - L1133 fixture: the pool stands at 2 x
+  - L1135 a stack of 2 ordered through the gates, a depot present, is on site (
+  - L1138 on site it adds no supply: S stays
+  - L1153 the stack completed in
+  - L1155 every month the pool's supply was the standing structures x
+  - L1156 on completion the pool's supply grew by exactly 2 x
+  - L1166 fixture:
+  - L1167 retiring
+  - L1169 the bays were let past what is left before the trim (
+  - L1171 no lease is left past the trimmed lettable (
+  - L1173 after the trim
+  - L1183 fixture: 4 C08 stand and no other housing does
+  - L1188 fixture: the households' cars pass the pool's lettable bays (demand
+  - L1195 the parking month deletes no car: the households' cars were
+  - L1199 cars with no bay are counted: unserved
+  - L1200 ...and split into its reasons: fullPool
+  - L1201 ...the shortage is the full pool's: fullPool
+  - L1204 every pool lets no more than its lettable bays (C08:
+  - L1205 the pool's own unserved is what its households could not park (
+  - L1209 the month after
+  - L1219 fixture: 8 C07 stand
+  - L1228 fixture: the L homes carry included rights (
+  - L1234 a part of the title moved between owners:
+  - L1236 the included rights moved with the titles exactly: real estate
+  - L1240 ...the owners' rights still sum to the structures' (
+  - L1243 the pool's I is unchanged by the transfer, struck again the next month (
+  - L1244 the month after the transfer
+  - L1245 ...and the rights the owners hold still sum to I (
+  - L1299 every form that lets bays was built and measured (
+  - L1308 fixture: 5 C08 and 4 C07 stand
+  - L1312 fixture: the households own no car yet and no bay is let (cars
+  - L1314 the early city saves natively (slot 12)
+  - L1320 fixture: bays are let (
+  - L1324 the city saves natively (slot 10)
+  - L1329 the loaded city's parking is the saved city's, every figure
+  - L1330 ...and its lease cohorts, bills and common account read the same
+  - L1334 both advance one month: the leases are equal to the bit
+  - L1335 ...the whole of the parking state is, to the bit and as saved text
+  - L1336 ...Real Estate's parkingLet is (
+  - L1337 ...the households' parking bill is (
+  - L1344 the save carries the parking by name
+  - L1353 an old save (no parking key) loads with no leases, no receipts and no bill for any cell
+  - L1356 ...its next month strikes the leases afresh (
+  - L1357 the old save's month, pool
+  - L1361 ...and the month after bills what it struck: the households pay the bays and Real Estate books its share
+  - L1362 ...Real Estate's parkingLet is the struck share
+  - L1363 the old save's second month, pool
+  - L1390 fixture: 3 C08 and 4 C07 stand at once
+  - L1397 fixture: a cell the family matrix does not hold leases bays and is billed (
+  - L1406 fixture: the pool bills at its half share, the share its transfer struck (
+  - L1407 fixture: the cell's bill stands in the month before (
+  - L1446 fixture: two pools hold cash (30 and 10) and none has been paid interest
+  - L1448 interest of 2 on 40 is credited whole
+  - L1449 ...to the first pool, 30 of the 40
+  - L1450 ...and to the second, 10 of the 40
+  - L1451 ...each account's cash grew by its share
+  - L1452 ...a pool with no cash earned none
+  - L1454 ...and the accounts hold the 40 and the interest
+  - L1455 ...the model's total is the pools' sum
+  - L1457 the interest is in the snapshot: the first pool's saved figure is its share
+  - L1459 a month in which the bank pays nothing resets every pool's figure and moves no cash
+  - L1461 ...as does a negative figure, which no account is charged
+  - L1463 no account holds cash: the interest has nowhere to go, nothing is credited and none is recorded
+  - L1468 ...nor where every account is empty (the figure of a month before is cleared)
+  - L1516 fixture: 6 C08 and 3 C07 stand
+  - L1522 fixture: both pools are held wholly in common
+  - L1562 not vacuous: the accounts held cash in
+  - L1590 fixture: 5 C08 and 4 C07 stand
+  - L1602 fixture: bays are let (
+  - L1604 the city saves natively (slot 10)
+  - L1615 the copy at K =
+  - L1620 every pool figure is classed here as K times or the city's own, so a figure added to the model fails until ScaleCheck.scale() is told
+  - L1630 each pool's figures are K times (bays, bills, cash, interest, cars) or the city's own (ask, anchor, shares, recipe)
+  - L1638 each lease is the same cohort with its bays and bill K times (
+  - L1645 ...and each pool's receipts are exactly its scaled leases' bills, the figure a load holds them to
+  - L1648 the cars unserved by cell are K times (
+  - L1649 ...and the cars counted by reason, and the weight the next car's fee is struck over
+  - L1652 ...while the next car's fee and the month are the city's own
+  - L1653 the parking the households were billed in the month is K times
+  - L1674 fixture: 4 C08 and 6 C07 stand, and the auto-builder is on with Real Estate's investment free
+  - L1751 the city ran 36 months with the auto-builder on and its pools stand (
+  - L1768 every figure measured is finite (
 
 ## PartnerCallsCheck.java - 90 labelled assertions
 

@@ -1,4 +1,4 @@
-# Parking.java - 837 lines · 66 methods · 2 constants · model
+# Parking.java - 841 lines · 66 methods · 2 constants · model
 
 `ham/citybuildersim/Parking.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -56,7 +56,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 809 | **type** `public final class Parking` | Aggregate shared parking pools, rights and leases over the housing stock. |
+| 29 | 813 | **type** `public final class Parking` | Aggregate shared parking pools, rights and leases over the housing stock. |
 | 38 | 12 | **type** `public record Lease(String cell, HousingInventory.Key home, double optional, double extra, double bill)` | The bays a (cell, home) cohort has let from its pool: the optional and the extra ones, and what it is billed. |
 | 39 | 4 | `{ ... }` _(in Parking.Lease)_ |  |
 | 43 | 1 | `public double bays()` _(in Parking.Lease)_ |  |
@@ -129,9 +129,9 @@
 | 665 | 5 | `public double callDue()` |  |
 | 673 | 10 | `public State forSave()` | ---------------------------------------------------------------- save |
 | 684 | 4 | `private static boolean finiteQuantities(double...v)` |  |
-| 690 | 33 | `private static void validate(State s)` | Refuses the whole snapshot on the first thing wrong with it: a load never half-applies. |
-| 725 | 12 | `public void restore(State s)` | Replaces the state with a snapshot, validated whole first; null resets. |
-| 738 | 8 | `public void reset()` |  |
-| 748 | 14 | `public void redenominate(double scale)` | A redenomination: every money figure moves by the scale and no quantity does. |
-| 772 | 65 | `public void month(Game game, HouseholdBalance.HousingRoute route)` | Strikes the month from the game: every housing lease's households bring cars (door()), the pool lets them bays (allocate()), and the cars no bay and no home holds are counted: noHome (cars of cells with no lease to pa... |
+| 690 | 37 | `private static void validate(State s)` | Refuses the whole snapshot on the first thing wrong with it: a load never half-applies. |
+| 729 | 12 | `public void restore(State s)` | Replaces the state with a snapshot, validated whole first; null resets. |
+| 742 | 8 | `public void reset()` |  |
+| 752 | 14 | `public void redenominate(double scale)` | A redenomination: every money figure moves by the scale and no quantity does. |
+| 776 | 65 | `public void month(Game game, HouseholdBalance.HousingRoute route)` | Strikes the month from the game: every housing lease's households bring cars (door()), the pool lets them bays (allocate()), and the cars no bay and no home holds are counted: noHome (cars of cells with no lease to pa... |
 

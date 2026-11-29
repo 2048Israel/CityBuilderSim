@@ -347,6 +347,10 @@ This batch does not edit the manual; these are notes for whoever next edits it.
      `redenominate()` now strike the receipts as that sum, in the leases' order.
    - ParkingCheck 9 causes each case: a cent over, one bit under, lettable + 1, included + 1, each refused with
      the model intact; the model's own and the redenominated snapshots restore.
+   - **The second look** (on c759c9895): the clamp let an all-included pool (C14 in `busy()`, nothing to let)
+     hold one more right than its bays. `validate()` now refuses included rights above supply before the clamp
+     (Parking.java:702), as HousingRecipe refuses them in a recipe. ParkingCheck 9 causes it: red (1 FAIL)
+     without the guard, green with it.
 6. **The ensemble** ran after the mends: the verdict is below.
 
 Also from the second slice: ScaleCheck's copy did not scale the parking state, so its K-fold city parked one
@@ -383,4 +387,6 @@ The named harnesses ran on the laptop, one at a time, with `./batch-check.sh <na
 
 ## The ensemble (REV-RES4 6)
 
-ENSEMBLE-PENDING: it runs on the gate box at 643e01499 against docs/ensemble/0.9.224.md, behind ASH2's dry run.
+ENSEMBLE-PENDING: it runs on the gate box at 643e01499 against docs/ensemble/0.9.224.md, behind ASH2's dry run. The second look's
+mend (a restore guard alone; no played state reaches it) moves no trace, so the run at 643e01499 stands for the
+final model.

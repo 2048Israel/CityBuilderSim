@@ -697,6 +697,10 @@ public final class Parking {
             // REV-RES4 5: the bays let are the supply less the included rights, as allocate() strikes them (a form Parking has no
             // capital for lets none and asks nothing).
             double lettable = Math.max(0, p.supply - p.included), tolerance = Math.max(1e-9, FamilyModel.packingRounding(p.supply));
+            // ...and never more rights than bays, before the clamp, or an all-included pool would hold I > S with nothing to let
+            // and S = I + L + V could not hold (REV-RES4's second look; a recipe refuses it too, HousingRecipe).
+            if (p.included > p.supply + tolerance)
+                throw new IllegalArgumentException("Parking pool " + p.recipe + ": included rights exceed its supply");
             if (Math.abs(p.lettable - lettable) > tolerance && !(p.lettable == 0 && p.anchor == 0))
                 throw new IllegalArgumentException("Parking pool " + p.recipe + ": lettable is not supply less included");
         }
