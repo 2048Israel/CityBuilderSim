@@ -2273,6 +2273,16 @@ public class DataSave implements Cloneable {
     public boolean getPolicyAutopilot()        { return policyAutopilot != null && policyAutopilot; }
 
     /**
+     * The rule's shadow (ASH2; DebtManager.getRuleShadow()): where the rule
+     * has the rate, which the dial follows in whole steps. Null on an older
+     * save, which starts it at the dial.
+     */
+    private Double policyRuleShadow;
+
+    public void setPolicyRuleShadow(double shadow) { this.policyRuleShadow = Double.isFinite(shadow) ? shadow : null; }
+    public Double getPolicyRuleShadow()            { return policyRuleShadow; }
+
+    /**
      * What the autopilot aims at (XR2; DebtManager.Aim), by name. Null on an
      * older save, which reads Inflation: the rule it was played under.
      */

@@ -725,7 +725,8 @@ public class IssueCapCheck {
         double inOneIssue = b.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE;
         out.printf("   the reopening: face %,.0fk at %.4f%% (fair %.4f%%), the line's coupon %.4f%%, at %.4f a unit; the households' fill %,.0fk of face%n",
                 r.ask().face(), 100 * r.stop(), 100 * r.ask().fair(), 100 * r.coupon(), perFace, r.fills().households());
-        assertTrue("fixture: the sale reopens the line, at its coupon", !r.ask().isNewLine() && r.coupon() == r1.coupon());
+        // To the 1e-12 Game.issueLongBond matches a line at: LongTermBond keeps the coupon a month at a time, so 5.375% reads back an ulp off.
+        assertTrue("fixture: the sale reopens the line, at its coupon", !r.ask().isNewLine() && Math.abs(r.coupon() - r1.coupon()) < 1e-12);
         assertTrue("fixture: at fair, under the line's coupon, it sells over par", r.stop() < r.coupon() && perFace > 1);
         assertTrue("fixture: the sale's bidders carry the cells' spare, none of it pending", sameBits(b.householdSpare(), spareAll));
         assertTrue("a unit of face may cost them the paper's price at the stop: its payments are fixed, so the price falls as the yield rises",

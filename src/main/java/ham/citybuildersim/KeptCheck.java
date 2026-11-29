@@ -4153,8 +4153,16 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 month(g);
                 bench.showBank();
                 bench.passes();
-                // (The scroller keeps the pixel it is at when the content grows or shrinks by a card, so its fraction moves: a reset would be 0.)
-                boolean stayed = bench.pageScroller() == sp && sp.getVvalue() > 0;
+                // (The scroller keeps the pixel it is at when the content grows or shrinks by a card, so its fraction moves: a reset would be 0.
+                // ASH2: a page that fit its window has no pixel but its top, so when a card lands at its head, as the bank's call for capital
+                // does on every central bank page in the month the bank falls under its minimum, and the page grows past the window, the kept
+                // pixel 0 reads as a fraction of 0. The mirror too: when the cards leave in the month the bank is back over its minimum, a
+                // page that had room comes to fit, and its scroller can stand only at the top (Danzik's bank swings UNDER_MINIMUM <->
+                // REBUILDING m2255-m2260, and the Income statement page goes from 1096 to 469 px; BKH1). Where the page crosses its window's
+                // edge either way, the kept place is exactly what is possible, the top, on the same scroller node; a rebuilt one is red.)
+                double roomAfter = sp.getContent().getLayoutBounds().getHeight() - sp.getViewportBounds().getHeight();
+                boolean crossed = (room > 0) != (roomAfter > 0);   // grew past the window from a page that fit, or came to fit it
+                boolean stayed = bench.pageScroller() == sp && (crossed ? sp.getVvalue() == 0 : sp.getVvalue() > 0);
                 double later = bench.pageScroller() == null ? Double.NaN : bench.pageScroller().getVvalue();
                 // The page's own chip, picked.
                 bench.centralPick(chip);
@@ -4162,14 +4170,14 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 boolean ownSame = bench.pageScroller() == sp;
                 double ownAt = sp.getVvalue();
                 String ownDiffers = againstNew(bench, page);
-                return new Object[]{room, put, stayed, ownSame, ownAt, ownDiffers, later};
+                return new Object[]{room, put, stayed, ownSame, ownAt, ownDiffers, later, roomAfter};
             });
             if (r == null) {
                 check(page.name() + " has a scroller", false);
                 continue;
             }
-            System.out.printf("  %s: %.0f px to scroll; scrolled to %.6f; a month later it stayed: %s (at %.6f); its own chip: %.2f (the same scroller: %s)%n",
-                    page.name(), r[0], r[1], r[2], r[6], r[4], r[3]);
+            System.out.printf("  %s: %.0f px to scroll; scrolled to %.6f; a month later it stayed: %s (at %.6f, %.0f px to scroll); its own chip: %.2f (the same scroller: %s)%n",
+                    page.name(), r[0], r[1], r[2], r[6], r[7], r[4], r[3]);
             if (CENTRAL_LONG.contains(chip)) {
                 check(page.name() + " is longer than its window (" + String.format("%.0f", (double) r[0]) + " px to scroll), and its scroller took the player's value (" + r[1] + ")",
                         (double) r[0] > 0 && (double) r[1] > 0);

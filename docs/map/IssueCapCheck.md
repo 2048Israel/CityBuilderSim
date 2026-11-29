@@ -1,4 +1,4 @@
-# IssueCapCheck.java - 931 lines · 29 methods · 6 constants · harnesses
+# IssueCapCheck.java - 932 lines · 29 methods · 6 constants · harnesses
 
 `ham/citybuildersim/IssueCapCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -66,7 +66,7 @@
 | 535 | 5. the cap fires in a played city |
 | 665 | what each cell paid, against the share of its own spare |
 | 701 | 6. a reopening over par: the cap is read in money |
-| 876 | 7. a business's bond at issue |
+| 877 | 7. a business's bond at issue |
 
 ## Constants
 
@@ -91,7 +91,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 871 | **type** `public class IssueCapCheck` | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; docs/queue/ASH4-A.md, docs/queue/ASH4-notes.md). |
+| 61 | 872 | **type** `public class IssueCapCheck` | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; docs/queue/ASH4-A.md, docs/queue/ASH4-notes.md). |
 | 85 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 90 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 97 | 5 | `static void within(String label, double actual, double expected, double by)` | ...to an absolute figure (a cent of the money audit), not a share of it. |
@@ -158,15 +158,15 @@
 | 670 | 10 | `static Cells of(HouseholdBalance hb)` _(in IssueCapCheck.Cells)_ |  |
 | 682 | 17 | `double paidSince(String what)` _(in IssueCapCheck.Cells)_ | What they paid since, in all; and the assertions that each cell paid at most the share of its spare to the cent, and none out of its cushion. |
 
-### 6. a reopening over par: the cap is read in money (lines 701-875)
+### 6. a reopening over par: the cap is read in money (lines 701-876)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 702 | 173 | `static void section6() throws Exception` |  |
+| 702 | 174 | `static void section6() throws Exception` |  |
 
-### 7. a business's bond at issue (lines 876-931)
+### 7. a business's bond at issue (lines 877-932)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 877 | 54 | `static void section7() throws Exception` |  |
+| 878 | 54 | `static void section7() throws Exception` |  |
 
