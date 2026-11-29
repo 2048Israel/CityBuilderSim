@@ -66,7 +66,7 @@
 
 **Uses:** [Palette](Palette.md) (166), [MapFrame](MapFrame.md) (121), [LandMap](LandMap.md) (79), [NationsMap](NationsMap.md) (54), [Kept](Kept.md) (53), [GlobeFrame](GlobeFrame.md) (45), [World](World.md) (36), [Game](Game.md) (35), [CityMap](CityMap.md) (25), [CityLand](CityLand.md) (24), [MapTiles](MapTiles.md) (22), [LandParcel](LandParcel.md) (21), [TradeLanes](TradeLanes.md) (19), [HarbourYard](HarbourYard.md) (17), [GlobePicture](GlobePicture.md) (17), [LandMarket](LandMarket.md) (16), [CameraPath](CameraPath.md) (15), [ShipShapes](ShipShapes.md) (14), [BoatSchedule](BoatSchedule.md) (13), [TrainSchedule](TrainSchedule.md) (13), [Nations](Nations.md) (13), [ReplayCamera](ReplayCamera.md) (13), [QuayCrane](QuayCrane.md) (12), [CityShore](CityShore.md) (11), [CallPartners](CallPartners.md) (10), [TruckSchedule](TruckSchedule.md) (10), [TileRaster](TileRaster.md) (9), [TrainShapes](TrainShapes.md) (9), [DepositMarks](DepositMarks.md) (8), [Ports](Ports.md) (7)... and 30 more
 
-**Used by (7):** [Frame](Frame.md), [FrameBench](FrameBench.md), [InputTimeline](InputTimeline.md), [LandScreen](LandScreen.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
+**Used by (8):** [Frame](Frame.md), [FrameBench](FrameBench.md), [InputTimeline](InputTimeline.md), [LandScreen](LandScreen.md), [PagePictures](PagePictures.md), [ReplayMode](ReplayMode.md), [ReplayMoveProbe](ReplayMoveProbe.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

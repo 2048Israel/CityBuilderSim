@@ -193,3 +193,25 @@ Not this batch's to edit (`docs/manual.*` untouched). What a manual edition woul
   (Build > Freight and People > Household money on this day's runs, main's and the branch's), so its mend is
   likely where the window holds the place across a month, not in one page (not traced here).
 - `known-reds.txt`: F1's two rows (`-services-`, `-infrastructure-`, UX9) can go; the branch is green there.
+
+## 8. The review's mends (REV-UX2's first look on fbce7a41a, 2026-11-29)
+
+Each mend is at its cause, and each cause has a fixture in FrameCheck 12. All four were red on fbce7a41a's
+frame (run with the new section and the old Frame, MapView and UserInterface) and are green after:
+
+| P1 | the cause | the mend | FrameCheck 12, red before |
+|---|---|---|---|
+| 1 | On the ground no page redraws the map: a month's redraw reached `Frame.place()`, which never woke a map whose pump (`MapView.tick()`) had stopped with nothing to draw | `place()` wakes the map (`MapView.wake()`) at every redraw with the map in sight, on the ground or beside the panel; under the wide sheet the map stays covered | "a month on the map draws the map again": 83 frames, then 83 |
+| 2 | `panKeysTo(null)` dropped the map that had W held; the key-up then went nowhere, and `keys()` panned the map under the sheet | `panKeysTo()` has the map it takes the keys from let them go (`MapView.releaseKeys()`, as `keys()` does when the window loses the focus) | "W let go under it leaves the map still" |
+| 3a | `jump()`'s deferred `restore()` read whatever scroller was on show when it ran | each restore holds a ticket, the level and the city it was made for, and runs only while all three hold; every change of level moves the ticket | "People's crumb and Household money in one turn": 240 px on Household money, now 0 |
+| 3b | `placeOf` outlived `anotherCity()` (a load, a founding) | `Frame.forget()` from `anotherCity()`: the scrolls, `shownKey`, Wide, and any pending restore | "another city forgets the last one's scrolls": People at 240 px, now 0 |
+
+**The bare ground in `000-city--ux2.jpg`** (the desk chat's question). It was not P1 1 and not the frame's
+size. The picture tool drew the ground before its tiles were painted. UX2 had given the city's pages the
+map's wait with `name.startsWith("city")`, but a page's file name is numbered (`000-city`), so the ground
+was drawn `SETTLE_MS` (400 ms) after the load. The drawer and inbox pictures, 4 and 8 s later in the
+same run, show the whole ground at the right size, both before the mends and after. With the mends alone,
+the redrawn picture at 400 ms was still bare. `PagePictures.shoot()` now reads the name past its number.
+It also waits, after `MAP_SETTLE_MS` and capped at `MAP_WAIT_MS`, until the map's worker is idle and its
+frames hold still, because the playtest's month-2,400 city draws its plans for longer than 4 s (main's
+own land office map picture has holes). The slot's town is now whole at its first picture, and so is the playtest's city: `docs/studies/ux2/000-city--ux2.jpg` is redrawn at a7f1d398e (after ASH3's merge, which grows a different city by month 2,406; its README says so).
