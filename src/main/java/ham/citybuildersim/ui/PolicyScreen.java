@@ -3906,7 +3906,9 @@ final class PolicyScreen {
      * Why the month's lean is nothing, on the model's own condition
      * (Expectations.takeMonth()): the lean counts only when the advice that
      * holds the target - the Standard rule's at any strictness since 0.7.52
-     * (DebtManager.holdingRate()), which reads the year's rate - points
+     * (DebtManager.holdingRate()), which reads the year's rate, on the
+     * smoothing rule's path while the rule holds the dial (ASH2-H,
+     * DebtManager.holdingPath()) - points
      * against the smoothed miss, and then only as far as the dial stands past
      * neutral toward it.
      */
@@ -3914,8 +3916,8 @@ final class PolicyScreen {
         DebtManager market = g.getDebtManager();
         PriceIndex px = g.getPriceIndex();
         double target = market.getInflationTarget(), neutral = market.neutralRate();
-        // The lean's own yardstick since 0.7.52: what holding the target takes - the Standard rule's advice.
-        double rule = market.holdingRate(px.hasRate() ? px.ruleInflation() : target), dial = market.getPolicyRate();
+        // The lean's own yardstick since 0.7.52: what holding the target takes - the Standard rule's advice, on the rule's path (ASH2-H).
+        double rule = market.holdingPath(px.hasRate() ? px.ruleInflation() : target), dial = market.getPolicyRate();
         if (miss > 0 ? rule <= neutral : rule >= neutral) {
             return "no lean counted: " + (market.getStrictness() == DebtManager.Strictness.STANDARD ? "the rule" : "the Standard rule")
                     + " reads the year's rate, on the other side of the target";

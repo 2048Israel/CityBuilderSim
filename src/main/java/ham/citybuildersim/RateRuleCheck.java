@@ -59,7 +59,18 @@ import java.util.Arrays;
  *      playing with a shadow of its own, which then plays on as the cold load does, to the bit (REV-ASH2 P1-1). The town's hand taken
  *      and handed back, each with no month between, prices the new hand's path at once and after a save and reload, to the bit.
  *
- *   6. THE MONEY AUDIT is exact to the cent in every month the towns of sections 4 and 5 played.
+ *   6. THE LEAN ON THE RULE'S PATH (ASH2-H). Expectations measures the lean against what holding the target takes; while the
+ *      smoothing rule holds the dial that is its path (DebtManager.holdingPath()), the shadow moved by the Standard rule's distance
+ *      from the bank's own, so the rule's own lag is not read as a bank that does not lean. Main read it against the whole advice,
+ *      which a dial closing at RULE_CLOSE a month trails for years in a lasting miss: trust fell, expected inflation rose and the
+ *      core sat half a point higher (AUTO2's A1, 3.36% against 2.91%). A bare sustained miss at LEAN_PACE: at Standard the path is
+ *      the shadow to the bit; at Loose it stands the Standard rule's distance over it; the smoothed dial measured on its path keeps
+ *      the trust a bank on the rule's own rate keeps (it loses under LEAN_SHARE of what the whole advice's measure takes, and
+ *      that measure takes some: the proof can fail); a looser rule still leans less; a peg or the hand gets holdingRate() itself.
+ *      THE GAME: the town, its dial put at neutral, at Standard under the lowest target, and handed back, strikes its lean each month
+ *      against the path, to the bit, and in most months the whole advice would have given another.
+ *
+ *   7. THE MONEY AUDIT is exact to the cent in every month the towns of sections 4, 5 and 6 played.
  *
  * Every city lives in GameFiles.scratch(); none touches a save slot 1-9 (the one save is slot 10 of a scratch folder).
  */
@@ -97,7 +108,7 @@ public class RateRuleCheck {
         return a;
     }
 
-    static final int[] sectionCounts = new int[7], sectionFailed = new int[7];
+    static final int[] sectionCounts = new int[8], sectionFailed = new int[8];
 
     static void section(int n, String title) {
         out.println((n > 1 ? "\n" : "") + "--- " + n + ". " + title + " ---");
@@ -347,9 +358,10 @@ public class RateRuleCheck {
         sectionFour();
         sectionFive();
         sectionSix();
+        sectionSeven();
 
         StringBuilder counts = new StringBuilder();
-        for (int n = 1; n <= 6; n++) counts.append(n > 1 ? ", " : "").append(n).append(": ").append(sectionCounts[n]);
+        for (int n = 1; n <= 7; n++) counts.append(n > 1 ? ", " : "").append(n).append(": ").append(sectionCounts[n]);
         out.printf("%nassertions by section: %s; %d in all, run in %.1f s%n", counts, asserted, (System.nanoTime() - started) / 1e9);
         out.println(fails == 0 ? "\nAll RateRuleCheck assertions passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -1165,16 +1177,149 @@ public class RateRuleCheck {
         near("...and that core's year is the steady path's", older.coreInflation(), STEADY, 1e-12);
     }
 
-    /* ============================ 6. the money audit ============================ */
+    /* ============================ 6. the lean on the rule's path (ASH2-H) ============================ */
+
+    /** Fixture: the pace of the sustained miss: a year's prices up this much while the bare rules hold STEADY, four points over. */
+    static final double LEAN_PACE = .06;
+
+    /** The most of the trust main's measure takes from the smoothed rule's dial that the measure on the rule's path may take: a tenth. */
+    static final double LEAN_SHARE = .1;
+
+    /** Months the town is played with the rule closing from the neutral rate on a target under its inflation. */
+    static final int LEAN_MONTHS = 12;
+
+    /** The lean as Expectations.takeMonth() strikes it, written out: how far from neutral toward `rule` the rate stands when the advice fights the miss. */
+    static double leanOf(double smoothed, double target, double policy, double neutral, double rule) {
+        double leaning = 0;
+        if (smoothed > target && rule > neutral) leaning = (policy - neutral) / (rule - neutral);
+        else if (smoothed < target && rule < neutral) leaning = (neutral - policy) / (neutral - rule);
+        return Math.max(0, Math.min(1, leaning));
+    }
+
+    /** A bare index on the LEAN_PACE path with the rule taking the dial from the neutral rate at its first rate, the city letting it hold the dial once there is a year of prices (as Game's rule source does). */
+    static Bare missing(DebtManager.Strictness s) {
+        Bare b = new Bare(s, DebtManager.NEUTRAL_RATE, LEAN_PACE);
+        b.dm.setRuleSource(b.px::hasRate);
+        return b;
+    }
 
     static void sectionSix() {
-        section(6, "the money audit: every month the towns of sections 4 and 5 played is exact to the cent");
+        section(6, "the lean on the rule's path: a smoothed dial is not read as a bank that does not lean (ASH2-H)");
+
+        // A sustained miss: the core and the headline at LEAN_PACE against STEADY, the rule closing on it from neutral.
+        Bare std = missing(DebtManager.Strictness.STANDARD), loose = missing(DebtManager.Strictness.LOOSE);
+        Expectations onRule = new Expectations(), onPath = new Expectations(), onWhole = new Expectations(), loosePath = new Expectations();
+        int pathMonths = 0, notShadow = 0, looseOff = 0, fought = 0;
+        double leanPath = 0, leanWhole = 0, leanLoose = 0, worstLoose = 0;
+        String firstNot = null;
+        while (std.month < SETTLED) {
+            std.next(NONE);
+            loose.next(NONE);
+            DebtManager d = std.dm, l = loose.dm;
+            double pi = std.px.hasRate() ? std.px.ruleInflation() : STEADY, piL = loose.px.hasRate() ? loose.px.ruleInflation() : STEADY;
+            double whole = d.holdingRate(pi), path = d.holdingPath(pi), neutral = d.neutralRate();
+            onRule.takeMonth(std.px, STEADY, std.px.hasRate() ? whole : d.getPolicyRate(), neutral, whole);   // a bank on the Standard rule's own rate, whole
+            onPath.takeMonth(std.px, STEADY, d.getPolicyRate(), neutral, path);
+            onWhole.takeMonth(std.px, STEADY, d.getPolicyRate(), neutral, whole);                            // main's measure of the same dial
+            loosePath.takeMonth(loose.px, STEADY, l.getPolicyRate(), l.neutralRate(), l.holdingPath(piL));
+            if (!d.ruleHoldsTheDial()) continue;
+            pathMonths++;
+            if (!bits(path, d.getRuleShadow())) {
+                notShadow++;
+                if (firstNot == null) firstNot = String.format("month %d: %.17f against the shadow %.17f", std.month, path, d.getRuleShadow());
+            }
+            double off = l.holdingPath(piL) - l.getRuleShadow() - (l.holdingRate(piL) - l.advisedPolicyRate(piL));
+            worstLoose = Math.max(worstLoose, Math.abs(off));
+            if (!(Math.abs(off) <= 1e-12)) looseOff++;
+            if (onPath.getSmoothedInflation() > STEADY + Expectations.TOLERANCE) {
+                fought++;
+                leanPath += onPath.getLean();
+                leanWhole += onWhole.getLean();
+                leanLoose += loosePath.getLean();
+            }
+        }
+        double perPath = leanPath / Math.max(1, fought), perWhole = leanWhole / Math.max(1, fought), perLoose = leanLoose / Math.max(1, fought);
+        out.printf("   %d months on the rule, %d with the miss over the tolerance; the lean averages %.4f on the path, %.4f against the whole advice (main's), %.4f at Loose on its path%n",
+                pathMonths, fought, perPath, perWhole, perLoose);
+        out.printf("   credibility after %d months: %.6f on the Standard rule's own rate, %.6f the smoothed dial on its path, %.6f against the whole advice, %.6f at Loose on its path%n",
+                SETTLED, onRule.getCredibility(), onPath.getCredibility(), onWhole.getCredibility(), loosePath.getCredibility());
+        check("fixture: the rule held the dial once there was a year of prices, and the miss stood over the tolerance in most of its months", pathMonths > 0 && fought > pathMonths / 2,
+                String.format("%d months held, %d over", pathMonths, fought));
+        check("at Standard, while the rule holds the dial, holding the target on its path is the rule's shadow, to the bit, every month", notShadow == 0, firstNot);
+        check("at Loose, the path stands the Standard rule's distance from the bank's own rule over the shadow, every month", looseOff == 0, String.format("the worst %.3e", worstLoose));
+        double mainLoss = onRule.getCredibility() - onWhole.getCredibility(), pathLoss = onRule.getCredibility() - onPath.getCredibility();
+        check("the proof can fail: main's measure, the smoothed dial against the Standard rule's whole advice, takes trust the rule's own rate keeps",
+                mainLoss > 0 && perWhole < perPath, String.format("%.6f lost", mainLoss));
+        check("measured on the rule's path, the smoothed dial keeps the trust the rule's own rate keeps: it loses under a LEAN_SHARE of what main's measure takes",
+                pathLoss <= LEAN_SHARE * mainLoss, String.format("%.6f against %.6f", pathLoss, LEAN_SHARE * mainLoss));
+        check("a looser rule still leans less: at Loose on its path, the lean averages under the Standard's and credibility ends under it",
+                perLoose < perPath && loosePath.getCredibility() < onPath.getCredibility(),
+                String.format("lean %.4f against %.4f, credibility %.6f against %.6f", perLoose, perPath, loosePath.getCredibility(), onPath.getCredibility()));
+
+        // Who holds the dial: off the rule, the path is the whole advice.
+        DebtManager hand = new DebtManager();
+        hand.setInflationTarget(STEADY);
+        hand.setStrictness(DebtManager.Strictness.LOOSE);
+        hand.setPolicyRate(START_DIAL);
+        hand.setAutopilot(true);
+        hand.setRuleSource(() -> true);
+        hand.setRuleShadow(DebtManager.NEUTRAL_RATE);
+        boolean heldApart = !bits(hand.holdingPath(LEAN_PACE), hand.holdingRate(LEAN_PACE));
+        hand.setRuleSource(() -> false);
+        boolean peg = bits(hand.holdingPath(LEAN_PACE), hand.holdingRate(LEAN_PACE));
+        hand.setRuleSource(() -> true);
+        quietly(() -> hand.takeTheDial(START_DIAL));
+        boolean taken = !hand.ruleHoldsTheDial() && bits(hand.holdingPath(LEAN_PACE), hand.holdingRate(LEAN_PACE));
+        check("fixture: with the rule on the dial and its shadow at neutral, the path stands apart from the whole advice", heldApart);
+        check("the city not letting the rule hold the dial (a peg, gold, a band's currency aim): the path is holdingRate() itself, to the bit", peg);
+        check("the player's hand on the dial: the path is holdingRate() itself, to the bit", taken);
+
+        // THE GAME: the town's own month strikes its lean against the path.
+        Game g = town;
+        DebtManager dm = g.getDebtManager();
+        PriceIndex px = g.getPriceIndex();
+        double target = DebtManager.MIN_INFLATION_TARGET;   // the lowest the bank allows: a young town's inflation falls fast, and stays over it all the months
+        dm.setInflationTarget(target);
+        dm.setStrictness(DebtManager.Strictness.STANDARD);   // a stricter rule passes the Standard advice in a few months, and both leans are then whole
+        quietly(() -> dm.takeTheDial(dm.neutralRate()));     // at the new target's neutral, so the rule has the whole gap to close
+        dm.setAutopilot(true);
+        double pi0 = px.ruleInflation();
+        check("fixture: the town's hand put the dial at neutral, at Standard under the lowest target, and handed it back: the rule holds it, the advice over it by more than a step",
+                dm.ruleHoldsTheDial() && dm.holdingRate(pi0) - dm.getPolicyRate() > DebtManager.RULE_STEP,
+                String.format("dial %.4f, the advice %.4f, the target %.4f", dm.getPolicyRate(), dm.holdingRate(pi0), target));
+        int differ = 0, apart = 0, fought2 = 0;
+        String first = null;
+        for (int i = 1; i <= LEAN_MONTHS; i++) {
+            play(g, townAudit);
+            DebtManager d = g.getDebtManager();
+            Expectations x = g.getExpectations();
+            double t = d.getInflationTarget(), pi = px.hasRate() ? px.ruleInflation() : t;
+            double onItsPath = leanOf(x.getSmoothedInflation(), t, d.getPolicyRate(), d.neutralRate(), d.holdingPath(pi));
+            double onTheWhole = leanOf(x.getSmoothedInflation(), t, d.getPolicyRate(), d.neutralRate(), d.holdingRate(pi));
+            if (!bits(x.getLean(), onItsPath)) {
+                differ++;
+                if (first == null) first = String.format("month %d: the lean %.17f, on the path %.17f, against the whole %.17f", g.getMonth(), x.getLean(), onItsPath, onTheWhole);
+            }
+            if (Math.abs(onItsPath - onTheWhole) > 1e-9) apart++;
+            if (x.getSmoothedInflation() > t) fought2++;
+        }
+        check("fixture: the miss was fought in every one of those months: the town's inflation stayed over the target", fought2 == LEAN_MONTHS, fought2 + " of " + LEAN_MONTHS);
+        check("the town's lean each month is struck against the rule's path (DebtManager.holdingPath() at the core), to the bit, every month", differ == 0, first);
+        check("fixture (the call can fail): in most of those months the lean against the whole advice would have been another", apart > LEAN_MONTHS / 2,
+                String.format("%d of %d months apart", apart, LEAN_MONTHS));
+        endSection(6);
+    }
+
+    /* ============================ 7. the money audit ============================ */
+
+    static void sectionSeven() {
+        section(7, "the money audit: every month the towns of sections 4, 5 and 6 played is exact to the cent");
         out.printf("   section 4 and 5's town: %d months audited, the worst residual %.2e of its tolerance; the reloaded ones: %d months, %.2e%n",
                 townAudit.months, townAudit.worst, reloadedAudit.months, reloadedAudit.worst);
         check("every month the town played has a money audit", townAudit.months > RULED_MONTHS + HAND_MONTHS && townAudit.missing == 0, townAudit.months + " months, " + townAudit.missing + " without");
         check("...and each one's residual is within MoneyAudit.tolerance(CENT, moved)", townAudit.broken == 0, townAudit.first);
         check("every month the reloaded towns played has an audit, and each one's residual is within the tolerance too",
                 reloadedAudit.months > 0 && reloadedAudit.missing == 0 && reloadedAudit.broken == 0, reloadedAudit.first);
-        endSection(6);
+        endSection(7);
     }
 }

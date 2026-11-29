@@ -15299,7 +15299,7 @@ public class Game {
         expectations.financed(centralBank.turnFinancing(economyManager.getNationalAccounts().getAnnualGdp()));
         expectations.takeMonth(priceIndex, target, debtManager.getPolicyRate(),
                 debtManager.neutralRate(),
-                debtManager.holdingRate(priceIndex.hasRate() ? priceIndex.ruleInflation() : target));   // at what the rule reads, the core (ASH2)
+                debtManager.holdingPath(priceIndex.hasRate() ? priceIndex.ruleInflation() : target));   // at what the rule reads, the core (ASH2), on its path (ASH2-H)
         handOnExpectations();
 
         // A year of the rate, so next year can tell a drift from a run.

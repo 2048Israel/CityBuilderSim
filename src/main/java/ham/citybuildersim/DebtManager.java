@@ -643,6 +643,17 @@ public class DebtManager {
     }
 
     /**
+     * What holding the target takes as a smoothing rule gets there, the advice Expectations measures the lean against (ASH2-H):
+     * while the rule holds the dial, its shadow moved by the Standard rule's distance from the bank's own at this inflation -
+     * so a dial on the rule's own path leans as fully as the whole-step rule's did, and a looser rule still leans less;
+     * under the hand, a peg or a currency aim, holdingRate() itself. Pure.
+     */
+    public double holdingPath(double inflation) {
+        double whole = holdingRate(inflation);
+        return ruleHoldsTheDial() ? getRuleShadow() + (whole - advisedPolicyRate(inflation)) : whole;
+    }
+
+    /**
      * ...and what it would say at a target of the caller's rather than the
      * dial's (0.7.4): the monetary page's sentence, "at 0% it would set
      * 10.5%", struck from the rule rather than restated by the screen. Moves
