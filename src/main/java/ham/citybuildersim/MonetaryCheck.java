@@ -1585,7 +1585,7 @@ public class MonetaryCheck {
          * Since ASH3 a short shelf under its floor prices its shortage (the pooled law's note): the 40% rate's groceries run
          * short in months 70-84 here, with the shelf's one ASH3 line or without it, and priced they take the observed effect
          * to -0.48 points, with +2.61 at the grocery floors and an adverse scarcity offset of +3.09 (+0.72, +2.34 and +1.62
-         * with that line reverted).
+         * with that line reverted), on ASH3 before ASH4's merge; merged with it, -0.94, +2.15 and +3.08.
          * So the sign holds observed, or the high rate's own physical shortage carries the rise; the branch below asserts that
          * it does (every short month physical, the closing month short, the scarcity offset adverse, the closing shelf over its
          * floor), and the line after this one holds the grocery floors to the bound.
