@@ -3739,11 +3739,44 @@ final class PolicyScreen {
                 .current(cb.getTargetShare())
                 .appliesAtOnce(v -> { cb.setTargetShare(Math.round(v * 100) / 100.0); again.run(); });
         DoubleFunction<List<Effect>> effects = holdingsEffects();
+        List<Node> extras = new ArrayList<>(List.of(words(QE_LINE, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
+        // What the next press's move costs the commercial bank (ASH3, Ashbourne finding 13): only when the dial moves some of its paper.
+        Game.HoldingsPlan plan = ui.game.holdingsPlan();
+        if (plan.movesTheBank()) {
+            extras.add(Kept.scope("holdings bank", () -> words(holdingsBankWords(plan), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
+        }
+        extras.add(chips);
         return dialCard(new DialCard(Icons.SAFE, Palette.MONEY, "THE CENTRAL BANK: ITS HOLDINGS", holdingsInfo(),
                 pct0(cb.getTargetShare()) + " of the term paper",
                 "holds " + money(cb.getPaperHeld()) + ", " + pct0(market.centralBankShareOfTerm()) + " of it · set at once",
-                List.of(words(QE_LINE, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL), chips), ladder, cb.getTargetShare(),
+                extras, ladder, cb.getTargetShare(),
                 effects, null, null, null), 360, true);
+    }
+
+    /**
+     * What the next press's move of the holdings dial does to the commercial bank, in a line (ASH3, Ashbourne finding 13): the paper it gives up
+     * (or takes), the loss or gain booked on it against what its book carries it at, and its capital ratio before and after
+     * (Game.bankGainOnHoldingsMove(), Game.bankRatioAfterHoldingsMove()).
+     */
+    String holdingsBankWords(Game.HoldingsPlan plan) {
+        Game g = ui.game;
+        double gain = g.bankGainOnHoldingsMove(plan);
+        String shown = Money.nothing(gain) ? "no gain or loss"
+                : (gain < 0 ? "a loss of " : "a gain of ") + money(Math.abs(gain));
+        String tail = ", " + capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterHoldingsMove(plan));
+        return plan.centralBankBuys()
+                ? "At the next press the commercial bank gives up " + money(plan.face()) + " of its paper to it: " + shown + " on what it carries" + tail
+                : "At the next press the commercial bank takes " + money(plan.face()) + " of paper from it at the market: " + shown + " against what that paper is carried at" + tail;
+    }
+
+    /** The commercial bank's capital ratio before and after a trade of the city's paper, in words: "its capital ratio from 14.1% to 12.3%" (ASH3; Bank.bindingRatio(), the one its tab shows). */
+    static String capitalFromTo(double before, double after) {
+        return "its capital ratio from " + capitalShown(before) + " to " + capitalShown(after);
+    }
+
+    /** One ratio of the bank's capital: "14.1%", and "nothing weighed" where there is no book to weigh. */
+    private static String capitalShown(double ratio) {
+        return ratio >= Double.MAX_VALUE ? "nothing weighed" : share1(ratio);
     }
 
     /** The holdings' effects at any value of its thumb (pure: the probe reads them). */

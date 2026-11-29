@@ -124,6 +124,10 @@ public class HistorySave {
     /** The exchange gain (loss) on the city's foreign-currency debt, monthly (CD7): the surplus carries it and spending does not,
      *  and no cash moved on it, so the rollover's netting and the fund's pay-in read the surplus LESS this (Game.surplusOverLastYear()). */
     private List<Double> debtExchange = new ArrayList<>();
+    /** The city's capital spending, monthly (ASH3, Ashbourne finding 10): what it paid for buildings and works
+     *  (NationalAccounts.getCapitalSpending()). The surplus carries it as spending; the rollover nets a maturity against the
+     *  OPERATING balance, the surplus with this added back (Game.operatingSurplusOverLastYear()), as governments do. */
+    private List<Double> cityCapital = new ArrayList<>();
 
     /* --------------------------- people --------------------------- */
     private List<Long> jobs = new ArrayList<>();
@@ -794,6 +798,7 @@ public class HistorySave {
         surplus.add(round2(accounts.getBalance()));
         retiredGain.add(round2(accounts.getRetiredGain()));
         debtExchange.add(round2(accounts.getDebtExchangeGain()));
+        cityCapital.add(round2(accounts.getCapitalSpending()));
 
         jobs.add(people.getTotalJobs());
         workforce.add(people.getWorkforce());
@@ -1306,6 +1311,7 @@ public class HistorySave {
         surplus = copy(loaded.surplus);
         retiredGain = copy(loaded.retiredGain);
         debtExchange = copy(loaded.debtExchange);
+        cityCapital = copy(loaded.cityCapital);
 
         jobs = copy(loaded.jobs);
         workforce = copy(loaded.workforce);
@@ -1942,6 +1948,7 @@ public class HistorySave {
         map.put("surplus", surplus);
         map.put("retiredGain", retiredGain);
         map.put("debtExchange", debtExchange);
+        map.put("cityCapital", cityCapital);
         map.put("jobs", jobs);
         map.put("workforce", workforce);
         map.put("outOfWork", outOfWork);
@@ -2159,7 +2166,7 @@ public class HistorySave {
      */
     public void redenominate(double scale) {
         settle();
-        scaleAll(scale, cash, gdp, debt, revenue, surplus, retiredGain, debtExchange,
+        scaleAll(scale, cash, gdp, debt, revenue, surplus, retiredGain, debtExchange, cityCapital,
                 totalWage, minimumWage, schoolBill,
                 foodPrice, materialsPrice, orePrice);
         // NOT landPrice, since 0.7.6: it is the world's dollar price of ground,

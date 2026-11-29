@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.224 — ASH3, four small mends from Ashbourne and the founding year's hunger — 2026-11-28, ready, see docs/queue/ASH3-notes.md
+The buyback and holdings cards say what the commercial bank books on the paper it gives up, and its capital ratio after.
+A practice waiting on licences is demand for the school that grants them. The rollover nets maturities against last
+year's operating surplus, what the city built left out (a saved series of its capital spending; the IMF's net operating
+balance). Retail weighs every format when any is short and keeps its 5% headroom spare; a short shelf's price climbs
+above a rising floor. A new town's first shop is read by the share of its job its staff would do, the order that closes
+the gap is asked and built on its own, and every count is asked each test it was ordered under: the default town orders
+its store in month 3 and is fed by month 8, where it went hungry to month 15. AshbourneMendsCheck; TreasuryCheck,
+HungerCheck, MonetaryCheck (the 40% rate's grocery shortage is priced, its laws read at the shelf's floor) and
+GoldStandardCheck (a gold town may leave by its own break, as Britain did in 1931) restated. The ensemble on the
+new main: no money audit fails and no info verdict moves; one ZERO_HOT run meets WM1's window finding, a peg broken
+after the month's last settle.
+
 ### 0.9.223 — ASH4, four checks from Ashbourne — 2026-11-28, ready, see docs/queue/ASH4-notes.md
 From Jerus's Ashbourne findings 5, 12, 11 and 16, each caused on a fixture in AshbourneCheck. Finding 5 was a bug: the
 households keep three months in the bank before they buy shares or paper, and the owner families, who take home nothing

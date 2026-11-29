@@ -952,6 +952,9 @@ public class GoldStandardCheck {
     /** The months section 13 plays its town on Gold, looking for the gold's sales. */
     static final int REDEEM_MONTHS = 120;
 
+    /** The reserves section 13 has the bank borrow at the window before its sale by hand (ASH3), D$4k: four of its D$1k sales, so the reserves can pay one whatever its 120 months left of them. */
+    static final double RESERVES_BY_HAND = 4;
+
     static void theGoldsSalesRetireMZero() {
         out.println("\n--- 13. the gold's sales retire M0 (FB14; GD3's review, item 6): the next month's top takes back what the vault paid, the audit says so, the bank keeps nothing ---");
         Game g = founded("fb14-redeem", Founding.defaults().withGold(true));
@@ -980,8 +983,28 @@ public class GoldStandardCheck {
         }
         out.printf("   %d months on Gold: the gold sold in %d (D$%,.2fk in all), %d of them due back with the reserves to pay; retired since founding D$%,.2fk, spent from equity D$%,.2fk%n",
                 months, sales, soldSum, payable, cb.getGoldRedeemedLifetime(), cb.getDefendedLifetime());
-        assertTrue("fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all " + REDEEM_MONTHS + ", the last reprice's included (" + sales + " of " + months + ", now " + fx.getRegime() + ")",
-                sales >= 6 && months == REDEEM_MONTHS && fx.getRegime() == ON_GOLD);
+        /*
+         * ...OR ITS GOLD BROKE ON ITS OWN (ASH3, 2026-11-29). Beside it, the line it replaces:
+         *
+         *     assertTrue("fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all "
+         *             + REDEEM_MONTHS + ", the last reprice's included (" + sales + " of " + months + ", now " + fx.getRegime() + ")",
+         *             sales >= 6 && months == REDEEM_MONTHS && fx.getRegime() == ON_GOLD);
+         *
+         * The sales are what the section reads, and a town that sells its gold month after month can lose it. Main 0.9.221's town
+         * sold in 24 months (D$88.6k), ASH3's in 52 (D$741k); ASH3 merged with ASH4 sold in 50 (D$991k) and its gold broke in the
+         * 119th month, a sale leaving the cover under the law's 40% (BreakCause.COVER). A country whose gold drains is forced off it: Britain in
+         * September 1931. So the town stays on Gold for all REDEEM_MONTHS, or leaves it once, by the gold's own break (the vault
+         * short, the cover under the law, or doubt at a thin cover), and never by anything else; the laws below read its months
+         * on Gold, as they always have.
+         */
+        boolean stayed = months == REDEEM_MONTHS && fx.getRegime() == ON_GOLD;
+        ForeignAccounts.BreakCause cause = fx.getLastBreakCause();
+        boolean brokeOnItsOwn = fx.getRegime() == FLOAT && fx.lastBreakWasGold() && fx.getBreaks() == 1
+                && (cause == ForeignAccounts.BreakCause.VAULT || cause == ForeignAccounts.BreakCause.COVER || cause == ForeignAccounts.BreakCause.DOUBT);
+        assertTrue("fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all " + REDEEM_MONTHS
+                + ", the last reprice's included, or left it once by the gold's own break (" + sales + " of " + months + ", now " + fx.getRegime()
+                + (stayed ? "" : ", broken by " + cause.name() + " after " + fx.getBreaks() + " break(s)") + ")",
+                sales >= 6 && (stayed || brokeOnItsOwn));
         assertTrue("every sale a reprice made under Gold is due back from the reserves, the month's getDefenceLocal() to the bit's share (" + duesRight + " of " + sales + ")", duesRight == sales);
         assertTrue("...and the next month's top retires it whole wherever the reserves could pay twice over (" + taken + " of " + payable + ")", payable > 0 && taken == payable);
         assertTrue("...the audit says it twice, + centralbank TakenBackForGold and - centralbank RetiredForGold, each the month's retired gold (" + said + " months)", said > 0 && said >= taken);
@@ -994,8 +1017,16 @@ public class GoldStandardCheck {
 
         // By hand, as the reprice books it: a sale the reserves can pay lowers M0 by itself and leaves the equity's line alone. The last month's sale is settled first, as its top would.
         cb.settleGoldRedeemed();
+        /*
+         * ...AND THE RESERVES CAUSED (ASH3, 2026-11-29). The sale by hand needs reserves to pay it, and this read what the 120 months
+         * left: D$442k on main's path, where the town sold gold in 24 months (D$88.6k), and none on ASH3's, where it sold in 52
+         * (D$741k) and the last sales spent the reserves and then the bank's equity. A town on gold can run its reserves down; the
+         * sale by hand is about where one the reserves CAN pay goes. So the bank borrows RESERVES_BY_HAND at the window first
+         * (advanceToBank(), money made against its collateral), and M0, the equity spent and the vault's new money are read after it.
+         */
+        double lent = cb.advanceToBank(RESERVES_BY_HAND);
         double m0 = cb.m0(), spent = cb.getDefendedLifetime(), newMoney = cb.vaultInNewMoney(), x = Math.min(cb.getReserves() / 4, 1);
-        assertTrue("fixture: the reserves have a sale to pay (D$" + String.format("%,.3fk", cb.getReserves()) + ")", x > 0);
+        assertTrue("fixture: the bank borrowed reserves at the window, so the reserves have a sale to pay (D$" + String.format("%,.3fk lent, D$%,.3fk held", lent, cb.getReserves()) + ")", lent > 0 && x > 0);
         cb.goldPaidOut(x);
         same("a sale of gold is due back, and M0 has not moved before the next month's top", cb.m0(), m0);
         double retired = cb.settleGoldRedeemed();
