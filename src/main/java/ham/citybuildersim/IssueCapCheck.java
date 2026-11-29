@@ -45,8 +45,12 @@ import java.util.Set;
  *      opened at a tail over fair and reopened at fair sells over par: the households' fill is the share of their spare over
  *      the price, what they are allotted and what each cell pays is at most the share of its spare to the cent, where the cap
  *      read in face would have taken more. A new line, whose coupon the sale sets, can sell a little over par on the town's
- *      curve; Auction.run() reads its price at the stop and sells again at it, so on the town's bidders a new line of every
- *      kind, at every stop from fair to fair plus MAX_TAIL, costs the households at most their share.
+ *      curve; the households read a unit of face at the dearest the sale could strike at their bid's yield or above (Auction
+ *      .dearestPerFaceAt()), a bid that never falls with the yield, so on the town's bidders a new line of every
+ *      kind, at every stop from fair to fair plus MAX_TAIL, costs the households at most their share, and every one that clears
+ *      over fair stops at the lowest yield the bids cover (REV-ASH4-A's short look: no second sale, no stop overstated). Main's
+ *      rule, the reference here and in sections 1 to 5, is the cap read in face at a share of 1 (Auction.runInFace()); the rule
+ *      in money at a share of 1 is not main on paper sold over par, and is checked as that.
  *
  *   7. A BUSINESS'S BOND TOO (REV-ASH4-A). Jerus's question was one bond issue, whoever issues it: on the town a business's
  *      bond at issue (BondMarket) takes from the households at most the share of their spare, where the rule before the cap
@@ -255,10 +259,14 @@ public class IssueCapCheck {
                 4 * spareAll, r.ask().face(), r.sold(), 100 * r.stop(), 100 * r.ask().fair(), r.fills().households());
         assertTrue("fixture: the sale's bidders carry the cells' spare, none of it pending", sameBits(b.householdSpare(), spareAll));
         close("fixture: the ledger gained the households' allotment, the probe result's fill", s.allotFace(), r.fills().households(), 1e-9);
-        assertTrue("the households' fill is the share of their spare, exactly",
-                r.fills().households() == b.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE);
+        double dear = perFace(r);
+        out.printf("   a unit of face may cost them %.6f at the stop, the dearest the sale could strike there or above (it struck %.6f)%n",
+                dear, r.pricePer100() / 100);
+        assertTrue("the households' fill is the share of their spare over the dearest a unit of face may cost at the stop, exactly",
+                r.fills().households() == b.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE / dear);
+        assertTrue("...which is at least what a unit of face sold for", dear >= r.pricePer100() / 100);
 
-        Auction.Result r0 = Auction.run(r.ask(), b.withSpareInOneIssue(1), r.cap());
+        Auction.Result r0 = Auction.runInFace(r.ask(), b.withSpareInOneIssue(1), r.cap());
         double per = s.allotCash() / s.allotFace();
         double per0 = r0.proceeds() / r0.sold();
         double ownersShare0 = r0.fills().households() * per0 * ownersSpare / spareAll / (ownersBefore * owners.households);
@@ -282,8 +290,8 @@ public class IssueCapCheck {
         out.printf("   the households paid %,.0fk of the %,.0fk allotted (cash per face %.4f); the most any cell paid of its spare %s (the share %s)%n",
                 paid, s.allotCash(), per, pct(worst), pct(Auction.MAX_SPARE_IN_ONE_ISSUE));
         assertTrue("every cell paid at most the share of its own spare", withinShare);
-        close("the owners' payment over their spare is the share, at the cash a unit of face was allotted for",
-                ownersPaid / ownersSpare, Auction.MAX_SPARE_IN_ONE_ISSUE * per, 1e-9);
+        close("the owners' payment over their spare is the share, at the cash a unit of face was allotted for over the dearest it might have cost",
+                ownersPaid / ownersSpare, Auction.MAX_SPARE_IN_ONE_ISSUE * per / dear, 1e-9);
         out.printf("   the owners paid %s of their balance (94%% on 0.9.223, docs/queue/ASH4-notes.md); main's rule would have taken %s%n",
                 pct(ownersPaid / (ownersBefore * owners.households)), pct(ownersShare0));
         assertTrue("the owners' share of their balance is under what main's rule took",
@@ -313,7 +321,7 @@ public class IssueCapCheck {
         Sold s = sell(g, 4 * spareAll);
         Auction.Bidders b = s.bidders();
         Auction.Result r = s.result();
-        Auction.Result r0 = Auction.run(r.ask(), b.withSpareInOneIssue(1), r.cap());
+        Auction.Result r0 = Auction.runInFace(r.ask(), b.withSpareInOneIssue(1), r.cap());
         close("fixture: the ledger gained the households' allotment, the probe result's fill", s.allotFace(), r.fills().households(), 1e-9);
         out.printf("   face %,.0fk, fair %.4f%%: with the cap the stop %.4f%%, the households %,.0fk; on main's rule the stop %.4f%%, the households %,.0fk%n",
                 r.ask().face(), 100 * r.ask().fair(), 100 * r.stop(), r.fills().households(), 100 * r0.stop(), r0.fills().households());
@@ -323,13 +331,13 @@ public class IssueCapCheck {
         /* ON THIS TOWN THE ASK IS SHORT, ON BOTH RULES: four times the spare is more than every bid together at the default ceiling (the bank's
            room, the one large bid, is a fraction of it). The sale sells what was bid at the ceiling; the cap takes from what the households bid,
            and nothing falls to the others, who bid what they bid and are filled in full. */
-        Auction.Fill top = Auction.bidsAt(r.ceiling(), b, r.ask());
+        Auction.Fill top = Auction.bidsAt(r.ceiling(), b, r.ask(), r.cap());
         out.printf("   at the ceiling %.4f%% the bids are households %,.0fk, firms %,.0fk, world %,.0fk, bank %,.0fk: %,.0fk against the face %,.0fk; sold %,.0fk, on main's rule %,.0fk%n",
                 100 * r.ceiling(), top.households(), top.firms(), top.world(), top.bank(), top.total(), r.ask().face(), r.sold(), r0.sold());
         assertTrue("the sale falls short, as before the cap: the bids do not reach the issue at the ceiling, on either rule",
                 r.shortSale() && r0.shortSale() && r.stop() == r.ceiling() && r0.stop() == r0.ceiling());
         close("it sells what was bid at the ceiling", r.sold(), Math.min(r.ask().face(), top.total()), 1e-12);
-        assertTrue("...the households' part of it is the capped one", r.fills().households() == b.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE);
+        assertTrue("...the households' part of it is the capped one, the share over the dearest a unit of face may cost", r.fills().households() == b.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE / perFace(r));
         othersAreFilledPro(r, b);
         double othersR = r.fills().firms() + r.fills().world() + r.fills().bank();
         double othersR0 = r0.fills().firms() + r0.fills().world() + r0.fills().bank();
@@ -346,16 +354,16 @@ public class IssueCapCheck {
         Auction.Ask big = new Auction.Ask(a.kind(), a.months(), Math.max(a.face(), 2 * canBid), a.fair(), a.lineCoupon(), a.fee(), a.pricer(),
                 a.fairCoupon(), a.schedule());
         Auction.Result rs = Auction.run(big, noBank, atFair);
-        Auction.Result rs0 = Auction.run(big, noBank.withSpareInOneIssue(1), atFair);
-        Auction.Fill topS = Auction.bidsAt(rs.ceiling(), noBank, big);
-        Auction.Fill topS0 = Auction.bidsAt(rs0.ceiling(), noBank.withSpareInOneIssue(1), big);
+        Auction.Result rs0 = Auction.runInFace(big, noBank.withSpareInOneIssue(1), atFair);
+        Auction.Fill topS = Auction.bidsAt(rs.ceiling(), noBank, big, atFair);
+        Auction.Fill topS0 = mainBidsAt(rs0.ceiling(), noBank.withSpareInOneIssue(1), big);
         out.printf("   short at fair, no bank room: face %,.0fk, bids at the ceiling %,.0fk (households %,.0fk, firms %,.0fk, world %,.0fk); sold %,.0fk; on main's rule %,.0fk%n",
                 big.face(), topS.total(), topS.households(), topS.firms(), topS.world(), rs.sold(), rs0.sold());
         assertTrue("the sale is short: the bids do not reach the issue at the ceiling", rs.shortSale() && rs0.shortSale());
         assertTrue("...the ceiling is fair, the cap's", rs.ceiling() == big.fair() && rs.stop() == rs.ceiling());
         close("it sells what was bid at the ceiling", rs.sold(), Math.min(big.face(), topS.total()), 1e-12);
-        assertTrue("...the households' part of it is the capped one",
-                rs.fills().households() == noBank.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE);
+        assertTrue("...the households' part of it is the capped one, the share over the dearest a unit of face may cost",
+                rs.fills().households() == noBank.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE / perFace(rs));
         assertTrue("main's rule sells more", rs0.sold() > rs.sold());
         close("...by exactly the households' difference", rs0.sold() - rs.sold(), topS0.households() - topS.households(), 1e-9);
 
@@ -366,15 +374,15 @@ public class IssueCapCheck {
         Auction.Bidders roomy = new Auction.Bidders(b.depositRate(), b.worldRate(), b.countryPremium(), b.householdSpare(), b.firmsIdle(),
                 b.firmsHeld(), b.worldStock(), b.worldPanicking(), b.monthlyGdp(), a.face(), joins - a.fair(), b.spareInOneIssue());
         Auction.Result rc = Auction.run(a, roomy, r.cap());
-        Auction.Result rc0 = Auction.run(a, roomy.withSpareInOneIssue(1), r.cap());
+        Auction.Result rc0 = Auction.runInFace(a, roomy.withSpareInOneIssue(1), r.cap());
         out.printf("   the bank joins at %.4f%% with room %,.0fk: the sale clears at %.4f%% (main's rule %.4f%%); the households %,.0fk (main's %,.0fk)%n",
                 100 * joins, a.face(), 100 * rc.stop(), 100 * rc0.stop(), rc.fills().households(), rc0.fills().households());
         assertTrue("fixture: below the bank's yield the others' bids do not cover the issue, on either rule",
-                Auction.bidsAt(joins - 1e-6, roomy, a).total() < a.face() && Auction.bidsAt(joins - 1e-6, roomy.withSpareInOneIssue(1), a).total() < a.face());
+                Auction.bidsAt(joins - 1e-6, roomy, a, r.cap()).total() < a.face() && mainBidsAt(joins - 1e-6, roomy.withSpareInOneIssue(1), a).total() < a.face());
         assertTrue("both sales clear: not short, the whole face sold, over fair",
                 !rc.shortSale() && !rc0.shortSale() && rc.sold() == a.face() && rc0.sold() == a.face() && rc.stop() > a.fair());
         assertTrue("the stop with the cap is no lower than on main's rule", rc.stop() >= rc0.stop());
-        assertTrue("the households' part of it is the capped one", rc.fills().households() == roomy.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE);
+        assertTrue("the households' part of it is the capped one, the share over the dearest a unit of face may cost", rc.fills().households() == roomy.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE / perFace(rc));
         othersAreFilledPro(rc, roomy);
         double othersC = rc.fills().firms() + rc.fills().world() + rc.fills().bank();
         double othersC0 = rc0.fills().firms() + rc0.fills().world() + rc0.fills().bank();
@@ -448,7 +456,9 @@ public class IssueCapCheck {
         assertTrue("fixture: the face is under the cap, at every yield", r.ask().face() < b.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE);
         close("fixture: the ledger gained the households' allotment, the probe result's fill", s.allotFace(), r.fills().households(), 1e-9);
         assertTrue("...and sold, whole: not short", !r.shortSale() && r.sold() == r.ask().face());
-        assertTrue("the sale is the same as on main's rule, to the bit (every double of the result)",
+        assertTrue("the sale is the same as on main's rule (the households' cap read in face, at a share of 1), to the bit (every double of the result)",
+                r.equals(Auction.runInFace(r.ask(), b.withSpareInOneIssue(1), r.cap())));
+        assertTrue("...and so is the rule in money at a share of 1, which does not bind on it either",
                 r.equals(Auction.run(r.ask(), b.withSpareInOneIssue(1), r.cap())));
         assertTrue("...and the same run again on the bidders as they are", r.equals(Auction.run(r.ask(), b, r.cap())));
         assertTrue("the households' fill is under the cap", r.fills().households() < b.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE);
@@ -486,8 +496,8 @@ public class IssueCapCheck {
                 sold2.householdSpare(), s2.result().fills().households(), pct(s2.result().fills().households() / sold2.householdSpare()));
         close("fixture: the ledger gained the second allotment, the probe result's fill", s2.allotFace(), s2.result().fills().households(), 1e-9);
         assertTrue("(d) the second sale bids against the spare the first left, bit for bit", sameBits(sold2.householdSpare(), bare));
-        assertTrue("(d) ...and fills the households with the share of it, exactly",
-                s2.result().fills().households() == sold2.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE);
+        assertTrue("(d) ...and fills the households with the share of it over the dearest a unit of face may cost, exactly",
+                s2.result().fills().households() == sold2.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE / perFace(s2.result()));
 
         /* (b) after the settle, which pays for both */
         Household[] cells = hb.cellsForMarket();
@@ -579,7 +589,8 @@ public class IssueCapCheck {
         int overPar = 0;
         double dearest = 0;
         int boundSales = 0, boundQuotes = 0, quotes = 0, raised = 0, soldLess = 0, short1 = 0;
-        double worst = 0, soldCapped = 0, soldMain = 0;
+        double worst = 0, soldCapped = 0, soldMain = 0, leastOfShare = 1;
+        int heldToShare = 0;
         StringBuilder boundIn = new StringBuilder();
         for (Call c : booked) {
             Auction.Result r = c.result();
@@ -590,7 +601,11 @@ public class IssueCapCheck {
             if (r.pricePer100() > 100) overPar++;
             dearest = Math.max(dearest, r.pricePer100());
             if (cap > 0) worst = Math.max(worst, r.fills().households() / cap);
-            Auction.Result main = Auction.run(r.ask(), c.bidders().withSpareInOneIssue(1), r.cap());
+            if (cap > 0 && r.fills().households() == cap / perFace(r)) {   // held to the share at the dearest a unit may cost
+                heldToShare++;
+                leastOfShare = Math.min(leastOfShare, r.fills().households() * r.pricePer100() / 100 / cap);
+            }
+            Auction.Result main = Auction.runInFace(r.ask(), c.bidders().withSpareInOneIssue(1), r.cap());
             notBelowMain &= r.stop() >= main.stop() && r.sold() <= main.sold();
             if (r.stop() > main.stop()) raised++;
             if (r.sold() < main.sold()) soldLess++;
@@ -616,11 +631,29 @@ public class IssueCapCheck {
                 boundSales, booked.size(), boundQuotes, quotes, pct(worst));
         out.printf("   the sales the cap bound were in months %s%n", boundIn.length() > 0 ? boundIn : "none");
         out.printf("   %d of the sales sold over par, the dearest at %.4f a unit of face%n", overPar, dearest / 100);
+        out.printf("   %d sales held the households to the share at the dearest a unit may cost; the least of the share they paid in money at one %s%n",
+                heldToShare, pct(leastOfShare));
         out.printf("   against main's rule on the same bidders: %d sales cleared at a higher stop, %d sold less (%d short), %,.0fk sold against %,.0fk%n",
                 raised, soldLess, short1, soldCapped, soldMain);
         assertTrue("every booked sale has the households' fill within the share of the spare it was run on", within);
         assertTrue("...and none has a lower stop, or sold more, than on main's rule", notBelowMain);
         assertTrue("...and what the households were allotted in money, the fill at the price, is within the share to the cent", paidWithin);
+    }
+
+    /** What a unit of face may cost the households at this sale's stop, as their bid read it: the dearest the sale could strike there or above, up to its ceiling. */
+    static double perFace(Auction.Result r) {
+        return Auction.dearestPerFaceAt(r.stop(), r.ask(), r.ceiling());
+    }
+
+    /** These bidders with the bank's room and the funding it asks over fair set as given, the rest as they are. */
+    static Auction.Bidders withBank(Auction.Bidders b, double room, double extra) {
+        return new Auction.Bidders(b.depositRate(), b.worldRate(), b.countryPremium(), b.householdSpare(), b.firmsIdle(), b.firmsHeld(),
+                b.worldStock(), b.worldPanicking(), b.monthlyGdp(), room, extra, b.spareInOneIssue());
+    }
+
+    /** The four bids at y on main's households' rule, read in face (min(want, spare x share, face), no money conversion): main's own at a share of 1. */
+    static Auction.Fill mainBidsAt(double y, Auction.Bidders b, Auction.Ask a) {
+        return new Auction.Fill(Auction.householdsAt(y, b, a.face()), Auction.firmsAt(y, b), Auction.worldAt(y, b), Auction.bankAt(y, b, a.fair()));
     }
 
     /** Whether the cap held the households' bid back at the stop of this auction: what they would have bid at it on main's rule is more. */
@@ -695,7 +728,8 @@ public class IssueCapCheck {
         assertTrue("fixture: the sale reopens the line, at its coupon", !r.ask().isNewLine() && r.coupon() == r1.coupon());
         assertTrue("fixture: at fair, under the line's coupon, it sells over par", r.stop() < r.coupon() && perFace > 1);
         assertTrue("fixture: the sale's bidders carry the cells' spare, none of it pending", sameBits(b.householdSpare(), spareAll));
-        assertTrue("a unit of face costs the paper's price at the stop", Auction.cashPerFaceAt(r.stop(), r.ask()) == perFace);
+        assertTrue("a unit of face may cost them the paper's price at the stop: its payments are fixed, so the price falls as the yield rises",
+                perFace(r) == perFace);
         double inFace = Auction.householdsAt(r.stop(), b, r.ask().face());
         assertTrue("fixture: the cap binds: read in face it would let the households bid more", inFace > r.fills().households());
         close("the households' fill is the share of their spare over the price of a unit of face", r.fills().households(), inOneIssue / perFace, EXACT);
@@ -707,6 +741,24 @@ public class IssueCapCheck {
         out.printf("   read in face the cap would have allotted %,.0fk of face, %,.0fk in money: %s of their spare, not %s%n",
                 inFace, inFace * perFace, pct(inFace * perFace / spareAll), pct(Auction.MAX_SPARE_IN_ONE_ISSUE));
         assertTrue("...where the cap read in face would have taken more than the share, in money", inFace * perFace > inOneIssue + MoneyAudit.CENT);
+
+        /* Main's rule, the true reference (REV-ASH4-A's short look): the households' cap read in face at a share of 1, min(want, spare,
+           face), with no money conversion. The rule in money at a share of 1 is NOT main on paper sold over par: it fills them with what
+           the whole spare buys at the price, less face than main's. */
+        Auction.Bidders whole = b.withSpareInOneIssue(1);
+        Auction.Result main = Auction.runInFace(r.ask(), whole, r.cap());
+        Auction.Result one = Auction.run(r.ask(), whole, r.cap());
+        out.printf("   main's rule (in face, the whole spare) fills the households %,.0fk of face, %,.0fk in money, %s of their spare;"
+                        + " the rule in money at a share of 1, not main here, %,.0fk of face, %s%n",
+                main.fills().households(), main.fills().households() * main.pricePer100() / 100,
+                pct(main.fills().households() * main.pricePer100() / 100 / spareAll), one.fills().households(),
+                pct(one.fills().households() * one.pricePer100() / 100 / spareAll));
+        assertTrue("main's rule fills the households its bid in face at its stop, exactly: min(want, spare, face), within what it sold",
+                main.fills().households() == Math.min(Auction.householdsAt(main.stop(), whole, r.ask().face()), main.sold()));
+        assertTrue("...which here is their whole spare in face, so in money it takes more than all of it", main.fills().households() == whole.householdSpare()
+                && main.fills().households() * main.pricePer100() / 100 > spareAll);
+        assertTrue("the rule in money at a share of 1 is not main on this paper: it fills them with the whole spare over the price, less face",
+                one.fills().households() == whole.householdSpare() / perFace(one) && one.fills().households() < main.fills().households());
 
         double paid = AshbourneCheck.settle(g);
         double owed = before.paidSince("the reopening's settle");
@@ -739,12 +791,31 @@ public class IssueCapCheck {
         }
         double dearest = 0;
         String dearestAt = "";
-        int steps = 80, overPar = 0, boundOverPar = 0;
-        boolean inMoney = true;
-        double worstInMoney = 0;
+        int steps = 80, overPar = 0, boundOverPar = 0, cleared = 0, held = 0;
+        boolean inMoney = true, lowest = true, monotone = true, aboveThePrice = true;
+        double worstInMoney = 0, leastStepped = 1, leastMoving = 1;
         Auction.Bidders town = g.auctionBidders(360);
         double townShare = town.householdSpare() * Auction.MAX_SPARE_IN_ONE_ISSUE;
+        /* Each line at a second face too, four times the share, sold to the town's bidders with the bank's room set so the bids fill the
+           issue exactly halfway up the tail (the bank bidding from fair): there the households' want passes the share, and a sale whose
+           cap reaches that far clears, at a stop the bisection finds on the households', firms' and world's bids below it. */
+        int lines = asks.size();
+        for (int i = 0; i < lines; i++) {
+            Auction.Ask a = asks.get(i);
+            asks.add(new Auction.Ask(a.kind(), a.months(), 4 * townShare, a.fair(), a.lineCoupon(), a.fee(), a.pricer(), a.fairCoupon(), a.schedule()));
+        }
+        java.util.Map<Auction.Ask, Auction.Bidders> sold = new java.util.IdentityHashMap<>();
+        for (int i = 0; i < asks.size(); i++) {
+            Auction.Ask a = asks.get(i);
+            if (i < lines) { sold.put(a, town); continue; }
+            Auction.Bidders noBank = withBank(town, 0, 0);
+            double half = a.fair() + Auction.MAX_TAIL / 2;
+            double room = Math.max(0, a.face() - Auction.bidsAt(half, noBank, a, Auction.Cap.at(a.fair() + Auction.MAX_TAIL)).total());
+            sold.put(a, withBank(town, room, 0));
+        }
         for (Auction.Ask a : asks) {
+            Auction.Bidders bidders = sold.get(a);
+            boolean stepped = a.kind() == Auction.Kind.BOND || a.kind() == Auction.Kind.LINKED;
             for (int k = 0; k <= steps; k++) {
                 Auction.Cap at = Auction.Cap.at(a.fair() + Auction.MAX_TAIL * k / steps);
                 // Nobody bids, so the sale is short at its ceiling and prices the paper there: the stop is the yield asked.
@@ -753,23 +824,50 @@ public class IssueCapCheck {
                     dearest = q.pricePer100();
                     dearestAt = String.format("%s %d months at %.4f%% (fair %.4f%%)", a.kind(), a.months(), 100 * q.stop(), 100 * a.fair());
                 }
-                Auction.Result t = Auction.run(a, town, at);
+                Auction.Result t = Auction.run(a, bidders, at);
                 double cost = t.fills().households() * t.pricePer100() / 100;
                 inMoney &= cost <= townShare * (1 + EXACT);
                 worstInMoney = Math.max(worstInMoney, cost / townShare);
+                if (t.fills().households() == townShare / perFace(t)) {   // held to the share at the dearest a unit may cost
+                    held++;
+                    if (stepped) leastStepped = Math.min(leastStepped, cost / townShare);
+                    else leastMoving = Math.min(leastMoving, cost / townShare);
+                }
+                if (!t.shortSale() && t.stop() > a.fair()) {   // a sale that clears over fair: its stop is the lowest yield the bids cover
+                    cleared++;
+                    lowest &= Auction.bidsAt(t.stop() - 2 * Auction.STOP_TOLERANCE, bidders, a, at).total() < a.face();
+                }
                 if (t.pricePer100() > 100) {
                     overPar++;
-                    if (Auction.householdsAt(t.stop(), town, a) * t.pricePer100() / 100 > townShare * (1 + EXACT)) boundOverPar++;
+                    if (Auction.householdsAt(t.stop(), bidders, a.face()) * t.pricePer100() / 100 > townShare * (1 + EXACT)) boundOverPar++;
                 }
             }
+            /* The bid as the default cap's sale reads it, on a fine grid from fair to its ceiling: never falling with the yield, and a unit
+               of face never read under what the sale would strike it at there. */
+            double ceiling = a.fair() + Auction.MAX_TAIL, last = -1, lastDear = Double.POSITIVE_INFINITY;
+            for (int k = 0; k <= 4 * steps; k++) {
+                double y = a.fair() + Auction.MAX_TAIL * k / (4 * steps);
+                double h = Auction.householdsAt(y, bidders, a, Auction.Cap.DEFAULT), dear = Auction.dearestPerFaceAt(y, a, ceiling);
+                monotone &= h >= last && dear <= lastDear;
+                aboveThePrice &= dear >= Auction.run(a, Auction.Bidders.none(), Auction.Cap.at(y)).pricePer100() / 100;
+                last = h;
+                lastDear = dear;
+            }
         }
-        out.printf("   %d new lines, each at %d stops from fair to fair + MAX_TAIL: the dearest with nobody bidding %.6f a unit, %s%n",
+        out.printf("   %d new lines (14 kinds and terms at two faces), each at %d stops from fair to fair + MAX_TAIL: the dearest with nobody bidding %.6f a unit, %s%n",
                 asks.size(), steps + 1, dearest / 100, dearestAt);
-        out.printf("   on the town's bidders %d of the sales sold over par, %d of them where the bid read at par would cost more than the share;"
+        out.printf("   on the town's bidders %d of the sales sold over par, %d of them where the bid read in face would cost more than the share;"
                 + " the most the households' fill cost %s of the share%n", overPar, boundOverPar, pct(worstInMoney));
+        out.printf("   %d sales held the households to the share at the dearest a unit may cost: they paid at least %s of it on a new bond line"
+                + " or linker (the coupon's step), %s on an amortizing bond or floater (DEAREST_BAND); %d sales cleared over fair%n",
+                held, pct(leastStepped), pct(leastMoving), cleared);
         assertTrue("fixture: a new line can sell over par on the town's curve (so its price is read at the stop)", dearest > 100);
-        assertTrue("fixture: on the town's bidders, some such sale has the households' bid read at par cost more than the share", boundOverPar > 0);
+        assertTrue("fixture: on the town's bidders, some such sale has the households' bid read in face cost more than the share", boundOverPar > 0);
         assertTrue("on every one of them the households' fill costs at most their share of the spare at the price it sold at", inMoney);
+        assertTrue("fixture: some of the sales cleared over fair, with a stop to find", cleared > 0);
+        assertTrue("...and each one's stop is the lowest yield the bids cover, to the bisection's tolerance: no stop overstated", lowest);
+        assertTrue("the households' bid never falls as the yield rises, and the dearest a unit may cost never rises, on every new line", monotone);
+        assertTrue("...and the dearest a unit may cost is never under what the sale would strike a unit at, at any yield", aboveThePrice);
 
         quietly(() -> g.simulateMonths(1));
         closes(g, "the month after");
