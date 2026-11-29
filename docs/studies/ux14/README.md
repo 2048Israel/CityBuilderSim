@@ -8,6 +8,20 @@ The mockups are drawn in the game's own look over a real picture of the map at 1
 the mockup, not the interface. Every figure is the playtest city's at month 2,406; the last section says where
 each one comes from.
 
+## Jerus's pick (2026-11-29, desk chat about 18:45)
+
+"First image i like it, except cash is just treasury and is already n the top no? And debt id rather know debt to
+gdp ratio, image two utterely loving it, lenses loving it".
+
+- **★ A is the build** (mock-01 and mock-02, the lenses' list above the zoom). B and C are dropped.
+- **Two changes to the right wing:**
+  - **No Cash:** it repeats the strip's Treasury figure (D$187.9T in both places on mock-01). Whatever fills the
+    freed space must not repeat the strip either, UX14's call.
+  - **Debt to GDP is the debt's headline,** in place of "0.08 years of revenue". What is owed may stay as its small
+    line. It comes from a new getter for the city's ratio, through `NationalAccounts.getDebtToGdp`, and agrees with
+    the strip's GDP.
+- The brief, `docs/queue/UX14.md` "Jerus's pick", has it in full. It overrides the right wing's figures below.
+
 ## ★ The recommendation: quick build left, money and debt right, the lenses by the zoom
 
 | ★ the console, unfolded | ★ folded, the lenses open | ★ the debt card |
