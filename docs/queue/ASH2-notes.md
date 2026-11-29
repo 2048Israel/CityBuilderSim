@@ -95,12 +95,16 @@ food half off m205-213.
   `DRIFT_MONTHS` (6, Jerus's D15) whoever held the dial, and the rule now closes it in a nine-month half-life,
   an e-fold of 13: the front end expected the bank to move twice as fast as it does. A market prices the
   reaction function it knows, so with the rule on the dial the path is the rule's own recurrence
-  (`YieldCurve.ruledPath()`): from the shadow struck that month, s(t) = s(t-1) + RULE_CLOSE × (R(t) - s(t-1)),
-  R(t) the rule at the inflation expected t months on; what stands over the shadow today (the bank's floor over
-  the dial, the dial's step, a mix's currency term) closes at `DRIFT_MONTHS` on top, as the tied case closes.
-  `DRIFT_MONTHS` stays 6 and stays his, for a dial in the player's hand, whose path the market cannot know; a
-  month the rule did not hold the dial (a peg, gold, a band's currency aim, the first year of prices) strikes
-  no shadow and prices that path as before. Nothing is left of his to move.
+  (`YieldCurve.ruledPath()`): from the rule's shadow, s(t) = s(t-1) + RULE_CLOSE × (R(t) - s(t-1)), R(t) the
+  rule at the inflation expected t months on; what stands over the shadow today (the bank's floor over the
+  dial, the dial's step, a mix's currency term) closes at `DRIFT_MONTHS` on top, as the tied case closes.
+  `DRIFT_MONTHS` stays 6 and stays his, for a dial in the player's hand, whose path the market cannot know, and
+  for a month the rule cannot hold the dial (a peg, gold under another aim, a band's currency aim, the first
+  year of prices). Nothing is left of his to move. WHO HOLDS THE DIAL IS READ AS IT STANDS (REV-ASH2's second
+  look): the first mend struck the shadow with the month's pair, so a dial taken by hand after a ruled month
+  kept the rule's path, and one handed back after a hand's month kept the hand's, until the next month. Now the
+  path asks `ruleHoldsTheDial()` (the autopilot, and `Game.theRuleCanHoldTheDial()`, the month's own branch)
+  and the shadow as they stand at each reading.
 - ★ **The rule's lean in the expectations reads the core too.** `Expectations`' "behind the curve" lean
   measures the dial against `holdingRate()` at `ruleInflation()`, as `CityNeeds`' card does: the smoothing's
   lag is the bank being behind its own rule, and the market reads it so; the rule's measure, not the
@@ -114,17 +118,16 @@ food half off m205-213.
 - `DebtManager`: the banner THE RULE SMOOTHS; `RULE_HALF_LIFE`, `RULE_STEP`, `RULE_CLOSE` (the world's dials,
   `PolicyRates`); the shadow (`getRuleShadow()`, `heldRuleShadow()`, `setRuleShadow()`, `followDial()`);
   `ruleMonth(inflation, extra)` and its pure twin `ruledDial()`; the reasons say core and the steps. After the
-  review: `followDial(term)` and `currencyTermInDial()` (P1-2), `ruleRests()` (the autopilot with no year of
-  prices leaves the shadow where it stood), `ruleHeldTheDial()`; the strike's third figure, the rule's shadow
-  (`strikeExpectations(inflation, expected, shadow)`, `getStruckShadow()`), in both path caches' keys, and the
-  path from it (`pathFor()`, `expectedPolicyPath()`).
-- `YieldCurve.ruledPath()`: the rule's recurrence from the struck shadow (ASH2-A); `expectedPath()` and
+  review: `followDial(term)` and `currencyTermInDial()` (P1-2); `setRuleSource()` and `ruleHoldsTheDial()`, who
+  holds the dial now, and the live shadow, in both path caches' keys and choosing the path (`pathFor()`,
+  `expectedPolicyPath()`).
+- `YieldCurve.ruledPath()`: the rule's recurrence from its shadow (ASH2-A); `expectedPath()` and
   `DRIFT_MONTHS`' sentence now say they are the hand's path.
 - `Game`: the month's autopilot branch calls `ruleMonth(priceIndex.ruleInflation(), the mix's term)`; a peg,
   gold or a band's currency aim `followDial(currencyTermInDial())` after setting the dial, the player's hand
-  `followDial()`, the autopilot with no year of prices `ruleRests()`; the curve's struck inflation and the
-  expectations' holding rate read `ruleInflation()`, and `strikeTheCurve()` strikes the rule's shadow in a month
-  the rule held the dial; the save writes the shadow as held, and the load sets it whatever the save carries,
+  `followDial()`; the ruled branch asks `theRuleCanHoldTheDial()`, which the manager's rule source reads too;
+  the curve's struck inflation and the expectations' holding rate read `ruleInflation()`; the save writes the
+  shadow as held, and the load sets it whatever the save carries,
   a missing one as unset (P1-1: an initialised `loadGame()` reads into the managers it has, so the conditional
   kept the playing game's shadow).
 - `ui/FinancesScreen`: the curve's and the expected path's (i) and the card's line say the autopilot's dial is
@@ -151,8 +154,10 @@ food half off m205-213.
 - After the review: `CurrencyRegimeCheck` section 7's mix restated on a gap that moves (the currency month at a
   5% log gap, the mix's at 8%): the shadow the currency month left is its dial less CURRENCY_WEIGHT of its gap,
   and the mix's dial is that shadow's month plus today's term whole; `CurveCheck`'s autopilot press restated to
-  the recurrence (the expected dial `DRIFT_MONTHS` on is the rule's recurrence from the struck shadow plus the
-  floor over the shadow an e-fold down).
+  the recurrence (the expected dial `DRIFT_MONTHS` on is the rule's recurrence from the shadow plus the floor
+  over the shadow an e-fold down), and after the second look its new `handChanged()`: taken by hand at the
+  same rate, handed back, turned off, with no month or strike between, the hand's, the rule's from the dial,
+  the hand's.
 
 ## Held figures (AP5-AP8)
 
@@ -161,14 +166,18 @@ struck inflation, and `strikeTheCurve()` now strikes `ruleInflation()`: the same
 after the dial is set, as before; the path's cache raises on a new struck figure as it did. The auction's
 book and the households' bond orders read the dial and the curve, both set in the month as before.
 
-ASH2-A adds an INPUT to the held path, not a writer: the struck shadow, written by the same strike
-(`strikeExpectations()`, once a month after the dial, and by `restoreMarket()` on a load). Both caches
-(`pathFor()`'s and `expectedPolicyPath()`'s) carry it in their key. `RateRuleCheck` section 4
-(`theRuledPath()`): a bare manager struck with one shadow, then the same pair and another, reads both paths
-equal to the recurrence written out in the harness to the bit, and the held path equal to the bare
-`YieldCurve.ruledPath()` at every month of the horizon; with the shadow taken out of both keys, 5 of its assertions red
-(the second strike read the first shadow's path). The curve built on the path keys on the path's object, so
-it raises with it.
+ASH2-A adds INPUTS to the held path: who holds the dial and the rule's shadow, as they stand. Both caches
+(`pathFor()`'s and `expectedPolicyPath()`'s) key on one figure that carries both, the shadow while
+`ruleHoldsTheDial()` and NaN otherwise, compared at every reading, so every writer raises them at its next
+reading without a hook: `setAutopilot()` and `takeTheDial()` (the hand; the reviewer's second look found the
+first mend's strike-time flag missed both), `ruleMonth()`, `followDial()`, `setRuleShadow()` (the shadow), and
+the regime, the aim and the year of prices through the rule source. The curve built on the path keys on the
+path's object, so it raises with it. `RateRuleCheck` section 4 (`theRuledPath()`), one strike and none again:
+the shadow moved, the hand taken at the same rate, handed back, the autopilot off, the city not letting the
+rule hold it, each read against the formula written out in the harness to the bit, and the held path against
+the bare `YieldCurve.ruledPath()` over the whole horizon. Shown red by mutation: the shadow out of both keys
+(14 in `RateRuleCheck`, 3 in `CurveCheck`), and the live hand out of `ruleHoldsTheDial()` with the hand-over
+keeping the old shadow (17 and 4).
 
 ## Saves
 
@@ -177,9 +186,11 @@ Gson leaves it null, so the shadow starts at the dial; its price index's array i
 core starts its ring at the load and the rule reads the headline for a year (`restore()` takes either length).
 Both are what the new game does on the same month; nothing reads wrongly.
 
-The market's array (`marketToSave()`) takes an eighth slot, the struck shadow, when the strike carried one; a
-seven-slot save (from before) re-strikes the pair alone and prices the hand's path until its next month
-strikes the rule's, and a five-slot one as before. The load sets the shadow whatever the save carries (REV-ASH2
+The market's path needs nothing new in the save: the hand (`policyAutopilot`), the shadow, the regime, the aim
+and the price index are saved already, and the path reads them as they stand. `RateRuleCheck` section 5
+(`theHandChangedAndSaved()`): the town's dial taken by hand, saved and loaded on a fresh game, prices the
+hand's path to the bit, the town's own; handed back, saved and loaded, the rule's from the dial, to the bit.
+The load sets the shadow whatever the save carries (REV-ASH2
 P1-1): `RateRuleCheck` section 5 loads the save from before into a game already playing (`loadGame()` on an
 initialised game, its own shadow 12%): the shadow is the loaded dial, and its first month equals the cold
 load's to the bit; with the old conditional back, both red.
@@ -238,6 +249,10 @@ measured again on that curve.
   the load's conditional back (2, the warm load), `currencyTermInDial()` at 0 (5 in `RateRuleCheck`, 2 in
   `CurrencyRegimeCheck`), the shadow out of the caches' keys (5). `CentralBankCheck` again, directly:
   all checks passed (section 21: 30 of 30 months under the target at Standard's rate, 450 of 450 over it cheaper, the dial the rule's month in 480 of 480).
+- After the second look (the live hand): `--fast` green; `RateRuleCheck`, `CurveCheck`, `CurrencyRegimeCheck`,
+  `SaveFileCheck`, `ReloadCheck`, `DeskCheck`, `FloatLinkCheck`, `GovernmentViewCheck`, `CurrencyCheck`,
+  `BuybackCheck`, `CentralBankPaceCheck` green, one at a time; the mutations under Held figures. `CentralBankCheck`
+  again, directly: all checks passed, its output line for line the run before's.
 
 ### CreditCrunchCheck: the played city moved
 
