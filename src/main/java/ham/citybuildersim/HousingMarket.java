@@ -237,6 +237,9 @@ public final class HousingMarket {
         double totalBasis=0;
         Map<Integer,Double> carry=new HashMap<>();
         Set<HousingInventory.Key> opening=new HashSet<>();
+        // RES4: the forms with a structure standing, the ones Parking holds a pool for (Parking.allocate() on the same stock rows).
+        Set<Integer> standing=new HashSet<>();
+        for(var s:bm.getHousingInventory().stock())if(s.structures()>0)standing.add(s.key().recipe());
         for(BuildingsTemplate t:bm.getTemplates()){
             if(!re.key().equals(t.getSector()))continue;
             // The capital a landlord's gross yield is struck on is the home's market value, the base its repairs and property
@@ -246,10 +249,12 @@ public final class HousingMarket {
             double land=em.housingLandValue(t);
             double full=structure+land;
             // Whole-project utilities and payroll belong here once, alongside the repair/property carry.
-            // RES4: the homes carry (1 - phi) of the project's carry; the facility's phi share is Parking's pool carry, so homes
-            // plus facility reconcile to the project once. phi is struck on the same structure and land as Parking.month().
+            // RES4: a standing form's homes carry (1 - phi) of the project's carry and its parking pool the phi share, so homes
+            // plus facility reconcile to the project once; phi is struck on the same structure and land as Parking.month(). An
+            // unbuilt form has no pool and no lease income (none imaginary, RES4.md), so its homes carry the whole project and a
+            // block let in full at its own quote still clears its hurdle (RES3c, unbuiltQuote()).
             HousingForms.Form f=HousingForms.of(t.getId());
-            double phi=f==null?0:Parking.capital(f,Math.max(0,structure),Math.max(0,land)).phi();
+            double phi=f==null||!standing.contains(t.getId())?0:Parking.capital(f,Math.max(0,structure),Math.max(0,land)).phi();
             carry.put(t.getId(),em.housingCarry(t)*(1-phi));
             HousingRecipe r=t.getHousingRecipe();if(r==null)continue;
             for(var d:r.mix()){
