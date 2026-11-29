@@ -345,8 +345,9 @@ public abstract class Debt {
 
     /** The settle has taken place: nothing is owed for this paper any more, and the allotment is paid. */
     void settled() {
-        // The bank, the residual buyer, takes what is left of the sale's discount: its face less what it paid, exactly (BK2).
-        bankDiscount = Math.max(0, bankDiscount + unsettledDiscount);
+        // The bank, the residual buyer, takes what is left of the sale's discount: its face less what it paid, exactly (BK2), and
+        // signed since BPM1: what it paid over face is a premium it carries and amortises (bankStep()), not a loss the day it buys.
+        bankDiscount = bankDiscount + unsettledDiscount;
         unsettledDiscount = 0;
         settleDue = 0;
         unsettledFace = 0;
@@ -495,6 +496,21 @@ public abstract class Debt {
         };
     }
 
+    /**
+     * FACE IS SOLD (BPM1): `face` of the line goes from one holder to another for `cost`, the buyer at what it paid. The seller's own
+     * discount per face leaves with the face and is returned (its sale's gain is the price less face less it, its own to book); the
+     * buyer's own discount takes face less cost: signed on the bank's books, a premium carried and amortised (bankStep()), floored at
+     * nothing for a holder that carries at face. What the buyer paid is what it earns, whatever the seller paid (the OCC's Bank
+     * Accounting Advisory Series, 1A question 16: a premium or a discount is a yield adjustment from the date of purchase).
+     */
+    double sell(Holder from, Holder to, double face, double cost) {
+        if (foreign || from == null || to == null || from == to || !(face > 0)) return 0;
+        double before = discountOf(to);   // struck before pass() lands the seller's on it (a floored holder's would lose a premium)
+        double carried = pass(from, to, face);
+        setDiscount(to, before + face - Math.max(0, cost));
+        return carried;
+    }
+
     private void setPrincipal(Holder h, double value) {
         switch (h) {
             case HOUSEHOLDS -> householdPrincipal = value + custodyReservedFace;
@@ -508,7 +524,7 @@ public abstract class Debt {
     private void setDiscount(Holder h, double value) {
         double v = Math.max(0, value);
         switch (h) {
-            case BANK -> bankDiscount = v;
+            case BANK -> bankDiscount = value;   // BPM1: signed, a premium carried (the bank alone keeps its paper at amortised cost)
             case HOUSEHOLDS -> householdDiscount = v + custodyReservedDiscount;
             case CENTRAL_BANK -> centralBankDiscount = v;
             case FIRMS -> firmDiscount = v;
@@ -598,15 +614,16 @@ public abstract class Debt {
     }
 
     /**
-     * This month's accretion: what is left of each holder's own discount over the months left, taken off what is left. Straight-line,
-     * and exact to the last month, when the remainder goes whole. The unsettled sales' discount is nobody's and does not accrete.
+     * This month's accretion: what is left of each holder's own discount over the months left, taken off what is left. The bank's by
+     * the interest method since BPM1 (bankStep(), signed: a premium amortises), the others' straight-line (booked nowhere: they carry
+     * at face), each exact to the last month, when the remainder goes whole. The unsettled sales' discount is nobody's and does not accrete.
      * Returns the BANK's step only - the one income books (DebtManager.processAllDebts()); the others' discount is their own and
      * wears off the same way. Called by DebtManager before the month's payments.
      */
     double accrete() {
         if (foreign) return 0;
-        double bankStep = accretionOf(bankDiscount);
-        bankDiscount = Math.max(0, bankDiscount - bankStep);
+        double bankStep = bankStep();
+        bankDiscount -= bankStep;
         double reservedStep = accretionOf(custodyReservedDiscount);
         custodyReservedDiscount = Math.max(0, custodyReservedDiscount - reservedStep);
         householdDiscount = Math.max(0, householdDiscount - accretionOf(householdDiscount));
@@ -618,6 +635,58 @@ public abstract class Debt {
 
     private double accretionOf(double own) {
         return own <= 0 ? 0 : remainingMonths <= 1 ? own : own / remainingMonths;
+    }
+
+    /* ----- BPM1: the bank's own discount by the interest method ----- */
+
+    /**
+     * BPM1: the bank's month of its own discount on the line by the interest method (ASC 310-20-35-18; the OCC's Bank Accounting
+     * Advisory Series, 1A question 16): what it carries the slice at (its settled face less its own discount: above face for a premium)
+     * times the yield that prices the slice's remaining flows at that amount, less the slice's coupon. Signed: a discount accretes into
+     * interest income, a premium amortises out of it. Re-solved from the paper's state each month, so nothing is saved for it: a
+     * purchase held unchanged keeps the yield it was bought at, a later purchase re-blends the pool as the treasury's own book does at a
+     * reopening (reopen()), and a floater's yield moves with its coupon. A premium on a callable line amortises to its first call month
+     * instead (ASC 310-20-35-33: the city calls the whole line at 100), and at once on a line it may already call. The whole remainder in
+     * the last month, so the carrying amount reaches the face the bank is paid; straight-line where there is nothing to yield on (a
+     * remainder on no face, or paper carried at nothing or less).
+     */
+    double bankStep() {
+        double own = bankDiscount;
+        if (foreign || own == 0 || !Double.isFinite(own)) return 0;
+        if (remainingMonths <= 1) return own;
+        double face = bankPrincipalPaid(), out = getOustandingPrincipal(), carrying = face - own;
+        if (!(face > 0) || !(out > 0) || !(carrying > 0)) return own / remainingMonths;
+        int callIn = own < 0 && this instanceof LongTermBond bond && bond.isCallable() ? bond.monthsToFirstCall() : -1;
+        if (callIn == 0) return own;   // callable now, at 100: what it carries over that goes at once
+        double[] flows = scheduleOwed();
+        if (flows.length == 0) return own / remainingMonths;
+        double share = face / out;
+        int n = callIn > 0 && callIn < flows.length ? callIn : flows.length;
+        double[] slice = new double[n];
+        for (int i = 0; i < n; i++) slice[i] = flows[i] * share;
+        if (n < flows.length) slice[n - 1] += face;   // ...and called whole at 100 at its first call month
+        return carrying * holderYield(slice, carrying) / 12 - couponOwed() * share;
+    }
+
+    /**
+     * BPM1: the yield that prices these monthly flows at this price, the treasury's own bisection (effectiveRateOf()) on its bounds,
+     * each month's discount factor stepped by a product rather than a quotient and stopped once the bracket is a single double: it runs
+     * every month on every line the bank holds.
+     */
+    static double holderYield(double[] flows, double price) {
+        if (flows == null || flows.length == 0 || !(price > 0)) return 0;
+        double low = EFFECTIVE_RATE_FLOOR, high = EFFECTIVE_RATE_CEILING;
+        for (int i = 0; i < 200; i++) {
+            double mid = (low + high) / 2;
+            if (mid <= low || mid >= high) break;
+            double v = 1 / (1 + mid / 12), discount = 1, pv = 0;
+            for (double cf : flows) {
+                discount *= v;
+                pv += cf * discount;
+            }
+            if (pv > price) low = mid; else high = mid;
+        }
+        return (low + high) / 2;
     }
 
     /* =======================================================================
@@ -1441,7 +1510,7 @@ public abstract class Debt {
             // each seller's own discount on the face it sells goes with the face (the central bank does not sell), struck before any principal moves
             double bankOff = unaccretedOn(Holder.BANK, bank), hhOff = unaccretedOn(Holder.HOUSEHOLDS, hh),
                    firmsOff = unaccretedOn(Holder.FIRMS, firms), worldOff = unaccretedOn(Holder.WORLD, world);
-            bankDiscount = Math.max(0, bankDiscount - bankOff);
+            bankDiscount -= bankOff;   // BPM1: signed, as the bank carries it
             householdDiscount = Math.max(0, householdDiscount - hhOff);
             firmDiscount = Math.max(0, firmDiscount - firmsOff);
             worldDiscount = Math.max(0, worldDiscount - worldOff);
