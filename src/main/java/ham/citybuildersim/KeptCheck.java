@@ -2476,6 +2476,19 @@ public class KeptCheck {
         pages.clear();
         // ...and the usual funding page, an offer covering the gap (REV-FB6-1): a run the market would lend for FUNDING_SHORT_BY times
         // over at the page's cap, so that no shortfall line comes onto it in the month watched.
+        // ASH4 (2026-11-28): a market that lends needs its bank, and a bank under its capital minimum bids nothing for the city's
+        // paper (Game.auctionBidders(), D20: "its room is its capital"). On ASH4's seed at m1409 its equity of 45.23M carries 565.4M
+        // of a 714.8M weighted book (6.33% of the 8% asked), so its room is 0, and the households' 93,224 spare for paper and the
+        // firms' 114 idle are short of a raise of 915,916 (main 0.9.221 at m1409: the bank's room 2.15e9 of face). The bank is held at
+        // its own target (Bank.capitalTarget()), as owners recapitalising it would, for the covered page and its month, then released.
+        Bank bank = g.getBank();
+        final double recapital = fx(() -> bank.equity() < bank.capitalMinimum() * bank.getWeightedBook()
+                ? bank.capitalTarget() * bank.getWeightedBook() - bank.equity() : 0.0);
+        if (gapped != null && recapital > 0) {
+            System.out.printf(java.util.Locale.ROOT, "  the bank's equity is %.2f%% of its weighted book, under the %.0f%% minimum: %,.0f of capital holds it at its target %.2f%% for the covered page%n",
+                    100 * fx(() -> bank.equity() / bank.getWeightedBook()), 100 * bank.capitalMinimum(), recapital, 100 * bank.capitalTarget());
+            fx(() -> { bank.setCash(bank.getCash() + recapital); return null; });
+        }
         Object[] covered = gapped == null ? null : fx(() -> bench.causeFundingRunCovered(FUNDING_SHORT_BY, g::setCashForTest));
         if (gapped != null) {
             check("fixture: a run of orders the market lends for, both offers covering " + (int) FUNDING_SHORT_BY + " times its gap at the page's cap", covered != null);
@@ -2522,6 +2535,8 @@ public class KeptCheck {
             check("fixture: the actual watched redraw still has no shortfall words or cap chips", noShortfallOrCap);
             if (!noShortfallOrCap) throw new IllegalStateException("Covered run's watched page gained a shortfall or cap");
         }
+        // ...and the capital held for the covered page is released: what follows reads the city's own bank.
+        if (gapped != null && recapital > 0) fx(() -> { bank.setCash(bank.getCash() - recapital); return null; });
     }
 
     /** A file's size as the trace prints it: its bytes, or "missing". */
@@ -5384,6 +5399,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     /** The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. */
     static final int PAPER_LASTS = 60;
 
+    /** The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). */
+    static final int PRICED_CLOSES = 2;
+
     /**
      * KS2: the piece of paper sections 66 and 67 draw on, caused. The city's own longest piece when it runs PAPER_LASTS months more;
      * otherwise a long-dated bond put on the books as section 71 puts one (KS1), since what the market sold the city, and when it
@@ -5486,6 +5504,15 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     static void moneyPictures(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 64: the pictures on the money screens are kept ---");
         Debt piece = paperLasting(g, bench, "64's census of the pictures");
+        // ASH4 (2026-11-28): a line's page draws its PathChart once the piece has PRICED_CLOSES month-closes of prices
+        // (FinancesScreen.linePage(), DebtManager.recordTheBook()), and paper paperLasting() put on the books this month has none: on
+        // ASH4's path section 60 sells none of PAPER's six, the city's own paper runs out within PAPER_LASTS by m2545 and the census
+        // drew the line's page of a bond with an empty path (0 pages; the box's tip run the same at m2544). The census plays the
+        // months that close its price, so the line it reads is priced through the model; on main the city's own paper is.
+        int closes = 0;
+        while (piece != null && fx(piece::getPricePath).length < PRICED_CLOSES && closes++ < PRICED_CLOSES) fx(() -> { month(g); return null; });
+        if (closes > 0) System.out.println("  " + closes + " months played so the census's piece (due month " + piece.getMaturityMonth()
+                + ") has " + fx(piece::getPricePath).length + " month-closes of prices");
         List<Spot> spots = pictureSpots(g, bench, piece);
         java.util.Map<String, List<Spot>> seen = new java.util.LinkedHashMap<>();
         for (Spot s : spots) {

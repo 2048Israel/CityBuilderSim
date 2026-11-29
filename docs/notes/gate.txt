@@ -1,17 +1,14 @@
-# gate of Merge batch/PW9-G: after ASH1 (its small grid step): wires ready with the power (0.9.209). A utility builds no more generation than its wires can carry, ordering the Substation (or ASH1's small unit) and lines with it; cause the 31 stations behind 10 MW as the red, 0.9.222
-# date: 2026-11-28
+# gate of Merge batch/ASH4: after RES3 and AP8: four checks from Ashbourne findings 5, 12, 11, 16, each caused, then mended or recorded as real: households' deposits 91% into one bond, the yen bond at 27.37, the power load falling 13% as the town grew 19%, households merging 8% as a building boom ends, 0.9.223
+# date: 2026-11-29
 # earth-2.bin: named
 # nightly: 2026-11-27 03:12 0.9.215 c71984995 4,000 months: OK in 578 s; nightly tier OK; observations: 3 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 1 SLOWER, 1 standing miss(es), 0 first-night miss(es), 1 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-11-27-c71984995-Kh1HaGNd; SaveSlotCheck | the median due month, 25.4 ms, holds the clock at most CLOCK_MS (25 ms) | previous 22.3, tonight 25.8, budget 25 ms | attribution inconclusive: boundary did not confirm
-# suite: 258 harnesses run in 1827s: 241 passed, 17 failed
+# suite: 260 harnesses run in 1813s: 242 passed, 18 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
 HousingDoorCheck | exit 1
 HousingDoorCheck | FAIL fixture: the window holds an order the door would have refused for the bank's capital, put to the owners (MC1)
 HousingDoorCheck | HousingDoorCheck: 1 FAILED
-CreditCrunchCheck | exit 1
-CreditCrunchCheck | FAIL fixture: after the native household issue means the next slice still lacks mortgage capital
-CreditCrunchCheck | CreditCrunchCheck: 1 FAILED
 OrderDoorCheck | exit 1
 OrderDoorCheck | FAIL fixture: there the landlord stands at HN1-A's edge, with ground for three blocks, and the shopkeeper is ready
 OrderDoorCheck | OrderDoorCheck: 1 FAILED
@@ -19,6 +16,9 @@ RoadCheck | exit 1
 RoadCheck | the move follows the card's paving or new-build action and records the actual count              FAIL
 RoadCheck | the test player orders exactly the count on its whole-plan card                                  FAIL
 RoadCheck | 2 FAILED
+AutoBuildCheck | exit 1
+AutoBuildCheck | fixture: ...and it placed orders in those months (0)                                                           FAIL
+AutoBuildCheck | 1 FAILED
 SectorFlowCheck | exit 1
 SectorFlowCheck | ...and its outputs, goods and work billed, to its revenue                                            FAIL
 SectorFlowCheck | ...and both are the SectorBooks month the Income page draws                                          FAIL
@@ -26,22 +26,35 @@ SectorFlowCheck | 2 FAILED
 FundCheck | exit 1
 FundCheck | a limit posts at its limit                                                                       FAIL
 FundCheck | 1 FAILED
-HoldersCheck | exit 3
+HoldersCheck | exit 4
 HoldersCheck | fixture: in those months no household left and none sold the bank's desk any paper FAIL
+HoldersCheck | ...until it has none: the dial past the bank's holding took all of it    FAIL
 HoldersCheck | fixture: ...and the step came from the households                        FAIL
 HoldersCheck | fixture: in the middle - the households still hold some                  FAIL
-HoldersCheck | 3 FAILED
+HoldersCheck | 4 FAILED
 DenominationCheck | exit 1
+DenominationCheck | the same output                                                FAIL  12.8843997600 != 12.8932883636  (0.000689 apart)
+DenominationCheck | ...and the same year of it                                     FAIL  229.1346512739 != 229.1687968749  (0.000149 apart)
+DenominationCheck | the same rent                                                  FAIL  0.0002407275 != 0.0002407284  (3.84e-06 apart)
+DenominationCheck | the same price level                                           FAIL  2.2087209607 != 2.2091026615  (0.000173 apart)
+DenominationCheck | the same currency                                              FAIL  0.0292608246 != 0.0292609995  (5.98e-06 apart)
+DenominationCheck | the same treasury                                              FAIL  414.1201382288 != 414.1264113019  (1.51e-05 apart)
+DenominationCheck | the same bank                                                  FAIL  163.1804511089 != 163.2369704659  (0.000346 apart)
 DenominationCheck | the same people live there, to the person                      FAIL
-DenominationCheck | the same output                                                FAIL  9.6523349493 != 9.8069185082  (0.0158 apart)
-DenominationCheck | ...and the same year of it                                     FAIL  106.0640963352 != 103.7853553376  (0.0220 apart)
-DenominationCheck | the same rent                                                  FAIL  0.0001259258 != 0.0001209592  (0.0411 apart)
-DenominationCheck | the same price level                                           FAIL  1.6792633427 != 1.6504649923  (0.0174 apart)
-DenominationCheck | the same currency                                              FAIL  0.0121554277 != 0.0119808012  (0.0146 apart)
-DenominationCheck | the same treasury                                              FAIL  627.2792165350 != 629.8647289487  (0.00410 apart)
-DenominationCheck | the same shops' till                                           FAIL  0.4160930579 != 0.0652971418  (5.37 apart)
-DenominationCheck | the same bank                                                  FAIL  78.0809132310 != 79.2592507675  (0.0149 apart)
-DenominationCheck | 9 FAILED
+DenominationCheck | the same output                                                FAIL  8.4103597776 != 6.8755296654  (0.223 apart)
+DenominationCheck | ...and the same year of it                                     FAIL  106.4299855536 != 102.2301014921  (0.0411 apart)
+DenominationCheck | the same rent                                                  FAIL  0.0000969663 != 0.0000934058  (0.0381 apart)
+DenominationCheck | the same price level                                           FAIL  1.4492397227 != 1.4136279169  (0.0252 apart)
+DenominationCheck | the same currency                                              FAIL  0.0111154002 != 0.0110232861  (0.00836 apart)
+DenominationCheck | the same treasury                                              FAIL  643.6335998783 != 635.6512926954  (0.0126 apart)
+DenominationCheck | the same bank                                                  FAIL  144.3851295527 != 141.5990458461  (0.0197 apart)
+DenominationCheck | 15 FAILED
+HealthCheck | exit 1
+HealthCheck | ...and the households who skipped a bill ate with it: over the last year the dear city is no hungrier than the free one by more than the price of care FAIL
+HealthCheck | 1 FAILED
+ScaleCheck | exit 1
+ScaleCheck | ...savings: the copy is K times the city's within 0.0160 in all 6 months (worst 4.19e-02) FAIL
+ScaleCheck | 1 FAILED
 RailDrawCheck | exit 1
 RailDrawCheck | ...and where the line runs on through that plot (a T) its plots and the two beside are not replaced and are track in the picture: 3 of 4 FAIL
 RailDrawCheck | 1 FAILED
@@ -49,22 +62,18 @@ PlanCheck | exit 1
 PlanCheck | (g) crescents are laid at the rim of a real city, every check but the one network holding on the 408 districts planned (alone they are often several pieces, as at 0.8.18), no box on a band FAIL
 PlanCheck | (2) ...built again nearby: of the 74 boxes the runs lie across 74 stand in the cell they stood in (the cell a box left is tried first), against 74 with the first place that fits in any cell, where the larger homes' hole in the first cell takes them FAIL
 PlanCheck | 2 FAILED
-CarCheck | exit 3
+DeathRecordCheck | exit 1
+DeathRecordCheck | the layoff adds at most one orphan against its twin in every month of the two years FAIL
+DeathRecordCheck | 1 FAILED
+CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
-CarCheck | fixture: a month of cars all off a ship whose two roundings part: the cells' sum at cost / units against the ship's one product FAIL  66 cars, 1 step(s) of the import price; paid 57.618517858107566, the ship's product 56.430517858107560; 9.0 cars on the makers' shelves
-CarCheck | ...and the imports declared are what the households paid, not the ship's product: to the bit FAIL  declared 56.430517858107564, paid 57.618517858107566
-CarCheck | 3 FAILED
+CarCheck | 1 FAILED
 CopperRefiningCheck | exit 1
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  27 Rod Mills, 6.6 minutes
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
 CopperRefiningCheck | 1 FAILED
-LongPlaytest | exit 1
-LongPlaytest | FAIL a building on the map moved                        2 time(s), months 1803-1807
-Village1900Check | exit 1
-Village1900Check | today's twin's homes ask a household alone under 1.5 times TARGET_RENT_BURDEN, the line the 1900 village's are over    FAIL  0.451
-Village1900Check | 1 FAILED
 GroundSkipCheck | exit 1
-GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 3 month(s) FAIL
+GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
 GroundSkipCheck | 1 FAILED
 UiSteadyCheck | exit 1
-UiSteadyCheck | 2. 054-government-revenue: an unchanged redraw makes no node new and lets none go (540 nodes)    FAIL  2 made, 2 lost: Label "Capital gains: assessed ..." in Column; LabeledText in Label
+UiSteadyCheck | 2. 054-government-revenue: an unchanged redraw makes no node new and lets none go (540 nodes)    FAIL  2 made, 2 lost: LabeledText in Label; Label "Capital gains: assessed ..." in Column
 UiSteadyCheck | UiSteadyCheck: 1 FAILED

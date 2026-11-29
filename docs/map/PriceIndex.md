@@ -1,6 +1,6 @@
 # PriceIndex.java - 835 lines · 42 methods · 15 constants · model
 
-`ham/citybuildersim/PriceIndex.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PriceIndex.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
 > What a month costs a household, against what it cost at founding.
 > 
