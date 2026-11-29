@@ -873,6 +873,13 @@ public class CentralBankCheck {
         pricesSaved[4] = pricesSeen;
         for (int k = 0; k < PriceIndex.WINDOW; k++) pricesSaved[5 + k] = pricesNow;
         pricesSaved[5 + pricesSeen % PriceIndex.WINDOW] = pricesNow / (1 + YEAR_RISE);
+        // ASH2: the rule reads the core (ruleInflation()), its count and ring the array's last 1 + WINDOW slots (PriceIndex.CORE_TAIL): the year goes on it too.
+        int coreAt = pricesSaved.length - PriceIndex.WINDOW;
+        int coreSeen = Math.max((int) Math.round(pricesSaved[coreAt - 1]), PriceIndex.WINDOW + 1);
+        double coreNow = prices.getCoreIndex();
+        pricesSaved[coreAt - 1] = coreSeen;
+        for (int k = 0; k < PriceIndex.WINDOW; k++) pricesSaved[coreAt + k] = coreNow;
+        pricesSaved[coreAt + coreSeen % PriceIndex.WINDOW] = coreNow / (1 + YEAR_RISE);
         prices.restore(pricesSaved);
         out.printf("   the price index restored to a year of prices: %.1f%% on the year, read at the month's open%n",
                 prices.inflation() * 100);
@@ -881,12 +888,17 @@ public class CentralBankCheck {
         ledger.setAutopilot(true);
         assertTrue("fixture: there is a year of prices to read", city.getPriceIndex().hasRate());
         close("fixture: the year reads the rise it was given", city.getPriceIndex().inflation(), YEAR_RISE, 1e-9);
-        double inflation = city.getPriceIndex().inflation();
+        close("fixture: ...and so does the rule's reading, the core's (ruleInflation())", city.getPriceIndex().ruleInflation(), YEAR_RISE, 1e-9);
+        double inflation = city.getPriceIndex().ruleInflation();
         double advised = ledger.advisedPolicyRate(inflation);
         assertTrue("fixture: the rule wants something else", Math.abs(advised - .20) > 1e-6);
+        double said = ledger.ruledDial(inflation, 0);
         play(city);
-        close("with the rule's hand on it, the month opens with the dial where the rule says",
-                ledger.getPolicyRate(), advised, 1e-12);
+        // ASH2: the rule smooths: its month moves the dial RULE_CLOSE of the way from where the player left it to the rule's rate, on the quarter point nearest.
+        close("with the rule's hand on it, the month opens with the dial where the rule's month says (ruledDial(), read before it)",
+                ledger.getPolicyRate(), said, 0);
+        assertTrue("...moved from the player's 20% toward the rule's rate, and not past it",
+                Math.abs(ledger.getPolicyRate() - advised) < Math.abs(.20 - advised) && (ledger.getPolicyRate() - advised) * (.20 - advised) >= 0);
         ledger.takeTheDial(.07);
         assertTrue("the player's hand takes it back", !ledger.isAutopilot());
         play(city);
@@ -2253,21 +2265,25 @@ public class CentralBankCheck {
      * The very loose twin's months by the side of its target the rule read (0.7.81): in a month under it the rate
      * is Standard's, to the bit; in one over it, money cheaper than Standard's rule at that reading - inside the
      * band the neutral rate. One game's tally; howStrict() keeps one for the twin of the three and one for the
-     * fourth game, met by a fall in the world's prices.
+     * fourth game, met by a fall in the world's prices. ASH2: the rule smooths, so the rate is the one its shadow
+     * closes on (advisedPolicyRate() at the reading, read before the month), and the dial, the rule's month toward
+     * it, is tallied apart (ruledDial(), read before the month).
      */
     static final class LooseMonths {
-        int under, underSoon, underAsStandard, over, overCheaper, past;
+        int months, ruled, under, underSoon, underAsStandard, over, overCheaper, past;
 
-        /** One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), the dial what the rule set. */
-        void take(Game g, double read, double target, int month) {
+        /** One month taken: `read` is what the autopilot read at the top of it (Game.nextMonth(), THE AUTOPILOT), `aimed` the rule's rate at it and `said` the rule's month, both read before it. */
+        void take(Game g, double read, double aimed, double said, double target, int month) {
             double set = g.getDebtManager().getPolicyRate(), holding = g.getDebtManager().holdingRate(read);
+            months++;
+            if (bits(set, said)) ruled++;
             if (read < target) {
                 under++;
                 if (month <= STRICT_FALL_WINDOW) underSoon++;
-                if (bits(set, holding)) underAsStandard++;
+                if (bits(aimed, holding)) underAsStandard++;
             } else if (read > target) {
                 over++;
-                if (set < holding) overCheaper++;
+                if (aimed < holding) overCheaper++;
                 if (read > target + DebtManager.Strictness.VERY_LOOSE.band()) past++;
             }
         }
@@ -2420,10 +2436,11 @@ public class CentralBankCheck {
             double start = g.getPriceIndex().getIndex(), yearAgo = start;
             for (int m = 1; m <= STRICT_HORIZON; m++) {
                 if (m == STRICT_HORIZON - 11) yearAgo = g.getPriceIndex().getIndex();
-                // What the autopilot reads at the top of the month (Game.nextMonth(), THE AUTOPILOT).
-                double read = g.getPriceIndex().inflation();
+                // What the autopilot reads at the top of the month (Game.nextMonth(), THE AUTOPILOT): the core since ASH2.
+                double read = g.getPriceIndex().ruleInflation();
+                double aimed = g.getDebtManager().advisedPolicyRate(read), said = g.getDebtManager().ruledDial(read, 0);
                 strictMonth(g);
-                if (ends[i] == loosest) plain.take(g, read, target, m);
+                if (ends[i] == loosest) plain.take(g, read, aimed, said, target, m);
                 topRate[i] = Math.max(topRate[i], g.getDebtManager().getPolicyRate());
                 meanRate[i] += g.getDebtManager().getPolicyRate() / STRICT_HORIZON;
                 trust[i] += g.getExpectations().getCredibility() / STRICT_HORIZON;
@@ -2433,7 +2450,7 @@ public class CentralBankCheck {
             PolicyPreview.RuleAt preview = PolicyPreview.ruleAt(g, ends[i]);
             DebtManager rule = g.getDebtManager();
             previewIsTheRule &= preview.aims().equals(rule.aimWords()) && bits(preview.onTarget(), rule.ruleRate(target))
-                    && bits(preview.advised(), rule.advisedPolicyRate(g.getPriceIndex().inflation()));
+                    && bits(preview.advised(), rule.advisedPolicyRate(g.getPriceIndex().ruleInflation()));
             out.printf("   %-11s %s: inflation %.3f%% a year over the %d months, the last year %.2f%%, the dial at most %.2f%%"
                     + " and %.3f%% on average, trust %.3f on average; %,d people at the end%n", ends[i].words, DebtManager.aimWords(target, ends[i]),
                     inflation[i] * 100, STRICT_HORIZON, lastYear[i] * 100, topRate[i] * 100, meanRate[i] * 100, trust[i],
@@ -2463,9 +2480,10 @@ public class CentralBankCheck {
         double fallTop = 0;
         worldPricesFall(fallen[0], STRICT_WORLD_FALL);
         for (int m = 1; m <= STRICT_HORIZON; m++) {
-            double read = fallen[0].getPriceIndex().inflation();
+            double read = fallen[0].getPriceIndex().ruleInflation();
+            double aimed = fallen[0].getDebtManager().advisedPolicyRate(read), said = fallen[0].getDebtManager().ruledDial(read, 0);
             strictMonth(fallen[0]);
-            fall.take(fallen[0], read, target, m);
+            fall.take(fallen[0], read, aimed, said, target, m);
             fallTop = Math.max(fallTop, fallen[0].getDebtManager().getPolicyRate());
         }
         out.printf("   %-11s after a %.0f%% fall in the world's prices: under its target in %d months of %d (%d of them in the first %d)"
@@ -2556,6 +2574,9 @@ public class CentralBankCheck {
                 underAsStandard == under);
         assertTrue(String.format("...and in every month over it, money cheaper than Standard's rule at that reading (%d of %d): it"
                 + " minds high inflation less", overCheaper, over), overCheaper == over);
+        assertTrue(String.format("...and in every month of both the dial was the rule's month at that reading, as ruledDial() said before it,"
+                + " to the bit (%d of %d): the rule smooths toward that rate (ASH2)", plain.ruled + fall.ruled, plain.months + fall.months),
+                plain.ruled + fall.ruled == plain.months + fall.months && plain.months + fall.months > 0);
         double fullMiss = Expectations.TOLERANCE + Expectations.MISS_SCALE;
         for (int i : new int[] { 0, 2 }) {
             assertTrue(ends[i].words + ": the dial never reaches its stop", topRate[i] < DebtManager.MAX_POLICY_RATE);
