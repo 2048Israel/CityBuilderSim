@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>UX15 mockup 4: alternative C, every offer side by side</title>
+<link rel="stylesheet" href="lib/frame.css"><link rel="stylesheet" href="lib/borrow.css">
+<script src="lib/icons.js"></script><script src="lib/frame.js"></script><script src="lib/borrow.js"></script><script src="lib/figures.js"></script>
+<style>
+.sheet { position: absolute; left: 76px; top: 52px; right: 44px; bottom: 0; background: rgba(16, 25, 36, .975); z-index: 16; border-right: 1px solid var(--edge);
+  display: flex; flex-direction: column; }
+.offers { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; padding: 0 22px; }
+.offer { background: var(--raised); border: 1px solid var(--edge); border-radius: 11px; display: flex; flex-direction: column; overflow: hidden; }
+.offer.best { border: 1.5px solid var(--money); box-shadow: 0 0 0 3px rgba(90,169,255,.12); }
+.offer .oh { padding: 12px 12px 8px; display: flex; flex-direction: column; gap: 4px; }
+.offer .oh b { font-size: 14px; font-weight: 600; }
+.offer .oh .t { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 9px; border-radius: 7px; background: var(--control); border: 1px solid var(--control-edge); font-size: 12px; align-self: flex-start; }
+.offer .r { font-family: PlexMono; font-size: 26px; font-weight: 500; padding: 4px 12px 2px; }
+.offer .r small { font-family: Plex; font-size: 11px; color: var(--soft); margin-left: 4px; font-weight: 400; }
+.offer .qrow { padding: 6px 12px; }
+.offer .qrow .qv { font-size: 13.5px; }
+.offer .go { margin: auto 12px 12px; height: 38px; font-size: 13px; }
+.offer .qrow:last-of-type { margin-bottom: 10px; }
+.offer .tag { margin: 0 12px; font-size: 10.5px; color: var(--soft); line-height: 1.3; min-height: 28px; }
+</style></head>
+<body><script>
+frame({ on: 'finances', dim: true });
+
+const card = (k, ic, name, term, sub, best = false) => {
+  const q = Q[k];
+  return `<div class="offer ${best ? 'best' : ''}"><div class="oh">${icon(ic, 24, best ? M : '#9fb0c3')}<b>${name}</b>
+    <span class="t">${icon('CLOCK', 13, '#9fb0c3')}${term}${icon('DOWN', 12, '#9fb0c3')}</span></div>
+    <div class="tag">${sub}</div>
+    <div class="r">${q.stop}<small>${q.stopSub || 'a year'}</small></div>
+    ${qrow('You receive', q.cashUsd || q.cash, q.cashUsd ? q.cash + ' at today’s rate' : '')}${qrow('Each month', q.monthly, q.monthlySub || '')}${qrow('Interest in all', q.total)}
+    ${qrow('Years of tax', `${P.debtYears} → ${q.debtYearsAfter}`)}${qrow('Rating', `${P.rating} → ${q.ratingAfter}`, '', 'good')}
+    <div class="go" style="${best ? '' : 'background:#1b3a5e;box-shadow:none'}">${icon('BANKNOTE', 16, '#fff')} Borrow</div></div>`;
+};
+
+document.body.insertAdjacentHTML('beforeend', `
+<div class="sheet">
+  <div class="path" style="padding-left:22px"><div class="back">${icon('RIGHT', 15, '#e6edf3').replace('<path', '<path transform="rotate(180 12 12)"')}</div>
+    <span class="crumb">Finances</span><span class="sep">›</span><span class="crumb here">Borrow</span><span class="grow"></span>
+    <span class="btn">${icon('EXPAND', 14)} Narrow</span><span class="btn">${icon('CLOSE', 14)}</span></div>
+  <div style="display:flex;align-items:center;gap:16px;padding:18px 22px 16px">
+    <div class="h" style="margin:0;font-size:12px">How much</div>
+    <div class="amount" style="width:420px"><div class="step">${icon('MINUS', 16)}</div><div class="box"><span class="cur">D$</span><span class="v">${P.askShort}</span><span class="hint">lots of ${P.lot}</span></div><div class="step">${icon('PLUS', 16)}</div></div>
+    <div class="chips">${pchip("a month's spending", 'on', 'ZAP', P.monthOfSpending)}${pchip('the minimum', '', 'ZAP', P.minimum)}${pchip('a year of tax', '', 'ZAP', P.yearOfTax)}
+      ${pchip('cover the gap', 'spent', null, P.gapWords)}${pchip('a year of the deficit', 'spent', null, P.deficitWords)}</div>
+  </div>
+  <div class="h" style="padding:0 22px 8px">Every way to borrow it <span>each card a live quote by DebtManager for this amount; its term drops down</span></div>
+  <div id="s1" class="offers">
+    ${card('NOTE12', 'BILL', 'Bill', '12 months', 'at a discount: no coupon; rolls every year')}
+    ${card('TERM10', 'BOND', 'Bond', '10 years', 'the market’s coupon; the face at the end', true)}
+    ${card('CALL10', 'CALL', 'Bond, callable', '10 years', `the city may call it at 100; ${Q.CALL10.callBp} more`)}
+    ${card('SERIAL10', 'SERIAL', 'Amortizing', '10 years', 'repaid in yearly slices, on one coupon')}
+    ${card('FLOAT5', 'FLOAT', 'Floating', '5 years', 'the dial each month, plus a fixed margin')}
+    ${card('LINKED10', 'LINKED', 'Linked', '10 years', 'a real coupon; the face follows prices')}
+    ${card('USD10', 'GLOBE', 'Bond, abroad', '10 years · US$', `the world’s price, owed in US$: ${Q.USD10.usdFace}`)}
+  </div>
+  <div style="padding:16px 22px" class="row">
+    <div class="fold" style="flex:1">${icon('SLIDERS', 15, '#9fb0c3')}<b>More</b> the highest yield you will take (fair + 1 pt) · the auction's bids · the other moneys: ${P.moneys.slice(1).map(m => m[0]).join(' ')}
+      <span style="flex:1"></span>${icon('DOWN', 15, '#9fb0c3')}</div></div>
+</div>
+
+${note(1110, 700, '<b>1 · Every option at once.</b> One amount, then a card for each kind of paper with its own live quote: the comparison is the screen. The blue edge is the one chosen; a term drops down on its card, and Borrow is on every card.')}
+${note(1110, 820, '<b>2 · The cost:</b> it needs the whole width (UX1’s Wide over the dimmed map), seven quotes each redraw, and from the console it would cover the map it opened over.')}
+${note(94, 1000, `<b>UX15 mockup 4 · alternative C: the offers side by side.</b> The playtest city at month 2,406: ${P.askLong}, every kind quoted by DebtManager.`, 'pick')}
+`);
+document.fonts.ready.then(() => { ringAt('#s1', 1, 6); });
+</script></body></html>
