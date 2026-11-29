@@ -146,3 +146,76 @@ private/common apartment repairs.
   reads the bank's homeLent/homeRepaid/homeInterest/homeWrittenOff (not in lentToHouseholds/repaidBy...;
   takeHomeMortgage's interest IS in interestFromHouseholds); load path calls restoreHomePositions (null for
   an old save).
+
+## The HomeMarket, as built to (the slices' spec; ★ = my call)
+
+Classes are HousingInventory keys k = (recipe r, dwelling d). Per template of r, P = housingCarryParts(t) (one
+structure, monthly); phi = Parking.capital(form, structure, land).phi (the let parking's share; 0 with none);
+w_d = d.costWeight / recipe.costWeight (one home's share of one structure). A recipe is COMMON (strata) iff it
+has more than one home per structure ★; else freehold.
+- Unit charges per home (struck at step h for the next settlement): tax_k = (1-phi) w_d P.tax (to the treasury:
+  propertyTaxOnHomesHeldElsewhere's per-home part); common recipe: fee_k = (1-phi) w_d (COMMON_REPAIR P.repairs +
+  P.payroll + P.power + P.water) + the recipe's call share (below), ownerCost_k = (1-phi) w_d (1 - COMMON_REPAIR)
+  P.repairs, heat 0 (inside the fee); freehold: fee 0, ownerCost_k = (1-phi) w_d (P.repairs + P.payroll +
+  P.power + P.water), heat (1-phi) w_d P.power (counted in GDS, already in ownerCost for cash). COMMON_REPAIR .3.
+  Parking a household leases is billed by Parking as for renters (owners are demand rows with zero rent).
+- The homes held elsewhere (EconomyManager.setHomesHeldElsewhere): share_t = (1-phi) x sum_d owned_nonRE(k) x
+  d.costWeight / (structures x recipe.costWeight), from the inventory, live (not saved). The parking facility
+  stays on Real Estate's roll and books; its common share is RES4's (transferToCommon), billed by settleCommon ★.
+- The common account per common recipe: s_r = the non-RE titles' weight share (sum owned_nonRE x costWeight /
+  structures x recipe.costWeight), fixed weights, RE's unsold included in the denominator; due_r = s_r x the
+  recipe's homes' common budget (all standing structures: sum of fee parts without the call). Paid from the
+  account's cash after drawing the RES4 pool's commonCash first (the parking surplus reduces the call); short
+  -> callDue_r (owed to RE). Fees billed = due_r + callDue_r - cash available, >= 0, per home by w_d. Unpaid
+  fees are receivables on the positions (owedFee) and in the account. RE paid at cost (markup 0, reserve 0)
+  through bookUpkeepSold (management revenue = the cost it recovers, not profit). RE stays manager; HO1 has no
+  successor manager, so none is ever replaced (recorded).
+- V_L per class (monthly): NOI = ask_k x occ_k - opCarry_k, ask_k the rental ask (HousingMarket class state),
+  occ_k RE's occupied/owned for the class (1 with none owned), opCarry_k = (1-phi) w_d P.total() (no debt);
+  cap_k = max(MIN_CAP, LANDLORD_YIELD - 12 opCarry_k / capital_k + PASS (insured rate(policy) - insured
+  rate(neutral))), capital_k = the title's capital per home (home capital + its included parking share);
+  V_L = 12 NOI / cap_k. At the anchor ask, full occupancy and the neutral rate, V_L = capital_k. PASS .4,
+  MIN_CAP .02 ★.
+- The quote q_k (ordinary price per home, saved): starts at capital_k; each month q += (q (1 + EPS x) - q) /
+  QUOTE_LAG, x = clamp((wanted - offered) / max(wanted, offered, 1e-9), -1, 1); wanted = the funded matches
+  sought, offered = all asks listed (with none, RE's potential pace). EPS .5, QUOTE_LAG 12 ★.
+- Listings: RE lists, when q_k > V_L, vacant and occupied each up to SELL_PACE x its class stock x min(1,
+  (q_k / V_L - 1) / SELL_GAP), at q_k; an occupied listing sells only to its sitting tenants. Seller cohorts
+  list everything at q_k x max(COHORT_FLOOR, 1 - COHORT_CUT x age). SELL_PACE .004, SELL_GAP .1, COHORT_CUT
+  .01, COHORT_FLOOR .8 ★. No RE bid on its own listings. RE buys cohort listings priced below V_L with spare
+  cash (its cash above three months of its operating outgoings ★), titles to REAL_ESTATE, vacant.
+- Seller cohorts (saved): kind ESTATE / OUTBOUND / DEFAULT, source cell (null outbound), key, insured, homes,
+  basis, balance, rateWeight, monthsWeight, owedLoan, owedFee, owedTax, owedCost, age. Titles: ESTATE ->
+  Owner.ESTATE; OUTBOUND and DEFAULT -> Owner.OUTBOUND (vacated). Each month: interest balance x rbar / 12 into
+  owedLoan, unit charges x homes into owedTax/owedFee/owedCost, age + 1. A sale's proceeds pay in priority:
+  tax (treasury), loan (bank: principal = balance share, interest = owedLoan share), fees (common account),
+  costs (RE); shortfall on the loan: insured -> the treasury pays the bank's claim (MORTGAGE_INSURANCE_CLAIMS),
+  uninsured -> bank.writeOffHomeMortgages; other shortfalls written off by their creditor; the net: ESTATE ->
+  HouseholdBalance.receiveEstateCash(cell), OUTBOUND -> leaves the city (a declared line), DEFAULT ->
+  receiveCash(cell).
+- Buyers: per renting cell (working and retired; not students, orphans, prisoners, the unemployed): wanted
+  share young .36, established .68, retired .80 ★; gap = max(0, wanted x households - owner households);
+  seekers = BUY_PACE / 12 x gap (BUY_PACE 1/3 ★), split by the cell's leases by class (tenancy groups) plus the
+  unhoused; per group a HomeLoan.Buyer (gross, take-home, essentials, other debt per household; savings mean =
+  the cell's savings per household, sigma CellSpread.SAVINGS_SIGMA; income sigma HomeLoan.INCOME_SIGMA); offers
+  = suitable listed classes (HousingChoice.suitable) at their asks, a tenant group also its own occupied
+  listing; HomeLoan.regions -> requests (choices in HousingChoice.score order) -> HomeLoan.allocate over the
+  listed quantities; then the bank's homeLendingRoom (insured / uninsured) and RE's funding (released debt <=
+  proceeds + spare cash) scale closings down pro rata. A region buys at its tier's down payment (insured below
+  20%).
+- Closing (once per match): inventory transfer to HOUSEHOLD, occupied; the buyers' leases released (the
+  renters' clearing rebuilds leases next); cash = down + CLOSING_TAX x price from savings (addHomes); loan =
+  base + premium: bank.lendHomeMortgage(loan), the premium to the treasury, base + down to the seller; the
+  position: homes q, basis q x price, balance loan, rateWeight rate x loan, monthsWeight 360 x loan. RE as
+  seller: receives the price, prepays the sold homes' share of its housing mortgages first
+  (prepayMortgagesFromCash), homesSold(...), gain = price - the sold share's book value (a recorded figure, not
+  revenue: retirement proceeds set the precedent). Trades: lastTrade, tradeQuantity, tradeValue, stale = 0;
+  no trade: stale + 1, last price kept.
+- Owner bills (the household settlement, opening positions): per position, rbar = rateWeight / balance, nbar =
+  monthsWeight / balance, payment = HomeLoan.payment(balance, rbar, nbar), interest = balance rbar / 12,
+  principal = payment - interest; + homes x (tax_k + fee_k + ownerCost_k); + CURE x each owed amount. Paid:
+  the bank takeHomeMortgage(principal, interest), the treasury the tax, the accounts the fees, RE the costs.
+  Unpaid = min(owner bills, the cell's unfunded x owners share): pro rata into owedLoan/owedFee/owedTax/
+  owedCost, not booked to the recipients, out of the Unfunded line; behind += homes x unpaid / bill (<= homes),
+  and falls in proportion as the owed is cured. After payment: balance -= principal; a 1/TERM of the balance
+  renews at the day's rate; months - 1. DEFAULT_RATE 1/9 of behind a month -> takeDefaults. CURE .08 ★.
