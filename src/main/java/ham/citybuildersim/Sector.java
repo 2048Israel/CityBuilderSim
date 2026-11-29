@@ -2214,6 +2214,8 @@ public abstract class Sector {
         public double upkeepSold;
         /** Household emergency-service receipts inside otherRevenue and salesToHouseholds (HC1). */
         public double householdServices;
+        /** The bays Real Estate lets households, inside otherRevenue and salesToHouseholds (RES4; bookParkingLet()). */
+        public double parkingLet;
         /**
          * What it pays the city this month for a service the city sells and
          * no business does (FR3, payTheCity()): the port dues. In inputs and
@@ -2236,6 +2238,7 @@ public abstract class Sector {
             oldMetalSold = 0;
             upkeepSold = 0;
             householdServices = 0;
+            parkingLet = 0;
             paidToCity = 0;
             purchasesBySupplier.clear();
             capitalBySupplier.clear();
@@ -2259,6 +2262,7 @@ public abstract class Sector {
             oldMetalSold *= s;
             upkeepSold *= s;
             householdServices *= s;
+            parkingLet *= s;
             paidToCity *= s;
             purchasesBySupplier.replaceAll((k, v) -> v * s);
             capitalBySupplier.replaceAll((k, v) -> v * s);
@@ -2576,6 +2580,17 @@ public abstract class Sector {
         pending.householdServices += amount;
     }
 
+    /** The name of the bays Real Estate lets households, in a statement's otherParts (RES4). */
+    public static final String PARKING_LET = "Parking let";
+
+    /** RES4: the bays let households, booked like household services: other revenue tagged as consumption, named at the strike. */
+    protected final void bookParkingLet(double amount) {
+        if (!(amount > 0) || !Double.isFinite(amount)) return;
+        pending.otherRevenue += amount;
+        pending.salesToHouseholds += amount;
+        pending.parkingLet += amount;
+    }
+
     /**
      * ...and upkeep sold (HL1; BusinessServices.sellUpkeep()): other revenue
      * like any, named apart on the income statement as UPKEEP_SOLD whatever
@@ -2841,15 +2856,17 @@ public abstract class Sector {
         // ...and what it paid the city (FR3), added only when there is some: a zero added is not always nothing.
         if (pending.paidToCity != 0) s.inputs += pending.paidToCity;
         // LAST, because nameOtherRevenue() reads s.otherRevenue above it.
-        if (pending.oldMetalSold != 0 || pending.upkeepSold != 0 || pending.householdServices != 0) {
+        if (pending.oldMetalSold != 0 || pending.upkeepSold != 0 || pending.householdServices != 0 || pending.parkingLet != 0) {
             // ...its old steel sold named apart (0.7.123, sellOldMetal()) and its upkeep sold (HL1,
             // sellUpkeep()): the sector names the rest, then the whole is put back.
-            s.otherRevenue = pending.otherRevenue - pending.oldMetalSold - pending.upkeepSold - pending.householdServices;
+            s.otherRevenue = pending.otherRevenue - pending.oldMetalSold - pending.upkeepSold - pending.householdServices - pending.parkingLet;
             s.otherParts = nameOtherRevenue();
             s.otherRevenue = pending.otherRevenue;
             if (pending.oldMetalSold != 0) s.otherParts.merge(OldMetal.SOLD, pending.oldMetalSold, Double::sum);
             if (pending.upkeepSold != 0) s.otherParts.merge(UPKEEP_SOLD, pending.upkeepSold, Double::sum);
             if (pending.householdServices != 0) s.otherParts.merge(HOUSEHOLD_SERVICES, pending.householdServices, Double::sum);
+            // RES4: the bays let, named apart as the household services are.
+            if (pending.parkingLet != 0) s.otherParts.merge(PARKING_LET, pending.parkingLet, Double::sum);
         } else {
             s.otherParts = nameOtherRevenue();
         }
