@@ -18,6 +18,9 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.225 — RES4, aggregate parking capacity and bills — 2026-11-29, ready, see docs/queue/RES4-notes.md
+A city's parking bays are now aggregate pools, one per housing form. Supply comes from standing structures, and included rights are reserved with their titles. The rest is let to the households whose cars need a bay. Need is the exact binomial expectation per door: private bays first, and a lodger's car on the pool. The ask is struck on the facility's own capital and repriced by the housing rule. A standing project's homes carry the rest of its carry, and an unbuilt form's homes carry all of it, as RES3c's hurdle needs. Households pay with their fixed bills, so their next housing budget and a car's full cost both see it. Real Estate books a "Parking let" line. A share of a facility can pass to a common account, which pays its carry at cost and owes the rest as a call (HO1's to bill); its cash is a bank deposit, in M2, and earns its share of the deposit interest. A shortage deletes no car and is counted by reason. An old save reads as no leases and no bills. ParkingCheck's 569 checks cover each caused line, S = I + L + V every month, and the money to the cent. Measured demand, occupancy and fees: docs/queue/RES4-parking.md.
+
 ### 0.9.224 — ASH3, four small mends from Ashbourne and the founding year's hunger — 2026-11-28, ready, see docs/queue/ASH3-notes.md
 The buyback and holdings cards say what the commercial bank books on the paper it gives up, and its capital ratio after.
 A practice waiting on licences is demand for the school that grants them. The rollover nets maturities against last

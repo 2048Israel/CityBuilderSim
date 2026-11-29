@@ -636,7 +636,12 @@ public final class MoneyAudit {
          * pool as the builders' order book is below (Ledger.upkeepSold). Every
          * sector's is read, though only Business Services is ever sold any.
          */
-        for (Sector s : sectors.all()) pools[i++] = s.getCash() + s.pending().upkeepSold;
+        for (Sector s : sectors.all()) {
+            pools[i++] = s.getCash() + s.pending().upkeepSold
+                    // RES4 (spec section 9): the parking pools' common accounts, counted with the manager that holds them
+                    // in trust - no new pool, the pool layout is asserted by sector checks.
+                    + (s == sectors.realEstate() ? sectors.realEstate().parking().commonCash() : 0);
+        }
         pools[i++] = sectors.construction().getOrderBookForAudit();
         /*
          * THE BANK, since 2026-09-07. It holds the city's lending, so a loan
@@ -860,6 +865,9 @@ public final class MoneyAudit {
         for (Sector s : sectors.all()) {
             in += credit.apply("+ " + s.key() + " SalesToHouseholds", s.statement().salesToHouseholds, Scope.DOMESTIC);
         }
+        // RES4: ...and what households paid into the parking pools' common accounts at the settlement (held in Real Estate's
+        // pool as trustee, pools() above): the share of the bays let that is not Real Estate's revenue.
+        in += credit.apply("+ " + sectors.realEstate().key() + " ParkingCommon", g.getLastParkingCommonReceived(), Scope.DOMESTIC);
         in += credit.apply("+ e WageTax", e.getWageTax(), Scope.DOMESTIC);
         in += credit.apply("+ e Contributions", e.getContributions(), Scope.DOMESTIC);
         // The EI premium, off the same payslips, and the student loans the
@@ -1638,7 +1646,9 @@ public final class MoneyAudit {
         double localSales = 0, localPurchases = 0, bills = 0;
         for (Sector s : sectors.all()) {
             localSales += s.statement().localSales - s.statement().salesToHouseholds
-                    + s.statement().otherParts.getOrDefault(Sector.HOUSEHOLD_SERVICES, 0.0);
+                    + s.statement().otherParts.getOrDefault(Sector.HOUSEHOLD_SERVICES, 0.0)
+                    // RES4: the bays let are otherRevenue inside salesToHouseholds, as the household services are.
+                    + s.statement().otherParts.getOrDefault(Sector.PARKING_LET, 0.0);
             localPurchases += s.statement().localPurchases;
             bills += s.statement().electricity + s.statement().water;
         }
