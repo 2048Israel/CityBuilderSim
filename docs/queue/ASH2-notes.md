@@ -256,12 +256,18 @@ measured again on that curve.
 
 ### CreditCrunchCheck: the played city moved
 
-Section 4's city is played to m270 under the rule, so a smoothed rule on the core plays another city: main's
-known red there (HT1-H, "after the native household issue means the next slice still lacks mortgage
-capital") now passes, and the section's opening fixture, "the prior bank offer issues new shares in a listed
-bank at its native traded price", is red: in this m270 city the bank has no traded shares before the hand
-offer. Every assertion of the section after it passes. That is a fixture finding its condition in a played
-city, HT1-H's class, so it passes by name there (the known-reds row).
+Section 4's city is played to m270 under the rule, so a smoothed rule on the core plays another city. Before main's
+0.9.223 merged, main's known red there (HT1-H, "after the native household issue means the next slice still lacks
+mortgage capital") passed, and the fixture "the prior bank offer issues new shares in a listed bank at its native traded
+price" was red (no traded shares before the hand offer). ASH4 restated that fixture (the month's own offer price) and
+priced the order at the played city's insured rate where it is lower. On the merged head, main's HT1-H line is red as on
+main, and one line more: "the door trimmed the order for the bank's capital, what equity did not cover, and built what the
+till buys". This m270 city stands at a policy rate of 5.25%, the played insured rate 6.06% and inflation 5.35%, where
+ASH4's calm city stands at 1.48% and 2.38%. At 6.06% the lender's test passes 2 of the 6 blocks, and the door trims to them
+and names the lender's test ("trimmed from 6 - the lender's test passes 2"), not the bank's capital, though the bank
+is short of capital for the whole order's mortgage.
+Every other line of the section passes. That is a fixture finding its condition in a played city, HT1-H's class, so it
+passes by name there (the known-reds row).
 
 ## The ensemble (label ASH2, on 56110aaac: bba8e586b merged with main's 27da0c63a)
 
