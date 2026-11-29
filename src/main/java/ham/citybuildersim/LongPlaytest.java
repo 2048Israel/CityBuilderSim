@@ -3714,7 +3714,7 @@ public class LongPlaytest {
         // the rule has the dial (-Dplaytest.autopilot, see AUTOPILOT).
         if (g.getPriceIndex().hasRate() && !holdsPolicyRate(g)
                 && !g.getDebtManager().isAutopilot()) {
-            double advised = market.advisedPolicyRate(g.getPriceIndex().inflation());
+            double advised = market.advisedPolicyRate(g.getPriceIndex().ruleInflation());   // what the screen advises, on the core (ASH2)
             double now = market.getPolicyRate();
             market.setPolicyRate(now + (advised - now) * .25);
         }
@@ -7664,16 +7664,16 @@ public class LongPlaytest {
         WorldEconomy w = g.getWorldEconomy();
         // The rule and the dial, both, when the dial's stop is what binds -
         // the monetary page's reading since 2026-09-21 (DebtManager.ruleRate).
-        double ruleSays = g.getDebtManager().ruleRate(g.getPriceIndex().inflation());
-        double dialStops = g.getDebtManager().advisedPolicyRate(g.getPriceIndex().inflation());
-        out.printf("  monetary policy: rate %.2f%% (%s on %.1f%% inflation);"
+        double ruleSays = g.getDebtManager().ruleRate(g.getPriceIndex().ruleInflation());
+        double dialStops = g.getDebtManager().advisedPolicyRate(g.getPriceIndex().ruleInflation());
+        out.printf("  monetary policy: rate %.2f%% (%s on %.1f%% core inflation);"
                 + " the real rate differential is %+.2f points and holds the D$ %+.1f%%%n",
                 g.getDebtManager().getPolicyRate() * 100,
                 Math.abs(ruleSays - dialStops) > 1e-9
                         ? String.format("the rule would set %.2f%%, the dial stops at %.2f%%",
                                 ruleSays * 100, dialStops * 100)
                         : String.format("the rule advises %.2f%%", dialStops * 100),
-                g.getPriceIndex().inflation() * 100,
+                g.getPriceIndex().ruleInflation() * 100,
                 fx.getRealRateDifferential() * 100, ForeignAccounts.gapLevelFor(fx.getRealRateDifferential()) * 100);
         if (POLICY_RATE != null) {
             out.printf("  ...HELD at %.2f%% from month %d to the end by -Dplaytest.policyRate,"
