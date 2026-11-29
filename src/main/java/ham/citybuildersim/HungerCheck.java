@@ -21,11 +21,13 @@ import java.util.List;
  *
  *   1. THE TRAP, CAUSED. A city founded the 1900 way has no Retail building and an over-posted diploma band, so the ordinary
  *      gate (another sector's staffing() of the same template) refuses a Convenience Store; while the town goes short of shops
- *      Retail's gate passes it on the share the city's fill would staff (Sector.shareAtTheFill()) and its planner orders one.
+ *      Retail's gate passes it on the share the city's fill would staff (Sector.shareAtTheFill()), or since ASH3 the share of
+ *      the shop's job that staff does (Sector.jobShareAtTheFill()), and its planner orders one once the households have shopped.
  *      BOTH SIDES: a Filling Station (coverage 0) is not lifted; once the shops cover the households' need at their nameplate
  *      Retail's reading of the Convenience Store is the ordinary one again; and so it is when they cover it short of staff.
  *
- *   2. THE TRAP PLAYED. From such a city, within PLAYED_BOUND months a shop stands, its shelf holds stock, baskets are sold,
+ *   2. THE TRAP PLAYED. From such a city, which goes short of stock until a shop sells (since ASH3 the trap springs before the
+ *      households have shopped, so the hunger is the months the shop is built), within PLAYED_BOUND months a shop stands, its shelf holds stock, baskets are sold,
  *      and the households short of stock fall under CityNeeds.HUNGER_YELLOW.
  *
  *   3. THE SCREENS. At red hunger from an empty shelf CityNeeds.food() is level 2, FOOD, door SHOPS, and NEEDS YOU lists it
@@ -156,6 +158,19 @@ public class HungerCheck {
         if (watch != null) watch.look(g);
     }
 
+    /**
+     * Retail's planner, asked once the households have asked for baskets (ASH3). Since HG2's mend the gate passes a shop the
+     * town goes without in the arrivals' first month, before they have shopped, when every format's forecast (the baskets
+     * wanted at the floor) still reads nothing; so it is asked the month after, as the city's own press next asks it.
+     */
+    static BusinessInvestment.Decision plannedOnceAsked(Game g, Retail retail, Audit audit) {
+        double most = 0;
+        for (double f : retail.forecasts(g.getBusinessInvestment(), g, g.getBuildingManager().getTemplatesBySector(retail.key())))
+            most = Math.max(most, f);
+        if (!(most > 0)) play(g, audit, watch);
+        return retail.plan(g.getBusinessInvestment(), g);
+    }
+
     /** The buildings Retail owns, standing and on site. */
     static long retailBuildings(Game g) {
         long n = 0;
@@ -242,11 +257,13 @@ public class HungerCheck {
         double total = 0;
         for (double w : lifted.wanted()) total += w;
         double atTheFill = Sector.shareAtTheFill(people, people.staffablePostsByBand(), lifted.wanted(), total);
-        near("...and is the larger of the ordinary share and the share the fill staffs, recomputed from the same posts",
-                lifted.share, Math.max(plain.share, atTheFill), 1e-9);
+        // ...and since ASH3 (HG2) the share of the shop's JOB that staff would do (Sector.jobShareAtTheFill()): a store whose
+        // nameplate is many times the town's gap does all of it at a fraction of its posts.
+        near("...and is the largest of the ordinary share, the share the fill staffs and the share of the job that staff does,"
+                + " recomputed from the same posts", lifted.share, Math.max(plain.share, Math.max(atTheFill, retail.jobShareAtTheFill(conv, 1, atTheFill))), 1e-9);
         check("...and a planner's order of one passes the gate", retail.staffableCount(conv, 1) >= 1);
-        BusinessInvestment.Decision order = retail.plan(g.getBusinessInvestment(), g);
-        out.println("   plan: " + order.reason);
+        BusinessInvestment.Decision order = plannedOnceAsked(g, retail, otherAudit);
+        out.println("   plan (month " + g.getMonth() + "): " + order.reason);
         check("Retail's planner orders a shop (a template with coverage), and the staffing gate holds nothing back",
                 order.build && order.template != null && order.template.getCoverage() > 0 && order.heldForStaff == null,
                 order.template == null ? "no template" : order.template.getName() + " x" + order.quantity);
@@ -307,25 +324,30 @@ public class HungerCheck {
         check("premise: the diploma band is over-posted and the ordinary gate refuses the Convenience Store, the shops' gate alone passing it",
                 diplomaSpare < 0 && !plain.passes() && retail.staffing(trap.convenience).passes() && trap.months < HUNT_BOUND,
                 String.format("diploma spare %.2f, ordinary share %.3f, the %d-th month", diplomaSpare, plain.share, trap.months));
-        check("premise: the shelves leave the town short (more than HUNGER_YELLOW of it)", h.getHungerShortOfStock() >= CityNeeds.HUNGER_YELLOW,
-                String.valueOf(h.getHungerShortOfStock()));
-
-        int ordered = -1, stands = -1, stocked = -1, sold = -1, fed = -1;
+        // Since ASH3 (HG2) the gate passes the shop in the arrivals' first month, before the households have shopped, so the
+        // shelves leave the town short in the months the shop is built, not before the run starts: the premise is read there.
+        int ordered = -1, stands = -1, stocked = -1, sold = -1, fed = -1, short_ = -1;
+        double worst = 0;
         for (int i = 1; i <= PLAYED_BOUND; i++) {
             play(g, playedAudit, watch);
             if (ordered < 0 && retail.storeCoverageOnSite() > 0) ordered = i;
             if (stands < 0 && retail.getStoreCoverage() > 0) stands = i;
             if (stocked < 0 && retail.getStoreInventory() > 0) stocked = i;
             if (sold < 0 && retail.getLastMonthSales() > 0) sold = i;
-            if (fed < 0 && h.getHungerShortOfStock() < CityNeeds.HUNGER_YELLOW) fed = i;
+            if (sold < 0 && short_ < 0 && h.getHungerShortOfStock() >= CityNeeds.HUNGER_YELLOW) short_ = i;
+            worst = Math.max(worst, sold < 0 ? h.getHungerShortOfStock() : 0);
+            if (fed < 0 && sold > 0 && h.getHungerShortOfStock() < CityNeeds.HUNGER_YELLOW) fed = i;
         }
-        out.printf("   from the trapped month %d (%d played to it): a shop ordered in month +%d, standing +%d, stocked +%d, sold +%d, shelves no longer short +%d%n",
-                g.getMonth() - PLAYED_BOUND, trap.months, ordered, stands, stocked, sold, fed);
+        out.printf("   from the trapped month %d (%d played to it): a shop ordered in month +%d, standing +%d, stocked +%d, sold +%d,"
+                        + " the shelves short from +%d (at worst %.3f), no longer short once it sells +%d%n",
+                g.getMonth() - PLAYED_BOUND, trap.months, ordered, stands, stocked, sold, short_, worst, fed);
+        check("premise: until a shop sells, the shelves leave the town short (more than HUNGER_YELLOW of it)", short_ > 0,
+                String.format("at worst %.3f", worst));
         check("Retail ordered a shop within " + PLAYED_BOUND + " months", ordered > 0);
         check("a Retail shop stands within " + PLAYED_BOUND + " months (coverage above nothing)", stands > 0 && retail.getStoreCoverage() > 0, "month +" + stands);
         check("the shelf holds stock within " + PLAYED_BOUND + " months", stocked > 0, "month +" + stocked);
         check("baskets are sold within " + PLAYED_BOUND + " months", sold > 0, "month +" + sold);
-        check("the households short of stock fall under HUNGER_YELLOW within " + PLAYED_BOUND + " months", fed > 0, "month +" + fed);
+        check("the households short of stock fall under HUNGER_YELLOW, a shop selling, within " + PLAYED_BOUND + " months", fed > 0, "month +" + fed);
         check("...and are still under it at the bound", h.getHungerShortOfStock() < CityNeeds.HUNGER_YELLOW, String.valueOf(h.getHungerShortOfStock()));
         check("once the shop stands the town no longer goes short of shops", !retail.townGoesShort());
         played = trap;
@@ -340,7 +362,14 @@ public class HungerCheck {
         Game g = trap.game;
         Retail retail = trap.retail;
         HouseholdBalance h = g.getHouseholdBalance();
-        check("fixture: no shop stands and the shelf is empty", retail.getStoreCoverage() == 0 && retail.getStoreInventory() == 0);
+        // Since ASH3 (HG2) the trapped town's shop is ordered in its first months, so the empty shelf's red hunger is the months
+        // the shop is built: the town is played on to the first month it is red from the shelf, no shop selling yet.
+        for (int i = 0; i < PLAYED_BOUND && retail.getLastMonthSales() == 0
+                && !(h.getHungerRate() >= CityNeeds.HUNGER_RED && h.getHungerShortOfStock() >= h.getHungerPricedOut()); i++)
+            play(g, otherAudit, watch);
+        out.printf("   month %d (%d played to the trap): a shop on site or standing %d, its shelf %d, sold %d%n", g.getMonth(), trap.months,
+                retailBuildings(g), retail.getStoreInventory(), (long) retail.getLastMonthSales());
+        check("fixture: no shop sells yet and the shelf is empty", retail.getLastMonthSales() == 0 && retail.getStoreInventory() == 0);
         check("premise: the town goes hungry at the red line, from the empty shelf (more of it short of stock than priced out)",
                 h.getHungerRate() >= CityNeeds.HUNGER_RED && h.getHungerShortOfStock() >= h.getHungerPricedOut(),
                 String.format("hunger %.3f, short of stock %.3f, priced out %.3f", h.getHungerRate(), h.getHungerShortOfStock(), h.getHungerPricedOut()));
@@ -631,8 +660,9 @@ public class HungerCheck {
 
     /* ============================ 5. the gap ============================ */
 
-    /** The coverage of the harness's corner stall: a Convenience Store's posts on a smaller floor, so the trapped town's gap takes several. */
-    static final int STALL_COVERAGE = 20;
+    /** The coverage of the harness's corner stall: a Convenience Store's posts on a smaller floor, so the trapped town's gap takes several
+     *  (6 since ASH3: the trap springs in the arrivals' first month now, at a gap of about fifteen baskets, where it took 20 of a later town's). */
+    static final int STALL_COVERAGE = 6;
 
     /** A Convenience Store's posts, costs and ground, serving STALL_COVERAGE baskets: not in the catalogue, asked of the gate by hand. */
     static BuildingsTemplate stall(BuildingsTemplate conv) {
@@ -681,7 +711,8 @@ public class HungerCheck {
             check("premise: the city's fill would staff " + n + " stalls at a larger share than the ordinary reading", atTheFill > plain.share + 1e-9,
                     String.format("%.4f against %.4f", atTheFill, plain.share));
             if (within)
-                near("an order of " + n + " stalls, within the gap, is read at the larger of the two", read.share, Math.max(plain.share, atTheFill), 1e-9);
+                near("an order of " + n + " stalls, within the gap, is read at the largest of the two and the share of the job the fill's staff does (ASH3)",
+                        read.share, Math.max(plain.share, Math.max(atTheFill, retail.jobShareAtTheFill(stall, n, atTheFill))), 1e-9);
             else
                 near("an order of " + n + " stalls, past the gap, is read the ordinary way, whole (REV-HG1)", read.share, plain.share, 1e-12);
         }
@@ -689,8 +720,8 @@ public class HungerCheck {
         // the planner's order
         check("a count of three Convenience Stores is cut to the one that closes the gap", retail.staffableCount(conv, 3) <= 1,
                 retail.staffableCount(conv, 3) + " of them");
-        BusinessInvestment.Decision order = retail.plan(g.getBusinessInvestment(), g);
-        out.println("   plan: " + order.reason + (order.template == null ? "" : ", " + order.template.getName() + " x" + order.quantity));
+        BusinessInvestment.Decision order = plannedOnceAsked(g, retail, otherAudit);
+        out.println("   plan (month " + g.getMonth() + "): " + order.reason + (order.template == null ? "" : ", " + order.template.getName() + " x" + order.quantity));
         check("Retail's planner orders a shop, no more of it than close the gap",
                 order.build && order.template != null && order.quantity >= 1 && order.quantity <= asked.unitsAtTheFill(order.template),
                 order.template == null ? "no template" : order.template.getName() + " x" + order.quantity);

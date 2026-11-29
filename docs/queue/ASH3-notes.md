@@ -1,0 +1,148 @@
+# ASH3 - four small mends from Ashbourne, and the founding year's hunger (HG2)
+
+Brief: docs/queue/ASH3.md (Jerus's Ashbourne findings 13, 15, 10 and 6, and HG2). Builder: ASH3 (Opus), with two Sonnet
+slices (parts 1 and 2). Cut from origin/main b6fc346b9 (0.9.222). Ashbourne itself was never opened: every condition is
+caused on a scratch fixture of the batch's own (AshbourneMendsCheck).
+
+★ marks a design call of mine; each says what I recommend and why.
+
+## 1. The buyback shows the bank's loss (finding 13)
+
+- **Found.** The bank carries city paper at amortised cost; a buyback or a holdings-dial trade books the whole unearned
+  discount on the bank's capital at once, and neither card said so.
+- **Changed.**
+  - `Bank.paperSaleGain(price, face, unearned)` is the gain `sellPaperBack` books (byte-identical, now one function), and
+    `Bank.ratioAfterPaperSale` / `ratioAfterPaperTrade` the bank's `bindingRatio()` (the figure the Bank tab's gauge prints)
+    as it would stand after the trade: equity plus the gain, over the weighted book less the paper's own weight
+    (`Bank.cityPaperWeight`, which `Game.refreshBank` now weighs with too, in the same multiplication order).
+  - `Game.bankBuybackGain` / `bankRatioAfterBuyback` on the buyback's quote; the buyback card (FinancesScreen, "WHAT THIS
+    BUYBACK WOULD BOOK") says the bank's part, its gain or loss and its ratio from-to, only when the bank holds some.
+  - The dial: `Game.openMarketOperation`'s deciding part is now the pure `holdingsPlan(ranOff)` (a `HoldingsPlan` record)
+    and openMarketOperation executes it (the trades still book the unearned `Debt.pass()` returns, so nothing moved);
+    `bankGainOnHoldingsMove` / `bankRatioAfterHoldingsMove` read it; PolicyScreen.holdingsCard (and so the Central Bank
+    tab) says the bank's part of the next move when there is one. When the central bank SELLS to the bank the model books
+    a gain or loss too (face less the central bank's unearned, against the price), so the line says that.
+- **Stays.** Held-to-maturity accounting: the card is the warning, not a new accounting.
+- ★ The ratio quoted is the per-paper figure the press's refresh lands on; between a sale and the next press the Bank tab
+  shows the pro-rata book, which differs in the fourth decimal in the fixture. Recommend leaving it: the press is when the
+  tab is read.
+
+## 2. A licence wait counts as demand for its school (finding 15)
+
+- **Found.** `CityNeeds.hires()` counted only posts, so Business Services' "Holding: 39 more engineering licences" put no
+  demand on the school that grants them (the Institute of Technology quoted 0.0).
+- **Changed.** `BusinessServices.licencesShort(game, licence)` (lifted out of `plan()`, whose behaviour is unchanged) is the
+  nearest practice's licence shortfall; `CityNeeds.hires()`' professional branch reads `max(vacant, licencesShort)`: max,
+  not sum, because the shortfall counts the licences of practices already on site, whose posts are already in the vacancy.
+- **Held figures.** `hires()` is not cached; it reads the held `PopulationManager.getJobVacancy()`, whose stamp
+  (`vacancyInputs()`) already carries `licensed[]`, so no raise was added. Section 2 proves it: the held vacancy against the
+  bare after a licence write; with the `licensed` line removed from `vacancyInputs()` three assertions went red
+  ("...the held wait is the bare wait, to the bit FAIL 19.411016 against 39.000000"), and the line was put back.
+- ★ One office's wait (39) is under a first Institute's threshold (FIRST_SCHOOL_SHARE x 520 seats = 156), so NEEDS YOU
+  lists no row for it alone: the need is quoted, and the row appears when the waits and posts together reach a school's
+  worth. Recommend keeping the threshold: no town founds a faculty for 39 graduates; several waiting practices, or the
+  posts with them, list it.
+
+## 3. The rollover nets against the operating balance (finding 10)
+
+- **Found.** `Game.rolloverPlan()` netted maturities against `surplusOverLastYear()`, the budget balance with the city's
+  capital spending in it: Ashbourne's Cr 22.1M substation made the year -Cr 22M and the rollover re-borrowed what an
+  operating surplus of Cr 170-360k a month could have netted.
+- **Changed.** A saved monthly series, HistorySave "cityCapital" (`NationalAccounts.getCapitalSpending()`, written beside
+  debtExchange, scaled at a redenomination, padded NaN for old saves so they read as before);
+  `Game.operatingSurplusOverLastYear()` is the surplus with the year's capital spending added back; `rolloverPlan()` nets
+  against it. The fund's pay-in keeps the whole surplus. The rollover card says "operating surplus, what the city built
+  left out"; Rollover's javadoc says the same.
+- **Restated checks.** TreasuryCheck's roads section (a deficit year nets nothing) is now caused by operations (every tax
+  rate zeroed) and asserts the real effect too: the rollover's year reads above the budget's by the capital spent;
+  TreasuryCheck and CentralBankCheck read `operatingSurplusOverLastYear()` where they restate the netting.
+- **Reality.** IMF GFSM 2014: the net operating balance is revenue less expense; net lending/borrowing is the net operating
+  balance less the net acquisition of nonfinancial assets, so a government with an operating surplus that builds is a net
+  borrower by its building, which it finances apart (the golden rule's reading). Sources: IMF, "About Government Finance
+  Statistics" (https://www.imf.org/external/pubs/ft/gfs/manual/aboutgfs.htm); ABS, "The GFS framework, part B"
+  (https://www.abs.gov.au/statistics/detailed-methodology-information/concepts-sources-methods/australian-system-government-finance-statistics-concepts-sources-and-methods/2015/4-gfs-framework/part-b-analytical-objectives-gfs-framework).
+
+## 4. Retail weighs every format, and a short shelf prices its shortage (finding 6)
+
+- **Found.**
+  - Each format was weighed only if its OWN forecast (its own lead and horizon) was short. A growing town with busy
+    builders reads the Small Grocery Store's longer wait as short and the Convenience Store's shorter one as covered, so
+    the Convenience Store was never looked at (Ashbourne m195-196: the Grocery held at 61% staffable, the store with no
+    college post skipped).
+  - The test was `forecast > supply x 1.05`: a dead band of TARGET_HEADROOM (5%) of hunger, against the dial's own
+    sentence ("Below this much spare capacity, start building") and the screen's "builds to 5% spare". Finding 6's 5.7%
+    sat in it.
+  - A shelf under its floor caught up FLOOR_CATCH_UP of the gap whatever the shortage, so while costs rose the price
+    stayed pinned at the floor (finding 6's shelfPrice = shelfFloor throughout).
+- **Changed.**
+  - `Retail.forecasts()` and `plannedSupply()` (the plan's own figures, public); one shortage (`Retail.shortOf`: supply
+    under the forecast plus TARGET_HEADROOM) and, if any format is short, every format is weighed by its score; the
+    order is sized to the forecast plus the headroom.
+  - `repriceShelf`: under the floor, a short shelf (clearing target above the floor) moves to the larger of the catch-up
+    and the sticky move toward its target; nothing short, the catch-up exactly as before.
+- **Reality.** Grocers ration a shortage by stockouts first and reprice over months, not at once: Cavallo & Kryvtsov,
+  "What Can Stockouts Tell Us About Inflation?" (NBER w29209, https://www.nber.org/papers/w29209) - stockouts are a
+  leading signal of price rises and the price effect lasts months; Cavallo, Cavallo & Rigobon, "Prices and Supply
+  Disruptions during Natural Disasters" (NBER w19474, https://www.nber.org/papers/w19474) - availability fell at once and
+  persistently while prices moved little ("fear of customer anger"). So CLEAR_SPEED (1/6 of the log gap a month) stays:
+  the shelf now leaves the floor at the first short reprice (1.044 of the floor in section 4b) and climbs over months.
+
+## 5. The founding year goes hungry (HG2)
+
+- **Traced** (a helper's month-by-month driver, target/scratch Hg2Trace): the default town has 0 people, 12 arrive in
+  month 1, and Retail's gate refused the Convenience Store until month 11: the fill's share of its 5 posts was .20-.65,
+  under MIN_STAFFABLE_TO_ORDER (.80), while the town's gap was 12-150 baskets against the store's 480. Ordered m12, open
+  m13, first sale m14 (HG1's 15-17).
+- **The cause.** HG1's lift read a shop the town goes without by the share of its POSTS the fill staffs; a store whose
+  nameplate is many times the town's need does all of the job at a fraction of its posts.
+- **Changed.** `Sector.jobShareAtTheFill` (a hook, the share itself for every other sector) and Retail's override: the
+  share at the fill scaled by the nameplate over the job it would do, `min(gap, nameplate)`, never more than 1. Staffed
+  at .20 of its posts, a 480-basket store serving a 12-basket gap does all of it.
+- **Since.** Ordered m03 (share 1.00); the bank's project room held it m03-m04 (CBK3's capital rule, kept; the investor's
+  hold message no longer says "Infinity%"); on site m05, open m06, first sale m07; short of stock under HUNGER_YELLOW
+  from m08 (AshbourneMendsCheck section 5: FOUNDED_FED_BOUND 10; main's town 15). Priced-out hunger of 12-17% remains:
+  HG1's poverty, not this batch's.
+- ★ The first stock comes the month after the opening (the shop's first purchase follows its first month's sales): a
+  one-month lag left alone; recommend a later batch give a new shop an opening stock if Jerus wants the first month fed.
+- **Reality.** A frontier settlement's general store was often its first business and opened within weeks: Seattle's
+  first store, at Alki Point, recorded its first sale on 28 November 1851, fifteen days after the Denny party landed
+  (Washington Secretary of State, "Seattle's first retail store sat on Alki Point",
+  https://blogs.sos.wa.gov/fromourcorner/?p=23991; Legends of America, "Old-Fashioned Country Stores",
+  https://www.legendsofamerica.com/ah-countrystores/). The model's seven months to a first sale, with a town's
+  construction and a bank's credit in it, is long against that but inside a first year; FOUNDED_FED_BOUND 10 bounds it.
+
+## The harness
+
+AshbourneMendsCheck, registered last in AllChecks; about 20 s.
+
+1. The buyback and the holdings dial: the quoted gain equals price - (face - unearned) and the trade books it to the
+   cent, its ratio lands on the quote; BOTH SIDES (fair over carry quotes a gain); the dial's quote against what
+   openMarketOperation books; no move, no line.
+2. The licence wait: the school's need is the wait (39, main 0); BOTH SIDES (38 licences: 1; 39: 0); the held vacancy
+   against the bare after a licence write.
+3. The rollover: a town taxed to an operating surplus, a 3-month note, roads costing more than the year: the budget's
+   year -1,745k, its capital 2,441k, the operating year 696k; nets 285k where the budget's reading nets 0; the press
+   nets the plan; the operating year comes back from a save.
+4. Retail: shortOf both sides at TARGET_HEADROOM; on the newGame() town (it grows past its first shops in its fourth
+   year), 10 months with only the longer wait short, 7 with a staffable Convenience Store, each ordered; 7 orders of a
+   format whose own forecast was covered (none possible on main) and 6 inside the headroom (none on main); the planner
+   reads the shops ahead exactly when nothing is short. The shelf: short, it leaves the floor at the first reprice and
+   stays above; slack, the catch-up exactly.
+5. The founding: the default town goes hungry, the gate passes its store at month 3 on the job share while 49 posts
+   outrun 12 people, fed after month 8 (bound 10); jobShareAtTheFill on both sides.
+6. The money audit: every month played exact (146 months, worst 0.000 of the tolerance).
+
+## Checks
+
+(filled at the end)
+
+## For the manual
+
+- The buyback card and the holdings card say what the commercial bank books on the paper it gives up and its capital
+  ratio after.
+- A practice waiting on licences counts as demand for the school that grants them.
+- The rollover nets against last year's OPERATING surplus: what the city built is left out.
+- The shops build to keep TARGET_HEADROOM (5%) spare, weigh every format when any is short, and a short shelf's price
+  climbs above its floor.
+- A new town's first shop is ordered in its first months: a store that serves the whole town's need is staffed enough
+  at a fraction of its posts.
