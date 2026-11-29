@@ -1,0 +1,86 @@
+# FrameCheck.java - 436 lines · 9 methods · 6 constants · harnesses
+
+`ham/citybuildersim/FrameCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+
+> The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
+> the number keys and the zoom do what UX2 says (ui/Frame).
+> 
+> WHY (UX2, 2026-11-29). Jerus, 2026-11-27: "having the map as the main focus and then just clicking stuff to go deeper
+> while the map still visible in the background". The frame is the window's own layout, and every page now opens
+> through it: a frame that loses the map under a page, moves a page off today's width, or leaves Esc to the menu while a
+> page is up breaks every page at once, and no harness that holds one page still (UiSteadyCheck, KeptCheck) presses
+> Back, Esc or a number key.
+> 
+> WHAT THIS HAS TO PROVE, on the playtest's young town in the real window at 1920x1080 (ui.FrameBench):
+> 
+>   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
+>      gutter, the map's key folded, and Esc the menu's.
+> 
+>   2. THE STRIP. One band of Palette.HEADER px: six figures - treasury, population, GDP, inflation, out of work, the
+>      rate - each with its click and its tooltip and inside the band, then building, the rating, the inbox and Menu.
+>      The rail is its buttons alone (no minimap, no Menu), nothing stands at the window's right edge, Menu opens the
+>      game menu, and the building chip opens and folds the construction panel.
+> 
+>   3. A RAIL BUTTON OPENS ITS PAGE WIDE, at today's width: from the rail's edge to the gutter, under the strip, over
+>      the dimmed map, its path line on top; a month keeps it there; the same button again puts it away.
+> 
+>   4. THE MAP KEEPS ITS PLACE AND ZOOM across a page opened and closed, and across a month.
+> 
+>   5. THE PATH LINE. Finances > The position > Debt service is three crumbs; the middle crumb lands on its level with
+>      the scroll the page had there; Back steps up a level, and at the top closes onto the map.
+> 
+>   6. ESC. A wide page with no narrow form folds onto the map; on the map Esc is the menu's; the land office's map
+>      head (Expand) goes back to the office, whose hero takes the canvas, and the next page puts it back on the ground.
+> 
+>   7. THE KEYS. 1 to 9 and 0 press the first ten rail buttons, the same number again closes; Space runs and pauses.
+> 
+>   8. THE PANEL, on a fixture page given a narrow form (no page has one in UX2): it opens in the panel, PANEL_WIDTH
+>      wide beside the rail with the map undimmed; Wide lays it wide, Esc folds it back; Esc steps a deeper level up,
+>      and at the top closes onto the map.
+> 
+>   9. THE ZOOM AND THE KEY, at the gutter's foot: in and out move the view and come back, the key's door opens and
+>      folds the key; the zoom goes on the game menu and in cinematic mode, and comes back after.
+> 
+>  10. THE STRIP AT THE LAPTOP'S WINDOW, 1536 x 864 (1920 x 1080 at Windows' 125%, Jerus's own): its parts fit the
+>      window, the right block ending at its edge; and a month leaves Menu where it was,
+>      so a click measured on it still lands on it (the replay's Follow measures the strip once and replays clicks).
+> 
+>  11. AN UNCHANGED REDRAW HOLDS THE FRAME STILL on pages that hold a fixed head over their scroller (Government,
+>      Finances, a sector's list, Services): the ground and the sheet stay to half a pixel (UiSteadyCheck holds every
+>      node of every page; this names the frame's own layers when they move).
+
+**Uses:** [FrameBench](FrameBench.md) (24), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1)
+
+## Constants
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 75 | `FrameCheck.PX` | `1.5` | Two layout positions or sizes are the same to this (px): a layout's rounding. |
+| 78 | `FrameCheck.SCROLL_PX` | `3` | The scroll a crumb brings back is the page's to this (px). |
+| 81 | `FrameCheck.SCROLLED` | `240` | How far down a level's page is scrolled before it is left (px). |
+| 84 | `FrameCheck.LAPTOP_W` | `1536, LAPTOP_H = 864` | The laptop's window, in the toolkit's pixels: 1920 x 1080 at Windows' 125% scale. |
+| 87 | `FrameCheck.STRIP_PAD` | `14` | The strip's padding at its ends (UserInterface's header: 12 px), with a pixel's rounding: how far from the window's edge its right block ends. |
+| 90 | `FrameCheck.STILL_PX` | `0.5` | How far a node may move on an unchanged redraw (px): UiSteadyCheck's half a pixel. |
+
+## Fields (state)
+
+| line | field | says |
+|---:|---|---|
+| 61 | `static int fails` |  |
+| 62 | `static PrintStream out` |  |
+
+## Methods, in file order
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 59 | 378 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
+| 64 | 4 | `static void check(String label, boolean ok)` |  |
+| 69 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 92 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 109 | 9 | `static void month(FrameBench b) throws Exception` | A month played, its report to the console kept out of the check's. |
+| 120 | 5 | `static boolean within(double[] a, double[] b, double by)` | Two boxes the same to this much (px) in each of their four numbers. |
+| 126 | 1 | `static boolean near(double a, double b, double by)` |  |
+| 128 | 3 | `static String box(double[] b)` |  |
+| 132 | 5 | `static boolean same(double[] a, double[] b)` |  |
+| 138 | 298 | `static void run() throws Exception` |  |
+

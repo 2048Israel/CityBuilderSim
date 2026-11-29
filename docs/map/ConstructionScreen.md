@@ -37,7 +37,7 @@
 
 **Uses:** [Palette](Palette.md) (194), [Kept](Kept.md) (166), [Game](Game.md) (32), [ConstructionControl](ConstructionControl.md) (19), [BuildingManager](BuildingManager.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (7), [BuildingsStacks](BuildingsStacks.md) (4), [LandManager](LandManager.md) (4), [UserInterface](UserInterface.md) (3), [BuildersShort](BuildersShort.md) (2), [Sectors](Sectors.md) (2), [SafetyType](SafetyType.md) (2), [BuildScreen](BuildScreen.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [EducationType](EducationType.md) (1), [CareType](CareType.md) (1), [Sector](Sector.md) (1)
 
-**Used by (2):** [KeptBench](KeptBench.md), [UserInterface](UserInterface.md)
+**Used by (3):** [Frame](Frame.md), [KeptBench](KeptBench.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
