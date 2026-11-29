@@ -44,3 +44,26 @@ Coordinate the shared bond sections with CBK2 and any held AP6 figures: a
 new writer raises them. Money, saves and default behaviour need a stranger's
 review and a final-model ensemble. This row does not authorize changes to
 the window's collateral/desk rules or a capital subsidy to hide losses.
+
+## The desk's path too, and why it moved up (ASH2, 2026-11-29)
+
+ASH2's ensemble (the smoothed rate rule, against 0.9.222) put AUTO2's bank
+failures at 108 against main's 58. ASH2's notes at 8d1b72b4d cause every extra
+failure from the runs and two replays matched to the box. All of them fall on a
+falling rate (AUTO2 66 against main's 16; all other failures 42 against 42), and
+loan defaults, deposit flight and the window are ruled out. The channel is this
+row's: the bank's book carries city paper at face at most, so any premium it
+pays is a loss to equity in the month it buys. The smoothed rule's slow way
+down keeps the premium open for months, along two paths:
+
+- the auction: a line reopened from the peak at 1.8-2.5x face
+  (`Game.restrikeBankDiscount`), the path named above;
+- the desk: households, firms and the world selling paper to the bank while its
+  yield is under the lagging deposit rate (`Bank.takePaperOntoTheBook`, under
+  `buyPaperFromHouseholds`, `buyPaperFromFirms` and `buyPaperFromWorld`). This
+  path carried ZERO_HOT seed 4's -80.6M.
+
+Carry and amortize the premium on both paths, and cause each on a fixture of
+its own. On ASH2's path the floor is a doubling of the default city's bank
+failures, which players see, so this row now stands right after ASH2 and ASH3,
+ahead of RES4 (the orchestrator's call, 2026-11-29).
