@@ -9,9 +9,20 @@ The mockups are drawn in the game's own look over a real picture of the map at 1
 (`docs/studies/ux1/`, mockup 1), with the top strip as UX2 builds it. The white labels belong to the mockup, not
 the interface.
 
+## Jerus's pick: the ticket for quick borrowing (2026-11-29, desk chat about 19:00)
+
+"i love ticket.png image for its wuick borrow".
+- **Both get built, at two depths:**
+  - the console's Borrow opens **B, the ticket**: the amount and presets, the kind as icons, the term, the quote and
+    the button;
+  - the ticket's "the whole page" link and Finances open **A ★**, the full screen.
+- **One quote and one issue behind both.** The ticket's "years of tax" line reads debt to GDP too.
+- UX14's console takes the ticket's `.console` shape.
+- The brief, `docs/queue/UX15.md`, has it in full.
+
 ## The orchestrator's reading of Jerus's UX14 pick (2026-11-29)
 
-Jerus has not picked among these yet, so A ★ stands. For UX14 he asked for debt to GDP in place of years of
+For UX14 he asked for debt to GDP in place of years of
 revenue ("debt id rather know debt to gdp ratio"). By the same wish, the quote's "years of tax" line (the debt
 before -> after, 0.14 below) reads **debt to GDP before -> after**, through the same getter as UX14's, so the two
 doors say the same thing. This is the orchestrator's reading, and he may overturn it. The brief,
