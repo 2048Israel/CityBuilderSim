@@ -707,7 +707,10 @@ public class HouseholdBalance {
         double typed=rentBills.applyAsDouble(c);
         return Double.isFinite(typed)?Math.max(0,typed):pooled*Math.max(0,rentShares.applyAsDouble(c));
     }
-    public record HousingResources(double count,double budget) { }
+    /** The households a cell holds in the staged census, the housing budget of each, and (HO1) how many of those households own their home: the projected owners() x the projected households. */
+    public record HousingResources(double count,double budget,double owners) {
+        public HousingResources(double count,double budget) { this(count,budget,0); }
+    }
     /** An incoming worker starts without the city's existing household debts; all recurring fees and food still have a payer. */
     public double incomingHousingBudget(Household c,double netWage,HouseholdAccounts accounts,double foodPrice) {
         return incomingHousingBudget(c,netWage,accounts,foodPrice,spendFactor);
@@ -781,7 +784,7 @@ public class HouseholdBalance {
             // The existing student facility funds housing shortfalls too, while open.
             // It is settled as treasury lending in the normal household strike.
             if(c instanceof StudentHousehold)budget+=Math.max(0,cells[i].planningRoom());
-            result.put(c.key(),new HousingResources(fresh[i],budget));
+            result.put(c.key(),new HousingResources(fresh[i],budget,c.owners()*c.households()));
         }
         return result;
     }
@@ -804,6 +807,13 @@ public class HouseholdBalance {
         projected.graduating=graduating;
         projected.studentLoanRate=studentLoanRate;
         for(int i=0;i<cells.length;i++)projected.cells[i].dependants=cells[i].dependants;
+        // The owners' homes (HO1) are not in the cell save array: deep copies, so the projected flows move owners as the live ones will.
+        for(Household c:cells){
+            Household p=projected.cellByKey(c.key());
+            if(p==null)throw new IllegalStateException("Cannot project housing census stocks");
+            p.homes.clear();
+            for(java.util.Map.Entry<Household.HomeKey,Household.HomePosition> e:c.homes.entrySet())p.homes.put(e.getKey(),e.getValue().copy());
+        }
         // Counterparties and receipts deliberately stay detached: this is a quote,
         // not a tax payment, security trade, inheritance booking or a cash settlement.
         Plan plan=projected.planFlows(families,false);
@@ -1942,6 +1952,10 @@ public class HouseholdBalance {
         default double bankruptPosition(Household c) { return get(c); }
         default int custodyKind() { return 0; } // 1 USD, 2 cars, 3 city paper
         default int bondId() { return -1; }
+        /** The kind of home this stock is one field of (HO1), or null for any other stock; a home goes with its people and is never an estate's to hand on. */
+        default Household.HomeKey homeKey() { return null; }
+        /** Which Household.HomePosition field, 0 to FIELDS - 1, or -1 for a stock that is not a home. */
+        default int homeField() { return -1; }
     }
 
     /**
@@ -2100,7 +2114,39 @@ public class HouseholdBalance {
             public boolean notAChildsToClaim() { return true; }
         });
         bondStockIds = order;
+        /*
+         * ...AND THE HOMES (HO1), AT THE END: the named slots and followThePeople()'s fixed offsets above do not move.
+         * One stock for each field of each kind of home any cell holds, in HomeKey order. A home is never taxed as a
+         * security is (the principal residence: securityCompany() stays -1, so Deemed takes nothing), an orphan never
+         * claims one, and an estate does not hand one on: carryTheFlows() books it to the estate capture instead.
+         */
+        java.util.TreeSet<Household.HomeKey> kinds = new java.util.TreeSet<>();
+        for (Household c : cells) kinds.addAll(c.homes.keySet());
+        for (Household.HomeKey key : kinds) for (int f = 0; f < Household.HomePosition.FIELDS; f++) stocks.add(homeStock(key, f));
         return stocks;
+    }
+
+    /** One field of one kind of home, per household of the cell: set creates the position and drops it again when it is empty. */
+    private static Stock homeStock(Household.HomeKey key, int field) {
+        return new Stock() {
+            public double get(Household c) {
+                Household.HomePosition p = c.homes.get(key);
+                return p == null ? 0 : p.field(field);
+            }
+            public void set(Household c, double v) {
+                Household.HomePosition p = c.homes.get(key);
+                if (p == null) {
+                    if (v == 0) return;
+                    p = new Household.HomePosition();
+                    c.homes.put(key, p);
+                }
+                p.field(field, v);
+                if (p.isEmpty()) c.homes.remove(key);
+            }
+            public boolean notAChildsToClaim() { return true; }
+            public Household.HomeKey homeKey() { return key; }
+            public int homeField() { return field; }
+        };
     }
 
     /** One existing row/city routing calculation shared by every component of each security. */
@@ -2241,6 +2287,11 @@ public class HouseholdBalance {
             else left[k] = flowLeft[k] + moveStock(st, fresh, k == loanSlot ? beforeLoans : before, k == 0 ? buffer : null);
         }
         left[0] -= poolTax;
+        // The homes that left the city (HO1) - leavers', bankrupt leavers' and what no cell claimed - are final now: the home market takes them as outbound.
+        if (!quote) for (int k = 0; k < stocks.size(); k++) {
+            Stock st = stocks.get(k);
+            if (st.homeKey() != null && left[k] != 0) captureOutboundHome(st.homeKey(), st.homeField(), left[k]);
+        }
         securityRoute.move(fresh, beforeShares);
         if (ownersLeave) {
             double keep = before[ownerIndex] / fresh[ownerIndex];
@@ -2308,7 +2359,7 @@ public class HouseholdBalance {
             if (fresh[i] <= 0) cells[i].clearAll();
         }
         // Clear only cells with no remaining owner; positive fractions retain their positions.
-        foldEmptyCells(stocks);
+        foldEmptyCells(stocks, quote);
     }
 
     /* =====================================================================
@@ -2339,9 +2390,9 @@ public class HouseholdBalance {
      *
      * @return how many cells held something to fold
      */
-    int foldEmptyCells() { return foldEmptyCells(stocks(null)); }
+    int foldEmptyCells() { return foldEmptyCells(stocks(null), false); }
 
-    private int foldEmptyCells(java.util.List<Stock> stocks) {
+    private int foldEmptyCells(java.util.List<Stock> stocks, boolean quote) {
         lastCellsFolded = 0;
         boolean anyLive = false;
         for (Household d : cells) if (!d.isEmpty()) { anyLive = true; break; }
@@ -2363,6 +2414,8 @@ public class HouseholdBalance {
                 s.set(c, 0);
                 if (amount == 0) continue;
                 held = true;
+                // A home is never spread over the other cells' owners (HO1): an ownerless cell's go out, to the home market (live only).
+                if (s.homeKey() != null) { if (!quote) captureOutboundHome(s.homeKey(), s.homeField(), amount); continue; }
                 if (!spread(s, amount, c.stockGroup())) spread(s, amount, -1);
             }
             if (held) lastCellsFolded++;
@@ -2921,8 +2974,12 @@ public class HouseholdBalance {
                 e[0] += saved - repaid - d.cashTax;
                 left[1] += owed - repaid;
                 left[loanSlot] += from.studentDebt * m.out;
-                for (int s = 2; s < k; s++) if (s != loanSlot && !stocks.get(s).borrowerStatus())
-                    e[s] += d.stock(stocks.get(s), from, m.out);
+                for (int s = 2; s < k; s++) {
+                    Stock st = stocks.get(s);
+                    // A home is not handed to the heirs in kind (HO1): the estate's capture books it, live only, for the home market to sell.
+                    if (st.homeKey() != null) { if (!quote) captureEstateHome(from.key(), st, st.get(from) * m.out); continue; }
+                    if (s != loanSlot && !st.borrowerStatus()) e[s] += d.stock(st, from, m.out);
+                }
             }
         }
         for (Move m : plan.moves) if (!m.bankrupt) b[m.from] -= m.out;
@@ -2956,6 +3013,13 @@ public class HouseholdBalance {
      * with the leavers.
      */
     private void passOn(double[] e, PayTier tier, AdultStage heirs, double[] b, java.util.List<Stock> stocks, double[] left, boolean quote) {
+        // ...counted as passed only when an heir had it: with none, it went out with the rest (LeftWith).
+        if (heirsTake(e, tier, heirs, b, stocks)) { lastEstatePassed += e[0]; return; }
+        passToCustody(e, stocks, quote);
+    }
+
+    /** passOn()'s heirs: the estate's stocks, in kind, onto the pass's households by grown-ups; false when no pass has one. */
+    private boolean heirsTake(double[] e, PayTier tier, AdultStage heirs, double[] b, java.util.List<Stock> stocks) {
         for (int pass = heirs == null ? 1 : 0; pass < 3; pass++) {
             double weight = 0;
             for (int i = 0; i < cells.length; i++) {
@@ -2972,10 +3036,13 @@ public class HouseholdBalance {
                     st.set(c, st.get(c) + e[s] * share);
                 }
             }
-            // ...counted as passed only when an heir had it: with none, it went out with the rest (LeftWith).
-            lastEstatePassed += e[0];
-            return;
+            return true;
         }
+        return false;
+    }
+
+    /** passOn()'s last resort: with no heir at all the estate goes to the custody owner, in kind. */
+    private void passToCustody(double[] e, java.util.List<Stock> stocks, boolean quote) {
         // A quote excludes the same no-heir property from household resources without booking its treasury transfer.
         if(quote)return;
         if (custody == null) throw new IllegalStateException("No receiving owner for an unclaimed estate");
@@ -6633,6 +6700,8 @@ public class HouseholdBalance {
 
     public void reset() {
         for (Household c : cells) c.clearAll();
+        homesToEstate.clear();
+        homesOutbound.clear();
         // A new city has no owner families yet (BO1); the line stays on or off as Game set it.
         java.util.Arrays.fill(ownerFloorMonths, -1);
         java.util.Arrays.fill(lastSharesTakenAway, 0);
@@ -6722,7 +6791,237 @@ public class HouseholdBalance {
         // baskets they bought are not.
         satiationPrice *= scale;
         lastFoodAssistancePaid *= scale;
+        // The homes' totals still waiting for the market are money too (HO1): cost, mortgage and arrears; the homes and the homes behind are counts.
+        for (java.util.TreeMap<Household.HomeKey, Household.HomePosition> m : homesToEstate.values()) for (Household.HomePosition p : m.values()) scaleHomeMoney(p, scale);
+        for (Household.HomePosition p : homesOutbound.values()) scaleHomeMoney(p, scale);
         forEach(c -> c.redenominate(scale));
+    }
+
+    private static void scaleHomeMoney(Household.HomePosition p, double scale) {
+        p.basis *= scale;  p.balance *= scale;  p.rateWeight *= scale;  p.monthsWeight *= scale;
+        p.owedLoan *= scale;  p.owedFee *= scale;  p.owedTax *= scale;  p.owedCost *= scale;
+    }
+
+    /* =====================================================================
+       HOMES OWNED (HO1)
+
+       A cell's owners hold their homes as POSITIONS, by kind (Household.HomeKey): the homes, what they cost, the
+       mortgage and its weights, and the arrears, each PER HOUSEHOLD of the cell like every other figure here. No home
+       and no mortgage has an identity. Each field of each kind is a stock (stocks(), at the end of the list), so a
+       household that changes cell takes its homes at the cell's average and the pool and the flows do the rest.
+
+       WHAT THE PEOPLE CANNOT TAKE WITH THEM IS CAPTURED, in totals, for the home market to settle the same month:
+       an estate's homes (a household that dies alone: its mortgage is secured on the home and settled from its sale,
+       not from the savings) and the homes that leave the city (leavers, bankrupt leavers, what no cell claims, an
+       ownerless cell's). Nothing is lost on the way: for every kind and every field, the cells' totals before are the
+       cells' totals after, plus the estate capture, plus the outbound capture. A couple's survivor keeps the home.
+       A quote (housingCensusCells()) captures nothing.
+       ===================================================================== */
+
+    /** Homes the people left behind, in totals (the position per household times the households that moved): `cell` is the source cell's key, and null for the homes that left the city. */
+    public record HomeFlow(String cell, Household.HomeKey key, Household.HomePosition total) { }
+
+    /** This month's estates' homes by the source cell's key and the kind, in the order the flows struck them; the live ledger's only. */
+    private final java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> homesToEstate = new java.util.LinkedHashMap<>();
+    /** ...and the homes that left the city, by kind. */
+    private final java.util.TreeMap<Household.HomeKey, Household.HomePosition> homesOutbound = new java.util.TreeMap<>();
+
+    /** How far, relative to the figure, a total taken apart into households and put back may differ before addHomes() or a restore calls it more than there is. */
+    private static final double HOME_DUST = 1e-9;
+
+    private static void addHome(java.util.Map<Household.HomeKey, Household.HomePosition> into, Household.HomeKey key, int field, double amount) {
+        Household.HomePosition p = into.computeIfAbsent(key, k -> new Household.HomePosition());
+        p.field(field, p.field(field) + amount);
+    }
+
+    private void captureEstateHome(String cell, Stock st, double amount) {
+        if (amount == 0) return;
+        addHome(homesToEstate.computeIfAbsent(cell, k -> new java.util.TreeMap<>()), st.homeKey(), st.homeField(), amount);
+    }
+
+    private void captureOutboundHome(Household.HomeKey key, int field, double amount) {
+        if (amount == 0) return;
+        addHome(homesOutbound, key, field, amount);
+    }
+
+    /** The homes the month's estates left (a household that died alone), in totals with their source cell, and the capture cleared: the home market sells them. */
+    public java.util.List<HomeFlow> takeHomesToEstate() {
+        java.util.List<HomeFlow> out = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> e : homesToEstate.entrySet())
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> k : e.getValue().entrySet())
+                out.add(new HomeFlow(e.getKey(), k.getKey(), k.getValue()));
+        homesToEstate.clear();
+        return out;
+    }
+
+    /** The homes that left the city (leavers, bankrupt leavers, what no cell claimed, an ownerless cell's), in totals with no cell, and the capture cleared. */
+    public java.util.List<HomeFlow> takeHomesOutbound() {
+        java.util.List<HomeFlow> out = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> k : homesOutbound.entrySet())
+            out.add(new HomeFlow(null, k.getKey(), k.getValue()));
+        homesOutbound.clear();
+        return out;
+    }
+
+    private Household homeCell(String cell) {
+        Household c = cellByKey(cell);
+        if (c == null) throw new IllegalArgumentException("No household cell " + cell);
+        return c;
+    }
+
+    private static void checkHomeAmounts(Household.HomePosition p, String what) {
+        for (int k = 0; k < Household.HomePosition.FIELDS; k++) {
+            double v = p.field(k);
+            if (!Double.isFinite(v) || v < 0) throw new IllegalArgumentException(what + " field " + k + " is " + v);
+        }
+    }
+
+    /**
+     * A purchase: `total` homes of one kind (totals, not per household) go to the cell's owners, at the cell's average,
+     * and the cash they paid comes out of the cell's savings. Refused (nothing changes) for an unknown or empty cell, a
+     * figure that is negative or not finite, more cash than the cell has saved, or more homes than the cell has
+     * households to own them.
+     */
+    public void addHomes(String cell, Household.HomeKey key, Household.HomePosition total, double cashFromSavings) {
+        Household c = homeCell(cell);
+        if (key == null || total == null) throw new IllegalArgumentException("No home to add");
+        checkHomeAmounts(total, "A home purchase's");
+        if (!Double.isFinite(cashFromSavings) || cashFromSavings < 0) throw new IllegalArgumentException("A home purchase's cash is " + cashFromSavings);
+        double h = c.households;
+        if (!(h > 0)) throw new IllegalArgumentException("Cell " + cell + " has no households to own a home");
+        double have = c.savings * h;
+        if (cashFromSavings > have * (1 + HOME_DUST)) throw new IllegalArgumentException("Cell " + cell + " has saved " + have + ", not " + cashFromSavings);
+        if (c.owners() + total.homes / h > 1 + HOME_DUST) throw new IllegalArgumentException("Cell " + cell + " has no households left to own " + total.homes + " more homes");
+        Household.HomePosition add = total.scaled(1 / h);
+        if (!add.isEmpty()) c.homes.computeIfAbsent(key, k -> new Household.HomePosition()).addScaled(add, 1);
+        c.savings = Math.max(0, c.savings - cashFromSavings / h);
+    }
+
+    /**
+     * The homes in arrears that default: `rate` of the homes behind, in every cell. Each takes its share of the
+     * position's homes, cost, mortgage and weights, and rate of what is owed (the arrears belong to the homes behind);
+     * the cell's shut-out share rises by the households that defaulted, capped at 1: they rent, shut out of credit as
+     * a card charge-off is. Returns what was taken, in totals with its source cell, for the home market to sell.
+     */
+    public java.util.List<HomeFlow> takeDefaults(double rate) {
+        if (!Double.isFinite(rate) || rate < 0 || rate > 1) throw new IllegalArgumentException("A default rate is " + rate);
+        java.util.List<HomeFlow> out = new java.util.ArrayList<>();
+        if (rate == 0) return out;
+        for (Household c : cells) {
+            if (!(c.households > 0)) continue;
+            double defaulted = 0;
+            for (java.util.Iterator<java.util.Map.Entry<Household.HomeKey, Household.HomePosition>> it = c.homes.entrySet().iterator(); it.hasNext(); ) {
+                java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e = it.next();
+                Household.HomePosition p = e.getValue();
+                if (!(p.behind > 0) || !(p.homes > 0)) continue;
+                double g = rate * p.behind, share = Math.min(1, g / p.homes);
+                Household.HomePosition gone = new Household.HomePosition();
+                for (int k = 0; k < Household.HomePosition.FIELDS; k++) gone.field(k, p.field(k) * share);
+                gone.homes = g; gone.behind = g;
+                for (int k = 6; k < Household.HomePosition.FIELDS; k++) gone.field(k, p.field(k) * rate);
+                for (int k = 0; k < Household.HomePosition.FIELDS; k++) p.field(k, Math.max(0, p.field(k) - gone.field(k)));
+                if (p.isEmpty()) it.remove();
+                defaulted += g;
+                out.add(new HomeFlow(c.key(), e.getKey(), gone.scaled(c.households)));
+            }
+            if (defaulted > 0) c.shutOut = Math.min(1, c.shutOut + defaulted);
+        }
+        return out;
+    }
+
+    /** A defaulted seller's surplus: the amount, shared over the cell's households, into their savings. */
+    public void receiveCash(String cell, double amount) {
+        Household c = homeCell(cell);
+        if (!Double.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Cash to receive is " + amount);
+        if (!(c.households > 0)) throw new IllegalArgumentException("Cell " + cell + " has no households to receive cash");
+        c.savings += amount / c.households;
+    }
+
+    /**
+     * An estate's net home proceeds, paid as passOn() pays the cash of an estate: to the heirs of the source cell's tier
+     * and stage first, then the tier's, then the city's working households, by grown-ups; with none, to the custody.
+     */
+    public void receiveEstateCash(String cell, double amount) {
+        Household src = homeCell(cell);
+        if (!Double.isFinite(amount) || amount < 0) throw new IllegalArgumentException("Estate cash to receive is " + amount);
+        if (amount == 0) return;
+        PayTier tier = src instanceof WorkingHousehold w ? w.tier()
+                : src instanceof UnemployedHousehold ? PayTier.values()[src.stockGroup()]
+                : src instanceof RetiredHousehold r ? r.formerTier() : null;      // none: the city's working households
+        int heirsAt = heirsOf(src);
+        AdultStage heirs = heirsAt < 0 ? null : AdultStage.values()[heirsAt];
+        double[] b = new double[cells.length];
+        for (int i = 0; i < b.length; i++) b[i] = cells[i].households;
+        java.util.List<Stock> stocks = stocks(null);
+        double[] e = { amount };
+        if (!heirsTake(e, tier, heirs, b, stocks)) {
+            if (custody == null) throw new IllegalStateException("No receiving owner for an unclaimed estate");
+            passToCustody(e, stocks, false);
+        }
+    }
+
+    /** One cell's owned homes in a save, PER HOUSEHOLD of the cell (Gson-friendly: public fields, no constructor). */
+    public static final class HomeRow {
+        public String cell;
+        public int recipe;
+        public String dwelling;
+        public boolean insured;
+        public double homes, basis, balance, rateWeight, monthsWeight, behind, owedLoan, owedFee, owedTax, owedCost;
+    }
+
+    /** Every position in the cells, per household, cell by cell and kind by kind, for the save. */
+    public java.util.List<HomeRow> homePositionsForSave() {
+        java.util.List<HomeRow> rows = new java.util.ArrayList<>();
+        for (Household c : cells) for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
+            HomeRow r = new HomeRow();
+            r.cell = c.key(); r.recipe = e.getKey().recipe(); r.dwelling = e.getKey().dwelling(); r.insured = e.getKey().insured();
+            Household.HomePosition p = e.getValue();
+            r.homes = p.homes; r.basis = p.basis; r.balance = p.balance; r.rateWeight = p.rateWeight; r.monthsWeight = p.monthsWeight;
+            r.behind = p.behind; r.owedLoan = p.owedLoan; r.owedFee = p.owedFee; r.owedTax = p.owedTax; r.owedCost = p.owedCost;
+            rows.add(r);
+        }
+        return rows;
+    }
+
+    /**
+     * Loads the positions a save held, replacing every cell's: the whole list is checked first and nothing changes
+     * if any row is refused (an unknown cell, a figure negative or not finite, a cell with more homes than households).
+     * Rows of one cell and kind are one position. Null clears them all.
+     */
+    public void restoreHomePositions(java.util.List<HomeRow> rows) {
+        java.util.Map<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> loaded = new java.util.LinkedHashMap<>();
+        if (rows != null) for (HomeRow r : rows) {
+            if (r == null) throw new IllegalArgumentException("A home row is missing");
+            Household c = homeCell(r.cell);
+            if (r.dwelling == null) throw new IllegalArgumentException("A home row of " + r.cell + " has no dwelling");
+            Household.HomePosition p = new Household.HomePosition();
+            p.homes = r.homes; p.basis = r.basis; p.balance = r.balance; p.rateWeight = r.rateWeight; p.monthsWeight = r.monthsWeight;
+            p.behind = r.behind; p.owedLoan = r.owedLoan; p.owedFee = r.owedFee; p.owedTax = r.owedTax; p.owedCost = r.owedCost;
+            checkHomeAmounts(p, "A home row of " + r.cell);
+            loaded.computeIfAbsent(c.key(), k -> new java.util.TreeMap<>())
+                    .computeIfAbsent(new Household.HomeKey(r.recipe, r.dwelling, r.insured), k -> new Household.HomePosition()).addScaled(p, 1);
+        }
+        for (java.util.Map.Entry<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> e : loaded.entrySet()) {
+            double owners = 0;
+            for (Household.HomePosition p : e.getValue().values()) owners += p.homes;
+            if (owners > 1 + HOME_DUST) throw new IllegalArgumentException("Cell " + e.getKey() + " has " + owners + " homes per household");
+        }
+        for (Household c : cells) c.homes.clear();
+        for (java.util.Map.Entry<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> e : loaded.entrySet()) {
+            Household c = cellByKey(e.getKey());
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> k : e.getValue().entrySet())
+                if (!k.getValue().isEmpty()) c.homes.put(k.getKey(), k.getValue());
+        }
+    }
+
+    /** The share of one cell's households that own their home, per household of the cell. */
+    public double owners(String cell) { return homeCell(cell).owners(); }
+
+    /** The households that own their home, in the whole city. */
+    public double ownerHouseholds() {
+        double t = 0;
+        for (Household c : cells) t += c.owners() * c.households;
+        return t;
     }
 
 }

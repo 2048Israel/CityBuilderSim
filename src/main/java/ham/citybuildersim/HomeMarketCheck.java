@@ -6,6 +6,11 @@ import ham.citybuildersim.HomeLoan.Offer;
 import ham.citybuildersim.HomeLoan.Region;
 import ham.citybuildersim.HomeLoan.Request;
 import ham.citybuildersim.HomeLoan.Tier;
+import ham.citybuildersim.HouseholdBalance.HomeFlow;
+import ham.citybuildersim.HouseholdBalance.HomeRow;
+import ham.citybuildersim.HouseholdFlowCheck.Town;
+import ham.citybuildersim.Household.HomeKey;
+import ham.citybuildersim.Household.HomePosition;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -24,7 +29,7 @@ import java.util.List;
  * just over passes) and every expected value comes from HomeLoan's own
  * constants and functions, never a retyped number.
  *
- * WHAT THIS HAS TO PROVE (the first seven are this slice; the rest are named
+ * WHAT THIS HAS TO PROVE (the first seven are slice 1's, 8 to 12 slice 2a's; the rest are named
  * here so that later slices add them to this file and not to a new one):
  *
  *   1. THE THRESHOLDS FROM BOTH SIDES: the annuity, the minimum down payment,
@@ -43,6 +48,20 @@ import java.util.List;
  *   6. 1000x SCALING: a thousand times the households and the homes is a
  *      thousand times the sales and no more records.
  *   7. NO LOOP-ORDER BIAS: the shares among askers do not depend on the order.
+ *   8. (slice 2a) POSITIONS FOLLOW HOUSEHOLDS: an ageing on or a moving up carries
+ *      the cell's average of every field, the source keeps its own, the city's
+ *      totals are conserved.
+ *   9. DEATH: a household dying alone leaves its homes to the estate capture with
+ *      their source cell and none reaches the heirs; a partner's death keeps them.
+ *  10. LEAVING: leavers, bankrupt leavers, an emptied cell and what no cell claims
+ *      go to the outbound capture; for every kind and field, cells + captures
+ *      is what was held, in every flow at once.
+ *  11. COUNT SCALING AND MERGE: a thousand times the households is the same
+ *      positions, a thousand times the captures, no more records; two positions
+ *      of one kind in one cell are one row.
+ *  12. SAVE, RESTORE AND THE CENSUS COPY: the rows round-trip and a bad one is
+ *      refused whole; the housing quote carries the owners and captures nothing;
+ *      a purchase, a default and a sum of cash move exactly what they say.
  *   (later) tenant purchase and refusal; no vacancy; partial and last real
  *   estate sale; common cash, arrears and zero owners; insufficient bank and
  *   seller funding; insured versus uninsured loss; no own-exit reacquisition;
@@ -543,9 +562,741 @@ public class HomeMarketCheck {
         double[][] nothing = HomeLoan.allocate(List.of(new Request(5, new int[]{7, -1})), new double[]{3});
         check("a choice that is no listing is skipped", nothing[0][0] == 0);
 
+        positionsFollowHouseholds();
+        death();
+        leaving();
+        countScaling();
+        saveRestoreAndCensus();
+
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
         System.exit(fails > 0 ? 1 : 0);
+    }
+
+    /* ======= 8 to 12: the homes households own, as positions that move with the people ======= */
+
+    static final HomeKey HOUSE = new HomeKey(1, "house", true);
+    static final HomeKey CONDO = new HomeKey(2, "condo", false);
+    static final HomeKey[] KINDS = {HOUSE, CONDO};
+    static final String[] FIELD = {"homes", "basis", "balance", "rate weight", "months weight", "behind",
+            "owed loan", "owed fee", "owed tax", "owed cost"};
+    /** How close an average times a count, and back, must come: far inside any figure a position holds. */
+    static final double TOL = 1e-9;
+
+    /**
+     * A position per household: `homes` is the share owning, the arrears are a quarter of the homes, and every other
+     * field is its own multiple of k, so a field read as another's cannot come out right.
+     */
+    static HomePosition holding(double homes, double k) {
+        HomePosition p = new HomePosition();
+        for (int f = 1; f < HomePosition.FIELDS; f++) p.field(f, f * k);
+        p.homes = homes;
+        p.behind = homes / 4;
+        return p;
+    }
+
+    static double got(Household c, HomeKey key, int f) {
+        HomePosition p = c.homePositions().get(key);
+        return p == null ? 0 : p.field(f);
+    }
+
+    /** The city's total of one field of one kind: each cell's per household figure times its households. */
+    static double heldOf(HouseholdBalance b, HomeKey key, int f) {
+        double t = 0;
+        for (Household c : b.cells()) t += got(c, key, f) * c.households();
+        return t;
+    }
+
+    static double flowOf(List<HomeFlow> flows, HomeKey key, int f) {
+        double t = 0;
+        for (HomeFlow x : flows) if (x.key().equals(key)) t += x.total().field(f);
+        return t;
+    }
+
+    static double[][] snapshot(HouseholdBalance b) {
+        double[][] s = new double[KINDS.length][HomePosition.FIELDS];
+        for (int k = 0; k < KINDS.length; k++) for (int f = 0; f < HomePosition.FIELDS; f++) s[k][f] = heldOf(b, KINDS[k], f);
+        return s;
+    }
+
+    /** For every kind and every field: what the cells hold now, with what the estates and the leavers took, is what they held. */
+    static void conserved(String what, double[][] before, HouseholdBalance b, List<HomeFlow> estate, List<HomeFlow> outbound) {
+        double worst = 0;
+        for (int k = 0; k < KINDS.length; k++) for (int f = 0; f < HomePosition.FIELDS; f++) {
+            double after = heldOf(b, KINDS[k], f) + flowOf(estate, KINDS[k], f) + flowOf(outbound, KINDS[k], f);
+            worst = Math.max(worst, Math.abs(after - before[k][f]) / Math.max(1, Math.abs(before[k][f])));
+        }
+        check(String.format("%s: cells + estate + outbound is what was held, every field (gap %.1e)", what, worst), worst <= TOL);
+    }
+
+    static boolean near(double a, double b) {
+        return a == b || Math.abs(a - b) <= TOL * Math.max(1, Math.max(Math.abs(a), Math.abs(b)));
+    }
+
+    /** True when every field of `p` is `expect` times `n`, to the tolerance. */
+    static boolean positionIs(HomePosition p, HomePosition expect, double n) {
+        if (p == null) return false;
+        for (int f = 0; f < HomePosition.FIELDS; f++) if (!near(p.field(f), expect.field(f) * n)) return false;
+        return true;
+    }
+
+    static boolean sameExactly(HomePosition a, HomePosition b) {
+        if (a == null || b == null) return a == b;
+        for (int f = 0; f < HomePosition.FIELDS; f++) if (a.field(f) != b.field(f)) return false;
+        return true;
+    }
+
+    /** What a cell's one kind of position was, to compare against later: a copy, or null for none. */
+    static HomePosition copyOf(Household c, HomeKey key) {
+        HomePosition p = c.homePositions().get(key);
+        return p == null ? null : p.copy();
+    }
+
+    static HomeFlow flowFor(List<HomeFlow> flows, String cell, HomeKey key) {
+        for (HomeFlow x : flows) if (cell.equals(x.cell()) && x.key().equals(key)) return x;
+        return null;
+    }
+
+    static boolean refusedIAE(Runnable r) {
+        try {
+            r.run();
+            return false;
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
+    }
+
+    static boolean sameRows(List<HomeRow> a, List<HomeRow> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) {
+            HomeRow x = a.get(i), y = b.get(i);
+            if (!x.cell.equals(y.cell) || x.recipe != y.recipe || !x.dwelling.equals(y.dwelling) || x.insured != y.insured) return false;
+            if (x.homes != y.homes || x.basis != y.basis || x.balance != y.balance || x.rateWeight != y.rateWeight
+                    || x.monthsWeight != y.monthsWeight || x.behind != y.behind || x.owedLoan != y.owedLoan
+                    || x.owedFee != y.owedFee || x.owedTax != y.owedTax || x.owedCost != y.owedCost) return false;
+        }
+        return true;
+    }
+
+    static int records(HouseholdBalance b) {
+        int n = 0;
+        for (Household c : b.cells()) n += c.homePositions().size();
+        return n;
+    }
+
+    static final double AGEING_SENIORS = 40, AGEING_ELDERS = 20, AGE_ON = .25;
+
+    /** Seniors living alone, a quarter of whom age on into elders who already own a house: the destination holds a kind the source has and a kind it has not. */
+    static Town ageingTown(double s, Household[] cellsOut) {
+        Town t = new Town();
+        Household seniors = t.cell(FamilyStructure.SENIOR_ALONE, PayTier.SKILLED, AGEING_SENIORS * s);
+        seniors.homes.put(HOUSE, holding(.6, 1));
+        seniors.homes.put(CONDO, holding(.2, 3));
+        Household elders = t.cell(FamilyStructure.ELDER_ALONE, PayTier.SKILLED, AGEING_ELDERS * s);
+        elders.homes.put(HOUSE, holding(.3, 7));
+        double aged = AGE_ON * AGEING_SENIORS * s;
+        t.expectRetired(FamilyStructure.SENIOR_ALONE, AGEING_SENIORS * s - aged).expectRetired(FamilyStructure.ELDER_ALONE, AGEING_ELDERS * s + aged);
+        t.bal.setFlows(0, AGE_ON, 0, 0, 0, 0, 0);
+        if (cellsOut != null) { cellsOut[0] = seniors; cellsOut[1] = elders; }
+        return t;
+    }
+
+    /* ---- 8 ---- */
+    static void positionsFollowHouseholds() {
+        section("8. positions follow households: ageing on and moving up carry the cell's average");
+
+        Household[] two = new Household[2];
+        Town ageing = ageingTown(1, two);
+        Household seniors = two[0], elders = two[1];
+        double aged = AGE_ON * AGEING_SENIORS;
+        HomePosition seniorHouse = copyOf(seniors, HOUSE), seniorCondo = copyOf(seniors, CONDO), elderHouse = copyOf(elders, HOUSE);
+        double[][] before = snapshot(ageing.bal);
+        ageing.run();
+        List<HomeFlow> estate = ageing.bal.takeHomesToEstate(), outbound = ageing.bal.takeHomesOutbound();
+
+        check("fixture: a quarter of the seniors aged on", near(ageing.bal.getFlowHouseholds(HouseholdBalance.AGEING_ON), aged)
+                && near(elders.households(), AGEING_ELDERS + aged));
+        boolean house = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++)
+            house &= near(got(elders, HOUSE, f), (AGEING_ELDERS * elderHouse.field(f) + aged * seniorHouse.field(f)) / (AGEING_ELDERS + aged));
+        check("the elders' house position is the elders' and the arrivals' weighted by households, every field", house);
+        check("...so the share owning a house is read the same way", near(got(elders, HOUSE, 0),
+                (AGEING_ELDERS * .3 + aged * .6) / (AGEING_ELDERS + aged)));
+        boolean condo = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++) condo &= near(got(elders, CONDO, f), aged * seniorCondo.field(f) / (AGEING_ELDERS + aged));
+        check("a kind the elders did not own arrives as the arrivals' share of it (a condo, every field)", condo);
+        check("the seniors left keep their average (the same house)", sameExactly(copyOf(seniors, HOUSE), seniorHouse));
+        check("...and their average condo", sameExactly(copyOf(seniors, CONDO), seniorCondo));
+        check("...on the households who did not age on", near(seniors.households(), AGEING_SENIORS - aged));
+        check("the merge made one record of the elders' house, not two", elders.homePositions().size() == 2);
+        check("nothing was left to an estate or sent out of the city", estate.isEmpty() && outbound.isEmpty());
+        conserved("ageing on", before, ageing.bal, estate, outbound);
+
+        // The young move up to the established cell of their shape and tier (HS2).
+        final double AGE_UP = .2, YOUNG = 30, ESTABLISHED = 70;
+        Town moving = new Town();
+        double moved = AGE_UP * YOUNG;
+        Household young = moving.youngCell(FamilyStructure.COUPLE_BABY, PayTier.SKILLED, YOUNG - moved);   // the census's count after the move
+        young.households = YOUNG;
+        Household established = moving.cell(FamilyStructure.COUPLE_BABY, PayTier.SKILLED, ESTABLISHED);
+        moving.expect(FamilyStructure.COUPLE_BABY, PayTier.SKILLED, ESTABLISHED + moved);
+        young.homes.put(HOUSE, holding(.1, 2));
+        established.homes.put(HOUSE, holding(.5, 4));
+        established.homes.put(CONDO, holding(.25, 6));
+        HomePosition youngHouse = copyOf(young, HOUSE), establishedHouse = copyOf(established, HOUSE), establishedCondo = copyOf(established, CONDO);
+        double[][] beforeUp = snapshot(moving.bal);
+        moving.bal.setFlows(0, 0, 0, 0, 0, 0, 0, 0, AGE_UP);
+        moving.run();
+        List<HomeFlow> upEstate = moving.bal.takeHomesToEstate(), upOut = moving.bal.takeHomesOutbound();
+
+        check("fixture: a fifth of the young moved up", near(moving.bal.getFlowHouseholds(HouseholdBalance.MOVING_UP), moved)
+                && near(established.households(), ESTABLISHED + moved) && near(young.households(), YOUNG - moved));
+        boolean up = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++)
+            up &= near(got(established, HOUSE, f), (ESTABLISHED * establishedHouse.field(f) + moved * youngHouse.field(f)) / (ESTABLISHED + moved));
+        check("the established cell's house is its own and the movers', weighted by households, every field", up);
+        boolean kept = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++)
+            kept &= near(got(established, CONDO, f), ESTABLISHED * establishedCondo.field(f) / (ESTABLISHED + moved));
+        check("...a kind the movers did not own is diluted by them, every field", kept);
+        check("the young cell keeps its average on the households who stayed", sameExactly(copyOf(young, HOUSE), youngHouse));
+        check("...and nothing was captured", upEstate.isEmpty() && upOut.isEmpty());
+        conserved("moving up", beforeUp, moving.bal, upEstate, upOut);
+    }
+
+    /* ---- 9 ---- */
+    static void death() {
+        section("9. death: an estate's homes are captured with their source, a partner's death keeps the home");
+
+        final double ELDER_DIES = .2, ELDER_CELL = 50;
+        Town estates = new Town();
+        Household elders = HouseholdFlowCheck.holds(estates.cell(FamilyStructure.ELDER_ALONE, PayTier.COLLEGE, ELDER_CELL), 500, 100, 2, 0, 20, 0, 0);
+        elders.homes.put(HOUSE, holding(.7, 5));
+        elders.homes.put(CONDO, holding(.1, 2));
+        Household couples = HouseholdFlowCheck.holds(estates.cell(FamilyStructure.COUPLE, PayTier.COLLEGE, 30), 100, 0, 1, 0, 0, 0, 0);
+        couples.homes.put(HOUSE, holding(.2, 9));
+        Household singles = HouseholdFlowCheck.holds(estates.cell(FamilyStructure.SINGLE_ADULT, PayTier.COLLEGE, 40), 60, 0, 1, 0, 0, 0, 0);
+        Household strangers = HouseholdFlowCheck.holds(estates.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 30), 70, 0, 1, 0, 0, 0, 0);
+        double dead = ELDER_DIES * ELDER_CELL;
+        estates.expectRetired(FamilyStructure.ELDER_ALONE, ELDER_CELL - dead);
+        HomePosition elderHouse = copyOf(elders, HOUSE), elderCondo = copyOf(elders, CONDO), coupleHouse = copyOf(couples, HOUSE);
+        double[][] before = snapshot(estates.bal);
+        estates.bal.setFlows(0, 0, 0, 0, ELDER_DIES, 0, 0);
+        estates.run();
+        List<HomeFlow> estate = estates.bal.takeHomesToEstate(), outbound = estates.bal.takeHomesOutbound();
+
+        check("fixture: a fifth of the elders living alone died", near(estates.bal.getFlowHouseholds(HouseholdBalance.DYING_ALONE), dead));
+        check("the estate holds one row for each kind the dead owned, both from their cell",
+                estate.size() == 2 && estate.stream().allMatch(x -> elders.key().equals(x.cell())));
+        boolean houseTotal = true, condoTotal = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++) {
+            houseTotal &= near(flowOf(estate, HOUSE, f), elderHouse.field(f) * dead);
+            condoTotal &= near(flowOf(estate, CONDO, f), elderCondo.field(f) * dead);
+        }
+        check("...the house's total is the position times the dead, every field (a total, not an average)", houseTotal);
+        check("...and the condo's", condoTotal);
+        check("none of it left the city by the leavers' route", outbound.isEmpty());
+        check("the cell keeps its average on the households who did not die", sameExactly(copyOf(elders, HOUSE), elderHouse)
+                && sameExactly(copyOf(elders, CONDO), elderCondo) && near(elders.households(), ELDER_CELL - dead));
+        check("the heirs' cells were handed no home: the couples' own house is as it was", sameExactly(copyOf(couples, HOUSE), coupleHouse)
+                && couples.homePositions().size() == 1);
+        check("...the singles and the strangers hold none", singles.homePositions().isEmpty() && strangers.homePositions().isEmpty());
+        check("the card debt was settled from the savings as before: the mortgage is not drawn on them",
+                near(estates.bal.getEstateRepaid(), dead * Math.min(500, 100)) && estates.bal.getEstateWrittenOff() == 0);
+        check("taking the captures clears them", estates.bal.takeHomesToEstate().isEmpty() && estates.bal.takeHomesOutbound().isEmpty());
+        conserved("an estate", before, estates.bal, estate, outbound);
+
+        // The sale's net proceeds reach the heirs as an estate's cash does: the tier's heirs of the dead's stage first.
+        double couplesSaved = couples.savings, singlesSaved = singles.savings, strangersSaved = strangers.savings;
+        double cityBefore = couples.savings * 30 + singles.savings * 40 + strangers.savings * 30;
+        estates.bal.receiveEstateCash(elders.key(), 700);
+        double heirWeight = 30 * 2 + 40 * 1;
+        check("the net proceeds go to the college heirs by grown-ups: a couple's household",
+                near(couples.savings - couplesSaved, 700 * 2 / heirWeight));
+        check("...a single's household", near(singles.savings - singlesSaved, 700 * 1 / heirWeight));
+        check("...and the strangers' tier is paid none", strangers.savings == strangersSaved);
+        check("...every thousand paid is somebody's", near(couples.savings * 30 + singles.savings * 40 + strangers.savings * 30, cityBefore + 700));
+        double allWeight = heirWeight + 30 * 2;
+        double couplesNow = couples.savings, singlesNow = singles.savings, strangersNow = strangers.savings;
+        estates.bal.receiveEstateCash(estates.bal.cell(FamilyStructure.ELDER_ALONE, PayTier.SENIOR_PROFESSIONAL).key(), 700);
+        check("a tier with no working households of its own is paid to the city's, by grown-ups (a couple's household)",
+                near(couples.savings - couplesNow, 700 * 2 / allWeight) && near(strangers.savings - strangersNow, 700 * 2 / allWeight));
+        check("...a single's", near(singles.savings - singlesNow, 700 * 1 / allWeight));
+        check("proceeds are refused for an unknown cell, a negative or a non-finite sum",
+                refusedIAE(() -> estates.bal.receiveEstateCash("no such cell", 1))
+                        && refusedIAE(() -> estates.bal.receiveEstateCash(elders.key(), -1))
+                        && refusedIAE(() -> estates.bal.receiveEstateCash(elders.key(), Double.NaN)));
+        HouseholdBalance nobody = new HouseholdBalance();
+        boolean noCustody = false;
+        try {
+            nobody.receiveEstateCash(nobody.cell(FamilyStructure.ELDER_ALONE, PayTier.COLLEGE).key(), 1);
+        } catch (IllegalStateException e) {
+            noCustody = true;
+        }
+        check("with no heir in the city and no custody to receive it, an estate's cash has nowhere to go", noCustody);
+
+        // One of a couple dies: the survivor, whole, in the alone cell, and the home with them.
+        final double DIES = .1, COUPLES = 100;
+        Town widowing = new Town();
+        Household pairs = widowing.cell(FamilyStructure.SENIOR_COUPLE, PayTier.SKILLED, COUPLES);
+        pairs.homes.put(HOUSE, holding(.9, 3));
+        pairs.homes.put(CONDO, holding(.05, 8));
+        Household widows = widowing.cell(FamilyStructure.SENIOR_ALONE, PayTier.SKILLED, 0);
+        double widowed = DIES * COUPLES * 2;
+        widowing.expectRetired(FamilyStructure.SENIOR_COUPLE, COUPLES - widowed).expectRetired(FamilyStructure.SENIOR_ALONE, widowed);
+        HomePosition pairHouse = copyOf(pairs, HOUSE), pairCondo = copyOf(pairs, CONDO);
+        double[][] beforeWidow = snapshot(widowing.bal);
+        widowing.bal.setFlows(0, 0, 0, DIES, 0, 0, 0);
+        widowing.run();
+        List<HomeFlow> widowEstate = widowing.bal.takeHomesToEstate(), widowOut = widowing.bal.takeHomesOutbound();
+
+        check("fixture: a tenth of the senior couples lost a partner", near(widowing.bal.getFlowHouseholds(HouseholdBalance.PARTNER_DIES), widowed)
+                && near(widows.households(), widowed));
+        check("the survivors hold the couple's whole position, house and condo",
+                sameExactly(copyOf(widows, HOUSE), pairHouse) && sameExactly(copyOf(widows, CONDO), pairCondo));
+        check("...the couples left keep theirs", sameExactly(copyOf(pairs, HOUSE), pairHouse) && sameExactly(copyOf(pairs, CONDO), pairCondo));
+        check("no estate was opened and nothing left the city", widowEstate.isEmpty() && widowOut.isEmpty());
+        check("the owners, counted in households, are what they were",
+                near(widowing.bal.ownerHouseholds(), COUPLES * (.9 + .05)));
+        conserved("a partner's death", beforeWidow, widowing.bal, widowEstate, widowOut);
+    }
+
+    /** The mixed city of HouseholdFlowCheck's section 6, every count times s, with homes in most of its cells and a card bankruptcy in one. */
+    static Town mixTown(double s) {
+        Town mix = new Town();
+        List<Household> owned = new ArrayList<>();
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE, PayTier.PROFESSIONAL, 100 * s), 1000, 50, 4, 30, 20, 1.5, 7));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 100 * s), 300, 10, 1, 0, 0, 1, 2));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE_CHILD, PayTier.UNSKILLED, 100 * s), 300, 20, 1, 0, 0, 1, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE, PayTier.UNSKILLED, 100 * s), 200, 40, 1, 10, 5, 1, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE, PayTier.COLLEGE, 30 * s), 100, 0, 1, 0, 0, 1, 1));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.SINGLE_ADULT, PayTier.COLLEGE, 40 * s), 60, 5, 1, 0, 0, 0, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE_BABY, PayTier.SKILLED, 50 * s), 400, 30, 2, 0, 0, 1, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE_CHILD, PayTier.SKILLED, 20 * s), 200, 0, 0, 0, 0, 1, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.SENIOR_COUPLE, PayTier.SKILLED, 100 * s), 800, 0, 2, 0, 0, 1, 3));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.SENIOR_ALONE, PayTier.UNSKILLED, 50 * s), 900, 0, 0, 0, 0, 0, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.ELDER_ALONE, PayTier.COLLEGE, 50 * s), 500, 100, 2, 0, 20, 0, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.ELDER_ALONE, PayTier.SENIOR_PROFESSIONAL, 10 * s), 50, 200, 5, 0, 0, 0, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.ELDER_COUPLE, PayTier.UNSKILLED, 12 * s), 250, 20, 1, 5, 0, .5, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.outsideCell(mix.bal.unemployed(UnemployedHousehold.Status.ON_EI), 15 * s), 80, 5, 1, 0, 2, 0, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.outsideCell(mix.bal.unemployed(UnemployedHousehold.Status.OFF_EI), 20 * s), 30, 0, 0, 0, 0, 0, 0));
+        owned.add(HouseholdFlowCheck.holds(mix.youngCell(FamilyStructure.COUPLE_BABY, PayTier.SKILLED, 30 * s), 150, 10, 1, 0, 0, 1, 0));
+        HouseholdFlowCheck.holds(mix.outsideCell(mix.bal.students(), 12 * s), 40, 0, 0, 0, 8, 0, 0);
+        HouseholdFlowCheck.holds(mix.outsideCell(mix.bal.orphans(AgeBand.CHILD), 10 * s), 5, 0, 3, 0, 0, 0, 0);
+        for (int i = 0; i < owned.size(); i++) {
+            if (i % 4 == 3) continue;                              // some cells own nothing
+            owned.get(i).homes.put(HOUSE, holding(.5 - .02 * i, 1 + i));
+            if (i % 2 == 0) owned.get(i).homes.put(CONDO, holding(.2, 3 + i));
+        }
+        // A tenth of one couples' cell is discharged: a bankrupt household leaves with its home too.
+        owned.get(1).bankruptcyLeaving = .05;
+        owned.get(1).bankruptcyCash = .5;
+        mix.drift(.98);
+        mix.expect(FamilyStructure.SINGLE_ADULT, PayTier.PROFESSIONAL, 20 * s)
+                .expect(FamilyStructure.SINGLE_PARENT, PayTier.UNSKILLED, 20 * s)
+                .expect(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 10 * s)
+                .expect(FamilyStructure.COUPLE_BABY, PayTier.SKILLED, 40 * s)
+                .expect(FamilyStructure.COUPLE_CHILD, PayTier.SKILLED, 30 * s);
+        mix.bal.setFlows(.1, .1, .1, .1, .2, .05, 4 * s, .1, .1);
+        return mix;
+    }
+
+    /* ---- 10 ---- */
+    static void leaving() {
+        section("10. leaving: leavers' homes go out of the city, nothing is lost when a cell empties");
+
+        final double LEAVE = .1, COUPLES = 100, SENIORS = 50;
+        Town leavers = new Town();
+        Household couples = leavers.cell(FamilyStructure.COUPLE, PayTier.UNSKILLED, COUPLES);
+        couples.homes.put(HOUSE, holding(.4, 6));
+        Household seniors = leavers.cell(FamilyStructure.SENIOR_ALONE, PayTier.UNSKILLED, SENIORS);
+        seniors.homes.put(CONDO, holding(.5, 2));
+        Household newcomers = leavers.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 0);
+        leavers.expect(FamilyStructure.COUPLE, PayTier.UNSKILLED, COUPLES * (1 - LEAVE))
+                .expectRetired(FamilyStructure.SENIOR_ALONE, SENIORS * (1 - LEAVE))
+                .expect(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 10);
+        HomePosition coupleHouse = copyOf(couples, HOUSE), seniorCondo = copyOf(seniors, CONDO);
+        double[][] before = snapshot(leavers.bal);
+        leavers.bal.setFlows(0, 0, 0, 0, 0, LEAVE, 0);
+        leavers.run();
+        List<HomeFlow> estate = leavers.bal.takeHomesToEstate(), outbound = leavers.bal.takeHomesOutbound();
+
+        check("outbound holds one row for each kind that left, with no cell",
+                outbound.size() == 2 && outbound.stream().allMatch(x -> x.cell() == null));
+        boolean house = true, condo = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++) {
+            house &= near(flowOf(outbound, HOUSE, f), coupleHouse.field(f) * LEAVE * COUPLES);
+            condo &= near(flowOf(outbound, CONDO, f), seniorCondo.field(f) * LEAVE * SENIORS);
+        }
+        check("...the house's total is the couples' average times the leavers, every field", house);
+        check("...and the condo's is the seniors'", condo);
+        check("the cells keep their averages on the households who stayed",
+                sameExactly(copyOf(couples, HOUSE), coupleHouse) && sameExactly(copyOf(seniors, CONDO), seniorCondo));
+        check("the single adults the census added, who would claim the pool's leavings, were handed no home",
+                newcomers.households() == 10 && newcomers.homePositions().isEmpty());
+        check("no estate was opened", estate.isEmpty());
+        conserved("leavers", before, leavers.bal, estate, outbound);
+
+        // A card bankruptcy: the discharged households leave first, and take their home with them.
+        final double DISCHARGED = .1;
+        Town bankrupt = new Town();
+        Household debtors = bankrupt.cell(FamilyStructure.COUPLE, PayTier.UNSKILLED, COUPLES);
+        debtors.savings = 200; debtors.debt = 40;
+        debtors.homes.put(HOUSE, holding(.4, 6));
+        debtors.bankruptcyLeaving = DISCHARGED;
+        debtors.bankruptcyCash = 5;
+        bankrupt.expect(FamilyStructure.COUPLE, PayTier.UNSKILLED, COUPLES * (1 - DISCHARGED));
+        HomePosition debtorHouse = copyOf(debtors, HOUSE);
+        double[][] beforeBust = snapshot(bankrupt.bal);
+        bankrupt.run();
+        List<HomeFlow> bustEstate = bankrupt.bal.takeHomesToEstate(), bustOut = bankrupt.bal.takeHomesOutbound();
+        boolean bust = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++) bust &= near(flowOf(bustOut, HOUSE, f), debtorHouse.field(f) * DISCHARGED * COUPLES);
+        check("a bankrupt leaver's home is outbound, the cell's average times the discharged, every field", bust && bustOut.size() == 1);
+        check("...the cell keeps its average on the households who stayed", sameExactly(copyOf(debtors, HOUSE), debtorHouse)
+                && near(debtors.households(), COUPLES * (1 - DISCHARGED)));
+        conserved("a bankruptcy", beforeBust, bankrupt.bal, bustEstate, bustOut);
+
+        // A cell the census empties, with nobody to claim it: its homes leave rather than vanish.
+        final double EMPTIED = 20;
+        Town emptied = new Town();
+        Household gone = emptied.cell(FamilyStructure.COUPLE, PayTier.COLLEGE, EMPTIED);
+        gone.homes.put(HOUSE, holding(.5, 3));
+        gone.homes.put(CONDO, holding(.1, 4));
+        emptied.expect(FamilyStructure.COUPLE, PayTier.COLLEGE, 0);
+        HomePosition goneHouse = copyOf(gone, HOUSE), goneCondo = copyOf(gone, CONDO);
+        double[][] beforeEmpty = snapshot(emptied.bal);
+        emptied.run();
+        List<HomeFlow> emptyEstate = emptied.bal.takeHomesToEstate(), emptyOut = emptied.bal.takeHomesOutbound();
+        boolean everyHome = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++)
+            everyHome &= near(flowOf(emptyOut, HOUSE, f), goneHouse.field(f) * EMPTIED) && near(flowOf(emptyOut, CONDO, f), goneCondo.field(f) * EMPTIED);
+        check("a cell emptied with no claimant loses no home: every field goes out", everyHome && emptyOut.size() == 2);
+        check("...and the cell holds no position", gone.households() == 0 && gone.homePositions().isEmpty());
+        conserved("an emptied cell", beforeEmpty, emptied.bal, emptyEstate, emptyOut);
+
+        // ...and with a claimant, the pool carries them to it instead, whole.
+        Town claimed = new Town();
+        Household sold = claimed.cell(FamilyStructure.COUPLE, PayTier.COLLEGE, EMPTIED);
+        sold.homes.put(HOUSE, holding(.5, 3));
+        Household claimant = claimed.cell(FamilyStructure.COUPLE, PayTier.PROFESSIONAL, 0);
+        claimed.expect(FamilyStructure.COUPLE, PayTier.COLLEGE, 0).expect(FamilyStructure.COUPLE, PayTier.PROFESSIONAL, EMPTIED);
+        HomePosition soldHouse = copyOf(sold, HOUSE);
+        double[][] beforeClaim = snapshot(claimed.bal);
+        claimed.run();
+        List<HomeFlow> claimEstate = claimed.bal.takeHomesToEstate(), claimOut = claimed.bal.takeHomesOutbound();
+        check("a cell emptied while another grows by as many hands the homes to it, at the same average",
+                positionIs(claimant.homePositions().get(HOUSE), soldHouse, 1) && claimOut.isEmpty() && claimEstate.isEmpty());
+        conserved("an emptied cell with a claimant", beforeClaim, claimed.bal, claimEstate, claimOut);
+
+        // An ownerless cell's stale position has no total behind it: folding it clears it and invents nothing.
+        HouseholdBalance fold = new HouseholdBalance();
+        Household stale = fold.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        Household live = fold.cell(FamilyStructure.COUPLE, PayTier.UNSKILLED);
+        live.households = 10;
+        live.homes.put(HOUSE, holding(.5, 3));
+        stale.homes.put(HOUSE, holding(.5, 3));
+        double[][] beforeFold = snapshot(fold);
+        fold.foldEmptyCells();
+        check("an ownerless cell's position is folded away, and a cell with owners keeps its own",
+                stale.homePositions().isEmpty() && sameExactly(copyOf(live, HOUSE), holding(.5, 3)));
+        conserved("a fold", beforeFold, fold, fold.takeHomesToEstate(), fold.takeHomesOutbound());
+
+        // Every flow at once, on the mixed city.
+        Town mix = mixTown(1);
+        double[][] beforeMix = snapshot(mix.bal);
+        mix.run();
+        List<HomeFlow> mixEstate = mix.bal.takeHomesToEstate(), mixOut = mix.bal.takeHomesOutbound();
+        boolean everyFlowRan = true;
+        for (int kind = 0; kind < HouseholdBalance.FLOW_KINDS; kind++) everyFlowRan &= mix.bal.getFlowHouseholds(kind) > 0;
+        check("fixture: every kind of flow moved households, and homes were left to an estate and sent out",
+                everyFlowRan && !mixEstate.isEmpty() && !mixOut.isEmpty());
+        conserved("all the flows at once, a reshuffle no flow explains and a bankruptcy", beforeMix, mix.bal, mixEstate, mixOut);
+        boolean fieldsHold = true;
+        for (Household c : mix.bal.cells()) for (HomePosition p : c.homePositions().values())
+            fieldsHold &= !p.isEmpty() && p.behind <= p.homes * (1 + TOL);
+        check("...no position is empty, and none has more homes behind than homes", fieldsHold);
+        boolean noMoreThanOne = true;
+        for (Household c : mix.bal.cells()) noMoreThanOne &= c.owners() <= 1 + TOL;
+        check("...and no cell has more homes than households", noMoreThanOne);
+    }
+
+    /* ---- 11 ---- */
+    static void countScaling() {
+        section("11. count scaling: a thousand times the households, a thousand times the totals, no more records");
+
+        final double SCALE = 1000;
+        Town one = mixTown(1), big = mixTown(SCALE);
+        one.run();
+        big.run();
+        List<HomeFlow> estateOne = one.bal.takeHomesToEstate(), outOne = one.bal.takeHomesOutbound();
+        List<HomeFlow> estateBig = big.bal.takeHomesToEstate(), outBig = big.bal.takeHomesOutbound();
+        boolean perHousehold = true, sameRecords = true;
+        for (int i = 0; i < one.bal.cells().size(); i++) {
+            Household a = one.bal.cells().get(i), b = big.bal.cells().get(i);
+            sameRecords &= a.homePositions().keySet().equals(b.homePositions().keySet());
+            for (HomeKey k : a.homePositions().keySet()) {
+                HomePosition pa = a.homePositions().get(k), pb = b.homePositions().get(k);
+                if (pb == null) { perHousehold = false; continue; }
+                for (int f = 0; f < HomePosition.FIELDS; f++) perHousehold &= near(pa.field(f), pb.field(f));
+            }
+        }
+        check("fixture: both cities kept positions", records(one.bal) > 0);
+        check("every cell's per household position is the same at a thousand times the households", perHousehold);
+        check("...and the cells hold the same kinds of position, so the same number of records",
+                sameRecords && records(one.bal) == records(big.bal));
+        check("the saves have the same number of rows", one.bal.homePositionsForSave().size() == big.bal.homePositionsForSave().size());
+        boolean captures = estateOne.size() == estateBig.size() && outOne.size() == outBig.size() && !estateOne.isEmpty() && !outOne.isEmpty();
+        for (int i = 0; captures && i < estateOne.size(); i++) {
+            HomeFlow a = estateOne.get(i), b = estateBig.get(i);
+            captures &= a.cell().equals(b.cell()) && a.key().equals(b.key());
+            for (int f = 0; f < HomePosition.FIELDS; f++) captures &= near(a.total().field(f) * SCALE, b.total().field(f));
+        }
+        for (int i = 0; captures && i < outOne.size(); i++) {
+            HomeFlow a = outOne.get(i), b = outBig.get(i);
+            captures &= a.key().equals(b.key());
+            for (int f = 0; f < HomePosition.FIELDS; f++) captures &= near(a.total().field(f) * SCALE, b.total().field(f));
+        }
+        check("the estate and outbound captures are a thousand times as large, in the same rows, no more of them", captures);
+        check("the owners, in households, are a thousand times as many",
+                near(one.bal.ownerHouseholds() * SCALE, big.bal.ownerHouseholds()));
+
+        // Split and merge: positions of one kind in one cell are one record, however they arrived.
+        Household[] two = new Household[2];
+        Town ageing = ageingTown(1, two);
+        int recordsBefore = records(ageing.bal);
+        ageing.run();
+        check("an ageing on merges the arrivals' house into the elders' one: a record fewer than the two cells held and one more for the condo",
+                records(ageing.bal) == recordsBefore + 1 && two[1].homePositions().size() == 2);
+
+        HouseholdBalance bal = new HouseholdBalance();
+        Household cell = bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        cell.households = 200;
+        cell.savings = 500;
+        HomePosition first = holding(30, 1000), second = holding(10, 2000);
+        bal.addHomes(cell.key(), HOUSE, first, 0);
+        bal.addHomes(cell.key(), HOUSE, second, 0);
+        boolean sums = true;
+        for (int f = 0; f < HomePosition.FIELDS; f++) sums &= near(got(cell, HOUSE, f), (first.field(f) + second.field(f)) / 200);
+        check("two purchases of one kind in one cell are one position, the sum of both over the households", sums && cell.homePositions().size() == 1);
+        check("...and one row in the save", bal.homePositionsForSave().size() == 1);
+
+        HouseholdBalance twice = new HouseholdBalance();
+        List<HomeRow> rows = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            HomeRow r = new HomeRow();
+            r.cell = cell.key(); r.recipe = HOUSE.recipe(); r.dwelling = HOUSE.dwelling(); r.insured = HOUSE.insured();
+            r.homes = .1; r.basis = 7; r.balance = 5; r.behind = .01; r.owedLoan = 2;
+            rows.add(r);
+        }
+        twice.restoreHomePositions(rows);
+        List<HomeRow> merged = twice.homePositionsForSave();
+        check("two rows of one cell and kind in a save load as one position", merged.size() == 1 && near(merged.get(0).homes, .2)
+                && near(merged.get(0).basis, 14) && near(merged.get(0).balance, 10) && near(merged.get(0).behind, .02) && near(merged.get(0).owedLoan, 4));
+    }
+
+    /* ---- 12 ---- */
+    static void saveRestoreAndCensus() {
+        section("12. save and restore, the census copy, and the purchase, the default and the cash");
+
+        HouseholdBalance bal = new HouseholdBalance();
+        Household couples = bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        couples.households = 200;
+        couples.savings = 500;
+        couples.homes.put(HOUSE, holding(.3, 1.0 / 3));
+        couples.homes.put(CONDO, holding(.1, 7.7));
+        Household singles = bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED);
+        singles.households = 100;
+        singles.homes.put(HOUSE, holding(.5, 2.5));
+        Household elders = bal.cell(FamilyStructure.ELDER_ALONE, PayTier.COLLEGE);
+        elders.households = 10;
+        elders.homes.put(CONDO, holding(1, 1e-3));
+
+        List<HomeRow> rows = bal.homePositionsForSave();
+        check("a save has a row for every position, per household, cell by cell", rows.size() == 4 && rows.get(0).cell != null);
+        HouseholdBalance back = new HouseholdBalance();
+        back.restoreHomePositions(rows);
+        check("restoring the rows into a fresh ledger gives the same rows, to the last bit", sameRows(rows, back.homePositionsForSave()));
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        List<HomeRow> viaJson = gson.fromJson(gson.toJson(rows), new com.google.gson.reflect.TypeToken<List<HomeRow>>() { }.getType());
+        check("...and through Gson", sameRows(rows, viaJson));
+
+        List<HomeRow> mark = bal.homePositionsForSave();
+        HomeRow unknown = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
+        unknown.cell = "no such cell";
+        HomeRow negative = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
+        negative.balance = -1e-9;
+        HomeRow notFinite = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
+        notFinite.basis = Double.NaN;
+        HomeRow crowded = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
+        crowded.homes = 1 + 2e-9;
+        check("a restore refuses an unknown cell", refusedIAE(() -> bal.restoreHomePositions(List.of(unknown))));
+        check("...a negative field", refusedIAE(() -> bal.restoreHomePositions(List.of(negative))));
+        check("...a field that is not finite", refusedIAE(() -> bal.restoreHomePositions(List.of(notFinite))));
+        check("...more homes in a cell than households", refusedIAE(() -> bal.restoreHomePositions(List.of(crowded))));
+        check("...a bad row among good ones, and then nothing changed",
+                refusedIAE(() -> bal.restoreHomePositions(List.of(rows.get(0), rows.get(1), negative))) && sameRows(mark, bal.homePositionsForSave()));
+        HomeRow justFull = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
+        justFull.homes = 1 + 1e-10; justFull.behind = 0;
+        HouseholdBalance full = new HouseholdBalance();
+        full.restoreHomePositions(List.of(justFull));
+        check("...but not a rounding past one home a household", full.homePositionsForSave().size() == 1);
+        bal.restoreHomePositions(null);
+        check("a null list clears every position", records(bal) == 0 && bal.homePositionsForSave().isEmpty());
+        bal.restoreHomePositions(rows);
+        check("fixture: the positions are back", sameRows(rows, bal.homePositionsForSave()));
+
+        // Owners, per cell and in the city.
+        check("a cell's owners are the homes of every kind per household", near(bal.owners(couples.key()), .4) && near(bal.owners(elders.key()), 1));
+        check("the city's owner households are the cells' owners times their households",
+                near(bal.ownerHouseholds(), .4 * 200 + .5 * 100 + 1 * 10));
+        check("owners of an unknown cell are refused", refusedIAE(() -> bal.owners("no such cell")));
+
+        // The currency reform: money moves, counts do not.
+        HouseholdBalance reform = new HouseholdBalance();
+        reform.restoreHomePositions(rows);
+        reform.redenominate(.01);
+        boolean money = true, counts = true;
+        for (HomeRow r : rows) for (HomeRow x : reform.homePositionsForSave()) if (r.cell.equals(x.cell) && r.recipe == x.recipe) {
+            money &= near(x.basis, r.basis * .01) && near(x.balance, r.balance * .01) && near(x.rateWeight, r.rateWeight * .01)
+                    && near(x.monthsWeight, r.monthsWeight * .01) && near(x.owedLoan, r.owedLoan * .01) && near(x.owedFee, r.owedFee * .01)
+                    && near(x.owedTax, r.owedTax * .01) && near(x.owedCost, r.owedCost * .01);
+            counts &= x.homes == r.homes && x.behind == r.behind;
+        }
+        check("a currency reform scales the cost, the mortgage, its weights and what is owed", money);
+        check("...and leaves the homes and the homes behind as counts", counts);
+
+        // The purchase.
+        HouseholdBalance shop = new HouseholdBalance();
+        Household buyers = shop.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        buyers.households = 200;
+        buyers.savings = 500;
+        HomePosition bought = holding(60, 1000);
+        shop.addHomes(buyers.key(), HOUSE, bought, 10_000);
+        check("a purchase gives the cell the total over its households, every field", positionIs(buyers.homePositions().get(HOUSE), bought, 1.0 / 200));
+        check("...takes the cash from the savings, per household", near(buyers.savings, 500 - 10_000.0 / 200));
+        check("...so the share owning is the homes over the households", near(buyers.owners(), 60.0 / 200));
+        String state = gson.toJson(shop.homePositionsForSave()) + buyers.savings;
+        HomePosition negativeTotal = holding(1, 1);
+        negativeTotal.basis = -1;
+        HomePosition nanTotal = holding(1, 1);
+        nanTotal.owedTax = Double.NaN;
+        boolean refusals = refusedIAE(() -> shop.addHomes("no such cell", HOUSE, bought, 0))
+                && refusedIAE(() -> shop.addHomes(buyers.key(), HOUSE, negativeTotal, 0))
+                && refusedIAE(() -> shop.addHomes(buyers.key(), HOUSE, nanTotal, 0))
+                && refusedIAE(() -> shop.addHomes(buyers.key(), HOUSE, bought, -1))
+                && refusedIAE(() -> shop.addHomes(buyers.key(), HOUSE, bought, Double.NaN))
+                && refusedIAE(() -> shop.addHomes(buyers.key(), HOUSE, bought, 500 * 200 * (1 + 1e-6)))
+                && refusedIAE(() -> shop.addHomes(buyers.key(), HOUSE, holding(141, 1), 0))
+                && refusedIAE(() -> shop.addHomes(shop.cell(FamilyStructure.COUPLE, PayTier.PROFESSIONAL).key(), HOUSE, bought, 0))
+                && refusedIAE(() -> shop.addHomes(buyers.key(), null, bought, 0));
+        check("a purchase is refused for an unknown or empty cell, a figure negative or not finite, more cash than the savings, more homes than households", refusals);
+        check("...and a refused purchase changed nothing", state.equals(gson.toJson(shop.homePositionsForSave()) + buyers.savings));
+        shop.addHomes(buyers.key(), CONDO, holding(0, 0), 0);
+        check("a purchase of nothing leaves no empty position", buyers.homePositions().size() == 1);
+        shop.addHomes(buyers.key(), CONDO, holding(20, 500), 90_000);
+        check("...and the cash a cell spends down to nothing is allowed", buyers.savings == 0 && buyers.homePositions().size() == 2);
+
+        // The default.
+        HouseholdBalance bank = new HouseholdBalance();
+        Household behind = bank.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        behind.households = 200;
+        behind.shutOut = .2;
+        HomePosition p = holding(.4, 10);
+        p.behind = .1;
+        behind.homes.put(HOUSE, p.copy());
+        behind.homes.put(CONDO, holding(.2, 3));
+        behind.homes.get(CONDO).behind = 0;
+        Household shut = bank.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED);
+        shut.households = 100;
+        shut.shutOut = .98;
+        HomePosition q = holding(.5, 4);
+        q.behind = .5;
+        shut.homes.put(HOUSE, q.copy());
+        double[][] beforeDefault = snapshot(bank);
+        HomePosition paid = copyOf(behind, CONDO);
+        final double DEFAULT_RATE = .5;
+        List<HomeFlow> taken = bank.takeDefaults(DEFAULT_RATE);
+        double g = DEFAULT_RATE * p.behind, share = g / p.homes;
+        HomeFlow first = flowFor(taken, behind.key(), HOUSE), second = flowFor(taken, shut.key(), HOUSE);
+        check("the defaults are the rate of the homes behind, one row for each position with some, none for the homes up to date",
+                taken.size() == 2 && first != null && second != null);
+        boolean moved = near(first.total().homes, g * 200) && near(first.total().behind, g * 200);
+        for (int f = 1; f < 5; f++) moved &= near(first.total().field(f), p.field(f) * share * 200);
+        for (int f = 6; f < HomePosition.FIELDS; f++) moved &= near(first.total().field(f), p.field(f) * DEFAULT_RATE * 200);
+        check("...they take the share of the cost, the mortgage and its weights, and the rate of what is owed, in totals", moved);
+        boolean left = near(got(behind, HOUSE, 0), p.homes - g) && near(got(behind, HOUSE, 5), p.behind - g);
+        for (int f = 1; f < 5; f++) left &= near(got(behind, HOUSE, f), p.field(f) * (1 - share));
+        for (int f = 6; f < HomePosition.FIELDS; f++) left &= near(got(behind, HOUSE, f), p.field(f) * (1 - DEFAULT_RATE));
+        check("...the households still behind keep the rest", left);
+        check("the homes that were not behind are not touched", sameExactly(copyOf(behind, CONDO), paid));
+        check("the households that defaulted are shut out of credit: the cell's share rises by them", near(behind.shutOut, .2 + g));
+        check("...capped at one", shut.shutOut == 1);
+        check("a cell whose homes are all behind loses the rate of them", near(second.total().homes, DEFAULT_RATE * q.behind * 100)
+                && near(got(shut, HOUSE, 0), q.homes * (1 - DEFAULT_RATE)));
+        List<HomeFlow> rest = bank.takeDefaults(1);
+        check("at a rate of one every home left behind defaults, and a position with nothing left is dropped",
+                rest.size() == 2 && shut.homePositions().isEmpty() && got(behind, HOUSE, 5) == 0 && near(got(behind, HOUSE, 0), p.homes - g - (p.behind - g)));
+        check("a rate of nothing takes nothing", bank.takeDefaults(0).isEmpty());
+        check("a rate that is negative, over one or not finite is refused",
+                refusedIAE(() -> bank.takeDefaults(-.1)) && refusedIAE(() -> bank.takeDefaults(1.1)) && refusedIAE(() -> bank.takeDefaults(Double.NaN)));
+        double[][] afterDefault = snapshot(bank);
+        double worst = 0;
+        for (int k = 0; k < KINDS.length; k++) for (int f = 0; f < HomePosition.FIELDS; f++) {
+            double sum = afterDefault[k][f] + flowOf(taken, KINDS[k], f) + flowOf(rest, KINDS[k], f);
+            worst = Math.max(worst, Math.abs(sum - beforeDefault[k][f]) / Math.max(1, Math.abs(beforeDefault[k][f])));
+        }
+        check(String.format("what the cells hold after the defaults, with the defaults, is what they held, every field (gap %.1e)", worst), worst <= TOL);
+
+        // The cash.
+        HouseholdBalance cash = new HouseholdBalance();
+        Household payee = cash.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        payee.households = 200;
+        payee.savings = 450;
+        cash.receiveCash(payee.key(), 4000);
+        check("a defaulted seller's surplus is shared over the cell's households", near(payee.savings, 450 + 4000.0 / 200));
+        check("...and refused for an unknown or empty cell, a negative sum or a sum not finite",
+                refusedIAE(() -> cash.receiveCash("no such cell", 1)) && refusedIAE(() -> cash.receiveCash(payee.key(), -1))
+                        && refusedIAE(() -> cash.receiveCash(payee.key(), Double.POSITIVE_INFINITY))
+                        && refusedIAE(() -> cash.receiveCash(cash.cell(FamilyStructure.COUPLE, PayTier.PROFESSIONAL).key(), 1)));
+
+        // The census copy.
+        HouseholdBalance balance = new HouseholdBalance();
+        FamilyModel families = new FamilyModel();
+        Household source = balance.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED);
+        Household on = balance.unemployed(UnemployedHousehold.Status.ON_EI);
+        Household off = balance.unemployed(UnemployedHousehold.Status.OFF_EI);
+        final double SOURCE = 10, LEAVES = .2;
+        source.households = SOURCE;
+        source.savings = 120;
+        source.homes.put(HOUSE, holding(.5, 2));
+        source.homes.put(CONDO, holding(.25, 5));
+        balance.setOutsideCensus(c -> c == on ? SOURCE : 0);
+        balance.setFlows(0, 0, 0, 0, 0, LEAVES, 0);
+        double[] fresh = new double[balance.cells().size()];
+        int oi = balance.cells().indexOf(on), fi = balance.cells().indexOf(off);
+        fresh[oi] = SOURCE;
+        String savedBefore = gson.toJson(balance.homePositionsForSave());
+        Household projected = balance.housingCensusCells(families, fresh)[oi];
+        double stayed = 1 - LEAVES;
+        check("the census copy carries the positions to the unemployed who take the source's place, diluted by the arrivals the flows leave",
+                positionIs(projected.homePositions().get(HOUSE), source.homePositions().get(HOUSE), stayed)
+                        && positionIs(projected.homePositions().get(CONDO), source.homePositions().get(CONDO), stayed));
+        check("the live cells still hold what they held", savedBefore.equals(gson.toJson(balance.homePositionsForSave())));
+        check("a quote captures nothing, though a fifth of the households left in it",
+                balance.takeHomesOutbound().isEmpty() && balance.takeHomesToEstate().isEmpty());
+        double[] split = fresh.clone();
+        split[fi] = SOURCE;
+        Household[] tied = balance.housingCensusCells(families, split);
+        check("two new cells share the owners pro rata, and make none",
+                near(tied[oi].owners() * SOURCE + tied[fi].owners() * SOURCE, source.owners() * SOURCE * stayed)
+                        && near(tied[oi].owners(), tied[fi].owners()));
+        HouseholdBalance.HousingResources resources = balance.strikeHousingBudgets(families, new HouseholdAccounts(), 0, c -> 0, c -> 0, .03, 1).get(on.key());
+        check("the quote's resources count the projected owner households: the projected owners times the projected households",
+                near(resources.owners(), projected.owners() * projected.households()));
+        check("...which are the source's owners, less the leavers", near(resources.owners(), source.owners() * SOURCE * stayed));
+        check("a quote's resources with no owners say none, and the two-argument record has none",
+                new HouseholdBalance.HousingResources(3, 4).owners() == 0 && new HouseholdBalance.HousingResources(3, 4).budget() == 4);
     }
 
     static boolean tierRefused(double down) {

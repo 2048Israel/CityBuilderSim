@@ -378,6 +378,114 @@ public abstract class Household {
     }
 
     /**
+     * WHAT KIND OF HOME A POSITION IS (HO1): the recipe it was built from, the dwelling's type and whether it is insured.
+     * Ordered by recipe, then dwelling, then insured, so every walk over the positions is the same walk.
+     */
+    public record HomeKey(int recipe, String dwelling, boolean insured) implements Comparable<HomeKey> {
+        @Override public int compareTo(HomeKey o) {
+            int c = Integer.compare(recipe, o.recipe);
+            if (c != 0) return c;
+            if (dwelling == null || o.dwelling == null) {
+                if (dwelling != o.dwelling) return dwelling == null ? -1 : 1;
+            } else {
+                c = dwelling.compareTo(o.dwelling);
+                if (c != 0) return c;
+            }
+            return Boolean.compare(insured, o.insured);
+        }
+    }
+
+    /**
+     * HOMES OWNED, AS ONE POSITION (HO1): no home and no mortgage has an identity here, only the sums of one kind of
+     * home in one cell. In a cell's own ledger every figure is PER HOUSEHOLD of the cell (the class header's rule), so
+     * the homes are the share of households owning that kind (the cell's owners() sum these, and are at most 1); the
+     * same class holds a TOTAL when a caller carries one (HouseholdBalance.HomeFlow, addHomes()), and says which.
+     * `behind` is a count of homes, like `homes`; the weights are a rate or the months left times the balance, so an
+     * average is a weight over the balance.
+     */
+    public static final class HomePosition {
+        /** The fields in the order a stock list walks them: the six that describe the homes, then the four arrears. */
+        public static final int FIELDS = 10;
+        /** Homes owned (a count); what they cost (basis); the mortgage balance; rate x balance; months left x balance; homes in arrears (a count). */
+        public double homes, basis, balance, rateWeight, monthsWeight, behind;
+        /** The arrears owed on the homes behind: the loan's payments, the lender's fees, the property tax and the upkeep. */
+        public double owedLoan, owedFee, owedTax, owedCost;
+
+        /** Field k of FIELDS, in the order above. */
+        public double field(int k) {
+            switch (k) {
+                case 0: return homes;
+                case 1: return basis;
+                case 2: return balance;
+                case 3: return rateWeight;
+                case 4: return monthsWeight;
+                case 5: return behind;
+                case 6: return owedLoan;
+                case 7: return owedFee;
+                case 8: return owedTax;
+                case 9: return owedCost;
+                default: throw new IllegalArgumentException("No home field " + k);
+            }
+        }
+
+        /** Sets field k of FIELDS. */
+        public void field(int k, double v) {
+            switch (k) {
+                case 0: homes = v; break;
+                case 1: basis = v; break;
+                case 2: balance = v; break;
+                case 3: rateWeight = v; break;
+                case 4: monthsWeight = v; break;
+                case 5: behind = v; break;
+                case 6: owedLoan = v; break;
+                case 7: owedFee = v; break;
+                case 8: owedTax = v; break;
+                case 9: owedCost = v; break;
+                default: throw new IllegalArgumentException("No home field " + k);
+            }
+        }
+
+        public HomePosition copy() { return scaled(1); }
+
+        /** True when every field is zero: a position nobody holds is not kept. */
+        public boolean isEmpty() {
+            for (int k = 0; k < FIELDS; k++) if (field(k) != 0) return false;
+            return true;
+        }
+
+        /** A new position, every field times f (a per-household position times its households is the total, and back). */
+        public HomePosition scaled(double f) {
+            HomePosition p = new HomePosition();
+            for (int k = 0; k < FIELDS; k++) p.field(k, field(k) * f);
+            return p;
+        }
+
+        /** This position plus o times f, field by field; this one, for a chain. */
+        public HomePosition addScaled(HomePosition o, double f) {
+            for (int k = 0; k < FIELDS; k++) field(k, field(k) + o.field(k) * f);
+            return this;
+        }
+    }
+
+    /**
+     * ...the homes this cell's households own, by kind, PER HOUSEHOLD of the cell: a STOCK on the class header's terms,
+     * carried, saved by the cell's name (HouseholdBalance.homePositionsForSave()) and moved with the people
+     * (HouseholdBalance.stocks()). No home is taxed as a security is: the principal residence. A position with
+     * nothing in it is not kept.
+     */
+    final java.util.TreeMap<HomeKey, HomePosition> homes = new java.util.TreeMap<>();
+
+    /** The share of this cell's households that own their home (the homes of every kind, per household): 0 to 1. */
+    public double owners() {
+        double t = 0;
+        for (HomePosition p : homes.values()) t += p.homes;
+        return t;
+    }
+
+    /** The cell's positions, by kind, per household: read only. */
+    public java.util.Map<HomeKey, HomePosition> homePositions() { return java.util.Collections.unmodifiableMap(homes); }
+
+    /**
      * CARS THIS HOUSEHOLD OWNS, per household of the cell, 0 to 1 (2026-09-16).
      *
      * A STOCK LIKE THE OTHERS AND NOT LIKE THEM. It sits beside savings, debt,
@@ -1533,6 +1641,7 @@ public abstract class Household {
         revolving = lateDebt = lateShare = shutOut = 0;
         bankruptcyLeaving = bankruptcyCash = 0;
         paper = 0; bonds = 0; bondFace.clear();
+        homes.clear();
         cars = 0; mealsEaten = 0; carePaid = 1;
         groceriesGot = 0; groceriesAsked = 0; groceriesNeed = 0; assistance = 0;
         meansIncome = 0;
@@ -1560,6 +1669,11 @@ public abstract class Household {
         bondsSold *= scale;  bondIncome *= scale;
         bondFace.replaceAll((id, v) -> v * scale);
         recountBonds();
+        // ...and the homes' money (HO1): the cost, the mortgage and what is owed; the homes and the homes behind are counts, and the rate and months are in their weights.
+        for (HomePosition p : homes.values()) {
+            p.basis *= scale;  p.balance *= scale;  p.rateWeight *= scale;  p.monthsWeight *= scale;
+            p.owedLoan *= scale;  p.owedFee *= scale;  p.owedTax *= scale;  p.owedCost *= scale;
+        }
         /*
          * AND THE MONTH'S INVESTMENT INCOME, which is money like the rest of
          * this line and was left off it on the first try (2026-09-17).
