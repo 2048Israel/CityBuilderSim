@@ -31,9 +31,10 @@ for its wuick borrow".
   - C's gauges, quick build, money and debt, and maybe the lenses are the choices, so B and C come back as choices;
   - A with the changes above is the default;
   - the choice is kept in `GamePrefs`, never in a save.
-- **The shape is UX15's ticket console** (mock-03-ticket, `borrow.css` `.console`): an even 100 px band, 1150 px
-  wide, its top corners rounded 60 px, with a 46x22 pill handle inside its top centre. It replaces the crowned shell
-  drawn below. This is the desk chat's reading of "image 3", which he has been asked to confirm.
+- **The shape stays this study's crowned shell** (mock-01 and mock-03, `console.css` `.shell`): about 82 px at its
+  ends rising to 110 px at its crown, the round knob sticking up at the centre. Jerus confirmed it on
+  mock-03-debt-card.png (desk chat about 19:05): "Just to confirm, this console shape is what i want". The ticket's
+  even band with its pill handle is not the shape.
 - **Borrow on the console opens UX15's ticket.** The ticket's whole-page link opens UX15's A.
 - The brief, `docs/queue/UX14.md`, has it in full.
 
