@@ -742,8 +742,10 @@ public final class CityNeeds {
      * recovery the player bought by leaning against it. Its reading names the
      * miss and, while the rate does not lean all the way, how far the dial
      * sits from the advice the lean is measured against - the Standard
-     * rule's at any strictness (0.7.52; DebtManager.holdingRate()), named so
-     * off Standard; at rest, how far the city trusts the bank.
+     * rule's at any strictness (0.7.52; DebtManager.holdingRate()), on the
+     * smoothing rule's path while the rule holds the dial (ASH2-H;
+     * DebtManager.holdingPath()), named so off Standard; at rest, how far
+     * the city trusts the bank.
      * The lever is the policy rate (Go.MONEY). The header's INFLATION tile
      * and the Policy tab's flag read the same row, so the three agree.
      */
@@ -762,7 +764,7 @@ public final class CityNeeds {
             reading = String.format("trust falling: %.1f pts %s the target", Math.abs(miss) * 100, miss >= 0 ? "over" : "under");
             if (e.getLean() < 1) {
                 PriceIndex index = game.getPriceIndex();
-                double rule = rates.holdingRate(index.hasRate() ? index.inflation() : rates.getInflationTarget());
+                double rule = rates.holdingPath(index.hasRate() ? index.ruleInflation() : rates.getInflationTarget());
                 double gap = rule - rates.getPolicyRate();
                 reading += String.format(", the dial %.1f pts %s the %s", Math.abs(gap) * 100, gap >= 0 ? "under" : "over",
                         rates.getStrictness() == DebtManager.Strictness.STANDARD ? "rule" : "Standard rule");

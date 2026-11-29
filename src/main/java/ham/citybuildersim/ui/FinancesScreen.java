@@ -2389,9 +2389,10 @@ final class FinancesScreen {
          WHAT THE       the dial, the rule at today's inflation, the dial in a
          MARKET         year, in five and where it settles; what that leans
          EXPECTS        to; and that expected inflation settles off the target
-                        by as much as credibility falls short. The dial drifts
-                        to the rule, whoever holds it (YieldCurve
-                        .DRIFT_MONTHS).
+                        by as much as credibility falls short. A dial in the
+                        hand drifts to the rule (YieldCurve.DRIFT_MONTHS); the
+                        autopilot's follows the rule's own smoothing (ASH2,
+                        YieldCurve.ruledPath()).
          THE 10-YEAR    a bar of its parts - the dial the market expects, what
          RATE           the city's debt adds, the term premium, and what the
                         central bank takes off, outlined - a line each and the
@@ -2513,8 +2514,9 @@ final class FinancesScreen {
     static final String CURVE_INFO = "Each point is what the city pays to borrow for that term: the zero rate. The short end "
             + "is the floor - the dial, or what the bank's money costs it, whichever is higher - plus what the city's own "
             + "debt adds. Further out, each month is priced at where the market expects the dial to be then: the rule's "
-            + "rate at the inflation it expects, with the dial drifting there over about " + YieldCurve.DRIFT_MONTHS
-            + " months whoever holds it - plus the debt's spread. Longer money adds a term premium on top, less whatever "
+            + "rate at the inflation it expects, the autopilot's dial closing half its gap to it every " + DebtManager.RULE_HALF_LIFE
+            + " months as the rule does, a dial held by hand drifting there over about " + YieldCurve.DRIFT_MONTHS
+            + " months - plus the debt's spread. Longer money adds a term premium on top, less whatever "
             + "the central bank's holdings of term paper take off it. Today's curve is the heavy line; a year ago and "
             + "two years ago are the same curve as it stood then, kept each month, and are left off until the city has "
             + "that much history. The world's is what dollar paper pays. The dashed line is the dial the market expects, "
@@ -2717,8 +2719,9 @@ final class FinancesScreen {
 
     /** WHAT THE MARKET EXPECTS THE DIAL TO DO's (i): the path the curve is built on (CD6, board 5, note A). */
     static final String EXPECT_INFO = "The dial the market expects, month by month, is the path the whole curve is built on. "
-            + "It starts at the dial and closes the gap to the rule over about " + YieldCurve.DRIFT_MONTHS + " months, whoever "
-            + "holds the dial - by hand or on autopilot. The rule it closes on follows the inflation the city expects, which "
+            + "It starts at the dial. On autopilot the market knows the rule and prices it: the rate closes half its gap "
+            + "to the rule every " + DebtManager.RULE_HALF_LIFE + " months, as the rule moves it. A dial held by hand is "
+            + "expected to come back to the rule over about " + YieldCurve.DRIFT_MONTHS + " months. The rule it closes on follows the inflation the city expects, which "
             + "is not today's: it settles between what the city has lived through and the target, by how far people "
             + "believe the bank. Credibility shows at the long end of the curve for that reason. Under a peg the dial is "
             + "tied to the US's rate plus the spread and the market expects it to stay tied: the rule it closes on is then "
@@ -2740,8 +2743,11 @@ final class FinancesScreen {
                 flag(expectWords(ledger, ui.game.getCredibility()), Palette.RAISED),
                 muted(ledger.isTied()
                         ? "Under the peg the market prices the dial staying tied, whoever holds it, and not coming back to the inflation rule."
-                        : "By hand or on autopilot, the market prices the same path: a dial held off the rule is expected to come "
-                        + "back to it over about " + YieldCurve.DRIFT_MONTHS + " months."));
+                        : ledger.ruleHoldsTheDial()
+                        ? "On autopilot the market prices the rule's own path: the rate closes half its gap to the rule every "
+                        + DebtManager.RULE_HALF_LIFE + " months, in quarter points."
+                        : "By hand, a dial held off the rule is expected to come back to it over about "
+                        + YieldCurve.DRIFT_MONTHS + " months."));
         return card;
     }
 
