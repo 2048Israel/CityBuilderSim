@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-ASH4-gBSTxsCj -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — ASH4, four checks from Ashbourne — 2026-11-28, ready, see docs/queue/ASH4-notes.md
 From Jerus's Ashbourne findings 5, 12, 11 and 16, each caused on a fixture in AshbourneCheck. Finding 5 was a bug: the
