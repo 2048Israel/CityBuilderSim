@@ -104,6 +104,13 @@ On the PC (the laptop, 125%), one JVM at a time, through `AllChecks -f` unless s
   page's content changed. Both now ask for none and are grown to the window's foot. UX9's queue row
   ("mends UiSteadyCheck's -services- and -infrastructure-") has nothing left to mend there, and the two
   rows can leave `known-reds.txt`.
+- **UiSteadyCheck after merging ASH3** (0.9.224): the same 3 reds on two runs; the first run also had
+  two on `020-construction-timeline` (a toast, "[!] Your businesses have nowhere to build", gone between
+  the two measures of an unchanged redraw). A toast fades on the wall clock (`TOAST_SECONDS`, 8 s): the
+  month section 4 plays on the page before can raise one, and the walk's own pace decides whether its 8 s
+  end between that page's two measures. The second run was green there, and the earlier three runs
+  never showed it. It is a race in the harness, not the frame's, and it is not in the ship file's rows.
+  If a gate run shows it, it goes to UX3, the toasts' batch.
 - **ToastCheck, ClockCheck, ChartFitCheck, MoneyWordsCheck, NewUnitCheck, StepsCheck**: green.
 - **KeptCheck**, run directly with the suite's flags (`AllChecks` stops it at 1,740 s here; it took
   2,359 s): 5 reds, each line main's on the PC. Main's classes (7b41beaba, a detached scratch worktree)
@@ -143,7 +150,8 @@ over the run's 2,405 months are byte for byte the same, by md5:
 Both runs end with the same two findings, main's known ones: "a building on the map moved" (DM5's row)
 and "industry stands farther out than the homes" (CL7's), and took 1,774 s and 1,763 s. No ensemble:
 the trace did not move. The later commits moved the strip's two classes into their own files and
-touched no model class.
+touched no model class. The trace was taken before merging ASH3 (0.9.224, a model change of its own);
+the merge adds none of UX2's, so the branch's trace is main's at every merge.
 
 ## 5. The pictures
 
