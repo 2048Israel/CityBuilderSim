@@ -989,9 +989,8 @@ public class RefineryCheck {
         // the town with the owner families off its labour force it loses by one ("a Small Cracking Unit would lose $0.0k a month on it"), so
         // nothing is ordered in the two years. The refiners' path to an order is under test, not the owners (OwnerCheck's).
         Game g = plannerTown("refinerycheck-plan", false, false);
-        // 1900's CAUSES OF DEATH HELD OFF (BA1, 2026-11-05; R0b): the fixture is today's town, whose wells' crude covers the refinery's run to the barrel. With 1900's deaths the
-        // people differ, and the month's crude bought leaves 9.1e-13 barrels filled from the world, so the fixture's "imported == 0" is not met by a float's residue.
-        g.holdCausesOfDeathOff();
+        // 1900's causes of death run here again (MKR1, 2026-11-29): BA1 held them off because the month's crude bid left a float's step (9.1e-13 barrels)
+        // filled from the world against "imported == 0"; the clearing now fills a bid the wells' crude covers whole (Markets.share(), MarketClearCheck).
         /*
          * ...ON THE GOODS' LITERALS (WN3, the world market): the section's premise is a unit that earns something at the city's prices, and in this
          * town it does so by a hair - $0.4k to $1k a month on $30M at the literals' prices, the run at nameplate - which is a figure of the literals'

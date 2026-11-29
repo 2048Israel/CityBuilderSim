@@ -43,6 +43,9 @@ adds its line here, not in `CLAUDE.md`.
         GroundInputCheck.java      NG1: a works the ground limits buys the inputs of what its ground
                                    gives - iron diesel, coal diesel, leach acid, a gold mill's acid and
                                    diesel - none on worked-out ground, ample ground kept to the bit, held vans in HELD
+        MarketClearCheck.java      MKR1: a market whose offers cover the bids fills each whole - a bid whose
+                                   old share x * fill / bid rounds a step low, imported == 0 to the bit, the
+                                   city's alone and a sector's beside it; the partial fill pro rata; the goods kept
         HousingDoorCheck.java      HN1's landlords at the lender's door: the ensemble's AUTO2 seed 12
                                    played to m500, no landlord whose till buys one of the homes the
                                    plan passed held with none, and LongPlaytest's homeless watch
