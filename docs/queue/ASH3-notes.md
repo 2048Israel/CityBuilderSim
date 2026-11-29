@@ -176,6 +176,9 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
   SchoolingLadderCheck, Village1900Check, GapOrderCheck, YoungBankCheck, RestaurantsCheck, HouseholdCheck, LabourCheck,
   PopulationCheck, BuildCardCheck; by the slices BuybackCheck, CentralBankPaceCheck, BusinessServicesCheck,
   BuildAdviceCheck (CentralBankCheck showed 0 FAIL through 26 sections before the slice stopped it).
+- After REV-ASH3's mend, named again, one at a time: AshbourneMendsCheck (5b included), HungerCheck, GroceryCheck,
+  StaffingDrawCheck, StaffingTieCheck, LuxuryRetailCheck green; AutoBuildCheck FS12's known red alone;
+  `./batch-check.sh --fast` exit 0.
 - Main's known reds only: InvestCheck (gate.txt), AutoBuildCheck (FS12's replay premise), PlanCheck ((g) and (2),
   gate.txt), and PlanCheck's "each planned in no more than 40 ms" on the loaded laptop (no map code changed; the gate box
   judges timing).
