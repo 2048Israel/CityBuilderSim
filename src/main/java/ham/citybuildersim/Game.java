@@ -5305,15 +5305,17 @@ public class Game {
          * (each sector in proportion to max(0, its cash)). Charging the interest
          * on one base and paying it on another is how the money went missing -
          * see Bank.fundToCover().
+         *
+         * AND THE PARKING POOLS' TRUST ACCOUNTS (REV-RES4 4): a condominium's
+         * reserve is a bank deposit like any other, though it is held for the
+         * owners and is not Real Estate's cash to spend. getSectorDeposits() is
+         * the one base - the sectors in credit plus the trust - and the bank's
+         * book, M2 and the interest split below all read it.
          */
-        double sectorCash = 0;
-        for (String s : Sectors.KEYS) {
-            sectorCash += Math.max(0, economyManager.getSectorCash(s));
-        }
         bank.refresh(
                 buildingManager.countByName("Commercial Bank"),
                 householdBalance.totalSavings(),
-                sectorCash,
+                getSectorDeposits(),
                 economyManager.getBusinessDebtManager().getAllPrincipal(),
                 // The city's DOMESTIC paper, since 0.7.0: the bank holds what it
                 // bought. This was getAllPrincipal(), dollar bonds included -
@@ -14990,19 +14992,28 @@ public class Game {
          * month - see EconomyManager.recordDepositInterest().
          */
         economyManager.clearDepositInterest();
-        if (sectorInterest > 0) {
-            double totalSectorCash = 0;
+        /*
+         * The parking pools' trust accounts are depositors too (REV-RES4 4),
+         * on the same base the bank charged this on (getSectorDeposits()):
+         * their share goes to the accounts pro rata to their cash and is
+         * recorded per pool, never to Real Estate's till. creditInterest() runs
+         * every month, with 0 when the bank paid nothing, so no month keeps
+         * the last one's figure.
+         */
+        Parking trust = getSectors().realEstate().parking();
+        double totalSectorCash = 0, trustCash = trust.commonCash();
+        for (String s : Sectors.KEYS) {
+            totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
+        }
+        double depositBase = totalSectorCash + trustCash;
+        trust.creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * trustCash / depositBase : 0);
+        if (sectorInterest > 0 && totalSectorCash > 0) {
             for (String s : Sectors.KEYS) {
-                totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
-            }
-            if (totalSectorCash > 0) {
-                for (String s : Sectors.KEYS) {
-                    double held = Math.max(0, economyManager.getSectorCash(s));
-                    if (held <= 0) continue;
-                    double share = sectorInterest * held / totalSectorCash;
-                    economyManager.setSectorCash(s, economyManager.getSectorCash(s) + share);
-                    economyManager.recordDepositInterest(s, share);
-                }
+                double held = Math.max(0, economyManager.getSectorCash(s));
+                if (held <= 0) continue;
+                double share = sectorInterest * held / depositBase;
+                economyManager.setSectorCash(s, economyManager.getSectorCash(s) + share);
+                economyManager.recordDepositInterest(s, share);
             }
         }
 
@@ -17923,11 +17934,15 @@ public class Game {
     /** What the households have banked - their savings, which are their deposits. */
     public double getHouseholdDeposits() { return householdBalance.totalSavings(); }
 
-    /** What the businesses have banked: each sector's cash, counted only when in credit (an overdraft is a loan, not a negative deposit). */
+    /**
+     * What the businesses have banked: each sector's cash, counted only when in credit (an overdraft is a loan, not a negative
+     * deposit), and the parking pools' trust accounts (REV-RES4 4), which are bank deposits held for the owners though not Real
+     * Estate's cash to spend.
+     */
     public double getSectorDeposits() {
         double held = 0;
         for (String s : Sectors.KEYS) held += Math.max(0, economyManager.getSectorCash(s));
-        return held;
+        return held + getSectors().realEstate().parking().commonCash();
     }
 
     /** For tests and for the graph screen. */

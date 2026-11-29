@@ -61,6 +61,14 @@ import java.util.function.ToDoubleFunction;
  *  17. MEASUREMENTS, written to target/RES4-parking-report.md: the recipes, a 36-month city, the fee sensitivity and full occupancy.
  *  18. A BAY BOOKED ON A CELL WITH NO HOUSEHOLDS LEFT is unsettled rent, whole (REV-RES4): the cell held a lease at the clearing and
  *      its households fell to exactly none before the settlement; Real Estate books its share of the whole bill regardless.
+ *  19. THE COMMON ACCOUNTS EARN THE BANK'S INTEREST, PRO RATA TO THEIR CASH (REV-RES4 4): credited to each pool in proportion to what it
+ *      holds, recorded per pool as the month's figure, reset in a month that pays none, saved, redenominated and refused when not finite.
+ *  20. A TRUST ACCOUNT IS A BANK DEPOSIT (REV-RES4 4), not Real Estate's cash to spend: the sector deposits, M2 and the bank's own base
+ *      carry it, and the interest the bank pays on the sectors' deposits is conserved between the sectors' tills and the accounts, split
+ *      at the base the bank charged it on, none of the accounts' share going to Real Estate.
+ *  21. THE SAVE SCALES (ScaleCheck.scale(), the study's copy at K times): the copy loads with its parking accepted, the pools' bays, bills, cash
+ *      and cars, the leases, the cars counted by reason and the month's parking billed are K times, the asks, shares and the next car's fee are
+ *      the city's own, and each pool's receipts are still exactly its scaled leases' bills.
  *
  * Every fixture CAUSES its condition: the cars come from the probability handed to door(), the full pool from needs that pass
  * its lettable bays, the shortage from a pool with nothing to let.
@@ -222,6 +230,9 @@ public class ParkingCheck {
         section("16. a reload, and an old save with no parking", ParkingCheck::reload);
         section("17. measurements (target/RES4-parking-report.md)", ParkingCheck::measurements);
         section("18. a bay booked on a cell with no households left at the settlement is unsettled rent, whole", ParkingCheck::emptyCell);
+        section("19. the common accounts earn the bank's interest pro rata to their cash, and a month that pays none leaves none", ParkingCheck::trustInterest);
+        section("20. a trust account is a bank deposit: in the sector deposits, M2 and the bank's base, its interest conserved", ParkingCheck::trustDeposits);
+        section("21. a city with parking, its save scaled K times by the study's method: the copy loads and its pools, leases and bills are K times", ParkingCheck::scaled);
         System.out.println();
         if (fails == 0) {
             System.out.println("A bay is let to who needs it, billed at the pool's ask, and counted wherever it goes.");
@@ -707,6 +718,11 @@ public class ParkingCheck {
         par.transferToCommon(form("C08").id(), .3);
         par.allocate(st, CAPS, carry, needs, par.leases(), 4);
         par.settleCommon();
+        // The account holds cash (the facility's receipts do not cover its carry in this fixture), earned interest on it.
+        Parking.State cash = par.forSave();
+        for (Parking.PoolState p : cash.pools) if (p.recipe == form("C08").id()) p.commonCash = 25;
+        par.restore(cash);
+        par.creditInterest(.5);
         par.setNoHome(3.5); par.setOutside(.25); par.setNewCarParking(12.3456789);
         return par;
     }
@@ -769,6 +785,20 @@ public class ParkingCheck {
         Parking.State negative = target.forSave();
         negative.noSupply = -1;
         check("a negative counter is refused, the model intact", refused(() -> target.restore(negative)) && gson.toJson(target.forSave()).equals(intact));
+        Parking.State badInterest = target.forSave();
+        badInterest.pools.get(0).commonInterest = Double.POSITIVE_INFINITY;
+        Parking.State negativeInterest = target.forSave();
+        negativeInterest.pools.get(0).commonInterest = -.5;
+        check("an interest on a common account that is not finite, or is negative, is refused, the model intact (REV-RES4 4)",
+                refused(() -> target.restore(badInterest)) && refused(() -> target.restore(negativeInterest))
+                        && gson.toJson(target.forSave()).equals(intact));
+        com.google.gson.JsonObject older = gson.toJsonTree(state).getAsJsonObject();
+        for (var q : older.getAsJsonArray("pools")) q.getAsJsonObject().remove("commonInterest");
+        Parking oldSave = new Parking();
+        oldSave.restore(gson.fromJson(older, Parking.State.class));
+        check("a save from before the interest existed has none: every pool reads 0 and the rest of the snapshot is as saved",
+                oldSave.commonInterest() == 0 && oldSave.commonCash() == par.commonCash() && oldSave.leases().equals(par.leases())
+                        && par.commonInterest() > 0);
 
         // REV-RES4 5: a pool's figures agree with the leases they were struck with, or the load is refused whole.
         Parking.State own = busy().forSave();
@@ -838,7 +868,7 @@ public class ParkingCheck {
             Parking.PoolState a = was.pools.get(i), b = now.pools.get(i);
             moneyMoved &= near(b.ask, a.ask * 10) && near(b.anchor, a.anchor * 10) && near(b.carry, a.carry * 10) && near(b.receipts, a.receipts * 10)
                     && near(b.commonCash, a.commonCash * 10) && near(b.callDue, a.callDue * 10) && near(b.commonReceived, a.commonReceived * 10)
-                    && near(b.recovered, a.recovered * 10);
+                    && near(b.recovered, a.recovered * 10) && near(b.commonInterest, a.commonInterest * 10);
             quantitiesStayed &= b.supply == a.supply && b.included == a.included && b.lettable == a.lettable && b.demand == a.demand
                     && b.unserved == a.unserved && b.commonShare == a.commonShare && b.privateUsed == a.privateUsed;
         }
@@ -847,7 +877,8 @@ public class ParkingCheck {
             quantitiesStayed &= now.leases.get(i).optional() == was.leases.get(i).optional() && now.leases.get(i).extra() == was.leases.get(i).extra();
         }
         moneyMoved &= near(now.newCarParking, was.newCarParking * 10);
-        check("redenominate(10): every ask, anchor, carry, receipt, account, bill and the new-car figure x 10", moneyMoved);
+        check("redenominate(10): every ask, anchor, carry, receipt, account, its interest, bill and the new-car figure x 10", moneyMoved
+                && was.pools.stream().anyMatch(p -> p.commonInterest > 0));
         check("...no quantity moved: bays, demand, shares, unserved", quantitiesStayed && now.unservedByCell.equals(was.unservedByCell)
                 && now.noHome == was.noHome && refused(() -> money.redenominate(0)));
         boolean scaledReceiptsAreBills = true;
@@ -1058,7 +1089,9 @@ public class ParkingCheck {
             String m = "month " + g.getMonth();
             close(m + ": the common account received billedShare x receipts (" + a.billedShare() + " x " + a.receipts() + ")", b.commonReceived(), in, 1e-9);
             close(m + ": ...and paid out of its cash as far as the facility's carry share went", b.recovered(), paid, 1e-9);
-            close(m + ": its cash is what settleCommon leaves", b.commonCash(), cash - paid, 1e-9);
+            // The households' settlement runs before the bank's step in the month, so the bank's interest on the account's cash
+            // (REV-RES4 4) lands on what settleCommon left.
+            close(m + ": its cash is what settleCommon leaves, and the bank's interest on it (" + b.commonInterest() + ") after", b.commonCash(), cash - paid + b.commonInterest(), 1e-9);
             close(m + ": its call due is what it could not pay", b.callDue(), a.callDue() + due - paid, 1e-9);
             close(m + ": Real Estate booked only its own share of the bills as parkingLet", parkingLet(g), struckShare, 1e-9);
             // The recovered carry is booked at the households' settlement, after Real Estate's strike: upkeep sold waits in the pending
@@ -1387,6 +1420,232 @@ public class ParkingCheck {
         audits(g);
         play(g, CARS);
         audits(g);
+    }
+
+    // ---------------------------------------------------------------- 19
+
+    /**
+     * REV-RES4 4: the bank's interest on the common accounts' deposits is credited to each pool in proportion to its cash (a pool
+     * with none earns none), recorded per pool as the month's commonInterest, and a month that pays nothing leaves no figure of the
+     * last. Built on a snapshot that gives two pools cash of 30 and 10 (the others none), the rest of it the busy city's.
+     */
+    static void trustInterest() {
+        Parking par = busy();
+        Parking.State s = par.forSave();
+        int holding = 0;
+        for (Parking.PoolState p : s.pools) { p.commonCash = holding == 0 ? 30 : holding == 1 ? 10 : 0; p.commonInterest = 0; holding++; }
+        par.restore(s);
+        int first = s.pools.get(0).recipe, second = s.pools.get(1).recipe;
+        check("fixture: two pools hold cash (30 and 10) and none has been paid interest", par.commonCash() == 40 && par.commonInterest() == 0);
+        double credited = par.creditInterest(2);
+        close("interest of 2 on 40 is credited whole", credited, 2, 1e-12);
+        close("...to the first pool, 30 of the 40", par.pool(first).commonInterest(), 1.5, 1e-12);
+        close("...and to the second, 10 of the 40", par.pool(second).commonInterest(), .5, 1e-12);
+        close("...each account's cash grew by its share", par.pool(first).commonCash(), 31.5, 1e-12);
+        check("...a pool with no cash earned none", par.pools().stream().filter(p -> p.recipe() != first && p.recipe() != second)
+                .allMatch(p -> p.commonInterest() == 0 && p.commonCash() == 0));
+        close("...and the accounts hold the 40 and the interest", par.commonCash(), 42, 1e-12);
+        close("...the model's total is the pools' sum", par.commonInterest(), 2, 1e-12);
+        Parking.State saved = par.forSave();
+        check("the interest is in the snapshot: the first pool's saved figure is its share", saved.pools.get(0).commonInterest == par.pool(first).commonInterest());
+        par.creditInterest(0);
+        check("a month in which the bank pays nothing resets every pool's figure and moves no cash",
+                par.commonInterest() == 0 && par.pools().stream().allMatch(p -> p.commonInterest() == 0) && near(par.commonCash(), 42));
+        check("...as does a negative figure, which no account is charged", par.creditInterest(-3) == 0 && par.commonInterest() == 0 && near(par.commonCash(), 42));
+        Parking empty = new Parking();
+        check("no account holds cash: the interest has nowhere to go, nothing is credited and none is recorded", empty.creditInterest(5) == 0 && empty.commonInterest() == 0);
+        Parking none = busy();
+        Parking.State drained = none.forSave();
+        for (Parking.PoolState p : drained.pools) { p.commonCash = 0; p.commonInterest = 3; }
+        none.restore(drained);
+        check("...nor where every account is empty (the figure of a month before is cleared)", none.creditInterest(5) == 0 && none.commonInterest() == 0);
+    }
+
+    // ---------------------------------------------------------------- 20
+
+    /** What the sectors are in credit for (an overdraft is a loan, not a negative deposit): Game.getSectorDeposits() less the trust. */
+    static double sectorsInCredit(Game g) {
+        double sum = 0;
+        for (String key : Sectors.KEYS) sum += Math.max(0, g.getEconomyManager().getSectorCash(key));
+        return sum;
+    }
+
+    /** A figure against the model's to a part in a billion of the figure, with no absolute floor: the interest a trust account earns is a few cents. */
+    static void relative(String label, double actual, double expected) {
+        checks++;
+        boolean ok = Math.abs(actual - expected) <= 1e-9 * Math.max(Math.abs(expected), Double.MIN_NORMAL);
+        if (!ok) fails++;
+        System.out.printf("%-92s %s  %.9g against %.9g%n", label, ok ? "OK" : "FAIL", actual, expected);
+    }
+
+    /** The press's refresh of the bank's book (Game.refreshBank(), private), as the end of the month leaves the stocks: what a load re-reads. */
+    static void refreshBank(Game g) {
+        try {
+            java.lang.reflect.Method m = Game.class.getDeclaredMethod("refreshBank");
+            m.setAccessible(true);
+            m.invoke(g);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Game.refreshBank() could not be called", e);
+        }
+    }
+
+    /** The capital the village's bank is given in trustDeposits(): enough, placed at the policy rate, that its margin pays the deposit rate it chooses. */
+    static final double BANK_CAPITAL = 400_000;
+
+    /**
+     * REV-RES4 4: a condominium's reserve is a bank deposit, so the parking pools' common accounts are in the sector deposits (and so M2)
+     * and in the bank's own base, though not Real Estate's cash to spend. Both the facility's pools are held wholly in common, so the
+     * account takes every bill and pays the carry out of it; the cars come at ALL_CARS so the pools fill and their asks walk up past the
+     * carry, and the account's cash builds month on month. The bank's interest on the sectors' deposits is struck on the base it read
+     * (the sectors in credit and the accounts) and handed out on the same one: the sectors' tills and the accounts share it, the accounts
+     * pro rata to their cash, and Real Estate's till is credited its own share and no more.
+     */
+    static void trustDeposits() {
+        Game g = city("res4-trust");
+        var re = g.getSectors().realEstate();
+        Parking par = re.parking();
+        var bank = g.getBank();
+        var em = g.getEconomyManager();
+        check("fixture: 6 C08 and 3 C07 stand", build(g, "C08", 6, true) && build(g, "C07", 3, true));
+        g.getCohorts().migrate(450);
+        for (int i = 0; i < 3; i++) play(g, ALL_CARS);
+        int c08 = form("C08").id(), c07 = form("C07").id();
+        par.transferToCommon(c08, 1 - par.pool(c08).commonShare());
+        par.transferToCommon(c07, 1 - par.pool(c07).commonShare());
+        check("fixture: both pools are held wholly in common", near(par.pool(c08).commonShare(), 1) && near(par.pool(c07).commonShare(), 1));
+        // The village's bank lends nothing and earns next to nothing, so rule 2 holds its savers at no interest: it is given the capital that
+        // earns the policy rate on its reserves, before the month's audit opens, as a city is given its endowment.
+        bank.injectCapital(BANK_CAPITAL);
+        int held = 0, paid = 0;
+        double sumTrust = 0, sumInterest = 0, sumTrustInterest = 0;
+        for (int i = 0; i < 10; i++) {
+            play(g, ALL_CARS);
+            String m = "month " + g.getMonth();
+            double sectors = sectorsInCredit(g), trust = par.commonCash(), c = par.commonInterest();
+            double interest = bank.getDepositInterestToSectors(), base = bank.getSectorDeposits();
+            double recorded = 0;
+            for (String key : Sectors.KEYS) recorded += em.getDepositInterestPaid(key);
+            double before = trust - c;
+            relative(m + ": the sector deposits are the sectors in credit and the common accounts (" + sectors + " and " + trust + ")",
+                    g.getSectorDeposits(), sectors + trust);
+            relative(m + ": ...M2 carries them", g.getM2(), g.getHouseholdDeposits() + sectors + trust + bank.getForeignDeposits() + g.getCentralBank().getCurrency());
+            relative(m + ": the interest the bank paid the sectors is the sectors' recorded interest and the accounts'", recorded + c, interest);
+            if (interest > 0 && base > 0 && before > 0) {
+                relative(m + ": the accounts' share is the interest times their cash over the base it was struck on (" + before + " of " + base + ")",
+                        c, interest * before / base);
+                relative(m + ": ...and the sectors' tills were credited the rest, none of the accounts' share (" + recorded + ")", recorded, interest * (base - before) / base);
+                boolean pro = true;
+                for (Parking.Pool p : par.pools()) pro &= Math.abs(p.commonInterest() - c * (p.commonCash() - p.commonInterest()) / before) <= 1e-9 * Math.max(c, Double.MIN_NORMAL);
+                check(m + ": ...and each account was credited in proportion to its cash", pro);
+            }
+            audits(g);
+            // The audit's own tolerance is a cent, wider than the accounts' interest here: so the residual itself is held under a tenth of it,
+            // which a second credit of that interest (to Real Estate's till as well) would break.
+            if (c > 0) check(m + ": the pools' residual (" + g.getLastMoneyAudit().residual + ") is under a tenth of the accounts' interest (" + c
+                    + "), which reached the accounts once and Real Estate's till not at all", Math.abs(g.getLastMoneyAudit().residual) < c / 10);
+            refreshBank(g);
+            relative(m + ": the bank's own base, read again off the stocks, is the sectors in credit and the common accounts", bank.getSectorDeposits(), sectors + trust);
+            if (trust > 0) held++;
+            if (c > 0) paid++;
+            sumTrust += trust; sumInterest += interest; sumTrustInterest += c;
+            System.out.printf("   %s: sectors in credit %.6g, common accounts %.6g, bank's base %.6g, interest to the sectors %.6g of it the accounts' %.6g"
+                    + " (deposit rate %.4f chosen %.4f held %s, placement income %.6g)%n", m, sectors, trust, base, interest, c,
+                    bank.depositRate(), bank.getChosenDepositRate(), bank.isDepositPayoutHeld(), bank.getPlacementIncome());
+        }
+        check("not vacuous: the accounts held cash in " + held + " of 10 months (" + sumTrust + ") and were credited interest in " + paid
+                + " (" + sumTrustInterest + " of the " + sumInterest + " the bank paid the sectors)", held > 5 && paid > 5 && sumTrustInterest > 0 && sumInterest > sumTrustInterest);
+    }
+
+    // ---------------------------------------------------------------- 21
+
+    /** The pool figures that grow with the city (bays, bills, cash, cars): ScaleCheck.scale() multiplies them by K. */
+    static final java.util.Set<String> POOL_EXTENSIVE = java.util.Set.of("structures", "supply", "included", "privateBays", "privateUsed",
+            "includedUsed", "lettable", "carry", "demand", "unserved", "receipts", "commonCash", "callDue", "commonReceived", "recovered",
+            "addedNeed", "commonInterest");
+    /** ...and the ones that are a price, a share or a name, which it leaves. */
+    static final java.util.Set<String> POOL_INTENSIVE = java.util.Set.of("recipe", "ask", "anchor", "commonShare", "billedShare");
+
+    /** A quantity K times another, to a part in a billion. */
+    static boolean times(double actual, double was, long k) {
+        return Math.abs(actual - was * k) <= 1e-9 * Math.max(Math.abs(was * k), Double.MIN_NORMAL);
+    }
+
+    /**
+     * ScaleCheck.scale() on a city with parking: its copy K times over (the study's method) loads, the bays, bills, cash and cars of the
+     * pools, the leases and the cars counted by reason are K times, the asks, shares and the next car's fee are the city's, each pool's
+     * receipts are still exactly its scaled leases' bills (Parking.restore() refuses a snapshot whose are not), and the month's parking
+     * billed is K times. The accounts hold cash and interest in the fixture (a snapshot gives them, the audit is not run past the save),
+     * so the scaling of those figures is exercised, and a pool figure the scaler has not classed fails here.
+     */
+    static void scaled() throws Exception {
+        Game g = city("res4-scaled");
+        Parking par = g.getSectors().realEstate().parking();
+        check("fixture: 5 C08 and 4 C07 stand", build(g, "C08", 5, true) && build(g, "C07", 4, true));
+        g.getCohorts().migrate(450);
+        for (int i = 0; i < 3; i++) play(g, CARS);
+        int id = form("C08").id();
+        par.transferToCommon(id, .3);
+        for (int i = 0; i < 2; i++) play(g, ALL_CARS);
+        Parking.State seeded = par.forSave();
+        int n = 0;
+        for (Parking.PoolState p : seeded.pools) { p.commonCash = 25 + n; p.callDue = 3 + n; p.commonInterest = .01 * (1 + n); n++; }
+        seeded.unservedByCell.put("fixture#cell", 2.5);
+        par.restore(seeded);
+        double billed = g.getHouseholdBalance().getLastParkingBilled();
+        check("fixture: bays are let (" + par.leases().size() + " cohorts, bills " + par.receipts() + ") and the households were billed (" + billed + ")",
+                !par.leases().isEmpty() && par.receipts() > 0 && billed > 0 && par.commonCash() > 0 && par.commonInterest() > 0);
+        check("the city saves natively (slot 10)", g.saveGame(10, "RES4 parking, to scale").ok);
+        long k = 4;
+        GameFiles copy = GameFiles.scratch("res4-scaled-copy");
+        ScaleCheck.scale(g.getGameFiles().saveFile(10), copy.saveFile(10), k);
+        if (Files.exists(g.getGameFiles().historyFile(10))) Files.copy(g.getGameFiles().historyFile(10), copy.historyFile(10));
+        Game big = new Game(copy);
+        PrintStream was = System.out;
+        System.setOut(QUIET);
+        try { big.loadGameSave(10); }
+        finally { System.setOut(was); }
+        Parking bigPar = big.getSectors().realEstate().parking();
+        check("the copy at K = " + k + " loads with its parking accepted (load failure " + big.getLoadFailure() + ", " + bigPar.pools().size() + " pools)",
+                big.getLoadFailure() == null && bigPar.pools().size() == par.pools().size() && !bigPar.pools().isEmpty());
+        Parking.State a = par.forSave(), b = bigPar.forSave();
+        boolean classed = true;
+        for (var field : Parking.PoolState.class.getFields()) classed &= POOL_EXTENSIVE.contains(field.getName()) || POOL_INTENSIVE.contains(field.getName());
+        check("every pool figure is classed here as K times or the city's own, so a figure added to the model fails until ScaleCheck.scale() is told", classed);
+        boolean poolsScaled = a.pools.size() == b.pools.size();
+        java.util.List<String> unscaled = new ArrayList<>();
+        for (int i = 0; poolsScaled && i < a.pools.size(); i++) for (var field : Parking.PoolState.class.getFields()) {
+            try {
+                double x = ((Number) field.get(a.pools.get(i))).doubleValue(), y = ((Number) field.get(b.pools.get(i))).doubleValue();
+                boolean ok = POOL_EXTENSIVE.contains(field.getName()) ? times(y, x, k) : y == x;
+                if (!ok) unscaled.add("pool " + a.pools.get(i).recipe + " " + field.getName() + " " + x + " to " + y);
+            } catch (IllegalAccessException e) { throw new IllegalStateException(e); }
+        }
+        check("each pool's figures are K times (bays, bills, cash, interest, cars) or the city's own (ask, anchor, shares, recipe) " + unscaled,
+                poolsScaled && unscaled.isEmpty());
+        boolean leases = a.leases.size() == b.leases.size();
+        for (int i = 0; leases && i < a.leases.size(); i++) {
+            Parking.Lease x = a.leases.get(i), y = b.leases.get(i);
+            leases &= x.cell().equals(y.cell()) && x.home().equals(y.home()) && times(y.optional(), x.optional(), k) && times(y.extra(), x.extra(), k)
+                    && times(y.bill(), x.bill(), k);
+        }
+        check("each lease is the same cohort with its bays and bill K times (" + a.leases.size() + " cohorts)", leases && !a.leases.isEmpty());
+        boolean receipts = true;
+        for (Parking.PoolState p : b.pools) {
+            double sum = 0;
+            for (Parking.Lease l : b.leases) if (l.home().recipe() == p.recipe) sum += l.bill();
+            receipts &= p.receipts == sum;
+        }
+        check("...and each pool's receipts are exactly its scaled leases' bills, the figure a load holds them to", receipts);
+        boolean unserved = a.unservedByCell.keySet().equals(b.unservedByCell.keySet());
+        for (var e : a.unservedByCell.entrySet()) unserved &= b.unservedByCell.get(e.getKey()) != null && times(b.unservedByCell.get(e.getKey()), e.getValue(), k);
+        check("the cars unserved by cell are K times (" + a.unservedByCell.size() + " cells)", unserved && !a.unservedByCell.isEmpty());
+        check("...and the cars counted by reason, and the weight the next car's fee is struck over",
+                times(b.noSupply, a.noSupply, k) && times(b.fullPool, a.fullPool, k) && times(b.pricedOut, a.pricedOut, k)
+                        && times(b.noHome, a.noHome, k) && times(b.outside, a.outside, k) && times(b.newCarWeight, a.newCarWeight, k));
+        check("...while the next car's fee and the month are the city's own", b.newCarParking == a.newCarParking && b.month == a.month);
+        close("the parking the households were billed in the month is K times", big.getHouseholdBalance().getLastParkingBilled(), billed * k, 1e-9);
+        System.out.printf("   the copy's pools %d, leases %d, receipts %.6g against %.6g x %d, common cash %.6g against %.6g%n", b.pools.size(), b.leases.size(),
+                bigPar.receipts(), par.receipts(), k, bigPar.commonCash(), par.commonCash());
     }
 
     // ---------------------------------------------------------------- 17

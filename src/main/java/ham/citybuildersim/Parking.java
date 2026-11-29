@@ -83,6 +83,8 @@ public final class Parking {
          *  the chance an added car needs a pool bay); newCarParking() is these times the asks over the weight, so a reprice
          *  refreshes the buyer's quote without reallocating. */
         public double addedNeed;
+        /** REV-RES4 4: what the bank paid this pool's common account on its deposit this month (Parking.creditInterest()): a flow, set every month, 0 when none was paid. */
+        public double commonInterest;
         public PoolState() { }
         public PoolState copy() {
             PoolState c = new PoolState();
@@ -91,7 +93,7 @@ public final class Parking {
             c.lettable = lettable; c.ask = ask; c.anchor = anchor; c.carry = carry; c.demand = demand;
             c.unserved = unserved; c.receipts = receipts; c.commonShare = commonShare; c.commonCash = commonCash;
             c.callDue = callDue; c.commonReceived = commonReceived; c.recovered = recovered; c.billedShare = billedShare;
-            c.addedNeed = addedNeed;
+            c.addedNeed = addedNeed; c.commonInterest = commonInterest;
             return c;
         }
     }
@@ -112,7 +114,8 @@ public final class Parking {
     public record Pool(int recipe, double structures, double supply, double included, double privateBays, double privateUsed,
                        double includedUsed, double lettable, double ask, double anchor, double carry, double demand,
                        double unserved, double receipts, double commonShare, double commonCash, double callDue,
-                       double commonReceived, double recovered, double leased, double vacant, double billedShare) { }
+                       double commonReceived, double recovered, double leased, double vacant, double billedShare,
+                       double commonInterest) { }
 
     /** What one month's common settlement moved: the receipts the common account took in and the carry it paid out. */
     public record Settlement(double received, double recovered) { }
@@ -598,7 +601,8 @@ public final class Parking {
         double leased = leasedBays(s.recipe);
         return new Pool(s.recipe, s.structures, s.supply, s.included, s.privateBays, s.privateUsed, s.includedUsed,
                 s.lettable, s.ask, s.anchor, s.carry, s.demand, s.unserved, s.receipts, s.commonShare, s.commonCash,
-                s.callDue, s.commonReceived, s.recovered, leased, Math.max(0, s.supply - s.included - leased), s.billedShare);
+                s.callDue, s.commonReceived, s.recovered, leased, Math.max(0, s.supply - s.included - leased), s.billedShare,
+                s.commonInterest);
     }
 
     public List<Pool> pools() {
@@ -629,9 +633,33 @@ public final class Parking {
         if (!quantity(v)) throw new IllegalArgumentException("Invalid parking figure");
         outside = v;
     }
+    /** What the common accounts hold, all of it on deposit with the bank: a trust account is a deposit, counted in M2 and in the bank's funding (Game.getSectorDeposits()), though it is not Real Estate's cash to spend. */
     public double commonCash() {
         double sum = 0;
         for (PoolState p : pools.values()) sum += p.commonCash;
+        return sum;
+    }
+
+    /**
+     * The bank's interest on the common accounts' deposits (REV-RES4 4): credited to each pool in proportion to its cash, never
+     * to Real Estate's, and recorded per pool as the month's commonInterest. Every month calls it, with 0 when the bank paid
+     * nothing, so a month with none leaves no figure of the last; returns what was credited (0 when no account holds cash).
+     */
+    public double creditInterest(double interest) {
+        double total = commonCash(), credited = 0;
+        boolean pay = interest > 0 && total > 0;
+        for (PoolState p : pools.values()) {
+            p.commonInterest = pay ? interest * p.commonCash / total : 0;
+            p.commonCash += p.commonInterest;
+            credited += p.commonInterest;
+        }
+        return credited;
+    }
+
+    /** The interest the common accounts were credited this month. */
+    public double commonInterest() {
+        double sum = 0;
+        for (PoolState p : pools.values()) sum += p.commonInterest;
         return sum;
     }
     public double callDue() {
@@ -664,7 +692,7 @@ public final class Parking {
         if (s.pools != null) for (PoolState p : s.pools) {
             if (p == null || seen.put(p.recipe, p) != null || !finiteQuantities(p.structures, p.supply, p.included,
                     p.privateBays, p.privateUsed, p.includedUsed, p.lettable, p.ask, p.anchor, p.carry, p.demand,
-                    p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered, p.addedNeed)
+                    p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered, p.addedNeed, p.commonInterest)
                     || p.commonShare > 1 || !(p.billedShare >= 0) || p.billedShare > 1) throw new IllegalArgumentException("Invalid parking pool in snapshot");
             // REV-RES4 5: the bays let are the supply less the included rights, as allocate() strikes them (a form Parking has no
             // capital for lets none and asks nothing).
@@ -721,7 +749,7 @@ public final class Parking {
         if (!(scale > 0) || !Double.isFinite(scale)) throw new IllegalArgumentException("Invalid redenomination");
         for (PoolState p : pools.values()) {
             p.ask *= scale; p.anchor *= scale; p.carry *= scale; p.receipts *= scale; p.commonCash *= scale;
-            p.callDue *= scale; p.commonReceived *= scale; p.recovered *= scale;
+            p.callDue *= scale; p.commonReceived *= scale; p.recovered *= scale; p.commonInterest *= scale;
         }
         List<Lease> next = new ArrayList<>();
         for (Lease l : leases) next.add(new Lease(l.cell(), l.home(), l.optional(), l.extra(), l.bill() * scale));
