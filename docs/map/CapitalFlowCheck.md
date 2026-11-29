@@ -1,6 +1,6 @@
-# CapitalFlowCheck.java - 883 lines · 10 methods · 2 constants · harnesses
+# CapitalFlowCheck.java - 906 lines · 10 methods · 2 constants · harnesses
 
-`ham/citybuildersim/CapitalFlowCheck.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CapitalFlowCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
 > Hot money: does it come for the right reason, and does it leave for one?
 > 
@@ -61,8 +61,8 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 840 | `CapitalFlowCheck.AUDITED_MONTHS` | `10 * CapitalFlows.PANIC_MONTHS` | The months the hot city is played with an audit each: ten panic windows (PANIC_MONTHS), so the money arrives, runs home in a stop and comes back over the audit. |
-| 843 | `CapitalFlowCheck.LOAN_BY_HAND` | `100` | The claim written by hand on the builders in each coupon twin (FC2, 2026-11-23), D$100k: a tenth of the till the twins are topped up with, so the builders owe the bank and send no dollars abroad. |
+| 863 | `CapitalFlowCheck.AUDITED_MONTHS` | `10 * CapitalFlows.PANIC_MONTHS` | The months the hot city is played with an audit each: ten panic windows (PANIC_MONTHS), so the money arrives, runs home in a stop and comes back over the audit. |
+| 866 | `CapitalFlowCheck.LOAN_BY_HAND` | `100` | The claim written by hand on the builders in each coupon twin (FC2, 2026-11-23), D$100k: a tenth of the till the twins are topped up with, so the builders owe the bank and send no dollars abroad. |
 
 ## Fields (state)
 
@@ -71,21 +71,21 @@
 | 49 | `static int fails` |  |
 | 50 | `static PrintStream out` |  |
 | 51 | `static PrintStream quiet` |  |
-| 867 | `static boolean fixtureListBuilt` | BA1, 2026-11-04: whether section 7's whole build list was taken (see the comment where it is ordered). |
+| 890 | `static boolean fixtureListBuilt` | BA1, 2026-11-04: whether section 7's whole build list was taken (see the comment where it is ordered). |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 47 | 837 | **type** `public class CapitalFlowCheck` | Hot money: does it come for the right reason, and does it leave for one? |
+| 47 | 860 | **type** `public class CapitalFlowCheck` | Hot money: does it come for the right reason, and does it leave for one? |
 | 53 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 58 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 69 | 5 | `static void calm(CapitalFlows f, double cityRate, double reserves, int month)` | A quiet month with no shock in it. |
-| 75 | 742 | `public static void main(String[] args) throws Exception` |  |
-| 819 | 19 | `static Game couponCity(String label)` | A plain founding city two years on: its builders have earned, so a sector is in profit and the profit tax has something to take (HD1). |
-| 846 | 4 | `static void bookSale(Game g, String seller, double amount)` | A sale of old metal booked to a seller as the model books one (CopperRefining.settle()): other revenue for the seller, an input for the copper refiners, a transfer within the sectors. |
-| 852 | 4 | `static void quietMonth(Game g)` | One month of a city, its log kept quiet. |
-| 858 | 7 | `static MoneyAudit.Result bop(double exports, double imports, double investedAbroad)` | A month at the city's edge: goods in and out, and money the sectors sent abroad. |
-| 870 | 6 | `static boolean order(Game game, String name, int quantity)` | An order paid out of cash: the treasury is raised to the order's quote if the queue's price outran it; true if the order was taken. |
-| 877 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
+| 75 | 765 | `public static void main(String[] args) throws Exception` |  |
+| 842 | 19 | `static Game couponCity(String label)` | A plain founding city two years on: its builders have earned, so a sector is in profit and the profit tax has something to take (HD1). |
+| 869 | 4 | `static void bookSale(Game g, String seller, double amount)` | A sale of old metal booked to a seller as the model books one (CopperRefining.settle()): other revenue for the seller, an input for the copper refiners, a transfer within the sectors. |
+| 875 | 4 | `static void quietMonth(Game g)` | One month of a city, its log kept quiet. |
+| 881 | 7 | `static MoneyAudit.Result bop(double exports, double imports, double investedAbroad)` | A month at the city's edge: goods in and out, and money the sectors sent abroad. |
+| 893 | 6 | `static boolean order(Game game, String name, int quantity)` | An order paid out of cash: the treasury is raised to the order's quote if the queue's price outran it; true if the order was taken. |
+| 900 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
 

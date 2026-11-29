@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-11-28 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**268 harness files, 31,225 labelled assertions.** AllChecks runs 268 of them.
+**268 harness files, 31,226 labelled assertions.** AllChecks runs 268 of them.
 
 ## Which harnesses read which class
 
@@ -4345,7 +4345,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L866 ...and callable under the same rule
   - L868 fixture: the callable lines were among the pieces
 
-## CapitalFlowCheck.java - 97 labelled assertions
+## CapitalFlowCheck.java - 98 labelled assertions
 
 > Hot money: does it come for the right reason, and does it leave for one?
 > 
@@ -4429,44 +4429,45 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L646 fixture: a sector really holds dollars abroad and its twin holds none
   - L662 the coupon is the dollars held x the world's rate / 12, at the month's rate
   - L664 fixture: the till covered the month's dividend, so no dollars were called home
-  - L666 fixture: both twins bought back the same shares, so none were called home for it
-  - L669 ...and the dollars held grew by it: what was held, the coupon and what the month moved
-  - L674 the statement carries it as a line of its own
-  - L675 ...the twin's carries none
-  - L676 ...inside the profit: before tax is operating + interest abroad - the costs below it
-  - L680 ...not in the operating line: the twins' operating income is the same
-  - L682 ...nor in what it sold: the twins' revenue is the same
-  - L683 the coupon twins use the same profit-tax rate
-  - L685 fixture: the twin is in profit, so the profit tax has something to take
-  - L687 profit before tax differs by the coupon
-  - L689 ...the profit tax by the coupon x the tax rate
-  - L691 ...the profit it kept by the coupon x (1 - the tax rate)
-  - L693 ...and its books read the same coupon
-  - L697 the till moved only by the tax: the coupon x the tax rate less, none of it received
-  - L702 ...and its cash flow still closes: nothing unaccounted for
-  - L707 ...with the coupon a line of its own in the cash flows, taken out again: minus the coupon
-  - L709 ...the twin's has none there
-  - L710 ...and the line shows for the one and not the other
-  - L715 the balance of payments: the income received differs by the coupon
-  - L717 ...and the capital sent out less brought home by the coupon and what the month moved
-  - L722 the dividend it will be struck on is larger by PAYOUT x the coupon x (1 - the tax rate)
-  - L729 the register reads the business without the coupon: the twin's net income
-  - L731 ...the coupon after its tax is left to what its money earns: the coupon x (1 - the tax rate)
-  - L733 ...and the register's earnings are the twin's, the same twelve months
-  - L748 the dividend paid the next month is larger
-  - L749 ...by PAYOUT x the coupon x (1 - the tax rate)
-  - L755 fixture: the rate moved between the two struck months
-  - L756 ...by the step that was set
-  - L757 fixture: the till covered that month's dividend too, so no dollars were called home
-  - L759 what it holds abroad, revalued, is the dollars held x the rate's move
-  - L761 ...and the month's coupon is struck on the dollars it began with, at the new rate
-  - L763 ...the revaluation is not in the profit: it differs from its twin's by the coupon alone
-  - L778 fixture: the twin is in profit in the second month too, so no loss of its own shields the coupon from the profit tax
-  - L783 the profit tax the second coupon paid is the coupon x the tax rate, less what the twin's loss shields of it
-  - L785 over both months the till moved only by the tax on both coupons and the extra dividend
-  - L796 the statement's coupon survives a save
-  - L798 ...and a load puts it back
-  - L812 every month of it is conserved: the money audit closes
+  - L669 fixture: both twins bought back the same shares, so none were called home for it
+  - L672 ...and the dollars held grew by it: what was held, the coupon and what the month moved
+  - L677 the statement carries it as a line of its own
+  - L678 ...the twin's carries none
+  - L679 ...inside the profit: before tax is operating + interest abroad - the costs below it
+  - L683 ...not in the operating line: the twins' operating income is the same
+  - L685 ...nor in what it sold: the twins' revenue is the same
+  - L686 the coupon twins use the same profit-tax rate
+  - L688 fixture: the twin is in profit, so the profit tax has something to take
+  - L690 profit before tax differs by the coupon
+  - L692 ...the profit tax by the coupon x the tax rate
+  - L694 ...the profit it kept by the coupon x (1 - the tax rate)
+  - L696 ...and its books read the same coupon
+  - L712 the till moved only by the tax: the coupon x the tax rate less, none of it received
+  - L717 ...and its cash flow still closes: nothing unaccounted for
+  - L722 ...with the coupon a line of its own in the cash flows, taken out again: minus the coupon
+  - L724 ...the twin's has none there
+  - L725 ...and the line shows for the one and not the other
+  - L734 the balance of payments: the income received differs by the coupon
+  - L736 ...and the capital sent out less brought home by the coupon and what the month moved
+  - L739 ...what the rest of the city sent abroad parts the twins by an echo, under a thousandth of the coupon
+  - L743 the dividend it will be struck on is larger by PAYOUT x the coupon x (1 - the tax rate)
+  - L750 the register reads the business without the coupon: the twin's net income
+  - L752 ...the coupon after its tax is left to what its money earns: the coupon x (1 - the tax rate)
+  - L754 ...and the register's earnings are the twin's, the same twelve months
+  - L769 the dividend paid the next month is larger
+  - L770 ...by PAYOUT x the coupon x (1 - the tax rate)
+  - L776 fixture: the rate moved between the two struck months
+  - L777 ...by the step that was set
+  - L778 fixture: the till covered that month's dividend too, so no dollars were called home
+  - L780 what it holds abroad, revalued, is the dollars held x the rate's move
+  - L782 ...and the month's coupon is struck on the dollars it began with, at the new rate
+  - L784 ...the revaluation is not in the profit: it differs from its twin's by the coupon alone
+  - L800 fixture: the twin is in profit in the second month too, so no loss of its own shields the coupon from the profit tax
+  - L805 the profit tax the second coupon paid is the coupon x the tax rate, less what the twin's loss shields of it
+  - L807 over both months the till moved only by the tax on both coupons and the extra dividend
+  - L819 the statement's coupon survives a save
+  - L821 ...and a load puts it back
+  - L835 every month of it is conserved: the money audit closes
 
 ## CapitalGainsCheck.java - 270 labelled assertions
 
@@ -7451,24 +7452,24 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L538 ...every month leaving more than WATCH with no home is one the landlords asked for homes the bank was short of capital for
   - L540 ...and they clear: once the owners' first homes stand, no month leaves more than WATCH with no home (LongPlaytest's watch)
   - L552 ...and no played month the door trimmed is left marked as held for the bank's capital (REV-HN1-1)
-- **L593 4. an order the owners' issue falls short of, the bank short: the door trims it for the capital**
-  - L610 fixture: the hand order has actual replacement demand from removed homes
-  - L628 fixture: the native market preparation keeps the hand order at the same played month
-  - L652 fixture: the prepared native quote supports the actual positive issue asked on this six-block order
-  - L669 fixture: after the native household issue means the next slice still lacks mortgage capital
-  - L690 fixture: the native partial issue stays within the measured household budget
-  - L697 fixture: the bank held in its band and the rule struck on it: leverage binding, the insured mortgages rationed,
-  - L699 fixture: ground for the order, a quote that supports an issue, and the bank short of capital for the order's mortgage
-  - L705 fixture: the lender's test passes more than the till buys outright, so the door asks the bank for a mortgage
-  - L707 fixture: the door's price of the order is not the planner's (the yard emptied: its materials at the market's quote)
-  - L710 the lender read the order at the door's own price, and the owners were offered what the till lacked at it (HN1-A)
-  - L712 fixture: ...and their issue fell short of it
-  - L713 the door trimmed the order for the bank's capital, what equity did not cover, and built what the till buys
-  - L715 ...and is not left marked as held for the bank's capital (REV-HN1-1)
-  - L728 fixture: the prior bank offer issues new shares in a listed bank at its native traded price
-  - L744 fixture: one actual household-funded bank offer issues shares and credits the bank's cash
-  - L750 fixture: that native capital purchase transfers the owners' savings to the bank, conserving money to the cent
-  - L755 fixture: the subscribing owners retain a positive smaller offering budget
+- **L612 4. an order the owners' issue falls short of, the bank short: the door trims it for the capital**
+  - L629 fixture: the hand order has actual replacement demand from removed homes
+  - L666 fixture: the native market preparation keeps the hand order at the same played month
+  - L702 fixture: the prepared native quote supports the actual positive issue asked on this six-block order
+  - L719 fixture: after the native household issue means the next slice still lacks mortgage capital
+  - L740 fixture: the native partial issue stays within the measured household budget
+  - L747 fixture: the bank held in its band and the rule struck on it: leverage binding, the insured mortgages rationed,
+  - L749 fixture: ground for the order, a quote that supports an issue, and the bank short of capital for the order's mortgage
+  - L755 fixture: the lender's test passes more than the till buys outright, so the door asks the bank for a mortgage
+  - L757 fixture: the door's price of the order is not the planner's (the yard emptied: its materials at the market's quote)
+  - L760 the lender read the order at the door's own price, and the owners were offered what the till lacked at it (HN1-A)
+  - L762 fixture: ...and their issue fell short of it
+  - L763 the door trimmed the order for the bank's capital, what equity did not cover, and built what the till buys
+  - L765 ...and is not left marked as held for the bank's capital (REV-HN1-1)
+  - L778 fixture: the prior bank offer issues new shares in a listed bank at its native traded price
+  - L794 fixture: one actual household-funded bank offer issues shares and credits the bank's cash
+  - L800 fixture: that native capital purchase transfers the owners' savings to the bank, conserving money to the cent
+  - L805 fixture: the subscribing owners retain a positive smaller offering budget
 
 ## CreditsCheck.java - 71 labelled assertions
 
@@ -15618,97 +15619,97 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L927 12. Lean is the default**
   - L930 a new town: Lean, the aim Inflation, no mint price, no event, not tied
   - L933 24 months on: no gold in the vault, no gold event, no mint price, nothing dealt in gold, still Lean and untied
-- **L956 13. the gold's sales retire M0 (FB14; GD3's review, item 6): the next month's top takes back what the vault paid, the audit says so, the ...**
-  - L983 fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all
-  - L985 every sale a reprice made under Gold is due back from the reserves, the month's getDefenceLocal() to the bit's share (
-  - L986 ...and the next month's top retires it whole wherever the reserves could pay twice over (
-  - L987 ...the audit says it twice, + centralbank TakenBackForGold and - centralbank RetiredForGold, each the month's retired gold (
-  - L988 ...the audit closed every month (
-  - L989 ...the bank kept nothing every month: equity less the vault plus vaultInNewMoney(), less the remittance due plus the loss carried (
-  - L991 every sale settled is booked once: retired for gold since the founding plus the bank's equity spent where the reserves could not pay
-  - L992 ...and most of it was retired, M0 the smaller by it, where GD3 booked all of it as the bank's equity spent (dollarsSold()) and retired none (
-  - L998 fixture: the reserves have a sale to pay (D$
-  - L1000 a sale of gold is due back, and M0 has not moved before the next month's top
-  - L1002 at the top it is retired: M0 is lower by the sale (GD3 left it where it was)
-  - L1003 ...the retirement is the sale
-  - L1004 ...nothing of it is the bank's equity spent
-  - L1005 ...and the vault's new money is less by it
-  - L1011 a sale past the reserves retires them all
-  - L1012 ...leaving none (
-  - L1013 ...and the rest is the bank's equity spent, as any defence is
-  - L1014 ...nothing left due
-- **L1021 14. the start-on-gold box (FB14; GD3-F): the founding puts the law's cover of the treasury into gold, never more than the vault, and foun...**
-  - L1033 ...nothing stays in dollars (dollarsUsd(), the screen's \"the other\")
-  - L1034 ...the gold's share of the treasury is the vault's at the opening rate, never over the law's (
-  - L1036 ...and the line says the law's 40% only where the vault holds it: Lean and Wealthy do, Standard's whole vault is short (
-  - L1038 ...the city founds with the whole vault in gold
-  - L1039 ...and none in dollars (
-  - L1040 ...on Gold, Defend the gold the aim, the mint the day's rate times gold's price, and nothing in the player's log
-  - L1044 ...a month on it holds the cover: still on Gold, the cover
-  - L1049 fixture: the custom founding is one the screen lets through (
-  - L1054 a custom vault deeper than 40% of the treasury: the gold is 40% of the treasury at the opening rate
-  - L1055 ...the rest stays in dollars
-  - L1056 ...the dollars the box's line quotes (Founding.dollarsUsd()) are those
-  - L1057 ...and its gold is the law's 40% of the treasury
-  - L1058 ...the vault's worth is the founding's
-  - L1059 ...and it is on Gold
-  - L1063 the box off: no gold, the vault in dollars, Lean, the aim Inflation
-  - L1066 ...and none a month on
-  - L1071 a new Game handed the box founds on gold too, its run() the door (the whole vault in gold, on Gold)
-  - L1077 founded the 1900 way with the box: on Gold, not on Canada's peg at par (isCanadaGold() false), the whole vault in gold
-  - L1080 ...where without it the 1900 city is on Canada's peg (OP1), with no gold
-  - L1084 Insane, with no vault, has no gold to found on: the box founds it on dollars (Lean, no gold)
-- **L1093 15. the dates pass it by (FB14; REV-FB14): a 1900 box city stays on its own Gold through August 1914 and July 1926**
-  - L1130 fixture: the city reached July 1926 on Gold, every month of the
-  - L1131 August 1914, Canada's suspension, does not float it: on Gold that month
-  - L1132 ...and July 1926, Canada's return, does not peg it: on Gold that month, and on Canada's peg in none (
-  - L1133 ...and every month the cover it shows is over M0 after the last sale's retirement (Game.getGoldBase()), the one the next reprice reads (
-  - L1139 fixture: a settle the reserves could not take leaves principal owed into a genuinely charged played month (
-  - L1140 every such calendar month accrues each actual window dollar once, with the past-due subset bounded and the central bank booking the window bill (
-  - L1141 ...and the audit closed, M0 at or above nothing (
-- **L1147 15a. a played window bill remains owed, through the full MoneyAudit**
-  - L1149 fixture: the calendar city has a standing bank before the controlled continuation
-  - L1160 fixture: the native bill issue actually raised cash before its normal settlement
-  - L1168 fixture: native paper settlement created a solvent collateral-backed window claim
-  - L1170 fixture: real gold in the vault can pay the reserve redemption
-  - L1176 the reserve retirement has its actual gold-vault leg
-  - L1177 the matched gold redemption actually emptied reserves
-  - L1181 the zero-reserve settle leaves the actual principal deferred
-  - L1202 the played invoice uses actual carried stocks and is booked on both banks once
-  - L1203 the foreign bill uses its own actual carried stock
-  - L1204 the receivable changes by the actual invoice less collection
-  - L1205 both banks report the same unpaid claim
-  - L1206 positive played arrears are visible and the bank's displayed liabilities foot
-  - L1207 a zero window limit issues no unsupported new principal
-  - L1208 the old principal is paid only by its recorded repayment
-  - L1209 the played base changes by issued less retired money
-  - L1210 a second played month actually charges the opening unpaid receivable
-  - L1212 fixture: the controlled continuation has positive played deferred/charged months
-  - L1213 fixture: a full played MoneyAudit actually sees an unpaid window bill
-  - L1214 both played months close the money audit to the cent
-- **L1220 15b. gold retirement leaves collateral-backed window principal owed, priced once on both books**
-  - L1229 fixture: native collateral/stable funding permits the actual 100 window request
-  - L1230 fixture: the issued principal is within native haircut collateral
-  - L1232 the earlier window draw actually issued 100 reserves
-  - L1234 the gold's payment is due before the next top, without a premature retirement
-  - L1235 the next top retires the gold payment
-  - L1238 fixture: only 20 reserves repay, leaving 80 actual principal
-  - L1239 fixture: the full 80 remains deferred, never forgiven
-  - L1240 fixture: no reserve remains to pay it a second time
-  - L1242 fixture: the next native active window request is only 30
-  - L1248 the accrued window bill prices all 80 actual held dollars once
-  - L1249 the old balance past the active 30 is a subset, not a second bill
-  - L1250 no foreign stock invents an extra expense in this pure-window case
-  - L1254 the central bank accrues the same complete window invoice
-  - L1255 spare native collateral actually refinances and collects the bill
-  - L1256 collection is cash retired, not an uncollected invoice
-  - L1257 the secured refinance leaves no unpaid interest
-  - L1264 neither principal settle sends a second invoice
-  - L1265 the unreturned principal still stands behind the deferred claim
-  - L1266 no new principal exceeded the bank's haircut collateral
-  - L1267 reserve-capped repayment and collection leave M0 nonnegative
-  - L1268 the commercial pool closes to the cent over both native settles and the single collection
-  - L1273 M0 closes to the cent on native issued less retired, without a negative reserve
+- **L959 13. the gold's sales retire M0 (FB14; GD3's review, item 6): the next month's top takes back what the vault paid, the audit says so, the ...**
+  - L986 fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all
+  - L988 every sale a reprice made under Gold is due back from the reserves, the month's getDefenceLocal() to the bit's share (
+  - L989 ...and the next month's top retires it whole wherever the reserves could pay twice over (
+  - L990 ...the audit says it twice, + centralbank TakenBackForGold and - centralbank RetiredForGold, each the month's retired gold (
+  - L991 ...the audit closed every month (
+  - L992 ...the bank kept nothing every month: equity less the vault plus vaultInNewMoney(), less the remittance due plus the loss carried (
+  - L994 every sale settled is booked once: retired for gold since the founding plus the bank's equity spent where the reserves could not pay
+  - L995 ...and most of it was retired, M0 the smaller by it, where GD3 booked all of it as the bank's equity spent (dollarsSold()) and retired none (
+  - L1009 fixture: the bank borrowed reserves at the window, so the reserves have a sale to pay (D$
+  - L1011 a sale of gold is due back, and M0 has not moved before the next month's top
+  - L1013 at the top it is retired: M0 is lower by the sale (GD3 left it where it was)
+  - L1014 ...the retirement is the sale
+  - L1015 ...nothing of it is the bank's equity spent
+  - L1016 ...and the vault's new money is less by it
+  - L1022 a sale past the reserves retires them all
+  - L1023 ...leaving none (
+  - L1024 ...and the rest is the bank's equity spent, as any defence is
+  - L1025 ...nothing left due
+- **L1032 14. the start-on-gold box (FB14; GD3-F): the founding puts the law's cover of the treasury into gold, never more than the vault, and foun...**
+  - L1044 ...nothing stays in dollars (dollarsUsd(), the screen's \"the other\")
+  - L1045 ...the gold's share of the treasury is the vault's at the opening rate, never over the law's (
+  - L1047 ...and the line says the law's 40% only where the vault holds it: Lean and Wealthy do, Standard's whole vault is short (
+  - L1049 ...the city founds with the whole vault in gold
+  - L1050 ...and none in dollars (
+  - L1051 ...on Gold, Defend the gold the aim, the mint the day's rate times gold's price, and nothing in the player's log
+  - L1055 ...a month on it holds the cover: still on Gold, the cover
+  - L1060 fixture: the custom founding is one the screen lets through (
+  - L1065 a custom vault deeper than 40% of the treasury: the gold is 40% of the treasury at the opening rate
+  - L1066 ...the rest stays in dollars
+  - L1067 ...the dollars the box's line quotes (Founding.dollarsUsd()) are those
+  - L1068 ...and its gold is the law's 40% of the treasury
+  - L1069 ...the vault's worth is the founding's
+  - L1070 ...and it is on Gold
+  - L1074 the box off: no gold, the vault in dollars, Lean, the aim Inflation
+  - L1077 ...and none a month on
+  - L1082 a new Game handed the box founds on gold too, its run() the door (the whole vault in gold, on Gold)
+  - L1088 founded the 1900 way with the box: on Gold, not on Canada's peg at par (isCanadaGold() false), the whole vault in gold
+  - L1091 ...where without it the 1900 city is on Canada's peg (OP1), with no gold
+  - L1095 Insane, with no vault, has no gold to found on: the box founds it on dollars (Lean, no gold)
+- **L1104 15. the dates pass it by (FB14; REV-FB14): a 1900 box city stays on its own Gold through August 1914 and July 1926**
+  - L1141 fixture: the city reached July 1926 on Gold, every month of the
+  - L1142 August 1914, Canada's suspension, does not float it: on Gold that month
+  - L1143 ...and July 1926, Canada's return, does not peg it: on Gold that month, and on Canada's peg in none (
+  - L1144 ...and every month the cover it shows is over M0 after the last sale's retirement (Game.getGoldBase()), the one the next reprice reads (
+  - L1150 fixture: a settle the reserves could not take leaves principal owed into a genuinely charged played month (
+  - L1151 every such calendar month accrues each actual window dollar once, with the past-due subset bounded and the central bank booking the window bill (
+  - L1152 ...and the audit closed, M0 at or above nothing (
+- **L1158 15a. a played window bill remains owed, through the full MoneyAudit**
+  - L1160 fixture: the calendar city has a standing bank before the controlled continuation
+  - L1171 fixture: the native bill issue actually raised cash before its normal settlement
+  - L1179 fixture: native paper settlement created a solvent collateral-backed window claim
+  - L1181 fixture: real gold in the vault can pay the reserve redemption
+  - L1187 the reserve retirement has its actual gold-vault leg
+  - L1188 the matched gold redemption actually emptied reserves
+  - L1192 the zero-reserve settle leaves the actual principal deferred
+  - L1213 the played invoice uses actual carried stocks and is booked on both banks once
+  - L1214 the foreign bill uses its own actual carried stock
+  - L1215 the receivable changes by the actual invoice less collection
+  - L1216 both banks report the same unpaid claim
+  - L1217 positive played arrears are visible and the bank's displayed liabilities foot
+  - L1218 a zero window limit issues no unsupported new principal
+  - L1219 the old principal is paid only by its recorded repayment
+  - L1220 the played base changes by issued less retired money
+  - L1221 a second played month actually charges the opening unpaid receivable
+  - L1223 fixture: the controlled continuation has positive played deferred/charged months
+  - L1224 fixture: a full played MoneyAudit actually sees an unpaid window bill
+  - L1225 both played months close the money audit to the cent
+- **L1231 15b. gold retirement leaves collateral-backed window principal owed, priced once on both books**
+  - L1240 fixture: native collateral/stable funding permits the actual 100 window request
+  - L1241 fixture: the issued principal is within native haircut collateral
+  - L1243 the earlier window draw actually issued 100 reserves
+  - L1245 the gold's payment is due before the next top, without a premature retirement
+  - L1246 the next top retires the gold payment
+  - L1249 fixture: only 20 reserves repay, leaving 80 actual principal
+  - L1250 fixture: the full 80 remains deferred, never forgiven
+  - L1251 fixture: no reserve remains to pay it a second time
+  - L1253 fixture: the next native active window request is only 30
+  - L1259 the accrued window bill prices all 80 actual held dollars once
+  - L1260 the old balance past the active 30 is a subset, not a second bill
+  - L1261 no foreign stock invents an extra expense in this pure-window case
+  - L1265 the central bank accrues the same complete window invoice
+  - L1266 spare native collateral actually refinances and collects the bill
+  - L1267 collection is cash retired, not an uncollected invoice
+  - L1268 the secured refinance leaves no unpaid interest
+  - L1275 neither principal settle sends a second invoice
+  - L1276 the unreturned principal still stands behind the deferred claim
+  - L1277 no new principal exceeded the bank's haircut collateral
+  - L1278 reserve-capped repayment and collection leave M0 nonnegative
+  - L1279 the commercial pool closes to the cent over both native settles and the single collection
+  - L1284 M0 closes to the cent on native issued less retired, without a negative reserve
 
 ## GovernmentPlayerCheck.java - 34 labelled assertions
 
@@ -25957,29 +25958,29 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L764 a save from before the dial reads the default: 2%, the constant it was
   - L1172 fixture: the measurement window keeps its basket and fee quantities fixed
   - L1175 fixture: observed physical quantities reconstruct the model's CPI change
-  - L1224 the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound
-  - L1273 (a) in every declared town the expected inflation the shelf's floor and the fees are struck at falls from the lowest rate to the highest
-  - L1275 (b) the highest rate lowers common-basket non-shelter inflation in the median declared town
-  - L1277 (b) ...and in at least
-  - L1286 (c) contrary town
-  - L1290 the whole policy curve has no upward trend beyond the retained ordering resolution
-  - L1306 a month's delay leaves the multi-town inflation estimate inside the timing bound
-  - L1307 each whole calendar year's multi-town estimate stays inside the timing bound
-  - L1311 a higher rate causes fewer funded homes to start before the window
-  - L1312 that higher-rate supply shortage raises the same class's rents later
-  - L1318 declared C01 physical homes are positive in every measured month at both 3 and 10 percent
-  - L1320 declared C01 actual trade quantity is positive in every measured month at both 3 and 10 percent
-  - L1322 that higher-rate supply shortage raises the same class's actual paid rent per door later
-  - L1392 the higher real saving return reaches this town's live spending plan
-  - L1432 the runs differ by the dial and by nothing else
-  - L1437 fixture: the builders kept every crew on through every run's window
-  - L1438 fixture: the window is
-  - L1440 fixture: the basket was based before every run's window opened
-  - L1466 the original highest rate lowers observed headline inflation over the original window
-  - L1467 the original common headline basket at observed grocery floors retains at least the effect bound
-  - L1468 the original highest rate also lowers the expected inflation used to strike floors and fees
-  - L1477 the observed grocery reprices become the following sales' charged prices and the closing paid CPI price
-  - L1483 the original smaller headline response is carried by measured physical shortages and an adverse grocery scarcity price contribution
+  - L1253 the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound, with the groceries at the shelf's floor
+  - L1314 (a) in every declared town the expected inflation the shelf's floor and the fees are struck at falls from the lowest rate to the highest
+  - L1316 (b) with the groceries at the shelf's floor the highest rate lowers common-basket non-shelter inflation in the median declared town
+  - L1318 (b) ...and in at least
+  - L1327 (c) contrary town
+  - L1331 the whole policy curve has no upward trend beyond the retained ordering resolution
+  - L1347 a month's delay leaves the multi-town inflation estimate inside the timing bound
+  - L1348 each whole calendar year's multi-town estimate stays inside the timing bound
+  - L1352 a higher rate causes fewer funded homes to start before the window
+  - L1353 that higher-rate supply shortage raises the same class's rents later
+  - L1359 declared C01 physical homes are positive in every measured month at both 3 and 10 percent
+  - L1361 declared C01 actual trade quantity is positive in every measured month at both 3 and 10 percent
+  - L1363 that higher-rate supply shortage raises the same class's actual paid rent per door later
+  - L1434 the higher real saving return reaches this town's live spending plan
+  - L1474 the runs differ by the dial and by nothing else
+  - L1479 fixture: the builders kept every crew on through every run's window
+  - L1480 fixture: the window is
+  - L1482 fixture: the basket was based before every run's window opened
+  - L1521 the original highest rate lowers observed headline inflation over the original window, or its own grocery shortage carries the rise (below)
+  - L1523 the original common headline basket at observed grocery floors retains at least the effect bound
+  - L1524 the original highest rate also lowers the expected inflation used to strike floors and fees
+  - L1533 the observed grocery reprices become the following sales' charged prices and the closing paid CPI price
+  - L1539 the original smaller headline response is carried by measured physical shortages and an adverse grocery scarcity price contribution
 
 ## MoneyDatesCheck.java - 29 labelled assertions
 
@@ -28098,52 +28099,52 @@ _(no printed sections or labelled assertions found)_
   - L478 fixture: both D$ are pinned, the steady one at the goods' D$ (no gap pending) and the other's 10% weaker
   - L507 for 36 months the weak twin's struck rate over the other's is 1.1^(1-(1-k)^n), worst error in logs over the 36
   - L508 ...and so is the rate the markets are priced at, the world's level being one
-  - L540 fixture: the shops hand over at least the households' need in both twins in each of the 12 months, the shelf too (
-  - L542 fixture: the imported cost sets the shelf in both twins in each of the 12 months: the floor over the opening price and the
-  - L544 the groceries component's pass-through is positive at 12 months: a weaker D$ raised the shelf's price (
-  - L546 ...and under the goods' own share at 12 months: the shelf follows the goods' D$ with a lag of its own, not ahead of it (
-  - L602 fixture (
-  - L604 fixture (
-  - L608 fixture (
-  - L625 fixture (
-  - L637 fixture (
-  - L649 the purchase's month (
-  - L652 ...and the vault's cover moved the two alike, so nothing but the intervention parted their moves
-  - L655 ...the shock twin's D$ is weaker than its twin's that month (
-  - L669 fixture (
-- **L715 4. the ring settles: the same swing of the D$, the goods following at PASS_THROUGH and one for one**
-  - L728 fixture: two plain loads of the base city play
-  - L732 at PASS_THROUGH
-  - L734 one for one, the rule before AN1
-  - L736 at PASS_THROUGH the goods' gap never exceeds the D$'s widest gap so far times 1-(1-k)^n, in any of the
-  - L741 ...while one for one the goods go as far as the D$ does, a month behind it (its widest
-  - L744 ...and at PASS_THROUGH they never do (the goods' widest
-  - L757 the premise: over the swing's months 1-
-- **L764 5. a save carries it**
-  - L770 fixture: the live city has struck its goods (
-  - L773 a loaded city has the struck rate of the city saved, to the bit
-  - L774 ...and the rate its markets were priced at
-  - L778 one month on both strike the same rate, to the bit (
-  - L780 ...and price the markets the same, to the bit (
-  - L782 ...and it was a strike that moved the goods' D$ (from
-  - L787 fixture: the loaded city's struck rate is cleared, as a save without the key reads
-  - L790 a loaded city whose struck rate is cleared strikes at the D$ itself the next month, to the bit
-  - L792 ...which is not where the city that kept its struck rate struck (
-  - L801 fixture: the city was reformed, one new D$ for 100 old
-  - L802 a reform scales the struck rate by the factor
-  - L803 ...as it does the D$ itself, so the gap between them is the one the city had
-  - L807 the month after, the reformed city strikes the unreformed twin's rate over the factor
-- **L814 6. how often it matters in a real city**
-  - L825 fixture: the D$ is pinned
-  - L830 the mechanic fires in a real city: the goods' D$ was more than
-  - L834 ...and the strike moved the goods' D$ toward it by PASS_THROUGH of the gap, in logs
-- **L863 7. the screen's reading: the goods' D$ against the D$**
-  - L866 a new city has struck nothing, and the reading is NaN: the line is not drawn (section 2's founding)
-  - L870 fixture: the city's struck rate is cleared, as before a first strike
-  - L871 ...and with nothing struck the reading is NaN
-  - L873 fixture: the struck rate is put back (
-  - L874 ...and the reading is the struck rate over the D$, less one (
-  - L893 every month, the gap the line reads at a month's end is the one the next strike closes PASS_THROUGH of, in logs (off in
+  - L548 fixture: the shops hand over at least the households' need in both twins in each of the 12 months, the shelf too (
+  - L550 fixture: the imported cost sets the shelf in both twins in each of the 12 months: the floor over the opening price and the
+  - L552 the groceries component's pass-through is positive at 12 months: a weaker D$ raised the shelf's price (
+  - L554 ...and under the goods' own share at 12 months: the shelf follows the goods' D$ with a lag of its own, not ahead of it (
+  - L610 fixture (
+  - L612 fixture (
+  - L616 fixture (
+  - L633 fixture (
+  - L645 fixture (
+  - L657 the purchase's month (
+  - L660 ...and the vault's cover moved the two alike, so nothing but the intervention parted their moves
+  - L663 ...the shock twin's D$ is weaker than its twin's that month (
+  - L677 fixture (
+- **L723 4. the ring settles: the same swing of the D$, the goods following at PASS_THROUGH and one for one**
+  - L736 fixture: two plain loads of the base city play
+  - L740 at PASS_THROUGH
+  - L742 one for one, the rule before AN1
+  - L744 at PASS_THROUGH the goods' gap never exceeds the D$'s widest gap so far times 1-(1-k)^n, in any of the
+  - L749 ...while one for one the goods go as far as the D$ does, a month behind it (its widest
+  - L752 ...and at PASS_THROUGH they never do (the goods' widest
+  - L765 the premise: over the swing's months 1-
+- **L772 5. a save carries it**
+  - L778 fixture: the live city has struck its goods (
+  - L781 a loaded city has the struck rate of the city saved, to the bit
+  - L782 ...and the rate its markets were priced at
+  - L786 one month on both strike the same rate, to the bit (
+  - L788 ...and price the markets the same, to the bit (
+  - L790 ...and it was a strike that moved the goods' D$ (from
+  - L795 fixture: the loaded city's struck rate is cleared, as a save without the key reads
+  - L798 a loaded city whose struck rate is cleared strikes at the D$ itself the next month, to the bit
+  - L800 ...which is not where the city that kept its struck rate struck (
+  - L809 fixture: the city was reformed, one new D$ for 100 old
+  - L810 a reform scales the struck rate by the factor
+  - L811 ...as it does the D$ itself, so the gap between them is the one the city had
+  - L815 the month after, the reformed city strikes the unreformed twin's rate over the factor
+- **L822 6. how often it matters in a real city**
+  - L833 fixture: the D$ is pinned
+  - L838 the mechanic fires in a real city: the goods' D$ was more than
+  - L842 ...and the strike moved the goods' D$ toward it by PASS_THROUGH of the gap, in logs
+- **L871 7. the screen's reading: the goods' D$ against the D$**
+  - L874 a new city has struck nothing, and the reading is NaN: the line is not drawn (section 2's founding)
+  - L878 fixture: the city's struck rate is cleared, as before a first strike
+  - L879 ...and with nothing struck the reading is NaN
+  - L881 fixture: the struck rate is put back (
+  - L882 ...and the reading is the struck rate over the D$, less one (
+  - L901 every month, the gap the line reads at a month's end is the one the next strike closes PASS_THROUGH of, in logs (off in
 
 ## PegAnchorCheck.java - 148 labelled assertions
 

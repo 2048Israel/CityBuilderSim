@@ -1,6 +1,6 @@
-# PassThroughCheck.java - 911 lines · 23 methods · 19 constants · harnesses
+# PassThroughCheck.java - 919 lines · 23 methods · 19 constants · harnesses
 
-`ham/citybuildersim/PassThroughCheck.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PassThroughCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
 > Proves the city's goods are struck at a D$ that follows the D$ slowly (AN1,
 > 2026-10-22): each month the goods' D$ closes EconomyManager.PASS_THROUGH of
@@ -74,10 +74,10 @@
 | 277 | 1. the rule on the bench |
 | 314 | 2. the wiring, every month in a real city |
 | 403 | 3. a step in the D$ reaches the goods at PASS_THROUGH a month |
-| 566 | 4. the ring settles |
-| 761 | 5. a save carries it |
-| 811 | 6. how often it matters in a real city |
-| 854 | 7. the screen's reading |
+| 574 | 4. the ring settles |
+| 769 | 5. a save carries it |
+| 819 | 6. how often it matters in a real city |
+| 862 | 7. the screen's reading |
 
 ## Constants
 
@@ -90,7 +90,7 @@
 | 166 | `PassThroughCheck.PUSH_OFF` | `.08` | How far, in logs, either side of where it stood section 2 pins that copy's D$, month by month: a pin 16% from the last month's, more than BIG_GAP. |
 | 169 | `PassThroughCheck.BIG_GAP` | `.05` | The gap, in logs, section 2's D$ must move between two strikes in the pinned months for its wiring to be read against a D$ that has moved (the old fixture's 5%). |
 | 172 | `PassThroughCheck.GAP_MADE` | `.05` | How far, in logs, section 2 sets the saved city's goods' D$ from its D$ at the end of the run: the gap sections 3, 5 and 6 need (more than APART), made and not found. |
-| 175 | `PassThroughCheck.DEAR` | `2` | The multiple of the saved city's goods' D$ at which section 3's twins are struck and pinned: dear enough that the shop's cost-plus floor stands over its opening price and the clearing price under the floor (the sectio... |
+| 175 | `PassThroughCheck.DEAR` | `4` | The multiple of the saved city's goods' D$ at which section 3's twins are struck and pinned: dear enough that the shop's cost-plus floor stands over its opening price and the clearing price under the floor (the sectio... |
 | 178 | `PassThroughCheck.HAND_OVER_MARGIN` | `1.5` | How much over the households' need section 3's shops can hand over, at the operating rate they ran at when the twins were struck, once the fixture's Small Grocery Stores stand (PT2): the year's turn took 7-9% off Reta... |
 | 181 | `PassThroughCheck.STOCKING_MONTHS` | `12` | The most months section 3's twins play as those stores stand, before the pin, for the shops' cash-capped restocking to fill the shelf to what the places hand over (PT2; two on 0.9.181). |
 | 184 | `PassThroughCheck.MARK_OFF` | `.05` | How far, in logs, section 6 pins the D$ from the goods' D$ (5%) to read the gap the mechanic closes. |
@@ -98,10 +98,10 @@
 | 272 | `PassThroughCheck.BASE_SLOT` | `1` | The slot, in this harness's own folder (TempDirs), the base city is saved to and its twins are loaded from. |
 | 317 | `PassThroughCheck.seen` | `new double [ MONTHS ], struck = new double [ MONTHS ]` | The D$ the strike saw, and the goods' D$ it struck, for each of section 2's months: section 6 reads them. |
 | 320 | `PassThroughCheck.gapEnd` | `new double [ MONTHS ]` | Game.struckFromRate() at the end of each of section 2's months (AN2), and whether it read NaN in the city before its first month: section 7 reads them. |
-| 569 | `PassThroughCheck.SWING` | `.05` | The size of the treasury's swing: dollars worth this share of a year's GDP. |
-| 572 | `PassThroughCheck.HELD` | `12, FOLLOWED = 120` | The months the swing is bought, held and sold in, and the months it is followed for after: a year held, ten years in all. |
-| 575 | `PassThroughCheck.HORIZON` | `HELD +(int) Math.ceil(Math.log(.5) / Math.log(1 - K))` | The swing's own horizon, from the model's constants: the round trip (HELD) and the months the goods take to feel half of it (their half-life, rounded up). |
-| 860 | `PassThroughCheck.LOG_NOISE` | `1e-14` | The least a month's two figures in logs may differ by before section 7 calls them different: doubles' own noise (a log of a ratio and an exp-log round trip each carry a few 1e-16), so a month whose gap is tiny is not ... |
+| 577 | `PassThroughCheck.SWING` | `.05` | The size of the treasury's swing: dollars worth this share of a year's GDP. |
+| 580 | `PassThroughCheck.HELD` | `12, FOLLOWED = 120` | The months the swing is bought, held and sold in, and the months it is followed for after: a year held, ten years in all. |
+| 583 | `PassThroughCheck.HORIZON` | `HELD +(int) Math.ceil(Math.log(.5) / Math.log(1 - K))` | The swing's own horizon, from the model's constants: the round trip (HELD) and the months the goods take to feel half of it (their half-life, rounded up). |
+| 868 | `PassThroughCheck.LOG_NOISE` | `1e-14` | The least a month's two figures in logs may differ by before section 7 calls them different: doubles' own noise (a log of a ratio and an exp-log round trip each carry a few 1e-16), so a month whose gap is tiny is not ... |
 
 ## Fields (state)
 
@@ -113,17 +113,17 @@
 | 115 | `static Path root` | This run's folder: every city here saves under it, none under the real save folder. |
 | 275 | `static Game city` | Section 2's city, and the save sections 3 to 5 load from; set by section 2. |
 | 321 | `static boolean nanAtFounding` |  |
-| 579 | `double dollarWidest, goodsWidest, indexWidest, dollarEnd, goodsEnd, indexEnd, boughtLocal, boughtUsd, soldL...` |  |
-| 580 | `int widestAt, excessMonths` |  |
-| 581 | `boolean purchaseMoved` |  |
-| 583 | `double dollarWidestSeen` | The D$'s widest gap over months 0 to FOLLOWED-1 (the gap of month 0 is none): the most the goods, a month behind it one for one, can have seen by month FOLLOWED. |
-| 585 | `final double[] dollarSeries` | The gaps, in logs, month by month after the purchase (index 0 is the day of it: none): the D$, the goods' D$ and the price index. |
+| 587 | `double dollarWidest, goodsWidest, indexWidest, dollarEnd, goodsEnd, indexEnd, boughtLocal, boughtUsd, soldL...` |  |
+| 588 | `int widestAt, excessMonths` |  |
+| 589 | `boolean purchaseMoved` |  |
+| 591 | `double dollarWidestSeen` | The D$'s widest gap over months 0 to FOLLOWED-1 (the gap of month 0 is none): the most the goods, a month behind it one for one, can have seen by month FOLLOWED. |
+| 593 | `final double[] dollarSeries` | The gaps, in logs, month by month after the purchase (index 0 is the day of it: none): the D$, the goods' D$ and the price index. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 108 | 804 | **type** `public class PassThroughCheck` | Proves the city's goods are struck at a D$ that follows the D$ slowly (AN1, 2026-10-22): each month the goods' D$ closes EconomyManager.PASS_THROUGH of its gap to the D$, in logs, and every world price is struck at it... |
+| 108 | 812 | **type** `public class PassThroughCheck` | Proves the city's goods are struck at a D$ that follows the D$ slowly (AN1, 2026-10-22): each month the goods' D$ closes EconomyManager.PASS_THROUGH of its gap to the D$, in logs, and every world price is struck at it... |
 | 117 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 122 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 133 | 9 | `static void closeRelative(String label, double actual, double expected, double tol)` | ...to a relative tolerance: the two figures' gap over the expected one's size. |
@@ -152,40 +152,40 @@
 |---:|---:|---|---|
 | 323 | 79 | `static void theWiring()` |  |
 
-### 3. a step in the D$ reaches the goods at PASS_THROUGH a month (lines 403-565)
+### 3. a step in the D$ reaches the goods at PASS_THROUGH a month (lines 403-573)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 405 | 145 | `static void aStepReachesTheGoods()` |  |
-| 552 | 3 | `static boolean handsOverTheNeed(Retail shop)` | Whether the shops handed over every basket the households need at this month's sale (PT2): the places at the operating rate, and the shelf, at least the need. |
-| 557 | 3 | `static boolean shelfHoldsTheHandOver(Retail shop)` | Whether the month's sale handed over what the places could, the shelf not short of it, and the shelf as the month left it holds as many again (PT2): next month's sale is then the places', not the shelf's. |
-| 562 | 3 | `static boolean costSets(Retail shop)` | Whether the imported cost sets the shop's shelf this month: its cost-plus floor stands over the opening price, and the clearing price is not over the floor (so the target is the floor). |
+| 405 | 153 | `static void aStepReachesTheGoods()` |  |
+| 560 | 3 | `static boolean handsOverTheNeed(Retail shop)` | Whether the shops handed over every basket the households need at this month's sale (PT2): the places at the operating rate, and the shelf, at least the need. |
+| 565 | 3 | `static boolean shelfHoldsTheHandOver(Retail shop)` | Whether the month's sale handed over what the places could, the shelf not short of it, and the shelf as the month left it holds as many again (PT2): next month's sale is then the places', not the shelf's. |
+| 570 | 3 | `static boolean costSets(Retail shop)` | Whether the imported cost sets the shop's shelf this month: its cost-plus floor stands over the opening price, and the clearing price is not over the floor (so the target is the floor). |
 
-### 4. the ring settles (lines 566-760)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 578 | 9 | **type** `static final class Swing` | One pair of twins' swing: the figures the section prints and asserts. |
-| 589 | 103 | `static Swing swing(double speed, String name)` | The twins of the base city, one buying dollars worth SWING of a year's GDP and selling them back HELD months later, played FOLLOWED months, goods following the D$ at `speed`. |
-| 693 | 13 | `static void printSwing(String name, Swing s)` |  |
-| 708 | 5 | `static double meanGap(double[] series, int from, int to)` | The mean of the gaps' sizes over months `from` to `to`. |
-| 714 | 46 | `static void theRingSettles()` |  |
-
-### 5. a save carries it (lines 761-810)
+### 4. the ring settles (lines 574-768)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 763 | 47 | `static void aSaveCarriesIt()` |  |
+| 586 | 9 | **type** `static final class Swing` | One pair of twins' swing: the figures the section prints and asserts. |
+| 597 | 103 | `static Swing swing(double speed, String name)` | The twins of the base city, one buying dollars worth SWING of a year's GDP and selling them back HELD months later, played FOLLOWED months, goods following the D$ at `speed`. |
+| 701 | 13 | `static void printSwing(String name, Swing s)` |  |
+| 716 | 5 | `static double meanGap(double[] series, int from, int to)` | The mean of the gaps' sizes over months `from` to `to`. |
+| 722 | 46 | `static void theRingSettles()` |  |
 
-### 6. how often it matters in a real city (lines 811-853)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 813 | 40 | `static void howOftenItMatters()` |  |
-
-### 7. the screen's reading (lines 854-911)
+### 5. a save carries it (lines 769-818)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 862 | 49 | `static void theScreensReading()` |  |
+| 771 | 47 | `static void aSaveCarriesIt()` |  |
+
+### 6. how often it matters in a real city (lines 819-861)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 821 | 40 | `static void howOftenItMatters()` |  |
+
+### 7. the screen's reading (lines 862-919)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 870 | 49 | `static void theScreensReading()` |  |
 
