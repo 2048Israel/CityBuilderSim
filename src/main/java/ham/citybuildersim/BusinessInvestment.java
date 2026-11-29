@@ -274,11 +274,12 @@ public class BusinessInvestment {
 
         private Decision(String sector, BuildingsTemplate template, long quantity,
                          String reason, boolean build, boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece) {
-            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, 0, 0);
+            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, 0, null);
         }
 
         private Decision(String sector, BuildingsTemplate template, long quantity, String reason, boolean build,
-                         boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece, long closes, long underCloses) {
+                         boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece, long closes,
+                         java.util.function.LongPredicate staffedBy) {
             this.sector = sector;
             this.template = template;
             this.quantity = quantity;
@@ -288,32 +289,36 @@ public class BusinessInvestment {
             this.heldForStaff = heldForStaff;
             this.piece = piece;
             this.closes = closes;
-            this.underCloses = underCloses;
+            this.staffedBy = staffedBy;
         }
 
         /*
-         * AN ORDER THAT CLOSES A SHOP'S GAP IS CUT ONLY TO WHAT THE GATE PASSES (REV-ASH3's second look, 2026-11-28). The
-         * staffing gate lifts the order that closes the town's gap (Sector.staffableCount()), so a shop's pass runs in two
-         * stretches: the counts under the closing one, and the counts from it. An order from the second stretch that the
-         * money cuts below the closing count (Game.consider(): the slice that carries its interest, the door's halving)
-         * lands in the first, where only the counts the gate passed on their own may be built, and a pair whose one store
-         * fails is cut to none, a hold. Every other order has no closing count and is cut as before.
+         * EVERY COUNT BUILT PASSES THE GATES IT WAS ORDERED UNDER, ASKED OF THAT COUNT (REV-ASH3, its third look, 2026-11-28).
+         * An order the money cuts (Game.consider(): the slice that carries its interest, the door's halving; the landlords'
+         * halving in considerOnMortgage()) is cut to a count that passes each gate itself, never one inferred from a
+         * neighbour: neither the shops' staffing (the share of the job lifts the count that closes the town's gap, so their
+         * pass runs in two stretches, Sector.staffableCount()) nor the interest test (a bond's cheaper rate opens a window of
+         * slices past the till's that fail, Game.largestSlice()) is a run from one. So an order carries its planner's own
+         * staffing test, asked of each count (Retail.plan(): the gate itself); an order with none is one whose planner's
+         * pass is a run from one (the share falls as the order grows, the band test does not depend on it). The second look
+         * cut a shop's order under its closing count to the most of the first stretch, and that count could fail the
+         * interest test the order passed: a Retail order whose slices 5 to 10 pass on a bond, 1 to 4 failing, cut to 4.
          */
 
-        /** The count that closes the town's gap of an order at or past it whose fewer counts the gate reads apart (Retail.plan()); 0 for every other order. */
+        /** The count that closes the town's gap of a shop's order at or past it (Retail.plan(); the advisor's words); 0 for every other order. */
         public final long closes;
 
-        /** ...and the most under that count the gate passes on their own: 0 where one store fails. */
-        public final long underCloses;
+        /** The planner's staffing test, asked of a count of this order (Retail.plan()); null where its pass is a run from one. */
+        private final java.util.function.LongPredicate staffedBy;
 
-        /** This order, carrying the closing count it was passed at and the most under it the gate passes (Retail.plan()). */
-        public Decision closing(long closes, long underCloses) {
-            return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, closes, underCloses);
+        /** This order, carrying its planner's staffing test of a count and the count that closes the town's gap, 0 for none (Retail.plan()). */
+        public Decision staffedBy(long closes, java.util.function.LongPredicate staffs) {
+            return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, closes, staffs);
         }
 
-        /** The most of `n` the money allows this order to be built at that the staffing gate passed: `n` itself but under the closing count. */
-        public long admissible(long n) {
-            return closes <= 1 || n >= closes ? n : Math.min(n, underCloses);
+        /** Whether `n` of this order pass the staffing test it was ordered under, asked of `n` itself where the planner gave its test. */
+        public boolean staffs(long n) {
+            return staffedBy == null || staffedBy.test(n);
         }
 
         /** The month's decision is to fit one building of `t` with `piece` (R1b; quantity 1, and `build` is true: it spends); the reason in the planner's words. */

@@ -43,6 +43,13 @@ import java.util.List;
  *      more (the door's halving), none is built. BOTH SIDES: a worker fewer, the pair fails and the planner holds; with
  *      workers enough that one stall passes, the ban's slice of one is built; a sector with no closing count is unchanged.
  *
+ *   5c. EVERY COUNT BUILT PASSES EVERY GATE, EACH ASKED (REV-ASH3's third look). Neither the staffing gate nor the money
+ *      is downward-closed, so no count is inferred from a neighbour's answer: put to Game.consider(), an order of 12 whose
+ *      staffing gate passes 1 to 4 and 12 and whose money passes 5 to 10 (EP1's bond window, through Game.setOrderGate())
+ *      builds none, where the slice cut to a count the staffing gate passed bought 4 that fail their interest; and with
+ *      the bank lending nothing more the door's halving holds the window's 10, not the 5 the till pays for. BOTH SIDES:
+ *      with the staffing gate passing to the window's top, the window's top is built.
+ *
  *   6. THE MONEY AUDIT is exact to the cent in every month every city here played.
  */
 public class AshbourneMendsCheck {
@@ -707,7 +714,7 @@ public class AshbourneMendsCheck {
             int more = added;
             while (more < MOST_WORKERS_ADDED && !r.staffing(stall, 1).passes()) addWorkers.accept(++more);
             BusinessInvestment.Decision passing = planWithOnly(g, r, stall);
-            boolean premise = r.staffing(stall, 1).passes() && passing.build && passing.template == stall && passing.admissible(1) == 1;
+            boolean premise = r.staffing(stall, 1).passes() && passing.build && passing.template == stall && passing.staffs(1);
             g.getOutwardInvestment().recall(shop, em.getForeignAssets(shop), em);
             credit.restoreCreditRecord(counts, banned);
             em.setSectorCash(shop, Math.max(0, TILL_STALLS * one - brings(g, stall, passing.quantity)));
@@ -721,6 +728,137 @@ public class AshbourneMendsCheck {
         } catch (Exception e) {
             report("the order is put to Game.consider()", false, e.toString());
         } finally {
+            all.remove(stall);
+        }
+    }
+
+    /* ============ 5c. a bond's window under the closing count: every count built passes every gate (REV-ASH3's third look) ============ */
+
+    /** Section 5c's order, its closing count (the review's case: EP1's window under a shop's closing count). */
+    static final int WINDOW_CLOSES = 12;
+    /** ...the counts under it its staffing gate passes, from one; and the window a bond opens above them, its interest carried from WINDOW_FROM to WINDOW_TO (EP1's month 1226: 1 to 4 failing, 5 to 10 passing). */
+    static final int WINDOW_STAFFED = 4, WINDOW_FROM = 5, WINDOW_TO = 10;
+    /** How many times its whole cost the window's gate strikes a count outside the window on: nothing a stall earns carries that. */
+    static final double WINDOW_DEARER = 1e6;
+    /** Where the window of section 5c's halving opens: a count above half its top, so the half the door's halving reaches fails its interest. */
+    static final int HALVING_FROM = 6;
+
+    /**
+     * EP1's window by count, through the seam the game has for another money rule (Game.setOrderGate();
+     * OrderSearchCheck.windowGate() makes it of a till and a bank's room): a count from `from` to `to` is struck on
+     * nothing, as a bond's cheaper rate makes of it, every other on WINDOW_DEARER times its whole cost. Each count is known by
+     * its cost, read when the gate is asked.
+     */
+    static ham.citybuildersim.sectors.SpreadPlanner.MoneyGate windowGate(BusinessInvestment bi, BuildingsTemplate t, long from, long to) {
+        return new ham.citybuildersim.sectors.SpreadPlanner.MoneyGate() {
+            @Override public double testedOn(double cost, double cash) {
+                for (long n = from; n <= to; n++) {
+                    double at = bi.getCostOf(t, n);
+                    if (Math.abs(cost - at) <= 1e-9 * Math.max(1, at)) return 0;
+                }
+                return Math.max(0, cost) * WINDOW_DEARER;
+            }
+            @Override public String words() { return "a bond's window, counts " + from + " to " + to; }
+        };
+    }
+
+    /**
+     * The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's,
+     * BusinessInvestment.Decision.staffedBy(), here passing 1 to WINDOW_STAFFED and the closing count) and whose money
+     * (windowGate()) agree on no count under the order. With a till for the whole order none is built, where cutting the
+     * window's 10 to a count the staffing gate passed bought 4 that fail their interest; with the window opening at
+     * HALVING_FROM, the bank lending nothing more and a till (the order's own raise) for half the window's top, the door's
+     * halving holds the window's 10, where halving it bought the 5 that fail their interest. BOTH
+     * SIDES: with the staffing gate passing to the window's top and a till for the order, the window's top is built.
+     */
+    static void bondWindow(Game g, BuildingsTemplate stall) {
+        System.out.println("\n--- 5c. a bond's window under the closing count: every count built passes every gate, each asked (REV-ASH3's third look) ---");
+        String shop = stall.getSector();
+        EconomyManager em = g.getEconomyManager();
+        BusinessInvestment bi = g.getBusinessInvestment();
+        java.util.function.LongPredicate staffed = n -> n <= WINDOW_STAFFED || n >= WINDOW_CLOSES;
+        BusinessInvestment.Decision order = new BusinessInvestment.Decision(shop, stall, WINDOW_CLOSES, "the window's order", true)
+                .staffedBy(WINDOW_CLOSES, staffed);
+        BusinessInvestment.Decision wide = new BusinessInvestment.Decision(shop, stall, WINDOW_CLOSES, "the window's order", true)
+                .staffedBy(WINDOW_CLOSES, n -> n <= WINDOW_TO || n >= WINDOW_CLOSES);
+        double[] watched = { Double.NaN, Double.NaN };
+        Game.Afford[] found = { null };
+        List<BuildingsTemplate> all = g.getBuildingManager().getTemplates();
+        all.add(stall);
+        g.setOrderGate(windowGate(bi, stall, WINDOW_FROM, WINDOW_TO));
+        g.watchOrders(new BusinessInvestment.OrderWatch() {
+            @Override public void invested(BusinessInvestment.Decision d, double cash, double perUnitProfit, Game.Afford a) {
+                watched[0] = cash;
+                watched[1] = perUnitProfit;
+                found[0] = a;
+            }
+        });
+        try {
+            OrderDoorCheck.buyGround(g, stall, WINDOW_CLOSES);
+            check("fixture: ground for the window's order", OrderDoorCheck.ground(g, stall, WINDOW_CLOSES));
+
+            // THE CARRYING SLICE: a till that pays for the whole order, so only the gates can say no.
+            g.getOutwardInvestment().recall(shop, em.getForeignAssets(shop), em);
+            em.setSectorCash(shop, OrderDoorCheck.door(g, stall, WINDOW_CLOSES));
+            long before = builtOf(g, stall);
+            OrderDoorCheck.consider(g, order);
+            String line = g.getLastInvestment(shop);
+            double cash = watched[0], profit = watched[1];
+            // The window, each count asked on the till and the profit consider() judged the order on (Game.sliceFor() of an
+            // order of that many with no staffing gate, which books nothing).
+            boolean window = Double.isFinite(cash), gate = order.closes == WINDOW_CLOSES;
+            String counts = "";
+            for (long n = 1; n <= WINDOW_CLOSES; n++) {
+                boolean carries = window && g.sliceFor(new BusinessInvestment.Decision(shop, stall, n, "", true), cash, profit).quantity() == n;
+                if (carries != (n >= WINDOW_FROM && n <= WINDOW_TO)) window = false;
+                if (order.staffs(n) != staffed.test(n)) gate = false;
+                counts += carries ? (order.staffs(n) ? "B" : "m") : (order.staffs(n) ? "s" : ".");
+            }
+            report("fixture: the money window - 1 to 4 and 11 to 12 fail their interest and 5 to 10 pass, each count asked", window,
+                    "1.." + WINDOW_CLOSES + ": " + counts + " (m money only, s staffing only, B both)");
+            check("fixture: the order's staffing gate passes 1 to 4 and its closing count of 12, not 5 to 11", gate);
+            System.out.printf("   a till for the whole order: \"%s\"%n", line);
+            report("put to Game.consider(), none is built: 5 to 10 carry their interest and fail the staffing gate, 1 to 4 the reverse",
+                    builtOf(g, stall) == before && found[0] != null && found[0].quantity() == 0 && found[0].unstaffed()
+                            && line.startsWith("Declined") && line.contains(WINDOW_CLOSES + " that close the town's gap"),
+                    (builtOf(g, stall) - before) + " built");
+
+            // THE DOOR'S HALVING: the staffing gate passing to the window's top, the window opening at HALVING_FROM so the
+            // half of its top fails its interest, the bank lending nothing more, and a till at the door - the order's own
+            // raise, which reaches it before the search - that pays for that half and not the top.
+            g.setOrderGate(windowGate(bi, stall, HALVING_FROM, WINDOW_TO));
+            BusinessDebtManager credit = em.getBusinessDebtManager();
+            credit.setCapitalRule(0, false);
+            long half = WINDOW_TO / 2;
+            g.getOutwardInvestment().recall(shop, em.getForeignAssets(shop), em);
+            em.setSectorCash(shop, Math.max(0, OrderDoorCheck.door(g, stall, half) - brings(g, stall, WINDOW_CLOSES)));
+            before = builtOf(g, stall);
+            OrderDoorCheck.consider(g, wide);
+            line = g.getLastInvestment(shop);
+            double till = watched[0], halfAtTheDoor = OrderDoorCheck.door(g, stall, half), topAtTheDoor = OrderDoorCheck.door(g, stall, WINDOW_TO);
+            System.out.printf("   the bank lends nothing more, a till of %.4f judged (%d at the door %.4f, %d %.4f): \"%s\"%n",
+                    till, half, halfAtTheDoor, WINDOW_TO, topAtTheDoor, line);
+            check("fixture: the till pays for half the window's top at the door, and not its top", till >= halfAtTheDoor && till < topAtTheDoor);
+            report("the door's halving holds the window's " + WINDOW_TO + ", not the " + half + " its till pays for that fail their interest",
+                    builtOf(g, stall) == before && found[0] != null && found[0].quantity() == WINDOW_TO
+                            && line.startsWith("Holding: the lender would not finance " + WINDOW_TO + " "),
+                    (builtOf(g, stall) - before) + " built");
+
+            // BOTH SIDES: the same order with a till for all of it: the window's top is built.
+            g.setOrderGate(windowGate(bi, stall, WINDOW_FROM, WINDOW_TO));
+            g.getOutwardInvestment().recall(shop, em.getForeignAssets(shop), em);
+            em.setSectorCash(shop, OrderDoorCheck.door(g, stall, WINDOW_CLOSES));
+            before = builtOf(g, stall);
+            OrderDoorCheck.consider(g, wide);
+            line = g.getLastInvestment(shop);
+            System.out.printf("   a till for the whole order: \"%s\"%n", line);
+            report("BOTH SIDES: with the staffing gate passing to the window's top and a till for the order, the window's top is built",
+                    builtOf(g, stall) - before == WINDOW_TO && line.startsWith("Built " + WINDOW_TO + " "), (builtOf(g, stall) - before) + " built");
+        } catch (Exception e) {
+            report("the window's order is put to Game.consider()", false, e.toString());
+        } finally {
+            g.watchOrders(null);
+            g.setOrderGate(null);
             all.remove(stall);
         }
     }
@@ -794,11 +932,12 @@ public class AshbourneMendsCheck {
 
         // THE MONEY CUTS THE PAIR ONLY TO A COUNT THE GATE PASSED (REV-ASH3's second look).
         check("the planner's order carries its closing count, and no count under it the gate passes",
-                d.build && d.closes == closes && d.underCloses == 0 && d.admissible(closes - 1) == 0 && d.admissible(closes) == closes);
+                d.build && d.closes == closes && !d.staffs(closes - 1) && d.staffs(closes));
         if (d.build) moneyCuts(g, r, cs, stall, d, added, add -> {
             people.restoreWorkforce(workforce + add);
             people.getSkilledHeads()[band] = heads + add;
         });
+        if (d.build) bondWindow(g, stall);
 
         Sector ordinary = g.getSectors().restaurants();
         boolean ordinaryEvery = true;

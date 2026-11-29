@@ -810,10 +810,11 @@ public final class Retail extends Sector {
         BusinessInvestment.Decision order = new BusinessInvestment.Decision(sector, best, quantity,
                 String.format("%,.0f baskets forecast against %,.0f the shops can hand over", demandAtOpening, supply),
                 true);
-        // ...and an order at or past the closing count carries it, and the most under it the gate passes, so the money cuts
-        // it only to a count the gate passed (REV-ASH3's second look; Decision.admissible()).
+        // ...carrying the gate itself, asked of each count the money would cut it to, and the count that closes the gap where
+        // the order is at or past it (REV-ASH3's third look; BusinessInvestment.Decision.staffs()): the pass is two stretches.
         long closesBest = unitsAtTheFill(best);
-        return closesBest > 1 && quantity >= closesBest ? order.closing(closesBest, staffableCount(best, closesBest - 1)) : order;
+        BuildingsTemplate format = best;
+        return order.staffedBy(closesBest > 1 && quantity >= closesBest ? closesBest : 0, n -> staffing(format, n).passes());
     }
 
     /**
