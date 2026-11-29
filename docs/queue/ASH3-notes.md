@@ -419,6 +419,47 @@ at 70e49f354, 80 of 80 runs: 24 before it yielded to ASH2's dry run, then 56 in 
   SHOCK 341k against 224k.
 - **Bank failures** (info): AUTO2 57 against 55, ZERO_SLACK 44 against 45, ZERO_HOT 21 against 19, HIGH 40 against 44.
 
+## The second dry run (cbs-gate-ASH3-kUiHgL3e, on 963ca2dfc): one new red, AuctionCheck
+
+The suite passed except one assertion, `AuctionCheck | fixture: the played
+market covers the lineup serial` (section 7, lineupInCity), with its exit and
+count lines. PriceLevelCheck's three rows held. Reproduced here on the merged
+tree. Its cause is outside the batch, and it goes to HT1-H by rule 3:
+
+- **What the fixture asks for.** It plays a city, gives the households
+  `HANDED_SPARE` of savings (`handSpare`), and sells three issues in order: a
+  10-year bond, a 6-month bill, then a 10-year serial. It requires the serial
+  to sell in full at the ceiling. The households' share is caused; the bank's
+  is not. `Auction.bankAt` bids the bank's whole room at fair, and the room
+  (Game, the bidders' snapshot) is `(equity / capitalMinimum - weightedBook) /
+  Bank.RISK_CITY - pending`. That is the played city's bank: its equity and
+  its book of loans.
+- **The probe** (a scratch AuctionCheck that prints each sale's result):
+  - Merged path, the bill: 261.42 sold (households 71.84, bank 189.59).
+  - Merged path, the serial: face 256.25, 205.96 sold, short at the ceiling
+    4.89%, cover 0.80 (households 112.61, bank 93.35).
+  - ASH4's household classes reverted (mX), the serial: sold in full, 240.72
+    (households 43.44, bank 197.27), stopping at 3.60% under its 4.60%
+    ceiling.
+  - So the bank's room after the bond and the bill, 93.35 against 197.27, is
+    the difference. The households bid more on the merged path, not less.
+- **Bisect, the same fixture:**
+  - Green with ASH4's Household, HouseholdBalance and Exchange at the base
+    (mX), or with ASH3's Retail at the base (mR).
+  - Red with Sector (mS) or Game (mG) at the base, with the same spare,
+    $5,077k.
+  - So it is reached only by the two batches together, as PriceLevelCheck's
+    dust cell was. Neither change touches the auction, the bank's capital
+    rule or the fixture.
+- **The class.** The fixture finds the bank's room in main's played city
+  instead of causing it: HT1-H's class, word for word. The mend there is
+  the fixture's: set the bank's room it needs (equity, or a book it clears),
+  as `handSpare` already does for the households. The rule after a dry run
+  (only the notes and the ship file change) keeps that mend out of this batch.
+- **The ship file's row:** `AuctionCheck | fixture: the played market covers
+  the lineup serial | HT1-H | 2026-11-29 | ...`. The exit and count lines
+  follow it, as PriceLevelCheck's did in this run.
+
 ## For the manual
 
 - The buyback card and the holdings card say what the commercial bank books on the paper it gives up and its capital
