@@ -685,6 +685,11 @@ public class EconomyManager {
         re.setHousingCosts(bestStructure, bestLand);
         re.setSegmentHousingCosts(bestStudio, bestFamily);
         re.setOwnedHousingCapacity(buildingManager.getHousingInventory().ownedCapacity(HousingInventory.Owner.REAL_ESTATE, true));
+        // HO1: ...and the places the others hold of what it operates, for its rent floor (RealEstate.rentBreakEven()).
+        double heldElsewhere = 0;
+        for (HousingInventory.Owner o : HousingInventory.Owner.values())
+            if (o != HousingInventory.Owner.REAL_ESTATE) heldElsewhere += buildingManager.getHousingInventory().ownedCapacity(o, true);
+        re.setHeldElsewhereCapacity(heldElsewhere);
     }
 
     /* ===================================================================

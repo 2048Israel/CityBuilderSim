@@ -20718,6 +20718,16 @@ public class Game {
         treasuryJournal.record(line, amount);
     }
 
+    /**
+     * HO1: cash the home market pays the treasury at a closing (the land transfer tax, the insurer's premium, a forced sale's
+     * property tax), named in the journal as the other non-budget receipts are. Nothing for an amount that is not above 0.
+     */
+    void receiveHomeMarketCash(String line, double amount) {
+        if (!(amount > 0) || !Double.isFinite(amount)) return;
+        cash += amount;
+        treasuryJournal.record(line, amount);
+    }
+
 
     private void takeTreasuryMonth() {
         treasuryClosing = cash;

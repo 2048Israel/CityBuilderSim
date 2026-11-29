@@ -579,6 +579,29 @@ public final class Parking {
     }
 
     /**
+     * Sets the share of the WHOLE facility its common account holds, up or down (HO1: the owners' weight share changes with every
+     * closing, in either direction): 0 to 1, else refused with no change. A recipe with no pool has no facility to share.
+     */
+    public void setCommonShare(int recipe, double share) {
+        PoolState p = pools.get(recipe);
+        if (p == null) throw new IllegalArgumentException("No parking pool " + recipe);
+        if (!(share >= 0) || share > 1 + FamilyModel.packingRounding(1)) throw new IllegalArgumentException("Cannot hold " + share + " of a facility in common");
+        p.commonShare = Math.min(1, share);
+    }
+
+    /**
+     * Draws cash out of a pool's common account, no more than it holds (HO1: the parking surplus that pays the homes' common bill
+     * before the owners are asked); returns what was drawn. The caller pays it on: the money stays counted, it only moves.
+     */
+    public double drawCommon(int recipe, double amount) {
+        PoolState p = pools.get(recipe);
+        if (p == null || !(amount > 0) || !Double.isFinite(amount)) return 0;
+        double drawn = Math.min(amount, p.commonCash);
+        p.commonCash -= drawn;
+        return drawn;
+    }
+
+    /**
      * The expected monthly parking bill per household of a class at its pool's ask: the bays its doors need from the pool
      * (door()) over its households, times the ask; 0 where the pool has nothing to let. What an underwriter reads.
      */

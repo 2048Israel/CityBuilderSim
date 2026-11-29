@@ -125,6 +125,9 @@ public final class RealEstate extends Sector {
     /** RES4: the parking pools beside the housing market: one per housing recipe, struck once a month after the homes clear. */
     private final ham.citybuildersim.Parking parking = new ham.citybuildersim.Parking();
     public ham.citybuildersim.Parking parking() { return parking; }
+    /** HO1: the market for the homes households own, beside the housing market and the parking pools; the wiring slice runs its month. */
+    private final ham.citybuildersim.HomeMarket homeMarket = new ham.citybuildersim.HomeMarket();
+    public ham.citybuildersim.HomeMarket homeMarket() { return homeMarket; }
     /**
      * RES4: the common account's share of the facility's carry, paid to its manager at cost (spec section 9). Booked as upkeep
      * sold, as HL1's is, so the audit stays whole between the presses: the cash left the common account (counted in this
@@ -417,6 +420,13 @@ public final class RealEstate extends Sector {
     public double getFamilyCostPerCapacity() { return familyCostPerCapacity; }
     /** The last inventory count used to allocate the debt; the live inventory is BuildingManager.getHousingInventory(). */
     public double getOwnedHousingCapacity()  { return ownedCapacity; }
+    /**
+     * The places the HOUSEHOLDS, estates and leavers hold, which Real Estate still operates and does not own (HO1): told with the
+     * count of what it owns (EconomyManager.repriceHousingCosts()), 0 while no home is sold. Not saved: the count sets it.
+     */
+    private double heldElsewhereCapacity;
+    public void setHeldElsewhereCapacity(double capacity) { this.heldElsewhereCapacity = Double.isFinite(capacity) ? Math.max(0, capacity) : 0; }
+    public double getHeldElsewhereCapacity() { return heldElsewhereCapacity; }
     public long getStudioHomes()              { return studioHomes; }
     public long getFamilyHomes()              { return familyHomes; }
     public double getStudioSeekers()         { return studioSeekers; }
@@ -478,7 +488,11 @@ public final class RealEstate extends Sector {
      */
     public double rentBreakEven() {
         if (ownedCapacity <= 0) return 0;
-        double carry = getMaintenanceExpense() + getPropertyTaxExpense() + carriedInterest() + getPayroll();
+        // HO1: the repairs and the staff of a home an owner holds are reimbursed at cost (HomeMarket), so the floor counts only the share of
+        // them that falls on the homes Real Estate owns; with no home held elsewhere it is the old sum, to the bit.
+        double carry = heldElsewhereCapacity > 0
+                ? (getMaintenanceExpense() + getPayroll()) * (ownedCapacity / (ownedCapacity + heldElsewhereCapacity)) + getPropertyTaxExpense() + carriedInterest()
+                : getMaintenanceExpense() + getPropertyTaxExpense() + carriedInterest() + getPayroll();
         return carry > 0 ? carry / ownedCapacity : 0;
     }
 
@@ -1167,6 +1181,7 @@ public final class RealEstate extends Sector {
     protected void resetExtras() {
         housingMarket.reset();
         parking.reset();                                                  // RES4: a new city has no bays let
+        homeMarket.reset();                                               // HO1: a new city has sold no home
         rentPrice = rentFor(wageAnchor);
         studioRentPrice = rentPrice;
         lastRentTarget = lastStudioTarget = 0;
@@ -1187,6 +1202,7 @@ public final class RealEstate extends Sector {
     protected void redenominateExtras(double scale) {
         housingMarket.redenominate(scale);
         parking.redenominate(scale);                                      // RES4: the asks, carries and common cash are money
+        homeMarket.redenominate(scale);                                   // HO1: the quotes, the carrying charges, the cohorts and the accounts are money
         rentPrice *= scale;
         studioRentPrice *= scale;
         lastRentTarget *= scale;
