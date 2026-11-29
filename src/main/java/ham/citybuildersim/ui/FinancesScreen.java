@@ -1615,7 +1615,7 @@ final class FinancesScreen {
         } else {
             List<Segment> parts = new ArrayList<>();
             if (plan.netted() > 0) parts.add(seg(plan.netted(), Palette.MONEY,
-                    "netted from last year's surplus " + d(plan.netted())));
+                    "netted from last year's operating surplus " + d(plan.netted())));
             if (plan.centralBankPar() > 0) parts.add(seg(plan.centralBankPar(), Palette.MONEY_LIGHT,
                     "the central bank rolls its own at issue " + d(plan.centralBankPar())));
             for (Rollover.Issue issue : plan.issues()) {
@@ -1642,7 +1642,7 @@ final class FinancesScreen {
             if (plan.centralBankPar() > 0) s.append(", and the central bank rolls its own ").append(d(plan.centralBankPar()));
             return s.append('.').toString();
         }
-        s.append(": last year's surplus nets ").append(d(plan.netted()));
+        s.append(": last year's operating surplus nets ").append(d(plan.netted()));
         if (plan.centralBankPar() > 0) s.append(", the central bank rolls its own ").append(d(plan.centralBankPar()));
         if (plan.issues().isEmpty()) {
             s.append(plan.fromCash() > 0 ? ", and " + d(plan.fromCash()) + " - under the smallest deal worth "
@@ -1662,13 +1662,13 @@ final class FinancesScreen {
 
     /** NEXT MONTH's (i): the year's surplus and what is used of it, and the central bank's part (the old block's lines). */
     String surplusWords(Rollover.Plan plan) {
-        StringBuilder s = new StringBuilder(String.format("Last year's surplus: %s. Of it netted already this year, "
+        StringBuilder s = new StringBuilder(String.format("Last year's operating surplus, what the city built left out: %s. Of it netted already this year, "
                 + "or kept for the fund: %s.", d(plan.surplus()), d(plan.used())));
         if (ui.game.fundReservation() > 0) {
             s.append(" Kept for the fund's pay-in at the year end: ").append(d(ui.game.fundReservation())).append('.');
         }
         if (plan.centralBankDue() > 0) {
-            s.append(String.format(" Of what falls due the central bank holds %s: last year's surplus pays off %s of "
+            s.append(String.format(" Of what falls due the central bank holds %s: last year's operating surplus pays off %s of "
                     + "it, it rolls %s itself at issue, and %s is repaid it as more than its dial.",
                     d(plan.centralBankDue()), d(plan.centralBankNetted()), d(plan.centralBankPar()),
                     d(plan.centralBankRunsOff())));
@@ -4588,6 +4588,18 @@ final class FinancesScreen {
     }
 
     /**
+     * What this buyback costs the commercial bank, in a line (ASH3, Ashbourne finding 13): the loss (or the gain) on the slices it gives up, struck
+     * against what its book carries them at, and its capital ratio before and after (Game.bankBuybackGain(), Game.bankRatioAfterBuyback()).
+     */
+    String bankBuybackWords(Game g, Debt debt, Buyback.Result q) {
+        double gain = g.bankBuybackGain(debt, q);
+        String what = Money.nothing(gain) ? "no gain or loss on what it carries"
+                : (gain < 0 ? "a loss of " + d(-gain) : "a gain of " + d(gain)) + " on what it carries";
+        return "The commercial bank gives up " + d(q.bankFace()) + " of it: " + what + ", "
+                + PolicyScreen.capitalFromTo(g.getBank().bindingRatio(), g.bankRatioAfterBuyback(debt, q));
+    }
+
+    /**
      * Why the gain at the holders' asks is not the gain at fair, in a sentence (BB1, CD6-C ★1), from the quote's own figures:
      * the offers taken are at fair, so the two agree (the over-fair figure rounds to no money, as gainOf() holds it), or the
      * holders ask this much over fair, the one that asks the most named with its amount.
@@ -4689,10 +4701,15 @@ final class FinancesScreen {
             }
             books.getChildren().add(Kept.scope("books taken", () -> {
                 Gain atAsks = gainOf(q.gainOnCarrying(), q.gainOnCarryingShare());
-                VBox body = Kept.column(6,
+                List<Node> lines = new ArrayList<>(List.of(
                         cardLine("At the holders' asks · what the books would show", atAsks.both(), atAsks.tone(), Palette.SIZE_BODY + 5.0),
-                        gainLine("At fair · what the book's desk shows", gainOf(q.gainAtFair(), q.gainAtFairShare()), null),
-                        words(whyTheyDiffer(q), Palette.SIZE_LABEL, Palette.TEXT_BODY));
+                        gainLine("At fair · what the book's desk shows", gainOf(q.gainAtFair(), q.gainAtFairShare()), null)));
+                // What it costs the commercial bank (ASH3, Ashbourne finding 13): its loss or gain on the slices it gives up, and its capital after.
+                if (q.bankFace() > 0) {
+                    lines.add(Kept.scope("books bank", () -> words(bankBuybackWords(g, debt, q), Palette.SIZE_LABEL, Palette.TEXT_BODY)));
+                }
+                lines.add(words(whyTheyDiffer(q), Palette.SIZE_LABEL, Palette.TEXT_BODY));
+                VBox body = Kept.column(6, lines.toArray(new Node[0]));
                 if (q.overFair() >= BRIDGE_NOTHING) {
                     body.getChildren().add(Kept.scope("books why", () -> muted("Each holder offers at the price where its own rule would stop wanting "
                             + "the paper: the households and the businesses hold the city's paper for its spread over the deposit rate, the world for "

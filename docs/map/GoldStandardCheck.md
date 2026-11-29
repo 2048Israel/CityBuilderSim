@@ -1,4 +1,4 @@
-# GoldStandardCheck.java - 1,276 lines · 35 methods · 17 constants · harnesses
+# GoldStandardCheck.java - 1,307 lines · 35 methods · 18 constants · harnesses
 
 `ham/citybuildersim/GoldStandardCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -46,7 +46,7 @@
 > 
 > Money is in thousands, as everywhere; gold is in thousands of ounces, as the vault keeps it.
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (132), [DebtManager](DebtManager.md) (46), [Game](Game.md) (46), [Founding](Founding.md) (30), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (28), [GoldPrice](GoldPrice.md) (28), [MoneyAudit](MoneyAudit.md) (20), [Bank](Bank.md) (8), [CentralBank](CentralBank.md) (7), [BankRules](BankRules.md) (7), [PolicyDates](PolicyDates.md) (5), [Nations](Nations.md) (4), [DecisionLog](DecisionLog.md) (3), [Notice](Notice.md) (3), [WorldEconomy](WorldEconomy.md) (3), [PegAnchorCheck](PegAnchorCheck.md) (2), [WorldMoneys](WorldMoneys.md) (2), [GameFiles](GameFiles.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [BankRulesCheck](BankRulesCheck.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (136), [DebtManager](DebtManager.md) (46), [Game](Game.md) (46), [Founding](Founding.md) (30), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (28), [GoldPrice](GoldPrice.md) (28), [MoneyAudit](MoneyAudit.md) (20), [Bank](Bank.md) (8), [CentralBank](CentralBank.md) (7), [BankRules](BankRules.md) (7), [PolicyDates](PolicyDates.md) (5), [Nations](Nations.md) (4), [DecisionLog](DecisionLog.md) (3), [Notice](Notice.md) (3), [WorldEconomy](WorldEconomy.md) (3), [PegAnchorCheck](PegAnchorCheck.md) (2), [WorldMoneys](WorldMoneys.md) (2), [GameFiles](GameFiles.md) (2), [HouseholdBalance](HouseholdBalance.md) (1), [PriceLevel](PriceLevel.md) (1), [BankRulesCheck](BankRulesCheck.md) (1)
 
 **Used by (2):** [ExchangeRateCheck](ExchangeRateCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -64,7 +64,7 @@
 | 611 | THE TOWN (7-10): one town played to March 1933, saved once, loaded for each |
 | 896 | 11 and 12 |
 | 938 | 13-14. FB14: THE GOLD'S OWN DEFENCE, AND THE START-ON-GOLD BOX |
-| 1088 | 15 |
+| 1119 | 15 |
 
 ## Constants
 
@@ -86,7 +86,8 @@
 | 628 | `GoldStandardCheck.QUIET_SLOT` | `4` | The slot section 9 saves its town to after the quiet month, in the same scratch folder as SLOT (and not section 10's). |
 | 631 | `GoldStandardCheck.M0_FLOOR` | `5_000` | The base section 9 puts under the town when its own is less, D$ thousands: what the central bank held in March 1933 on the path without the builders' trade (4,964), so the gold the cover keeps outlasts the months' pay... |
 | 953 | `GoldStandardCheck.REDEEM_MONTHS` | `120` | The months section 13 plays its town on Gold, looking for the gold's sales. |
-| 1018 | `GoldStandardCheck.DEEP_VAULT_USD` | `Game.FOUNDING_CASH` | A custom founding whose vault is the treasury's worth: deeper than the law's 40%, so the box keeps the rest in dollars. |
+| 956 | `GoldStandardCheck.RESERVES_BY_HAND` | `4` | The reserves section 13 has the bank borrow at the window before its sale by hand (ASH3), D$4k: four of its D$1k sales, so the reserves can pay one whatever its 120 months left of them. |
+| 1049 | `GoldStandardCheck.DEEP_VAULT_USD` | `Game.FOUNDING_CASH` | A custom founding whose vault is the treasury's worth: deeper than the law's 40%, so the box keeps the rest in dollars. |
 
 ## Fields (state)
 
@@ -105,7 +106,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 54 | 1223 | **type** `public class GoldStandardCheck` | The gold standard (batch GD3; spec-gold-money 4.3): the D$ on Gold, a mint price that keeps its value when it is entered, the rate held inside the gold points of the centre that moves with gold, the sale paid in gold ... |
+| 54 | 1254 | **type** `public class GoldStandardCheck` | The gold standard (batch GD3; spec-gold-money 4.3): the D$ on Gold, a mint price that keeps its value when it is entered, the rate held inside the gold points of the centre that moves with gold, the sale paid in gold ... |
 | 71 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 77 | 5 | `static void same(String label, double actual, double expected)` | Equal to the bit (and so a -0.0 is not a 0.0). |
 | 84 | 5 | `static void close(String label, double actual, double expected, double tol)` | Equal within a share of the expected. |
@@ -182,19 +183,19 @@
 | 900 | 25 | `static void gdTwosTwoFindings()` |  |
 | 926 | 11 | `static void leanIsTheDefault()` |  |
 
-### 13-14. FB14: THE GOLD'S OWN DEFENCE, AND THE START-ON-GOLD BOX (lines 938-1087)
+### 13-14. FB14: THE GOLD'S OWN DEFENCE, AND THE START-ON-GOLD BOX (lines 938-1118)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 943 | 8 | `static Game founded(String label, Founding f)` | A city founded through newGame(), the founding screen's door (UserInterface.foundCity()), in the harness's own scratch folder. |
-| 955 | 61 | `static void theGoldsSalesRetireMZero()` |  |
-| 1020 | 67 | `static void theStartOnGoldBox()` |  |
+| 958 | 89 | `static void theGoldsSalesRetireMZero()` |  |
+| 1051 | 67 | `static void theStartOnGoldBox()` |  |
 
-### 15 (lines 1088-1276)
+### 15 (lines 1119-1307)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1092 | 52 | `static void theDatesPassItBy()` |  |
-| 1146 | 71 | `static int[] playedWindowArrears(Game g)` | Continue the already played city after the fixed calendar proof; actual paper, vault, reserve and month operations cause arrears. |
-| 1219 | 57 | `static void windowStillOwedAfterGold()` | Cause the RES3 condition by native gold retirement, without changing the calendar town or relying on an incidental default funding path. |
+| 1123 | 52 | `static void theDatesPassItBy()` |  |
+| 1177 | 71 | `static int[] playedWindowArrears(Game g)` | Continue the already played city after the fixed calendar proof; actual paper, vault, reserve and month operations cause arrears. |
+| 1250 | 57 | `static void windowStillOwedAfterGold()` | Cause the RES3 condition by native gold retirement, without changing the calendar town or relying on an incidental default funding path. |
 
