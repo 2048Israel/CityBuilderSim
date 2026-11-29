@@ -1165,7 +1165,8 @@ public final class CityNeeds {
      * The posts this school's graduates would take, as a student body: the
      * posts of the band it qualifies for (a professional school: its
      * licence's posts), standing and on site, grown by k, less the people
-     * already qualified for them - and the posts their holders leave as they
+     * already qualified for them - or, if more, the licences the sector that
+     * wants them waits on to open a practice (ASH3) - and the posts their holders leave as they
      * age out over one course (AgeBand.ADULT's outflow), which a school has
      * to replace however many there are.
      */
@@ -1196,6 +1197,13 @@ public final class CityNeeds {
             qualified = pm.workforceByBand()[type.produces().ordinal()];
         }
         double vacant = Math.max(0, k * (standing + onSite) - qualified);
+        // ...and a practice the city cannot open for want of this licence (ASH3, finding 15): its posts are neither standing nor on site, so
+        // they are in no vacancy above, and a sector held for want of engineers asked for no school. The larger of the two, not their
+        // sum: the wait counts the licences the practices ON SITE will ask for too (BusinessServices.licencesShort()), and those are the
+        // posts onSite already holds vacant above - a vacancy already counted is not counted twice.
+        if (type.isProfessional()) {
+            vacant = Math.max(vacant, game.getSectors().businessServices().licencesShort(game, type.licenses()));
+        }
         double leaving = Math.min(qualified, standing) * type.months() * AgeBand.ADULT.monthlyOutflowRate();
         return vacant + leaving;
     }

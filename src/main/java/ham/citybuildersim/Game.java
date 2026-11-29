@@ -5343,8 +5343,7 @@ public class Game {
             // Its own share (0.7.1) of what it has paid for: a line reopened
             // keeps its older part here and leaves the reopening out until the
             // settle (Debt.bankPrincipalPaid(), bankBook()).
-            cityWeighted += paper.bankPrincipalPaid()
-                    * Bank.RISK_CITY * Bank.maturityWeight(paper.getRemainingMonths());
+            cityWeighted += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         }
         bank.setWeightedBook(businessWeighted, cityWeighted,
                 householdBalance.bookOwed() * Bank.RISK_HOUSEHOLD);
@@ -7328,6 +7327,17 @@ public class Game {
         boolean atPrime = afford.atPrime();
         double firstRate = afford.firstRate();
 
+        if (affordable <= 0 && afford.unstaffed()) {
+            // ...where counts carried their interest and the planner's staffing gate refused each (REV-ASH3's third look):
+            // under a shop's closing count, none where one store fails.
+            lastInvestment.put(slot, decision.closes > 1
+                    ? String.format("Declined %s - the counts that would cover the interest on their whole cost are fewer"
+                            + " than the %,d that close the town's gap, and could not be staffed",
+                            decision.template.getName(), decision.closes)
+                    : String.format("Declined %s - the counts that would cover the interest on their whole cost could not be staffed",
+                            decision.template.getName()));
+            return;
+        }
         if (affordable <= 0) {
             if (atPrime) refusedOnPrice.add(decision.sector);
             // ...on its whole cost since 0.7.113 (ON ITS WHOLE COST, below): the rate is the debt's where it borrows, its own risk's where the till pays.
@@ -7342,6 +7352,7 @@ public class Game {
             return;
         }
 
+        // ...a count the search asked every gate of, and passed (EVERY GATE, ASKED OF THE COUNT ITSELF, below).
         long quantity = affordable;
         String trimmed = quantity < decision.quantity
                 ? String.format(" (trimmed from %,d - could not carry the interest on its whole cost)",
@@ -7377,13 +7388,25 @@ public class Game {
         boolean capitalBefore = credit.wasRefusedForCapital(decision.sector),
                 projectCapitalBefore = credit.wasProjectRefusedForCapital(decision.sector);
         long tried = quantity;
-        boolean built = buildFor(asking, decision.template, quantity);
+        // ...each count asked every gate once more just before it is bought, so no trim can skip one (passesItsGates()).
+        boolean unchecked = !passesItsGates(decision, cash, perUnitProfit, quantity);
+        boolean built = !unchecked && buildFor(asking, decision.template, quantity);
         String doorNo = door[0] ? projectRefusal(credit, decision.sector) : null, no = doorNo;
-        while (!built && quantity > 1 && halfMayPass(no)) {
-            quantity /= 2;
+        // ...each half the largest count at or under it that passes every gate, each count asked as the slice above was
+        // (REV-ASH3's third look): where none does - a pair whose one store fails, a bond's window over the counts under
+        // it - the order is held, not halved into a count that fails one.
+        Slices halves = null;
+        while (!built && !unchecked && quantity > 1 && halfMayPass(no)) {
+            Slices gates = halves = new Slices(decision, cash, perUnitProfit);
+            long under = quantity / 2;
+            long half = largestSlice(under, gates::passesAll, () -> gates.firstThatBorrows(under));
+            if (half <= 0) break;
+            quantity = half;
+            halves = null;
             door[0] = false;
             projectFinancing.remove(decision.sector);
-            built = buildFor(asking, decision.template, quantity);
+            unchecked = !passesItsGates(decision, cash, perUnitProfit, quantity);
+            built = !unchecked && buildFor(asking, decision.template, quantity);
             no = door[0] ? projectRefusal(credit, decision.sector) : null;
         }
         if (built && quantity < tried) {
@@ -7395,6 +7418,18 @@ public class Game {
                     String.format("Built %,d %s%s%s - %s",
                             quantity, decision.template.getName(), trimmed,
                             financingWords(projectFinancing.get(decision.sector)), decision.reason));
+        } else if (unchecked) {
+            lastInvestment.put(slot, String.format("Declined %s - %,d no longer pass the tests they were ordered under,"
+                    + " asked again before building", decision.template.getName(), quantity));
+        } else if (halves != null) {
+            // ...held where no smaller count passed every gate (REV-ASH3's third look), in the gate's own words.
+            lastInvestment.put(slot, String.format("Holding: the lender would not finance %,d %s (%s), and %s",
+                    quantity, decision.template.getName(), no == null ? "it said no" : no,
+                    halves.unstaffed && decision.closes > 1
+                            ? String.format("fewer than the %,d that close the town's gap could not be staffed", decision.closes)
+                            : halves.unstaffed ? "no smaller order could be staffed"
+                            : halves.banned ? "its till pays for no smaller order that carries its interest"
+                            : "no smaller order would carry the interest on its whole cost"));
         } else if (credit.wasRefusedAtDefaultPoint(decision.sector)) {
             /*
              * PAST THE DEFAULT POINT (0.7.12, round 2): the sector owes more
@@ -7415,12 +7450,19 @@ public class Game {
              * rather than blaming the land: the loan it needed was more than
              * the bank's capital rule lets a borrower's debt grow this month
              * (BusinessDebtManager.canFundProject()). Not a land shortage, so
-             * not filed as one.
+             * not filed as one. ...or, with no growth rule on (an infinite
+             * growth), more than the room its capital leaves for new building
+             * loans this month (projectRoom()): until ASH3 that said "lets a
+             * borrower's debt grow Infinity%" (HG2's trace, a founding city's
+             * first shop held two months by its young bank).
              */
             lastInvestment.put(slot, credit.isKeepGoingOnly()
                     ? String.format("Holding: the bank is under its capital minimum and lends only"
                             + " to keep its borrowers going - %s would need credit",
                             decision.template.getName())
+                    : Double.isInfinite(credit.getCapitalGrowth())
+                    ? String.format("Holding: the bank's capital leaves too little room for new building loans"
+                            + " this month - %s would need more credit than that", decision.template.getName())
                     : String.format("Holding: the bank is rebuilding its capital and lets a borrower's"
                             + " debt grow %.2f%% this month - %s would need more credit than that",
                             credit.getCapitalGrowth() * 100, decision.template.getName()));
@@ -7558,6 +7600,23 @@ public class Game {
        above stands. With no wait handed in (a bare fixture) every carry is
        exactly 1 and every slice is asked what it was. The advisor's refusal
        words are the same; a slice years out that fails says so in them.
+
+       EVERY GATE, ASKED OF THE COUNT ITSELF (REV-ASH3's third look,
+       2026-11-28). A count consider() builds passes every gate it was
+       ordered under - its interest on its whole cost, the money gate, and
+       the planner's own staffing gate (BusinessInvestment.Decision.staffs())
+       - each asked of that count, never inferred from a neighbour's answer:
+       neither is downward-closed (a bond's window above; a shop's closing
+       count, which passes where one store fails, Sector.unitsAtTheFill()).
+       So the search asks them together (Slices.passesAll()); the door's
+       halving asks them of each half and holds where no smaller count passes
+       them all; and the count handed to buildFor() is asked them once more
+       just before it (passesItsGates()), so no later trim can skip one. Until
+       then the slice was cut after the search to a count the staffing gate
+       passed (the second look's admissible()), which in the bond's window -
+       1 to 4 failing, 5 to 10 passing, a closing count of 12 - cut 10 to 4
+       and bought 4 that failed their interest. AshbourneMendsCheck 5c causes
+       that window through Game.consider().
        ======================================================================= */
 
     /** `on` grown by an order's carry; `on` itself where nothing is struck on it (a till that pays, under ON_ITS_BORROWING), so an endless carry never makes NaN of nothing. */
@@ -7581,19 +7640,34 @@ public class Game {
      * What consider() decided of an order (0.7.54): the largest slice that
      * carries its interest, 0 for none; whether any slice would have carried
      * it at prime and its record, for the refusal; the rate at the whole
-     * order; and how many times the bond desk was asked (financeProject()).
+     * order; how many times the bond desk was asked (financeProject()); and
+     * whether a count that carried its interest was refused by the planner's
+     * own staffing gate (REV-ASH3's third look; Slices.passesAll()).
      */
-    public record Afford(long quantity, boolean atPrime, double firstRate, int deskCalls) { }
+    public record Afford(long quantity, boolean atPrime, double firstRate, int deskCalls, boolean unstaffed) {
+        /** ...for an order no staffing gate was asked of (OrderSearchCheck's count). */
+        public Afford(long quantity, boolean atPrime, double firstRate, int deskCalls) { this(quantity, atPrime, firstRate, deskCalls, false); }
+    }
 
     /** Harnesses only (InvestCheck, 0.7.113; BuildCardCheck 11, 0.7.122): consider()'s answer to an order with `cash` in the till and `perUnitProfit` a building - the largest slice that carries the interest on its whole cost. Books nothing. */
     Afford sliceFor(BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
         return largestSliceThatCarries(decision, cash, perUnitProfit);
     }
 
-    /** The largest slice of the order that carries its interest - see THE LARGEST SLICE, WITHOUT COUNTING TO IT. */
+    /**
+     * Whether n of the order pass every gate it was ordered under, asked of n itself just before buildFor() buys it
+     * (EVERY GATE, ASKED OF THE COUNT ITSELF; REV-ASH3's third look): no more than the planner asked for, the interest on
+     * their whole cost and the money gate, and the planner's staffing gate (Slices.passesAll()). Every count handed in was
+     * found by asking the same; this is what keeps a later trim or re-size from skipping one.
+     */
+    private boolean passesItsGates(BusinessInvestment.Decision decision, double cash, double perUnitProfit, long n) {
+        return n >= 1 && n <= decision.quantity && new Slices(decision, cash, perUnitProfit).passesAll(n);
+    }
+
+    /** The largest slice of the order that carries its interest, and that the planner's staffing gate passes (REV-ASH3's third look) - see THE LARGEST SLICE, WITHOUT COUNTING TO IT. */
     private Afford largestSliceThatCarries(BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
         Slices test = new Slices(decision, cash, perUnitProfit);
-        long pass = largestSlice(decision.quantity, test::passes, () -> test.firstThatBorrows(decision.quantity));
+        long pass = largestSlice(decision.quantity, test::passesAll, () -> test.firstThatBorrows(decision.quantity));
         if (pass == 0) test.askPrimeOfTheRest(decision.quantity);
         return test.result(pass);
     }
@@ -7672,6 +7746,7 @@ public class Game {
         boolean atPrime;
         double firstRate = Double.NaN;
         int deskCalls;
+        boolean unstaffed;   // a count carried its interest and the planner's staffing gate refused it (REV-ASH3's third look)
 
         Slices(BusinessInvestment.Decision decision, double cash, double perUnitProfit) {
             this.decision = decision;
@@ -7704,6 +7779,20 @@ public class Game {
             return false;
         }
 
+        /**
+         * Whether n of them pass every gate the order was ordered under, each asked of n itself (REV-ASH3's third look): the
+         * interest on their whole cost and the money gate (passes()), then the planner's own staffing gate
+         * (BusinessInvestment.Decision.staffs()). Neither is downward-closed - a bond's window passes 5 to 10 of a Retail
+         * order where 1 to 4 fail (THE LARGEST SLICE), the closing count passes where one store fails (Sector.unitsAtTheFill())
+         * - so no count is inferred from a neighbour's answer.
+         */
+        boolean passesAll(long n) {
+            if (!passes(n)) return false;
+            if (decision.staffs(n)) return true;
+            unstaffed = true;
+            return false;
+        }
+
         /** Whether n of them would carry the interest on `on` at prime and the sector's record - their whole cost since 0.7.113 (orderGate()), grown over the wait at that rate since BA1. */
         boolean carriesAtPrime(long n, double on) {
             double prime = credit.getPrimeRate() + credit.getRecordSurcharge(decision.sector);
@@ -7732,7 +7821,7 @@ public class Game {
             if (carriesAtPrime(n, orderGate.testedOn(cost, cash))) atPrime = true;
         }
 
-        Afford result(long quantity) { return new Afford(quantity, atPrime, firstRate, deskCalls); }
+        Afford result(long quantity) { return new Afford(quantity, atPrime, firstRate, deskCalls, unstaffed); }
     }
 
     /** The rate a slice is judged at: the loan's, and the one tested - a bond's blended with the bank's where one is cheaper and raises it all; and whether the bond desk was asked. */
@@ -8039,6 +8128,16 @@ public class Game {
     }
 
     /**
+     * Whether the landlords' n pass every gate they were ordered under, asked of n itself just before buildFor() buys them
+     * (EVERY GATE, ASKED OF THE COUNT ITSELF; REV-ASH3's third look): no more than the planner asked for, the lender's test
+     * as Mortgage.decide() asks it of n (it answers n only where n passes), and the planner's staffing gate.
+     */
+    private boolean lendsOn(BusinessInvestment.Decision decision, double cash, double perUnitRent, long n) {
+        return n >= 1 && n <= decision.quantity && decision.staffs(n)
+                && lenderReads(decision.template, n, cash, perUnitRent).decision().quantity() == n;
+    }
+
+    /**
      * The landlords' order, on a mortgage: the largest slice of it the
      * landlord's own funds can put down on and the lender's test passes, of
      * what the planner asked for (Mortgage.decide(), which halves since
@@ -8070,7 +8169,8 @@ public class Game {
         int written = credit.getMortgagesWrittenThisMonth();
         boolean capitalBefore = credit.wasRefusedForCapital(decision.sector),
                 mortgageCapitalBefore = credit.wasMortgageRefusedForCapital(decision.sector);
-        boolean built = buildFor(mortgageInvestor(decision.sector, refusal), t, quantity);
+        boolean unchecked = !lendsOn(decision, cash, perUnitRent, quantity);
+        boolean built = !unchecked && buildFor(mortgageInvestor(decision.sector, refusal), t, quantity);
         /*
          * THE DOOR'S NO IS TO THE ORDER, NOT TO THE LANDLORD (HN1, 2026-11-18).
          * Mortgage.decide() sizes the order on the landlord's till and the
@@ -8094,10 +8194,16 @@ public class Game {
          */
         long tried = quantity;
         String doorRefusal = refusal[0];
-        while (!built && quantity > 1 && refusal[0] != null) {
-            quantity /= 2;
+        // ...each half the largest count at or under it the lender's test passes, as Mortgage.decide() finds it and each
+        // count asked of itself, and asked again just before it is bought (lendsOn(); EVERY GATE, ASKED OF THE COUNT
+        // ITSELF, REV-ASH3's third look): where none does the door's no stands.
+        while (!built && !unchecked && quantity > 1 && refusal[0] != null) {
+            long half = lenderReads(t, quantity / 2, cash, perUnitRent).decision().quantity();
+            if (half <= 0) break;
+            quantity = half;
             refusal[0] = null;
-            built = buildFor(mortgageInvestor(decision.sector, refusal), t, quantity);
+            unchecked = !lendsOn(decision, cash, perUnitRent, quantity);
+            built = !unchecked && buildFor(mortgageInvestor(decision.sector, refusal), t, quantity);
         }
         if (built) {
             boolean mortgaged = credit.getMortgagesWrittenThisMonth() > written;
@@ -8107,6 +8213,9 @@ public class Game {
             }
             lastInvestment.put(slot, String.format("Built %,d %s%s%s - %s", quantity, t.getName(),
                     mortgaged ? " on an insured mortgage" : "", trimmed, decision.reason));
+        } else if (unchecked) {
+            lastInvestment.put(slot, String.format("Declined %s - %,d no longer pass the lender's test they were ordered under,"
+                    + " asked again before building", t.getName(), quantity));
         } else if (refusal[0] != null) {
             /*
              * THE LENDER SAID NO AT THE DOOR, after the plan passed: the price
@@ -13788,8 +13897,10 @@ public class Game {
        the press.
          - what falls due: Debt.principalDueNextMonth(), piece by piece, at
            home and abroad;
-         - the netting: surplusOverLastYear(), the national accounts' own
-           balance over the last Rollover.NETTING_MONTHS, less what the ledger
+         - the netting: operatingSurplusOverLastYear() since ASH3, the
+           national accounts' own balance less the exchange gain, with the
+           city's capital spending added back (surplusOverLastYear() before),
+           over the last Rollover.NETTING_MONTHS, less what the ledger
            says earlier rollovers netted in those months - and, since 0.7.14,
            what the city's fund took of it at a year end (one ledger,
            Rollover.noteFundTook()) and the dial's share of this year so far,
@@ -13929,6 +14040,29 @@ public class Game {
         return sum;
     }
 
+    /**
+     * The OPERATING surplus over the last Rollover.NETTING_MONTHS, what the
+     * rollover nets a maturity against since ASH3 (Ashbourne finding 10): the
+     * surplus above with the city's capital spending added back, month by
+     * month (HistorySave's "cityCapital"). WHY: a Cr 22.1M prepaid substation
+     * made Ashbourne's year read -Cr 22M while its operating surplus ran
+     * Cr 170-360k a month, and the rollover re-borrowed a maturity the year
+     * could have paid. Governments net what they borrow against the operating
+     * balance and finance capital apart (the IMF's GFSM 2014: the net
+     * operating balance, before the net acquisition of nonfinancial assets).
+     * A save from before ASH3 has no capital months and reads as before for
+     * them. The fund's pay-in keeps the whole surplus (surplusOverLastYear()).
+     */
+    public double operatingSurplusOverLastYear() {
+        double[] surplus = historySave.aligned("surplus");
+        double[] capital = historySave.aligned("cityCapital");
+        double sum = surplusOverLastYear();
+        for (int i = Math.max(0, surplus.length - Rollover.NETTING_MONTHS); i < surplus.length; i++) {
+            if (!Double.isNaN(surplus[i])) sum += exchangeFromEnd(capital, surplus.length, i);
+        }
+        return sum;
+    }
+
     /** What a piece falling due rolls into: the quote functions' instrument, its term in their units, abroad or not and in which money (null at home), and whether it is foreign paper rolled at home. */
     private record RollsInto(String type, int term, boolean foreign, String money, boolean atHomeForDollars) { }
 
@@ -14004,7 +14138,7 @@ public class Game {
         // none.
         double itsRolls = centralBankRolls(itsDue);
         double market = due - itsRolls;
-        double surplus = surplusOverLastYear();
+        double surplus = operatingSurplusOverLastYear();
         // What earlier rollovers netted and the city's fund took of it (one
         // ledger since 0.7.14), and the dial's share of this year so far,
         // which the fund's year-end pay-in will take first (fundReservation():
@@ -19774,8 +19908,87 @@ public class Game {
         // What ran off past its dial at this month's press (CBK2), read once: the pace a player set counts it.
         double ranOff = centralBankRanOff;
         centralBankRanOff = 0;
+        HoldingsPlan plan = holdingsPlan(ranOff);
+        // Nothing to aim at and nothing held, or a move too small to make: no move, as it always read.
+        if (plan.isEmpty()) return;
+        double move = plan.move(), face = plan.face();
+        if (face > 0) {
+            double unearned = 0;
+            for (int i = 0; i < plan.pieces().size(); i++) {
+                Debt d = plan.pieces().get(i);
+                unearned += move > 0 ? d.pass(Debt.Holder.BANK, Debt.Holder.CENTRAL_BANK, plan.faceOf()[i])
+                        : d.pass(Debt.Holder.CENTRAL_BANK, Debt.Holder.BANK, plan.faceOf()[i]);
+            }
+            if (move > 0) {
+                centralBank.buyPaper(plan.price(), face);
+                bank.sellPaperToCentralBank(plan.price(), face, unearned);
+            } else {
+                centralBank.sellPaper(plan.price(), face);
+                bank.buyPaperFromCentralBank(plan.price(), face, unearned);
+            }
+        }
+        if (move > 0 && face < move) {
+            double want = move - Math.max(0, face);
+            // ...and the businesses' after the households' (CD2, slice 4): the
+            // dial is the whole of the paper (CentralBank.MAX_QE_SHARE), and
+            // the businesses are a holder by choice, so they are the last it
+            // reaches but one - and the households are not asked for more than the step.
+            want -= buyPaperFromHouseholds(want);
+            if (want > 0) want -= buyPaperFromFirms(want);
+            // ...and the world's last of all (CD2, slice 5): a central bank buys from whoever holds it,
+            // and the dial is not reached while some is held abroad.
+            if (want > 0) buyPaperFromWorld(want);
+        }
+    }
+
+    /**
+     * WHAT THE HOLDINGS DIAL WOULD MOVE (ASH3, Jerus's Ashbourne finding 13): the decision of openMarketOperation(), struck apart from its
+     * trade so the Bank's side of it can be read before the press as the press books it. {@code move} is the step's signed face - positive
+     * when the central bank buys, negative when it sells - and zero when the dial moves nothing; {@code face} is the part of it the BANK
+     * takes part in (its settled paper when the central bank buys, the central bank's own when it sells), {@code price} what the pieces
+     * are worth at the market for that face, {@code unearned} the discount riding on it, {@code weight} what it weighs against capital as
+     * the refresh weighs it, and {@code pieces} with {@code faceOf} the piece-by-piece split. What the bank cannot give, the households,
+     * the businesses and the world are asked for, and they are not here: the commercial bank is not party to them.
+     */
+    public record HoldingsPlan(double move, double face, double price, double unearned, double weight,
+                               java.util.List<Debt> pieces, double[] faceOf) {
+
+        /** A step that moves nothing. */
+        static final HoldingsPlan NONE = new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double[0]);
+
+        /** True when the dial moves nothing at the press. */
+        public boolean isEmpty() { return move == 0; }
+
+        /** True when the central bank is the buyer: the bank gives the paper up. */
+        public boolean centralBankBuys() { return move > 0; }
+
+        /** True when some face changes hands with the commercial bank. */
+        public boolean movesTheBank() { return !isEmpty() && face > 0; }
+    }
+
+    /**
+     * What the dial would do at the next press, read now: the plan openMarketOperation() executes, on the book as it stands. What of its own
+     * falling due the central bank would run off is the press's to strike (rollMaturities()), and only a pace the player set counts it, so
+     * that is read from the rollover's own plan here, and not at all where nothing reads it.
+     */
+    public HoldingsPlan holdingsPlan() {
+        HoldingsRules rules = centralBank.holdingsRules();
+        double ranOff = 0;
+        if (!rules.runoffOnly() && rules.pace() > 0) {
+            if (rollover.getMode() == Rollover.Mode.MANUAL) {
+                double par = centralBankParFallingDue();
+                ranOff = Math.max(0, par - centralBankRolls(par));
+            } else {
+                ranOff = rolloverPlan().centralBankRunsOff();
+            }
+        }
+        return holdingsPlan(ranOff);
+    }
+
+    /** The step given what ran off past the dial at this press: pure, and the whole of openMarketOperation()'s deciding. */
+    private HoldingsPlan holdingsPlan(double ranOff) {
         // Nothing to aim at and nothing held: no move, as it always read.
-        if (!(centralBank.getTargetShare() > 0) && !(centralBank.getPaperHeld() > 0)) return;
+        if (!(centralBank.getTargetShare() > 0) && !(centralBank.getPaperHeld() > 0)) return HoldingsPlan.NONE;
         double term = debtManager.termPrincipal();
         // What this month's processAllDebts() repays of the term paper, and
         // the central bank's share of it (0.7.15, round 2): nothing in a month
@@ -19799,7 +20012,7 @@ public class Game {
         HoldingsRules rules = centralBank.holdingsRules();
         double sellStep = rules.runoffOnly() ? 0 : rules.pace() > 0 ? Math.max(0, step - ranOff) : step;
         double move = Math.max(-sellStep, Math.min(step, target - held));
-        if (Math.abs(move) <= 1e-9 * Math.max(1, term)) return;
+        if (Math.abs(move) <= 1e-9 * Math.max(1, term)) return HoldingsPlan.NONE;
         java.util.List<Debt> pieces = new java.util.ArrayList<>();
         double pool = 0;
         for (Debt d : debtManager.getDebt()) {
@@ -19811,9 +20024,10 @@ public class Game {
             pool += available;
         }
         double face = Math.min(Math.abs(move), pool);
+        double price = 0, unearned = 0, weight = 0;
+        double[] faceOf = new double[pieces.size()];
         if (face > 0) {
-            double price = 0, unearned = 0;
-            double[] faceOf = new double[pieces.size()];
+            Debt.Holder from = move > 0 ? Debt.Holder.BANK : Debt.Holder.CENTRAL_BANK;
             for (int i = 0; i < pieces.size(); i++) {
                 Debt d = pieces.get(i);
                 double available = move > 0 ? d.bankPrincipal() : d.centralBankPrincipal();
@@ -19821,32 +20035,37 @@ public class Game {
                 faceOf[i] = f;
                 double out = d.getOustandingPrincipal();
                 price += debtManager.marketValue(d) * f / out;
-            }
-            for (int i = 0; i < pieces.size(); i++) {
-                Debt d = pieces.get(i);
-                unearned += move > 0 ? d.pass(Debt.Holder.BANK, Debt.Holder.CENTRAL_BANK, faceOf[i])
-                        : d.pass(Debt.Holder.CENTRAL_BANK, Debt.Holder.BANK, faceOf[i]);
-            }
-            if (move > 0) {
-                centralBank.buyPaper(price, face);
-                bank.sellPaperToCentralBank(price, face, unearned);
-            } else {
-                centralBank.sellPaper(price, face);
-                bank.buyPaperFromCentralBank(price, face, unearned);
+                // The discount riding on the face that moves, struck before it does (Debt.pass() carries the same share).
+                unearned += d.unaccretedOn(from, f);
+                weight += Bank.cityPaperWeight(f, d.getRemainingMonths());
             }
         }
-        if (move > 0 && face < move) {
-            double want = move - Math.max(0, face);
-            // ...and the businesses' after the households' (CD2, slice 4): the
-            // dial is the whole of the paper (CentralBank.MAX_QE_SHARE), and
-            // the businesses are a holder by choice, so they are the last it
-            // reaches but one - and the households are not asked for more than the step.
-            want -= buyPaperFromHouseholds(want);
-            if (want > 0) want -= buyPaperFromFirms(want);
-            // ...and the world's last of all (CD2, slice 5): a central bank buys from whoever holds it,
-            // and the dial is not reached while some is held abroad.
-            if (want > 0) buyPaperFromWorld(want);
-        }
+        return new HoldingsPlan(move, face, price, unearned, weight, pieces, faceOf);
+    }
+
+    /**
+     * What the dial's move at the next press books to the commercial bank, struck now: its gain on the face it gives up to the central
+     * bank (negative: its loss, the paper being worth less than the book carries it at), or what it books on the face the central bank
+     * sells it. Zero where the dial moves nothing of the bank's.
+     */
+    public double bankGainOnHoldingsMove() { return bankGainOnHoldingsMove(holdingsPlan()); }
+
+    /** ...on a plan already read. */
+    public double bankGainOnHoldingsMove(HoldingsPlan plan) {
+        if (!plan.movesTheBank() || !(plan.price() > 0)) return 0;
+        return plan.centralBankBuys() ? bank.paperSaleToCentralBankGain(plan.price(), plan.face(), plan.unearned())
+                : bank.paperPurchaseFromCentralBankGain(plan.price(), plan.face(), plan.unearned());
+    }
+
+    /** Its capital on the measure the Bank tab shows (Bank.bindingRatio()) once the dial's move at the next press is booked and the book re-weighed; as it stands where the dial moves nothing of the bank's. */
+    public double bankRatioAfterHoldingsMove() { return bankRatioAfterHoldingsMove(holdingsPlan()); }
+
+    /** ...on a plan already read. */
+    public double bankRatioAfterHoldingsMove(HoldingsPlan plan) {
+        if (!plan.movesTheBank() || !(plan.price() > 0)) return bank.bindingRatio();
+        return plan.centralBankBuys()
+                ? bank.ratioAfterPaperTrade(plan.price(), -plan.face(), -plan.unearned(), -plan.weight())
+                : bank.ratioAfterPaperTrade(-plan.price(), plan.face(), plan.unearned(), plan.weight());
     }
 
     /**
@@ -21130,6 +21349,23 @@ public class Game {
         if (unsettled && (debt.centralBankPrincipal() > 0 || !takesTheWholePiece(quote.takenFace(), principal)
                 || quote.takenFace() != quote.offeredFace())) return Buyback.Result.none(face);
         return quote;
+    }
+
+    /**
+     * What this buyback would book to the commercial bank, struck from its quote before it is paid (ASH3, Jerus's Ashbourne finding 13): the
+     * bank's price for the face it sells, less what its book carries that face at - the face less the discount not yet earned on it
+     * (Bank.paperSaleGain()). Negative: its loss, the paper being worth under what it carries it at; held to maturity as ever, nothing else
+     * of the book is marked to the market. Zero where the bank sells nothing of it.
+     */
+    public double bankBuybackGain(Debt debt, Buyback.Result q) {
+        if (debt == null || q == null || debt.isForeign() || !(q.bankFace() > 0 || q.bankPaid() > 0)) return 0;
+        return bank.paperSaleGain(q.bankPaid(), q.bankFace(), debt.unaccretedOn(Debt.Holder.BANK, q.bankFace()));
+    }
+
+    /** The commercial bank's capital on the measure its tab shows (Bank.bindingRatio()) once the buyback is paid and the book re-weighed at the next press; as it stands where it sells nothing. */
+    public double bankRatioAfterBuyback(Debt debt, Buyback.Result q) {
+        if (debt == null || q == null || debt.isForeign() || !(q.bankFace() > 0 || q.bankPaid() > 0)) return bank.bindingRatio();
+        return bank.ratioAfterPaperSale(debt, q.bankPaid(), q.bankFace(), debt.unaccretedOn(Debt.Holder.BANK, q.bankFace()));
     }
 
     /**

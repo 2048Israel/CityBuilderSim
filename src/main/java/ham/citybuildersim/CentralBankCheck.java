@@ -2048,7 +2048,7 @@ public class CentralBankCheck {
         // FS10: THE SERIAL SIZED FROM THE SURPLUS THE TOWN RAN, not a fixed 400 that the played surplus happened to cover: a slice is
         // never more than the serial, so a serial of a tenth of last year's unused surplus has its slice well under it, and the
         // fixture line below asserts it at the press.
-        final double unusedAtSale = city.surplusOverLastYear() - city.getRollover().usedInYear(city.getMonth())
+        final double unusedAtSale = city.operatingSurplusOverLastYear() - city.getRollover().usedInYear(city.getMonth())
                 - city.fundReservation();
         assertTrue("fixture: the town ran a surplus over its last year to size the serial from", unusedAtSale > 0);
         final double face = SERIAL_OF_SURPLUS * unusedAtSale, unit = 100 * PriceLevel.FACTOR;   // the sale rounds its face to the unit
@@ -2068,7 +2068,7 @@ public class CentralBankCheck {
         double slice = serial.principalDueNextMonth();
         double itsPar = slice * serial.centralBankPrincipal() / serial.getOustandingPrincipal();
         double market = slice - itsPar;
-        double unused = city.surplusOverLastYear() - city.getRollover().usedInYear(city.getMonth())
+        double unused = city.operatingSurplusOverLastYear() - city.getRollover().usedInYear(city.getMonth())
                 - city.fundReservation();
         out.printf("   m%d: the slice $%,.1fk, the central bank's par in it $%,.1fk; last year's surplus unused $%,.1fk%n",
                 city.getMonth(), slice, itsPar, unused);

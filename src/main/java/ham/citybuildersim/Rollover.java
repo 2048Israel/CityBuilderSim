@@ -22,14 +22,17 @@ import java.util.List;
  *   1. WHAT FALLS DUE: the principal every piece of the city's own paper
  *      repays in the month about to run (Debt.principalDueNextMonth()), at
  *      home and abroad, piece by piece.
- *   2. THE NETTING, Jerus's "net of last year's surplus": the budget surplus
+ *   2. THE NETTING, Jerus's "net of last year's surplus": the operating surplus
  *      the city ran over the last NETTING_MONTHS (NationalAccounts
  *      .getBalance(), a month at a time, as HistorySave keeps it, less the
  *      exchange gain on the foreign debt, which is no cash: CD7,
- *      Game.surplusOverLastYear()) less what
+ *      Game.surplusOverLastYear(); and since ASH3 with the city's capital
+ *      spending added back, what it built being capital and not a deficit
+ *      the rollover should refuse to net, Game.operatingSurplusOverLastYear())
+ *      less what
  *      earlier rollovers netted in the same months - never below nothing,
  *      never more than the treasury holds, never more than falls due. That is
- *      S (netting()). A deficit year nets nothing. What each rollover netted
+ *      S (netting()). An operating deficit year nets nothing. What each rollover netted
  *      is kept here (the ledger), so two months in a row cannot net the same
  *      surplus twice - and since 0.7.14 what the city's fund took of the
  *      year's surplus (noteFundTook()), which goes first: through the year
@@ -243,10 +246,10 @@ public final class Rollover {
     public void setCap(Auction.Cap cap)     { this.cap = cap == null ? Auction.Cap.DEFAULT : cap; }
 
     /**
-     * S: the surplus over the last year less what is already used of it -
+     * S: the operating surplus over the last year less what is already used of it -
      * what earlier rollovers netted in it, and since 0.7.14 the city's fund's
      * part (Game.rolloverPlan()) - never below nothing, never more than the
-     * treasury's cash, never more than falls due. A deficit year nets nothing.
+     * treasury's cash, never more than falls due. An operating deficit year nets nothing.
      */
     public static double netting(double surplusYear, double usedInYear, double cash, double due) {
         double unused = Math.max(0, surplusYear - Math.max(0, usedInYear));

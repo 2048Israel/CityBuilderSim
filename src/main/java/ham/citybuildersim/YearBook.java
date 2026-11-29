@@ -113,6 +113,7 @@ public final class YearBook {
         flow(m, "surplus", "revenue less spending - negative is a deficit, in thousands");
         flow(m, "retiredGain", "the gain (loss) on debt retired, which the surplus carries and spending does not, in thousands");
         flow(m, "debtExchange", "the exchange gain (loss) on the city's foreign-currency debt, which the surplus carries and spending does not, in thousands");
+        flow(m, "cityCapital", "the city's capital spending, buildings and works, which the surplus carries as spending, in thousands");
         flow(m, "births", "people born");
         flow(m, "deaths", "people who died, of all three causes together");
         flow(m, "arrivals", "people who moved in");

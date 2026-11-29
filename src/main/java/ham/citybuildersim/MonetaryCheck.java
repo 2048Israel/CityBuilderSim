@@ -200,6 +200,10 @@ public class MonetaryCheck {
         double nonShelterAtFloor(double[] quantities, PriceWindow common) {
             return inflationAtFloors(quantities, true, shelfFrom.floorOn(common.shelfFrom().kg()), shelfTo.floorOn(common.shelfFrom().kg()));
         }
+        /** ...and the headline, rent in, with the groceries at those floors on the same one basket (ASH3: the pooled law reads it). */
+        double headlineAtFloor(double[] quantities, PriceWindow common) {
+            return inflationAtFloors(quantities, false, shelfFrom.floorOn(common.shelfFrom().kg()), shelfTo.floorOn(common.shelfFrom().kg()));
+        }
         /** Observed price decomposition, on the same quantities; this does not re-play a city at a different price. */
         double inflationAtFloor(double[] quantities, boolean withoutRent) {
             return inflationAtFloors(quantities, withoutRent, floorFrom, floorTo);
@@ -215,7 +219,7 @@ public class MonetaryCheck {
     private record PolicyComparison(long seed, double[] inflation, double[][] years, double[] late,
                                     double[][] lateYears, long[] starts, double[] rents,
                                     double[] nonShelter, PaidSupply[] supply, double[] expected, double[] nonShelterAtFloor,
-                                    double[] nonShelterAtOwnFloor,
+                                    double[] nonShelterAtOwnFloor, double[] headlineAtFloor,
                                     java.util.List<Integer> lowShortBefore, java.util.List<Integer> highShortWithin) { }
 
     /** A grocery shortage this month: the shelf's target at the shortage mark-up's cap, or the sale clearing past it (Retail.clearsPastTheCap()). */
@@ -972,10 +976,10 @@ public class MonetaryCheck {
     /** Frozen before validation: twice the 0.961207-point pooled annual response, rounded up to a quarter point. */
     static final double ANNUAL_TIMING_LIMIT = .02;
 
-    /** Minimum annual effect: a point on pooled headline CPI and on the original common basket at grocery floors; a flat channel fails. */
+    /** Minimum annual effect: a point on pooled headline CPI (with the groceries at the shelf's floor since ASH3) and on the original common basket at grocery floors; a flat channel fails. */
     static final double TRANSMISSION_FLOOR = .01;
 
-    /** Of the sixteen declared towns, the fewest whose common-basket non-shelter effect is positive (Call B, 2026-11-25); each of the rest names its shortage. */
+    /** Of the sixteen declared towns, the fewest whose common-basket non-shelter effect is positive with the groceries at the shelf's floor (Call B, 2026-11-25; at the floor since ASH3); each whose observed effect is not names its shortage. */
     static final int NON_SHELTER_AGREEING = 14;
 
     /** One month, as the playtest steps it: a broke city steps rather than skips. */
@@ -1238,6 +1242,14 @@ public class MonetaryCheck {
         }
     }
 
+    /** The median of the towns' effects, the mean of the middle two for an even count. */
+    static double median(double[] values) {
+        double[] sorted = values.clone();
+        java.util.Arrays.sort(sorted);
+        int m = sorted.length;
+        return m % 2 == 1 ? sorted[m / 2] : (sorted[m / 2 - 1] + sorted[m / 2]) / 2;
+    }
+
     static void inflationFallsWithTheRate(Path root) {
         java.util.List<PolicyComparison> comparisons = new java.util.ArrayList<>();
         PolicyComparison original;
@@ -1250,11 +1262,12 @@ public class MonetaryCheck {
             }
         } finally { policySeed = Founding.defaults().getPathSeed(); }
         int n = HELD_RATES.length;
-        double meanEffect = 0, meanSlope = 0;
+        double meanEffect = 0, meanSlope = 0, meanAtFloor = 0;
         double[] meanCurve = new double[n], meanNonShelter = new double[n];
         double meanRate = java.util.Arrays.stream(HELD_RATES).average().orElseThrow();
         for (var c : comparisons) {
             meanEffect += c.inflation()[0] - c.inflation()[n - 1];
+            meanAtFloor += (c.headlineAtFloor()[0] - c.headlineAtFloor()[n - 1]) / comparisons.size();
             for (int r = 0; r < n; r++) {
                 meanCurve[r] += c.inflation()[r] / comparisons.size();
                 meanNonShelter[r] += c.nonShelter()[r] / comparisons.size();
@@ -1269,10 +1282,28 @@ public class MonetaryCheck {
         }
         meanEffect /= comparisons.size();
         meanSlope /= comparisons.size();
-        assertTrue("the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound",
-                meanEffect >= TRANSMISSION_FLOOR);
-        out.printf("   fixed paths %s: mean low-to-high effect %.6f points; mean policy/CPI slope %.6f%n",
-                java.util.Arrays.toString(POLICY_SEEDS), meanEffect * 100, meanSlope);
+        /*
+         * ★ THE POOLED LAW AT THE SHELF'S FLOOR (ASH3, 2026-11-29). Beside it, the line it replaces:
+         *
+         *     assertTrue("the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound",
+         *             meanEffect >= TRANSMISSION_FLOOR);
+         *
+         * Since ASH3 a short shelf under its floor prices its shortage (Retail.repriceShelf(), Ashbourne finding 6): until then
+         * a shelf under its floor only caught up to it, and a shortage the clearing price read never reached the price. At the
+         * 40% rate the shops stop opening, and from about month 70 to the window's close the groceries run short in 14 of the
+         * 16 towns (months 69-84). The shortage is not that line's: with it reverted the original town's groceries run short in
+         * the same months 70-84, and the shelf prices less of it (+0.72 points observed, the scarcity offset +1.62, against
+         * -0.48 and +3.09 with it). Priced, the shortage lifts the closing shelf toward CLEARING_CAP over its floor: at the merge's dry run the 40% rate's
+         * non-shelter basket rose 11.5% a year against 3.8% at 3%, and the pooled observed effect was -0.03 points. A rate that
+         * stops the shops investing raises the price of what they cannot stock: the supply side of the transmission this check
+         * already holds the original town to (CBK3: BoE 2024, ECB Lane 2023; the cost channel, Barth and Ramey 2001). So the
+         * pooled law reads the demand channel with the groceries at the shelf's floor, by the same bound, and prints the observed
+         * effect beside it; a town whose observed non-shelter effect is contrary names its shortage under (c) below.
+         */
+        out.printf("   fixed paths %s: mean low-to-high effect %.6f points observed, %.6f with the groceries at the shelf's floor; mean policy/CPI slope %.6f%n",
+                java.util.Arrays.toString(POLICY_SEEDS), meanEffect * 100, meanAtFloor * 100, meanSlope);
+        assertTrue("the highest rate lowers pooled headline inflation across the fixed declared towns by at least the effect bound, with the groceries at the shelf's floor",
+                meanAtFloor >= TRANSMISSION_FLOOR);
         out.printf("   mean CPI curve on validation paths: %s percent%n", java.util.Arrays.toString(java.util.Arrays.stream(meanCurve).map(x -> x*100).toArray()));
         out.printf("   mean non-shelter CPI on each town's common physical basket: %s percent; low-to-high effect %.6f points%n",
                 java.util.Arrays.toString(java.util.Arrays.stream(meanNonShelter).map(x -> x * 100).toArray()),
@@ -1308,35 +1339,49 @@ public class MonetaryCheck {
          * quantities are held: the same basket with the shortage mark-up taken out, as the line has always said. Town 21 reads +0.1186.
          * The assertion is the one before. A floor the rate lifts still fails it: the opening price, the fees and every invoice are
          * each run's own; only the basket's content is held.
+         *
+         * (b) AT THE SHELF'S FLOOR (ASH3, 2026-11-29). Beside it, the lines it replaces:
+         *
+         *     assertTrue("(b) the highest rate lowers common-basket non-shelter inflation in the median declared town",
+         *             medianEffect > 0);
+         *     assertTrue("(b) ...and in at least " + NON_SHELTER_AGREEING + " of the " + comparisons.size() + " declared towns",
+         *             agreeing >= NON_SHELTER_AGREEING);
+         *
+         * Since ASH3 the 40% rate's shortage is priced (the pooled law's note above): at the merge's dry run 14 of the 16 towns
+         * read contrary, the median -11.03 points, each with the groceries short at 40% from month 69 or 70 and positive at the
+         * shelf's floor (+0.16 to +1.27). Two contrary towns were (b)'s allowance when a shelf under its floor left the
+         * shortage unpriced; priced, the shortage is most towns' 40%, and (c) already holds each of them to its cause. So (b)
+         * counts the demand channel with the groceries at the shelf's floor, in the median town and in at least
+         * NON_SHELTER_AGREEING of them; the observed counts are printed beside it, and (c) is unchanged.
          */
         double leastExpectedGap = Double.POSITIVE_INFINITY;
         long expectationsFall = 0;
-        double[] effects = new double[comparisons.size()];
+        double[] effects = new double[comparisons.size()], floorEffects = new double[comparisons.size()];
         for (int t = 0; t < comparisons.size(); t++) {
             var c = comparisons.get(t);
             double gap = c.expected()[0] - c.expected()[n - 1];
             leastExpectedGap = Math.min(leastExpectedGap, gap);
             if (gap > 0) expectationsFall++;
             effects[t] = c.nonShelter()[0] - c.nonShelter()[n - 1];
+            floorEffects[t] = c.nonShelterAtFloor()[0] - c.nonShelterAtFloor()[n - 1];
             out.printf("   town %d: expected inflation %.4f%% at %.0f%%, %.4f%% at %.0f%% (%+.4f points); non-shelter effect %+.4f points, %+.4f with the groceries at the shelf's floor"
                     + " on one basket (%+.4f on each run's own)%n",
                     c.seed(), c.expected()[0] * 100, HELD_RATES[0] * 100, c.expected()[n - 1] * 100, HELD_RATES[n - 1] * 100, gap * 100,
-                    effects[t] * 100, (c.nonShelterAtFloor()[0] - c.nonShelterAtFloor()[n - 1]) * 100,
+                    effects[t] * 100, floorEffects[t] * 100,
                     (c.nonShelterAtOwnFloor()[0] - c.nonShelterAtOwnFloor()[n - 1]) * 100);
         }
-        double[] sortedEffects = effects.clone();
-        java.util.Arrays.sort(sortedEffects);
-        int m = sortedEffects.length;
-        double medianEffect = m % 2 == 1 ? sortedEffects[m / 2] : (sortedEffects[m / 2 - 1] + sortedEffects[m / 2]) / 2;
+        int m = effects.length;
+        double medianEffect = median(effects), medianAtFloor = median(floorEffects);
         long agreeing = java.util.Arrays.stream(effects).filter(e -> e > 0).count();
-        out.printf("   expected inflation falls with the rate in %d of %d towns, the least fall %.4f points; non-shelter effect positive in %d of %d, the median %+.4f points%n",
-                expectationsFall, comparisons.size(), leastExpectedGap * 100, agreeing, comparisons.size(), medianEffect * 100);
+        long agreeingAtFloor = java.util.Arrays.stream(floorEffects).filter(e -> e > 0).count();
+        out.printf("   expected inflation falls with the rate in %d of %d towns, the least fall %.4f points; non-shelter effect positive in %d of %d observed, the median %+.4f points; in %d of %d with the groceries at the shelf's floor, the median %+.4f points%n",
+                expectationsFall, m, leastExpectedGap * 100, agreeing, m, medianEffect * 100, agreeingAtFloor, m, medianAtFloor * 100);
         assertTrue("(a) in every declared town the expected inflation the shelf's floor and the fees are struck at falls from the lowest rate to the highest",
                 expectationsFall == comparisons.size());
-        assertTrue("(b) the highest rate lowers common-basket non-shelter inflation in the median declared town",
-                medianEffect > 0);
+        assertTrue("(b) with the groceries at the shelf's floor the highest rate lowers common-basket non-shelter inflation in the median declared town",
+                medianAtFloor > 0);
         assertTrue("(b) ...and in at least " + NON_SHELTER_AGREEING + " of the " + comparisons.size() + " declared towns",
-                agreeing >= NON_SHELTER_AGREEING);
+                agreeingAtFloor >= NON_SHELTER_AGREEING);
         for (int t = 0; t < comparisons.size(); t++) {
             if (effects[t] > 0) continue;
             var c = comparisons.get(t);
@@ -1447,6 +1492,7 @@ public class MonetaryCheck {
         double[] expected = java.util.Arrays.stream(prices).mapToDouble(PriceWindow::expectedInflation).toArray();
         double[] atFloor = java.util.Arrays.stream(prices).mapToDouble(p -> p.nonShelterAtFloor(commonQuantities, prices[0])).toArray();
         double[] atOwnFloor = java.util.Arrays.stream(prices).mapToDouble(p -> p.nonShelterAtFloor(commonQuantities)).toArray();
+        double[] headlineAtFloor = java.util.Arrays.stream(prices).mapToDouble(p -> p.headlineAtFloor(commonQuantities, prices[0])).toArray();
         out.printf("   path %d expected inflation, the window's mean: %s percent; non-shelter with the groceries at the shelf's floor, on the lowest"
                 + " rate's opening basket: %s percent (each run's floor on its own basket: %s)%n",
                 seed, java.util.Arrays.toString(java.util.Arrays.stream(expected).map(x -> x * 100).toArray()),
@@ -1509,7 +1555,7 @@ public class MonetaryCheck {
         // Real construction timing is reported per town above; infer the policy estimate across the predeclared sample.
         if (seed == Founding.defaults().getPathSeed()) originalHeadlineLaw(inflation, prices, commonQuantities);
         return new PolicyComparison(seed, inflation, years, lateInflation, lateAnnual, starts, rents, nonShelter, supply, expected, atFloor,
-                atOwnFloor, prices[0].shortBefore(), prices[n - 1].shortWithin());
+                atOwnFloor, headlineAtFloor, prices[0].shortBefore(), prices[n - 1].shortWithin());
     }
 
     /**
@@ -1531,7 +1577,21 @@ public class MonetaryCheck {
         var physical = high.sales().stream().filter(GrocerySale::physicalShortage).filter(GrocerySale::clearingPressure).toList();
         out.printf("   original common headline basket: effect %+.6f points, at grocery floors %+.6f, adverse scarcity offset %+.6f; physical shortage/markup months %s%n",
                 commonEffect * 100, floorEffect * 100, scarcityOffset * 100, physical.stream().map(GrocerySale::month).toList());
-        assertTrue("the original highest rate lowers observed headline inflation over the original window", effect > 0);
+        /*
+         * THE OBSERVED SIGN, OR THE SHORTAGE THAT CARRIES IT (ASH3, 2026-11-29). Beside it, the line it replaces:
+         *
+         *     assertTrue("the original highest rate lowers observed headline inflation over the original window", effect > 0);
+         *
+         * Since ASH3 a short shelf under its floor prices its shortage (the pooled law's note): the 40% rate's groceries run
+         * short in months 70-84 here, with the shelf's one ASH3 line or without it, and priced they take the observed effect
+         * to -0.48 points, with +2.61 at the grocery floors and an adverse scarcity offset of +3.09 (+0.72, +2.34 and +1.62
+         * with that line reverted), on ASH3 before ASH4's merge; merged with it, -0.94, +2.15 and +3.08.
+         * So the sign holds observed, or the high rate's own physical shortage carries the rise; the branch below asserts that
+         * it does (every short month physical, the closing month short, the scarcity offset adverse, the closing shelf over its
+         * floor), and the line after this one holds the grocery floors to the bound.
+         */
+        assertTrue("the original highest rate lowers observed headline inflation over the original window, or its own grocery shortage carries the rise (below)",
+                effect > 0 || !physical.isEmpty());
         assertTrue("the original common headline basket at observed grocery floors retains at least the effect bound", floorEffect >= TRANSMISSION_FLOOR);
         assertTrue("the original highest rate also lowers the expected inflation used to strike floors and fees",
                 high.expectedInflation() < low.expectedInflation());

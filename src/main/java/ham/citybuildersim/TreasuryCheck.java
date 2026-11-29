@@ -892,7 +892,7 @@ public class TreasuryCheck {
         near("what falls due next month is the first note's face", m, p1.due(), first.getFaceValue());
         check("fixture: the city ran a surplus over the year", p1.surplus() > 0);
         near("it nets the surplus not netted yet, capped by the cash and what falls due", m, p1.netted(),
-                Rollover.netting(same.surplusOverLastYear(), same.getRollover().usedInYear(m), same.getCash(), p1.due()));
+                Rollover.netting(same.operatingSurplusOverLastYear(), same.getRollover().usedInYear(m), same.getCash(), p1.due()));
         check("fixture: which is part of what falls due, so the rest rolls", p1.netted() > 0 && p1.netted() < p1.due());
         check("...into one issue: a 3-month note at home, the paper falling due",
                 p1.issues().size() == 1 && p1.issues().get(0).type().equals("Note")
@@ -984,9 +984,18 @@ public class TreasuryCheck {
          * in the month before, T-1 months on again; a serial's instalment when its remaining months are one over a whole year.
          * The deficit in each of those months is asserted as a fixture of its own, and the city sells nothing abroad by the exports set
          * to nothing before the dollar note and before each plan (the month overwrites them at its step 156), not by the path's.
+         *
+         * ...AND SINCE ASH3 THE DEFICIT IS THE OPERATING BALANCE'S (Ashbourne finding 10). The rollover nets against the year's
+         * surplus with the city's capital spending added back (Game.operatingSurplusOverLastYear()), as governments net against
+         * the operating balance, so five roads alone no longer make the year a deficit for it: the roads stay, and the year
+         * reads them as capital (asserted below, the real effect), and the deficit is caused by operations, every tax rate the
+         * city levies set to nothing for the year, while its services, its upkeep and its interest are still paid.
          */
         double roadsCost = roads.quoteBuild(road, 5).total, surplusBeforeRoads = roads.surplusOverLastYear();
         check("fixture: it builds five roads this year", roads.buildStack(road, 5, false) == Game.BuildResult.SUCCESS);
+        TaxPolicy untaxed = roads.getEconomyManager().getTaxPolicy();
+        untaxed.setIncomeTaxRate(0); untaxed.setSalesTaxRate(0); untaxed.setProfitTaxRate(0);
+        untaxed.setWageTaxRate(0); untaxed.setPropertyTaxRate(0);
         check("fixture: ...which cost more than the year's surplus before them, so the year is a deficit", roadsCost > surplusBeforeRoads);
         sellsNothingAbroad(roads);
         check("fixture: the window abroad is open while it owes nothing abroad", roads.foreignWindowOpen());
@@ -1014,6 +1023,7 @@ public class TreasuryCheck {
         int rolledMonths = 0;
         boolean inDeficit = true, nettedNothing = true, allRolled = true, allAudited = true, dollarsAtHome = false, logSaid = false;
         boolean serialRolled = false, allCapitalised = true;
+        double capitalRead = 0;
         for (int i = 0; i < presses; i++) {
             sellsNothingAbroad(roads);
             Rollover.Plan p = roads.rolloverPlan();
@@ -1022,6 +1032,7 @@ public class TreasuryCheck {
                     && dollars.getRemainingMonths() == 1;
             boolean serialDue = serial != null && serial.getRemainingMonths() % 12 == 1;
             String log = press(roads);
+            capitalRead = Math.max(capitalRead, roads.operatingSurplusOverLastYear() - roads.surplusOverLastYear());
             if (!(p.due() > 0)) continue;
             rolledMonths++;
             fellDueIn.add(i);
@@ -1049,6 +1060,9 @@ public class TreasuryCheck {
         check("...and the log says why", logSaid);
         check("the serial's instalment rolled into a new serial of its original term", serialRolled);
         check("...and every month closed its audit", allAudited);
+        // The real effect (ASH3): the roads were capital, so the year the rollover reads stood above the budget's balance by the
+        // capital the history records for those months, and the roads made that positive.
+        check("the roads are capital: the rollover's year read above the budget's by the capital spent on them", capitalRead > 0);
 
         System.out.println("\n--- the surplus city, exporting: a dollar note rolls abroad, in dollars ---");
 
@@ -1109,9 +1123,9 @@ public class TreasuryCheck {
          */
         for (Game g : new Game[] { same, shutTwin }) useOfTheYearsSurplus(g, 0);
         check("fixture: the year's surplus is used up in the ledger, so none of it is left to net",
-                same.getRollover().usedInYear(same.getMonth()) >= same.surplusOverLastYear());
+                same.getRollover().usedInYear(same.getMonth()) >= same.operatingSurplusOverLastYear());
         check("fixture: ...and so is its twin's",
-                shutTwin.getRollover().usedInYear(shutTwin.getMonth()) >= shutTwin.surplusOverLastYear());
+                shutTwin.getRollover().usedInYear(shutTwin.getMonth()) >= shutTwin.operatingSurplusOverLastYear());
         tradeAtShare(same, OPEN_SHARE);
         tradeAtShare(shutTwin, SHUT_SHARE);
         Rollover.Plan pd = same.rolloverPlan();
@@ -1264,7 +1278,7 @@ public class TreasuryCheck {
      */
     static void useOfTheYearsSurplus(Game g, double leavingUnused) {
         double[] held = g.getRollover().ledgerToSave();
-        double more = g.surplusOverLastYear() - leavingUnused - g.getRollover().usedInYear(g.getMonth());
+        double more = g.operatingSurplusOverLastYear() - leavingUnused - g.getRollover().usedInYear(g.getMonth());
         if (!(more > 0)) return;
         double[] now = java.util.Arrays.copyOf(held, held.length + 2);
         now[held.length] = g.getMonth();
