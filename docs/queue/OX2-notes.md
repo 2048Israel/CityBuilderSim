@@ -2,12 +2,13 @@
 
 Built by a Claude session (Opus 5.5, headless, started by the orchestrator) on `batch/OX2`, cut from origin/main
 d5a283570 (0.9.224). Brief: QUEUE.md's OX2 row (the ★ way of OX1's call) and [OX1 notes](OX1-notes.md), "The m60
-line is not OX1's own". Files: `FamilyModel.java` (the mend) and `DeathRecordCheck.java` (sections 5 and 6, and the
-helpers they share); nothing saved, no format change, nothing in Game, the bank, the price index or `ui/`. Commits:
+line is not OX1's own". Files: `FamilyModel.java` (the mend) and `DeathRecordCheck.java` (sections 5, 6 and 7, and
+the helpers they share); nothing saved, no format change, nothing in Game, the bank, the price index or `ui/`. Commits:
 115a40a40 (the arrivals and the kept order), 7b50e3dc9 (the cap and the harness), f5a106413 (the maps); origin/main
 023c5f865 (0.9.225, RES4) merged at 2b3e31802 (its maps b43d8c38f), d25256ea6 (0.9.226, ASH2) at 198b91682 (its maps
-9e7717fdc). Every figure below is from d5a283570's base, except where the pick says otherwise;
-neither RES4 nor ASH2 touched a file of OX2's.
+9e7717fdc); **REV-OX2's mend at 79a98c09d**: the cap taken out, 5b restated, section 7 added. The figures of "First,
+measured" and the first pick are from d5a283570's base; the shipped model's are under "After REV-OX2's mend", on
+0.9.226. Neither RES4 nor ASH2 touched a file of OX2's.
 
 ## First, measured (main d5a283570, before any change)
 
@@ -41,16 +42,50 @@ neither RES4 nor ASH2 touched a file of OX2's.
    cap (the families' growth) is net of the arrivals' adults, so nobody is counted twice.
 3. **The established's families with children are kept first** (`keepFormed`, `childrenFirst`), then their
    households of adults alone, each group shrunk by its own bands' shortfall. The young still shrink alike.
-4. **...and the households of adults alone keep no more than their share** (`sharedAlike`): at most the adults'
-   fit over every kept household. It binds only when the families' round was short of a child band. Kept whole, the
-   families leave (R − A_f)/A_c of the couples, below R/(A_f + A_c) whenever R < A_f + A_c, so the cap is slack.
+4. **...and the households of adults alone are kept while they still fit** (REV-OX2): from what the families
+   leave, each shrunk only by its own bands' shortfall, none let go so that another household can form. 7b50e3dc9
+   capped them at the adults' fit over every kept household (`sharedAlike`); the review found that cap a fit to
+   5b's fixture, and 79a98c09d took it out (call 4). `keepFormed` now counts what the households of adults alone
+   were due, kept, needed and left (`getLastAloneDue/Kept/AdultsNeeded/AdultsLeft/AdultsKept`), and the children
+   the families let go (`getLastChildrenLetGo`), reset each rebuild and on both restore paths.
 5. **DeathRecordCheck section 5**: a 2%-a-month arrivals wave for six months against a still twin. Each month, the
    arrivals are the families' people at the share, and every arriving child is placed. At most one orphan over the
-   twin, during the wave and in the year after; every person somewhere. Then a layoff month (a fifth out of work)
-   with arrivals, against the same layoff without them. **Section 6**: a layoff with owner families at their cap,
-   at most one orphan over its twin in any month. Both fixtures are shown to cause their condition.
+   twin, during the wave and in the year after; every person somewhere. **5b**, restated by REV-OX2: a layoff month
+   (a fifth out of work) with arrivals, against the same layoff without them. Every child who came is placed with
+   the adults who came; the households of adults alone keep every adult the families left them, up to what they
+   need; no adult is left over in either month; the orphans are more with the arrivals and fewer than the children
+   who came (the effect asserted as there, not held under one); every band is still somewhere. **Section 6**: a
+   layoff with owner families at their cap, at most one orphan over its twin in any month. Both fixtures are shown
+   to cause their condition.
+6. **DeathRecordCheck section 7, the later starts** (REV-OX2): section 3's pair closed at months 44, 56, 68, 76
+   and 84 (the probe's range, its premises unmoved). One town is played to each start, saved to scratch slot 7 and
+   loaded twice, so each pair is one city to the month. The law: over the two years the closed town's mean orphans
+   and its twin's stay within `MEANS_APART` (0.15), above or below; and every closing put adults out of work.
 
 ## What each check showed
+
+### After REV-OX2's mend (79a98c09d, on 0.9.226): the shipped model
+
+- **DeathRecordCheck**, all green (exit 0): **the m60 line 0.604** (main 1.179 on 0.9.224's town; the cap 0.654
+  on 0.9.226's); section 3 peaked at **1.41 against the twin's 1.59**, 0.03 before the closing; section 4 0.000
+  during, 0.000 in the year after; section 5 0.430 during the wave, 0.591 after; **5b**: 37.78 children arrived,
+  37.78 placed with their adults; the households of adults alone kept 1,694.34 adults of the 1,694.34 the families
+  left them (2,047.61 needed); adults left over 0; orphans **2.82 against 1.68** the same layoff without arrivals,
+  an excess of 1.14 under the 37.78 who came; section 6 −1.133; **section 7**: mean orphans over two years, closed
+  / twin (most at home over the twin): m44 0.71 / 0.73 (385), m56 0.94 / 0.83 (388), m68 0.82 / 0.80 (424), m76
+  0.91 / 0.83 (65), m84 1.10 / 1.15 (65), **0.111 apart at most** (start 56) against 0.15. The people's gap 0
+  (1e-6) in every month of 5, 5b and 6. "The dead are counted."
+- **The cap shown red** (7b50e3dc9's line put back, uncommitted, the same harness on 0.9.226): exit 1, 2 FAILED,
+  both in 5b: the households of adults alone kept 1,680.10 of the 1,694.34 left them (14.24 let go, "keep every
+  adult the families left them" FAIL), and the orphans 0.67 against 1.68 (the effect gone, FAIL). Section 7 on
+  the cap: m44 0.56 / 0.67, m56 0.58 / 0.77, m68 0.70 / 0.97, m76 0.99 / 1.22, m84 1.49 / 1.58: **0.27 apart at
+  m68**, the closed town below its twin. Section 7's first form was one-sided (the closed town above its twin) and
+  read −0.087 there, green: on 0.9.226's town the cap parts the means the other way from 0.9.224's (0.26-0.40
+  above, the probe's table below). Call 7 makes the law two-sided.
+- **The pick** (`sh tools/pick.sh origin/main HEAD`): 26 of 271 for 12 files since d25256ea6; review "not
+  needed - no money, saves or threading in the diff". PICKS4_HERE
+
+### Before the mend (the cap, 7b50e3dc9, on 0.9.224 and its merges)
 
 - **DeathRecordCheck**, all green (exit 0, 74 s): **the m60 line 0.910** (main 1.179); section 3 peaked at 1.19
   against the twin's 1.38 (main 5.65 against 5.56), 0.03 orphans before the closing (main 2.58); section 4 0.000
@@ -121,6 +156,13 @@ neither RES4 nor ASH2 touched a file of OX2's.
   and parental drug use is a factor in about one in three ([Child Trends](https://www.childtrends.org/publications/parental-drug-use-foster-care-entries)).
   A parent's job lost, or a family newly arrived, is not on the list. A family with children does not dissolve so
   that a couple can stay together, which is the reason the families are kept first (call 3).
+- **A household that still has its people is not let go so that another can form** (REV-OX2's sources). In the
+  SIPP, a job lost raises the chance of joining another household
+  ([PMC4325982](https://pmc.ncbi.nlm.nih.gov/articles/PMC4325982/)). The Census finds arrivals joining households
+  already there, as partners, roommates and whole subfamilies
+  ([Census Bureau, Research Matters, 2016](https://www.census.gov/newsroom/blogs/research-matters/2016/03/how-we-came-to-live-together-households-formed-by-migration-from-different-origins.html)).
+  In both, the household that takes people in grows; neither has a household dissolved in proportion to a shortfall
+  elsewhere, which is what the cap did (call 4).
 
 ## Calls (★ the way taken)
 
@@ -134,9 +176,18 @@ neither RES4 nor ASH2 touched a file of OX2's.
    month stayed red (m14). With children first in both stages, section 4 went to +12.9 during the wave: kept first,
    the young's families took back babies the established's large families had held, and those families left their
    other children over (32 of section 4's 6-12s in one month).
-4. ★ **The cap on the households of adults alone.** Without it, 5b reads 1.14: in a layoff month with arrivals,
-   the families short of a baby (the arrivals took their share of the babies) let go of adults, and the couples
-   took them. With it, 0.67.
+4. ★ **No cap on the households of adults alone** (REV-OX2's P1, taken). 7b50e3dc9 shipped one: the households
+   of adults alone kept at most the adults' fit over every kept household, which held 5b to 0.67 against 1.14
+   without it. The review found it a fit to the fixture: it let go households that still had their people so that
+   the builder could form others, which nothing in Reality does. The 1.14 is restated as an effect that is there
+   (5b), not hidden. **Its mechanism, as `OX2Probe8` measured it** (not committed), corrects these notes' first
+   reading ("the families short of a baby let go of adults, and the couples took them"): in that month both models
+   run out of adults, every adult in a household or outside the families, none left over. The families let fewer
+   children go with the arrivals than without (321.60 against 325.37), and the couples are themselves short (1,694.3
+   adults left of the 2,047.6 they need, 1,270.76 of their 1,535.71 households kept). The orphans are the children
+   still waiting when the adults ran out: with the arrivals a child 1.071 and a teen 1.750 (2.82), without them a
+   baby 0.428 and a teen 1.256 (1.68). The arrivals, placed first, change what the builder is left with, and it
+   leaves more children over when the adults run out.
 5. **Rejected, births first** (this month's births placed before the kept): m60 2.388, then 1.325. In the
    aggregate, the month's births stand in for the babies who turned six, so placing them first strips the kept
    families of theirs.
@@ -145,20 +196,29 @@ neither RES4 nor ASH2 touched a file of OX2's.
    band older ("aged"). The m60 line read 1.056 under (a) and 1.000 under (b), both red or at the line. The spike
    is in a month when no kept household is let go: m15 in the closed town, 0.00 to 1.06, teens 0.70 of it, and
    the twin's own spike a month later.
+7. ★ **Section 7's law: the two-year means within 0.15, either way** (REV-OX2). The section moves in steps of
+   about one orphan, and a layoff shifts it by about a month, so one month's phase on one step moves a two-year
+   mean by 1/24 (0.042). 0.15 is three and a half of them. The shipped model reads 0.111 at most (start 56); the cap
+   reads 0.27 (m68) on 0.9.226's town and 0.26-0.40 on 0.9.224's (the table below). The law is two-sided because a
+   closing neither fills the orphan section nor empties it, and "stay together" reads both ways. Rejected: the
+   one-sided form first written, green on the cap at 0.9.226 (−0.087), where the cap's closed towns sit below their
+   twins. Rejected: the same-month excess at every start, red for every rule measured (the table) because it is the
+   phase. m60's and section 3's one-orphan limits stand as they were.
 
 ## Beyond the harness: the m60 pair from other start months
 
-`OX2ProbeMost` (not committed) is the same pair closed at other months. Its figure is the greatest same-month excess
-over 24 months; the mean orphans, the closed town / its twin, are given where they part.
+`OX2ProbeMost` (not committed) is the same pair closed at other months, on 0.9.224's town, measured before the
+review. Its figure is the greatest same-month excess over 24 months; the mean orphans, the closed town / its twin,
+are given where they part. Section 7 now commits five of these starts, as means, on today's town.
 
-| start | main | arrivals only | no cap | **the cap (shipped)** | released families |
+| start | main | arrivals only | **no cap (shipped)** | the cap (7b50e3dc9) | released families |
 |---|---|---|---|---|---|
 | 44 | | | 0.895 | 0.686 | 0.774 |
 | 48 | 2.057 | 1.239 | 0.326 | 0.935 | 1.036 |
 | 50 | | | 0.603 | 0.943 | 1.168 |
 | 54 | 2.333 | 1.438 | 0.729 | 0.975 | 1.034 |
 | 56 | | | 0.487 | 0.864 | 1.141 |
-| 60 | 1.179 | 1.604 | 0.383 | **0.910** | 1.056 |
+| 60 | 1.179 | 1.604 | **0.383** | 0.910 | 1.056 |
 | 62 | | | 0.430 | 0.392 | 1.060 |
 | 66 | 1.408 | 1.952 | 1.287 | 1.068 | 0.802 |
 | 68 | | | 1.412 | 1.652 (1.04 / 0.78) | 0.509 |
@@ -168,8 +228,8 @@ over 24 months; the mean orphans, the closed town / its twin, are given where th
 | 84 | | | 1.097 | 1.656 (1.99 / 1.72) | 0.040 |
 
 What it says:
-- **The orphan section is now about one orphan.** Main's mean was 3.4-4.0 in both towns; the shipped model's is
-  0.5-0.8 up to start 66. A section that size moves in steps of about one in a month, in both towns. The layoff
+- **The orphan section is now about one orphan.** Main's mean was 3.4-4.0 in both towns; OX2's is 0.5-0.8 up to
+  start 66. A section that size moves in steps of about one in a month, in both towns. The layoff
   shifts its phase by about a month, so a same-month excess near one is a phase, not a fill. Every rule above
   passes at some start months and goes over at others.
 - **The cap, past start 66, holds a steady excess.** From start 68 the closed town has few out of work (the widest
@@ -177,21 +237,22 @@ What it says:
   twin's fall (0.19-0.36, its at home rising 28 to 88). The means part by 0.26-0.40, and the cap reads 1.65 there,
   against main's 1.055 at start 72. Without the cap the means stay together (0.94 / 0.92 at 68). The released rule
   keeps them together everywhere (2.00 / 2.07 at 84) but is red at the fixture.
-- **So the shipped model is the one green in every assertion**: the m60 line, its twins (sections 3 and 4), and
-  5, 5b and 6. Its weak point is the later starts above. The only difference from "no cap" is one line,
-  `fits[adult] = Math.min(fits[adult], sharedAlike)` in `keepFormed`; without it, 5b is red at 1.14 and the
-  table's later starts improve. A rule that settles both is the families short of a child staying families. That
-  needs the builder's own residue to stop stepping by one, which is the builder's and Jerus's ("they're the
-  orphans"), not this batch's. Left open in the mail, not queued by me.
+- **So the first ship file chose the cap** for being green in every assertion then (the m60 line, sections 3-6
+  and 5b held under one), with the later starts its weak point. REV-OX2 turned that round: 5b's "under one" was the
+  assertion fitted to, and the later starts are the coverage it lacked. "No cap" is the shipped model, green in
+  every assertion as restated, section 7 included (above). A same-month excess near one at some later starts
+  (1.41 at 68, 1.10 at 84 on 0.9.224's town) is the builder's residue stepping by one, which is the builder's and
+  Jerus's ("they're the orphans"), not this batch's; section 7 holds its mean. Not queued by me.
 
 ## Where it meets the other batches
 
 - **HF1** (the families keep their out-of-work adults, not built): the layoff month OX2 mends is the one where
-  the at-home adults leave the families. The children-first keep and the cap act only in months short of adults,
-  so where HF1 keeps the out of work in their households, those months shrink and the two rules matter less.
-  Neither depends on the other.
+  the at-home adults leave the families. The children-first keep acts only in months short of adults, so where
+  HF1 keeps the out of work in their households, those months shrink and it matters less. Neither depends on the
+  other.
 - **PH1**: not met by any fixture here.
-- **RES4**: not shipped at the time of writing; nothing of its files touched.
+- **RES4** (0.9.225) and **ASH2** (0.9.226): merged; none of their files touched. ASH2's rate rule moves the
+  played towns, so the m60 line and section 3 read differently on 0.9.226 (above).
 
 ## The trace and the ensemble
 
