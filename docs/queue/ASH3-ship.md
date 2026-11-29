@@ -6,6 +6,7 @@ its capital ratio after; held-to-maturity accounting stays. A practice waiting o
 grants them. The rollover nets maturities against last year's operating surplus, what the city built left out (a saved
 monthly series of its capital spending; the IMF's net operating balance). Retail weighs every format when any is short
 and builds to keep its 5% headroom spare, where it waited for 5% of the town to go short; a short shelf's price climbs
-above a rising floor. A new town's first shop is read by the share of its job its staff would do, not of its posts: the
-default town orders its store in month 3 and is fed by month 8, where it went hungry to month 15. AshbourneMendsCheck;
-TreasuryCheck and HungerCheck restated to the new law.
+above a rising floor. A new town's first shop is read by the share of its job its staff would do, not of its posts, and the
+order that closes the gap is asked on its own where one store would fail: the default town orders its store in month 3
+and is fed by month 8, where it went hungry to month 15. AshbourneMendsCheck; TreasuryCheck and HungerCheck restated to
+the new law.
