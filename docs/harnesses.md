@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**271 harness files, 31,764 labelled assertions.** AllChecks runs 271 of them.
+**271 harness files, 31,779 labelled assertions.** AllChecks runs 271 of them.
 
 ## Which harnesses read which class
 
@@ -120,7 +120,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck, RateRuleCheck |
 | [ExtractionSector](map/ExtractionSector.md) | BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ForestryCheck, IndustryViewCheck, MaterialsCheck, QuarryingCheck, RecipeCheck |
 | [FamilyModel](map/FamilyModel.md) | ArrivalMixCheck, AshbourneCheck, CreditCrunchCheck, CrimeCheck, DeathRecordCheck, DebtExchangeCheck, EducationCheck, HealthCheck, HouseholdCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, ParkingCheck, PopulationCheck, StaffingDrawCheck |
-| [FamilyStructure](map/FamilyStructure.md) | AshbourneCheck, BankCheck, BondCheck, CapitalGainsCheck, CarCheck, CardCheck, ConsumptionCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, RestaurantsCheck, SaveFileCheck, ShortSellingCheck |
+| [FamilyStructure](map/FamilyStructure.md) | AshbourneCheck, BankCheck, BondCheck, CapitalGainsCheck, CarCheck, CardCheck, ConsumptionCheck, CrimeCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, RestaurantsCheck, SaveFileCheck, ShortSellingCheck |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
 | [Fitout](map/Fitout.md) | FitoutCheck, ForeignCheck, ForeignCrewsCheck |
@@ -264,7 +264,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [OreView](map/OreView.md) | LandCheck |
 | [OrphanHousehold](map/OrphanHousehold.md) | OutsideCheck |
 | [OutwardInvestment](map/OutwardInvestment.md) | AuctionCheck, BondCheck, BuybackCheck, CapitalFlowCheck, ExchangeCheck, HoldersCheck, LongPlaytest, MarketCheck |
-| [OwnerHousehold](map/OwnerHousehold.md) | AshbourneCheck, OwnerCheck, SaveFileCheck, ShortSellingCheck |
+| [OwnerHousehold](map/OwnerHousehold.md) | AshbourneCheck, DeathRecordCheck, OwnerCheck, SaveFileCheck, ShortSellingCheck |
 | [Packaging](map/Packaging.md) | CreditsCheck, PackagingCheck |
 | [PagePictures](map/PagePictures.md) | **none** |
 | [Palette](map/Palette.md) | KeptCheck |
@@ -8632,7 +8632,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L553 the money audit's worst month is within 0.01% of what moved
   - L554 ...and nothing moved a pool after it
 
-## DeathRecordCheck.java - 38 labelled assertions
+## DeathRecordCheck.java - 53 labelled assertions
 
 > The running totals of the dead, by age and for the orphans and the unhoused.
 > 
@@ -8660,32 +8660,49 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L210 ...and the wave that left the city took the adults at home down by all of it
   - L211 nobody is brought home when the out of work go to prison
   - L212 ...nor when they leave the city
-- **L217 1. who among the dead**
-  - L231 a tenth of the babies orphaned, at forty times the rate: their share of the dead
-  - L233 a tenth of the adults with no home, at 3.7 times: their share
-  - L238 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
-  - L240 ...and the unhoused a tenth of the adults'
-  - L244 a city with no orphans and nobody unhoused attributes none of its dead to them
-- **L247 2. the running total**
-  - L251 months before a series was recorded stay unrecorded
-  - L253 ...then it sums
-  - L254 ...carries across a gap
-  - L255 ...and goes on
-- **L257 3. a city whose employer closes**
-  - L271 the graph holds this month's dead:
-  - L275 ...and the bands add up to the month's dead
-  - L279 the running total is every month's dead since the founding
-  - L280 fixture: the city has buried somebody
-- **L282 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
-  - L370 fixture: the closing put adults out of work
-  - L385 ...and big enough that the old rule would have at least doubled the orphans
-  - L408 the orphan section does not fill behind it, in any month of the two years
-  - L411 ...because the children went with their parents
-  - L413 fixture: the city still has orphans for the record to count
-  - L415 ...and some of them died
-  - L416 the graph holds this month's orphans who died
-  - L418 ...and this month's dead with no home
-  - L421 ...and its running total grew with them
+- **L265 a wave of arrivals: the children come with their adults**
+  - L298 fixture: the wave brought children: the arriving city has more of them
+  - L299 each month of it, the arrivals are the families' people at the month's share of the city
+  - L300 ...and every child who arrived is placed in a household with the adults who came
+  - L301 the arrivals add at most one orphan against the twin in any month of the wave
+  - L302 ...and in any month of the year after it
+  - L303 every person is in a household, the orphan section or outside the families, each month
+  - L315 fixture: the layoff left the kept households short of adults
+  - L316 ...and children arrived in it
+  - L317 the month a layoff lands, every child who arrived is placed with the adults who came
+  - L319 ...and the arrivals add at most one orphan against the same layoff without them
+  - L320 ...and every person is still somewhere
+- **L332 a layoff with adults outside the families who have no child: the families with children are kept**
+  - L359 fixture: the owner families stand outside the families at their cap
+  - L360 ...so the layoff took the families' adults faster than their children
+  - L361 the layoff adds at most one orphan against its twin in any month of it
+  - L362 ...and every person is still somewhere
+- **L367 1. who among the dead**
+  - L381 a tenth of the babies orphaned, at forty times the rate: their share of the dead
+  - L383 a tenth of the adults with no home, at 3.7 times: their share
+  - L388 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
+  - L390 ...and the unhoused a tenth of the adults'
+  - L394 a city with no orphans and nobody unhoused attributes none of its dead to them
+- **L397 2. the running total**
+  - L401 months before a series was recorded stay unrecorded
+  - L403 ...then it sums
+  - L404 ...carries across a gap
+  - L405 ...and goes on
+- **L407 3. a city whose employer closes**
+  - L421 the graph holds this month's dead:
+  - L425 ...and the bands add up to the month's dead
+  - L429 the running total is every month's dead since the founding
+  - L430 fixture: the city has buried somebody
+- **L432 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
+  - L520 fixture: the closing put adults out of work
+  - L535 ...and big enough that the old rule would have at least doubled the orphans
+  - L558 the orphan section does not fill behind it, in any month of the two years
+  - L561 ...because the children went with their parents
+  - L563 fixture: the city still has orphans for the record to count
+  - L565 ...and some of them died
+  - L566 the graph holds this month's orphans who died
+  - L568 ...and this month's dead with no home
+  - L571 ...and its running total grew with them
 
 ## DebtExchangeCheck.java - 126 labelled assertions
 
