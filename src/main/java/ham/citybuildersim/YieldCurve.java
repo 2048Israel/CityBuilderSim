@@ -35,7 +35,7 @@ import java.util.function.IntToDoubleFunction;
  */
 public final class YieldCurve {
 
-    /** The time constant of the dial's expected return to the rule, in months (D15, Jerus's to move): the gap between where the dial stands and where the rule would put it closes by a factor of e in this many. */
+    /** The time constant of the dial's expected return to the rule, in months (D15, Jerus's to move): the gap between where the dial stands and where the rule would put it closes by a factor of e in this many. Since ASH2 the gap of a dial in the player's hand, whose path the market cannot know; the rule's own dial is priced on its own smoothing (ruledPath()), and only what stands over its shadow closes at this. */
     public static final int DRIFT_MONTHS = 6;
 
     /** The months the curve is built to: fifty years, the longest term loan; the curve holds its last zero rate past it. */
@@ -65,8 +65,9 @@ public final class YieldCurve {
      * x e^(-t / DRIFT_MONTHS), where R(t) is the rule at the inflation expected
      * t months ahead, pi(t) = pi_inf + (pi_now - pi_inf) x e^(-t /
      * Expectations.ADAPT_MONTHS). The gap between the dial and the rule closes
-     * whoever holds the dial; with the rule on the dial there is no gap. Month 0
-     * is the floor itself, exactly.
+     * at DRIFT_MONTHS: the path of a dial in the player's hand, which the market
+     * cannot know (ASH2; the rule's own is ruledPath()). Month 0 is the floor
+     * itself, exactly.
      *
      * @param floor             today's floor (DebtManager.floorRate())
      * @param rule              the rule as a function of inflation (the city's advisedPolicyRate())
@@ -80,6 +81,37 @@ public final class YieldCurve {
         for (int t = 1; t < HORIZON; t++) {
             double pi = expectedInflation + (inflationNow - expectedInflation) * Math.exp(-(double) t / Expectations.ADAPT_MONTHS);
             p[t] = rule.applyAsDouble(pi) + gap * Math.exp(-(double) t / DRIFT_MONTHS);
+        }
+        return p;
+    }
+
+    /**
+     * The dial the market expects when the rule holds it (ASH2): a market prices
+     * the bank's known reaction function (Broadbent, Bank of England, 2022), and
+     * the city's is a smoothing rule, so the path is the rule's own recurrence,
+     * s(t) = s(t-1) + close x (R(t) - s(t-1)) from s(0) = the shadow, R(t) the
+     * rule at the inflation expected t months ahead as in expectedPath(). What
+     * stands over the shadow today (the bank's floor over the dial, the dial's
+     * step, a mix's currency term) closes at DRIFT_MONTHS on top:
+     * p(t) = s(t) + (floor - shadow) x e^(-t / DRIFT_MONTHS). Month 0 is the
+     * floor itself, exactly.
+     *
+     * @param floor             today's floor, or the dial (DebtManager.expectedPolicyPath())
+     * @param rule              the rule as a function of inflation (the city's advisedPolicyRate())
+     * @param shadow            the rule's shadow as it stands while the rule holds the dial (DebtManager.getRuleShadow())
+     * @param close             the share of its gap the shadow closes a month (DebtManager.RULE_CLOSE)
+     * @param inflationNow      the inflation the rule reads this month
+     * @param expectedInflation where the city expects inflation to settle (Expectations.getExpectedInflation())
+     */
+    public static double[] ruledPath(double floor, DoubleUnaryOperator rule, double shadow, double close,
+                                     double inflationNow, double expectedInflation) {
+        double[] p = new double[HORIZON];
+        p[0] = floor;
+        double s = shadow, over = floor - shadow;
+        for (int t = 1; t < HORIZON; t++) {
+            double pi = expectedInflation + (inflationNow - expectedInflation) * Math.exp(-(double) t / Expectations.ADAPT_MONTHS);
+            s += close * (rule.applyAsDouble(pi) - s);
+            p[t] = s + over * Math.exp(-(double) t / DRIFT_MONTHS);
         }
         return p;
     }

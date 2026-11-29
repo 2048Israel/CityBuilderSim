@@ -690,13 +690,13 @@ final class CentralBankScreen {
         boolean known = px.hasRate();
         Label policy = door("The dials", Palette.ACCENT, () -> bank.openCentral(POLICY));
         return card(cardHead(Icons.POLICY, Palette.MONEY, "THE RULE",
-                        "The rule the central bank follows sets the policy rate from inflation against the target: above it a higher "
+                        "The rule the central bank follows sets the policy rate from core inflation (less food, energy and the city's fees) against the target: above it a higher "
                                 + "rate, below it a lower one, as strictly as its dial says. It advises; the dial moves only when "
                                 + "the rule holds it. The target and the strictness are on its Policy page.", policy),
-                cardLine("What the rule would set", known ? ratePerYear(ledger.advisedPolicyRate(px.inflation())) : "—", null),
+                cardLine("What the rule would set", known ? ratePerYear(ledger.advisedPolicyRate(px.ruleInflation())) : "—", null),
                 cardLine("The dial today", ratePerYear(ledger.getPolicyRate()), null),
                 cardLine("Who holds the dial", ledger.isAutopilot() ? "the rule" : "you", null),
-                line(known ? ledger.adviceReason(px.inflation())
+                line(known ? ledger.adviceReason(px.ruleInflation())
                         : "There is not yet a year of prices to measure inflation against. The rule has nothing to say until there is."));
     }
 

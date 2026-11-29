@@ -667,6 +667,6 @@ public final class PolicyPreview {
         PriceIndex px = g.getPriceIndex();
         double target = m.getInflationTarget();
         return new RuleAt(step, DebtManager.aimWords(target, step), DebtManager.ruleRate(target, target, step),
-                px.hasRate() ? m.advisedPolicyRate(px.inflation(), step) : Double.NaN);
+                px.hasRate() ? m.advisedPolicyRate(px.ruleInflation(), step) : Double.NaN);
     }
 }

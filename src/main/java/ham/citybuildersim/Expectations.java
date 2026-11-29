@@ -158,7 +158,9 @@ public class Expectations {
      * @param policy  the policy rate this month
      * @param neutral the neutral nominal rate (DebtManager.neutralRate()): the Standard rule's rate on target
      * @param rule    what holding the target takes at this year's inflation, inside the dial: the Standard rule's
-     *                advice (DebtManager.holdingRate()), whatever the bank's strictness (0.7.52) - the rule's own at Standard
+     *                advice (DebtManager.holdingRate()), whatever the bank's strictness (0.7.52) - the rule's own at Standard;
+     *                while the smoothing rule holds the dial, that advice on the rule's path (ASH2-H, DebtManager.holdingPath()),
+     *                so the rule's own lag is not read as a bank that does not lean
      */
     public void takeMonth(PriceIndex index, double target, double policy, double neutral, double rule) {
         boolean seedingNow = !seeded;

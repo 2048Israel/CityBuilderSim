@@ -162,6 +162,40 @@ public class PriceIndex {
      */
     private double parityLink = 1;
 
+    /* ----- THE CORE THE RATE RULE READS (ASH2, 2026-11-28) -----
+
+       Jerus's Ashbourne findings 14 and 14b: a world food shock took the
+       year's inflation to 14.7%, and the rule, reading it, set 22.4% while
+       the last month ran at 7.1% a year; unemployment reached 16%. A central
+       bank looks through a shock to food and fuel and answers what it does
+       to the rest (Mishkin 2007: core is "a better guide to where headline
+       inflation itself is heading"; Bernanke, Gertler and Watson 1997: the
+       answer to an oil shock caused much of its recession). So the index
+       keeps a second level beside its own, as it keeps the capped one: the
+       basket less food (groceries, meals), energy (petrol, lamp oil, home
+       coal) and the city's own fees (services, the dials the city sets:
+       "inside the loop", HG1) - the Czech National Bank's core, less food,
+       fuels and administered prices. Rent, luxury and new cars are in it,
+       weighed as the basket weighs them, priced from the same relatives,
+       linked at every rebasing where the core on the old basket stands, so
+       it runs on unbroken. A basket with nothing in the core moves the core
+       as the whole basket moves. Saved, after the relatives; the year of it
+       the rule reads is its own ring, and a save from before it reads the
+       headline until it has a year (ruleInflation()). */
+
+    /** The level the core was linked at: the core on the basket just left at this month's prices, or the index's level at the first basing and on a link pending. */
+    private double coreLink = 1;
+    /** The core this month, and a ring of its last WINDOW readings, as history keeps the index's; how many it has taken. */
+    private double coreIndex = 1;
+    private final double[] coreHistory = new double[WINDOW];
+    private int coreSeen;
+
+    /** Whether a component is out of the core the rate rule reads (ASH2): food (groceries, meals), energy (petrol, lamp oil, home coal) and the city's own fees (services). */
+    public static boolean outOfCore(int component) {
+        return component == GROCERIES || component == MEALS || component == PETROL || component == LAMP_OIL
+                || component == HOME_COAL || component == SERVICES;
+    }
+
     /** Each fee line's price at the link, its share of the fees then, and its last price seen. */
     private final double[] feeBase = new double[FEE_LINES];
     private final double[] feeShare = new double[FEE_LINES];
@@ -326,6 +360,10 @@ public class PriceIndex {
         }
 
         index = levelOnThisBasket();
+        // ...and the core, from the relatives levelOnThisBasket() has just struck, into its own ring (ASH2).
+        coreIndex = coreLevelOnThisBasket();
+        coreHistory[coreSeen % WINDOW] = coreIndex;
+        coreSeen++;
 
         /*
          * ...and the marks, which only mean anything once the basket is based.
@@ -420,6 +458,21 @@ public class PriceIndex {
         return weights > 0 ? parityLink * sum / weights : parityLink;
     }
 
+    /** The core this month on the basket in force (ASH2): coreLink times each core component's relative, weighted as the basket weighs it - the whole basket's relative with nothing in the core, coreLink with no weights yet. Reads the relatives as last struck. */
+    private double coreLevelOnThisBasket() {
+        double sum = 0, weights = 0, all = 0, allWeights = 0;
+        for (int k = 0; k < COMPONENTS; k++) {
+            if (!(weight[k] > 0)) continue;
+            all += weight[k] * relative[k];
+            allWeights += weight[k];
+            if (outOfCore(k)) continue;
+            sum += weight[k] * relative[k];
+            weights += weight[k];
+        }
+        if (weights > 0) return coreLink * sum / weights;
+        return allWeights > 0 ? coreLink * all / allWeights : coreLink;
+    }
+
     /** The services price: each fee line's price over its price at the link, weighted by its share of the fees then - 1 at the link, and with no fees, for ever. */
     private double feeLevel() {
         double sum = 0, shares = 0;
@@ -449,6 +502,8 @@ public class PriceIndex {
         double oldWeights = 0;
         for (double w : weight) oldWeights += w;
         parityLink = based && !linkPending && oldWeights > 0 ? cappedLevelOnThisBasket() : level;
+        // ...and the core the rate rule reads (ASH2), by the same reasoning.
+        coreLink = based && !linkPending && oldWeights > 0 ? coreLevelOnThisBasket() : level;
         /*
          * EACH COMPONENT'S OWN LEVEL RUNS ON (0.7.45): its level on the old
          * basket this month - its link times its price over its old base -
@@ -606,6 +661,37 @@ public class PriceIndex {
     /** True once there is a year of readings and the rate means anything. */
     public boolean hasRate() { return monthsSeen > WINDOW; }
 
+    /** The core over the last twelve months (ASH2): the basket less food, energy and the city's fees, year on year, as inflation() is; 0 without a year of it. */
+    public double coreInflation() {
+        if (coreSeen <= WINDOW) return 0;
+        double thenIdx = coreHistory[coreSeen % WINDOW];
+        if (thenIdx <= MIN_BASE) return 0;
+        return coreIndex / thenIdx - 1;
+    }
+
+    /** True once the core has a year of its own readings: with hasRate() in a city that kept it from the start, a year after the first month on this build in a save from before it. */
+    public boolean hasCoreRate() { return coreSeen > WINDOW; }
+
+    /**
+     * The inflation the city's rate rule reads (ASH2): the core's year, or the
+     * headline's while the core has no year of its own (a save from before
+     * it, for a year). The rule's every reader reads this - the autopilot,
+     * the curve's strike, what holding the target takes, the screens - so the
+     * advice on show is the advice the dial follows. 0 without a rate, as
+     * inflation() is.
+     */
+    public double ruleInflation() { return hasCoreRate() ? coreInflation() : inflation(); }
+
+    /** The core's level this month, against founding, chained as the index is (ASH2). */
+    public double getCoreIndex() { return coreIndex; }
+
+    /** The core's share of the basket in force (ASH2): the weights of the components in it. */
+    public double getCoreWeight() {
+        double w = 0;
+        for (int k = 0; k < COMPONENTS; k++) if (!outOfCore(k) && weight[k] > 0) w += weight[k];
+        return w;
+    }
+
     /**
      * How many more months before hasRate() (0.7.20): the settling months
      * still to come, then the readings after the basket is fixed - for the
@@ -631,8 +717,11 @@ public class PriceIndex {
     /** The chained basket's slots behind the marker as 0.7.43 wrote them: the link, its month, the pending flag, the bases, weights and last prices, the fee lines', and the trailing year. */
     static final int CHAIN_TAIL_0743 = 4 + COMPONENTS * 3 + FEE_LINES * 3 + 1 + WEIGHT_MONTHS * (COMPONENTS + FEE_LINES);
 
+    /** The core's slots at the end (ASH2): its link, its count of readings and its ring. */
+    static final int CORE_TAIL = 2 + WINDOW;
+
     public double[] toSaveArray() {
-        int tail = CHAIN_TAIL_0743 + COMPONENTS + 1 + COMPONENTS;
+        int tail = CHAIN_TAIL_0743 + COMPONENTS + 1 + COMPONENTS + CORE_TAIL;
         double[] out = new double[SLOTS_BEFORE_CHAIN + tail];
         out[0] = based ? 1 : 0;
         out[1] = baseFood;
@@ -679,6 +768,10 @@ public class PriceIndex {
         // Ratios stay fixed through a reform; redividing the scaled prices can
         // change their last bit and therefore the parity the next month reads.
         for (int k = 0; k < COMPONENTS; k++) out[i++] = relative[k];
+        // ...and the core the rate rule reads (ASH2): its link, how many readings it has taken, and its ring - a flow, carried.
+        out[i++] = coreLink;
+        out[i++] = coreSeen;
+        System.arraycopy(coreHistory, 0, out, i, WINDOW);
         return out;
     }
 
@@ -732,7 +825,8 @@ public class PriceIndex {
     /** The chained basket behind the marker, or a link pending on an older save; the array is read whole or not at all. */
     private void restoreChain(double[] saved) {
         clearChain();
-        boolean withRelatives = saved.length == SLOTS_BEFORE_CHAIN + CHAIN_TAIL_0743 + COMPONENTS + 1 + COMPONENTS;
+        boolean withCore = saved.length == SLOTS_BEFORE_CHAIN + CHAIN_TAIL_0743 + COMPONENTS + 1 + COMPONENTS + CORE_TAIL;
+        boolean withRelatives = withCore || saved.length == SLOTS_BEFORE_CHAIN + CHAIN_TAIL_0743 + COMPONENTS + 1 + COMPONENTS;
         boolean withParity = withRelatives || saved.length == SLOTS_BEFORE_CHAIN + CHAIN_TAIL_0743 + COMPONENTS + 1;
         boolean withLevels = withParity || saved.length == SLOTS_BEFORE_CHAIN + CHAIN_TAIL_0743 + COMPONENTS;
         if ((saved.length != SLOTS_BEFORE_CHAIN + CHAIN_TAIL_0743 && !withLevels)
@@ -767,12 +861,27 @@ public class PriceIndex {
             double price = k == SERVICES ? feeLevel() : last[k];
             relative[k] = withRelatives ? saved[i++] : base[k] > MIN_BASE ? price / base[k] : 1;
         }
+        // The core (ASH2); an older array has none: it runs on from the level of the link, and its
+        // year is to come, so the rule reads the headline until it has one (ruleInflation()).
+        if (withCore) {
+            double cl = saved[i++];
+            coreLink = cl > 0 && Double.isFinite(cl) ? cl : link;
+            coreSeen = (int) Math.round(saved[i++]);
+            System.arraycopy(saved, i, coreHistory, 0, WINDOW);
+            if (coreSeen > 0) coreIndex = coreHistory[(coreSeen - 1) % WINDOW];
+        } else {
+            coreLink = link;
+        }
     }
 
     /** Nothing linked, nothing spent: a basket still to be struck. */
     private void clearChain() {
         link = 1;
         parityLink = 1;
+        coreLink = 1;
+        coreIndex = 1;
+        coreSeen = 0;
+        java.util.Arrays.fill(coreHistory, 0);
         linkedAt = 0;
         linkPending = false;
         java.util.Arrays.fill(base, 0);
