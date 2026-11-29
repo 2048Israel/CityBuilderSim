@@ -711,7 +711,8 @@ public class ParkingCheck {
         if (a.month != b.month || a.pools.size() != b.pools.size() || !a.leases.equals(b.leases) || !a.unservedByCell.equals(b.unservedByCell)) return false;
         if (Double.doubleToLongBits(a.noSupply) != Double.doubleToLongBits(b.noSupply) || Double.doubleToLongBits(a.fullPool) != Double.doubleToLongBits(b.fullPool)
                 || Double.doubleToLongBits(a.pricedOut) != Double.doubleToLongBits(b.pricedOut) || Double.doubleToLongBits(a.noHome) != Double.doubleToLongBits(b.noHome)
-                || Double.doubleToLongBits(a.outside) != Double.doubleToLongBits(b.outside) || Double.doubleToLongBits(a.newCarParking) != Double.doubleToLongBits(b.newCarParking)) return false;
+                || Double.doubleToLongBits(a.outside) != Double.doubleToLongBits(b.outside) || Double.doubleToLongBits(a.newCarParking) != Double.doubleToLongBits(b.newCarParking)
+                || Double.doubleToLongBits(a.newCarWeight) != Double.doubleToLongBits(b.newCarWeight)) return false;
         try {
             for (int i = 0; i < a.pools.size(); i++) for (var field : Parking.PoolState.class.getFields()) {
                 Object x = field.get(a.pools.get(i)), y = field.get(b.pools.get(i));
@@ -764,6 +765,58 @@ public class ParkingCheck {
         Parking.State negative = target.forSave();
         negative.noSupply = -1;
         check("a negative counter is refused, the model intact", refused(() -> target.restore(negative)) && gson.toJson(target.forSave()).equals(intact));
+
+        // REV-RES4 5: a pool's figures agree with the leases they were struck with, or the load is refused whole.
+        Parking.State own = busy().forSave();
+        boolean receiptsAreBills = true;
+        for (Parking.PoolState p : own.pools) {
+            double sum = 0;
+            for (Parking.Lease l : own.leases) if (l.home().recipe() == p.recipe) sum += l.bill();
+            receiptsAreBills &= p.receipts == sum;
+        }
+        check("the snapshot the model saves: every pool's receipts are its own leases' bills, to the bit", receiptsAreBills);
+        Parking.State cent = target.forSave();
+        Parking.PoolState billedPool = cent.pools.stream().filter(p -> p.receipts > 0).findFirst().orElseThrow();
+        billedPool.receipts += .01;
+        check("a snapshot whose pool receipts are a cent over its leases' bills (the leases untouched) is refused, the model intact",
+                refused(() -> target.restore(cent)) && gson.toJson(target.forSave()).equals(intact));
+        Parking.State ulp = target.forSave();
+        Parking.PoolState ulpPool = ulp.pools.stream().filter(p -> p.receipts > 0).findFirst().orElseThrow();
+        ulpPool.receipts = Math.nextDown(ulpPool.receipts);
+        check("...and one a single bit under them", refused(() -> target.restore(ulp)) && gson.toJson(target.forSave()).equals(intact));
+        Parking.State lettableOnly = target.forSave();
+        Parking.PoolState lettablePool = lettableOnly.pools.stream().filter(p -> p.lettable > 0).findFirst().orElseThrow();
+        lettablePool.lettable += 1;
+        check("a snapshot whose lettable bays are not its supply less its included rights is refused, the model intact",
+                refused(() -> target.restore(lettableOnly)) && gson.toJson(target.forSave()).equals(intact));
+        Parking.State included = target.forSave();
+        Parking.PoolState includedPool = included.pools.stream().filter(p -> p.lettable > 0).findFirst().orElseThrow();
+        includedPool.included += 1;
+        check("...as is one whose included rights moved and its lettable bays did not", refused(() -> target.restore(included))
+                && gson.toJson(target.forSave()).equals(intact));
+
+        // REV-RES4 3: the next car's quote follows the asks a reprice strikes, with no allocation between them.
+        Parking.State weighed = busy().forSave();
+        weighed.newCarWeight = 10;
+        int poolsWeighed = 0;
+        for (Parking.PoolState p : weighed.pools) if (p.lettable > 0) p.addedNeed = 1.5 + poolsWeighed++;
+        Parking quoted = new Parking();
+        quoted.restore(weighed);
+        double asksBefore = 0;
+        for (Parking.Pool p : quoted.pools()) asksBefore += p.ask();
+        quoted.reprice(.003);
+        double expectedQuote = 0, asksAfter = 0;
+        for (Parking.PoolState p : quoted.forSave().pools) {
+            asksAfter += p.ask;
+            if (p.lettable > 0) expectedQuote += p.addedNeed * p.ask;
+        }
+        expectedQuote /= 10;
+        check("a reprice moves the asks (" + asksBefore + " to " + asksAfter + ") and the next car's quote with them, to the asks it struck ("
+                + quoted.newCarParking() + ")", poolsWeighed >= 2 && asksBefore != asksAfter && quoted.newCarParking() == expectedQuote);
+        double asked = quoted.newCarParking();
+        quoted.restore(quoted.forSave());
+        check("...and a snapshot carries the weights, so a reload quotes the same", quoted.newCarParking() == asked
+                && quoted.forSave().newCarWeight == 10);
         target.restore(null);
         check("a null snapshot resets the model", target.pools().isEmpty() && target.leases().isEmpty() && target.receipts() == 0
                 && target.noSupply() == 0 && target.month() == Integer.MIN_VALUE);
@@ -793,6 +846,15 @@ public class ParkingCheck {
         check("redenominate(10): every ask, anchor, carry, receipt, account, bill and the new-car figure x 10", moneyMoved);
         check("...no quantity moved: bays, demand, shares, unserved", quantitiesStayed && now.unservedByCell.equals(was.unservedByCell)
                 && now.noHome == was.noHome && refused(() -> money.redenominate(0)));
+        boolean scaledReceiptsAreBills = true;
+        for (Parking.PoolState p : now.pools) {
+            double sum = 0;
+            for (Parking.Lease l : now.leases) if (l.home().recipe() == p.recipe) sum += l.bill();
+            scaledReceiptsAreBills &= p.receipts == sum;
+        }
+        Parking reread = new Parking();
+        check("...each pool's receipts still its scaled leases' bills to the bit, so the redenominated snapshot loads (REV-RES4 5)",
+                scaledReceiptsAreBills && !refused(() -> reread.restore(now)));
     }
 
     // ================================================================ the city sections, 10 to 17
@@ -919,12 +981,20 @@ public class ParkingCheck {
         double receipts = 0, let = 0;
         int leasing = 0;
         boolean sawC08 = false, sawC07 = false;
+        int quoted = 0;
         for (int i = 0; i < 12; i++) {
             double struckShare = par.realEstateReceipts(), struck = par.receipts();
             play(g, CARS);
             String m = "month " + g.getMonth();
             for (Parking.Pool p : par.pools()) identity(m + " pool " + p.recipe(), p);
             audits(g);
+            Parking.State quoteState = par.forSave();
+            double quote = 0;
+            for (Parking.PoolState p : quoteState.pools) if (p.lettable > 0) quote += p.addedNeed * p.ask;
+            quote = quoteState.newCarWeight > 0 ? quote / quoteState.newCarWeight : 0;
+            check(m + ": the next car's quote (" + par.newCarParking() + ") is struck at the asks the month repriced to (" + quote + ") (REV-RES4 3)",
+                    par.newCarParking() == quote);
+            if (par.newCarParking() > 0) quoted++;
             close(m + ": Real Estate's parkingLet is its share of the bills struck the month before", parkingLet(g), struckShare, 1e-9);
             double billed = g.getHouseholdBalance().getLastParkingBilled();
             double unsettled = struck - billed;
@@ -942,6 +1012,7 @@ public class ParkingCheck {
         check("not vacuous: leases were struck in " + leasing + " of 12 months, bills struck " + receipts + ", booked by Real Estate " + let,
                 leasing > 0 && receipts > 0 && let > 0);
         check("...and both the C08 and the C07 pool let bays", sawC08 && sawC07);
+        check("...and the next car was quoted a positive fee in " + quoted + " of 12 months, so the quote checks are not vacuous", quoted > 0);
         check("...the stacks ordered through the gates completed into supply (C08 " + standing(g, "C08") + " standing, " + onSite(g, "C08")
                 + " on site)", standing(g, "C08") > 3 && par.pool(c08).supply() == standing(g, "C08") * form("C08").recipe().sharedParking());
     }

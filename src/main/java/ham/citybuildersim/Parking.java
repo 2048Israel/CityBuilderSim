@@ -79,6 +79,10 @@ public final class Parking {
                 demand, unserved, receipts, commonShare, commonCash, callDue, commonReceived, recovered;
         /** The common share the month's bills were struck at: Real Estate's booking and the settlement split the same bills by it. */
         public double billedShare;
+        /** RES4 (REV-RES4 3): the weight of the next car this pool would bay, summed over its leases (households without a car x
+         *  the chance an added car needs a pool bay); newCarParking() is these times the asks over the weight, so a reprice
+         *  refreshes the buyer's quote without reallocating. */
+        public double addedNeed;
         public PoolState() { }
         public PoolState copy() {
             PoolState c = new PoolState();
@@ -87,6 +91,7 @@ public final class Parking {
             c.lettable = lettable; c.ask = ask; c.anchor = anchor; c.carry = carry; c.demand = demand;
             c.unserved = unserved; c.receipts = receipts; c.commonShare = commonShare; c.commonCash = commonCash;
             c.callDue = callDue; c.commonReceived = commonReceived; c.recovered = recovered; c.billedShare = billedShare;
+            c.addedNeed = addedNeed;
             return c;
         }
     }
@@ -99,6 +104,8 @@ public final class Parking {
         public List<Lease> leases = new ArrayList<>();
         public Map<String, Double> unservedByCell = new TreeMap<>();
         public double noSupply, fullPool, pricedOut, noHome, outside, newCarParking;
+        /** The households without a car the adapter weighed the next car over (PoolState.addedNeed's denominator). */
+        public double newCarWeight;
     }
 
     /** A read-only view of one pool: every PoolState figure, the bays let (leased), the vacant (supply - included - leased) and the common share the month's bills were struck at. */
@@ -118,7 +125,7 @@ public final class Parking {
     private final Map<Integer, PoolState> pools = new TreeMap<>();
     private List<Lease> leases = List.of();
     private Map<String, Double> unservedByCell = new TreeMap<>();
-    private double noSupply, fullPool, pricedOut, noHome, outside, newCarParking;
+    private double noSupply, fullPool, pricedOut, noHome, outside, newCarParking, newCarWeight;
     /** The needs the last month() struck from the game, for a measurement (ParkingCheck's fee sensitivity): not saved, empty after a load. */
     private List<Need> lastNeeds = List.of();
 
@@ -421,18 +428,31 @@ public final class Parking {
             // The bills are split between Real Estate and the common account at the share they were struck at, so a facility
             // transferred before the settlement cannot be booked at one share and paid at another.
             p.billedShare = p.commonShare;
-            p.privateUsed = privateUsed; p.includedUsed = includedUsed;
+            p.privateUsed = privateUsed; p.includedUsed = includedUsed; p.addedNeed = 0;
         }
         for (PoolState p : next.values()) if (!byPool.containsKey(p.recipe)) {
             p.demand = 0; p.unserved = 0; p.receipts = 0; p.privateUsed = 0; p.includedUsed = 0; p.billedShare = p.commonShare;
+            p.addedNeed = 0;
         }
+        List<Lease> struck = List.copyOf(coalesce(out));
+        // REV-RES4 5: each pool's receipts are the sum of its own leases' bills, exactly as the households are billed them
+        // (billFor) and as a load checks them (validate()), so Real Estate and the common account share what was billed.
+        Map<Integer, Double> billed = billedByPool(struck);
+        for (PoolState p : next.values()) p.receipts = billed.getOrDefault(p.recipe, 0.0);
         this.pools.clear();
         this.pools.putAll(next);
-        this.leases = List.copyOf(coalesce(out));
+        this.leases = struck;
         this.unservedByCell = unserved;
         this.noSupply = noSupply; this.fullPool = fullPool; this.pricedOut = pricedOut;
-        this.noHome = 0; this.outside = 0; this.newCarParking = 0;
+        this.noHome = 0; this.outside = 0; this.newCarParking = 0; this.newCarWeight = 0;
         this.month = month;                                                // 7.
+    }
+
+    /** Each pool's bills, summed over the leases in their order: the one sum allocate(), redenominate() and validate() strike. */
+    private static Map<Integer, Double> billedByPool(List<Lease> leases) {
+        Map<Integer, Double> sum = new HashMap<>();
+        for (Lease l : leases) sum.merge(l.home().recipe(), l.bill(), Double::sum);
+        return sum;
     }
 
     private static List<Lease> coalesce(List<Lease> in) {
@@ -482,6 +502,16 @@ public final class Parking {
             p.ask = target > 0 ? Retail.stickyPrice(p.ask, target, expectedMonthly, 1.0 / RealEstate.LEASE_MONTHS)
                     : Math.max(0, p.ask * (1 - 1.0 / RealEstate.LEASE_MONTHS));
         }
+        // REV-RES4 3: the next car's quote at the asks just struck, so next month's buyer weighs the fee the allocation will bill.
+        if (newCarWeight > 0) newCarParking = newCarQuote();
+    }
+
+    /** The ask the next car would pay: each pool's added need at its ask (a pool with nothing to let asks nothing), over the weight. */
+    private double newCarQuote() {
+        if (!(newCarWeight > 0)) return 0;
+        double weighted = 0;
+        for (PoolState p : pools.values()) if (p.lettable > 0) weighted += p.addedNeed * p.ask;
+        return weighted / newCarWeight;
     }
 
     // ---------------------------------------------------------------- bills, receipts, the common account
@@ -619,7 +649,7 @@ public final class Parking {
         s.leases = new ArrayList<>(leases);
         s.unservedByCell = new TreeMap<>(unservedByCell);
         s.noSupply = noSupply; s.fullPool = fullPool; s.pricedOut = pricedOut;
-        s.noHome = noHome; s.outside = outside; s.newCarParking = newCarParking;
+        s.noHome = noHome; s.outside = outside; s.newCarParking = newCarParking; s.newCarWeight = newCarWeight;
         return s;
     }
 
@@ -634,14 +664,24 @@ public final class Parking {
         if (s.pools != null) for (PoolState p : s.pools) {
             if (p == null || seen.put(p.recipe, p) != null || !finiteQuantities(p.structures, p.supply, p.included,
                     p.privateBays, p.privateUsed, p.includedUsed, p.lettable, p.ask, p.anchor, p.carry, p.demand,
-                    p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered)
+                    p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered, p.addedNeed)
                     || p.commonShare > 1 || !(p.billedShare >= 0) || p.billedShare > 1) throw new IllegalArgumentException("Invalid parking pool in snapshot");
+            // REV-RES4 5: the bays let are the supply less the included rights, as allocate() strikes them (a form Parking has no
+            // capital for lets none and asks nothing).
+            double lettable = Math.max(0, p.supply - p.included), tolerance = Math.max(1e-9, FamilyModel.packingRounding(p.supply));
+            if (Math.abs(p.lettable - lettable) > tolerance && !(p.lettable == 0 && p.anchor == 0))
+                throw new IllegalArgumentException("Parking pool " + p.recipe + ": lettable is not supply less included");
         }
         Map<Integer, Double> leased = new HashMap<>();
         if (s.leases != null) for (Lease l : s.leases) {
             if (l == null || !seen.containsKey(l.home().recipe())) throw new IllegalArgumentException("Parking lease without a pool");
             leased.merge(l.home().recipe(), l.bays(), Double::sum);
         }
+        // REV-RES4 5: a pool's receipts are exactly its leases' bills (allocate() strikes them so), or Real Estate and the common
+        // account would share another sum than the households were billed.
+        Map<Integer, Double> billed = billedByPool(s.leases == null ? List.of() : s.leases);
+        for (PoolState p : seen.values()) if (p.receipts != billed.getOrDefault(p.recipe, 0.0))
+            throw new IllegalArgumentException("Parking pool " + p.recipe + ": receipts are not its leases' bills");
         for (var e : leased.entrySet()) {
             double lettable = seen.get(e.getKey()).lettable;
             if (e.getValue() > lettable + Math.max(1e-9, FamilyModel.packingRounding(lettable)))
@@ -649,7 +689,7 @@ public final class Parking {
         }
         if (s.unservedByCell != null) for (var e : s.unservedByCell.entrySet())
             if (e.getKey() == null || e.getValue() == null || !quantity(e.getValue())) throw new IllegalArgumentException("Invalid unserved parking");
-        if (!finiteQuantities(s.noSupply, s.fullPool, s.pricedOut, s.noHome, s.outside, s.newCarParking))
+        if (!finiteQuantities(s.noSupply, s.fullPool, s.pricedOut, s.noHome, s.outside, s.newCarParking, s.newCarWeight))
             throw new IllegalArgumentException("Invalid parking counters");
     }
 
@@ -664,7 +704,7 @@ public final class Parking {
         unservedByCell = s.unservedByCell == null ? new TreeMap<>() : new TreeMap<>(s.unservedByCell);
         month = s.month;
         noSupply = s.noSupply; fullPool = s.fullPool; pricedOut = s.pricedOut;
-        noHome = s.noHome; outside = s.outside; newCarParking = s.newCarParking;
+        noHome = s.noHome; outside = s.outside; newCarParking = s.newCarParking; newCarWeight = s.newCarWeight;
     }
 
     public void reset() {
@@ -673,7 +713,7 @@ public final class Parking {
         lastNeeds = List.of();
         unservedByCell = new TreeMap<>();
         month = Integer.MIN_VALUE;
-        noSupply = 0; fullPool = 0; pricedOut = 0; noHome = 0; outside = 0; newCarParking = 0;
+        noSupply = 0; fullPool = 0; pricedOut = 0; noHome = 0; outside = 0; newCarParking = 0; newCarWeight = 0;
     }
 
     /** A redenomination: every money figure moves by the scale and no quantity does. */
@@ -686,6 +726,9 @@ public final class Parking {
         List<Lease> next = new ArrayList<>();
         for (Lease l : leases) next.add(new Lease(l.cell(), l.home(), l.optional(), l.extra(), l.bill() * scale));
         leases = List.copyOf(next);
+        // REV-RES4 5: the receipts stay the sum of the scaled bills, the figure a load checks them against.
+        Map<Integer, Double> billed = billedByPool(leases);
+        for (PoolState p : pools.values()) p.receipts = billed.getOrDefault(p.recipe, 0.0);
         newCarParking *= scale;
     }
 
@@ -743,16 +786,18 @@ public final class Parking {
         allocate(stock, capitals, carryPer, needs, carry(leases, route), game.getMonth());
         lastNeeds = List.copyOf(needs);
 
-        double weighted = 0, weight = 0;
+        // REV-RES4 3: the next car's need is kept by pool (addedNeed) and priced at the asks in newCarQuote(), so reprice() can
+        // refresh the quote at the asks it strikes, without reallocating.
+        double weight = 0;
         for (int i = 0; i < needs.size(); i++) {
             double[] a = added.get(i);
             PoolState p = pools.get(needs.get(i).home().recipe());
-            double ask = p == null || !(p.lettable > 0) ? 0 : p.ask;
             double w = a[0] * (1 - a[1]);
-            weighted += w * ((1 - a[4]) * addedCarNeed(a[2], a[1], a[3]) + a[4]) * ask;
             weight += w;
+            if (p != null) p.addedNeed += w * ((1 - a[4]) * addedCarNeed(a[2], a[1], a[3]) + a[4]);
         }
-        newCarParking = weight > 0 ? weighted / weight : 0;
+        newCarWeight = weight;
+        newCarParking = newCarQuote();
         double homeless = 0, away = 0;
         for (Household h : balance.cells()) {
             if (h instanceof OwnerHousehold || h instanceof OrphanHousehold || h instanceof PrisonerHousehold) away += h.totalCars();
