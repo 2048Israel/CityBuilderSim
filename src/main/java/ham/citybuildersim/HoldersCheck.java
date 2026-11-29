@@ -2412,8 +2412,10 @@ public class HoldersCheck {
         assertTrue("fixture: ...and the two books of the households' paper still agree", booksAgree(city) && booksAgree(twin));
         // BPM1: the desk takes the face at its cost, so the book's figure rises by the face less what the bank paid (Debt.sell()),
         // not by the households' own discount: theirs leaves with their face.
-        closeRel("the book's figure for the bank rose by exactly the face the desk bought less what it paid: its own, at cost (BPM1)",
-                bookRose, sold - raised, 1e-9);
+        // ...to the face's rounding: at a ratio of one the two are both rounding (-2.8e-15 against -1.1e-14 on the first run), which a
+        // relative reading cannot pass.
+        close("the book's figure for the bank rose by exactly the face the desk bought less what it paid: its own, at cost (BPM1)",
+                bookRose, sold - raised, 1e-9 * Math.max(1, sold));
         closeRel("...and the households' own discount per face of what they keep did not move",
                 perFace(line, Debt.Holder.HOUSEHOLDS), hhPerFace, 1e-12);
 
