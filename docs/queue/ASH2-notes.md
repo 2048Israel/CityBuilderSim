@@ -447,10 +447,36 @@ Holston-Laubach-Williams estimates). That is queued as ASH2-N (the ship file's Q
 `docs/queue/ASH2-N.md`), not built here. ASH2-H, the medium-term aim on the headline, is not queued: the gap it would
 close is -0.04.
 
+## The ensemble on 0.9.225 merged (label ASH2-6, on ff494d898: main's RES4 merged)
+
+RES4 shipped as 0.9.225 (main 023c5f865) while ASH2 waited for the box, and it moves the trace (parking pools and
+bills), so ASH2, the second to ship, reran the ensemble (contract 5). The merge took the generated indexes from main
+and regenerated them; the sources merged clean. On the merged head here, RateRuleCheck, ParkingCheck and
+HousingMarketCheck pass. 80 of 80 runs on the gate box (queued 33 minutes behind ASH4-A's), scored here against
+`docs/ensemble/0.9.225.md`, RES4's baseline. Its baseline replaces ASH2-5's as `docs/ensemble/ASH2.md`, and the ship
+file's changelog takes its figures. **Batch verdict PASS, hard 10 of 10.** 21 of 26 criteria passed (one retired).
+
+- **M1**, months the money audit failed: 0 in every policy.
+- **F1**: ZERO_HOT 1 of 16, "the window lent beyond eligible collateral after haircuts", the same as the baseline's
+  1 of 16 (WM1's case). 0 of 16 in the other four.
+- **AUTO2 A1 goes FAIL to PASS:** 2.76% [2.36% to 3.18%], 13 of 16 in the band, against RES4's 2.99% [2.22% to
+  3.34%], 9 of 16. ASH2-5, on 0.9.224, had 2.83%.
+- **ZERO_HOT H2 goes FAIL to PASS:** -1.97% against the twin, 16 of 16 below, against +1.19%.
+- **SHOCK K2 PASS, as main:** 2.84% [0.68% to 5.64%], -0.26% over its twin, against 2.39% and -0.06%.
+- **HIGH R2 and AUTO2 A2 FAIL, as main does:** R2 is +0.31 points against +0.43. A2's longest spell over 10% is 23
+  months [12 to 37], against 12.
+- **HIGH T2 goes PASS to FAIL, the smaller-twin class the orchestrator called for ASH2-5:** HIGH ends at 71,440,
+  against 75% of 114,255. It stands at 83.14% of its AUTO2 twin at its end, against 77.66% in RES4's own runs (the
+  same script on the box) and 83.03% in ASH2-5. AUTO2 itself passes T2 at 6,772,330 against 7,360,622 (92%).
+- **SHOCK T2 FAILs, as main does:** 170,916 against 75% of 245,108. It stands at 95.79% of its twin, against RES4's
+  98.70%.
+- **Bank failures stay over main's, BPM1's class, by about the same share as in ASH2-5:** AUTO2 102 against 84
+  (ASH2-5: 70 against 57), ZERO_SLACK 71 against 60, SHOCK 64 against 54, HIGH 57 against 53, ZERO_HOT 24 against 22.
+
 ## The ensemble on the mended head (label ASH2-5, on 8ccd64cc0)
 
 80 of 80 runs on the gate box in 30.6 minutes, scored here against `docs/ensemble/0.9.224.md`. Its baseline is
-committed as `docs/ensemble/ASH2.md` in place of ASH2-3's. **Batch verdict PASS, hard 10 of 10.** 22 of 26 criteria
+committed as `docs/ensemble/ASH2.md` in place of ASH2-3's (and since replaced by ASH2-6's). **Batch verdict PASS, hard 10 of 10.** 22 of 26 criteria
 passed (one retired). ASH2-4, on 29e4fb82e's form, was stopped at 58 of 80 when REV-ASH2's P1 moved the trace, and is
 not scored.
 
