@@ -263,6 +263,40 @@ bank at its native traded price", is red: in this m270 city the bank has no trad
 offer. Every assertion of the section after it passes. That is a fixture finding its condition in a played
 city, HT1-H's class, so it passes by name there (the known-reds row).
 
+## The ensemble (label ASH2, on 56110aaac: bba8e586b merged with main's 27da0c63a)
+
+80 of 80 runs on the gate box, scored here against `docs/ensemble/0.9.222.md` (PW9-G's), its baseline committed as
+`docs/ensemble/ASH2.md`. **Batch verdict PASS**: the hard criteria 10 of 10 (M1, no month's money audit failed under
+any policy; F1, no run with a LongPlaytest finding, 0 of 16 under each, as the baseline), 22 of 25 criteria passed (one
+vacuous, one retired). Four verdicts changed, all info rows, a stop for none (`docs/contract.md` 4); two went to FAIL:
+
+- **AUTO2 A1**, inflation from month 240 to the end, a year: 2.95% [2.30% to 3.63%] against 2.83% [1.86% to 3.59%],
+  9 of 16 seeds in the 1%-3% band against the 12 asked: PASS to FAIL. The median is inside the band; seven seeds are
+  over 3%, five of them by about 0.3 points or less. The excess is after the young city: inflation in months 240-600 is
+  3.39% against 4.09%, lower, and the mean reading from month 240 3.05% against 2.90%. The rule is not looser: its mean
+  rate from month 240 is 5.66% against 4.93%, and it sits at 0% in 1.18% of those months against 21.13%. What runs
+  longer is a burst: the longest spell of inflation over 10% (A2, a FAIL before and now) is 19 months [12 to 43]
+  against 13 [5 to 21]. That is the batch's design, both halves of it: a rule closing half its gap in nine months
+  meets a burst later than one moving the dial at once, and a rule reading the core lets the headline, which A1
+  reads and food is about a quarter of, run where food takes it. Which half carries how much, these runs cannot say.
+- **HIGH T2**, the final population: 58,922 [8,696 to 130,925] against 75% of the baseline's 81,021 (60,766), 72.7%:
+  PASS to FAIL. The 15% dial costs the city what it did: HIGH over its AUTO2 twin in the same month is 83.97%
+  [68.89% to 106.91%] against the baseline's own 82.27% [66.35% to 113.09%]. What shrank is the twin. AUTO2's
+  population at HIGH's last month is 68,903 (median, read from these runs) against about 98,500 implied by the
+  baseline's two medians (81,021 / 82.27%; its runs are not on the laptop). The young city grows slower under the
+  smoothed rule: from month 240 to HIGH's end the dial is at 0% in no month of any seed (its mean, the median seed's, 5.85%), where the
+  old rule, moving at once, fell to the floor on a month's dip (finding 4) in about a fifth of months from month 240.
+  SHOCK's T2 moves the same way and still passes (123,094 against 159,928, 77%; over its twin 98.62%), and AUTO2's
+  own final population is 6,364,526 against 7,771,988 (82%, PASS).
+- ZERO_HOT H2, the autopilot back after 0%: 0.00% [-3.53% to 6.72%] against -0.10%: FAIL to VACUOUS (no burst to
+  stop; the numbers alone would pass).
+- HIGH R2, unemployment minus the twin: +0.59 points [-0.18 to 2.87] against +0.41: FAIL to PASS. The 15% dial
+  bites harder against a twin whose rule moves slowly: R1, its inflation minus the twin's, -3.06% against -2.13%.
+
+Bank failures, an info row, rose: AUTO2 108 in 15 of 16 runs against 58 in 14, HIGH 62 against 42, SHOCK 64 against
+47; ZERO_HOT fell, 18 against 31. Time per run (median): AUTO2 405.6 s, ZERO_SLACK 361.8, ZERO_HOT 25.6, SHOCK 92.3,
+HIGH 64.5; 251.4 minutes in all.
+
 ## For the manual
 
 - **The central bank's rule smooths.** Handed the dial, the rule moves it in quarter points toward the rate it
