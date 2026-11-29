@@ -252,18 +252,26 @@ public final class FollowBench {
         add(out, "a re-enacted Space, Left, Right and F11 are dropped, and the clock, its speed and the window's full screen do not change",
                 space == Verdict.DROP_CLOCK_KEY && left == Verdict.DROP_CLOCK_KEY && right == Verdict.DROP_CLOCK_KEY && f11 == Verdict.DROP_WINDOW_KEY
                         && ui.speedIndex == speed && ui.clockRunning == running && ui.replayStage().isFullScreen() == full);
+        // (UX2) Esc on a page is the frame's - it folds the sheet onto the map - so it is kept and is no menu key; Esc opens the game menu from the
+        // map alone, and the two checks after this one stand the window there (they stood on the People page, where it now folds).
+        boolean frameTakes = !ui.escapeOpensMenu();
+        Verdict folds = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), before);
+        add(out, "Esc on a page is the frame's: it is kept, and folds the page onto the map",
+                frameTakes && folds == Verdict.KEEP && ham.citybuildersim.ui.Frame.GROUND.equals(ui.currentScreen));
+        layout(ui);
+        String onMap = ui.currentScreen;
         boolean opens = ui.escapeOpensMenu();
-        Verdict esc = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), before);
-        Verdict p = re.play(key(ms += 10, true, KeyCode.P, "p"), before);
+        Verdict esc = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
+        Verdict p = re.play(key(ms += 10, true, KeyCode.P, "p"), onMap);
         add(out, "Esc and P are dropped while they would open the game menu, and the screen does not change",
-                opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && before.equals(ui.currentScreen));
+                opens && esc == Verdict.DROP_MENU_KEY && p == Verdict.DROP_MENU_KEY && onMap.equals(ui.currentScreen));
 
         // Esc that closes the inbox's list is kept and reaches the game's own handler.
         ui.inboxOpen = true;
         boolean opensThen = ui.escapeOpensMenu();
-        Verdict closing = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), before);
+        Verdict closing = re.play(key(ms += 10, true, KeyCode.ESCAPE, null), onMap);
         add(out, "Esc with the inbox's list down is kept and reaches the game's key handler, which puts the list away",
-                !opensThen && closing == Verdict.KEEP && !ui.inboxOpen && before.equals(ui.currentScreen));
+                !opensThen && closing == Verdict.KEEP && !ui.inboxOpen && onMap.equals(ui.currentScreen));
         ui.inboxOpen = false;
 
         // The probes: a pane with enter and exit handlers, a button, a scroll pane and a text field, over the window.

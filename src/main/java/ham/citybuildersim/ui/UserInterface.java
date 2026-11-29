@@ -189,6 +189,8 @@ public class UserInterface extends Application {
     private MiniMap miniMap;
     /** The middle of the window, with the City overview's drawer and the construction panel (both since 0.7.24), the inbox's list and the toasts on top of it. */
     private StackPane stagePane;
+    /** The frame (UX2): the map as the stage's ground, the page over it in the panel or the wide sheet, the path line, the zoom (Frame). */
+    Frame frame;
     /** The inbox's list, dropped down at the stage's top right while it is open (its envelope is the header's since 0.7.21). */
     VBox inboxCorner;
     /** The toasts, stacked at the stage's bottom right (0.7.20); see TOASTS. */
@@ -788,7 +790,11 @@ public class UserInterface extends Application {
            ===================================================================== */
         this.stagePane = new StackPane();
         this.stagePane.setStyle("-fx-background-color: " + STAGE + ";");
-        this.stagePane.getChildren().add(menuScroller);
+        // THE MAP IS THE GROUND (UX2; Frame): the land office's map at the bottom of the stage, the map dimmed under the
+        // wide sheet, the sheet - the path line over the page's scroller - and the zoom in the map's gutter; the overlays
+        // below go over all of it, as they went over the page.
+        this.frame = new Frame(this, menuScroller);
+        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom);
 
         /*
          * THE DRAWER AND THE PANEL, over the stage (0.7.24): the City overview
@@ -1043,6 +1049,29 @@ public class UserInterface extends Application {
                 return;
             }
 
+            /*
+             * ...THEN THE FRAME'S (UX2; Frame.escape()): the wide sheet folds, the panel steps up a level and at its
+             * top closes onto the map, the land office's map head goes back to the office. On the map alone it is the
+             * menu's, as it always was.
+             */
+            if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE && frame != null && frame.escape()) {
+                hideTooltips();
+                e.consume();
+                return;
+            }
+
+            /*
+             * 1 TO 9 AND 0 PRESS THE FIRST TEN RAIL BUTTONS (UX2), in the city and not while typing - except 0 while
+             * the land office's map head is up, where it is still the map's Fit (MapView).
+             */
+            if (!typing && frame != null && cityOpen && !isGameMenu(currentScreen) && !e.isShortcutDown() && !e.isAltDown()
+                    && !((e.getCode() == javafx.scene.input.KeyCode.DIGIT0 || e.getCode() == javafx.scene.input.KeyCode.NUMPAD0)
+                        && panKeys != null && panKeys.landTools())
+                    && frame.railKey(e.getCode())) {
+                e.consume();
+                return;
+            }
+
             if (e.getCode() == javafx.scene.input.KeyCode.ESCAPE
                     || (!typing && e.getCode() == javafx.scene.input.KeyCode.P)) {
                 // A tooltip still up would hang over the menu.
@@ -1243,6 +1272,8 @@ public class UserInterface extends Application {
      * held or settled, since the page is not replaced.
      */
     private void clearMenu(String screen, Runnable again, boolean keepPage) {
+        // The level of the path on show files its scroll before anything moves, so its crumb comes back to it (UX2; Frame).
+        if (frame != null) frame.leaving();
         // See receiptPulse: an animation on a node that is about to be thrown
         // away keeps running forever otherwise.
         if (receiptPulse != null) {
@@ -3980,7 +4011,9 @@ public class UserInterface extends Application {
          */
         stage.setTitle(game.getCityName() + " - " + GameVersion.title());
         replayRetitle();        // (TR1) "Replay - ..." while a replay is on
-        buildScreen.showBuildMenu();
+        // THE CITY OPENS ON ITS MAP (UX2): the ground, no page over it; the rail opens one.
+        if (frame != null) frame.showGround();
+        else buildScreen.showBuildMenu();
     }
 
     /**
@@ -5285,6 +5318,8 @@ public class UserInterface extends Application {
         boolean open = prefs != null && prefs.isConstructionOpen();
         showIf(constructionPanel, inCity && open);
         refreshConstructionTab(inCity, open);
+        // ...and the frame for the screen on show (UX2): the sheet as the panel, wide, or away, and the map under it.
+        if (frame != null) frame.place();
     }
 
     /** Whether a node is this one or inside it. */
@@ -6001,7 +6036,7 @@ public class UserInterface extends Application {
         for (Tab tab : tabs()) {
             final Tab t = tab;
             above.add(Kept.scope(t.key(), () -> railButton(t.svg(), t.label(), t.name(), areaOf(t.key()),
-                    t.key().equals(active), () -> goHome(t))));
+                    t.key().equals(active), () -> railPress(t.key()))));
         }
 
         // Menu sits apart from the destinations because it is not one - it
@@ -6916,6 +6951,11 @@ public class UserInterface extends Application {
     /** ...set, or cleared with null. */
     void panKeysTo(MapView map) { panKeys = map; }
 
+    /** The land office's map with its own head on the ground (the map over the window until UX2), or null: what a replay moves and Follow opens and closes. */
+    private MapView landMap() {
+        return panKeys != null && panKeys.landTools() ? panKeys : null;
+    }
+
     /**
      * Lays the chart's pane over the whole window. `leave` is the screen's
      * own way back, which Esc calls with true - come back and redraw the
@@ -7206,7 +7246,8 @@ public class UserInterface extends Application {
      * so with the map up it says yes: a dropped Esc that only closed a card costs the ghost one key.
      */
     boolean escapeOpensMenu() {
-        return quitDialog == null && chartFull == null && !((inboxOpen || drawerOpen) && !isGameMenu(currentScreen));
+        return quitDialog == null && chartFull == null && !((inboxOpen || drawerOpen) && !isGameMenu(currentScreen))
+                && (frame == null || !frame.escapeTakes());      // (UX2) the frame's Esc comes first
     }
 
     /** Whether P (not typing) would open the game menu now: it does whenever no dialog is up, and it leaves the full chart on the way. */
@@ -7241,7 +7282,7 @@ public class UserInterface extends Application {
 
     /** Whether a load in a replay leaves alone the land office's map that is over the window: its view is the next shot's start. */
     private boolean replayKeepsMap() {
-        return replayOn() && panKeys != null;
+        return replayOn() && landMap() != null;
     }
 
     /** The land office's map redrawn from the copy's new map (a quick step swapped it). */
@@ -7251,7 +7292,8 @@ public class UserInterface extends Application {
 
     /** The expanded map's view for the input log, or null (MapView.replayView()). */
     double[] expandedMapView() {
-        return panKeys == null ? null : panKeys.replayView();
+        MapView m = landMap();
+        return m == null ? null : m.replayView();
     }
 
     /** The replay's camera (MapView.replayCamera()), or null when no replay is on. */
@@ -7261,38 +7303,44 @@ public class UserInterface extends Application {
 
     /** The expanded map's view as a camera view (month 0), or null when it is not over the window (MapView.cameraView()). */
     CameraPath.View expandedMapCameraView() {
-        return panKeys == null ? null : panKeys.cameraView();
+        MapView m = landMap();
+        return m == null ? null : m.cameraView();
     }
 
     /** ...and the widest view the camera flies out to (MapView.cameraWhole()). */
     CameraPath.View expandedMapWhole() {
-        return panKeys == null ? null : panKeys.cameraWhole();
+        MapView m = landMap();
+        return m == null ? null : m.cameraWhole();
     }
 
     /** The expanded map's frames asked for (the camera has a move to make). */
     void replayWake() {
-        if (panKeys != null) panKeys.replayChanged();
+        MapView m = landMap();
+        if (m != null) m.replayChanged();
     }
 
     /** A cancelled camera move releases its store now, even when Ready has stopped the map's frames (CM1b). */
     void replayCancelMove(ReplayCamera camera) {
-        if (panKeys != null) panKeys.cancelMove(camera);
+        MapView m = landMap();
+        if (m != null) m.cancelMove(camera);
     }
 
     /** The land office's map over the window on the city, as Expand opens it (the replay's M key). */
     void replayOpenMap() { openMapOn(null); }
 
     /** Whether the land office's map is over the window (TR2: Follow opens, closes and moves it as the log says). */
-    boolean replayMapOpen() { return panKeys != null; }
+    boolean replayMapOpen() { return landMap() != null; }
 
     /** The expanded map closed, the office drawn again, as Esc does it; nothing when it is not over the window. */
     void replayCloseMap() {
-        if (panKeys != null) panKeys.collapse(true);
+        MapView m = landMap();
+        if (m != null) m.collapse(true);
     }
 
     /** A logged view put on the expanded map, as the camera puts a view (MapView.replayShowView()); nothing when the map is not over the window or is on the other kind of ground. */
     void replaySetMapView(CameraPath.View view) {
-        if (panKeys != null) panKeys.replayShowView(view);
+        MapView m = landMap();
+        if (m != null) m.replayShowView(view);
     }
 
     /** The rail tab a screen belongs to ("land", "bank"...), or "" for a screen that is on no tab (the game menus, the funding pages...). */
@@ -7318,6 +7366,19 @@ public class UserInterface extends Application {
         List<String> keys = new ArrayList<>();
         for (Tab t : tabs()) keys.add(t.key());
         return keys;
+    }
+
+    /**
+     * A rail button pressed (UX2): its page again closes onto the map; any other opens it, the land office's map head
+     * put away first. The walk's pressRail() below opens without the toggle.
+     */
+    void railPress(String key) {
+        if (frame != null && frame.closes(key)) {
+            frame.showGround();
+            return;
+        }
+        if (frame != null) frame.leaveMapTools();
+        pressRail(key);
     }
 
     /** The rail button with this key pressed, as the player's click does (goHome); false for a key the rail has not (UX1). */
@@ -7458,7 +7519,10 @@ public class UserInterface extends Application {
             if (!keepChrome) liftChartPane(true);
         }
         // The expanded map keeps its own chrome in the kept form too: its canvas is then the size the player's clicks were made on.
-        if (panKeys != null) panKeys.setCinematic(on && !keepChrome);
+        // ...and the map on the ground, plain or with the land office's head (UX2).
+        MapView m = game == null ? null : landScreen.mapView();
+        if (m != null && m.grounded()) m.setCinematic(on && !keepChrome);
+        if (frame != null) frame.cinematic(on && !keepChrome);
     }
 
     /** A pane laid under the header while cinematic mode is on (showChartFullScreen()) starts at the window's top. */
