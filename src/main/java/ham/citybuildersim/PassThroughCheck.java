@@ -55,8 +55,9 @@ import ham.citybuildersim.sectors.Retail;
  *      asserted, for the index holds rent and land, which the goods' rate does
  *      not set. The groceries component's share at 12 months is positive and
  *      under the share the goods' rate itself has reached - on a shelf the
- *      imported cost sets, caused: both twins' goods' D$ and D$ set at DEAR
- *      times the saved city's, so the shop's cost-plus floor stands over its
+ *      imported cost sets, caused: both twins' goods' D$ and D$ set where the
+ *      imported basket at the shops' mark-up costs DEAR times the opening
+ *      price (ASH4), so the shop's cost-plus floor stands over its
  *      opening price and the clearing price under the floor (see the section
  *      for the shelf's rule, traced); and since PT2 the shops' hand-over
  *      caused too: Small Grocery Stores stood in both twins until the shops
@@ -171,8 +172,16 @@ public class PassThroughCheck {
     /** How far, in logs, section 2 sets the saved city's goods' D$ from its D$ at the end of the run: the gap sections 3, 5 and 6 need (more than APART), made and not found. */
     static final double GAP_MADE = .05;
 
-    /** The multiple of the saved city's goods' D$ at which section 3's twins are struck and pinned: dear enough that the shop's cost-plus floor stands over its opening price and the clearing price under the floor (the section asserts both); 4 since ASH3, where at 2 the city's own producers sold the shops their basket under the opening price for nine months (the shelf's rule below). */
-    static final double DEAR = 4;
+    /**
+     * How far over the shelf's opening price section 3's twins put the imported basket at RETAIL_MARKUP when they are struck and pinned (ASH4):
+     * dear enough that the shop's cost-plus floor stands over its opening price and the clearing price under the floor (the section asserts
+     * both). Until ASH4 the pin was twice the saved city's goods' D$, a multiple of wherever the path left the D$: on 0.9.221 that put the
+     * floor 1.10-1.24 times the opening price, and on ASH4's path, the D$ ending at 0.33 against 0.44, the imported basket at the mark-up
+     * stood under the opening price, so the floor was the opening price in 9 of the 12 months. Struck from the basket, DEAR puts the floor
+     * 1.28-1.43 times the opening price on 0.9.221 (2.39 times the saved city's goods' D$) and 1.24-1.36 on ASH4 (2.72 times): under DEAR
+     * until the January solve, for the shops buy part of the basket at home, under the import price (Retail.endOfMonth()'s blend).
+     */
+    static final double DEAR = 1.4;
 
     /** How much over the households' need section 3's shops can hand over, at the operating rate they ran at when the twins were struck, once the fixture's Small Grocery Stores stand (PT2): the year's turn took 7-9% off Retail's rate on OE1's path and on 0.9.181's, so half again is room for it. */
     static final double HAND_OVER_MARGIN = 1.5;
@@ -422,10 +431,21 @@ public class PassThroughCheck {
         assertTrue("fixture: the D$ and the goods' D$ are apart when the pin comes (the D$ is "
                 + String.format("%.1f%%", 100 * Math.log(steady.getForeignAccounts().getRate() / saved)) + " from it): pinning at the struck rate removes a real gap",
                 Math.abs(Math.log(steady.getForeignAccounts().getRate() / saved)) > APART);
-        // THE GAP MADE, NOT INHERITED, AND DEAR (see the shelf's rule below): both twins' goods' D$ set at DEAR times the saved city's, and
-        // the D$ pinned at it; then, once the shops are stocked at it (PT2, below), the weak twin's D$ pinned STEP weaker. No gap is pending
-        // between the goods' D$ and the steady twin's D$.
-        double base = DEAR * saved;
+        // THE GAP MADE, NOT INHERITED, AND DEAR (see the shelf's rule below): both twins' goods' D$ set where the basket the world sells,
+        // at RETAIL_MARKUP, costs DEAR times the shelf's opening price, and the D$ pinned at it; then, once the shops are stocked at it (PT2,
+        // below), the weak twin's D$ pinned STEP weaker. No gap is pending between the goods' D$ and the steady twin's D$. ASH4: the pin is
+        // struck from the basket, not as a multiple of the saved city's goods' D$ (DEAR's note). The saved city's imports were last struck at
+        // its markets' rate over the world's price level (section 2: the markets' rate is the struck rate times the level), and an import's
+        // price, freight and all, is the world's times the markets' rate (GoodsMarket.netImportPrice()); the shelf's cost blends it with what
+        // the shops buy at home, so the floor stands a little under DEAR over the opening price (DEAR's note, measured).
+        Retail shopAtLoad = steady.getSectors().retail();
+        double importStruckAt = steady.getMarkets().getExchangeRate() / steady.getWorldEconomy().getPriceLevel();
+        double markedUp = Retail.RETAIL_MARKUP * shopAtLoad.getImportPrice() / shopAtLoad.getOpeningSellPrice();
+        double base = DEAR / markedUp * importStruckAt;
+        out.printf("   the pin: the imported basket at RETAIL_MARKUP is %.4f of the opening price at the goods' D$ %.4f the saved city struck it at;"
+                + " struck at %.4f (%.2f times the saved city's goods' D$) it is DEAR, %.2f%n", markedUp, importStruckAt, base, base / saved, DEAR);
+        assertTrue("fixture: the pin is struck from the saved city's imported basket, a real price over a real opening price", markedUp > 0
+                && Double.isFinite(markedUp) && base > 0 && Double.isFinite(base));
         for (Game twin : new Game[] {steady, weak}) {
             twin.getEconomyManager().setStruckRate(base);
             twin.getForeignAccounts().pinRate(base);
@@ -482,6 +502,7 @@ public class PassThroughCheck {
                         && Math.abs(weak.getForeignAccounts().getRate() / steady.getForeignAccounts().getRate() - STEP) < 1e-12);
         Retail steadyShop = steady.getSectors().retail(), weakShop = weak.getSectors().retail();
         int costMonths = 0, handOverMonths = 0;
+        double floorOverLeast = Double.POSITIVE_INFINITY, floorOverMost = 0;
 
         double worstGoods = 0, worstMarkets = 0;
         double[] share = new double[37], goods = new double[37], component12 = new double[PriceIndex.COMPONENTS];
@@ -495,6 +516,11 @@ public class PassThroughCheck {
                     Math.abs(Math.log(weak.getMarkets().getExchangeRate() / steady.getMarkets().getExchangeRate()) - expected));
             share[n] = Math.log(weak.getPriceIndex().getIndex() / steady.getPriceIndex().getIndex()) / Math.log(STEP);
             if (n <= 12 && costSets(steadyShop) && costSets(weakShop)) costMonths++;
+            for (Retail shop : new Retail[] {steadyShop, weakShop}) {
+                if (n > 12) break;
+                floorOverLeast = Math.min(floorOverLeast, shop.getFloorPrice() / shop.getOpeningSellPrice());
+                floorOverMost = Math.max(floorOverMost, shop.getFloorPrice() / shop.getOpeningSellPrice());
+            }
             if (n <= 12 && handsOverTheNeed(steadyShop) && handsOverTheNeed(weakShop)) handOverMonths++;
             if (n == 12) {
                 for (int c = 0; c < PriceIndex.COMPONENTS; c++) {
@@ -533,22 +559,17 @@ public class PassThroughCheck {
          * two twins by whatever parts their households and shops. Played so (the saved city's goods' D$ left where its strike put it, as this
          * section did until FS10), the weak twin's shelf had passed 42.7% of the step at 12 months against the goods' own 28.7%, its floor
          * 18.3%: the clearing price moved, not the cost. Nothing in the shelf reads rent, land or wages; only the goods' prices.
-         * The law is the floor's, and it is caused: twins struck and pinned at DEAR times the saved city's goods' D$, so the imported basket's
-         * cost times RETAIL_MARKUP stands over the opening price, and the shops stood and stocked to hand over what the households need
-         * (PT2, above), so the clearing price falls under the floor (the fixture counts both, over the twelve months, and asserts them). Withdrawn - DEAR 1 - the shelf sits at its clearing price and the cost does not set it.
-         *
-         * DEAR 4 SINCE ASH3 (2026-11-29). The cost is the month's purchases (Retail.endOfMonth()): each good at the blend of what the shops
-         * bought locally and imported, and a good they bought none of at its local price. The shops buy at home where home is cheaper, and a
-         * shelf stocked past the hand-over buys little. On main's path DEAR 2 was 1.21 the saved city's D$ (its goods' D$ 0.604) and the floor
-         * stood over the opening price from the first month. On ASH3's the saved city's goods' D$ is 0.486, a fifth stronger, so DEAR 2 is 0.97:
-         * the city's own producers sold the shops their basket at a cost times RETAIL_MARKUP under the opening price, and the floor was the
-         * opening price for nine months (3 of 12). At DEAR 3 it stood at 1.37-1.48 times the opening price but fell back to it in the eleventh,
-         * when that month's purchases costed the basket under it (11 of 12). At DEAR 4 it stands at 1.69-1.80 in every month, in both twins.
+         * The law is the floor's, and it is caused: twins struck and pinned where the imported basket at RETAIL_MARKUP costs DEAR times the
+         * opening price (ASH4; twice the saved city's goods' D$ until then), so the imported basket's cost times RETAIL_MARKUP stands over the
+         * opening price, and the shops stood and stocked to hand over what the households need (PT2, above), so the clearing price falls under
+         * the floor (the fixture counts both, over the twelve months, and asserts them). Withdrawn - the twins left at the saved city's own
+         * goods' D$ - the shelf sits at its clearing price and the cost does not set it.
          */
         assertTrue("fixture: the shops hand over at least the households' need in both twins in each of the 12 months, the shelf too ("
                 + handOverMonths + " of 12)", handOverMonths == 12);
         assertTrue("fixture: the imported cost sets the shelf in both twins in each of the 12 months: the floor over the opening price and the"
-                + " clearing price not over the floor (" + costMonths + " of 12)", costMonths == 12);
+                + " clearing price not over the floor (" + costMonths + " of 12; the floor " + String.format("%.2f-%.2f", floorOverLeast, floorOverMost)
+                + " times the opening price)", costMonths == 12);
         assertTrue("the groceries component's pass-through is positive at 12 months: a weaker D$ raised the shelf's price (" + String.format("%.1f%%", 100 * component12[PriceIndex.GROCERIES])
                 + " of the step)", component12[PriceIndex.GROCERIES] > 0);
         assertTrue("...and under the goods' own share at 12 months: the shelf follows the goods' D$ with a lag of its own, not ahead of it ("

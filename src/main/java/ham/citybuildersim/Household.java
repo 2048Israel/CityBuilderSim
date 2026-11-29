@@ -603,6 +603,16 @@ public abstract class Household {
     double banked;
     double want;
     double planned;
+    /**
+     * The month's outgoings, per household: its recurring bills (bills()) and its everyday spending - the basket and what
+     * income adds to it, without the wealth term `want` carries for the grocer (a want the shops cannot fill: AND THE
+     * FORTUNE ALSO ASKS FOR WATCHES), capped by what it can spend after the bills. Struck by plan(); what
+     * HouseholdBalance.cushion() keeps three months of. WHY (ASH4): the cushion read `planned`, whose wealth term grows
+     * with the fortune, so a rich household's cushion grew with what it held - three months of a grocery bill nobody pays
+     * - and a city's take-off waited on it (REV-ASH4's third look); and the basket alone left out the rent, so a family
+     * with no income kept three months of groceries and a bond could take next month's rent (its fourth look).
+     */
+    double everyday;
     double rate;
     double subsistence;
 
@@ -847,6 +857,12 @@ public abstract class Household {
     public boolean isLockedOut(){ return shutOut > 0; }
     public double disposable()  { return disposable; }
     public double afterFixed()  { return afterFixed; }
+    /**
+     * The month's recurring bills, per household: what settle() (or restrike()) took off its take-home before anything
+     * was spent - the rent, the fees, the card's interest and the minimum paid on it, the student loan's interest and
+     * instalment. The cushion keeps three months of them (everyday).
+     */
+    public double bills()       { return Math.max(0, disposable - afterFixed); }
     public double interest()    { return interest; }
     public double drawn()       { return drawn; }
     public double unfunded()    { return unfunded; }
@@ -1319,6 +1335,7 @@ public abstract class Household {
                 + abroad * Math.max(0, localPerUsd) + paper * Math.max(0, paperRatio)
                 + planningRoom();
         planned = Math.min(want, spendable);
+        everyday = bills() + Math.min(subsistence + spendFactor * fromIncome, spendable);
         /*
          * ...AND WHAT IT TAKES TO THE GROCER (0.7.43): the baskets it eats and
          * the money it could put to them - everything the plan can fund, and
@@ -1499,7 +1516,7 @@ public abstract class Household {
     void clearWorking() {
         minimumPaid = emergencyBill = cardWrittenOff = minimumDue = depositIncome = 0;
         disposable = 0; afterFixed = 0; interest = 0; drawn = 0; unfunded = 0;
-        borrowed = 0; repaid = 0; banked = 0; want = 0; planned = 0; rate = 0;
+        borrowed = 0; repaid = 0; banked = 0; want = 0; planned = 0; everyday = 0; rate = 0;
         subsistence = 0; bankrupt = 0; seizedSavings = 0; dividends = 0; sold = 0; carsSold = 0;
         luxuryWant = 0; mealWant = 0; spendable = 0; careSkipped = 0;
         paperSold = 0; paperIncome = 0;
@@ -1564,7 +1581,7 @@ public abstract class Household {
         disposable *= scale;  afterFixed *= scale;  interest *= scale;
         drawn *= scale;  unfunded *= scale;  borrowed *= scale;  repaid *= scale;  seizedSavings *= scale;
         accountFee *= scale;  loanFee *= scale;
-        banked *= scale;  want *= scale;  planned *= scale;  subsistence *= scale;
+        banked *= scale;  want *= scale;  planned *= scale;  everyday *= scale;  subsistence *= scale;
         // Money, so it belongs on this line the day it is written. See the
         // note on investmentIncome above.
         luxuryWant *= scale;  mealWant *= scale;

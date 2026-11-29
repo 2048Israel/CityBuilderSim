@@ -3615,7 +3615,7 @@ public class HouseholdBalance {
          * signing a finance agreement this month either.
          */
         if (c.isEmpty() || !c.canInvest() || c.shutOut >= 1 || c.isGoingShort()) return 0;
-        double spare = (c.savings - SHARE_CUSHION_MONTHS * Math.max(0, c.disposable)) * c.households;
+        double spare = (c.savings - spendingCushion(c)) * c.households;
         if (spare <= 0) return 0;
         /*
          * THE ROOM IS MEASURED TO THE CEILING, which is what makes a tram
@@ -3743,7 +3743,7 @@ public class HouseholdBalance {
              */
             double bill = got * price;
             double inHand = Math.max(0,
-                    c.savings - SHARE_CUSHION_MONTHS * Math.max(0, c.disposable));
+                    c.savings - spendingCushion(c));
             double cash = Math.min(bill, inHand);
             double lent = bill - cash;
             c.savings = Math.max(0, c.savings - cash);
@@ -4115,7 +4115,7 @@ public class HouseholdBalance {
     private double luxuryBudgetOf(Household c) {
         if (c.isEmpty() || !c.canInvest() || c.shutOut >= 1 || c.isGoingShort()) return 0;
         if (!(c.luxuryWant > 0)) return 0;
-        double spare = (c.savings - SHARE_CUSHION_MONTHS * Math.max(0, c.disposable)) * c.households;
+        double spare = (c.savings - spendingCushion(c)) * c.households;
         if (spare <= 0) return 0;
         return Math.min(c.luxuryWant * c.households, spare);
     }
@@ -4222,7 +4222,7 @@ public class HouseholdBalance {
     private double mealBudgetOf(Household c) {
         if (c.isEmpty() || !c.canInvest() || c.shutOut >= 1 || c.isGoingShort()) return 0;
         if (!(c.mealWant > 0)) return 0;
-        double spare = (c.savings - SHARE_CUSHION_MONTHS * Math.max(0, c.disposable)) * c.households;
+        double spare = (c.savings - spendingCushion(c)) * c.households;
         if (spare <= 0) return 0;
         return Math.min(c.mealWant * c.households, spare);
     }
@@ -4698,7 +4698,7 @@ public class HouseholdBalance {
             double freeShare = debtFreeShare(c);
             boolean eligible = freeShare > 0 && !c.isGoingShort();
 
-            double cushion = SHARE_CUSHION_MONTHS * Math.max(0, c.disposable);
+            double cushion = cushion(c);
             double spare = c.savings - cushion;
             double target = eligible && spare + held > 0 ? (spare + held) * targetShare * freeShare : 0;
             double gap = target - held;
@@ -4875,7 +4875,7 @@ public class HouseholdBalance {
     }
 
     private double spareFor(Household c) {
-        return Math.max(0, c.savings - SHARE_CUSHION_MONTHS * Math.max(0, c.disposable)) * debtFreeShare(c);
+        return Math.max(0, c.savings - cushion(c)) * debtFreeShare(c);
     }
 
     /** What every eligible household could put into paper: savings past the cushion, in total. */
@@ -5716,8 +5716,57 @@ public class HouseholdBalance {
        buy more because they have more past the cushion.
        ===================================================================== */
 
-    /** Months of take-home a household keeps in the bank before it buys a share. */
+    /** Months of take-home, or of the month's outgoings where they are more (cushion()), a household keeps in the bank before it buys a share; months of take-home its spending budgets leave there (spendingCushion()). */
     public static final double SHARE_CUSHION_MONTHS = 3;
+
+    /**
+     * The cushion itself, per household: SHARE_CUSHION_MONTHS of the larger of its take-home and its month's outgoings
+     * (Household.everyday: its recurring bills, then the basket and what income adds to it, the wealth term apart). Every path that
+     * decides how savings are held reads this one: a share, the city's paper and a business's bonds, money sent abroad,
+     * an offering, and the shares sold to refill it (Exchange). What a household spends - a car, the meals, the
+     * luxuries - reads spendingCushion(), take-home's.
+     *
+     * WHY (ASH4, Jerus's Ashbourne finding 5): it was take-home alone, and take-home is wages, a pension or a benefit
+     * (splitIncome), so a family that lives on its dividends - the owner families, whose earning weight is nothing -
+     * had a cushion of nothing, and its whole balance counted as spare. In Ashbourne (slot 2, months 193-196) six
+     * owner families held 70% of the households' deposits, and one 30-year city bond took 91% of the deposits in
+     * three months. A transaction balance pays the months ahead's outgoings, so when a household spends more than it
+     * takes home, its cushion is sized on what it spends; a saver's is what it always was.
+     *
+     * AND NOT ON WHAT IT HOLDS (REV-ASH4's third look): the first mend read `planned`, and `planned` carries the grocer's
+     * wealth term (a want the shops refuse: Household.plan()), so a fortune's cushion grew with the fortune - a buffer of
+     * three months of a bill nobody pays. Over the 80-run ensemble a city's climb from 3,000 people to 10,000 took a
+     * median 21 months longer, outside three null draws (+4.5, -10.5, +6.5). A buffer stock is months of expenses (the
+     * Fed's SHED: "three months of expenses"; Carroll, QJE 1997): it moves with what a household spends, never with
+     * what it holds.
+     *
+     * AND THE RENT FIRST (its fourth look): the basket alone left out the bills settle() takes before anything is spent,
+     * so a family with no take-home and no investment income kept three months of groceries, a bond could take next
+     * month's rent, and a higher rent could lower the reserve. Expenses are the rent and the bills before they are food
+     * (SHED's "expenses"; an emergency fund's essentials: housing and utilities, then food): the cushion is never less
+     * than three months of Household.bills().
+     *
+     * AND ONLY HOW SAVINGS ARE HELD (the orchestrator's call on its ensemble, 2026-11-28): spendingCushion().
+     */
+    public static double cushion(Household c) {
+        return SHARE_CUSHION_MONTHS * Math.max(0, Math.max(c.disposable, c.everyday));
+    }
+
+    /**
+     * The cushion a household's spending leaves in the bank, per household: SHARE_CUSHION_MONTHS of its take-home, the
+     * rule cushion() had before ASH4, unchanged. A car (its want and the part of its bill paid in cash), the luxuries
+     * and the meals are bought out of savings past this one.
+     *
+     * WHY (ASH4, the orchestrator's call on its ensemble, 2026-11-28, by check reality): these budgets read cushion(),
+     * so the rent held back a family's meals, watches and cars, and the city spent less. Over the 80-run ensemble the
+     * climb to 10,000 people took a median 24 months longer than main's, outside three null draws (+4.5, -10.5, +6.5);
+     * the default city stood at 611k people at month 2,400 against main's 4.27M, with 16 banks failed against 2. A
+     * precautionary buffer decides how savings are held - deposits against paper and shares - not the grocery bill: a
+     * household that keeps three months of its expenses in the bank instead of in a bond spends what it spent before.
+     */
+    public static double spendingCushion(Household c) {
+        return SHARE_CUSHION_MONTHS * Math.max(0, c.disposable);
+    }
 
     /** The share of what is past the cushion it puts into one offering. */
     public static final double SHARE_OF_EXCESS = .30;
@@ -5776,7 +5825,7 @@ public class HouseholdBalance {
         if (c.isEmpty() || !c.canInvest() || debtFreeShare(c) <= 0 || c.isGoingShort()) return 0;
         // The owner line takes no offering (BO1): its stakes dilute.
         if (!c.tradesShares()) return 0;
-        double cushion = SHARE_CUSHION_MONTHS * Math.max(0, c.disposable);
+        double cushion = cushion(c);
         double excess = c.savings - cushion;
         if (excess <= 0) return 0;
         return excess * SHARE_OF_EXCESS * c.households * debtFreeShare(c);
@@ -6171,7 +6220,9 @@ public class HouseholdBalance {
     /** The tagged units and limited claims, appended after the basis checkpoint. */
     public static final int CELL_SLOTS_BEFORE_CARDS = CELL_SLOTS_BEFORE_SECURED_TAX + 2 * Equity.COMPANIES.length;
     /** Four card stocks, ten settled figures and two pending departure positions (HC1). */
-    public static final int CELL_SLOTS = CELL_SLOTS_BEFORE_CARDS + 16;
+    public static final int CELL_SLOTS_BEFORE_EVERYDAY = CELL_SLOTS_BEFORE_CARDS + 16;
+    /** The plan's everyday spending, the cushion's measure of spending (ASH4); an older save reads it as nothing until the month plans. */
+    public static final int CELL_SLOTS = CELL_SLOTS_BEFORE_EVERYDAY + 1;
 
     /** The name of every cell, in the order toCellSaveArray() writes them. */
     public double totalEmergencyBills() {
@@ -6251,6 +6302,7 @@ public class HouseholdBalance {
             out[i++] = c.studentRepaid; out[i++] = c.studentInterest;
             out[i++] = c.rate;
             out[i++] = c.bankruptcyLeaving; out[i++] = c.bankruptcyCash;
+            out[i++] = c.everyday;
         }
         out[i++] = plannedSpend;
         out[i++] = hungryPeople;
@@ -6313,11 +6365,12 @@ public class HouseholdBalance {
         final int wasBeforeBasis   = wasBeforeAfterFixed + 1;
         final int wasBeforeSecured = wasBeforeBasis + savedShares + 2;
         final int wasBeforeCards   = wasBeforeSecured + 2 * savedShares;
-        final int wasFull          = wasBeforeCards + 16;
+        final int wasBeforeEveryday = wasBeforeCards + 16;
+        final int wasFull          = wasBeforeEveryday + 1;
 
         int slots = (saved.length - 3) / keys.length;
         if (saved.length != keys.length * slots + 3
-                || (slots != wasFull && slots != wasBeforeCards && slots != wasBeforeSecured && slots != wasBeforeBasis && slots != wasBeforeAfterFixed
+                || (slots != wasFull && slots != wasBeforeEveryday && slots != wasBeforeCards && slots != wasBeforeSecured && slots != wasBeforeBasis && slots != wasBeforeAfterFixed
                     && slots != wasBeforeMeans && slots != wasBeforeGroceries
                     && slots != wasBeforeBonds && slots != wasBeforePaper
                     && slots != wasBeforeCare && slots != wasBeforeMeals
@@ -6426,7 +6479,7 @@ public class HouseholdBalance {
                 for (int k = 0; k < savedShares; k++) { double value = saved[i++]; if (shareSlot[k] >= 0) c.taxShares[shareSlot[k]] = value; }
                 for (int k = 0; k < savedShares; k++) { double value = saved[i++]; if (shareSlot[k] >= 0) c.taxClaim[shareSlot[k]] = value; }
             }
-            if (slots >= wasFull) {
+            if (slots >= wasBeforeEveryday) {
                 c.revolving = saved[i++]; c.lateDebt = saved[i++]; c.lateShare = saved[i++]; c.shutOut = saved[i++];
                 c.minimumPaid = saved[i++]; c.emergencyBill = saved[i++]; c.cardWrittenOff = saved[i++];
                 c.disposable = saved[i++]; c.bankrupt = saved[i++];
@@ -6436,6 +6489,7 @@ public class HouseholdBalance {
                 c.rate = saved[i++];
                 c.bankruptcyLeaving = saved[i++]; c.bankruptcyCash = saved[i++];
             }
+            c.everyday = slots >= wasFull ? saved[i++] : 0;
         }
         plannedSpend = saved[i++];
         hungryPeople = saved[i++];

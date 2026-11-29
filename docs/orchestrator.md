@@ -15,6 +15,19 @@ instruction (OL1, 2026-11-08). On waking, reconcile mail, launcher records,
 origin/main, `sh tools/day.sh`, queue and kept runs before dispatch; failed
 sessions may already have shipped. Never duplicate a live worker or erase mends.
 
+**Never delete bus mail; read it by id** (desk chat, 2026-11-29, Jerus: "Yes,
+look into it"). No `rm`, `mv` or wildcard in any mailbox, ever: take each mail
+with `cbs-bus read <id>` (it prints the mail and moves it to `cur`) or
+`cbs-bus done <id>`. The inbox waiter only waits: it lists `new/` and exits
+when a file there is not a memwatch notice, and it is re-armed only after each
+file has been read by id, so a mail landing between the read and the next wait
+stays in `new/` and wakes it. WHY: from 11-27 the waiter's cleanup,
+`rm -f .../orchestrator/new/*`, ran 224 times and took unread mail with it:
+UX1's brief eleven seconds after it landed, the UI lane's order, and a gate's
+own result (ASH3 resent it). Since that night the bus keeps a copy of every
+mail sent in the sender's `bus\<from>\sent\` (MemWatch fa48059), so a mail
+lost on the far side can be found and sent again.
+
 **The nightly**, `sh tools/nightly.sh` on main's tip (4,000 months, the nightly
 tier, hard timing; GT1, GR1), starts by itself: the laptop's task "CBS nightly"
 at 02:30 (its line in GB2's notes) runs it on `nightly due`, once a night and
