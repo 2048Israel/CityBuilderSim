@@ -1,4 +1,4 @@
-# CurrencyRegimeCheck.java - 2,569 lines · 79 methods · 16 constants · harnesses
+# CurrencyRegimeCheck.java - 2,577 lines · 79 methods · 16 constants · harnesses
 
 `ham/citybuildersim/CurrencyRegimeCheck.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >   5. THE DOUBT TAKES THE HOT MONEY HOME. A bare CapitalFlows: setDoubt(h)
 > ... (104 more lines in the source)
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (211), [Game](Game.md) (60), [DebtManager](DebtManager.md) (38), [CapitalFlows](CapitalFlows.md) (30), [MoneyAudit](MoneyAudit.md) (14), [Expectations](Expectations.md) (13), [ExchangeRateCheck](ExchangeRateCheck.md) (13), [CurrencyCheck](CurrencyCheck.md) (11), [Founding](Founding.md) (10), [CentralBank](CentralBank.md) (8), [ForeignCheck](ForeignCheck.md) (7), [YieldCurve](YieldCurve.md) (5), [PriceIndex](PriceIndex.md) (4), [PriceLevel](PriceLevel.md) (3), [Nations](Nations.md) (2), [DataSave](DataSave.md) (2), [GameFiles](GameFiles.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [InterestAbroadCheck](InterestAbroadCheck.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (211), [Game](Game.md) (60), [DebtManager](DebtManager.md) (41), [CapitalFlows](CapitalFlows.md) (30), [MoneyAudit](MoneyAudit.md) (14), [Expectations](Expectations.md) (13), [ExchangeRateCheck](ExchangeRateCheck.md) (13), [CurrencyCheck](CurrencyCheck.md) (11), [Founding](Founding.md) (10), [CentralBank](CentralBank.md) (8), [ForeignCheck](ForeignCheck.md) (7), [YieldCurve](YieldCurve.md) (5), [PriceIndex](PriceIndex.md) (4), [PriceLevel](PriceLevel.md) (3), [Nations](Nations.md) (2), [DataSave](DataSave.md) (2), [GameFiles](GameFiles.md) (1), [TreasuryJournal](TreasuryJournal.md) (1), [InterestAbroadCheck](InterestAbroadCheck.md) (1)
 
 **Used by (6):** [GoldStandardCheck](GoldStandardCheck.md), [InterventionCheck](InterventionCheck.md), [PegAnchorCheck](PegAnchorCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
@@ -80,17 +80,17 @@
 | 994 | 5. the doubt takes the hot money home |
 | 1132 | 6. a band's edges hold and its inside is free |
 | 1244 | 7. under a peg the dial is the US's rate plus the spread; the aim |
-| 1373 | 8. the currency aim holds a band, counted over 1,000 seeded years |
-| 1417 | 9. the toggle's two payers each pay exactly what the edge bought |
-| 1614 | 10. saved and loaded mid-peg |
-| 1754 | 11. a real run, counted |
-| 1822 | 12. the hot money's month crosses a save (FX8) |
-| 1895 | 13. leaving a peg takes its doubt with it (FX8) |
-| 1958 | 14. a peg pays the pressure, not the month's balance (XR5) |
-| 2067 | 15. a band's edges pay the pressure (XR5) |
-| 2144 | 16. the overshoot both ways (XR5) |
-| 2221 | 17. the tied path prices the curve (XR5) |
-| 2335 | 18. a thin vault's months are what the hold does (XR5) |
+| 1381 | 8. the currency aim holds a band, counted over 1,000 seeded years |
+| 1425 | 9. the toggle's two payers each pay exactly what the edge bought |
+| 1622 | 10. saved and loaded mid-peg |
+| 1762 | 11. a real run, counted |
+| 1830 | 12. the hot money's month crosses a save (FX8) |
+| 1903 | 13. leaving a peg takes its doubt with it (FX8) |
+| 1966 | 14. a peg pays the pressure, not the month's balance (XR5) |
+| 2075 | 15. a band's edges pay the pressure (XR5) |
+| 2152 | 16. the overshoot both ways (XR5) |
+| 2229 | 17. the tied path prices the curve (XR5) |
+| 2343 | 18. a thin vault's months are what the hold does (XR5) |
 
 ## Constants
 
@@ -110,8 +110,8 @@
 | 655 | `CurrencyRegimeCheck.BILL_MARGIN` | `10` | The factor over section 9's own floor (100 x PriceLevel.FACTOR of local money) that the bill its gap is sized for stands at. |
 | 1124 | `CurrencyRegimeCheck.SLOT_DOUBT_LIFETIME` | `15, SLOT_ARRIVED = 16, SLOT_DEPARTED = 17, SLOT_DOUBT_DEPARTED = 18, SAVE_SLO...` | Where CapitalFlows.toSaveArray() puts the doubt's lifetime (XR2) and the month's three flows (FX8), and how long the array is (XR4 appended slots 19 to 23 after them, FB3 the peaks; the model's own count). |
 | 1247 | `CurrencyRegimeCheck.PRICE_RISE` | `.06` | The year of prices section 7 puts the index on: rising 6%, a few points over the 2% target, so the inflation rule's dial is not the neutral one. |
-| 1420 | `CurrencyRegimeCheck.EDGE_BILL` | `"The band's or the peg's dollars"` | The label the treasury's journal gives the edge's bill (Game.settleTheEdge()). |
-| 1828 | `CurrencyRegimeCheck.TWIN_SLOT` | `3` | The scratch slot section 12's twin is saved to, a month before the save month, to read the save month's target ahead (slot 2 is the save the section is about). |
+| 1428 | `CurrencyRegimeCheck.EDGE_BILL` | `"The band's or the peg's dollars"` | The label the treasury's journal gives the edge's bill (Game.settleTheEdge()). |
+| 1836 | `CurrencyRegimeCheck.TWIN_SLOT` | `3` | The scratch slot section 12's twin is saved to, a month before the save month, to read the save month's target ahead (slot 2 is the save the section is about). |
 
 ## Fields (state)
 
@@ -121,13 +121,13 @@
 | 180 | `static PrintStream out` |  |
 | 181 | `static PrintStream quiet` |  |
 | 271 | `double rateBefore, vaultBefore, faded, annual, balance, deal, free` |  |
-| 1825 | `static Game doubtCitySaved` | Section 12's city, kept for section 13: saved to slot 2 of its own scratch folder in the month the hot money left on doubt, then played on. |
+| 1833 | `static Game doubtCitySaved` | Section 12's city, kept for section 13: saved to slot 2 of its own scratch folder in the month the hot money left on doubt, then played on. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 177 | 2393 | **type** `public class CurrencyRegimeCheck` | Proves the D$'s four regimes - Float, Lean against falls (the default), Band and Peg to the US$ - hold the currency where they say and cost what they should (XR2, 2026-10-22; XR5, 2026-11-06): Lean is exactly the floa... |
+| 177 | 2401 | **type** `public class CurrencyRegimeCheck` | Proves the D$'s four regimes - Float, Lean against falls (the default), Band and Peg to the US$ - hold the currency where they say and cost what they should (XR2, 2026-10-22; XR5, 2026-11-06): Lean is exactly the floa... |
 | 183 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 188 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 199 | 9 | `static void same(String label, double actual, double expected)` | Equal to the bit. |
@@ -210,97 +210,97 @@
 | 1144 | 3 | `static double bandSaleAt(double vaultUsd, double width)` | The dollars the band's hold needs to sell in its first deficit month at this vault, from the harness's sums (Held): what it would sell, whether it then sold or gave way. |
 | 1148 | 95 | `static void aBandsEdgesHold()` |  |
 
-### 7. under a peg the dial is the US's rate plus the spread; the aim (lines 1244-1372)
+### 7. under a peg the dial is the US's rate plus the spread; the aim (lines 1244-1380)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1250 | 4 | `static double dialAfter(Game g)` | Plays a month and returns the dial it set: nothing else moves the policy rate in a month. |
 | 1256 | 6 | `static void pegWithGap(Game g, double logGap)` | Puts the city on a peg a share of the D$'s shadow under it, so the gap the aim reads is not nothing. |
 | 1264 | 6 | `static void bandWithGap(Game g, double logGap)` | The same for a band, centred a share under the shadow. |
-| 1271 | 101 | `static void underAPegTheDialIsTheUSes()` |  |
+| 1271 | 109 | `static void underAPegTheDialIsTheUSes()` |  |
 
-### 8. the currency aim holds a band, counted over 1,000 seeded years (lines 1373-1416)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1381 | 20 | `static double[] bandYears(boolean aimed)` | 12,000 months of a band narrower than the market's swing, the real rate gap fed each month from a stand-in dial: the neutral dial, or the one the currency aim sets (DebtManager.currencyRate(), the model's own). |
-| 1402 | 14 | `static void theCurrencyAimHoldsABand()` |  |
-
-### 9. the toggle's two payers each pay exactly what the edge bought (lines 1417-1613)
+### 8. the currency aim holds a band, counted over 1,000 seeded years (lines 1381-1424)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1427 | 10 | `static Game pressedTown(String label, ForeignAccounts.EdgePayer payer)` | CAUSED (FS10), where surplusTown() searched trial towns over SURPLUS_DEPOTS for a first month at the peg that owed the edge's bill: a pegged town of PEG_DEPOTS depots with the large spread, its peg struck ABOVE its sh... |
-| 1439 | 5 | `static double billPaid(Game g)` | What the treasury paid for the edge's dollars last month, from its journal (0 when the journal has no such line). |
-| 1445 | 137 | `static void theTwoPayers()` |  |
-| 1584 | 10 | `static double payerEquityGap(Game cb, Game tr, double purchaseGap)` | The payer's equity effect, after independently measured non-payment differences between the played cities. |
-| 1596 | 3 | `static double kept(CentralBank cb)` | The central bank keeps nothing, as FX8 states it: equity less the vault, plus what it paid in new money for the vault's dollars, less the remittance due plus the loss carried. |
-| 1601 | 4 | `static boolean keepsSomething(CentralBank cb)` | A miss, as LongPlaytest counts one: past a cent and past a billionth of M0. |
-| 1607 | 6 | `static void tallyKept(int[] tally, Game...cities)` | One more month held to the identity in each of these cities: tally[0] counts the city-months, tally[1] the misses. |
+| 1389 | 20 | `static double[] bandYears(boolean aimed)` | 12,000 months of a band narrower than the market's swing, the real rate gap fed each month from a stand-in dial: the neutral dial, or the one the currency aim sets (DebtManager.currencyRate(), the model's own). |
+| 1410 | 14 | `static void theCurrencyAimHoldsABand()` |  |
 
-### 10. saved and loaded mid-peg (lines 1614-1753)
+### 9. the toggle's two payers each pay exactly what the edge bought (lines 1425-1621)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1617 | 7 | `static double[] regimeFields(ForeignAccounts fx)` | The regime's state as the getters say it: every figure XR2 added to the currency, and XR5's hold, as one row. |
-| 1625 | 128 | `static void savedMidPeg()` |  |
+| 1435 | 10 | `static Game pressedTown(String label, ForeignAccounts.EdgePayer payer)` | CAUSED (FS10), where surplusTown() searched trial towns over SURPLUS_DEPOTS for a first month at the peg that owed the edge's bill: a pegged town of PEG_DEPOTS depots with the large spread, its peg struck ABOVE its sh... |
+| 1447 | 5 | `static double billPaid(Game g)` | What the treasury paid for the edge's dollars last month, from its journal (0 when the journal has no such line). |
+| 1453 | 137 | `static void theTwoPayers()` |  |
+| 1592 | 10 | `static double payerEquityGap(Game cb, Game tr, double purchaseGap)` | The payer's equity effect, after independently measured non-payment differences between the played cities. |
+| 1604 | 3 | `static double kept(CentralBank cb)` | The central bank keeps nothing, as FX8 states it: equity less the vault, plus what it paid in new money for the vault's dollars, less the remittance due plus the loss carried. |
+| 1609 | 4 | `static boolean keepsSomething(CentralBank cb)` | A miss, as LongPlaytest counts one: past a cent and past a billionth of M0. |
+| 1615 | 6 | `static void tallyKept(int[] tally, Game...cities)` | One more month held to the identity in each of these cities: tally[0] counts the city-months, tally[1] the misses. |
 
-### 11. a real run, counted (lines 1754-1821)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1756 | 65 | `static void aRealRun()` |  |
-
-### 12. the hot money's month crosses a save (FX8) (lines 1822-1894)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1830 | 64 | `static void theHotMoneysMonthCrossesASave()` |  |
-
-### 13. leaving a peg takes its doubt with it (FX8) (lines 1895-1957)
+### 10. saved and loaded mid-peg (lines 1622-1761)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1897 | 60 | `static void leavingAPegTakesItsDoubt()` |  |
+| 1625 | 7 | `static double[] regimeFields(ForeignAccounts fx)` | The regime's state as the getters say it: every figure XR2 added to the currency, and XR5's hold, as one row. |
+| 1633 | 128 | `static void savedMidPeg()` |  |
 
-### 14. a peg pays the pressure, not the month's balance (XR5) (lines 1958-2066)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1960 | 106 | `static void aPegPaysThePressure()` |  |
-
-### 15. a band's edges pay the pressure (XR5) (lines 2067-2143)
+### 11. a real run, counted (lines 1762-1829)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2069 | 74 | `static void aBandsEdgesPayThePressure()` |  |
+| 1764 | 65 | `static void aRealRun()` |  |
 
-### 16. the overshoot both ways (XR5) (lines 2144-2220)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2147 | 6 | `static void fallMonth(ForeignAccounts fx, int m)` | A month of balanced trade and a parity falling away by 60% over 30 months and staying there: the shadow far under the peg, where the chance of a break is BREAK_BASE a month. |
-| 2154 | 66 | `static void theOvershootBothWays()` |  |
-
-### 17. the tied path prices the curve (XR5) (lines 2221-2334)
+### 12. the hot money's month crosses a save (FX8) (lines 1830-1902)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2224 | 8 | `static DebtManager tiedManager(boolean[] tie, double world)` | A bare debt manager on a dial and a world rate, struck on inflation well off its target, its tie read from this switch (null: never handed one). |
-| 2234 | 9 | `static int pathsApart(DebtManager a, DebtManager b)` | How many of the manager's paths and rates differ from another's by a bit: the curve's expected dial 600 months out, the floater's path, the long yields, the rule and where it settles. |
-| 2244 | 84 | `static void theTiedPathPricesTheCurve()` |  |
-| 2330 | 4 | `static boolean tiedIn(Game city, DebtManager dm, ForeignAccounts.Regime regime)` | Whether the city's debt manager is tied with the city in this regime. |
+| 1838 | 64 | `static void theHotMoneysMonthCrossesASave()` |  |
 
-### 18. a thin vault's months are what the hold does (XR5) (lines 2335-2569)
+### 13. leaving a peg takes its doubt with it (FX8) (lines 1903-1965)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2342 | 5 | `static ForeignAccounts steadyGap(double gap, double vaultUsd)` | A bare currency pegged at its rate with its shadow a steady gap (a log) over the peg, on balanced trade and a quiet market: the parity is set once, before the first reprice, so the trend opens on it and stays (a level... |
-| 2349 | 3 | `static double firstMonthUsd(ForeignAccounts fx, double gap)` | The first month's cost of holding a steady gap, in dollars, from the model's own constants and getters: interventionLocalFor(gap, a year's GDP) over the rate. |
-| 2354 | 3 | `static double eachMonthUsd(ForeignAccounts fx, double gap)` | ...and each month after it: what the support's fading takes, (1 - 0.5^(1 / INTERVENTION_HALF_LIFE)) of the gap. |
-| 2358 | 114 | `static void aThinVaultsMonthsAreWhatTheHoldDoes()` |  |
-| 2474 | 38 | `static void aDeepRepegsPurchaseIsBounded()` | XR7/XR8: force the exponential inverse, rather than wait for a player to choose a deep repeg. |
-| 2514 | 13 | `static Game supportedTown(String label)` | A real player-chosen peg carrying nonzero support and a large unpaid purchase, for save/read checks (XR7). |
-| 2529 | 35 | `static boolean savedHoldSupportChecks()` | The actual DataSave JSON and Game loader must carry support already paid for, and the next bill must only replace its fade. |
-| 2566 | 3 | `static String ordinal(int n)` | 21 as "21st", for a printed line. |
+| 1905 | 60 | `static void leavingAPegTakesItsDoubt()` |  |
+
+### 14. a peg pays the pressure, not the month's balance (XR5) (lines 1966-2074)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1968 | 106 | `static void aPegPaysThePressure()` |  |
+
+### 15. a band's edges pay the pressure (XR5) (lines 2075-2151)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2077 | 74 | `static void aBandsEdgesPayThePressure()` |  |
+
+### 16. the overshoot both ways (XR5) (lines 2152-2228)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2155 | 6 | `static void fallMonth(ForeignAccounts fx, int m)` | A month of balanced trade and a parity falling away by 60% over 30 months and staying there: the shadow far under the peg, where the chance of a break is BREAK_BASE a month. |
+| 2162 | 66 | `static void theOvershootBothWays()` |  |
+
+### 17. the tied path prices the curve (XR5) (lines 2229-2342)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2232 | 8 | `static DebtManager tiedManager(boolean[] tie, double world)` | A bare debt manager on a dial and a world rate, struck on inflation well off its target, its tie read from this switch (null: never handed one). |
+| 2242 | 9 | `static int pathsApart(DebtManager a, DebtManager b)` | How many of the manager's paths and rates differ from another's by a bit: the curve's expected dial 600 months out, the floater's path, the long yields, the rule and where it settles. |
+| 2252 | 84 | `static void theTiedPathPricesTheCurve()` |  |
+| 2338 | 4 | `static boolean tiedIn(Game city, DebtManager dm, ForeignAccounts.Regime regime)` | Whether the city's debt manager is tied with the city in this regime. |
+
+### 18. a thin vault's months are what the hold does (XR5) (lines 2343-2577)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2350 | 5 | `static ForeignAccounts steadyGap(double gap, double vaultUsd)` | A bare currency pegged at its rate with its shadow a steady gap (a log) over the peg, on balanced trade and a quiet market: the parity is set once, before the first reprice, so the trend opens on it and stays (a level... |
+| 2357 | 3 | `static double firstMonthUsd(ForeignAccounts fx, double gap)` | The first month's cost of holding a steady gap, in dollars, from the model's own constants and getters: interventionLocalFor(gap, a year's GDP) over the rate. |
+| 2362 | 3 | `static double eachMonthUsd(ForeignAccounts fx, double gap)` | ...and each month after it: what the support's fading takes, (1 - 0.5^(1 / INTERVENTION_HALF_LIFE)) of the gap. |
+| 2366 | 114 | `static void aThinVaultsMonthsAreWhatTheHoldDoes()` |  |
+| 2482 | 38 | `static void aDeepRepegsPurchaseIsBounded()` | XR7/XR8: force the exponential inverse, rather than wait for a player to choose a deep repeg. |
+| 2522 | 13 | `static Game supportedTown(String label)` | A real player-chosen peg carrying nonzero support and a large unpaid purchase, for save/read checks (XR7). |
+| 2537 | 35 | `static boolean savedHoldSupportChecks()` | The actual DataSave JSON and Game loader must carry support already paid for, and the next bill must only replace its fade. |
+| 2574 | 3 | `static String ordinal(int n)` | 21 as "21st", for a printed line. |
 

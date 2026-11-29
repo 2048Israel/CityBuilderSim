@@ -43,13 +43,19 @@ import java.util.Arrays;
  *      step, and the shadow's gap halving in RULE_HALF_LIFE months.
  *
  *   4. THE HAND-OVER AND THE FIRST RATE. A rule given the dial by the player's hand starts from the dial and does not jump; so does a
- *      newly based index at its first rate; groceries joining a basket based without them, and a rebase, leave the core's level where it
- *      was. THE GAME: a town stood up on scratch is played with the rule on the dial, and a bare DebtManager given the town's own
- *      snapshot of a month gives the town's dial and shadow to the bit; with the hand back on the dial the shadow is the dial.
+ *      newly based index at its first rate; a band's currency aim handed to the mix takes off the term its dial carried and adds today's,
+ *      a gap that moved from 1% to 2% raising the dial by the rise whole (REV-ASH2 P1-2); groceries joining a basket based without them,
+ *      and a rebase, leave the core's level where it was. THE MARKET'S PATH (REV-ASH2, ASH2-A): a market prices the bank's known
+ *      reaction function, so with the rule on the dial the curve's expected path is the rule's own recurrence from its shadow
+ *      (YieldCurve.ruledPath()), held by the path's caches only while the struck shadow stands. THE GAME: a town stood up on scratch is
+ *      played with the rule on the dial, and a bare DebtManager given the town's own snapshot of a month gives the town's dial and shadow
+ *      to the bit, and the town's expected path is the recurrence written out here, to the bit; with the hand back on the dial the shadow
+ *      is the dial.
  *
  *   5. THE SAVE. The shadow and the core come back from a save to the bit and play on as the city they were saved from; a save from
  *      before ASH2 (no shadow, the price index's array without the core's tail) starts the shadow at the dial, reads the headline until
- *      the core has a year of its own, and moves the dial no more than the bound in its first month.
+ *      the core has a year of its own, and moves the dial no more than the bound in its first month - loaded cold, or into a game already
+ *      playing with a shadow of its own, which then plays on as the cold load does, to the bit (REV-ASH2 P1-1).
  *
  *   6. THE MONEY AUDIT is exact to the cent in every month the towns of sections 4 and 5 played.
  *
@@ -588,6 +594,7 @@ public class RateRuleCheck {
     static void sectionFour() {
         section(4, "the hand-over and the first rate: no jump from the player's hand, from a first year of prices, from a join or a rebase; the game does as the rule does");
         theHandOver();
+        theRuledPath();
         theFirstRate();
         theCoreAcrossAJoinAndARebase();
         theTownPlayed();
@@ -626,30 +633,120 @@ public class RateRuleCheck {
         theMixHandedOver();
     }
 
-    /** The currency's term a band's mix adds to the rule's dial, in the hand-over's case: two points, so a term counted twice is far off a half step. */
-    static final double MIX_TERM = .02;
+    /** The currency's term in the dial the band's currency aim leaves, and the term the mix adds the month after: the gap moved, so the term doubled (REV-ASH2 P1-2's case). */
+    static final double OLD_TERM = .01, MIX_TERM = .02;
 
     /**
-     * A band's currency aim handed to the mix (the builder's own finding, ASH2): the dial the currency's aim left carries the gap's term
-     * already, and a rule that started its shadow at that dial added the term again on top, for months. The first month of the mix starts
-     * from the dial less the term, so the dial stays where it stood while the rule's rate is the dial less the term.
+     * A band's currency aim handed to the mix (the builder's own finding, ASH2, and REV-ASH2 P1-2): the dial the currency's aim left
+     * carries the gap's term of its month, and the mix adds the term of its own. A rule that started its shadow at that dial counted the
+     * term twice; one that took today's term off it kept the old one, a rise in the gap damped by the rule's half-life. The shadow the
+     * currency's month leaves is the dial less the term in it (followDial(currencyTermInDial())), so the mix's first month counts today's
+     * term once and whole. The gap moves between the two months: a 1% term then a 2% one.
      */
     static void theMixHandedOver() {
         DebtManager m = new DebtManager();
         m.setInflationTarget(STEADY);
         m.setAutopilot(true);
-        double rate = m.advisedPolicyRate(STEADY), stood = rate + MIX_TERM;
-        m.setPolicyRate(stood);
-        m.followDial();
-        check("fixture: the dial the currency's aim left is the rule's rate and the term, on the grid, and the rule does not hold it",
-                Math.abs(stood / DebtManager.RULE_STEP - Math.rint(stood / DebtManager.RULE_STEP)) < 1e-9 && bits(m.getPolicyRate(), stood) && Double.isNaN(m.heldRuleShadow()),
-                String.format("rate %.5f, the dial %.5f", rate, m.getPolicyRate()));
+        m.setAim(DebtManager.Aim.CURRENCY);
+        double world = m.worldRate();
+        m.setPolicyRate(m.currencyRate(OLD_TERM / DebtManager.CURRENCY_WEIGHT));
+        m.followDial(m.currencyTermInDial());
+        double stood = m.getPolicyRate();
+        near("fixture: the band's currency aim set the dial at the world's rate and a 1% term", stood, world + OLD_TERM, 1e-12);
+        near("...and currencyTermInDial() reads that term out of it", m.currencyTermInDial(), OLD_TERM, 1e-12);
+        near("followDial(currencyTermInDial()) leaves the shadow the dial less the term it carries: the world's rate", m.heldRuleShadow(), world, 1e-12);
+        m.setAim(DebtManager.Aim.MIX);
+        double rate = m.advisedPolicyRate(STEADY), shadow1 = world + DebtManager.RULE_CLOSE * (rate - world);
         double said = m.ruledDial(STEADY, MIX_TERM);
         m.ruleMonth(STEADY, MIX_TERM);
-        check("the first month of the mix leaves the dial where it stood, to a half step: the gap's term counted once",
-                Math.abs(m.getPolicyRate() - stood) <= DebtManager.RULE_STEP / 2 + 1e-12, String.format("the dial %.5f, it stood at %.5f", m.getPolicyRate(), stood));
-        near("...its shadow is the rule's rate, the dial less the term", m.getRuleShadow(), rate, 1e-12);
-        check("...and ruledDial(), read before the month, said that dial to the bit", bits(said, m.getPolicyRate()), String.format("%.12f against %.12f", said, m.getPolicyRate()));
+        near("the mix's first month moves the shadow from the world's rate RULE_CLOSE of the way to the rule's", m.getRuleShadow(), shadow1, 1e-12);
+        check("...and the dial is the step nearest that shadow plus today's 2% term, whole: not the 1% the old dial carried, kept",
+                Math.abs(m.getPolicyRate() - (shadow1 + MIX_TERM)) <= DebtManager.RULE_STEP / 2 + 1e-12,
+                String.format("the dial %.5f, the shadow and the term %.5f", m.getPolicyRate(), shadow1 + MIX_TERM));
+        check("...so the gap's rise from 1% to 2% raised the dial by the rise and the rule's month, to a half step",
+                Math.abs((m.getPolicyRate() - stood) - ((MIX_TERM - OLD_TERM) + DebtManager.RULE_CLOSE * (rate - world))) <= DebtManager.RULE_STEP / 2 + 1e-12,
+                String.format("rose %+.5f from %.5f", m.getPolicyRate() - stood, stood));
+        check("...and ruledDial() said that dial to the bit", bits(said, m.getPolicyRate()), String.format("%.12f against %.12f", said, m.getPolicyRate()));
+    }
+
+    /** The months of the expected path the town's and the bare manager's are compared on: two years, the rule's half-life more than twice. */
+    static final int PATH_MONTHS = 24;
+
+    /** The expected dial t months on, the rule's recurrence written out (REV-ASH2, ASH2-A): the shadow s closes RULE_CLOSE of its gap a month on the rule at the inflation expected, and what stood over it closes at DRIFT_MONTHS. */
+    static double[] recurrence(DebtManager d, double floor, double shadow, double now, double settle) {
+        double[] p = new double[PATH_MONTHS + 1];
+        p[0] = floor;
+        double s = shadow, over = floor - shadow;
+        for (int t = 1; t <= PATH_MONTHS; t++) {
+            double pi = settle + (now - settle) * Math.exp(-(double) t / Expectations.ADAPT_MONTHS);
+            s += DebtManager.RULE_CLOSE * (d.advisedPolicyRate(pi) - s);
+            p[t] = s + over * Math.exp(-(double) t / YieldCurve.DRIFT_MONTHS);
+        }
+        return p;
+    }
+
+    /** The first PATH_MONTHS + 1 months of a path equal the recurrence's, to the bit; the first month apart, or null. */
+    static String apart(double[] path, double[] rec) {
+        for (int t = 0; t <= PATH_MONTHS; t++) if (!bits(path[t], rec[t])) return String.format("month %d: %.12f against %.12f", t, path[t], rec[t]);
+        return null;
+    }
+
+    /** The largest gap between two paths over their first PATH_MONTHS months. */
+    static double widest(double[] a, double[] b) {
+        double w = 0;
+        for (int t = 0; t <= PATH_MONTHS; t++) w = Math.max(w, Math.abs(a[t] - b[t]));
+        return w;
+    }
+
+    /** The curve's path read out month by month (the floor's path, DebtManager.curve()). */
+    static double[] curvePath(DebtManager d) {
+        YieldCurve c = d.curve();
+        double[] p = new double[PATH_MONTHS + 1];
+        for (int t = 0; t <= PATH_MONTHS; t++) p[t] = c.path(t);
+        return p;
+    }
+
+    /** The struck figures the path's part strikes: inflation over the target, so the rule's path moves, expected to settle on it. */
+    static final double STRUCK_NOW = STEADY + .03;
+
+    /**
+     * THE MARKET PRICES THE RULE (REV-ASH2, ASH2-A; Broadbent, Bank of England, 2022: a market prices the bank's known reaction function).
+     * A bare manager on the autopilot is struck with the rule's shadow: its expected path and its curve's are the rule's recurrence from
+     * that shadow, to the bit, and not the DRIFT_MONTHS path of a dial in the player's hand. A held figure (AP5-AP8): struck again with
+     * another shadow and the same pair, both paths are the new shadow's recurrence to the bit, so the caches key on it; struck without one
+     * (a month the rule did not hold the dial), the path is the DRIFT_MONTHS one again.
+     */
+    static void theRuledPath() {
+        DebtManager d = new DebtManager();
+        d.setInflationTarget(STEADY);
+        d.setPolicyRate(HAND_DIAL);
+        d.setAutopilot(true);
+        d.strikeExpectations(STRUCK_NOW, STEADY, STALE_SHADOW);
+        check("fixture: struck with the rule's shadow, on the autopilot, not tied", d.isStruck() && bits(d.getStruckShadow(), STALE_SHADOW) && !d.isTied());
+        double dial = d.getPolicyRate(), floor = d.floorRate();
+        double[] first = d.expectedPolicyPath();
+        check("with the rule's shadow struck, the expected path's first " + PATH_MONTHS + " months are the rule's recurrence from it, to the bit",
+                apart(first, recurrence(d, dial, STALE_SHADOW, STRUCK_NOW, STEADY)) == null, apart(first, recurrence(d, dial, STALE_SHADOW, STRUCK_NOW, STEADY)));
+        check("...and so are the curve's, from the floor", apart(curvePath(d), recurrence(d, floor, STALE_SHADOW, STRUCK_NOW, STEADY)) == null,
+                apart(curvePath(d), recurrence(d, floor, STALE_SHADOW, STRUCK_NOW, STEADY)));
+        double[] drift = YieldCurve.expectedPath(dial, d::advisedPolicyRate, STRUCK_NOW, STEADY);
+        check("fixture (the call can fail): the DRIFT_MONTHS path from the same dial stands more than a step off the rule's in its first months",
+                widest(first, drift) > DebtManager.RULE_STEP, String.format("%.5f apart at most", widest(first, drift)));
+        d.strikeExpectations(STRUCK_NOW, STEADY, ELSEWHERE);
+        double[] again = d.expectedPolicyPath();
+        check("struck again with the same pair and another shadow, the expected path is the new shadow's recurrence to the bit: the cache keys on the shadow",
+                apart(again, recurrence(d, dial, ELSEWHERE, STRUCK_NOW, STEADY)) == null, apart(again, recurrence(d, dial, ELSEWHERE, STRUCK_NOW, STEADY)));
+        check("...and so is the curve's", apart(curvePath(d), recurrence(d, floor, ELSEWHERE, STRUCK_NOW, STEADY)) == null,
+                apart(curvePath(d), recurrence(d, floor, ELSEWHERE, STRUCK_NOW, STEADY)));
+        check("fixture: the two shadows' paths stand apart", widest(first, again) > DebtManager.RULE_STEP, String.format("%.5f apart at most", widest(first, again)));
+        double[] bare = YieldCurve.ruledPath(dial, d::advisedPolicyRate, ELSEWHERE, DebtManager.RULE_CLOSE, STRUCK_NOW, STEADY), held = d.expectedPolicyPath();
+        boolean whole = bare.length == held.length;
+        for (int t = 0; whole && t < bare.length; t++) whole = bits(bare[t], held[t]);
+        check("...and the held path is the bare YieldCurve.ruledPath() at every month of the horizon, to the bit", whole);
+        d.strikeExpectations(STRUCK_NOW, STEADY);
+        double[] hand = d.expectedPolicyPath();
+        check("struck without a shadow (a month the rule did not hold the dial), the expected path is the DRIFT_MONTHS one again, to the bit",
+                apart(hand, drift) == null, apart(hand, drift));
     }
 
     /** A newly based bare index at a faster pace: before its first rate the dial is untouched, and at it the dial moves no more than the bound. */
@@ -758,8 +855,8 @@ public class RateRuleCheck {
         dm.setAutopilot(true);
         check("fixture: handed back to the rule, its shadow is the dial", bits(dm.getRuleShadow(), dm.getPolicyRate()));
 
-        int differ = 0, overBound = 0, dialMoves = 0, shadowApart = 0;
-        String first = null;
+        int differ = 0, overBound = 0, dialMoves = 0, shadowApart = 0, pathOff = 0, driftOff = 0;
+        String first = null, firstPath = null;
         for (int i = 1; i <= RULED_MONTHS; i++) {
             DebtManager d = town.getDebtManager();
             double dial0 = d.getPolicyRate(), shadow0 = d.getRuleShadow(), inflation = px.ruleInflation(), target = d.getInflationTarget();
@@ -783,6 +880,15 @@ public class RateRuleCheck {
             if (Math.abs(d.getPolicyRate() - dial0) > bound) overBound++;
             if (d.getPolicyRate() != dial0) dialMoves++;
             if (Math.abs(d.getRuleShadow() - d.getPolicyRate()) > 1e-6) shadowApart++;
+            // ASH2-A: the market's path is the rule's recurrence from the shadow the month's rule left, struck at the month's top.
+            double[] path = d.expectedPolicyPath();
+            double[] rec = recurrence(d, d.getPolicyRate(), d.getRuleShadow(), d.getStruckInflation(), d.getStruckExpected());
+            String off = bits(d.getStruckShadow(), d.getRuleShadow()) ? apart(path, rec) : "the struck shadow is not the rule's";
+            if (off != null) {
+                pathOff++;
+                if (firstPath == null) firstPath = "month " + town.getMonth() + ": " + off;
+            }
+            if (widest(path, YieldCurve.expectedPath(d.getPolicyRate(), d::advisedPolicyRate, d.getStruckInflation(), d.getStruckExpected())) > 1e-4) driftOff++;
             out.printf("   m%d: core %.3f%%, headline %.3f%%, dial %.4f%%, shadow %.4f%%%n", town.getMonth(), px.coreInflation() * 100, px.inflation() * 100,
                     d.getPolicyRate() * 100, d.getRuleShadow() * 100);
         }
@@ -790,6 +896,10 @@ public class RateRuleCheck {
         check("...and the town's dial moved no more than the bound in any of them", overBound == 0, overBound + " months over");
         check("fixture: the rule was exercised: the dial moved in more than one month, and the shadow stood apart from it in most", dialMoves > 1 && shadowApart > RULED_MONTHS / 2,
                 String.format("the dial moved in %d months, the shadow apart in %d of %d", dialMoves, shadowApart, RULED_MONTHS));
+        check("under the autopilot the town's expected path, every month, is the rule's recurrence from its shadow for the first " + PATH_MONTHS + " months, to the bit (ASH2-A)",
+                pathOff == 0, firstPath);
+        check("fixture (the call can fail): in most of those months the DRIFT_MONTHS path stands apart from it", driftOff > RULED_MONTHS / 2,
+                String.format("%d of %d months apart", driftOff, RULED_MONTHS));
 
         // The hand back on the dial: the shadow is the dial.
         quietly(() -> dm.takeTheDial(dm.getPolicyRate()));
@@ -834,16 +944,31 @@ public class RateRuleCheck {
         endSection(5);
     }
 
-    /** A save made while the rule does not hold the dial carries no shadow, so a reload starts the rule's next month from the dial, as the unbroken game does. */
+    /**
+     * A save made while the rule does not hold the dial carries the shadow that month left, the dial less the currency's term in it, so a
+     * reload's next ruled month starts where the unbroken game's does; one made after a hand-over, before the rule's first month, carries
+     * none, and reads as the dial.
+     */
     static void theFollowedShadowSaved() {
         DebtManager d = new DebtManager();
-        d.setPolicyRate(HAND_DIAL);
+        d.setAutopilot(true);
+        d.setAim(DebtManager.Aim.CURRENCY);
+        d.setPolicyRate(d.currencyRate(OLD_TERM / DebtManager.CURRENCY_WEIGHT));
         d.setRuleShadow(STALE_SHADOW);
-        d.followDial();
+        d.followDial(d.currencyTermInDial());
         DataSave s = new DataSave();
         s.setPolicyRuleShadow(d.heldRuleShadow());
-        check("a save made while the rule does not hold the dial carries no shadow (heldRuleShadow() is NaN, policyRuleShadow null), and the shadow still reads as the dial",
-                Double.isNaN(d.heldRuleShadow()) && s.getPolicyRuleShadow() == null && bits(d.getRuleShadow(), HAND_DIAL));
+        check("a save made while a currency aim holds the dial carries the dial less its term (policyRuleShadow), not a stale shadow",
+                s.getPolicyRuleShadow() != null && bits(s.getPolicyRuleShadow(), d.getPolicyRate() - d.currencyTermInDial()) && !bits(s.getPolicyRuleShadow(), STALE_SHADOW),
+                String.valueOf(s.getPolicyRuleShadow()));
+        DebtManager h = new DebtManager();
+        h.setPolicyRate(HAND_DIAL);
+        h.setRuleShadow(STALE_SHADOW);
+        h.setAutopilot(true);
+        DataSave t = new DataSave();
+        t.setPolicyRuleShadow(h.heldRuleShadow());
+        check("a save made after a hand-over, before the rule's first month, carries no shadow (heldRuleShadow() NaN, policyRuleShadow null), and the shadow reads as the dial",
+                Double.isNaN(h.heldRuleShadow()) && t.getPolicyRuleShadow() == null && bits(h.getRuleShadow(), HAND_DIAL));
     }
 
     /** A fresh Game on the same files loads the slot: the shadow, the dial and the core come back, and a month played on both gives the same again. */
@@ -907,12 +1032,30 @@ public class RateRuleCheck {
                 !p.hasCoreRate() && p.hasRate() && bits(p.ruleInflation(), p.inflation()), String.format("%.12f against %.12f", p.ruleInflation(), p.inflation()));
         check("...and the headline's year is the saved city's, the array's ring intact", bits(p.inflation(), savedHeadline),String.format("%.12f", p.inflation()));
 
+        // REV-ASH2 P1-1: the same save loaded into a game already playing (loadGame() on an initialised game reads the save into the
+        // managers it has, no rebuild), its autopilot on and a shadow of its own.
+        Game warm = new Game(old);
+        quietly(() -> warm.loadGameSave(SLOT));
+        warm.getDebtManager().setRuleShadow(STALE_SHADOW);
+        DebtManager playing = warm.getDebtManager();
+        check("fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial",
+                playing.isAutopilot() && bits(playing.heldRuleShadow(), STALE_SHADOW) && !bits(STALE_SHADOW, playing.getPolicyRate()));
+        quietly(() -> warm.loadGame(SLOT));
+        DebtManager w = warm.getDebtManager();
+        check("fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save", w == playing);
+        check("loaded into it, the save from before ASH2 leaves the shadow the loaded dial, not the one the game held (heldRuleShadow() NaN)",
+                Double.isNaN(w.heldRuleShadow()) && bits(w.getRuleShadow(), w.getPolicyRate()) && bits(w.getPolicyRate(), savedDial),
+                String.format("held %.12f, the dial %.12f", w.heldRuleShadow(), w.getPolicyRate()));
+
         double dial0 = d.getPolicyRate(), shadow0 = d.getRuleShadow(), inflation = p.ruleInflation();
         double bound = DebtManager.RULE_CLOSE * Math.abs(d.advisedPolicyRate(inflation) - shadow0) + DebtManager.RULE_STEP + 1e-12;
         double jump = Math.abs(d.advisedPolicyRate(inflation) - dial0);
         check("fixture (the finding, caused): the old rule would jump this save's dial in its first month by more than twice the bound", jump > 2 * bound, String.format("the jump %.5f, the bound %.5f", jump, bound));
         play(was, reloadedAudit);
         check("its first month moves the dial no more than the bound", Math.abs(d.getPolicyRate() - dial0) <= bound, String.format("moved %+.6f, the bound %.6f", d.getPolicyRate() - dial0, bound));
+        play(warm, reloadedAudit);
+        check("...and the warm load's first month is the cold load's to the bit: the dial and the shadow", bits(w.getPolicyRate(), d.getPolicyRate()) && bits(w.getRuleShadow(), d.getRuleShadow()),
+                String.format("dial %.12f against %.12f, shadow %.12f against %.12f", w.getPolicyRate(), d.getPolicyRate(), w.getRuleShadow(), d.getRuleShadow()));
         check("...the core has begun its year, and the rule still reads the headline's until it has one", !p.hasCoreRate() && bits(p.ruleInflation(), p.inflation()));
     }
 

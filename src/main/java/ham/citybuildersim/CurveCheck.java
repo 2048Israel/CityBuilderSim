@@ -44,6 +44,9 @@ import java.util.function.IntToDoubleFunction;
  *      the dial, and the only gap expected to close is the floor over the
  *      dial - at Standard and at Strict. (FS13: on a city whose inflation and expectation are
  *      SET, the rule reading SHOCK over the target it expects, where Strict and Standard part.)
+ *      ASH2: the rule smooths, so the dial is the rule's month, and the market prices the rule's
+ *      own recurrence from the shadow it struck (REV-ASH2, ASH2-A; YieldCurve.ruledPath()): what
+ *      stands over the shadow closes at DRIFT_MONTHS, the shadow RULE_CLOSE a month on the rule.
  *   6. Every payment on its month: a term loan, a serial, a note and a dollar
  *      term loan are worth the hand sum of their flows at their factors; the
  *      solved yield reprices them flat to the cent; two 20-year loans with
@@ -504,12 +507,15 @@ public class CurveCheck {
         double rule = dm.advisedPolicyRate(dm.getStruckInflation());
         check("at " + at + ": ...and it stands no further from the rule's rate at the struck inflation than it stood, to a half step",
                 Math.abs(rule - dm.getPolicyRate()) <= Math.abs(rule - stood) + DebtManager.RULE_STEP / 2 + 1e-12);
-        double drift = YieldCurve.DRIFT_MONTHS;
-        double ruleThen = dm.advisedPolicyRate(
-                inflationIn(dm.getStruckInflation(), dm.getStruckExpected(), drift));
-        close("at " + at + ": the gap the market expects to close is the floor over the rule's rate at the struck inflation, a DRIFT_MONTHS e-fold of it",
-                dm.expectedDialIn(YieldCurve.DRIFT_MONTHS) - ruleThen,
-                (dm.floorRate() - rule) * Math.exp(-1), 1e-12);
+        // ASH2 (REV-ASH2, ASH2-A): a market prices the bank's known reaction function (Broadbent, Bank of England, 2022), so with the
+        // rule on the dial the path is the rule's own recurrence: the shadow the month left closes RULE_CLOSE of its gap a month on the
+        // rule along the inflation expected, and what stands over it (the floor over the shadow) closes at DRIFT_MONTHS.
+        same("at " + at + ": the shadow struck with the pair is the one the rule's month left", dm.getStruckShadow(), dm.getRuleShadow());
+        double shadow = dm.getStruckShadow(), over = dm.floorRate() - shadow;
+        for (int t = 1; t <= YieldCurve.DRIFT_MONTHS; t++)
+            shadow += DebtManager.RULE_CLOSE * (dm.advisedPolicyRate(inflationIn(dm.getStruckInflation(), dm.getStruckExpected(), t)) - shadow);
+        close("at " + at + ": the dial the market expects DRIFT_MONTHS on is the rule's recurrence from its shadow, and the floor over the shadow a DRIFT_MONTHS e-fold of it",
+                dm.expectedDialIn(YieldCurve.DRIFT_MONTHS), shadow + over * Math.exp(-1), 1e-12);
         check("at " + at + ": the inflation is above where the city expects it to settle, so the rule is expected to fall",
                 Math.abs(dm.expectedDialIn(0) - dm.expectedDialIn(YieldCurve.HORIZON - 1)) > RULE_FALLS_BY);
     }
