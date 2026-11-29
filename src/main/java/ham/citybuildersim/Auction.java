@@ -49,6 +49,13 @@ public final class Auction {
     /** The bisection halves a gap of under a unit of yield to STOP_TOLERANCE in a few dozen steps; this is the belt over the braces. */
     private static final int MAX_STEPS = 200;
 
+    /**
+     * The most of the households' savings past their cushion that one issue of the city's paper takes: a quarter (ASH4-A;
+     * Jerus, 2026-11-29, "Yes cap for now", so a later batch may restate it). D32's fifth of the issue per point of spread
+     * bids under it (householdsAt()).
+     */
+    public static final double MAX_SPARE_IN_ONE_ISSUE = .25;
+
     /* =====================================================================
        WHAT IS SOLD, WHO BIDS, WHAT COMES OUT
        ===================================================================== */
@@ -111,11 +118,29 @@ public final class Auction {
      * @param monthlyGdp     a month of the city's output
      * @param bankRoomFace   the face the bank may still hold: its room over Bank.RISK_CITY, the caller's
      * @param bankExtra      the yield over fair the bank needs for its funding past the floor the curve carries; nothing usually
+     * @param spareInOneIssue the share of householdSpare this one issue may take: MAX_SPARE_IN_ONE_ISSUE, which the
+     *                        constructor without it gives; 1 is the households' rule before ASH4-A, which a harness reads
+     *                        beside it (IssueCapCheck)
      */
     public record Bidders(double depositRate, double worldRate, double countryPremium,
                           double householdSpare, double firmsIdle, double firmsHeld,
                           double worldStock, boolean worldPanicking, double monthlyGdp,
-                          double bankRoomFace, double bankExtra) {
+                          double bankRoomFace, double bankExtra, double spareInOneIssue) {
+
+        /** The bidders as the game reads them: one issue takes at most MAX_SPARE_IN_ONE_ISSUE of the households' spare. */
+        public Bidders(double depositRate, double worldRate, double countryPremium,
+                       double householdSpare, double firmsIdle, double firmsHeld,
+                       double worldStock, boolean worldPanicking, double monthlyGdp,
+                       double bankRoomFace, double bankExtra) {
+            this(depositRate, worldRate, countryPremium, householdSpare, firmsIdle, firmsHeld, worldStock,
+                    worldPanicking, monthlyGdp, bankRoomFace, bankExtra, MAX_SPARE_IN_ONE_ISSUE);
+        }
+
+        /** The same bidders, the households' spare in one issue at this share (1: their rule before ASH4-A). */
+        public Bidders withSpareInOneIssue(double share) {
+            return new Bidders(depositRate, worldRate, countryPremium, householdSpare, firmsIdle, firmsHeld, worldStock,
+                    worldPanicking, monthlyGdp, bankRoomFace, bankExtra, share);
+        }
 
         /** An empty city: nobody has anything to bid with. */
         public static Bidders none() {
@@ -270,11 +295,15 @@ public final class Auction {
      * auction's own yield - HOUSEHOLD_PAPER_APPETITE of the issue for each
      * unit of yield over the deposit rate - out of savings past the cushion
      * and never more than the issue. No half-of-the-issue cap: D32 removed it.
+     * Since ASH4-A one issue takes at most MAX_SPARE_IN_ONE_ISSUE of that
+     * spare (Bidders.spareInOneIssue()). WHY: ASH4's mended cushion left the
+     * owner families, who hold most of the deposits, putting 94% of their
+     * balance into one large 30-year issue in a month (docs/queue/ASH4-A.md).
      */
     public static double householdsAt(double y, Bidders b, double face) {
         double want = HouseholdBalance.HOUSEHOLD_PAPER_APPETITE
                 * Math.max(0, y - Math.max(0, b.depositRate())) * face;
-        return Math.max(0, Math.min(Math.min(want, b.householdSpare()), face));
+        return Math.max(0, Math.min(Math.min(want, b.householdSpare() * b.spareInOneIssue()), face));
     }
 
     /**
