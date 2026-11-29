@@ -629,7 +629,9 @@ public abstract class Sector {
      * nameplate. So the gate reads, beside the two shares above, the share of that job the order staffed at the fill
      * would do (jobShareAtTheFill(); Retail: the fill's share of the order's nameplate over the baskets the town is
      * short, up to all of them), and the 80% is the share of the job. A shop whose nameplate is the gap or less reads
-     * as before (its job is its nameplate); only the order that closes the gap with room to spare reads higher.
+     * as before (its job is its nameplate); only the order that closes the gap with room to spare reads higher, and
+     * that is unitsAtTheFill()'s count alone: fewer leave the gap open and more are read whole. So the closing count
+     * can pass where one fails, and staffableCount() and Retail.plan() ask it on its own (REV-ASH3).
      *
      * WHY. HungerCheck's default-founded city went hungry from month 3 and had its first shop at month 12 (HG1's
      * left-over, HG2; docs/queue/ASH3-notes.md has the trace). Its founding offers 44 posts to its first 7 workers,
@@ -683,11 +685,30 @@ public abstract class Sector {
         return (int) staffableCount(t, (long) wanted);
     }
 
-    /** ...for an order or a stack that may pass 2^31 (SQ1). */
+    /**
+     * ...for an order or a stack that may pass 2^31 (SQ1).
+     *
+     * THE CLOSING COUNT IS ASKED ON ITS OWN (REV-ASH3, 2026-11-28). A shop's share of its job (jobShareAtTheFill())
+     * lifts only the order that closes the town's gap, unitsAtTheFill()'s count: below it the order's nameplate is
+     * under the gap and its job is its posts, and above it the order is read whole. So the pass runs in two stretches,
+     * the counts below the closing one and the counts from it, each falling as the order grows, and the closing count
+     * can pass where one shop fails: with 500 baskets short, one 480-basket store staffed at 79% is short of the 80%,
+     * and two at 75% do the whole job. Halving from one never reached the pair. Each stretch is halved alone, the
+     * closing one first. With no closing count past one (every sector but the shops) the search is the one above.
+     */
     public long staffableCount(BuildingsTemplate t, long wanted) {
-        NewUnit u = wanted <= 0 ? null : newUnit(t);
-        if (wanted <= 0 || !staffing(u, 1, true, false).passes()) return 0;
-        long lo = 1, hi = wanted;
+        if (wanted <= 0) return 0;
+        NewUnit u = newUnit(t);
+        long closes = unitsAtTheFill(t);
+        if (closes > 1 && closes <= wanted && staffing(u, closes, true, false).passes()) {
+            return largestPassing(u, closes, wanted);
+        }
+        if (!staffing(u, 1, true, false).passes()) return 0;
+        return largestPassing(u, 1, closes > 1 ? Math.min(wanted, closes - 1) : wanted);
+    }
+
+    /** The largest count from `lo`, which passes, up to `hi` that still passes, by halving (staffableCount()). */
+    private long largestPassing(NewUnit u, long lo, long hi) {
         while (lo < hi) {
             long mid = (lo + hi + 1) >>> 1;
             if (staffing(u, mid, true, false).passes()) lo = mid; else hi = mid - 1;

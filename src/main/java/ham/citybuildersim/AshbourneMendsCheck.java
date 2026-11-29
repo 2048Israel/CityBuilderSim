@@ -35,6 +35,11 @@ import java.util.List;
  *      gate reads the shop the town goes without by the share of its job (Sector.jobShareAtTheFill()). BOTH SIDES on
  *      the reading: a job no smaller than the nameplate reads the share of the posts, and a town not short reads it too.
  *
+ *   5b. THE ORDER THAT CLOSES THE GAP IS ASKED ON ITS OWN (REV-ASH3). The share of the job lifts only the count that
+ *      closes the town's gap, so where one stall fails the gate the closing pair can pass: Sector.staffableCount() finds,
+ *      for every order, the largest count the gate passes with each count asked, and Retail.plan() orders the pair.
+ *      BOTH SIDES: a worker fewer, the pair fails and the planner holds; a sector with no closing count is unchanged.
+ *
  *   6. THE MONEY AUDIT is exact to the cent in every month every city here played.
  */
 public class AshbourneMendsCheck {
@@ -81,6 +86,7 @@ public class AshbourneMendsCheck {
         formats();
         shelf();
         founding();
+        closingCount();
 
         System.out.println("\n--- 6. the money audit is exact to the cent ---");
         report("every month every city here played closed its audit to the cent",
@@ -576,5 +582,118 @@ public class AshbourneMendsCheck {
             close("an order whose nameplate is no more than the gap's... (here a count past it) reads its job as its nameplate",
                     fr.jobShareAtTheFill(fcs, units, .3), Math.min(1, .3 * n * units / Math.min(gap, n * units)), 1e-12);
         }
+    }
+
+    /* ======================= 5b. the order that closes the gap is asked on its own (REV-ASH3) ======================= */
+
+    /** Section 5b's stall's nameplate as a share of the town's gap: under it, so two stalls close it. */
+    static final double STALL_OF_GAP = .95;
+    /** The most diploma workers section 5b adds to its town looking for one stall failing the gate and the closing pair passing. */
+    static final int MOST_WORKERS_ADDED = 60;
+    /** How far past the closing count section 5b's orders are counted, each against every count asked one by one. */
+    static final int ORDERS_PAST_CLOSING = 3;
+
+    /** The most baskets any shop format's forecast wants (Retail.forecasts()): none until the households have shopped. */
+    static double mostForecast(Game g, Retail r) {
+        double most = 0;
+        for (double f : r.forecasts(g.getBusinessInvestment(), g, g.getBuildingManager().getTemplatesBySector(r.key())))
+            most = Math.max(most, f);
+        return most;
+    }
+
+    /** The largest count up to `wanted` the gate passes, every count asked: what staffableCount() must find. */
+    static long everyCount(Sector s, BuildingsTemplate t, long wanted) {
+        long most = 0;
+        for (long n = 1; n <= wanted; n++) if (s.staffing(t, n).passes()) most = n;
+        return most;
+    }
+
+    /** The planner asked with `stall` the town's one shop format; the town's own formats put back after. */
+    static BusinessInvestment.Decision planWithOnly(Game g, Retail r, BuildingsTemplate stall) {
+        List<BuildingsTemplate> all = g.getBuildingManager().getTemplates();
+        List<BuildingsTemplate> kept = new java.util.ArrayList<>(all);
+        all.removeIf(t -> t.getSector().equals(r.key()) && t.getCoverage() > 0);
+        all.add(stall);
+        try {
+            return r.plan(g.getBusinessInvestment(), g);
+        } finally {
+            all.clear();
+            all.addAll(kept);
+        }
+    }
+
+    static void closingCount() {
+        System.out.println("\n--- 5b. the order that closes the gap is asked on its own: the pair passes where one store fails (REV-ASH3) ---");
+        Game g = HungerCheck.found("ash3-closing", Founding.defaults());
+        Retail r = g.getSectors().retail();
+        for (int m = 0; m < FOUNDED_SCAN && !(r.townGoesShort() && mostForecast(g, r) > 0); m++) play(g);
+        double gap = r.basketsShort();
+        BuildingsTemplate cs = template(g, CONVENIENCE);
+        int nameplate = (int) Math.floor(STALL_OF_GAP * gap);
+        check("fixture: a young town short of shops, its households' forecast read", gap > 0 && mostForecast(g, r) > 0 && cs != null);
+        if (!(gap > 0) || cs == null || nameplate <= 0) return;
+
+        // A stall of one diploma post whose nameplate is just under the gap: two of them close it.
+        BuildingsTemplate stall = HungerCheck.stall(cs).setCoverage(nameplate);
+        for (JobType j : JobType.values()) stall.setJobs(j, 0);
+        stall.setJobs(JobType.DIPLOMA, 1);
+        long closes = ((Sector) r).unitsAtTheFill(stall);
+        report("fixture: the stall's nameplate is under the gap, and two close it", closes == 2,
+                String.format("%,.1f baskets short, a %d-basket stall, closing count %d", gap, nameplate, closes));
+
+        // Diploma workers added until one stall is short of the 80% and the pair that closes the gap, by the share of
+        // its job, is not.
+        PopulationManager people = g.getPopulationManager();
+        int band = WageBand.of(JobType.DIPLOMA).ordinal();
+        long workforce = people.getWorkforce();
+        double heads = people.getSkilledHeads()[band];
+        int added = -1;
+        Sector.Staffing one = null, pair = null;
+        for (int add = 0; add <= MOST_WORKERS_ADDED && added < 0; add++) {
+            people.restoreWorkforce(workforce + add);
+            people.getSkilledHeads()[band] = heads + add;
+            one = r.staffing(stall, 1);
+            pair = r.staffing(stall, closes);
+            if (!one.passes() && pair.passes()) added = add;
+        }
+        report("fixture: one stall fails the gate and the pair that closes the gap passes", added >= 0,
+                one == null ? "" : String.format("%d diploma workers added: one at %.3f, the pair at %.3f", added, one.share, pair.share));
+        if (added < 0) return;
+
+        boolean everyOrder = true;
+        String orders = "";
+        for (long wanted = 1; wanted <= closes + ORDERS_PAST_CLOSING; wanted++) {
+            long found = r.staffableCount(stall, wanted), asked = everyCount(r, stall, wanted);
+            if (found != asked) everyOrder = false;
+            orders += String.format(" %d:%d/%d", wanted, found, asked);
+        }
+        report("the search finds the closing pair: for every order the largest count the gate passes, each count asked", everyOrder,
+                "wanted:found/asked" + orders);
+        report("...an order of the pair is the pair, where halving from one store found none", r.staffableCount(stall, closes) == closes,
+                "found " + r.staffableCount(stall, closes));
+
+        BusinessInvestment.Decision d = planWithOnly(g, r, stall);
+        report("the planner orders the format it could staff only as the order that closes the gap, at least that many",
+                d.build && d.template == stall && d.quantity >= closes, d.quantity + " of " + (d.template == null ? "none" : d.template.getName())
+                        + ": " + d.reason);
+
+        // BOTH SIDES: a worker fewer and the pair fails too, and the planner holds the stall; a sector with no closing count
+        // reads the same stall by the old halving, and every order of it is what each count asked says.
+        if (added > 0) {
+            people.restoreWorkforce(workforce + added - 1);
+            people.getSkilledHeads()[band] = heads + added - 1;
+            BusinessInvestment.Decision held = planWithOnly(g, r, stall);
+            report("with a worker fewer the pair fails too, and the planner holds the stall", !r.staffing(stall, closes).passes() && !held.build,
+                    String.format("the pair at %.3f; %s", r.staffing(stall, closes).share, held.reason));
+            people.restoreWorkforce(workforce + added);
+            people.getSkilledHeads()[band] = heads + added;
+        }
+        Sector ordinary = g.getSectors().restaurants();
+        boolean ordinaryEvery = true;
+        for (long wanted = 1; wanted <= closes + ORDERS_PAST_CLOSING; wanted++)
+            if (ordinary.staffableCount(stall, wanted) != everyCount(ordinary, stall, wanted)) ordinaryEvery = false;
+        check("a sector with no closing count asked of the same stall counts every order as each count asked says", ordinaryEvery);
+        people.restoreWorkforce(workforce);
+        people.getSkilledHeads()[band] = heads;
     }
 }

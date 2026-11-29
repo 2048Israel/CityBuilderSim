@@ -735,6 +735,7 @@ public final class Retail extends Sector {
         Staffing staffingHold = null;
         BuildingsTemplate best = null;
         double bestScore = 0, demandAtOpening = 0;
+        long bestCloses = 0;
 
         /*
          * EVERY FORMAT IS WEIGHED ON ONE SHORTAGE, AND ORDERED WITH THE HEADROOM TO SPARE (ASH3, Ashbourne finding 6).
@@ -760,9 +761,17 @@ public final class Retail extends Sector {
             if (t.getCoverage() <= 0 || !shortSomewhere) continue;
 
             double monthlyIncome = t.getCoverage() * rate * (storeSellPrice - getFoodPrice());
-            // ...and one the city could staff (0.7.18; see Sector.staffing()).
+            // ...and one the city could staff (0.7.18; see Sector.staffing()), or the order that closes the town's gap
+            // could, where one could not (REV-ASH3; Sector.staffableCount(): with 500 baskets short one 480-basket store at
+            // 79% fails, and the pair that closes the gap, at 75%, does all of it).
             Staffing staffing = staffing(t);
-            if (!staffing.passes()) {
+            long closes = unitsAtTheFill(t);
+            boolean atItsClose = false;
+            if (!staffing.passes() && closes > 1) {
+                Staffing closing = staffing(t, closes);
+                if (closing.passes()) atItsClose = true;
+            }
+            if (!staffing.passes() && !atItsClose) {
                 staffingHold = Staffing.held(staffingHold, staffing);
                 continue;
             }
@@ -773,6 +782,7 @@ public final class Retail extends Sector {
                 bestScore = score;
                 best = t;
                 demandAtOpening = forecast;
+                bestCloses = atItsClose ? closes : 0;
             }
         }
 
@@ -786,8 +796,16 @@ public final class Retail extends Sector {
         int quantity = plans.orderSize(demandAtOpening * (1 + BusinessInvestment.TARGET_HEADROOM) - supply,
                 best.getCoverage() * rate, best);
         if (quantity <= 0) return BusinessInvestment.Decision.noLand(sector, plans.landReason(best));
-        // No more of them than the city could staff together (0.7.18).
+        // A format the city could staff only as the order that closes the gap is ordered at least that many, as the land
+        // allows (REV-ASH3)...
+        if (bestCloses > quantity) quantity = (int) Math.min(bestCloses, plans.plotsAvailableFor(best));
+        // No more of them than the city could staff together (0.7.18)...
         quantity = staffableCount(best, quantity);
+        // ...and none where the land holds fewer than close the gap: held as the one store is.
+        if (quantity <= 0) {
+            Staffing one = staffing(best);
+            return BusinessInvestment.Decision.unstaffed(sector, one, one.why());
+        }
 
         return new BusinessInvestment.Decision(sector, best, quantity,
                 String.format("%,.0f baskets forecast against %,.0f the shops can hand over", demandAtOpening, supply),
@@ -863,7 +881,9 @@ public final class Retail extends Sector {
      * ordered to serve, the town's gap at the nameplate (basketsShort()) and never more than its own nameplate; staffed
      * at the fill it hands over the fill's share of its nameplate. The share of the job is that over the job, up to all
      * of it. An order whose nameplate is no more than the gap reads `atTheFill`, as in HG1. HungerCheck's default town
-     * needed 12 baskets at month 2, and a Convenience Store at a fifth of its 480 would hand over 96.
+     * needed 12 baskets at month 2, and a Convenience Store at a fifth of its 480 would hand over 96. Only the closing
+     * count (unitsAtTheFill()) is lifted, so it can pass where one store fails, and the planner and the search ask it
+     * on its own (REV-ASH3; Sector.staffableCount()).
      */
     @Override
     public double jobShareAtTheFill(BuildingsTemplate t, long count, double atTheFill) {
