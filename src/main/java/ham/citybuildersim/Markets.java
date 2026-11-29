@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -41,9 +42,11 @@ import java.util.Map;
  * mill, somebody has to decide who gets what. Every buyer gets the same
  * share of its bid and every seller sells the same share of its offer, and
  * each pair is recorded as its own trade so the input-tax credit can be
- * struck at the supplier's rate - see SalesTaxLedger. When the offers cover
- * the bids, every buyer is handed its whole bid, exactly, and a short fill
- * sums to the share with the import to the bid (MKR1; share(), handOver()).
+ * struck at the supplier's rate - see SalesTaxLedger (two, now and then, where
+ * a remainder's last digits need a second give). When the offers cover the
+ * bids, every buyer is handed its whole bid, exactly; a short fill sums to the
+ * share with the import to the bid; and no seller gives past what it has, to
+ * the bit (MKR1; share(), handOver(), less()).
  *
  * DRAWS. Building material is not bid for monthly; an order takes it the
  * moment it is placed, out of the city's yard first and then from whoever
@@ -361,66 +364,78 @@ public final class Markets {
         double fill = Math.min(offered, bid);
 
         /*
-         * THE RECEIPTS ARE THE BOOKINGS (MKR1, 2026-11-29). Each buyer's take is
-         * its share() of the fill, handed over seller by seller (handOver(): the
-         * makers in turn, the city's release last), and what it was given, the
-         * trades' units, is what its import line counts as got: the bid less what
-         * the sellers gave is what the world sells. No seller gives past what is
-         * left of its offer.
+         * THE RECEIPTS ARE THE BOOKINGS (MKR1, 2026-11-29; REV-MKR1 2). Each
+         * buyer's take is its share() of the fill, handed over seller by seller
+         * (handOver(): the makers in turn, the city's release last), each give
+         * its own trade. What each seller has left of its offer is kept exactly,
+         * as a pair of doubles (left + leftRest, less(): no seller gives past its
+         * offer, and its gives sum to what it gave, to the bit), and what each
+         * buyer still needs is kept exactly too, so the world sells what the
+         * sellers did not give, exactly: nothing when they cover it.
          */
         int sellers = makers.size() + 1;
-        double[] onOffer = new double[sellers], left = new double[sellers];
+        double[] onOffer = new double[sellers], left = new double[sellers], leftRest = new double[sellers];
         for (int i = 0; i < makers.size(); i++) onOffer[i] = Math.max(0, offers[i]);
         onOffer[makers.size()] = cityOffer;
         System.arraycopy(onOffer, 0, left, 0, sellers);
-        double[] given = new double[users.size()];
-        double cityGiven = 0;
-        if (fill > 0) {
-            for (int j = 0; j < users.size(); j++) {
-                if (bids[j] <= 0) continue;
-                double[] units = handOver(bids[j], share(bids[j], fill, bid), onOffer, offered, left);
-                for (int i = 0; i < makers.size(); i++) {
-                    if (units[i] <= 0) continue;
-                    trade(m, makers.get(i), users.get(j), units[i], price);
-                    given[j] += units[i];
+        // ...the buyers in turn, the city last; and what each was handed, booked
+        int buyers = users.size() + 1, cityAt = users.size();
+        double[] asks = new double[buyers];
+        System.arraycopy(bids, 0, asks, 0, users.size());
+        asks[cityAt] = cityBid;
+        Give[] to = new Give[buyers];
+        for (int j = 0; j < users.size(); j++) {
+            Sector u = users.get(j);
+            to[j] = (i, units) -> {
+                if (i < makers.size()) {
+                    trade(m, makers.get(i), u, units, price);
+                    return;
                 }
                 // ...and from the city's release, its share of the offers (0.7.85).
-                double released = units[makers.size()];
-                if (released > 0) {
-                    Trade t = m.record(Trade.CITY, users.get(j).key(), released, price);
-                    users.get(j).bookPurchase(t);
-                    users.get(j).receiveInput(g, released);
-                    city.citySold(t);
-                    given[j] += released;
-                }
+                Trade t = m.record(Trade.CITY, u.key(), units, price);
+                u.bookPurchase(t);
+                u.receiveInput(g, units);
+                city.citySold(t);
+            };
+        }
+        // ...and the city's fill, from the makers here (0.7.85); a city that bids releases nothing (CityTrader).
+        to[cityAt] = (i, units) -> {
+            if (i >= makers.size()) return;
+            Trade t = m.record(makers.get(i).key(), Trade.CITY, units, price);
+            makers.get(i).bookSale(t);
+            makers.get(i).takeFromStock(g, units);
+            city.cityBought(t);
+        };
+        double[][] stillShort = new double[buyers][];
+        for (int j = 0; j < buyers; j++) stillShort[j] = new double[] { Math.max(0, asks[j]), 0 };
+        boolean covered = covers(onOffer, asks);
+        if (fill > 0) {
+            for (int j = 0; j < buyers; j++) {
+                if (asks[j] <= 0) continue;
+                handOver(stillShort[j], share(asks[j], covered, fill, bid), onOffer, offered, left, leftRest, to[j]);
             }
-            // ...and the city's fill, from the makers here (0.7.85).
-            if (cityBid > 0) {
-                double[] units = handOver(cityBid, share(cityBid, fill, bid), onOffer, offered, left);
-                for (int i = 0; i < makers.size(); i++) {
-                    if (units[i] <= 0) continue;
-                    Trade t = m.record(makers.get(i).key(), Trade.CITY, units[i], price);
-                    makers.get(i).bookSale(t);
-                    makers.get(i).takeFromStock(g, units[i]);
-                    city.cityBought(t);
-                    cityGiven += units[i];
-                }
+            // A SHORT FILL SELLS EVERY OFFER WHOLE (MKR1): the shares round, so what they left of the
+            // offers goes to whoever is still short, in turn, before the world sells anybody anything.
+            if (!covered) for (int j = 0; j < buyers; j++) {
+                double[] still = stillShort[j];
+                if (still[0] > 0) handOver(still, still[0] + still[1], onOffer, offered, left, leftRest, to[j]);
             }
         }
 
-        // the shortfall, from the world
+        // the shortfall, from the world: what each buyer still needs, exactly - its
+        // double, and the rest below its last digit as a trade of its own where there is one
         if (g.importable()) {
             double importPrice = m.importPrice();
             for (int j = 0; j < users.size(); j++) {
-                double shortfall = Math.max(0, bids[j] - given[j]);
-                if (shortfall <= 0) continue;
-                Trade t = m.record(Trade.WORLD, users.get(j).key(), shortfall, importPrice);
-                users.get(j).bookPurchase(t);
-                users.get(j).receiveInput(g, shortfall);
+                for (double shortfall : stillShort[j]) {
+                    if (!(shortfall > 0)) continue;
+                    Trade t = m.record(Trade.WORLD, users.get(j).key(), shortfall, importPrice);
+                    users.get(j).bookPurchase(t);
+                    users.get(j).receiveInput(g, shortfall);
+                }
             }
             // ...and the city's (0.7.85).
-            if (cityBid > 0) {
-                double shortfall = Math.max(0, cityBid - cityGiven);
+            for (double shortfall : stillShort[cityAt]) {
                 if (shortfall > 0) city.cityBought(m.record(Trade.WORLD, Trade.CITY, shortfall, importPrice));
             }
         }
@@ -441,69 +456,134 @@ public final class Markets {
 
     /**
      * A buyer's share of the month's local fill: its whole bid, exactly, when
-     * the offers cover the bids (fill >= bid), its pro rata share otherwise.
+     * the offers cover the bids (covers(), on their exact sums), its pro rata
+     * share otherwise.
      * WHY (MKR1, 2026-11-29): it was bid x fill / bid, and with fill == bid
      * x * x / x rounds a step either way in about one bid in twelve; a step
      * low was bought from the world as an import (RefineryCheck's town, m18:
      * 9.09e-13 barrels, 2^-40, against "imported == 0"), a step high taken
      * from the makers past the bid.
      */
-    private static double share(double asked, double fill, double bid) {
+    private static double share(double asked, boolean covered, double fill, double bid) {
         if (asked <= 0 || bid <= 0) return 0;
-        return fill >= bid ? asked : asked * fill / bid;
+        return covered ? asked : Math.min(asked, asked * fill / bid);
     }
 
     /**
-     * One buyer's take, handed over by the sellers (THE RECEIPTS ARE THE
-     * BOOKINGS): the units each gives, `onOffer`'s order (the makers, then the
-     * city's release), out of what is `left` of their offers, which it lowers.
-     * Every seller but the one with most on offer gives its pro rata share of
-     * the take, and that one the rest; a seller with no room left gives what it
-     * has and another with room the rest. Every figure is rounded down to the
-     * bid's last digit (Math.ulp of it), so each share, each partial sum and
-     * what the buyer is short are whole numbers of that digit no greater than
-     * the bid, which a double holds exactly: the units given sum to the take,
-     * and with the import the bid, to the bit and in any order, unless the
-     * offers run out first: so too where two sellers or more offer, to the
-     * last bit, just what is bid, and none has a digit of the bid to spare past
-     * its piece; what is short is then under a digit a seller, and the world
-     * sells it. WHY (MKR1, REV-MKR1 1): the take was
-     * whole, but each seller's units, take x offer / offered, still rounded, so
-     * a lone seller offering twice the bid gave x * 2x / 2x, a step short, and
-     * nobody booked the step.
+     * Whether the offers cover the bids, on their exact sums. WHY (MKR1,
+     * REV-MKR1 2): the doubles' own sums round, either way, so offers that
+     * covered the bids to the bit could sum a step short of them, and every
+     * buyer was given a pro rata share a hair short and the world sold the
+     * hair.
      */
-    private static double[] handOver(double asked, double take, double[] onOffer, double offered, double[] left) {
-        int n = onOffer.length;
-        double[] units = new double[n];
-        double digit = Math.ulp(asked);
-        take = onDigit(Math.min(take, asked), digit);
-        int most = -1;
-        for (int i = 0; i < n; i++) if (onOffer[i] > 0 && (most < 0 || onOffer[i] > onOffer[most])) most = i;
-        if (most < 0 || !(take > 0) || !(offered > 0)) return units;
-        double given = 0;
-        for (int i = 0; i < n; i++) {
-            if (i == most || onOffer[i] <= 0) continue;
-            units[i] = onDigit(Math.min(take * onOffer[i] / offered, left[i]), digit);
-            given += units[i];
-        }
-        units[most] = onDigit(Math.min(take - given, left[most]), digit);
-        given += units[most];
-        // ...and what the seller with most could not give, from whoever has room, in turn.
-        for (int i = 0; i < n && given < take; i++) {
-            double more = onDigit(Math.min(take - given, left[i] - units[i]), digit);
-            // left - units rounds to the nearest; a room rounded up past the real one is a digit too many.
-            if (more > 0 && units[i] + more > left[i]) more -= digit;
-            if (more <= 0) continue;
-            units[i] += more;
-            given += more;
-        }
-        for (int i = 0; i < n; i++) left[i] -= units[i];
-        return units;
+    private static boolean covers(double[] onOffer, double[] asks) {
+        BigDecimal offered = BigDecimal.ZERO, asked = BigDecimal.ZERO;
+        for (double o : onOffer) if (o > 0) offered = offered.add(new BigDecimal(o));
+        for (double a : asks) if (a > 0) asked = asked.add(new BigDecimal(a));
+        return offered.compareTo(asked) >= 0;
     }
 
-    /** Units rounded down to a whole number of `digit`, a power of two: exact (MKR1, handOver()). */
-    private static double onDigit(double units, double digit) {
-        return units > 0 ? Math.floor(units / digit) * digit : 0;
+    /** One give of a hand-over: seller `seller` (onOffer's index) hands the buyer `units`, booked as its own trade. */
+    private interface Give { void units(int seller, double units); }
+
+    /** How many times a hand-over goes round the sellers for what is still to give before it stops: a covered need closes in one or two (handOver()). */
+    static final int HAND_OVER_ROUNDS = 64;
+
+    /**
+     * One buyer's take, handed over by the sellers (THE RECEIPTS ARE THE
+     * BOOKINGS). `need` is what the buyer still needs, exactly, as a pair
+     * ({ double, rest }, less()), and every give lowers it, so what is left
+     * of it after is what the world sells, exactly. The sellers are
+     * `onOffer`'s order (the makers, then the city's release); what each has
+     * left is `left + leftRest`, exactly. Every seller but the one with most on
+     * offer gives its pro rata share of the take, that one the rest, and then,
+     * round the sellers again, whoever has some left gives what is still to
+     * give, until nobody can give more; each give is at most what the buyer
+     * still wants and the double part of each pair (giveOf()). So the gives
+     * and the shortfall sum to the bid to the bit, no seller gives past its
+     * offer, and a buyer the offers cover is given its whole bid: with what is
+     * left of the offers at least the need, the double part of what is left is
+     * at least the need's, so every round closes the need or empties an offer.
+     * WHY (MKR1, REV-MKR1 1 and 2): each seller gave take x offer / offered,
+     * which rounds (a lone seller offering twice the bid gave x * 2x / 2x, a
+     * step short, and nobody booked the step); then the gives were rounded
+     * down to the bid's last digit, which left a step of offers that covered
+     * the bid to the bit for the world to sell, and what was left of an offer
+     * was a rounded double, which let the next buyer take a step that was not
+     * there.
+     */
+    private static void handOver(double[] need, double take, double[] onOffer, double offered,
+                                 double[] left, double[] leftRest, Give give) {
+        // ...of which the world sells, by the share, `keep`: none when the take is the whole need.
+        double keep = take >= need[0] + need[1] ? 0 : need[0] - take;
+        int n = onOffer.length, most = -1;
+        for (int i = 0; i < n; i++) if (onOffer[i] > 0 && (most < 0 || onOffer[i] > onOffer[most])) most = i;
+        if (most < 0 || !(take > 0) || !(offered > 0)) return;
+        for (int i = 0; i < n; i++) {
+            if (i == most || onOffer[i] <= 0) continue;
+            giveOf(i, Math.min(take * onOffer[i] / offered, need[0] - keep), need, left, leftRest, give);
+        }
+        giveOf(most, need[0] - keep, need, left, leftRest, give);
+        for (int round = 0; round < HAND_OVER_ROUNDS && need[0] > keep; round++) {
+            double was = need[0], wasRest = need[1];
+            for (int i = 0; i < n && need[0] > keep; i++) giveOf(i, need[0] - keep, need, left, leftRest, give);
+            if (need[0] == was && need[1] == wasRest) break;
+        }
+    }
+
+    /**
+     * Seller i gives the buyer what it can of `want`, in one trade: at most
+     * `want`, the double part of the buyer's need and the double part of what
+     * the seller has left, so never past either; both pairs lowered by it,
+     * exactly (less(); MKR1).
+     */
+    private static void giveOf(int i, double want, double[] need, double[] left, double[] leftRest, Give give) {
+        double units = Math.min(Math.min(want, need[0]), left[i]);
+        if (!(units > 0)) return;
+        double[] after = less(left[i], leftRest[i], units);
+        left[i] = after[0];
+        leftRest[i] = after[1];
+        after = less(need[0], need[1], units);
+        need[0] = after[0];
+        need[1] = after[1];
+        give.units(i, units);
+    }
+
+    /**
+     * A pair of doubles less some units, exactly: `held + rest` (held the
+     * double at or below the sum, rest in [0, the step above held)) less
+     * `units` (at most held), returned in the same form as { held, rest }.
+     * WHY (MKR1, REV-MKR1 2): a double cannot hold every remainder - 1 less
+     * 1/4 + 2^-54 is no double - so a shed or an offer that a sale lowered by
+     * a rounded subtraction held a step more or less than it had, and the next
+     * buyer could take the step that was not there. The rest is kept beside
+     * it, so no seller gives past what it has and what left it is what it
+     * sold, to the bit, and the double alone is never more than is there.
+     * Exact (TwoSum, Fast2Sum) unless the gives span more than 53 binary
+     * orders below the double's last digit; past that the part that no pair
+     * holds is let go, toward nothing, so a pair is never more than is there.
+     * Sector.takeFromStock() keeps a shed so too.
+     */
+    static double[] less(double held, double rest, double units) {
+        double a = held - units;                       // units <= held, so a >= 0 (and Fast2Sum holds)
+        double t = (held - a) - units;                 // held - units == a + t, exactly
+        double s = t + rest, e = twoSumError(t, rest, s);
+        if (e < 0) s = Math.nextDown(s);               // t + rest is past a pair: toward nothing
+        double h = a + s, l = twoSumError(a, s, h);    // a + s == h + l, exactly
+        if (l < 0) {                                   // h is a step above: the double at or below, and its rest
+            double below = Math.nextDown(h), step = h - below;
+            double r = step + l;
+            if (twoSumError(step, l, r) < 0) r = Math.nextDown(r);
+            h = below;
+            l = Math.max(0, r);
+        }
+        return h > 0 ? new double[] { h, l } : new double[] { Math.max(0, l), 0 };
+    }
+
+    /** What x + y rounded off, exactly: x + y == s + the error, s being fl(x + y) (Knuth's TwoSum). */
+    private static double twoSumError(double x, double y, double s) {
+        double bp = s - x, ap = s - bp;
+        return (x - ap) + (y - bp);
     }
 
     /** One local fill between two sectors, booked both sides. */
