@@ -1,0 +1,733 @@
+package ham.citybuildersim;
+
+import com.google.gson.Gson;
+import ham.citybuildersim.sectors.RealEstate;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.IntFunction;
+import java.util.function.IntToDoubleFunction;
+
+/**
+ * The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on
+ * a synthetic fixture built from the recipes; no Game).
+ *
+ * WHAT THIS HAS TO PROVE (the city sections follow with the wiring):
+ *
+ *   1. THE DOOR'S ARITHMETIC IS THE BINOMIAL ONE, fractional households included: the bays a door's households use of
+ *      their own and the bays they need from the pool equal an enumeration of every car subset, and a car added to a door
+ *      needs a bay with the probability the difference of two such expectations says.
+ *   2. THE CAPITAL IS EXACT: a form's homes plus its optional parking are its whole structure and land, a fully
+ *      included form (C14) has no optional capital, and per bay the optional capital reproduces the study's reference
+ *      ratio (C06 against C10: the catalogue's own anchors, 109 and 338).
+ *   3. PRIVATE, INCLUDED, OPTIONAL AND EXTRA BAYS BILL AS THEY ARE: a home's own bay bills nothing, an included right
+ *      bills nothing, a home with no bay bills its cars at the pool's ask, a second household on an included door
+ *      bills the car past the right. A partial title transfer moves the rights atomically.
+ *   4. THE RESERVATION STANDS UNUSED: included rights are reserved whether the cars come or not, and a household with no
+ *      car brings no bill: S = I + L + V with L zero.
+ *   5. A POOL FILLS AND EMPTIES: low demand leaves vacancy and leases every funded need, high demand fills it to its last bay,
+ *      the excess is shared pro rata whatever order the needs came in and is counted, never leased; a ask the households
+ *      cannot pay and a pool with nothing to let are counted apart; the ask walks up under high demand and down under low.
+ *   6. FRACTIONS CONSERVE: leases of a fraction of a door, households per door and car probabilities that are not whole
+ *      numbers sum exactly to the pool's lettings, and S = I + L + V with every term nonnegative.
+ *   7. INCUMBENTS KEEP THEIR BAYS over a newcomer, a pool that shrank cuts them pro rata, and a household route moves bays and
+ *      bills along with the households, totals unchanged.
+ *   8. THE COMMON POOL: a facility moves to its common account in parts that never pass the whole; the account takes its share
+ *      of the receipts, pays its share of the carry as far as its cash goes and owes the rest; Real Estate books the rest.
+ *   9. A SAVE ROUND TRIPS BIT FOR BIT, and a corrupt snapshot is refused with the old state intact.
+ *
+ * Every fixture CAUSES its condition: the cars come from the probability handed to door(), the full pool from needs that pass
+ * its lettable bays, the shortage from a pool with nothing to let.
+ */
+public class ParkingCheck {
+
+    static int fails = 0;
+
+    static void check(String label, boolean ok) {
+        if (!ok) fails++;
+        System.out.printf("%-92s %s%n", label, ok ? "OK" : "FAIL");
+    }
+
+    static void close(String label, double actual, double expected, double tol) {
+        boolean ok = Math.abs(actual - expected) <= Math.max(tol, Math.abs(expected) * tol);
+        if (!ok) fails++;
+        System.out.printf("%-92s %s  %.9g against %.9g%n", label, ok ? "OK" : "FAIL", actual, expected);
+    }
+
+    static boolean near(double a, double b) { return Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(b)); }
+
+    static boolean refused(Runnable r) {
+        try { r.run(); return false; } catch (IllegalArgumentException | IllegalStateException e) { return true; }
+    }
+
+    interface Section { void run() throws Exception; }
+
+    /** A section that throws is a FAIL, and the next one still runs. */
+    static void section(String title, Section s) {
+        System.out.println("--- " + title + " ---");
+        try { s.run(); }
+        catch (Throwable e) {
+            fails++;
+            System.out.println("FAIL  " + title + " threw " + e);
+            for (int i = 0; i < Math.min(8, e.getStackTrace().length); i++) System.out.println("        at " + e.getStackTrace()[i]);
+        }
+    }
+
+    // ---------------------------------------------------------------- fixtures
+
+    /** A structure's capital and its land, in the model's money: every form's partition is taken at this scale. */
+    static final double STRUCTURE = 1e6, LAND = 2e5;
+    /** A budget no ask passes: the households that can pay whatever the pool asks. */
+    static final double RICH = 1e12;
+    /** The catalogue's $m figures are printed to three decimals (5.600 on 47.988): a relative miss of 1e-4 is inside what it states. */
+    static final double CATALOGUE = 1e-4;
+
+    static HousingForms.Form form(String code) {
+        return HousingForms.ALL.stream().filter(f -> f.code().equals(code)).findFirst().orElseThrow();
+    }
+    static HousingRecipe.Dwelling dwelling(String code, String id) {
+        return form(code).recipe().mix().stream().filter(d -> d.id().equals(id)).findFirst().orElseThrow();
+    }
+    static HousingInventory.Key key(String code, String dwelling) { return new HousingInventory.Key(form(code).id(), dwelling); }
+
+    /** The stock rows of these forms, this many standing structures of each. */
+    static List<HousingInventory.Stock> stock(long structures, String... codes) {
+        List<HousingInventory.Stock> rows = new ArrayList<>();
+        for (String code : codes) {
+            HousingForms.Form f = form(code);
+            for (HousingRecipe.Dwelling d : f.recipe().mix())
+                rows.add(new HousingInventory.Stock(new HousingInventory.Key(f.id(), d.id()), f.recipe(), d, structures, 0));
+        }
+        return rows;
+    }
+
+    static final IntFunction<Parking.Capital> CAPS = id -> {
+        HousingForms.Form f = HousingForms.of(id);
+        return f == null ? null : Parking.capital(f, STRUCTURE, LAND);
+    };
+    static final IntToDoubleFunction NO_CARRY = id -> 0;
+
+    static Parking.Need need(String cell, String code, String dw, double count, double households, double p, double slack) {
+        return Parking.needOf(cell, key(code, dw), dwelling(code, dw), count, households, p, slack);
+    }
+
+    static void alloc(Parking par, List<HousingInventory.Stock> stock, List<Parking.Need> needs, List<Parking.Lease> incumbents, int month) {
+        par.allocate(stock, CAPS, NO_CARRY, needs, incumbents, month);
+    }
+
+    static double anchorOf(String code) {
+        return Parking.capital(form(code), STRUCTURE, LAND).perBay() * RealEstate.LANDLORD_YIELD / 12;
+    }
+
+    static double bays(Parking par, String cell) {
+        double sum = 0;
+        for (Parking.Lease l : par.leases()) if (l.cell().equals(cell)) sum += l.bays();
+        return sum;
+    }
+
+    // ---------------------------------------------------------------- brute force
+
+    /** Every car subset of k households, weighted: the definition the model's binomial sums must equal. */
+    static double[] bruteExact(int k, double p, double ePrivate, double eIncluded) {
+        double used = 0, included = 0, need = 0;
+        for (int mask = 0; mask < (1 << k); mask++) {
+            int x = Integer.bitCount(mask);
+            double pr = Math.pow(p, x) * Math.pow(1 - p, k - x);
+            used += pr * Math.min(x, ePrivate);
+            included += pr * Math.min(Math.max(x - ePrivate, 0), eIncluded);
+            need += pr * Math.max(x - ePrivate - eIncluded, 0);
+        }
+        return new double[] {used, included, need};
+    }
+
+    static double[] brute(double m, double p, double ePrivate, double eIncluded) {
+        if (m < 1) m = 1;
+        int k = (int) Math.floor(m);
+        double f = m - k;
+        double[] a = bruteExact(k, p, ePrivate, eIncluded);
+        if (f <= 0) return a;
+        double[] b = bruteExact(k + 1, p, ePrivate, eIncluded);
+        return new double[] {a[0] * (1 - f) + b[0] * f, a[1] * (1 - f) + b[1] * f, a[2] * (1 - f) + b[2] * f};
+    }
+
+    static double bruteAddedExact(int k, double p, double e) {
+        double with = 0, without = 0;
+        for (int mask = 0; mask < (1 << k); mask++) {
+            int x = Integer.bitCount(mask);
+            double pr = Math.pow(p, x) * Math.pow(1 - p, k - x);
+            with += pr * Math.max(x + 1 - e, 0);
+            without += pr * Math.max(x - e, 0);
+        }
+        return with - without;
+    }
+
+    static double bruteAdded(double m, double p, double e) {
+        double n = Math.max(m, 1) - 1;
+        int k = (int) Math.floor(n);
+        double f = n - k;
+        double a = bruteAddedExact(k, p, e);
+        return f > 0 ? a * (1 - f) + bruteAddedExact(k + 1, p, e) * f : a;
+    }
+
+    // ---------------------------------------------------------------- main
+
+    public static void main(String[] args) {
+        section("1. door() and addedCarNeed() against every car subset", ParkingCheck::doors);
+        section("2. exact capital, and the study's reference anchors", ParkingCheck::capitals);
+        section("3. private, included, optional and extra bays bill as they are", ParkingCheck::billing);
+        section("4. an unused reservation stands, a household with no car bills nothing", ParkingCheck::reservation);
+        section("5. a full pool and an empty one, low demand and high", ParkingCheck::fullAndEmpty);
+        section("6. fractional quantities conserve, S = I + L + V", ParkingCheck::fractions);
+        section("7. incumbents keep their bays, a route carries them", ParkingCheck::incumbents);
+        section("8. the common pool", ParkingCheck::common);
+        section("9. a save round trips, a corrupt one is refused", ParkingCheck::saves);
+        System.out.println();
+        if (fails == 0) {
+            System.out.println("A bay is let to who needs it, billed at the pool's ask, and counted wherever it goes.");
+        } else {
+            System.out.println(fails + " check(s) failed.");
+            System.exit(1);
+        }
+    }
+
+    // ---------------------------------------------------------------- 1
+
+    static void doors() {
+        double[] ms = {1, 1.5, 2, 3.25};
+        double[] ps = {0, .3, 1};
+        double[][] es = {{0, 0}, {1, 0}, {0, 1}, {2, 0}, {1, 1}};
+        int cases = 0, bad = 0;
+        double worst = 0;
+        for (double m : ms) for (double p : ps) for (double[] e : es) {
+            double[] got = Parking.door(m, p, e[0], e[1]);
+            double[] want = brute(m, p, e[0], e[1]);
+            cases++;
+            for (int i = 0; i < 3; i++) worst = Math.max(worst, Math.abs(got[i] - want[i]));
+            if (Math.abs(got[0] - want[0]) > 1e-12 || Math.abs(got[1] - want[1]) > 1e-12 || Math.abs(got[2] - want[2]) > 1e-12) {
+                bad++;
+                System.out.printf("   door(%s, %s, %s, %s) = %s against %s%n", m, p, e[0], e[1],
+                        java.util.Arrays.toString(got), java.util.Arrays.toString(want));
+            }
+        }
+        check("door() equals the enumeration at " + cases + " cases (worst miss " + worst + ")", bad == 0);
+        double[] whole = Parking.door(2, .3, 1, 0);
+        check("a door's cars are used or needed: the three figures sum to the mean m x p",
+                near(whole[0] + whole[1] + whole[2], 2 * .3));
+        double[] frac = Parking.door(3.25, .43, 1, 1);
+        check("...at a fractional m too", near(frac[0] + frac[1] + frac[2], 3.25 * .43));
+        check("m below 1 is a door of one household", java.util.Arrays.equals(Parking.door(.4, .3, 1, 0), Parking.door(1, .3, 1, 0)));
+        check("p is clamped to [0, 1]", java.util.Arrays.equals(Parking.door(2, 1.7, 1, 0), Parking.door(2, 1, 1, 0))
+                && java.util.Arrays.equals(Parking.door(2, -.4, 1, 0), Parking.door(2, 0, 1, 0)));
+        check("a private bay beside an included one is the same two bays as two private",
+                near(Parking.door(3, .5, 1, 1)[2], Parking.door(3, .5, 2, 0)[2]));
+        check("a negative or non-finite right is refused", refused(() -> Parking.door(2, .5, -1, 0))
+                && refused(() -> Parking.door(Double.NaN, .5, 0, 0)));
+
+        int addedBad = 0, identityBad = 0, addedCases = 0;
+        for (double m : ms) for (double p : ps) for (double e : new double[] {0, 1, 2}) {
+            addedCases++;
+            double got = Parking.addedCarNeed(m, p, e);
+            if (Math.abs(got - bruteAdded(m, p, e)) > 1e-12) {
+                addedBad++;
+                System.out.printf("   addedCarNeed(%s, %s, %s) = %s against %s%n", m, p, e, got, bruteAdded(m, p, e));
+            }
+            // A door of m households is a door of m - 1 plus one household, a car with probability p: the need's difference.
+            if (m >= 2) {
+                double diff = Parking.door(m, p, e, 0)[2] - Parking.door(m - 1, p, e, 0)[2];
+                if (Math.abs(diff - p * got) > 1e-12) identityBad++;
+            }
+        }
+        check("addedCarNeed() equals the difference of two enumerations at " + addedCases + " cases", addedBad == 0);
+        check("...and p x addedCarNeed(m) is door(m) less door(m - 1), the added household's own car", identityBad == 0);
+        check("a car added to a door with no bay of its own always needs one", near(Parking.addedCarNeed(1, .3, 0), 1));
+        check("...and to a one-household door with a bay of its own, never", near(Parking.addedCarNeed(1, .3, 1), 0));
+    }
+
+    // ---------------------------------------------------------------- 2
+
+    static void capitals() {
+        double whole = STRUCTURE + LAND, tol = MoneyAudit.tolerance(whole);
+        int closed = 0, reads = 0;
+        for (HousingForms.Form f : HousingForms.ALL) {
+            Parking.Capital c = Parking.capital(f, STRUCTURE, LAND);
+            double included = 0, homes = 0;
+            for (HousingRecipe.Dwelling d : f.recipe().mix()) {
+                included += d.count() * d.includedParking();
+                homes += d.count() * f.homeCapital(d.id(), STRUCTURE, LAND);
+            }
+            if (Math.abs(c.homes() + c.optional() - whole) <= tol) closed++;
+            else System.out.printf("   %s: homes %.4f + optional %.4f against %.4f%n", f.code(), c.homes(), c.optional(), whole);
+            if (near(c.homes(), homes) && near(c.lettable(), f.recipe().sharedParking() - included)
+                    && near(c.optional(), c.optionalStructure() + c.optionalLand())
+                    && near(c.phi(), c.optional() / whole)
+                    && near(c.perBay(), c.lettable() > 0 ? c.optional() / c.lettable() : 0)) reads++;
+            else System.out.printf("   %s: a figure does not read from its parts%n", f.code());
+        }
+        check("every form: homes + optional = structure + land (" + closed + " of " + HousingForms.ALL.size() + ")",
+                closed == HousingForms.ALL.size());
+        check("every form: lettable, phi and perBay read from the recipe and the shares (" + reads + ")", reads == HousingForms.ALL.size());
+        Parking.Capital c14 = Parking.capital(form("C14"), STRUCTURE, LAND);
+        check("C14, whose every bay is included, has no optional capital and nothing to let",
+                c14.optional() <= tol && c14.lettable() == 0 && c14.perBay() == 0);
+        check("a form with no optional parking and no bays (C02) has nothing to let",
+                Parking.capital(form("C02"), STRUCTURE, LAND).lettable() == 0);
+        check("a negative capital is refused", refused(() -> Parking.capital(form("C06"), -1, 0)));
+
+        // Section 12's catalogue: C06 14.388 building + 0.100 parking on 1.250 land, C10 47.988 + 5.600 on 1.200 ($m, here dollars).
+        Parking.Capital c06 = Parking.capital(form("C06"), 14.488e6, 1.25e6);
+        Parking.Capital c10 = Parking.capital(form("C10"), 53.588e6, 1.2e6);
+        close("C06 optional capital is the parking 0.100 and the land the homes leave (0.350)", c06.optional(), .45e6, CATALOGUE);
+        close("C10's optional capital is its 5.600 less the 16 included bays' share (64 of its 80 bays let)", c10.optional(), 5.6e6 * 64 / 80, CATALOGUE);
+        close("C06 lets 20 bays", c06.lettable(), 20, 0);
+        close("C10 lets 64 bays of its 80, 16 are included", c10.lettable(), 64, 0);
+        close("the per-bay capital ratio C06 : C10 is the catalogue's (0.100 + 0.35)/20 : 5.6/80",
+                c06.perBay() / c10.perBay(), ((0.100 + 0.35) / 20) / (5.6 / 80), CATALOGUE);
+        double a06 = c06.perBay() * RealEstate.LANDLORD_YIELD / 12, a10 = c10.perBay() * RealEstate.LANDLORD_YIELD / 12;
+        check("the anchors are the catalogue's 109 and 338 to the dollar (" + a06 + ", " + a10 + ")",
+                Math.round(a06) == 109 && Math.round(a10) == 338);
+    }
+
+    // ---------------------------------------------------------------- 3
+
+    static void billing() {
+        int c02 = form("C02").id(), c07 = form("C07").id();
+        // A house with a bay of its own, every household a car: the bay is its own, nothing is let or billed.
+        Parking house = new Parking();
+        alloc(house, stock(10, "C02"), List.of(need("A", "C02", "H120", 10, 10, 1, RICH)), List.of(), 1);
+        Parking.Pool hp = house.pool(c02);
+        check("C02, p = 1: a pool of private bays only, no supply", hp != null && hp.supply() == 0 && hp.privateBays() == 10 * dwelling("C02", "H120").privateParking());
+        check("...its cars use their own bays and bill nothing", house.leases().isEmpty() && house.receipts() == 0
+                && hp.privateUsed() == 10 && house.noSupply() == 0 && house.unservedByCell().isEmpty());
+
+        // A door with an included right: the right is used, nothing is billed.
+        Parking incl = new Parking();
+        alloc(incl, stock(2, "C07"), List.of(need("A", "C07", "L", 8, 8, 1, RICH)), List.of(), 1);
+        Parking.Pool ip = incl.pool(c07);
+        check("C07 L, p = 1: an included right per door is used and bills nothing", incl.leases().isEmpty()
+                && incl.receipts() == 0 && ip.includedUsed() == 8 && near(ip.included(), 2 * 4));
+
+        // Homes with no bay of their own: their cars take optional bays at the pool's ask.
+        Parking par = new Parking();
+        List<HousingInventory.Stock> st = stock(10, "C07");
+        double ask = anchorOf("C07");
+        alloc(par, st, List.of(need("B", "C07", "S", 20, 20, 1, RICH), need("B", "C07", "F", 30, 30, 1, RICH),
+                need("B2", "C07", "S", 5, 5, 1, RICH),
+                need("D", "C07", "L", 10, 20, 1, RICH), need("D#sharing", "C07", "F", 2, 10, 1, RICH)), List.of(), 1);
+        Parking.Pool p = par.pool(c07);
+        check("a new pool opens at its anchor", near(p.ask(), ask) && near(p.anchor(), ask));
+        double optional = 0, extra = 0;
+        for (Parking.Lease l : par.leases()) if (l.cell().equals("B")) { optional += l.optional(); extra += l.extra(); }
+        check("C07 S and F, p = 1: every car is an optional bay (50), none extra", near(optional, 50) && extra == 0);
+        check("...billed bays x the ask, and a cell whose name only begins with 'B' (B2: 5 bays) is not its bill",
+                near(par.billFor("B", 1), 50 * ask) && near(bays(par, "B2"), 5));
+        double dOptional = 0, dExtra = 0, dBays = 0;
+        for (Parking.Lease l : par.leases()) if (l.cell().equals("D") && l.home().dwelling().equals("L")) { dOptional += l.optional(); dExtra += l.extra(); dBays += l.bays(); }
+        check("C07 L with two households on a door, p = 1: the second car is an extra bay, one a door (10), none optional",
+                near(dExtra, 10) && dOptional == 0 && near(dBays, 10));
+        check("...and the first car used the door's included right (10 of the pool's)", near(p.includedUsed(), 10 + 0));
+        check("a sharing cell's bays bill to its owner cell's line: billFor() reads 'D' and 'D#sharing' alike",
+                near(par.billFor("D", 2), (10 + bays(par, "D#sharing")) * ask / 2) && par.billFor("D", 0) == 0);
+        check("receipts() is every bill and the pool's receipts are its own", near(par.receipts(), p.receipts()) && near(par.receipts(c07), p.receipts()));
+        check("the pool's lettable bays are its supply less the included rights", near(p.lettable(), p.supply() - p.included()));
+        double quoted = par.quote(key("C07", "S"), dwelling("C07", "S"), 1, 1);
+        check("a household's quoted bill is the ask for the bay it needs (m = 1, p = 1)", near(quoted, p.ask()));
+        check("...and half the ask at p = .5, one household to a door", near(par.quote(key("C07", "S"), dwelling("C07", "S"), .5, 1), p.ask() * .5));
+        check("...nothing on a class with a bay of its own (C07 L, one household, one right)", par.quote(key("C07", "L"), dwelling("C07", "L"), 1, 1) == 0);
+        check("...and nothing where the pool has nothing to let (C02)", house.quote(key("C02", "H120"), dwelling("C02", "H120"), 1, 1) == 0);
+
+        // The rights follow the titles: a partial transfer moves them atomically, the pool's reservation does not move.
+        List<BuildingsTemplate> templates = new ArrayList<>();
+        HousingForms.installFallback(templates);
+        BuildingsTemplate t07 = templates.stream().filter(t -> t.getId() == c07).findFirst().orElseThrow();
+        HousingInventory inv = new HousingInventory(() -> List.of(new BuildingsStacks(t07, 4)), () -> 0L);
+        HousingInventory.Key lKey = key("C07", "L");
+        HousingRecipe.Dwelling lDwelling = dwelling("C07", "L");
+        double before = Parking.includedRights(inv, lKey, HousingInventory.Owner.REAL_ESTATE, lDwelling);
+        inv.transfer(lKey, HousingInventory.Owner.REAL_ESTATE, HousingInventory.Owner.HOUSEHOLD, 5, 0);
+        double household = Parking.includedRights(inv, lKey, HousingInventory.Owner.HOUSEHOLD, lDwelling);
+        double estate = Parking.includedRights(inv, lKey, HousingInventory.Owner.REAL_ESTATE, lDwelling);
+        check("C07 holds 16 included rights (4 structures x 4 L homes)", near(before, 16));
+        check("a partial transfer of 5 L homes moves 5 rights to the buyer and leaves 11, the total unchanged",
+                near(household, 5) && near(estate, 11) && near(household + estate, before));
+        Parking titled = new Parking();
+        alloc(titled, inv.stock(), List.of(), List.of(), 1);
+        check("...and the pool's included reservation is the structures' whoever holds the title",
+                near(titled.pool(c07).included(), before) && near(titled.pool(c07).supply(), 4 * 12));
+    }
+
+    // ---------------------------------------------------------------- 4
+
+    static void reservation() {
+        int id = form("C07").id();
+        List<HousingInventory.Stock> st = stock(5, "C07");
+        List<Parking.Need> nobody = List.of(need("A", "C07", "S", 10, 10, 0, RICH), need("A", "C07", "F", 20, 30, 0, RICH),
+                need("B", "C07", "L", 8, 16, 0, RICH));
+        Parking par = new Parking();
+        alloc(par, st, nobody, List.of(), 1);
+        Parking.Pool p = par.pool(id);
+        check("C07 with no car anywhere: the pool reserves its included rights (5 structures x 4)", near(p.included(), 5 * 4));
+        check("...lets nothing and bills nothing", p.leased() == 0 && par.leases().isEmpty() && par.receipts() == 0 && p.receipts() == 0);
+        check("...the vacant is supply less the reservation (60 - 20 = 40)", near(p.supply(), 60) && near(p.vacant(), p.supply() - p.included()));
+        check("...no household went unserved", par.unservedByCell().isEmpty() && par.noSupply() == 0 && par.fullPool() == 0 && par.pricedOut() == 0);
+        check("...a household with no car needs no bay: its need is zero, not a bill of zero",
+                nobody.stream().allMatch(n -> n.bays() == 0 && n.cars() == 0));
+        Parking cars = new Parking();
+        alloc(cars, st, List.of(need("A", "C07", "S", 10, 10, 1, RICH), need("B", "C07", "L", 8, 8, 1, RICH)), List.of(), 2);
+        check("the reservation is the same with the cars there: it is the structures' and not the use's",
+                near(cars.pool(id).included(), p.included()) && near(cars.pool(id).supply(), p.supply()));
+        check("...and the cars the rights hold, L, bill nothing while S's bill", near(cars.pool(id).leased(), 10) && cars.pool(id).includedUsed() == 8);
+    }
+
+    // ---------------------------------------------------------------- 5
+
+    static void fullAndEmpty() {
+        int id = form("C08").id();
+        List<HousingInventory.Stock> st = stock(1, "C08");
+        // Low demand: a tenth of the households have a car.
+        Parking low = new Parking();
+        alloc(low, st, List.of(need("A", "C08", "F", 63, 63, .1, RICH)), List.of(), 1);
+        Parking.Pool lp = low.pool(id);
+        check("C08 lets 32 bays to its 63 doors", near(lp.lettable(), 32) && near(lp.supply(), 32) && lp.included() == 0);
+        check("p = .1: the cars (6.3) are all leased and the pool has vacancy", near(lp.leased(), 6.3) && near(lp.vacant(), 32 - 6.3));
+        check("...nobody unserved, none rationed", low.fullPool() == 0 && low.unservedByCell().isEmpty() && near(lp.demand(), 6.3));
+
+        // High demand: every household has a car; two cells with the same need share what there is, in whichever order they came.
+        List<Parking.Need> ab = List.of(need("A", "C08", "F", 31.5, 31.5, 1, RICH), need("B", "C08", "F", 31.5, 31.5, 1, RICH));
+        List<Parking.Need> ba = List.of(ab.get(1), ab.get(0));
+        Parking high = new Parking(), flipped = new Parking();
+        alloc(high, st, ab, List.of(), 1);
+        alloc(flipped, st, ba, List.of(), 1);
+        Parking.Pool hp = high.pool(id);
+        check("p = 1: the pool is full to its last bay (V = 0)", near(hp.leased(), 32) && hp.vacant() <= 1e-9 && hp.leased() <= hp.lettable());
+        check("...the 31 bays it has not are counted rationed and unserved, not leased", near(high.fullPool(), 31)
+                && near(high.unservedByCell().getOrDefault("A", 0.0) + high.unservedByCell().getOrDefault("B", 0.0), 31) && near(hp.unserved(), 31));
+        check("...equal needs share pro rata: 16 bays each", near(bays(high, "A"), 16) && near(bays(high, "B"), 16));
+        check("...and the order they came in confers no priority (bit for bit)", high.leases().equals(flipped.leases())
+                && high.unservedByCell().equals(flipped.unservedByCell()) && high.fullPool() == flipped.fullPool());
+        Parking unequal = new Parking();
+        alloc(unequal, st, List.of(need("A", "C08", "F", 10, 10, 1, RICH), need("B", "C08", "F", 53, 53, 1, RICH)), List.of(), 1);
+        check("unequal needs share in proportion to what they asked (10 : 53)",
+                near(bays(unequal, "A") / 10, bays(unequal, "B") / 53) && near(bays(unequal, "A") + bays(unequal, "B"), 32));
+
+        // A budget short of the ask is priced out; a pool with nothing to let is no supply; neither deletes the cars.
+        Parking priced = new Parking();
+        double ask = anchorOf("C08");
+        alloc(priced, st, List.of(need("A#sharing", "C08", "F", 10, 10, 1, ask / 2), need("B", "C08", "F", 10, 10, 1, Double.NaN),
+                need("C", "C08", "F", 10, 10, 1, RICH)), List.of(), 1);
+        check("a slack under the ask, or none known, is priced out (20 bays) and counted to the owner cell",
+                near(priced.pricedOut(), 20) && near(priced.unservedByCell().getOrDefault("A", 0.0), 10)
+                        && near(priced.unservedByCell().getOrDefault("B", 0.0), 10) && bays(priced, "A#sharing") == 0 && bays(priced, "B") == 0);
+        check("...and the one who can pay has its bays (10), priced-out demand is not the pool's demand", near(bays(priced, "C"), 10) && near(priced.pool(id).demand(), 10));
+        Parking none = new Parking();
+        alloc(none, stock(1, "C14"), List.of(need("A", "C14", "A", 10, 20, 1, RICH)), List.of(), 1);
+        double expected = 10 * Parking.door(2, 1, 0, 1)[2];
+        check("C14, whose every bay is included, has nothing to let: the cars past the rights are no-supply (" + expected + ")",
+                near(none.noSupply(), expected) && none.leases().isEmpty() && none.pricedOut() == 0 && near(none.unservedByCell().getOrDefault("A", 0.0), expected));
+        Parking nopool = new Parking();
+        alloc(nopool, stock(1, "C08"), List.of(need("A", "C06", "S", 10, 10, 1, RICH)), List.of(), 1);
+        check("a need on a form with no pool at all is no-supply too", near(nopool.noSupply(), 10) && nopool.leases().isEmpty());
+
+        // The ask over 24 months: high demand raises it, low lets it fall; both stay finite and nonnegative.
+        double anchor = anchorOf("C08");
+        double[] highPath = path(st, 1.0, NO_CARRY, RICH);
+        double[] lowPath = path(st, .1, NO_CARRY, RICH);
+        check("24 months of high demand: the ask rises above the anchor, finite and nonnegative", highPath[1] > anchor * 1.2 && highPath[2] >= 0 && Double.isFinite(highPath[1]));
+        check("24 months of low demand: the ask falls below the anchor and stays finite and nonnegative", lowPath[1] < anchor * .9 && lowPath[2] >= 0 && Double.isFinite(lowPath[1]));
+        double phi = Parking.capital(form("C08"), STRUCTURE, LAND).phi();
+        double carryTotal = 30 * anchor * 32;                   // a facility whose carry is far past what its bays let at the anchor
+        double[] carried = path(st, 1.0, i -> carryTotal / phi, RICH);
+        check("a full pool whose carry passes its rents walks up to carry over the bays let, past the carry-free path",
+                carried[1] > highPath[1] && carried[1] <= carryTotal / 32 * (1 + 1e-9));
+        double[] bound = path(st, 1.0, NO_CARRY, anchor * 1.5);
+        check("households that can pay 1.5 x the anchor price themselves out above it (" + bound[4] + " bays in the worst month): the ask stays finite and nonnegative",
+                Double.isFinite(bound[1]) && bound[1] >= 0 && bound[1] <= highPath[1] * 1.0001 && bound[4] > 0);
+    }
+
+    /**
+     * 24 months of one cell's need against a C08 pool, each month's incumbents the last month's leases:
+     * {month 0 ask, ask after, lowest ask, last demand, most bays priced out in a month}.
+     */
+    static double[] path(List<HousingInventory.Stock> st, double p, IntToDoubleFunction carry, double slack) {
+        Parking par = new Parking();
+        double min = Double.MAX_VALUE, priced = 0;
+        int id = form("C08").id();
+        for (int month = 1; month <= 24; month++) {
+            par.allocate(st, CAPS, carry, List.of(need("A", "C08", "F", 63, 63, p, slack)), par.leases(), month);
+            priced = Math.max(priced, par.pricedOut());
+            par.reprice(0);
+            min = Math.min(min, par.pool(id).ask());
+        }
+        par.allocate(st, CAPS, carry, List.of(need("A", "C08", "F", 63, 63, p, slack)), par.leases(), 25);
+        return new double[] {anchorOf("C08"), par.pool(id).ask(), min, par.pool(id).demand(), priced};
+    }
+
+    // ---------------------------------------------------------------- 6
+
+    static void fractions() {
+        int c08 = form("C08").id(), c07 = form("C07").id();
+        double m = 1.6, p = .43;
+        // A pool with room: five leases of a fraction of a door.
+        double[] counts = {.37, .5, 1.3, 2.7, 4.1};
+        List<Parking.Need> needs = new ArrayList<>();
+        double sum = 0, expected = 0;
+        for (int i = 0; i < counts.length; i++) {
+            needs.add(need("C" + i, "C08", "F", counts[i], counts[i] * m, p, RICH));
+            sum += counts[i];
+            expected += counts[i] * brute(m, p, 0, 0)[2];
+        }
+        Parking par = new Parking();
+        alloc(par, stock(3, "C08"), needs, List.of(), 1);
+        Parking.Pool pool = par.pool(c08);
+        double leased = 0;
+        for (Parking.Lease l : par.leases()) leased += l.bays();
+        check("leases of fractions of a door: the bays let are the enumeration's need (" + expected + ")", near(leased, expected) && near(pool.leased(), leased));
+        check("...every cohort's bays are m x p of its doors (" + m * p + " a door)", par.leases().stream().allMatch(l -> near(l.bays(), m * p * counts[Integer.parseInt(l.cell().substring(1))])));
+        identity("C08, room to spare", pool);
+        check("...none rationed, none unserved", par.fullPool() == 0 && par.unservedByCell().isEmpty() && sum > 0);
+
+        // A mixed form with included rights: the L doors' first car is the right's, the second a bay.
+        Parking mixed = new Parking();
+        List<Parking.Need> mn = List.of(need("A", "C07", "S", .37, .37 * m, p, RICH), need("A", "C07", "F", 1.3, 1.3 * m, p, RICH),
+                need("A", "C07", "L", 2.7, 2.7 * m, p, RICH));
+        alloc(mixed, stock(7, "C07"), mn, List.of(), 1);
+        double want = (.37 + 1.3) * brute(m, p, 0, 0)[2] + 2.7 * brute(m, p, 0, 1)[2];
+        check("C07 with the rights on L: the bays let are the enumeration's (" + want + ")", near(mixed.pool(c07).leased(), want));
+        identity("C07, rights on L", mixed.pool(c07));
+        check("...the rights used are the enumeration's", near(mixed.pool(c07).includedUsed(), 2.7 * brute(m, p, 0, 1)[1]));
+
+        // A pool that these fractions overfill: its lettings are its lettable bays to the last ulp, never past.
+        Parking full = new Parking();
+        List<Parking.Need> many = new ArrayList<>();
+        for (int i = 0; i < 7; i++) many.add(need("C" + i, "C08", "F", 14.3 + i * .37, (14.3 + i * .37) * m, p, RICH));
+        alloc(full, stock(1, "C08"), many, List.of(), 1);
+        Parking.Pool fp = full.pool(c08);
+        check("a pool the fractions overfill is let to its lettable bays and not past (" + fp.leased() + " of " + fp.lettable() + ")",
+                fp.leased() <= fp.lettable() && fp.lettable() - fp.leased() <= FamilyModel.packingRounding(fp.lettable()));
+        identity("C08, overfilled", fp);
+        double demand = 0;
+        for (Parking.Need n : many) demand += n.bays();
+        check("...and what it could not let is counted: demand = leased + rationed", near(demand, fp.leased() + full.fullPool()));
+    }
+
+    /** S = I + L + V with every term nonnegative. */
+    static void identity(String label, Parking.Pool p) {
+        double tol = MoneyAudit.tolerance(p.supply());
+        check(label + ": S = I + L + V within tolerance, every term nonnegative",
+                Math.abs(p.supply() - (p.included() + p.leased() + p.vacant())) <= tol
+                        && p.supply() >= 0 && p.included() >= 0 && p.leased() >= 0 && p.vacant() >= 0);
+    }
+
+    // ---------------------------------------------------------------- 7
+
+    static void incumbents() {
+        int id = form("C08").id();
+        HousingInventory.Key f = key("C08", "F");
+        List<HousingInventory.Stock> st = stock(1, "C08");
+        // A newcomer asks as much as the sitting tenant: the tenant keeps its bays.
+        Parking par = new Parking();
+        alloc(par, st, List.of(need("B", "C08", "F", 20, 20, 1, RICH), need("A", "C08", "F", 20, 20, 1, RICH)),
+                List.of(new Parking.Lease("A", f, 20, 0, 100)), 1);
+        check("a full pool: the incumbent keeps its 20 bays whole", near(bays(par, "A"), 20));
+        check("...the newcomer has the 12 left and 8 are rationed", near(bays(par, "B"), 12) && near(par.fullPool(), 8)
+                && near(par.unservedByCell().getOrDefault("B", 0.0), 8) && !par.unservedByCell().containsKey("A"));
+        Parking none = new Parking();
+        alloc(none, st, List.of(need("B", "C08", "F", 20, 20, 1, RICH), need("A", "C08", "F", 20, 20, 1, RICH)), List.of(), 1);
+        check("...with no incumbent the same needs share 16 each", near(bays(none, "A"), 16) && near(bays(none, "B"), 16));
+        // An incumbent keeps no more than its need now funds.
+        Parking less = new Parking();
+        alloc(less, st, List.of(need("B", "C08", "F", 25, 25, 1, RICH), need("A", "C08", "F", 5, 5, 1, RICH)),
+                List.of(new Parking.Lease("A", f, 30, 0, 100)), 1);
+        check("an incumbent keeps what its need still funds (5 of 30), the freed bays go to the newcomer (25)",
+                near(bays(less, "A"), 5) && near(bays(less, "B"), 25));
+        // A pool that shrank under its incumbents cuts them pro rata, and a newcomer gets nothing.
+        Parking shrunk = new Parking();
+        alloc(shrunk, st, List.of(need("A", "C08", "F", 25, 25, 1, RICH), need("B", "C08", "F", 25, 25, 1, RICH), need("N", "C08", "F", 5, 5, 1, RICH)),
+                List.of(new Parking.Lease("A", f, 25, 0, 100), new Parking.Lease("B", f, 25, 0, 100)), 1);
+        check("a pool of 32 under incumbents of 50: each is cut pro rata to 16, the newcomer has none",
+                near(bays(shrunk, "A"), 16) && near(bays(shrunk, "B"), 16) && bays(shrunk, "N") == 0);
+        check("...the 23 bays no one could hold are counted rationed (50 + 5 - 32)", near(shrunk.fullPool(), 23) && near(shrunk.pool(id).leased(), 32));
+        check("an incumbent on a home the stock no longer has is dropped, not carried",
+                refusedFree(st, new Parking.Lease("A", new HousingInventory.Key(9999, "X"), 5, 0, 5)));
+
+        // A route: a third of a cell's households move, and their bays and bills go with them.
+        Parking.Lease a = new Parking.Lease("A", f, 20, 0, 100), b = new Parking.Lease("B", f, 4, 0, 8);
+        var route = new HouseholdBalance.HousingRoute(Map.of("A", 10.0), Map.of("A", Map.of("B", 3.0)));
+        List<Parking.Lease> moved = Parking.carry(List.of(a, b), route);
+        double kept = 0, taken = 0, keptBill = 0, takenBill = 0;
+        for (Parking.Lease l : moved) {
+            if (l.cell().equals("A")) { kept += l.bays(); keptBill += l.bill(); }
+            if (l.cell().equals("B")) { taken += l.bays(); takenBill += l.bill(); }
+        }
+        check("30% of cell A's households move to B: A keeps 14 bays and 70, B has its 4 and 8 and the 6 and 30 that came",
+                near(kept, 14) && near(keptBill, 70) && near(taken, 10) && near(takenBill, 38));
+        check("...totals unchanged and the cohorts coalesced", near(kept + taken, 24) && near(keptBill + takenBill, 108) && moved.size() == 2);
+        check("a route that moves nobody leaves the leases as they are", Parking.carry(List.of(a, b), HouseholdBalance.HousingRoute.NONE).equals(List.of(a, b)));
+        var all = new HouseholdBalance.HousingRoute(Map.of("A", 10.0), Map.of("A", Map.of("B", 10.0)));
+        List<Parking.Lease> everyone = Parking.carry(List.of(a), all);
+        check("a cell that sends all its households leaves none behind", everyone.size() == 1 && everyone.get(0).cell().equals("B") && near(everyone.get(0).bays(), 20));
+    }
+
+    /** Whether an incumbent on a home that is not in the stock leaves no lease behind. */
+    static boolean refusedFree(List<HousingInventory.Stock> st, Parking.Lease ghost) {
+        Parking par = new Parking();
+        alloc(par, st, List.of(need("A", "C08", "F", 5, 5, 1, RICH)), List.of(ghost), 1);
+        return par.leases().stream().noneMatch(l -> l.home().recipe() == 9999) && near(bays(par, "A"), 5);
+    }
+
+    // ---------------------------------------------------------------- 8
+
+    static void common() {
+        int id = form("C08").id();
+        List<HousingInventory.Stock> st = stock(2, "C08");
+        double phi = Parking.capital(form("C08"), STRUCTURE, LAND).phi();
+        double receipts = 20 * anchorOf("C08");
+        // The facility's carry is three times what the bays let: the account cannot meet its share.
+        double carryHigh = 3 * receipts;
+        Parking par = new Parking();
+        par.allocate(st, CAPS, i -> carryHigh / (phi * 2), List.of(need("A", "C08", "F", 20, 20, 1, RICH)), List.of(), 1);
+        check("the pool's carry is the facility's whole carry (" + carryHigh + ")", near(par.pool(id).carry(), carryHigh) && near(par.pool(id).receipts(), receipts));
+        par.transferToCommon(id, .25);
+        par.transferToCommon(id, .5);
+        check("a quarter and then a half to the common account: three quarters of the facility is held in common", near(par.pool(id).commonShare(), .75));
+        check("a further half is refused and nothing changes", refused(() -> par.transferToCommon(id, .5)) && near(par.pool(id).commonShare(), .75));
+        check("a negative, non-finite or unknown-pool transfer is refused too", refused(() -> par.transferToCommon(id, -.1))
+                && refused(() -> par.transferToCommon(id, Double.NaN)) && refused(() -> par.transferToCommon(9999, .1)) && near(par.pool(id).commonShare(), .75));
+        check("Real Estate books the quarter of the receipts that is still its own", near(par.realEstateReceipts(), .25 * receipts));
+        Parking.Settlement s = par.settleCommon();
+        check("the common account took in three quarters of the receipts", near(s.received(), .75 * receipts) && near(par.pool(id).commonReceived(), .75 * receipts));
+        check("...paid what its cash held (no more than it took in) and owes the rest of its share of the carry",
+                near(s.recovered(), .75 * receipts) && near(par.commonCash(), 0) && near(par.callDue(), .75 * carryHigh - .75 * receipts)
+                        && near(par.pool(id).recovered(), s.recovered()));
+        // A carry under the receipts: the account pays its share whole and keeps the cash over, month on month.
+        double carryLow = receipts / 2;
+        Parking rich = new Parking();
+        rich.allocate(st, CAPS, i -> carryLow / (phi * 2), List.of(need("A", "C08", "F", 20, 20, 1, RICH)), List.of(), 1);
+        rich.transferToCommon(id, .75);
+        Parking.Settlement first = rich.settleCommon();
+        check("a carry under the receipts: the account pays its share of it whole (" + .75 * carryLow + "), owes nothing",
+                near(first.recovered(), .75 * carryLow) && rich.callDue() == 0 && near(rich.commonCash(), .75 * (receipts - carryLow)));
+        rich.settleCommon();
+        check("...and its cash accumulates month on month", near(rich.commonCash(), 2 * .75 * (receipts - carryLow)));
+        rich.transferToCommon(id, .25);
+        check("the whole facility may pass to the common account, and not past it", near(rich.pool(id).commonShare(), 1)
+                && refused(() -> rich.transferToCommon(id, .01)) && rich.realEstateReceipts() == 0);
+        Parking untouched = new Parking();
+        alloc(untouched, st, List.of(need("A", "C08", "F", 20, 20, 1, RICH)), List.of(), 1);
+        Parking.Settlement none = untouched.settleCommon();
+        check("a facility with nothing in common settles nothing and Real Estate books all its receipts",
+                none.received() == 0 && none.recovered() == 0 && near(untouched.realEstateReceipts(), untouched.receipts()));
+    }
+
+    // ---------------------------------------------------------------- 9
+
+    /** A parking state with every kind of thing in it: four pools, leases, a common account, the counters. */
+    static Parking busy() {
+        Parking par = new Parking();
+        List<HousingInventory.Stock> st = new ArrayList<>(stock(5, "C07"));
+        st.addAll(stock(2, "C08"));
+        st.addAll(stock(1, "C14"));
+        st.addAll(stock(4, "C02"));
+        double phi07 = Parking.capital(form("C07"), STRUCTURE, LAND).phi(), phi08 = Parking.capital(form("C08"), STRUCTURE, LAND).phi();
+        IntToDoubleFunction carry = id -> id == form("C07").id() ? 1234.5678 / (phi07 * 5) : id == form("C08").id() ? 2345.678 / (phi08 * 2) : 0;
+        for (int month = 1; month <= 3; month++) {
+            par.allocate(st, CAPS, carry, List.of(need("A", "C07", "S", 10.37, 10.37, .43, RICH), need("A", "C07", "F", 20, 32, .43, RICH),
+                    need("B#sharing", "C07", "L", 8, 40, .7, RICH), need("C", "C08", "F", 45.5, 70, .9, RICH),
+                    need("D", "C14", "A", 10, 20, 1, RICH), need("E", "C02", "H120", 4, 8, 1, RICH),
+                    need("F", "C08", "F", 30, 30, .5, 1e-3)), par.leases(), month);
+            par.reprice(.003);
+        }
+        par.transferToCommon(form("C08").id(), .3);
+        par.settleCommon();
+        par.setNoHome(3.5); par.setOutside(.25); par.setNewCarParking(12.3456789);
+        return par;
+    }
+
+    static boolean sameBits(Parking.State a, Parking.State b) {
+        if (a.month != b.month || a.pools.size() != b.pools.size() || !a.leases.equals(b.leases) || !a.unservedByCell.equals(b.unservedByCell)) return false;
+        if (Double.doubleToLongBits(a.noSupply) != Double.doubleToLongBits(b.noSupply) || Double.doubleToLongBits(a.fullPool) != Double.doubleToLongBits(b.fullPool)
+                || Double.doubleToLongBits(a.pricedOut) != Double.doubleToLongBits(b.pricedOut) || Double.doubleToLongBits(a.noHome) != Double.doubleToLongBits(b.noHome)
+                || Double.doubleToLongBits(a.outside) != Double.doubleToLongBits(b.outside) || Double.doubleToLongBits(a.newCarParking) != Double.doubleToLongBits(b.newCarParking)) return false;
+        try {
+            for (int i = 0; i < a.pools.size(); i++) for (var field : Parking.PoolState.class.getFields()) {
+                Object x = field.get(a.pools.get(i)), y = field.get(b.pools.get(i));
+                if (x instanceof Double dx ? Double.doubleToLongBits(dx) != Double.doubleToLongBits((Double) y) : !x.equals(y)) {
+                    System.out.println("   differs: pool " + a.pools.get(i).recipe + " " + field.getName() + " " + x + " against " + y);
+                    return false;
+                }
+            }
+        } catch (IllegalAccessException e) { throw new IllegalStateException(e); }
+        return true;
+    }
+
+    static void saves() {
+        Parking par = busy();
+        Parking.State state = par.forSave();
+        check("the busy city has pools, leases, a common account, unserved cars and a counter to save",
+                state.pools.size() == 4 && !state.leases.isEmpty() && par.commonCash() + par.callDue() > 0
+                        && !state.unservedByCell.isEmpty() && state.newCarParking > 0);
+        Gson gson = new Gson();
+        String json = gson.toJson(state);
+        Parking back = new Parking();
+        back.restore(gson.fromJson(json, Parking.State.class));
+        check("save, Gson, restore: every pool field, lease and counter bit for bit", sameBits(state, back.forSave()));
+        check("...and the text a second save writes is the first's", gson.toJson(back.forSave()).equals(json));
+        check("...the figures read the same through the views", back.pools().equals(par.pools()) && back.leases().equals(par.leases()));
+
+        // A snapshot copy is its own: changing what was saved does not change the model.
+        Parking.State copy = par.forSave();
+        copy.pools.get(0).ask += 1;
+        copy.leases = new ArrayList<>();
+        check("a saved snapshot is a copy, not a view", sameBits(state, par.forSave()));
+
+        Parking target = busy();
+        String intact = gson.toJson(target.forSave());
+        Parking.State bad = target.forSave();
+        Parking.Lease first = bad.leases.get(0);
+        double lettable = target.pool(first.home().recipe()).lettable();
+        bad.leases.set(0, new Parking.Lease(first.cell(), first.home(), lettable + 5, 0, first.bill()));
+        check("a snapshot whose leases pass their pool's lettable bays is refused", refused(() -> target.restore(bad)));
+        check("...and the model is as it was", gson.toJson(target.forSave()).equals(intact));
+        Parking.State noPool = target.forSave();
+        noPool.leases.add(new Parking.Lease("Z", new HousingInventory.Key(9999, "X"), 1, 0, 1));
+        check("a lease whose recipe has no pool is refused, the model intact", refused(() -> target.restore(noPool)) && gson.toJson(target.forSave()).equals(intact));
+        Parking.State share = target.forSave();
+        share.pools.get(0).commonShare = 1.5;
+        check("a common share past the whole is refused, the model intact", refused(() -> target.restore(share)) && gson.toJson(target.forSave()).equals(intact));
+        Parking.State nan = target.forSave();
+        nan.pools.get(1).ask = Double.NaN;
+        check("a non-finite figure is refused, the model intact", refused(() -> target.restore(nan)) && gson.toJson(target.forSave()).equals(intact));
+        Parking.State negative = target.forSave();
+        negative.noSupply = -1;
+        check("a negative counter is refused, the model intact", refused(() -> target.restore(negative)) && gson.toJson(target.forSave()).equals(intact));
+        target.restore(null);
+        check("a null snapshot resets the model", target.pools().isEmpty() && target.leases().isEmpty() && target.receipts() == 0
+                && target.noSupply() == 0 && target.month() == Integer.MIN_VALUE);
+        Parking fresh = new Parking();
+        fresh.restore(gson.fromJson("{}", Parking.State.class));
+        check("an older save with none of it restores an empty model", fresh.pools().isEmpty() && fresh.leases().isEmpty());
+
+        // A redenomination moves every money figure by the scale and no quantity.
+        Parking money = busy();
+        Parking.State was = money.forSave();
+        money.redenominate(10);
+        Parking.State now = money.forSave();
+        boolean moneyMoved = true, quantitiesStayed = true;
+        for (int i = 0; i < was.pools.size(); i++) {
+            Parking.PoolState a = was.pools.get(i), b = now.pools.get(i);
+            moneyMoved &= near(b.ask, a.ask * 10) && near(b.anchor, a.anchor * 10) && near(b.carry, a.carry * 10) && near(b.receipts, a.receipts * 10)
+                    && near(b.commonCash, a.commonCash * 10) && near(b.callDue, a.callDue * 10) && near(b.commonReceived, a.commonReceived * 10)
+                    && near(b.recovered, a.recovered * 10);
+            quantitiesStayed &= b.supply == a.supply && b.included == a.included && b.lettable == a.lettable && b.demand == a.demand
+                    && b.unserved == a.unserved && b.commonShare == a.commonShare && b.privateUsed == a.privateUsed;
+        }
+        for (int i = 0; i < was.leases.size(); i++) {
+            moneyMoved &= near(now.leases.get(i).bill(), was.leases.get(i).bill() * 10);
+            quantitiesStayed &= now.leases.get(i).optional() == was.leases.get(i).optional() && now.leases.get(i).extra() == was.leases.get(i).extra();
+        }
+        moneyMoved &= near(now.newCarParking, was.newCarParking * 10);
+        check("redenominate(10): every ask, anchor, carry, receipt, account, bill and the new-car figure x 10", moneyMoved);
+        check("...no quantity moved: bays, demand, shares, unserved", quantitiesStayed && now.unservedByCell.equals(was.unservedByCell)
+                && now.noHome == was.noHome && refused(() -> money.redenominate(0)));
+    }
+}
