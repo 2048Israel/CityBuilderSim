@@ -845,17 +845,28 @@ public class CurrencyCheck {
                 city.getMonth(), seen, prices.monthsUntilRate(), prices.hasRate());
         double now = saved[5 + (seen - 1) % PriceIndex.WINDOW];
         saved[5 + seen % PriceIndex.WINDOW] = now / 1.45;
+        // ASH2: the rule reads the core (PriceIndex.ruleInflation(): less food, energy and fees), so the year is put on the core's ring as
+        // well, the last WINDOW slots of the array after its count (PriceIndex.CORE_TAIL), when the core has a year to put it on.
+        int coreAt = saved.length - PriceIndex.WINDOW, coreSeen = (int) Math.round(saved[coreAt - 1]);
+        if (coreSeen > PriceIndex.WINDOW) saved[coreAt + coreSeen % PriceIndex.WINDOW] = saved[coreAt + (coreSeen - 1) % PriceIndex.WINDOW] / 1.45;
         prices.restore(saved);
         double read = prices.inflation();
         close("fixture: the city reads a year of 45% inflation", read, .45, 1e-9);
-        city.getDebtManager().setAutopilot(true);
+        close("fixture: ...and so does the rule (ruleInflation(), the core's year or, before the core has one, the headline's)", prices.ruleInflation(), .45, 1e-9);
+        DebtManager rules = city.getDebtManager();
+        rules.setAutopilot(true);
+        // ASH2: the rule smooths, a shadow closing RULE_CLOSE of its gap a month; a city whose rule has asked this rate a while has its
+        // shadow there, and that is the dial the old stop cut short. The shadow is put at the rule's rate.
+        rules.setRuleShadow(rules.ruleRate(read));
+        double said = rules.ruledDial(prices.ruleInflation(), 0);
         System.setOut(quiet);
         try { city.simulateMonths(1); } finally { System.setOut(out); }
         out.printf("   the rule on %.1f%% inflation: %.2f%%; the dial: %.2f%%%n",
-                read * 100, city.getDebtManager().ruleRate(read) * 100,
-                city.getDebtManager().getPolicyRate() * 100);
-        close("the autopilot sets the rule's rate", city.getDebtManager().getPolicyRate(),
-                city.getDebtManager().ruleRate(read), 1e-12);
+                read * 100, rules.ruleRate(read) * 100,
+                rules.getPolicyRate() * 100);
+        close("the autopilot sets the rule's rate", rules.getPolicyRate(),
+                Math.rint(rules.ruleRate(read) / DebtManager.RULE_STEP) * DebtManager.RULE_STEP, 1e-12);
+        close("...as ruledDial() said before the month: the rule's month on the shadow at the rule's rate, the quarter point nearest it", rules.getPolicyRate(), said, 0);
         assertTrue("...past the old stop of the dial", city.getDebtManager().getPolicyRate() > OLD_DIAL_STOP);
 
         /* ---- the hot money's appetite ---- */

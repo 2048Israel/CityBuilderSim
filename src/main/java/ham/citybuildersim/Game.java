@@ -364,6 +364,7 @@ public class Game {
         debtManager.setTiedSource(() -> foreign.getRegime() == ForeignAccounts.Regime.PEG
                 || (foreign.getRegime() == ForeignAccounts.Regime.GOLD
                 && !(debtManager.isAutopilot() && debtManager.getAim() == DebtManager.Aim.INFLATION)));   // a peg ties the dial to the US's, and the curve is priced on the tied path (XR5); so does the gold, unless the autopilot aims at inflation (GD3)
+        debtManager.setRuleSource(this::theRuleCanHoldTheDial);   // whether the inflation rule sets the dial under the autopilot, as the month's top decides it: the market prices the rule's own path while it does (ASH2, REV-ASH2)
         debtManager.setTieMoneySource(() -> foreign.getRegime() == ForeignAccounts.Regime.GOLD ? "USD" : foreign.getPegAnchorCode());   // ...to its anchor's rate: the money the peg is kept in (WN4b), the US$ unless the player chose another; the gold's is always the US$ (GD3)
         businessInvestment = new BusinessInvestment(buildingManager, economyManager);
         buildingManager.setOnScrap(stack -> fittings.scrapped(stack.getBuilding().getId(), stack::getUnfitted));
@@ -14646,20 +14647,33 @@ public class Game {
          * Under GOLD (GD3) the dial is tied to the US's rate too, whatever the peg's anchor (DebtManager.goldRate()): the player's spread, or with the autopilot
          * aiming at the gold the spread the cover asks (goldSpread()), at the currency or a mix the one the gap asks - unless the autopilot aims at inflation,
          * when it is today's line, the inflation rule, untied: "aim at inflation instead and watch the gold go".
+         *
+         * SINCE ASH2 THE RULE SMOOTHS AND READS THE CORE (DebtManager, THE RULE SMOOTHS): where the inflation rule (or a
+         * band's mix) has the dial, its shadow closes on the rule at the core's year (PriceIndex.ruleInflation()) and the
+         * dial stands at the quarter point nearest it, the mix's currency term at once; every other month the shadow is
+         * the dial less the currency's term that month's regime put in it (followDial(), currencyTermInDial()), so a
+         * hand-over, the end of a peg or a band's currency aim handed to the mix starts the rule where the dial stands
+         * and counts the gap's term once, today's. Whether the rule has the dial is theRuleCanHoldTheDial(), the one
+         * answer the market's path reads too (DebtManager.ruleHoldsTheDial()).
          */
         ForeignAccounts.Regime fxRegime = foreign.getRegime();
         if (fxRegime == ForeignAccounts.Regime.PEG) {   // Canada's gold (R0f) is a peg to the US$ at par, so it is tied here too (OP1)
             debtManager.setPolicyRate(debtManager.tiedRate(foreign.currencyGap()));
+            debtManager.followDial(debtManager.currencyTermInDial());
         } else if (fxRegime == ForeignAccounts.Regime.GOLD
                 && !(debtManager.isAutopilot() && debtManager.getAim() == DebtManager.Aim.INFLATION)) {
             debtManager.setPolicyRate(debtManager.goldRate(foreign.currencyGap(), getGoldCover()));
+            debtManager.followDial(debtManager.currencyTermInDial());
         } else if (debtManager.isAutopilot() && fxRegime == ForeignAccounts.Regime.BAND
                 && debtManager.getAim() == DebtManager.Aim.CURRENCY) {
             debtManager.setPolicyRate(debtManager.currencyRate(foreign.currencyGap()));
-        } else if (debtManager.isAutopilot() && priceIndex.hasRate()) {
-            debtManager.setPolicyRate(fxRegime == ForeignAccounts.Regime.BAND && debtManager.getAim() == DebtManager.Aim.MIX
-                    ? debtManager.mixRate(priceIndex.inflation(), foreign.currencyGap())
-                    : debtManager.advisedPolicyRate(priceIndex.inflation()));
+            debtManager.followDial(debtManager.currencyTermInDial());
+        } else if (debtManager.isAutopilot() && theRuleCanHoldTheDial()) {
+            debtManager.ruleMonth(priceIndex.ruleInflation(),
+                    fxRegime == ForeignAccounts.Regime.BAND && debtManager.getAim() == DebtManager.Aim.MIX
+                            ? DebtManager.CURRENCY_WEIGHT * foreign.currencyGap() : 0);
+        } else {
+            debtManager.followDial();
         }
 
         // THE CURVE'S EXPECTATIONS, struck once a month after the dial is set
@@ -15327,7 +15341,7 @@ public class Game {
         expectations.financed(centralBank.turnFinancing(economyManager.getNationalAccounts().getAnnualGdp()));
         expectations.takeMonth(priceIndex, target, debtManager.getPolicyRate(),
                 debtManager.neutralRate(),
-                debtManager.holdingRate(priceIndex.hasRate() ? priceIndex.inflation() : target));
+                debtManager.holdingPath(priceIndex.hasRate() ? priceIndex.ruleInflation() : target));   // at what the rule reads, the core (ASH2), on its path (ASH2-H)
         handOnExpectations();
 
         // A year of the rate, so next year can tell a drift from a run.
@@ -16012,12 +16026,30 @@ public class Game {
      * (DebtManager.strikeExpectations()). nextMonth() calls it once, at the
      * top, straight after the autopilot sets the dial, so the pair and the
      * dial are struck together and held for the month; a harness calls it to
-     * read the curve the month's top will price on.
+     * read the curve the month's top will price on. Who holds the dial is not
+     * struck: the path reads it as it stands (DebtManager.ruleHoldsTheDial()).
      */
     void strikeTheCurve() {
         debtManager.strikeExpectations(
-                priceIndex.hasRate() ? priceIndex.inflation() : debtManager.getInflationTarget(),
+                priceIndex.hasRate() ? priceIndex.ruleInflation() : debtManager.getInflationTarget(),   // what the rule reads, the core (ASH2)
                 expectations.getExpectedInflation());
+    }
+
+    /**
+     * Whether the inflation rule sets the dial at the month's top when the
+     * autopilot is on (ASH2, REV-ASH2): a year of prices to read, and no peg,
+     * no gold under any aim but inflation, no band under the currency's aim -
+     * the month's branch (THE AUTOPILOT) asks exactly this, and the market's
+     * path asks it too, live (DebtManager.setRuleSource(), ruleHoldsTheDial()),
+     * so a hand taken or handed back, a regime or an aim changed, moves the
+     * path at once. Pure.
+     */
+    boolean theRuleCanHoldTheDial() {
+        ForeignAccounts.Regime regime = foreign.getRegime();
+        DebtManager.Aim aim = debtManager.getAim();
+        return priceIndex.hasRate() && regime != ForeignAccounts.Regime.PEG
+                && !(regime == ForeignAccounts.Regime.GOLD && aim != DebtManager.Aim.INFLATION)
+                && !(regime == ForeignAccounts.Regime.BAND && aim == DebtManager.Aim.CURRENCY);
     }
 
     /**
@@ -18643,6 +18675,7 @@ public class Game {
         dataSave.setStruckRate(economyManager.getStruckRate());   // ...and the D$ it was struck at (AN1)
         dataSave.setPolicyRate(debtManager.getPolicyRate());
         dataSave.setPolicyAutopilot(debtManager.isAutopilot());   // the rule's hand on the dial (from R1d to OP1 a 1900 city's rule could be saved still waiting for its bank)
+        dataSave.setPolicyRuleShadow(debtManager.heldRuleShadow());   // ...and where the rule has the rate, its shadow (ASH2; none while it does not hold the dial)
         // ...and what the autopilot aims at and the spread the dial stands at under a peg (XR2).
         dataSave.setPolicyAim(debtManager.getAim().name());
         dataSave.setPegSpread(debtManager.getPegSpread());
@@ -22624,6 +22657,9 @@ public class Game {
             if (loaded.getPolicyRate() != null) debtManager.setPolicyRate(loaded.getPolicyRate());
             // ...and whose hand was on it: an older save reads the player's.
             debtManager.setAutopilot(loaded.getPolicyAutopilot());
+            // ...and where the rule has the rate (ASH2), after the hand: a save without one (older, or made after a hand-over
+            // before the rule's first month) is the dial, set so whatever this game held before the load (REV-ASH2 P1-1).
+            debtManager.setRuleShadow(loaded.getPolicyRuleShadow() != null ? loaded.getPolicyRuleShadow() : Double.NaN);
             // ...and what it aims at, and the spread under a peg (XR2): an older
             // save reads Inflation and none, the rule it was played under.
             debtManager.setAim(loaded.getPolicyAim());
