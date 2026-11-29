@@ -5546,6 +5546,16 @@ public class HouseholdBalance {
     /** Everything the households owe the bank. */
     public double bookOwed() { return totalDebt(); }
 
+    /** What the households owe on their home mortgages (HO1) of one kind, insured or not: every cell's position balance times its households, over the kinds whose HomeKey says so. */
+    public double homeMortgageBalance(boolean insured) {
+        return sum(c -> {
+            double t = 0;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homePositions().entrySet())
+                if (e.getKey().insured() == insured) t += e.getValue().balance;
+            return t * c.households();
+        });
+    }
+
     /**
      * The census alone (HS1): the month's flows used up, the pool, the fold -
      * no month settled and nobody arriving with a buffer, so a harness reads

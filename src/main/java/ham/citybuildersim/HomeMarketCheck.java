@@ -62,6 +62,11 @@ import java.util.List;
  *  12. SAVE, RESTORE AND THE CENSUS COPY: the rows round-trip and a bad one is
  *      refused whole; the housing quote carries the owners and captures nothing;
  *      a purchase, a default and a sum of cash move exactly what they say.
+ *  13. (slice 3) THE BANK'S HOME BOOK: the home mortgages sit inside the households' book,
+ *      the uninsured weigh RISK_UNINSURED_MORTGAGE and the insured nothing; the rate, the
+ *      room, the month's lending, repayment and loss each move cash, the counters, income
+ *      and equity exactly once; the held books, the month's lines, a reset and a
+ *      redenomination carry them.
  *   (later) tenant purchase and refusal; no vacancy; partial and last real
  *   estate sale; common cash, arrears and zero owners; insufficient bank and
  *   seller funding; insured versus uninsured loss; no own-exit reacquisition;
@@ -567,6 +572,7 @@ public class HomeMarketCheck {
         leaving();
         countScaling();
         saveRestoreAndCensus();
+        bankHomeBook();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -1335,5 +1341,331 @@ public class HomeMarketCheck {
             if (sum(got[i]) > requests.get(i).quantity() + 1e-9 * Math.max(1, requests.get(i).quantity())) return false;
         }
         return true;
+    }
+
+    /* ======= 13: the bank's home book ======= */
+
+    /** What the fixtures' banks are owed: by the businesses, on the families' cards, and on home mortgages insured and not. */
+    static final double BANK_SECTOR = 9_000_000, BANK_CARDS = 500_000, BANK_INSURED = 500_000, BANK_UNINSURED = 1_000_000;
+    /** What the city has banked with a fixture's bank, so much that its funding does not bind unless a fixture says so. */
+    static final double BANK_SAVINGS = 100_000_000;
+    /** The month's loan, the owners' payment on principal and in interest, a loss, and the families' allowance the cards' loss draws on. */
+    static final double HOME_LEND = 250_000, HOME_PRINCIPAL = 120_000, HOME_INTEREST = 7_000, HOME_LOSS = 40_000, CARD_ALLOWANCE = 100_000;
+
+    /** Game.refreshBank()'s strike on a bank: its books, the families' weighed as it weighs them, and the home mortgages inside them. */
+    static void strike(Bank bank, double sector, double cards, double insured, double uninsured, double savings) {
+        bank.refresh(1, savings, 0, sector, 0, cards + insured + uninsured);
+        bank.setWeightedBook(sector, 0, cards * Bank.RISK_HOUSEHOLD + uninsured * Bank.RISK_UNINSURED_MORTGAGE
+                + insured * Bank.RISK_INSURED_MORTGAGE);
+        bank.setHomeMortgageBook(insured, uninsured);
+    }
+
+    /** A bank of one branch with no cash, its book funded from abroad down to this equity: what it is owed less what it borrowed. */
+    static Bank homeBank(double sector, double cards, double insured, double uninsured, double equity, double savings) {
+        Bank bank = new Bank();
+        strike(bank, sector, cards, insured, uninsured, savings);
+        bank.setCash(0);
+        bank.setForeignDeposits(bank.getBook() - equity);
+        return bank;
+    }
+
+    /** ...at a risk-based capital ratio x of the way from the minimum to the target (past 1 over it, under 0 under the minimum). */
+    static Bank homeBankAt(double x, double sector, double cards, double insured, double uninsured, double savings) {
+        Bank probe = homeBank(sector, cards, insured, uninsured, 0, savings);
+        double ratio = probe.capitalMinimum() + x * (probe.capitalTarget() - probe.capitalMinimum());
+        return homeBank(sector, cards, insured, uninsured, ratio * probe.getWeightedBook(), savings);
+    }
+
+    static Bank midBank() {
+        return homeBankAt(.5, BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED, BANK_SAVINGS);
+    }
+
+    /** The room Bank.homeLendingRoom() is the nearer of, for an uninsured loan: the funding, the capital at the loan's weight, the growth cap. */
+    static double uninsuredRoom(Bank b) {
+        double funding = Math.max(0, b.fundingLimit() - b.getBook());
+        double capital = Math.max(0, b.capitalLimit() - b.getWeightedBook()) / Bank.RISK_UNINSURED_MORTGAGE;
+        return Math.min(funding, Math.min(capital, b.settledProjectHeadroom()));
+    }
+
+    static void bankHomeBook() {
+        section("13. the bank's home book: inside the households' book, at their own weights, and carried");
+
+        // ---- the book and its weights
+        Bank cardsOnly = homeBank(BANK_SECTOR, BANK_CARDS, 0, 0, 1, BANK_SAVINGS);
+        Bank both = homeBank(BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED, 1, BANK_SAVINGS);
+        Bank uninsuredOnly = homeBank(BANK_SECTOR, BANK_CARDS, 0, BANK_UNINSURED, 1, BANK_SAVINGS);
+        Bank insuredOnly = homeBank(BANK_SECTOR, BANK_CARDS, BANK_INSURED, 0, 1, BANK_SAVINGS);
+        double homes = BANK_INSURED + BANK_UNINSURED;
+        close("the home mortgages are inside the households' book: it is the cards and both kinds",
+                both.getHouseholdBook(), BANK_CARDS + homes, 1e-12);
+        close("...the home book is the insured and the uninsured", both.getHomeMortgageBook(), homes, 1e-12);
+        close("...the insured part of it is the insured", both.getInsuredHomeMortgageBook(), BANK_INSURED, 1e-12);
+        close("...and the cards are the households' book less the home book", both.getCardBook(), BANK_CARDS, 1e-12);
+        close("getBook counts both kinds: what it is owed rises by the home mortgages", both.getBook() - cardsOnly.getBook(), homes, 1e-9);
+        close("the weighted book rises by RISK_UNINSURED_MORTGAGE of the uninsured",
+                uninsuredOnly.getWeightedBook() - cardsOnly.getWeightedBook(), Bank.RISK_UNINSURED_MORTGAGE * BANK_UNINSURED, 1e-9);
+        close("...and by RISK_INSURED_MORTGAGE (nothing) of the insured",
+                insuredOnly.getWeightedBook() - cardsOnly.getWeightedBook(), Bank.RISK_INSURED_MORTGAGE * BANK_INSURED, 1e-9);
+        double footed = 0, familiesFace = 0;
+        for (Bank.WeightRow row : both.weightTable()) {
+            footed += row.weighted();
+            if (row.book() == Bank.Book.FAMILIES) familiesFace = row.face();
+        }
+        close("the weight table still foots to the weighted book with them in", footed, both.getWeightedBook(), 1e-9);
+        close("...and its FAMILIES row is the households' book, home mortgages and all", familiesFace, both.getHouseholdBook(), 1e-12);
+
+        Bank clamp = homeBank(BANK_SECTOR, BANK_CARDS, 0, 0, 1, BANK_SAVINGS);
+        double whole = clamp.getHouseholdBook();
+        clamp.setHomeMortgageBook(-5, -7);
+        check("a negative home book is none", clamp.getHomeMortgageBook() == 0 && clamp.getInsuredHomeMortgageBook() == 0);
+        clamp.setHomeMortgageBook(whole * 2, whole * 2);
+        check("a home book past the households' book is held to it, the insured first",
+                clamp.getHomeMortgageBook() == whole && clamp.getInsuredHomeMortgageBook() == whole && clamp.getCardBook() == 0);
+        clamp.setHomeMortgageBook(whole * .6, whole * .9);
+        close("...and the uninsured take only what the insured leave", clamp.getHomeMortgageBook(), whole, 1e-12);
+        close("...the insured at their own figure", clamp.getInsuredHomeMortgageBook(), whole * .6, 1e-12);
+        both.refresh(1, BANK_SAVINGS, 0, BANK_SECTOR, 0, 123);
+        check("a refresh clears the home book, as it clears the insured mortgages",
+                both.getHomeMortgageBook() == 0 && both.getInsuredHomeMortgageBook() == 0 && both.getMortgageBook() == 0);
+
+        // ---- the households' side of it: what they owe on homes, by whether the home is insured
+        Household[] two = new Household[2];
+        Town town = ageingTown(1, two);
+        HomeKey sameHouseUninsured = new HomeKey(HOUSE.recipe(), HOUSE.dwelling(), false);
+        two[1].homes.put(sameHouseUninsured, holding(.2, 5));
+        double insuredOwed = heldOf(town.bal, HOUSE, 2);
+        double uninsuredOwed = heldOf(town.bal, CONDO, 2) + heldOf(town.bal, sameHouseUninsured, 2);
+        check("fixture: the households owe on an insured kind and on two uninsured ones", insuredOwed > 0 && uninsuredOwed > 0
+                && HOUSE.insured() && !CONDO.insured() && !sameHouseUninsured.insured());
+        close("homeMortgageBalance(true) is the insured kinds' balance times their households, over the cells",
+                town.bal.homeMortgageBalance(true), insuredOwed, TOL);
+        close("...(false) the uninsured kinds', the same recipe and dwelling uninsured among them: the flag decides",
+                town.bal.homeMortgageBalance(false), uninsuredOwed, TOL);
+        close("...so the two are every home mortgage the cells hold", town.bal.homeMortgageBalance(true) + town.bal.homeMortgageBalance(false),
+                insuredOwed + uninsuredOwed, TOL);
+        check("a city of no owners owes nothing on homes", new HouseholdBalance().homeMortgageBalance(true) == 0
+                && new HouseholdBalance().homeMortgageBalance(false) == 0);
+
+        // ---- the rate
+        Bank priced = midBank();
+        int term = HomeLoan.TERM_MONTHS;
+        double insuredRate = priced.homeMortgageRate(RATE, true), uninsuredRate = priced.homeMortgageRate(RATE, false);
+        double chargeGap = priced.capitalCharge(RATE, term, Bank.RISK_UNINSURED_MORTGAGE) - priced.capitalCharge(RATE, term, Bank.RISK_INSURED_MORTGAGE);
+        System.out.printf("   insured %.6f, uninsured %.6f; the capital charge's own difference %.6f, the loss rate %.6f%n",
+                insuredRate, uninsuredRate, chargeGap, Bank.HOME_LOSS_RATE);
+        close("an insured home mortgage costs the money for its term, running the bank and its capital at no weight",
+                insuredRate, priced.fundsTransferPrice(RATE, term) + priced.runningCostRate()
+                        + priced.capitalCharge(RATE, term, Bank.RISK_INSURED_MORTGAGE), 1e-12);
+        close("an uninsured one adds the charge at RISK_UNINSURED_MORTGAGE and HOME_LOSS_RATE",
+                uninsuredRate, priced.fundsTransferPrice(RATE, term) + priced.runningCostRate()
+                        + priced.capitalCharge(RATE, term, Bank.RISK_UNINSURED_MORTGAGE) + Bank.HOME_LOSS_RATE, 1e-12);
+        check("the insured rate is under the uninsured", insuredRate < uninsuredRate);
+        close("...by the capital charge's difference and HOME_LOSS_RATE", uninsuredRate - insuredRate, chargeGap + Bank.HOME_LOSS_RATE, 1e-9);
+        check("...and a loan that is not insured pays the expected loss an insured one does not",
+                chargeGap >= 0 && uninsuredRate - insuredRate >= Bank.HOME_LOSS_RATE - 1e-12);
+
+        // ---- the room
+        Bank band = midBank();
+        double bandFunding = Math.max(0, band.fundingLimit() - band.getBook());
+        double bandCapital = Math.max(0, band.capitalLimit() - band.getWeightedBook()) / Bank.RISK_UNINSURED_MORTGAGE;
+        check("fixture: a bank inside its capital band, risk weights binding, lending, with plenty of funding",
+                !band.leverageBinds() && !band.lendsOnlyToKeepBorrowersGoing() && !band.isInResolution()
+                        && band.capitalRatio() > band.capitalMinimum() && band.capitalRatio() < band.capitalTarget()
+                        && bandCapital < bandFunding && band.settledProjectHeadroom() > 0);
+        close("the insured room is the funding room: it ties up no capital and the leverage requirement does not bind",
+                band.homeLendingRoom(true), bandFunding, 1e-12);
+        close("the uninsured room is the nearer of the funding, the capital at its weight and the growth cap",
+                band.homeLendingRoom(false), uninsuredRoom(band), 1e-12);
+        check("...it is the capital that binds it: under the funding room and the insured room",
+                band.homeLendingRoom(false) < bandFunding && band.homeLendingRoom(false) < band.homeLendingRoom(true));
+        check("...in the band the growth cap is the nearer of the capital's terms, the room the project desk reads",
+                band.settledProjectHeadroom() < bandCapital && band.homeLendingRoom(false) == band.settledProjectHeadroom());
+
+        Bank over = homeBankAt(4, BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED, BANK_SAVINGS);
+        check("fixture: a bank well over its capital target, lending freely",
+                over.capitalRatio() > over.capitalTarget() && Double.isInfinite(over.lendingGrowthLimit()) && over.settledProjectHeadroom() > 0);
+        close("over its target the uninsured room is the room to the target the project desk reads, under the capital limit's",
+                over.homeLendingRoom(false), uninsuredRoom(over), 1e-12);
+        check("...which is nearer than what the capital limit alone allows, as the target is over the minimum", over.homeLendingRoom(false) < Math.max(0, over.capitalLimit() - over.getWeightedBook()) / Bank.RISK_UNINSURED_MORTGAGE);
+        close("...and the insured room is still the funding room", over.homeLendingRoom(true),
+                Math.max(0, over.fundingLimit() - over.getBook()), 1e-12);
+
+        // Funding that binds: a bank whose capital is plentiful (nine tenths of its book) and whose savings are few, the funding room a thousand over what is lent.
+        double bookTotal = BANK_SECTOR + BANK_CARDS + homes, richEquity = .9 * bookTotal;
+        Bank probe = homeBank(BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED, richEquity, 0);
+        double reserve = probe.reserveRequired() / probe.depositsGathered();
+        double wanted = 1_000;
+        double savings = Math.max(0, (probe.getBook() + wanted) / (Bank.LEVERAGE * (1 - reserve)) - probe.getForeignDeposits());
+        Bank funded = homeBank(BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED, richEquity, savings);
+        double fundedRoom = Math.max(0, funded.fundingLimit() - funded.getBook());
+        close("fixture: a bank whose funding room is the thousand it was built to leave", fundedRoom, wanted, 1e-6);
+        check("fixture: ...with the capital for much more, no leverage binding and room to lend", !funded.leverageBinds() && !funded.lendsOnlyToKeepBorrowersGoing()
+                && Math.max(0, funded.capitalLimit() - funded.getWeightedBook()) / Bank.RISK_UNINSURED_MORTGAGE > 1000 * fundedRoom);
+        close("funding binds the insured loan: its room is the funding room", funded.homeLendingRoom(true), fundedRoom, 1e-12);
+        close("...and the uninsured loan's is the nearer of its three, never past the funding room", funded.homeLendingRoom(false), uninsuredRoom(funded), 1e-12);
+        check("...so it is no more than the funding room", funded.homeLendingRoom(false) <= fundedRoom);
+
+        // The leverage requirement binding on an all-insured book: the insured loan is rationed as a landlord's is.
+        Bank levProbe = homeBank(0, 0, BANK_INSURED + BANK_UNINSURED, 0, 0, BANK_SAVINGS);
+        double levRatio = levProbe.leverageMinimum() + .5 * (levProbe.leverageTarget() - levProbe.leverageMinimum());
+        Bank lev = homeBank(0, 0, BANK_INSURED + BANK_UNINSURED, 0, levRatio * (BANK_INSURED + BANK_UNINSURED), BANK_SAVINGS);
+        double levFunding = Math.max(0, lev.fundingLimit() - lev.getBook());
+        check("fixture: a bank whose leverage requirement binds, in its band, the leverage room under its funding room",
+                lev.leverageBinds() && !lev.lendsOnlyToKeepBorrowersGoing() && lev.leverageHeadroom() > 0 && lev.leverageHeadroom() < levFunding);
+        close("while the leverage ratio binds an insured loan's room is the leverage room, as canFundMortgage() asks of a landlord's",
+                lev.homeLendingRoom(true), Math.min(levFunding, lev.leverageHeadroom()), 1e-12);
+
+        Bank thin = homeBankAt(-.5, BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED, BANK_SAVINGS);
+        check("fixture: a bank under its minimum but standing, which lends only to keep its borrowers going",
+                thin.lendsOnlyToKeepBorrowersGoing() && !thin.isInResolution() && thin.equity() > 0
+                        && Math.max(0, thin.fundingLimit() - thin.getBook()) > 0);
+        check("under its minimum it lends no home mortgage of either kind", thin.homeLendingRoom(true) == 0 && thin.homeLendingRoom(false) == 0);
+        Bank failed = homeBank(BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED, -1_000_000, BANK_SAVINGS);
+        failed.resolveIfFailed();
+        check("fixture: a failed bank, in resolution", failed.isInResolution() && failed.isInsolvent());
+        check("in resolution it lends none of either kind", failed.homeLendingRoom(true) == 0 && failed.homeLendingRoom(false) == 0);
+
+        // ---- a loan: the cash goes out to the seller, and the book takes it at the next refresh
+        Bank lent = midBank();
+        double lentCash = lent.getCash(), lentEquity = lent.equity();
+        lent.lendHomeMortgage(HOME_LEND);
+        lent.lendHomeMortgage(0);
+        lent.lendHomeMortgage(-HOME_LEND);
+        close("a home mortgage lent takes its principal out of the bank's cash", lent.getCash(), lentCash - HOME_LEND, 1e-12);
+        close("...and is counted in getHomeLent(), whatever nothing or a negative sum did", lent.getHomeLent(), HOME_LEND, 1e-12);
+        check("...and not in the cards' flows", lent.getLentToHouseholds() == 0 && lent.getRepaidByHouseholds() == 0
+                && lent.getHomeRepaid() == 0 && lent.getHomeInterest() == 0 && lent.getHomeWrittenOff() == 0);
+        strike(lent, BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED + HOME_LEND, BANK_SAVINGS);
+        close("...and the book takes it: cash out, loan in, so no income and no change in equity", lent.equity(), lentEquity, 1e-9);
+
+        // ---- a payment: principal and interest in, the interest income counted once and by who paid it
+        Bank paid = midBank();
+        double paidCash = paid.getCash(), paidEquity = paid.equity(), paidInterest = paid.getInterestEarned();
+        paid.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
+        paid.takeHomeMortgage(-1, -1);
+        close("a home mortgage's payment brings its principal and its interest in as cash", paid.getCash(), paidCash + HOME_PRINCIPAL + HOME_INTEREST, 1e-12);
+        close("...the principal is counted in getHomeRepaid()", paid.getHomeRepaid(), HOME_PRINCIPAL, 1e-12);
+        close("...the interest in getHomeInterest()", paid.getHomeInterest(), HOME_INTEREST, 1e-12);
+        close("...and is income, as a card's interest is", paid.getInterestEarned(), paidInterest + HOME_INTEREST, 1e-12);
+        close("...counted among what the families paid, so the interest by payer still sums to the whole",
+                paid.getInterestFromHouseholds(), paid.interestIncome(), 1e-12);
+        check("...and the principal is no part of the cards' repayments", paid.getRepaidByHouseholds() == 0 && paid.getLentToHouseholds() == 0);
+        strike(paid, BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED - HOME_PRINCIPAL, BANK_SAVINGS);
+        close("once the book has lost the principal, equity has moved by the interest and by nothing else", paid.equity() - paidEquity, HOME_INTEREST, 1e-9);
+
+        // ---- a loss: uninsured, it costs the book and the income once; the cards' allowance does not absorb it
+        Bank lost = midBank();
+        double lostCash = lost.getCash(), lostEquity = lost.equity(), lostProfit = lost.profitBeforeTax();
+        double lostProvisions = lost.provisions(), lostWriteOffs = lost.getWriteOffs(), lostAllowance = lost.getAllowance();
+        lost.writeOffHomeMortgages(HOME_LOSS);
+        lost.writeOffHomeMortgages(0);
+        lost.writeOffHomeMortgages(-HOME_LOSS);
+        check("an uninsured home loss leaves the cash where it was", lost.getCash() == lostCash);
+        close("...is the month's write-offs", lost.getWriteOffs(), lostWriteOffs + HOME_LOSS, 1e-12);
+        close("...and getHomeWrittenOff()", lost.getHomeWrittenOff(), HOME_LOSS, 1e-12);
+        close("...the provision charges it, the allowance unmoved", lost.provisions(), lostProvisions + HOME_LOSS, 1e-12);
+        check("...so the allowance is as it was", lost.getAllowance() == lostAllowance);
+        close("...the month's profit falls by it", lost.profitBeforeTax(), lostProfit - HOME_LOSS, 1e-12);
+        close("...the book has not lost it yet, so equity has not moved", lost.equity(), lostEquity, 1e-12);
+        strike(lost, BANK_SECTOR, BANK_CARDS, BANK_INSURED, BANK_UNINSURED - HOME_LOSS, BANK_SAVINGS);
+        close("...and when the book has, equity has fallen by the loss once, as the profit has", lost.equity(), lostEquity - HOME_LOSS, 1e-9);
+        close("...which is the profit's fall, not twice it", lost.equity() - lostEquity, lost.profitBeforeTax() - lostProfit, 1e-9);
+
+        Bank card = midBank(), home = midBank();
+        for (Bank k : new Bank[] {card, home}) {
+            k.provide(new java.util.HashMap<>(), CARD_ALLOWANCE, 0);
+            k.startMonth();   // the month opens holding the families' allowance
+        }
+        card.writeOffHouseholds(HOME_LOSS);
+        home.writeOffHomeMortgages(HOME_LOSS);
+        card.provide(new java.util.HashMap<>(), CARD_ALLOWANCE, 0);
+        home.provide(new java.util.HashMap<>(), CARD_ALLOWANCE, 0);
+        check("fixture: the families' allowance is set aside and larger than the loss", card.getOpeningAllowance() == CARD_ALLOWANCE
+                && home.getOpeningAllowance() == CARD_ALLOWANCE && CARD_ALLOWANCE > HOME_LOSS);
+        close("a card's loss is drawn on the families' allowance", card.getAllowanceUsed(), HOME_LOSS, 1e-12);
+        check("...a home mortgage's is not: it draws none of it", home.getAllowanceUsed() == 0);
+        close("...so it reaches the statement the month it is written off", home.getWriteOffsBeyondAllowance(), HOME_LOSS, 1e-12);
+
+        // ---- an insured loss is the insurer's: its cash replaces the book
+        Bank claimed = midBank();
+        double claimCash = claimed.getCash(), claimEquity = claimed.equity(), claimProfit = claimed.profitBeforeTax();
+        double claimProvisions = claimed.provisions();
+        claimed.receiveInsuranceClaim(HOME_LOSS);
+        close("an insured home loss is paid in cash by the city", claimed.getCash(), claimCash + HOME_LOSS, 1e-12);
+        close("...counted as an insurance claim", claimed.getInsuranceClaims(), HOME_LOSS, 1e-12);
+        check("...no write-off, no provision, no profit", claimed.getHomeWrittenOff() == 0 && claimed.provisions() == claimProvisions
+                && claimed.profitBeforeTax() == claimProfit);
+        strike(claimed, BANK_SECTOR, BANK_CARDS, BANK_INSURED - HOME_LOSS, BANK_UNINSURED, BANK_SAVINGS);
+        close("...and the book it loses at the refresh is replaced by the cash: equity does not move", claimed.equity(), claimEquity, 1e-9);
+
+        // ---- the month's lines: cleared with the month, saved with it, scaled with the money
+        Bank month = midBank();
+        month.lendHomeMortgage(HOME_LEND);
+        month.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
+        month.writeOffHomeMortgages(HOME_LOSS);
+        double[] lines = month.monthLinesToSave();
+        int n = lines.length;
+        check("the month's lines carry the four on their end, in the order lent, repaid, interest, written off",
+                lines[n - 4] == HOME_LEND && lines[n - 3] == HOME_PRINCIPAL && lines[n - 2] == HOME_INTEREST && lines[n - 1] == HOME_LOSS);
+        Bank reloaded = new Bank();
+        reloaded.restoreMonthLines(lines);
+        check("...and a reloaded bank reads them back", reloaded.getHomeLent() == HOME_LEND && reloaded.getHomeRepaid() == HOME_PRINCIPAL
+                && reloaded.getHomeInterest() == HOME_INTEREST && reloaded.getHomeWrittenOff() == HOME_LOSS);
+        Bank older = new Bank();
+        older.restoreMonthLines(java.util.Arrays.copyOf(lines, n - 4));
+        check("...an older save's lines, without them, read none", older.getHomeLent() == 0 && older.getHomeRepaid() == 0
+                && older.getHomeInterest() == 0 && older.getHomeWrittenOff() == 0 && older.getWriteOffs() == month.getWriteOffs());
+        Bank scaled = midBank();
+        scaled.lendHomeMortgage(HOME_LEND);
+        scaled.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
+        scaled.writeOffHomeMortgages(HOME_LOSS);
+        double homeBook = scaled.getHomeMortgageBook(), insuredBook = scaled.getInsuredHomeMortgageBook();
+        final double SCALE = 3;
+        scaled.redenominate(SCALE);
+        close("a redenomination scales the home book", scaled.getHomeMortgageBook(), SCALE * homeBook, 1e-12);
+        close("...its insured part", scaled.getInsuredHomeMortgageBook(), SCALE * insuredBook, 1e-12);
+        check("...and the month's four lines", scaled.getHomeLent() == SCALE * HOME_LEND && scaled.getHomeRepaid() == SCALE * HOME_PRINCIPAL
+                && scaled.getHomeInterest() == SCALE * HOME_INTEREST && scaled.getHomeWrittenOff() == SCALE * HOME_LOSS);
+        month.startMonth();
+        check("the next month starts them from nothing", month.getHomeLent() == 0 && month.getHomeRepaid() == 0
+                && month.getHomeInterest() == 0 && month.getHomeWrittenOff() == 0);
+        Bank wiped = midBank();
+        wiped.writeOffHomeMortgages(HOME_LOSS);
+        wiped.reset();
+        check("a reset clears the home book and the loss", wiped.getHomeMortgageBook() == 0 && wiped.getInsuredHomeMortgageBook() == 0
+                && wiped.getHomeWrittenOff() == 0);
+
+        // ---- the held books: carried by a save, and an old save's record reads none
+        Bank holder = midBank();
+        Bank.HeldBooks held = holder.heldBooksForSave();
+        check("the held books carry both parts", held.homeMortgageBook() == holder.getHomeMortgageBook()
+                && held.insuredHomeMortgageBook() == holder.getInsuredHomeMortgageBook() && held.homeMortgageBook() > 0
+                && held.insuredHomeMortgageBook() > 0 && held.insuredHomeMortgageBook() < held.homeMortgageBook());
+        Bank back = new Bank();
+        back.refresh(1, 0, 0, 0, 0, 0);
+        back.restoreHeldBooks(held);
+        check("...and a bank they are restored over holds them again, and the households' book they are inside",
+                back.getHomeMortgageBook() == holder.getHomeMortgageBook()
+                        && back.getInsuredHomeMortgageBook() == holder.getInsuredHomeMortgageBook()
+                        && back.getHouseholdBook() == holder.getHouseholdBook());
+        com.google.gson.Gson gson = new com.google.gson.Gson();
+        Bank.HeldBooks viaJson = gson.fromJson(gson.toJson(held), Bank.HeldBooks.class);
+        check("...and through the save's JSON", viaJson.homeMortgageBook() == held.homeMortgageBook()
+                && viaJson.insuredHomeMortgageBook() == held.insuredHomeMortgageBook() && viaJson.householdBook() == held.householdBook());
+        Bank.HeldBooks before = new Bank.HeldBooks(held.deposits(), held.sectorBook(), held.cityBook(), held.householdBook(),
+                held.mortgageBook(), held.interimBook(), held.bondBook(), held.loansBySector(), held.interimBySector());
+        check("the constructor of the old components holds no home mortgage, and the same of the rest",
+                before.homeMortgageBook() == 0 && before.insuredHomeMortgageBook() == 0 && before.householdBook() == held.householdBook()
+                        && before.sectorBook() == held.sectorBook() && before.interimBook() == held.interimBook());
+        com.google.gson.JsonObject oldRecord = gson.toJsonTree(held).getAsJsonObject();
+        oldRecord.remove("homeMortgageBook");
+        oldRecord.remove("insuredHomeMortgageBook");
+        Bank.HeldBooks fromOldSave = gson.fromJson(oldRecord, Bank.HeldBooks.class);
+        check("an old save's record, without the two, reads none and the rest as it was", fromOldSave != null
+                && fromOldSave.homeMortgageBook() == 0 && fromOldSave.insuredHomeMortgageBook() == 0
+                && fromOldSave.householdBook() == held.householdBook() && fromOldSave.mortgageBook() == held.mortgageBook());
+        Bank oldRestored = midBank();
+        oldRestored.restoreHeldBooks(fromOldSave);
+        check("...and restoring it leaves the bank with none", oldRestored.getHomeMortgageBook() == 0 && oldRestored.getInsuredHomeMortgageBook() == 0);
     }
 }

@@ -265,6 +265,9 @@ public class Bank {
      */
     public static final double RISK_INSURED_MORTGAGE = 0.0;
 
+    /** An uninsured home mortgage (HO1): 35%, OSFI's Capital Adequacy Requirements (2027) chapter 4, Table 10, the weight of a residential mortgage in the 70-80% loan-to-value band that a buyer putting 20% down starts in. */
+    public static final double RISK_UNINSURED_MORTGAGE = 0.35;
+
     /** What a loan repaying tomorrow weighs against one repaying never. */
     public static final double SHORTEST_WEIGHT = .40;
 
@@ -317,6 +320,19 @@ public class Bank {
      */
     private double mortgageBook;
     private double mortgageWeighted;
+
+    /**
+     * The households' home mortgages inside householdBook (HO1), the insured
+     * ones apart: the whole of them and the insured part of that, so what the
+     * cards and lines hold is householdBook less the first (getCardBook()).
+     * Set by Game.refreshBank() beside the book, off the households' own
+     * positions (HouseholdBalance.homeMortgageBalance()); a Bank built by
+     * hand holds none. Like mortgageBook they are PART of their book, so
+     * getBook(), the window's collateral and the stable funding it needs read
+     * them as lent to families.
+     */
+    private double homeMortgageBook;
+    private double insuredHomeMortgageBook;
 
     /**
      * ...and what the businesses owe it sector by sector, in Sectors.KEYS
@@ -434,6 +450,8 @@ public class Bank {
         this.householdWeighted = this.householdBook;
         this.mortgageBook = 0;
         this.mortgageWeighted = 0;
+        this.homeMortgageBook = 0;
+        this.insuredHomeMortgageBook = 0;
         // ...and its loans by sector and the interim financing among them (0.7.13).
         java.util.Arrays.fill(this.loansBySector, 0);
         java.util.Arrays.fill(this.interimBySector, 0);
@@ -472,6 +490,31 @@ public class Bank {
     public double getMortgageBook() { return mortgageBook; }
 
     /**
+     * ...and the households' home mortgages inside THEIR book (HO1): the
+     * insured and the uninsured, which the weight table's FAMILIES row
+     * carries at the weights Game.refreshBank() sets with them
+     * (RISK_INSURED_MORTGAGE, RISK_UNINSURED_MORTGAGE). Each is clamped at
+     * nothing and the two together at householdBook, as setMortgageBook()
+     * clamps its part of the businesses'. Set after refresh(); a Bank built
+     * by hand holds none.
+     */
+    public void setHomeMortgageBook(double insured, double uninsured) {
+        double i = Math.max(0, Math.min(insured, householdBook));
+        double u = Math.max(0, Math.min(uninsured, householdBook - i));
+        this.insuredHomeMortgageBook = i;
+        this.homeMortgageBook = i + u;
+    }
+
+    /** The home mortgages it holds, insured and not, part of getHouseholdBook(). */
+    public double getHomeMortgageBook() { return homeMortgageBook; }
+
+    /** ...the insured part of them, part of getHomeMortgageBook(). */
+    public double getInsuredHomeMortgageBook() { return insuredHomeMortgageBook; }
+
+    /** What the families owe it on their cards and lines: the households' book less the home mortgages. */
+    public double getCardBook() { return householdBook - homeMortgageBook; }
+
+    /**
      * ...and the rest of the businesses' book by sector, with the interim
      * financing apart (0.7.13): for each sector in Sectors.KEYS order, its
      * loans that are neither an insured mortgage nor interim financing, and
@@ -491,10 +534,18 @@ public class Bank {
      * The deposit components already have their own save; their held sum also needs carrying. */
     public record HeldBooks(double deposits, double sectorBook, double cityBook, double householdBook,
                             double mortgageBook, double interimBook, double bondBook,
-                            double[] loansBySector, double[] interimBySector) {
+                            double[] loansBySector, double[] interimBySector,
+                            double homeMortgageBook, double insuredHomeMortgageBook) {
         public HeldBooks {
             loansBySector = loansBySector == null ? null : loansBySector.clone();
             interimBySector = interimBySector == null ? null : interimBySector.clone();
+        }
+        /** The components before HO1's home mortgages, which are none. */
+        public HeldBooks(double deposits, double sectorBook, double cityBook, double householdBook,
+                         double mortgageBook, double interimBook, double bondBook,
+                         double[] loansBySector, double[] interimBySector) {
+            this(deposits, sectorBook, cityBook, householdBook, mortgageBook, interimBook, bondBook,
+                    loansBySector, interimBySector, 0, 0);
         }
         @Override public double[] loansBySector() { return loansBySector == null ? null : loansBySector.clone(); }
         @Override public double[] interimBySector() { return interimBySector == null ? null : interimBySector.clone(); }
@@ -502,7 +553,8 @@ public class Bank {
 
     public HeldBooks heldBooksForSave() {
         return new HeldBooks(deposits, sectorBook, cityBook, householdBook, mortgageBook,
-                interimBook, bondBook, loansBySector, interimBySector);
+                interimBook, bondBook, loansBySector, interimBySector,
+                homeMortgageBook, insuredHomeMortgageBook);
     }
 
     /** Put the held books over the load's final refresh and deposit reconstruction, without settling anything. */
@@ -516,6 +568,8 @@ public class Bank {
         cityBook = saved.cityBook();
         householdBook = saved.householdBook();
         mortgageBook = saved.mortgageBook();
+        homeMortgageBook = saved.homeMortgageBook();
+        insuredHomeMortgageBook = saved.insuredHomeMortgageBook();
         interimBook = saved.interimBook();
         bondBook = saved.bondBook();
         System.arraycopy(loans, 0, loansBySector, 0, loansBySector.length);
@@ -765,6 +819,9 @@ public class Bank {
 
     /** What a sound loan is expected to lose a year through the cycle, as a share of the book: 0.4%, about what Canada's big banks provision for credit losses in a normal year (RBC, 2025). */
     public static final double BASE_LOSS_RATE = .004;
+
+    /** What an uninsured home mortgage is expected to lose a year (HO1): a probability of default near 0.5% times a loss given default near 20%, so 0.1%, where an insured loan's loss is the insurer's. */
+    public static final double HOME_LOSS_RATE = .001;
 
     /** How many times BASE_LOSS_RATE a year of provisions runs at before the Bank tab's CREDIT LOSSES is a warning: twice what a sound book loses (0.7.33; the screen's own literal until then). */
     public static final double LOSS_WATCH = 2;
@@ -1210,6 +1267,24 @@ public class Bank {
                 + capitalCharge(policyAnnual, term, RISK_INSURED_MORTGAGE);
     }
 
+    /**
+     * A HOME MORTGAGE (HO1): what the money costs for HomeLoan.TERM_MONTHS -
+     * the funds-transfer price at the curve's five-year point - running the
+     * bank, and the capital it ties up at its weight: RISK_INSURED_MORTGAGE,
+     * nothing, for a CMHC-insured loan (the leverage floor still asks its
+     * equity, as insuredMortgageRate()'s does), RISK_UNINSURED_MORTGAGE for
+     * one nobody insures. The uninsured loan also pays HOME_LOSS_RATE, the
+     * year's loss the bank expects to carry itself; an insured loan's loss
+     * is the insurer's, so it pays none. The borrower's own risk does not
+     * enter it, as a landlord's does not enter insuredMortgageRate().
+     */
+    public double homeMortgageRate(double policyAnnual, boolean insured) {
+        int term = HomeLoan.TERM_MONTHS;
+        return fundsTransferPrice(policyAnnual, term) + runningCostRate()
+                + capitalCharge(policyAnnual, term, insured ? RISK_INSURED_MORTGAGE : RISK_UNINSURED_MORTGAGE)
+                + (insured ? 0 : HOME_LOSS_RATE);
+    }
+
     /** What a household's credit line starts from: the four parts at RISK_HOUSEHOLD, revolving, so no term premium. Household.settle() adds its months of income owed. */
     public double householdRate(double policyAnnual) {
         return loanRate(policyAnnual, 0, RISK_HOUSEHOLD);
@@ -1462,6 +1537,7 @@ public class Bank {
         upkeep = 0;
         lentToHouseholds = 0;
         repaidByHouseholds = 0;
+        homeLent = homeRepaid = homeInterest = 0;
         fundingCost = 0;
         windowOwedCost = 0;
         placementIncome = 0;
@@ -1510,6 +1586,7 @@ public class Bank {
         openingHouseholdAllowance = householdAllowance;
         writtenOffBySector.clear();
         householdWrittenOff = 0;
+        homeWrittenOff = 0;
         allowanceUsed = 0;
         sharesBoughtBack = 0;
         sharesIssued = 0;
@@ -3293,6 +3370,59 @@ public class Bank {
         writeOffs += amount;
         householdWrittenOff += amount;
     }
+
+    /*
+     * THE HOME MORTGAGES' MONTH (HO1): the families' home loans have their own
+     * counters beside the cards', because the money audit and the Bank tab
+     * read the cards' flows as the cards (getLentToHouseholds() and
+     * getRepaidByHouseholds() are no part of these). Month lines, cleared at
+     * the top of the month and saved with its lines.
+     */
+    private double homeLent, homeRepaid, homeInterest, homeWrittenOff;
+
+    /** A home mortgage lent: the cash goes out to the seller (HO1), for the buyer, who owes it. Counted in getHomeLent(); the book takes it at the next refresh. */
+    public void lendHomeMortgage(double amount) {
+        if (amount <= 0) return;
+        cash -= amount;
+        homeLent += amount;
+    }
+
+    /**
+     * ...and what the owners paid on their home mortgages: the principal and the interest, both cash in. The interest is
+     * income, as a card's is (interestEarned), and counted by who paid it among the families' (interestFromHouseholds,
+     * so the interest by payer still sums to the whole), and apart in getHomeInterest().
+     */
+    public void takeHomeMortgage(double principal, double interest) {
+        if (principal > 0) { cash += principal; homeRepaid += principal; }
+        if (interest > 0) {
+            cash += interest;
+            interestEarned += interest;
+            interestFromHouseholds += interest;
+            homeInterest += interest;
+        }
+    }
+
+    /**
+     * ...and an UNINSURED home mortgage that will not be repaid, the loss recognised (HO1). Like writeOff() it COSTS THE
+     * BOOK, NOT THE CASH: the loan's money left the building when it was lent, and the book loses the balance at the next
+     * refresh. It is the month's write-offs, so the provision charges it once (provisions()); it is NOT householdWrittenOff,
+     * which is the cards' loss and which the families' allowance absorbs - no allowance is held against a home mortgage,
+     * its expected loss is in its price (HOME_LOSS_RATE). An INSURED loan's loss is the insurer's: receiveInsuranceClaim().
+     */
+    public void writeOffHomeMortgages(double amount) {
+        if (amount <= 0) return;
+        writeOffs += amount;
+        homeWrittenOff += amount;
+    }
+
+    /** What it lent on home mortgages this month. */
+    public double getHomeLent()       { return homeLent; }
+    /** ...the principal the owners repaid on them. */
+    public double getHomeRepaid()     { return homeRepaid; }
+    /** ...the interest they paid, inside getInterestFromHouseholds(). */
+    public double getHomeInterest()   { return homeInterest; }
+    /** ...and the uninsured loss it recognised on them, inside getWriteOffs(). */
+    public double getHomeWrittenOff() { return homeWrittenOff; }
 
     /** Wages and running costs, which are real money leaving. The upkeep is all of the buildings' costs; see the three-part form. */
     public void payRunning(double payroll, double upkeep) {
@@ -5294,6 +5424,37 @@ public class Bank {
         return minimum > 0 && equity() < minimum;
     }
 
+    /**
+     * WHAT IT WILL LEND ON HOME MORTGAGES, in principal, on the book as the last refresh left it (HO1; the caller
+     * lending several in a month takes what it has lent, getHomeLent(), off it). None failed, and none when it lends
+     * only to keep its borrowers going - a house is no existing borrower's going concern. Otherwise the funding it has
+     * over what it lends, fundingLimit() less getBook(); and for an uninsured loan also the capital it has over what the
+     * weighted book ties up, at the loan's own weight (RISK_UNINSURED_MORTGAGE), as capacity() reads capitalLimit().
+     *
+     * AND THE GROWTH CAP EVERY OTHER NEW LOAN MEETS, because the bank rations all of them by it
+     * (lendingGrowthLimit(): the debt of a borrower may grow so much a month between its minimum and its target):
+     *   - an uninsured loan ties up capital under the risk weights as a building's loan does, so it is asked the
+     *     project desk's room (settledProjectHeadroom()): the room to the target, the band's share under it. That
+     *     counts the loan at a full weight, where it weighs RISK_UNINSURED_MORTGAGE, so it is the cautious side; and,
+     *     while the risk weights bind, it is the nearer of the two capital terms, as the target is over the minimum
+     *     (it also holds back the strain headroom() keeps, so funding is seldom what binds an uninsured loan);
+     *   - an insured loan ties up none, so, as BusinessDebtManager.canFundMortgage() asks of a landlord's, it is asked
+     *     the leverage room (leverageHeadroom()) only while the leverage requirement binds (leverageBinds()).
+     * The cap's other face is a rate on one borrower's own debt (BusinessDebtManager.capitalRoom(),
+     * HouseholdBalance.setCapitalRule()): there is no borrower here, so that one is the caller's, a buyer at a time.
+     */
+    public double homeLendingRoom(boolean insured) {
+        if (inResolution || lendsOnlyToKeepBorrowersGoing()) return 0;
+        double room = Math.max(0, fundingLimit() - getBook());
+        if (!insured) {
+            room = Math.min(room, Math.max(0, capitalLimit() - getWeightedBook()) / RISK_UNINSURED_MORTGAGE);
+            room = Math.min(room, settledProjectHeadroom());
+        } else if (leverageBinds()) {
+            room = Math.min(room, leverageHeadroom());
+        }
+        return room;
+    }
+
     /** The growth of the book the capital rule allows this month, in money: infinite when it lends freely. */
     public double lendingLimit() {
         double g = lendingGrowthLimit();
@@ -5462,12 +5623,15 @@ public class Bank {
                 // 0.7.19's: the branches' operating cost inside upkeep, and the customers.
                 operatingCost, customers,
                 // BK1's: the bank's share of a reopened line's discount, re-struck.
-                discountRestruck, windowOwedCost };
+                discountRestruck, windowOwedCost,
+                // HO1's: the home mortgages' month.
+                homeLent, homeRepaid, homeInterest, homeWrittenOff };
     }
 
     /** ...and back. Nothing on an older save, whose Profit page reads zero for a month as it always did. */
     public void restoreMonthLines(double[] v) {
         windowOwedCost = 0;
+        homeLent = homeRepaid = homeInterest = homeWrittenOff = 0;
         if (v == null || v.length < 44) return;
         int i = 0;
         interestEarned = v[i++]; internalInterest = v[i++]; writeOffs = v[i++]; payroll = v[i++]; upkeep = v[i++];
@@ -5504,7 +5668,12 @@ public class Bank {
         customers = v.length > i ? v[i++] : 0;
         // ...and BK1's; an older save's month re-struck nothing.
         discountRestruck = v.length > i ? v[i++] : 0;
-        windowOwedCost = v.length > i ? v[i] : 0;
+        windowOwedCost = v.length > i ? v[i++] : 0;
+        // ...and HO1's; an older save's city lent on no home mortgage.
+        homeLent = v.length > i ? v[i++] : 0;
+        homeRepaid = v.length > i ? v[i++] : 0;
+        homeInterest = v.length > i ? v[i++] : 0;
+        homeWrittenOff = v.length > i ? v[i] : 0;
     }
 
     /* ------------------------------- reading ------------------------------- */
@@ -5975,6 +6144,7 @@ public class Bank {
         sectorBook = 0;
         mortgageBook = 0;
         mortgageWeighted = 0;
+        homeMortgageBook = insuredHomeMortgageBook = 0;
         insuranceClaims = 0;
         bondBook = bondWeighted = bondFace = 0;
         exposures.clear();
@@ -5983,6 +6153,7 @@ public class Bank {
         cityBook = 0;
         unearnedDiscount = 0;
         householdBook = 0;
+        homeWrittenOff = 0;
         sectorWeighted = 0;
         cityWeighted = 0;
         householdWeighted = 0;
@@ -6086,6 +6257,8 @@ public class Bank {
         sectorBook        *= scale;
         mortgageBook      *= scale;
         mortgageWeighted  *= scale;
+        homeMortgageBook  *= scale;
+        insuredHomeMortgageBook *= scale;
         insuranceClaims   *= scale;
         // ...and its bonds and the book's concentration (0.7.12): money,
         // all but the index and the per-dollar add-ons.
@@ -6133,6 +6306,8 @@ public class Bank {
         lastUpkeepPerLater *= scale;
         lentToHouseholds  *= scale;
         repaidByHouseholds *= scale;
+        homeLent          *= scale;
+        homeRepaid        *= scale;
         fundingCost       *= scale;
         windowOwedCost    *= scale;
         placementIncome   *= scale;
@@ -6191,6 +6366,7 @@ public class Bank {
         householdAllowance        *= scale;
         openingHouseholdAllowance *= scale;
         householdWrittenOff       *= scale;
+        homeWrittenOff            *= scale;
         householdWatchedDebt      *= scale;
         payoutProfit              *= scale;
         payoutExcess              *= scale;
@@ -6208,6 +6384,7 @@ public class Bank {
         interestFromBusinesses    *= scale;
         interestFromCity          *= scale;
         interestFromHouseholds    *= scale;
+        homeInterest              *= scale;
         discountAccreted          *= scale;
         treasuryBuybackGain       *= scale;
         allowanceOpened           *= scale;

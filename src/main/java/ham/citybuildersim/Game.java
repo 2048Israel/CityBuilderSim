@@ -5312,6 +5312,8 @@ public class Game {
          * the one base - the sectors in credit plus the trust - and the bank's
          * book, M2 and the interest split below all read it.
          */
+        double homeInsured = householdBalance.homeMortgageBalance(true);
+        double homeUninsured = householdBalance.homeMortgageBalance(false);
         bank.refresh(
                 buildingManager.countByName("Commercial Bank"),
                 householdBalance.totalSavings(),
@@ -5326,7 +5328,8 @@ public class Game {
                 // (Debt, WHO HOLDS IT), and paper sold between the presses is
                 // on nobody's book until the settle (DebtManager.bankBook()).
                 debtManager.bankBook(),
-                householdBalance.bookOwed());
+                // ...the families' cards and the home mortgages the owners carry on their homes (HO1), both owed it.
+                householdBalance.bookOwed() + homeInsured + homeUninsured);
         // ...less the discount on it the bank has not yet earned (0.7.1),
         // re-derived with the book from the paper's own remainders.
         bank.setUnearnedDiscount(debtManager.bankUnearnedDiscount());
@@ -5377,9 +5380,13 @@ public class Game {
             // settle (Debt.bankPrincipalPaid(), bankBook()).
             cityWeighted += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         }
+        // ...the families' cards at RISK_HOUSEHOLD, and their home mortgages at their own weights (HO1).
         bank.setWeightedBook(businessWeighted, cityWeighted,
-                householdBalance.bookOwed() * Bank.RISK_HOUSEHOLD);
+                householdBalance.bookOwed() * Bank.RISK_HOUSEHOLD
+                        + homeUninsured * Bank.RISK_UNINSURED_MORTGAGE
+                        + homeInsured * Bank.RISK_INSURED_MORTGAGE);
         bank.setMortgageBook(mortgageFace, mortgageWeighted);
+        bank.setHomeMortgageBook(homeInsured, homeUninsured);
         bank.setSectorLoans(loansBySector, interimBySector);
         // ...and the businesses' bonds it holds, and the book's concentration (0.7.12).
         strikeBankBonds();
