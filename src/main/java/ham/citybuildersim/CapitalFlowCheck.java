@@ -663,8 +663,11 @@ public class CapitalFlowCheck {
                 coupon, heldUsd * heldCity.getDebtManager().worldRate() / 12 * monthRate, 1e-9);
         assertTrue("fixture: the till covered the month's dividend, so no dollars were called home",
                 heldMonth.openingCash() >= heldMonth.dividendsPaid());
+        // ...to a billionth of the buyback (ASH3): the households' offers read their own deposit interest, which the bank's
+        // payout parts by a hundred-thousandth (BANK_PAYS below), and the buyback with them by 6e-9 of D$68.6k; a recall
+        // to pay for a larger one would part them by the dollars called home.
         close("fixture: both twins bought back the same shares, so none were called home for it",
-                heldMonth.sharesBoughtBack(), plainMonth.sharesBoughtBack(), 1e-9);
+                heldMonth.sharesBoughtBack(), plainMonth.sharesBoughtBack(), 1e-9 * Math.max(1, Math.abs(plainMonth.sharesBoughtBack())));
         // ...kept abroad: the dollars held GREW by it, at this month's rate, beside what the month moved.
         close("...and the dollars held grew by it: what was held, the coupon and what the month moved",
                 held.getUsd(earner), heldUsd + coupon / monthRate + held.getMovedThisMonth(earner) / monthRate, 1e-9);
@@ -693,11 +696,23 @@ public class CapitalFlowCheck {
         close("...and its books read the same coupon", heldMonth.foreignInterest(), coupon, 1e-9);
 
         // ...the till pays the tax on it and none of it arrives: what the month moved abroad or home, what the thieves
-        // took of the larger till (a share of it) and the shares each bought back (the same, by the guard above), aside.
+        // took of the larger till (a share of it), the shares each bought back (the same, by the guard above) and what
+        // the bank paid on its balance (BANK_PAYS), aside.
+        /*
+         * BANK_PAYS (ASH3, 2026-11-29). The bank pays its depositors what its margin covers (Bank.chooseDepositRate(): the
+         * month's deposit interest is held to its margin over payroll and upkeep), and the sectors' part is shared by what
+         * each till holds when it is paid (Game: AND THE SAVERS ARE PAID), after the profit tax. On main's path the bank's
+         * margin paid the sectors nothing in either struck month, and this section said so; on ASH3's path, whose founding
+         * years run with fewer hungry months, the margin covers its depositors: D$0.233k to the builders in the first
+         * struck month. So the twin that paid the coupon's tax is paid D$0.0013k less of it, and the next month the twin
+         * with the dollars brought home is paid more. A bank does pay interest on a balance; that is a line of the cash
+         * flows of its own (SectorStatements.CASH_DEPOSIT_INTEREST), and it is named aside here as the others are.
+         */
+        double paidOnBalance = heldMonth.depositInterest() - plainMonth.depositInterest();
         close("the till moved only by the tax: the coupon x the tax rate less, none of it received",
                 (heldMonth.cash() - plainMonth.cash()) + (heldMonth.investedAbroad() - plainMonth.investedAbroad())
                         + (heldMonth.stolen() - plainMonth.stolen())
-                        + (heldMonth.sharesBoughtBack() - plainMonth.sharesBoughtBack()),
+                        + (heldMonth.sharesBoughtBack() - plainMonth.sharesBoughtBack()) - paidOnBalance,
                 -coupon * taxRate, 1e-9);
         assertTrue("...and its cash flow still closes: nothing unaccounted for",
                 Math.abs(heldMonth.unexplained()) <= 1e-9 * Math.max(1, heldMonth.unexplainedScale()));
@@ -710,13 +725,19 @@ public class CapitalFlowCheck {
         assertTrue("...and the line shows for the one and not the other",
                 heldFlow.row(SectorStatements.CASH_KEPT_ABROAD).shown() && !plainFlow.row(SectorStatements.CASH_KEPT_ABROAD).shown());
 
-        // ...and the balance of payments reads what a reinvested coupon is: income in, the same out as investment.
+        // ...and the balance of payments reads what a reinvested coupon is: income in, the same out as investment. What the
+        // rest of the city sent abroad is named aside (ASH3): the other sectors and the households decide it on balances the
+        // bank's interest parts (BANK_PAYS, above), D$0.0016k between the twins on ASH3's path, none on main's.
         MoneyAudit.Result heldAudit = heldCity.getLastMoneyAudit(), plainAudit = plainCity.getLastMoneyAudit();
+        double restSent = (heldCity.getOutwardInvestment().getInvestedAbroadThisMonth() - plainCity.getOutwardInvestment().getInvestedAbroadThisMonth())
+                + (heldCity.getHouseholdBalance().getSentAbroad() - plainCity.getHouseholdBalance().getSentAbroad());
         close("the balance of payments: the income received differs by the coupon",
                 heldAudit.incomeIn - plainAudit.incomeIn, coupon, 1e-9);
         close("...and the capital sent out less brought home by the coupon and what the month moved",
-                (heldAudit.financialOut - heldAudit.financialIn) - (plainAudit.financialOut - plainAudit.financialIn),
+                (heldAudit.financialOut - heldAudit.financialIn) - (plainAudit.financialOut - plainAudit.financialIn) - restSent,
                 coupon + held.getMovedThisMonth(earner), 1e-9 * Math.max(1, Math.abs(coupon + held.getMovedThisMonth(earner))));
+        assertTrue("...what the rest of the city sent abroad parts the twins by an echo, under a thousandth of the coupon",
+                Math.abs(restSent) < 1e-3 * coupon);
 
         int company = Equity.indexOf(earner);
         close("the dividend it will be struck on is larger by PAYOUT x the coupon x (1 - the tax rate)",
@@ -765,8 +786,9 @@ public class CapitalFlowCheck {
 
         // ...over both months the till moved only by the tax on both coupons and the extra dividend: the move abroad or
         // home, the thieves' share of the larger till and the shares bought back (the same, by the guard above) named
-        // aside, as each is a line of the cash flows. (The bank's interest on the larger till is no term: it paid
-        // this sector's till nothing in either month, which the cash flows' own line would show.)
+        // aside, as each is a line of the cash flows, and what the bank paid on its balance in each month (BANK_PAYS, above:
+        // on main's path it paid this sector's till nothing in either month; on ASH3's the larger till is paid D$1.03k more
+        // of it in the second).
         //
         // EM2 (2026-10-30): the tax on the SECOND coupon is the coupon x the tax rate less what the twin's loss shields of it, named
         // aside as the others are. A profit is taxed and a loss refunds nothing (Sector.statement(): profitTax = max(pre-tax x rate, 0)),
@@ -788,7 +810,8 @@ public class CapitalFlowCheck {
                         + (heldNext.investedAbroad() - plainNext.investedAbroad())
                         + (heldMonth.stolen() - plainMonth.stolen()) + (heldNext.stolen() - plainNext.stolen())
                         + (heldMonth.sharesBoughtBack() - plainMonth.sharesBoughtBack())
-                        + (heldNext.sharesBoughtBack() - plainNext.sharesBoughtBack()),
+                        + (heldNext.sharesBoughtBack() - plainNext.sharesBoughtBack())
+                        - paidOnBalance - (heldNext.depositInterest() - plainNext.depositInterest()),
                 -taxRate * (coupon + couponNext - lossShield) - Equity.PAYOUT * coupon * (1 - taxRate), 1e-9);
 
         // ...and what a save keeps of it.
