@@ -369,6 +369,8 @@ public final class Kept {
             st.stage();
             d.staged.add(st);
         }
+        // A kept scroller is filed for the place its next kept draw holds (Places, UX2's F3).
+        if (n instanceof ScrollPane sp) Places.KEPT.add(sp);
         return n;
     }
 
@@ -926,10 +928,11 @@ public final class Kept {
      * then only to the pixel grid's step; a month that made a page's window shorter (a head above it that gained a line),
      * or grew a page left at its foot, kept the fraction, so the place moved by the fraction times the change.
      * UiSteadyCheck's build rows saw it, 0.6 to 0.8 px a month on the gate box, and the frame's width spread it. Kept's
-     * rule is that the scroll never moves, so the place is held as a pixel here, once, for every scroller under the page:
-     * the offset before the draw, put back each time the layout gives the scroller a new content height or window, until
-     * the first frame after the draw is laid out, and clamped to the new run. A scroller at its very top or foot is put
-     * back there, so a list that follows its end still follows it.
+     * rule is that the scroll never moves, so the place is held as a pixel here, once, for the page's scroller and every
+     * scroller Kept made under it: the offset before the draw, put back each time the layout gives the scroller a new
+     * content height or window, until the first frame after the draw is laid out, and clamped to the new run. A scroller
+     * at its very top or foot is put back there, so a list that follows its end still follows it; a page that has come to
+     * fit its window stands at its top, the only place it has (KeptCheck 106, as ASH2 restates it).
      *
      * <p>THE LAYOUT IS THE PULSE'S. The place is put back from the layout the next frame does anyway (the scroller's own
      * size listeners, then the scene's post-layout pulse), not from a layout forced inside the draw: applyCss() on the
@@ -943,6 +946,12 @@ public final class Kept {
     static final class Places {
         /** The hold waiting for its frame: one at a time, on the FX thread. */
         private static Places pending;
+
+        /**
+         * Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among
+         * for those under its page, so it never walks the page's nodes (12,725 on Build > Industry, 1.8 ms a month).
+         */
+        static final Set<ScrollPane> KEPT = Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
         private final List<Place> places = new ArrayList<>();
         private final Runnable pulse = this::pulsed;
@@ -976,24 +985,27 @@ public final class Kept {
             if (pending != null) pending.close();
         }
 
-        /** The places of a page's scroller and of every scroller under its column, as the last layout left them. */
+        /** The places of a page's scroller and of every kept scroller under its column, as the last layout left them. */
         static Places of(ScrollPane page, Node column) {
             letGo();
             Places p = new Places();
             if (page != null) p.take(page);
-            if (column != null) p.walk(column);
+            if (column != null) {
+                for (ScrollPane sp : new ArrayList<>(KEPT)) if (under(sp, column)) p.take(sp);
+            }
             return p;
+        }
+
+        /** Whether a node is inside another: the other is one of its parents. */
+        private static boolean under(Node n, Node column) {
+            for (Node at = n.getParent(); at != null; at = at.getParent()) if (at == column) return true;
+            return false;
         }
 
         /** How far a scroller can travel: its content's height over its window's (px). */
         static double run(ScrollPane sp) {
             double content = sp.getContent() == null ? 0 : sp.getContent().getLayoutBounds().getHeight();
             return Math.max(0, content - sp.getViewportBounds().getHeight());
-        }
-
-        private void walk(Node n) {
-            if (n instanceof ScrollPane sp) take(sp);
-            if (n instanceof javafx.scene.Parent parent) for (Node c : parent.getChildrenUnmodifiable()) walk(c);
         }
 
         private void take(ScrollPane sp) {
@@ -1047,9 +1059,8 @@ public final class Kept {
             double span = sp.getVmax() - sp.getVmin(), run = Math.max(0, p.tall - p.window);
             if (span <= 0) return;
             double to;
-            if (p.end < 0) to = sp.getVmin();
+            if (run <= 0 || p.end < 0) to = sp.getVmin();       // a page that now fits its window stands at its top (KeptCheck 106)
             else if (p.end > 0) to = sp.getVmax();
-            else if (run <= 0) return;                          // the page fits its window now: nowhere to put it
             else to = sp.getVmin() + Math.min(1, p.px / run) * span;
             if (Math.abs(to - sp.getVvalue()) <= AT_END * span) return;
             p.putting = true;
