@@ -1,10 +1,16 @@
 package ham.citybuildersim;
 
 import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import ham.citybuildersim.sectors.RealEstate;
 
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.IntToDoubleFunction;
@@ -13,7 +19,7 @@ import java.util.function.IntToDoubleFunction;
  * The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on
  * a synthetic fixture built from the recipes; no Game).
  *
- * WHAT THIS HAS TO PROVE (the city sections follow with the wiring):
+ * WHAT THIS HAS TO PROVE (sections 1-9, the model on synthetic fixtures; sections 10-17 follow):
  *
  *   1. THE DOOR'S ARITHMETIC IS THE BINOMIAL ONE, fractional households included: the bays a door's households use of
  *      their own and the bays they need from the pool equal an enumeration of every car subset, and a car added to a door
@@ -37,19 +43,39 @@ import java.util.function.IntToDoubleFunction;
  *      of the receipts, pays its share of the carry as far as its cash goes and owes the rest; Real Estate books the rest.
  *   9. A SAVE ROUND TRIPS BIT FOR BIT, and a corrupt snapshot is refused with the old state intact.
  *
+ * RES4, slice 3: the same model in a played city (sections 10-17, each on a city of its own, a today's village with apartments built
+ * in it and its households held at the cars a section states, since a village's own cars come slowly):
+ *
+ *  10. THE MONTH'S BOOKS CLOSE: S = I + L + V and every term nonnegative each month for twelve, the money audits exact, Real Estate's
+ *      parkingLet is the struck share of the bills the households paid, and the households were billed what was struck.
+ *  11. THE COMMON POOL SETTLES THROUGH THE GAME: the transfer's own month bills at the share struck before it, the account takes
+ *      billedShare x the receipts and pays the carry share as far as its cash goes, Real Estate banks the recovered carry as upkeep
+ *      sold at its next strike, the audit has the ParkingCommon line, and the books stay exact.
+ *  12. CONSTRUCTION: a stack on site adds no supply, completion adds exactly n x sharedParking, retirement trims by k x sharedParking
+ *      and no lease is left past the trimmed lettable.
+ *  13. A SHORTAGE DELETES NO CAR: cars past the lettable bays are counted unserved, split into full pool, priced out and no supply.
+ *  14. A PARTIAL TRANSFER OF TITLES moves the included rights with them, and the pool's I is unchanged.
+ *  15. THE PROJECT'S CARRY IS ALLOCATED ONCE: the pool carries phi of it, the homes the rest.
+ *  16. A RELOAD continues to the bit, and an older save with no parking loads empty and strikes its leases afresh.
+ *  17. MEASUREMENTS, written to target/RES4-parking-report.md: the recipes, a 36-month city, the fee sensitivity and full occupancy.
+ *
  * Every fixture CAUSES its condition: the cars come from the probability handed to door(), the full pool from needs that pass
  * its lettable bays, the shortage from a pool with nothing to let.
  */
 public class ParkingCheck {
 
     static int fails = 0;
+    /** The checks made so far: each section says how many it made. */
+    static int checks = 0;
 
     static void check(String label, boolean ok) {
+        checks++;
         if (!ok) fails++;
         System.out.printf("%-92s %s%n", label, ok ? "OK" : "FAIL");
     }
 
     static void close(String label, double actual, double expected, double tol) {
+        checks++;
         boolean ok = Math.abs(actual - expected) <= Math.max(tol, Math.abs(expected) * tol);
         if (!ok) fails++;
         System.out.printf("%-92s %s  %.9g against %.9g%n", label, ok ? "OK" : "FAIL", actual, expected);
@@ -66,12 +92,14 @@ public class ParkingCheck {
     /** A section that throws is a FAIL, and the next one still runs. */
     static void section(String title, Section s) {
         System.out.println("--- " + title + " ---");
+        int before = checks;
         try { s.run(); }
         catch (Throwable e) {
             fails++;
             System.out.println("FAIL  " + title + " threw " + e);
             for (int i = 0; i < Math.min(8, e.getStackTrace().length); i++) System.out.println("        at " + e.getStackTrace()[i]);
         }
+        System.out.println("    (" + (checks - before) + " checks in this section)");
     }
 
     // ---------------------------------------------------------------- fixtures
@@ -182,6 +210,14 @@ public class ParkingCheck {
         section("7. incumbents keep their bays, a route carries them", ParkingCheck::incumbents);
         section("8. the common pool", ParkingCheck::common);
         section("9. a save round trips, a corrupt one is refused", ParkingCheck::saves);
+        section("10. a played city with leases: S = I + L + V, the audits, Real Estate's parkingLet, the bills paid", ParkingCheck::played);
+        section("11. the common pool through a real settlement", ParkingCheck::commonPool);
+        section("12. construction: on site adds no supply, completion adds exactly, retirement trims", ParkingCheck::construction);
+        section("13. a shortage deletes no car and is counted by reason", ParkingCheck::shortage);
+        section("14. a partial transfer of rights moves the included rights with the titles", ParkingCheck::titles);
+        section("15. the project's carry is allocated once, to the homes and to the parking facility", ParkingCheck::allocated);
+        section("16. a reload, and an old save with no parking", ParkingCheck::reload);
+        section("17. measurements (target/RES4-parking-report.md)", ParkingCheck::measurements);
         System.out.println();
         if (fails == 0) {
             System.out.println("A bay is let to who needs it, billed at the pool's ask, and counted wherever it goes.");
@@ -757,5 +793,666 @@ public class ParkingCheck {
         check("redenominate(10): every ask, anchor, carry, receipt, account, bill and the new-car figure x 10", moneyMoved);
         check("...no quantity moved: bays, demand, shares, unserved", quantitiesStayed && now.unservedByCell.equals(was.unservedByCell)
                 && now.noHome == was.noHome && refused(() -> money.redenominate(0)));
+    }
+
+    // ================================================================ the city sections, 10 to 17
+
+    /** Two billion present-day dollars of fixture equity: HousingMarketCheck's endowment for a city, given before its first audit opens. */
+    static final double ENDOWMENT = 2_000_000 * PriceLevel.FACTOR;
+    /** The cars per household a motorised fixture holds its households at, since a village's own cars come slowly: the premise of the leasing sections. */
+    static final double CARS = .6;
+    /** Every household with a car: the premise of the shortage and the construction sections, where the cars must pass the bays. */
+    static final double ALL_CARS = 1;
+    /** The most months a stack ordered through the gates is waited for before its section calls the fixture failed. */
+    static final int MOST_MONTHS = 60;
+    /** The ask multiples the fee sensitivity prices the last month at. */
+    static final double[] MULTIPLES = {.5, 1, 1.5, 2};
+    /** Where the measurements are written. */
+    static final java.nio.file.Path REPORT = java.nio.file.Path.of("target", "RES4-parking-report.md");
+    /** A stream the game's own monthly reports are written to, so the log keeps the harness's lines. */
+    static final PrintStream QUIET = new PrintStream(new OutputStream() {
+        @Override public void write(int b) { }
+        @Override public void write(byte[] b, int off, int len) { }
+    });
+    /** Every figure the measurements print, to be asserted finite. */
+    static final List<Double> FIGURES = new ArrayList<>();
+
+    static double fig(double v) { FIGURES.add(v); return v; }
+    static double ratio(double a, double b) { return b != 0 ? a / b : 0; }
+    static String codeOf(int recipe) { HousingForms.Form f = HousingForms.of(recipe); return f == null ? "#" + recipe : f.code(); }
+
+    static BuildingsTemplate template(Game g, String code) { return g.getBuildingManager().getTemplate(form(code).id()); }
+
+    /** Business investment and the auto-builder held, as HousingMarketCheck.holdHousingFixture holds a city's stock still. */
+    static void hold(Game g) {
+        for (String sector : Sectors.KEYS) g.getBusinessInvestment().holdSector(sector);
+        g.getBusinessInvestment().holdBranches();
+        g.getAutoBuilder().setOn(false, null);
+    }
+
+    /** Today's city: the probe village with its depot and market, held, with the cash, the ground and Real Estate's equity a fixture builds on. */
+    static Game city(String label) {
+        Game g = LongPlaytest.probeTodayCity(GameFiles.scratch(label), null);
+        hold(g);
+        g.setCashForTest(2 * ENDOWMENT);
+        g.getSectors().realEstate().setCash(ENDOWMENT);
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 20_000_000);
+        return g;
+    }
+
+    /** An order for n of a form's structures, standing at once or through the gates (the depot, the crews and the cash). */
+    static boolean build(Game g, String code, long n, boolean standing) {
+        PrintStream was = System.out;
+        System.setOut(QUIET);
+        try { return g.buildStack(template(g, code), n, standing) == Game.BuildResult.SUCCESS; }
+        finally { System.setOut(was); }
+    }
+
+    /** Every housing form but this one retired, its ground released, as loadedDoorCensus clears a city for its fixture. */
+    static void keepOnly(Game g, String code) {
+        var bm = g.getBuildingManager();
+        for (BuildingsTemplate t : bm.getTemplatesBySector(Sectors.REAL_ESTATE))
+            if (t.getHousingRecipe() != null && t.getId() != form(code).id() && bm.getQuantity(t.getId()) > 0) {
+                long removed = bm.retire(t, bm.getQuantity(t.getId()));
+                g.getLandManager().release(removed * t.getLandSqFt(), t.getSector(), Game.groundUse(t));
+            }
+    }
+
+    /** The structures of a form standing, and on site: the most of its dwellings' stock rows, which each carry the whole stack. */
+    static long standing(Game g, String code) {
+        return g.getBuildingManager().getHousingInventory().stock().stream().filter(s -> s.key().recipe() == form(code).id())
+                .mapToLong(HousingInventory.Stock::structures).max().orElse(0);
+    }
+    static long onSite(Game g, String code) {
+        return g.getBuildingManager().getHousingInventory().stock().stream().filter(s -> s.key().recipe() == form(code).id())
+                .mapToLong(HousingInventory.Stock::pipelineStructures).max().orElse(0);
+    }
+
+    /** Households brought up to this many cars each: the premise a section states, held before each month it strikes the bays on. */
+    static void motorise(Game g, double perHousehold) {
+        for (Household h : g.getHouseholdBalance().cells()) if (h.cars < perHousehold) h.cars = perHousehold;
+    }
+
+    /** One month, the game's own reports out of the log, the households motorised first when a section says how many cars. */
+    static void play(Game g, double cars) {
+        if (cars > 0) motorise(g, cars);
+        PrintStream was = System.out;
+        System.setOut(QUIET);
+        try { g.toggleNextMonth(); }
+        finally { System.setOut(was); }
+    }
+
+    static double carsOf(Game g) {
+        double sum = 0;
+        for (Household h : g.getHouseholdBalance().cells()) sum += h.totalCars();
+        return sum;
+    }
+
+    static double parkingLet(Game g) {
+        return g.getSectors().realEstate().statement().otherParts.getOrDefault(Sector.PARKING_LET, 0.0);
+    }
+
+    /** HousingMarketCheck.audits: the pools' and the households' residual of the month within the money audit's tolerance. */
+    static void audits(Game g) {
+        var a = g.getLastMoneyAudit();
+        var h = g.getLastHouseholdsAudit();
+        check("month " + g.getMonth() + " pools conserve money (residual " + a.residual + ")",
+                Math.abs(a.residual) <= MoneyAudit.tolerance(Math.abs(a.before) + Math.abs(a.after) + a.inflows + a.outflows));
+        check("month " + g.getMonth() + " households conserve money (residual " + h.residual + ")",
+                Math.abs(h.residual) <= MoneyAudit.tolerance(h.moved() + Math.abs(h.before) + Math.abs(h.after)));
+    }
+
+    // ---------------------------------------------------------------- 10
+
+    static void played() {
+        Game g = city("res4-played");
+        var bm = g.getBuildingManager();
+        var re = g.getSectors().realEstate();
+        Parking par = re.parking();
+        check("fixture: the housing market is active and a Construction Depot stands",
+                re.housingMarket().active() && bm.getQuantity(bm.getTemplateByName("Construction Depot").getId()) > 0);
+        check("fixture: 3 C08 and 4 C07 stand at once", build(g, "C08", 3, true) && build(g, "C07", 4, true));
+        check("fixture: 3 C08 and 3 C07 are ordered through the gates and are on site",
+                build(g, "C08", 3, false) && build(g, "C07", 3, false) && onSite(g, "C08") == 3 && onSite(g, "C07") == 3);
+        g.getCohorts().migrate(450);
+        int c08 = form("C08").id(), c07 = form("C07").id();
+        double receipts = 0, let = 0;
+        int leasing = 0;
+        boolean sawC08 = false, sawC07 = false;
+        for (int i = 0; i < 12; i++) {
+            double struckShare = par.realEstateReceipts(), struck = par.receipts();
+            play(g, CARS);
+            String m = "month " + g.getMonth();
+            for (Parking.Pool p : par.pools()) identity(m + " pool " + p.recipe(), p);
+            audits(g);
+            close(m + ": Real Estate's parkingLet is its share of the bills struck the month before", parkingLet(g), struckShare, 1e-9);
+            double billed = g.getHouseholdBalance().getLastParkingBilled();
+            double unsettled = struck - billed;
+            check(m + ": the households were billed no more than was struck (" + billed + " of " + struck + ")", billed <= struck + 1e-9 * Math.max(1, struck));
+            check(m + ": ...and what they were not billed went unsettled (" + unsettled + " of the unsettled rent line "
+                    + g.getHouseholdBalance().getUnsettledRent() + ")", unsettled <= g.getHouseholdBalance().getUnsettledRent() + 1e-9 * Math.max(1, struck));
+            if (!par.leases().isEmpty()) leasing++;
+            receipts += par.receipts();
+            let += parkingLet(g);
+            sawC08 |= par.pool(c08) != null && par.pool(c08).leased() > 0;
+            sawC07 |= par.pool(c07) != null && par.pool(c07).leased() > 0;
+            System.out.printf("   %s: %d lease cohorts, %.1f bays let, bills %.6g, billed %.6g, Real Estate booked %.6g, cars %.1f%n",
+                    m, par.leases().size(), par.leases().stream().mapToDouble(Parking.Lease::bays).sum(), par.receipts(), billed, parkingLet(g), carsOf(g));
+        }
+        check("not vacuous: leases were struck in " + leasing + " of 12 months, bills struck " + receipts + ", booked by Real Estate " + let,
+                leasing > 0 && receipts > 0 && let > 0);
+        check("...and both the C08 and the C07 pool let bays", sawC08 && sawC07);
+        check("...the stacks ordered through the gates completed into supply (C08 " + standing(g, "C08") + " standing, " + onSite(g, "C08")
+                + " on site)", standing(g, "C08") > 3 && par.pool(c08).supply() == standing(g, "C08") * form("C08").recipe().sharedParking());
+    }
+
+    // ---------------------------------------------------------------- 11
+
+    static void commonPool() {
+        Game g = city("res4-common");
+        var re = g.getSectors().realEstate();
+        Parking par = re.parking();
+        check("fixture: 6 C08 and 3 C07 stand", build(g, "C08", 6, true) && build(g, "C07", 3, true));
+        g.getCohorts().migrate(450);
+        for (int i = 0; i < 3; i++) play(g, CARS);
+        int id = form("C08").id();
+        check("fixture: the C08 pool lets bays at its ask and holds none of the facility in common (" + par.pool(id).leased() + " bays, share "
+                + par.pool(id).commonShare() + ")", par.pool(id).leased() > 0 && par.pool(id).commonShare() == 0);
+        par.transferToCommon(id, .4);
+        check("a transfer between months: .4 of the facility is the common account's", near(par.pool(id).commonShare(), .4));
+        String line = "+ " + re.key() + " ParkingCommon";
+        boolean received = false, owed = false;
+        double paidBefore = 0;
+        for (int month = 1; month <= 4; month++) {
+            if (month == 3) par.transferToCommon(id, .2);
+            Parking.Pool a = par.pool(id);
+            double struckShare = par.realEstateReceipts();
+            double in = a.billedShare() * a.receipts(), due = a.billedShare() * a.carry();
+            double cash = a.commonCash() + in, paid = Math.min(cash, due);
+            if (month == 1) {
+                check("the transfer's own month bills at the share struck before it: billedShare " + a.billedShare() + " against share " + a.commonShare()
+                        + ", Real Estate books every bill", a.billedShare() == 0 && near(a.commonShare(), .4) && near(struckShare, par.receipts()));
+            } else if (month == 3) {
+                check("a second transfer: the month bills at " + a.billedShare() + ", the share struck before it, against share " + a.commonShare(),
+                        near(a.billedShare(), .4) && near(a.commonShare(), .6));
+            } else if (month == 2) {
+                check("the month after the transfer bills at the share it was struck at (" + a.billedShare() + ")", near(a.billedShare(), .4));
+            }
+            play(g, CARS);
+            Parking.Pool b = par.pool(id);
+            String m = "month " + g.getMonth();
+            close(m + ": the common account received billedShare x receipts (" + a.billedShare() + " x " + a.receipts() + ")", b.commonReceived(), in, 1e-9);
+            close(m + ": ...and paid out of its cash as far as the facility's carry share went", b.recovered(), paid, 1e-9);
+            close(m + ": its cash is what settleCommon leaves", b.commonCash(), cash - paid, 1e-9);
+            close(m + ": its call due is what it could not pay", b.callDue(), a.callDue() + due - paid, 1e-9);
+            close(m + ": Real Estate booked only its own share of the bills as parkingLet", parkingLet(g), struckShare, 1e-9);
+            // The recovered carry is booked at the households' settlement, after Real Estate's strike: upkeep sold waits in the pending
+            // ledger for its next strike (HL1: MoneyAudit counts it with the seller's pool), so the statement shows it a month on.
+            close(m + ": ...and the recovered carry is booked as upkeep sold, banked at Real Estate's next strike", re.pending().upkeepSold, paid, 1e-9);
+            close(m + ": ...and last month's recovered carry was banked at this month's", re.statement().otherParts.getOrDefault(Sector.UPKEEP_SOLD, 0.0), paidBefore, 1e-9);
+            paidBefore = paid;
+            close(m + ": the audit's ParkingCommon line is what the households paid in", g.getLastMoneyAudit().figures.getOrDefault(line, 0.0), in, 1e-9);
+            close(m + ": ...and the game reads the same figure", g.getLastParkingCommonReceived(), in, 1e-9);
+            audits(g);
+            received |= in > 0;
+            owed |= b.callDue() > 0;
+            System.out.printf("   %s: bills %.6g at share %.2f, common in %.6g, paid %.6g, cash %.6g, call due %.6g (carry share %.6g)%n",
+                    m, a.receipts(), a.billedShare(), in, paid, b.commonCash(), b.callDue(), due);
+        }
+        check("not vacuous: the common account took in money, and the facility's carry left it owing or paid", received && (owed || par.pool(id).recovered() > 0));
+    }
+
+    // ---------------------------------------------------------------- 12
+
+    static void construction() {
+        Game g = city("res4-construction");
+        var bm = g.getBuildingManager();
+        Parking par = g.getSectors().realEstate().parking();
+        keepOnly(g, "C08");
+        int id = form("C08").id();
+        double shared = form("C08").recipe().sharedParking();
+        check("fixture: 2 C08 stand and no other housing does", build(g, "C08", 2, true));
+        g.getCohorts().migrate(450);
+        for (int i = 0; i < 2; i++) play(g, ALL_CARS);
+        Parking.Pool before = par.pool(id);
+        check("fixture: the pool stands at 2 x " + shared + " bays (" + before.supply() + ")", before.supply() == 2 * shared && before.structures() == 2);
+        boolean ordered = build(g, "C08", 2, false);
+        check("a stack of 2 ordered through the gates, a depot present, is on site (" + onSite(g, "C08") + " structures)", ordered && onSite(g, "C08") == 2);
+        play(g, ALL_CARS);
+        Parking.Pool during = par.pool(id);
+        check("on site it adds no supply: S stays " + during.supply() + " with " + onSite(g, "C08") + " structures still on site",
+                standing(g, "C08") == 2 && onSite(g, "C08") > 0 && during.supply() == before.supply() && during.structures() == 2);
+        boolean exact = true, balanced = true, monotone = true;
+        double last = during.supply();
+        int months = 1;
+        while (onSite(g, "C08") > 0 && months < MOST_MONTHS) {
+            play(g, ALL_CARS);
+            months++;
+            Parking.Pool p = par.pool(id);
+            exact &= p.supply() == standing(g, "C08") * shared && p.structures() == standing(g, "C08");
+            balanced &= Math.abs(p.supply() - (p.included() + p.leased() + p.vacant())) <= MoneyAudit.tolerance(p.supply())
+                    && p.included() >= 0 && p.leased() >= 0 && p.vacant() >= 0;
+            monotone &= p.supply() >= last;
+            last = p.supply();
+        }
+        check("the stack completed in " + months + " months (" + standing(g, "C08") + " standing, " + onSite(g, "C08") + " on site)",
+                onSite(g, "C08") == 0 && standing(g, "C08") == 4);
+        check("every month the pool's supply was the standing structures x " + shared + " exactly, S = I + L + V, and it never fell", exact && balanced && monotone);
+        check("on completion the pool's supply grew by exactly 2 x " + shared + " (" + before.supply() + " to " + par.pool(id).supply() + ")",
+                par.pool(id).supply() == before.supply() + 2 * shared);
+        play(g, ALL_CARS);
+        Parking.Pool full = par.pool(id);
+        long k = 2;
+        BuildingsTemplate t = template(g, "C08");
+        long removed = bm.retire(t, k);
+        g.getLandManager().release(removed * t.getLandSqFt(), t.getSector(), Game.groundUse(t));
+        play(g, ALL_CARS);
+        Parking.Pool trimmed = par.pool(id);
+        check("fixture: " + k + " structures were retired (" + removed + ") and " + standing(g, "C08") + " stand", removed == k && standing(g, "C08") == 4 - k);
+        check("retiring " + k + " trims the supply by exactly " + k + " x " + shared + " (" + full.supply() + " to " + trimmed.supply() + ")",
+                trimmed.supply() == full.supply() - k * shared);
+        check("the bays were let past what is left before the trim (" + full.leased() + " let, " + trimmed.lettable() + " lettable after): the trim bites",
+                full.leased() > trimmed.lettable());
+        check("no lease is left past the trimmed lettable (" + trimmed.leased() + " of " + trimmed.lettable() + ")",
+                trimmed.leased() <= trimmed.lettable() + MoneyAudit.tolerance(trimmed.lettable()));
+        identity("after the trim", trimmed);
+        audits(g);
+    }
+
+    // ---------------------------------------------------------------- 13
+
+    static void shortage() {
+        Game g = city("res4-shortage");
+        Parking par = g.getSectors().realEstate().parking();
+        keepOnly(g, "C08");
+        check("fixture: 4 C08 stand and no other housing does", build(g, "C08", 4, true));
+        g.getCohorts().migrate(450);
+        for (int i = 0; i < 4; i++) play(g, ALL_CARS);
+        int id = form("C08").id();
+        Parking.Pool p = par.pool(id);
+        check("fixture: the households' cars pass the pool's lettable bays (demand " + p.demand() + " against " + p.lettable() + ")", p.demand() > p.lettable());
+        // The parking month struck again on a copy of the pools, so the city's own books (Real Estate's booking, the households' bills) are untouched.
+        Parking again = new Parking();
+        again.restore(par.forSave());
+        double before = carsOf(g);
+        again.month(g, HouseholdBalance.HousingRoute.NONE);
+        double after = carsOf(g);
+        check("the parking month deletes no car: the households' cars were " + before + " and are " + after + " (the shortage struck again: "
+                + again.fullPool() + " cars on a full pool)", before > 0 && Double.compare(before, after) == 0 && again.fullPool() > 0);
+        double unserved = par.unservedByCell().values().stream().mapToDouble(Double::doubleValue).sum();
+        double reasons = par.fullPool() + par.pricedOut() + par.noSupply();
+        check("cars with no bay are counted: unserved " + unserved + " > 0", unserved > 0);
+        close("...and split into its reasons: fullPool " + par.fullPool() + " + pricedOut " + par.pricedOut() + " + noSupply " + par.noSupply(), reasons, unserved, 1e-9);
+        check("...the shortage is the full pool's: fullPool " + par.fullPool() + " > 0", par.fullPool() > 0);
+        boolean within = true;
+        for (Parking.Pool q : par.pools()) within &= q.leased() <= q.lettable() + MoneyAudit.tolerance(q.lettable());
+        check("every pool lets no more than its lettable bays (C08: " + par.pool(id).leased() + " of " + par.pool(id).lettable() + ")", within);
+        check("the pool's own unserved is what its households could not park (" + par.pool(id).unserved() + ")", par.pool(id).unserved() > 0);
+        System.out.printf("   cars %.1f; noHome %.2f outside %.2f; fullPool %.2f pricedOut %.2f noSupply %.2f; C08 let %.2f of %.2f, demand %.2f%n",
+                after, par.noHome(), par.outside(), par.fullPool(), par.pricedOut(), par.noSupply(), p.leased(), p.lettable(), par.pool(id).demand());
+        play(g, ALL_CARS);
+        identity("the month after", par.pool(id));
+        audits(g);
+    }
+
+    // ---------------------------------------------------------------- 14
+
+    static void titles() {
+        Game g = city("res4-titles");
+        var inv = g.getBuildingManager().getHousingInventory();
+        Parking par = g.getSectors().realEstate().parking();
+        check("fixture: 8 C07 stand", build(g, "C07", 8, true));
+        for (int i = 0; i < 2; i++) play(g, CARS);
+        int id = form("C07").id();
+        HousingInventory.Key key = key("C07", "L");
+        HousingRecipe.Dwelling d = dwelling("C07", "L");
+        HousingInventory.Owner re = HousingInventory.Owner.REAL_ESTATE, hh = HousingInventory.Owner.HOUSEHOLD, estate = HousingInventory.Owner.ESTATE;
+        double total = standing(g, "C07") * d.count() * d.includedParking();
+        double includedBefore = par.pool(id).included();
+        double vacant = inv.vacant(key, re);
+        check("fixture: the L homes carry included rights (" + d.includedParking() + " each) and some stand vacant (" + vacant + ")", d.includedParking() > 0 && vacant > 2);
+        double a = vacant / 2;
+        double reBefore = Parking.includedRights(inv, key, re, d), hhBefore = Parking.includedRights(inv, key, hh, d), estateBefore = Parking.includedRights(inv, key, estate, d);
+        inv.transfer(key, re, hh, a, 0);
+        inv.transfer(key, hh, estate, a / 2, 0);
+        double reNow = Parking.includedRights(inv, key, re, d), hhNow = Parking.includedRights(inv, key, hh, d), estateNow = Parking.includedRights(inv, key, estate, d);
+        check("a part of the title moved between owners: " + a + " homes to a household, half of them on to an estate",
+                near(inv.owned(key, hh), a / 2) && near(inv.owned(key, estate), a / 2));
+        check("the included rights moved with the titles exactly: real estate " + reBefore + " to " + reNow + ", household " + hhBefore + " to " + hhNow
+                + ", estate " + estateBefore + " to " + estateNow,
+                near(reBefore - reNow, a * d.includedParking()) && near(hhNow - hhBefore, a / 2 * d.includedParking()) && near(estateNow - estateBefore, a / 2 * d.includedParking()));
+        double sum = reNow + hhNow + estateNow + Parking.includedRights(inv, key, HousingInventory.Owner.OUTBOUND, d);
+        check("...the owners' rights still sum to the structures' (" + sum + " against " + total + ")", near(sum, total) && near(par.pool(id).included(), includedBefore));
+        play(g, CARS);
+        Parking.Pool p = par.pool(id);
+        check("the pool's I is unchanged by the transfer, struck again the next month (" + includedBefore + " to " + p.included() + ")", near(p.included(), includedBefore));
+        identity("the month after the transfer", p);
+        check("...and the rights the owners hold still sum to I (" + (Parking.includedRights(inv, key, re, d) + Parking.includedRights(inv, key, hh, d)
+                        + Parking.includedRights(inv, key, estate, d)) + ")",
+                near(Parking.includedRights(inv, key, re, d) + Parking.includedRights(inv, key, hh, d) + Parking.includedRights(inv, key, estate, d), p.included()));
+        audits(g);
+    }
+
+    // ---------------------------------------------------------------- 15
+
+    static void allocated() {
+        Game g = new Game(GameFiles.scratch("res4-allocated"));
+        g.run();
+        var bm = g.getBuildingManager();
+        var em = g.getEconomyManager();
+        var re = g.getSectors().realEstate();
+        var market = re.housingMarket();
+        var inv = bm.getHousingInventory();
+        Parking par = re.parking();
+        for (HousingForms.Form f : HousingForms.ALL) bm.addStack(bm.getTemplate(f.id()), 2, true);
+        // The quote and the pools struck at one instant, as HousingMarketCheck strikes an unbuilt form's: the prices of the month do not move between them.
+        market.clear(g, List.of(new HousingChoice.Demand("planner-adults", 80, 2, 0, true, 0, false, 1000)));
+        par.month(g, HouseholdBalance.HousingRoute.NONE);
+        double interest = re.carriedInterest(), basis = 0;
+        var classes = market.classes();
+        Map<HousingInventory.Key, HousingMarket.ClassState> byKey = new java.util.HashMap<>();
+        for (var c : classes) byKey.put(new HousingInventory.Key(c.recipe, c.dwelling), c);
+        for (HousingInventory.Stock s : inv.stock()) {
+            var c = byKey.get(s.key());
+            if (c != null) basis += (c.homes + s.pipeline()) * c.capital;
+        }
+        int lets = 0;
+        for (HousingForms.Form f : HousingForms.ALL) {
+            BuildingsTemplate t = bm.getTemplate(f.id());
+            double structures = standing(g, f.code());
+            double structure = Math.max(0, em.housingStructureValue(t)), land = Math.max(0, em.housingLandValue(t));
+            double phi = Parking.capital(f, structure, land).phi();
+            double carry = em.housingCarry(t);
+            Parking.Pool p = par.pool(f.id());
+            double pool = p == null ? 0 : p.carry();
+            double homes = 0;
+            for (HousingRecipe.Dwelling d : f.recipe().mix()) {
+                var c = byKey.get(new HousingInventory.Key(f.id(), d.id()));
+                if (c == null) continue;
+                var row = inv.stock().stream().filter(s -> s.key().equals(new HousingInventory.Key(f.id(), d.id()))).findFirst().orElseThrow();
+                double debt = basis > 0 && c.homes + row.pipeline() > 0 ? interest * c.capital / basis : 0;
+                homes += d.count() * (c.carry - debt);
+            }
+            boolean lettable = f.recipe().sharedParking() > f.recipe().mix().stream().mapToDouble(d -> d.count() * d.includedParking()).sum();
+            if (lettable) lets++;
+            check(f.code() + ": " + structures + " built" + (lettable ? ", it lets bays" : ", it lets none") + ": phi " + phi + ", project carry " + carry,
+                    structures >= 2 && (lettable ? phi > 0 : phi < 1e-9));
+            close(f.code() + ": the pool's carry is phi x the project's carry x structures", pool, phi * carry * structures, 1e-9);
+            close(f.code() + ": the homes carry (1 - phi) x the project's carry per structure", homes, (1 - phi) * carry, 1e-9);
+            close(f.code() + ": the pool's carry per structure and the homes' sum to the project's carry", pool / structures + homes, carry, 1e-9);
+        }
+        check("every form that lets bays was built and measured (" + lets + " of " + HousingForms.ALL.size() + ")", lets > 0);
+        System.out.printf("   Real Estate's carried interest at the strike: %.9g, the debt share read off the classes that stand%n", interest);
+    }
+
+    // ---------------------------------------------------------------- 16
+
+    static void reload() throws Exception {
+        Game g = city("res4-reload");
+        Parking par = g.getSectors().realEstate().parking();
+        check("fixture: 5 C08 and 4 C07 stand", build(g, "C08", 5, true) && build(g, "C07", 4, true));
+        g.getCohorts().migrate(450);
+        play(g, 0);
+        // What an older version saved: a city whose households own no car yet, so no bay was let and none was booked or billed.
+        check("fixture: the households own no car yet and no bay is let (cars " + carsOf(g) + ", bills " + par.receipts() + ")",
+                carsOf(g) == 0 && par.leases().isEmpty() && par.receipts() == 0 && parkingLet(g) == 0);
+        check("the early city saves natively (slot 12)", g.saveGame(12, "RES4 before any car").ok);
+        for (int i = 0; i < 3; i++) play(g, CARS);
+        int id = form("C08").id();
+        par.transferToCommon(id, .3);
+        play(g, CARS);
+        play(g, CARS);
+        check("fixture: bays are let (" + par.leases().size() + " cohorts, bills " + par.receipts() + ") and a share is held in common ("
+                + par.pool(id).commonShare() + ", billed at " + par.pool(id).billedShare() + ")",
+                !par.leases().isEmpty() && par.receipts() > 0 && near(par.pool(id).commonShare(), .3) && near(par.pool(id).billedShare(), .3));
+        Gson gson = new Gson();
+        check("the city saves natively (slot 10)", g.saveGame(10, "RES4 parking").ok);
+        Game back = new Game(g.getGameFiles());
+        back.loadGameSave(10);
+        hold(back);
+        Parking loaded = back.getSectors().realEstate().parking();
+        check("the loaded city's parking is the saved city's, every figure", gson.toJson(par.forSave()).equals(gson.toJson(loaded.forSave())) && sameBits(par.forSave(), loaded.forSave()));
+        check("...and its lease cohorts, bills and common account read the same", loaded.leases().equals(par.leases()) && loaded.receipts() == par.receipts()
+                && loaded.commonCash() == par.commonCash() && loaded.callDue() == par.callDue());
+        play(g, CARS);
+        play(back, CARS);
+        check("both advance one month: the leases are equal to the bit", g.getSectors().realEstate().parking().leases().equals(loaded.leases()));
+        check("...the whole of the parking state is, to the bit and as saved text", sameBits(par.forSave(), loaded.forSave()) && gson.toJson(par.forSave()).equals(gson.toJson(loaded.forSave())));
+        check("...Real Estate's parkingLet is (" + parkingLet(g) + ")", Double.compare(parkingLet(g), parkingLet(back)) == 0);
+        check("...the households' parking bill is (" + g.getHouseholdBalance().getLastParkingBilled() + ")",
+                Double.compare(g.getHouseholdBalance().getLastParkingBilled(), back.getHouseholdBalance().getLastParkingBilled()) == 0);
+        audits(g);
+        audits(back);
+
+        // A save from before RES4 has no parking at all: the early save, with the key taken out.
+        JsonObject saved = JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(12))).getAsJsonObject();
+        check("the save carries the parking by name", saved.has("parking"));
+        saved.remove("parking");
+        Files.writeString(g.getGameFiles().saveFile(11), gson.toJson(saved));
+        Game old = new Game(g.getGameFiles());
+        old.loadGameSave(11);
+        hold(old);
+        Parking none = old.getSectors().realEstate().parking();
+        boolean noBills = true;
+        for (Household h : old.getHouseholdBalance().cells()) noBills &= none.billFor(h.key(), 1) == 0 && none.billFor(h.key(), h.households) == 0;
+        check("an old save (no parking key) loads with no leases, no receipts and no bill for any cell",
+                none.leases().isEmpty() && none.receipts() == 0 && none.pools().isEmpty() && noBills && !old.getHouseholdBalance().cells().isEmpty());
+        play(old, CARS);
+        check("...its next month strikes the leases afresh (" + none.leases().size() + " cohorts, bills " + none.receipts() + ")", !none.leases().isEmpty() && none.receipts() > 0);
+        for (Parking.Pool p : none.pools()) identity("the old save's month, pool " + p.recipe(), p);
+        audits(old);
+        double struck = none.receipts(), struckShare = none.realEstateReceipts();
+        play(old, CARS);
+        close("...and the month after bills what it struck: the households pay the bays and Real Estate books its share", old.getHouseholdBalance().getLastParkingBilled(), struck, 1e-9);
+        close("...Real Estate's parkingLet is the struck share", parkingLet(old), struckShare, 1e-9);
+        for (Parking.Pool p : none.pools()) identity("the old save's second month, pool " + p.recipe(), p);
+        audits(old);
+    }
+
+    // ---------------------------------------------------------------- 17
+
+    static String money(double v) { return String.format(Locale.ROOT, "%.6g", fig(v)); }
+    /** A model money figure (thousands at the founding price level) in present-day dollars. */
+    static double dollars(double v) { return fig(v * 1000 / PriceLevel.FACTOR); }
+
+    /**
+     * The city of the measurements: today's village with the auto-builder ON and its investment free (unlike the other fixtures), run for the
+     * months, a snapshot at each of the marks. The village's own builder puts up houses, which let no bays, so the premise is the apartments
+     * a growing city has: 4 C08 and 6 C07 standing at the start, and the households 450 more.
+     */
+    static Game grow(String label, double cars, int[] marks, StringBuilder md, String title) {
+        Game g = LongPlaytest.probeTodayCity(GameFiles.scratch(label), null);
+        g.setCashForTest(2 * ENDOWMENT);
+        g.getSectors().realEstate().setCash(ENDOWMENT);
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 20_000_000);
+        check("fixture: 4 C08 and 6 C07 stand, and the auto-builder is on with Real Estate's investment free", build(g, "C08", 4, true) && build(g, "C07", 6, true));
+        g.getAutoBuilder().setOn(true, null);
+        g.getCohorts().migrate(450);
+        md.append("### ").append(title).append("\n\n");
+        md.append("| month | pool | structures | S | I | L | V | L / (S - I) | demand | unserved | bills | ask | bill per leasing household | bill $ | share of take-home |\n");
+        md.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
+        StringBuilder reasons = new StringBuilder();
+        int next = 0;
+        for (int month = 1; month <= marks[marks.length - 1]; month++) {
+            play(g, cars);
+            if (month != marks[next]) continue;
+            next++;
+            Parking par = g.getSectors().realEstate().parking();
+            var balance = g.getHouseholdBalance();
+            double households = 0;
+            for (Household h : balance.cells()) households += h.households;
+            for (Parking.Pool p : par.pools()) {
+                if (!(p.supply() > 0)) continue;
+                double bays = 0, bill = 0, income = 0;
+                for (Parking.Lease l : par.leases()) if (l.home().recipe() == p.recipe()) {
+                    Household h = balance.cellByKey(Parking.owner(l.cell()));
+                    bays += l.bays();
+                    bill += l.bill();
+                    if (h != null) income += l.bays() * h.disposable();
+                }
+                double average = ratio(bill, bays);
+                md.append(String.format(Locale.ROOT, "| %d | %s | %.0f | %.0f | %.0f | %.2f | %.2f | %.4f | %.2f | %.2f | %s | %s | %s | %.2f | %.5f |%n",
+                        month, codeOf(p.recipe()), fig(p.structures()), fig(p.supply()), fig(p.included()), fig(p.leased()), fig(p.vacant()),
+                        fig(ratio(p.leased(), p.supply() - p.included())), fig(p.demand()), fig(p.unserved()), money(p.receipts()), money(p.ask()),
+                        money(average), dollars(average), fig(ratio(bill, income))));
+                System.out.printf("   month %d %s: S %.0f I %.0f L %.2f V %.2f occupancy %.4f demand %.2f unserved %.2f bills %.6g ask %.6g, bill per leasing household %.6g ($%.2f) = %.5f of take-home%n",
+                        month, codeOf(p.recipe()), p.supply(), p.included(), p.leased(), p.vacant(), ratio(p.leased(), p.supply() - p.included()),
+                        p.demand(), p.unserved(), p.receipts(), p.ask(), average, dollars(average), ratio(bill, income));
+            }
+            reasons.append(String.format(Locale.ROOT, "- month %d: %.0f households, %.1f cars (%.4f a household); unserved by reason: full pool %.2f, priced out %.2f, no supply %.2f; "
+                            + "cars with no lease %.2f, cars of cells that never lease %.2f; the pool ask a new car would pay %s%n",
+                    month, fig(households), fig(carsOf(g)), fig(ratio(carsOf(g), households)), fig(par.fullPool()), fig(par.pricedOut()), fig(par.noSupply()),
+                    fig(par.noHome()), fig(par.outside()), money(par.newCarParking())));
+        }
+        md.append("\n").append(reasons).append("\n");
+        System.out.print(reasons.toString().replace("- month", "   month"));
+        return g;
+    }
+
+    /** Bays let and the bills at the pool's ask, the needs' slack divided by x, on a copy of the city's pools with no incumbents. */
+    static double[] priced(Game g, double x) {
+        var bm = g.getBuildingManager();
+        var em = g.getEconomyManager();
+        Parking par = g.getSectors().realEstate().parking();
+        Parking copy = new Parking();
+        copy.restore(par.forSave());
+        List<Parking.Need> needs = new ArrayList<>();
+        for (Parking.Need n : par.lastNeeds())
+            needs.add(new Parking.Need(n.cell(), n.home(), n.households(), n.cars(), n.privateUsed(), n.includedUsed(), n.optional(), n.extra(), n.slack() / x));
+        IntFunction<Parking.Capital> capitals = id -> {
+            HousingForms.Form f = HousingForms.of(id);
+            BuildingsTemplate t = bm.getTemplate(id);
+            return f == null || t == null ? null : Parking.capital(f, Math.max(0, em.housingStructureValue(t)), Math.max(0, em.housingLandValue(t)));
+        };
+        IntToDoubleFunction carry = id -> bm.getTemplate(id) == null ? 0 : em.housingCarry(bm.getTemplate(id));
+        copy.allocate(bm.getHousingInventory().stock(), capitals, carry, needs, List.of(), g.getMonth());
+        double bays = 0;
+        for (Parking.Lease l : copy.leases()) bays += l.bays();
+        return new double[] {bays, copy.receipts()};
+    }
+
+    static void measurements() throws Exception {
+        StringBuilder md = new StringBuilder("# RES4: the parking measurements\n\n");
+        md.append("Money is in the game's model money: thousands at the founding price level, so a figure times 1000 over PriceLevel.FACTOR (")
+                .append(String.format(Locale.ROOT, "%.6f", PriceLevel.FACTOR)).append(") is present-day dollars (the `$` columns). ")
+                .append("A leasing household is one lease bay (the model's saturation is one car a household, and the forms that let bays have none of their own).\n\n");
+
+        // b) the city, natural cars, then the same city motorised.
+        int[] marks = {12, 24, 36};
+        md.append("## b) a 36-month today city, the auto-builder on\n\n");
+        Game g = grow("res4-measure", 0, marks, md, "its own cars");
+        Parking par = g.getSectors().realEstate().parking();
+        check("the city ran 36 months with the auto-builder on and its pools stand (" + par.pools().size() + ")", !par.pools().isEmpty() && g.getAutoBuilder().isOn());
+
+        // a) the recipes, at this city's own structure and land values
+        md.insert(md.indexOf("## b)"), recipeTable(g));
+
+        // c) the fee sensitivity on the last month
+        md.append(sensitivity(g));
+        // d) full occupancy
+        md.append(occupancy(g));
+        // The same city with every household motorised: the sections above on cars the model has to park.
+        md.append("## b') the same city, its households held at ").append(CARS).append(" cars each\n\n");
+        Game motorised = grow("res4-measure-cars", CARS, marks, md, "cars held at " + CARS);
+        md.append(sensitivity(motorised));
+        md.append(occupancy(motorised));
+
+        Files.createDirectories(REPORT.getParent());
+        Files.writeString(REPORT, md.toString());
+        check("every figure measured is finite (" + FIGURES.size() + " of them), and the report is written (" + REPORT + ")",
+                FIGURES.stream().allMatch(Double::isFinite) && Files.size(REPORT) > 0);
+    }
+
+    static String recipeTable(Game g) {
+        var bm = g.getBuildingManager();
+        var em = g.getEconomyManager();
+        StringBuilder md = new StringBuilder("## a) the recipes C01-C14 at this city's structure and land values\n\n");
+        md.append("| form | doors | private bays per door | included bays per door | shared bays per structure | lettable per structure | optional capital per bay | anchor per bay-month | anchor $ | phi |\n");
+        md.append("|---|---|---|---|---|---|---|---|---|---|\n");
+        for (HousingForms.Form f : HousingForms.ALL) {
+            BuildingsTemplate t = bm.getTemplate(f.id());
+            double structure = Math.max(0, em.housingStructureValue(t)), land = Math.max(0, em.housingLandValue(t));
+            Parking.Capital cap = Parking.capital(f, structure, land);
+            double doors = f.recipe().mix().stream().mapToDouble(HousingRecipe.Dwelling::count).sum();
+            double priv = f.recipe().mix().stream().mapToDouble(d -> d.count() * d.privateParking()).sum();
+            double included = f.recipe().mix().stream().mapToDouble(d -> d.count() * d.includedParking()).sum();
+            double anchor = cap.perBay() * RealEstate.LANDLORD_YIELD / 12;
+            md.append(String.format(Locale.ROOT, "| %s %s | %.0f | %.3f | %.3f | %.0f | %.0f | %s | %s | %.2f | %.5f |%n", f.code(), f.name(), fig(doors),
+                    fig(ratio(priv, doors)), fig(ratio(included, doors)), fig(f.recipe().sharedParking()), fig(cap.lettable()), money(cap.perBay()), money(anchor),
+                    dollars(anchor), fig(cap.phi())));
+            System.out.printf("   %s: doors %.0f, private %.3f and included %.3f a door, shared %.0f lettable %.0f, optional capital a bay %.6g, anchor %.6g ($%.2f a month), phi %.5f%n",
+                    f.code(), doors, ratio(priv, doors), ratio(included, doors), f.recipe().sharedParking(), cap.lettable(), cap.perBay(), anchor, dollars(anchor), cap.phi());
+        }
+        return md.append("\n").toString();
+    }
+
+    static String sensitivity(Game g) {
+        StringBuilder md = new StringBuilder("### c) the fee sensitivity on the last month\n\n");
+        Parking par = g.getSectors().realEstate().parking();
+        double[] bays = new double[MULTIPLES.length], bills = new double[MULTIPLES.length];
+        double breakEven = Double.POSITIVE_INFINITY;
+        int wanting = 0, funded = 0;
+        for (Parking.Need n : par.lastNeeds()) {
+            Parking.Pool p = par.pool(n.home().recipe());
+            if (n.bays() > 0 && p != null && p.lettable() > 0 && p.ask() > 0) {
+                wanting++;
+                if (n.slack() >= p.ask()) {
+                    breakEven = Math.min(breakEven, n.slack() / p.ask());
+                    funded++;
+                }
+            }
+        }
+        md.append(String.format(Locale.ROOT, "%d needs struck in the month, %d of them wanting bays from a pool that lets; %d are funded at the ask, and the first of those to drop out of the lease is at an ask multiple of %s.%n%n",
+                par.lastNeeds().size(), wanting, funded, Double.isFinite(breakEven) ? String.format(Locale.ROOT, "%.3f", fig(breakEven)) : "none (no funded need)"));
+        for (Parking.Pool p : par.pools()) if (p.lettable() > 0)
+            md.append(String.format(Locale.ROOT, "- %s: %.2f bays of demand for %.0f lettable (%s)%n", codeOf(p.recipe()), fig(p.demand()), fig(p.lettable()),
+                    p.demand() >= p.lettable() ? "the pool binds: the bays let cannot follow the ask" : "the pool has room"));
+        md.append("\n");
+        md.append("| ask multiple | bays let | bills at the ask | receipts x multiple | arc elasticity of bays let to the ask (from the row above) |\n|---|---|---|---|---|\n");
+        for (int i = 0; i < MULTIPLES.length; i++) {
+            double[] r = priced(g, MULTIPLES[i]);
+            bays[i] = r[0];
+            bills[i] = r[1];
+            double arc = 0;
+            if (i > 0) {
+                double q = bays[i] + bays[i - 1], pp = MULTIPLES[i] + MULTIPLES[i - 1];
+                arc = ratio(ratio(bays[i] - bays[i - 1], q), ratio(MULTIPLES[i] - MULTIPLES[i - 1], pp));
+            }
+            md.append(String.format(Locale.ROOT, "| %.1f | %.3f | %s | %s | %.4f |%n", MULTIPLES[i], fig(bays[i]), money(bills[i]), money(bills[i] * MULTIPLES[i]), fig(arc)));
+            System.out.printf("   ask x %.1f: %.3f bays let, bills %.6g, receipts x multiple %.6g, arc elasticity %.4f%n", MULTIPLES[i], bays[i], bills[i], bills[i] * MULTIPLES[i], arc);
+        }
+        double q = bays[MULTIPLES.length - 1] + bays[0], pp = MULTIPLES[MULTIPLES.length - 1] + MULTIPLES[0];
+        double whole = ratio(ratio(bays[MULTIPLES.length - 1] - bays[0], q), ratio(MULTIPLES[MULTIPLES.length - 1] - MULTIPLES[0], pp));
+        md.append(String.format(Locale.ROOT, "%nThe arc elasticity over the whole range, x%.1f to x%.1f: %.4f (%d funded needs at the ask).%n%n", MULTIPLES[0], MULTIPLES[MULTIPLES.length - 1], fig(whole), funded));
+        System.out.printf("   the first need drops out at an ask multiple of %s; arc elasticity over the range %.4f%n", Double.isFinite(breakEven) ? String.format(Locale.ROOT, "%.3f", breakEven) : "none", whole);
+        return md.toString();
+    }
+
+    static String occupancy(Game g) {
+        StringBuilder md = new StringBuilder("### d) full occupancy as a sensitivity\n\n");
+        md.append("| pool | optional capital | measured bills | at 100% occupancy | measured yield | yield at 100% |\n|---|---|---|---|---|---|\n");
+        var bm = g.getBuildingManager();
+        var em = g.getEconomyManager();
+        Parking par = g.getSectors().realEstate().parking();
+        double capital = 0, measured = 0, full = 0;
+        for (Parking.Pool p : par.pools()) {
+            if (!(p.lettable() > 0)) continue;
+            HousingForms.Form f = HousingForms.of(p.recipe());
+            BuildingsTemplate t = bm.getTemplate(p.recipe());
+            Parking.Capital cap = Parking.capital(f, Math.max(0, em.housingStructureValue(t)), Math.max(0, em.housingLandValue(t)));
+            double optional = cap.optional() * p.structures(), letAll = p.lettable() * p.ask();
+            capital += optional;
+            measured += p.receipts();
+            full += letAll;
+            md.append(String.format(Locale.ROOT, "| %s | %s | %s | %s | %.5f | %.5f |%n", f.code(), money(optional), money(p.receipts()), money(letAll),
+                    fig(ratio(p.receipts() * 12, optional)), fig(ratio(letAll * 12, optional))));
+            System.out.printf("   %s: optional capital %.6g, bills %.6g, at full occupancy %.6g, yield %.5f against %.5f%n", f.code(), optional, p.receipts(), letAll,
+                    ratio(p.receipts() * 12, optional), ratio(letAll * 12, optional));
+        }
+        md.append(String.format(Locale.ROOT, "| all | %s | %s | %s | %.5f | %.5f |%n%n", money(capital), money(measured), money(full), fig(ratio(measured * 12, capital)), fig(ratio(full * 12, capital))));
+        md.append(String.format(Locale.ROOT, "The landlord's gross yield the anchors are struck on: %.5f a year.%n%n", fig(RealEstate.LANDLORD_YIELD)));
+        System.out.printf("   all pools: optional capital %.6g, bills %.6g against %.6g at full occupancy; yield %.5f against %.5f (landlord yield %.5f)%n",
+                capital, measured, full, ratio(measured * 12, capital), ratio(full * 12, capital), RealEstate.LANDLORD_YIELD);
+        return md.toString();
     }
 }
