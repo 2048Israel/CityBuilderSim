@@ -569,7 +569,10 @@ public final class CreditCrunchCheck {
      * order than the till buys outright and what trims it is the bank's capital. The played crunch's own rate at TO moves
      * with the city: on R1g's seed 13 the autopilot's inflation rule (the currency floating) ran the policy rate to 0.26 on
      * 18% inflation at m270, a real rate for that (US 1981: fed funds about 19% on about 11%), and the lender passed one
-     * block, the till's.
+     * block, the till's. It caps the played city's own rate, and a calmer city's own is the calm market's (ASH4, 2026-11-28):
+     * on ASH4's seed 13 m270 is calm (policy 0.0148, its insured 0.0238, inflation expected 0.0080), where 0.08 tested at
+     * 0.0720 real on a block's rent of 0.261 a month, two blocks' cover 0.600 of the 1.20 asked, and the lender passed the
+     * till's one; at the city's own 0.0238 two blocks' cover is 1.36 (main 0.9.221's city: 0.1994, held at 0.08, 3 passed).
      */
     static final double ORDER_RATE = .08;
 
@@ -585,7 +588,7 @@ public final class CreditCrunchCheck {
      * struck on it by the calls Game.startOfMonthUpdate() strikes it with,
      * since the month's end has left the bank where its hot money's reset
      * puts it, not where the rule was struck (FS9), and the insured rate held
-     * at ORDER_RATE, so the lender passes more than the till buys (R1g). The yard is emptied, so
+     * at ORDER_RATE (the played city's own when lower, ASH4), so the lender passes more than the till buys (R1g). The yard is emptied, so
      * the builders buy the order's materials at the market's quote and the
      * door's price is not the planner's.
      */
@@ -632,7 +635,7 @@ public final class CreditCrunchCheck {
         holdInBand(bank);
         strikeTheRule(g);
         double playedRate = desk.getInsuredMortgageRate(), playedPolicy = g.getDebtManager().getPolicyRate();
-        desk.setInsuredMortgageRate(ORDER_RATE);
+        desk.setInsuredMortgageRate(Math.min(ORDER_RATE, playedRate));
         double growth = desk.getCapitalGrowth();
         boolean bandsRule = bank.leverageBinds() && bank.leverageRatio() > Bank.LEVERAGE_RATIO_MIN
                 && bank.leverageRatio() < bank.leverageTarget() && desk.isInsuredRationed()
@@ -725,8 +728,9 @@ public final class CreditCrunchCheck {
         double priorShares = g.getEquity().getShares(Equity.BANK);
         double priorHeld = g.getHouseholdBalance().sharesHeld(Equity.BANK);
         double priorBasis = g.getHouseholdBalance().cells().stream().mapToDouble(c -> c.basis[Equity.BANK] * c.households).sum();
-        check("fixture: the prior bank offer issues new shares in a listed bank at its native traded price",
-                priorShares > 0 && g.getExchange().hasTraded(Equity.BANK));
+        // The price the month's own offer reads (Game.capitaliseBank()): the bank's traded price once its shares have traded, else its book's.
+        boolean traded = g.getExchange().hasTraded(Equity.BANK);
+        double offerPrice = traded ? g.getExchange().price(Equity.BANK) : bookOfferPrice(g);
         double priorBankCash = g.getBank().cashReserves();
         java.lang.reflect.Method capitalise = Game.class.getDeclaredMethod("capitaliseBank", double.class);
         capitalise.setAccessible(true);
@@ -734,6 +738,19 @@ public final class CreditCrunchCheck {
         double homePaid = g.getEquity().getRaisedHomeThisMonth(Equity.BANK) - priorHome;
         double abroadPaid = g.getEquity().getRaisedAbroadThisMonth(Equity.BANK) - priorAbroad;
         double issued = g.getEquity().getShares(Equity.BANK) - priorShares;
+        out.printf(Locale.ROOT, "   the bank's shares %s; %.6g held at home; the offer's price %.9g, %.9g paid a new share%n",
+                traded ? "traded" : "never traded", priorHeld, offerPrice, issued > 0 ? homePaid / issued : Double.NaN);
+        /*
+         * ASH4 (2026-11-28) restated: was check("fixture: the prior bank offer issues new shares in a listed bank at its native
+         * traded price", priorShares > 0 && g.getExchange().hasTraded(Equity.BANK)). A trade is no law of this city: under ASH4's
+         * cushion (three months of take-home or of outgoings, the larger) seed 13's owners hold 27.20 to offer at m270 against
+         * main 0.9.221's 509.92, no household holds a bank share (main: 22,212) and its book has never traded (main: traded);
+         * a listing held abroad that no saver at home trades is priced off its book. What the fixture needs is the
+         * month's own offer: at the traded price once traded and the book's before, so the line fails if capitaliseBank() prices
+         * an untraded bank at the exchange's quote, or a traded one at its book.
+         */
+        check("fixture: the prior bank offer issues new shares in a listed bank at the month's own offer price (traded, else its book's)",
+                priorShares > 0 && offerPrice > 0 && issued > 0 && Math.abs(homePaid / issued - offerPrice) <= 1e-9 * offerPrice);
         double bought = g.getHouseholdBalance().sharesHeld(Equity.BANK) - priorHeld;
         double basisAdded = g.getHouseholdBalance().cells().stream().mapToDouble(c -> c.basis[Equity.BANK] * c.households).sum() - priorBasis;
         double remainingMeans = g.getHouseholdBalance().offeringMeans();
@@ -753,6 +770,16 @@ public final class CreditCrunchCheck {
                 && Math.round((savingsDelta + homePaid) / MoneyAudit.CENT) == 0
                 && Math.round((pooledDelta + savingsDelta) / MoneyAudit.CENT) == 0);
         check("fixture: the subscribing owners retain a positive smaller offering budget", remainingMeans > 0 && remainingMeans < priorMeans);
+    }
+
+    /** The bank's offer price off its book, as Equity.offer() prices a listing with no market price: Equity.priceOf() on the bank's equity, at the world's base rate (Game.capitaliseBank()). */
+    static double bookOfferPrice(Game g) throws Exception {
+        java.lang.reflect.Field listings = Equity.class.getDeclaredField("listings");
+        listings.setAccessible(true);
+        Object bank = java.lang.reflect.Array.get(listings.get(g.getEquity()), Equity.BANK);
+        java.lang.reflect.Method priceOf = Equity.class.getDeclaredMethod("priceOf", bank.getClass(), double.class, double.class);
+        priceOf.setAccessible(true);
+        return (double) priceOf.invoke(g.getEquity(), bank, Math.max(0, g.getBank().equity()), DebtManager.WORLD_BASE_RATE);
     }
 
     /** The desks' capital rule struck from the bank as it stands, by the calls Game.startOfMonthUpdate() makes (strikeBankBonds() is its own). */

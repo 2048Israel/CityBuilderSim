@@ -122,6 +122,36 @@ public class MonetaryCheck {
         }
         boolean clearingPressure() { return clearing > charged && charged > 0; }
     }
+    /**
+     * The shelf's basket and its invoices after a month, as Retail.endOfMonth() struck the floor on them (ASH4): each good's kilograms in a
+     * person-month (Retail.kgPerHead()), what the shops paid for it - the local and the import price blended by what they bought of each, a
+     * good they bought none of at the local price - and the opening price. The floor is the larger of the opening price and the basket's
+     * cost at RETAIL_MARKUP (Retail.repriceShelf()), and the basket is each run's own (CityBasket.perHead(), struck from its households'
+     * incomes), so floorOn() strikes it on a basket of the caller's: the same physical basket in every run.
+     */
+    private record ShelfBasket(double[] kg, double[] cost, double opening, double floor) {
+        static ShelfBasket read(Game g) {
+            var shops = g.getSectors().retail();
+            double[] kg = new double[ham.citybuildersim.sectors.Retail.SHELF.length], cost = new double[kg.length];
+            for (int i = 0; i < kg.length; i++) {
+                Good good = ham.citybuildersim.sectors.Retail.SHELF[i];
+                Sector.Input in = shops.input(good);
+                GoodsMarket market = g.getMarkets().get(good);
+                double local = Math.max(0, in.boughtLocal), imported = Math.max(0, in.imported);
+                kg[i] = shops.kgPerHead(good);
+                cost[i] = local + imported > 0
+                        ? (local * Math.max(0, market.getLocalPrice()) + imported * Math.max(0, market.netImportPrice())) / (local + imported)
+                        : Math.max(0, market.getLocalPrice());
+            }
+            return new ShelfBasket(kg, cost, shops.getOpeningSellPrice(), shops.getFloorPrice());
+        }
+        /** The floor struck on a basket of the caller's at these invoices: the opening price, or the basket's cost at RETAIL_MARKUP if more. */
+        double floorOn(double[] basket) {
+            double cost = 0;
+            for (int i = 0; i < basket.length; i++) if (basket[i] > 0) cost += basket[i] * this.cost[i];
+            return Math.max(opening, cost * ham.citybuildersim.sectors.Retail.RETAIL_MARKUP);
+        }
+    }
     /** Flatten the services sub-basket too: changing fee shares must not masquerade as a price response. */
     private record BasketPrices(double[] quantities, double[] prices, int linked, double index) {
         static BasketPrices read(PriceIndex p) {
@@ -155,19 +185,29 @@ public class MonetaryCheck {
      */
     private record PriceWindow(BasketPrices from, BasketPrices to, double spendFactor, double expectedInflation,
                                double floorFrom, double floorTo, java.util.List<Integer> shortBefore, java.util.List<Integer> shortWithin,
-                               java.util.List<GrocerySale> sales) {
+                               java.util.List<GrocerySale> sales, ShelfBasket shelfFrom, ShelfBasket shelfTo) {
         double nonShelterInflation(double[] quantities) {
             return Math.pow(to.cost(quantities, true) / from.cost(quantities, true), 12.0 / windowMonths()) - 1;
         }
-        /** ...with the groceries priced at the shelf's floor at either end: the same basket with the shortage mark-up taken out. */
+        /** ...with the groceries priced at the shelf's floor at either end, each run's floor struck on its own basket. */
         double nonShelterAtFloor(double[] quantities) {
             return inflationAtFloor(quantities, true);
         }
+        /**
+         * ...with the groceries at the shelf's floor at either end struck on one physical basket, the common window's at its open (ASH4,
+         * (c)'s note): the same basket with the shortage mark-up taken out, the grocery basket's content held as the quantities are.
+         */
+        double nonShelterAtFloor(double[] quantities, PriceWindow common) {
+            return inflationAtFloors(quantities, true, shelfFrom.floorOn(common.shelfFrom().kg()), shelfTo.floorOn(common.shelfFrom().kg()));
+        }
         /** Observed price decomposition, on the same quantities; this does not re-play a city at a different price. */
         double inflationAtFloor(double[] quantities, boolean withoutRent) {
+            return inflationAtFloors(quantities, withoutRent, floorFrom, floorTo);
+        }
+        private double inflationAtFloors(double[] quantities, boolean withoutRent, double atFrom, double atTo) {
             double[] f = from.prices().clone(), t = to.prices().clone();
-            f[PriceIndex.GROCERIES] = floorFrom;
-            t[PriceIndex.GROCERIES] = floorTo;
+            f[PriceIndex.GROCERIES] = atFrom;
+            t[PriceIndex.GROCERIES] = atTo;
             return Math.pow(new BasketPrices(to.quantities(), t, to.linked(), to.index()).cost(quantities, withoutRent)
                     / new BasketPrices(from.quantities(), f, from.linked(), from.index()).cost(quantities, withoutRent), 12.0 / windowMonths()) - 1;
         }
@@ -175,6 +215,7 @@ public class MonetaryCheck {
     private record PolicyComparison(long seed, double[] inflation, double[][] years, double[] late,
                                     double[][] lateYears, long[] starts, double[] rents,
                                     double[] nonShelter, PaidSupply[] supply, double[] expected, double[] nonShelterAtFloor,
+                                    double[] nonShelterAtOwnFloor,
                                     java.util.List<Integer> lowShortBefore, java.util.List<Integer> highShortWithin) { }
 
     /** A grocery shortage this month: the shelf's target at the shortage mark-up's cap, or the sale clearing past it (Retail.clearsPastTheCap()). */
@@ -1077,6 +1118,9 @@ public class MonetaryCheck {
     /** Whether the basket was based before the window opened in every run so far (heldRun()): an index not yet based reads 0% over it. */
     static boolean basedBeforeWindow = true;
 
+    /** Whether, in every run so far (heldRun()), the shelf's floor struck again on its own basket and invoices (ShelfBasket.floorOn()) was the shops' own, to the bit, at the window's open and its close. */
+    static boolean shelfRestruck = true;
+
     /** The rate every run's D$ is pinned at (heldRun()): the founding's in the month the dial is first held, NaN until the first run sets it. */
     static double heldAt = Double.NaN;
 
@@ -1131,6 +1175,8 @@ public class MonetaryCheck {
                 if (shortOfGroceries(shops)) shortBefore.add(g.getMonth());
             }
             double floorFrom = shops.getFloorPrice();
+            ShelfBasket shelfFrom = ShelfBasket.read(g);
+            shelfRestruck &= shelfFrom.floorOn(shelfFrom.kg()) == floorFrom;
             double expected = 0;
             double indexFrom = g.getPriceIndex().getIndex();
             BasketPrices basketFrom = BasketPrices.read(g.getPriceIndex());
@@ -1174,9 +1220,11 @@ public class MonetaryCheck {
             double reconstructed = basketTo.cost(basketFrom.quantities(), false) / basketFrom.cost(basketFrom.quantities(), false);
             assertTrue("fixture: observed physical quantities reconstruct the model's CPI change",
                     Math.abs(reconstructed - basketTo.index() / basketFrom.index()) < 1e-12);
+            ShelfBasket shelfTo = ShelfBasket.read(g);
+            shelfRestruck &= shelfTo.floorOn(shelfTo.kg()) == shops.getFloorPrice();
             if (observation != null) observation[0] = new PriceWindow(basketFrom, basketTo, spendFactor / spendSamples,
                     expected / windowMonths(), floorFrom, shops.getFloorPrice(), java.util.List.copyOf(shortBefore), java.util.List.copyOf(shortWithin),
-                    java.util.List.copyOf(sales));
+                    java.util.List.copyOf(sales), shelfFrom, shelfTo);
             out.printf("   held-rate rent trace %s: dial %.0f%% from m%d, family rent per capacity %.12g -> %.12g, CPI %.12g -> %.12g%n",
                     label, rate * 100, heldFrom, rentFrom, g.getSectors().realEstate().getRentPrice(), indexFrom, g.getPriceIndex().getIndex());
             out.printf("   held-rate components %s: annual growth %s, closing weights %s (groceries, rent, meals, luxury, services)%n",
@@ -1249,6 +1297,17 @@ public class MonetaryCheck {
          * that carry it (the highest rate's window, which lifts its closing shelf, or the lowest rate's months before its window, which
          * lift its opening one), and with the groceries at the shelf's floor its effect is positive. A contrary town with no shortage,
          * or whose shortage does not carry it, fails.
+         *
+         * ONE BASKET AT THE FLOOR (ASH4, 2026-11-28). The floor is the opening price or the basket's cost at RETAIL_MARKUP, whichever is
+         * more (Retail.repriceShelf()), and the basket is each run's own: CityBasket.perHead() strikes it from the households' incomes.
+         * In town 21 the January solve of month 61 put the basket's cost over the opening price in both runs, so the closing floors were
+         * costs, at the same import prices (the D$ held) but on different baskets: at its own invoices the 40% run's closing basket cost
+         * 0.51% more than the 3% run's (more fruit, fish and meat, less grain and bread), and the at-floor effect read -0.0401 points on
+         * ASH4 (+0.0825 on 0.9.221), the fees' +0.12 under the content's -0.15. Each floor is now struck on the
+         * lowest rate's basket at the window's open (ShelfBasket.floorOn(), asserted to strike each run's own floor to the bit), as the
+         * quantities are held: the same basket with the shortage mark-up taken out, as the line has always said. Town 21 reads +0.1186.
+         * The assertion is the one before. A floor the rate lifts still fails it: the opening price, the fees and every invoice are
+         * each run's own; only the basket's content is held.
          */
         double leastExpectedGap = Double.POSITIVE_INFINITY;
         long expectationsFall = 0;
@@ -1259,9 +1318,11 @@ public class MonetaryCheck {
             leastExpectedGap = Math.min(leastExpectedGap, gap);
             if (gap > 0) expectationsFall++;
             effects[t] = c.nonShelter()[0] - c.nonShelter()[n - 1];
-            out.printf("   town %d: expected inflation %.4f%% at %.0f%%, %.4f%% at %.0f%% (%+.4f points); non-shelter effect %+.4f points, %+.4f with the groceries at the shelf's floor%n",
+            out.printf("   town %d: expected inflation %.4f%% at %.0f%%, %.4f%% at %.0f%% (%+.4f points); non-shelter effect %+.4f points, %+.4f with the groceries at the shelf's floor"
+                    + " on one basket (%+.4f on each run's own)%n",
                     c.seed(), c.expected()[0] * 100, HELD_RATES[0] * 100, c.expected()[n - 1] * 100, HELD_RATES[n - 1] * 100, gap * 100,
-                    effects[t] * 100, (c.nonShelterAtFloor()[0] - c.nonShelterAtFloor()[n - 1]) * 100);
+                    effects[t] * 100, (c.nonShelterAtFloor()[0] - c.nonShelterAtFloor()[n - 1]) * 100,
+                    (c.nonShelterAtOwnFloor()[0] - c.nonShelterAtOwnFloor()[n - 1]) * 100);
         }
         double[] sortedEffects = effects.clone();
         java.util.Arrays.sort(sortedEffects);
@@ -1281,8 +1342,9 @@ public class MonetaryCheck {
             var c = comparisons.get(t);
             double atFloor = c.nonShelterAtFloor()[0] - c.nonShelterAtFloor()[n - 1];
             boolean shortage = !c.highShortWithin().isEmpty() || !c.lowShortBefore().isEmpty();
-            out.printf("   contrary town %d: effect %+.4f points; groceries short at %.0f%% in window months %s, at %.0f%% in months %s before the window; at the shelf's floor %+.4f points%n",
-                    c.seed(), effects[t] * 100, HELD_RATES[n - 1] * 100, c.highShortWithin(), HELD_RATES[0] * 100, c.lowShortBefore(), atFloor * 100);
+            out.printf("   contrary town %d: effect %+.4f points; groceries short at %.0f%% in window months %s, at %.0f%% in months %s before the window; at the shelf's floor"
+                    + " on one basket %+.4f points (%+.4f on each run's own)%n", c.seed(), effects[t] * 100, HELD_RATES[n - 1] * 100, c.highShortWithin(),
+                    HELD_RATES[0] * 100, c.lowShortBefore(), atFloor * 100, (c.nonShelterAtOwnFloor()[0] - c.nonShelterAtOwnFloor()[n - 1]) * 100);
             assertTrue("(c) contrary town " + c.seed() + " names its cause: a grocery shortage in the months that carry it, and at the shelf's floor its effect is positive",
                     shortage && atFloor > 0);
         }
@@ -1340,6 +1402,7 @@ public class MonetaryCheck {
         currencyHeld = true;
         double[][] years = new double[n][WINDOW_YEARS];
         basedBeforeWindow = true;
+        shelfRestruck = true;
         for (int r = 0; r < n; r++) {
             Game[] held = new Game[1];
             PriceWindow[] observation = new PriceWindow[1];
@@ -1382,10 +1445,13 @@ public class MonetaryCheck {
                 seed, java.util.Arrays.toString(java.util.Arrays.stream(nonShelter).map(x -> x * 100).toArray()),
                 java.util.Arrays.toString(java.util.Arrays.stream(prices).mapToDouble(PriceWindow::spendFactor).toArray()));
         double[] expected = java.util.Arrays.stream(prices).mapToDouble(PriceWindow::expectedInflation).toArray();
-        double[] atFloor = java.util.Arrays.stream(prices).mapToDouble(p -> p.nonShelterAtFloor(commonQuantities)).toArray();
-        out.printf("   path %d expected inflation, the window's mean: %s percent; non-shelter with the groceries at the shelf's floor: %s percent%n",
+        double[] atFloor = java.util.Arrays.stream(prices).mapToDouble(p -> p.nonShelterAtFloor(commonQuantities, prices[0])).toArray();
+        double[] atOwnFloor = java.util.Arrays.stream(prices).mapToDouble(p -> p.nonShelterAtFloor(commonQuantities)).toArray();
+        out.printf("   path %d expected inflation, the window's mean: %s percent; non-shelter with the groceries at the shelf's floor, on the lowest"
+                + " rate's opening basket: %s percent (each run's floor on its own basket: %s)%n",
                 seed, java.util.Arrays.toString(java.util.Arrays.stream(expected).map(x -> x * 100).toArray()),
-                java.util.Arrays.toString(java.util.Arrays.stream(atFloor).map(x -> x * 100).toArray()));
+                java.util.Arrays.toString(java.util.Arrays.stream(atFloor).map(x -> x * 100).toArray()),
+                java.util.Arrays.toString(java.util.Arrays.stream(atOwnFloor).map(x -> x * 100).toArray()));
         for (int r = 0; r < n; r++)
             out.printf("     at %.0f%% the groceries ran short in months %s before the window, %s within it%n",
                     HELD_RATES[r] * 100, prices[r].shortBefore(), prices[r].shortWithin());
@@ -1438,10 +1504,12 @@ public class MonetaryCheck {
         assertTrue("fixture: the window is " + WINDOW_YEARS + " whole calendar years, and the world's yearly repricings fall on each of its Januaries in every run, on time or a month late",
                 solvesOnTheCalendar);
         assertTrue("fixture: the basket was based before every run's window opened", basedBeforeWindow);
+        assertTrue("fixture: in every run the shelf's floor, struck again on its own basket and invoices, is the shops' own to the bit, at the"
+                + " window's open and close: the floor on the lowest rate's basket is struck as the shops strike theirs", shelfRestruck);
         // Real construction timing is reported per town above; infer the policy estimate across the predeclared sample.
         if (seed == Founding.defaults().getPathSeed()) originalHeadlineLaw(inflation, prices, commonQuantities);
         return new PolicyComparison(seed, inflation, years, lateInflation, lateAnnual, starts, rents, nonShelter, supply, expected, atFloor,
-                prices[0].shortBefore(), prices[n - 1].shortWithin());
+                atOwnFloor, prices[0].shortBefore(), prices[n - 1].shortWithin());
     }
 
     /**
