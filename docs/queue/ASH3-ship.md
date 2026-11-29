@@ -10,4 +10,9 @@ above a rising floor. A new town's first shop is read by the share of its job it
 order that closes the gap is asked, and built, on its own where one store would fail; a count an investor builds is
 asked every test it was ordered under (its interest, the money, the staffing) of itself, never cut to one that fails:
 the default town orders its store in month 3 and is fed by month 8, where it went hungry to month 15.
-AshbourneMendsCheck; TreasuryCheck and HungerCheck restated to the new law.
+AshbourneMendsCheck; TreasuryCheck, HungerCheck and MonetaryCheck restated to the new law (MonetaryCheck: the 40%
+rate's grocery shortage is priced now, so its laws read the demand channel at the shelf's floor and each contrary
+town names its shortage); CapitalFlowCheck, GoldStandardCheck, PassThroughCheck and CreditCrunchCheck cause their
+premises on the new path. The ensemble passes (hard 10 of 10); three info rows move inside their seeds' spread:
+AUTO2 A1 to FAIL (10 of 16 in band, median 2.79% against 2.83%), ZERO_HOT H2 to VACUOUS, HIGH R2 to PASS (+0.65
+points against +0.41).
