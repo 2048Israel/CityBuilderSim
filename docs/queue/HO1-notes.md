@@ -219,3 +219,19 @@ has more than one home per structure ★; else freehold.
   owedCost, not booked to the recipients, out of the Unfunded line; behind += homes x unpaid / bill (<= homes),
   and falls in proportion as the owed is cured. After payment: balance -= principal; a 1/TERM of the balance
   renews at the day's rate; months - 1. DEFAULT_RATE 1/9 of behind a month -> takeDefaults. CURE .08 ★.
+- HomeMarket (4b1, ded150301), held by RealEstate beside housingMarket and parking; Game.receiveHomeMarketCash
+  (the treasury's receipt, journalled), Parking.setCommonShare (up or down) and drawCommon;
+  RealEstate.setHeldElsewhereCapacity (from repriceHousingCosts) scales the rent floor's maintenance and payroll
+  to Real Estate's own share. ★ calls: leases are not released at a closing (the renters' clearing rebuilds
+  them); on a cohort sale interest is paid before principal and only the principal shortfall is claimed
+  (insured) or written off (uninsured), unpaid interest a loss of the bank's other; the account's due covers
+  the homes' common budget only (RES4's callDue stays RES4's); capital_k = ClassState.capital; spare cash = cash
+  less three months of Real Estate's own-home carry; released debt = the sold places' share of principal,
+  capped at the mortgages, a sale refused if it exceeds proceeds plus spare; a freehold recipe has no account.
+- Found: at live wages and utility prices every class's cap clamped at MIN_CAP (carry over the gross yield):
+  the cap is restated in 4b2 to the class's normal NOI, so V_L = capital at the normal ask whatever the carry.
+- Wiring owes (4c, besides the above): month(game) after motoring; settleCommon(game, feesByRecipe) at the
+  household settlement; DataSave/HistorySave/SaveFileCheck for HomeMarket.Snapshot (flows a Map<String,Double>);
+  MoneyAudit lines from paidToTreasury(), insuranceClaimed(), leftTheCity(), the flow(...) names,
+  accountCash(), the prepaid debt; a cohort's cost claims to Real Estate through bookUpkeepSold as the owners'
+  costs are (4b1 put them straight to cash); the positions and the titles must agree (takeIn clamps).
