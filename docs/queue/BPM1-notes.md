@@ -152,7 +152,9 @@ All on the laptop, one JVM at a time, from `target/classes` with the harnesses c
     reading cannot pass two roundings at a ratio of one); the accretion section (the bank's own falls by the interest method's
     step). Its only reds are main's four in section 9, the lines `docs/notes/gate.txt` and `known-reds.txt` name (HT1-H, 11-22).
   - CentralBankCheck section 22: the roll's line discount moves by the face the households' desk sold the bank less what it paid
-    for it (its cost), where it was the households' own discount. The 70-minute run: below.
+    for it (its cost), where it was the households' own discount. Run whole on the laptop: all checks passed, both of
+    section 22's fixtures (par alone, add-on) with the restated lines OK, and main's two HT1-H fixture lines (`known-reds.txt`) passed
+    too.
 - **The held figures (AP5-AP8).** None of the held caches (BuildingManager, PopulationManager, WorksValue, BuildAdvice) reads the
   bank's discounts. BPM1's held figure is the bank's carried unearned discount against the book's sum of its own on every line,
   re-derived at each month's refresh and moved in the month by each writer: section 10 reads the pair after the settle, an
