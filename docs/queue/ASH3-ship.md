@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-ASH3-kUiHgL3e -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — ASH3, four small mends from Ashbourne and the founding year's hunger — 2026-11-28, ready, see docs/queue/ASH3-notes.md
 The buyback and holdings cards say what the commercial bank books on the paper it gives up, and its capital ratio after.
