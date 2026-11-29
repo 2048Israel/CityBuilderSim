@@ -731,9 +731,7 @@ public final class Retail extends Sector {
         String sector = key();
 
         double rate = handOverRate();
-        double supply = (getStoreCoverage() + storeCoverageOnSite()) * rate;
-        double atTheFloor = demandAt(game == null ? null : game.getHouseholdBalance(), getFloorPrice());
-        double output = game.getBuildingOutputAtEveryPost();   // the sites' output, for the order's wait (0.7.17)
+        double supply = plannedSupply();
         Staffing staffingHold = null;
         BuildingsTemplate best = null;
         double bestScore = 0, demandAtOpening = 0;
@@ -751,24 +749,10 @@ public final class Retail extends Sector {
          * much short. A shop's shortfall is people with no basket; Ashbourne's 5.7% was the old reading's dead band.
          */
         java.util.List<BuildingsTemplate> formats = buildings.getTemplatesBySector(sector);
-        double[] forecastOf = new double[formats.size()];
+        double[] forecastOf = forecasts(plans, game, formats);
         boolean shortSomewhere = false;
-        int i = 0;
-        for (BuildingsTemplate t : formats) {
-            double forecast = 0;
-            if (t.getCoverage() > 0) {
-                double lead = plans.leadTime(t, 1, output);
-                double months = lead + BusinessInvestment.horizonFor(lead);
-                // Capped at what the city could actually house - a plateaued city
-                // otherwise forecasts its way to seventeen times the coverage
-                // anyone can shop in - and the baskets grown with the people.
-                double projected = Math.min(population + plans.getPopulationGrowth() * months,
-                        Math.max(population, plans.reachablePopulation()));
-                forecast = population > 0 ? atTheFloor * projected / population : atTheFloor;
-                if (shortOf(forecast, supply)) shortSomewhere = true;
-            }
-            forecastOf[i++] = forecast;
-        }
+        for (double forecast : forecastOf) if (shortOf(forecast, supply)) shortSomewhere = true;
+        int i;
 
         i = 0;
         for (BuildingsTemplate t : formats) {
@@ -811,6 +795,42 @@ public final class Retail extends Sector {
     }
 
     /**
+     * What the shops will hand over, as the planner reads it (plan()): the coverage standing and on site at the
+     * operating rate - or at full rate with no rate yet.
+     */
+    public double plannedSupply() {
+        return (getStoreCoverage() + storeCoverageOnSite()) * handOverRate();
+    }
+
+    /**
+     * Each format's forecast, as plan() weighs it (ASH3): for a format with coverage, the baskets the households ask
+     * for at the shelf's floor, grown as the population is over the format's lead and the horizon that lead earns
+     * (BusinessInvestment.horizonFor()), and capped at what the city could house; 0 for a format with none (a
+     * station). One entry per format of `formats`, in its order.
+     */
+    public double[] forecasts(BusinessInvestment plans, Game game, java.util.List<BuildingsTemplate> formats) {
+        double atTheFloor = demandAt(game == null ? null : game.getHouseholdBalance(), getFloorPrice());
+        double output = game.getBuildingOutputAtEveryPost();   // the sites' output, for the order's wait (0.7.17)
+        double[] forecastOf = new double[formats.size()];
+        int i = 0;
+        for (BuildingsTemplate t : formats) {
+            double forecast = 0;
+            if (t.getCoverage() > 0) {
+                double lead = plans.leadTime(t, 1, output);
+                double months = lead + BusinessInvestment.horizonFor(lead);
+                // Capped at what the city could actually house - a plateaued city
+                // otherwise forecasts its way to seventeen times the coverage
+                // anyone can shop in - and the baskets grown with the people.
+                double projected = Math.min(population + plans.getPopulationGrowth() * months,
+                        Math.max(population, plans.reachablePopulation()));
+                forecast = population > 0 ? atTheFloor * projected / population : atTheFloor;
+            }
+            forecastOf[i++] = forecast;
+        }
+        return forecastOf;
+    }
+
+    /**
      * Whether the shops are short of a forecast (ASH3; plan()): what they can hand over leaves less than
      * TARGET_HEADROOM of it to spare, "below this much spare capacity, start building". Until ASH3 they ordered only once
      * the forecast passed the hand-over by the headroom, so a town could sit that much short with nothing ordered.
@@ -846,7 +866,7 @@ public final class Retail extends Sector {
      * needed 12 baskets at month 2, and a Convenience Store at a fifth of its 480 would hand over 96.
      */
     @Override
-    protected double jobShareAtTheFill(BuildingsTemplate t, long count, double atTheFill) {
+    public double jobShareAtTheFill(BuildingsTemplate t, long count, double atTheFill) {
         double gap = basketsShort();
         double nameplate = t == null ? 0 : t.getCoverage() * (double) Math.max(1, count);
         if (!(gap > 0) || !(nameplate > 0)) return atTheFill;
