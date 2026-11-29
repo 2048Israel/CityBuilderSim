@@ -121,7 +121,8 @@ public final class KeptBench {
         ui.drawerBar = UserInterface.drawerBarBox();
         ui.constructionTab = UserInterface.constructionTabBox();
         barScene = new Scene(ui.drawerBar, BAR_WIDTH, BAR_HEIGHT);
-        tabScene = new Scene(ui.constructionTab, UserInterface.CONSTRUCTION_TAB, RAIL_HEIGHT);
+        // The building chip in the strip since UX2 (the stage's 44 px right-edge tab until then): a strip's height, room for its row.
+        tabScene = new Scene(ui.constructionTab, 160, Palette.HEADER);
         ui.applyTheme(barScene);
         ui.applyTheme(tabScene);
     }
@@ -220,20 +221,7 @@ public final class KeptBench {
         long t = System.nanoTime();
         ui.refreshHeader();
         ui.refreshTabRail();
-        double ms = (System.nanoTime() - t) / 1e6;
-        keepMiniMapOff();
-        return ms;
-    }
-
-    /**
-     * The minimap's node hidden (never removed: it stays in the rail where the rail puts it). In a
-     * scene it starts its own pump, which the bench stops: an invisible stamp still belongs to
-     * its scene, so the timer would otherwise retain a completed fixture's entire UI.
-     */
-    private void keepMiniMapOff() {
-        Node mini = ui.miniMapNode();
-        if (mini != null && mini.isVisible()) mini.setVisible(false);
-        ui.stopMiniMapPumpForBench();
+        return (System.nanoTime() - t) / 1e6;
     }
 
     /** The envelope drawn on its own, as a notice read elsewhere draws it (refreshInboxButton()). */
@@ -276,17 +264,13 @@ public final class KeptBench {
         return new double[]{ms, p[0], p[1]};
     }
 
-    /** The kept chrome back where it was, with its pools, and laid out. The rail's minimap is never taken out. */
+    /** The kept chrome back where it was, with its pools, and laid out. */
     public void restoreKeptChrome() throws Exception {
         ui.headerPool = keptPools[0];
         ui.inboxPool = keptPools[1];
         ui.railPool = keptPools[2];
         ui.header.getChildren().setAll(keptHeader);
-        Node mini = ui.miniMapNode();
-        ui.tabRail.getChildren().retainAll(mini);
-        int at = keptRail.indexOf(mini);
-        ui.tabRail.getChildren().addAll(0, keptRail.subList(0, at));
-        ui.tabRail.getChildren().addAll(keptRail.subList(at + 1, keptRail.size()));
+        ui.tabRail.getChildren().setAll(keptRail);
         chromePasses();
         keptHeader = keptRail = List.of();
         keptPools = null;
@@ -1364,9 +1348,12 @@ public final class KeptBench {
         chromePasses();
         List<UserInterface.Sparkline> sparks = new ArrayList<>();
         each(ui.header, n -> { if (n instanceof UserInterface.Sparkline s) sparks.add(s); });
-        boolean firstSparks = !sparks.isEmpty() && sparks.stream().allMatch(Node::isMouseTransparent);
+        // The strip's figures draw no sparkline since UX2 (the header's tiles had one from 0.7.23): none at the first draw, none after two kept redraws.
+        boolean firstSparks = sparks.isEmpty();
         for (int i = 0; i < 2; i++) { drawChromeKept(); chromePasses(); }
-        boolean keptSparks = !sparks.isEmpty() && sparks.stream().allMatch(n -> n.getScene() == headerScene && n.isMouseTransparent());
+        sparks.clear();
+        each(ui.header, n -> { if (n instanceof UserInterface.Sparkline s) sparks.add(s); });
+        boolean keptSparks = sparks.isEmpty();
         Kept.Pool sparkPool = new Kept.Pool();
         Region[] direct = new Region[1];
         Runnable drawSpark = () -> Kept.draw(sparkPool, () -> direct[0] = Pieces.sparkline(
@@ -1936,11 +1923,12 @@ public final class KeptBench {
 
     public static FixtureLifecycle retiredRendererFixture() throws Exception {
         KeptBench other = new KeptBench(null);
-        // Attaching the actual rail creates MiniMap and starts its AnimationTimer, even without a city/window.
+        // The actual rail attached, without a city or a window. Until UX2 it made the minimap and started its AnimationTimer, which the
+        // layout stopped; since UX2 the rail is its buttons alone and starts no timer: drawn with every button, and nothing running.
         other.ui.refreshTabRail();
-        boolean started = other.ui.miniMapPumpRunningForBench();
+        boolean started = other.ui.tabRail.getChildren().size() == other.ui.railKeys().size();
         other.passes();
-        boolean stopped = !other.ui.miniMapPumpRunningForBench();
+        boolean stopped = other.ui.tabRail.getChildren().stream().noneMatch(n -> n instanceof javafx.scene.canvas.Canvas);
         other.release();
         return new FixtureLifecycle(new java.lang.ref.WeakReference<>(other),
                 new java.lang.ref.WeakReference<>(other.ui), new Object[]{other.ui}, started, stopped);
@@ -4292,7 +4280,6 @@ public final class KeptBench {
      * the public applyCss() and layout() instead, which restyle every node and so cost more.
      */
     public double[] passes() throws Exception {
-        keepMiniMapOff();
         return passes(scene, column);
     }
 
@@ -6101,17 +6088,16 @@ public final class KeptBench {
     public List<List<String>> headerTileProbe() throws Exception {
         UserInterface.Headline h = new UserInterface.Headline("RATE", Palette.MONEY, "D$1.00", Palette.TEXT_HEAD,
                 new String[]{"D$1,000,000,000.00 per US$ and a good many words after it", "D$1,000,000,000.00 per US$", "per US$"},
-                Palette.TEXT_MUTED, new double[]{1, 2, 3, 4, 3, 2, 1, 2}, null, null, new String[]{"rate"});
-        List<Integer> axis = List.of(1, 2, 3, 4, 5, 6, 7, 8);
+                Palette.TEXT_MUTED, null, null, new String[]{"rate"});
         List<List<String>> out = new ArrayList<>();
         UserInterface.HeadlineTile kept = new UserInterface.HeadlineTile();
-        kept.set(h, axis, null);
+        kept.set(h, null);
         Pane host = probeFixed(kept, 1000, 80);
         for (double w : new double[]{420, 230, 110, 60, 420, 230, 60, 110}) {
             kept.resizeRelocate(0, 0, w, 60);
             passes(host.getScene(), host);
             UserInterface.HeadlineTile fresh = new UserInterface.HeadlineTile();
-            fresh.set(h, axis, null);
+            fresh.set(h, null);
             Pane host2 = probeFixed(fresh, 1000, 80);
             fresh.resizeRelocate(0, 0, w, 60);
             passes(host2.getScene(), host2);

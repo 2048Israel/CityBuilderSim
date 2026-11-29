@@ -485,8 +485,8 @@ public final class Palette {
     /** The navigation rail, at the window's left edge: an icon over its name (0.7.21). */
     public static final double RAIL = 76;
 
-    /** The header across the top: the clock, the money block, five headline tiles, the "Needs you" chip, the rating and the inbox (0.7.21; the money block and the chip 0.7.24). */
-    public static final double HEADER = 84;
+    /** The strip across the top (UX2; the 84 px header until then): the clock, the six figures, the "Needs you" chip, building, the rating, the inbox and Menu in one band. */
+    public static final double HEADER = 52;
 
     /** The city panel, not counting the rail: the drawer over the stage's left since 0.7.24. */
     public static final double CITY_PANEL = 290;

@@ -217,13 +217,13 @@ public final class FollowBench {
                 move == Verdict.KEEP && down == Verdict.KEEP && up == Verdict.KEEP && "showPopulationInfoMenu".equals(ui.currentScreen));
         layout(ui);
 
-        // (b) a click on the rail's Menu button
+        // (b) a click on the strip's Menu button (the rail's foot until UX2)
         String before = ui.currentScreen;
-        double[] menu = centre(railCell(ui, "Menu"));
+        double[] menu = centre(menuCell(ui));
         re.play(InputLog.Event.move(ms += 20, menu[0], menu[1]), before);
         down = re.play(InputLog.Event.press(ms += 20, menu[0], menu[1], 1, 1, 0), before);
         up = re.play(InputLog.Event.release(ms += 80, menu[0], menu[1], 1, 0), before);
-        add(out, "a press and release at the rail's Menu button are dropped as a node the ghost never clicks, and the screen does not change",
+        add(out, "a press and release at the strip's Menu button are dropped as a node the ghost never clicks, and the screen does not change",
                 down == Verdict.DROP_NODE && up == Verdict.DROP_NODE && before.equals(ui.currentScreen));
 
         // The clock block is dropped the same way.
@@ -432,6 +432,21 @@ public final class FollowBench {
         return null;
     }
 
+    /** The strip's Menu (UX2; the rail's foot until then): the header's label with that word, marked for the ghost to drop. */
+    private static Node menuCell(UserInterface ui) {
+        Node[] found = new Node[1];
+        walk(ui.header, n -> {
+            if (found[0] == null && n instanceof Label l && "Menu".equals(l.getText()) && Boolean.TRUE.equals(n.getProperties().get(FollowRules.DROP))) found[0] = n;
+        });
+        if (found[0] == null) throw new IllegalStateException("the strip has no Menu button");
+        return found[0];
+    }
+
+    private static void walk(Node n, java.util.function.Consumer<Node> each) {
+        each.accept(n);
+        if (n instanceof javafx.scene.Parent p) for (Node k : p.getChildrenUnmodifiable()) walk(k, each);
+    }
+
     /** The header's play button, the first button in its clock block. */
     private static Node clockButton(UserInterface ui) {
         for (Node n : ui.header.getChildren()) {
@@ -527,9 +542,9 @@ public final class FollowBench {
 
         // Where the rail's buttons are, and what a click on each opens, measured on the window as it stands.
         List<Tab> tabs = learnTabs(ui, 3);
-        double[] menu = centre(railCell(ui, "Menu"));
+        double[] menu = centre(menuCell(ui));
         add(out, "fixture: the rail has " + tabs.size() + " tabs whose clicks open screens of their own (" + tabs.stream().map(t -> t.word + " " + t.screen).toList()
-                + ") and a Menu button the rules know", tabs.size() >= 2 && Reenactor.onDropNode(railCell(ui, "Menu")));
+                + ") and a Menu button the rules know", tabs.size() >= 2 && Reenactor.onDropNode(menuCell(ui)));
         if (tabs.size() < 2) return;
 
         // The sitting: the window as it is, then for each month its marker, moves, a click on a tab and the SCREEN marker 200 ms after it.
@@ -581,8 +596,8 @@ public final class FollowBench {
             steady &= Math.abs(now[0] - tab.at[0]) < 1 && Math.abs(now[1] - tab.at[1]) < 1;
             steady &= within(ui.reenactor().pick(tab.at[0], tab.at[1]), railCell(ui, tab.word));     // the bar lies over nothing the clicks aim at
         }
-        steady &= Math.abs(centre(railCell(ui, "Menu"))[1] - menu[1]) < 1;
-        steady &= Reenactor.onDropNode(ui.reenactor().pick(menu[0], menu[1])) && within(ui.reenactor().pick(menu[0], menu[1]), railCell(ui, "Menu"));
+        steady &= Math.abs(centre(menuCell(ui))[1] - menu[1]) < 1;
+        steady &= Reenactor.onDropNode(ui.reenactor().pick(menu[0], menu[1])) && within(ui.reenactor().pick(menu[0], menu[1]), menuCell(ui));
         InputTimeline tl = mode.timeline();
         add(out, "fixture: the replay entered the copy, read the one sitting, and left the rail's buttons where they were measured, with the Reenactor's pick on each of them",
                 tl != null && tl.segments().size() == 1 && tl.startOf(logged[0]) != null && tl.startOf(logged[LOGGED_MONTHS - 1]) != null && steady);

@@ -63,21 +63,23 @@ public final class PagePictures {
     /** How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). */
     static final int SETTLE_MS = 400;
 
-    /** ...and a page with the map on it: MapView paints its tiles a few a frame, from the middle out (ms). */
+    /** ...and a page with the map on it - the city's since UX2, its map the ground - : MapView paints its tiles a few a frame, from the middle out (ms). */
     static final int MAP_SETTLE_MS = 4000;
 
     /** One page of the walk: its file name and the hand that opens it, run on the FX thread. */
     public record Page(String name, Runnable open) { }
 
     /**
-     * Every rail page and its sub-pages, in rail order: the city as it lands, the map over the window, then
+     * Every rail page and its sub-pages, in rail order: the city as it lands - its map, the ground, since UX2 - the land
+     * office's map with its head (over the window until UX2), then
      * each rail tab's home and the sub-pages its chips open. Each opener lands the page as the player's
      * click does (pressRail, then the screen's own open method), so the pages are the window's, not copies.
      */
     public static List<Page> pages(UserInterface ui, Game g) {
         List<Page> out = new ArrayList<>();
-        out.add(new Page("city", () -> ui.pressRail("build")));
-        out.add(new Page("city-drawer", () -> { ui.pressRail("build"); ui.drawerOpen = true; ui.redraw(); }));
+        // (UX2) the city opens on its map, no page over it (Frame.showGround()), and the drawer and the inbox lie over the map.
+        out.add(new Page("city", () -> ui.frame.showGround()));
+        out.add(new Page("city-drawer", () -> { ui.frame.showGround(); ui.drawerOpen = true; ui.redraw(); }));
         out.add(new Page("city-inbox", () -> { ui.drawerOpen = false; ui.inboxOpen = true; ui.redraw(); }));
         out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
@@ -269,7 +271,7 @@ public final class PagePictures {
 
     /** The window as it shows now, as a PNG; and, where the page's own scroller holds more, its whole content. */
     static void shoot(String name, File dir) throws Exception {
-        Thread.sleep(name.contains("map") || name.contains("land") ? MAP_SETTLE_MS : SETTLE_MS);
+        Thread.sleep(name.startsWith("city") || name.contains("map") || name.contains("land") ? MAP_SETTLE_MS : SETTLE_MS);
         fx(() -> {
             Scene sc = scene(ui);
             sc.getRoot().applyCss();
@@ -283,18 +285,24 @@ public final class PagePictures {
         });
     }
 
-    /** The largest scroller on show: the page's own. */
+    /** The largest scroller on show: the page's own. On show is every ancestor shown too (UX2: the sheet hides the page's scroller on the map). */
     static ScrollPane pageScroller(Node root) {
         List<ScrollPane> all = new ArrayList<>();
         collect(root, all);
         ScrollPane best = null;
         double area = 0;
         for (ScrollPane sp : all) {
-            if (!sp.isVisible() || sp.getContent() == null || sp.getScene() == null) continue;
+            if (!shown(sp) || sp.getContent() == null || sp.getScene() == null) continue;
             double a = sp.getWidth() * sp.getHeight();
             if (a > area) { area = a; best = sp; }
         }
         return best;
+    }
+
+    /** Whether a node and every node above it are visible: what the window draws. */
+    static boolean shown(Node n) {
+        for (Node at = n; at != null; at = at.getParent()) if (!at.isVisible()) return false;
+        return true;
     }
 
     static void collect(Node n, List<ScrollPane> out) {
