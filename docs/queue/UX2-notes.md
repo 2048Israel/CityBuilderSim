@@ -97,8 +97,8 @@ On the PC (the laptop, 125%), one JVM at a time, through `AllChecks -f` unless s
   is F3 (UX7's, "its place is held as a fraction of a page that grew"): main's own run on the PC the same
   day (7b41beaba) is red on exactly these two pages (79.7 px to 80.3, 519.5 to 518.9), with
   `012-build-industry`, F3's row, green there as here, so which pages show it varies by run. Two
-  known-reds rows in the ship file name them for UX7. Main's run had 22 reds; F1 (`-services-`,
-  `-infrastructure-`, UX9's) is green on the branch: its cause was the frame's, not the pages'
+  known-reds rows in the ship file named them for UX7 until F3 was mended here (section 9). Main's
+  run had 22 reds; F1 (`-services-`, `-infrastructure-`, UX9's) is green on the branch: its cause was the frame's, not the pages'
   content (UX1-notes 3 guessed the content). The page's scroller and the stage were sized from the
   page's wanted height, and a VBox grow at 125% snapped them one physical pixel short or long as the
   page's content changed. Both now ask for none and are grown to the window's foot. UX9's queue row
@@ -189,9 +189,9 @@ Not this batch's to edit (`docs/manual.*` untouched). What a manual edition woul
 - ClockCheck 5's prose on the header's sparklines.
 - UX3: with "Needs you" and the inbox out of the strip, the laptop's 1,536 window has room for every
   figure's line again.
-- UX7: F3 is not Build's alone. A month moves the place 0.6 px on whichever page grew a little that month
-  (Build > Freight and People > Household money on this day's runs, main's and the branch's), so its mend is
-  likely where the window holds the place across a month, not in one page (not traced here).
+- UX7: F3 was not Build's alone. A month moved the place 0.6 px on whichever page grew a little that month
+  (Build > Freight and People > Household money on this day's runs, main's and the branch's). It is mended
+  here for every page, where the window holds the place across a month (section 9).
 - `known-reds.txt`: F1's two rows (`-services-`, `-infrastructure-`, UX9) can go; the branch is green there.
 
 ## 8. The review's mends (REV-UX2's first look on fbce7a41a, 2026-11-29)
@@ -224,3 +224,73 @@ The checks after the mends (a7f1d398e, then the docs-only merge of d5a283570):
   renderer images have zero GC retention age". That red comes from running without the suite's
   `-XX:SoftRefLRUPolicyMSPerMB=0`, as main's direct run above did. The four page lines the PC gave before
   the mends are green on this run.
+
+## 9. F3 mended at its cause (the orchestrator's word after the first dry run, 2026-11-29)
+
+The first dry run (`cbs-gate-UX2-87ZRO1sN`) stopped on one new red,
+`UiSteadyCheck | 4. 016-build-vehicles: a month keeps the page's scroller at its pixel` (68.3 px before,
+67.5 after, of 254.0). F3 was the mechanism, not one page's fault. A kept draw left each scroller's vvalue
+alone, and a vvalue is a fraction of the run. JavaFX's ScrollPaneSkin turns it back into pixels only when
+the content's height changes, and only to the pixel grid's step. It does nothing when the window's height
+changes, or for a page at its foot. A probe on the PC (the four F3 pages, a month each) showed the skin
+holding a growing Industry page to 0.3 px, and the other three pages unchanged that month. Which page goes
+red depends on the run and the machine.
+
+**The mend** is `Kept.Places`, called once from `UserInterface.keepMenu()` for every kept draw. Before
+the draw it takes the place of `menuScroller` and of every scroller Kept has made under the page's
+column, in pixels, with its end: at the top, at the foot, or between. `Kept.of()` files each ScrollPane
+it hands out, in a weak set, so no page is walked: a walk of Industry's 12,725 nodes cost 1.8 ms a month,
+the filed set 0.03 ms. After the draw each place is put back as the layout measures the new content: in
+the scroller's own content-height and window listeners, and once more in the scene's post-layout pulse.
+- The place is clamped to the new run.
+- A scroller at its top or foot is put back at that end.
+- A page that has come to fit its window stands at its top. That is ASH2's restated KeptCheck 106: the
+  orchestrator's mail of 13:29, and a bank page that shrinks from 1096 to 469 px.
+
+The layout is the pulse's own. A first version forced `applyCss()` and `layout()` on the scene root
+inside the draw, which restyles every node on the page every month, so it was dropped. Both versions
+were green on FrameCheck 13 and on UiSteadyCheck section 4.
+
+What the hold leaves alone:
+- a scroller the draw moved itself (a tab's body sent to its top);
+- one that moved while its sizes stood still between the draw and the frame: the wheel, a key, a
+  dragged bar, or a jump a click queued (`Frame.jump`'s restore, `bringToTop`, the reveals, City
+  History's `holdInPlace` and `scrollTarget`);
+- one whose bar the player holds as the month lands.
+
+The skin's own move as the content's height changes is the only move it overrides. City History keeps a
+new scroller's place from the bottom (`keptScrollerFromBottom`); on a kept month the skin held it from
+the top before this, as the hold does now.
+
+**FrameCheck 13** causes each case on People, 240 px down. Red on 88b18f423 with the new section and the
+old keepMenu; green after:
+
+| case | 88b18f423 | after |
+|---|---|---|
+| a month grows the page 60 px, the next takes it away | 240.0, 239.7, 240.0 px (the skin's) | 240.0, 240.0, 240.0 px |
+| a month makes the window 30 px shorter (986.4 to 956.0 px high), the next gives it back | 240.0 to 247.5 px FAIL | 240.0, 240.0, then 240.3 px |
+| a scroll the player makes between months | 360.0 px, two months on 360.0 | the same |
+| a page at its foot as a month grows it | 1012.8 of 1012.8, then 1012.8 of 1023.2 FAIL | 1012.8 of 1012.8, then 1023.2 of 1023.2 |
+| a page at its top as a month grows it | 0.0 px | 0.0 px |
+
+The checks after the mend, on the PC:
+- **UiSteadyCheck**: section 4 green on all 123 pages ("lose their place 0, of 123"), the build rows
+  with them. The one red left is section 2's `054-government-revenue`, F2, UX10's row. The ship file's
+  two F3 rows are gone, and main's `UiSteadyCheck | -build-industry` row is retired through it (fix
+  id UX2).
+- **FrameCheck**: green, 13 sections. One AllChecks run printed a bare `NullPointerException` from
+  "Thread-1" after "FrameCheck: all OK", at the JVM's exit. A direct run and a second AllChecks run
+  did not show it.
+- **ToastCheck**, **ReplayCheck**, **ChartFitCheck**, **MoneyWordsCheck**, **NewUnitCheck**,
+  **StepsCheck**: green.
+- **MapCheck**: 11 reds, every one a wall-clock budget (the sidecar, the screen's paint, a month's
+  change, the stamp). The box's run at 88b18f423 is green, and the mend touches nothing of the map's.
+- **KeptTimingCheck**: red on all 20 budgets, as it was on the branch's own run this morning before
+  the mend. An A/B against 88b18f423, built in a scratch worktree and run the same hour, moved the 27
+  medians by +0.8 ms on average, within the PC's noise. The chrome's lines, which the hold never
+  reaches, moved by as much. KeptBench draws through `Kept.draw()`, not `keepMenu()`, so this harness
+  never times the hold. Timed on the real window instead, `Places.of` plus `hold` costs 0.17 ms a
+  month on Industry and under 0.04 ms elsewhere. The gate skips this harness as soft timing; the
+  nightly judges it on the box.
+- **KeptCheck**, run directly as the suite starts it (`-XX:SoftRefLRUPolicyMSPerMB=0`): all OK in 1,894 s,
+  section 106 with it. ASH2's restated 106 is run again on the merged head once ASH2 ships.
