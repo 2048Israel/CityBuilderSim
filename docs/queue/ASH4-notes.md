@@ -524,7 +524,25 @@ was never written.
     - KeptCheck's box and laptop runs part at a model figure in section 44: the short-run cash, 1,950,790 against
       1,950,704, in the same month. The display and the clock-timed autosaves (11 against 37) differ too. Each
       machine repeats itself. Which difference carries into the model is not settled.
-- **The ensemble on the merged and mended model: PASS, hard 10 of 10** (`docs/ensemble/ASH4.md`, label ASH4f).
+- **The ensemble on the merged head, 0.9.222: PASS, hard 10 of 10** (`docs/ensemble/ASH4.md`, label ASH4g).
+  - REV-ASH4's fifth look (P1, the orchestrator's call): ASH4f measured `ebca8552c` on 0.9.221, not the merged head.
+    0.9.222 (PW9-G) changes the default power and grid ordering, and disjoint files do not prove an unchanged trace.
+  - It ran on the gate box at `99b6dd564` (ASH4 merged with 0.9.222), 80 of 80 runs in 32.5 min, after ASH3's dry run.
+    It was scored here against PW9-G's `docs/ensemble/0.9.222.md`. 24 of 26 criteria pass, one retired.
+  - **M1** is 0 months and **F1** 0 of 16 in every policy.
+  - **Growth.** All 16 AUTO2 seeds reach 40,000 people, at a median month of 590 [477 to 642], against main's 594 [484
+    to 660]. Final populations, all passing T2:
+    - AUTO2 7.49M against 7.77M, ZERO_SLACK 5.57M against 4.91M, ZERO_HOT 16,042 against 16,140;
+    - SHOCK 224,030 against 159,928, HIGH 94,412 against 81,021.
+  - **Bank failures, cumulative (info):** AUTO2 55 against 58, ZERO_SLACK 45 against 46, ZERO_HOT 19 against 31, SHOCK 43
+    against 47, HIGH 44 against 42. Every run has failures in all policies but ZERO_HOT (10 of 16), against main's 14
+    of 16. ASH4e's AUTO2 rise is not met on this model either. It stays an unresolved risk.
+  - **One changed verdict, info:** ZERO_HOT's H2 goes FAIL to PASS. Inflation in months 342-402 is -0.62 points under
+    its AUTO2 twin's, against main's -0.10, and 14 of 16 seeds are below the second half's excess.
+  - AUTO2's A1 passes here: 2.86% a year, 12 of 16 in band (main 2.83%). HIGH's R2 and AUTO2's A2 fail as on main.
+  - None is placed: no null ran on 0.9.222. Neither the sign nor the size of any of these is validated by a real
+    measure.
+- **The ensemble on the merged and mended model, 0.9.221: PASS, hard 10 of 10** (label ASH4f).
   - It ran on the gate box at `ebca8552c` (0.9.221 with CBK2 and HG1; the harness mends do not touch the model), 80 of 80
     runs in 32.3 min.
   - It was scored here against HG1's `docs/ensemble/0.9.221.md`. 23 of 25 criteria pass.
@@ -637,7 +655,7 @@ was never written.
   - **Final populations elsewhere:** AUTO2 6.82M against 8.18M, ZERO_SLACK 4.82M against 5.26M, ZERO_HOT 7,058
     against 6,191, SHOCK 147,116 against 177,650. All pass T2.
   - **The first mend's ensemble** (`caed78d5e`, label ASH4, 31.9 min) also passed, 10 of 10 hard. Its growth loss is
-    in section 1. `docs/ensemble/ASH4.md` holds the run on the merged and mended model (ASH4f), in place of all five.
+    in section 1. `docs/ensemble/ASH4.md` holds the run on the merged head, 0.9.222 (ASH4g), in place of all six.
 
 ## 5. For Jerus
 
