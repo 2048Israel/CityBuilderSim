@@ -245,6 +245,10 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
   MortgageCheck, BuildCardCheck, StaffingDrawCheck, StaffingTieCheck, LuxuryRetailCheck green; OrderDoorCheck,
   CreditCrunchCheck and HousingDoorCheck red only on their gate.txt lines (fixture premises, main's); AutoBuildCheck
   FS12's known red alone; `./batch-check.sh --fast` exit 0 on a full recompile.
+- After the third look's mend, named again, one at a time: AshbourneMendsCheck (5b and 5c), OrderSearchCheck,
+  HungerCheck, GroceryCheck, MortgageCheck, BuildCardCheck, StaffingDrawCheck, StaffingTieCheck, LuxuryRetailCheck,
+  HousingCheck green; OrderDoorCheck, InvestCheck, CreditCrunchCheck and HousingDoorCheck red only on their gate.txt
+  lines; AutoBuildCheck FS12's known red alone; `./batch-check.sh --fast` exit 0 on a full recompile.
 - Main's known reds only: InvestCheck (gate.txt), AutoBuildCheck (FS12's replay premise), PlanCheck ((g) and (2),
   gate.txt), and PlanCheck's "each planned in no more than 40 ms" on the loaded laptop (no map code changed; the gate box
   judges timing).
