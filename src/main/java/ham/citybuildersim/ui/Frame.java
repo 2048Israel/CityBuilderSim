@@ -132,6 +132,9 @@ final class Frame {
 
         sheet = new VBox(0, pathLine, page);
         VBox.setVgrow(page, Priority.ALWAYS);
+        // The page's scroller asks for no height of its own: the sheet grows it to its foot, so the page's content never reaches
+        // the scroller's height, which at 125% snapped one physical pixel short or long as the content changed (UiSteadyCheck 1).
+        page.setPrefHeight(0);
         sheet.setMinWidth(0);
         StackPane.setAlignment(sheet, Pos.TOP_LEFT);
         sheet.setVisible(false);
