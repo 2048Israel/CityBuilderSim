@@ -6953,6 +6953,8 @@ public class Game {
         if (decision == null || !decision.build) {
             return 0;   // planRetirement's reasons are noise on the sector screens
         }
+        // ...a home is held, not sold for money, whichever rule decided (HO1; RealEstate.mayRetire() says so for the landlords - this is the funnel every rule goes through).
+        if (!economyManager.mayRetireForMoney(decision.template)) return 0;
 
         long scrapped = buildingManager.retire(decision.template, decision.quantity);
         if (scrapped <= 0) {

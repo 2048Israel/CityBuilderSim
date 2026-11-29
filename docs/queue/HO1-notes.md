@@ -3,7 +3,7 @@
 Started 2026-11-29 on batch/HO1 from origin/main 023c5f865 (0.9.225, RES4).
 Brief: docs/queue/HO1-real-estate.md; design: docs/studies/spec-real-estate.md sections 6, 8, 10, 14;
 credit policy: docs/studies/spec-credit-housing.md 2.3 and 7 (superseded where RES1 section 10 says).
-Ensemble baseline: docs/ensemble/0.9.225.md (the orchestrator's correction, 14:40).
+Ensemble baseline: docs/ensemble/0.9.226.md (ASH2 shipped; the orchestrator, 16:14; merged at f358ea976).
 
 ## Design (decided at the start; ★ = a design call of mine)
 
@@ -120,3 +120,29 @@ private/common apartment repairs.
   lender's insured loss; mortgages are recourse. HO1: arrears -> default -> the lender's sale, the
   insured shortfall claimed from the treasury, the uninsured written off by the bank (no recourse modelled,
   recorded as a limitation).
+
+## Built so far (kept current; what the wiring slice owes is listed)
+
+- 8de59a7e2 HomeLoan + HomeMarketCheck 1-7. 4c8c106a5 owner positions as household stocks (8-12).
+  d855a6da2 the bank's home book (13). f358ea976 merge of 0.9.226 (ASH2). Slice 4a: Real Estate's side (14).
+- ★ The home mortgages sit INSIDE the bank's householdBook (as the landlords' insured mortgages sit inside
+  sectorBook), parts apart (setHomeMortgageBook); no Bank.Book constant (ui/BankScreen.bookName switches
+  exhaustively; UX2 owns ui/), so the FAMILIES weight row's term factor reads the mix (< 1) until a UI batch
+  gives the homes a row. homeLendingRoom: funding room; uninsured also capital room / .35 and
+  settledProjectHeadroom (the desk's own growth room); insured leverageHeadroom while leverage binds.
+- Finding: the .35 weight never reaches the price: capitalPerDollar floors at the leverage target (0.375 x
+  capitalTarget), so insured and uninsured capital charges are equal; the uninsured premium is HOME_LOSS_RATE.
+- Bank merge points with BPM1: HeldBooks (two components appended, old constructor kept); monthLinesToSave
+  66 -> 70 entries (windowOwedCost's restore v[i] -> v[i++]).
+- Real Estate (4a): EconomyManager.CarryParts/housingCarryParts (housingCarry bit-identical);
+  setHomesHeldElsewhere(share) takes the share off Real Estate's roll (getAssessedValue, propertyTaxUnder) and
+  its sheet (pushBalanceSheetInputs, valuedAt, valuedByClass); left alone: housingCarry, the build hurdle, the
+  physical-stock readers. BDM.prepayMortgages + EconomyManager.prepayMortgagesFromCash; RealEstate.homesSold
+  (capacity, debt before, after) rebases ownedCapacity and strandedDebtShare after a transfer and prepayment.
+- Wiring owes: setHomesHeldElsewhere at construction and after every load/world rebuild (not saved); the
+  no-financial-demolition switch made unconditional (brief 10) and HousingMarketCheck's "normal retirement
+  eligibility permits this vacant form" (:991) restated to the brief's law; RealEstate's rent-floor carry
+  (:443) still counts maintenance and payroll on every home: scale to Real Estate's own share; MoneyAudit
+  reads the bank's homeLent/homeRepaid/homeInterest/homeWrittenOff (not in lentToHouseholds/repaidBy...;
+  takeHomeMortgage's interest IS in interestFromHouseholds); load path calls restoreHomePositions (null for
+  an old save).

@@ -346,6 +346,44 @@ public final class RealEstate extends Sector {
     /** The interest of the homes still standing: all of it but the closed homes' share (RN1). */
     public double carriedInterest() { return getInterestExpense() * (1 - strandedDebtShare); }
 
+    /**
+     * HOMES SOLD TO HOUSEHOLDS, with their mortgage prepaid at the sale (HO1). A sale (HousingInventory.transfer() from REAL_ESTATE)
+     * takes the places out of ownedCapacity(), and the monthly count (EconomyManager.repriceHousingCosts()) would move the closed
+     * homes' share by them, as if they had been closed and their debt left on the company - which is right while the debt stays, and
+     * wrong once it was paid: the share is a share of what is STILL owed. So the caller, having prepaid, says what it sold and what
+     * was owed either side of the prepayment (BusinessDebtManager.getPrincipal()); the standing homes keep the debt they carried
+     * (their share of the debt before, by places), and what is owed past that is the closed homes' - the sold homes' debt
+     * left unpaid is stranded, as a closed home's is, and the prepaid part is not. The count it moves is the sold places only: any
+     * other change since the last count (a home finished, a home closed) is still the next monthly count's to move. Nothing owed
+     * after it leaves nothing stranded. A sale with no prepayment needs no call: the monthly count reaches the same share.
+     *
+     * @param capacitySold places that left the owned capacity (HousingInventory.ownedCapacity() before less after)
+     * @param debtBefore   what the company owed before the prepayment
+     * @param debtAfter    what it owes after it
+     */
+    public void homesSold(double capacitySold, double debtBefore, double debtAfter) {
+        double before = ownedCapacity;
+        if (!(capacitySold > 0) || !(before > 0)) return;
+        double after = Math.max(0, before - Math.min(capacitySold, before));
+        if (!(debtAfter > 0)) strandedDebtShare = 0;
+        else if (debtBefore > 0) {
+            double carried = (1 - strandedDebtShare) * debtBefore * after / before;
+            strandedDebtShare = Math.min(1, Math.max(0, 1 - carried / debtAfter));
+        }
+        ownedCapacity = after;
+    }
+
+    /**
+     * Whether Real Estate holds every home it has and never retires one for money (HO1; spec-real-estate 10: "stop residential
+     * financial demolition immediately when HO1 ships... hold unsold structures and their carrying bills"). Off by default, as a city
+     * that has sold no home plays on; EconomyManager.setHomesHeldElsewhere() turns it on with the wiring of the homes held by
+     * households. Not saved: the wiring sets it with the rest. See mayRetire() and limitSpareRetirement().
+     */
+    private boolean homesNeverRetiredForMoney;
+
+    public void setHomesNeverRetiredForMoney(boolean on) { this.homesNeverRetiredForMoney = on; }
+    public boolean homesNeverRetiredForMoney() { return homesNeverRetiredForMoney; }
+
     public void setSegments(long studioHomes, long familyHomes,
                             double studioSeekers, double familySeekers,
                             double studioSeekerHeads, double familySeekerHeads) {
@@ -966,6 +1004,8 @@ public final class RealEstate extends Sector {
      */
     @Override
     public boolean mayRetire(BuildingsTemplate t) {
+        // ...never a home, once the homes can be held elsewhere (HO1): held with their carrying bills, not demolished for money.
+        if(homesNeverRetiredForMoney&&t!=null&&t.getHousingRecipe()!=null)return false;
         if(housingMarket.active()&&t!=null&&t.getHousingRecipe()!=null){
             var standing=buildings.getStack(t);
             if(standing==null||standing.getQuantity()==0)return false;
@@ -985,6 +1025,7 @@ public final class RealEstate extends Sector {
 
     /** Every class of a retired structure must come from actual vacant RE titles. */
     @Override public long limitSpareRetirement(BuildingsTemplate t,long quantity,double keepAtLeast){
+        if(homesNeverRetiredForMoney&&t!=null&&t.getHousingRecipe()!=null)return 0;
         if(!housingMarket.active()||t==null||t.getHousingRecipe()==null)return quantity;
         var inventory=buildings.getHousingInventory();long allowed=quantity;
         for(var d:t.getHousingRecipe().mix()){
@@ -996,6 +1037,7 @@ public final class RealEstate extends Sector {
 
     @Override
     public String noRetirementReason(boolean distress) {
+        if (homesNeverRetiredForMoney) return "its homes are held, not demolished for money";
         return distress ? "overdrawn, but every door it owns is wanted"
                         : "losing money, but every door it owns is wanted";
     }

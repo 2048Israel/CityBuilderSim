@@ -67,6 +67,11 @@ import java.util.List;
  *      room, the month's lending, repayment and loss each move cash, the counters, income
  *      and equity exactly once; the held books, the month's lines, a reset and a
  *      redenomination carry them.
+ *  14. (slice 4a) REAL ESTATE'S SIDE: the carry told into its five parts to the bit; the homes
+ *      it no longer owns taken off its roll, its tax and its books by exactly the share
+ *      of that template's structure and land, and nowhere else; the principal it prepays
+ *      off its mortgages and no other loan, pro rata, to the cash; the closed homes'
+ *      share a sale with a prepayment leaves right; and no home retired for money.
  *   (later) tenant purchase and refusal; no vacancy; partial and last real
  *   estate sale; common cash, arrears and zero owners; insufficient bank and
  *   seller funding; insured versus uninsured loss; no own-exit reacquisition;
@@ -573,6 +578,7 @@ public class HomeMarketCheck {
         countScaling();
         saveRestoreAndCensus();
         bankHomeBook();
+        realEstatesSide();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -1667,5 +1673,320 @@ public class HomeMarketCheck {
         Bank oldRestored = midBank();
         oldRestored.restoreHeldBooks(fromOldSave);
         check("...and restoring it leaves the bank with none", oldRestored.getHomeMortgageBook() == 0 && oldRestored.getInsuredHomeMortgageBook() == 0);
+    }
+
+    /* ======= 14: Real Estate's side of an owned home (slice 4a) ======= */
+
+    /** A founded city with the console quiet while it is built: the narrowest real fixture that has an economy, residential templates, a lender and a bank. */
+    static Game reCity(String scratch) {
+        java.io.PrintStream was = System.out;
+        System.setOut(new java.io.PrintStream(java.io.OutputStream.nullOutputStream()));
+        try {
+            Game g = new Game(GameFiles.scratch(scratch));
+            g.newGame();
+            return g;
+        } finally {
+            System.setOut(was);
+        }
+    }
+
+    static boolean sameBits(double a, double b) { return Double.doubleToLongBits(a) == Double.doubleToLongBits(b); }
+
+    /** housingCarry() as it was written before it was split into parts: the harness's own copy of the old expression, off the public readers. */
+    static double carryAsItWas(Game g, BuildingsTemplate t) {
+        EconomyManager em = g.getEconomyManager();
+        BuildingManager bm = g.getBuildingManager();
+        var re = g.getSectors().realEstate();
+        double materials = t.getConstructionMaterials() * Math.max(0, bm.getConstructionMaterialPrice());
+        double full = em.housingStructureValue(t) + em.housingLandValue(t);
+        if (full <= 0) return 0;
+        double[] wage = em.getWageRates();
+        double repairBase = em.ownersRepairCost(t, re.key(), bm.nonMaterialCost(t) + materials);
+        double payroll = 0;
+        for (JobType job : JobType.values()) if (job.ordinal() < wage.length) payroll += t.getJobs(job) * wage[job.ordinal()];
+        return repairBase * ham.citybuildersim.sectors.RealEstate.MAINTENANCE_PER_YEAR / 12
+                + full * em.getTaxPolicy().effectiveMonthlyPropertyRate(re) + payroll
+                + t.getElectricityConsumption() * em.getPowerPriceFor(t)
+                + t.getWaterConsumption() * em.getPricePerWaterUnit();
+    }
+
+    /** What Real Estate's books and roll read, and what any other sector's do, as the sheets are pushed and the tax charged. */
+    record Books(double assessed, double tax, double under, double billed, double expense, double land, double buildings,
+                 double assets, double[] valued, double other) {
+        boolean sameAs(Books b) {
+            return sameBits(assessed, b.assessed) && sameBits(tax, b.tax) && sameBits(under, b.under) && sameBits(billed, b.billed)
+                    && sameBits(expense, b.expense) && sameBits(land, b.land) && sameBits(buildings, b.buildings)
+                    && sameBits(assets, b.assets) && java.util.Arrays.equals(valued, b.valued) && sameBits(other, b.other);
+        }
+    }
+
+    static Books booksOf(Game g) {
+        EconomyManager em = g.getEconomyManager();
+        var re = g.getSectors().realEstate();
+        var shop = g.getSectors().retail();
+        em.pushBalanceSheetInputs();
+        em.chargePropertyTax();
+        return new Books(em.getAssessedValue(re), em.getPropertyTaxFor(re), em.propertyTaxUnder(re, em.getTaxPolicy()),
+                em.getPropertyTaxCharged(re.key()), re.getPropertyTaxExpense(), re.getLandValue(), re.getBuildingsValue(),
+                re.getBalanceSheet().getTotalAssets(), em.getValuedAt(re.key()).clone(),
+                em.getAssessedValue(shop) + shop.getLandValue() + shop.getBuildingsValue() + em.getPropertyTaxCharged(shop.key()));
+    }
+
+    /** A landlord that counted `before` places and then `places` of them, its closed homes' share the difference. */
+    static ham.citybuildersim.sectors.RealEstate landlordThatClosed(double before, double places) {
+        var r = new ham.citybuildersim.sectors.RealEstate();
+        r.setOwnedHousingCapacity(before);
+        r.setOwnedHousingCapacity(places);
+        return r;
+    }
+
+    static void realEstatesSide() {
+        section("14. Real Estate's side: the carry in parts, the homes it no longer owns, the mortgages it prepays, the homes it never sells for money");
+        Game g = reCity("home-market-re-side");
+        EconomyManager em = g.getEconomyManager();
+        BuildingManager bm = g.getBuildingManager();
+        var re = g.getSectors().realEstate();
+        BusinessDebtManager lender = em.getBusinessDebtManager();
+        String RE = re.key();
+
+        List<BuildingsTemplate> homes = new ArrayList<>();
+        for (BuildingsTemplate t : bm.getTemplates()) if (t.getHousingRecipe() != null && RE.equals(t.getSector())) homes.add(t);
+        check("fixture: the catalogue has residential templates of Real Estate's (" + homes.size() + ")", homes.size() >= 4);
+        if (homes.size() < 4) return;
+        BuildingsTemplate A = homes.get(0), B = homes.get(1), C = homes.get(2);
+        // ...a town of some of each: forty, twenty-five and ten buildings more than it was founded with.
+        bm.addStack(A, 40, true);
+        bm.addStack(B, 25, true);
+        bm.addStack(C, 10, true);
+        // ...a price for its ground of the order of its structure's (a founded city strikes none before its first month), so that neither half of a home's value hides the other.
+        if (!(em.getLandPricePerSqFt() > 0)) em.setLandPricePerSqFt(.002);
+        // ...and the prices a founded city has not struck before its first month: a wage for every post, a price for a watt and for a unit of water.
+        double[] wage = em.getWageRates();
+        if (java.util.Arrays.stream(wage).noneMatch(w -> w > 0)) {
+            java.util.Arrays.fill(wage, 3_000);
+            em.updateWages(wage, null);
+        }
+        if (!(em.getPricePerWatt() > 0)) em.setPricePerWatt(.02);
+        if (!(em.getPricePerWaterUnit() > 0)) em.setPricePerWaterUnit(.5);
+        check("fixture: its ground has a price and a tax rate, and no zone or slope prices it otherwise",
+                em.getLandPricePerSqFt() > 0 && em.getTaxPolicy().effectiveMonthlyPropertyRate(re) > 0 && !em.valuesByRelief()
+                        && sameBits(em.assessedLandValueOf(re), em.landValueOf(re)));
+
+        /* ---- the carry, in parts ---- */
+        int withRepairs = 0, withTax = 0, withPayroll = 0, withPower = 0, withWater = 0;
+        boolean sameCarry = true, sameSum = true;
+        for (BuildingsTemplate t : homes) {
+            EconomyManager.CarryParts p = em.housingCarryParts(t);
+            double was = carryAsItWas(g, t);
+            sameCarry &= sameBits(em.housingCarry(t), was);
+            sameSum &= sameBits(p.total(), was);
+            if (p.repairs() > 0) withRepairs++;
+            if (p.tax() > 0) withTax++;
+            if (p.payroll() > 0) withPayroll++;
+            if (p.power() > 0) withPower++;
+            if (p.water() > 0) withWater++;
+        }
+        check("fixture: some template carries each part (repairs " + withRepairs + ", tax " + withTax + ", staff " + withPayroll
+                + ", power " + withPower + ", water " + withWater + " of " + homes.size() + ")",
+                withRepairs > 0 && withTax > 0 && withPayroll > 0 && withPower > 0 && withWater > 0);
+        check("housingCarry() is the old expression to the bit, on every residential template", sameCarry);
+        check("...and its five parts add to it to the bit, in its order", sameSum);
+        EconomyManager.CarryParts one = em.housingCarryParts(A);
+        close("the tax part is the property rate on the structure and its plot", one.tax(),
+                (em.housingStructureValue(A) + em.housingLandValue(A)) * em.getTaxPolicy().effectiveMonthlyPropertyRate(re), 1e-12);
+        check("a template that is nothing carries nothing", em.housingCarryParts(null).total() == 0 && em.housingCarry(null) == 0);
+
+        /* ---- the homes it no longer owns ---- */
+        Books none = booksOf(g);
+        em.setHomesHeldElsewhere(t -> 0);
+        check("a provider that holds nothing moves no figure, to the bit: the roll, the bill, the sheet, the statement's ground",
+                none.sameAs(booksOf(g)) && em.homesHeldElsewhereValue() == 0 && em.propertyTaxOnHomesHeldElsewhere() == 0);
+        em.setHomesHeldElsewhere(t -> t.getId() == A.getId() ? Double.NaN : -.5);
+        check("...nor one that answers nonsense (NaN, a negative share)", none.sameAs(booksOf(g)));
+
+        final double X = .25;
+        em.setHomesHeldElsewhere(t -> t.getId() == A.getId() ? X : 0);
+        Books some = booksOf(g);
+        double price = bm.getConstructionMaterialPrice(), rate = em.getTaxPolicy().effectiveMonthlyPropertyRate(re);
+        double qA = bm.getStack(A).getQuantity();
+        double eachA = A.getCashCost() + A.getConstructionMaterials() * price;
+        double heldBook = X * qA * eachA, heldSqFt = X * qA * A.getLandSqFt(), heldLand = heldSqFt * em.getLandPricePerSqFt();
+        check("fixture: the share is of something (" + qA + " buildings, structure " + heldBook + ", ground " + heldLand + ")", heldBook > 0 && heldLand > 0);
+        close("a quarter of one template's homes: the roll falls by that quarter's structure and ground", none.assessed() - some.assessed(), heldBook + heldLand, 1e-9);
+        close("...the property tax falls by the rate on it", none.tax() - some.tax(), (heldBook + heldLand) * rate, 1e-9);
+        close("...and propertyTaxOnHomesHeldElsewhere() is the tax that fell", em.propertyTaxOnHomesHeldElsewhere(), none.tax() - some.tax(), 1e-9);
+        check("...the bill chargePropertyTax() handed Real Estate is the lower one, and the policy preview's roll agrees",
+                sameBits(some.billed(), some.tax()) && sameBits(some.expense(), some.tax()) && sameBits(some.under(), some.tax()) && some.tax() < none.tax());
+        close("...the sheet's buildings fall by the quarter's structure", none.buildings() - some.buildings(), heldBook, 1e-9);
+        close("...its land by the quarter's ground", none.land() - some.land(), heldLand, 1e-9);
+        close("...and the assets the lender reads by both", none.assets() - some.assets(), heldBook + heldLand, 1e-9);
+        close("...homesHeldElsewhereValue() is both", em.homesHeldElsewhereValue(), heldBook + heldLand, 1e-9);
+        close("...the statement's ground in square feet falls by the quarter's", none.valued()[0] - some.valued()[0], heldSqFt, 1e-9);
+        close("...and its materials by the quarter's", none.valued()[2] - some.valued()[2], X * qA * A.getConstructionMaterials(), 1e-9);
+        check("...the price it was valued at is as it was, and no other sector's figure moved", sameBits(none.valued()[1], some.valued()[1])
+                && sameBits(none.valued()[3], some.valued()[3]) && sameBits(none.other(), some.other()));
+
+        double qB = bm.getStack(B).getQuantity(), eachB = B.getCashCost() + B.getConstructionMaterials() * price;
+        final double Y = .6;
+        em.setHomesHeldElsewhere(t -> t.getId() == A.getId() ? X : t.getId() == B.getId() ? Y : 0);
+        Books two = booksOf(g);
+        double heldB = Y * qB * (eachB + B.getLandSqFt() * em.getLandPricePerSqFt());
+        close("a second template's share adds its own figure and no more", some.assessed() - two.assessed(), heldB, 1e-9);
+        close("...to the tax at the same rate", some.tax() - two.tax(), heldB * rate, 1e-9);
+        em.setHomesHeldElsewhere(t -> t.getId() == A.getId() ? 7 : 0);
+        Books all = booksOf(g);
+        close("a share past one is the whole of the template's homes, no more", none.assessed() - all.assessed(), qA * (eachA + A.getLandSqFt() * em.getLandPricePerSqFt()), 1e-9);
+        em.setHomesHeldElsewhere(null);
+        check("with no provider again every figure is as it was, to the bit", none.sameAs(booksOf(g)) && em.homesHeldElsewhereValue() == 0);
+
+        /* ---- the mortgages it prepays ---- */
+        var shop = g.getSectors().retail();
+        Mortgage m1 = lender.issueMortgage(RE, 100_000, g.getMonth());
+        Mortgage m2 = lender.issueMortgage(RE, 300_000, g.getMonth());
+        Mortgage stranger = lender.issueMortgage(shop.key(), 200_000, g.getMonth());
+        BusinessLoan bullet = lender.issueLoan(RE, 80_000, g.getMonth());
+        InterimLoan interim = new InterimLoan(RE, 60_000, BusinessDebtManager.LOAN_TERM_MONTHS, g.getMonth(), .06);
+        lender.getLoans().add(interim);
+        double owed1 = m1.getOutstandingPrincipal(), owed2 = m2.getOutstandingPrincipal(), owed = owed1 + owed2;
+        check("fixture: two mortgages of different sizes, a bullet loan, an interim loan and another sector's mortgage",
+                owed1 > 0 && owed2 > 2 * owed1 && bullet.getOutstandingPrincipal() > 0 && interim.getOutstandingPrincipal() > 0
+                        && stranger.getOutstandingPrincipal() > 0 && lender.getMortgageCount(RE) == 2);
+        double mortgagesBefore = lender.getMortgagePrincipal(RE), totalBefore = lender.getPrincipal(RE);
+        close("fixture: the sector's mortgages are those two", mortgagesBefore, owed, 1e-12);
+        for (double nonsense : new double[] { 0, -5, Double.NaN }) {
+            double cash0 = em.getSectorCash(RE), repaid0 = lender.getRepaidThisMonth();
+            check("an ask of " + nonsense + " pays nothing and moves nothing", em.prepayMortgagesFromCash(RE, nonsense) == 0
+                    && sameBits(m1.getOutstandingPrincipal(), owed1) && sameBits(m2.getOutstandingPrincipal(), owed2)
+                    && sameBits(em.getSectorCash(RE), cash0) && sameBits(lender.getRepaidThisMonth(), repaid0));
+        }
+        double ask = .4 * mortgagesBefore, keep = 1 - ask / mortgagesBefore;
+        double rate1 = m1.getAnnualRate(), pay1 = m1.getMonthlyPayment();
+        int left1 = m1.getAmortizationLeft(), term1 = m1.getRemainingMonths();
+        double bulletBefore = bullet.getOutstandingPrincipal(), interimBefore = interim.getOutstandingPrincipal(), strangerBefore = stranger.getOutstandingPrincipal();
+        double cashBefore = em.getSectorCash(RE), repaidBefore = lender.getRepaidThisMonth(), repaidSectorBefore = lender.getRepaidThisMonth(RE);
+        double mortgageRepaidBefore = lender.getMortgageRepaidThisMonth(RE), movedBefore = lender.debtMovedByKind(RE)[BusinessDebtManager.REPAID][2];
+        double paid = em.prepayMortgagesFromCash(RE, ask);
+        close("a prepayment of two fifths pays what was asked", paid, ask, 1e-12);
+        close("...pro rata: the small mortgage keeps three fifths", m1.getOutstandingPrincipal(), owed1 * keep, 1e-12);
+        close("...and the large mortgage keeps three fifths", m2.getOutstandingPrincipal(), owed2 * keep, 1e-12);
+        close("...the sector's mortgages fell by it", mortgagesBefore - lender.getMortgagePrincipal(RE), paid, 1e-9);
+        close("...and its whole debt by it and no more", totalBefore - lender.getPrincipal(RE), paid, 1e-9);
+        check("...the bullet loan, the interim loan and another sector's mortgage are as they were, to the bit",
+                sameBits(bullet.getOutstandingPrincipal(), bulletBefore) && sameBits(interim.getOutstandingPrincipal(), interimBefore)
+                        && sameBits(stranger.getOutstandingPrincipal(), strangerBefore));
+        check("...each mortgage keeps its insurance, its rate, its amortization and its term",
+                m1.isInsured() && m2.isInsured() && sameBits(m1.getAnnualRate(), rate1) && m1.getAmortizationLeft() == left1
+                        && m1.getRemainingMonths() == term1 && lender.getMortgageCount(RE) == 2);
+        close("...and its next payment is struck on what is left of it", m1.getMonthlyPayment(), pay1 * keep, 1e-12);
+        close("the sector's cash fell by exactly what was paid", cashBefore - em.getSectorCash(RE), paid, 1e-9);
+        close("the month's repayments, which the bank settles, rose by exactly it", lender.getRepaidThisMonth() - repaidBefore, paid, 1e-9);
+        close("...and the sector's own", lender.getRepaidThisMonth(RE) - repaidSectorBefore, paid, 1e-9);
+        close("...and the mortgage principal the month repaid", lender.getMortgageRepaidThisMonth(RE) - mortgageRepaidBefore, paid, 1e-9);
+        close("...and the debt's kinds count it repaid as mortgage", lender.debtMovedByKind(RE)[BusinessDebtManager.REPAID][2] - movedBefore, paid, 1e-9);
+        Bank bank = g.getBank();
+        double bankBefore = bank.getCash();
+        bank.takeRepayment(lender.getRepaidThisMonth() - repaidBefore);   // the settle: Game hands the bank getRepaidThisMonth()
+        close("...so the bank's settle takes exactly it: its cash rose by the sector's fall", bank.getCash() - bankBefore, cashBefore - em.getSectorCash(RE), 1e-9);
+
+        // ---- the sale that goes with it: homes leave the owned capacity, and the closed homes' share must not count the paid-off debt
+        em.updateHousing();
+        double capacity0 = re.getOwnedHousingCapacity(), debt0 = lender.getPrincipal(RE);
+        check("fixture: the landlord counted its places and owes, and nothing of it is a closed home's", capacity0 > 0 && debt0 > 0 && re.strandedDebtShare() == 0);
+        var inventory = bm.getHousingInventory();
+        var door = new HousingInventory.Key(A.getId(), A.getHousingRecipe().mix().get(0).id());
+        double sold = Math.min(5, inventory.vacant(door, HousingInventory.Owner.REAL_ESTATE));
+        check("fixture: the landlord has homes of that class to sell (" + sold + ")", sold >= 1);
+        inventory.transfer(door, HousingInventory.Owner.REAL_ESTATE, HousingInventory.Owner.HOUSEHOLD, sold, 0);
+        double soldCapacity = capacity0 - inventory.ownedCapacity(HousingInventory.Owner.REAL_ESTATE, true);
+        check("a sale takes the places out of the capacity the inventory counts for Real Estate (" + soldCapacity + " of " + capacity0 + ")", soldCapacity > 0);
+        double attributed = debt0 * soldCapacity / capacity0;
+        double prepaid = em.prepayMortgagesFromCash(RE, attributed);
+        close("...and the sold homes' share of what it owes is paid off its mortgages", prepaid, attributed, 1e-9);
+        re.homesSold(soldCapacity, debt0, lender.getPrincipal(RE));
+        close("homesSold() moves the baseline the monthly count is made against by the places sold", re.getOwnedHousingCapacity(), capacity0 - soldCapacity, 1e-12);
+        check("...and nothing is stranded by a debt that was paid", re.strandedDebtShare() == 0);
+        em.updateHousing();
+        check("the next monthly count finds nothing more to move: the share is still nothing", re.strandedDebtShare() == 0);
+        close("...and its count is the inventory's", re.getOwnedHousingCapacity(), inventory.ownedCapacity(HousingInventory.Owner.REAL_ESTATE, true), 1e-12);
+
+        // ---- the cap: more than is owed pays what is owed, and the loans that are not mortgages stay
+        double mortgagesLeft = lender.getMortgagePrincipal(RE);
+        double cashMid = em.getSectorCash(RE);
+        double rest = em.prepayMortgagesFromCash(RE, 1e15);
+        close("an ask past what the mortgages owe pays what they owe", rest, mortgagesLeft, 1e-12);
+        check("...they are paid off and closed, and the bullet loan, the interim loan and the stranger's mortgage are still there untouched",
+                lender.getMortgageCount(RE) == 0 && lender.getMortgagePrincipal(RE) == 0
+                        && sameBits(bullet.getOutstandingPrincipal(), bulletBefore) && sameBits(interim.getOutstandingPrincipal(), interimBefore)
+                        && sameBits(stranger.getOutstandingPrincipal(), strangerBefore) && lender.getLoans().contains(bullet) && lender.getLoans().contains(interim));
+        close("...and the cash that left is that, no more", cashMid - em.getSectorCash(RE), rest, 1e-9);
+        double cashNone = em.getSectorCash(RE), repaidNone = lender.getRepaidThisMonth();
+        check("with no mortgage left, 0 and nothing moves", em.prepayMortgagesFromCash(RE, 5_000) == 0
+                && sameBits(em.getSectorCash(RE), cashNone) && sameBits(lender.getRepaidThisMonth(), repaidNone));
+
+        /* ---- the closed homes' share, from the arithmetic on its own: a fifth of a thousand owed is closed homes', then two fifths of the places are sold ---- */
+        double D = 1000, before = 1000, places = 800, soldPlaces = 320;
+        var withCall = landlordThatClosed(before, places);
+        var withoutCall = landlordThatClosed(before, places);
+        double stranded0 = withCall.strandedDebtShare();
+        close("fixture: a fifth of the debt is the closed homes'", stranded0, (before - places) / before, 1e-12);
+        double standing = (1 - stranded0) * D * (places - soldPlaces) / places;     // the standing homes' debt
+        double paidOff = (1 - stranded0) * D * soldPlaces / places;                 // the sold homes' own debt
+        withCall.homesSold(soldPlaces, D, D - paidOff);
+        withCall.setOwnedHousingCapacity(places - soldPlaces);
+        withoutCall.setOwnedHousingCapacity(places - soldPlaces);
+        close("homes sold and their debt paid: what is stranded after is what was stranded before", withCall.strandedDebtShare() * (D - paidOff), stranded0 * D, 1e-12);
+        close("...so the standing homes still carry their own debt", (1 - withCall.strandedDebtShare()) * (D - paidOff), standing, 1e-12);
+        check("...where the count alone would have called the sold places closed, and stranded more than there was",
+                withoutCall.strandedDebtShare() * (D - paidOff) > stranded0 * D * 1.5);
+        var unpaid = landlordThatClosed(before, places);
+        var counted = landlordThatClosed(before, places);
+        unpaid.homesSold(soldPlaces, D, D);
+        counted.setOwnedHousingCapacity(places - soldPlaces);
+        close("a sale with nothing prepaid strands the sold homes' debt, as the monthly count does", unpaid.strandedDebtShare(), counted.strandedDebtShare(), 1e-12);
+        var cleared = landlordThatClosed(before, places);
+        cleared.homesSold(soldPlaces, D, 0);
+        check("a sale that pays off everything it owed leaves nothing stranded", cleared.strandedDebtShare() == 0);
+        var idle = landlordThatClosed(before, places);
+        idle.homesSold(0, D, D / 2);
+        close("no places sold, no change", idle.strandedDebtShare(), stranded0, 1e-12);
+
+        /* ---- no home is retired for money ---- */
+        // the fixture CAUSES the condition that sells one today: doors to spare, the losing months run, a lot more room than the people need
+        re.setSegments(1_000_000, 1_000_000, 0, 0, 0, 0);
+        BusinessInvestment plans = g.getBusinessInvestment();
+        plans.restoreLossMonths(java.util.Map.of(RE, BusinessInvestment.DISTRESS_LOSS_MONTHS + 1));
+        plans.restoreOperatingLossMonths(java.util.Map.of(RE, BusinessInvestment.DISTRESS_LOSS_MONTHS + 1));
+        double demand = 100, capacity = 1e9;
+        var spare = plans.planRetirement(re, demand, capacity, 0);
+        var distress = plans.planDistressRetirement(re, -1_000_000, 0);
+        check("fixture: with nothing wired, the landlord's spare-capacity rule would sell a home (" + spare.reason + ")",
+                spare.build && spare.template != null && spare.template.getHousingRecipe() != null && spare.quantity > 0);
+        check("...and its distress rule would too (" + distress.reason + ")",
+                distress.build && distress.template != null && distress.template.getHousingRecipe() != null && distress.quantity > 0);
+        boolean anyMay = false, allMayMoney = true;
+        for (BuildingsTemplate t : homes) {
+            anyMay |= re.mayRetire(t);
+            allMayMoney &= em.mayRetireForMoney(t);
+        }
+        check("...every gate says so: a landlord may retire one, and the funnel lets a home be retired for money", anyMay && allMayMoney);
+        em.setHomesHeldElsewhere(t -> 0);
+        boolean noneMay = true, noneLimit = true, noneForMoney = true;
+        for (BuildingsTemplate t : homes) {
+            noneMay &= !re.mayRetire(t);
+            noneLimit &= re.limitSpareRetirement(t, 5, 0) == 0;
+            noneForMoney &= !em.mayRetireForMoney(t);
+        }
+        check("wired, no residential template may be retired by the landlord's rule", noneMay);
+        check("...no quantity of one is left to a rule that asks to limit it", noneLimit);
+        check("...and the funnel every rule's decision goes through (Game.retire()) refuses every one", noneForMoney);
+        var spareAfter = plans.planRetirement(re, demand, capacity, 0);
+        var distressAfter = plans.planDistressRetirement(re, -1_000_000, 0);
+        check("...so the spare-capacity rule plans none (" + spareAfter.reason + ")", !spareAfter.build);
+        check("...and the distress rule plans none (" + distressAfter.reason + ")", !distressAfter.build);
+        BuildingsTemplate shopTemplate = null;
+        for (BuildingsTemplate t : bm.getTemplates()) if (t.getHousingRecipe() == null && shop.key().equals(t.getSector())) { shopTemplate = t; break; }
+        check("...while a building that is not a home is as retirable as it was", shopTemplate != null && em.mayRetireForMoney(shopTemplate));
+        em.setHomesHeldElsewhere(null);
+        check("unwired again, the landlord may sell as before", re.mayRetire(spare.template) && em.mayRetireForMoney(spare.template));
     }
 }
