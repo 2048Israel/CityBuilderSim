@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-RES4-2g6fmXw3 -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — RES4, aggregate parking capacity and bills — 2026-11-29, ready, see docs/queue/RES4-notes.md

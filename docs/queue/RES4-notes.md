@@ -384,6 +384,9 @@ The named harnesses ran on the laptop, one at a time, with `./batch-check.sh <na
     MoneySignCheck and HousingCheck, all exit 0.
   - DenominationCheck and CarCheck exit 3 with the same known reds as before (DK1's 8 rows, HT1-H's one).
   - `--fast` exit 0, Stale 0 firm findings.
+- **The dry run** (`sh tools/gate.sh RES4 --dry-run`, the box, run /home/jerus/cbs/runs/cbs-gate-RES4-2g6fmXw3, at
+  edc6a4f5f, origin/main merged): gate exit 0. The suite took 1,453 s and exited 3: its only reds are main's known
+  lines. `sh tools/known-reds.sh RES4 docs/queue/RES4-ship.md` exit 0.
 
 ## The ensemble (REV-RES4 6)
 
