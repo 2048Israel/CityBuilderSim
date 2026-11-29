@@ -1,4 +1,4 @@
-# AshbourneMendsCheck.java - 699 lines · 25 methods · 20 constants · harnesses
+# AshbourneMendsCheck.java - 811 lines · 28 methods · 23 constants · harnesses
 
 `ham/citybuildersim/AshbourneMendsCheck.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
 
@@ -33,113 +33,122 @@
 > 
 >   5b. THE ORDER THAT CLOSES THE GAP IS ASKED ON ITS OWN (REV-ASH3). The share of the job lifts only the count that
 >      closes the town's gap, so where one stall fails the gate the closing pair can pass: Sector.staffableCount() finds,
->      for every order, the largest count the gate passes with each count asked, and Retail.plan() orders the pair.
->      BOTH SIDES: a worker fewer, the pair fails and the planner holds; a sector with no closing count is unchanged.
+>      for every order, the largest count the gate passes with each count asked, and Retail.plan() orders the pair. And
+>      the money never cuts the pair to the one store the gate refused (the second look): put to Game.consider() under a
+>      borrowing ban with a till for one stall (the slice that carries its interest) and with the bank lending nothing
+>      more (the door's halving), none is built. BOTH SIDES: a worker fewer, the pair fails and the planner holds; with
+>      workers enough that one stall passes, the ban's slice of one is built; a sector with no closing count is unchanged.
 > 
 >   6. THE MONEY AUDIT is exact to the cent in every month every city here played.
 
-**Uses:** [Game](Game.md) (29), [Retail](Retail.md) (20), [BuildAdvice](BuildAdvice.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (13), [CityNeeds](CityNeeds.md) (11), [HungerCheck](HungerCheck.md) (10), [TreasuryCheck](TreasuryCheck.md) (9), [BuybackCheck](BuybackCheck.md) (9), [Debt](Debt.md) (9), [JobType](JobType.md) (9), [Sector](Sector.md) (7), [BusinessInvestment](BusinessInvestment.md) (6), [DebtManager](DebtManager.md) (5), [Rollover](Rollover.md) (5), [Buyback](Buyback.md) (4), [WorksValue](WorksValue.md) (4), [Bank](Bank.md) (3), [PopulationManager](PopulationManager.md) (3), [Founding](Founding.md) (3), [CentralBank](CentralBank.md) (2), [WageBand](WageBand.md) (2), [EducationType](EducationType.md) (2), [HoldingsRules](HoldingsRules.md) (1), [BusinessServices](BusinessServices.md) (1), [BuildAdviceCheck](BuildAdviceCheck.md) (1), [AgeBand](AgeBand.md) (1), [TaxPolicy](TaxPolicy.md) (1), [HouseholdBalance](HouseholdBalance.md) (1)
+**Uses:** [Game](Game.md) (32), [Retail](Retail.md) (21), [BuildingsTemplate](BuildingsTemplate.md) (18), [BuildAdvice](BuildAdvice.md) (14), [CityNeeds](CityNeeds.md) (11), [HungerCheck](HungerCheck.md) (10), [TreasuryCheck](TreasuryCheck.md) (9), [BuybackCheck](BuybackCheck.md) (9), [Debt](Debt.md) (9), [JobType](JobType.md) (9), [BusinessInvestment](BusinessInvestment.md) (9), [OrderDoorCheck](OrderDoorCheck.md) (8), [Sector](Sector.md) (7), [DebtManager](DebtManager.md) (5), [Rollover](Rollover.md) (5), [Buyback](Buyback.md) (4), [WorksValue](WorksValue.md) (4), [Bank](Bank.md) (3), [PopulationManager](PopulationManager.md) (3), [Founding](Founding.md) (3), [CentralBank](CentralBank.md) (2), [WageBand](WageBand.md) (2), [EducationType](EducationType.md) (2), [HoldingsRules](HoldingsRules.md) (1), [BusinessServices](BusinessServices.md) (1), [BuildAdviceCheck](BuildAdviceCheck.md) (1), [AgeBand](AgeBand.md) (1), [TaxPolicy](TaxPolicy.md) (1), [HouseholdBalance](HouseholdBalance.md) (1), [BuildingsStacks](BuildingsStacks.md) (1)... and 2 more
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 106 | 1. the buyback shows the bank's loss |
-| 275 | 2. a licence wait is its school's demand |
-| 381 | 3. the rollover nets against the operating balance |
-| 432 | 4. Retail weighs every format; a short shelf prices its shortage |
-| 528 | 5. the founding year is fed |
-| 587 | 5b. the order that closes the gap is asked on its own (REV-ASH3) |
+| 109 | 1. the buyback shows the bank's loss |
+| 278 | 2. a licence wait is its school's demand |
+| 384 | 3. the rollover nets against the operating balance |
+| 435 | 4. Retail weighs every format; a short shelf prices its shortage |
+| 531 | 5. the founding year is fed |
+| 590 | 5b. the order that closes the gap is asked on its own (REV-ASH3) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 65 | `AshbourneMendsCheck.FOUNDED_FED_BOUND` | `10` | The most months played from its founding for a default town's shelf to hold stock: HG2's town took 15-17. |
-| 67 | `AshbourneMendsCheck.FOUNDED_SCAN` | `24` | The months section 5 plays at most looking for it. |
-| 69 | `AshbourneMendsCheck.FORMATS_MONTHS` | `120` | The months section 4's played town is weighed in. |
-| 71 | `AshbourneMendsCheck.COST_GROWTH` | `.02` | How fast section 4's shelf's stock grows dearer, a month, and how many months it is short. |
-| 72 | `AshbourneMendsCheck.SHORT_MONTHS` | `6` |  |
-| 74 | `AshbourneMendsCheck.NOTE_OF_SURPLUS` | `.5` | The note section 3's city falls due on, as a share of its operating surplus when issued. |
-| 76 | `AshbourneMendsCheck.CONVENIENCE` | `"Convenience Store", SMALL_GROCERY = "Small Grocery Store"` |  |
-| 78 | `AshbourneMendsCheck.audit` | `new HungerCheck.Audit()` |  |
-| 109 | `AshbourneMendsCheck.RATE_STEP` | `.02` | How far the policy rate is moved a step looking for the bank's slice to be worth less, or more, than its book carries it at; and the most steps. |
-| 110 | `AshbourneMendsCheck.MOST_RATE_STEPS` | `60` |  |
-| 112 | `AshbourneMendsCheck.CENT` | `1e-5` | A cent, in the thousands the model counts in. |
-| 114 | `AshbourneMendsCheck.DIAL_UP` | `.3` | The share of the term paper section 1 sets the central bank's dial to when it buys, and the pace (a share of it a month) it sells back at. |
-| 115 | `AshbourneMendsCheck.SELL_PACE` | `.02` |  |
-| 278 | `AshbourneMendsCheck.GRADUATES` | `1000` | The degree-holders section 2's town has to enrol in a school above them: many more than the wait, so it is the posts that bind and not the students. |
-| 280 | `AshbourneMendsCheck.LICENCE_PREMIUM` | `3` | What an engineer's licence pays over a diploma, as a multiple: the return that makes the Institute of Technology's students willing (BuildAdviceCheck's controlled return). |
-| 282 | `AshbourneMendsCheck.LICENCES_WRITTEN` | `20` | The licences written into the town whose office stands, to move its vacancy under a held answer. |
-| 283 | `AshbourneMendsCheck.OFFICE` | `"Engineering Services Office"` |  |
-| 590 | `AshbourneMendsCheck.STALL_OF_GAP` | `.95` | Section 5b's stall's nameplate as a share of the town's gap: under it, so two stalls close it. |
-| 592 | `AshbourneMendsCheck.MOST_WORKERS_ADDED` | `60` | The most diploma workers section 5b adds to its town looking for one stall failing the gate and the closing pair passing. |
-| 594 | `AshbourneMendsCheck.ORDERS_PAST_CLOSING` | `3` | How far past the closing count section 5b's orders are counted, each against every count asked one by one. |
+| 68 | `AshbourneMendsCheck.FOUNDED_FED_BOUND` | `10` | The most months played from its founding for a default town's shelf to hold stock: HG2's town took 15-17. |
+| 70 | `AshbourneMendsCheck.FOUNDED_SCAN` | `24` | The months section 5 plays at most looking for it. |
+| 72 | `AshbourneMendsCheck.FORMATS_MONTHS` | `120` | The months section 4's played town is weighed in. |
+| 74 | `AshbourneMendsCheck.COST_GROWTH` | `.02` | How fast section 4's shelf's stock grows dearer, a month, and how many months it is short. |
+| 75 | `AshbourneMendsCheck.SHORT_MONTHS` | `6` |  |
+| 77 | `AshbourneMendsCheck.NOTE_OF_SURPLUS` | `.5` | The note section 3's city falls due on, as a share of its operating surplus when issued. |
+| 79 | `AshbourneMendsCheck.CONVENIENCE` | `"Convenience Store", SMALL_GROCERY = "Small Grocery Store"` |  |
+| 81 | `AshbourneMendsCheck.audit` | `new HungerCheck.Audit()` |  |
+| 112 | `AshbourneMendsCheck.RATE_STEP` | `.02` | How far the policy rate is moved a step looking for the bank's slice to be worth less, or more, than its book carries it at; and the most steps. |
+| 113 | `AshbourneMendsCheck.MOST_RATE_STEPS` | `60` |  |
+| 115 | `AshbourneMendsCheck.CENT` | `1e-5` | A cent, in the thousands the model counts in. |
+| 117 | `AshbourneMendsCheck.DIAL_UP` | `.3` | The share of the term paper section 1 sets the central bank's dial to when it buys, and the pace (a share of it a month) it sells back at. |
+| 118 | `AshbourneMendsCheck.SELL_PACE` | `.02` |  |
+| 281 | `AshbourneMendsCheck.GRADUATES` | `1000` | The degree-holders section 2's town has to enrol in a school above them: many more than the wait, so it is the posts that bind and not the students. |
+| 283 | `AshbourneMendsCheck.LICENCE_PREMIUM` | `3` | What an engineer's licence pays over a diploma, as a multiple: the return that makes the Institute of Technology's students willing (BuildAdviceCheck's controlled return). |
+| 285 | `AshbourneMendsCheck.LICENCES_WRITTEN` | `20` | The licences written into the town whose office stands, to move its vacancy under a held answer. |
+| 286 | `AshbourneMendsCheck.OFFICE` | `"Engineering Services Office"` |  |
+| 593 | `AshbourneMendsCheck.STALL_OF_GAP` | `.95` | Section 5b's stall's nameplate as a share of the town's gap: under it, so two stalls close it. |
+| 595 | `AshbourneMendsCheck.MOST_WORKERS_ADDED` | `60` | The most diploma workers section 5b adds to its town looking for one stall failing the gate and the closing pair passing. |
+| 597 | `AshbourneMendsCheck.ORDERS_PAST_CLOSING` | `3` | How far past the closing count section 5b's orders are counted, each against every count asked one by one. |
+| 629 | `AshbourneMendsCheck.TILL_STALLS` | `1.5` | The stalls' till, in stalls at the door: one paid for and not the pair. |
+| 631 | `AshbourneMendsCheck.BAN_MONTHS` | `12` | The months of the borrowing ban section 5b puts the shops under. |
+| 633 | `AshbourneMendsCheck.STALL_EARNS` | `2` | What section 5b's stall earns on its cost, as a multiple of what a Convenience Store earns on its own: enough to carry its interest. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 47 | `static int fails` |  |
+| 50 | `static int fails` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 655 | **type** `public class AshbourneMendsCheck` | Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6, docs/queue/ASH-findings.md, and HG2, HG1's left-over). |
-| 49 | 4 | `static void check(String label, boolean ok)` |  |
-| 54 | 4 | `static void report(String label, boolean ok, String detail)` |  |
-| 59 | 4 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 80 | 20 | `public static void main(String[] args)` |  |
-| 101 | 1 | `static BuildingsTemplate template(Game g, String name)` |  |
-| 104 | 1 | `static void play(Game g)` | One month of the clock, its audit taken. |
+| 48 | 764 | **type** `public class AshbourneMendsCheck` | Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6, docs/queue/ASH-findings.md, and HG2, HG1's left-over). |
+| 52 | 4 | `static void check(String label, boolean ok)` |  |
+| 57 | 4 | `static void report(String label, boolean ok, String detail)` |  |
+| 62 | 4 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 83 | 20 | `public static void main(String[] args)` |  |
+| 104 | 1 | `static BuildingsTemplate template(Game g, String name)` |  |
+| 107 | 1 | `static void play(Game g)` | One month of the clock, its audit taken. |
 
-### 1. the buyback shows the bank's loss (lines 106-274)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 117 | 53 | `static void buyback()` |  |
-| 172 | 1 | `static Buyback.Result quote(Game g, Debt d)` | The quote for everything on offer of the piece, at any price. |
-| 175 | 3 | `static double bankByHand(Debt d, Buyback.Result q)` | What the bank is paid for its face of this quote less what its book carries that face at: the discount not yet earned on it comes off the face. |
-| 184 | 34 | `static void weighBuyback(String label, Game g, Debt d, boolean loss)` | A buyback of one line struck at the rates that make the bank's slice worth less (or more) than its book carries it at, and paid. |
-| 224 | 28 | `static void weighDial(String label, Game g, int direction)` | The dial's move at the next press, read before it and then booked (Game.openMarketOperation(), which the press runs and which is run here by itself on the city as it stands, so nothing else of the month moves the bank... |
-| 254 | 9 | `static void refreshBank(Game g)` | The press's refresh of the bank's book (Game.refreshBank(), private): the weights, the unearned discount and the book re-read off the paper and the loans. |
-| 265 | 9 | `static void openMarketOperation(Game g)` | The holdings step of the press (Game.openMarketOperation(), private), run on its own. |
-
-### 2. a licence wait is its school's demand (lines 275-380)
+### 1. the buyback shows the bank's loss (lines 109-277)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 286 | 6 | `static void graduates(Game g, JobType licence)` | The town's degree-holders, the engineers' wage and the fees paid, put back (a month rewrites the workforce and may reprice the wage). |
-| 293 | 1 | `static boolean sameBits(double a, double b)` |  |
-| 295 | 85 | `static void licenceWait()` |  |
+| 120 | 53 | `static void buyback()` |  |
+| 175 | 1 | `static Buyback.Result quote(Game g, Debt d)` | The quote for everything on offer of the piece, at any price. |
+| 178 | 3 | `static double bankByHand(Debt d, Buyback.Result q)` | What the bank is paid for its face of this quote less what its book carries that face at: the discount not yet earned on it comes off the face. |
+| 187 | 34 | `static void weighBuyback(String label, Game g, Debt d, boolean loss)` | A buyback of one line struck at the rates that make the bank's slice worth less (or more) than its book carries it at, and paid. |
+| 227 | 28 | `static void weighDial(String label, Game g, int direction)` | The dial's move at the next press, read before it and then booked (Game.openMarketOperation(), which the press runs and which is run here by itself on the city as it stands, so nothing else of the month moves the bank... |
+| 257 | 9 | `static void refreshBank(Game g)` | The press's refresh of the bank's book (Game.refreshBank(), private): the weights, the unearned discount and the book re-read off the paper and the loans. |
+| 268 | 9 | `static void openMarketOperation(Game g)` | The holdings step of the press (Game.openMarketOperation(), private), run on its own. |
 
-### 3. the rollover nets against the operating balance (lines 381-431)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 383 | 48 | `static void rollover()` |  |
-
-### 4. Retail weighs every format; a short shelf prices its shortage (lines 432-527)
+### 2. a licence wait is its school's demand (lines 278-383)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 434 | 4 | `static int indexOf(List<BuildingsTemplate> formats, String name)` |  |
-| 439 | 58 | `static void formats()` |  |
-| 498 | 29 | `static void shelf()` |  |
+| 289 | 6 | `static void graduates(Game g, JobType licence)` | The town's degree-holders, the engineers' wage and the fees paid, put back (a month rewrites the workforce and may reprice the wage). |
+| 296 | 1 | `static boolean sameBits(double a, double b)` |  |
+| 298 | 85 | `static void licenceWait()` |  |
 
-### 5. the founding year is fed (lines 528-586)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 530 | 56 | `static void founding()` |  |
-
-### 5b. the order that closes the gap is asked on its own (REV-ASH3) (lines 587-699)
+### 3. the rollover nets against the operating balance (lines 384-434)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 597 | 6 | `static double mostForecast(Game g, Retail r)` | The most baskets any shop format's forecast wants (Retail.forecasts()): none until the households have shopped. |
-| 605 | 5 | `static long everyCount(Sector s, BuildingsTemplate t, long wanted)` | The largest count up to `wanted` the gate passes, every count asked: what staffableCount() must find. |
-| 612 | 12 | `static BusinessInvestment.Decision planWithOnly(Game g, Retail r, BuildingsTemplate stall)` | The planner asked with `stall` the town's one shop format; the town's own formats put back after. |
-| 625 | 74 | `static void closingCount()` |  |
+| 386 | 48 | `static void rollover()` |  |
+
+### 4. Retail weighs every format; a short shelf prices its shortage (lines 435-530)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 437 | 4 | `static int indexOf(List<BuildingsTemplate> formats, String name)` |  |
+| 442 | 58 | `static void formats()` |  |
+| 501 | 29 | `static void shelf()` |  |
+
+### 5. the founding year is fed (lines 531-589)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 533 | 56 | `static void founding()` |  |
+
+### 5b. the order that closes the gap is asked on its own (REV-ASH3) (lines 590-811)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 600 | 6 | `static double mostForecast(Game g, Retail r)` | The most baskets any shop format's forecast wants (Retail.forecasts()): none until the households have shopped. |
+| 608 | 5 | `static long everyCount(Sector s, BuildingsTemplate t, long wanted)` | The largest count up to `wanted` the gate passes, every count asked: what staffableCount() must find. |
+| 615 | 12 | `static BusinessInvestment.Decision planWithOnly(Game g, Retail r, BuildingsTemplate stall)` | The planner asked with `stall` the town's one shop format; the town's own formats put back after. |
+| 636 | 6 | `static long builtOf(Game g, BuildingsTemplate t)` | The template's buildings, standing and on site. |
+| 644 | 4 | `static double brings(Game g, BuildingsTemplate t, long n)` | What reaches the shops' till before the door on an order of n: the register's raise and what they hold abroad (as OrderDoorCheck's). |
+| 655 | 72 | `static void moneyCuts(Game g, Retail r, BuildingsTemplate cs, BuildingsTemplate stall, BusinessInvestment.Decision d, int added...` | The planner's pair put to Game.consider() as the month puts it, with a till that pays for TILL_STALLS stalls at the door: under a borrowing ban, where the slice that carries its interest is the one its own cash buys, ... |
+| 728 | 83 | `static void closingCount()` |  |
 

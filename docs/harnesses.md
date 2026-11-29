@@ -2,7 +2,7 @@
 
 Generated 2026-11-28 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**268 harness files, 31,210 labelled assertions.** AllChecks runs 268 of them.
+**268 harness files, 31,217 labelled assertions.** AllChecks runs 268 of them.
 
 ## Which harnesses read which class
 
@@ -43,10 +43,10 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
-| [BuildingsStacks](map/BuildingsStacks.md) | BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, DeathCareFirstCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, OutsideCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterPowerCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
+| [BuildingsStacks](map/BuildingsStacks.md) | AshbourneMendsCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, DeathCareFirstCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, OutsideCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterPowerCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
-| [BusinessDebtManager](map/BusinessDebtManager.md) | AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HousingMarketCheck, InvestCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
+| [BusinessDebtManager](map/BusinessDebtManager.md) | AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HousingMarketCheck, InvestCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, GapOrderCheck, HaulageCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessLoan](map/BusinessLoan.md) | BankCheck, BankFailureCheck, BondCheck, CreditCheck, MortgageCheck |
 | [BusinessServices](map/BusinessServices.md) | AshbourneMendsCheck, BusinessServicesCheck, CardCheck, DistressBleedCheck, GdpCheck, LongPlaytest, PrizeCheck |
@@ -108,7 +108,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthProj](map/EarthProj.md) | EarthCheck, EarthDepositsCheck, EarthTerrainCheck, GlobeCheck, LandNationsCheck, LandmassCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [EarthSite](map/EarthSite.md) | BridgeCheck, CopperRefiningCheck, DeterminismCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, LongPlaytest, NewGameCheck, PartnersCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SlopeCheck |
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
-| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HoldersCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OrderDoorCheck, OutsideCheck, PassThroughCheck, PlaytestFixCheck, PolicyPreviewCheck, PopulationCheck, PrizeCheck, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
+| [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HoldersCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OrderDoorCheck, OutsideCheck, PassThroughCheck, PlaytestFixCheck, PolicyPreviewCheck, PopulationCheck, PrizeCheck, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
 | [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, LongPlaytest, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
 | [EducationType](map/EducationType.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, DiscoveryCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, KeptCheck, LongPlaytest, NewUnitCheck, OutsideCheck, PriceLevelCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, Village1900Check |
 | [Equipment](map/Equipment.md) | DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
@@ -552,7 +552,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L393 a city founded the default way holds no mix in any of its 24 months
   - L394 ...and the same village founded the default way draws a smaller share of its arrivals without a diploma
 
-## AshbourneMendsCheck.java - 75 labelled assertions
+## AshbourneMendsCheck.java - 82 labelled assertions
 
 > Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6,
 > docs/queue/ASH-findings.md, and HG2, HG1's left-over).
@@ -568,89 +568,96 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >      grants them wanted: the need the advice quotes for it is the wait, where it read nothing before.
 > ...
 
-- **L91 6. the money audit is exact to the cent**
-  - L92 every month every city here played closed its audit to the cent
-- **L118 1. the buyback and the holdings dial show the commercial bank's loss and its capital after**
-  - L132 fixture: three lines sold and settled, the bank holding a part of each
-  - L136 the paper worth less than the bank carries it
-  - L137 the paper worth more than the bank carries it
-  - L144 no move: the dial at nothing and nothing held, the plan is empty and the getters say nothing of the bank
-  - L148 it buys, at the rates as they stand
-  - L158 fixture: the policy rate put up until the dial buys paper from the bank at a loss to it
-  - L160 it buys the bank's paper worth less than the bank carries it
-  - L164 it sells back at a pace, the bank taking the paper
-  - L203 fixture:
-  - L230 fixture:
-- **L296 2. a sector waiting on licences makes the school that grants them wanted**
-  - L308 fixture: the town holds no engineer, and the office the sector would open is refused for want of them
-  - L311 fixture: no post asks for an engineer, standing or on site, so the school was wanted for nothing before ASH3
-  - L314 the sector's wait is the office's bar: half its licensed posts, the engineers it would need
-  - L316 fixture: more would enrol in the school than the wait, so the posts bind and not the students
-  - L319 the school's need the advice quotes IS the licence wait (it read 0 on main: no post stood, so no vacancy)
-  - L320 ...and it is what the school would see hired (CityNeeds.hires)
-  - L325 NEEDS YOU reads that need by its own rule: a row exactly when listsSchool() says so
-  - L332 one engineer short of the bar, the wait is that one engineer
-  - L333 ...and so is the school's need
-  - L336 the bar held, the sector waits on nothing
-  - L337 ...and the school's need from this source is 0, as it read before
-  - L338 ...and the office opens
-  - L345 fixture: the office stands with its engineers' posts, more than the licences held for them
-  - L351 a second office waits on the bar again, its first's licences spoken for
-  - L352 the school hires the larger of the standing vacancy and the wait, plus those leaving
-  - L353 ...not their sum: the practices on site are in both, and a vacancy already counted is not counted twice
-  - L361 the held answer is warm: the vacancies were read once, and again at the same figures they are the same
-  - L371 fixture: the licences written fill posts of the standing office, so a vacancy held from before is stale
-  - L373 after the licences are written, the held school's need is the bare reading, to the bit
-  - L375 ...and the held wait is the bare wait, to the bit (the written engineers are at work, not spare)
-  - L377 ...the held vacancies were read afresh: the licences are in the stamp they were read at
-- **L384 3. a year in deficit by what the city built still nets a maturity against its operating surplus**
-  - L390 fixture: the town, taxed at the most the model lets it, runs an operating surplus over its year
-  - L393 fixture: it sells a 3-month note of a part of that surplus
-  - L400 fixture: it builds roads costing more than its year's surplus
-  - L403 fixture: the note falls due next month
-  - L413 fixture: the budget's year is a deficit
-  - L414 ...by what the city built: its operating year is a surplus
-  - L415 the operating year is the budget's with the year's capital spending added back
-  - L416 the rollover reads the operating year
-  - L417 it nets the operating surplus not used yet, capped by the cash and what falls due
-  - L419 ...which nets part of the note, or all of it
-  - L420 ...where the budget's year would have netted nothing (the reading before ASH3)
-  - L423 the press nets what the plan said
-  - L428 the operating year comes back from a save (the capital months are saved)
-- **L440 4a. every format is weighed on one shortage, and ordered with the headroom to spare**
-  - L442 a forecast the shops can hand over with less than the headroom to spare is short
-  - L444 ...and so is one they can hand over exactly (the reading before ASH3 waited for the headroom short)
-  - L446 ...but not one they can hand over with the headroom to spare
-  - L447 ...nor no forecast
-  - L486 fixture: the town has months when the Small Grocery Store's forecast is short and the Convenience Store's is not
-  - L488 fixture: ...in some of them the city could staff a Convenience Store
-  - L489 in every such month a shop is ordered
-  - L490 the Convenience Store is weighed on the town's shortage: it is ordered in a month its own shorter wait reads none
-  - L492 the planner reads the shops ahead exactly in the months no format's forecast is short
-  - L494 the headroom is kept: shops are ordered in months the shops would hand over within TARGET_HEADROOM of every
-- **L499 4b. a short shelf under a rising floor prices its shortage**
-  - L518 a short shelf under a floor its costs lift rises above the floor at its first reprice
-  - L520 ...and stays above it every month it is short
-  - L522 BOTH SIDES: a shelf with nothing short under its floor catches up FLOOR_CATCH_UP of the gap, as before
-- **L531 5. a default-founded town is fed from a shelf within FOUNDED_FED_BOUND months**
-  - L558 fixture: the founding's town goes hungry for want of a shelf
-  - L559 the gate passes the shop the town goes without while its job is less than its nameplate and the spare workers
-  - L561 the town is fed from a shelf within FOUNDED_FED_BOUND months of its founding
-  - L568 a town not short reads the share of the posts
-  - L575 fixture: a young town short of shops
-  - L578 a share of the posts whose nameplate just closes the gap does all of the job
-  - L579 ...half of it, half the job
-  - L580 ...and a fill past it no more than all of it
-  - L582 an order whose nameplate is no more than the gap's... (here a count past it) reads its job as its nameplate
-- **L626 5b. the order that closes the gap is asked on its own: the pair passes where one store fails (REV-ASH3)**
-  - L633 fixture: a young town short of shops, its households' forecast read
-  - L641 fixture: the stall's nameplate is under the gap, and two close it
-  - L659 fixture: one stall fails the gate and the pair that closes the gap passes
-  - L670 the search finds the closing pair: for every order the largest count the gate passes, each count asked
-  - L672 ...an order of the pair is the pair, where halving from one store found none
-  - L676 the planner orders the format it could staff only as the order that closes the gap, at least that many
-  - L686 with a worker fewer the pair fails too, and the planner holds the stall
-  - L695 a sector with no closing count asked of the same stall counts every order as each count asked says
+- **L94 6. the money audit is exact to the cent**
+  - L95 every month every city here played closed its audit to the cent
+- **L121 1. the buyback and the holdings dial show the commercial bank's loss and its capital after**
+  - L135 fixture: three lines sold and settled, the bank holding a part of each
+  - L139 the paper worth less than the bank carries it
+  - L140 the paper worth more than the bank carries it
+  - L147 no move: the dial at nothing and nothing held, the plan is empty and the getters say nothing of the bank
+  - L151 it buys, at the rates as they stand
+  - L161 fixture: the policy rate put up until the dial buys paper from the bank at a loss to it
+  - L163 it buys the bank's paper worth less than the bank carries it
+  - L167 it sells back at a pace, the bank taking the paper
+  - L206 fixture:
+  - L233 fixture:
+- **L299 2. a sector waiting on licences makes the school that grants them wanted**
+  - L311 fixture: the town holds no engineer, and the office the sector would open is refused for want of them
+  - L314 fixture: no post asks for an engineer, standing or on site, so the school was wanted for nothing before ASH3
+  - L317 the sector's wait is the office's bar: half its licensed posts, the engineers it would need
+  - L319 fixture: more would enrol in the school than the wait, so the posts bind and not the students
+  - L322 the school's need the advice quotes IS the licence wait (it read 0 on main: no post stood, so no vacancy)
+  - L323 ...and it is what the school would see hired (CityNeeds.hires)
+  - L328 NEEDS YOU reads that need by its own rule: a row exactly when listsSchool() says so
+  - L335 one engineer short of the bar, the wait is that one engineer
+  - L336 ...and so is the school's need
+  - L339 the bar held, the sector waits on nothing
+  - L340 ...and the school's need from this source is 0, as it read before
+  - L341 ...and the office opens
+  - L348 fixture: the office stands with its engineers' posts, more than the licences held for them
+  - L354 a second office waits on the bar again, its first's licences spoken for
+  - L355 the school hires the larger of the standing vacancy and the wait, plus those leaving
+  - L356 ...not their sum: the practices on site are in both, and a vacancy already counted is not counted twice
+  - L364 the held answer is warm: the vacancies were read once, and again at the same figures they are the same
+  - L374 fixture: the licences written fill posts of the standing office, so a vacancy held from before is stale
+  - L376 after the licences are written, the held school's need is the bare reading, to the bit
+  - L378 ...and the held wait is the bare wait, to the bit (the written engineers are at work, not spare)
+  - L380 ...the held vacancies were read afresh: the licences are in the stamp they were read at
+- **L387 3. a year in deficit by what the city built still nets a maturity against its operating surplus**
+  - L393 fixture: the town, taxed at the most the model lets it, runs an operating surplus over its year
+  - L396 fixture: it sells a 3-month note of a part of that surplus
+  - L403 fixture: it builds roads costing more than its year's surplus
+  - L406 fixture: the note falls due next month
+  - L416 fixture: the budget's year is a deficit
+  - L417 ...by what the city built: its operating year is a surplus
+  - L418 the operating year is the budget's with the year's capital spending added back
+  - L419 the rollover reads the operating year
+  - L420 it nets the operating surplus not used yet, capped by the cash and what falls due
+  - L422 ...which nets part of the note, or all of it
+  - L423 ...where the budget's year would have netted nothing (the reading before ASH3)
+  - L426 the press nets what the plan said
+  - L431 the operating year comes back from a save (the capital months are saved)
+- **L443 4a. every format is weighed on one shortage, and ordered with the headroom to spare**
+  - L445 a forecast the shops can hand over with less than the headroom to spare is short
+  - L447 ...and so is one they can hand over exactly (the reading before ASH3 waited for the headroom short)
+  - L449 ...but not one they can hand over with the headroom to spare
+  - L450 ...nor no forecast
+  - L489 fixture: the town has months when the Small Grocery Store's forecast is short and the Convenience Store's is not
+  - L491 fixture: ...in some of them the city could staff a Convenience Store
+  - L492 in every such month a shop is ordered
+  - L493 the Convenience Store is weighed on the town's shortage: it is ordered in a month its own shorter wait reads none
+  - L495 the planner reads the shops ahead exactly in the months no format's forecast is short
+  - L497 the headroom is kept: shops are ordered in months the shops would hand over within TARGET_HEADROOM of every
+- **L502 4b. a short shelf under a rising floor prices its shortage**
+  - L521 a short shelf under a floor its costs lift rises above the floor at its first reprice
+  - L523 ...and stays above it every month it is short
+  - L525 BOTH SIDES: a shelf with nothing short under its floor catches up FLOOR_CATCH_UP of the gap, as before
+- **L534 5. a default-founded town is fed from a shelf within FOUNDED_FED_BOUND months**
+  - L561 fixture: the founding's town goes hungry for want of a shelf
+  - L562 the gate passes the shop the town goes without while its job is less than its nameplate and the spare workers
+  - L564 the town is fed from a shelf within FOUNDED_FED_BOUND months of its founding
+  - L571 a town not short reads the share of the posts
+  - L578 fixture: a young town short of shops
+  - L581 a share of the posts whose nameplate just closes the gap does all of the job
+  - L582 ...half of it, half the job
+  - L583 ...and a fill past it no more than all of it
+  - L585 an order whose nameplate is no more than the gap's... (here a count past it) reads its job as its nameplate
+  - L672 fixture: the stall is gated the same, one failing and the pair passing
+  - L678 fixture: ground for the pair
+  - L692 under a borrowing ban the slice its till pays for is one stall, the gate's refusal: none is built
+  - L702 with the bank lending nothing more the door's halving holds the pair, not one stall the gate refused: none is built
+  - L719 BOTH SIDES: with workers enough that one stall passes on its own, the ban's slice of one is built
+  - L722 the order is put to Game.consider()
+- **L729 5b. the order that closes the gap is asked on its own: the pair passes where one store fails (REV-ASH3)**
+  - L736 fixture: a young town short of shops, its households' forecast read
+  - L744 fixture: the stall's nameplate is under the gap, and two close it
+  - L762 fixture: one stall fails the gate and the pair that closes the gap passes
+  - L773 the search finds the closing pair: for every order the largest count the gate passes, each count asked
+  - L775 ...an order of the pair is the pair, where halving from one store found none
+  - L779 the planner orders the format it could staff only as the order that closes the gap, at least that many
+  - L789 with a worker fewer the pair fails too, and the planner holds the stall
+  - L796 the planner's order carries its closing count, and no count under it the gate passes
+  - L807 a sector with no closing count asked of the same stall counts every order as each count asked says
 
 ## AskProceedsCheck.java - 39 labelled assertions
 

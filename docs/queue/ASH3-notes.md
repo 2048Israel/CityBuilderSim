@@ -133,6 +133,28 @@ caused on a scratch fixture of the batch's own (AshbourneMendsCheck).
 - **Red by mutation.** The old search put back: 3 FAIL ("2:0/2 3:0/2 4:0/2 5:0/2", "found 0", the planner "0 of none:
   the city could staff 0% of a HungerCheck's corner stall now"). The old gate alone (the closing order not asked): 1
   FAIL, the planner's.
+- **The second look** (NOT SHIP, one P1): the planner's pair lost its minimum after planning. `Game.consider()`'s slice
+  that carries its interest (`largestSliceThatCarries()`) and the door's halving on a lender's no could cut it to the one
+  store the gate refused, and `buildFor()` built it unasked.
+- **Changed.** `BusinessInvestment.Decision` carries `closes` and `underCloses`, the most under the closing count the gate
+  passes on their own (`Retail.plan()` sets them on an order at or past a closing count past one; every other decision
+  has none). `Decision.admissible(n)` is `n` at or past the closing count and at most `underCloses` under it. Both paths
+  cut only to it: the slice declines ("only 1 would cover the interest on their whole cost, fewer than the 2 that close
+  the town's gap, and fewer could not be staffed"), and the halving stops and holds ("Holding: the lender would not
+  finance 2 ... and fewer than the 2 that close the town's gap could not be staffed"). With no closing count both
+  paths are the old ones, step for step.
+- **The proof**, 5b again, through `Game.consider()` by reflection as OrderDoorCheck puts an order. The stall is priced
+  at its nameplate's share of a store, its shelf so it earns twice what the store does on its cost (the gate reads
+  neither), its holdings abroad recalled, and the till set to hold 1.5 stalls at the door. Under a borrowing ban the
+  slice is one stall: none built. With the bank's capital rule letting no debt grow, the door's no on the pair: none
+  built. BOTH SIDES: with 15 workers, one stall passes on its own (1.000), and the ban's slice of one is built ("Built 1
+  ... (trimmed from 2 - could not carry the interest on its whole cost)").
+- **Red by mutation**, each alone: the slice uncut by the gate, 1 FAIL ("Built 1 ... (trimmed from 2 - could not carry
+  the interest on its whole cost)", 1 built); the old halving, 1 FAIL ("Built 1 ... (trimmed from 2 - the bank is short
+  of capital for a loan, so what its own funds buy outright)", 1 built).
+- ★ A half that lands under the closing count is cut on to `underCloses` where that is smaller (the most of the first
+  stretch), not asked as the half: only that stretch passes there. Neither path asks the gate again at the door; the
+  order carries what it was planned at, in the same month.
 
 ## Held figures (AP5-AP8)
 
@@ -179,6 +201,10 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
 - After REV-ASH3's mend, named again, one at a time: AshbourneMendsCheck (5b included), HungerCheck, GroceryCheck,
   StaffingDrawCheck, StaffingTieCheck, LuxuryRetailCheck green; AutoBuildCheck FS12's known red alone;
   `./batch-check.sh --fast` exit 0.
+- After the second look's mend, named again, one at a time: AshbourneMendsCheck, HungerCheck, GroceryCheck,
+  MortgageCheck, BuildCardCheck, StaffingDrawCheck, StaffingTieCheck, LuxuryRetailCheck green; OrderDoorCheck,
+  CreditCrunchCheck and HousingDoorCheck red only on their gate.txt lines (fixture premises, main's); AutoBuildCheck
+  FS12's known red alone; `./batch-check.sh --fast` exit 0 on a full recompile.
 - Main's known reds only: InvestCheck (gate.txt), AutoBuildCheck (FS12's replay premise), PlanCheck ((g) and (2),
   gate.txt), and PlanCheck's "each planned in no more than 40 ms" on the loaded laptop (no map code changed; the gate box
   judges timing).
@@ -207,3 +233,5 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
   climbs above its floor.
 - A new town's first shop is ordered in its first months: a store that serves the whole town's need is staffed enough
   at a fraction of its posts.
+- Where only the stores that close the town's gap could be staffed together, the shops order that many, and the money
+  never cuts the order to fewer: the investor's line says the order is held or declined for it.
