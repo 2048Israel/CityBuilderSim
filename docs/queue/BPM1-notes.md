@@ -40,7 +40,7 @@ and world carry at face and keep no equity bridge; the treasury's book already u
   premiums the played city reaches (1.8 to 2.5 times face on reopenings of lines first sold at the peak, ASH2's replays),
   straight-line is materially different: on a twenty-year line at a 27% coupon bought at a 9% yield (about 2.6 times face),
   straight-line books about 7% on the carrying amount in the first year and about 17% in the last; the interest method books
-  9% every month. The same holds for main's discounts (a 5% line bought at a 10% yield: straight-line 12.5% in its first year).
+  9% every month. The same holds for main's discounts (a 5% line bought at a 10% yield: straight-line 12.4% in its first year).
 - **Held to maturity against available for sale.** At amortized cost (HTM) a market move lands nowhere, neither in earnings
   nor in capital, until the security is sold; available for sale is carried at fair value with the unrealized gain or loss in
   other comprehensive income, outside earnings until sold (the OCC series, 1A question 1: AFS "recorded at fair value. Any
@@ -48,3 +48,138 @@ and world carry at face and keep no equity bridge; the treasury's book already u
   earnings until the security is sold"). The bank's book of city paper is held to maturity as ever (`Bank.paperSaleGain()`:
   "nothing here marks the rest of the book to the market"); the window prices its collateral at market apart
   (`Bank.setGovernmentCollateral`). Neither treatment books a loss on the day a bond is bought at its market price.
+
+## 3. What changed (commit 52fc93609; the checks after it)
+
+- **`Debt`.** The bank's own discount on a line is signed: the settle (`settled()`), `setDiscount(BANK)`, `retirePart()` and the
+  accretion keep a premium as a negative own discount, carried and amortised, where main floored it at nothing. `bankStep()` is the
+  month by the interest method: the yield that prices the bank's slice of `scheduleOwed()` at what it carries it at (face less its
+  own discount), times that, less the slice's coupon; to the first call month for a premium on a callable line, the whole of it
+  when the line may already be called; the remainder whole in the last month. `holderYield()` is the treasury's bisection on its
+  own bounds, stopped once the bracket is one double. `sell(from, to, face, cost)` moves face to a buyer at its cost: the seller's
+  own discount leaves with the face, the buyer's takes face less cost.
+- **`Bank`.** `takePaperOntoTheBook()` takes the unearned it is handed, signed, so a purchase at the price books nothing past the
+  rounding of the lines' sum. `unearnedLeaving()`: a sale or a buyback lets a premium leave whole (main floored what left at nothing
+  and at what the bank carried). `takeDiscount()` and `setUnearnedDiscount()` signed. The window's fallback collateral stays the
+  book at face at most (`cityBook - max(0, unearnedDiscount)`), ★5.
+- **`Game`.** The desks buy at cost through `Debt.sell()`: the households' and the businesses' at their one price a face (cash over
+  the face taken, every line alike: `desksBuysHouseholdPaper()` and the businesses' twin), the world's at each line's market value
+  (`worldPaperLeavesWithTheMoney()`); the central bank's sale back to the bank at each piece's market value
+  (`openMarketOperation()`, `HoldingsPlan.priceOf`). `restrikeBankDiscount()` (BK1) and `restrikeBankDiscountCarried()` (BD1) stay,
+  as the guards that name a mismatch; neither books a premium now.
+
+### The calls
+
+- ★1 **The interest method from the line's state, for discounts too.** `bankStep()` re-solves the bank's yield on each line every
+  month from its state, so nothing new is saved: paper held unchanged keeps the yield it was bought at (section 3 below proves it to
+  the solver's last bit), and a later lot re-blends the pool, as the treasury's own book does at a reopening (`Debt.reopen()`). The
+  bank's **discounts** move from straight-line to the interest method with it: the real rule is one (ASC 310-20-35-18), and
+  straight-line is materially different at the played prices (section 2). This moves every bank's discount income, not only a
+  premium's: the default trace moves, and the ensemble is owed. Recommendation: keep; the lot-by-lot alternative (a yield saved per
+  purchase) is a saved field per lot for a difference of the second order.
+- ★2 **The call exception.** A premium on a callable line is amortised to its first call month and whole once callable (ASC
+  310-20-35-33; the city calls a whole line at 100, so the OCC's 110-callable-at-107 example has no part left past the call). A
+  discount on a callable line still accretes to maturity. Section 5 found that a callable never reopens over its face here (a
+  ten-year at 97.8 after a four-point fall, a twenty-year at 94.0): the city's call is worth more as rates fall, and the price is
+  held near the call's, which is a callable's real price compression. The bank comes to carry a premium on one through the desk's
+  one ratio, and the section causes it so.
+- ★3 **The desk's one price a face.** The households' and businesses' paper is one book at one ratio (`paperRatio`, the businesses'
+  `setPaperBook`), so the desk pays that per face on every line it takes, a callable's among them. The cost per line is that ratio;
+  carrying each line at its own market value instead would make the desk book a gain or loss the day it buys (the price paid less
+  the lines' values), which is what BPM1 removes. Recommendation: keep; a per-line household book is its own design.
+- ★4 **The central bank unchanged, and queued.** It marks a purchase both ways at once (`CentralBank.buyPaper()`: face less price
+  into the month's profit, its remittance or `lossCarried`). That is symmetric and floors nothing, so it books no one-sided loss as
+  the bank's did, but a real central bank carries its bonds at amortised cost (the Federal Reserve's "unamortized premiums on
+  securities held outright"). It moves the remittance, not the bank, so it is queued (CBAC1) rather than taken here.
+- ★5 **The window unchanged.** Its fallback reads the book at face at most, as main's did: a premium the bank carries adds nothing
+  to its collateral, and a premium on one line offsets discounts on others only up to the face (the brief authorizes no change to
+  the window's collateral or desk rules; the market-priced collateral, `setGovernmentCollateral()`, is untouched).
+- ★6 **The stable-funding requirement on carrying.** `GOVERNMENT_STABLE_SHARE` weighs the book at what the bank carries it at,
+  premium included (`max(0, cityBook - unearnedDiscount)`), as it weighed it less its discount before.
+- ★7 **Saves.** No new saved field and no DataSave key (RES4's are its own): the signed figure rides in `Debt`'s `bankDiscount`
+  through Gson, and the bank's unearned discount is re-derived from it at the load's refresh (`Game` L5299). An old save's bank
+  discounts are all at or over nothing and load as they were, the losses main booked staying booked: the old-saves rule, no
+  conversion. SaveFileCheck is unchanged; BondPremiumCheck section 9 carries a negative own discount through a save to the bit and
+  plays the reloaded month as the live one.
+- ★8 **The re-strike's rounding.** The auction's guard (BK1) is relative to the sale's move, and the book is a sum over every
+  piece, so a big book leaves its last bits in a few months (section 11: seven months of 200, the largest 1.6e-12). It is not
+  tightened here (main's code; tightening moves those months' figures at the last bit); BondPremiumCheck counts a re-strike past
+  1e-9 of the bank's book of the city's paper.
+- ★9 **The brief's "ZERO_HOT seed 4's -80.6M"** is AUTO2 seed 4 under ASH2's smoothed rule (`ASH2-notes.md`, "The channel":
+  "Over seed 4's failure windows: paper -80.6M"). The ZERO_HOT seed 4 finding is CBK3's (m176's re-strike of -1,730.02,
+  `CBK3-notes.md`), which section 11 replays.
+
+## 4. The checks
+
+All on the laptop, one JVM at a time, from `target/classes` with the harnesses compiled beside them.
+
+- **BondPremiumCheck** (new, in `AllChecks` after HoldersCheck): eleven sections, 141 assertions, green in 54 s.
+  1. The auction: a twenty-year line reopened at 3.80% on its 3.875% coupon, $170.83k of face for $172.37k. The bank held $0.648k
+     of face with $0.0836k of its own discount, and took $42.70k for $43.08k: a premium of $0.385k, $0.302k past its own discount.
+     After the settle it carries $43.646k on $43.344k of face, its own discount -$0.302k, at a yield of 3.825%, under the coupon.
+  2. No capital loss: nothing re-struck, and the month is the re-strike-off twin's, its retained earnings equal.
+  3. The yield, lot by lot: in a living town the leavers sell the desk a lot of the line every month at that month's ratio, so no
+     month leaves the bank's face still. Over twelve months, what the bank held a month before re-solves to last month's yield
+     exactly (the most it strayed: 0), the whole carries that plus each lot at its cost (to 7e-15), the yield moves only toward the
+     lot's, and it stays under the coupon (3.825033% to 3.824847%). The first step, -$0.000847k, is not straight-line's -$0.001332k.
+  4. Maturity: a two-year line wears its premium off by each month's step; the last step takes all that is left, and the month it
+     is paid books nothing on paper and re-strikes nothing.
+  5. The call: a callable ten-year sold mostly to the households, a tenth of their book sold the desk at 107 a hundred. 58 months to
+     its first call, the bank's yield to the call is 3.708% against 4.178% to maturity, its step -$0.00788k against -$0.00343k. The
+     call moved six months ahead and played to: nothing left on the line, called at 100 with no loss. Callable now: the step takes
+     the whole $0.499k premium in the month, through income, nothing re-struck.
+  6. Disposal: a buyback books the price less what the bank carried, the premium in it, on the buyback's line
+     (`getBuybackGains()`); a sale to the central bank on the gains on paper. The desks' lots in the same window are taken out at
+     their cost (their tally is what they paid: section 6 and 7d's first run missed by exactly it).
+  7. The desks: the households, the businesses (two loose pieces at 107), the world (a departure; the hand-set stock booked on the
+     bank's side too, as CallCheck books its own), and the central bank's sale back: each at its cost, nothing booked the day it
+     buys, nothing re-struck, the carried figure the book's.
+  8. The bridge and the audit to the cent over the settle and the month after, and over every month the harness plays: 271 months,
+     none broke the audit or the bridge, none re-struck past the book's rounding.
+  9. Through a save: the signed discount crosses to the bit; the reloaded month is the live one's.
+  10. The held pair after each writer (below).
+  11. The played finding: ZERO_HOT seed 4 on the ensemble's founding and policy, played to m200: 199 months held, 138 of them with
+      a premium carried on a line (at most $921.5k), no re-strike past rounding. Its m176 and m200 in the ensemble's columns (pop,
+      fx, m2, bank capital ratio, bank failures) equal the runner's own `ZERO_HOT-4.csv` on these classes, to the CSV's nine
+      digits: the replay is the ensemble's city. The runner's bank fails once, at m196, with no premium loss in it (gains on paper
+      nothing, nothing re-struck); the ensemble names it against the baseline's.
+- **Restated to the real law** (each keeps its conservation lines):
+  - BankCheck: the settle month's interest is one month of the bank's share of the discount by the interest method, each piece's
+    own (`interestMonthEnded()`), where it was the straight-line slice. Green.
+  - HoldersCheck: section 4's premium settle carries the premium (the twin books no re-strike either, the bridge closes with no
+    loss in it); the businesses' desk books nothing the day it buys; 13a's extra (the settle takes the bank's own below nothing by
+    the premium past it); 13b (the book rises by the face the desk bought less what it paid, to the face's rounding: a relative
+    reading cannot pass two roundings at a ratio of one); the accretion section (the bank's own falls by the interest method's
+    step). Its only reds are main's four in section 9, the lines `docs/notes/gate.txt` and `known-reds.txt` name (HT1-H, 11-22).
+  - CentralBankCheck section 22: the roll's line discount moves by the face the households' desk sold the bank less what it paid
+    for it (its cost), where it was the households' own discount. The 70-minute run: below.
+- **The held figures (AP5-AP8).** None of the held caches (BuildingManager, PopulationManager, WorksValue, BuildAdvice) reads the
+  bank's discounts. BPM1's held figure is the bank's carried unearned discount against the book's sum of its own on every line,
+  re-derived at each month's refresh and moved in the month by each writer: section 10 reads the pair after the settle, an
+  accretion, the households' desk and the central bank's buy and sale. Red by mutation, each reverted:
+  - A: the book keeps half the bank's accretion step (`Debt.accrete()`): section 8 red, five lines, the bridge unexplained by
+    $0.0004k a month in all six months.
+  - B: the desk leaves the bank's carried figure where it was (`Bank.takePaperOntoTheBook()`): section 10 red, five lines, every
+    writer's pair met only by a re-strike.
+
+## 5. For the manual
+
+The bank's book of the city's paper is held at amortised cost. When the bank pays more than face for a bond (at an auction, or
+buying it from households, businesses, the world or the central bank), it carries the premium and earns it off over the bond's
+life, so its interest on the bond is the market's yield when it bought, not the coupon; on a callable bond, the premium is earned
+off by the first call date. A discount is earned the same way. A gain or loss is booked only when the bank sells the paper to the
+central bank or the city buys it back. (Not this batch's to publish: the manual changes at a milestone or on Jerus's word.)
+
+## 6. Left for Jerus
+
+Nothing: no question was his.
+
+## 7. Queued
+
+- CBAC1: the central bank's paper at amortised cost, its purchase premiums and discounts amortised into its profit by the interest
+  method instead of marked at purchase (★4).
+
+## 8. The ensemble
+
+Owed: on the gate box, on a head with ASH2 merged, against `docs/ensemble/0.9.224.md`, its bank failures named against the
+baseline's. Pending the go.

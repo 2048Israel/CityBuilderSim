@@ -13,7 +13,7 @@ import java.util.List;
  * (Debt.settled()), so a reopening it bought at a premium past its own discount was re-struck as a loss to retained earnings the
  * month of the settle (Game.restrikeBankDiscount()), and the desk booked a premium it paid the households, the businesses or the
  * world as a loss on paper the day it bought (Bank.takePaperOntoTheBook()). Under ASH2's smoothed rate rule that floor doubled the
- * default city's bank failures, all of them on a falling rate (docs/queue/ASH2-notes.md; ZERO_HOT seed 4's desk carried -80.6M), where
+ * default city's bank failures, all of them on a falling rate (docs/queue/ASH2-notes.md: AUTO2 seed 4's desk carried -80.6M), where
  * a real bank books no loss for buying a bond at its market price: a premium is a yield adjustment amortised over the life by the
  * interest method, to the first call on a callable bond (the OCC's Bank Accounting Advisory Series, 1A questions 16 and 17;
  * docs/queue/BPM1-notes.md section 2).
@@ -25,13 +25,15 @@ import java.util.List;
  *     paid, its own discount below nothing by the premium past it.
  *  2. No purchase-premium capital loss: that settle re-strikes nothing, and the month is bit for bit the twin's that books no
  *     re-strike (the switch main's floor booked its loss through).
- *  3. The later effective yield: the bank's yield on what it carries is level month by month, under the coupon, and each month's step
- *     is the interest method's.
+ *  3. The later effective yield, lot by lot (a living town's leavers sell the desk a lot of the line every month): what the bank held
+ *     a month before yields last month's rate at last month's carrying and step, the whole carries that plus the lot at its cost, the
+ *     yield is under the coupon, and each month's step is the interest method's.
  *  4. Maturity: a two-year line bought at a premium wears it off to nothing at its maturity, and the month it is paid books no loss.
- *  5. The call: a callable line's premium is carried to its first call (faster than to its maturity), gone when the call opens, so a
- *     call at 100 books no loss; callable now, the whole of it is the month's expense through income, not a re-strike.
- *  6. Disposal: a buyback and a sale to the central bank book their gain or loss against what the bank carries, the premium in it, as
- *     gains on paper: the losses that are real, named apart from any re-strike.
+ *  5. The call: a callable line's premium (made at the desk: a callable never reopens over its face, the call caps its price) is
+ *     carried to its first call (faster than to its maturity), gone when the call opens, so a call at 100 books no loss; callable now,
+ *     the whole of it is the month's expense through income, not a re-strike.
+ *  6. Disposal: a buyback and a sale to the central bank book their gain or loss against what the bank carries, the premium in it, on
+ *     their own lines (the buyback's, the gains on paper): the losses that are real, named apart from any re-strike.
  *  7. The desk's path: the households, the businesses and the world selling their paper to the bank over its face, and the central
  *     bank selling its own back: each at its cost, nothing booked the day it buys, the premium carried.
  *  8. The equity bridge and the money audit to the cent, over the premium's settle and every month this harness plays.
@@ -39,7 +41,8 @@ import java.util.List;
  * 10. The held pair: the bank's unearned discount as it carries it against the book's sum of its own on every line, after each of the
  *     writers BPM1 adds or changes, with nothing re-struck between them (BD1's re-strike would hide a writer that forgot the bank).
  * 11. The played finding: the ensemble's ZERO_HOT seed 4 (CBK3's solvency replay: m176's re-strike of -1,730.02), played past it on
- *     the ensemble's own founding, every month's audit, equity bridge and re-strike held.
+ *     the ensemble's own founding, every month's audit, equity bridge and re-strike held; its m176 and m200 printed as the ensemble's
+ *     columns, so the replay is matched to the runner's CSV and the box's.
  *
  * Every section causes its condition on a fixture of its own, in GameFiles.scratch (never a player's slots); `BondPremiumCheck 7`
  * runs section 7 alone.
@@ -635,7 +638,7 @@ public class BondPremiumCheck {
     }
 
     static void theHouseholdsDesk() throws Exception {
-        out.println("   -- the households (HouseholdBalance.sellPaperForSpread(), the path that carried ZERO_HOT seed 4's -80.6M)");
+        out.println("   -- the households (HouseholdBalance.sellPaperForSpread(), the path that carried AUTO2 seed 4's -80.6M on ASH2's rule)");
         Game city = overFace("bondpremium-desk-households");
         if (!fixture("fixture: the town sold its line", city != null)) return;
         HouseholdBalance hb = city.getHouseholdBalance();
