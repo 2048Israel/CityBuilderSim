@@ -459,6 +459,10 @@ was never written.
   On the merge, AshbourneCheck and SaveFileCheck pass, and every figure they print is the 0.9.219 merge's. So the
   ensemble was first judged not to need running again. The dry run then showed ASH4's path meeting HG1's in five
   harnesses (below). The orchestrator's call: the merged model is new, so it is run again (ASH4f, below).
+- **The dry run on 0.9.222 (`f24ee41d2`): gate exit 0, no unnamed line** (the box's run
+  `/home/jerus/cbs/runs/cbs-gate-ASH4-gBSTxsCj`, the suite 1,832 s, exit 3). Its reds are main's known ones in 18
+  harnesses. LongPlaytest and KeptCheck are green, so WM1's row passes nothing. The five harnesses mended below are
+  green on the merged head.
 - **The dry run on 0.9.221 (`4408046e8`): 19 unnamed lines in five harnesses.** Each harness is green on main 0.9.221:
   HG1's ship run on the box, and here. Each red is a fixture or a measure that ASH4's path met; none is a fault in
   ASH4's model code. Each mend is green on the tip and on main's classes (the edited harness compiled alone against

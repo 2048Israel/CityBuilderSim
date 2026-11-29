@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-ASH4-gBSTxsCj -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — ASH4, four checks from Ashbourne — 2026-11-28, ready, see docs/queue/ASH4-notes.md
