@@ -801,19 +801,29 @@ public class IssueCapCheck {
         double inOneIssue = dm.householdSpare * Auction.MAX_SPARE_IN_ONE_ISSUE;
         double total = dm.total(y);
         double scale = Math.min(1, p.bondFace() / total);
-        out.printf("   %s's bond: face %,.0fk of %,.0fk offered at %.4f%%; the households' spare %,.0fk, they want %s of the issue%n",
+        out.printf("   %s's bond: face %,.0fk of %,.0fk offered at %.4f%%; the households' spare %,.0fk, they want %s of the issue at the coupon%n",
                 issuer, p.bondFace(), dm.offered, 100 * y, spareAll, pct(share));
         assertTrue("fixture: the bidders read the households' spare for paper", sameBits(dm.householdSpare, spareAll));
-        assertTrue("fixture: the rule before the cap would take more than the share of the spare", ruleBefore > inOneIssue);
+        /* The book is struck against the loan's price less the bond's costs (BondMarket.plan()): there the rule before the cap would have had
+           the households bid far past the share. The coupon is then the lowest yield that fills the bond, where their bid reaches the share. */
+        double struck = p.loanAllIn() - bm.issueCost(p.bondFace()) / p.bondFace() / BondMarket.TERM_YEARS;
+        double shareStruck = Math.min(HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE,
+                HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * Math.max(0, struck - dm.el - dm.deposit));
+        double ruleBeforeStruck = Math.min(dm.householdSpare, shareStruck * dm.offered);
+        out.printf("   at %.4f%%, the loan's price less the bond's costs, they want %s of the issue: the rule before would bid %,.0fk, %s of their spare; the cap %,.0fk%n",
+                100 * struck, pct(shareStruck), ruleBeforeStruck, pct(ruleBeforeStruck / spareAll), inOneIssue);
+        assertTrue("fixture: there the rule before the cap would have the households bid more than the share of their spare", ruleBeforeStruck > inOneIssue);
+        assertTrue("...where with the cap they bid the share, exactly", dm.households(struck) == inOneIssue);
         assertTrue("the households bid the share of their spare at the coupon, exactly", dm.households(y) == inOneIssue);
+        assertTrue("...which is no more than they would have bid there on the rule before", ruleBefore >= inOneIssue);
 
         Cells before = Cells.of(hb);
         double proceeds = bm.issue(p, m);
         // What is left is the issuer's, which the caller hands it (BondMarket.issue(); Game's investor does as much).
         g.getEconomyManager().setSectorCash(issuer, g.getEconomyManager().getSectorCash(issuer) + proceeds);
         double owed = before.paidSince("the bond's issue");
-        out.printf("   sold, the households pay %,.0fk (the bids %s over the face, so each is filled %s); the rule before would have taken %,.0fk, %s of their spare%n",
-                owed, total > p.bondFace() ? "more" : "not", pct(scale), ruleBefore * scale, pct(ruleBefore * scale / spareAll));
+        out.printf("   sold, the households pay %,.0fk, %s of their spare (the bids %s over the face, so each is filled %s)%n",
+                owed, pct(owed / spareAll), total > p.bondFace() ? "more" : "not", pct(scale));
         within("the households paid their bid at the coupon times the fill, to the cent", owed, inOneIssue * scale, MoneyAudit.CENT);
         assertTrue("...at most the share of their spare", owed <= inOneIssue + MoneyAudit.CENT);
 
