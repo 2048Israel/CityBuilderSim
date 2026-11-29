@@ -294,6 +294,40 @@ the month. Local run, Monocle: section 106 all 37 pass, the Inflation page "stay
 Dry run 2 (cbs-gate-ASH2-PYD8Drao, on f85413416): gate exit 0, the suite exit 3, known reds only, in 1855 s;
 KeptCheck all pass, the Inflation page "stayed: true (at 0.000000, 28 px to scroll)".
 
+### KeptCheck again: the cards leave, and a page comes to fit (dry run 3's red)
+
+Dry run 3 (cbs-gate-ASH2-qe661Yr4, on 25abb1457, after the lean's mend) stopped on one new red, KeptCheck section 106's
+"...a month landing leaves the kept scroller where it was put", twice: the central bank's Income statement page (317 px
+to scroll, -310 after the month) and its Inflation & credibility page (307, -305). This is the mirror of the case above.
+A probe (local, Monocle, not committed; the same figures as the box) printed the bank's state around each month. In
+Danzik under the mended rule the commercial bank swings between UNDER_MINIMUM with the city's capital offer pending and
+REBUILDING with none:
+
+| month | stance | offer |
+|---|---|---|
+| m2255 | UNDER_MINIMUM | pending |
+| m2256 | REBUILDING | none |
+| m2259 | UNDER_MINIMUM | pending |
+| m2260 | REBUILDING | none |
+
+The two action cards at the head of every bank page, about 615 px, come and go with it. The Income statement page goes
+from 1096 px to 469 px, so it fits its window and its scroller can stand only at the top. It is the same scroller node,
+and the page is equal to a page built new, so the screen is right.
+
+The orchestrator agreed this is the real law and asked for it narrow. The check now reads the page crossing its window's
+edge either way, grown past it from a page that fit or come to fit it. In that case the kept place is exactly what is
+possible, the top (a fraction of exactly 0), on the same scroller node. Every other case reads as before, on the same
+scroller at a fraction above 0, and a rebuilt scroller is still red. The case is cited in the check's comment.
+
+The flicker itself is main's: `Bank.payoutStance()` is struck fresh from each month's equity, with no hysteresis around
+the minimum. It is queued as BKH1, with no build here (the ship file's Queued section; its brief is `docs/queue/BKH1.md`).
+UX2, which changes how Kept holds a scroller's place, merges this KeptCheck after ASH2 ships.
+
+CentralBankCheck on 8ccd64cc0, run directly here, passed every check, in 2,710 s. The 12 harnesses that read the lean,
+credibility or the holding rate are green on it: ExpectationsCheck, MonetaryCheck, CurveCheck, CurrencyRegimeCheck,
+PolicyPreviewCheck, CentralBankPaceCheck, CreditCrunchCheck, CurrencyCheck, HouseholdCheck, InterestAbroadCheck,
+WorksFinanceCheck and BuildCardCheck. RateRuleCheck passes 190 of 190.
+
 ### The merge of 0.9.224 (ASH3)
 
 Merged at 6667cff64: AllChecks keeps RateRuleCheck beside ASH3's AshbourneMendsCheck; the generated indexes

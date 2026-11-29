@@ -4156,10 +4156,13 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 // (The scroller keeps the pixel it is at when the content grows or shrinks by a card, so its fraction moves: a reset would be 0.
                 // ASH2: a page that fit its window has no pixel but its top, so when a card lands at its head, as the bank's call for capital
                 // does on every central bank page in the month the bank falls under its minimum, and the page grows past the window, the kept
-                // pixel 0 reads as a fraction of 0; there only the same scroller tells kept from built new.)
+                // pixel 0 reads as a fraction of 0. The mirror too: when the cards leave in the month the bank is back over its minimum, a
+                // page that had room comes to fit, and its scroller can stand only at the top (Danzik's bank swings UNDER_MINIMUM <->
+                // REBUILDING m2255-m2260, and the Income statement page goes from 1096 to 469 px; BKH1). Where the page crosses its window's
+                // edge either way, the kept place is exactly what is possible, the top, on the same scroller node; a rebuilt one is red.)
                 double roomAfter = sp.getContent().getLayoutBounds().getHeight() - sp.getViewportBounds().getHeight();
-                boolean grewPast = room <= 0 && roomAfter > 0;
-                boolean stayed = bench.pageScroller() == sp && (sp.getVvalue() > 0 || grewPast);
+                boolean crossed = (room > 0) != (roomAfter > 0);   // grew past the window from a page that fit, or came to fit it
+                boolean stayed = bench.pageScroller() == sp && (crossed ? sp.getVvalue() == 0 : sp.getVvalue() > 0);
                 double later = bench.pageScroller() == null ? Double.NaN : bench.pageScroller().getVvalue();
                 // The page's own chip, picked.
                 bench.centralPick(chip);

@@ -13,4 +13,5 @@ own volatility; the smoothed path prices it at 75 bp. RateRuleCheck proves it. T
 main's (70 against 57 in AUTO2): it books a premium paid for city paper at once (main's; BPM1 mends).
 ## queued
 | ASH2-N | The rule's neutral real rate is the city's own: the Standard rule's 1% real sits under the economy's 2.1-2.7% (main 0.9.224's AUTO2 replays), so outside its floor spells main runs 4.28% at a 2.10% real rate; ASH2 found it while mending its own +0.48 | docs/queue/ASH2-N.md |
+| BKH1 | The bank's stance holds across its minimum: it swings UNDER_MINIMUM <-> REBUILDING month by month with no hysteresis around the minimum, so its two action cards come and go each month for a player (KeptCheck's city, m2255-m2260; no build in ASH2) | docs/queue/BKH1.md |
 ## known-reds
