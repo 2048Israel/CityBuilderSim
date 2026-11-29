@@ -905,7 +905,23 @@ public class FamilyModel implements HouseholdBalance.Census {
          * the established's large families, short of their baby, left their
          * other children over (OX2's notes: 32 of section 4's 6-12s in one
          * month). A month short of nobody keeps every shape whole either way.
+         *
+         * ...AND THE HOUSEHOLDS OF ADULTS ALONE TAKE NO MORE THAN THEIR SHARE:
+         * at most the adults' fit over every kept household, the shortfall
+         * shared alike. A family short of a child (the baby the young kept,
+         * a teen turned eighteen) lets its adults go with its other children,
+         * and they stay in the pool with them for the builder; taken by the
+         * couples, they left those children over (OX2's notes: a layoff month
+         * with arrivals, 1.07 of section 5's 6-12s).
          */
+        int adult = AgeBand.ADULT.ordinal();
+        double adultsNeeded = 0;
+        for (FamilyStructure shape : order) {
+            double count = 0;
+            for (double v : kept[shape.ordinal()]) count += v;
+            adultsNeeded += count * shape.membersOf(AgeBand.ADULT);
+        }
+        double sharedAlike = adultsNeeded > remaining[adult] && adultsNeeded > 0 ? Math.max(0, remaining[adult]) / adultsNeeded : 1;
         double keptAfter = 0;
         for (boolean withChildren : childrenFirst ? new boolean[] { true, false } : new boolean[] { true }) {
             double[] need = new double[remaining.length];
@@ -919,6 +935,7 @@ public class FamilyModel implements HouseholdBalance.Census {
             for (int b = 0; b < remaining.length; b++) {
                 fits[b] = need[b] > remaining[b] && need[b] > 0 ? Math.max(0, remaining[b]) / need[b] : 1;
             }
+            if (childrenFirst && !withChildren) fits[adult] = Math.min(fits[adult], sharedAlike);
             for (FamilyStructure shape : order) {
                 if (childrenFirst && (shape.dependants() > 0) != withChildren) continue;
                 double f = 1;
