@@ -60,6 +60,11 @@ import java.util.List;
  *      W held on the map and let go under a page a number key opened leaves the map still; a crumb's scroll is put on
  *      its own page alone, not on a page opened in the same turn before it ran; and another city forgets the last
  *      one's scrolls.
+ *
+ *  13. A MONTH KEEPS THE PAGE'S PLACE IN PIXELS (F3, mended in UX2 at the orchestrator's word, 2026-11-29): People a part
+ *      down, a month that makes its page taller, then one that makes it shorter, and a month that makes its window
+ *      shorter, then one that gives it back, leave the place where it was to half a pixel; a scroll the player makes
+ *      between months stays theirs; a page at its foot stays at its foot as it grows, and one at its top at its top.
  */
 public class FrameCheck {
 
@@ -96,6 +101,12 @@ public class FrameCheck {
 
     /** How long the map on the ground is given to draw what it has and stop its pump (ms). */
     static final long IDLE_MS = 5000;
+
+    /** How much taller a month makes the page in section 13's fixture (px): a card's worth. */
+    static final double GROW_PX = 60;
+
+    /** How much taller a month makes the path line over the page in section 13's fixture (px), so its window that much shorter: a line of a head. */
+    static final double HEAD_PX = 30;
 
     /** How long the map is watched for a pan after W comes up (ms): a dozen of its frames. */
     static final long PAN_WAIT_MS = 300;
@@ -490,6 +501,71 @@ public class FrameCheck {
         check("another city forgets the last one's scrolls: People's crumb after it opens People at its top ("
                 + (people == null ? "none" : (int) people[0] + " px") + ")", people != null && people[0] < SCROLL_PX);
 
+        out.println("--- 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top (F3) ---");
+        b.open("ground", null, null);
+        b.rail("population");
+        b.scrollTo(SCROLLED);
+        double[] at0 = b.scroll();
+        quietly(() -> b.monthGrowing(GROW_PX));
+        double[] at1 = b.scroll();
+        quietly(() -> b.monthGrowing(0));
+        double[] at2 = b.scroll();
+        boolean grew = at0 != null && at1 != null && at1[1] > at0[1] + GROW_PX / 2, shrank = at1 != null && at2 != null && at2[1] < at1[1] - GROW_PX / 2;
+        check("fixture: People left " + px(at0) + " down; a month grows its page (" + run(at0) + " px to scroll, then " + run(at1)
+                + "), the next shrinks it (" + run(at2) + ")", at0 != null && near(at0[0], SCROLLED, SCROLL_PX) && grew && shrank);
+        check("a month that grows the page keeps its place to the pixel (" + px(at0) + ", then " + px(at1) + ")",
+                grew && near(at1[0], at0[0], STILL_PX));
+        check("...and a month that shrinks it keeps its place too (" + px(at2) + ")", shrank && near(at2[0], at0[0], STILL_PX));
+        quietly(() -> b.monthWithHead(HEAD_PX));
+        double[] head1 = b.scroll();
+        quietly(() -> b.monthWithHead(0));
+        double[] head2 = b.scroll();
+        boolean narrowed = at2 != null && head1 != null && near(head1[2], at2[2] - HEAD_PX, 1), widened = head1 != null && head2 != null && near(head2[2], at2[2], 1);
+        check("fixture: a month makes the page's window " + (int) HEAD_PX + " px shorter (" + view(at2) + " px high, then " + view(head1)
+                + "), the next gives it back (" + view(head2) + ")", narrowed && widened);
+        check("a month that makes the page's window shorter keeps its place to the pixel (" + px(at2) + ", then " + px(head1) + ")",
+                narrowed && near(head1[0], at2[0], STILL_PX));
+        check("...and a month that gives it back keeps it too (" + px(head2) + ")", widened && near(head2[0], at2[0], STILL_PX));
+        b.scrollTo(SCROLLED + SCROLLED / 2);
+        double[] moved = b.scroll();
+        quietly(() -> b.month());
+        quietly(() -> b.month());
+        double[] later = b.scroll();
+        check("a scroll the player makes between months is theirs: " + px(moved) + ", " + px(later) + " two months on",
+                moved != null && later != null && near(moved[0], SCROLLED + SCROLLED / 2, SCROLL_PX) && near(later[0], moved[0], STILL_PX));
+        b.scrollTo(Double.MAX_VALUE);
+        double[] foot0 = b.scroll();
+        quietly(() -> b.monthGrowing(GROW_PX));
+        double[] foot1 = b.scroll();
+        check("a page at its foot stays at its foot as a month grows it (" + px(foot0) + " of " + run(foot0) + ", then " + px(foot1) + " of " + run(foot1) + ")",
+                foot0 != null && foot1 != null && near(foot0[0], foot0[1], STILL_PX) && foot1[1] > foot0[1] + STILL_PX && near(foot1[0], foot1[1], STILL_PX));
+        quietly(() -> b.monthGrowing(0));
+        b.scrollTo(0);
+        quietly(() -> b.monthGrowing(GROW_PX));
+        double[] top1 = b.scroll();
+        check("...and a page at its top stays at its top (" + px(top1) + ")", top1 != null && top1[0] < STILL_PX);
+        quietly(() -> b.monthGrowing(0));
+        b.open("ground", null, null);
+
         b.shut();
     }
+
+    /** A bench step whose own report is kept out of the check's. */
+    interface Step { void run() throws Exception; }
+
+    static void quietly(Step step) throws Exception {
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try {
+            step.run();
+        } finally {
+            System.setOut(real);
+        }
+    }
+
+    static String px(double[] at) { return at == null ? "none" : String.format("%.1f px", at[0]); }
+
+    static String run(double[] at) { return at == null ? "none" : String.format("%.1f", at[1]); }
+
+    static String view(double[] at) { return at == null ? "none" : String.format("%.1f", at[2]); }
 }

@@ -207,11 +207,11 @@ public final class FrameBench {
     /** Whether the clock runs. */
     public boolean clockRunning() throws Exception { return read(() -> ui.clockRunning); }
 
-    /** The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top and its run, {px, run}; null with none. */
+    /** The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top, its run and its window's height, {px, run, window}; null with none. */
     public double[] scroll() throws Exception {
         return read(() -> {
             ScrollPane sp = ui.frame.scroller();
-            return sp == null ? null : new double[] {Frame.scrollPx(sp), Frame.run(sp)};
+            return sp == null ? null : new double[] {Frame.scrollPx(sp), Frame.run(sp), sp.getViewportBounds().getHeight()};
         });
     }
 
@@ -501,6 +501,39 @@ public final class FrameBench {
 
     /** A month played and the page drawn again, as the clock does. */
     public void month() throws Exception { act(() -> { g.toggleNextMonth(); ui.redraw(); }); }
+
+    /** The page column's padding before the first monthGrowing(), or null before it. */
+    private javafx.geometry.Insets padded;
+
+    /**
+     * A month played and the page drawn again, the page's content made this many pixels taller at its foot in the same turn
+     * (0 takes the growth away): a page a month makes taller, then shorter, whatever the city did (FrameCheck 13, F3). The
+     * growth is the page column's foot padding, set before the redraw as the month's own changes are, so the draw's layout
+     * is the first to see it.
+     */
+    public void monthGrowing(double px) throws Exception {
+        act(() -> {
+            if (padded == null) padded = ui.rootMenu.getPadding();
+            ui.rootMenu.setPadding(new javafx.geometry.Insets(padded.getTop(), padded.getRight(), padded.getBottom() + Math.max(0, px), padded.getLeft()));
+            g.toggleNextMonth();
+            ui.redraw();
+        });
+    }
+
+    /**
+     * A month played and the page drawn again, the path line over the page this many pixels taller in the same turn (0 puts it
+     * back): a page whose window a month makes shorter, as a head above a scroller that gains a line does (FrameCheck 13, F3).
+     */
+    public void monthWithHead(double px) throws Exception {
+        act(() -> {
+            double h = Frame.PATH_HEIGHT + Math.max(0, px);
+            ui.frame.pathLine.setMinHeight(h);
+            ui.frame.pathLine.setPrefHeight(h);
+            ui.frame.pathLine.setMaxHeight(h);
+            g.toggleNextMonth();
+            ui.redraw();
+        });
+    }
 
     /** Replay's cinematic mode on or off (the chrome taken away). */
     public void cinematic(boolean on) throws Exception { act(() -> ui.replayCinematic(on)); }

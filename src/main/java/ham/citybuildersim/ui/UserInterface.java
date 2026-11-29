@@ -1221,18 +1221,23 @@ public class UserInterface extends Application {
        built as any other, and each redraw of it after that runs the same
        drawing code over the nodes it made last time (Kept), so what changes
        is set on the page on show and nothing is torn down. The scroll stays
-       where it was because the content was never replaced; the hold, the
-       settle and the clamp below are for the pages that are.
+       where it was because the content was never replaced, and since UX2 (F3)
+       to the pixel: every scroller on the page is held in pixels across the
+       draw (Kept.Places), not as the fraction its vvalue is. The hold, the
+       settle and the clamp below are for the pages that are replaced.
        ===================================================================== */
 
     /**
      * Draws a kept screen: its page code run as a Kept draw from the screen's pool - over last
      * time's nodes when the same screen is redrawn, afresh on arrival (the rail's own tab, pressed,
-     * arrives afresh: it goes to the top). The page reaches the window through setPage().
+     * arrives afresh: it goes to the top). The page reaches the window through setPage(). A kept
+     * draw puts every scroller on the page back at the pixel it stood at (Kept.Places, UX2's F3).
      */
     void keepMenu(String screen, Runnable again, Kept.Pool pool, Runnable page) {
         boolean kept = pool.holds() && screen.equals(currentScreen) && !railJump;
         if (!kept) pool.forget();
+        Kept.Places places = kept ? Kept.Places.of(menuScroller, rootMenu) : null;
+        if (!kept) Kept.Places.letGo();
         // A node on the page that had the focus loses it, as it did when the page was rebuilt under
         // it: a chip clicked keeps no focus ring, and the keys go where they went (the window's).
         // Kept (KP2): except a field the player is typing in - a kept field keeps its focus, and its
@@ -1253,6 +1258,7 @@ public class UserInterface extends Application {
         } finally {
             tearingDown = false;
         }
+        if (places != null) places.hold(scene);
     }
 
     /** The page's top nodes put in the menu column: left alone when they are already the ones there (a kept redraw). */

@@ -13,6 +13,7 @@ import javafx.event.EventHandler;
 import javafx.event.WeakEventHandler;
 import javafx.scene.control.ButtonBase;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.control.Tooltip;
@@ -909,5 +910,186 @@ public final class Kept {
         if (f.isFocused()) return;
         String want = text == null ? "" : text;
         if (!want.equals(f.getText())) f.setText(want);
+    }
+
+    /* ----- THE PLACE: every scroller on a kept page held in pixels across its draw (UX2, F3, 2026-11-29) ----- */
+
+    /** A scroller's vvalue within this fraction of its span of an end is at that end: the end it was set to, to the float. */
+    static final double AT_END = 1e-9;
+
+    /**
+     * The places of the scrollers on a page, taken in pixels before a kept draw and put back as the draw's new content is
+     * laid out.
+     *
+     * <p>WHY (UX2, 2026-11-29, F3). A kept draw left each scroller's vvalue alone, and a vvalue is a fraction of how far
+     * the page can travel. The ScrollPane's skin turns it back into pixels only when its content's height changes, and
+     * then only to the pixel grid's step; a month that made a page's window shorter (a head above it that gained a line),
+     * or grew a page left at its foot, kept the fraction, so the place moved by the fraction times the change.
+     * UiSteadyCheck's build rows saw it, 0.6 to 0.8 px a month on the gate box, and the frame's width spread it. Kept's
+     * rule is that the scroll never moves, so the place is held as a pixel here, once, for every scroller under the page:
+     * the offset before the draw, put back each time the layout gives the scroller a new content height or window, until
+     * the first frame after the draw is laid out, and clamped to the new run. A scroller at its very top or foot is put
+     * back there, so a list that follows its end still follows it.
+     *
+     * <p>THE LAYOUT IS THE PULSE'S. The place is put back from the layout the next frame does anyway (the scroller's own
+     * size listeners, then the scene's post-layout pulse), not from a layout forced inside the draw: applyCss() on the
+     * page restyles every node on it, every month.
+     *
+     * <p>WHAT IS NOT OURS. A scroller the draw moved itself (a tab's body sent to its top) is the draw's. One moved
+     * between the draw and that frame while its sizes stood still (the wheel, a key, a bar dragged, a jump a click
+     * queued) is the player's or the code's, and is left where they put it; so is one whose bar the player holds as the
+     * month lands. The skin's own move as the content's height changes is the only move the hold overrides.
+     */
+    static final class Places {
+        /** The hold waiting for its frame: one at a time, on the FX thread. */
+        private static Places pending;
+
+        private final List<Place> places = new ArrayList<>();
+        private final Runnable pulse = this::pulsed;
+        private Scene scene;
+        private boolean closed;
+
+        /** One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. */
+        private static final class Place {
+            final ScrollPane at;
+            final Node content;
+            final double value, px;
+            final int end;
+            double tall, window;
+            boolean theirs, putting;
+            javafx.beans.value.ChangeListener<Number> moved;
+            javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized;
+
+            Place(ScrollPane at, double value, double px, int end) {
+                this.at = at;
+                this.content = at.getContent();
+                this.value = value;
+                this.px = px;
+                this.end = end;
+                this.tall = content.getLayoutBounds().getHeight();
+                this.window = at.getViewportBounds().getHeight();
+            }
+        }
+
+        /** A hold still waiting for its frame let go: another draw is starting, and it takes the places afresh. */
+        static void letGo() {
+            if (pending != null) pending.close();
+        }
+
+        /** The places of a page's scroller and of every scroller under its column, as the last layout left them. */
+        static Places of(ScrollPane page, Node column) {
+            letGo();
+            Places p = new Places();
+            if (page != null) p.take(page);
+            if (column != null) p.walk(column);
+            return p;
+        }
+
+        /** How far a scroller can travel: its content's height over its window's (px). */
+        static double run(ScrollPane sp) {
+            double content = sp.getContent() == null ? 0 : sp.getContent().getLayoutBounds().getHeight();
+            return Math.max(0, content - sp.getViewportBounds().getHeight());
+        }
+
+        private void walk(Node n) {
+            if (n instanceof ScrollPane sp) take(sp);
+            if (n instanceof javafx.scene.Parent parent) for (Node c : parent.getChildrenUnmodifiable()) walk(c);
+        }
+
+        private void take(ScrollPane sp) {
+            if (sp.getScene() == null || sp.getContent() == null) return;
+            for (Place q : places) if (q.at == sp) return;
+            double run = run(sp), span = sp.getVmax() - sp.getVmin();
+            // A page that fits its window has no place to hold: its vvalue is left as it is (KeptCheck's hand-set value).
+            if (run <= 0 || span <= 0) return;
+            double v = sp.getVvalue();
+            int end = v <= sp.getVmin() + AT_END * span ? -1 : v >= sp.getVmax() - AT_END * span ? 1 : 0;
+            places.add(new Place(sp, v, (v - sp.getVmin()) / span * run, end));
+        }
+
+        /** The draw is done: each place still ours is put back as the layout measures what the draw made. */
+        void hold(Scene on) {
+            if (on == null || closed) return;
+            scene = on;
+            boolean any = false;
+            for (Place p : places) {
+                ScrollPane sp = p.at;
+                if (sp.getScene() != on || sp.getContent() != p.content || sp.getVvalue() != p.value || dragged(sp)) continue;
+                p.moved = (o, was, now) -> {
+                    if (!p.putting && !resized(p)) p.theirs = true;
+                };
+                p.sized = (o, was, now) -> put(p);
+                sp.vvalueProperty().addListener(p.moved);
+                sp.viewportBoundsProperty().addListener(p.sized);
+                p.content.layoutBoundsProperty().addListener(p.sized);
+                any = true;
+            }
+            if (!any) return;
+            pending = this;
+            on.addPostLayoutPulseListener(pulse);
+        }
+
+        /** Whether the scroller's content or window is another height than the place was last put against: a layout's move. */
+        private static boolean resized(Place p) {
+            return p.content.getLayoutBounds().getHeight() != p.tall || p.at.getViewportBounds().getHeight() != p.window;
+        }
+
+        /** One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. */
+        private static void put(Place p) {
+            ScrollPane sp = p.at;
+            if (p.theirs) return;
+            if (sp.getContent() != p.content) {
+                p.theirs = true;
+                return;
+            }
+            p.tall = p.content.getLayoutBounds().getHeight();
+            p.window = sp.getViewportBounds().getHeight();
+            double span = sp.getVmax() - sp.getVmin(), run = Math.max(0, p.tall - p.window);
+            if (span <= 0) return;
+            double to;
+            if (p.end < 0) to = sp.getVmin();
+            else if (p.end > 0) to = sp.getVmax();
+            else if (run <= 0) return;                          // the page fits its window now: nowhere to put it
+            else to = sp.getVmin() + Math.min(1, p.px / run) * span;
+            if (Math.abs(to - sp.getVvalue()) <= AT_END * span) return;
+            p.putting = true;
+            try {
+                sp.setVvalue(to);
+            } finally {
+                p.putting = false;
+            }
+        }
+
+        /** The first frame after the draw is laid out: every place still ours put back once more, and the hold let go. */
+        private void pulsed() {
+            if (closed) return;
+            for (Place p : places) if (p.moved != null) put(p);
+            close();
+        }
+
+        private void close() {
+            if (closed) return;
+            closed = true;
+            if (pending == this) pending = null;
+            for (Place p : places) {
+                if (p.moved == null) continue;
+                p.at.vvalueProperty().removeListener(p.moved);
+                p.at.viewportBoundsProperty().removeListener(p.sized);
+                p.content.layoutBoundsProperty().removeListener(p.sized);
+            }
+            // Not from inside the pulse's own walk of its listeners: the frame after.
+            Scene s = scene;
+            if (s != null) javafx.application.Platform.runLater(() -> s.removePostLayoutPulseListener(pulse));
+        }
+
+        /** Whether the player is dragging a scroller now: its own vertical bar held, or its content where it pans. */
+        private static boolean dragged(ScrollPane sp) {
+            if (sp.isPannable() && sp.isPressed()) return true;
+            for (Node c : sp.getChildrenUnmodifiable()) {
+                if (c instanceof javafx.scene.control.ScrollBar bar
+                        && bar.getOrientation() == javafx.geometry.Orientation.VERTICAL && bar.isPressed()) return true;
+            }
+            return false;
+        }
     }
 }
