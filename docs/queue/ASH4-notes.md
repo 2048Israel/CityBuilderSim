@@ -453,8 +453,95 @@ was never written.
   paid 96.5%. The buyback quotes 27.3723. On CBK3's main (merged at `a5bd4d878`) finding 5 was measured again: the
   owners held 82.8% and paid 96.1%, and the buyback still quotes 27.3723 (above).
 
-- **The ensemble on the merged tip: FAIL, hard 6 of 10, by one path of a fault of main's** (`docs/ensemble/ASH4.md`,
-  label ASH4e). It ran on the gate box at `a5bd4d878` (0.9.219 with CBK3), 80 of 80 runs: 7.9 min, then 26.3 min
+- **Main 0.9.221 (CBK2, then HG1), merged at `34e2988c7`.** No file is changed by both. HG1's Retail staffing reads
+  `HouseholdBalance.groceriesNeeded()`, the cells' baskets (`c.need`), not a cushion, `everyday` or take-home. CityNeeds
+  only reads the hunger getters, and nothing on the cushion paths reads `PriceIndex`. CBK2's default trace is main's.
+  On the merge, AshbourneCheck and SaveFileCheck pass, and every figure they print is the 0.9.219 merge's. So the
+  ensemble was first judged not to need running again. The dry run then showed ASH4's path meeting HG1's in five
+  harnesses (below). The orchestrator's call: the merged model is new, so it is run again (ASH4f, below).
+- **The dry run on 0.9.221 (`4408046e8`): 19 unnamed lines in five harnesses.** Each harness is green on main 0.9.221:
+  HG1's ship run on the box, and here. Each red is a fixture or a measure that ASH4's path met; none is a fault in
+  ASH4's model code. Each mend is green on the tip and on main's classes (the edited harness compiled alone against
+  them), and goes red under a mutation that breaks its law. The exit and "N FAILED" lines follow their assertions.
+  - **PassThroughCheck, "the imported cost sets the shelf ... (2 of 12)": ASH4's path, the fixture.**
+    - The pin was twice the saved city's goods' D$, which ASH4's played city leaves at 0.33 against 0.44. So the
+      imported basket at the mark-up sat under the opening price for nine months.
+    - The pin is now struck from the city's own basket: the imported basket at the mark-up costs DEAR (1.4) times the
+      opening price. A new fixture asserts the pin is a real price.
+    - 12 of 12 on both (the floor 1.24-1.36 times the opening price on the tip, 1.28-1.43 on main). Withdrawing the
+      cost-plus floor gives 0 of 12.
+  - **MonetaryCheck (c), contrary town 21: ASH4's path, the measure.**
+    - With the groceries at the shelf's floor its effect read -0.0401 points, against main's +0.0825. From month 61
+      the floor is the basket's cost in both runs, at the same import prices.
+    - The 40% run's closing basket held a different mix (more fruit, fish and meat, less grain and bread). So each
+      run's own basket moved by the mix alone: groceries -0.154 points, the fees +0.12.
+    - Both runs' floors are now struck on the lowest rate's opening basket, and a new fixture (`shelfRestruck`) asserts
+      that floor is the shops' own, exactly, at the window's open and close. The law is unchanged.
+    - Town 21 reads +0.1186 (main +0.1493). A floor the rate lifts turns all 16 towns red.
+  - **PriceLevelCheck, h.sharePrice and h.shareValue.Automotive "missing from the child at the factor": the harness's
+    own `prefix()`, met on ASH4's path.**
+    - The history cut at month 14 kept a list that held nothing then. Automotive lists at month 96 in the twin at
+      today's prices, and never in 120 months at the factor. So one child carried an empty series the other lacked.
+    - The cut now leaves out a list empty at the month, with a hand-made assertion of the cut.
+    - The redenomination drops nothing. `everyday` is scaled (`Household.redenominate`), and the twins agree on every
+      live series through month 25. They part at month 26 on the bank's deposits, by 2.3e-7 (main: month 22, rent).
+    - A HistorySave that records Automotive from the founding in one twin turns all five twins red.
+  - **CreditCrunchCheck 705 and 713: ASH4's path, the fixture.**
+    - On ASH4's path seed 13 is calm at m270 (policy 1.48%, insured 2.38%). There the fixture's 8% mortgage rate tested
+      a block at 7.2% real, so the lender passed only the till's block. Main's city stood at 19.94%, where 8% is a cut.
+    - The rate is now the played city's own where that is lower. A door with its capital test off turns both red.
+  - **CreditCrunchCheck 728: a real law, restated** ("the prior bank offer issues new shares in a listed bank at its
+    native traded price").
+    - Under ASH4's cushion seed 13's owners hold 27.20 to offer at m270, against main's 509.92. No household holds a
+      bank share (main: 22,212), and the bank's shares have never traded.
+    - A listing no saver at home trades is priced off its book. So the line now asserts the month's own offer price:
+      the traded quote once the shares have traded, else the book's. The old line stands beside it.
+    - `capitaliseBank()` pricing an untraded bank at the quote turns it red.
+  - **KeptCheck, "a run of orders the market lends for ...": ASH4's path, the fixture.**
+    - At m1409 the bank's equity is 6.33% of its weighted book, under the 8% minimum, so it bids nothing for the city's
+      paper. The households have 93,224 spare (105,087 under main's cushion on the same savings), against a raise of
+      915,916.
+    - The covered page holds the bank at its own capital target for its month, then releases it. On main there is
+      nothing to hold.
+    - Cap chips drawn on every card turn both covered-page lines red.
+  - **KeptCheck, "a PathChart is on a page of this city (0 pages)": the harness's own `paperLasting()`, met on ASH4's
+    path.**
+    - On ASH4's path section 60 sells none of PAPER's six pieces, and the city's own paper runs out. `paperLasting()`
+      puts on a bond issued that month. A line's page draws its PathChart only once the piece has two month-closes of
+      prices (FinancesScreen's line page, `DebtManager.recordTheBook()`).
+    - So the census found 0 pages: on the box's tip run at m2544, and here once the 925 mend moved the path.
+    - The census now plays the months that close the piece's price, at most `PRICED_CLOSES` (2), so the line it reads
+      is priced through the model. On main the city's own paper is priced, and nothing is played.
+    - 1 page on the tip and on main. A FinancesScreen that never draws the PathChart reads 0 pages, red.
+    - KeptCheck's other reds here are this laptop's or known, on the tip and on main alike: HT1-H's "every kind of
+      paper", the soft-only renderer's GC age, and one page-equals-new line (the TimeChart's on the tip, the kept
+      page's signature on main). The box's tip run had neither page line.
+  - **What it says about the model, not validated:** ASH4's market is thinner.
+    - On KeptCheck's city the bank is under its minimum at m1409, and no owner recapitalises it. On
+      CreditCrunchCheck's, the owners have 27.20 to offer where main's have 509.92.
+    - `capitaliseBank()` spends the households' offering means, which the cushion now keeps three months of outgoings
+      off. That is a lead on ASH4e's bank failures, and it was not traced.
+    - KeptCheck's box and laptop runs part at a model figure in section 44: the short-run cash, 1,950,790 against
+      1,950,704, in the same month. The display and the clock-timed autosaves (11 against 37) differ too. Each
+      machine repeats itself. Which difference carries into the model is not settled.
+- **The ensemble on the merged and mended model: PASS, hard 10 of 10** (`docs/ensemble/ASH4.md`, label ASH4f).
+  - It ran on the gate box at `ebca8552c` (0.9.221 with CBK2 and HG1; the harness mends do not touch the model), 80 of 80
+    runs in 32.3 min.
+  - It was scored here against HG1's `docs/ensemble/0.9.221.md`. 23 of 25 criteria pass.
+  - **M1** is 0 months and **F1** 0 of 16 in every policy: WM1's window finding is not met on this path.
+  - **Growth.** All 16 AUTO2 seeds reach 40,000 people, at a median month of 571 [490 to 962], against main's 580 [488
+    to 671]. Final populations, all passing T2:
+    - AUTO2 7.55M against 7.62M, ZERO_SLACK 5.33M against 5.24M, ZERO_HOT 15,599 against 18,944;
+    - SHOCK 197,031 against 203,784, HIGH 81,704 against 84,324.
+  - **Bank failures, cumulative (info):** AUTO2 55 against 55, ZERO_SLACK 53 against 46, ZERO_HOT 25 against 28, SHOCK 52
+    against 47, HIGH 49 against 45. On this model AUTO2's rise on ASH4e is not met; seed 0 was not traced. It stays an
+    unresolved risk.
+  - **One changed verdict, info:** AUTO2's A1 goes PASS to FAIL. Inflation from month 240 is 2.86% a year, with 10 of 16
+    seeds in band against the 12 asked (main 2.88%).
+  - None is placed: no null ran on 0.9.221. Neither the sign nor the size of any of these is validated by a real
+    measure.
+- **The ensemble on the model merged with 0.9.219: FAIL, hard 6 of 10, by one path of a fault of main's** (label
+  ASH4e). It ran on the gate box at `a5bd4d878` (0.9.219 with CBK3), 80 of 80 runs: 7.9 min, then 26.3 min
   after it yielded to HG1's dry run. It was scored here against `docs/ensemble/0.9.219.md`, and 19 of 26 criteria
   pass.
   - **M1** is 0 months of failed money audit in every policy.
@@ -495,11 +582,6 @@ was never written.
       failures were not traced, and no null placed them.
   - None is placed: no null ran on 0.9.219. Neither the sign nor the size of any of these is validated by a real
     measure.
-- **Main 0.9.221 (CBK2, then HG1), merged at `34e2988c7`: the ensemble is not run again.** No file is changed by
-  both. HG1's Retail staffing reads `HouseholdBalance.groceriesNeeded()`, the cells' baskets (`c.need`), not a
-  cushion, `everyday` or take-home. CityNeeds only reads the hunger getters, and nothing on the cushion paths reads
-  `PriceIndex`. CBK2's default trace is main's. On the merge, AshbourneCheck and SaveFileCheck pass, and every figure
-  they print is the 0.9.219 merge's.
 - **The ensemble on the spending fix: PASS, hard 10 of 10** (label ASH4d). It ran on the
   gate box at `e91b8dfe8`, 80 of 80 runs in 32.3 min, and was scored here against `docs/ensemble/0.9.218.md`.
   22 of 25 criteria pass.
@@ -555,7 +637,7 @@ was never written.
   - **Final populations elsewhere:** AUTO2 6.82M against 8.18M, ZERO_SLACK 4.82M against 5.26M, ZERO_HOT 7,058
     against 6,191, SHOCK 147,116 against 177,650. All pass T2.
   - **The first mend's ensemble** (`caed78d5e`, label ASH4, 31.9 min) also passed, 10 of 10 hard. Its growth loss is
-    in section 1. `docs/ensemble/ASH4.md` holds the merged tip's run (ASH4e), in place of all four.
+    in section 1. `docs/ensemble/ASH4.md` holds the run on the merged and mended model (ASH4f), in place of all five.
 
 ## 5. For Jerus
 
