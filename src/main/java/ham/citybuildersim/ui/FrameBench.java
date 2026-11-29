@@ -70,6 +70,8 @@ public final class FrameBench {
     public static double gutter() { return Frame.GUTTER; }
     public static double strip() { return Palette.HEADER; }
     public static double rail() { return Palette.RAIL; }
+    public static String servicesHome() { return ServicesScreen.SERVICE_HOME; }
+    public static List<String> governmentPages() { return List.of(GovernmentScreen.GOV_PAGES); }
 
     /* ----- readings ----- */
 
@@ -351,6 +353,8 @@ public final class FrameBench {
             switch (what) {
                 case "finances" -> ui.financesScreen.open(area, page, null);
                 case "services" -> ui.servicesScreen.open(area, page);
+                case "government" -> ui.governmentScreen.open(page, null);
+                case "people" -> { if ("Household money".equals(page)) ui.peopleScreen.showHouseholdMenu(); else ui.peopleScreen.showPopulationInfoMenu(); }
                 case "land-map" -> ui.openMapOn(null);
                 case "main-menu" -> ui.showMainMenu();
                 case "ground" -> ui.frame.showGround();

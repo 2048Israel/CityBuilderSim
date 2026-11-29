@@ -88,6 +88,17 @@ public class FrameCheck {
         System.exit(fails == 0 ? 0 : 1);
     }
 
+    /** A month played, its report to the console kept out of the check's. */
+    static void month(FrameBench b) throws Exception {
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        try {
+            b.month();
+        } finally {
+            System.setOut(real);
+        }
+    }
+
     static boolean near(double a, double b, double by) { return Math.abs(a - b) <= by; }
 
     static String box(double[] b) {
@@ -180,7 +191,7 @@ public class FrameCheck {
         check("the map under it is dimmed, the path line on top (" + box(path) + ") names the page " + b.pathWords(),
                 b.dimmed() && path != null && near(path[1], stripFoot, PX) && b.pathWords().contains("People"));
         check("the map stays on the ground under the page", b.canvasOnGround() != null);
-        b.month();
+        month(b);
         double[] after = b.sheetBox();
         check("a month keeps the page in the sheet where it was (" + box(after) + ")",
                 "wide".equals(b.mode()) && after != null && near(after[0], sheet[0], PX) && near(after[2], sheet[2], PX));
@@ -199,32 +210,61 @@ public class FrameCheck {
         b.rail("finances");
         b.close();
         check("...and so does the path line's close", same(b.view(), v1) && FrameBench.ground().equals(b.screen()));
-        b.month();
+        month(b);
         check("...and a month", same(b.view(), v1));
         b.zoomButton(1);
 
         out.println("--- 5. the path line ---");
         b.rail("finances");
-        b.open("finances", "The position", null);
-        double[] at = b.scroll();
-        boolean scrolls = at != null && at[1] > SCROLLED + 40;
-        check("fixture: The position's page scrolls at this window (" + (at == null ? "no scroller" : (int) at[1] + " px of run") + ")", scrolls);
-        if (scrolls) b.scrollTo(SCROLLED);
-        double placed = scrolls ? b.scroll()[0] : 0;
         b.open("finances", "The position", "Debt service");
         check("Finances > The position > Debt service is three crumbs " + b.crumbs(),
                 b.crumbs().equals(List.of("Finances", "The position", "Debt service")));
         check("...each drawn on the path line, with Back and close " + b.pathWords(),
                 b.pathWords().containsAll(List.of("Finances", "The position", "Debt service")) && b.pathWords().get(0).equals("·"));
         b.crumb("The position");
-        double[] back = b.scroll();
         check("the middle crumb lands on its level " + b.crumbs(), b.crumbs().equals(List.of("Finances", "The position")));
-        check("...with the page where it was left there (" + (int) placed + " px; now " + (back == null ? "none" : (int) back[0]) + ")",
-                scrolls && back != null && near(back[0], placed, SCROLL_PX));
         b.pathButton(null);
         check("Back steps up a level " + b.crumbs(), b.crumbs().equals(List.of("Finances")) && "showFinanceMenu".equals(b.screen()));
         b.pathButton(null);
         check("...and at the top closes onto the map (" + b.screen() + ")", FrameBench.ground().equals(b.screen()));
+
+        // The scroll under a crumb, on the first level with a page below it that scrolls at this window: its rail key; the
+        // bench's opener, area and page for the level (no opener: the rail's own landing); the same for the page below it; and
+        // the level's crumb.
+        String gov0 = FrameBench.governmentPages().get(0), gov1 = FrameBench.governmentPages().get(1);
+        String[][] levels = {
+                {"population", null, null, null, "people", null, "Household money", "People"},
+                {"finances", "finances", null, null, "finances", "The position", null, "Finances"},
+                {"services", "services", "Health", FrameBench.servicesHome(), "services", "Health", "Books", "Health"},
+                {"government", "government", null, gov0, "government", null, gov1, "Government"},
+                {"finances", "finances", "The position", null, "finances", "The position", "Debt service", "The position"},
+        };
+        String[] level = null;
+        double placed = 0;
+        StringBuilder runs = new StringBuilder();
+        for (String[] l : levels) {
+            b.rail(l[0]);
+            if (l[1] != null) b.open(l[1], l[2], l[3]);
+            double[] at = b.scroll();
+            runs.append(l[7]).append(' ').append(at == null ? "none" : String.valueOf((int) at[1])).append(" px; ");
+            if (at != null && at[1] > SCROLLED + 40) {
+                b.scrollTo(SCROLLED);
+                placed = b.scroll()[0];
+                level = l;
+                break;
+            }
+            b.open("ground", null, null);
+        }
+        check("fixture: a level's page scrolls at this window (" + runs.toString().trim() + ")", level != null);
+        if (level != null) {
+            b.open(level[4], level[5], level[6]);
+            List<String> deeper = b.crumbs();
+            b.crumb(level[7]);
+            double[] back = b.scroll();
+            check("from " + deeper + " the crumb " + level[7] + " brings its page back where it was left (" + (int) placed + " px; now "
+                    + (back == null ? "none" : (int) back[0]) + ")", back != null && near(back[0], placed, SCROLL_PX));
+            b.open("ground", null, null);
+        }
 
         out.println("--- 6. esc ---");
         b.rail("government");
