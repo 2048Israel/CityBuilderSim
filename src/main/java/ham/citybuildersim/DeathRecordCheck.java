@@ -302,7 +302,16 @@ public class DeathRecordCheck {
         assertTrue("...and in any month of the year after it", mostAfter <= 1);
         check("every person is in a household, the orphan section or outside the families, each month", gap, 0, 1e-6);
 
-        /* ...and in a month the kept households are short of adults: the newcomers are placed before them. */
+        /*
+         * ...AND IN A MONTH THE KEPT HOUSEHOLDS ARE SHORT OF ADULTS (REV-OX2): the newcomers are placed before them, whole; the
+         * households of adults alone keep every adult the families with children left them, up to what they need, none let go so
+         * that another household can form; and every band is still somewhere. A job lost sends people into other households (SIPP) and
+         * arrivals join the households already there (the Census): nothing dissolves a household in proportion (OX2's notes,
+         * "Reality"). So both months run out of adults, every adult in a household or at home, and the children still waiting when
+         * they do are the orphans. What is left then differs: the newcomers' households, formed first in the builder's order, take
+         * adults and children in its proportions, and the kept households after them run out of adults with more children over.
+         * The effect is asserted as there and under the children who came, not held under one (1.14 on the model restated here).
+         */
         PopulationCohorts arrive = sectionFourCity(), stay = sectionFourCity();
         FamilyModel laidOff = settled(arrive, jobs, 0), alone = settled(stay, jobs, 0);
         double outOfWork = arrive.get(AgeBand.ADULT) / 5;
@@ -310,14 +319,24 @@ public class DeathRecordCheck {
         laidOff.rebuild(arrive, jobs, 0, outOfWork);
         alone.rebuild(stay, jobs, 0, outOfWork);
         double excess = laidOff.getOrphansTotal() - alone.getOrphansTotal();
-        System.out.printf("   a layoff of %.0f with %.2f children arriving: %.2f of them placed with their adults; orphans %.2f against %.2f, the same layoff with none%n",
-                outOfWork, laidOff.getLastArrivedChildren(), laidOff.getLastArrivedChildrenHome(), laidOff.getOrphansTotal(), alone.getOrphansTotal());
+        double aloneShort = Math.max(Math.abs(laidOff.getLastAloneAdultsKept() - Math.min(laidOff.getLastAloneAdultsNeeded(), laidOff.getLastAloneAdultsLeft())),
+                Math.abs(alone.getLastAloneAdultsKept() - Math.min(alone.getLastAloneAdultsNeeded(), alone.getLastAloneAdultsLeft())));
+        double adultsOver = Math.max(laidOff.getUnhousedAdults(), alone.getUnhousedAdults());
+        System.out.printf("   a layoff of %.0f with %.2f children arriving: %.2f of them placed with their adults; the households of adults alone kept"
+                        + " %.2f adults of the %.2f the families left them (%.2f needed); adults left over %.6f; orphans %.2f against %.2f, the same"
+                        + " layoff with none%n",
+                outOfWork, laidOff.getLastArrivedChildren(), laidOff.getLastArrivedChildrenHome(), laidOff.getLastAloneAdultsKept(),
+                laidOff.getLastAloneAdultsLeft(), laidOff.getLastAloneAdultsNeeded(), adultsOver, laidOff.getOrphansTotal(), alone.getOrphansTotal());
         assertTrue("fixture: the layoff left the kept households short of adults", laidOff.getLastNoLongerFit() > 0 && alone.getLastNoLongerFit() > 0);
         assertTrue("...and children arrived in it", laidOff.getLastArrivedChildren() > 0);
+        assertTrue("...and the households of adults alone were among those short", laidOff.getLastAloneAdultsLeft() < laidOff.getLastAloneAdultsNeeded());
         check("the month a layoff lands, every child who arrived is placed with the adults who came", laidOff.getLastArrivedChildrenHome(),
                 laidOff.getLastArrivedChildren(), 1e-9);
-        assertTrue("...and the arrivals add at most one orphan against the same layoff without them", excess <= 1);
-        check("...and every person is still somewhere", Math.max(peopleGap(laidOff, arrive), peopleGap(alone, stay)), 0, 1e-6);
+        check("...the households of adults alone keep every adult the families left them, up to what they need", aloneShort, 0, 1e-9);
+        check("...so no adult is left over in either month while a child waits: each is in a household or outside the families", adultsOver, 0, 1e-6);
+        assertTrue("...and the children waiting when the adults ran out are more with the arrivals, fewer than the children who came",
+                excess > 0 && excess < laidOff.getLastArrivedChildren());
+        check("...and every person is still somewhere, band by band", Math.max(peopleGap(laidOff, arrive), peopleGap(alone, stay)), 0, 1e-6);
     }
 
     /*
@@ -360,6 +379,73 @@ public class DeathRecordCheck {
         assertTrue("...so the layoff took the families' adults faster than their children", adultsFell > childrenFell);
         assertTrue("the layoff adds at most one orphan against its twin in any month of it", most <= 1);
         check("...and every person is still somewhere", gap, 0, 1e-6);
+    }
+
+    /*
+     * 7. THE LATER STARTS: THE CLOSED TOWN'S ORPHANS STAY WITH ITS TWIN'S (OX2, REV-OX2, 2026-11-29). Section 3's pair closed at later
+     * months, the town grown. The orphan section is about one orphan now and moves in steps of about one in a month in both towns, the
+     * layoff shifting its phase by about a month, so a same-month excess near one is a phase and no law at every start. The law is the
+     * mean: over the two years the closed town's orphans stay with its twin's, above or below, as a closing neither fills the section nor
+     * empties it. One town is played to each start, saved, and loaded twice, so each pair is one city to the month; the premises are
+     * section 3's, the mill closed and nothing else. A share-alike cap on the couples (REV-OX2's P1) parted them: on 0.9.224's town the
+     * closed town's means stood 0.26 to 0.40 above its twin's from start 68, on 0.9.226's 0.27 below at start 68 (OX2's notes).
+     */
+    static final int[] LATER_STARTS = { 44, 56, 68, 76, 84 };
+    /**
+     * How far apart the closed town's mean orphans over two years and its twin's may stand, from any later start: a month's phase on a step
+     * of one orphan moves a two-year mean by 1/24, and this is three and a half of them (OX2's notes: 0.111 at most, the cap 0.27).
+     */
+    static final double MEANS_APART = 0.15;
+    /** The scratch slot the later starts' town is saved into and loaded from twice. */
+    static final int LATER_SLOT = 7;
+
+    static void laterStarts(java.nio.file.Path root) throws java.io.IOException {
+        System.out.println("\n--- the later starts: the closed town's orphans stay with its twin's ---");
+        Game base = town(root, "later-data", "later-no-legacy", LATER_STARTS[0]);
+        double widest = -1;
+        int widestAt = 0;
+        boolean everyClosingLaidOff = true;
+        StringBuilder trace = new StringBuilder("   mean orphans over the two years, the closed town / its twin (most out of work at home over the twin), by start:");
+        for (int start : LATER_STARTS) {
+            quietly(() -> base.simulateMonths(start - base.getMonth()));
+            Game closed = copyOf(base, root, "later-closed-" + start), open = copyOf(base, root, "later-open-" + start);
+            double[] sums = new double[2], mostAtHome = { 0 };
+            quietly(() -> {
+                BuildingsTemplate mill = closed.getBuildingManager().getTemplateByName("Industrial Bakery");
+                closed.getBuildingManager().retire(mill, closed.getBuildingManager().getQuantity(mill.getId()));
+                for (int m = 0; m < 24; m++) {
+                    closed.simulateMonths(1);
+                    open.simulateMonths(1);
+                    sums[0] += closed.getFamilies().getOrphansTotal();
+                    sums[1] += open.getFamilies().getOrphansTotal();
+                    mostAtHome[0] = Math.max(mostAtHome[0], closed.getFamilies().getAtHomeAdults() - open.getFamilies().getAtHomeAdults());
+                }
+            });
+            double apart = (sums[0] - sums[1]) / 24;
+            if (Math.abs(apart) > widest) { widest = Math.abs(apart); widestAt = start; }
+            if (mostAtHome[0] <= 0) everyClosingLaidOff = false;
+            trace.append(String.format(" m%d %.2f/%.2f (%.0f)", start, sums[0] / 24, sums[1] / 24, mostAtHome[0]));
+        }
+        System.out.println(trace);
+        System.out.printf("   the closed town's mean and its twin's stand %.3f apart at most (start %d), against %.2f%n", widest, widestAt, MEANS_APART);
+        assertTrue("fixture: every closing put adults out of work: more at home than the twin in some month", everyClosingLaidOff);
+        assertTrue("from every later start, the closed town's mean orphans over two years stay with its twin's", widest <= MEANS_APART);
+    }
+
+    /** The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. */
+    static Game copyOf(Game g, java.nio.file.Path root, String name) throws java.io.IOException {
+        quietly(() -> g.saveGame(LATER_SLOT));
+        GameFiles files = new GameFiles(root.resolve(name + "-data"), root.resolve(name + "-no-legacy"));
+        java.nio.file.Path from = g.getGameFiles().savesDirectory(), to = files.savesDirectory();
+        java.nio.file.Files.createDirectories(to);
+        try (java.util.stream.Stream<java.nio.file.Path> list = java.nio.file.Files.list(from)) {
+            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) list::iterator) {
+                if (java.nio.file.Files.isRegularFile(p)) java.nio.file.Files.copy(p, to.resolve(p.getFileName()));
+            }
+        }
+        Game t = new Game(files);
+        quietly(() -> t.loadGameSave(LATER_SLOT));
+        return t;
     }
 
     public static void main(String[] args) throws Exception {
@@ -576,6 +662,7 @@ public class DeathRecordCheck {
         nobodyComesHome();
         arrivalsComeAsFamilies();
         familiesKeptFirst();
+        laterStarts(root);
 
         System.out.println();
         System.out.println(fails == 0 ? "The dead are counted." : fails + " FAILED");

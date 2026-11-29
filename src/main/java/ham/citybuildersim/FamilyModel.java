@@ -657,6 +657,7 @@ public class FamilyModel implements HouseholdBalance.Census {
         lastKept = 0; lastReformed = 0; lastNoLongerFit = 0; lastNew = 0;
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
         lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
+        lastAloneDue = 0; lastAloneKept = 0; lastAloneAdultsNeeded = 0; lastAloneAdultsLeft = 0; lastAloneAdultsKept = 0; lastChildrenLetGo = 0;
 
         if (adults <= 0 && seniors <= 0 && elders <= 0) {
             orphans[AgeBand.BABY.ordinal()]  = Math.max(0, babies);
@@ -906,49 +907,64 @@ public class FamilyModel implements HouseholdBalance.Census {
          * other children over (OX2's notes: 32 of section 4's 6-12s in one
          * month). A month short of nobody keeps every shape whole either way.
          *
-         * ...AND THE HOUSEHOLDS OF ADULTS ALONE TAKE NO MORE THAN THEIR SHARE:
-         * at most the adults' fit over every kept household, the shortfall
-         * shared alike. A family short of a child (the baby the young kept,
-         * a teen turned eighteen) lets its adults go with its other children,
-         * and they stay in the pool with them for the builder; taken by the
-         * couples, they left those children over (OX2's notes: a layoff month
-         * with arrivals, 1.07 of section 5's 6-12s).
+         * ...AND THE HOUSEHOLDS OF ADULTS ALONE ARE KEPT WHILE THEY STILL FIT:
+         * from what the families leave, each shrunk only by its own bands'
+         * shortfall. A household that still has its people is not let go so
+         * that another can form: a job lost sends people into other
+         * households (SIPP), and arrivals join existing households as
+         * partners, roommates and whole subfamilies (the Census), so nothing
+         * dissolves them in proportion (OX2's notes, "Reality"). A month
+         * short of adults runs out of them: every adult is in a household or
+         * outside the families, and the children still waiting when they ran
+         * out are the orphans. The arrivals placed first change what is left
+         * for the builder, so a layoff month with arrivals leaves more of them
+         * than the same layoff without (1.14 in DeathRecordCheck's section 5,
+         * asserted there as an effect, not held under one). OX2 shipped no
+         * share-alike cap on the couples: it held that section to 0.67 but
+         * parted the later starts from their twins, section 7 (OX2's notes,
+         * REV-OX2).
          */
         int adult = AgeBand.ADULT.ordinal();
-        double adultsNeeded = 0;
-        for (FamilyStructure shape : order) {
-            double count = 0;
-            for (double v : kept[shape.ordinal()]) count += v;
-            adultsNeeded += count * shape.membersOf(AgeBand.ADULT);
-        }
-        double sharedAlike = adultsNeeded > remaining[adult] && adultsNeeded > 0 ? Math.max(0, remaining[adult]) / adultsNeeded : 1;
         double keptAfter = 0;
         for (boolean withChildren : childrenFirst ? new boolean[] { true, false } : new boolean[] { true }) {
             double[] need = new double[remaining.length];
+            double due = 0;
             for (FamilyStructure shape : order) {
                 if (childrenFirst && (shape.dependants() > 0) != withChildren) continue;
                 double count = 0;
                 for (double v : kept[shape.ordinal()]) count += v;
+                due += count;
                 for (int b = 0; b < remaining.length; b++) need[b] += count * shape.membersOf(AgeBand.values()[b]);
             }
             double[] fits = new double[remaining.length];
             for (int b = 0; b < remaining.length; b++) {
                 fits[b] = need[b] > remaining[b] && need[b] > 0 ? Math.max(0, remaining[b]) / need[b] : 1;
             }
-            if (childrenFirst && !withChildren) fits[adult] = Math.min(fits[adult], sharedAlike);
+            if (childrenFirst && !withChildren) {
+                lastAloneDue += due;
+                lastAloneAdultsNeeded += need[adult];
+                lastAloneAdultsLeft += Math.max(0, remaining[adult]);
+            }
             for (FamilyStructure shape : order) {
                 if (childrenFirst && (shape.dependants() > 0) != withChildren) continue;
                 double f = 1;
                 for (int b = 0; b < remaining.length; b++) {
                     if (shape.membersOf(AgeBand.values()[b]) > 0) f = Math.min(f, fits[b]);
                 }
-                double count = 0;
+                double count = 0, wanted = 0;
                 for (PayTier tier : PayTier.values()) {
                     double v = kept[shape.ordinal()][tier.ordinal()] * f;
                     m[shape.ordinal()][tier.ordinal()] += v;
                     count += v;
+                    wanted += kept[shape.ordinal()][tier.ordinal()];
                 }
                 keptAfter += count;
+                if (childrenFirst && !withChildren) {
+                    lastAloneKept += count;
+                    lastAloneAdultsKept += count * shape.membersOf(AgeBand.ADULT);
+                }
+                if (childrenFirst && withChildren) lastChildrenLetGo += (wanted - count) * (shape.membersOf(AgeBand.BABY)
+                        + shape.membersOf(AgeBand.CHILD) + shape.membersOf(AgeBand.TEEN));
                 for (int b = 0; b < remaining.length; b++) {
                     remaining[b] -= count * shape.membersOf(AgeBand.values()[b]);
                 }
@@ -1173,6 +1189,7 @@ public class FamilyModel implements HouseholdBalance.Census {
        ======================================================================= */
 
     private double lastArrivedAdults, lastArrivedChildren, lastArrivedChildrenHome;
+    private double lastAloneDue, lastAloneKept, lastAloneAdultsNeeded, lastAloneAdultsLeft, lastAloneAdultsKept, lastChildrenLetGo;
 
     /** The arrivals' adults in the families this month: the families' adults at the month's net arrivals' share of the city, when it rose. */
     public double getLastArrivedAdults() { return lastArrivedAdults; }
@@ -1180,6 +1197,17 @@ public class FamilyModel implements HouseholdBalance.Census {
     public double getLastArrivedChildren() { return lastArrivedChildren; }
     /** ...of whom this many were placed in a household with them: all, while their adults last. */
     public double getLastArrivedChildrenHome() { return lastArrivedChildrenHome; }
+    /** The established's households of adults alone due to be kept this month (last month's less those that re-form), with the memory on (OX2, keepFormed()). */
+    public double getLastAloneDue() { return lastAloneDue; }
+    /** ...of which this many were kept: all of them while the adults the families left are enough. */
+    public double getLastAloneKept() { return lastAloneKept; }
+    /** The adults those households need, and the adults the families with children left for them. */
+    public double getLastAloneAdultsNeeded() { return lastAloneAdultsNeeded; }
+    public double getLastAloneAdultsLeft() { return lastAloneAdultsLeft; }
+    /** ...and the adults in the households of adults alone kept: every adult left them, up to what they need. */
+    public double getLastAloneAdultsKept() { return lastAloneAdultsKept; }
+    /** The children of the established's families with children that could not be kept whole this month: the families short of a child let the others go. */
+    public double getLastChildrenLetGo() { return lastChildrenLetGo; }
 
     /** Places the month's arrivals in the families with their children, before the kept households; returns the arrivals' adults. See the banner above. */
     private double arrive(PopulationCohorts cohorts, FamilyStructure[][] orders, double[] tierShare, double[][] rem,
@@ -2733,6 +2761,7 @@ public class FamilyModel implements HouseholdBalance.Census {
         lastKept = 0; lastReformed = 0; lastNoLongerFit = 0; lastNew = 0;
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
         lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
+        lastAloneDue = 0; lastAloneKept = 0; lastAloneAdultsNeeded = 0; lastAloneAdultsLeft = 0; lastAloneAdultsKept = 0; lastChildrenLetGo = 0;
         if (saved.length >= base + 3 + outside) {
             outsideAdults = saved[i++];
             for (int b = 0; b < bandNames.length; b++) {
@@ -2895,5 +2924,6 @@ public class FamilyModel implements HouseholdBalance.Census {
         lastKept = 0; lastReformed = 0; lastNoLongerFit = 0; lastNew = 0;
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
         lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
+        lastAloneDue = 0; lastAloneKept = 0; lastAloneAdultsNeeded = 0; lastAloneAdultsLeft = 0; lastAloneAdultsKept = 0; lastChildrenLetGo = 0;
     }
 }
