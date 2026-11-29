@@ -168,7 +168,13 @@ leans the call dear, unmeasured here, but at a real bank's volatility the price 
   green after. OrderDoorCheck: main's known red (gate.txt). CreditCrunchCheck: see the known-reds row.
 - `RateRuleCheck`: green, every section; its section 4 mix hand-over red with the mend removed (the dial at
   6.75% where it stood at 5.00%).
-- CentralBankCheck, run directly: see below.
+- `CentralBankCheck`, run directly (about 75 minutes): 4 red on the first run, sections 7 and 21 asserting the
+  dial equal to the rule's rate whole; restated (above); the second run was stopped in ASH3's slice's java.exe
+  sweep (20:10-20:38, the orchestrator's mail) and is not a result; the third, all checks passed (section 21: 12
+  of 12 months under the target at Standard's rate, 468 of 468 over it cheaper, the dial the rule's month in 480
+  of 480).
+- After the mix's mend (the save writes no shadow while the rule does not hold the dial): `SaveFileCheck` and
+  `ReloadCheck` again, green.
 
 ### CreditCrunchCheck: the played city moved
 
