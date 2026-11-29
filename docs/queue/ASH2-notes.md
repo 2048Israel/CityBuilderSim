@@ -237,7 +237,7 @@ measured again on that curve.
   `CurrencyCheck`, `BuybackCheck`, `CentralBankPaceCheck` green, one at a time. Shown red by mutation, one run:
   the load's conditional back (2, the warm load), `currencyTermInDial()` at 0 (5 in `RateRuleCheck`, 2 in
   `CurrencyRegimeCheck`), the shadow out of the caches' keys (5). `CentralBankCheck` again, directly:
-  {CBC4}.
+  all checks passed (section 21: 30 of 30 months under the target at Standard's rate, 450 of 450 over it cheaper, the dial the rule's month in 480 of 480).
 
 ### CreditCrunchCheck: the played city moved
 
