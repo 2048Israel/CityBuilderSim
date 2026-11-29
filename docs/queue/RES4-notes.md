@@ -351,7 +351,7 @@ This batch does not edit the manual; these are notes for whoever next edits it.
      hold one more right than its bays. `validate()` now refuses included rights above supply before the clamp
      (Parking.java:702), as HousingRecipe refuses them in a recipe. ParkingCheck 9 causes it: red (1 FAIL)
      without the guard, green with it.
-6. **The ensemble** ran after the mends: the verdict is below.
+6. **The ensemble** ran after the mends, on the box at 643e01499: PASS, hard 10 of 10 (below).
 
 Also from the second slice: ScaleCheck's copy did not scale the parking state, so its K-fold city parked one
 city's leases. It now scales it (ScaleCheck.java:1841, the receipts re-summed from the scaled bills), and
@@ -387,6 +387,38 @@ The named harnesses ran on the laptop, one at a time, with `./batch-check.sh <na
 
 ## The ensemble (REV-RES4 6)
 
-ENSEMBLE-PENDING: it runs on the gate box at 643e01499 against docs/ensemble/0.9.224.md, behind ASH2's dry run. The second look's
-mend (a restore guard alone; no played state reaches it) moves no trace, so the run at 643e01499 stands for the
-final model.
+**PASS: hard criteria 10 of 10** (label RES4, the box at 643e01499, 80 of 80 runs, scored against
+docs/ensemble/0.9.224.md; the baseline is docs/ensemble/RES4.md).
+
+- **M1 (the money audit)** held in every policy: 0 months failed.
+- **F1 (findings)** was 0 of 16 in AUTO2, ZERO_SLACK, SHOCK and HIGH. ZERO_HOT had 1 of 16, the same window
+  finding as the baseline ("the window lent beyond eligible collateral after haircuts"). That is at the
+  baseline's 1, so it is now PASS where the baseline scored FAIL.
+- The second look's mend is a restore guard no played state reaches, so this run stands for the final model.
+
+Four info verdicts changed. They are the notes' to report, not a ship stop:
+
+| policy | criterion | RES4 | 0.9.224 |
+|---|---|---|---|
+| AUTO2 | A1, inflation m240-end | 2.99% [2.22 to 3.34], 9/16 in band | 2.91% [2.31 to 3.36], 12/16 in band |
+| AUTO2 | A3, deflation spell; final/peak population | 0 [0 to 13]; 98.89% | 0 [0 to 4]; 99.92% |
+| ZERO_HOT | H2, inflation m342-402 against the twin | +1.19% [-8.19 to 4.63], 13/16 below | +0.71% [-5.45 to 3.36] |
+| SHOCK | T2, final population | 245,108 [58,095 to 775,621] | 340,984 [79,516 to 486,029] |
+
+**Final population (T2) across the policies:**
+
+- AUTO2: 7,360,622, down 6.6%.
+- ZERO_SLACK: up 6.6%.
+- ZERO_HOT: unchanged.
+- HIGH: 114,255, down 21%, still a pass.
+- SHOCK: down 28%.
+
+**The two stressed policies are noisy from version to version.** SHOCK's median was 177,650, 197,311, 203,784,
+159,928, 224,030 and 340,984 over the six baselines 0.9.218-0.9.224 (there is none for 0.9.220). HIGH's ran from
+74,812 to 143,856 over the same six. 0.9.224 was the high point of both. RES4's medians sit between 0.9.224's and
+the earlier five's, above every one of those five. This run cannot tell parking's part from that spread.
+
+**What the mechanism would do:** a leasing household's parking bill is under 0.1% of its take-home in the
+measured city, and about 1% at 0.6 cars a household (docs/queue/RES4-parking.md). That would act in the AUTO2
+direction, a few percent fewer people, and no more.
+
