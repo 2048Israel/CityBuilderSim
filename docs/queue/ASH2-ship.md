@@ -11,5 +11,6 @@ knows (Broadbent, Bank of England, 2022): on autopilot the curve expects the rul
 the old six-month drift. The shadow is saved; an old save starts it at the dial (no format bump). A band's mix adds
 today's currency term at once and whole. Finding 4's 302 bp call was the rule's own volatility, 4.7 points a year; the
 smoothed path's 0.91 prices it at 75 bp. RateRuleCheck proves it; CurrencyRegimeCheck, CurveCheck and others restated.
+The bank fails about twice as often on the way down: it books a premium paid for city paper at once (main's; BPM1 mends).
 ## known-reds
 CreditCrunchCheck | the door trimmed the order for the bank's capital, what equity did not cover, and built what the till buys | HT1-H | 2026-11-29 | Section 4's city is played to m270, and under ASH2's smoothed rule on the core the m270 city is another (policy 5.25%, the played insured rate 6.06%, inflation 5.35%; ASH4's calm city on main: 1.48% and 2.38%): at 6.06% the lender's test passes 2 of the 6 blocks, and the door trims to them and names the lender's test ("the lender's test passes 2"), not the bank's capital, though the bank is short of capital for the whole order's mortgage; every other line of the section passes but main's own HT1-H fixture line

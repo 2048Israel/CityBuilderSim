@@ -286,7 +286,8 @@ passed (one vacuous, one retired).
   collateral the break left; month 131's settle cuts the window to the cap, $9,264.78, exactly. Nothing was lent past
   the cap when it was struck. ASH2's diff touches none of Bank, CentralBank, ForeignAccounts or the window's check in
   LongPlaytest (its LongPlaytest change is the advice and the printout, on the core). Main's own seed 3 does not reach
-  it (0.9.223's F1 is 0 of 16).
+  it (0.9.223's F1 is 0 of 16). **It passes by name** (the orchestrator, 2026-11-29: WM1 queued, the same case as
+  ASH4e's, and no window code in the diff).
 - **The two calls taken on the first run, design consequences** (the orchestrator, 2026-11-29):
   - **AUTO2 A1**, inflation from month 240: a rule on the core lets the headline drift, as real central banks that
     target core accept headline swings from food and energy. On this run: 3.08% [2.26% to 4.62%] against 2.86%, 7 of
@@ -296,7 +297,7 @@ passed (one vacuous, one retired).
   - **HIGH T2**, the final population: the young city's dial is never at the floor, so the young city grows slower,
     and the 15% dial costs no more against its twin. On this run: 69,888 against 75% of 94,412 (74.0%); HIGH over its
     twin is 78.89%, against the baseline's own 74.33%.
-- **Two flips more, of the same two classes:**
+- **Two flips more, of the same two classes, accepted with them** (the orchestrator, 2026-11-29):
   - **SHOCK K2**, inflation in months 720-840: 3.09% [1.66% to 8.48%] against the ≤ 3.00% asked (2.91% on main); its
     excess over its twin, 0.11%, passes. This is A1's class: the headline over 3% in the young city.
   - **SHOCK T2**, the final population: 155,536 against 75% of 224,030 (69.4%). SHOCK over its twin is 95.91%
@@ -395,10 +396,10 @@ and +32 later.
 
   Main's failures are that kind; the extra ones have no counterpart.
 - **So it is a defect, and main's.** The floor is inherited (BD1 and BK2 left it, "as on main"), and its mend is
-  queued: BPM1, carry and amortize the bank's purchased bond premiums. BPM1's brief names the auction's path and not
-  the desk's (`Bank.takePaperOntoTheBook()`, under `buyPaperFromHouseholds()`, `buyPaperFromFirms()` and
-  `buyPaperFromWorld()`), which carried seed 4's -80.6M; the orchestrator is told. It is not mended here: BPM1 is not
-  this batch's.
+  queued: BPM1, carry and amortize the bank's purchased bond premiums, which stands right after ASH2 and ASH3. Its
+  brief named the auction's path, and since 52cbaedda the desk's too (`Bank.takePaperOntoTheBook()`, under
+  `buyPaperFromHouseholds()`, `buyPaperFromFirms()` and `buyPaperFromWorld()`), which carried seed 4's -80.6M. It is
+  not mended here: BPM1 is not this batch's. The ship file names it as the mend.
 
 ## For the manual
 
