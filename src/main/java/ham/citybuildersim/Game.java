@@ -5342,8 +5342,7 @@ public class Game {
             // Its own share (0.7.1) of what it has paid for: a line reopened
             // keeps its older part here and leaves the reopening out until the
             // settle (Debt.bankPrincipalPaid(), bankBook()).
-            cityWeighted += paper.bankPrincipalPaid()
-                    * Bank.RISK_CITY * Bank.maturityWeight(paper.getRemainingMonths());
+            cityWeighted += Bank.cityPaperWeight(paper.bankPrincipalPaid(), paper.getRemainingMonths());
         }
         bank.setWeightedBook(businessWeighted, cityWeighted,
                 householdBalance.bookOwed() * Bank.RISK_HOUSEHOLD);
@@ -19773,8 +19772,87 @@ public class Game {
         // What ran off past its dial at this month's press (CBK2), read once: the pace a player set counts it.
         double ranOff = centralBankRanOff;
         centralBankRanOff = 0;
+        HoldingsPlan plan = holdingsPlan(ranOff);
+        // Nothing to aim at and nothing held, or a move too small to make: no move, as it always read.
+        if (plan.isEmpty()) return;
+        double move = plan.move(), face = plan.face();
+        if (face > 0) {
+            double unearned = 0;
+            for (int i = 0; i < plan.pieces().size(); i++) {
+                Debt d = plan.pieces().get(i);
+                unearned += move > 0 ? d.pass(Debt.Holder.BANK, Debt.Holder.CENTRAL_BANK, plan.faceOf()[i])
+                        : d.pass(Debt.Holder.CENTRAL_BANK, Debt.Holder.BANK, plan.faceOf()[i]);
+            }
+            if (move > 0) {
+                centralBank.buyPaper(plan.price(), face);
+                bank.sellPaperToCentralBank(plan.price(), face, unearned);
+            } else {
+                centralBank.sellPaper(plan.price(), face);
+                bank.buyPaperFromCentralBank(plan.price(), face, unearned);
+            }
+        }
+        if (move > 0 && face < move) {
+            double want = move - Math.max(0, face);
+            // ...and the businesses' after the households' (CD2, slice 4): the
+            // dial is the whole of the paper (CentralBank.MAX_QE_SHARE), and
+            // the businesses are a holder by choice, so they are the last it
+            // reaches but one - and the households are not asked for more than the step.
+            want -= buyPaperFromHouseholds(want);
+            if (want > 0) want -= buyPaperFromFirms(want);
+            // ...and the world's last of all (CD2, slice 5): a central bank buys from whoever holds it,
+            // and the dial is not reached while some is held abroad.
+            if (want > 0) buyPaperFromWorld(want);
+        }
+    }
+
+    /**
+     * WHAT THE HOLDINGS DIAL WOULD MOVE (ASH3, Jerus's Ashbourne finding 13): the decision of openMarketOperation(), struck apart from its
+     * trade so the Bank's side of it can be read before the press as the press books it. {@code move} is the step's signed face - positive
+     * when the central bank buys, negative when it sells - and zero when the dial moves nothing; {@code face} is the part of it the BANK
+     * takes part in (its settled paper when the central bank buys, the central bank's own when it sells), {@code price} what the pieces
+     * are worth at the market for that face, {@code unearned} the discount riding on it, {@code weight} what it weighs against capital as
+     * the refresh weighs it, and {@code pieces} with {@code faceOf} the piece-by-piece split. What the bank cannot give, the households,
+     * the businesses and the world are asked for, and they are not here: the commercial bank is not party to them.
+     */
+    public record HoldingsPlan(double move, double face, double price, double unearned, double weight,
+                               java.util.List<Debt> pieces, double[] faceOf) {
+
+        /** A step that moves nothing. */
+        static final HoldingsPlan NONE = new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double[0]);
+
+        /** True when the dial moves nothing at the press. */
+        public boolean isEmpty() { return move == 0; }
+
+        /** True when the central bank is the buyer: the bank gives the paper up. */
+        public boolean centralBankBuys() { return move > 0; }
+
+        /** True when some face changes hands with the commercial bank. */
+        public boolean movesTheBank() { return !isEmpty() && face > 0; }
+    }
+
+    /**
+     * What the dial would do at the next press, read now: the plan openMarketOperation() executes, on the book as it stands. What of its own
+     * falling due the central bank would run off is the press's to strike (rollMaturities()), and only a pace the player set counts it, so
+     * that is read from the rollover's own plan here, and not at all where nothing reads it.
+     */
+    public HoldingsPlan holdingsPlan() {
+        HoldingsRules rules = centralBank.holdingsRules();
+        double ranOff = 0;
+        if (!rules.runoffOnly() && rules.pace() > 0) {
+            if (rollover.getMode() == Rollover.Mode.MANUAL) {
+                double par = centralBankParFallingDue();
+                ranOff = Math.max(0, par - centralBankRolls(par));
+            } else {
+                ranOff = rolloverPlan().centralBankRunsOff();
+            }
+        }
+        return holdingsPlan(ranOff);
+    }
+
+    /** The step given what ran off past the dial at this press: pure, and the whole of openMarketOperation()'s deciding. */
+    private HoldingsPlan holdingsPlan(double ranOff) {
         // Nothing to aim at and nothing held: no move, as it always read.
-        if (!(centralBank.getTargetShare() > 0) && !(centralBank.getPaperHeld() > 0)) return;
+        if (!(centralBank.getTargetShare() > 0) && !(centralBank.getPaperHeld() > 0)) return HoldingsPlan.NONE;
         double term = debtManager.termPrincipal();
         // What this month's processAllDebts() repays of the term paper, and
         // the central bank's share of it (0.7.15, round 2): nothing in a month
@@ -19798,7 +19876,7 @@ public class Game {
         HoldingsRules rules = centralBank.holdingsRules();
         double sellStep = rules.runoffOnly() ? 0 : rules.pace() > 0 ? Math.max(0, step - ranOff) : step;
         double move = Math.max(-sellStep, Math.min(step, target - held));
-        if (Math.abs(move) <= 1e-9 * Math.max(1, term)) return;
+        if (Math.abs(move) <= 1e-9 * Math.max(1, term)) return HoldingsPlan.NONE;
         java.util.List<Debt> pieces = new java.util.ArrayList<>();
         double pool = 0;
         for (Debt d : debtManager.getDebt()) {
@@ -19810,9 +19888,10 @@ public class Game {
             pool += available;
         }
         double face = Math.min(Math.abs(move), pool);
+        double price = 0, unearned = 0, weight = 0;
+        double[] faceOf = new double[pieces.size()];
         if (face > 0) {
-            double price = 0, unearned = 0;
-            double[] faceOf = new double[pieces.size()];
+            Debt.Holder from = move > 0 ? Debt.Holder.BANK : Debt.Holder.CENTRAL_BANK;
             for (int i = 0; i < pieces.size(); i++) {
                 Debt d = pieces.get(i);
                 double available = move > 0 ? d.bankPrincipal() : d.centralBankPrincipal();
@@ -19820,32 +19899,37 @@ public class Game {
                 faceOf[i] = f;
                 double out = d.getOustandingPrincipal();
                 price += debtManager.marketValue(d) * f / out;
-            }
-            for (int i = 0; i < pieces.size(); i++) {
-                Debt d = pieces.get(i);
-                unearned += move > 0 ? d.pass(Debt.Holder.BANK, Debt.Holder.CENTRAL_BANK, faceOf[i])
-                        : d.pass(Debt.Holder.CENTRAL_BANK, Debt.Holder.BANK, faceOf[i]);
-            }
-            if (move > 0) {
-                centralBank.buyPaper(price, face);
-                bank.sellPaperToCentralBank(price, face, unearned);
-            } else {
-                centralBank.sellPaper(price, face);
-                bank.buyPaperFromCentralBank(price, face, unearned);
+                // The discount riding on the face that moves, struck before it does (Debt.pass() carries the same share).
+                unearned += d.unaccretedOn(from, f);
+                weight += Bank.cityPaperWeight(f, d.getRemainingMonths());
             }
         }
-        if (move > 0 && face < move) {
-            double want = move - Math.max(0, face);
-            // ...and the businesses' after the households' (CD2, slice 4): the
-            // dial is the whole of the paper (CentralBank.MAX_QE_SHARE), and
-            // the businesses are a holder by choice, so they are the last it
-            // reaches but one - and the households are not asked for more than the step.
-            want -= buyPaperFromHouseholds(want);
-            if (want > 0) want -= buyPaperFromFirms(want);
-            // ...and the world's last of all (CD2, slice 5): a central bank buys from whoever holds it,
-            // and the dial is not reached while some is held abroad.
-            if (want > 0) buyPaperFromWorld(want);
-        }
+        return new HoldingsPlan(move, face, price, unearned, weight, pieces, faceOf);
+    }
+
+    /**
+     * What the dial's move at the next press books to the commercial bank, struck now: its gain on the face it gives up to the central
+     * bank (negative: its loss, the paper being worth less than the book carries it at), or what it books on the face the central bank
+     * sells it. Zero where the dial moves nothing of the bank's.
+     */
+    public double bankGainOnHoldingsMove() { return bankGainOnHoldingsMove(holdingsPlan()); }
+
+    /** ...on a plan already read. */
+    public double bankGainOnHoldingsMove(HoldingsPlan plan) {
+        if (!plan.movesTheBank() || !(plan.price() > 0)) return 0;
+        return plan.centralBankBuys() ? bank.paperSaleToCentralBankGain(plan.price(), plan.face(), plan.unearned())
+                : bank.paperPurchaseFromCentralBankGain(plan.price(), plan.face(), plan.unearned());
+    }
+
+    /** Its capital on the measure the Bank tab shows (Bank.bindingRatio()) once the dial's move at the next press is booked and the book re-weighed; as it stands where the dial moves nothing of the bank's. */
+    public double bankRatioAfterHoldingsMove() { return bankRatioAfterHoldingsMove(holdingsPlan()); }
+
+    /** ...on a plan already read. */
+    public double bankRatioAfterHoldingsMove(HoldingsPlan plan) {
+        if (!plan.movesTheBank() || !(plan.price() > 0)) return bank.bindingRatio();
+        return plan.centralBankBuys()
+                ? bank.ratioAfterPaperTrade(plan.price(), -plan.face(), -plan.unearned(), -plan.weight())
+                : bank.ratioAfterPaperTrade(-plan.price(), plan.face(), plan.unearned(), plan.weight());
     }
 
     /**
@@ -21129,6 +21213,23 @@ public class Game {
         if (unsettled && (debt.centralBankPrincipal() > 0 || !takesTheWholePiece(quote.takenFace(), principal)
                 || quote.takenFace() != quote.offeredFace())) return Buyback.Result.none(face);
         return quote;
+    }
+
+    /**
+     * What this buyback would book to the commercial bank, struck from its quote before it is paid (ASH3, Jerus's Ashbourne finding 13): the
+     * bank's price for the face it sells, less what its book carries that face at - the face less the discount not yet earned on it
+     * (Bank.paperSaleGain()). Negative: its loss, the paper being worth under what it carries it at; held to maturity as ever, nothing else
+     * of the book is marked to the market. Zero where the bank sells nothing of it.
+     */
+    public double bankBuybackGain(Debt debt, Buyback.Result q) {
+        if (debt == null || q == null || debt.isForeign() || !(q.bankFace() > 0 || q.bankPaid() > 0)) return 0;
+        return bank.paperSaleGain(q.bankPaid(), q.bankFace(), debt.unaccretedOn(Debt.Holder.BANK, q.bankFace()));
+    }
+
+    /** The commercial bank's capital on the measure its tab shows (Bank.bindingRatio()) once the buyback is paid and the book re-weighed at the next press; as it stands where it sells nothing. */
+    public double bankRatioAfterBuyback(Debt debt, Buyback.Result q) {
+        if (debt == null || q == null || debt.isForeign() || !(q.bankFace() > 0 || q.bankPaid() > 0)) return bank.bindingRatio();
+        return bank.ratioAfterPaperSale(debt, q.bankPaid(), q.bankFace(), debt.unaccretedOn(Debt.Holder.BANK, q.bankFace()));
     }
 
     /**

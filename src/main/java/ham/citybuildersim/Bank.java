@@ -2959,14 +2959,67 @@ public class Bank {
         double before = cityBook;
         double off = Math.min(Math.max(0, principal), before);
         double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double gain = paperSaleGain(price, principal, unearned);
         cash += Math.max(0, price);
         cityBook = before - off;
         unearnedDiscount -= u;
         if (before > 0) cityWeighted *= cityBook / before;
-        double gain = Math.max(0, price) - (off - u);
         buybackGains += gain;
         treasuryBuybackGain += gain;
         return gain;
+    }
+
+    /**
+     * What this sale would book, struck before it happens (ASH3, Jerus's Ashbourne finding 13: the player cannot see what a buyback or the
+     * holdings dial costs the bank): the price less what the book carries the paper at - the face less the discount not yet earned on it,
+     * each as sellPaperBack() takes it (the face no more than the book, the discount no more than the book's own). Negative: the loss.
+     * Held to maturity as ever: nothing here marks the rest of the book to the market.
+     */
+    public double paperSaleGain(double price, double face, double unearned) {
+        double off = Math.min(Math.max(0, face), cityBook);
+        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        return Math.max(0, price) - (off - u);
+    }
+
+    /** What a face of the city's paper weighs against capital with this long left: the weight the refresh gives it (Game.refreshBank()), and so the weight that leaves the book with it. */
+    public static double cityPaperWeight(double face, double remainingMonths) {
+        return face * RISK_CITY * maturityWeight(remainingMonths);
+    }
+
+    /**
+     * The ratio the Bank tab shows (bindingRatio(): the leverage ratio when that binds, the risk-based one otherwise) as it would stand when
+     * the bank has sold this face of this piece at this price, with this much unearned discount riding on it, and the book has been
+     * re-weighed (the next press): equity plus the gain over the book less that paper's own weight. The cash the sale raises weighs nothing
+     * in the risk-based book, as it does not now; it counts in the exposure the leverage ratio reads.
+     */
+    public double ratioAfterPaperSale(Debt d, double price, double face, double unearned) {
+        double off = Math.min(Math.max(0, face), cityBook);
+        // This piece's own weight, as the refresh gives it; with no piece to name, the share of the city's weight the sale itself takes.
+        double weight = d != null ? cityPaperWeight(Math.min(off, d.bankPrincipalPaid()), d.getRemainingMonths())
+                : cityBook > 0 ? cityWeighted * off / cityBook : 0;
+        return ratioAfterPaperTrade(Math.max(0, price), -off, -Math.max(0, unearned), -weight);
+    }
+
+    /**
+     * ...and as it would stand after a trade of the city's paper of any direction (the holdings dial's): the cash, the face on the book, the
+     * unearned discount and the weight each change by what is given, signed - a sale's cash positive and its face, discount and weight negative;
+     * a purchase's the other way round. The book and the discount do not go under nothing, as the trade's own clamps keep them.
+     */
+    public double ratioAfterPaperTrade(double cashChange, double faceChange, double unearnedChange, double weightChange) {
+        double bookAfter = Math.max(0, cityBook + faceChange);
+        double unearnedAfter = Math.max(0, unearnedDiscount + unearnedChange);
+        double weightAfter = getWeightedBook() + Math.max(weightChange, -cityWeighted);
+        double cashAfter = cash + cashChange;
+        double assetsAfter = Math.max(0, cashAfter) + (getBook() + (bookAfter - cityBook)) - getAllowance() + Math.max(0, securities);
+        double equityAfter = assetsAfter - (totalLiabilities() - borrowings() + Math.max(0, -cashAfter) - unearnedDiscount + unearnedAfter);
+        return bindingRatioOf(equityAfter, Math.max(0, assetsAfter), weightAfter);
+    }
+
+    /** The binding ratio of an equity over an exposure and a risk-weighted book: bindingRatio()'s own reading, given the three. */
+    private double bindingRatioOf(double equity, double exposure, double weighted) {
+        boolean leverage = leverageMinimum() * exposure > capitalMinimum() * weighted;
+        if (leverage) return exposure > 0 ? equity / exposure : Double.MAX_VALUE;
+        return weighted > 0 ? equity / weighted : Double.MAX_VALUE;
     }
 
     /* =================== THE CITY'S PAPER CHANGES HANDS (0.7.1) ===================
@@ -3073,13 +3126,24 @@ public class Bank {
     public double sellPaperToCentralBank(double price, double face, double unearned) {
         if (!(price > 0) || !(face > 0)) return 0;
         double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double gain = paperSaleToCentralBankGain(price, face, unearned);
         cash += price;
         paperSoldToCentralBank += price;
         addToCityBook(-face);
         unearnedDiscount -= u;
-        double gain = price - (face - u);
         paperGains += gain;
         return gain;
+    }
+
+    /** What selling the central bank this face at this price would book, struck before it happens (ASH3): the price less the face less the discount not yet earned on it. */
+    public double paperSaleToCentralBankGain(double price, double face, double unearned) {
+        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        return price - (face - u);
+    }
+
+    /** ...and what buying it back from the central bank would book: the face less its discount, less the price (negative where the bank pays over what it carries it at). */
+    public double paperPurchaseFromCentralBankGain(double price, double face, double unearned) {
+        return (face - Math.max(0, unearned)) - price;
     }
 
     /** ...and sells it back: the bank pays, and the face returns to its book. */
@@ -3089,7 +3153,7 @@ public class Bank {
         paperBoughtFromCentralBank += price;
         addToCityBook(face);
         unearnedDiscount += Math.max(0, unearned);
-        double gain = (face - Math.max(0, unearned)) - price;
+        double gain = paperPurchaseFromCentralBankGain(price, face, unearned);
         paperGains += gain;
         return gain;
     }
@@ -4876,7 +4940,7 @@ public class Bank {
     }
 
     /** Its capital as a ratio on the measure that binds: the leverage ratio when leverageBinds(), the risk-based capitalRatio() otherwise - the figure the Bank tab's bar and status read. */
-    public double bindingRatio() { return leverageBinds() ? leverageRatio() : capitalRatio(); }
+    public double bindingRatio() { return bindingRatioOf(equity(), exposure(), getWeightedBook()); }
 
     /** The minimum on the binding measure: LEVERAGE_RATIO_MIN or CAPITAL_RATIO. */
     public double bindingMinimum() { return leverageBinds() ? leverageMinimum() : capitalMinimum(); }

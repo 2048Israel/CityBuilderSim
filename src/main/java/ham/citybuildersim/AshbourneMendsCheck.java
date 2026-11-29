@@ -98,8 +98,171 @@ public class AshbourneMendsCheck {
 
     /* ======================= 1. the buyback shows the bank's loss ======================= */
 
+    /** How far the policy rate is moved a step looking for the bank's slice to be worth less, or more, than its book carries it at; and the most steps. */
+    static final double RATE_STEP = .02;
+    static final int MOST_RATE_STEPS = 60;
+    /** A cent, in the thousands the model counts in. */
+    static final double CENT = 1e-5;
+    /** The share of the term paper section 1 sets the central bank's dial to when it buys, and the pace (a share of it a month) it sells back at. */
+    static final double DIAL_UP = .3;
+    static final double SELL_PACE = .02;
+
     static void buyback() {
         System.out.println("\n--- 1. the buyback and the holdings dial show the commercial bank's loss and its capital after ---");
+        BuybackCheck.out = System.out;
+        BuybackCheck.quiet = new java.io.PrintStream(java.io.OutputStream.nullOutputStream());
+        Game g = BuybackCheck.playedCity("ash3-buyback");
+        Bank bank = g.getBank();
+        // Three lines the bank holds a real part of, one for each trade below: a line is sold, then the month turns and it settles.
+        Debt lossLine = BuybackCheck.sellToAllHolders(g, 10, false);
+        play(g);
+        Debt gainLine = BuybackCheck.sellToAllHolders(g, 5, false);
+        play(g);
+        Debt dialLine = BuybackCheck.sellToAllHolders(g, 20, false);
+        play(g);
+        boolean held = lossLine != null && gainLine != null && dialLine != null
+                && lossLine.bankPrincipal() > 0 && gainLine.bankPrincipal() > 0 && dialLine.bankPrincipal() > 0;
+        check("fixture: three lines sold and settled, the bank holding a part of each", held);
+        if (!held) return;
+
+        // The bank's own reading of what it carries a face at, from the Debt: no discount unearned on a unit of it is a par one.
+        weighBuyback("the paper worth less than the bank carries it", g, lossLine, true);
+        weighBuyback("the paper worth more than the bank carries it", g, gainLine, false);
+
+        System.out.println("\n  the holdings dial, a move at the next press read before it and then booked:");
+        CentralBank cb = g.getCentralBank();
+        refreshBank(g);
+        cb.setTargetShare(0);
+        Game.HoldingsPlan none = g.holdingsPlan();
+        check("no move: the dial at nothing and nothing held, the plan is empty and the getters say nothing of the bank",
+                cb.getPaperHeld() == 0 && none.isEmpty() && !none.movesTheBank() && g.bankGainOnHoldingsMove() == 0
+                        && g.bankRatioAfterHoldingsMove() == bank.bindingRatio());
+        cb.setTargetShare(DIAL_UP);
+        weighDial("it buys, at the rates as they stand", g, +1);
+        // The rates up until what it pays the bank is under what the bank carries the paper at: the loss the dial gives it.
+        DebtManager ledger = g.getDebtManager();
+        int steps = 0;
+        Game.HoldingsPlan plan = g.holdingsPlan();
+        while (!(plan.movesTheBank() && plan.centralBankBuys() && g.bankGainOnHoldingsMove(plan) < 0) && steps++ < MOST_RATE_STEPS) {
+            ledger.setPolicyRate(Math.min(DebtManager.MAX_POLICY_RATE, ledger.getPolicyRate() + RATE_STEP));
+            g.strikeTheCurve();
+            plan = g.holdingsPlan();
+        }
+        check("fixture: the policy rate put up until the dial buys paper from the bank at a loss to it",
+                plan.movesTheBank() && plan.centralBankBuys() && g.bankGainOnHoldingsMove(plan) < 0);
+        weighDial("it buys the bank's paper worth less than the bank carries it", g, +1);
+        // ...and it sells back, at the pace the player sets: the bank takes paper from it.
+        cb.holdingsRules().set(HoldingsRules.Dial.PACE, SELL_PACE);
+        cb.setTargetShare(0);
+        weighDial("it sells back at a pace, the bank taking the paper", g, -1);
+        if (BuybackCheck.fails > 0) {
+            fails += BuybackCheck.fails;
+            BuybackCheck.fails = 0;
+        }
+    }
+
+    /** The quote for everything on offer of the piece, at any price. */
+    static Buyback.Result quote(Game g, Debt d) { return g.quoteBuyback(d, g.buybackOfferable(d), Double.NaN); }
+
+    /** What the bank is paid for its face of this quote less what its book carries that face at: the discount not yet earned on it comes off the face. */
+    static double bankByHand(Debt d, Buyback.Result q) {
+        return q.bankPaid() - (q.bankFace() - d.unaccretedOn(Debt.Holder.BANK, q.bankFace()));
+    }
+
+    /**
+     * A buyback of one line struck at the rates that make the bank's slice worth less (or more) than its book carries it at, and paid. The quote's gain
+     * is the price less what the Debt's own figures carry the face at; paying it moves the bank's equity and its booked gain by exactly that, and the
+     * book, weighed again as the press weighs it, lands on the ratio the quote gave.
+     */
+    static void weighBuyback(String label, Game g, Debt d, boolean loss) {
+        DebtManager ledger = g.getDebtManager();
+        Bank bank = g.getBank();
+        int steps = 0;
+        Buyback.Result q = quote(g, d);
+        while (!(q.bankFace() > 0 && (loss ? bankByHand(d, q) < 0 : bankByHand(d, q) > 0)) && steps++ < MOST_RATE_STEPS) {
+            double rate = ledger.getPolicyRate() + (loss ? RATE_STEP : -RATE_STEP);
+            ledger.setPolicyRate(Math.max(DebtManager.MIN_POLICY_RATE, Math.min(DebtManager.MAX_POLICY_RATE, rate)));
+            g.strikeTheCurve();
+            q = quote(g, d);
+        }
+        refreshBank(g);   // the book as the press has weighed it, so the figures below are the press's to the bit
+        q = quote(g, d);
+        double ratio0 = bank.bindingRatio();
+        double gainQ = g.bankBuybackGain(d, q), ratioQ = g.bankRatioAfterBuyback(d, q);
+        double byHand = bankByHand(d, q);
+        System.out.printf("   %s: policy rate %.2f%%, the bank gives up %,.1fk of face for %,.1fk (carried at %,.1fk), %s of %,.1fk; its capital %.2f%% -> %.2f%%%n",
+                label, ledger.getPolicyRate() * 100, q.bankFace(), q.bankPaid(), q.bankFace() - d.unaccretedOn(Debt.Holder.BANK, q.bankFace()),
+                gainQ < 0 ? "a loss" : "a gain", Math.abs(gainQ), ratio0 * 100, ratioQ * 100);
+        check("fixture: " + label + " - the bank sells a part of it", q.bankFace() > 0 && q.bankPaid() > 0);
+        report(label + ": the quoted gain is " + (loss ? "negative" : "positive"), loss ? gainQ < 0 : gainQ > 0, String.format("%,.6fk", gainQ));
+        close(label + ": ...and it is the price less the face less the discount unearned on it, from the Debt's own figures", gainQ, byHand, 1e-12);
+        double equity0 = bank.equity(), booked0 = bank.getBuybackGains();
+        Buyback.Result deal = g.buyBack(d, g.buybackOfferable(d), Double.NaN);
+        check(label + ": the buyback is paid as it was quoted", deal.takenFace() > 0 && deal.bankFace() == q.bankFace() && deal.bankPaid() == q.bankPaid());
+        close(label + ": the bank's equity moves by exactly the quote, to the cent", bank.equity() - equity0, gainQ, CENT);
+        close(label + ": ...and its booked gain on buybacks by the same", bank.getBuybackGains() - booked0, gainQ, CENT);
+        double immediate = bank.bindingRatio();
+        refreshBank(g);
+        System.out.printf("   %s: its ratio %.4f%% as the sale leaves it, %.4f%% once the book is weighed again (quoted %.4f%%)%n",
+                label, immediate * 100, bank.bindingRatio() * 100, ratioQ * 100);
+        close(label + ": its capital ratio, the book weighed again as the press does, lands on the ratio quoted", bank.bindingRatio(), ratioQ, 1e-9);
+        check(label + ": the quote said something: the ratio after is not the ratio before", ratioQ != ratio0);
+    }
+
+    /**
+     * The dial's move at the next press, read before it and then booked (Game.openMarketOperation(), which the press runs and which is run here by itself on the
+     * city as it stands, so nothing else of the month moves the bank between the reading and the booking): the face the plan names changes hands, the bank's equity
+     * and its booked paper gains move by the quoted gain, its unearned discount by the plan's, and the ratio lands where the plan said it would.
+     */
+    static void weighDial(String label, Game g, int direction) {
+        Bank bank = g.getBank();
+        CentralBank cb = g.getCentralBank();
+        refreshBank(g);
+        Game.HoldingsPlan plan = g.holdingsPlan();
+        boolean moves = plan.movesTheBank() && (direction > 0) == plan.centralBankBuys();
+        check("fixture: " + label + " - the plan moves some of the bank's paper the way the dial says", moves);
+        if (!moves) return;
+        double gainQ = g.bankGainOnHoldingsMove(plan), ratioQ = g.bankRatioAfterHoldingsMove(plan), ratio0 = bank.bindingRatio();
+        System.out.printf("   %s: policy rate %.2f%%, %s %,.1fk of face at %,.1fk, %s of %,.1fk; the bank's capital %.2f%% -> %.2f%%%n",
+                label, g.getDebtManager().getPolicyRate() * 100, direction > 0 ? "the bank gives up" : "the bank takes", plan.face(), plan.price(),
+                gainQ < 0 ? "a loss" : "a gain", Math.abs(gainQ), ratio0 * 100, ratioQ * 100);
+        check(label + ": the getters that read the plan themselves read the same one",
+                Double.doubleToLongBits(g.bankGainOnHoldingsMove()) == Double.doubleToLongBits(gainQ)
+                        && Double.doubleToLongBits(g.bankRatioAfterHoldingsMove()) == Double.doubleToLongBits(ratioQ));
+        double equity0 = bank.equity(), gains0 = bank.getPaperGains(), unearned0 = bank.getUnearnedDiscount(), held0 = cb.getPaperHeld();
+        openMarketOperation(g);
+        close(label + ": the bank's equity moves by exactly the quoted gain, to the cent", bank.equity() - equity0, gainQ, CENT);
+        close(label + ": ...and its paper gains for the month by the same", bank.getPaperGains() - gains0, gainQ, CENT);
+        double moved = cb.getPaperHeld() - held0;
+        // What the bank cannot give, the central bank takes of the households', the businesses' and the world's: so buying moves its holding by at least the bank's face.
+        report(label + ": ...the central bank's holding by the face the plan names" + (direction > 0 ? " (or more: the others' paper)" : ""),
+                direction > 0 ? moved >= plan.face() - 1e-9 * Math.max(1, plan.face()) : Math.abs(moved + plan.face()) <= 1e-9 * Math.max(1, plan.face()),
+                String.format("%,.6fk against %,.6fk", moved, direction * plan.face()));
+        close(label + ": ...and the bank's unearned discount by the plan's", bank.getUnearnedDiscount() - unearned0, -direction * plan.unearned(), 1e-9);
+        refreshBank(g);
+        close(label + ": its capital ratio, the book weighed again as the press does, lands on the ratio quoted", bank.bindingRatio(), ratioQ, 1e-9);
+    }
+
+    /** The press's refresh of the bank's book (Game.refreshBank(), private): the weights, the unearned discount and the book re-read off the paper and the loans. */
+    static void refreshBank(Game g) {
+        try {
+            java.lang.reflect.Method m = Game.class.getDeclaredMethod("refreshBank");
+            m.setAccessible(true);
+            m.invoke(g);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Game.refreshBank() could not be called", e);
+        }
+    }
+
+    /** The holdings step of the press (Game.openMarketOperation(), private), run on its own. */
+    static void openMarketOperation(Game g) {
+        try {
+            java.lang.reflect.Method m = Game.class.getDeclaredMethod("openMarketOperation");
+            m.setAccessible(true);
+            m.invoke(g);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Game.openMarketOperation() could not be called", e);
+        }
     }
 
     /* ======================= 2. a licence wait is its school's demand ======================= */
