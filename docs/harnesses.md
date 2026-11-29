@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**272 harness files, 31,799 labelled assertions.** AllChecks runs 272 of them.
+**272 harness files, 31,822 labelled assertions.** AllChecks runs 272 of them.
 
 ## Which harnesses read which class
 
@@ -25338,62 +25338,89 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L611 ...Retail's spare money, in particular: times the scale
   - L612 ...and Materials' earnings and its money's income scale together, so its return at a scaled price is unmoved
 
-## MarketClearCheck.java - 35 labelled assertions
+## MarketClearCheck.java - 58 labelled assertions
 
-> A market that has offers enough gives every buyer its whole bid, and not one step less (MKR1).
+> A market that has offers enough gives every buyer its whole bid, and not one step less (MKR1); and every receipt is the bookings.
 > 
 > WHY. Markets.clear() took each buyer's share of the local fill as bid * fill / bid, and with the offers covering the bids (fill == bid)
 > that product rounds, and the quotient comes out a step low in a few bids in a hundred. The step was bought from the world: RefineryCheck's
 > town imported 9.09e-13 barrels (2^-40) against "imported == 0", an import the city's own makers could have filled. The mend is
-> Markets.share(): the whole bid when fill >= bid, the pro rata share when not. This harness causes the case the mend is for: a bid chosen so
-> that the old share is a step low, a maker holding more than the bids, and the real clearing; it asserts no unit came from the world.
+> Markets.share() (the whole bid when fill >= bid, the pro rata share when not) and Markets.handOver() (each buyer's take given seller by
+> seller on the grid of its bid's last digit, the seller with most on offer the rest, none past its offer), and the import line books the
+> bid less what was given. So the trades ARE the receipts: a covered buyer's units sum to its bid exactly and it imports nothing; a short
+> fill's local and imported units sum to the bid exactly. This harness causes the cases the mend is for: bids chosen so that the old pieces
+> are a step low, sellers holding more than the bids, and the real clearing; and it sums the month's trades with BigDecimal, never with a
+> tolerance of an ulp, which is how a step went by unseen once.
 > 
-> WHAT THIS HAS TO PROVE:
-> 
->   1. THE CITY'S WHOLE BID, ALONE. With the city the only bidder, its bid x chosen so (x * x) / x < x, and a maker holding twice x, the city
->      buys nothing from the world and the market imports nothing, to the bit; and so for a family of such x, each in its own clearing.
 > ...
 
-- **L255 1. the city's whole bid, alone: its import line**
-  - L257 fixture: the search finds
-  - L261 fixture: the good is stockable and importable, and one sector makes it, with no shed of its own to hold stock
-  - L267 fixture: no sector bids for the good, so the city is the only bidder
-  - L268 fixture: the market's bid is the city's x, to the bit
-  - L269 fixture: the maker's offers cover it
-  - L271 fixture: the old share (x * x) / x is a step low
-  - L275 the city bought nothing from the world
-  - L276 ...and the market imported nothing, to the bit
-  - L277 ...the city's local fills sum to x within an ulp a trade
-  - L291 fixture: each family bid is the market's whole bid, to the bit, and the old share of each is low
-  - L293 fixture: the maker's offers cover each
-  - L294 every one of the
-- **L299 2. a sector's whole bid beside the city: its import line and the city's**
-  - L300 fixture: the town has a sector that bids for the good, and it buys no stock ahead
-  - L305 fixture: the sector is the only bidder here but the city
-  - L306 fixture: the sector's bid is b, to the bit
-  - L307 fixture: the city bids c = k ulps of b, k found within
-  - L308 fixture: the market's bid is B = b + c, to the bit
-  - L309 fixture: the maker's offers cover it
-  - L311 fixture: the old share (b * B) / B of the sector's bid is a step low
-  - L315 the sector imported nothing, to the bit
-  - L316 ...the market imported nothing, to the bit
-  - L317 ...the city bought nothing from the world
-  - L318 ...the sector's local fills are its bid to within 4 ulps
-- **L322 3. the partial fill stays pro rata: the offers do not cover the bids**
-  - L323 fixture: the town has a sector that bids for the good
-  - L327 fixture: the same two bidders, the sector's b and the city's c
-  - L328 fixture: the maker's offers do not cover the bids
-  - L333 the sector's local share of its bid is offered / bid
-  - L334 ...and so is the city's of its bid
-  - L335 ...the sector imported the rest of its bid
-  - L336 ...the city bought the rest of its bid from the world
-  - L337 ...the market's imports are the sector's and the city's
-  - L338 ...and every unit the sector bid is received, at home or abroad
-- **L342 4. the goods are conserved in those clearings**
-  - L353 fixture: sections 1 to 3 cleared
-  - L354 the maker's stock fell by what it sold here and shipped abroad, in each of them, within 1e-12
-  - L355 no buyer was given more than it bid, in any of them, to 4 ulps
-- **L359 MarketClearCheck: a market with offers enough fills every bid whole (MKR1)**
+- **L483 1. the city's whole bid, alone: its import line**
+  - L484 fixture: the search finds
+  - L487 fixture: the good is stockable and importable, and one sector makes it, with no shed of its own to hold stock
+  - L493 fixture: no sector bids for the good, so the city is the only bidder
+  - L494 fixture: the market's bid is the city's x, to the bit
+  - L495 fixture: the maker's offers cover it
+  - L497 fixture: the old share (x * x) / x is a step low
+  - L501 the city bought nothing from the world
+  - L502 ...and the market imported nothing, to the bit
+  - L503 ...the city's local fills sum to x exactly, with nothing from the world
+  - L518 fixture: each family bid is the market's whole bid, to the bit, and the old share of each is low
+  - L520 fixture: the maker's offers cover each
+  - L521 every one of the
+  - L522 ...and the city's trades sum to each of the
+- **L527 2. a sector's whole bid beside the city: its import line and the city's**
+  - L528 fixture: the town has a sector that bids for the good, and it buys no stock ahead
+  - L534 fixture: the sector is the only bidder here but the city
+  - L535 fixture: the sector's bid is b, to the bit
+  - L536 fixture: the city bids c = k ulps of b, k found within
+  - L537 fixture: the market's bid is B = b + c, to the bit
+  - L538 fixture: the maker's offers cover it
+  - L540 fixture: the old share (b * B) / B of the sector's bid is a step low
+  - L544 the sector imported nothing, to the bit
+  - L545 ...the market imported nothing, to the bit
+  - L546 ...the city bought nothing from the world
+  - L547 ...the sector's receipts at home are its bid b, exactly
+  - L548 ...and the city's receipts at home are its bid c, exactly
+- **L552 3. the partial fill stays pro rata: the offers do not cover the bids**
+  - L553 fixture: the town has a sector that bids for the good
+  - L558 fixture: the same two bidders, the sector's b and the city's c
+  - L559 fixture: the maker's offers do not cover the bids
+  - L565 the sector's local share of its bid is offered / bid
+  - L566 ...and so is the city's of its bid
+  - L567 ...the sector's row at home is what its trades say
+  - L568 ...the sector's receipts at home and from the world add up to its bid b, exactly
+  - L569 ...and the city's add up to its bid c, exactly
+  - L570 ...the market's imports are the sector's and the city's, exactly
+  - L572 ...and the market's own count of imports is the same sum
+- **L576 4. the lone seller offering twice the bid: the one trade is the bid**
+  - L583 fixture: a family bid x has both (x * x) / x and (x * 2x) / 2x a step low
+  - L585 fixture: x * (2x) / (2x) < x in doubles, as (x * x) / x < x is, for the bid x of
+  - L591 fixture: the city bids x alone, and the mine holds 2x and offers it, its one seller
+  - L594 the mine gave the city x, not a step less, in the one trade it made
+  - L596 ...and nothing was bought from the world: no import trade, to the bit
+- **L620 5. several sellers, the bid covered: the pieces add up to it**
+  - L627 fixture: the town has a sector that bids for the good
+  - L639 fixture: the sector alone bids, the city does not, and it releases
+  - L640 fixture: the mine holds stock, the offers are unequal and together cover the bid
+  - L642 fixture: the one with more on offer is
+  - L645 both sellers gave to the sector, and the sector got b from the two exactly
+- **L652 6. the city's release alone: the sector is filled from its tanks**
+  - L653 fixture: the town has a sector that bids for the good
+  - L658 fixture: the mine holds none, the city does not bid, and releases R >= the sector's bid b
+  - L662 fixture: the release is the only offer, and it covers the bid
+  - L664 the sector's receipts are its bid b exactly, all from the city's release, none from the mine or the world
+  - L666 ...the release gave no more than R, to the bit
+  - L667 ...and citySold was handed units that are exactly the sector's receipts
+- **L671 7. a short fill with several sellers: local plus imported is the bid**
+  - L672 fixture: the town has a sector that bids for the good
+  - L677 fixture: the sector alone bids, the city releases, and the offers are about 0.6 of the bid
+  - L679 fixture: the offers do not cover the bid
+  - L684 the sector's local share of its bid is offered / bid
+  - L685 ...it was given the rest from the world: imported is the bid less what the sellers gave, to the bit
+  - L687 ...and each seller gave its share of the fill, in proportion to what it offered
+- **L693 8. the books of every clearing above**
+  - L694 fixture: sections 1 to 7 cleared
+- **L712 MarketClearCheck: a market with offers enough fills every bid whole, and the trades are the receipts (MKR1)**
 
 ## MaterialsCheck.java - 188 labelled assertions
 

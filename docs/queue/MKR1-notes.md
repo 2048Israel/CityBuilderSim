@@ -21,95 +21,169 @@ between 4,096 and 8,192 barrels) imported against "imported == 0".
 
 ## 2. What changed
 
+### The first mend (08789acd2): the share
+
 - `Markets.share(asked, fill, bid)`, private: the whole bid, exactly, when
-  `fill >= bid`; `asked * fill / bid` otherwise; 0 for no bid. Used at all
-  four lines (364, 384, 401, 410), so a covered buyer's take is its bid and its
-  import line books nothing. No epsilon and no clamp: the share is exact by
-  construction. A short fill (`offered < bid`) computes what it did before, to
-  the bit. The class javadoc's PRO RATA BOTH WAYS says so in one sentence.
-- ★ **The takes too (364, 384), not only the two booking lines.** The same
-  rounding bites at the takes: it is a take, not a booking, so it never bought
-  from the world, but the take and the import line's `got` were one figure, the
-  same expression. Mending only 401 and 410 would split them: a step low would
-  be neither taken nor imported, the buyer a step short of its bid with nobody
-  booking it (the step left in the maker's stock, shipped as unsold); a step
-  high would still be taken past the bid. With both on `share()`, what is not
-  filled at home is exactly what the world sells, and a covered buyer gets its
-  bid. Conservation never depended on it either way: each trade is booked both
-  sides.
-- What still rounds, and is not this batch's: the split of one take among
-  several makers, `units = take * offers[i] / offered`, rounds in the last
-  digit, so a buyer may receive its bid give or take an ulp. Each unit is booked
-  both sides (`trade()`), so the goods and the money are conserved, and nothing
-  is booked to the world; mending it would need a remainder rule. Not queued:
-  nothing is booked wrongly. MarketClearCheck bounds it at 4 ulps.
-- The draws (`Markets.draw()`, `quote()`) were already exact: `local =
-  min(units, held)`, the shortfall `units - local`, zero when the yard covers.
-- ★ **RefineryCheck's dodge is taken out.** BA1 (`RefineryCheck.java:992-994`)
-  held 1900's causes of death off in section 14 only so the town's m18 crude
-  bid would not land on such a value; its comment said so. Without it, on the
-  mend, RefineryCheck is green whole (12.4 min, 0 FAIL): section 14's fixture
-  is met (the order within two years, at m17 here, a Small Cracking Unit, the
-  refinery on its wells' crude, `runShare() == 1`, crude `imported == 0`), and
-  every other assertion of the section holds. The check proves the same thing
-  on the played city's path (1900's deaths on), so the hold went; a two-line
-  comment says why. The RefineryCheck row of `docs/notes/known-reds.txt` that
-  names MKR1 is not refiled by the ship file, so `tools/known-reds.sh` vetoes it
-  and the merge drops it; every other row is left alone.
+  `fill >= bid`; `asked * fill / bid` otherwise; 0 for no bid. Used for both
+  takes (the sectors' and the city's). No epsilon, no clamp.
+- ★ **The takes too, not only the two import lines.** The take and the import
+  line's `got` were one expression; mending only the import lines would have
+  left a step low neither taken nor imported, and a step high still taken
+  past the bid.
+- The class javadoc's PRO RATA BOTH WAYS says so in one sentence.
 
-## 3. MarketClearCheck (new, in AllChecks after GroundInputCheck)
+### The review's mend (REV-MKR1 1, d9a870301): the receipts are the bookings
 
-Built by a `slice` (Sonnet) to my design; reviewed as a stranger's diff (no
-change needed). The fixture's city is a `Markets.CityTrader` of the harness's
-own, which bids for THERMAL_COAL and records every trade it is handed; the
-town's coal mine (no works, so its shed holds exactly what the harness sets)
-is the maker, its stock set inside `cityBid()` once the whole bid is known (the
-strike's `held` is read before; the offer after). Sections, from its header:
+The stranger's review (Codex) found the share exact but the units delivered
+not: each seller still gave `take * offer / offered`, so a lone seller offering
+twice the bid gave `x * 2x / 2x`, the same quotient a step low, and the import
+line, counting the share as got, booked nothing for the step. Mended:
 
-1. **The city's whole bid, alone** (410/384): x in [4096, 8192), an ulp of
-   2^-40, found by stepping 0.37 from 4096.5 until `(x * x) / x < x`. The first
-   is 5794.43 after 4,589 steps: below 4096 x sqrt(2) = 5792.6 no x rounds low
-   (x * x stays under 2^25, its rounding error under half an ulp of x after the
-   division). The market's bid is x to the bit, the maker offers 2x, and the
-   city buys nothing from the world, the market imports nothing, to the bit.
-   A family of 8 such x (5794.43 to 5817.74), each its own month: all filled
-   at home, nothing imported.
-2. **A sector's whole bid beside the city** (401/364): the Cement Plant's coal
-   bid b = 3,350 (a Coal Power Plant takes no coal in the clearing; a cement
-   demand struck before each clearing makes the kilns order), the city's bid
-   c = 3 ulps of b so that `(b * B) / B < b` with B = b + c; the old line would
-   have booked 4.547e-13 from the world. The sector imports nothing, the market
-   nothing, the city nothing, to the bit.
-3. **The partial fill stays pro rata**: the maker holding half of B; both
-   buyers get offered / bid of their bids at home (1e-12), the rest from the
-   world, the market's imports theirs, every unit bid received.
-4. **The goods are conserved** in all 11 clearings: the maker's stock fell by
-   what it sold and shipped; no buyer was given more than its bid (4 ulps).
+- `Markets.handOver(asked, take, onOffer, offered, left)`, private: one
+  buyer's take handed over by the sellers, in their order (the makers, then the
+  city's release). Every seller but the one with most on offer gives its pro
+  rata share; that one gives the rest; a seller gives no more than is left of
+  its offer (`left`, lowered as it gives), and what the one with most cannot
+  give, another with room gives. Every figure is rounded down to the bid's last
+  digit (`Math.ulp(bid)`, `onDigit()`): then each share, each partial sum and
+  the shortfall are whole numbers of that digit no greater than the bid, which
+  a double holds exactly, so the units given sum to the take, and with the
+  import to the bid, to the bit and in any order.
+- ★ The seller with most on offer gives the rest because it has the most room.
+  The grid, not Sterbenz's lemma, is what makes the rest exact, so any seller
+  could; the largest is the one least likely to run out.
+- The import line books `bid - given`, where `given` is the sum of the trades
+  actually made: the reconciliation the review asked for. A covered buyer is
+  given its bid and imports nothing; a short buyer's local and imported units
+  are its bid exactly, the local share offered / bid of it within a digit.
+- No seller gives past its offer: each piece is at most what is left, so
+  `left` never goes below 0, and a maker offering its stock takes the same
+  float steps in its shed (`takeFromStock`, once a trade), so the shed's floor
+  of 0 never binds and no unit is made from nothing. The top-up's room,
+  `left - units`, rounds to the nearest; a room rounded up past the real one is
+  a digit too many, and one digit is taken off.
+- What is still not exact, and why: where two sellers or more offer, to the
+  last bit, just what is bid (fill == bid == offered), the bid's grid may leave
+  no seller a digit to spare past its piece; then under a digit a seller is
+  short and the world sells it. No fixture or played path is known to land
+  there (RefineryCheck's town has one seller); the javadoc says so.
+- The short fill's pieces moved by under a digit of the bid (the take is
+  floored to the grid); its shares are offered / bid as before, within 1e-12.
 
-On the mend: 34 OK, 0 FAIL, about 1.4 min. On the four old expressions
-(restored by the slice, then `git checkout`): 5 FAIL, sections 1 and 2's import
-lines (each old import 9.094947e-13 = 2^-40, RefineryCheck's residue) and the
-family; sections 3 and 4 OK. So the harness is the finding.
+### Not mended here: the draw's split (queued, MKR2)
+
+★ `Markets.draw()` splits a draw among the makers by `local * stock / held`,
+the same family: a lone maker gives `local * s / s`, a step either way, while
+the `Draw` it returns says `local = min(units, held)`, and nothing books the
+step (the slice that rebuilt the harness found it). Not mended in this batch:
+`quote()` predicts the draw (`local = min(units, held)`: the builder's
+estimate, `Game`'s `materialsFromPlant`), and putting the draw on the grid
+means making the quote predict the grid, which is a review of its own.
+`handOver()` is the shape. Queued as MKR2 in the ship file.
+
+### RefineryCheck's dodge, taken out
+
+★ BA1 (`RefineryCheck.java:992-994`) held 1900's causes of death off in
+section 14 only so the town's m18 crude bid would not land on such a value;
+its comment said so. Without it RefineryCheck is green whole on both mends
+(section 14's order within two years, at m17, a Small Cracking Unit, the
+refinery on its wells' crude, `runShare() == 1`, crude `imported == 0`, and
+every other assertion of the section). The check proves the same thing on the
+played city's path (1900's deaths on), so the hold went, and a two-line
+comment says why. The reviewer agreed. The RefineryCheck row of
+`docs/notes/known-reds.txt` that names MKR1 is not refiled by the ship file,
+so `tools/known-reds.sh` vetoes it and the merge drops it; every other row is
+left alone.
+
+## 3. The money
+
+What moves: each local trade's value, `units x price` (`Trade.value()`), is
+booked by the seller (`bookSale`: its sales of the good at home, its local
+sales) and by the buyer (`bookPurchase`: its purchases from that supplier and
+of the good at home); an import's by the buyer (its imports, the good abroad)
+or by the city (`cityBought`, the reserve's books). This batch moves each
+piece's units by under a digit of the bid, so each trade's value by under a
+digit times the price, and a covered buyer's import line, which could book a
+step at the import price, books nothing. Over a month the city buys a few
+steps less from the world and its makers sell a few steps more: the trace's
+last digits.
+
+What proves it is kept: one `Trade` object is booked by both sides, so a
+seller's sale is the buyer's purchase by construction. MarketClearCheck
+section 8 asserts, in every one of its 16 clearings, that each side's ledger
+moved by the trades' values (to 1e-12: the ledgers are doubles summed across
+goods) and the imports by the world's trades (plus the works' consumables, a
+service bought abroad outside any market). The game's money audit
+(LongPlaytest every month, and the ensemble's M1) proves the city's money
+conserved through the strike that banks these ledgers.
+
+The review line: the pick's rule reads money from the files a diff touches
+(Bank, Bond, Fund, Debt, ...) and printed "not needed - no money, saves or
+threading in the diff"; by the rule's intent this diff moves money, so the
+line is **needed - money (Markets' clearing: the trades' quantities, their
+values and the import bookings)**.
+
+## 4. MarketClearCheck (new, in AllChecks after GroundInputCheck)
+
+Built by two `slice`s (Sonnet) to my design, each reviewed as a stranger's
+diff. The city is a `Markets.CityTrader` of the harness's own, which bids for
+THERMAL_COAL (or releases it) and records every trade it is handed; the town's
+coal mine (no works, so its shed holds what the harness sets) is the maker,
+the Cement Plant the sector buyer (a Coal Power Plant takes no coal in the
+clearing; a cement demand struck and its shed emptied before each clearing
+make the kilns order). Every receipt is summed from the market's trades
+(`GoodsMarket.getTrades()`) with `BigDecimal`, exactly, never to an ulp: the
+first version's 4-ulp bounds and upper-bound-only conservation let the
+review's step through (REV-MKR1 2).
+
+1. The city's whole bid alone: x in [4096, 8192) (an ulp of 2^-40) with
+   `(x * x) / x < x`, the first 5794.43 after 4,589 steps of 0.37 (below
+   4096 x sqrt(2) none rounds low), and a family of 8; the city's trades sum to
+   x exactly, nothing imported. 13 OK.
+2. A sector's whole bid beside the city: b = 3,350, c = 3 ulps so that
+   `(b * B) / B < b`; both given their bids exactly. 12 OK.
+3. The partial fill pro rata: local / bid = offered / bid (1e-12), local plus
+   imported = bid exactly. 9 OK.
+4. The lone seller offering twice the bid (the review's case): x as in 1, with
+   `x * 2x / 2x < x` asserted as the premise; the one trade is x. 14 OK.
+5. Several sellers, the bid covered: the mine and the city's release, offers
+   0.3719 and 1.9137 of the bid both ways round, chosen so the old pieces
+   `bid * o / O` miss the bid; the two trades sum to it exactly. The scan finds
+   one good with two maker sectors (COPPER: Copper Mining and Copper Refining)
+   and no user apart from its makers, so the sellers are the mine and the
+   release. 34 OK.
+6. The city's release alone, R with `(b * R) / R < b`: the sector's receipts
+   are b, all from the release, and citySold was handed exactly those. 18 OK.
+7. A short fill with several sellers (0.6 of the bid): local plus imported is
+   the bid exactly, each seller's share in proportion. 16 OK.
+8. The books of every clearing: receipts exact, no seller past its offer, the
+   market's local trades the buyers' receipts, the sellers' units the bids,
+   the city handed what the market recorded, each side's money moved by the
+   trades' values, the stock fell by what it sold and shipped. 14 OK.
+
+On d9a870301's Markets: 130 OK, 0 FAIL, about 1.5 min. Red on the earlier
+lines, each run by the slice with that version's `Markets.java` and then
+restored: on 08789acd2 (the share alone) 20 FAIL, in sections 1, 2, 4, 5 (both
+orders), 6, 7 and 8; on d25256ea6 (main's) 26 FAIL, the same and "imported
+nothing" in 1, 2 and 4. Section 3 is green on all three: the short fill's
+share was never the defect.
 
 PH1 (the rounding residue in `Unemployment.reconcile`): the fixture's
 clearings do not run the month, so it did not meet it.
 
-## 4. Checks
+## 5. Checks
 
 - `./batch-check.sh --fast`: green (compile, maps, Stale 0 firm, tree).
-- `MarketClearCheck`: green, 34 OK. `RefineryCheck`: green, 0 FAIL, without
-  BA1's hold.
-- `sh tools/pick.sh origin/main HEAD`: ALL (272 harnesses; AllChecks changed,
-  and Markets is read by the suite). Review line: "not needed - no money,
-  saves or threading in the diff"; the orchestrator's stranger's review comes
-  at the mends mail.
-- Memory: committed % read before every JVM of mine (84.1; 85.7 when the slice
-  started, briefed to wait at or below 85 before each of its JVMs;
-  78.7, 82.8).
+- `MarketClearCheck`: green, 130 OK.
+- `RefineryCheck`, without BA1's hold: green on 08789acd2 (12.4 min, 0 FAIL)
+  and on d9a870301 (12.0 min, 0 FAIL).
+- `sh tools/pick.sh origin/main HEAD`: ALL (272 harnesses).
+- Memory: committed % read before every JVM of mine (84.1, 78.7, 82.8, 78.4,
+  80.1); the slices were briefed to wait at or below 85 before each of theirs.
 
-## 5. Still to come
+## 6. Still to come
 
-The stranger's review; the 80-run ensemble on the gate box against
+The stranger's second look; the 80-run ensemble on the gate box against
 `docs/ensemble/0.9.226.md` (every clearing's last digits move); the dry run
 (the pick is ALL) on the orchestrator's go.
 

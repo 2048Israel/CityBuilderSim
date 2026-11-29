@@ -464,7 +464,10 @@ public final class Markets {
      * what the buyer is short are whole numbers of that digit no greater than
      * the bid, which a double holds exactly: the units given sum to the take,
      * and with the import the bid, to the bit and in any order, unless the
-     * offers themselves run out first. WHY (MKR1, REV-MKR1 1): the take was
+     * offers run out first: so too where two sellers or more offer, to the
+     * last bit, just what is bid, and none has a digit of the bid to spare past
+     * its piece; what is short is then under a digit a seller, and the world
+     * sells it. WHY (MKR1, REV-MKR1 1): the take was
      * whole, but each seller's units, take x offer / offered, still rounded, so
      * a lone seller offering twice the bid gave x * 2x / 2x, a step short, and
      * nobody booked the step.
