@@ -945,9 +945,9 @@ public final class Kept {
      * page restyles every node on it, every month.
      *
      * <p>THE LAYOUT SETTLES WHEN IT SETTLES (the second dry run, 2026-11-29). The first version let go after the first
-     * frame. A page whose height hangs on its width settles a frame late: on the gate box's fonts the vehicles build page
-     * laid out its old height in that frame and grew 49 px in the next (its column's height asked at the page's width,
-     * then at its own), after the hold had gone, and the skin's step left it 0.8 px off. So the hold lasts until
+     * frame. A page can change height after it: a toast a month shows has the page's foot give its corner up (ToastRoom,
+     * TS1) from a runLater, and on the gate box's headless display that padding, 49 px on the vehicles build page, came
+     * after the first frame and after the hold had gone, and the skin's step left the place 0.8 px off. So the hold lasts until
      * QUIET_PULSES frames in a row have moved no held scroller's content or window, or every place is the player's, and
      * never past MAX_PULSES frames; the next kept draw, or a page drawn new, lets it go at once.
      *

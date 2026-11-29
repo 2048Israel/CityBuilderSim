@@ -534,8 +534,8 @@ public final class FrameBench {
 
     /**
      * A month played and the page drawn again, the path line over the page made this many pixels taller (0 puts it back)
-     * only once the first frame after the draw has been laid out: a page whose layout settles a frame late, as one whose
-     * height hangs on its width does (the vehicles build page on the gate box, 49 px a frame late; FrameCheck 13, F3).
+     * only once the first frame after the draw has been laid out: a page whose sizes change after that frame, as one that
+     * gives its corner up to a toast does (ToastRoom, 49 px on the vehicles build page on the gate box; FrameCheck 13, F3).
      */
     public void monthWithLateHead(double px) throws Exception {
         late(() -> {
@@ -558,10 +558,13 @@ public final class FrameBench {
      * A month played and the page drawn again; once the first frame after the draw has been laid out, the page scroller's
      * thumb pressed where it stands, then the path line made this many pixels taller, the pointer never moved: the layout
      * lands late under a held thumb (FrameCheck 13, REV-UX2 on 779bc1f6a). The scroller's value at the press and once the
-     * layout is in, its window's height then, and 1 if the press reached the thumb; the thumb let go after.
+     * layout is in, its window's height then, 1 if the press reached the thumb, and its content's height at the press and
+     * after; the thumb let go after. The toasts are hidden for it: one coming or going changes the page's foot, and the
+     * skin's own step, which follows the content's height, is not the hold's.
      */
     public double[] monthPressedLate(double px, Press how) throws Exception {
-        double[] at = {Double.NaN, Double.NaN, Double.NaN, 0};
+        double[] at = {Double.NaN, Double.NaN, Double.NaN, 0, Double.NaN, Double.NaN};
+        toasts(false);
         late(() -> {
             ScrollPane sp = ui.frame.scroller();
             Node thumb = thumb(sp);
@@ -571,17 +574,25 @@ public final class FrameBench {
             thumb.removeEventFilter(MouseEvent.MOUSE_PRESSED, heard);
             if (how == Press.FLAG && thumb.getParent().isPressed()) at[3] = 1;
             at[0] = sp.getVvalue();
+            at[4] = sp.getContent().getLayoutBounds().getHeight();
             head(px);
         });
         FollowBench.fx(() -> {
             ScrollPane sp = ui.frame.scroller();
             at[1] = sp.getVvalue();
+            at[5] = sp.getContent().getLayoutBounds().getHeight();
             at[2] = sp.getViewportBounds().getHeight();
             press(thumb(sp), how, false);
             return null;
         });
-        settle();
+        toasts(true);
         return at;
+    }
+
+    /** The toasts' stack shown or hidden, the page's foot with it (ToastRoom). */
+    private void toasts(boolean shown) throws Exception {
+        FollowBench.fx(() -> { ui.toastStack.setVisible(shown); return null; });
+        settle();
     }
 
     /** A scroller's vertical thumb. */

@@ -66,7 +66,7 @@ import java.util.List;
  *      shorter, then one that gives it back, leave the place where it was to half a pixel; a scroll the player makes
  *      between months stays theirs; a page at its foot stays at its foot as it grows, and one at its top at its top.
  *      The same holds when the month's change lands a frame after its draw, the window and the foot (the second dry
- *      run: a page whose layout settles a frame late, the vehicles build page on the gate box).
+ *      run: a toast has the page give its corner up after that frame, the vehicles build page on the gate box).
  *      A thumb pressed while the layout is still to land is not moved under the hand: the press lets the hold go, before
  *      the pointer moves (REV-UX2 on 779bc1f6a), whichever button, and a bar found held stops a putting-back too.
  */
@@ -537,7 +537,7 @@ public class FrameCheck {
         boolean lateNarrowed = head2 != null && late1 != null && near(late1[2], head2[2] - HEAD_PX, 1), lateWidened = late1 != null && late2 != null && near(late2[2], head2[2], 1);
         check("fixture: a month makes the page's window " + (int) HEAD_PX + " px shorter only a frame after its draw (" + view(head2) + " px high, then "
                 + view(late1) + "), the next gives it back as late (" + view(late2) + ")", lateNarrowed && lateWidened);
-        check("a month whose layout settles a frame late keeps the place to the pixel (" + px(head2) + ", then " + px(late1) + ")",
+        check("a month whose layout lands a frame late keeps the place to the pixel (" + px(head2) + ", then " + px(late1) + ")",
                 lateNarrowed && near(late1[0], head2[0], STILL_PX));
         check("...and so does the month that gives the window back as late (" + px(late2) + ")", lateWidened && near(late2[0], head2[0], STILL_PX));
         for (FrameBench.Press how : FrameBench.Press.values()) {
@@ -545,9 +545,9 @@ public class FrameCheck {
             b.scrollTo(SCROLLED);
             double[][] grip = new double[1][];
             quietly(() -> grip[0] = b.monthPressedLate(HEAD_PX, how));
-            boolean took = grip[0][3] == 1 && head2 != null && near(grip[0][2], head2[2] - HEAD_PX, 1);
+            boolean took = grip[0][3] == 1 && grip[0][4] == grip[0][5] && head2 != null && near(grip[0][2], head2[2] - HEAD_PX, 1);
             check("fixture: the page's thumb is pressed (" + words + ") after the month's first frame, and its window is then " + (int) HEAD_PX
-                    + " px shorter (" + String.format("%.1f", grip[0][2]) + " px high)", took);
+                    + " px shorter (" + String.format("%.1f px high, its content %.1f, then %.1f", grip[0][2], grip[0][4], grip[0][5]) + ")", took);
             check("a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (" + words + ": value "
                     + String.format("%.4f, then %.4f", grip[0][0], grip[0][1]) + ")", took && grip[0][0] == grip[0][1]);
             quietly(() -> b.monthWithLateHead(0));
