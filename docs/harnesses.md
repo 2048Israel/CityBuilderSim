@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-11-28 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**267 harness files, 31,168 labelled assertions.** AllChecks runs 267 of them.
+**267 harness files, 31,191 labelled assertions.** AllChecks runs 267 of them.
 
 ## Which harnesses read which class
 
@@ -8198,7 +8198,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2510 the purchase bound brackets the inverse at
   - L2517 a band beyond the purchase limit gives way for the month without a purchase
 
-## CurveCheck.java - 87 labelled assertions
+## CurveCheck.java - 95 labelled assertions
 
 > Proves the curve from the dial the market expects (CD1, spec-city-debt.md
 > section 3): the expected dial's path, the zero rates it compounds to, the
@@ -8214,105 +8214,113 @@ _(this harness does not label its checks through a helper - it prints its findin
 > is discounted on its own month. Every claim of that design is a recurrence
 > ...
 
-  - L244 the
-- **L336 1. calm prices as today**
-  - L338 fixture: the calm city is struck, its dial is neutral and the debt priced is the study's
-  - L341 fixture: it expects its target, so the rule has no reason to move
-  - L343 fixture: the bank's money costs nothing, so the floor is the dial
-  - L347 the dial the market expects is the dial at every month to the horizon
-  - L348 the short rate is the dial plus the two credit spreads
-  - L350 fixture: the credit spreads are something, so the short rate is more than the dial
-  - L353 the calm
-  - L359 fixture: a manager nobody has struck says so, and prices a flat path
-  - L363 an unstruck manager prices the calm city's curve at every maturity
-- **L368 2. hiking inverts**
-  - L372 fixture: the hiking city is struck with the study's dial, and its credibility puts the settle at 3.4%
-  - L376 fixture: the rule says more than the dial (9% against 7%), so there is a gap to close
-  - L381 the gap between the expected dial and the rule closes by e^-1 in DRIFT_MONTHS
-  - L389 the inflation expected a year ahead is e^-1 of the way from where it is to where it settles
-  - L391 ...which is pi_inf + (pi_now - pi_inf) e^-1
-  - L392 the dial expected at the horizon is the rule at where inflation settles
-  - L395 the 10-year sits under the 1-year: the curve inverts
-  - L396 the 1-month is the dial plus the two spreads: the short end is unmoved
-  - L398 ...and it is getRate()
-- **L404 3. behind is steep**
-  - L406 fixture: the behind city holds its dial at 1% by hand against a rule far above it
-  - L410 fixture: the bank's money costs nothing, so the floor is the dial
-  - L411 the 1-year is more than two points over the 1-month
-  - L414 the 10-year is at least three points over the old parallel curve's: cheap long money is gone
-- **L421 4. QE bends the long end**
-  - L423 fixture: the central bank holds a quarter of the QE city's term paper and none of the calm city's
-  - L425 fixture: the two cities have the same floor and the same short rate
-  - L428 fixture: a quarter held is a part of the full compression, not all of it
-  - L430 the QE city's
-  - L434 nothing is taken off at a year: the short end has no premium
-  - L435 ...nor at a month
-- **L441 5. the autopilot's gap is nothing**
-  - L444 fixture: the city is past its base month with a year of prices, and the rule has the dial
-  - L456 fixture: the inflation the rule reads is set SHOCK over the target, and the city expects the target
-  - L462 fixture: at Strict the rule says something other than Standard's at this inflation, so the curve's rule matters
-  - L496 fixture: at
-  - L499 at
-  - L500 at
-  - L502 at
-  - L505 at
-  - L508 at
-  - L513 at
-  - L517 at
-  - L519 at
-- **L532 6. every payment on its month**
-  - L540 fixture: each piece has a payment for every month it has left
-  - L543 fixture: the dollar piece is dollars, at parity
-  - L548 the
-  - L551 the dollar term loan is worth the sum of its payments at the world's factors
-  - L555 fixture: pricing the term loan at one rate would have been a different price (the curve is not flat)
-  - L561 the
-  - L572 two 20-year term loans with coupons a point apart yield differently on a steep curve
-  - L574 ...and neither yield is the curve's rate at 240 months: the yield is a result, not the rate it was priced at
-- **L651 7. the issue at the curve**
-  - L658 fixture: the city read the target and expected the target when the dial was held, so its path is flat but for the hold
-  - L659 fixture: the dial is held by hand, two points under the dial the market expects it to settle at (the rule at the inflation it expects)
-  - L661 fixture: its curve is steep - not flat, the 1-year over the 1-month and the 10-year over the 1-month by points
-  - L665 fixture: the city can pay for buying back any one piece it borrows (a buyback costs about what the piece raised): its cash is set, STEEP_CASH
-  - L671 fixture: the serial was booked
-  - L675 the serial's booked coupon prices its schedule at par on the curve: its market value is its face, to a cent per million
-  - L681 fixture: the term loan was booked on the quote it was shown
-  - L688 the term loan is worth its quoted gross (what it raised and the fees) the moment it is booked, to a cent per million
-  - L694 fixture: the note was booked on the quote it was shown
-  - L699 the note's market value is at or above what it raised
-- **L708 8. no money pump**
-  - L717 fixture: the trading city earns abroad, so its dollar window is open
-  - L763 fixture: the
-  - L768 the
-  - L773 the
-- **L781 9. BondMarket reads the city's curve**
-  - L783 fixture: the bond market is attached to the city's readings
-  - L785 fixture: the curve being read is the steep one, not a flat one
-  - L787 the bond market's benchmark at
-  - L789 ...and the curve it reads is not the parallel one: its 10-year is not the short rate plus the premium
-- **L795 10. the strike holds through the month and a save**
-  - L800 fixture: the city, with its pieces on the books, saved to slot 10 of its scratch root
-  - L805 fixture: the loaded city has the same pieces
-  - L806 the loaded city is struck
-  - L807 the struck inflation comes back to the bit
-  - L808 the struck expectation comes back to the bit
-  - L810 the
-  - L814 piece
-  - L825 fixture: the basket is based, so the month's end reads the city's prices and moves what it expects
-  - L832 fixture: the end of the month moved the expectation
-  - L833 after the month the struck expectation is what Expectations read before the press
-  - L835 ...and it is not what the month's end has since made of it
-  - L836 after the month the struck inflation is what the month's top read
-  - L839 the next press strikes the new expectation
-  - L840 ...and the new inflation
-- **L845 11. the parts add up**
-  - L849 the
-  - L855 fixture: the QE city's compression is something, so the sum has a part to lose
-- **L865 12. how often it fires in a real run**
-  - L883 fixture: the basket is based when the smoothed inflation is set (
-  - L909 fixture: every month of the run was struck
-  - L910 the struck pair moved in at least one month of the run (
-  - L912 ...and in the month after the smoothed inflation was set over the target (
+  - L246 the
+- **L338 1. calm prices as today**
+  - L340 fixture: the calm city is struck, its dial is neutral and the debt priced is the study's
+  - L343 fixture: it expects its target, so the rule has no reason to move
+  - L345 fixture: the bank's money costs nothing, so the floor is the dial
+  - L349 the dial the market expects is the dial at every month to the horizon
+  - L350 the short rate is the dial plus the two credit spreads
+  - L352 fixture: the credit spreads are something, so the short rate is more than the dial
+  - L355 the calm
+  - L361 fixture: a manager nobody has struck says so, and prices a flat path
+  - L365 an unstruck manager prices the calm city's curve at every maturity
+- **L370 2. hiking inverts**
+  - L374 fixture: the hiking city is struck with the study's dial, and its credibility puts the settle at 3.4%
+  - L378 fixture: the rule says more than the dial (9% against 7%), so there is a gap to close
+  - L383 the gap between the expected dial and the rule closes by e^-1 in DRIFT_MONTHS
+  - L391 the inflation expected a year ahead is e^-1 of the way from where it is to where it settles
+  - L393 ...which is pi_inf + (pi_now - pi_inf) e^-1
+  - L394 the dial expected at the horizon is the rule at where inflation settles
+  - L397 the 10-year sits under the 1-year: the curve inverts
+  - L398 the 1-month is the dial plus the two spreads: the short end is unmoved
+  - L400 ...and it is getRate()
+- **L406 3. behind is steep**
+  - L408 fixture: the behind city holds its dial at 1% by hand against a rule far above it
+  - L412 fixture: the bank's money costs nothing, so the floor is the dial
+  - L413 the 1-year is more than two points over the 1-month
+  - L416 the 10-year is at least three points over the old parallel curve's: cheap long money is gone
+- **L423 4. QE bends the long end**
+  - L425 fixture: the central bank holds a quarter of the QE city's term paper and none of the calm city's
+  - L427 fixture: the two cities have the same floor and the same short rate
+  - L430 fixture: a quarter held is a part of the full compression, not all of it
+  - L432 the QE city's
+  - L436 nothing is taken off at a year: the short end has no premium
+  - L437 ...nor at a month
+- **L443 5. the autopilot's gap is nothing**
+  - L446 fixture: the city is past its base month with a year of prices, and the rule has the dial
+  - L458 fixture: the inflation the rule reads is set SHOCK over the target, and the city expects the target
+  - L464 fixture: at Strict the rule says something other than Standard's at this inflation, so the curve's rule matters
+  - L495 fixture: after the press the rule holds the dial and its shadow stands off the dial, so the two paths part
+  - L497 fixture: the market's dial DRIFT_MONTHS on is the rule's recurrence (read, so the path is held)
+  - L499 the player takes the dial where it stands (takeTheDial()), no month and no strike after: the rule no longer holds it
+  - L501 ...and the market prices the hand's path at once: the floor's gap to the rule a DRIFT_MONTHS e-fold down
+  - L504 handed back to the autopilot, no month and no strike after: the rule holds the dial, its shadow the dial (the hand-over)
+  - L506 ...and the market prices the rule's path from the dial at once
+  - L507 fixture: ...which is not the hand's path
+  - L509 the autopilot turned off, no month and no strike after: the hand's path again
+  - L542 fixture: at
+  - L545 at
+  - L546 at
+  - L548 at
+  - L551 at
+  - L554 at
+  - L559 at
+  - L563 at
+  - L565 at
+- **L578 6. every payment on its month**
+  - L586 fixture: each piece has a payment for every month it has left
+  - L589 fixture: the dollar piece is dollars, at parity
+  - L594 the
+  - L597 the dollar term loan is worth the sum of its payments at the world's factors
+  - L601 fixture: pricing the term loan at one rate would have been a different price (the curve is not flat)
+  - L607 the
+  - L618 two 20-year term loans with coupons a point apart yield differently on a steep curve
+  - L620 ...and neither yield is the curve's rate at 240 months: the yield is a result, not the rate it was priced at
+- **L697 7. the issue at the curve**
+  - L704 fixture: the city read the target and expected the target when the dial was held, so its path is flat but for the hold
+  - L705 fixture: the dial is held by hand, two points under the dial the market expects it to settle at (the rule at the inflation it expects)
+  - L707 fixture: its curve is steep - not flat, the 1-year over the 1-month and the 10-year over the 1-month by points
+  - L711 fixture: the city can pay for buying back any one piece it borrows (a buyback costs about what the piece raised): its cash is set, STEEP_CASH
+  - L717 fixture: the serial was booked
+  - L721 the serial's booked coupon prices its schedule at par on the curve: its market value is its face, to a cent per million
+  - L727 fixture: the term loan was booked on the quote it was shown
+  - L734 the term loan is worth its quoted gross (what it raised and the fees) the moment it is booked, to a cent per million
+  - L740 fixture: the note was booked on the quote it was shown
+  - L745 the note's market value is at or above what it raised
+- **L754 8. no money pump**
+  - L763 fixture: the trading city earns abroad, so its dollar window is open
+  - L809 fixture: the
+  - L814 the
+  - L819 the
+- **L827 9. BondMarket reads the city's curve**
+  - L829 fixture: the bond market is attached to the city's readings
+  - L831 fixture: the curve being read is the steep one, not a flat one
+  - L833 the bond market's benchmark at
+  - L835 ...and the curve it reads is not the parallel one: its 10-year is not the short rate plus the premium
+- **L841 10. the strike holds through the month and a save**
+  - L846 fixture: the city, with its pieces on the books, saved to slot 10 of its scratch root
+  - L851 fixture: the loaded city has the same pieces
+  - L852 the loaded city is struck
+  - L853 the struck inflation comes back to the bit
+  - L854 the struck expectation comes back to the bit
+  - L856 the
+  - L860 piece
+  - L871 fixture: the basket is based, so the month's end reads the city's prices and moves what it expects
+  - L878 fixture: the end of the month moved the expectation
+  - L879 after the month the struck expectation is what Expectations read before the press
+  - L881 ...and it is not what the month's end has since made of it
+  - L882 after the month the struck inflation is what the month's top read
+  - L885 the next press strikes the new expectation
+  - L886 ...and the new inflation
+- **L891 11. the parts add up**
+  - L895 the
+  - L901 fixture: the QE city's compression is something, so the sum has a part to lose
+- **L911 12. how often it fires in a real run**
+  - L929 fixture: the basket is based when the smoothed inflation is set (
+  - L955 fixture: every month of the run was struck
+  - L956 the struck pair moved in at least one month of the run (
+  - L958 ...and in the month after the smoothed inflation was set over the target (
 
 ## DeathCareFirstCheck.java - 68 labelled assertions
 
@@ -31257,7 +31265,7 @@ _(no printed sections or labelled assertions found)_
   - L1795 a save from a newer build over a whole city, its months apart, is not the city kept: it is left off and counted (
   - L1801 a deleted save over a whole city is not kept: the slot is empty and counted nowhere (
 
-## RateRuleCheck.java - 122 labelled assertions
+## RateRuleCheck.java - 137 labelled assertions
 
 > The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2).
 > 
@@ -31273,128 +31281,143 @@ _(no printed sections or labelled assertions found)_
 > number. "The bound" for a month is RULE_CLOSE x |the rule's rate - the shadow before| + RULE_STEP:
 > ...
 
-  - L366 fixture: the spike moves the 12-month figure by its size on the path's year, (1 + the pace) x (SPIKE - 1)
-  - L367 fixture (the finding, caused): the old rule, advisedPolicyRate(inflation()), moves at S by at least 0.9 x TAYLOR_WEIGHT x the figure's move
-  - L372 fixture (the finding, caused): ...and jumps back at S+12 when the month leaves the window, by as much as the dial's floor leaves it
-  - L378 fixture: the rule has settled: the shadow stands within what is left of its first gap to the rule's rate on the steady path, after
-  - L380 fixture: the settling was a real one: the dial came down from where it started
-  - L384 every month from the first rate to S+
-  - L385 the dial's move at S is under a quarter of the old rule's
-  - L387 ...and its move at S+12 is under a quarter of the old rule's: nothing comes back when the month leaves the window
-  - L391 every month the shadow stands within half a RULE_STEP of the dial: the dial is the step nearest it
-  - L397 ...and every month the rule holds it the dial stands on the RULE_STEP grid
-  - L402 fixture: on target the rule's own rate is on the grid (the neutral rate), and the dial starts off it by more than a step
-  - L406 on target the dial settles on the rule's own rate, not a step off it (stepping toward the shadow and never past it, it stood a step above for good)
-  - L418 fixture: a level step lifts the year's figure for twelve months, S to S+11, and the month it leaves the window it is the path's again
-  - L422 fixture (the finding, caused): the old rule falls at S+12 by at least 0.9 x TAYLOR_WEIGHT x the figure's fall
-  - L426 a level step: every month the dial moves no more than the bound
-  - L427 ...and its move at S+12, when the step leaves the window, is under a quarter of the old rule's
-  - L431 ...and every month the shadow stands within half a RULE_STEP of the dial
-  - L434 the rule still answers a real rise: twelve months into the step the shadow is the closed form of RULE_CLOSE a month toward the rule's rate
-  - L435 ...and the dial has followed it up, to the step nearest the shadow
-  - L443 the proof can fail: the old rule, the dial set whole to the rule's rate each month, breaks the bound at S, where the spike enters the year, and at S+12, wher...
-  - L467 fixture: the five indexes and their rules are identical to month S - 1, to the bit
-  - L471 fixture: the five components of food and energy weigh something and not everything, and the core the rest less the fees
-  - L488 fixture: the headline index of the food-and-energy shock and the broad one agree to 1e-12 of its level in every month
-  - L491 fixture: the food-and-energy shock lifts the year's headline figure by its weight in the basket x the rise x (1 + the pace)
-  - L493 fixture (the finding, caused): the old rule reading the headline would have risen over the shock by at least 0.9 x TAYLOR_WEIGHT x the figure's rise
-  - L499 (a) food and energy dearer: the core's year stays the steady path's in every month of the shock and the twelve after
-  - L502 (a) ...and the dial stays within RULE_STEP of its value at S - 1 through the shock and the twelve months after
-  - L504 (a) ...so that over the shock it moves under a quarter of what the old rule would have
-  - L511 (a) the proof can fail: the same shock read through the headline's year, not the core's, moves the dial by more than RULE_STEP
-  - L514 (b) every price and fee dearer: the core's year rises by (1 + the pace) x the broad rise
-  - L515 (b) ...and the dial ends the shock above (a)'s
-  - L518 (b) ...and is above it in every month of the twelve after
-  - L525 fees raised: the headline index is the steady path's x (1 + the fees' weight x the raise) in every month
-  - L526 ...so the year's headline figure rises by (1 + the pace) x that at S
-  - L529 ...and the core does not move: its level and its year are the steady path's in every month
-  - L531 ...and the dial stays within RULE_STEP of its value at S - 1
-  - L532 fixture (the finding, caused): the old rule reading the headline would have moved at S by at least 0.9 x TAYLOR_WEIGHT x the figure's move
-  - L542 (c) rent following food up: the core's level is (a)'s x (1 + rent's share of the core x the rent's rise) from the rise's end
-  - L543 (c) ...so the core's year rises over (a)'s by (1 + the pace) x that, at the rise's end
-  - L544 (c) ...and the dial ends above (a)'s
-  - L609 fixture: a rule under the player's hand holds a stale shadow, apart from the dial
-  - L611 followDial() makes the shadow the dial
-  - L614 setAutopilot(true) when it was off sets the shadow to the dial, a stale one too: the hand-over
-  - L617 ...and setAutopilot(true) when it was on leaves the shadow where it was
-  - L620 ...and a second hand-over after the hand again starts from the dial
-  - L624 fixture (the finding, caused): the old rule at 0% inflation would jump the dial from the hand's by more than twice the bound
-  - L628 the first ruleMonth at 0% inflation moves the dial no more than the bound
-  - L629 ...and the shadow closes RULE_CLOSE of its gap to the rule's rate
-  - L630 ...and the dial, falling, stands at the step nearest the shadow and under where it was
-  - L655 fixture: the band's currency aim set the dial at the world's rate and a 1% term
-  - L656 ...and currencyTermInDial() reads that term out of it
-  - L657 followDial(currencyTermInDial()) leaves the shadow the dial less the term it carries: the world's rate
-  - L662 the mix's first month moves the shadow from the world's rate RULE_CLOSE of the way to the rule's
-  - L663 ...and the dial is the step nearest that shadow plus today's 2% term, whole: not the 1% the old dial carried, kept
-  - L666 ...so the gap's rise from 1% to 2% raised the dial by the rise and the rule's month, to a half step
-  - L669 ...and ruledDial() said that dial to the bit
-  - L725 fixture: struck with the rule's shadow, on the autopilot, not tied
-  - L728 with the rule's shadow struck, the expected path's first
-  - L730 ...and so are the curve's, from the floor
-  - L733 fixture (the call can fail): the DRIFT_MONTHS path from the same dial stands more than a step off the rule's in its first months
-  - L737 struck again with the same pair and another shadow, the expected path is the new shadow's recurrence to the bit: the cache keys on the shadow
-  - L739 ...and so is the curve's
-  - L741 fixture: the two shadows' paths stand apart
-  - L745 ...and the held path is the bare YieldCurve.ruledPath() at every month of the horizon, to the bit
-  - L748 struck without a shadow (a month the rule did not hold the dial), the expected path is the DRIFT_MONTHS one again, to the bit
-  - L758 fixture: the index's first rate is the SETTLING_MONTHS + WINDOW-th month
-  - L761 before the first rate the rule is not asked: the dial is where it was, and the shadow is the dial
-  - L763 fixture (the finding, caused): the old rule at the first rate would jump the dial by more than twice the bound
-  - L765 the dial's move in the first month with hasRate() is no more than the bound
-  - L813 fixture: the basket is based without groceries, and they join it WEIGHT_MONTHS after the basing
-  - L815 fixture: the headline stood off its link at the join by the meals' rise at their weight, so a core linked at the headline would have jumped
-  - L817 the core's level is unchanged across the join: the flat prices' level, the month before and the month of the join
-  - L818 fixture: the basket is struck again REBASE_MONTHS after the join, the headline off its link again
-  - L820 the core's level is unchanged across the rebase at REBASE_MONTHS likewise
-  - L821 the core's level is the flat prices' level, 1, in every month from the basing to the end
-  - L822 ...so the core's year is nothing in every month it has one, while the headline's year is the meals' and groceries' rise
-  - L838 fixture: the town's price index is based and has a year of prices
-  - L846 fixture: the regime is neither a peg nor gold nor a band, so the inflation rule has the dial
-  - L853 fixture: the player's hand put the dial over the rule's rate, so the rule has a gap to close
-  - L856 fixture: handed back to the rule, its shadow is the dial
-  - L895 the town's dial and shadow after each of
-  - L896 ...and the town's dial moved no more than the bound in any of them
-  - L897 fixture: the rule was exercised: the dial moved in more than one month, and the shadow stood apart from it in most
-  - L899 under the autopilot the town's expected path, every month, is the rule's recurrence from its shadow for the first
-  - L901 fixture (the call can fail): in most of those months the DRIFT_MONTHS path stands apart from it
-  - L915 fixture: the player's hand turned the rule off and holds the dial where it left it
-  - L916 with the autopilot off for
-  - L933 fixture: the rule has the dial again and its shadow stands apart from it by more than a millionth
-  - L961 a save made while a currency aim holds the dial carries the dial less its term (policyRuleShadow), not a stale shadow
-  - L970 a save made after a hand-over, before the rule's first month, carries no shadow (heldRuleShadow() NaN, policyRuleShadow null), and the shadow reads as the dial
-  - L979 fixture: the save carries the shadow under policyRuleShadow and the price index's array whole, with the core's tail
-  - L986 the shadow comes back from the save to the bit
-  - L987 the dial comes back to the bit
-  - L988 coreInflation() comes back to the bit
-  - L989 getCoreIndex() comes back to the bit
-  - L990 hasCoreRate() comes back, and the rule still reads the core
-  - L991 the rule's other settings come back: the autopilot, the target and the strictness
-  - L995 one month played on both gives the same dial to the bit
-  - L997 ...the same shadow
-  - L998 ...and the same core, its year and its level
-  - L1019 fixture: the copied save carries the shadow and the price index's array with the core's tail
-  - L1022 fixture: the old save has no shadow, and the price index's array is CORE_TAIL slots shorter
-  - L1029 a save from before ASH2 loads with the dial it saved, the autopilot still on
-  - L1030 ...its shadow is the loaded dial
-  - L1031 ...the core has no year of its own, so the rule reads the headline's: ruleInflation() equals inflation() to the bit
-  - L1033 ...and the headline's year is the saved city's, the array's ring intact
-  - L1041 fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial
-  - L1045 fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save
-  - L1046 loaded into it, the save from before ASH2 leaves the shadow the loaded dial, not the one the game held (heldRuleShadow() NaN)
-  - L1053 fixture (the finding, caused): the old rule would jump this save's dial in its first month by more than twice the bound
-  - L1055 its first month moves the dial no more than the bound
-  - L1057 ...and the warm load's first month is the cold load's to the bit: the dial and the shadow
-  - L1059 ...the core has begun its year, and the rule still reads the headline's until it has one
-  - L1069 a bare index restored from its whole array has the core's year, level and rate to the bit
-  - L1073 fixture: the array less CORE_TAIL restores as a based index with a headline year of its own
-  - L1075 a bare index restored from its array less CORE_TAIL has no core rate, and ruleInflation() equals inflation() to the bit
-  - L1087 ...and after WINDOW months more it still has none, reading the headline each month
-  - L1088 ...and after WINDOW + 1 months more fed it has one
-  - L1089 ...and that core's year is the steady path's
-  - L1098 every month the town played has a money audit
-  - L1099 ...and each one's residual is within MoneyAudit.tolerance(CENT, moved)
-  - L1100 every month the reloaded towns played has an audit, and each one's residual is within the tolerance too
+  - L368 fixture: the spike moves the 12-month figure by its size on the path's year, (1 + the pace) x (SPIKE - 1)
+  - L369 fixture (the finding, caused): the old rule, advisedPolicyRate(inflation()), moves at S by at least 0.9 x TAYLOR_WEIGHT x the figure's move
+  - L374 fixture (the finding, caused): ...and jumps back at S+12 when the month leaves the window, by as much as the dial's floor leaves it
+  - L380 fixture: the rule has settled: the shadow stands within what is left of its first gap to the rule's rate on the steady path, after
+  - L382 fixture: the settling was a real one: the dial came down from where it started
+  - L386 every month from the first rate to S+
+  - L387 the dial's move at S is under a quarter of the old rule's
+  - L389 ...and its move at S+12 is under a quarter of the old rule's: nothing comes back when the month leaves the window
+  - L393 every month the shadow stands within half a RULE_STEP of the dial: the dial is the step nearest it
+  - L399 ...and every month the rule holds it the dial stands on the RULE_STEP grid
+  - L404 fixture: on target the rule's own rate is on the grid (the neutral rate), and the dial starts off it by more than a step
+  - L408 on target the dial settles on the rule's own rate, not a step off it (stepping toward the shadow and never past it, it stood a step above for good)
+  - L420 fixture: a level step lifts the year's figure for twelve months, S to S+11, and the month it leaves the window it is the path's again
+  - L424 fixture (the finding, caused): the old rule falls at S+12 by at least 0.9 x TAYLOR_WEIGHT x the figure's fall
+  - L428 a level step: every month the dial moves no more than the bound
+  - L429 ...and its move at S+12, when the step leaves the window, is under a quarter of the old rule's
+  - L433 ...and every month the shadow stands within half a RULE_STEP of the dial
+  - L436 the rule still answers a real rise: twelve months into the step the shadow is the closed form of RULE_CLOSE a month toward the rule's rate
+  - L437 ...and the dial has followed it up, to the step nearest the shadow
+  - L445 the proof can fail: the old rule, the dial set whole to the rule's rate each month, breaks the bound at S, where the spike enters the year, and at S+12, wher...
+  - L469 fixture: the five indexes and their rules are identical to month S - 1, to the bit
+  - L473 fixture: the five components of food and energy weigh something and not everything, and the core the rest less the fees
+  - L490 fixture: the headline index of the food-and-energy shock and the broad one agree to 1e-12 of its level in every month
+  - L493 fixture: the food-and-energy shock lifts the year's headline figure by its weight in the basket x the rise x (1 + the pace)
+  - L495 fixture (the finding, caused): the old rule reading the headline would have risen over the shock by at least 0.9 x TAYLOR_WEIGHT x the figure's rise
+  - L501 (a) food and energy dearer: the core's year stays the steady path's in every month of the shock and the twelve after
+  - L504 (a) ...and the dial stays within RULE_STEP of its value at S - 1 through the shock and the twelve months after
+  - L506 (a) ...so that over the shock it moves under a quarter of what the old rule would have
+  - L513 (a) the proof can fail: the same shock read through the headline's year, not the core's, moves the dial by more than RULE_STEP
+  - L516 (b) every price and fee dearer: the core's year rises by (1 + the pace) x the broad rise
+  - L517 (b) ...and the dial ends the shock above (a)'s
+  - L520 (b) ...and is above it in every month of the twelve after
+  - L527 fees raised: the headline index is the steady path's x (1 + the fees' weight x the raise) in every month
+  - L528 ...so the year's headline figure rises by (1 + the pace) x that at S
+  - L531 ...and the core does not move: its level and its year are the steady path's in every month
+  - L533 ...and the dial stays within RULE_STEP of its value at S - 1
+  - L534 fixture (the finding, caused): the old rule reading the headline would have moved at S by at least 0.9 x TAYLOR_WEIGHT x the figure's move
+  - L544 (c) rent following food up: the core's level is (a)'s x (1 + rent's share of the core x the rent's rise) from the rise's end
+  - L545 (c) ...so the core's year rises over (a)'s by (1 + the pace) x that, at the rise's end
+  - L546 (c) ...and the dial ends above (a)'s
+  - L611 fixture: a rule under the player's hand holds a stale shadow, apart from the dial
+  - L613 followDial() makes the shadow the dial
+  - L616 setAutopilot(true) when it was off sets the shadow to the dial, a stale one too: the hand-over
+  - L619 ...and setAutopilot(true) when it was on leaves the shadow where it was
+  - L622 ...and a second hand-over after the hand again starts from the dial
+  - L626 fixture (the finding, caused): the old rule at 0% inflation would jump the dial from the hand's by more than twice the bound
+  - L630 the first ruleMonth at 0% inflation moves the dial no more than the bound
+  - L631 ...and the shadow closes RULE_CLOSE of its gap to the rule's rate
+  - L632 ...and the dial, falling, stands at the step nearest the shadow and under where it was
+  - L657 fixture: the band's currency aim set the dial at the world's rate and a 1% term
+  - L658 ...and currencyTermInDial() reads that term out of it
+  - L659 followDial(currencyTermInDial()) leaves the shadow the dial less the term it carries: the world's rate
+  - L664 the mix's first month moves the shadow from the world's rate RULE_CLOSE of the way to the rule's
+  - L665 ...and the dial is the step nearest that shadow plus today's 2% term, whole: not the 1% the old dial carried, kept
+  - L668 ...so the gap's rise from 1% to 2% raised the dial by the rise and the rule's month, to a half step
+  - L671 ...and ruledDial() said that dial to the bit
+  - L731 fixture: struck once, on the autopilot, the city letting the rule hold the dial, not tied
+  - L735 with the rule holding the dial, the expected path's first
+  - L737 ...and so are the curve's, from the floor
+  - L740 fixture (the call can fail): the DRIFT_MONTHS path from the same dial stands more than a step off the rule's in its first months
+  - L744 the shadow moved, the pair as struck: the expected path is the new shadow's recurrence to the bit, so the cache keys on the shadow
+  - L746 ...and so is the curve's
+  - L748 fixture: the two shadows' paths stand apart
+  - L752 ...and the held path is the bare YieldCurve.ruledPath() at every month of the horizon, to the bit
+  - L755 the player takes the dial where it stands (takeTheDial()), no strike: the rule no longer holds it, and the path is the hand's (DRIFT_MONTHS) to the bit
+  - L757 ...and so is the curve's
+  - L760 handed back to the autopilot, no strike: the rule holds the dial, its shadow the dial (the hand-over), and the path is its recurrence from the dial, to the bit
+  - L762 ...and so is the curve's
+  - L763 fixture: ...which is not the hand's path
+  - L765 the autopilot turned off, no strike: the hand's path again, to the bit
+  - L768 the autopilot on and the city no longer letting the rule hold the dial (a peg, gold, a band's currency aim, no year of prices): the hand's path, to the bit
+  - L776 a bare manager handed no city has no prices for the rule to read: on the autopilot it prices the hand's path, as before ASH2
+  - L786 fixture: the index's first rate is the SETTLING_MONTHS + WINDOW-th month
+  - L789 before the first rate the rule is not asked: the dial is where it was, and the shadow is the dial
+  - L791 fixture (the finding, caused): the old rule at the first rate would jump the dial by more than twice the bound
+  - L793 the dial's move in the first month with hasRate() is no more than the bound
+  - L841 fixture: the basket is based without groceries, and they join it WEIGHT_MONTHS after the basing
+  - L843 fixture: the headline stood off its link at the join by the meals' rise at their weight, so a core linked at the headline would have jumped
+  - L845 the core's level is unchanged across the join: the flat prices' level, the month before and the month of the join
+  - L846 fixture: the basket is struck again REBASE_MONTHS after the join, the headline off its link again
+  - L848 the core's level is unchanged across the rebase at REBASE_MONTHS likewise
+  - L849 the core's level is the flat prices' level, 1, in every month from the basing to the end
+  - L850 ...so the core's year is nothing in every month it has one, while the headline's year is the meals' and groceries' rise
+  - L866 fixture: the town's price index is based and has a year of prices
+  - L874 fixture: the regime is neither a peg nor gold nor a band, so the inflation rule has the dial
+  - L881 fixture: the player's hand put the dial over the rule's rate, so the rule has a gap to close
+  - L884 fixture: handed back to the rule, its shadow is the dial
+  - L923 the town's dial and shadow after each of
+  - L924 ...and the town's dial moved no more than the bound in any of them
+  - L925 fixture: the rule was exercised: the dial moved in more than one month, and the shadow stood apart from it in most
+  - L927 under the autopilot the town's expected path, every month, is the rule's recurrence from its shadow for the first
+  - L929 fixture (the call can fail): in most of those months the DRIFT_MONTHS path stands apart from it
+  - L945 fixture: the player's hand turned the rule off and holds the dial where it left it
+  - L946 with the autopilot off for
+  - L947 ...and the town's expected path is the hand's (DRIFT_MONTHS) after every one, to the bit
+  - L964 fixture: the rule has the dial again and its shadow stands apart from it by more than a millionth
+  - L993 a save made while a currency aim holds the dial carries the dial less its term (policyRuleShadow), not a stale shadow
+  - L1002 a save made after a hand-over, before the rule's first month, carries no shadow (heldRuleShadow() NaN, policyRuleShadow null), and the shadow reads as the dial
+  - L1011 fixture: the save carries the shadow under policyRuleShadow and the price index's array whole, with the core's tail
+  - L1018 the shadow comes back from the save to the bit
+  - L1019 the dial comes back to the bit
+  - L1020 coreInflation() comes back to the bit
+  - L1021 getCoreIndex() comes back to the bit
+  - L1022 hasCoreRate() comes back, and the rule still reads the core
+  - L1023 the rule's other settings come back: the autopilot, the target and the strictness
+  - L1027 one month played on both gives the same dial to the bit
+  - L1029 ...the same shadow
+  - L1030 ...and the same core, its year and its level
+  - L1052 fixture: the town's rule holds the dial, struck, its shadow off the dial
+  - L1054 fixture: the town's path is the rule's recurrence from its shadow (read, so it is held)
+  - L1058 the player takes the town's dial where it stands, no month and no strike: the path is the hand's at once, to the bit
+  - L1063 ...saved and loaded on a fresh game: the hand on the dial, and the hand's path to the bit, the town's own
+  - L1068 handed back, no month and no strike: the rule holds the dial from the dial (the hand-over's shadow), its path at once, to the bit
+  - L1070 fixture: ...which is not the hand's path
+  - L1073 ...saved and loaded on a fresh game: the rule on the dial from the dial, and its path to the bit, the town's own
+  - L1095 fixture: the copied save carries the shadow and the price index's array with the core's tail
+  - L1098 fixture: the old save has no shadow, and the price index's array is CORE_TAIL slots shorter
+  - L1105 a save from before ASH2 loads with the dial it saved, the autopilot still on
+  - L1106 ...its shadow is the loaded dial
+  - L1107 ...the core has no year of its own, so the rule reads the headline's: ruleInflation() equals inflation() to the bit
+  - L1109 ...and the headline's year is the saved city's, the array's ring intact
+  - L1117 fixture: a game already playing, the autopilot on, holds a shadow of its own apart from the dial
+  - L1121 fixture: loadGame() on the initialised game kept its managers: the same DebtManager read the save
+  - L1122 loaded into it, the save from before ASH2 leaves the shadow the loaded dial, not the one the game held (heldRuleShadow() NaN)
+  - L1129 fixture (the finding, caused): the old rule would jump this save's dial in its first month by more than twice the bound
+  - L1131 its first month moves the dial no more than the bound
+  - L1133 ...and the warm load's first month is the cold load's to the bit: the dial and the shadow
+  - L1135 ...the core has begun its year, and the rule still reads the headline's until it has one
+  - L1145 a bare index restored from its whole array has the core's year, level and rate to the bit
+  - L1149 fixture: the array less CORE_TAIL restores as a based index with a headline year of its own
+  - L1151 a bare index restored from its array less CORE_TAIL has no core rate, and ruleInflation() equals inflation() to the bit
+  - L1163 ...and after WINDOW months more it still has none, reading the headline each month
+  - L1164 ...and after WINDOW + 1 months more fed it has one
+  - L1165 ...and that core's year is the steady path's
+  - L1174 every month the town played has a money audit
+  - L1175 ...and each one's residual is within MoneyAudit.tolerance(CENT, moved)
+  - L1176 every month the reloaded towns played has an audit, and each one's residual is within the tolerance too
 
 ## ReadPathCheck.java - 58 labelled assertions
 

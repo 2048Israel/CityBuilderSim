@@ -45,8 +45,10 @@ import java.util.function.IntToDoubleFunction;
  *      dial - at Standard and at Strict. (FS13: on a city whose inflation and expectation are
  *      SET, the rule reading SHOCK over the target it expects, where Strict and Standard part.)
  *      ASH2: the rule smooths, so the dial is the rule's month, and the market prices the rule's
- *      own recurrence from the shadow it struck (REV-ASH2, ASH2-A; YieldCurve.ruledPath()): what
- *      stands over the shadow closes at DRIFT_MONTHS, the shadow RULE_CLOSE a month on the rule.
+ *      own recurrence from its shadow (REV-ASH2, ASH2-A; YieldCurve.ruledPath()): what stands over
+ *      the shadow closes at DRIFT_MONTHS, the shadow RULE_CLOSE a month on the rule. Who holds the
+ *      dial is read as it stands: taken by hand, handed back and turned off again, with no month
+ *      or strike between, the path is the hand's, the rule's from the dial, the hand's.
  *   6. Every payment on its month: a term loan, a serial, a note and a dollar
  *      term loan are worth the hand sum of their flows at their factors; the
  *      solved yield reprices them flat to the cent; two 20-year loans with
@@ -462,6 +464,50 @@ public class CurveCheck {
         check("fixture: at Strict the rule says something other than Standard's at this inflation, so the curve's rule matters",
                 strictnessMatters(c));
         autopilotMonth(c, "Strict");
+        handChanged(c);
+    }
+
+    /** The dial the market expects DRIFT_MONTHS on while the player holds the dial: the floor's gap to the rule at the struck inflation, a DRIFT_MONTHS e-fold down (expectedPath()). */
+    static double handDialIn(DebtManager dm) {
+        double rule = dm.advisedPolicyRate(dm.getStruckInflation());
+        double ruleThen = dm.advisedPolicyRate(inflationIn(dm.getStruckInflation(), dm.getStruckExpected(), YieldCurve.DRIFT_MONTHS));
+        return ruleThen + (dm.floorRate() - rule) * Math.exp(-1);
+    }
+
+    /** ...and while the rule holds it: its recurrence from its shadow now, the floor over the shadow a DRIFT_MONTHS e-fold down (ruledPath()). */
+    static double ruledDialIn(DebtManager dm) {
+        double shadow = dm.getRuleShadow(), over = dm.floorRate() - shadow;
+        for (int t = 1; t <= YieldCurve.DRIFT_MONTHS; t++)
+            shadow += DebtManager.RULE_CLOSE * (dm.advisedPolicyRate(inflationIn(dm.getStruckInflation(), dm.getStruckExpected(), t)) - shadow);
+        return shadow + over * Math.exp(-1);
+    }
+
+    /**
+     * REV-ASH2: who holds the dial is read as it stands, not as the month's strike found it. Straight after the
+     * press (the rule's month, struck), with no month and no strike between: the player takes the dial at the
+     * rate it stands at, and the market prices the hand's path at once; hands it back, and the rule's path from
+     * the dial (the hand-over's shadow); turns the autopilot off, the hand's again. The struck pair is the same
+     * throughout, so only the hand moves the path.
+     */
+    static void handChanged(Game c) {
+        DebtManager dm = c.getDebtManager();
+        double inflation = dm.getStruckInflation(), expected = dm.getStruckExpected(), dial = dm.getPolicyRate();
+        check("fixture: after the press the rule holds the dial and its shadow stands off the dial, so the two paths part",
+                dm.ruleHoldsTheDial() && Math.abs(dm.getRuleShadow() - dial) > 1e-6 && Math.abs(ruledDialIn(dm) - handDialIn(dm)) > 1e-4);
+        close("fixture: the market's dial DRIFT_MONTHS on is the rule's recurrence (read, so the path is held)", dm.expectedDialIn(YieldCurve.DRIFT_MONTHS), ruledDialIn(dm), 1e-12);
+        quietly(() -> dm.takeTheDial(dial));
+        check("the player takes the dial where it stands (takeTheDial()), no month and no strike after: the rule no longer holds it",
+                !dm.isAutopilot() && !dm.ruleHoldsTheDial() && dm.getPolicyRate() == dial && dm.getStruckInflation() == inflation && dm.getStruckExpected() == expected);
+        close("...and the market prices the hand's path at once: the floor's gap to the rule a DRIFT_MONTHS e-fold down",
+                dm.expectedDialIn(YieldCurve.DRIFT_MONTHS), handDialIn(dm), 1e-12);
+        quietly(() -> dm.setAutopilot(true));
+        check("handed back to the autopilot, no month and no strike after: the rule holds the dial, its shadow the dial (the hand-over)",
+                dm.ruleHoldsTheDial() && Double.isNaN(dm.heldRuleShadow()) && dm.getRuleShadow() == dial);
+        close("...and the market prices the rule's path from the dial at once", dm.expectedDialIn(YieldCurve.DRIFT_MONTHS), ruledDialIn(dm), 1e-12);
+        check("fixture: ...which is not the hand's path", Math.abs(dm.expectedDialIn(YieldCurve.DRIFT_MONTHS) - handDialIn(dm)) > 1e-6);
+        quietly(() -> dm.setAutopilot(false));
+        close("the autopilot turned off, no month and no strike after: the hand's path again", dm.expectedDialIn(YieldCurve.DRIFT_MONTHS), handDialIn(dm), 1e-12);
+        quietly(() -> dm.setAutopilot(true));
     }
 
     /** The autopilot city's next press set up: the inflation the rule reads SHOCK over the target, and the city expecting the target (the pair the month's top strikes). */
@@ -510,8 +556,8 @@ public class CurveCheck {
         // ASH2 (REV-ASH2, ASH2-A): a market prices the bank's known reaction function (Broadbent, Bank of England, 2022), so with the
         // rule on the dial the path is the rule's own recurrence: the shadow the month left closes RULE_CLOSE of its gap a month on the
         // rule along the inflation expected, and what stands over it (the floor over the shadow) closes at DRIFT_MONTHS.
-        same("at " + at + ": the shadow struck with the pair is the one the rule's month left", dm.getStruckShadow(), dm.getRuleShadow());
-        double shadow = dm.getStruckShadow(), over = dm.floorRate() - shadow;
+        check("at " + at + ": the rule holds the dial (ruleHoldsTheDial()), so the market prices its path from its shadow", dm.ruleHoldsTheDial());
+        double shadow = dm.getRuleShadow(), over = dm.floorRate() - shadow;
         for (int t = 1; t <= YieldCurve.DRIFT_MONTHS; t++)
             shadow += DebtManager.RULE_CLOSE * (dm.advisedPolicyRate(inflationIn(dm.getStruckInflation(), dm.getStruckExpected(), t)) - shadow);
         close("at " + at + ": the dial the market expects DRIFT_MONTHS on is the rule's recurrence from its shadow, and the floor over the shadow a DRIFT_MONTHS e-fold of it",

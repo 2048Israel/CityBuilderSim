@@ -121,7 +121,6 @@ public class DebtManager {
         }
         // A hand-over starts the rule's shadow where the dial stands (ASH2): the rule moves on from there.
         if (on && !autopilot) ruleShadow = Double.NaN;
-        if (on != autopilot) ruleHeld = false;
         this.autopilot = on;
     }
 
@@ -160,10 +159,13 @@ public class DebtManager {
        from before it starts the shadow at the dial. What the rule reads is
        the core (PriceIndex.ruleInflation()), so it looks through food.
        And the market prices it (REV-ASH2, ASH2-A): a market prices the bank's
-       known reaction function (Broadbent, Bank of England, 2022), so in a
-       month the rule held the dial the curve's expected path is the rule's
-       own recurrence from its shadow (strikeExpectations(), YieldCurve.
-       ruledPath()); DRIFT_MONTHS is left to a dial in the player's hand.
+       known reaction function (Broadbent, Bank of England, 2022), so while
+       the rule holds the dial the curve's expected path is the rule's own
+       recurrence from its shadow (YieldCurve.ruledPath()); DRIFT_MONTHS is
+       left to a dial in the player's hand. Who holds the dial is read as it
+       stands at each reading of the path (ruleHoldsTheDial(), getRuleShadow(),
+       both in the path caches' keys), not as it stood at the month's strike:
+       a hand taken, or handed back, moves the path at once.
        ----------------------------------------------------------------------- */
 
     /** The months for the rule's shadow to close half its gap to the rule's rate: the world's banks' (PolicyRates.RULE_HALF_LIFE; an estimated rule's quarterly smoothing of about 0.8, Clarida, Gali and Gertler 2000). */
@@ -178,8 +180,23 @@ public class DebtManager {
     /** Where the rule has the rate, the shadow the dial stands at the step nearest; NaN before a month of it, after a hand-over and on a save from before ASH2, and then read as the dial. */
     private double ruleShadow = Double.NaN;
 
-    /** True when the rule set the dial this month (ruleMonth()), so the curve's strike starts the market's path at the shadow (Game.strikeTheCurve(), YieldCurve.ruledPath()); false after followDial(), ruleRests() or a change of hand. Not saved apart: the strike's shadow says it (marketToSave(), restoreMarket()). */
-    private transient boolean ruleHeld;
+    /** Whether the city lets the inflation rule set the dial under the autopilot (Game.theRuleCanHoldTheDial(): a year of prices, and no peg, no gold under another aim, no band under the currency's); none on a bare manager, which has no prices to read. */
+    private java.util.function.BooleanSupplier ruleSource;
+
+    /** Hands the manager the city's answer to whether the rule can hold the dial (Game, at the build; ASH2). */
+    public void setRuleSource(java.util.function.BooleanSupplier source) { ruleSource = source; }
+
+    /**
+     * Who holds the dial now (REV-ASH2): true while the autopilot is on and the city lets the inflation rule set
+     * the dial (setRuleSource()), so the market prices the rule's own path from its shadow (pathFor(),
+     * expectedPolicyPath(), YieldCurve.ruledPath()); false under the player's hand (takeTheDial(),
+     * setAutopilot(false)), a peg, gold, a band's currency aim, the first year of prices, and on a bare manager.
+     * Read live, never struck: a hand taken or handed back moves the path the moment it does. Pure.
+     */
+    public boolean ruleHoldsTheDial() {
+        java.util.function.BooleanSupplier source = ruleSource;
+        return autopilot && source != null && source.getAsBoolean();
+    }
 
     /** The rule's shadow (ASH2): where the rule has the rate, which the dial stands at the whole RULE_STEP nearest; the dial itself while the rule does not hold it. */
     public double getRuleShadow() { return Double.isFinite(ruleShadow) ? ruleShadow : baseRate; }
@@ -189,9 +206,6 @@ public class DebtManager {
 
     /** The shadow a save carried (ASH2); one that is not a number (a save from before it, or one made after a hand-over before the rule's first month) leaves the shadow at the dial. */
     public void setRuleShadow(double shadow) { ruleShadow = Double.isFinite(shadow) ? shadow : Double.NaN; }
-
-    /** True when the rule set the dial this month (ruleMonth()); what the curve's strike reads (Game.strikeTheCurve()). */
-    public boolean ruleHeldTheDial() { return ruleHeld; }
 
     /** The rule does not hold the dial this month and nothing of the currency is in it (ASH2): its shadow is the dial. */
     public void followDial() { followDial(0); }
@@ -203,11 +217,7 @@ public class DebtManager {
      */
     public void followDial(double term) {
         ruleShadow = baseRate - term;
-        ruleHeld = false;
     }
-
-    /** The autopilot holds the dial and has no year of prices to read (ASH2): the dial and the shadow stay where they were, and the market's path is not the rule's this month. */
-    public void ruleRests() { ruleHeld = false; }
 
     /**
      * The currency's term in the dial as the month's regime set it (ASH2): with the autopilot aiming at the
@@ -232,7 +242,6 @@ public class DebtManager {
     public double ruleMonth(double inflation, double extra) {
         ruleShadow = nextShadow(inflation);
         setPolicyRate(onTheGrid(ruleShadow + extra));
-        ruleHeld = true;
         return baseRate;
     }
 
@@ -1680,9 +1689,6 @@ public class DebtManager {
      */
     public double[] marketToSave() {
         if (!isStruck()) return new double[] { GDP, monthlyTaxRevenue, overdraft, advances, currentRate };
-        // ...and an eighth (ASH2) when the rule held the dial at the strike: its shadow, where the market's path starts.
-        if (Double.isFinite(struckShadow))
-            return new double[] { GDP, monthlyTaxRevenue, overdraft, advances, currentRate, struckInflation, struckExpected, struckShadow };
         return new double[] { GDP, monthlyTaxRevenue, overdraft, advances, currentRate, struckInflation, struckExpected };
     }
 
@@ -1694,9 +1700,7 @@ public class DebtManager {
         overdraft = saved[2];
         advances = saved[3];
         currentRate = saved[4];
-        // ASH2: a strike with the rule's shadow was a month the rule held the dial, so a reload strikes again as the unbroken game does.
-        if (saved.length >= 8) { strikeExpectations(saved[5], saved[6], saved[7]); ruleHeld = true; }
-        else if (saved.length >= 7) { strikeExpectations(saved[5], saved[6]); ruleHeld = false; }
+        if (saved.length >= 7) strikeExpectations(saved[5], saved[6]);
     }
 
     // HT1: a genuine unmatched entitlement is retained explicitly, never borrowed from another holder.
@@ -2387,28 +2391,9 @@ public class DebtManager {
      * unstruck.
      */
     public void strikeExpectations(double inflationNow, double expectedInflation) {
-        strikeExpectations(inflationNow, expectedInflation, Double.NaN);
-    }
-
-    /**
-     * ...and the rule's shadow, when the rule held the dial that month (ASH2; NaN when it did not): a market
-     * prices the bank's known reaction function (Broadbent, Bank of England, 2022), so with the rule on the
-     * dial the path it expects is the rule's own, the shadow closing RULE_CLOSE of its gap a month on the rule
-     * along the inflation expected (YieldCurve.ruledPath()); with the dial in the player's hand, whose path the
-     * market cannot know, it closes at DRIFT_MONTHS as before (expectedPath()). Struck with the pair, held for
-     * the month and saved with it, so the path's caches key on it as they key on the pair.
-     */
-    public void strikeExpectations(double inflationNow, double expectedInflation, double shadow) {
         struckInflation = inflationNow;
         struckExpected = expectedInflation;
-        struckShadow = Double.isFinite(shadow) ? shadow : Double.NaN;
     }
-
-    /** The rule's shadow the month struck with the pair (ASH2): NaN when the rule did not hold the dial then, or nothing is struck. */
-    public double getStruckShadow() { return struckShadow; }
-
-    /** ...held from the strike (strikeExpectations()); NaN until a month the rule held the dial strikes it. */
-    private double struckShadow = Double.NaN;
 
     /** True once the curve's expectations have been struck and are numbers. */
     public boolean isStruck() {
@@ -2538,8 +2523,10 @@ public class DebtManager {
         Strictness strict = strictness;
         final boolean tied = isTied();
         final double dial = tied ? getPolicyRate() : Double.NaN;
-        // ASH2: with the rule holding the dial at the strike, the rule's own path from its shadow (strikeExpectations()); in the key.
-        final double shadow = struck && !tied ? struckShadow : Double.NaN;
+        // ASH2 (REV-ASH2): while the rule holds the dial NOW, the rule's own path from its shadow now; NaN under the hand. In the key,
+        // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the
+        // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.
+        final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;
         PathEntry e = pathCache;
         if (e != null && same(e.floor, floor) && same(e.inflation, inflation) && same(e.expected, expected)
                 && same(e.target, target) && same(e.tie, dial) && same(e.shadow, shadow) && e.strictness == strict) {
@@ -2747,8 +2734,10 @@ public class DebtManager {
         Strictness strict = strictness;
         final boolean tied = isTied();
         final double tie = tied ? dial : Double.NaN;
-        // ASH2: with the rule holding the dial at the strike, the rule's own path from its shadow (strikeExpectations()); in the key.
-        final double shadow = struck && !tied ? struckShadow : Double.NaN;
+        // ASH2 (REV-ASH2): while the rule holds the dial NOW, the rule's own path from its shadow now; NaN under the hand. In the key,
+        // so every writer of the hand or the shadow (setAutopilot(), takeTheDial(), ruleMonth(), followDial(), setRuleShadow(), the
+        // regime and the aim through ruleHoldsTheDial()) raises the path at its next reading.
+        final double shadow = struck && !tied && ruleHoldsTheDial() ? getRuleShadow() : Double.NaN;
         PathEntry e = policyPathCache;
         if (e != null && same(e.floor, dial) && same(e.inflation, inflation) && same(e.expected, expected)
                 && same(e.target, target) && same(e.tie, tie) && same(e.shadow, shadow) && e.strictness == strict) {

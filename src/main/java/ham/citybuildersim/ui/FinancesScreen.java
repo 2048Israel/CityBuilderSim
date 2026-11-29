@@ -2743,7 +2743,7 @@ final class FinancesScreen {
                 flag(expectWords(ledger, ui.game.getCredibility()), Palette.RAISED),
                 muted(ledger.isTied()
                         ? "Under the peg the market prices the dial staying tied, whoever holds it, and not coming back to the inflation rule."
-                        : Double.isFinite(ledger.getStruckShadow())
+                        : ledger.ruleHoldsTheDial()
                         ? "On autopilot the market prices the rule's own path: the rate closes half its gap to the rule every "
                         + DebtManager.RULE_HALF_LIFE + " months, in quarter points."
                         : "By hand, a dial held off the rule is expected to come back to it over about "

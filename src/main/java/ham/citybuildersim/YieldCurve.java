@@ -98,7 +98,7 @@ public final class YieldCurve {
      *
      * @param floor             today's floor, or the dial (DebtManager.expectedPolicyPath())
      * @param rule              the rule as a function of inflation (the city's advisedPolicyRate())
-     * @param shadow            the rule's shadow at the strike (DebtManager.getStruckShadow())
+     * @param shadow            the rule's shadow as it stands while the rule holds the dial (DebtManager.getRuleShadow())
      * @param close             the share of its gap the shadow closes a month (DebtManager.RULE_CLOSE)
      * @param inflationNow      the inflation the rule reads this month
      * @param expectedInflation where the city expects inflation to settle (Expectations.getExpectedInflation())

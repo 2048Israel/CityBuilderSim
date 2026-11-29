@@ -46,8 +46,9 @@ import java.util.Arrays;
  *      newly based index at its first rate; a band's currency aim handed to the mix takes off the term its dial carried and adds today's,
  *      a gap that moved from 1% to 2% raising the dial by the rise whole (REV-ASH2 P1-2); groceries joining a basket based without them,
  *      and a rebase, leave the core's level where it was. THE MARKET'S PATH (REV-ASH2, ASH2-A): a market prices the bank's known
- *      reaction function, so with the rule on the dial the curve's expected path is the rule's own recurrence from its shadow
- *      (YieldCurve.ruledPath()), held by the path's caches only while the struck shadow stands. THE GAME: a town stood up on scratch is
+ *      reaction function, so while the rule holds the dial the curve's expected path is the rule's own recurrence from its shadow
+ *      (YieldCurve.ruledPath()); who holds it is read as it stands, so the hand taken, handed back, the autopilot off or the city
+ *      not letting the rule hold it moves the path at once, with no month or strike between. THE GAME: a town stood up on scratch is
  *      played with the rule on the dial, and a bare DebtManager given the town's own snapshot of a month gives the town's dial and shadow
  *      to the bit, and the town's expected path is the recurrence written out here, to the bit; with the hand back on the dial the shadow
  *      is the dial.
@@ -55,7 +56,8 @@ import java.util.Arrays;
  *   5. THE SAVE. The shadow and the core come back from a save to the bit and play on as the city they were saved from; a save from
  *      before ASH2 (no shadow, the price index's array without the core's tail) starts the shadow at the dial, reads the headline until
  *      the core has a year of its own, and moves the dial no more than the bound in its first month - loaded cold, or into a game already
- *      playing with a shadow of its own, which then plays on as the cold load does, to the bit (REV-ASH2 P1-1).
+ *      playing with a shadow of its own, which then plays on as the cold load does, to the bit (REV-ASH2 P1-1). The town's hand taken
+ *      and handed back, each with no month between, prices the new hand's path at once and after a save and reload, to the bit.
  *
  *   6. THE MONEY AUDIT is exact to the cent in every month the towns of sections 4 and 5 played.
  *
@@ -711,30 +713,35 @@ public class RateRuleCheck {
 
     /**
      * THE MARKET PRICES THE RULE (REV-ASH2, ASH2-A; Broadbent, Bank of England, 2022: a market prices the bank's known reaction function).
-     * A bare manager on the autopilot is struck with the rule's shadow: its expected path and its curve's are the rule's recurrence from
-     * that shadow, to the bit, and not the DRIFT_MONTHS path of a dial in the player's hand. A held figure (AP5-AP8): struck again with
-     * another shadow and the same pair, both paths are the new shadow's recurrence to the bit, so the caches key on it; struck without one
-     * (a month the rule did not hold the dial), the path is the DRIFT_MONTHS one again.
+     * A bare manager handed a city that lets the rule hold the dial (setRuleSource()) is struck once and never again. On the autopilot its
+     * expected path and its curve's are the rule's recurrence from its shadow now, to the bit, not the DRIFT_MONTHS path of a dial in the
+     * player's hand. Who holds the dial is read as it stands (REV-ASH2's second look), and the paths are held figures (AP5-AP8): the
+     * shadow moved, the hand taken (takeTheDial()), handed back, the autopilot turned off, the city no longer letting the rule hold it -
+     * each with the pair as struck, no month and no strike between - and each time both paths are the new hand's to the bit.
      */
     static void theRuledPath() {
+        boolean[] cityLets = { true };
         DebtManager d = new DebtManager();
+        d.setRuleSource(() -> cityLets[0]);
         d.setInflationTarget(STEADY);
         d.setPolicyRate(HAND_DIAL);
         d.setAutopilot(true);
-        d.strikeExpectations(STRUCK_NOW, STEADY, STALE_SHADOW);
-        check("fixture: struck with the rule's shadow, on the autopilot, not tied", d.isStruck() && bits(d.getStruckShadow(), STALE_SHADOW) && !d.isTied());
+        d.setRuleShadow(STALE_SHADOW);
+        d.strikeExpectations(STRUCK_NOW, STEADY);
+        check("fixture: struck once, on the autopilot, the city letting the rule hold the dial, not tied",
+                d.isStruck() && d.ruleHoldsTheDial() && !d.isTied() && bits(d.getRuleShadow(), STALE_SHADOW));
         double dial = d.getPolicyRate(), floor = d.floorRate();
         double[] first = d.expectedPolicyPath();
-        check("with the rule's shadow struck, the expected path's first " + PATH_MONTHS + " months are the rule's recurrence from it, to the bit",
+        check("with the rule holding the dial, the expected path's first " + PATH_MONTHS + " months are the rule's recurrence from its shadow, to the bit",
                 apart(first, recurrence(d, dial, STALE_SHADOW, STRUCK_NOW, STEADY)) == null, apart(first, recurrence(d, dial, STALE_SHADOW, STRUCK_NOW, STEADY)));
         check("...and so are the curve's, from the floor", apart(curvePath(d), recurrence(d, floor, STALE_SHADOW, STRUCK_NOW, STEADY)) == null,
                 apart(curvePath(d), recurrence(d, floor, STALE_SHADOW, STRUCK_NOW, STEADY)));
-        double[] drift = YieldCurve.expectedPath(dial, d::advisedPolicyRate, STRUCK_NOW, STEADY);
+        double[] drift = YieldCurve.expectedPath(dial, d::advisedPolicyRate, STRUCK_NOW, STEADY), driftCurve = YieldCurve.expectedPath(floor, d::advisedPolicyRate, STRUCK_NOW, STEADY);
         check("fixture (the call can fail): the DRIFT_MONTHS path from the same dial stands more than a step off the rule's in its first months",
                 widest(first, drift) > DebtManager.RULE_STEP, String.format("%.5f apart at most", widest(first, drift)));
-        d.strikeExpectations(STRUCK_NOW, STEADY, ELSEWHERE);
+        d.setRuleShadow(ELSEWHERE);
         double[] again = d.expectedPolicyPath();
-        check("struck again with the same pair and another shadow, the expected path is the new shadow's recurrence to the bit: the cache keys on the shadow",
+        check("the shadow moved, the pair as struck: the expected path is the new shadow's recurrence to the bit, so the cache keys on the shadow",
                 apart(again, recurrence(d, dial, ELSEWHERE, STRUCK_NOW, STEADY)) == null, apart(again, recurrence(d, dial, ELSEWHERE, STRUCK_NOW, STEADY)));
         check("...and so is the curve's", apart(curvePath(d), recurrence(d, floor, ELSEWHERE, STRUCK_NOW, STEADY)) == null,
                 apart(curvePath(d), recurrence(d, floor, ELSEWHERE, STRUCK_NOW, STEADY)));
@@ -743,10 +750,31 @@ public class RateRuleCheck {
         boolean whole = bare.length == held.length;
         for (int t = 0; whole && t < bare.length; t++) whole = bits(bare[t], held[t]);
         check("...and the held path is the bare YieldCurve.ruledPath() at every month of the horizon, to the bit", whole);
-        d.strikeExpectations(STRUCK_NOW, STEADY);
-        double[] hand = d.expectedPolicyPath();
-        check("struck without a shadow (a month the rule did not hold the dial), the expected path is the DRIFT_MONTHS one again, to the bit",
-                apart(hand, drift) == null, apart(hand, drift));
+
+        quietly(() -> d.takeTheDial(dial));
+        check("the player takes the dial where it stands (takeTheDial()), no strike: the rule no longer holds it, and the path is the hand's (DRIFT_MONTHS) to the bit",
+                !d.ruleHoldsTheDial() && bits(d.getPolicyRate(), dial) && apart(d.expectedPolicyPath(), drift) == null, apart(d.expectedPolicyPath(), drift));
+        check("...and so is the curve's", apart(curvePath(d), driftCurve) == null, apart(curvePath(d), driftCurve));
+        d.setAutopilot(true);
+        double[] fromDial = recurrence(d, dial, dial, STRUCK_NOW, STEADY);
+        check("handed back to the autopilot, no strike: the rule holds the dial, its shadow the dial (the hand-over), and the path is its recurrence from the dial, to the bit",
+                d.ruleHoldsTheDial() && Double.isNaN(d.heldRuleShadow()) && apart(d.expectedPolicyPath(), fromDial) == null, apart(d.expectedPolicyPath(), fromDial));
+        check("...and so is the curve's", apart(curvePath(d), recurrence(d, floor, dial, STRUCK_NOW, STEADY)) == null, apart(curvePath(d), recurrence(d, floor, dial, STRUCK_NOW, STEADY)));
+        check("fixture: ...which is not the hand's path", widest(d.expectedPolicyPath(), drift) > 1e-6);
+        d.setAutopilot(false);
+        check("the autopilot turned off, no strike: the hand's path again, to the bit", !d.ruleHoldsTheDial() && apart(d.expectedPolicyPath(), drift) == null, apart(d.expectedPolicyPath(), drift));
+        d.setAutopilot(true);
+        cityLets[0] = false;
+        check("the autopilot on and the city no longer letting the rule hold the dial (a peg, gold, a band's currency aim, no year of prices): the hand's path, to the bit",
+                d.isAutopilot() && !d.ruleHoldsTheDial() && apart(d.expectedPolicyPath(), drift) == null, apart(d.expectedPolicyPath(), drift));
+        DebtManager none = new DebtManager();
+        none.setInflationTarget(STEADY);
+        none.setPolicyRate(HAND_DIAL);
+        none.setAutopilot(true);
+        none.strikeExpectations(STRUCK_NOW, STEADY);
+        double[] noneDrift = YieldCurve.expectedPath(none.getPolicyRate(), none::advisedPolicyRate, STRUCK_NOW, STEADY);
+        check("a bare manager handed no city has no prices for the rule to read: on the autopilot it prices the hand's path, as before ASH2",
+                !none.ruleHoldsTheDial() && apart(none.expectedPolicyPath(), noneDrift) == null, apart(none.expectedPolicyPath(), noneDrift));
     }
 
     /** A newly based bare index at a faster pace: before its first rate the dial is untouched, and at it the dial moves no more than the bound. */
@@ -883,7 +911,7 @@ public class RateRuleCheck {
             // ASH2-A: the market's path is the rule's recurrence from the shadow the month's rule left, struck at the month's top.
             double[] path = d.expectedPolicyPath();
             double[] rec = recurrence(d, d.getPolicyRate(), d.getRuleShadow(), d.getStruckInflation(), d.getStruckExpected());
-            String off = bits(d.getStruckShadow(), d.getRuleShadow()) ? apart(path, rec) : "the struck shadow is not the rule's";
+            String off = d.ruleHoldsTheDial() ? apart(path, rec) : "the rule does not hold the dial (ruleHoldsTheDial())";
             if (off != null) {
                 pathOff++;
                 if (firstPath == null) firstPath = "month " + town.getMonth() + ": " + off;
@@ -904,16 +932,19 @@ public class RateRuleCheck {
         // The hand back on the dial: the shadow is the dial.
         quietly(() -> dm.takeTheDial(dm.getPolicyRate()));
         double held = dm.getPolicyRate();
-        boolean followed = true, stayed = true;
+        boolean followed = true, stayed = true, handPath = true;
         for (int i = 1; i <= HAND_MONTHS; i++) {
             play(town, townAudit);
             followed &= bits(dm.getRuleShadow(), dm.getPolicyRate());
             stayed &= bits(dm.getPolicyRate(), held);
+            handPath &= !dm.ruleHoldsTheDial() && apart(dm.expectedPolicyPath(),
+                    YieldCurve.expectedPath(dm.getPolicyRate(), dm::advisedPolicyRate, dm.getStruckInflation(), dm.getStruckExpected())) == null;
             out.printf("   m%d: core %.3f%%, headline %.3f%%, dial %.4f%%, shadow %.4f%% (the player's hand)%n", town.getMonth(), px.coreInflation() * 100, px.inflation() * 100,
                     dm.getPolicyRate() * 100, dm.getRuleShadow() * 100);
         }
         check("fixture: the player's hand turned the rule off and holds the dial where it left it", !dm.isAutopilot() && stayed);
         check("with the autopilot off for " + HAND_MONTHS + " months the shadow is the dial after every month", followed);
+        check("...and the town's expected path is the hand's (DRIFT_MONTHS) after every one, to the bit", handPath);
     }
 
     /* ============================ 5. the save ============================ */
@@ -941,6 +972,7 @@ public class RateRuleCheck {
         anOldSave();
         theBareIndexSaved();
         theFollowedShadowSaved();
+        theHandChangedAndSaved();
         endSection(5);
     }
 
@@ -997,6 +1029,50 @@ public class RateRuleCheck {
         check("...the same shadow", bits(bd.getRuleShadow(), town.getDebtManager().getRuleShadow()), String.format("%.12f against %.12f", bd.getRuleShadow(), town.getDebtManager().getRuleShadow()));
         check("...and the same core, its year and its level", bits(bp.coreInflation(), px.coreInflation()) && bits(bp.getCoreIndex(), px.getCoreIndex()),
                 String.format("%.12f against %.12f, level %.12f against %.12f", bp.coreInflation(), px.coreInflation(), bp.getCoreIndex(), px.getCoreIndex()));
+    }
+
+    /** The town saved to the slot as it stands and loaded on a fresh game on the same files. */
+    static Game savedAndLoaded(String label) throws Exception {
+        quietly(() -> town.saveGame(SLOT, label));
+        town.awaitSaves();
+        Game g = new Game(files);
+        quietly(() -> g.loadGameSave(SLOT));
+        return g;
+    }
+
+    /**
+     * REV-ASH2's second look: who holds the dial, changed in the town with no month and no strike between, and across a save and reload.
+     * The town on the rule (its path the rule's recurrence from its shadow): the player takes the dial where it stands, and the path is the
+     * hand's at once; saved and loaded on a fresh game, the hand's to the bit. Handed back: the rule's path from the dial at once; saved and
+     * loaded, the same to the bit.
+     */
+    static void theHandChangedAndSaved() throws Exception {
+        DebtManager dm = town.getDebtManager();
+        double dial = dm.getPolicyRate(), now = dm.getStruckInflation(), settle = dm.getStruckExpected();
+        check("fixture: the town's rule holds the dial, struck, its shadow off the dial", dm.isAutopilot() && dm.ruleHoldsTheDial() && dm.isStruck()
+                && Math.abs(dm.getRuleShadow() - dial) > 1e-6, String.format("dial %.6f, shadow %.6f", dial, dm.getRuleShadow()));
+        check("fixture: the town's path is the rule's recurrence from its shadow (read, so it is held)",
+                apart(dm.expectedPolicyPath(), recurrence(dm, dial, dm.getRuleShadow(), now, settle)) == null);
+        quietly(() -> dm.takeTheDial(dial));
+        double[] hand = YieldCurve.expectedPath(dial, dm::advisedPolicyRate, now, settle);
+        check("the player takes the town's dial where it stands, no month and no strike: the path is the hand's at once, to the bit",
+                !dm.ruleHoldsTheDial() && bits(dm.getPolicyRate(), dial) && bits(dm.getStruckInflation(), now) && apart(dm.expectedPolicyPath(), hand) == null,
+                apart(dm.expectedPolicyPath(), hand));
+        Game taken = savedAndLoaded("the hand taken");
+        DebtManager td = taken.getDebtManager();
+        check("...saved and loaded on a fresh game: the hand on the dial, and the hand's path to the bit, the town's own",
+                !td.isAutopilot() && !td.ruleHoldsTheDial() && apart(td.expectedPolicyPath(), hand) == null && apart(td.expectedPolicyPath(), dm.expectedPolicyPath()) == null,
+                apart(td.expectedPolicyPath(), hand));
+        quietly(() -> dm.setAutopilot(true));
+        double[] ruled = recurrence(dm, dial, dial, now, settle);
+        check("handed back, no month and no strike: the rule holds the dial from the dial (the hand-over's shadow), its path at once, to the bit",
+                dm.ruleHoldsTheDial() && Double.isNaN(dm.heldRuleShadow()) && apart(dm.expectedPolicyPath(), ruled) == null, apart(dm.expectedPolicyPath(), ruled));
+        check("fixture: ...which is not the hand's path", widest(dm.expectedPolicyPath(), hand) > 1e-6);
+        Game handed = savedAndLoaded("handed back");
+        DebtManager hd = handed.getDebtManager();
+        check("...saved and loaded on a fresh game: the rule on the dial from the dial, and its path to the bit, the town's own",
+                hd.ruleHoldsTheDial() && Double.isNaN(hd.heldRuleShadow()) && apart(hd.expectedPolicyPath(), ruled) == null && apart(hd.expectedPolicyPath(), dm.expectedPolicyPath()) == null,
+                apart(hd.expectedPolicyPath(), ruled));
     }
 
     /** The slot's files copied to another scratch folder, so a case can rewrite them without touching the save. */

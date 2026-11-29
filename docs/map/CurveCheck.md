@@ -1,6 +1,6 @@
-# CurveCheck.java - 916 lines · 42 methods · 18 constants · harnesses
+# CurveCheck.java - 962 lines · 45 methods · 18 constants · harnesses
 
-`ham/citybuildersim/CurveCheck.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CurveCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
 > Proves the curve from the dial the market expects (CD1, spec-city-debt.md
 > section 3): the expected dial's path, the zero rates it compounds to, the
@@ -38,8 +38,10 @@
 >      dial - at Standard and at Strict. (FS13: on a city whose inflation and expectation are
 >      SET, the rule reading SHOCK over the target it expects, where Strict and Standard part.)
 >      ASH2: the rule smooths, so the dial is the rule's month, and the market prices the rule's
->      own recurrence from the shadow it struck (REV-ASH2, ASH2-A; YieldCurve.ruledPath()): what
->      stands over the shadow closes at DRIFT_MONTHS, the shadow RULE_CLOSE a month on the rule.
+>      own recurrence from its shadow (REV-ASH2, ASH2-A; YieldCurve.ruledPath()): what stands over
+>      the shadow closes at DRIFT_MONTHS, the shadow RULE_CLOSE a month on the rule. Who holds the
+>      dial is read as it stands: taken by hand, handed back and turned off again, with no month
+>      or strike between, the path is the hand's, the rule's from the dial, the hand's.
 >   6. Every payment on its month: a term loan, a serial, a note and a dollar
 >      term loan are worth the hand sum of their flows at their factors; the
 >      solved yield reprices them flat to the cent; two 20-year loans with
@@ -60,174 +62,175 @@
 >      struck at a month's top is not moved by the month's end (FS13: the
 >      month's end is made to move the expectation, by the smoothed inflation set).
 >  11. The parts add up: the dial expected, the credit spread, the term
->      premium less the compression are the zero rate, in all four cities.
->  12. How often it fires in a real run: the months the 10-year sits under the
-> ... (3 more lines in the source)
+> ... (5 more lines in the source)
 
-**Uses:** [DebtManager](DebtManager.md) (41), [Game](Game.md) (31), [Debt](Debt.md) (19), [PriceLevel](PriceLevel.md) (12), [Expectations](Expectations.md) (9), [YieldCurve](YieldCurve.md) (9), [PriceIndex](PriceIndex.md) (7), [RestructureCheck](RestructureCheck.md) (3), [MonetaryCheck](MonetaryCheck.md) (2), [CentralBank](CentralBank.md) (2), [Sectors](Sectors.md) (2), [DebtQuote](DebtQuote.md) (2), [ForeignDebtCheck](ForeignDebtCheck.md) (2), [TempDirs](TempDirs.md) (1), [MoneyAudit](MoneyAudit.md) (1), [BondMarket](BondMarket.md) (1), [GameFiles](GameFiles.md) (1)
+**Uses:** [DebtManager](DebtManager.md) (45), [Game](Game.md) (32), [Debt](Debt.md) (19), [YieldCurve](YieldCurve.md) (16), [PriceLevel](PriceLevel.md) (12), [Expectations](Expectations.md) (9), [PriceIndex](PriceIndex.md) (7), [RestructureCheck](RestructureCheck.md) (3), [MonetaryCheck](MonetaryCheck.md) (2), [CentralBank](CentralBank.md) (2), [Sectors](Sectors.md) (2), [DebtQuote](DebtQuote.md) (2), [ForeignDebtCheck](ForeignDebtCheck.md) (2), [TempDirs](TempDirs.md) (1), [MoneyAudit](MoneyAudit.md) (1), [BondMarket](BondMarket.md) (1), [GameFiles](GameFiles.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 154 | · fixtures |
-| 334 | 1. calm prices as today |
-| 366 | 2. hiking inverts |
-| 402 | 3. behind is steep |
-| 419 | 4. QE bends the long end |
-| 439 | 5. the autopilot's gap is nothing |
-| 523 | 6. every payment on its month |
-| 578 | 7. the issue at the curve |
-| 702 | 8. no money pump |
-| 779 | 9. BondMarket reads it |
-| 793 | 10. the strike holds through the month and a save |
-| 843 | 11. the parts add up |
-| 859 | 12. how often it fires in a real run |
+| 156 | · fixtures |
+| 336 | 1. calm prices as today |
+| 368 | 2. hiking inverts |
+| 404 | 3. behind is steep |
+| 421 | 4. QE bends the long end |
+| 441 | 5. the autopilot's gap is nothing |
+| 569 | 6. every payment on its month |
+| 624 | 7. the issue at the curve |
+| 748 | 8. no money pump |
+| 825 | 9. BondMarket reads it |
+| 839 | 10. the strike holds through the month and a save |
+| 889 | 11. the parts add up |
+| 905 | 12. how often it fires in a real run |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 157 | `CurveCheck.TARGET` | `.02` | The target the study's cities aim at: the game's default, the figure the rule's neutral rate is struck on. |
-| 160 | `CurveCheck.GDP_YEAR` | `5.4e9, TAX_YEAR = 1.1e9, DEBT = 3.4e9` | The study's economy and debt (spec section 3.3, debt-model.py): a year's output and a year's tax, in local money, and the term paper outstanding. |
-| 163 | `CurveCheck.MONTHS` | `{ 3, 12, 24, 60, 120, 240, 360, 600 }` | The maturities section 1 asserts at, in months. |
-| 166 | `CurveCheck.ROW` | `{ 1, 12, 24, 60, 120, 240, 360, 600 }` | Section 3.3's columns: 1 month, 1, 2, 5, 10, 20, 30 and 50 years. |
-| 172 | `CurveCheck.CALM` | `new Study("calm",.03,.02,.80, 0, new double[] { 3.12, 3.12, 3.18, 3.35, 3.62,...` | The calm city: the dial at 3%, inflation at 2%, credibility .80, no holdings. |
-| 175 | `CurveCheck.HIKING` | `new Study("hiking",.07,.06,.65, 0, new double[] { 7.12, 6.85, 6.50, 6.04, 6.0...` | ...the hiking city: the dial at 7% against inflation at 6%, credibility .65. |
-| 178 | `CurveCheck.BEHIND` | `new Study("behind",.01,.05,.60, 0, new double[] { 1.12, 3.65, 4.46, 5.00, 5.3...` | ...the city behind: the dial at 1% against inflation at 5%, credibility .60. |
-| 181 | `CurveCheck.QE` | `new Study("QE",.03,.02,.80,.25, new double[] { 3.12, 3.12, 3.15, 3.24, 3.37, ...` | ...and QE: the calm city with the central bank holding a quarter of the term paper. |
-| 184 | `CurveCheck.CITIES` | `{ CALM, HIKING, BEHIND, QE }` | The four, in the study's order. |
-| 286 | `CurveCheck.SEEN` | `4, RING = 5` | What the price index's save array carries of its ring (PriceIndex.toSaveArray()): the months it has seen at SEEN, then the WINDOW readings of the index from RING on, the last at (seen - 1) % WINDOW and the one a year ... |
-| 289 | `CurveCheck.SHOCK` | `4 * Expectations.TOLERANCE` | How far over where the city expects to settle the inflation is set where a section needs the rule off its floor and Strict apart from Standard: the tolerance four times, past Strict's half point under the target and t... |
-| 486 | `CurveCheck.RULE_FALLS_BY` | `.005` | The least the rule is expected to fall by, a fraction a year: half a point, which the shock (SHOCK over the target, at the rule's weight over one) is far over. |
-| 581 | `CurveCheck.ASK` | `20_000 * PriceLevel.FACTOR` | What the issue sections borrow: small against what the founding city earns (its output is about 3,300 a month). |
-| 584 | `CurveCheck.STEEP_GAP` | `.02` | How far under the dial the market expects to settle at the steep city's dial is held. |
-| 587 | `CurveCheck.STEEP_10Y` | `.02` | How far over the 1-month the 10-year of the steep city's curve must stand, as a fraction a year (section 7 asks two points). |
-| 590 | `CurveCheck.STEEP_CASH` | `10 * ASK` | What the steep city holds in cash, and what it can pay a buyback of any one piece it borrows out of: ten asks, over the three the fixture wants (FS13: set, as the played city's cash was a path's). |
-| 705 | `CurveCheck.USD_ASK` | `1_000 * PriceLevel.FACTOR` | What the dollar legs borrow, in dollars. |
-| 862 | `CurveCheck.SHOCKED_AT` | `60` | The press of the run (counting from its first, 0) before which the smoothed inflation is set over the target: halfway through its 120 months. |
+| 159 | `CurveCheck.TARGET` | `.02` | The target the study's cities aim at: the game's default, the figure the rule's neutral rate is struck on. |
+| 162 | `CurveCheck.GDP_YEAR` | `5.4e9, TAX_YEAR = 1.1e9, DEBT = 3.4e9` | The study's economy and debt (spec section 3.3, debt-model.py): a year's output and a year's tax, in local money, and the term paper outstanding. |
+| 165 | `CurveCheck.MONTHS` | `{ 3, 12, 24, 60, 120, 240, 360, 600 }` | The maturities section 1 asserts at, in months. |
+| 168 | `CurveCheck.ROW` | `{ 1, 12, 24, 60, 120, 240, 360, 600 }` | Section 3.3's columns: 1 month, 1, 2, 5, 10, 20, 30 and 50 years. |
+| 174 | `CurveCheck.CALM` | `new Study("calm",.03,.02,.80, 0, new double[] { 3.12, 3.12, 3.18, 3.35, 3.62,...` | The calm city: the dial at 3%, inflation at 2%, credibility .80, no holdings. |
+| 177 | `CurveCheck.HIKING` | `new Study("hiking",.07,.06,.65, 0, new double[] { 7.12, 6.85, 6.50, 6.04, 6.0...` | ...the hiking city: the dial at 7% against inflation at 6%, credibility .65. |
+| 180 | `CurveCheck.BEHIND` | `new Study("behind",.01,.05,.60, 0, new double[] { 1.12, 3.65, 4.46, 5.00, 5.3...` | ...the city behind: the dial at 1% against inflation at 5%, credibility .60. |
+| 183 | `CurveCheck.QE` | `new Study("QE",.03,.02,.80,.25, new double[] { 3.12, 3.12, 3.15, 3.24, 3.37, ...` | ...and QE: the calm city with the central bank holding a quarter of the term paper. |
+| 186 | `CurveCheck.CITIES` | `{ CALM, HIKING, BEHIND, QE }` | The four, in the study's order. |
+| 288 | `CurveCheck.SEEN` | `4, RING = 5` | What the price index's save array carries of its ring (PriceIndex.toSaveArray()): the months it has seen at SEEN, then the WINDOW readings of the index from RING on, the last at (seen - 1) % WINDOW and the one a year ... |
+| 291 | `CurveCheck.SHOCK` | `4 * Expectations.TOLERANCE` | How far over where the city expects to settle the inflation is set where a section needs the rule off its floor and Strict apart from Standard: the tolerance four times, past Strict's half point under the target and t... |
+| 532 | `CurveCheck.RULE_FALLS_BY` | `.005` | The least the rule is expected to fall by, a fraction a year: half a point, which the shock (SHOCK over the target, at the rule's weight over one) is far over. |
+| 627 | `CurveCheck.ASK` | `20_000 * PriceLevel.FACTOR` | What the issue sections borrow: small against what the founding city earns (its output is about 3,300 a month). |
+| 630 | `CurveCheck.STEEP_GAP` | `.02` | How far under the dial the market expects to settle at the steep city's dial is held. |
+| 633 | `CurveCheck.STEEP_10Y` | `.02` | How far over the 1-month the 10-year of the steep city's curve must stand, as a fraction a year (section 7 asks two points). |
+| 636 | `CurveCheck.STEEP_CASH` | `10 * ASK` | What the steep city holds in cash, and what it can pay a buyback of any one piece it borrows out of: ten asks, over the three the fixture wants (FS13: set, as the played city's cash was a path's). |
+| 751 | `CurveCheck.USD_ASK` | `1_000 * PriceLevel.FACTOR` | What the dollar legs borrow, in dollars. |
+| 908 | `CurveCheck.SHOCKED_AT` | `60` | The press of the run (counting from its first, 0) before which the smoothed inflation is set over the target: halfway through its 120 months. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 80 | `static int fails` |  |
-| 81 | `static PrintStream out` |  |
-| 82 | `static PrintStream quiet` |  |
-| 593 | `static double spanBeforeTheHold` | The steep city's 10-year over its 1-month with its dial held at where the market expects it to settle, no gap held: the condition's control (steepCity()). |
-| 596 | `static boolean struckAtTheTarget` | Whether the pair struck on the steep city before its hold was the target and the target (steepCity(), section 7's fixture). |
+| 82 | `static int fails` |  |
+| 83 | `static PrintStream out` |  |
+| 84 | `static PrintStream quiet` |  |
+| 639 | `static double spanBeforeTheHold` | The steep city's 10-year over its 1-month with its dial held at where the market expects it to settle, no gap held: the condition's control (steepCity()). |
+| 642 | `static boolean struckAtTheTarget` | Whether the pair struck on the steep city before its hold was the target and the target (steepCity(), section 7's fixture). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 78 | 839 | **type** `public class CurveCheck` | Proves the curve from the dial the market expects (CD1, spec-city-debt.md section 3): the expected dial's path, the zero rates it compounds to, the price of every payment at its own month's factor, and every issue and... |
-| 84 | 4 | `static void check(String label, boolean ok)` |  |
-| 89 | 10 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 101 | 10 | `static void closeRel(String label, double actual, double expected, double relTol)` | ...for a figure in money, where the tolerance is a share of it. |
-| 113 | 9 | `static void same(String label, double actual, double expected)` | Two figures that must be the same number to the bit. |
-| 123 | 4 | `static void quietly(Runnable r)` |  |
-| 128 | 25 | `public static void main(String[] args) throws Exception` |  |
+| 80 | 883 | **type** `public class CurveCheck` | Proves the curve from the dial the market expects (CD1, spec-city-debt.md section 3): the expected dial's path, the zero rates it compounds to, the price of every payment at its own month's factor, and every issue and... |
+| 86 | 4 | `static void check(String label, boolean ok)` |  |
+| 91 | 10 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 103 | 10 | `static void closeRel(String label, double actual, double expected, double relTol)` | ...for a figure in money, where the tolerance is a share of it. |
+| 115 | 9 | `static void same(String label, double actual, double expected)` | Two figures that must be the same number to the bit. |
+| 125 | 4 | `static void quietly(Runnable r)` |  |
+| 130 | 25 | `public static void main(String[] args) throws Exception` |  |
 
-### fixtures (lines 154-333)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 169 | 1 | **type** `record Study(String name, double dial, double inflationNow, double credibility, double centralBankShare, do...` | The study's four cities: the dial, the inflation now, the credibility, the share of the term paper the central bank holds, and section 3.3's row in per cent. |
-| 194 | 3 | `static double settle(Study s)` | Where a city expects inflation to settle: credibility x target + (1 - credibility) x pi_now. |
-| 205 | 13 | `static DebtManager bare(Study s, boolean struck)` | A bare city of the study's: the target, the bank's money free so the floor is the dial, the economy and the debt the study priced, one domestic term loan carrying it (a quarter of it moved to the central bank in the Q... |
-| 220 | 3 | `static double inflationIn(double now, double settle, double t)` | The inflation expected t months ahead: pi_inf + (pi_now - pi_inf) e^(-t / ADAPT_MONTHS), the spec's section 3.1. |
-| 225 | 8 | `static double inflationFor(DebtManager dm, double rate)` | The inflation at which the city's own rule gives this rate: bisection on advisedPolicyRate(), which rises with inflation between the target and a rate of 100%. |
-| 234 | 3 | `static String months(int m)` |  |
-| 239 | 9 | `static void row(String who, DebtManager dm, double[] study)` | Prints the model's row beside the study's and asserts each point to the hundredth of a point. |
-| 250 | 5 | `static void press(Game g)` | One press of a city, as the playtest steps it: a broke city steps rather than skips. |
-| 256 | 3 | `static void pressQuietly(Game g)` |  |
-| 261 | 3 | `static Game city(Path root, String label, int toMonth)` | The playtest's founding with the rule's hand on the dial, played on to this month. |
-| 266 | 9 | `static Game city(Path root, String label, int toMonth, String...held)` | ...and with the sectors named held out of the investor's building from the founding's first month (BusinessInvestment.holdSector(), GW1: steepCity()'s fixture). |
-| 277 | 3 | `static double inflationRead(Game g)` | The inflation the month's top reads: the rule's year (ruleInflation(), the core since ASH2), or the target before there is one (Game.strikeTheCurve()). |
-| 297 | 11 | `static void setInflation(Game g, double inflation)` | THE INFLATION THE RULE READS, SET (FS13, 2026-11-20). |
-| 313 | 7 | `static void setExpectation(Game g, double smoothed, double expected)` | ...AND WHAT THE CITY EXPECTS, SET (Expectations.toSaveArray(): credibility, smoothed inflation, expected inflation, ...). |
-| 321 | 4 | `static Debt lastPiece(Game g)` |  |
-| 326 | 7 | `static void cleanUp(Path root)` |  |
-
-### 1. calm prices as today (lines 334-365)
+### fixtures (lines 156-335)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 335 | 30 | `static void calm()` |  |
+| 171 | 1 | **type** `record Study(String name, double dial, double inflationNow, double credibility, double centralBankShare, do...` | The study's four cities: the dial, the inflation now, the credibility, the share of the term paper the central bank holds, and section 3.3's row in per cent. |
+| 196 | 3 | `static double settle(Study s)` | Where a city expects inflation to settle: credibility x target + (1 - credibility) x pi_now. |
+| 207 | 13 | `static DebtManager bare(Study s, boolean struck)` | A bare city of the study's: the target, the bank's money free so the floor is the dial, the economy and the debt the study priced, one domestic term loan carrying it (a quarter of it moved to the central bank in the Q... |
+| 222 | 3 | `static double inflationIn(double now, double settle, double t)` | The inflation expected t months ahead: pi_inf + (pi_now - pi_inf) e^(-t / ADAPT_MONTHS), the spec's section 3.1. |
+| 227 | 8 | `static double inflationFor(DebtManager dm, double rate)` | The inflation at which the city's own rule gives this rate: bisection on advisedPolicyRate(), which rises with inflation between the target and a rate of 100%. |
+| 236 | 3 | `static String months(int m)` |  |
+| 241 | 9 | `static void row(String who, DebtManager dm, double[] study)` | Prints the model's row beside the study's and asserts each point to the hundredth of a point. |
+| 252 | 5 | `static void press(Game g)` | One press of a city, as the playtest steps it: a broke city steps rather than skips. |
+| 258 | 3 | `static void pressQuietly(Game g)` |  |
+| 263 | 3 | `static Game city(Path root, String label, int toMonth)` | The playtest's founding with the rule's hand on the dial, played on to this month. |
+| 268 | 9 | `static Game city(Path root, String label, int toMonth, String...held)` | ...and with the sectors named held out of the investor's building from the founding's first month (BusinessInvestment.holdSector(), GW1: steepCity()'s fixture). |
+| 279 | 3 | `static double inflationRead(Game g)` | The inflation the month's top reads: the rule's year (ruleInflation(), the core since ASH2), or the target before there is one (Game.strikeTheCurve()). |
+| 299 | 11 | `static void setInflation(Game g, double inflation)` | THE INFLATION THE RULE READS, SET (FS13, 2026-11-20). |
+| 315 | 7 | `static void setExpectation(Game g, double smoothed, double expected)` | ...AND WHAT THE CITY EXPECTS, SET (Expectations.toSaveArray(): credibility, smoothed inflation, expected inflation, ...). |
+| 323 | 4 | `static Debt lastPiece(Game g)` |  |
+| 328 | 7 | `static void cleanUp(Path root)` |  |
 
-### 2. hiking inverts (lines 366-401)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 367 | 34 | `static void hiking()` |  |
-
-### 3. behind is steep (lines 402-418)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 403 | 15 | `static void behind()` |  |
-
-### 4. QE bends the long end (lines 419-438)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 420 | 18 | `static void qe()` |  |
-
-### 5. the autopilot's gap is nothing (lines 439-522)
+### 1. calm prices as today (lines 336-367)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 440 | 26 | `static void autopilot(Path root)` |  |
-| 468 | 5 | `static void shock(Game c)` | The autopilot city's next press set up: the inflation the rule reads SHOCK over the target, and the city expecting the target (the pair the month's top strikes). |
-| 475 | 9 | `static boolean strictnessMatters(Game c)` | Whether, at the inflation the price index reads now, Strict advises a rate more than a tenth of a point from Standard's, both off the ends of the dial. |
-| 489 | 33 | `static void autopilotMonth(Game c, String at)` | One press of the autopilot city, read against what the month's top read just before it. |
+| 337 | 30 | `static void calm()` |  |
 
-### 6. every payment on its month (lines 523-577)
+### 2. hiking inverts (lines 368-403)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 524 | 6 | `static double handSum(Debt piece, IntToDoubleFunction factor)` |  |
-| 531 | 46 | `static void pieces()` |  |
+| 369 | 34 | `static void hiking()` |  |
 
-### 7. the issue at the curve (lines 578-701)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 599 | 3 | `static double expectedToSettleAt(DebtManager dm)` | The dial the market expects, far out: the rule at the inflation it expects, where its path comes to rest (YieldCurve.expectedPath()). |
-| 628 | 21 | `static Game steepCity(Path root, String label)` | A founded city with the rule's hand on the dial to month 38, then the dial held STEEP_GAP under the dial the market expects to settle at, by hand, and one press on: the market expects the dial to rise to where it sett... |
-| 650 | 51 | `static void issueAtTheCurve(Game g)` |  |
-
-### 8. no money pump (lines 702-778)
+### 3. behind is steep (lines 404-420)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 707 | 14 | `static void noMoneyPump(Path root, Game steep) throws Exception` | today's figure, priced at the founding's level (EP1) |
-| 722 | 9 | `static Game tradingCity(Path root) throws Exception` |  |
-| 733 | 21 | `static void roundTrips(String city, Game g)` | Issues each kind and buys it straight back: the city ends no richer, the piece is off the books. |
-| 755 | 23 | `static void roundTrip(String city, Game g, String kind, Runnable issue)` |  |
+| 405 | 15 | `static void behind()` |  |
 
-### 9. BondMarket reads it (lines 779-792)
+### 4. QE bends the long end (lines 421-440)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 780 | 12 | `static void bondMarket(Game g) throws Exception` |  |
+| 422 | 18 | `static void qe()` |  |
 
-### 10. the strike holds through the month and a save (lines 793-842)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 794 | 48 | `static void theStrike(Path root, Game g) throws Exception` |  |
-
-### 11. the parts add up (lines 843-858)
+### 5. the autopilot's gap is nothing (lines 441-568)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 844 | 14 | `static void theParts()` |  |
+| 442 | 27 | `static void autopilot(Path root)` |  |
+| 471 | 5 | `static double handDialIn(DebtManager dm)` | The dial the market expects DRIFT_MONTHS on while the player holds the dial: the floor's gap to the rule at the struck inflation, a DRIFT_MONTHS e-fold down (expectedPath()). |
+| 478 | 6 | `static double ruledDialIn(DebtManager dm)` | ...and while the rule holds it: its recurrence from its shadow now, the floor over the shadow a DRIFT_MONTHS e-fold down (ruledPath()). |
+| 492 | 20 | `static void handChanged(Game c)` | REV-ASH2: who holds the dial is read as it stands, not as the month's strike found it. |
+| 514 | 5 | `static void shock(Game c)` | The autopilot city's next press set up: the inflation the rule reads SHOCK over the target, and the city expecting the target (the pair the month's top strikes). |
+| 521 | 9 | `static boolean strictnessMatters(Game c)` | Whether, at the inflation the price index reads now, Strict advises a rate more than a tenth of a point from Standard's, both off the ends of the dial. |
+| 535 | 33 | `static void autopilotMonth(Game c, String at)` | One press of the autopilot city, read against what the month's top read just before it. |
 
-### 12. how often it fires in a real run (lines 859-916)
+### 6. every payment on its month (lines 569-623)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 864 | 52 | `static void howOften(Path root)` |  |
+| 570 | 6 | `static double handSum(Debt piece, IntToDoubleFunction factor)` |  |
+| 577 | 46 | `static void pieces()` |  |
+
+### 7. the issue at the curve (lines 624-747)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 645 | 3 | `static double expectedToSettleAt(DebtManager dm)` | The dial the market expects, far out: the rule at the inflation it expects, where its path comes to rest (YieldCurve.expectedPath()). |
+| 674 | 21 | `static Game steepCity(Path root, String label)` | A founded city with the rule's hand on the dial to month 38, then the dial held STEEP_GAP under the dial the market expects to settle at, by hand, and one press on: the market expects the dial to rise to where it sett... |
+| 696 | 51 | `static void issueAtTheCurve(Game g)` |  |
+
+### 8. no money pump (lines 748-824)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 753 | 14 | `static void noMoneyPump(Path root, Game steep) throws Exception` | today's figure, priced at the founding's level (EP1) |
+| 768 | 9 | `static Game tradingCity(Path root) throws Exception` |  |
+| 779 | 21 | `static void roundTrips(String city, Game g)` | Issues each kind and buys it straight back: the city ends no richer, the piece is off the books. |
+| 801 | 23 | `static void roundTrip(String city, Game g, String kind, Runnable issue)` |  |
+
+### 9. BondMarket reads it (lines 825-838)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 826 | 12 | `static void bondMarket(Game g) throws Exception` |  |
+
+### 10. the strike holds through the month and a save (lines 839-888)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 840 | 48 | `static void theStrike(Path root, Game g) throws Exception` |  |
+
+### 11. the parts add up (lines 889-904)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 890 | 14 | `static void theParts()` |  |
+
+### 12. how often it fires in a real run (lines 905-962)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 910 | 52 | `static void howOften(Path root)` |  |
 
