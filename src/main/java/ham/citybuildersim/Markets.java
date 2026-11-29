@@ -42,7 +42,8 @@ import java.util.Map;
  * share of its bid and every seller sells the same share of its offer, and
  * each pair is recorded as its own trade so the input-tax credit can be
  * struck at the supplier's rate - see SalesTaxLedger. When the offers cover
- * the bids, every buyer's share is its whole bid, exactly (MKR1; share()).
+ * the bids, every buyer is handed its whole bid, exactly, and a short fill
+ * sums to the share with the import to the bid (MKR1; share(), handOver()).
  *
  * DRAWS. Building material is not bid for monthly; an order takes it the
  * moment it is placed, out of the city's yard first and then from whoever
@@ -359,38 +360,50 @@ public final class Markets {
 
         double fill = Math.min(offered, bid);
 
+        /*
+         * THE RECEIPTS ARE THE BOOKINGS (MKR1, 2026-11-29). Each buyer's take is
+         * its share() of the fill, handed over seller by seller (handOver(): the
+         * makers in turn, the city's release last), and what it was given, the
+         * trades' units, is what its import line counts as got: the bid less what
+         * the sellers gave is what the world sells. No seller gives past what is
+         * left of its offer.
+         */
+        int sellers = makers.size() + 1;
+        double[] onOffer = new double[sellers], left = new double[sellers];
+        for (int i = 0; i < makers.size(); i++) onOffer[i] = Math.max(0, offers[i]);
+        onOffer[makers.size()] = cityOffer;
+        System.arraycopy(onOffer, 0, left, 0, sellers);
+        double[] given = new double[users.size()];
+        double cityGiven = 0;
         if (fill > 0) {
             for (int j = 0; j < users.size(); j++) {
                 if (bids[j] <= 0) continue;
-                double take = share(bids[j], fill, bid);
+                double[] units = handOver(bids[j], share(bids[j], fill, bid), onOffer, offered, left);
                 for (int i = 0; i < makers.size(); i++) {
-                    if (offers[i] <= 0) continue;
-                    double units = take * offers[i] / offered;
-                    if (units <= 0) continue;
-                    trade(m, makers.get(i), users.get(j), units, price);
+                    if (units[i] <= 0) continue;
+                    trade(m, makers.get(i), users.get(j), units[i], price);
+                    given[j] += units[i];
                 }
                 // ...and from the city's release, its share of the offers (0.7.85).
-                if (cityOffer > 0) {
-                    double units = take * cityOffer / offered;
-                    if (units > 0) {
-                        Trade t = m.record(Trade.CITY, users.get(j).key(), units, price);
-                        users.get(j).bookPurchase(t);
-                        users.get(j).receiveInput(g, units);
-                        city.citySold(t);
-                    }
+                double released = units[makers.size()];
+                if (released > 0) {
+                    Trade t = m.record(Trade.CITY, users.get(j).key(), released, price);
+                    users.get(j).bookPurchase(t);
+                    users.get(j).receiveInput(g, released);
+                    city.citySold(t);
+                    given[j] += released;
                 }
             }
             // ...and the city's fill, from the makers here (0.7.85).
             if (cityBid > 0) {
-                double take = share(cityBid, fill, bid);
+                double[] units = handOver(cityBid, share(cityBid, fill, bid), onOffer, offered, left);
                 for (int i = 0; i < makers.size(); i++) {
-                    if (offers[i] <= 0) continue;
-                    double units = take * offers[i] / offered;
-                    if (units <= 0) continue;
-                    Trade t = m.record(makers.get(i).key(), Trade.CITY, units, price);
+                    if (units[i] <= 0) continue;
+                    Trade t = m.record(makers.get(i).key(), Trade.CITY, units[i], price);
                     makers.get(i).bookSale(t);
-                    makers.get(i).takeFromStock(g, units);
+                    makers.get(i).takeFromStock(g, units[i]);
                     city.cityBought(t);
+                    cityGiven += units[i];
                 }
             }
         }
@@ -399,8 +412,7 @@ public final class Markets {
         if (g.importable()) {
             double importPrice = m.importPrice();
             for (int j = 0; j < users.size(); j++) {
-                double got = share(bids[j], fill, bid);
-                double shortfall = Math.max(0, bids[j] - got);
+                double shortfall = Math.max(0, bids[j] - given[j]);
                 if (shortfall <= 0) continue;
                 Trade t = m.record(Trade.WORLD, users.get(j).key(), shortfall, importPrice);
                 users.get(j).bookPurchase(t);
@@ -408,8 +420,7 @@ public final class Markets {
             }
             // ...and the city's (0.7.85).
             if (cityBid > 0) {
-                double got = share(cityBid, fill, bid);
-                double shortfall = Math.max(0, cityBid - got);
+                double shortfall = Math.max(0, cityBid - cityGiven);
                 if (shortfall > 0) city.cityBought(m.record(Trade.WORLD, Trade.CITY, shortfall, importPrice));
             }
         }
@@ -431,9 +442,7 @@ public final class Markets {
     /**
      * A buyer's share of the month's local fill: its whole bid, exactly, when
      * the offers cover the bids (fill >= bid), its pro rata share otherwise.
-     * The take from the makers and the share the import line deems got are
-     * this one figure, so what is not filled at home is what the world sells.
-     * WHY (MKR1, 2026-11-29): both were bid x fill / bid, and with fill == bid
+     * WHY (MKR1, 2026-11-29): it was bid x fill / bid, and with fill == bid
      * x * x / x rounds a step either way in about one bid in twelve; a step
      * low was bought from the world as an import (RefineryCheck's town, m18:
      * 9.09e-13 barrels, 2^-40, against "imported == 0"), a step high taken
@@ -442,6 +451,56 @@ public final class Markets {
     private static double share(double asked, double fill, double bid) {
         if (asked <= 0 || bid <= 0) return 0;
         return fill >= bid ? asked : asked * fill / bid;
+    }
+
+    /**
+     * One buyer's take, handed over by the sellers (THE RECEIPTS ARE THE
+     * BOOKINGS): the units each gives, `onOffer`'s order (the makers, then the
+     * city's release), out of what is `left` of their offers, which it lowers.
+     * Every seller but the one with most on offer gives its pro rata share of
+     * the take, and that one the rest; a seller with no room left gives what it
+     * has and another with room the rest. Every figure is rounded down to the
+     * bid's last digit (Math.ulp of it), so each share, each partial sum and
+     * what the buyer is short are whole numbers of that digit no greater than
+     * the bid, which a double holds exactly: the units given sum to the take,
+     * and with the import the bid, to the bit and in any order, unless the
+     * offers themselves run out first. WHY (MKR1, REV-MKR1 1): the take was
+     * whole, but each seller's units, take x offer / offered, still rounded, so
+     * a lone seller offering twice the bid gave x * 2x / 2x, a step short, and
+     * nobody booked the step.
+     */
+    private static double[] handOver(double asked, double take, double[] onOffer, double offered, double[] left) {
+        int n = onOffer.length;
+        double[] units = new double[n];
+        double digit = Math.ulp(asked);
+        take = onDigit(Math.min(take, asked), digit);
+        int most = -1;
+        for (int i = 0; i < n; i++) if (onOffer[i] > 0 && (most < 0 || onOffer[i] > onOffer[most])) most = i;
+        if (most < 0 || !(take > 0) || !(offered > 0)) return units;
+        double given = 0;
+        for (int i = 0; i < n; i++) {
+            if (i == most || onOffer[i] <= 0) continue;
+            units[i] = onDigit(Math.min(take * onOffer[i] / offered, left[i]), digit);
+            given += units[i];
+        }
+        units[most] = onDigit(Math.min(take - given, left[most]), digit);
+        given += units[most];
+        // ...and what the seller with most could not give, from whoever has room, in turn.
+        for (int i = 0; i < n && given < take; i++) {
+            double more = onDigit(Math.min(take - given, left[i] - units[i]), digit);
+            // left - units rounds to the nearest; a room rounded up past the real one is a digit too many.
+            if (more > 0 && units[i] + more > left[i]) more -= digit;
+            if (more <= 0) continue;
+            units[i] += more;
+            given += more;
+        }
+        for (int i = 0; i < n; i++) left[i] -= units[i];
+        return units;
+    }
+
+    /** Units rounded down to a whole number of `digit`, a power of two: exact (MKR1, handOver()). */
+    private static double onDigit(double units, double digit) {
+        return units > 0 ? Math.floor(units / digit) * digit : 0;
     }
 
     /** One local fill between two sectors, booked both sides. */
