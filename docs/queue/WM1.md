@@ -62,3 +62,26 @@ The run itself is a probe, not a check: `ham.citybuildersim.Ensemble AUTO2 3 out
 wrapped so that every read of `Bank.windowCreditLimit()` and LongPlaytest's `auditBankFunding` prints the window, the
 deferred part and the cap's three parts. On `a5bd4d878` it reads window $9,888.30 against $8,974.84 at m148, in about
 20 seconds.
+
+## A second reproduction, with no peg (ASH4-A, 2026-11-29)
+
+ASH4-A's ensemble ASH4-A-2, on `427263b27` (ASH4-A with ASH2's final model merged; main 0.9.226 adds only
+GameVersion over it), raised the finding in AUTO2 seed 4 in months 2366, 2367, 2368, 2370 and 2372 of 2,400. No peg
+breaks there (fx between 1.26 and 1.30). The months are a fast rise: the policy rate from 13.5% at m2364 to 23.0% at
+m2369 and 28.25% at m2373, on inflation of 15%, the bank's capital ratio from 15.0% to 9.5%. The finding stops after
+m2372 as the rise slows. It is the general case named above, read on a rate rise rather than a peg break, so the
+mend should hold the window to a cap a rise reprices as well. ASH4-A's diff touches none of Bank, CentralBank,
+ForeignAccounts, DebtManager, YieldCurve or LongPlaytest. Main's seed 4 does not reach it (0.9.226's AUTO2 F1 is 0 of
+16). Passed by name for ASH4-A (the orchestrator, 2026-11-29 17:15).
+
+The replay, with the window, the deferred part, the cap and the city paper as columns, read at the month's end:
+
+    JDK_JAVA_OPTIONS= SEEDS=4 POLICIES=AUTO2 BASELINE=none \
+      JAVA_OPTS="-Densemble.months=2373 -Densemble.extra=window=getCentralBank.getAdvancesToBank;deferred=getCentralBank.getWindowDeferred;cap=getBank.windowCreditLimit;gov=getDebtManager.bankCollateralValue;cityBook=getBank.cityBook" \
+      bash tools/ensemble/ensemble.sh WM1-seed4
+
+on a pushed commit with `427263b27`'s model, **on the gate box**: about 7 minutes there (the run took 382 s to month
+2400). Not on the laptop: its replay parts from the box's run at month 1266, by 1e-4 in fx (`Math`'s functions may
+differ by an ulp between the two CPUs), and by m2366 it is another city with its window unused. With two heavy jobs
+on the box the runner falls back to the laptop; stop it (`ensemble.sh --stop WM1-seed4`) and queue it again later.
+The columns read the month's end; the settle's own figures need the wrapped probe above.

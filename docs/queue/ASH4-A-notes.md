@@ -226,7 +226,7 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
 - The pick is ALL (`HouseholdBalance` has 53 readers, and `AllChecks` changed), so a dry run is owed.
 - **The 80-run ensemble, the one that stands (ASH4-A-2)**, on the gate box on 427263b27 (this batch with ASH2's final
   model merged; main 0.9.226 adds only GameVersion over it), scored against `docs/ensemble/0.9.226.md` (ASH2's
-  baseline): 80 of 80 runs, **batch verdict FAIL, hard 9 of 10, by one event of main's (WM1)**. 23 of 26 criteria
+  baseline): 80 of 80 runs, **batch verdict FAIL, hard 9 of 10, by one event of main's (WM1), which passes by name**. 23 of 26 criteria
   pass (one retired). Committed as `docs/ensemble/ASH4-A.md`.
   - **M1**, months the money audit failed: 0 in every policy.
   - **F1**, runs with a LongPlaytest finding: 0 of 16 in four policies, and 1 of 16 in AUTO2: seed 4, from month 2366
@@ -237,14 +237,17 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
     breaks there (fx moves between 1.26 and 1.30). The reading is WM1's general case, as its brief states it: the
     window is capped when a settle strikes it, and "any month whose reprice cuts the collateral below a window struck
     before it meets it". A rate rise reprices the bank's city paper, window collateral at 0.95; the finding stops
-    after m2372, as the rise slows to a point a month and less. The box replay below is to show it in figures. This
+    after m2372, as the rise slows to a point a month and less. This
     batch's diff touches none of Bank, CentralBank, ForeignAccounts, DebtManager, YieldCurve or LongPlaytest. The
     cap does move paper from the households to the bank (★7), so the bank holds more city paper, the collateral a
     rate rise reprices. Main's seed 4 does not reach it (0.9.226's AUTO2 F1 is 0 of 16).
+    **It passes by name** (the orchestrator, 2026-11-29 17:15): the same ruling as ASH2's AUTO2 seed 3. WM1 is
+    queued, its brief names the general case, this diff has no window code, and main's ZERO_HOT carries the same
+    finding at 1 of 16. The reproduction, with its replay's command, is in `docs/queue/WM1.md`.
   - **The replay.** The laptop replay of AUTO2 seed 4 (`-Densemble.extra`: the window, its cap and the city paper)
     parts from the box's run at month 1266, by 1e-4 in fx: `Math`'s functions may differ by an ulp between the two
     CPUs. By month 2366 it is another city (its rate falling, its window unused), so only the box can replay the
-    box's path. A box replay with the same columns waits for room on the box.
+    box's path. The one-seed box replay is left to WM1's builder (the orchestrator), its command in `docs/queue/WM1.md`.
   - **Changed verdicts against 0.9.226**: AUTO2 A3, SHOCK T2 and HIGH T2 (info) FAIL to PASS; AUTO2 F1 (hard) PASS
     to FAIL, as above. AUTO2 A2 (the longest spell of yoy over 10%, 22 months [11 to 29] against 23 [12 to 37]) and
     HIGH R2 (unemployment over the twin, 0.46 points against the line 0.50) fail on both. Bank failures, cumulative:
@@ -273,8 +276,8 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
   households' spare raises 10,267k of face where it raised 13,821k, because the bank's room cannot take the rest at the
   default ceiling.
 - **The ensemble on ASH2's head** stands on its hard criteria but one: an AUTO2 run meets main's WM1, the window
-  against collateral a fast rate rise repriced (section 4: WM1's general case, a box replay to show it in figures;
-  the orchestrator's call). Bank
+  against collateral a fast rate rise repriced (section 4). It passes by name as WM1's (the orchestrator,
+  2026-11-29 17:15). Bank
   failures fall in every policy (74 against 102 in AUTO2).
 
 ## 6. For the manual
