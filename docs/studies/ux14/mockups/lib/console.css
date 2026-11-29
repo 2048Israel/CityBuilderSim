@@ -1,0 +1,108 @@
+/* UX14's mockups: the bottom console, drawn over UX1's frame (frame.css). Only the console's own parts are here. */
+
+/* ----- the shell: a low semi-round band, two wings meeting at the knob ----- */
+.console { position: absolute; bottom: 0; height: 110px; z-index: 13; }
+.console .shell { position: absolute; left: 0; top: 0; overflow: visible; filter: drop-shadow(0 -4px 14px rgba(0, 0, 0, .5)); }
+.console .shell path { fill: rgba(16, 25, 36, .965); stroke: var(--control-edge); stroke-width: 1; }
+.console .seam { position: absolute; left: 50%; top: 34px; bottom: 12px; width: 1px; background: var(--edge); }
+.console .knob { position: absolute; left: 50%; top: -17px; width: 40px; height: 40px; margin-left: -20px; border-radius: 50%;
+  background: var(--control); border: 1px solid var(--control-edge); display: grid; place-items: center; box-shadow: 0 -3px 10px rgba(0, 0, 0, .5); }
+.wing { position: absolute; top: 24px; bottom: 6px; display: flex; flex-direction: column; }
+.wing.l { left: 64px; right: calc(50% + 30px); }
+.wing.r { left: calc(50% + 30px); right: 64px; }
+.cap { height: 15px; display: flex; align-items: center; gap: 8px; font-size: 9.5px; letter-spacing: .07em; text-transform: uppercase;
+  font-weight: 600; color: var(--soft); white-space: nowrap; }
+.cap span { text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--spent); }
+.cap .grow { flex: 1; }
+.cap a { color: var(--accent); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 11px; }
+
+/* ----- the folded console: the knob on a small half-disc ----- */
+.folded { position: absolute; bottom: 0; width: 168px; height: 40px; z-index: 13; }
+.folded > svg { position: absolute; left: 0; top: 0; filter: drop-shadow(0 -3px 10px rgba(0, 0, 0, .5)); }
+.folded > svg path { fill: rgba(16, 25, 36, .965); stroke: var(--control-edge); }
+.folded .in { position: absolute; left: 0; right: 0; bottom: 6px; display: flex; justify-content: center; align-items: center; gap: 14px; }
+.folded .knob { position: static; margin: 0; width: 34px; height: 34px; border-radius: 50%; background: var(--hover);
+  border: 1px solid #4a6280; display: grid; place-items: center; box-shadow: 0 -2px 8px rgba(0, 0, 0, .45); }
+
+/* ----- quick build: UX7's tiles, smaller ----- */
+.tiles { display: flex; align-items: flex-start; gap: 2px; margin-top: 2px; }
+.wing.l > .tiles { margin-right: 4px; }
+.grp { display: flex; flex-direction: column; }
+.grp .cap { padding-left: 4px; }
+.qt { width: 70px; display: flex; flex-direction: column; align-items: center; }
+.qt .sq { width: 38px; height: 38px; border-radius: 8px; background: rgba(241, 124, 176, .16); border: 1px solid rgba(241, 124, 176, .58);
+  display: grid; place-items: center; position: relative; }
+.qt.on .sq { box-shadow: 0 0 0 2px #e6edf3, 0 0 14px rgba(255, 255, 255, .3); }
+.qt .nm { font-size: 9.5px; line-height: 1.1; color: var(--soft); text-align: center; margin-top: 3px; height: 21px; overflow: hidden; }
+.qt.on .nm { color: var(--text); font-weight: 500; }
+.qt .sq .pp { position: absolute; left: -5px; bottom: -5px; }
+.qt .sq .pct { position: absolute; right: -6px; top: -6px; font-family: PlexMono; font-size: 9.5px; padding: 0 3px; border-radius: 4px;
+  background: var(--raised); border: 1px solid var(--control-edge); color: var(--soft); line-height: 13px; }
+.qt .sq .prog { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 3px; border-radius: 2px; background: #243246; overflow: hidden; }
+.qt .sq .prog i { display: block; height: 100%; background: var(--building); }
+.qt.more .sq { background: var(--control); border-color: var(--control-edge); }
+.qt.lens .sq { background: var(--control); border-color: var(--control-edge); }
+.pp { font-family: PlexMono; font-size: 10.5px; font-weight: 600; padding: 0 4px; min-width: 15px; border-radius: 4px; height: 15px;
+  display: inline-grid; place-items: center; line-height: 1; }
+.pp.p { color: #fff; background: #c94f86; }
+.vsep { width: 1px; align-self: stretch; background: var(--edge); margin: 6px 6px 4px; }
+
+/* ----- money and debt: Finances' figures, Finances' forms ----- */
+.mfigs { display: flex; margin-top: 3px; height: 40px; }
+.mf { padding: 0 9px; border-left: 1px solid var(--edge); white-space: nowrap; }
+.mf:first-child { border-left: 0; padding-left: 2px; }
+.mf .k { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--money); line-height: 12px; }
+.mf .v { font-family: PlexMono; font-size: 15px; font-weight: 500; line-height: 17px; }
+.mf .s { font-size: 10px; color: var(--soft); line-height: 12px; }
+.mf .aaa { display: inline-block; height: 17px; line-height: 17px; padding: 0 6px; border-radius: 5px; font-size: 11px; font-family: Plex; }
+.mbtns { display: flex; gap: 6px; margin-top: 4px; }
+.cb2 { height: 22px; padding: 0 9px; border-radius: 6px; background: var(--control); border: 1px solid var(--control-edge); font-size: 11.5px;
+  display: inline-flex; align-items: center; gap: 5px; color: var(--text); white-space: nowrap; }
+.cb2.money { background: #1d5799; border-color: #3b82d6; color: #fff; font-weight: 600; }
+.cb2 .sub { color: var(--soft); }
+
+/* ----- the lenses: a button in the zoom column, a short list ----- */
+.lensbtn { position: absolute; right: 12px; bottom: 132px; width: 34px; height: 34px; border-radius: 8px; z-index: 12; display: grid; place-items: center;
+  background: rgba(16, 25, 36, .94); border: 1px solid var(--control-edge); }
+.lensbtn.on { background: var(--hover); border-color: var(--accent); }
+.pop { position: absolute; z-index: 14; background: rgba(21, 33, 48, .98); border: 1px solid var(--control-edge); border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .55); padding: 8px; }
+.pop .t { font-size: 9.5px; letter-spacing: .08em; font-weight: 600; color: var(--soft); margin: 0 0 4px 4px; text-transform: uppercase; }
+.lrow { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 6px; border-radius: 6px; font-size: 12.5px; }
+.lrow.on { background: var(--control); }
+.lrow .grow { flex: 1; }
+.lrow small { color: var(--spent); font-size: 10.5px; }
+.lsub { display: flex; gap: 4px; padding: 1px 6px 5px 33px; flex-wrap: wrap; }
+.lsub span { height: 22px; padding: 0 7px; border-radius: 6px; background: var(--control); border: 1px solid var(--control-edge); font-size: 11px;
+  display: inline-flex; align-items: center; gap: 5px; }
+.pop hr { border: 0; border-top: 1px solid var(--edge); margin: 4px 2px; }
+
+/* ----- the economy's gauges (C) ----- */
+.gauges { display: flex; justify-content: space-between; margin-top: 1px; }
+.gauge { width: 118px; display: flex; flex-direction: column; align-items: center; }
+.gauge .l { font-size: 11px; line-height: 12px; margin-top: 1px; }
+.gauge .s { font-size: 9.5px; color: var(--soft); line-height: 11px; white-space: nowrap; }
+
+/* ----- the debt card, above the right wing ----- */
+.dcard { position: absolute; z-index: 14; width: 520px; background: rgba(21, 33, 48, .985); border: 1px solid var(--control-edge); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .6); padding: 11px 13px 12px; }
+.dcard::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 14px; height: 14px; margin-left: -7px; background: rgba(21, 33, 48, .985);
+  border-right: 1px solid var(--control-edge); border-bottom: 1px solid var(--control-edge); transform: rotate(45deg); }
+.dcard .hd { display: flex; align-items: center; gap: 8px; }
+.dcard .hd b { font-size: 15px; font-weight: 600; }
+.dcard .h { margin: 10px 0 5px; }
+.bars { display: flex; align-items: flex-end; gap: 6px; height: 74px; padding: 0 2px; border-bottom: 1px solid var(--edge); }
+.bars > div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+.bars i { display: block; width: 100%; background: #1e7ad1; border-radius: 2px 2px 0 0; }
+.bars .lab { font-family: PlexMono; font-size: 9.5px; color: var(--soft); margin-bottom: 2px; white-space: nowrap; }
+.yrs { display: flex; gap: 6px; padding: 3px 2px 0; }
+.yrs span { flex: 1; text-align: center; font-size: 9.5px; color: var(--spent); font-family: PlexMono; }
+.piece { background: var(--raised); border: 1px solid var(--edge); border-radius: 9px; padding: 8px 10px; }
+.piece .top { display: flex; align-items: center; gap: 8px; }
+.tagb { font-size: 9.5px; font-weight: 600; letter-spacing: .05em; color: var(--money-light); border: 1px solid #3b82d6; border-radius: 9px; padding: 0 7px; line-height: 15px; }
+.pfigs { display: grid; grid-template-columns: 1fr 1.2fr 1fr 1fr 1.25fr; margin-top: 7px; }
+.pfigs > div { padding: 0 8px; border-left: 1px solid var(--edge); }
+.pfigs > div:first-child { border-left: 0; padding-left: 0; }
+.pfigs .k { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--money); }
+.pfigs .v { font-family: PlexMono; font-size: 13.5px; font-weight: 500; margin: 1px 0; }
+.pfigs .s { font-size: 10px; color: var(--soft); line-height: 1.25; }
