@@ -267,6 +267,34 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
 - ★ A slice stopped its own CentralBankCheck run with a process filter, which may have ended other sessions' JVMs (20:10
   to 20:38); the orchestrator was told. The second slice's brief forbade it.
 
+## The ensemble (label ASH3, on b2d7f119c: dd74684f8 merged with main's 0.9.222)
+
+80 of 80 runs on the gate box (33.4 min), scored here against `docs/ensemble/0.9.222.md` (PW9-G's). Its baseline is
+committed as `docs/ensemble/ASH3.md`.
+
+**Batch verdict PASS.** The hard criteria passed 10 of 10:
+- M1: no month's money audit failed under any policy.
+- F1: no run had a LongPlaytest finding, 0 of 16 under each policy, as in the baseline.
+
+23 of 25 criteria passed (one vacuous, one retired, neither counted). Three verdicts changed, all info rows, so none
+stops the ship (`docs/contract.md` 4):
+
+- AUTO2 A1, inflation from m240 to the end: PASS to FAIL. The median is 2.79% [2.44% to 3.29%] against the baseline's
+  2.83% [1.86% to 3.59%]; 10 of 16 seeds are in the 1-3% band, against the 12 asked. The median barely moved and the
+  spread narrowed, but six seeds now sit just above 3%.
+- ZERO_HOT H2: FAIL to VACUOUS (no burst to stop; the numbers alone would pass). It reads -1.37% [-4.75% to 3.93%]
+  against -0.10%.
+- HIGH R2, unemployment minus its twin: FAIL to PASS, +0.65 points [0.05 to 4.46] against +0.41.
+
+**The every-sector halving change.** No row reads investment directly; it would show in growth:
+- AUTO2 seeds reach 40,000 people at m586 [460 to 658], against m594 [484 to 660].
+- AUTO2 final population is 7.26M [5.06M to 8.50M] against 7.77M [4.00M to 8.87M], or -6.6%, with the low end higher.
+- Elsewhere final population moved +9% (ZERO_SLACK), +8% (SHOCK), -7% (HIGH) and -11% (ZERO_HOT), every policy inside
+  its 75% band.
+
+The moves go both ways and stay within seed noise. A2 (the longest spell of yoy over 10%) still FAILs as in the
+baseline, 14 months [9 to 36] against 13 [5 to 21].
+
 ## For the manual
 
 - The buyback card and the holdings card say what the commercial bank books on the paper it gives up and its capital
