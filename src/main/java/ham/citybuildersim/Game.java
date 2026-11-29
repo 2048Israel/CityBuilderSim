@@ -4323,6 +4323,16 @@ public class Game {
      * month's wages with last month's tax.
      */
     private void updateHouseholdAccounts(){
+        wireTypedStatements();
+        syncHouseholdAccounts(true);
+    }
+
+    /**
+     * The typed rents and the parking the residents' statement reads, wired onto the accounts on the month's path and on the
+     * load path alike (REV-RES4): a load builds new HouseholdAccounts and refreshes them without a press, so a statement read
+     * before the next month carried the pooled rent and no parking line.
+     */
+    private void wireTypedStatements() {
         households.setTypedRents(row -> {
             var market=getSectors().realEstate().housingMarket();
             if(!market.active())return Double.NaN;
@@ -4338,7 +4348,6 @@ public class Game {
                 total += getSectors().realEstate().parking().billFor(c.key(), 1);
             return total;
         });
-        syncHouseholdAccounts(true);
     }
 
     /**
@@ -4361,6 +4370,7 @@ public class Game {
      * of which accrues.
      */
     void refreshHouseholdAccounts(){
+        wireTypedStatements();
         syncHouseholdAccounts(false);
     }
 
@@ -17218,6 +17228,12 @@ public class Game {
         // RES4: the bays a cell's households lease, billed beside the rent on the same count.
         householdBalance.setParkingBills(c -> getSectors().realEstate().housingMarket().active()
                 ? getSectors().realEstate().parking().billFor(c.key(),housingCellCount(c)) : 0);
+        // ...and the whole struck bill of a cell with no household left, which no count divides (REV-RES4): unsettled with the rent.
+        householdBalance.setParkingTotals(c -> getSectors().realEstate().housingMarket().active()
+                ? getSectors().realEstate().parking().billFor(c.key(),1) : 0);
+        // ...and the rent's own whole struck bill of such a cell, which the same count divides (REV-RES4).
+        householdBalance.setRentTotals(c -> getSectors().realEstate().housingMarket().active()
+                ? getSectors().realEstate().housingMarket().rentFor(c.key(),1) : 0);
         // ...and a boarder's board in its rent line, its host's in its income, billed as the rent is (RES3, REV-RES3b on 0925f4661).
         householdBalance.setBoard(b -> getSectors().realEstate().housingMarket().strikeBoard(b),
                 () -> getSectors().realEstate().housingMarket().boardStruck());
@@ -18543,6 +18559,8 @@ public class Game {
         dataSave.setHouseholdGraduates(householdBalance.graduatesToSave());
         // ...and the month's flows the next census carries (HS1).
         dataSave.setHouseholdFlows(householdBalance.flowsToSave());
+        // ...and the month's parking bill the settled cells paid, a figure of the month no census rebuilds (RES4, REV-RES4).
+        dataSave.setHouseholdParkingBilled(householdBalance.getLastParkingBilled());
         dataSave.setEstateCustody(estateCustody.toState());
         dataSave.setUnbackedCustodyPaper(debtManager.unbackedCustodyPaper());
         dataSave.setHouseholdInvestmentTaxes(householdBalance.investmentTaxesToSave());
@@ -23716,6 +23734,8 @@ public class Game {
             householdBalance.restoreGraduates(restoredFlows.getHouseholdGraduates());
             // ...and the month's flows waiting for the next census, which only the month sets (HS1).
             householdBalance.restoreFlows(restoredFlows.getHouseholdFlows());
+            // ...and the month's parking bill (RES4, REV-RES4; a save without it: none).
+            householdBalance.restoreParkingBilled(restoredFlows.getHouseholdParkingBilled());
             householdBalance.setExchangeRate(foreign.getRate());
 
             /*

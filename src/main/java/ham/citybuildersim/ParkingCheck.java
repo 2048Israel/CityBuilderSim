@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.IntFunction;
 import java.util.function.IntToDoubleFunction;
+import java.util.function.ToDoubleFunction;
 
 /**
  * The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on
@@ -58,6 +59,8 @@ import java.util.function.IntToDoubleFunction;
  *  15. THE PROJECT'S CARRY IS ALLOCATED ONCE: the pool carries phi of it, the homes the rest.
  *  16. A RELOAD continues to the bit, and an older save with no parking loads empty and strikes its leases afresh.
  *  17. MEASUREMENTS, written to target/RES4-parking-report.md: the recipes, a 36-month city, the fee sensitivity and full occupancy.
+ *  18. A BAY BOOKED ON A CELL WITH NO HOUSEHOLDS LEFT is unsettled rent, whole (REV-RES4): the cell held a lease at the clearing and
+ *      its households fell to exactly none before the settlement; Real Estate books its share of the whole bill regardless.
  *
  * Every fixture CAUSES its condition: the cars come from the probability handed to door(), the full pool from needs that pass
  * its lettable bays, the shortage from a pool with nothing to let.
@@ -218,6 +221,7 @@ public class ParkingCheck {
         section("15. the project's carry is allocated once, to the homes and to the parking facility", ParkingCheck::allocated);
         section("16. a reload, and an old save with no parking", ParkingCheck::reload);
         section("17. measurements (target/RES4-parking-report.md)", ParkingCheck::measurements);
+        section("18. a bay booked on a cell with no households left at the settlement is unsettled rent, whole", ParkingCheck::emptyCell);
         System.out.println();
         if (fails == 0) {
             System.out.println("A bay is let to who needs it, billed at the pool's ask, and counted wherever it goes.");
@@ -1318,6 +1322,71 @@ public class ParkingCheck {
         close("...Real Estate's parkingLet is the struck share", parkingLet(old), struckShare, 1e-9);
         for (Parking.Pool p : none.pools()) identity("the old save's second month, pool " + p.recipe(), p);
         audits(old);
+    }
+
+    // ---------------------------------------------------------------- 18 (called after 17: its sections write a report, this one sits with the city's)
+
+    /** The census of the cells the family matrix does not hold, as Game wired it: HouseholdBalance keeps it private, so a fixture that holds a cell at none for a month reads it back. */
+    @SuppressWarnings("unchecked")
+    static ToDoubleFunction<Household> outsideCensusOf(HouseholdBalance hb) throws Exception {
+        java.lang.reflect.Field f = HouseholdBalance.class.getDeclaredField("outsideCensus");
+        f.setAccessible(true);
+        return (ToDoubleFunction<Household>) f.get(hb);
+    }
+
+    /**
+     * REV-RES4 1: a cell holding a lease whose households fall to exactly none before the settlement. The leases standing at the top of
+     * a month were struck at the last clearing, on the census then (Game's own); the month's settlement bills them. The cell is held
+     * at none for the month, so the settlement meets a cell with a booked bay bill and nobody to bill. Real Estate books its share of
+     * every bill struck, so the bill the households were not charged is unsettled rent, whole, or the households' money audit does
+     * not close (the pool holds half its facility in common, so the bill reaches the audit as the common account's receipts too). The
+     * cell is a tenant as well, and the landlords booked its rent in full: its rent is unsettled, whole, beside the bay bill, or the
+     * audit is out by exactly that rent (the settlement's zero branch had added the per-household rent times none, which is none).
+     */
+    static void emptyCell() throws Exception {
+        Game g = city("res4-empty-cell");
+        HouseholdBalance hb = g.getHouseholdBalance();
+        Parking par = g.getSectors().realEstate().parking();
+        check("fixture: 3 C08 and 4 C07 stand at once", build(g, "C08", 3, true) && build(g, "C07", 4, true));
+        g.getCohorts().migrate(450);
+        for (int i = 0; i < 3; i++) play(g, CARS);
+        // The cell: one the family matrix does not hold (the out of work, the students), with the largest bill, so its count is Game's outside census.
+        Household target = null;
+        for (Household h : hb.cells())
+            if (h.shape() == null && par.billFor(h.key(), 1) > (target == null ? 0 : par.billFor(target.key(), 1))) target = h;
+        check("fixture: a cell the family matrix does not hold leases bays and is billed (" + (target == null ? "none"
+                : target.key() + ", bill " + par.billFor(target.key(), 1) + " on " + target.households + " households") + ")", target != null);
+        if (target == null) return;
+        String key = target.key();
+        int recipe = -1;
+        for (Parking.Lease l : par.leases()) if (l.cell().equals(key) || l.cell().startsWith(key + "#")) recipe = l.home().recipe();
+        // A half of the pool's facility is its common account's, so the month's receipts reach the audit twice: Real Estate's and the account's.
+        par.transferToCommon(recipe, .5);
+        play(g, CARS);
+        check("fixture: the pool bills at its half share, the share its transfer struck (" + par.pool(recipe).billedShare() + ")", near(par.pool(recipe).billedShare(), .5));
+        check("fixture: the cell's bill stands in the month before (" + par.billFor(key, 1) + ") and no rent is unsettled (" + hb.getUnsettledRent() + ")",
+                par.billFor(key, 1) > 0 && near(hb.getUnsettledRent(), 0));
+
+        ToDoubleFunction<Household> real = outsideCensusOf(hb);
+        // What the last clearing struck, which this month's settlement bills (as played() reads it), before the cell is held at none.
+        double bill = par.billFor(key, 1), struck = par.receipts(), struckShare = par.realEstateReceipts();
+        double rent = g.getSectors().realEstate().housingMarket().rentFor(key, 1);
+        hb.setOutsideCensus(c -> c.key().equals(key) ? 0 : real.applyAsDouble(c));
+        play(g, CARS);
+        hb.setOutsideCensus(real);
+
+        String m = "month " + g.getMonth();
+        double billed = hb.getLastParkingBilled(), unsettled = hb.getUnsettledRent();
+        check(m + ": the cell held a lease and a bill (" + bill + ", and a rent of " + rent + ") when the settlement came and its households were exactly none ("
+                + target.households + ")", bill > 0 && rent > 0 && target.households == 0);
+        System.out.printf("   %s: struck %.9g, billed %.9g, the empty cell's bill %.9g and rent %.9g, unsettled rent %.9g (struck - billed - bill = %.3g)%n",
+                m, struck, billed, bill, rent, unsettled, struck - billed - bill);
+        close(m + ": every other cell was billed its bay bill, so the households were billed what was struck less the empty cell's", struck - billed, bill, 1e-9);
+        close(m + ": the empty cell's whole bill is in the unsettled rent, beside the rent struck on it", unsettled - rent, bill, 1e-9);
+        close(m + ": Real Estate books its share of the whole struck bills, the empty cell's too", parkingLet(g), struckShare, 1e-9);
+        audits(g);
+        play(g, CARS);
+        audits(g);
     }
 
     // ---------------------------------------------------------------- 17

@@ -670,6 +670,20 @@ public class HouseholdBalance {
         double v = parkingBills.applyAsDouble(c);
         return Double.isFinite(v) ? Math.max(0, v) : 0;
     }
+    /** RES4: a cell's whole parking bill struck for the month (its leases' bills, whatever its households), for the cell with none left to bill; 0 until the game wires it. */
+    private ToDoubleFunction<Household> parkingTotals = c -> 0;
+    public void setParkingTotals(ToDoubleFunction<Household> totals) { parkingTotals=totals; }
+    private double parkingTotal(Household c) {
+        double v = parkingTotals.applyAsDouble(c);
+        return Double.isFinite(v) ? Math.max(0, v) : 0;
+    }
+    /** REV-RES4: a cell's whole rent struck for the month (its leases' rents, whatever its households), for the cell with none left to bill; 0 until the game wires it. */
+    private ToDoubleFunction<Household> rentTotals = c -> 0;
+    public void setRentTotals(ToDoubleFunction<Household> totals) { rentTotals=totals; }
+    private double rentTotal(Household c) {
+        double v = rentTotals.applyAsDouble(c);
+        return Double.isFinite(v) ? Math.max(0, v) : 0;
+    }
     /**
      * RES3: the board the last clearing's boarders owe their hosts, struck once the stock has followed the people, on
      * the census the leases were struck on (REV-RES3b on 19fcb37f0), and billed the rents' own way (REV-RES3b on
@@ -1584,9 +1598,10 @@ public class HouseholdBalance {
             if (!(c.households > 0)) {
                 // Exact zero has no recipient. Positive fractional households
                 // received their weighted income and owe their actual bills.
-                lastUnsettledRent += rentBill(c,rentPerHousehold) * c.households;
-                // RES4: a bay billed to no household is unsettled with the rent beside it.
-                lastUnsettledRent += parkingBill(c) * c.households;
+                // REV-RES4: ...and so the rent struck on a cell with no household left to bill is its whole struck rent, not the per-household
+                // bill times none (always zero: the landlords booked it and no household paid it); a bay booked on it is unsettled beside it.
+                lastUnsettledRent += rentTotal(c);
+                lastUnsettledRent += parkingTotal(c);
                 c.clearWorking();
                 continue;
             }
@@ -5389,6 +5404,9 @@ public class HouseholdBalance {
 
     /** RES4: the parking the month's settled cells were billed: Real Estate's bays let plus the common accounts' receipts. */
     public double getLastParkingBilled() { return lastParkingBilled; }
+
+    /** RES4: the month's parking bill put back from a save (REV-RES4); a save without it reads 0, as does a figure that is not finite or is negative. */
+    public void restoreParkingBilled(double saved) { lastParkingBilled = Double.isFinite(saved) && saved > 0 ? saved : 0; }
 
     /** Savings the census left in a pool nobody is handed (HL1: an open fault, named for HL2). */
     public double getCensusStranded()    { return lastCensusStranded; }
