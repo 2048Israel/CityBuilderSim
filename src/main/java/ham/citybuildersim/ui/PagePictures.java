@@ -66,6 +66,19 @@ public final class PagePictures {
     /** ...and a page with the map on it - the city's since UX2, its map the ground - : MapView paints its tiles a few a frame, from the middle out (ms). */
     static final int MAP_SETTLE_MS = 4000;
 
+    /**
+     * ...and then, at most, until the map's work is done (ms): its one worker idle and no frame drawn, MAP_STILL_POLLS
+     * looks running. WHY (UX2, 2026-11-29): the playtest's city at month 2,400 draws its plans on the worker for longer than
+     * MAP_SETTLE_MS, so its map pictures showed holes of bare grid, main's land office map among them.
+     */
+    static final int MAP_WAIT_MS = 180_000;
+
+    /** How often the map's work is looked at while a picture waits for it (ms). */
+    static final int MAP_POLL_MS = 250;
+
+    /** The looks in a row that find the map's worker idle and its frames unmoved before its picture is drawn. */
+    static final int MAP_STILL_POLLS = 4;
+
     /** One page of the walk: its file name and the hand that opens it, run on the FX thread. */
     public record Page(String name, Runnable open) { }
 
@@ -269,9 +282,28 @@ public final class PagePictures {
         });
     }
 
+    /** Waits, up to MAP_WAIT_MS, for the map's work to be done: MapView.WORKER with nothing queued or running, and the map's frame
+     *  count unmoved (a plan or a node come back is drawn the frame after), MAP_STILL_POLLS looks in a row. */
+    private static void settleMap() throws Exception {
+        long until = System.currentTimeMillis() + MAP_WAIT_MS, last = Long.MIN_VALUE;
+        int still = 0;
+        while (still < MAP_STILL_POLLS && System.currentTimeMillis() < until) {
+            Thread.sleep(MAP_POLL_MS);
+            long frames = fx(() -> ui.landScreen.mapView() == null ? -1L : ui.landScreen.mapView().framesDrawn());
+            boolean idle = MapView.WORKER.getQueue().isEmpty() && MapView.WORKER.getActiveCount() == 0;
+            still = idle && frames == last ? still + 1 : 0;
+            last = frames;
+        }
+    }
+
     /** The window as it shows now, as a PNG; and, where the page's own scroller holds more, its whole content. */
     static void shoot(String name, File dir) throws Exception {
-        Thread.sleep(name.startsWith("city") || name.contains("map") || name.contains("land") ? MAP_SETTLE_MS : SETTLE_MS);
+        // The city's pages by the name past its number ("000-city"): UX2's startsWith("city") on the whole name never held, so
+        // the ground was drawn SETTLE_MS after the load, a tile or two of its map painted (the desk chat, 2026-11-29).
+        String bare = name.substring(name.indexOf('-') + 1);
+        boolean map = bare.startsWith("city") || bare.contains("map") || bare.contains("land");
+        Thread.sleep(map ? MAP_SETTLE_MS : SETTLE_MS);
+        if (map) settleMap();
         fx(() -> {
             Scene sc = scene(ui);
             sc.getRoot().applyCss();
