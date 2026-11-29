@@ -75,8 +75,9 @@ import java.util.concurrent.TimeUnit;
  * any two of those cities part (onset()), and a parting in which no two cities of one level part is the factor's and fails. On OP1's path the
  * town's landlords retired a block of 29 homes in month 79, 80, 81 or 83 by the rounding alone, the city at the factor the last of ten; with one
  * nudge a level the comparison ran a month past the first parting (FS2-notes). The history is cut at the month by what it held then (the
- * children's L lines), not by index: its lists start at month 2 and a company's at its listing. The town's reload is taken at the month
- * compared to, the town run again to it when the cities part sooner. The lanes' law is caused, a partner given its trade, not found.
+ * children's L lines), not by index: its lists start at month 2 and a company's at its listing, and a list not begun by then is not in the
+ * cut (ASH4). The town's reload is taken at the month compared to, the town run again to it when the cities part sooner. The lanes' law is
+ * caused, a partner given its trade, not found.
  *
  * The one oracle for "today's figure" is the child at today's prices: a constant that is read there is the figure as the class writes it, so
  * nothing in this file copies a literal from the model.
@@ -642,6 +643,12 @@ public class PriceLevelCheck {
         Series cut = c.prefix(6).series.get("h.x");
         assertTrue("the history is cut at the month by what it held then: a list begun at month 2, cut at 6, keeps months 2 to 6 (not 7 entries)",
                 cut != null && cut.v.length == 5 && cut.v[4] == 6);
+        c.series.put("h.y", new Series('R', new double[] { 9, 10 }));   // a company listed at month 9
+        int[] later = new int[11];
+        for (int m = 0; m <= 10; m++) later[m] = Math.max(0, m - 8);
+        c.historyLengths.put("h.y", later);
+        assertTrue("...and a list begun after the month (a company listed at month 9) is not in the history cut at 6, and is in the one cut at 10",
+                !c.prefix(6).series.containsKey("h.y") && c.prefix(10).series.containsKey("h.y") && c.prefix(10).series.get("h.y").v.length == 2);
         assertTrue("...and the reload, the run's last month's, is dropped from a prefix short of the run and kept in one that is not",
                 !c.prefix(6).series.containsKey("reload.x") && c.prefix(10).series.containsKey("reload.x"));
         // eight cities, four a level, whose homes fall from 179 to 150 in the month given: by rounding (one of each level apart) and by the factor
@@ -1056,6 +1063,9 @@ public class PriceLevelCheck {
                     // the history as it stood at the month (FS2): its lists start at month 2 and a company's at its listing, so not by index
                     int[] held = historyLengths.get(key);
                     keep = held != null && months < held.length ? held[months] : value.v.length - Math.max(0, run - months);
+                    // ...and a list that held nothing then was not in it (ASH4: Automotive listed in month 96 of the played twin at today's prices,
+                    // never at the factor, 70 months after the twins part; the empty list read as a series one twin lacked). Was: kept, empty.
+                    if (keep <= 0) keep = -1;
                 } else keep = months + 1;
                 if (keep >= 0) copy.series.put(key, new Series(value.kind, java.util.Arrays.copyOf(value.v, Math.max(0, Math.min(value.v.length, keep)))));
             });

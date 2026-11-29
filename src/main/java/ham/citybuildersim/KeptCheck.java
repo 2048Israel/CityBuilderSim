@@ -2476,6 +2476,19 @@ public class KeptCheck {
         pages.clear();
         // ...and the usual funding page, an offer covering the gap (REV-FB6-1): a run the market would lend for FUNDING_SHORT_BY times
         // over at the page's cap, so that no shortfall line comes onto it in the month watched.
+        // ASH4 (2026-11-28): a market that lends needs its bank, and a bank under its capital minimum bids nothing for the city's
+        // paper (Game.auctionBidders(), D20: "its room is its capital"). On ASH4's seed at m1409 its equity of 45.23M carries 565.4M
+        // of a 714.8M weighted book (6.33% of the 8% asked), so its room is 0, and the households' 93,224 spare for paper and the
+        // firms' 114 idle are short of a raise of 915,916 (main 0.9.221 at m1409: the bank's room 2.15e9 of face). The bank is held at
+        // its own target (Bank.capitalTarget()), as owners recapitalising it would, for the covered page and its month, then released.
+        Bank bank = g.getBank();
+        final double recapital = fx(() -> bank.equity() < bank.capitalMinimum() * bank.getWeightedBook()
+                ? bank.capitalTarget() * bank.getWeightedBook() - bank.equity() : 0.0);
+        if (gapped != null && recapital > 0) {
+            System.out.printf(java.util.Locale.ROOT, "  the bank's equity is %.2f%% of its weighted book, under the %.0f%% minimum: %,.0f of capital holds it at its target %.2f%% for the covered page%n",
+                    100 * fx(() -> bank.equity() / bank.getWeightedBook()), 100 * bank.capitalMinimum(), recapital, 100 * bank.capitalTarget());
+            fx(() -> { bank.setCash(bank.getCash() + recapital); return null; });
+        }
         Object[] covered = gapped == null ? null : fx(() -> bench.causeFundingRunCovered(FUNDING_SHORT_BY, g::setCashForTest));
         if (gapped != null) {
             check("fixture: a run of orders the market lends for, both offers covering " + (int) FUNDING_SHORT_BY + " times its gap at the page's cap", covered != null);
@@ -2522,6 +2535,8 @@ public class KeptCheck {
             check("fixture: the actual watched redraw still has no shortfall words or cap chips", noShortfallOrCap);
             if (!noShortfallOrCap) throw new IllegalStateException("Covered run's watched page gained a shortfall or cap");
         }
+        // ...and the capital held for the covered page is released: what follows reads the city's own bank.
+        if (gapped != null && recapital > 0) fx(() -> { bank.setCash(bank.getCash() - recapital); return null; });
     }
 
     /** A file's size as the trace prints it: its bytes, or "missing". */
