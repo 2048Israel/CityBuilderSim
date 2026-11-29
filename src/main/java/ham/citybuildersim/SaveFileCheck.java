@@ -159,6 +159,7 @@ public class SaveFileCheck {
 
     public static void main(String[] args) throws Exception {
         outgoingsChecks();
+        parkingCrossesASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
         assertTrue("CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default", BankRulesCheck.windowInterestSaveChecks());
         assertTrue("HT1 basis, loss, policy and tax flows cross both loaders", CapitalGainsCheck.saveChecks());
@@ -4659,6 +4660,73 @@ public class SaveFileCheck {
         quietly(() -> old.simulateMonths(1));
         assertTrue("...and the month after the load plans them again: the owners' outgoings are struck, and the money audit closes",
                 hbOld.owners().everyday > 0 && Math.abs(old.getLastMoneyAudit().residual) <= MoneyAudit.CENT);
+    }
+
+    /**
+     * RES4 (REV-RES4): the parking the month's households were billed crosses a save, and a loaded city's statement carries the parking line
+     * (and the typed rents' wiring) before any press, as the live city's does. ParkingCheck's own city: a today's village with apartments built
+     * into it and its households held at the cars a section states, so the housing market is active and the bays are let and billed. A load
+     * builds new HouseholdAccounts and refreshes them without a press, so the callbacks the month path installs have to be installed there too.
+     */
+    static void parkingCrossesASave() throws Exception {
+        System.out.println("--- RES4: the month's parking bill and the statement's parking line cross a save (REV-RES4) ---");
+        Game live = quietlyGet(() -> ParkingCheck.city("savefile-parking"));
+        assertTrue("fixture: 3 C08 and 4 C07 stand at once", quietlyGet(() -> ParkingCheck.build(live, "C08", 3, true) && ParkingCheck.build(live, "C07", 4, true)));
+        live.getCohorts().migrate(450);
+        for (int i = 0; i < 4; i++) quietly(() -> ParkingCheck.play(live, ParkingCheck.CARS));
+        HouseholdBalance hb = live.getHouseholdBalance();
+        Parking par = live.getSectors().realEstate().parking();
+        double billed = hb.getLastParkingBilled();
+        assertTrue("fixture: the housing market is active, bays are let (" + par.leases().size() + " cohorts) and the month's households were billed " + billed,
+                live.getSectors().realEstate().housingMarket().active() && !par.leases().isEmpty() && billed > 0);
+        // The statement's parking line as HouseholdAccounts builds it: a row's bills over the row's households.
+        HouseholdAccounts liveAccounts = live.getHouseholds();
+        double[] line = new double[PayTier.values().length];
+        int tier = -1;
+        for (PayTier t : PayTier.values()) {
+            double bills = 0;
+            for (Household c : hb.cells()) if (c.row() == t.ordinal()) bills += par.billFor(c.key(), 1);
+            double homes = liveAccounts.getRowHouseholds(t.ordinal());
+            line[t.ordinal()] = homes > 0 ? bills / homes : 0;
+            if (tier < 0 && line[t.ordinal()] > 0) tier = t.ordinal();
+        }
+        assertTrue("fixture: the statement has a nonzero parking line (tier " + tier + ")", tier >= 0);
+        assertTrue("the city with its bays billed saves", quietlyGet(() -> live.saveGame(10, "parking")).ok);
+
+        Game back = new Game(live.getGameFiles());
+        quietly(() -> back.loadGameSave(10));
+        assertTrue("...and loads", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
+        assertTrue("(a) the month's parking bill reloads to the bit (" + billed + ")",
+                Double.compare(back.getHouseholdBalance().getLastParkingBilled(), billed) == 0);
+
+        int statements = 0, alike = 0;
+        for (FamilyStructure s : FamilyStructure.values()) {
+            for (PayTier t : PayTier.values()) {
+                statements++;
+                if (live.getHouseholds().statementFor(live.getFamilies(), s, t).equals(back.getHouseholds().statementFor(back.getFamilies(), s, t))) alike++;
+            }
+        }
+        assertTrue("(b) every statement of the loaded city is the live city's before any press, to the bit (" + alike + " of " + statements + ")", alike == statements);
+        // ...and the parking line is in them: the loaded fees carry the row's bills over its households, which no parking callback would leave out.
+        FamilyStructure shape = FamilyStructure.values()[0];
+        double withLine = back.getHouseholds().statementFor(back.getFamilies(), shape, PayTier.values()[tier]).fees();
+        back.getHouseholds().setTypedParking(r -> 0);
+        double without = back.getHouseholds().statementFor(back.getFamilies(), shape, PayTier.values()[tier]).fees();
+        same("(b) ...the loaded statement's fees carry the parking line, the row's bills over its households", withLine - without, line[tier]);
+        assertTrue("(b) ...a line that is not nothing (" + line[tier] + ")", withLine - without > 0);
+
+        // A save from before the key has none of the figure: read as a month with no parking billed, as it was.
+        GameFiles files = live.getGameFiles();
+        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(10))).getAsJsonObject();
+        assertTrue("the save carries the figure by name, to the bit",
+                json.has("householdParkingBilled") && Double.compare(json.get("householdParkingBilled").getAsDouble(), billed) == 0);
+        json.remove("householdParkingBilled");
+        Files.writeString(files.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
+        Files.copy(files.historyFile(10), files.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Game old = new Game(files);
+        quietly(() -> old.loadGameSave(11));
+        assertTrue("(c) a save without the key loads, and its month's parking bill is none",
+                old.getLoadFailure() == null && old.getMonth() == live.getMonth() && old.getHouseholdBalance().getLastParkingBilled() == 0);
     }
 
     /** Runs a piece of the city with the game's narration off. */

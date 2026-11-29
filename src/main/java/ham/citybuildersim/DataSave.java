@@ -102,6 +102,10 @@ public class DataSave implements Cloneable {
     private HousingMarket.State housingMarket;
     public void setHousingMarket(HousingMarket.State state) { housingMarket=state; }
     public HousingMarket.State getHousingMarket() { return housingMarket; }
+    /** RES4: the parking pools, their leases and the common accounts; a save without the key has no leases and no bills (null resets). */
+    private Parking.State parking;
+    public void setParking(Parking.State state) { parking = state; }
+    public Parking.State getParking() { return parking; }
     private Motoring.UsedTrade usedCarTrade;
     public void setUsedCarTrade(Motoring.UsedTrade state) { usedCarTrade = state; }
     public Motoring.UsedTrade getUsedCarTrade() { return usedCarTrade; }
@@ -2590,6 +2594,15 @@ public class DataSave implements Cloneable {
 
     public void setHouseholdFlows(double[] v) { this.householdFlows = v == null ? null : v.clone(); }
     public double[] getHouseholdFlows()       { return householdFlows == null ? null : householdFlows.clone(); }
+
+    /**
+     * RES4 (REV-RES4): the parking the month's settled cells were billed (HouseholdBalance.getLastParkingBilled()), a figure of
+     * the month that no census rebuilds, so a loaded city read none until its next press. Not a SAVE_FORMAT change: Gson leaves
+     * an absent field alone, so a save from before it loads with none, as it did.
+     */
+    private double householdParkingBilled;
+    public void setHouseholdParkingBilled(double v) { this.householdParkingBilled = v; }
+    public double getHouseholdParkingBilled()       { return householdParkingBilled; }
 
     public void setRememberedCommute(double v) { this.rememberedCommute = v; }
     public double getRememberedCommute() {

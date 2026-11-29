@@ -4324,6 +4324,16 @@ public class Game {
      * month's wages with last month's tax.
      */
     private void updateHouseholdAccounts(){
+        wireTypedStatements();
+        syncHouseholdAccounts(true);
+    }
+
+    /**
+     * The typed rents and the parking the residents' statement reads, wired onto the accounts on the month's path and on the
+     * load path alike (REV-RES4): a load builds new HouseholdAccounts and refreshes them without a press, so a statement read
+     * before the next month carried the pooled rent and no parking line.
+     */
+    private void wireTypedStatements() {
         households.setTypedRents(row -> {
             var market=getSectors().realEstate().housingMarket();
             if(!market.active())return Double.NaN;
@@ -4332,7 +4342,23 @@ public class Game {
                 total+=market.rentFor(c.key(),1);
             return total;
         });
-        syncHouseholdAccounts(true);
+        // RES4: the row's parking per household, the same bills the cells were struck on (billFor at one household per cell).
+        households.setTypedParking(row -> {
+            double total = 0;
+            for (Household c : householdBalance.cells()) if (c.row() == row)
+                total += getSectors().realEstate().parking().billFor(c.key(), 1);
+            return total;
+        });
+    }
+
+    /**
+     * RES4: what the common parking accounts took in at the month's settlement (Parking.settleCommon()), summed from the
+     * pools' own saved figures: a flow of the month, reset at each settlement and saved with the pools, so a reload reads it.
+     */
+    public double getLastParkingCommonReceived() {
+        double sum = 0;
+        for (var p : getSectors().realEstate().parking().pools()) sum += p.commonReceived();
+        return sum;
     }
 
     /**
@@ -4345,6 +4371,7 @@ public class Game {
      * of which accrues.
      */
     void refreshHouseholdAccounts(){
+        wireTypedStatements();
         syncHouseholdAccounts(false);
     }
 
@@ -4686,6 +4713,10 @@ public class Game {
                      * shops had chosen. See Retail.getHouseholdShare().
                      */
                     shops.getHouseholdShare());
+            // RES4: the common parking accounts take their share of the bays' receipts and pay the facility's carry to
+            // its manager at cost (spec section 9); the live settlement only, a load restrike settles nothing.
+            var parkingSettled = getSectors().realEstate().parking().settleCommon();
+            getSectors().realEstate().parkingRecovered(parkingSettled.recovered());
         } else {
             /*
              * The plan only. The savings and the debt came out of the save;
@@ -5275,15 +5306,17 @@ public class Game {
          * (each sector in proportion to max(0, its cash)). Charging the interest
          * on one base and paying it on another is how the money went missing -
          * see Bank.fundToCover().
+         *
+         * AND THE PARKING POOLS' TRUST ACCOUNTS (REV-RES4 4): a condominium's
+         * reserve is a bank deposit like any other, though it is held for the
+         * owners and is not Real Estate's cash to spend. getSectorDeposits() is
+         * the one base - the sectors in credit plus the trust - and the bank's
+         * book, M2 and the interest split below all read it.
          */
-        double sectorCash = 0;
-        for (String s : Sectors.KEYS) {
-            sectorCash += Math.max(0, economyManager.getSectorCash(s));
-        }
         bank.refresh(
                 buildingManager.countByName("Commercial Bank"),
                 householdBalance.totalSavings(),
-                sectorCash,
+                getSectorDeposits(),
                 economyManager.getBusinessDebtManager().getAllPrincipal(),
                 // The city's DOMESTIC paper, since 0.7.0: the bank holds what it
                 // bought. This was getAllPrincipal(), dollar bonds included -
@@ -14973,19 +15006,28 @@ public class Game {
          * month - see EconomyManager.recordDepositInterest().
          */
         economyManager.clearDepositInterest();
-        if (sectorInterest > 0) {
-            double totalSectorCash = 0;
+        /*
+         * The parking pools' trust accounts are depositors too (REV-RES4 4),
+         * on the same base the bank charged this on (getSectorDeposits()):
+         * their share goes to the accounts pro rata to their cash and is
+         * recorded per pool, never to Real Estate's till. creditInterest() runs
+         * every month, with 0 when the bank paid nothing, so no month keeps
+         * the last one's figure.
+         */
+        Parking trust = getSectors().realEstate().parking();
+        double totalSectorCash = 0, trustCash = trust.commonCash();
+        for (String s : Sectors.KEYS) {
+            totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
+        }
+        double depositBase = totalSectorCash + trustCash;
+        trust.creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * trustCash / depositBase : 0);
+        if (sectorInterest > 0 && totalSectorCash > 0) {
             for (String s : Sectors.KEYS) {
-                totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
-            }
-            if (totalSectorCash > 0) {
-                for (String s : Sectors.KEYS) {
-                    double held = Math.max(0, economyManager.getSectorCash(s));
-                    if (held <= 0) continue;
-                    double share = sectorInterest * held / totalSectorCash;
-                    economyManager.setSectorCash(s, economyManager.getSectorCash(s) + share);
-                    economyManager.recordDepositInterest(s, share);
-                }
+                double held = Math.max(0, economyManager.getSectorCash(s));
+                if (held <= 0) continue;
+                double share = sectorInterest * held / depositBase;
+                economyManager.setSectorCash(s, economyManager.getSectorCash(s) + share);
+                economyManager.recordDepositInterest(s, share);
             }
         }
 
@@ -17226,6 +17268,15 @@ public class Game {
         families.setTypedRoom(legacy->getSectors().realEstate().housingMarket().roomLeft(this,legacy));
         householdBalance.setRentBills(c -> getSectors().realEstate().housingMarket().active()
                 ? getSectors().realEstate().housingMarket().rentFor(c.key(),housingCellCount(c)) : Double.NaN);
+        // RES4: the bays a cell's households lease, billed beside the rent on the same count.
+        householdBalance.setParkingBills(c -> getSectors().realEstate().housingMarket().active()
+                ? getSectors().realEstate().parking().billFor(c.key(),housingCellCount(c)) : 0);
+        // ...and the whole struck bill of a cell with no household left, which no count divides (REV-RES4): unsettled with the rent.
+        householdBalance.setParkingTotals(c -> getSectors().realEstate().housingMarket().active()
+                ? getSectors().realEstate().parking().billFor(c.key(),1) : 0);
+        // ...and the rent's own whole struck bill of such a cell, which the same count divides (REV-RES4).
+        householdBalance.setRentTotals(c -> getSectors().realEstate().housingMarket().active()
+                ? getSectors().realEstate().housingMarket().rentFor(c.key(),1) : 0);
         // ...and a boarder's board in its rent line, its host's in its income, billed as the rent is (RES3, REV-RES3b on 0925f4661).
         householdBalance.setBoard(b -> getSectors().realEstate().housingMarket().strikeBoard(b),
                 () -> getSectors().realEstate().housingMarket().boardStruck());
@@ -17329,6 +17380,8 @@ public class Game {
         families.acceptTypedHousing(market.demands(),result,householdBalance.cells(),buildingManager.getHousingInventory());
         getSectors().realEstate().setRentWeight(families.studioRentWeight(),families.familyRentWeight());
         getSectors().realEstate().setOccupiedHomes(market.occupied());
+        // RES4: the bays follow the homes, struck once on this clearing's leases and the cars the month's buyers left.
+        getSectors().realEstate().parking().month(this,householdBalance.housingRoute());
     }
 
     /**
@@ -17913,11 +17966,15 @@ public class Game {
     /** What the households have banked - their savings, which are their deposits. */
     public double getHouseholdDeposits() { return householdBalance.totalSavings(); }
 
-    /** What the businesses have banked: each sector's cash, counted only when in credit (an overdraft is a loan, not a negative deposit). */
+    /**
+     * What the businesses have banked: each sector's cash, counted only when in credit (an overdraft is a loan, not a negative
+     * deposit), and the parking pools' trust accounts (REV-RES4 4), which are bank deposits held for the owners though not Real
+     * Estate's cash to spend.
+     */
     public double getSectorDeposits() {
         double held = 0;
         for (String s : Sectors.KEYS) held += Math.max(0, economyManager.getSectorCash(s));
-        return held;
+        return held + getSectors().realEstate().parking().commonCash();
     }
 
     /** For tests and for the graph screen. */
@@ -18456,6 +18513,8 @@ public class Game {
         dataSave.setLotsById(buildingManager.getLotsById());
         dataSave.setHousingInventory(buildingManager.getHousingInventory().forSave());
         dataSave.setHousingMarket(getSectors().realEstate().housingMarket().forSave());
+        // RES4: the parking pools, their leases and the common accounts, beside the housing market they follow.
+        dataSave.setParking(getSectors().realEstate().parking().forSave());
         dataSave.setUsedCarTrade(motoring.usedTradeForSave());
         dataSave.setNewCarTrade(motoring.newTradeForSave());
         dataSave.setPetrolPrices(motoring.petrolPricesForSave());
@@ -18547,6 +18606,8 @@ public class Game {
         dataSave.setHouseholdGraduates(householdBalance.graduatesToSave());
         // ...and the month's flows the next census carries (HS1).
         dataSave.setHouseholdFlows(householdBalance.flowsToSave());
+        // ...and the month's parking bill the settled cells paid, a figure of the month no census rebuilds (RES4, REV-RES4).
+        dataSave.setHouseholdParkingBilled(householdBalance.getLastParkingBilled());
         dataSave.setEstateCustody(estateCustody.toState());
         dataSave.setUnbackedCustodyPaper(debtManager.unbackedCustodyPaper());
         dataSave.setHouseholdInvestmentTaxes(householdBalance.investmentTaxesToSave());
@@ -22877,6 +22938,8 @@ public class Game {
             buildingManager.restoreAbroadClaims(loaded.getAbroadClaimById());
             buildingManager.getHousingInventory().restore(loaded.getHousingInventory());
             getSectors().realEstate().housingMarket().restore(loaded.getHousingMarket(),buildingManager);
+            // RES4: the bays beside the homes; a save without the key has no leases and no bills.
+            getSectors().realEstate().parking().restore(loaded.getParking());
             // ...and the fittings on site, with them (R1b): a save with none has none.
             fittings.restore(loaded.getFittings());
             // ...and the city's research (R3): its grants, the posts the month struck, the work piled and the finds, with the bill that month paid.
@@ -23379,6 +23442,8 @@ public class Game {
             // family after the census.
             families.restoreOwnerAdults(restoredFlows.getOwnerAdults());
             getSectors().realEstate().housingMarket().restore(restoredFlows.getHousingMarket(),buildingManager);
+            // RES4: restored from the same save the housing market is.
+            getSectors().realEstate().parking().restore(restoredFlows.getParking());
             motoring.restoreUsedTrade(restoredFlows.getUsedCarTrade());
             motoring.restoreNewTrade(restoredFlows.getNewCarTrade());
             motoring.restorePetrolPrices(restoredFlows.getPetrolPrices());
@@ -23720,6 +23785,8 @@ public class Game {
             householdBalance.restoreGraduates(restoredFlows.getHouseholdGraduates());
             // ...and the month's flows waiting for the next census, which only the month sets (HS1).
             householdBalance.restoreFlows(restoredFlows.getHouseholdFlows());
+            // ...and the month's parking bill (RES4, REV-RES4; a save without it: none).
+            householdBalance.restoreParkingBilled(restoredFlows.getHouseholdParkingBilled());
             householdBalance.setExchangeRate(foreign.getRate());
 
             /*
