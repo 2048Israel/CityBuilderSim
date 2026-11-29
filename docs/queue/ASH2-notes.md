@@ -302,6 +302,26 @@ AshbourneMendsCheck, MonetaryCheck, GoldStandardCheck, HungerCheck, TreasuryChec
 RateRuleCheck (the harnesses ASH3 changed, and the rule's own).
 `CentralBankCheck`, which ASH3 changed too, run directly on the merged head (2,680 s): all checks passed.
 
+## A1 measured: the core runs with the headline (the orchestrator's check, 2026-11-29)
+
+The orchestrator asked for the headline-core gap behind A1 (its call: a core-only rule lets the headline sit above its
+aim for good). AUTO2's 16 seeds were replayed on the gate box from ASH2-3's snapshot (6667cff64), with the rule's
+inflation (`PriceIndex.ruleInflation`, the core once it has a year), the headline and the core flag as extra columns;
+the replays match the ensemble's runs to the digit (seed 3's index at m2400, 157.893381 both). Means of the
+twelve-month rates over m241-2400, median [min to max] of the 16 seeds:
+
+- headline 3.46% [2.71% to 4.04%], core 3.46% [2.77% to 4.05%]; the gap -0.04 points [-0.21 to +0.08], over 0 in 6
+  of 16 seeds, the headline over the core in 47% of months [46% to 52%]. A1 from the index, 3.36%, as scored.
+- Food and energy do run ahead in spells: the longest with the headline over half a point above the core lasts 47
+  months [33 to 64]. Over the window the spells cancel.
+- Against main's AUTO2 (0.9.224's baseline runs, ASH3-2, 16 seeds), means from m240: inflation 3.46% against 2.98%,
+  the policy rate 6.19% against 5.05%, expected inflation 2.87% against 2.29%, the dial at 0% in 1.1% of months
+  against 20.9%.
+
+So the cause given for A1 and K2 on the earlier runs, "a rule on the core lets the headline drift", is not what the
+runs show: the core itself sits 1.46 points over the target, under a rule that reads it and holds a higher rate than
+main's. A medium-term aim on the headline would not move A1. What lifts the core is not found here.
+
 ## The ensemble on 0.9.224 merged (label ASH2-3, on 6667cff64: main's ASH3 merged)
 
 80 of 80 runs on the gate box in 31.1 minutes, scored here against `docs/ensemble/0.9.224.md` (ASH3's). Its
