@@ -300,6 +300,7 @@ Merged at 6667cff64: AllChecks keeps RateRuleCheck beside ASH3's AshbourneMendsC
 regenerated. `--fast` green. Run one at a time on the merged head, each exit 0 with no FAIL line: CreditCrunchCheck,
 AshbourneMendsCheck, MonetaryCheck, GoldStandardCheck, HungerCheck, TreasuryCheck, CapitalFlowCheck, AutoBuildCheck,
 RateRuleCheck (the harnesses ASH3 changed, and the rule's own).
+`CentralBankCheck`, which ASH3 changed too, run directly on the merged head (2,680 s): all checks passed.
 
 ## The ensemble on 0.9.224 merged (label ASH2-3, on 6667cff64: main's ASH3 merged)
 
