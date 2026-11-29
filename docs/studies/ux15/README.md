@@ -9,6 +9,14 @@ The mockups are drawn in the game's own look over a real picture of the map at 1
 (`docs/studies/ux1/`, mockup 1), with the top strip as UX2 builds it. The white labels belong to the mockup, not
 the interface.
 
+## The orchestrator's reading of Jerus's UX14 pick (2026-11-29)
+
+Jerus has not picked among these yet, so A ★ stands. For UX14 he asked for debt to GDP in place of years of
+revenue ("debt id rather know debt to gdp ratio"). By the same wish, the quote's "years of tax" line (the debt
+before -> after, 0.14 below) reads **debt to GDP before -> after**, through the same getter as UX14's, so the two
+doors say the same thing. This is the orchestrator's reading, and he may overturn it. The brief,
+`docs/queue/UX15.md`, has it in full.
+
 ## The pick
 
 | A ★ the screen, from Finances | A ★ the same screen, from the console |
