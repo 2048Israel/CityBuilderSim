@@ -538,34 +538,35 @@ public final class FrameBench {
      * gives its corner up to a toast does (ToastRoom, 49 px on the vehicles build page on the gate box; FrameCheck 13, F3).
      */
     public void monthWithLateHead(double px) throws Exception {
-        late(() -> {
+        late(true, () -> {
             head(px);
         });
     }
 
     /** A month played and the page drawn again, its content made this many pixels taller at its foot (0 takes it away) only once the first frame after the draw has been laid out. */
     public void monthGrowingLate(double px) throws Exception {
-        late(() -> {
+        late(true, () -> {
             if (padded == null) padded = ui.rootMenu.getPadding();
             ui.rootMenu.setPadding(new javafx.geometry.Insets(padded.getTop(), padded.getRight(), padded.getBottom() + Math.max(0, px), padded.getLeft()));
         });
     }
 
-    /** How monthPressedLate() takes hold of the thumb: the window's press with the first button or the second (the pressed flag is the first's alone), or the flag with no press heard. */
+    /** How redrawPressedLate() takes hold of the thumb: the window's press with the first button or the second (the pressed flag is the first's alone), or the flag with no press heard. */
     public enum Press { PRIMARY, SECONDARY, FLAG }
 
     /**
-     * A month played and the page drawn again; once the first frame after the draw has been laid out, the page scroller's
+     * The page drawn again in place, no month played; once the first frame after the draw has been laid out, the page scroller's
      * thumb pressed where it stands, then the path line made this many pixels taller, the pointer never moved: the layout
      * lands late under a held thumb (FrameCheck 13, REV-UX2 on 779bc1f6a). The scroller's value at the press and once the
      * layout is in, its window's height then, 1 if the press reached the thumb, and its content's height at the press and
-     * after; the thumb let go after. The toasts are hidden for it: one coming or going changes the page's foot, and the
-     * skin's own step, which follows the content's height, is not the hold's.
+     * after; the thumb let go after. The toasts are cleared for it, and no month brings another: one coming or going
+     * changes the page's foot (ToastRoom), and the skin's own step, which follows the content's height, is not the hold's.
      */
-    public double[] monthPressedLate(double px, Press how) throws Exception {
+    public double[] redrawPressedLate(double px, Press how) throws Exception {
         double[] at = {Double.NaN, Double.NaN, Double.NaN, 0, Double.NaN, Double.NaN};
-        toasts(false);
-        late(() -> {
+        FollowBench.fx(() -> { ui.toastStack.getChildren().clear(); return null; });
+        settle();
+        late(false, () -> {
             ScrollPane sp = ui.frame.scroller();
             Node thumb = thumb(sp);
             javafx.event.EventHandler<MouseEvent> heard = e -> at[3] = 1;
@@ -585,14 +586,8 @@ public final class FrameBench {
             press(thumb(sp), how, false);
             return null;
         });
-        toasts(true);
-        return at;
-    }
-
-    /** The toasts' stack shown or hidden, the page's foot with it (ToastRoom). */
-    private void toasts(boolean shown) throws Exception {
-        FollowBench.fx(() -> { ui.toastStack.setVisible(shown); return null; });
         settle();
+        return at;
     }
 
     /** A scroller's vertical thumb. */
@@ -631,10 +626,10 @@ public final class FrameBench {
         ui.frame.pathLine.setMaxHeight(h);
     }
 
-    /** The month and its redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. */
-    private void late(Runnable change) throws Exception {
+    /** The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. */
+    private void late(boolean month, Runnable change) throws Exception {
         act(() -> {
-            g.toggleNextMonth();
+            if (month) g.toggleNextMonth();
             ui.redraw();
             Scene sc = stage.getScene();
             boolean[] done = {false};

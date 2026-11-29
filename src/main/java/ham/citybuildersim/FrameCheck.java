@@ -544,9 +544,9 @@ public class FrameCheck {
             String words = how == FrameBench.Press.PRIMARY ? "with the first button" : how == FrameBench.Press.SECONDARY ? "with the second button" : "its press unheard";
             b.scrollTo(SCROLLED);
             double[][] grip = new double[1][];
-            quietly(() -> grip[0] = b.monthPressedLate(HEAD_PX, how));
+            quietly(() -> grip[0] = b.redrawPressedLate(HEAD_PX, how));
             boolean took = grip[0][3] == 1 && grip[0][4] == grip[0][5] && head2 != null && near(grip[0][2], head2[2] - HEAD_PX, 1);
-            check("fixture: the page's thumb is pressed (" + words + ") after the month's first frame, and its window is then " + (int) HEAD_PX
+            check("fixture: the page's thumb is pressed (" + words + ") after a redraw's first frame, and its window is then " + (int) HEAD_PX
                     + " px shorter (" + String.format("%.1f px high, its content %.1f, then %.1f", grip[0][2], grip[0][4], grip[0][5]) + ")", took);
             check("a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (" + words + ": value "
                     + String.format("%.4f, then %.4f", grip[0][0], grip[0][1]) + ")", took && grip[0][0] == grip[0][1]);
