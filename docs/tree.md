@@ -9,6 +9,7 @@ adds its line here, not in `CLAUDE.md`.
 
 
     src/main/java/ham/citybuildersim/
+        FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
         TownGridCheck.java         power for a small town: the POWER row at the lesser of plants and wires, the 5 MW unit ordered as a town grows past 10 MW, the grid units' posts at the load, the months on the way at the site's pace, and the money audit over them (ASH1)
@@ -836,8 +837,9 @@ adds its line here, not in `CLAUDE.md`.
                                    and MARGIN round them, owned ground with nothing built on it left out
                                    - at the least whole number of plots a pixel that holds it, its pixels
                                    the far nodes (MapTiles.nodePixels()) from the district pictures, and
-                                   what a click opens the expanded map on; pure - ui/MiniMap draws it,
-                                   MapCheck 12 holds it
+                                   what a click opens the expanded map on; pure - ui/MiniMap drew it until UX2
+                                   took the stamp away, and its frame still opens the map on the built-up
+                                   ground (UserInterface.openMapOn(), Infrastructure's map links); MapCheck 12 holds it
         DepositMarks.java          the deposits the land office's map marks zoomed far out (batch LM1,
                                    2026-11-11; Jerus: "super hard to find resources"): each resource's
                                    mark, the deposits found for a box twice the view and kept until it
@@ -984,11 +986,12 @@ adds its line here, not in `CLAUDE.md`.
                                    and ZoningScreen.java (Policy's fifth
                                    area, Zoning, 0.7.109: PolicyScreen dispatches the area to it and keeps
                                    the staged set and the tray), and ResearchScreen.java (Policy's sixth,
-                                   Research, R5: the Found page, its timeline a picture of kept dots; R3b: the Overview and Funding pages, the hub's sixth card), and MiniMap.java (the minimap, 0.7.134: a
-                                   stamp of the city at the rail's foot above Menu, its preview on hover,
-                                   the land office's map over the window on a click; MiniMapFrame's
-                                   arithmetic; since 0.8.27, batch UP3, the stamp and the preview from
-                                   kept nodes, a picture begun at most every STAMP_EVERY_MS), and
+                                   Research, R5: the Found page, its timeline a picture of kept dots; R3b: the Overview and Funding pages, the hub's sixth card), and Frame.java (UX2, 2026-11-29: the window's frame - the city's map as the ground under
+                                   every page, the 560 px panel beside the rail, the wide sheet over the dimmed map, the path
+                                   line on top, Esc and the number keys, the zoom in the map's gutter; the rail's minimap,
+                                   0.7.134 to UX2, went with it, MiniMapFrame's arithmetic staying for the map) with
+                                   FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
+                                   from outside), and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a
                                    sale takes as three chips and a yield box - fair plus a point, a yield
                                    named, or Fill it - one for each cap: Borrow's, the rollover's,

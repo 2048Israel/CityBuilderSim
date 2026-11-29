@@ -1,0 +1,320 @@
+package ham.citybuildersim;
+
+import ham.citybuildersim.ui.FrameBench;
+import javafx.scene.input.KeyCode;
+
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
+ * the number keys and the zoom do what UX2 says (ui/Frame).
+ *
+ * WHY (UX2, 2026-11-29). Jerus, 2026-11-27: "having the map as the main focus and then just clicking stuff to go deeper
+ * while the map still visible in the background". The frame is the window's own layout, and every page now opens
+ * through it: a frame that loses the map under a page, moves a page off today's width, or leaves Esc to the menu while a
+ * page is up breaks every page at once, and no harness that holds one page still (UiSteadyCheck, KeptCheck) presses
+ * Back, Esc or a number key.
+ *
+ * WHAT THIS HAS TO PROVE, on the playtest's young town in the real window at 1920x1080 (ui.FrameBench):
+ *
+ *   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
+ *      gutter, the map's key folded, and Esc the menu's.
+ *
+ *   2. THE STRIP. One band of Palette.HEADER px: six figures - treasury, population, GDP, inflation, out of work, the
+ *      rate - each with its click and its tooltip and inside the band, then building, the rating, the inbox and Menu.
+ *      The rail is its buttons alone (no minimap, no Menu), nothing stands at the window's right edge, Menu opens the
+ *      game menu, and the building chip opens and folds the construction panel.
+ *
+ *   3. A RAIL BUTTON OPENS ITS PAGE WIDE, at today's width: from the rail's edge to the gutter, under the strip, over
+ *      the dimmed map, its path line on top; a month keeps it there; the same button again puts it away.
+ *
+ *   4. THE MAP KEEPS ITS PLACE AND ZOOM across a page opened and closed, and across a month.
+ *
+ *   5. THE PATH LINE. Finances > The position > Debt service is three crumbs; the middle crumb lands on its level with
+ *      the scroll the page had there; Back steps up a level, and at the top closes onto the map.
+ *
+ *   6. ESC. A wide page with no narrow form folds onto the map; on the map Esc is the menu's; the land office's map
+ *      head (Expand) goes back to the office, whose hero takes the canvas, and the next page puts it back on the ground.
+ *
+ *   7. THE KEYS. 1 to 9 and 0 press the first ten rail buttons, the same number again closes; Space runs and pauses.
+ *
+ *   8. THE PANEL, on a fixture page given a narrow form (no page has one in UX2): it opens in the panel, PANEL_WIDTH
+ *      wide beside the rail with the map undimmed; Wide lays it wide, Esc folds it back; Esc steps a deeper level up,
+ *      and at the top closes onto the map.
+ *
+ *   9. THE ZOOM AND THE KEY, at the gutter's foot: in and out move the view and come back, the key's door opens and
+ *      folds the key; the zoom goes on the game menu and in cinematic mode, and comes back after.
+ */
+public class FrameCheck {
+
+    static int fails = 0;
+    static PrintStream out = System.out;
+
+    static void check(String label, boolean ok) {
+        if (!ok) fails++;
+        out.printf("%-110s %s%n", label, ok ? "OK" : "FAIL");
+    }
+
+    static void check(String label, boolean ok, String detail) {
+        if (!ok) fails++;
+        out.printf("%-110s %s%s%n", label, ok ? "OK" : "FAIL", ok || detail.isEmpty() ? "" : "  " + detail);
+    }
+
+    /** Two layout positions or sizes are the same to this (px): a layout's rounding. */
+    static final double PX = 1.5;
+
+    /** The scroll a crumb brings back is the page's to this (px). */
+    static final double SCROLL_PX = 3;
+
+    /** How far down a level's page is scrolled before it is left (px). */
+    static final double SCROLLED = 240;
+
+    public static void main(String[] args) throws Exception {
+        String cannot = FrameBench.startJavaFx();
+        if (cannot != null) {
+            out.println("FrameCheck: skipped, JavaFX cannot start here (" + cannot + ")");
+            System.exit(0);
+        }
+        try {
+            run();
+        } catch (Throwable t) {
+            t.printStackTrace(out);
+            fails++;
+        }
+        out.println(fails == 0 ? "FrameCheck: all OK" : "FrameCheck: " + fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    static boolean near(double a, double b, double by) { return Math.abs(a - b) <= by; }
+
+    static String box(double[] b) {
+        return b == null ? "none" : String.format("%.0f,%.0f %.0fx%.0f", b[0], b[1], b[2], b[3]);
+    }
+
+    static boolean same(double[] a, double[] b) {
+        if (a == null || b == null || a.length != b.length) return false;
+        for (int i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) > 1e-9 * Math.max(1, Math.abs(a[i]))) return false;
+        return true;
+    }
+
+    static void run() throws Exception {
+        GameFiles files = GameFiles.scratch("framecheck");
+        GamePrefs prefs = GamePrefs.load(files);
+        prefs.setFullScreen(false);
+        prefs.setConstructionOpen(false);
+        prefs.save(files);
+        PrintStream real = System.out;
+        System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+        Game g;
+        FrameBench b;
+        try {
+            g = ham.citybuildersim.ui.FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
+            b = new FrameBench(g);
+        } finally {
+            System.setOut(real);
+        }
+        double[] win = b.window();
+        out.printf("the window at %.0fx%.0f, the playtest's young town at month %d%n", win[0], win[1], g.getMonth());
+        double railRight = FrameBench.rail(), stripFoot = FrameBench.strip();
+        double wideWidth = win[0] - railRight - FrameBench.gutter();
+
+        out.println("--- 1. the city opens on its map ---");
+        double[] ground = b.groundBox(), canvas = b.canvasOnGround();
+        check("the city opens on the ground: no page over its map (" + b.screen() + ", " + b.mode() + ")",
+                FrameBench.ground().equals(b.screen()) && "ground".equals(b.mode()) && b.sheetBox() == null);
+        check("the ground is the stage: from the rail's edge and the strip's foot to the window's corner (" + box(ground) + ")",
+                ground != null && near(ground[0], railRight, PX) && near(ground[1], stripFoot, PX)
+                        && near(ground[0] + ground[2], win[0], PX) && near(ground[1] + ground[3], win[1], PX));
+        check("the map's canvas is on the ground and fills it (" + box(canvas) + ")",
+                b.grounded() && !b.landTools() && canvas != null && ground != null
+                        && near(canvas[0], ground[0], PX) && near(canvas[1], ground[1], PX) && near(canvas[2], ground[2], PX) && near(canvas[3], ground[3], PX));
+        check("the zoom stands in the gutter and the map's key is folded", b.zoomShown() && !b.legendShown());
+        check("on the map Esc is the menu's, not the frame's", !b.escapeTakes());
+
+        out.println("--- 2. the strip ---");
+        double[] strip = b.stripBox();
+        check("the strip is one band of " + (int) FrameBench.strip() + " px across the window (" + box(strip) + ")",
+                strip != null && near(strip[3], FrameBench.strip(), PX) && near(strip[2], win[0], PX) && near(strip[1], 0, PX));
+        List<String[]> figures = b.figures();
+        String[] want = {"TREASURY", "POPULATION", "GDP", "INFLATION", "OUT OF WORK", "RATE"};
+        boolean named = figures.size() == want.length;
+        for (int i = 0; named && i < want.length; i++) named = figures.get(i)[0].startsWith(want[i]);
+        check("six figures in the strip, in order: " + String.join(", ", want), named,
+                figures.stream().map(f -> f[0].split(" \\| ")[0]).toList().toString());
+        for (String[] f : figures) {
+            String name = f[0].split(" \\| ")[0];
+            double tall = Double.parseDouble(f[3]);
+            check("  " + name + ": a figure and its line (" + f[0].replace(" | ", " / ") + "), a click, a tooltip, inside the band (" + (int) tall + " px)",
+                    f[0].split(" \\| ").length >= 3 && "true".equals(f[1]) && f[2] != null && !f[2].isBlank()
+                            && tall > 0 && tall <= FrameBench.strip());
+        }
+        List<String> right = b.stripRight();
+        int building = right.indexOf("building"), menu = right.indexOf("menu");
+        int rating = -1;
+        for (int i = 0; i < right.size(); i++) if (right.get(i).startsWith("rating ")) rating = i;
+        check("then building, the rating, the inbox and Menu, Menu last " + right,
+                building >= 0 && rating > building && menu == right.size() - 1 && menu > rating + 1);
+        List<String> rail = b.railParts(), keys = b.railKeys();
+        check("the rail is its " + keys.size() + " buttons alone: no minimap, no Menu " + rail,
+                rail.size() == keys.size() && !rail.contains("Menu") && rail.stream().noneMatch(p -> p.contains("Canvas") || p.contains("MiniMap")));
+        check("nothing stands at the window's right edge (the construction tab until UX2)", !b.rightEdge());
+        b.building();
+        boolean opened = b.constructionOpen();
+        b.building();
+        check("the building chip opens the construction panel, and folds it again", opened && !b.constructionOpen());
+        b.menu();
+        check("the strip's Menu opens the game menu (" + b.screen() + ")", "showMainMenu".equals(b.screen()));
+        b.open("ground", null, null);
+
+        out.println("--- 3. a rail button opens its page wide, at today's width ---");
+        b.rail("population");
+        double[] sheet = b.sheetBox(), path = b.pathBox();
+        check("People opens in the wide sheet (" + b.screen() + ", " + b.mode() + ")",
+                "showPopulationInfoMenu".equals(b.screen()) && "wide".equals(b.mode()));
+        check("the sheet runs from the rail's edge to the gutter, under the strip: " + (int) wideWidth + " px, today's page width (" + box(sheet) + ")",
+                sheet != null && near(sheet[0], railRight, PX) && near(sheet[1], stripFoot, PX) && near(sheet[2], wideWidth, PX)
+                        && near(sheet[1] + sheet[3], win[1], PX));
+        check("the map under it is dimmed, the path line on top (" + box(path) + ") names the page " + b.pathWords(),
+                b.dimmed() && path != null && near(path[1], stripFoot, PX) && b.pathWords().contains("People"));
+        check("the map stays on the ground under the page", b.canvasOnGround() != null);
+        b.month();
+        double[] after = b.sheetBox();
+        check("a month keeps the page in the sheet where it was (" + box(after) + ")",
+                "wide".equals(b.mode()) && after != null && near(after[0], sheet[0], PX) && near(after[2], sheet[2], PX));
+        b.rail("population");
+        check("the same rail button again puts the page away (" + b.screen() + ")",
+                FrameBench.ground().equals(b.screen()) && b.sheetBox() == null && !b.dimmed());
+
+        out.println("--- 4. the map keeps its place and zoom ---");
+        double[] v0 = b.view();
+        b.zoomButton(0);
+        double[] v1 = b.view();
+        check("fixture: the zoom moved the view " + Arrays.toString(v0) + " -> " + Arrays.toString(v1), v0 != null && v1 != null && !same(v0, v1));
+        b.rail("services");
+        b.rail("services");
+        check("a page opened and closed leaves the map's view as it was " + Arrays.toString(b.view()), same(b.view(), v1));
+        b.rail("finances");
+        b.close();
+        check("...and so does the path line's close", same(b.view(), v1) && FrameBench.ground().equals(b.screen()));
+        b.month();
+        check("...and a month", same(b.view(), v1));
+        b.zoomButton(1);
+
+        out.println("--- 5. the path line ---");
+        b.rail("finances");
+        b.open("finances", "The position", null);
+        double[] at = b.scroll();
+        boolean scrolls = at != null && at[1] > SCROLLED + 40;
+        check("fixture: The position's page scrolls at this window (" + (at == null ? "no scroller" : (int) at[1] + " px of run") + ")", scrolls);
+        if (scrolls) b.scrollTo(SCROLLED);
+        double placed = scrolls ? b.scroll()[0] : 0;
+        b.open("finances", "The position", "Debt service");
+        check("Finances > The position > Debt service is three crumbs " + b.crumbs(),
+                b.crumbs().equals(List.of("Finances", "The position", "Debt service")));
+        check("...each drawn on the path line, with Back and close " + b.pathWords(),
+                b.pathWords().containsAll(List.of("Finances", "The position", "Debt service")) && b.pathWords().get(0).equals("·"));
+        b.crumb("The position");
+        double[] back = b.scroll();
+        check("the middle crumb lands on its level " + b.crumbs(), b.crumbs().equals(List.of("Finances", "The position")));
+        check("...with the page where it was left there (" + (int) placed + " px; now " + (back == null ? "none" : (int) back[0]) + ")",
+                scrolls && back != null && near(back[0], placed, SCROLL_PX));
+        b.pathButton(null);
+        check("Back steps up a level " + b.crumbs(), b.crumbs().equals(List.of("Finances")) && "showFinanceMenu".equals(b.screen()));
+        b.pathButton(null);
+        check("...and at the top closes onto the map (" + b.screen() + ")", FrameBench.ground().equals(b.screen()));
+
+        out.println("--- 6. esc ---");
+        b.rail("government");
+        check("fixture: Government is open wide", "wide".equals(b.mode()) && b.escapeTakes());
+        b.key(KeyCode.ESCAPE);
+        check("Esc on a wide page with no narrow form folds it onto the map (" + b.screen() + ")", FrameBench.ground().equals(b.screen()));
+        b.open("land-map", null, null);
+        check("fixture: Expand lays the land office's map head on the ground, no page over it", b.landTools() && "ground".equals(b.mode()) && b.escapeTakes());
+        b.key(KeyCode.ESCAPE);
+        check("Esc takes the map head back to the office, whose hero has the canvas (" + b.screen() + ")",
+                "showLandMenu".equals(b.screen()) && !b.grounded() && b.canvasInHero());
+        b.rail("population");
+        check("...and the next page puts the canvas back on the ground", b.grounded() && b.canvasOnGround() != null && "wide".equals(b.mode()));
+        b.rail("population");
+        b.key(KeyCode.ESCAPE);
+        check("on the map Esc opens the game menu (" + b.screen() + ")", "showMainMenu".equals(b.screen()));
+        b.open("ground", null, null);
+
+        out.println("--- 7. the keys ---");
+        KeyCode[] digits = {KeyCode.DIGIT1, KeyCode.DIGIT2, KeyCode.DIGIT3, KeyCode.DIGIT4, KeyCode.DIGIT5,
+                KeyCode.DIGIT6, KeyCode.DIGIT7, KeyCode.DIGIT8, KeyCode.DIGIT9, KeyCode.DIGIT0};
+        boolean all = true;
+        StringBuilder landed = new StringBuilder();
+        for (int i = 0; i < Math.min(10, keys.size()); i++) {
+            b.key(digits[i]);
+            String tab = b.tabOf(b.screen());
+            landed.append(i == 9 ? 0 : i + 1).append('=').append(tab).append(' ');
+            all &= keys.get(i).equals(tab);
+            b.open("ground", null, null);
+        }
+        check("1 to 9 and 0 press the first ten rail buttons: " + landed.toString().trim(), all);
+        b.key(KeyCode.DIGIT3);
+        String opened3 = b.screen();
+        b.key(KeyCode.DIGIT3);
+        check("the same number again closes its page (" + opened3 + ", then " + b.screen() + ")",
+                keys.get(2).equals(b.tabOf(opened3)) && FrameBench.ground().equals(b.screen()));
+        boolean ran = b.clockRunning();
+        b.key(KeyCode.SPACE);
+        boolean toggled = b.clockRunning() != ran;
+        b.key(KeyCode.SPACE);
+        check("Space runs and pauses the clock", toggled && b.clockRunning() == ran);
+
+        out.println("--- 8. the panel, on a fixture page with a narrow form ---");
+        String services = "showServicesStatsMenu";
+        b.narrow(services, true);
+        b.rail("services");
+        sheet = b.sheetBox();
+        check("Services, given a narrow form, opens in the panel (" + b.mode() + ")", "panel".equals(b.mode()));
+        check("the panel is " + (int) FrameBench.panelWidth() + " px beside the rail, under the strip, to the window's foot (" + box(sheet) + ")",
+                sheet != null && near(sheet[0], railRight, PX) && near(sheet[1], stripFoot, PX) && near(sheet[2], FrameBench.panelWidth(), PX)
+                        && near(sheet[1] + sheet[3], win[1], PX));
+        check("the map beside it is not dimmed, and the path line offers Wide " + b.pathWords(), !b.dimmed() && b.pathWords().contains("Wide"));
+        b.pathButton("Wide");
+        sheet = b.sheetBox();
+        check("Wide lays it wide, with Back to the panel (" + box(sheet) + ") " + b.pathWords(),
+                "wide".equals(b.mode()) && sheet != null && near(sheet[2], wideWidth, PX) && b.pathWords().contains("Back to the panel"));
+        b.key(KeyCode.ESCAPE);
+        check("Esc folds it back to the panel", "panel".equals(b.mode()) && services.equals(b.screen()));
+        b.open("services", "Health", "Books");
+        check("fixture: a level down, Health > Books " + b.crumbs(), b.crumbs().equals(List.of("Services", "Health", "Books")) && "panel".equals(b.mode()));
+        b.key(KeyCode.ESCAPE);
+        check("Esc in the panel steps up a level " + b.crumbs(), b.crumbs().equals(List.of("Services", "Health")) && "panel".equals(b.mode()));
+        b.key(KeyCode.ESCAPE);
+        check("...and at the top closes onto the map (" + b.screen() + ")", FrameBench.ground().equals(b.screen()));
+        b.narrow(services, false);
+
+        out.println("--- 9. the zoom and the map's key ---");
+        double[] zoom = b.zoomBox();
+        check("the zoom stands at the gutter's foot, inside the window (" + box(zoom) + ")",
+                zoom != null && zoom[0] >= win[0] - FrameBench.gutter() - PX && near(zoom[0] + zoom[2], win[0] - (FrameBench.gutter() - zoom[2]) / 2, PX)
+                        && zoom[1] + zoom[3] <= win[1] && zoom[1] + zoom[3] > win[1] - 60);
+        double[] w0 = b.view();
+        b.zoomButton(0);
+        double[] wIn = b.view();
+        b.zoomButton(1);
+        double[] wOut = b.view();
+        check("zoom in moves the view, zoom out brings it back", !same(w0, wIn) && w0 != null && wOut != null && near(wOut[3], w0[3], Math.abs(w0[3]) * 1e-6));
+        b.zoomButton(2);
+        boolean shown = b.legendShown();
+        b.zoomButton(2);
+        check("the key's door opens the map's key, and folds it", shown && !b.legendShown());
+        b.open("main-menu", null, null);
+        boolean onMenu = b.zoomShown();
+        b.open("ground", null, null);
+        check("the zoom goes on the game menu and comes back on the map", !onMenu && b.zoomShown());
+        b.cinematic(true);
+        boolean inCinematic = b.zoomShown();
+        b.cinematic(false);
+        check("...and goes in cinematic mode, and comes back after", !inCinematic && b.zoomShown());
+
+        b.shut();
+    }
+}

@@ -1,0 +1,417 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.Game;
+import javafx.event.Event;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.input.MouseEvent;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+
+/**
+ * The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail
+ * button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed from outside.
+ *
+ * <p>WHY. The frame is the window's own layout, so nothing on a scene of its own (KeptBench) can show it, and the walk
+ * (SteadyBench) holds each page still but never presses Back, Esc or a number key. This bench is SteadyBench's window
+ * (UserInterface.start at 1920x1080 on a transparent stage off the screen) with the frame's handles: every reading and
+ * every press runs on the FX thread and is followed by the layout's pulses.
+ */
+public final class FrameBench {
+
+    /** How long a page is left after it opens before it is read (ms): its layout, and the map's first tiles. */
+    public static final int ARRIVE_MS = 600;
+
+    private final Game g;
+    private UserInterface ui;
+    private Stage stage;
+
+    /** The game's window on this city, as it lands after a load. */
+    public FrameBench(Game g) throws Exception {
+        this.g = g;
+        FollowBench.fx(() -> {
+            ui = new UserInterface(g);
+            stage = new Stage();
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setOpacity(0);
+            ui.start(stage);
+            stage.setFullScreen(false);
+            stage.setMaximized(false);
+            stage.setX(-5000);
+            stage.setY(0);
+            stage.setWidth(PagePictures.WIDTH);
+            stage.setHeight(PagePictures.HEIGHT);
+            PagePictures.call(ui, "anotherCity");
+            PagePictures.call(ui, "openCity");
+            return null;
+        });
+        settle();
+    }
+
+    /** Why JavaFX cannot start here, or null when it is up. */
+    public static String startJavaFx() {
+        return FollowBench.startJavaFx();
+    }
+
+    /* ----- the frame's dials, for the harness to assert against ----- */
+
+    public static String ground() { return Frame.GROUND; }
+    public static double panelWidth() { return Frame.PANEL_WIDTH; }
+    public static double gutter() { return Frame.GUTTER; }
+    public static double strip() { return Palette.HEADER; }
+    public static double rail() { return Palette.RAIL; }
+
+    /* ----- readings ----- */
+
+    private <T> T read(Callable<T> c) throws Exception {
+        return FollowBench.fx(c);
+    }
+
+    /** The screen on show (UserInterface.currentScreen). */
+    public String screen() throws Exception { return read(() -> ui.currentScreen); }
+
+    /** How the sheet is laid: "ground", "wide", "panel" or "menu" (Frame.modeName()). */
+    public String mode() throws Exception { return read(() -> ui.frame.modeName()); }
+
+    /** The window's size, as the stage has it. */
+    public double[] window() throws Exception { return read(() -> new double[] {stage.getScene().getWidth(), stage.getScene().getHeight()}); }
+
+    /** A node's box in the scene: {x, y, width, height}; null when it is not on the scene or not shown. */
+    private static double[] box(Node n) {
+        if (n == null || n.getScene() == null || !PagePictures.shown(n)) return null;
+        Bounds b = n.localToScene(n.getLayoutBounds());
+        return new double[] {b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()};
+    }
+
+    /** The stage's middle, the map's ground: its box. */
+    public double[] groundBox() throws Exception { return read(() -> box(ui.frame.ground)); }
+
+    /** The page's sheet: its box, or null while it is put away. */
+    public double[] sheetBox() throws Exception { return read(() -> box(ui.frame.sheet)); }
+
+    /** The path line: its box, or null while it is not shown. */
+    public double[] pathBox() throws Exception { return read(() -> box(ui.frame.pathLine)); }
+
+    /** The strip across the top: its box. */
+    public double[] stripBox() throws Exception { return read(() -> box(ui.header)); }
+
+    /** The rail: its box. */
+    public double[] railBox() throws Exception { return read(() -> box(ui.tabRail)); }
+
+    /** Whether the map under the wide sheet is dimmed. */
+    public boolean dimmed() throws Exception { return read(() -> PagePictures.shown(ui.frame.dim)); }
+
+    /** Whether the zoom stands in the gutter. */
+    public boolean zoomShown() throws Exception { return read(() -> PagePictures.shown(ui.frame.zoom)); }
+
+    /** The zoom's box: its column at the stage's bottom right. */
+    public double[] zoomBox() throws Exception { return read(() -> box(ui.frame.zoom)); }
+
+    private MapView map() { return ui.landScreen.mapView(); }
+
+    /** Whether the land office's map is on the ground (and not in the office's hero). */
+    public boolean grounded() throws Exception { return read(() -> map().grounded()); }
+
+    /** Whether the land office's map has its own head on the ground (the old expanded map). */
+    public boolean landTools() throws Exception { return read(() -> map().landTools()); }
+
+    /** Whether the map's canvas is drawn on the ground (under Frame.ground), and its box there. */
+    public double[] canvasOnGround() throws Exception {
+        return read(() -> {
+            Node c = canvas();
+            for (Node at = c; at != null; at = at.getParent()) if (at == ui.frame.ground) return box(c);
+            return null;
+        });
+    }
+
+    /** Whether the map's canvas is in the office's hero (MapView.smallNode()), on the page. */
+    public boolean canvasInHero() throws Exception {
+        return read(() -> {
+            Node c = canvas();
+            Node small = map().smallNode();
+            return c.getParent() == small && small.getScene() != null && PagePictures.shown(small);
+        });
+    }
+
+    private Node canvas() {
+        // The one Canvas the MapView moves between its two boxes: the small box's, or the first canvas on the ground.
+        Node small = map().smallNode();
+        if (small instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) if (k instanceof javafx.scene.canvas.Canvas) return k;
+        Node[] found = new Node[1];
+        walk(ui.frame.ground, n -> { if (found[0] == null && n instanceof javafx.scene.canvas.Canvas) found[0] = n; });
+        return found[0];
+    }
+
+    /** The map's view: {1 on Earth else 0, a, b, scale, roll} (MapView.replayView()), or null when it is not on the ground. */
+    public double[] view() throws Exception { return read(() -> map().replayView()); }
+
+    /** Whether the map's key is out. */
+    public boolean legendShown() throws Exception { return read(() -> map().legendShown()); }
+
+    /** The words on the path line's crumbs, first to last. */
+    public List<String> crumbs() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            for (Frame.Crumb c : ui.frame.path()) out.add(c.words());
+            return out;
+        });
+    }
+
+    /** The words of the path line's buttons and crumbs as drawn, in order (the icon buttons with no words as "·"). */
+    public List<String> pathWords() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            for (Node n : ui.frame.pathLine.getChildren()) {
+                if (!n.isVisible()) continue;
+                if (n instanceof Label l) out.add(l.getText().isEmpty() ? "·" : l.getText());
+                else if (n instanceof Parent p) {
+                    for (Node k : p.getChildrenUnmodifiable()) if (k instanceof Label l && k.isVisible() && !"›".equals(l.getText())) out.add(l.getText());
+                }
+            }
+            return out;
+        });
+    }
+
+    /** Whether the frame takes Esc now (Frame.escapeTakes()), and so the game menu does not open on it. */
+    public boolean escapeTakes() throws Exception { return read(() -> ui.frame.escapeTakes()); }
+
+    /** Whether the clock runs. */
+    public boolean clockRunning() throws Exception { return read(() -> ui.clockRunning); }
+
+    /** The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top and its run, {px, run}; null with none. */
+    public double[] scroll() throws Exception {
+        return read(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            return sp == null ? null : new double[] {Frame.scrollPx(sp), Frame.run(sp)};
+        });
+    }
+
+    /** The page's scroller put at this many pixels from its top. */
+    public void scrollTo(double px) throws Exception {
+        FollowBench.fx(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            double run = sp == null ? 0 : Frame.run(sp);
+            if (run > 0) sp.setVvalue(sp.getVmin() + Math.min(1, px / run) * (sp.getVmax() - sp.getVmin()));
+            return null;
+        });
+        settle();
+    }
+
+    /** The strip's six figures: each one's words (its label first), whether it has a click, and its tooltip's text. */
+    public List<String[]> figures() throws Exception {
+        return read(() -> {
+            List<String[]> out = new ArrayList<>();
+            walk(ui.header, n -> {
+                if (n instanceof UserInterface.HeadlineTile || isMoneyBlock(n)) {
+                    javafx.scene.control.Tooltip t = Kept.tipOf(n);
+                    List<String> words = new ArrayList<>();
+                    walk(n, k -> { if (k instanceof Label l && k.isVisible() && !l.getText().isEmpty()) words.add(l.getText()); });
+                    out.add(new String[] {String.join(" | ", words), String.valueOf(n.getOnMouseClicked() != null), t == null ? null : t.getText(),
+                            String.valueOf(box(n) == null ? -1 : box(n)[3])});
+                }
+            });
+            return out;
+        });
+    }
+
+    /** The money block: a box in the strip with TREASURY on it and a click of its own. */
+    private static boolean isMoneyBlock(Node n) {
+        if (!(n instanceof javafx.scene.layout.HBox) || n.getOnMouseClicked() == null) return false;
+        boolean[] has = {false};
+        walk(n, k -> { if (k instanceof Label l && "TREASURY".equals(l.getText())) has[0] = true; });
+        return has[0];
+    }
+
+    /** What the strip holds at its right, in order: the words of each part ("Building", the rating, "Menu"...). */
+    public List<String> stripRight() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            List<Node> kids = ui.header.getChildren();
+            Node right = kids.get(kids.size() - 1);
+            if (right instanceof Parent p) {
+                for (Node k : p.getChildrenUnmodifiable()) {
+                    if (k == ui.constructionTab) out.add("building");
+                    else if (k instanceof Label l && "Menu".equals(l.getText())) out.add("menu");
+                    else if (k instanceof Label l) out.add("rating " + l.getText());
+                    else out.add(k.getClass().getSimpleName());
+                }
+            }
+            return out;
+        });
+    }
+
+    /** The rail's parts: each button's word, and any other node by its class. */
+    public List<String> railParts() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            for (Node n : ui.tabRail.getChildren()) {
+                String word = null;
+                if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) if (k instanceof Label l && !l.getText().isEmpty()) word = l.getText();
+                out.add(word != null ? word : n.getClass().getSimpleName());
+            }
+            return out;
+        });
+    }
+
+    /** Whether the window has anything at its right edge beside the stage (the construction tab until UX2). */
+    public boolean rightEdge() throws Exception {
+        return read(() -> ui.replayRoot() != null && ui.replayRoot().getRight() != null);
+    }
+
+    /** The rail's keys, top to foot. */
+    public List<String> railKeys() throws Exception { return read(() -> ui.railKeys()); }
+
+    /** The screen a rail key opens (UserInterface.replayTabOf() backwards: the tab's home). */
+    public String tabOf(String screen) throws Exception { return read(() -> ui.replayTabOf(screen)); }
+
+    /* ----- presses ----- */
+
+    private void act(Runnable r) throws Exception {
+        FollowBench.fx(() -> { r.run(); return null; });
+        Thread.sleep(ARRIVE_MS);
+        settle();
+    }
+
+    /** A rail button pressed, as the player's click does (its page again closes it). */
+    public void rail(String key) throws Exception { act(() -> ui.railPress(key)); }
+
+    /** A key pressed on the window, through the scene's filter as the keyboard's are; released after. */
+    public void key(KeyCode code) throws Exception {
+        act(() -> {
+            Scene sc = stage.getScene();
+            Node target = sc.getFocusOwner() != null ? sc.getFocusOwner() : sc.getRoot();
+            Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
+            Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_RELEASED, "", "", code, false, false, false, false));
+        });
+    }
+
+    /** A crumb of the path line clicked, by its words: only a link has a click (the page's own crumb has none). */
+    public void crumb(String words) throws Exception {
+        act(() -> {
+            for (Node n : ui.frame.pathLine.getChildren()) {
+                if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) {
+                    if (k instanceof Label l && words.equals(l.getText())) { click(l); return; }
+                }
+            }
+            throw new IllegalArgumentException("no crumb " + words);
+        });
+    }
+
+    /** The path line's button with these words clicked ("Wide", "Back to the panel"), or its first (Back) with null. */
+    public void pathButton(String words) throws Exception {
+        act(() -> {
+            for (Node n : ui.frame.pathLine.getChildren()) {
+                if (n instanceof Label l && n.isVisible() && (words == null ? l.getText().isEmpty() : words.equals(l.getText()))) {
+                    click(l);
+                    return;
+                }
+            }
+            throw new IllegalArgumentException("no path button " + words);
+        });
+    }
+
+    /** The path line's close (its last button) clicked. */
+    public void close() throws Exception {
+        act(() -> {
+            List<Node> kids = ui.frame.pathLine.getChildren();
+            click(kids.get(kids.size() - 1));
+        });
+    }
+
+    /** One of the zoom's three: 0 in, 1 out, 2 the legend's door. */
+    public void zoomButton(int which) throws Exception { act(() -> click(ui.frame.zoom.getChildren().get(which))); }
+
+    /** The strip's Menu clicked. */
+    public void menu() throws Exception {
+        act(() -> walk(ui.header, n -> {
+            if (n instanceof Label l && "Menu".equals(l.getText()) && n.getOnMouseClicked() != null) click(n);
+        }));
+    }
+
+    /** The strip's building chip clicked: the construction panel opens or folds. */
+    public void building() throws Exception { act(() -> click(ui.constructionTab)); }
+
+    /** Whether the construction panel is open. */
+    public boolean constructionOpen() throws Exception { return read(() -> PagePictures.shown(ui.constructionPanel)); }
+
+    /** A screen's own open hand run, as its chip does: "finances" area and page, "services" area and page. */
+    public void open(String what, String area, String page) throws Exception {
+        act(() -> {
+            ui.frame.file();     // the press on the chip, before its hand runs (the scene's filter)
+            switch (what) {
+                case "finances" -> ui.financesScreen.open(area, page, null);
+                case "services" -> ui.servicesScreen.open(area, page);
+                case "land-map" -> ui.openMapOn(null);
+                case "main-menu" -> ui.showMainMenu();
+                case "ground" -> ui.frame.showGround();
+                default -> throw new IllegalArgumentException(what);
+            }
+        });
+    }
+
+    /** The page with a narrow form for the panel (a fixture: no page has one in UX2), or none again. */
+    public void narrow(String screen, boolean on) throws Exception {
+        FollowBench.fx(() -> {
+            if (on) ui.frame.narrow.add(screen); else ui.frame.narrow.remove(screen);
+            return null;
+        });
+    }
+
+    /** The page on show drawn again, as the clock does after a month. */
+    public void redraw() throws Exception { act(() -> ui.redraw()); }
+
+    /** A month played and the page drawn again, as the clock does. */
+    public void month() throws Exception { act(() -> { g.toggleNextMonth(); ui.redraw(); }); }
+
+    /** Replay's cinematic mode on or off (the chrome taken away). */
+    public void cinematic(boolean on) throws Exception { act(() -> ui.replayCinematic(on)); }
+
+    /** A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. */
+    private static void click(Node n) {
+        if (n.getOnMouseClicked() == null) throw new IllegalStateException("nothing to click on " + n);
+        Event.fireEvent(n, mouse(n, MouseEvent.MOUSE_PRESSED, true));
+        Event.fireEvent(n, mouse(n, MouseEvent.MOUSE_RELEASED, false));
+        n.getOnMouseClicked().handle(mouse(n, MouseEvent.MOUSE_CLICKED, false));
+    }
+
+    private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down) {
+        Bounds b = n.getLayoutBounds();
+        return new MouseEvent(type, b.getCenterX(), b.getCenterY(), 0, 0, javafx.scene.input.MouseButton.PRIMARY, 1,
+                false, false, false, false, down, false, false, true, false, true, null);
+    }
+
+    private static void walk(Node n, java.util.function.Consumer<Node> each) {
+        each.accept(n);
+        if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) walk(k, each);
+    }
+
+    /** Three pulses and their layout. */
+    private void settle() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            Thread.sleep(40);
+            FollowBench.fx(() -> {
+                Scene sc = stage.getScene();
+                if (sc != null) {
+                    sc.getRoot().applyCss();
+                    sc.getRoot().layout();
+                }
+                return null;
+            });
+        }
+    }
+
+    /** The stage put away. */
+    public void shut() throws Exception {
+        FollowBench.fx(() -> { stage.close(); return null; });
+    }
+}

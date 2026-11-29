@@ -103,7 +103,7 @@ final class Frame {
     /** The page's scroll in pixels at each level of the path the player has left, so a crumb comes back to it. */
     private final Map<String, Double> placeOf = new HashMap<>();
 
-    /** The level on show at the last place(): its scroll is filed under it when the page leaves. */
+    /** The level on show at the last place(): its scroll is filed under it at a press (file()). */
     private String shownKey;
 
     private final Label legendDoor;
@@ -168,6 +168,9 @@ final class Frame {
         ground.getChildren().remove(pane);
     }
 
+    /** The map the frame last laid, kept so the menu's pages, which make none, can cover it. */
+    private MapView seen;
+
     /** The land office's map, made if it is not yet: the ground's. */
     private MapView groundMap() {
         return ui.game == null ? null : ui.landScreen.mapView();
@@ -201,7 +204,9 @@ final class Frame {
         if (now != mode) lay(now);
 
         boolean grounded = map != null && map.grounded();
-        if (map != null) map.cover(grounded && now == WIDE);
+        if (map != null) seen = map;
+        // Under the wide sheet, and under the menu's own pages, the map draws no frames of its own (MapView.cover()).
+        if (seen != null) seen.cover(seen.grounded() && (now == WIDE || now == MENU));
         Pieces.showIf(zoom, grounded && !cinematic && now != MENU);
         if (grounded) lightLegendDoor(map.legendShown());
         // W, A, S and D and the map's card keys while the map is in front of the page or beside the panel; under the wide sheet the keys are the page's.
@@ -236,6 +241,17 @@ final class Frame {
             sheet.setMaxWidth(Double.MAX_VALUE);
             sheet.setStyle("-fx-background-color: " + Palette.STAGE + ";");
         }
+    }
+
+    /** How the sheet is laid now, for the checks (FrameBench): "ground", "wide", "panel", "menu", or "" before the first place(). */
+    String modeName() {
+        return switch (mode) {
+            case ON_GROUND -> "ground";
+            case WIDE -> "wide";
+            case PANEL -> "panel";
+            case MENU -> "menu";
+            default -> "";
+        };
     }
 
     /** Cinematic mode on or off (UserInterface.replayCinematic()): the zoom goes with the chrome. */
@@ -323,26 +339,59 @@ final class Frame {
         if (px != null && px > 0) Platform.runLater(() -> restore(px));
     }
 
-    /** The page's scroll filed under its level as it leaves (UserInterface.clearMenu(), before the next page comes). */
-    void leaving() {
-        if (shownKey == null || ui.menuScroller == null) return;
-        placeOf.put(shownKey, scrollPx(ui.menuScroller));
+    /**
+     * The page's scroll filed under its level. The scene's filters run it at every press and Esc, before the click's hand
+     * moves the page: a page's chip may put its scroller at the top before the page changes (FinancesScreen.toTop()).
+     */
+    void file() {
+        if (shownKey == null) return;
+        ScrollPane page = scroller();
+        if (page != null) placeOf.put(shownKey, scrollPx(page));
     }
 
-    private static double scrollPx(ScrollPane page) {
+    /**
+     * The page's own scroller: the largest one on show in the sheet that has a run (an inner one where the page holds a fixed
+     * head over its body, as Finances and Government do), else the sheet's.
+     */
+    ScrollPane scroller() {
+        ScrollPane sheetPage = ui.menuScroller;
+        if (sheetPage == null) return null;
+        ScrollPane[] best = {null};
+        double[] area = {0};
+        find(sheetPage, best, area);
+        return best[0] != null ? best[0] : sheetPage;
+    }
+
+    private static void find(Node n, ScrollPane[] best, double[] area) {
+        if (!n.isVisible()) return;
+        if (n instanceof ScrollPane sp && run(sp) > 0) {
+            double a = sp.getWidth() * sp.getHeight();
+            if (a > area[0]) {
+                area[0] = a;
+                best[0] = sp;
+            }
+        }
+        if (n instanceof javafx.scene.Parent p) for (Node k : p.getChildrenUnmodifiable()) find(k, best, area);
+    }
+
+    static double run(ScrollPane page) {
         Node content = page.getContent();
-        if (content == null) return 0;
-        double run = content.getLayoutBounds().getHeight() - page.getViewportBounds().getHeight();
-        return run > 0 ? page.getVvalue() * run : 0;
+        return content == null ? 0 : content.getLayoutBounds().getHeight() - page.getViewportBounds().getHeight();
+    }
+
+    static double scrollPx(ScrollPane page) {
+        double run = run(page), span = page.getVmax() - page.getVmin();
+        return run > 0 && span > 0 ? (page.getVvalue() - page.getVmin()) / span * run : 0;
     }
 
     private void restore(double px) {
-        ScrollPane page = ui.menuScroller;
-        if (page == null || page.getContent() == null) return;
-        page.applyCss();
-        page.layout();
-        double run = page.getContent().getLayoutBounds().getHeight() - page.getViewportBounds().getHeight();
-        if (run > 0) page.setVvalue(Math.min(1, px / run));
+        ScrollPane sheetPage = ui.menuScroller;
+        if (sheetPage == null) return;
+        sheetPage.applyCss();
+        sheetPage.layout();
+        ScrollPane page = scroller();
+        double run = page == null ? 0 : run(page);
+        if (run > 0) page.setVvalue(page.getVmin() + Math.min(1, px / run) * (page.getVmax() - page.getVmin()));
     }
 
     /* ----- the path ----- */

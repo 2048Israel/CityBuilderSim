@@ -1180,6 +1180,12 @@ public class UserInterface extends Application {
             drawerOpen = false;
             placeFrame();
         });
+        // THE SCROLL UNDER A CRUMB (UX2; Frame.file()): the page's place filed at every press and Esc, before the click's hand
+        // moves the page - some pages' chips put theirs at the top before the page changes (FinancesScreen.toTop()).
+        scene.addEventFilter(javafx.scene.input.MouseEvent.MOUSE_PRESSED, e -> { if (frame != null) frame.file(); });
+        scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_PRESSED, e -> {
+            if (frame != null && e.getCode() == javafx.scene.input.KeyCode.ESCAPE) frame.file();
+        });
         holdPresses();
 
         // button actions
@@ -1259,8 +1265,6 @@ public class UserInterface extends Application {
      * held or settled, since the page is not replaced.
      */
     private void clearMenu(String screen, Runnable again, boolean keepPage) {
-        // The level of the path on show files its scroll before anything moves, so its crumb comes back to it (UX2; Frame).
-        if (frame != null) frame.leaving();
         // See receiptPulse: an animation on a node that is about to be thrown
         // away keeps running forever otherwise.
         if (receiptPulse != null) {
