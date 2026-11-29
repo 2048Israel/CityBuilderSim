@@ -269,6 +269,11 @@ is short of capital for the whole order's mortgage.
 Every other line of the section passes. That is a fixture finding its condition in a played city, HT1-H's class, so it
 passes by name there (the known-reds row).
 
+On the merged head with main's 0.9.224 (ASH3), section 4 causes its own lender and owners' shortfall (ASH3's
+cf629c955: the insured rate stepped down from ORDER_RATE until the lender's own reading passes more than the till, the
+owners' bank offers repeated until the next slice still needs the bank), so it no longer leans on the played city's
+rates: CreditCrunchCheck is green, exit 0, and the row is gone from the ship file.
+
 ### KeptCheck: the bank's call for capital lands on a page that fit (the dry run's red)
 
 The first dry run (cbs-gate-ASH2-u76aXpbM, on 22652fb45) was red on one line, KeptCheck section 106's "...a month
@@ -286,6 +291,15 @@ leaves 243 px to spare), so a card at the head moved a positive fraction. The ch
 a page that fit and grew past its window passes on the same scroller alone. Every other case reads as before, on the
 same scroller and a fraction above 0, and a rebuilt scroller is still red. The printed line now carries the room after
 the month. Local run, Monocle: section 106 all 37 pass, the Inflation page "stayed: true (at 0.000000, 26 px to scroll)".
+Dry run 2 (cbs-gate-ASH2-PYD8Drao, on f85413416): gate exit 0, the suite exit 3, known reds only, in 1855 s;
+KeptCheck all pass, the Inflation page "stayed: true (at 0.000000, 28 px to scroll)".
+
+### The merge of 0.9.224 (ASH3)
+
+Merged at 6667cff64: AllChecks keeps RateRuleCheck beside ASH3's AshbourneMendsCheck; the generated indexes
+regenerated. `--fast` green. Run one at a time on the merged head, each exit 0 with no FAIL line: CreditCrunchCheck,
+AshbourneMendsCheck, MonetaryCheck, GoldStandardCheck, HungerCheck, TreasuryCheck, CapitalFlowCheck, AutoBuildCheck,
+RateRuleCheck (the harnesses ASH3 changed, and the rule's own).
 
 ## The ensemble on the merged head (label ASH2-2, on 74b19045a: main's 0.9.223 merged)
 
