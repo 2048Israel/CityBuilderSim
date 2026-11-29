@@ -129,6 +129,7 @@ stuff".
 | PH1 | A rounding residue in Unemployment.reconcile becomes a cell of 2^-43 households that survives and hands its hunger to the next month's arrivals: DenominationCheck's twins part within a year on ASH4's path | [PH1](docs/queue/PH1.md) |
 | FC3 | The foreign crews take their share of a contract, not the whole of it: FC2b's handAbroad moves a payer's whole home contract, so the home crews draw material with nothing to earn and the month's GDP can read negative (ASH4c's ZERO_HOT seed 3, m275, -85.08); R1g's earnAhead drains a second site the same way | [FC3](docs/queue/FC3.md) |
 | WM1 | The window's margin call is judged when it can be made: a peg that breaks after the month's last settle reprices the bank's city paper under a window already struck, and LongPlaytest reads it against the new cap a month before the next settle calls the margin (ASH4e's AUTO2 seed 3, m148: window $9,888.30, collateral $8,974.84) | [WM1](docs/queue/WM1.md) |
+| KT2 | The kept Sectors list month at 47 ms against KEPT_SECTORS_MS 18 (the nightly 2026-11-29 on 0.9.223; 6.16 on 0.9.215): bisect, profile, mend at the cause or restate by the dial's rule | [KT2](docs/queue/KT2.md) |
 
 ### UI
 
