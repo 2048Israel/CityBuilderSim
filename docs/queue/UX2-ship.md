@@ -13,4 +13,4 @@ rail button again closes it. No page has its narrow form yet (UX9-UX13), so ever
 scroller on a page at its pixel, on every page (UX1's F3, Kept.Places). FrameCheck proves the frame in the real window;
 the model is untouched (the trace's eight md5s are main's).
 ## known-reds
-UiSteadyCheck | -build-industry | UX2 | 2026-11-29 | F3 mended by UX2: a kept draw holds every scroller on the page in pixels (Kept.Places, FrameCheck 13), and section 4 is green on all 123 pages (UX2-notes 9)
+UiSteadyCheck | -build-industry | UX2 | 2026-11-29 | F3 mended by UX2: a kept draw holds every scroller on the page in pixels (Kept.Places, FrameCheck 13), and section 4 is green on all 123 pages, under Monocle as on the box (UX2-notes 9 and 10)

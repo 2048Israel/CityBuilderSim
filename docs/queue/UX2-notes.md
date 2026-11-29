@@ -294,3 +294,49 @@ The checks after the mend, on the PC:
   nightly judges it on the box.
 - **KeptCheck**, run directly as the suite starts it (`-XX:SoftRefLRUPolicyMSPerMB=0`): all OK in 1,894 s,
   section 106 with it. ASH2's restated 106 is run again on the merged head once ASH2 ships.
+
+## 10. The second dry run: a page that settles a frame late (2026-11-29)
+
+ASH2 shipped as 0.9.226 and was merged at `e285dcb8e`. KeptCheck passed in full on the merged head (all OK in
+1,853 s, section 106's nine "a month landing leaves the kept scroller where it was put" lines with it). Dry run 2,
+`cbs-gate-UX2-fjGJH1Zv`, stopped on one new red, the first dry run's row with the same figures:
+`UiSteadyCheck | 4. 016-build-vehicles`, 68.3 px before, 67.5 after, of 254.0.
+
+**The cause.** The box runs the display harnesses under Monocle (`-Dglass.platform=Monocle
+-Dmonocle.platform=Headless -Dprism.order=sw`). Under those flags the PC shows the same red with the same figures; in
+its own window the vehicles page does not grow that month, which is why the PC was green. A probe (scratch, not
+committed) logged every change to the page scroller's value, content and window across the month, with the stack
+that made it:
+- the first frame after the draw laid the page out at its old height, 1,191 px, and the hold let go after it;
+- the next frame grew the content to 1,240 px, and the skin's step moved the place from 68.3 to 67.5 px.
+
+The 49 px is the page's own box (`rootMenu`), not its column, which stays at 1,169 px. The box's height asks for the
+column's height at the box's width, and the column is laid out at its own narrower width; the two agree only after
+the column's first layout under the new month. So the page settles a frame late, which is plain JavaFX for a height
+that hangs on a width. The real window would move the same way on any page that does it.
+
+**The mend**, still in `Kept.Places`, still once for every scroller Kept keeps:
+- The hold lasts until `QUIET_PULSES` (2) frames in a row move no held scroller's content or window, or until every
+  place is the player's.
+- It never lasts past `MAX_PULSES` (60) frames.
+- The next kept draw, or a page drawn new, lets it go at once, as before.
+- `pending` is held weakly, so a window dropped while its hold waits for a frame is never kept by it.
+
+What the hold leaves alone is unchanged (section 9).
+
+**FrameCheck 13** gains two cases. The bench's `monthWithLateHead` and `monthGrowingLate` make the month's change in
+the scene's post-layout pulse of the first frame after the draw, so the next frame is the first to lay it out. With
+the first-frame hold (`e285dcb8e`'s `Kept.java`, the new section) both are red; with the mend both are green:
+
+| case | first-frame hold | settled hold |
+|---|---|---|
+| the window 30 px shorter a frame late | 240.3 to 247.5 px FAIL | 240.0, 240.0 px |
+| ...given back as late | 240.3 px | 240.0 px |
+| a page at its foot grown a frame late | 976.0 of 976.0, then 963.2 of 1023.2 FAIL | 976.0 of 976.0, then 1023.2 of 1023.2 |
+
+The checks after the mend, on the PC:
+- **UiSteadyCheck** under Monocle: section 4 green on all 123 pages (`016-build-vehicles` OK, "lose their place 0, of
+  123"); the one red is section 2's `054-government-revenue`, F2, UX10's row.
+- **FrameCheck**: all OK in its own window and under Monocle.
+- **KeptCheck**, run directly as the suite starts it: all OK in 1,774 s, section 106's nine lines with it.
+- **ChartFitCheck**, **MoneyWordsCheck**, **NewUnitCheck**, **ReplayCheck**, **StepsCheck** and **ToastCheck** under Monocle: green. UiSteadyCheck in its own window: "lose their place 0, of 123", F2 the one red.
