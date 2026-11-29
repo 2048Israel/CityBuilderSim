@@ -508,6 +508,22 @@ public class ParkingCheck {
         double demand = 0;
         for (Parking.Need n : many) demand += n.bays();
         check("...and what it could not let is counted: demand = leased + rationed", near(demand, fp.leased() + full.fullPool()));
+
+        // RES3c's lodgers hold no door: a lease of a sliver of a door carries households that ride on their hosts' doors
+        // (HousingMarketCheck's door census met 0.42 households on 4.2e-7 doors). Past two to a share they are guests, and
+        // the bays of a host's door are the hosts': each guest's car needs a pool bay.
+        double sliver = 4.244064066165889E-7, lodgers = 0.4204873411200396;
+        Parking.Need ride = Parking.needOf("G", key("C08", "F"), dwelling("C08", "F"), sliver, lodgers, 2, p, RICH);
+        double guests = lodgers - 2 * sliver;
+        check("a lodgers' lease of a sliver of a door: the households past two to a share are guests (" + guests + ")",
+                near(Parking.riding(sliver, lodgers, 2), guests) && Parking.riding(1, 2, 2) == 0 && Parking.riding(1, 1.5, 2) == 0);
+        check("...the hosted two to a door need what door() says, each guest's car a pool bay",
+                near(ride.bays(), sliver * brute(2, p, 0, 0)[2] + guests * p) && near(ride.cars(), lodgers * p));
+        Parking.Need ownBay = Parking.needOf("G", key("C02", "H120"), dwelling("C02", "H120"), sliver, lodgers, 2, 1, RICH);
+        check("...a guest's car passes a host door's own bay too: extra need, and the door's bays are the hosts'",
+                near(ownBay.extra(), guests + sliver * Parking.door(2, 1, dwelling("C02", "H120").privateParking(), dwelling("C02", "H120").includedParking())[2])
+                        && ownBay.optional() == 0);
+        check("...and a door capped below one household is refused", refused(() -> Parking.riding(1, 1, .5)));
     }
 
     /** S = I + L + V with every term nonnegative. */
@@ -593,6 +609,13 @@ public class ParkingCheck {
         check("a further half is refused and nothing changes", refused(() -> par.transferToCommon(id, .5)) && near(par.pool(id).commonShare(), .75));
         check("a negative, non-finite or unknown-pool transfer is refused too", refused(() -> par.transferToCommon(id, -.1))
                 && refused(() -> par.transferToCommon(id, Double.NaN)) && refused(() -> par.transferToCommon(9999, .1)) && near(par.pool(id).commonShare(), .75));
+        // The month's bills were struck before the transfers: Real Estate booked them whole, so the account takes none of them.
+        check("a transfer after the month's bills were struck leaves that month's split whole: Real Estate books every one",
+                near(par.realEstateReceipts(), receipts) && par.pool(id).billedShare() == 0);
+        Parking.Settlement late = par.settleCommon();
+        check("...and the common account takes in and owes nothing of that month", late.received() == 0 && late.recovered() == 0 && par.callDue() == 0);
+        par.allocate(st, CAPS, i -> carryHigh / (phi * 2), List.of(need("A", "C08", "F", 20, 20, 1, RICH)), par.leases(), 2);
+        check("the next month's bills are struck at three quarters in common", near(par.pool(id).billedShare(), .75));
         check("Real Estate books the quarter of the receipts that is still its own", near(par.realEstateReceipts(), .25 * receipts));
         Parking.Settlement s = par.settleCommon();
         check("the common account took in three quarters of the receipts", near(s.received(), .75 * receipts) && near(par.pool(id).commonReceived(), .75 * receipts));
@@ -604,12 +627,15 @@ public class ParkingCheck {
         Parking rich = new Parking();
         rich.allocate(st, CAPS, i -> carryLow / (phi * 2), List.of(need("A", "C08", "F", 20, 20, 1, RICH)), List.of(), 1);
         rich.transferToCommon(id, .75);
+        rich.allocate(st, CAPS, i -> carryLow / (phi * 2), List.of(need("A", "C08", "F", 20, 20, 1, RICH)), rich.leases(), 2);
         Parking.Settlement first = rich.settleCommon();
         check("a carry under the receipts: the account pays its share of it whole (" + .75 * carryLow + "), owes nothing",
                 near(first.recovered(), .75 * carryLow) && rich.callDue() == 0 && near(rich.commonCash(), .75 * (receipts - carryLow)));
+        rich.allocate(st, CAPS, i -> carryLow / (phi * 2), List.of(need("A", "C08", "F", 20, 20, 1, RICH)), rich.leases(), 3);
         rich.settleCommon();
         check("...and its cash accumulates month on month", near(rich.commonCash(), 2 * .75 * (receipts - carryLow)));
         rich.transferToCommon(id, .25);
+        rich.allocate(st, CAPS, i -> carryLow / (phi * 2), List.of(need("A", "C08", "F", 20, 20, 1, RICH)), rich.leases(), 4);
         check("the whole facility may pass to the common account, and not past it", near(rich.pool(id).commonShare(), 1)
                 && refused(() -> rich.transferToCommon(id, .01)) && rich.realEstateReceipts() == 0);
         Parking untouched = new Parking();
@@ -630,14 +656,16 @@ public class ParkingCheck {
         st.addAll(stock(4, "C02"));
         double phi07 = Parking.capital(form("C07"), STRUCTURE, LAND).phi(), phi08 = Parking.capital(form("C08"), STRUCTURE, LAND).phi();
         IntToDoubleFunction carry = id -> id == form("C07").id() ? 1234.5678 / (phi07 * 5) : id == form("C08").id() ? 2345.678 / (phi08 * 2) : 0;
+        List<Parking.Need> needs = List.of(need("A", "C07", "S", 10.37, 10.37, .43, RICH), need("A", "C07", "F", 20, 32, .43, RICH),
+                need("B#sharing", "C07", "L", 8, 40, .7, RICH), need("C", "C08", "F", 45.5, 70, .9, RICH),
+                need("D", "C14", "A", 10, 20, 1, RICH), need("E", "C02", "H120", 4, 8, 1, RICH),
+                need("F", "C08", "F", 30, 30, .5, 1e-3));
         for (int month = 1; month <= 3; month++) {
-            par.allocate(st, CAPS, carry, List.of(need("A", "C07", "S", 10.37, 10.37, .43, RICH), need("A", "C07", "F", 20, 32, .43, RICH),
-                    need("B#sharing", "C07", "L", 8, 40, .7, RICH), need("C", "C08", "F", 45.5, 70, .9, RICH),
-                    need("D", "C14", "A", 10, 20, 1, RICH), need("E", "C02", "H120", 4, 8, 1, RICH),
-                    need("F", "C08", "F", 30, 30, .5, 1e-3)), par.leases(), month);
+            par.allocate(st, CAPS, carry, needs, par.leases(), month);
             par.reprice(.003);
         }
         par.transferToCommon(form("C08").id(), .3);
+        par.allocate(st, CAPS, carry, needs, par.leases(), 4);
         par.settleCommon();
         par.setNoHome(3.5); par.setOutside(.25); par.setNewCarParking(12.3456789);
         return par;

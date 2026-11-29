@@ -102,6 +102,10 @@ public class DataSave implements Cloneable {
     private HousingMarket.State housingMarket;
     public void setHousingMarket(HousingMarket.State state) { housingMarket=state; }
     public HousingMarket.State getHousingMarket() { return housingMarket; }
+    /** RES4: the parking pools, their leases and the common accounts; a save without the key has no leases and no bills (null resets). */
+    private Parking.State parking;
+    public void setParking(Parking.State state) { parking = state; }
+    public Parking.State getParking() { return parking; }
     private Motoring.UsedTrade usedCarTrade;
     public void setUsedCarTrade(Motoring.UsedTrade state) { usedCarTrade = state; }
     public Motoring.UsedTrade getUsedCarTrade() { return usedCarTrade; }

@@ -246,9 +246,12 @@ public final class HousingMarket {
             double land=em.housingLandValue(t);
             double full=structure+land;
             // Whole-project utilities and payroll belong here once, alongside the repair/property carry.
-            carry.put(t.getId(),em.housingCarry(t));
-            HousingRecipe r=t.getHousingRecipe();if(r==null)continue;
+            // RES4: the homes carry (1 - phi) of the project's carry; the facility's phi share is Parking's pool carry, so homes
+            // plus facility reconcile to the project once. phi is struck on the same structure and land as Parking.month().
             HousingForms.Form f=HousingForms.of(t.getId());
+            double phi=f==null?0:Parking.capital(f,Math.max(0,structure),Math.max(0,land)).phi();
+            carry.put(t.getId(),em.housingCarry(t)*(1-phi));
+            HousingRecipe r=t.getHousingRecipe();if(r==null)continue;
             for(var d:r.mix()){
                 var key=new HousingInventory.Key(t.getId(),d.id());
                 ClassState c=classes.get(key);boolean initial=c==null;

@@ -77,6 +77,8 @@ public final class Parking {
         public int recipe;
         public double structures, supply, included, privateBays, privateUsed, includedUsed, lettable, ask, anchor, carry,
                 demand, unserved, receipts, commonShare, commonCash, callDue, commonReceived, recovered;
+        /** The common share the month's bills were struck at: Real Estate's booking and the settlement split the same bills by it. */
+        public double billedShare;
         public PoolState() { }
         public PoolState copy() {
             PoolState c = new PoolState();
@@ -84,7 +86,7 @@ public final class Parking {
             c.privateBays = privateBays; c.privateUsed = privateUsed; c.includedUsed = includedUsed;
             c.lettable = lettable; c.ask = ask; c.anchor = anchor; c.carry = carry; c.demand = demand;
             c.unserved = unserved; c.receipts = receipts; c.commonShare = commonShare; c.commonCash = commonCash;
-            c.callDue = callDue; c.commonReceived = commonReceived; c.recovered = recovered;
+            c.callDue = callDue; c.commonReceived = commonReceived; c.recovered = recovered; c.billedShare = billedShare;
             return c;
         }
     }
@@ -99,11 +101,11 @@ public final class Parking {
         public double noSupply, fullPool, pricedOut, noHome, outside, newCarParking;
     }
 
-    /** A read-only view of one pool: every PoolState figure, the bays let (leased) and the vacant (supply - included - leased). */
+    /** A read-only view of one pool: every PoolState figure, the bays let (leased), the vacant (supply - included - leased) and the common share the month's bills were struck at. */
     public record Pool(int recipe, double structures, double supply, double included, double privateBays, double privateUsed,
                        double includedUsed, double lettable, double ask, double anchor, double carry, double demand,
                        double unserved, double receipts, double commonShare, double commonCash, double callDue,
-                       double commonReceived, double recovered, double leased, double vacant) { }
+                       double commonReceived, double recovered, double leased, double vacant, double billedShare) { }
 
     /** What one month's common settlement moved: the receipts the common account took in and the carry it paid out. */
     public record Settlement(double received, double recovered) { }
@@ -238,11 +240,28 @@ public final class Parking {
      */
     static Need needOf(String cell, HousingInventory.Key home, HousingRecipe.Dwelling d, double count, double households,
                        double p, double slack) {
-        double[] use = door(households / count, p, d.privateParking(), d.includedParking());
-        double need = use[2] * count;
+        return needOf(cell, home, d, count, households, MAX_HOUSEHOLDS_PER_DOOR, p, slack);
+    }
+
+    /**
+     * ...where a door of the lease holds at most perDoor of its households. The rest are guests riding on their hosts'
+     * doors (RES3c's lodgers, who hold no door of their own), and the bays of a host's door are its hosts': a guest's car
+     * needs a pool bay, so its need is p per guest household.
+     */
+    static Need needOf(String cell, HousingInventory.Key home, HousingRecipe.Dwelling d, double count, double households,
+                       double perDoor, double p, double slack) {
+        double riding = riding(count, households, perDoor);
+        double[] use = door((households - riding) / count, p, d.privateParking(), d.includedParking());
+        double need = use[2] * count + riding * clamp01(p);
         boolean noBay = d.privateParking() + d.includedParking() == 0;
         return new Need(cell, home, households, households * clamp01(p), use[0] * count, use[1] * count,
                 noBay ? need : 0, noBay ? 0 : need, slack);
+    }
+
+    /** The households of a lease past perDoor to each of its count doors: the guests riding on their hosts' doors. */
+    static double riding(double count, double households, double perDoor) {
+        if (!(perDoor >= 1) || Double.isInfinite(perDoor)) throw new IllegalArgumentException("Invalid households per door");
+        return Math.max(0, households - perDoor * count);
     }
 
     // ---------------------------------------------------------------- the month
@@ -394,10 +413,13 @@ public final class Parking {
                 receipts += bill;
             }
             p.demand = demand; p.unserved = poolUnserved; p.receipts = receipts;
+            // The bills are split between Real Estate and the common account at the share they were struck at, so a facility
+            // transferred before the settlement cannot be booked at one share and paid at another.
+            p.billedShare = p.commonShare;
             p.privateUsed = privateUsed; p.includedUsed = includedUsed;
         }
         for (PoolState p : next.values()) if (!byPool.containsKey(p.recipe)) {
-            p.demand = 0; p.unserved = 0; p.receipts = 0; p.privateUsed = 0; p.includedUsed = 0;
+            p.demand = 0; p.unserved = 0; p.receipts = 0; p.privateUsed = 0; p.includedUsed = 0; p.billedShare = p.commonShare;
         }
         this.pools.clear();
         this.pools.putAll(next);
@@ -483,7 +505,7 @@ public final class Parking {
     /** What Real Estate books: each pool's receipts less the share of the facility its common account holds. */
     public double realEstateReceipts() {
         double sum = 0;
-        for (PoolState p : pools.values()) sum += (1 - p.commonShare) * p.receipts;
+        for (PoolState p : pools.values()) sum += (1 - p.billedShare) * p.receipts;
         return sum;
     }
 
@@ -496,10 +518,10 @@ public final class Parking {
         double received = 0, recovered = 0;
         for (PoolState p : pools.values()) {
             p.commonReceived = 0; p.recovered = 0;
-            if (!(p.commonShare > 0)) continue;
-            double in = p.commonShare * p.receipts;
+            if (!(p.billedShare > 0)) continue;
+            double in = p.billedShare * p.receipts;
             p.commonCash += in;
-            double due = p.commonShare * p.carry;
+            double due = p.billedShare * p.carry;
             double paid = Math.min(p.commonCash, due);
             p.commonCash -= paid;
             p.callDue += due - paid;
@@ -541,7 +563,7 @@ public final class Parking {
         double leased = leasedBays(s.recipe);
         return new Pool(s.recipe, s.structures, s.supply, s.included, s.privateBays, s.privateUsed, s.includedUsed,
                 s.lettable, s.ask, s.anchor, s.carry, s.demand, s.unserved, s.receipts, s.commonShare, s.commonCash,
-                s.callDue, s.commonReceived, s.recovered, leased, Math.max(0, s.supply - s.included - leased));
+                s.callDue, s.commonReceived, s.recovered, leased, Math.max(0, s.supply - s.included - leased), s.billedShare);
     }
 
     public List<Pool> pools() {
@@ -608,7 +630,7 @@ public final class Parking {
             if (p == null || seen.put(p.recipe, p) != null || !finiteQuantities(p.structures, p.supply, p.included,
                     p.privateBays, p.privateUsed, p.includedUsed, p.lettable, p.ask, p.anchor, p.carry, p.demand,
                     p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered)
-                    || p.commonShare > 1) throw new IllegalArgumentException("Invalid parking pool in snapshot");
+                    || p.commonShare > 1 || !(p.billedShare >= 0) || p.billedShare > 1) throw new IllegalArgumentException("Invalid parking pool in snapshot");
         }
         Map<Integer, Double> leased = new HashMap<>();
         if (s.leases != null) for (Lease l : s.leases) {
@@ -702,12 +724,13 @@ public final class Parking {
             int unit = l.cell().endsWith("#sharing") ? SHARING_HOUSEHOLDS : 1;
             double households = l.households() * unit;
             if (!(households > 0)) continue;
-            double m = households / l.count();
+            // Two to a share (HousingChoice.Lease): the households past it are guests on their hosts' doors (needOf).
+            double perDoor = 2.0 * unit, riding = riding(l.count(), households, perDoor), m = (households - riding) / l.count();
             Double budget = budgets.get(l.cell());
             double perHousehold = budget != null ? budget / unit : budgets.containsKey(owner) ? budgets.get(owner) : Double.NaN;
             double slack = Double.isNaN(perHousehold) ? Double.NaN : perHousehold - l.bill() / households;
-            needs.add(needOf(l.cell(), l.home(), d, l.count(), households, p, slack));
-            added.add(new double[] {households, p, m, d.privateParking() + d.includedParking()});
+            needs.add(needOf(l.cell(), l.home(), d, l.count(), households, perDoor, p, slack));
+            added.add(new double[] {households, p, m, d.privateParking() + d.includedParking(), riding / households});
             carsOn.merge(owner, households * p, Double::sum);
         }
         allocate(stock, capitals, carryPer, needs, carry(leases, route), game.getMonth());
@@ -718,7 +741,7 @@ public final class Parking {
             PoolState p = pools.get(needs.get(i).home().recipe());
             double ask = p == null || !(p.lettable > 0) ? 0 : p.ask;
             double w = a[0] * (1 - a[1]);
-            weighted += w * addedCarNeed(a[2], a[1], a[3]) * ask;
+            weighted += w * ((1 - a[4]) * addedCarNeed(a[2], a[1], a[3]) + a[4]) * ask;
             weight += w;
         }
         newCarParking = weight > 0 ? weighted / weight : 0;

@@ -148,7 +148,14 @@ public final class HousingMarketCheck {
                 expected+=quote*d.count();carried+=c.carry*d.count();
             }
             near("unbuilt "+form.code()+" rent reconciles its comparable class quotes",rent,expected);
-            near("unbuilt "+form.code()+" actual carry is allocated exactly once",carried,g.getEconomyManager().housingCarry(t));
+            // RES4: the separately let bays carry their capital's share phi of the project (Parking.capital), the homes the
+            // rest; the project's carry is still allocated exactly once, across the homes and the parking facility.
+            var em=g.getEconomyManager();
+            double phi=Parking.capital(form,Math.max(0,em.housingStructureValue(t)),Math.max(0,em.housingLandValue(t))).phi();
+            near("unbuilt "+form.code()+" actual carry is allocated exactly once, homes and parking facility",carried+phi*em.housingCarry(t),em.housingCarry(t));
+            double included=form.recipe().mix().stream().mapToDouble(d->d.count()*d.includedParking()).sum();
+            check("unbuilt "+form.code()+" parking facility carries its own capital's share only where it lets bays (phi "+phi+")",
+                    form.recipe().sharedParking()>included?phi>0:phi<1e-9);
         }
         near("unbuilt supply quotes earn no actual rent",market.receipts(),0);
         var terrace=HousingForms.ALL.stream().filter(f->f.code().equals("C05")).findFirst().orElseThrow();

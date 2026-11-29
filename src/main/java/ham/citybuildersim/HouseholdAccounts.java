@@ -551,6 +551,9 @@ public class HouseholdAccounts {
     /** Actual typed rents by row in a live city; a bare accounts fixture keeps its pooled input. */
     private java.util.function.IntToDoubleFunction typedRents = r -> Double.NaN;
     public void setTypedRents(java.util.function.IntToDoubleFunction rents) { typedRents=rents; }
+    /** RES4: the row's total parking bill in a live city (the bays its households lease); a bare accounts fixture pays none. */
+    private java.util.function.IntToDoubleFunction typedParking = r -> 0;
+    public void setTypedParking(java.util.function.IntToDoubleFunction parking) { typedParking=parking; }
     private final double[] rowShopping  = new double[ROWS];
     private final double[] rowPeople    = new double[ROWS];
     private final double[] rowHouseholds = new double[ROWS];
@@ -1079,6 +1082,9 @@ public class HouseholdAccounts {
                                 / rowHouseholds[tier.ordinal()] : 0);
         // ...and the homes' lamp oil and coal, one door's share of the row's (R0c), only when the row paid any.
         if (rowHomeFuel[t] > 0) feesDue += rowHomeFuelPerDoor(t);
+        // ...and the bays its households lease (RES4), one household's share of the row's, only when the row paid any: the old sum to the bit otherwise.
+        double parking = rowHouseholds[t] > 0 ? typedParking.applyAsDouble(t) / rowHouseholds[t] : 0;
+        if (parking > 0) feesDue += parking;
         double shop = people * shoppingPerHead();
 
         return new Statement(homes, people, income, tax, rentDue, feesDue, shop,
