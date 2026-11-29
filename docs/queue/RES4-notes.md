@@ -66,7 +66,7 @@ Capital breakdown), 14. HO1's contract: docs/queue/HO1-real-estate.md.
   - `Motoring` adds the ask a new car's door would pay to the car's full cost.
   - `HousingMarket.quote`: a standing form's homes carry (1 - phi) of the project's carry; an unbuilt form's
     homes carry all of it (below).
-- `ParkingCheck` (new, in AllChecks after HousingMarketCheck): 17 sections, 410 checks (below).
+- `ParkingCheck` (new, in AllChecks after HousingMarketCheck): 21 sections, 569 checks (below; 410 at the review, the rest its mends).
 
 ## Calls taken during the build (★)
 
@@ -241,7 +241,7 @@ docs/queue/RES4-parking.md, written by ParkingCheck 17:
 
 ## The checks
 
-- **ParkingCheck, 410 checks, green.** Sections 1-9 test the model (117 checks):
+- **ParkingCheck, 569 checks in 21 sections, green (410 in 17 at the review).** Sections 1-9 test the model (117 checks):
   1. door() and addedCarNeed() against a brute-force enumeration (11).
   2. Exact capital and the study's anchors (11).
   3. Private, included, optional and extra billing (18).
@@ -264,6 +264,8 @@ docs/queue/RES4-parking.md, written by ParkingCheck 17:
   15. The allocated carry (57): homes plus facility equal the project.
   16. A reload and an old save (32).
   17. The measurements (4).
+  18-21, the review's mends: an empty leased cell (18), the trust's interest (19), the trust as a deposit over
+      ten audited months (20), and ScaleCheck's scaled copy (21). Sections 9-11 gained the mends' checks.
 - **HousingMarketCheck, restated.** The unbuilt carry is allocated once, to the homes, while no bay of the
   form stands. A new check asserts that a form lets bays on a capital share only where it has bays to let.
 
@@ -299,6 +301,59 @@ This batch does not edit the manual; these are notes for whoever next edits it.
   - Houses have their own driveway bays and pay nothing.
   - A short pool leaves cars unparked. No car is lost; the shortfall is counted.
 
+## The review's mends (REV-RES4 on 8c5176afa, six P1s)
+
+1. **A booked bay on an empty cell is unsettled.** A cell whose households fall to exactly zero before the
+   settlement used to add its per-household bill times zero, so its struck bill was never unsettled. It now adds
+   the cell's whole struck bill: `HouseholdBalance.setParkingTotals`, `billFor(key, 1)`, at HouseholdBalance.java:1604,
+   wired at Game.java:17243.
+   - ★ **The same zero hid the rent.** The empty cell's struck rent (`rentBill × 0`) had the same fault.
+     ParkingCheck 18's households audit was off by exactly that cell's `rentFor(key, 1)` until the rent took the
+     same mend (`setRentTotals`). This was RES3's line, mended here because the fixture's audit needs it.
+   - **Caused** in ParkingCheck 18 (`emptyCell()`): a leased cell is held at none for a month, and struck less
+     billed is the bill. It is red without the line: 2 FAIL, the households residual 0.0352 = the bill.
+   - At settlement, `housingCellCount(c)` and `c.households` agree for every positive cell (a gap of 6.9e-18).
+2. **Parking on the load path.**
+   - `Game.wireTypedStatements()` (Game.java:4335) installs the typed rents and parking on both the month's path
+     and the load's (:4326, :4373), so a loaded statement carries both before any press.
+   - The month's parking billed is saved as `DataSave.householdParkingBilled` (Game.java:18578, read at :23753).
+     An old save reads 0, and there is no format bump.
+   - SaveFileCheck's new section (SaveFileCheck.java:4672) checks that the bill reloads to the bit, that 90 of 90
+     statements are alike before a press with a nonzero parking line, and that a save without the key reads 0.
+     It is red without the mend: 4 FAIL.
+3. **The next car's quote follows the reprice.**
+   - `month()` keeps each pool's added need (`PoolState.addedNeed`) and the weight (`newCarWeight`, saved).
+     `reprice()` re-strikes `newCarParking` at the asks it sets (Parking.java:509, `newCarQuote()` :513), with no
+     allocation in between.
+   - **Caused** in ParkingCheck 9: a fixture's reprice moves the asks and the quote to them, to the bit, and a
+     reload keeps it. ParkingCheck 10 checks every played month: the quote equals the asks the month left,
+     positive in 12 of 12 months.
+4. **The trust cash is a bank deposit.**
+   - Every pool's `commonCash` is in `getSectorDeposits()` (Game.java:17942), so it is in M2, in the bank's
+     deposit base (`bank.refresh` reads the same figure, :5318) and in `DataSave.setBankDeposits`.
+   - In the sectors' interest split, the trust's share goes to the common accounts
+     (`Parking.creditInterest`, Parking.java:648; `PoolState.commonInterest`, saved), never to Real Estate's cash
+     (Game.java:15009).
+   - ParkingCheck 19 covers the credit: pro rata, reset, saved, redenominated, refused when not finite.
+     ParkingCheck 20 runs 10 audited months, with `BANK_CAPITAL` injected so the probe's bank pays interest. It
+     checks deposits, M2 and the base against the trust, the interest conserved and split, and the audits exact.
+     Red without the mend: 46 FAIL.
+   - ParkingCheck 11's "its cash is what settleCommon leaves" is restated as cash - paid + the month's interest,
+     since the interest now lands there.
+5. **A snapshot must agree with itself.**
+   - `validate()` refuses a pool whose lettable bays are not its supply less its included rights (Parking.java:701;
+     a form with no capital lets none and asks nothing).
+   - It also refuses a pool whose receipts are not exactly the sum of its leases' bills (:712). `allocate()` and
+     `redenominate()` now strike the receipts as that sum, in the leases' order.
+   - ParkingCheck 9 causes each case: a cent over, one bit under, lettable + 1, included + 1, each refused with
+     the model intact; the model's own and the redenominated snapshots restore.
+6. **The ensemble** ran after the mends: the verdict is below.
+
+Also from the second slice: ScaleCheck's copy did not scale the parking state, so its K-fold city parked one
+city's leases. It now scales it (ScaleCheck.java:1841, the receipts re-summed from the scaled bills), and
+ParkingCheck 21 shows it: a scaled save loads, and every pool figure is classed extensive or intensive. Without
+the scaler, 5 FAIL.
+
 ## The checks run
 
 The named harnesses ran on the laptop, one at a time, with `./batch-check.sh <name>`:
@@ -318,3 +373,14 @@ The named harnesses ran on the laptop, one at a time, with `./batch-check.sh <na
   above) and is green since.
 - The pick (`sh tools/pick.sh origin/main HEAD`) is ALL, because AllChecks changed; review is needed (saves:
   DataSave.java). The whole suite runs at the dry run.
+- **After the review's mends (643e01499):**
+  - The slices ran these, each alone, all exit 0: ParkingCheck, SaveFileCheck, HouseholdFlowCheck, ReloadCheck,
+    MonetaryCheck, SectorStatementCheck, ReadPathCheck and ScaleCheck.
+  - On the final tree, these ran again, each alone: HouseholdFlowCheck, ReloadCheck, HousingMarketCheck,
+    MoneySignCheck and HousingCheck, all exit 0.
+  - DenominationCheck and CarCheck exit 3 with the same known reds as before (DK1's 8 rows, HT1-H's one).
+  - `--fast` exit 0, Stale 0 firm findings.
+
+## The ensemble (REV-RES4 6)
+
+ENSEMBLE-PENDING: it runs on the gate box at 643e01499 against docs/ensemble/0.9.224.md, behind ASH2's dry run.

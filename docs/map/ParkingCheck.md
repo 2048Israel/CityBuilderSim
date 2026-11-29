@@ -1,4 +1,4 @@
-# ParkingCheck.java - 1,458 lines · 63 methods · 13 constants · harnesses
+# ParkingCheck.java - 1,857 lines · 72 methods · 16 constants · harnesses
 
 `ham/citybuildersim/ParkingCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -44,104 +44,128 @@
 >  15. THE PROJECT'S CARRY IS ALLOCATED ONCE: the pool carries phi of it, the homes the rest.
 >  16. A RELOAD continues to the bit, and an older save with no parking loads empty and strikes its leases afresh.
 >  17. MEASUREMENTS, written to target/RES4-parking-report.md: the recipes, a 36-month city, the fee sensitivity and full occupancy.
+>  18. A BAY BOOKED ON A CELL WITH NO HOUSEHOLDS LEFT is unsettled rent, whole (REV-RES4): the cell held a lease at the clearing and
+>      its households fell to exactly none before the settlement; Real Estate books its share of the whole bill regardless.
+>  19. THE COMMON ACCOUNTS EARN THE BANK'S INTEREST, PRO RATA TO THEIR CASH (REV-RES4 4): credited to each pool in proportion to what it
+>      holds, recorded per pool as the month's figure, reset in a month that pays none, saved, redenominated and refused when not finite.
+>  20. A TRUST ACCOUNT IS A BANK DEPOSIT (REV-RES4 4), not Real Estate's cash to spend: the sector deposits, M2 and the bank's own base
+>      carry it, and the interest the bank pays on the sectors' deposits is conserved between the sectors' tills and the accounts, split
+>      at the base the bank charged it on, none of the accounts' share going to Real Estate.
+>  21. THE SAVE SCALES (ScaleCheck.scale(), the study's copy at K times): the copy loads with its parking accepted, the pools' bays, bills, cash
+>      and cars, the leases, the cars counted by reason and the month's parking billed are K times, the asks, shares and the next car's fee are
+>      the city's own, and each pool's receipts are still exactly its scaled leases' bills.
 > 
 > Every fixture CAUSES its condition: the cars come from the probability handed to door(), the full pool from needs that pass
 > its lettable bays, the shortage from a pool with nothing to let.
 
-**Uses:** [Parking](Parking.md) (235), [HousingInventory](HousingInventory.md) (39), [Game](Game.md) (36), [HousingForms](HousingForms.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (9), [HousingRecipe](HousingRecipe.md) (7), [MoneyAudit](MoneyAudit.md) (7), [RealEstate](RealEstate.md) (6), [HouseholdBalance](HouseholdBalance.md) (5), [Household](Household.md) (5), [PriceLevel](PriceLevel.md) (3), [GameFiles](GameFiles.md) (3), [Sectors](Sectors.md) (2), [LongPlaytest](LongPlaytest.md) (2), [Sector](Sector.md) (2), [BuildingsStacks](BuildingsStacks.md) (1), [FamilyModel](FamilyModel.md) (1), [HousingChoice](HousingChoice.md) (1), [HousingMarket](HousingMarket.md) (1)
+**Uses:** [Parking](Parking.md) (288), [Game](Game.md) (44), [HousingInventory](HousingInventory.md) (39), [HousingForms](HousingForms.md) (24), [Household](Household.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (9), [HouseholdBalance](HouseholdBalance.md) (8), [HousingRecipe](HousingRecipe.md) (7), [MoneyAudit](MoneyAudit.md) (7), [RealEstate](RealEstate.md) (6), [GameFiles](GameFiles.md) (5), [Sectors](Sectors.md) (4), [PriceLevel](PriceLevel.md) (3), [LongPlaytest](LongPlaytest.md) (2), [Sector](Sector.md) (2), [BuildingsStacks](BuildingsStacks.md) (1), [FamilyModel](FamilyModel.md) (1), [HousingChoice](HousingChoice.md) (1), [HousingMarket](HousingMarket.md) (1), [ScaleCheck](ScaleCheck.md) (1)
+
+**Used by (1):** [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 108 | `ParkingCheck.STRUCTURE` | `1e6, LAND = 2e5` | A structure's capital and its land, in the model's money: every form's partition is taken at this scale. |
-| 110 | `ParkingCheck.RICH` | `1e12` | A budget no ask passes: the households that can pay whatever the pool asks. |
-| 112 | `ParkingCheck.CATALOGUE` | `1e-4` | The catalogue's $m figures are printed to three decimals (5.600 on 47.988): a relative miss of 1e-4 is inside what it states. |
-| 133 | `ParkingCheck.CAPS` | `id -> { HousingForms.Form f = HousingForms.of(id); return f = = null ? null :...` |  |
-| 137 | `ParkingCheck.NO_CARRY` | `id -> 0` |  |
-| 801 | `ParkingCheck.ENDOWMENT` | `2_000_000 * PriceLevel.FACTOR` | Two billion present-day dollars of fixture equity: HousingMarketCheck's endowment for a city, given before its first audit opens. |
-| 803 | `ParkingCheck.CARS` | `.6` | The cars per household a motorised fixture holds its households at, since a village's own cars come slowly: the premise of the leasing sections. |
-| 805 | `ParkingCheck.ALL_CARS` | `1` | Every household with a car: the premise of the shortage and the construction sections, where the cars must pass the bays. |
-| 807 | `ParkingCheck.MOST_MONTHS` | `60` | The most months a stack ordered through the gates is waited for before its section calls the fixture failed. |
-| 809 | `ParkingCheck.MULTIPLES` | `{.5, 1, 1.5, 2 }` | The ask multiples the fee sensitivity prices the last month at. |
-| 811 | `ParkingCheck.REPORT` | `java.nio.file.Path.of("target", "RES4-parking-report.md")` | Where the measurements are written. |
-| 813 | `ParkingCheck.QUIET` | `new PrintStream(new OutputStream() { @ Override public void write(int b) { } ...` | A stream the game's own monthly reports are written to, so the log keeps the harness's lines. |
-| 818 | `ParkingCheck.FIGURES` | `new ArrayList<>()` | Every figure the measurements print, to be asserted finite. |
+| 119 | `ParkingCheck.STRUCTURE` | `1e6, LAND = 2e5` | A structure's capital and its land, in the model's money: every form's partition is taken at this scale. |
+| 121 | `ParkingCheck.RICH` | `1e12` | A budget no ask passes: the households that can pay whatever the pool asks. |
+| 123 | `ParkingCheck.CATALOGUE` | `1e-4` | The catalogue's $m figures are printed to three decimals (5.600 on 47.988): a relative miss of 1e-4 is inside what it states. |
+| 144 | `ParkingCheck.CAPS` | `id -> { HousingForms.Form f = HousingForms.of(id); return f = = null ? null :...` |  |
+| 148 | `ParkingCheck.NO_CARRY` | `id -> 0` |  |
+| 898 | `ParkingCheck.ENDOWMENT` | `2_000_000 * PriceLevel.FACTOR` | Two billion present-day dollars of fixture equity: HousingMarketCheck's endowment for a city, given before its first audit opens. |
+| 900 | `ParkingCheck.CARS` | `.6` | The cars per household a motorised fixture holds its households at, since a village's own cars come slowly: the premise of the leasing sections. |
+| 902 | `ParkingCheck.ALL_CARS` | `1` | Every household with a car: the premise of the shortage and the construction sections, where the cars must pass the bays. |
+| 904 | `ParkingCheck.MOST_MONTHS` | `60` | The most months a stack ordered through the gates is waited for before its section calls the fixture failed. |
+| 906 | `ParkingCheck.MULTIPLES` | `{.5, 1, 1.5, 2 }` | The ask multiples the fee sensitivity prices the last month at. |
+| 908 | `ParkingCheck.REPORT` | `java.nio.file.Path.of("target", "RES4-parking-report.md")` | Where the measurements are written. |
+| 910 | `ParkingCheck.QUIET` | `new PrintStream(new OutputStream() { @ Override public void write(int b) { } ...` | A stream the game's own monthly reports are written to, so the log keeps the harness's lines. |
+| 915 | `ParkingCheck.FIGURES` | `new ArrayList<>()` | Every figure the measurements print, to be asserted finite. |
+| 1493 | `ParkingCheck.BANK_CAPITAL` | `400_000` | The capital the village's bank is given in trustDeposits(): enough, placed at the policy rate, that its margin pays the deposit rate it chooses. |
+| 1562 | `ParkingCheck.POOL_EXTENSIVE` | `java.util.Set.of("structures", "supply", "included", "privateBays", "privateU...` | The pool figures that grow with the city (bays, bills, cash, cars): ScaleCheck.scale() multiplies them by K. |
+| 1566 | `ParkingCheck.POOL_INTENSIVE` | `java.util.Set.of("recipe", "ask", "anchor", "commonShare", "billedShare")` | ...and the ones that are a price, a share or a name, which it leaves. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 67 | `static int fails` |  |
-| 69 | `static int checks` | The checks made so far: each section says how many it made. |
+| 78 | `static int fails` |  |
+| 80 | `static int checks` | The checks made so far: each section says how many it made. |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 65 | 1394 | **type** `public class ParkingCheck` | The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on a synthetic fixture built from the recipes; no Game). |
-| 71 | 5 | `static void check(String label, boolean ok)` |  |
-| 77 | 6 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 84 | 1 | `static boolean near(double a, double b)` |  |
-| 86 | 3 | `static boolean refused(Runnable r)` |  |
-| 90 | 1 | **type** `interface Section` |  |
-| 90 | 1 | `void run() throws Exception` _(in ParkingCheck.Section)_ |  |
-| 93 | 11 | `static void section(String title, Section s)` | A section that throws is a FAIL, and the next one still runs. |
-| 114 | 3 | `static HousingForms.Form form(String code)` |  |
-| 117 | 3 | `static HousingRecipe.Dwelling dwelling(String code, String id)` |  |
-| 120 | 1 | `static HousingInventory.Key key(String code, String dwelling)` |  |
-| 123 | 9 | `static List<HousingInventory.Stock> stock(long structures, String...codes)` | The stock rows of these forms, this many standing structures of each. |
-| 139 | 3 | `static Parking.Need need(String cell, String code, String dw, double count, double households, double p, double slack)` |  |
-| 143 | 3 | `static void alloc(Parking par, List<HousingInventory.Stock> stock, List<Parking.Need> needs, List<Parking.Lease> incumbents, in...` |  |
-| 147 | 3 | `static double anchorOf(String code)` |  |
-| 151 | 5 | `static double bays(Parking par, String cell)` |  |
-| 160 | 11 | `static double[] bruteExact(int k, double p, double ePrivate, double eIncluded)` | Every car subset of k households, weighted: the definition the model's binomial sums must equal. |
-| 172 | 9 | `static double[] brute(double m, double p, double ePrivate, double eIncluded)` |  |
-| 182 | 10 | `static double bruteAddedExact(int k, double p, double e)` |  |
-| 193 | 7 | `static double bruteAdded(double m, double p, double e)` |  |
-| 203 | 26 | `public static void main(String[] args)` | ---------------------------------------------------------------- main |
-| 232 | 50 | `static void doors()` | ---------------------------------------------------------------- 1 |
-| 285 | 41 | `static void capitals()` | ---------------------------------------------------------------- 2 |
-| 329 | 65 | `static void billing()` | ---------------------------------------------------------------- 3 |
-| 397 | 20 | `static void reservation()` | ---------------------------------------------------------------- 4 |
-| 420 | 62 | `static void fullAndEmpty()` | ---------------------------------------------------------------- 5 |
-| 487 | 13 | `static double[] path(List<HousingInventory.Stock> st, double p, IntToDoubleFunction carry, double slack)` | 24 months of one cell's need against a C08 pool, each month's incumbents the last month's leases: {month 0 ask, ask after, lowest ask, last demand, most bays priced out in a month}. |
-| 503 | 61 | `static void fractions()` | ---------------------------------------------------------------- 6 |
-| 566 | 6 | `static void identity(String label, Parking.Pool p)` | S = I + L + V with every term nonnegative. |
-| 575 | 47 | `static void incumbents()` | ---------------------------------------------------------------- 7 |
-| 624 | 5 | `static boolean refusedFree(List<HousingInventory.Stock> st, Parking.Lease ghost)` | Whether an incumbent on a home that is not in the stock leaves no lease behind. |
-| 632 | 51 | `static void common()` | ---------------------------------------------------------------- 8 |
-| 687 | 22 | `static Parking busy()` | A parking state with every kind of thing in it: four pools, leases, a common account, the counters. |
-| 710 | 16 | `static boolean sameBits(Parking.State a, Parking.State b)` |  |
-| 727 | 70 | `static void saves()` |  |
-| 820 | 1 | `static double fig(double v)` |  |
-| 821 | 1 | `static double ratio(double a, double b)` |  |
-| 822 | 1 | `static String codeOf(int recipe)` |  |
-| 824 | 1 | `static BuildingsTemplate template(Game g, String code)` |  |
-| 827 | 5 | `static void hold(Game g)` | Business investment and the auto-builder held, as HousingMarketCheck.holdHousingFixture holds a city's stock still. |
-| 834 | 8 | `static Game city(String label)` | Today's city: the probe village with its depot and market, held, with the cash, the ground and Real Estate's equity a fixture builds on. |
-| 844 | 6 | `static boolean build(Game g, String code, long n, boolean standing)` | An order for n of a form's structures, standing at once or through the gates (the depot, the crews and the cash). |
-| 852 | 8 | `static void keepOnly(Game g, String code)` | Every housing form but this one retired, its ground released, as loadedDoorCensus clears a city for its fixture. |
-| 862 | 4 | `static long standing(Game g, String code)` | The structures of a form standing, and on site: the most of its dwellings' stock rows, which each carry the whole stack. |
-| 866 | 4 | `static long onSite(Game g, String code)` |  |
-| 872 | 3 | `static void motorise(Game g, double perHousehold)` | Households brought up to this many cars each: the premise a section states, held before each month it strikes the bays on. |
-| 877 | 7 | `static void play(Game g, double cars)` | One month, the game's own reports out of the log, the households motorised first when a section says how many cars. |
-| 885 | 5 | `static double carsOf(Game g)` |  |
-| 891 | 3 | `static double parkingLet(Game g)` |  |
-| 896 | 8 | `static void audits(Game g)` | HousingMarketCheck.audits: the pools' and the households' residual of the month within the money audit's tolerance. |
-| 907 | 41 | `static void played()` | ---------------------------------------------------------------- 10 |
-| 951 | 53 | `static void commonPool()` | ---------------------------------------------------------------- 11 |
-| 1007 | 54 | `static void construction()` | ---------------------------------------------------------------- 12 |
-| 1064 | 33 | `static void shortage()` | ---------------------------------------------------------------- 13 |
-| 1100 | 35 | `static void titles()` | ---------------------------------------------------------------- 14 |
-| 1138 | 49 | `static void allocated()` | ---------------------------------------------------------------- 15 |
-| 1190 | 61 | `static void reload() throws Exception` | ---------------------------------------------------------------- 16 |
-| 1254 | 1 | `static String money(double v)` | ---------------------------------------------------------------- 17 |
-| 1256 | 1 | `static double dollars(double v)` | A model money figure (thousands at the founding price level) in present-day dollars. |
-| 1263 | 48 | `static Game grow(String label, double cars, int[] marks, StringBuilder md, String title)` | The city of the measurements: today's village with the auto-builder ON and its investment free (unlike the other fixtures), run for the months, a snapshot at each of the marks. |
-| 1313 | 20 | `static double[] priced(Game g, double x)` | Bays let and the bills at the pool's ask, the needs' slack divided by x, on a copy of the city's pools with no incumbents. |
-| 1334 | 31 | `static void measurements() throws Exception` |  |
-| 1366 | 22 | `static String recipeTable(Game g)` |  |
-| 1389 | 41 | `static String sensitivity(Game g)` |  |
-| 1431 | 27 | `static String occupancy(Game g)` |  |
+| 76 | 1782 | **type** `public class ParkingCheck` | The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on a synthetic fixture built from the recipes; no Game). |
+| 82 | 5 | `static void check(String label, boolean ok)` |  |
+| 88 | 6 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 95 | 1 | `static boolean near(double a, double b)` |  |
+| 97 | 3 | `static boolean refused(Runnable r)` |  |
+| 101 | 1 | **type** `interface Section` |  |
+| 101 | 1 | `void run() throws Exception` _(in ParkingCheck.Section)_ |  |
+| 104 | 11 | `static void section(String title, Section s)` | A section that throws is a FAIL, and the next one still runs. |
+| 125 | 3 | `static HousingForms.Form form(String code)` |  |
+| 128 | 3 | `static HousingRecipe.Dwelling dwelling(String code, String id)` |  |
+| 131 | 1 | `static HousingInventory.Key key(String code, String dwelling)` |  |
+| 134 | 9 | `static List<HousingInventory.Stock> stock(long structures, String...codes)` | The stock rows of these forms, this many standing structures of each. |
+| 150 | 3 | `static Parking.Need need(String cell, String code, String dw, double count, double households, double p, double slack)` |  |
+| 154 | 3 | `static void alloc(Parking par, List<HousingInventory.Stock> stock, List<Parking.Need> needs, List<Parking.Lease> incumbents, in...` |  |
+| 158 | 3 | `static double anchorOf(String code)` |  |
+| 162 | 5 | `static double bays(Parking par, String cell)` |  |
+| 171 | 11 | `static double[] bruteExact(int k, double p, double ePrivate, double eIncluded)` | Every car subset of k households, weighted: the definition the model's binomial sums must equal. |
+| 183 | 9 | `static double[] brute(double m, double p, double ePrivate, double eIncluded)` |  |
+| 193 | 10 | `static double bruteAddedExact(int k, double p, double e)` |  |
+| 204 | 7 | `static double bruteAdded(double m, double p, double e)` |  |
+| 214 | 30 | `public static void main(String[] args)` | ---------------------------------------------------------------- main |
+| 247 | 50 | `static void doors()` | ---------------------------------------------------------------- 1 |
+| 300 | 41 | `static void capitals()` | ---------------------------------------------------------------- 2 |
+| 344 | 65 | `static void billing()` | ---------------------------------------------------------------- 3 |
+| 412 | 20 | `static void reservation()` | ---------------------------------------------------------------- 4 |
+| 435 | 62 | `static void fullAndEmpty()` | ---------------------------------------------------------------- 5 |
+| 502 | 13 | `static double[] path(List<HousingInventory.Stock> st, double p, IntToDoubleFunction carry, double slack)` | 24 months of one cell's need against a C08 pool, each month's incumbents the last month's leases: {month 0 ask, ask after, lowest ask, last demand, most bays priced out in a month}. |
+| 518 | 61 | `static void fractions()` | ---------------------------------------------------------------- 6 |
+| 581 | 6 | `static void identity(String label, Parking.Pool p)` | S = I + L + V with every term nonnegative. |
+| 590 | 47 | `static void incumbents()` | ---------------------------------------------------------------- 7 |
+| 639 | 5 | `static boolean refusedFree(List<HousingInventory.Stock> st, Parking.Lease ghost)` | Whether an incumbent on a home that is not in the stock leaves no lease behind. |
+| 647 | 51 | `static void common()` | ---------------------------------------------------------------- 8 |
+| 702 | 27 | `static Parking busy()` | A parking state with every kind of thing in it: four pools, leases, a common account, the counters. |
+| 730 | 17 | `static boolean sameBits(Parking.State a, Parking.State b)` |  |
+| 748 | 146 | `static void saves()` |  |
+| 917 | 1 | `static double fig(double v)` |  |
+| 918 | 1 | `static double ratio(double a, double b)` |  |
+| 919 | 1 | `static String codeOf(int recipe)` |  |
+| 921 | 1 | `static BuildingsTemplate template(Game g, String code)` |  |
+| 924 | 5 | `static void hold(Game g)` | Business investment and the auto-builder held, as HousingMarketCheck.holdHousingFixture holds a city's stock still. |
+| 931 | 8 | `static Game city(String label)` | Today's city: the probe village with its depot and market, held, with the cash, the ground and Real Estate's equity a fixture builds on. |
+| 941 | 6 | `static boolean build(Game g, String code, long n, boolean standing)` | An order for n of a form's structures, standing at once or through the gates (the depot, the crews and the cash). |
+| 949 | 8 | `static void keepOnly(Game g, String code)` | Every housing form but this one retired, its ground released, as loadedDoorCensus clears a city for its fixture. |
+| 959 | 4 | `static long standing(Game g, String code)` | The structures of a form standing, and on site: the most of its dwellings' stock rows, which each carry the whole stack. |
+| 963 | 4 | `static long onSite(Game g, String code)` |  |
+| 969 | 3 | `static void motorise(Game g, double perHousehold)` | Households brought up to this many cars each: the premise a section states, held before each month it strikes the bays on. |
+| 974 | 7 | `static void play(Game g, double cars)` | One month, the game's own reports out of the log, the households motorised first when a section says how many cars. |
+| 982 | 5 | `static double carsOf(Game g)` |  |
+| 988 | 3 | `static double parkingLet(Game g)` |  |
+| 993 | 8 | `static void audits(Game g)` | HousingMarketCheck.audits: the pools' and the households' residual of the month within the money audit's tolerance. |
+| 1004 | 50 | `static void played()` | ---------------------------------------------------------------- 10 |
+| 1057 | 55 | `static void commonPool()` | ---------------------------------------------------------------- 11 |
+| 1115 | 54 | `static void construction()` | ---------------------------------------------------------------- 12 |
+| 1172 | 33 | `static void shortage()` | ---------------------------------------------------------------- 13 |
+| 1208 | 35 | `static void titles()` | ---------------------------------------------------------------- 14 |
+| 1246 | 49 | `static void allocated()` | ---------------------------------------------------------------- 15 |
+| 1298 | 61 | `static void reload() throws Exception` | ---------------------------------------------------------------- 16 |
+| 1364 | 5 | `static ToDoubleFunction<Household> outsideCensusOf(HouseholdBalance hb) throws Exception` | The census of the cells the family matrix does not hold, as Game wired it: HouseholdBalance keeps it private, so a fixture that holds a cell at none for a month reads it back. |
+| 1379 | 45 | `static void emptyCell() throws Exception` | REV-RES4 1: a cell holding a lease whose households fall to exactly none before the settlement. |
+| 1432 | 31 | `static void trustInterest()` | REV-RES4 4: the bank's interest on the common accounts' deposits is credited to each pool in proportion to its cash (a pool with none earns none), recorded per pool as the month's commonInterest, and a month that pays... |
+| 1467 | 5 | `static double sectorsInCredit(Game g)` | What the sectors are in credit for (an overdraft is a loan, not a negative deposit): Game.getSectorDeposits() less the trust. |
+| 1474 | 6 | `static void relative(String label, double actual, double expected)` | A figure against the model's to a part in a billion of the figure, with no absolute floor: the interest a trust account earns is a few cents. |
+| 1482 | 9 | `static void refreshBank(Game g)` | The press's refresh of the bank's book (Game.refreshBank(), private), as the end of the month leaves the stocks: what a load re-reads. |
+| 1503 | 55 | `static void trustDeposits()` | REV-RES4 4: a condominium's reserve is a bank deposit, so the parking pools' common accounts are in the sector deposits (and so M2) and in the bank's own base, though not Real Estate's cash to spend. |
+| 1569 | 3 | `static boolean times(double actual, double was, long k)` | A quantity K times another, to a part in a billion. |
+| 1580 | 70 | `static void scaled() throws Exception` | ScaleCheck.scale() on a city with parking: its copy K times over (the study's method) loads, the bays, bills, cash and cars of the pools, the leases and the cars counted by reason are K times, the asks, shares and the... |
+| 1653 | 1 | `static String money(double v)` | ---------------------------------------------------------------- 17 |
+| 1655 | 1 | `static double dollars(double v)` | A model money figure (thousands at the founding price level) in present-day dollars. |
+| 1662 | 48 | `static Game grow(String label, double cars, int[] marks, StringBuilder md, String title)` | The city of the measurements: today's village with the auto-builder ON and its investment free (unlike the other fixtures), run for the months, a snapshot at each of the marks. |
+| 1712 | 20 | `static double[] priced(Game g, double x)` | Bays let and the bills at the pool's ask, the needs' slack divided by x, on a copy of the city's pools with no incumbents. |
+| 1733 | 31 | `static void measurements() throws Exception` |  |
+| 1765 | 22 | `static String recipeTable(Game g)` |  |
+| 1788 | 41 | `static String sensitivity(Game g)` |  |
+| 1830 | 27 | `static String occupancy(Game g)` |  |
 
