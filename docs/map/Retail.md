@@ -1,4 +1,4 @@
-# Retail.java - 1,559 lines · 114 methods · 17 constants · sectors
+# Retail.java - 1,560 lines · 114 methods · 17 constants · sectors
 
 `ham/citybuildersim/sectors/Retail.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
 
@@ -41,7 +41,7 @@
 > sold here, drawn at wholesale and sold at the pump, and the Filling
 > Stations are what the forecourts can sell. See THE FORECOURTS.
 
-**Uses:** [Good](Good.md) (48), [BusinessInvestment](BusinessInvestment.md) (25), [BuildingsTemplate](BuildingsTemplate.md) (17), [Trade](Trade.md) (14), [Game](Game.md) (12), [Markets](Markets.md) (4), [HouseholdBalance](HouseholdBalance.md) (4), [SupplierCredit](SupplierCredit.md) (3), [GoodsMarket](GoodsMarket.md) (2), [SectorStatements](SectorStatements.md) (2), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [PriceLevel](PriceLevel.md) (1), [BuildingType](BuildingType.md) (1), [NewUnit](NewUnit.md) (1), [TaxPolicy](TaxPolicy.md) (1)
+**Uses:** [Good](Good.md) (48), [BusinessInvestment](BusinessInvestment.md) (25), [BuildingsTemplate](BuildingsTemplate.md) (18), [Trade](Trade.md) (14), [Game](Game.md) (12), [Markets](Markets.md) (4), [HouseholdBalance](HouseholdBalance.md) (4), [SupplierCredit](SupplierCredit.md) (3), [GoodsMarket](GoodsMarket.md) (2), [SectorStatements](SectorStatements.md) (2), [Formats](Formats.md) (2), [Sector](Sector.md) (1), [PriceLevel](PriceLevel.md) (1), [BuildingType](BuildingType.md) (1), [NewUnit](NewUnit.md) (1), [TaxPolicy](TaxPolicy.md) (1)
 
 **Used by (47):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [BankCheck](BankCheck.md), [BasketYearCheck](BasketYearCheck.md), [BondCheck](BondCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [CarCheck](CarCheck.md), [EconomyManager](EconomyManager.md), [ExpectationsCheck](ExpectationsCheck.md), [ForeignCheck](ForeignCheck.md), [Forms1900Check](Forms1900Check.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GroceryCheck](GroceryCheck.md), [HealthCheck](HealthCheck.md), [HistorySave](HistorySave.md), [HomeFuel](HomeFuel.md), [HouseholdBalance](HouseholdBalance.md), [HousingMarket](HousingMarket.md), [HungerCheck](HungerCheck.md), [InfrastructureCheck](InfrastructureCheck.md), [InvestCheck](InvestCheck.md), [LongPlaytest](LongPlaytest.md), [LuxuryRetail](LuxuryRetail.md), [MonetaryCheck](MonetaryCheck.md), [MoneyDatesCheck](MoneyDatesCheck.md), [Motoring](Motoring.md), [NewGameCheck](NewGameCheck.md), [OilCheck](OilCheck.md), [PassThroughCheck](PassThroughCheck.md), [PolicyPreview](PolicyPreview.md), [PolicyScreen](PolicyScreen.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md), [RefineryView](RefineryView.md), [RefineryViewCheck](RefineryViewCheck.md), [Restaurants](Restaurants.md), [RestaurantsCheck](RestaurantsCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [ShadowBasket](ShadowBasket.md), [SupplierCreditCheck](SupplierCreditCheck.md), [TradeScreen](TradeScreen.md), [WaterCheck](WaterCheck.md)
 
@@ -56,9 +56,9 @@
 | 282 | · the sale, read for the screens (0.7.45) |
 | 465 | THE SALE, at the bottom of the month |
 | 702 | PLANNING - baskets wanted against baskets the shops can hand over |
-| 973 | THE FORECOURTS (0.7.83, batch O6; runs/research-pump.md; the brief's |
-| 1317 | THE SCREEN |
-| 1433 | SAVE, RESET, THE REFORM |
+| 974 | THE FORECOURTS (0.7.83, batch O6; runs/research-pump.md; the brief's |
+| 1318 | THE SCREEN |
+| 1434 | SAVE, RESET, THE REFORM |
 
 ## Constants
 
@@ -76,11 +76,11 @@
 | 107 | `Retail.CLEARING_STEPS` | `50` | Halvings (in logs) of that band the search takes: fifty, far finer than a cent's grain. |
 | 123 | `Retail.SUPPLIER_CREDIT_MONTHS` | `1` | How much the shops' suppliers will wait for, in months of the stock for the sale the shops expect, at what it costs to bring in: one - a month's terms, repaid at the next strike out of the sale the stock went to. |
 | 181 | `Retail.SHELF` | `{ Good.GRAINS, Good.BREAD, Good.DAIRY_EGGS, Good.VEGETABLES, Good.FRUIT, Good...` |  |
-| 1032 | `Retail.PUMP_MARGIN` | `.12` | What a station adds to the wholesale price it paid a litre, before the sales tax: twelve per cent (runs/research-pump.md 7: Canada's 10.4 c/L in 2025, about 10% of the wholesale ex tax [6]; the US 35-43 c/gal, 16-19% ... |
-| 1040 | `Retail.QUEUE_MARGIN` | `.18` | ...and on the litres past what the stations can sell: eighteen per cent, the top of the research's range - a rural or post-spike forecourt's (runs/research-pump.md 2, 7). |
-| 1133 | `Retail.FuelSale.NONE` | `new FuelSale(0, 0, 0, 0, 0, 0)` | No sale: no litres asked, or no market or city to sell through. |
-| 1183 | `Retail.HomeFuelSale.NONE` | `new HomeFuelSale(0, 0, 0, 0, 0)` | No sale: nothing asked, or no market or city to sell through. |
-| 1484 | `Retail.SUPPLIER_CREDIT_KEY` | `"supplierCredit."` | The prefix the suppliers' credit is saved under among the extras. |
+| 1033 | `Retail.PUMP_MARGIN` | `.12` | What a station adds to the wholesale price it paid a litre, before the sales tax: twelve per cent (runs/research-pump.md 7: Canada's 10.4 c/L in 2025, about 10% of the wholesale ex tax [6]; the US 35-43 c/gal, 16-19% ... |
+| 1041 | `Retail.QUEUE_MARGIN` | `.18` | ...and on the litres past what the stations can sell: eighteen per cent, the top of the research's range - a rural or post-spike forecourt's (runs/research-pump.md 2, 7). |
+| 1134 | `Retail.FuelSale.NONE` | `new FuelSale(0, 0, 0, 0, 0, 0)` | No sale: no litres asked, or no market or city to sell through. |
+| 1184 | `Retail.HomeFuelSale.NONE` | `new HomeFuelSale(0, 0, 0, 0, 0)` | No sale: nothing asked, or no market or city to sell through. |
+| 1485 | `Retail.SUPPLIER_CREDIT_KEY` | `"supplierCredit."` | The prefix the suppliers' credit is saved under among the extras. |
 
 ## Fields (state)
 
@@ -103,13 +103,13 @@
 | 162 | `private long rProductsSold` |  |
 | 194 | `private final Map<Good, Double> basket` | Kilograms of each good in one person-month, set by Game from Consumption. |
 | 401 | `private double rHouseholdWant` |  |
-| 1043 | `private double rPumpLitres, rQueueLitres, rPumpCapacity, rPumpPrice` | The month's forecourts, struck at the sale (sellFuel()) and saved for the screens and the planner: the litres sold at the pump and past the stations, what the stations could sell, the prices (the sign's, the fuel duty... |
+| 1044 | `private double rPumpLitres, rQueueLitres, rPumpCapacity, rPumpPrice` | The month's forecourts, struck at the sale (sellFuel()) and saved for the screens and the planner: the litres sold at the pump and past the stations, what the stations could sell, the prices (the sign's, the fuel duty... |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 1500 | **type** `public final class Retail extends Sector` | The shops. |
+| 60 | 1501 | **type** `public final class Retail extends Sector` | The shops. |
 
 ### the price that clears (0.7.43) (lines 71-108)
 
@@ -198,76 +198,76 @@
 | 664 | 23 | `public void repriceShelf(double blendedCost, double clearing)` | ...told the clearing price, rather than reading the last sale's: the rule alone, for a harness that causes a clearing price without a city. |
 | 696 | 5 | `public static double stickyPrice(double price, double target, double expectedMonthly, double speed)` | ONE FORM FOR EVERY SELLER (0.7.43, spec-inflation.md 2.7): a price that keeps last month's level grown at expected inflation, and moves a share `speed` of the way to its target in logs. |
 
-### PLANNING - baskets wanted against baskets the shops can hand over (lines 702-972)
+### PLANNING - baskets wanted against baskets the shops can hand over (lines 702-973)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 729 | 89 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | THE SUPPLY ANSWER TO A SHORTAGE (0.7.43; spec-inflation.md 4.3). |
-| 823 | 3 | `public double plannedSupply()` | What the shops will hand over, as the planner reads it (plan()): the coverage standing and on site at the operating rate - or at full rate with no rate yet. |
-| 833 | 21 | `public double[] forecasts(BusinessInvestment plans, Game game, java.util.List<BuildingsTemplate> formats)` | Each format's forecast, as plan() weighs it (ASH3): for a format with coverage, the baskets the households ask for at the shelf's floor, grown as the population is over the format's lead and the horizon that lead earn... |
-| 860 | 3 | `public static boolean shortOf(double forecast, double supply)` | Whether the shops are short of a forecast (ASH3; plan()): what they can hand over leaves less than TARGET_HEADROOM of it to spare, "below this much spare capacity, start building". |
-| 865 | 4 | `private double handOverRate()` | The operating rate a new shop is planned at: the sector's own, or full with none yet (see the note above plan()). |
-| 877 | 5 | `protected long unitsAtTheFill(BuildingsTemplate t)` | A SHOP THE TOWN GOES SHORT OF IS STAFFED AT THE FILL (HG1, 2026-11-28; Sector.unitsAtTheFill()): of a shop (a building with coverage; never a station), as many as close the gap the shops standing and on site leave at ... |
-| 893 | 6 | `public double jobShareAtTheFill(BuildingsTemplate t, long count, double atTheFill)` | ...AND READ BY THE SHARE OF ITS JOB (ASH3, HG2; Sector.jobShareAtTheFill()): the order's job is the baskets it is ordered to serve, the town's gap at the nameplate (basketsShort()) and never more than its own nameplat... |
-| 901 | 5 | `public double basketsShort()` | The baskets the households need that the shops standing and on site, at their nameplate coverage, cannot serve (HG1); 0 when they can. |
-| 914 | 3 | `public boolean townGoesShort()` | Whether the town goes without shops (HG1): the shops standing and on site, at their nameplate coverage, serve fewer baskets than the households need (HouseholdBalance.groceriesNeeded(), a basket a head). |
-| 939 | 6 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What a store would clear a month: the baskets it can hand over at the operating rate, at the shelf price over the food (0.7.43; every covered customer until then), less its staff at today's wages (0.7.106) - and a Fil... |
-| 948 | 3 | `public boolean mayRetire(BuildingsTemplate t)` | A Filling Station is not sold by the shops' rules (0.7.83, star O6): it serves the drivers' litres, not the baskets they measure. |
-| 962 | 4 | `public double[] retirementDemandAndCapacity(Game game)` | ...AND SELLS SHOPS BY THE SAME MEASURE (0.7.43): the baskets wanted at the floor against the baskets the shops can hand over, each shop its coverage times the operating rate - the planner's own. |
-| 969 | 3 | `public double unitsOf(BuildingsTemplate t)` | A shop's worth of what retirement counts: the baskets it can hand over (0.7.43; its coverage until then). |
+| 729 | 90 | `public BusinessInvestment.Decision plan(BusinessInvestment plans, Game game)` | THE SUPPLY ANSWER TO A SHORTAGE (0.7.43; spec-inflation.md 4.3). |
+| 824 | 3 | `public double plannedSupply()` | What the shops will hand over, as the planner reads it (plan()): the coverage standing and on site at the operating rate - or at full rate with no rate yet. |
+| 834 | 21 | `public double[] forecasts(BusinessInvestment plans, Game game, java.util.List<BuildingsTemplate> formats)` | Each format's forecast, as plan() weighs it (ASH3): for a format with coverage, the baskets the households ask for at the shelf's floor, grown as the population is over the format's lead and the horizon that lead earn... |
+| 861 | 3 | `public static boolean shortOf(double forecast, double supply)` | Whether the shops are short of a forecast (ASH3; plan()): what they can hand over leaves less than TARGET_HEADROOM of it to spare, "below this much spare capacity, start building". |
+| 866 | 4 | `private double handOverRate()` | The operating rate a new shop is planned at: the sector's own, or full with none yet (see the note above plan()). |
+| 878 | 5 | `protected long unitsAtTheFill(BuildingsTemplate t)` | A SHOP THE TOWN GOES SHORT OF IS STAFFED AT THE FILL (HG1, 2026-11-28; Sector.unitsAtTheFill()): of a shop (a building with coverage; never a station), as many as close the gap the shops standing and on site leave at ... |
+| 894 | 6 | `public double jobShareAtTheFill(BuildingsTemplate t, long count, double atTheFill)` | ...AND READ BY THE SHARE OF ITS JOB (ASH3, HG2; Sector.jobShareAtTheFill()): the order's job is the baskets it is ordered to serve, the town's gap at the nameplate (basketsShort()) and never more than its own nameplat... |
+| 902 | 5 | `public double basketsShort()` | The baskets the households need that the shops standing and on site, at their nameplate coverage, cannot serve (HG1); 0 when they can. |
+| 915 | 3 | `public boolean townGoesShort()` | Whether the town goes without shops (HG1): the shops standing and on site, at their nameplate coverage, serve fewer baskets than the households need (HouseholdBalance.groceriesNeeded(), a basket a head). |
+| 940 | 6 | `public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans)` | What a store would clear a month: the baskets it can hand over at the operating rate, at the shelf price over the food (0.7.43; every covered customer until then), less its staff at today's wages (0.7.106) - and a Fil... |
+| 949 | 3 | `public boolean mayRetire(BuildingsTemplate t)` | A Filling Station is not sold by the shops' rules (0.7.83, star O6): it serves the drivers' litres, not the baskets they measure. |
+| 963 | 4 | `public double[] retirementDemandAndCapacity(Game game)` | ...AND SELLS SHOPS BY THE SAME MEASURE (0.7.43): the baskets wanted at the floor against the baskets the shops can hand over, each shop its coverage times the operating rate - the planner's own. |
+| 970 | 3 | `public double unitsOf(BuildingsTemplate t)` | A shop's worth of what retirement counts: the baskets it can hand over (0.7.43; its coverage until then). |
 
-### THE FORECOURTS (0.7.83, batch O6; runs/research-pump.md; the brief's (lines 973-1316)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1047 | 3 | `public static boolean isStation(BuildingsTemplate t)` | Whether a building is a Filling Station: it sells litres at the pump. |
-| 1052 | 3 | `public int stationsStanding()` | Filling Stations standing. |
-| 1057 | 3 | `public int stationsOnSite()` | ...and on site. |
-| 1062 | 3 | `public double stationLitresOnSite()` | Litres a month the stations on site will sell at nameplate once they open (BA1, 2026-11-02; planStations()). |
-| 1067 | 3 | `public double storeCoverageOnSite()` | Baskets the shops on site will cover at nameplate once they open, the stations' none (BA1, 2026-11-02; plan()). |
-| 1072 | 3 | `public double stationLitres()` | Litres a month the standing stations sell at their typical throughput, at nameplate. |
-| 1077 | 4 | `public double stationCapacity()` | ...and at the operating rate: what the forecourts can sell this month. |
-| 1083 | 3 | `public static double pumpPrice(double wholesale, double salesRate)` | The pump price of a litre bought at `wholesale`, with the sales tax at `salesRate` passed on: wholesale x (1 + PUMP_MARGIN) / (1 - rate). |
-| 1088 | 3 | `public static double queuePrice(double wholesale, double salesRate)` | ...and past the stations' capacity: QUEUE_MARGIN in place of PUMP_MARGIN. |
-| 1093 | 3 | `public static double pumpPrice(double wholesale, double salesRate, double duty)` | The price on the sign with the city's fuel duty a litre on top (0.7.103): pumpPrice() + the duty, the price rising by exactly it. |
-| 1098 | 3 | `public static double queuePrice(double wholesale, double salesRate, double duty)` | ...and past the stations' capacity. |
-| 1103 | 4 | `private static double dutyIn(Game game)` | The fuel duty a litre the city charges today (TaxPolicy.chargedFuelDuty()); nothing without a city. |
-| 1108 | 3 | `private static double clampRate(double r)` |  |
-| 1113 | 3 | `private double salesRate(Game game)` | Retail's own sales tax rate in a city, nothing without one. |
-| 1124 | 5 | `public double pumpPriceToday(Game game)` | What a litre costs the drivers at the pump today, before any is drawn (Motoring.journeyFuel(): what the owners weigh a ride against): what a litre of petrol costs to bring in (GoodsMarket.landedPrice() - the refiners'... |
-| 1131 | 4 | **type** `public record FuelSale(double litres, double queued, double wholesale, double imported, double bill, double...` | A month's sale at the pump (sellFuel()): the litres, those sold past the stations, the wholesale bill and its imported part, what the households paid, and of that the fuel duty, the treasury's (0.7.103). |
-| 1147 | 32 | `public FuelSale sellFuel(double litres, Game game)` | The drivers' month at the pump (0.7.83): `litres` drawn at wholesale on Retail's books, the refiners' tanks first (Markets.draw()), and sold to the households - what the stations can sell at the pump price, the rest a... |
-| 1181 | 4 | **type** `public record HomeFuelSale(double litres, double tonnes, double bill, double cost, double imported)` | A month's sale of the homes' lamp oil and coal (sellHomeFuel()): the litres of JET and tonnes of THERMAL_COAL, the bill the households are charged (the two sales' values), what Retail paid for them at wholesale and of... |
-| 1196 | 29 | `public HomeFuelSale sellHomeFuel(double litresJet, double tonnesCoal, Game game)` | The homes' lamp oil and coal (R0c, the home form; HomeFuel): `litresJet` of JET and `tonnesCoal` of THERMAL_COAL drawn at wholesale on Retail's books, the city's refiners' and mines' stock first and the world for the ... |
-| 1227 | 1 | `public double getPumpLitres()` | The month's litres sold at the pump price, and past the stations at the queue's. |
-| 1228 | 1 | `public double getQueueLitres()` |  |
-| 1231 | 1 | `public double getPumpCapacity()` | ...what the stations could sell this month, at the operating rate. |
-| 1234 | 1 | `public double getPumpPrice()` | ...the two prices a litre on the sign (the fuel duty in them since 0.7.103), and the wholesale Retail paid a litre: NaN before a month's sale. |
-| 1235 | 1 | `public double getQueuePrice()` |  |
-| 1236 | 1 | `public double getWholesaleLitre()` |  |
-| 1239 | 1 | `public double getFuelBill()` | ...what the households paid for their petrol, the duty in it, and what of the wholesale bill Retail paid the world. |
-| 1240 | 1 | `public double getFuelImported()` |  |
-| 1243 | 1 | `public double getFuelDuty()` | ...and the fuel duty the drivers paid on their litres this month, the treasury's (0.7.103; EconomyManager.getFuelDuty()). |
-| 1255 | 8 | `public double stationEarns(BuildingsTemplate t, BusinessInvestment plans)` | A station's earnings a month, for the interest test (0.7.83): the litres it would sell - its typical throughput at the operating rate (handOverRate(), full with no rate yet), or the forecast's litres the stations stan... |
-| 1270 | 9 | `public double litresForecast(BuildingsTemplate station, BusinessInvestment plans)` | The drivers' litres a month the planner sees ahead (0.7.83): last month's at the pump and past it, grown as the shops' baskets are - as the people are, over a station's lead time and the planning horizon, to what the ... |
-| 1291 | 25 | `public BusinessInvestment.Decision planStations(BusinessInvestment plans, Game game)` | Retail's other question each month (0.7.83): a Filling Station when the drivers' litres outrun what its stations can sell. |
-
-### THE SCREEN (lines 1317-1432)
+### THE FORECOURTS (0.7.83, batch O6; runs/research-pump.md; the brief's (lines 974-1317)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1323 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a merchant, whose middle line is its gross margin on the stock it sells. |
-| 1326 | 1 | `public String inputLabel()` |  |
-| 1329 | 1 | `public boolean hasPlantBlock()` |  |
-| 1332 | 100 | `public List<Line> ownLines(Game game)` |  |
+| 1048 | 3 | `public static boolean isStation(BuildingsTemplate t)` | Whether a building is a Filling Station: it sells litres at the pump. |
+| 1053 | 3 | `public int stationsStanding()` | Filling Stations standing. |
+| 1058 | 3 | `public int stationsOnSite()` | ...and on site. |
+| 1063 | 3 | `public double stationLitresOnSite()` | Litres a month the stations on site will sell at nameplate once they open (BA1, 2026-11-02; planStations()). |
+| 1068 | 3 | `public double storeCoverageOnSite()` | Baskets the shops on site will cover at nameplate once they open, the stations' none (BA1, 2026-11-02; plan()). |
+| 1073 | 3 | `public double stationLitres()` | Litres a month the standing stations sell at their typical throughput, at nameplate. |
+| 1078 | 4 | `public double stationCapacity()` | ...and at the operating rate: what the forecourts can sell this month. |
+| 1084 | 3 | `public static double pumpPrice(double wholesale, double salesRate)` | The pump price of a litre bought at `wholesale`, with the sales tax at `salesRate` passed on: wholesale x (1 + PUMP_MARGIN) / (1 - rate). |
+| 1089 | 3 | `public static double queuePrice(double wholesale, double salesRate)` | ...and past the stations' capacity: QUEUE_MARGIN in place of PUMP_MARGIN. |
+| 1094 | 3 | `public static double pumpPrice(double wholesale, double salesRate, double duty)` | The price on the sign with the city's fuel duty a litre on top (0.7.103): pumpPrice() + the duty, the price rising by exactly it. |
+| 1099 | 3 | `public static double queuePrice(double wholesale, double salesRate, double duty)` | ...and past the stations' capacity. |
+| 1104 | 4 | `private static double dutyIn(Game game)` | The fuel duty a litre the city charges today (TaxPolicy.chargedFuelDuty()); nothing without a city. |
+| 1109 | 3 | `private static double clampRate(double r)` |  |
+| 1114 | 3 | `private double salesRate(Game game)` | Retail's own sales tax rate in a city, nothing without one. |
+| 1125 | 5 | `public double pumpPriceToday(Game game)` | What a litre costs the drivers at the pump today, before any is drawn (Motoring.journeyFuel(): what the owners weigh a ride against): what a litre of petrol costs to bring in (GoodsMarket.landedPrice() - the refiners'... |
+| 1132 | 4 | **type** `public record FuelSale(double litres, double queued, double wholesale, double imported, double bill, double...` | A month's sale at the pump (sellFuel()): the litres, those sold past the stations, the wholesale bill and its imported part, what the households paid, and of that the fuel duty, the treasury's (0.7.103). |
+| 1148 | 32 | `public FuelSale sellFuel(double litres, Game game)` | The drivers' month at the pump (0.7.83): `litres` drawn at wholesale on Retail's books, the refiners' tanks first (Markets.draw()), and sold to the households - what the stations can sell at the pump price, the rest a... |
+| 1182 | 4 | **type** `public record HomeFuelSale(double litres, double tonnes, double bill, double cost, double imported)` | A month's sale of the homes' lamp oil and coal (sellHomeFuel()): the litres of JET and tonnes of THERMAL_COAL, the bill the households are charged (the two sales' values), what Retail paid for them at wholesale and of... |
+| 1197 | 29 | `public HomeFuelSale sellHomeFuel(double litresJet, double tonnesCoal, Game game)` | The homes' lamp oil and coal (R0c, the home form; HomeFuel): `litresJet` of JET and `tonnesCoal` of THERMAL_COAL drawn at wholesale on Retail's books, the city's refiners' and mines' stock first and the world for the ... |
+| 1228 | 1 | `public double getPumpLitres()` | The month's litres sold at the pump price, and past the stations at the queue's. |
+| 1229 | 1 | `public double getQueueLitres()` |  |
+| 1232 | 1 | `public double getPumpCapacity()` | ...what the stations could sell this month, at the operating rate. |
+| 1235 | 1 | `public double getPumpPrice()` | ...the two prices a litre on the sign (the fuel duty in them since 0.7.103), and the wholesale Retail paid a litre: NaN before a month's sale. |
+| 1236 | 1 | `public double getQueuePrice()` |  |
+| 1237 | 1 | `public double getWholesaleLitre()` |  |
+| 1240 | 1 | `public double getFuelBill()` | ...what the households paid for their petrol, the duty in it, and what of the wholesale bill Retail paid the world. |
+| 1241 | 1 | `public double getFuelImported()` |  |
+| 1244 | 1 | `public double getFuelDuty()` | ...and the fuel duty the drivers paid on their litres this month, the treasury's (0.7.103; EconomyManager.getFuelDuty()). |
+| 1256 | 8 | `public double stationEarns(BuildingsTemplate t, BusinessInvestment plans)` | A station's earnings a month, for the interest test (0.7.83): the litres it would sell - its typical throughput at the operating rate (handOverRate(), full with no rate yet), or the forecast's litres the stations stan... |
+| 1271 | 9 | `public double litresForecast(BuildingsTemplate station, BusinessInvestment plans)` | The drivers' litres a month the planner sees ahead (0.7.83): last month's at the pump and past it, grown as the shops' baskets are - as the people are, over a station's lead time and the planning horizon, to what the ... |
+| 1292 | 25 | `public BusinessInvestment.Decision planStations(BusinessInvestment plans, Game game)` | Retail's other question each month (0.7.83): a Filling Station when the drivers' litres outrun what its stations can sell. |
 
-### SAVE, RESET, THE REFORM (lines 1433-1559)
+### THE SCREEN (lines 1318-1433)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1438 | 44 | `protected void saveExtras(Map<String, Double> extras)` |  |
-| 1487 | 31 | `protected void restoreExtras(Map<String, Double> extras)` |  |
-| 1520 | 16 | `protected void resetExtras()` |  |
-| 1538 | 16 | `protected void redenominateExtras(double scale)` |  |
-| 1556 | 3 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). |
+| 1324 | 1 | `public ham.citybuildersim.SectorStatements.Format statementFormat()` | Its formal statements' format (0.7.74, spec-sector-statements 4.6): a merchant, whose middle line is its gross margin on the stock it sells. |
+| 1327 | 1 | `public String inputLabel()` |  |
+| 1330 | 1 | `public boolean hasPlantBlock()` |  |
+| 1333 | 100 | `public List<Line> ownLines(Game game)` |  |
+
+### SAVE, RESET, THE REFORM (lines 1434-1560)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1439 | 44 | `protected void saveExtras(Map<String, Double> extras)` |  |
+| 1488 | 31 | `protected void restoreExtras(Map<String, Double> extras)` |  |
+| 1521 | 16 | `protected void resetExtras()` |  |
+| 1539 | 16 | `protected void redenominateExtras(double scale)` |  |
+| 1557 | 3 | `public void seedConstants(double unit)` | Re-seeds the money CONSTANTS at a given unit - since 0.7.42 the unit over the expected price level they are struck at, every month (Game.restrikeMoneyConstants()). |
 

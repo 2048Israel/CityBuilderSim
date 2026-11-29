@@ -152,9 +152,47 @@ caused on a scratch fixture of the batch's own (AshbourneMendsCheck).
 - **Red by mutation**, each alone: the slice uncut by the gate, 1 FAIL ("Built 1 ... (trimmed from 2 - could not carry
   the interest on its whole cost)", 1 built); the old halving, 1 FAIL ("Built 1 ... (trimmed from 2 - the bank is short
   of capital for a loan, so what its own funds buy outright)", 1 built).
-- ★ A half that lands under the closing count is cut on to `underCloses` where that is smaller (the most of the first
-  stretch), not asked as the half: only that stretch passes there. Neither path asks the gate again at the door; the
-  order carries what it was planned at, in the same month.
+- ★ (Superseded by the third look.) A half that lands under the closing count was cut on to `underCloses`.
+- **The third look** (NOT SHIP, one P1, the same class): `admissible(affordable)` could put a smaller count that fails
+  the money gate in place of a slice that passed the interest test, and `buildFor()` built it unchecked. The money test
+  is not downward-closed either. In EP1's bond window (1-4 fail, 5-10 pass), with a closing count of 12 and the
+  staffing gate passing 1-4, the slice of 10 was cut to 4, and 4 that fail their interest were bought outright. The
+  mend is to the class, not the case.
+- **Changed.** Every count `consider()` builds passes every gate it was ordered under, each asked of that count, never
+  inferred from a neighbour's answer (Game's banner EVERY GATE, ASKED OF THE COUNT ITSELF):
+  - **The order's own gate.** The Decision carries the planner's staffing test (`Decision.staffedBy(closes, test)`,
+    `staffs(n)`). Retail hands it `staffing(format, n).passes()` on an order at or past a closing count past one. Every
+    other decision has none (`staffs()` is true). `underCloses`, `closing()` and `admissible()` are gone.
+  - **The search.** It asks interest, money and staffing together (`Slices.passesAll()`), so the count it returns is
+    one it asked them all of. Where none passes, the order is declined. Where a count carried and the staffing gate
+    refused it, the decline says so: "Declined ... - the counts that would cover the interest on their whole cost are
+    fewer than the 12 that close the town's gap, and could not be staffed".
+  - **The door's halving.** Each half is the same search at or under half the try, and the order holds where none
+    passes, in the failing gate's words.
+  - **The final check.** Just before every `buildFor()`, `passesItsGates()` asks the count once more. A count that
+    fails is declined, not bought ("... no longer pass the tests they were ordered under, asked again before building").
+  - **The landlords' path.** Its halving asks `Mortgage.decide()` of each half (it answers only a count it tested), and
+    `lendsOn()` asks the count again before `buildFor()`.
+- ★ **A change for every sector.** The door's halving now asks each half its interest; until now it halved unasked. On
+  a run from one the half itself passes, so nothing changes. In a window the order is held rather than halved into a
+  count that fails.
+- **The proof**, AshbourneMendsCheck 5c, through `Game.consider()`:
+  - The fixture: 5b's town and stall, an order of 12 whose staffing gate passes 1-4 and 12, and EP1's window by count
+    through `Game.setOrderGate()` (5-10 struck on nothing, the rest at a million times their cost). Each count's
+    interest is asked on the till and profit consider() judged on: `ssssmmmmmm.s`.
+  - With a till for the whole order: none built, and the staffing decline.
+  - With the window from 6, the bank lending nothing more, and a till (the order's own raise, 2.92) for 5 and not 10:
+    the door's halving holds the 10 ("Holding: the lender would not finance 10 ... (the bank's capital), and no smaller
+    order would carry the interest on its whole cost"), and none is built.
+  - BOTH SIDES: with the staffing gate passing to 10 and a till for all of it, 10 are built.
+  - 5b's lines now read "Declined ... are fewer than the 2 that close the town's gap, and could not be staffed" (the
+    ban) and "Holding: ... (the bank's capital), and fewer than the 2 that close the town's gap could not be staffed".
+- **Red by mutation**:
+  - The old admissible (the interest-only search, cut to the most the staffing gate passes, halves unasked, no final
+    check): 2 FAIL. 4 are built ("Built 4 ... (trimmed from 12 - could not carry the interest on its whole cost)"), and
+    5 on the halving. 5b stays green under it, as at the second look.
+  - The same with the final check kept: 0 built, and 2 FAIL on the words alone ("Declined ... - 4 no longer pass the
+    tests they were ordered under"). The final check holds by itself.
 
 ## Held figures (AP5-AP8)
 
@@ -186,6 +224,8 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
 5. The founding: the default town goes hungry, the gate passes its store at month 3 on the job share while 49 posts
    outrun 12 people, fed after month 8 (bound 10); jobShareAtTheFill on both sides.
 5b. The closing count (REV-ASH3, above): the search against every count asked, the planner's pair, both sides.
+5c. Every count built passes every gate (the third look, above): the bond window under a closing count of 12, the
+    door's halving in a window from 6, both sides.
 6. The money audit: every month played exact (146 months, worst 0.000 of the tolerance).
 
 ## Checks
@@ -234,4 +274,5 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
 - A new town's first shop is ordered in its first months: a store that serves the whole town's need is staffed enough
   at a fraction of its posts.
 - Where only the stores that close the town's gap could be staffed together, the shops order that many, and the money
-  never cuts the order to fewer: the investor's line says the order is held or declined for it.
+  never cuts the order to fewer: the investor's line says the order is held or declined for it. A count is built only
+  where it passes every test it was ordered under (its interest, the money, the staffing), each asked of that count.

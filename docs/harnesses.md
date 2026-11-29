@@ -2,7 +2,7 @@
 
 Generated 2026-11-28 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**268 harness files, 31,217 labelled assertions.** AllChecks runs 268 of them.
+**268 harness files, 31,225 labelled assertions.** AllChecks runs 268 of them.
 
 ## Which harnesses read which class
 
@@ -353,7 +353,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SlopeRenders](map/SlopeRenders.md) | **none** |
 | [SocialSecurity](map/SocialSecurity.md) | HouseholdCheck, PolicyPreviewCheck |
 | [SourceTree](map/SourceTree.md) | StaleCheck |
-| [SpreadPlanner](map/SpreadPlanner.md) | BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, OilCheck, OilViewCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
+| [SpreadPlanner](map/SpreadPlanner.md) | AshbourneMendsCheck, BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EquipmentCheck, FittingCheck, ForestryCheck, HaulageCheck, HistoricalRecipeCheck, HydrogenSteelCheck, IndustryViewCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, ModernEngineeringCheck, OilCheck, OilViewCheck, OrderSearchCheck, PortCheck, QuarryingCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, SaveFileCheck, SulphideLeachCheck, WoodProductsCheck |
 | [Stale](map/Stale.md) | StaleCheck |
 | [Statement](map/Statement.md) | BankCheck, BondCheck, BooksCheck, BusinessServicesCheck, CapitalFlowCheck, CopperRefiningCheck, DistressBleedCheck, EssentialWorksCheck, Forms1900Check, GdpCheck, HouseholdCheck, HydrogenSteelCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, NewGameCheck, RailCheck, SectorStatementCheck, TradeBandCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck |
 | [StatementView](map/StatementView.md) | **none** |
@@ -552,7 +552,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L393 a city founded the default way holds no mix in any of its 24 months
   - L394 ...and the same village founded the default way draws a smaller share of its arrivals without a diploma
 
-## AshbourneMendsCheck.java - 82 labelled assertions
+## AshbourneMendsCheck.java - 90 labelled assertions
 
 > Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6,
 > docs/queue/ASH-findings.md, and HG2, HG1's left-over).
@@ -568,96 +568,105 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >      grants them wanted: the need the advice quotes for it is the wait, where it read nothing before.
 > ...
 
-- **L94 6. the money audit is exact to the cent**
-  - L95 every month every city here played closed its audit to the cent
-- **L121 1. the buyback and the holdings dial show the commercial bank's loss and its capital after**
-  - L135 fixture: three lines sold and settled, the bank holding a part of each
-  - L139 the paper worth less than the bank carries it
-  - L140 the paper worth more than the bank carries it
-  - L147 no move: the dial at nothing and nothing held, the plan is empty and the getters say nothing of the bank
-  - L151 it buys, at the rates as they stand
-  - L161 fixture: the policy rate put up until the dial buys paper from the bank at a loss to it
-  - L163 it buys the bank's paper worth less than the bank carries it
-  - L167 it sells back at a pace, the bank taking the paper
-  - L206 fixture:
-  - L233 fixture:
-- **L299 2. a sector waiting on licences makes the school that grants them wanted**
-  - L311 fixture: the town holds no engineer, and the office the sector would open is refused for want of them
-  - L314 fixture: no post asks for an engineer, standing or on site, so the school was wanted for nothing before ASH3
-  - L317 the sector's wait is the office's bar: half its licensed posts, the engineers it would need
-  - L319 fixture: more would enrol in the school than the wait, so the posts bind and not the students
-  - L322 the school's need the advice quotes IS the licence wait (it read 0 on main: no post stood, so no vacancy)
-  - L323 ...and it is what the school would see hired (CityNeeds.hires)
-  - L328 NEEDS YOU reads that need by its own rule: a row exactly when listsSchool() says so
-  - L335 one engineer short of the bar, the wait is that one engineer
-  - L336 ...and so is the school's need
-  - L339 the bar held, the sector waits on nothing
-  - L340 ...and the school's need from this source is 0, as it read before
-  - L341 ...and the office opens
-  - L348 fixture: the office stands with its engineers' posts, more than the licences held for them
-  - L354 a second office waits on the bar again, its first's licences spoken for
-  - L355 the school hires the larger of the standing vacancy and the wait, plus those leaving
-  - L356 ...not their sum: the practices on site are in both, and a vacancy already counted is not counted twice
-  - L364 the held answer is warm: the vacancies were read once, and again at the same figures they are the same
-  - L374 fixture: the licences written fill posts of the standing office, so a vacancy held from before is stale
-  - L376 after the licences are written, the held school's need is the bare reading, to the bit
-  - L378 ...and the held wait is the bare wait, to the bit (the written engineers are at work, not spare)
-  - L380 ...the held vacancies were read afresh: the licences are in the stamp they were read at
-- **L387 3. a year in deficit by what the city built still nets a maturity against its operating surplus**
-  - L393 fixture: the town, taxed at the most the model lets it, runs an operating surplus over its year
-  - L396 fixture: it sells a 3-month note of a part of that surplus
-  - L403 fixture: it builds roads costing more than its year's surplus
-  - L406 fixture: the note falls due next month
-  - L416 fixture: the budget's year is a deficit
-  - L417 ...by what the city built: its operating year is a surplus
-  - L418 the operating year is the budget's with the year's capital spending added back
-  - L419 the rollover reads the operating year
-  - L420 it nets the operating surplus not used yet, capped by the cash and what falls due
-  - L422 ...which nets part of the note, or all of it
-  - L423 ...where the budget's year would have netted nothing (the reading before ASH3)
-  - L426 the press nets what the plan said
-  - L431 the operating year comes back from a save (the capital months are saved)
-- **L443 4a. every format is weighed on one shortage, and ordered with the headroom to spare**
-  - L445 a forecast the shops can hand over with less than the headroom to spare is short
-  - L447 ...and so is one they can hand over exactly (the reading before ASH3 waited for the headroom short)
-  - L449 ...but not one they can hand over with the headroom to spare
-  - L450 ...nor no forecast
-  - L489 fixture: the town has months when the Small Grocery Store's forecast is short and the Convenience Store's is not
-  - L491 fixture: ...in some of them the city could staff a Convenience Store
-  - L492 in every such month a shop is ordered
-  - L493 the Convenience Store is weighed on the town's shortage: it is ordered in a month its own shorter wait reads none
-  - L495 the planner reads the shops ahead exactly in the months no format's forecast is short
-  - L497 the headroom is kept: shops are ordered in months the shops would hand over within TARGET_HEADROOM of every
-- **L502 4b. a short shelf under a rising floor prices its shortage**
-  - L521 a short shelf under a floor its costs lift rises above the floor at its first reprice
-  - L523 ...and stays above it every month it is short
-  - L525 BOTH SIDES: a shelf with nothing short under its floor catches up FLOOR_CATCH_UP of the gap, as before
-- **L534 5. a default-founded town is fed from a shelf within FOUNDED_FED_BOUND months**
-  - L561 fixture: the founding's town goes hungry for want of a shelf
-  - L562 the gate passes the shop the town goes without while its job is less than its nameplate and the spare workers
-  - L564 the town is fed from a shelf within FOUNDED_FED_BOUND months of its founding
-  - L571 a town not short reads the share of the posts
-  - L578 fixture: a young town short of shops
-  - L581 a share of the posts whose nameplate just closes the gap does all of the job
-  - L582 ...half of it, half the job
-  - L583 ...and a fill past it no more than all of it
-  - L585 an order whose nameplate is no more than the gap's... (here a count past it) reads its job as its nameplate
-  - L672 fixture: the stall is gated the same, one failing and the pair passing
-  - L678 fixture: ground for the pair
-  - L692 under a borrowing ban the slice its till pays for is one stall, the gate's refusal: none is built
-  - L702 with the bank lending nothing more the door's halving holds the pair, not one stall the gate refused: none is built
-  - L719 BOTH SIDES: with workers enough that one stall passes on its own, the ban's slice of one is built
-  - L722 the order is put to Game.consider()
-- **L729 5b. the order that closes the gap is asked on its own: the pair passes where one store fails (REV-ASH3)**
-  - L736 fixture: a young town short of shops, its households' forecast read
-  - L744 fixture: the stall's nameplate is under the gap, and two close it
-  - L762 fixture: one stall fails the gate and the pair that closes the gap passes
-  - L773 the search finds the closing pair: for every order the largest count the gate passes, each count asked
-  - L775 ...an order of the pair is the pair, where halving from one store found none
-  - L779 the planner orders the format it could staff only as the order that closes the gap, at least that many
-  - L789 with a worker fewer the pair fails too, and the planner holds the stall
-  - L796 the planner's order carries its closing count, and no count under it the gate passes
-  - L807 a sector with no closing count asked of the same stall counts every order as each count asked says
+- **L101 6. the money audit is exact to the cent**
+  - L102 every month every city here played closed its audit to the cent
+- **L128 1. the buyback and the holdings dial show the commercial bank's loss and its capital after**
+  - L142 fixture: three lines sold and settled, the bank holding a part of each
+  - L146 the paper worth less than the bank carries it
+  - L147 the paper worth more than the bank carries it
+  - L154 no move: the dial at nothing and nothing held, the plan is empty and the getters say nothing of the bank
+  - L158 it buys, at the rates as they stand
+  - L168 fixture: the policy rate put up until the dial buys paper from the bank at a loss to it
+  - L170 it buys the bank's paper worth less than the bank carries it
+  - L174 it sells back at a pace, the bank taking the paper
+  - L213 fixture:
+  - L240 fixture:
+- **L306 2. a sector waiting on licences makes the school that grants them wanted**
+  - L318 fixture: the town holds no engineer, and the office the sector would open is refused for want of them
+  - L321 fixture: no post asks for an engineer, standing or on site, so the school was wanted for nothing before ASH3
+  - L324 the sector's wait is the office's bar: half its licensed posts, the engineers it would need
+  - L326 fixture: more would enrol in the school than the wait, so the posts bind and not the students
+  - L329 the school's need the advice quotes IS the licence wait (it read 0 on main: no post stood, so no vacancy)
+  - L330 ...and it is what the school would see hired (CityNeeds.hires)
+  - L335 NEEDS YOU reads that need by its own rule: a row exactly when listsSchool() says so
+  - L342 one engineer short of the bar, the wait is that one engineer
+  - L343 ...and so is the school's need
+  - L346 the bar held, the sector waits on nothing
+  - L347 ...and the school's need from this source is 0, as it read before
+  - L348 ...and the office opens
+  - L355 fixture: the office stands with its engineers' posts, more than the licences held for them
+  - L361 a second office waits on the bar again, its first's licences spoken for
+  - L362 the school hires the larger of the standing vacancy and the wait, plus those leaving
+  - L363 ...not their sum: the practices on site are in both, and a vacancy already counted is not counted twice
+  - L371 the held answer is warm: the vacancies were read once, and again at the same figures they are the same
+  - L381 fixture: the licences written fill posts of the standing office, so a vacancy held from before is stale
+  - L383 after the licences are written, the held school's need is the bare reading, to the bit
+  - L385 ...and the held wait is the bare wait, to the bit (the written engineers are at work, not spare)
+  - L387 ...the held vacancies were read afresh: the licences are in the stamp they were read at
+- **L394 3. a year in deficit by what the city built still nets a maturity against its operating surplus**
+  - L400 fixture: the town, taxed at the most the model lets it, runs an operating surplus over its year
+  - L403 fixture: it sells a 3-month note of a part of that surplus
+  - L410 fixture: it builds roads costing more than its year's surplus
+  - L413 fixture: the note falls due next month
+  - L423 fixture: the budget's year is a deficit
+  - L424 ...by what the city built: its operating year is a surplus
+  - L425 the operating year is the budget's with the year's capital spending added back
+  - L426 the rollover reads the operating year
+  - L427 it nets the operating surplus not used yet, capped by the cash and what falls due
+  - L429 ...which nets part of the note, or all of it
+  - L430 ...where the budget's year would have netted nothing (the reading before ASH3)
+  - L433 the press nets what the plan said
+  - L438 the operating year comes back from a save (the capital months are saved)
+- **L450 4a. every format is weighed on one shortage, and ordered with the headroom to spare**
+  - L452 a forecast the shops can hand over with less than the headroom to spare is short
+  - L454 ...and so is one they can hand over exactly (the reading before ASH3 waited for the headroom short)
+  - L456 ...but not one they can hand over with the headroom to spare
+  - L457 ...nor no forecast
+  - L496 fixture: the town has months when the Small Grocery Store's forecast is short and the Convenience Store's is not
+  - L498 fixture: ...in some of them the city could staff a Convenience Store
+  - L499 in every such month a shop is ordered
+  - L500 the Convenience Store is weighed on the town's shortage: it is ordered in a month its own shorter wait reads none
+  - L502 the planner reads the shops ahead exactly in the months no format's forecast is short
+  - L504 the headroom is kept: shops are ordered in months the shops would hand over within TARGET_HEADROOM of every
+- **L509 4b. a short shelf under a rising floor prices its shortage**
+  - L528 a short shelf under a floor its costs lift rises above the floor at its first reprice
+  - L530 ...and stays above it every month it is short
+  - L532 BOTH SIDES: a shelf with nothing short under its floor catches up FLOOR_CATCH_UP of the gap, as before
+- **L541 5. a default-founded town is fed from a shelf within FOUNDED_FED_BOUND months**
+  - L568 fixture: the founding's town goes hungry for want of a shelf
+  - L569 the gate passes the shop the town goes without while its job is less than its nameplate and the spare workers
+  - L571 the town is fed from a shelf within FOUNDED_FED_BOUND months of its founding
+  - L578 a town not short reads the share of the posts
+  - L585 fixture: a young town short of shops
+  - L588 a share of the posts whose nameplate just closes the gap does all of the job
+  - L589 ...half of it, half the job
+  - L590 ...and a fill past it no more than all of it
+  - L592 an order whose nameplate is no more than the gap's... (here a count past it) reads its job as its nameplate
+  - L679 fixture: the stall is gated the same, one failing and the pair passing
+  - L685 fixture: ground for the pair
+  - L699 under a borrowing ban the slice its till pays for is one stall, the gate's refusal: none is built
+  - L709 with the bank lending nothing more the door's halving holds the pair, not one stall the gate refused: none is built
+  - L726 BOTH SIDES: with workers enough that one stall passes on its own, the ban's slice of one is built
+  - L729 the order is put to Game.consider()
+- **L775 5c. a bond's window under the closing count: every count built passes every gate, each asked (REV-ASH3's third look)**
+  - L798 fixture: ground for the window's order
+  - L817 fixture: the money window - 1 to 4 and 11 to 12 fail their interest and 5 to 10 pass, each count asked
+  - L819 fixture: the order's staffing gate passes 1 to 4 and its closing count of 12, not 5 to 11
+  - L821 put to Game.consider(), none is built: 5 to 10 carry their interest and fail the staffing gate, 1 to 4 the reverse
+  - L841 fixture: the till pays for half the window's top at the door, and not its top
+  - L842 the door's halving holds the window's
+  - L855 BOTH SIDES: with the staffing gate passing to the window's top and a till for the order, the window's top is built
+  - L858 the window's order is put to Game.consider()
+- **L867 5b. the order that closes the gap is asked on its own: the pair passes where one store fails (REV-ASH3)**
+  - L874 fixture: a young town short of shops, its households' forecast read
+  - L882 fixture: the stall's nameplate is under the gap, and two close it
+  - L900 fixture: one stall fails the gate and the pair that closes the gap passes
+  - L911 the search finds the closing pair: for every order the largest count the gate passes, each count asked
+  - L913 ...an order of the pair is the pair, where halving from one store found none
+  - L917 the planner orders the format it could staff only as the order that closes the gap, at least that many
+  - L927 with a worker fewer the pair fails too, and the planner holds the stall
+  - L934 the planner's order carries its closing count, and no count under it the gate passes
+  - L946 a sector with no closing count asked of the same stall counts every order as each count asked says
 
 ## AskProceedsCheck.java - 39 labelled assertions
 
