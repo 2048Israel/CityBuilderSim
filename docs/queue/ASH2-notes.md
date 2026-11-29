@@ -109,7 +109,11 @@ food half off m205-213.
 - Restated to the smoothed rule (check reality: every real rule smooths): `CurrencyRegimeCheck` section 7 (the
   mix, the inflation aim, Lean and Float: the month's dial is `ruledDial()` read before it, and the mix counts
   the gap once), `CurrencyCheck`'s 45% city (the year put on the core's ring too, the shadow at the rule's rate,
-  so the dial still passes the old stop).
+  so the dial still passes the old stop), `CurveCheck`'s autopilot press (the year set on the core's ring too;
+  the dial is the rule's month, and the market's gap is the floor over the rule's rate, not over the dial),
+  `CentralBankCheck` section 7 (the hand-over's first month is `ruledDial()`, from the player's 20% toward the
+  rule's 15%) and section 21 (the very loose twin's tally reads the rate the rule's shadow closes on against
+  Standard's; the dial is tallied apart as the rule's month, every month to the bit).
 
 ## Held figures (AP5-AP8)
 

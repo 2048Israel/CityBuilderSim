@@ -2,7 +2,7 @@
 
 Generated 2026-11-28 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**267 harness files, 31,144 labelled assertions.** AllChecks runs 267 of them.
+**267 harness files, 31,146 labelled assertions.** AllChecks runs 267 of them.
 
 ## Which harnesses read which class
 
@@ -5161,7 +5161,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L361 ...and made cement, into its silo or straight abroad (the export-bound share leaves from the line)
   - L365 the month's money audit closes
 
-## CentralBankCheck.java - 387 labelled assertions
+## CentralBankCheck.java - 389 labelled assertions
 
 > Proves the central bank's books: that money is made and destroyed on them
 > and nowhere else, every price 0.7.0 hangs off the policy rate, and its two
@@ -5312,283 +5312,285 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L858 ...every dollar paid down to a till is on a statement
   - L861 ...and every sector's statement reconciles to its cash
 - **L863 7. the autopilot**
-  - L882 fixture: there is a year of prices to read
-  - L883 fixture: the year reads the rise it was given
-  - L886 fixture: the rule wants something else
-  - L888 with the rule's hand on it, the month opens with the dial where the rule says
-  - L891 the player's hand takes it back
-  - L893 ...and the rule leaves it where the player put it
-  - L902 the toggle survives a save
-  - L909 ...off, too
-  - L910 ...and a dial at 0% reloads at 0%, not the 3% default
-- **L914 9. the save**
-  - L922 fixture: advances and arrears to carry
-  - L933 the central bank's whole balance sheet reloads exactly
-  - L934 ...M0
-  - L935 ...what the treasury owes it
-  - L937 ...the ceiling
-  - L938 ...and the arrears, line by line
-  - L940 ...and M2
-  - L942 ...and a year of M0 behind it
-- **L945 8. a currency reform**
-  - L953 fixture: the reform happened
-  - L954 M0 is a hundredth
-  - L955 ...the treasury's advances
-  - L956 ...the bank's at the window
-  - L957 ...the loss carried
-  - L958 ...printed since founding
-  - L959 ...the ceiling
-  - L960 ...and the arrears
-  - L961 but the policy rate is the policy rate
-  - L962 ...the advances against the ceiling are where they were
-  - L964 ...and M0 against M2
-  - L967 ...and the first month in the new money closes
-- **L969 10. an old save**
-  - L975 fixture: the city carries a note
-  - L981 fixture: the save carried
-  - L990 it loads
-  - L992 with an empty central bank: nothing made
-  - L993 ...nothing advanced
-  - L994 ...nothing printed
-  - L995 ...nothing owed in arrears
-  - L996 ...and the player's hand on the dial
-  - L999 and it runs, closing the audit and the M0 identity every month
-  - L1003 ...and runs its note off
-  - L1006 a new game after a load founds a fresh central bank
-  - L1008 ...with nothing owed
-- **L1040 11. the holdings dial buys the bank's term paper with money it makes**
-  - L1069 fixture: the treasury sold a twenty-year bond
-  - L1080 fixture: ...and the bank holds all of it
-  - L1082 fixture: ...and the central bank none
-  - L1083 with nothing held, the long end is the table's premium over the note
-  - L1097 after one month the central bank holds QE_SPEED x 30% of it, at face
-  - L1099 ...which is what the paper says it holds
-  - L1100 it paid the market value at the curve
-  - L1101 ...and the bank was paid exactly that
-  - L1102 ...money it made: the audit's issue carries the price
-  - L1105 ...and M0 moved by exactly what it made less what it destroyed
-  - L1107 the bank's book fell by the face
-  - L1108 ...and its book on the bank's own sheet with it
-  - L1109 the bank booked its gain against what it carried the paper at
-  - L1111 ...and the central bank its own against face, into the month's profit
-  - L1114 compression(240) is the twenty-year premium times the share held over the share it is whole at
-  - L1117 the twenty-year rate sits exactly compression(240) under the table
-  - L1119 ...and the note carries none of it
-  - L1120 ...so the short end is where it was: the dial and the spreads
-- **L1125 12. the coupon on its share is the central bank's, destroyed, and remitted**
-  - L1130 the coupon on its share arrived at the central bank
-  - L1131 ...and was destroyed with the rest of what it took back
-  - L1135 the month's profit carries it
-  - L1137 ...owed back to the treasury once any loss is made good
-  - L1140 ...and remitted the month after
-- **L1143 13. the dial to nothing sells it back, and the curve returns to the table**
-  - L1145 fixture: the central bank holds some of the bond
-  - L1156 the dial to 0 sells it all back within the speed's months
-  - L1157 ...the paper agrees
-  - L1158 ...a step at a time, not in one month
-  - L1159 money retired equals what the bank paid
-  - L1160 ...and the curve returns to the table
-- **L1163 14. the holdings survive a save**
-  - L1167 fixture: holdings to carry
-  - L1173 fixture: the dial was moved, so the setting before it is not the dial
-  - L1183 the paper it holds
-  - L1184 ...the dial
-  - L1185 ...and the setting before it, which sets the pace
-  - L1187 ...so the reloaded city steps at the same pace
-  - L1189 ...what the paper says it holds
-  - L1191 ...and the long end of the curve
-- **L1194 15. a reform scales the holdings and not the dial**
-  - L1199 fixture: the reform happened
-  - L1200 the paper it holds is a hundredth
-  - L1201 ...on the paper too
-  - L1202 the dial does not move
-  - L1203 ...nor the compression it buys
-  - L1206 ...and the first month in the new money closes
-- **L1218 16. the ceiling is the player's dial, up to three years of revenue**
-  - L1236 a city opens at the default
-  - L1238 fixture: a year of revenue to set it on, nothing owed, nothing in arrears
-  - L1247 ...which is DEFAULT_ADVANCES_MONTHS of trailing revenue
-  - L1250 fixture: overdrawn by the whole ceiling, the treasury has no room
-  - L1252 ...so a purchase is refused
-  - L1255 set to twelve months, the ceiling doubles
-  - L1256 ...and the room is the six months it added
-  - L1257 ...so the same purchase is paid, overdrawing further
-  - L1263 a treasury that was at the old ceiling draws past it
-  - L1265 ...and is still inside the new one
-  - L1267 the dial stops at MAX_ADVANCES_CEILING
-  - L1270 ...and at nothing below
-  - L1279 the setting survives a save
-  - L1280 ...and so the ceiling
-  - L1284 fixture: the save carried the dial under its own key
-  - L1291 a save from before the dial reads the default: six months, the constant it was
-  - L1297 fixture: the reform happened
-  - L1298 a reform does not move the dial: months are not money
-  - L1299 ...while the ceiling, which is money, is a hundredth
-- **L1319 17. the dial takes the whole of the paper, and the compression is whole from half**
-  - L1322 the dial takes MAX_QE_SHARE
-  - L1323 ...which is all of the term paper, Jerus's 100%
-  - L1325 ...and no more
-  - L1327 ...as the load path restores it, unclamped at a half
-  - L1332 fixture: twenty-year paper carries the table's twenty-year premium
-  - L1335 at a quarter held, half the premium, as it always was
-  - L1342 ...so the long end over the note is flat at the whole book
-- **L1347 18. the floor is split by who holds the paper**
-  - L1361 fixture: the bank at the window - its cost of funds over the policy rate
-  - L1363 the central bank holding nothing, the floor is 0.7.14's, to the bit
-  - L1365 ...and so is the bank's own floor beside it
-  - L1369 fixture: it holds all the term paper
-  - L1370 ...which is three quarters of the city's paper, the note the bank's
-  - L1372 the floor is the policy rate on its share and the bank's on the rest
-  - L1374 ...and the bank's own floor has not moved
-  - L1375 the short end moves with it: the note sits on the split floor
-  - L1377 ...lower than it was with the bank holding everything
-  - L1379 what another dial would be quoted splits the same way
-  - L1390 in between, proportional: a quarter, a half and three quarters held
-  - L1401 the central bank holding all of it, the floor is the policy rate
-  - L1403 ...whatever the bank's money costs it
-  - L1405 ...even ten points dearer
-- **L1478 19. what the central bank holds of a maturing piece it takes again at issue, par for par**
-  - L1501 fixture: the treasury sold a five-year serial
-  - L1517 fixture: the households, the bank and the central bank each hold part of it
-  - L1523 fixture: the only term piece is the serial and actual inherited face was consolidated
-  - L1525 fixture: the bank bought its dial's share before actual own-paper consolidation
-  - L1545 fixture: a slice falls due next month and the central bank holds part of it
-  - L1547 the plan names its par in what falls due
-  - L1548 ...and, at its dial, rolls all of it
-  - L1549 ...so the market's issue is sized for the rest, less what is netted
-  - L1551 fixture: ...nothing netted, and the rest is issued
-  - L1557 the rollover sold one piece, a serial like the one falling due
-  - L1560 it holds exactly its maturing par of the new paper, from issue
-  - L1561 ...which is what its books say it rolled
-  - L1562 ...paid at the issue's price on each unit of face
-  - L1564 ...under par, as the market paid
-  - L1565 the bank's book of the new issue excludes its par: the bank, the households, the businesses and the world hold the market's face
-  - L1568 ...and the households took part of it
-  - L1569 ...for which they, the businesses, the world and the bank paid what the rollover raised, and no more
-  - L1572 ...which is what the bank's own book carries
-  - L1574 ...and the households' cells hold what the paper says they do
-  - L1576 the treasury repaid it its maturing par, as it always has
-  - L1577 so it holds what it held: the replacement in, the maturing par out
-  - L1582 fixture: the fresh roll records both its actual market sale and central-bank add-on
-  - L1590 fixture: native inherited retirement reduces the old serial's actual principal payment
-  - L1592 the early inherited retirement leaves the newly settled issue whole
-  - L1594 the old serial releases actual cash principal and actual noncash inherited face
-  - L1596 term face conserves the actual gross issue, cash principal and native inherited retirement
-  - L1601 a month on it buys its dial's share of what the roll capitalised less actual consolidated face, and not its par back
-  - L1603 ...which puts it at its dial of the term paper
-  - L1611 by hand, the plan still names its par
-  - L1615 fixture: by hand, the one term loan the player sold in the gap
-  - L1617 the player's issue the month its holding falls due carries its par on top
-  - L1619 ...at that issue's price on each unit of face
-  - L1629 by hand with nothing sold, there is nothing to add it on to
-  - L1630 ...and its holding runs off, repaid it
-  - L1631 ...off its book
-  - L1640 fixture: its dial under what it holds, by more than its par in the slice
-  - L1643 in its QT the plan rolls nothing of its own
-  - L1644 ...all of its par runs off
-  - L1645 ...and the market's issue is sized for all of what falls due, less what is netted
-  - L1648 it takes nothing at issue
-  - L1651 ...holds none of the new paper
-  - L1652 ...and what it held of the slice is repaid it
-  - L1663 fixture: over its dial by less than its par in the slice
-  - L1665 over its dial, it rolls its par less how far over it is
-  - L1666 ...that much runs off
-  - L1667 ...and the market's issue is sized for the rest
-  - L1672 it holds that much of the new paper
-  - L1673 ...so what it held past its dial ran off, and the rest was rolled
-  - L1685 fixture: it holds all of the term paper
-  - L1689 the plan rolls all of what falls due as its own
-  - L1693 ...so there is nothing for the market to be sold
-  - L1696 the rollover issues it one serial like the one falling due
-  - L1699 ...its par exactly, all of it the central bank's
-  - L1700 ...none of it the bank's
-  - L1701 ...paid for at its quote's price on each unit of face
-  - L1703 ...under par, and settled: nobody owes for it
-  - L1705 so it holds what it held, the whole of the term paper
-  - L1706 ...all of it
-  - L1720 through a save: the new paper is there
-  - L1721 ...the central bank's par in it
-  - L1722 ...the households'
-  - L1723 ...its discount still to accrete
-  - L1724 ...the central bank's book
-  - L1725 ...what it has rolled at issue since founding
-  - L1727 ...and paid for it
-  - L1730 a month on, both hold the same
-  - L1731 ...and have made the same money
-  - L1740 fixture: a finite positive holding share can cause the at-dial rollover
-  - L1743 fixture: the at-dial rollover has no holding above its actual target
-  - L1848 fixture: the treasury sold a two-year term bond
-  - L1853 fixture: the central bank took the whole of the first bond, through its dial
-  - L1862 fixture: the treasury sold a new line of the same term with the first bond two months from its end
-  - L1869 fixture: the households and the bank each hold part of the line
-  - L1871 fixture: the first bond is in its last month, and the line is the benchmark the roll will reopen
-  - L1882 fixture: the benchmark line is a two-year line the households and the bank each hold part of
-  - L1884 fixture: the central bank holds the first bond, which falls due next month and is not the line
-  - L1893 fixture: the plan rolls the central bank's whole par, nets none of it and leaves the market nothing
-  - L1896 fixture: nothing is sold between the presses
-  - L1897 fixture: ...and the central bank's book is at its dial, so none of it runs off or is bought on
-  - L1911 fixture: the sale reopened the same line - no new piece - and has yet to settle
-  - L1915 fixture: the households and the bank each hold part of the line, and the central bank the first bond
-  - L1921 fixture: the plan rolls the central bank's whole par, nets none of it, and sells the market nothing more
-  - L1924 fixture: term paper was sold between the presses, and the central bank is at its dial
-- **L2001 20. last year's surplus pays the market's part first, then the central bank's par**
-  - L2041 fixture: the town ran a surplus over its last year to size the serial from
-  - L2045 fixture: the treasury sold a small two-year serial
-  - L2055 fixture: the serial's first slice falls due next month
-  - L2063 fixture: the central bank at its dial holds part of the slice
-  - L2065 fixture: last year's surplus, unused, is more than all of the slice
-  - L2075 S nets all of what falls due
-  - L2076 ...the market's part first, then all of the central bank's par
-  - L2077 ...so it rolls nothing at issue
-  - L2078 ...and nothing is sold to the market
-  - L2081 no add-on is issued
-  - L2082 ...nor any other paper
-  - L2083 its maturing par is paid off, repaid it at the maturity
-  - L2084 ...and off its book
-  - L2085 the one ledger carries what was netted, once
-  - L2086 ...and the serial is down by the slice
-  - L2095 with less, S is what the treasury can net
-  - L2096 ...the market's part netted first, then what is left of S off the central bank's par
-  - L2098 ...and it rolls the remainder
-  - L2099 ...with nothing sold to the market
-  - L2102 the add-on is the remainder
-  - L2104 ...issued it alone, one serial like the one falling due
-  - L2106 ...its face the remainder
-  - L2107 ...all of it the central bank's but what the step then sold on to the bank
-  - L2109 ...at its quote's price on each unit of face
-  - L2111 its whole maturing par is repaid it
-  - L2115 with the market's part paid down, the remainder left it over its dial, and the step sold to the bank
-  - L2117 ...back to its dial's share of the term paper
-  - L2119 ...its book what it held, less the part of its par the surplus paid, less what it sold
-  - L2121 the one ledger carries S, once
-  - L2132 through a save: the paper issued it alone is there
-  - L2133 ...its par the central bank's
-  - L2134 ...the central bank's book
-  - L2135 ...what it has rolled at issue since founding
-  - L2137 ...and the ledger: what the year's surplus has paid
-  - L2141 a month on, both hold the same
-  - L2142 ...and have made the same money
-- **L2264 21. how strict: Standard is the old rule to the bit, loose minds low inflation as Standard does, and neither end spirals**
-  - L2307 ...and a new city's is Standard: its rule, advice, neutral rate and holdingRate() are the old
-  - L2312 very strict aims STRICTEST_AIM under the target
-  - L2313 ...never under MIN_INFLATION_TARGET: at half that target it aims at the bottom
-  - L2334 a strict step on its aim sets the neutral real rate plus the aim
-  - L2335 a loose step holds the neutral rate from the target to the top of its band
-  - L2336 ...and past the top answers only the excess, at its weight
-  - L2367 every step's weight is over one: past its band, inflation makes money dearer
-  - L2368 three points over the target, each step sets more than the one looser
-  - L2369 the words: Standard aims at the target
-  - L2371 ...very strict under it, at its aim:
-  - L2374 ...very loose acts only past its band, or under the target (0.7.81; under the band until then):
-  - L2386 fixture: the city is at its branch, on the rule, at Standard and the default target
-  - L2462 the Policy tab's preview at the step in force is the rule's own, to the bit
-  - L2494 fixture: each city of the set is at its branch, on the rule, at Standard and the default target
-  - L2501 STRICT_SHARE is over a half, so a set that holds the share holds the median too
-  - L2563 setting it is a decision on the central bank's record
-  - L2570 it survives a save
-  - L2573 fixture: the save carries it by name
-  - L2581 a save without it reads Standard
-  - L2583 ...as does a name this build does not know
+  - L889 fixture: there is a year of prices to read
+  - L890 fixture: the year reads the rise it was given
+  - L891 fixture: ...and so does the rule's reading, the core's (ruleInflation())
+  - L894 fixture: the rule wants something else
+  - L898 with the rule's hand on it, the month opens with the dial where the rule's month says (ruledDial(), read before it)
+  - L900 ...moved from the player's 20% toward the rule's rate, and not past it
+  - L903 the player's hand takes it back
+  - L905 ...and the rule leaves it where the player put it
+  - L914 the toggle survives a save
+  - L921 ...off, too
+  - L922 ...and a dial at 0% reloads at 0%, not the 3% default
+- **L926 9. the save**
+  - L934 fixture: advances and arrears to carry
+  - L945 the central bank's whole balance sheet reloads exactly
+  - L946 ...M0
+  - L947 ...what the treasury owes it
+  - L949 ...the ceiling
+  - L950 ...and the arrears, line by line
+  - L952 ...and M2
+  - L954 ...and a year of M0 behind it
+- **L957 8. a currency reform**
+  - L965 fixture: the reform happened
+  - L966 M0 is a hundredth
+  - L967 ...the treasury's advances
+  - L968 ...the bank's at the window
+  - L969 ...the loss carried
+  - L970 ...printed since founding
+  - L971 ...the ceiling
+  - L972 ...and the arrears
+  - L973 but the policy rate is the policy rate
+  - L974 ...the advances against the ceiling are where they were
+  - L976 ...and M0 against M2
+  - L979 ...and the first month in the new money closes
+- **L981 10. an old save**
+  - L987 fixture: the city carries a note
+  - L993 fixture: the save carried
+  - L1002 it loads
+  - L1004 with an empty central bank: nothing made
+  - L1005 ...nothing advanced
+  - L1006 ...nothing printed
+  - L1007 ...nothing owed in arrears
+  - L1008 ...and the player's hand on the dial
+  - L1011 and it runs, closing the audit and the M0 identity every month
+  - L1015 ...and runs its note off
+  - L1018 a new game after a load founds a fresh central bank
+  - L1020 ...with nothing owed
+- **L1052 11. the holdings dial buys the bank's term paper with money it makes**
+  - L1081 fixture: the treasury sold a twenty-year bond
+  - L1092 fixture: ...and the bank holds all of it
+  - L1094 fixture: ...and the central bank none
+  - L1095 with nothing held, the long end is the table's premium over the note
+  - L1109 after one month the central bank holds QE_SPEED x 30% of it, at face
+  - L1111 ...which is what the paper says it holds
+  - L1112 it paid the market value at the curve
+  - L1113 ...and the bank was paid exactly that
+  - L1114 ...money it made: the audit's issue carries the price
+  - L1117 ...and M0 moved by exactly what it made less what it destroyed
+  - L1119 the bank's book fell by the face
+  - L1120 ...and its book on the bank's own sheet with it
+  - L1121 the bank booked its gain against what it carried the paper at
+  - L1123 ...and the central bank its own against face, into the month's profit
+  - L1126 compression(240) is the twenty-year premium times the share held over the share it is whole at
+  - L1129 the twenty-year rate sits exactly compression(240) under the table
+  - L1131 ...and the note carries none of it
+  - L1132 ...so the short end is where it was: the dial and the spreads
+- **L1137 12. the coupon on its share is the central bank's, destroyed, and remitted**
+  - L1142 the coupon on its share arrived at the central bank
+  - L1143 ...and was destroyed with the rest of what it took back
+  - L1147 the month's profit carries it
+  - L1149 ...owed back to the treasury once any loss is made good
+  - L1152 ...and remitted the month after
+- **L1155 13. the dial to nothing sells it back, and the curve returns to the table**
+  - L1157 fixture: the central bank holds some of the bond
+  - L1168 the dial to 0 sells it all back within the speed's months
+  - L1169 ...the paper agrees
+  - L1170 ...a step at a time, not in one month
+  - L1171 money retired equals what the bank paid
+  - L1172 ...and the curve returns to the table
+- **L1175 14. the holdings survive a save**
+  - L1179 fixture: holdings to carry
+  - L1185 fixture: the dial was moved, so the setting before it is not the dial
+  - L1195 the paper it holds
+  - L1196 ...the dial
+  - L1197 ...and the setting before it, which sets the pace
+  - L1199 ...so the reloaded city steps at the same pace
+  - L1201 ...what the paper says it holds
+  - L1203 ...and the long end of the curve
+- **L1206 15. a reform scales the holdings and not the dial**
+  - L1211 fixture: the reform happened
+  - L1212 the paper it holds is a hundredth
+  - L1213 ...on the paper too
+  - L1214 the dial does not move
+  - L1215 ...nor the compression it buys
+  - L1218 ...and the first month in the new money closes
+- **L1230 16. the ceiling is the player's dial, up to three years of revenue**
+  - L1248 a city opens at the default
+  - L1250 fixture: a year of revenue to set it on, nothing owed, nothing in arrears
+  - L1259 ...which is DEFAULT_ADVANCES_MONTHS of trailing revenue
+  - L1262 fixture: overdrawn by the whole ceiling, the treasury has no room
+  - L1264 ...so a purchase is refused
+  - L1267 set to twelve months, the ceiling doubles
+  - L1268 ...and the room is the six months it added
+  - L1269 ...so the same purchase is paid, overdrawing further
+  - L1275 a treasury that was at the old ceiling draws past it
+  - L1277 ...and is still inside the new one
+  - L1279 the dial stops at MAX_ADVANCES_CEILING
+  - L1282 ...and at nothing below
+  - L1291 the setting survives a save
+  - L1292 ...and so the ceiling
+  - L1296 fixture: the save carried the dial under its own key
+  - L1303 a save from before the dial reads the default: six months, the constant it was
+  - L1309 fixture: the reform happened
+  - L1310 a reform does not move the dial: months are not money
+  - L1311 ...while the ceiling, which is money, is a hundredth
+- **L1331 17. the dial takes the whole of the paper, and the compression is whole from half**
+  - L1334 the dial takes MAX_QE_SHARE
+  - L1335 ...which is all of the term paper, Jerus's 100%
+  - L1337 ...and no more
+  - L1339 ...as the load path restores it, unclamped at a half
+  - L1344 fixture: twenty-year paper carries the table's twenty-year premium
+  - L1347 at a quarter held, half the premium, as it always was
+  - L1354 ...so the long end over the note is flat at the whole book
+- **L1359 18. the floor is split by who holds the paper**
+  - L1373 fixture: the bank at the window - its cost of funds over the policy rate
+  - L1375 the central bank holding nothing, the floor is 0.7.14's, to the bit
+  - L1377 ...and so is the bank's own floor beside it
+  - L1381 fixture: it holds all the term paper
+  - L1382 ...which is three quarters of the city's paper, the note the bank's
+  - L1384 the floor is the policy rate on its share and the bank's on the rest
+  - L1386 ...and the bank's own floor has not moved
+  - L1387 the short end moves with it: the note sits on the split floor
+  - L1389 ...lower than it was with the bank holding everything
+  - L1391 what another dial would be quoted splits the same way
+  - L1402 in between, proportional: a quarter, a half and three quarters held
+  - L1413 the central bank holding all of it, the floor is the policy rate
+  - L1415 ...whatever the bank's money costs it
+  - L1417 ...even ten points dearer
+- **L1490 19. what the central bank holds of a maturing piece it takes again at issue, par for par**
+  - L1513 fixture: the treasury sold a five-year serial
+  - L1529 fixture: the households, the bank and the central bank each hold part of it
+  - L1535 fixture: the only term piece is the serial and actual inherited face was consolidated
+  - L1537 fixture: the bank bought its dial's share before actual own-paper consolidation
+  - L1557 fixture: a slice falls due next month and the central bank holds part of it
+  - L1559 the plan names its par in what falls due
+  - L1560 ...and, at its dial, rolls all of it
+  - L1561 ...so the market's issue is sized for the rest, less what is netted
+  - L1563 fixture: ...nothing netted, and the rest is issued
+  - L1569 the rollover sold one piece, a serial like the one falling due
+  - L1572 it holds exactly its maturing par of the new paper, from issue
+  - L1573 ...which is what its books say it rolled
+  - L1574 ...paid at the issue's price on each unit of face
+  - L1576 ...under par, as the market paid
+  - L1577 the bank's book of the new issue excludes its par: the bank, the households, the businesses and the world hold the market's face
+  - L1580 ...and the households took part of it
+  - L1581 ...for which they, the businesses, the world and the bank paid what the rollover raised, and no more
+  - L1584 ...which is what the bank's own book carries
+  - L1586 ...and the households' cells hold what the paper says they do
+  - L1588 the treasury repaid it its maturing par, as it always has
+  - L1589 so it holds what it held: the replacement in, the maturing par out
+  - L1594 fixture: the fresh roll records both its actual market sale and central-bank add-on
+  - L1602 fixture: native inherited retirement reduces the old serial's actual principal payment
+  - L1604 the early inherited retirement leaves the newly settled issue whole
+  - L1606 the old serial releases actual cash principal and actual noncash inherited face
+  - L1608 term face conserves the actual gross issue, cash principal and native inherited retirement
+  - L1613 a month on it buys its dial's share of what the roll capitalised less actual consolidated face, and not its par back
+  - L1615 ...which puts it at its dial of the term paper
+  - L1623 by hand, the plan still names its par
+  - L1627 fixture: by hand, the one term loan the player sold in the gap
+  - L1629 the player's issue the month its holding falls due carries its par on top
+  - L1631 ...at that issue's price on each unit of face
+  - L1641 by hand with nothing sold, there is nothing to add it on to
+  - L1642 ...and its holding runs off, repaid it
+  - L1643 ...off its book
+  - L1652 fixture: its dial under what it holds, by more than its par in the slice
+  - L1655 in its QT the plan rolls nothing of its own
+  - L1656 ...all of its par runs off
+  - L1657 ...and the market's issue is sized for all of what falls due, less what is netted
+  - L1660 it takes nothing at issue
+  - L1663 ...holds none of the new paper
+  - L1664 ...and what it held of the slice is repaid it
+  - L1675 fixture: over its dial by less than its par in the slice
+  - L1677 over its dial, it rolls its par less how far over it is
+  - L1678 ...that much runs off
+  - L1679 ...and the market's issue is sized for the rest
+  - L1684 it holds that much of the new paper
+  - L1685 ...so what it held past its dial ran off, and the rest was rolled
+  - L1697 fixture: it holds all of the term paper
+  - L1701 the plan rolls all of what falls due as its own
+  - L1705 ...so there is nothing for the market to be sold
+  - L1708 the rollover issues it one serial like the one falling due
+  - L1711 ...its par exactly, all of it the central bank's
+  - L1712 ...none of it the bank's
+  - L1713 ...paid for at its quote's price on each unit of face
+  - L1715 ...under par, and settled: nobody owes for it
+  - L1717 so it holds what it held, the whole of the term paper
+  - L1718 ...all of it
+  - L1732 through a save: the new paper is there
+  - L1733 ...the central bank's par in it
+  - L1734 ...the households'
+  - L1735 ...its discount still to accrete
+  - L1736 ...the central bank's book
+  - L1737 ...what it has rolled at issue since founding
+  - L1739 ...and paid for it
+  - L1742 a month on, both hold the same
+  - L1743 ...and have made the same money
+  - L1752 fixture: a finite positive holding share can cause the at-dial rollover
+  - L1755 fixture: the at-dial rollover has no holding above its actual target
+  - L1860 fixture: the treasury sold a two-year term bond
+  - L1865 fixture: the central bank took the whole of the first bond, through its dial
+  - L1874 fixture: the treasury sold a new line of the same term with the first bond two months from its end
+  - L1881 fixture: the households and the bank each hold part of the line
+  - L1883 fixture: the first bond is in its last month, and the line is the benchmark the roll will reopen
+  - L1894 fixture: the benchmark line is a two-year line the households and the bank each hold part of
+  - L1896 fixture: the central bank holds the first bond, which falls due next month and is not the line
+  - L1905 fixture: the plan rolls the central bank's whole par, nets none of it and leaves the market nothing
+  - L1908 fixture: nothing is sold between the presses
+  - L1909 fixture: ...and the central bank's book is at its dial, so none of it runs off or is bought on
+  - L1923 fixture: the sale reopened the same line - no new piece - and has yet to settle
+  - L1927 fixture: the households and the bank each hold part of the line, and the central bank the first bond
+  - L1933 fixture: the plan rolls the central bank's whole par, nets none of it, and sells the market nothing more
+  - L1936 fixture: term paper was sold between the presses, and the central bank is at its dial
+- **L2013 20. last year's surplus pays the market's part first, then the central bank's par**
+  - L2053 fixture: the town ran a surplus over its last year to size the serial from
+  - L2057 fixture: the treasury sold a small two-year serial
+  - L2067 fixture: the serial's first slice falls due next month
+  - L2075 fixture: the central bank at its dial holds part of the slice
+  - L2077 fixture: last year's surplus, unused, is more than all of the slice
+  - L2087 S nets all of what falls due
+  - L2088 ...the market's part first, then all of the central bank's par
+  - L2089 ...so it rolls nothing at issue
+  - L2090 ...and nothing is sold to the market
+  - L2093 no add-on is issued
+  - L2094 ...nor any other paper
+  - L2095 its maturing par is paid off, repaid it at the maturity
+  - L2096 ...and off its book
+  - L2097 the one ledger carries what was netted, once
+  - L2098 ...and the serial is down by the slice
+  - L2107 with less, S is what the treasury can net
+  - L2108 ...the market's part netted first, then what is left of S off the central bank's par
+  - L2110 ...and it rolls the remainder
+  - L2111 ...with nothing sold to the market
+  - L2114 the add-on is the remainder
+  - L2116 ...issued it alone, one serial like the one falling due
+  - L2118 ...its face the remainder
+  - L2119 ...all of it the central bank's but what the step then sold on to the bank
+  - L2121 ...at its quote's price on each unit of face
+  - L2123 its whole maturing par is repaid it
+  - L2127 with the market's part paid down, the remainder left it over its dial, and the step sold to the bank
+  - L2129 ...back to its dial's share of the term paper
+  - L2131 ...its book what it held, less the part of its par the surplus paid, less what it sold
+  - L2133 the one ledger carries S, once
+  - L2144 through a save: the paper issued it alone is there
+  - L2145 ...its par the central bank's
+  - L2146 ...the central bank's book
+  - L2147 ...what it has rolled at issue since founding
+  - L2149 ...and the ledger: what the year's surplus has paid
+  - L2153 a month on, both hold the same
+  - L2154 ...and have made the same money
+- **L2280 21. how strict: Standard is the old rule to the bit, loose minds low inflation as Standard does, and neither end spirals**
+  - L2323 ...and a new city's is Standard: its rule, advice, neutral rate and holdingRate() are the old
+  - L2328 very strict aims STRICTEST_AIM under the target
+  - L2329 ...never under MIN_INFLATION_TARGET: at half that target it aims at the bottom
+  - L2350 a strict step on its aim sets the neutral real rate plus the aim
+  - L2351 a loose step holds the neutral rate from the target to the top of its band
+  - L2352 ...and past the top answers only the excess, at its weight
+  - L2383 every step's weight is over one: past its band, inflation makes money dearer
+  - L2384 three points over the target, each step sets more than the one looser
+  - L2385 the words: Standard aims at the target
+  - L2387 ...very strict under it, at its aim:
+  - L2390 ...very loose acts only past its band, or under the target (0.7.81; under the band until then):
+  - L2402 fixture: the city is at its branch, on the rule, at Standard and the default target
+  - L2480 the Policy tab's preview at the step in force is the rule's own, to the bit
+  - L2512 fixture: each city of the set is at its branch, on the rule, at Standard and the default target
+  - L2519 STRICT_SHARE is over a half, so a set that holds the share holds the median too
+  - L2584 setting it is a decision on the central bank's record
+  - L2591 it survives a save
+  - L2594 fixture: the save carries it by name
+  - L2602 a save without it reads Standard
+  - L2604 ...as does a name this build does not know
 
 ## CentralBankPaceCheck.java - 154 labelled assertions
 
