@@ -269,7 +269,45 @@ is short of capital for the whole order's mortgage.
 Every other line of the section passes. That is a fixture finding its condition in a played city, HT1-H's class, so it
 passes by name there (the known-reds row).
 
-## The ensemble (label ASH2, on 56110aaac: bba8e586b merged with main's 27da0c63a)
+## The ensemble on the merged head (label ASH2-2, on 74b19045a: main's 0.9.223 merged)
+
+80 of 80 runs on the gate box, scored here against `docs/ensemble/0.9.223.md` (ASH4's), its baseline committed as
+`docs/ensemble/ASH2.md` in place of the first run's. The runs waited behind the nightly; the local driver was stopped
+at the shell's two-hour limit while it waited, its box half played the runs and brought them home, and they were
+scored here (`ENS_PART=score`). **Batch verdict FAIL, hard 5 of 10, by one event of main's (WM1).** 15 of 25 criteria
+passed (one vacuous, one retired).
+
+- **M1**, months the money audit failed: 0 in every policy.
+- **F1**, runs with a LongPlaytest finding: 1 of 16 in every policy, one event counted five times. It is seed 3 at
+  month 130, in the founding, which all five policies play alike: "the window lent beyond eligible collateral after
+  haircuts", main's known red WM1 (`docs/queue/WM1.md`), the case ASH4's ensemble ASH4e met on the same seed. A
+  replay of AUTO2 seed 3 to month 132 on these classes matches the box's run in pop and fx in all 131 months. Month
+  130's peg breaks, the rate going from 1.00 to 2.68, and the window of $10,084.58 stands against the $9,668.70 of
+  collateral the break left; month 131's settle cuts the window to the cap, $9,264.78, exactly. Nothing was lent past
+  the cap when it was struck. ASH2's diff touches none of Bank, CentralBank, ForeignAccounts or the window's check in
+  LongPlaytest (its LongPlaytest change is the advice and the printout, on the core). Main's own seed 3 does not reach
+  it (0.9.223's F1 is 0 of 16).
+- **The two calls taken on the first run, design consequences** (the orchestrator, 2026-11-29):
+  - **AUTO2 A1**, inflation from month 240: a rule on the core lets the headline drift, as real central banks that
+    target core accept headline swings from food and energy. On this run: 3.08% [2.26% to 4.62%] against 2.86%, 7 of
+    16 seeds in the band; the median itself is now over the band's 3%. A burst runs longer: A2's longest spell over
+    10% is 26 months [16 to 39] against 12 [5 to 35]. The rule is tighter on average, its mean rate from month 240
+    5.77% against 4.93%, and at 0% in 0.49% of months against 21.76%.
+  - **HIGH T2**, the final population: the young city's dial is never at the floor, so the young city grows slower,
+    and the 15% dial costs no more against its twin. On this run: 69,888 against 75% of 94,412 (74.0%); HIGH over its
+    twin is 78.89%, against the baseline's own 74.33%.
+- **Two flips more, of the same two classes:**
+  - **SHOCK K2**, inflation in months 720-840: 3.09% [1.66% to 8.48%] against the ≤ 3.00% asked (2.91% on main); its
+    excess over its twin, 0.11%, passes. This is A1's class: the headline over 3% in the young city.
+  - **SHOCK T2**, the final population: 155,536 against 75% of 224,030 (69.4%). SHOCK over its twin is 95.91%
+    against the baseline's own 100.81%, so most of it is the smaller twin. This is HIGH T2's class.
+- **Back to PASS or VACUOUS:** ZERO_HOT H2 PASS to VACUOUS (-1.19%, no burst to stop), HIGH R2 FAIL to PASS (+0.68
+  points).
+- **Holding:** AUTO2 T2 6,742,782 against 7,492,648 (90%), ZERO_SLACK T2 84%, ZERO_HOT T2 103%; ZERO_SLACK S1 PASS.
+- **Bank failures** stay about double: AUTO2 102 against 55, ZERO_SLACK 91 against 45, SHOCK 79 against 43, HIGH 66
+  against 44, ZERO_HOT 26 against 19 (the next section).
+
+## The first run (label ASH2, on 56110aaac: bba8e586b merged with main's 27da0c63a)
 
 80 of 80 runs on the gate box, scored here against `docs/ensemble/0.9.222.md` (PW9-G's), its baseline committed as
 `docs/ensemble/ASH2.md`. **Batch verdict PASS**: the hard criteria 10 of 10 (M1, no month's money audit failed under
@@ -341,6 +379,9 @@ and +32 later.
   Over seed 4's failure windows: paper -80.6M, auction premiums -74.8M, operating income +14.5M. In the replays,
   households sold paper to the bank before 22 of the 24 falling-rate failures; the other two were the desk's shares
   marked down (seed 4, m292 and m296).
+- **On the merged head** (ASH2-2 against main 0.9.223's ASH4g, AUTO2), the same shape. Falling-rate failures are 66
+  of 102 against 24 of 55, and the rest 36 against 31. Before a failure, the treasury's debt jumped over 5% (the
+  auction's path) in 28 against 6, and household deposits rose over the year before in 73 against 22.
 - **Why ASH2 meets it more.** The smoothed rule comes down slowly. Paper first sold at a peak is priced far over face
   for months, and the deposit rate stays above the paper's yield the whole way down, so households keep selling to
   the bank. Under main the dial dropped at once, and its failures came on the way up.
