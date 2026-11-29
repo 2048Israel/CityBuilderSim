@@ -224,14 +224,40 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
 - **LongPlaytest and KeptCheck** are the dry run's, on the gate box. KeptCheck plays a 600-month city and timed out at
   1,740 s on the laptop with six builders running.
 - The pick is ALL (`HouseholdBalance` has 53 readers, and `AllChecks` changed), so a dry run is owed.
-- **The 80-run ensemble**, on the gate box against `docs/ensemble/0.9.225.md` (RES4's, main's newest), on the final
-  model (6f6bfdaa8, the merged head): 80 of 80 runs in 35.1 min, batch verdict PASS. Hard criteria 10 of 10: M1 is 0
-  in all five policies and F1 0 of 16 in all five (ZERO_HOT's baseline had 1 of 16, "the window lent beyond eligible
-  collateral after haircuts"). 24 of 25 criteria pass. AUTO2's A1 and A3, HIGH's R2 and SHOCK's T2 (all info) went
-  from FAIL to PASS, and ZERO_HOT's H2 from FAIL to VACUOUS (no burst to stop). The one FAIL, AUTO2's A2 (info: the
-  longest spell of yoy over 10%, 14 months [7 to 24] against 12 [7 to 33]), fails on the baseline too. Committed as
-  `docs/ensemble/ASH4-A.md`. The ensemble at e2843f5b1 was stopped on the orchestrator's order, before the short
-  look's mend.
+- **The 80-run ensemble, the one that stands (ASH4-A-2)**, on the gate box on 427263b27 (this batch with ASH2's final
+  model merged; main 0.9.226 adds only GameVersion over it), scored against `docs/ensemble/0.9.226.md` (ASH2's
+  baseline): 80 of 80 runs, **batch verdict FAIL, hard 9 of 10, by one event of main's (WM1)**. 23 of 26 criteria
+  pass (one retired). Committed as `docs/ensemble/ASH4-A.md`.
+  - **M1**, months the money audit failed: 0 in every policy.
+  - **F1**, runs with a LongPlaytest finding: 0 of 16 in four policies, and 1 of 16 in AUTO2: seed 4, from month 2366
+    of 2,400 (2366, 2367, 2368, 2370 and 2372), "the window lent beyond eligible collateral after haircuts", main's
+    known red WM1 (`docs/queue/WM1.md`, `known-reds.txt`). ZERO_HOT's 1 of 16 on the baseline is the same finding.
+    The months are a fast rise: the policy rate goes from 13.5% at m2364 to 23.0% at m2369 and 28.25% at m2373, two
+    points a month at its steepest, on inflation of 15%; the bank's capital ratio falls from 15.0% to 9.5%. No peg
+    breaks there (fx moves between 1.26 and 1.30). The reading is WM1's general case, as its brief states it: the
+    window is capped when a settle strikes it, and "any month whose reprice cuts the collateral below a window struck
+    before it meets it". A rate rise reprices the bank's city paper, window collateral at 0.95; the finding stops
+    after m2372, as the rise slows to a point a month and less. The box replay below is to show it in figures. This
+    batch's diff touches none of Bank, CentralBank, ForeignAccounts, DebtManager, YieldCurve or LongPlaytest. The
+    cap does move paper from the households to the bank (★7), so the bank holds more city paper, the collateral a
+    rate rise reprices. Main's seed 4 does not reach it (0.9.226's AUTO2 F1 is 0 of 16).
+  - **The replay.** The laptop replay of AUTO2 seed 4 (`-Densemble.extra`: the window, its cap and the city paper)
+    parts from the box's run at month 1266, by 1e-4 in fx: `Math`'s functions may differ by an ulp between the two
+    CPUs. By month 2366 it is another city (its rate falling, its window unused), so only the box can replay the
+    box's path. A box replay with the same columns waits for room on the box.
+  - **Changed verdicts against 0.9.226**: AUTO2 A3, SHOCK T2 and HIGH T2 (info) FAIL to PASS; AUTO2 F1 (hard) PASS
+    to FAIL, as above. AUTO2 A2 (the longest spell of yoy over 10%, 22 months [11 to 29] against 23 [12 to 37]) and
+    HIGH R2 (unemployment over the twin, 0.46 points against the line 0.50) fail on both. Bank failures, cumulative:
+    74 in AUTO2 against 102, and fewer in every policy (57 against 71, 18 against 24, 52 against 64, 49 against 57).
+- **The first ensemble (ASH4-A)**, on the gate box on 6f6bfdaa8 (before ASH2), against `docs/ensemble/0.9.225.md`:
+  80 of 80 runs in 35.1 min, batch verdict PASS, hard 10 of 10 (M1 0 and F1 0 of 16 in all five policies), 24 of 25
+  criteria. ASH2 moved the trace, so by contract 5 it no longer stands; its table is replaced by ASH4-A-2's. The
+  ensemble at e2843f5b1 was stopped on the orchestrator's order, before the short look's mend.
+- **The named harnesses on the ASH2-merged head** (427263b27): the 25 above and ASH2's RateRuleCheck, one at a time:
+  `batch-check.sh` exit 3, known reds only (HoldersCheck's four, FundCheck's one). IssueCapCheck 124 OK, with one
+  fixture restated on the merge: section 6 matches the reopened line's coupon to the 1e-12 `Game.issueLongBond`
+  matches a line at, since `LongTermBond` keeps the coupon a month at a time and 5.375% (the coupon on ASH2's town)
+  reads back an ulp off; 5.5%, the coupon before, reads back exactly.
 
 ## 5. For Jerus
 
@@ -246,6 +272,10 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
 - **A large issue where the others' room is short now sells less.** On ASH4's town the 30-year ask of four times the
   households' spare raises 10,267k of face where it raised 13,821k, because the bank's room cannot take the rest at the
   default ceiling.
+- **The ensemble on ASH2's head** stands on its hard criteria but one: an AUTO2 run meets main's WM1, the window
+  against collateral a fast rate rise repriced (section 4: WM1's general case, a box replay to show it in figures;
+  the orchestrator's call). Bank
+  failures fall in every policy (74 against 102 in AUTO2).
 
 ## 6. For the manual
 

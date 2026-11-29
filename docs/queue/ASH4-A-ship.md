@@ -11,4 +11,5 @@ longer take, the firms, the world and the bank bid for at the stop as before; wh
 falls short and raises less (10,267k against 13,821k there). A small issue reads as on main to the bit. Against
 reality: UCITS lets a fund hold at most 30% in one government issue, and households hold 1-4% of their financial
 assets in bonds. IssueCapCheck (seven sections); AuctionCheck, HoldersCheck and BondCheck restated to the cap. The
-80-run ensemble against 0.9.225's: PASS, hard criteria 10 of 10, M1 0 and F1 0 of 16 in all five policies.
+80-run ensemble against 0.9.226's (ASH2's): M1 0 in all five policies; F1 0 of 16 bar AUTO2's 1, seed 4 from month
+2366, main's WM1 ("the window lent beyond eligible collateral after haircuts"); bank failures fall in every policy.
