@@ -392,6 +392,32 @@ ASH4's dry-run mends (ebca8552c) changed three of the same harnesses. Each confl
 - **CarCheck:** red only on its gate.txt lines (known).
 - **KeptCheck:** stopped by my local 1500 s limit with no FAIL. The box judges it.
 
+## The ensemble on the new main (label ASH3-2, on 70e49f354: the merge with ASH4's 0.9.223)
+
+ASH4 shipped first, so this batch reran its ensemble on the new main (`docs/contract.md` 3). It ran on the gate box
+at 70e49f354, 80 of 80 runs: 24 before it yielded to ASH2's dry run, then 56 in 14.3 min. It was scored here against
+`docs/ensemble/0.9.223.md` (ASH4's). Its baseline replaces the first run's as `docs/ensemble/ASH3.md`.
+
+**Batch verdict FAIL, hard 9 of 10.** 23 of 26 criteria pass (one retired, not counted).
+- **M1** is 0 months of failed money audit in every policy.
+- **F1** is 0 of 16 in four policies, and 1 of 16 in ZERO_HOT: seed 15, month 82, "the window lent beyond eligible
+  collateral after haircuts". It is the only verdict that changed: no info verdict moved against ASH4's baseline.
+- **The trace.** A scratch probe printed every settle and the audit's two figures. It replayed ZERO_HOT seed 15 to
+  month 83 here and matched the box's CSV (fx 1.68094538 and 4175.48773 at m82):
+  - Month 82's last settle struck the window at $4,921.28 under a cap of $5,433.12, on the peg.
+  - The peg then broke (PEG to FLOAT, the rate 1.00 to 1.68), and the audit read the repriced collateral, $4,182.95.
+    Nothing was lent past the cap.
+  - Month 83's first settle cut the window to the new cap, $3,478.27, without deferral.
+  - This is WM1's path (`docs/queue/WM1.md`; ASH4e's AUTO2 seed 3, m148), and its LongPlaytest row in
+    `docs/notes/known-reds.txt` names it.
+  - ASH3's diff touches no window, settle, peg, curve or audit code. Its Bank change moves the cards' gain and weight
+    arithmetic into methods with the same formulas (paperSaleGain, cityPaperWeight, ratioAfterPaperSale).
+  - Under gate rule 3 it can pass by name, owned by WM1, as ASH4e's did. Whether it passes is the orchestrator's call.
+- **Growth.** All 16 AUTO2 seeds reach 40,000 people, at m535 [492 to 716] against m590 [477 to 642]. Final
+  populations pass T2: AUTO2 7.88M against 7.49M, ZERO_SLACK 5.63M against 5.57M, ZERO_HOT 15,498 against 16,042,
+  SHOCK 341k against 224k.
+- **Bank failures** (info): AUTO2 57 against 55, ZERO_SLACK 44 against 45, ZERO_HOT 21 against 19, HIGH 40 against 44.
+
 ## For the manual
 
 - The buyback card and the holdings card say what the commercial bank books on the paper it gives up and its capital

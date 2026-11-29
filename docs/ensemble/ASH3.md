@@ -1,77 +1,75 @@
 # Ensemble baseline: {next}
 
-The ensemble on the model of **{next}**: classes snapshot of commit b2d7f119c (2026-11-29T03:29Z), label ASH3, 80 of 80 runs.
+The ensemble on the model of **{next}**: classes snapshot of commit 70e49f354 (2026-11-29T09:19Z), label ASH3-2, 80 of 80 runs.
 Data files named for this snapshot — `-Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin`.
 Run on gatebox, openjdk version "21.0.13" 2026-10-20 LTS.
-Scored against `docs/ensemble/0.9.222.md` for T1, T2 and F1. 
+Scored against `docs/ensemble/0.9.223.md` for T1, T2 and F1. 
 | policy | id | class | measure | median [min to max] | threshold | verdict | baseline value | baseline verdict |
 |---|---|---|---|---|---|---|---|---|
-| AUTO2 | A1 | info | inflation m240-end, a year | 2.79% [2.44% to 3.29%] | median 2.00%±1.00%, ≥12/16 in band* | FAIL (10/16 in band) | 2.83% [1.86% to 3.59%] | PASS |
-| AUTO2 | info | info | inflation m240-600 (the young city), a year | 3.48% [2.07% to 4.53%] | - | info | - | - |
-| AUTO2 | info | info | the founding, m120-240: longest spell of yoy > 10.00%; of yoy < -10.00%, months | 10 [0 to 32]; 0 [0 to 1] | - | info | - | - |
-| AUTO2 | A2 | info | longest spell of yoy > 10.00% from m240, months | 14 [9 to 36] | < 12 in every seed* | FAIL | 13 [5 to 21] | FAIL |
-| AUTO2 | A3 | info | deflation spell from m240 (months); final/peak population | 0 [0 to 5]; 98.68% [94.66% to 100.00%] | < 12; all finish; ≥ 50.00%* | PASS | 0 [0 to 11]; 97.82% [95.64% to 100.00%] | PASS |
-| AUTO2 | info | info | policy rate, mean from m240; share of months at 0% | 5.05% [4.34% to 5.68%]; 21.37% [17.59% to 25.93%] | - | info | - | - |
-| AUTO2 | info | info | mean yoy reading from m240 | 2.87% [2.51% to 3.37%] | - | info | - | - |
-| ZERO_SLACK | S1 | info | inflation m1800-2040 at 0% minus the AUTO2 twin's, a year | 2.71% [1.43% to 5.98%] | every seed ≤ the currency's extra fall + 1.00%* | PASS (16/16 seeds within) | 2.51% [1.09% to 5.50%] | PASS |
-| ZERO_SLACK | info | info | the currency's extra fall, a year (fx's growth over the twin's); each seed's margin (that fall + the tolerance - the excess) | 3.44% [2.00% to 7.46%]; 1.90% [1.31% to 2.48%] | - | info | - | - |
-| ZERO_SLACK | info | info | S1 as it was until RN1: median ≤ +1.00%, all ≤ +3.00%, no spell of yoy > 10.00% of 12 | 2.71% [1.43% to 5.98%]; longest spell 107 months | - | would fail | - | - |
-| ZERO_SLACK | info | info | the window's own inflation, a year; peak yoy; the twin's peak yoy; yoy over the twin's same month, at most | 4.48% [1.43% to 9.78%]; 18.28% [8.00% to 28.57%]; 9.05% [6.43% to 12.17%]; 11.62% [6.35% to 19.34%] | - | info | - | - |
-| ZERO_SLACK | info | info | unemployment in the window: the run's; the twin's (the spec's section 8: read S1 beside it) | 10.74% [7.20% to 12.15%]; 10.88% [8.84% to 11.86%] | - | info | - | - |
-| ZERO_SLACK | info | info | at m2040 against twin: fx; rent | 94.91% [48.24% to 300.23%]; 41.57% [-2.63% to 180.20%] | - | info | - | - |
-| ZERO_HOT | info | info | inflation m42-162 (1st half); m162-282 (2nd half); index over twin at m162, m282, m402 | 4.26% [0.54% to 6.89%]; 4.40% [1.60% to 13.46%]; 13.80% [-25.38% to 48.25%]; 41.06% [-36.22% to 226.63%]; 31.77% [-43.95% to 372.71%] | - | info | - | - |
-| ZERO_HOT | H1 | info | at 0%, minus the AUTO2 twin: m42-162 (1st half); m162-282 (2nd half); 2nd minus 1st | 1.32% [-3.00% to 4.10%]; 2.40% [-2.45% to 9.47%]; 1.36% [-3.05% to 8.18%] | ≥ +1.00%; ≥ +1.00%; < +1.00%* | RETIRED (Jerus, 2026-10-21, on CD1: "Keep D9 as decided: H1's premise is retired"; the numbers alone would fail) | 1.46% [-1.92% to 4.93%]; 2.02% [-3.22% to 7.50%]; -0.23% [-2.35% to 7.34%] | RETIRED |
-| ZERO_HOT | H2 | info | inflation m342-402 (autopilot back) minus the AUTO2 twin's | -1.37% [-4.75% to 3.93%] | median ≤ +1.00%, below the 2nd half's excess in ≥ 12* | VACUOUS (no burst to stop; the numbers alone would pass) | -0.10% [-3.70% to 2.92%] | FAIL |
-| ZERO_HOT | info | info | inflation m342-402: the run's; the twin's (H2 until EN1: the run's at most 4.00%) | 3.94% [0.68% to 12.08%]; 4.99% [1.57% to 8.61%] | - | info | - | - |
-| ZERO_HOT | info | info | unemployment at 0% minus twin (points) | -1.53% [-5.70% to 2.61%] | - | info | - | - |
-| ZERO_HOT | info | info | fx at m282 against twin (+ = weaker) | 40.35% [-45.73% to 349.70%] | - | info | - | - |
-| SHOCK | K1 | info | index over its twin, highest within 36 months | 17.69% [14.29% to 19.84%] | median ≥ 2.00%* | PASS | 17.58% [13.37% to 21.59%] | PASS |
-| SHOCK | K2 | info | inflation m720-840; minus the twin's, a year | 2.78% [0.29% to 5.51%]; 0.09% [-1.69% to 1.30%] | ≤ 3.00%; ≤ 1.00%* | PASS | 2.90% [0.91% to 5.06%]; 0.08% [-1.71% to 0.72%] | PASS |
-| SHOCK | info | info | at the step's peak against twin: shelf; rent; fx | 26.68% [17.26% to 29.05%]; 1.58% [0.83% to 28.47%]; -25.09% [-34.54% to -12.64%] | - | info | - | - |
+| AUTO2 | A1 | info | inflation m240-end, a year | 2.91% [2.31% to 3.36%] | median 2.00%±1.00%, ≥12/16 in band* | PASS (12/16 in band) | 2.86% [2.29% to 3.47%] | PASS |
+| AUTO2 | info | info | inflation m240-600 (the young city), a year | 2.97% [1.72% to 5.20%] | - | info | - | - |
+| AUTO2 | info | info | the founding, m120-240: longest spell of yoy > 10.00%; of yoy < -10.00%, months | 10 [0 to 15]; 0 [0 to 7] | - | info | - | - |
+| AUTO2 | A2 | info | longest spell of yoy > 10.00% from m240, months | 13 [10 to 24] | < 12 in every seed* | FAIL | 12 [5 to 35] | FAIL |
+| AUTO2 | A3 | info | deflation spell from m240 (months); final/peak population | 0 [0 to 4]; 99.92% [91.56% to 100.00%] | < 12; all finish; ≥ 50.00%* | PASS | 0 [0 to 9]; 98.33% [93.51% to 100.00%] | PASS |
+| AUTO2 | info | info | policy rate, mean from m240; share of months at 0% | 5.05% [4.12% to 5.87%]; 20.90% [16.99% to 25.51%] | - | info | - | - |
+| AUTO2 | info | info | mean yoy reading from m240 | 2.98% [2.36% to 3.45%] | - | info | - | - |
+| ZERO_SLACK | S1 | info | inflation m1800-2040 at 0% minus the AUTO2 twin's, a year | 2.23% [1.29% to 5.37%] | every seed ≤ the currency's extra fall + 1.00%* | PASS (16/16 seeds within) | 2.71% [1.17% to 6.09%] | PASS |
+| ZERO_SLACK | info | info | the currency's extra fall, a year (fx's growth over the twin's); each seed's margin (that fall + the tolerance - the excess) | 3.03% [1.78% to 6.60%]; 1.96% [1.49% to 2.72%] | - | info | - | - |
+| ZERO_SLACK | info | info | S1 as it was until RN1: median ≤ +1.00%, all ≤ +3.00%, no spell of yoy > 10.00% of 12 | 2.23% [1.29% to 5.37%]; longest spell 99 months | - | would fail | - | - |
+| ZERO_SLACK | info | info | the window's own inflation, a year; peak yoy; the twin's peak yoy; yoy over the twin's same month, at most | 3.39% [1.71% to 8.94%]; 15.73% [10.82% to 26.32%]; 8.17% [6.79% to 13.03%]; 9.21% [6.03% to 18.19%] | - | info | - | - |
+| ZERO_SLACK | info | info | unemployment in the window: the run's; the twin's (the spec's section 8: read S1 beside it) | 10.34% [5.75% to 11.44%]; 10.56% [6.88% to 11.81%] | - | info | - | - |
+| ZERO_SLACK | info | info | at m2040 against twin: fx; rent | 81.02% [42.25% to 246.22%]; 34.10% [15.14% to 122.73%] | - | info | - | - |
+| ZERO_HOT | info | info | inflation m42-162 (1st half); m162-282 (2nd half); index over twin at m162, m282, m402 | 4.07% [0.52% to 10.69%]; 5.92% [0.45% to 11.96%]; 13.01% [-9.41% to 44.88%]; 69.92% [-18.46% to 151.87%]; 74.89% [-23.09% to 237.72%] | - | info | - | - |
+| ZERO_HOT | H1 | info | at 0%, minus the AUTO2 twin: m42-162 (1st half); m162-282 (2nd half); 2nd minus 1st | 1.30% [-1.03% to 3.88%]; 3.22% [-1.06% to 8.94%]; 0.91% [-3.68% to 10.97%] | ≥ +1.00%; ≥ +1.00%; < +1.00%* | RETIRED (Jerus, 2026-10-21, on CD1: "Keep D9 as decided: H1's premise is retired"; the numbers alone would pass) | 1.62% [-2.79% to 4.32%]; 2.53% [-0.71% to 9.31%]; -0.14% [-4.35% to 9.99%] | RETIRED |
+| ZERO_HOT | H2 | info | inflation m342-402 (autopilot back) minus the AUTO2 twin's | 0.71% [-5.45% to 3.36%] | median ≤ +1.00%, below the 2nd half's excess in ≥ 12* | PASS (13/16 below) | -0.62% [-5.93% to 6.19%] | PASS |
+| ZERO_HOT | info | info | inflation m342-402: the run's; the twin's (H2 until EN1: the run's at most 4.00%) | 4.39% [-0.14% to 10.83%]; 4.35% [1.08% to 9.49%] | - | info | - | - |
+| ZERO_HOT | info | info | unemployment at 0% minus twin (points) | -2.42% [-10.88% to 4.77%] | - | info | - | - |
+| ZERO_HOT | info | info | fx at m282 against twin (+ = weaker) | 85.64% [2.60% to 231.70%] | - | info | - | - |
+| SHOCK | K1 | info | index over its twin, highest within 36 months | 17.89% [15.95% to 19.86%] | median ≥ 2.00%* | PASS | 17.77% [13.10% to 21.26%] | PASS |
+| SHOCK | K2 | info | inflation m720-840; minus the twin's, a year | 2.62% [1.03% to 4.72%]; -0.20% [-1.14% to 0.42%] | ≤ 3.00%; ≤ 1.00%* | PASS | 2.91% [1.22% to 4.25%]; -0.04% [-1.28% to 1.92%] | PASS |
+| SHOCK | info | info | at the step's peak against twin: shelf; rent; fx | 27.35% [19.31% to 34.24%]; 1.76% [-0.05% to 5.21%]; -29.67% [-39.56% to -13.45%] | - | info | - | - |
 | SHOCK | info | info | world level at the shock against twin | 30.00% [30.00% to 30.00%] | - | info | - | - |
-| HIGH | R1 | info | inflation m600-720 at 15% minus twin | -2.53% [-5.58% to 0.34%] | median ≤ -0.50%* | PASS | -2.13% [-4.04% to -0.68%] | PASS |
-| HIGH | R2 | info | unemployment minus twin (points) | 0.65% [0.05% to 4.46%] | median ≥ +0.50%* | PASS | 0.41% [-0.64% to 3.82%] | FAIL |
-| HIGH | R3 | info | inflation m660-720 minus twin | -2.41% [-6.44% to 0.80%] | median ≤ 0, ≤ 2 seeds > +1 pt* | PASS (0 above +1 pt) | -2.22% [-4.16% to 1.44%] | PASS |
-| HIGH | info | info | deposit rate in the window | 0.94% [0.73% to 2.70%] | - | info | - | - |
-| HIGH | info | info | at m720 against twin: shelf; rent; fx | -27.39% [-46.29% to -0.73%]; -7.12% [-30.36% to 36.30%]; -42.11% [-59.48% to -21.37%] | - | info | - | - |
-| ALL | T1 | info | AUTO2 seeds reaching 40,000 people (month reached) | 16/16 (m586 [460 to 658]) | ≥ baseline 16 - 2* | PASS | 16/16 (m594 [484 to 660]) | PASS |
-| AUTO2 | T2 | info | final population | 7,260,428 [5,060,357 to 8,500,675] | ≥ 75.00% of baseline 7,771,988* | PASS | 7,771,988 [3,997,257 to 8,873,521] | PASS |
+| HIGH | R1 | info | inflation m600-720 at 15% minus twin | -2.28% [-3.55% to -0.20%] | median ≤ -0.50%* | PASS | -2.72% [-6.39% to 1.04%] | PASS |
+| HIGH | R2 | info | unemployment minus twin (points) | 0.30% [-0.19% to 2.10%] | median ≥ +0.50%* | FAIL | 0.45% [-0.95% to 5.43%] | FAIL |
+| HIGH | R3 | info | inflation m660-720 minus twin | -2.01% [-4.23% to -0.55%] | median ≤ 0, ≤ 2 seeds > +1 pt* | PASS (0 above +1 pt) | -2.58% [-7.06% to 1.60%] | PASS |
+| HIGH | info | info | deposit rate in the window | 1.22% [0.85% to 2.28%] | - | info | - | - |
+| HIGH | info | info | at m720 against twin: shelf; rent; fx | -20.62% [-39.56% to -7.32%]; 7.21% [-11.40% to 70.12%]; -40.80% [-52.03% to -24.18%] | - | info | - | - |
+| ALL | T1 | info | AUTO2 seeds reaching 40,000 people (month reached) | 16/16 (m535 [492 to 716]) | ≥ baseline 16 - 2* | PASS | 16/16 (m590 [477 to 642]) | PASS |
+| AUTO2 | T2 | info | final population | 7,881,476 [4,403,702 to 11,884,116] | ≥ 75.00% of baseline 7,492,648* | PASS | 7,492,648 [3,736,234 to 10,894,829] | PASS |
 | AUTO2 | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
 | AUTO2 | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
-| AUTO2 | info | info | central bank remittance / budget revenue over recorded months | 0.02% [0.00% to 0.79%] (16/16 runs observed) | - | info | 0.03% [0.00% to 0.14%] (16/16 runs observed); matching windows 16/16 | - |
-| AUTO2 | info | info | bank failures, cumulative at recorded end; runs with failures | 42 total; 14/16 runs with failures (16/16 runs observed) | - | info | 58 total; 14/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
-| ZERO_SLACK | T2 | info | final population | 5,365,240 [3,108,702 to 7,935,378] | ≥ 75.00% of baseline 4,912,754* | PASS | 4,912,754 [2,301,055 to 7,383,250] | PASS |
-| ZERO_SLACK | info | info | final population over the AUTO2 twin's, same month | 103.59% [96.14% to 147.78%] | - | info | - | - |
+| AUTO2 | info | info | central bank remittance / budget revenue over recorded months | 0.03% [0.01% to 0.21%] (16/16 runs observed) | - | info | 0.03% [0.00% to 0.69%] (16/16 runs observed); matching windows 16/16 | - |
+| AUTO2 | info | info | bank failures, cumulative at recorded end; runs with failures | 57 total; 16/16 runs with failures (16/16 runs observed) | - | info | 55 total; 16/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
+| ZERO_SLACK | T2 | info | final population | 5,629,273 [2,323,877 to 9,739,773] | ≥ 75.00% of baseline 5,572,368* | PASS | 5,572,368 [4,132,441 to 8,262,303] | PASS |
+| ZERO_SLACK | info | info | final population over the AUTO2 twin's, same month | 101.55% [92.60% to 112.11%] | - | info | - | - |
 | ZERO_SLACK | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
 | ZERO_SLACK | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
-| ZERO_SLACK | info | info | central bank remittance / budget revenue over recorded months | 0.05% [0.00% to 1.73%] (16/16 runs observed) | - | info | 0.08% [0.00% to 0.33%] (16/16 runs observed); matching windows 16/16 | - |
-| ZERO_SLACK | info | info | bank failures, cumulative at recorded end; runs with failures | 42 total; 14/16 runs with failures (16/16 runs observed) | - | info | 46 total; 14/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
-| ZERO_HOT | T2 | info | final population | 14,299 [7,152 to 19,603] | ≥ 75.00% of baseline 16,140* | PASS | 16,140 [8,343 to 28,077] | PASS |
-| ZERO_HOT | info | info | final population over the AUTO2 twin's, same month | 96.61% [40.81% to 304.76%] | - | info | - | - |
+| ZERO_SLACK | info | info | central bank remittance / budget revenue over recorded months | 0.10% [0.02% to 0.48%] (16/16 runs observed) | - | info | 0.07% [0.01% to 0.62%] (16/16 runs observed); matching windows 16/16 | - |
+| ZERO_SLACK | info | info | bank failures, cumulative at recorded end; runs with failures | 44 total; 16/16 runs with failures (16/16 runs observed) | - | info | 45 total; 16/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
+| ZERO_HOT | T2 | info | final population | 15,498 [9,520 to 21,463] | ≥ 75.00% of baseline 16,042* | PASS | 16,042 [8,257 to 22,185] | PASS |
+| ZERO_HOT | info | info | final population over the AUTO2 twin's, same month | 93.71% [53.91% to 394.70%] | - | info | - | - |
 | ZERO_HOT | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
-| ZERO_HOT | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
-| ZERO_HOT | info | info | central bank remittance / budget revenue over recorded months | 0.08% [0.00% to 4.41%] (16/16 runs observed) | - | info | 0.33% [0.00% to 1.87%] (16/16 runs observed); matching windows 16/16 | - |
-| ZERO_HOT | info | info | bank failures, cumulative at recorded end; runs with failures | 17 total; 10/16 runs with failures (16/16 runs observed) | - | info | 31 total; 14/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
-| SHOCK | T2 | info | final population | 172,659 [101,005 to 696,197] | ≥ 75.00% of baseline 159,928* | PASS | 159,928 [98,755 to 803,864] | PASS |
-| SHOCK | info | info | final population over the AUTO2 twin's, same month | 97.76% [86.44% to 148.30%] | - | info | - | - |
+| ZERO_HOT | F1 | hard | runs with a LongPlaytest finding | 1/16 ['the window lent beyond eligible collateral after haircuts'] | ≤ baseline 0 | FAIL | 0/16 [] | PASS |
+| ZERO_HOT | info | info | central bank remittance / budget revenue over recorded months | 0.15% [0.00% to 2.52%] (16/16 runs observed) | - | info | 0.24% [0.00% to 1.98%] (16/16 runs observed); matching windows 16/16 | - |
+| ZERO_HOT | info | info | bank failures, cumulative at recorded end; runs with failures | 21 total; 12/16 runs with failures (16/16 runs observed) | - | info | 19 total; 10/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
+| SHOCK | T2 | info | final population | 340,984 [79,516 to 486,029] | ≥ 75.00% of baseline 224,030* | PASS | 224,030 [121,556 to 550,099] | PASS |
+| SHOCK | info | info | final population over the AUTO2 twin's, same month | 98.18% [80.37% to 119.04%] | - | info | - | - |
 | SHOCK | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
 | SHOCK | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
-| SHOCK | info | info | central bank remittance / budget revenue over recorded months | 0.46% [0.00% to 10.21%] (16/16 runs observed) | - | info | 0.64% [0.00% to 5.84%] (16/16 runs observed); matching windows 16/16 | - |
-| SHOCK | info | info | bank failures, cumulative at recorded end; runs with failures | 41 total; 14/16 runs with failures (16/16 runs observed) | - | info | 47 total; 14/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
-| HIGH | T2 | info | final population | 75,214 [34,125 to 266,334] | ≥ 75.00% of baseline 81,021* | PASS | 81,021 [38,160 to 392,442] | PASS |
-| HIGH | info | info | final population over the AUTO2 twin's, same month | 77.50% [58.71% to 88.43%] | - | info | - | - |
+| SHOCK | info | info | central bank remittance / budget revenue over recorded months | 0.64% [0.00% to 6.22%] (16/16 runs observed) | - | info | 0.70% [0.00% to 6.17%] (16/16 runs observed); matching windows 16/16 | - |
+| SHOCK | info | info | bank failures, cumulative at recorded end; runs with failures | 41 total; 16/16 runs with failures (16/16 runs observed) | - | info | 43 total; 16/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
+| HIGH | T2 | info | final population | 143,856 [29,355 to 188,956] | ≥ 75.00% of baseline 94,412* | PASS | 94,412 [40,112 to 257,763] | PASS |
+| HIGH | info | info | final population over the AUTO2 twin's, same month | 76.11% [55.33% to 94.91%] | - | info | - | - |
 | HIGH | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
 | HIGH | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
-| HIGH | info | info | central bank remittance / budget revenue over recorded months | 0.12% [0.00% to 2.34%] (16/16 runs observed) | - | info | 0.08% [0.00% to 1.88%] (16/16 runs observed); matching windows 16/16 | - |
-| HIGH | info | info | bank failures, cumulative at recorded end; runs with failures | 39 total; 14/16 runs with failures (16/16 runs observed) | - | info | 42 total; 14/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
+| HIGH | info | info | central bank remittance / budget revenue over recorded months | 0.06% [0.00% to 0.42%] (16/16 runs observed) | - | info | 0.09% [0.00% to 1.99%] (16/16 runs observed); matching windows 16/16 | - |
+| HIGH | info | info | bank failures, cumulative at recorded end; runs with failures | 40 total; 16/16 runs with failures (16/16 runs observed) | - | info | 44 total; 16/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
 | ALL | pairing | info | runs identical to their AUTO2 twin before the switch | 64/64 | all | PASS | 64/64 | PASS |
 
-criteria passed: 23/25 (vacuous, not counted: 1; retired, not counted: 1); missing runs: none; short runs: none
-batch verdict PASS (hard criteria passed 10/10)
-changed verdict AUTO2 A1 (info) PASS -> FAIL
-changed verdict ZERO_HOT H2 (info) FAIL -> VACUOUS
-changed verdict HIGH R2 (info) FAIL -> PASS
-time per run (median s): AUTO2 439.9, ZERO_SLACK 377.2, ZERO_HOT 25.7, SHOCK 95.6, HIGH 75.8; total 265.9 min
+criteria passed: 23/26 (vacuous, not counted: 0; retired, not counted: 1); missing runs: none; short runs: none
+batch verdict FAIL (hard criteria passed 9/10)
+changed verdict ZERO_HOT F1 (hard) PASS -> FAIL
+time per run (median s): AUTO2 455.2, ZERO_SLACK 397.3, ZERO_HOT 25.6, SHOCK 106.5, HIGH 70.1; total 281.0 min
 
 ## summary.json
 
@@ -82,7 +80,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
  "seeds": 16,
  "policies": {
   "AUTO2": {
-   "final_pop_median": 7260427.5,
+   "final_pop_median": 7881476.0,
    "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
@@ -90,150 +88,150 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 982280.0796266096,
-     "budget_revenue_sum": 10241407170.877447,
-     "cb_remittance_share": 9.59126088082729e-05,
-     "bank_failures": 4
+     "cb_remitted_sum": 6608584.057383687,
+     "budget_revenue_sum": 7261996306.680943,
+     "cb_remittance_share": 0.0009100230540332106,
+     "bank_failures": 3
     },
     "1": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 255234.183110753,
-     "budget_revenue_sum": 17887276299.995983,
-     "cb_remittance_share": 1.4269035644672762e-05,
-     "bank_failures": 4
+     "cb_remitted_sum": 2674127.35165998,
+     "budget_revenue_sum": 10162112625.771944,
+     "cb_remittance_share": 0.0002631467934018145,
+     "bank_failures": 8
     },
     "2": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 1393798.09221192,
-     "budget_revenue_sum": 17549136529.52787,
-     "cb_remittance_share": 7.942260235235732e-05,
-     "bank_failures": 0
+     "cb_remitted_sum": 3145141.60404874,
+     "budget_revenue_sum": 29779650026.96919,
+     "cb_remittance_share": 0.00010561378663619022,
+     "bank_failures": 1
     },
     "3": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 2448388.811974788,
-     "budget_revenue_sum": 10498225187.55771,
-     "cb_remittance_share": 0.00023321930785753865,
-     "bank_failures": 1
+     "cb_remitted_sum": 7038547.903193335,
+     "budget_revenue_sum": 16099368316.103918,
+     "cb_remittance_share": 0.00043719404171608384,
+     "bank_failures": 3
     },
     "4": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 94452971.98287442,
-     "budget_revenue_sum": 11939289040.719439,
-     "cb_remittance_share": 0.007911105230867488,
-     "bank_failures": 5
+     "cb_remitted_sum": 164267.4995505772,
+     "budget_revenue_sum": 3109357904.048184,
+     "cb_remittance_share": 5.2830039069066796e-05,
+     "bank_failures": 6
     },
     "5": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 1934060.3686181651,
-     "budget_revenue_sum": 10055504835.78646,
-     "cb_remittance_share": 0.00019233846536824807,
-     "bank_failures": 5
+     "cb_remitted_sum": 6029070.4108147435,
+     "budget_revenue_sum": 11297203219.638912,
+     "cb_remittance_share": 0.0005336781408281552,
+     "bank_failures": 3
     },
     "6": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 2247407.3502719128,
-     "budget_revenue_sum": 13384262778.443306,
-     "cb_remittance_share": 0.00016791416811477933,
-     "bank_failures": 4
+     "cb_remitted_sum": 7633045.972277072,
+     "budget_revenue_sum": 8089320250.774352,
+     "cb_remittance_share": 0.0009435954734943764,
+     "bank_failures": 2
     },
     "7": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 2302692.183483774,
-     "budget_revenue_sum": 22617324086.731106,
-     "cb_remittance_share": 0.00010181099119655332,
+     "cb_remitted_sum": 2683911.243208821,
+     "budget_revenue_sum": 11774836696.588957,
+     "cb_remittance_share": 0.00022793617545339894,
      "bank_failures": 2
     },
     "8": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 337738.092202082,
-     "budget_revenue_sum": 9982694211.14793,
-     "cb_remittance_share": 3.383235878595993e-05,
-     "bank_failures": 1
+     "cb_remitted_sum": 2386119.0358157405,
+     "budget_revenue_sum": 13115341309.212225,
+     "cb_remittance_share": 0.00018193343044299798,
+     "bank_failures": 3
     },
     "9": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 4725591.36041903,
-     "budget_revenue_sum": 9339858588.864098,
-     "cb_remittance_share": 0.0005059596262039071,
-     "bank_failures": 2
+     "cb_remitted_sum": 6951295.59486842,
+     "budget_revenue_sum": 10862087433.092867,
+     "cb_remittance_share": 0.0006399594587768025,
+     "bank_failures": 8
     },
     "10": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 2700280.45705033,
-     "budget_revenue_sum": 8681958909.80275,
-     "cb_remittance_share": 0.0003110220268379132,
-     "bank_failures": 3
+     "cb_remitted_sum": 3319998.8271194715,
+     "budget_revenue_sum": 14188798494.193636,
+     "cb_remittance_share": 0.00023398731249006652,
+     "bank_failures": 4
     },
     "11": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 879759.231942023,
-     "budget_revenue_sum": 10599147320.95276,
-     "cb_remittance_share": 8.300283082233271e-05,
-     "bank_failures": 0
+     "cb_remitted_sum": 2124245.070067791,
+     "budget_revenue_sum": 12451774890.603167,
+     "cb_remittance_share": 0.00017059777330787353,
+     "bank_failures": 1
     },
     "12": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 2644482.2594372346,
-     "budget_revenue_sum": 11193835677.96148,
-     "cb_remittance_share": 0.00023624451309783956,
-     "bank_failures": 6
+     "cb_remitted_sum": 679249.1232080157,
+     "budget_revenue_sum": 11434728737.799358,
+     "cb_remittance_share": 5.940229442983174e-05,
+     "bank_failures": 4
     },
     "13": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 1778038.91782104,
-     "budget_revenue_sum": 5300645142.031133,
-     "cb_remittance_share": 0.0003354382099118826,
-     "bank_failures": 3
+     "cb_remitted_sum": 10705645.069925653,
+     "budget_revenue_sum": 5023818595.867701,
+     "cb_remittance_share": 0.002130977634967053,
+     "bank_failures": 2
     },
     "14": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 21114106.30626739,
-     "budget_revenue_sum": 14356926907.71647,
-     "cb_remittance_share": 0.0014706563906039746,
-     "bank_failures": 1
+     "cb_remitted_sum": 8869302.721079176,
+     "budget_revenue_sum": 24704846053.796337,
+     "cb_remittance_share": 0.0003590106451894385,
+     "bank_failures": 5
     },
     "15": {
      "window_start": 2,
      "window_end": 2400,
      "months_recorded": 2399,
-     "cb_remitted_sum": 2584851.163777995,
-     "budget_revenue_sum": 8200273065.920695,
-     "cb_remittance_share": 0.0003152152547846622,
-     "bank_failures": 1
+     "cb_remitted_sum": 5737269.51366021,
+     "budget_revenue_sum": 9489773880.974684,
+     "cb_remittance_share": 0.0006045738903392018,
+     "bank_failures": 2
     }
    }
   },
   "ZERO_SLACK": {
-   "final_pop_median": 5365240.5,
+   "final_pop_median": 5629273.0,
    "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
@@ -241,268 +239,268 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 982280.0796266096,
-     "budget_revenue_sum": 6431798155.467448,
-     "cb_remittance_share": 0.00015272246670110557,
-     "bank_failures": 4
+     "cb_remitted_sum": 6608584.057383687,
+     "budget_revenue_sum": 2617010716.1009426,
+     "cb_remittance_share": 0.0025252414966147898,
+     "bank_failures": 3
     },
     "1": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 255234.183110753,
-     "budget_revenue_sum": 5888922225.065985,
-     "cb_remittance_share": 4.334140838613183e-05,
+     "cb_remitted_sum": 2674127.35165998,
+     "budget_revenue_sum": 3605701594.0319443,
+     "cb_remittance_share": 0.0007416385637918902,
      "bank_failures": 4
     },
     "2": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 1404050.834467848,
-     "budget_revenue_sum": 3741077853.7178693,
-     "cb_remittance_share": 0.00037530649972240154,
-     "bank_failures": 0
+     "cb_remitted_sum": 3145141.60404874,
+     "budget_revenue_sum": 10906016021.169191,
+     "cb_remittance_share": 0.00028838593285979435,
+     "bank_failures": 1
     },
     "3": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 2448388.811974788,
-     "budget_revenue_sum": 4083605394.8177104,
-     "cb_remittance_share": 0.0005995654759105544,
-     "bank_failures": 1
+     "cb_remitted_sum": 7038547.903193335,
+     "budget_revenue_sum": 5949820498.333919,
+     "cb_remittance_share": 0.0011829849161271813,
+     "bank_failures": 2
     },
     "4": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 94452971.98287442,
-     "budget_revenue_sum": 5469567620.539439,
-     "cb_remittance_share": 0.017268818768815027,
-     "bank_failures": 5
+     "cb_remitted_sum": 172106.674059337,
+     "budget_revenue_sum": 1031944857.0981841,
+     "cb_remittance_share": 0.00016677894450997972,
+     "bank_failures": 6
     },
     "5": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 1934060.3686181651,
-     "budget_revenue_sum": 4975780536.546461,
-     "cb_remittance_share": 0.0003886948699631632,
-     "bank_failures": 5
+     "cb_remitted_sum": 6029070.4108147435,
+     "budget_revenue_sum": 4496197857.8189125,
+     "cb_remittance_share": 0.0013409264008099994,
+     "bank_failures": 3
     },
     "6": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 2247407.3502719128,
-     "budget_revenue_sum": 4955771495.493306,
-     "cb_remittance_share": 0.00045349293289968404,
-     "bank_failures": 4
+     "cb_remitted_sum": 7633045.972277072,
+     "budget_revenue_sum": 3227198574.664352,
+     "cb_remittance_share": 0.0023652235199288765,
+     "bank_failures": 2
     },
     "7": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 2302692.183483774,
-     "budget_revenue_sum": 7930068967.331107,
-     "cb_remittance_share": 0.00029037479913100343,
+     "cb_remitted_sum": 2683911.243208821,
+     "budget_revenue_sum": 3695151400.3689575,
+     "cb_remittance_share": 0.0007263332276292751,
      "bank_failures": 2
     },
     "8": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 337738.092202082,
-     "budget_revenue_sum": 3443233987.607931,
-     "cb_remittance_share": 9.808746469673237e-05,
-     "bank_failures": 1
+     "cb_remitted_sum": 2386119.0358157405,
+     "budget_revenue_sum": 4609774670.532226,
+     "cb_remittance_share": 0.0005176216206551044,
+     "bank_failures": 2
     },
     "9": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 4725591.36041903,
-     "budget_revenue_sum": 3293466600.484097,
-     "cb_remittance_share": 0.0014348381002936023,
+     "cb_remitted_sum": 6951295.59486842,
+     "budget_revenue_sum": 3515339985.092868,
+     "cb_remittance_share": 0.001977417724699758,
      "bank_failures": 2
     },
     "10": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 2700280.45705033,
-     "budget_revenue_sum": 3298168471.41275,
-     "cb_remittance_share": 0.0008187212025265895,
+     "cb_remitted_sum": 3319998.8271194715,
+     "budget_revenue_sum": 5296133186.083636,
+     "cb_remittance_share": 0.0006268722312050711,
      "bank_failures": 3
     },
     "11": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 879759.231942023,
-     "budget_revenue_sum": 3507247376.9427605,
-     "cb_remittance_share": 0.00025084037063530495,
-     "bank_failures": 0
+     "cb_remitted_sum": 2124245.070067791,
+     "budget_revenue_sum": 4438046538.223167,
+     "cb_remittance_share": 0.00047864416287041943,
+     "bank_failures": 1
     },
     "12": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 2644482.2594372346,
-     "budget_revenue_sum": 3938554344.5514803,
-     "cb_remittance_share": 0.0006714347519656699,
-     "bank_failures": 6
+     "cb_remitted_sum": 679249.1232080157,
+     "budget_revenue_sum": 4094194268.109358,
+     "cb_remittance_share": 0.00016590544530308365,
+     "bank_failures": 4
     },
     "13": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 1837153.26977677,
-     "budget_revenue_sum": 1831463046.7511325,
-     "cb_remittance_share": 0.0010031069275657685,
-     "bank_failures": 3
+     "cb_remitted_sum": 6894551.599684953,
+     "budget_revenue_sum": 1442585832.1977003,
+     "cb_remittance_share": 0.004779300784606683,
+     "bank_failures": 2
     },
     "14": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 21114106.30626739,
-     "budget_revenue_sum": 3817465276.466471,
-     "cb_remittance_share": 0.0055309229494317925,
-     "bank_failures": 1
+     "cb_remitted_sum": 8869302.721079176,
+     "budget_revenue_sum": 7423775620.046339,
+     "cb_remittance_share": 0.0011947158932349056,
+     "bank_failures": 5
     },
     "15": {
      "window_start": 2,
      "window_end": 2040,
      "months_recorded": 2039,
-     "cb_remitted_sum": 2584851.163777995,
-     "budget_revenue_sum": 2896875245.7806954,
-     "cb_remittance_share": 0.0008922894306694207,
-     "bank_failures": 1
+     "cb_remitted_sum": 5737269.51366021,
+     "budget_revenue_sum": 2788208746.164684,
+     "cb_remittance_share": 0.0020576900928067536,
+     "bank_failures": 2
     }
    }
   },
   "ZERO_HOT": {
-   "final_pop_median": 14299.0,
-   "runs_with_findings": 0,
+   "final_pop_median": 15498.5,
+   "runs_with_findings": 1,
    "audit_months_failed": 0,
    "bank_observations": {
     "0": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 2840.470035,
-     "budget_revenue_sum": 139966.611471148,
-     "cb_remittance_share": 0.020293911563226776,
-     "bank_failures": 2
+     "cb_remitted_sum": 0.0,
+     "budget_revenue_sum": 69145.937609408,
+     "cb_remittance_share": 0.0,
+     "bank_failures": 1
     },
     "1": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 632.5348282,
-     "budget_revenue_sum": 112854.110615371,
-     "cb_remittance_share": 0.005604889576027967,
+     "cb_remitted_sum": 54.50832328472,
+     "budget_revenue_sum": 134396.864552091,
+     "cb_remittance_share": 0.0004055773433880451,
      "bank_failures": 2
     },
     "2": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 208974.614552419,
-     "cb_remittance_share": 0.0,
+     "cb_remitted_sum": 396.8715265392,
+     "budget_revenue_sum": 334604.862782689,
+     "cb_remittance_share": 0.0011860901340126381,
      "bank_failures": 1
     },
     "3": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 58.09389320388,
-     "budget_revenue_sum": 76991.39346389,
-     "cb_remittance_share": 0.0007545504840242543,
-     "bank_failures": 1
+     "cb_remitted_sum": 1077.4732817439,
+     "budget_revenue_sum": 234131.10546366,
+     "cb_remittance_share": 0.004602008262038199,
+     "bank_failures": 0
     },
     "4": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 102832.970939968,
-     "cb_remittance_share": 0.0,
-     "bank_failures": 0
+     "cb_remitted_sum": 95.533306386,
+     "budget_revenue_sum": 240018.067482638,
+     "cb_remittance_share": 0.00039802547944816914,
+     "bank_failures": 2
     },
     "5": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 6463.2130093,
-     "budget_revenue_sum": 146564.168509581,
-     "cb_remittance_share": 0.0440981794870108,
-     "bank_failures": 3
+     "cb_remitted_sum": 0.0,
+     "budget_revenue_sum": 143171.565316341,
+     "cb_remittance_share": 0.0,
+     "bank_failures": 2
     },
     "6": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 250293.50615866898,
-     "cb_remittance_share": 0.0,
-     "bank_failures": 0
+     "cb_remitted_sum": 725.12192327,
+     "budget_revenue_sum": 251657.387669209,
+     "cb_remittance_share": 0.0028813854025344027,
+     "bank_failures": 1
     },
     "7": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 542.144316294,
-     "budget_revenue_sum": 110697.02782227,
-     "cb_remittance_share": 0.004897550792099329,
+     "cb_remitted_sum": 681.1592675313,
+     "budget_revenue_sum": 206093.69433337,
+     "cb_remittance_share": 0.003305095140026363,
      "bank_failures": 1
     },
     "8": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 152646.483188258,
-     "cb_remittance_share": 0.0,
-     "bank_failures": 1
+     "cb_remitted_sum": 5107.7274030339995,
+     "budget_revenue_sum": 202724.873118108,
+     "cb_remittance_share": 0.02519536613574904,
+     "bank_failures": 3
     },
     "9": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 421952.970820961,
-     "cb_remittance_share": 0.0,
-     "bank_failures": 3
+     "cb_remitted_sum": 1590.708871061,
+     "budget_revenue_sum": 159022.877925861,
+     "cb_remittance_share": 0.010003019010903664,
+     "bank_failures": 4
     },
     "10": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 159.8993897,
-     "budget_revenue_sum": 207476.625488049,
-     "cb_remittance_share": 0.0007706862848953096,
+     "cb_remitted_sum": 0.0,
+     "budget_revenue_sum": 135758.217046449,
+     "cb_remittance_share": 0.0,
      "bank_failures": 2
     },
     "11": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 492.09361081,
-     "budget_revenue_sum": 267275.76416744,
-     "cb_remittance_share": 0.0018411456509828499,
-     "bank_failures": 0
+     "cb_remitted_sum": 313.62918764,
+     "budget_revenue_sum": 316454.23909874,
+     "cb_remittance_share": 0.0009910727962855366,
+     "bank_failures": 1
     },
     "12": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 589.93301003,
-     "budget_revenue_sum": 166231.160066048,
-     "cb_remittance_share": 0.003548871401701126,
+     "cb_remitted_sum": 305.99145884,
+     "budget_revenue_sum": 172094.269335878,
+     "cb_remittance_share": 0.0017780456026853144,
      "bank_failures": 0
     },
     "13": {
@@ -510,7 +508,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_end": 402,
      "months_recorded": 401,
      "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 179628.459275591,
+     "budget_revenue_sum": 143868.171680151,
      "cb_remittance_share": 0.0,
      "bank_failures": 0
     },
@@ -518,24 +516,24 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 159015.731214229,
-     "cb_remittance_share": 0.0,
+     "cb_remitted_sum": 9097.06246314798,
+     "budget_revenue_sum": 488935.541517279,
+     "cb_remittance_share": 0.018605852286617805,
      "bank_failures": 0
     },
     "15": {
      "window_start": 2,
      "window_end": 402,
      "months_recorded": 401,
-     "cb_remitted_sum": 296.471996569,
-     "budget_revenue_sum": 74923.71233553,
-     "cb_remittance_share": 0.003956984876047157,
+     "cb_remitted_sum": 929.05795657948,
+     "budget_revenue_sum": 107649.73184129,
+     "cb_remittance_share": 0.008630378735631291,
      "bank_failures": 1
     }
    }
   },
   "SHOCK": {
-   "final_pop_median": 172659.0,
+   "final_pop_median": 340983.5,
    "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
@@ -543,150 +541,150 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 42731.5118430136,
-     "budget_revenue_sum": 12128587.903637748,
-     "cb_remittance_share": 0.0035232058490664905,
-     "bank_failures": 4
+     "cb_remitted_sum": 453.8408426977,
+     "budget_revenue_sum": 2776602.701612808,
+     "cb_remittance_share": 0.00016345184798461932,
+     "bank_failures": 2
     },
     "1": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 29588.798256923,
-     "budget_revenue_sum": 9142277.20379427,
-     "cb_remittance_share": 0.0032364801019862883,
-     "bank_failures": 4
+     "cb_remitted_sum": 589060.9014844801,
+     "budget_revenue_sum": 11047021.247593291,
+     "cb_remittance_share": 0.05332305318167223,
+     "bank_failures": 3
     },
     "2": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 60558.1142438,
-     "budget_revenue_sum": 4131711.388309119,
-     "cb_remittance_share": 0.014656908131374368,
-     "bank_failures": 0
+     "cb_remitted_sum": 1028645.32543,
+     "budget_revenue_sum": 33770118.88442059,
+     "cb_remittance_share": 0.030460222214513798,
+     "bank_failures": 2
     },
     "3": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 36740.8967117961,
-     "budget_revenue_sum": 6458220.21741029,
-     "cb_remittance_share": 0.005689012680730326,
-     "bank_failures": 1
+     "cb_remitted_sum": 433516.1009994554,
+     "budget_revenue_sum": 18416190.73207876,
+     "cb_remittance_share": 0.02353994413428414,
+     "bank_failures": 2
     },
     "4": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 318991.4584161829,
-     "budget_revenue_sum": 23176142.408439066,
-     "cb_remittance_share": 0.013763785741152048,
-     "bank_failures": 5
+     "cb_remitted_sum": 1612.393513637,
+     "budget_revenue_sum": 1251672.7733061379,
+     "cb_remittance_share": 0.001288190929789152,
+     "bank_failures": 6
     },
     "5": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 46083.0727524982,
-     "budget_revenue_sum": 6015009.591571581,
-     "cb_remittance_share": 0.00766134651174476,
-     "bank_failures": 5
+     "cb_remitted_sum": 2102.03721904366,
+     "budget_revenue_sum": 8601539.000012241,
+     "cb_remittance_share": 0.0002443791999362752,
+     "bank_failures": 3
     },
     "6": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 934257.8344658467,
-     "budget_revenue_sum": 9147157.419370368,
-     "cb_remittance_share": 0.10213641152468053,
+     "cb_remitted_sum": 117064.2891886993,
+     "budget_revenue_sum": 12994294.98047171,
+     "cb_remittance_share": 0.009008898856354091,
      "bank_failures": 2
     },
     "7": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 1385879.659719564,
-     "budget_revenue_sum": 19952283.20814017,
-     "cb_remittance_share": 0.06945970269478484,
+     "cb_remitted_sum": 995133.447919871,
+     "budget_revenue_sum": 21312449.92496747,
+     "cb_remittance_share": 0.046692588201888284,
      "bank_failures": 2
     },
     "8": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 159174.64395983,
-     "budget_revenue_sum": 10158958.568010958,
-     "cb_remittance_share": 0.015668401725846895,
-     "bank_failures": 1
+     "cb_remitted_sum": 1253122.9764988,
+     "budget_revenue_sum": 23237254.90978551,
+     "cb_remittance_share": 0.053927324090725266,
+     "bank_failures": 3
     },
     "9": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 1452904.57073281,
-     "budget_revenue_sum": 48909051.03493686,
-     "cb_remittance_share": 0.029706251501280753,
-     "bank_failures": 2
+     "cb_remitted_sum": 5344.946316854,
+     "budget_revenue_sum": 12409743.22336778,
+     "cb_remittance_share": 0.0004307056335210357,
+     "bank_failures": 1
     },
     "10": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 3752.3236988,
-     "budget_revenue_sum": 5681261.691782549,
-     "cb_remittance_share": 0.0006604736592625912,
+     "cb_remitted_sum": 12519.1595587515,
+     "budget_revenue_sum": 12131338.261156648,
+     "cb_remittance_share": 0.001031968550315394,
      "bank_failures": 3
     },
     "11": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 11848.434423175,
-     "budget_revenue_sum": 8304062.77187024,
-     "cb_remittance_share": 0.001426823802839161,
-     "bank_failures": 0
+     "cb_remitted_sum": 701104.9490612908,
+     "budget_revenue_sum": 11277514.87843304,
+     "cb_remittance_share": 0.06216839052033299,
+     "bank_failures": 1
     },
     "12": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 12640.6734583546,
-     "budget_revenue_sum": 5507034.633440048,
-     "cb_remittance_share": 0.002295368433239437,
-     "bank_failures": 6
+     "cb_remitted_sum": 8968.5695399157,
+     "budget_revenue_sum": 5576636.955776978,
+     "cb_remittance_share": 0.0016082398067216717,
+     "bank_failures": 4
     },
     "13": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 70.53847184,
-     "budget_revenue_sum": 1997726.755342591,
-     "cb_remittance_share": 3.530936933760159e-05,
-     "bank_failures": 3
+     "cb_remitted_sum": 33.45397769297,
+     "budget_revenue_sum": 1987721.975630151,
+     "cb_remittance_share": 1.6830310326656404e-05,
+     "bank_failures": 2
     },
     "14": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 2505072.804251029,
-     "cb_remittance_share": 0.0,
-     "bank_failures": 2
+     "cb_remitted_sum": 543526.5025732304,
+     "budget_revenue_sum": 27282156.36083888,
+     "cb_remittance_share": 0.01992241725267049,
+     "bank_failures": 4
     },
     "15": {
      "window_start": 2,
      "window_end": 840,
      "months_recorded": 839,
-     "cb_remitted_sum": 1625.2392599429,
-     "budget_revenue_sum": 3960306.38619553,
-     "cb_remittance_share": 0.0004103822031568084,
+     "cb_remitted_sum": 37737.419074192,
+     "budget_revenue_sum": 10155668.95445299,
+     "cb_remittance_share": 0.0037158969284485344,
      "bank_failures": 1
     }
    }
   },
   "HIGH": {
-   "final_pop_median": 75213.5,
+   "final_pop_median": 143856.0,
    "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
@@ -694,18 +692,18 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 42721.6826565636,
-     "budget_revenue_sum": 2919399.929377748,
-     "cb_remittance_share": 0.014633720521350242,
-     "bank_failures": 4
+     "cb_remitted_sum": 453.8408426977,
+     "budget_revenue_sum": 759106.780772808,
+     "cb_remittance_share": 0.0005978616634614536,
+     "bank_failures": 2
     },
     "1": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 3780.675152123,
-     "budget_revenue_sum": 1163412.698564271,
-     "cb_remittance_share": 0.0032496423296639325,
+     "cb_remitted_sum": 5007.0477116801,
+     "budget_revenue_sum": 2194033.340609291,
+     "cb_remittance_share": 0.002282120156975201,
      "bank_failures": 4
     },
     "2": {
@@ -713,125 +711,125 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
      "window_end": 720,
      "months_recorded": 719,
      "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 903541.517309119,
+     "budget_revenue_sum": 3426579.737000589,
      "cb_remittance_share": 0.0,
-     "bank_failures": 0
+     "bank_failures": 1
     },
     "3": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 1883.315150214,
-     "budget_revenue_sum": 1224233.51150029,
-     "cb_remittance_share": 0.0015383626836893314,
-     "bank_failures": 1
+     "cb_remitted_sum": 1870.4801464554,
+     "budget_revenue_sum": 2926728.29812876,
+     "cb_remittance_share": 0.0006391027645618197,
+     "bank_failures": 2
     },
     "4": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 17182.7368362829,
-     "budget_revenue_sum": 6146625.963639068,
-     "cb_remittance_share": 0.0027954746128898947,
-     "bank_failures": 5
+     "cb_remitted_sum": 1612.393513637,
+     "budget_revenue_sum": 387416.826597138,
+     "cb_remittance_share": 0.004161908835502581,
+     "bank_failures": 6
     },
     "5": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 26284.8100161652,
-     "budget_revenue_sum": 1121965.891171581,
-     "cb_remittance_share": 0.023427459090327632,
-     "bank_failures": 5
+     "cb_remitted_sum": 2102.03721904366,
+     "budget_revenue_sum": 2985995.872712241,
+     "cb_remittance_share": 0.000703965212495199,
+     "bank_failures": 3
     },
     "6": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 1481.2840115517,
-     "budget_revenue_sum": 1654548.058822419,
-     "cb_remittance_share": 0.0008952801362602696,
+     "cb_remitted_sum": 521.6560042026,
+     "budget_revenue_sum": 2397486.787581709,
+     "cb_remittance_share": 0.00021758451679676727,
      "bank_failures": 2
     },
     "7": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 3128.1620518639997,
-     "budget_revenue_sum": 3506928.57675897,
-     "cb_remittance_share": 0.0008919947992653394,
+     "cb_remitted_sum": 5250.429023271,
+     "budget_revenue_sum": 4221071.74917747,
+     "cb_remittance_share": 0.0012438615913823578,
      "bank_failures": 2
     },
     "8": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 1766477.327480958,
-     "cb_remittance_share": 0.0,
-     "bank_failures": 1
+     "cb_remitted_sum": 20.76209297,
+     "budget_revenue_sum": 3384961.439475508,
+     "cb_remittance_share": 6.133627617695119e-06,
+     "bank_failures": 2
     },
     "9": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 128088.97223841,
-     "budget_revenue_sum": 6435313.532316861,
-     "cb_remittance_share": 0.019904076405162348,
-     "bank_failures": 2
+     "cb_remitted_sum": 1919.07078704,
+     "budget_revenue_sum": 3554276.804967781,
+     "cb_remittance_share": 0.0005399328449482978,
+     "bank_failures": 1
     },
     "10": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 3545.09387315,
-     "budget_revenue_sum": 1387101.990882549,
-     "cb_remittance_share": 0.002555755738548411,
-     "bank_failures": 2
+     "cb_remitted_sum": 1093.3613137515001,
+     "budget_revenue_sum": 2993826.184326649,
+     "cb_remittance_share": 0.00036520534140408405,
+     "bank_failures": 3
     },
     "11": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 1751326.86017024,
-     "cb_remittance_share": 0.0,
-     "bank_failures": 0
+     "cb_remitted_sum": 354.1154982908,
+     "budget_revenue_sum": 1902637.73879604,
+     "cb_remittance_share": 0.00018611819321679118,
+     "bank_failures": 1
     },
     "12": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 942.5958951946,
-     "budget_revenue_sum": 1051403.672500048,
-     "cb_remittance_share": 0.0008965118915299936,
-     "bank_failures": 6
+     "cb_remitted_sum": 1075.6381768157,
+     "budget_revenue_sum": 1129386.798247978,
+     "cb_remittance_share": 0.0009524090227407842,
+     "bank_failures": 4
     },
     "13": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 70.53847184,
-     "budget_revenue_sum": 534968.804942591,
-     "cb_remittance_share": 0.00013185529920304358,
-     "bank_failures": 3
+     "cb_remitted_sum": 33.45397769297,
+     "budget_revenue_sum": 558265.957330151,
+     "cb_remittance_share": 5.9924803319479083e-05,
+     "bank_failures": 2
     },
     "14": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 0.0,
-     "budget_revenue_sum": 915265.497251029,
-     "cb_remittance_share": 0.0,
-     "bank_failures": 1
+     "cb_remitted_sum": 1910.5279832904,
+     "budget_revenue_sum": 5462140.295238879,
+     "cb_remittance_share": 0.00034977643927522844,
+     "bank_failures": 4
     },
     "15": {
      "window_start": 2,
      "window_end": 720,
      "months_recorded": 719,
-     "cb_remitted_sum": 1202.3447884949,
-     "budget_revenue_sum": 633654.29564553,
-     "cb_remittance_share": 0.0018974775311355247,
+     "cb_remitted_sum": 1342.35663451,
+     "budget_revenue_sum": 1968966.84332299,
+     "cb_remittance_share": 0.0006817568508388535,
      "bank_failures": 1
     }
    }
@@ -841,67 +839,67 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
  "criteria": {
   "AUTO2/A1": {
    "class": "info",
-   "value": "2.79% [2.44% to 3.29%]",
-   "verdict": "FAIL"
+   "value": "2.91% [2.31% to 3.36%]",
+   "verdict": "PASS"
   },
   "AUTO2/A2": {
    "class": "info",
-   "value": "14 [9 to 36]",
+   "value": "13 [10 to 24]",
    "verdict": "FAIL"
   },
   "AUTO2/A3": {
    "class": "info",
-   "value": "0 [0 to 5]; 98.68% [94.66% to 100.00%]",
+   "value": "0 [0 to 4]; 99.92% [91.56% to 100.00%]",
    "verdict": "PASS"
   },
   "ZERO_SLACK/S1": {
    "class": "info",
-   "value": "2.71% [1.43% to 5.98%]",
+   "value": "2.23% [1.29% to 5.37%]",
    "verdict": "PASS"
   },
   "ZERO_HOT/H1": {
    "class": "info",
-   "value": "1.32% [-3.00% to 4.10%]; 2.40% [-2.45% to 9.47%]; 1.36% [-3.05% to 8.18%]",
+   "value": "1.30% [-1.03% to 3.88%]; 3.22% [-1.06% to 8.94%]; 0.91% [-3.68% to 10.97%]",
    "verdict": "RETIRED"
   },
   "ZERO_HOT/H2": {
    "class": "info",
-   "value": "-1.37% [-4.75% to 3.93%]",
-   "verdict": "VACUOUS"
+   "value": "0.71% [-5.45% to 3.36%]",
+   "verdict": "PASS"
   },
   "SHOCK/K1": {
    "class": "info",
-   "value": "17.69% [14.29% to 19.84%]",
+   "value": "17.89% [15.95% to 19.86%]",
    "verdict": "PASS"
   },
   "SHOCK/K2": {
    "class": "info",
-   "value": "2.78% [0.29% to 5.51%]; 0.09% [-1.69% to 1.30%]",
+   "value": "2.62% [1.03% to 4.72%]; -0.20% [-1.14% to 0.42%]",
    "verdict": "PASS"
   },
   "HIGH/R1": {
    "class": "info",
-   "value": "-2.53% [-5.58% to 0.34%]",
+   "value": "-2.28% [-3.55% to -0.20%]",
    "verdict": "PASS"
   },
   "HIGH/R2": {
    "class": "info",
-   "value": "0.65% [0.05% to 4.46%]",
-   "verdict": "PASS"
+   "value": "0.30% [-0.19% to 2.10%]",
+   "verdict": "FAIL"
   },
   "HIGH/R3": {
    "class": "info",
-   "value": "-2.41% [-6.44% to 0.80%]",
+   "value": "-2.01% [-4.23% to -0.55%]",
    "verdict": "PASS"
   },
   "ALL/T1": {
    "class": "info",
-   "value": "16/16 (m586 [460 to 658])",
+   "value": "16/16 (m535 [492 to 716])",
    "verdict": "PASS"
   },
   "AUTO2/T2": {
    "class": "info",
-   "value": "7,260,428 [5,060,357 to 8,500,675]",
+   "value": "7,881,476 [4,403,702 to 11,884,116]",
    "verdict": "PASS"
   },
   "AUTO2/M1": {
@@ -916,7 +914,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "ZERO_SLACK/T2": {
    "class": "info",
-   "value": "5,365,240 [3,108,702 to 7,935,378]",
+   "value": "5,629,273 [2,323,877 to 9,739,773]",
    "verdict": "PASS"
   },
   "ZERO_SLACK/M1": {
@@ -931,7 +929,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "ZERO_HOT/T2": {
    "class": "info",
-   "value": "14,299 [7,152 to 19,603]",
+   "value": "15,498 [9,520 to 21,463]",
    "verdict": "PASS"
   },
   "ZERO_HOT/M1": {
@@ -941,12 +939,12 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "ZERO_HOT/F1": {
    "class": "hard",
-   "value": "0/16 []",
-   "verdict": "PASS"
+   "value": "1/16 ['the window lent beyond eligible collateral after haircuts']",
+   "verdict": "FAIL"
   },
   "SHOCK/T2": {
    "class": "info",
-   "value": "172,659 [101,005 to 696,197]",
+   "value": "340,984 [79,516 to 486,029]",
    "verdict": "PASS"
   },
   "SHOCK/M1": {
@@ -961,7 +959,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "HIGH/T2": {
    "class": "info",
-   "value": "75,214 [34,125 to 266,334]",
+   "value": "143,856 [29,355 to 188,956]",
    "verdict": "PASS"
   },
   "HIGH/M1": {
