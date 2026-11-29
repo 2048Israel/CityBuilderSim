@@ -572,6 +572,25 @@ public final class CreditCrunchCheck {
      * block, the till's.
      */
     static final double ORDER_RATE = .08;
+    /** The step the insured rate is lowered by from ORDER_RATE until the lender passes more than the till buys outright (ASH3). */
+    static final double RATE_STEP = .01;
+    /** The lowest insured rate section 4 holds the order at (ASH3): 2%, about the lowest US insured mortgage rate of 2020-21. */
+    static final double RATE_FLOOR = .02;
+    /** The most bank offers the owners make before the landlords ask (ASH3), each with their whole offering budget: each leaves about three quarters of it, so 24 bring a budget down by a thousand times. */
+    static final int BANK_OFFERS = 24;
+
+    /** The till and the dollars abroad of the landlords, what the order's own funds are read from (section 4). */
+    static double held(EconomyManager em) { return em.getSectorCash(RE) + em.getForeignAssets(RE); }
+
+    /** How many of ORDER the lender's own test passes now, read and not asked: Game.lenderReads(), as consider() reads it, at this cash. */
+    static long lenderPasses(Game g, BuildingsTemplate block, double cash) throws Exception {
+        java.lang.reflect.Method reads = Game.class.getDeclaredMethod("lenderReads", BuildingsTemplate.class, long.class, double.class, double.class);
+        reads.setAccessible(true);
+        Object reading = reads.invoke(g, block, ORDER, cash, g.getBusinessInvestment().estimatedMonthlyProfit(RE, block));
+        java.lang.reflect.Method decision = reading.getClass().getDeclaredMethod("decision");
+        decision.setAccessible(true);
+        return ((Mortgage.Decision) decision.invoke(reading)).quantity();
+    }
 
     /**
      * Since FB15 the played crunch asks for one block at a time while the bank
@@ -625,6 +644,25 @@ public final class CreditCrunchCheck {
         market.setAccessible(true);
         market.invoke(g);
         ownersBuyBankCapital(g);
+        /*
+         * ...AS OFTEN AS IT TAKES (ASH3, 2026-11-29). The owners' issue is to fall short of the next slice, so what they have left to
+         * offer after the bank's must be under what the till lacks for two blocks. One bank offer takes their whole budget and leaves
+         * them about three quarters of it: 45.5 after 60.9 on the gate box's path (the next slice lacking 146), and 386.8 after 510.7
+         * on a laptop's run of the same commit (lacking 151), where the owners' issue would have bought the second block outright. The
+         * played crunch at m270 is not the same city from machine to machine (the box's and the laptop's part from m156). So the owners
+         * buy the bank's shares again, each time with their whole budget, until what is left is under half the gap, at most BANK_OFFERS
+         * times (the first offer's laws asserted above; the later ones are the same door): the slice then still asks the bank for a
+         * mortgage it is short of capital for.
+         */
+        int offers = 1;
+        java.lang.reflect.Method capitalise = Game.class.getDeclaredMethod("capitaliseBank", double.class);
+        capitalise.setAccessible(true);
+        while (offers < BANK_OFFERS && g.getHouseholdBalance().offeringMeans() >= (door(g, block, 2) - held(em)) / 2) {
+            capitalise.invoke(g, g.getHouseholdBalance().offeringMeans());
+            offers++;
+        }
+        out.printf(Locale.ROOT, "   the owners made %d bank offer(s); left to offer %.1f, the next slice lacking %.1f%n",
+                offers, g.getHouseholdBalance().offeringMeans(), door(g, block, 2) - held(em));
         check("fixture: the native market preparation keeps the hand order at the same played month", g.getMonth() == marketMonth);
         Bank bank = g.getBank();
         // The real market can change the desk's mark and the bank's capital: cause and
@@ -633,6 +671,18 @@ public final class CreditCrunchCheck {
         strikeTheRule(g);
         double playedRate = desk.getInsuredMortgageRate(), playedPolicy = g.getDebtManager().getPolicyRate();
         desk.setInsuredMortgageRate(ORDER_RATE);
+        /*
+         * ...OR CALMER (ASH3, 2026-11-29). The lender is to pass more of the order than the till buys outright, and what it passes is
+         * the rent over the payment at the real rate (Mortgage.decide(): the rent tested at the insured rate less expected inflation).
+         * At ORDER_RATE the lender passed 3 on main's gate (a block's rent 0.558, tested at 0.0473) and on a laptop's run of ASH3's
+         * commit (0.415 at 0.0539), and 1, the till's, on the gate box's (0.268 at 0.0586: the founding years ran another way, the
+         * crunch at 4% inflation where main's ran at 14%). A lender sees half the rent and lends on fewer blocks. So the rate is held
+         * at the first of ORDER_RATE's steps down by RATE_STEP, to RATE_FLOOR, at which the lender's own reading (Game.lenderReads(),
+         * as consider() reads it, at the till before the owners' issue) passes more than one block: a calm market's still.
+         */
+        while (lenderPasses(g, block, held(em)) <= 1 && desk.getInsuredMortgageRate() - RATE_STEP >= RATE_FLOOR - 1e-12) {
+            desk.setInsuredMortgageRate(desk.getInsuredMortgageRate() - RATE_STEP);
+        }
         double growth = desk.getCapitalGrowth();
         boolean bandsRule = bank.leverageBinds() && bank.leverageRatio() > Bank.LEVERAGE_RATIO_MIN
                 && bank.leverageRatio() < bank.leverageTarget() && desk.isInsuredRationed()
