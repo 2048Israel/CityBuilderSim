@@ -1,0 +1,122 @@
+# HO1 — owning a home
+
+Started 2026-11-29 on batch/HO1 from origin/main 023c5f865 (0.9.225, RES4).
+Brief: docs/queue/HO1-real-estate.md; design: docs/studies/spec-real-estate.md sections 6, 8, 10, 14;
+credit policy: docs/studies/spec-credit-housing.md 2.3 and 7 (superseded where RES1 section 10 says).
+Ensemble baseline: docs/ensemble/0.9.225.md (the orchestrator's correction, 14:40).
+
+## Design (decided at the start; ★ = a design call of mine)
+
+### Where things live
+
+- **HomeLoan** (new, pure): the credit policy's constants and formulas (down payment tiers, CMHC premiums by LTV,
+  GDS 39 / TDS 44 at contract + 2 points, 50% of the common fee in GDS and 100% in the cash test, annuity,
+  30-year first-buyer amortization, a sixtieth renewing a month) and the **region kernel**: per cell, the
+  savings thresholds (each class's down-payment tiers) and income thresholds (per tier, the strictest of GDS,
+  TDS and the full-cash test) cut the cell's lognormal savings x lognormal income into disjoint temporary
+  regions; masses are closed-form marginal CDF differences (independence, recorded as the approximation);
+  regions with identical eligible masks merge. Nothing about a region is saved.
+- **Owner positions are household stocks** ★. Each `Household` cell carries, per household, a sparse map of
+  positions keyed (recipe, dwelling, insured): homes, basis, balance, rateWeight (rate x balance),
+  monthsWeight (months left x balance), behind (homes in arrears), owedLoan, owedFee, owedTax, owedCost.
+  All additive, so HouseholdBalance.followThePeople moves them like every other stock (one Stock per field
+  per key present). Death alone sends them to an ESTATE seller cohort (not passOn); leavers, bankrupt
+  leavers and the pool's unclaimed remainder send them to OUTBOUND; folding never clears them. WHY: the
+  brief's "carry aggregate ownership/loans with existing household flows"; a parallel ledger would need the
+  private Move records and would drift from the cells' own averaging.
+- **HomeMarket** (new, saved): per-class sale state (ordinary quote, V_L, last trade, trade quantity/value,
+  staleness, listings), seller cohorts keyed (kind ESTATE/OUTBOUND/DEFAULT, source cell, class, insured)
+  with homes, basis, loan sums, owed carrying costs, age; the unit owner charges struck for the next
+  settlement (tax, common fee, owner costs per home of each class); the month's flows.
+- **The common account is RES4's per-recipe account, extended** ★: its share s is the non-RE titles' weight
+  share of the recipe cohort (set, up or down, at each closing), its due is s x (facility carry + the homes'
+  common budget), its receipts the common share of bay rents plus owners' fees; it pays Real Estate the
+  cost it recovers, an unpaid fee is a receivable and the unrecovered cost the call due. WHY: section 6.1's
+  one call, "total owner fees = max(0, shared budget + management - parking receipts)"; two accounts would
+  bill the same roof twice or let the parking surplus sit apart from the call it must reduce.
+- **Real Estate stays the operator** ★ of the whole residential stock: it still places every repair order,
+  pays the staff and the utilities (physical work, materials and utility demand unchanged); owners reimburse
+  it at cost (markup 0), private costs by their owner-cost bill and common costs through the account.
+  Property tax is the exception: one assessed asset, one payer: each title pays its own (1 - phi) home share
+  directly to the treasury and Real Estate's assessed value excludes the households' share.
+- **Bank**: a household mortgage book apart from the card book and the bond book (BPM1's): insured at
+  RISK_INSURED_MORTGAGE (0), uninsured at a new 0.35; rate = funds transfer price at 60 months + running
+  cost + capital charge (+ expected loss uninsured only); lending, payments, write-offs, insurance claims;
+  in HeldBooks.
+
+### The month
+
+1. **Household settlement** (updateHouseholdAccounts, before Motoring): owners pay, as fixed bills, the bills
+   of their opening positions: the mortgage annuity, and per home the struck tax, common fee and owner costs
+   (+ a cure share of arrears). Renters pay rent on their leases as before. The owners' share of a cell's
+   unfunded hole (min(owner bills, unfunded x owners)) is unpaid: it becomes arrears on the positions
+   (mortgage, fee, tax, cost receivables), not cash received, and leaves the "Unfunded" fault line.
+   The receipts post to the bank, the treasury, the common accounts and Real Estate in syncHouseholdAccounts.
+2. **The home market** (one step, after motoring.month, before luxury, startOfMonthUpdate):
+   a. this month's estate/outbound positions become seller cohorts (titles HOUSEHOLD -> ESTATE/OUTBOUND,
+      vacated); arrears default at DEFAULT_RATE into DEFAULT cohorts (the household rents and is shut out);
+   b. seller cohorts accrue their carrying costs as owed;
+   c. quote: V_L per class = 12 x NOI / cap, NOI = rent x occupancy - operating carry (no debt), cap =
+      neutral cap + PASS x (insured rate - its neutral); RE lists vacant and occupied (tenant) quantities
+      at a pace when the quote is above V_L; seller cohorts list at the quote;
+   d. buyers per renting cell: BUY_PACE x (wanted share by stage x households - owners), split by tenancy;
+      regions x masks; a tenant group may buy its own class's occupied listing, anyone a vacant suitable one;
+      rounds of pro-rata rationing; bank room and seller funding cap the closings;
+   e. closing: titles and occupancy move once (inventory transfer/occupy), leases released, down payment +
+      closing tax from cell savings, the bank advances the loan (premium financed, to the treasury), seller
+      proceeds repay the released debt first, gain/loss realized; seller cohorts' claims paid in priority
+      (tax, loan, fees, costs), shortfall insured -> treasury claim / uninsured -> bank write-off, net to the
+      beneficiary (estate heirs, abroad, the defaulting cell);
+   f. Real Estate buys seller cohorts' listings below V_L with spare cash;
+   g. trades update last trade/quantity/value/stale; the quote moves toward demand/listings, sticky;
+   h. strike next month's unit charges from the closing positions.
+3. **The renters' clearing** (simulateMonth, unchanged place): demand counts renting households only (owners
+   excluded) and budgets exclude owner bills; owners count as housed; owners' cars lease bays like renters'.
+   No trade in the engine; the load rebuilds only.
+
+### Constants (game policy and ★ calibration)
+
+Policy (brief): 5% minimum down; insured under 20% down, CMHC premium by LTV (2.80/3.10/4.00% above 80%);
+GDS 39%, TDS 44% at contract + 2 points, no floor; 50% of the common fee in GDS, 100% in the cash test.
+★ estimates: 30-year amortization (every HO1 buyer is a first buyer); 5-year term, a sixtieth renewing a
+month; closing tax 1.5% to the treasury; income sigma 0.35 inside a cell; wanted share young .36,
+established .68, retired .80; BUY_PACE a third of the gap a year; SELL_PACE 0.4% of RE's class stock a month
+at a 10% gap; PASS 0.4; quote lag 12 months; cure 8% a month; default 1/9 of homes behind a month; 70/30
+private/common apartment repairs.
+
+## Calibration against reality (checked 2026-11-29; values cited as facts, pages not shipped)
+
+- **CMHC premiums** by LTV: 0.60 / 1.70 / 2.40 / 2.80 / 3.10 / 4.00% to 65 / 75 / 80 / 85 / 90 / 95%; financed
+  ("may be added to the insured loan amount"); +0.20% past 25 years' amortization. Insurance is required
+  above 80% LTV at federally regulated lenders (Bank Act s.418). cmhc-schl.gc.ca premium information;
+  laws-lois.justice.gc.ca/eng/acts/b-1.01/section-418.html. HO1 takes all of it (`HomeLoan.PREMIUMS`,
+  `AMORTIZATION_SURCHARGE`).
+- **Down payment**: 5% of the first $500k, 10% above, 20% at $1.5M (Finance, 2024-12-15). Game policy keeps
+  one 5% minimum (C2: the game has its own price level), as the brief says.
+- **Stress test**: the greater of contract + 2 points or 5.25% (OSFI, minimum qualifying rate). Game policy:
+  + 2 points, no nominal floor (C2).
+- **GDS/TDS**: 39% / 44%; GDS = principal, interest, taxes, heat, and 50% of condo fees (in GDS and TDS),
+  computed at the qualifying rate on the loan including the financed premium (CMHC, calculating GDS/TDS).
+  HO1: the stressed payment is on the face including the premium; heat counts for a house; an apartment's
+  heat is inside its fee and is not added again.
+- **Amortization**: 25 years insured, 30 for first-time buyers and new builds since 2024-12-15 (FCAC);
+  uninsured: the lender's, 30 common. Every HO1 buyer is a first buyer (no owner buys again before HO2): 360.
+- **Term**: five-year fixed is the largest product, about 40% (BoC SAN 2025-21), renewed at the then rate.
+  HO1: a sixtieth of each position renews at the day's rate each month (the credit study's rule).
+- **Land transfer tax**: Ontario about 1.5% at $700k, BC about 1.8% at $1M (ontario.ca, gov.bc.ca).
+  HO1: `CLOSING_TAX` 1.5% of the price to the treasury.
+- **Principal residence**: gains exempt (CRA). The game taxes no home gain; HO1 adds no tax and no exemption.
+- **Risk weights**: OSFI CAR 2027 ch. 4 Table 10, uninsured residential by LTV 20-50%; 35% at 70-80%, the
+  band a 20%-down buyer starts in; CMHC-insured take the Crown's 0%. HO1: `RISK_UNINSURED_MORTGAGE` .35,
+  insured at the existing `RISK_INSURED_MORTGAGE` 0.
+- **Condominium common expenses**: each unit's declared proportionate share; reserves through the fee;
+  unpaid fees a lien/receivable of the corporation, recovered from a sale; each unit assessed and taxed to
+  its owner (Condo Authority of Ontario; MPAC). HO1: fixed weights, receivables, tax per title.
+- **Resale clearing**: list prices adjust slowly, sellers facing a loss ask more and sell less often, time
+  on market lengthens after declines, withdrawals are part of delistings (Genesove-Mayer QJE 2001; Anenberg
+  FEDS 2012-48; Anenberg-Laufer FEDS 2014-16). HO1: asks are posted, only funded matches trade, an unsold
+  month is a no-trade month with a stale last price, the quote is sticky.
+- **Arrears**: 90+ days 0.29-0.31% (CBA, 2026); Ontario power of sale, BC judicial sale; CMHC pays the
+  lender's insured loss; mortgages are recourse. HO1: arrears -> default -> the lender's sale, the
+  insured shortfall claimed from the treasury, the uninsured written off by the bank (no recourse modelled,
+  recorded as a limitation).
