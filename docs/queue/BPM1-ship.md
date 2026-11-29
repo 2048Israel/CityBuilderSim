@@ -6,7 +6,8 @@ to the first call on a callable line, as a real bank's book at amortised cost do
 questions 16 and 17). Main floored the bank's own discount at nothing and lost the premium to its equity the month it bought, at
 the auction's settle and at the desks, the channel of ASH2's extra falling-rate failures. Its discounts move from straight-line to
 the interest method with it. The desks buy at cost; a sale to the central bank or a buyback books its real gain or loss against
-what the bank carried. No new saved field; old saves load as they were. BondPremiumCheck proves each path on a fixture of its own
+what the bank carried, each line's own whole. The Bank tab's balance-sheet bar draws a net premium with
+what the bank owns. No new saved field; old saves load as they were. BondPremiumCheck proves each path on a fixture of its own
 and replays CBK3's ZERO_HOT seed 4; BankCheck, HoldersCheck and CentralBankCheck are restated to the real law. The central bank's
 amortised cost is queued (CBAC1). The ensemble: pending.
 ## queued

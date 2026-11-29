@@ -113,7 +113,8 @@ and world carry at face and keep no equity bridge; the treasury's book already u
 
 All on the laptop, one JVM at a time, from `target/classes` with the harnesses compiled beside them.
 
-- **BondPremiumCheck** (new, in `AllChecks` after HoldersCheck): eleven sections, 141 assertions, green in 54 s.
+- **BondPremiumCheck** (new, in `AllChecks` after HoldersCheck): eleven sections, 170 assertions since REV-BPM1's mends
+  (section 9 below), green in 63 s.
   1. The auction: a twenty-year line reopened at 3.80% on its 3.875% coupon, $170.83k of face for $172.37k. The bank held $0.648k
      of face with $0.0836k of its own discount, and took $42.70k for $43.08k: a premium of $0.385k, $0.302k past its own discount.
      After the settle it carries $43.646k on $43.344k of face, its own discount -$0.302k, at a yield of 3.825%, under the coupon.
@@ -185,3 +186,37 @@ Nothing: no question was his.
 
 Owed: on the gate box, on a head with ASH2 merged, against `docs/ensemble/0.9.224.md`, its bank failures named against the
 baseline's. Pending the go.
+
+## 9. REV-BPM1 (Codex, on ce3e5a208): three findings, all mended
+
+1. **P1, a disposal capped at the book's net** (`Bank.unearnedLeaving()`, was `Bank.java:2993`). With a premium on one line and a
+   discount on another the bank's figure is their net, and a sale or buyback of the discount line took off no more than that net:
+   the gain short by the difference, which the next refresh's re-derivation then added to equity unexplained. Main's cap was at the
+   book's own; BPM1 kept it for a book over nothing. Removed: the slice's own leaves whole, signed (the carried figure is the lines'
+   sum at every writer, section 10). Caused in BondPremiumCheck section 6, "a buyback with both signs on the book": the twenty-year
+   settled at a premium (-$0.299k), a ten-year sold with the rates four points up and the bank holding it at a discount of $0.791k,
+   the book's net $0.492k, the ten-year bought back. The buyback's gain, its card's preview (`Game.bankBuybackGain()`), the equity
+   and the unearned discount move by the ten-year's own whole; the held pair agrees after it and a month on.
+2. **P1, the yield solver's bounds** (`Debt.holderYield()`, was `Debt.java:678`). The bank's yield was bisected on the treasury's
+   [-50%, 500%] a year, and a premium near its first call can need less: the review's 100 of face at 4% carried at 107 and called
+   next month needs -74.766%, and the floor's step left 2.2083 of premium at the call, to be lost there. The real rule carries the
+   premium down to the call price by the call date (OCC BAAS 1A Q17-18; ASC 310-20-35-33). Mended both ways the review offered: the
+   solver widens its bounds until they hold the root (the present value falls with the yield from no bound at the monthly pole,
+   y = -12, to nothing; inside the treasury's bounds nothing widens and the bisection is the one it was, to the bit), and the month
+   before the first call takes the remainder whole, as the last month to maturity does (`bankStep()`; the interest method to a call
+   next month is exactly that). Caused in section 5, "near the call": the review's own case through the solver (-74.766%, the step
+   -7.000), a deep discount over the ceiling, and a callable ten-year the desk bought at 125 a hundred, the first call two months
+   out: that accretion's yield -85.854%, under the floor, prices the slice to the call at what the bank carries; the next takes the
+   remainder whole; the call opens with no premium left, and the call at 100 books no loss.
+3. **P2, the Bank tab's balance-sheet bar** (`ui/BankScreen.sheetSegments()`, was `ui/BankScreen.java:2416`; this one ui/ file the
+   orchestrator gave BPM1 for the mend). The discount line is signed, and the owes bar drew only what is over nothing, so with a net
+   premium the owes bar (liabilities and equity) was the premium longer than the owns bar. The premium is drawn on the owns bar
+   beside the city's paper, part of what the paper is carried at. No harness reads the bars; read on a scratch city carrying a net
+   premium of $0.301k (the real `sheetSegments()`, no window): the owns bar less the set-aside tick, $818.636k, is the owes bar to
+   the cent.
+
+Shown red: sections 5 and 6 on ce3e5a208's `Bank` and `Debt` fail eleven lines (the solver at -50.0%, the step -4.79 for -7.00,
+the remainder -0.548 for -1.262 a month from the call, the premium left when the call opens, the buyback's gain, preview and equity
+$0.571k for $0.871k, the unearned $0.492k for $0.791k). The whole harness on the mends: 170 OK, and section 11's m176 and m200 the
+same to the CSV's nine digits (the played city meets none of the three cases). Green after them on the laptop: HoldersCheck (main's
+known reds only), BuybackCheck, CallCheck, DeskCheck, AshbourneMendsCheck, BankCheck (below).

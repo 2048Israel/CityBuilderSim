@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**270 harness files, 31,445 labelled assertions.** AllChecks runs 270 of them.
+**270 harness files, 31,468 labelled assertions.** AllChecks runs 270 of them.
 
 ## Which harnesses read which class
 
@@ -2607,7 +2607,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L2104 three months on: the market to the bit against the walking copy, every month (
   - L2107 ...every halving where its walk stops:
 
-## BondPremiumCheck.java - 109 labelled assertions
+## BondPremiumCheck.java - 132 labelled assertions
 
 > The bank's purchased bond premiums carried (BPM1): what the bank pays over face for the city's paper is its cost, carried and
 > amortised over the paper's life by the interest method, and not a loss to its equity the month it buys.
@@ -2623,120 +2623,143 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 > 
 > ...
 
-  - L216 fixture:
-  - L217 fixture: ...the reopening raised more than its face: sold at a premium
-  - L218 fixture: ...and the bank took part of it, paying over face by more than its own discount on the line going in
-  - L265 a twenty-year line
-  - L280 its cash paid what the settle reports for the bank's part of the sale
-  - L281 what it carries the line at rose by exactly what it paid: the paper at its cost
-  - L282 ...so its own discount on the line fell by the premium, below nothing: the premium past its own discount carried
-  - L284 ...it carries the line over its face
-  - L285 the reopening was sold at the line's coupon, at a yield under it: the premium is the coupon over the market's yield
-  - L287 the bank's yield on what it carries is under the coupon, and over nothing: it earns the market's yield, not the coupon
-  - L289 nothing of its discount was re-struck at the settle
-  - L301 the city
-  - L301 its twin, the re-strike switched off
-  - L304 the settle's month re-struck nothing of the bank's discount
-  - L305 ...and the bank's equity movement names no re-strike
-  - L307 the month's net income, tax, dividends, gains on paper, treasury cash and bank equity are the twin's, bit for bit
-  - L309 ...its retained earnings the twin's too: neither lost the premium
-  - L310 the bank's equity movement closes with no premium loss in it
-  - L312 ...and its equity's parts add up
-  - L313 the premium stands in what it carries: its unearned discount is the book's, the premium in it
-- **L328 3. the later effective yield: the interest method lot by lot, under the coupon, each month's step struck apart**
-  - L330 a twenty-year line
-  - L361 fixture: every month was watched
-  - L380 every month, what the bank held a month before yields last month's rate at last month's carrying and step: the
-  - L382 ...and the whole carries at that plus the lot the desk added at its cost, the month's ratio a face
-  - L383 ...so its yield moves only toward the lot's: between last month's and the lot's own
-  - L384 ...under the coupon and over nothing every month: it earns what it paid for
-  - L385 each month's step is the interest method's, struck apart: what it carries at its yield less its coupon
-  - L386 ...a premium wearing off every month: each step takes from the coupon's income, none adds to it
-  - L388 ...and its first month's step is not straight-line's (the premium over the months left)
-- **L397 4. maturity: a two-year line bought at a premium wears it off to nothing, and the month it is paid books no loss**
-  - L399 a two-year line
-  - L403 fixture: ...the bank carries it over its face after the settle
-  - L430 fixture: the line matured and left the books within 30 months, watched to its last month
-  - L436 every month the bank carried a premium on the line, the month's step took from it: worn off by the interest method
-  - L437 at its last month the step takes all the bank's own discount that is left: carried to its face at maturity
-  - L438 the month it was paid booked no gain or loss on paper: paid its face for what it carried at its face
-  - L440 ...and re-struck nothing
-  - L441 ...the bank paid at least its face on the line that month
-  - L500 fixture: a callable ten-year sold mostly to the households, and a tenth of their book sold to the desk
-  - L505 fixture: ...its first call months away, and the bank carries it over its face
-  - L518 the bank's step is the interest method's to the first call, called at 100 there (the call exception)
-  - L519 ...which wears the premium off faster than to maturity would
-  - L526 fixture: the call is open
-  - L529 when the call opens no premium is left on the line: carried to the call
-  - L534 fixture: the city called the line at 100
-  - L535 the bank was paid its face
-  - L536 ...and booked no loss on the call: it carried the line at no more than its face
-  - L543 fixture: a second such line, the bank carrying it over its face
-  - L545 callable now, the step takes the whole premium the bank carries on it
-  - L550 fixture: the line was not called in the month, and its accretion was watched
-  - L553 ...the month's accretion took what the bank carried on it whole
-  - L554 ...no premium left on the line after it
-  - L555 ...through the month's income, not a re-strike to retained earnings
-  - L567 a twenty-year line
-  - L577 fixture: the buyback retired the line, the bank paid for its part
-  - L578 its equity moved by the price against what it carried the line at: its own discount, the premium, in it
-  - L580 ...named as the buyback's gain or loss (Bank.sellPaperBack()), apart from the desks'
-  - L582 ...apart from any re-strike: none
-  - L587 a twenty-year line
-  - L609 fixture: the central bank bought part of the bank's paper at the top of the month
-  - L610 the bank booked the sale's result against what it carried the face at, the premium in it (the desks' lots at their
-  - L612 ...and re-struck nothing
-  - L643 fixture: the town sold its line
-  - L646 fixture: the households hold paper, and it stands over its face on the curve
-  - L652 fixture: they sold the desk some, over its face
-  - L653 the bank paid them what they raised
-  - L654 ...and booked nothing the day it bought (until BPM1 a loss of the premium)
-  - L655 ...its unearned discount fell by the premium it paid: carried, to be amortised
-  - L657 ...the book's figure moved with it, so nothing was re-struck
-  - L658 ...the carried figure the book's
-  - L687 fixture: the desk bought their paper over its face
-  - L688 the bank paid what their tills received
-  - L689 ...and booked nothing the day it bought
-  - L690 ...its own discount on the two pieces fell by the premium it paid, at one price a face
-  - L692 ...its unearned discount the same: carried
-  - L693 ...nothing re-struck
-  - L694 ...the carried figure the book's
-  - L710 fixture: the world took part of a line sold with the rates up
-  - L728 fixture: the world's paper left with the money, sold the desk over its face
-  - L729 the month's gains on paper: nothing booked for what the desk bought over face
-  - L731 ...nothing re-struck
-  - L732 ...the carried figure the book's
-  - L744 fixture: the central bank bought part of the line by its dial
-  - L765 fixture: the central bank sold the bank paper over its face at the top of the month
-  - L766 the bank booked nothing for what it bought
-  - L767 ...its unearned discount fell by the premium it paid: carried (the desks' lots at their cost taken out)
-  - L769 ...nothing re-struck
-- **L777 8. the equity bridge and the money audit to the cent, over the premium's settle and the month after**
-  - L781 fixture: the town sold its line
-  - L784 fixture: ...and reopened it at a premium
-- **L801 8 (continued). every month this harness played closed the audit and the bank's equity bridge, and re-struck nothing**
-  - L804 fixture: the harness played months
-  - L805 every month the money audit closed within its tolerance (a cent at the least)
-  - L806 every month the bank's equity movement left nothing unexplained
-  - L807 no month re-struck anything of the bank's discount: no premium was ever a capital loss
-- **L815 9. through a save: the signed discount crosses it to the bit, and the reloaded month is the live one's**
-  - L817 a twenty-year line
-  - L820 fixture: the bank carries the line over its face
-  - L837 fixture: the reloaded city has the line
-  - L838 the bank's own discount on the line, below nothing, is the saved one to the bit
-  - L840 ...and the bank's unearned discount as it carries it
-  - L841 ...so its next month's step is the live one's to the bit
-  - L845 the month after, the reloaded city's figures are the live one's, bit for bit
-  - L846 ...the line's discount still the live one's
-  - L857 a twenty-year line
-  - L865 fixture: the households hold paper over its face
-  - L868 fixture: ...and sold the desk some
-  - L882 ...and nothing was re-struck to make them
-  - L925 fixture: the city was played past m
-  - L926 fixture: ...and in some month its bank carried a premium on a line: the condition the finding was
-  - L927 every month of it the money audit closed
-  - L928 ...the bank's equity bridge left nothing unexplained
-  - L929 ...and nothing of the bank's discount was re-struck: no premium it paid was a loss to its capital
+  - L219 fixture:
+  - L220 fixture: ...the reopening raised more than its face: sold at a premium
+  - L221 fixture: ...and the bank took part of it, paying over face by more than its own discount on the line going in
+  - L271 a twenty-year line
+  - L286 its cash paid what the settle reports for the bank's part of the sale
+  - L287 what it carries the line at rose by exactly what it paid: the paper at its cost
+  - L288 ...so its own discount on the line fell by the premium, below nothing: the premium past its own discount carried
+  - L290 ...it carries the line over its face
+  - L291 the reopening was sold at the line's coupon, at a yield under it: the premium is the coupon over the market's yield
+  - L293 the bank's yield on what it carries is under the coupon, and over nothing: it earns the market's yield, not the coupon
+  - L295 nothing of its discount was re-struck at the settle
+  - L307 the city
+  - L307 its twin, the re-strike switched off
+  - L310 the settle's month re-struck nothing of the bank's discount
+  - L311 ...and the bank's equity movement names no re-strike
+  - L313 the month's net income, tax, dividends, gains on paper, treasury cash and bank equity are the twin's, bit for bit
+  - L315 ...its retained earnings the twin's too: neither lost the premium
+  - L316 the bank's equity movement closes with no premium loss in it
+  - L318 ...and its equity's parts add up
+  - L319 the premium stands in what it carries: its unearned discount is the book's, the premium in it
+- **L334 3. the later effective yield: the interest method lot by lot, under the coupon, each month's step struck apart**
+  - L336 a twenty-year line
+  - L367 fixture: every month was watched
+  - L386 every month, what the bank held a month before yields last month's rate at last month's carrying and step: the
+  - L388 ...and the whole carries at that plus the lot the desk added at its cost, the month's ratio a face
+  - L389 ...so its yield moves only toward the lot's: between last month's and the lot's own
+  - L390 ...under the coupon and over nothing every month: it earns what it paid for
+  - L391 each month's step is the interest method's, struck apart: what it carries at its yield less its coupon
+  - L392 ...a premium wearing off every month: each step takes from the coupon's income, none adds to it
+  - L394 ...and its first month's step is not straight-line's (the premium over the months left)
+- **L403 4. maturity: a two-year line bought at a premium wears it off to nothing, and the month it is paid books no loss**
+  - L405 a two-year line
+  - L409 fixture: ...the bank carries it over its face after the settle
+  - L436 fixture: the line matured and left the books within 30 months, watched to its last month
+  - L442 every month the bank carried a premium on the line, the month's step took from it: worn off by the interest method
+  - L443 at its last month the step takes all the bank's own discount that is left: carried to its face at maturity
+  - L444 the month it was paid booked no gain or loss on paper: paid its face for what it carried at its face
+  - L446 ...and re-struck nothing
+  - L447 ...the bank paid at least its face on the line that month
+  - L511 fixture: a callable ten-year sold mostly to the households, and a tenth of their book sold to the desk
+  - L516 fixture: ...its first call months away, and the bank carries it over its face
+  - L529 the bank's step is the interest method's to the first call, called at 100 there (the call exception)
+  - L530 ...which wears the premium off faster than to maturity would
+  - L537 fixture: the call is open
+  - L540 when the call opens no premium is left on the line: carried to the call
+  - L545 fixture: the city called the line at 100
+  - L546 the bank was paid its face
+  - L547 ...and booked no loss on the call: it carried the line at no more than its face
+  - L554 fixture: a second such line, the bank carrying it over its face
+  - L556 callable now, the step takes the whole premium the bank carries on it
+  - L561 fixture: the line was not called in the month, and its accretion was watched
+  - L564 ...the month's accretion took what the bank carried on it whole
+  - L565 ...no premium left on the line after it
+  - L566 ...through the month's income, not a re-strike to retained earnings
+  - L604 fixture: the review's case needs a yield under the treasury's floor
+  - L605 the bank's yield solver finds it, under its floor: the bounds widen until they hold the root
+  - L607 ...so the month's step takes the premium whole, to the call price at the call
+  - L611 fixture: a deep discount two months out needs a yield over the treasury's ceiling
+  - L612 ...and the solver finds that too, over its ceiling (
+  - L616 fixture: a callable ten-year, the households' book sold to the desk at
+  - L645 fixture: an accretion two months from the call, the bank carrying a premium at a yield under the treasury's floor
+  - L647 ...its step's yield prices the slice to the call at what the bank carries: the interest method's, under the floor
+  - L650 fixture: an accretion a month from the call, a premium carried
+  - L651 ...the month before the call takes the remainder whole
+  - L653 fixture: the call is open
+  - L654 when the call opens no premium is left on the line
+  - L658 fixture: the city called the line at 100
+  - L659 ...and the bank booked no loss on the call
+  - L683 a twenty-year line
+  - L705 fixture: a ten-year sold with the rates up and settled, the bank holding part of it at a discount
+  - L710 fixture: ...the twenty-year still over its face, so the book's net is over nothing and under the ten-year's own (a
+  - L718 fixture: the buyback retired the ten-year, the bank paid for its part
+  - L722 the buyback booked the price less what the bank carried the ten-year at, its own discount whole
+  - L724 ...as its card struck it before the buyback (Game.bankBuybackGain())
+  - L725 ...its equity moved by that
+  - L726 ...its unearned discount fell by the ten-year's own, whole
+  - L727 ...apart from any re-strike: none
+  - L738 a twenty-year line
+  - L748 fixture: the buyback retired the line, the bank paid for its part
+  - L749 its equity moved by the price against what it carried the line at: its own discount, the premium, in it
+  - L751 ...named as the buyback's gain or loss (Bank.sellPaperBack()), apart from the desks'
+  - L753 ...apart from any re-strike: none
+  - L758 a twenty-year line
+  - L780 fixture: the central bank bought part of the bank's paper at the top of the month
+  - L781 the bank booked the sale's result against what it carried the face at, the premium in it (the desks' lots at their
+  - L783 ...and re-struck nothing
+  - L814 fixture: the town sold its line
+  - L817 fixture: the households hold paper, and it stands over its face on the curve
+  - L823 fixture: they sold the desk some, over its face
+  - L824 the bank paid them what they raised
+  - L825 ...and booked nothing the day it bought (until BPM1 a loss of the premium)
+  - L826 ...its unearned discount fell by the premium it paid: carried, to be amortised
+  - L828 ...the book's figure moved with it, so nothing was re-struck
+  - L829 ...the carried figure the book's
+  - L858 fixture: the desk bought their paper over its face
+  - L859 the bank paid what their tills received
+  - L860 ...and booked nothing the day it bought
+  - L861 ...its own discount on the two pieces fell by the premium it paid, at one price a face
+  - L863 ...its unearned discount the same: carried
+  - L864 ...nothing re-struck
+  - L865 ...the carried figure the book's
+  - L881 fixture: the world took part of a line sold with the rates up
+  - L899 fixture: the world's paper left with the money, sold the desk over its face
+  - L900 the month's gains on paper: nothing booked for what the desk bought over face
+  - L902 ...nothing re-struck
+  - L903 ...the carried figure the book's
+  - L915 fixture: the central bank bought part of the line by its dial
+  - L936 fixture: the central bank sold the bank paper over its face at the top of the month
+  - L937 the bank booked nothing for what it bought
+  - L938 ...its unearned discount fell by the premium it paid: carried (the desks' lots at their cost taken out)
+  - L940 ...nothing re-struck
+- **L948 8. the equity bridge and the money audit to the cent, over the premium's settle and the month after**
+  - L952 fixture: the town sold its line
+  - L955 fixture: ...and reopened it at a premium
+- **L972 8 (continued). every month this harness played closed the audit and the bank's equity bridge, and re-struck nothing**
+  - L975 fixture: the harness played months
+  - L976 every month the money audit closed within its tolerance (a cent at the least)
+  - L977 every month the bank's equity movement left nothing unexplained
+  - L978 no month re-struck anything of the bank's discount: no premium was ever a capital loss
+- **L986 9. through a save: the signed discount crosses it to the bit, and the reloaded month is the live one's**
+  - L988 a twenty-year line
+  - L991 fixture: the bank carries the line over its face
+  - L1008 fixture: the reloaded city has the line
+  - L1009 the bank's own discount on the line, below nothing, is the saved one to the bit
+  - L1011 ...and the bank's unearned discount as it carries it
+  - L1012 ...so its next month's step is the live one's to the bit
+  - L1016 the month after, the reloaded city's figures are the live one's, bit for bit
+  - L1017 ...the line's discount still the live one's
+  - L1028 a twenty-year line
+  - L1036 fixture: the households hold paper over its face
+  - L1039 fixture: ...and sold the desk some
+  - L1053 ...and nothing was re-struck to make them
+  - L1096 fixture: the city was played past m
+  - L1097 fixture: ...and in some month its bank carried a premium on a line: the condition the finding was
+  - L1098 every month of it the money audit closed
+  - L1099 ...the bank's equity bridge left nothing unexplained
+  - L1100 ...and nothing of the bank's discount was re-struck: no premium it paid was a loss to its capital
 
 ## BooksCheck.java - 57 labelled assertions
 
