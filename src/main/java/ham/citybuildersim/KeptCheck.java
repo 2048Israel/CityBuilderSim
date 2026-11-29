@@ -5399,6 +5399,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     /** The months a piece of paper 66's boxes and 67's book row are drawn on must still run: 66 lands a dozen months, 67 fewer. */
     static final int PAPER_LASTS = 60;
 
+    /** The month-closes of prices a line's page needs before it draws its PathChart (FinancesScreen.linePage(): two points make a line). */
+    static final int PRICED_CLOSES = 2;
+
     /**
      * KS2: the piece of paper sections 66 and 67 draw on, caused. The city's own longest piece when it runs PAPER_LASTS months more;
      * otherwise a long-dated bond put on the books as section 71 puts one (KS1), since what the market sold the city, and when it
@@ -5501,6 +5504,15 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     static void moneyPictures(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 64: the pictures on the money screens are kept ---");
         Debt piece = paperLasting(g, bench, "64's census of the pictures");
+        // ASH4 (2026-11-28): a line's page draws its PathChart once the piece has PRICED_CLOSES month-closes of prices
+        // (FinancesScreen.linePage(), DebtManager.recordTheBook()), and paper paperLasting() put on the books this month has none: on
+        // ASH4's path section 60 sells none of PAPER's six, the city's own paper runs out within PAPER_LASTS by m2545 and the census
+        // drew the line's page of a bond with an empty path (0 pages; the box's tip run the same at m2544). The census plays the
+        // months that close its price, so the line it reads is priced through the model; on main the city's own paper is.
+        int closes = 0;
+        while (piece != null && fx(piece::getPricePath).length < PRICED_CLOSES && closes++ < PRICED_CLOSES) fx(() -> { month(g); return null; });
+        if (closes > 0) System.out.println("  " + closes + " months played so the census's piece (due month " + piece.getMaturityMonth()
+                + ") has " + fx(piece::getPricePath).length + " month-closes of prices");
         List<Spot> spots = pictureSpots(g, bench, piece);
         java.util.Map<String, List<Spot>> seen = new java.util.LinkedHashMap<>();
         for (Spot s : spots) {
