@@ -890,7 +890,7 @@ public class BondPremiumCheck {
     static final int REPLAY_SEED = 4, REPLAY_CROSSING = 176;
     /** Played to here: past the crossing by two years. */
     static final int REPLAY_END = REPLAY_CROSSING + 24;
-    /** The ensemble's ZERO_HOT (tools/ensemble/Ensemble.java): the autopilot at TARGET, held at 0% from HOT_START for HOT_ZERO_MONTHS. */
+    /** The ensemble's ZERO_HOT (the runner in tools/ensemble/): the autopilot at TARGET, held at 0% from HOT_START for HOT_ZERO_MONTHS. */
     static final double TARGET = .02;
     static final int HOT_START = 42, HOT_ZERO_MONTHS = 240;
 
