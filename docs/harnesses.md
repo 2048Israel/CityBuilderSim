@@ -2,7 +2,7 @@
 
 Generated 2026-11-28 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**268 harness files, 31,204 labelled assertions.** AllChecks runs 268 of them.
+**268 harness files, 31,202 labelled assertions.** AllChecks runs 268 of them.
 
 ## Which harnesses read which class
 
@@ -1044,7 +1044,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1888 a skip lists every sale automatic building made: at least each ask offered again, one a line with its stop, its tail and
   - L1893 ...and its headlines say automatic building came up short at its cap, and how many times it sold
 
-## AutoBuildCheck.java - 82 labelled assertions
+## AutoBuildCheck.java - 80 labelled assertions
 
 > Automatic building (0.7.73, batch N4): AutoBuilder's month held to its
 > rules, in a city it builds for decades and in fixtures that cause each of
@@ -1126,33 +1126,31 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1226 fiscal room does not reintroduce a payback veto on work already ordered
 - **L1369 7. a young city refused for a small sum keeps building (FW4)**
   - L1437 fixture: at the reserve its pass holds an order for the money, none ordered ahead of it
-  - L1440 fixture: the first refused order is for the young city's own general-care shortage
-  - L1522 the formerly refused general-care service itself gains operating capacity, and the city grows
-  - L1552 fixture: the elementary demand warrants a first school and stays below half its places
-  - L1663 fixture: the first measure the town is short of (those before it brought ahead, standing) has a card in its ranking
-  - L1687 ...and its log says the first was more than the money would pay for
-  - L1723 it buys no ground - not the city's deficit, and not an order's own, which could not be placed - and places
-  - L1728 ...and the inbox says how much more ground its buildings stand on than it owns, naming the land office
-  - L1761 fixture: the town short of a service, with no ground free
-  - L1776 ...and the inbox notes the purchase and why: the offers, the order and what it lacked
-  - L1782 ...its log's order carries the ground: its square feet, price and places
-  - L1790 fixture: the zero-limit town owes central-bank advances
-  - L1806 fixture: no ground free and the cash at a month's tax: an order that needs ground and money
-  - L1807 at a debt limit of 0% - the town over it, owing its central bank's advances (0.7.101; within it on its bonds and
-  - L1830 under a limit every bond would cross it buys no ground and borrows nothing - for no building in the advice's
-  - L1864 over the limit it buys no ground and places nothing, and borrows nothing
-  - L1904 fixture: no ground free and every offer with ore under it, dry ground in each - Build's shortcut would buy one
-  - L1906 it buys none of them - no field for its ore - and holds the order for want of ground
-  - L1909 ...and the inbox says so, naming the land office
-  - L1912 ...settled the month it is switched off
-  - L1988 fixture: the funding-page bond actually puts the town over its debt limit
-  - L2012 ...overdrawn, the bond's cash clears the overdraft first: all the city owes after it is its paper, the bond's face
-  - L2070 under the limit, a bond that would take the debt past it is not taken: held for the limit, no paper, the
-  - L2095 over the limit it builds nothing and borrows nothing, though the cash would pay: held for the limit
-  - L2100 ...and the inbox says the city is over the limit, and names Build from cash anyway
-  - L2131 ...and with the cash at a month's tax, held for the cash, nothing borrowed, the inbox saying it builds from
-- **L2148 8. care of every kind is essential, on a deficit (CC1-S)**
-  - L2189 a school is essential too: the same deficit does not hold it for payback
+  - L1560 fixture: the elementary demand warrants a first school and stays below half its places
+  - L1671 fixture: the first measure the town is short of (those before it brought ahead, standing) has a card in its ranking
+  - L1695 ...and its log says the first was more than the money would pay for
+  - L1731 it buys no ground - not the city's deficit, and not an order's own, which could not be placed - and places
+  - L1736 ...and the inbox says how much more ground its buildings stand on than it owns, naming the land office
+  - L1769 fixture: the town short of a service, with no ground free
+  - L1784 ...and the inbox notes the purchase and why: the offers, the order and what it lacked
+  - L1790 ...its log's order carries the ground: its square feet, price and places
+  - L1798 fixture: the zero-limit town owes central-bank advances
+  - L1814 fixture: no ground free and the cash at a month's tax: an order that needs ground and money
+  - L1815 at a debt limit of 0% - the town over it, owing its central bank's advances (0.7.101; within it on its bonds and
+  - L1838 under a limit every bond would cross it buys no ground and borrows nothing - for no building in the advice's
+  - L1872 over the limit it buys no ground and places nothing, and borrows nothing
+  - L1912 fixture: no ground free and every offer with ore under it, dry ground in each - Build's shortcut would buy one
+  - L1914 it buys none of them - no field for its ore - and holds the order for want of ground
+  - L1917 ...and the inbox says so, naming the land office
+  - L1920 ...settled the month it is switched off
+  - L1996 fixture: the funding-page bond actually puts the town over its debt limit
+  - L2020 ...overdrawn, the bond's cash clears the overdraft first: all the city owes after it is its paper, the bond's face
+  - L2078 under the limit, a bond that would take the debt past it is not taken: held for the limit, no paper, the
+  - L2103 over the limit it builds nothing and borrows nothing, though the cash would pay: held for the limit
+  - L2108 ...and the inbox says the city is over the limit, and names Build from cash anyway
+  - L2139 ...and with the cash at a month's tax, held for the cash, nothing borrowed, the inbox saying it builds from
+- **L2156 8. care of every kind is essential, on a deficit (CC1-S)**
+  - L2197 a school is essential too: the same deficit does not hold it for payback
 
 ## BankCheck.java - 624 labelled assertions
 
@@ -19115,106 +19113,106 @@ _(this harness does not label its checks through a helper - it prints its findin
 >      gate (another sector's staffing() of the same template) refuses a Convenience Store; while the town goes short of shops
 > ...
 
-- **L211 1. the trap, caused: a shop the town goes without is staffed at the fill, and no other building is**
-  - L220 fixture: the city is founded the 1900 way and the catalogue has a Convenience Store and a Filling Station
-  - L222 fixture: the Convenience Store is a shop (coverage) and the Filling Station is not
-  - L223 fixture: Retail owns no building, standing or on site
-  - L230 premise: the diploma band is over-posted (its spare is negative: the 1900 founding's own posts outrun its workers)
-  - L231 premise: the ordinary gate refuses the Convenience Store (no unfillable band, but under MIN_STAFFABLE_TO_ORDER of its posts)
-  - L234 the first month the town's fill could staff it came within HUNT_BOUND months of the founding
-  - L237 the town goes short of shops: the shops it has, at their nameplate, serve fewer baskets than the households need
-  - L238 Retail's gate staffs a shop the town goes without at the fill
-  - L239 ...so Retail's gate passes the Convenience Store, with no band nobody could fill
-  - L240 ...at a share of its posts that reaches MIN_STAFFABLE_TO_ORDER
-  - L241 ...which is more than the ordinary reading of the same posts
-  - L245 ...and is the larger of the ordinary share and the share the fill staffs, recomputed from the same posts
-  - L247 ...and a planner's order of one passes the gate
-  - L250 Retail's planner orders a shop (a template with coverage), and the staffing gate holds nothing back
-  - L255 BOTH SIDES: Retail does not stage a Filling Station (coverage 0) at the fill
-  - L257 ...so its share is the ordinary reading's
-  - L258 ...and so is its unfillable band
-  - L269 fixture: standing Convenience Stores cover the households' need at their nameplate
-  - L272 BOTH SIDES: Retail then does not stage a Convenience Store at the fill
-  - L274 ...and its share of the Convenience Store is the ordinary reading again
-  - L275 ...and the planner orders no more shops while they cover the town
-  - L285 premise: thinned, the shops standing serve fewer baskets at their operating rate than the households need
-  - L287 BOTH SIDES: a shop short of staff is not one the town goes without: read at the nameplate, the town is not short
-  - L289 ...so Retail does not stage another Convenience Store at the fill
-  - L290 ...and its share of one is the ordinary reading
-- **L296 2. the trap played: a shop stands, is stocked, sells, and the shelves stop leaving the town hungry**
-  - L301 fixture: the trapped city has no shop and its shelf is empty before the first month played
-  - L307 premise: the diploma band is over-posted and the ordinary gate refuses the Convenience Store, the shops' gate alone passing it
-  - L310 premise: the shelves leave the town short (more than HUNGER_YELLOW of it)
-  - L324 Retail ordered a shop within
-  - L325 a Retail shop stands within
-  - L326 the shelf holds stock within
-  - L327 baskets are sold within
-  - L328 the households short of stock fall under HUNGER_YELLOW within
-  - L329 ...and are still under it at the bound
-  - L330 once the shop stands the town no longer goes short of shops
-- **L337 3. the screens: hunger reaches FOOD on NEEDS YOU, at the door that mends it**
-  - L343 fixture: no shop stands and the shelf is empty
-  - L344 premise: the town goes hungry at the red line, from the empty shelf (more of it short of stock than priced out)
-  - L348 FOOD reads level 2 (red) at red hunger
-  - L349 ...and its door is the shops (Build > Shops), the shelves being the larger half
-  - L351 NEEDS YOU lists a FOOD row, so the header cannot say \"Nothing needs you\"
-  - L353 ...and measure() lists it among every row, at level 2
-  - L365 premise: the dearer shelf priced more of the town out of a basket than before
-  - L366 premise: more of the town is priced out than short of stock, and it is at the red line
-  - L369 FOOD reads level 2 there too, and its door is the food promise (Policy > Promises > Food)
-  - L371 ...and NEEDS YOU lists it
-  - L383 fixture: a shop stands and sells, and under HUNGER_YELLOW of the town goes hungry within FED_BOUND months
-  - L387 FOOD reads level 0 in a fed city
-  - L388 ...and NEEDS YOU has no FOOD row, while measure() still lists the row
-  - L393 in every month played the FOOD row followed the thresholds (level 1 at HUNGER_YELLOW, 2 at HUNGER_RED), the door and NEEDS YOU's list
-  - L395 ...and all three levels and both doors were met among them
-- **L432 4. the index: a basket with no groceries bases on what the city buys, and groceries join it**
-  - L451 (a)
-  - L459 (a) rent and meals bought base the index at exactly the SETTLING_MONTHS-th such month, never before,
-  - L461 (a) ...and the header's months until a rate count down from SETTLING_MONTHS + WINDOW instead of standing still
-  - L462 (a) ...the basket holding rent and meals and no groceries,
-  - L476 (a) rent and
-  - L496 (b) rent alone never bases the index
-  - L497 (b) rent and the city's own fees (SERVICES) never base it
-  - L501 (b) ...nor with SERVICES given in the price and spend arrays too
-  - L502 (b) rent and a shelf price nobody bought at never base it
-  - L503 (b) rent and groceries bought at no price never base it
-  - L504 (b) rent and a meal priced and not bought never base it
-  - L505 (b) rent and meals bought at no price never base it
-  - L506 (b) groceries and meals bought and priced, with no rent priced, never base it
-  - L508 (b) ...nor with a rent priced and none paid
-  - L527 (c) after the basing with no groceries their weight is nothing
-  - L545 (c) groceries bought for WEIGHT_MONTHS-1 months leave their weight at nothing
-  - L546 (c) ...and at the WEIGHT_MONTHS-th month they join the basket
-  - L548 (c) ...at the share of the trailing year's spending they were bought for
-  - L550 (c) ...with rent and meals still in it
-  - L551 (c) the level does not jump across the link: prices held flat, the month before and the month of the link
-  - L552 (c) ...and with rent and meals drifting, the level stays that of a basket groceries never joined in every month to the link, the link's included
-  - L560 (c) once joined a dearer shelf moves the index by its weight times the rise, from the level the basket was linked at
-  - L573 (c) a month with no sale among the year's holds the join off until a whole year of sales (the 2 x WEIGHT_MONTHS-th month)
-  - L592 (d) the first rate comes at the SETTLING_MONTHS + WINDOW-th month, not never
-  - L594 (d) ...hasRate() is true exactly once the ring holds more than WINDOW readings, and reads nothing before the basing
-  - L595 (d) ...and the months until a rate follow the readings to nothing
-  - L598 (d) the rule reads a rate above nothing from a rising meal price
-  - L599 (d) ...equal to the year-on-year change of the level as the index's own readings give it
-  - L604 (d) ...and is the meals' rise at the meals' weight in the basket
-  - L626 (e) rent and groceries bought base the index at the SETTLING_MONTHS-th such month, the rent-only months before not counted
-  - L628 (e) ...with groceries in the basket from the basing
-  - L629 (e) ...and the basket is never relinked for them afterwards
-- **L655 5. the gap: an order is read at the fill only up to the shops that close the town's gap, the rest the ordinary way**
-  - L667 fixture: the trapped town has no shop standing or on site, so its gap is the households' whole need
-  - L669 the gap's units are the fewest stalls whose nameplate closes it, and more than one
-  - L671 ...and of a Convenience Store, the one that closes it
-  - L672 BOTH SIDES: of a Filling Station (coverage 0), none
-  - L681 premise: the city's fill would staff
-  - L684 an order of
-  - L686 an order of
-  - L690 a count of three Convenience Stores is cut to the one that closes the gap
-  - L694 Retail's planner orders a shop, no more of it than close the gap
-- **L702 6. the money audit: every month played is exact to the cent**
-  - L705 every month section 2's city played (the founding's months to the trap included) has a money audit
-  - L707 ...and each one's residual is within MoneyAudit.tolerance(CENT, moved)
-  - L708 every month the other cities played has an audit, and each one's residual is within the tolerance too
+- **L226 1. the trap, caused: a shop the town goes without is staffed at the fill, and no other building is**
+  - L235 fixture: the city is founded the 1900 way and the catalogue has a Convenience Store and a Filling Station
+  - L237 fixture: the Convenience Store is a shop (coverage) and the Filling Station is not
+  - L238 fixture: Retail owns no building, standing or on site
+  - L245 premise: the diploma band is over-posted (its spare is negative: the 1900 founding's own posts outrun its workers)
+  - L246 premise: the ordinary gate refuses the Convenience Store (no unfillable band, but under MIN_STAFFABLE_TO_ORDER of its posts)
+  - L249 the first month the town's fill could staff it came within HUNT_BOUND months of the founding
+  - L252 the town goes short of shops: the shops it has, at their nameplate, serve fewer baskets than the households need
+  - L253 Retail's gate staffs a shop the town goes without at the fill
+  - L254 ...so Retail's gate passes the Convenience Store, with no band nobody could fill
+  - L255 ...at a share of its posts that reaches MIN_STAFFABLE_TO_ORDER
+  - L256 ...which is more than the ordinary reading of the same posts
+  - L262 ...and is the largest of the ordinary share, the share the fill staffs and the share of the job that staff does,
+  - L264 ...and a planner's order of one passes the gate
+  - L267 Retail's planner orders a shop (a template with coverage), and the staffing gate holds nothing back
+  - L272 BOTH SIDES: Retail does not stage a Filling Station (coverage 0) at the fill
+  - L274 ...so its share is the ordinary reading's
+  - L275 ...and so is its unfillable band
+  - L286 fixture: standing Convenience Stores cover the households' need at their nameplate
+  - L289 BOTH SIDES: Retail then does not stage a Convenience Store at the fill
+  - L291 ...and its share of the Convenience Store is the ordinary reading again
+  - L292 ...and the planner orders no more shops while they cover the town
+  - L302 premise: thinned, the shops standing serve fewer baskets at their operating rate than the households need
+  - L304 BOTH SIDES: a shop short of staff is not one the town goes without: read at the nameplate, the town is not short
+  - L306 ...so Retail does not stage another Convenience Store at the fill
+  - L307 ...and its share of one is the ordinary reading
+- **L313 2. the trap played: a shop stands, is stocked, sells, and the shelves stop leaving the town hungry**
+  - L318 fixture: the trapped city has no shop and its shelf is empty before the first month played
+  - L324 premise: the diploma band is over-posted and the ordinary gate refuses the Convenience Store, the shops' gate alone passing it
+  - L344 premise: until a shop sells, the shelves leave the town short (more than HUNGER_YELLOW of it)
+  - L346 Retail ordered a shop within
+  - L347 a Retail shop stands within
+  - L348 the shelf holds stock within
+  - L349 baskets are sold within
+  - L350 the households short of stock fall under HUNGER_YELLOW, a shop selling, within
+  - L351 ...and are still under it at the bound
+  - L352 once the shop stands the town no longer goes short of shops
+- **L359 3. the screens: hunger reaches FOOD on NEEDS YOU, at the door that mends it**
+  - L372 fixture: no shop sells yet and the shelf is empty
+  - L373 premise: the town goes hungry at the red line, from the empty shelf (more of it short of stock than priced out)
+  - L377 FOOD reads level 2 (red) at red hunger
+  - L378 ...and its door is the shops (Build > Shops), the shelves being the larger half
+  - L380 NEEDS YOU lists a FOOD row, so the header cannot say \"Nothing needs you\"
+  - L382 ...and measure() lists it among every row, at level 2
+  - L394 premise: the dearer shelf priced more of the town out of a basket than before
+  - L395 premise: more of the town is priced out than short of stock, and it is at the red line
+  - L398 FOOD reads level 2 there too, and its door is the food promise (Policy > Promises > Food)
+  - L400 ...and NEEDS YOU lists it
+  - L412 fixture: a shop stands and sells, and under HUNGER_YELLOW of the town goes hungry within FED_BOUND months
+  - L416 FOOD reads level 0 in a fed city
+  - L417 ...and NEEDS YOU has no FOOD row, while measure() still lists the row
+  - L422 in every month played the FOOD row followed the thresholds (level 1 at HUNGER_YELLOW, 2 at HUNGER_RED), the door and NEEDS YOU's list
+  - L424 ...and all three levels and both doors were met among them
+- **L461 4. the index: a basket with no groceries bases on what the city buys, and groceries join it**
+  - L480 (a)
+  - L488 (a) rent and meals bought base the index at exactly the SETTLING_MONTHS-th such month, never before,
+  - L490 (a) ...and the header's months until a rate count down from SETTLING_MONTHS + WINDOW instead of standing still
+  - L491 (a) ...the basket holding rent and meals and no groceries,
+  - L505 (a) rent and
+  - L525 (b) rent alone never bases the index
+  - L526 (b) rent and the city's own fees (SERVICES) never base it
+  - L530 (b) ...nor with SERVICES given in the price and spend arrays too
+  - L531 (b) rent and a shelf price nobody bought at never base it
+  - L532 (b) rent and groceries bought at no price never base it
+  - L533 (b) rent and a meal priced and not bought never base it
+  - L534 (b) rent and meals bought at no price never base it
+  - L535 (b) groceries and meals bought and priced, with no rent priced, never base it
+  - L537 (b) ...nor with a rent priced and none paid
+  - L556 (c) after the basing with no groceries their weight is nothing
+  - L574 (c) groceries bought for WEIGHT_MONTHS-1 months leave their weight at nothing
+  - L575 (c) ...and at the WEIGHT_MONTHS-th month they join the basket
+  - L577 (c) ...at the share of the trailing year's spending they were bought for
+  - L579 (c) ...with rent and meals still in it
+  - L580 (c) the level does not jump across the link: prices held flat, the month before and the month of the link
+  - L581 (c) ...and with rent and meals drifting, the level stays that of a basket groceries never joined in every month to the link, the link's included
+  - L589 (c) once joined a dearer shelf moves the index by its weight times the rise, from the level the basket was linked at
+  - L602 (c) a month with no sale among the year's holds the join off until a whole year of sales (the 2 x WEIGHT_MONTHS-th month)
+  - L621 (d) the first rate comes at the SETTLING_MONTHS + WINDOW-th month, not never
+  - L623 (d) ...hasRate() is true exactly once the ring holds more than WINDOW readings, and reads nothing before the basing
+  - L624 (d) ...and the months until a rate follow the readings to nothing
+  - L627 (d) the rule reads a rate above nothing from a rising meal price
+  - L628 (d) ...equal to the year-on-year change of the level as the index's own readings give it
+  - L633 (d) ...and is the meals' rise at the meals' weight in the basket
+  - L655 (e) rent and groceries bought base the index at the SETTLING_MONTHS-th such month, the rent-only months before not counted
+  - L657 (e) ...with groceries in the basket from the basing
+  - L658 (e) ...and the basket is never relinked for them afterwards
+- **L685 5. the gap: an order is read at the fill only up to the shops that close the town's gap, the rest the ordinary way**
+  - L697 fixture: the trapped town has no shop standing or on site, so its gap is the households' whole need
+  - L699 the gap's units are the fewest stalls whose nameplate closes it, and more than one
+  - L701 ...and of a Convenience Store, the one that closes it
+  - L702 BOTH SIDES: of a Filling Station (coverage 0), none
+  - L711 premise: the city's fill would staff
+  - L714 an order of
+  - L717 an order of
+  - L721 a count of three Convenience Stores is cut to the one that closes the gap
+  - L725 Retail's planner orders a shop, no more of it than close the gap
+- **L733 6. the money audit: every month played is exact to the cent**
+  - L736 every month section 2's city played (the founding's months to the trap included) has a money audit
+  - L738 ...and each one's residual is within MoneyAudit.tolerance(CENT, moved)
+  - L739 every month the other cities played has an audit, and each one's residual is within the tolerance too
 
 ## HydroCheck.java - 102 labelled assertions
 

@@ -144,7 +144,31 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
 
 ## Checks
 
-(filled at the end)
+- `./batch-check.sh --fast`: exit 0 (compile, maps, Stale 0 firm findings, tree). `./batch-check.sh AshbourneMendsCheck`:
+  exit 0. The pick (`sh tools/pick.sh origin/main HEAD`): ALL (AllChecks changed), so a dry run is owed.
+- Named, one at a time, green: AshbourneMendsCheck, HungerCheck, GroceryCheck, TreasuryCheck, SaveFileCheck,
+  ReadPathCheck, YearBookCheck, StaffingDrawCheck, StaffingTieCheck, PriceLevelCheck, FoodIndustryCheck,
+  FoundingYardCheck, NewGameCheck, LuxuryRetailCheck, HousingCheck, BankCheck, DebtMoneysCheck, LicenceFeesCheck,
+  SchoolingLadderCheck, Village1900Check, GapOrderCheck, YoungBankCheck, RestaurantsCheck, HouseholdCheck, LabourCheck,
+  PopulationCheck, BuildCardCheck; by the slices BuybackCheck, CentralBankPaceCheck, BusinessServicesCheck,
+  BuildAdviceCheck (CentralBankCheck showed 0 FAIL through 26 sections before the slice stopped it).
+- Main's known reds only: InvestCheck (gate.txt), AutoBuildCheck (FS12's replay premise), PlanCheck ((g) and (2),
+  gate.txt), and PlanCheck's "each planned in no more than 40 ms" on the loaded laptop (no map code changed; the gate box
+  judges timing).
+- Village1900Check's known-red row (HT1-H, "today's twin's homes ask a household alone under 1.5 times
+  TARGET_RENT_BURDEN", whose cause was the first year without a shop) is green here.
+- Restated to the new law (check reality: a settlement's first store opens in weeks):
+  - TreasuryCheck's roads (above).
+  - HungerCheck sections 1, 2, 3 and 5: the trap now springs in the arrivals' first month, before they have shopped.
+    - The planner is asked once they have (`plannedOnceAsked`), and orders at month 4.
+    - The shelves' hunger is read in the months the shop is built (short from +2, at worst .787, fed once it sells
+      +5).
+    - The gate's share is the largest of the three readings.
+    - The stall is 6 baskets, so the month-3 gap of 15 takes three.
+  - AutoBuildCheck section 7: the first refused order is one of the young city's own shortages; its Streets rank first
+    on the new path.
+- ★ A slice stopped its own CentralBankCheck run with a process filter, which may have ended other sessions' JVMs (20:10
+  to 20:38); the orchestrator was told. The second slice's brief forbade it.
 
 ## For the manual
 
