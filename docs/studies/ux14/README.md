@@ -13,7 +13,7 @@ each one comes from.
 "First image i like it, except cash is just treasury and is already n the top no? And debt id rather know debt to
 gdp ratio, image two utterely loving it, lenses loving it".
 
-- **★ A is the build** (mock-01 and mock-02, the lenses' list above the zoom). B and C are dropped.
+- **★ A is the build, the default** (mock-01 and mock-02, the lenses' list above the zoom). B and C come back as choices (below).
 - **Two changes to the right wing:**
   - **No Cash:** it repeats the strip's Treasury figure (D$187.9T in both places on mock-01). Whatever fills the
     freed space must not repeat the strip either, UX14's call.
@@ -21,6 +21,21 @@ gdp ratio, image two utterely loving it, lenses loving it".
     line. It comes from a new getter for the city's ratio, through `NationalAccounts.getDebtToGdp`, and agrees with
     the strip's GDP.
 - The brief, `docs/queue/UX14.md` "Jerus's pick", has it in full. It overrides the right wing's figures below.
+
+### More picks (2026-11-29, desk chat about 19:00)
+
+"Yes be able to switch the stuff on the console" and "Image 3 had the best console shape and i love ticket.png image
+for its wuick borrow".
+- **A switchable console:**
+  - each wing's figures are picked from a list, and a wing can be swapped whole;
+  - C's gauges, quick build, money and debt, and maybe the lenses are the choices, so B and C come back as choices;
+  - A with the changes above is the default;
+  - the choice is kept in `GamePrefs`, never in a save.
+- **The shape is UX15's ticket console** (mock-03-ticket, `borrow.css` `.console`): an even 100 px band, 1150 px
+  wide, its top corners rounded 60 px, with a 46x22 pill handle inside its top centre. It replaces the crowned shell
+  drawn below. This is the desk chat's reading of "image 3", which he has been asked to confirm.
+- **Borrow on the console opens UX15's ticket.** The ticket's whole-page link opens UX15's A.
+- The brief, `docs/queue/UX14.md`, has it in full.
 
 ## ★ The recommendation: quick build left, money and debt right, the lenses by the zoom
 
