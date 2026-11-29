@@ -303,6 +303,62 @@ Bank failures, an info row, rose: AUTO2 108 in 15 of 16 runs against 58 in 14, H
 47; ZERO_HOT fell, 18 against 31. Time per run (median): AUTO2 405.6 s, ZERO_SLACK 361.8, ZERO_HOT 25.6, SHOCK 92.3,
 HIGH 64.5; 251.4 minutes in all.
 
+## Bank failures: the premium the bank pays for the city's paper (main's floor, BPM1's)
+
+The orchestrator asked for the cause of bank failures roughly doubling, from the runs' own output (a helper read them;
+its scripts are in `target/ash/bankfail/`). First run, against main 0.9.222's runs of the same seeds: AUTO2 108 failures
+in 15 of 16 runs against 58 in 14, ZERO_SLACK 92 against 46, SHOCK 64 against 47, HIGH 62 against 42, ZERO_HOT 18
+against 31. The four autopilot policies play the same months until they switch, so a failure in the founding or the
+young city is counted in each; AUTO2's own excess is +8 in the founding (before m240), +10 in the young city (m240-720)
+and +32 later.
+
+- **When, and at what rate.** Every extra failure falls on a falling rate: in AUTO2, 66 failures with the rate down
+  over the year before against main's 16, and the rest 42 against 42. ASH2's stand at a median 5.6% (its year's mean
+  6.5%), down 1.8 points over the year, and in 99 of 108 the dial had not been at 0% in the ten years before. Main's
+  stand at 10.3%, up 4.2 points over the year, 26.5 months after the dial left 0%. A run's highest rate is lower,
+  20.3% against 26.2%. The extra ones are both new episodes (47 against 27) and repeats within three years (61 against
+  31).
+- **Not the channel.** Loan defaults: unemployment at the failures is 8.4% against main's 12.5%, and the distress
+  columns are flat over the year before. Deposit flight: household deposits are up 17% and M2 14% over the year
+  before, where main's are down 9.9% and 7.6%, the run of a hike. The window: no advance before a failure, and
+  borrowing only after it.
+- **The channel** shows in two replays on the rerun's classes, AUTO2 seeds 2 and 4, with every term of the bank's
+  equity movement as a column. Seed 2 matches the box's run in all 639 months, seed 4 to m894. The bank pays over
+  face for the city's paper, and its book carries paper at face at most, its unearned discount floored at nothing
+  (`Bank.takePaperOntoTheBook()`, `Debt.settled()`), so the premium is a loss to equity in the month it buys. It
+  takes two paths:
+  - **At the auction.** A line first sold at the peak is reopened (`Game.restrikeBankDiscount()`: "a premium the bank
+    pays beyond its own discount on the line (the floor), as on main"). In seed 2, m373-383, lines sold at 25-29%
+    were priced at 8-11% and the bank paid 1.8 to 2.5 times face. Each premium (3.2k to 9.8k) was more than the
+    bank's equity (3.3k to 5.6k): eight failures in eleven months, each month's new paper paying for the last rescue.
+  - **At the desk.** Households sell their paper to the bank while its market yield is under the bank's deposit
+    rate, which moves a sixth of the way a month toward the rate its funding asks (`Bank.DEPOSIT_RATE_SPEED`;
+    `HouseholdBalance.sellPaperForSpread()`). In seed 4,
+    m1823-1830, households sold about a tenth of their paper a month, 269M of face down to 128M, at 1.46 to 1.62
+    times face: -12.9M a month against equity of about 20M, and three failures. The sales stopped when the yield came
+    back over the deposit rate, and the bank then earned +1.4M a month.
+
+  Over seed 4's failure windows: paper -80.6M, auction premiums -74.8M, operating income +14.5M. In the replays,
+  households sold paper to the bank before 22 of the 24 falling-rate failures; the other two were the desk's shares
+  marked down (seed 4, m292 and m296).
+- **Why ASH2 meets it more.** The smoothed rule comes down slowly. Paper first sold at a peak is priced far over face
+  for months, and the deposit rate stays above the paper's yield the whole way down, so households keep selling to
+  the bank. Under main the dial dropped at once, and its failures came on the way up.
+- **Reality.** A bank that buys a bond at its market price books no loss. At amortized cost a premium is a yield
+  adjustment spread over the bond's life (the OCC's Bank Accounting Advisory Series, 1A question 16, BPM1's source);
+  at fair value the bond is carried at what it fetched. Real failures under higher-for-longer rates come while the
+  rates rise or stay high:
+  - the savings and loans after 1981, on fixed-rate mortgages funded at market deposit rates (FDIC, *History of the
+    Eighties*, 1997: 1,617 banks and 1,295 savings institutions failed or assisted in 1980-94);
+  - SVB in 2023, on long bonds bought at low yields, then a run (the Federal Reserve's review by Barr, April 2023).
+
+  Main's failures are that kind; the extra ones have no counterpart.
+- **So it is a defect, and main's.** The floor is inherited (BD1 and BK2 left it, "as on main"), and its mend is
+  queued: BPM1, carry and amortize the bank's purchased bond premiums. BPM1's brief names the auction's path and not
+  the desk's (`Bank.takePaperOntoTheBook()`, under `buyPaperFromHouseholds()`, `buyPaperFromFirms()` and
+  `buyPaperFromWorld()`), which carried seed 4's -80.6M; the orchestrator is told. It is not mended here: BPM1 is not
+  this batch's.
+
 ## For the manual
 
 - **The central bank's rule smooths.** Handed the dial, the rule moves it in quarter points toward the rate it
