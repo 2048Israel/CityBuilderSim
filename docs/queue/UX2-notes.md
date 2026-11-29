@@ -1,0 +1,187 @@
+# UX2 - the frame: the map as the ground, the top strip, the panel and the wide sheet: notes
+
+Batch UX2, built by a headless Opus session from the orchestrator's brief (`docs/queue/UX2.md`), on
+`batch/UX2` cut from main at 27da0c63a (0.9.222), merged with main at 7b41beaba (0.9.223, ASH4). Jerus's
+four picks from UX1 were all A (P1 the panel, P2 the strip, P3 the wide sheet, P4 the keys). Every call
+this batch took without him is marked ★.
+
+## 1. What it builds
+
+The window's frame, and nothing inside the pages.
+
+1. **The map is the ground.** `ui/Frame` lays the land office's MapView at the bottom of the stage
+   (`Frame.ground`); the city opens on it (`Frame.showGround()`, the screen `showGround`), and every page
+   lies over it. The map on the plain ground pans, zooms and hovers, and a click picks nothing ★ (the
+   land office's tools are where a click buys). The rail's minimap is gone (`ui/MiniMap.java` deleted,
+   its pump with it); `MiniMapFrame`'s arithmetic stays, since `openMapOn()` and Infrastructure's map
+   links still frame the built-up ground with it. The map's key is folded behind a door under the zoom,
+   bottom right (`MapView.legendShown()`, hidden by default).
+2. **The top strip.** `Palette.HEADER` 84 to 52: one band with the clock and speed (the play button
+   36 px, the paused-because line beside the month ★), the treasury (its month line "+$x a month" ★),
+   then population, GDP, inflation, out of work and the rate, each a label in its area's colour over a
+   figure and its short line, coloured where it is bad; then "Needs you", the building chip, the rating,
+   the inbox and Menu. Each figure keeps its click and its tooltip (FrameCheck 2 reads all six). The
+   figures draw no sparkline ★ (the brief names a label, a figure and a short line; the Headline record
+   lost its series). Menu moved from the rail's foot to the strip's end ★, still marked DROP for Follow.
+3. **The panel.** 560 px (`Frame.PANEL_WIDTH`) beside the rail, under the strip, over the map, which
+   keeps its place and zoom (FrameCheck 4). Its top is the path line (`Frame.drawPath()`): Back, the
+   crumbs with "›" between them, each a link to its level but the page's own, then Wide and close. Back
+   and Esc step up a level, at the top onto the map. The crumbs are read from each screen's own fields
+   (`Frame.path()`: Build's category, Services' area and page, Finances' area and page, the sector open,
+   the bank's side...) ★, so no screen learned about the frame.
+4. **The wide sheet.** The page over the dimmed map from the rail's edge to the gutter, 44 px
+   (`Frame.GUTTER`, the old construction tab's width ★), so a page keeps today's width (1,800 px at
+   1920): today's page node, unchanged. "Back to the panel" and Esc fold it. No page has a narrow form
+   yet (`Frame.NARROW` is empty), so every rail button opens its page wide; FrameCheck 8 proves the
+   panel on a fixture page given one.
+5. **The keys.** 1-9 and 0 press the first ten rail buttons (the same key again closes), Esc folds the
+   sheet, steps the panel up and closes it, and on the map opens the game menu as before; Space pauses.
+   0 stays the map's Fit while the land office's map head is up ★.
+6. **What stays.** The toasts' corner (moved left of the zoom's column ★), "Needs you" and the inbox
+   until UX3; the construction strip's right-edge tab is the strip's building chip (the same made-once
+   box, `constructionTabBox()`); the bottom centre is clear for UX14's console, the zoom at the gutter's
+   foot where UX14 can sit beside it.
+
+## 2. The calls ★
+
+- **Every page opens wide** (NARROW empty): the brief's rule until UX9-UX13 give pages their narrow
+  form. FrameCheck 8 shows the panel works on a fixture.
+- **The land office.** Expand's "map over the window" is now the ground itself with the office's map
+  head (MapView's land tools); Esc from it goes back to the office. The office's own page keeps its hero
+  map: that is the page's content, UX9's (the Land office row). While the office is open the hero holds
+  the canvas and the ground is bare under the sheet.
+- **The scroll under a crumb** is filed at the press (a scene filter on every mouse press and Esc,
+  `Frame.file()`), not as the page leaves: Finances' chips put their scroller at the top before the page
+  changes (`FinancesScreen.toTop()`), so filing at the leaving read 0. The page's own scroller is the
+  largest on show with a run (an inner one where the page holds a fixed head). A rail press lands at the
+  top, as before.
+- **The wide sheet and the game menu cover the map** (its pump idles behind them); in cinematic mode the
+  sheet stays and only the zoom goes.
+- **UserInterface is 156 lines shorter than main's** (+179 -335): the panel, the path line and the sheet
+  are all in Frame (648 lines), and the strip's figures moved to `HeadlineRow` and `HeadlineTile`, their own
+  files ★ (nested classes of UserInterface until now; the row gained its narrow rule, the tile its two
+  rows). What UserInterface gained is Menu in the strip and the frame's hooks (the layers, Esc, the number
+  keys, the rail's toggle, the press filter, the stage's height).
+- **The strip at the laptop's 1,536 window.** With a figure's line beside it (two rows, not three) and
+  Building and Menu in the right block, the parts' least widths came to 1,625 px, so Menu stood off the
+  window's edge (FrameCheck 10, which this batch added after the first green run). A figure's least
+  width is now its label and its figure; its line is given when the row has room for it
+  (`HeadlineRow`: every line while all fit, else the lines that cost least first) and left out when
+  not, its longest wording at the head of the tooltip. At 1,536 in FrameCheck's young city (289 people)
+  three of the six keep their line (treasury, population, out of work), at 1,920 all six; the least
+  widths come to 1,440.
+  UX3, when "Needs you" and the inbox leave the strip, gives the room back.
+- **The stage and the page's scroller ask for no height** (`stagePane.setPrefHeight(0)`, and the page's
+  `setPrefHeight(0)` in Frame): the column grows the stage to the window's foot, the sheet the scroller
+  to its own. Its wanted height had been the page's, and at 125% the column's grow snapped it one physical
+  pixel short on some pages and not others, so the stage, the sheet and the toasts' corner moved 0.8 px
+  on a redraw that changed nothing (FrameCheck 11; UiSteadyCheck on Government, Finances and the
+  sectors).
+- **The strip's sparkline** went with the series; `UserInterface.sparkSeries` stays, since ClockCheck 5
+  uses it (its prose about the header's sparklines is a later batch's to restate).
+
+## 3. The checks
+
+On the PC (the laptop, 125%), one JVM at a time, through `AllChecks -f` unless said.
+
+- **FrameCheck** (new, in DISPLAY): green, its eleven sections. 1-9 the frame in the real window (the
+  ground, the strip's six figures with their clicks and tooltips, the panel over a map that keeps its
+  place and zoom, the path line, Back, Esc and the crumbs, a crumb's page at its scroll, the wide sheet
+  and its fold, the keys, what stays); 10 the strip at the laptop's 1,536 x 864 (the parts fit, Menu
+  at the edge and still across a month); 11 three unchanged redraws leave the ground and the sheet
+  within half a pixel on Government, Finances, Sectors and Services. The scroll under a crumb was shown
+  red by mutation (the restore taken out: 240 px came back as 0).
+- **UiSteadyCheck**: 3 reds, all main's. Section 2's `054-government-revenue` (F2, UX10's, by its
+  known-reds row; the line's node count is 565 here, 540 in `gate.txt`, so the row is what passes it),
+  and section 4 on `015-build-freight` and `024-people-household`: a month moves the place 0.6 px. That
+  is F3 (UX7's, "its place is held as a fraction of a page that grew"): main's own run on the PC the same
+  day (7b41beaba) is red on exactly these two pages (79.7 px to 80.3, 519.5 to 518.9), with
+  `012-build-industry`, F3's row, green there as here, so which pages show it varies by run. Two
+  known-reds rows in the ship file name them for UX7. Main's run had 22 reds; F1 (`-services-`,
+  `-infrastructure-`, UX9's) is green on the branch: its cause was the frame's, not the pages'
+  content (UX1-notes 3 guessed the content). The page's scroller and the stage were sized from the
+  page's wanted height, and a VBox grow at 125% snapped them one physical pixel short or long as the
+  page's content changed. Both now ask for none and are grown to the window's foot. UX9's queue row
+  ("mends UiSteadyCheck's -services- and -infrastructure-") has nothing left to mend there, and the two
+  rows can leave `known-reds.txt`.
+- **ToastCheck, ClockCheck, ChartFitCheck, MoneyWordsCheck, NewUnitCheck, StepsCheck**: green.
+- **KeptCheck**, run directly with the suite's flags (`AllChecks` stops it at 1,740 s here; it took
+  2,359 s): 5 reds, each line main's on the PC. Main's classes (7b41beaba, a detached scratch worktree)
+  gave the same lines the same day: section 106's "a month landing leaves the kept scroller where it was
+  put" twice, section 59's "the kept page's signature equals the new page's at every month (7 differ)"
+  and "...and the next kept draw sets it right again", and section 71's fixture "(3 of 6)", which is
+  HT1-H's known-reds row. Main's run had a sixth, section 102's "soft-only renderer images have zero GC
+  retention age", from a run without `-XX:SoftRefLRUPolicyMSPerMB=0`; with it the branch's is green.
+  The first four are not in `known-reds.txt`: they are the PC's (the gate box runs main green), and the
+  dry run says whether the box agrees.
+- **ReplayCheck**: green (its section 10 was red while Menu stood off the 1,536 window's edge, until the
+  strip fit). It logs 26 CSS warnings (a `String` cast to `Paint` in modena's scroll-bar buttons);
+  main's ReplayCheck on the PC logs the same 26.
+- **The wall clock, the PC's.** KeptTimingCheck (also run by `AllChecks -f TimingCheck`'s name match)
+  misses 22 of its budgets here, and main's classes 22 the same hour. Its 29 kept-month medians, paired:
+  677 ms on the branch, 681 on main, 15 higher and 14 not, from -15% to +11%. The strip's month
+  ("the chrome's") is 4.1 ms, main's 4.7. MapCheck's 12 reds are its wall-clock budgets, as main's 12
+  on the PC. TimingCheck's own sections are green. The gate box judges timing (`tools/nightly.sh`).
+
+## 4. The model is untouched
+
+The default `LongPlaytest` ran traced (`-Dplaytest.trace`, both data files named, one JVM each) on
+main's classes (7b41beaba, a detached scratch worktree) and on the branch (bebb92bde). The eight CSVs
+over the run's 2,405 months are byte for byte the same, by md5:
+
+| file | md5, main and the branch |
+|---|---|
+| t-bank.csv | 479a397b8532b50323bebe98d59877b3 |
+| t-bonds.csv | cfd3c3975ac954c9cfdb0ceae0e62e0f |
+| t-borrow.csv | cb54f2229eece362e3346cdbb0bb3a1f |
+| t-build.csv | 370a3f7b011261a16b184ad0bd99289e |
+| t-house.csv | db935e436562e14e598d93923e69f821 |
+| t-labour.csv | 18d7242471580f0f8d74f73f45463afe |
+| t-month.csv | 872503b8741b1554e75cbe82d5d60254 |
+| t-pop.csv | d0086a75ccca058998a49b474f5930ee |
+
+Both runs end with the same two findings, main's known ones: "a building on the map moved" (DM5's row)
+and "industry stands farther out than the homes" (CL7's), and took 1,774 s and 1,763 s. No ensemble:
+the trace did not move. The later commits moved the strip's two classes into their own files and
+touched no model class.
+
+## 5. The pictures
+
+`ui.PagePictures` on main's classes (7b41beaba) and the branch: `playtest 2400 1` (the default playtest
+city at month 2,406) and a copy of slot 1 (UX1's scratch copy, copied again into this batch's scratch and
+loaded through `GameFiles.scratch`, month 115). Each walk drew 123 pages, the same pages on both sides,
+no page failing. Main has four more files, the `-whole` shots of the city, its drawer, the inbox and the
+map: on main the city was a scrolling page (Build), and under UX2 it is the map, which does not scroll.
+
+- **Three pairs** in `docs/studies/ux2/` (JPEG, quality 85; its README lays them side by side): the city
+  as it opens, Services > Health > General care under its path line, and Sectors wide. No page opens in
+  the panel yet (NARROW is empty), so the "panel page" of the brief is the page three levels down, its
+  path line the panel's own.
+- **The full sets** stay on the PC's scratch:
+  `C:\Users\Jerus\AppData\Local\Temp\cbs-UX2-scratch\pics\` (`main-playtest`, `branch-playtest`,
+  `main-slot`, `branch-slot`, 1920x1080 PNG). The branch's pictures were drawn at bebb92bde; the later
+  commit only moved the strip's two classes into their own files (FrameCheck green on it).
+
+## 6. For the manual
+
+Not this batch's to edit (`docs/manual.*` untouched). What a manual edition would say:
+- The city opens on its map; every tab's page lies over it, and the same rail button, the close on the
+  path line, Back at the top or Esc puts it away.
+- The path line over a page names where it is; each crumb goes back to its level, where the page is as
+  it was left.
+- The number keys 1-9 and 0 open the first ten tabs; Esc closes the page, then opens the game menu.
+- The top strip: six figures, each opens its page; on a narrow window a figure's short line may
+  give way, and its tooltip opens with it; Menu is at the strip's right end; the building chip
+  opens the construction panel.
+- The map's zoom and its key are at the bottom right.
+
+## 7. Left for later
+
+- Each page's narrow form for the panel: UX9-UX13.
+- ClockCheck 5's prose on the header's sparklines.
+- UX3: with "Needs you" and the inbox out of the strip, the laptop's 1,536 window has room for every
+  figure's line again.
+- UX7: F3 is not Build's alone. A month moves the place 0.6 px on whichever page grew a little that month
+  (Build > Freight and People > Household money on this day's runs, main's and the branch's), so its mend is
+  likely where the window holds the place across a month, not in one page (not traced here).
+- `known-reds.txt`: F1's two rows (`-services-`, `-infrastructure-`, UX9) can go; the branch is green there.
