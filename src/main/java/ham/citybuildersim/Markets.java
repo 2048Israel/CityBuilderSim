@@ -41,7 +41,8 @@ import java.util.Map;
  * mill, somebody has to decide who gets what. Every buyer gets the same
  * share of its bid and every seller sells the same share of its offer, and
  * each pair is recorded as its own trade so the input-tax credit can be
- * struck at the supplier's rate - see SalesTaxLedger.
+ * struck at the supplier's rate - see SalesTaxLedger. When the offers cover
+ * the bids, every buyer's share is its whole bid, exactly (MKR1; share()).
  *
  * DRAWS. Building material is not bid for monthly; an order takes it the
  * moment it is placed, out of the city's yard first and then from whoever
@@ -361,7 +362,7 @@ public final class Markets {
         if (fill > 0) {
             for (int j = 0; j < users.size(); j++) {
                 if (bids[j] <= 0) continue;
-                double take = bids[j] * fill / bid;
+                double take = share(bids[j], fill, bid);
                 for (int i = 0; i < makers.size(); i++) {
                     if (offers[i] <= 0) continue;
                     double units = take * offers[i] / offered;
@@ -381,7 +382,7 @@ public final class Markets {
             }
             // ...and the city's fill, from the makers here (0.7.85).
             if (cityBid > 0) {
-                double take = cityBid * fill / bid;
+                double take = share(cityBid, fill, bid);
                 for (int i = 0; i < makers.size(); i++) {
                     if (offers[i] <= 0) continue;
                     double units = take * offers[i] / offered;
@@ -398,7 +399,7 @@ public final class Markets {
         if (g.importable()) {
             double importPrice = m.importPrice();
             for (int j = 0; j < users.size(); j++) {
-                double got = bids[j] <= 0 || bid <= 0 ? 0 : bids[j] * fill / bid;
+                double got = share(bids[j], fill, bid);
                 double shortfall = Math.max(0, bids[j] - got);
                 if (shortfall <= 0) continue;
                 Trade t = m.record(Trade.WORLD, users.get(j).key(), shortfall, importPrice);
@@ -407,7 +408,7 @@ public final class Markets {
             }
             // ...and the city's (0.7.85).
             if (cityBid > 0) {
-                double got = bid <= 0 ? 0 : cityBid * fill / bid;
+                double got = share(cityBid, fill, bid);
                 double shortfall = Math.max(0, cityBid - got);
                 if (shortfall > 0) city.cityBought(m.record(Trade.WORLD, Trade.CITY, shortfall, importPrice));
             }
@@ -425,6 +426,22 @@ public final class Markets {
         for (Sector u : users) u.afterClearing(g);
 
         m.closeMonth();
+    }
+
+    /**
+     * A buyer's share of the month's local fill: its whole bid, exactly, when
+     * the offers cover the bids (fill >= bid), its pro rata share otherwise.
+     * The take from the makers and the share the import line deems got are
+     * this one figure, so what is not filled at home is what the world sells.
+     * WHY (MKR1, 2026-11-29): both were bid x fill / bid, and with fill == bid
+     * x * x / x rounds a step either way in about one bid in twelve; a step
+     * low was bought from the world as an import (RefineryCheck's town, m18:
+     * 9.09e-13 barrels, 2^-40, against "imported == 0"), a step high taken
+     * from the makers past the bid.
+     */
+    private static double share(double asked, double fill, double bid) {
+        if (asked <= 0 || bid <= 0) return 0;
+        return fill >= bid ? asked : asked * fill / bid;
     }
 
     /** One local fill between two sectors, booked both sides. */
