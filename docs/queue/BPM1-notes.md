@@ -184,8 +184,10 @@ Nothing: no question was his.
 
 ## 8. The ensemble
 
-Owed: on the gate box, on a head with ASH2 merged, against `docs/ensemble/0.9.224.md`, its bank failures named against the
-baseline's. Pending the go.
+Owed: on the gate box, on a head with ASH2 merged, against the newest baseline, its bank failures named against the baseline's.
+RES4 shipped first (0.9.225, merged here at e31aa13c7: only the generated docs conflicted, regenerated; BondPremiumCheck, HoldersCheck
+with main's known reds only, SaveFileCheck and BankCheck green on the merge, section 11's m176 and m200 unchanged), so the
+baseline is `docs/ensemble/0.9.225.md` (label RES4). Pending ASH2.
 
 ## 9. REV-BPM1 (Codex, on ce3e5a208): three findings, all mended
 
