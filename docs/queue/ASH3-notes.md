@@ -347,6 +347,51 @@ CreditCrunchCheck (Oracle 21.0.4, and Temurin 21.0.13 at 16 processors, the box'
 CreditCrunch path is not reproducible here: by the lender's arithmetic on its readings (a block's rent 0.268 at
 ORDER_RATE) the step stops near 3%, above RATE_FLOOR; the next dry run shows it.
 
+### Merged with main after ASH4 shipped (f3824910a)
+
+ASH4's dry-run mends (ebca8552c) changed three of the same harnesses. Each conflict keeps ASH4's form as the base.
+
+- **PassThroughCheck:** ASH4's pin replaces ASH3's DEAR 4. It is struck from the city's own imported basket at
+  RETAIL_MARKUP (DEAR 1.4), the sounder form of the same mend. Green on the merged path, struck at 2.46 times the saved
+  city's goods' D$.
+- **CreditCrunchCheck:** ASH4 caps the rate at the played city's own; ASH3's step down then runs from that cap. ASH4
+  prices the first bank offer at the month's own price, and ASH3's repeated offers follow it. Green on both JDKs; one
+  offer on the merged path, since ASH4's cushion leaves the owners 68.2 to offer after it.
+- **MonetaryCheck:** ASH4 strikes (c)'s floor on one basket for both runs, the lowest rate's at the window's open. The
+  pooled law reads the headline on that same basket (PriceWindow.headlineAtFloor()), and (b) counts on it.
+  Green on the merged path: pooled +2.18 points at the floor (+0.20 observed), 16 of 16 towns at the floor, median
+  +1.13 (3 of 16 observed, median -10.85), the original town -0.94 observed and +2.15 at its floors.
+- **GoldStandardCheck 13, new on the merged path** (c08f605b3). The town on gold sold in 50 months (D$991k), and in
+  the 119th a sale would have left the cover under the law's 40% (BreakCause.COVER). The town floated, and the
+  premise "stayed on Gold for all 120" failed. A country whose gold drains is forced off it, as Britain was in
+  September 1931. The town now stays on Gold for all 120 months, or leaves it once, by the gold's own break (the vault
+  short, the cover, or doubt). The laws read its months on Gold, as before.
+- **CapitalFlowCheck:** green unchanged.
+
+- **PriceLevelCheck --twin-1900, new on the merged path: a known red of main's, for HT1-H.** The eight children part first
+  at month 17, 16 pairs across the levels and none within one. The first series to part is mkt.DIESEL.demand,
+  37.89090722 against 37.89090199. Traced back, one step at a time, on a scratch build that prints each step:
+  - Retail's van diesel parts with the city's health ratio (0.92676986 against 0.92676972), and that ratio with the
+    hungry share (0.13321384 against 0.13321472). The care, the population, the unburied, the unhoused and the injured
+    are the same to the bit.
+  - The hungry share parts in one cell (row 7) that held 2^-48 households at its last sale, a census residue that is
+    the same at both levels. The census then puts 0.20 people in the cell.
+  - At its last sale the cell held 1.3e-20 of a 1900 dollar in all, the last bit of a sum. Divided by its 2^-48
+    households, that is 3.6e-6 a household at the factor and 0 at today's prices. So at the factor it asked 4.4e-4
+    baskets a household, and at today's prices none.
+  - Every other recorded series agrees within 1e-9 until month 43, apart from the homes' jet and coal (1.1e-9 apart
+    in month 20, after the diesel).
+  - The nudges at 1e-12 do not move that last bit: each level's four cities agree. So the law reads a rounding parting
+    as the factor's. This is the latent premise HT1-H holds for PW5's --twin-built onset at month 81.
+  - Mutant check: a scratch build that leaves out of the hunger any cell holding under 1e-12 households. The eight then
+    part first at month 22 with 7 same-level pairs, a rounding parting, and the law passes.
+  - Neither batch's code touches the census or the hunger count. The cell is reached only on the merged path: reverting
+    ASH4's household classes, ASH3's Retail or ASH3's Sector each moves the onset to month 22-34, with same-level pairs.
+  - The ship file's known-reds rows pass its three lines to HT1-H: cause the parting without a dust cell, and mend
+    the census's residue cell or the hunger's reading of it.
+- **CarCheck:** red only on its gate.txt lines (known).
+- **KeptCheck:** stopped by my local 1500 s limit with no FAIL. The box judges it.
+
 ## For the manual
 
 - The buyback card and the holdings card say what the commercial bank books on the paper it gives up and its capital
