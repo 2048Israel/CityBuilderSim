@@ -65,6 +65,8 @@ import java.util.List;
  *      down, a month that makes its page taller, then one that makes it shorter, and a month that makes its window
  *      shorter, then one that gives it back, leave the place where it was to half a pixel; a scroll the player makes
  *      between months stays theirs; a page at its foot stays at its foot as it grows, and one at its top at its top.
+ *      The same holds when the month's change lands a frame after its draw, the window and the foot (the second dry
+ *      run: a page whose layout settles a frame late, the vehicles build page on the gate box).
  */
 public class FrameCheck {
 
@@ -501,7 +503,7 @@ public class FrameCheck {
         check("another city forgets the last one's scrolls: People's crumb after it opens People at its top ("
                 + (people == null ? "none" : (int) people[0] + " px") + ")", people != null && people[0] < SCROLL_PX);
 
-        out.println("--- 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top (F3) ---");
+        out.println("--- 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame late (F3) ---");
         b.open("ground", null, null);
         b.rail("population");
         b.scrollTo(SCROLLED);
@@ -526,6 +528,16 @@ public class FrameCheck {
         check("a month that makes the page's window shorter keeps its place to the pixel (" + px(at2) + ", then " + px(head1) + ")",
                 narrowed && near(head1[0], at2[0], STILL_PX));
         check("...and a month that gives it back keeps it too (" + px(head2) + ")", widened && near(head2[0], at2[0], STILL_PX));
+        quietly(() -> b.monthWithLateHead(HEAD_PX));
+        double[] late1 = b.scroll();
+        quietly(() -> b.monthWithLateHead(0));
+        double[] late2 = b.scroll();
+        boolean lateNarrowed = head2 != null && late1 != null && near(late1[2], head2[2] - HEAD_PX, 1), lateWidened = late1 != null && late2 != null && near(late2[2], head2[2], 1);
+        check("fixture: a month makes the page's window " + (int) HEAD_PX + " px shorter only a frame after its draw (" + view(head2) + " px high, then "
+                + view(late1) + "), the next gives it back as late (" + view(late2) + ")", lateNarrowed && lateWidened);
+        check("a month whose layout settles a frame late keeps the place to the pixel (" + px(head2) + ", then " + px(late1) + ")",
+                lateNarrowed && near(late1[0], head2[0], STILL_PX));
+        check("...and so does the month that gives the window back as late (" + px(late2) + ")", lateWidened && near(late2[0], head2[0], STILL_PX));
         b.scrollTo(SCROLLED + SCROLLED / 2);
         double[] moved = b.scroll();
         quietly(() -> b.month());
@@ -540,6 +552,14 @@ public class FrameCheck {
         check("a page at its foot stays at its foot as a month grows it (" + px(foot0) + " of " + run(foot0) + ", then " + px(foot1) + " of " + run(foot1) + ")",
                 foot0 != null && foot1 != null && near(foot0[0], foot0[1], STILL_PX) && foot1[1] > foot0[1] + STILL_PX && near(foot1[0], foot1[1], STILL_PX));
         quietly(() -> b.monthGrowing(0));
+        b.scrollTo(Double.MAX_VALUE);
+        double[] lateFoot0 = b.scroll();
+        quietly(() -> b.monthGrowingLate(GROW_PX));
+        double[] lateFoot1 = b.scroll();
+        check("...and when the month grows it a frame after its draw (" + px(lateFoot0) + " of " + run(lateFoot0) + ", then " + px(lateFoot1) + " of " + run(lateFoot1) + ")",
+                lateFoot0 != null && lateFoot1 != null && near(lateFoot0[0], lateFoot0[1], STILL_PX) && lateFoot1[1] > lateFoot0[1] + STILL_PX
+                        && near(lateFoot1[0], lateFoot1[1], STILL_PX));
+        quietly(() -> b.monthGrowingLate(0));
         b.scrollTo(0);
         quietly(() -> b.monthGrowing(GROW_PX));
         double[] top1 = b.scroll();

@@ -919,6 +919,12 @@ public final class Kept {
     /** A scroller's vvalue within this fraction of its span of an end is at that end: the end it was set to, to the float. */
     static final double AT_END = 1e-9;
 
+    /** Frames in a row that move no held scroller's content or window before a kept draw's hold lets go: its layout has settled. */
+    static final int QUIET_PULSES = 2;
+
+    /** The most frames a kept draw's hold lasts, settled or not (a second at sixty frames), so a page that never stops moving is let go. */
+    static final int MAX_PULSES = 60;
+
     /**
      * The places of the scrollers on a page, taken in pixels before a kept draw and put back as the draw's new content is
      * laid out.
@@ -930,13 +936,20 @@ public final class Kept {
      * UiSteadyCheck's build rows saw it, 0.6 to 0.8 px a month on the gate box, and the frame's width spread it. Kept's
      * rule is that the scroll never moves, so the place is held as a pixel here, once, for the page's scroller and every
      * scroller Kept made under it: the offset before the draw, put back each time the layout gives the scroller a new
-     * content height or window, until the first frame after the draw is laid out, and clamped to the new run. A scroller
-     * at its very top or foot is put back there, so a list that follows its end still follows it; a page that has come to
-     * fit its window stands at its top, the only place it has (KeptCheck 106, as ASH2 restates it).
+     * content height or window, until the layout has settled, and clamped to the new run. A scroller at its very top or
+     * foot is put back there, so a list that follows its end still follows it; a page that has come to fit its window
+     * stands at its top, the only place it has (KeptCheck 106, as ASH2 restates it).
      *
-     * <p>THE LAYOUT IS THE PULSE'S. The place is put back from the layout the next frame does anyway (the scroller's own
+     * <p>THE LAYOUT IS THE PULSE'S. The place is put back from the layout the next frames do anyway (the scroller's own
      * size listeners, then the scene's post-layout pulse), not from a layout forced inside the draw: applyCss() on the
      * page restyles every node on it, every month.
+     *
+     * <p>THE LAYOUT SETTLES WHEN IT SETTLES (the second dry run, 2026-11-29). The first version let go after the first
+     * frame. A page whose height hangs on its width settles a frame late: on the gate box's fonts the vehicles build page
+     * laid out its old height in that frame and grew 49 px in the next (its column's height asked at the page's width,
+     * then at its own), after the hold had gone, and the skin's step left it 0.8 px off. So the hold lasts until
+     * QUIET_PULSES frames in a row have moved no held scroller's content or window, or every place is the player's, and
+     * never past MAX_PULSES frames; the next kept draw, or a page drawn new, lets it go at once.
      *
      * <p>WHAT IS NOT OURS. A scroller the draw moved itself (a tab's body sent to its top) is the draw's. One moved
      * between the draw and that frame while its sizes stood still (the wheel, a key, a bar dragged, a jump a click
@@ -944,8 +957,9 @@ public final class Kept {
      * month lands. The skin's own move as the content's height changes is the only move the hold overrides.
      */
     static final class Places {
-        /** The hold waiting for its frame: one at a time, on the FX thread. */
-        private static Places pending;
+        /** The hold waiting for its layout to settle: one at a time, on the FX thread; held weakly, so a window dropped
+         *  while its hold waits (no frame comes to end it) is never kept by it. */
+        private static java.lang.ref.WeakReference<Places> pending = new java.lang.ref.WeakReference<>(null);
 
         /**
          * Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among
@@ -957,6 +971,9 @@ public final class Kept {
         private final Runnable pulse = this::pulsed;
         private Scene scene;
         private boolean closed;
+        /** Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. */
+        private boolean stirred;
+        private int quiet, pulses;
 
         /** One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. */
         private static final class Place {
@@ -982,7 +999,8 @@ public final class Kept {
 
         /** A hold still waiting for its frame let go: another draw is starting, and it takes the places afresh. */
         static void letGo() {
-            if (pending != null) pending.close();
+            Places p = pending.get();
+            if (p != null) p.close();
         }
 
         /** The places of a page's scroller and of every kept scroller under its column, as the last layout left them. */
@@ -1030,14 +1048,17 @@ public final class Kept {
                 p.moved = (o, was, now) -> {
                     if (!p.putting && !resized(p)) p.theirs = true;
                 };
-                p.sized = (o, was, now) -> put(p);
+                p.sized = (o, was, now) -> {
+                    stirred = true;
+                    put(p);
+                };
                 sp.vvalueProperty().addListener(p.moved);
                 sp.viewportBoundsProperty().addListener(p.sized);
                 p.content.layoutBoundsProperty().addListener(p.sized);
                 any = true;
             }
             if (!any) return;
-            pending = this;
+            pending = new java.lang.ref.WeakReference<>(this);
             on.addPostLayoutPulseListener(pulse);
         }
 
@@ -1071,17 +1092,27 @@ public final class Kept {
             }
         }
 
-        /** The first frame after the draw is laid out: every place still ours put back once more, and the hold let go. */
+        /**
+         * A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES
+         * frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES.
+         */
         private void pulsed() {
             if (closed) return;
-            for (Place p : places) if (p.moved != null) put(p);
-            close();
+            boolean ours = false;
+            for (Place p : places) {
+                if (p.moved == null) continue;
+                put(p);
+                ours |= !p.theirs;
+            }
+            quiet = stirred ? 0 : quiet + 1;
+            stirred = false;
+            if (!ours || quiet >= QUIET_PULSES || ++pulses >= MAX_PULSES) close();
         }
 
         private void close() {
             if (closed) return;
             closed = true;
-            if (pending == this) pending = null;
+            if (pending.get() == this) pending.clear();
             for (Place p : places) {
                 if (p.moved == null) continue;
                 p.at.vvalueProperty().removeListener(p.moved);

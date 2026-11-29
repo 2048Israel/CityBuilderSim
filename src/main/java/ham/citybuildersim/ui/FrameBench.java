@@ -535,6 +535,47 @@ public final class FrameBench {
         });
     }
 
+    /**
+     * A month played and the page drawn again, the path line over the page made this many pixels taller (0 puts it back)
+     * only once the first frame after the draw has been laid out: a page whose layout settles a frame late, as one whose
+     * height hangs on its width does (the vehicles build page on the gate box, 49 px a frame late; FrameCheck 13, F3).
+     */
+    public void monthWithLateHead(double px) throws Exception {
+        late(() -> {
+            double h = Frame.PATH_HEIGHT + Math.max(0, px);
+            ui.frame.pathLine.setMinHeight(h);
+            ui.frame.pathLine.setPrefHeight(h);
+            ui.frame.pathLine.setMaxHeight(h);
+        });
+    }
+
+    /** A month played and the page drawn again, its content made this many pixels taller at its foot (0 takes it away) only once the first frame after the draw has been laid out. */
+    public void monthGrowingLate(double px) throws Exception {
+        late(() -> {
+            if (padded == null) padded = ui.rootMenu.getPadding();
+            ui.rootMenu.setPadding(new javafx.geometry.Insets(padded.getTop(), padded.getRight(), padded.getBottom() + Math.max(0, px), padded.getLeft()));
+        });
+    }
+
+    /** The month and its redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. */
+    private void late(Runnable change) throws Exception {
+        act(() -> {
+            g.toggleNextMonth();
+            ui.redraw();
+            Scene sc = stage.getScene();
+            boolean[] done = {false};
+            Runnable[] once = new Runnable[1];
+            once[0] = () -> {
+                if (done[0]) return;
+                done[0] = true;
+                change.run();
+                // Not from inside the pulse's own walk of its listeners.
+                javafx.application.Platform.runLater(() -> sc.removePostLayoutPulseListener(once[0]));
+            };
+            sc.addPostLayoutPulseListener(once[0]);
+        });
+    }
+
     /** Replay's cinematic mode on or off (the chrome taken away). */
     public void cinematic(boolean on) throws Exception { act(() -> ui.replayCinematic(on)); }
 
