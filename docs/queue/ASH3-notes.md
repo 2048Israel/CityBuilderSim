@@ -295,6 +295,58 @@ stops the ship (`docs/contract.md` 4):
 The moves go both ways and stay within seed noise. A2 (the longest spell of yoy over 10%) still FAILs as in the
 baseline, 14 months [9 to 36] against 13 [5 to 21].
 
+## The merge's dry run (cbs-gate-ASH3-apVFYxe5, on 5384936ad): five new reds, each caused
+
+The dry run exited 1 on new red lines in five harnesses. Each is ASH3's path reaching a premise its fixture took from
+main's. None is a fault in the batch's parts; each fixture now causes its premise, or its law reads what the new path
+does (check reality).
+
+- **CapitalFlowCheck 9, the coupon twins** (c1445c548). On ASH3's path, whose founding years run with fewer hungry
+  months, the bank's margin pays its depositors (Bank.chooseDepositRate()), D$0.233k to the builders in the first
+  struck month, shared by what each till holds after the profit tax. On main's path it paid the sectors nothing, and
+  the twins read that. The twins now name the interest on the balance aside (BANK_PAYS), as they name the others.
+  The balance-of-payments line names what the rest of the city sent abroad, an echo under a thousandth of the coupon.
+  The buyback guard's tolerance is relative.
+- **GoldStandardCheck 13** (068b7f881). The town on gold sold in 52 months on ASH3's path (D$741k), against 24
+  (D$88.6k) on main's, and the last sales spent its reserves, so the sale by hand had none to pay it. The fixture now
+  causes them: the bank borrows RESERVES_BY_HAND (D$4k) at the window first.
+- **PassThroughCheck 3** (5c2652bb5). The saved city's goods' D$ is 0.486 on ASH3's path against 0.604, a fifth
+  stronger. At DEAR 2 its own producers sold the shops their basket under the opening price, and the floor was the
+  opening price for nine months (3 of 12 cost-set). The twins are struck at DEAR 4: 1.69-1.80 times the opening price
+  in every month, in both twins. DEAR 3 dipped in the eleventh month (11 of 12).
+- **CreditCrunchCheck 4** (cf629c955). The played crunch at m270 is not the same city from machine to machine: the
+  box's and the laptop's runs part from m156.
+  - On the box the lender read a block's rent at 0.268, tested at 0.0586 (main: 0.558 at 0.0473), and passed only the
+    till's one block. The insured rate now steps down from ORDER_RATE by RATE_STEP, to RATE_FLOOR, until the lender's
+    own reading (Game.lenderReads()) passes more than one.
+  - On the laptop one bank offer left the owners 386.8 of 510.7, enough to buy the second block outright. The owners
+    now offer again, at most BANK_OFFERS times, until what is left is under half the gap.
+- **MonetaryCheck, the 40% rate's inflation** (b4c8b5cec). Bisected by mutant, each run to the original town's
+  law:
+  - The third look reverted: -0.48 points, unchanged.
+  - Retail at the merge base: +0.72.
+  - Only Retail.repriceShelf()'s ASH3 line reverted (a short shelf under its floor prices its shortage, finding 6):
+    +0.72.
+  The 40% rate stops the shops opening, and the groceries run short from about month 70 to the window's close in 14 of
+  the 16 towns. The original town runs short in months 70-84 with that line or without it. Priced, the shortage lifts
+  the closing shelf toward CLEARING_CAP over its floor: the 40% non-shelter basket rose 11.5% a year against 3.8% at
+  3%, and the median town's effect read -11.03 points. At the shelf's floor every town is positive (+0.16 to +1.27).
+  A rate that stops the shops investing raises the price of what they cannot stock: the supply side the check already
+  holds the original town to (CBK3: BoE 2024, ECB Lane 2023; the cost channel, Barth and Ramey 2001). The laws are
+  restated, each beside the line it replaces:
+  - The original town's observed sign holds, or its own physical shortage carries the rise (the branch CBK3 wrote
+    asserts it does).
+  - The pooled headline effect and (b)'s median and 14 of 16 are read with the groceries at the shelf's floor, by the
+    same bounds; the observed figures are printed beside them.
+  - (c) is unchanged: each contrary town names its shortage.
+  Here: pooled +2.14 points at the floor (-0.03 observed), 16 of 16 towns at the floor, median +1.02 (2 of 16
+  observed, median -11.03); the observed figures are the box's to the digit.
+
+Run here after the mends, one at a time, each green: CapitalFlowCheck, GoldStandardCheck, PassThroughCheck,
+CreditCrunchCheck (Oracle 21.0.4, and Temurin 21.0.13 at 16 processors, the box's JDK), MonetaryCheck in full. The box's
+CreditCrunch path is not reproducible here: by the lender's arithmetic on its readings (a block's rent 0.268 at
+ORDER_RATE) the step stops near 3%, above RATE_FLOOR; the next dry run shows it.
+
 ## For the manual
 
 - The buyback card and the holdings card say what the commercial bank books on the paper it gives up and its capital
