@@ -844,11 +844,15 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
             this.bankRoom = who.bankRoom;
         }
 
-        /** The households: the city's paper's share of the issue offered at this expected return, out of savings past the cushion. */
+        /**
+         * The households: the city's paper's share of the issue offered at this expected return, out of savings past
+         * the cushion, and since REV-ASH4-A at most Auction.MAX_SPARE_IN_ONE_ISSUE of that in one issue, as at the
+         * city's auction. The bond sells at par, so the cap in face is the cap in money.
+         */
         double households(double y) {
             double share = Math.min(HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE,
                     HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * Math.max(0, y - el - deposit));
-            return Math.min(householdSpare, share * offered);
+            return Math.min(householdSpare * Auction.MAX_SPARE_IN_ONE_ISSUE, share * offered);
         }
 
         /** The world: a month of closing the gap to hot money's target, the offered issue's share of it. */
