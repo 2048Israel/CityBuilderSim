@@ -1615,7 +1615,7 @@ final class FinancesScreen {
         } else {
             List<Segment> parts = new ArrayList<>();
             if (plan.netted() > 0) parts.add(seg(plan.netted(), Palette.MONEY,
-                    "netted from last year's surplus " + d(plan.netted())));
+                    "netted from last year's operating surplus " + d(plan.netted())));
             if (plan.centralBankPar() > 0) parts.add(seg(plan.centralBankPar(), Palette.MONEY_LIGHT,
                     "the central bank rolls its own at issue " + d(plan.centralBankPar())));
             for (Rollover.Issue issue : plan.issues()) {
@@ -1642,7 +1642,7 @@ final class FinancesScreen {
             if (plan.centralBankPar() > 0) s.append(", and the central bank rolls its own ").append(d(plan.centralBankPar()));
             return s.append('.').toString();
         }
-        s.append(": last year's surplus nets ").append(d(plan.netted()));
+        s.append(": last year's operating surplus nets ").append(d(plan.netted()));
         if (plan.centralBankPar() > 0) s.append(", the central bank rolls its own ").append(d(plan.centralBankPar()));
         if (plan.issues().isEmpty()) {
             s.append(plan.fromCash() > 0 ? ", and " + d(plan.fromCash()) + " - under the smallest deal worth "
@@ -1662,13 +1662,13 @@ final class FinancesScreen {
 
     /** NEXT MONTH's (i): the year's surplus and what is used of it, and the central bank's part (the old block's lines). */
     String surplusWords(Rollover.Plan plan) {
-        StringBuilder s = new StringBuilder(String.format("Last year's surplus: %s. Of it netted already this year, "
+        StringBuilder s = new StringBuilder(String.format("Last year's operating surplus, what the city built left out: %s. Of it netted already this year, "
                 + "or kept for the fund: %s.", d(plan.surplus()), d(plan.used())));
         if (ui.game.fundReservation() > 0) {
             s.append(" Kept for the fund's pay-in at the year end: ").append(d(ui.game.fundReservation())).append('.');
         }
         if (plan.centralBankDue() > 0) {
-            s.append(String.format(" Of what falls due the central bank holds %s: last year's surplus pays off %s of "
+            s.append(String.format(" Of what falls due the central bank holds %s: last year's operating surplus pays off %s of "
                     + "it, it rolls %s itself at issue, and %s is repaid it as more than its dial.",
                     d(plan.centralBankDue()), d(plan.centralBankNetted()), d(plan.centralBankPar()),
                     d(plan.centralBankRunsOff())));
