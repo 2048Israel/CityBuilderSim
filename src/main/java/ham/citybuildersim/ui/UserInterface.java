@@ -3857,7 +3857,8 @@ public class UserInterface extends Application {
         buildScreen.measurePicked.clear();
         // ...and the land office forgets what it last showed: nothing on a new shelf is NEW (0.7.26).
         if (!replayKeepsMap()) landScreen.forget();     // (TR1) a replay's load keeps the map that is over the window, and its view
-        // ...and the minimap what it drew (0.7.134).
+        // ...and the frame the scrolls the path's levels were left at, and its Wide (UX2, REV-UX2).
+        if (frame != null) frame.forget();
         // ...and People: no month has just landed on it (0.7.27).
         peopleScreen.forget();
         // ...and City History (KP1): its kept page is the last city's.
@@ -6730,8 +6731,11 @@ public class UserInterface extends Application {
     /** The map W, A, S and D pan while it is over the window (0.7.135, batch E9): MapView's expand() sets it, its collapse() clears it. */
     private MapView panKeys;
 
-    /** ...set, or cleared with null. */
-    void panKeysTo(MapView map) { panKeys = map; }
+    /** ...set, or cleared with null: the map that had them lets go of any key held, whose key-up it would no longer hear (REV-UX2). */
+    void panKeysTo(MapView map) {
+        if (panKeys != null && panKeys != map) panKeys.releaseKeys();
+        panKeys = map;
+    }
 
     /** The land office's map with its own head on the ground (the map over the window until UX2), or null: what a replay moves and Follow opens and closes. */
     private MapView landMap() {

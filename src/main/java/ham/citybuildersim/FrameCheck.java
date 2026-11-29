@@ -55,6 +55,11 @@ import java.util.List;
  *  11. AN UNCHANGED REDRAW HOLDS THE FRAME STILL on pages that hold a fixed head over their scroller (Government,
  *      Finances, a sector's list, Services): the ground and the sheet stay to half a pixel (UiSteadyCheck holds every
  *      node of every page; this names the frame's own layers when they move).
+ *
+ *  12. THE FRAME KEEPS UP (REV-UX2's three, 2026-11-29): a month on the map draws the map though its pump had stopped;
+ *      W held on the map and let go under a page a number key opened leaves the map still; a crumb's scroll is put on
+ *      its own page alone, not on a page opened in the same turn before it ran; and another city forgets the last
+ *      one's scrolls.
  */
 public class FrameCheck {
 
@@ -88,6 +93,12 @@ public class FrameCheck {
 
     /** How far a node may move on an unchanged redraw (px): UiSteadyCheck's half a pixel. */
     static final double STILL_PX = 0.5;
+
+    /** How long the map on the ground is given to draw what it has and stop its pump (ms). */
+    static final long IDLE_MS = 5000;
+
+    /** How long the map is watched for a pan after W comes up (ms): a dozen of its frames. */
+    static final long PAN_WAIT_MS = 300;
 
     public static void main(String[] args) throws Exception {
         String cannot = FrameBench.startJavaFx();
@@ -430,6 +441,54 @@ public class FrameCheck {
                     "\n      before: " + layersBefore + "\n      after:  " + layersAfter);
             b.rail(tab);
         }
+
+        out.println("--- 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city ---");
+        b.open("ground", null, null);
+        boolean idle = b.mapIdle(IDLE_MS);
+        check("fixture: the map on the ground with nothing to draw stops its pump", idle);
+        long f0 = b.mapFrames();
+        month(b);
+        long f1 = b.mapFrames();
+        check("a month on the map draws the map again, its pump stopped before (" + f0 + " frames, then " + f1 + ")", idle && f1 > f0);
+
+        b.keyDown(KeyCode.W);
+        boolean held = b.mapPanHeld();
+        check("fixture: W held on the map pans it", held);
+        b.key(KeyCode.DIGIT1);
+        String opened1 = b.screen();
+        boolean over = "wide".equals(b.mode());
+        b.keyUp(KeyCode.W);
+        double[] still0 = b.view();
+        Thread.sleep(PAN_WAIT_MS);
+        double[] still1 = b.view();
+        check("fixture: 1 with W held opens its page wide over the map (" + opened1 + ")", over);
+        check("...and W let go under it leaves the map still: no key held, the view where it was",
+                held && over && !b.mapPanHeld() && same(still0, still1), "\n      view " + Arrays.toString(still0) + ", then " + Arrays.toString(still1));
+        b.open("ground", null, null);
+
+        b.rail("population");
+        b.scrollTo(SCROLLED);
+        double[] left = b.scroll();
+        b.open("people", null, "Household money");
+        double[] fresh = b.scroll();
+        check("fixture: People left " + (left == null ? "none" : (int) left[0] + " px") + " down, and Household money's page scrolls ("
+                + (fresh == null ? "none" : (int) fresh[1] + " px") + ")",
+                left != null && near(left[0], SCROLLED, SCROLL_PX) && fresh != null && fresh[1] > SCROLLED + 40);
+        b.crumbThenOpen("People", "people", null, "Household money");
+        double[] landed1 = b.scroll();
+        check("People's crumb and Household money in one turn leave Household money where it opens ("
+                        + (fresh == null ? "none" : (int) fresh[0]) + " px; now " + (landed1 == null ? "none" : (int) landed1[0]) + "), not at People's scroll",
+                fresh != null && landed1 != null && "Household money".equals(b.crumbs().get(b.crumbs().size() - 1)) && near(landed1[0], fresh[0], SCROLL_PX));
+        b.open("ground", null, null);
+
+        b.rail("population");
+        b.scrollTo(SCROLLED);
+        b.open("people", null, "Household money");
+        b.anotherCity();
+        b.crumb("People");
+        double[] people = b.scroll();
+        check("another city forgets the last one's scrolls: People's crumb after it opens People at its top ("
+                + (people == null ? "none" : (int) people[0] + " px") + ")", people != null && people[0] < SCROLL_PX);
 
         b.shut();
     }

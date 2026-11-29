@@ -106,6 +106,12 @@ final class Frame {
     /** The level on show at the last place(): its scroll is filed under it at a press (file()). */
     private String shownKey;
 
+    /**
+     * Moved by every change of level and by another city: a crumb's scroll, put back a pulse after its page opens
+     * (jump()), is put back only if nothing has moved it since, so it never lands on a page opened after it (REV-UX2).
+     */
+    private int restoreTicket;
+
     private final Label legendDoor;
 
     Frame(UserInterface ui, ScrollPane page) {
@@ -214,8 +220,13 @@ final class Frame {
         if (grounded) lightLegendDoor(map.legendShown());
         // W, A, S and D and the map's card keys while the map is in front of the page or beside the panel; under the wide sheet the keys are the page's.
         ui.panKeysTo(grounded && (now == ON_GROUND || now == PANEL) ? map : null);
+        // ...and the map in sight draws what the redraw brought, a month or a building, though its pump had stopped with
+        // nothing to draw (REV-UX2): on the ground no page of its own draws it again, as the land office's did.
+        if (grounded && (now == ON_GROUND || now == PANEL)) map.wake();
 
-        shownKey = key(path());
+        String shown = key(path());
+        if (!shown.equals(shownKey)) restoreTicket++;
+        shownKey = shown;
         Kept.draw(pathPool, this::drawPath);
     }
 
@@ -334,12 +345,31 @@ final class Frame {
         else jump(parent);
     }
 
-    /** A crumb's level opened, the page at the scroll it had when it was left. */
+    /**
+     * A crumb's level opened, the page at the scroll it had when it was left: a pulse later, once the page is laid, and
+     * only while that level is still the one on show in the same city (another navigation first, Follow's catch-up
+     * among them, would have the scroll land on the page it opened).
+     */
     void jump(Crumb c) {
         if (c.go() == null) return;
         Double px = placeOf.get(c.key());
         c.go().run();
-        if (px != null && px > 0) Platform.runLater(() -> restore(px));
+        if (px == null || px <= 0) return;
+        int ticket = ++restoreTicket;
+        String level = c.key();
+        Object city = ui.game;
+        Platform.runLater(() -> {
+            if (ticket == restoreTicket && city == ui.game && level.equals(shownKey)) restore(px);
+        });
+    }
+
+    /** Another city (a load, a founding: UserInterface.anotherCity()): the last one's scrolls, its Wide and any scroll
+     *  still to be put back are forgotten, so none lands on the new city's pages. */
+    void forget() {
+        placeOf.clear();
+        shownKey = null;
+        restoreTicket++;
+        wide = false;
     }
 
     /**

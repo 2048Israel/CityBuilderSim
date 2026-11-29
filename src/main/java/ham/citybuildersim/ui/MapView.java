@@ -6172,6 +6172,23 @@ final class MapView {
     /** The frames tick() has drawn since this view was made (CM1: ReplayCheck 5d's "the normal game draws its map"). */
     long framesDrawn() { return framesDrawn; }
 
+    /** Whether the map's pump is running, a frame asked for (FrameBench: the map gone idle). */
+    boolean pumping() { return running; }
+
+    /** Whether W, A, S or D is held on the map (FrameBench: the keys handed away). */
+    boolean panHeld() { return keyW || keyA || keyS || keyD; }
+
+    /** A frame asked for though no input came (Frame.place(), REV-UX2): a redraw of the window with the map in sight, a
+     *  month or a building, reaches a map whose pump has stopped with nothing to draw. */
+    void wake() { requestDraw(); }
+
+    /** W, A, S and D let go: the keys handed to the page or to nothing (UserInterface.panKeysTo(), REV-UX2), whose key-ups
+     *  the map no longer hears, as keys() lets them go when the window loses the focus. */
+    void releaseKeys() {
+        keyW = keyA = keyS = keyD = false;
+        keyNanos = 0;
+    }
+
     private long framesDrawn;
 
     /**

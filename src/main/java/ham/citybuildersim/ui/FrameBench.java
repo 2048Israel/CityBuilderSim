@@ -161,6 +161,22 @@ public final class FrameBench {
     /** Whether the map's key is out. */
     public boolean legendShown() throws Exception { return read(() -> map().legendShown()); }
 
+    /** Frames the map has drawn (MapView.framesDrawn()). */
+    public long mapFrames() throws Exception { return read(() -> map().framesDrawn()); }
+
+    /** Whether W, A, S or D is held on the map (MapView.panHeld()). */
+    public boolean mapPanHeld() throws Exception { return read(() -> map().panHeld()); }
+
+    /** Waits up to this long (ms) for the map's pump to stop (MapView.tick() stops it with nothing to draw); whether it did. */
+    public boolean mapIdle(long ms) throws Exception {
+        long until = System.currentTimeMillis() + ms;
+        while (System.currentTimeMillis() < until) {
+            if (!read(() -> map().pumping())) return true;
+            Thread.sleep(50);
+        }
+        return !read(() -> map().pumping());
+    }
+
     /** The words on the path line's crumbs, first to last. */
     public List<String> crumbs() throws Exception {
         return read(() -> {
@@ -374,24 +390,46 @@ public final class FrameBench {
     /** A key pressed on the window, through the scene's filter as the keyboard's are; released after. */
     public void key(KeyCode code) throws Exception {
         act(() -> {
-            Scene sc = stage.getScene();
-            Node target = sc.getFocusOwner() != null ? sc.getFocusOwner() : sc.getRoot();
-            Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_PRESSED, "", "", code, false, false, false, false));
-            Event.fireEvent(target, new KeyEvent(KeyEvent.KEY_RELEASED, "", "", code, false, false, false, false));
+            keyEvent(KeyEvent.KEY_PRESSED, code);
+            keyEvent(KeyEvent.KEY_RELEASED, code);
         });
     }
 
+    /** A key pressed on the window and held (keyUp lets it go): W held while a number key opens a page. */
+    public void keyDown(KeyCode code) throws Exception { act(() -> keyEvent(KeyEvent.KEY_PRESSED, code)); }
+
+    /** A held key let go, through the scene's filter. */
+    public void keyUp(KeyCode code) throws Exception { act(() -> keyEvent(KeyEvent.KEY_RELEASED, code)); }
+
+    private void keyEvent(javafx.event.EventType<KeyEvent> type, KeyCode code) {
+        Scene sc = stage.getScene();
+        Node target = sc.getFocusOwner() != null ? sc.getFocusOwner() : sc.getRoot();
+        Event.fireEvent(target, new KeyEvent(type, "", "", code, false, false, false, false));
+    }
+
     /** A crumb of the path line clicked, by its words: only a link has a click (the page's own crumb has none). */
-    public void crumb(String words) throws Exception {
+    public void crumb(String words) throws Exception { act(() -> crumbClick(words)); }
+
+    /** A crumb clicked and, in the same turn of the FX thread, another page opened by its hand: a second navigation
+     *  before the crumb's deferred scroll has run, as a quick player's or Follow's catch-up makes it. */
+    public void crumbThenOpen(String words, String what, String area, String page) throws Exception {
         act(() -> {
-            for (Node n : ui.frame.pathLine.getChildren()) {
-                if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) {
-                    if (k instanceof Label l && words.equals(l.getText())) { click(l); return; }
-                }
-            }
-            throw new IllegalArgumentException("no crumb " + words);
+            crumbClick(words);
+            go(what, area, page);
         });
     }
+
+    private void crumbClick(String words) {
+        for (Node n : ui.frame.pathLine.getChildren()) {
+            if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) {
+                if (k instanceof Label l && words.equals(l.getText())) { click(l); return; }
+            }
+        }
+        throw new IllegalArgumentException("no crumb " + words);
+    }
+
+    /** Another city, as a load or a founding makes it: the window's state for the old city put away (UserInterface.anotherCity()). */
+    public void anotherCity() throws Exception { act(() -> ui.replayAnotherCity()); }
 
     /** The path line's button with these words clicked ("Wide", "Back to the panel"), or its first (Back) with null. */
     public void pathButton(String words) throws Exception {
@@ -432,19 +470,22 @@ public final class FrameBench {
 
     /** A screen's own open hand run, as its chip does: "finances" area and page, "services" area and page. */
     public void open(String what, String area, String page) throws Exception {
-        act(() -> {
-            ui.frame.file();     // the press on the chip, before its hand runs (the scene's filter)
-            switch (what) {
-                case "finances" -> ui.financesScreen.open(area, page, null);
-                case "services" -> ui.servicesScreen.open(area, page);
-                case "government" -> ui.governmentScreen.open(page, null);
-                case "people" -> { if ("Household money".equals(page)) ui.peopleScreen.showHouseholdMenu(); else ui.peopleScreen.showPopulationInfoMenu(); }
-                case "land-map" -> ui.openMapOn(null);
-                case "main-menu" -> ui.showMainMenu();
-                case "ground" -> ui.frame.showGround();
-                default -> throw new IllegalArgumentException(what);
-            }
-        });
+        act(() -> go(what, area, page));
+    }
+
+    /** A page opened by its screen's own hand, on the FX thread: what open() does inside its turn. */
+    private void go(String what, String area, String page) {
+        ui.frame.file();     // the press on the chip, before its hand runs (the scene's filter)
+        switch (what) {
+            case "finances" -> ui.financesScreen.open(area, page, null);
+            case "services" -> ui.servicesScreen.open(area, page);
+            case "government" -> ui.governmentScreen.open(page, null);
+            case "people" -> { if ("Household money".equals(page)) ui.peopleScreen.showHouseholdMenu(); else ui.peopleScreen.showPopulationInfoMenu(); }
+            case "land-map" -> ui.openMapOn(null);
+            case "main-menu" -> ui.showMainMenu();
+            case "ground" -> ui.frame.showGround();
+            default -> throw new IllegalArgumentException(what);
+        }
     }
 
     /** The page with a narrow form for the panel (a fixture: no page has one in UX2), or none again. */
