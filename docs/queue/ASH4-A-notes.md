@@ -53,23 +53,38 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
   It names both places it is read: the city's auction and a business's bond at issue.
 - `Auction.Bidders` carries it as a twelfth component, `spareInOneIssue`; the eleven-argument constructor every caller
   uses gives the dial, and `withSpareInOneIssue(share)` the same bidders at another share.
-- **The cap in money (REV-ASH4-A, P1 1).** `Auction.householdsAt(y, b, ask)` is `min(want, householdSpare *
-  spareInOneIssue / cashPerFaceAt(y, ask), face)`. D32's want (a fifth of the issue per point of spread over the deposit
-  rate) is unchanged under it. `cashPerFaceAt` is the price per 100 over 100, never under 1, at the bid's own yield for
-  paper whose payments are fixed before the sale: a reopening keeps its line's coupon, and a bill pays none. That price
-  falls as the yield rises, so the bid stays non-decreasing in it, as the stop's bisection needs. For paper whose coupon
-  the sale sets, `cashPerFaceAt` is 1. `householdsAt(y, b, face)`, the rule in face, stays for paper at par or under.
-  `bidsAt`, and so the screen's chart, reads the ask's rule.
-- **The stop's price for a new line (found here, not in the review).** A new line's coupon is set at the stop, and on a
-  curve the line can sell a little over par there. On ASH4's town a new 50-year line at fair plus `MAX_TAIL` sells at
-  1.0079 a unit (IssueCapCheck 6). Its price does not fall with the yield across the coupon's steps, so it cannot go in
-  the bid. Instead `run()` sells in passes. When the households' fill costs them more than the share at the stop's
-  price, it sells again with their bid reading a unit of face at that price at least. The floor is constant within a
-  pass, so each pass's bids are non-decreasing in the yield. The floor only rises, so the stop only rises too. The passes
-  end when the fill is within the share (relative `SHARE_TOLERANCE`, 1e-12). Past `MAX_PASSES` (32, never reached), the
-  households are held to what their share buys at the last price, and the sale is short by the rest. A sale at par or
-  under runs one pass, as before. `run()`'s pricing moved into `flowsAt` and `priceAt` with the same arithmetic, so a
-  one-pass sale is the bits it was.
+- **The cap in money (REV-ASH4-A P1 1, remade on the short look).** The households' bid is `min(want, householdSpare *
+  spareInOneIssue / dearestPerFaceAt(y, ask, ceiling), face)`. D32's want (a fifth of the issue per point of spread over
+  the deposit rate) is unchanged under it. `dearestPerFaceAt` is what a unit of face may cost them at the bid's yield:
+  the dearest price per 100, over 100 and never under 1, that the sale could strike at that yield or at any stop above
+  it up to the ceiling. A household that limits its spend names its face from the dearest price it could pay, as a
+  non-competitive bidder names a face amount and pays the stop's price (TreasuryDirect). It never rises with the yield,
+  so the bid never falls with it, and one bisection finds the stop. At the stop it is at least the price struck, so the
+  households pay at most their share. It is a pure function of the yield: no second sale, no fallback.
+  - Paper whose payments are fixed before the sale (a reopening keeps its line's coupon; a bill pays none) costs its
+    price at the yield itself, which falls as the yield rises: the review's own form.
+  - Paper whose coupon the sale sets is read off a table built once a sale (`Auction.Dearest`), from fair to the
+    ceiling. A new bond line's and a linker's bands are the coupon's own steps. Within one the coupon is fixed and the
+    price falls with the yield, so each band's dearest is its coupon priced at its bottom, exactly. An amortizing bond's
+    and a floater's coupon moves with the stop, so each `DEAREST_BAND`-wide band (an eighth of `COUPON_STEP`, a new
+    dial) is bounded by its top's coupon priced at its bottom. A yield reads the dearest of its own band and every band
+    above it.
+  - **Why not the review's bound "from the coupon step".** A new line sells over par not because of the coupon's rounding,
+    which rounds down, but because of the curve: priced at the zero curve plus the tail, a line whose coupon is the stop
+    is worth more than par where the curve slopes (on ASH4's town, a new 50-year line at 1.0079 at fair plus
+    `MAX_TAIL`). No bound follows from the step alone, and a dial would be a claim some curve could break. The table
+    is the bound the curve gives, and costs a handful of pricings a sale (nine for a bond at the default cap).
+- `householdsAt(y, b, ask, cap)` and `bidsAt(y, b, ask, cap)` are the bids a sale under that cap clears on. The
+  three-argument forms, the screen chart's, read the default cap's range, so the chart is the sale's exactly at the
+  default cap (★10).
+- **Main's rule as the reference (the short look's P1 3).** `Auction.runInFace(ask, b, cap)` is the sale with the
+  households' cap read in face, `min(want, spare x share, face)`, with no money conversion. At a share of 1 it is main's
+  sale to the bit, for any paper. IssueCapCheck compares against it; the rule in money at a share of 1 is not main on
+  paper sold over par, and is checked as that (section 6).
+- **Taken out:** the first mend's re-sale loop (`run()`'s passes, `MAX_PASSES`, `SHARE_TOLERANCE`) and its fallback.
+  The short look found it overstated the stop: within one coupon step the price falls, but the households stayed held
+  at the higher earlier price. It also invented a short sale past its last pass. `run()` is again one sale; its pricing
+  moved into `flowsAt` and `priceAt` with main's arithmetic.
 - **A business's bond at issue (REV-ASH4-A, P1 2).** `BondMarket.Demand.households(y)` is `min(householdSpare *
   MAX_SPARE_IN_ONE_ISSUE, share * offered)`. The bond sells at par, so the cap in face is the cap in money. The book's
   ceiling, the yield past which no bid grows, is unchanged: past it the share is at its most, and the cap does not move.
@@ -91,9 +106,10 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
   household's concentration. The same dial now caps `BondMarket`'s at-issue take, the one line this call named before
   (IssueCapCheck 7). The cells' later orders for a business's bond (`postHouseholds`, closing the gap at `OUT_SPEED` a
   month) are not capped: they build a holding over months, not one issue (★3).
-- ★2 **The cap rides in the bidders**, so a harness calls the rule before ASH4-A (`withSpareInOneIssue(1)`) rather than
-  copying its formula. The kept chart of the bids is keyed on the bidders record, so it sees the share. At a share of 1
-  it is main's rule for paper at par or under; for paper sold over par it is main's rule read in money.
+- ★2 **The cap rides in the bidders.** The kept chart of the bids is keyed on the bidders record, so it sees the share.
+  Main's rule is `Auction.runInFace` at a share of 1 (`withSpareInOneIssue(1)`), a call into the model rather than a
+  copy of its formula, and main's sale to the bit on any paper. The rule in money at a share of 1 is main's on paper at
+  par or under, and not on paper sold over par (the short look's P1 3; IssueCapCheck 6 checks it as that).
 - ★3 **One issue is one auction.** A second sale before the settle bids against the spare the first left, because
   `Game.auctionBidders` nets the allotments still pending. Two sales in a month take 1 - 0.75^2 = 43.75% of the spare
   (section 4(d): 889k of 3,554k after 1,183k of 4,731k). Over the months a household can still build a large holding,
@@ -101,10 +117,10 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
 - ★4 **The cap is read in money (taken, REV-ASH4-A P1 1).** The settle charges a unit of face at its price, so a cap in
   face let a reopening sold over par take more than the share. A reopening on the town at 1.1422 a unit would have
   taken 28.6% of the spare; it takes 25.0% (IssueCapCheck 6). Reopenings are real (TreasuryDirect, "Reopenings": a
-  reopened issue sells at the market's price, often over par). The bid reads the price at its own yield for a
-  reopening and a bill, as the review asked; a new line is read at the stop, in passes (section 2). The cells pay the
-  allotment, which is the fill at what a unit of face raised (the proceeds over the face sold, the price less the fee's
-  part), so they pay at most the share.
+  reopened issue sells at the market's price, often over par). The bid reads the dearest price the sale could strike
+  at its yield or above: for a reopening and a bill, the price at its own yield, as the review asked; for paper whose
+  coupon the sale sets, the `Dearest` table (section 2). The cells pay the allotment, which is the fill at what a unit
+  of face raised (the proceeds over the face sold, the price less the fee's part), so they pay at most the share.
 - ★5 **The settle is unchanged.** It collects the allotment, at most the spare read fresh, pro rata to each cell's own
   spare. If the spare moves between the sale and the settle, every cell pays the same share of its spare: the cap times
   the spare at the sale over the spare at the settle. In section 2 the spare fell 1.1% in the month (4,731k to 4,678k),
@@ -129,9 +145,15 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
 - ★9 **The town moved.** BondMarket's cap is in play from month one, so ASH4's town as played to m61 is not the town the
   first build measured. Its households' spare is 4,731k (it was 5,077k), the owners' 4,538k of it (95.9%), and the
   bank's room 9,082k (it was 475k). Every figure here is the new town's.
-- ★10 **The chart draws the bid before the stop's price.** `bidsAt` reads a new line at par. Where the stop's price is
-  over par and the cap binds, the sale fills the households a little under the chart's curve, by the premium (under 1%
-  on the town). It is not a screen change (UX2's).
+- ★10 **The chart draws the default cap's bid.** The chart calls `bidsAt(y, bidders, ask)`, which reads the dearest a
+  unit may cost up to the default cap's ceiling. For a sale at the default cap that is the sale's own bid, exactly. For
+  a sale under another cap, on paper whose coupon the sale sets and where the cap binds, the households' curve on the
+  chart reads a different range than the sale did, by a fraction of a percent. Passing the cap to the chart is a
+  screen change (UX2's).
+- ★11 **A hair under the share, on paper whose coupon the sale sets.** The households name their face from the dearest
+  price over the yields above their bid, so where the share binds they pay a little under it: on a new bond line or a
+  linker by up to the price's fall within one coupon step, on an amortizing bond or a floater by up to `DEAREST_BAND`
+  times the annuity. IssueCapCheck 6 and 5 print the least, HAIR_HERE. A reopening and a bill pay the share exactly.
 - The dial's size, 0.25, is Jerus's. It is kept, and checked against reality (above).
 
 ## 4. The checks
