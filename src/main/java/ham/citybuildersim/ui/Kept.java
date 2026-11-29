@@ -954,7 +954,10 @@ public final class Kept {
      * <p>WHAT IS NOT OURS. A scroller the draw moved itself (a tab's body sent to its top) is the draw's. One moved
      * between the draw and that frame while its sizes stood still (the wheel, a key, a bar dragged, a jump a click
      * queued) is the player's or the code's, and is left where they put it; so is one whose bar the player holds as the
-     * month lands. The skin's own move as the content's height changes is the only move the hold overrides.
+     * month lands, or takes hold of while the hold waits. The press lets go, not the first move: a thumb's press only
+     * notes where the drag starts, so the value says nothing until the pointer moves, and a late layout between the two
+     * would put the place back under the held thumb (REV-UX2 on 779bc1f6a). Each putting-back looks again for a held bar
+     * too. The skin's own move as the content's height changes is the only move the hold overrides.
      */
     static final class Places {
         /** The hold waiting for its layout to settle: one at a time, on the FX thread; held weakly, so a window dropped
@@ -985,6 +988,7 @@ public final class Kept {
             boolean theirs, putting;
             javafx.beans.value.ChangeListener<Number> moved;
             javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized;
+            javafx.event.EventHandler<MouseEvent> pressed;
 
             Place(ScrollPane at, double value, double px, int end) {
                 this.at = at;
@@ -1052,7 +1056,11 @@ public final class Kept {
                     stirred = true;
                     put(p);
                 };
+                p.pressed = e -> {
+                    if (grips(sp, e.getTarget())) p.theirs = true;
+                };
                 sp.vvalueProperty().addListener(p.moved);
+                sp.addEventFilter(MouseEvent.MOUSE_PRESSED, p.pressed);
                 sp.viewportBoundsProperty().addListener(p.sized);
                 p.content.layoutBoundsProperty().addListener(p.sized);
                 any = true;
@@ -1071,7 +1079,7 @@ public final class Kept {
         private static void put(Place p) {
             ScrollPane sp = p.at;
             if (p.theirs) return;
-            if (sp.getContent() != p.content) {
+            if (sp.getContent() != p.content || dragged(sp)) {
                 p.theirs = true;
                 return;
             }
@@ -1116,12 +1124,23 @@ public final class Kept {
             for (Place p : places) {
                 if (p.moved == null) continue;
                 p.at.vvalueProperty().removeListener(p.moved);
+                p.at.removeEventFilter(MouseEvent.MOUSE_PRESSED, p.pressed);
                 p.at.viewportBoundsProperty().removeListener(p.sized);
                 p.content.layoutBoundsProperty().removeListener(p.sized);
             }
             // Not from inside the pulse's own walk of its listeners: the frame after.
             Scene s = scene;
             if (s != null) javafx.application.Platform.runLater(() -> s.removePostLayoutPulseListener(pulse));
+        }
+
+        /** Whether a press on this starts a drag of the scroller: its own vertical bar (any button: the flag dragged() reads is the primary's), or anything in it where it pans. */
+        private static boolean grips(ScrollPane sp, javafx.event.EventTarget target) {
+            if (sp.isPannable()) return true;
+            for (Node n = target instanceof Node t ? t : null; n != null && n != sp; n = n.getParent()) {
+                if (n.getParent() == sp && n instanceof javafx.scene.control.ScrollBar bar
+                        && bar.getOrientation() == javafx.geometry.Orientation.VERTICAL) return true;
+            }
+            return false;
         }
 
         /** Whether the player is dragging a scroller now: its own vertical bar held, or its content where it pans. */

@@ -526,10 +526,7 @@ public final class FrameBench {
      */
     public void monthWithHead(double px) throws Exception {
         act(() -> {
-            double h = Frame.PATH_HEIGHT + Math.max(0, px);
-            ui.frame.pathLine.setMinHeight(h);
-            ui.frame.pathLine.setPrefHeight(h);
-            ui.frame.pathLine.setMaxHeight(h);
+            head(px);
             g.toggleNextMonth();
             ui.redraw();
         });
@@ -542,10 +539,7 @@ public final class FrameBench {
      */
     public void monthWithLateHead(double px) throws Exception {
         late(() -> {
-            double h = Frame.PATH_HEIGHT + Math.max(0, px);
-            ui.frame.pathLine.setMinHeight(h);
-            ui.frame.pathLine.setPrefHeight(h);
-            ui.frame.pathLine.setMaxHeight(h);
+            head(px);
         });
     }
 
@@ -555,6 +549,75 @@ public final class FrameBench {
             if (padded == null) padded = ui.rootMenu.getPadding();
             ui.rootMenu.setPadding(new javafx.geometry.Insets(padded.getTop(), padded.getRight(), padded.getBottom() + Math.max(0, px), padded.getLeft()));
         });
+    }
+
+    /** How monthPressedLate() takes hold of the thumb: the window's press with the first button or the second (the pressed flag is the first's alone), or the flag with no press heard. */
+    public enum Press { PRIMARY, SECONDARY, FLAG }
+
+    /**
+     * A month played and the page drawn again; once the first frame after the draw has been laid out, the page scroller's
+     * thumb pressed where it stands, then the path line made this many pixels taller, the pointer never moved: the layout
+     * lands late under a held thumb (FrameCheck 13, REV-UX2 on 779bc1f6a). The scroller's value at the press and once the
+     * layout is in, its window's height then, and 1 if the press reached the thumb; the thumb let go after.
+     */
+    public double[] monthPressedLate(double px, Press how) throws Exception {
+        double[] at = {Double.NaN, Double.NaN, Double.NaN, 0};
+        late(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            Node thumb = thumb(sp);
+            javafx.event.EventHandler<MouseEvent> heard = e -> at[3] = 1;
+            thumb.addEventFilter(MouseEvent.MOUSE_PRESSED, heard);
+            press(thumb, how, true);
+            thumb.removeEventFilter(MouseEvent.MOUSE_PRESSED, heard);
+            if (how == Press.FLAG && thumb.getParent().isPressed()) at[3] = 1;
+            at[0] = sp.getVvalue();
+            head(px);
+        });
+        FollowBench.fx(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            at[1] = sp.getVvalue();
+            at[2] = sp.getViewportBounds().getHeight();
+            press(thumb(sp), how, false);
+            return null;
+        });
+        settle();
+        return at;
+    }
+
+    /** A scroller's vertical thumb. */
+    private static Node thumb(ScrollPane sp) {
+        for (Node c : sp.getChildrenUnmodifiable()) {
+            if (c instanceof javafx.scene.control.ScrollBar bar && bar.getOrientation() == javafx.geometry.Orientation.VERTICAL) return bar.lookup(".thumb");
+        }
+        throw new IllegalStateException("the page's scroller has no vertical bar");
+    }
+
+    /** The thumb pressed or let go of: through the scene's own mouse entry, at the thumb's middle, or its bar's pressed flag alone. */
+    private static void press(Node thumb, Press how, boolean down) {
+        try {
+            if (how == Press.FLAG) {
+                java.lang.reflect.Method set = Node.class.getDeclaredMethod("setPressed", boolean.class);
+                set.setAccessible(true);
+                set.invoke(thumb.getParent(), down);
+                return;
+            }
+            Bounds b = thumb.localToScene(thumb.getBoundsInLocal());
+            boolean first = how == Press.PRIMARY;
+            MouseEvent e = new MouseEvent(down ? MouseEvent.MOUSE_PRESSED : MouseEvent.MOUSE_RELEASED, b.getCenterX(), b.getCenterY(), b.getCenterX(), b.getCenterY(),
+                    first ? javafx.scene.input.MouseButton.PRIMARY : javafx.scene.input.MouseButton.SECONDARY, 1,
+                    false, false, false, false, down && first, false, down && !first, false, false, true, null);
+            Class.forName("com.sun.javafx.scene.SceneHelper").getMethod("processMouseEvent", Scene.class, MouseEvent.class).invoke(null, thumb.getScene(), e);
+        } catch (ReflectiveOperationException x) {
+            throw new IllegalStateException(x);
+        }
+    }
+
+    /** The path line over the page made this many pixels taller than its own height. */
+    private void head(double px) {
+        double h = Frame.PATH_HEIGHT + Math.max(0, px);
+        ui.frame.pathLine.setMinHeight(h);
+        ui.frame.pathLine.setPrefHeight(h);
+        ui.frame.pathLine.setMaxHeight(h);
     }
 
     /** The month and its redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. */

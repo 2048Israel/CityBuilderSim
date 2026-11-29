@@ -67,6 +67,8 @@ import java.util.List;
  *      between months stays theirs; a page at its foot stays at its foot as it grows, and one at its top at its top.
  *      The same holds when the month's change lands a frame after its draw, the window and the foot (the second dry
  *      run: a page whose layout settles a frame late, the vehicles build page on the gate box).
+ *      A thumb pressed while the layout is still to land is not moved under the hand: the press lets the hold go, before
+ *      the pointer moves (REV-UX2 on 779bc1f6a), whichever button, and a bar found held stops a putting-back too.
  */
 public class FrameCheck {
 
@@ -538,6 +540,18 @@ public class FrameCheck {
         check("a month whose layout settles a frame late keeps the place to the pixel (" + px(head2) + ", then " + px(late1) + ")",
                 lateNarrowed && near(late1[0], head2[0], STILL_PX));
         check("...and so does the month that gives the window back as late (" + px(late2) + ")", lateWidened && near(late2[0], head2[0], STILL_PX));
+        for (FrameBench.Press how : FrameBench.Press.values()) {
+            String words = how == FrameBench.Press.PRIMARY ? "with the first button" : how == FrameBench.Press.SECONDARY ? "with the second button" : "its press unheard";
+            b.scrollTo(SCROLLED);
+            double[][] grip = new double[1][];
+            quietly(() -> grip[0] = b.monthPressedLate(HEAD_PX, how));
+            boolean took = grip[0][3] == 1 && head2 != null && near(grip[0][2], head2[2] - HEAD_PX, 1);
+            check("fixture: the page's thumb is pressed (" + words + ") after the month's first frame, and its window is then " + (int) HEAD_PX
+                    + " px shorter (" + String.format("%.1f", grip[0][2]) + " px high)", took);
+            check("a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (" + words + ": value "
+                    + String.format("%.4f, then %.4f", grip[0][0], grip[0][1]) + ")", took && grip[0][0] == grip[0][1]);
+            quietly(() -> b.monthWithLateHead(0));
+        }
         b.scrollTo(SCROLLED + SCROLLED / 2);
         double[] moved = b.scroll();
         quietly(() -> b.month());
