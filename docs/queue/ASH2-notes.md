@@ -338,6 +338,18 @@ AshbourneMendsCheck, MonetaryCheck, GoldStandardCheck, HungerCheck, TreasuryChec
 RateRuleCheck (the harnesses ASH3 changed, and the rule's own).
 `CentralBankCheck`, which ASH3 changed too, run directly on the merged head (2,680 s): all checks passed.
 
+### The merge of 0.9.225 (RES4), and dry run 2
+
+Merged at ff494d898: the sources merged clean (AllChecks keeps RateRuleCheck beside RES4's ParkingCheck); the generated
+indexes were taken from main and regenerated. `--fast` green. Run one at a time on the merged head, each exit 0 with no
+FAIL line: RateRuleCheck (190 of 190), ParkingCheck and HousingMarketCheck. The ensemble on it is ASH2-6 (below).
+
+Dry run 2 (cbs-gate-ASH2-5FXAZla2, on 3bc9ba512, on the gate box): **gate exit 0.** The suite took 1,862 s and exited 3
+on main's known reds only, every one named by `docs/notes/gate.txt`: CarCheck, CopperRefiningCheck, DeathRecordCheck,
+DenominationCheck, FundCheck, GroundSkipCheck, HoldersCheck, HousingDoorCheck, InvestCheck, OrderDoorCheck, PlanCheck,
+PriceLevelCheck, RailDrawCheck, RoadCheck, SectorFlowCheck and UiSteadyCheck. `unnamed.txt` is empty. KeptCheck passes
+there, with section 106 as restated.
+
 ## A1 measured: the core runs with the headline (the orchestrator's check, 2026-11-29)
 
 The orchestrator asked for the headline-core gap behind A1 (its call: a core-only rule lets the headline sit above its
