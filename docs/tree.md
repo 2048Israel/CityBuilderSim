@@ -991,7 +991,9 @@ adds its line here, not in `CLAUDE.md`.
                                    line on top, Esc and the number keys, the zoom in the map's gutter; the rail's minimap,
                                    0.7.134 to UX2, went with it, MiniMapFrame's arithmetic staying for the map) with
                                    FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
-                                   from outside), and
+                                   from outside), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
+                                   figures, out of UserInterface; a figure's line yields to the tooltip when the
+                                   row lacks the room, as at the laptop's 1,536 window), and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a
                                    sale takes as three chips and a yield box - fair plus a point, a yield
                                    named, or Fill it - one for each cap: Borrow's, the rollover's,

@@ -215,7 +215,7 @@ public final class FrameBench {
         return read(() -> {
             List<String[]> out = new ArrayList<>();
             walk(ui.header, n -> {
-                if (n instanceof UserInterface.HeadlineTile || isMoneyBlock(n)) {
+                if (n instanceof HeadlineTile || isMoneyBlock(n)) {
                     javafx.scene.control.Tooltip t = Kept.tipOf(n);
                     List<String> words = new ArrayList<>();
                     walk(n, k -> { if (k instanceof Label l && k.isVisible() && !l.getText().isEmpty()) words.add(l.getText()); });

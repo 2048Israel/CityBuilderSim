@@ -6090,13 +6090,13 @@ public final class KeptBench {
                 new String[]{"D$1,000,000,000.00 per US$ and a good many words after it", "D$1,000,000,000.00 per US$", "per US$"},
                 Palette.TEXT_MUTED, null, null, new String[]{"rate"});
         List<List<String>> out = new ArrayList<>();
-        UserInterface.HeadlineTile kept = new UserInterface.HeadlineTile();
+        HeadlineTile kept = new HeadlineTile();
         kept.set(h, null);
         Pane host = probeFixed(kept, 1000, 80);
         for (double w : new double[]{420, 230, 110, 60, 420, 230, 60, 110}) {
             kept.resizeRelocate(0, 0, w, 60);
             passes(host.getScene(), host);
-            UserInterface.HeadlineTile fresh = new UserInterface.HeadlineTile();
+            HeadlineTile fresh = new HeadlineTile();
             fresh.set(h, null);
             Pane host2 = probeFixed(fresh, 1000, 80);
             fresh.resizeRelocate(0, 0, w, 60);
