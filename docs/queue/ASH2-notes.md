@@ -269,6 +269,24 @@ is short of capital for the whole order's mortgage.
 Every other line of the section passes. That is a fixture finding its condition in a played city, HT1-H's class, so it
 passes by name there (the known-reds row).
 
+### KeptCheck: the bank's call for capital lands on a page that fit (the dry run's red)
+
+The first dry run (cbs-gate-ASH2-u76aXpbM, on 22652fb45) was red on one line, KeptCheck section 106's "...a month
+landing leaves the kept scroller where it was put", on the central bank's Inflation & credibility page ("-273 px to
+scroll; scrolled to 0.600000; a month later it stayed: false (at 0.000000)"). Found with a node-tree probe, local,
+on Monocle, not committed. KeptCheck's city (Danzik, LongPlaytest.probeTodayCity played CITY_MONTHS) is played under
+the rule, so a smoothed rule on the core plays another city. In the month the check lands on that page, the commercial
+bank falls under its minimum, and BankScreen.actionCards(), drawn at the head of every bank page, central or
+commercial, adds two cards, "It is under the minimum" and "The bank asks the city for capital", 299 px between them.
+The page was 273 px short of its window and grows to 26 px past it (506 px to 805 px, a 779 px viewport). A page that
+fits has no pixel but its top, so the kept scroller stays at pixel 0, and the fraction reads 0, which the check took
+for a reset. The scroller is the same node and the page is equal to a page built new: the screen is right.
+In ASH4's gate, main's city drew these pages longer than the window (the Overview 386 px to scroll, where this city
+leaves 243 px to spare), so a card at the head moved a positive fraction. The check is restated in that one case:
+a page that fit and grew past its window passes on the same scroller alone. Every other case reads as before, on the
+same scroller and a fraction above 0, and a rebuilt scroller is still red. The printed line now carries the room after
+the month. Local run, Monocle: section 106 all 37 pass, the Inflation page "stayed: true (at 0.000000, 26 px to scroll)".
+
 ## The ensemble on the merged head (label ASH2-2, on 74b19045a: main's 0.9.223 merged)
 
 80 of 80 runs on the gate box, scored here against `docs/ensemble/0.9.223.md` (ASH4's), its baseline committed as
