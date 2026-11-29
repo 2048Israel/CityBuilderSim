@@ -111,6 +111,29 @@ caused on a scratch fixture of the batch's own (AshbourneMendsCheck).
   https://www.legendsofamerica.com/ah-countrystores/). The model's seven months to a first sale, with a town's
   construction and a bank's credit in it, is long against that but inside a first year; FOUNDED_FED_BOUND 10 bounds it.
 
+## REV-ASH3's P1: the closing count is asked on its own
+
+- **The finding** (the first look, NOT SHIP). The job share lifts only `unitsAtTheFill()`'s count, the order that closes
+  the gap: below it the nameplate is under the gap and its job is its posts, and above it the order is read whole. So
+  the closing count can pass where one store fails (500 baskets short: one 480-basket store at 79% fails, the pair at
+  75% does all of the job), and `staffableCount()` and Retail's gate, both halving from one, never reached the pair.
+- **Changed.** The pass runs in two stretches, the counts under the closing one and the counts from it, each falling as
+  the order grows (the fill's share falls with the posts, and a count past the closing one reads no more than the
+  closing one). `Sector.staffableCount()` asks the closing count on its own and halves each stretch alone; with no
+  closing count past one (every other sector, and a shop of one) it is the old search, step for step. `Retail.plan()`
+  weighs a format whose one store fails but whose closing order passes, orders at least that many as the land allows,
+  and holds it as before where the land holds fewer. The hooks' javadocs say the lift is the closing count's alone.
+- ★ The build card still reads one store (`BuildCard`, `staffing(nu, 1)`): it is the player's own order of one, and
+  that reading is true of one. Left alone.
+- **The proof**, AshbourneMendsCheck 5b: the default town once its households have shopped (12 baskets short), a stall of one diploma post
+  and 11 baskets (two close the gap), 6 diploma workers added: one at .482, the pair at .852. For every order of 1 to 5
+  the search's count is the largest the gate passes with each count asked (1:0, 2:2, 3-5:2); the planner orders 2. BOTH
+  SIDES: a worker fewer, the pair at .783, the planner holds; Restaurants, with no closing count, counts the same
+  stall as each count asked says.
+- **Red by mutation.** The old search put back: 3 FAIL ("2:0/2 3:0/2 4:0/2 5:0/2", "found 0", the planner "0 of none:
+  the city could staff 0% of a HungerCheck's corner stall now"). The old gate alone (the closing order not asked): 1
+  FAIL, the planner's.
+
 ## Held figures (AP5-AP8)
 
 - Part 2 adds a reader (`hires()` of the licence shortfall) of a held figure; section 2 proves its raise, red by mutation.
@@ -140,6 +163,7 @@ AshbourneMendsCheck, registered last in AllChecks; about 20 s.
    stays above; slack, the catch-up exactly.
 5. The founding: the default town goes hungry, the gate passes its store at month 3 on the job share while 49 posts
    outrun 12 people, fed after month 8 (bound 10); jobShareAtTheFill on both sides.
+5b. The closing count (REV-ASH3, above): the search against every count asked, the planner's pair, both sides.
 6. The money audit: every month played exact (146 months, worst 0.000 of the tolerance).
 
 ## Checks
