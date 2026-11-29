@@ -876,8 +876,8 @@ public final class AutoBuilder {
         NOTHING
     }
 
-    /** Why a count was cut or an order held: PAYBACK (0.7.104) what pays back over its life, for a building the treasury runs that is not an essential service - BUDGET, what the year's revenue left to run it, until then; DEBT the limit - over it, or a bond that would cross it; CASH (0.7.81) over it with "Build from cash anyway" on, to what the cash pays for, and (0.7.101) a first of a kind, which the cash alone pays for. */
-    public enum Cut { NONE, BUILDERS, GROUND, PAYBACK, DEBT, CASH }
+    /** Why a count was cut or an order held: PAYBACK (0.7.104) what pays back over its life, for a building the treasury runs that is not an essential service - BUDGET, what the year's revenue left to run it, until then; DEBT the limit - over it, or a bond that would cross it; CASH (0.7.81) over it with "Build from cash anyway" on, to what the cash pays for, and (0.7.101) a first of a kind, which the cash alone pays for; WIRES (PW9-G) a plant past what the wires will carry at its date. */
+    public enum Cut { NONE, BUILDERS, GROUND, PAYBACK, DEBT, CASH, WIRES }
 
     /**
      * One measure at the last pass: what it did, and why - and since 0.7.77
@@ -1327,6 +1327,12 @@ public final class AutoBuilder {
             List<CityNeeds.Need> all = CityNeeds.measure(game, CityNeeds.PLAIN);
             List<BuildAdvice.Measure> kept = remit(game, all);
             for (BuildAdvice.Measure m : kept) rememberPending(game, m, false);
+            // The wires' promises past their month, kept already by the wires standing, or with no wires left on site, keep nothing
+            // (REV-PW9-G 3; its second look: a promise kept went on keeping the next unit on site, which no plant had relied on).
+            wiresDue.headMap((double) game.getMonth(), false).clear();
+            double carrying = carryWith(game, Map.of());
+            wiresDue.values().removeIf(kw -> kw <= carrying + CARRY_EPS);
+            if (BuildAdvice.units(BuildAdvice.onSite(game, GRID)) == 0) wiresDue.clear();
             // Invalid asks are withdrawn first. Lower-priority asks can release cash for an unfunded current shortage.
             for (OpenAsk a : new ArrayList<>(asks)) {
                 BuildAdvice.Measure measure = kept.stream().filter(m -> askFor(m) == a).findFirst().orElse(null);
@@ -1395,10 +1401,420 @@ public final class AutoBuilder {
         }
     }
 
+    /* ----- THE WIRES WITH THE POWER (PW9-G, 2026-11-28) -----
+       A utility builds no more generation than its wires can carry. A plant ordered for the load at its date (its
+       suggestion's ahead(): the plants standing and on site that open by then short of it) whose wires are short of that
+       load there first orders the wires, through the grid's own step and every gate it has - the builders, a protected
+       completion, the ground and the money - sized at the plant's date and demand; then no more of the plant is ordered
+       than the wires will carry: the plants' served share held to the wires', each measure's own figure
+       (BuildAdvice.supplyDemand(): the plants against the year's peak hour, the wires against the peak block of their
+       season), the last whole unit past it allowed. It is held so at every month the plant stands from its commissioning
+       (its quote) to its date, each month's own load (BuildAdvice.powerAheadAt()): read at the date alone, wires that
+       opened between the two were counted, and the plant stood behind wires short of the months before (REV-PW9-G 2). The
+       months run from the count's own commissioning however long before its date, and the count read is the one placed,
+       after the builders, the payback, the ground and the money have cut it (wiresFinal()): read from a year before the
+       date at most, and for the count before those cuts, a smaller order opened before the months read (REV-PW9-G's
+       second look). The wires are counted as the plants are, by the units their site opens by each month, with the plant's
+       own points on the same crews (WorksValue.openByAfter()), and a site being cancelled not at all (REV-PW9-G 7): counted
+       whole, a unit the builders would open months after the plant carried it, and read before the plant, each plant
+       slowed the wires it was matched to (PowerWiresCheck 3, a town of two depots: 30 small steam opened six months
+       before their wires). An order the plants on site already serve a month's load for (the spread's cheaper power)
+       needs no wires that month: the wires carry the same load whichever plant runs. A funded ask's order is cut so too
+       when it is placed (reoffer(), REV-PW9-G 1). Once ordered, the carry a plant relied on in each month it stands keeps
+       its month (wiresDue: a month and the kW the wires must carry by then): no later order of power's own may leave the
+       wires short of it by then (crewLimit(), REV-PW9-G 3), as an interconnection's in-service milestone is coupled to the
+       generator's commercial operation (FERC Order 2003-A; the large generator interconnection agreement's 5.9.1), and a
+       carry the standing wires already give is discharged. The town's other works never wait for a generator: an order of
+       theirs that leaves the wires short of it is placed, and the month moves with the wires (redateWires()), the
+       generation matched to them waiting for them.
+       WHY: REV-PW9 P1-b. The modern-equipment city stood 31 small steam stations, 21 MW offered, behind the founding
+       10 MW while their Substation waited on the College's protected completion: native dispatch m127 generated
+       7.2 GWh against 9.9 GWh asked, the steam nothing. On 0.9.218 (ASH1's 5 MW units) the same city ordered a 21 MW
+       diesel and 9 steam at pre134-135 behind 15 MW, its wires held 13 passes for the High school, and its July ran
+       short by the wires. ----- */
+
+    /** The grid's measure: the wires the plants' power runs on (PW9-G). */
+    private static final BuildAdvice.Measure GRID = BuildAdvice.Measure.of(BuildAdvice.Kind.GRID);
+
+    /** The service a crew hold names for the wires' promise (wiresDue; crewHolds, the inbox's and the card's words). */
+    static final String WIRES_DUE = "the wires Power's plants were ordered with";
+
+    /** While the wires a plant takes with it are stepped (PW9-G): the plant's date and demand, which the grid's suggestion is sized at; null otherwise. Set and cleared inside one step, never saved. */
+    private BuildAdvice.Ahead wiresAt;
+    /** Whether this power step has stepped its wires already: once a step, whichever plant in the ranking asked (never saved). */
+    private boolean wiresStepped;
+    /** A harness's door (PowerWiresCheck's before and after): true, no plant waits for its wires and none are ordered with it, as on 0.9.218. Never saved, never set outside a harness. */
+    static boolean wiresOffForTest;
+    /**
+     * The carry the wires pending plants relied on must reach, kW, by month (absolute): each month a placed plant stands
+     * with the law binding it and the standing wires short (Wires.relied()), kept from its order until the month passes
+     * or the standing wires carry it (REV-PW9-G 3 and its second look), moved with the wires where another order leaves
+     * them short of it (redateWires()); a month whose carry an earlier month asks as much of is dropped (staircase()). Saved.
+     * WHY (REV-PW9-G's second look): 9b39ee4a0 kept a month alone, against the grid's soonest first unit on site - a plant
+     * that relied on two units by then had its second put past it by later power, the first on time; and once the first
+     * opened, the same month kept the next unit, which no plant had relied on.
+     */
+    private final java.util.TreeMap<Double, Double> wiresDue = new java.util.TreeMap<>();
+
+    /** A measure's supply over its demand at p, with these buildings standing as well: infinite where nothing is asked. */
+    static double servedAt(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site, BuildAdvice.Ahead p) {
+        double[] sd = BuildAdvice.supplyDemand(game, m, site, p);
+        return sd[1] > 0 ? sd[0] / sd[1] : Double.POSITIVE_INFINITY;
+    }
+
+    /** A measure's pending capacity less the sites the player is cancelling (REV-PW9-G 7): a cancelled site is left a shell and carries nothing. */
+    private Map<BuildingsTemplate, Long> building(Game game, BuildAdvice.Measure m) {
+        Map<BuildingsTemplate, Long> site = pendingCapacity(game, m);
+        ConstructionControl control = game.getBuildingManager().getControl();
+        Map<BuildingsTemplate, Long> kept = null;
+        for (BuildingsTemplate t : site.keySet()) {
+            if (!control.isCancelling(ConstructionControl.keyOf(t))) continue;
+            if (kept == null) kept = new LinkedHashMap<>(site);
+            kept.remove(t);
+        }
+        return kept == null ? site : kept;
+    }
+
+    /** How many of n of a power suggestion the wires will carry at every month it stands to its date, the wires short of its load ordered first (THE WIRES WITH THE POWER). */
+    private long wiresCarry(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, BuildAdvice.Suggestion s, long n) {
+        BuildAdvice.Ahead p = s.ahead();
+        if (p == null || n < 1 || wiresAt != null || wiresOffForTest) return n;
+        Wires w = new Wires(game, s);
+        if (!w.bound(n)) return n;
+        if (!wiresStepped && w.shortOfWires(n)) {
+            wiresStepped = true;
+            // The wires at the plant's date and demand: its months, its growth and its slack (the grid reads no power factor).
+            wiresAt = new BuildAdvice.Ahead(p.months(), p.k(), p.slack());
+            try {
+                step(game, all, kept, GRID);
+            } finally {
+                wiresAt = null;
+            }
+            w = new Wires(game, s);                       // ...with the wires just ordered on site
+        }
+        if (w.allows(n)) return n;
+        long lo = 0, hi = n;                              // lo units allowed, hi not
+        while (hi - lo > 1) {
+            long mid = lo + (hi - lo) / 2;
+            if (w.allows(mid)) lo = mid; else hi = mid;
+        }
+        return lo;
+    }
+
+    /**
+     * One power suggestion's wires, read at each month it would stand (THE WIRES WITH THE POWER): the plants' and the wires'
+     * sites read once, each month's figures once. A count's months run from its commissioning, the quote of that many
+     * (wait(): the date the plan counts the order from), to the suggestion's date; at each the plants read the plan's load
+     * there (BuildAdvice.powerAheadAt(): the month's own peak block, the slack at the date alone) and the wires the same
+     * load with no power factor.
+     */
+    private final class Wires {
+        private final Game game;
+        private final BuildAdvice.Suggestion s;
+        private final BuildAdvice.Ahead p;
+        private final Map<BuildingsTemplate, Long> plants, grid;
+        private final Map<Double, Map<BuildingsTemplate, Long>> plantsAt = new HashMap<>();
+        private final Map<Long, List<Double>> dates = new HashMap<>();
+        private final Map<Long, Double> points = new HashMap<>();
+        private final Map<Double, BuildAdvice.Ahead> powerAt = new HashMap<>();
+        private final Map<Double, Boolean> exemptAt = new HashMap<>();
+
+        Wires(Game game, BuildAdvice.Suggestion s) {
+            this.game = game;
+            this.s = s;
+            this.p = s.ahead();
+            plants = building(game, s.measure());
+            grid = building(game, GRID);
+        }
+
+        /**
+         * The months m of the plant stand to its date: from the whole month an order of m opens by, however long before the
+         * date, to the date.
+         * WHY (REV-PW9-G's second look): read from a year before the date at most, as the plan's frontier runs, an order cut
+         * to fewer (by the wires, the builders or the money) opened before the months read, and stood behind wires short of
+         * them unread.
+         */
+        List<Double> dates(long m) {
+            return dates.computeIfAbsent(m, c -> {
+                List<Double> d = new ArrayList<>();
+                double lead = AutoBuilder.wait(game, s, Math.max(1, c));
+                if (Double.isFinite(lead)) for (double month = Math.ceil(lead); month < p.months(); month++) d.add(month);
+                d.add(p.months());
+                return d;
+            });
+        }
+
+        BuildAdvice.Ahead power(double d) {
+            return d == p.months() ? p : powerAt.computeIfAbsent(d, month -> BuildAdvice.powerAheadAt(game, month, Integer.MIN_VALUE, 0));
+        }
+
+        BuildAdvice.Ahead load(double d) {
+            BuildAdvice.Ahead a = power(d);
+            return new BuildAdvice.Ahead(a.months(), a.k(), a.slack());
+        }
+
+        Map<BuildingsTemplate, Long> at(double d) {
+            return plantsAt.computeIfAbsent(d, month -> WorksValue.openBy(game, plants, month));
+        }
+
+        /** Whether the plants on site already serve the month's load: the order adds nothing the wires must carry then. */
+        boolean exempt(double d) { return exemptAt.computeIfAbsent(d, month -> !(servedAt(game, s.measure(), at(month), power(month)) < 1)); }
+
+        /** The grid's units on site open by month d with m of the plant on the crews (none: the queue as it stands). */
+        Map<BuildingsTemplate, Long> openWith(long m, double d) {
+            double work = m < 1 ? 0 : points.computeIfAbsent(m, c -> orderPoints(game, s, c));
+            return WorksValue.openByAfter(game, grid, d, s.template(), m, work);
+        }
+
+        /** The wires' served share at month d with m of the plant on the crews (none: the queue as it stands). */
+        double wires(long m, double d) { return carried(openWith(m, d), d); }
+
+        /** The wires' carry and the load asked of them at month d, kW, with these units open: at the date, the grid's plan (supplyDemand()); before it, the month's own season, as the plants read the month's own peak block (BuildAdvice.gridInMonth()). */
+        double[] pair(Map<BuildingsTemplate, Long> open, double d) {
+            return d == p.months() ? BuildAdvice.supplyDemand(game, GRID, open, load(d)) : BuildAdvice.gridInMonth(game, open, load(d));
+        }
+
+        /** The wires' served share at month d with these units open (pair()). */
+        double carried(Map<BuildingsTemplate, Long> open, double d) {
+            double[] sd = pair(open, d);
+            return sd[1] > 0 ? sd[0] / sd[1] : Double.POSITIVE_INFINITY;
+        }
+
+        /** Whether the law binds n at any month: the plants on site short of one. */
+        boolean bound(long n) {
+            for (double d : dates(n)) if (!exempt(d)) return true;
+            return false;
+        }
+
+        /** Whether the wires on site fall short at a month the law binds n: the cue to order them with it. */
+        boolean shortOfWires(long n) {
+            for (double d : dates(n)) if (!exempt(d) && wires(0, d) < 1) return true;
+            return false;
+        }
+
+        /**
+         * Whether the wires allow the m-th unit at every month it stands: with m units on the crews the wires that open by then
+         * still carry all the load there, or with m - 1 the plants still serve less of it than the wires carry (the unit that
+         * reaches the wires' share allowed).
+         */
+        boolean allows(long m) {
+            if (m < 1) return true;
+            for (double d : dates(m)) {
+                if (exempt(d) || !(wires(m, d) < 1)) continue;
+                if (!(servedAt(game, s.measure(), BuildAdvice.plus(at(d), s.template(), m - 1), power(d)) < wires(m - 1, d))) return false;
+            }
+            return true;
+        }
+
+        /**
+         * What n of the plant relies on the wires on site for: at each month it stands that the law binds it and the
+         * standing wires fall short, the carry, kW, the wires must have then - what the units open by then with n on the
+         * crews carry, no more than the load asked of them, nor than the plants' share of it (the plants on site and n).
+         */
+        java.util.NavigableMap<Double, Double> relied(long n) {
+            java.util.TreeMap<Double, Double> r = new java.util.TreeMap<>();
+            if (BuildAdvice.units(grid) == 0 || n < 1) return r;
+            for (double d : dates(n)) {
+                if (exempt(d)) continue;
+                double[] standing = pair(Map.of(), d);
+                if (!(standing[0] < standing[1])) continue;
+                double[] read = pair(openWith(n, d), d);
+                double plantsShare = servedAt(game, s.measure(), BuildAdvice.plus(at(d), s.template(), n), power(d));
+                double kw = Math.min(read[0], read[1] * Math.min(1, plantsShare));
+                if (kw > standing[0] + CARRY_EPS) r.put(d, kw);
+            }
+            return r;
+        }
+    }
+
+    /** A carry's tolerance, kW: the wires' carry is whole units of hundreds of kW, so a thousandth of one is never a unit. */
+    private static final double CARRY_EPS = 1e-3;
+
+    /** The months the wires' promises are read to at most (monthsToCarry()): a carry the site does not reach in a century it never reaches. */
+    private static final int CARRY_HORIZON = 1200;
+
+    /** What n of a suggestion about to be placed relies on the wires on site for (Wires.relied()): months from now, each with its carry, kW; empty where it is not power's or the law does not bind it. */
+    private java.util.NavigableMap<Double, Double> wiresReliedFor(Game game, BuildAdvice.Suggestion s, long n) {
+        if (s.measure().kind() != BuildAdvice.Kind.POWER || s.ahead() == null || n < 1 || wiresAt != null || wiresOffForTest)
+            return java.util.Collections.emptyNavigableMap();
+        return new Wires(game, s).relied(n);
+    }
+
+    /**
+     * Keeps the carry a placed plant relied on (REV-PW9-G 3 and its second look): each month, from now, where the queue with
+     * the plant now on the crews reads the wires carrying it by then. A promise the queue already reads broken is none: that
+     * plant was allowed by the wires' share, its predecessors short of it, not by their opening.
+     * WHY (PowerWiresCheck 3(b)): a town whose two depots read the first unit thousands of months out recorded dues 260 to
+     * 5,324 months on, and the guard then held every plant order that slowed the unit, leaving the plants short of the
+     * carry the standing wires already had (13,628 of 15,000 kW).
+     */
+    private void promiseWires(Game game, java.util.NavigableMap<Double, Double> relied) {
+        for (Map.Entry<Double, Double> e : relied.entrySet())
+            if (carryBy(game, e.getKey(), null, 0, 0) >= e.getValue() - CARRY_EPS)
+                wiresDue.merge(game.getMonth() + e.getKey(), e.getValue(), Math::max);
+        staircase();
+    }
+
+    /** The promises as a staircase: a month whose carry an earlier month already asks as much of is kept by it (the wires' carry only grows as their units open), and dropped. */
+    private void staircase() {
+        double most = Double.NEGATIVE_INFINITY;
+        for (java.util.Iterator<Double> it = wiresDue.values().iterator(); it.hasNext(); ) {
+            double kw = it.next();
+            if (kw <= most + CARRY_EPS) it.remove(); else most = kw;
+        }
+    }
+
+    /** The grid's carry, kW, with these of its units open as well as those standing (Substations.carryKw(), as the grid's plan counts it). */
+    private static double carryWith(Game game, Map<BuildingsTemplate, Long> open) {
+        BuildingManager bm = game.getBuildingManager();
+        long sub = bm.getQuantity(Substations.ID), dist = bm.getQuantity(Substations.DISTRIBUTION_ID);
+        for (Map.Entry<BuildingsTemplate, Long> e : open.entrySet()) {
+            if (e.getKey().getId() == Substations.ID) sub += e.getValue();
+            if (e.getKey().getId() == Substations.DISTRIBUTION_ID) dist += e.getValue();
+        }
+        return Substations.carryKw(game.getServicesManager().getUtilitiesHandler().getFoundingGridKw(), sub, dist);
+    }
+
+    /**
+     * The grid's carry, kW, `months` from now: the units standing and those on site open by then, as the frontier reads them
+     * (WorksValue.openByAfter(): the crews' quote, never before the foreign crews' part, a rushed site as it opens), with
+     * `count` of `additional` and its `points` on the crews as well.
+     */
+    private double carryBy(Game game, double months, BuildingsTemplate additional, long count, double points) {
+        return carryWith(game, WorksValue.openByAfter(game, building(game, GRID), months, additional, count, points));
+    }
+
+    /** The whole months from now by which the grid carries `kw` (carryBy()); infinite where the wires on site never reach it. */
+    private double monthsToCarry(Game game, double kw, BuildingsTemplate additional, long count, double points) {
+        if (carryBy(game, 0, additional, count, points) >= kw - CARRY_EPS) return 0;
+        if (carryWith(game, building(game, GRID)) < kw - CARRY_EPS) return Double.POSITIVE_INFINITY;
+        int lo = 0, hi = 1;                               // short of it by lo, not by hi
+        while (carryBy(game, hi, additional, count, points) < kw - CARRY_EPS) {
+            lo = hi;
+            hi *= 2;
+            if (lo >= CARRY_HORIZON) return Double.POSITIVE_INFINITY;
+        }
+        while (hi - lo > 1) {
+            int mid = lo + (hi - lo) / 2;
+            if (carryBy(game, mid, additional, count, points) >= kw - CARRY_EPS) hi = mid; else lo = mid;
+        }
+        return hi;
+    }
+
+    /** The wires' promises kept (REV-PW9-G 3): the months, absolute, by which the wires pending plants relied on must carry what they relied on (wiresPromised()). */
+    public java.util.SortedSet<Double> wiresDue() { return java.util.Collections.unmodifiableSortedSet(wiresDue.navigableKeySet()); }
+
+    /** The wires' promises kept: each month, absolute, with the carry, kW, the wires must reach by then. */
+    public java.util.SortedMap<Double, Double> wiresPromised() { return java.util.Collections.unmodifiableSortedMap(wiresDue); }
+
+    /**
+     * Whether the wires' promise binds an order of this measure: one is kept, and the order is power's own, short now or not.
+     * WHY (the orchestrator's call on REV-PW9-G 3, 2026-11-28): 5bc768cc8 bound every order but the grid's and a measure short
+     * now, and the modern city lost 596 of its 16,523 people to it: Streets held 12 passes, Childcare 8, General care 5 and
+     * the schools 6 in months 80-91 for a Distribution Substation's date. A generator waits for its interconnection; the
+     * town's other works do not wait for the generator (redateWires()).
+     */
+    private boolean wiresBind(BuildAdvice.Measure measure) {
+        return !wiresDue.isEmpty() && !wiresOffForTest && measure.kind() == BuildAdvice.Kind.POWER;
+    }
+
+    /**
+     * The wires' promises as the queue reads them before an order joins the site (redateWires()): each month's carry by
+     * then and, where that is short of the promise already, the whole months to it; null with none kept.
+     */
+    private double[][] wiresReading(Game game) {
+        if (wiresDue.isEmpty() || wiresOffForTest) return null;
+        double[][] r = new double[wiresDue.size()][];
+        int i = 0;
+        for (Map.Entry<Double, Double> e : wiresDue.entrySet()) {
+            double carry = carryBy(game, e.getKey() - game.getMonth(), null, 0, 0);
+            r[i++] = new double[] {e.getKey(), carry, carry >= e.getValue() - CARRY_EPS ? Double.NaN : monthsToCarry(game, e.getValue(), null, 0, 0)};
+        }
+        return r;
+    }
+
+    /**
+     * The wires' promise moved with the wires: where an order just placed leaves the wires short of a promise's carry by
+     * its month - read kept before it (`before`, wiresReading()), or read short already and now reaching it later still -
+     * the promise moves to the whole month the queue now reads the wires carrying it by; one they never reach is gone. The
+     * generation matched to the wires waits for them, as a generator's commercial operation is re-dated with its
+     * interconnection's in-service date (FERC Order 2003-A's coupled milestones), and power's later orders are held against
+     * the new month (wiresDelayed()). Only power's orders are held for the promise (wiresBind()), so this is the town's
+     * other works overtaking the wires on the same crews - a street, a care centre, a school - never held for it.
+     * WHY: kept at its old month, a due broken by a school passed before the wires opened, and power's orders in the
+     * months between were placed on the crews the late wires were waiting for (PowerWiresCheck 9).
+     */
+    private void redateWires(Game game, double[][] before) {
+        if (before == null) return;
+        java.util.TreeMap<Double, Double> moved = new java.util.TreeMap<>();
+        for (double[] b : before) {
+            Double kw = wiresDue.get(b[0]);
+            if (kw == null || carryBy(game, b[0] - game.getMonth(), null, 0, 0) >= kw - CARRY_EPS) continue;
+            double to = monthsToCarry(game, kw, null, 0, 0);
+            if (!(b[1] >= kw - CARRY_EPS) && !(Double.isFinite(b[2]) && to > b[2])) continue;
+            wiresDue.remove(b[0]);
+            if (Double.isFinite(to)) moved.merge(game.getMonth() + to, kw, Math::max);
+        }
+        for (Map.Entry<Double, Double> e : moved.entrySet()) wiresDue.merge(e.getKey(), e.getValue(), Math::max);
+        staircase();
+    }
+
+    /**
+     * Whether `count` of a suggestion would leave the wires short of a carry a plant relied on by its month (wiresDue), as
+     * the crew guard keeps a lacked measure's quoted first completion (pendingDelay()): the wires the queue reads carrying it
+     * by then would not with the order on the crews - or, read short of it already, would reach it later still.
+     * WHY (REV-PW9-G's second look, PowerWiresCheck 9): c9168e6fe compared the units open by each due with and without the
+     * order, which protected nothing once the queue's own reading had the unit past it: both counts were none, and a plant
+     * order that slowed it further was placed. 9b39ee4a0 read the grid's soonest first unit alone: a plant relying on two
+     * units by its month had the second put past it by later power, the first on time.
+     */
+    private boolean wiresDelayed(Game game, BuildAdvice.Suggestion suggestion, long count) {
+        if (wiresDue.isEmpty() || !(game.getBuildingOutputAtEveryPost() > 0)) return false;
+        BuildingsTemplate t = suggestion.template();
+        double points = orderPoints(game, suggestion, count);
+        for (Map.Entry<Double, Double> e : wiresDue.entrySet()) {
+            double months = e.getKey() - game.getMonth(), kw = e.getValue();
+            if (carryBy(game, months, null, 0, 0) >= kw - CARRY_EPS) {
+                if (carryBy(game, months, t, count, points) < kw - CARRY_EPS) return true;
+            } else {
+                double was = monthsToCarry(game, kw, null, 0, 0);
+                if (Double.isFinite(was) && monthsToCarry(game, kw, t, count, points) > was) return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The count of a power order the wires allow from its own commissioning, read again once every later cut has had its say
+     * (the builders, the payback, the ground and the money): `n` where it is allowed, else the largest count under it the
+     * frontier allows, read unit by unit down (fewer open sooner, so the counts allowed need not run in one piece); none, 0.
+     * WHY (REV-PW9-G's second look): the frontier read the count before those cuts, and the fewer they left open sooner,
+     * into months the wires were short of that were never read.
+     */
+    private long wiresFinal(Game game, BuildAdvice.Suggestion s, long n) {
+        if (s.measure().kind() != BuildAdvice.Kind.POWER || s.ahead() == null || n < 1 || wiresAt != null || wiresOffForTest) return n;
+        Wires w = new Wires(game, s);
+        long m = n;
+        while (m > 0 && !w.allows(m)) m--;
+        return m;
+    }
+
+    /** The construction points an order of `count` of a suggestion puts on the crews: its buildings at the points their equipment takes and its works (R1e). */
+    private static double orderPoints(Game game, BuildAdvice.Suggestion s, long count) {
+        Game.BuildQuote quote = s.paving() ? game.quotePave(count) : game.quoteBuild(s.template(), count);
+        return count * (quote.fitout() == null ? (double) s.template().getConstructionPoints() : quote.fitout().points())
+                + quote.prepPoints + quote.worksPoints + quote.bridgePoints + quote.deepWaterPoints;
+    }
+
     private record CrewLimit(long count, String service) { }
 
     private static String crewWords(BuildAdvice.Measure measure, String service) {
-        return measure.label() + " waits to preserve " + service + "'s quoted first completion.";
+        return measure.label() + " waits to preserve " + preserved(service) + ".";
+    }
+
+    /** What a crew hold keeps: a measure's quoted first completion, or the opening of the wires a plant was ordered with (WIRES_DUE). */
+    private static String preserved(String service) {
+        return WIRES_DUE.equals(service) ? "the opening of " + service : service + "'s quoted first completion";
     }
 
     private CrewLimit crewLimit(Game game, List<BuildAdvice.Measure> kept, BuildAdvice.Measure measure,
@@ -1406,39 +1822,39 @@ public final class AutoBuilder {
         // PW3, 2026-11-24: "short now" is BuildAdvice.lacksNow(), not !maintained(NOW): power's plan is the year's peak hour (1.631 of the mean)
         // and the month's dispatch serves the peak block of its highest month (1.507), so a city whose firm supply lay between the two read power as short, and every
         // other essential order "waited to preserve Power's quoted first completion" (roads, schools and care held 12 months, power fully served).
-        if (pendingUntil.isEmpty() || essential(measure)
-                && BuildAdvice.lacksNow(game, measure))
-            return new CrewLimit(wanted, null);
-        String blocked = pendingDelay(game, kept, measure, suggestion, wanted);
+        boolean lacked = essential(measure) && BuildAdvice.lacksNow(game, measure);
+        boolean promises = !pendingUntil.isEmpty() && !lacked;
+        // ...and the wires a plant was ordered with (REV-PW9-G 3), which bind power's own orders alone, short now or not: a plant that
+        // put its predecessor's wires past its opening would leave both behind them. The town's other works are never held for them (redateWires()).
+        boolean wires = wiresBind(measure);
+        if (!promises && !wires) return new CrewLimit(wanted, null);
+        String blocked = pendingDelay(game, kept, measure, suggestion, wanted, promises, wires);
         if (blocked == null) return new CrewLimit(wanted, null);
         long lo = 0, hi = wanted;
         while (hi - lo > 1) {
             long mid = lo + (hi - lo) / 2;
-            if (pendingDelay(game, kept, measure, suggestion, mid) == null) lo = mid;
+            if (pendingDelay(game, kept, measure, suggestion, mid, promises, wires) == null) lo = mid;
             else hi = mid;
         }
         return new CrewLimit(lo, blocked);
     }
 
     private String pendingDelay(Game game, List<BuildAdvice.Measure> kept, BuildAdvice.Measure measure,
-                                 BuildAdvice.Suggestion suggestion, long count) {
+                                 BuildAdvice.Suggestion suggestion, long count, boolean promises, boolean wires) {
         BuildingManager manager = game.getBuildingManager();
         double output = game.getBuildingOutputAtEveryPost();
         if (!(output > 0)) return null;
+        if (wires && wiresDelayed(game, suggestion, count)) return WIRES_DUE;
+        if (!promises) return null;
         BuildingsTemplate additional = suggestion.template();
-        Game.BuildQuote quote = null;
-        double points = 0;
+        double points = Double.NaN;
         for (BuildAdvice.Measure current : kept) {
             Double due = pendingUntil.get(current.label());
             // PW3, 2026-11-24: a measure the month does not lack holds nothing (lacksNow(): power's peak block in the year's highest month, not the plan's peak hour; see crewLimit()).
             if (due == null || current.equals(measure) || !essential(current) || current.serves(additional)
                     || !BuildAdvice.lacksNow(game, current)) continue;
-            if (quote == null) {
-                quote = suggestion.paving() ? game.quotePave(count) : game.quoteBuild(additional, count);
-                // ...the order's buildings at the points their equipment takes (R1e; the quote's fitout, the template's own in a default city).
-                points = count * (quote.fitout() == null ? (double) additional.getConstructionPoints() : quote.fitout().points())
-                        + quote.prepPoints + quote.worksPoints + quote.bridgePoints + quote.deepWaterPoints;
-            }
+            // ...the order's buildings at the points their equipment takes (R1e; the quote's fitout, the template's own in a default city).
+            if (Double.isNaN(points)) points = orderPoints(game, suggestion, count);
             double before = Double.POSITIVE_INFINITY, after = Double.POSITIVE_INFINITY;
             for (Map.Entry<BuildingsTemplate, Long> site : BuildAdvice.onSite(game, current).entrySet()) {
                 if (site.getValue() <= 0 || current.kind() == BuildAdvice.Kind.HIGHWAYS
@@ -1474,6 +1890,7 @@ public final class AutoBuilder {
      * nothing is paid for, and it holds at once.
      */
     private void step(Game game, List<CityNeeds.Need> all, List<BuildAdvice.Measure> kept, BuildAdvice.Measure m) {
+        if (m.kind() == BuildAdvice.Kind.POWER) wiresStepped = false;
         Map<BuildingsTemplate, Long> site = pendingCapacity(game, m);
         if (!essential(m) && BuildAdvice.maintained(game, m, site, BuildAdvice.opening(game, 0, slack))) {
             steps.add(new Step(m, Outcome.AHEAD, null, 0, 0, Cut.NONE, 0, 0));
@@ -1488,12 +1905,15 @@ public final class AutoBuilder {
         // The first card the money refused because its bond came up short at the cap (D30): where no other building in the ranking is paid for, its ask is kept open.
         Askable askable = null;
         while (true) {
+            // The wires a plant takes with it (PW9-G, wiresCarry()) are sized at the plant's date when that is later than their own opening.
             BuildAdvice.Suggestion s = BuildAdvice.suggestFor(game, rowFor(all, m), m, game.getCash(),
-                    game.getLandManager().getAvailableSqFt(), slack, skip, noPaving, true);
+                    game.getLandManager().getAvailableSqFt(), slack, skip, noPaving, true,
+                    m.kind() == BuildAdvice.Kind.GRID ? wiresAt : null);
             if (s == null || s.count() < 1 || !orderable(s.template())) {
                 if (first != null) {
                     // Nothing in the ranking is paid for: a card whose bond came up short keeps its ask open (D30); any other hold is a hold.
-                    if (askable != null && openAsk(game, m, askable)) return;
+                    // The wires a plant takes with it open no ask of their own: the grid's own step does, at its own date.
+                    if (askable != null && wiresAt == null && openAsk(game, m, askable)) return;
                     hold(m, first.s(), first.cut(), first.wanted(), first.line(), first.payback());
                     return;
                 }
@@ -1530,6 +1950,23 @@ public final class AutoBuilder {
                         return;
                     }
                     n = 1;
+                }
+            }
+
+            // THE WIRES WITH THE POWER (PW9-G): a plant ordered for the load at its date first orders the wires that carry
+            // that load there, through the grid's own gates, and no more of it is ordered than the wires will carry.
+            if (m.kind() == BuildAdvice.Kind.POWER) {
+                long carried = wiresCarry(game, all, kept, s, n);
+                if (carried < n) {
+                    n = carried;
+                    cut = Cut.WIRES;
+                    if (n == 0) {
+                        if (first == null) first = new Refused(s, Cut.WIRES, wanted, m.label() + ": " + wanted + " " + name
+                                + " wanted; the plants standing and on site already serve all the load the wires will carry"
+                                + " by its opening, and the wires to carry more could not be ordered with it.", null);
+                        skip.add(t);
+                        continue;
+                    }
                 }
             }
 
@@ -1618,7 +2055,25 @@ public final class AutoBuilder {
                 if (weighed != null) weighed = payback(game, m, s, n);
             }
 
-            place(game, m, s, name, wanted, n, cut, ground, first, weighed, null);
+            // ...and the wires read again for the count these cuts left, from its own commissioning (REV-PW9-G's second look): fewer open sooner.
+            long wired = wiresFinal(game, s, n);
+            if (wired < n) {
+                n = wired;
+                cut = Cut.WIRES;
+                if (n == 0) {
+                    if (first == null) first = new Refused(s, Cut.WIRES, wanted, m.label() + ": " + wanted + " " + name
+                            + " wanted; the plants standing and on site already serve all the load the wires will carry"
+                            + " by its opening, and the wires to carry more could not be ordered with it.", null);
+                    skip.add(t);
+                    continue;
+                }
+                ground = s.paving() ? Ground.NONE : groundFor(game, t, n);
+                if (weighed != null) weighed = payback(game, m, s, n);
+            }
+
+            // ...the carry the plant relies on kept by its months once it is placed (REV-PW9-G 3), read before it joins the site.
+            java.util.NavigableMap<Double, Double> wiresNeeded = wiresReliedFor(game, s, n);
+            if (place(game, m, s, name, wanted, n, cut, ground, first, weighed, null)) promiseWires(game, wiresNeeded);
             return;
         }
     }
@@ -1726,6 +2181,8 @@ public final class AutoBuilder {
         // An ask's order whose proceeds the month's bills drew takes the cash under by what they drew (OA1, Game.allowProceeds()), for
         // this order's ground and building only.
         double under = from == null ? 0 : Math.max(0, Math.min(cost + landCash, Math.max(0, from.raised) + raised) - game.getCash());
+        // ...the wires' promises as the queue reads them before the order joins the site, so that each moves with the wires (redateWires()).
+        double[][] gridBefore = wiresReading(game);
         boolean placed;
         game.allowProceeds(under);
         try {
@@ -1764,12 +2221,13 @@ public final class AutoBuilder {
             return false;
         }
         rememberPending(game, m, true);
+        redateWires(game, gridBefore);
         String after = reading(game, m, BuildAdvice.onSite(game, m));
         String land = got.isEmpty() ? "" : "; " + LandManager.areaWords(landSq) + " of ground bought for it first ("
                 + String.join(", ", places) + ", " + money(landCost) + ")";
         String why = m.label() + " " + before + ", " + after + " once what is on site opens"
                 + (cut == Cut.BUILDERS && crewHolds.containsKey(m.label())
-                        ? "; " + n + " ordered to preserve " + crewHolds.get(m.label()) + "'s quoted first completion"
+                        ? "; " + n + " ordered to preserve " + preserved(crewHolds.get(m.label()))
                         : cutWords(cut, wanted, n)) + land + (raised > 0 && overdraft > 0 ? "; the bond also cleared the treasury's "
                 + DecisionLog.money(overdraft) + " overdraft, as Build's funding page does" : "")
                 + (under > 0 ? "; paid from its ask's proceeds, which the month's bills had drawn on: the treasury is overdrawn by " + DecisionLog.money(under)
@@ -2326,6 +2784,7 @@ public final class AutoBuilder {
             case PAYBACK:  return " (" + wanted + " wanted; " + n + " pay back)";
             case DEBT:    return " (" + wanted + " wanted; " + n + " within the debt limit)";
             case CASH:     return " (" + wanted + " wanted; " + n + " the cash pays for, over the debt limit)";
+            case WIRES:    return " (" + wanted + " wanted; " + n + " the wires will carry by then)";
             default:       return "";
         }
     }
@@ -2667,12 +3126,42 @@ public final class AutoBuilder {
             return;
         }
         long askedCount = n;
+        Cut cut = Cut.NONE;
+        // THE WIRES WITH THE POWER (REV-PW9-G 1): a plant whose bond has raised its cost is placed no further past its wires than one
+        // the step orders, the wires short of it ordered first; until they carry it, its ask stays open and keeps what it raised.
+        if (m.kind() == BuildAdvice.Kind.POWER) {
+            wiresStepped = false;
+            long carried = wiresCarry(game, all, kept, c, n);
+            if (carried < n) {
+                n = carried;
+                cut = Cut.WIRES;
+                if (n == 0) {
+                    hold(m, c, Cut.WIRES, askedCount, m.label() + ": the ask for " + askedCount + " " + a.building() + " has "
+                            + money(a.raised) + " raised; the plants standing and on site already serve all the load the wires"
+                            + " will carry by its opening, and the wires to carry more could not be ordered with it.", null);
+                    return;
+                }
+            }
+        }
         CrewLimit crews = crewLimit(game, kept, m, c, n);
         if (crews.count() < n) {
             crewHolds.put(m.label(), crews.service());
             n = crews.count();
+            cut = Cut.BUILDERS;
             if (n == 0) {
                 hold(m, c, Cut.BUILDERS, askedCount, crewWords(m, crews.service()), null);
+                return;
+            }
+        }
+        // ...and the wires read again for the count the builders left, from its own commissioning (REV-PW9-G's second look).
+        long wired = wiresFinal(game, c, n);
+        if (wired < n) {
+            n = wired;
+            cut = Cut.WIRES;
+            if (n == 0) {
+                hold(m, c, Cut.WIRES, askedCount, m.label() + ": the ask for " + askedCount + " " + a.building() + " has "
+                        + money(a.raised) + " raised; the plants standing and on site already serve all the load the wires"
+                        + " will carry by its opening, and the wires to carry more could not be ordered with it.", null);
                 return;
             }
         }
@@ -2705,8 +3194,9 @@ public final class AutoBuilder {
             }
         }
         if (covered(game, a)) {
-            if (place(game, m, c, a.building(), askedCount, n,
-                    n < askedCount ? Cut.BUILDERS : Cut.NONE, ground, null, null, a)) {
+            java.util.NavigableMap<Double, Double> wiresNeeded = wiresReliedFor(game, c, n);
+            if (place(game, m, c, a.building(), askedCount, n, cut, ground, null, null, a)) {
+                promiseWires(game, wiresNeeded);
                 asks.remove(a);
                 asked.add(String.format("Automatic building placed its order for %d %s (%s) after %d month%s: the %s its ask"
                         + " raised and the spendable cash covered it.", n, a.building(), m.label(),
@@ -2826,6 +3316,8 @@ public final class AutoBuilder {
         public List<PaybackHold> paybackHolds;
         /** Original first-completion dates for pending capacity, by service label (HW1). */
         public Map<String, Double> pendingUntil;
+        /** The carry the wires pending plants relied on must reach by each month (PW9-G, REV-PW9-G 3 and its second look): {month, kW} pairs; a save from before has none, and no wires are kept for a plant it ordered. */
+        public List<double[]> wiresPromised;
         /** Last-pass essential funding reasons for the advice cards. */
         public Map<String, String> fundingHolds;
         /** Reserve plans limited by an essential construction promise. */
@@ -2836,6 +3328,8 @@ public final class AutoBuilder {
         State s = new State();
         s.on = on;
         s.pendingUntil = new LinkedHashMap<>(pendingUntil);
+        s.wiresPromised = new ArrayList<>();
+        for (Map.Entry<Double, Double> e : wiresDue.entrySet()) s.wiresPromised.add(new double[] {e.getKey(), e.getValue()});
         s.fundingHolds = new LinkedHashMap<>(fundingHolds);
         s.crewHolds = new LinkedHashMap<>(crewHolds);
         s.slack = slack;
@@ -2893,6 +3387,7 @@ public final class AutoBuilder {
     /** Puts a saved state back; null - a save from before 0.7.73 - is off, at the defaults, with nothing done; one from 0.7.73 to 0.7.80 keeps its switch and margin and reads the default limit, "Build from cash anyway" off; one from 0.7.81 to 0.7.100 at the old default, 60%, reads the new one (0.7.101), and any other limit stands on the new steps. */
     public void restore(State s) {
         pendingUntil.clear();
+        wiresDue.clear();
         log.clear();
         held.clear();
         paybackHolds.clear();
@@ -2919,6 +3414,10 @@ public final class AutoBuilder {
             if (e.getKey() != null && e.getValue() != null && Double.isFinite(e.getValue()) && e.getValue() >= 0)
                 pendingUntil.put(e.getKey(), e.getValue());
         }
+        if (s.wiresPromised != null) for (double[] due : s.wiresPromised)
+            if (due != null && due.length == 2 && Double.isFinite(due[0]) && due[0] >= 0 && Double.isFinite(due[1]) && due[1] > 0)
+                wiresDue.merge(due[0], due[1], Math::max);
+        staircase();
         on = s.on;
         if (on && s.fundingHolds != null) for (Map.Entry<String, String> e : s.fundingHolds.entrySet())
             if (e.getKey() != null && e.getValue() != null) fundingHolds.put(e.getKey(), e.getValue());
