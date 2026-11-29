@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-ASH2-5FXAZla2 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — ASH2, the city's rate rule smooths and looks through food — 2026-11-29, ready, see docs/queue/ASH2-notes.md
 From Jerus's Ashbourne findings 7, 14, 14b and 4. Handed the dial, the rule set it whole each month: one month's 1% in
