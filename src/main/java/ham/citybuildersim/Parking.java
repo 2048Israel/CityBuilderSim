@@ -119,6 +119,11 @@ public final class Parking {
     private List<Lease> leases = List.of();
     private Map<String, Double> unservedByCell = new TreeMap<>();
     private double noSupply, fullPool, pricedOut, noHome, outside, newCarParking;
+    /** The needs the last month() struck from the game, for a measurement (ParkingCheck's fee sensitivity): not saved, empty after a load. */
+    private List<Need> lastNeeds = List.of();
+
+    /** The needs the last month() struck: what the households on each lease brought, with their slack. */
+    List<Need> lastNeeds() { return lastNeeds; }
 
     // ---------------------------------------------------------------- pure functions
 
@@ -653,6 +658,7 @@ public final class Parking {
         if (s == null) { reset(); return; }
         validate(s);
         pools.clear();
+        lastNeeds = List.of();
         if (s.pools != null) for (PoolState p : s.pools) pools.put(p.recipe, p.copy());
         leases = s.leases == null ? List.of() : List.copyOf(s.leases);
         unservedByCell = s.unservedByCell == null ? new TreeMap<>() : new TreeMap<>(s.unservedByCell);
@@ -664,6 +670,7 @@ public final class Parking {
     public void reset() {
         pools.clear();
         leases = List.of();
+        lastNeeds = List.of();
         unservedByCell = new TreeMap<>();
         month = Integer.MIN_VALUE;
         noSupply = 0; fullPool = 0; pricedOut = 0; noHome = 0; outside = 0; newCarParking = 0;
@@ -734,6 +741,7 @@ public final class Parking {
             carsOn.merge(owner, households * p, Double::sum);
         }
         allocate(stock, capitals, carryPer, needs, carry(leases, route), game.getMonth());
+        lastNeeds = List.copyOf(needs);
 
         double weighted = 0, weight = 0;
         for (int i = 0; i < needs.size(); i++) {
