@@ -26,7 +26,9 @@ import java.util.TreeSet;
  * as five places that each do part of it, one of them is skipped the month a sale is refused halfway. So every sale, by
  * Real Estate or by a cohort, to a household or back to Real Estate, goes through ONE closing (close()) that checks
  * everything first and then moves each thing once, and the month's totals of what crossed are kept for the audit.
- * The household buyers' SEARCH is not here: householdBuyers() is the seam slice 4b2 fills; this slice's month runs with none.
+ * The household buyers' SEARCH is here too (householdBuyers, slice 4b2): each renting cell's households that want to own, who they
+ * are (tenants of a class, or with no home), what each can borrow and pay (HomeLoan's regions of the cell) and which of the listed
+ * homes they would take, shared among the cells in rounds (HomeLoan.allocate); the closing is the same one.
  */
 public final class HomeMarket {
 
@@ -54,6 +56,14 @@ public final class HomeMarket {
     public static final double SPARE_MONTHS = 3;
     /** The share of the homes in arrears that default in a month: a ninth, three months to the lender's sale (estimated). */
     public static final double DEFAULT_RATE = 1.0 / 9;
+    /** The share of a young working cell's households (18 to 34) that want to own their home, the brief's figure (estimated). */
+    public static final double WANT_YOUNG = .36;
+    /** The share of an established working cell's households (35 to 69) that want to own their home (estimated). */
+    public static final double WANT_ESTABLISHED = .68;
+    /** The share of a retired cell's households that want to own their home (estimated). */
+    public static final double WANT_RETIRED = .80;
+    /** The share of the gap between the homes a cell wants to own and the ones it owns that its households try to buy in a year: a third (estimated). */
+    public static final double BUY_PACE = 1.0 / 3;
 
     /** The slack, relative to the figure, that a sum of products may differ from the stock before a closing calls it more than there is. */
     private static final double DUST = 1e-9;
@@ -425,10 +435,20 @@ public final class HomeMarket {
 
     /* ===================== the lender's value, the quote and the listing pace ===================== */
 
-    /** The cap rate a class's lender value is struck at: the landlords' yield less the operating carry's yield on capital, the lender's rate move passed in, never under MIN_CAP. */
+    /** The rent a class asks when it is in balance: the landlords' yield on its capital, or what it must ask to carry itself and clear the builders' margin if that is more (HousingMarket's anchor and its unbuilt quote's floor). */
+    static double normalAsk(Info i) {
+        return Math.max(i.capital * RealEstate.LANDLORD_YIELD / 12, i.opCarry() * (1 + RealEstate.BUILD_MARGIN));
+    }
+
+    /**
+     * The cap rate a class's lender value is struck at: the yield its NORMAL net rent makes on its capital (never under MIN_CAP), plus
+     * PASS of the lender's rate move from neutral, and never under MIN_CAP in all. So V_L is the home's capital at the normal ask, full
+     * occupancy and the neutral rate, however heavy its carry: a carry heavier than the yield does not make every home worth 50 years of
+     * a rent that is not paid.
+     */
     private double capRate(Game game, Info i) {
-        double op = i.capital > 0 ? 12 * i.opCarry() / i.capital : 0;
-        return Math.max(MIN_CAP, RealEstate.LANDLORD_YIELD - op + PASS * rateMove(game));
+        double base = i.capital > 0 ? 12 * (normalAsk(i) - i.opCarry()) / i.capital : 0;
+        return Math.max(MIN_CAP, Math.max(MIN_CAP, base) + PASS * rateMove(game));
     }
 
     private double vL(Game game, Info i) {
@@ -682,13 +702,215 @@ public final class HomeMarket {
 
     /* ===================== the month ===================== */
 
+    /* ===================== the household buyers ===================== */
+
+    /** A tenancy group of a searching cell: the class its households rent in (null: they have no home of their own) and how many of them look to buy this month. */
+    record Group(Key tenancy, double seekers) { }
+
+    /** A renting cell's search as the books read it: its demand row (the renters' own), its mean household, its cars per household and its groups. */
+    record Search(String cell, HousingChoice.Demand demand, HomeLoan.Buyer buyer, double cars, List<Group> groups) { }
+
+    /** The demand row of a cell's households as Game.clearTypedHousing builds it for the renters' clearing: the same size, children, stage and tier. */
+    static HousingChoice.Demand demandOf(Household c, double count, double budget) {
+        int size = c.shape() == null ? Math.max(1, (int) Math.ceil(c.headcount())) : c.shape().size();
+        int children = c.shape() == null ? (int) Math.ceil(c.getDependants()) : c.isRetired() ? 0 : c.shape().dependants();
+        return new HousingChoice.Demand(c.key(), count, size, children, c.isRetired(), c.tier() == null ? 0 : c.tier().ordinal(),
+                c instanceof WorkingHousehold w && w.stage() == AdultStage.YOUNG, budget);
+    }
+
     /**
-     * Slice 4b2 fills this: the household buyers' search. Given the month's listings (each with its price and what is left of it)
-     * it returns what the households ask to buy: an index into the listings, the cell, the down payment tier and how many homes.
-     * This slice's month runs with none.
+     * The cells that look to buy this month, read from the books. Renting cells only: the working and the retired (not the students,
+     * orphans, prisoners, owners of firms or the unemployed). A cell wants WANT_x of its households to own; the gap is what it wants less
+     * the households that own (owners() of the cell); BUY_PACE / 12 of the gap seek a home this month, less the share shut out of credit
+     * (a defaulter is one, and cannot borrow). They are split by where the cell's households live: by class of its current rental
+     * leases (HousingMarket's), and the households with no lease apart (the unhoused), in the leases' shares of the cell (the leases may
+     * be a month stale, and homes bought since still show in them: the groups are shares, not counts, of the renting households).
+     *
+     * ★ THE MEAN HOUSEHOLD (all per household of the cell, from this month's settlement): take-home is Household.disposable(); gross is that
+     * grossed up by the row's own ratio of wages and pensions to its disposable (splitIncome shares both by the same weights; 1 when the
+     * row has no books); ESSENTIALS are the food basket (subsistence) and every fixed bill the settlement took before the rent was paid
+     * (fees, the account fee, the card's interest and minimum, the student loan: take-home less afterFixed less the rent, the renters' own
+     * "actual fixed" of strikeHousingBudgets), so the cash test's own sum is what must be paid before housing; OTHER DEBT, which TDS
+     * counts, is the card's minimum payment and the student loan's interest and instalment.
+     */
+    List<Search> searches(Game game) {
+        HouseholdBalance balance = game.getHouseholdBalance();
+        HousingMarket market = game.getSectors().realEstate().housingMarket();
+        HouseholdAccounts accounts = game.getHouseholds();
+        List<Search> out = new ArrayList<>();
+        for (Household c : balance.cells()) {
+            double want = c instanceof RetiredHousehold ? WANT_RETIRED
+                    : c instanceof WorkingHousehold w ? (w.stage() == AdultStage.YOUNG ? WANT_YOUNG : WANT_ESTABLISHED) : -1;
+            if (want < 0 || c.isEmpty()) continue;
+            double h = c.households();
+            double gap = Math.max(0, want * h - c.owners() * h);
+            double seekers = BUY_PACE / 12 * gap * (1 - Math.min(1, Math.max(0, c.shutOut())));
+            double takeHome = c.disposable();
+            if (!(seekers > 0) || !(takeHome > 0) || !(c.savings() > 0)) continue;
+            double net = accounts.getRowDisposable(c.row()), pay = accounts.getRowWages(c.row()) + accounts.getRowPensions(c.row());
+            double gross = net > 0 && pay > net ? takeHome * pay / net : takeHome;
+            double rent = market.active() ? market.rentFor(c.key(), h) : accounts.rentPerHousehold() * c.rentShare();
+            double essentials = c.subsistence() + Math.max(0, takeHome - c.afterFixed() - rent);
+            double otherDebt = c.minimumDue() + c.studentInterest() + c.studentRepaid();
+            HomeLoan.Buyer buyer = new HomeLoan.Buyer(gross, takeHome, essentials, otherDebt, c.savings(), CellSpread.SAVINGS_SIGMA, HomeLoan.INCOME_SIGMA);
+            Map<Key, Double> leased = new LinkedHashMap<>();
+            double housed = 0;
+            for (HousingChoice.Lease l : market.leases()) if (l.cell().equals(c.key()) || l.cell().startsWith(c.key() + "#")) {
+                leased.merge(l.home(), l.households(), Double::sum);
+                housed += l.households();
+            }
+            double total = Math.max(h, housed);
+            List<Group> groups = new ArrayList<>();
+            for (Map.Entry<Key, Double> e : leased.entrySet()) groups.add(new Group(e.getKey(), seekers * e.getValue() / total));
+            if (total - housed > 0) groups.add(new Group(null, seekers * (total - housed) / total));
+            out.add(new Search(c.key(), demandOf(c, h, Math.max(0, takeHome - essentials)), buyer, c.cars(), groups));
+        }
+        return out;
+    }
+
+    /** A class's door as a buyer weighs it: the dwelling's own figures, at the class's rental ask (the renters' own offer for it), `count` of them. */
+    private static HousingChoice.Offer doorOf(Info i, double count) {
+        HousingRecipe.Dwelling d = i.stock.dwelling();
+        HousingForms.Form f = HousingForms.of(i.key.recipe());
+        return new HousingChoice.Offer(i.key, count, d.capacity(), d.bedrooms(), d.area(), d.quality(),
+                f == null ? 0 : f.garden(), f != null && f.stepFree(), i.ask, 0);
+    }
+
+    /** What a home of a class costs its owner a month: the struck charges, or the live ones before any were struck. */
+    private Charge chargeOf(Key key, Map<Key, Charge> live) {
+        ClassRow r = struck ? classes.get(key) : null;
+        if (r != null) return new Charge(r.tax, r.fee, r.ownerCost, r.heat);
+        Charge c = live.get(key);
+        return c != null ? c : charge(key);
+    }
+
+    /** What a group can buy: per region of its cell, its share of the group and the listings it would take, best first, with the down payment tier each is bought at. */
+    private static final class Plan {
+        final List<Double> mass = new ArrayList<>();
+        final List<int[]> choices = new ArrayList<>(), tiers = new ArrayList<>();
+    }
+
+    private record Bought(int listing, String cell, int tier) { }
+
+    private Plan plan(Search s, int own, List<Listing> listings, HousingChoice.Offer[] doors, Map<Key, Info> infos, Map<Key, Charge> live,
+                      Parking parking, double rate) {
+        List<Integer> eligible = new ArrayList<>();
+        double[] score = new double[doors.length];
+        for (int li = 0; li < doors.length; li++) {
+            if (doors[li] == null) continue;
+            if (listings.get(li).occupied && li != own) continue;             // a tenant's home is for its own tenants
+            if (!HousingChoice.suitable(s.demand(), doors[li], false)) continue;
+            score[li] = HousingChoice.score(s.demand(), doors[li]);
+            eligible.add(li);
+        }
+        // best score first; the same score (one class listed by Real Estate and by a cohort): the cheaper, then the tenant's own home
+        eligible.sort((a, b) -> {
+            int c = Double.compare(score[b], score[a]);
+            if (c == 0) c = Double.compare(listings.get(a).price, listings.get(b).price);
+            if (c == 0) c = Boolean.compare(listings.get(b).occupied, listings.get(a).occupied);
+            return c != 0 ? c : Integer.compare(a, b);
+        });
+        List<HomeLoan.Offer> offers = new ArrayList<>();
+        for (int li : eligible) {
+            Listing l = listings.get(li);
+            Charge ch = chargeOf(l.key, live);
+            double bays = parking.quote(l.key, infos.get(l.key).stock.dwelling(), s.cars(), 1);
+            offers.add(new HomeLoan.Offer(l.price, new HomeLoan.Carry(ch.tax(), ch.fee(), ch.ownerCost(), ch.heat(), bays)));
+        }
+        Plan plan = new Plan();
+        for (HomeLoan.Region reg : HomeLoan.regions(s.buyer(), offers, rate)) {
+            int k = 0;
+            for (int t : reg.tier) if (t >= 0) k++;
+            int[] choice = new int[k], tier = new int[k];
+            int m = 0;
+            for (int j = 0; j < eligible.size(); j++) if (reg.tier[j] >= 0) { choice[m] = eligible.get(j); tier[m++] = reg.tier[j]; }
+            plan.mass.add(reg.mass); plan.choices.add(choice); plan.tiers.add(tier);
+        }
+        return plan;
+    }
+
+    /**
+     * The households' asks for the month's listings, from the searches given: per group of a cell, HomeLoan.regions (the savings
+     * and income thresholds of every suitable listing at its price and carry, struck at the uninsured contract rate: the kernel takes
+     * one rate, and a household that qualifies at the dearer one qualifies at the insured rate its smaller down payment gets) cuts it
+     * into regions, each a request of the group's seekers x its mass for its eligible listings in HousingChoice.score order, shared
+     * among every cell's requests by HomeLoan.allocate over what each listing has left. A region buys a listing at the down payment tier
+     * its savings reach. Rows are merged by listing, cell and tier, so the rows are the same for any number of households. What a
+     * request wanted and every listing it would take ran out of is added to its first choice's class (ClassRow.wanted), so the quote can
+     * rise on funded demand that found no home; what it got is added by closePurchases, as asked.
+     */
+    List<Purchase> search(Game game, List<Listing> listings, List<Search> searches) {
+        int n = listings.size();
+        if (n == 0 || searches.isEmpty()) return List.of();
+        Map<Key, Info> infos = infos(game);
+        Map<Key, Charge> live = struck ? Map.of() : unitCharges(game);
+        double rate = rate(game, false);
+        Parking parking = game.getSectors().realEstate().parking();
+        HousingChoice.Offer[] doors = new HousingChoice.Offer[n];
+        double[] supply = new double[n];
+        for (int li = 0; li < n; li++) {
+            Listing l = listings.get(li);
+            Info i = infos.get(l.key);
+            if (i != null && l.left > DUST && l.price > 0) { doors[li] = doorOf(i, l.left); supply[li] = l.left; }
+        }
+        List<HomeLoan.Request> requests = new ArrayList<>();
+        List<Plan> plans = new ArrayList<>();
+        List<Integer> region = new ArrayList<>();
+        List<String> cells = new ArrayList<>();
+        for (Search s : searches) {
+            Map<Integer, Plan> byOwn = new HashMap<>();
+            for (Group g : s.groups()) {
+                if (!(g.seekers() > 0)) continue;
+                int own = -1;
+                if (g.tenancy() != null) for (int li = 0; li < n; li++) {
+                    Listing l = listings.get(li);
+                    if (doors[li] != null && l.cohort == null && l.occupied && l.key.equals(g.tenancy())) own = li;
+                }
+                Plan p = byOwn.get(own);
+                if (p == null) { p = plan(s, own, listings, doors, infos, live, parking, rate); byOwn.put(own, p); }
+                for (int m = 0; m < p.mass.size(); m++) {
+                    requests.add(new HomeLoan.Request(g.seekers() * p.mass.get(m), p.choices.get(m)));
+                    plans.add(p); region.add(m); cells.add(s.cell());
+                }
+            }
+        }
+        double[][] got = HomeLoan.allocate(requests, supply);
+        Map<Bought, Double> bought = new LinkedHashMap<>();
+        for (int r = 0; r < requests.size(); r++) {
+            int[] choice = plans.get(r).choices.get(region.get(r)), tier = plans.get(r).tiers.get(region.get(r));
+            double filled = 0;
+            for (int j = 0; j < choice.length; j++) {
+                double q = got[r][choice[j]];
+                filled += q;
+                if (q > 1e-12 * supply[choice[j]]) bought.merge(new Bought(choice[j], cells.get(r), tier[j]), q, Double::sum);
+            }
+            // funded households that every home they would take ran out of: demand the quote leans on (strikeTrades), told to the class of their first choice
+            double unmet = requests.get(r).quantity() - filled;
+            if (choice.length > 0 && unmet > 1e-12 * requests.get(r).quantity()) {
+                Info first = infos.get(listings.get(choice[0]).key);
+                if (first != null) row(first).wanted += unmet;
+            }
+        }
+        List<Purchase> out = new ArrayList<>();
+        for (Map.Entry<Bought, Double> e : bought.entrySet()) out.add(new Purchase(e.getKey().listing(), e.getKey().cell(), e.getKey().tier(), e.getValue()));
+        return out;
+    }
+
+    /**
+     * Step d's households: what the renting cells ask to buy of the month's listings (an index into them, the cell, the down payment
+     * tier, how many homes), as search() of searches() works it out. A tenant group may buy its own class's occupied listing (the title
+     * moves to it with its occupancy, no vacancy consumed) and any group a vacant listing of a suitable class; a group with no eligible
+     * listing, or whose households cannot qualify, asks nothing and keeps renting.
+     *
+     * WHAT 4c MUST EXCLUDE: the households a closing makes owners stay in their cell's census and in the housing market's leases until the
+     * next clearing, and nothing here releases a lease (a tenant who buys a vacant home of another class leaves its rental, anonymously:
+     * the cell's lease in the class it left is not found and cut). So the renters' clearing (Game.clearTypedHousing) must take each
+     * cell's OWNER households, owners() x households(), out of its demand count (HousingResources already carries it as owners()), out
+     * of the budgets' sums, and its incumbent leases must shrink with the count (HousingChoice's retained demand shrinks with its cell,
+     * pro rata over the cell's classes): then the demand of a household that bought is gone, and the doors it left are let again.
      */
     List<Purchase> householdBuyers(Game game, List<Listing> listings) {
-        return List.of();
+        return search(game, listings, searches(game));
     }
 
     /** One month of the market, steps a to h of the notes' "The month" 2 in order. Not called from Game's month yet: slice 4c wires it. */

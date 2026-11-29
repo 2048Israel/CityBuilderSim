@@ -172,9 +172,13 @@ has more than one home per structure ★; else freehold.
   successor manager, so none is ever replaced (recorded).
 - V_L per class (monthly): NOI = ask_k x occ_k - opCarry_k, ask_k the rental ask (HousingMarket class state),
   occ_k RE's occupied/owned for the class (1 with none owned), opCarry_k = (1-phi) w_d P.total() (no debt);
-  cap_k = max(MIN_CAP, LANDLORD_YIELD - 12 opCarry_k / capital_k + PASS (insured rate(policy) - insured
-  rate(neutral))), capital_k = the title's capital per home (home capital + its included parking share);
-  V_L = 12 NOI / cap_k. At the anchor ask, full occupancy and the neutral rate, V_L = capital_k. PASS .4,
+  cap_k = max(MIN_CAP, max(MIN_CAP, 12 (normalAsk_k - opCarry_k) / capital_k) + PASS (insured rate(policy) -
+  insured rate(neutral))), normalAsk_k = max(capital_k LANDLORD_YIELD / 12, opCarry_k (1 + BUILD_MARGIN))
+  (HousingMarket's anchor and its unbuilt quote's floor), capital_k = the title's capital per home (home capital
+  + its included parking share); V_L = 12 NOI / cap_k. At the NORMAL ask, full occupancy and the neutral rate,
+  V_L = capital_k whatever the carry (restated in 4b2; the outer MIN_CAP guard is mine ★, so a cheap policy
+  rate never takes the cap under the floor). Where even the normal net rent yields under MIN_CAP (a carry of
+  about .038 to .061 of the capital a year at BUILD_MARGIN .33) the floor binds and V_L < capital_k. PASS .4,
   MIN_CAP .02 ★.
 - The quote q_k (ordinary price per home, saved): starts at capital_k; each month q += (q (1 + EPS x) - q) /
   QUOTE_LAG, x = clamp((wanted - offered) / max(wanted, offered, 1e-9), -1, 1); wanted = the funded matches
@@ -229,7 +233,28 @@ has more than one home per structure ★; else freehold.
   less three months of Real Estate's own-home carry; released debt = the sold places' share of principal,
   capped at the mortgages, a sale refused if it exceeds proceeds plus spare; a freehold recipe has no account.
 - Found: at live wages and utility prices every class's cap clamped at MIN_CAP (carry over the gross yield):
-  the cap is restated in 4b2 to the class's normal NOI, so V_L = capital at the normal ask whatever the carry.
+  the cap is restated in 4b2 to the class's normal NOI, so V_L = capital at the normal ask whatever the carry
+  (HomeMarketCheck 16 asserts it on the lean fixture and on live wages and utilities: 31 of 32 classes; the one
+  in the MIN_CAP band keeps 12 NOI / MIN_CAP).
+- 4b2 (the buyers): householdBuyers = search(game, listings, searches(game)). searches() reads each working and
+  retired cell (WANT_YOUNG .36, WANT_ESTABLISHED .68, WANT_RETIRED .80, BUY_PACE 1/3 ★; seekers = BUY_PACE / 12
+  x max(0, want x households - owners x households) x (1 - shutOut)), split by the cell's current leases by class
+  and the unhoused, normalised to max(households, leased) so a stale lease book cannot over-count. The mean
+  household ★: take-home = disposable(); gross = it x the row's (wages + pensions) / row disposable (1 when the
+  row has no books); essentials = subsistence() + the fixed bills the settlement took before the rent (take-home
+  - afterFixed - the cell's rent), which already holds the fees, account fee, card interest and minimum and the
+  student loan; other debt = minimumDue() + the student loan's interest and instalment. The Demand is the
+  renters' own (demandOf), its budget take-home less essentials. search(): the kernel is struck at the UNINSURED
+  rate (it takes one rate; qualifying at the dearer one qualifies at the insured one) ★; offers are the suitable
+  listings at their price, the class's struck charges and Parking.quote(cars, 1 household a door), the class's
+  rental ask the offer's rent in the score ★; choices in score order, ties the cheaper then the tenant's own;
+  one allocate over every cell's requests; rows merged by (listing, cell, tier). Funded demand that every
+  choice ran out of is added to the first choice's class (ClassRow.wanted) so the quote can rise ★.
+- 4c must exclude (the renters' clearing, Game.clearTypedHousing): a closing releases no lease, so the owners of
+  a cell (owners() x households(), HousingResources.owners()) must come off its demand count and budgets and its
+  incumbent leases must shrink with the count: a tenant who bought another class's vacant home leaves its old
+  rental anonymously (pro rata over the cell's classes, not the one it left); until then the groups are shares
+  of the cell's leases and not counts, so a stale book cannot over-count.
 - Wiring owes (4c, besides the above): month(game) after motoring; settleCommon(game, feesByRecipe) at the
   household settlement; DataSave/HistorySave/SaveFileCheck for HomeMarket.Snapshot (flows a Map<String,Double>);
   MoneyAudit lines from paidToTreasury(), insuranceClaimed(), leftTheCity(), the flow(...) names,
