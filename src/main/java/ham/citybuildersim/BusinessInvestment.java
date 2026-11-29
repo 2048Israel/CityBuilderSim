@@ -274,6 +274,11 @@ public class BusinessInvestment {
 
         private Decision(String sector, BuildingsTemplate template, long quantity,
                          String reason, boolean build, boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece) {
+            this(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, 0, 0);
+        }
+
+        private Decision(String sector, BuildingsTemplate template, long quantity, String reason, boolean build,
+                         boolean landBlocked, Sector.Staffing heldForStaff, Equipment piece, long closes, long underCloses) {
             this.sector = sector;
             this.template = template;
             this.quantity = quantity;
@@ -282,6 +287,33 @@ public class BusinessInvestment {
             this.landBlocked = landBlocked;
             this.heldForStaff = heldForStaff;
             this.piece = piece;
+            this.closes = closes;
+            this.underCloses = underCloses;
+        }
+
+        /*
+         * AN ORDER THAT CLOSES A SHOP'S GAP IS CUT ONLY TO WHAT THE GATE PASSES (REV-ASH3's second look, 2026-11-28). The
+         * staffing gate lifts the order that closes the town's gap (Sector.staffableCount()), so a shop's pass runs in two
+         * stretches: the counts under the closing one, and the counts from it. An order from the second stretch that the
+         * money cuts below the closing count (Game.consider(): the slice that carries its interest, the door's halving)
+         * lands in the first, where only the counts the gate passed on their own may be built, and a pair whose one store
+         * fails is cut to none, a hold. Every other order has no closing count and is cut as before.
+         */
+
+        /** The count that closes the town's gap of an order at or past it whose fewer counts the gate reads apart (Retail.plan()); 0 for every other order. */
+        public final long closes;
+
+        /** ...and the most under that count the gate passes on their own: 0 where one store fails. */
+        public final long underCloses;
+
+        /** This order, carrying the closing count it was passed at and the most under it the gate passes (Retail.plan()). */
+        public Decision closing(long closes, long underCloses) {
+            return new Decision(sector, template, quantity, reason, build, landBlocked, heldForStaff, piece, closes, underCloses);
+        }
+
+        /** The most of `n` the money allows this order to be built at that the staffing gate passed: `n` itself but under the closing count. */
+        public long admissible(long n) {
+            return closes <= 1 || n >= closes ? n : Math.min(n, underCloses);
         }
 
         /** The month's decision is to fit one building of `t` with `piece` (R1b; quantity 1, and `build` is true: it spends); the reason in the planner's words. */

@@ -7340,7 +7340,15 @@ public class Game {
             return;
         }
 
-        long quantity = affordable;
+        // ...and never cut to a count the staffing gate refused: under a shop's closing count only what it passed on its own,
+        // none where one store fails (REV-ASH3's second look; BusinessInvestment.Decision.admissible()).
+        long quantity = decision.admissible(affordable);
+        if (quantity <= 0) {
+            lastInvestment.put(slot, String.format("Declined %s - only %,d would cover the interest on their whole cost, fewer than"
+                            + " the %,d that close the town's gap, and fewer could not be staffed",
+                    decision.template.getName(), affordable, decision.closes));
+            return;
+        }
         String trimmed = quantity < decision.quantity
                 ? String.format(" (trimmed from %,d - could not carry the interest on its whole cost)",
                         decision.quantity)
@@ -7377,8 +7385,16 @@ public class Game {
         long tried = quantity;
         boolean built = buildFor(asking, decision.template, quantity);
         String doorNo = door[0] ? projectRefusal(credit, decision.sector) : null, no = doorNo;
+        // ...each half a count the staffing gate passed, as the slice above (REV-ASH3's second look): a pair whose one store
+        // fails is held, not halved.
+        boolean heldAtTheClose = false;
         while (!built && quantity > 1 && halfMayPass(no)) {
-            quantity /= 2;
+            long half = decision.admissible(quantity / 2);
+            if (half <= 0) {
+                heldAtTheClose = true;
+                break;
+            }
+            quantity = half;
             door[0] = false;
             projectFinancing.remove(decision.sector);
             built = buildFor(asking, decision.template, quantity);
@@ -7393,6 +7409,10 @@ public class Game {
                     String.format("Built %,d %s%s%s - %s",
                             quantity, decision.template.getName(), trimmed,
                             financingWords(projectFinancing.get(decision.sector)), decision.reason));
+        } else if (heldAtTheClose) {
+            lastInvestment.put(slot, String.format("Holding: the lender would not finance %,d %s (%s), and fewer than the %,d"
+                            + " that close the town's gap could not be staffed", quantity, decision.template.getName(),
+                    no == null ? "it said no" : no, decision.closes));
         } else if (credit.wasRefusedAtDefaultPoint(decision.sector)) {
             /*
              * PAST THE DEFAULT POINT (0.7.12, round 2): the sector owes more

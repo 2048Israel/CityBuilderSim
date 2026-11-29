@@ -37,8 +37,11 @@ import java.util.List;
  *
  *   5b. THE ORDER THAT CLOSES THE GAP IS ASKED ON ITS OWN (REV-ASH3). The share of the job lifts only the count that
  *      closes the town's gap, so where one stall fails the gate the closing pair can pass: Sector.staffableCount() finds,
- *      for every order, the largest count the gate passes with each count asked, and Retail.plan() orders the pair.
- *      BOTH SIDES: a worker fewer, the pair fails and the planner holds; a sector with no closing count is unchanged.
+ *      for every order, the largest count the gate passes with each count asked, and Retail.plan() orders the pair. And
+ *      the money never cuts the pair to the one store the gate refused (the second look): put to Game.consider() under a
+ *      borrowing ban with a till for one stall (the slice that carries its interest) and with the bank lending nothing
+ *      more (the door's halving), none is built. BOTH SIDES: a worker fewer, the pair fails and the planner holds; with
+ *      workers enough that one stall passes, the ban's slice of one is built; a sector with no closing count is unchanged.
  *
  *   6. THE MONEY AUDIT is exact to the cent in every month every city here played.
  */
@@ -622,6 +625,106 @@ public class AshbourneMendsCheck {
         }
     }
 
+    /** The stalls' till, in stalls at the door: one paid for and not the pair. */
+    static final double TILL_STALLS = 1.5;
+    /** The months of the borrowing ban section 5b puts the shops under. */
+    static final int BAN_MONTHS = 12;
+    /** What section 5b's stall earns on its cost, as a multiple of what a Convenience Store earns on its own: enough to carry its interest. */
+    static final double STALL_EARNS = 2;
+
+    /** The template's buildings, standing and on site. */
+    static long builtOf(Game g, BuildingsTemplate t) {
+        long n = 0;
+        for (BuildingsStacks s : g.getBuildingManager().getSectorStacks(t.getSector()))
+            if (s.getBuilding() == t) n += s.getQuantity() + s.getUnderConstruction();
+        return n;
+    }
+
+    /** What reaches the shops' till before the door on an order of n: the register's raise and what they hold abroad (as OrderDoorCheck's). */
+    static double brings(Game g, BuildingsTemplate t, long n) {
+        return OrderDoorCheck.raise(g, t.getSector(), g.getBusinessInvestment().getCostOf(t, n))
+                + g.getEconomyManager().getForeignAssets(t.getSector());
+    }
+
+    /**
+     * The planner's pair put to Game.consider() as the month puts it, with a till that pays for TILL_STALLS stalls at the
+     * door: under a borrowing ban, where the slice that carries its interest is the one its own cash buys, and with the
+     * bank's capital rule letting no borrower's debt grow, where the door halves the order it will not lend for. One stall
+     * fails the gate, so neither may build it: what is built is counted.
+     */
+    static void moneyCuts(Game g, Retail r, BuildingsTemplate cs, BuildingsTemplate stall, BusinessInvestment.Decision d,
+                          int added, java.util.function.IntConsumer addWorkers) {
+        String shop = stall.getSector();
+        EconomyManager em = g.getEconomyManager();
+        BusinessDebtManager credit = em.getBusinessDebtManager();
+        BusinessInvestment bi = g.getBusinessInvestment();
+        // The stall priced at its nameplate's share of a store, and the shelf priced so it earns STALL_EARNS times what the
+        // store earns on its cost (the staffing gate reads neither): a one-post stall of 11 baskets otherwise loses its wage.
+        double share = stall.getCoverage() / (double) cs.getCoverage(), storeEarns = bi.estimatedMonthlyProfit(shop, cs) / bi.getCostOf(cs, 1);
+        stall.setCashCost(cs.getCashCost() * share).setConstructionPoints((int) Math.max(1, Math.round(cs.getConstructionPoints() * share)))
+                .setConstructionMaterials((int) Math.round(cs.getConstructionMaterials() * share)).setLandSqFt(cs.getLandSqFt() * share);
+        double price = r.getStoreSellPrice(), at = bi.estimatedMonthlyProfit(shop, stall);
+        r.setStoreSellPrice(price * 2);
+        double perPrice = (bi.estimatedMonthlyProfit(shop, stall) - at) / price;   // the profit's slope in the price
+        r.setStoreSellPrice(price + (STALL_EARNS * storeEarns * bi.getCostOf(stall, 1) - at) / perPrice);
+        System.out.printf("   the stall costs %.4f and earns %.4f a month at a shelf price of %.4f (the store %.4f on %.4f)%n",
+                bi.getCostOf(stall, 1), bi.estimatedMonthlyProfit(shop, stall), r.getStoreSellPrice(), bi.estimatedMonthlyProfit(shop, cs), bi.getCostOf(cs, 1));
+        check("fixture: the stall is gated the same, one failing and the pair passing", !r.staffing(stall, 1).passes() && r.staffing(stall, d.closes).passes());
+        List<BuildingsTemplate> all = g.getBuildingManager().getTemplates();
+        all.add(stall);
+        try {
+            OrderDoorCheck.buyGround(g, stall, d.quantity);
+            double one = OrderDoorCheck.door(g, stall, 1), order = OrderDoorCheck.door(g, stall, d.quantity);
+            check("fixture: ground for the pair", OrderDoorCheck.ground(g, stall, d.quantity));
+
+            java.util.Map<String, Integer> counts = new java.util.HashMap<>(credit.getRestructureCounts()),
+                    blocked = new java.util.HashMap<>(credit.getBlockedMonthsAll()), banned = new java.util.HashMap<>(blocked);
+            banned.put(shop, BAN_MONTHS);
+            // ...its holdings abroad brought home first (OutwardInvestment.recall()), so the till is what it is set to.
+            g.getOutwardInvestment().recall(shop, em.getForeignAssets(shop), em);
+            credit.restoreCreditRecord(counts, banned);
+            em.setSectorCash(shop, Math.max(0, TILL_STALLS * one - brings(g, stall, d.quantity)));
+            long before = builtOf(g, stall);
+            OrderDoorCheck.consider(g, d);
+            String line = g.getLastInvestment(shop);
+            credit.restoreCreditRecord(counts, blocked);
+            System.out.printf("   one stall at the door %.4f, the pair %.4f; banned: \"%s\"%n", one, order, line);
+            report("under a borrowing ban the slice its till pays for is one stall, the gate's refusal: none is built",
+                    builtOf(g, stall) == before && line.startsWith("Declined") && line.contains(d.closes + " that close the town's gap"),
+                    (builtOf(g, stall) - before) + " built");
+
+            credit.setCapitalRule(0, false);
+            em.setSectorCash(shop, Math.max(0, TILL_STALLS * one - brings(g, stall, d.quantity)));
+            before = builtOf(g, stall);
+            OrderDoorCheck.consider(g, d);
+            line = g.getLastInvestment(shop);
+            System.out.printf("   the bank lets no debt grow: \"%s\"%n", line);
+            report("with the bank lending nothing more the door's halving holds the pair, not one stall the gate refused: none is built",
+                    builtOf(g, stall) == before && line.startsWith("Holding: the lender would not finance"),
+                    (builtOf(g, stall) - before) + " built");
+
+            // BOTH SIDES: workers enough that one stall passes on its own, and the slice of one the ban leaves is built.
+            int more = added;
+            while (more < MOST_WORKERS_ADDED && !r.staffing(stall, 1).passes()) addWorkers.accept(++more);
+            BusinessInvestment.Decision passing = planWithOnly(g, r, stall);
+            boolean premise = r.staffing(stall, 1).passes() && passing.build && passing.template == stall && passing.admissible(1) == 1;
+            g.getOutwardInvestment().recall(shop, em.getForeignAssets(shop), em);
+            credit.restoreCreditRecord(counts, banned);
+            em.setSectorCash(shop, Math.max(0, TILL_STALLS * one - brings(g, stall, passing.quantity)));
+            before = builtOf(g, stall);
+            OrderDoorCheck.consider(g, passing);
+            line = g.getLastInvestment(shop);
+            credit.restoreCreditRecord(counts, blocked);
+            System.out.printf("   %d diploma workers added, one stall at %.3f; banned: \"%s\"%n", more, r.staffing(stall, 1).share, line);
+            report("BOTH SIDES: with workers enough that one stall passes on its own, the ban's slice of one is built",
+                    premise && builtOf(g, stall) - before == 1 && line.startsWith("Built 1 "), (builtOf(g, stall) - before) + " built");
+        } catch (Exception e) {
+            report("the order is put to Game.consider()", false, e.toString());
+        } finally {
+            all.remove(stall);
+        }
+    }
+
     static void closingCount() {
         System.out.println("\n--- 5b. the order that closes the gap is asked on its own: the pair passes where one store fails (REV-ASH3) ---");
         Game g = HungerCheck.found("ash3-closing", Founding.defaults());
@@ -688,6 +791,15 @@ public class AshbourneMendsCheck {
             people.restoreWorkforce(workforce + added);
             people.getSkilledHeads()[band] = heads + added;
         }
+
+        // THE MONEY CUTS THE PAIR ONLY TO A COUNT THE GATE PASSED (REV-ASH3's second look).
+        check("the planner's order carries its closing count, and no count under it the gate passes",
+                d.build && d.closes == closes && d.underCloses == 0 && d.admissible(closes - 1) == 0 && d.admissible(closes) == closes);
+        if (d.build) moneyCuts(g, r, cs, stall, d, added, add -> {
+            people.restoreWorkforce(workforce + add);
+            people.getSkilledHeads()[band] = heads + add;
+        });
+
         Sector ordinary = g.getSectors().restaurants();
         boolean ordinaryEvery = true;
         for (long wanted = 1; wanted <= closes + ORDERS_PAST_CLOSING; wanted++)
