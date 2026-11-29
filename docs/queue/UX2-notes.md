@@ -215,3 +215,12 @@ the redrawn picture at 400 ms was still bare. `PagePictures.shoot()` now reads t
 It also waits, after `MAP_SETTLE_MS` and capped at `MAP_WAIT_MS`, until the map's worker is idle and its
 frames hold still, because the playtest's month-2,400 city draws its plans for longer than 4 s (main's
 own land office map picture has holes). The slot's town is now whole at its first picture, and so is the playtest's city: `docs/studies/ux2/000-city--ux2.jpg` is redrawn at a7f1d398e (after ASH3's merge, which grows a different city by month 2,406; its README says so).
+
+The checks after the mends (a7f1d398e, then the docs-only merge of d5a283570):
+- `--fast`: exit 0. **FrameCheck**: green, 12 sections. **ReplayCheck**, **ToastCheck**: green.
+- **UiSteadyCheck**: known reds only: F3's two rows in the ship file (UX7) and section 2's
+  `054-government-revenue`, main's.
+- **KeptCheck**, run directly (1,897 s here; `AllChecks` stops it at 1,740 s): one red, section 102's "soft-only
+  renderer images have zero GC retention age". That red comes from running without the suite's
+  `-XX:SoftRefLRUPolicyMSPerMB=0`, as main's direct run above did. The four page lines the PC gave before
+  the mends are green on this run.
