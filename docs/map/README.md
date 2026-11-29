@@ -4,7 +4,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 672 files, 726,219 lines, 31,804 methods, 7,127 constants. `GameVersion.VERSION` is "0.9.224", `SAVE_FORMAT` 67.
+**The tree:** 672 files, 726,273 lines, 31,804 methods, 7,128 constants. `GameVersion.VERSION` is "0.9.224", `SAVE_FORMAT` 67.
 
 ## model (290 files)
 
@@ -74,7 +74,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Currency.java](Currency.md) | 458 | 37 | What the city's money is called, and how it is written. | 55 |
 | [DataSave.java](DataSave.md) | 3,144 | 510 | sections: land and ore, the shedding warning... | 25 |
 | [Debt.java](Debt.md) | 1,472 | 121 | One piece of city paper. | 55 |
-| [DebtManager.java](DebtManager.md) | 3,813 | 307 | The city's borrowing: every bond, note and dollar bond the treasury owes, the market that prices the next one, and the policy rate every price of m... | 76 |
+| [DebtManager.java](DebtManager.md) | 3,821 | 307 | The city's borrowing: every bond, note and dollar bond the treasury owes, the market that prices the next one, and the policy rate every price of m... | 76 |
 | [DebtQuote.java](DebtQuote.md) | 308 | 12 | What a loan would cost, worked out BEFORE the player agrees to it. | 31 |
 | [DebtStatistics.java](DebtStatistics.md) | 252 | 21 | Household debt as the statistics offices print it, read from the cells (HC2). | 7 |
 | [DecisionLog.java](DecisionLog.md) | 213 | 24 | What the player decided, and when: every change of a policy and every spend at scale, one short line each, at the month it was made (0.7.23). | 44 |
@@ -614,7 +614,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [RailDepotCheck.java](RailDepotCheck.md) | 734 | 16 | The railway's stations: the Rail Depot, and the rules that put a station first and track only where it is needed (FR7, 2026-10-18; docs/queue/FR7.m... | 1 |
 | [RailDrawCheck.java](RailDrawCheck.md) | 1,983 | 82 | Proves that the railway is drawn as rail, not as a cased road band (0.8.1, batch FR0; docs/studies/spec-freight-and-infrastructure.md 4.3, D15, D18). | 0 |
 | [RankingsCheck.java](RankingsCheck.md) | 1,804 | 51 | The Rankings board held to what it promises (batch LB2; the project's spec-leaderboards.md 3, 4, 6 and 9): Rankings' pivot and display, its two boa... | 0 |
-| [RateRuleCheck.java](RateRuleCheck.md) | 1,325 | 53 | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). | 0 |
+| [RateRuleCheck.java](RateRuleCheck.md) | 1,371 | 53 | The rate rule smooths through the world's shadow and steps, and reads the core: less food, energy and the city's own fees (ASH2). | 0 |
 | [ReadPathCheck.java](ReadPathCheck.md) | 2,564 | 19 | Reading the city must not change the city. | 4 |
 | [RealDollarCheck.java](RealDollarCheck.md) | 707 | 25 | The two US dollars (batch WN4, D29; spec-nations 10 item 29, spec-exchange-rates 3.9): the in-game US$ inflating on the US's path, and the real US$... | 1 |
 | [RecipeCheck.java](RecipeCheck.md) | 1,197 | 43 | Recipes (R1c): the ways a building runs, as data on its template, chosen at the city's prices in a city founded the 1900 way, set on the template's... | 9 |

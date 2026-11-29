@@ -643,14 +643,22 @@ public class DebtManager {
     }
 
     /**
-     * What holding the target takes as a smoothing rule gets there, the advice Expectations measures the lean against (ASH2-H):
-     * while the rule holds the dial, its shadow moved by the Standard rule's distance from the bank's own at this inflation -
-     * so a dial on the rule's own path leans as fully as the whole-step rule's did, and a looser rule still leans less;
-     * under the hand, a peg or a currency aim, holdingRate() itself. Pure.
+     * What holding the target takes as a smoothing rule gets there, the advice Expectations measures the lean against (ASH2-H).
+     * While the rule holds the dial it is the Standard rule's advice, closed by the share of the way from neutral to the bank's
+     * own advice that the bank's own shadow has come, held between none and the whole. At Standard that is the shadow itself,
+     * between neutral and the advice. A stricter rule's shadow, closing on more than the Standard asks, is never judged as
+     * under neutral (REV-ASH2: the Standard-less-own offset put Very Strict's first months under it, and the lean read
+     * none), and a looser rule still leans less. With the rule asking neutral, a loose bank inside its band, it is the whole
+     * advice. Under the hand, a peg or a currency aim it is holdingRate() itself. Pure.
      */
     public double holdingPath(double inflation) {
         double whole = holdingRate(inflation);
-        return ruleHoldsTheDial() ? getRuleShadow() + (whole - advisedPolicyRate(inflation)) : whole;
+        if (!ruleHoldsTheDial()) return whole;
+        double neutral = neutralRate(), own = advisedPolicyRate(inflation), shadow = getRuleShadow();
+        if (own == whole) return Math.max(Math.min(neutral, whole), Math.min(Math.max(neutral, whole), shadow));
+        if (own == neutral) return whole;
+        double closed = Math.max(0, Math.min(1, (shadow - neutral) / (own - neutral)));
+        return neutral + closed * (whole - neutral);
     }
 
     /**

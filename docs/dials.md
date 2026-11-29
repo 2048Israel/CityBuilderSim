@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**7,127 constants in 672 files.**
+**7,128 constants in 672 files.**
 
 ## model (3148 constants)
 
@@ -1041,36 +1041,36 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 515 | `DebtManager.LOOSEST_BAND` | `2 * Expectations.TOLERANCE` | The band over the target the very loose bank lets be, a fraction a year (either side of it until 0.7.81; under it, it cuts as Standard does): twice Expectations.TOLERANCE, so its top is a miss trus... |
 | 518 | `DebtManager.STRICTEST_WEIGHT` | `2.0` | The very strict bank's weight on the gap from its aim: TAYLOR_WEIGHT's margin over one, doubled. |
 | 521 | `DebtManager.LOOSEST_WEIGHT` | `1.25` | The very loose bank's weight on the gap past its band: TAYLOR_WEIGHT's margin over one, halved - still over one (the Taylor principle). |
-| 804 | `DebtManager.MAX_SPREAD_PER_MEASURE` | `0.05` | The most either measure alone can add to the rate. |
-| 839 | `DebtManager.FULL_STRESS_MULTIPLE` | `150` | Debt, as a multiple of a year of the thing, at which a measure maxes out. |
-| 842 | `DebtManager.MIN_RATE` | `0.005` | The cheapest money the market will ever offer, whatever the books say (public since CD1: YieldCurve clamps every forward at it). |
-| 845 | `DebtManager.MIN_FOREIGN_COUPON` | `0` | The lowest coupon a foreign bond is struck at (CD9, 2026-11-08): 0%, as the zero-coupon issues of 2015-22 were; a yield under it is paid in the price, the bond selling over par. |
-| 848 | `DebtManager.QUOTE_ITERATIONS` | `6` | How many times to walk the face-value/rate fixed point. |
-| 1206 | `DebtManager.WORLD_BASE_RATE` | `.02` | The world's price of money where the city has no world file (and where its world is quieted for the D$): 2%, deliberately below the city's own floor. |
-| 1218 | `DebtManager.MAX_COUNTRY_PREMIUM` | `.16` | What the world adds on top of that, at the city's very worst. |
-| 1221 | `DebtManager.FULL_STRESS_EXPORT_YEARS` | `8` | USD debt at this many years of exports, and the solvency term maxes out. |
-| 1228 | `DebtManager.FULL_STRESS_SERVICE_SHARE` | `.25` | A year's USD bill at this share of a year's exports, and the service term maxes out. |
-| 1231 | `DebtManager.SOLVENCY_WEIGHT` | `.60, SERVICE_WEIGHT =.40` | How the two halves of country risk are weighted. |
-| 1234 | `DebtManager.WINDOW_SHUT_EXPORT_YEARS` | `14` | Above this many years of exports the window shuts outright. |
-| 1237 | `DebtManager.WINDOW_SHUT_SERVICE_SHARE` | `.45` | ...and above this share of exports going out in service, likewise. |
-| 1240 | `DebtManager.DEFAULT_SCAR` | `.10` | What a default abroad adds to the premium the day it happens. |
-| 1243 | `DebtManager.SCAR_DECAY` | `.9885` | ...and how much of the scar is left after each month. |
-| 1861 | `DebtManager.BOOK_KINDS` | `{ "NOTE", "SERIAL", "TERM", "FLOAT", "LINKED" }` | The kinds of paper the interest is booked by, as Debt.getType() calls them: the notes, the serial bonds, the bonds, the floaters, the linkers. |
-| 2021 | `DebtManager.LADDER_YEARS` | `12` | How many calendar years the ladder draws before it totals the rest as "later". |
-| 2024 | `DebtManager.LADDER_KINDS` | `{ "NOTE", "SERIAL", "TERM" }` | The ladder's instruments, in its order: what Debt.getType() calls each, short to long. |
-| 2299 | `DebtManager.TERM_PREMIUM_10Y` | `.0050` | The premium on ten-year money, in points of annual rate: Jerus's numbers to settle, roughly half a point at ten years. |
-| 2302 | `DebtManager.TERM_PREMIUM_20Y` | `.0090` | ...on twenty-year money. |
-| 2305 | `DebtManager.TERM_PREMIUM_30Y` | `.0115` | ...on thirty-year money. |
-| 2308 | `DebtManager.TERM_PREMIUM_40Y` | `.0135` | ...on forty-year money. |
-| 2311 | `DebtManager.TERM_PREMIUM_50Y` | `.0150` | ...on fifty-year money, and on anything longer: the long end, a point and a half over the dial. |
-| 2314 | `DebtManager.TERM_PREMIUM` | `{ TERM_PREMIUM_10Y, TERM_PREMIUM_20Y, TERM_PREMIUM_30Y, TERM_PREMIUM_40Y, TERM_PREMIUM_...` | The table, at 10, 20, 30, 40 and 50 years: the curve's points (40 is no longer a term a bond is sold at, CD2, but it still shapes the line between 30 and 50). |
-| 2928 | `DebtManager.A_POINT` | `0.01` | A point on the curve (CD6): the rise in every rate that valueOfAPoint() prices a piece at, 1% a year. |
-| 2975 | `DebtManager.CURVE_TENORS` | `{ 3, 6, 12, 24, 60, 120, 240, 360, 480, 600 }` | The maturities, in months, the curve is drawn and kept at: three months to fifty years. |
-| 2978 | `DebtManager.CURVE_KEPT` | `25` | The months of the curve kept: today, a year ago and two years ago. |
-| 2981 | `DebtManager.CURVE_ROW` | `2 + 2 * CURVE_TENORS.length` | A curve-book row: the month, the dial, the city's zero rate at each of CURVE_TENORS, the world's at each. |
-| 3140 | `DebtManager.CENTRAL_BANK_LADDER` | `{ 12, 24, 60, 120 }` | The ladder's rungs, in months left: a piece falls on the first rung it is no longer than, and past the last on one more. |
-| 3679 | `DebtManager.FAIR_COUPON_STEPS` | `100` | The halvings of the bisection above: far past what a double keeps of a bracket of one unit of yield. |
-| 3793 | `DebtManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 812 | `DebtManager.MAX_SPREAD_PER_MEASURE` | `0.05` | The most either measure alone can add to the rate. |
+| 847 | `DebtManager.FULL_STRESS_MULTIPLE` | `150` | Debt, as a multiple of a year of the thing, at which a measure maxes out. |
+| 850 | `DebtManager.MIN_RATE` | `0.005` | The cheapest money the market will ever offer, whatever the books say (public since CD1: YieldCurve clamps every forward at it). |
+| 853 | `DebtManager.MIN_FOREIGN_COUPON` | `0` | The lowest coupon a foreign bond is struck at (CD9, 2026-11-08): 0%, as the zero-coupon issues of 2015-22 were; a yield under it is paid in the price, the bond selling over par. |
+| 856 | `DebtManager.QUOTE_ITERATIONS` | `6` | How many times to walk the face-value/rate fixed point. |
+| 1214 | `DebtManager.WORLD_BASE_RATE` | `.02` | The world's price of money where the city has no world file (and where its world is quieted for the D$): 2%, deliberately below the city's own floor. |
+| 1226 | `DebtManager.MAX_COUNTRY_PREMIUM` | `.16` | What the world adds on top of that, at the city's very worst. |
+| 1229 | `DebtManager.FULL_STRESS_EXPORT_YEARS` | `8` | USD debt at this many years of exports, and the solvency term maxes out. |
+| 1236 | `DebtManager.FULL_STRESS_SERVICE_SHARE` | `.25` | A year's USD bill at this share of a year's exports, and the service term maxes out. |
+| 1239 | `DebtManager.SOLVENCY_WEIGHT` | `.60, SERVICE_WEIGHT =.40` | How the two halves of country risk are weighted. |
+| 1242 | `DebtManager.WINDOW_SHUT_EXPORT_YEARS` | `14` | Above this many years of exports the window shuts outright. |
+| 1245 | `DebtManager.WINDOW_SHUT_SERVICE_SHARE` | `.45` | ...and above this share of exports going out in service, likewise. |
+| 1248 | `DebtManager.DEFAULT_SCAR` | `.10` | What a default abroad adds to the premium the day it happens. |
+| 1251 | `DebtManager.SCAR_DECAY` | `.9885` | ...and how much of the scar is left after each month. |
+| 1869 | `DebtManager.BOOK_KINDS` | `{ "NOTE", "SERIAL", "TERM", "FLOAT", "LINKED" }` | The kinds of paper the interest is booked by, as Debt.getType() calls them: the notes, the serial bonds, the bonds, the floaters, the linkers. |
+| 2029 | `DebtManager.LADDER_YEARS` | `12` | How many calendar years the ladder draws before it totals the rest as "later". |
+| 2032 | `DebtManager.LADDER_KINDS` | `{ "NOTE", "SERIAL", "TERM" }` | The ladder's instruments, in its order: what Debt.getType() calls each, short to long. |
+| 2307 | `DebtManager.TERM_PREMIUM_10Y` | `.0050` | The premium on ten-year money, in points of annual rate: Jerus's numbers to settle, roughly half a point at ten years. |
+| 2310 | `DebtManager.TERM_PREMIUM_20Y` | `.0090` | ...on twenty-year money. |
+| 2313 | `DebtManager.TERM_PREMIUM_30Y` | `.0115` | ...on thirty-year money. |
+| 2316 | `DebtManager.TERM_PREMIUM_40Y` | `.0135` | ...on forty-year money. |
+| 2319 | `DebtManager.TERM_PREMIUM_50Y` | `.0150` | ...on fifty-year money, and on anything longer: the long end, a point and a half over the dial. |
+| 2322 | `DebtManager.TERM_PREMIUM` | `{ TERM_PREMIUM_10Y, TERM_PREMIUM_20Y, TERM_PREMIUM_30Y, TERM_PREMIUM_40Y, TERM_PREMIUM_...` | The table, at 10, 20, 30, 40 and 50 years: the curve's points (40 is no longer a term a bond is sold at, CD2, but it still shapes the line between 30 and 50). |
+| 2936 | `DebtManager.A_POINT` | `0.01` | A point on the curve (CD6): the rise in every rate that valueOfAPoint() prices a piece at, 1% a year. |
+| 2983 | `DebtManager.CURVE_TENORS` | `{ 3, 6, 12, 24, 60, 120, 240, 360, 480, 600 }` | The maturities, in months, the curve is drawn and kept at: three months to fifty years. |
+| 2986 | `DebtManager.CURVE_KEPT` | `25` | The months of the curve kept: today, a year ago and two years ago. |
+| 2989 | `DebtManager.CURVE_ROW` | `2 + 2 * CURVE_TENORS.length` | A curve-book row: the month, the dial, the city's zero rate at each of CURVE_TENORS, the world's at each. |
+| 3148 | `DebtManager.CENTRAL_BANK_LADDER` | `{ 12, 24, 60, 120 }` | The ladder's rungs, in months left: a piece falls on the first rung it is no longer than, and past the last on one more. |
+| 3687 | `DebtManager.FAIR_COUPON_STEPS` | `100` | The halvings of the bisection above: far past what a double keeps of a bracket of one unit of yield. |
+| 3801 | `DebtManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ### DebtQuote.java ([map](map/DebtQuote.md))
 
@@ -6181,7 +6181,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2455 constants)
+## harnesses (2456 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -9054,44 +9054,45 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 111 | `RateRuleCheck.sectionCounts` | `new int [ 8 ], sectionFailed = new int [ 8 ]` |  |
-| 128 | `RateRuleCheck.STEADY` | `.02` | Fixture: the pace of the steady path every bare index follows, a year's prices up this much; also the target the bare rules hold (so the steady path is on target). |
-| 131 | `RateRuleCheck.G` | `Math.pow(1 + STEADY, 1.0 / 12)` | Fixture: the steady path's month, the twelfth root of a year. |
-| 134 | `RateRuleCheck.SETTLED` | `PriceIndex.SETTLING_MONTHS + PriceIndex.WINDOW + 10 * DebtManager.RULE_HALF_LIFE` | Fixture: the months of steady path before the spike: the basing, a year of readings, and ten half-lives of the shadow, so the rule has settled. |
-| 137 | `RateRuleCheck.S` | `SETTLED + 1` | Fixture: the first month of every shock. |
-| 140 | `RateRuleCheck.AFTER` | `14` | Fixture: how far past the spike a bare index is played: the month it leaves the window and two more. |
-| 143 | `RateRuleCheck.START_DIAL` | `DebtManager.NEUTRAL_RATE + 4 * DebtManager.RULE_STEP` | Fixture: where the bare rules' dial starts: four steps over the neutral rate, so the settling to the steady path is a real one. |
-| 146 | `RateRuleCheck.SPIKE` | `1.05` | Fixture: every price and fee of the spike month, and of the level step. |
-| 149 | `RateRuleCheck.SHOCK` | `1.02` | Fixture: a shocked price's rise a month, and the months it rises for. |
-| 150 | `RateRuleCheck.SHOCK_MONTHS` | `6` |  |
-| 153 | `RateRuleCheck.RENT_LAG` | `3` | Fixture: rent follows food up this many months after it. |
-| 156 | `RateRuleCheck.OVER` | `12` | Fixture: how far past the shock's end the dials are compared: a year. |
-| 157 | `RateRuleCheck.END` | `S + SHOCK_MONTHS - 1 + OVER` |  |
-| 160 | `RateRuleCheck.FEE_RAISE` | `1.5` | Fixture: the factor every fee line is raised by in the case of the city's own fees. |
-| 163 | `RateRuleCheck.FOOD_ENERGY` | `{ PriceIndex.GROCERIES, PriceIndex.MEALS, PriceIndex.PETROL, PriceIndex.LAMP_OIL, Price...` | Fixture: the components of food and energy, the rule's core leaves out (the fees are the sixth, SERVICES). |
-| 166 | `RateRuleCheck.PRICE` | `{ 2, 100, 20, 50, 0, 5000, 1.5, 3, 40 }` | Fixture: the base prices and the monthly spends of the components in the order PriceIndex keeps them (SERVICES is read from the fee lines), and the fee lines' own. |
-| 167 | `RateRuleCheck.SPEND` | `{ 1500, 3000, 800, 400, 0, 600, 500, 150, 250 }` |  |
-| 168 | `RateRuleCheck.FEE` | `{ 30, 80, 2, 5 }` |  |
-| 169 | `RateRuleCheck.FEE_SPEND` | `{ 120, 100, 60, 40 }` |  |
-| 172 | `RateRuleCheck.MOST` | `200` | Fixture: the most months a bare index here is fed. |
-| 285 | `RateRuleCheck.NONE` | `null` |  |
-| 303 | `RateRuleCheck.SLOT` | `10` | The scratch slot the save is in: the assistant's slot in a scratch folder, never the player's 1-9. |
-| 306 | `RateRuleCheck.MOST_MONTHS` | `60` | The most months the town is played for a condition (a year of prices, a shadow apart from the dial). |
-| 309 | `RateRuleCheck.RULED_MONTHS` | `18, HAND_MONTHS = 3` | Months the town is played with the rule on the dial, and with the player's hand on it. |
-| 312 | `RateRuleCheck.OFF_RULE` | `8 * DebtManager.RULE_STEP` | Fixture: how far over the rule's rate the dial is put by hand before the rule takes it, so the rule has the whole gap to close. |
-| 315 | `RateRuleCheck.TOWN_TARGET` | `.03` | Fixture: the target and strictness the town's rule is set to, so the snapshot carries something besides the defaults. |
-| 316 | `RateRuleCheck.TOWN_STRICTNESS` | `DebtManager.Strictness.STRICT` |  |
-| 322 | `RateRuleCheck.townAudit` | `new Audit(), reloadedAudit = new Audit()` |  |
-| 565 | `RateRuleCheck.CONSTANT` | `.06` | Fixture: the constant inflation the strictness cases hold the rule at. |
-| 606 | `RateRuleCheck.HAND_DIAL` | `.06, STALE_SHADOW =.12, ELSEWHERE =.08` |  |
-| 651 | `RateRuleCheck.OLD_TERM` | `.01, MIX_TERM =.02` | The currency's term in the dial the band's currency aim leaves, and the term the mix adds the month after: the gap moved, so the term doubled (REV-ASH2 P1-2's case). |
-| 687 | `RateRuleCheck.PATH_MONTHS` | `24` | The months of the expected path the town's and the bare manager's are compared on: two years, the rule's half-life more than twice. |
-| 724 | `RateRuleCheck.STRUCK_NOW` | `STEADY +.03` | The struck figures the path's part strikes: inflation over the target, so the rule's path moves, expected to settle on it. |
-| 810 | `RateRuleCheck.MEAL_RISE` | `1.004, SHELF_RISE = 1.003, FLAT_RENT = 100, FLAT_LUXURY = 50, MEAL_BASE = 20, SHELF_BAS...` | Fixture: rent and luxury held flat, meals dearer a month, groceries from the month after the basing at their own rise. |
-| 811 | `RateRuleCheck.RENT_SPEND` | `3000, LUXURY_SPEND = 400, MEAL_SPEND = 800, SHELF_SPEND = 1500` |  |
-| 1183 | `RateRuleCheck.LEAN_PACE` | `.06` | Fixture: the pace of the sustained miss: a year's prices up this much while the bare rules hold STEADY, four points over. |
-| 1186 | `RateRuleCheck.LEAN_SHARE` | `.1` | The most of the trust main's measure takes from the smoothed rule's dial that the measure on the rule's path may take: a tenth. |
-| 1189 | `RateRuleCheck.LEAN_MONTHS` | `12` | Months the town is played with the rule closing from the neutral rate on a target under its inflation. |
+| 113 | `RateRuleCheck.sectionCounts` | `new int [ 8 ], sectionFailed = new int [ 8 ]` |  |
+| 130 | `RateRuleCheck.STEADY` | `.02` | Fixture: the pace of the steady path every bare index follows, a year's prices up this much; also the target the bare rules hold (so the steady path is on target). |
+| 133 | `RateRuleCheck.G` | `Math.pow(1 + STEADY, 1.0 / 12)` | Fixture: the steady path's month, the twelfth root of a year. |
+| 136 | `RateRuleCheck.SETTLED` | `PriceIndex.SETTLING_MONTHS + PriceIndex.WINDOW + 10 * DebtManager.RULE_HALF_LIFE` | Fixture: the months of steady path before the spike: the basing, a year of readings, and ten half-lives of the shadow, so the rule has settled. |
+| 139 | `RateRuleCheck.S` | `SETTLED + 1` | Fixture: the first month of every shock. |
+| 142 | `RateRuleCheck.AFTER` | `14` | Fixture: how far past the spike a bare index is played: the month it leaves the window and two more. |
+| 145 | `RateRuleCheck.START_DIAL` | `DebtManager.NEUTRAL_RATE + 4 * DebtManager.RULE_STEP` | Fixture: where the bare rules' dial starts: four steps over the neutral rate, so the settling to the steady path is a real one. |
+| 148 | `RateRuleCheck.SPIKE` | `1.05` | Fixture: every price and fee of the spike month, and of the level step. |
+| 151 | `RateRuleCheck.SHOCK` | `1.02` | Fixture: a shocked price's rise a month, and the months it rises for. |
+| 152 | `RateRuleCheck.SHOCK_MONTHS` | `6` |  |
+| 155 | `RateRuleCheck.RENT_LAG` | `3` | Fixture: rent follows food up this many months after it. |
+| 158 | `RateRuleCheck.OVER` | `12` | Fixture: how far past the shock's end the dials are compared: a year. |
+| 159 | `RateRuleCheck.END` | `S + SHOCK_MONTHS - 1 + OVER` |  |
+| 162 | `RateRuleCheck.FEE_RAISE` | `1.5` | Fixture: the factor every fee line is raised by in the case of the city's own fees. |
+| 165 | `RateRuleCheck.FOOD_ENERGY` | `{ PriceIndex.GROCERIES, PriceIndex.MEALS, PriceIndex.PETROL, PriceIndex.LAMP_OIL, Price...` | Fixture: the components of food and energy, the rule's core leaves out (the fees are the sixth, SERVICES). |
+| 168 | `RateRuleCheck.PRICE` | `{ 2, 100, 20, 50, 0, 5000, 1.5, 3, 40 }` | Fixture: the base prices and the monthly spends of the components in the order PriceIndex keeps them (SERVICES is read from the fee lines), and the fee lines' own. |
+| 169 | `RateRuleCheck.SPEND` | `{ 1500, 3000, 800, 400, 0, 600, 500, 150, 250 }` |  |
+| 170 | `RateRuleCheck.FEE` | `{ 30, 80, 2, 5 }` |  |
+| 171 | `RateRuleCheck.FEE_SPEND` | `{ 120, 100, 60, 40 }` |  |
+| 174 | `RateRuleCheck.MOST` | `200` | Fixture: the most months a bare index here is fed. |
+| 287 | `RateRuleCheck.NONE` | `null` |  |
+| 305 | `RateRuleCheck.SLOT` | `10` | The scratch slot the save is in: the assistant's slot in a scratch folder, never the player's 1-9. |
+| 308 | `RateRuleCheck.MOST_MONTHS` | `60` | The most months the town is played for a condition (a year of prices, a shadow apart from the dial). |
+| 311 | `RateRuleCheck.RULED_MONTHS` | `18, HAND_MONTHS = 3` | Months the town is played with the rule on the dial, and with the player's hand on it. |
+| 314 | `RateRuleCheck.OFF_RULE` | `8 * DebtManager.RULE_STEP` | Fixture: how far over the rule's rate the dial is put by hand before the rule takes it, so the rule has the whole gap to close. |
+| 317 | `RateRuleCheck.TOWN_TARGET` | `.03` | Fixture: the target and strictness the town's rule is set to, so the snapshot carries something besides the defaults. |
+| 318 | `RateRuleCheck.TOWN_STRICTNESS` | `DebtManager.Strictness.STRICT` |  |
+| 324 | `RateRuleCheck.townAudit` | `new Audit(), reloadedAudit = new Audit()` |  |
+| 567 | `RateRuleCheck.CONSTANT` | `.06` | Fixture: the constant inflation the strictness cases hold the rule at. |
+| 608 | `RateRuleCheck.HAND_DIAL` | `.06, STALE_SHADOW =.12, ELSEWHERE =.08` |  |
+| 653 | `RateRuleCheck.OLD_TERM` | `.01, MIX_TERM =.02` | The currency's term in the dial the band's currency aim leaves, and the term the mix adds the month after: the gap moved, so the term doubled (REV-ASH2 P1-2's case). |
+| 689 | `RateRuleCheck.PATH_MONTHS` | `24` | The months of the expected path the town's and the bare manager's are compared on: two years, the rule's half-life more than twice. |
+| 726 | `RateRuleCheck.STRUCK_NOW` | `STEADY +.03` | The struck figures the path's part strikes: inflation over the target, so the rule's path moves, expected to settle on it. |
+| 812 | `RateRuleCheck.MEAL_RISE` | `1.004, SHELF_RISE = 1.003, FLAT_RENT = 100, FLAT_LUXURY = 50, MEAL_BASE = 20, SHELF_BAS...` | Fixture: rent and luxury held flat, meals dearer a month, groceries from the month after the basing at their own rise. |
+| 813 | `RateRuleCheck.RENT_SPEND` | `3000, LUXURY_SPEND = 400, MEAL_SPEND = 800, SHELF_SPEND = 1500` |  |
+| 1185 | `RateRuleCheck.LEAN_PACE` | `.06` | Fixture: the pace of the sustained miss: a year's prices up this much while the bare rules hold STEADY, four points over. |
+| 1188 | `RateRuleCheck.LEAN_SHARE` | `.1` | The most of the trust main's measure takes from the smoothed rule's dial that the measure on the rule's path may take: a tenth. |
+| 1191 | `RateRuleCheck.LEAN_MONTHS` | `12` | Months the town is played with the rule closing from the neutral rate on a target under its inflation. |
+| 1194 | `RateRuleCheck.LEAN_YEAR` | `12` | Fixture: the months of the stricter rules' miss from neutral: a year. |
 
 ### RealDollarCheck.java ([map](map/RealDollarCheck.md))
 

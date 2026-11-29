@@ -355,7 +355,8 @@ the lean averaging 0.80. V3 has no smoothing at all: A1 2.74% [2.35 to 3.97], 13
 
 **The mend (29e4fb82e) is V1.** `DebtManager.holdingPath(inflation)`: while the rule holds the dial, its shadow plus
 the Standard rule's distance from the bank's own rule at that inflation (the shadow itself at Standard); under the
-hand, a peg, gold or a band's currency aim, `holdingRate()` itself. Game's month gives it to
+hand, a peg, gold or a band's currency aim, `holdingRate()` itself. REV-ASH2's P1 restated the form off Standard
+(below). Game's month gives it to
 `Expectations.takeMonth()` as the lean's yardstick, read at the core as before. CityNeeds' inflation reading and the
 Policy tab's "no lean counted" words read the same, so the three agree. It is pure and read live: no held figure reads
 it (the needs are measured at each draw), and no save field. RateRuleCheck section 6 proves it, and the money audit is
@@ -366,6 +367,39 @@ by main's measure, so the path loses 5% of what main's measure takes. Loose lean
 against the path to the bit in all 12 months, and would have been another in 11. Red by mutation, both ways: Game's
 call back on `holdingRate()` fails the town's line (the lean 0.083 against the path's 1.0); `holdingPath()` returning
 the whole advice fails 6 lines.
+
+**REV-ASH2's P1 on the mend, and its form restated.** The form above, the shadow plus the Standard rule's distance from
+the bank's own, flipped the judgment for a stricter bank. Take 6% against a 2% target, from a 3% dial. Very strict asks
+12% where the Standard asks 9%, and its first shadow is 3.667%, so the path stood at 0.667%, under neutral. A 3.75% dial
+then leaned none, while Standard's 3.5% leaned fully. Strict's first two months and Very strict's first five read so.
+The path is now the Standard rule's advice, closed by the share of the way the bank's own shadow has come from neutral
+toward its own advice, held between none and the whole (`DebtManager.holdingPath()`):
+
+    path = neutral + clamp[0,1]((shadow - neutral) / (own - neutral)) x (Standard - neutral)
+
+At Standard that is the shadow itself, held between neutral and the advice (written so, to the bit). With the rule asking
+neutral, a loose bank inside its band, it is the whole advice. **This is a model assumption, stated here:** the market
+judges a smoothing bank by how far its own rule has closed, and measures that closing on the Standard yardstick 0.7.52
+chose. So the strictness still shows as it did at rest: a looser bank leans less, by its own rule's share of the
+Standard's, and a stricter one never less than the Standard's.
+
+What changes against 29e4fb82e:
+- **Off Standard:** every month.
+- **At Standard:** only where the shadow stands past the advice. There the path is now the advice and the lean whole,
+  where the shadow's form docked a half-step rounding. Where it stands across neutral nothing changes, since the lean
+  is none either way. Standard's trace therefore moves, and the ensemble ASH2-4 on 29e4fb82e was stopped at 58 of 80
+  runs and run again on the mended head (below).
+
+RateRuleCheck section 6 adds the fixtures. Across a year of 6% from neutral, Strict's and Very strict's lean is never
+under the Standard's in the same month, and their credibility ends at 0.800000 against the Standard's 0.796260. In
+Very strict's first month (the reviewer's case) the path stands at 3.445%, over neutral, and the lean is whole. Loose's
+line restates as the closed share, worst 6.9e-18. Run against the 29e4fb82e form, the section fails six lines: Strict's
+two, Very strict's two, the case and Loose's.
+
+**The reality of an inertial benchmark.** The Federal Reserve's "Policy rules and how policymakers use them" lists an
+inertial rule, R_t = 0.85 R_{t-1} + 0.15 [r_LR + pi + 0.5(pi - pi*) + (y - y_P)], which "prescribes a response of the
+federal funds rate to economic developments that is spread out over time". The page notes that "This kind of gradual
+adjustment is a feature often incorporated into policy rules; it damps volatility in short-term interest rates."
 
 **Reality.** An inertial rule is a credible one: the bank is judged on the path it has announced. Clarida, Galí and
 Gertler (2000) estimate the Fed's rule with a smoothing coefficient near 0.8 a quarter, and Woodford (2003) shows the

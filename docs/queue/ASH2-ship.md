@@ -12,4 +12,6 @@ the old six-month drift. The shadow is saved; an old save starts it at the dial 
 today's currency term at once and whole. Finding 4's 302 bp call was the rule's own volatility, 4.7 points a year; the
 smoothed path's 0.91 prices it at 75 bp. RateRuleCheck proves it; CurrencyRegimeCheck, CurveCheck and others restated.
 The bank fails about twice as often on the way down: it books a premium paid for city paper at once (main's; BPM1 mends).
+## queued
+| ASH2-N | The rule's neutral real rate is the city's own: the Standard rule's 1% real sits under the economy's 2.1-2.7% (main 0.9.224's AUTO2 replays), so outside its floor spells main runs 4.28% at a 2.10% real rate; ASH2 found it while mending its own +0.48 | docs/queue/ASH2-N.md |
 ## known-reds

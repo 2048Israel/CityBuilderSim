@@ -64,9 +64,11 @@ import java.util.Arrays;
  *      from the bank's own, so the rule's own lag is not read as a bank that does not lean. Main read it against the whole advice,
  *      which a dial closing at RULE_CLOSE a month trails for years in a lasting miss: trust fell, expected inflation rose and the
  *      core sat half a point higher (AUTO2's A1, 3.36% against 2.91%). A bare sustained miss at LEAN_PACE: at Standard the path is
- *      the shadow to the bit; at Loose it stands the Standard rule's distance over it; the smoothed dial measured on its path keeps
+ *      the shadow to the bit; at Loose it is the Standard advice closed by the share of the way Loose's shadow has come; the smoothed dial measured on its path keeps
  *      the trust a bank on the rule's own rate keeps (it loses under LEAN_SHARE of what the whole advice's measure takes, and
- *      that measure takes some: the proof can fail); a looser rule still leans less; a peg or the hand gets holdingRate() itself.
+ *      that measure takes some: the proof can fail); a looser rule still leans less; a stricter one (Strict, Very strict) never
+ *      leans less than the Standard in a year's miss from neutral, which the Standard-less-own offset broke (REV-ASH2); a peg or
+ *      the hand gets holdingRate() itself.
  *      THE GAME: the town, its dial put at neutral, at Standard under the lowest target, and handed back, strikes its lean each month
  *      against the path, to the bit, and in most months the whole advice would have given another.
  *
@@ -1188,6 +1190,9 @@ public class RateRuleCheck {
     /** Months the town is played with the rule closing from the neutral rate on a target under its inflation. */
     static final int LEAN_MONTHS = 12;
 
+    /** Fixture: the months of the stricter rules' miss from neutral: a year. */
+    static final int LEAN_YEAR = 12;
+
     /** The lean as Expectations.takeMonth() strikes it, written out: how far from neutral toward `rule` the rate stands when the advice fights the miss. */
     static double leanOf(double smoothed, double target, double policy, double neutral, double rule) {
         double leaning = 0;
@@ -1228,7 +1233,10 @@ public class RateRuleCheck {
                 notShadow++;
                 if (firstNot == null) firstNot = String.format("month %d: %.17f against the shadow %.17f", std.month, path, d.getRuleShadow());
             }
-            double off = l.holdingPath(piL) - l.getRuleShadow() - (l.holdingRate(piL) - l.advisedPolicyRate(piL));
+            // Loose: the Standard advice closed by the share of the way its own shadow has come toward its own advice.
+            double nL = l.neutralRate(), closedL = (l.getRuleShadow() - nL) / (l.advisedPolicyRate(piL) - nL);
+            double off = (l.holdingPath(piL) - nL) - closedL * (l.holdingRate(piL) - nL);
+            if (!(closedL >= 0 && closedL <= 1)) looseOff++;
             worstLoose = Math.max(worstLoose, Math.abs(off));
             if (!(Math.abs(off) <= 1e-12)) looseOff++;
             if (onPath.getSmoothedInflation() > STEADY + Expectations.TOLERANCE) {
@@ -1245,8 +1253,8 @@ public class RateRuleCheck {
                 SETTLED, onRule.getCredibility(), onPath.getCredibility(), onWhole.getCredibility(), loosePath.getCredibility());
         check("fixture: the rule held the dial once there was a year of prices, and the miss stood over the tolerance in most of its months", pathMonths > 0 && fought > pathMonths / 2,
                 String.format("%d months held, %d over", pathMonths, fought));
-        check("at Standard, while the rule holds the dial, holding the target on its path is the rule's shadow, to the bit, every month", notShadow == 0, firstNot);
-        check("at Loose, the path stands the Standard rule's distance from the bank's own rule over the shadow, every month", looseOff == 0, String.format("the worst %.3e", worstLoose));
+        check("at Standard, while the rule holds the dial, holding the target on its path is the rule's shadow, to the bit, every month (it closes from neutral)", notShadow == 0, firstNot);
+        check("at Loose, the path is the Standard advice closed by the share of the way its shadow has come toward its own, every month", looseOff == 0, String.format("the worst %.3e", worstLoose));
         double mainLoss = onRule.getCredibility() - onWhole.getCredibility(), pathLoss = onRule.getCredibility() - onPath.getCredibility();
         check("the proof can fail: main's measure, the smoothed dial against the Standard rule's whole advice, takes trust the rule's own rate keeps",
                 mainLoss > 0 && perWhole < perPath, String.format("%.6f lost", mainLoss));
@@ -1255,6 +1263,44 @@ public class RateRuleCheck {
         check("a looser rule still leans less: at Loose on its path, the lean averages under the Standard's and credibility ends under it",
                 perLoose < perPath && loosePath.getCredibility() < onPath.getCredibility(),
                 String.format("lean %.4f against %.4f, credibility %.6f against %.6f", perLoose, perPath, loosePath.getCredibility(), onPath.getCredibility()));
+
+        // A STRICTER RULE (REV-ASH2): a year of the same miss from neutral, the bank's own shadow closing on more than the Standard asks.
+        // The offset form (29e4fb82e) put the path under neutral while the shadow was nearer neutral than the stricter rule's excess.
+        DebtManager.Strictness[] stricter = { DebtManager.Strictness.STANDARD, DebtManager.Strictness.STRICT, DebtManager.Strictness.VERY_STRICT };
+        double[][] leans = new double[stricter.length][LEAN_YEAR + 1];
+        double[] creds = new double[stricter.length], firstPath = new double[stricter.length], firstShadow = new double[stricter.length];
+        double neutralNow = 0;
+        for (int k = 0; k < stricter.length; k++) {
+            DebtManager d = new DebtManager();
+            d.setInflationTarget(STEADY);
+            d.setStrictness(stricter[k]);
+            d.setPolicyRate(DebtManager.NEUTRAL_RATE);
+            d.setAutopilot(true);   // handed over at neutral: the shadow starts at the dial
+            d.setRuleSource(() -> true);
+            neutralNow = d.neutralRate();
+            Expectations x = new Expectations();
+            for (int m = 1; m <= LEAN_YEAR; m++) {
+                d.ruleMonth(LEAN_PACE, 0);
+                x.takeMonth(std.px, STEADY, d.getPolicyRate(), d.neutralRate(), d.holdingPath(LEAN_PACE));   // std's index reads LEAN_PACE
+                leans[k][m] = x.getLean();
+                if (m == 1) { firstPath[k] = d.holdingPath(LEAN_PACE); firstShadow[k] = d.getRuleShadow(); }
+            }
+            creds[k] = x.getCredibility();
+        }
+        out.printf("   a year at %.0f%% against %.0f%% from neutral: credibility %.6f Standard, %.6f Strict, %.6f Very strict; Very strict's first shadow %.5f, its path %.5f, neutral %.5f%n",
+                LEAN_PACE * 100, STEADY * 100, creds[0], creds[1], creds[2], firstShadow[2], firstPath[2], neutralNow);
+        for (int k = 1; k < stricter.length; k++) {
+            int under = 0;
+            String firstUnder = null;
+            for (int m = 1; m <= LEAN_YEAR; m++) if (leans[k][m] < leans[0][m] - 1e-12) {
+                under++;
+                if (firstUnder == null) firstUnder = String.format("month %d: %.4f against the Standard's %.4f", m, leans[k][m], leans[0][m]);
+            }
+            check("at " + stricter[k].words + ", in each month of a year's miss from neutral, the lean on its path is never under the Standard's", under == 0, firstUnder);
+            check("...and its credibility after the year is at least the Standard's", creds[k] >= creds[0] - 1e-12, String.format("%.6f against %.6f", creds[k], creds[0]));
+        }
+        check("Very strict's first month (REV-ASH2's case): its path stands over neutral and its lean is whole", firstPath[2] > neutralNow && leans[2][1] == 1,
+                String.format("the path %.5f, the lean %.4f", firstPath[2], leans[2][1]));
 
         // Who holds the dial: off the rule, the path is the whole advice.
         DebtManager hand = new DebtManager();
