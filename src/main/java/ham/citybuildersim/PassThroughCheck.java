@@ -171,8 +171,8 @@ public class PassThroughCheck {
     /** How far, in logs, section 2 sets the saved city's goods' D$ from its D$ at the end of the run: the gap sections 3, 5 and 6 need (more than APART), made and not found. */
     static final double GAP_MADE = .05;
 
-    /** The multiple of the saved city's goods' D$ at which section 3's twins are struck and pinned: dear enough that the shop's cost-plus floor stands over its opening price and the clearing price under the floor (the section asserts both). */
-    static final double DEAR = 2;
+    /** The multiple of the saved city's goods' D$ at which section 3's twins are struck and pinned: dear enough that the shop's cost-plus floor stands over its opening price and the clearing price under the floor (the section asserts both); 4 since ASH3, where at 2 the city's own producers sold the shops their basket under the opening price for nine months (the shelf's rule below). */
+    static final double DEAR = 4;
 
     /** How much over the households' need section 3's shops can hand over, at the operating rate they ran at when the twins were struck, once the fixture's Small Grocery Stores stand (PT2): the year's turn took 7-9% off Retail's rate on OE1's path and on 0.9.181's, so half again is room for it. */
     static final double HAND_OVER_MARGIN = 1.5;
@@ -536,6 +536,14 @@ public class PassThroughCheck {
          * The law is the floor's, and it is caused: twins struck and pinned at DEAR times the saved city's goods' D$, so the imported basket's
          * cost times RETAIL_MARKUP stands over the opening price, and the shops stood and stocked to hand over what the households need
          * (PT2, above), so the clearing price falls under the floor (the fixture counts both, over the twelve months, and asserts them). Withdrawn - DEAR 1 - the shelf sits at its clearing price and the cost does not set it.
+         *
+         * DEAR 4 SINCE ASH3 (2026-11-29). The cost is the month's purchases (Retail.endOfMonth()): each good at the blend of what the shops
+         * bought locally and imported, and a good they bought none of at its local price. The shops buy at home where home is cheaper, and a
+         * shelf stocked past the hand-over buys little. On main's path DEAR 2 was 1.21 the saved city's D$ (its goods' D$ 0.604) and the floor
+         * stood over the opening price from the first month. On ASH3's the saved city's goods' D$ is 0.486, a fifth stronger, so DEAR 2 is 0.97:
+         * the city's own producers sold the shops their basket at a cost times RETAIL_MARKUP under the opening price, and the floor was the
+         * opening price for nine months (3 of 12). At DEAR 3 it stood at 1.37-1.48 times the opening price but fell back to it in the eleventh,
+         * when that month's purchases costed the basket under it (11 of 12). At DEAR 4 it stands at 1.69-1.80 in every month, in both twins.
          */
         assertTrue("fixture: the shops hand over at least the households' need in both twins in each of the 12 months, the shelf too ("
                 + handOverMonths + " of 12)", handOverMonths == 12);
