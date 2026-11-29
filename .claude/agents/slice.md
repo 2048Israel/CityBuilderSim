@@ -31,6 +31,11 @@ not read it.
   against the model's constant, builds a fixture that causes the condition and
   never moves its premise to get green. `println` is the log. LF line endings;
   never convert a file wholesale.
+- Other sessions, their harness JVMs and a tray program, MemWatch, run on this
+  PC. End only a process you started, by the id you captured when you started
+  it (`$!`, `Start-Process -PassThru`): never by image name, a name filter,
+  `Stop-Process -Name`, `taskkill /IM` or `pkill -f` (2026-11-28: two slices
+  killed other sessions' processes that way).
 
 Every result you read is re-sent on every later step, so read little:
 
