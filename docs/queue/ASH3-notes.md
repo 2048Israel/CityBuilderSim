@@ -111,6 +111,16 @@ caused on a scratch fixture of the batch's own (AshbourneMendsCheck).
   https://www.legendsofamerica.com/ah-countrystores/). The model's seven months to a first sale, with a town's
   construction and a bank's credit in it, is long against that but inside a first year; FOUNDED_FED_BOUND 10 bounds it.
 
+## Held figures (AP5-AP8)
+
+- Part 2 adds a reader (`hires()` of the licence shortfall) of a held figure; section 2 proves its raise, red by mutation.
+- Parts 4 and 5 add no writer and no input: `jobShareAtTheFill` reads `basketsShort()` (the households' need, the shops
+  standing and on site), which HG1's `unitsAtTheFill` already reads in the same gate, and the template's own coverage;
+  the plan's shared shortage reads the forecasts it read before. `repriceShelf` is the shelf price's existing writer.
+- Parts 1 and 3 are readings: `holdingsPlan()` and the buyback's quote are pure and unheld (the screens ask them each
+  redraw, as they ask `rolloverPlan()`); "cityCapital" is a new saved series whose only reader is
+  `operatingSurplusOverLastYear()`, unheld.
+
 ## The harness
 
 AshbourneMendsCheck, registered last in AllChecks; about 20 s.

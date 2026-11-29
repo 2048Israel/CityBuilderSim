@@ -1437,8 +1437,15 @@ public class AutoBuildCheck {
                 assertTrue("fixture: at the reserve its pass holds an order for the money, none ordered ahead of it", false);
                 return;
             }
-            assertTrue("fixture: the first refused order is for the young city's own general-care shortage",
-                    target.measure().equals(care));
+            // ...FOR ONE OF ITS OWN SHORTAGES (ASH3, 2026-11-28). The general care the city is retired of was the first its pass
+            // held for the money on main's path; with its first shop ordered in its first months (HG2) the young city grows on
+            // another path, and its pass ranks its Streets ahead (4 Gravel Road). Which shortage the ranking puts first is the path's;
+            // what the section proves (FW4) is of the refused order, whichever, so the fixture asks only that it is one the city is short of.
+            double[] targetSupplyDemand = BuildAdvice.supplyDemand(g, target.measure(), new LinkedHashMap<>());
+            assertTrue(String.format("fixture: the first refused order is for one of the young city's own shortages, %s (a supply of %,.0f"
+                            + " against a demand of %,.0f; general care, retired, is one)", target.measure().label(), targetSupplyDemand[0],
+                            targetSupplyDemand[1]),
+                    target.measure().equals(care) || targetSupplyDemand[1] > targetSupplyDemand[0]);
             double one = oneOf(g, target);
             double cash = AutoBuilder.reserve(g) + one - SHORT;
             g.setCashForTest(cash);
@@ -1519,8 +1526,9 @@ public class AutoBuildCheck {
                             target.measure().label(), LOOK_MONTHS, again == null ? "never" : again.month() - refusedTwin),
                     again != null && again.month() - refusedTwin <= LOOK_MONTHS);
             double recovered = BuildAdvice.supplyDemand(twin, target.measure(), Map.of())[0];
-            assertTrue("the formerly refused general-care service itself gains operating capacity, and the city grows",
-                    recovered > supplyDemand[0] && twinPeople > people);
+            assertTrue(String.format("the formerly refused service (%s) itself gains operating capacity, and the city grows",
+                            target.measure().label()),
+                    recovered > targetSupplyDemand[0] && twinPeople > people);
         } finally {
             LongPlaytest.AUTOBUILD = flag;
             LongPlaytest.out = was;
