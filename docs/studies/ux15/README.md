@@ -17,7 +17,7 @@ the interface.
     the button;
   - the ticket's "the whole page" link and Finances open **A ★**, the full screen.
 - **One quote and one issue behind both.** The ticket's "years of tax" line reads debt to GDP too.
-- UX14's console takes the ticket's `.console` shape.
+- UX14's console keeps its own crowned shell (Jerus confirmed); the ticket opens above it.
 - The brief, `docs/queue/UX15.md`, has it in full.
 
 ## The orchestrator's reading of Jerus's UX14 pick (2026-11-29)
