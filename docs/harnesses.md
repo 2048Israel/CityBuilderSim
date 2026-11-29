@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**269 harness files, 31,332 labelled assertions.** AllChecks runs 269 of them.
+**270 harness files, 31,533 labelled assertions.** AllChecks runs 270 of them.
 
 ## Which harnesses read which class
 
@@ -43,8 +43,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
-| [BuildingsStacks](map/BuildingsStacks.md) | AshbourneMendsCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, DeathCareFirstCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, OutsideCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterPowerCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
-| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [BuildingsStacks](map/BuildingsStacks.md) | AshbourneMendsCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, DeathCareFirstCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, OutsideCheck, ParkingCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterPowerCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
+| [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, ParkingCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
 | [BusinessDebtManager](map/BusinessDebtManager.md) | AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HousingMarketCheck, InvestCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, GapOrderCheck, HaulageCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
@@ -119,7 +119,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Exchange](map/Exchange.md) | BankCheck, BankFailureCheck, BankRulesCheck, CapitalGainsCheck, CreditCrunchCheck, EquityCheck, ExchangeCheck, FundCheck, FundLedgerCheck, HistoryCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OwnerCheck, PrizeCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ShortSellingCheck |
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck |
 | [ExtractionSector](map/ExtractionSector.md) | BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ForestryCheck, IndustryViewCheck, MaterialsCheck, QuarryingCheck, RecipeCheck |
-| [FamilyModel](map/FamilyModel.md) | ArrivalMixCheck, AshbourneCheck, CreditCrunchCheck, CrimeCheck, DeathRecordCheck, DebtExchangeCheck, EducationCheck, HealthCheck, HouseholdCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, StaffingDrawCheck |
+| [FamilyModel](map/FamilyModel.md) | ArrivalMixCheck, AshbourneCheck, CreditCrunchCheck, CrimeCheck, DeathRecordCheck, DebtExchangeCheck, EducationCheck, HealthCheck, HouseholdCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, ParkingCheck, PopulationCheck, StaffingDrawCheck |
 | [FamilyStructure](map/FamilyStructure.md) | AshbourneCheck, BankCheck, BondCheck, CapitalGainsCheck, CarCheck, CardCheck, ConsumptionCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, RestaurantsCheck, ShortSellingCheck |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
@@ -145,8 +145,8 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FundLedger](map/FundLedger.md) | CapitalGainsCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [FundScreen](map/FundScreen.md) | **none** |
 | [FundView](map/FundView.md) | FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
-| [Game](map/Game.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [GameFiles](map/GameFiles.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Game](map/Game.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [GameFiles](map/GameFiles.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck |
 | [GamePrefs](map/GamePrefs.md) | MapCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
 | [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
@@ -176,15 +176,15 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HoldingsRules](map/HoldingsRules.md) | AshbourneMendsCheck, CentralBankPaceCheck |
 | [HoldingsRulesPane](map/HoldingsRulesPane.md) | **none** |
 | [HomeFuel](map/HomeFuel.md) | BasketYearCheck, Forms1900Check, OilCheck |
-| [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, InvestCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PrizeCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
+| [Household](map/Household.md) | AshbourneCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BusinessServicesCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, Forms1900Check, FundCheck, FundLedgerCheck, GroceryCheck, HealthCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingMarketCheck, InvestCheck, KeptCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PrizeCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck |
 | [HouseholdAccounts](map/HouseholdAccounts.md) | BankCheck, Forms1900Check, HealthCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyPreviewCheck, ReadPathCheck |
-| [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HungerCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PolicyOpenCheck, PolicyPreviewCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
+| [HouseholdBalance](map/HouseholdBalance.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BasketYearCheck, BondCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CarCheck, CardCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, CopperMiningCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, FloatLinkCheck, ForestryCheck, FundCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdStageCheck, HousingChoiceCheck, HousingMarketCheck, HungerCheck, LongPlaytest, LuxuryRetailCheck, MarketCheck, MaterialsCheck, MoneyWordsCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PolicyOpenCheck, PolicyPreviewCheck, PrizeCheck, QuarryingCheck, ReadPathCheck, RestaurantsCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, WoodProductsCheck |
 | [HouseholdDebtPanel](map/HouseholdDebtPanel.md) | **none** |
-| [HousingChoice](map/HousingChoice.md) | DenominationCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, LongPlaytest, MonetaryCheck, Village1900Check |
-| [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HousingMarketCheck, MonetaryCheck, ResearchCheck |
-| [HousingInventory](map/HousingInventory.md) | HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, InvestCheck, MonetaryCheck, ReadPathCheck |
-| [HousingMarket](map/HousingMarket.md) | HousingChoiceCheck, HousingMarketCheck, MonetaryCheck, PopulationCheck, Village1900Check |
-| [HousingRecipe](map/HousingRecipe.md) | BuildingDataCheck, HousingInventoryCheck, HousingMarketCheck |
+| [HousingChoice](map/HousingChoice.md) | DenominationCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, LongPlaytest, MonetaryCheck, ParkingCheck, Village1900Check |
+| [HousingForms](map/HousingForms.md) | BuildingDataCheck, DenominationCheck, HousingMarketCheck, MonetaryCheck, ParkingCheck, ResearchCheck |
+| [HousingInventory](map/HousingInventory.md) | HousingChoiceCheck, HousingInventoryCheck, HousingMarketCheck, InvestCheck, MonetaryCheck, ParkingCheck, ReadPathCheck |
+| [HousingMarket](map/HousingMarket.md) | HousingChoiceCheck, HousingMarketCheck, MonetaryCheck, ParkingCheck, PopulationCheck, Village1900Check |
+| [HousingRecipe](map/HousingRecipe.md) | BuildingDataCheck, HousingInventoryCheck, HousingMarketCheck, ParkingCheck |
 | [HydroSites](map/HydroSites.md) | ElectrolyserCheck, EquipmentCheck, Forms1900Check, HydroCheck, HydrogenSteelCheck, ModernRowsCheck |
 | [Icons](map/Icons.md) | **none** |
 | [Inbox](map/Inbox.md) | DiscoveryCheck, InboxCheck, LandmassCheck, PlaytestFixCheck, PrizeCheck |
@@ -245,7 +245,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [MiniMapFrame](map/MiniMapFrame.md) | MapCheck |
 | [Mining](map/Mining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, DenominationCheck, ForestryCheck, GatewayCheck, GroundInputCheck, HaulageCheck, HomeRailCheck, IndustryViewCheck, InvestCheck, LandCheck, LandClassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PlanCheck, PriceLevelCheck, RailDepotCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, TradeCostCheck, TruckRouteCheck, WellCheck |
 | [Money](map/Money.md) | KeptCheck, LandClassCheck, MoneySignCheck, MoneyWordsCheck, NewUnitCheck, PriceLevelCheck, RankingsCheck, RunWorksCheck, TradeBandCheck, WorldDataCheck |
-| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HouseholdStageCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, LandCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, WaterPowerCheck, WoodProductsCheck |
+| [MoneyAudit](map/MoneyAudit.md) | AshbourneCheck, AskProceedsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BuildersFirstCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DiscoveryCheck, ER1Check, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FundCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GroceryCheck, HistoricalLicenceCheck, HistoryCheck, HoldersCheck, HouseholdStageCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, InterestAbroadCheck, InvestCheck, LandCheck, LicenceFeesCheck, LongPlaytest, MaterialsCheck, MoneyDatesCheck, MortgageCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, ParkingCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RefineryCheck, RoadCheck, SaveFileCheck, ScaleCheck, ShortSellingCheck, SkipReportCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TreasuryCheck, WaterPowerCheck, WoodProductsCheck |
 | [MonthOrder](map/MonthOrder.md) | **none** |
 | [Mortgage](map/Mortgage.md) | BankFailureCheck, BankRulesCheck, BooksCheck, BuildCardCheck, CreditCheck, CreditCrunchCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MortgageCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, ScaleCheck |
 | [Motoring](map/Motoring.md) | CarCheck, DenominationCheck, InfrastructureCheck, OilCheck, ReadPathCheck, ScaleCheck, TradeCostCheck |
@@ -268,6 +268,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Packaging](map/Packaging.md) | CreditsCheck, PackagingCheck |
 | [PagePictures](map/PagePictures.md) | **none** |
 | [Palette](map/Palette.md) | KeptCheck |
+| [Parking](map/Parking.md) | HousingMarketCheck, ParkingCheck |
 | [PartnerTrade](map/PartnerTrade.md) | DenominationCheck, PartnerCallsCheck, PartnersCheck, ReadPathCheck, RealDollarCheck, ReplayCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [PartnersPage](map/PartnersPage.md) | **none** |
 | [PartnersView](map/PartnersView.md) | PartnersCheck |
@@ -285,7 +286,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PowerDispatch](map/PowerDispatch.md) | AshbourneCheck, BuildAdviceCheck, BuildCardCheck, ElectrolyserCheck, EssentialWorksCheck, HydroCheck, NewUnitCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ScaleCheck, SubstationCheck, TownGridCheck, WaterPowerCheck, WorksFinanceCheck |
 | [PowerView](map/PowerView.md) | HistoryCheck, PowerViewCheck, ReadPathCheck |
 | [PriceIndex](map/PriceIndex.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, ExchangeRateCheck, ExpectationsCheck, GroceryCheck, HungerCheck, LabourCheck, LongPlaytest, MonetaryCheck, PassThroughCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, ScaleCheck, StepsCheck |
-| [PriceLevel](map/PriceLevel.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BridgeCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CarCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CoalMiningCheck, ConsumptionCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DenominationCheck, DeskCheck, DiscoveryCheck, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FloatLinkCheck, FoodProcessingCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FundCheck, GoldPriceCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HousingCheck, HousingMarketCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MiningCheck, MonetaryCheck, NationsCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RestaurantsCheck, RestructureCheck, SaveFileCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, VanCheck, Village1900Check, WaterCheck, WaterPowerCheck, WoodProductsCheck, WorldDataCheck, YearBookCheck, ZoningCheck, ZoningViewCheck |
+| [PriceLevel](map/PriceLevel.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BridgeCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CarCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CoalMiningCheck, ConsumptionCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DenominationCheck, DeskCheck, DiscoveryCheck, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FloatLinkCheck, FoodProcessingCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FundCheck, GoldPriceCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HousingCheck, HousingMarketCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MiningCheck, MonetaryCheck, NationsCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, OwnerCheck, ParkingCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RestaurantsCheck, RestructureCheck, SaveFileCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, VanCheck, Village1900Check, WaterCheck, WaterPowerCheck, WoodProductsCheck, WorldDataCheck, YearBookCheck, ZoningCheck, ZoningViewCheck |
 | [PrisonerHousehold](map/PrisonerHousehold.md) | CrimeCheck, EducationCheck |
 | [ProcessingSector](map/ProcessingSector.md) | BuildCardCheck, CementConcreteCheck, CopperRefiningCheck, HaulageCheck, IndustryViewCheck, LicenceFeesCheck, MaterialsCheck, RecipeCheck, SaveFileCheck, WoodProductsCheck |
 | [Quarrying](map/Quarrying.md) | BuildCardCheck, BuildingDataCheck, CementConcreteCheck, IndustryViewCheck, QuarryingCheck |
@@ -294,7 +295,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Rankings](map/Rankings.md) | PriceLevelCheck, RankingsCheck |
 | [RankingsScreen](map/RankingsScreen.md) | **none** |
 | [RealDollar](map/RealDollar.md) | PriceLevelCheck, RankingsCheck, RealDollarCheck |
-| [RealEstate](map/RealEstate.md) | DiscoveryCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, InvestCheck, LabourCheck, LongPlaytest, MortgageCheck, NewGameCheck, PopulationCheck, ReadPathCheck, ReloadCheck, RoadCheck, StaffingDrawCheck, Village1900Check, WageLadderCheck |
+| [RealEstate](map/RealEstate.md) | DiscoveryCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, InvestCheck, LabourCheck, LongPlaytest, MortgageCheck, NewGameCheck, ParkingCheck, PopulationCheck, ReadPathCheck, ReloadCheck, RoadCheck, StaffingDrawCheck, Village1900Check, WageLadderCheck |
 | [Recipe](map/Recipe.md) | BuildingDataCheck, DiscoveryCheck, LabourCheck, LicenceFeesCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, WaterPowerCheck |
 | [RecipeChange](map/RecipeChange.md) | ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
 | [RecipeChanges](map/RecipeChanges.md) | FittingCheck, HistoricalLicenceCheck, ModernEngineeringCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck |
@@ -334,13 +335,13 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SchoolingProbe](map/SchoolingProbe.md) | SchoolingPageCheck |
 | [SeaLanes](map/SeaLanes.md) | MapCheck |
 | [SeaRoutes](map/SeaRoutes.md) | GatewayCheck, MapCheck, PartnerCallsCheck |
-| [Sector](map/Sector.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, CallCheck, CapitalFlowCheck, CarCheck, CardCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, DistressBleedCheck, DriverlessTruckCheck, EquipmentCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomeRailCheck, HousingCheck, HungerCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PassThroughCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RestaurantsCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck |
+| [Sector](map/Sector.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, CallCheck, CapitalFlowCheck, CarCheck, CardCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, DistressBleedCheck, DriverlessTruckCheck, EquipmentCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomeRailCheck, HousingCheck, HungerCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, ParkingCheck, PassThroughCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RestaurantsCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck |
 | [SectorBooks](map/SectorBooks.md) | BankCheck, BusinessServicesCheck, CapitalFlowCheck, CentralBankCheck, CreditCheck, CrimeCheck, HistoryCheck, HoldersCheck, LandClassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MortgageCheck, OrderDoorCheck, PolicyPreviewCheck, PrizeCheck, ReloadCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SupplierCreditCheck |
 | [SectorFlow](map/SectorFlow.md) | IndustryViewCheck, KeptCheck, ReadPathCheck, SectorFlowCheck |
 | [SectorScreen](map/SectorScreen.md) | **none** |
 | [SectorState](map/SectorState.md) | BooksCheck, FreightViewCheck, GoldMiningCheck, HistoricalLicenceCheck, HomeRailCheck, HousingCheck, LicenceFeesCheck, ManufacturingCheck, PortCheck, RailCheck, SectorStatementCheck, TradeBandCheck, TruckRouteCheck, VanCheck |
 | [SectorStatements](map/SectorStatements.md) | BankRulesCheck, CapitalFlowCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, LandClassCheck, ReloadCheck, SectorStatementCheck |
-| [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PartnersCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [ServicesManager](map/ServicesManager.md) | AshbourneCheck, BuildAdviceCheck, NewGameCheck, ReadPathCheck, WaterCheck |
 | [ServicesScreen](map/ServicesScreen.md) | **none** |
 | [ShadowBasket](map/ShadowBasket.md) | **none** |
@@ -18575,7 +18576,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L281 first month retains the conveyed title
   - L283 a new city clears both physical and assignment cohorts
 
-## HousingMarketCheck.java - 605 labelled assertions
+## HousingMarketCheck.java - 606 labelled assertions
 
 > Integrated quotes, funded sites, rental receipts, budgets and reload evidence.
 > WHY (RES3): a synthetic catalogue quote does not prove an actual funded project
@@ -18617,613 +18618,614 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L135 actual operating quotes, feasible plots and the full typed backlog**
   - L147 unbuilt
   - L150 unbuilt
-  - L151 unbuilt
-  - L153 unbuilt supply quotes earn no actual rent
-  - L159 a profitable compact alternative uses the available plot
-  - L161 the fixture selects the six-door terrace
-  - L162 the order covers the actual typed backlog rather than one project's income
-  - L164 the typed backlog needs the smallest whole recipe covering eighty households
-  - L165 the smaller head-based gap does not inflate the typed order
-  - L168 a child family is not offered an unsuitable compact fallback
-  - L171 an unfunded backlog does not promise a profitable project
-- **L174 actual project choice ranks net operating income before financing**
-  - L184 the choice fixture starts with no endowed material stock
-  - L188 both physical alternatives are actually known
-  - L189 only the two house forms fit the available land
-  - L191 both alternatives have a real positive invoice
-  - L192 compact planner cost is the actual door invoice
-  - L193 House planner cost is the actual door invoice
-  - L210 fixture: a tariff binds the compact's cost and margin while the House keeps its gross reference
-  - L219 compact opening quote is its actual operating floor and build margin
-  - L221 House opening quote keeps the unchanged gross reference
-  - L232 fixture: a tariff parts the gross and net winners inside both build hurdles
-  - L237 the actual match fills the compact alternative
-  - L238 the actual match fills the House alternative
-  - L239 both alternatives clear the unchanged operating hurdle
-  - L240 the compact form wins on gross receipts per actual project dollar
-  - L241 the gross winner has higher operating carry per project dollar
-  - L244 House dominates on actual net operating income per project dollar
-  - L246 the actual planner chooses the net operating winner
-  - L249 choice fixture saves only in scratch slot10
-  - L254 repeat compact quote keeps the actual invoice
-  - L255 repeat forecast keeps actual expected rent
-  - L257 repeat plan preserves the chosen project and quantity
-  - L259 quotes and plans spend no cash or raise capital in any pool
-  - L260 quotes and plans change no lease or saved market field
-  - L261 quotes and plans change no owned or funded physical stock
-  - L262 repeated quote fixture saves only in scratch slot10
-  - L268 both native writes contain root savedAt write metadata
-  - L271 quotes and plans preserve complete native saved text with only root savedAt normalized
-  - L274 with no power bill the gross winner is also the net winner
-  - L276 the actual planner retains a gross winner that also wins on net
-  - L279 one actual alternative earns exactly zero net operating income
-  - L280 the unchanged hurdle rejects zero net operating income
-  - L282 actual utility bills cause negative net income for both
-  - L283 the unchanged hurdle rejects negative net operating income
-  - L285 the unchanged land gate rejects every otherwise profitable project
-  - L288 an unfunded actual match promises no compact rent
-  - L289 an unfunded actual match promises no House rent
-  - L290 the unchanged funded-demand gate rejects zero receipts
-- **L293 class-local debt carry, actual trades and zero-demand glut**
-  - L297 zero demand in standing stock has zero target despite debt
-  - L298 zero-demand glut walks down at the existing lease speed
-  - L299 a glut class's debt does not change another class's ask
-  - L300 the tight class covers only its own carry
-  - L306 one ULP of fully placed stock is not an economic glut
-  - L312 a genuine fractional vacancy still waives the carry lift
-  - L318 an unbuilt class has an opening quote, without a fictitious scarce market
-  - L320 repricing itself records no actual rent trade
-  - L321 repricing preserves last observed class trade
-  - L322 actual occupied proceeds remain the accepted lease bill
-  - L324 vacant class records no rent receipt
-  - L325 vacant class's last trade is retained
-  - L326 vacant class trade becomes stale
-  - L327 actual class quantity counts occupied homes only
-  - L328 actual class price is actual value over quantity
-  - L331 corrupt class prices are refused atomically
-  - L334 saved demand below actual occupied quantity is refused atomically
-  - L335 a monetary reform scales actual receipts
-  - L336 a monetary reform scales saved household budgets
-  - L337 a monetary reform scales committed pipeline asks
-  - L338 a monetary reform scales committed pipeline recurring costs
-- **L341 unbuilt gross rent covers actual costs without adding them to gross yield**
-  - L354 fixture has an available unbuilt quote
-  - L355 actual property-tax input causes costs and their build margin
-  - L356 unbuilt carry comes from the actual operating-cost getter
-  - L357 opening quote uses
-  - L360 later unbuilt target uses
-  - L361 an already correct unbuilt quote stays at its target
-  - L362 unbuilt vacancy earns no rent
-  - L364 unbuilt quote records no actual rental trade
-  - L366 reading the unbuilt quote changes no saved market field
-  - L371 the existing lender still refuses an unviable vacant project
-- **L377 actual fractional households receive income and pay their supplied bills**
-  - L404 actual fractional count is retained:
-  - L405 no allocated income is left unsettled:
-  - L406 no supplied fee, shopping or rent is left unsettled:
-  - L407 the funded fixture invents no cash for unpaid bills:
-  - L409 actual household rent equals its landlord recipient:
-  - L413 sender and all actual recipients conserve cash:
-  - L414 card principal and fee claims conserve:
-  - L415 student loan claims conserve:
-  - L416 secured tax claims are not cleared or transferred:
-  - L417 the existing share holdings are conserved:
-  - L419 fractional recipient receives its own earning-weighted income:
-  - L420 fractional recipient pays its actual account bill:
-  - L421 fractional recipient buys actual supplied groceries:
-  - L422 fractional recipient services its own card and student loan:
-  - L423 fractional card claim follows only its own settled flows:
-  - L424 fractional cash follows only its own bills:
-  - L428 exact zero receives no income, groceries, account bill or stock
-  - L430 the cell save restores its existing schema
-  - L434 load/restrike spends no cash and preserves fractional ownership:
-  - L435 live restrike spends no cash:
-  - L436 load preserves the actual card claims:
-  - L437 load preserves the student claims:
-  - L438 load preserves the secured tax claims:
-  - L439 load reproduces the positive fractional spending plan:
-  - L440 load retains the fractional recipient own cash:
-  - L445 the booked deposit-interest debit reaches actual account holders:
-  - L446 credited deposit-income flows reconcile the actual source debit:
-  - L448 a positive fractional deposit receives its own interest:
-  - L449 existing deposit balances receive the same actual return:
-  - L451 the fractional owner retains its interest payment:
-  - L453 exact zero receives no deposit interest
-- **L458 positive fractional owners receive existing paper and bond claims**
-  - L470 paper coupon debit reaches all actual owners:
-  - L471 paper coupon preserves its source face:
-  - L473 the fractional paper owner receives its coupon:
-  - L474 fractional and whole paper claims receive the same coupon per face:
-  - L478 paper principal debit reaches every actual owner:
-  - L479 paper principal reduces exactly the redeemed face:
-  - L480 fractional principal is actually redeemed:
-  - L483 paper buyback pays its actual source cash:
-  - L484 paper buyback reduces its actual source face:
-  - L485 fractional buyback reduces its own paper:
-  - L488 record-date bond coupons reach their actual owners:
-  - L489 bond coupon source debit equals aggregate account credit:
-  - L490 the fractional owner's own recorded coupon stays with it:
-  - L492 paper and bond owner cell save restores
-  - L495 claim reload/replan conserves every owner's cash:
-  - L496 claim reload retains the actual paper face:
-  - L497 claim reload retains the actual bond face:
-  - L498 claim payments preserve existing security basis:
-  - L499 claim reload preserves existing security basis:
-  - L500 claim reload reproduces the same spending plan:
-  - L502 maturing bond principal pays all actual face:
-  - L503 maturing bond source debit reaches accounts:
-  - L504 maturity extinguishes exactly that bond claim:
-  - L505 exact zero has no paper, bond or payment
-  - L507 a genuine orphan coupon retains the existing eligible-recipient fallback:
-  - L508 the genuine orphan fallback conserves its actual source debit:
-  - L511 no eligible recipient creates no orphan-coupon cash
-  - L512 no eligible recipient leaves aggregate cash unchanged
-- **L517 positive fractional owners receive their dividend and lending fee at home**
-  - L528 the dividend paid at home is every actual owner's, none left for Equity to book abroad:
-  - L529 the dividend conserves: the owners' cash and the tax on it are what was paid:
-  - L531 the fractional owner receives its own dividend:
-  - L532 fractional and whole owners receive the same dividend per share:
-  - L537 the lending fee reaches every actual lender at home, all of the cells' share:
-  - L538 the lending fee conserves: the lenders' cash and any claim it settles are what was paid:
-  - L540 the fractional lender receives its own fee:
-  - L541 exact zero holds nothing and is paid nothing
-- **L545 a founding worker's current wage funds the first actual home**
-  - L550 founding month
-  - L551 founding rent receipts are actual accepted bills
-  - L553 the founding premise really admits people and lets occupied homes
-- **L556 fully placed fractional demand creates no phantom blueprint scarcity**
-  - L562 fractional sources all find a real affordable door
-  - L563 no unbuilt class receives floating-point leftover demand
-  - L566 an unbuilt class keeps its gross quote or actual cost floor
-- **L570 affordable singles before emergency sharing; one quote and conserved existing cells**
-  - L581 fixture has an actual existing single-adult cell
-  - L598 sharing preserves the actual family members
-  - L599 all suitable affordable singles placed first
-  - L599 affordable singles are not forced to share
-  - L603 a five-to-one housing move preserves HC1's
-  - L604 five budgets fund a real remaining home
-  - L605 only actually placed sharing groups change the census
-  - L606 the actual sharing rent is one bill per occupied door
-  - L607 emergency sharing retains explicit affordability or hosted-guest reasons
-  - L609 saved sharing transfers and budgets round-trip exactly
-- **L614 actual doubled doors and divided rent, including a vacant affordable pair**
-  - L627 full rent is unaffordable, two actual households fund one door
-  - L628 doubled households occupy half as many real doors
-  - L629 each doubled door earns one rent, not two
-  - L631 fixture: two of these households fit one door within its census line
-  - L633 the asked rent a mover weighs is a half share's, half the door's ask
-  - L634 a half-bill budget creates no unfunded full-rent pressure in that class
-  - L636 actual doubled placements leave no fictional unplaced residual
-  - L638 the existing crowding reader sees actual guest equivalents
-  - L639 the existing unplaced reader sees the actual allocation
-  - L641 a multi-structure retirement cannot cut into typed occupied doors
-  - L643 doubled door and household quantities round-trip
-- **L646 emergency shelter retains funded demand for a door of one's own**
-  - L659 two funded households find emergency shelter in one actual home
-  - L660 emergency shelter consumes one physical door
-  - L661 each sheltered household counts once in class demand for its own door
-  - L662 shelter does not erase scarcity in the occupied class
-  - L665 additional demand creates no additional rent receipt
-  - L666 the one actual door earns at most its one ask
-  - L676 student housing counts only the existing open treasury facility
-  - L678 the student's finite planning allowance follows a currency reform
-  - L679 quoting a funded student budget itself borrows nothing
-- **L682 scarce free host space goes to households that cannot fund a vacant share**
-  - L691 fixture: a host and one guest fill the door to its census line
-  - L696 all three households have feasible emergency shelter
-  - L697 the poor household uses the already funded host
-  - L698 the other guest funds its actual vacant half door
-  - L699 the original host still funds its whole actual bill
-  - L700 one hosted guest is counted explicitly
-  - L701 occupied shares earn only their actual rent
-  - L702 actual occupied door equivalents are bounded
-  - L703 no temporary matching node reaches a saved lease
-  - L709 without a funded vacant share no household is left with no door
-  - L710 ...the one the census line has no room for is counted overcrowded
-  - L711 ...placed past the census line
-  - L712 ...and the zero-budget household is billed nothing
-  - L713 unfunded vacancy creates no extra receipts
-  - L714 unfunded vacancy creates no extra occupied home
-  - L724 a zero-resource emergency guest has an actual funded host
-  - L725 a hosted guest creates no extra occupied door
-  - L726 a hosted guest creates no extra landlord proceeds
-  - L727 the host retains its actual funded bill
-  - L728 the guest owes no invented rent or credit
-  - L729 emergency hosting has an explicit reason count
-  - L731 a doubled home offers migration no fictional extra guest slot
-  - L732 reading actual migration room does not quote or clear
-  - L740 an emergency sharing group can join a funded host without a vacant door
-  - L741 hosting a sharing group still earns just the one funded rent
-  - L743 a sharing group consumes the host slot before further guests
-  - L745 ...and whoever boards beyond it keeps the door within its census line (HousingChoice.line)
-  - L747 migration room sees a real completion and first reserves current unplaced demand
-  - L749 a completion projection leaves the one monthly quote untouched
-  - L752 current domestic household formation reserves the last rooms before arrivals
-  - L754 the formation preview leaves actual families and the monthly market unchanged
-  - L758 real additional doors still admit arrivals after the formation reserve
-  - L759 arrivals who start work next press cannot use the working family's density
-  - L773 retirement fixture starts with two actually placed families
-  - L775 retirement removes the actual occupied form
-  - L777 migration room reserves doors for families displaced by retirement
-  - L779 the retirement room read does not strike a second quote or clearing
-  - L798 door-census fixture pays for active construction jobs
-  - L800 door-census fixture builds actual compact homes
-  - L808 door-census control preserves the exact family matrix
-  - L811 fixture has more family seekers than twice its family doors
-  - L813 family-door scarcity actually raises the migration floor
-  - L814 door-census fixture funds actual replacement homes before the next press
-  - L816 scarce-door fixture saves natively
-  - L823 running load starts with a different actual family-door census
-  - L828 fresh native load rebuilds the scarce family-door floor
-  - L829 running native load replaces the previous city's door census
-  - L831 fresh and running reloads preserve the crowding-floor reader
-  - L839 completed funded homes cause actual positive first-month arrivals
-  - L840 the migration crowding ramp is active before the physical-room cap
-  - L843 first native month after both loads preserves actual arrivals
-  - L845 first native month after both loads preserves the migration crowding factor
-  - L847 scarce-door native continuations keep the actual class market
-- **L853 caused positive closed-home debt, native save and continuation**
-  - L864 closed-debt fixture builds its known standing family stock
-  - L865 closed-debt fixture builds its known standing compact stock
-  - L866 closed-debt fixture funds an actual Bank branch
-  - L867 closed-debt fixture funds actual crews
-  - L896 opening native census preserves the age/stage pyramid and family shape/tier matrix
-  - L899 opening native census preserves every existing financial position
-  - L904 opening wealth has actual positive households and population
-  - L909 opening native House invoice is a positive finite wealth floor
-  - L924 every positive opening cell and household receives the declared wealth floor
-  - L926 opening wealth preserves all non-savings financial positions
-  - L927 opening weighted savings increase equals declared Bank cash backing
-  - L928 opening Bank receives exactly the declared weighted cash backing
-  - L932 opening native Bank deposit book equals actual weighted savings
-  - L933 opening native Bank book refresh transfers no cash
-  - L937 closed-debt fixture starts without stranded debt
-  - L939 closed-debt fixture has no earlier family sites
-  - L957 closed-debt actual quote requires a mortgage with sufficient native down payment
-  - L968 closed-debt fixture funds the actual residential order
-  - L969 closed-debt fixture created actual Bank mortgage principal
-  - L970 closed-debt order is on the actual paid work queue
-  - L971 closed-debt order wrote one actual mortgage
-  - L974 new actual mortgage principal is on the native lending flow
-  - L975 new actual mortgage fee is on the native fee flow
-  - L976 new actual mortgage premium is on the native premium flow
-  - L979 closed-debt paid order executed in exactly one native settlement window
-  - L982 the real Bank holds the borrower's funded claim
-  - L986 normal retirement eligibility permits this vacant form
-  - L987 every class's actual vacant RE titles permit the whole closure
-  - L994 the caused vacancy really closes all requested structures
-  - L996 physical closure preserves every actual loan claim
-  - L997 physical closure creates or loses no money
-  - L1000 the normal capacity writer observes a real owned-capacity reduction
-  - L1001 the actual capacity writer CAUSED a positive stranded share
-  - L1002 positive closed-home share still carries actual Bank debt
-  - L1007 positive closed-home debt saves through the actual native writer
-  - L1014 native reload preserves the exact held positive stranded share
-  - L1015 native reload preserves the exact capacity writer's base
-  - L1016 native reload preserves the exact live borrower principal
-  - L1017 native reload preserves every actual loan claim
-  - L1018 native reload preserves the actual Bank's held claim
-  - L1019 native reload preserves all physical owner/title cohorts
-  - L1021 next native twins keep the exact positive debt share
-  - L1022 next native twins keep the exact capacity base
-  - L1023 next native twins keep all actual borrower claims
-  - L1024 next native twins keep the actual Bank claim
-  - L1025 next native twins keep every physical owner/title cohort
-- **L1029 the real saving return reaches funded demand at the ask**
-  - L1040 saving scales only the bid above the committed rent
-  - L1041 a higher saving return reduces the funded bid
-  - L1042 the current funded lease is protected
-  - L1044 a spending stimulus cannot promise more cash than the cell can fund
-  - L1052 the ask admits only the funded bids at budget
-  - L1055 the reduced bid lowers the class price target through demand
-  - L1056 striking bids moves no household savings
-- **L1059 the housing budget reserves HC1's fixed card minimum**
-  - L1070 principal in the contractual card minimum is reserved before rent
-  - L1073 the quoted minimum at the current price matches actual card settlement
-  - L1074 a housing quote does not overwrite the saved settled minimum or interest
-  - L1075 quoting a home moves no card position
-- **L1078 the final shortage uses the existing whole-match packing resolution**
-  - L1082 fixture: a couple and its guest couple fill the door to its census line
-  - L1092 an ULP of the whole source is exactly zero final shortage
-  - L1093 an ULP cannot activate the farm's housing-priority guard
-  - L1094 a rounded complete match records no phantom affordability or suitability reason
-  - L1098 a genuine fractional shortage is still explicit, overcrowded past the census line
-  - L1099 ...none of it left with no door
-  - L1100 ...placed past the census line
-  - L1101 ...and billed nothing on its zero budget
-  - L1102 a genuine shortage still activates housing priority
-  - L1105 rounding the counter creates no door or extra guest slot
-  - L1106 ...and who is housed beyond the guest slots is the overcrowded count
-- **L1111 emergency adult groups leave compatible host space for child families**
-  - L1123 fixture: the three-bedroom door's line is eight, the one-bedroom's four
-  - L1137 host allocation preserves all actual family members
-  - L1138 four funded hosts occupy exactly four real doors
-  - L1139 actual single adults really form emergency sharing groups
-  - L1140 compatible family host space is not consumed by adult soft preferences
-  - L1141 the child guest obtains its whole compatible host slot
-  - L1142 all emergency guests fit the actual two-household door limit
-  - L1143 and every door within its census line
-  - L1144 emergency hosts collect only the four funded lease bills
-  - L1214 staged fixture completed real housing before catalogue-wide orders
-  - L1218 catalogue order follows actual availability
-  - L1219 modern form unavailable in 1900
-  - L1227 fixture caused funded residential starts
-  - L1228 fixture has actual household demand
-  - L1229 fixture has actual occupied rental homes
-  - L1231 funded form completes through actual builder work
-  - L1234 native fixed-floor twin funds an actual bank branch
-  - L1241 the paid native-twin branch charges its model account fee
-  - L1245 native twin has positive disposable income and an actual non-rent fixed-bill floor
-  - L1249 native reload preserves asks, assignments, actual trades and staleness
-  - L1251 next native month preserves the class market and housing budgets after positive fixed bills
-  - L1254 larger population adds no permanent household cells
-  - L1255 larger city's class count stays bounded
-  - L1256 larger city's assignments stay bounded by H times T
-- **L1263 prior guests retain only currently funded host capacity**
-  - L1269 fixture has a genuine already funded guest
-  - L1276 the existing guest keeps its zero-bill funded arrangement
-  - L1279 a rich new guest boards beside that incumbent, never doorless (call A over R1g)
-  - L1280 ...billed nothing, as a boarder
-  - L1281 ...and counted a boarder
-  - L1284 ...four persons in the door, within its census line: boarding, not overcrowding (REV-RES3b P1-4)
-  - L1285 ...counted within the line, still wanting a home of its own
-  - L1286 incumbency creates no additional door
-  - L1287 retained rent follows the current class quote once
-  - L1288 the retained guest owes no invented rent
-  - L1289 all retained arrangements respect two households per door (the boarder past them counted above)
-  - L1292 a prior zero charge cannot create an unfunded empty-door right
-  - L1293 without a funded host no rent is invented
-  - L1294 without a funded host no door is occupied
-- **L1315 a boarder owes its hosts board at the clearing, no landlord billed, and the census line says if it is overcrowded**
-  - L1319 fixture: two household cells with households (
-  - L1325 fixture: the one door stands
-  - L1336 fixture: the host family of
-  - L1343 a boarder of one boards with the host,
-  - L1344 ...owing board, half the door's ask (
-  - L1345 ...owed at the clearing
-  - L1348 ...and moves no money at the clearing: billed with the rents, at the next month's settlement
-  - L1350 ...billed to no landlord
-  - L1352 ...within the census line: boarding, not overcrowding
-  - L1353 ...counted within the line
-  - L1355 ...past the census line, more than two persons a room: overcrowded
-  - L1356 ...and not counted within it
-- **L1401 the board goes the rents' way through the game's months: billed in the boarders' rent lines, credited to their hosts in full, through a save**
-  - L1406 fixture: a month on the one House boards its payers with the family housed in it, owing board (
-  - L1417 fixture: the census moves households out of the boarders' cells before the settlement: a partner's death from
-  - L1422 a save and load brings the owed board back, cell by cell
-  - L1427 fixture: a working boarder's cell (
-  - L1432 the next month's settlement bills each boarder's cell its whole board in its rent line, cell by cell
-  - L1433 ...credits it in full to their hosts
-  - L1434 ...none of it past a departed boarder or owed a lost host
-  - L1438 fixture: host cells credited (
-  - L1439 ...each host's month's income a household up by its board a household, every cent, beside the twin without it
-  - L1443 ...and the boarders fund it as a rent is funded: no boarder's cell leaves a cent more of its month's bills unfunded than the twin without it
-  - L1444 ...the hosts' board income funding their own: the month's bills unfunded no more than the twin's (
-  - L1446 ...the month's own audits exact, the pools' and the households', in the original and both twins
-  - L1447 the loaded twin's settlement is the original's, billed cell by cell
-  - L1448 ...and credited
-  - L1450 a boarder with wages and no savings is billed its whole board (
-  - L1452 ...and pays it out of the month's wages: its income clears its rent line, the board in it, and none of it is unfunded (
-  - L1456 fixture: households die and retire before the settlement (
-  - L1458 a boarder whose partner dies or who retires before the settlement carries its savings and none of its board: every flow's savings the twin's without it
-  - L1459 ...the widowed household's new cell billed its own board and none of
-  - L1460 ...the cell it left billed its whole board on the households it keeps
-  - L1461 ...and the retiring's,
-  - L1467 fixture: the month saved billed board (
-  - L1468 a save and load re-plans on the settled board: every household's income, rent line and plan the live city's, cell by cell
-  - L1478 fixture: a boarder whose next housing budget main's arithmetic holds down (
-  - L1480 the next clearing's budget takes the board back with the rent, up by no more than the board (
-  - L1485 fixture: the one House of a town stands vacant to that boarder
-  - L1491 at the door's ask (
-  - L1492 ...the board added back buys it
-- **L1502 a currency reform scales the board owed, billed and credited, and the loaded city's next month bills the reformed board**
-  - L1507 fixture: board owed before the reform (
-  - L1510 fixture: a reform of 1,000 to 1
-  - L1511 the reform scales the board owed
-  - L1512 ...as it scales the households' savings
-  - L1514 a save and load after the reform brings back the reformed board owed, cell by cell
-  - L1518 the loaded city's next month bills its boarders the reformed board in full, cell by cell
-  - L1520 fixture: the unreformed twin's month bills board too (
-  - L1521 ...a thousandth of the unreformed twin's, cell by cell
-  - L1522 ...credited to its hosts in full
-  - L1523 ...its month's own audits exact, the pools' and the households'
-  - L1526 fixture: a second reform of 1,000 to 1, with board billed and credited (
-  - L1527 the reform scales the board billed
-  - L1528 ...and credited
-  - L1530 ...and a save and load brings them back, cell by cell
-- **L1540 the trim holds the doors to the homes standing and cannot throw (REV-RES3b P1-3)**
-  - L1544 fixture: the doors summed in the market's order pass the stock by an ulp (
-  - L1549 an ulp past the stock is trimmed, not thrown: the doors held to the homes standing
-  - L1550 ...every household kept
-  - L1551 ...the cut lodged on its door, sponsored
-  - L1552 ...within the packing resolution: nothing past the stock to report
-  - L1555 a pass a door past the stock is held to it all the same, never thrown
-  - L1556 ...every household kept, the one cut lodged
-  - L1557 ...its bill trimmed with its doors
-  - L1558 ...and reported past the stock for LongPlaytest's finding
-- **L1561 RES3 staged housing stocks follow the same funded census**
-  - L1575 a newly unemployed household carries actual source cash
-  - L1576 its existing card balance follows it
-  - L1577 HC1 current borrower share follows
-  - L1578 HC1 late balance follows
-  - L1579 HC1 late borrower share follows
-  - L1580 HC1 shut-out share follows
-  - L1581 security units follow the same stock route
-  - L1582 security basis follows the same stock route
-  - L1583 tagged security units follow
-  - L1584 tagged security claim follows
-  - L1585 student principal follows
-  - L1586 paper follows
-  - L1586 foreign cash follows
-  - L1587 individual bond face follows
-  - L1588 projection leaves every saved live field unchanged
-  - L1589 projection leaves all live bond holdings unchanged
-  - L1591 real inherited cash can fund a finite housing buffer
-  - L1592 quoting also leaves every saved live field unchanged
-  - L1594 equal new cells share cash pro rata
-  - L1595 extra people bring no invented opening cash
-  - L1596 extra people bring no invented card balance
-  - L1598 a different city's complete stock state restores into the warmed ledger
-  - L1600 a warmed quote cannot retain the old city's cash
-  - L1602 an invalid restore is refused
-  - L1603 a refused restore preserves the live ledger
-  - L1604 a refused restore cannot revive stale quoted resources
-  - L1608 no source stocks or received income gives no funded bid
-  - L1611 empty unfunded doors create no tenancy
-  - L1612 the no-funding household stays explicitly unplaced
-- **L1625 housing quotes keep opening paid income and recurring fee source weights**
-  - L1652 a billed fee without source heads still reserves the existing fresh split
-  - L1655 detached stocks preserve the live fixed-bill floor and its live rent denominator
-  - L1656 quoting changes no live disposable income
-  - L1657 quoting changes no live income after fixed bills
-- **L1660 carried student principal reserves current contractual service**
-  - L1674 the new working cell really carries principal from the old unemployed source
-  - L1677 a quote reserves the carried loan's contractual term and current-rate interest
-  - L1679 the quote's reservation agrees with the actual model strike
-  - L1682 a current rate change is reserved without waiting for settled flow fields
-  - L1683 student service quotes and a detached comparison strike change no live saved field
-  - L1685 a working cell carrying no student principal reserves no student service
-  - L1687 unemployed principal remains in contractual forbearance
-  - L1691 an enrolled student's existing principal is not serviced during study
-- **L1695 rent commitment uses surviving recipients; live fixed-bill floor stays separate**
-  - L1703 the unchanged live non-rent fixed floor leaves seven resources
-  - L1708 actual retention scales ten old households to the two current recipients
-  - L1709 the surviving actual rent bill is four, not the stale twenty
-  - L1711 actual current rent commitment is two per household
-  - L1713 contraction protects only the surviving actual commitment from saving
-  - L1715 expansion spreads the original bill over twenty recipients
-  - L1716 both quotes preserve all live saved stocks and flows
-  - L1717 both quotes preserve live household recipients
-  - L1718 both quotes preserve live disposable
-  - L1719 both quotes preserve live fixed-bill balance
-  - L1722 no live source recipients inherit stale bill protection
-- **L1727 current paid occupancy and funded independent-door pressure both survive forecasting**
-  - L1738 fixture one actual recipe door at budget
-  - L1739 fixture actual RE inventory stock at budget
-  - L1740 fixture has no endogenous source households at budget
-  - L1749 actual paid halves retain both old households at budget
-  - L1756 actual newcomer pays for a door only where one is genuinely vacant at budget
-  - L1757 ...and otherwise boards with the housed, never doorless, at budget
-  - L1758 actual occupied footprint uses current paid doors at budget
-  - L1759 actual newcomer leaves no household with no door at budget
-  - L1760 ...who found no door standing counted a boarder at budget
-  - L1761 actual total household source closes at budget
-  - L1762 actual rent follows occupied asks at budget
-  - L1763 only affordable paid crowding is completed after movers, a boarder crowded beside it
-  - L1764 paid incumbent bills follow the completed physical footprint
-  - L1765 fixture retains ask twenty at budget
-  - L1769 forecast preserves funded newcomer and independent-door backlog at budget
-  - L1770 forecast new projects collect only supported full-door income at budget
-  - L1771 forecast moves no actual housing state at budget
-- **L1776 unfinished committed homes and incompatible spare stock**
-  - L1784 committed fixture has one finished family door
-  - L1785 committed fixture excludes endogenous arrivals
-  - L1787 supported stack input is still actually under construction
-  - L1788 unfinished registry contains the one committed door
-  - L1790 spare studio is known and every dwelling excludes children
-  - L1791 incompatible spare is actual finished RE stock
-  - L1801 committed forecast keeps both paid actual families
-  - L1802 neither pending nor incompatible stock creates current occupied doors
-  - L1803 neither pending nor incompatible stock creates current rent
-  - L1804 both actual families remain sheltered
-  - L1807 only suitable affordable committed doors cover independent pressure, pipeline=
-  - L1808 covered pipeline cannot promise a duplicate new funded order, pipeline=
-  - L1809 child families promise no studio project income
-  - L1809 child families require no incompatible studio project
-  - L1810 forecast leaves actual housing and construction inventory unchanged
-  - L1811 forecast never advances the committed work
-- **L1838 late paid footprint completion preserves movers, host funding and equivalent shares**
-  - L1843 equivalent incumbent receives pro-rata physical completion
-  - L1843 equivalent incumbent pays the identical physical delta
-  - L1843 equivalent household source unchanged
-  - L1844 rationed completion occupies all three current doors
-  - L1844 rationed completion leaves one crowded equivalent
-  - L1846 equivalent completion does not confer input-order priority
-  - L1849 full-funded host keeps its one bill rather than paying twice
-  - L1849 hosted zero-bill guest stays free
-  - L1850 full-funded host and guest retain one actual door
-  - L1850 full-funded hosted provenance unchanged
-  - L1850 full-funded guest is not evicted
-  - L1854 mixed host completes only its funded deficit
-  - L1855 mixed host bill funds exactly two households
-  - L1855 mixed paid household count unchanged
-  - L1856 mixed hosted guest physical share unchanged
-  - L1856 mixed guest bill stays zero
-  - L1857 mixed hosted counter unchanged
-  - L1857 mixed paid crowding becomes only the hosted guest
-  - L1857 mixed footprint never expands past funding
-  - L1863 native normal control proves four households can be housed
-  - L1863 native normal control has no unplaced free guests
-  - L1865 late completion does not strand guests feasible in the normal control
-  - L1866 new host placement preserves exact payer households and bill
-  - L1867 new zero-budget guests are assigned exactly once
-  - L1868 newly funded host provenance counts the two new guests
-  - L1868 newly funded host crowding counts only the two guests
-  - L1872 old/new guest follow-up preserves exact payer households and bill
-  - L1873 already hosted zero guest is not assigned a second time
-  - L1874 new zero guests receive exactly the remaining source quantity
-  - L1875 old and new zero guests preserve all six household units
-  - L1876 old/new zero guests leave no feasible source unplaced
-  - L1876 old/new zero guests use three funded physical doors
-  - L1876 old/new zero guest total bills stay three asks
-  - L1877 hosted provenance contains one old plus two new guests
-  - L1877 crowding provenance contains only those three guests
-- **L1911 financial claims and physical guest donations do not create a second funded bid**
-  - L1922 paid pair keeps its two funded normal bids
-  - L1923 paid pair can fund another full door
-  - L1926 cheap alternative has no finished current stock
-  - L1927 cheap alternative is quoted at ten
-  - L1930 new alternative income fits resources remaining after retained claims
-  - L1931 implied remaining incumbents can still pay the retained bill
-  - L1932 alternative quote preserves actual leases and stock
-- **L1936 actual sponsored groups survive coalescence with newly funded sharing groups**
-  - L1955 coalesced
-  - L1956 coalesced
-  - L1957 coalesced
-  - L1958 coalesced
-  - L1959 coalesced
-  - L1960 coalesced
-  - L1961 coalesced
-- **L1965 forecast current contracts and prospective worker cohorts close separate sources**
-  - L1981 press
-  - L1982 press
-  - L1983 press
-  - L1984 press
-  - L1985 press
-  - L1986 press
-  - L1987 press
+  - L155 unbuilt
+  - L157 unbuilt
+  - L160 unbuilt supply quotes earn no actual rent
+  - L166 a profitable compact alternative uses the available plot
+  - L168 the fixture selects the six-door terrace
+  - L169 the order covers the actual typed backlog rather than one project's income
+  - L171 the typed backlog needs the smallest whole recipe covering eighty households
+  - L172 the smaller head-based gap does not inflate the typed order
+  - L175 a child family is not offered an unsuitable compact fallback
+  - L178 an unfunded backlog does not promise a profitable project
+- **L181 actual project choice ranks net operating income before financing**
+  - L191 the choice fixture starts with no endowed material stock
+  - L195 both physical alternatives are actually known
+  - L196 only the two house forms fit the available land
+  - L198 both alternatives have a real positive invoice
+  - L199 compact planner cost is the actual door invoice
+  - L200 House planner cost is the actual door invoice
+  - L217 fixture: a tariff binds the compact's cost and margin while the House keeps its gross reference
+  - L226 compact opening quote is its actual operating floor and build margin
+  - L228 House opening quote keeps the unchanged gross reference
+  - L239 fixture: a tariff parts the gross and net winners inside both build hurdles
+  - L244 the actual match fills the compact alternative
+  - L245 the actual match fills the House alternative
+  - L246 both alternatives clear the unchanged operating hurdle
+  - L247 the compact form wins on gross receipts per actual project dollar
+  - L248 the gross winner has higher operating carry per project dollar
+  - L251 House dominates on actual net operating income per project dollar
+  - L253 the actual planner chooses the net operating winner
+  - L256 choice fixture saves only in scratch slot10
+  - L261 repeat compact quote keeps the actual invoice
+  - L262 repeat forecast keeps actual expected rent
+  - L264 repeat plan preserves the chosen project and quantity
+  - L266 quotes and plans spend no cash or raise capital in any pool
+  - L267 quotes and plans change no lease or saved market field
+  - L268 quotes and plans change no owned or funded physical stock
+  - L269 repeated quote fixture saves only in scratch slot10
+  - L275 both native writes contain root savedAt write metadata
+  - L278 quotes and plans preserve complete native saved text with only root savedAt normalized
+  - L281 with no power bill the gross winner is also the net winner
+  - L283 the actual planner retains a gross winner that also wins on net
+  - L286 one actual alternative earns exactly zero net operating income
+  - L287 the unchanged hurdle rejects zero net operating income
+  - L289 actual utility bills cause negative net income for both
+  - L290 the unchanged hurdle rejects negative net operating income
+  - L292 the unchanged land gate rejects every otherwise profitable project
+  - L295 an unfunded actual match promises no compact rent
+  - L296 an unfunded actual match promises no House rent
+  - L297 the unchanged funded-demand gate rejects zero receipts
+- **L300 class-local debt carry, actual trades and zero-demand glut**
+  - L304 zero demand in standing stock has zero target despite debt
+  - L305 zero-demand glut walks down at the existing lease speed
+  - L306 a glut class's debt does not change another class's ask
+  - L307 the tight class covers only its own carry
+  - L313 one ULP of fully placed stock is not an economic glut
+  - L319 a genuine fractional vacancy still waives the carry lift
+  - L325 an unbuilt class has an opening quote, without a fictitious scarce market
+  - L327 repricing itself records no actual rent trade
+  - L328 repricing preserves last observed class trade
+  - L329 actual occupied proceeds remain the accepted lease bill
+  - L331 vacant class records no rent receipt
+  - L332 vacant class's last trade is retained
+  - L333 vacant class trade becomes stale
+  - L334 actual class quantity counts occupied homes only
+  - L335 actual class price is actual value over quantity
+  - L338 corrupt class prices are refused atomically
+  - L341 saved demand below actual occupied quantity is refused atomically
+  - L342 a monetary reform scales actual receipts
+  - L343 a monetary reform scales saved household budgets
+  - L344 a monetary reform scales committed pipeline asks
+  - L345 a monetary reform scales committed pipeline recurring costs
+- **L348 unbuilt gross rent covers actual costs without adding them to gross yield**
+  - L361 fixture has an available unbuilt quote
+  - L362 actual property-tax input causes costs and their build margin
+  - L363 unbuilt carry comes from the actual operating-cost getter
+  - L364 opening quote uses
+  - L367 later unbuilt target uses
+  - L368 an already correct unbuilt quote stays at its target
+  - L369 unbuilt vacancy earns no rent
+  - L371 unbuilt quote records no actual rental trade
+  - L373 reading the unbuilt quote changes no saved market field
+  - L378 the existing lender still refuses an unviable vacant project
+- **L384 actual fractional households receive income and pay their supplied bills**
+  - L411 actual fractional count is retained:
+  - L412 no allocated income is left unsettled:
+  - L413 no supplied fee, shopping or rent is left unsettled:
+  - L414 the funded fixture invents no cash for unpaid bills:
+  - L416 actual household rent equals its landlord recipient:
+  - L420 sender and all actual recipients conserve cash:
+  - L421 card principal and fee claims conserve:
+  - L422 student loan claims conserve:
+  - L423 secured tax claims are not cleared or transferred:
+  - L424 the existing share holdings are conserved:
+  - L426 fractional recipient receives its own earning-weighted income:
+  - L427 fractional recipient pays its actual account bill:
+  - L428 fractional recipient buys actual supplied groceries:
+  - L429 fractional recipient services its own card and student loan:
+  - L430 fractional card claim follows only its own settled flows:
+  - L431 fractional cash follows only its own bills:
+  - L435 exact zero receives no income, groceries, account bill or stock
+  - L437 the cell save restores its existing schema
+  - L441 load/restrike spends no cash and preserves fractional ownership:
+  - L442 live restrike spends no cash:
+  - L443 load preserves the actual card claims:
+  - L444 load preserves the student claims:
+  - L445 load preserves the secured tax claims:
+  - L446 load reproduces the positive fractional spending plan:
+  - L447 load retains the fractional recipient own cash:
+  - L452 the booked deposit-interest debit reaches actual account holders:
+  - L453 credited deposit-income flows reconcile the actual source debit:
+  - L455 a positive fractional deposit receives its own interest:
+  - L456 existing deposit balances receive the same actual return:
+  - L458 the fractional owner retains its interest payment:
+  - L460 exact zero receives no deposit interest
+- **L465 positive fractional owners receive existing paper and bond claims**
+  - L477 paper coupon debit reaches all actual owners:
+  - L478 paper coupon preserves its source face:
+  - L480 the fractional paper owner receives its coupon:
+  - L481 fractional and whole paper claims receive the same coupon per face:
+  - L485 paper principal debit reaches every actual owner:
+  - L486 paper principal reduces exactly the redeemed face:
+  - L487 fractional principal is actually redeemed:
+  - L490 paper buyback pays its actual source cash:
+  - L491 paper buyback reduces its actual source face:
+  - L492 fractional buyback reduces its own paper:
+  - L495 record-date bond coupons reach their actual owners:
+  - L496 bond coupon source debit equals aggregate account credit:
+  - L497 the fractional owner's own recorded coupon stays with it:
+  - L499 paper and bond owner cell save restores
+  - L502 claim reload/replan conserves every owner's cash:
+  - L503 claim reload retains the actual paper face:
+  - L504 claim reload retains the actual bond face:
+  - L505 claim payments preserve existing security basis:
+  - L506 claim reload preserves existing security basis:
+  - L507 claim reload reproduces the same spending plan:
+  - L509 maturing bond principal pays all actual face:
+  - L510 maturing bond source debit reaches accounts:
+  - L511 maturity extinguishes exactly that bond claim:
+  - L512 exact zero has no paper, bond or payment
+  - L514 a genuine orphan coupon retains the existing eligible-recipient fallback:
+  - L515 the genuine orphan fallback conserves its actual source debit:
+  - L518 no eligible recipient creates no orphan-coupon cash
+  - L519 no eligible recipient leaves aggregate cash unchanged
+- **L524 positive fractional owners receive their dividend and lending fee at home**
+  - L535 the dividend paid at home is every actual owner's, none left for Equity to book abroad:
+  - L536 the dividend conserves: the owners' cash and the tax on it are what was paid:
+  - L538 the fractional owner receives its own dividend:
+  - L539 fractional and whole owners receive the same dividend per share:
+  - L544 the lending fee reaches every actual lender at home, all of the cells' share:
+  - L545 the lending fee conserves: the lenders' cash and any claim it settles are what was paid:
+  - L547 the fractional lender receives its own fee:
+  - L548 exact zero holds nothing and is paid nothing
+- **L552 a founding worker's current wage funds the first actual home**
+  - L557 founding month
+  - L558 founding rent receipts are actual accepted bills
+  - L560 the founding premise really admits people and lets occupied homes
+- **L563 fully placed fractional demand creates no phantom blueprint scarcity**
+  - L569 fractional sources all find a real affordable door
+  - L570 no unbuilt class receives floating-point leftover demand
+  - L573 an unbuilt class keeps its gross quote or actual cost floor
+- **L577 affordable singles before emergency sharing; one quote and conserved existing cells**
+  - L588 fixture has an actual existing single-adult cell
+  - L605 sharing preserves the actual family members
+  - L606 all suitable affordable singles placed first
+  - L606 affordable singles are not forced to share
+  - L610 a five-to-one housing move preserves HC1's
+  - L611 five budgets fund a real remaining home
+  - L612 only actually placed sharing groups change the census
+  - L613 the actual sharing rent is one bill per occupied door
+  - L614 emergency sharing retains explicit affordability or hosted-guest reasons
+  - L616 saved sharing transfers and budgets round-trip exactly
+- **L621 actual doubled doors and divided rent, including a vacant affordable pair**
+  - L634 full rent is unaffordable, two actual households fund one door
+  - L635 doubled households occupy half as many real doors
+  - L636 each doubled door earns one rent, not two
+  - L638 fixture: two of these households fit one door within its census line
+  - L640 the asked rent a mover weighs is a half share's, half the door's ask
+  - L641 a half-bill budget creates no unfunded full-rent pressure in that class
+  - L643 actual doubled placements leave no fictional unplaced residual
+  - L645 the existing crowding reader sees actual guest equivalents
+  - L646 the existing unplaced reader sees the actual allocation
+  - L648 a multi-structure retirement cannot cut into typed occupied doors
+  - L650 doubled door and household quantities round-trip
+- **L653 emergency shelter retains funded demand for a door of one's own**
+  - L666 two funded households find emergency shelter in one actual home
+  - L667 emergency shelter consumes one physical door
+  - L668 each sheltered household counts once in class demand for its own door
+  - L669 shelter does not erase scarcity in the occupied class
+  - L672 additional demand creates no additional rent receipt
+  - L673 the one actual door earns at most its one ask
+  - L683 student housing counts only the existing open treasury facility
+  - L685 the student's finite planning allowance follows a currency reform
+  - L686 quoting a funded student budget itself borrows nothing
+- **L689 scarce free host space goes to households that cannot fund a vacant share**
+  - L698 fixture: a host and one guest fill the door to its census line
+  - L703 all three households have feasible emergency shelter
+  - L704 the poor household uses the already funded host
+  - L705 the other guest funds its actual vacant half door
+  - L706 the original host still funds its whole actual bill
+  - L707 one hosted guest is counted explicitly
+  - L708 occupied shares earn only their actual rent
+  - L709 actual occupied door equivalents are bounded
+  - L710 no temporary matching node reaches a saved lease
+  - L716 without a funded vacant share no household is left with no door
+  - L717 ...the one the census line has no room for is counted overcrowded
+  - L718 ...placed past the census line
+  - L719 ...and the zero-budget household is billed nothing
+  - L720 unfunded vacancy creates no extra receipts
+  - L721 unfunded vacancy creates no extra occupied home
+  - L731 a zero-resource emergency guest has an actual funded host
+  - L732 a hosted guest creates no extra occupied door
+  - L733 a hosted guest creates no extra landlord proceeds
+  - L734 the host retains its actual funded bill
+  - L735 the guest owes no invented rent or credit
+  - L736 emergency hosting has an explicit reason count
+  - L738 a doubled home offers migration no fictional extra guest slot
+  - L739 reading actual migration room does not quote or clear
+  - L747 an emergency sharing group can join a funded host without a vacant door
+  - L748 hosting a sharing group still earns just the one funded rent
+  - L750 a sharing group consumes the host slot before further guests
+  - L752 ...and whoever boards beyond it keeps the door within its census line (HousingChoice.line)
+  - L754 migration room sees a real completion and first reserves current unplaced demand
+  - L756 a completion projection leaves the one monthly quote untouched
+  - L759 current domestic household formation reserves the last rooms before arrivals
+  - L761 the formation preview leaves actual families and the monthly market unchanged
+  - L765 real additional doors still admit arrivals after the formation reserve
+  - L766 arrivals who start work next press cannot use the working family's density
+  - L780 retirement fixture starts with two actually placed families
+  - L782 retirement removes the actual occupied form
+  - L784 migration room reserves doors for families displaced by retirement
+  - L786 the retirement room read does not strike a second quote or clearing
+  - L805 door-census fixture pays for active construction jobs
+  - L807 door-census fixture builds actual compact homes
+  - L815 door-census control preserves the exact family matrix
+  - L818 fixture has more family seekers than twice its family doors
+  - L820 family-door scarcity actually raises the migration floor
+  - L821 door-census fixture funds actual replacement homes before the next press
+  - L823 scarce-door fixture saves natively
+  - L830 running load starts with a different actual family-door census
+  - L835 fresh native load rebuilds the scarce family-door floor
+  - L836 running native load replaces the previous city's door census
+  - L838 fresh and running reloads preserve the crowding-floor reader
+  - L846 completed funded homes cause actual positive first-month arrivals
+  - L847 the migration crowding ramp is active before the physical-room cap
+  - L850 first native month after both loads preserves actual arrivals
+  - L852 first native month after both loads preserves the migration crowding factor
+  - L854 scarce-door native continuations keep the actual class market
+- **L860 caused positive closed-home debt, native save and continuation**
+  - L871 closed-debt fixture builds its known standing family stock
+  - L872 closed-debt fixture builds its known standing compact stock
+  - L873 closed-debt fixture funds an actual Bank branch
+  - L874 closed-debt fixture funds actual crews
+  - L903 opening native census preserves the age/stage pyramid and family shape/tier matrix
+  - L906 opening native census preserves every existing financial position
+  - L911 opening wealth has actual positive households and population
+  - L916 opening native House invoice is a positive finite wealth floor
+  - L931 every positive opening cell and household receives the declared wealth floor
+  - L933 opening wealth preserves all non-savings financial positions
+  - L934 opening weighted savings increase equals declared Bank cash backing
+  - L935 opening Bank receives exactly the declared weighted cash backing
+  - L939 opening native Bank deposit book equals actual weighted savings
+  - L940 opening native Bank book refresh transfers no cash
+  - L944 closed-debt fixture starts without stranded debt
+  - L946 closed-debt fixture has no earlier family sites
+  - L964 closed-debt actual quote requires a mortgage with sufficient native down payment
+  - L975 closed-debt fixture funds the actual residential order
+  - L976 closed-debt fixture created actual Bank mortgage principal
+  - L977 closed-debt order is on the actual paid work queue
+  - L978 closed-debt order wrote one actual mortgage
+  - L981 new actual mortgage principal is on the native lending flow
+  - L982 new actual mortgage fee is on the native fee flow
+  - L983 new actual mortgage premium is on the native premium flow
+  - L986 closed-debt paid order executed in exactly one native settlement window
+  - L989 the real Bank holds the borrower's funded claim
+  - L993 normal retirement eligibility permits this vacant form
+  - L994 every class's actual vacant RE titles permit the whole closure
+  - L1001 the caused vacancy really closes all requested structures
+  - L1003 physical closure preserves every actual loan claim
+  - L1004 physical closure creates or loses no money
+  - L1007 the normal capacity writer observes a real owned-capacity reduction
+  - L1008 the actual capacity writer CAUSED a positive stranded share
+  - L1009 positive closed-home share still carries actual Bank debt
+  - L1014 positive closed-home debt saves through the actual native writer
+  - L1021 native reload preserves the exact held positive stranded share
+  - L1022 native reload preserves the exact capacity writer's base
+  - L1023 native reload preserves the exact live borrower principal
+  - L1024 native reload preserves every actual loan claim
+  - L1025 native reload preserves the actual Bank's held claim
+  - L1026 native reload preserves all physical owner/title cohorts
+  - L1028 next native twins keep the exact positive debt share
+  - L1029 next native twins keep the exact capacity base
+  - L1030 next native twins keep all actual borrower claims
+  - L1031 next native twins keep the actual Bank claim
+  - L1032 next native twins keep every physical owner/title cohort
+- **L1036 the real saving return reaches funded demand at the ask**
+  - L1047 saving scales only the bid above the committed rent
+  - L1048 a higher saving return reduces the funded bid
+  - L1049 the current funded lease is protected
+  - L1051 a spending stimulus cannot promise more cash than the cell can fund
+  - L1059 the ask admits only the funded bids at budget
+  - L1062 the reduced bid lowers the class price target through demand
+  - L1063 striking bids moves no household savings
+- **L1066 the housing budget reserves HC1's fixed card minimum**
+  - L1077 principal in the contractual card minimum is reserved before rent
+  - L1080 the quoted minimum at the current price matches actual card settlement
+  - L1081 a housing quote does not overwrite the saved settled minimum or interest
+  - L1082 quoting a home moves no card position
+- **L1085 the final shortage uses the existing whole-match packing resolution**
+  - L1089 fixture: a couple and its guest couple fill the door to its census line
+  - L1099 an ULP of the whole source is exactly zero final shortage
+  - L1100 an ULP cannot activate the farm's housing-priority guard
+  - L1101 a rounded complete match records no phantom affordability or suitability reason
+  - L1105 a genuine fractional shortage is still explicit, overcrowded past the census line
+  - L1106 ...none of it left with no door
+  - L1107 ...placed past the census line
+  - L1108 ...and billed nothing on its zero budget
+  - L1109 a genuine shortage still activates housing priority
+  - L1112 rounding the counter creates no door or extra guest slot
+  - L1113 ...and who is housed beyond the guest slots is the overcrowded count
+- **L1118 emergency adult groups leave compatible host space for child families**
+  - L1130 fixture: the three-bedroom door's line is eight, the one-bedroom's four
+  - L1144 host allocation preserves all actual family members
+  - L1145 four funded hosts occupy exactly four real doors
+  - L1146 actual single adults really form emergency sharing groups
+  - L1147 compatible family host space is not consumed by adult soft preferences
+  - L1148 the child guest obtains its whole compatible host slot
+  - L1149 all emergency guests fit the actual two-household door limit
+  - L1150 and every door within its census line
+  - L1151 emergency hosts collect only the four funded lease bills
+  - L1221 staged fixture completed real housing before catalogue-wide orders
+  - L1225 catalogue order follows actual availability
+  - L1226 modern form unavailable in 1900
+  - L1234 fixture caused funded residential starts
+  - L1235 fixture has actual household demand
+  - L1236 fixture has actual occupied rental homes
+  - L1238 funded form completes through actual builder work
+  - L1241 native fixed-floor twin funds an actual bank branch
+  - L1248 the paid native-twin branch charges its model account fee
+  - L1252 native twin has positive disposable income and an actual non-rent fixed-bill floor
+  - L1256 native reload preserves asks, assignments, actual trades and staleness
+  - L1258 next native month preserves the class market and housing budgets after positive fixed bills
+  - L1261 larger population adds no permanent household cells
+  - L1262 larger city's class count stays bounded
+  - L1263 larger city's assignments stay bounded by H times T
+- **L1270 prior guests retain only currently funded host capacity**
+  - L1276 fixture has a genuine already funded guest
+  - L1283 the existing guest keeps its zero-bill funded arrangement
+  - L1286 a rich new guest boards beside that incumbent, never doorless (call A over R1g)
+  - L1287 ...billed nothing, as a boarder
+  - L1288 ...and counted a boarder
+  - L1291 ...four persons in the door, within its census line: boarding, not overcrowding (REV-RES3b P1-4)
+  - L1292 ...counted within the line, still wanting a home of its own
+  - L1293 incumbency creates no additional door
+  - L1294 retained rent follows the current class quote once
+  - L1295 the retained guest owes no invented rent
+  - L1296 all retained arrangements respect two households per door (the boarder past them counted above)
+  - L1299 a prior zero charge cannot create an unfunded empty-door right
+  - L1300 without a funded host no rent is invented
+  - L1301 without a funded host no door is occupied
+- **L1322 a boarder owes its hosts board at the clearing, no landlord billed, and the census line says if it is overcrowded**
+  - L1326 fixture: two household cells with households (
+  - L1332 fixture: the one door stands
+  - L1343 fixture: the host family of
+  - L1350 a boarder of one boards with the host,
+  - L1351 ...owing board, half the door's ask (
+  - L1352 ...owed at the clearing
+  - L1355 ...and moves no money at the clearing: billed with the rents, at the next month's settlement
+  - L1357 ...billed to no landlord
+  - L1359 ...within the census line: boarding, not overcrowding
+  - L1360 ...counted within the line
+  - L1362 ...past the census line, more than two persons a room: overcrowded
+  - L1363 ...and not counted within it
+- **L1408 the board goes the rents' way through the game's months: billed in the boarders' rent lines, credited to their hosts in full, through a save**
+  - L1413 fixture: a month on the one House boards its payers with the family housed in it, owing board (
+  - L1424 fixture: the census moves households out of the boarders' cells before the settlement: a partner's death from
+  - L1429 a save and load brings the owed board back, cell by cell
+  - L1434 fixture: a working boarder's cell (
+  - L1439 the next month's settlement bills each boarder's cell its whole board in its rent line, cell by cell
+  - L1440 ...credits it in full to their hosts
+  - L1441 ...none of it past a departed boarder or owed a lost host
+  - L1445 fixture: host cells credited (
+  - L1446 ...each host's month's income a household up by its board a household, every cent, beside the twin without it
+  - L1450 ...and the boarders fund it as a rent is funded: no boarder's cell leaves a cent more of its month's bills unfunded than the twin without it
+  - L1451 ...the hosts' board income funding their own: the month's bills unfunded no more than the twin's (
+  - L1453 ...the month's own audits exact, the pools' and the households', in the original and both twins
+  - L1454 the loaded twin's settlement is the original's, billed cell by cell
+  - L1455 ...and credited
+  - L1457 a boarder with wages and no savings is billed its whole board (
+  - L1459 ...and pays it out of the month's wages: its income clears its rent line, the board in it, and none of it is unfunded (
+  - L1463 fixture: households die and retire before the settlement (
+  - L1465 a boarder whose partner dies or who retires before the settlement carries its savings and none of its board: every flow's savings the twin's without it
+  - L1466 ...the widowed household's new cell billed its own board and none of
+  - L1467 ...the cell it left billed its whole board on the households it keeps
+  - L1468 ...and the retiring's,
+  - L1474 fixture: the month saved billed board (
+  - L1475 a save and load re-plans on the settled board: every household's income, rent line and plan the live city's, cell by cell
+  - L1485 fixture: a boarder whose next housing budget main's arithmetic holds down (
+  - L1487 the next clearing's budget takes the board back with the rent, up by no more than the board (
+  - L1492 fixture: the one House of a town stands vacant to that boarder
+  - L1498 at the door's ask (
+  - L1499 ...the board added back buys it
+- **L1509 a currency reform scales the board owed, billed and credited, and the loaded city's next month bills the reformed board**
+  - L1514 fixture: board owed before the reform (
+  - L1517 fixture: a reform of 1,000 to 1
+  - L1518 the reform scales the board owed
+  - L1519 ...as it scales the households' savings
+  - L1521 a save and load after the reform brings back the reformed board owed, cell by cell
+  - L1525 the loaded city's next month bills its boarders the reformed board in full, cell by cell
+  - L1527 fixture: the unreformed twin's month bills board too (
+  - L1528 ...a thousandth of the unreformed twin's, cell by cell
+  - L1529 ...credited to its hosts in full
+  - L1530 ...its month's own audits exact, the pools' and the households'
+  - L1533 fixture: a second reform of 1,000 to 1, with board billed and credited (
+  - L1534 the reform scales the board billed
+  - L1535 ...and credited
+  - L1537 ...and a save and load brings them back, cell by cell
+- **L1547 the trim holds the doors to the homes standing and cannot throw (REV-RES3b P1-3)**
+  - L1551 fixture: the doors summed in the market's order pass the stock by an ulp (
+  - L1556 an ulp past the stock is trimmed, not thrown: the doors held to the homes standing
+  - L1557 ...every household kept
+  - L1558 ...the cut lodged on its door, sponsored
+  - L1559 ...within the packing resolution: nothing past the stock to report
+  - L1562 a pass a door past the stock is held to it all the same, never thrown
+  - L1563 ...every household kept, the one cut lodged
+  - L1564 ...its bill trimmed with its doors
+  - L1565 ...and reported past the stock for LongPlaytest's finding
+- **L1568 RES3 staged housing stocks follow the same funded census**
+  - L1582 a newly unemployed household carries actual source cash
+  - L1583 its existing card balance follows it
+  - L1584 HC1 current borrower share follows
+  - L1585 HC1 late balance follows
+  - L1586 HC1 late borrower share follows
+  - L1587 HC1 shut-out share follows
+  - L1588 security units follow the same stock route
+  - L1589 security basis follows the same stock route
+  - L1590 tagged security units follow
+  - L1591 tagged security claim follows
+  - L1592 student principal follows
+  - L1593 paper follows
+  - L1593 foreign cash follows
+  - L1594 individual bond face follows
+  - L1595 projection leaves every saved live field unchanged
+  - L1596 projection leaves all live bond holdings unchanged
+  - L1598 real inherited cash can fund a finite housing buffer
+  - L1599 quoting also leaves every saved live field unchanged
+  - L1601 equal new cells share cash pro rata
+  - L1602 extra people bring no invented opening cash
+  - L1603 extra people bring no invented card balance
+  - L1605 a different city's complete stock state restores into the warmed ledger
+  - L1607 a warmed quote cannot retain the old city's cash
+  - L1609 an invalid restore is refused
+  - L1610 a refused restore preserves the live ledger
+  - L1611 a refused restore cannot revive stale quoted resources
+  - L1615 no source stocks or received income gives no funded bid
+  - L1618 empty unfunded doors create no tenancy
+  - L1619 the no-funding household stays explicitly unplaced
+- **L1632 housing quotes keep opening paid income and recurring fee source weights**
+  - L1659 a billed fee without source heads still reserves the existing fresh split
+  - L1662 detached stocks preserve the live fixed-bill floor and its live rent denominator
+  - L1663 quoting changes no live disposable income
+  - L1664 quoting changes no live income after fixed bills
+- **L1667 carried student principal reserves current contractual service**
+  - L1681 the new working cell really carries principal from the old unemployed source
+  - L1684 a quote reserves the carried loan's contractual term and current-rate interest
+  - L1686 the quote's reservation agrees with the actual model strike
+  - L1689 a current rate change is reserved without waiting for settled flow fields
+  - L1690 student service quotes and a detached comparison strike change no live saved field
+  - L1692 a working cell carrying no student principal reserves no student service
+  - L1694 unemployed principal remains in contractual forbearance
+  - L1698 an enrolled student's existing principal is not serviced during study
+- **L1702 rent commitment uses surviving recipients; live fixed-bill floor stays separate**
+  - L1710 the unchanged live non-rent fixed floor leaves seven resources
+  - L1715 actual retention scales ten old households to the two current recipients
+  - L1716 the surviving actual rent bill is four, not the stale twenty
+  - L1718 actual current rent commitment is two per household
+  - L1720 contraction protects only the surviving actual commitment from saving
+  - L1722 expansion spreads the original bill over twenty recipients
+  - L1723 both quotes preserve all live saved stocks and flows
+  - L1724 both quotes preserve live household recipients
+  - L1725 both quotes preserve live disposable
+  - L1726 both quotes preserve live fixed-bill balance
+  - L1729 no live source recipients inherit stale bill protection
+- **L1734 current paid occupancy and funded independent-door pressure both survive forecasting**
+  - L1745 fixture one actual recipe door at budget
+  - L1746 fixture actual RE inventory stock at budget
+  - L1747 fixture has no endogenous source households at budget
+  - L1756 actual paid halves retain both old households at budget
+  - L1763 actual newcomer pays for a door only where one is genuinely vacant at budget
+  - L1764 ...and otherwise boards with the housed, never doorless, at budget
+  - L1765 actual occupied footprint uses current paid doors at budget
+  - L1766 actual newcomer leaves no household with no door at budget
+  - L1767 ...who found no door standing counted a boarder at budget
+  - L1768 actual total household source closes at budget
+  - L1769 actual rent follows occupied asks at budget
+  - L1770 only affordable paid crowding is completed after movers, a boarder crowded beside it
+  - L1771 paid incumbent bills follow the completed physical footprint
+  - L1772 fixture retains ask twenty at budget
+  - L1776 forecast preserves funded newcomer and independent-door backlog at budget
+  - L1777 forecast new projects collect only supported full-door income at budget
+  - L1778 forecast moves no actual housing state at budget
+- **L1783 unfinished committed homes and incompatible spare stock**
+  - L1791 committed fixture has one finished family door
+  - L1792 committed fixture excludes endogenous arrivals
+  - L1794 supported stack input is still actually under construction
+  - L1795 unfinished registry contains the one committed door
+  - L1797 spare studio is known and every dwelling excludes children
+  - L1798 incompatible spare is actual finished RE stock
+  - L1808 committed forecast keeps both paid actual families
+  - L1809 neither pending nor incompatible stock creates current occupied doors
+  - L1810 neither pending nor incompatible stock creates current rent
+  - L1811 both actual families remain sheltered
+  - L1814 only suitable affordable committed doors cover independent pressure, pipeline=
+  - L1815 covered pipeline cannot promise a duplicate new funded order, pipeline=
+  - L1816 child families promise no studio project income
+  - L1816 child families require no incompatible studio project
+  - L1817 forecast leaves actual housing and construction inventory unchanged
+  - L1818 forecast never advances the committed work
+- **L1845 late paid footprint completion preserves movers, host funding and equivalent shares**
+  - L1850 equivalent incumbent receives pro-rata physical completion
+  - L1850 equivalent incumbent pays the identical physical delta
+  - L1850 equivalent household source unchanged
+  - L1851 rationed completion occupies all three current doors
+  - L1851 rationed completion leaves one crowded equivalent
+  - L1853 equivalent completion does not confer input-order priority
+  - L1856 full-funded host keeps its one bill rather than paying twice
+  - L1856 hosted zero-bill guest stays free
+  - L1857 full-funded host and guest retain one actual door
+  - L1857 full-funded hosted provenance unchanged
+  - L1857 full-funded guest is not evicted
+  - L1861 mixed host completes only its funded deficit
+  - L1862 mixed host bill funds exactly two households
+  - L1862 mixed paid household count unchanged
+  - L1863 mixed hosted guest physical share unchanged
+  - L1863 mixed guest bill stays zero
+  - L1864 mixed hosted counter unchanged
+  - L1864 mixed paid crowding becomes only the hosted guest
+  - L1864 mixed footprint never expands past funding
+  - L1870 native normal control proves four households can be housed
+  - L1870 native normal control has no unplaced free guests
+  - L1872 late completion does not strand guests feasible in the normal control
+  - L1873 new host placement preserves exact payer households and bill
+  - L1874 new zero-budget guests are assigned exactly once
+  - L1875 newly funded host provenance counts the two new guests
+  - L1875 newly funded host crowding counts only the two guests
+  - L1879 old/new guest follow-up preserves exact payer households and bill
+  - L1880 already hosted zero guest is not assigned a second time
+  - L1881 new zero guests receive exactly the remaining source quantity
+  - L1882 old and new zero guests preserve all six household units
+  - L1883 old/new zero guests leave no feasible source unplaced
+  - L1883 old/new zero guests use three funded physical doors
+  - L1883 old/new zero guest total bills stay three asks
+  - L1884 hosted provenance contains one old plus two new guests
+  - L1884 crowding provenance contains only those three guests
+- **L1918 financial claims and physical guest donations do not create a second funded bid**
+  - L1929 paid pair keeps its two funded normal bids
+  - L1930 paid pair can fund another full door
+  - L1933 cheap alternative has no finished current stock
+  - L1934 cheap alternative is quoted at ten
+  - L1937 new alternative income fits resources remaining after retained claims
+  - L1938 implied remaining incumbents can still pay the retained bill
+  - L1939 alternative quote preserves actual leases and stock
+- **L1943 actual sponsored groups survive coalescence with newly funded sharing groups**
+  - L1962 coalesced
+  - L1963 coalesced
+  - L1964 coalesced
+  - L1965 coalesced
+  - L1966 coalesced
+  - L1967 coalesced
+  - L1968 coalesced
+- **L1972 forecast current contracts and prospective worker cohorts close separate sources**
   - L1988 press
   - L1989 press
+  - L1990 press
+  - L1991 press
   - L1992 press
   - L1993 press
   - L1994 press
-  - L1998 no funded future job cohort requests another free candidate
-  - L2000 prospective worker cause is actual jobs under construction
-  - L2001 actual future jobs create a positive separately projected worker cohort
-  - L2002 projected arriving workers do not inflate the current household source
-  - L2005 incoming projection is repeatable without consuming current contracts
-- **L2008 late normal vacancies receive only privately funded paid-half excess**
-  - L2020 cross excess keeps the old funded footprint exact
-  - L2020 cross excess keeps the old bill exact
-  - L2021 cross excess moves exactly the eligible source household
-  - L2022 cross excess updates the remaining full/half modes
-  - L2023 normal newcomer has priority over excess upgrades
-  - L2024 cross excess uses the actual alternative only when funded
-  - L2025 cross excess preserves source households
-  - L2026 cross excess cannot consume unavailable native stock
-- **L2030 all three coalesced contract modes survive native fresh and running loads**
-  - L2039 nonzero full/half/sponsored contract round-trips exactly
-  - L2040 denomination preserves every contract quantity
-  - L2040 denomination scales only the actual bill
-  - L2043 load rejects funded components inconsistent with actual occupied stock
-  - L2046 load rejects lost sponsored provenance
-  - L2047 all-mode fixture saves natively in scratch slot10
-  - L2055 native load preserves coalesced contract bytes
-  - L2058 next clearing cannot retain an unaffordable full-price component
-  - L2059 without a funded host every actual assignment is now a paid half
-  - L2060 previous sponsorship has priority only in actually funded host room
-  - L2061 next clearing keeps the three actual households
-- **L2075 small scratch-city integrated profile**
+  - L1995 press
+  - L1996 press
+  - L1999 press
+  - L2000 press
+  - L2001 press
+  - L2005 no funded future job cohort requests another free candidate
+  - L2007 prospective worker cause is actual jobs under construction
+  - L2008 actual future jobs create a positive separately projected worker cohort
+  - L2009 projected arriving workers do not inflate the current household source
+  - L2012 incoming projection is repeatable without consuming current contracts
+- **L2015 late normal vacancies receive only privately funded paid-half excess**
+  - L2027 cross excess keeps the old funded footprint exact
+  - L2027 cross excess keeps the old bill exact
+  - L2028 cross excess moves exactly the eligible source household
+  - L2029 cross excess updates the remaining full/half modes
+  - L2030 normal newcomer has priority over excess upgrades
+  - L2031 cross excess uses the actual alternative only when funded
+  - L2032 cross excess preserves source households
+  - L2033 cross excess cannot consume unavailable native stock
+- **L2037 all three coalesced contract modes survive native fresh and running loads**
+  - L2046 nonzero full/half/sponsored contract round-trips exactly
+  - L2047 denomination preserves every contract quantity
+  - L2047 denomination scales only the actual bill
+  - L2050 load rejects funded components inconsistent with actual occupied stock
+  - L2053 load rejects lost sponsored provenance
+  - L2054 all-mode fixture saves natively in scratch slot10
+  - L2062 native load preserves coalesced contract bytes
+  - L2065 next clearing cannot retain an unaffordable full-price component
+  - L2066 without a funded host every actual assignment is now a paid half
+  - L2067 previous sponsorship has priority only in actually funded host room
+  - L2068 next clearing keeps the three actual households
+- **L2082 small scratch-city integrated profile**
 
 ## HungerCheck.java - 94 labelled assertions
 
@@ -27924,6 +27926,223 @@ _(no printed sections or labelled assertions found)_
   - L362 its jlink line is the pins' runtime.jlink, which the README gives
   - L363 nopause neither pauses nor starts the game
   - L365 every other pause is %PAUSE%
+
+## ParkingCheck.java - 200 labelled assertions
+
+> The aggregate parking model: pools, rights, leases and their bills (RES4, slice 1: the model's own sections, each on
+> a synthetic fixture built from the recipes; no Game).
+> 
+> WHAT THIS HAS TO PROVE (sections 1-9, the model on synthetic fixtures; sections 10-17 follow):
+> 
+>   1. THE DOOR'S ARITHMETIC IS THE BINOMIAL ONE, fractional households included: the bays a door's households use of
+>      their own and the bays they need from the pool equal an enumeration of every car subset, and a car added to a door
+>      needs a bay with the probability the difference of two such expectations says.
+>   2. THE CAPITAL IS EXACT: a form's homes plus its optional parking are its whole structure and land, a fully
+>      included form (C14) has no optional capital, and per bay the optional capital reproduces the study's reference
+>      ratio (C06 against C10: the catalogue's own anchors, 109 and 338).
+>   3. PRIVATE, INCLUDED, OPTIONAL AND EXTRA BAYS BILL AS THEY ARE: a home's own bay bills nothing, an included right
+> ...
+
+  - L204 1. door() and addedCarNeed() against every car subset
+  - L205 2. exact capital, and the study's reference anchors
+  - L206 3. private, included, optional and extra bays bill as they are
+  - L207 4. an unused reservation stands, a household with no car bills nothing
+  - L208 5. a full pool and an empty one, low demand and high
+  - L209 6. fractional quantities conserve, S = I + L + V
+  - L210 7. incumbents keep their bays, a route carries them
+  - L211 8. the common pool
+  - L212 9. a save round trips, a corrupt one is refused
+  - L213 10. a played city with leases: S = I + L + V, the audits, Real Estate's parkingLet, the bills paid
+  - L214 11. the common pool through a real settlement
+  - L215 12. construction: on site adds no supply, completion adds exactly, retirement trims
+  - L216 13. a shortage deletes no car and is counted by reason
+  - L217 14. a partial transfer of rights moves the included rights with the titles
+  - L218 15. the project's carry is allocated once, to the homes and to the parking facility
+  - L219 16. a reload, and an old save with no parking
+  - L220 17. measurements (target/RES4-parking-report.md)
+  - L249 door() equals the enumeration at
+  - L251 a door's cars are used or needed: the three figures sum to the mean m x p
+  - L254 ...at a fractional m too
+  - L255 m below 1 is a door of one household
+  - L256 p is clamped to [0, 1]
+  - L258 a private bay beside an included one is the same two bays as two private
+  - L260 a negative or non-finite right is refused
+  - L277 addedCarNeed() equals the difference of two enumerations at
+  - L278 ...and p x addedCarNeed(m) is door(m) less door(m - 1), the added household's own car
+  - L279 a car added to a door with no bay of its own always needs one
+  - L280 ...and to a one-household door with a bay of its own, never
+  - L303 every form: homes + optional = structure + land (
+  - L305 every form: lettable, phi and perBay read from the recipe and the shares (
+  - L307 C14, whose every bay is included, has no optional capital and nothing to let
+  - L309 a form with no optional parking and no bays (C02) has nothing to let
+  - L311 a negative capital is refused
+  - L316 C06 optional capital is the parking 0.100 and the land the homes leave (0.350)
+  - L317 C10's optional capital is its 5.600 less the 16 included bays' share (64 of its 80 bays let)
+  - L318 C06 lets 20 bays
+  - L319 C10 lets 64 bays of its 80, 16 are included
+  - L320 the per-bay capital ratio C06 : C10 is the catalogue's (0.100 + 0.35)/20 : 5.6/80
+  - L323 the anchors are the catalogue's 109 and 338 to the dollar (
+  - L335 C02, p = 1: a pool of private bays only, no supply
+  - L336 ...its cars use their own bays and bill nothing
+  - L343 C07 L, p = 1: an included right per door is used and bills nothing
+  - L354 a new pool opens at its anchor
+  - L357 C07 S and F, p = 1: every car is an optional bay (50), none extra
+  - L358 ...billed bays x the ask, and a cell whose name only begins with 'B' (B2: 5 bays) is not its bill
+  - L362 C07 L with two households on a door, p = 1: the second car is an extra bay, one a door (10), none optional
+  - L364 ...and the first car used the door's included right (10 of the pool's)
+  - L365 a sharing cell's bays bill to its owner cell's line: billFor() reads 'D' and 'D#sharing' alike
+  - L367 receipts() is every bill and the pool's receipts are its own
+  - L368 the pool's lettable bays are its supply less the included rights
+  - L370 a household's quoted bill is the ask for the bay it needs (m = 1, p = 1)
+  - L371 ...and half the ask at p = .5, one household to a door
+  - L372 ...nothing on a class with a bay of its own (C07 L, one household, one right)
+  - L373 ...and nothing where the pool has nothing to let (C02)
+  - L386 C07 holds 16 included rights (4 structures x 4 L homes)
+  - L387 a partial transfer of 5 L homes moves 5 rights to the buyer and leaves 11, the total unchanged
+  - L391 ...and the pool's included reservation is the structures' whoever holds the title
+  - L405 C07 with no car anywhere: the pool reserves its included rights (5 structures x 4)
+  - L406 ...lets nothing and bills nothing
+  - L407 ...the vacant is supply less the reservation (60 - 20 = 40)
+  - L408 ...no household went unserved
+  - L409 ...a household with no car needs no bay: its need is zero, not a bill of zero
+  - L413 the reservation is the same with the cars there: it is the structures' and not the use's
+  - L415 ...and the cars the rights hold, L, bill nothing while S's bill
+  - L427 C08 lets 32 bays to its 63 doors
+  - L428 p = .1: the cars (6.3) are all leased and the pool has vacancy
+  - L429 ...nobody unserved, none rationed
+  - L438 p = 1: the pool is full to its last bay (V = 0)
+  - L439 ...the 31 bays it has not are counted rationed and unserved, not leased
+  - L441 ...equal needs share pro rata: 16 bays each
+  - L442 ...and the order they came in confers no priority (bit for bit)
+  - L446 unequal needs share in proportion to what they asked (10 : 53)
+  - L454 a slack under the ask, or none known, is priced out (20 bays) and counted to the owner cell
+  - L457 ...and the one who can pay has its bays (10), priced-out demand is not the pool's demand
+  - L461 C14, whose every bay is included, has nothing to let: the cars past the rights are no-supply (
+  - L465 a need on a form with no pool at all is no-supply too
+  - L471 24 months of high demand: the ask rises above the anchor, finite and nonnegative
+  - L472 24 months of low demand: the ask falls below the anchor and stays finite and nonnegative
+  - L476 a full pool whose carry passes its rents walks up to carry over the bays let, past the carry-free path
+  - L479 households that can pay 1.5 x the anchor price themselves out above it (
+  - L520 leases of fractions of a door: the bays let are the enumeration's need (
+  - L521 ...every cohort's bays are m x p of its doors (
+  - L522 C08, room to spare
+  - L523 ...none rationed, none unserved
+  - L531 C07 with the rights on L: the bays let are the enumeration's (
+  - L532 C07, rights on L
+  - L533 ...the rights used are the enumeration's
+  - L541 a pool the fractions overfill is let to its lettable bays and not past (
+  - L543 C08, overfilled
+  - L546 ...and what it could not let is counted: demand = leased + rationed
+  - L554 a lodgers' lease of a sliver of a door: the households past two to a share are guests (
+  - L556 ...the hosted two to a door need what door() says, each guest's car a pool bay
+  - L559 ...a guest's car passes a host door's own bay too: extra need, and the door's bays are the hosts'
+  - L562 ...and a door capped below one household is refused
+  - L583 a full pool: the incumbent keeps its 20 bays whole
+  - L584 ...the newcomer has the 12 left and 8 are rationed
+  - L588 ...with no incumbent the same needs share 16 each
+  - L593 an incumbent keeps what its need still funds (5 of 30), the freed bays go to the newcomer (25)
+  - L599 a pool of 32 under incumbents of 50: each is cut pro rata to 16, the newcomer has none
+  - L601 ...the 23 bays no one could hold are counted rationed (50 + 5 - 32)
+  - L602 an incumbent on a home the stock no longer has is dropped, not carried
+  - L614 30% of cell A's households move to B: A keeps 14 bays and 70, B has its 4 and 8 and the 6 and 30 that came
+  - L616 ...totals unchanged and the cohorts coalesced
+  - L617 a route that moves nobody leaves the leases as they are
+  - L620 a cell that sends all its households leaves none behind
+  - L641 the pool's carry is the facility's whole carry (
+  - L644 a quarter and then a half to the common account: three quarters of the facility is held in common
+  - L645 a further half is refused and nothing changes
+  - L646 a negative, non-finite or unknown-pool transfer is refused too
+  - L649 a transfer after the month's bills were struck leaves that month's split whole: Real Estate books every one
+  - L652 ...and the common account takes in and owes nothing of that month
+  - L654 the next month's bills are struck at three quarters in common
+  - L655 Real Estate books the quarter of the receipts that is still its own
+  - L657 the common account took in three quarters of the receipts
+  - L658 ...paid what its cash held (no more than it took in) and owes the rest of its share of the carry
+  - L668 a carry under the receipts: the account pays its share of it whole (
+  - L672 ...and its cash accumulates month on month
+  - L675 the whole facility may pass to the common account, and not past it
+  - L680 a facility with nothing in common settles nothing and Real Estate books all its receipts
+  - L730 the busy city has pools, leases, a common account, unserved cars and a counter to save
+  - L737 save, Gson, restore: every pool field, lease and counter bit for bit
+  - L738 ...and the text a second save writes is the first's
+  - L739 ...the figures read the same through the views
+  - L745 a saved snapshot is a copy, not a view
+  - L753 a snapshot whose leases pass their pool's lettable bays is refused
+  - L754 ...and the model is as it was
+  - L757 a lease whose recipe has no pool is refused, the model intact
+  - L760 a common share past the whole is refused, the model intact
+  - L763 a non-finite figure is refused, the model intact
+  - L766 a negative counter is refused, the model intact
+  - L768 a null snapshot resets the model
+  - L772 an older save with none of it restores an empty model
+  - L793 redenominate(10): every ask, anchor, carry, receipt, account, bill and the new-car figure x 10
+  - L794 ...no quantity moved: bays, demand, shares, unserved
+  - L899 month
+  - L901 month
+  - L912 fixture: the housing market is active and a Construction Depot stands
+  - L914 fixture: 3 C08 and 4 C07 stand at once
+  - L915 fixture: 3 C08 and 3 C07 are ordered through the gates and are on site
+  - L942 not vacuous: leases were struck in
+  - L944 ...and both the C08 and the C07 pool let bays
+  - L945 ...the stacks ordered through the gates completed into supply (C08
+  - L955 fixture: 6 C08 and 3 C07 stand
+  - L959 fixture: the C08 pool lets bays at its ask and holds none of the facility in common (
+  - L962 a transfer between months: .4 of the facility is the common account's
+  - L973 the transfer's own month bills at the share struck before it: billedShare
+  - L976 a second transfer: the month bills at
+  - L979 the month after the transfer bills at the share it was struck at (
+  - L1002 not vacuous: the common account took in money, and the facility's carry left it owing or paid
+  - L1014 fixture: 2 C08 stand and no other housing does
+  - L1018 fixture: the pool stands at 2 x
+  - L1020 a stack of 2 ordered through the gates, a depot present, is on site (
+  - L1023 on site it adds no supply: S stays
+  - L1038 the stack completed in
+  - L1040 every month the pool's supply was the standing structures x
+  - L1041 on completion the pool's supply grew by exactly 2 x
+  - L1051 fixture:
+  - L1052 retiring
+  - L1054 the bays were let past what is left before the trim (
+  - L1056 no lease is left past the trimmed lettable (
+  - L1058 after the trim
+  - L1068 fixture: 4 C08 stand and no other housing does
+  - L1073 fixture: the households' cars pass the pool's lettable bays (demand
+  - L1080 the parking month deletes no car: the households' cars were
+  - L1084 cars with no bay are counted: unserved
+  - L1085 ...and split into its reasons: fullPool
+  - L1086 ...the shortage is the full pool's: fullPool
+  - L1089 every pool lets no more than its lettable bays (C08:
+  - L1090 the pool's own unserved is what its households could not park (
+  - L1094 the month after
+  - L1104 fixture: 8 C07 stand
+  - L1113 fixture: the L homes carry included rights (
+  - L1119 a part of the title moved between owners:
+  - L1121 the included rights moved with the titles exactly: real estate
+  - L1125 ...the owners' rights still sum to the structures' (
+  - L1128 the pool's I is unchanged by the transfer, struck again the next month (
+  - L1129 the month after the transfer
+  - L1130 ...and the rights the owners hold still sum to I (
+  - L1184 every form that lets bays was built and measured (
+  - L1193 fixture: 5 C08 and 4 C07 stand
+  - L1197 fixture: the households own no car yet and no bay is let (cars
+  - L1199 the early city saves natively (slot 12)
+  - L1205 fixture: bays are let (
+  - L1209 the city saves natively (slot 10)
+  - L1214 the loaded city's parking is the saved city's, every figure
+  - L1215 ...and its lease cohorts, bills and common account read the same
+  - L1219 both advance one month: the leases are equal to the bit
+  - L1220 ...the whole of the parking state is, to the bit and as saved text
+  - L1221 ...Real Estate's parkingLet is (
+  - L1222 ...the households' parking bill is (
+  - L1229 the save carries the parking by name
+  - L1238 an old save (no parking key) loads with no leases, no receipts and no bill for any cell
+  - L1241 ...its next month strikes the leases afresh (
+  - L1242 the old save's month, pool
+  - L1246 ...and the month after bills what it struck: the households pay the bays and Real Estate books its share
+  - L1247 ...Real Estate's parkingLet is the struck share
+  - L1248 the old save's second month, pool
+  - L1268 fixture: 4 C08 and 6 C07 stand, and the auto-builder is on with Real Estate's investment free
+  - L1345 the city ran 36 months with the auto-builder on and its pools stand (
+  - L1362 every figure measured is finite (
 
 ## PartnerCallsCheck.java - 90 labelled assertions
 

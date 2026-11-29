@@ -39,3 +39,282 @@ Capital breakdown), 14. HO1's contract: docs/queue/HO1-real-estate.md.
   facility's carry as upkeep sold (cost recovery, markup 0, ★9); a shortfall is the call due (HO1 bills it);
   a surplus stays common cash and reduces the call. The common account is counted with Real Estate's audit
   pool as the trust account it manages (no new pool: the pool layout is asserted by several sector checks).
+
+## What was built
+
+- `Parking.java` (new): the model, pure and saved.
+  - **Doors and capital:** `door(m, p, ePrivate, eIncluded)` is the exact expectation over the binomial.
+    `needOf` gives one lease's need. `capital(Form, structure, land)` gives the optional capital, phi and the
+    capital per bay.
+  - **Allocation and price:** `allocate` builds the pools from the housing stock, keeps the incumbents' bays,
+    rations new need pro rata and strikes the bills. `reprice` sets the ask by the housing rule.
+  - **Bills and the common account:** `billFor`, `receipts`, `realEstateReceipts`, `settleCommon`,
+    `transferToCommon`, `quote`.
+  - **Save:** `forSave` and `restore` (validated), `reset`, `redenominate`.
+  - **The game:** `month(Game, HousingRoute)` is the adapter.
+  - Every quantity is aggregate and fractional: no bay, car or building id.
+- **Wiring:**
+  - `RealEstate` owns the parking and reprices it beside the rents. It books `parkingLet` at its sale
+    (`Sector.bookParkingLet`, a "Parking let" statement part, saved in `SectorState`), and the common
+    account's carry as upkeep sold (`parkingRecovered`).
+  - `HouseholdBalance` bills a cell's bays beside its rent, on the same count (`setParkingBills`), as a
+    fixed bill in `feesDue`. A zero-household cell's bays are unsettled with its rent.
+  - `HouseholdAccounts` puts the row's parking in the statement's fixed bills.
+  - `MoneyAudit` counts the common cash inside Real Estate's pool, with a "+ realestate ParkingCommon" line.
+  - `Game` allocates at the end of `clearTypedHousing`, settles the common accounts in the live
+    `syncHouseholdAccounts`, and saves and loads the state. `DataSave` has the `parking` key.
+  - `Motoring` adds the ask a new car's door would pay to the car's full cost.
+  - `HousingMarket.quote`: a standing form's homes carry (1 - phi) of the project's carry; an unbuilt form's
+    homes carry all of it (below).
+- `ParkingCheck` (new, in AllChecks after HousingMarketCheck): 17 sections, 410 checks (below).
+
+## Calls taken during the build (★)
+
+- ★ **The month's split is struck at the allocation** (`PoolState.billedShare`).
+  - Real Estate books its share at its sale (#71). The common account settles at the next household
+    settlement (#41).
+  - A `transferToCommon` between those two would have split the same bills at two shares.
+  - Both now read the share the bills were struck at, and a transfer counts from the next allocation.
+    ParkingCheck 8 and 11 prove it.
+- ★ **A guest's car parks on the pool.**
+  - RES3c's lodgers hold no door, so a lease can carry 0.42 households on 4.2e-7 doors.
+    HousingMarketCheck's door census met exactly that, and `door()` refused it at 990,766 households per
+    door.
+  - Past two to a share (`HousingChoice.Lease`'s own law; ten for a '#sharing' unit), the households are
+    guests on their hosts' doors.
+  - A host door's bays are its hosts', so a guest's car needs a pool bay: optional where the home has no
+    bay, extra where it has one.
+  - This is conservative: a host's unused bay is not lent to its guest. ParkingCheck 6 proves it on the
+    census lease's own figures.
+- ★ **An unbuilt form's homes carry the whole project; a standing form splits.**
+  - A form with a structure standing has a pool. Its homes carry (1 - phi) of the project's carry and the
+    pool carries phi, so the two reconcile once (ParkingCheck 15).
+  - An unbuilt form has no pool and no lease income, and RES4.md allows no imaginary income. So its homes'
+    quote carries the whole project, and a block let in full at its own quote still clears its hurdle.
+    That is RES3c's law (`HousingMarket.unbuiltQuote`).
+  - Splitting the unbuilt quote too re-broke that law. HousingCheck's staffing town went red with "rent
+    does not cover a new Low-Rise Apartments": the block earned (1 - phi) of its hurdle.
+  - The builders' forecast counts no parking receipts; HO1 owns the builders' quote.
+  - Construction has no parking writer of its own. Capacity comes only with a completed structure built
+    through ASH3's `passesItsGates` (ParkingCheck 12).
+- ★ **The renters' choice does not weigh parking yet.**
+  - It would need `Demand.cars` and `Offer.parking` in RES3's clearing, a wide blast radius.
+  - Parking reaches the household two ways instead. Its next housing budget sees the bill as an actual fixed
+    bill. The car buyer sees the expected ask in the car's full cost, which meets Motoring's transit
+    comparison.
+  - `Parking.quote()` is the interface for HO1's underwriting and a later renters' choice. Queued as BAY1.
+
+## The interfaces HO1 reads
+
+- **The pools:** `Parking.pools()` and `pool(recipe)`. Each gives:
+  - S, I, L, V, the private bays and their use;
+  - lettable, ask, anchor, carry, demand, unserved, receipts;
+  - the common share, cash, call due, received and recovered, and the share billed.
+- **Leases and bills:**
+  - `leases()`: (cell, home, optional, extra, bill).
+  - `billFor(cell, households)`: the cell's bill per household.
+  - `receipts()` and `receipts(recipe)`: the month's bills. `realEstateReceipts()`: Real Estate's share.
+- **Capital and rights:**
+  - `capital(Form, structure, land)`: the homes' and the optional capital, phi, and the capital per bay.
+  - `includedRights(inventory, key, owner, dwelling)`: the rights a title carries. A partial transfer moves
+    them with it (ParkingCheck 14).
+- **Common ownership:**
+  - `transferToCommon(recipe, fraction)`, at condominium formation. It is refused past the whole, and for a
+    negative, non-finite or unknown pool.
+  - `settleCommon()` returns `Settlement(received, recovered)`.
+  - `commonCash()` and `callDue()`; HO1 bills the call.
+- **Quotes:**
+  - `quote(home, dwelling, carsPerHousehold, householdsPerDoor)`: a household's monthly parking on that
+    door at today's ask.
+  - `newCarParking()`: what the next car would add.
+- **Unserved, by reason:** `noSupply()`, `fullPool()`, `pricedOut()`, `noHome()`, `outside()`,
+  `unservedByCell()`.
+- **The money:** `Sector.PARKING_LET` on Real Estate's statement, `HouseholdBalance.getLastParkingBilled()`,
+  `Game.getLastParkingCommonReceived()`.
+
+## Old saves
+
+- **No `parking` key:** no leases and no bills. The pools are rebuilt at the next allocation and the
+  households lease afresh.
+- **No `parkingLet` in SectorState:** it reads 0.
+- **No conversion code:** both readings are correct, not wrong, so there is no SAVE_FORMAT bump.
+- **The proof (ParkingCheck 16):** a save with the key removed, taken before any household leased a bay.
+  That is what a pre-RES4 save holds.
+- **A fixture rejected:** removing the key from a save whose households were mid-lease is not an old save.
+  Real Estate's booked bays then have no payer, and the households' audit shows it.
+
+## Held figures (AP5-AP8)
+
+RES4 adds no writer of anything they hold:
+
+- **BuildAdvice's need lists and school advice, the auto-builder's plan, the bank's book, the auction's
+  book:** none of them reads Parking's state.
+- **Real Estate's cash** moves only through the paths that already move it, at the same places in the
+  month:
+  - rent's own `sellOwnPriced` books the bays let;
+  - `bookUpkeepSold` books the recovered carry, which is in transit to the next month (the HL1 pattern,
+    counted by the audit).
+- **The households' cash** moves in their existing settlement.
+- **Changed formulas, not new writers:** `HousingMarket.quote`'s carry and Motoring's full cost. The held and
+  the bare readings run the same code.
+
+For the reviewer to confirm.
+
+## Calibration against reality (sources)
+
+A research helper read these on 2026-11-29.
+
+- **Supply and use per dwelling:**
+  - King County Metro, Right Size Parking final report (Aug 2015): 1.40 stalls supplied and 0.98 used per
+    occupied unit, about 70% full at the overnight peak. The downtown core supplies 0.8 and uses 0.6.
+    http://metro.kingcounty.gov/programs-projects/right-size-parking/pdf/rsp-final-report-8-2015.pdf
+  - DDOT / Rogers et al., TRR 2568 (2016): 60% of stalls used across 115 buildings.
+    https://ddot.dc.gov/sites/default/files/dc/sites/ddot/2016%20-%20DDOT%20TRR%20Report%20-%20Estimating%20Parking%20Utilization%20in%20Multifamily%20Residential%20Buildings%5B16%5D.pdf
+  - Willson & Roberts (TRB 2011): ITE's low/mid-rise rate is 1.2 vehicles a dwelling; minimums are usually
+    1-2 a unit.
+  - Mobility Lab, Arlington (2013 and 2018): high-rises built at 1.12-1.55 a unit, 78-80% full at peak.
+- **Cost per stall, before land:**
+  - WGI via BD+C (2026): above-ground structure, $33,300 national median.
+    https://www.bdcnetwork.com/building-sector-reports/transportation-facilities/article/55403221/parking-structure-construction-cost-up-6-in-2026
+  - UCLA ITS, "No Such Thing as Free Parking" (Feb 2026, read through Streetsblog): underground $73,000 on
+    average ($40k-$111k across 17 cities); above-ground $52,000.
+  - VTPI / Litman (2026): surface $3,000-6,000; structured or underground $20,000-80,000; soft costs add
+    30-40%. https://vtpi.org/park-hou.pdf, https://www.vtpi.org/tca/tca0504.pdf
+- **Unbundled parking:**
+  - Neighbor via Multifamily Dive (Jan 2025): an uncovered stall is $20 a month in Miami and $362.50 in San
+    Francisco; Seattle $104/$139, DC $140/$221.
+    https://www.multifamilydive.com/news/apartment-owners-parking-costs/736169/
+  - Full-cost pricing cuts parking demand 10-30% (VTPI, citing Lehner & Peer 2019).
+  - San Francisco's housing lotteries (Millard-Ball et al., Urban Studies 2022): 38% owned a car in
+    buildings without parking, against over 81% with a space a unit.
+  - King County's parking charges recover 6% of the parking's cost.
+  - No US measurement of the share of households that lease once parking is unbundled was found.
+
+The game against them:
+
+- **Capital per bay: inside the range.** At the catalogue's prices, land included: C06 $22,500; C10 $70,000
+  (structured or underground, just under UCLA's underground average).
+- **The anchors: inside the range.**
+  - At the catalogue's prices: C06 $109 a month (Seattle's range), C10 $338 (near San Francisco and NYC).
+  - At a young today city's own structure and land values: $28.51 for every low-rise form (about Phoenix's
+    $31); C10 $344, C12 $378, C13 $446 (docs/queue/RES4-parking.md, table a).
+- **Shared bays per door: the urban-core end of the range.**
+  - The catalogue's: 0.25 (C06), 0.33-0.5 (C07-C11), 0.6 (C12, C13).
+  - Against: North American minimums of 1-1.65, suburban use of 0.98, the King County core's 0.8 supplied
+    and 0.6 used, and a 1900 walk-up built with none.
+  - Kept as the study's section 12 table. The stock is dense and older, and the one-car ceiling caps the
+    need at about the households per door.
+  - A city at real car ownership fills these pools: at 0.6 cars a household both measured pools are full.
+- **The ask in a glut: consistent with the record.**
+  - A mostly empty pool cuts its ask by the housing rule's glut pressure. At month 36 of the measured city,
+    with its pools 26% let, the ask was 12% of the anchor.
+  - King County's 6% cost recovery in oversupplied buildings is the same pattern.
+- **The lease's price response: outside the real pattern.**
+  - Lease take-up does not answer the ask: the arc elasticity is 0 from x0.5 to x2. The first funded need
+    drops out only at x23.6 (x3.19 with cars held at 0.6), because the bill is 0.1-1.8% of take-home.
+  - Real full-cost pricing cuts demand 10-30%, through car ownership and the choice of home. The model
+    carries those only through Motoring's transit comparison and the housing budget's fixed bills.
+  - A named limitation; BAY1 carries it.
+
+## Measurements
+
+docs/queue/RES4-parking.md, written by ParkingCheck 17:
+
+- **(a) The recipe variants, C01-C14:** doors, private bays, included bays, shared bays, lettable bays,
+  capital per bay, the anchor, phi.
+- **(b) A 36-month today city**, the auto-builder on, seeded with C08 and C07:
+  - **Households:** 603, 1116 and 1730 at months 12, 24 and 36, with 0.028, 0.040 and 0.102 cars each.
+  - **Month 36:** C08 let 33.4 of its 128 bays (L/(S-I) 0.26) and C07 12.8 of 48 (0.27).
+  - **The bill:** $3.22 and $3.84 a leasing household, 0.09% and 0.10% of take-home.
+  - **Unserved:** 32.9 cars priced out (households with no slack after rent, at any ask), 1.5 with no
+    supply, none for a full pool.
+- **(b') The same city, households held at 0.6 cars:** both pools 100% let; the bill $41.84 and $53.89,
+  1.39% and 1.78% of take-home.
+- **(c) Fee sensitivity:** under the calibration above.
+- **(d) 100% occupancy, a sensitivity and not a forecast:**
+  - natural cars: a 0.74% yield on the optional capital, against 0.18% measured;
+  - cars at 0.6: 9.29%, against 9.09% measured;
+  - the anchors are struck on a landlord yield of 5.8%.
+- **Low occupancy is the car model's.** A young today city has 0.03-0.10 cars a household over 36 months,
+  so its occupancy sits under the real 60-80%. That is the car model's business (HT1-H holds CarCheck's
+  rows), not RES4's.
+
+## The checks
+
+- **ParkingCheck, 410 checks, green.** Sections 1-9 test the model (117 checks):
+  1. door() and addedCarNeed() against a brute-force enumeration (11).
+  2. Exact capital and the study's anchors (11).
+  3. Private, included, optional and extra billing (18).
+  4. An unused included reservation and a no-car household (7).
+  5. A full and an empty pool, low and high demand (16).
+  6. Fractional quantities, S = I + L + V, and the guests (14).
+  7. Incumbents and the route (11).
+  8. The common pool and the struck share (14).
+  9. A save round trip, and a corrupt save refused (15).
+- **Sections 10-17 are city sections (293 checks),** each on a GameFiles.scratch fixture that causes its
+  condition:
+  10. A played city over 12 months (114). Every pool keeps S = I + L + V every month, and both money audits
+      are exact. Real Estate's parking let equals the struck share, and the households' bills equal the
+      receipts struck the month before.
+  11. The common pool through real settlements (51). The upkeep sold reaches Real Estate's cash a month
+      late, in transit, and the audit counts it.
+  12. Construction (14): a site adds nothing, completion adds n x sharedParking, retirement trims.
+  13. A shortage deletes no car (11).
+  14. A partial transfer of rights (10).
+  15. The allocated carry (57): homes plus facility equal the project.
+  16. A reload and an old save (32).
+  17. The measurements (4).
+- **HousingMarketCheck, restated.** The unbuilt carry is allocated once, to the homes, while no bay of the
+  form stands. A new check asserts that a form lets bays on a capital share only where it has bays to let.
+
+## Limitations, left for later
+
+- **Lease take-up does not respond to price.** Take-up is a binary affordability test, and at real prices
+  the arc elasticity is 0. The price response runs only through Motoring's transit comparison and the next
+  housing budget. Queued as BAY1.
+- **A host's spare bay is not lent to a guest.** A guest's car needs a pool bay even where its host's door
+  has a bay standing empty. This is conservative.
+- **The bay ratios are the study's section 12 table, at the urban-core end of the real range.** A city that
+  reaches real car ownership fills its pools.
+- **The common account has no governance yet.** Its call due accrues until HO1 bills it. HO1 also forms the
+  condominiums that call `transferToCommon`.
+- **The builders' forecast counts no parking receipts.** HO1 owns the builders' quote. An unbuilt form's
+  homes carry the whole project's carry, so building is no harder than before RES4.
+- **RES4 adds no surface lot and no parking structure as a choice.** "Construction alternatives" (spec 12)
+  are recipe variants, and the builders' choice of variant is HO1's and the later builder-mix experiments'
+  (spec 4.5).
+
+## For the manual
+
+This batch does not edit the manual; these are notes for whoever next edits it.
+
+- **Real Estate's statement** gains a "Parking let" line: the bays its pools let to households this month.
+- **Households pay for their parking** with their fixed bills, beside the account fee and the home fuel. The
+  People screen's fixed bills include it.
+- **A car's full cost**, which Motoring weighs against a transit pass, includes the parking a new car's door
+  would pay.
+- **Where bays come from:**
+  - Apartments with shared parking let bays to households whose cars have no bay of their own. A mixed
+    building's larger homes come with an included bay.
+  - Houses have their own driveway bays and pay nothing.
+  - A short pool leaves cars unparked. No car is lost; the shortfall is counted.
+
+## The checks run
+
+The named harnesses ran on the laptop, one at a time, with `./batch-check.sh <name>`:
+
+- **`--fast`:** compile, maps, Stale (0 firm findings) and tree.
+- ParkingCheck, HousingMarketCheck, HousingCheck, HousingInventoryCheck, HousingChoiceCheck, HouseholdCheck,
+  HouseholdFlowCheck, SectorStatementCheck, SaveFileCheck, ReadPathCheck, ReloadCheck, ScaleCheck and
+  MoneySignCheck: exit 0. After the unbuilt-quote mend, HousingCheck, HousingMarketCheck, ParkingCheck and
+  HouseholdFlowCheck ran again; all exit 0.
+- Three harnesses exit 3: their only reds are main's known ones.
+  - HousingDoorCheck: 2 FAIL lines, known.
+  - DenominationCheck: 8 lines, DK1's rows.
+  - CarCheck: its one fixture line, HT1-H's row. Of CarCheck's three rows, only that one fails here;
+    the other two pass on the laptop, and the dry run judges all three on the gate box.
+- HousingCheck went red once, on "the landlords still order a home the city could not staff" ("rent does not
+  cover a new Low-Rise Apartments"). That red was the unbuilt quote's (1 - phi); it was mended (the calls
+  above) and is green since.
+- The pick (`sh tools/pick.sh origin/main HEAD`) is ALL, because AllChecks changed; review is needed (saves:
+  DataSave.java). The whole suite runs at the dry run.
