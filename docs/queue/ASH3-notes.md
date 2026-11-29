@@ -412,7 +412,8 @@ at 70e49f354, 80 of 80 runs: 24 before it yielded to ASH2's dry run, then 56 in 
     `docs/notes/known-reds.txt` names it.
   - ASH3's diff touches no window, settle, peg, curve or audit code. Its Bank change moves the cards' gain and weight
     arithmetic into methods with the same formulas (paperSaleGain, cityPaperWeight, ratioAfterPaperSale).
-  - Under gate rule 3 it can pass by name, owned by WM1, as ASH4e's did. Whether it passes is the orchestrator's call.
+  - Under gate rule 3 it passes by name, owned by WM1, as ASH4e's did: the orchestrator's call, 2026-11-29 06:35 ("it is
+    WM1's path, the seed-15 m82 window struck before the peg broke, and your diff touches no window code").
 - **Growth.** All 16 AUTO2 seeds reach 40,000 people, at m535 [492 to 716] against m590 [477 to 642]. Final
   populations pass T2: AUTO2 7.88M against 7.49M, ZERO_SLACK 5.63M against 5.57M, ZERO_HOT 15,498 against 16,042,
   SHOCK 341k against 224k.
