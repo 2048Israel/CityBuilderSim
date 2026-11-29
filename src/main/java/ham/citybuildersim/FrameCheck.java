@@ -47,6 +47,14 @@ import java.util.List;
  *
  *   9. THE ZOOM AND THE KEY, at the gutter's foot: in and out move the view and come back, the key's door opens and
  *      folds the key; the zoom goes on the game menu and in cinematic mode, and comes back after.
+ *
+ *  10. THE STRIP AT THE LAPTOP'S WINDOW, 1536 x 864 (1920 x 1080 at Windows' 125%, Jerus's own): its parts fit the
+ *      window, the right block ending at its edge; and a month leaves Menu where it was,
+ *      so a click measured on it still lands on it (the replay's Follow measures the strip once and replays clicks).
+ *
+ *  11. AN UNCHANGED REDRAW HOLDS THE FRAME STILL on pages that hold a fixed head over their scroller (Government,
+ *      Finances, a sector's list, Services): the ground and the sheet stay to half a pixel (UiSteadyCheck holds every
+ *      node of every page; this names the frame's own layers when they move).
  */
 public class FrameCheck {
 
@@ -71,6 +79,15 @@ public class FrameCheck {
 
     /** How far down a level's page is scrolled before it is left (px). */
     static final double SCROLLED = 240;
+
+    /** The laptop's window, in the toolkit's pixels: 1920 x 1080 at Windows' 125% scale. */
+    static final double LAPTOP_W = 1536, LAPTOP_H = 864;
+
+    /** The strip's padding at its ends (UserInterface's header: 12 px), with a pixel's rounding: how far from the window's edge its right block ends. */
+    static final double STRIP_PAD = 14;
+
+    /** How far a node may move on an unchanged redraw (px): UiSteadyCheck's half a pixel. */
+    static final double STILL_PX = 0.5;
 
     public static void main(String[] args) throws Exception {
         String cannot = FrameBench.startJavaFx();
@@ -97,6 +114,13 @@ public class FrameCheck {
         } finally {
             System.setOut(real);
         }
+    }
+
+    /** Two boxes the same to this much (px) in each of their four numbers. */
+    static boolean within(double[] a, double[] b, double by) {
+        if (a == null || b == null) return false;
+        for (int i = 0; i < 4; i++) if (Math.abs(a[i] - b[i]) > by) return false;
+        return true;
     }
 
     static boolean near(double a, double b, double by) { return Math.abs(a - b) <= by; }
@@ -354,6 +378,58 @@ public class FrameCheck {
         boolean inCinematic = b.zoomShown();
         b.cinematic(false);
         check("...and goes in cinematic mode, and comes back after", !inCinematic && b.zoomShown());
+
+
+        out.println("--- 10. the strip at the laptop's window, " + (int) LAPTOP_W + " x " + (int) LAPTOP_H + " ---");
+        b.size(LAPTOP_W, LAPTOP_H);
+        double[] small = b.window();
+        List<double[]> parts = b.stripParts();
+        double least = 0;
+        StringBuilder shape = new StringBuilder();
+        for (double[] p : parts) {
+            least += p[4];
+            shape.append(String.format(" %.0f+%.0f (least %.0f)", p[0], p[2], p[4]));
+        }
+        double[] end = parts.isEmpty() ? null : parts.get(parts.size() - 1);
+        out.println("  the strip's parts at " + (int) small[0] + " x " + (int) small[1] + ":" + shape);
+        out.println("  their insides:" + b.stripInsides());
+        check("fixture: the window is the laptop's (" + (int) small[0] + " x " + (int) small[1] + ")", near(small[0], LAPTOP_W, PX) && near(small[1], LAPTOP_H, PX));
+        check("the strip's parts fit the window: their least widths come to " + (int) least + " px, and the right block ends at its edge",
+                end != null && end[0] + end[2] <= small[0] + PX && end[0] + end[2] >= small[0] - STRIP_PAD);
+        List<String[]> narrow = b.figures();
+        int lines = 0;
+        boolean whole = narrow.size() == 6;
+        for (String[] f : narrow) {
+            int words = f[0].split(" \\| ").length;
+            whole &= words >= 2;
+            if (words >= 3) lines++;
+        }
+        check("every figure keeps its label and its figure (" + lines + " of " + narrow.size() + " with their line beside)", whole,
+                narrow.stream().map(f -> f[0]).toList().toString());
+        double[] menuAt = b.menuBox();
+        month(b);
+        double[] menuLater = b.menuBox();
+        check("a month leaves Menu where it was (" + box(menuAt) + ", then " + box(menuLater) + ")",
+                menuAt != null && menuLater != null && near(menuAt[0], menuLater[0], PX) && near(menuAt[1], menuLater[1], PX) && menuAt[0] + menuAt[2] <= small[0]);
+
+
+        out.println("--- 11. an unchanged redraw holds the frame still ---");
+        b.size(win[0], win[1]);
+        for (String tab : List.of("government", "finances", "sector", "services")) {
+            b.rail(tab);
+            double[] g0 = b.groundBox(), s0 = b.sheetBox();
+            String layersBefore = b.layers(), layersAfter = layersBefore;
+            boolean still = g0 != null && s0 != null;
+            for (int i = 0; i < 3 && still; i++) {
+                b.redraw();
+                double[] g1 = b.groundBox(), s1 = b.sheetBox();
+                still = g1 != null && s1 != null && within(g0, g1, STILL_PX) && within(s0, s1, STILL_PX);
+                layersAfter = b.layers();
+            }
+            check("  " + b.screen() + ": three unchanged redraws leave the ground and the sheet where they were (" + box(g0) + ", " + box(s0) + ")", still,
+                    "\n      before: " + layersBefore + "\n      after:  " + layersAfter);
+            b.rail(tab);
+        }
 
         b.shut();
     }

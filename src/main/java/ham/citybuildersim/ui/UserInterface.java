@@ -839,6 +839,10 @@ public class UserInterface extends Application {
            ===================================================================== */
         VBox stageColumn = new VBox(stagePane);
         VBox.setVgrow(stagePane, Priority.ALWAYS);
+        // The stage asks for no height of its own (UX2): the column grows it to the window's foot,
+        // so a page's height no longer reaches the stage, which at 125% snapped one physical pixel
+        // short or long as the page changed (FrameCheck 11).
+        stagePane.setPrefHeight(0);
         stageColumn.setStyle("-fx-background-color: " + STAGE + ";");
 
         /* =====================================================================
@@ -2594,7 +2598,8 @@ public class UserInterface extends Application {
             tile.setStyle(rest + " -fx-border-color: " + (tile.isHover() ? t.area() : Palette.EDGE) + ";");
             Kept.give(tile.onMouseEnteredProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + t.area() + ";"));
             Kept.give(tile.onMouseExitedProperty(), e -> tile.setStyle(rest + " -fx-border-color: " + Palette.EDGE + ";"));
-            Kept.tip(tile, t.tip(), 300);
+            // The line opens the tooltip (UX2): a row too narrow for every line leaves some out (HeadlineRow), and its words are here.
+            Kept.tip(tile, t.change().length == 0 ? t.tip() : t.change()[0] + "\n" + t.tip(), 300);
             Kept.give(tile.onMouseClickedProperty(), e -> openHistory(t.keys()));
             return tile;
         });
@@ -2622,6 +2627,15 @@ public class UserInterface extends Application {
      * spare room equally from each child's preferred width, which leaves
      * tiles of five different widths; this is the mockups' "flex: 1 1 0"
      * with a floor.
+     *
+     * Since UX2 the floor is a tile's width with its shortest line beside
+     * the figure (HeadlineTile.lined()) while every tile can have it; in a
+     * row too narrow for that (the laptop's 1,536 window, the right block
+     * holding Building and Menu) each tile starts from its label and figure
+     * alone (its least width), the lines are given to the tiles whose line
+     * costs least first, as far as the room goes, and what is left is
+     * shared. A line that does not fit is left out, its words in the
+     * tooltip; the strip never runs off the window.
      */
     private static final class HeadlineRow extends javafx.scene.layout.Pane {
         private double gap;
@@ -2660,23 +2674,46 @@ public class UserInterface extends Application {
             double x = snappedLeftInset(), y = snappedTopInset();
             double room = getWidth() - x - snappedRightInset() - gap * (n - 1);
             double h = getHeight() - y - snappedBottomInset();
-            // Floors first: any tile whose least width is more than an equal
-            // share takes it, and the others share the rest.
+            double[] bare = new double[n], lined = new double[n];
+            double allLined = 0;
+            for (int i = 0; i < n; i++) {
+                javafx.scene.Node t = tiles.get(i);
+                bare[i] = t.minWidth(-1);
+                lined[i] = t instanceof HeadlineTile ht ? Math.max(bare[i], ht.lined()) : bare[i];
+                allLined += lined[i];
+            }
             double[] width = new double[n];
-            boolean[] fixed = new boolean[n];
-            boolean changed = true;
-            while (changed) {
-                changed = false;
-                double left = room;
-                int free = 0;
-                for (int i = 0; i < n; i++) { if (fixed[i]) left -= width[i]; else free++; }
-                double share = free == 0 ? 0 : left / free;
-                for (int i = 0; i < n; i++) {
-                    if (fixed[i]) continue;
-                    double floor = tiles.get(i).minWidth(-1);
-                    if (floor > share) { width[i] = floor; fixed[i] = true; changed = true; }
-                    else width[i] = share;
+            if (room >= allLined) {
+                // Floors first: any tile whose lined width is more than an equal
+                // share takes it, and the others share the rest.
+                boolean[] fixed = new boolean[n];
+                boolean changed = true;
+                while (changed) {
+                    changed = false;
+                    double left = room;
+                    int free = 0;
+                    for (int i = 0; i < n; i++) { if (fixed[i]) left -= width[i]; else free++; }
+                    double share = free == 0 ? 0 : left / free;
+                    for (int i = 0; i < n; i++) {
+                        if (fixed[i]) continue;
+                        if (lined[i] > share) { width[i] = lined[i]; fixed[i] = true; changed = true; }
+                        else width[i] = share;
+                    }
                 }
+            } else {
+                // Too narrow for every line: each tile its label and figure, the lines to the cheapest first, the rest shared.
+                double spare = room;
+                for (int i = 0; i < n; i++) { width[i] = bare[i]; spare -= bare[i]; }
+                Integer[] order = new Integer[n];
+                for (int i = 0; i < n; i++) order[i] = i;
+                java.util.Arrays.sort(order, (a, b) -> Double.compare(lined[a] - bare[a], lined[b] - bare[b]));
+                for (int i : order) {
+                    double raise = lined[i] - bare[i];
+                    if (raise > spare) break;
+                    width[i] = lined[i];
+                    spare -= raise;
+                }
+                if (spare > 0) for (int i = 0; i < n; i++) width[i] += spare / n;
             }
             for (int i = 0; i < n; i++) {
                 tiles.get(i).resizeRelocate(snapPositionX(x), y, snapSizeX(width[i]), h);
@@ -2764,7 +2801,13 @@ public class UserInterface extends Application {
             return changes.isEmpty() ? 0 : changes.get(0).prefHeight(-1);
         }
 
+        /** The least width: the label and the figure, which are never cut (the line beside the figure is left out first). */
         @Override protected double computeMinWidth(double height) {
+            return snappedLeftInset() + Math.max(labelRow.prefWidth(-1), figure.prefWidth(-1)) + snappedRightInset();
+        }
+
+        /** The width with its shortest line beside the figure: what HeadlineRow gives every tile when the row has the room. */
+        double lined() {
             return snappedLeftInset() + Math.max(labelRow.prefWidth(-1), figure.prefWidth(-1) + beside(shortest()))
                     + snappedRightInset();
         }
@@ -2791,15 +2834,11 @@ public class UserInterface extends Application {
             labelRow.resizeRelocate(x, y, labelRow.prefWidth(-1), top);
             double fw = figure.prefWidth(-1), fh = figure.prefHeight(-1);
             figure.resizeRelocate(x, y + top, fw, fh);
-            // The longest wording that fits beside the figure; the shortest if none does (the tile's least width is that).
+            // The longest wording that fits beside the figure; none if none does (UX2: the shortest, cut, until then), its words in the tooltip.
             double room = w - fw - TILE_GAP;
             Label shown = null;
             for (Label c : changes) {
                 if (c.prefWidth(-1) <= room + .5) { shown = c; break; }
-            }
-            if (shown == null && !changes.isEmpty()) {
-                shown = changes.get(0);
-                for (Label c : changes) if (c.prefWidth(-1) < shown.prefWidth(-1)) shown = c;
             }
             for (Label c : changes) {
                 Kept.give(c.visibleProperty(), c == shown);

@@ -7,6 +7,7 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Label;
+import javafx.scene.control.Labeled;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -232,6 +233,89 @@ public final class FrameBench {
         boolean[] has = {false};
         walk(n, k -> { if (k instanceof Label l && "TREASURY".equals(l.getText())) has[0] = true; });
         return has[0];
+    }
+
+    /** The strip's parts, left to right (the clock, the money block, the figures' row, the right block): each {x, y, width, height, least width, wanted width}. */
+    public List<double[]> stripParts() throws Exception {
+        return read(() -> {
+            List<double[]> out = new ArrayList<>();
+            for (Node n : ui.header.getChildren()) {
+                double[] b = box(n);
+                if (b == null) continue;
+                out.add(new double[] {b[0], b[1], b[2], b[3], n.minWidth(-1), n.prefWidth(-1)});
+            }
+            return out;
+        });
+    }
+
+    /**
+     * The window's layers top down, each one's height with its least, wanted and most (a Region's): the scene, the stack over the
+     * window, the root, the strip, the stage's column, the stage (the frame's parent) and each of the stage's layers. What a
+     * harness prints when the stage moves.
+     */
+    public String layers() throws Exception {
+        return read(() -> {
+            StringBuilder s = new StringBuilder(String.format("scene %.1f", stage.getScene().getHeight()));
+            javafx.scene.layout.BorderPane root = ui.replayRoot();
+            layer(s, "window", ui.windowStack);
+            layer(s, "root", root);
+            layer(s, "strip", ui.header);
+            layer(s, "column", root == null ? null : root.getCenter());
+            Node stagePane = ui.frame.ground.getParent();
+            layer(s, "stage", stagePane);
+            if (stagePane instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) if (k.isManaged()) layer(s, k.getClass().getSimpleName(), k);
+            return s.toString();
+        });
+    }
+
+    private static void layer(StringBuilder s, String name, Node n) {
+        if (n instanceof javafx.scene.layout.Region r) {
+            s.append(String.format("; %s %.1f (%.1f/%.1f/%s)", name, r.getHeight(), r.minHeight(-1), r.prefHeight(-1),
+                    r.maxHeight(-1) > 1e6 ? "max" : String.format("%.1f", r.maxHeight(-1))));
+        } else if (n != null) {
+            s.append(String.format("; %s %.1f", name, n.getLayoutBounds().getHeight()));
+        }
+    }
+
+    /** The strip's parts' insides, two levels down, each with its least and wanted widths: what a harness prints when the strip does not fit. */
+    public String stripInsides() throws Exception {
+        return read(() -> {
+            StringBuilder s = new StringBuilder();
+            for (Node n : ui.header.getChildren()) {
+                s.append(String.format("%n    %s %.0f/%.0f:", name(n), n.minWidth(-1), n.prefWidth(-1)));
+                if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) {
+                    if (!k.isManaged() || !k.isVisible()) continue;
+                    s.append(String.format(" [%s %.0f/%.0f", name(k), k.minWidth(-1), k.prefWidth(-1)));
+                    if (k instanceof Parent q) for (Node g : q.getChildrenUnmodifiable()) {
+                        if (g.isManaged() && g.isVisible()) s.append(String.format(" %s %.0f/%.0f", name(g), g.minWidth(-1), g.prefWidth(-1)));
+                    }
+                    s.append("]");
+                }
+            }
+            return s.toString();
+        });
+    }
+
+    private static String name(Node n) {
+        if (n instanceof Labeled l && l.getText() != null && !l.getText().isBlank()) return "'" + l.getText().replace("\n", " ") + "'";
+        return n.getClass().getSimpleName();
+    }
+
+    /** The strip's Menu: its box in the window, or null. */
+    public double[] menuBox() throws Exception {
+        return read(() -> {
+            double[][] found = {null};
+            walk(ui.header, n -> { if (found[0] == null && n instanceof Label l && "Menu".equals(l.getText())) found[0] = box(n); });
+            return found[0];
+        });
+    }
+
+    /** The window made this size, as the player's resizing does. */
+    public void size(double width, double height) throws Exception {
+        act(() -> {
+            stage.setWidth(width);
+            stage.setHeight(height);
+        });
     }
 
     /** What the strip holds at its right, in order: the words of each part ("Building", the rating, "Menu"...). */
