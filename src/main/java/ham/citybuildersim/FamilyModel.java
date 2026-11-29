@@ -656,6 +656,7 @@ public class FamilyModel implements HouseholdBalance.Census {
         boolean keep = remembers && haveFormed;
         lastKept = 0; lastReformed = 0; lastNoLongerFit = 0; lastNew = 0;
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
+        lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
 
         if (adults <= 0 && seniors <= 0 && elders <= 0) {
             orphans[AgeBand.BABY.ordinal()]  = Math.max(0, babies);
@@ -718,19 +719,6 @@ public class FamilyModel implements HouseholdBalance.Census {
         double youngShare = allAdults > 0
                 ? Math.max(0, Math.min(1, cohorts.get(AdultStage.YOUNG) / allAdults)) : 0;
         double[][] rem = new double[stages.length][];
-        /*
-         * The children who may come home with their parents this month (2c),
-         * at most: bringHome() brings back no more adults than left the
-         * at-home count and joined the families. Kept out of what the
-         * established's kept households may draw of the young's (HS2).
-         */
-        double[] comingHome = new double[3];
-        if (keep && hadAtHome > 0) {
-            double back = Math.max(0, Math.min(hadAtHome - this.atHomeAdults, adults - hadInFamilies));
-            for (int b = 0; b < comingHome.length && b < hadWithThem.length; b++) {
-                comingHome[b] = Math.max(0, hadWithThem[b]) * Math.min(1, back / hadAtHome);
-            }
-        }
         double[][][] built = new double[stages.length][][];
         FamilyStructure[][] orders = new FamilyStructure[stages.length][];
         double[] keptBefore = new double[stages.length];
@@ -743,7 +731,24 @@ public class FamilyModel implements HouseholdBalance.Census {
                     adults   * (g == AdultStage.YOUNG ? youngShare : 1 - youngShare) };
             built[k] = new double[FamilyStructure.values().length][PayTier.values().length];
             orders[k] = formableShapes(g);
+        }
 
+        /*
+         * ---- 2a. the newcomers first, each with their children (OX2; OX1) ----
+         *
+         * The month's arrivals, then the adults back in the families from the
+         * kitchen table, each placed with their own children before last
+         * month's households are kept, so a kept household never takes the
+         * adult a newcomer's child came with. See the banners below.
+         */
+        if (keep) {
+            double arrived = arrive(cohorts, orders, tierShare, rem, built);
+            bringHome(hadAtHome, hadWithThem, adults - hadInFamilies - arrived, youngShare,
+                    orders, tierShare, rem, built);
+        }
+
+        for (AdultStage g : stages) {
+            int k = g.ordinal();
             /*
              * ---- 2b. last month's working households, kept ----
              *
@@ -751,22 +756,20 @@ public class FamilyModel implements HouseholdBalance.Census {
              * band the kept households need more of than the pyramid has - the
              * babies who turned six, the adults who lost their jobs and left the
              * families - shrinks every shape that needs it by the shortfall, and a
-             * shape short of two bands shrinks by the worse. That is always
-             * enough: each band's need falls to at most what exists. What it
-             * frees goes back to the pool below. Stage by stage since HS2: the
+             * shape short of two bands shrinks by the worse; the established's households with
+             * children are kept first, from the people the newcomers left, and the
+             * households of adults alone from what those leave (OX2, keepFormed()).
+             * That is always enough: each band's need falls to at most what exists.
+             * What it frees goes back to the pool below. Stage by stage since HS2: the
              * young who turned 35 left the young's people, and the established's
              * kept households have them back only as the pool's.
              */
             if (keep) {
                 keptBefore[k] = g == AdultStage.YOUNG
-                        ? keepFormed(formedOf(g), orders[k], built[k], rem[k])
-                        : keepDrawing(formedOf(g), orders[k], built[k], rem[k], rem[AdultStage.YOUNG.ordinal()], comingHome);
+                        ? keepFormed(formedOf(g), orders[k], built[k], rem[k], false)
+                        : keepDrawing(formedOf(g), orders[k], built[k], rem[k], rem[AdultStage.YOUNG.ordinal()]);
             }
         }
-
-        // ---- 2c. the adults back in the families bring their children home (OX1; the banner below) ----
-        if (keep) bringHome(hadAtHome, hadWithThem, adults - hadInFamilies, youngShare,
-                orders, tierShare, rem, built);
 
         for (AdultStage g : stages) {
             int k = g.ordinal();
@@ -846,26 +849,22 @@ public class FamilyModel implements HouseholdBalance.Census {
 
     /**
      * The established's kept households (2b), out of their own people and, for
-     * the children, what the young's kept households left of theirs (`young`)
-     * beyond the children who may come home with young parents this month
-     * (2c; `comingHome`, every stage's, by band). Their own first, then the
-     * young's, and the established's own children coming home last, so they
-     * find room as before HS2's offer.
+     * the children, what the young's kept households left of theirs (`young`).
+     * Their own first, then the young's, so they find room as before HS2's
+     * offer. The newcomers' children are placed before either (2a, OX2), so
+     * none is left in a pool to be reserved for them.
      */
-    private double keepDrawing(double[][] had, FamilyStructure[] order, double[][] m, double[] own, double[] young,
-                               double[] comingHome) {
+    private double keepDrawing(double[][] had, FamilyStructure[] order, double[][] m, double[] own, double[] young) {
         double[] spare = new double[CHILD_BANDS], pool = own.clone();
         for (int b = 0; b < CHILD_BANDS; b++) {
-            double mayComeHome = comingHome[b] * shareOfStage(AgeBand.values()[b], AdultStage.YOUNG);
-            spare[b] = Math.max(0, young[b] - mayComeHome);
+            spare[b] = Math.max(0, young[b]);
             pool[b] = Math.max(0, own[b]) + spare[b];
         }
-        double kept = keepFormed(had, order, m, pool);
+        double kept = keepFormed(had, order, m, pool, true);
         for (int b = 0; b < own.length; b++) {
             if (b >= CHILD_BANDS) { own[b] = pool[b]; continue; }
             double o = Math.max(0, own[b]), used = Math.max(0, o + spare[b] - pool[b]);
-            double ownFree = Math.max(0, o - comingHome[b] * shareOfStage(AgeBand.values()[b], AdultStage.ESTABLISHED));
-            double fromOwn = Math.min(used, ownFree);
+            double fromOwn = Math.min(used, o);
             double fromSpare = Math.min(spare[b], used - fromOwn);
             young[b] -= fromSpare;
             own[b] = Math.max(0, o - (used - fromSpare));
@@ -873,11 +872,11 @@ public class FamilyModel implements HouseholdBalance.Census {
         return kept;
     }
 
-    /** One stage's kept households (2b): last month's record of the stage less the share that re-forms, shrunk to the people the stage has; returns the households kept, and takes their people out of the stage's pool. */
-    private double keepFormed(double[][] had, FamilyStructure[] order, double[][] m, double[] remaining) {
+    /** One stage's kept households (2b): last month's record of the stage less the share that re-forms, shrunk to the people the stage has, the households with children first when `childrenFirst` (the established's, OX2); returns the households kept, and takes their people out of the stage's pool. */
+    private double keepFormed(double[][] had, FamilyStructure[] order, double[][] m, double[] remaining,
+                              boolean childrenFirst) {
         double keptBefore = 0;
         double[][] kept = new double[FamilyStructure.values().length][PayTier.values().length];
-        double[] need = new double[remaining.length];
         for (FamilyStructure shape : order) {
             for (PayTier tier : PayTier.values()) {
                 double h = had[shape.ordinal()][tier.ordinal()];
@@ -885,29 +884,57 @@ public class FamilyModel implements HouseholdBalance.Census {
                 kept[shape.ordinal()][tier.ordinal()] = h * (1 - REFORMING_EACH_MONTH);
                 keptBefore += kept[shape.ordinal()][tier.ordinal()];
             }
-            double count = 0;
-            for (double v : kept[shape.ordinal()]) count += v;
-            for (int b = 0; b < remaining.length; b++) need[b] += count * shape.membersOf(AgeBand.values()[b]);
         }
-        double[] fits = new double[remaining.length];
-        for (int b = 0; b < remaining.length; b++) {
-            fits[b] = need[b] > remaining[b] && need[b] > 0 ? Math.max(0, remaining[b]) / need[b] : 1;
-        }
+        /*
+         * THE ESTABLISHED'S HOUSEHOLDS WITH CHILDREN ARE KEPT FIRST, then
+         * their households without (OX2), the builder's own order (the class's
+         * note: the shapes with dependants first, "so children actually end up
+         * in families rather than being left over after every adult has been
+         * packed into a childless couple"). Each group shrinks by its own
+         * bands' shortfall, the worse of two for a shape short of both. Every
+         * shape alike, as it was, a month short of adults (a layoff, the
+         * leavers) shrank the families with children as far as the couples,
+         * though their children were more than the adults gone took with them,
+         * and every adult had gone to a kept household, so the rest waited in
+         * the orphan section (DeathRecordCheck's closed town, OX2's notes).
+         *
+         * THE YOUNG'S STILL SHRINK ALIKE: the stage the children end in is the
+         * established's (HS2: what the young's households do not hold, theirs
+         * do), and the young's pool holds babies the established's families
+         * held last month. Kept first, the young's families took them back and
+         * the established's large families, short of their baby, left their
+         * other children over (OX2's notes: 32 of section 4's 6-12s in one
+         * month). A month short of nobody keeps every shape whole either way.
+         */
         double keptAfter = 0;
-        for (FamilyStructure shape : order) {
-            double f = 1;
-            for (int b = 0; b < remaining.length; b++) {
-                if (shape.membersOf(AgeBand.values()[b]) > 0) f = Math.min(f, fits[b]);
+        for (boolean withChildren : childrenFirst ? new boolean[] { true, false } : new boolean[] { true }) {
+            double[] need = new double[remaining.length];
+            for (FamilyStructure shape : order) {
+                if (childrenFirst && (shape.dependants() > 0) != withChildren) continue;
+                double count = 0;
+                for (double v : kept[shape.ordinal()]) count += v;
+                for (int b = 0; b < remaining.length; b++) need[b] += count * shape.membersOf(AgeBand.values()[b]);
             }
-            double count = 0;
-            for (PayTier tier : PayTier.values()) {
-                double v = kept[shape.ordinal()][tier.ordinal()] * f;
-                m[shape.ordinal()][tier.ordinal()] += v;
-                count += v;
-            }
-            keptAfter += count;
+            double[] fits = new double[remaining.length];
             for (int b = 0; b < remaining.length; b++) {
-                remaining[b] -= count * shape.membersOf(AgeBand.values()[b]);
+                fits[b] = need[b] > remaining[b] && need[b] > 0 ? Math.max(0, remaining[b]) / need[b] : 1;
+            }
+            for (FamilyStructure shape : order) {
+                if (childrenFirst && (shape.dependants() > 0) != withChildren) continue;
+                double f = 1;
+                for (int b = 0; b < remaining.length; b++) {
+                    if (shape.membersOf(AgeBand.values()[b]) > 0) f = Math.min(f, fits[b]);
+                }
+                double count = 0;
+                for (PayTier tier : PayTier.values()) {
+                    double v = kept[shape.ordinal()][tier.ordinal()] * f;
+                    m[shape.ordinal()][tier.ordinal()] += v;
+                    count += v;
+                }
+                keptAfter += count;
+                for (int b = 0; b < remaining.length; b++) {
+                    remaining[b] -= count * shape.membersOf(AgeBand.values()[b]);
+                }
             }
         }
         for (int b = 0; b < remaining.length; b++) remaining[b] = Math.max(0, remaining[b]);
@@ -990,7 +1017,8 @@ public class FamilyModel implements HouseholdBalance.Census {
        placed the pool's children with the pool's adults as if they had come
        home). Their children are last month's children at home,
        band by band, at that household's own rate to an adult. They are placed
-       after the kept households and before the city's pool, by the builder's
+       before the kept households since OX2, with the month's arrivals (the
+       banner below), and before the city's pool, by the builder's
        own order and its own half a shape, pass after pass, into the shapes
        that hold a child, until every child who came back is in a household
        with the adults who came back. Passes rather than every shape taking
@@ -1013,7 +1041,7 @@ public class FamilyModel implements HouseholdBalance.Census {
 
     private double lastBackAdults, lastBackChildren, lastBackChildrenHome;
 
-    /** Adults back in the families this month: last month's adults at home less this month's, when that fell, and no more than the families' adults grew by. */
+    /** Adults back in the families this month: last month's adults at home less this month's, when that fell, and no more than the families' adults grew by beyond the arrivals' (OX2). */
     public double getLastBackAdults() { return lastBackAdults; }
     /** The children who came back with them, at last month's rate to an adult at home. */
     public double getLastBackChildren() { return lastBackChildren; }
@@ -1022,7 +1050,9 @@ public class FamilyModel implements HouseholdBalance.Census {
 
     /**
      * Places the adults back in the families with their children, after the
-     * kept households and before the pool; see the banner above. Stage by
+     * arrivals and before the kept households and the pool (OX2); see the
+     * banner above; `familiesGrew` is the families' adult gain less the
+     * arrivals' adults. Stage by
      * stage since HS2: the adults back split as the adults at home did, pro
      * rata to the pyramid's stages, and their children by youngShareOf, each
      * stage's group placed in its own shapes.
@@ -1086,6 +1116,70 @@ public class FamilyModel implements HouseholdBalance.Census {
         double sum = 0;
         for (int b = 0; b < AgeBand.ADULT.ordinal(); b++) sum += Math.max(0, group[b]);
         return sum;
+    }
+
+    /* =======================================================================
+       THE ARRIVALS' CHILDREN COME WITH THEIR ADULTS (OX2, 2026-11-29)
+
+       A city's newcomers arrive in its own proportions (PopulationCohorts.
+       migrate), the children among them, and until this the children went
+       to the builder as loose children in the pool, where the half a shape
+       (SHAPE_TAKE) left part of them over: the orphan section of a growing
+       city was mostly its arrivals' children, a share of every month's
+       arrivals. DeathRecordCheck's twin towns parted by it: behind the
+       closed town's wave the arrivals rose (9 to 114 a month on 0.9.131's
+       model) two months before its twin's, and its orphans filled two months
+       sooner (OX1's notes, "The m60 line is not OX1's own").
+
+       NOW THE ARRIVALS COME AS FAMILIES. Children do not move to a city on
+       their own: a child who moves moves with a parent, and a parent who goes
+       first leaves the children where they were until the household follows
+       (OX2's notes, "Reality"). The month's net arrivals, when they rose, are
+       the same share of the families' people as of the city's, band by band
+       and stage by stage (the arrivals' adults at the city's own rate of
+       work, the aggregate having no other), and they are placed together by
+       placeTogether(), the re-employed's way (OX1): the builder's order and
+       its half a shape, pass after pass, until every child who came is in a
+       household with the adults who came. Their adults left over, the second
+       earners and those with no child, join the pool. A month the city
+       shrank brings nobody: the leavers are taken from every household alike.
+
+       BEFORE THE KEPT HOUSEHOLDS, with the adults back (2a in rebuild()), so
+       last month's households never take an adult a newcomer's child came
+       with. The adults back are then capped by the families' growth less the
+       arrivals' adults, so an arrival is never also counted as coming home.
+
+       WITH THE MEMORY ON ONLY, as OX1's: a bare model rebuilds everybody, and
+       its builder's residue is still the orphan section (OutsideCheck: "they're
+       the orphans"). Nothing new is saved: the share is this month's flow,
+       read off the pyramid the month it moved.
+       ======================================================================= */
+
+    private double lastArrivedAdults, lastArrivedChildren, lastArrivedChildrenHome;
+
+    /** The arrivals' adults in the families this month: the families' adults at the month's net arrivals' share of the city, when it rose. */
+    public double getLastArrivedAdults() { return lastArrivedAdults; }
+    /** The children who came with them, band by band at the same share of the families' children. */
+    public double getLastArrivedChildren() { return lastArrivedChildren; }
+    /** ...of whom this many were placed in a household with them: all, while their adults last. */
+    public double getLastArrivedChildrenHome() { return lastArrivedChildrenHome; }
+
+    /** Places the month's arrivals in the families with their children, before the kept households; returns the arrivals' adults. See the banner above. */
+    private double arrive(PopulationCohorts cohorts, FamilyStructure[][] orders, double[] tierShare, double[][] rem,
+                          double[][][] built) {
+        double total = cohorts.total();
+        double share = total > 0 ? Math.max(0, Math.min(1, cohorts.getLastMigration() / total)) : 0;
+        if (share <= 0) return 0;
+        int adult = AgeBand.ADULT.ordinal();
+        for (AdultStage g : AdultStage.values()) {
+            int k = g.ordinal();
+            double[] group = new double[rem[k].length];
+            for (int b = 0; b < group.length; b++) group[b] = Math.max(0, rem[k][b]) * share;
+            lastArrivedAdults += group[adult];
+            lastArrivedChildren += childrenIn(group);
+            lastArrivedChildrenHome += placeTogether(group, orders[k], tierShare, rem[k], built[k]);
+        }
+        return lastArrivedAdults;
     }
 
     /**
@@ -2621,6 +2715,7 @@ public class FamilyModel implements HouseholdBalance.Census {
         haveFormed = false;
         lastKept = 0; lastReformed = 0; lastNoLongerFit = 0; lastNew = 0;
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
+        lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
         if (saved.length >= base + 3 + outside) {
             outsideAdults = saved[i++];
             for (int b = 0; b < bandNames.length; b++) {
@@ -2782,5 +2877,6 @@ public class FamilyModel implements HouseholdBalance.Census {
         haveFormed = false;
         lastKept = 0; lastReformed = 0; lastNoLongerFit = 0; lastNew = 0;
         lastBackAdults = 0; lastBackChildren = 0; lastBackChildrenHome = 0;
+        lastArrivedAdults = 0; lastArrivedChildren = 0; lastArrivedChildrenHome = 0;
     }
 }
