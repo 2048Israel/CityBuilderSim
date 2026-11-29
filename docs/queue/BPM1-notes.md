@@ -113,8 +113,8 @@ and world carry at face and keep no equity bridge; the treasury's book already u
 
 All on the laptop, one JVM at a time, from `target/classes` with the harnesses compiled beside them.
 
-- **BondPremiumCheck** (new, in `AllChecks` after HoldersCheck): eleven sections, 170 assertions since REV-BPM1's mends
-  (section 9 below), green in 63 s.
+- **BondPremiumCheck** (new, in `AllChecks` after HoldersCheck): twelve sections since REV-BPM1's mends (section 9 below),
+  188 assertions, green in about a minute and a half on the laptop.
   1. The auction: a twenty-year line reopened at 3.80% on its 3.875% coupon, $170.83k of face for $172.37k. The bank held $0.648k
      of face with $0.0836k of its own discount, and took $42.70k for $43.08k: a premium of $0.385k, $0.302k past its own discount.
      After the settle it carries $43.646k on $43.344k of face, its own discount -$0.302k, at a yield of 3.825%, under the coupon.
@@ -208,12 +208,22 @@ baseline's. Pending the go.
    -7.000), a deep discount over the ceiling, and a callable ten-year the desk bought at 125 a hundred, the first call two months
    out: that accretion's yield -85.854%, under the floor, prices the slice to the call at what the bank carries; the next takes the
    remainder whole; the call opens with no premium left, and the call at 100 books no loss.
-3. **P2, the Bank tab's balance-sheet bar** (`ui/BankScreen.sheetSegments()`, was `ui/BankScreen.java:2416`; this one ui/ file the
+3. **P2, the Bank tab's balance sheet** (`ui/BankScreen.sheetSegments()`, was `ui/BankScreen.java:2416`; this one ui/ file the
    orchestrator gave BPM1 for the mend). The discount line is signed, and the owes bar drew only what is over nothing, so with a net
-   premium the owes bar (liabilities and equity) was the premium longer than the owns bar. The premium is drawn on the owns bar
-   beside the city's paper, part of what the paper is carried at. No harness reads the bars; read on a scratch city carrying a net
-   premium of $0.301k (the real `sheetSegments()`, no window): the owns bar less the set-aside tick, $818.636k, is the owes bar to
-   the cent.
+   premium the owes bar (liabilities and equity) was the premium longer than the owns bar. The first mend drew the premium on the
+   owns bar, and the second look (on e0efdc70b, `ui/BankScreen.java:2402`) found it on the segments alone: with assets 100 and a
+   premium of 7 both bars ended at 107 while "Owns", the key's and the statement's Total assets and the allowance and year-ago ticks
+   said 100. ★10 **One classification, the sheet's**: the premium stays where `Bank.sheet()` has it, the discount line below
+   nothing, netted from what the bank owes, so every total, word, ratio and the formal statement (`SectorStatements.bankSheet()`)
+   already agree; the owes bar is drawn whole and the premium is the tick at its net total, "less its premium", as the owns bar
+   draws its allowance. Both bars' net ticks then meet at the sheet's assets, which is its liabilities and equity. The (i) and the
+   discount line's sentence say so. Moving the premium to the owns side instead would have had to move the model's totals, the
+   ratios and the formal statement with it, or leave them saying otherwise. BondPremiumCheck section 12 reads the tab's own
+   `sheetSegments()` (a `UserInterface(Game)` never shown, as BuildMenuCheck binds one; the screen's members by reflection) on a
+   city carrying a net premium now ($0.292k) and a year ago ($0.300k). The owns bar less what is set aside ends at the sheet's
+   assets, as does its net tick. The owes bar less the premium ends at the sheet's liabilities and equity. The premium's tick sits
+   there and is named with it. The words say the sheet's assets and liabilities, and a year ago's two ticks are the sheet's then
+   and meet. On e0efdc70b's BankScreen it fails two lines (the owns bar $939.599k for $939.307k; no net tick).
 
 Shown red: sections 5 and 6 on ce3e5a208's `Bank` and `Debt` fail eleven lines (the solver at -50.0%, the step -4.79 for -7.00,
 the remainder -0.548 for -1.262 a month from the call, the premium left when the call opens, the buyback's gain, preview and equity

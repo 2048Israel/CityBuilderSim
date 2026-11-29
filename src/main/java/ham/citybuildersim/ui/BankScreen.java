@@ -2389,20 +2389,11 @@ final class BankScreen {
 
         List<Segment> owns = new ArrayList<>();
         double gross = 0;
-        // BPM1: the discount line is signed, and below nothing it is a premium the bank carries on the city's paper, its net over the
-        // discounts: part of what the paper is carried at, so drawn beside it on this bar, where the owes bar, which draws only what is
-        // over nothing, leaves it out and its equity counts it (REV-BPM1, 2026-11-29: the owes bar was the premium the longer).
-        double premium = Math.max(0, -bank.sheet(Bank.Sheet.UNEARNED_DISCOUNT));
         for (SheetPart p : OWNS) {
             double a = bank.sheet(p.line());
             if (!(a > 0)) continue;
             gross += a;
             owns.add(seg(a, p.colour(), partTip(p.name(), a, assets)));
-            if (p.line() == Bank.Sheet.CITY_PAPER && premium > 0) {
-                gross += premium;
-                owns.add(seg(premium, Palette.LADDER[0], partTip("The premium it paid over face for the city's paper, not yet worn"
-                        + " off", premium, assets)));
-            }
         }
         if (equity < 0) {
             owns.add(new Segment(-equity, Palette.BAD, true, null, "the hole", "the hole: what it owes past what it owns\n"
@@ -2436,6 +2427,17 @@ final class BankScreen {
             owed += equity;
         }
         List<Tick> owesTicks = new ArrayList<>();
+        // BPM1: the discount line is signed, and below nothing it is a premium the bank carries on the city's paper past its discounts.
+        // The sheet has it on that line, against what the bank owes (Bank.sheet(): its liabilities net of it), and this bar draws only
+        // what is over nothing, so it is drawn as the owns bar draws its allowance: what it owes drawn whole, the premium the tick at the
+        // net total, which is the sheet's liabilities and equity, the owns bar's net and what the words, the key's totals, the statement
+        // and the year ago read (REV-BPM1, 2026-11-29: drawn on the owns bar instead, both bars ended the premium past the totals).
+        double premium = Math.max(0, -bank.sheet(Bank.Sheet.UNEARNED_DISCOUNT));
+        if (premium > 0) {
+            double net = equity > 0 ? bank.liabilitiesAndEquity() : liabilities;
+            owesTicks.add(tick(net, Palette.TEXT_HEAD, "less its premium " + m(premium),
+                    "What it owes and its owners', net of the premium it carries on the city's paper\n" + mFull(net)));
+        }
         if (known) {
             owesTicks.add(tick(bank.yearAgoLiabilitiesAndEquity(), Palette.TEXT_MUTED, null,
                     "a year ago\n" + mFull(bank.yearAgoLiabilitiesAndEquity())));
@@ -2453,7 +2455,8 @@ final class BankScreen {
     String sheetInfo(Bank bank) {
         return "What it owns, over what it owes and what is left for its owners, on one scale - the same money "
                 + "both ways. The loans are drawn whole and what it has set aside against them is the tick at the net "
-                + "total; a year ago is a grey tick on each bar. A bank that has lost more than it owns has a hole, "
+                + "total; what it owes is drawn whole too, and a premium it carries on the city's paper past its discounts "
+                + "is the tick at that bar's net total; a year ago is a grey tick on each bar. A bank that has lost more than it owns has a hole, "
                 + "outlined red. The city's own deposits are beside the sheet, not on it: the card below says why."
                 + (bank.knowsYearAgo() ? "" : " A year ago is kept from the first month played in this build, so it "
                 + "is not drawn until the city has lived a year of them.");
@@ -2621,7 +2624,8 @@ final class BankScreen {
                     + "beside the sheet, below.";
             case DESK_SHORT -> "Shares the desk owes, at their mark.";
             case UNEARNED_DISCOUNT -> "What it paid under face for the city's paper, which it earns over the paper's life "
-                    + "rather than the day it settles.";
+                    + "rather than the day it settles. Below nothing, it is the premium it paid over face past its discounts, "
+                    + "which it wears off the same way: the sheet nets it from what it owes.";
             case EQUITY -> "What is left for its owners: what it owns less what it owes - the city's preferred, the "
                     + "capital paid in and the earnings it kept, in ITS EQUITY IN PARTS, below.";
             case PREFERRED -> String.format("The senior preferred the city bought when the bank was under its minimum, "

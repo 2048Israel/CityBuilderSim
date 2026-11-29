@@ -1,5 +1,7 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.Pieces;
+import ham.citybuildersim.ui.UserInterface;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.ArrayList;
@@ -46,6 +48,9 @@ import java.util.List;
  * 11. The played finding: the ensemble's ZERO_HOT seed 4 (CBK3's solvency replay: m176's re-strike of -1,730.02), played past it on
  *     the ensemble's own founding, every month's audit, equity bridge and re-strike held; its m176 and m200 printed as the ensemble's
  *     columns, so the replay is matched to the runner's CSV and the box's.
+ * 12. The Bank tab's balance sheet (REV-BPM1's P2): a net premium where the sheet has it, on the discount line against what the bank
+ *     owes, read on the tab's own BankScreen.sheetSegments(): the owns bar's net is the sheet's assets, the owes bar drawn whole with
+ *     the premium the tick at its net, the sheet's liabilities and equity; the words say the sheet's totals, and a year ago the same.
  *
  * Every section causes its condition on a fixture of its own, in GameFiles.scratch (never a player's slots); `BondPremiumCheck 7`
  * runs section 7 alone.
@@ -244,6 +249,7 @@ public class BondPremiumCheck {
         if (wanted(args, 8)) theBridge();
         if (wanted(args, 9)) throughASave();
         if (wanted(args, 10)) theHeldPair();
+        if (wanted(args, 12)) theSheetOnTheTab();
         // The ensemble's city is played as the ensemble plays it: the builders' rule as it stands.
         BuildingManager.buildersShortOn = buildersShort;
         if (wanted(args, 11)) thePlayedFinding();
@@ -1051,6 +1057,102 @@ public class BondPremiumCheck {
         out.printf("   %s: carried $%,.9fk, the book's $%,.9fk%n", when, g.getBank().getUnearnedDiscount(), g.getDebtManager().bankUnearnedDiscount());
         close(when + ": the two agree", heldGap(g), 0, heldTolerance(g));
         close("...and nothing was re-struck to make them", g.getBank().getDiscountRestruck(), 0, 0);
+    }
+
+    /* =====================================================================
+       12. THE BANK TAB'S BALANCE SHEET
+       ===================================================================== */
+
+    /** How many months section 12 plays past the premium's settle, so the sheet a year ago carries the premium too. */
+    static final int SHEET_YEAR = 13;
+
+    /**
+     * The Bank tab's two bars as its own BankScreen.sheetSegments() works them out for a city, undrawn: a window bound to the city and
+     * never shown (UserInterface(Game), as BuildMenuCheck binds one), the screen's members read by reflection, being its package's.
+     * The bars' lengths, their ticks, their words, and the screen's own money words (BankScreen.m()) to read the words against.
+     */
+    record SheetBars(double owns, double owes, List<Pieces.Tick> ownsTicks, List<Pieces.Tick> owesTicks, String ownsWords,
+                     String owesWords, java.util.function.DoubleFunction<String> money) {
+        @SuppressWarnings("unchecked")
+        static SheetBars of(Game g) throws Exception {
+            UserInterface ui = new UserInterface(g);
+            java.lang.reflect.Field f = UserInterface.class.getDeclaredField("bankScreen");
+            f.setAccessible(true);
+            Object screen = f.get(ui);
+            java.lang.reflect.Method segments = screen.getClass().getDeclaredMethod("sheetSegments");
+            segments.setAccessible(true);
+            Object bars = segments.invoke(screen);
+            java.lang.reflect.Method m = screen.getClass().getDeclaredMethod("m", double.class);
+            m.setAccessible(true);
+            double owns = 0, owes = 0;
+            for (Pieces.Segment seg : (List<Pieces.Segment>) part(bars, "owns")) owns += seg.amount();
+            for (Pieces.Segment seg : (List<Pieces.Segment>) part(bars, "owes")) owes += seg.amount();
+            return new SheetBars(owns, owes, (List<Pieces.Tick>) part(bars, "ownsTicks"), (List<Pieces.Tick>) part(bars, "owesTicks"),
+                    (String) part(bars, "ownsWords"), (String) part(bars, "owesWords"), x -> {
+                        try { return (String) m.invoke(null, x); } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
+                    });
+        }
+
+        static Object part(Object record, String name) throws Exception {
+            java.lang.reflect.Method a = record.getClass().getDeclaredMethod(name);
+            a.setAccessible(true);
+            return a.invoke(record);
+        }
+
+        /** The first tick whose name starts so (null: the year ago's, which has none), or null. */
+        static Pieces.Tick named(List<Pieces.Tick> ticks, String start) {
+            for (Pieces.Tick t : ticks) if (start == null ? t.name() == null : t.name() != null && t.name().startsWith(start)) return t;
+            return null;
+        }
+    }
+
+    /**
+     * REV-BPM1's P2 (its second look, 2026-11-29): the premium drawn on the owns bar alone left both bars the premium past the totals
+     * their words and the key say. The sheet nets a premium from what the bank owes (the discount line, signed), and the tab says so
+     * on every part of it: the owes bar drawn whole, the premium the tick at its net, as the owns bar draws its allowance.
+     */
+    static void theSheetOnTheTab() throws Exception {
+        out.println("\n--- 12. the Bank tab's balance sheet: a net premium where the sheet has it, against what the bank owes, the same on the"
+                + " bars, the words, the totals and the ticks ---");
+        Settled s = premiumSettled("bondpremium-sheet", false, 20, false);
+        if (!premiumFixture("a twenty-year line", s)) return;
+        Game city = s.city();
+        for (int m = 0; m < SHEET_YEAR; m++) play(city);
+        Bank bank = city.getBank();
+        double premium = -bank.sheet(Bank.Sheet.UNEARNED_DISCOUNT), premiumThen = -bank.yearAgo(Bank.Sheet.UNEARNED_DISCOUNT);
+        double assets = bank.sheet(Bank.Sheet.ASSETS), allowance = bank.sheet(Bank.Sheet.ALLOWANCE);
+        double liabilities = bank.sheet(Bank.Sheet.LIABILITIES), equity = bank.sheet(Bank.Sheet.EQUITY), net = bank.liabilitiesAndEquity();
+        out.printf("   the sheet: assets $%,.6fk (set aside $%,.6fk), liabilities $%,.6fk, equity $%,.6fk; the premium $%,.6fk, a year ago $%,.6fk%n",
+                assets, -allowance, liabilities, equity, premium, premiumThen);
+        if (!fixture("fixture: the bank carries a net premium on the city's paper, and carried one a year ago, its equity over nothing",
+                premium > 0 && bank.knowsYearAgo() && premiumThen > 0 && equity > 0)) return;
+        SheetBars b = SheetBars.of(city);
+        double tol = 1e-9 * Math.max(1, assets);
+        out.printf("   the bars: owns $%,.6fk, owes $%,.6fk; \"%s\" / \"%s\"%n", b.owns(), b.owes(), b.ownsWords(), b.owesWords());
+        close("the owns bar, drawn whole, less what it has set aside, ends at the sheet's assets: the premium is not on it", b.owns() + allowance,
+                assets, tol);
+        Pieces.Tick setAside = SheetBars.named(b.ownsTicks(), "less set aside");
+        if (allowance < 0 && fixture("fixture: ...its net tick is drawn", setAside != null)) {
+            close("...its net tick at the sheet's assets", setAside.at(), assets, tol);
+        }
+        close("the owes bar, drawn whole, less the premium, ends at the sheet's liabilities and equity", b.owes() - premium, net, tol);
+        Pieces.Tick less = SheetBars.named(b.owesTicks(), "less its premium");
+        if (fixture("fixture: ...the premium is the tick at its net, named", less != null)) {
+            close("...that tick at the sheet's liabilities and equity (the key's and the statement's total)", less.at(), net, tol);
+            close("...which is the owns bar's net: the two bars meet at one figure", less.at(), assets, tol);
+            assertTrue("...named with the premium the sheet carries", less.name().equals("less its premium " + b.money().apply(premium)));
+        }
+        assertTrue("the owns words say the sheet's assets (the key's and the statement's Total assets)",
+                b.ownsWords().startsWith("Owns " + b.money().apply(assets) + " "));
+        assertTrue("the owes words say the sheet's liabilities, net of the premium (the key's and the statement's Total liabilities)",
+                b.owesWords().startsWith("Owes " + b.money().apply(liabilities) + " "));
+        Pieces.Tick ownsThen = SheetBars.named(b.ownsTicks(), null), owesThen = SheetBars.named(b.owesTicks(), null);
+        if (fixture("fixture: a year ago is a tick on each bar", ownsThen != null && owesThen != null)) {
+            close("a year ago the owns tick is the sheet's assets then", ownsThen.at(), bank.yearAgo(Bank.Sheet.ASSETS), tol);
+            close("...the owes tick its liabilities and equity then, the premium then netted the same way", owesThen.at(),
+                    bank.yearAgoLiabilitiesAndEquity(), tol);
+            close("...and the two meet", ownsThen.at(), owesThen.at(), tol);
+        }
     }
 
     /* =====================================================================
