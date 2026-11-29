@@ -165,14 +165,12 @@ public final class BusinessServices extends Sector {
             if (t.getResearches() != null) continue;
 
             JobType licence = t.getRequiresLicence();
-            double need = licence == null ? 0
-                    : game.licencesNeededFor(t, 1) + licencesOnSite(licence, game);
-            double have = licence == null ? 0 : game.getPopulationManager().spareLicences(licence);
-            if (licence != null && have < need) {
+            double lacking = licencesLacking(t, game);
+            if (licence != null && lacking > 0) {
                 sawLicenceWall = true;
-                if (wanted == null || need - have < shortBy) {
+                if (wanted == null || lacking < shortBy) {
                     wanted = licence;
-                    shortBy = need - have;
+                    shortBy = lacking;
                 }
                 continue;
             }
@@ -232,6 +230,38 @@ public final class BusinessServices extends Sector {
      */
     @Override
     public boolean bleedsWhileLent() { return true; }
+
+    /**
+     * How many licences short of opening one of this template the city is (ASH3, finding 15): its own licensed posts at the
+     * share Game.licencesNeededFor() holds the first of a kind to, and what the practices on site will ask for, less the
+     * licences spare; nothing or less for a template that needs no licence or can open. plan()'s test, and licencesShort()'s.
+     */
+    private double licencesLacking(BuildingsTemplate t, Game game) {
+        JobType licence = t.getRequiresLicence();
+        if (licence == null) return 0;
+        return game.licencesNeededFor(t, 1) + licencesOnSite(licence, game) - game.getPopulationManager().spareLicences(licence);
+    }
+
+    /**
+     * The licences of this kind the sector waits on (ASH3, finding 15): what the practice nearest to opening is short of, or
+     * nothing when one could open or none asks for the kind. A sector held for want of engineers is demand for the school that
+     * makes them (CityNeeds.hires()), which the sector's posts alone never were: a practice that cannot open has no posts for
+     * the school's graduates to be counted against.
+     */
+    public double licencesShort(Game game, JobType licence) {
+        double nearest = 0;
+        boolean seen = false;
+        if (buildings == null) return 0;
+        for (BuildingsTemplate t : buildings.getTemplatesBySector(key())) {
+            // Skipped as plan() skips them: a lab's licence is not a practice's.
+            if (t.getResearches() != null || licence == null || t.getRequiresLicence() != licence) continue;
+            double lacking = licencesLacking(t, game);
+            if (!(lacking > 0)) return 0;
+            nearest = seen ? Math.min(nearest, lacking) : lacking;
+            seen = true;
+        }
+        return nearest;
+    }
 
     /**
      * The licences of one kind this sector's practices on site will ask for

@@ -1,5 +1,6 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.sectors.BusinessServices;
 import ham.citybuildersim.sectors.Retail;
 
 import java.util.List;
@@ -267,8 +268,108 @@ public class AshbourneMendsCheck {
 
     /* ======================= 2. a licence wait is its school's demand ======================= */
 
+    /** The degree-holders section 2's town has to enrol in a school above them: many more than the wait, so it is the posts that bind and not the students. */
+    static final double GRADUATES = 1000;
+    /** What an engineer's licence pays over a diploma, as a multiple: the return that makes the Institute of Technology's students willing (BuildAdviceCheck's controlled return). */
+    static final double LICENCE_PREMIUM = 3;
+    /** The licences written into the town whose office stands, to move its vacancy under a held answer. */
+    static final double LICENCES_WRITTEN = 20;
+    static final String OFFICE = "Engineering Services Office";
+
+    /** The town's degree-holders, the engineers' wage and the fees paid, put back (a month rewrites the workforce and may reprice the wage). */
+    static void graduates(Game g, JobType licence) {
+        g.getPopulationManager().restoreWorkforce((long) (2 * GRADUATES));
+        g.getPopulationManager().getSkilledHeads()[WageBand.UNIVERSITY.ordinal()] = GRADUATES;
+        g.getLabourMarket().getWages()[licence.ordinal()] = LICENCE_PREMIUM * g.getLabourMarket().getWage(JobType.DIPLOMA);
+        g.getEducation().setTuitionSubsidy(1);
+    }
+
+    static boolean sameBits(double a, double b) { return Double.doubleToLongBits(a) == Double.doubleToLongBits(b); }
+
     static void licenceWait() {
         System.out.println("\n--- 2. a sector waiting on licences makes the school that grants them wanted ---");
+        EducationType school = EducationType.ENGINEERING;
+        JobType licence = school.licenses();
+        Game g = TreasuryCheck.founded("ash3-licence");
+        play(g);
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 50_000_000L);
+        BusinessServices bs = g.getSectors().businessServices();
+        PopulationManager pm = g.getPopulationManager();
+        BuildingsTemplate office = template(g, OFFICE);
+        graduates(g, licence);
+        double bar = Game.LICENCE_COVER_TO_OPEN * office.getLicensedPosts();
+
+        check("fixture: the town holds no engineer, and the office the sector would open is refused for want of them",
+                pm.getLicensed(licence) == 0 && !g.hasLicencesFor(office, 1)
+                        && g.buildStack(office, 1, true) == Game.BuildResult.NO_LICENCE);
+        check("fixture: no post asks for an engineer, standing or on site, so the school was wanted for nothing before ASH3",
+                g.getJobs()[licence.ordinal()] == 0 && g.getBuildingManager().getStacksUnderConstruction().isEmpty());
+        double wait = bs.licencesShort(g, licence);
+        close("the sector's wait is the office's bar: half its licensed posts, the engineers it would need", wait, bar, 1e-9);
+        double come = CityNeeds.wouldCome(g, school);
+        report("fixture: more would enrol in the school than the wait, so the posts bind and not the students", come >= bar,
+                String.format("%,.1f would come, the wait %,.1f", come, wait));
+        double need = BuildAdvice.schoolNeed(g, school, BuildAdvice.NOW);
+        close("the school's need the advice quotes IS the licence wait (it read 0 on main: no post stood, so no vacancy)", need, wait, 1e-9);
+        close("...and it is what the school would see hired (CityNeeds.hires)", CityNeeds.hires(g, school, 1), wait, 1e-9);
+        List<CityNeeds.Need> rows = CityNeeds.measure(g, CityNeeds.PLAIN);
+        // Whether that is a ROW is the row's own rule: a class's worth, and FIRST_SCHOOL_SHARE of the smallest school for a first. One office's
+        // wait (half its seventy-eight posts) is under a first Institute's thirty percent of 520 seats, so it quotes the need and lists no row.
+        double first = CityNeeds.FIRST_SCHOOL_SHARE * CityNeeds.smallestSchool(g, school);
+        report("NEEDS YOU reads that need by its own rule: a row exactly when listsSchool() says so", (BuildAdviceCheck.schoolRow(rows, school) != null)
+                == CityNeeds.listsSchool(g, school, need, 0), String.format("the need %,.0f, a first school's %,.0f", need, first));
+
+        // BOTH SIDES: the licences held lift the wait, and the school with it, to the licence.
+        double[] grant = new double[JobType.values().length];
+        grant[licence.ordinal()] = bar - 1;
+        pm.addLicences(grant);
+        close("one engineer short of the bar, the wait is that one engineer", bs.licencesShort(g, licence), 1, 1e-9);
+        close("...and so is the school's need", BuildAdvice.schoolNeed(g, school, BuildAdvice.NOW), 1, 1e-9);
+        grant[licence.ordinal()] = 1;
+        pm.addLicences(grant);
+        close("the bar held, the sector waits on nothing", bs.licencesShort(g, licence), 0, 1e-9);
+        close("...and the school's need from this source is 0, as it read before", BuildAdvice.schoolNeed(g, school, BuildAdvice.NOW), 0, 1e-9);
+        check("...and the office opens", g.hasLicencesFor(office, 1));
+
+        // The office standing, played a month, its posts counted; the town's graduates put back after the month.
+        g.getBuildingManager().addStack(office, 1, true);
+        play(g);
+        graduates(g, licence);
+        double standing = g.getJobs()[licence.ordinal()];
+        check("fixture: the office stands with its engineers' posts, more than the licences held for them",
+                standing >= office.getJobs(licence) && standing > pm.getLicensed(licence));
+        double qualified = pm.getLicensed(licence), vacant = Math.max(0, standing - qualified);
+        double leaving = Math.min(qualified, standing) * school.months() * AgeBand.ADULT.monthlyOutflowRate();
+        double second = bs.licencesShort(g, licence);
+        double hires = CityNeeds.hires(g, school, 1);
+        close("a second office waits on the bar again, its first's licences spoken for", second, bar, 1e-9);
+        close("the school hires the larger of the standing vacancy and the wait, plus those leaving", hires, Math.max(vacant, second) + leaving, 1e-9);
+        report("...not their sum: the practices on site are in both, and a vacancy already counted is not counted twice",
+                hires < vacant + second + leaving, String.format("%,.2f against %,.2f", hires, vacant + second + leaving));
+
+        // HELD FIGURES (AP5, AP6): a scope holds the vacancies the wait reads (spareLicences), stamped with the licences among the
+        // numbers they were read from; a licence written under it must be read afresh.
+        try (WorksValue.Scope held = WorksValue.hold(g)) {
+            double warmNeed = BuildAdvice.schoolNeed(g, school, BuildAdvice.NOW), warmWait = bs.licencesShort(g, licence);
+            long warmVacancy = pm.getJobVacancy()[licence.ordinal()];
+            check("the held answer is warm: the vacancies were read once, and again at the same figures they are the same",
+                    held.vacanciesRead > 0 && sameBits(warmNeed, BuildAdvice.schoolNeed(g, school, BuildAdvice.NOW)));
+            long reads = held.vacanciesRead;
+            double[] more = new double[JobType.values().length];
+            more[licence.ordinal()] = LICENCES_WRITTEN;
+            pm.addLicences(more);
+            double heldNeed = BuildAdvice.schoolNeed(g, school, BuildAdvice.NOW), heldWait = bs.licencesShort(g, licence);
+            double bareNeed = WorksValue.bareWhile(() -> BuildAdvice.schoolNeed(g, school, BuildAdvice.NOW));
+            double bareWait = WorksValue.bareWhile(() -> bs.licencesShort(g, licence));
+            long vacancy = pm.getJobVacancy()[licence.ordinal()];
+            report("fixture: the licences written fill posts of the standing office, so a vacancy held from before is stale", vacancy < warmVacancy,
+                    String.format("%d vacant before, %d after", warmVacancy, vacancy));
+            report("after the licences are written, the held school's need is the bare reading, to the bit", sameBits(heldNeed, bareNeed),
+                    String.format("%,.6f against %,.6f", heldNeed, bareNeed));
+            report("...and the held wait is the bare wait, to the bit (the written engineers are at work, not spare)", sameBits(heldWait, bareWait),
+                    String.format("%,.6f against %,.6f, %,.6f before the write", heldWait, bareWait, warmWait));
+            check("...the held vacancies were read afresh: the licences are in the stamp they were read at", held.vacanciesRead > reads);
+        }
     }
 
     /* ======================= 3. the rollover nets against the operating balance ======================= */
