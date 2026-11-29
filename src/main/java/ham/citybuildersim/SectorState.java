@@ -162,6 +162,8 @@ public final class SectorState {
         public double upkeepSold;
         /** The pending household-service receipt, named and struck next month (HC1). */
         public double householdServices;
+        /** Sector.Ledger.parkingLet (RES4): the bays let households this month, struck next month. A save without it reads none. */
+        public double parkingLet;
         /** Sector.Ledger.paidToCity (FR3): the dues it pays the city this month, in its inputs. An older save reads none. */
         public double paidToCity;
         /** Sector.Ledger.servicesSold (FC2): the exports with no good behind them, by name (the builders' work sold abroad), in transit until the next strike. Unsaved until REV-FC2b, when a load struck the receipts into revenue with no line naming them. An older save reads none, which is what it had pending: no save before FC2 sold work abroad. */
@@ -185,6 +187,7 @@ public final class SectorState {
             s.oldMetalSold = l.oldMetalSold;
             s.upkeepSold = l.upkeepSold;
             s.householdServices = l.householdServices;
+            s.parkingLet = l.parkingLet;
             s.paidToCity = l.paidToCity;
             s.servicesSold = new LinkedHashMap<>(l.servicesSold);
             return s;
@@ -214,6 +217,7 @@ public final class SectorState {
             l.oldMetalSold = oldMetalSold;
             l.upkeepSold = upkeepSold;
             l.householdServices = householdServices;
+            l.parkingLet = parkingLet;
             l.paidToCity = paidToCity;
             if (servicesSold != null) l.servicesSold.putAll(servicesSold);
             return l;

@@ -24,7 +24,7 @@
 
 **Uses:** [PayTier](PayTier.md) (2), [Household](Household.md) (1)
 
-**Used by (5):** [CrimeCheck](CrimeCheck.md), [EducationCheck](EducationCheck.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [ServicesScreen](ServicesScreen.md)
+**Used by (6):** [CrimeCheck](CrimeCheck.md), [EducationCheck](EducationCheck.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [Parking](Parking.md), [ServicesScreen](ServicesScreen.md)
 
 ## Methods, in file order
 
