@@ -322,6 +322,61 @@ So the cause given for A1 and K2 on the earlier runs, "a rule on the core lets t
 runs show: the core itself sits 1.46 points over the target, under a rule that reads it and holds a higher rate than
 main's. A medium-term aim on the headline would not move A1. What lifts the core is not found here.
 
+## The cause of A1 and K2, found and mended (the orchestrator's (c), 2026-11-29)
+
+The orchestrator withdrew its acceptance of A1 and K2: no central bank holds the core 1.5 points over target for 180
+years under a rule that reads the core. A helper on the box replays (AUTO2's 16 seeds, both trees, the core, the
+rule's terms, credibility, expected inflation and the lean as columns each month; scripts and outputs in
+`target/ash/ash2h2/`) found it. Medians of per-seed means over m241-2400, ASH2 against main 0.9.224:
+
+- **Not the rule's terms.** The smoothed dial tracks its own rule to +0.02 points and holds a real rate 0.7 points
+  higher than main's; the neutral rate and phi the shadow applies are the Standard rule's. The hand-over costs 0.01.
+  0.43 of the gap is inside float rule months, so it is not the regimes. The headline-core gap is -0.04.
+- **Expectations.** Credibility 49.8% [40.5 to 57.4] against 73.5% [65.1 to 77.7], expected inflation 2.87% against
+  2.29%. Across the 32 runs A1 follows expected inflation (corr 0.92) and credibility (-0.68). A regression of the
+  year's change in the headline on the dial, the headline and expected inflation splits the long-run gap of +0.48
+  into expected +0.42, dial -0.41 and the tree +0.45.
+- **The lean.** Expectations measured the lean against `holdingRate()`, the Standard rule's whole advice at this
+  month's core. A dial closing RULE_CLOSE of its gap a month trails that advice for years in a lasting miss, and
+  each month it trails counts as a bank that does not lean. In months with the miss past tolerance the lean was 58.6%
+  against main's 89.2%, and credibility fell 0.13 a month (x100) against 0.03. Rebuilt with the dial at the unsmoothed
+  rule, ASH2's credibility is 61.6% and expected inflation 2.67%; main's is unchanged (its dial is the rule).
+- **Main's own bias, which the floor masked.** In rule months with the headline above zero, main runs 4.28% at a
+  2.10% real rate. In the 21.6% at or under zero (-2.07%, the dial at 0.16%, 53 spells a seed) its mean is pulled down
+  to 2.98%. The economy's neutral real rate in main's replays, where the headline stops moving, is 2.1% on the dial
+  less the headline and 2.7% on the dial less expected inflation, against the rule's 1%. With phi 1.5 that gap of
+  1.1 to 1.7 points sets inflation 2.2 to 3.4 points over target, as the 4.28% outside the floor shows. ASH2's dial
+  leaves zero within its 9-month half-life, so it is at 0% in 1.1% of months against main's 20.9%.
+
+**Two variants on the box (AUTO2 x16, patched classes):** V1 measures the lean on the rule's path. It gives A1 2.73%
+[2.28 to 3.41], 13 of 16 in the band, expected 2.18%, credibility 76.6%, the dial 5.54%, at 0% in 0.4% of months,
+the lean averaging 0.80. V3 has no smoothing at all: A1 2.74% [2.35 to 3.97], 13 of 16, expected 2.31%, credibility
+67.1%, the dial 5.24%, at 0% in 24.8%, the lean 0.67. Main is 2.91% [2.31 to 3.36], 12 of 16.
+
+**The mend (29e4fb82e) is V1.** `DebtManager.holdingPath(inflation)`: while the rule holds the dial, its shadow plus
+the Standard rule's distance from the bank's own rule at that inflation (the shadow itself at Standard); under the
+hand, a peg, gold or a band's currency aim, `holdingRate()` itself. Game's month gives it to
+`Expectations.takeMonth()` as the lean's yardstick, read at the core as before. CityNeeds' inflation reading and the
+Policy tab's "no lean counted" words read the same, so the three agree. It is pure and read live: no held figure reads
+it (the needs are measured at each draw), and no save field. RateRuleCheck section 6 proves it, and the money audit is
+now section 7. In a bare sustained miss at 6% against 2%, the path's lean averages 0.996 against the whole advice's
+0.890. Credibility after 127 months is 0.8308 on the path against 0.8354 for a bank on the rule's own rate and 0.7484
+by main's measure, so the path loses 5% of what main's measure takes. Loose leans less (0.645). A peg or the hand gets
+`holdingRate()` to the bit. In the town (Standard, the dial at neutral under the lowest target), the lean is struck
+against the path to the bit in all 12 months, and would have been another in 11. Red by mutation, both ways: Game's
+call back on `holdingRate()` fails the town's line (the lean 0.083 against the path's 1.0); `holdingPath()` returning
+the whole advice fails 6 lines.
+
+**Reality.** An inertial rule is a credible one: the bank is judged on the path it has announced. Clarida, Galí and
+Gertler (2000) estimate the Fed's rule with a smoothing coefficient near 0.8 a quarter, and Woodford (2003) shows the
+inertia itself steers expectations. Nobody reads a bank closing on its rule over quarters as a bank that does not
+fight inflation. The residual is main's: a Taylor rule with phi 1.5 run on a neutral real rate a point under the
+economy's runs inflation about two points over target. Taylor's own 1993 rule took 2% real, and central banks revise
+their estimate as the evidence moves (the FOMC's longer-run projection of the funds rate, the New York Fed's
+Holston-Laubach-Williams estimates). That is queued as ASH2-N (the ship file's Queued section, its brief in
+`docs/queue/ASH2-N.md`), not built here. ASH2-H, the medium-term aim on the headline, is not queued: the gap it would
+close is -0.04.
+
 ## The ensemble on 0.9.224 merged (label ASH2-3, on 6667cff64: main's ASH3 merged)
 
 80 of 80 runs on the gate box in 31.1 minutes, scored here against `docs/ensemble/0.9.224.md` (ASH3's). Its
@@ -333,10 +388,10 @@ baseline is committed as `docs/ensemble/ASH2.md` in place of ASH2-2's. **Batch v
   window lent beyond eligible collateral after haircuts". That is ASH3's own baseline case, WM1's, to the month, so
   it passes against the baseline's 1 (FAIL to PASS). ASH2-2's founding case, seed 3 at m130, does not recur.
 - **AUTO2 A1** PASS to FAIL: inflation m240 to the end 3.36% [2.61% to 3.92%], 4 of 16 in the band, against 2.91%.
-  A rule on the core lets the headline drift; accepted.
+  A rule on the core lets the headline drift; accepted, then withdrawn by (c): the cause is the lean (above), mended.
 - **SHOCK K2** PASS to FAIL: inflation m720-840 3.44% [0.15% to 7.09%] over the 3.00% bound, and only 0.05% over
   its twin's (the bound 1.00%), against 2.62% and -0.20%. The shock adds nothing: it is the headline's drift, A1's
-  class; accepted.
+  class; accepted, then withdrawn with A1's (above).
 - **HIGH T2** PASS to FAIL: 76,265 against 75% of 143,856. HIGH over its AUTO2 twin at the same month is 94.72%
   against the baseline's own 76.11%, so the shortfall is all the smaller twin; accepted.
 - **SHOCK T2** PASS to FAIL: 157,566 against 75% of 340,984 (ASH3 lifted SHOCK's baseline from 224,030). SHOCK over
