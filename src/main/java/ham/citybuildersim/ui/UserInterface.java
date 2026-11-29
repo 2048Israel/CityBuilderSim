@@ -192,7 +192,7 @@ public class UserInterface extends Application {
     /** The inbox's list, dropped down at the stage's top right while it is open (its envelope is the header's since 0.7.21). */
     VBox inboxCorner;
     /** The toasts, stacked at the stage's bottom right (0.7.20); see TOASTS. */
-    private VBox toastStack;
+    VBox toastStack;
     /** What gives the toasts' corner up on the page while one shows (TS1); see ToastRoom. */
     private ToastRoom toastRoom;
     /** The whole window, with a dialog laid over it when one is open (0.7.20). Not private: KeptBench gives the chart's full screen a stack to go in. */
