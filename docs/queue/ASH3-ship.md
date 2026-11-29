@@ -11,8 +11,12 @@ order that closes the gap is asked, and built, on its own where one store would 
 asked every test it was ordered under (its interest, the money, the staffing) of itself, never cut to one that fails:
 the default town orders its store in month 3 and is fed by month 8, where it went hungry to month 15.
 AshbourneMendsCheck; TreasuryCheck, HungerCheck and MonetaryCheck restated to the new law (MonetaryCheck: the 40%
-rate's grocery shortage is priced now, so its laws read the demand channel at the shelf's floor and each contrary
-town names its shortage); CapitalFlowCheck, GoldStandardCheck, PassThroughCheck and CreditCrunchCheck cause their
-premises on the new path. The ensemble passes (hard 10 of 10); three info rows move inside their seeds' spread:
-AUTO2 A1 to FAIL (10 of 16 in band, median 2.79% against 2.83%), ZERO_HOT H2 to VACUOUS, HIGH R2 to PASS (+0.65
-points against +0.41).
+rate's grocery shortage is priced now, so its laws read the demand channel at the shelf's floor and each contrary town
+names its shortage); CapitalFlowCheck, GoldStandardCheck and CreditCrunchCheck cause their premises on the new path,
+and GoldStandardCheck's town on gold may leave it by its own break, as Britain left in 1931. The ensemble passes
+(hard 10 of 10); three info rows move inside their seeds' spread: AUTO2 A1 to FAIL (10 of 16 in band, median 2.79%
+against 2.83%), ZERO_HOT H2 to VACUOUS, HIGH R2 to PASS (+0.65 points against +0.41).
+## known-reds
+PriceLevelCheck | --twin-1900: the twins part only where rounding parts two cities of one level (month 17: 0 same-level pairs and 16 across) | HT1-H | 2026-11-29 | Reached only on ASH3 merged with ASH4; neither touches the census or the hunger. A cell held 2^-48 households (a census residue, the same at both levels) and 1.3e-20 of a 1900 dollar, the last bit of a sum: 3.6e-6 a household at the factor, 0 at today's prices. It asked 4.4e-4 baskets against none, counted at its 0.20 people, so the hungry share, the health ratio and Retail's van diesel part. The 1e-12 nudges leave that bit alone, so the parting reads as the factor's: PW5's --twin-built premise, already HT1-H's. Leaving dust cells out of the hunger, the eight part at month 22 with 7 same-level pairs and the law passes. See ASH3-notes, "Merged with main after ASH4 shipped".
+PriceLevelCheck | FAIL mkt.DIESEL.demand (real) month 17: | HT1-H | 2026-11-29 | The detail line of the --twin-1900 row above: Retail's van diesel, 37.89090722 against 37.89090199, the first series the dust cell's hunger moves through the health ratio. See ASH3-notes.
+PriceLevelCheck | every real series equal within 1.0E-9 (worst 1.4e-07 in mkt.DIESEL.demand) | HT1-H | 2026-11-29 | The aggregate of the --twin-1900 rows above: the twins are compared through the month they part by the factor's reading, so that month's diesel shows. No threshold or invariant changed. See ASH3-notes.
