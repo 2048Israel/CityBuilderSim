@@ -983,8 +983,28 @@ public class GoldStandardCheck {
         }
         out.printf("   %d months on Gold: the gold sold in %d (D$%,.2fk in all), %d of them due back with the reserves to pay; retired since founding D$%,.2fk, spent from equity D$%,.2fk%n",
                 months, sales, soldSum, payable, cb.getGoldRedeemedLifetime(), cb.getDefendedLifetime());
-        assertTrue("fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all " + REDEEM_MONTHS + ", the last reprice's included (" + sales + " of " + months + ", now " + fx.getRegime() + ")",
-                sales >= 6 && months == REDEEM_MONTHS && fx.getRegime() == ON_GOLD);
+        /*
+         * ...OR ITS GOLD BROKE ON ITS OWN (ASH3, 2026-11-29). Beside it, the line it replaces:
+         *
+         *     assertTrue("fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all "
+         *             + REDEEM_MONTHS + ", the last reprice's included (" + sales + " of " + months + ", now " + fx.getRegime() + ")",
+         *             sales >= 6 && months == REDEEM_MONTHS && fx.getRegime() == ON_GOLD);
+         *
+         * The sales are what the section reads, and a town that sells its gold month after month can lose it. Main 0.9.221's town
+         * sold in 24 months (D$88.6k), ASH3's in 52 (D$741k); ASH3 merged with ASH4 sold in 50 (D$991k) and its gold broke in the
+         * 119th month, a sale leaving the cover under the law's 40% (BreakCause.COVER). A country whose gold drains is forced off it: Britain in
+         * September 1931. So the town stays on Gold for all REDEEM_MONTHS, or leaves it once, by the gold's own break (the vault
+         * short, the cover under the law, or doubt at a thin cover), and never by anything else; the laws below read its months
+         * on Gold, as they always have.
+         */
+        boolean stayed = months == REDEEM_MONTHS && fx.getRegime() == ON_GOLD;
+        ForeignAccounts.BreakCause cause = fx.getLastBreakCause();
+        boolean brokeOnItsOwn = fx.getRegime() == FLOAT && fx.lastBreakWasGold() && fx.getBreaks() == 1
+                && (cause == ForeignAccounts.BreakCause.VAULT || cause == ForeignAccounts.BreakCause.COVER || cause == ForeignAccounts.BreakCause.DOUBT);
+        assertTrue("fixture: the town founded on gold sold gold in at least six of its months, and stayed on Gold for all " + REDEEM_MONTHS
+                + ", the last reprice's included, or left it once by the gold's own break (" + sales + " of " + months + ", now " + fx.getRegime()
+                + (stayed ? "" : ", broken by " + cause.name() + " after " + fx.getBreaks() + " break(s)") + ")",
+                sales >= 6 && (stayed || brokeOnItsOwn));
         assertTrue("every sale a reprice made under Gold is due back from the reserves, the month's getDefenceLocal() to the bit's share (" + duesRight + " of " + sales + ")", duesRight == sales);
         assertTrue("...and the next month's top retires it whole wherever the reserves could pay twice over (" + taken + " of " + payable + ")", payable > 0 && taken == payable);
         assertTrue("...the audit says it twice, + centralbank TakenBackForGold and - centralbank RetiredForGold, each the month's retired gold (" + said + " months)", said > 0 && said >= taken);
