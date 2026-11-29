@@ -43,7 +43,7 @@
 
 **Uses:** [Household](Household.md) (1), [PayTier](PayTier.md) (1)
 
-**Used by (8):** [AshbourneCheck](AshbourneCheck.md), [Exchange](Exchange.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [OwnerCheck](OwnerCheck.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
+**Used by (9):** [AshbourneCheck](AshbourneCheck.md), [Exchange](Exchange.md), [Game](Game.md), [HouseholdBalance](HouseholdBalance.md), [IssueCapCheck](IssueCapCheck.md), [OwnerCheck](OwnerCheck.md), [PeopleScreen](PeopleScreen.md), [SaveFileCheck](SaveFileCheck.md), [ShortSellingCheck](ShortSellingCheck.md)
 
 ## Constants
 

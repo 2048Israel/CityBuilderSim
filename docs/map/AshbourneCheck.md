@@ -35,7 +35,7 @@
 
 **Uses:** [HouseholdBalance](HouseholdBalance.md) (36), [PowerDispatch](PowerDispatch.md) (27), [Game](Game.md) (12), [Household](Household.md) (12), [DebtMoneysCheck](DebtMoneysCheck.md) (10), [Debt](Debt.md) (4), [WorldMoneys](WorldMoneys.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [OwnerHousehold](OwnerHousehold.md) (3), [MoneyAudit](MoneyAudit.md) (3), [PayTier](PayTier.md) (3), [FamilyModel](FamilyModel.md) (3), [AgeBand](AgeBand.md) (3), [DebtManager](DebtManager.md) (2), [Buyback](Buyback.md) (2), [Nations](Nations.md) (2), [PolicyRates](PolicyRates.md) (2), [FamilyStructure](FamilyStructure.md) (2), [GameFiles](GameFiles.md) (1), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [LongTermBond](LongTermBond.md) (1), [ForeignAccounts](ForeignAccounts.md) (1), [YieldCurve](YieldCurve.md) (1), [BuildingManager](BuildingManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [PopulationCohorts](PopulationCohorts.md) (1), [HouseholdMemoryCheck](HouseholdMemoryCheck.md) (1)
 
-**Used by (1):** [SaveFileCheck](SaveFileCheck.md)
+**Used by (2):** [IssueCapCheck](IssueCapCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Sections
 
