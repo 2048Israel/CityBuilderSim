@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**7,096 constants in 675 files.**
+**7,098 constants in 675 files.**
 
 ## model (3144 constants)
 
@@ -5394,7 +5394,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 5947 | `MapView.LOAD_HEAP_SHARE` | `0.8` | The share of the heap still available at a load's start that it may add before stopping: 0.8 leaves headroom even for a city already using most of the heap. |
 | 5950 | `MapView.LOAD_WORDS_PX` | `28` | The height of the words written over the map while a move loads or waits for its click, in pixels: 28. |
 | 6160 | `MapView.NO_MOVE` | `new MoveLoad(0, 0, false, null)` | A move with nothing passed and nothing kept, for viewSettled(). |
-| 6433 | `MapView.MoveTally.WHERES` | `{ "L0", "L1", "L2", "FAR", "GROUND", "PICTURE" }` |  |
+| 6450 | `MapView.MoveTally.WHERES` | `{ "L0", "L1", "L2", "FAR", "GROUND", "PICTURE" }` |  |
 
 ### Money.java ([map](map/Money.md))
 
@@ -6133,20 +6133,20 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 3466 | `UserInterface.MENU_BUTTON` | `360` | The menu's buttons' width, as the mockups draw them. |
 | 3557 | `UserInterface.CITY_CARD` | `250` | A city card's width, as the mockups draw it. |
 | 3606 | `UserInterface.SAVED_AT` | `java.time.format.DateTimeFormatter.ofPattern("d MMM HH:mm")` |  |
-| 4185 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
-| 4432 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
-| 4434 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
-| 4504 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
-| 5448 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
-| 5607 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
-| 5610 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
-| 5611 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
-| 5614 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
-| 6076 | `UserInterface.INBOX_WIDTH` | `530` | See refreshInbox: sized to the notice bodies, not to the corner. |
-| 6439 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
-| 6442 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
-| 6445 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
-| 6666 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
+| 4186 | `UserInterface.TIP_WIDTH` | `420` | The width a tooltip's text wraps at, unless it asked for its own. |
+| 4433 | `UserInterface.PAGE_FOOT` | `24` | Room left under the end of every scrolled page: a margin, since nothing floats over the stage's foot (0.7.21; it was 90, the dome's 74 and a margin). |
+| 4435 | `UserInterface.PAGE_FOOT_ROOM` | `new javafx.geometry.Insets(0, 0, PAGE_FOOT, 0)` | One bottom margin for every kept scrolling page; the dimensions follow PAGE_FOOT. |
+| 4505 | `UserInterface.SCROLLED_CHROME` | `"scrolled.chrome"` | The key in a scroller's properties for the chrome its height is bound to (scrolled()). |
+| 5449 | `UserInterface.PANEL_TEXT` | `256` | How wide the construction panel's lines wrap: the panel less its padding. |
+| 5608 | `UserInterface.RAIL_WIDTH` | `Palette.RAIL` | The rail's width: an icon over its name, as the mockups draw it (0.7.21; it was 46). |
+| 5611 | `UserInterface.RAIL_BUTTON` | `54` | A rail button's height, and the least it may shrink to on a short window. |
+| 5612 | `UserInterface.RAIL_BUTTON_MIN` | `40` |  |
+| 5615 | `UserInterface.RAIL_ICON` | `20` | How big a rail icon is drawn: its 24-unit grid at 20 pixels. |
+| 6077 | `UserInterface.INBOX_WIDTH` | `530` | See refreshInbox: sized to the notice bodies, not to the corner. |
+| 6440 | `UserInterface.TOAST_SECONDS` | `8` | How long a toast stays before it fades, in seconds. |
+| 6443 | `UserInterface.TOAST_MAX` | `3` | How many toasts at once. |
+| 6446 | `UserInterface.TOAST_WIDTH` | `340` | How wide a toast's text wraps. |
+| 6667 | `UserInterface.SPEED_MIN_WIDTH` | `34` | The least the reading is wide, in pixels: the width it held before UP7, so that at pace it sits where it did. |
 
 ### VaultTable.java ([map](map/VaultTable.md))
 
@@ -6187,7 +6187,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2423 constants)
+## harnesses (2425 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -7373,12 +7373,14 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 75 | `FrameCheck.PX` | `1.5` | Two layout positions or sizes are the same to this (px): a layout's rounding. |
-| 78 | `FrameCheck.SCROLL_PX` | `3` | The scroll a crumb brings back is the page's to this (px). |
-| 81 | `FrameCheck.SCROLLED` | `240` | How far down a level's page is scrolled before it is left (px). |
-| 84 | `FrameCheck.LAPTOP_W` | `1536, LAPTOP_H = 864` | The laptop's window, in the toolkit's pixels: 1920 x 1080 at Windows' 125% scale. |
-| 87 | `FrameCheck.STRIP_PAD` | `14` | The strip's padding at its ends (UserInterface's header: 12 px), with a pixel's rounding: how far from the window's edge its right block ends. |
-| 90 | `FrameCheck.STILL_PX` | `0.5` | How far a node may move on an unchanged redraw (px): UiSteadyCheck's half a pixel. |
+| 80 | `FrameCheck.PX` | `1.5` | Two layout positions or sizes are the same to this (px): a layout's rounding. |
+| 83 | `FrameCheck.SCROLL_PX` | `3` | The scroll a crumb brings back is the page's to this (px). |
+| 86 | `FrameCheck.SCROLLED` | `240` | How far down a level's page is scrolled before it is left (px). |
+| 89 | `FrameCheck.LAPTOP_W` | `1536, LAPTOP_H = 864` | The laptop's window, in the toolkit's pixels: 1920 x 1080 at Windows' 125% scale. |
+| 92 | `FrameCheck.STRIP_PAD` | `14` | The strip's padding at its ends (UserInterface's header: 12 px), with a pixel's rounding: how far from the window's edge its right block ends. |
+| 95 | `FrameCheck.STILL_PX` | `0.5` | How far a node may move on an unchanged redraw (px): UiSteadyCheck's half a pixel. |
+| 98 | `FrameCheck.IDLE_MS` | `5000` | How long the map on the ground is given to draw what it has and stop its pump (ms). |
+| 101 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
 
 ### FreightViewCheck.java ([map](map/FreightViewCheck.md))
 

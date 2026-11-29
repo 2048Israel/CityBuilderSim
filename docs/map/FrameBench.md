@@ -1,4 +1,4 @@
-# FrameBench.java - 505 lines · 70 methods · 1 constants · interface
+# FrameBench.java - 546 lines · 80 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/FrameBench.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -20,7 +20,7 @@
 |---:|---|
 | 67 | · the frame's dials, for the harness to assert against |
 | 77 | · readings |
-| 363 | · presses |
+| 379 | · presses |
 
 ## Constants
 
@@ -40,7 +40,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 475 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
+| 31 | 516 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
 | 41 | 20 | `public FrameBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 63 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 
@@ -56,7 +56,7 @@
 | 74 | 1 | `public static String servicesHome()` |  |
 | 75 | 1 | `public static List<String> governmentPages()` |  |
 
-### readings (lines 77-362)
+### readings (lines 77-378)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -81,49 +81,59 @@
 | 149 | 8 | `private Node canvas()` |  |
 | 159 | 1 | `public double[] view() throws Exception` | The map's view: {1 on Earth else 0, a, b, scale, roll} (MapView.replayView()), or null when it is not on the ground. |
 | 162 | 1 | `public boolean legendShown() throws Exception` | Whether the map's key is out. |
-| 165 | 7 | `public List<String> crumbs() throws Exception` | The words on the path line's crumbs, first to last. |
-| 174 | 13 | `public List<String> pathWords() throws Exception` | The words of the path line's buttons and crumbs as drawn, in order (the icon buttons with no words as "·"). |
-| 189 | 1 | `public boolean escapeTakes() throws Exception` | Whether the frame takes Esc now (Frame.escapeTakes()), and so the game menu does not open on it. |
-| 192 | 1 | `public boolean clockRunning() throws Exception` | Whether the clock runs. |
-| 195 | 6 | `public double[] scroll() throws Exception` | The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top and its run, {px, run}; null with none. |
-| 203 | 9 | `public void scrollTo(double px) throws Exception` | The page's scroller put at this many pixels from its top. |
-| 214 | 15 | `public List<String[]> figures() throws Exception` | The strip's six figures: each one's words (its label first), whether it has a click, and its tooltip's text. |
-| 231 | 6 | `private static boolean isMoneyBlock(Node n)` | The money block: a box in the strip with TREASURY on it and a click of its own. |
-| 239 | 11 | `public List<double[]> stripParts() throws Exception` | The strip's parts, left to right (the clock, the money block, the figures' row, the right block): each {x, y, width, height, least width, wanted width}. |
-| 256 | 14 | `public String layers() throws Exception` | The window's layers top down, each one's height with its least, wanted and most (a Region's): the scene, the stack over the window, the root, the strip, the stage's column, the stage (the frame's parent) and each of t... |
-| 271 | 8 | `private static void layer(StringBuilder s, String name, Node n)` |  |
-| 281 | 17 | `public String stripInsides() throws Exception` | The strip's parts' insides, two levels down, each with its least and wanted widths: what a harness prints when the strip does not fit. |
-| 299 | 4 | `private static String name(Node n)` |  |
-| 305 | 7 | `public double[] menuBox() throws Exception` | The strip's Menu: its box in the window, or null. |
-| 314 | 6 | `public void size(double width, double height) throws Exception` | The window made this size, as the player's resizing does. |
-| 322 | 16 | `public List<String> stripRight() throws Exception` | What the strip holds at its right, in order: the words of each part ("Building", the rating, "Menu"...). |
-| 340 | 11 | `public List<String> railParts() throws Exception` | The rail's parts: each button's word, and any other node by its class. |
-| 353 | 3 | `public boolean rightEdge() throws Exception` | Whether the window has anything at its right edge beside the stage (the construction tab until UX2). |
-| 358 | 1 | `public List<String> railKeys() throws Exception` | The rail's keys, top to foot. |
-| 361 | 1 | `public String tabOf(String screen) throws Exception` | The screen a rail key opens (UserInterface.replayTabOf() backwards: the tab's home). |
+| 165 | 1 | `public long mapFrames() throws Exception` | Frames the map has drawn (MapView.framesDrawn()). |
+| 168 | 1 | `public boolean mapPanHeld() throws Exception` | Whether W, A, S or D is held on the map (MapView.panHeld()). |
+| 171 | 8 | `public boolean mapIdle(long ms) throws Exception` | Waits up to this long (ms) for the map's pump to stop (MapView.tick() stops it with nothing to draw); whether it did. |
+| 181 | 7 | `public List<String> crumbs() throws Exception` | The words on the path line's crumbs, first to last. |
+| 190 | 13 | `public List<String> pathWords() throws Exception` | The words of the path line's buttons and crumbs as drawn, in order (the icon buttons with no words as "·"). |
+| 205 | 1 | `public boolean escapeTakes() throws Exception` | Whether the frame takes Esc now (Frame.escapeTakes()), and so the game menu does not open on it. |
+| 208 | 1 | `public boolean clockRunning() throws Exception` | Whether the clock runs. |
+| 211 | 6 | `public double[] scroll() throws Exception` | The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top and its run, {px, run}; null with none. |
+| 219 | 9 | `public void scrollTo(double px) throws Exception` | The page's scroller put at this many pixels from its top. |
+| 230 | 15 | `public List<String[]> figures() throws Exception` | The strip's six figures: each one's words (its label first), whether it has a click, and its tooltip's text. |
+| 247 | 6 | `private static boolean isMoneyBlock(Node n)` | The money block: a box in the strip with TREASURY on it and a click of its own. |
+| 255 | 11 | `public List<double[]> stripParts() throws Exception` | The strip's parts, left to right (the clock, the money block, the figures' row, the right block): each {x, y, width, height, least width, wanted width}. |
+| 272 | 14 | `public String layers() throws Exception` | The window's layers top down, each one's height with its least, wanted and most (a Region's): the scene, the stack over the window, the root, the strip, the stage's column, the stage (the frame's parent) and each of t... |
+| 287 | 8 | `private static void layer(StringBuilder s, String name, Node n)` |  |
+| 297 | 17 | `public String stripInsides() throws Exception` | The strip's parts' insides, two levels down, each with its least and wanted widths: what a harness prints when the strip does not fit. |
+| 315 | 4 | `private static String name(Node n)` |  |
+| 321 | 7 | `public double[] menuBox() throws Exception` | The strip's Menu: its box in the window, or null. |
+| 330 | 6 | `public void size(double width, double height) throws Exception` | The window made this size, as the player's resizing does. |
+| 338 | 16 | `public List<String> stripRight() throws Exception` | What the strip holds at its right, in order: the words of each part ("Building", the rating, "Menu"...). |
+| 356 | 11 | `public List<String> railParts() throws Exception` | The rail's parts: each button's word, and any other node by its class. |
+| 369 | 3 | `public boolean rightEdge() throws Exception` | Whether the window has anything at its right edge beside the stage (the construction tab until UX2). |
+| 374 | 1 | `public List<String> railKeys() throws Exception` | The rail's keys, top to foot. |
+| 377 | 1 | `public String tabOf(String screen) throws Exception` | The screen a rail key opens (UserInterface.replayTabOf() backwards: the tab's home). |
 
-### presses (lines 363-505)
+### presses (lines 379-546)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 365 | 5 | `private void act(Runnable r) throws Exception` |  |
-| 372 | 1 | `public void rail(String key) throws Exception` | A rail button pressed, as the player's click does (its page again closes it). |
-| 375 | 8 | `public void key(KeyCode code) throws Exception` | A key pressed on the window, through the scene's filter as the keyboard's are; released after. |
-| 385 | 10 | `public void crumb(String words) throws Exception` | A crumb of the path line clicked, by its words: only a link has a click (the page's own crumb has none). |
-| 397 | 11 | `public void pathButton(String words) throws Exception` | The path line's button with these words clicked ("Wide", "Back to the panel"), or its first (Back) with null. |
-| 410 | 6 | `public void close() throws Exception` | The path line's close (its last button) clicked. |
-| 418 | 1 | `public void zoomButton(int which) throws Exception` | One of the zoom's three: 0 in, 1 out, 2 the legend's door. |
-| 421 | 5 | `public void menu() throws Exception` | The strip's Menu clicked. |
-| 428 | 1 | `public void building() throws Exception` | The strip's building chip clicked: the construction panel opens or folds. |
-| 431 | 1 | `public boolean constructionOpen() throws Exception` | Whether the construction panel is open. |
-| 434 | 15 | `public void open(String what, String area, String page) throws Exception` | A screen's own open hand run, as its chip does: "finances" area and page, "services" area and page. |
-| 451 | 6 | `public void narrow(String screen, boolean on) throws Exception` | The page with a narrow form for the panel (a fixture: no page has one in UX2), or none again. |
-| 459 | 1 | `public void redraw() throws Exception` | The page on show drawn again, as the clock does after a month. |
-| 462 | 1 | `public void month() throws Exception` | A month played and the page drawn again, as the clock does. |
-| 465 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
-| 468 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
-| 475 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
-| 481 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 487 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
-| 502 | 3 | `public void shut() throws Exception` | The stage put away. |
+| 381 | 5 | `private void act(Runnable r) throws Exception` |  |
+| 388 | 1 | `public void rail(String key) throws Exception` | A rail button pressed, as the player's click does (its page again closes it). |
+| 391 | 6 | `public void key(KeyCode code) throws Exception` | A key pressed on the window, through the scene's filter as the keyboard's are; released after. |
+| 399 | 1 | `public void keyDown(KeyCode code) throws Exception` | A key pressed on the window and held (keyUp lets it go): W held while a number key opens a page. |
+| 402 | 1 | `public void keyUp(KeyCode code) throws Exception` | A held key let go, through the scene's filter. |
+| 404 | 5 | `private void keyEvent(javafx.event.EventType<KeyEvent> type, KeyCode code)` |  |
+| 411 | 1 | `public void crumb(String words) throws Exception` | A crumb of the path line clicked, by its words: only a link has a click (the page's own crumb has none). |
+| 415 | 6 | `public void crumbThenOpen(String words, String what, String area, String page) throws Exception` | A crumb clicked and, in the same turn of the FX thread, another page opened by its hand: a second navigation before the crumb's deferred scroll has run, as a quick player's or Follow's catch-up makes it. |
+| 422 | 8 | `private void crumbClick(String words)` |  |
+| 432 | 1 | `public void anotherCity() throws Exception` | Another city, as a load or a founding makes it: the window's state for the old city put away (UserInterface.anotherCity()). |
+| 435 | 11 | `public void pathButton(String words) throws Exception` | The path line's button with these words clicked ("Wide", "Back to the panel"), or its first (Back) with null. |
+| 448 | 6 | `public void close() throws Exception` | The path line's close (its last button) clicked. |
+| 456 | 1 | `public void zoomButton(int which) throws Exception` | One of the zoom's three: 0 in, 1 out, 2 the legend's door. |
+| 459 | 5 | `public void menu() throws Exception` | The strip's Menu clicked. |
+| 466 | 1 | `public void building() throws Exception` | The strip's building chip clicked: the construction panel opens or folds. |
+| 469 | 1 | `public boolean constructionOpen() throws Exception` | Whether the construction panel is open. |
+| 472 | 3 | `public void open(String what, String area, String page) throws Exception` | A screen's own open hand run, as its chip does: "finances" area and page, "services" area and page. |
+| 477 | 13 | `private void go(String what, String area, String page)` | A page opened by its screen's own hand, on the FX thread: what open() does inside its turn. |
+| 492 | 6 | `public void narrow(String screen, boolean on) throws Exception` | The page with a narrow form for the panel (a fixture: no page has one in UX2), or none again. |
+| 500 | 1 | `public void redraw() throws Exception` | The page on show drawn again, as the clock does after a month. |
+| 503 | 1 | `public void month() throws Exception` | A month played and the page drawn again, as the clock does. |
+| 506 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
+| 509 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
+| 516 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
+| 522 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 528 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
+| 543 | 3 | `public void shut() throws Exception` | The stage put away. |
 
