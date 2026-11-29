@@ -750,16 +750,17 @@ public class HoldersCheck {
         DebtManager ledger = city.getDebtManager();
         Bank bank = city.getBank();
         CentralBank cb = city.getCentralBank();
-        // One and seven tenths of what the households can pay (CD2, D32): they bid a fifth of the issue for
-        // each point over the deposit rate and are limited by their purse, not by half the issue as they
-        // were, so they take their whole purse - about 59% of this issue - and the bank the rest.
+        // One and seven tenths of what the households can pay into one issue (CD2, D32; ASH4-A): they bid a fifth of the issue for
+        // each point over the deposit rate and are limited by the share of their purse one issue takes (Auction.MAX_SPARE_IN_ONE_ISSUE),
+        // not by half the issue as they were, so they take that share - about 59% of this issue - and the bank the rest.
         // The purse is set by hand (setSpare), the businesses' tills emptied so none of them bids, and the deposit rate named: what the
         // households hold is the purse, not what the 60 months left them, and the bank holds the rest.
         final double savers = .005;
         setSpare(hb);
         for (String key : Sectors.KEYS) city.getEconomyManager().setSectorCash(key, 0);
         double purse = hb.spareForPaper();
-        double ask = Math.max(100 * PriceLevel.FACTOR, purse * 1.7);
+        double inOneIssue = purse * Auction.MAX_SPARE_IN_ONE_ISSUE;
+        double ask = Math.max(100 * PriceLevel.FACTOR, inOneIssue * 1.7);
         quietly(() -> {
             bank.setDepositRate(savers);
             city.handleLongBondLogic(ask, 20, 100 * PriceLevel.FACTOR);
@@ -776,11 +777,11 @@ public class HoldersCheck {
         assertTrue("fixture: one twenty-year bond, the households holding part and the bank the rest",
                 bond.householdPrincipal() > 0 && bond.bankPrincipal() > 0);
         // The mix is the purse's and the dial's rule, each from both sides against the model's own constants: the households' bid at the
-        // issue's yield (HOUSEHOLD_PAPER_APPETITE per unit over the deposit rate) is wider than their purse, so the purse binds; the ask is
-        // 1.7 purses, so the households hold 1/1.7 of the cash raised, more than half; and the bank, under half, is cleared by two of the
-        // central bank's steps (QE_SPEED of the whole term paper each, the dial being the whole of it).
-        assertTrue("fixture: the households' bid at the issue's yield is wider than their purse, so the purse binds",
-                HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * (bond.getIssueYield() - savers) * face > purse);
+        // issue's yield (HOUSEHOLD_PAPER_APPETITE per unit over the deposit rate) is wider than the share of their purse one issue takes,
+        // so that share binds; the ask is 1.7 of it, so the households hold 1/1.7 of the cash raised, more than half; and the bank, under
+        // half, is cleared by two of the central bank's steps (QE_SPEED of the whole term paper each, the dial being the whole of it).
+        assertTrue("fixture: the households' bid at the issue's yield is wider than the share of their purse one issue takes, so it binds",
+                HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * (bond.getIssueYield() - savers) * face > inOneIssue);
         assertTrue("fixture: ...the households the larger part, the bank under half the issue, so the bank's paper clears in two steps",
                 bond.householdPrincipal() > bond.bankPrincipal() && bond.bankPrincipal() < face / 2
                         && bond.bankPrincipal() < 2 * cb.stepFor(ledger.termPrincipal()));
