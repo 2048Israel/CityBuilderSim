@@ -1,4 +1,4 @@
-# FrameBench.java - 546 lines · 80 methods · 1 constants · interface
+# FrameBench.java - 579 lines · 82 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/FrameBench.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > (UserInterface.start at 1920x1080 on a transparent stage off the screen) with the frame's handles: every reading and
 > every press runs on the FX thread and is followed by the layout's pulses.
 
-**Uses:** [PagePictures](PagePictures.md) (9), [FollowBench](FollowBench.md) (8), [Frame](Frame.md) (7), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
+**Uses:** [PagePictures](PagePictures.md) (9), [FollowBench](FollowBench.md) (8), [Frame](Frame.md) (8), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
 
 **Used by (1):** [FrameCheck](FrameCheck.md)
 
@@ -35,12 +35,13 @@
 | 36 | `private final Game g` |  |
 | 37 | `private UserInterface ui` |  |
 | 38 | `private Stage stage` |  |
+| 506 | `private javafx.geometry.Insets padded` | The page column's padding before the first monthGrowing(), or null before it. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 516 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
+| 31 | 549 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
 | 41 | 20 | `public FrameBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 63 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 
@@ -88,7 +89,7 @@
 | 190 | 13 | `public List<String> pathWords() throws Exception` | The words of the path line's buttons and crumbs as drawn, in order (the icon buttons with no words as "·"). |
 | 205 | 1 | `public boolean escapeTakes() throws Exception` | Whether the frame takes Esc now (Frame.escapeTakes()), and so the game menu does not open on it. |
 | 208 | 1 | `public boolean clockRunning() throws Exception` | Whether the clock runs. |
-| 211 | 6 | `public double[] scroll() throws Exception` | The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top and its run, {px, run}; null with none. |
+| 211 | 6 | `public double[] scroll() throws Exception` | The page's scroller (the one the frame files, Frame.scroller()): its place in pixels from its top, its run and its window's height, {px, run, window}; null with none. |
 | 219 | 9 | `public void scrollTo(double px) throws Exception` | The page's scroller put at this many pixels from its top. |
 | 230 | 15 | `public List<String[]> figures() throws Exception` | The strip's six figures: each one's words (its label first), whether it has a click, and its tooltip's text. |
 | 247 | 6 | `private static boolean isMoneyBlock(Node n)` | The money block: a box in the strip with TREASURY on it and a click of its own. |
@@ -105,7 +106,7 @@
 | 374 | 1 | `public List<String> railKeys() throws Exception` | The rail's keys, top to foot. |
 | 377 | 1 | `public String tabOf(String screen) throws Exception` | The screen a rail key opens (UserInterface.replayTabOf() backwards: the tab's home). |
 
-### presses (lines 379-546)
+### presses (lines 379-579)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -130,10 +131,12 @@
 | 492 | 6 | `public void narrow(String screen, boolean on) throws Exception` | The page with a narrow form for the panel (a fixture: no page has one in UX2), or none again. |
 | 500 | 1 | `public void redraw() throws Exception` | The page on show drawn again, as the clock does after a month. |
 | 503 | 1 | `public void month() throws Exception` | A month played and the page drawn again, as the clock does. |
-| 506 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
-| 509 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
-| 516 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
-| 522 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 528 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
-| 543 | 3 | `public void shut() throws Exception` | The stage put away. |
+| 514 | 8 | `public void monthGrowing(double px) throws Exception` | A month played and the page drawn again, the page's content made this many pixels taller at its foot in the same turn (0 takes the growth away): a page a month makes taller, then shorter, whatever the city did (FrameC... |
+| 527 | 10 | `public void monthWithHead(double px) throws Exception` | A month played and the page drawn again, the path line over the page this many pixels taller in the same turn (0 puts it back): a page whose window a month makes shorter, as a head above a scroller that gains a line d... |
+| 539 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
+| 542 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
+| 549 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
+| 555 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 561 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
+| 576 | 3 | `public void shut() throws Exception` | The stage put away. |
 

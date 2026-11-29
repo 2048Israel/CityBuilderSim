@@ -1836,6 +1836,30 @@ public class ScaleCheck {
             // ...and the month's board credited past a departed boarder or owed past a lost host (REV-RES3b on 0925f4661): money, K times.
             for (String key : new String[] { "boardUnsettled", "boardUnhosted" }) scalar(market, key, k);
         }
+        // RES4: the parking pools, their leases and the common accounts grow with the city: the bays, the bills, the cash and the
+        // cars counted by reason are K times; the asks, the anchors, the shares, the next car's fee and the month stay.
+        if (d.has("parking") && !d.get("parking").isJsonNull()) {
+            JsonObject parking = d.getAsJsonObject("parking");
+            named(parking.get("pools"), k, "structures", "supply", "included", "privateBays", "privateUsed", "includedUsed", "lettable",
+                    "carry", "demand", "unserved", "receipts", "commonCash", "callDue", "commonReceived", "recovered", "addedNeed",
+                    "commonInterest");
+            named(parking.get("leases"), k, "optional", "extra", "bill");
+            whole(parking, "unservedByCell", k);
+            for (String key : new String[] { "noSupply", "fullPool", "pricedOut", "noHome", "outside", "newCarWeight" }) scalar(parking, key, k);
+            // A pool's receipts are exactly its leases' bills, in list order (Parking.validate() holds a load to it), and a product
+            // by K of two sums is not always the sum of the products: struck again from the scaled bills, as redenominate() does.
+            java.util.Map<Integer, Double> billed = new java.util.HashMap<>();
+            if (parking.has("leases") && parking.get("leases").isJsonArray()) for (JsonElement l : parking.getAsJsonArray("leases")) {
+                JsonObject lease = l.getAsJsonObject();
+                billed.merge(lease.getAsJsonObject("home").get("recipe").getAsInt(), lease.get("bill").getAsDouble(), Double::sum);
+            }
+            if (parking.has("pools") && parking.get("pools").isJsonArray()) for (JsonElement q : parking.getAsJsonArray("pools")) {
+                JsonObject pool = q.getAsJsonObject();
+                pool.add("receipts", new JsonPrimitive(billed.getOrDefault(pool.get("recipe").getAsInt(), 0.0)));
+            }
+        }
+        // ...and what the households were billed for parking the month before (HouseholdBalance.getLastParkingBilled()): money, K times.
+        scalar(d, "householdParkingBilled", k);
         // The land's books (0.7.67): each holding's five areas and its forest's timber, K times over, as the
         // square feet are - its blocks, its fields, its iron and its offers the founded city's.
         int timber = CityLand.AREAS + CityLand.KINDS + Resource.FOREST.ordinal();

@@ -122,6 +122,15 @@ import java.util.Map;
 public final class RealEstate extends Sector {
     private final ham.citybuildersim.HousingMarket housingMarket=new ham.citybuildersim.HousingMarket();
     public ham.citybuildersim.HousingMarket housingMarket() { return housingMarket; }
+    /** RES4: the parking pools beside the housing market: one per housing recipe, struck once a month after the homes clear. */
+    private final ham.citybuildersim.Parking parking = new ham.citybuildersim.Parking();
+    public ham.citybuildersim.Parking parking() { return parking; }
+    /**
+     * RES4: the common account's share of the facility's carry, paid to its manager at cost (spec section 9). Booked as upkeep
+     * sold, as HL1's is, so the audit stays whole between the presses: the cash left the common account (counted in this
+     * pool, MoneyAudit.pools()) and reaches the till at bank().
+     */
+    public void parkingRecovered(double amount) { bookUpkeepSold(amount); }
 
     /** What share of a working household's income rent should take. The affordability yardstick. */
     public static final double TARGET_RENT_BURDEN = .30;
@@ -543,7 +552,8 @@ public final class RealEstate extends Sector {
      * no drift; a rent at nothing still steps linearly.
      */
     public void repriceRent() {
-        if(housingMarket.active()) { housingMarket.reprice(expectedMonthly); return; }
+        // RES4: the pools' asks follow the same expected monthly as the rents.
+        if(housingMarket.active()) { housingMarket.reprice(expectedMonthly); parking.reprice(expectedMonthly); return; }
         double target = rentTarget();
         if (target > 0) {
             lastRentTarget = target;
@@ -604,6 +614,8 @@ public final class RealEstate extends Sector {
                         .mapToDouble(ham.citybuildersim.HousingChoice.Lease::bill).sum();
                 bookSale(m.record(key(),Trade.HOUSEHOLDS,c.occupied,value/c.occupied));
             }
+            // RES4: only Real Estate's share of the bays let is its revenue; the common share is paid into the common account at settlement.
+            bookParkingLet(parking.realEstateReceipts());
             housingMarket.sold();return;
         }
         if (income <= 0) return;
@@ -1112,6 +1124,7 @@ public final class RealEstate extends Sector {
     @Override
     protected void resetExtras() {
         housingMarket.reset();
+        parking.reset();                                                  // RES4: a new city has no bays let
         rentPrice = rentFor(wageAnchor);
         studioRentPrice = rentPrice;
         lastRentTarget = lastStudioTarget = 0;
@@ -1131,6 +1144,7 @@ public final class RealEstate extends Sector {
     @Override
     protected void redenominateExtras(double scale) {
         housingMarket.redenominate(scale);
+        parking.redenominate(scale);                                      // RES4: the asks, carries and common cash are money
         rentPrice *= scale;
         studioRentPrice *= scale;
         lastRentTarget *= scale;
