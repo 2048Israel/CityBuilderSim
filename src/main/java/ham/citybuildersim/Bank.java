@@ -2974,7 +2974,7 @@ public class Bank {
     /**
      * What this sale would book, struck before it happens (ASH3, Jerus's Ashbourne finding 13: the player cannot see what a buyback or the
      * holdings dial costs the bank): the price less what the book carries the paper at - the face less the discount not yet earned on it,
-     * each as sellPaperBack() takes it (the face no more than the book, the discount no more than the book's own). Negative: the loss.
+     * each as sellPaperBack() takes it (the face no more than the book, the slice's own discount signed). Negative: the loss.
      * Held to maturity as ever: nothing here marks the rest of the book to the market.
      */
     public double paperSaleGain(double price, double face, double unearned) {
@@ -2985,12 +2985,13 @@ public class Bank {
 
     /**
      * BPM1: the unearned discount a sale of this paper takes off the book with its face: the slice's own, signed, so a premium the book
-     * carries leaves with it; a discount no more than the book's own where the book carries a discount (BD1: a piece bought back before
-     * the book has caught up with it), as it always read.
+     * carries leaves with it, and a discount whole. Not capped at the book's own, as main's was: with a premium on one line and a
+     * discount on another the book's figure is their net, and a cap there took off only the net (REV-BPM1, 2026-11-29: lines of +100 and
+     * -80, the +100 line sold, 20 taken off, the gain short by 80 and the next refresh's re-derivation adding 80 that nothing explained).
+     * The carried figure is the lines' sum at every writer (BondPremiumCheck section 10), so the slice's own is what the book holds of it.
      */
     private double unearnedLeaving(double unearned) {
-        if (!Double.isFinite(unearned)) return 0;
-        return unearned > 0 && unearnedDiscount >= 0 ? Math.min(unearned, unearnedDiscount) : unearned;
+        return Double.isFinite(unearned) ? unearned : 0;
     }
 
     /** What a face of the city's paper weighs against capital with this long left: the weight the refresh gives it (Game.refreshBank()), and so the weight that leaves the book with it. */

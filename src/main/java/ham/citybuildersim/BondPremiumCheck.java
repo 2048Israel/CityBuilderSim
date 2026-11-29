@@ -31,9 +31,12 @@ import java.util.List;
  *  4. Maturity: a two-year line bought at a premium wears it off to nothing at its maturity, and the month it is paid books no loss.
  *  5. The call: a callable line's premium (made at the desk: a callable never reopens over its face, the call caps its price) is
  *     carried to its first call (faster than to its maturity), gone when the call opens, so a call at 100 books no loss; callable now,
- *     the whole of it is the month's expense through income, not a re-strike.
+ *     the whole of it is the month's expense through income, not a re-strike; a steep premium two months from the call, its yield
+ *     under the treasury's floor, still priced by the interest method's yield, and the month before the call the remainder whole
+ *     (REV-BPM1's second finding).
  *  6. Disposal: a buyback and a sale to the central bank book their gain or loss against what the bank carries, the premium in it, on
- *     their own lines (the buyback's, the gains on paper): the losses that are real, named apart from any re-strike.
+ *     their own lines (the buyback's, the gains on paper): the losses that are real, named apart from any re-strike; with a premium
+ *     on one line and a discount on another, the discount line's own leaves whole, not the book's net (REV-BPM1's first finding).
  *  7. The desk's path: the households, the businesses and the world selling their paper to the bank over its face, and the central
  *     bank selling its own back: each at its cost, nothing booked the day it buys, the premium carried.
  *  8. The equity bridge and the money audit to the cent, over the premium's settle and every month this harness plays.
@@ -233,7 +236,10 @@ public class BondPremiumCheck {
         if (wanted(args, 3)) theLaterYield();
         if (wanted(args, 4)) toMaturity();
         if (wanted(args, 5)) toTheCall();
-        if (wanted(args, 6)) theDisposal();
+        if (wanted(args, 6)) {
+            theDisposal();
+            theMixedBook();
+        }
         if (wanted(args, 7)) theDesk();
         if (wanted(args, 8)) theBridge();
         if (wanted(args, 9)) throughASave();
@@ -467,6 +473,11 @@ public class BondPremiumCheck {
      * CALL_DESK_RATIO, whose premium on the line outweighs the bank's own discount from the sale. Null if the line was not sold.
      */
     static LongTermBond callablePremium(Game[] cityOut, String label) throws Exception {
+        return callablePremium(cityOut, label, CALL_DESK_RATIO);
+    }
+
+    /** ...the desk paying this ratio for the households' book. */
+    static LongTermBond callablePremium(Game[] cityOut, String label, double deskRatio) throws Exception {
         HoldersCheck.Reopening fix = HoldersCheck.reopeningFixture(label, false, HoldersCheck.PREMIUM_RISE);
         Game city = fix.city();
         cityOut[0] = city;
@@ -486,7 +497,7 @@ public class BondPremiumCheck {
         ledger.setPolicyRate(ledger.getPolicyRate() - HoldersCheck.PREMIUM_RISE);
         city.strikeTheCurve();
         play(city);
-        hb.setPaperRatio(CALL_DESK_RATIO);
+        hb.setPaperRatio(deskRatio);
         hb.sellPaperForSpread(0, bank.depositRate());     // the spread made to vanish, as section 7 and HoldersCheck section 4
         return line;
     }
@@ -553,11 +564,171 @@ public class BondPremiumCheck {
         if (taken[0] < 0) close("...the month's accretion took what the bank carried on it whole", taken[1], taken[0], 0);
         assertTrue("...no premium left on the line after it", line2.discountOf(BANK) >= -1e-9 * Math.max(1, line2.bankPrincipal()));
         close("...through the month's income, not a re-strike to retained earnings", city2.getBank().getDiscountRestruck(), 0, 0);
+
+        nearTheCall(made);
+    }
+
+    /**
+     * The desk's ratio section 5's steep fixture pays the households: a premium the bank carries two months from the first call at
+     * a yield under the treasury's floor (EFFECTIVE_RATE_FLOOR, -50% a year: about 110 a hundred on the line's coupon), which a
+     * callable's price compression would not reach in play; the review's case, caused.
+     */
+    static final double CALL_DESK_RATIO_STEEP = 1.25;
+
+    /** How many months ahead the steep fixture moves the first call. */
+    static final int CALL_IN_STEEP = 2;
+
+    /** The review's own case (REV-BPM1, 2026-11-29): a hundred of face on a 4% coupon carried at 107, called at 100 next month. */
+    static final double REVIEW_FACE = 100, REVIEW_COUPON = .04, REVIEW_CARRIED = 107;
+
+    /** These monthly flows' present value at this annual rate, compounded monthly, the first a month out: Debt's convention, struck here. */
+    static double presentValue(double[] flows, double rate) {
+        double pv = 0;
+        for (int i = 0; i < flows.length; i++) pv += flows[i] / Math.pow(1 + rate / 12, i + 1);
+        return pv;
+    }
+
+    /**
+     * REV-BPM1's second finding: the yield solver's bounds were the treasury's, [-50%, 500%] a year, and a premium a month or two from
+     * the first call can need a yield under the floor; the floor's step left part of the premium at the call, to be lost there. The
+     * solver now widens its bounds until they hold the root, and the month before the call takes the remainder whole.
+     */
+    static void nearTheCall(Game[] made) throws Exception {
+        out.println("   -- near the call: the review's case, and a steep premium two months from the call");
+        double coupon = REVIEW_FACE * REVIEW_COUPON / 12;
+        double[] next = { REVIEW_FACE + coupon };
+        double y = Debt.holderYield(next, REVIEW_CARRIED);
+        out.printf("   %.0f of face at %.0f%%, carried at %.0f, called next month: the yield %.6f%% a year; the floor's step would have"
+                + " left %.4f%n", REVIEW_FACE, REVIEW_COUPON * 100, REVIEW_CARRIED, y * 100,
+                (REVIEW_CARRIED - REVIEW_FACE) + (REVIEW_CARRIED * Debt.EFFECTIVE_RATE_FLOOR / 12 - coupon));
+        assertTrue("fixture: the review's case needs a yield under the treasury's floor", 12 * (next[0] / REVIEW_CARRIED - 1) < Debt.EFFECTIVE_RATE_FLOOR);
+        closeRel("the bank's yield solver finds it, under its floor: the bounds widen until they hold the root", y,
+                12 * (next[0] / REVIEW_CARRIED - 1), 1e-12);
+        closeRel("...so the month's step takes the premium whole, to the call price at the call", REVIEW_CARRIED * y / 12 - coupon,
+                REVIEW_FACE - REVIEW_CARRIED, 1e-9);
+        double[] deep = { coupon, REVIEW_FACE + coupon };
+        double cheap = REVIEW_FACE * .4, yDeep = Debt.holderYield(deep, cheap);
+        assertTrue("fixture: a deep discount two months out needs a yield over the treasury's ceiling", presentValue(deep, Debt.EFFECTIVE_RATE_CEILING) > cheap);
+        closeRel("...and the solver finds that too, over its ceiling (" + String.format("%.3f%%", yDeep * 100) + ")", presentValue(deep, yDeep), cheap, 1e-12);
+
+        LongTermBond line = callablePremium(made, "bondpremium-callsteep", CALL_DESK_RATIO_STEEP);
+        Game city = made[0];
+        if (!fixture("fixture: a callable ten-year, the households' book sold to the desk at " + CALL_DESK_RATIO_STEEP + ", the bank carrying"
+                + " it over its face", line != null && line.discountOf(BANK) < 0)) return;
+        Bank bank = city.getBank();
+        line.moveFirstCallForTest(city.getMonth() + CALL_IN_STEEP);
+        // Each month's accretion read as it runs (the probe after the settle, before DebtManager.processAllDebts()): its months to the
+        // call, the bank's own, its step, what it carries, and the present value of the slice to the call at the yield the step implies.
+        List<double[]> seen = new ArrayList<>();
+        city.settleProbeForTest = after -> {
+            if (!after || !city.getDebtManager().getDebt().contains(line)) return;
+            Position p = Position.of(line);
+            int callIn = line.monthsToFirstCall();
+            double step = line.bankStep(), implied = p.carrying() > 0 ? (step + line.couponOwed() * p.share()) * 12 / p.carrying() : 0;
+            double pv = Double.NaN;
+            if (callIn > 0 && p.carrying() > 0) {
+                double[] cut = java.util.Arrays.copyOf(slice(line.scheduleOwed(), p.share()), callIn);
+                cut[callIn - 1] += p.face();
+                pv = presentValue(cut, implied);
+            }
+            seen.add(new double[] { callIn, p.own(), step, p.carrying(), implied, pv });
+        };
+        for (int m = 0; m < CALL_IN_STEEP + 1 && line.monthsToFirstCall() > 0; m++) play(city);
+        city.settleProbeForTest = null;
+        double[] two = null, one = null;
+        for (double[] r : seen) {
+            out.printf("   at an accretion %d months from the call: own $%,.9fk, step $%,.9fk, carried $%,.9fk, the step's yield %.4f%%%n",
+                    (int) r[0], r[1], r[2], r[3], r[4] * 100);
+            if (r[0] == CALL_IN_STEEP && two == null) two = r;
+            if (r[0] == 1 && one == null) one = r;
+        }
+        if (fixture("fixture: an accretion two months from the call, the bank carrying a premium at a yield under the treasury's floor",
+                two != null && two[1] < 0 && two[4] < Debt.EFFECTIVE_RATE_FLOOR)) {
+            closeRel("...its step's yield prices the slice to the call at what the bank carries: the interest method's, under the floor",
+                    two[5], two[3], 1e-9);
+        }
+        if (fixture("fixture: an accretion a month from the call, a premium carried", one != null && one[1] < 0)) {
+            close("...the month before the call takes the remainder whole", one[2], one[1], 0);
+        }
+        if (!fixture("fixture: the call is open", line.monthsToFirstCall() == 0 && city.canCall(line))) return;
+        assertTrue("when the call opens no premium is left on the line", line.discountOf(BANK) >= -1e-9 * Math.max(1, line.bankPrincipal()));
+        city.setCashForTest(Math.max(city.getCash(), 2 * line.getOustandingPrincipal()));
+        double gains = bank.getPaperGains(), face = line.bankPrincipal();
+        double paid = city.callLine(line);
+        if (!fixture("fixture: the city called the line at 100", paid > 0 && !city.getDebtManager().getDebt().contains(line))) return;
+        assertTrue("...and the bank booked no loss on the call", bank.getPaperGains() - gains >= -1e-9 * Math.max(1, face));
+        play(city);
     }
 
     /* =====================================================================
        6. DISPOSAL
        ===================================================================== */
+
+    /** The ten-year section 6's mixed book sells with the rates up, beside the twenty-year carried over its face. */
+    static final int MIXED_YEARS = 10;
+
+    /** How many times the premium on the twenty-year the bank's discount on the ten-year is made: over it, so the book's net is over nothing. */
+    static final double MIXED_DISCOUNT_OVER = 2;
+
+    /**
+     * REV-BPM1's first finding: with a premium on one line and a discount on another, the book's unearned discount is their net, and
+     * the disposal of the discount line took off no more than that net (Bank.unearnedLeaving(), capped at the book's own as main's
+     * was): the gain short by the difference, which the next refresh's re-derivation then added to equity unexplained. Caused here:
+     * the twenty-year settled at a premium, a ten-year sold with the rates up and the bank holding it at a discount over that premium,
+     * and the ten-year bought back.
+     */
+    static void theMixedBook() throws Exception {
+        out.println("   -- a buyback with both signs on the book: the discount line's own leaves whole, not the book's net");
+        Settled s = premiumSettled("bondpremium-mixed", false, 20, false);
+        if (!premiumFixture("a twenty-year line", s)) return;
+        Game city = s.city();
+        Bank bank = city.getBank();
+        DebtManager ledger = city.getDebtManager();
+        HouseholdBalance hb = city.getHouseholdBalance();
+        double premium = -s.line().discountOf(BANK);
+        ledger.setPolicyRate(ledger.getPolicyRate() + HoldersCheck.PREMIUM_RISE);
+        city.strikeTheCurve();
+        HoldersCheck.setSpare(hb);
+        // Grown a quarter at a time until the model's quote leaves the bank, the residual buyer, its discount over the premium.
+        double ask = Math.max(100 * PriceLevel.FACTOR, hb.spareForPaper() * .01);
+        for (int tries = 0; tries < 40; tries++) {
+            HoldersCheck.splitTheSale(city, ask, MIXED_YEARS);
+            DebtQuote q = city.quoteLongBond(ask, MIXED_YEARS, 100 * PriceLevel.FACTOR);
+            if (q.auction().fills().bank() * (q.faceValue() - q.cashReceived()) / q.faceValue() >= MIXED_DISCOUNT_OVER * premium) break;
+            ask *= 1.25;
+        }
+        List<Debt> had = new ArrayList<>(ledger.getDebt());
+        final double sale = ask;
+        quietly(() -> city.handleLongBondLogic(sale, MIXED_YEARS, 100 * PriceLevel.FACTOR));
+        Debt line = HoldersCheck.newPiece(ledger, had);
+        play(city);
+        if (!fixture("fixture: a ten-year sold with the rates up and settled, the bank holding part of it at a discount", line != null
+                && ledger.getDebt().contains(line) && line.bankPrincipal() > 0 && line.discountOf(BANK) > 0)) return;
+        double own = line.discountOf(BANK), net = ledger.bankUnearnedDiscount(), carried = bank.getUnearnedDiscount();
+        out.printf("   the ten-year: $%,.6fk of face, its own discount $%,.6fk; the twenty-year's $%,.6fk; the book's net $%,.6fk%n",
+                line.bankPrincipal(), own, s.line().discountOf(BANK), net);
+        if (!fixture("fixture: ...the twenty-year still over its face, so the book's net is over nothing and under the ten-year's own (a"
+                + " cap at the book's would take the net)", s.line().discountOf(BANK) < 0 && net >= 0 && net < own)) return;
+        double principal = line.getOustandingPrincipal(), bankFace = line.bankPrincipal();
+        city.setCashForTest(Math.max(city.getCash(), 2 * principal));
+        Buyback.Result deal = city.quoteBuyback(line, principal, Double.NaN);
+        double struck = city.bankBuybackGain(line, deal);
+        double equity = bank.equity(), gains = bank.getBuybackGains(), restruck = bank.getDiscountRestruck();
+        city.repurchaseDebt(line);
+        if (!fixture("fixture: the buyback retired the ten-year, the bank paid for its part", !ledger.getDebt().contains(line) && deal.bankPaid() > 0)) return;
+        double expected = deal.bankPaid() - (bankFace - own);
+        out.printf("   the bank was paid $%,.6fk for face it carried at $%,.6fk; a cap at the book's net would have taken $%,.6fk off%n",
+                deal.bankPaid(), bankFace - own, Math.min(own, net));
+        closeRel("the buyback booked the price less what the bank carried the ten-year at, its own discount whole", bank.getBuybackGains() - gains,
+                expected, 1e-9);
+        closeRel("...as its card struck it before the buyback (Game.bankBuybackGain())", struck, expected, 1e-9);
+        closeRel("...its equity moved by that", bank.equity() - equity, expected, 1e-9);
+        closeRel("...its unearned discount fell by the ten-year's own, whole", carried - bank.getUnearnedDiscount(), own, 1e-9);
+        close("...apart from any re-strike: none", bank.getDiscountRestruck() - restruck, 0, 0);
+        pair("after the buyback, the twenty-year's premium left", city);
+        play(city);
+        pair("a month on, the refresh re-deriving the book's figure", city);
+    }
 
     static void theDisposal() throws Exception {
         out.println("\n--- 6. disposal: a buyback and a sale to the central bank book their result against what the bank carries,"

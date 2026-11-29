@@ -2389,11 +2389,20 @@ final class BankScreen {
 
         List<Segment> owns = new ArrayList<>();
         double gross = 0;
+        // BPM1: the discount line is signed, and below nothing it is a premium the bank carries on the city's paper, its net over the
+        // discounts: part of what the paper is carried at, so drawn beside it on this bar, where the owes bar, which draws only what is
+        // over nothing, leaves it out and its equity counts it (REV-BPM1, 2026-11-29: the owes bar was the premium the longer).
+        double premium = Math.max(0, -bank.sheet(Bank.Sheet.UNEARNED_DISCOUNT));
         for (SheetPart p : OWNS) {
             double a = bank.sheet(p.line());
             if (!(a > 0)) continue;
             gross += a;
             owns.add(seg(a, p.colour(), partTip(p.name(), a, assets)));
+            if (p.line() == Bank.Sheet.CITY_PAPER && premium > 0) {
+                gross += premium;
+                owns.add(seg(premium, Palette.LADDER[0], partTip("The premium it paid over face for the city's paper, not yet worn"
+                        + " off", premium, assets)));
+            }
         }
         if (equity < 0) {
             owns.add(new Segment(-equity, Palette.BAD, true, null, "the hole", "the hole: what it owes past what it owns\n"

@@ -657,7 +657,9 @@ public abstract class Debt {
         double face = bankPrincipalPaid(), out = getOustandingPrincipal(), carrying = face - own;
         if (!(face > 0) || !(out > 0) || !(carrying > 0)) return own / remainingMonths;
         int callIn = own < 0 && this instanceof LongTermBond bond && bond.isCallable() ? bond.monthsToFirstCall() : -1;
-        if (callIn == 0) return own;   // callable now, at 100: what it carries over that goes at once
+        // Callable now, at 100: what it carries over that goes at once. A month from the first call, the remainder whole, as in the
+        // last month to maturity: the interest method to a call next month is exactly that, and so the premium is gone by the call date.
+        if (callIn == 0 || callIn == 1) return own;
         double[] flows = scheduleOwed();
         if (flows.length == 0) return own / remainingMonths;
         double share = face / out;
@@ -671,22 +673,33 @@ public abstract class Debt {
     /**
      * BPM1: the yield that prices these monthly flows at this price, the treasury's own bisection (effectiveRateOf()) on its bounds,
      * each month's discount factor stepped by a product rather than a quotient and stopped once the bracket is a single double: it runs
-     * every month on every line the bank holds.
+     * every month on every line the bank holds. The bounds are widened until they hold the root (REV-BPM1, 2026-11-29: a premium a month
+     * or two from its first call can need a yield under the floor's -50% a year, 107 carried on a 4% hundred called next month -74.8%,
+     * and the floor's step left 2.21 of premium at the call): the flows' present value falls with the yield, from no bound as 1 + y/12
+     * nears nothing (the monthly convention's pole, y = -12) to nothing as y grows, so positive flows have a root for any price over
+     * nothing. Inside the treasury's bounds nothing is widened, and the bisection is the one it was, to the bit.
      */
     static double holderYield(double[] flows, double price) {
         if (flows == null || flows.length == 0 || !(price > 0)) return 0;
         double low = EFFECTIVE_RATE_FLOOR, high = EFFECTIVE_RATE_CEILING;
+        for (int i = 0; i < 64 && presentValueAt(flows, low) <= price; i++) low = -12 + (low + 12) / 2;
+        for (int i = 0; i < 64 && presentValueAt(flows, high) > price; i++) high *= 2;
         for (int i = 0; i < 200; i++) {
             double mid = (low + high) / 2;
             if (mid <= low || mid >= high) break;
-            double v = 1 / (1 + mid / 12), discount = 1, pv = 0;
-            for (double cf : flows) {
-                discount *= v;
-                pv += cf * discount;
-            }
-            if (pv > price) low = mid; else high = mid;
+            if (presentValueAt(flows, mid) > price) low = mid; else high = mid;
         }
         return (low + high) / 2;
+    }
+
+    /** holderYield()'s present value: these monthly flows at this annual rate, compounded monthly, the first a month out. */
+    private static double presentValueAt(double[] flows, double rate) {
+        double v = 1 / (1 + rate / 12), discount = 1, pv = 0;
+        for (double cf : flows) {
+            discount *= v;
+            pv += cf * discount;
+        }
+        return pv;
     }
 
     /* =======================================================================
