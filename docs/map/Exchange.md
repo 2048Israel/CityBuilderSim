@@ -1,6 +1,6 @@
 # Exchange.java - 2,803 lines · 216 methods · 37 constants · model
 
-`ham/citybuildersim/Exchange.java` - generated 2026-11-28 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Exchange.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
 > The stock exchange: one order book per company, where every share that
 > changes hands meets its buyer, and the price is the quote: the middle of an uncrossed book (EM2, RS1).
@@ -377,7 +377,7 @@
 | 1411 | 5 | `static double shortOfCushion(Household c)` | How far a cell's savings are under its cushion, every household of it: its excess over its share target (round 3). |
 | 1419 | 1 | `public double getLifeRebalanceSold()` |  |
 | 1423 | 1 | `public double getLifeValueSold()` |  |
-| 1426 | 5 | `double spareOf(Household c)` | What a cell has past its cushion, in all: savings past SHARE_CUSHION_MONTHS of its take-home, every household of it. |
+| 1426 | 5 | `double spareOf(Household c)` | What a cell has past its cushion, in all: savings past HouseholdBalance.cushion(), every household of it. |
 
 ### the owner families sell slowly (BO1) (lines 1432-1656)
 
