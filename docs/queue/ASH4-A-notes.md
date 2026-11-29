@@ -18,6 +18,13 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
   `FinancesScreen.AuctionChart`, redraws on `moved(result, bidders)` and calls `Auction.bidsAt` live; the cap rides in
   the bidders (below), so its key covers it. The brief's proof 4 premise (the auction's book held, the cap a writer) is
   not borne out; section 4 proves what is true instead (section 4 below).
+- **A business's bond at issue** (the review's, REV-ASH4-A P1 2): `BondMarket.Demand.households(y)` took
+  `min(householdSpare, share * offered)`, the paper's share of the bond offered, up to all of the households' spare in
+  one issue. Its limit, `MAX_HOUSEHOLD_PAPER_SHARE`, is half of the issue's book, not a share of a household's savings.
+  The bond sells at par, so the cap there is the same in face and in money.
+- **The settle charges cash, the first build's cap was in face** (the review's, REV-ASH4-A P1 1). The ledger allots a
+  unit of face at what it raised, so a reopening sold over par (1.20 a unit) let a quarter in face take 30% of the
+  spare in money.
 
 ## 1b. Reality, for the size (a research helper, 2026-11-29)
 
@@ -43,105 +50,163 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
 ## 2. What changed
 
 - `Auction.MAX_SPARE_IN_ONE_ISSUE = .25`, the dial, with its sentence ("for now" is Jerus's: a later batch may restate it).
+  It names both places it is read: the city's auction and a business's bond at issue.
 - `Auction.Bidders` carries it as a twelfth component, `spareInOneIssue`; the eleven-argument constructor every caller
   uses gives the dial, and `withSpareInOneIssue(share)` the same bidders at another share.
-- `Auction.householdsAt`: `min(want, householdSpare * spareInOneIssue, face)`. D32's want (a fifth of the issue per point
-  of spread over the deposit rate) is unchanged under it. At a share of 1 it is main's rule to the bit (`x * 1.0 == x`),
-  and `x * .25` is exact too.
+- **The cap in money (REV-ASH4-A, P1 1).** `Auction.householdsAt(y, b, ask)` is `min(want, householdSpare *
+  spareInOneIssue / cashPerFaceAt(y, ask), face)`. D32's want (a fifth of the issue per point of spread over the deposit
+  rate) is unchanged under it. `cashPerFaceAt` is the price per 100 over 100, never under 1, at the bid's own yield for
+  paper whose payments are fixed before the sale: a reopening keeps its line's coupon, and a bill pays none. That price
+  falls as the yield rises, so the bid stays non-decreasing in it, as the stop's bisection needs. For paper whose coupon
+  the sale sets, `cashPerFaceAt` is 1. `householdsAt(y, b, face)`, the rule in face, stays for paper at par or under.
+  `bidsAt`, and so the screen's chart, reads the ask's rule.
+- **The stop's price for a new line (found here, not in the review).** A new line's coupon is set at the stop, and on a
+  curve the line can sell a little over par there. On ASH4's town a new 50-year line at fair plus `MAX_TAIL` sells at
+  1.0079 a unit (IssueCapCheck 6). Its price does not fall with the yield across the coupon's steps, so it cannot go in
+  the bid. Instead `run()` sells in passes. When the households' fill costs them more than the share at the stop's
+  price, it sells again with their bid reading a unit of face at that price at least. The floor is constant within a
+  pass, so each pass's bids are non-decreasing in the yield. The floor only rises, so the stop only rises too. The passes
+  end when the fill is within the share (relative `SHARE_TOLERANCE`, 1e-12). Past `MAX_PASSES` (32, never reached), the
+  households are held to what their share buys at the last price, and the sale is short by the rest. A sale at par or
+  under runs one pass, as before. `run()`'s pricing moved into `flowsAt` and `priceAt` with the same arithmetic, so a
+  one-pass sale is the bits it was.
+- **A business's bond at issue (REV-ASH4-A, P1 2).** `BondMarket.Demand.households(y)` is `min(householdSpare *
+  MAX_SPARE_IN_ONE_ISSUE, share * offered)`. The bond sells at par, so the cap in face is the cap in money. The book's
+  ceiling, the yield past which no bid grows, is unchanged: past it the share is at its most, and the cap does not move.
 - `Game.auctionProbeForTest`: a harness's look at every auction `runAuction` runs, with the bidders it ran on. It is null
   in play, a field like `settleProbeForTest`.
-- The javadoc of `HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE` names the cap (comment only).
-- Harnesses: `IssueCapCheck` (new, in `AllChecks`, `docs/tree.md`); `AuctionCheck` 1 and `HoldersCheck` 9 restated.
-- No save field and no `SAVE_FORMAT` bump: the dial is a constant, and `Bidders` is never saved (`AuctionTally` saves
+- The javadoc of `HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE` names the cap in money and the business issue (comment only).
+- Harnesses: `IssueCapCheck` (new, seven sections, in `AllChecks` and `docs/tree.md`). Restated: `AuctionCheck` 1,
+  `HoldersCheck` 9 and `BondCheck` 2.
+- No save field and no `SAVE_FORMAT` bump: the dials are constants, and `Bidders` is never saved (`AuctionTally` saves
   its fourteen figures, not the bidders). No screen changes: no text in `ui/` describes the households' bid. The chart
   of the bids calls `Auction.bidsAt` live.
 
 ## 3. The calls
 
-- ★1 **The city's paper only.** The cap is D32's bid at the city's auction, as the brief's rule and its five proofs
-  are. A business's bond (`BondMarket`) is not capped here. At issue the households take at most their spare and at
-  most half the issue (`MAX_HOUSEHOLD_PAPER_SHARE`), and their later orders close the gap at `OUT_SPEED` a month.
-  Recommended to the orchestrator: if a business issue is ever seen taking most of a household's spare, the same dial
-  could go on `BondMarket`'s at-issue take, a one-line change. Not queued, since nothing has shown that case.
+- ★1 **Every bond issue: the city's at its auction, a business's at issue (taken, REV-ASH4-A P1 2).** The first build
+  capped the city's paper only, as the brief's five proofs read. The review read Jerus's question and the brief's rule
+  ("one bond issue", "a household cell's bid for one issue") as naming no issuer. A business's bond at issue took
+  `min(spare, share * offered)`, up to all of the spare. Its half-the-issue limit limits the issue's book, not a
+  household's concentration. The same dial now caps `BondMarket`'s at-issue take, the one line this call named before
+  (IssueCapCheck 7). The cells' later orders for a business's bond (`postHouseholds`, closing the gap at `OUT_SPEED` a
+  month) are not capped: they build a holding over months, not one issue (★3).
 - ★2 **The cap rides in the bidders**, so a harness calls the rule before ASH4-A (`withSpareInOneIssue(1)`) rather than
-  copying its formula. The kept chart of the bids is keyed on the bidders record, so it sees the share.
+  copying its formula. The kept chart of the bids is keyed on the bidders record, so it sees the share. At a share of 1
+  it is main's rule for paper at par or under; for paper sold over par it is main's rule read in money.
 - ★3 **One issue is one auction.** A second sale before the settle bids against the spare the first left, because
   `Game.auctionBidders` nets the allotments still pending. Two sales in a month take 1 - 0.75^2 = 43.75% of the spare
-  (section 4(d): 954k of 3,817k after 1,269k of 5,077k). Over the months a household can still build a large holding of
-  the city's paper, a quarter of its spare at a time. That is not a cap on holdings: Jerus's question was about one issue.
-- ★4 **The cap is read in face**, as D32's spare always was at the auction (`min(want, spare, face)` on main). So the
-  cash a cell pays is the cap times the price per unit of face. It is under the cap at a discount or near par: a new
-  line's coupon rounds down, and a bill sells at a discount. On the fixture a cell paid 24.8% at 0.9925 a unit. It is
-  over the cap by the premium only at a reopening priced over par. Reading the cap in cash at every yield would make the
-  households' bid jump with a new line's coupon steps, and the stop's bisection needs every bid non-decreasing in the
-  yield (`Auction`, THE BIDDERS' RULES).
+  (section 4(d): 889k of 3,554k after 1,183k of 4,731k). Over the months a household can still build a large holding,
+  a quarter of its spare at a time. That is not a cap on holdings: Jerus's question was about one issue.
+- ★4 **The cap is read in money (taken, REV-ASH4-A P1 1).** The settle charges a unit of face at its price, so a cap in
+  face let a reopening sold over par take more than the share. A reopening on the town at 1.1422 a unit would have
+  taken 28.6% of the spare; it takes 25.0% (IssueCapCheck 6). Reopenings are real (TreasuryDirect, "Reopenings": a
+  reopened issue sells at the market's price, often over par). The bid reads the price at its own yield for a
+  reopening and a bill, as the review asked; a new line is read at the stop, in passes (section 2). The cells pay the
+  allotment, which is the fill at what a unit of face raised (the proceeds over the face sold, the price less the fee's
+  part), so they pay at most the share.
 - ★5 **The settle is unchanged.** It collects the allotment, at most the spare read fresh, pro rata to each cell's own
   spare. If the spare moves between the sale and the settle, every cell pays the same share of its spare: the cap times
-  the spare at the sale over the spare at the settle.
+  the spare at the sale over the spare at the settle. In section 2 the spare fell 1.1% in the month (4,731k to 4,678k),
+  so the allotment, a quarter of the spare the sale read, was 25.2% of the spare at the settle. The cap is on the bid:
+  an auction's allotment binds, and the buyer pays what it was allotted.
 - ★6 **The brief's proof 4 premise is not borne out**: nothing on the city auction's path is held (section 1). Section 4
   proves what is true. Every reading after each writer (a sale, a second sale, the settle) is the bare one, bit for bit.
   A reading held from before the settle is not the bare one after it, so a holder would need the settle as its
-  invalidation. The section has teeth: with `Game.auctionBidders`' spare held for a month and no invalidation (a scratch
-  mutation, reverted), 3 lines go red, (b) and (c)'s two.
-- ★7 **Proof 2 where the others have no room.** On ASH4's town the bank's room is 475k against a 20,308k issue, so the
-  large sale was already short on main, at the default ceiling. With the cap it sells 1,754k where main sold 5,561k:
-  nothing falls to anyone, and the sale is short by the households' difference, by the auction's own rule (short at the
-  ceiling, sells what was bid). With the room the issue needs (section 2, at the auction), the bank takes exactly what
-  the households gave up, at the same stop. In section 5's played city, whose bank is large, 0 of 115 sales cleared
-  at a higher stop and 1 sold less (a short one).
+  invalidation. The section has teeth. With `Game.auctionBidders`' spare held for a month and no invalidation (a scratch
+  mutation, reverted), 5 lines go red: (a), (d), (b) and (c)'s two, re-run on the new town.
+- ★7 **Proof 2 where the others have too little room.** On ASH4's town the bank's room is 9,082k against an 18,926k
+  issue, so the large sale is short on both rules at the default ceiling. With the cap it sells 10,273k where the rule
+  before sold 13,821k. Nothing more falls to anyone: the sale is short by the households' difference, by the auction's
+  own rule (short at the ceiling, it sells what was bid). With the room the issue needs (section 2, at the auction), it
+  clears at 4.8167% on both rules, and the bank takes exactly what the households gave up. In section 5's played city,
+  9 of 112 sales cleared at a higher stop than on the rule before, and 13 sold less (15 were short).
 - ★8 **Section 5 borrows for the city.** The playtest's city (`LongPlaytest.probeTodayCity`) sells no paper at home by
-  itself in 240 months (169 quotes, 0 booked). The harness asks for 0.25, 1, 4 and 16 times the spare in turn, every 12
-  months, and the city's rollover then sells the paper again as it falls due. That made 115 sales, 14 by hand and 101 by
-  the rollover, and the cap bound 66 of them, and 195 of 336 quotes.
+  itself in 240 months. The harness asks for 0.25, 1, 4 and 16 times the spare in turn, every 12 months, and the
+  city's rollover then sells the paper again as it falls due. That made 112 sales, 14 by hand and 98 by the rollover.
+  The cap bound 60 of them, and 152 of 298 quotes. 40 sold over par, the dearest at 1.0000 a unit to four places, and
+  each cost the households at most their share in money.
+- ★9 **The town moved.** BondMarket's cap is in play from month one, so ASH4's town as played to m61 is not the town the
+  first build measured. Its households' spare is 4,731k (it was 5,077k), the owners' 4,538k of it (95.9%), and the
+  bank's room 9,082k (it was 475k). Every figure here is the new town's.
+- ★10 **The chart draws the bid before the stop's price.** `bidsAt` reads a new line at par. Where the stop's price is
+  over par and the cap binds, the sale fills the households a little under the chart's curve, by the premium (under 1%
+  on the town). It is not a screen change (UX2's).
 - The dial's size, 0.25, is Jerus's. It is kept, and checked against reality (above).
 
 ## 4. The checks
 
-- **IssueCapCheck, 80 OK** (about 54 s; the sections take 9, 5, 5, 5 and 26 s).
-  1. ASH4's town at m61. The households' spare is 5,077k, of which the owner families hold 4,817k (94.9%). A 30-year
-     ask of four times the spare fills the households 1,269k, exactly a quarter. The rule before the cap fills them
-     5,077k, all their spare: 92.7% of the owners' balance (94% on 0.9.223). After the production settle the owners
-     paid 23.2% of their balance, and the most any cell paid was 24.8% of its spare. No cell paid out of its cushion,
-     the cells' payments equal the settle's figure to the cent, and the next month's audit residual is 0.
-  2. On the same kind of town, the sale is short on both rules (above, ★7). Each other bidder is filled at its bid at
-     the stop times one share. Main's rule sells more by exactly the households' difference. At the auction, a sale with
-     no bank room under a cap at fair is short and sells what was bid (1,269k against main's 5,077k). With the room the
-     issue needs, it clears at 4.8338% on both rules, and the bank takes what the households gave up. The central bank's
-     auction share (CBK2, opened at 25%) bid 438k of the 1,754k the market bought, by Game's own arithmetic. The
-     households paid their 1,260k allotment out of a spare of 5,062k, and both months' audits close.
-  3. A 318k issue against a cap of 1,269k: the result equals main's rule's, every double, and the households paid all
-     103k they were allotted.
-  4. Section 4 is as in ★6. The spare reads 3,817k after the sale and 2,884k after the settle, the bare reading both
-     times. It fell 2,192k against 2,212k paid, because a cell's spare is its savings past the cushion times its
-     debt-free share.
-  5. As in ★8. Every booked sale has the households' fill within the cap (the largest exactly at it).
-- **AuctionCheck** (168 s): two NEW reds, "thin savings cap them at savings past the cushion", were the old law. They
-  are restated to the cap, with a line that the rule at a share of 1 still takes the whole spare. Its third red, "the
-  played market covers the lineup serial", is main's, named to HT1-H.
-- **HoldersCheck** (44 s): one NEW red, section 9's fixture premise ("the households the larger part"). The ask was 1.7
-  purses, and the households now take only a quarter of a purse. It is restated to 1.7 times what one issue takes of the
-  purse, so the households again hold 59% (202k of 344k at m62). The three reds left are main's, named to HT1-H in
-  `known-reds.txt`. A fourth of main's, "...until it has none", is green here.
-- **Green**: BuybackCheck, FloatLinkCheck, CallCheck, AskProceedsCheck, CapitalGainsCheck, DebtMoneysCheck, DeskCheck,
-  SaveFileCheck, StepsCheck, WorksFinanceCheck, NewGameCheck, AshbourneCheck. These are every harness
-  `docs/harnesses.md` lists against `Auction`, run one at a time (`-Dcbs.parallel=1`).
-- **KeptCheck** timed out at 1,740 s on the laptop, with six builders running. It plays a 600-month city. Its verdict
-  is the dry run's, on the gate box.
+- **IssueCapCheck, 115 OK** (about 110 s on the laptop, with other builders running), on ASH4's town as it now plays (★9).
+  1. ASH4's town at m61. The households' spare is 4,731k, of which the owner families hold 4,538k (95.9%). A 30-year
+     ask of four times the spare fills the households 1,183k, exactly a quarter. The rule before the cap fills them
+     4,731k, all their spare: 92.8% of the owners' balance (94% on 0.9.223). After the production settle the owners
+     paid 23.2% of their balance, and the most any cell paid was 24.9% of its spare, at 0.9952 a unit. No cell paid out
+     of its cushion, the cells' payments equal the settle's figure to the cent, and the next month's audit residual is 0.
+  2. The sale is short on both rules (★7). Each other bidder is filled at its bid at the stop times one share, and the
+     rule before sells more by exactly the households' difference. At the auction, a sale with no bank room under a cap
+     at fair is short and sells what was bid (1,183k against 4,731k). With the room the issue needs, it clears at
+     4.8167% on both rules, and the bank takes what the households gave up. The central bank's auction share (CBK2,
+     opened at 25%) bid 2,568k of the 10,273k the market bought, by Game's own arithmetic. The households paid their
+     1,177k allotment, 24.9% of the spare the sale read, and both months' audits close. One line is restated here: "at
+     most the share of their spare at the settle" held on the first town by luck. It now reads the spare the sale read
+     (★5).
+  3. A 298k issue against a cap of 1,183k: the result equals the rule before's, every double, and the households paid
+     all 96k they were allotted.
+  4. As in ★6. The spare reads 3,554k after the sale and 2,694k after the settle, the bare reading both times. It fell
+     2,037k against 2,052k paid, because a cell's spare is its savings past the cushion times its debt-free share.
+  5. As in ★8. Every booked sale has the households' fill within the cap, and within the share in money to the cent.
+  6. The premium reopening. A new 30-year line sold 10,273k at 5.5667% (fair 4.5667%), at a coupon of 5.5%, and
+     settled. Reopened at fair, 4.6364%, it sells at 1.1422 a unit. The households' fill is 780k of face, the share of
+     their spare over the price. They were allotted 890.66k, the fill at what a unit of face raised: under the share
+     (890.69k) by the fee's part. Read in face, the cap would have allotted 891k of face, 1,017k in money, 28.6% of
+     their spare. At the settle every cell paid at most the share of its own spare to the cent (the most 25.0%), none
+     out of its cushion, and the total matched to the cent. Then the scan: 14 new lines (six bonds, four amortizing,
+     two floaters, two linkers), each at 81 stops from fair to fair plus `MAX_TAIL`. With nobody bidding, the dearest
+     is the 50-year bond, at 1.007911 a unit at fair plus 0.99%. On the town's bidders, 295 of the sales sold over
+     par, and in 294 of them the bid read at par would have cost more than the share. On every one the fill costs at
+     most the share, the most exactly 100.0% of it.
+  7. Real Estate's bond on the town, struck against the loan's price less the bond's costs (5.1559%). There the
+     households want 31.6% of the issue: the rule before would bid 4,731k, all their spare, and the cap bids 1,183k.
+     The book then strikes the coupon at 3.8881%, the lowest yield that fills the 1,183k bond, where the households'
+     bid reaches the share. At issue the cells paid 1,183k, 25.0% of the spare, each at most the share of its own to
+     the cent and none out of its cushion. The month after closes.
+  The mutation for section 4 (★6) was re-run on the new town: 5 red.
+- **AuctionCheck** (168 s): green. The first build restated section 1's two thin-savings lines to the cap, with a line
+  that the rule at a share of 1 still takes the whole spare. The red of main's, "the played market covers the lineup
+  serial" (HT1-H), is green here on the moved city.
+- **BondCheck**: green. Section 2's two households' lines are restated to the cap: "...a point over it, the paper's
+  rule" and "...never more than MAX_HOUSEHOLD_PAPER_SHARE of it, nor than MAX_SPARE_IN_ONE_ISSUE of their spare".
+- **HoldersCheck**: the first build restated section 9's fixture, the ask, to 1.7 times what one issue takes of the
+  purse. The three reds left are main's (`gate.txt`, named to HT1-H in `known-reds.txt`).
+- **FundCheck**: one red, "a limit posts at its limit", main's (`gate.txt`, HT1-H).
+- **Green**, one at a time (`-Dcbs.parallel=1`), 25 harnesses in all with the four above and IssueCapCheck. These are
+  every harness `docs/harnesses.md` lists against `Auction` or `BondMarket`, bar LongPlaytest and KeptCheck:
+  BankFailureCheck, CapitalGainsCheck, CurveCheck, FundLedgerCheck, LandCheck, MapCheck, MortgageCheck, ReadPathCheck,
+  SaveFileCheck, SaveSlotCheck, StepsCheck, BuybackCheck, FloatLinkCheck, CallCheck, AskProceedsCheck,
+  DebtMoneysCheck, DeskCheck, WorksFinanceCheck, NewGameCheck and AshbourneCheck. `batch-check.sh` exit 3: known reds
+  only.
+- **LongPlaytest and KeptCheck** are the dry run's, on the gate box. KeptCheck plays a 600-month city and timed out at
+  1,740 s on the laptop with six builders running.
 - The pick is ALL (`HouseholdBalance` has 53 readers, and `AllChecks` changed), so a dry run is owed.
+- **The 80-run ensemble**, on the gate box against `docs/ensemble/0.9.224.md`: ENSEMBLE_HERE
 
 ## 5. For Jerus
 
-- **The cap is yours "for now"** (`Auction.MAX_SPARE_IN_ONE_ISSUE`). Where it binds often, D32's appetite is what is
+- **The cap is yours "for now"** (`Auction.MAX_SPARE_IN_ONE_ISSUE`), now on every bond issue: the city's at its auction,
+  and a business's at issue (the review's reading of your question). Where it binds often, D32's appetite is what is
   large. Real households hold 1-4% of their financial assets in bonds, and individuals take a few percent of a
-  Treasury auction. In section 5's played city, borrowing large, the cap bound 66 of 115 sales. D32, a fifth of the
+  Treasury auction. In section 5's played city, borrowing large, the cap bound 60 of 112 sales. D32, a fifth of the
   issue per point of spread, is yours; it is not changed.
-- **A large issue in a town with a small bank now sells less.** On ASH4's town the 30-year ask of four times the
-  households' spare raises 1,754k where it raised 5,561k, because the bank's room (its risk capital) cannot take the
-  rest at the default ceiling.
+- **It is read in money.** A reopening priced over par fills the households with less face, so they pay a quarter of
+  their spare, not a quarter in face (28.6% on the town at 1.14 a unit).
+- **A large issue where the others' room is short now sells less.** On ASH4's town the 30-year ask of four times the
+  households' spare raises 10,273k of face where it raised 13,821k, because the bank's room cannot take the rest at the
+  default ceiling.
 
 ## 6. For the manual
 
-Not this batch's (no edition). For the next one, on the city's auction: "The households bid for the city's paper out
-of their savings past the cushion: a fifth of the issue for each point it pays over their bank's rate, and never more
-than a quarter of those savings in any one issue. What they do not take, the businesses, the world and the bank bid
-for; a bank with little capital may leave a large issue short."
+Not this batch's (no edition). For the next one, on the city's auction and the bond market: "The households bid for a
+new bond out of their savings past the cushion: for the city's paper, a fifth of the issue for each point it pays over
+their bank's rate. They never put more than a quarter of those savings into any one issue, the city's or a business's,
+counted at the price they pay. What they do not take, the businesses, the world and the bank bid for; a bank with
+little capital may leave a large issue short."

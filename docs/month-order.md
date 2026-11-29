@@ -37,7 +37,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 19. **L14496** `equity.startMonth();` → [Equity.startMonth](map/Equity.md) (L420)  
    _The register's month: nothing offered, nothing paid, until it is._
 20. **L14497** `exchange.startMonth(month);` → [Exchange.startMonth](map/Exchange.md) (L535)
-21. **L14498** `bondMarket.startMonth();` → [BondMarket.startMonth](map/BondMarket.md) (L1276)
+21. **L14498** `bondMarket.startMonth();` → [BondMarket.startMonth](map/BondMarket.md) (L1280)
 22. **L14499** `economyManager.clearEquityFlows();` → [EconomyManager.clearEquityFlows](map/EconomyManager.md) (L1721)
 23. **L14517** `treasuryOpening = treasuryRecorded ? treasuryClosing : cash;`  
    _THE WINDOW IS PRESS TO PRESS, not tick to tick._
@@ -130,11 +130,11 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 88. **L14773** `cityDiscountForBank = 0;`
 89. **L14775** `double sectorInterestPaid = 0;`
 90. **L14776** `for (Sector s : getSectors().all()) sectorInterestPaid += s.statement().interest;` → [Game.getSectors](map/Game.md) (L3260)
-91. **L14782** `double issuerCoupons = bondMarket.getCouponsStruck();` → [BondMarket.getCouponsStruck](map/BondMarket.md) (L1153)  
+91. **L14782** `double issuerCoupons = bondMarket.getCouponsStruck();` → [BondMarket.getCouponsStruck](map/BondMarket.md) (L1157)  
    _The city's coupons and the businesses' interest, kept by who paid them since 0.7.9 - the same cash and income as their sum, to the bit._
 92. **L14783** `bank.takeInterest(interestDue, sectorInterestPaid - issuerCoupons);` → [Bank.takeInterest](map/Bank.md) (L2903)
 93. **L14784** `bondMarket.recordCouponIssuerCharge(issuerCoupons);` → [BondMarket.recordCouponIssuerCharge](map/BondMarket.md) (L294)
-94. **L14785** `double bankCoupon = bondMarket.getCouponsDueToBank();` → [BondMarket.getCouponsDueToBank](map/BondMarket.md) (L1161)
+94. **L14785** `double bankCoupon = bondMarket.getCouponsDueToBank();` → [BondMarket.getCouponsDueToBank](map/BondMarket.md) (L1165)
 95. **L14786** `bank.takeBondCoupons(bankCoupon);` → [Bank.takeBondCoupons](map/Bank.md) (L617)
 96. **L14787** `bondMarket.recordCouponBankPayment(bankCoupon);` → [BondMarket.recordCouponBankPayment](map/BondMarket.md) (L302)
 97. **L14789** `refreshBank();` → [Game.refreshBank](map/Game.md) (L5262)
@@ -187,7 +187,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 128. **L15000** `tradeShares();` → [Game.tradeShares](map/Game.md) (L5166)
 129. **L15010** `settleThePreferred();` → [Game.settleThePreferred](map/Game.md) (L5739)  
    _...and the city's preferred (0.7.14): every block at its third anniversary repaid whole at par with its unpaid dividends, from the bank's capital over its target and the rest by an offering of new ..._
-130. **L15020** `bondMarket.takeMonth(month, exchange.cityMarketValue(equity));` → [BondMarket.takeMonth](map/BondMarket.md) (L1309), [Exchange.cityMarketValue](map/Exchange.md) (L1975)  
+130. **L15020** `bondMarket.takeMonth(month, exchange.cityMarketValue(equity));` → [BondMarket.takeMonth](map/BondMarket.md) (L1313), [Exchange.cityMarketValue](map/Exchange.md) (L1975)  
    _...AND THE BONDS TRADE (0.7.12): the month's coupons paid to their holders, last month's orders withdrawn, every bond valued and every participant's orders posted again - after the shares, and befo..._
 131. **L15021** `strikeBankBonds();` → [Game.strikeBankBonds](map/Game.md) (L5372)
 132. **L15026** `outward.setPaperBook(debtManager.firmBookRatio(), debtManager.firmBookYield());` → [OutwardInvestment.setPaperBook](map/OutwardInvestment.md) (L452), [DebtManager.firmBookRatio](map/DebtManager.md) (L3090), [DebtManager.firmBookYield](map/DebtManager.md) (L3096)  
@@ -324,7 +324,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.MonthOrder` - the top-level st
 20. **L15564** `economyManager.getBusinessDebtManager().setConcentrationCharges(concentrationCharges());` → [EconomyManager.getBusinessDebtManager](map/EconomyManager.md) (L53), [Game.concentrationCharges](map/Game.md) (L5412)  
    _...and every business's spread sits on the bank's prime (0.7.7; the city's rate until then), on the dial as it stands this month - and the landlords' insured mortgages are written and renewed at th..._
 21. **L15565** `economyManager.updateBusinessCredit(bank.prime(debtManager.getPolicyRate()),` → [EconomyManager.updateBusinessCredit](map/EconomyManager.md) (L703), [Bank.prime](map/Bank.md) (L1186), [DebtManager.getPolicyRate](map/DebtManager.md) (L77), [Bank.insuredMortgageRate](map/Bank.md) (L1207)
-22. **L15569** `bondMarket.strikeCoupons();` → [BondMarket.strikeCoupons](map/BondMarket.md) (L1106)  
+22. **L15569** `bondMarket.strikeCoupons();` → [BondMarket.strikeCoupons](map/BondMarket.md) (L1110)  
    _...and the bonds' coupons struck on the same face the interest bills just were, by who holds each now (0.7.12)._
 23. **L15574** `economyManager.chargePropertyTax();` → [EconomyManager.chargePropertyTax](map/EconomyManager.md) (L873)  
    _Property tax with the interest bill, and for the same reason: both are owed before the month's statements run, so what each sector banks is already net of them._

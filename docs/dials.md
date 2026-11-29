@@ -2,9 +2,9 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**7,092 constants in 672 files.**
+**7,094 constants in 672 files.**
 
-## model (3145 constants)
+## model (3147 constants)
 
 ### AgeBand.java ([map](map/AgeBand.md))
 
@@ -31,9 +31,11 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 44 | `Auction.AMORTIZING_YEARS` | `{ 5, 10, 15, 20, 25, 30 }` | The terms an amortizing bond is sold at, in years (D3). |
 | 47 | `Auction.STOP_TOLERANCE` | `1e-7` | How close the bisection finds the stop, in yield: a hundredth of a basis point is 1e-6, this is a tenth of that. |
 | 50 | `Auction.MAX_STEPS` | `200` | The bisection halves a gap of under a unit of yield to STOP_TOLERANCE in a few dozen steps; this is the belt over the braces. |
-| 57 | `Auction.MAX_SPARE_IN_ONE_ISSUE` | `.25` | The most of the households' savings past their cushion that one issue of the city's paper takes: a quarter (ASH4-A; Jerus, 2026-11-29, "Yes cap for now", so a later batch may restate it). |
-| 85 | `Auction.Cap.DEFAULT` | `tail(MAX_TAIL)` | The default: fair plus MAX_TAIL. |
-| 88 | `Auction.Cap.FILL` | `new Cap(Mode.FILL, Double.NaN)` | No highest yield: the stop rises until the bids cover the issue, or no rule bids more. |
+| 58 | `Auction.MAX_SPARE_IN_ONE_ISSUE` | `.25` | The most of the households' savings past their cushion that one bond issue takes: a quarter (ASH4-A; Jerus, 2026-11-29, "Yes cap for now", so a later batch may restate it), in money: the city's pap... |
+| 61 | `Auction.MAX_PASSES` | `32` | The most times run() sells again at the stop's price; past it the households are held to their share at the last price and the sale is short by the rest (REV-ASH4-A). |
+| 64 | `Auction.SHARE_TOLERANCE` | `1e-12` | How far past the share, relative, the households' fill at the stop's price may come by the last digits of the division that set it. |
+| 92 | `Auction.Cap.DEFAULT` | `tail(MAX_TAIL)` | The default: fair plus MAX_TAIL. |
+| 95 | `Auction.Cap.FILL` | `new Cap(Mode.FILL, Double.NaN)` | No highest yield: the stop rises until the bids cover the issue, or no rule bids more. |
 
 ### AuctionTally.java ([map](map/AuctionTally.md))
 
@@ -7830,12 +7832,12 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 51 | `IssueCapCheck.GRANULE` | `100 * PriceLevel.FACTOR` | The rounding every sale here is asked at, as the harnesses ask the treasury's bond: a hundred of today's money. |
-| 54 | `IssueCapCheck.EXACT` | `1e-12` | How far past a share a cell's payment may be, relative: the settle's own arithmetic, which keeps the last digits. |
-| 57 | `IssueCapCheck.CB_SHARE` | `.25` | The share of the face the market bought that the central bank bids at the auction in section 2 (CBK2's dial, set as CentralBankPaceCheck sets it). |
-| 60 | `IssueCapCheck.BORROWS_IN_SPARES` | `{.25, 1, 4, 16 }` | What the played city borrows at home, in times the households' spare, one in turn each BORROW_EVERY months: under the cap's reach, at it, and past what the bids cover. |
-| 63 | `IssueCapCheck.BORROW_EVERY` | `12` | The months between the played city's borrowings. |
-| 66 | `IssueCapCheck.PLAYED_TO` | `240` | The month section 5 plays the playtest's city to, which keeps the section to a few minutes. |
+| 64 | `IssueCapCheck.GRANULE` | `100 * PriceLevel.FACTOR` | The rounding every sale here is asked at, as the harnesses ask the treasury's bond: a hundred of today's money. |
+| 67 | `IssueCapCheck.EXACT` | `1e-12` | How far past a share a cell's payment may be, relative: the settle's own arithmetic, which keeps the last digits. |
+| 70 | `IssueCapCheck.CB_SHARE` | `.25` | The share of the face the market bought that the central bank bids at the auction in section 2 (CBK2's dial, set as CentralBankPaceCheck sets it). |
+| 73 | `IssueCapCheck.BORROWS_IN_SPARES` | `{.25, 1, 4, 16 }` | What the played city borrows at home, in times the households' spare, one in turn each BORROW_EVERY months: under the cap's reach, at it, and past what the bids cover. |
+| 76 | `IssueCapCheck.BORROW_EVERY` | `12` | The months between the played city's borrowings. |
+| 79 | `IssueCapCheck.PLAYED_TO` | `240` | The month section 5 plays the playtest's city to, which keeps the section to a few minutes. |
 
 ### JunctionCheck.java ([map](map/JunctionCheck.md))
 

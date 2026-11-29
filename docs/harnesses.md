@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**270 harness files, 31,405 labelled assertions.** AllChecks runs 270 of them.
+**270 harness files, 31,434 labelled assertions.** AllChecks runs 270 of them.
 
 ## Which harnesses read which class
 
@@ -15,7 +15,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [AgeBand](map/AgeBand.md) | ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AutoBuildCheck, CardCheck, CausesOfDeathCheck, ChildcareCheck, CrimeCheck, DeathRecordCheck, EducationCheck, EssentialWorksCheck, HealthCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, LabourCheck, LongPlaytest, MedicineCheck, OutsideCheck, OwnerCheck, PopulationCheck, RankingsCheck, ReadPathCheck, SaveFileCheck, ScaleCheck, SicknessCheck, Village1900Check, WorksFinanceCheck |
 | [Agriculture](map/Agriculture.md) | AgricultureCheck, EquipmentCheck, FieldOperatorsCheck, FittingCheck, FoodIndustryCheck, Forms1900Check, LabourCheck, LongPlaytest, ScaleCheck, ZoningCheck |
 | [ArrivalMix](map/ArrivalMix.md) | ArrivalMixCheck, BasketYearCheck, StaffingDrawCheck, Village1900Check |
-| [Auction](map/Auction.md) | AskProceedsCheck, AuctionCheck, BuybackCheck, CallCheck, CapitalGainsCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HoldersCheck, IssueCapCheck, KeptCheck, NewGameCheck, SaveFileCheck, StepsCheck, WorksFinanceCheck |
+| [Auction](map/Auction.md) | AskProceedsCheck, AuctionCheck, BondCheck, BuybackCheck, CallCheck, CapitalGainsCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, HoldersCheck, IssueCapCheck, KeptCheck, NewGameCheck, SaveFileCheck, StepsCheck, WorksFinanceCheck |
 | [AuctionTally](map/AuctionTally.md) | AuctionCheck, IssueCapCheck, LongPlaytest, SaveFileCheck |
 | [AutoBuilder](map/AutoBuilder.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, EssentialWorksCheck, FarmlandReserveCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, LongPlaytest, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, SubstationCheck, TownGridCheck, WorksFinanceCheck |
 | [Automotive](map/Automotive.md) | BuildingDataCheck, CarCheck |
@@ -25,7 +25,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BankRulesPane](map/BankRulesPane.md) | **none** |
 | [BankScreen](map/BankScreen.md) | **none** |
 | [BoatSchedule](map/BoatSchedule.md) | FreightViewCheck, LongPlaytest, MapCheck, PartnerCallsCheck, PortCheck, QuayCraneCheck, ReadPathCheck |
-| [BondMarket](map/BondMarket.md) | BankFailureCheck, BondCheck, CapitalGainsCheck, CurveCheck, FundCheck, FundLedgerCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, MortgageCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, StepsCheck |
+| [BondMarket](map/BondMarket.md) | BankFailureCheck, BondCheck, CapitalGainsCheck, CurveCheck, FundCheck, FundLedgerCheck, HoldersCheck, IssueCapCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, MortgageCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, StepsCheck |
 | [BookDesk](map/BookDesk.md) | DebtExchangeCheck, DeskCheck, ReadPathCheck |
 | [Branding](map/Branding.md) | BrandingCheck |
 | [BridgeGround](map/BridgeGround.md) | **none** |
@@ -46,7 +46,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BuildingsStacks](map/BuildingsStacks.md) | AshbourneMendsCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, DeathCareFirstCheck, DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, ForeignChoiceCheck, ForeignCrewsCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HungerCheck, HydrogenSteelCheck, InvestCheck, KeptCheck, LabourCheck, LandmassCheck, LongPlaytest, MedicineCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, OutsideCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, RecipeCheck, RefineryCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SlopeCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, Village1900Check, WaterPowerCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildingsTemplate](map/BuildingsTemplate.md) | AgricultureCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DenominationCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SubstationCheck, SulphideLeachCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMarketCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessDebt](map/BusinessDebt.md) | BankCheck, BankFailureCheck, CreditCheck, HoldersCheck, LongPlaytest, MortgageCheck |
-| [BusinessDebtManager](map/BusinessDebtManager.md) | AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HousingMarketCheck, InvestCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
+| [BusinessDebtManager](map/BusinessDebtManager.md) | AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, CardCheck, CreditCheck, CreditCrunchCheck, DistressBleedCheck, FittingCheck, ForeignChoiceCheck, FundLedgerCheck, HistoryCheck, HoldersCheck, HousingMarketCheck, InvestCheck, IssueCapCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, RefineryCheck, SaveFileCheck, SupplierCreditCheck, WantedPostsCheck, YoungBankCheck |
 | [BusinessInvestment](map/BusinessInvestment.md) | AgricultureCheck, AshbourneMendsCheck, BankCheck, BankFailureCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, CoalMiningCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EquipmentCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForestryCheck, FoundingYardCheck, GapOrderCheck, HaulageCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MortgageCheck, NewUnitCheck, OilCheck, OrderDoorCheck, OrderSearchCheck, PolicyCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerWiresCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, ResearchCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, StaffingTieCheck, SulphideLeachCheck, WantedPostsCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BusinessLoan](map/BusinessLoan.md) | BankCheck, BankFailureCheck, BondCheck, CreditCheck, MortgageCheck |
 | [BusinessServices](map/BusinessServices.md) | AshbourneMendsCheck, BusinessServicesCheck, CardCheck, DistressBleedCheck, GdpCheck, LongPlaytest, PrizeCheck |
@@ -125,7 +125,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
 | [Fitout](map/Fitout.md) | FitoutCheck, ForeignCheck, ForeignCrewsCheck |
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
-| [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck |
+| [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck, IssueCapCheck |
 | [FloorView](map/FloorView.md) | PolicyPreviewCheck |
 | [FollowBench](map/FollowBench.md) | KeptCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
 | [FollowPlayer](map/FollowPlayer.md) | ReplayCheck |
@@ -190,7 +190,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Inbox](map/Inbox.md) | DiscoveryCheck, InboxCheck, LandmassCheck, PlaytestFixCheck, PrizeCheck |
 | [IndustryPicture](map/IndustryPicture.md) | IndustryViewCheck |
 | [IndustryView](map/IndustryView.md) | IndustryViewCheck, KeptCheck, OilCheck, SubstationCheck |
-| [InflationLinkedBond](map/InflationLinkedBond.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck, GovernmentViewCheck |
+| [InflationLinkedBond](map/InflationLinkedBond.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck, GovernmentViewCheck, IssueCapCheck |
 | [InfrastructureManager](map/InfrastructureManager.md) | BuildCardCheck, CarCheck, EssentialWorksCheck, FoodProcessingCheck, FreightViewCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, KeptCheck, LongPlaytest, PortCheck, PowerPlanCheck, RailCheck, ReadPathCheck, RoadCheck, SaveFileCheck, TradeCostCheck, TruckRouteCheck, WorksFinanceCheck |
 | [InfrastructureScreen](map/InfrastructureScreen.md) | **none** |
 | [InputLog](map/InputLog.md) | ReplayCheck |
@@ -225,7 +225,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Landmasses](map/Landmasses.md) | BridgeCheck, BuildAdviceCheck, BuildingStackCheck, CapitalFlowCheck, FB13Check, FittingCheck, FloatLinkCheck, ForeignCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandNationsCheck, LandmassCheck, LongPlaytest, NewGameCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, SaveFileCheck, SaveSlotCheck |
 | [Levers](map/Levers.md) | **none** |
 | [LicenceFees](map/LicenceFees.md) | DriverlessTruckCheck, ElectrolyserCheck, FB13Check, FieldOperatorsCheck, FittingCheck, HistoricalLicenceCheck, HydrogenSteelCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, PostwarRecipeCheck, PublicLicenceCheck |
-| [LongTermBond](map/LongTermBond.md) | AshbourneCheck, AuctionCheck, BankCheck, BankRulesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CreditCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, FundCheck, GovernmentViewCheck, HoldersCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, TreasuryCheck |
+| [LongTermBond](map/LongTermBond.md) | AshbourneCheck, AuctionCheck, BankCheck, BankRulesCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CreditCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, FundCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, TreasuryCheck |
 | [LuxuryCounter](map/LuxuryCounter.md) | **none** |
 | [LuxuryRetail](map/LuxuryRetail.md) | LuxuryRetailCheck |
 | [MagnitudeSteps](map/MagnitudeSteps.md) | StepsCheck |
@@ -340,7 +340,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SectorScreen](map/SectorScreen.md) | **none** |
 | [SectorState](map/SectorState.md) | BooksCheck, FreightViewCheck, GoldMiningCheck, HistoricalLicenceCheck, HomeRailCheck, HousingCheck, LicenceFeesCheck, ManufacturingCheck, PortCheck, RailCheck, SectorStatementCheck, TradeBandCheck, TruckRouteCheck, VanCheck |
 | [SectorStatements](map/SectorStatements.md) | BankRulesCheck, CapitalFlowCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, LandClassCheck, ReloadCheck, SectorStatementCheck |
-| [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PartnersCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BooksCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, IssueCapCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, PartnersCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [ServicesManager](map/ServicesManager.md) | AshbourneCheck, BuildAdviceCheck, NewGameCheck, ReadPathCheck, WaterCheck |
 | [ServicesScreen](map/ServicesScreen.md) | **none** |
 | [ShadowBasket](map/ShadowBasket.md) | **none** |
@@ -407,7 +407,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [WorldMeasures](map/WorldMeasures.md) | LabourCheck, PolicyPreviewCheck, RankingsCheck, WorldMeasuresCheck |
 | [WorldMoneys](map/WorldMoneys.md) | AshbourneCheck, DebtMoneysCheck, ExchangeRateCheck, FB13Check, GlobeCheck, GoldMiningCheck, GoldStandardCheck, InterestAbroadCheck, KeptCheck, PriceLevelCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [YearBook](map/YearBook.md) | CapitalGainsCheck, ChartCheck, ClockCheck, HistoryCheck, InterestAbroadCheck, PowerViewCheck, RankingsCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
-| [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, LongPlaytest |
+| [YieldCurve](map/YieldCurve.md) | AshbourneCheck, AuctionCheck, BankRulesCheck, CallCheck, CurrencyRegimeCheck, CurveCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, IssueCapCheck, LongPlaytest |
 | [Zoning](map/Zoning.md) | FarmlandReserveCheck, ForestryCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, PolicyOpenCheck, PolicyPreviewCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [ZoningScreen](map/ZoningScreen.md) | **none** |
 | [ZoningView](map/ZoningView.md) | LandmassCheck, ZoningViewCheck |
@@ -2413,7 +2413,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 - **L515 7. each participant by its own rule**
   - L540 households bid nothing where a bond's expected return is no more than the deposit rate
   - L542 ...a point over it, the paper's rule: HOUSEHOLD_PAPER_APPETITE a unit of spread of the issue
-  - L545 ...and never more than MAX_HOUSEHOLD_PAPER_SHARE of it
+  - L545 ...and never more than MAX_HOUSEHOLD_PAPER_SHARE of it, nor than MAX_SPARE_IN_ONE_ISSUE of their spare
   - L549 fixture: the bank is over its capital target, so it buys
   - L554 its yield is an equal loan's four parts at the bond's term, the concentration charge, the loss at (1 - BOND_RECOVERY) and the record
   - L559 under it the bank bids nothing
@@ -20868,7 +20868,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1012 fixture: the real water is wider than both short-crossing constants and has no track without the bridge
   - L1013 the rail bridge alone lays every water plot between the two real banks
 
-## IssueCapCheck.java - 72 labelled assertions
+## IssueCapCheck.java - 101 labelled assertions
 
 > One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus,
 > 2026-11-29, "Yes cap for now"; docs/queue/ASH4-A.md, docs/queue/ASH4-notes.md).
@@ -20884,83 +20884,114 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   2. THE REST FALLS TO THE BIDDERS AFTER THE HOUSEHOLDS, AND THE SALE CLEARS OR FALLS SHORT AS BEFORE. What the households no
 > ...
 
-  - L170 fixture: the others bid something at the stop
-  - L171 the firms take their bid at the stop times one pro-rata share
-  - L172 the world takes its bid at the stop times the same share
-  - L173 the bank takes its bid at the stop times the same share
-  - L179 the month's money audit closes to the cent:
-- **L213 1. one large issue takes at most a quarter of each cell's spare**
-  - L228 fixture: nothing is allotted to the households and waiting to settle
-  - L229 fixture: the owners may buy paper, and have something spare
-  - L236 fixture: the sale's bidders carry the cells' spare, none of it pending
-  - L237 fixture: the ledger gained the households' allotment, the probe result's fill
-  - L238 the households' fill is the share of their spare, exactly
-  - L247 main's rule on the same sale fills the households with more
-  - L264 every cell paid at most the share of its own spare
-  - L265 the owners' payment over their spare is the share, at the cash a unit of face was allotted for
-  - L269 the owners' share of their balance is under what main's rule took
-  - L271 no cell paid out of its cushion: each ends at least at the lesser of what it held and its cushion
-  - L272 what the cells paid, in all, is what the settlement took, to the cent
-- **L280 2. the rest falls to the bidders after the households, and the sale clears or falls short as before**
-  - L288 fixture: the central bank's auction share is open: the law on, the share the dial's
-  - L290 fixture: nothing is allotted to the households and waiting to settle
-  - L297 fixture: the ledger gained the households' allotment, the probe result's fill
-  - L300 fixture: the cap bound the households' fill: main's rule fills them with more
-  - L301 the stop with the cap is no lower than on main's rule
-  - L309 the sale falls short, as before the cap: the bids do not reach the issue at the ceiling, on either rule
-  - L311 it sells what was bid at the ceiling
-  - L312 ...the households' part of it is the capped one
-  - L316 the others take the same on main's rule: the cap sells less, it gives them nothing
-  - L317 main's rule sells more, by exactly the households' difference
-  - L334 the sale is short: the bids do not reach the issue at the ceiling
-  - L335 ...the ceiling is fair, the cap's
-  - L336 it sells what was bid at the ceiling
-  - L337 ...the households' part of it is the capped one
-  - L339 main's rule sells more
-  - L340 ...by exactly the households' difference
-  - L352 fixture: below the bank's yield the others' bids do not cover the issue, on either rule
-  - L354 both sales clear: not short, the whole face sold, over fair
-  - L356 the stop with the cap is no lower than on main's rule
-  - L357 the households' part of it is the capped one
-  - L361 the others take, at the cap, exactly what the households gave up
-  - L375 fixture: the market's sale is one piece waiting to settle
-  - L399 the central bank took its share of the face the market bought
-  - L400 ...at the auction's price on each unit of face: what the market owed the treasury for the piece, over its face
-  - L402 ...and the piece carries it, over what it held of it
-  - L403 the households paid at most the share of their spare at the settle
-  - L405 ...which is what they were allotted
-- **L413 3. a small issue under the cap reads as on main, to the bit**
-  - L416 fixture: nothing is allotted to the households and waiting to settle
-  - L424 fixture: the face is under the cap, at every yield
-  - L425 fixture: the ledger gained the households' allotment, the probe result's fill
-  - L426 ...and sold, whole: not short
-  - L427 the sale is the same as on main's rule, to the bit (every double of the result)
-  - L429 ...and the same run again on the bidders as they are
-  - L430 the households' fill is under the cap
-  - L434 they paid all they were allotted, to the cent
-- **L441 4. nothing holds the bid: every reading after the cap writes is the bare one**
-  - L444 fixture: nothing is allotted to the households and waiting to settle
-  - L454 (a) read twice after the sale, the bidders are equal
-  - L455 (a) ...and their spare is the cells' less what the ledger holds pending, bit for bit
-  - L456 (a) ...which is under what the sale read: the sale's allotment is netted off
-  - L463 fixture: the ledger gained the second allotment, the probe result's fill
-  - L464 (d) the second sale bids against the spare the first left, bit for bit
-  - L465 (d) ...and fills the households with the share of it, exactly
-  - L478 (b) after the settle the spare is the cells' less what is pending, bit for bit
-  - L479 (b) ...and read twice, the bidders are equal
-  - L484 (c) the bidders read before the settle are not the reading after it
-  - L487 (c) ...their spare is lower by what the settle took, each cell's payment times its debt-free share, to the cent
-  - L489 (c) ...and lower by something, and not by more than the households paid
-  - L493 (e) the bidders carry the share: they are not the bidders at a share of 1
-  - L494 (e) ...and are the bidders at the dial
-  - L495 (e) ...the share the reading carries is the dial
-- **L507 5. the cap fires in a played city**
-  - L535 fixture: the city booked at least one sale
-  - L536 the tally counted each booked sale: its sales rose by the sales the probe saw
-  - L543 ...and its last sale is the last the probe saw
-  - L552 each booked sale is one of the auctions the city ran, on the bidders it ran on
-  - L590 every booked sale has the households' fill within the share of the spare it was run on
-  - L591 ...and none has a lower stop, or sold more, than on main's rule
+  - L188 fixture: the others bid something at the stop
+  - L189 the firms take their bid at the stop times one pro-rata share
+  - L190 the world takes its bid at the stop times the same share
+  - L191 the bank takes its bid at the stop times the same share
+  - L197 the month's money audit closes to the cent:
+- **L233 1. one large issue takes at most a quarter of each cell's spare**
+  - L248 fixture: nothing is allotted to the households and waiting to settle
+  - L249 fixture: the owners may buy paper, and have something spare
+  - L256 fixture: the sale's bidders carry the cells' spare, none of it pending
+  - L257 fixture: the ledger gained the households' allotment, the probe result's fill
+  - L258 the households' fill is the share of their spare, exactly
+  - L267 main's rule on the same sale fills the households with more
+  - L284 every cell paid at most the share of its own spare
+  - L285 the owners' payment over their spare is the share, at the cash a unit of face was allotted for
+  - L289 the owners' share of their balance is under what main's rule took
+  - L291 no cell paid out of its cushion: each ends at least at the lesser of what it held and its cushion
+  - L292 what the cells paid, in all, is what the settlement took, to the cent
+- **L300 2. the rest falls to the bidders after the households, and the sale clears or falls short as before**
+  - L308 fixture: the central bank's auction share is open: the law on, the share the dial's
+  - L310 fixture: nothing is allotted to the households and waiting to settle
+  - L317 fixture: the ledger gained the households' allotment, the probe result's fill
+  - L320 fixture: the cap bound the households' fill: main's rule fills them with more
+  - L321 the stop with the cap is no lower than on main's rule
+  - L329 the sale falls short, as before the cap: the bids do not reach the issue at the ceiling, on either rule
+  - L331 it sells what was bid at the ceiling
+  - L332 ...the households' part of it is the capped one
+  - L336 the others take the same on main's rule: the cap sells less, it gives them nothing
+  - L337 main's rule sells more, by exactly the households' difference
+  - L354 the sale is short: the bids do not reach the issue at the ceiling
+  - L355 ...the ceiling is fair, the cap's
+  - L356 it sells what was bid at the ceiling
+  - L357 ...the households' part of it is the capped one
+  - L359 main's rule sells more
+  - L360 ...by exactly the households' difference
+  - L372 fixture: below the bank's yield the others' bids do not cover the issue, on either rule
+  - L374 both sales clear: not short, the whole face sold, over fair
+  - L376 the stop with the cap is no lower than on main's rule
+  - L377 the households' part of it is the capped one
+  - L381 the others take, at the cap, exactly what the households gave up
+  - L395 fixture: the market's sale is one piece waiting to settle
+  - L422 the central bank took its share of the face the market bought
+  - L423 ...at the auction's price on each unit of face: what the market owed the treasury for the piece, over its face
+  - L425 ...and the piece carries it, over what it held of it
+  - L428 the households paid what they were allotted
+  - L429 ...which is at most the share of the spare the sale read
+- **L437 3. a small issue under the cap reads as on main, to the bit**
+  - L440 fixture: nothing is allotted to the households and waiting to settle
+  - L448 fixture: the face is under the cap, at every yield
+  - L449 fixture: the ledger gained the households' allotment, the probe result's fill
+  - L450 ...and sold, whole: not short
+  - L451 the sale is the same as on main's rule, to the bit (every double of the result)
+  - L453 ...and the same run again on the bidders as they are
+  - L454 the households' fill is under the cap
+  - L458 they paid all they were allotted, to the cent
+- **L465 4. nothing holds the bid: every reading after the cap writes is the bare one**
+  - L468 fixture: nothing is allotted to the households and waiting to settle
+  - L478 (a) read twice after the sale, the bidders are equal
+  - L479 (a) ...and their spare is the cells' less what the ledger holds pending, bit for bit
+  - L480 (a) ...which is under what the sale read: the sale's allotment is netted off
+  - L487 fixture: the ledger gained the second allotment, the probe result's fill
+  - L488 (d) the second sale bids against the spare the first left, bit for bit
+  - L489 (d) ...and fills the households with the share of it, exactly
+  - L502 (b) after the settle the spare is the cells' less what is pending, bit for bit
+  - L503 (b) ...and read twice, the bidders are equal
+  - L508 (c) the bidders read before the settle are not the reading after it
+  - L511 (c) ...their spare is lower by what the settle took, each cell's payment times its debt-free share, to the cent
+  - L513 (c) ...and lower by something, and not by more than the households paid
+  - L517 (e) the bidders carry the share: they are not the bidders at a share of 1
+  - L518 (e) ...and are the bidders at the dial
+  - L519 (e) ...the share the reading carries is the dial
+- **L531 5. the cap fires in a played city**
+  - L559 fixture: the city booked at least one sale
+  - L560 the tally counted each booked sale: its sales rose by the sales the probe saw
+  - L567 ...and its last sale is the last the probe saw
+  - L576 each booked sale is one of the auctions the city ran, on the bidders it ran on
+  - L621 every booked sale has the households' fill within the share of the spare it was run on
+  - L622 ...and none has a lower stop, or sold more, than on main's rule
+  - L623 ...and what the households were allotted in money, the fill at the price, is within the share to the cent
+- **L670 6. a reopening sold over par: the cap is read in money, and no cell pays more than the share**
+  - L673 fixture: nothing is allotted to the households and waiting to settle
+  - L674 fixture: the town has no 30-year line to reopen
+  - L681 fixture: it opened a line, at a coupon over its fair
+  - L683 fixture: its households' allotment is settled
+  - L695 fixture: the sale reopens the line, at its coupon
+  - L696 fixture: at fair, under the line's coupon, it sells over par
+  - L697 fixture: the sale's bidders carry the cells' spare, none of it pending
+  - L698 a unit of face costs the paper's price at the stop
+  - L700 fixture: the cap binds: read in face it would let the households bid more
+  - L701 the households' fill is the share of their spare over the price of a unit of face
+  - L702 fixture: the ledger gained the households' allotment, the probe result's fill
+  - L704 the money they were allotted is their fill at what a unit of face raised, to the cent
+  - L706 ...which is at most the share of their spare, to the cent
+  - L709 ...where the cap read in face would have taken more than the share, in money
+  - L713 the households paid, in all, what they were allotted, to the cent
+  - L714 ...which is what the cells paid, to the cent
+  - L770 fixture: a new line can sell over par on the town's curve (so its price is read at the stop)
+  - L771 fixture: on the town's bidders, some such sale has the households' bid read at par cost more than the share
+  - L772 on every one of them the households' fill costs at most their share of the spare at the price it sold at
+- **L780 7. a business's bond at issue takes at most the share of the households' spare**
+  - L790 fixture: a business may borrow
+  - L795 fixture: the book takes a bond of it
+  - L806 fixture: the bidders read the households' spare for paper
+  - L815 fixture: there the rule before the cap would have the households bid more than the share of their spare
+  - L816 ...where with the cap they bid the share, exactly
+  - L817 the households bid the share of their spare at the coupon, exactly
+  - L818 ...which is no more than they would have bid there on the rule before
+  - L827 the households paid their bid at the coupon times the fill, to the cent
+  - L828 ...at most the share of their spare
 
 ## JunctionCheck.java - 186 labelled assertions
 
