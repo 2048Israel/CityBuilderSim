@@ -411,6 +411,30 @@ Holston-Laubach-Williams estimates). That is queued as ASH2-N (the ship file's Q
 `docs/queue/ASH2-N.md`), not built here. ASH2-H, the medium-term aim on the headline, is not queued: the gap it would
 close is -0.04.
 
+## The ensemble on the mended head (label ASH2-5, on 8ccd64cc0)
+
+80 of 80 runs on the gate box in 30.6 minutes, scored here against `docs/ensemble/0.9.224.md`. Its baseline is
+committed as `docs/ensemble/ASH2.md` in place of ASH2-3's. **Batch verdict PASS, hard 10 of 10.** 22 of 26 criteria
+passed (one retired). ASH2-4, on 29e4fb82e's form, was stopped at 58 of 80 when REV-ASH2's P1 moved the trace, and is
+not scored.
+
+- **M1**, months the money audit failed: 0 in every policy.
+- **F1**: ZERO_HOT 1 of 16, seed 15 at month 82, "the window lent beyond eligible collateral after haircuts". That is
+  WM1's case, as in ASH2-3, and it passes against the baseline's 1 (FAIL to PASS). 0 of 16 in the other four.
+- **AUTO2 A1 PASS, as main:** inflation m240 to the end 2.83% [2.31% to 3.17%], 12 of 16 in the band, against main's
+  2.91% [2.31% to 3.36%]. ASH2-3 had 3.36% and 4 of 16. The cause, the lean, is mended.
+- **SHOCK K2 PASS, as main:** 2.93% [0.31% to 4.10%], -0.16% over its twin, against 2.62% and -0.20%.
+- **HIGH R2 FAILs as main does:** +0.44 points against +0.30. ASH2-3's flip to PASS is gone with the lean.
+- **AUTO2 A2 FAILs as main does:** the longest spell over 10% is 20 months [11 to 41] against 13, and 28 in ASH2-3.
+- **HIGH T2 and SHOCK T2 go PASS to FAIL, the smaller-twin class the orchestrator called.** AUTO2 itself passes T2 at
+  6,805,680 against 7,881,476 (86%).
+  - HIGH ends at 78,926 against 75% of 143,856. It stands at 83.03% of its AUTO2 twin at its end, against the
+    baseline's own 76.11%.
+  - SHOCK ends at 161,578 against 75% of 340,984. It stands at 96.13% of its twin, against 98.18%, and ASH2-3 had
+    157,566.
+- **Bank failures stay over main's, BPM1's class, but by less:** AUTO2 70 against 57 (ASH2-3: 115), ZERO_SLACK 55
+  against 44 (91), SHOCK 54 against 41 (49), HIGH 47 against 40 (46), ZERO_HOT 23 against 21 (23).
+
 ## The ensemble on 0.9.224 merged (label ASH2-3, on 6667cff64: main's ASH3 merged)
 
 80 of 80 runs on the gate box in 31.1 minutes, scored here against `docs/ensemble/0.9.224.md` (ASH3's). Its
