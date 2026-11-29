@@ -301,6 +301,30 @@ regenerated. `--fast` green. Run one at a time on the merged head, each exit 0 w
 AshbourneMendsCheck, MonetaryCheck, GoldStandardCheck, HungerCheck, TreasuryCheck, CapitalFlowCheck, AutoBuildCheck,
 RateRuleCheck (the harnesses ASH3 changed, and the rule's own).
 
+## The ensemble on 0.9.224 merged (label ASH2-3, on 6667cff64: main's ASH3 merged)
+
+80 of 80 runs on the gate box in 31.1 minutes, scored here against `docs/ensemble/0.9.224.md` (ASH3's). Its
+baseline is committed as `docs/ensemble/ASH2.md` in place of ASH2-2's. **Batch verdict PASS, hard 10 of 10.** 21 of
+26 criteria passed (one retired). Every changed verdict is of a class the orchestrator already called.
+
+- **M1**, months the money audit failed: 0 in every policy.
+- **F1**, runs with a LongPlaytest finding: 0 of 16 in four policies, 1 of 16 in ZERO_HOT: seed 15, month 82, "the
+  window lent beyond eligible collateral after haircuts". That is ASH3's own baseline case, WM1's, to the month, so
+  it passes against the baseline's 1 (FAIL to PASS). ASH2-2's founding case, seed 3 at m130, does not recur.
+- **AUTO2 A1** PASS to FAIL: inflation m240 to the end 3.36% [2.61% to 3.92%], 4 of 16 in the band, against 2.91%.
+  A rule on the core lets the headline drift; accepted.
+- **SHOCK K2** PASS to FAIL: inflation m720-840 3.44% [0.15% to 7.09%] over the 3.00% bound, and only 0.05% over
+  its twin's (the bound 1.00%), against 2.62% and -0.20%. The shock adds nothing: it is the headline's drift, A1's
+  class; accepted.
+- **HIGH T2** PASS to FAIL: 76,265 against 75% of 143,856. HIGH over its AUTO2 twin at the same month is 94.72%
+  against the baseline's own 76.11%, so the shortfall is all the smaller twin; accepted.
+- **SHOCK T2** PASS to FAIL: 157,566 against 75% of 340,984 (ASH3 lifted SHOCK's baseline from 224,030). SHOCK over
+  its twin is 100.06% against the baseline's own 98.18%: the smaller twin, HIGH T2's class; accepted.
+- **HIGH R2** FAIL to PASS, as in both runs before: +0.54 points [-0.29 to 4.76] against +0.30. The 15% dial bites
+  harder against a twin whose rule moves slowly.
+- **Bank failures** stay about double, BPM1's class: AUTO2 115 against 57, ZERO_SLACK 91 against 44, SHOCK 49
+  against 41, HIGH 46 against 40, ZERO_HOT 23 against 21.
+
 ## The ensemble on the merged head (label ASH2-2, on 74b19045a: main's 0.9.223 merged)
 
 80 of 80 runs on the gate box, scored here against `docs/ensemble/0.9.223.md` (ASH4's), its baseline committed as
