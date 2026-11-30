@@ -144,6 +144,17 @@ import java.util.Set;
  *       that and the order holds; and the same home at today's rate passes
  *       the card and the order builds it on a mortgage.
  *
+ *   15. ONE HOUSING FORECAST A READING (KT3): the landlords' homes weighed
+ *       together (their Investors page's list, the statement's every gate)
+ *       are read on one housing forecast and one home on one, not on three
+ *       each; a page's cards are handed one, and no other building reads
+ *       any; each home's estimate, rent, gate and lender's answer is to the
+ *       bit what it says alone on forecasts of its own; and nothing is kept:
+ *       an ask moved, an order on the site, a month played, and the next
+ *       reading is the bare one again. An order's rent is read at each size
+ *       the lender is shown, and one the lender passes is bought on one
+ *       forecast, the lender's.
+ *
  * Every fixture causes its condition.
  */
 public class BuildCardCheck {
@@ -248,6 +259,7 @@ public class BuildCardCheck {
         theMaterials(g, root);
         theBerthAndTheDepot(root, g);
         theLender(g);
+        theHomesOnOneForecast(g);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -2247,14 +2259,37 @@ public class BuildCardCheck {
 
     /** Game.considerOnMortgage(), the landlords' order, run for one home with the funds and the rent given: the order the card is held to. */
     static void landlordsOrder(Game g, BuildingsTemplate home, double cash, double rent) {
+        landlordsOrder(g, home, 1, cash, rent);
+    }
+
+    /** ...for n of them. */
+    static void landlordsOrder(Game g, BuildingsTemplate home, long n, double cash, double rent) {
         try {
             java.lang.reflect.Method order = Game.class.getDeclaredMethod("considerOnMortgage", BusinessInvestment.Decision.class,
                     String.class, double.class, double.class);
             order.setAccessible(true);
-            BusinessInvestment.Decision one = new BusinessInvestment.Decision(Sectors.REAL_ESTATE, home, 1, "the check's", true);
+            BusinessInvestment.Decision one = new BusinessInvestment.Decision(Sectors.REAL_ESTATE, home, n, "the check's", true);
             quietly(() -> {
                 try {
                     order.invoke(g, one, BuildCard.slot(home), cash, rent);
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException("the landlords' order could not be run: " + e, e);
+                }
+            });
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException("the landlords' order could not be found: " + e, e);
+        }
+    }
+
+    /** Game.consider(), the month's own door, run for one home: the order from the estimate on. */
+    static void landlordsConsider(Game g, BuildingsTemplate home) {
+        try {
+            java.lang.reflect.Method consider = Game.class.getDeclaredMethod("consider", BusinessInvestment.Decision.class, Investor.class);
+            consider.setAccessible(true);
+            BusinessInvestment.Decision one = new BusinessInvestment.Decision(Sectors.REAL_ESTATE, home, 1, "the check's", true);
+            quietly(() -> {
+                try {
+                    consider.invoke(g, one, g.getSectorInvestor(Sectors.REAL_ESTATE));
                 } catch (ReflectiveOperationException e) {
                     throw new IllegalStateException("the landlords' order could not be run: " + e, e);
                 }
@@ -2420,6 +2455,177 @@ public class BuildCardCheck {
                     && g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House") == standing + 1);
         } finally {
             credit.setInsuredMortgageRate(insured);
+            economy.setSectorCash(re, till);
+        }
+    }
+
+    /* ============================ 15. ONE HOUSING FORECAST A READING ============================ */
+
+    /** What something reads, and how many housing forecasts it builds (HousingMarket.forecasts). */
+    record Forecasts<T>(T read, long built) { }
+
+    static <T> Forecasts<T> forecasts(java.util.function.Supplier<T> reading) {
+        long before = HousingMarket.forecasts;
+        T read = reading.get();
+        return new Forecasts<>(read, HousingMarket.forecasts - before);
+    }
+
+    static boolean sameBits(double a, double b) { return Double.doubleToLongBits(a) == Double.doubleToLongBits(b); }
+
+    /** Mortgage.decide() asked of one home call by call, its rent given: the lender's answer the card has to say. */
+    static Mortgage.Decision bareLender(Game g, BuildingsTemplate home, double rent) {
+        BusinessInvestment plans = g.getBusinessInvestment();
+        double[] f = g.financingOf(Sectors.REAL_ESTATE, home);
+        double insured = g.getEconomyManager().getBusinessDebtManager().getInsuredMortgageRate();
+        return Mortgage.decide(1, n -> g.doorPriceOf(home, n), f[1] + f[2], rent - g.getEconomyManager().housingCarry(home),
+                plans.realTestRate(insured), n -> plans.carryOf(home, n, insured), g.getBank().rules());
+    }
+
+    /** The landlords' homes weighed and appraised together, held to each home read alone, on forecasts of its own; the first that differs, or null. Each home's rent is put in the map. */
+    static String homesDiffer(Game g, Map<String, Double> rents) {
+        Sector landlords = g.getSectors().realEstate();
+        HousingMarket market = g.getSectors().realEstate().housingMarket();
+        List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, landlords);
+        List<BuildCard.Appraisal> appraised = BuildCard.appraiseAll(g, landlords);
+        for (int k = 0; k < weighed.size(); k++) {
+            BuildCard.Investors w = weighed.get(k);
+            BuildCard.Appraisal a = appraised.get(k);
+            BuildingsTemplate home = template(g, w.building());
+            double rent = market.candidateIncome(g, home, 1);
+            rents.put(w.building(), rent);
+            if (a.template() != home) return w.building() + " is weighed where " + a.template().getName() + " is appraised";
+            if (!sameBits(w.estimate(), rent) || !sameBits(a.estimate(), rent)
+                    || !sameBits(g.getBusinessInvestment().estimatedMonthlyProfit(landlords.key(), home), rent))
+                return w.building() + "'s estimate " + w.estimate() + " / " + a.estimate() + " against " + rent;
+            if (!w.equals(BuildCard.investors(g, home))) return w.building() + "'s line is not what it says alone";
+            if (!a.equals(BuildCard.appraise(g, home))) return w.building() + "'s gates are not what they say alone";
+            Mortgage.Decision bare = bareLender(g, home, rent);
+            Game.LenderTest alone = g.lenderTest(landlords.key(), home);
+            if (!sameBits(alone.rent(), rent) || !alone.decision().equals(bare)
+                    || !sameBits(alone.noi(), rent - g.getEconomyManager().housingCarry(home))) return w.building() + "'s lender's test alone is not the bare one";
+            BuildCard.Gate said = null;
+            for (BuildCard.GateMark m : a.gates()) if (m.kind() == BuildCard.GateKind.LENDER) said = m.failure();
+            if (bare.quantity() > 0 ? said != null : said == null || !said.lender().equals(alone))
+                return w.building() + "'s lender's gate is not the bare test's";
+        }
+        return null;
+    }
+
+    /** One way the forecast's inputs move, between two readings of the homes: the first reads what stood before it, the second the bare figures after it. */
+    static void homesMove(Game g, String what, Runnable move) {
+        Map<String, Double> before = new LinkedHashMap<>(), after = new LinkedHashMap<>();
+        String first = homesDiffer(g, before);
+        quietly(move);
+        String then = homesDiffer(g, after);
+        int moved = 0;
+        for (Map.Entry<String, Double> e : before.entrySet()) if (!sameBits(e.getValue(), after.get(e.getKey()))) moved++;
+        out.println("      a House: " + before.get("House") + " then " + after.get("House"));
+        assertTrue("fixture: " + what + " moves what " + moved + " of the " + before.size() + " homes would let for", moved > 0);
+        if (first != null || then != null) out.println("      before: " + first + "; after: " + then);
+        assertTrue("...and the homes weighed together say the bare figures before it and after it", first == null && then == null);
+    }
+
+    static void theHomesOnOneForecast(Game g) {
+        out.println("\n--- 15. one housing forecast a reading: the homes weighed together, to the bit what each says alone (KT3) ---");
+        String re = Sectors.REAL_ESTATE;
+        Sector landlords = g.getSectors().realEstate();
+        HousingMarket market = g.getSectors().realEstate().housingMarket();
+        EconomyManager economy = g.getEconomyManager();
+        BuildingsTemplate house = template(g, "House"), bakery = template(g, "Industrial Bakery");
+        double till = economy.getSectorCash(re);
+        try {
+            // A till of twice a House's down payment (section 14): the lender is asked for the rest of it.
+            economy.setSectorCash(re, 2 * Mortgage.ownFundsFor(g.doorPriceOf(house, 1)));
+
+            // 1. How many forecasts each reading builds.
+            Forecasts<List<BuildCard.Investors>> weighed = forecasts(() -> BuildCard.sectorBuildings(g, landlords));
+            Forecasts<List<BuildCard.Appraisal>> appraised = forecasts(() -> BuildCard.appraiseAll(g, landlords));
+            int homes = weighed.read().size(), lent = 0, refused = 0;
+            for (BuildCard.Investors i : weighed.read()) {
+                if (i.own() == null || i.own().kind() == BuildCard.GateKind.LENDER) lent++;
+                if (i.own() != null && i.own().kind() == BuildCard.GateKind.LENDER) refused++;
+            }
+            assertTrue("fixture: the typed market has cleared, " + lent + " of the landlords' " + homes + " homes reach the lender's gate, the last, and "
+                    + refused + " are refused at it", market.active() && homes > 1 && lent > 1 && refused > 0);
+            assertTrue("THE LANDLORDS' " + homes + " HOMES WEIGHED TOGETHER build one housing forecast (" + weighed.built() + "), as at every gate ("
+                    + appraised.built() + ", of " + appraised.read().size() + ")", weighed.built() == 1 && appraised.built() == 1
+                    && appraised.read().size() == homes);
+            Forecasts<BuildCard.Investors> line = forecasts(() -> BuildCard.investors(g, house));
+            Forecasts<BuildCard.Appraisal> gates = forecasts(() -> BuildCard.appraise(g, house));
+            Forecasts<Game.LenderTest> test = forecasts(() -> g.lenderTest(re, house));
+            assertTrue("...one home weighed, one at every gate and its lender's test one each (" + line.built() + ", " + gates.built() + ", " + test.built()
+                    + "), the lender asked in each", line.built() == 1 && gates.built() == 1 && test.built() == 1 && !test.read().outright()
+                    && line.read().own() != null && line.read().own().kind() == BuildCard.GateKind.LENDER);
+            List<BuildCard.Group> cards = BuildCard.groups(g, BuildAdvice.HOMES, null), shops = BuildCard.groups(g, BuildAdvice.SHOPS, null);
+            Forecasts<HousingMarket.Forecast> page = forecasts(() -> BuildCard.homes(g, cards)), other = forecasts(() -> BuildCard.homes(g, shops));
+            assertTrue("a page of homes' cards is handed one (" + page.built() + "), a page of shops none (" + other.built() + ")",
+                    page.built() == 1 && page.read() != null && other.built() == 0 && other.read() == null);
+            Forecasts<Boolean> handed = forecasts(() -> {
+                boolean same = true;
+                for (BuildCard.Investors i : weighed.read()) same &= i.equals(BuildCard.investors(g, template(g, i.building()), page.read()));
+                return same;
+            });
+            assertTrue("...on which each home's card says what it says weighed together, and builds none of its own (" + handed.built() + ")",
+                    handed.read() && handed.built() == 0);
+            Forecasts<Boolean> rest = forecasts(() -> {
+                for (Sector s : g.getSectors().all()) {
+                    if (s == landlords) continue;
+                    BuildCard.sectorBuildings(g, s);
+                    BuildCard.appraiseAll(g, s);
+                }
+                return BuildCard.investors(g, bakery, page.read()).equals(BuildCard.investors(g, bakery)) && g.lenderTest(Sectors.INDUSTRY, bakery) == null;
+            });
+            assertTrue("no other sector's building reads a forecast (" + rest.built() + "), and one in hand changes nothing it says",
+                    rest.built() == 0 && rest.read());
+
+            // 2. An order's rent is read at each size the lender is shown (Mortgage.decide()).
+            long asked = 4_000;
+            boolean[] seen = new boolean[1], bare = { true }, falls = new boolean[1];
+            g.watchOrders(new BusinessInvestment.OrderWatch() {
+                @Override public void mortgaged(long n, java.util.function.LongToDoubleFunction costOf, java.util.function.LongToDoubleFunction noiOf,
+                                                double cash, double noiPerUnit, double annualRate, Mortgage.Decision found) {
+                    double carry = economy.housingCarry(house);
+                    seen[0] = n == asked;
+                    for (long q = asked; q >= 1; q /= 2) bare[0] &= sameBits(noiOf.applyAsDouble(q), market.candidateIncome(g, house, q) / q - carry);
+                    bare[0] &= sameBits(noiPerUnit, noiOf.applyAsDouble(asked));
+                    falls[0] = noiOf.applyAsDouble(asked) < noiOf.applyAsDouble(1);
+                }
+            });
+            try {
+                landlordsOrder(g, house, asked, g.lenderTest(re, house).cash(), market.candidateIncome(g, house, 1));
+            } finally {
+                g.watchOrders(null);
+            }
+            assertTrue("fixture: " + asked + " Houses would let for less apiece than one", seen[0] && falls[0]);
+            assertTrue("the lender of an order reads the rent at each size it is shown, to the bit the bare reading's", bare[0]);
+
+            // ...and an order is read on one forecast, the lender's, its count asked of itself on the same (Game.lendsOn()): from a till a hundredth
+            // short of the whole cost (section 14 builds one House at that).
+            economy.setSectorCash(re, .99 * g.doorPriceOf(house, 1));
+            long standing = g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House");
+            Forecasts<Boolean> order = forecasts(() -> {
+                landlordsConsider(g, house);
+                return g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House") == standing + 1;
+            });
+            assertTrue("an order of one House that the lender passes is bought on one forecast (" + order.built() + "): \""
+                    + g.getLastInvestment(BuildCard.slot(house)) + "\"", order.read() && order.built() == 1);
+
+            // 3. To the bit what each says alone, and nothing is kept: each thing a forecast reads moves, and the next reading is the bare one.
+            homesMove(g, "a House's ask up by half", () -> {
+                for (HousingRecipe.Dwelling d : house.getHousingRecipe().mix()) {
+                    HousingInventory.Key key = new HousingInventory.Key(house.getId(), d.id());
+                    market.setAsk(key, market.price(key) * 1.5);
+                }
+            });
+            homesMove(g, "one more House on the site", () -> g.buildStack(house, 1, true));
+            homesMove(g, "a month played, no sector building", () -> {
+                List<Sector> stopped = new ArrayList<>();
+                for (Sector s : g.getSectors().all()) if (!g.getBusinessInvestment().isHeld(s.key())) stopped.add(s);
+                for (Sector s : stopped) g.getBusinessInvestment().holdSector(s.key());
+                g.simulateMonths(1);
+                for (Sector s : stopped) g.getBusinessInvestment().releaseSector(s.key());
+            });
+        } finally {
             economy.setSectorCash(re, till);
         }
     }

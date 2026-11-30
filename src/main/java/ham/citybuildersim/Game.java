@@ -7259,7 +7259,9 @@ public class Game {
 
         BusinessDebtManager credit = economyManager.getBusinessDebtManager();
 
-        double perUnitProfit = businessInvestment.estimatedMonthlyProfit(
+        // ...none for a landlord's home on the typed market (KT3): its lender reads the order's own rent roll, at the order (lenderReads(), RES3c).
+        boolean onItsRoll = buysOnMortgage(decision) && getSectors().realEstate().housingMarket().active();
+        double perUnitProfit = onItsRoll ? Double.NaN : businessInvestment.estimatedMonthlyProfit(
                 decision.sector, decision.template);
 
         /*
@@ -8107,23 +8109,27 @@ public class Game {
 
     /** What the lender reads for an order: what n cost, the insured rate and the real rate it is tested at, one's rent net of carrying it, and Mortgage.decide()'s answer. */
     private record LenderReading(java.util.function.LongToDoubleFunction costOf, double insured, double tested, double noi,
-                                 java.util.function.LongToDoubleFunction noiOf, Mortgage.Decision decision) { }
+                                 java.util.function.LongToDoubleFunction noiOf, Mortgage.Decision decision, HousingMarket.Forecast forecast) { }
 
     /** The lender's reading of an order of `quantity` with `cash` in hand - the one call the landlords' order (considerOnMortgage()) and the build card (lenderTest()) both make, so they cannot disagree. */
     private LenderReading lenderReads(BuildingsTemplate t, long quantity, double cash, double perUnitRent) {
-        var residential=getSectors().realEstate();
         // On the typed market each size the lender is shown is read at its own rent roll (Mortgage.decide(), RES3c).
-        HousingMarket.Forecast forecast=residential.housingMarket().active() && quantity>0?residential.housingMarket().forecast(this):null;
-        if(forecast!=null)perUnitRent=forecast.income(t,quantity)/quantity;
+        HousingMarket.Forecast forecast=quantity>0?getSectors().realEstate().forecast():null;
+        return lenderReads(t, quantity, cash, forecast!=null?forecast.income(t,quantity)/quantity:perUnitRent, forecast);
+    }
+
+    /** ...on a forecast in hand (KT3), {@code perUnitRent} what one of the {@code quantity} lets for on it. The caller has just read both, and nothing has moved since; no forecast off the typed market. */
+    private LenderReading lenderReads(BuildingsTemplate t, long quantity, double cash, double perUnitRent, HousingMarket.Forecast forecast) {
         double insured = economyManager.getBusinessDebtManager().getInsuredMortgageRate();
         double tested = businessInvestment.realTestRate(insured);
         // ...at the door's own price (FB15, HN1-A; A LANDLORD'S ORDER AT THE DOOR'S OWN PRICE): the planner's was 2-5% under it.
         java.util.function.LongToDoubleFunction costOf = n -> doorPriceOf(t, n);
         // ...the shortfall grown over the order's wait (BA1; carryOf() applies the real rate itself, so it is handed the insured one).
         java.util.function.LongToDoubleFunction carryOf = n -> businessInvestment.carryOf(t, n, insured);
-        double carry = economyManager.housingCarry(t), noi = perUnitRent - carry, flat = perUnitRent;
-        java.util.function.LongToDoubleFunction noiOf = forecast == null ? n -> flat - carry : n -> forecast.income(t, n) / n - carry;
-        return new LenderReading(costOf, insured, tested, noi, noiOf, Mortgage.decide(quantity, costOf, cash, noiOf, tested, carryOf, bank.rules()));
+        double carry = economyManager.housingCarry(t), noi = perUnitRent - carry;
+        // ...the order's own size read once (KT3): its rent is the one just read above.
+        java.util.function.LongToDoubleFunction noiOf = forecast == null ? n -> noi : n -> n == quantity ? noi : forecast.income(t, n) / n - carry;
+        return new LenderReading(costOf, insured, tested, noi, noiOf, Mortgage.decide(quantity, costOf, cash, noiOf, tested, carryOf, bank.rules()), forecast);
     }
 
     /**
@@ -8170,10 +8176,16 @@ public class Game {
     /** The lender's test for one of this landlord sector's homes, as the order would meet it now; null for a building the sector does not buy on a mortgage (buysOnMortgage()). */
     public LenderTest lenderTest(String sector, BuildingsTemplate t) {
         if (!buysOnMortgage(sector, t)) return null;
+        HousingMarket.Forecast forecast = getSectors().realEstate().forecast();
+        return lenderTest(sector, t, forecast != null ? forecast.income(t, 1) : businessInvestment.estimatedMonthlyProfit(sector, t), forecast);
+    }
+
+    /** ...on what one lets for and the housing forecast it was read on, in hand (KT3): what a draw that has just weighed the home hands it; no forecast off the typed market. */
+    LenderTest lenderTest(String sector, BuildingsTemplate t, double rent, HousingMarket.Forecast forecast) {
+        if (!buysOnMortgage(sector, t)) return null;
         double[] f = financingOf(sector, t);
         double cash = f[1] + f[2];
-        double rent = businessInvestment.estimatedMonthlyProfit(sector, t);
-        LenderReading read = lenderReads(t, 1, cash, rent);
+        LenderReading read = lenderReads(t, 1, cash, rent, forecast);
         return new LenderTest(f[0], cash, rent, read.noi(), read.insured(), read.tested(),
                 businessInvestment.carryOf(t, 1, read.insured()), read.decision(),
                 bank.rules().get(BankRules.Dial.MORTGAGE_LTC));
@@ -8182,11 +8194,12 @@ public class Game {
     /**
      * Whether the landlords' n pass every gate they were ordered under, asked of n itself just before buildFor() buys them
      * (EVERY GATE, ASKED OF THE COUNT ITSELF; REV-ASH3's third look): no more than the planner asked for, the lender's test
-     * as Mortgage.decide() asks it of n (it answers n only where n passes), and the planner's staffing gate.
+     * as Mortgage.decide() asks it of n (it answers n only where n passes), and the planner's staffing gate. Its rent is read
+     * on the forecast its count was found on (KT3): nothing is bought or written between the two.
      */
-    private boolean lendsOn(BusinessInvestment.Decision decision, double cash, double perUnitRent, long n) {
+    private boolean lendsOn(BusinessInvestment.Decision decision, double cash, double perUnitRent, long n, HousingMarket.Forecast forecast) {
         return n >= 1 && n <= decision.quantity && decision.staffs(n)
-                && lenderReads(decision.template, n, cash, perUnitRent).decision().quantity() == n;
+                && lenderReads(decision.template, n, cash, forecast != null ? forecast.income(decision.template, n) / n : perUnitRent, forecast).decision().quantity() == n;
     }
 
     /**
@@ -8195,7 +8208,7 @@ public class Game {
      * what the planner asked for (Mortgage.decide(), which halves since
      * 0.7.54) - and the advisor's line, in the lender's words when it says no.
      *
-     * @param perUnitRent what one of these would let for a month (estimatedMonthlyProfit())
+     * @param perUnitRent what one of these would let for a month (estimatedMonthlyProfit()); not read on the typed market, where the lender reads the order's own rent roll (lenderReads())
      */
     private void considerOnMortgage(BusinessInvestment.Decision decision, String slot,
                                     double cash, double perUnitRent) {
@@ -8221,7 +8234,7 @@ public class Game {
         int written = credit.getMortgagesWrittenThisMonth();
         boolean capitalBefore = credit.wasRefusedForCapital(decision.sector),
                 mortgageCapitalBefore = credit.wasMortgageRefusedForCapital(decision.sector);
-        boolean unchecked = !lendsOn(decision, cash, perUnitRent, quantity);
+        boolean unchecked = !lendsOn(decision, cash, perUnitRent, quantity, read.forecast());
         boolean built = !unchecked && buildFor(mortgageInvestor(decision.sector, refusal), t, quantity);
         /*
          * THE DOOR'S NO IS TO THE ORDER, NOT TO THE LANDLORD (HN1, 2026-11-18).
@@ -8250,11 +8263,12 @@ public class Game {
         // count asked of itself, and asked again just before it is bought (lendsOn(); EVERY GATE, ASKED OF THE COUNT
         // ITSELF, REV-ASH3's third look): where none does the door's no stands.
         while (!built && !unchecked && quantity > 1 && refusal[0] != null) {
-            long half = lenderReads(t, quantity / 2, cash, perUnitRent).decision().quantity();
+            LenderReading smaller = lenderReads(t, quantity / 2, cash, perUnitRent);
+            long half = smaller.decision().quantity();
             if (half <= 0) break;
             quantity = half;
             refusal[0] = null;
-            unchecked = !lendsOn(decision, cash, perUnitRent, quantity);
+            unchecked = !lendsOn(decision, cash, perUnitRent, quantity, smaller.forecast());
             built = !unchecked && buildFor(mortgageInvestor(decision.sector, refusal), t, quantity);
         }
         if (built) {

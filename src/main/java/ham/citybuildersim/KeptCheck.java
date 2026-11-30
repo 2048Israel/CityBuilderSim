@@ -3318,35 +3318,65 @@ public class KeptCheck {
      * Section 47: a draw weighs only the buildings it shows weighed (KT2): the list none, opened to its second row or not, and a
      * landlord's Operations page none, where its Investors page weighs each of the landlords' buildings once. WHY: a card shows its
      * sector's word, and the one record held the word with every building weighed; since RES3 weighing a home is the housing forecast.
+     * And the homes a draw weighs it weighs on one housing forecast (KT3): the Investors page, its statement's every gate, and the
+     * Build tab's Homes cards, each weighed once, a stat card pinned or not. WHY: each weighing built up to three of its own, and a
+     * card was weighed for its investors' line and again for its stat card: 42 a draw of the page and 84 of the cards.
      */
     static void sectorsWeigh(Game g, KeptBench bench, KeptBench.Page list, String ops) throws Exception {
         KeptBench.Page let = fx(() -> bench.sectors("the landlords' Operations page", Sectors.REAL_ESTATE, ops, false));
         KeptBench.Page invest = fx(() -> bench.sectors("the landlords' Investors page", Sectors.REAL_ESTATE, "Investors", false));
-        long folded = weighedBy(bench, list, null), opened = weighedBy(bench, list, b -> {
+        KeptBench.Page gates = fx(() -> bench.sectors("the landlords' Investors page as a statement", Sectors.REAL_ESTATE, "Investors", true));
+        List<String> homeCards = fx(() -> {
+            List<String> named = new ArrayList<>();
+            for (BuildCard.Group group : BuildCard.groups(g, BuildAdvice.HOMES, null)) {
+                for (BuildCard.Figures f : group.cards()) {
+                    if (f.market() && BuildCard.ownerOf(g, f.template()) == g.getSectors().realEstate()) named.add(f.template().getName());
+                }
+            }
+            return named;
+        });
+        KeptBench.Page cards = fx(() -> bench.build("Build, " + BuildAdvice.HOMES, BuildAdvice.HOMES, java.util.Map.of()));
+        String first = homeCards.isEmpty() ? "House" : homeCards.get(0);
+        KeptBench.Page pinned = fx(() -> bench.build("Build, " + BuildAdvice.HOMES + ", an order dialled up, a card pinned", BuildAdvice.HOMES,
+                java.util.Map.of(first, 3L), java.util.Set.of(first)));
+        Weighed folded = weighedBy(bench, list, null), opened = weighedBy(bench, list, b -> {
             b.sectorsMore(true);
             return null;
         });
-        long operations = weighedBy(bench, let, null), investors = weighedBy(bench, invest, null);
+        Weighed operations = weighedBy(bench, let, null), investors = weighedBy(bench, invest, null), everyGate = weighedBy(bench, gates, null);
         int homes = fx(() -> BuildCard.sectorBuildings(g, g.getSectors().realEstate()).size());
-        check("a draw of the list weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded == 0 && opened == 0);
+        check("a draw of the list weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded.weighings() == 0 && opened.weighings() == 0);
         check("...nor does the landlords' Operations page (" + operations + "), where their Investors page weighs each of theirs once ("
-                + investors + " of " + homes + ")", operations == 0 && homes > 0 && investors == homes);
+                + investors + " of " + homes + ")", operations.weighings() == 0 && homes > 0 && investors.weighings() == homes);
+        check("a draw of the list or the landlords' Operations page builds no housing forecast, their Investors page one, and its statement's every gate one ("
+                + everyGate + ")", folded.forecasts() == 0 && opened.forecasts() == 0 && operations.forecasts() == 0 && homes > 1
+                && investors.forecasts() == 1 && everyGate.forecasts() == 1);
+        Weighed plainCards = weighedBy(bench, cards, null), pinnedCards = weighedBy(bench, pinned, null);
+        check("the Build tab's " + homeCards.size() + " homes' cards are each weighed once a draw, on one housing forecast (" + plainCards
+                + "), with an order dialled up and a stat card pinned too (" + pinnedCards + ")", homeCards.size() > 1
+                && plainCards.weighings() == homeCards.size() && plainCards.forecasts() == 1
+                && pinnedCards.weighings() == homeCards.size() && pinnedCards.forecasts() == 1);
         fx(() -> {
             bench.home(list);
             return null;
         });
     }
 
-    /** The buildings one kept draw of a page weighs, the hand given put on it first. No month is played: the sections after it see main's. */
-    static long weighedBy(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception {
+    /** The buildings a draw weighs (BuildCard.weighings), and the housing forecasts it builds (HousingMarket.forecasts). */
+    record Weighed(long weighings, long forecasts) {
+        @Override public String toString() { return weighings + " weighed on " + forecasts; }
+    }
+
+    /** What one kept draw of a page weighs, the hand given put on it first. No month is played: the sections after it see main's. */
+    static Weighed weighedBy(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception {
         return fx(() -> {
             bench.home(page);
             if (hand != null) hand.on(bench);
             bench.drawKept(page);
             bench.passes();
-            long before = BuildCard.weighings;
+            long before = BuildCard.weighings, forecasts = HousingMarket.forecasts;
             bench.drawKept(page);
-            long weighed = BuildCard.weighings - before;
+            Weighed weighed = new Weighed(BuildCard.weighings - before, HousingMarket.forecasts - forecasts);
             bench.passes();
             return weighed;
         });
