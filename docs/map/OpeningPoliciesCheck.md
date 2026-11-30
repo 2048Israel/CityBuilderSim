@@ -1,4 +1,4 @@
-# OpeningPoliciesCheck.java - 455 lines · 30 methods · 4 constants · harnesses
+# OpeningPoliciesCheck.java - 458 lines · 30 methods · 4 constants · harnesses
 
 `ham/citybuildersim/OpeningPoliciesCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -43,12 +43,12 @@
 |---:|---|
 | 104 | · 1 |
 | 137 | · 2 |
-| 167 | · 3 |
-| 243 | · 4 |
-| 281 | · 5 |
-| 308 | · 6 |
-| 330 | · 7 |
-| 374 | · the fixtures |
+| 166 | · 3 |
+| 245 | · 4 |
+| 283 | · 5 |
+| 310 | · 6 |
+| 332 | · 7 |
+| 377 | · the fixtures |
 
 ## Constants
 
@@ -69,7 +69,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 406 | **type** `public final class OpeningPoliciesCheck` | The opening policies hold: a founding offers its promises before the first month, a promise set there is the policy screen's and stands from the first month, and a skip is the founding as it was (ui/OpeningPolicies). |
+| 50 | 409 | **type** `public final class OpeningPoliciesCheck` | The opening policies hold: a founding offers its promises before the first month, a promise set there is the policy screen's and stands from the first month, and a skip is the founding as it was (ui/OpeningPolicies). |
 | 56 | 3 | **type** `record Dial(String card, String page, double step, int presses, String set, java.util.function.ToDoubleFunc...` | The five dials: their card, their PROMISES page, their step, how many times this presses +, how the card's own button starts. |
 | 57 | 1 | `double want()` _(in OpeningPoliciesCheck.Dial)_ |  |
 | 73 | 1 | `private OpeningPoliciesCheck()` |  |
@@ -82,63 +82,63 @@
 |---:|---:|---|---|
 | 106 | 30 | `static void comesUp() throws Exception` |  |
 
-### 2 (lines 137-166)
+### 2 (lines 137-165)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 139 | 27 | `static void controls() throws Exception` |  |
+| 139 | 26 | `static void controls() throws Exception` |  |
 
-### 3 (lines 167-242)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 169 | 59 | `static void setAndStart() throws Exception` |  |
-| 230 | 3 | `static String reads(Dial d)` | A dial's value as its card reads it. |
-| 234 | 8 | `static void setOnThePopup(OpeningBench b, Game g) throws Exception` |  |
-
-### 4 (lines 243-280)
+### 3 (lines 166-244)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 245 | 35 | `static void skip() throws Exception` |  |
+| 168 | 62 | `static void setAndStart() throws Exception` |  |
+| 232 | 3 | `static String reads(Dial d)` | A dial's value as its card reads it. |
+| 236 | 8 | `static void setOnThePopup(OpeningBench b, Game g) throws Exception` |  |
 
-### 5 (lines 281-307)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 283 | 24 | `static void lastCity() throws Exception` |  |
-
-### 6 (lines 308-329)
+### 4 (lines 245-282)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 310 | 19 | `static void saved() throws Exception` |  |
+| 247 | 35 | `static void skip() throws Exception` |  |
 
-### 7 (lines 330-373)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 332 | 41 | `static void stillAndFits() throws Exception` |  |
-
-### the fixtures (lines 374-455)
+### 5 (lines 283-309)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 376 | 1 | `static Game game(String label)` |  |
-| 378 | 6 | `static OpeningBench bench(Game g, double w, double h) throws Exception` |  |
-| 385 | 3 | `static void found(OpeningBench b, Founding f) throws Exception` |  |
-| 389 | 1 | `static TaxPolicy policy(Game g)` |  |
-| 391 | 1 | `static Sector sector(Game g, String key)` |  |
-| 393 | 4 | `static boolean nothingPromised(Game g)` |  |
-| 398 | 3 | `static boolean onlyProtected(Game g)` |  |
-| 402 | 7 | `static List<String> quietWords(OpeningBench b, String card)` |  |
-| 410 | 3 | `static boolean inside(double[] box, int[] size)` |  |
-| 414 | 3 | `static boolean in(double[] box, double[] of)` |  |
-| 418 | 4 | `static boolean same(double[] a, double[] b)` |  |
-| 423 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
-| 429 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written. |
-| 435 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
-| 445 | 3 | `static void close(String label, double actual, double expected)` |  |
-| 449 | 1 | `static void check(String label, boolean ok)` |  |
-| 451 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 285 | 24 | `static void lastCity() throws Exception` |  |
+
+### 6 (lines 310-331)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 312 | 19 | `static void saved() throws Exception` |  |
+
+### 7 (lines 332-376)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 334 | 42 | `static void stillAndFits() throws Exception` |  |
+
+### the fixtures (lines 377-458)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 379 | 1 | `static Game game(String label)` |  |
+| 381 | 6 | `static OpeningBench bench(Game g, double w, double h) throws Exception` |  |
+| 388 | 3 | `static void found(OpeningBench b, Founding f) throws Exception` |  |
+| 392 | 1 | `static TaxPolicy policy(Game g)` |  |
+| 394 | 1 | `static Sector sector(Game g, String key)` |  |
+| 396 | 4 | `static boolean nothingPromised(Game g)` |  |
+| 401 | 3 | `static boolean onlyProtected(Game g)` |  |
+| 405 | 7 | `static List<String> quietWords(OpeningBench b, String card)` |  |
+| 413 | 3 | `static boolean inside(double[] box, int[] size)` |  |
+| 417 | 3 | `static boolean in(double[] box, double[] of)` |  |
+| 421 | 4 | `static boolean same(double[] a, double[] b)` |  |
+| 426 | 4 | `static String firstOff(List<String> a, List<String> b)` |  |
+| 432 | 5 | `static void sameCity(String label, Game one, Game two) throws Exception` | Two cities' saves, every key of the save but when it was written. |
+| 438 | 9 | `static<T> T quietly(Callable<T> c) throws Exception` |  |
+| 448 | 3 | `static void close(String label, double actual, double expected)` |  |
+| 452 | 1 | `static void check(String label, boolean ok)` |  |
+| 454 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 
