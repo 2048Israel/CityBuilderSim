@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.234 — KTO1, a harness out of memory ends at once — 2026-11-30, ready, see docs/queue/KTO1-notes.md
+On 2026-11-30 KeptTimingCheck's FX thread outlived its OutOfMemoryError and hung to AllChecks' 1,740 s limit, and so did three of
+the six runs of its timing pair. Each harness JVM now has `-XX:+ExitOnOutOfMemoryError`; `AllChecks` reads the JVM's one line as
+a red of its own, which a known red before it would have covered (KnownRedsCheck section 9). `tools/nightly-timing.sh` stops a
+pair at its first incomplete side, says which, never judges it OK or SLOWER, and goes on; the night's own such run counts too.
+With it, CRL1: the Credits page has "The icons", Lucide's licence in full (ISC, and Feather's part, MIT), in the jar and beside
+the exe (`legal/lucide/LICENSE`), pinned, and a build without it stops (`CreditsCheck` section 12); 87 of the 89 Lucide outlines
+in `ui/Icons` are its 1.84.0's. Three credits of the nations' data were mended; what else is owed is CRL2. docs/queue/CRL1-notes.md.
+With it, SW1: "No building the city could staff would move it now" (OA1, two years at 40% water) was never the staff: the works
+was on site, the outcome AHEAD given NOTHING's words. The inbox's line now says the works on site and the months to the first
+opening, or the water spent, posts nobody fills, or no order due. Words only: ZERO_HOT 6, 9 and 15 byte for byte;
+WaterStaffCheck (new). What keeps the water short: SW2, SW3. docs/queue/SW1-notes.md.
+
 ### 0.9.233 — UX3, the alert row — 2026-11-30, ready, see docs/queue/UX3-notes.md
 Every condition the game warns of is one mark under the top strip, beside the panel (UX1, mockup 7; Jerus: "appear on the
 top and you can click to open or right click to make disappear"). A new model, Alerts, holds 38 kinds, one mark each, read
