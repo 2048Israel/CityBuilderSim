@@ -1,10 +1,10 @@
 # The gate box
 
 `gatebox` is the quiet Ryzen box beside the laptop. The gate runs on it (GB1), and so
-do the nightly (GB2) and, behind both, builders' ensembles (GB3). This note says what the box is and what its first night
-measured, and what that means for how many jobs to run on it at once. Measured
-2026-11-19/20. Jerus asked for it on record so a session can look it up instead of
-asking again (2026-11-20: "if other sessions ask its there").
+do the nightly (GB2), behind both builders' ensembles (GB3), and behind all of them
+builders' checks (GB7). This note says what the box is, what its first night measured
+(2026-11-19/20), and what that means for how many jobs to run on it at once. Jerus
+asked for it on record (2026-11-20: "if other sessions ask its there").
 
 ## The machine
 
@@ -95,6 +95,33 @@ less from the second thread. Real work measured so far:
   comes waits for the runs started, so GB3 plays 8.
 - **Not yet measured:** whether the suite does better at 16 than at 8 on the box.
   Today the 80% guard decides it.
+
+## A builder's check (GB7)
+
+`./batch-check.sh Name ...`, `--pick` and the bare suite run there while it is free;
+the compile, the pick, the maps, Stale and the tree stay on the laptop, as do `--fast`,
+`--timing` and `--judge`, and everything with `--here`. What a builder should know:
+
+- **The tree goes as it stands**, committed or not, untracked files too and ignored
+  ones not, as a commit on nobody's branch; nothing is pushed. The exit codes, the
+  `[known]` and `[NEW]` tags and the logs in `target/checks/` are as here, and a line
+  `box` says where it ran and, when not there, why.
+- **The box's answer counts**, as the gate judges there. Display harnesses draw on
+  Monocle, where the laptop may open a window, and a played path can differ from the
+  laptop's in the last digit (another CPU's maths): a red on one machine alone is
+  looked into on the box.
+- **Free means nothing of the box's own there**: no gate, dry run, night or ensemble
+  runs, waits or is reserved. `bash tools/check-box.sh --reserve ID [MINUTES]` (10)
+  reserves it for one that is due, `--release ID` ends that, and it ends by itself.
+  One that comes anyway stops the check within seconds and waits for nothing: the
+  check runs again, whole, on the laptop under 85% committed, else on whichever frees
+  first. SLOTS_LINE
+- **A harness gets an hour there** (two on the laptop) instead of the gate's 1,740 s,
+  so KeptCheck, LongPlaytest and CentralBankCheck are named like any other.
+- **A run too short for the trip stays.** SHORT_LINE
+- **A stopped caller or a dropped connection stops the run**, and its folder goes,
+  scratch and all. A box that does not answer: the laptop, said, and one mail to
+  `jerus` an outage.
 
 ## Where the figures are
 
