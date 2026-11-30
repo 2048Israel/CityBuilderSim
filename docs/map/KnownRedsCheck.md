@@ -16,7 +16,7 @@
 > (KTO1). Fixture output stays out of this harness's own log so its
 > intentional failures cannot be misread.
 
-**Uses:** [AllChecks](AllChecks.md) (86), [KnownReds](KnownReds.md) (7), [TempDirs](TempDirs.md) (1)
+**Uses:** [AllChecks](AllChecks.md) (85), [KnownReds](KnownReds.md) (7), [TempDirs](TempDirs.md) (1)
 
 ## Sections
 

@@ -65,14 +65,14 @@ for r in 1 2 3; do
     row "$value" | awk -v r="$r" 'BEGIN {OFS="\t"} {print "main",r,$0}'
     row 160 | awk -v r="$r" 'BEGIN {OFS="\t"} {print "batch",r,$0}'
 done > "$TEST/pairs"
-pairjudge() { awk -v mode=night-pair -v wantedh=PlanCheck -v wantedl='plan 42 ms' -v wantedp=1 -v wantedo=1 -f "$PAIRAWK" "$TEST/pairs"; }
-ok test "$(pairjudge | cut -f1)" = SLOWER
+MARGIN=15; H=PlanCheck; L='plan 42 ms'; P=1; O=1
+ok test "$(timing_judge "$TEST/pairs" | cut -f1)" = SLOWER
 sed 's/160/125/g' "$TEST/pairs" > "$TEST/steady"; mv "$TEST/steady" "$TEST/pairs"
-CASE='paired standing miss inside margin is steady'; ok test "$(pairjudge | cut -f1)" = STEADY
+CASE='paired standing miss inside margin is steady'; ok test "$(timing_judge "$TEST/pairs" | cut -f1)" = STEADY
 : > "$TEST/pairs"
-CASE='missing pairs are inconclusive'; if pairjudge >/dev/null; then exit 1; else echo "PASS $CASE"; fi
+CASE='missing pairs are inconclusive'; if timing_judge "$TEST/pairs" >/dev/null; then exit 1; else echo "PASS $CASE"; fi
 (
-    NIGHT=$TEST; PREV=old; ROUNDS=3; MARGIN=15; H=PlanCheck; L='plan 42 ms'; P=1; O=1
+    NIGHT=$TEST; PREV=old; ROUNDS=3
     timing_run() { mkdir -p "$2"; value=90; [ "$1" = old ] || value=130; row "$value" > "$2/timing.tsv"; echo "$1" >> "$TEST/order"; }
     CASE='production pairs alternate sides and judge the medians'
     ok test "$(timing_pair new | cut -f1)" = SLOWER
@@ -85,8 +85,7 @@ CASE='missing pairs are inconclusive'; if pairjudge >/dev/null; then exit 1; els
         CASE="a pair stops at its unfinished run $DIES, incomplete and never judged"
         if timing_pair new > "$TEST/incomplete"; then exit 1; else ok test "$?" = 2; fi
         ok test "$(wc -l < "$TEST/order")" -eq "$DIES"
-        ok grep -q "^INCOMPLETE: round $(( (DIES + 1) / 2 )), batch side, PlanCheck at new: PlanCheck: FAIL: timed out after 1740 s\$" "$TEST/incomplete"
-        CASE="run $DIES's pair gives one line and no verdict"; ok test "$(grep -cv '^INCOMPLETE: ' "$TEST/incomplete")" = 0
+        ok test "$(cat "$TEST/incomplete")" = "INCOMPLETE: round $(( (DIES + 1) / 2 )), batch side, PlanCheck at new: PlanCheck: FAIL: timed out after 1740 s"
     done
     timing_run() { mkdir -p "$2"; row 130 | sed 's/plan 42/another/' > "$2/timing.tsv"; }
     CASE='a side without the line stops the pair at the main side of round 1'
@@ -114,13 +113,24 @@ for n in 1 2 3 4 5; do
 done
 FULL=$(git -C "$CLONE" rev-parse HEAD); SHA=$(git -C "$CLONE" rev-parse --short HEAD)
 # KTO1: the production run, a stub suite in place of the JVMs: what ended by itself, and what did not.
+counts() { awk -v closing="$CLOSING" -v want="$1" '($0 ~ closing) != want {print "misread: " $0; bad = 1} END {exit bad || !NR}'; }
+CASE='every shape of a closing count is read, and nothing else'
+printf '%s\n' '1 FAILED' '  12 FAILED' '1 FAILED of 20' 'LateCheck: 1 FAILED of 2' 'ReplayCheck: 1 failure(s)' 'StepsCheck: 2 failures' '1 check(s) failed.' '1 check(s) failed' '8 passed, 1 FAILED' | ok counts 1
+printf '%s\n' '0 FAILED' 'StepsCheck: 0 failures' '8 passed, 0 FAILED' 'the 2 FAILED' '2 FAILED before it' 'ALL PASS' 'a line FAIL' | ok counts 0
+SRC=$ROOT/src/main/java/ham/citybuildersim; harness=
+for harness in $(sed -n '/ HARNESSES = List.of(/,/);/p' "$SRC/Timing.java" | grep -oE '"[A-Za-z0-9]+"' | tr -d '"'); do
+    CASE="$harness's closing counts are read"
+    grep -oE 'fails \+ "[^"]*"|"%n%s: %d [^"]*"' "$SRC/$harness.java" | sed -e 's/^fails + "/3/' -e "s/^\"%n%s: %d/$harness: 3/" -e 's/%n//; s/"$//' | ok counts 1
+done
+CASE='Timing.HARNESSES was read'; ok test -n "$harness"
 (
     mvn() { :; }
     cat > "$CLONE/batch-check.sh" <<'EOF'
 #!/bin/sh
-C=target/checks; mkdir -p "$C"; echo '1 harness run in 1s: 0 passed, 1 failed' > "$C/suite.txt"; printf 'a figure\n' > "$C/timing.tsv"
-printf '1.0\t%s\t%s\n' GoodCheck 0 TallyCheck 1 ReplayCheck 1 LateCheck 1 ${DEAD:+LimitCheck 1 HeapCheck 3 DiedCheck 1 GoneCheck 134} > "$C/times.tsv"
+C=target/checks; mkdir -p "$C"; printf 'a figure\n' > "$C/timing.tsv"
+printf '1.0\t%s\t%s\n' GoodCheck 0 TallyCheck 1 ReplayCheck 1 LateCheck 1 GlobeCheck 1 ${DEAD:+LimitCheck 1 HeapCheck 3 DiedCheck 1 GoneCheck 134} > "$C/times.tsv"
 printf 'a line FAIL\n\n1 FAILED\na toolkit word\n' > "$C/TallyCheck.log"; printf 'a line FAIL\r\n\r\nReplayCheck: 1 failure(s)\r\n' > "$C/ReplayCheck.log"
+printf 'a line FAIL\n\n1 check(s) failed.\n' > "$C/GlobeCheck.log"
 printf 'Exception in thread "x"\n\nLateCheck: 1 FAILED of 2\n' > "$C/LateCheck.log"; printf '1 FAILED\nFAIL: timed out after 1740 s\n' > "$C/LimitCheck.log"
 printf -- '--- 1: a ---\nx OK\n--- 68: the Activity ---\na line FAIL\nhalf a lineTerminating due to java.lang.OutOfMemoryError: Java heap space\n' > "$C/HeapCheck.log"
 printf 'a line FAIL\nException in thread "main" java.lang.IllegalStateException\n' > "$C/DiedCheck.log"; exit 4
@@ -134,7 +144,7 @@ EOF
     ok test -s "$TEST/part/timing.tsv"
     rm "$CLONE/batch-check.sh"
 )
-NIGHT=$TEST/search; mkdir "$NIGHT"; MARGIN=15
+NIGHT=$TEST/search; mkdir "$NIGHT"
 timing_pair() {
     if git -C "$CLONE" merge-base --is-ancestor "$EXPECT" "$1"; then printf 'SLOWER\t90\t130\t100\tms\n'
     else printf 'STEADY\t90\t90\t100\tms\n'; fi
@@ -168,7 +178,6 @@ CASE='machine data is isolated'; ok test "$STORE" = "$TEST_STORE/$(hostname | tr
     CASE='the pair after an incomplete one is judged'
     if nightly_timing "$TEST_STORE" > "$TEST/on.log"; then exit 1; else ok grep -q '^confirmation INCOMPLETE: round 1, main side, PlanCheck at ' "$TEST/on.log"; fi
     ok grep -q '^SLOWER GridCheck .* introduced by ST3 0.0.3 fixture$' "$TEST/on.log"; ok grep -q '^timing: 1 SLOWER, .* 1 incomplete; loaded=0' "$TEST/on.log"
-    CASE='an incomplete pair is neither OK nor SLOWER'; if grep -qE '^(OK|SLOWER|STEADY) PlanCheck ' "$TEST/on.log"; then exit 1; else echo "PASS $CASE"; fi
     CASE='and the baseline stays'; ok test "$(cat "$STORE/baseline")" = "$BASELINE"
     timing_run() { mkdir -p "$2"; two 90 > "$2/timing.tsv"; echo 'WorldCheck: no closing count' > "$2/unfinished"; return 2; }
     CASE="the night's own unfinished harness is incomplete, its figures judged"

@@ -33,9 +33,13 @@ The evidence is the box's `~/cbs/evidence/nightly-1130/KeptTimingCheck.log` and 
   judge says NEW (exit 4) with the error in its lines. The child starts that were written three times are one `child()`.
 - `tools/nightly-timing.sh`:
   - `timing_unfinished` reads the run's `times.tsv` and logs: a red harness ended by itself when its own closing count
-    (`N FAILED`, `Name: N FAILED of T`, ReplayCheck's `N failure(s)`) is the last word, with no time limit and no heap's end
-    after it. The 18 timing harnesses were each read for their closing line. It names the harness, why, and the section.
-  - `timing_run` returns 2 for figures with an unfinished harness, kept in `unfinished` beside them.
+    is the last word, with no time limit and no heap's end after it. It names the harness, why, and the section. `CLOSING`
+    holds every shape the harnesses print: `N FAILED`, `Name: N FAILED of T`, ReplayCheck's `Name: N failure(s)`,
+    `Name: N failures`, GlobeCheck's `N check(s) failed.` (and without the dot), `P passed, N FAILED`; N is at least 1.
+    The first build missed GlobeCheck's, which REV-KTO1 found: my survey had looked for "FAILED" only, and GlobeCheck has
+    two closings. The selftest now takes the closings from the sources of `Timing.HARNESSES`, so a new one is red there.
+  - `timing_run` returns 2 for figures with an unfinished harness, kept in `unfinished` beside them. Its own look for a
+    summary went: the common judge exits 0, 3 or 4 only of a whole log with at least one harness (`KnownReds`, since GR2).
   - `timing_pair` stops at its first incomplete side and says `INCOMPLETE: round 1, batch side, KeptTimingCheck at <commit>:
     KeptTimingCheck: FAIL: timed out after 1740 s, in --- 68: ... ---`. A side is incomplete when its run did not happen, its
     harness did not end by itself, or the pair's own judge finds no figure of the line in it. It returns 2, so
@@ -43,8 +47,9 @@ The evidence is the box's `~/cbs/evidence/nightly-1130/KeptTimingCheck.log` and 
   - `timing_search` says which pair stopped it at the two places it said nothing.
   - The night's own run with an unfinished harness counts it incomplete and leaves the baseline (call 2).
 - `tools/nightly-selftest.sh`: the pair at run 2, 3 and 6 (at 6 both sides already have the figures for a verdict), a side
-  without the line, a side that never ran; the production `timing_run` on a stub suite with every kind of end; the night
-  going on to the next miss; the night's own unfinished harness.
+  without the line, a side that never ran; every shape of a closing count and what is not one; each timing harness's own
+  closings; the production `timing_run` on a stub suite with every kind of end, GlobeCheck's red among them; the night going
+  on to the next miss; the night's own unfinished harness. Its pair judging is now the production `timing_judge`, not a copy.
 
 ## 3. What the checks showed
 
@@ -55,7 +60,7 @@ The evidence is the box's `~/cbs/evidence/nightly-1130/KeptTimingCheck.log` and 
   judge names it NEW" red; without the pattern, "name the error", "covers neither" and "the shell's judge" red.
 - Mutations of `nightly-timing.sh`, each red in the selftest: an unfinished run reads whole; the pair ignores an unfinished
   side; a side without the line goes on; the night's own run not counted; the heap's line not read; an incomplete pair not
-  counted.
+  counted. After the review: GlobeCheck's shape gone, ReplayCheck's gone, a count of 0 read as a count, no count read.
 - `timing_unfinished` on the box's own log of 2026-11-30: `KeptTimingCheck: FAIL: timed out after 1740 s, in --- 68: what
   the kept month on the fund's Activity costs ---`.
 - The figures' trace cannot move: the diff's game classes are AllChecks and KnownRedsCheck, which no model class names; no
@@ -93,11 +98,17 @@ Nothing is queued from this.
 
 ## 6. One in, one out
 
-`git diff --numstat origin/main`, without the generated docs, the notes and the ship file: +163 -39. `AllChecks` +4 -3,
-`KnownRedsCheck` +68 -27, `nightly-timing.sh` +31 -8, `nightly-selftest.sh` +59, `tree.md` +1 -1. 104 of the 124 added are the
-two checks; no rule a session reads grew. What could go against them is `timing-pair.awk`'s `judge` and `harnesses` modes,
-which only TimingCheck calls since GR1, and TimingCheck's fixtures of them; both are outside this batch's files (GB7 holds
-`tools/`).
+`git diff --numstat origin/main`, without the generated docs, the notes and the ship file, counted both ways:
+
+- **What a session reads** (`tree.md`; the contract, the orchestrator's page, the gate box's and `CLAUDE.md` are untouched):
+  +1 -1, net 0. No rule grew.
+- **The scripts that decide and the code:** `nightly-timing.sh` +34 -10, `AllChecks` +4 -3.
+- **Their checks:** `nightly-selftest.sh` +74 -6, `KnownRedsCheck` +68 -27.
+- In all +181 -47. Without the two checks it is +39 -14.
+
+What went after the review: `timing_run`'s second reading of the summary (the judge's own), the selftest's copy of the pair
+judge, two of my assertions that others imply, a clause of section 9's that compares two constants. What stays, because it is
+outside this batch's files: `timing-pair.awk`'s `judge` and `harnesses` modes, which only TimingCheck calls since GR1.
 
 ## 7. For the manual
 

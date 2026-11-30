@@ -315,8 +315,8 @@ public class KnownRedsCheck {
         int code = AllChecks.waitForHarness(process, MEMORY_SECONDS, ended);
         List<String> printed = AllChecks.failingLines(ended);
         check("the fixture's known assertion came before its end", printed.stream().anyMatch(l -> l.contains(KNOWN_LABEL)));
-        check("as AllChecks starts it the child ends itself within " + MEMORY_SECONDS + " s, with the JVM's own exit", code == 3
-                && MEMORY_SECONDS < AllChecks.HARNESS_SECONDS && !Files.readString(ended).contains(OUTLIVED));
+        check("as AllChecks starts it the child ends itself within " + MEMORY_SECONDS + " s, with the JVM's own exit",
+                code == 3 && !Files.readString(ended).contains(OUTLIVED));
         check("its failing lines name the error", printed.stream().anyMatch(l -> l.contains("java.lang.OutOfMemoryError: Java heap space")));
         check("the known assertion covers neither the error nor the exit", AllChecks.newCount(AllChecks.redLines(NAME, code, printed), parts) == 2);
         Judged shell = judge(tmp.resolve("memory"), suiteLog(new Run(code, printed), parts), record);

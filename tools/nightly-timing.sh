@@ -48,13 +48,15 @@ timing_quiet() {
         *) ! pgrep -x 'java|javaw' >/dev/null 2>&1 && awk -v n="$(getconf _NPROCESSORS_ONLN)" '{exit !($1 < n * 0.2)}' /proc/loadavg ;;
     esac
 }
-timing_unfinished() {  # KTO1: the clone's harnesses that ended, red, before their own closing count, and why, a line each
-    awk -F '\t' -v logs="$CLONE/target/checks/" '$3 != 0 {
+# A red harness's own closing count, every shape one prints; the selftest holds the timing harnesses' sources to it (KTO1).
+CLOSING='^ *([A-Za-z0-9]+: |[0-9]+ passed, )?[1-9][0-9]* (FAILED( of [0-9]+)?|failures?([(]s[)])?|check[(]s[)] failed[.]?)$'
+timing_unfinished() {  # KTO1: the clone's harnesses that ended, red, before that count, and why, a line each
+    awk -F '\t' -v logs="$CLONE/target/checks/" -v closing="$CLOSING" '$3 != 0 {
         why = "no closing count"; section = ""
         while ((getline line < (logs $2 ".log")) > 0) {
             sub(/\r$/, "", line)
             if (line ~ /^ *--- .* ---$/) section = ", in " line
-            else if (line ~ /^([A-Za-z0-9]+: )?[0-9]+ (FAILED( of [0-9]+)?|failure\(s\))$/) why = ""
+            else if (line ~ closing) why = ""
             else if (line ~ /^FAIL: timed out after |Terminating due to java\.lang\.OutOfMemoryError/) why = line
         }
         if (why != "") print $2 ": " why section
@@ -67,10 +69,9 @@ timing_run() {  # commit, output directory, optional harness; 2: figures, but a 
     ( cd "$CLONE" && mvn -q -B clean ) > "$2/clean.log" 2>&1 || return 1
     ( cd "$CLONE" && ./batch-check.sh --timing ${3:+"$3"} ) > "$2/check.log" 2>&1
     code=$?
-    case "$code" in 0|3|4) ;; *) return 1 ;; esac
-    grep -qE '^[1-9][0-9]* harness(es)? run in ' "$CLONE/target/checks/suite.txt" &&
-        [ -s "$CLONE/target/checks/timing.tsv" ] && cp "$CLONE/target/checks/timing.tsv" "$2/timing.tsv" || return 1
-    timing_unfinished > "$2/unfinished" || return 1
+    case "$code" in 0|3|4) ;; *) return 1 ;; esac   # what the common judge returns only of a whole summary
+    [ -s "$CLONE/target/checks/timing.tsv" ] && cp "$CLONE/target/checks/timing.tsv" "$2/timing.tsv" &&
+        timing_unfinished > "$2/unfinished" || return 1
     [ ! -s "$2/unfinished" ] || return 2
 }
 timing_judge() { awk -v mode=night-pair -v margin="$MARGIN" -v wantedh="$H" -v wantedl="$L" -v wantedp="$P" -v wantedo="$O" -f "$PAIRAWK" "$1"; }
