@@ -1983,16 +1983,15 @@ public class LandCheck {
         Game buyer = dollarCity("landcheck-receipt");
         LandParcel plot = buyer.landShelf().get(0);
         double rate = buyer.getForeignAccounts().getRate();
-        String here = buyer.getCurrency().symbol();
         assertTrue("fixture: the plot is bought", buyer.buyLandParcel(plot.getId()));
         String receipt = buyer.getLastLandReceipt();
         System.out.println("   " + receipt);
         assertTrue("the receipt prices the plot as the screens do",
-                receipt.contains(" for " + Formats.INSTANCE.amount(plot.getPriceUsd()).replace("$", "US$") + ","));
+                receipt.contains(" for " + Formats.INSTANCE.usd(plot.getPriceUsd()) + ","));
         assertTrue("...and the cash it converted",
-                receipt.contains(Formats.INSTANCE.amount(plot.localPrice(rate)).replace("$", here) + " of cash"));
+                receipt.contains(Formats.INSTANCE.sum(plot.localPrice(rate)) + " of cash"));
         assertTrue("...at the rate as the screens write it",
-                receipt.contains(here + Formats.INSTANCE.rate(rate) + " to the dollar"));
+                receipt.contains(buyer.getCurrency().write(Formats.INSTANCE.rate(rate)) + " to the dollar"));
         assertTrue("...and no thousands with a k stuck on", !receipt.matches(".*[0-9]k[ ,.].*"));
     }
 
