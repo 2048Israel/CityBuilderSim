@@ -10,6 +10,8 @@ import java.nio.file.Path;
  * WHY (CBK3): a capital-only equity desk could be financed without limit at
  * the window. Numbered sections cause collateral, funding and credit limits;
  * the optional evidence run plays a second copy of the supplied autosave.
+ * Sections 3f to 3h (WM1): a collateral repriced after the month's last settle
+ * is no loan past it, and the next settle proves the call was met or owed.
  */
 public final class BankRulesCheck {
     static int fails;
@@ -695,6 +697,326 @@ public final class BankRulesCheck {
         }
     }
 
+    /* ===== THE MARGIN CALL (WM1, 2026-11-29)
+     *
+     * A collateral repriced after the month's last settle cuts the cap under a window already struck. Each of the three causes the
+     * batches met, on a city of its own and by the model's own month: the peg's break (ASH4), the dollar debt's revaluation (BPM1)
+     * and a rise in the rate (ASH4-A, on the paper the rate's own history reprices). The window is judged against the cap of the
+     * settle that struck it, and the shortfall at the settle that calls it; and what was really lent past a settle's cap, or
+     * really left uncalled, is flagged as it was.
+     */
+
+    /** The share of the collateral the player's dial lets the window lend in these cities, so that the cap and not the request strikes the window. */
+    static final double HALF_THE_COLLATERAL = .5;
+    /** The bank's own funds against the bond it holds: the rest of the price is borrowed. */
+    static final double OWN_SHARE = .05;
+    /** The bond the bank holds: its face in months of the city's output and in times its depositors could fund, so it is the window that funds it; and its coupon. */
+    static final double BOND_OUTPUT_MONTHS = 24, BOND_OVER_DEPOSITS = 3, BOND_COUPON = .05;
+    /** ...its months, long, so a point on the curve is worth something. */
+    static final int BOND_MONTHS = 240;
+    /** The dollar debt beside it, a share of it: enough to move the spread, and short of where the spread stops rising. */
+    static final double DOLLAR_SHARE = .25;
+
+    /** A small town with a branch standing and the market quiet, played this many months. */
+    static Game windowTown(String label, int months) {
+        Game g = new Game(GameFiles.scratch(label), CurrencyRegimeCheck.steady());
+        silently(() -> {
+            g.run();
+            g.getEconomyManager().getTaxPolicy().reset();
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            g.getLandManager().setOwnedSqFt(30_000_000);
+            g.buildStack(ForeignCheck.template(g, "House"), 300, true);
+            g.buildStack(ForeignCheck.template(g, "Convenience Store"), 6, true);
+            g.buildStack(ForeignCheck.template(g, "Industrial Bakery"), 2, true);
+            g.buildStack(ForeignCheck.template(g, "Construction Depot"), 4, true);
+            g.buildStack(ForeignCheck.template(g, "Coal Power Plant"), 1, true);
+            g.buildStack(ForeignCheck.template(g, "Commercial Bank"), 1, true);
+            g.getForeignAccounts().quietMarket();
+        });
+        LongPlaytest.WindowWatch.on(g);
+        for (int i = 0; i < months; i++) month(g);
+        return g;
+    }
+
+    /** A month, its settles alone left on the watch. */
+    static void month(Game g) {
+        LongPlaytest.WindowWatch watch = LongPlaytest.WindowWatch.of(g);
+        if (watch != null) watch.settles.clear();
+        silently(() -> g.simulateMonths(1));
+    }
+
+    /** The bond stood in the bank's hands between two presses, bought with borrowed money but for OWN_SHARE of it, and the player's window limit at half the collateral. */
+    static void bankHolds(Game g, LongTermBond bond) {
+        Bank b = g.getBank();
+        g.getDebtManager().getDebt().add(bond);
+        double face = bond.getOustandingPrincipal();
+        b.setCash(b.getCash() - face - (b.equity() - OWN_SHARE * face));
+        b.rules().set(BankRules.Dial.WINDOW_LIMIT, HALF_THE_COLLATERAL);
+    }
+
+    static double bondFace(Game g) {
+        return BOND_OUTPUT_MONTHS * g.getEconomyManager().getMonthGdp() + BOND_OVER_DEPOSITS * g.getBank().getDeposits();
+    }
+
+    /** The findings this month's funding audit raises, read apart from any other run's, whose own are put back. */
+    static java.util.Set<String> auditOf(Game g) {
+        var previous = new java.util.LinkedHashMap<>(LongPlaytest.findings);
+        int audits = LongPlaytest.bankFundingMonths, bound = LongPlaytest.deskStableBoundMonths;
+        LongPlaytest.findings.clear();
+        try {
+            LongPlaytest.auditBankFunding(g);
+            return java.util.Set.copyOf(LongPlaytest.findings.keySet());
+        } finally {
+            LongPlaytest.findings.clear();
+            LongPlaytest.findings.putAll(previous);
+            LongPlaytest.bankFundingMonths = audits;
+            LongPlaytest.deskStableBoundMonths = bound;
+        }
+    }
+
+    /** ...and what the audit said of the same month until WM1: the window against its collateral as the month's end left it, nobody having watched a settle. */
+    static java.util.Set<String> auditUntilWm1(Game g) {
+        var watch = g.getCentralBank().windowProbeForTest;
+        g.getCentralBank().windowProbeForTest = null;
+        try { return auditOf(g); } finally { g.getCentralBank().windowProbeForTest = watch; }
+    }
+
+    static boolean moneyExact(Game g) {
+        MoneyAudit.Result audit = g.getLastMoneyAudit();
+        return audit != null && Math.abs(audit.residual) <= MoneyAudit.tolerance(audit.moved());
+    }
+
+    static boolean sameBits(double a, double b) { return Double.doubleToLongBits(a) == Double.doubleToLongBits(b); }
+
+    /** A city about to reprice: what makes it happen before the press, whether it did, and the cause alone undone and put back for the cap to be read between. */
+    record Repricing(String name, Game city, Runnable cause, java.util.function.BooleanSupplier happened, Runnable undo, Runnable redo) { }
+
+    /** The peg that breaks by its vault, with inflation struck: the curve leaves the tied dial for the rule's path (ASH4's m148). */
+    static Repricing pegBreak(String label) {
+        Game g = windowTown(label, 3);
+        ForeignAccounts fx = g.getForeignAccounts();
+        DebtManager dm = g.getDebtManager();
+        bankHolds(g, new LongTermBond(bondFace(g), BOND_MONTHS, g.getMonth(), BOND_COUPON));
+        silently(() -> g.setCurrencyRegime(ForeignAccounts.Regime.PEG));
+        // What the market has read of prices, as a year of them would strike it at the month's top.
+        g.settleProbeForTest = after -> { if (!after) dm.strikeExpectations(.20, .10); };
+        month(g);
+        return new Repricing("the peg's break", g, () -> silently(() -> {
+            g.repeg(fx.getShadowRate() * Math.exp(-.5));
+            g.sellForeignCurrency(fx.getReservesUsd() * fx.getRate());
+        }), () -> fx.brokeThisMonth() && fx.getLastBreakCause() == ForeignAccounts.BreakCause.VAULT && fx.getRegime() == ForeignAccounts.Regime.FLOAT,
+                () -> dm.setTiedSource(() -> true),
+                () -> dm.setTiedSource(() -> fx.getRegime() == ForeignAccounts.Regime.PEG));
+    }
+
+    /** The dollar debt told a weaker D$ after the settle: what the city owes, and so its spread and its curve (BPM1's m286 and m213). */
+    static Repricing dollarsRevalued(String label) {
+        Game g = windowTown(label, 15);
+        ForeignAccounts fx = g.getForeignAccounts();
+        DebtManager dm = g.getDebtManager();
+        silently(() -> g.setCurrencyRegime(ForeignAccounts.Regime.FLOAT));
+        fx.pinRate(1);
+        bankHolds(g, new LongTermBond(bondFace(g), BOND_MONTHS, g.getMonth(), BOND_COUPON));
+        LongTermBond dollars = new LongTermBond(DOLLAR_SHARE * bondFace(g), BOND_MONTHS, g.getMonth(), BOND_COUPON);
+        dollars.foreign = true;
+        dollars.setExchangeRate(fx.getRate());
+        dm.getDebt().add(dollars);
+        month(g);
+        double before = fx.getRate(), after = before / .8;
+        return new Repricing("the dollar debt's revaluation", g, () -> fx.pinRate(after),
+                () -> dm.getForeignPrincipalUsd() > 0 && dm.getExchangeRate() == after,
+                () -> dm.revalueForeign(before), () -> dm.revalueForeign(after));
+    }
+
+    /** A rate raised at a stroke: the month's point enters the rate's own history at its end, and a callable bond is worth what that history's volatility leaves it. */
+    static Repricing rateRise(String label) {
+        Game g = windowTown(label, 15);
+        DebtManager dm = g.getDebtManager();
+        silently(() -> g.setCurrencyRegime(ForeignAccounts.Regime.FLOAT));
+        g.getForeignAccounts().pinRate(1);
+        bankHolds(g, LongTermBond.callable(bondFace(g), BOND_MONTHS, g.getMonth(), BOND_COUPON, g.getMonth() + 60));
+        month(g);
+        double[] volatility = {g.rateVolatility()};
+        double dial = dm.getPolicyRate();
+        return new Repricing("a rise in the rate", g, () -> silently(() -> dm.takeTheDial(dial + .05)),
+                () -> dm.getPolicyRate() == dial + .05 && g.rateVolatility() > volatility[0],
+                () -> dm.setRateVolatility(() -> volatility[0]), () -> dm.setRateVolatility(g::rateVolatility));
+    }
+
+    /** The month of the reprice and the month that calls it, judged; drained, the central bank's reserves are spent before the call but for this share of it. */
+    static void repricedThenCalled(Repricing r, double reservesLeft) {
+        String name = r.name() + (reservesLeft < 1 ? ", the reserves short" : "");
+        Game g = r.city();
+        Bank b = g.getBank();
+        CentralBank cb = g.getCentralBank();
+        LongPlaytest.WindowWatch watch = LongPlaytest.WindowWatch.of(g);
+        r.cause().run();
+        month(g);
+        LongPlaytest.WindowWatch.Settle struck = watch.last();
+        double window = cb.getAdvancesToBank(), repriced = b.windowCreditLimit();
+        out.printf("   %s, m%d: struck at $%,.6fk under $%,.6fk, the collateral $%,.6fk at the close%n",
+                name, g.getMonth(), struck.closed(), struck.cap(), repriced);
+        check(name + ": fixture: the month settled twice, the last time at the cap, with nothing owed past it",
+                watch.settles.size() == 2 && window > 0 && struck.closed() == window && struck.cap() == window && struck.deferred() == 0);
+        check(name + ": fixture: it happened after that settle, and the window now stands over the cap", r.happened().getAsBoolean()
+                && window > repriced + MoneyAudit.CENT);
+        r.undo().run();
+        double without = b.windowCreditLimit();
+        r.redo().run();
+        check(name + ": fixture: undone alone, it puts the cap back where the settle read it, to the bit",
+                sameBits(without, struck.cap()) && sameBits(b.windowCreditLimit(), repriced));
+        check(name + ": the month's money is exact", moneyExact(g));
+        check(name + ": until WM1 the audit called it lent past the collateral",
+                auditUntilWm1(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+        int open = LongPlaytest.windowRepricedMonths;
+        check(name + ": judged against its own settle's cap, it was not", auditOf(g).isEmpty());
+        check(name + ": ...and the month is counted as closed over the repriced collateral", LongPlaytest.windowRepricedMonths == open + 1);
+
+        if (reservesLeft < 1) cb.chargeAdvances(cb.getReserves() - reservesLeft * (window - repriced));
+        month(g);
+        LongPlaytest.WindowWatch.Settle call = watch.settles.get(0);
+        out.printf("   ...m%d: opened on $%,.6fk under $%,.6fk, repaid $%,.6fk, owed $%,.6fk, reserves left $%,.6fk%n",
+                g.getMonth(), call.opened(), call.cap(), call.paid(), call.deferred(), call.reservesLeft());
+        check(name + ": fixture: the next month's first settle opens on that window, the collateral still short of it",
+                watch.settles.size() == 2 && call.opened() == window && call.shortfall() > MoneyAudit.CENT && cb.getWindowInterestDue() == 0);
+        check(name + ": what it repaid or left owed is the shortfall, to the cent",
+                Math.abs(call.paid() + call.deferred() - call.shortfall()) <= MoneyAudit.CENT);
+        check(name + ": ...and what it leaves lent fits the new cap", call.window() <= call.cap() + MoneyAudit.CENT);
+        check(name + (reservesLeft < 1 ? ": ...the part the reserves could not pay owed, and they are spent" : ": ...all of it met, nothing owed"),
+                reservesLeft < 1 ? call.paid() > 0 && call.deferred() > MoneyAudit.CENT && call.reservesLeft() == 0 : call.deferred() == 0);
+        check(name + ": the month's money is exact again", moneyExact(g));
+        int calls = LongPlaytest.windowCalls, owed = LongPlaytest.windowCallsOwed;
+        double called = LongPlaytest.windowCalled, paid = LongPlaytest.windowCallsPaid, left = LongPlaytest.windowCallsLeft;
+        LongPlaytest.WindowWatch.Settle later = watch.last();
+        double laterShort = later.shortfall() > later.cent() ? later.shortfall() : 0;
+        check(name + ": the audit proves the call and flags nothing", auditOf(g).isEmpty());
+        check(name + ": ...and counts it: called, repaid and left owed",
+                LongPlaytest.windowCalls == calls + (laterShort > 0 ? 2 : 1) && (LongPlaytest.windowCallsOwed > owed) == (reservesLeft < 1)
+                        && Math.abs(LongPlaytest.windowCalled - called - call.shortfall() - laterShort) <= MoneyAudit.CENT
+                        && Math.abs(LongPlaytest.windowCalled - called - (LongPlaytest.windowCallsPaid - paid)
+                        - (LongPlaytest.windowCallsLeft - left)) <= MoneyAudit.CENT);
+        g.settleProbeForTest = null;
+    }
+
+    static void repricedWindowLaw() {
+        out.println("--- 3f. a collateral repriced after the month's last settle: judged at its settle, called at the next ---");
+        repricedThenCalled(pegBreak("wm1-peg"), 1);
+        repricedThenCalled(pegBreak("wm1-peg-owed"), .4);
+        repricedThenCalled(dollarsRevalued("wm1-dollars"), 1);
+        repricedThenCalled(rateRise("wm1-rate"), 1);
+    }
+
+    /** A lender that breaks its own rule: the settle closes as the model has it, and this lands before the watch reads what it closed on. */
+    static final class BrokenLender extends LongPlaytest.WindowWatch {
+        private final int settle;
+        private final Runnable breaks;
+        private int closes;
+
+        /** Breaks at the close of this settle of the month, counted from nothing. */
+        BrokenLender(Game g, int settle, Runnable breaks) {
+            super(g);
+            this.settle = settle;
+            this.breaks = breaks;
+            g.getCentralBank().windowProbeForTest = this;
+        }
+
+        @Override public void accept(Boolean closed) {
+            if (closed && closes++ == settle) breaks.run();
+            super.accept(closed);
+        }
+    }
+
+    /** Lends at the window past every limit: the capacity callback broken, then put back. */
+    static void lendPast(Game g, double x) {
+        CentralBank cb = g.getCentralBank();
+        cb.setWindowCapacity(() -> Double.POSITIVE_INFINITY);
+        cb.advanceToBank(x);
+        cb.setWindowCapacity(g.getBank()::windowCreditLimit);
+    }
+
+    /** ...and settles past them. */
+    static void settlePast(Game g, double owed) {
+        CentralBank cb = g.getCentralBank();
+        cb.setWindowCapacity(() -> Double.POSITIVE_INFINITY);
+        cb.settleWindow(owed);
+        cb.setWindowCapacity(g.getBank()::windowCreditLimit);
+    }
+
+    static void lentPastLaw() {
+        out.println("--- 3g. a window lent past its own settle's cap is still flagged ---");
+        Game g = windowTown("wm1-lent", 3);
+        Bank b = g.getBank();
+        CentralBank cb = g.getCentralBank();
+        bankHolds(g, new LongTermBond(bondFace(g), BOND_MONTHS, g.getMonth(), BOND_COUPON));
+        month(g);
+        check("fixture: a sound month's window stands at its cap and the audit says nothing",
+                cb.getAdvancesToBank() > 0 && cb.getAdvancesToBank() == b.windowCreditLimit() && auditOf(g).isEmpty());
+        double cap = b.windowCreditLimit();
+        settlePast(g, cap + .5 * MoneyAudit.CENT);
+        check("half a cent past its cap is inside the cent", auditOf(g).isEmpty());
+        settlePast(g, cap + 2 * MoneyAudit.CENT);
+        check("two cents past it is a finding", auditOf(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+        settlePast(g, cap + 100);
+        b.rules().set(BankRules.Dial.WINDOW_LIMIT, 1);
+        check("fixture: the collateral has since come to cover the window, and until WM1 the audit let it by",
+                cb.getAdvancesToBank() < b.windowCreditLimit() && !auditUntilWm1(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+        check("a window lent past its own settle's cap is a finding though the month's end covers it",
+                auditOf(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+        b.rules().set(BankRules.Dial.WINDOW_LIMIT, HALF_THE_COLLATERAL);
+        cb.settleWindow(b.windowFunding());
+        check("fixture: settled back inside it, nothing is said", auditOf(g).isEmpty());
+        cb.settleWindow(b.windowFunding());
+        lendPast(g, 100);
+        check("lent after the settle is lent past its cap too", auditOf(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+        cb.settleWindow(b.windowFunding());
+
+        new BrokenLender(g, 1, () -> lendPast(g, 100));
+        month(g);
+        check("a real month whose last settle lends $100k past its cap: the money is exact, so only this audit can see it", moneyExact(g));
+        check("...and it is a finding", auditOf(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+    }
+
+    static void callMissedLaw() throws ReflectiveOperationException {
+        out.println("--- 3h. a shortfall the next settle neither meets nor owes is still flagged ---");
+        java.lang.reflect.Field deferred = CentralBank.class.getDeclaredField("windowDeferred");
+        deferred.setAccessible(true);
+        for (String broken : new String[]{"lent straight back", "put off with the reserves there", "written off between the months"}) {
+            Repricing r = pegBreak("wm1-missed-" + broken.substring(0, 4).trim());
+            Game g = r.city();
+            CentralBank cb = g.getCentralBank();
+            r.cause().run();
+            month(g);
+            double window = cb.getAdvancesToBank(), short_ = window - g.getBank().windowCreditLimit();
+            check(broken + ": fixture: the collateral fell under the window, and the month itself is sound",
+                    r.happened().getAsBoolean() && short_ > MoneyAudit.CENT && auditOf(g).isEmpty());
+            String finding;
+            if (broken.startsWith("written")) {
+                double[] books = cb.toSaveArray();
+                books[0] -= short_;
+                cb.restore(books);
+                finding = LongPlaytest.WINDOW_WRITTEN_OFF;
+            } else {
+                boolean putOff = broken.startsWith("put");
+                new BrokenLender(g, 0, () -> {
+                    double back = window - cb.getAdvancesToBank();
+                    lendPast(g, back);
+                    try { if (putOff) deferred.setDouble(cb, back); } catch (IllegalAccessException e) { throw new IllegalStateException(e); }
+                });
+                finding = putOff ? LongPlaytest.WINDOW_CALL_SPARED : LongPlaytest.WINDOW_CALL_MISSED;
+            }
+            month(g);
+            LongPlaytest.WindowWatch.Settle call = LongPlaytest.WindowWatch.of(g).settles.get(0);
+            out.printf("   %s: opened on $%,.6fk under $%,.6fk, closed on $%,.6fk, owed $%,.6fk%n",
+                    broken, call.opened(), call.cap(), call.closed(), call.deferred());
+            check(broken + ": fixture: the settle that should have called it did not bring it down by what it was short of",
+                    call.paid() < short_ - MoneyAudit.CENT);
+            check(broken + ": the month's money is exact and its end is inside the cap: until WM1 the audit let it by",
+                    moneyExact(g) && !auditUntilWm1(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+            check(broken + ": it is a finding", auditOf(g).equals(java.util.Set.of(finding)));
+            g.settleProbeForTest = null;
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         out.println("--- 1. the window lends only against haircutted collateral ---");
         Bank b = new Bank();
@@ -884,6 +1206,9 @@ public final class BankRulesCheck {
         CentralBankCheck.resolutionWindowLaw();
         check("the exact central-bank resolution case enforces Game's raw collateral ceiling", CentralBankCheck.fails == resolutionFails);
         interestCollateralLaw();
+        repricedWindowLaw();
+        lentPastLaw();
+        callMissedLaw();
         coldCallableCollateral();
         coldCallableTreePrefixes();
 

@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**271 harness files, 31,764 labelled assertions.** AllChecks runs 271 of them.
+**271 harness files, 31,773 labelled assertions.** AllChecks runs 271 of them.
 
 ## Which harnesses read which class
 
@@ -132,11 +132,11 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
 | [FoodProcessing](map/FoodProcessing.md) | FoodProcessingCheck, GapOrderCheck |
-| [ForeignAccounts](map/ForeignAccounts.md) | AshbourneCheck, CapitalFlowCheck, CarryTradeCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
+| [ForeignAccounts](map/ForeignAccounts.md) | AshbourneCheck, BankRulesCheck, CapitalFlowCheck, CarryTradeCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [ForeignCouponView](map/ForeignCouponView.md) | FB13Check |
 | [Forestry](map/Forestry.md) | BuildCardCheck, BuildingDataCheck, ForestryCheck, IndustryViewCheck, WoodProductsCheck, ZoningCheck |
 | [Formats](map/Formats.md) | AgricultureCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, LandCheck, MoneySignCheck, MortgageCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
-| [Founding](map/Founding.md) | ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BasketYearCheck, BondCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WellCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Founding](map/Founding.md) | ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WellCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [FoundingName](map/FoundingName.md) | NewGameCheck |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
 | [Freight](map/Freight.md) | BuildCardCheck, DriverlessTruckCheck, EquipmentCheck, FittingCheck, Forms1900Check, FreightViewCheck, GdpCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, LandlordPortCheck, LongPlaytest, MapCheck, OilCheck, PortCheck, RailCheck, RailDepotCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, TradeBandCheck, TruckRouteCheck, WorldDataCheck |
@@ -2089,110 +2089,124 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L718 MoneyAudit closes in every month of every seed at its own tolerance
   - L721 every bank's equity movement is explained by its books, including failures
 
-## BankRulesCheck.java - 85 labelled assertions
+## BankRulesCheck.java - 94 labelled assertions
 
 > The window against collateral and the bank's rules as the player's dials.
 > WHY (CBK3): a capital-only equity desk could be financed without limit at
 > the window. Numbered sections cause collateral, funding and credit limits;
 > the optional evidence run plays a second copy of the supplied autosave.
+> Sections 3f to 3h (WM1): a collateral repriced after the month's last settle
+> is no loan past it, and the next settle proves the call was met or owed.
 
-- **L74 3c. interest owed at a full collateral ceiling, collected only once**
-  - L82 fixture: native collateral is fully lent, with zero reserves and a real foreign remainder
-  - L92 the actual window principal and foreign stock each incur their own bill once
-  - L95 no advance past full collateral, no negative M0 and no invented cash collection
-  - L98 the whole unpaid bill survives as a receivable and the same bank payable
-  - L102 positive unpaid interest is a visible bank liability and the displayed rows foot to the model total
-  - L104 accrued interest and foreign expense reduce equity exactly to the cent
-  - L115 both principal settles conserve the gross pool with foreign flows to the cent
-  - L117 neither later settle bills, forgives or collects the interest again
-  - L124 later cash collects the old bill without another expense or an unsecured advance
-  - L129 collection and accrual remain distinct in the saved last-month flow
-- **L136 3e. opening unpaid window interest bears the past-due rate, charged once**
-  - L146 fixture: full collateral and zero reserves leave the first genuine invoice unpaid
-  - L156 only opening arrears add the real past-due charge, on both books exactly once
-  - L159 the added arrears expense and both visible liability/asset claims close to the cent
-  - L166 neither settle rebills arrears or creates unsecured money to pay them
-  - L175 actual later cash pays the old claim once, without another invoice
-  - L180 paid history earns no further arrears charge at the next opening
-- **L201 3d. old interest encumbers new cash credit; collection is an atomic reclassification**
-  - L216 fixture: recovered collateral cannot cover both the old principal and accrued interest
-  - L220 unpaid interest prevents an additional unsupported cash advance
-  - L222 the late principal settle cannot bypass the same outstanding-interest guard
-  - L226 atomic collection refinances only within raw principal collateral, without increasing total exposure
-  - L239 a sound bank with adequate spare collateral can refinance its whole interest bill
-  - L351 bank rules are written on the current compatible save format
-- **L376 6. the copied month-133 city played forward**
-  - L384 the evidence loaded month 133 on scratch
-  - L396 evidence month advances
-  - L400 evidence window stays within collateral at month
-  - L403 evidence desk stays outside window funding at month
-  - L406 evidence money audit at month
-  - L484 fixture: a selected callable has a future call, above-par value and a real option at
-- **L496 cold callable collateral: independent books, one curve/volatility/tree per read**
-  - L511 fixture: two independent cold books have three increasing partial callable maxima at
-  - L518 cold collateral equals the independently priced ordered sum to the bit at
-  - L520 reference reads volatility per selected callable; optimized reads it once at
-  - L522 only the eligible maximum is fitted, not the longer unheld/foreign horizons at
-  - L525 a second invocation reuses the existing tree but reads fresh volatility once at
-  - L532 a new read sees changed bank holdings with the same ordered price arithmetic at
-  - L541 unheld/foreign/matured callables alone cause no volatility read or tree fit at
-- **L549 a longer fitted tree prices each shorter callable prefix to the bit**
-  - L558 fixture: the three curves include flat, genuinely sloped and ceiling-clipped forwards
-  - L572 fixture: the shorter prefix has a future call with real optionality:
-  - L576 independent short fit and longest-tree prefix agree to the bit:
-- **L585 3b. capital receipts and tighter dials, before the next funding rollover**
-  - L621 preferred: a standing bank really asks for capital
-  - L628 preferred: the real treasury-funded offer is accepted
-  - L629 preferred: the treasury and bank conserve their cash to the cent
-  - L633 resolution: the real button is available on a frozen bank
-  - L639 resolution: a real rescue conserves treasury and bank cash to the cent
-- **L699 1. the window lends only against haircutted collateral**
-  - L707 the published loan and government margins determine lending value
-  - L710 government collateral follows market value instead of its carried face
-  - L714 even a direct advance cannot exceed the collateral
-  - L715 a further advance has no room
-  - L718 a repaid shortfall destroys the whole advance
-  - L721 a zero request does not price collateral it cannot borrow against
-  - L724 a positive request still prices and obeys eligible collateral
-- **L729 2. the equity desk has a stable cash budget**
-  - L733 equity adds no eligible collateral
-  - L738 a settlement reads its collateral capacity once and lends inside it
-  - L741 the capped advance issues exactly its actual principal
-  - L745 the desk's whole unsupported inventory is funded abroad
-  - L747 the window is still inside the collateral after refinancing
-  - L748 capital without stable cash cannot buy shares
-  - L751 core deposits cause a positive but finite desk cash budget
-  - L752 the capital rule also respects that cash budget
-  - L754 one fill spends the budget for every later name
-  - L757 hot money cannot replenish the stable desk budget
-- **L759 3. tighter saved rules constrain their own credit door**
-  - L766 a higher capital minimum supports less credit
-  - L767 raising risk capital does not relax the insured-loan leverage target
-  - L779 a 4% risk minimum preserves the leverage target and top (buffer
-  - L782 a 4% risk minimum cannot grow an insured bank below the leverage floor (buffer
-  - L785 insured credit still carries at least the leverage minimum (buffer
-  - L793 a capital change reprices concentration weight at once, preserving its absolute add-on
-  - L795 concentration does not let a tighter capital rule reduce required equity
-  - L800 a higher leverage floor leaves less exposure room
-  - L804 the countercyclical buffer requires more retained capital
-  - L808 reserves withhold deposits from lending
-  - L819 a higher window spread raises the cost of genuinely window-funded credit
-  - L825 closing the window removes secured credit without changing collateral
-  - L831 a tighter business loan-to-assets rule leaves less credit and exposure
-  - L836 a tighter loan-to-cost cap refuses the insufficient down payment
-  - L840 a tighter debt-to-income rule refuses excess debt against rent
-  - L844 the typed rent-roll path grants a mortgage under the default rules
-  - L847 the typed rent-roll path applies the saved down-payment cap
-  - L851 the typed rent-roll path applies the saved income cap
-  - L857 foreign local-money term funding cannot use a cheap USD short rate
-  - L874 one-read collateral curve keeps each paper's price to the bit at
-  - L885 the exact central-bank resolution case enforces Game's raw collateral ceiling
-- **L890 4. every default is the pre-dial Part 1 rule**
-  - L895 the dial list matches the measured Part 1 rules
-  - L899 the additional mortgage income limit starts off
-- **L902 5. dials and financing survive the real save paths**
-  - L903 new fields round-trip and a save with no fields reads the defaults
-  - L904 unpaid window interest and current/last flows round-trip, reset, scale and default on compatible saves
+- **L76 3c. interest owed at a full collateral ceiling, collected only once**
+  - L84 fixture: native collateral is fully lent, with zero reserves and a real foreign remainder
+  - L94 the actual window principal and foreign stock each incur their own bill once
+  - L97 no advance past full collateral, no negative M0 and no invented cash collection
+  - L100 the whole unpaid bill survives as a receivable and the same bank payable
+  - L104 positive unpaid interest is a visible bank liability and the displayed rows foot to the model total
+  - L106 accrued interest and foreign expense reduce equity exactly to the cent
+  - L117 both principal settles conserve the gross pool with foreign flows to the cent
+  - L119 neither later settle bills, forgives or collects the interest again
+  - L126 later cash collects the old bill without another expense or an unsecured advance
+  - L131 collection and accrual remain distinct in the saved last-month flow
+- **L138 3e. opening unpaid window interest bears the past-due rate, charged once**
+  - L148 fixture: full collateral and zero reserves leave the first genuine invoice unpaid
+  - L158 only opening arrears add the real past-due charge, on both books exactly once
+  - L161 the added arrears expense and both visible liability/asset claims close to the cent
+  - L168 neither settle rebills arrears or creates unsecured money to pay them
+  - L177 actual later cash pays the old claim once, without another invoice
+  - L182 paid history earns no further arrears charge at the next opening
+- **L203 3d. old interest encumbers new cash credit; collection is an atomic reclassification**
+  - L218 fixture: recovered collateral cannot cover both the old principal and accrued interest
+  - L222 unpaid interest prevents an additional unsupported cash advance
+  - L224 the late principal settle cannot bypass the same outstanding-interest guard
+  - L228 atomic collection refinances only within raw principal collateral, without increasing total exposure
+  - L241 a sound bank with adequate spare collateral can refinance its whole interest bill
+  - L353 bank rules are written on the current compatible save format
+- **L378 6. the copied month-133 city played forward**
+  - L386 the evidence loaded month 133 on scratch
+  - L398 evidence month advances
+  - L402 evidence window stays within collateral at month
+  - L405 evidence desk stays outside window funding at month
+  - L408 evidence money audit at month
+  - L486 fixture: a selected callable has a future call, above-par value and a real option at
+- **L498 cold callable collateral: independent books, one curve/volatility/tree per read**
+  - L513 fixture: two independent cold books have three increasing partial callable maxima at
+  - L520 cold collateral equals the independently priced ordered sum to the bit at
+  - L522 reference reads volatility per selected callable; optimized reads it once at
+  - L524 only the eligible maximum is fitted, not the longer unheld/foreign horizons at
+  - L527 a second invocation reuses the existing tree but reads fresh volatility once at
+  - L534 a new read sees changed bank holdings with the same ordered price arithmetic at
+  - L543 unheld/foreign/matured callables alone cause no volatility read or tree fit at
+- **L551 a longer fitted tree prices each shorter callable prefix to the bit**
+  - L560 fixture: the three curves include flat, genuinely sloped and ceiling-clipped forwards
+  - L574 fixture: the shorter prefix has a future call with real optionality:
+  - L578 independent short fit and longest-tree prefix agree to the bit:
+- **L587 3b. capital receipts and tighter dials, before the next funding rollover**
+  - L623 preferred: a standing bank really asks for capital
+  - L630 preferred: the real treasury-funded offer is accepted
+  - L631 preferred: the treasury and bank conserve their cash to the cent
+  - L635 resolution: the real button is available on a frozen bank
+  - L641 resolution: a real rescue conserves treasury and bank cash to the cent
+- **L902 3f. a collateral repriced after the month's last settle: judged at its settle, called at the next**
+- **L946 3g. a window lent past its own settle's cap is still flagged**
+  - L952 fixture: a sound month's window stands at its cap and the audit says nothing
+  - L956 half a cent past its cap is inside the cent
+  - L958 two cents past it is a finding
+  - L961 fixture: the collateral has since come to cover the window, and until WM1 the audit let it by
+  - L963 a window lent past its own settle's cap is a finding though the month's end covers it
+  - L967 fixture: settled back inside it, nothing is said
+  - L970 lent after the settle is lent past its cap too
+  - L975 a real month whose last settle lends $100k past its cap: the money is exact, so only this audit can see it
+  - L976 ...and it is a finding
+- **L980 3h. a shortfall the next settle neither meets nor owes is still flagged**
+- **L1021 1. the window lends only against haircutted collateral**
+  - L1029 the published loan and government margins determine lending value
+  - L1032 government collateral follows market value instead of its carried face
+  - L1036 even a direct advance cannot exceed the collateral
+  - L1037 a further advance has no room
+  - L1040 a repaid shortfall destroys the whole advance
+  - L1043 a zero request does not price collateral it cannot borrow against
+  - L1046 a positive request still prices and obeys eligible collateral
+- **L1051 2. the equity desk has a stable cash budget**
+  - L1055 equity adds no eligible collateral
+  - L1060 a settlement reads its collateral capacity once and lends inside it
+  - L1063 the capped advance issues exactly its actual principal
+  - L1067 the desk's whole unsupported inventory is funded abroad
+  - L1069 the window is still inside the collateral after refinancing
+  - L1070 capital without stable cash cannot buy shares
+  - L1073 core deposits cause a positive but finite desk cash budget
+  - L1074 the capital rule also respects that cash budget
+  - L1076 one fill spends the budget for every later name
+  - L1079 hot money cannot replenish the stable desk budget
+- **L1081 3. tighter saved rules constrain their own credit door**
+  - L1088 a higher capital minimum supports less credit
+  - L1089 raising risk capital does not relax the insured-loan leverage target
+  - L1101 a 4% risk minimum preserves the leverage target and top (buffer
+  - L1104 a 4% risk minimum cannot grow an insured bank below the leverage floor (buffer
+  - L1107 insured credit still carries at least the leverage minimum (buffer
+  - L1115 a capital change reprices concentration weight at once, preserving its absolute add-on
+  - L1117 concentration does not let a tighter capital rule reduce required equity
+  - L1122 a higher leverage floor leaves less exposure room
+  - L1126 the countercyclical buffer requires more retained capital
+  - L1130 reserves withhold deposits from lending
+  - L1141 a higher window spread raises the cost of genuinely window-funded credit
+  - L1147 closing the window removes secured credit without changing collateral
+  - L1153 a tighter business loan-to-assets rule leaves less credit and exposure
+  - L1158 a tighter loan-to-cost cap refuses the insufficient down payment
+  - L1162 a tighter debt-to-income rule refuses excess debt against rent
+  - L1166 the typed rent-roll path grants a mortgage under the default rules
+  - L1169 the typed rent-roll path applies the saved down-payment cap
+  - L1173 the typed rent-roll path applies the saved income cap
+  - L1179 foreign local-money term funding cannot use a cheap USD short rate
+  - L1196 one-read collateral curve keeps each paper's price to the bit at
+  - L1207 the exact central-bank resolution case enforces Game's raw collateral ceiling
+- **L1215 4. every default is the pre-dial Part 1 rule**
+  - L1220 the dial list matches the measured Part 1 rules
+  - L1224 the additional mortgage income limit starts off
+- **L1227 5. dials and financing survive the real save paths**
+  - L1228 new fields round-trip and a save with no fields reads the defaults
+  - L1229 unpaid window interest and current/last flows round-trip, reset, scale and default on compatible saves
 
 ## BasketYearCheck.java - 109 labelled assertions
 
@@ -23824,117 +23838,117 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L1704 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
-- **L3683 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
-- **L3738 AND EVERYTHING THAT IS A PURCHASE.**
-- **L4122 AND THE BEST OF THEM WINS.**
-- **L7111 founding: a few months at a time, by hand**
-- **L7208 then the real rhythm**
-- **L7345 the report**
-- **L7368 ==**
-- **L7465 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
-- **L8772 what the advisor tried, and what happened**
-- **L8778 findings**
-- **L8798 HA1 money audit fixtures**
-- **L9415 1. a city that prospers**
-  - L9437 a founding city conserves money to within 0.01% of what moved
-- **L9456 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
-  - L9488 an industrial city conserves money to within 0.01% of what moved
-  - L9490 ...and it really did carry passengers, so the fare was really charged
-  - L9507 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
-- **L9516 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
-- **L9526 land bought out of the vault: nothing moves the audit cannot see**
-  - L9536 fixture: the vault paid for a parcel and the treasury's cash did not move
-  - L9540 a city that paid for land out of the vault conserves money
-  - L9542 ...and nothing moved a pool after any month's audit
-- **L9545 2. a city under stress**
-  - L9572 a stressed city conserves money to within 0.01% of what moved
-  - L9603 fixture: retail went under whole, and was restructured
-  - L9605 a restructure moves no cash the audit cannot see
-- **L9608 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
-- **L9626 a city paying over the world: the money that arrives is audited**
-  - L9647 fixture: the rate actually brought money in
-  - L9649 ...and the audit saw it cross the border
-  - L9652 a city conserves money with hot money flowing
-  - L9655 ...and nothing moved after the audit struck
-- **L9657 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
-- **L9671 a works making its own power and buying consumables abroad: still nothing leaks**
-  - L9701 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
-  - L9704 ...and bought consumables abroad, inside their imports
-  - L9706 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
-  - L9708 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
-- **L9712 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
-- **L9724 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
-  - L9762 fixture: the yard bought old steel from the households and from a sector
-  - L9764 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
-  - L9766 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L9770 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
-  - L9781 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
-  - L9783 the households' books close in every one of the yard's months (worst residual
-  - L9785 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
-- **L9788 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
-- **L9799 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
-  - L9830 fixture: the refinery bought old copper from the households and from a sector
-  - L9832 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
-  - L9834 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
-  - L9844 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
-  - L9846 the households' books close in every one of the refinery's months (worst residual
-  - L9848 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
-- **L9851 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
-- **L9880 the city's paper on its books: the amortisation is no money, and the audit closes**
-  - L9906 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
-  - L9952 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
-  - L9953 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
-  - L9955 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
-  - L9957 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
-  - L9959 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
-  - L9961 ...and nothing moved a pool after any month's audit struck
-  - L9962 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
-  - L9964 ...and it is the cash coupons the budget calls its cash interest
-- **L9966 12. the services' upkeep is bought of Business Services**
-  - L9987 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
-  - L9990 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
-  - L9992 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
-  - L10003 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
-  - L10015 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
-  - L10017 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
-  - L10020 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
-  - L10023 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
-  - L10028 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-  - L10031 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
-  - L10036 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
-  - L10049 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
-  - L10053 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
-  - L10058 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
-- **L10060 13. the households' books close**
-  - L10069 fixture: the longest city this file plays gave at least 24 months to read
-  - L10071 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
-  - L10080 the books closed WITH their own lines, not for want of them: bills went unfunded and income went unsettled in this run
-- **L10084 14. a cent that vanishes from a household is seen**
-  - L10096 fixture: the city holds savings enough that 1% of them is a hundred cents or more
-  - L10101 the theft took what it was meant to: the savings fell by X, to the cent
-  - L10107 the game's own strike, whose opening figure was read after the theft, closes
-  - L10108 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
-- **L10111 15. a bond's face that no cell holds is named**
-  - L10149 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
-  - L10158 fixture: the bond town has real wires for its billed and closing peaks
-  - L10176 fixture: the bond's record now exceeds the cells' own by D, over a cent
-  - L10177 fixture: ...and the coupon on D is over what the identity can tell from rounding
-  - L10185 the press that paid the coupon on D declares it orphaned:
-  - L10188 ...and the own line fired with that figure
-  - L10189 ...the households' books close
-  - L10192 ...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved
-  - L10220 the bond matured within its term (m
-  - L10222 ...every month on the way closed its households' books
-  - L10223 ...the month it matured the line is at least the principal part of the drift, half of what it was the press before
-  - L10226 ...and the households' books close that month, the principal paid on a face no cell held
-- **L10230 16. what comes off the payslips is in transit a press**
-  - L10250 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
-  - L10272 fixture: the treasury banked all three that press
-  - L10275 ...by the lines the pools' identity reads
-  - L10286 fixture: what comes off the payslips moved by over a cent in at least three presses
-  - L10287 the households' books close in every one of the
-  - L10288 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
+- **L1841 AND NOTHING MOVED AFTER THE AUDIT STRUCK.**
+- **L3820 THE TWO THINGS THAT ARE NOT PURCHASES, done first and for free.**
+- **L3875 AND EVERYTHING THAT IS A PURCHASE.**
+- **L4259 AND THE BEST OF THEM WINS.**
+- **L7251 founding: a few months at a time, by hand**
+- **L7348 then the real rhythm**
+- **L7485 the report**
+- **L7508 ==**
+- **L7605 BUSINESS SERVICES - and the point of printing it is the MECHANISM,**
+- **L8916 what the advisor tried, and what happened**
+- **L8922 findings**
+- **L8942 HA1 money audit fixtures**
+- **L9559 1. a city that prospers**
+  - L9581 a founding city conserves money to within 0.01% of what moved
+- **L9600 AND A BUS, WHICH IS THE WHOLE REASON THIS LINE EXISTS (2026-09-16).**
+  - L9632 an industrial city conserves money to within 0.01% of what moved
+  - L9634 ...and it really did carry passengers, so the fare was really charged
+  - L9651 the bus town's audit closes with the bill paid and the fuel abroad, bought at the pump
+- **L9660 AND LAND PAID FOR OUT OF THE VAULT (0.7.6).**
+- **L9670 land bought out of the vault: nothing moves the audit cannot see**
+  - L9680 fixture: the vault paid for a parcel and the treasury's cash did not move
+  - L9684 a city that paid for land out of the vault conserves money
+  - L9686 ...and nothing moved a pool after any month's audit
+- **L9689 2. a city under stress**
+  - L9716 a stressed city conserves money to within 0.01% of what moved
+  - L9747 fixture: retail went under whole, and was restructured
+  - L9749 a restructure moves no cash the audit cannot see
+- **L9752 AND NOTHING MOVES AFTER THE AUDIT HAS STRUCK.**
+- **L9770 a city paying over the world: the money that arrives is audited**
+  - L9791 fixture: the rate actually brought money in
+  - L9793 ...and the audit saw it cross the border
+  - L9796 a city conserves money with hot money flowing
+  - L9799 ...and nothing moved after the audit struck
+- **L9801 4. AND A WORKS THAT MAKES ITS OWN POWER AND BUYS ITS CONSUMABLES**
+- **L9815 a works making its own power and buying consumables abroad: still nothing leaks**
+  - L9845 fixture: the bakers sold the grid power and the utility paid them the same, each off its own book
+  - L9848 ...and bought consumables abroad, inside their imports
+  - L9850 a city whose works make power and buy consumables conserves money to within 0.01% of what moved
+  - L9852 ...and its audit names both: the power as a pair noted beside the utility's bills, the consumables in Industry's
+- **L9856 OLD STEEL (0.7.123, batch I4; OldMetal): a Scrap Yard buys the**
+- **L9868 a Scrap Yard buying the city's old steel from the households and a sector: still nothing leaks**
+  - L9906 fixture: the yard bought old steel from the households and from a sector
+  - L9908 a city whose Scrap Yard buys its old steel conserves money to within 0.01% of what moved, every month
+  - L9910 ...what the yard bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L9914 ...and its audit names them: \"- sectors OldMetalToHouseholds\" declared, and the three noted beside it
+  - L9925 fixture: the yard held the households' old steel in transit at a press's end, and the amount moved between two presses
+  - L9927 the households' books close in every one of the yard's months (worst residual
+  - L9929 ...and the carrier is what closes them: without the old steel in transit, the month it moved most does not close
+- **L9932 OLD COPPER (0.7.133, batch I8; OldMetal.copper(), the spec's 2.9):**
+- **L9943 a Scrap Copper Refinery buying the city's old copper from the households and a sector: still nothing leaks**
+  - L9974 fixture: the refinery bought old copper from the households and from a sector
+  - L9976 a city whose Scrap Copper Refinery buys its old copper conserves money to within 0.01% of what moved, every month
+  - L9978 ...what it bought is the households' part and the sectors' together, to the cent: the households' declared as it
+  - L9988 fixture: the refinery held the households' old copper in transit at a press's end, and the amount moved between two presses
+  - L9990 the households' books close in every one of the refinery's months (worst residual
+  - L9992 ...and the carrier is what closes them: without the old copper in transit, the month it moved most does not close
+- **L9995 THE CITY'S PAPER ON ITS BOOKS (CD3, spec-city-debt.md section 5;**
+- **L10024 the city's paper on its books: the amortisation is no money, and the audit closes**
+  - L10050 fixture: a bill, an amortizing bond and a ten-year line, each sold under par
+  - L10096 fixture: the ten-year line was reopened over par, as one piece, and raised more than the face it added
+  - L10097 fixture: the books amortised something in most months, a discount wearing off in some pieces and a premium below nothing in another
+  - L10099 fixture: the amortizing bond was bought back between two presses, at a gain or loss against its carrying value
+  - L10101 the buyback's gain reached the month's books as the gain on debt retired, the carrying value less the price: a loss here, the line having been sold dear
+  - L10103 a city whose paper is sold under and over par, reopened and bought back conserves money to within 0.01% of what moved, every month
+  - L10105 ...and nothing moved a pool after any month's audit struck
+  - L10106 the books' interest less the amortisation is the coupons the month paid in cash, holder by holder, every month: the amortisation moved no pool
+  - L10108 ...and it is the cash coupons the budget calls its cash interest
+- **L10110 12. the services' upkeep is bought of Business Services**
+  - L10131 fixture: a played city with a clinic, a school, a police station, a bus network, three bank branches and an office (seats > 0) paid upkeep on every line but ...
+  - L10134 the press the bills are paid, Business Services holds them in transit: its pending upkeepSold is the five upkeeps and the bank's operating cost
+  - L10136 ...and that month's audit closes, with no DOMESTIC care, schools, safety, bank or transit-bill line, each noted as a \"chk\" line instead
+  - L10147 ...and that month's households' books close too, the bank's operating cost in it (a cent, or a part in ten million of what moved)
+  - L10159 the next press, Business Services' statement names the upkeep it sold (Sector.UPKEEP_SOLD in its other revenue), to the cent
+  - L10161 ...and imported the share a sector of its kind imports (BusinessServices.UPKEEP_IMPORTED) of the five services' part of it, as an input line of its own
+  - L10164 ...and the same share of the bank's operating cost on a line of its own (BANK_UPKEEP_SUPPLIES), that the national accounts keep out of their imports
+  - L10167 ...and that month's audit closes too, the imported shares in its \"- Business Services Imports\" line, both lines together at least
+  - L10172 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+  - L10175 saved between the two presses and reloaded, the money in transit survives the save: the city holds the same upkeep sold
+  - L10180 ...and the reloaded city's next audit closes, its statement naming the upkeep that was in transit
+  - L10193 a city whose Business Services has no seats imports all of the upkeep it sold: its two input lines are the whole sum
+  - L10197 ...the bank's line the whole of the bank's operating cost the press before (> 0), the services' line the rest
+  - L10202 ...and that month's households' books close too (a cent, or a part in ten million of what moved)
+- **L10204 13. the households' books close**
+  - L10213 fixture: the longest city this file plays gave at least 24 months to read
+  - L10215 every month's households' identity closes by the pools' own test (a cent, or a part in ten million of what moved)
+  - L10224 the books closed WITH their own lines, not for want of them: bills went unfunded and income went unsettled in this run
+- **L10228 14. a cent that vanishes from a household is seen**
+  - L10240 fixture: the city holds savings enough that 1% of them is a hundred cents or more
+  - L10245 the theft took what it was meant to: the savings fell by X, to the cent
+  - L10251 the game's own strike, whose opening figure was read after the theft, closes
+  - L10252 ...and a strike from the figure read BEFORE the theft shows -X, to the cent
+- **L10255 15. a bond's face that no cell holds is named**
+  - L10293 fixture: the bond town's households hold a corporate bond whose coupon on half its record clears twice the visible line
+  - L10302 fixture: the bond town has real wires for its billed and closing peaks
+  - L10320 fixture: the bond's record now exceeds the cells' own by D, over a cent
+  - L10321 fixture: ...and the coupon on D is over what the identity can tell from rounding
+  - L10329 the press that paid the coupon on D declares it orphaned:
+  - L10332 ...and the own line fired with that figure
+  - L10333 ...the households' books close
+  - L10336 ...and would not without the line: the residual less the orphaned is over a cent and over a part in ten million of what moved
+  - L10364 the bond matured within its term (m
+  - L10366 ...every month on the way closed its households' books
+  - L10367 ...the month it matured the line is at least the principal part of the drift, half of what it was the press before
+  - L10370 ...and the households' books close that month, the principal paid on a face no cell held
+- **L10374 16. what comes off the payslips is in transit a press**
+  - L10394 fixture: with the three promises at zero nothing comes off the payslips but the wage tax
+  - L10416 fixture: the treasury banked all three that press
+  - L10419 ...by the lines the pools' identity reads
+  - L10430 fixture: what comes off the payslips moved by over a cent in at least three presses
+  - L10431 the households' books close in every one of the
+  - L10432 ...and the carrier is what closes them: the month it moved most, the residual without it is over a cent and over a part
 
 ## LuxuryRetailCheck.java - 8 labelled assertions
 
