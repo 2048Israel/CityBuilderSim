@@ -801,6 +801,10 @@ public final class HousingMarketCheck {
     }
     static void holdHousingFixture(Game g){
         takeTheTitlesBack(g);
+        holdLoadedFixture(g);
+    }
+    /** HO1 (4c2): a city loaded from a save keeps the households' homes the save held (they cross it now), so a reloaded twin is held but not made owner-free; its twin is the city that saved it. */
+    static void holdLoadedFixture(Game g){
         for(String sector:Sectors.KEYS)g.getBusinessInvestment().holdSector(sector);
         g.getBusinessInvestment().holdBranches();g.getAutoBuilder().setOn(false,null);
     }
@@ -838,7 +842,7 @@ public final class HousingMarketCheck {
         check("scarce-door fixture saves natively",g.saveGame(10,"RES3 family-door census").ok);
         var modes=g.getSectors().realEstate().housingMarket().leases();
         out.println("   native scarce-door saved contracts full="+modes.stream().mapToDouble(l->l.funding().full()).sum()+" half="+modes.stream().mapToDouble(l->l.funding().half()).sum()+" sponsored="+modes.stream().mapToDouble(l->l.funding().sponsored()).sum());
-        Game back=new Game(g.getGameFiles());back.loadGameSave(10);holdHousingFixture(back);
+        Game back=new Game(g.getGameFiles());back.loadGameSave(10);holdLoadedFixture(back);
         Game running=new Game(GameFiles.scratch("res3-old-door-census"));running.run();
         running.getBuildingManager().addStack(running.getBuildingManager().getTemplateByName("House"),1000,true);
         holdHousingFixture(running);running.toggleNextMonth();
@@ -846,7 +850,7 @@ public final class HousingMarketCheck {
         Files.createDirectories(running.getGameFiles().saveFile(10).getParent());
         Files.copy(g.getGameFiles().saveFile(10),running.getGameFiles().saveFile(10),StandardCopyOption.REPLACE_EXISTING);
         Files.copy(g.getGameFiles().historyFile(10),running.getGameFiles().historyFile(10),StandardCopyOption.REPLACE_EXISTING);
-        running.loadGameSave(10);holdHousingFixture(running);
+        running.loadGameSave(10);holdLoadedFixture(running);
         check("fresh native load rebuilds the scarce family-door floor",back.getFamilies().minimumHomesTolerable()==floor);
         check("running native load replaces the previous city's door census",running.getFamilies().minimumHomesTolerable()==floor);
         double crowding=g.getMigration().crowdingFactor(bm.getTotalHomes(),g.getFamilies());
@@ -1035,7 +1039,7 @@ public final class HousingMarketCheck {
         Path retained=Path.of("target","checks","closed-debt-native");Files.createDirectories(retained);
         Files.copy(g.getGameFiles().saveFile(10),retained.resolve("save10.json"),StandardCopyOption.REPLACE_EXISTING);
         Files.copy(g.getGameFiles().historyFile(10),retained.resolve("history10.json"),StandardCopyOption.REPLACE_EXISTING);
-        Game back=new Game(g.getGameFiles());back.loadGameSave(10);holdHousingFixture(back);
+        Game back=new Game(g.getGameFiles());back.loadGameSave(10);holdLoadedFixture(back);
         var loaded=back.getSectors().realEstate();var backCredit=back.getEconomyManager().getBusinessDebtManager();
         check("native reload preserves the exact held positive stranded share",Double.doubleToLongBits(share)==Double.doubleToLongBits(loaded.strandedDebtShare()));
         check("native reload preserves the exact capacity writer's base",Double.doubleToLongBits(capacity)==Double.doubleToLongBits(loaded.getOwnedHousingCapacity()));

@@ -617,6 +617,8 @@ public class HomeMarketCheck {
         marketMoves();
         equivalence();
         liveMonths();
+        ownersAndTheClearing();
+        saveAndLoadLive();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -3778,5 +3780,238 @@ public class HomeMarketCheck {
                 hb.cellByKey(ownerKey).households() > 0 && hb.cellByKey(ownerKey).shutOut() > 0);
         check("...and the last month's audit was exact (residual " + last.residual + ")",
                 Math.abs(last.residual) <= MoneyAudit.tolerance(Math.abs(last.before) + Math.abs(last.after) + last.inflows + last.outflows));
+    }
+
+    /* ================ 27 and 28: the owners in the renters' clearing, and the city that crosses a save ================ */
+
+    static String richCell;
+    static double cheapestQuote;
+
+    /** The live village at the start of sections 27 and 28: the quotes lifted so Real Estate lists, one rich working cell, and nobody buying yet. */
+    static Game ownerVillage(String label) {
+        Game g = ParkingCheck.city(label);
+        // homes standing at once beyond the households, so a home a tenant leaves stays vacant to be let (a full village re-lets it the same month to the unplaced)
+        ParkingCheck.build(g, "C08", 3, true);
+        ParkingCheck.build(g, "C07", 4, true);
+        g.getCohorts().migrate(450);
+        HomeMarket hm = marketOf(g);
+        hm.setHouseholdBuying(false);
+        for (int w = 0; w < 2; w++) ParkingCheck.play(g, 0);
+        HomeMarket.Snapshot s = hm.snapshot();
+        cheapestQuote = Double.MAX_VALUE;
+        for (HomeMarket.ClassRow r : s.classes) if (r.quote > 0) { cheapestQuote = Math.min(cheapestQuote, r.quote); r.quote *= 1.3; }
+        hm.restore(s);
+        Household buyer = null;
+        for (Household c : g.getHouseholdBalance().cells()) if (c instanceof WorkingHousehold && c.households() > (buyer == null ? 0 : buyer.households())) buyer = c;
+        richCell = buyer.key();
+        g.getHouseholdBalance().receiveCash(richCell, buyer.households() * 6 * cheapestQuote);
+        return g;
+    }
+
+    /** The city saved into its own scratch files (slot 10, never a player's) and loaded into a new game, quietly: a load rebuilds and trades nothing. */
+    static Game reloaded(Game g, String why) {
+        java.io.PrintStream was = System.out;
+        System.setOut(ParkingCheck.QUIET);
+        Game back;
+        boolean saved;
+        try {
+            saved = g.saveGame(10, why).ok;
+            back = new Game(g.getGameFiles());
+            back.loadGameSave(10);
+            ParkingCheck.hold(back);   // the fixture's own premise (business investment and the auto-builder held) is not in a save: the twin that loads is held as the city that saved is
+        } finally { System.setOut(was); }
+        check("the city saves (" + why + ") and loads at the month it was saved in", saved && back.getLoadFailure() == null && back.getMonth() == g.getMonth());
+        return back;
+    }
+
+    /** One month's figures of a cell's rentals and of the city's homes. */
+    record Month(double leased, double rent, double occupied, double owners, double ownersHere, double vacant, double unplaced) { }
+
+    static Month figuresOf(Game g, String cell) {
+        HousingMarket market = g.getSectors().realEstate().housingMarket();
+        double leased = 0, rent = 0, vacant = 0;
+        for (HousingChoice.Lease l : market.leases()) if (l.cell().equals(cell) || l.cell().startsWith(cell + "#")) { leased += l.households(); rent += l.bill(); }
+        HousingInventory inv = invOf(g);
+        for (HousingInventory.Stock st : inv.stock()) vacant += inv.vacant(st.key(), RE_OWNER);
+        Household c = g.getHouseholdBalance().cellByKey(cell);
+        return new Month(leased, rent, market.occupied(), g.getHouseholdBalance().ownerHouseholds(), c.owners() * c.households(), vacant, g.getFamilies().getStillUnplaced());
+    }
+
+    /** The titles' invariants of a month: Real Estate's occupied never past what it owns, the households' homes lived in (to the gap), and nobody in an estate's or a leaver's. Returns the worst breach. */
+    static double titleBreach(Game g, double gap) {
+        HousingInventory inv = invOf(g);
+        double worst = 0;
+        for (HousingInventory.Stock st : inv.stock()) {
+            Key k = st.key();
+            double own = inv.owned(k, RE_OWNER);
+            worst = Math.max(worst, inv.occupied(k, RE_OWNER) - own - 1e-9 * Math.max(1, own));
+            worst = Math.max(worst, Math.abs(inv.owned(k, HH_OWNER) - inv.occupied(k, HH_OWNER)) - gap - 1e-9 * Math.max(1, inv.owned(k, HH_OWNER)));
+            worst = Math.max(worst, inv.occupied(k, HousingInventory.Owner.ESTATE));
+            worst = Math.max(worst, inv.occupied(k, HousingInventory.Owner.OUTBOUND));
+        }
+        return worst;
+    }
+
+    static void ownersAndTheClearing() {
+        section("27. owners and the renters' clearing: a buyer's rent ends, the titles hold, owners are housed, owners park");
+        Game g = ownerVillage("ho1-owners");
+        final String cell = richCell;
+        double gap0 = 0;
+        for (HousingInventory.Stock st : invOf(g).stock()) gap0 = Math.max(gap0, Math.abs(invOf(g).owned(st.key(), HH_OWNER) - invOf(g).occupied(st.key(), HH_OWNER)));
+        // Two twins from one saved state: A keeps renting, B's households buy. What they do differently is the closings.
+        Game a = ParkingCheck.ownerFree(reloaded(g, "twin A"));
+        Game b = reloaded(g, "twin B");
+        Month a0 = figuresOf(a, cell), b0 = figuresOf(b, cell);
+        check("fixture: the twins start the same (leased " + a0.leased + ", rent " + a0.rent + ", " + a0.owners + " owners) and the rich cell rents", sameBits(a0.leased, b0.leased) && sameBits(a0.rent, b0.rent)
+                && sameBits(a0.owners, b0.owners) && a0.leased > 0);
+        ParkingCheck.play(a, 0);
+        ParkingCheck.play(b, 0);
+        Month a1 = figuresOf(a, cell), b1 = figuresOf(b, cell);
+        double bought = b1.owners - a1.owners, boughtHere = b1.ownersHere - a1.ownersHere;
+        System.out.printf("   twin month: A leased %.4f rent %.4g occupied %.4f vacant %.4f; B leased %.4f rent %.4g occupied %.4f vacant %.4f; bought %.4f (%.4f here)%n",
+                a1.leased, a1.rent, a1.occupied, a1.vacant, b1.leased, b1.rent, b1.occupied, b1.vacant, bought, boughtHere);
+        check("fixture: the rich cell's households bought homes (" + boughtHere + " of " + bought + " in the city) that the other twin did not", boughtHere > 0 && bought >= boughtHere);
+        HousingMarket marketB = b.getSectors().realEstate().housingMarket();
+        boolean capped = true;
+        for (HousingChoice.Demand d : marketB.demands()) {
+            double leased = 0;
+            for (HousingChoice.Lease l : marketB.leases()) if (l.cell().equals(d.key())) leased += l.households();
+            capped &= leased <= d.count() + 1e-9 * Math.max(1, d.count());
+        }
+        check("after the clearing no cell's leases exceed its renting households (the demand count, owners out), in any cell", capped);
+        check("a buyer's rent ends with the month it bought: the rich cell's leased households fall by what it bought (A " + a1.leased + ", B " + b1.leased + ", bought " + boughtHere + ")",
+                a1.leased - b1.leased >= 0.5 * boughtHere);
+        check("...and next month's rent bills fall by the buyers' rent (A " + a1.rent + ", B " + b1.rent + ")",
+                a1.rent - b1.rent >= 0.5 * boughtHere * (a1.rent / a1.leased));
+        check("...and Real Estate's homes leased fall by what the households bought and left (A " + a1.occupied + ", B " + b1.occupied + ", bought " + bought + ")",
+                a1.occupied - b1.occupied >= 0.5 * bought);
+        // A tenant who buys a vacant home of another class uses up one vacancy and frees the rental it left: the vacant homes of Real Estate are what they were, to the share of the buyers the clearing re-let. Without the leases shrinking they would fall by what was bought.
+        boolean vacantOk = true;
+        for (HousingInventory.Stock st : invOf(b).stock()) vacantOk &= invOf(b).vacant(st.key(), RE_OWNER) >= -1e-9 && invOf(b).occupied(st.key(), RE_OWNER) <= invOf(b).owned(st.key(), RE_OWNER) + 1e-9;
+        check("the homes the tenants left stand vacant and lettable again: Real Estate's vacant doors after the buyers are what they were without them (A " + a1.vacant + ", B " + b1.vacant + ", bought " + bought + "), in every class a vacancy and no overbooking",
+                vacantOk && Math.abs(b1.vacant - a1.vacant) <= 0.05 * bought + 1e-6 && b1.vacant > 0);
+        // housed
+        check("owners count as housed: nobody is unhoused for owning (still unplaced A " + a1.unplaced + ", B " + b1.unplaced + ")", b1.unplaced <= a1.unplaced + 0.1 * bought + 1e-6);
+        FamilyModel.Room wide = new FamilyModel.Room(0, 0, 0, 1e9, 1e9, .5, 2);
+        double doorsA = a.getSectors().realEstate().housingMarket().roomLeft(a, wide).withADoor, doorsB = marketB.roomLeft(b, wide).withADoor;
+        check("the migration gate counts the owners' own doors: the doors the households have of their own are the same in both twins (A " + doorsA + ", B " + doorsB + ")",
+                Math.abs(doorsA - doorsB) <= 0.1 * Math.max(1, bought));
+
+        // the owners park: the fixture CAUSES the condition, owners of a home with no bay of its own beside a pool with bays to let (their cars have nowhere but the pool)
+        Parking par = b.getSectors().realEstate().parking();
+        HousingInventory.Stock noBay = null;
+        for (HousingInventory.Stock s : invOf(b).stock())
+            if (noBay == null && s.structures() > 0 && invOf(b).vacant(s.key(), RE_OWNER) >= 1 && s.dwelling().privateParking() + s.dwelling().includedParking() == 0
+                    && par.pool(s.key().recipe()) != null && par.pool(s.key().recipe()).lettable() > 0) noBay = s;
+        check("fixture: a class with no bay of its own whose pool has bays to let, and a vacant home of it", noBay != null);
+        double price = classCapital(b, noBay.key());
+        giveTitles(b, noBay.key(), 1);
+        b.getHouseholdBalance().addHomes(cell, new HomeKey(noBay.key().recipe(), noBay.key().dwelling(), false), totalPosition(1, price, 0, .05, 0, 0, 0, 0), 0);
+        ParkingCheck.motorise(b, 1.5);
+        ParkingCheck.play(b, 0);
+        par = b.getSectors().realEstate().parking();
+        double rowHomes = 0, ownerBays = 0, ownerCars = 0;
+        boolean carsOk = true, namedOk = true;
+        for (Parking.Need n : par.lastNeeds()) {
+            if (!n.cell().endsWith(Parking.OWNED)) continue;
+            Household c = b.getHouseholdBalance().cellByKey(Parking.owner(n.cell()));
+            namedOk &= c != null;
+            rowHomes += n.households();
+            ownerBays += n.bays();
+            ownerCars += n.cars();
+            carsOk &= c != null && near(n.cars(), n.privateUsed() + n.includedUsed() + n.bays()) && near(n.cars(), n.households() * Math.min(1, c.cars()));
+        }
+        check("owners are demand rows of the bays, one household to a home: their rows hold every home owned (" + rowHomes + " of " + positionHomes(b, null) + ") with their own cars (" + ownerCars + ")",
+                namedOk && rowHomes > 0 && near(rowHomes, positionHomes(b, null)) && ownerCars > 0);
+        check("...each row's cars are the home's own private and included bays used and the rest asked of the pool", carsOk);
+        double ownerBill = 0, ownerLeased = 0;
+        boolean billed = true;
+        for (Parking.Lease l : par.leases()) {
+            if (!l.cell().endsWith(Parking.OWNED)) continue;
+            ownerBill += l.bill();
+            ownerLeased += l.bays();
+            billed &= l.bill() > 0 && par.billFor(Parking.owner(l.cell()), 1) >= l.bill() - 1e-9;
+        }
+        System.out.printf("   owners' parking: %.4f homes in rows, %.4f cars, %.4f bays asked, %.4f let, billed %.4g%n", rowHomes, ownerCars, ownerBays, ownerLeased, ownerBill);
+        check("an owner cohort's bays are let at the ask and billed like a renter's, in its cell's bill (billFor): " + ownerLeased + " bays let for " + ownerBill + " (" + par.leases().size() + " leases)",
+                ownerLeased > 0 && ownerBill > 0 && billed);
+
+        // twelve months of the live owners
+        boolean titles = true, bills = true;
+        double worst = 0;
+        for (int m = 1; m <= 12; m++) {
+            ParkingCheck.play(b, 0);
+            audited(b, "owners, month " + b.getMonth());
+            double breach = titleBreach(b, gap0 + 1e-3);
+            worst = Math.max(worst, breach);
+            titles &= breach <= 1e-6;
+            HouseholdBalance hb = b.getHouseholdBalance();
+            bills &= near(hb.homeBillsBilled(), hb.homeBillsPaid() + hb.homeBillsUnpaid());
+        }
+        check("every month over twelve: Real Estate's occupied homes within what it owns, the households' homes lived in, none in an estate's or a leaver's (worst breach " + worst + ")", titles);
+        check("...and the owners' bills were paid or unpaid, nothing else", bills);
+        check("...and the city holds owners at the end (" + b.getHouseholdBalance().ownerHouseholds() + " households)", b.getHouseholdBalance().ownerHouseholds() > 0);
+    }
+
+    static String jsonOf(Object o) { return GSON.toJson(o); }
+
+    static void saveAndLoadLive() {
+        section("28. save and load, live: the same city reloaded plays the next month identically");
+        Game g = ownerVillage("ho1-live-save");
+        marketOf(g).setHouseholdBuying(true);
+        for (int m = 0; m < 10; m++) ParkingCheck.play(g, 0);
+        HomeMarket hm = marketOf(g);
+        // the fixture CAUSES a seller cohort and a common account to save: an estate's home of a common recipe
+        HousingInventory.Stock common = pickClass(g, true, 1, -1);
+        check("fixture: a common class has a vacant home to make an estate's", common != null);
+        double price = classCapital(g, common.key());
+        giveTitles(g, common.key(), 1);
+        hm.takeIn(g, List.of(new HomeFlow(richCell, new HomeKey(common.key().recipe(), common.key().dwelling(), false), totalPosition(1, price, .5 * price, .05, .5 * price, 0, .2 * price, .1 * price))), HomeMarket.Kind.ESTATE);
+        check("fixture: the city has households owning homes and common accounts to save ("+ g.getHouseholdBalance().ownerHouseholds() + " owners, " + hm.cohorts().size() + " cohorts, "
+                + hm.accounts().size() + " accounts)", g.getHouseholdBalance().ownerHouseholds() > 0 && !hm.accounts().isEmpty());
+        check("the month's captures are consumed: nothing waits in the estate or the outbound capture at the press, so a save cannot fall between",
+                g.getHouseholdBalance().takeHomesToEstate().isEmpty() && g.getHouseholdBalance().takeHomesOutbound().isEmpty());
+        Game back = reloaded(g, "live owners");
+        HomeMarket bm = marketOf(back);
+        check("the market's snapshot reloads exactly: classes (quotes, last trades, staleness, listings, struck charges), cohorts, accounts, the month's flows",
+                jsonOf(hm.snapshot()).equals(jsonOf(bm.snapshot())) && !hm.snapshot().classes.isEmpty());
+        check("...and the cells' positions per household, exactly", jsonOf(g.getHouseholdBalance().homePositionsForSave()).equals(jsonOf(back.getHouseholdBalance().homePositionsForSave()))
+                && !g.getHouseholdBalance().homePositionsForSave().isEmpty());
+        check("...and the titles", jsonOf(invOf(g).forSave()).equals(jsonOf(invOf(back).forSave())));
+        check("...and the bank's home book", sameBits(g.getBank().getHomeMortgageBook(), back.getBank().getHomeMortgageBook()));
+        check("...and the rest of the housing: the leases and the bays", jsonOf(g.getSectors().realEstate().housingMarket().forSave()).equals(jsonOf(back.getSectors().realEstate().housingMarket().forSave()))
+                && jsonOf(g.getSectors().realEstate().parking().forSave()).equals(jsonOf(back.getSectors().realEstate().parking().forSave())));
+        ParkingCheck.play(g, 0);
+        ParkingCheck.play(back, 0);
+        audited(g, "the live city, next month");
+        audited(back, "the reloaded city, next month");
+        HouseholdBalance ha = g.getHouseholdBalance(), hb = back.getHouseholdBalance();
+        check("the next month the market stands the same in every figure: its quotes, listings and charges", identical(hm.snapshot().classes, bm.snapshot().classes));
+        check("...its seller cohorts, accounts and the month's flows", identical(hm.snapshot().cohorts, bm.snapshot().cohorts) && identical(hm.snapshot().accounts, bm.snapshot().accounts)
+                && identical(hm.snapshot().flows, bm.snapshot().flows));
+        check("...the positions", identical(ha.homePositionsForSave(), hb.homePositionsForSave()));
+        check("...the titles", identical(invOf(g).forSave(), invOf(back).forSave()));
+        boolean billsSame = sameBits(ha.homeBillsBilled(), hb.homeBillsBilled()) && sameBits(ha.homeBillsPaid(), hb.homeBillsPaid()) && sameBits(ha.homeBillsUnpaid(), hb.homeBillsUnpaid());
+        for (Household c : ha.cells()) billsSame &= sameBits(ha.ownerBillOf(c.key()), hb.ownerBillOf(c.key()));
+        check("...the owners' bills of the month, cell by cell, the paid and the unpaid (billed " + ha.homeBillsBilled() + ")", billsSame && ha.homeBillsBilled() > 0);
+        check("...the first allocation of the bays", identical(g.getSectors().realEstate().parking().forSave(), back.getSectors().realEstate().parking().forSave()));
+        check("...the housing market's leases", identical(g.getSectors().realEstate().housingMarket().forSave(), back.getSectors().realEstate().housingMarket().forSave()));
+        check("...and the bank's home flows", sameBits(g.getBank().getHomeLent(), back.getBank().getHomeLent()) && sameBits(g.getBank().getHomeRepaid(), back.getBank().getHomeRepaid())
+                && sameBits(g.getBank().getHomeInterest(), back.getBank().getHomeInterest()) && sameBits(g.getBank().getHomeWrittenOff(), back.getBank().getHomeWrittenOff()));
+        ParkingCheck.play(g, 0);
+        ParkingCheck.play(back, 0);
+        check("...and the month after that, the next owner bill included", sameBits(ha.homeBillsBilled(), hb.homeBillsBilled()) && identical(hm.snapshot(), bm.snapshot())
+                && identical(ha.homePositionsForSave(), hb.homePositionsForSave()));
+    }
+
+    /** Two saved forms the same to the bit; where they differ, the first place is printed (what a load did not carry). */
+    static boolean identical(Object live, Object loaded) {
+        String a = jsonOf(live), b = jsonOf(loaded);
+        if (a.equals(b)) return true;
+        int i = 0, n = Math.min(a.length(), b.length());
+        while (i < n && a.charAt(i) == b.charAt(i)) i++;
+        System.out.println("      first difference at " + i + ": saved city ..." + a.substring(Math.max(0, i - 90), Math.min(a.length(), i + 50))
+                + "  | loaded city ..." + b.substring(Math.max(0, i - 90), Math.min(b.length(), i + 50)));
+        return false;
     }
 }

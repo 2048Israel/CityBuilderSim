@@ -181,6 +181,8 @@ public final class HousingMarket {
         if(!active())return null;
         var inventory=game.getBuildingManager().getHousingInventory();double family=0,compact=0,homes=0,children=0,adults=0;
         Map<String,Boolean> familyCells=new HashMap<>();for(var d:demand)familyCells.put(d.key(),d.children()>0);
+        // HO1: the households that own their home live in it, a door of their own that is no slot and none of Real Estate's stock: housed, in their own class, where the cap below counts doors.
+        double housedOwners=0;for(var stock:inventory.stock())housedOwners+=inventory.occupied(stock.key(),HousingInventory.Owner.HOUSEHOLD);
         for(var stock:inventory.stock()){
             var c=classes.get(stock.key());if(c==null||!c.available)continue;
             double owned=inventory.owned(c.key(),HousingInventory.Owner.REAL_ESTATE);homes+=owned;
@@ -212,7 +214,7 @@ public final class HousingMarket {
         double seeking=demand.stream().mapToDouble(HousingChoice.Demand::count).sum();
         // The approach ramp measures physical crowding; affordability already has its own migration pull.
         // Counting only paid leases here would freeze an empty founding city's workers out of its vacant homes.
-        return new FamilyModel.Room(family,compact,0,seeking,Math.min(homes,legacy.withADoor),arrivalProjection?(arrivalsNeedFamily?1:0):incoming>0?parents/incoming:legacy.withDependants,
+        return new FamilyModel.Room(family,compact,0,seeking,Math.min(homes+housedOwners,legacy.withADoor),arrivalProjection?(arrivalsNeedFamily?1:0):incoming>0?parents/incoming:legacy.withDependants,
                 arrivalProjection?1:incoming>0?heads/incoming:legacy.peoplePerHousehold);
     }
     public double price(HousingInventory.Key key) { ClassState c=classes.get(key);return c==null?0:c.ask; }

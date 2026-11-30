@@ -473,8 +473,11 @@ public final class Parking {
     public static List<Lease> carry(List<Lease> leases, HouseholdBalance.HousingRoute route) {
         List<Lease> out = new ArrayList<>();
         for (Lease l : leases) {
-            var to = route.moved().get(l.cell());
-            double b = route.before().getOrDefault(l.cell(), 0.0);
+            // HO1: an owner cohort's row travels with its cell's households as a lease does, keeping its suffix.
+            String suffix = l.cell().endsWith(OWNED) ? OWNED : "";
+            String base = suffix.isEmpty() ? l.cell() : l.cell().substring(0, l.cell().length() - OWNED.length());
+            var to = route.moved().get(base);
+            double b = route.before().getOrDefault(base, 0.0);
             if (to == null || !(b > 0)) { out.add(l); continue; }
             double sent = 0;
             for (var e : to.entrySet()) {
@@ -482,7 +485,7 @@ public final class Parking {
                 if (!(f > 0)) continue;
                 sent += f;
                 Lease q = l.scale(f);
-                out.add(new Lease(e.getKey(), q.home(), q.optional(), q.extra(), q.bill()));
+                out.add(new Lease(e.getKey() + suffix, q.home(), q.optional(), q.extra(), q.bill()));
             }
             if (sent < 1) out.add(l.scale(1 - sent));
         }
@@ -797,6 +800,20 @@ public final class Parking {
      * key names per unit of five, else its owner cell's per household.
      */
     public void month(Game game, HouseholdBalance.HousingRoute route) {
+        month(game, route, Map.of());
+    }
+
+    /** The suffix of a cell's OWNER cohort in the leases: the households that live in the homes they own, whose cars lease bays as renters' do (HO1). */
+    public static final String OWNED = "#own";
+
+    /**
+     * ...with every household cell's housing budget (HouseholdBalance.strikeHousingBudgets(), per household before any housing cost), so that
+     * a cell whose households all own, which brings no renting demand, has a budget for its owners' rows. HO1: each owner cohort (a cell's
+     * households that own homes of one class, one household to a home) is a row of its own, "cell#own", with no rent: its cars use the
+     * home's private and included bays (door()) and lease the rest from the pool at the ask like a renter's, and its slack is the budget less
+     * what its home costs its owner a month (HouseholdBalance.ownerCohorts()). Owners hold the home's rights; they lease no door.
+     */
+    public void month(Game game, HouseholdBalance.HousingRoute route, Map<String, Double> housingBudgets) {
         var bm = game.getBuildingManager();
         var em = game.getEconomyManager();
         var market = game.getSectors().realEstate().housingMarket();
@@ -837,6 +854,19 @@ public final class Parking {
             needs.add(needOf(l.cell(), l.home(), d, l.count(), households, perDoor, p, slack));
             added.add(new double[] {households, p, m, d.privateParking() + d.includedParking(), riding / households});
             carsOn.merge(owner, households * p, Double::sum);
+        }
+        // HO1: the owners' rows, no rent and the home's own bays first, the budget what is left after the owner's bills.
+        for (HouseholdBalance.OwnerCohort o : balance.ownerCohorts()) {
+            HousingRecipe.Dwelling d = dwellings.get(o.home());
+            if (d == null) continue;
+            Household h = balance.cellByKey(o.cell());
+            double p = h == null ? 0 : clamp01(h.cars());
+            Double budget = housingBudgets.get(o.cell());
+            if (budget == null) budget = budgets.get(o.cell());
+            double slack = budget == null ? Double.NaN : budget - o.billPerHome();
+            needs.add(needOf(o.cell() + OWNED, o.home(), d, o.homes(), o.homes(), 2.0, p, slack));
+            added.add(new double[] {o.homes(), p, 1, d.privateParking() + d.includedParking(), 0});
+            carsOn.merge(o.cell(), o.homes() * p, Double::sum);
         }
         allocate(stock, capitals, carryPer, needs, carry(leases, route), game.getMonth());
         lastNeeds = List.copyOf(needs);

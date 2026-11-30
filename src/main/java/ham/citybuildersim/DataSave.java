@@ -106,6 +106,17 @@ public class DataSave implements Cloneable {
     private Parking.State parking;
     public void setParking(Parking.State state) { parking = state; }
     public Parking.State getParking() { return parking; }
+    /**
+     * HO1: the home market (the classes' quotes and charges, the seller cohorts, the common accounts and the month's flows) and the homes the
+     * households own, per household of each cell (HouseholdBalance.homePositionsForSave()). A save without the keys is a city nobody owns a
+     * home in and Real Estate holds every home: null resets the market, and the positions load as none.
+     */
+    private HomeMarket.Snapshot homeMarket;
+    public void setHomeMarket(HomeMarket.Snapshot state) { homeMarket = state; }
+    public HomeMarket.Snapshot getHomeMarket() { return homeMarket; }
+    private java.util.List<HouseholdBalance.HomeRow> homePositions;
+    public void setHomePositions(java.util.List<HouseholdBalance.HomeRow> rows) { homePositions = rows; }
+    public java.util.List<HouseholdBalance.HomeRow> getHomePositions() { return homePositions; }
     private Motoring.UsedTrade usedCarTrade;
     public void setUsedCarTrade(Motoring.UsedTrade state) { usedCarTrade = state; }
     public Motoring.UsedTrade getUsedCarTrade() { return usedCarTrade; }

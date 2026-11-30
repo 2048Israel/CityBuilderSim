@@ -7185,6 +7185,38 @@ public class HouseholdBalance {
     /** What a cell's owners were billed this month per household of the cell (0 for a cell with none, or one skipped by the settlement). */
     public double ownerBillOf(String cell) { return ownerBill.getOrDefault(cell, 0.0); }
 
+    /** One cell's owner households of one class (insured or not): the homes they hold, one household living in each, and what each home costs its owner a month at the positions NOW (the mortgage, the tax, the fee and the costs, and a cure of what is owed). */
+    public record OwnerCohort(String cell, HousingInventory.Key home, double homes, double billPerHome) { }
+
+    /**
+     * The owner cohorts, cell by cell and class by class (HO1): what Parking asks of the households that live in the homes they own, the
+     * cars of whom lease the pool's bays past the home's own like a renter's. The bill is struck from the positions as they stand (a buyer
+     * of this month included), at the charges the settlement was billed with. A cell with no owner has none.
+     */
+    public java.util.List<OwnerCohort> ownerCohorts() {
+        java.util.Map<String, double[]> sums = new java.util.LinkedHashMap<>();
+        java.util.Map<String, Object[]> names = new java.util.HashMap<>();
+        for (Household c : cells) {
+            if (!(c.households > 0)) continue;
+            for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
+                Household.HomePosition p = e.getValue();
+                double homes = p.homes * c.households;
+                if (!(homes > 0)) continue;
+                String id = c.key() + "|" + e.getKey().recipe() + "|" + e.getKey().dwelling();
+                double[] s = sums.computeIfAbsent(id, k -> new double[2]);
+                names.putIfAbsent(id, new Object[] { c.key(), new HousingInventory.Key(e.getKey().recipe(), e.getKey().dwelling()) });
+                s[0] += homes;
+                s[1] += new OwnerLine(e.getKey(), p, homeCharges.apply(e.getKey())).total() * c.households;
+            }
+        }
+        java.util.List<OwnerCohort> out = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<String, double[]> e : sums.entrySet()) {
+            Object[] n = names.get(e.getKey());
+            out.add(new OwnerCohort((String) n[0], (HousingInventory.Key) n[1], e.getValue()[0], e.getValue()[1] / e.getValue()[0]));
+        }
+        return out;
+    }
+
     /** The share of one cell's households that own their home, per household of the cell. */
     public double owners(String cell) { return homeCell(cell).owners(); }
 

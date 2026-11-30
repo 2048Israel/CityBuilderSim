@@ -17414,7 +17414,10 @@ public class Game {
         getSectors().realEstate().setRentWeight(families.studioRentWeight(),families.familyRentWeight());
         getSectors().realEstate().setOccupiedHomes(market.occupied());
         // RES4: the bays follow the homes, struck once on this clearing's leases and the cars the month's buyers left.
-        getSectors().realEstate().parking().month(this,householdBalance.housingRoute());
+        // HO1: ...and the owners' rows, which need the budget of a cell that brought no renting demand (all its households own).
+        java.util.Map<String,Double> housingBudgets=new java.util.HashMap<>();
+        for(var e:resources.entrySet())housingBudgets.put(e.getKey(),e.getValue().budget());
+        getSectors().realEstate().parking().month(this,householdBalance.housingRoute(),housingBudgets);
     }
 
     /**
@@ -18548,6 +18551,9 @@ public class Game {
         dataSave.setHousingMarket(getSectors().realEstate().housingMarket().forSave());
         // RES4: the parking pools, their leases and the common accounts, beside the housing market they follow.
         dataSave.setParking(getSectors().realEstate().parking().forSave());
+        // HO1: the home market and the homes the households own (the titles are in the housing inventory above); a save from before has neither.
+        dataSave.setHomeMarket(getSectors().realEstate().homeMarket().snapshot());
+        dataSave.setHomePositions(householdBalance.homePositionsForSave());
         dataSave.setUsedCarTrade(motoring.usedTradeForSave());
         dataSave.setNewCarTrade(motoring.newTradeForSave());
         dataSave.setPetrolPrices(motoring.petrolPricesForSave());
@@ -22549,6 +22555,9 @@ public class Game {
             householdBalance.restore(loaded.getHouseholdBalance());
             householdBalance.restoreCells(loaded.getHouseholdCellKeys(),
                     loaded.getHouseholdCells(), loaded.getEquityKeys());
+            // HO1: the homes the households own, per household of each cell (their titles come back with the housing inventory below); a save
+            // from before has none. Nothing trades on a load: the positions and the market stand as the save left them.
+            householdBalance.restoreHomePositions(loaded.getHomePositions());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(loaded.getHouseholdInvestmentTaxes());
@@ -22983,6 +22992,8 @@ public class Game {
             getSectors().realEstate().housingMarket().restore(loaded.getHousingMarket(),buildingManager);
             // RES4: the bays beside the homes; a save without the key has no leases and no bills.
             getSectors().realEstate().parking().restore(loaded.getParking());
+            // HO1: the home market beside them, as it stood (a save without the key: a market that has sold no home).
+            getSectors().realEstate().homeMarket().restore(loaded.getHomeMarket());
             // ...and the fittings on site, with them (R1b): a save with none has none.
             fittings.restore(loaded.getFittings());
             // ...and the city's research (R3): its grants, the posts the month struck, the work piled and the finds, with the bill that month paid.
@@ -23487,6 +23498,7 @@ public class Game {
             getSectors().realEstate().housingMarket().restore(restoredFlows.getHousingMarket(),buildingManager);
             // RES4: restored from the same save the housing market is.
             getSectors().realEstate().parking().restore(restoredFlows.getParking());
+            getSectors().realEstate().homeMarket().restore(restoredFlows.getHomeMarket());
             motoring.restoreUsedTrade(restoredFlows.getUsedCarTrade());
             motoring.restoreNewTrade(restoredFlows.getNewCarTrade());
             motoring.restorePetrolPrices(restoredFlows.getPetrolPrices());
@@ -23811,6 +23823,8 @@ public class Game {
             householdBalance.restore(restoredFlows.getHouseholdBalance(), families);
             householdBalance.restoreCells(restoredFlows.getHouseholdCellKeys(),
                     restoredFlows.getHouseholdCells(), restoredFlows.getEquityKeys());
+            // HO1: the homes the households own, put back over the rebuild's census (which folds and moves cells and their positions with them).
+            householdBalance.restoreHomePositions(restoredFlows.getHomePositions());
             householdBalance.restoreOwnerLine(restoredFlows.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(restoredFlows.getHouseholdInvestmentTaxes());
             householdBalance.restoreSecuredTaxes(restoredFlows.getSecuredHouseholdTaxes());

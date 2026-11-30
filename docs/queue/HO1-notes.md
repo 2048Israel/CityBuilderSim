@@ -275,3 +275,13 @@ has more than one home per structure ★; else freehold.
   listings of one class and price are one offer; behind ramps (ARREARS_MONTHS 3). Measured live: 10,383
   requests, at most 175 regions and 10 offers per group. HomeMarket.startsBuying (static, test fixtures only:
   ParkingCheck's, HousingCheck's landlords fixture) keeps a fixture owner-free; live default true.
+- 4c2 (clearing, housed, parking, save) done: the renters' clearing needs no lease-shrinking code
+  (HousingChoice.retainAndClear already scales a cell's leases to its demand count); HousingMarket.roomLeft
+  counts the households' occupied titles (the migration gate, else owners' doors would not count as room);
+  FamilyModel untouched (the renters-only demand count already leaves owners housed: where OX2 meets HO1 is
+  acceptTypedHousing/roomLeft's readers only); an owner cohort is a Parking row "cell#own" with no rent;
+  DataSave homeMarket + homePositions (owner month figures recomputed, not saved; captures cannot span a save:
+  both in startOfMonthUpdate, asserted); no format bump: an old save without the keys loads as a city nobody
+  owns a home in (tested by stripping the keys).
+- To measure before the review: the monthly overhead with live buyers (HousingDoorCheck and a full SaveFileCheck
+  hit the 1740 s timeout on the laptop under load; their baselines are not known yet).
