@@ -1040,7 +1040,8 @@ adds its line here, not in `CLAUDE.md`.
                                    fonts' OFL notice read from the jar, as the exe ships them, and cut into paragraphs for the
                                    screen (UserInterface.showCreditsMenu(), from the title screen and the Esc menu); no JavaFX
                                    (CR1-L: Gson and OpenJFX; CR1-J: the Java runtime's runtime/legal read from the image it runs on,
-                                   Microsoft's Visual C++ runtime terms, and source/README.txt for the two source archives beside the exe)
+                                   Microsoft's Visual C++ runtime terms, and source/README.txt for the two source archives beside the exe; CRL1: Lucide's
+                                   licence, the icons')
         CreditsCheck.java          the page held to the files: every ATTRIBUTION copy in Build EXE.bat is a section whose text is
                                    the file exactly, the fonts' notice over OFL.txt in full, a missing file named beside the exe,
                                    the paragraphs losing no line, and both files saying "Credits page"
@@ -1085,7 +1086,7 @@ adds its line here, not in `CLAUDE.md`.
                                    and on a played town; the default run's defence never reaches the bound
         AllChecks.java             the runner; its HARNESSES list is the registry - a harness not in it does not run;
                                    since TM1 it hands -Dcbs.timing to each harness and --timing runs the timing ones;
-                                   since SP1 three at a time (PARALLEL), each JVM under -Xmx HEAP_MB
+                                   since SP1 three at a time (PARALLEL), each JVM under -Xmx HEAP_MB, ended at once when it runs out (KTO1)
         Timing.java                the one helper every timing assertion goes through (TM1, 2026-10-18): under
                                    -Dcbs.timing=soft a figure over its budget says SOFT and is not counted, so
                                    two batches' suites check side by side; TimingCheck holds it
@@ -1139,7 +1140,7 @@ adds its line here, not in `CLAUDE.md`.
                                          tools/world/measures.py and read by WorldMeasures; and land-2024.json,
                                          each nation's land a hectare (WN5), made by tools.LandTable from
                                          tools/world/land.tsv and read by LandFactors
-    tools/credits/                       the libraries' notices the jar carries under credits/ (CR1-L), Microsoft's VC++ and SDK terms
+    tools/credits/                       the libraries' notices the jar carries under credits/ (CR1-L), Lucide's licence (CRL1), Microsoft's VC++ and SDK terms
                                          and our notice (CR1-J), sources.properties their provenance, source-archives.properties
                                          the OpenJFX, Temurin and temurin-build archives pinned by version and SHA-256 (CR1-J)
     tools/earth/                         E0's pipeline that bakes earth-1.bin (Python, outside the game; the file
@@ -1225,3 +1226,8 @@ same model through Kept and Ladder on Policy and the central bank page.
 `BankRulesCheck.java` causes collateral and stable-funding limits, tighter
 credit controls, missing-key defaults and actual save/load round trips; its
 optional evidence mode plays only a fresh copy of the supplied autosave.
+Its sections 3f to 3h (WM1) reprice the window's collateral after its last settle
+by a peg's break, the dollar debt's revaluation and a rate rise, and show the
+playtest's audit judging the window under the settle that struck it and the
+margin call at the settle that makes it (`LongPlaytest.WindowWatch`, read through
+`CentralBank.windowProbeForTest`), and flagging one lent past it or never made.

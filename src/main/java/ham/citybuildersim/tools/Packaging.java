@@ -129,6 +129,7 @@ public final class Packaging {
     /** The classpath texts the folder beside the exe carries, as legal/ followed by their path under credits/. */
     public static List<String> legalFiles() {
         List<String> out = new ArrayList<>();
+        out.add(Credits.LUCIDE);
         out.add(Credits.GSON);
         out.addAll(Credits.OPENJFX_FILES);
         out.addAll(Credits.MICROSOFT_FILES);
