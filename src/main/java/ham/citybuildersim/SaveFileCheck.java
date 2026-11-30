@@ -4141,8 +4141,9 @@ public class SaveFileCheck {
 
     /**
      * Every field of two games side by side (REV-HBS1): objects of the game's own classes field by field, collections and maps by their parts, the
-     * numbers to the bit. A field that differs is told by its path, the list positions and map keys left out of it. The named ones are left out,
-     * each with its reason: what the first month strikes before anything reads it, or a cache. A game that has played another city has no names of its
+     * numbers to the bit, and an object held in two places is one object in both games: a manager still holding the last city's bank is off here
+     * before it says a figure (NGR1). A field that differs is told by its path, the list positions and map keys left out of it. The named ones are
+     * left out, each with its reason: what the first month strikes before anything reads it, or a cache. A game that has played another city has no names of its
      * own since NGR1: a load, as a founding, finds none of it (Game.forgetTheCity(); NewGameCheck 17).
      * A field a load leaves otherwise than a founding does is a finding first, and a name here only with a reason of its own.
      */
@@ -4186,12 +4187,18 @@ public class SaveFileCheck {
             java.util.List<String> off = new java.util.ArrayList<>();
             java.util.Set<String> told = new java.util.HashSet<>();
             java.util.IdentityHashMap<Object, Object> seen = new java.util.IdentityHashMap<>();
-            java.util.ArrayDeque<Pair> todo = new java.util.ArrayDeque<>();
+            // What a lambda holds comes last, so that what it reaches is told by the path of the field that has it.
+            java.util.ArrayDeque<Pair> todo = new java.util.ArrayDeque<>(), lambdas = new java.util.ArrayDeque<>();
             todo.add(new Pair("", live, twin));
-            while (!todo.isEmpty()) {
-                Pair n = todo.poll();
+            while (!todo.isEmpty() || !lambdas.isEmpty()) {
+                Pair n = todo.isEmpty() ? lambdas.poll() : todo.poll();
                 Object a = n.a, b = n.b;
                 if (a == b || isNamed(n.path, named)) continue;
+                // A field's own initialiser may hold the game it was made in, and a founding's are made in a blank one.
+                if (b instanceof Game && b != twin) {
+                    if (told.add(n.path)) off.add(n.path + " another game than the city's");
+                    continue;
+                }
                 String was = null, is = null;
                 if (a == null || b == null) {
                     was = String.valueOf(a);
@@ -4199,6 +4206,10 @@ public class SaveFileCheck {
                 } else if (a instanceof Number || a instanceof Boolean || a instanceof Character || a instanceof CharSequence || a instanceof Enum) {
                     if (!a.toString().equals(b.toString()) && !(reformed && RESEEDED.contains(n.path) && a instanceof Double x && b instanceof Double y
                             && Math.abs(x - y) <= 1e-15 * Math.max(Math.abs(x), Math.abs(y)))) { was = a.toString(); is = b.toString(); }
+                } else if (seen.containsKey(a)) {
+                    if (seen.get(a) == b || !ours(a) || a instanceof Record) continue;
+                    was = "the one " + a.getClass().getSimpleName();
+                    is = "another than its city's";
                 } else if (seen.put(a, b) != null) {
                     continue;
                 } else if (a.getClass().isArray()) {
@@ -4210,6 +4221,8 @@ public class SaveFileCheck {
                     else {
                         java.util.Iterator<Object> i = inOrder(ma).iterator(), j = inOrder(mb).iterator();
                         while (i.hasNext()) todo.add(new Pair(n.path + "{}", i.next(), j.next()));
+                        java.util.Iterator<Object> ki = keysInOrder(ma).iterator(), kj = keysInOrder(mb).iterator();
+                        while (ki.hasNext()) todo.add(new Pair(n.path + "{key}", ki.next(), kj.next()));
                     }
                 } else if (a instanceof java.util.Set<?> sa && b instanceof java.util.Set<?> sb) {
                     if (!names(sa).equals(names(sb))) { was = names(sa); is = names(sb); }
@@ -4219,9 +4232,15 @@ public class SaveFileCheck {
                         java.util.Iterator<?> i = ca.iterator(), j = cb.iterator();
                         while (i.hasNext()) todo.add(new Pair(n.path + "[]", i.next(), j.next()));
                     }
+                } else if (a.getClass().isHidden() && b.getClass().isHidden()) {
+                    // ...two lambdas, of one place in the source or of two: what each holds of the game, in order.
+                    java.util.List<Object> ha = held(a), hb = held(b);
+                    if (ha.size() == hb.size())
+                        for (int i = 0; i < ha.size(); i++) lambdas.add(new Pair(n.path + "()", ha.get(i), hb.get(i)));
                 } else if (a.getClass() != b.getClass()) {
-                    if (!a.getClass().isHidden()) { was = a.getClass().getName(); is = b.getClass().getName(); }
-                } else if (a.getClass().getName().startsWith("ham.") && !a.getClass().isHidden()) {
+                    was = a.getClass().getName();
+                    is = b.getClass().getName();
+                } else if (ours(a)) {
                     for (Class<?> k = a.getClass(); k != null && k != Object.class; k = k.getSuperclass())
                         for (java.lang.reflect.Field f : k.getDeclaredFields()) {
                             if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
@@ -4238,6 +4257,22 @@ public class SaveFileCheck {
             return off;
         }
 
+        private static java.util.List<Object> held(Object lambda) {
+            java.util.List<Object> held = new java.util.ArrayList<>();
+            for (java.lang.reflect.Field f : lambda.getClass().getDeclaredFields()) {
+                if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                f.setAccessible(true);
+                try {
+                    held.add(f.get(lambda));
+                } catch (IllegalAccessException no) {
+                    throw new IllegalStateException(no);
+                }
+            }
+            return held;
+        }
+
+        private static boolean ours(Object o) { return o.getClass().getName().startsWith("ham."); }
+
         private static boolean isNamed(String path, java.util.Set<String> names) {
             if (names.contains(path)) return true;
             for (String n : names) if (n.endsWith("*") && path.startsWith(n.substring(0, n.length() - 1))) return true;
@@ -4249,6 +4284,12 @@ public class SaveFileCheck {
         private static String name(Object key) { return key instanceof BuildingsTemplate t ? t.getName() : String.valueOf(key).replaceAll("@[0-9a-f]+$", ""); }
 
         private static String names(java.util.Collection<?> keys) { return keys.stream().map(WholeState::name).sorted().toList().toString(); }
+
+        private static java.util.List<Object> keysInOrder(java.util.Map<?, ?> m) {
+            java.util.List<Object> out = new java.util.ArrayList<>();
+            m.keySet().stream().filter(k -> k != null && ours(k)).sorted(java.util.Comparator.comparing(WholeState::name)).forEach(out::add);
+            return out;
+        }
 
         private static java.util.List<Object> inOrder(java.util.Map<?, ?> m) {
             java.util.List<Object> out = new java.util.ArrayList<>();
