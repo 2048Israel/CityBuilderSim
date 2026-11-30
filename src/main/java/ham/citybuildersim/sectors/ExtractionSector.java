@@ -157,7 +157,7 @@ public abstract class ExtractionSector extends Sector {
 
     /** The share of its ask a building's kind of dig got this month (noteDug()): 1 before the dig and for a kind not dug. */
     protected final double dugShare(BuildingsTemplate t) {
-        return dugShares.isEmpty() ? 1 : dugShares.getOrDefault(kindOf(t), 1.0);
+        return dugShares.isEmpty() ? 1 : shareThatCame(dugShares.getOrDefault(kindOf(t), 1.0));
     }
 
     /** A month's dig shares are the month's: none until groundLimit() digs, so every building reads 1 before it (THE ORDER, NG1). */

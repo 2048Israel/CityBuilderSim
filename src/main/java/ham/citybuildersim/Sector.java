@@ -1294,9 +1294,12 @@ public abstract class Sector {
      *     yard, a depot, a laboratory; whole where it has no posts either.
      *
      * THE POWER RATIO IS NOT IN IT: it is what the works ask the grid for, and the ratio is what the grid gave them. With it in, a brownout
-     * would lower the load it is struck on and hide itself, and the bill - the draw times the ratio - would be discounted twice. What a works'
-     * own furnaces and ovens generate is the other way about: it comes out of what was made, and a brownout cuts that. So beside the activity
-     * its run is settled, the same with the ratio in (powerRun()), and its generation, what it nets off its draw and what it sells are the run's.
+     * would lower the load it is struck on and hide itself, and the bill - the draw times the ratio - would be discounted twice. Nor is what the
+     * ratio does to the rest of it: a works that makes for a home demand under its nameplate, or on a feed short of it, made as much at half its
+     * power and all of it was a whole month's part, so it would ask for more the less it was given. In a brownout the order and the limit are
+     * read as they are with the power whole (withWholePower()). What a works' own furnaces and ovens generate is the other way about: it comes
+     * out of what was made, and a brownout cuts that. So beside the activity its run is settled, what the month made of its nameplate with the
+     * ratio in (powerRun()), and its generation, what it nets off its draw and what it sells are the run's.
      *
      * Beside it, what a forecast plans for (plannedActivity()): the same with no order cut, so a plant built ahead counts a works the month's
      * prices idled as the running works it may be again, and one that has no hands, or no ground, as idle. It is also the run a unit is costed
@@ -1370,22 +1373,54 @@ public abstract class Sector {
     public void settleActivity() {
         forgetActivity();
         if (buildings == null) return;
-        double rate = rateLessPower();
+        double rate = rateLessPower(), power = PowerDraw.activity(getPowerRatio());
         for (BuildingsTemplate t : buildings.getTemplatesBySector(key)) {
             if (buildings.getQuantity(t.getId()) <= 0) continue;
-            double planned, now;
+            double planned, asked, run;
             if (runsALine(t)) {
-                planned = PowerDraw.activity(rate * runLimit(t));
-                now = PowerDraw.activity(rate * runLimit(t) * runCut(t));
+                double limit = runLimit(t), cut = runCut(t);
+                planned = PowerDraw.activity(rate * limit);
+                asked = Math.min(PowerDraw.activity(rate * limit * cut), planned);
+                run = asked * power;
+                if (power < 1) {
+                    limit = withWholePower(() -> runLimit(t));
+                    cut = withWholePower(() -> runCut(t));
+                    asked = Math.max(run, PowerDraw.activity(rate * limit * cut));
+                    planned = Math.max(asked, PowerDraw.activity(rate * limit));
+                }
             } else {
-                planned = now = PowerDraw.activity(staffingOf(t));
+                planned = asked = PowerDraw.activity(staffingOf(t));
+                run = asked * power;
             }
-            double asked = Math.min(now, planned);
             powerActivity.put(t.getId(), asked);
             powerPlanned.put(t.getId(), planned);
-            double run = asked * PowerDraw.activity(energyRatio);
             if (t.getGen() > 0 && run < asked) powerRun.put(t.getId(), run);
         }
+    }
+
+    /** Whether the sector is being read as it would be with its power whole (withWholePower()). */
+    private boolean wholePower;
+
+    /** ...and the power's ratio it has, while it is. */
+    private double ratioHeld = 1;
+
+    /** What a figure of the sector's would be this month with its power whole (THE POWER IT DRAWS FOLLOWS WHAT IT DOES): its ratio 1, its order the one planned at that (planOrders()) and a feed that fell short what came. */
+    private double withWholePower(java.util.function.DoubleSupplier figure) {
+        double held = energyRatio;
+        ratioHeld = getPowerRatio();
+        wholePower = true;
+        energyRatio = 1;
+        try {
+            return figure.getAsDouble();
+        } finally {
+            energyRatio = held;
+            wholePower = false;
+        }
+    }
+
+    /** A share of its ask that came, kept in the month (noteFlow(), a dig's): with the power read whole, where it fell short, the same units over the whole ask. Where it did not, what more there was is not known and it reads 1. */
+    protected final double shareThatCame(double share) {
+        return wholePower && share < 1 ? share * ratioHeld : share;
     }
 
     /** Forgets what was settled: every building draws whole until the next month settles it (a new city's, and a harness's). */
@@ -1437,7 +1472,7 @@ public abstract class Sector {
             traded = true;
             most = Math.max(most, flowShares.getOrDefault(e.getKey(), 1.0));
         }
-        return traded ? most : 1;
+        return traded ? shareThatCame(most) : 1;
     }
 
     /** The share of a building's posts that are filled: each tier's fill on the posts its sector offers of it, over every post it has; 1 for one with none. */
@@ -3673,6 +3708,9 @@ public abstract class Sector {
     /** The share of each traded good's nameplate this month's inputs are ordered for (THE ORDER; a flow good's since FL1): empty outside the market pass, never saved - it is decided afresh each month. */
     private final Map<Good, Double> orderShares = new EnumMap<>(Good.class);
 
+    /** ...and the share it would have been with the sector's power whole (PL1; withWholePower()): empty in a month its power was. */
+    private final Map<Good, Double> wholeShares = new EnumMap<>(Good.class);
+
     /** The units of a flow good this month's order cut from its nameplate at the rate (FL1): only a cut over 0 is here, empty outside the market pass and never saved. */
     private final Map<Good, Double> flowCut = new EnumMap<>(Good.class);
 
@@ -3691,6 +3729,7 @@ public abstract class Sector {
     /** Decides the month's order shares, before the flow goods are made (Markets.clearMonth(), after the fleets): nothing to decide for a sector that makes no traded good (THE ORDER; a flow good's since FL1). */
     public void planOrders() {
         orderShares.clear();
+        wholeShares.clear();
         flowCut.clear();
         flowShares.clear();
         ordering = false;
@@ -3701,6 +3740,12 @@ public abstract class Sector {
         ordering = true;
         deciding = true;
         try {
+            if (PowerDraw.activity(getPowerRatio()) < 1) {
+                withWholePower(() -> {
+                    for (Good g : makes) orderShare(g);
+                    return 0;
+                });
+            }
             for (Good g : makes) orderShare(g);
         } finally {
             deciding = false;
@@ -3710,6 +3755,7 @@ public abstract class Sector {
     /** The market pass is over: nothing is planned, every share reads 1 again (THE ORDER). */
     public void endOrders() {
         orderShares.clear();
+        wholeShares.clear();
         flowCut.clear();
         ordering = false;
     }
@@ -3717,7 +3763,8 @@ public abstract class Sector {
     /** What share of a traded good's nameplate this month's inputs are ordered for (THE ORDER; a flow good's is FL1's): 1 for a good that is not traded and outside the market pass. */
     public double orderShare(Good g) {
         if (!ordering || !g.traded()) return 1;
-        Double known = orderShares.get(g);
+        Map<Good, Double> shares = wholePower ? wholeShares : orderShares;
+        Double known = shares.get(g);
         if (known != null) return known;
         if (!deciding || !planning.add(g)) return 1;
         double share;
@@ -3726,7 +3773,7 @@ public abstract class Sector {
         } finally {
             planning.remove(g);
         }
-        orderShares.put(g, share);
+        shares.put(g, share);
         return share;
     }
 
@@ -4667,6 +4714,7 @@ public abstract class Sector {
         outputs.clear();
         inputs.clear();
         orderShares.clear();
+        wholeShares.clear();
         ordering = false;
         carriedExports.clear();
         carriedImports.clear();
