@@ -54,6 +54,33 @@ keeps its own locks and order. What still runs on the laptop:
    CPU. The gate judges on the box, so the box's answer is the one that counts;
    say in `docs/gatebox.md` what a builder should know.
 
+## Jerus's two rules, which came while it was built (2026-11-29, the desk chat)
+
+About 21:45: "Cause gatebox barely being used, but like preserving for gates
+and ensembles aka when its free its available or if something going in next
+5-10 minutes then no or idk". It goes over item 3 where the two differ:
+
+- gates and ensembles come first on the box, and a check uses it only when it
+  is free;
+- no check starts there while a gate, dry run or ensemble is due in the next
+  5 to 10 minutes: it runs on the laptop, under the 85% rule;
+- a gate never waits on a check;
+- the ways to weigh: (a) a short reservation, set ahead by whoever will start
+  the work (one command to set it, one to clear it, expiring by itself); (b) a
+  check starts only if its expected length fits before the next reserved start;
+  (c) a gate that arrives anyway has the check yield its cores, or be stopped
+  and run again on the laptop;
+- the self-tests prove that a set reservation sends a check to the laptop, that
+  an expired one does not, and that a gate arriving mid-check neither waits for
+  it nor loses its timing figures; the notes say which way was taken at each.
+
+About 22:00: "So wouldnt running as much as possible on gatebox when not busy
+speed up even if laptop isnt ram bottlenecked?" Yes:
+
+- the box is the default whenever it is free, for speed and not only memory;
+- only a run too short to repay the push, fetch and compile stays on the
+  laptop: the break-even is measured, and the threshold is a dial.
+
 ## What it has to prove
 
 Through `*-selftest.sh` as `tools/` does, run by the pieces on both machines:

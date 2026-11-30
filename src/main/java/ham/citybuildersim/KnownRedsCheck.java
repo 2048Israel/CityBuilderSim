@@ -204,6 +204,12 @@ public class KnownRedsCheck {
     public static class LimitFixture {
         public static void main(String[] args) throws Exception {
             if (args[0].equals("done")) { System.out.println("finished in time"); return; }
+            if (args[0].equals("ask")) {   // the machine's answers, one to each ask
+                Path asked = Path.of(args[1]);
+                int n = Files.exists(asked) ? (int) Files.size(asked) : 0;
+                Files.writeString(asked, "x".repeat(n + 1));
+                System.exit(args[2].charAt(n) - '0');
+            }
             if (args[0].equals("parent")) {
                 child("LimitFixture", List.of(), "leaf", args[1]).inheritIO().start();
             } else Files.writeString(Path.of(args[1]), Long.toString(ProcessHandle.current().pid()));
@@ -217,6 +223,25 @@ public class KnownRedsCheck {
     private static void limited(Path tmp) throws Exception {
         System.out.println("--- 6. a harness and its descendants have a limit ---");
         check("the fixture exercises the wait with a shorter limit than production", LIMIT_SECONDS < AllChecks.HARNESS_SECONDS);
+        String named = System.getProperty(AllChecks.LIMIT_PROPERTY);
+        System.setProperty(AllChecks.LIMIT_PROPERTY, Integer.toString(2 * AllChecks.HARNESS_SECONDS));
+        check("a builder's longer limit is taken", AllChecks.harnessSeconds() == 2 * AllChecks.HARNESS_SECONDS);
+        System.setProperty(AllChecks.LIMIT_PROPERTY, Integer.toString(LIMIT_SECONDS));
+        check("a shorter one never is", AllChecks.harnessSeconds() == AllChecks.HARNESS_SECONDS);
+        System.clearProperty(AllChecks.LIMIT_PROPERTY);
+        check("with none named, the gate's", AllChecks.harnessSeconds() == AllChecks.HARNESS_SECONDS);
+        if (named != null) System.setProperty(AllChecks.LIMIT_PROPERTY, named);
+        for (String answers : List.of("0", "110", "17")) {
+            Path asked = tmp.resolve("asked-" + answers);
+            List<String> ask = new ArrayList<>(AllChecks.command(
+                    System.getProperty("java.home") + File.separator + "bin" + File.separator + "java",
+                    System.getProperty("java.class.path"), "KnownRedsCheck$LimitFixture", true));
+            ask.addAll(List.of("ask", asked.toString(), answers));
+            boolean admitted = true;
+            try { AllChecks.admit("a fixture", ask, 1); } catch (IOException e) { admitted = false; }
+            check("asked whether a start is taken, answered " + answers + ": " + (answers.endsWith("0") ? "started then" : "never started"),
+                    admitted == answers.endsWith("0") && Files.size(asked) == answers.length());
+        }
         Path pid = tmp.resolve("descendant.pid");
         for (String mode : List.of("parent", "done")) {
             Path log = tmp.resolve("limit-" + mode + ".log");
