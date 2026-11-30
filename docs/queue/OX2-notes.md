@@ -8,7 +8,7 @@ the helpers they share); since REV-OX2's third look also `FundLedger.java` (`wri
 `ui/`. `KeptCheck` and `ui/KeptBench` are main's own text again. Commits: 115a40a40 (the arrivals and the kept order),
 7b50e3dc9 (the cap and the harness), f5a106413 (the maps); origin/main 023c5f865 (0.9.225, RES4) merged at 2b3e31802,
 d25256ea6 (0.9.226, ASH2) at 198b91682, 4bda8ecc3 (0.9.227, BPM1) at af82c8d39, ddbe3a946 (0.9.228, MKR1) at 8a34bb7ad,
-ca3527fc8 (0.9.229, UX2) at @@UX2@@; **REV-OX2's mend at 79a98c09d** (the cap taken out, 5b restated, section 7 added;
+ca3527fc8 (0.9.229, UX2) at 4578b63e1; **REV-OX2's mend at 79a98c09d** (the cap taken out, 5b restated, section 7 added;
 its records 7b32badea and c3c04a606); **the second look's mends at a1110c72e** (section 7 on the families' laws; and
 KeptCheck's reuse read by scopes and roles, taken out again by the third look); **the third look's mend at 57a498c9f**
 (`FundLedger.writtenDown`). The figures of "First, measured" and the first pick are from d5a283570's base; the shipped
@@ -126,7 +126,9 @@ the digit (and MKR1, 0.9.228: its log is identical line for line).
   CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, EducationCheck, HealthCheck, HouseholdCheck, HouseholdMemoryCheck,
   HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingMarketCheck, LabourCheck, MoneyWordsCheck, OutsideCheck,
   OwnerCheck, ParkingCheck, PopulationCheck, StaffingDrawCheck, TimingCheck; exit 3 (known reds only) FundCheck,
-  HousingDoorCheck, InvestCheck; KeptCheck direct, exit 0 (above); LongPlaytest direct, @@LP@@
+  HousingDoorCheck, InvestCheck; KeptCheck direct, exit 0 (above); LongPlaytest direct, exit 1 (2,859 s) on
+  "a building on the map moved" alone (5 times, m1808-2396), the DM5 known row of `docs/notes/known-reds.txt`;
+  its fixtures "All checks passed".
   - The wider picks before the third look (37 of 271 on 0.9.226, and 0.9.227 but for the long ones): green but for
     UiSteadyCheck's "015-build-freight: a month keeps the page's scroller at its pixel" (79.7 px before, 80.3 after),
     which main's `FamilyModel` fails on the same classes to the same pixel (F3's kind, UX7's known row, on another page;

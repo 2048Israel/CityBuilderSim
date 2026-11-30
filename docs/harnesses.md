@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**274 harness files, 32,063 labelled assertions.** AllChecks runs 274 of them.
+**274 harness files, 32,100 labelled assertions.** AllChecks runs 274 of them.
 
 ## Which harnesses read which class
 
@@ -120,7 +120,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Expectations](map/Expectations.md) | CentralBankCheck, CentralBankPaceCheck, CurrencyRegimeCheck, CurveCheck, ExpectationsCheck, RateRuleCheck |
 | [ExtractionSector](map/ExtractionSector.md) | BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ForestryCheck, IndustryViewCheck, MaterialsCheck, QuarryingCheck, RecipeCheck |
 | [FamilyModel](map/FamilyModel.md) | ArrivalMixCheck, AshbourneCheck, CreditCrunchCheck, CrimeCheck, DeathRecordCheck, DebtExchangeCheck, EducationCheck, HealthCheck, HouseholdCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, MoneyWordsCheck, OutsideCheck, OwnerCheck, ParkingCheck, PopulationCheck, StaffingDrawCheck |
-| [FamilyStructure](map/FamilyStructure.md) | AshbourneCheck, BankCheck, BondCheck, CapitalGainsCheck, CarCheck, CardCheck, ConsumptionCheck, CrimeCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, RestaurantsCheck, SaveFileCheck, ShortSellingCheck |
+| [FamilyStructure](map/FamilyStructure.md) | AshbourneCheck, BankCheck, BondCheck, CapitalGainsCheck, CarCheck, CardCheck, ConsumptionCheck, CrimeCheck, DeathRecordCheck, DebtStatisticsCheck, DenominationCheck, EducationCheck, EquityCheck, ExchangeCheck, GroceryCheck, HealthCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MarketCheck, MoneyWordsCheck, OutsideCheck, OwnerCheck, PopulationCheck, RestaurantsCheck, SaveFileCheck, ShortSellingCheck |
 | [FinancesScreen](map/FinancesScreen.md) | **none** |
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
 | [Fitout](map/Fitout.md) | FitoutCheck, ForeignCheck, ForeignCrewsCheck |
@@ -267,7 +267,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [OreView](map/OreView.md) | LandCheck |
 | [OrphanHousehold](map/OrphanHousehold.md) | OutsideCheck |
 | [OutwardInvestment](map/OutwardInvestment.md) | AuctionCheck, BondCheck, BondPremiumCheck, BuybackCheck, CapitalFlowCheck, ExchangeCheck, HoldersCheck, LongPlaytest, MarketCheck |
-| [OwnerHousehold](map/OwnerHousehold.md) | AshbourneCheck, OwnerCheck, SaveFileCheck, ShortSellingCheck |
+| [OwnerHousehold](map/OwnerHousehold.md) | AshbourneCheck, DeathRecordCheck, OwnerCheck, SaveFileCheck, ShortSellingCheck |
 | [Packaging](map/Packaging.md) | CreditsCheck, PackagingCheck |
 | [PagePictures](map/PagePictures.md) | **none** |
 | [Palette](map/Palette.md) | KeptCheck |
@@ -344,7 +344,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SectorScreen](map/SectorScreen.md) | **none** |
 | [SectorState](map/SectorState.md) | BooksCheck, FreightViewCheck, GoldMiningCheck, HistoricalLicenceCheck, HomeRailCheck, HousingCheck, LicenceFeesCheck, ManufacturingCheck, PortCheck, RailCheck, SectorStatementCheck, TradeBandCheck, TruckRouteCheck, VanCheck |
 | [SectorStatements](map/SectorStatements.md) | BankRulesCheck, CapitalFlowCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, LandClassCheck, ReloadCheck, SectorStatementCheck |
-| [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Sectors](map/Sectors.md) | AgricultureCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurveCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, EducationCheck, EquityCheck, ExchangeCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignCrewsCheck, ForestryCheck, FoundingYardCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HydrogenSteelCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketCheck, MaterialsCheck, MiningCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PrizeCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [ServicesManager](map/ServicesManager.md) | AshbourneCheck, BuildAdviceCheck, NewGameCheck, ReadPathCheck, WaterCheck |
 | [ServicesScreen](map/ServicesScreen.md) | **none** |
 | [ShadowBasket](map/ShadowBasket.md) | **none** |
@@ -8805,7 +8805,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L553 the money audit's worst month is within 0.01% of what moved
   - L554 ...and nothing moved a pool after it
 
-## DeathRecordCheck.java - 38 labelled assertions
+## DeathRecordCheck.java - 62 labelled assertions
 
 > The running totals of the dead, by age and for the orphans and the unhoused.
 > 
@@ -8833,32 +8833,59 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L210 ...and the wave that left the city took the adults at home down by all of it
   - L211 nobody is brought home when the out of work go to prison
   - L212 ...nor when they leave the city
-- **L217 1. who among the dead**
-  - L231 a tenth of the babies orphaned, at forty times the rate: their share of the dead
-  - L233 a tenth of the adults with no home, at 3.7 times: their share
-  - L238 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
-  - L240 ...and the unhoused a tenth of the adults'
-  - L244 a city with no orphans and nobody unhoused attributes none of its dead to them
-- **L247 2. the running total**
-  - L251 months before a series was recorded stay unrecorded
-  - L253 ...then it sums
-  - L254 ...carries across a gap
-  - L255 ...and goes on
-- **L257 3. a city whose employer closes**
-  - L271 the graph holds this month's dead:
-  - L275 ...and the bands add up to the month's dead
-  - L279 the running total is every month's dead since the founding
-  - L280 fixture: the city has buried somebody
-- **L282 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
-  - L370 fixture: the closing put adults out of work
-  - L385 ...and big enough that the old rule would have at least doubled the orphans
-  - L408 the orphan section does not fill behind it, in any month of the two years
-  - L411 ...because the children went with their parents
-  - L413 fixture: the city still has orphans for the record to count
-  - L415 ...and some of them died
-  - L416 the graph holds this month's orphans who died
-  - L418 ...and this month's dead with no home
-  - L421 ...and its running total grew with them
+- **L265 a wave of arrivals: the children come with their adults**
+  - L298 fixture: the wave brought children: the arriving city has more of them
+  - L299 each month of it, the arrivals are the families' people at the month's share of the city
+  - L300 ...and every child who arrived is placed in a household with the adults who came
+  - L301 the arrivals add at most one orphan against the twin in any month of the wave
+  - L302 ...and in any month of the year after it
+  - L303 every person is in a household, the orphan section or outside the families, each month
+  - L328 fixture: the layoff left the kept households short of adults
+  - L329 ...and children arrived in it
+  - L330 ...and the households of adults alone were among those short
+  - L331 the month a layoff lands, every child who arrived is placed with the adults who came
+  - L333 ...the households of adults alone keep every adult the families left them, up to what they need
+  - L334 ...so no adult is left over in either month while a child waits: each is in a household or outside the families
+  - L335 pinned, unexplained: the children waiting when the adults ran out are more with the arrivals, fewer than the children who came
+  - L337 ...and every person is still somewhere, band by band
+- **L349 a layoff with adults outside the families who have no child: the families with children are kept**
+  - L376 fixture: the owner families stand outside the families at their cap
+  - L377 ...so the layoff took the families' adults faster than their children
+  - L378 the layoff adds at most one orphan against its twin in any month of it
+  - L379 ...and every person is still somewhere
+- **L395 the later starts: the families' laws in every month of them**
+  - L441 fixture: every closing put adults out of work: more at home than the twin in some month
+  - L442 fixture: children arrived, at every start
+  - L443 fixture: the households of adults alone were short of adults in some months of the starts together
+  - L444 from every later start, every month, each child who arrived is placed with the adults who came
+  - L445 ...the households of adults alone keep every adult the families left them, up to what they need
+  - L446 ...and every person is somewhere, band by band
+- **L467 1. who among the dead**
+  - L481 a tenth of the babies orphaned, at forty times the rate: their share of the dead
+  - L483 a tenth of the adults with no home, at 3.7 times: their share
+  - L488 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
+  - L490 ...and the unhoused a tenth of the adults'
+  - L494 a city with no orphans and nobody unhoused attributes none of its dead to them
+- **L497 2. the running total**
+  - L501 months before a series was recorded stay unrecorded
+  - L503 ...then it sums
+  - L504 ...carries across a gap
+  - L505 ...and goes on
+- **L507 3. a city whose employer closes**
+  - L521 the graph holds this month's dead:
+  - L525 ...and the bands add up to the month's dead
+  - L529 the running total is every month's dead since the founding
+  - L530 fixture: the city has buried somebody
+- **L532 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
+  - L620 fixture: the closing put adults out of work
+  - L635 ...and big enough that the old rule would have at least doubled the orphans
+  - L658 the orphan section does not fill behind it, in any month of the two years
+  - L661 ...because the children went with their parents
+  - L663 fixture: the city still has orphans for the record to count
+  - L665 ...and some of them died
+  - L666 the graph holds this month's orphans who died
+  - L668 ...and this month's dead with no home
+  - L671 ...and its running total grew with them
 
 ## DebtExchangeCheck.java - 126 labelled assertions
 
@@ -14841,7 +14868,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2102 nothing that is not a promise was spent past the room the month opened with
   - L2103 ...and it borrowed nothing: the land bond is still all it owes
 
-## FundLedgerCheck.java - 185 labelled assertions
+## FundLedgerCheck.java - 198 labelled assertions
 
 > Proves the city's fund's cost basis (FundLedger, 0.7.39): average cost, what sales, maturities, write-downs and a rescue realize, income apart, through a split, a reform and a save, and that the ledger and the fund's own counters tell one story over a played run. Not part of the game.
 > 
@@ -14857,199 +14884,213 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L161 the city**
-  - L196 fixture: the founding's order for a Commercial Bank was placed
-  - L197 fixture: a standing bank, owned by somebody other than the city
-  - L202 fixture: the households' cells hold somebody - cells of at least HouseholdBalance.EMPTY_CELL households - to be handed a holding
-  - L203 fixture: the city's fund holds nothing and its ledger tracks from the founding
-- **L239 1. average cost: two buys at two prices, then a sale, on the book**
-  - L244 fixture: a company the households hold more than 200 shares of
-  - L258 100 bought at 2 and 100 at 4 fill whole, as the book reports
-  - L259 ...into one lot, the company's market book
-  - L261 ...which cost 600
-  - L262 ...3 a share, on the register's 200
-  - L264 ...and was worth 200 shares at the step's fair value: a bargain's measure
-  - L266 ...how far under it the lot bought being the one against the other
-  - L269 50 sold at 5 to a bid the world rested
-  - L270 ...take 150 of cost out
-  - L271 ...and realize 100: 250 in, less the 150
-  - L272 ...and leave the average a share at 3
-  - L273 the proceeds are the lot's, and the fund's counter's
-  - L274 ...the purchases too
-  - L280 ...the hand's buys a row, 200 for 600, 3 on average
-  - L281 ...worth 200 shares at fair value on the row too
-  - L283 ...its sale a row, realizing 100
-  - L285 the record has one row each way: fills of a month, a lot and a side are one
-- **L291 2. the books: the rule and the hand pooled; the rescue; a hand sale through both books**
-  - L307 the rule's 30 at 2 and the hand's 20 at 3 are one lot
-  - L309 ...costing 120, 2.4 a share
-  - L320 fixture: somebody other than the city holds the bank's shares
-  - L329 fixture: the fund holds half of what they held on its market book, at the price
-  - L339 fixture: the month resolved the failed bank for its shares
-  - L341 the rescue took the fund's market-book bank shares for nothing: their cost realized as a loss
-  - L343 ...and the market lot closed with nothing left of its cost
-  - L345 ...a rescue lot opened, whose cost is what the city paid
-  - L352 ...and a row says what was paid and what the market lot lost
-  - L362 a hand sale of a quarter of the rescue book takes a quarter of its cost out
-  - L364 ...and realizes the proceeds less it
-  - L366 ...and the rescue book's cost on the fund is the rest
-  - L373 fixture: the fund holds 10 bank shares on its market book again, beside the rescue book
-  - L379 a hand sale of 30 takes the 10 on the market book first, all its cost
-  - L381 ...then 20 from the rescue book, at the rescue lot's own cost a share
-  - L383 ...and the rescue lot's cost is the fund's own after
-- **L405 3. bonds: a coupon is income, a default realizes its share, a maturity the face**
-  - L408 fixture: the existing native largest listed company supplies the issuer key
-  - L412 fixture: the native issuer exists before opening balances are installed
-  - L415 fixture: the declared opening issuer cash is installed before the test interval
-  - L435 fixture: the fund holds 2,000 of a bond's face, bought at .98 and 1.02
-  - L437 ...which cost 2,000, 1.00 a unit of face
-  - L439 ...and was worth its face at the bond's value at the step: a bargain's measure
-  - L443 the original fund cash use outside the bond component remains three thousand
-  - L447 fixture: all actual bond holders add to issued face
-  - L448 fixture: the recorded issuer bill is fifty
-  - L449 fixture: the selected native issuer owes that whole bill
-  - L450 fixture: only the actual issuer has a recorded bill
-  - L451 fixture: the recorded fund entitlement is ten
-  - L452 fixture: the recorded world entitlement is forty
-  - L453 fixture: there is no actual bank entitlement
-  - L454 fixture: there is no private or custody entitlement
-  - L455 fixture: no cell or company entitlement is hidden
-  - L456 fixture: every recorded holder is funded by the issuer bill
-  - L457 fixture: the native record is open and still unpaid
-  - L458 fixture: an uncharged promise contains no cash
-  - L463 fixture: the selected existing native sector can actually fund its recorded bill
-  - L466 fixture: the native payer cash API reads back the unchanged stock
-  - L473 the actual native issuer cash debit is its fifty-dollar bill
-  - L475 the actual issuer debit is the cash entering native clearing
-  - L476 issuer and clearing conserve the detached fixture's real cash
-  - L478 guarded zero bank booking moves no clearing cash
-  - L480 the native record pays exactly forty across the world edge
-  - L481 the fund's actual cash includes its coupon and native trading edges
-  - L483 issuer, clearing, fund and native world edges conserve detached fixture cash
-  - L486 the actual fund coupon counter receives ten once
-  - L487 the standalone book pays no household or bank coupons
-  - L488 the native cash record is discharged
-  - L489 the native record closes and removes all unpaid entitlement
-  - L493 native recording refuses a second positive issuer charge
-  - L499 repeated guarded recording/payment creates no issuer debit
-  - L500 repeated guarded recording/payment creates no fund cash
-  - L501 repeated guarded payment creates no ledger income
-  - L502 repeated guarded payment creates no world coupon
-  - L503 repeated guarded payment creates no clearing cash
-  - L508 a month's coupon is the lot's income
-  - L511 ...its income in the last month that paid any, the month of the coupon's row
-  - L513 ...and not its cost
-  - L514 ...and the fund's, to the cent
-  - L517 a default at the bonds' loss given default realizes that share of the cost
-  - L519 ...and leaves the rest on the face kept
-  - L522 a write-down that keeps the whole face realizes nothing
-  - L526 the actual native issuer cash funds the whole maturing face
-  - L528 its maturity realizes the face less the cost
-  - L529 ...and closes the lot, with its record
-  - L530 ...the face is what the fund was paid
-  - L531 the ledger's proceeds are the counters' sales and principal
-  - L533 opening through closing conserves issuer, fund, clearing and actual external cash
-  - L539 a repeated native maturity creates no fund cash
-  - L540 a repeated native maturity creates no issuer debit
-  - L541 a repeated native maturity creates no principal receipt
-  - L542 a repeated native maturity creates no world principal
-  - L543 a repeated native maturity creates no realized gain
-- **L550 4. a split at SPLIT_AT and a currency reform**
-  - L568 fixture: a lot
-  - L575 fixture: the wage trigger split the company: the quote over SPLIT_AT of the wage before, under it after
-  - L577 a split leaves the lot's cost where it was
-  - L578 ...the register's count goes up by the factor
-  - L579 ...and the average a share falls by it
-  - L582 ...and a row says so
-  - L591 fixture: the currency reformed,
-  - L594 a reform scales the lot's cost
-  - L595 ...what it realized and what it was bought for
-  - L599 ...and every row's money
-  - L600 ...and not the shares it holds
-- **L606 5. through a save, and an older save's ledger seeded**
-  - L632 every lot comes back exactly: its cost, what it realized and paid, and since when
-  - L640 ...every row, an order still on the book among them
-  - L641 ...the hand's order on the book, and the month tracking began
-  - L648 an older save's fund has no ledger, and waits to have one seeded
-  - L652 ...seeded at the load's month
-  - L653 ...each market lot at its market value then, flagged so
-  - L655 ...with the dividends paid before it apart
-  - L656 ...and one row says what happened
-  - L660 a save from before the fund itself waits for a ledger too, which it seeds from nothing
-  - L694 fixture: somebody other than the city holds the bank's shares
-  - L703 fixture: the month resolved the failed bank for its shares
-  - L715 fixture: a city that resolved its bank, sold some of the rescue book and holds bank shares on its market book too
-  - L724 fixture: the save carries the ledger inside the fund
-  - L729 fixture: the save read, its ledger taken out and written as an older save (
-  - L734 a save with a rescue book and no ledger is seeded at its load: tracking from that month, one row to say so
-  - L739 fixture: its rescue book is worth something other than what the city paid for it
-  - L741 ...its rescue lot is there
-  - L742 ...its rescue lot costed at what the city paid for the shares it still holds, exactly, not at their market value
-  - L744 ...and not tagged as counted at market value, its cost dated from the rescue
-  - L746 ...what the hand's sales of it brought, as the city that tracked it all along has it
-  - L748 ...the cost those sales took out: what the rescue paid, less what is left of it
-  - L750 ...and the gain they realized
-  - L751 ...its dividends since the rescue, the rescue book's own
-  - L762 its market lots, the bank's among them, at their market value at the load, each tagged with the month
-  - L765 ...the bank's market lot with the dividends before it apart from the rescue book's
-  - L768 ...and the row counts every holding, the rescue lot among them
-- **L792 6. the identity over a played run, and 7. since it began, by kind**
-  - L822 fixture: the rule bought something over the run
-  - L823 realized + the change in unrealized = the change in value + proceeds - purchases - rescues, every month
-  - L825 ...and the ledger's purchases and proceeds are the fund's own counters'
-  - L826 the whole run, end to end, the same
-  - L830 fixture: a company the fund holds, to lend
-  - L833 ...the fee is the fund's income this month and its life's
-  - L837 since it began, the gain by kind adds up to the fund's: worth + taken out - put in
-  - L839 ...whose put in is the pay-ins, the rescues and the preferred
-  - L845 ...because its cash is what came in less what went out, to the cent
-  - L851 every holding of a city founded with the ledger has a cost, none counted at market value
-- **L857 8. the hand: its cap, its cash held from the rule, its order on the record**
-  - L862 fixture: the desk holds nothing of the company and the households hold the holding they were handed
-  - L872 a buy waiting for the step holds its money from the rule
-  - L873 ...which bids with the rest
-  - L874 ...and a second order can take no more than the rest
-  - L877 fixture: the order was posted at the step and rests on the book
-  - L880 the hand's buy is posted no further than the room under the 10% cap the rule keeps
-  - L882 ...and what it still holds of the cash is its units still to fill at its price
-  - L886 ...and the rule's bid on the same book rests on no more than what the hand leaves
-  - L890 the order is a row from the step that posted it, open while it rests
-  - L893 the next step closes it: off the book and off the cash
-  - L894 ...its row says what it filled and what lapsed
-  - L900 fixture: a buy far past the cap is queued at the free cash
-  - L904 fixture: a company whose step leaves a fund at its cap at the cap
-  - L914 a buy in a company the fund already holds 10% of is not posted, and its row says why
-  - L997 fixture: the rule given the money bids for the company at the step, with the desk holding none
-  - L1032 fixture: the rule bids for the company at the step - resting, or taken at the desk's ask - and both orders were posted beside it
-  - L1039 fixture: each order fits the room the market book alone leaves, and with the rule's bid they come to more than 10%
-  - L1043 the rule's bid makes way for the orders waiting: it rests on no more than the room they leave
-  - L1045 ...and both orders are posted whole
-  - L1047 ...so the fund's market book and every bid of its on the book come to no more than the cap
-  - L1049 fixture: every bid of the fund's on the book filled - the rule's and both orders'
-  - L1050 ...and the fund holds no more than the cap of the company: nothing for the rule to ask back at fair value
-  - L1066 fixture: two orders for 6% of the company each, both posted
-  - L1069 ...together past the room the market book leaves
-  - L1070 orders past the room on their own leave the rule's bid nothing in the company
-  - L1072 ...and the step posts the first whole and the second only to the room the first leaves
-  - L1075 ...so the market book and every bid of the fund's come to the cap and no more
-  - L1077 fixture: both orders filled
-  - L1078 ...and the fund holds the cap of the company and no more
-  - L1093 fixture: a fund whose rule bids for the whole room in the company
-  - L1097 the ticket offers an order the room all the same: the rule's bid makes way for it
-  - L1107 fixture: two orders placed after it, for 4% of the company each or two-fifths of the room left
-  - L1109 ...everything the fund could hold of it, every buy filled, the rule's as far as it may, is still the cap
-  - L1114 a seller hitting the rule's bid fills it no further than the room the two orders leave
-  - L1120 at the step both orders post, and the market book and every bid of the fund's come to no more than the cap
-  - L1123 fixture: every bid filled
-  - L1124 ...and the fund holds no more than the cap of the company
-  - L1147 fixture: the fund holds some of the company, the rule bids for more, an order of the hand's waits, and room is left
-  - L1150 ...the ticket quotes a buy
-  - L1151 the ticket's room is the cap less what the fund holds and the order waiting
-  - L1153 ...the model's own reckoning, which the step trims the order with and the rule's bid fills by
-  - L1155 ...and a ticket for the whole cap is capped at it, and says so
-  - L1157 ...the market book against the cap after: every one of them filled, the cap itself
-  - L1159 ...the fund's other buys on it counted apart, the order waiting and the rule's bid, as a share of the company
-  - L1161 ...and the rule's bid makes way for as much of the order as it would otherwise take
+- **L163 the city**
+  - L198 fixture: the founding's order for a Commercial Bank was placed
+  - L199 fixture: a standing bank, owned by somebody other than the city
+  - L204 fixture: the households' cells hold somebody - cells of at least HouseholdBalance.EMPTY_CELL households - to be handed a holding
+  - L205 fixture: the city's fund holds nothing and its ledger tracks from the founding
+- **L242 1. average cost: two buys at two prices, then a sale, on the book**
+  - L247 fixture: a company the households hold more than 200 shares of
+  - L261 100 bought at 2 and 100 at 4 fill whole, as the book reports
+  - L262 ...into one lot, the company's market book
+  - L264 ...which cost 600
+  - L265 ...3 a share, on the register's 200
+  - L267 ...and was worth 200 shares at the step's fair value: a bargain's measure
+  - L269 ...how far under it the lot bought being the one against the other
+  - L272 50 sold at 5 to a bid the world rested
+  - L273 ...take 150 of cost out
+  - L274 ...and realize 100: 250 in, less the 150
+  - L275 ...and leave the average a share at 3
+  - L276 the proceeds are the lot's, and the fund's counter's
+  - L277 ...the purchases too
+  - L283 ...the hand's buys a row, 200 for 600, 3 on average
+  - L284 ...worth 200 shares at fair value on the row too
+  - L286 ...its sale a row, realizing 100
+  - L288 the record has one row each way: fills of a month, a lot and a side are one
+- **L294 2. the books: the rule and the hand pooled; the rescue; a hand sale through both books**
+  - L310 the rule's 30 at 2 and the hand's 20 at 3 are one lot
+  - L312 ...costing 120, 2.4 a share
+  - L323 fixture: somebody other than the city holds the bank's shares
+  - L332 fixture: the fund holds half of what they held on its market book, at the price
+  - L342 fixture: the month resolved the failed bank for its shares
+  - L344 the rescue took the fund's market-book bank shares for nothing: their cost realized as a loss
+  - L346 ...and the market lot closed with nothing left of its cost
+  - L348 ...a rescue lot opened, whose cost is what the city paid
+  - L355 ...and a row says what was paid and what the market lot lost
+  - L365 a hand sale of a quarter of the rescue book takes a quarter of its cost out
+  - L367 ...and realizes the proceeds less it
+  - L369 ...and the rescue book's cost on the fund is the rest
+  - L376 fixture: the fund holds 10 bank shares on its market book again, beside the rescue book
+  - L382 a hand sale of 30 takes the 10 on the market book first, all its cost
+  - L384 ...then 20 from the rescue book, at the rescue lot's own cost a share
+  - L386 ...and the rescue lot's cost is the fund's own after
+- **L408 3. bonds: a coupon is income, a default realizes its share, a maturity the face**
+  - L411 fixture: the existing native largest listed company supplies the issuer key
+  - L415 fixture: the native issuer exists before opening balances are installed
+  - L418 fixture: the declared opening issuer cash is installed before the test interval
+  - L438 fixture: the fund holds 2,000 of a bond's face, bought at .98 and 1.02
+  - L440 ...which cost 2,000, 1.00 a unit of face
+  - L442 ...and was worth its face at the bond's value at the step: a bargain's measure
+  - L446 the original fund cash use outside the bond component remains three thousand
+  - L450 fixture: all actual bond holders add to issued face
+  - L451 fixture: the recorded issuer bill is fifty
+  - L452 fixture: the selected native issuer owes that whole bill
+  - L453 fixture: only the actual issuer has a recorded bill
+  - L454 fixture: the recorded fund entitlement is ten
+  - L455 fixture: the recorded world entitlement is forty
+  - L456 fixture: there is no actual bank entitlement
+  - L457 fixture: there is no private or custody entitlement
+  - L458 fixture: no cell or company entitlement is hidden
+  - L459 fixture: every recorded holder is funded by the issuer bill
+  - L460 fixture: the native record is open and still unpaid
+  - L461 fixture: an uncharged promise contains no cash
+  - L466 fixture: the selected existing native sector can actually fund its recorded bill
+  - L469 fixture: the native payer cash API reads back the unchanged stock
+  - L476 the actual native issuer cash debit is its fifty-dollar bill
+  - L478 the actual issuer debit is the cash entering native clearing
+  - L479 issuer and clearing conserve the detached fixture's real cash
+  - L481 guarded zero bank booking moves no clearing cash
+  - L483 the native record pays exactly forty across the world edge
+  - L484 the fund's actual cash includes its coupon and native trading edges
+  - L486 issuer, clearing, fund and native world edges conserve detached fixture cash
+  - L489 the actual fund coupon counter receives ten once
+  - L490 the standalone book pays no household or bank coupons
+  - L491 the native cash record is discharged
+  - L492 the native record closes and removes all unpaid entitlement
+  - L496 native recording refuses a second positive issuer charge
+  - L502 repeated guarded recording/payment creates no issuer debit
+  - L503 repeated guarded recording/payment creates no fund cash
+  - L504 repeated guarded payment creates no ledger income
+  - L505 repeated guarded payment creates no world coupon
+  - L506 repeated guarded payment creates no clearing cash
+  - L511 a month's coupon is the lot's income
+  - L514 ...its income in the last month that paid any, the month of the coupon's row
+  - L516 ...and not its cost
+  - L517 ...and the fund's, to the cent
+  - L520 a default at the bonds' loss given default realizes that share of the cost
+  - L522 ...and leaves the rest on the face kept
+  - L525 a write-down that keeps the whole face realizes nothing
+  - L529 the actual native issuer cash funds the whole maturing face
+  - L531 its maturity realizes the face less the cost
+  - L532 ...and closes the lot, with its record
+  - L533 ...the face is what the fund was paid
+  - L534 the ledger's proceeds are the counters' sales and principal
+  - L536 opening through closing conserves issuer, fund, clearing and actual external cash
+  - L542 a repeated native maturity creates no fund cash
+  - L543 a repeated native maturity creates no issuer debit
+  - L544 a repeated native maturity creates no principal receipt
+  - L545 a repeated native maturity creates no world principal
+  - L546 a repeated native maturity creates no realized gain
+- **L563 3b. a lot written to dust keeps the month it closed in, and its money, at its issuer's later defaults**
+  - L581 fixture: the fund holds 2,000 of the bond's face
+  - L584 a default that leaves the fund dust closes the lot in its month
+  - L585 ...with the whole cost realized as a loss
+  - L597 fixture: the fund's dust stood over nothing at each of three later defaults, and each took a share of it
+  - L598 the closed lot keeps the month it closed in (month
+  - L599 ...every money figure of it, to the bit
+  - L600 ...the ledger's totals too
+  - L601 ...and no row says it was written down again (
+  - L605 bought again, the lot is held again
+  - L607 ...a default realizes its share of the new cost
+  - L608 ...and leaves it held
+  - L610 ...and one that leaves nothing closes it in that month
+  - L611 ...the whole new cost realized
+- **L617 4. a split at SPLIT_AT and a currency reform**
+  - L635 fixture: a lot
+  - L642 fixture: the wage trigger split the company: the quote over SPLIT_AT of the wage before, under it after
+  - L644 a split leaves the lot's cost where it was
+  - L645 ...the register's count goes up by the factor
+  - L646 ...and the average a share falls by it
+  - L649 ...and a row says so
+  - L658 fixture: the currency reformed,
+  - L661 a reform scales the lot's cost
+  - L662 ...what it realized and what it was bought for
+  - L666 ...and every row's money
+  - L667 ...and not the shares it holds
+- **L673 5. through a save, and an older save's ledger seeded**
+  - L699 every lot comes back exactly: its cost, what it realized and paid, and since when
+  - L707 ...every row, an order still on the book among them
+  - L708 ...the hand's order on the book, and the month tracking began
+  - L715 an older save's fund has no ledger, and waits to have one seeded
+  - L719 ...seeded at the load's month
+  - L720 ...each market lot at its market value then, flagged so
+  - L722 ...with the dividends paid before it apart
+  - L723 ...and one row says what happened
+  - L727 a save from before the fund itself waits for a ledger too, which it seeds from nothing
+  - L761 fixture: somebody other than the city holds the bank's shares
+  - L770 fixture: the month resolved the failed bank for its shares
+  - L782 fixture: a city that resolved its bank, sold some of the rescue book and holds bank shares on its market book too
+  - L791 fixture: the save carries the ledger inside the fund
+  - L796 fixture: the save read, its ledger taken out and written as an older save (
+  - L801 a save with a rescue book and no ledger is seeded at its load: tracking from that month, one row to say so
+  - L806 fixture: its rescue book is worth something other than what the city paid for it
+  - L808 ...its rescue lot is there
+  - L809 ...its rescue lot costed at what the city paid for the shares it still holds, exactly, not at their market value
+  - L811 ...and not tagged as counted at market value, its cost dated from the rescue
+  - L813 ...what the hand's sales of it brought, as the city that tracked it all along has it
+  - L815 ...the cost those sales took out: what the rescue paid, less what is left of it
+  - L817 ...and the gain they realized
+  - L818 ...its dividends since the rescue, the rescue book's own
+  - L829 its market lots, the bank's among them, at their market value at the load, each tagged with the month
+  - L832 ...the bank's market lot with the dividends before it apart from the rescue book's
+  - L835 ...and the row counts every holding, the rescue lot among them
+- **L859 6. the identity over a played run, and 7. since it began, by kind**
+  - L889 fixture: the rule bought something over the run
+  - L890 realized + the change in unrealized = the change in value + proceeds - purchases - rescues, every month
+  - L892 ...and the ledger's purchases and proceeds are the fund's own counters'
+  - L893 the whole run, end to end, the same
+  - L897 fixture: a company the fund holds, to lend
+  - L900 ...the fee is the fund's income this month and its life's
+  - L904 since it began, the gain by kind adds up to the fund's: worth + taken out - put in
+  - L906 ...whose put in is the pay-ins, the rescues and the preferred
+  - L912 ...because its cash is what came in less what went out, to the cent
+  - L918 every holding of a city founded with the ledger has a cost, none counted at market value
+- **L924 8. the hand: its cap, its cash held from the rule, its order on the record**
+  - L929 fixture: the desk holds nothing of the company and the households hold the holding they were handed
+  - L939 a buy waiting for the step holds its money from the rule
+  - L940 ...which bids with the rest
+  - L941 ...and a second order can take no more than the rest
+  - L944 fixture: the order was posted at the step and rests on the book
+  - L947 the hand's buy is posted no further than the room under the 10% cap the rule keeps
+  - L949 ...and what it still holds of the cash is its units still to fill at its price
+  - L953 ...and the rule's bid on the same book rests on no more than what the hand leaves
+  - L957 the order is a row from the step that posted it, open while it rests
+  - L960 the next step closes it: off the book and off the cash
+  - L961 ...its row says what it filled and what lapsed
+  - L967 fixture: a buy far past the cap is queued at the free cash
+  - L971 fixture: a company whose step leaves a fund at its cap at the cap
+  - L981 a buy in a company the fund already holds 10% of is not posted, and its row says why
+  - L1064 fixture: the rule given the money bids for the company at the step, with the desk holding none
+  - L1099 fixture: the rule bids for the company at the step - resting, or taken at the desk's ask - and both orders were posted beside it
+  - L1106 fixture: each order fits the room the market book alone leaves, and with the rule's bid they come to more than 10%
+  - L1110 the rule's bid makes way for the orders waiting: it rests on no more than the room they leave
+  - L1112 ...and both orders are posted whole
+  - L1114 ...so the fund's market book and every bid of its on the book come to no more than the cap
+  - L1116 fixture: every bid of the fund's on the book filled - the rule's and both orders'
+  - L1117 ...and the fund holds no more than the cap of the company: nothing for the rule to ask back at fair value
+  - L1133 fixture: two orders for 6% of the company each, both posted
+  - L1136 ...together past the room the market book leaves
+  - L1137 orders past the room on their own leave the rule's bid nothing in the company
+  - L1139 ...and the step posts the first whole and the second only to the room the first leaves
+  - L1142 ...so the market book and every bid of the fund's come to the cap and no more
+  - L1144 fixture: both orders filled
+  - L1145 ...and the fund holds the cap of the company and no more
+  - L1160 fixture: a fund whose rule bids for the whole room in the company
+  - L1164 the ticket offers an order the room all the same: the rule's bid makes way for it
+  - L1174 fixture: two orders placed after it, for 4% of the company each or two-fifths of the room left
+  - L1176 ...everything the fund could hold of it, every buy filled, the rule's as far as it may, is still the cap
+  - L1181 a seller hitting the rule's bid fills it no further than the room the two orders leave
+  - L1187 at the step both orders post, and the market book and every bid of the fund's come to no more than the cap
+  - L1190 fixture: every bid filled
+  - L1191 ...and the fund holds no more than the cap of the company
+  - L1214 fixture: the fund holds some of the company, the rule bids for more, an order of the hand's waits, and room is left
+  - L1217 ...the ticket quotes a buy
+  - L1218 the ticket's room is the cap less what the fund holds and the order waiting
+  - L1220 ...the model's own reckoning, which the step trims the order with and the rule's bid fills by
+  - L1222 ...and a ticket for the whole cap is capped at it, and says so
+  - L1224 ...the market book against the cap after: every one of them filled, the cap itself
+  - L1226 ...the fund's other buys on it counted apart, the order waiting and the rule's bid, as a share of the company
+  - L1228 ...and the rule's bid makes way for as much of the order as it would otherwise take
 
 ## GapOrderCheck.java - 34 labelled assertions
 
