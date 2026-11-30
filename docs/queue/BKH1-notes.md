@@ -64,12 +64,21 @@ conditional card. BKH1 does not restore that removed card. Probe artifacts:
 ## What is being built and the calls taken
 
 ★ The named strike is **FINAL BANK CAPITAL DECISION**, after the existing late
-`resolveIfFailed()` / `resolveIfAutomatic()` pair and before the offer. Only the
-bank's distributions move to that boundary; the other companies' dividends
-retain their phase. This lets the bank's payout and the final screen read one
-decision which includes late losses. The bank's already filed dividend ring is
-amended in place, without adding a second month. Existing raw solvency/rescue
-and live capital headroom checks remain in place.
+resolution, hot-money flows, world-paper purchases and final funding settlement,
+immediately before the money audit. Only the bank's distributions move to that
+boundary; the other companies' dividends retain their phase. Its cash movement
+is settled again before the audit. This lets the bank's payout and the final
+screen read one decision which includes all losses and minimum changes. The
+bank's already filed dividend ring is amended in place, without adding a second
+month. Existing raw solvency/rescue and live capital headroom checks remain.
+
+★ Equity-neutral is not capital-neutral. The helper verified the final review's
+late threshold path: hot deposits add cash and a matching liability, increasing
+exposure; world-paper purchases can increase gross assets and capital required
+despite carrying the premium at cost since BPM1. Therefore the final strike
+must follow these flows, not merely follow the late resolution pair. Neither
+funding-settlement method changes the commercial bank's assets or equity;
+settling the bank payout afterward keeps all its funding inside the audit.
 
 ★ One restoration spell makes one offer, including when declined or accepted.
 This brief's explicit requirement replaces the old quarterly retry. Its issue

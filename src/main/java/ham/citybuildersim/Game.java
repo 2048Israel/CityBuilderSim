@@ -15124,11 +15124,6 @@ public class Game {
          */
         bank.resolveIfFailed();
         resolveIfAutomatic();
-        // BKH1 — FINAL BANK CAPITAL DECISION: all provisions, funding costs, desk marks,
-        // paper sales and resolutions are in. Strike once; payouts, offer, advice and UI share it.
-        bank.strikePayoutStance();
-        payBankOwners();
-        considerPreferredOffer();
 
         /* =================================================================
            AND THE MONEY THAT IS HERE BECAUSE THE RATE IS GOOD.
@@ -15199,6 +15194,16 @@ public class Game {
 
         // CBK3: trading and hot withdrawals follow the first settle. Refinance
         // their final shortfall inside the audited month, with no second interest bill.
+        centralBank.settleWindow(bank.windowFunding());
+        bank.settleForeignFunding(centralBank.getAdvancesToBank());
+
+        // BKH1 — FINAL BANK CAPITAL DECISION: late marks/resolutions, hot deposits and
+        // world-paper purchases are in. Equity-neutral flows can still raise the capital minimum.
+        // Strike once; bank distributions, offer, advice and screens all read this decision.
+        bank.strikePayoutStance();
+        payBankOwners();
+        considerPreferredOffer();
+        // Distributions can use funding: settle their cash movement before the audit as well.
         centralBank.settleWindow(bank.windowFunding());
         bank.settleForeignFunding(centralBank.getAdvancesToBank());
 
