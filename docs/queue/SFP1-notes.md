@@ -129,6 +129,68 @@ for a shared float-coordinate representation, rather than an arbitrary
 tolerance on raw auction amounts; label layout still needs its actual drawn
 values. The helper's proposed implementation and red/green results follow.
 
+The unchanged-main KeptCheck run reaches an existing unrelated retention red
+before the AU1 watch: "nonrepeating content blocks still hand back at least
+three in four of the nodes drawn again", one reading at 32.7%. The origin is
+section 38, Build → Safety (seen later in the progress report): the next month
+removes prison/prisoner cards and adds officer/street cards, with 202 nodes
+new on the page and 200 gone. The held-still draw creates zero nodes and fresh
+page equality passes. This is changed month content, before section 64 or
+`pictureSpots` executes. Its exact assertion part is already approved in
+known-reds to queued `HT1-H`; FS4 has shipped and is not used as an owner.
+The result stays separate from the auction chart's finding. No other fixture
+or retention bound is changed.
+
+The same baseline also hits the preexisting Profit-page hover premise:
+"Profit page: a policyRow was found on the page of this city, to put the
+pointer on". Main's known-red record already names `HT1-H` for that exact
+assertion part (plain-main UX2 reproduction, 2026-11-30). It is kept separate
+from AU1, with no unrelated hover fixture change.
+
+Main `0f89da9c0` reproduces AU1 on Borrow's own native city. At months 2–4
+the raw ask-face value is 4,313,910,641, at month 5 4,313,910,650, and at
+months 6–7 4,313,910,642. The chart paints at months 5 and 6 only, both wasted: all six
+consecutive 1380×240 rasters are exactly identical, and all six kept/fresh
+rasters are exactly identical. Fair and stop stay 0.13379902074047045 and
+sold equals face. Identity, held-still quiet and full-page fresh equality
+pass. This is two wasted months on present main, versus the older brief's
+three; the underlying cause remains raw `Auction.Result` invalidation.
+
+★ For the new steady own-city watch only, zero natural repaints is valid.
+Keep its strict unchanged-frame quiet and exact fresh-equality laws, preserve
+all existing played-city positive-paint assertions, and cause the positive
+case with deliberate geometry/text mutations that move pixels and must paint.
+An unconditional natural `repainted > 0` on this new fixture would be satisfied
+only by the very wasted paints AU1 removes. No conservation/save or existing
+positive assertion is weakened.
+
+The completed main baseline call exits 4: native KeptCheck ran 3,243 seconds,
+four assertions failed (AU1, the two existing HT1-H cases, and the independent
+Partners controlled-pixel case below); compile, Maps and Stale passed.
+The helper's watch diff was reviewed: only the new own-city chart gets exact
+rasters and diagnostic sale/paint fields, with full-page fresh equality kept.
+After every owned job ended, the parent fast-forwarded that worktree to
+`b553395b0` before the production fix, preserving its watch patch. Main's
+engine remains `0f89da9c0`; the later merged GB8 commit is records only.
+
+## PJC1: independent controlled Partners finding
+
+Queued separately in [PJC1](PJC1.md), ID checked unused by
+`tools/batch-id.sh`. The strict section 103 BF1-K Partners probe changes only
+three `Join.share` values; both chart dimensions match, and state 1 differs
+by three pixels while the other four states match. It calls no game, month,
+save or load method. PartnersPage, KeptBench and committed KeptCheck are
+unchanged between the tested model base and the later main records commit.
+
+★ Keep this exact law and input sequence. No current known/queued class
+matches, and no node attribution, channel magnitude or load cause is proved.
+Queue a trace-and-mend in `PartnersPage.CurveChart` rather than relax the
+comparison, call it timing noise, or change unrelated code in SFP1.
+The former FB2 direct-triangle-points remedy is already present. The brief
+gives the five input triples, fixed 877.3×250 chart, source methods and next
+diagnostics. Source-only classification and baseline evidence are retained in
+`target/SFP1-evidence/auction-main/`.
+
 ## Decisions and validation
 
 - Merged main `0f89da9c0` (FC3, 0.9.237) after it shipped. Only the two
@@ -139,6 +201,18 @@ values. The helper's proposed implementation and red/green results follow.
 - `./batch-check.sh --fast` on the combined FC3/SFP1/FRW1 tree: exit 0,
   compile passed, maps regenerated and Stale had zero firm findings. Kept in
   `target/SFP1-evidence/merged/fast.txt` (owned runner PID 28572, finished).
+- Regeneration preserves the generator's empty-label rows. Full diff checking
+  flags five shifted rows' existing trailing spaces in `docs/harnesses.md`;
+  main and this branch both have 41 such empty-label rows. Source, notes and
+  known-red record diffs are clean. Generated output is kept as produced.
+- Merged-model named call on `9c802da3c`: `SectorFlowCheck SaveFileCheck
+  ReloadCheck ReadPathCheck IndustryViewCheck`, exit 0, five passed, none
+  failed. It ran locally while PL1's ensemble occupied the box, admitted at
+  81% and holding ReadPathCheck's start at 85% until below the ceiling.
+  Maps regenerated and Stale had zero firm findings. Kept under
+  `target/SFP1-evidence/model/` (owned runner PID 37472, finished).
+- Merged main's later GB8 queue record `5514bd914`. It changes no model or
+  harness source, so the preceding model verdicts remain applicable.
 - Each mend has its own commit. No publisher records, game version, real save
   slots or manual files are edited.
 - The source account is checked against main before each mend, using a fixture
