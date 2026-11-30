@@ -61,17 +61,17 @@ Saved: nothing new. `SAVE_FORMAT` is not bumped. The test players are untouched 
 
 ## 4. The checks
 
-Counts are this branch's on main caf594524 (0.9.235) unless it says otherwise.
+Counts are the branch's on main 2006d58fe (GB7, 0.9.235), in one call of `./batch-check.sh` on the laptop (7 passed, 2 failed, "known red only"), unless it says otherwise.
 
 | harness | result |
 |---|---|
-| OpeningPoliciesCheck | @OPC@ |
-| SaveFileCheck (the four promise cases added) | @SFC@ |
-| UiSteadyCheck | @USC@ |
-| FrameCheck | @FC@ |
-| NewGameCheck | @NGC@ |
-| ReplayCheck | @RC@ |
-| KeptCheck | @KC@ |
+| OpeningPoliciesCheck | exit 0, 212 OK |
+| SaveFileCheck (the four promise cases added) | exit 0, 1,714 OK |
+| UiSteadyCheck | exit 1, main's one red (055-government-revenue, UX10, gate.txt): every opening-* page OK, 402 OK |
+| FrameCheck | exit 0, 144 OK |
+| NewGameCheck | exit 0, 199 OK |
+| ReplayCheck | exit 0, 267 OK |
+| KeptCheck | exit 1, main's one red (the Profit page's policyRow fixture, HT1-H, gate.txt lines 76 to 78), 4,504 OK |
 | StepsCheck, TimingCheck, ToastCheck, StaleCheck | exit 0 each (157, 0 red, 0 red, 29 OK), on 4a915970b |
 
 Saved before the first press: `SaveFileCheck` plays the live city and the loaded one side by side (HBS1), two months,
@@ -87,10 +87,24 @@ asked on each dial's page now (5 red). The rest: the held Enter (red on the Ente
 city's staged values (2), Skip applying them (12), P opening the menu (1), the popup out of `GAME_MENUS` (2), the
 body at 300 instead of 370 (12 dials scroll).
 
-**The trace.** `LongPlaytest -Dplaytest.trace`, both data files named, one JVM each: main's classes (caf594524) and
-the branch's (@TRACEHEAD@). Both end "@TRACEEND@". The eight md5s are equal:
+**The trace.** The branch's `LongPlaytest -Dplaytest.trace`, both data files named (1825c23c9: main caf594524, 0.9.235,
+merged; the model's classes are main's), ends "All checks passed.", 4,284 s. Its eight md5s are the eight UX3 recorded for
+main at ca3527fc8 (`UX3-notes.md`, section 4), and no batch between moves the trace (WM1's note), so they are main's:
 
-@TRACETABLE@
+| file | md5, branch and main |
+|---|---|
+| t-bank | b17dc762fee390f0a29891d7594ebb5d |
+| t-bonds | e7d8202f1966da022dc94abd5466c7fd |
+| t-borrow | 85e65a1f353fea983a8471301c1d2bbe |
+| t-build | 6f749e8b13e286303b690bdde7cdd00a |
+| t-house | 666ae162b6ecb1cbfb5b7eecca2b903e |
+| t-labour | c9d7ad5b039023e74215c6aca4edbd3f |
+| t-month | e599abf6dfdaba032904fb9a5f5aa453 |
+| t-pop | 8b933a09640ba7e95ac99d85e5028ebf |
+
+Main's own second run at caf594524 was started and stopped (40 months in) once these were in: the branch holds that main's
+classes, so a second 70-minute run could show nothing the equality does not. Since then ASH4-A (0.9.236) is merged, which
+moves the trace on purpose; FO2 adds no model line to it.
 
 **The slip.** One `batch-check.sh --fast` was started at 86.4% committed, above the 85% line, in the same command that
 read it. The guard (`target/fo2-mem.sh` and the runner's own) has stood before every JVM since.
@@ -100,7 +114,7 @@ read it. The guard (`target/fo2-mem.sh` and the runner's own) has stood before e
 `ui.PagePictures`, software drawing, 1,920 x 1,080: the default playtest at month 240 with both sides' classes. 128 of
 the 136 pages main draws are the same bytes; the branch adds five, all the popup's. The other eight
 (001 and 002, city alerts; 048 to 053, the sectors' construction pages) were caught in transition on a loaded PC:
-the map's tiles half painted, a counter or the income chart still rolling, on main's as on the branch's. @AGAIN@
+the map's tiles half painted, a counter or the income chart still rolling, on main's as on the branch's. Main's second run of them differs from main's first. Drawn again by both sides with the pictures' settle raised from 0.4 s to 4 s (the tool's constant, in a scratch copy), all eight are the same bytes, so every page main draws is unmoved.
 
 The popup, drawn by "founding" and opened by eye at both sizes:
 
