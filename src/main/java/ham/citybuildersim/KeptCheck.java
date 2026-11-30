@@ -3241,6 +3241,7 @@ public class KeptCheck {
         KeptBench.Page list = fx(bench::sectors);
         KeptBench.Page plainOps = fx(() -> bench.sectors(possessive(plainName) + " Operations page", plain, ops, false));
         pageKeptCaused(g, bench, list, 47);
+        sectorsWeigh(g, bench, list, ops);
         pageKeptCaused(g, bench, plainOps, 47);
 
         List<KeptBench.Page> shown = new ArrayList<>(List.of(list, plainOps));
@@ -3313,6 +3314,45 @@ public class KeptCheck {
         for (String key : heldHere) g.getBusinessInvestment().releaseSector(key);
         sectorsControls();
         sectorsHover(g, bench, plain);
+    }
+
+    /**
+     * Section 47: a draw weighs only the buildings it shows weighed (KT2): the list's month none, opened to its second row or not, and a
+     * landlord's Operations page none, where its Investors page weighs each of the landlords' buildings once. WHY: a card shows its
+     * sector's word, and the one record held the word with every building weighed; since RES3 weighing a home is the housing forecast.
+     */
+    static void sectorsWeigh(Game g, KeptBench bench, KeptBench.Page list, String ops) throws Exception {
+        KeptBench.Page let = fx(() -> bench.sectors("the landlords' Operations page", Sectors.REAL_ESTATE, ops, false));
+        KeptBench.Page invest = fx(() -> bench.sectors("the landlords' Investors page", Sectors.REAL_ESTATE, "Investors", false));
+        long folded = weighedBy(g, bench, list, null), opened = weighedBy(g, bench, list, b -> {
+            b.sectorsMore(true);
+            return null;
+        });
+        long operations = weighedBy(g, bench, let, null), investors = weighedBy(g, bench, invest, null);
+        int homes = fx(() -> BuildCard.sectorBuildings(g, g.getSectors().realEstate()).size());
+        check("the list's month weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded == 0 && opened == 0);
+        check("...nor does the landlords' Operations page (" + operations + "), where their Investors page weighs each of theirs once ("
+                + investors + " of " + homes + ")", operations == 0 && homes > 0 && investors == homes);
+        fx(() -> {
+            bench.home(list);
+            return null;
+        });
+    }
+
+    /** The buildings one kept month's draw of a page weighs, the hand given put on it first. */
+    static long weighedBy(Game g, KeptBench bench, KeptBench.Page page, Hand hand) throws Exception {
+        return fx(() -> {
+            bench.home(page);
+            if (hand != null) hand.on(bench);
+            bench.drawKept(page);
+            bench.passes();
+            month(g);
+            long before = BuildCard.weighings;
+            bench.drawKept(page);
+            long weighed = BuildCard.weighings - before;
+            bench.passes();
+            return weighed;
+        });
     }
 
     /** Section 50: IndustryPane, LegBar and RefineryPicture retain identity/nine-in-ten shapes, repaint only changed views and equal fresh without same-month repaint. */
