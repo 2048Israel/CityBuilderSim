@@ -336,8 +336,11 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
     (the readings around them were 76 to 84%). Probes ran beside a named KeptCheck. A run of mine was ended by a PID
     found afterwards in a listing of `java.exe`, matched by its three harness names, not captured when it started.
 
-- **Where it stands (2026-11-30).** REV-ASH4-A's look is SHIP; the merge with 0.9.233 is pushed; the ensemble is in. Owed:
-  'dry run?', the dry run on GO, 'ready' with the readiness marker dropped last.
+- **Where it stands (2026-11-30, 11:45).** The orchestrator's order: hold until WM1 has shipped, then merge main, run the 80
+  once more on that head (label ASH4-A-5, against WM1's baseline in docs/ensemble), write docs/ensemble/ASH4-A.md
+  from it, and dry run at once if M1 and F1 are 0 (no need to ask). Then the result's mail, 'ready', and the readiness
+  marker dropped last. The scorer: `ENS_PART=score BASELINE=... bash tools/ensemble/ensemble.sh <label>` if the
+  client's own score step exits 127.
 
 ## 5. For Jerus
 
