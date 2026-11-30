@@ -1,4 +1,4 @@
-# MoneyWordsCheck.java - 599 lines · 22 methods · 6 constants · harnesses
+# MoneyWordsCheck.java - 620 lines · 23 methods · 6 constants · harnesses
 
 `ham/citybuildersim/MoneyWordsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -58,14 +58,14 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 541 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
+| 59 | 562 | **type** `public class MoneyWordsCheck` | The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). |
 | 63 | 1 | `static void check(String label, boolean ok)` |  |
 | 65 | 5 | `static void check(String label, boolean ok, String detail)` |  |
 | 85 | 5 | `static<T> T fx(Callable<T> c) throws Exception` |  |
 | 92 | 1 | `static Currency krona()` | The Krona: the money of section 2's city, written "2.6M kr". |
 | 95 | 24 | `static Game city(String label, Currency money)` | The playtest's village founded with `money` (the founding's own when null), its first builds and months played, the game's narration off. |
 
-### reading the words (lines 120-599)
+### reading the words (lines 120-620)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -81,10 +81,11 @@
 | 269 | 4 | `static String showing(String s, int at)` | A string for a line: where the stray sign is, a window of it, its newlines shown. |
 | 274 | 16 | `public static void main(String[] args) throws Exception` |  |
 | 291 | 46 | `static void run() throws Exception` |  |
-| 346 | 27 | `static void oneWay(Game dollars, Map<String, Set<String>> dollarPages, Game krona, Map<String, Set<String>> kronaPages)` | 5. |
-| 375 | 12 | `static void none(String label, Map<String, Set<String>> pages, java.util.regex.Pattern p)` | Whether no string of any page holds the pattern; the first few that do are printed. |
-| 393 | 15 | `static void buildersShortTyped() throws Exception` | REV-FC2b: the builders' tooltip (BuildScreen.buildersShortInfo(), the build card's line and the Construction page's gauge) names the city's money as an argument of its format. |
-| 410 | 174 | `static void householdMoney() throws Exception` | HS3: initial census/stocks, then native estates, fills and dividends; no displayed result is assigned. |
-| 585 | 5 | `static Set<String> pageWords(KeptBench bench)` |  |
-| 591 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
+| 346 | 29 | `static void oneWay(Game dollars, Map<String, Set<String>> dollarPages, Game krona, Map<String, Set<String>> kronaPages)` | 5. |
+| 380 | 14 | `static void rounded(String whose, Map<String, Set<String>> pages)` | REV-UX8: each entry of a table in one unit is rounded by itself, so its sum's last digit may be off by it, as in any published statement: a page with such a head ("$ millions") says "rounded" beside one. |
+| 396 | 12 | `static void none(String label, Map<String, Set<String>> pages, java.util.regex.Pattern p)` | Whether no string of any page holds the pattern; the first few that do are printed. |
+| 414 | 15 | `static void buildersShortTyped() throws Exception` | REV-FC2b: the builders' tooltip (BuildScreen.buildersShortInfo(), the build card's line and the Construction page's gauge) names the city's money as an argument of its format. |
+| 431 | 174 | `static void householdMoney() throws Exception` | HS3: initial census/stocks, then native estates, fills and dividends; no displayed result is assigned. |
+| 606 | 5 | `static Set<String> pageWords(KeptBench bench)` |  |
+| 612 | 8 | `static boolean lineShows(KeptBench bench, String label, String amount)` |  |
 

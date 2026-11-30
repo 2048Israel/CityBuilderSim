@@ -1,4 +1,4 @@
-# FormatsCheck.java - 233 lines · 12 methods · 0 constants · harnesses
+# FormatsCheck.java - 345 lines · 14 methods · 0 constants · harnesses
 
 `ham/citybuildersim/FormatsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -22,7 +22,7 @@
 >   9. A factor prints three figures at most.
 >  10. A planner's sentence is read in the page's figures, and nothing else in it moves.
 
-**Uses:** [Formats](Formats.md) (46), [Currency](Currency.md) (5), [KeptBench](KeptBench.md) (1)
+**Uses:** [Formats](Formats.md) (78), [KeptBench](KeptBench.md) (13), [Currency](Currency.md) (5), [Bank](Bank.md) (2)
 
 ## Fields (state)
 
@@ -34,17 +34,19 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 210 | **type** `public class FormatsCheck` | Proves the shared readable percentage rule (SX1) and the one way a figure of money is written (UX8), without the toolkit. |
+| 24 | 322 | **type** `public class FormatsCheck` | Proves the shared readable percentage rule (SX1) and the one way a figure of money is written (UX8), without the toolkit. |
 | 27 | 4 | `static void check(String label, boolean ok)` |  |
 | 32 | 40 | `public static void main(String[] args)` |  |
 | 74 | 8 | `static double readBack(String figure)` | A figure as it would be read back: its digits, its letter; NaN for one that does not parse. |
 | 84 | 1 | `static int digits(String figure)` | The significant digits a figure prints: its digits less the zeros that lead it. |
 | 86 | 31 | `static void oneUnit(Formats f)` |  |
-| 118 | 8 | `static void prices(Formats f)` |  |
-| 127 | 27 | `static void columns()` |  |
-| 156 | 5 | `static String axis(double step, double top)` | The ticks of an axis from 0 to its top, as the chart would write them. |
-| 162 | 28 | `static void axes()` |  |
-| 191 | 14 | `static void minus(Formats f)` |  |
-| 206 | 15 | `static void factors()` |  |
-| 222 | 11 | `static void sentences(Formats f)` |  |
+| 118 | 23 | `static void prices(Formats f)` |  |
+| 142 | 62 | `static void columns()` |  |
+| 206 | 16 | `static Bank failed(boolean aYearAgo)` | A bank with $2M of assets that owes its depositors $400M, now or a year ago; $1.5M otherwise. |
+| 224 | 5 | `static String axis(double step, double top)` | The ticks of an axis from 0 to its top, as the chart would write them. |
+| 230 | 35 | `static void axes()` |  |
+| 267 | 25 | `static void logAxes()` | REV-UX8: a log axis passed each gridline as its own axis's top, so "$10k", "$1M" and "$1B" stood on one axis. |
+| 293 | 15 | `static void minus(Formats f)` |  |
+| 309 | 23 | `static void factors()` |  |
+| 333 | 12 | `static void sentences(Formats f)` |  |
 
