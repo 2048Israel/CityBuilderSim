@@ -78,6 +78,7 @@ public class UserInterface extends Application {
     final RankingsScreen   rankingsScreen   = new RankingsScreen(this);   // the Rankings tab (LB2), after History
     final SummaryScreen    summaryScreen    = new SummaryScreen(this);   // the left panel's content, not a tab
     final FoundingScreen   foundingScreen   = new FoundingScreen(this);  // New city's screen (0.7.10; Start New Game's until 0.7.21)
+    final OpeningPolicies  openingPolicies  = new OpeningPolicies(this); // ...and the popup after it: the promises before the first month (FO2)
     final ConstructionScreen constructionScreen = new ConstructionScreen(this);  // the construction page (0.7.22), the Build tab's
 
     /* ---------------------------------------------------------------------
@@ -973,6 +974,12 @@ public class UserInterface extends Application {
             // A replay's keys (TR1; ReplayMode.key()): taken, and consumed, before the clock's Space and the ladder's arrows.
             if (replayKey(e, typing)) { e.consume(); return; }
 
+            // THE OPENING POLICIES (FO2): Enter starts, Esc skips, and P opens no menu over them.
+            if (openingPolicies.key(e.getCode())) {
+                e.consume();
+                return;
+            }
+
             /*
              * THE MAP'S CARD TAKES ESC, ENTER AND CTRL+A (0.7.137, batch M6;
              * docs/studies/spec-earth.md 3): while the land office's map is
@@ -1058,7 +1065,10 @@ public class UserInterface extends Application {
                  * main menu from anywhere, and the main menu is where this
                  * screen came from.
                  */
-                if (foundingScreen.foundIfReady()) e.consume();
+                if (foundingScreen.foundIfReady()) {
+                    openingPolicies.heldEnter();        // (FO2) this Enter, still down, starts nothing on the popup it opened
+                    e.consume();
+                }
             } else if (!typing && e.getCode() == javafx.scene.input.KeyCode.SPACE
                     && !isGameMenu(currentScreen)) {
                 /*
@@ -1145,6 +1155,7 @@ public class UserInterface extends Application {
         scene.addEventFilter(javafx.scene.input.KeyEvent.KEY_RELEASED, e -> {
             // A pan key let go (0.7.135): heard even while typing, so none is left held.
             if (panKeys != null && panKeys.panKey(e.getCode(), false)) e.consume();
+            openingPolicies.released(e.getCode());
         });
 
         // THE SCROLL UNDER A CRUMB (UX2; Frame.file()): the page's place filed at every press and Esc, before the click's hand
@@ -1392,8 +1403,8 @@ public class UserInterface extends Application {
         // is open (0.7.22): on a cold start there is nothing of a city to
         // show around them. See menuPage().
         boolean overBackdrop = !cityOpen && coldMenu(screen);
-        showTitleLayer("showMainMenu".equals(screen) || FoundingScreen.SCREEN.equals(screen) || overBackdrop,
-                FoundingScreen.SCREEN.equals(screen) || overBackdrop);
+        boolean founding = FoundingScreen.SCREEN.equals(screen) || OpeningPolicies.SCREEN.equals(screen);
+        showTitleLayer("showMainMenu".equals(screen) || founding || overBackdrop, founding || overBackdrop, keepPage);
         refreshConstructionPanel();
         refreshHeader();
         refreshTabRail();
@@ -1509,7 +1520,7 @@ public class UserInterface extends Application {
 
     /** The screens isGameMenu() names, in one list so a check can walk them (TR2's review: ReplayCheck kept a copy of it). */
     static final List<String> GAME_MENUS = List.of("showMainMenu", "showSavingMenu", "showSaveSlotConfirm",
-            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, ReplayMode.LIST);
+            "showLoadMenu", "loadSlot", "showSaveResult", "showSettingsMenu", "showCreditsMenu", FoundingScreen.SCREEN, OpeningPolicies.SCREEN, ReplayMode.LIST);
 
     /**
      * Where a scroller inside the CURRENT screen was left, by name.
@@ -3057,7 +3068,7 @@ public class UserInterface extends Application {
        the way back to it.
        ===================================================================== */
 
-    /** The layer the main menu and the founding screen draw on - and, with no city open, Settings, Load and Save (0.7.22): the backdrop, a dimmer, and what the screen puts on it. */
+    /** The layer the main menu, the founding screen and the opening policies (FO2) draw on - and, with no city open, Settings, Load and Save (0.7.22): the backdrop, a dimmer, and what the screen puts on it. */
     private StackPane titleLayer;
     private javafx.scene.canvas.Canvas backdrop;
     private Region titleDim;
@@ -3078,7 +3089,7 @@ public class UserInterface extends Application {
      * The title layer shown or taken away, and emptied for the screen about
      * to draw on it. Called by clearMenu() on every screen change.
      */
-    private void showTitleLayer(boolean show, boolean dim) {
+    private void showTitleLayer(boolean show, boolean dim, boolean keep) {
         if (windowStack == null) return;
         if (!show) {
             if (titleLayer != null) windowStack.getChildren().remove(titleLayer);
@@ -3111,7 +3122,8 @@ public class UserInterface extends Application {
             titleLayer.setStyle("-fx-background-color: " + Palette.STAGE + ";");
         }
         Kept.give(titleDim.visibleProperty(), dim);
-        titleContent.getChildren().clear();
+        // A kept screen's redraw (the opening policies', FO2) sets its nodes on the ones on show.
+        if (!keep) titleContent.getChildren().clear();
         if (!windowStack.getChildren().contains(titleLayer)) {
             // Over the window, under a dialog that might already be up.
             windowStack.getChildren().add(1, titleLayer);
@@ -3780,7 +3792,7 @@ public class UserInterface extends Application {
      * what they are doing can do something on - and because the rail is on
      * screen from here, every other screen is one click away rather than three.
      */
-    private void openCity() {
+    void openCity() {   // package-private since FO2: the opening policies' Start and Skip
         /*
          * THE CITY'S NAME IN THE WINDOW'S TITLE (0.7.10), beside the build -
          * set here because this is where every city opens, founded or loaded.
@@ -3840,18 +3852,20 @@ public class UserInterface extends Application {
         governmentScreen.forget();
         tradeScreen.forget();
         policyScreen.forget();
+        // ...and what was staged there and never applied, about the last city's dials (FO2).
+        policyScreen.dropProposal();
         // ...and Rankings (KP7): its kept page is the last city's (Household money's pool is forgotten with People's, above).
         rankingsScreen.forget();
         // ...and the header and the rail hand the next city none of this one's nodes (UP2).
         forgetChrome();
     }
 
-    /** The founding screen's last step: found the city as chosen, and open it. */
+    /** The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. */
     void foundCity(Founding choices) {
         game.newGame(choices);
         Currency.use(game.getCurrency());   // FM1: the founded city's sign
         anotherCity();
-        openCity();
+        openingPolicies.show();
     }
 
     /* ===== THE PLAYER'S SAVE OFF THE CLOCK (UP6, 2026-11-06) ================
@@ -4161,7 +4175,7 @@ public class UserInterface extends Application {
     }
 
     /** Every tooltip showing, put away - so one is not left hanging over the menu Esc opens. */
-    private static void hideTooltips() {
+    static void hideTooltips() {
         for (javafx.stage.Window w : new ArrayList<>(javafx.stage.Window.getWindows())) {
             if (w instanceof Tooltip tip && tip.isShowing()) tip.hide();
         }
