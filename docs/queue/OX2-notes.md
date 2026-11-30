@@ -365,9 +365,10 @@ gates and nights, beside ensembles (so no timing figure here is a verdict).
   | Household money, a cell open | 8 | 15.9 red | 39.9 red | 39.6 red |
 
   So **main's Household money is red too, where the nightly never came** (it died at 68). It is main's and not the
-  families': OX2 reads lower on another city. Not looked into; KT4, the ship file's second row. The timing harness's
+  families': OX2 reads lower on another city. Not looked into; KT4. The timing harness's
   verdict is the nightly's (`tools/nightly.sh`), not these readings.
-- **Not `FundLedger`'s, so not mended here**: FAR1, the ship file's queued row. The probes are not committed.
+- **Not `FundLedger`'s, so not mended here**: FAR1 (the rows, the harness's call) and KT4 are built in batch FAR1, so the
+  ship file queues neither (the orchestrator, 12:36). The probes are not committed.
 
 ## The trace and the ensemble
 
