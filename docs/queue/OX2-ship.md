@@ -10,7 +10,5 @@ DeathRecordCheck's m60 pair the layoff's greatest same-month excess over its twi
 A young city's orphan section, mostly its arrivals' children, falls to about one orphan (an arrivals wave over its
 twin: 10.66 on main's model, 0.43); the residue Jerus named stays ("they're the orphans"). DeathRecordCheck's new
 sections 5-7: the arrivals as families, a layoff beside owner families (+14.14 on main's model, now -1.13), and the
-pair closed at five later months, its two-year means within 0.15 of the twin's (0.111). Nothing saved.
-
-## known-reds
-KeptCheck | the fund's Portfolio: each month hands back nine in ten of the nodes it draws again, or more | HT1-H | 2026-11-29 | Reached only on OX2's played path (main's FamilyModel on the same 0.9.226 classes: 9,118 of 9,272, OK; here 9,934 of 11,239): the fund's short paper rolls about 56 of 470 nodes a month, rows replaced, which Redraws counts as lost through min(last, now), while the section's own pool law is green (0 made held still). PROPOSED by the builder for the orchestrator's judgment; docs/queue/OX2-notes.md, "After REV-OX2's mend"
+pair closed at thirteen later months, the families' laws asserted in every month of both towns. KeptCheck reads a
+page's reuse by the scopes and roles that persist, so rows replaced one for one no longer read as lost. Nothing saved.
