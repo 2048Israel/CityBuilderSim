@@ -3,6 +3,7 @@ package ham.citybuildersim.ui;
 import ham.citybuildersim.Founding;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.Sector;
+import javafx.collections.ListChangeListener;
 import javafx.event.Event;
 import javafx.geometry.Bounds;
 import javafx.scene.Node;
@@ -214,6 +215,18 @@ public final class OpeningBench {
             if (b == null || b.isDisabled()) throw new IllegalStateException(card + "'s " + glyph + " is " + (b == null ? "absent" : "off"));
             b.fire();
         });
+    }
+
+    /** How often the popup's layer was emptied or filled while the window was drawn again: none, for a redraw that set its figures on the nodes on show. */
+    public int layerChanges() throws Exception {
+        int[] n = {0};
+        act(() -> {
+            ListChangeListener<Node> heard = c -> n[0]++;
+            ui.titleContent().getChildren().addListener(heard);
+            ui.redraw();
+            ui.titleContent().getChildren().removeListener(heard);
+        });
+        return n[0];
     }
 
     /** A card's words, found by its title. */

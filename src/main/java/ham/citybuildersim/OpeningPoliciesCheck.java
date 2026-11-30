@@ -148,7 +148,6 @@ public final class OpeningPoliciesCheck {
         }
         check("four pages, as Jerus named them: " + OpeningBench.popupPages(), b.words().containsAll(OpeningBench.popupPages()) && OpeningBench.popupPages().size() == 4);
         check("every card has words of its own (" + popup.stream().mapToInt(List::size).sum() + ")", popup.stream().allMatch(w -> w.size() > 6));
-        check("no card has an Apply of its own", !b.hasAction("Set"));
         b.press("Subsidies");
         List<String> missing = new ArrayList<>();
         for (Sector s : g.getSectors().all()) if (!b.card(s.label()).contains("not protected")) missing.add(s.label());
@@ -173,7 +172,10 @@ public final class OpeningPoliciesCheck {
         found(b, Founding.defaults());
         setOnThePopup(b, g);
         check("six changes are staged: " + b.staged(), b.staged().size() == DIALS.size() + 1);
-        check("a moved dial offers no Apply on the popup", !b.hasAction("Set") && !b.hasAction("Leave it"));
+        for (Dial d : DIALS) {
+            b.press(d.page());
+            check(d.card() + ": moved, it offers no Apply on the popup", !b.hasAction("Set") && !b.hasAction("Leave it"));
+        }
         check("nothing has reached the city yet", nothingPromised(g) && g.getDecisions().size() == 0);
         b.press("Pensions");
         b.press("Subsidies");
@@ -361,6 +363,7 @@ public final class OpeningPoliciesCheck {
                             && same(b.buttonBox("Skip"), skip));
                 }
             }
+            check(at + ": a redraw takes nothing off the popup's layer and puts nothing on it", b.layerChanges() == 0, b.layerChanges() + " changes");
             // A sector protected down the list leaves the list where it was.
             b.press("Subsidies");
             double place = b.scrollTo(.6);
