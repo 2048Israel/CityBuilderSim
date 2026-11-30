@@ -1,6 +1,17 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.BuildingLook;
+import ham.citybuildersim.ui.Icons;
+import ham.citybuildersim.ui.Palette;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * The migration's safety net: buildings.json must produce exactly the templates
@@ -11,6 +22,10 @@ import java.util.List;
  * zero, an id that lands on the wrong building, a job tier that never loads.
  * Field-by-field equality against the built-ins is the only check that catches
  * that.
+ *
+ * Since UX6 it holds the catalogue's look as well (look()): a building added to
+ * the file is a building a screen draws, so its icon and its colour are read
+ * here, beside its numbers.
  */
 public class BuildingDataCheck {
 
@@ -979,9 +994,312 @@ public class BuildingDataCheck {
         assertTrue("lookup by name still works",
                 live.getTemplateByName("House") != null);
 
+        /* ---------- what each looks like ---------- */
+        look(data);
+
         System.out.println(fails == 0
                 ? "\nbuildings.json matches the built-in definitions exactly."
                 : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /* =====================================================================
+       THE ICON AND THE COLOUR (UX6, 2026-11-30)
+
+       What a building looks like is BuildingLook's, read off the catalogue
+       here because the catalogue is what a new building is added to. The
+       paths are read by JavaFX's own reader of SVGPath's content, which
+       throws on what SVGPath would log and leave undrawn; no window and no
+       toolkit, so it costs the harness nothing.
+       ===================================================================== */
+
+    /** How light a colour is against a ground, at the least, to be a line or an icon's stroke (WCAG's ratio; the chart lines' rule). */
+    static final double LEGIBLE = 4;
+
+    /** How far apart two families' own colours stand, in hundredths of OKLab: told apart side by side, with their groups' names beside them. */
+    static final double FAMILIES_APART = 6;
+
+    /** How far from a verdict every building's colour stands, in hundredths of OKLab. */
+    static final double FROM_A_VERDICT = 5;
+
+    /** How much lighter each step of a family is than the one before, in hundredths of OKLab's lightness. */
+    static final double STEP = 4.5;
+
+    /** How many pixels of ink two kinds' icons differ by at 20 px, of the hundred or so each draws. */
+    static final double TELL_APART = 12;
+
+    static void look(List<BuildingsTemplate> data) {
+        System.out.println("\n--- the icon and the colour ---");
+        Map<Integer, String> listed = BuildingLook.listed();
+        Map<String, String> bases = BuildingLook.bases();
+
+        // every building has both
+        int bare = 0;
+        for (BuildingsTemplate t : data) {
+            var look = BuildingLook.of(t);
+            if (look.icon() == null || look.icon().isBlank() || look.colour() == null || !look.colour().matches("#[0-9a-f]{6}")) {
+                bare++;
+                System.out.println("  " + t.getId() + " " + t.getName() + ": " + look);
+            }
+        }
+        assertTrue("every building in the file has an icon and a colour", bare == 0);
+
+        // no two of a group share both
+        Map<String, BuildingsTemplate> seen = new HashMap<>();
+        int shared = 0;
+        for (BuildingsTemplate t : data) {
+            BuildingsTemplate other = seen.put(BuildCard.group(t) + "|" + BuildingLook.of(t), t);
+            if (other == null) continue;
+            shared++;
+            System.out.println("  " + other.getId() + " " + other.getName() + " and " + t.getId() + " " + t.getName() + " share their icon and their colour in "
+                    + BuildCard.group(t) + ": the new one's line in BuildingLook's table is owed");
+        }
+        assertTrue("no two kinds of a group share both", shared == 0);
+
+        // the table's own lines
+        Map<Integer, BuildingsTemplate> byId = new HashMap<>();
+        Set<String> groups = new LinkedHashSet<>();
+        for (BuildingsTemplate t : data) {
+            byId.put(t.getId(), t);
+            groups.add(BuildCard.group(t));
+        }
+        int strange = 0;
+        for (var e : listed.entrySet()) {
+            BuildingsTemplate t = byId.get(e.getKey());
+            String line = e.getValue();
+            boolean home = t != null && (line.equals(BuildCard.group(t))
+                    || "Schools".equals(line) && BuildAdvice.EDUCATION.equals(BuildAdvice.categoryOf(t).name()));
+            if (home) continue;
+            strange++;
+            System.out.println("  the table's " + e.getKey() + " under " + line + ": " + (t == null ? "no such building" : t.getName() + ", which is compared under " + BuildCard.group(t)));
+        }
+        assertTrue("the table's " + listed.size() + " kinds are buildings of the file, each under its own group", strange == 0);
+        Map<String, Integer> worn = new HashMap<>();
+        int twice = 0;
+        for (int id : listed.keySet()) {
+            if (!byId.containsKey(id)) continue;
+            Integer other = worn.put(BuildingLook.icon(byId.get(id)), id);
+            if (other == null) continue;
+            twice++;
+            System.out.println("  " + other + " and " + id + " wear one icon");
+        }
+        assertTrue("no two kinds of the table wear one icon, whatever their groups", twice == 0);
+
+        // the families hold Industry's groups, each once
+        List<String> gathered = new ArrayList<>();
+        for (var f : BuildingLook.Family.values()) gathered.addAll(f.groups());
+        Set<String> industry = new TreeSet<>();
+        for (BuildingsTemplate t : data) if (BuildAdvice.INDUSTRY.equals(BuildAdvice.categoryOf(t).name())) industry.add(BuildCard.group(t));
+        assertTrue("Industry's " + industry.size() + " groups are each in one family, and the families hold no other",
+                gathered.size() == industry.size() && new TreeSet<>(gathered).equals(industry));
+        boolean sides = true;
+        for (BuildingsTemplate t : data) {
+            var f = BuildingLook.family(t);
+            if (industry.contains(BuildCard.group(t))) sides &= f.groups().contains(BuildCard.group(t));
+            else sides &= f == (BuildAdvice.categoryOf(t).cityBuilds() ? BuildingLook.Family.CITY : BuildingLook.Family.MARKET);
+        }
+        assertTrue("...and every other building is the city's or the market's, by who builds its category", sides);
+
+        // a building the table has no line for: the same catalogue under ids nobody has
+        int lost = 0;
+        List<BuildingsTemplate> strangers = new BuildingCatalog().load();
+        for (BuildingsTemplate t : strangers) {
+            t.setId(t.getId() + 100000);
+            String group = BuildCard.group(t);
+            String expected = bases.containsKey(group) ? bases.get(group) : Icons.ofCategory(BuildAdvice.categoryOf(t).name());
+            var look = BuildingLook.of(t);
+            if (!look.icon().equals(expected) || !look.colour().equals(BuildingLook.family(t).colour())
+                    || look.icon().equals(Icons.OVERVIEW)) {
+                lost++;
+                System.out.println("  " + t.getName() + " under an id of its own, in " + group + ": " + look);
+            }
+        }
+        assertTrue("a building the table has no line for gets its group's base glyph and its family's colour", lost == 0 && !strangers.isEmpty());
+        Set<String> unlined = new TreeSet<>(groups);
+        unlined.removeAll(bases.keySet());
+        for (BuildingsTemplate t : data) if (BuildAdvice.EDUCATION.equals(BuildAdvice.categoryOf(t).name())) unlined.remove(BuildCard.group(t));
+        assertTrue("every group has a base glyph (a school's is its category's)" + (unlined.isEmpty() ? "" : ": not " + unlined), unlined.isEmpty());
+
+        // the paths
+        Map<String, String> paths = new LinkedHashMap<>();
+        for (BuildingsTemplate t : data) paths.putIfAbsent(BuildingLook.icon(t), t.getId() + " " + t.getName());
+        for (var e : bases.entrySet()) paths.putIfAbsent(e.getValue(), e.getKey() + "'s base glyph");
+        int unread = 0, outside = 0;
+        for (var e : paths.entrySet()) {
+            List<double[]> strokes = strokes(e.getKey());
+            if (strokes == null) {
+                unread++;
+                System.out.println("  " + e.getValue() + ": SVGPath cannot read " + e.getKey());
+                continue;
+            }
+            double[] b = box(strokes);
+            if (b[0] >= 1 - 1e-3 && b[1] >= 1 - 1e-3 && b[2] <= 23 + 1e-3 && b[3] <= 23 + 1e-3 && Math.max(b[2] - b[0], b[3] - b[1]) >= 12) continue;
+            outside++;
+            System.out.printf("  %s: drawn over %.2f..%.2f by %.2f..%.2f%n", e.getValue(), b[0], b[2], b[1], b[3]);
+        }
+        assertTrue("every path (" + paths.size() + ") reads as SVGPath's content does", unread == 0);
+        assertTrue("...and lies on the 24 by 24 grid with its stroke, filling half of it or more", outside == 0);
+        int moved = 0;
+        for (var e : paths.entrySet()) {
+            List<double[]> whole = strokes(e.getKey()), smaller = strokes(Icons.placed(e.getKey(), .5, 3, -1));
+            if (whole == null) continue;
+            boolean same = smaller != null && !whole.isEmpty();
+            if (same) {
+                double[] was = box(whole), is = box(smaller);
+                for (int i = 0; i < 4; i++) same &= Math.abs(is[i] - (was[i] * .5 + (i % 2 == 0 ? 3 : -1))) < .02;
+            }
+            if (same) continue;
+            moved++;
+            System.out.println("  " + e.getValue() + " at half its size and moved: " + Icons.placed(e.getKey(), .5, 3, -1));
+        }
+        assertTrue("every outline made smaller and moved (Icons.placed) is the same outline, smaller and moved", moved == 0);
+
+        // told apart at 20 px
+        Map<String, Map<String, float[]>> drawn = new LinkedHashMap<>();
+        for (BuildingsTemplate t : data) {
+            List<double[]> strokes = strokes(BuildingLook.icon(t));
+            if (strokes != null) drawn.computeIfAbsent(BuildCard.group(t), k -> new LinkedHashMap<>()).put(t.getName(), ink(strokes));
+        }
+        double nearest = Double.MAX_VALUE;
+        String pair = "";
+        for (var group : drawn.values()) {
+            List<String> names = new ArrayList<>(group.keySet());
+            for (int i = 0; i < names.size(); i++) for (int j = i + 1; j < names.size(); j++) {
+                double d = 0;
+                float[] a = group.get(names.get(i)), b = group.get(names.get(j));
+                for (int p = 0; p < a.length; p++) d += Math.abs(a[p] - b[p]);
+                if (d < nearest) {
+                    nearest = d;
+                    pair = names.get(i) + " and " + names.get(j);
+                }
+            }
+        }
+        System.out.printf("  the nearest pair at 20 px: %s, %.1f pixels of ink apart%n", pair, nearest);
+        assertTrue("any two kinds of a group differ at 20 px by " + (int) TELL_APART + " pixels of ink or more", nearest >= TELL_APART);
+
+        // the colours
+        int faint = 0, loud = 0, flat = 0, near = 0;
+        var families = BuildingLook.Family.values();
+        for (var f : families) {
+            double before = -1;
+            for (String c : f.steps()) {
+                for (String ground : new String[] {Palette.PANEL, Palette.RAISED}) {
+                    if (contrast(c, ground) >= LEGIBLE) continue;
+                    faint++;
+                    System.out.printf("  %s's %s on %s: %.2f to 1%n", f, c, ground, contrast(c, ground));
+                }
+                for (String verdict : new String[] {Palette.GOOD, Palette.WARN, Palette.BAD}) {
+                    if (apart(c, verdict) >= FROM_A_VERDICT) continue;
+                    loud++;
+                    System.out.printf("  %s's %s and the verdict %s: %.1f apart%n", f, c, verdict, apart(c, verdict));
+                }
+                double light = 100 * oklab(c)[0];
+                if (light - before < STEP && before >= 0) {
+                    flat++;
+                    System.out.printf("  %s's %s is %.1f lighter than the step before%n", f, c, light - before);
+                }
+                before = light;
+            }
+            for (var g : families) {
+                if (g.ordinal() <= f.ordinal() || apart(f.colour(), g.colour()) >= FAMILIES_APART) continue;
+                near++;
+                System.out.printf("  %s and %s: %.1f apart%n", f, g, apart(f.colour(), g.colour()));
+            }
+        }
+        assertTrue("every colour is legible on the panel and on a raised block (" + (int) LEGIBLE + " to 1)", faint == 0);
+        assertTrue("...none is near a verdict's", loud == 0);
+        assertTrue("...each family's steps lighten one by one", flat == 0);
+        assertTrue("...and the families' own colours tell apart", near == 0);
+        boolean own = true;
+        for (BuildingsTemplate t : data) own &= BuildingLook.family(t).steps().contains(BuildingLook.colour(t));
+        assertTrue("every building's colour is one of its family's steps", own);
+    }
+
+    /** An SVG path's strokes as JavaFX reads them, each a straight piece from (x, y) to (x, y), its curves flattened to a hundredth of the grid; null for one SVGPath cannot read. */
+    static List<double[]> strokes(String path) {
+        com.sun.javafx.geom.Path2D read = new com.sun.javafx.geom.Path2D();
+        try {
+            read.appendSVGPath(path);
+        } catch (RuntimeException unreadable) {
+            return null;
+        }
+        List<double[]> out = new ArrayList<>();
+        float[] to = new float[6];
+        double x = 0, y = 0, startX = 0, startY = 0;
+        for (var i = read.getPathIterator(null, .01f); !i.isDone(); i.next()) {
+            int kind = i.currentSegment(to);
+            double toX = kind == com.sun.javafx.geom.PathIterator.SEG_CLOSE ? startX : to[0];
+            double toY = kind == com.sun.javafx.geom.PathIterator.SEG_CLOSE ? startY : to[1];
+            if (kind == com.sun.javafx.geom.PathIterator.SEG_MOVETO) {
+                startX = toX;
+                startY = toY;
+            } else out.add(new double[] {x, y, toX, toY});
+            x = toX;
+            y = toY;
+        }
+        return out;
+    }
+
+    /** The box an outline's strokes lie in: its left, top, right and bottom. */
+    static double[] box(List<double[]> strokes) {
+        double[] b = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
+        for (double[] s : strokes) for (int end = 0; end < 4; end += 2) {
+            b[0] = Math.min(b[0], s[end]);
+            b[1] = Math.min(b[1], s[end + 1]);
+            b[2] = Math.max(b[2], s[end]);
+            b[3] = Math.max(b[3], s[end + 1]);
+        }
+        return b;
+    }
+
+    /** The ink of an outline at 20 px, two units wide with round ends as Pieces.icon strokes it: each pixel's part covered, at nine points a pixel. */
+    static float[] ink(List<double[]> strokes) {
+        boolean[] on = new boolean[3600];
+        for (double[] s : strokes) {
+            double dx = s[2] - s[0], dy = s[3] - s[1], length = dx * dx + dy * dy;
+            int left = (int) ((Math.min(s[0], s[2]) - 1) * 2.5), right = (int) ((Math.max(s[0], s[2]) + 1) * 2.5);
+            int top = (int) ((Math.min(s[1], s[3]) - 1) * 2.5), bottom = (int) ((Math.max(s[1], s[3]) + 1) * 2.5);
+            for (int py = Math.max(0, top); py <= Math.min(59, bottom); py++) for (int px = Math.max(0, left); px <= Math.min(59, right); px++) {
+                double x = (px + .5) / 2.5 - s[0], y = (py + .5) / 2.5 - s[1];
+                double along = length == 0 ? 0 : Math.max(0, Math.min(1, (x * dx + y * dy) / length));
+                if ((x - along * dx) * (x - along * dx) + (y - along * dy) * (y - along * dy) <= 1) on[py * 60 + px] = true;
+            }
+        }
+        float[] out = new float[400];
+        for (int i = 0; i < on.length; i++) if (on[i]) out[i / 60 / 3 * 20 + i % 60 / 3] += 1 / 9f;
+        return out;
+    }
+
+    /** A colour's red, green and blue, as light and not as the byte. */
+    static double[] light(String colour) {
+        double[] out = new double[3];
+        for (int i = 0; i < 3; i++) {
+            double c = Integer.parseInt(colour.substring(1 + 2 * i, 3 + 2 * i), 16) / 255.0;
+            out[i] = c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+        }
+        return out;
+    }
+
+    /** WCAG's contrast of two colours, from 1 to 21. */
+    static double contrast(String a, String b) {
+        double[] x = light(a), y = light(b);
+        double m = .2126 * x[0] + .7152 * x[1] + .0722 * x[2] + .05, n = .2126 * y[0] + .7152 * y[1] + .0722 * y[2] + .05;
+        return Math.max(m, n) / Math.min(m, n);
+    }
+
+    /** A colour in OKLab: its lightness from 0 to 1, and its two axes of hue. */
+    static double[] oklab(String colour) {
+        double[] c = light(colour);
+        double l = Math.cbrt(.4122214708 * c[0] + .5363325363 * c[1] + .0514459929 * c[2]);
+        double m = Math.cbrt(.2119034982 * c[0] + .6806995451 * c[1] + .1073969566 * c[2]);
+        double s = Math.cbrt(.0883024619 * c[0] + .2817188376 * c[1] + .6299787005 * c[2]);
+        return new double[] {.2104542553 * l + .7936177850 * m - .0040720468 * s,
+                1.9779984951 * l - 2.4285922050 * m + .4505937099 * s, .0259040371 * l + .7827717662 * m - .8086757660 * s};
+    }
+
+    /** How far apart two colours look, in hundredths of OKLab. */
+    static double apart(String a, String b) {
+        double[] x = oklab(a), y = oklab(b);
+        return 100 * Math.sqrt((x[0] - y[0]) * (x[0] - y[0]) + (x[1] - y[1]) * (x[1] - y[1]) + (x[2] - y[2]) * (x[2] - y[2]));
     }
 }
