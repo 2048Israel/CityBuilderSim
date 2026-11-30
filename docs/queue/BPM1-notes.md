@@ -184,10 +184,35 @@ Nothing: no question was his.
 
 ## 8. The ensemble
 
-Owed: on the gate box, on a head with ASH2 merged, against the newest baseline, its bank failures named against the baseline's.
-RES4 shipped first (0.9.225, merged here at e31aa13c7: only the generated docs conflicted, regenerated; BondPremiumCheck, HoldersCheck
-with main's known reds only, SaveFileCheck and BankCheck green on the merge, section 11's m176 and m200 unchanged), so the
-baseline is `docs/ensemble/0.9.225.md` (label RES4). Pending ASH2.
+**Owed on the head that ships**: BPM1 on main at 0.9.226 (ASH2) alone, 80 of 80 on the gate box against `docs/ensemble/0.9.226.md`,
+the bank failures named. Its baseline will be `docs/ensemble/BPM1.md`.
+
+**The order (the orchestrator, 2026-11-29).** RES4 shipped as 0.9.225 (merged at e31aa13c7: only the generated docs conflicted;
+BondPremiumCheck, SaveFileCheck and BankCheck green, HoldersCheck with main's known reds, section 11's m176 and m200 unchanged), and
+ASH2 as 0.9.226 (its final model merged at c152b68d6, main at 70dbea479). ASH4-A was to ship next, so its model (be31e44cb) was merged
+at 2b4b65fa6 and the ensemble run there. Its dry run then showed its business-bond half slowing small young towns, the half was ruled
+out, and BPM1 ships first. ASH4-A was taken out by history, not by a revert: batch/BPM1 was reset to 70dbea479, and the old head is
+origin's keep/BPM1-c933f83d7. No ASH4-A commit is an ancestor, and `git diff d25256ea6 -- src` is BPM1's nine files.
+
+**The pair's earlier reading, 2b4b65fa6 (BPM1, 0.9.226 and ASH4-A with the half since ruled out). It stands for no head that ships.**
+Against 0.9.226's: PASS, hard 10/10, 23 of 26 criteria; its baseline is on keep/BPM1-c933f83d7 only.
+
+| bank failures, cumulative at the recorded end | AUTO2 | ZERO_SLACK | ZERO_HOT | SHOCK | HIGH | all |
+|---|---|---|---|---|---|---|
+| 2b4b65fa6 (BPM1, ASH2, ASH4-A) | 34 | 32 | 15 | 30 | 30 | 141 |
+| ASH4-A-2 (ASH2, ASH4-A; its own score) | 74 | 57 | 18 | 52 | 49 | 250 |
+| 0.9.226 (ASH2) | 102 | 71 | 24 | 64 | 57 | 318 |
+| 0.9.225 (RES4) | 84 | 60 | 22 | 54 | 53 | 273 |
+
+Its changed verdicts were all info: SHOCK K2 PASS to FAIL (m720-840 inflation 3.26% [-1.19% to 6.85%] for <= 3.00%; 2.84% on 0.9.226,
+2.89% on ASH4-A-2; less its twin's, -0.11% for <= 1.00%), and HIGH R2, SHOCK T2 and HIGH T2 FAIL to PASS. A1 was 2.79% (12 of 16 in
+band; 2.76% on 0.9.226).
+
+**Two starts that were not runs.** The first, on c152b68d6, was launched without looking at the box again first: two ensembles were
+there, so the runner fell back to the laptop and started five runs there, which the brief forbids. They ran 64 s (15:22:21 to 15:23:25) and were stopped
+with `ensemble.sh --stop BPM1`, which finds a run's processes by the run's folder and label in their command lines (24, all this
+run's, nothing left) and not by captured process ids, as the brief asks. Its partial runs were never scored. The second, queued on
+the box on c152b68d6, was ended by its own caller's three process ids when ASH4-A was to be merged first (8 partial runs).
 
 ## 9. REV-BPM1 (Codex, on ce3e5a208): three findings, all mended
 
