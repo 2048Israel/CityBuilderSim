@@ -1104,30 +1104,51 @@ public class BuildCardCheck {
                 && BuildCard.wordKind("Sold 1 Diner to the city by compulsory purchase", false, true) == BuildCard.WordKind.SELLING
                 && BuildCard.wordKind("Scrapped 1 Diner - losses", true, true) == BuildCard.WordKind.BUILDING);
 
+        // Fixture: the landlords order a block of flats, which waits longer than the duplexes after it in the catalogue (KT2).
+        BuildingsTemplate flats = template(g, "Low-Rise Apartments"), duplex = template(g, "Duplex");
+        boolean[] placed = new boolean[1];
+        quietly(() -> {
+            g.getSectors().realEstate().addCash(Founding.WEALTHY_CASH);
+            placed[0] = g.buildFor(g.getSectorInvestor(g.getSectors().realEstate().key()), flats, 1);
+        });
+        assertTrue(String.format(java.util.Locale.ROOT, "fixture: the landlords' flats on site wait %.1f months, and the duplexes after them in the catalogue %.1f",
+                g.onSitePaceMonths(flats), g.onSitePaceMonths(duplex)), placed[0] && onSite(g.getBuildingManager(), duplex) > 0
+                && g.onSitePaceMonths(flats) > g.onSitePaceMonths(duplex));
         // One sector's investors: its own buildings, its word, and building while investors are.
-        boolean own = true;
+        boolean own = true, same = true, weighsNone = true, weighsEach = true;
+        int building = 0, resting = 0;
         for (Sector s : g.getSectors().all()) {
+            long before = BuildCard.weighings;
             BuildCard.SectorInvestors si = BuildCard.sectorInvestors(g, s);
+            weighsNone &= BuildCard.weighings == before;
+            if (si.theirs()) building++; else resting++;
             int mine = 0;
             for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
                 // ...its market buildings: not the city's own, the Strategic Reserve among them (0.7.85, BuildCard.citys()).
                 if (!BuildCard.citys(t) && BuildCard.ownerOf(g, t) == s) mine++;
             }
-            own &= si.word().equals(g.getLastInvestment(s.key())) && si.buildings().size() == mine
+            List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, s);
+            weighsEach &= BuildCard.weighings == before + mine;
+            own &= si.word().equals(g.getLastInvestment(s.key())) && weighed.size() == mine
                     && si.landBlocked() == g.getLandBlockedSectors().contains(s.key());
-            for (BuildCard.Investors i : si.buildings()) own &= i.owner() == s;
+            for (BuildCard.Investors i : weighed) own &= i.owner() == s;
+            same &= saysWhatTheyWeigh(si, weighed);
         }
         BuildCard.SectorInvestors shops = BuildCard.sectorInvestors(g, g.getSectors().retail());
         boolean branch = false;
-        for (BuildCard.Investors i : shops.buildings()) branch |= i.slot().equals("Bank");
+        for (BuildCard.Investors i : BuildCard.sectorBuildings(g, shops.owner())) branch |= i.slot().equals("Bank");
         assertTrue("a sector's investors are its own market buildings' lines and its word - Retail's with the bank's branch",
                 own && branch);
+        assertTrue("...its word, what its investors have on site and the longest wait are read off the sites to the bit what its buildings' "
+                + "own lines add up to, for the " + building + " building and the " + resting + " not", same && building > 0 && resting > 0);
+        assertTrue("...and weigh no building (a card of the Sectors list shows the word alone, KT2), where its buildings' lines weigh each once",
+                weighsNone && weighsEach);
         BuildingsTemplate store = template(g, "Department Store");
         BuildCard.SectorInvestors lux = BuildCard.sectorInvestors(g, g.getSectors().luxuryRetail());
         assertTrue("fixture (section 5): Luxury Retail's three department stores are still on site", onSite(g.getBuildingManager(), store) >= 3);
         long theirSites = 0;
         double wait = 0;
-        for (BuildCard.Investors i : lux.buildings()) {
+        for (BuildCard.Investors i : BuildCard.sectorBuildings(g, lux.owner())) {
             if (!i.theirs()) continue;
             theirSites += i.onSite();
             wait = Math.max(wait, i.months());
@@ -1142,6 +1163,23 @@ public class BuildCardCheck {
         assertTrue("...and a sector with nothing on site does not: " + mines.kind() + ", " + mines.word(),
                 !mines.theirs() && mines.kind() == BuildCard.wordKind(mines.word(), false, mines.landBlocked()));
     }
+    /** Whether a sector's line, which weighs nothing, says what its weighed buildings' lines add up to: whose orders are on their sites, how much, the longest wait, and the kind that makes (KT2). */
+    static boolean saysWhatTheyWeigh(BuildCard.SectorInvestors si, List<BuildCard.Investors> weighed) {
+        boolean theirs = false, yours = false;
+        long sites = 0;
+        double wait = 0;
+        for (BuildCard.Investors i : weighed) {
+            if (!i.theirs()) continue;
+            theirs = true;
+            yours |= i.yoursToo();
+            sites += i.onSite();
+            wait = Math.max(wait, i.months());
+        }
+        return si.theirs() == theirs && si.yoursToo() == yours && si.onSite() == sites
+                && Double.doubleToLongBits(si.months()) == Double.doubleToLongBits(wait)
+                && si.kind() == BuildCard.wordKind(si.word(), theirs, si.landBlocked());
+    }
+
     /** The compact card's text-only reader, without constructing a screen or starting the toolkit. */
     static void shortWords() throws ReflectiveOperationException {
         var shortWord = Class.forName("ham.citybuildersim.ui.SectorScreen").getDeclaredMethod("shortWord", String.class);
