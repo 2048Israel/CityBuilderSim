@@ -93,7 +93,7 @@ other lanes with it: before, the mean (and the most) during, after. The laptop's
 | KnownRedsCheck | 19 (4.9), 19 (4.9) | 19, 21; suite step 21, 24 | 81, 84 (86), 80; 80, 82 (83), 79 | - |
 | KeptCheck | 352 (338) | 2,123 | 35, 38 (44), 41 | 30, 41 (47), 40 |
 | LongPlaytest | 421 (407) | 2,135 | 41, 42 (47), 39 | 38, 40 (47), 35 |
-| CentralBankCheck | 576 (563) | CBCLAP | 41, 42 (44), 41 | CBCPCT |
+| CentralBankCheck | 576 (563) | 2,811 | 41, 42 (44), 41 | 35, 33 (40), 26 |
 | a pick of 26 (27 run: CardCheck names BuildCardCheck too) | 574 | 3,135 | 42, 42 (47), 35 | 79 to 85, other lanes' JVMs beside it |
 
 The pick is the first 26 of MR1's 29. A whole `batch-check.sh` call adds 45 to 55 s of compile, maps and Stale on the laptop,
@@ -106,7 +106,7 @@ wherever the suite runs.
 - **What a check costs the laptop now:** an ssh and two shells, with the compile, maps and Stale around it. KeptCheck there held
   2.9 GB of commit (its JVM 2,765 MB, the runner 170) for 35 minutes, 5.6 points of the laptop's 52.6 GB; a pick held three JVMs.
 - **The break-even.** The trip for a harness of no length is 15 s; the same step here is about 3 s, and a harness takes the
-  laptop three to four times the box's seconds (KnownRedsCheck 19 and 21 against 4.9; the longer ones 5 to 6 times). 15 + t =
+  laptop three to four times the box's seconds (KnownRedsCheck 19 and 21 against 4.9; the long ones five to six times). 15 + t =
   3 + r t gives t = 5.7 s at r = 3.1 and 4 s at r = 4: `SHORT = 5`.
 - **How many at once** (SaveFile, Landmass, Replay, SaveSlot, EarthTerrain, CapitalGains, Bridge, Materials and GdpCheck, 266 s
   of them in a gate, from 1 to 5 worktrees; each check a pool of three JVMs under AllChecks' own CPU and memory guard):
