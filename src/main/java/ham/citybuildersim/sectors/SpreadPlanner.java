@@ -763,6 +763,11 @@ public final class SpreadPlanner {
             while (figures.size() > TRAILING_MONTHS) figures.removeLast();
         }
 
+        /** Every figure times `k`, in its place. */
+        void scale(double k) {
+            for (int i = figures.size(); i > 0; i--) figures.addLast(figures.removeFirst() * k);
+        }
+
         /** Their mean; NaN with none. */
         double mean() {
             if (figures.isEmpty()) return Double.NaN;
@@ -804,6 +809,17 @@ public final class SpreadPlanner {
     public double lastOverYear(String kind) {
         Trail t = lasts.get(kind);
         return t == null ? Double.NaN : t.mean();
+    }
+
+    /**
+     * The years' figures in the new unit: money a month, all of them. A holding is a count, and moves in no reform.
+     * WHY (PH1, 2026-11-30): CY1 left them in the old one, so a reformed city's year read a hundred times its months
+     * and held no order back: a Coke Ovens its year refused in DenominationCheck's plain twin asked for its posts in
+     * the reformed one eight months on, and the wages of every band it wanted parted by 0.5%.
+     */
+    public void redenominate(double scale) {
+        for (Trail t : margins.values()) t.scale(scale);
+        for (Trail t : lasts.values()) t.scale(scale);
     }
 
     /** Into a client's extras: each kind's year, newest first (MARGIN_KEY and LAST_KEY + its name + "." + the figure's age). */
