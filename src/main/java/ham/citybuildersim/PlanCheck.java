@@ -4363,7 +4363,8 @@ public class PlanCheck {
                 moved.movedOff + moved.movedOver == run.hit && where[0] == run.hit && where[1] == moved.movedOff && run.missingOff(before, moved) == 0 && run.standing(moved) == 0 && sameCounts(moved, before));
         // ...and nearby where an earlier cell has room: the larger homes of the first batch, in the first cell, leave in month 2 (no arrivals that month), and a house the runs lie across is built again in the cell it stood in,
         // not in the hole they left (the first place that fits, as any arrival is placed)
-        final int bigHome = pick(types, 4, t -> t.category() == BuildingType.RESIDENTIAL && !t.outer() && t.site() == null);
+        // Three-by-three homes make the arrivals open a second homes cell before the departures: today's two-by-two homes leave every house in the first cell, so either placement keeps every hit box there.
+        final int bigHome = pick(types, 9, t -> t.category() == BuildingType.RESIDENTIAL && !t.outer() && t.site() == null);
         Log hole = new Log();
         hole.add(0, house, 150).add(0, shop, 20).add(0, works, 2).add(0, paved, 3).add(0, bigHome, 60).batch();
         hole.add(1, house, RUN_HOUSES).add(1, shop, 15).add(1, works, 1).add(1, paved, 2).add(1, farm, 1);

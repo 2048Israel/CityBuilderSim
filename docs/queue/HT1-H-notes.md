@@ -73,6 +73,32 @@ Generated maps and Stale 0 firm / 218 soft pass. Full green evidence is kept at
 shares to reach the ownership cap. The one FundCheck known-red row is mended
 and will retire at ship; no other registry row is retired by this change.
 
+### PlanCheck — complete
+
+Untouched section 15b (`movingOff`) reproduces the strict-comparison red:
+74 crossed boxes, 74 retained by near placement and 74 by first fit; one
+failure, exit 1. Evidence: `target/ht1-h/plan/baseline.txt`. The original
+`pick(types, 4)` now chooses a 2×2 catalogue home, so its geometry no longer
+forces the intended choice. PlanCheck was byte-identical to launch main;
+the unrelated FundCheck commit is `926d5f644`.
+★ Raise only that fixture's minimum home footprint to nine plots: the actual
+3×3 catalogue home spans cells 36 and 35. The same 400 houses, 35 shops and
+60 departures then leave an early hole and crossed homes in a later cell.
+The unchanged strict comparison reads 51 crossed, 51 retained near and 25
+retained first-fit. Every count, placement, overflow and run-standing law
+stays. This is a geometry input, not a relaxed bound or a played-city search.
+The repaired whole section passes. A target-only DistrictPlan mutation
+disables `movePrefer`, making that same existing strict comparison fail at
+25 versus 25 (exit 1, exactly one failure). Real model source is unchanged.
+`--fast` exits 0 (compile 133 seconds, maps, Stale 0 firm). The named
+PlanCheck call runs PowerPlanCheck and PlanCheck locally because FC3 holds
+the box: two harnesses in 336 seconds, PlanCheck 152 seconds. Its exit 3 is
+only the existing PW2-B crescent red; the full repaired comparison passes
+at 51 versus 25. Full logs are preserved in
+`target/ht1-h/plan/named-checks/` and `target/ht1-h/plan/named.txt`.
+All owned jobs ended. The one HT1-H PlanCheck row retires at ship; PW2-B,
+PX2 and every other PlanCheck exemption remain untouched.
+
 ## Checks and integration
 
 Initial tree clean; branch and origin/main both at the launch commit above.

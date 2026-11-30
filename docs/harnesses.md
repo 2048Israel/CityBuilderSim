@@ -29704,97 +29704,97 @@ _(no printed sections or labelled assertions found)_
   - L4353 (1) ...exactly the boxes they lie across moved (
   - L4355 (1) ...every type is kept, placed and without a place together, as in the plan with no runs
   - L4362 (2) a run laid after the log's last month moves the boxes it lies across and no others:
-  - L4380 (2) ...built again nearby: of the
-  - L4388 (2) ...records of an earlier month that lie across no box do not hide the month's that do: the
-  - L4395 (3) the plan of the month the runs are laid (
-  - L4403 (3) ...a run laid in a month with no arrivals: the plan of that month (
-  - L4417 (3) ...and in a month before a departure: the 40 houses that leave in month
-  - L4429 (4) the fixture: the district is too small for its log (
-  - L4430 (4) a moved box the district cannot hold goes on to the next district (
-  - L4432 (4) ...through the overflow log, append-only in the order of its months: the pairs of the months before the runs are the plan's with no runs, the moved boxes...
-  - L4437 (5) a plan is a pure function of its input: the plans with the runs across, each made twice, are the same plan box for box and street for street
-- **L4599 15c. the ground kept: a plan that lays the runs' records and adds the land bought works out again only the ground they touch, and is the ...**
-  - L4641 a pass that would work more than
-  - L4653 ...the same plan both ways:
-  - L4665 ...and the kept ground costs no more than the whole ground worked out each time
-- **L4695 16. the far bank: a district cut by a river no bridge crosses surfaces its hub's network before the streets beyond it (FW3)**
-  - L4701 the fixture parts the district: streets on both banks, the far bank's not on the network
-  - L4707 (a) road short of the network's full width goes on the network alone: the far bank is dealt none
-  - L4713 (b) the network takes its full width first, and the far bank only what is left (
-- **L4785 17. no street piece walled in by buildings: MapCheck 1's city, every district as the map draws it, the carry from the districts before it...**
-  - L4803 MapCheck 1's city, month
-  - L4825 fixture: the river city causes a street piece the buildings enclose (
-  - L4826 every district as the map draws it keeps every check: one network or pieces the ground parts, the + floor, reach, none on a street, the surface
-  - L4827 ...none left with a piece the ground does not part, in MapCheck's city or this harness's
-  - L4828 ...planned again at most
-  - L4829 ...and a pure function: the same district, the same plan, boxes and streets, the same ways kept clear
-  - L4847 ...the same districts planned with no log keep every check, and every building is placed or left out, once
-- **L4889 18. no street piece walled in by the houses on a resource field: a band of mine sites across a cell, one block of the field in it, the ho...**
-  - L4906 fixture: the cell's streets west of the band and east of it were two pieces that only the field's houses stood between
-  - L4908 fixture: the field is built on (houses stand on its plots beside the way)
-  - L4909 ...the streets one network: the join crossed the houses on the field's plots as it crosses any belt of houses
-  - L4910 ...every check holds: one network or pieces the ground parts, the + floor, reach, none on a street, the surface
-  - L4911 ...the way crosses at most WALL_MOST (
-  - L4913 ...and a pure function: the same district, the same plan, boxes and streets
-  - L4926 ...none left apart: no district of MapCheck's played city, its river fixture, sections 5 and 6, or this section's has a piece the ground does not part
-- **L4932 18b. a walled field belt keeps its way as later houses arrive (DM2)**
-  - L4973 fixture: the dated field belt has a wall way before its arrivals end
-  - L4974 the field belt's later arrivals move no standing box
-  - L4975 the field belt remains one street network through every later month
-  - L4976 no building stands on a kept plot in any month
-  - L4977 new ways have bounded retries, and incoming active ways need no new discovery
-  - L4978 the planner leaves its input wall journal unchanged
-  - L4979 the recorded plan replays identically without adding another wall event
-  - L4984 a field belt first drawn after every arrival has the watched belt's boxes, streets and wall history
-  - L4993 fixture: a first batch alone discovers a field-belt wall way
-  - L4994 a way discovered after the first batch replays in the same phase, with the same boxes, streets and journal
-- **L5000 18c. wall events displace only their boxes and release room for later arrivals (DM2)**
-  - L5012 a dated way displaces its one intersecting box, with every other box standing and no box on its plot
-  - L5018 a way's release preserves every standing box and its earlier displacement
-  - L5023 a later arrival can use the released plot without moving another box
-- **L5029 18d. the first exclusion preserves the raw arrival history and its first-batch boundary (DM2)**
-  - L5056 the source records the excluded unit at month 3, with its type, signed departure and excluded total
-  - L5071 fixture: the excluded unit stood before the adjustment, with later first-month records and mixed departures and arrivals
-  - L5073 the first exclusion leaves every earlier raw record and the original first-batch boundary intact
-  - L5074 the exclusion is one departure at its actual month
-  - L5075 the first exclusion moves no other standing building (
-  - L5077 merging and replaying the exclusion preserve every source record, total, stamp and raw-log boundary
-  - L5079 a repeated input has the same merged history and layout
-  - L5085 the source records the unit's return at month 4, preserving its departure and clearing the excluded total
-  - L5097 the returned unit arrives at its own month, with the exact earlier raw history and first batch preserved
-  - L5100 the returned unit adds one box and moves no building that stood through its exclusion
-  - L5103 replaying the returned unit preserves every source byte array and state, the merged flow and the layout
-- **L5127 18e. a purchase releases an unused wall way in the current picture's month (DM2)**
-  - L5152 fixture: an earlier recorded way displaced one box and remains kept until the purchase
-  - L5154 the current-month purchase releases the unused way at its actual month, with no future wall record
-  - L5155 the purchase and release move no standing box
-  - L5160 the current-month purchase replays the same boxes, streets and wall journal
-- **L5187 19. no avenue through an interchange (batch MF2): an avenue laid before a cloverleaf's reserve stops at the reserve's edge, as one laid a...**
-  - L5205 fixture (the reserve from the arm's step
-  - L5240 a reserve laid after its avenue (step
-  - L5242 ...what the plan took up of the streets the plan before it had in the box is the avenue's alone (
-  - L5244 ...the avenue stands on both sides of the reserve as its twin's does, in each month (
-  - L5246 ...no building off the reserve moved (
-- **L5272 20. frontage avenues along a diagonal highway: the wedges built and the grid streets joined**
-  - L5360 fixture: the district is full (every cell open) and the highway runs through it across its cells, with ground on both sides of it
-  - L5361 the strips beside the highway's verge are used as the same district uses them with no highway:
-  - L5363 no grid street runs to the verge and ends there without a street along the highway to join (
-  - L5381 a late diagonal highway preserves every existing grid street
-  - L5382 late frontage keeps every plan law
-  - L5396 fixture: the late run actually meets standing buildings and leaves frontage gaps (
-  - L5397 the late frontage moves no box beyond the highway's own verge (
-  - L5410 omitting a late frontage crossing leaves no new street dead end
-  - L5411 the late frontage uses at least main 01402a54e's strip plots on the identical dated city (
-  - L5415 the opposite diagonal has frontage and keeps every plan law
-  - L5417 the same dated input replays to the identical boxes, street codes and avenue marks
-  - L5423 the grid still passes beneath the diagonal highway, never across it at grade
-  - L5427 the + floor also holds along each frontage arm with its own origin (
-  - L5429 the frontage district keeps every existing plan law
-  - L5497 (RR1) fixture: the frontage arms run on past the highway's turns at both ends of its diagonal, and their runs end in the district
-  - L5498 (RR1) ...each run ends where it last crosses a street, none a stair step past it alongside that street (red before RR1: Jerus's boulevard)
-  - L5499 (RR1) ...and no run's tip is a dead end
-  - L5531 fixture: later arrivals open further frontage cells
-  - L5532 later frontage cells keep all standing boxes, old grid plots and plan laws (
+  - L4381 (2) ...built again nearby: of the
+  - L4389 (2) ...records of an earlier month that lie across no box do not hide the month's that do: the
+  - L4396 (3) the plan of the month the runs are laid (
+  - L4404 (3) ...a run laid in a month with no arrivals: the plan of that month (
+  - L4418 (3) ...and in a month before a departure: the 40 houses that leave in month
+  - L4430 (4) the fixture: the district is too small for its log (
+  - L4431 (4) a moved box the district cannot hold goes on to the next district (
+  - L4433 (4) ...through the overflow log, append-only in the order of its months: the pairs of the months before the runs are the plan's with no runs, the moved boxes...
+  - L4438 (5) a plan is a pure function of its input: the plans with the runs across, each made twice, are the same plan box for box and street for street
+- **L4600 15c. the ground kept: a plan that lays the runs' records and adds the land bought works out again only the ground they touch, and is the ...**
+  - L4642 a pass that would work more than
+  - L4654 ...the same plan both ways:
+  - L4666 ...and the kept ground costs no more than the whole ground worked out each time
+- **L4696 16. the far bank: a district cut by a river no bridge crosses surfaces its hub's network before the streets beyond it (FW3)**
+  - L4702 the fixture parts the district: streets on both banks, the far bank's not on the network
+  - L4708 (a) road short of the network's full width goes on the network alone: the far bank is dealt none
+  - L4714 (b) the network takes its full width first, and the far bank only what is left (
+- **L4786 17. no street piece walled in by buildings: MapCheck 1's city, every district as the map draws it, the carry from the districts before it...**
+  - L4804 MapCheck 1's city, month
+  - L4826 fixture: the river city causes a street piece the buildings enclose (
+  - L4827 every district as the map draws it keeps every check: one network or pieces the ground parts, the + floor, reach, none on a street, the surface
+  - L4828 ...none left with a piece the ground does not part, in MapCheck's city or this harness's
+  - L4829 ...planned again at most
+  - L4830 ...and a pure function: the same district, the same plan, boxes and streets, the same ways kept clear
+  - L4848 ...the same districts planned with no log keep every check, and every building is placed or left out, once
+- **L4890 18. no street piece walled in by the houses on a resource field: a band of mine sites across a cell, one block of the field in it, the ho...**
+  - L4907 fixture: the cell's streets west of the band and east of it were two pieces that only the field's houses stood between
+  - L4909 fixture: the field is built on (houses stand on its plots beside the way)
+  - L4910 ...the streets one network: the join crossed the houses on the field's plots as it crosses any belt of houses
+  - L4911 ...every check holds: one network or pieces the ground parts, the + floor, reach, none on a street, the surface
+  - L4912 ...the way crosses at most WALL_MOST (
+  - L4914 ...and a pure function: the same district, the same plan, boxes and streets
+  - L4927 ...none left apart: no district of MapCheck's played city, its river fixture, sections 5 and 6, or this section's has a piece the ground does not part
+- **L4933 18b. a walled field belt keeps its way as later houses arrive (DM2)**
+  - L4974 fixture: the dated field belt has a wall way before its arrivals end
+  - L4975 the field belt's later arrivals move no standing box
+  - L4976 the field belt remains one street network through every later month
+  - L4977 no building stands on a kept plot in any month
+  - L4978 new ways have bounded retries, and incoming active ways need no new discovery
+  - L4979 the planner leaves its input wall journal unchanged
+  - L4980 the recorded plan replays identically without adding another wall event
+  - L4985 a field belt first drawn after every arrival has the watched belt's boxes, streets and wall history
+  - L4994 fixture: a first batch alone discovers a field-belt wall way
+  - L4995 a way discovered after the first batch replays in the same phase, with the same boxes, streets and journal
+- **L5001 18c. wall events displace only their boxes and release room for later arrivals (DM2)**
+  - L5013 a dated way displaces its one intersecting box, with every other box standing and no box on its plot
+  - L5019 a way's release preserves every standing box and its earlier displacement
+  - L5024 a later arrival can use the released plot without moving another box
+- **L5030 18d. the first exclusion preserves the raw arrival history and its first-batch boundary (DM2)**
+  - L5057 the source records the excluded unit at month 3, with its type, signed departure and excluded total
+  - L5072 fixture: the excluded unit stood before the adjustment, with later first-month records and mixed departures and arrivals
+  - L5074 the first exclusion leaves every earlier raw record and the original first-batch boundary intact
+  - L5075 the exclusion is one departure at its actual month
+  - L5076 the first exclusion moves no other standing building (
+  - L5078 merging and replaying the exclusion preserve every source record, total, stamp and raw-log boundary
+  - L5080 a repeated input has the same merged history and layout
+  - L5086 the source records the unit's return at month 4, preserving its departure and clearing the excluded total
+  - L5098 the returned unit arrives at its own month, with the exact earlier raw history and first batch preserved
+  - L5101 the returned unit adds one box and moves no building that stood through its exclusion
+  - L5104 replaying the returned unit preserves every source byte array and state, the merged flow and the layout
+- **L5128 18e. a purchase releases an unused wall way in the current picture's month (DM2)**
+  - L5153 fixture: an earlier recorded way displaced one box and remains kept until the purchase
+  - L5155 the current-month purchase releases the unused way at its actual month, with no future wall record
+  - L5156 the purchase and release move no standing box
+  - L5161 the current-month purchase replays the same boxes, streets and wall journal
+- **L5188 19. no avenue through an interchange (batch MF2): an avenue laid before a cloverleaf's reserve stops at the reserve's edge, as one laid a...**
+  - L5206 fixture (the reserve from the arm's step
+  - L5241 a reserve laid after its avenue (step
+  - L5243 ...what the plan took up of the streets the plan before it had in the box is the avenue's alone (
+  - L5245 ...the avenue stands on both sides of the reserve as its twin's does, in each month (
+  - L5247 ...no building off the reserve moved (
+- **L5273 20. frontage avenues along a diagonal highway: the wedges built and the grid streets joined**
+  - L5361 fixture: the district is full (every cell open) and the highway runs through it across its cells, with ground on both sides of it
+  - L5362 the strips beside the highway's verge are used as the same district uses them with no highway:
+  - L5364 no grid street runs to the verge and ends there without a street along the highway to join (
+  - L5382 a late diagonal highway preserves every existing grid street
+  - L5383 late frontage keeps every plan law
+  - L5397 fixture: the late run actually meets standing buildings and leaves frontage gaps (
+  - L5398 the late frontage moves no box beyond the highway's own verge (
+  - L5411 omitting a late frontage crossing leaves no new street dead end
+  - L5412 the late frontage uses at least main 01402a54e's strip plots on the identical dated city (
+  - L5416 the opposite diagonal has frontage and keeps every plan law
+  - L5418 the same dated input replays to the identical boxes, street codes and avenue marks
+  - L5424 the grid still passes beneath the diagonal highway, never across it at grade
+  - L5428 the + floor also holds along each frontage arm with its own origin (
+  - L5430 the frontage district keeps every existing plan law
+  - L5498 (RR1) fixture: the frontage arms run on past the highway's turns at both ends of its diagonal, and their runs end in the district
+  - L5499 (RR1) ...each run ends where it last crosses a street, none a stair step past it alongside that street (red before RR1: Jerus's boulevard)
+  - L5500 (RR1) ...and no run's tip is a dead end
+  - L5532 fixture: later arrivals open further frontage cells
+  - L5533 later frontage cells keep all standing boxes, old grid plots and plan laws (
 
 ## PlaytestFixCheck.java - 27 labelled assertions
 
