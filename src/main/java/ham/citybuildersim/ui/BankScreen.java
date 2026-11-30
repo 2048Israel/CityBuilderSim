@@ -829,8 +829,8 @@ final class BankScreen {
 
     /**
      * What the player must act on or know of first, at the top of every page:
-     * no bank, or one that has not opened yet; a failed bank and its rescue; a bank under its minimum; the
-     * bank asking the city for preferred; money from abroad (on Funding); a
+     * no bank, or one that has not opened yet; a failed bank and its rescue (one under its minimum is a mark of the alert row since UX3, and
+     * the gauge on its capital page); the bank asking the city for preferred; money from abroad (on Funding); a
      * sheet that does not foot. Each a card on the raised ground with a 3 px
      * edge at its top in its verdict's colour (the spec's section 3).
      */
@@ -858,16 +858,6 @@ final class BankScreen {
             }));
         }
         if (bank.isInsolvent()) out.add(Kept.scope("rescue", this::bankRescue));
-        if (bank.payoutStance() == Bank.Payout.UNDER_MINIMUM) {
-            out.add(Kept.scope("under the minimum", () -> actionCard(Icons.ALERT, Palette.BAD, "It is under the minimum",
-                    String.format("%s would take it back to its own target of %s.", m(bank.recapitalisationNeeded()),
-                            share1(bank.bindingTarget())),
-                    String.format("Under the %s the city requires, it lends only what keeps its borrowers going until "
-                            + "it is back over it - by earning it or by being given it. %s would take it back to its own "
-                            + "target of %s.", share1(bank.bindingMinimum())
-                            + (bank.leverageBinds() ? " of everything it has lent" : ""),
-                            m(bank.recapitalisationNeeded()), share1(bank.bindingTarget())), null)));
-        }
         if (ui.game.isPreferredOfferPending()) out.add(Kept.scope("offer", this::preferredOffer));
         if (bankArea != null && "Funding".equals(bankPage) && bank.getForeignDeposits() > 0) {
             out.add(Kept.scope("foreign", () -> {

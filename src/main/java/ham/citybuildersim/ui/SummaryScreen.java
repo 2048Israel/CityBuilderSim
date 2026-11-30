@@ -26,7 +26,10 @@ import static ham.citybuildersim.ui.Levers.*;
  * THE SUMMARY IS A PROBLEM LIST NOW and SEATS AGAINST WHO WOULD COME exactly
  * as they were, the shell's members reached through ui; five since 0.7.24,
  * when the last went to the model (below). The shell owns the
- * panel itself (cityPanel) and calls refreshCityPanel() on the clock; this
+ * panel itself (cityPanel) and, until UX3, called refreshCityPanel() on the
+ * clock. Since UX3 no window draws it: what it warned of is the alert row
+ * (Alerts, AlertRow), UX4 takes its rows for the needs sidebar, and
+ * KeptCheck draws it on a bench of its own. This
  * class owns what is drawn into it, and which sections the player has opened
  * (panelOpen). Since 0.7.24 the panel is a drawer the header's "Needs you"
  * chip opens (UserInterface, THE FRAME FOLDS AWAY) - always on NEEDS YOU

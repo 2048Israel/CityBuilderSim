@@ -122,7 +122,7 @@ final class PeopleScreen {
     static final double OUT_OF_WORK_SHORT = .03;
 
     /** Over this share out of work, high: amber (Toronto runs 8.0% and Madrid 9.0%, the high end of the big rich-country cities). Arrivals already slow from Migration.HEALTHY_OUT_OF_WORK (6%), a sixth slower at 7%, which the migration word says while the tile is still green. */
-    static final double OUT_OF_WORK_HIGH = .07;
+    static final double OUT_OF_WORK_HIGH = ham.citybuildersim.Alerts.OUT_OF_WORK;
 
     /** Over this, a city in trouble: red, and the share at which nobody moves here for work (Migration.ARRIVALS_STOP_OUT_OF_WORK). */
     static final double OUT_OF_WORK_FAR = Migration.ARRIVALS_STOP_OUT_OF_WORK;

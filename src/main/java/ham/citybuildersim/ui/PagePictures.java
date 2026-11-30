@@ -57,7 +57,7 @@ public final class PagePictures {
 
     private PagePictures() { }
 
-    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief); -Dpictures.width and -Dpictures.height for another, 1536 by 864 being that screen at Windows' 125 per cent (UX8). */
+    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief), or the laptop's by -Dpictures.width and -Dpictures.height (UX3). */
     static final int WIDTH = Integer.getInteger("pictures.width", 1920), HEIGHT = Integer.getInteger("pictures.height", 1080);
 
     /** How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). */
@@ -90,10 +90,11 @@ public final class PagePictures {
      */
     public static List<Page> pages(UserInterface ui, Game g) {
         List<Page> out = new ArrayList<>();
-        // (UX2) the city opens on its map, no page over it (Frame.showGround()), and the drawer and the inbox lie over the map.
+        // (UX2) the city opens on its map, no page over it (Frame.showGround()), and the inbox lies over the map; (UX3) the first mark of the alert row opened, and the whole list "+N" opens.
         out.add(new Page("city", () -> ui.frame.showGround()));
-        out.add(new Page("city-drawer", () -> { ui.frame.showGround(); ui.drawerOpen = true; ui.redraw(); }));
-        out.add(new Page("city-inbox", () -> { ui.drawerOpen = false; ui.inboxOpen = true; ui.redraw(); }));
+        out.add(new Page("city-alert", () -> { ui.frame.showGround(); ui.alertsScreen.openFirst(); }));
+        out.add(new Page("city-alerts", () -> { ui.frame.showGround(); ui.alertsScreen.openList(); }));
+        out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.inboxOpen = true; ui.redraw(); }));
         out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
         for (String c : KeptBench.buildPages()) {
@@ -265,12 +266,12 @@ public final class PagePictures {
         System.out.println("scratch " + files.getDirectory());
     }
 
-    /** The game's own window on the city {@link #g}, at {@link #WIDTH} by {@link #HEIGHT}. */
+    /** The game's own window on the city {@link #g}, at 1920x1080. */
     private static void openWindow() throws Exception {
         fx(() -> {
             ui = new UserInterface(g);
             stage = new Stage();
-            stage.initStyle(StageStyle.UNDECORATED);    // the scene, not the window and its frame, is that size
+            stage.initStyle(StageStyle.UNDECORATED);    // the scene, not the window and its frame, is 1920x1080
             ui.start(stage);
             stage.setFullScreen(false);
             stage.setMaximized(false);
