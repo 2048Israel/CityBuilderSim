@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — CRL1, the Credits page names Lucide — 2026-11-30, ready, see docs/queue/CRL1-notes.md
 The Credits page has a section "The icons": Lucide's licence in full (ISC, Copyright (c) 2026 Lucide Icons and
