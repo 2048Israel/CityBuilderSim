@@ -1073,7 +1073,7 @@ public final class CityNeeds {
      * SEATS AGAINST WHO WOULD COME, for the schools above the basic ladder:
      * what the schools hold, and the student body this city would sustain -
      * so a bigger second number means another building fills. One row per
-     * school, and none below a class's worth (SEATS_FLOOR) or, with no seats
+     * school, and none below a class's worth (SEATS_FLOOR) or, with no school
      * of its kind yet, half the smallest school (below).
      *
      * ...AND BE HIRED (0.7.51). Jerus: "universities and education other
