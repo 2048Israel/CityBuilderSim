@@ -402,3 +402,43 @@ The checks with both mends in, on the PC:
 - **UiSteadyCheck** under Monocle: "lose their place 0, of 123", F2 (054) the one red. In its own window the same.
 - **ReplayCheck** under Monocle: green.
 - **KeptCheck**, run directly as the suite starts it: all OK in 1,873 s, section 106's nine lines with it.
+
+## 12. A thumb held before the toast's timer ends (REV-UX2 on 0df7c2f56, 2026-11-29)
+
+P1. A toast can arm a fresh hold over a thumb already held with the second button: the press filter was on only while a
+hold waited, so it missed that press, and `dragged()` read the first button's flag alone. `across()` also took a fresh
+hold over one whose place was already the player's. A toast that left before the pointer moved could put the place back
+under the held thumb.
+
+**The mend**, in `Kept.Places`:
+- Presses are tracked for every button on each scroller Kept keeps (from `Kept.of()`) and on the page's (from `ToastRoom`'s
+  constructor), hold or no hold: one static filter, `GRIP`, added once however often it is asked for. `GRIPPED` holds a
+  scroller from the press that takes it to the first mouse event through it with no button down, so a release that went
+  elsewhere is not remembered past the pointer's return. `dragged()` reads it, at arming and at every putting-back.
+- A press still marks the place the player's in every hold that waits, so letting go at once does not bring the hold back.
+- `across()` leaves a waiting hold's place theirs once it is theirs, and makes the padding's change alone.
+
+**FrameCheck 13**: the bench's `toastLeavesTaken` raises a toast, ends its timer, has the player take the place, and once
+the foot's first frame is laid out makes the window 30 px shorter, which the skin does not follow and a hold would. The
+value at the foot's first frame and after the window's, on the PC's window:
+
+| the player's hand | 0df7c2f56 | mended | red with this taken out |
+|---|---|---|---|
+| thumb, first button, then the toast leaves | 0.2464 | 0.2464 | |
+| thumb, second button, then the toast leaves | 0.2459 to 0.2385 FAIL | 0.2464 | `GRIPPED.add` |
+| thumb, press unheard, then the toast leaves | 0.2464 | 0.2464 | |
+| thumb in the foot's first frame (the toast's own hold): first button | 0.2459 | 0.2459 | |
+| ...second button | 0.2459 | 0.2459 | |
+| ...press unheard | 0.2459 | 0.2459 | the second look (`put`'s `dragged()`) |
+| ...pressed and let go at once | 0.2459 | 0.2459 | the press's mark (`taken`) |
+| thumb, second button, as a redraw's hold waits and the toast leaves | 0.2459 to 0.2385 FAIL | 0.2464 | |
+| the page scrolled 40 px on, as a redraw's hold waits and the toast leaves | 0.2869 to 0.2782 FAIL | 0.2870 | `across()`'s keeping |
+
+The pressed-thumb cases of section 11 gain the press let go at once (red without the mark, 0.2459 to 0.2385); the second
+look is still what the unheard press needs there (0.2492 to 0.2415 without it). Under Monocle every case is green (0.2529,
+0.2526 and 0.2951). Where the mended value differs from 0df7c2f56's, the toast's foot was followed by the skin's own step,
+which is all that moves a place the player has.
+
+The checks on the mend, on the PC: **FrameCheck** and **ToastCheck** all OK in their own window and under Monocle;
+**UiSteadyCheck** "lose their place 0, of 123" in both, F2 (054) the one red; **ReplayCheck** green under Monocle;
+**KeptCheck** in full, ALL OK in 2,389 s.
