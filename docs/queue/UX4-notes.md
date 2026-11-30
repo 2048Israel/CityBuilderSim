@@ -146,8 +146,9 @@ LongPlaytest, 2,405 months, `-Dplaytest.trace`, this branch's classes: all passe
 - **Not this branch's**: the sector pages and Rankings differ between two runs of main; the finance, bank, trade and
   policy pages that differ in the playtest set are the real pointer's hover (seen on 063).
 - **Seen at both widths**: the bar is clear of the zoom buttons, the alert row, the map's key and the land office's
-  head; with the alerts' panel open the whole bar stands at the right; at 1,536 the eleven rows end well above the
-  clock. In the playtest city (187,045 people): Schools "none", red, where it was one red dot; Health "1% · short";
+  head; with the alerts' panel open the whole bar stands at the right; at 1,536 the eleven rows end at
+  half the window's height, far above the zoom buttons (taken again on the final classes: the city, Build's overview, the
+  land office, where the Land circle is lit in the gutter). In the playtest city (187,045 people): Schools "none", red, where it was one red dot; Health "1% · short";
   Safety "2.4× Canada"; Streets "39% · short", the highways; Freight "0% · short"; Food "89% hungry"; Jobs "10.0% idle",
   amber; Power "5% · short" beside Services › Utilities' 5%. That page's POWER card takes two lines for its words there,
   and the page sits 13 px lower.
