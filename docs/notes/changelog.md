@@ -18,6 +18,16 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.237 — FC3, the foreign crews take their share of a contract — 2026-11-30, ready, see docs/queue/FC3-notes.md
+A payer's site handed to the foreign crews moved its whole home contract to them, whatever points went: a site whose other
+points were on FC2's pooled book had the home crews draw its material with nothing left to earn (ASH4c's ZERO_HOT seed 3, GDP
+-85 at m275), and R1g's premium could take the allowance for material still to be drawn. `BuildingsStacks.handAbroad()` now moves
+the points handed over the payer's own points of the site (value, units, allowance and points alike), the record owes the units
+the contract moved, and `earnAhead()` leaves the allowance (`getHomeSpare()`). ForeignChoiceCheck 11 to 18: on main's methods the
+claimed site draws 15,339 units against nothing from month 15 and GDP is -1,124 at its least; the totals to the cent through a
+second handover, a cancel, a demolition, either crew last, a failing payer, a load and two payers. No format bump; a save made
+mid-handover reads as it was saved. The 80 runs: no finding and no negative month; AUTO2's A3 (info) FAILs on one seed, 12 months.
+
 ### 0.9.236 — ASH4-A, one issue takes at most a quarter of a household's spare — 2026-11-29, ready, see docs/queue/ASH4-A-notes.md
 From Jerus's answer of 2026-11-29 ("Yes cap for now"): one issue of the city's paper takes at most a quarter of the
 households' savings past their cushion, counted in money (Auction.MAX_SPARE_IN_ONE_ISSUE, a dial a later batch may
