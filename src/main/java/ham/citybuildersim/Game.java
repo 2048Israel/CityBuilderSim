@@ -5310,6 +5310,12 @@ public class Game {
      * neither is a flow: the position is whatever is standing at the end of the
      * month, and a bank that added up its own history would drift from it.
      */
+    /** Publish the final stance to cached credit/advice readers without clearing the month's evidence. */
+    private void refreshBankCapitalDecision() {
+        economyManager.getBusinessDebtManager().refreshCapitalDecision(bank);
+        householdBalance.setCapitalRule(bank.lendingGrowthLimit(), bank.lendsOnlyToKeepBorrowersGoing());
+    }
+
     private void refreshBank() {
         /*
          * WHAT THE SECTORS ARE IN CREDIT FOR, not what they are worth on net.
@@ -15206,6 +15212,7 @@ public class Game {
         // Distributions can use funding: settle their cash movement before the audit as well.
         centralBank.settleWindow(bank.windowFunding());
         bank.settleForeignFunding(centralBank.getAdvancesToBank());
+        refreshBankCapitalDecision();
 
         lastMoneyAudit = MoneyAudit.strike(this, pooledBefore, poolsBefore, interestDue);
         lastHouseholdsAudit = MoneyAudit.households(this, householdsBefore, lastMoneyAudit);
@@ -23993,6 +24000,7 @@ public class Game {
         bank.initializePayoutStance(fund.isOfferPending());
         // ...and what had moved each sector's debt so far (FW2, R7), over whatever the rebuild counted.
         if (restoredFlows != null) economyManager.getBusinessDebtManager().restoreMoved(restoredFlows.getCreditMoved());
+        refreshBankCapitalDecision();
         /*
          * A BANK FROM BEFORE 0.7.8 HAS SET NOTHING ASIDE, and is given the
          * allowance its borrowers call for now that they are all back - with

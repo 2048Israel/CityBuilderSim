@@ -80,6 +80,17 @@ must follow these flows, not merely follow the late resolution pair. Neither
 funding-settlement method changes the commercial bank's assets or equity;
 settling the bank payout afterward keeps all its funding inside the audit.
 
+★ The completed-month credit/advice caches must publish the same decision.
+`BusinessDebtManager.projectLoanRoom()` otherwise retains its opening
+`keepGoingOnly`, and a zero project allowance survives even when the held plan
+releases. A narrow final/load refresh updates growth, the held restriction and
+the remaining project allowance. It retains lending/refusal evidence, settled
+amounts, the spending baseline and `principalAtRule`; the opening insurance
+measure stays paired with that principal basis. The allowance includes already
+charged spending against its unchanged baseline, so no lending flow is erased
+or counted twice. Household capital ceilings receive the same closed decision.
+No preview or advice reader performs this refresh.
+
 ★ One restoration spell makes one offer, including when declined or accepted.
 This brief's explicit requirement replaces the old quarterly retry. Its issue
 funds the full room to target, at least the existing minimum issue. The old TARP

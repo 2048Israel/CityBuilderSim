@@ -2662,6 +2662,20 @@ public class BusinessDebtManager {
         refusedProjectAtDefaultPoint.clear();
     }
 
+    /** BKH1: publish the closed month's bank decision without reopening its lending ledger. */
+    public void refreshCapitalDecision(Bank bank) {
+        double growth = bank.lendingGrowthLimit();
+        capitalGrowth = Double.isNaN(growth) ? 0 : Math.max(0, growth);
+        keepGoingOnly = bank.lendsOnlyToKeepBorrowersGoing();
+        // principalAtRule and insuredRationed belong to the same month-opening principal measure.
+        // Preserve that basis and all refusal/settlement evidence; only the new stance and allowance change.
+        projectBank = bank;
+        double charged = Math.max(0, lentThisMonth - projectBudgetLent);
+        double room = keepGoingOnly ? 0
+                : projectBookSettled ? bank.settledProjectHeadroom() : bank.projectHeadroom();
+        projectBudget = Math.max(0, room - pendingProjectLoans()) + charged;
+    }
+
     /** True this month when the capital rule rations the insured mortgages too - the bank's leverage requirement binding. */
     private boolean insuredRationed;
 
