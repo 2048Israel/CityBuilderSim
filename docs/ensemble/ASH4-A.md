@@ -1,9 +1,9 @@
 # Ensemble baseline: {next}
 
-The ensemble on the model of **{next}**: classes snapshot of commit d498d7fd0 (2026-11-30T13:01Z), label ASH4-A-4, 80 of 80 runs.
+The ensemble on the model of **{next}**: classes snapshot of commit 1ab49d6c0 (2026-11-30T18:01Z), label ASH4-A-5, 80 of 80 runs.
 Data files named for this snapshot — `-Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin`.
 Run on gatebox, openjdk version "21.0.13" 2026-10-20 LTS.
-Scored against `docs/ensemble/0.9.228.md` for T1, T2 and F1. 
+Scored against `docs/ensemble/0.9.235.md` for T1, T2 and F1. 
 | policy | id | class | measure | median [min to max] | threshold | verdict | baseline value | baseline verdict |
 |---|---|---|---|---|---|---|---|---|
 | AUTO2 | A1 | info | inflation m240-end, a year | 2.76% [2.37% to 3.04%] | median 2.00%±1.00%, ≥12/16 in band* | PASS (14/16 in band) | 2.83% [2.04% to 3.08%] | PASS |
@@ -37,44 +37,40 @@ Scored against `docs/ensemble/0.9.228.md` for T1, T2 and F1.
 | ALL | T1 | info | AUTO2 seeds reaching 40,000 people (month reached) | 16/16 (m575 [473 to 1,168]) | ≥ baseline 16 - 2* | PASS | 16/16 (m574 [482 to 804]) | PASS |
 | AUTO2 | T2 | info | final population | 6,827,312 [2,949,579 to 10,462,039] | ≥ 75.00% of baseline 6,978,388* | PASS | 6,978,388 [5,206,325 to 11,117,364] | PASS |
 | AUTO2 | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
-| AUTO2 | F1 | hard | runs with a LongPlaytest finding | 1/16 ['the window lent beyond eligible collateral after haircuts'] | ≤ baseline 0 | FAIL | 0/16 [] | PASS |
+| AUTO2 | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
 | AUTO2 | info | info | central bank remittance / budget revenue over recorded months | 0.03% [0.00% to 0.31%] (16/16 runs observed) | - | info | 0.01% [0.00% to 0.23%] (16/16 runs observed); matching windows 16/16 | - |
 | AUTO2 | info | info | bank failures, cumulative at recorded end; runs with failures | 61 total; 14/16 runs with failures (16/16 runs observed) | - | info | 55 total; 16/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
 | ZERO_SLACK | T2 | info | final population | 4,901,198 [1,679,447 to 9,923,052] | ≥ 75.00% of baseline 5,063,351* | PASS | 5,063,351 [3,517,631 to 5,917,824] | PASS |
 | ZERO_SLACK | info | info | final population over the AUTO2 twin's, same month | 107.82% [65.68% to 174.34%] | - | info | - | - |
 | ZERO_SLACK | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
-| ZERO_SLACK | F1 | hard | runs with a LongPlaytest finding | 1/16 ['the window lent beyond eligible collateral after haircuts'] | ≤ baseline 0 | FAIL | 0/16 [] | PASS |
+| ZERO_SLACK | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
 | ZERO_SLACK | info | info | central bank remittance / budget revenue over recorded months | 0.10% [0.00% to 1.12%] (16/16 runs observed) | - | info | 0.04% [0.00% to 0.53%] (16/16 runs observed); matching windows 16/16 | - |
 | ZERO_SLACK | info | info | bank failures, cumulative at recorded end; runs with failures | 36 total; 13/16 runs with failures (16/16 runs observed) | - | info | 28 total; 15/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
 | ZERO_HOT | T2 | info | final population | 15,933 [8,417 to 23,069] | ≥ 75.00% of baseline 17,402* | PASS | 17,402 [8,408 to 40,903] | PASS |
 | ZERO_HOT | info | info | final population over the AUTO2 twin's, same month | 114.18% [44.33% to 214.84%] | - | info | - | - |
 | ZERO_HOT | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
-| ZERO_HOT | F1 | hard | runs with a LongPlaytest finding | 2/16 ['the window lent beyond eligible collateral after haircuts'] | ≤ baseline 2 | PASS | 2/16 ['the window lent beyond eligible collateral after haircuts'] | PASS |
+| ZERO_HOT | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
 | ZERO_HOT | info | info | central bank remittance / budget revenue over recorded months | 0.54% [0.00% to 12.56%] (16/16 runs observed) | - | info | 0.06% [0.00% to 12.45%] (16/16 runs observed); matching windows 16/16 | - |
 | ZERO_HOT | info | info | bank failures, cumulative at recorded end; runs with failures | 18 total; 11/16 runs with failures (16/16 runs observed) | - | info | 24 total; 11/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
 | SHOCK | T2 | info | final population | 160,302 [9,127 to 419,135] | ≥ 75.00% of baseline 165,664* | PASS | 165,664 [57,997 to 608,820] | PASS |
 | SHOCK | info | info | final population over the AUTO2 twin's, same month | 96.19% [76.24% to 111.85%] | - | info | - | - |
 | SHOCK | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
-| SHOCK | F1 | hard | runs with a LongPlaytest finding | 1/16 ['the window lent beyond eligible collateral after haircuts'] | ≤ baseline 0 | FAIL | 0/16 [] | PASS |
+| SHOCK | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
 | SHOCK | info | info | central bank remittance / budget revenue over recorded months | 0.82% [0.00% to 9.34%] (16/16 runs observed) | - | info | 0.73% [0.00% to 7.64%] (16/16 runs observed); matching windows 16/16 | - |
 | SHOCK | info | info | bank failures, cumulative at recorded end; runs with failures | 30 total; 13/16 runs with failures (16/16 runs observed) | - | info | 26 total; 15/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
 | HIGH | T2 | info | final population | 71,072 [8,677 to 189,800] | ≥ 75.00% of baseline 71,205* | PASS | 71,205 [31,219 to 353,639] | PASS |
 | HIGH | info | info | final population over the AUTO2 twin's, same month | 79.11% [66.11% to 91.39%] | - | info | - | - |
 | HIGH | M1 | hard | months the money audit failed (unread) | 0 (0) | 0 | PASS | 0 (0) | PASS |
-| HIGH | F1 | hard | runs with a LongPlaytest finding | 1/16 ['the window lent beyond eligible collateral after haircuts'] | ≤ baseline 0 | FAIL | 0/16 [] | PASS |
+| HIGH | F1 | hard | runs with a LongPlaytest finding | 0/16 [] | ≤ baseline 0 | PASS | 0/16 [] | PASS |
 | HIGH | info | info | central bank remittance / budget revenue over recorded months | 0.18% [0.00% to 12.42%] (16/16 runs observed) | - | info | 0.17% [0.00% to 3.30%] (16/16 runs observed); matching windows 16/16 | - |
 | HIGH | info | info | bank failures, cumulative at recorded end; runs with failures | 29 total; 13/16 runs with failures (16/16 runs observed) | - | info | 26 total; 15/16 runs with failures (16/16 runs observed); matching windows 16/16 | - |
 | ALL | pairing | info | runs identical to their AUTO2 twin before the switch | 64/64 | all | PASS | 64/64 | PASS |
 
-criteria passed: 20/26 (vacuous, not counted: 0; retired, not counted: 1); missing runs: none; short runs: none
-batch verdict FAIL (hard criteria passed 6/10)
+criteria passed: 24/26 (vacuous, not counted: 0; retired, not counted: 1); missing runs: none; short runs: none
+batch verdict PASS (hard criteria passed 10/10)
 changed verdict SHOCK K2 (info) FAIL -> PASS
 changed verdict HIGH R2 (info) PASS -> FAIL
-changed verdict AUTO2 F1 (hard) PASS -> FAIL
-changed verdict ZERO_SLACK F1 (hard) PASS -> FAIL
-changed verdict SHOCK F1 (hard) PASS -> FAIL
-changed verdict HIGH F1 (hard) PASS -> FAIL
-time per run (median s): AUTO2 459.0, ZERO_SLACK 413.6, ZERO_HOT 57.8, SHOCK 125.8, HIGH 76.5; total 297.1 min
+time per run (median s): AUTO2 498.4, ZERO_SLACK 424.2, ZERO_HOT 29.6, SHOCK 109.2, HIGH 80.2; total 302.9 min
 
 ## summary.json
 
@@ -86,7 +82,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
  "policies": {
   "AUTO2": {
    "final_pop_median": 6827312.0,
-   "runs_with_findings": 1,
+   "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
     "0": {
@@ -237,7 +233,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "ZERO_SLACK": {
    "final_pop_median": 4901197.5,
-   "runs_with_findings": 1,
+   "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
     "0": {
@@ -388,7 +384,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "ZERO_HOT": {
    "final_pop_median": 15933.0,
-   "runs_with_findings": 2,
+   "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
     "0": {
@@ -539,7 +535,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "SHOCK": {
    "final_pop_median": 160302.5,
-   "runs_with_findings": 1,
+   "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
     "0": {
@@ -690,7 +686,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "HIGH": {
    "final_pop_median": 71071.5,
-   "runs_with_findings": 1,
+   "runs_with_findings": 0,
    "audit_months_failed": 0,
    "bank_observations": {
     "0": {
@@ -914,8 +910,8 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "AUTO2/F1": {
    "class": "hard",
-   "value": "1/16 ['the window lent beyond eligible collateral after haircuts']",
-   "verdict": "FAIL"
+   "value": "0/16 []",
+   "verdict": "PASS"
   },
   "ZERO_SLACK/T2": {
    "class": "info",
@@ -929,8 +925,8 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "ZERO_SLACK/F1": {
    "class": "hard",
-   "value": "1/16 ['the window lent beyond eligible collateral after haircuts']",
-   "verdict": "FAIL"
+   "value": "0/16 []",
+   "verdict": "PASS"
   },
   "ZERO_HOT/T2": {
    "class": "info",
@@ -944,7 +940,7 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "ZERO_HOT/F1": {
    "class": "hard",
-   "value": "2/16 ['the window lent beyond eligible collateral after haircuts']",
+   "value": "0/16 []",
    "verdict": "PASS"
   },
   "SHOCK/T2": {
@@ -959,8 +955,8 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "SHOCK/F1": {
    "class": "hard",
-   "value": "1/16 ['the window lent beyond eligible collateral after haircuts']",
-   "verdict": "FAIL"
+   "value": "0/16 []",
+   "verdict": "PASS"
   },
   "HIGH/T2": {
    "class": "info",
@@ -974,8 +970,8 @@ What `--baseline` reads: T1, T2 and F1 compare with it.
   },
   "HIGH/F1": {
    "class": "hard",
-   "value": "1/16 ['the window lent beyond eligible collateral after haircuts']",
-   "verdict": "FAIL"
+   "value": "0/16 []",
+   "verdict": "PASS"
   },
   "ALL/pairing": {
    "class": "info",

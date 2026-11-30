@@ -243,14 +243,18 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   nothing unsettled, its holders holding all of it), and keeps the runoff and the audits. With main's own
   fixture on the narrowed model it is red (2 lines: "fixture: the city carries a note", "...and runs its note off"), so
   the city's cap is the cause and the mend stays. Sections 11 on play fresh Games; the merged head's run reached section 21 with no FAIL, and the dry run owes the rest.
-- **On the merges with 0.9.229 and 0.9.233** (afe980625, e91a861e4; no line of the batch's touched, the model's lines those
-  bring are MKR1's and HBS1's): IssueCapCheck and AuctionCheck green, HoldersCheck main's 4 known reds, on each.
+- **On the merges with 0.9.229, 0.9.233 and 0.9.235** (afe980625, e91a861e4, 1ab49d6c0; no line of the batch's touched, the
+  model's lines those bring are MKR1's, HBS1's and WM1's): IssueCapCheck and AuctionCheck green, HoldersCheck main's 4
+  known reds, on each; BankRulesCheck green on the last.
 - **LongPlaytest** is the dry run's, on the gate box.
 - The pick is ALL (`HouseholdBalance` has 53 readers, and `AllChecks` changed), so a dry run is owed.
-- **The ensemble that counts (ASH4-A-4)**, on the gate box on d498d7fd0 (main 0.9.229 merged), scored against
-  `docs/ensemble/0.9.228.md` (0.9.229, UX2, moves no model line): 80 of 80 runs. Committed as `docs/ensemble/ASH4-A.md`.
-  Main has gone to 0.9.233 since, by UX6, KT2, HBS1 and UX3; HBS1 moves a loaded save's month and, by its own block, not a
-  trace of a city never saved.
+- **The ensemble that counts (ASH4-A-5)**, on the gate box on 1ab49d6c0 (main 0.9.235, WM1, merged), scored against
+  `docs/ensemble/0.9.235.md`: 80 of 80 runs, **PASS, hard 10 of 10, 24 of 26 criteria** (one retired; AUTO2 A2, the longest
+  spell of yoy over 10%, fails on both, HIGH R2 goes PASS to FAIL, an info row: .33 points for .63, against .50). **M1 0 and
+  F1 0 in every policy.** Committed as `docs/ensemble/ASH4-A.md`. Every column of the 80 runs but the findings
+  is ASH4-A-4's (0 of 80 differ), so the figures below are this run's too: the finding is what WM1 moved.
+- **The run before it (ASH4-A-4)**, on the gate box on d498d7fd0 (main 0.9.229 merged), scored against
+  `docs/ensemble/0.9.228.md` (0.9.229, UX2, moves no model line): 80 of 80 runs.
   - **M1** 0 in every policy, **T1** 16 of 16, **T2** passes in every policy. The verdict line reads **FAIL, hard 6 of 10**,
     and F1 is the whole of it: 0.9.228's AUTO2, ZERO_SLACK, SHOCK and HIGH read 0 where this reads 1 of 16 each, one event,
     seed 13 at m200, the same as ASH4-A-3's. (ZERO_HOT is at its baseline's count, 2: seeds 3, m204, and 15, m82.)
@@ -336,11 +340,8 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
     (the readings around them were 76 to 84%). Probes ran beside a named KeptCheck. A run of mine was ended by a PID
     found afterwards in a listing of `java.exe`, matched by its three harness names, not captured when it started.
 
-- **Where it stands (2026-11-30, 11:45).** The orchestrator's order: hold until WM1 has shipped, then merge main, run the 80
-  once more on that head (label ASH4-A-5, against WM1's baseline in docs/ensemble), write docs/ensemble/ASH4-A.md
-  from it, and dry run at once if M1 and F1 are 0 (no need to ask). Then the result's mail, 'ready', and the readiness
-  marker dropped last. The scorer: `ENS_PART=score BASELINE=... bash tools/ensemble/ensemble.sh <label>` if the
-  client's own score step exits 127.
+- **Where it stands (2026-11-30, 14:45).** REV-ASH4-A's look is SHIP; the merge with 0.9.235 is pushed; ASH4-A-5 is in, M1
+  and F1 0. Owed: the dry run on GO (after GB7's gate: merge it then), 'ready', the readiness marker dropped last.
 
 ## 5. For Jerus
 
@@ -356,7 +357,7 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   default ceiling.
 - **What it costs, read on one pair of long runs (section 4).** The paper the households no longer buy goes to the bank
   at the same yield, and the one cost measured is its capital ratio, about 2 points thinner, its room never short; the
-  treasury's interest is +1.3%. Bank failures read 174 against 0.9.228's 159 (81 against 79 with the shared months
+  treasury's interest is +1.3%. Bank failures read 174 against main's 159 (0.9.235's) (81 against 79 with the shared months
   counted once) and the long runs end at 6.83M for 6.98M in AUTO2: no different. (ASH4-A-3 had read 187 against 146, and
   7.07M for 7.84M, against 0.9.227; that gap reads as noise: MKR1's rounding alone moves AUTO2's median as much.)
 - **The open question is ASH4-B's**: whether a business's bond at issue should be capped too (section 7).

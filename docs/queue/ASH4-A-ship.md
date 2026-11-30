@@ -9,8 +9,8 @@ room is small the sale falls short (2,186k against 6,015k there). That it is on 
 business's bond (which reads as on main to the bit), is the orchestrator's call: ASH4-B asks Jerus. Reality: UCITS lets a
 fund hold at most 30% in one government issue. What the households no longer take, the bank buys at the same yield, and
 the one cost measured is its capital ratio, about 2 points thinner in the run traced (its room never short, the
-treasury's interest level). The ensemble against 0.9.228: 80 of 80, M1 0, F1 only WM1's line (shown by replay); bank
-failures 174 against 159 and AUTO2's end 6.83M against 6.98M, not significant. IssueCapCheck (seven sections) is new.
+treasury's interest level). The ensemble against 0.9.235: 80 of 80, PASS, hard 10 of 10, M1 0 and F1 0; bank failures 174
+against 159 and AUTO2's end 6.83M against 6.98M, not significant. IssueCapCheck (seven sections) is new.
 
 ## queued
 | ASH4-B | Whether a business's bond at issue is capped as the city's paper is (ASH4-A's ruling left it out; a design question for Jerus, and nothing waits on it): with the same quarter on it, CreditCrunchCheck's seed 13 town has 771 homes at m270 against 1,423, today's village twin 1,072 people at m60 against 1,178, and the ensemble's final populations do not fall (AUTO2 7.36M against 0.9.226's 6.77M, with both caps in) | docs/queue/ASH4-A-notes.md, section 7 |
