@@ -3412,159 +3412,159 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1095 every example of
   - L1097 whole words: \"more\", \"before\" and \"Convenience Store\" are not ore, \"banks\" is not a bank
   - L1100 an order on site is BUILDING whatever the word, and the land-blocked list is LAND
-  - L1130 a sector's investors are its own market buildings' lines and its word - Retail's with the bank's branch
-  - L1132 ...its word, what its investors have on site and the longest wait are read off the sites to the bit what its buildings'
-  - L1134 ...and weigh no building (a card of the Sectors list shows the word alone, KT2), where its buildings' lines weigh each once
-  - L1138 fixture (section 5): Luxury Retail's three department stores are still on site
-  - L1146 ...so its investors read BUILDING, with what is on site of what they are building (
-  - L1153 ...and a sector with nothing on site does not:
-  - L1177 the compact card shortens Scrapped at the existing dash, keeping quantity and building
-  - L1180 the compact card keeps the full compulsory-purchase Sold line without a dash
-  - L1182 the compact card still shortens Built at the existing dash
-- **L1195 9. a run of orders: priced and checked as placing them in turn would be, and charged that**
-  - L1206 fixture: the yard holds all of the first order's material and half the second's (
-  - L1212 ...so the run's invoice is more than its orders quoted alone, which each count the same yard free
-  - L1214 the run's first order is quoted as it is alone: a run of one is its quote
-  - L1218 short of cash: the run's gap is its invoice less the cash
-  - L1220 overdrawn: the gap counts the overdraft in full, as buildFundingGap() for one order does
-  - L1222 ...and what the treasury is overdrawn by is the cash below nothing
-  - L1224 with the cash to cover it, the gap is nothing
-  - L1225 every order of it passes the checks money cannot fix: buildRunAhead() is all three, buildRunStop() SUCCESS
-  - L1237 fixture: the three orders were placed
-  - L1238 ...and what they were charged, added in turn, is the run's invoice to the bit
-  - L1244 fixture: the free ground holds either of the first two orders alone and not both (
-  - L1248 ...so the run goes one order ahead and stops at the second for ground
-  - L1256 ...and placed in turn, buildStack() places the first and says NO_LAND to the second
-  - L1265 a run whose second order is two mines, with one deposit free, goes one order ahead and stops for the deposit
-  - L1270 a run with an office nobody is licensed for stops there for licences, as buildStack() would
-  - L1273 a run whose first order is refused goes nowhere
-- **L1288 10. served: every gauge is supply over demand, and one verdict, NEEDS YOU's lines turned over (0.7.41)**
-  - L1322 a network's verdict on what it serves is NEEDS YOU's level on its load, at every load from 25% to 300% (power's yellow its reserve, PW3)
-  - L1323 ...the road's, on STRAINED and FREE_FLOW
-  - L1324 ...a school's seats, on who would come and be hired over them - and a crowd off the list but over its seats is amber
-  - L1325 ...care and the basic ladder, listed, the row's level; off the list, green only at 100% and amber under it
-  - L1326 ...and every word is the verdict's: enough only green and at 100% or more, short under 100%, tight from it
-  - L1329 general care at 90%, past GENERAL_YELLOW and off the list, is amber and short - no tick (Jerus's case)
-  - L1332 a network serving 120%, a fifth in hand, is tight: amber, though over 100%
-  - L1338 power serving just under 1 + RESERVE is tight: amber, though over 100%; just over it, enough
-  - L1341 the road 180% full serves 56%: red, short
-  - L1343 nothing asked is all of it met, and nothing supplying an ask is nothing; not a number has no verdict
-  - L1347 a share just under 100% never prints as 100% (the word would say short beside it)
-  - L1395 every served NEEDS YOU row (
-  - L1403 the POWER row reads \"by the wires\" exactly when the wires serve less of the peak than the plants (the wires'
-  - L1427 every Build ring of power, water, the road, transit, care and the schools (
-  - L1433 ...power's ring is the grid's own figure at the peak hour's draw (to 1e-9; at most it with wind or sun standing:
-  - L1440 the curve the Roads page draws against served is the road's flow at what it serves
-  - L1450 fixture: with general care at 90% off the list, NEEDS YOU lists nothing for Healthcare, and the tile shows
-- **L1471 11. the interest on its whole cost: consider()'s brake, the card's last gate**
-  - L1517 ...and consider() would build it
-  - L1530 fixture: it still earns over nothing, the same estimate, and its interest bar is over that
-  - L1533 A BAKERY THAT PAYS BUT NOT ITS INTEREST ON ITS WHOLE COST FAILS THE CARD'S INTEREST GATE, the last
-  - L1535 ...with what one would earn and what it must: PROFIT_OVER_INTEREST times a month's interest
-  - L1541 fixture: the Bakery waits for the builders, so its cost is grown over the wait (carry over 1, and the card's is the model's)
-  - L1544 ...its interest struck on its whole cost grown over the wait though the till pays it all, at the real rate the test reads
-  - L1547 ...the rate it is judged at the bakers' own, the till paying (projectRate() of nothing)
-  - L1550 ...and every gate's report the same: it pays, it fails the interest, and that is its first failure
-  - L1555 THE CARD AGREES WITH consider(): the same order of one is refused
-  - L1559 at today's prime again the card passes it and consider() builds the same order
-  - L1571 fixture: the bakers are under a borrowing ban, and their till holds half a Bakery
-  - L1573 under a ban the gate is the interest's, in consider()'s words: \"
-  - L1578 ...and consider() refuses the same order
-  - L1586 ...and the bakers' till, prime and record put back
-  - L1591 a spur that would lose money fails the interest too, behind the loss, which stays its first
-- **L1619 12. the materials' cards: where it stands, how its sector weighs it, its power, old metal, buyers, E**
-  - L1675 fixture: the catalogue's materials buildings - the nine industries' - and the rest
-  - L1678 only a materials building is one (its owner a ProcessingSector or an ExtractionSector), and only it is weighed
-  - L1680 a works is weighed as its sector's appraisal weighs it: what it earns, its whole cost with its vans, the
-  - L1682 ...a mine, a quarry and the washing plant as their plan weighs one - ExtractionSector's estimate on its cost
-  - L1684 ...a crew under E, and a planted stand not at all (Forestry plants it, nothing orders it)
-  - L1708 fixture: the town holds three iron sites by fiat, all hematite (the first type)
-  - L1712 an Iron Mine's card: one hematite site, the city's three by type, its own and those spoken for, what is left -
-  - L1717 a Large Open-Pit Mine's: twenty sites of one hematite field, which three do not hold - it does not fit
-  - L1722 ...a magnetite works on a city of hematite: none of its type, in its words:
-  - L1726 ...and how its sector weighs it: the field its feed, refused first in the same words
-  - L1734 the words name each resource by its type: hematite ore, coking coal, sulphide copper ore, limestone - and
-  - L1743 an Underground Coal Mine on a town with no coking coal says so in coal's words, read as the ground (ORE):
-  - L1756 fixture: two stone sites by fiat, limestone; a Quarry's row makes aggregate
-  - L1758 a Quarry's card: either type, and one more stands on limestone - it makes the row's tonnes of limestone,
-  - L1764 ...and where it goes is limestone's buyers
-  - L1781 fixture: a Pelletising Plant in a town that digs no ore - its feed imported - fails only the money gate
-  - L1788 its refusal is the planner's money gate in its own words (SpreadPlanner.City.money()), on its whole cost - the plant
-  - L1795 the card's \"this one:\" is it - the planner asks before consider() - unless the sector's word already
-  - L1814 ...an Oxygen Steel Shop makes less than it draws, and buys the rest; a Pulp Mill draws none and sells it all;
-  - L1821 fixture: a Scrap Yard standing in the town
-  - L1823 its card buys the city's old steel: its intake (oldMetal()), Iron & Steel's price - PAY_SHARE of scrap's
-  - L1832 ...and with less old steel arising past the yards standing than one more takes, its sector's feed gate
-  - L1838 a Scrap Copper Refinery's buys the city's old copper the same way: Copper Refining's price and spare
-  - L1863 every good's buyers are the sectors whose buildings use it, each taking its standing buildings' need at
-  - L1872 a Copper Smelter's acid goes to copper's leach plants and gold's mill at nameplate; its anode to its
-  - L1879 a Panel Mill's panels: nobody here buys them, they ship (until the construction upgrade); a Sawmill's
-  - L1900 each of the ten industries' pages says who here buys each good it makes, or that it ships
-  - L1913 fixture: a forest town with 10 km2 cuttable - its plan holds in E's words
-  - L1916 a Logging Camp's card: no room under E, none more, and its refusal the plan's own words, to the letter
-  - L1923 the whole forest cuttable: room for N more Logging Camps exactly where E allows N and not N + 1, and it carries
-  - L1950 every offer standing: its fields of each resource by type add up to its sites (CityLand.fieldsOn()), as
-  - L1959 an offer on the
-  - L1974 fixture: offers on the nearest hematite field under twenty sites and the nearest magnetite field
-  - L1980 the magnetite field is filled with magnetite works, never an Iron Mine, no more sites than it holds
-  - L1982 the hematite field under twenty sites takes Iron Mines alone, and its earnings are the old rule's for its
-  - L1987 Build's payback on the magnetite offer is its by-type earnings
-- **L2019 13. a berth's payback, the owner and the depot's line (FR4)**
-  - L2066 A SEA TERMINAL'S CARD HAS A PAYBACK AND NO OTHER BUILDING'S - the Strategic Reserve's, the Tank Farm's and a
-  - L2073 fixture: no cargo of any kind has crossed the boundary (a new city), the dues dial at its default
-  - L2083 A KIND WITH NO CARGO READS NO PAYBACK: NO_CARGO, no years, no tonnes carried and no dues, for every terminal
-  - L2084 ...and not a NaN or an infinity in any other figure the card prints (the years alone are NaN, the sentinel for none)
-  - L2085 ...the price is the one the Build button charges
-  - L2090 fixture: the city buys an offer that runs out to the sea
-  - L2096 AT A BERTH'S WORTH_A_BERTH OF TONNES: the Bulk Berth's card PAYS BACK, and the Bulk Terminal's is SHORT of tonnes
-  - L2098 ...and the card says what the advice does (portTerminal() orders the Bulk Berth, not the Terminal)
-  - L2100 ...it carries the tonnes uncovered, all of them, a month
-  - L2101 ...at the advice's uncovered tonnes
-  - L2102 ...the tonnes the advice waits for are WORTH_A_BERTH over the dial of its month
-  - L2103 ...its dues are the tonnes it carries at the rate struck a tonne
-  - L2104 ...its years are its price over a year's dues less its upkeep
-  - L2105 ...a payback of years above nothing
-  - L2106 ...the shortfall's figures: the Terminal's tonnes needed are the Berth's scaled by their months, its years NaN
-  - L2110 A HAIR UNDER IT: the Bulk Berth is SHORT too, and the card agrees with the advice
-  - L2115 AT THE TERMINAL'S WORTH_A_BERTH: both cards pay back, each judged alone, as portTerminal() asks them with the other
-  - L2117 ...the Bulk Berth carries its whole month (the tonnes uncovered are more)
-  - L2118 ...MORE TONNES CARRIED, FEWER YEARS: the Berth at its full month pays back in fewer years than at 60% of it
-  - L2124 fixture: half the threshold is no berth's worth at the default dial
-  - L2127 THE DIAL AT 2, AT HALF THE THRESHOLD: the Bulk Berth pays back, and the card agrees with the advice
-  - L2132 THE DIAL AT 0 - NO DUES, NO PAYBACK: NO_DUES for every terminal however many tonnes, no NaN but the years
-  - L2143 A BERTH WHOSE UPKEEP IS MORE THAN ITS DUES is UPKEEP, no years - the break-even does not see its upkeep, the card does
-  - L2153 THE DUES RATE IS THE PORT DUES' OWN: PortDivision.duesRateOf() with the berth standing is the rate the card struck for
-  - L2157 ONE BERTH STANDING FOR TONNES THAT FILL HALF OF IT: COVERED for the Berth and the Terminal - cargo crosses, none is
-  - L2179 THE RAIL AND DEPOT CARDS ARE OWNED BY FREIGHT - the owner the card names, its investors' line's and the slot the
-  - L2187 ...and Build's source no longer says \"Owned by the rail sector\" (the card's owner line reads the owner's key)
-  - L2190 could not read Build's source:
-  - L2198 only the Truck Depot has the line: a Rail Spur, a House and the Strategic Reserve have none
-  - L2202 fixture: no Truck Depot stands or is on site, and the margin is a fraction of a depot's room
-  - L2205 the line's trucks are Haulage's
-  - L2206 ...its depots' room
-  - L2207 ...the trucks past the room, on the street
-  - L2208 ...what it waits for is DEPOT_ORDER_MARGIN of the depot's room
-  - L2209 ...and it would build one exactly when Haulage would order this depot (depotToOrder())
-  - L2214 with the fleet raised past the margin and no depot standing, every truck is on the street
-  - L2215 ...and the line says Freight would build one exactly when the order's own test does, and here that test says yes
-  - L2220 with four trucks and no depot: four over the room, and short of the margin Freight would not build one yet
-- **L2259 14. the landlords' card: the mortgage lender's test, the last gate of a landlord's home (I13-L)**
-  - L2284 ...so a Bakery's door to the lender's test is closed
-  - L2299 fixture: the landlords' owners are not asked for the down payment, and a House costs more than its down payment
-  - L2310 fixture: from a till of twice its down payment a House needs a lender, which reads a rent too small for the payment
-  - L2315 THE LENDER REFUSES IT ON ITS RENT: the card's first gate is the lender's, the last, and the INTEREST gate is none
-  - L2318 ...with the cover the rent gives the payment and the cover the lender asks, the test itself beside them
-  - L2323 ...in the lender's words, with what it lends, the payment and the cover against what it asks
-  - L2330 THE ORDER AGREES: with the card's funds and rent the landlords' order is declined in the same cover, in the lender's line: \"
-  - L2333 ...and no House is ordered
-  - L2339 fixture: a till of half the down payment leaves the landlord short of the down payment, and the lender reads no cover
-  - L2342 SHORT OF THE DOWN PAYMENT IT FAILS THE CARD FOR THAT: the lender's gate with the funds and the down payment
-  - L2347 ...in the lender's words: what it wants of its own and what it would put in
-  - L2352 ...and the order holds for it, in the same line: \"
-  - L2368 A HOUSE THE LENDER WOULD WRITE PASSES THE CARD: no first gate, the lender's mark a tick
-  - L2381 ...so the card fails it at the lender's gate, the cover now the rate's
-  - L2385 ...and the order is declined in the cover the card read, at the dearer rate: \"
-  - L2396 at today's rate again the card passes it, and the order builds one House on an insured mortgage: \"
+  - L1140 a sector's investors are its own market buildings' lines and its word - Retail's with the bank's branch
+  - L1142 ...its word, what its investors have on site and the longest wait are read off the sites to the bit what its buildings'
+  - L1144 ...and weigh no building (a card of the Sectors list shows the word alone, KT2), where its buildings' lines weigh each once
+  - L1148 fixture (section 5): Luxury Retail's three department stores are still on site
+  - L1156 ...so its investors read BUILDING, with what is on site of what they are building (
+  - L1163 ...and a sector with nothing on site does not:
+  - L1187 the compact card shortens Scrapped at the existing dash, keeping quantity and building
+  - L1190 the compact card keeps the full compulsory-purchase Sold line without a dash
+  - L1192 the compact card still shortens Built at the existing dash
+- **L1205 9. a run of orders: priced and checked as placing them in turn would be, and charged that**
+  - L1216 fixture: the yard holds all of the first order's material and half the second's (
+  - L1222 ...so the run's invoice is more than its orders quoted alone, which each count the same yard free
+  - L1224 the run's first order is quoted as it is alone: a run of one is its quote
+  - L1228 short of cash: the run's gap is its invoice less the cash
+  - L1230 overdrawn: the gap counts the overdraft in full, as buildFundingGap() for one order does
+  - L1232 ...and what the treasury is overdrawn by is the cash below nothing
+  - L1234 with the cash to cover it, the gap is nothing
+  - L1235 every order of it passes the checks money cannot fix: buildRunAhead() is all three, buildRunStop() SUCCESS
+  - L1247 fixture: the three orders were placed
+  - L1248 ...and what they were charged, added in turn, is the run's invoice to the bit
+  - L1254 fixture: the free ground holds either of the first two orders alone and not both (
+  - L1258 ...so the run goes one order ahead and stops at the second for ground
+  - L1266 ...and placed in turn, buildStack() places the first and says NO_LAND to the second
+  - L1275 a run whose second order is two mines, with one deposit free, goes one order ahead and stops for the deposit
+  - L1280 a run with an office nobody is licensed for stops there for licences, as buildStack() would
+  - L1283 a run whose first order is refused goes nowhere
+- **L1298 10. served: every gauge is supply over demand, and one verdict, NEEDS YOU's lines turned over (0.7.41)**
+  - L1332 a network's verdict on what it serves is NEEDS YOU's level on its load, at every load from 25% to 300% (power's yellow its reserve, PW3)
+  - L1333 ...the road's, on STRAINED and FREE_FLOW
+  - L1334 ...a school's seats, on who would come and be hired over them - and a crowd off the list but over its seats is amber
+  - L1335 ...care and the basic ladder, listed, the row's level; off the list, green only at 100% and amber under it
+  - L1336 ...and every word is the verdict's: enough only green and at 100% or more, short under 100%, tight from it
+  - L1339 general care at 90%, past GENERAL_YELLOW and off the list, is amber and short - no tick (Jerus's case)
+  - L1342 a network serving 120%, a fifth in hand, is tight: amber, though over 100%
+  - L1348 power serving just under 1 + RESERVE is tight: amber, though over 100%; just over it, enough
+  - L1351 the road 180% full serves 56%: red, short
+  - L1353 nothing asked is all of it met, and nothing supplying an ask is nothing; not a number has no verdict
+  - L1357 a share just under 100% never prints as 100% (the word would say short beside it)
+  - L1405 every served NEEDS YOU row (
+  - L1413 the POWER row reads \"by the wires\" exactly when the wires serve less of the peak than the plants (the wires'
+  - L1437 every Build ring of power, water, the road, transit, care and the schools (
+  - L1443 ...power's ring is the grid's own figure at the peak hour's draw (to 1e-9; at most it with wind or sun standing:
+  - L1450 the curve the Roads page draws against served is the road's flow at what it serves
+  - L1460 fixture: with general care at 90% off the list, NEEDS YOU lists nothing for Healthcare, and the tile shows
+- **L1481 11. the interest on its whole cost: consider()'s brake, the card's last gate**
+  - L1527 ...and consider() would build it
+  - L1540 fixture: it still earns over nothing, the same estimate, and its interest bar is over that
+  - L1543 A BAKERY THAT PAYS BUT NOT ITS INTEREST ON ITS WHOLE COST FAILS THE CARD'S INTEREST GATE, the last
+  - L1545 ...with what one would earn and what it must: PROFIT_OVER_INTEREST times a month's interest
+  - L1551 fixture: the Bakery waits for the builders, so its cost is grown over the wait (carry over 1, and the card's is the model's)
+  - L1554 ...its interest struck on its whole cost grown over the wait though the till pays it all, at the real rate the test reads
+  - L1557 ...the rate it is judged at the bakers' own, the till paying (projectRate() of nothing)
+  - L1560 ...and every gate's report the same: it pays, it fails the interest, and that is its first failure
+  - L1565 THE CARD AGREES WITH consider(): the same order of one is refused
+  - L1569 at today's prime again the card passes it and consider() builds the same order
+  - L1581 fixture: the bakers are under a borrowing ban, and their till holds half a Bakery
+  - L1583 under a ban the gate is the interest's, in consider()'s words: \"
+  - L1588 ...and consider() refuses the same order
+  - L1596 ...and the bakers' till, prime and record put back
+  - L1601 a spur that would lose money fails the interest too, behind the loss, which stays its first
+- **L1629 12. the materials' cards: where it stands, how its sector weighs it, its power, old metal, buyers, E**
+  - L1685 fixture: the catalogue's materials buildings - the nine industries' - and the rest
+  - L1688 only a materials building is one (its owner a ProcessingSector or an ExtractionSector), and only it is weighed
+  - L1690 a works is weighed as its sector's appraisal weighs it: what it earns, its whole cost with its vans, the
+  - L1692 ...a mine, a quarry and the washing plant as their plan weighs one - ExtractionSector's estimate on its cost
+  - L1694 ...a crew under E, and a planted stand not at all (Forestry plants it, nothing orders it)
+  - L1718 fixture: the town holds three iron sites by fiat, all hematite (the first type)
+  - L1722 an Iron Mine's card: one hematite site, the city's three by type, its own and those spoken for, what is left -
+  - L1727 a Large Open-Pit Mine's: twenty sites of one hematite field, which three do not hold - it does not fit
+  - L1732 ...a magnetite works on a city of hematite: none of its type, in its words:
+  - L1736 ...and how its sector weighs it: the field its feed, refused first in the same words
+  - L1744 the words name each resource by its type: hematite ore, coking coal, sulphide copper ore, limestone - and
+  - L1753 an Underground Coal Mine on a town with no coking coal says so in coal's words, read as the ground (ORE):
+  - L1766 fixture: two stone sites by fiat, limestone; a Quarry's row makes aggregate
+  - L1768 a Quarry's card: either type, and one more stands on limestone - it makes the row's tonnes of limestone,
+  - L1774 ...and where it goes is limestone's buyers
+  - L1791 fixture: a Pelletising Plant in a town that digs no ore - its feed imported - fails only the money gate
+  - L1798 its refusal is the planner's money gate in its own words (SpreadPlanner.City.money()), on its whole cost - the plant
+  - L1805 the card's \"this one:\" is it - the planner asks before consider() - unless the sector's word already
+  - L1824 ...an Oxygen Steel Shop makes less than it draws, and buys the rest; a Pulp Mill draws none and sells it all;
+  - L1831 fixture: a Scrap Yard standing in the town
+  - L1833 its card buys the city's old steel: its intake (oldMetal()), Iron & Steel's price - PAY_SHARE of scrap's
+  - L1842 ...and with less old steel arising past the yards standing than one more takes, its sector's feed gate
+  - L1848 a Scrap Copper Refinery's buys the city's old copper the same way: Copper Refining's price and spare
+  - L1873 every good's buyers are the sectors whose buildings use it, each taking its standing buildings' need at
+  - L1882 a Copper Smelter's acid goes to copper's leach plants and gold's mill at nameplate; its anode to its
+  - L1889 a Panel Mill's panels: nobody here buys them, they ship (until the construction upgrade); a Sawmill's
+  - L1910 each of the ten industries' pages says who here buys each good it makes, or that it ships
+  - L1923 fixture: a forest town with 10 km2 cuttable - its plan holds in E's words
+  - L1926 a Logging Camp's card: no room under E, none more, and its refusal the plan's own words, to the letter
+  - L1933 the whole forest cuttable: room for N more Logging Camps exactly where E allows N and not N + 1, and it carries
+  - L1960 every offer standing: its fields of each resource by type add up to its sites (CityLand.fieldsOn()), as
+  - L1969 an offer on the
+  - L1984 fixture: offers on the nearest hematite field under twenty sites and the nearest magnetite field
+  - L1990 the magnetite field is filled with magnetite works, never an Iron Mine, no more sites than it holds
+  - L1992 the hematite field under twenty sites takes Iron Mines alone, and its earnings are the old rule's for its
+  - L1997 Build's payback on the magnetite offer is its by-type earnings
+- **L2029 13. a berth's payback, the owner and the depot's line (FR4)**
+  - L2076 A SEA TERMINAL'S CARD HAS A PAYBACK AND NO OTHER BUILDING'S - the Strategic Reserve's, the Tank Farm's and a
+  - L2083 fixture: no cargo of any kind has crossed the boundary (a new city), the dues dial at its default
+  - L2093 A KIND WITH NO CARGO READS NO PAYBACK: NO_CARGO, no years, no tonnes carried and no dues, for every terminal
+  - L2094 ...and not a NaN or an infinity in any other figure the card prints (the years alone are NaN, the sentinel for none)
+  - L2095 ...the price is the one the Build button charges
+  - L2100 fixture: the city buys an offer that runs out to the sea
+  - L2106 AT A BERTH'S WORTH_A_BERTH OF TONNES: the Bulk Berth's card PAYS BACK, and the Bulk Terminal's is SHORT of tonnes
+  - L2108 ...and the card says what the advice does (portTerminal() orders the Bulk Berth, not the Terminal)
+  - L2110 ...it carries the tonnes uncovered, all of them, a month
+  - L2111 ...at the advice's uncovered tonnes
+  - L2112 ...the tonnes the advice waits for are WORTH_A_BERTH over the dial of its month
+  - L2113 ...its dues are the tonnes it carries at the rate struck a tonne
+  - L2114 ...its years are its price over a year's dues less its upkeep
+  - L2115 ...a payback of years above nothing
+  - L2116 ...the shortfall's figures: the Terminal's tonnes needed are the Berth's scaled by their months, its years NaN
+  - L2120 A HAIR UNDER IT: the Bulk Berth is SHORT too, and the card agrees with the advice
+  - L2125 AT THE TERMINAL'S WORTH_A_BERTH: both cards pay back, each judged alone, as portTerminal() asks them with the other
+  - L2127 ...the Bulk Berth carries its whole month (the tonnes uncovered are more)
+  - L2128 ...MORE TONNES CARRIED, FEWER YEARS: the Berth at its full month pays back in fewer years than at 60% of it
+  - L2134 fixture: half the threshold is no berth's worth at the default dial
+  - L2137 THE DIAL AT 2, AT HALF THE THRESHOLD: the Bulk Berth pays back, and the card agrees with the advice
+  - L2142 THE DIAL AT 0 - NO DUES, NO PAYBACK: NO_DUES for every terminal however many tonnes, no NaN but the years
+  - L2153 A BERTH WHOSE UPKEEP IS MORE THAN ITS DUES is UPKEEP, no years - the break-even does not see its upkeep, the card does
+  - L2163 THE DUES RATE IS THE PORT DUES' OWN: PortDivision.duesRateOf() with the berth standing is the rate the card struck for
+  - L2167 ONE BERTH STANDING FOR TONNES THAT FILL HALF OF IT: COVERED for the Berth and the Terminal - cargo crosses, none is
+  - L2189 THE RAIL AND DEPOT CARDS ARE OWNED BY FREIGHT - the owner the card names, its investors' line's and the slot the
+  - L2197 ...and Build's source no longer says \"Owned by the rail sector\" (the card's owner line reads the owner's key)
+  - L2200 could not read Build's source:
+  - L2208 only the Truck Depot has the line: a Rail Spur, a House and the Strategic Reserve have none
+  - L2212 fixture: no Truck Depot stands or is on site, and the margin is a fraction of a depot's room
+  - L2215 the line's trucks are Haulage's
+  - L2216 ...its depots' room
+  - L2217 ...the trucks past the room, on the street
+  - L2218 ...what it waits for is DEPOT_ORDER_MARGIN of the depot's room
+  - L2219 ...and it would build one exactly when Haulage would order this depot (depotToOrder())
+  - L2224 with the fleet raised past the margin and no depot standing, every truck is on the street
+  - L2225 ...and the line says Freight would build one exactly when the order's own test does, and here that test says yes
+  - L2230 with four trucks and no depot: four over the room, and short of the margin Freight would not build one yet
+- **L2269 14. the landlords' card: the mortgage lender's test, the last gate of a landlord's home (I13-L)**
+  - L2294 ...so a Bakery's door to the lender's test is closed
+  - L2309 fixture: the landlords' owners are not asked for the down payment, and a House costs more than its down payment
+  - L2320 fixture: from a till of twice its down payment a House needs a lender, which reads a rent too small for the payment
+  - L2325 THE LENDER REFUSES IT ON ITS RENT: the card's first gate is the lender's, the last, and the INTEREST gate is none
+  - L2328 ...with the cover the rent gives the payment and the cover the lender asks, the test itself beside them
+  - L2333 ...in the lender's words, with what it lends, the payment and the cover against what it asks
+  - L2340 THE ORDER AGREES: with the card's funds and rent the landlords' order is declined in the same cover, in the lender's line: \"
+  - L2343 ...and no House is ordered
+  - L2349 fixture: a till of half the down payment leaves the landlord short of the down payment, and the lender reads no cover
+  - L2352 SHORT OF THE DOWN PAYMENT IT FAILS THE CARD FOR THAT: the lender's gate with the funds and the down payment
+  - L2357 ...in the lender's words: what it wants of its own and what it would put in
+  - L2362 ...and the order holds for it, in the same line: \"
+  - L2378 A HOUSE THE LENDER WOULD WRITE PASSES THE CARD: no first gate, the lender's mark a tick
+  - L2391 ...so the card fails it at the lender's gate, the cover now the rate's
+  - L2395 ...and the order is declined in the cover the card read, at the dearer rate: \"
+  - L2406 at today's rate again the card passes it, and the order builds one House on an insured mortgage: \"
 
 ## BuildMenuCheck.java - 0 labelled assertions
 
