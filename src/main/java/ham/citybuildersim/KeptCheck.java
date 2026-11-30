@@ -3317,20 +3317,20 @@ public class KeptCheck {
     }
 
     /**
-     * Section 47: a draw weighs only the buildings it shows weighed (KT2): the list's month none, opened to its second row or not, and a
+     * Section 47: a draw weighs only the buildings it shows weighed (KT2): the list none, opened to its second row or not, and a
      * landlord's Operations page none, where its Investors page weighs each of the landlords' buildings once. WHY: a card shows its
      * sector's word, and the one record held the word with every building weighed; since RES3 weighing a home is the housing forecast.
      */
     static void sectorsWeigh(Game g, KeptBench bench, KeptBench.Page list, String ops) throws Exception {
         KeptBench.Page let = fx(() -> bench.sectors("the landlords' Operations page", Sectors.REAL_ESTATE, ops, false));
         KeptBench.Page invest = fx(() -> bench.sectors("the landlords' Investors page", Sectors.REAL_ESTATE, "Investors", false));
-        long folded = weighedBy(g, bench, list, null), opened = weighedBy(g, bench, list, b -> {
+        long folded = weighedBy(bench, list, null), opened = weighedBy(bench, list, b -> {
             b.sectorsMore(true);
             return null;
         });
-        long operations = weighedBy(g, bench, let, null), investors = weighedBy(g, bench, invest, null);
+        long operations = weighedBy(bench, let, null), investors = weighedBy(bench, invest, null);
         int homes = fx(() -> BuildCard.sectorBuildings(g, g.getSectors().realEstate()).size());
-        check("the list's month weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded == 0 && opened == 0);
+        check("a draw of the list weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded == 0 && opened == 0);
         check("...nor does the landlords' Operations page (" + operations + "), where their Investors page weighs each of theirs once ("
                 + investors + " of " + homes + ")", operations == 0 && homes > 0 && investors == homes);
         fx(() -> {
@@ -3339,14 +3339,13 @@ public class KeptCheck {
         });
     }
 
-    /** The buildings one kept month's draw of a page weighs, the hand given put on it first. */
-    static long weighedBy(Game g, KeptBench bench, KeptBench.Page page, Hand hand) throws Exception {
+    /** The buildings one kept draw of a page weighs, the hand given put on it first. No month is played: the sections after it see main's. */
+    static long weighedBy(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception {
         return fx(() -> {
             bench.home(page);
             if (hand != null) hand.on(bench);
             bench.drawKept(page);
             bench.passes();
-            month(g);
             long before = BuildCard.weighings;
             bench.drawKept(page);
             long weighed = BuildCard.weighings - before;
