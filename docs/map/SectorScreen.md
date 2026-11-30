@@ -21,7 +21,7 @@
 > one line with each building's first gate. The statements stay, whole, and
 > still open into their parts; every paragraph is behind an (i).
 
-**Uses:** [Palette](Palette.md) (900), [Kept](Kept.md) (683), [Sector](Sector.md) (212), [SectorStatements](SectorStatements.md) (143), [FreightView](FreightView.md) (128), [OilView](OilView.md) (104), [Icons](Icons.md) (87), [RefineryView](RefineryView.md) (77), [SectorBooks](SectorBooks.md) (70), [BuildCard](BuildCard.md) (70), [BuildScreen](BuildScreen.md) (63), [StatementView](StatementView.md) (53), [SectorFlow](SectorFlow.md) (44), [IndustryPicture](IndustryPicture.md) (27), [BusinessDebtManager](BusinessDebtManager.md) (19), [BusinessInvestment](BusinessInvestment.md) (18), [ResearchView](ResearchView.md) (16), [Formats](Formats.md) (15), [CityCalendar](CityCalendar.md) (14), [Equity](Equity.md) (14), [Retail](Retail.md) (11), [BuildAdvice](BuildAdvice.md) (10), [Good](Good.md) (10), [Pieces](Pieces.md) (9), [OrderBook](OrderBook.md) (7), [Debt](Debt.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (7), [Restaurants](Restaurants.md) (7), [LuxuryRetail](LuxuryRetail.md) (7), [Game](Game.md) (6)... and 31 more
+**Uses:** [Palette](Palette.md) (900), [Kept](Kept.md) (683), [Sector](Sector.md) (212), [SectorStatements](SectorStatements.md) (143), [FreightView](FreightView.md) (128), [OilView](OilView.md) (104), [Icons](Icons.md) (87), [RefineryView](RefineryView.md) (77), [SectorBooks](SectorBooks.md) (70), [BuildCard](BuildCard.md) (70), [BuildScreen](BuildScreen.md) (63), [StatementView](StatementView.md) (53), [SectorFlow](SectorFlow.md) (44), [Formats](Formats.md) (34), [IndustryPicture](IndustryPicture.md) (27), [BusinessDebtManager](BusinessDebtManager.md) (19), [BusinessInvestment](BusinessInvestment.md) (18), [ResearchView](ResearchView.md) (16), [CityCalendar](CityCalendar.md) (14), [Equity](Equity.md) (14), [Retail](Retail.md) (11), [BuildAdvice](BuildAdvice.md) (10), [Good](Good.md) (10), [Pieces](Pieces.md) (9), [OrderBook](OrderBook.md) (7), [Debt](Debt.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (7), [Restaurants](Restaurants.md) (7), [LuxuryRetail](LuxuryRetail.md) (7), [Game](Game.md) (6)... and 31 more
 
 **Used by (11):** [BankScreen](BankScreen.md), [CentralBankScreen](CentralBankScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [HistoryScreen](HistoryScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [PagePictures](PagePictures.md), [StatementView](StatementView.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md)
 
@@ -384,7 +384,7 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 3129 | 16 | `void incomeStatementView(VBox page, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The statement of profit or loss, its notes, and its ratios beside it. |
-| 3147 | 16 | `java.util.function.IntFunction<Node> incomeNotes(Sector sector, SectorStatements.Table t, boolean millions)` | What each note of a business's income statement opens on, by its number (null for a number it has none). |
+| 3147 | 16 | `java.util.function.IntFunction<Node> incomeNotes(Sector sector, SectorStatements.Table t, Formats.Unit unit)` | What each note of a business's income statement opens on, by its number (null for a number it has none). |
 | 3165 | 17 | `static String incomeInfo(String id, SectorBooks.SectorMonth now)` | An income statement row's (i), by id. |
 
 ### Balance sheet (lines 3183-3280)
@@ -400,12 +400,12 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 3284 | 15 | `void cashStatementView(VBox page, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then)` | The statement of cash flows, then what it owes by kind and by when it falls due. |
-| 3320 | 47 | `VBox scheduleCard(Sector sector, boolean millions)` | ITS DEBT THIS MONTH, BY KIND (the Cash & debt statement; R7): the roll-forward from last month's sheet to this month's - at the start, borrowed, repaid, written off, at the end - with each kind's rate and when the las... |
-| 3369 | 9 | `private static HBox scheduleRow(String kind, double[] v, double rate, double runsTo, boolean millions, boolean total)` | One kind's row of the schedule: its five figures, its rate and when the last of it falls due. |
+| 3320 | 47 | `VBox scheduleCard(Sector sector, Formats.Unit unit)` | ITS DEBT THIS MONTH, BY KIND (the Cash & debt statement; R7): the roll-forward from last month's sheet to this month's - at the start, borrowed, repaid, written off, at the end - with each kind's rate and when the las... |
+| 3369 | 9 | `private static HBox scheduleRow(String kind, double[] v, double rate, double runsTo, Formats.Unit unit, boolean total)` | One kind's row of the schedule: its five figures, its rate and when the last of it falls due. |
 | 3379 | 18 | `private static HBox scheduleRow(String[] words, String labelStyle, String figureStyle)` |  |
 | 3399 | 21 | `static String cashInfo(String id, SectorBooks.SectorMonth now)` | A cash flow row's (i), by id. |
-| 3431 | 33 | `VBox debtCard(Sector sector, boolean millions)` | ITS DEBT, BY KIND AND BY WHEN IT FALLS DUE (the Cash & debt statement): each kind it owes on (R2) with when it falls due and the month's interest on it (R1), its suppliers on a line at no interest, and the city debt's... |
-| 3465 | 7 | `private static HBox debtRow(String kind, double[] v, boolean millions, boolean total)` |  |
+| 3431 | 33 | `VBox debtCard(Sector sector, Formats.Unit unit)` | ITS DEBT, BY KIND AND BY WHEN IT FALLS DUE (the Cash & debt statement): each kind it owes on (R2) with when it falls due and the month's interest on it (R1), its suppliers on a line at no interest, and the city debt's... |
+| 3465 | 7 | `private static HBox debtRow(String kind, double[] v, Formats.Unit unit, boolean total)` |  |
 | 3473 | 21 | `private static HBox debtRow(String[] words, String labelStyle, String figureStyle)` |  |
 
 ### Investors (lines 3495-3860)

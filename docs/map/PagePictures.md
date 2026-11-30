@@ -39,7 +39,7 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 61 | `PagePictures.WIDTH` | `1920, HEIGHT = 1080` | The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief). |
+| 61 | `PagePictures.WIDTH` | `Integer.getInteger("pictures.width", 1920), HEIGHT = Integer.getInteger("pict...` | The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief); -Dpictures.width and -Dpictures.height for another, 1536 by 864 being that screen at Windows' 125 per cent (UX8). |
 | 64 | `PagePictures.SETTLE_MS` | `400` | How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). |
 | 67 | `PagePictures.MAP_SETTLE_MS` | `4000` | ...and a page with the map on it - the city's since UX2, its map the ground - : MapView paints its tiles a few a frame, from the middle out (ms). |
 | 74 | `PagePictures.MAP_WAIT_MS` | `180_000` | ...and then, at most, until the map's work is done (ms): its one worker idle and no frame drawn, MAP_STILL_POLLS looks running. |
@@ -76,7 +76,7 @@
 | 223 | 16 | `static void openCopy(Path folder, int slot) throws Exception` | A copy of a slot loaded from a scratch folder and shown in the real window, at 1920x1080, not full-screen: the city and the window every picture and UiSteadyCheck's walk are drawn on. |
 | 245 | 14 | `static void openPlaytest(int toMonth) throws Exception` | ...or, with FOLDER "playtest", the playtest's city (LongPlaytest.probeCity, the city UiProbe and the nightly grow) played to a month: a mid or a big city when no slot of today's format holds one (UX1: his slots 2 and ... |
 | 261 | 6 | `private static void prefsFor(GameFiles files)` | The window reads its preferences from the city's folder: not full-screen. |
-| 269 | 15 | `private static void openWindow() throws Exception` | The game's own window on the city {@link #g}, at 1920x1080. |
+| 269 | 15 | `private static void openWindow() throws Exception` | The game's own window on the city {@link #g}, at {@link #WIDTH} by {@link #HEIGHT}. |
 | 287 | 11 | `private static void settleMap() throws Exception` | Waits, up to MAP_WAIT_MS, for the map's work to be done: MapView.WORKER with nothing queued or running, and the map's frame count unmoved (a plan or a node come back is drawn the frame after), MAP_STILL_POLLS looks in... |
 | 300 | 19 | `static void shoot(String name, File dir) throws Exception` | The window as it shows now, as a PNG; and, where the page's own scroller holds more, its whole content. |
 | 321 | 12 | `static ScrollPane pageScroller(Node root)` | The largest scroller on show: the page's own. |

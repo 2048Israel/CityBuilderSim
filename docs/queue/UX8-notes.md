@@ -54,25 +54,83 @@ Jerus is marked ★.
 
 ## 3. What the checks showed
 
-(Filled in as they run; see section 4.)
+Run one at a time on this PC, committed memory read before each; the logs are in `target/ux8/logs`.
 
-## 4. Where this stands (2026-11-30, 04:40, before the laptop's restart)
+- **The four the brief names**: FormatsCheck (sections 4-10: every magnitude from $1 to $10^18 in text, in a
+  column and on an axis; a column of mixed magnitudes; "$4T"; the read of a planner's sentence; factors),
+  MoneySignCheck (its table recorded again in the new shape), MoneyWordsCheck (section 5 walks every page in
+  a "$" city and a "kr" city: the city's one sign, the minus before it and a true one, no unit past T, no
+  four digits of a smaller unit, "US$" only on the pages where two moneys meet) and CurrencyCheck (section 7:
+  22 cities of eleven signs, before and after the figure: no foreign mark is the city's sign): 0 fails each.
+- **UiSteadyCheck**: one red, main's (`-government-revenue`, UX10 in known-reds). **FrameCheck**: 0.
+  **KeptCheck**: one red, main's (the Profit page's policyRow, HT1-H).
+- **Green**: ZoningViewCheck, ChartCheck, ChartFitCheck, BankCheck, FB13Check, PegAnchorCheck,
+  PlaytestFixCheck, InboxCheck, OilViewCheck, RefineryViewCheck, IndustryViewCheck, SectorStatementCheck,
+  BuildCardCheck, LandClassCheck, LandCheck, LandmassCheck, PartnersCheck, VaultMoneysCheck, NewGameCheck,
+  ShortSellingCheck, PolicyPreviewCheck, TradeBandCheck, ForeignChoiceCheck, RunWorksCheck, MaterialsCheck,
+  ScaleCheck, StepsCheck, AutoBuildCheck, TreasuryCheck, CreditCheck, GoldPriceCheck, HistoryCheck,
+  GlobeCheck, BondCheck, MarketCheck, CentralBankStatementCheck, ReadPathCheck, ReloadCheck, ReplayCheck,
+  MortgageCheck, BuybackCheck, DeskCheck.
+- **Red with main's lines only, digit for digit**: FundCheck (a limit posts at its limit), PriceLevelCheck
+  (--twin-1900, three lines), SectorFlowCheck (two lines), CarCheck (no edge found) - all in known-reds.
+- **Restated pins** (the text a page shows changed, what it asserts did not): GlobeCheck (the nation card),
+  BuildCardCheck (a card's word is the planner's as a page reads it), ScaleCheck (ten billion people's money
+  ends at T), LandCheck and LandClassCheck (a receipt's and a class's sums), ZoningViewCheck (km²),
+  PegAnchorCheck and FB13Check (the one sign), ReadPathCheck, KeptCheck (one line: the fund's mark).
+- `./batch-check.sh --fast`: compile OK, stale 0 firm, the maps regenerated.
 
-- Built and committed: items 1-5, FormatsCheck sections 4-10, MoneyWordsCheck section 5, CurrencyCheck
-  section 7, MoneySignCheck's table.
-- Green on the branch, one JVM at a time (target/ux8/wave1.txt): FormatsCheck, MoneySignCheck,
-  MoneyWordsCheck, CurrencyCheck, ZoningViewCheck, ChartCheck, ChartFitCheck, BankCheck, FB13Check,
-  PegAnchorCheck, PlaytestFixCheck, InboxCheck, IndustryViewCheck, SectorStatementCheck, LandClassCheck,
-  LandCheck, PartnersCheck, VaultMoneysCheck, NewGameCheck, ShortSellingCheck, PolicyPreviewCheck,
-  TradeBandCheck, ForeignChoiceCheck, RunWorksCheck, MaterialsCheck, StepsCheck, AutoBuildCheck,
-  TreasuryCheck, CreditCheck, GoldPriceCheck, HistoryCheck, FrameCheck.
-- UiSteadyCheck: its one red is main's (-government-revenue, UX10 in known-reds).
-- Restated and to run again: GlobeCheck (the nation card), BuildCardCheck (4 words), ScaleCheck (reads).
-- Not run yet (memory was over 85%): OilViewCheck, RefineryViewCheck, KeptCheck, FundCheck, BondCheck,
-  MarketCheck, BankRulesCheck.
-- The slot's after-pictures are in %TEMP%\cbs-UX8-scratch\pics\ux8-slot, main's in main-slot,
-  the differences in diff-slot.txt (diff.ps1 compares two folders, crop.ps1 cuts a band). 122-map-ground
-  is main's to the pixel; 19 pages moved in the header only; the rest moved in figures.
-- To do: the playtest city's after-pictures (2400 months, pics/ux8-playtest), the slot at 1536 by 864
-  (-Dpictures.width=1536 -Dpictures.height=864), the trace's eight md5s on main's classes and the
-  branch's, `batch-check.sh --fast`, the maps, the ship file (drafted), "mends at".
+**The trace did not move.** The default LongPlaytest ran traced on main's classes (ca3527fc8) and the
+branch's, one JVM each; both end "All checks passed", and the eight CSVs' md5s are equal:
+
+| file | md5, main and the branch |
+|---|---|
+| t-bank.csv | b17dc762fee390f0a29891d7594ebb5d |
+| t-bonds.csv | e7d8202f1966da022dc94abd5466c7fd |
+| t-borrow.csv | 85e65a1f353fea983a8471301c1d2bbe |
+| t-build.csv | 6f749e8b13e286303b690bdde7cdd00a |
+| t-house.csv | 666ae162b6ecb1cbfb5b7eecca2b903e |
+| t-labour.csv | c9d7ad5b039023e74215c6aca4edbd3f |
+| t-month.csv | e599abf6dfdaba032904fb9a5f5aa453 |
+| t-pop.csv | 8b933a09640ba7e95ac99d85e5028ebf |
+
+## 4. The pictures
+
+`ui.PagePictures` before (main ca3527fc8) and after, at 1920 by 1080: a young town (a copy of slot 1 at
+month 115, 132 pictures) and the big city (the playtest's at month 2,406, 134 pictures). The map's ground
+(122) is main's to the pixel in both. Every other picture holds the top strip, whose figures moved (three
+figures in text, "RATE · $" and the one sign), so what moved is told by its body (under the strip):
+
+- **Only the strip moved**: the town's 000, 002, 019-021, 023, 037, 039-043, 045, 046, 084, 085, 087, 088,
+  117; the big city's 000, 002 (and its whole), 021, 023, 031, 036, 043, 045, 117.
+- **Build (001, 004-018 and their wholes), Construction and the land office (003, 022)**: prices and the
+  sign; an investor's word read with its sums ("$173k" for "$172,638.40"), which takes a line fewer on some
+  cards: the cards under it are up to 24 px higher (009, 012, 014 in the town, 006 and 012 in the big city,
+  whose whole pictures are 13 and 24 px shorter). No whole page is taller.
+- **People, Services, Infrastructure (023-044)**: wages, fees and fares as prices, sums at three figures,
+  factors at three.
+- **Sectors (047-052) and Government (053-056)**: the sums; the statements in one unit, said in the head
+  ("$ billions"), the cells right-aligned.
+- **Finances (057-071)**: the sums; the bond tables, the desk and the fund in one unit a column; 066's
+  strip is a line shorter ("bank loans and bonds together, $2.83M" fits), so the page is 13 px higher.
+- **The bank and the central bank (072-083, 086; 074's and 087's in the big city)**: the balance sheet, the
+  equity and the books in one unit; the sums; the axes.
+- **Trade (089-094)**: the one sign; "US$" beside the city's money where two meet; the minus.
+- **Policy (095-121)**: the sums, the factors, the wage floor's "a month", Zoning's km².
+
+Opened at 1920 and at 1,536 by 864 (`-Dpictures.width`): the strip, the sectors' balance sheet and income,
+the fund's portfolio, the bank's and the central bank's balance sheets, the book of every piece, the bond
+market, Trade's month and currency, Build's farms, the sector's investors. No figure is cut, no header
+("WORTH, $ BILLIONS", "in $ thousands") is cut, no column runs into the next; the top strip at 1,536 drops
+its short lines into their tooltips, as UX2 built it. The share's chart on a sector's Investors page reads
+"$466B" beside a quote of "$3.53M": main's, per founding share, and its (i) says so.
+
+## 5. For the manual
+
+(Not this batch's; for the next edition.) Every sum is written to three figures in k, M, B or T, and a
+table says its unit once, above the figures. The city's money has one sign, the one chosen at the founding;
+"US$" and the other moneys' marks stand where two moneys meet.
+
+## 6. Left
+
+Nothing is left for Jerus. The private dollars in the log file (`GameLog`) and the percent figures' hyphens
+(the strip's "-4.3% / yr") are as they were: neither is money on a page.
