@@ -196,11 +196,12 @@ own words, and it is the requirement.
   run on the gate box while it is free, your tree with them as it stands,
   committed or not; `--here` keeps them here (GB7; Jerus, 2026-11-29: "its free
   its available or if something going in next 5-10 minutes then no"). A gate,
-  dry run, night or ensemble there, or reserved, sends one to the laptop, under
-  85% committed and one harness a call; one that comes stops it, to run again.
-  `AllChecks -f` gives a red harness's assertions; never a
-  full rerun to find one, nor a baseline suite of main, whose last gate gives
-  its reds (BP1). Builders' runs time soft; speed is judged nightly on main
+  dry run, night or ensemble there, or reserved, sends one to the laptop (under
+  85% committed, one harness a call, none beside a gate or a dry run there:
+  FB8's timed out under builders' long runs); one that comes stops it, to run
+  again. `AllChecks -f` gives a red harness's assertions; never a full rerun to
+  find one, nor a baseline suite of main, whose last gate gives its reds (BP1).
+  Builders' runs time soft; speed is judged nightly on main
   (`tools/nightly.sh`; 2026-11-11: "Judge it nightly").
 - **The ensemble** (`tools/ensemble/ensemble.sh <label>`) runs once on the
   final model only when the default trace moves beyond runtime, against the

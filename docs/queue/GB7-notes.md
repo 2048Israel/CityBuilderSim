@@ -39,8 +39,8 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
 5. ★ **The order, (b): not taken.** A check does not start because its length would fit before a reserved start. His words are
    "if something going in next 5-10 minutes then no", and a job that comes early costs the check its work, so a fit saves
    little and adds a guess.
-6. ★ **The order, (c): a check is stopped by what comes, not slowed.** Within about two seconds of a gate, dry run, night or
-   ensemble starting or waiting there, the check's process group gets TERM, then KILL. It runs again, whole, on the laptop if
+6. ★ **The order, (c): a check is stopped by what comes, not slowed.** Within five seconds of a gate, dry run, night or
+   ensemble starting or waiting there, the check's process group has had TERM, then KILL. It runs again, whole, on the laptop if
    that is under 85%, else on whichever is free first. Yielding cores (nice, or a stop and a continue) was weighed: an ensemble
    can do it, as its runs are measured in months, but a harness is timed by the wall and waits on FX latches with limits, so a
    paused one ends in reds nobody caused. And a gate's timing figures stay clean only with the box to itself.
