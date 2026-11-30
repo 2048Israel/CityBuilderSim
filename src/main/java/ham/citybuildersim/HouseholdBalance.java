@@ -7244,8 +7244,8 @@ public class HouseholdBalance {
     private final java.util.Map<String, Double> ownerBill = new java.util.HashMap<>();
     /** The month's owner bills paid, totals over the households: the bank's principal and interest by whether the loan is insured, the treasury's tax, the common accounts' fees by recipe, Real Estate's costs. */
     private final double[] ownerPrincipalPaid = new double[2], ownerInterestPaid = new double[2];
-    private double ownerTaxPaid, ownerCostsPaid, ownerBilled;
-    private final java.util.TreeMap<Integer, Double> ownerFeesPaid = new java.util.TreeMap<>();
+    private double ownerTaxPaid, ownerBilled;
+    private final java.util.TreeMap<Integer, Double> ownerFeesPaid = new java.util.TreeMap<>(), ownerCostsPaid = new java.util.TreeMap<>();
     /** ...and not paid (arrears, never booked by a recipient): the interest, the principal that stays in the balance, the tax, the fees and the costs, totals. */
     private double unpaidInterest, unpaidPrincipal, unpaidTax, unpaidFees, unpaidCosts;
 
@@ -7253,16 +7253,18 @@ public class HouseholdBalance {
         ownerBill.clear();
         java.util.Arrays.fill(ownerPrincipalPaid, 0);
         java.util.Arrays.fill(ownerInterestPaid, 0);
-        ownerTaxPaid = ownerCostsPaid = ownerBilled = 0;
+        ownerTaxPaid = ownerBilled = 0;
         ownerFeesPaid.clear();
+        ownerCostsPaid.clear();
         unpaidInterest = unpaidPrincipal = unpaidTax = unpaidFees = unpaidCosts = 0;
     }
 
     private void scaleOwnerMonth(double scale) {
         for (java.util.Map.Entry<String, Double> e : ownerBill.entrySet()) e.setValue(e.getValue() * scale);
         for (int k = 0; k < 2; k++) { ownerPrincipalPaid[k] *= scale; ownerInterestPaid[k] *= scale; }
-        ownerTaxPaid *= scale; ownerCostsPaid *= scale; ownerBilled *= scale;
+        ownerTaxPaid *= scale; ownerBilled *= scale;
         for (java.util.Map.Entry<Integer, Double> e : ownerFeesPaid.entrySet()) e.setValue(e.getValue() * scale);
+        for (java.util.Map.Entry<Integer, Double> e : ownerCostsPaid.entrySet()) e.setValue(e.getValue() * scale);
         unpaidInterest *= scale; unpaidPrincipal *= scale; unpaidTax *= scale; unpaidFees *= scale; unpaidCosts *= scale;
     }
 
@@ -7282,7 +7284,7 @@ public class HouseholdBalance {
             ownerPrincipalPaid[ins] += hh * f * l.principal;
             ownerInterestPaid[ins] += hh * f * (l.interest + l.cureLoan);
             ownerTaxPaid += hh * f * (l.tax + l.cureTax);
-            ownerCostsPaid += hh * f * (l.cost + l.cureCost);
+            ownerCostsPaid.merge(l.key.recipe(), hh * f * (l.cost + l.cureCost), Double::sum);
             ownerFeesPaid.merge(l.key.recipe(), hh * f * (l.fee + l.cureFee), Double::sum);
             ownerBilled += hh * l.total();
             unpaidInterest += hh * (1 - f) * (l.interest + l.cureLoan);
@@ -7322,10 +7324,12 @@ public class HouseholdBalance {
     public java.util.Map<Integer, Double> homeBillsFees() { return new java.util.TreeMap<>(ownerFeesPaid); }
     public double homeBillsFeesTotal() { double s = 0; for (double v : ownerFeesPaid.values()) s += v; return s; }
     /** ...the private costs, for Real Estate. */
-    public double homeBillsCosts() { return ownerCostsPaid; }
+    public double homeBillsCosts() { double s = 0; for (double v : ownerCostsPaid.values()) s += v; return s; }
+    /** ...by the building they are for (HomeMarket.serviceOf() tells the manager's own work in them from what it paid on). */
+    public java.util.Map<Integer, Double> homeBillsCostsByRecipe() { return new java.util.TreeMap<>(ownerCostsPaid); }
     /** Everything the month's owners were billed, and what they paid; the difference is the unpaid. */
     public double homeBillsBilled() { return ownerBilled; }
-    public double homeBillsPaid() { return homeBillsPrincipal() + homeBillsInterest() + ownerTaxPaid + homeBillsFeesTotal() + ownerCostsPaid; }
+    public double homeBillsPaid() { return homeBillsPrincipal() + homeBillsInterest() + ownerTaxPaid + homeBillsFeesTotal() + homeBillsCosts(); }
     /** The month's owner bills NOT paid, by part: arrears on the positions, no recipient's income (the interest and the cure of the loan, the principal that stays in the balance, tax, fees, costs), and their sum. */
     public double homeBillsUnpaidInterest() { return unpaidInterest; }
     public double homeBillsUnpaidPrincipal() { return unpaidPrincipal; }

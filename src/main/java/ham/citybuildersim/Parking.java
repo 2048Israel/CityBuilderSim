@@ -85,6 +85,12 @@ public final class Parking {
         public double addedNeed;
         /** REV-RES4 4: what the bank paid this pool's common account on its deposit this month (Parking.creditInterest()): a flow, set every month, 0 when none was paid. */
         public double commonInterest;
+        /**
+         * HO1 (REV-HO1 4, 5, 6): what the WHOLE facility costs a month where its owners hold it in common: the carry without the property
+         * tax, which is assessed on their titles (HomeMarket.Charge), and with the sales tax on the manager's own service, which is
+         * `service` of it (the rest is paid to others on their account); and the service in what they still owe (callDue).
+         */
+        public double commonCarry, service, callService;
         public PoolState() { }
         public PoolState copy() {
             PoolState c = new PoolState();
@@ -94,6 +100,7 @@ public final class Parking {
             c.unserved = unserved; c.receipts = receipts; c.commonShare = commonShare; c.commonCash = commonCash;
             c.callDue = callDue; c.commonReceived = commonReceived; c.recovered = recovered; c.billedShare = billedShare;
             c.addedNeed = addedNeed; c.commonInterest = commonInterest;
+            c.commonCarry = commonCarry; c.service = service; c.callService = callService;
             return c;
         }
     }
@@ -115,10 +122,13 @@ public final class Parking {
                        double includedUsed, double lettable, double ask, double anchor, double carry, double demand,
                        double unserved, double receipts, double commonShare, double commonCash, double callDue,
                        double commonReceived, double recovered, double leased, double vacant, double billedShare,
-                       double commonInterest) { }
+                       double commonInterest, double commonCarry, double service, double callService) { }
 
-    /** What one month's common settlement moved: the receipts the common account took in and the carry it paid out. */
-    public record Settlement(double received, double recovered) { }
+    /** What one month's common settlement moved: the receipts the common account took in and the carry it paid out, `service` of it the manager's own (taxed), the rest paid to others for it. */
+    public record Settlement(double received, double recovered, double service) { }
+
+    /** What one structure's whole project costs a month where its owners hold it in common (PoolState.commonCarry): all of it, and the manager's own service in it. */
+    public record CommonCost(double carry, double service) { }
 
     private static boolean quantity(double n) { return Double.isFinite(n) && n >= 0; }
 
@@ -302,7 +312,7 @@ public final class Parking {
 
     /** What strike() hands allocate(): the pools as the stock stands. */
     private Map<Integer, PoolState> strike(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals,
-                                           IntToDoubleFunction carryPerStructure) {
+                                           IntToDoubleFunction carryPerStructure, IntFunction<CommonCost> commonCost) {
         Map<HousingInventory.Key, Double> perKey = new HashMap<>();
         Map<Integer, HousingRecipe> recipes = new TreeMap<>();
         for (HousingInventory.Stock s : stock) {
@@ -334,6 +344,9 @@ public final class Parking {
             p.structures = n; p.supply = supply; p.included = included; p.privateBays = privateBays; p.lettable = lettable;
             p.anchor = cap == null ? 0 : cap.perBay() * RealEstate.LANDLORD_YIELD / 12;
             p.carry = cap == null ? 0 : carryPerStructure.applyAsDouble(id) * cap.phi() * n;
+            CommonCost common = cap == null || commonCost == null ? null : commonCost.apply(id);
+            p.commonCarry = common == null ? p.carry : common.carry() * cap.phi() * n;
+            p.service = common == null ? 0 : common.service() * cap.phi() * n;
             if (old == null) p.ask = p.anchor;
             next.put(id, p);
         }
@@ -341,6 +354,7 @@ public final class Parking {
         for (var e : pools.entrySet()) if (!next.containsKey(e.getKey())) {
             PoolState p = e.getValue().copy();
             p.structures = 0; p.supply = 0; p.included = 0; p.privateBays = 0; p.lettable = 0; p.anchor = 0; p.carry = 0;
+            p.commonCarry = 0; p.service = 0;
             next.put(e.getKey(), p);
         }
         return next;
@@ -357,7 +371,13 @@ public final class Parking {
      */
     public void allocate(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals,
                          IntToDoubleFunction carryPerStructure, List<Need> needs, List<Lease> incumbents, int month) {
-        Map<Integer, PoolState> next = strike(stock, capitals, carryPerStructure);
+        allocate(stock, capitals, carryPerStructure, null, needs, incumbents, month);
+    }
+
+    /** ...with what a whole project costs its owners in common (null: the same carry, all of it paid to others on their account). */
+    public void allocate(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals, IntToDoubleFunction carryPerStructure,
+                         IntFunction<CommonCost> commonCost, List<Need> needs, List<Lease> incumbents, int month) {
+        Map<Integer, PoolState> next = strike(stock, capitals, carryPerStructure, commonCost);
         // 2. Funded: the pool lets, and the households' slack covers its ask.
         Map<SlotKey, Slot> slots = new TreeMap<>();
         for (Need n : needs) {
@@ -552,24 +572,36 @@ public final class Parking {
 
     /**
      * Once a month, at the household settlement: each pool's common account takes its share of the receipts and pays its
-     * share of the facility's carry as far as its cash goes, and what it cannot pay it owes (callDue). The caller pays the
-     * recovered total to Real Estate as upkeep sold.
+     * share of the facility's carry (commonCarry) as far as its cash goes, and what it cannot pay it owes (callDue), which the
+     * owners' fees pay with the homes' own (HomeMarket.settleCommon()). The caller pays the recovered total to Real Estate as
+     * upkeep sold, the service in it as its own sale.
      */
     public Settlement settleCommon() {
-        double received = 0, recovered = 0;
+        double received = 0, recovered = 0, service = 0;
         for (PoolState p : pools.values()) {
             p.commonReceived = 0; p.recovered = 0;
             if (!(p.billedShare > 0)) continue;
             double in = p.billedShare * p.receipts;
             p.commonCash += in;
-            double due = p.billedShare * p.carry;
-            double paid = Math.min(p.commonCash, due);
+            double due = p.billedShare * p.commonCarry, own = p.billedShare * p.service;
+            double paid = Math.min(p.commonCash, due), ownPaid = due > 0 ? own * (paid / due) : 0;
             p.commonCash -= paid;
             p.callDue += due - paid;
+            p.callService += own - ownPaid;
             p.commonReceived = in; p.recovered = paid;
-            received += in; recovered += paid;
+            received += in; recovered += paid; service += ownPaid;
         }
-        return new Settlement(received, recovered);
+        return new Settlement(received, recovered, service);
+    }
+
+    /** What a pool's common account still owes Real Estate, down by a payment its owners' account made (HO1: the facility's deficit is the owners' to pay); returns the service in what was paid. */
+    public double payCall(int recipe, double amount) {
+        PoolState p = pools.get(recipe);
+        if (p == null || !(amount > 0) || !Double.isFinite(amount) || !(p.callDue > 0)) return 0;
+        double share = Math.min(1, amount / p.callDue), service = p.callService * share;
+        p.callDue = share == 1 ? 0 : Math.max(0, p.callDue - amount);
+        p.callService = share == 1 ? 0 : p.callService - service;
+        return service;
     }
 
     /** Moves a fraction of the WHOLE facility to its common account: 0 <= fraction <= 1 - commonShare, else refused with no change. */
@@ -628,7 +660,7 @@ public final class Parking {
         return new Pool(s.recipe, s.structures, s.supply, s.included, s.privateBays, s.privateUsed, s.includedUsed,
                 s.lettable, s.ask, s.anchor, s.carry, s.demand, s.unserved, s.receipts, s.commonShare, s.commonCash,
                 s.callDue, s.commonReceived, s.recovered, leased, Math.max(0, s.supply - s.included - leased), s.billedShare,
-                s.commonInterest);
+                s.commonInterest, s.commonCarry, s.service, s.callService);
     }
 
     public List<Pool> pools() {
@@ -718,7 +750,8 @@ public final class Parking {
         if (s.pools != null) for (PoolState p : s.pools) {
             if (p == null || seen.put(p.recipe, p) != null || !finiteQuantities(p.structures, p.supply, p.included,
                     p.privateBays, p.privateUsed, p.includedUsed, p.lettable, p.ask, p.anchor, p.carry, p.demand,
-                    p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered, p.addedNeed, p.commonInterest)
+                    p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered, p.addedNeed, p.commonInterest,
+                    p.commonCarry, p.service, p.callService)
                     || p.commonShare > 1 || !(p.billedShare >= 0) || p.billedShare > 1) throw new IllegalArgumentException("Invalid parking pool in snapshot");
             // REV-RES4 5: the bays let are the supply less the included rights, as allocate() strikes them (a form Parking has no
             // capital for lets none and asks nothing).
@@ -780,6 +813,7 @@ public final class Parking {
         for (PoolState p : pools.values()) {
             p.ask *= scale; p.anchor *= scale; p.carry *= scale; p.receipts *= scale; p.commonCash *= scale;
             p.callDue *= scale; p.commonReceived *= scale; p.recovered *= scale; p.commonInterest *= scale;
+            p.commonCarry *= scale; p.service *= scale; p.callService *= scale;
         }
         List<Lease> next = new ArrayList<>();
         for (Lease l : leases) next.add(new Lease(l.cell(), l.home(), l.optional(), l.extra(), l.bill() * scale));
@@ -829,6 +863,12 @@ public final class Parking {
             return capital(f, Math.max(0, em.housingStructureValue(t)), Math.max(0, em.housingLandValue(t)));
         };
         IntToDoubleFunction carryPer = id -> templates.get(id) == null ? 0 : em.housingCarry(templates.get(id));
+        IntFunction<CommonCost> commonPer = id -> {
+            if (templates.get(id) == null) return null;
+            EconomyManager.CarryParts p = em.housingCarryParts(templates.get(id));
+            double service = em.managementBill(p.payroll());
+            return new CommonCost(p.repairs() + p.power() + p.water() + service, service);
+        };
         Map<String, Double> budgets = new HashMap<>();
         for (HousingChoice.Demand d : market.demands()) budgets.put(d.key(), d.budget());
         Map<HousingInventory.Key, HousingRecipe.Dwelling> dwellings = new HashMap<>();
@@ -868,7 +908,7 @@ public final class Parking {
             added.add(new double[] {o.homes(), p, 1, d.privateParking() + d.includedParking(), 0});
             carsOn.merge(o.cell(), o.homes() * p, Double::sum);
         }
-        allocate(stock, capitals, carryPer, needs, carry(leases, route), game.getMonth());
+        allocate(stock, capitals, carryPer, commonPer, needs, carry(leases, route), game.getMonth());
         lastNeeds = List.copyOf(needs);
 
         // REV-RES4 3: the next car's need is kept by pool (addedNeed) and priced at the asks in newCarQuote(), so reprice() can

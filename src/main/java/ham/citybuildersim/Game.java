@@ -4723,7 +4723,7 @@ public class Game {
             // RES4: the common parking accounts take their share of the bays' receipts and pay the facility's carry to
             // its manager at cost (spec section 9); the live settlement only, a load restrike settles nothing.
             var parkingSettled = getSectors().realEstate().parking().settleCommon();
-            getSectors().realEstate().parkingRecovered(parkingSettled.recovered());
+            getSectors().realEstate().parkingRecovered(parkingSettled.recovered(), parkingSettled.service());
             // HO1: ...and the owners' bills they paid, to who is owed them: the bank its principal and interest, the treasury the property tax,
             // the common accounts the fees (the accounts pay Real Estate its cost, right after the parking's) and Real Estate the private costs,
             // booked as upkeep sold as the parking's recovery is. What an owner cell could not fund was never paid to anybody (HouseholdBalance).
@@ -4731,7 +4731,7 @@ public class Game {
             bank.takeHomeMortgage(householdBalance.homeBillsPrincipal(), householdBalance.homeBillsInterest());
             receiveHomeMarketCash("Property tax on owned homes", householdBalance.homeBillsTax());
             homes.homeMarket().settleCommon(this, householdBalance.homeBillsFees());
-            homes.homeCostsRecovered(householdBalance.homeBillsCosts());
+            homes.homeCostsRecovered(householdBalance.homeBillsCosts(), homes.homeMarket().serviceOf(householdBalance.homeBillsCostsByRecipe()));
         } else {
             /*
              * The plan only. The savings and the debt came out of the save;

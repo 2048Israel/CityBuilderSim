@@ -104,13 +104,18 @@ import java.util.Map;
  *  30. (slice 4e) THE QUOTE WAITS AT THE LENDER'S VALUE: a class nobody can afford does not decay to nothing, a class Real Estate does not list still
  *      registers funded demand and comes to market, and shadows and lots take no place from a home for sale.
  *  31. REAL ESTATE'S CASH FLOW: the lines that explain a home sold and a home bought leave nothing unaccounted for over sixty-six live months.
- *  32. A HOME WAITING FOR A BUYER STILL OWES ITS LOAN: the bank's book carries it and no month leaves its equity unexplained; what the owners
- *      reimburse Real Estate pays no sales tax.
+ *  32. A HOME WAITING FOR A BUYER STILL OWES ITS LOAN: the bank's book carries it and no month leaves its equity unexplained; the bills Real
+ *      Estate paid for the owners pay no sales tax again.
  *  33. A HOME A FAMILY OWNS IS NOT THE LANDLORDS' TO SELL TO THE CITY: a buy-out reaches the structures Real Estate holds whole, is refused past them in
  *      its words, and no title goes with a building.
  *  34. A MONTH IS CHARGED ONCE: a home newly in default was billed its month and claims what it could not pay, an opening cohort accrues a month, and
  *      a home whose owner left before the bills accrues its month in its cohort.
  *  35. ONE ROOM: the insured and the uninsured draw on the bank's one funding and one leverage room, rationed together and consumed as they close.
+ *  36. THE FACILITY'S OWNERS PAY FOR IT: the owners' fees are the shared budget and the management less the bays' receipts, the pool's unpaid call is
+ *      billed and paid, and nothing gathers that nobody can be billed for.
+ *  37. A TITLE IS ITS HOME AND ITS WEIGHT OF THE FACILITY: the titles of a project are its whole capital, a project sold out leaves Real Estate
+ *      nothing of it, and the mortgages its titles secured are repaid with it.
+ *  38. WHAT A MANAGER DOES IS ITS SALE, WHAT IT PAYS ON FOR AN OWNER IS NOT: the sales tax on the one, none on the other.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -642,6 +647,9 @@ public class HomeMarketCheck {
         notTheLandlordsToSell();
         aMonthOnce();
         oneRoom();
+        theFacilitysOwners();
+        aTitlesCapital();
+        theManagersService();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -2147,6 +2155,68 @@ public class HomeMarketCheck {
 
     static double weightOf(HousingInventory.Stock s) { return s.dwelling().costWeight() / s.recipe().costWeight(); }
 
+    /** One project of a standing class's form as built: its homes' capital, its optional facility's (structure and land) and the whole, at today's market value. */
+    static Parking.Capital projectOf(Game g, HousingInventory.Stock s) {
+        EconomyManager em = g.getEconomyManager();
+        BuildingsTemplate t = g.getBuildingManager().getTemplate(s.key().recipe());
+        return Parking.capital(HousingForms.of(s.key().recipe()), Math.max(0, em.housingStructureValue(t)), Math.max(0, em.housingLandValue(t)));
+    }
+
+    /** What one home of a class was built for: its dwelling's own share of the structure and the land, and its weight of the facility where the project is held in common. */
+    static double builtFor(Game g, HousingInventory.Stock s) {
+        Parking.Capital c = projectOf(g, s);
+        return HousingForms.of(s.key().recipe()).homeCapital(s.dwelling().id(), c.structure(), c.land()) + (commonStock(s) ? weightOf(s) * c.optional() : 0);
+    }
+
+    static double wholeOf(Game g, HousingInventory.Stock s) { Parking.Capital c = projectOf(g, s); return c.structure() + c.land(); }
+
+    /** The capital Real Estate's housing debt is secured on: its own titles' and its projects' under construction. */
+    static double collateralOf(Game g) {
+        double k = 0;
+        for (HousingInventory.Stock s : invOf(g).stock())
+            if (invOf(g).owned(s.key(), RE_OWNER) + s.pipeline() > 0) k += (invOf(g).owned(s.key(), RE_OWNER) + s.pipeline()) * builtFor(g, s);
+        return k;
+    }
+
+    /** What a home's weight of one structure's facility makes a month let in full at its anchor, after its carry. */
+    static double facilityNormalOf(Game g, HousingInventory.Stock s) {
+        if (!commonStock(s)) return 0;
+        return weightOf(s) * (projectOf(g, s).optional() * LANDLORD_YIELD / 12
+                - phiOf(g, s) * g.getEconomyManager().housingCarryParts(g.getBuildingManager().getTemplate(s.key().recipe())).total());
+    }
+
+    /** The manager's own people on one structure, billed as a taxable service: the pay, with the sector's sales tax passed on. */
+    static double serviceOf(Game g, EconomyManager.CarryParts p) {
+        double rate = g.getEconomyManager().getTaxPolicy().effectiveSalesRate(g.getSectors().realEstate());
+        return p.payroll() / (1 - rate);
+    }
+
+    /** One structure's common budget (no facility): the roof's share of the repairs, the staff as billed, the power and the water. */
+    static double budgetOf(Game g, HousingInventory.Stock s) {
+        EconomyManager.CarryParts p = g.getEconomyManager().housingCarryParts(g.getBuildingManager().getTemplate(s.key().recipe()));
+        return (1 - phiOf(g, s)) * (HomeMarket.COMMON_REPAIR * p.repairs() + serviceOf(g, p) + p.power() + p.water());
+    }
+
+    /** Sets what a recipe's bays took in last (all structures'), as the parking clearing left it: its leases' bills, the whole of it on one of them. */
+    static void seedReceipts(Game g, int recipe, double receipts) {
+        Parking par = g.getSectors().realEstate().parking();
+        Parking.State st = par.forSave();
+        List<Parking.Lease> leases = new ArrayList<>();
+        boolean billed = false;
+        for (Parking.Lease l : st.leases) {
+            if (l.home().recipe() != recipe) { leases.add(l); continue; }
+            leases.add(new Parking.Lease(l.cell(), l.home(), l.optional(), l.extra(), billed ? 0 : receipts));
+            billed = true;
+        }
+        if (!billed) for (HousingInventory.Stock s : invOf(g).stock()) if (s.key().recipe() == recipe) {
+            leases.add(new Parking.Lease("seeded", s.key(), 0, 0, receipts));
+            break;
+        }
+        st.leases = leases;
+        for (Parking.PoolState p : st.pools) if (p.recipe == recipe) p.receipts = receipts;
+        par.restore(st);
+    }
+
     static double opCarryOf(Game g, HousingInventory.Stock s) {
         return (1 - phiOf(g, s)) * weightOf(s) * g.getEconomyManager().housingCarryParts(g.getBuildingManager().getTemplate(s.key().recipe())).total();
     }
@@ -2156,20 +2226,22 @@ public class HomeMarketCheck {
         return Math.max(capital * LANDLORD_YIELD / 12, op * (1 + ham.citybuildersim.sectors.RealEstate.BUILD_MARGIN));
     }
 
-    /** The cap rate of the restated V_L: the yield the normal net rent makes on the capital (not under MIN_CAP), plus PASS of the rate move, not under MIN_CAP in all. */
-    static double capOf(double capital, double op, double move) {
-        return Math.max(HomeMarket.MIN_CAP, Math.max(HomeMarket.MIN_CAP, 12 * (normalAskOf(capital, op) - op) / capital) + HomeMarket.PASS * move);
+    /** The cap rate of the restated V_L: the yield the normal net income (rent and facility) makes on the title's capital (not under MIN_CAP), plus PASS of the rate move, not under MIN_CAP in all. */
+    static double capOf(double normal, double op, double facility, double title, double move) {
+        return Math.max(HomeMarket.MIN_CAP, Math.max(HomeMarket.MIN_CAP, 12 * (normal - op + facility) / title) + HomeMarket.PASS * move);
     }
 
+    /** V_L of a home with no facility: a freehold's, whose title is its rental capital. */
     static double lenderValue(double ask, double occupancy, double op, double capital, double move) {
         double noi = ask * occupancy - op;
-        return noi > 0 ? 12 * noi / capOf(capital, op, move) : 0;
+        return noi > 0 ? 12 * noi / capOf(normalAskOf(capital, op), op, 0, capital, move) : 0;
     }
 
     /**
-     * V_L at each standing class's NORMAL ask, full occupancy and the neutral rate is the home's capital, whatever the carry: the cap rate is
-     * struck on the normal net rent, so a carry over the gross yield (a class that asks more than its anchor to carry itself) does not
-     * clamp it. Where even the normal net rent yields under MIN_CAP, the clamp holds and V_L is 12 NOI / MIN_CAP.
+     * V_L at each standing class's NORMAL ask, full occupancy, its facility let in full at its anchor and the neutral rate is the title's
+     * whole capital (the home's and its weight of the facility), whatever the carry: the cap rate is struck on the normal net income, so a
+     * carry over the gross yield (a class that asks more than its anchor to carry itself) does not clamp it. Where even the normal net
+     * income yields under MIN_CAP, the clamp holds and V_L is 12 NOI / MIN_CAP.
      */
     static void capitalAtTheNormalAsk(Game g, String which) {
         HousingInventory inv = invOf(g);
@@ -2177,14 +2249,17 @@ public class HomeMarketCheck {
         HousingMarket market = g.getSectors().realEstate().housingMarket();
         g.getDebtManager().setPolicyRate(g.getDebtManager().neutralRate());
         for (HousingInventory.Stock s : inv.stock()) if (s.structures() > 0) fullOccupancy(inv, s.key());
-        int counted = 0, unclamped = 0, heavy = 0;
+        int counted = 0, unclamped = 0, heavy = 0, facilities = 0;
         boolean atCapital = true, capsHold = true;
         double heaviest = 0;
         for (HousingInventory.Stock s : inv.stock()) if (s.structures() > 0 && classCapital(g, s.key()) > 0) {
             double cap = classCapital(g, s.key()), op = opCarryOf(g, s), normal = normalAskOf(cap, op), was = classAsk(g, s.key());
-            boolean clamped = 12 * (normal - op) / cap < HomeMarket.MIN_CAP;
+            double fac = facilityNormalOf(g, s), title = cap + (commonStock(s) ? weightOf(s) * projectOf(g, s).optional() : 0);
+            boolean clamped = 12 * (normal - op + fac) / title < HomeMarket.MIN_CAP;
             market.setAsk(s.key(), normal);
-            double v = hm.vL(g, s.key()), want = clamped ? lenderValue(normal, 1, op, cap, 0) : cap;
+            Parking.Pool pool = g.getSectors().realEstate().parking().pool(s.key().recipe());
+            if (pool != null && fac != 0) { facilities++; seedReceipts(g, s.key().recipe(), Math.max(0, pool.carry() + s.structures() * fac / weightOf(s))); }
+            double v = hm.vL(g, s.key()), want = clamped ? Math.max(0, 12 * (normal - op + fac) / HomeMarket.MIN_CAP) : title;
             counted++;
             if (!clamped) unclamped++;
             if (12 * op / cap > LANDLORD_YIELD) heavy++;
@@ -2197,7 +2272,8 @@ public class HomeMarketCheck {
         }
         check(which + " fixture: classes stand (" + counted + "), some with a normal net rent that clears MIN_CAP (" + unclamped + "; the dearest to run: "
                 + heaviest + " of its capital a year, " + heavy + " of them over the gross yield)", counted > 0 && unclamped > 0);
-        check(which + ": V_L is the home's capital at the normal ask, full occupancy and the neutral rate, where the normal net rent clears MIN_CAP (and 12 NOI / MIN_CAP where it does not)", atCapital);
+        check(which + " fixture: titles with a weight of a facility are among them (" + facilities + ")", facilities > 0);
+        check(which + ": V_L is the title's capital, its weight of the facility's in it, at the normal ask, full occupancy, a facility let at its anchor and the neutral rate, where that clears MIN_CAP (and 12 NOI / MIN_CAP where it does not)", atCapital);
         check("...and no cap rate is under MIN_CAP", capsHold);
     }
 
@@ -2258,7 +2334,7 @@ public class HomeMarketCheck {
     /* ---- 15 ---- */
 
     static void unitCharges() {
-        section("15. unit charges: each part of a structure's carry is charged once, to a home, a title, Real Estate or the facility");
+        section("15. unit charges: each part of a structure's carry is charged once, to a home, a title, Real Estate or the bays that pay for it");
         Game g = homeCity("home-market-charges", 20);
         EconomyManager em = g.getEconomyManager();
         HousingInventory inv = invOf(g);
@@ -2272,14 +2348,12 @@ public class HomeMarketCheck {
         java.util.Map<HousingInventory.Key, HomeMarket.Charge> charges = hm.unitCharges(g);
         int common = 0, freehold = 0;
         boolean allTax = true, allParts = true, allWhole = true, allHeat = true, nonnegative = true;
-        double owners = 0;
-        java.util.Map<Integer, Double> phiBy = new java.util.HashMap<>();
+        double owners = 0, deficits = 0, surpluses = 0, taxed = 0;
         for (HousingInventory.Stock s0 : recipes(g)) {
             int id = s0.key().recipe();
             BuildingsTemplate t = g.getBuildingManager().getTemplate(id);
             EconomyManager.CarryParts p = em.housingCarryParts(t);
             double phi = phiOf(g, s0), structures = s0.structures();
-            phiBy.put(id, phi);
             double tax = 0, fee = 0, cost = 0, heat = 0, whole = 0, wholeOwners = 0, wholeEstate = 0, reOwn = 0;
             for (HousingInventory.Stock s : inv.stock()) if (s.key().recipe() == id) {
                 HomeMarket.Charge c = charges.get(s.key());
@@ -2295,34 +2369,38 @@ public class HomeMarketCheck {
             }
             boolean isCommon = commonStock(s0);
             if (isCommon) common++; else freehold++;
-            double plain = p.repairs() + p.payroll() + p.power() + p.water();
-            allTax &= Math.abs(tax - structures * (1 - phi) * p.tax()) <= 1e-9 * Math.max(1, tax);
-            double feeWant = isCommon ? structures * (1 - phi) * (HomeMarket.COMMON_REPAIR * p.repairs() + p.payroll() + p.power() + p.water()) : 0;
+            double service = serviceOf(g, p), plain = p.repairs() + service + p.power() + p.water();
+            taxed += service - p.payroll();
+            Parking.Pool pool = par.pool(id);
+            // the facility's owners' due over what its bays took in: the whole facility's carry (no property tax, which the titles pay), less its receipts
+            double receipts = isCommon && pool != null ? pool.receipts() : 0, facility = isCommon && pool != null ? structures * phi * plain : 0;
+            if (facility > receipts) deficits++; else if (facility < receipts) surpluses++;
+            allTax &= Math.abs(tax - structures * p.tax()) <= 1e-9 * Math.max(1, tax);
+            double feeWant = isCommon ? Math.max(0, structures * (1 - phi) * (HomeMarket.COMMON_REPAIR * p.repairs() + service + p.power() + p.water()) + facility - receipts) : 0;
             double costWant = isCommon ? structures * (1 - phi) * (1 - HomeMarket.COMMON_REPAIR) * p.repairs() : structures * (1 - phi) * plain;
             allParts &= Math.abs(fee - feeWant) <= 1e-9 * Math.max(1, feeWant) && Math.abs(cost - costWant) <= 1e-9 * Math.max(1, costWant);
             double heatWant = isCommon ? 0 : structures * (1 - phi) * p.power();
             allHeat &= Math.abs(heat - heatWant) <= 1e-9 * Math.max(1, heatWant);
-            Parking.Pool pool = par.pool(id);
-            double facility = pool == null ? 0 : pool.carry();
-            allWhole &= Math.abs(whole + facility - structures * p.total()) <= 1e-9 * Math.max(1, whole);
+            allWhole &= Math.abs(whole + receipts - structures * (p.total() + service - p.payroll())) <= 1e-9 * Math.max(1, whole);
             allWhole &= Math.abs(wholeOwners + wholeEstate + reOwn - whole) <= 1e-9 * Math.max(1, whole);
         }
         check("fixture: both kinds of recipe stand (" + common + " common, " + freehold + " freehold) and others hold homes (" + owners + ")",
                 common > 0 && freehold > 0 && owners > 0);
         check("every charge is a figure at or over nothing", nonnegative);
-        check("the tax of every home of a recipe adds to its structures' (1 - phi) of the template's tax part", allTax);
-        check("the fees and the owner costs add to the recipe's repairs, staff, power and water, the roof's share of the repairs through the fee", allParts);
+        check("fixture: facilities stand that take in less than they cost (" + deficits + "; " + surpluses + " that take in more), and the manager's service is taxed (" + taxed + ")", deficits > 0 && taxed > 0);
+        check("the tax of every home of a recipe adds to its structures' whole property tax: a title is assessed with its interest in the facility", allTax);
+        check("the fees and the owner costs add to the recipe's repairs, the manager's service with its sales tax, power and water, and the facility's carry over its receipts; the roof's share of the repairs through the fee", allParts);
         check("a house's heat is its power, an apartment's is nothing (it is inside its fee)", allHeat);
-        check("the homes' charges and the facility's carry add to the whole template's carry, once: owners' + estate's + Real Estate's own = every home's", allWhole);
+        check("the homes' charges and the bays' receipts add to the whole template's carry with the tax on the service, once: owners' + estate's + Real Estate's own = every home's", allWhole);
 
         // ---- the tax is the per-home part of what Real Estate's roll no longer carries
         em.setHomesHeldElsewhere(t -> {
-            double structures = 0, w = 0;
-            for (HousingInventory.Stock s : inv.stock()) if (s.key().recipe() == t.getId()) {
+            double structures = 0, held = 0;
+            for (HousingInventory.Stock s : inv.stock()) if (s.key().recipe() == t.getId() && s.structures() > 0) {
                 structures = s.structures();
-                for (HousingInventory.Owner o : HousingInventory.Owner.values()) if (o != RE_OWNER) w += inv.owned(s.key(), o) * weightOf(s);
+                for (HousingInventory.Owner o : HousingInventory.Owner.values()) if (o != RE_OWNER) held += inv.owned(s.key(), o) * builtFor(g, s) / wholeOf(g, s);
             }
-            return structures > 0 ? (1 - phiBy.getOrDefault(t.getId(), 0.0)) * w / structures : 0;
+            return structures > 0 ? held / structures : 0;
         });
         double expected = 0;
         for (HousingInventory.Stock s : inv.stock()) {
@@ -2472,7 +2550,7 @@ public class HomeMarketCheck {
         double capPerHome = s.dwelling().capacity() * (double) t.getCapacity() / s.recipe().capacity();
         double cap0 = re.getOwnedHousingCapacity(), debt0 = lender.getPrincipal(RE), mortgages0 = lender.getMortgagePrincipal(RE);
         check("fixture: Real Estate counted its places and owes on mortgages (" + cap0 + ", " + debt0 + ")", cap0 > 0 && mortgages0 > 0);
-        double released = Math.min(mortgages0, debt0 * Math.min(1, q * capPerHome / cap0));
+        double released = Math.min(mortgages0, debt0 * Math.min(1, q * builtFor(g, s) / collateralOf(g)));
         double left0 = inv.vacant(key, RE_OWNER);
         HomeMarket.Listing l = new HomeMarket.Listing(null, key, false, left0, price);
         double reOwned = inv.owned(key, RE_OWNER), hhOwned = inv.owned(key, HH_OWNER), hhOccupied = inv.occupied(key, HH_OWNER);
@@ -2491,7 +2569,7 @@ public class HomeMarketCheck {
         close("the treasury was paid the premium and the tax, once", after.treasury() - before.treasury(), premium + tax, 1e-9);
         close("...the month's flows say the same", hm.paidToTreasury(), premium + tax, 1e-9);
         close("Real Estate was paid the price and prepaid the debt its sale released", after.realEstate() - before.realEstate(), gross - released, 1e-9);
-        close("...which is the sold places' share of what it owed, from its mortgages", c.prepaid(), released, 1e-9);
+        close("...which is the sold titles' share of the capital its debt is secured on, of what it owed, from its mortgages", c.prepaid(), released, 1e-9);
         close("...the bank is repaid that at the settle: it is in the month's repayments", after.pending() - before.pending(), released, 1e-9);
         close("...and the mortgages fell by it", mortgages0 - lender.getMortgagePrincipal(RE), released, 1e-9);
         close("homesSold() took the places out of the count the monthly count is made against", cap0 - re.getOwnedHousingCapacity(), q * capPerHome, 1e-9);
@@ -2512,8 +2590,7 @@ public class HomeMarketCheck {
         close("the month's closings: Real Estate's, three homes at the price", hm.closedHomes(0), q, 1e-12);
         close("...at their value", hm.closedValue(0), gross, 1e-12);
         close("...Real Estate's proceeds and what it prepaid", hm.flow(HomeMarket.PROCEEDS_REAL_ESTATE) - hm.flow(HomeMarket.DEBT_PREPAID), gross - released, 1e-9);
-        close("...its gain is the price less the sold homes' book value, recorded and not revenue", hm.flow(HomeMarket.GAIN_REAL_ESTATE) + q * (1 - phiOf(g, s)) * weightOf(s)
-                * (em.housingStructureValue(t) + em.housingLandValue(t)), gross, 1e-9);
+        close("...its gain is the price less the sold homes' book value, recorded and not revenue", hm.flow(HomeMarket.GAIN_REAL_ESTATE) + q * builtFor(g, s), gross, 1e-9);
 
         // ---- refusals leave nothing changed
         Cash c0 = cashOf(g);
@@ -2544,25 +2621,23 @@ public class HomeMarketCheck {
         if (s2 == null) return;
         HousingInventory.Key key2 = s2.key();
         double price2 = classCapital(g, key2);
-        BuildingsTemplate t2 = g.getBuildingManager().getTemplate(key2.recipe());
         lender.issueMortgage(RE, 5e9, g.getMonth());
         em.setSectorCash(RE, 1e10);
         em.updateHousing();
         var infos = hm.infos(g);
         double out3 = 1e10 - hm.spareCash(g, infos);
-        double gapPerHome = Math.min(lender.getMortgagePrincipal(RE), lender.getPrincipal(RE) * s2.dwelling().capacity() * (double) t2.getCapacity() / s2.recipe().capacity() / re.getOwnedHousingCapacity()) - price2;
+        double gapPerHome = Math.min(lender.getMortgagePrincipal(RE), lender.getPrincipal(RE) * builtFor(g, s2) / collateralOf(g)) - price2;
         check("fixture: a home releases more debt than it fetches (" + gapPerHome + " a home)", gapPerHome > 0);
         if (!(gapPerHome > 0)) return;
         em.setSectorCash(RE, out3);
-        double none = hm.maxRealEstateSale(g, hm.infos(g), key2, price2, hm.spareCash(g, hm.infos(g)));
-        check("with no spare cash it can sell none", none == 0);
         HomeMarket.Listing tight = new HomeMarket.Listing(null, key2, false, inv.vacant(key2, RE_OWNER), price2);
+        double soldNone = hm.closedHomes(0);
+        hm.closePurchases(g, List.of(tight), hm.infos(g), List.of(new HomeMarket.Purchase(0, cell.key(), 0, 5)));
+        check("with no spare cash it can sell none: an ask of five is rationed to nothing", hm.closedHomes(0) == soldNone);
         Cash b3 = cashOf(g);
         check("...and a sale is refused, with nothing moved", hm.close(g, tight, 1, cell.key(), 0).homes() == 0 && Math.abs(cashOf(g).total() - b3.total()) < 1e-6);
         em.setSectorCash(RE, out3 + 2.5 * gapPerHome);
-        double most = hm.maxRealEstateSale(g, hm.infos(g), key2, price2, hm.spareCash(g, hm.infos(g)));
-        close("with spare cash for two and a half homes' gap it can sell two and a half", most, 2.5, 1e-9);
-        check("...three are refused", hm.close(g, tight, 3, cell.key(), 0).homes() == 0);
+        check("with spare cash for two and a half homes' gap three are refused", hm.close(g, tight, 3, cell.key(), 0).homes() == 0);
         double sold0 = hm.closedHomes(0);
         hm.closePurchases(g, List.of(tight), hm.infos(g), List.of(new HomeMarket.Purchase(0, cell.key(), 0, 5)));
         close("...and an ask of five is rationed to the two and a half and closed", hm.closedHomes(0) - sold0, 2.5, 1e-9);
@@ -2795,8 +2870,9 @@ public class HomeMarketCheck {
 
         // ---- the settlement
         BuildingsTemplate t = g.getBuildingManager().getTemplate(r);
-        EconomyManager.CarryParts p = em.housingCarryParts(t);
-        double baseFee = (1 - phiOf(g, s)) * w * (HomeMarket.COMMON_REPAIR * p.repairs() + p.payroll() + p.power() + p.water());
+        double baseFee = w * budgetOf(g, s);
+        // the facility takes in what it costs, so the fee is the building's own budget (section 36 has the facility's deficit)
+        seedReceipts(g, r, par.pool(r).commonCarry());
         double owners = inv.owned(key, HH_OWNER) + inv.owned(key, HousingInventory.Owner.ESTATE) + inv.owned(key, HousingInventory.Owner.OUTBOUND);
         double due = owners * baseFee;
         check("fixture: the owners' share of the building's common budget is a figure (" + due + " for " + owners + " homes)", due > 0 && Math.abs(owners - 3) < 1e-9);
@@ -2832,10 +2908,10 @@ public class HomeMarketCheck {
         check("a recipe with no owner has no share and no account, and the facility holds none in common",
                 hm.account(r2) == null && par.pool(r2).commonShare() == 0 && hm.commonShare(g, r2) == 0);
         HomeMarket.Charge c2 = hm.unitCharges(g).get(s2.key());
-        double base2 = (1 - phiOf(g, s2)) * weightOf(s2) * (HomeMarket.COMMON_REPAIR * em.housingCarryParts(g.getBuildingManager().getTemplate(r2)).repairs()
-                + em.housingCarryParts(g.getBuildingManager().getTemplate(r2)).payroll() + em.housingCarryParts(g.getBuildingManager().getTemplate(r2)).power()
-                + em.housingCarryParts(g.getBuildingManager().getTemplate(r2)).water());
-        close("...the fee a buyer of its first home would be quoted is the base alone", c2.fee(), base2, 1e-9);
+        Parking.Pool pool2 = par.pool(r2);
+        double facility2 = pool2 == null ? 0 : (pool2.commonCarry() - pool2.receipts()) / pool2.structures();
+        close("...the fee a buyer of its first home would be quoted is its weight of the building's budget and of what the facility costs over its receipts (" + facility2 + " a structure)",
+                c2.fee(), Math.max(0, weightOf(s2) * (budgetOf(g, s2) + facility2)), 1e-9);
         check("...and the settlement billed nobody for it (the only account paid is the first recipe's, at its callDue)", settled >= 0 && hm.accounts().size() == 1);
     }
 
@@ -3516,7 +3592,6 @@ public class HomeMarketCheck {
         if (fs == null) return;
         Key fk = fs.key();
         double fp = classCapital(g, fk);
-        BuildingsTemplate ft = g.getBuildingManager().getTemplate(fk.recipe());
         Household fc = workingCell(g, 0, 3000, 40 * fp);
         hm.strikeCharges(g);
         roomy(g, 1e5 * fp);
@@ -3524,7 +3599,7 @@ public class HomeMarketCheck {
         em.setSectorCash(RE, 1e10);
         em.updateHousing();
         double out3 = 1e10 - hm.spareCash(g, hm.infos(g));
-        double gap = Math.min(lender.getMortgagePrincipal(RE), lender.getPrincipal(RE) * fs.dwelling().capacity() * (double) ft.getCapacity() / fs.recipe().capacity() / re.getOwnedHousingCapacity()) - fp;
+        double gap = Math.min(lender.getMortgagePrincipal(RE), lender.getPrincipal(RE) * builtFor(g, fs) / collateralOf(g)) - fp;
         check("fixture: a home releases more debt than it fetches (" + gap + " a home)", gap > 0);
         if (!(gap > 0)) return;
         em.setSectorCash(RE, out3 + 2.5 * gap);
@@ -4596,10 +4671,10 @@ public class HomeMarketCheck {
                         + last.openingCash() - last.cash()) <= MoneyAudit.tolerance(1e-6, last.unexplainedScale()) && !cash.row(SectorStatements.UNEXPLAINED).shown());
     }
 
-    /* ================ 32: a home waiting for a buyer still owes its loan, and what owners reimburse pays no sales tax ================ */
+    /* ================ 32: a home waiting for a buyer still owes its loan, and a bill paid on for an owner pays no sales tax twice ================ */
 
     static void loansWaitingForABuyer() {
-        section("32. a home waiting for a buyer still owes its loan, and the bank's book carries it: forty-eight months of sellers no one pays, and no month of its equity unexplained; what the owners reimburse Real Estate pays no sales tax");
+        section("32. a home waiting for a buyer still owes its loan, and the bank's book carries it: forty-eight months of sellers no one pays, and no month of its equity unexplained; the bills Real Estate paid for the owners pay no sales tax again");
         Game g = ownerVillage("ho1-waiting");
         HomeMarket hm = marketOf(g);
         hm.setHouseholdBuying(true);
@@ -4607,7 +4682,7 @@ public class HomeMarketCheck {
         Bank bank = g.getBank();
         EconomyManager em = g.getEconomyManager();
         String re = Sectors.REAL_ESTATE;
-        int months = 48, waiting = 0, unexplained = 0, bookOff = 0, without = 0, recovered = 0, taxedOff = 0;
+        int months = 48, waiting = 0, unexplained = 0, bookOff = 0, without = 0, recovered = 0, passedOn = 0, taxedOff = 0;
         double most = 0, off = 0;
         for (int m = 1; m <= months; m++) {
             if (m <= 18) {
@@ -4628,15 +4703,18 @@ public class HomeMarketCheck {
             Sector.Statement st = g.getSectors().realEstate().statement();
             double upkeep = st.otherParts.getOrDefault(Sector.UPKEEP_SOLD, 0.0), other = st.otherRevenue;
             recovered += upkeep > MoneyAudit.CENT ? 1 : 0;
-            // ...what it lets and sells besides is taxed as it was
-            if (!(Math.abs(em.getSalesTaxLedger().getTaxableSales(re) - Math.max(0, other - upkeep)) <= 1e-9 * Math.max(1, Math.abs(other)))) taxedOff++;
+            // ...what it lets and sells besides is taxed as it was, and what its own people did for the owners with it; what it paid on for them is not
+            if (!(Math.abs(em.getSalesTaxLedger().getTaxableSales(re) - Math.max(0, other - st.upkeepAsAgent)) <= 1e-9 * Math.max(1, Math.abs(other)))
+                    || st.upkeepAsAgent > upkeep * (1 + 1e-12)) taxedOff++;
+            passedOn += st.upkeepAsAgent > MoneyAudit.CENT ? 1 : 0;
         }
         check("fixture: the households' homes waited for a buyer with a loan owed on them in at least three months (" + waiting + " of " + months + ", at most " + most + ")", waiting >= 3);
         check("the bank's home book is the owners' loans and the loans on homes waiting, every month (off in " + bookOff + ", at most " + off + ")", bookOff == 0);
         check("...and its equity is its paid-in, retained and preferred parts in every month: no loan left it when a family died or left, and none came back unexplained (" + unexplained + ")", unexplained == 0);
         check("...a book without the homes waiting would leave those months out by the loans on them (" + without + " of " + waiting + ")", without == waiting);
         check("fixture: the owners reimbursed Real Estate's costs in at least a year of months (" + recovered + ")", recovered >= 12);
-        check("...and no sales tax is charged on what they reimburse: what it lets and sells besides is taxed as it was (off in " + taxedOff + ")", taxedOff == 0);
+        check("...bills it had paid for them, in as many (" + passedOn + ")", passedOn >= 12);
+        check("...and no sales tax is charged on the bills it paid for them, and it is on its own service and on what it lets and sells besides (off in " + taxedOff + ")", taxedOff == 0);
     }
 
     /* ================ 33: a home a family owns is not the landlords' to sell to the city, and no demolition takes it ================ */
@@ -4823,6 +4901,305 @@ public class HomeMarketCheck {
         check("...and the bank lent no more than its room (" + n.getBank().getHomeLent() + " of " + room + ")", n.getBank().getHomeLent() <= room * (1 + 1e-6) && n.getBank().getHomeLent() > 0);
         HomeMarket.Closed later = bare.hm().close(n, bare.l(), asked[1], bare.ps().get(1).cell(), bare.ps().get(1).tier());
         check("...nor does a closing on its own, the book not struck again, find the room a second time", later.homes() == 0);
+    }
+
+    /* ================================================================ 36 == */
+
+    /** Sets a pool's saved figures. */
+    static void poolState(Game g, int recipe, java.util.function.Consumer<Parking.PoolState> set) {
+        Parking par = g.getSectors().realEstate().parking();
+        Parking.State st = par.forSave();
+        for (Parking.PoolState p : st.pools) if (p.recipe == recipe) set.accept(p);
+        par.restore(st);
+    }
+
+    /** A common class with homes to sell and a parking facility that costs something to run. */
+    static HousingInventory.Stock pickFacility(Game g, double homes) {
+        for (HousingInventory.Stock s : invOf(g).stock()) {
+            Parking.Pool pool = g.getSectors().realEstate().parking().pool(s.key().recipe());
+            if (commonStock(s) && s.structures() > 0 && phiOf(g, s) > 0 && pool != null && pool.structures() > 0 && pool.commonCarry() > 0
+                    && invOf(g).vacant(s.key(), RE_OWNER) >= homes) return s;
+        }
+        return null;
+    }
+
+    static void theFacilitysOwners() {
+        section("36. the facility's owners pay for it: the fees are the shared budget and the management less the bays' receipts, and no deficit gathers that nobody is billed for");
+        Game g = homeCity("ho1-facility", 40);
+        EconomyManager em = g.getEconomyManager();
+        HousingInventory inv = invOf(g);
+        HomeMarket hm = marketOf(g);
+        var re = g.getSectors().realEstate();
+        Parking par = re.parking();
+        HousingInventory.Stock s = pickFacility(g, 10);
+        check("fixture: a common recipe with a facility stands with homes to sell", s != null);
+        if (s == null) return;
+        Key key = s.key();
+        int r = key.recipe();
+        double n = s.structures(), w = weightOf(s), price = classCapital(g, key), homes = 5, W = homes * w;
+        EconomyManager.CarryParts p = em.housingCarryParts(g.getBuildingManager().getTemplate(r));
+        double budget = budgetOf(g, s), facility = phiOf(g, s) * (p.repairs() + serviceOf(g, p) + p.power() + p.water());
+        Household cell = workingCell(g, 0, 1_000_000, 50 * price);
+        bankRoom(g, price * 1000);
+        em.setSectorCash(re.key(), 1e10);
+        close("the facility's carry its owners are billed on is its share of the repairs, the service, the power and the water, no property tax", par.pool(r).commonCarry(), n * facility, 1e-9);
+        // ---- underwriting: the first buyer of the recipe is quoted the fee the facility makes
+        seedReceipts(g, r, 0);
+        hm.strikeCharges(g);
+        double quoted = hm.classRow(key).fee;
+        close("with no bay let, the fee a first buyer is underwritten at is its weight of the budget and the whole facility (" + facility + " a structure)", quoted, w * (budget + facility), 1e-9);
+        HomeLoan.Buyer b = new HomeLoan.Buyer(price * .01, price * .008, price * .001, 0, price, 1, HomeLoan.INCOME_SIGMA);
+        HomeLoan.Tier with = HomeLoan.tier(b, new HomeLoan.Offer(price, new HomeLoan.Carry(0, quoted, 0, 0, 0)), .05, .05);
+        HomeLoan.Tier less = HomeLoan.tier(b, new HomeLoan.Offer(price, new HomeLoan.Carry(0, w * budget, 0, 0, 0)), .05, .05);
+        check("...so the income it must have is higher than the building's budget alone would ask, by the credit's half and the cash's whole of it", with.gdsIncome() > less.gdsIncome() && with.cashIncome() > less.cashIncome());
+
+        HomeMarket.Listing l = new HomeMarket.Listing(null, key, false, inv.vacant(key, RE_OWNER), price);
+        check("five homes are sold", hm.close(g, l, homes, cell.key(), 0).homes() == homes);
+        poolState(g, r, x -> x.billedShare = hm.commonShare(g, r));           // the next clearing's
+        hm.strikeCharges(g);
+        double fee = hm.classRow(key).fee, bill = homes * fee;
+        close("the five owners are billed their weights of both", bill, W * (budget + facility), 1e-9);
+        double sold0 = re.pending().upkeepSold;
+        Parking.Settlement ps = par.settleCommon();
+        check("the facility's account takes nothing and pays nothing: the owners' share of its carry is its call (" + par.pool(r).callDue() + ")",
+                ps.received() == 0 && ps.recovered() == 0 && near(par.pool(r).callDue(), W * facility));
+        double paid = hm.settleCommon(g, java.util.Map.of(r, bill));
+        HomeMarket.Account a = hm.account(r);
+        close("the fees pay the budget and the call, to Real Estate, at cost", paid, bill, 1e-9);
+        close("...which is booked to it", re.pending().upkeepSold - sold0, bill, 1e-9);
+        check("...nothing is left owed or held", near(1 + a.callDue, 1) && near(1 + par.pool(r).callDue(), 1) && near(1 + a.cash, 1) && par.pool(r).commonCash() == 0);
+
+        // ---- two years of it: receipts that swing, every dollar in is a dollar out, and no call gathers
+        double[] of = {0, .3, 1.7, 3, .5, 0, 1, 12};
+        double fees = 0, receipts = 0, due = 0, worst = 0, owed0 = a.callDue + par.pool(r).callDue() - a.cash - par.pool(r).commonCash(), negative = 0;
+        for (int m = 0; m < 24; m++) {
+            double take = of[m % of.length] * n * facility;
+            seedReceipts(g, r, take);                                          // the clearing after the fee was struck
+            Parking.Settlement x = par.settleCommon();
+            receipts += x.received();
+            double billed = homes * hm.classRow(key).fee;
+            fees += billed;
+            hm.settleCommon(g, java.util.Map.of(r, billed));
+            a = hm.account(r);
+            due += a.due + W / n * par.pool(r).commonCarry();
+            worst = Math.max(worst, a.callDue + par.pool(r).callDue());
+            hm.strikeCharges(g);
+            negative += hm.classRow(key).fee < 0 ? 1 : 0;
+        }
+        double owed = a.callDue + par.pool(r).callDue() - a.cash - par.pool(r).commonCash();
+        close("twenty-four months of receipts between nothing and twelve times the carry: the owners' fees and their share of the receipts are what they owed, plus what is held, less what is still owed",
+                fees + receipts, due - (owed - owed0), 1e-9);
+        check("...a call never came to more than a month's due (" + worst + " of " + W * (budget + facility) + "), and no fee was under nothing", worst <= W * (budget + facility) * (1 + 1e-9) && negative == 0);
+        // ---- receipts that stay: the spec's formula, exactly, and nothing owed or held
+        double take = .4 * n * facility;
+        for (int m = 0; m < 40; m++) {
+            seedReceipts(g, r, take);
+            par.settleCommon();
+            hm.settleCommon(g, java.util.Map.of(r, homes * hm.classRow(key).fee));
+            hm.strikeCharges(g);
+        }
+        close("receipts that stay: the owners' fees are the budget and the management less the parking's receipts", homes * hm.classRow(key).fee, W * Math.max(0, budget + facility - take / n), 1e-9);
+        a = hm.account(r);
+        check("...with nothing owed and nothing held", Math.abs(a.callDue + par.pool(r).callDue()) < 1e-6 * bill && Math.abs(a.cash + par.pool(r).commonCash()) < 1e-6 * bill);
+        // ---- a fee not paid is a call, of the homes and of the facility, and the next fee carries both
+        seedReceipts(g, r, 0);
+        hm.strikeCharges(g);
+        double full = homes * hm.classRow(key).fee;
+        par.settleCommon();
+        hm.settleCommon(g, java.util.Map.of(r, .5 * full));
+        a = hm.account(r);
+        check("half the fees unpaid: both the homes' account and the facility's stay owed, in their shares", near(a.callDue, .5 * W * budget) && near(par.pool(r).callDue(), .5 * W * facility));
+        hm.strikeCharges(g);
+        close("...and the next fees carry both", homes * hm.classRow(key).fee, 1.5 * full, 1e-9);
+        par.settleCommon();
+        hm.settleCommon(g, java.util.Map.of(r, homes * hm.classRow(key).fee));
+        a = hm.account(r);
+        check("...paid, nothing is owed", Math.abs(a.callDue) < 1e-9 * full && Math.abs(par.pool(r).callDue()) < 1e-9 * full);
+        // ---- every title back with Real Estate: it owes itself, so nothing is owed, and the next first buyer is not billed for it
+        par.settleCommon();
+        hm.settleCommon(g, new java.util.HashMap<>());
+        check("fixture: a month unpaid is owed", hm.account(r).callDue > 0 && par.pool(r).callDue() > 0);
+        HomeKey owned = new HomeKey(r, key.dwelling(), true);
+        hm.takeIn(g, List.of(new HomeFlow(cell.key(), owned, totalPosition(homes, price, .5 * price, .05, 0, 0, 0, 0))), HomeMarket.Kind.ESTATE);
+        HomeMarket.Listing est = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.ESTATE, key);
+        check("fixture: Real Estate buys the five back, at its bid", est != null && hm.close(g, est, est.left, null, 0).homes() > homes - 1e-6);
+        hm.settleCommon(g, new java.util.HashMap<>());
+        check("the call is Real Estate's to itself: nothing is owed", hm.commonShare(g, r) < 1e-9 && hm.account(r).callDue < 1e-6 * bill && par.pool(r).callDue() < 1e-6 * bill);
+    }
+
+    /* ================================================================ 37 == */
+
+    static void aTitlesCapital() {
+        section("37. a title is its home and its weight of the facility: a project's titles are its whole capital, and one sold out leaves Real Estate nothing of it");
+        Game g = homeCity("ho1-titles", 20);
+        EconomyManager em = g.getEconomyManager();
+        HousingInventory inv = invOf(g);
+        HomeMarket hm = marketOf(g);
+        var re = g.getSectors().realEstate();
+        String RE = re.key();
+        BusinessDebtManager lender = em.getBusinessDebtManager();
+        // ---- the arithmetic, for every class that stands
+        boolean adds = true, books = true, freehold = true, opens = true;
+        int forms = 0, withFacility = 0;
+        for (HousingInventory.Stock x : inv.stock()) if (x.structures() > 0) inv.occupy(x.key(), RE_OWNER, 0);      // every home vacant: one listing a class sells them all
+        hm.list(g, hm.infos(g));
+        for (HousingInventory.Stock s0 : recipes(g)) {
+            double sum = 0, bookSum = 0;
+            for (HousingInventory.Stock s : inv.stock()) if (s.key().recipe() == s0.key().recipe()) {
+                HomeMarket.Info i = hm.infos(g).get(s.key());
+                sum += s.dwelling().count() * builtFor(g, s);
+                bookSum += s.dwelling().count() * i.book();
+                freehold &= commonStock(s) || near(builtFor(g, s), wholeOf(g, s));
+                opens &= near(hm.classRow(s.key()).quote, classCapital(g, s.key()) + (commonStock(s) ? weightOf(s) * projectOf(g, s).optional() : 0));
+            }
+            forms++;
+            if (commonStock(s0) && projectOf(g, s0).optional() > 0) withFacility++;
+            adds &= near(sum, wholeOf(g, s0));
+            books &= near(bookSum, wholeOf(g, s0));
+        }
+        check("fixture: " + forms + " forms stand, " + withFacility + " of them held in common with a facility", withFacility > 0 && forms > withFacility);
+        check("the homes' own capital and their weights of the facility are the whole project's, structure and land", adds);
+        check("...and so is what the market counts a project's titles at, to the last cent of it", books);
+        check("a house's title is its whole project's", freehold);
+        check("a class's quote opens at its title's capital, the facility in it", opens);
+
+        // ---- a project sold out
+        HousingInventory.Stock s = pickFacility(g, 10);
+        check("fixture: a common recipe with a facility to sell out of", s != null);
+        if (s == null) return;
+        int r = s.key().recipe();
+        BuildingsTemplate t = g.getBuildingManager().getTemplate(r);
+        lender.issueMortgage(RE, 4_000_000, g.getMonth());
+        em.setSectorCash(RE, 1e12);
+        em.updateHousing();
+        double M0 = lender.getMortgagePrincipal(RE), K0 = collateralOf(g), n = s.structures(), project = wholeOf(g, s);
+        check("fixture: Real Estate's debt is secured on its titles, none under construction", M0 > 0 && lender.getPrincipal(RE) == M0 && K0 > n * project
+                && inv.stock().stream().allMatch(x -> x.pipeline() == 0));
+        Household cell = workingCell(g, 0, 10_000_000, 1e9);
+        bankRoom(g, 1e11);
+        em.setHomesHeldElsewhere(b -> hm.heldElsewhere(g, b));
+        check("before a sale no home is held elsewhere", hm.heldElsewhere(g, t) == 0 && em.propertyTaxOnHomesHeldElsewhere() == 0);
+        double gross = 0, gain0 = hm.flow(HomeMarket.GAIN_REAL_ESTATE), soldBook = 0;
+        boolean first = true;
+        for (HousingInventory.Stock x : inv.stock()) if (x.key().recipe() == r) {
+            double all = inv.vacant(x.key(), RE_OWNER), price = classCapital(g, x.key()) + weightOf(x) * projectOf(g, x).optional();
+            HomeMarket.Listing l = new HomeMarket.Listing(null, x.key(), false, all, price);
+            for (double q : first ? new double[] {all / 2, all / 2} : new double[] {all}) {
+                HomeMarket.Closed c = hm.close(g, l, q, cell.key(), 0);
+                if (!near(c.homes(), q)) { check("fixture: " + q + " homes of " + x.key() + " close (" + c.homes() + ")", false); return; }
+                gross += price * q;
+                soldBook += q * builtFor(g, x);
+                if (first) {
+                    close("half of a class sold: the titles' share of the projects is held elsewhere", hm.heldElsewhere(g, t), soldBook / (n * project), 1e-9);
+                    close("...and the debt on that share of its collateral is repaid", lender.getMortgagePrincipal(RE), M0 * (1 - soldBook / K0), 1e-9);
+                    first = false;
+                }
+            }
+        }
+        close("every home of the recipe sold: the whole of the projects is its owners', the facility's land and structure in it", hm.heldElsewhere(g, t), 1, 1e-12);
+        close("...what they paid over what the projects cost is the gain, the facility's capital sold once", hm.flow(HomeMarket.GAIN_REAL_ESTATE) - gain0, gross - n * project, 1e-6);
+        close("...the owners are assessed on all of it", em.propertyTaxOnHomesHeldElsewhere(), n * em.housingCarryParts(t).tax(), 1e-9);
+        hm.strikeCharges(g);
+        double taxed = 0;
+        for (HousingInventory.Stock x : inv.stock()) if (x.key().recipe() == r) taxed += inv.owned(x.key(), HH_OWNER) * hm.classRow(x.key()).tax;
+        close("...and billed it, title by title", taxed, n * em.housingCarryParts(t).tax(), 1e-9);
+        check("...and the receipts and the costs of the facility are theirs, all of them", near(g.getSectors().realEstate().parking().pool(r).commonShare(), 1));
+        close("...and the mortgages are down by the projects' whole share of the collateral, the facility released with its titles", lender.getMortgagePrincipal(RE), M0 * (1 - n * project / K0), 1e-9);
+        check("...with nothing of the debt that was paid counted against what is left", Math.abs(re.strandedDebtShare()) < 1e-9);
+        // ---- and then everything it has
+        int closed = 0, classes = 0;
+        for (HousingInventory.Stock x : inv.stock()) if (x.structures() > 0 && inv.vacant(x.key(), RE_OWNER) > 0) {
+            classes++;
+            double all = inv.vacant(x.key(), RE_OWNER), price = classCapital(g, x.key()) + (commonStock(x) ? weightOf(x) * projectOf(g, x).optional() : 0);
+            closed += near(hm.close(g, new HomeMarket.Listing(null, x.key(), false, all, price), all, cell.key(), 0).homes(), all) ? 1 : 0;
+        }
+        check("fixture: it sold every other home it had (" + closed + " of " + classes + " classes)", closed == classes && classes > 0);
+        check("the last title released the last of the mortgages (" + lender.getMortgagePrincipal(RE) + " of " + M0 + ")", lender.getMortgagePrincipal(RE) <= 1e-6 * M0);
+        double left = 0;
+        for (HousingInventory.Stock x : recipes(g)) left = Math.max(left, Math.abs(1 - hm.heldElsewhere(g, g.getBuildingManager().getTemplate(x.key().recipe()))));
+        check("...and nothing of any project is on its roll (at most " + left + " of one)", left < 1e-9);
+        em.setHomesHeldElsewhere(null);
+    }
+
+    /* ================================================================ 38 == */
+
+    /** What Real Estate's month so far says it sold as upkeep, and what of it as an agent. */
+    record Sold(double all, double agent) {
+        static Sold of(Game g) { Sector.Ledger l = g.getSectors().realEstate().pending(); return new Sold(l.upkeepSold, l.upkeepAsAgent); }
+        Sold since(Sold o) { return new Sold(all - o.all, agent - o.agent); }
+        double own() { return all - agent; }
+    }
+
+    static void theManagersService() {
+        section("38. what a manager does is its sale, what it pays on for an owner is not: the sales tax on the one, none on the other");
+        Game g = homeCity("ho1-service", 40);
+        EconomyManager em = g.getEconomyManager();
+        HousingInventory inv = invOf(g);
+        HomeMarket hm = marketOf(g);
+        var re = g.getSectors().realEstate();
+        Parking par = re.parking();
+        HousingInventory.Stock s = pickFacility(g, 10), house = pickClass(g, false, 5, -1);
+        check("fixture: a common recipe with a facility and a house stand with homes to sell", s != null && house != null);
+        if (s == null || house == null) return;
+        Key key = s.key();
+        int r = key.recipe();
+        double w = weightOf(s), price = classCapital(g, key), homes = 5, W = homes * w, n = s.structures();
+        EconomyManager.CarryParts p = em.housingCarryParts(g.getBuildingManager().getTemplate(r));
+        double rate = em.getTaxPolicy().effectiveSalesRate(re);
+        check("fixture: the city taxes sales (" + rate + ") and the building has people to pay (" + p.payroll() + ")", rate > 0 && p.payroll() > 0);
+        close("the manager's bill for its people, less its sales tax, is what it pays them", em.managementBill(p.payroll()) * (1 - rate), p.payroll(), 1e-12);
+        Household cell = workingCell(g, 0, 1_000_000, 50 * Math.max(price, classCapital(g, house.key())));
+        bankRoom(g, price * 1000);
+        em.setSectorCash(re.key(), 1e10);
+        HomeMarket.Listing l = new HomeMarket.Listing(null, key, false, inv.vacant(key, RE_OWNER), price);
+        check("fixture: five homes are sold", hm.close(g, l, homes, cell.key(), 0).homes() == homes);
+        poolState(g, r, x -> x.billedShare = hm.commonShare(g, r));
+        seedReceipts(g, r, 0);
+        hm.strikeCharges(g);
+        double full = homes * hm.classRow(key).fee, pay = p.payroll() * W, service = pay / (1 - rate);      // the homes' share of the staff and the facility's
+        Sold s0 = Sold.of(g);
+        par.settleCommon();
+        hm.settleCommon(g, java.util.Map.of(r, full));
+        Sold m = Sold.of(g).since(s0);
+        close("the owners' corporation pays its manager for everything", m.all(), full, 1e-9);
+        close("...of which its people's work, the homes' and the facility's, is its own sale", m.own(), service, 1e-9);
+        close("...that leaves it, after the sales tax, what it paid them", m.own() * (1 - rate), pay, 1e-9);
+        close("...and the rest is others' bills it paid for them and is paid back: the repairs, the power and the water, to the dollar", m.agent(),
+                W * ((1 - phiOf(g, s)) * (HomeMarket.COMMON_REPAIR * p.repairs() + p.power() + p.water()) + phiOf(g, s) * (p.repairs() + p.power() + p.water())), 1e-9);
+        // ---- half paid: half of each, and the rest is still of its kind when it is paid
+        Sold s1 = Sold.of(g);
+        par.settleCommon();
+        hm.settleCommon(g, java.util.Map.of(r, .5 * full));
+        Sold half = Sold.of(g).since(s1);
+        close("half the fees paid: half of its service is paid", half.own(), .5 * service, 1e-9);
+        check("...the other half is in the calls", near(hm.account(r).callService + par.pool(r).callService(), .5 * service));
+        hm.strikeCharges(g);
+        par.settleCommon();
+        Sold s2 = Sold.of(g);
+        hm.settleCommon(g, java.util.Map.of(r, homes * hm.classRow(key).fee));
+        Sold rest = Sold.of(g).since(s2);
+        close("...and the next month pays it with its own: a month and a half's service", rest.own(), 1.5 * service, 1e-9);
+        check("...nothing of it left in the calls", hm.account(r).callService == 0 && par.pool(r).callService() == 0);
+        // ---- the bays' receipts pay the same way
+        poolState(g, r, x -> { x.commonCash = 0; x.callDue = 0; x.callService = 0; });
+        seedReceipts(g, r, n * phiOf(g, s) * 10 * (p.repairs() + service));
+        Sold s3 = Sold.of(g);
+        Parking.Settlement ps = par.settleCommon();
+        re.parkingRecovered(ps.recovered(), ps.service());
+        close("what the bays' receipts pay for the facility is told apart alike", Sold.of(g).since(s3).own(), phiOf(g, s) * p.payroll() / (1 - rate) * W, 1e-9);
+        // ---- a house's private work: tradesmen's and the utilities', none of it the landlord's people's
+        Key hk = house.key();
+        Sold s4 = Sold.of(g);
+        double trades = 1000;
+        re.homeCostsRecovered(trades, hm.serviceOf(java.util.Map.of(hk.recipe(), trades)));
+        check("a house has nobody to manage it: what its owner pays back is its builders' and utilities' bills, not Real Estate's sale",
+                em.housingCarryParts(g.getBuildingManager().getTemplate(hk.recipe())).payroll() == 0 && Sold.of(g).since(s4).own() == 0 && near(Sold.of(g).since(s4).agent(), trades));
+        // ---- the tax itself: the month's, off the ledger
+        double other = re.pending().otherRevenue, agent = re.pending().upkeepAsAgent;
+        re.strike();
+        em.settleSalesTax();
+        close("the month's sales tax is struck on what Real Estate sold, and not on what it paid on", em.getSalesTaxLedger().getTaxableSales(re.key()), Math.max(0, other - agent), 1e-9);
+        check("...which is some and not all of what it was paid (" + (other - agent) + " of " + other + ")", agent > 0 && other - agent > 0);
     }
 
     /** The homes of a kind of building that somebody other than Real Estate holds the title to. */

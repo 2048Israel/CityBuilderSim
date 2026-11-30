@@ -1125,6 +1125,14 @@ public class EconomyManager {
     }
 
     /**
+     * What Real Estate bills owners for its own people's work on their homes (HO1): a taxable service at cost, so the bill is the pay with the
+     * sector's sales tax passed on, as withBuildersTax() passes the builders', and what it keeps after remitting the tax is the pay.
+     */
+    public double managementBill(double payroll) {
+        return payroll / (1 - Math.max(0, Math.min(TaxPolicy.MAX_INCOME_TAX, taxPolicy.effectiveSalesRate(sectors.realEstate()))));
+    }
+
+    /**
      * WHETHER AN OWNER CLAIMS THE TAX ON ITS BUILDINGS BACK (0.7.19). Jerus:
      * "Businesses claim it back: input tax credits on buildings and repairs
      * for businesses; the city and households bear the tax." The GST/HST
@@ -1462,7 +1470,7 @@ public class EconomyManager {
             Sector.Statement st = s.statement();
             double taxable = st.localSales - exemptSales(s);
             salesTaxLedger.recordSales(s.key(), taxable + st.otherRevenue
-                    - (s.reimbursedUpkeepIsExempt() ? st.otherParts.getOrDefault(Sector.UPKEEP_SOLD, 0.0) : 0));
+                    - st.upkeepAsAgent);                       // what it paid on as an agent is another's sale, taxed where that one sold it (HO1)
             salesTaxLedger.recordExport(s.key(), st.exports);
             for (Map.Entry<String, Double> e : st.purchasesBySupplier.entrySet()) {
                 Sector supplier = sectors.byKey(e.getKey());
@@ -1535,7 +1543,7 @@ public class EconomyManager {
      * credit.
      */
     private double salesTaxSoFar(Sector s, Sector.Ledger p) {
-        double taxable = p.localSales - exemptOf(s, p.localSales) + p.otherRevenue - (s.reimbursedUpkeepIsExempt() ? p.upkeepSold : 0);
+        double taxable = p.localSales - exemptOf(s, p.localSales) + p.otherRevenue - p.upkeepAsAgent;
         double due = Math.max(0, taxable) * taxPolicy.effectiveSalesRate(s);
         for (Map.Entry<String, Double> e : p.purchasesBySupplier.entrySet()) {
             Sector supplier = sectors.byKey(e.getKey());

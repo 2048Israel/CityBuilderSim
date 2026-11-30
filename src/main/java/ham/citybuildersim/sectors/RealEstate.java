@@ -132,20 +132,19 @@ public final class RealEstate extends Sector {
      * RES4: the common account's share of the facility's carry, paid to its manager at cost (spec section 9). Booked as upkeep
      * sold, as HL1's is, so the audit stays whole between the presses: the cash left the common account (counted in this
      * pool, MoneyAudit.pools()) and reaches the till at bank().
+     *
+     * HO1 (REV-HO1 6): WHAT OF IT IS ITS OWN SALE. The owners' fee to their corporation is exempt (Excise Tax Act, Schedule V, Part I,
+     * section 13) and taxed nowhere here; what the corporation's manager bills the corporation is not. `service` is the manager's own
+     * people's work, a taxable supply like any other (billed with the tax passed on: EconomyManager.managementBill()); the rest is the
+     * builders', the utilities' and the treasury's bills it paid as the owners' agent and is paid back to the dollar, each of them taxed
+     * where its supplier sold it (an agent's disbursement is no consideration of the agent's own: CRA P-182R, P-209R).
      */
-    public void parkingRecovered(double amount) { bookUpkeepSold(amount); }
+    public void parkingRecovered(double amount, double service) { bookUpkeepSold(amount, amount - service); }
     /**
      * HO1: what the owners pay it for their homes' private costs (HouseholdBalance's owner bills) and what a forced sale's proceeds pay of a
-     * seller's cost claims: reimbursement at cost (markup 0), booked as upkeep sold like the parking's, so the audit stays whole between the presses.
+     * seller's cost claims: at cost (markup 0), booked as upkeep sold like the parking's, its own people's work in it (service) as its sale.
      */
-    public void homeCostsRecovered(double amount) { bookUpkeepSold(amount); }
-
-    /**
-     * Its upkeep "sold" is the owners' common and private costs it is reimbursed at cost (markup 0): not a supply it makes of the
-     * city's tax. A condominium's fees are exempt (Excise Tax Act, Schedule V, Part I, section 13), as rent is; taxing the
-     * reimbursement would tax the bills it paid once already, and leave the landlords a loss on every dollar they pass on (HO1).
-     */
-    @Override public boolean reimbursedUpkeepIsExempt() { return true; }
+    public void homeCostsRecovered(double amount, double service) { bookUpkeepSold(amount, amount - service); }
 
     /** What share of a working household's income rent should take. The affordability yardstick. */
     public static final double TARGET_RENT_BURDEN = .30;
@@ -377,12 +376,17 @@ public final class RealEstate extends Sector {
      * @param debtAfter    what it owes after it
      */
     public void homesSold(double capacitySold, double debtBefore, double debtAfter) {
+        homesSold(capacitySold, ownedCapacity > 0 ? capacitySold / ownedCapacity : 0, debtBefore, debtAfter);
+    }
+
+    /** ...where the titles sold were `collateral` of the capital the debt is secured on (HomeMarket: a title's capital, its facility share in it, over the projects' whole), and not their share of the places. */
+    public void homesSold(double capacitySold, double collateral, double debtBefore, double debtAfter) {
         double before = ownedCapacity;
         if (!(capacitySold > 0) || !(before > 0)) return;
         double after = Math.max(0, before - Math.min(capacitySold, before));
         if (!(debtAfter > 0)) strandedDebtShare = 0;
         else if (debtBefore > 0) {
-            double carried = (1 - strandedDebtShare) * debtBefore * after / before;
+            double carried = (1 - strandedDebtShare) * debtBefore * (1 - Math.min(1, Math.max(0, collateral)));
             strandedDebtShare = Math.min(1, Math.max(0, 1 - carried / debtAfter));
         }
         ownedCapacity = after;

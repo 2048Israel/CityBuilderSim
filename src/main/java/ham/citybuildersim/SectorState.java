@@ -160,6 +160,8 @@ public final class SectorState {
         public double oldMetalSold;
         /** Sector.Ledger.upkeepSold (HL1): the upkeep sold to the city's services and the bank this month, in transit until the next strike. An older save reads none. */
         public double upkeepSold;
+        /** ...and the part of it paid on as an agent (HO1; Sector.Ledger.upkeepAsAgent). A save without it reads none. */
+        public double upkeepAsAgent;
         /** The pending household-service receipt, named and struck next month (HC1). */
         public double householdServices;
         /** Sector.Ledger.parkingLet (RES4): the bays let households this month, struck next month. A save without it reads none. */
@@ -186,6 +188,7 @@ public final class SectorState {
             s.capitalBySupplier = new LinkedHashMap<>(l.capitalBySupplier);
             s.oldMetalSold = l.oldMetalSold;
             s.upkeepSold = l.upkeepSold;
+            s.upkeepAsAgent = l.upkeepAsAgent;
             s.householdServices = l.householdServices;
             s.parkingLet = l.parkingLet;
             s.paidToCity = l.paidToCity;
@@ -216,6 +219,7 @@ public final class SectorState {
             if (capitalBySupplier != null) l.capitalBySupplier.putAll(capitalBySupplier);
             l.oldMetalSold = oldMetalSold;
             l.upkeepSold = upkeepSold;
+            l.upkeepAsAgent = upkeepAsAgent;
             l.householdServices = householdServices;
             l.parkingLet = parkingLet;
             l.paidToCity = paidToCity;
@@ -233,6 +237,8 @@ public final class SectorState {
         public Map<String, SplitState> sold = new LinkedHashMap<>();
         public Map<String, SplitState> bought = new LinkedHashMap<>();
         public Map<String, Double> otherParts = new LinkedHashMap<>();
+        /** Sector.Statement.upkeepAsAgent (HO1); a save without it reads none. */
+        public double upkeepAsAgent;
         /** The named non-goods part of the input line. Absent in a save from before rail: empty is right. */
         public Map<String, Double> otherInputs = new LinkedHashMap<>();
         /** Sector.Statement.paidEarlier (0.7.8); an older save reads none. */
@@ -262,6 +268,7 @@ public final class SectorState {
             s.sold = splitsOf(t.sold);
             s.bought = splitsOf(t.bought);
             s.otherParts = new LinkedHashMap<>(t.otherParts);
+            s.upkeepAsAgent = t.upkeepAsAgent;
             s.otherInputs = new LinkedHashMap<>(t.otherInputs);
             s.paidEarlier = t.paidEarlier;
             s.capitalBySupplier = new LinkedHashMap<>(t.capitalBySupplier);
@@ -287,6 +294,7 @@ public final class SectorState {
             t.sold = splitsTo(sold);
             t.bought = splitsTo(bought);
             t.otherParts = otherParts == null ? new LinkedHashMap<>() : new LinkedHashMap<>(otherParts);
+            t.upkeepAsAgent = upkeepAsAgent;
             t.otherInputs = otherInputs == null ? new LinkedHashMap<>() : new LinkedHashMap<>(otherInputs);
             t.paidEarlier = paidEarlier;
             t.capitalBySupplier = capitalBySupplier == null ? new LinkedHashMap<>() : new LinkedHashMap<>(capitalBySupplier);

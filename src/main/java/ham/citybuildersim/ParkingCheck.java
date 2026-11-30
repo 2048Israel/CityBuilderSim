@@ -875,7 +875,8 @@ public class ParkingCheck {
             Parking.PoolState a = was.pools.get(i), b = now.pools.get(i);
             moneyMoved &= near(b.ask, a.ask * 10) && near(b.anchor, a.anchor * 10) && near(b.carry, a.carry * 10) && near(b.receipts, a.receipts * 10)
                     && near(b.commonCash, a.commonCash * 10) && near(b.callDue, a.callDue * 10) && near(b.commonReceived, a.commonReceived * 10)
-                    && near(b.recovered, a.recovered * 10) && near(b.commonInterest, a.commonInterest * 10);
+                    && near(b.recovered, a.recovered * 10) && near(b.commonInterest, a.commonInterest * 10)
+                    && near(b.commonCarry, a.commonCarry * 10) && near(b.service, a.service * 10) && near(b.callService, a.callService * 10);
             quantitiesStayed &= b.supply == a.supply && b.included == a.included && b.lettable == a.lettable && b.demand == a.demand
                     && b.unserved == a.unserved && b.commonShare == a.commonShare && b.privateUsed == a.privateUsed;
         }
@@ -1099,7 +1100,8 @@ public class ParkingCheck {
             if (month == 3) par.transferToCommon(id, .2);
             Parking.Pool a = par.pool(id);
             double struckShare = par.realEstateReceipts();
-            double in = a.billedShare() * a.receipts(), due = a.billedShare() * a.carry();
+            // what the facility's owners owe is its carry as they are billed it (HO1): no property tax, which their titles pay, and the manager's own service with its sales tax
+            double in = a.billedShare() * a.receipts(), due = a.billedShare() * a.commonCarry();
             double cash = a.commonCash() + in, paid = Math.min(cash, due);
             if (month == 1) {
                 check("the transfer's own month bills at the share struck before it: billedShare " + a.billedShare() + " against share " + a.commonShare()
@@ -1118,6 +1120,7 @@ public class ParkingCheck {
             // The households' settlement runs before the bank's step in the month, so the bank's interest on the account's cash
             // (REV-RES4 4) lands on what settleCommon left.
             close(m + ": its cash is what settleCommon leaves, and the bank's interest on it (" + b.commonInterest() + ") after", b.commonCash(), cash - paid + b.commonInterest(), 1e-9);
+            check(m + ": the owners' carry leaves the property tax to their titles (" + a.commonCarry() + " of " + a.carry() + ", service " + a.service() + ")", a.commonCarry() > 0 && a.service() > 0 && a.service() < a.commonCarry());
             close(m + ": its call due is what it could not pay", b.callDue(), a.callDue() + due - paid, 1e-9);
             close(m + ": Real Estate booked only its own share of the bills as parkingLet", parkingLet(g), struckShare, 1e-9);
             // The recovered carry is booked at the households' settlement, after Real Estate's strike: upkeep sold waits in the pending
@@ -1589,7 +1592,7 @@ public class ParkingCheck {
     /** The pool figures that grow with the city (bays, bills, cash, cars): ScaleCheck.scale() multiplies them by K. */
     static final java.util.Set<String> POOL_EXTENSIVE = java.util.Set.of("structures", "supply", "included", "privateBays", "privateUsed",
             "includedUsed", "lettable", "carry", "demand", "unserved", "receipts", "commonCash", "callDue", "commonReceived", "recovered",
-            "addedNeed", "commonInterest");
+            "addedNeed", "commonInterest", "commonCarry", "service", "callService");
     /** ...and the ones that are a price, a share or a name, which it leaves. */
     static final java.util.Set<String> POOL_INTENSIVE = java.util.Set.of("recipe", "ask", "anchor", "commonShare", "billedShare");
 
