@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**7,213 constants in 680 files.**
+**7,214 constants in 680 files.**
 
 ## model (3152 constants)
 
@@ -6213,7 +6213,7 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2519 constants)
+## harnesses (2520 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -9371,9 +9371,10 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 |---:|---|---|---|
 | 33 | `SaveFileCheck.OTHER_PATH` | `Nations.DEFAULT_PATH = = Nations.Path.RANDOM ? Nations.Path.HISTORICAL : Nations.Path.R...` | The path a fixture founds on to be off the default, whichever Nations.DEFAULT_PATH is (WN3: the default became Random, Jerus 2026-10-29). |
 | 3925 | `SaveFileCheck.HAND_SLOT` | `10` |  |
-| 4095 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
-| 4124 | `SaveFileCheck.WholeState.PLAYED` | `java.util.Set.of("bank.allowanceReadings", "bank.monthsPayoutHeld", "bank.newBranchExtr...` | ...and what stands besides in a game that has played another city, at a founding as at a load (NGR1, queued): the next month strikes each. |
-| 4869 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
+| 4104 | `SaveFileCheck.WholeState.NAMED` | `new java.util.LinkedHashMap<>()` | What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. |
+| 4133 | `SaveFileCheck.WholeState.PLAYED` | `java.util.Set.of("bank.allowanceReadings", "bank.monthsPayoutHeld", "bank.newBranchExtr...` | ...and what stands besides in a game that has played another city, at a founding as at a load (NGR1, queued): the next month strikes each. |
+| 4144 | `SaveFileCheck.WholeState.RESEEDED` | `java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "build...` | The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. |
+| 4884 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
 
 ### SaveSlotCheck.java ([map](map/SaveSlotCheck.md))
 
