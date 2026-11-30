@@ -5,6 +5,7 @@ import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.ClockPace;
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.FreightView;
 import ham.citybuildersim.Game;
 import javafx.css.CssMetaData;
@@ -5929,7 +5930,7 @@ public final class KeptBench {
 
     public List<BlankLabels> blankLabelsProbe() throws Exception {
         var schedule = SectorScreen.class.getDeclaredMethod("scheduleRow", String.class, double[].class,
-                double.class, double.class, boolean.class, boolean.class);
+                double.class, double.class, Formats.Unit.class, boolean.class);
         schedule.setAccessible(true);
         List<BlankLabels> out = new ArrayList<>();
         for (int kind = 0; kind < 3; kind++) for (boolean scroll : kind == 2 ? new boolean[]{false} : new boolean[]{false, true}) {
@@ -5995,7 +5996,7 @@ public final class KeptBench {
         }
         try {
             return (Node) schedule.invoke(null, "Its suppliers", new double[]{123, blank ? Double.NaN : 456, 789, 0, 0},
-                    Double.NaN, 0d, false, false);
+                    Double.NaN, 0d, Formats.Unit.THOUSAND, false);
         } catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
     }
 

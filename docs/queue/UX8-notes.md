@@ -153,7 +153,7 @@ where 30,698 of them read "30,698x"), and their chart's money axis is in one uni
 
 **The checks after the mends**, on main merged at 0.9.233 to 0.9.235: FormatsCheck, MoneySignCheck,
 MoneyWordsCheck, CurrencyCheck, AlertsCheck, FrameCheck, SectorStatementCheck, AutoBuildCheck, StaleCheck:
-0 fails; UiSteadyCheck and KeptCheck main's one red each (`-government-revenue`, UX10; the Profit page's
+0 fails; UiSteadyCheck and KeptCheck (to section 102) main's one red each (`-government-revenue`, UX10; the Profit page's
 policyRow, HT1-H). At 0.9.231: BankCheck, HistoryCheck, ChartCheck, PegAnchorCheck, DebtMoneysCheck,
 CentralBankStatementCheck, BuildCardCheck, ScaleCheck, LandCheck, LandClassCheck, ReadPathCheck,
 AgricultureCheck, AuctionCheck, BondCheck, BondPremiumCheck, BuildAdviceCheck, CallCheck,
@@ -164,6 +164,27 @@ WorksFinanceCheck, WorldCheck, ZoningCheck: 0 fails; FundCheck, PriceLevelCheck 
 lines; GlobeCheck's BUILD_MS (737 ms) and MapCheck's 80 ms screens red by this PC's load alone (the wall
 clock with other builders' JVMs on it). **The trace again**: the default LongPlaytest traced on the tree
 merged at 0.9.234: "All checks passed" and the eight md5s of section 3.
+
+**After the second look's P1** (the price rule, 42add7f69 on): shown red on 5de20a62b's source with the new
+cases and two doors (`Formats.paid` over its own code, `KeptBench.orderWords`): FormatsCheck 4 red ("$10.0k" for
+both, 993 neighbouring dollars alike), CurrencyCheck 8's two ("Order: buy 5,000 kr of Retail shares at 10.0k kr"
+twice, and the two order rows). MoneyWordsCheck 5 lets a figure from $10,000 to $1M show every dollar only where it
+is the price of one (a building's or its sticker, a plot's, a km²'s, a road's paving, a good's unit), 15 of them at
+least; it found two wholes that were totals ("its whole cost", a building with its ground and lorries), put back.
+Restated: MoneySignCheck's four price rows, ChartCheck (the floor, one demolition), LandCheck (the receipt),
+LandClassCheck (an offer with its foothill prepared). 0 fails: FormatsCheck, MoneySignCheck, MoneyWordsCheck,
+ChartCheck, LandCheck, LandClassCheck, BuildCardCheck, ZoningCheck; on 0.9.236 with FAR1 merged: FormatsCheck,
+MoneyWordsCheck, ParkingCheck, TimingCheck, FundLedgerCheck, and FundCheck's one line of main's. ★ Left as totals:
+a plan's whole cost, an ask's "raised" and "to raise", several buildings' or plots' bill, a shortfall.
+
+**The dry run at 33d1b5bfc** (main 0.9.236, FAR1 and KT4; 2026-11-30) stopped on KeptCheck alone, two seams,
+both a harness's own: FAR1's "its realized figure is its lots' sum" wrote what it expects with the qualified
+sign ("D$"), where a page writes the city's "$"; and KeptBench's blankLabelsProbe looked `scheduleRow` up by
+its old signature (its unit is a `Formats.Unit` since UX8), so section 103 threw. ★ The second was in this
+batch's earlier KeptCheck runs too and was missed: they were read by their FAIL lines, and an exception at the
+end has none. Every other method looked up by name in the harnesses was read against the tree: none other
+moved. Mended, and KeptCheck run whole on the laptop: 1 FAILED, main's (the Profit page's policyRow, HT1-H),
+to its last section.
 
 ## 4. The pictures
 

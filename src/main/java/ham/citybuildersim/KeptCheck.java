@@ -5443,7 +5443,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             check("fixture: the record has a write-down's row a lot, " + rows.size() + " of them, " + ofDown.size() + " of " + down + " in two runs with another sector's between",
                     ofDown.size() == DOWN_LOTS + 1 && rows.size() == ofDown.size() + others.size() + 2);
 
-            String sym = town.getCurrency().qualifiedSymbol();
+            String sym = town.getCurrency().symbol();
             double face = ofDown.stream().mapToDouble(FundLedger.Activity::units).sum(), realized = ofDown.stream().mapToDouble(FundLedger.Activity::realized).sum();
             String said = "Written down: " + ofDown.size() + " " + down + " bonds, " + KeptBench.fundMoney(town, face) + " of their face, 1 of them written off";
             List<KeptBench.FundLine> lines = KeptBench.fundLines(town, null).stream().filter(l -> l.month() == in && l.what().startsWith("Written ")).toList();
