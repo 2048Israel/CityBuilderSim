@@ -11,7 +11,7 @@ button's door, `UserInterface.foundCity()`), every field read by reflection befo
 
 | the game had played | fields off before a press | 1 on | 2 on | 3 on |
 |---|---|---|---|---|
-| nothing | 1 (`autosavedYet`'s neighbour `mapGeneration`, a count) | equal | equal | equal |
+| nothing | 1 (`mapGeneration`, a count) | equal | equal | equal |
 | one month | 62 | equal in cash, people and pools | equal | equal |
 | 13 months | 104 | cash equal; bank -829.4448, construction -0.00002 | cash -829.2954, bank -1.50, real estate -0.004 (322 fields) | cash -828.0157, people 23 for 14, 7 pools |
 
@@ -21,7 +21,7 @@ before a city has branches and customers (one press) keep fields but no money, s
 with the act of founding twice.
 
 **The cause** is `buildWorld()` itself. Its comment says it rebuilds the object graph so that "no field added in future can
-leak", but what was declared `final` (Bank, HouseholdBalance, TreasuryFund, Equity, Rollover, the journal, 40 others)
+leak", but what was declared `final` (Bank, HouseholdBalance, TreasuryFund, Equity, Rollover, the journal, some 50 fields)
 could not be rebuilt and was cleared by a list of `reset()` calls, each owner's reset itself a list of fields. FX4 (the unit
 of a reformed city, 2026-10-19) was the same class, and HBS1's `Bank.reset()` mend too. A load runs the same door, so it
 had the same trouble: HBS1's "used" loads needed 50 named exemptions (`WholeState.PLAYED`).
@@ -116,7 +116,22 @@ what to do; a new number, flag or word on a screen is red in NewGameCheck 19 unt
 
 ## 7. Runs
 
-RUNS
+Both data files named; on the laptop, one JVM at a time (the gate box was taken at each ask).
+
+- **The default playtest's eight traces** (`-Dplaytest.trace`, 2,405 months, the branch at b60c5b9c6, "All checks passed."): the
+  eight md5s are main's (HBS1's and UX3's notes have them): t-bank b17dc762..., t-bonds e7d8202f..., t-borrow 85e65a1f..., t-build
+  6f749e8b..., t-house 666ae162..., t-labour c9d7ad5b..., t-month e599abf6..., t-pop 8b933a09.... No ensemble. After it only main's
+  merges came in (0.9.234, WM1) and records.
+- A founding in a fresh game, main's classes against the branch's, every field: 0 off at month 0 (default, 1900, 1900 on gold, run()); at
+  30 months the clock readings alone.
+- **Green:** NewGameCheck, SaveFileCheck (312 s), LandCheck, ReloadCheck, ReadPathCheck, SaveSlotCheck, AlertsCheck, CausesOfDeathCheck,
+  OwnerCheck, HistoricalRecipeCheck, FittingCheck, BondCheck, ScaleCheck, ShortSellingCheck, FrameCheck, DeterminismCheck, ReplayCheck,
+  InboxCheck, RankingsCheck, EarthFoundingCheck, FoundingYardCheck, GoldStandardCheck, VaultMoneysCheck, CurrencyRegimeCheck, KeptCheck,
+  LongPlaytest (the trace's run). `--fast` on the merge of 2006d58fe: compile, maps, 0 firm stale.
+- **Main's known reds only (exit 3):** DenominationCheck's 16 (DK1), line for line those of main's 0.9.232 classes; HoldersCheck's 4 (HT1-H),
+  gate.txt's lines. SaveSlotCheck started by hand under the builders' load read the autosave's 25 ms at 177 ms (hard timing); through batch-check it
+  is green. BuildMenuCheck says 4 labs describe themselves as nothing and exits 0: BMD1's.
+- The pick is ALL (Game.java); the whole suite is the dry run's.
 
 ## 8. Review
 
