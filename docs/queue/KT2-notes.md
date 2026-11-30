@@ -82,8 +82,8 @@ and the catalogue 14 forms for 3.
 - **The trace** (LongPlaytest, 2,400 months, on one machine at a time). On the box
   main (ca3527fc8) against the merge: the eight traces equal, byte for byte, over the
   2,167 months the merge's run had made when the night took the box (its run in whole:
-  PENDING). On the laptop main (ddbe3a946) against the merge: equal over the 1,790
-  months written so far (WHOLE). The laptop's traces part from the box's at month
+  PENDING). On the laptop main (ddbe3a946) against the merge: equal over the 2,317
+  to 2,383 lines each file had when main's run was ended before the laptop's restart. The laptop's traces part from the box's at month
   1,580, main's as the merge's do, so that is the two machines' (JDK 21.0.4 and
   21.0.13) and not a change; the box's are the ones the ensemble's baseline has.
   The code that moved is asked for by no month: `grep` finds `sectorInvestors()`,
