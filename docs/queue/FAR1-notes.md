@@ -50,7 +50,11 @@ keeps its own line; one lot alone, or a company's shares gone, stays the plain l
   Trade's or the refinery's held its page for the session. **Mended in the game** (`SectorScreen.stillImage`): the tile is
   an image read from a PNG made in memory, which cannot change, so a shape listens to nothing. Its 906 colour and opacity
   pairs tried (the 51 colours of `Palette`, 100 random, six opacities) are the same pixels, all 906. MapView's patterns
-  draw on a canvas, which does not listen. @@HELD@@
+  draw on a canvas, which does not listen. Proof: the branch's end (08f0f87eb) whole at 2 GB, KeptTimingCheck hard, beside an
+  ensemble: 59 assertions, no red, at most 3 pages held on any line (Operations pages 1 of 34 and 1 of 34, were 34), and
+  the live heap after 52, 68, 81, 90 is **205, 266, 321, 358 MB** (with the hatch held, the branch's 580, 654, 724, 767; main's 580,
+  751, 823, 876), the peak 1,064 MB. So the calls were half of the heap's growth and the hatch the other half. The pace line
+  beside it (Household 6.1 and 6.1, Activity 22.1) is a loaded box's, within every budget.
 
 ## 4. KT4: Household money's kept month
 
@@ -88,8 +92,12 @@ keeps its own line; one lot alone, or a company's shares gone, stays the plain l
 
 ## 6. Checks
 
-- `./batch-check.sh --fast`: @@FAST@@
-- The pick (`sh tools/pick.sh origin/main HEAD`), 22 of 276: @@PICK@@
+- `./batch-check.sh --fast`: compiled, stale 0 firm, maps regenerated and committed, the tree the generated docs only.
+- The pick (`sh tools/pick.sh origin/main HEAD`), 22 of 276: KeptCheck (section 63 and the rest; its one red is main's, `known-reds.txt`'s
+  "a policyRow was found", and gate.txt), UiSteadyCheck (its one red is main's 055-government-revenue, UX10's row),
+  FundCheck (main's "a limit posts at its limit"), ParkingCheck, FundLedgerCheck and HousingMarketCheck green, KeptTimingCheck
+  green (above), all on 08f0f87eb on the box; ShortSellingCheck and BankCheck green on the branch before it. The other
+  fourteen of the pick are the gate's (the orchestrator, 14:57), as the box's ASH4-A dry run and gate stopped them.
 - Mutations, on scratch copies, each red: `FundScreen`/`FundView` (no grouping at all; the fold by the line's words; only a
   run of the month's rows; the realized loss the first lot's; every sector's lots in one line; the units the last lot's) 6
   of 6, and one equivalent (a lot's own page grouping too: one lot has one row a month); `Parking`, 11 of 11 (the sums
