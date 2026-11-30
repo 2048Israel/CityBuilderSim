@@ -698,6 +698,49 @@ public final class FrameBench {
         return at;
     }
 
+    /**
+     * The thumb pressed with the second button, its release lost as the window loses its focus, then a month played by the
+     * keyboard alone: Space starts the clock, its redraw finding the path line this many pixels taller, and Space pauses it
+     * once a month has landed. No mouse event comes between (FrameCheck 13, REV-UX2 on 7e3b14d81). The place, the run and
+     * the window's height (scroll()) before and after, and whether the press reached the thumb (1) and the months played.
+     */
+    public double[][] monthAfterLostPress(double px) throws Exception {
+        double[][] at = {scroll(), null, {0, 0}};
+        boolean focused = FollowBench.fx(() -> stage.isFocused());
+        int from = FollowBench.fx(() -> g.getMonth());
+        act(() -> {
+            focus(true);
+            at[2][0] = take(ui.frame.scroller(), Press.SECONDARY) ? 1 : 0;
+            focus(false);
+        });
+        act(() -> {
+            head(px);
+            keyEvent(KeyEvent.KEY_PRESSED, KeyCode.SPACE);
+            keyEvent(KeyEvent.KEY_RELEASED, KeyCode.SPACE);
+        });
+        for (int i = 0; i < 500 && FollowBench.fx(() -> g.getMonth()) == from; i++) Thread.sleep(40);
+        key(KeyCode.SPACE);
+        at[1] = scroll();
+        at[2][1] = FollowBench.fx(() -> g.getMonth()) - from;
+        FollowBench.fx(() -> {
+            focus(focused);
+            press(thumb(ui.frame.scroller()), Press.SECONDARY, false);
+            head(0);
+            return null;
+        });
+        settle();
+        return at;
+    }
+
+    /** The window given the focus, or its focus taken, as its peer tells it. */
+    private void focus(boolean on) {
+        try {
+            Class.forName("com.sun.javafx.stage.WindowHelper").getMethod("setFocused", javafx.stage.Window.class, boolean.class).invoke(null, stage, on);
+        } catch (ReflectiveOperationException x) {
+            throw new IllegalStateException(x);
+        }
+    }
+
     /** A toast raised as a notice's is, its notice taken off it so that a redraw leaves it up. */
     private Label raise() throws Exception {
         Label toast = FollowBench.fx(() -> {

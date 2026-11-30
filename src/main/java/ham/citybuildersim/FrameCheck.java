@@ -72,7 +72,8 @@ import java.util.List;
  *      A toast that comes, and one whose timer ends, with no month and no redraw, leave the place where it was too: the
  *      page's foot gives its corner up and takes it back under the same hold (ToastRoom), at eight places, to a tenth.
  *      That hold is never armed over a place that is the player's: a thumb held with any button before the timer ends or
- *      taken hold of after, or a place a redraw's hold already left to them (REV-UX2 on 0df7c2f56).
+ *      taken hold of after, or a place a redraw's hold already left to them (REV-UX2 on 0df7c2f56). A press whose release
+ *      is lost, the window's focus taken mid-press, is let go of: a month by the keyboard keeps the place (on 7e3b14d81).
  */
 public class FrameCheck {
 
@@ -599,6 +600,15 @@ public class FrameCheck {
                         took && at[0] == at[1]);
             }
         }
+        b.scrollTo(SCROLLED);
+        double[][][] lost = new double[1][][];
+        quietly(() -> lost[0] = b.monthAfterLostPress(HEAD_PX));
+        double[] lost0 = lost[0][0], lost1 = lost[0][1];
+        boolean dropped = lost[0][2][0] == 1 && lost[0][2][1] >= 1 && lost0 != null && lost1 != null && near(lost1[2], lost0[2] - HEAD_PX, 1);
+        check("fixture: the thumb is pressed, the window loses its focus before the release, and Space plays " + (int) lost[0][2][1]
+                + " of the clock's months, the window " + (int) HEAD_PX + " px shorter (" + view(lost0) + " px high, then " + view(lost1) + ")", dropped);
+        check("a press whose release is lost does not stop the month keeping the place (" + px(lost0) + ", then " + px(lost1) + ")",
+                dropped && near(lost1[0], lost0[0], STILL_PX));
         b.scrollTo(SCROLLED + SCROLLED / 2);
         double[] moved = b.scroll();
         quietly(() -> b.month());

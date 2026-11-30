@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**273 harness files, 32,004 labelled assertions.** AllChecks runs 273 of them.
+**273 harness files, 32,006 labelled assertions.** AllChecks runs 273 of them.
 
 ## Which harnesses read which class
 
@@ -14250,7 +14250,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 85 labelled assertions
+## FrameCheck.java - 87 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -14266,103 +14266,105 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
 > ...
 
-- **L198 1. the city opens on its map**
-  - L200 the city opens on the ground: no page over its map (
-  - L202 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
-  - L205 the map's canvas is on the ground and fills it (
-  - L208 the zoom stands in the gutter and the map's key is folded
-  - L209 on the map Esc is the menu's, not the frame's
-- **L211 2. the strip**
-  - L213 the strip is one band of
-  - L219 six figures in the strip, in order:
-  - L224 
-  - L232 then building, the rating, the inbox and Menu, Menu last
-  - L235 the rail is its
-  - L237 nothing stands at the window's right edge (the construction tab until UX2)
-  - L241 the building chip opens the construction panel, and folds it again
-  - L243 the strip's Menu opens the game menu (
-- **L246 3. a rail button opens its page wide, at today's width**
-  - L249 People opens in the wide sheet (
-  - L251 the sheet runs from the rail's edge to the gutter, under the strip:
-  - L254 the map under it is dimmed, the path line on top (
-  - L256 the map stays on the ground under the page
-  - L259 a month keeps the page in the sheet where it was (
-  - L262 the same rail button again puts the page away (
-- **L265 4. the map keeps its place and zoom**
-  - L269 fixture: the zoom moved the view
-  - L272 a page opened and closed leaves the map's view as it was
-  - L275 ...and so does the path line's close
-  - L277 ...and a month
-- **L280 5. the path line**
-  - L283 Finances > The position > Debt service is three crumbs
-  - L285 ...each drawn on the path line, with Back and close
-  - L288 the middle crumb lands on its level
-  - L290 Back steps up a level
-  - L292 ...and at the top closes onto the map (
-  - L321 fixture: a level's page scrolls at this window (
-  - L327 from
-- **L332 6. esc**
-  - L334 fixture: Government is open wide
-  - L336 Esc on a wide page with no narrow form folds it onto the map (
-  - L338 fixture: Expand lays the land office's map head on the ground, no page over it
-  - L340 Esc takes the map head back to the office, whose hero has the canvas (
-  - L343 ...and the next page puts the canvas back on the ground
-  - L346 on the map Esc opens the game menu (
-- **L349 7. the keys**
-  - L361 1 to 9 and 0 press the first ten rail buttons:
-  - L365 the same number again closes its page (
-  - L371 Space runs and pauses the clock
-- **L373 8. the panel, on a fixture page with a narrow form**
-  - L378 Services, given a narrow form, opens in the panel (
-  - L379 the panel is
-  - L382 the map beside it is not dimmed, and the path line offers Wide
-  - L385 Wide lays it wide, with Back to the panel (
-  - L388 Esc folds it back to the panel
-  - L390 fixture: a level down, Health > Books
-  - L392 Esc in the panel steps up a level
-  - L394 ...and at the top closes onto the map (
-- **L397 9. the zoom and the map's key**
-  - L399 the zoom stands at the gutter's foot, inside the window (
-  - L407 zoom in moves the view, zoom out brings it back
-  - L411 the key's door opens the map's key, and folds it
-  - L415 the zoom goes on the game menu and comes back on the map
-  - L419 ...and goes in cinematic mode, and comes back after
-  - L435 fixture: the window is the laptop's (
-  - L436 the strip's parts fit the window: their least widths come to
-  - L446 every figure keeps its label and its figure (
-  - L451 a month leaves Menu where it was (
-- **L455 11. an unchanged redraw holds the frame still**
-  - L468 
-- **L473 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
-  - L476 fixture: the map on the ground with nothing to draw stops its pump
-  - L480 a month on the map draws the map again, its pump stopped before (
-  - L484 fixture: W held on the map pans it
-  - L492 fixture: 1 with W held opens its page wide over the map (
-  - L493 ...and W let go under it leaves the map still: no key held, the view where it was
-  - L502 fixture: People left
-  - L507 People's crumb and Household money in one turn leave Household money where it opens (
-  - L518 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
-- **L521 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
-  - L531 fixture: People left
-  - L533 a month that grows the page keeps its place to the pixel (
-  - L535 ...and a month that shrinks it keeps its place too (
-  - L541 fixture: a month makes the page's window
-  - L543 a month that makes the page's window shorter keeps its place to the pixel (
-  - L545 ...and a month that gives it back keeps it too (
-  - L551 fixture: a month makes the page's window
-  - L553 a month whose layout lands a frame late keeps the place to the pixel (
-  - L555 ...and so does the month that gives the window back as late (
-  - L562 fixture: the page's thumb is pressed (
-  - L564 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
-  - L582 fixture: at
-  - L584 a toast that comes keeps the page's place to the pixel (the furthest of them
-  - L585 ...and a toast that leaves keeps it too (the furthest of them
-  - L596 fixture:
-  - L598 ...and a toast's hold never puts back a place that is the player's (value
-  - L607 a scroll the player makes between months is theirs:
-  - L613 a page at its foot stays at its foot as a month grows it (
-  - L620 ...and when the month grows it a frame after its draw (
-  - L627 ...and a page at its top stays at its top (
+- **L199 1. the city opens on its map**
+  - L201 the city opens on the ground: no page over its map (
+  - L203 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
+  - L206 the map's canvas is on the ground and fills it (
+  - L209 the zoom stands in the gutter and the map's key is folded
+  - L210 on the map Esc is the menu's, not the frame's
+- **L212 2. the strip**
+  - L214 the strip is one band of
+  - L220 six figures in the strip, in order:
+  - L225 
+  - L233 then building, the rating, the inbox and Menu, Menu last
+  - L236 the rail is its
+  - L238 nothing stands at the window's right edge (the construction tab until UX2)
+  - L242 the building chip opens the construction panel, and folds it again
+  - L244 the strip's Menu opens the game menu (
+- **L247 3. a rail button opens its page wide, at today's width**
+  - L250 People opens in the wide sheet (
+  - L252 the sheet runs from the rail's edge to the gutter, under the strip:
+  - L255 the map under it is dimmed, the path line on top (
+  - L257 the map stays on the ground under the page
+  - L260 a month keeps the page in the sheet where it was (
+  - L263 the same rail button again puts the page away (
+- **L266 4. the map keeps its place and zoom**
+  - L270 fixture: the zoom moved the view
+  - L273 a page opened and closed leaves the map's view as it was
+  - L276 ...and so does the path line's close
+  - L278 ...and a month
+- **L281 5. the path line**
+  - L284 Finances > The position > Debt service is three crumbs
+  - L286 ...each drawn on the path line, with Back and close
+  - L289 the middle crumb lands on its level
+  - L291 Back steps up a level
+  - L293 ...and at the top closes onto the map (
+  - L322 fixture: a level's page scrolls at this window (
+  - L328 from
+- **L333 6. esc**
+  - L335 fixture: Government is open wide
+  - L337 Esc on a wide page with no narrow form folds it onto the map (
+  - L339 fixture: Expand lays the land office's map head on the ground, no page over it
+  - L341 Esc takes the map head back to the office, whose hero has the canvas (
+  - L344 ...and the next page puts the canvas back on the ground
+  - L347 on the map Esc opens the game menu (
+- **L350 7. the keys**
+  - L362 1 to 9 and 0 press the first ten rail buttons:
+  - L366 the same number again closes its page (
+  - L372 Space runs and pauses the clock
+- **L374 8. the panel, on a fixture page with a narrow form**
+  - L379 Services, given a narrow form, opens in the panel (
+  - L380 the panel is
+  - L383 the map beside it is not dimmed, and the path line offers Wide
+  - L386 Wide lays it wide, with Back to the panel (
+  - L389 Esc folds it back to the panel
+  - L391 fixture: a level down, Health > Books
+  - L393 Esc in the panel steps up a level
+  - L395 ...and at the top closes onto the map (
+- **L398 9. the zoom and the map's key**
+  - L400 the zoom stands at the gutter's foot, inside the window (
+  - L408 zoom in moves the view, zoom out brings it back
+  - L412 the key's door opens the map's key, and folds it
+  - L416 the zoom goes on the game menu and comes back on the map
+  - L420 ...and goes in cinematic mode, and comes back after
+  - L436 fixture: the window is the laptop's (
+  - L437 the strip's parts fit the window: their least widths come to
+  - L447 every figure keeps its label and its figure (
+  - L452 a month leaves Menu where it was (
+- **L456 11. an unchanged redraw holds the frame still**
+  - L469 
+- **L474 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
+  - L477 fixture: the map on the ground with nothing to draw stops its pump
+  - L481 a month on the map draws the map again, its pump stopped before (
+  - L485 fixture: W held on the map pans it
+  - L493 fixture: 1 with W held opens its page wide over the map (
+  - L494 ...and W let go under it leaves the map still: no key held, the view where it was
+  - L503 fixture: People left
+  - L508 People's crumb and Household money in one turn leave Household money where it opens (
+  - L519 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
+- **L522 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
+  - L532 fixture: People left
+  - L534 a month that grows the page keeps its place to the pixel (
+  - L536 ...and a month that shrinks it keeps its place too (
+  - L542 fixture: a month makes the page's window
+  - L544 a month that makes the page's window shorter keeps its place to the pixel (
+  - L546 ...and a month that gives it back keeps it too (
+  - L552 fixture: a month makes the page's window
+  - L554 a month whose layout lands a frame late keeps the place to the pixel (
+  - L556 ...and so does the month that gives the window back as late (
+  - L563 fixture: the page's thumb is pressed (
+  - L565 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
+  - L583 fixture: at
+  - L585 a toast that comes keeps the page's place to the pixel (the furthest of them
+  - L586 ...and a toast that leaves keeps it too (the furthest of them
+  - L597 fixture:
+  - L599 ...and a toast's hold never puts back a place that is the player's (value
+  - L608 fixture: the thumb is pressed, the window loses its focus before the release, and Space plays
+  - L610 a press whose release is lost does not stop the month keeping the place (
+  - L617 a scroll the player makes between months is theirs:
+  - L623 a page at its foot stays at its foot as a month grows it (
+  - L630 ...and when the month grows it a frame after its draw (
+  - L637 ...and a page at its top stays at its top (
 
 ## FreightViewCheck.java - 88 labelled assertions
 

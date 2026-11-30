@@ -1,4 +1,4 @@
-# FrameBench.java - 816 lines · 94 methods · 1 constants · interface
+# FrameBench.java - 859 lines · 96 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/FrameBench.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > (UserInterface.start at 1920x1080 on a transparent stage off the screen) with the frame's handles: every reading and
 > every press runs on the FX thread and is followed by the layout's pulses.
 
-**Uses:** [FollowBench](FollowBench.md) (16), [PagePictures](PagePictures.md) (9), [Frame](Frame.md) (9), [UserInterface](UserInterface.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (9), [Frame](Frame.md) (9), [UserInterface](UserInterface.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
 
 **Used by (1):** [FrameCheck](FrameCheck.md)
 
@@ -53,7 +53,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 786 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
+| 31 | 829 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
 | 41 | 20 | `public FrameBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 63 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 
@@ -118,7 +118,7 @@
 | 374 | 1 | `public List<String> railKeys() throws Exception` | The rail's keys, top to foot. |
 | 377 | 1 | `public String tabOf(String screen) throws Exception` | The screen a rail key opens (UserInterface.replayTabOf() backwards: the tab's home). |
 
-### presses (lines 379-816)
+### presses (lines 379-859)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -153,16 +153,18 @@
 | 617 | 10 | `private static boolean take(ScrollPane sp, Press how)` | The thumb taken hold of: whether it heard the press (or stands pressed, where no press is heard). |
 | 632 | 1 | **type** `public enum Taken` | When toastLeavesTaken() has the player take the place: before the toast's timer ends, in its foot's first frame (the toast's own hold waits), or in the first frame of a redraw whose hold still waits, the timer ending ... |
 | 642 | 58 | `public double[] toastLeavesTaken(double down, double px, Press how, Taken when) throws Exception` | A toast up, a part of the way down the page; its timer ends and the player takes the place, the thumb taken hold of and never moved or, with no way to take it named, scrolled 40 px on; and once the foot the toast gave... |
-| 702 | 10 | `private Label raise() throws Exception` | A toast raised as a notice's is, its notice taken off it so that a redraw leaves it up. |
-| 714 | 12 | `private void pulses(java.util.function.BooleanSupplier step)` | A step in each of the scene's post-layout pulses until it says it is done. |
-| 728 | 6 | `private static Node thumb(ScrollPane sp)` | A scroller's vertical thumb. |
-| 736 | 18 | `private static void press(Node thumb, Press how, boolean down)` | The thumb pressed or let go of: through the scene's own mouse entry, at the thumb's middle, or its bar's pressed flag alone. |
-| 756 | 6 | `private void head(double px)` | The path line over the page made this many pixels taller than its own height. |
-| 764 | 10 | `private void late(boolean month, Runnable change) throws Exception` | The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
-| 776 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
-| 779 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
-| 786 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
-| 792 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 798 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
-| 813 | 3 | `public void shut() throws Exception` | The stage put away. |
+| 707 | 27 | `public double[][] monthAfterLostPress(double px) throws Exception` | The thumb pressed with the second button, its release lost as the window loses its focus, then a month played by the keyboard alone: Space starts the clock, its redraw finding the path line this many pixels taller, an... |
+| 736 | 7 | `private void focus(boolean on)` | The window given the focus, or its focus taken, as its peer tells it. |
+| 745 | 10 | `private Label raise() throws Exception` | A toast raised as a notice's is, its notice taken off it so that a redraw leaves it up. |
+| 757 | 12 | `private void pulses(java.util.function.BooleanSupplier step)` | A step in each of the scene's post-layout pulses until it says it is done. |
+| 771 | 6 | `private static Node thumb(ScrollPane sp)` | A scroller's vertical thumb. |
+| 779 | 18 | `private static void press(Node thumb, Press how, boolean down)` | The thumb pressed or let go of: through the scene's own mouse entry, at the thumb's middle, or its bar's pressed flag alone. |
+| 799 | 6 | `private void head(double px)` | The path line over the page made this many pixels taller than its own height. |
+| 807 | 10 | `private void late(boolean month, Runnable change) throws Exception` | The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
+| 819 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
+| 822 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
+| 829 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
+| 835 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 841 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
+| 856 | 3 | `public void shut() throws Exception` | The stage put away. |
 

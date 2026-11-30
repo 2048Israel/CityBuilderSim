@@ -961,7 +961,9 @@ public final class Kept {
      * month lands, or takes hold of while the hold waits. The press lets go, not the first move: a thumb's press only
      * notes where the drag starts, so the value says nothing until the pointer moves, and a late layout between the two
      * would put the place back under the held thumb (REV-UX2 on 779bc1f6a). Presses are tracked for every button from
-     * before any hold (watch()), since a thumb can be held when a toast's timer ends; a waiting hold whose place is the
+     * before any hold (watch()), since a thumb can be held when a toast's timer ends, and one whose release is lost is let
+     * go by the next mouse event with no button down, the window's focus lost or the scroller leaving its scene (heed(),
+     * REV-UX2 on 7e3b14d81); a waiting hold whose place is the
      * player's is left theirs, not armed again over them (REV-UX2 on 0df7c2f56). Each putting-back looks again for a held
      * bar too. The skin's own move as the content's height changes is the only move the hold overrides.
      */
@@ -977,24 +979,43 @@ public final class Kept {
          */
         static final Set<ScrollPane> KEPT = Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
-        /** The scrollers whose bar a mouse button holds, or whose content where they pan: any button, from its press to its release. */
+        /** The scrollers whose bar a mouse button holds, or whose content where they pan: any button, from its press until no button is down (heed()). */
         private static final Set<ScrollPane> GRIPPED = Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
-        /** Hears every mouse event through a watched scroller: a press that takes hold of it, and the first event after with no button down. */
+        /** Hears a press that takes hold of a watched scroller. */
         private static final javafx.event.EventHandler<MouseEvent> GRIP = e -> {
-            if (!(e.getSource() instanceof ScrollPane sp)) return;
-            if (e.getEventType() == MouseEvent.MOUSE_PRESSED && grips(sp, e.getTarget())) {
-                GRIPPED.add(sp);
-                for (Places p : PENDING) p.taken(sp);
-            } else if (!e.isPrimaryButtonDown() && !e.isSecondaryButtonDown() && !e.isMiddleButtonDown()
-                    && !e.isBackButtonDown() && !e.isForwardButtonDown()) {
-                GRIPPED.remove(sp);
-            }
+            if (!(e.getSource() instanceof ScrollPane sp) || !grips(sp, e.getTarget())) return;
+            GRIPPED.add(sp);
+            heed(sp);
+            for (Places p : PENDING) p.taken(sp);
+        };
+
+        /** Hears a mouse event anywhere in the scene with no button down: nothing is held after all. */
+        private static final javafx.event.EventHandler<MouseEvent> LOOSE = e -> {
+            if (!e.isPrimaryButtonDown() && !e.isSecondaryButtonDown() && !e.isMiddleButtonDown()
+                    && !e.isBackButtonDown() && !e.isForwardButtonDown()) GRIPPED.clear();
+        };
+
+        /** Hears the window lose its focus, or a held scroller leave its scene: a release after either may never come. */
+        private static final javafx.beans.value.ChangeListener<Object> GONE = (o, was, now) -> {
+            if (!Boolean.TRUE.equals(now)) GRIPPED.clear();
         };
 
         /** A scroller's presses tracked from now on (once: the same filter given again is not added again). */
         static void watch(ScrollPane sp) {
-            sp.addEventFilter(MouseEvent.ANY, GRIP);
+            sp.addEventFilter(MouseEvent.MOUSE_PRESSED, GRIP);
+        }
+
+        /** What ends a press heard from its scene, its window and the scroller itself, so a release lost mid-press leaves nothing held. */
+        private static void heed(ScrollPane sp) {
+            Scene on = sp.getScene();
+            if (on == null) return;
+            on.addEventFilter(MouseEvent.ANY, LOOSE);
+            sp.sceneProperty().removeListener(GONE);
+            sp.sceneProperty().addListener(GONE);
+            if (on.getWindow() == null) return;
+            on.getWindow().focusedProperty().removeListener(GONE);
+            on.getWindow().focusedProperty().addListener(GONE);
         }
 
         private final List<Place> places = new ArrayList<>();
