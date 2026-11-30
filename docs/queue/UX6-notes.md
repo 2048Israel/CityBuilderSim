@@ -80,7 +80,8 @@ Construction take it.
   Profit page: a policyRow was found on the page of this city", HT1-H's row of 2026-11-30).
 - **TimingCheck** (and KeptTimingCheck, which its name also matches): green. A slip of this session's: the
   commit reading was printed beside its start instead of deciding it, and it started at 85.6%, over the 85%
-  line; nothing came of it. Every other JVM started between 76 and 78%.
+  line; nothing came of it. The other readings were 76 to 78%; the sixteen mutations and the two sheet
+  programs (about a second each) were started after one reading, not one each.
 
 ## 5. No picture and no figure moves: every other class is main's, byte for byte
 
