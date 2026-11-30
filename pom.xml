@@ -89,8 +89,9 @@
                         <configuration>
                             <rules>
                                 <requireFilesExist>
-                                    <message>The Credits page requires every library licence, notice and its provenance, Microsoft's runtime terms and the source archives' pins (CR1-J).</message>
+                                    <message>The Credits page requires the icons' licence (CRL1), every library licence, notice and its provenance, Microsoft's runtime terms and the source archives' pins (CR1-J).</message>
                                     <files>
+                                        <file>${project.basedir}/tools/credits/lucide/LICENSE</file>
                                         <file>${project.basedir}/tools/credits/gson/LICENSE</file>
                                         <file>${project.basedir}/tools/credits/openjfx/LICENSE</file>
                                         <file>${project.basedir}/tools/credits/openjfx/ADDITIONAL_LICENSE_INFO</file>

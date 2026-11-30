@@ -448,7 +448,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4310 | 37 | `private void showCreditsMenu()` | The Credits page: the data's, fonts' and libraries' notices and licences in full, each as Credits reads it from the jar (the game is sold, and those licences ask that the credit reach the player). |
+| 4310 | 37 | `private void showCreditsMenu()` | The Credits page: the data's, fonts', icons' and libraries' notices and licences in full, each as Credits reads it from the jar (the game is sold, and those licences ask that the credit reach the player). |
 | 4358 | 29 | `private VBox toggleRow(String label, boolean on, String what, Runnable flip)` | A setting: what it is, what it does, and a switch that says which way it is set without having to read the word next to it. |
 
 ### THE MAIN SCREEN IS GONE, AND THAT IS THE POINT. (lines 4388-4410)
