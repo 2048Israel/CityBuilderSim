@@ -1429,6 +1429,12 @@ final class LandScreen {
         if (map == null) map = new MapView(ui, this::picked, this::showLandMenu);
     }
 
+    /** The map, made if it is not yet: the frame's ground (UX2; Frame) and the office's hero are the one MapView. Asked outside a draw, as ensureMap(). */
+    MapView mapView() {
+        ensureMap();
+        return map;
+    }
+
     /** The map over the window on a box of plots (0.7.134: the minimap's click, UserInterface.openMapOn()), once the office is drawn. */
     void expandMapOn(MiniMapFrame.Box box) {
         if (map != null) map.expandOn(box);

@@ -268,6 +268,15 @@ public final class Icons {
     /** A cross: close. */
     public static final String CLOSE = "M6 6l12 12 M18 6L6 18";
 
+    /** A chevron to the left: the path line's Back, a level up (UX2, Frame). */
+    public static final String BACK = "M15 18l-6-6 6-6";
+
+    /** A plus: the map's zoom in, in its gutter (UX2, Frame). */
+    public static final String PLUS = "M12 5v14 M5 12h14";
+
+    /** A minus: the map's zoom out (UX2, Frame). */
+    public static final String MINUS = "M5 12h14";
+
     /**
      * A pick: ore - the land office's Ore card (0.7.26). Drawn here on the
      * same grid rather than taken from Lucide: a handle, and the head as a
