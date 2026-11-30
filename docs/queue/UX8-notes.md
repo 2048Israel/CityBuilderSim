@@ -56,13 +56,23 @@ Jerus is marked ★.
 
 (Filled in as they run; see section 4.)
 
-## 4. Where this stands (2026-11-30)
+## 4. Where this stands (2026-11-30, 04:40, before the laptop's restart)
 
 - Built and committed: items 1-5, FormatsCheck sections 4-10, MoneyWordsCheck section 5, CurrencyCheck
   section 7, MoneySignCheck's table.
-- Green on the branch: FormatsCheck, MoneySignCheck, MoneyWordsCheck, CurrencyCheck, ZoningViewCheck,
-  ChartCheck, BankCheck, FB13Check, PegAnchorCheck, PlaytestFixCheck, InboxCheck.
-- To do: the rest of the pinned harnesses (`target/ux8/wave1.txt` is the first wave), KeptCheck,
-  UiSteadyCheck, FrameCheck; the after-pictures against main's
-  (`%TEMP%\cbs-UX8-scratch\pics`); the trace's eight md5s on main's classes and the branch's;
-  `batch-check.sh --fast`; the maps; the ship file; "mends at".
+- Green on the branch, one JVM at a time (target/ux8/wave1.txt): FormatsCheck, MoneySignCheck,
+  MoneyWordsCheck, CurrencyCheck, ZoningViewCheck, ChartCheck, ChartFitCheck, BankCheck, FB13Check,
+  PegAnchorCheck, PlaytestFixCheck, InboxCheck, IndustryViewCheck, SectorStatementCheck, LandClassCheck,
+  LandCheck, PartnersCheck, VaultMoneysCheck, NewGameCheck, ShortSellingCheck, PolicyPreviewCheck,
+  TradeBandCheck, ForeignChoiceCheck, RunWorksCheck, MaterialsCheck, StepsCheck, AutoBuildCheck,
+  TreasuryCheck, CreditCheck, GoldPriceCheck, HistoryCheck, FrameCheck.
+- UiSteadyCheck: its one red is main's (-government-revenue, UX10 in known-reds).
+- Restated and to run again: GlobeCheck (the nation card), BuildCardCheck (4 words), ScaleCheck (reads).
+- Not run yet (memory was over 85%): OilViewCheck, RefineryViewCheck, KeptCheck, FundCheck, BondCheck,
+  MarketCheck, BankRulesCheck.
+- The slot's after-pictures are in %TEMP%\cbs-UX8-scratch\pics\ux8-slot, main's in main-slot,
+  the differences in diff-slot.txt (diff.ps1 compares two folders, crop.ps1 cuts a band). 122-map-ground
+  is main's to the pixel; 19 pages moved in the header only; the rest moved in figures.
+- To do: the playtest city's after-pictures (2400 months, pics/ux8-playtest), the slot at 1536 by 864
+  (-Dpictures.width=1536 -Dpictures.height=864), the trace's eight md5s on main's classes and the
+  branch's, `batch-check.sh --fast`, the maps, the ship file (drafted), "mends at".
