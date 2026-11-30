@@ -2,7 +2,7 @@
 
 Built by Claude (SW1, headless, started by the orchestrator) on batch/SW1, cut
 from origin/main 6a6fedd37 (0.9.229), merged with 126953b8a (0.9.230, UX6) and
-d6b54d4e5 (0.9.231, KT2). The brief is QUEUE.md's SW1 row (OA1 notes 1).
+d6b54d4e5 (0.9.231, KT2) and 29afb5583 (0.9.232, HBS1). The brief is QUEUE.md's SW1 row (OA1 notes 1).
 
 ## 1. What was found: the cause is not the brief's
 
@@ -148,7 +148,8 @@ first main trace was an older driver's; run again, it is the one compared.)
 
 The other harnesses, one at a time on this PC:
 
-  `./batch-check.sh NAME`, each exit 0 on the merged tree: WaterStaffCheck,
+  `./batch-check.sh NAME`, each exit 0 on the tree merged with 0.9.231 (WaterStaffCheck
+  and AutoBuildCheck run again on 0.9.232): WaterStaffCheck,
   AutoBuildCheck, AskProceedsCheck, EssentialWorksCheck, WaterCheck,
   WorksFinanceCheck, PowerWiresCheck, AuctionCheck, InboxCheck, SaveFileCheck.
   None of them was changed: no label of theirs read the old words.
