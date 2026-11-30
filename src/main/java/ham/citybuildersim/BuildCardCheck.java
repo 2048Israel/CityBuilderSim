@@ -1333,39 +1333,43 @@ public class BuildCardCheck {
                 : n.level() == 0 ? v.level() < 2 : v.level() >= colour(n.level(), v.share());
     }
 
-    /** Places for everybody and a fee half of them cannot pay: off the list, half served and in that half's colour (REV-UX4). */
+    /** Places for the people and a fee half of them cannot pay: off the list, half served and in that half's colour (REV-UX4). */
     private static void theAffordable(Game g) {
         // 200 places, 100 people, 50 priced out: the list's 150 places cover all, and 50 are treated.
         double half = CityNeeds.servedShare(CityNeeds.treats(200 - 50, 100, 50), 100);
         assertTrue("200 places for 100 people of whom 50 cannot pay: covered on the list, and half of them served, red",
                 Health.coverageOf(200 - 50, 100) == 1 && half == .5 && CityNeeds.verdict(CityNeeds.Kind.CARE, CareType.GENERAL, half).level() == 2);
         Healthcare hc = g.getHealthcare();
-        double[] held = hc.getAccessState(), fill = g.getPopulationManager().getJobFillRate();
+        double[] held = hc.getAccessState(), month = hc.getState(), fill = g.getPopulationManager().getJobFillRate();
+        double pay = .49;   // just under half can pay
         boolean all = true;
-        int off = 0, red = 0;
+        int red = 0;
         for (CareType care : new CareType[] {CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR}) {
             double people = care.populationServed(g.getCohorts()), beds = g.getBuildingManager().getStaffedCareCapacity(care, fill);
-            // The access state's order: what the beds take of the three kinds, then who can pay.
+            // The access state's order is what the beds take of the three kinds, then who can pay; the month's, at its end, whom it treated.
             int k = care == CareType.CHILDCARE ? 0 : care == CareType.GENERAL ? 1 : 2;
-            double[] dear = held.clone();
+            double[] dear = held.clone(), treats = month.clone();
             dear[k] = Math.min(beds, people);
-            dear[k + 3] = .5;
+            dear[k + 3] = pay;
+            treats[Healthcare.STATE_BEFORE_SERVED + k] = dear[k] * pay;
             hc.restoreAccessState(dear);
+            hc.restore(treats);
+            double priced = hc.getPricedOut(care), treated = people > 0 ? Math.min(1, beds / people) * pay : 1;
+            // The list is of the places less the people turned away: off it past its amber line.
+            boolean off = Health.coverageOf(beds - priced, people) > (care == CareType.GENERAL ? CityNeeds.GENERAL_YELLOW : CityNeeds.OTHER_CARE_YELLOW);
             for (CityNeeds.Need n : CityNeeds.measure(g, CityNeeds.PLAIN)) {
                 if (n.kind() != CityNeeds.Kind.CARE || n.care() != care) continue;
-                boolean spare = beds >= people * 1.5 && people > 1;
-                double treated = people > 0 ? Math.min(1, beds / people) * .5 : 1;
-                all &= inItsColour(g, n) && (!(people > 1) || Math.abs(n.served().share() - treated) < 1e-9)
-                        && (!spare || n.level() == 0 && n.served().level() > 0);
-                if (spare) off++;
-                if (spare && n.served().level() == 2) red++;
+                all &= people > 1 && Math.abs(priced - dear[k] * (1 - pay)) < 1e-9 && inItsColour(g, n)
+                        && Math.abs(n.served().share() - treated) < 1e-9 && (!off || n.level() == 0);
+                if (off && n.level() == 0 && n.served().level() == 2) red++;
                 out.printf("      %s: %.0f staffed places for %.0f, %.0f priced out: served %.1f%%, the list's level %d, the colour's %d%n", care.getLabel(),
-                        beds, people, hc.getPricedOut(care), n.served().share() * 100, n.level(), n.served().level());
+                        beds, people, priced, n.served().share() * 100, n.level(), n.served().level());
             }
             hc.restoreAccessState(held);
+            hc.restore(month);
         }
-        assertTrue("...and in the town each care half its people cannot pay serves half of what its places do, in that share's colour; with places to "
-                + "spare (" + off + ", " + red + " of them red) it is off the list all the same", all && off > 0 && red > 0);
+        assertTrue("...and in the town each care half its people cannot pay serves half of what its places do, in that share's colour; with places "
+                + "enough it is off the list all the same (" + red + " red off the list)", all && red > 0);
     }
 
     static void theServed(Game g) {
