@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-BPM1-ROFVrqxv -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — BPM1, the bank's purchased bond premiums carried — 2026-11-29, ready, see docs/queue/BPM1-notes.md
 The bank now carries a premium it pays for the city's paper at cost and earns it off over the paper's life by the interest method,
