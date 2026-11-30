@@ -35,6 +35,9 @@ adds its line here, not in `CLAUDE.md`.
                                    Copper Refining's Scrap Copper Refineries buy the same way at 70% of
                                    COPPER_SCRAP's export price before they bid for scrap -
                                    CopperRefiningCheck and LongPlaytest hold it
+        OutlivesTheCity.java       the annotation a field of Game carries when the next city finds it (NGR1, 2026-11-30):
+                                   every other field is put back by Game.forgetTheCity() as a city is founded or loaded, and
+                                   NewGameCheck 17-18 hold it
         SimulationEngine.java      the order the month runs in (200 lines - read it whole)
         Sector.java / Sectors.java the template every business extends, and the registry
         CopperBufferCheck.java     CPB1's empty-yard refinery regression: no feed for an undemanded
