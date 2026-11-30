@@ -766,13 +766,18 @@ public final class BankRulesCheck {
     }
 
     /** The findings this month's funding audit raises, read apart from any other run's, whose own are put back. */
-    static java.util.Set<String> auditOf(Game g) {
+    static java.util.Set<String> auditOf(Game g) { return java.util.Set.copyOf(timesSaid(g).keySet()); }
+
+    /** ...and how many times it raises each. */
+    static java.util.Map<String, Integer> timesSaid(Game g) {
         var previous = new java.util.LinkedHashMap<>(LongPlaytest.findings);
         int audits = LongPlaytest.bankFundingMonths, bound = LongPlaytest.deskStableBoundMonths;
         LongPlaytest.findings.clear();
         try {
             LongPlaytest.auditBankFunding(g);
-            return java.util.Set.copyOf(LongPlaytest.findings.keySet());
+            var times = new java.util.TreeMap<String, Integer>();
+            LongPlaytest.findings.forEach((label, finding) -> times.put(label, finding.count));
+            return times;
         } finally {
             LongPlaytest.findings.clear();
             LongPlaytest.findings.putAll(previous);
@@ -962,7 +967,7 @@ public final class BankRulesCheck {
         settlePast(g, cap + .5 * MoneyAudit.CENT);
         check("half a cent past its cap is inside the cent", auditOf(g).isEmpty());
         settlePast(g, cap + 2 * MoneyAudit.CENT);
-        check("two cents past it is a finding", auditOf(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+        check("two cents past it is a finding, said once", timesSaid(g).getOrDefault(LongPlaytest.WINDOW_LENT_PAST, 0) == 1);
         settlePast(g, cap + 100);
         b.rules().set(BankRules.Dial.WINDOW_LIMIT, 1);
         check("fixture: the collateral has since come to cover the window, and until WM1 the audit let it by",
@@ -974,7 +979,7 @@ public final class BankRulesCheck {
         check("fixture: settled back inside it, nothing is said", auditOf(g).isEmpty());
         cb.settleWindow(b.windowFunding());
         lendPast(g, 100);
-        check("lent after the settle is lent past its cap too", auditOf(g).contains(LongPlaytest.WINDOW_LENT_PAST));
+        check("lent after the settle is lent past its cap too, said once", timesSaid(g).getOrDefault(LongPlaytest.WINDOW_LENT_PAST, 0) == 1);
         cb.settleWindow(b.windowFunding());
 
         lentIntoAFall(g);

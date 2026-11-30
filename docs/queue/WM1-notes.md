@@ -36,28 +36,31 @@ shown by undoing the one statement, so the fixture for a rate rise uses the row 
 
 ## 2. What was built
 
-- **`CentralBank.windowProbeForTest`**, a package-private `Consumer<Boolean>`, null outside a harness: told as a settle opens and as it
-  closes. A settle reads nothing for it, so a game plays the same (section 4).
+- **`CentralBank.windowProbeForTest`**, a package-private `WindowProbe`, null outside a harness: told as a settle opens and as it closes, and
+  of each advance as it is posted (`issueWindowAdvance`, the one place that makes one). Nothing is read for it, so a game plays the same (section 4).
 - **`LongPlaytest.WindowWatch`**: each settle as it is struck. What stood, the cap read beside the lender from the bank's own books (never
   from the lender's capacity, which is what is audited), what it left lent and owed, the reserves left, and any principal that moved with
   no line to show for it. `run()` attaches it before its first month, so `main` (the ensemble's AUTO2) and `runPlayer` (its other policies)
   are watched, as is every harness that plays by `run()`.
 - **`auditWindowSettle`**, called by `auditBankFunding` for each settle of the month. The window left inside the cap its settle read (CBK3's
   label, unchanged); a call not met and not owed, `the window's margin call was neither met nor owed`; `...deferred while reserves could
-  pay it`; `the window's principal moved with no advance and no repayment`. The month's end is judged against the cap of the month's last
-  settle, and, where anything was advanced since that settle or the window has grown on it, against the collateral as it stands too
-  (`lent()`, gross, so lent and repaid is still lent). An advance made before a settle, past the collateral it opens on, is a finding though
-  the settle takes it back. Three counters are printed at the end of a run: months closed over the repriced collateral, calls, and what they took and left.
+  pay it`; `the window's principal moved with no advance and no repayment`. The month's end is judged against the cap the
+  window was last struck under while it stands as that left it; grown past it by a cent, or written up by one, with no advance to show for it,
+  against the collateral as it stands too (`answersTo`).
+- **`auditWindowAdvance`**: each advance outside a settle is judged on the cap read as it was lent, with main's cent and no tolerance of size. The
+  settle that takes it back, or a repayment, is no cover for it; a fall after it is no breach of it. The model's lender makes none.
+- Three counters are printed at the end of a run: months closed over the repriced collateral, calls, and what they took and left.
 - A window nobody watched is judged as main judged it, against its collateral as it stands.
 
 ## 3. Calls
 
 - ★ **The probe is in `CentralBank`, not `Game`.** Both settles go through it, and BPM1 held `Game.java`.
 - ★ **The cap is read beside the lender.** `getWindowCapacity()` would judge the lender by its own answer (mutation M6: 3 reds).
-- ★ **A later advance answers to the collateral of its own moment (REV-WM1, item 1).** The settle's cap is no cover for what is lent after it:
-  settle cap 100, loan 50, a reprice to 40, a faulty advance of 5 stood inside the settle's 100 and was let by. The audit sees the advance
-  by its own line (`getAdvancedToBank()`) and by the window's growth (a deferred tranche counted as funded again), and judges the month's end
-  at the lower of the two caps. A lawful late advance under a cap that rose would be flagged, but no statement after 15176 lends.
+- ★ **An advance answers to the cap of its own moment (REV-WM1, first look item 1 and both items of the second).** The settle's cap is no cover
+  for what is lent after it: settle cap 100, loan 50, a reprice to 40, a faulty advance of 5 stood inside the settle's 100 and was let by. The
+  first mend read the lines at the next settle or the audit, so it flagged an advance lent lawfully before the fall and, its tolerance being
+  relative, let by $0.25k lent past a fallen cap on a window of $950bn. The watch is now told of each advance as it is made, reads the cap there and
+  then, and keeps each as made, so no difference of totals is taken and main's cent stands at any size.
 - ★ **The principal is followed to the audit and across the months.** A shortfall "met" by forgiving it would pass a check that looks only
   at the settle that follows. `drift()` reads the principal against the month's two lines. Within a `run()` the whole span is covered; each
   `run()` re-attaches, so between two calls nothing is read, and only a load or a reform can move the window there.
@@ -66,7 +69,7 @@ shown by undoing the one statement, so the fixture for a rate rise uses the row 
   a misbehaving lender raises them.
 - **Not loosened.** A window lent past its own settle's cap is still flagged, and one main's month-end reading would have let by (its cap rose
   after) is flagged now too (BankRulesCheck 3g, with `lentIntoAFall` for the headroom). What is no longer flagged is a window lent inside its cap whose collateral then fell, and
-  there the next settle must show the call met or owed (3h). The month-end check stays for a window that lent after its last settle.
+  there the next settle must show the call met or owed (3h). The month-end check stays for a window that grew after its last settle with no advance to show for it.
 - `evidence()` in BankRulesCheck (a hand-run probe of one autosave) and GoldStandardCheck:1200 (a city with no reprice in the month)
   still read the live cap. Left as they are.
 
@@ -111,12 +114,16 @@ following month's end), and no settle of the three runs raised a finding, so eac
   3g: half a cent past is inside and two cents past is flagged; a window lent past its settle's cap though the month's end covers it; lent after
   the settle; a real month whose last settle lends $100k past; and `lentIntoAFall`, on a settle that lends half its cap: the cap fallen under the
   loan and to just over it, with 5% of the cap lent after the fall; lent and repaid; lent before the settle that takes it back; the deferred
-  tranche counted as funded again. Each stands inside the settle's cap (red without the mend). 3h: lent straight back, put off with the reserves there, written off between
+  tranche counted as funded again. Each stands inside the settle's cap (red without the mend). Its controls are the same advance by the model's
+  own lender inside the cap of its moment: the cap falling before the settle that calls it, falling after the last settle (main's audit flags it), and risen past
+  its settle's. `lentAtScale`: a window of $950bn, whose tolerance is 0.95: 0.25 lent past a fallen cap, lent and repaid, counted as funded out of what
+  was owed, written up, written up and repaid, a finding each, and two controls that say nothing. **Run against f6e96ec3e's audit, 8 of these are red.** 3h: lent straight back, put off with the reserves there, written off between
   the months, written off after the last settle: a finding each, and each month's end is inside its cap, so main's audit let it by.
-- **Fourteen mutations**, all red as intended, run again on the mended head: main's audit 22 reds; the settles unjudged 8; SPARED removed 1; WRITTEN_OFF at the settle removed 1, at the
-  audit 1; the month-end check removed 15; lent since judged by the settle's cap alone 4; the advance's line unread 1, the window's growth 1;
-  lent before the settle that takes it back unflagged 1; the cap read from the lender 3; MISSED removed 1; LENT_PAST at the settle removed 3; the first settle
-  unjudged 7.
+- **Twenty-four mutations**, each run on the twice-mended head, all red: main's audit 25 reds; the settles unjudged 10, the first unjudged 7; SPARED
+  removed 1; WRITTEN_OFF at the settle removed 1, at the audit 1; MISSED removed 1; LENT_PAST at the settle removed 3; the month-end check removed 22,
+  said twice 2; the cap read from the lender at a settle 3, at an advance 7; the window as struck judged as repriced too 11; grown or written up
+  judged by the struck cap alone 4, the growth unread 2, read to the relative tolerance 1, the write-up unread 1, to the tolerance 1; an advance unflagged 7,
+  untold 6, flagged to the tolerance 2, judged on the cap of the settle before it 7, striking nothing 3, a settle's own judged apart 2.
 - `--fast` exit 0 on the merge. One at a time on the merge: BankRulesCheck, BankCheck, YoungBankCheck, SaveFileCheck, SaveSlotCheck, ReloadCheck,
   ReplayCheck, DeterminismCheck, GroundSkipCheck (exit 3, known red only), GovernmentPlayerCheck, CentralBankStatementCheck,
   CentralBankPaceCheck, GoldStandardCheck, CurrencyRegimeCheck, ForeignDebtCheck, BondPremiumCheck, EnsembleCheck and CreditCrunchCheck: green. LongPlaytest reached m2327 with
