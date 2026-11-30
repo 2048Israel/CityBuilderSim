@@ -6029,8 +6029,9 @@ public class BuildingManager {
      * its output his bill and its material, the material intermediate and his bill the import); the rest - the premium his
      * payers paid - is earned now out of the home contracts of the sites that claimed his book, by claim, and those
      * contracts owe it less after (BuildingsStacks.earnAhead()): earned sooner, never more. No claim on any site, and it
-     * is earned by the points the month built on each. A site's contracts are the ceiling: what none has left is not
-     * earned, and the bill stands. A month that earned more than his bill gives nothing back.
+     * is earned by the points the month built on each. A site's contracts are the ceiling, the material allowance still in
+     * them apart (FC3: it pays for the material still to be drawn): what none has left is not earned, and the bill stands. A
+     * month that earned more than his bill gives nothing back.
      */
 
     /** R1g's switch (on unless -Dr1g.hisprice=off; ForeignCrewsCheck section 9 plays a twin with it off): the sites earn the contractor's points at his price. */
@@ -6068,24 +6069,24 @@ public class BuildingManager {
         for (int k = 0; k < stacks.size(); k++) {
             BuildingsStacks s = stacks.get(k);
             // ...the sites with points owed, as liveClaims() reads them: a finished site's claim is stale, and a load reads none for it.
-            weight[k] = s.owedPoints() > 0 && s.getHomeContractValue() > 0 ? s.getAbroadClaim() : 0;
+            weight[k] = s.owedPoints() > 0 && s.getHomeSpare() > 0 ? s.getAbroadClaim() : 0;
             claims += weight[k];
         }
         if (!(claims > 0)) {
             for (int k = 0; k < stacks.size(); k++) {
                 BuildingsStacks s = stacks.get(k);
-                weight[k] = s.getHomeContractValue() > 0 ? Math.max(0, s.getLastApplied() - s.getLastAbroadApplied()) : 0;
+                weight[k] = s.getHomeSpare() > 0 ? Math.max(0, s.getLastApplied() - s.getLastAbroadApplied()) : 0;
             }
         }
         // ...by weight, and what a site's contracts could not take goes round the others still holding some.
         for (int round = 0; round < stacks.size() && premium > 1e-9; round++) {
             double total = 0;
-            for (int k = 0; k < stacks.size(); k++) if (weight[k] > 0 && stacks.get(k).getHomeContractValue() > 0) total += weight[k];
+            for (int k = 0; k < stacks.size(); k++) if (weight[k] > 0 && stacks.get(k).getHomeSpare() > 0) total += weight[k];
             if (!(total > 0)) break;
             double left = premium;
             for (int k = 0; k < stacks.size(); k++) {
                 BuildingsStacks s = stacks.get(k);
-                if (!(weight[k] > 0) || !(s.getHomeContractValue() > 0)) continue;
+                if (!(weight[k] > 0) || !(s.getHomeSpare() > 0)) continue;
                 int before = s.getDues().size();
                 double taken = s.earnAhead(left * weight[k] / total);
                 if (!(taken > 0)) continue;
@@ -6371,6 +6372,32 @@ public class BuildingManager {
     }
 
     /**
+     * ...and with these sites of the city's ordered (null for none): the order
+     * citySiteKeys() gives once they are placed, so a quote and the plan that
+     * follows it read one (SW2) - a building standing at its stack's place, one
+     * the city has none of after every stack, a demolition last.
+     */
+    java.util.List<String> citySiteKeysWith(String... ordered) {
+        java.util.List<String> more = new java.util.ArrayList<>();
+        for (String k : ordered) if (k != null && !more.contains(k)) more.add(k);
+        if (more.isEmpty()) return citySiteKeys();
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (BuildingsStacks s : stacks) {
+            String k = ConstructionControl.keyOf(s.getBuilding());
+            boolean ours = more.remove(k) && s.getUnderConstruction() <= 0;
+            if (ours || s.isCitysOwn()) out.add(k);
+        }
+        for (String k : more) if (ConstructionControl.templateIdOf(k) >= 0) out.add(k);
+        more.removeIf(k -> ConstructionControl.templateIdOf(k) >= 0);
+        for (ConstructionControl.Demolition site : control.demolitions()) {
+            more.remove(site.key());
+            out.add(site.key());
+        }
+        out.addAll(more);
+        return out;
+    }
+
+    /**
      * ...in the order the city's crews serve them: the player's, or the
      * stacks' order with none set - and while the dead wait, the city's
      * death care at its top (0.7.129, DEATH CARE FIRST WHILE THE DEAD WAIT);
@@ -6560,9 +6587,13 @@ public class BuildingManager {
        settled it), the city's own water works on site are served first out of
        the city's share of the crews, after any death care and any depots
        served first: works by works in the stacks' order, the buildings that
-       would cover what is still short at what one more of them would add
-       today (WaterNow.adds(), the advice's unit), and the points until the
-       last of those opens (waterFirst()). What a works owes past those points
+       would cover what is still short at what one more of them would treat
+       (WaterSettled.treats(), the advice's unit before the fresh water's
+       limit), the fresh works no more between them than the fresh water left
+       under it, and the points until the last of those opens (waterFirst()).
+       The shortage, the fresh water left and what one more treats are the last
+       month's, struck once its services settle and saved (WaterSettled): no
+       purchase, load or preview moves them. What a works owes past those points
        shares the rest of the city's month with its other sites by the crews'
        rule (applyCityFirst()). Every other owner's site keeps the rule's
        share to the bit. A works that would add nothing - nobody to staff it,
@@ -6614,31 +6645,23 @@ public class BuildingManager {
     /** The page's words for the rule, which Plan.line() gives its sentence under. */
     public static final String WATER_FIRST = "Water works first while water is short";
 
-    /** What the rule reads of the city's water, as Game hands it: how much is short, the share served, and what one more works would add. */
-    public interface WaterNow {
-        /** Units a month asked and not served, as last month settled them; 0 when all of it is. */
-        double shortUnits();
-        /** The share of the water asked that is served, unclamped. */
-        double served();
-        /** What one more building of a works' template would add now, in the same units (BuildAdvice.unit()); 0 when it would add nothing. */
-        double adds(BuildingsTemplate t);
+    /** The city's water as its last month settled it, as Game hands it; null - a harness's bare manager - reads none short. */
+    private java.util.function.Supplier<WaterSettled> water;
+
+    /** Told by Game: where the city's settled water is read from (SW2). */
+    public void setWater(java.util.function.Supplier<WaterSettled> water) { this.water = water; }
+
+    /** The city's water as its last month settled it; none short without the hook. */
+    private WaterSettled waterNow() {
+        WaterSettled w = water == null ? null : water.get();
+        return w == null ? WaterSettled.NONE : w;
     }
-
-    /** The city's water as Game hands it; null - a harness's bare manager - reads none short. */
-    private WaterNow water;
-
-    /** Told by Game: where the water short today is read from (SW2). */
-    public void setWater(WaterNow water) { this.water = water; }
 
     /** The units of water a month asked and not served, as last month settled them; 0 without the hook. */
-    public double waterShortNow() {
-        if (water == null) return 0;
-        double u = water.shortUnits();
-        return u > 0 && Double.isFinite(u) ? u : 0;
-    }
+    public double waterShortNow() { return waterNow().shortUnits; }
 
-    /** The share of the water asked that is served; 1 without the hook. */
-    private double waterServedNow() { return water == null ? 1 : water.served(); }
+    /** The share of the water asked that was served then; 1 without the hook. */
+    private double waterServedNow() { return waterNow().served; }
 
     /** Whether the rule may run: water is short, and the player has set no order of the city's sites. */
     private boolean waterRuleOn() { return !control.isPrioritySet() && waterShortNow() > 0; }
@@ -6661,30 +6684,65 @@ public class BuildingManager {
     /**
      * ...of these city sites, as `by` has them ({crew's weight, points owed},
      * a quoted site's in place of what is on site): works by works, the
-     * buildings that would cover what is still short at what one adds now,
-     * and the points until the last of those opens.
+     * buildings that would cover what is still short at what one would treat,
+     * the fresh works no more between them than the fresh water left, and the
+     * points until the last of those opens.
      */
     private java.util.Map<String, Double> waterFirst(java.util.List<String> city, java.util.Map<String, double[]> by) {
         java.util.Map<String, Double> out = new java.util.LinkedHashMap<>();
         if (!waterRuleOn()) return out;
-        double left = waterShortNow();
+        WaterSettled now = waterNow();
+        java.util.List<String> keys = new java.util.ArrayList<>();
+        java.util.List<BuildingsTemplate> works = new java.util.ArrayList<>();
         for (String key : city) {
-            if (!(left > 0)) break;
             int id = ConstructionControl.templateIdOf(key);
             BuildingsTemplate t = id < 0 ? null : getTemplate(id);
             double[] site = by.get(key);
             if (!treatsWater(t) || site == null || !(site[1] > 0) || control.cancelling().contains(key)) continue;
-            double adds = water.adds(t);
-            if (!(adds > 0)) continue;
+            keys.add(key);
+            works.add(t);
+        }
+        long[] on = new long[works.size()];
+        double[] each = new double[on.length];
+        boolean[] sea = new boolean[on.length];
+        for (int k = 0; k < on.length; k++) {
+            BuildingsTemplate t = works.get(k);
             // ...the buildings on it, read back off its crew's weight (weightOf()), as firstWait() reads a depot's.
-            long on = Math.round(site[0] / Math.pow(t.getConstructionPoints(), CREW_SCALE_EXPONENT));
-            long n = (long) Math.min(on, Math.ceil(left / adds));
+            on[k] = Math.round(by.get(keys.get(k))[0] / Math.pow(t.getConstructionPoints(), CREW_SCALE_EXPONENT));
+            each[k] = now.treats(t);
+            sea[k] = t.isSeaWater();
+        }
+        long[] cover = worksToCover(now.shortUnits, now.freshLeft, on, each, sea);
+        for (int k = 0; k < on.length; k++) {
+            long n = cover[k];
+            if (n <= 0) continue;
+            BuildingsTemplate t = works.get(k);
             BuildingsStacks s = getStack(t);
             long standing = s == null ? 0 : Math.max(0, s.getUnderConstruction());
             double points = standing > 0 ? Math.max(0, s.pointsOfFirst(Math.min(n, standing)) - s.getConstructionProgress()) : 0;
             if (n > standing) points += (n - standing) * (double) t.getConstructionPoints();
-            out.put(key, Math.min(points, site[1]));
-            left -= n * adds;
+            out.put(keys.get(k), Math.min(points, by.get(keys.get(k))[1]));
+        }
+        return out;
+    }
+
+    /**
+     * How many of each works on site would cover what is short, works by
+     * works in this order: `on` of each, one of which treats `each` a month,
+     * the `sea` ones without limit and the others, whatever their kind, no
+     * more between them than the fresh water left. 0 of a works that would
+     * add nothing, and of any once what is short is covered.
+     */
+    static long[] worksToCover(double shortUnits, double freshLeft, long[] on, double[] each, boolean[] sea) {
+        long[] out = new long[on.length];
+        double left = shortUnits, fresh = freshLeft;
+        for (int k = 0; k < on.length && left > 0; k++) {
+            double room = sea[k] ? Double.POSITIVE_INFINITY : fresh;
+            if (!(each[k] > 0) || !(room > 0)) continue;
+            out[k] = (long) Math.min(on[k], Math.ceil(Math.min(left, room) / each[k]));
+            double adds = Math.min(out[k] * each[k], room);
+            left -= adds;
+            if (!sea[k]) fresh -= adds;
         }
         return out;
     }
@@ -7166,7 +7224,7 @@ public class BuildingManager {
         double homeOwed = Math.max(0, owedAll - abroadOwedOf(t)); // ...FC2's pooled claim stays on his book
         double points = share * homeOwed;
         if (!(points > 0) || !Double.isFinite(points) || !(owedAll > 0)) return null;
-        double materials = stack.getMaterialsOwed() * points / owedAll;
+        double materials = stack.handedUnits(payer, points);    // ...the payer's own: the units the points take with them (FC3)
         // ...the buildings its points finish sooner: the site's by the points owed, so FC2's pooled claim, which stays on his book, is not counted.
         double buildings = stack.getUnderConstruction() * points / owedAll;
         double pace = BuildersShort.sitePace(points, thresholdMonths(), largestDepotPoints(), monthCap(t, stack.pointsOnSite()));
@@ -7184,10 +7242,11 @@ public class BuildingManager {
     }
 
     /**
-     * The books' half of a handover (FC2b): the payer's home contract on the site moves to the foreign crews' part
-     * (BuildingsStacks.handAbroad()), what it paid over is booked to it (bookAbroad()), and the site's record is made and
-     * kept (ConstructionControl.addAbroad()), owing the points and the units the terms give, at the pace and price they
-     * struck; returned. The payer's payment and the builders' bill are Game's. Null for a site that is not there. Every
+     * The books' half of a handover (FC2b): the part of the payer's home contract the points handed are of its own points of
+     * the site moves to the foreign crews' part (BuildingsStacks.handAbroad(); FC3: the rest stays at home, with FC2's pooled
+     * claim), what it paid over is booked to it (bookAbroad()), and the site's record is made and
+     * kept (ConstructionControl.addAbroad()), owing the points the terms give and the units its contract moved, at the pace and
+     * price they struck; returned. The payer's payment and the builders' bill are Game's. Null for a site that is not there. Every
      * figure it keeps is finite (REV-FC2b-1): the record is saved, and the save's Gson refuses an infinity.
      */
     public ConstructionControl.Abroad handSiteAbroad(AbroadTerms a, int month, double paid, double interestSaved,
@@ -7195,7 +7254,7 @@ public class BuildingManager {
         if (a == null) return null;
         BuildingsStacks stack = stackOfKey(a.key());
         if (stack == null) return null;
-        stack.handAbroad(a.payer());
+        double units = stack.handAbroad(a.payer(), a.points());
         stack.bookAbroad(a.payer(), paid);
         ConstructionControl.Abroad r = new ConstructionControl.Abroad();
         r.key = a.key();
@@ -7205,7 +7264,7 @@ public class BuildingManager {
         r.month = month;
         r.points = finiteOr0(a.points());
         r.owed = r.points;
-        r.materials = finiteOr0(a.materials());
+        r.materials = finiteOr0(units);     // ...what its contract moved (REV-FC3): the draws and the payer's dues are one figure
         r.pace = finiteOr0(a.pace());
         r.pricePerPoint = finiteOr0(a.pricePerPoint());
         r.paid = finiteOr0(paid);
@@ -7907,10 +7966,8 @@ public class BuildingManager {
         if (me == null || !(me[1] > 0)) return 0;
         double total = 0;
         for (double[] v : by.values()) total += v[0];
-        java.util.List<String> city = citySiteKeys();
-        if (isNew && !city.contains(key)) city.add(key);
-        if (additional != null && quantity > 0 && !city.contains(ConstructionControl.keyOf(additional)))
-            city.add(ConstructionControl.keyOf(additional));
+        java.util.List<String> city = citySiteKeysWith(isNew ? key : null,
+                additional != null && quantity > 0 ? ConstructionControl.keyOf(additional) : null);
         // While the dead wait, the city's death care heads its order (0.7.129); and while water is short its works come next (SW2).
         java.util.List<String> dead = deathCareAmong(city);
         java.util.Map<String, Double> water = waterFirst(city, by);
@@ -8027,10 +8084,8 @@ public class BuildingManager {
         }
         double[] me = by.get(key);
         if (me == null || !(me[1] > 0)) return 0;
-        java.util.List<String> city = citySiteKeys();
-        if (isNew && cityOrder && !city.contains(key)) city.add(key);
-        if (additional != null && quantity > 0 && !city.contains(ConstructionControl.keyOf(additional)))
-            city.add(ConstructionControl.keyOf(additional));
+        java.util.List<String> city = citySiteKeysWith(isNew && cityOrder ? key : null,
+                additional != null && quantity > 0 ? ConstructionControl.keyOf(additional) : null);
         group.addAll(deathCareAmong(city));
         java.util.List<String> others = new java.util.ArrayList<>(city);
         others.removeAll(group);

@@ -1,4 +1,4 @@
-# WaterStaffCheck.java - 462 lines · 26 methods · 12 constants · harnesses
+# WaterStaffCheck.java - 463 lines · 26 methods · 12 constants · harnesses
 
 `ham/citybuildersim/WaterStaffCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -61,7 +61,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 39 | 424 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
+| 39 | 425 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
 | 43 | 4 | `static void check(String words, boolean condition)` |  |
 | 48 | 3 | `static boolean near(double a, double b)` |  |
 | 79 | 19 | `static Game town(Path root, String name)` | WorksFinanceCheck's town on its founding wells alone: no treatment plant, MILLS Pulp Mills, its streets ahead of their load, DEPOTS depots; its builder on, its treasury full and no debt to be had. |
@@ -77,15 +77,15 @@
 | 144 | 3 | `static AutoBuilder.Step step(Game g)` |  |
 | 148 | 8 | `static void stands(Game g)` |  |
 | 158 | 15 | `static void labour(Game g, double share)` | The city's people made short: no college or university graduate, and for the posts below them `share` of the people those posts want. |
-| 175 | 6 | `static void strike(Game g)` | The utilities as the month strikes them: the posts standing, the fill the city's have now, and what is made at it. |
-| 183 | 10 | `static double postsFill(Game g)` | The share of a new plant's posts the city's people fill. |
-| 194 | 47 | `static void theFinding(Path root)` |  |
-| 242 | 28 | `static void theFigure(Path root)` |  |
-| 271 | 34 | `static void shortOfLabour(Path root)` |  |
-| 306 | 27 | `static void withoutLabour(Path root)` |  |
-| 334 | 21 | `static void cannotPay(Path root)` |  |
-| 356 | 30 | `static void notLabour(Path root)` |  |
-| 387 | 18 | `static void gridOnce()` |  |
-| 407 | 40 | `static void mixedSite(Path root)` | EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. |
-| 448 | 14 | `public static void main(String[] args) throws Exception` |  |
+| 175 | 7 | `static void strike(Game g)` | The utilities as the month strikes them: the posts standing, the fill the city's have now, what is made at it, and the water it settles. |
+| 184 | 10 | `static double postsFill(Game g)` | The share of a new plant's posts the city's people fill. |
+| 195 | 47 | `static void theFinding(Path root)` |  |
+| 243 | 28 | `static void theFigure(Path root)` |  |
+| 272 | 34 | `static void shortOfLabour(Path root)` |  |
+| 307 | 27 | `static void withoutLabour(Path root)` |  |
+| 335 | 21 | `static void cannotPay(Path root)` |  |
+| 357 | 30 | `static void notLabour(Path root)` |  |
+| 388 | 18 | `static void gridOnce()` |  |
+| 408 | 40 | `static void mixedSite(Path root)` | EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. |
+| 449 | 14 | `public static void main(String[] args) throws Exception` |  |
 

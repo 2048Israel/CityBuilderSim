@@ -29,7 +29,8 @@ import java.util.Map;
  *      care; what they owe past those, and the city's other sites, share the
  *      rest by the crews' rule; every other owner's slot to the bit, the
  *      city's total the rule's; with no works served first, the death
- *      care's split to the bit.
+ *      care's split to the bit. And how many of each works cover what is
+ *      short: the fresh ones, of whatever kinds, share the fresh water left.
  *   2. THE SHORT TOWN, CAUSED: served under half the water it asks, a Water
  *      Treatment Plant of the city's on site among its universities,
  *      schools and roads, and the landlords' Houses beside them.
@@ -38,24 +39,34 @@ import java.util.Map;
  *      crew-rule share, to the bit; with it, what it owes or the city's
  *      pool; the landlords' site the same to the bit in both; the order,
  *      the plan's line and the one wait say so.
+ *      An order's quote is the wait it then has, and so is every wait
+ *      after it, in the stacks' order it is then placed in: a fresh works
+ *      and a desalination plant, the one quoted standing before the other
+ *      or new after it, with a depot first or without, and the death care
+ *      the same.
  *   4. THE WAIT ENDS: with the rule the works opens within the months its
  *      points take at the city's share of the month, the town then served
- *      all it asks and the rule off; the twin waits half as long again at
- *      the least, short all the while; the city's other sites are behind
- *      the twin's by no more than the works' points.
+ *      all it asks and the rule off; the twin opens too, half as long again
+ *      after at the least and within the months its points take at the
+ *      first month's crew-rule share, short all the while; the city's other
+ *      sites are behind the twin's by no more than the works' points.
  *   5. THE PLAYER'S ORDER IS HIS: an order, the works anywhere in it, is
  *      followed to the bit and no works goes first; so is one an arrow sets;
  *      back at the crews' rule the works go first again. A site being
  *      cancelled does not go first, and one kept does.
  *   6. ONLY WHAT THE SHORTAGE NEEDS: of several works on site, the
  *      buildings that would cover what is short and no more; none when one
- *      more would add nothing.
+ *      more would add nothing; and the fresh works no more between them than
+ *      the fresh water left, the desalination plant the rest.
  *   7. ONE PRIORITY WITH THE OTHER TWO: the death care first and the works
  *      after it while the dead wait; the builders' own depots off the top
  *      of the month and the works first of the city's share of the rest.
  *   8. WHERE WATER IS NOT SHORT nothing moves: no works first, the order the
  *      stacks', the plan the rule's to the bit and no plan applied.
- *   9. A SAVED TOWN loads to the same works first and the same plan.
+ *   9. A SAVED TOWN loads to the same water and the same works first, to the
+ *      bit, with a lake bought between its month and its save; only its next
+ *      month settles the lake. A save from before SW2 starts at what its
+ *      rebuilt services say.
  *  10. MONEY IS CONSERVED: the money audit every month played here.
  *
  * Every fixture causes its condition. How often the rule acts in a real run
@@ -105,7 +116,7 @@ public class WaterFirstCheck {
         return true;
     }
 
-    static final String PLANT = WaterStaffCheck.PLANT, UNIVERSITY = "University", SCHOOL = "Middle School", ROAD = "Paved Road", HOUSE = "House";
+    static final String PLANT = WaterStaffCheck.PLANT, UNIVERSITY = "University", SCHOOL = "Middle School", ROAD = "Paved Road", HOUSE = "House", DESAL = WaterStaffCheck.DESALINATION;
 
     /** The city's other sites beside the works: between them most of its crews by the rule, as in SW1's seeds. */
     static final String[][] OTHERS = { { UNIVERSITY, "2" }, { SCHOOL, "12" }, { ROAD, "6" } };
@@ -142,6 +153,7 @@ public class WaterFirstCheck {
         shortTown(without, with);
         beforeAndWith(without, with);
         theQuote(root);
+        oneOrder(root);
         waitEnds(without, with);
         playersOrder(root);
         onlyTheShortage(root);
@@ -199,6 +211,22 @@ public class WaterFirstCheck {
                 assertTrue("with no works served first the death care's split, to the bit" + at, same(none, before));
             }
         }
+        // Two kinds of fresh works and a desalination plant, in that order, then the sea first: { short, fresh water left, how many of each }.
+        long[] on = { 2, 2, 3 }, onSeaFirst = { 1, 2 };
+        double[] each = { 60_000, 20_000, 60_000 }, eachSeaFirst = { 60_000, 60_000 };
+        boolean[] sea = { false, false, true }, seaFirst = { true, false };
+        long[][] due = {
+            { 20_000, 10_000, 1, 0, 1 }, { 20_000, 30_000, 1, 0, 0 }, { 100_000, 70_000, 2, 0, 1 }, { 150_000, 130_000, 2, 1, 1 },
+            { 150_000, 145_000, 2, 2, 1 }, { 400_000, 1_000_000, 2, 2, 3 }, { 100_000, 0, 0, 0, 2 }, { 1, 1_000_000, 1, 0, 0 }, { 0, 1_000_000, 0, 0, 0 } };
+        for (long[] d : due) {
+            long[] n = BuildingManager.worksToCover(d[0], d[1], on, each, sea);
+            assertTrue(String.format("short %,d with %,d of fresh water left: %d and %d of the two fresh kinds, %d on the sea", d[0], d[1], d[2], d[3], d[4]),
+                    n[0] == d[2] && n[1] == d[3] && n[2] == d[4]);
+        }
+        assertTrue("the sea's first in the order takes none of the fresh water: 100,000 short, 30,000 left, one of each",
+                java.util.Arrays.equals(BuildingManager.worksToCover(100_000, 30_000, onSeaFirst, eachSeaFirst, seaFirst), new long[] { 1, 1 }));
+        assertTrue("a kind that would treat none is passed over, and takes none of it",
+                java.util.Arrays.equals(BuildingManager.worksToCover(100_000, 30_000, new long[] { 4, 1 }, new double[] { 0, 60_000 }, new boolean[2]), new long[] { 0, 1 }));
     }
 
     /* ============================ 2. THE SHORT TOWN, CAUSED ============================ */
@@ -314,7 +342,7 @@ public class WaterFirstCheck {
         Game g = town(root, "quote", 0);
         BuildingManager bm = g.getBuildingManager();
         assertTrue("fixture: short of water with no works on site", bm.waterShortNow() > 0 && !bm.siteKeysOnSite().contains(key(g, PLANT)) && bm.waterFirst().isEmpty());
-        BuildingManager.WaterNow hook = hookOf(g);
+        java.util.function.Supplier<WaterSettled> hook = g::getWaterSettled;
         double quote = g.quoteCityMonths(template(g, PLANT), 1);
         double behind = bm.siteUnitMonthsAfter(template(g, UNIVERSITY), 1, crews(g), template(g, PLANT), 1, template(g, PLANT).getConstructionPoints());
         bm.setWater(null);
@@ -327,6 +355,54 @@ public class WaterFirstCheck {
         close("...as the first University's, were a works ordered, is the one it then has", bm.siteUnitMonths(template(g, UNIVERSITY), 1, crews(g)), behind, 1e-9);
     }
 
+    /**
+     * The order a quote is timed in is the one the order is then placed in (REV-SW2, P1-2): `quoted`, of which one stands and
+     * none is on site, or (`stands` false) none of either, beside `other` on site. `depot` as well: the builders' own goes first.
+     */
+    static void placed(Path root, String name, String quoted, boolean stands, String other, boolean depot) {
+        Game g = town(root, name, 0);
+        order(g, () -> {
+            if (stands) g.buildStack(template(g, quoted), 1, true);
+            g.buildStack(template(g, other), 1, false);
+            if (depot) {
+                g.buildStack(template(g, "Penitentiary"), 6, false);
+                g.getEconomyManager().setSectorCash(Sectors.CONSTRUCTION, g.getEconomyManager().getSectorCash(Sectors.CONSTRUCTION) + 1e6);
+                g.buildFor(g.getSectorInvestor(Sectors.CONSTRUCTION), template(g, "Construction Depot"), 1);
+            }
+        });
+        BuildingManager bm = g.getBuildingManager();
+        String q = key(g, quoted), o = key(g, other);
+        if (depot) bm.setBuildersCouldStaff((t, n) -> true);
+        boolean water = BuildingManager.treatsWater(template(g, quoted));
+        // Short of a third of what one of either kind treats, with fresh water for it; or the dead waiting on death care of two kinds.
+        double[] units = { 20_000 }, fresh = { 100_000 }, each = { 60_000 };
+        bm.setWater(water ? fixed(g, units, fresh, each) : null);
+        if (!water) bm.setUnburied(() -> 100);
+        String at = " (" + quoted + (stands ? " standing before " : " new after ") + other + (depot ? ", a depot first)" : ")");
+        assertTrue("fixture: the one on site alone is served first" + at, !bm.citySiteKeys().contains(q) && (depot ? bm.firstGroup().size() == 1 : bm.firstGroup().isEmpty())
+                && (water ? bm.waterFirst().keySet() : new java.util.HashSet<>(bm.deathCareFirst())).equals(java.util.Set.of(o)));
+        double points = template(g, quoted).getConstructionPoints(), output = crews(g);
+        double quote = g.quoteCityMonths(template(g, quoted), 1);
+        double behind = bm.siteUnitMonthsAfter(template(g, other), 1, output, template(g, quoted), 1, points);
+        double university = bm.siteUnitMonthsAfter(template(g, UNIVERSITY), 1, output, template(g, quoted), 1, points);
+        order(g, () -> g.buildStack(template(g, quoted), 1, false));
+        List<String> first = water ? new ArrayList<>(bm.waterFirst().keySet()) : bm.deathCareFirst();
+        assertTrue("placed, the one whose stack stands first is first" + at, water ? first.equals(List.of(stands ? q : o)) : first.equals(stands ? List.of(q, o) : List.of(o, q)));
+        close("...its wait is the quote" + at, g.siteMonths(q), quote, 1e-9);
+        close("...the other's the one it was said to have" + at, bm.siteUnitMonths(template(g, other), 1, output), behind, 1e-9);
+        close("...and the University's" + at, bm.siteUnitMonths(template(g, UNIVERSITY), 1, output), university, 1e-9);
+    }
+
+    static void oneOrder(Path root) {
+        String cem = DeathCareFirstCheck.CEMETERY, crem = "Crematorium";
+        placed(root, "order-fresh", PLANT, true, DESAL, false);
+        placed(root, "order-fresh-new", PLANT, false, DESAL, false);
+        placed(root, "order-sea", DESAL, true, PLANT, false);
+        placed(root, "order-fresh-depot", PLANT, true, DESAL, true);
+        placed(root, "order-sea-new-depot", DESAL, false, PLANT, true);
+        placed(root, "order-dead", cem, true, crem, false);
+    }
+
     /* ============================ 4. THE WAIT ENDS ============================ */
 
     static void waitEnds(Game without, Game with) {
@@ -337,7 +413,7 @@ public class WaterFirstCheck {
         double owed = first.owedOf(plant);
         int opened = 0, twinOpened = 0, acted = 0, shortMonths = 0, twinShort = 0;
         for (String[] o : OTHERS) OTHER_KEYS.add(key(with, o[0]));
-        double given = 0, otherWith = 0, otherWithout = 0, least = 1;
+        double given = 0, twinGiven = 0, otherWith = 0, otherWithout = 0, least = 1;
         boolean onEachMonth = true;
         for (int m = 1; m <= MONTHS && twinOpened == 0; m++) {
             if (opened == 0) onEachMonth &= !b.waterFirst().isEmpty();
@@ -350,6 +426,7 @@ public class WaterFirstCheck {
                 bits("the first month built the landlords' Houses as the town without it did",
                         b.stackOfKey(houses).getLastApplied(), a.stackOfKey(houses).getLastApplied());
                 given = b.stackOfKey(plant).getLastApplied();
+                twinGiven = a.stackOfKey(plant).getLastApplied();
                 BuildingManager.Plan applied = b.getLastPlan();
                 double all = 0;
                 if (applied != null) for (String k : applied.keys) if (k.equals(plant) || OTHER_KEYS.contains(k)) all += applied.ruleOf(k);
@@ -373,8 +450,12 @@ public class WaterFirstCheck {
         assertTrue("with the rule the works opens", opened > 0);
         assertTrue("...within the months its points take at the first month's pace, and one more (" + bound + ")", opened > 0 && opened <= bound);
         assertTrue("...the rule on each of them", onEachMonth && acted == opened);
-        assertTrue("without it the works opens half as long again after, or later", twinOpened == 0 || twinOpened * 2 >= opened * 3);
-        assertTrue("...short all the while", twinShort == (twinOpened == 0 ? MONTHS : twinOpened));
+        // The twin's works has its crew's share of the month, which grows as the sites beside it finish: no longer than at the first month's.
+        int twinBound = twinGiven > 0 ? (int) Math.ceil(owed / twinGiven) + 1 : 0;
+        assertTrue("without it the works opens too, half as long again after, or later", twinOpened > 0 && twinOpened * 2 >= opened * 3);
+        assertTrue("...within the months its points take at the first month's crew-rule share, and one more (" + twinBound + ", under the " + MONTHS + " played)",
+                twinOpened > 0 && twinOpened <= twinBound && twinBound < MONTHS);
+        assertTrue("...short all the while", twinOpened > 0 && twinShort == twinOpened);
         assertTrue("with it the town is short no month after the one it opened in", shortMonths == opened);
         assertTrue("the city's other sites are behind the twin's by no more than the works' points", otherWith < otherWithout && otherWithout - otherWith <= owed);
         assertTrue("with water served no works goes first", served(with) >= 1 && b.waterFirst().isEmpty());
@@ -418,7 +499,7 @@ public class WaterFirstCheck {
             assertTrue(String.format("...the crews top down in it (%,.0f points), the works last", output), his);
             assertTrue("...and the page says nothing of the works", p.line() == null);
         }
-        BuildingManager.WaterNow hook = hookOf(g);
+        java.util.function.Supplier<WaterSettled> hook = g::getWaterSettled;
         double waits = g.siteMonths(plant);
         bm.setWater(null);
         bits("the works' wait in his order is the one without the rule, to the bit", waits, g.siteMonths(plant));
@@ -440,16 +521,6 @@ public class WaterFirstCheck {
         assertTrue("...so the plan is the rule's to the bit", same(bm.plan(crews(g)).share, bm.siteShares(crews(g))));
         g.cancelSite(plant, false);
         assertTrue("...and one he keeps does", bm.waterFirst().containsKey(plant));
-    }
-
-    /** The reading Game hands its building manager, made here of the same figures: the harness has no way to take it back off one. */
-    static BuildingManager.WaterNow hookOf(Game g) {
-        UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
-        return new BuildingManager.WaterNow() {
-            @Override public double shortUnits() { return Math.max(0, u.getWaterConsumption() - u.getWaterProduction()); }
-            @Override public double served() { return u.getWaterServed(); }
-            @Override public double adds(BuildingsTemplate t) { return BuildAdvice.unit(g, WaterStaffCheck.WATER, t); }
-        };
     }
 
     /* ============================ 6. ONLY WHAT THE SHORTAGE NEEDS ============================ */
@@ -479,11 +550,16 @@ public class WaterFirstCheck {
         double[] fill = BuildingManager.waterFill(restOfPool, w.stream().mapToDouble(x -> x).toArray(), o.stream().mapToDouble(x -> x).toArray());
         close("...of which the other two take their crews' share of the rest", p.shareOf(plant), one + fill[(int) rest], 1e-9);
         // Short by one and a half of what one adds: two of the three.
-        double[] units = { 1.5 * adds }, more = { adds };
-        bm.setWater(fixed(units, more));
+        double[] units = { 1.5 * adds }, fresh = { 100 * adds }, more = { adds };
+        bm.setWater(fixed(g, units, fresh, more));
         close("short by one and a half of what one adds, two go first", bm.waterFirst().getOrDefault(plant, 0.0), 2 * one, 1e-12);
         units[0] = 10 * adds;
         close("short by ten of it, the three on site", bm.waterFirst().getOrDefault(plant, 0.0), 3 * one, 1e-12);
+        fresh[0] = 1.5 * adds;
+        close("...with fresh water for one and a half of them, two", bm.waterFirst().getOrDefault(plant, 0.0), 2 * one, 1e-12);
+        fresh[0] = 0;
+        assertTrue("...and with none, none", bm.waterFirst().isEmpty());
+        fresh[0] = 100 * adds;
         more[0] = 0;
         assertTrue("a works that would add nothing does not go first (nobody to staff it, no fresh water left it)", bm.waterFirst().isEmpty());
         assertTrue("...so the plan is the rule's to the bit", same(bm.plan(crews(g)).share, bm.siteShares(crews(g))));
@@ -491,15 +567,63 @@ public class WaterFirstCheck {
         Game h = town(root, "spent", 1);
         assertTrue("fixture: the works goes first while there is fresh water for it", h.getBuildingManager().waterFirst().containsKey(plant));
         h.getServicesManager().getUtilitiesHandler().setFreshCap(0);
+        assertTrue("the land's fresh water spent between two months moves nothing", h.getBuildingManager().waterFirst().containsKey(plant));
+        h.settleWater();
         assertTrue("with the land's fresh water spent one more plant adds nothing", !(BuildAdvice.unit(h, WaterStaffCheck.WATER, template(h, PLANT)) > 0));
-        assertTrue("...and does not go first, short as the town is", h.getBuildingManager().waterShortNow() > 0 && h.getBuildingManager().waterFirst().isEmpty());
+        assertTrue("...and, the month settled, does not go first, short as the town is", h.getBuildingManager().waterShortNow() > 0 && h.getBuildingManager().waterFirst().isEmpty());
+        oneLimit(root);
     }
 
-    static BuildingManager.WaterNow fixed(double[] units, double[] adds) {
-        return new BuildingManager.WaterNow() {
-            @Override public double shortUnits() { return units[0]; }
-            @Override public double served() { return .4; }
-            @Override public double adds(BuildingsTemplate t) { return adds[0]; }
+    /** The fresh works on site share one limit: what one takes of it the next does not add (REV-SW2, P1-3). */
+    static void oneLimit(Path root) {
+        Game g = town(root, "limit", 2);
+        order(g, () -> g.buildStack(template(g, DESAL), 1, false));
+        BuildingManager bm = g.getBuildingManager();
+        UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
+        String plant = key(g, PLANT), desal = key(g, DESAL);
+        double one = template(g, PLANT).getConstructionPoints(), sea = template(g, DESAL).getConstructionPoints(), units = bm.waterShortNow();
+        u.setFreshCap(u.getFreshNameplate() * u.getAverageUtilityFill() + units / 2);
+        g.settleWater();
+        WaterSettled now = g.getWaterSettled();
+        out.printf("  short %,.0f units, %,.0f of fresh water left; one fresh plant would treat %,.0f, one on the sea %,.0f%n",
+                now.shortUnits, now.freshLeft, now.treats(template(g, PLANT)), now.treats(template(g, DESAL)));
+        assertTrue("fixture: two fresh plants on site and a desalination plant after them; the fresh water left is half of what is short, under what one treats",
+                bm.underConstructionByName(PLANT) == 2 && bm.underConstructionByName(DESAL) == 1 && bm.citySiteKeys().indexOf(plant) < bm.citySiteKeys().indexOf(desal)
+                        && Math.abs(now.freshLeft - units / 2) <= 1e-9 * units && now.treats(template(g, PLANT)) > now.freshLeft && now.treats(template(g, DESAL)) >= units / 2);
+        Map<String, Double> due = Map.of(plant, one, desal, sea);
+        assertTrue("one fresh plant goes first, which treats all the fresh water left, and the desalination plant for the rest", bm.waterFirst().equals(due));
+        double output = one;
+        while (pool(bm, bm.plan(output)) < 1.1 * (one + sea)) output += one / 8;
+        BuildingManager.Plan p = bm.plan(output);
+        double pool = pool(bm, p);
+        out.printf("  the month's %,.0f points, the city's pool %,.0f: the fresh plants %,.0f, the desalination plant %,.0f%n", output, pool, p.shareOf(plant), p.shareOf(desal));
+        assertTrue("fixture: a month that builds one of each, and not the desalination plant as well were both fresh plants first", pool > one + sea && pool < 2 * one + sea);
+        List<Double> w = new ArrayList<>(), o = new ArrayList<>();
+        int at = 0;
+        for (String k : bm.citySiteKeys()) {
+            BuildingsStacks s = bm.stackOfKey(k);
+            w.add(BuildingManager.weightOf(s.getBuilding(), s.getUnderConstruction()));
+            o.add(p.owedOf(k) - due.getOrDefault(k, 0.0));
+            if (k.equals(plant)) at = w.size() - 1;
+        }
+        double[] fill = BuildingManager.waterFill(pool - one - sea, w.stream().mapToDouble(x -> x).toArray(), o.stream().mapToDouble(x -> x).toArray());
+        close("the month gives the desalination plant all it owes", p.shareOf(desal), p.owedOf(desal), 1e-12);
+        close("...and the fresh plants one's points first, the second's by the crews' rule of the rest", p.shareOf(plant), one + fill[at], 1e-9);
+        // The finding's own figures.
+        double[] twenty = { 20_000 }, ten = { 10_000 }, each = { 60_000 };
+        bm.setWater(fixed(g, twenty, ten, each));
+        assertTrue("20,000 units short with 10,000 of fresh water left: one of the two fresh plants, and the desalination plant", bm.waterFirst().equals(due));
+        ten[0] = 30_000;
+        assertTrue("...with 30,000 left the one fresh plant covers it alone", bm.waterFirst().equals(Map.of(plant, one)));
+        bm.setWater(g::getWaterSettled);
+    }
+
+    /** A month that settled `units[0]` short with `fresh[0]` of fresh water left, where one more works of any kind would treat `each[0]`. */
+    static java.util.function.Supplier<WaterSettled> fixed(Game g, double[] units, double[] fresh, double[] each) {
+        Map<Integer, Double> treats = new java.util.LinkedHashMap<>();
+        return () -> {
+            for (String name : new String[] { PLANT, DESAL }) treats.put(template(g, name).getId(), each[0]);
+            return new WaterSettled(units[0], .4, fresh[0], treats);
         };
     }
 
@@ -573,39 +697,148 @@ public class WaterFirstCheck {
         bits("the works' wait is the one without the rule, to the bit", works, g.siteMonths(plant));
         bits("...the university's", university, g.siteMonths(uni));
         bits("...and another works' quote", quote, g.quoteCityMonths(template(g, PLANT), 1));
-        bm.setWater(hookOf(g));
+        bm.setWater(g::getWaterSettled);
         month(g);
         assertTrue("the month's advance applied no plan", bm.getLastPlan() == null);
     }
 
     /* ============================ 9. A SAVED TOWN ============================ */
 
-    static void saved(Path root) {
-        out.println("\n--- 9. a saved town loads to the same works first ---");
-        Game g = town(root, "saved", 1);
-        month(g);
-        BuildingManager bm = g.getBuildingManager();
-        Game[] back = new Game[1];
-        boolean[] ok = new boolean[1];
-        quietly(() -> {
-            ok[0] = g.saveGame(3, "short of water").ok;
-            back[0] = new Game(new GameFiles(root.resolve("saved"), root.resolve("saved-no-legacy")));
-            back[0].run();
-            back[0].loadGameSave(3);
-        });
-        BuildingManager lm = back[0].getBuildingManager();
-        assertTrue("fixture: saved, and the works goes first", ok[0] && !bm.waterFirst().isEmpty());
-        close("what is short loads as it was", lm.waterShortNow(), bm.waterShortNow(), 1e-9);
-        assertTrue("...the same works first, the same points of them", lm.waterFirst().keySet().equals(bm.waterFirst().keySet()));
-        for (String k : bm.waterFirst().keySet()) close("...of " + bm.nameOfSite(k), lm.waterFirst().getOrDefault(k, 0.0), bm.waterFirst().get(k), 1e-9);
-        BuildingManager.Plan a = bm.plan(crews(g)), b = lm.plan(crews(g));
-        assertTrue("...and the same month's plan", a.keys.equals(b.keys) && near(a.share, b.share));
+    /** Every figure of the city's settled water, to the bit. */
+    static void sameWater(String label, Game a, Game b) {
+        assertTrue(label, java.util.Arrays.equals(a.getWaterSettled().toState(), b.getWaterSettled().toState()));
     }
 
-    static boolean near(double[] a, double[] b) {
-        for (int i = 0; i < Math.min(a.length, b.length); i++) if (Math.abs(a[i] - b[i]) > 1e-9 * Math.max(1, Math.abs(a[i]))) return false;
-        return a.length == b.length;
+    static void sameWorks(String label, BuildingManager a, BuildingManager b) {
+        assertTrue(label, a.waterFirst().equals(b.waterFirst()) && new ArrayList<>(a.waterFirst().keySet()).equals(new ArrayList<>(b.waterFirst().keySet())));
     }
+
+    static Game loaded(Path root, String name, int slot) {
+        Game[] back = new Game[1];
+        quietly(() -> {
+            back[0] = new Game(new GameFiles(root.resolve(name), root.resolve(name + "-no-legacy")));
+            back[0].run();
+            back[0].loadGameSave(slot);
+        });
+        return back[0];
+    }
+
+    /** The months' shortage read off the utilities' totals as they stand: what the rule read before REV-SW2. */
+    static double shortLive(Game g) {
+        UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
+        return Math.max(0, u.getWaterConsumption() - u.getWaterProduction());
+    }
+
+    /**
+     * A town held to its fresh water, caused: MILLS_MORE more mills and PLANTS_STANDING fresh plants stood, and its ground taken
+     * back to a fiftieth of what it had spare, whose lakes yield less than the plants would treat and the mills ask; one more
+     * plant on site, which adds nothing there.
+     */
+    static Game cappedTown(Path root, String name) {
+        Game g = town(root, name, 1);
+        LandManager land = g.getLandManager();
+        order(g, () -> {
+            g.buildStack(template(g, "Pulp Mill"), MILLS_MORE, true);
+            g.buildStack(template(g, PLANT), PLANTS_STANDING, true);
+            land.setOwnedSqFt(land.getAllocatedSqFt() + GROUND_KEPT * (land.getOwnedSqFt() - land.getAllocatedSqFt()));
+            WaterStaffCheck.strike(g);
+        });
+        return g;
+    }
+
+    /** The mills past the town's two, the plants and the share of the spare ground which leave the town held to its fresh water and short. */
+    static final int MILLS_MORE = 8, PLANTS_STANDING = 3;
+    static final double GROUND_KEPT = .02;
+
+    static void saved(Path root) throws Exception {
+        out.println("\n--- 9. a saved town loads to the same water and the same works first, a lake bought between ---");
+        Game n = town(root, "saved-short", 1);
+        month(n);
+        BuildingManager nm = n.getBuildingManager();
+        boolean[] ok = new boolean[1];
+        quietly(() -> ok[0] = n.saveGame(3, "short of water").ok);
+        Game f = loaded(root, "saved-short", 3);
+        assertTrue("fixture: the short town a month on, saved, its works first", ok[0] && nm.waterFirst().keySet().equals(java.util.Set.of(key(n, PLANT))));
+        sameWater("its settled water loads to the bit", n, f);
+        sameWorks("...the same works first, the same points of them, to the bit", nm, f.getBuildingManager());
+        samePlan("...and the same month's plan, every slot to the bit", nm, f.getBuildingManager(), crews(n));
+
+        Game g = cappedTown(root, "saved");
+        BuildingManager bm = g.getBuildingManager();
+        UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
+        month(g);
+        WaterSettled settled = g.getWaterSettled();
+        double output = crews(g);
+        double[] plan = bm.plan(output).share;
+        out.printf("  short %,.0f units, %.1f%% served, %,.0f of fresh water left under %,.0f%n", settled.shortUnits, 100 * settled.served, settled.freshLeft, u.getFreshCap());
+        assertTrue("fixture: the month settled the town short, its fresh plants held to its fresh water",
+                settled.shortUnits > 0 && u.isFreshCapped() && settled.freshLeft == 0 && bits(settled.shortUnits, shortLive(g)));
+        assertTrue("fixture: another on site, which adds nothing, so none goes first", bm.isCitySite(key(g, PLANT)) && settled.treats(template(g, PLANT)) > 0 && bm.waterFirst().isEmpty());
+
+        double cap = g.getFreshCap(), would = u.getFreshNameplate() * u.getAverageUtilityFill();
+        order(g, () -> {
+            for (int i = 0; i < 20 && g.getFreshCap() < 1.1 * would; i++) {
+                LandParcel lake = g.getLandManager().getMarket().bestFresh();
+                if (lake == null || !g.buyLandParcel(lake.getId())) break;
+            }
+        });
+        assertTrue(String.format("fixture: lakes bought lift its fresh water from %,.0f to %,.0f units a month, past the %,.0f its plants would treat", cap, g.getFreshCap(), would),
+                g.getFreshCap() > would);
+        assertTrue("the purchase moves nothing of it", g.getWaterSettled() == settled && bm.waterFirst().isEmpty() && same(bm.plan(output).share, plan));
+        quietly(() -> ok[0] = g.saveGame(3, "short of water").ok);
+        assertTrue("fixture: saved", ok[0]);
+
+        Game h = loaded(root, "saved", 3);
+        BuildingManager lm = h.getBuildingManager();
+        UtilitiesHandler lu = h.getServicesManager().getUtilitiesHandler();
+        out.printf("  loaded: its services read %,.0f units short and %,.0f of fresh water left, its last month %,.0f and %,.0f%n", shortLive(h), lu.getFreshHeadroom(),
+                h.getWaterSettled().shortUnits, h.getWaterSettled().freshLeft);
+        assertTrue("fixture: the load struck the services again on the land bought: less short, and fresh water for the plant on site",
+                shortLive(h) > 0 && shortLive(h) < settled.shortUnits && BuildAdvice.unit(h, WaterStaffCheck.WATER, template(h, PLANT)) > 0);
+        sameWater("the water the month settled loads to the bit", g, h);
+        sameWorks("...so none goes first there either", bm, lm);
+        samePlan("...and the same month's plan, every slot to the bit", bm, lm, output);
+        ServicesManager again = h.getServicesManager();
+        again.updateServiceWages(h.getPopulationManager().getWagesPerType());
+        again.updateJobFillRate(h.getPopulationManager().getJobFillRate());
+        again.updateServices();
+        double quote = h.quoteCityMonths(template(h, PLANT), 1);
+        sameWater(String.format("the services struck again by hand, and a plant quoted (%,.1f months), move none of it", quote), g, h);
+        quietly(() -> ok[0] = h.saveGame(4, "short of water").ok);
+        sameWater("...nor does a save and load of the loaded town", g, loaded(root, "saved", 4));
+
+        // Its next month settles the lakes, and the month after reads that.
+        month(g);
+        month(h);
+        assertTrue("the next month was worked with no works first in both, and settled the lakes: less short, and a works first", bm.getLastPlan() == null && lm.getLastPlan() == null
+                && g.getWaterSettled().shortUnits < settled.shortUnits && h.getWaterSettled().shortUnits < settled.shortUnits
+                && bm.waterFirst().containsKey(key(g, PLANT)) && lm.waterFirst().containsKey(key(g, PLANT)));
+        assertTrue("...struck once its services settled, in both", bits(g.getWaterSettled().shortUnits, shortLive(g)) && bits(h.getWaterSettled().shortUnits, shortLive(h)));
+
+        // A save from before SW2 carries no settled water: what its services say, once the load has rebuilt them.
+        Path file = new GameFiles(root.resolve("saved"), root.resolve("saved-no-legacy")).saveFile(3);
+        com.google.gson.JsonObject old = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(file)).getAsJsonObject();
+        assertTrue("fixture: the save carried its settled water", old.remove("waterSettled") != null);
+        java.nio.file.Files.writeString(file, old.toString());
+        Game before = loaded(root, "saved", 3);
+        assertTrue("a save from before it starts at what its services say", before.getMonth() == h.getMonth() - 1 && before.getWaterSettled().shortUnits > 0
+                && bits(before.getWaterSettled().shortUnits, shortLive(before)) && bits(before.getWaterSettled().freshLeft, before.getServicesManager().getUtilitiesHandler().getFreshHeadroom()));
+    }
+
+    /** The plan of one month's output and every city site's wait at it: the plan to the bit, the waits to the rounding of what they sum. */
+    static void samePlan(String label, BuildingManager a, BuildingManager b, double output) {
+        BuildingManager.Plan p = a.plan(output), q = b.plan(output);
+        boolean waits = true;
+        for (String k : a.citySiteKeys()) {
+            BuildingsTemplate t = a.stackOfKey(k).getBuilding(), u = b.stackOfKey(k) == null ? null : b.stackOfKey(k).getBuilding();
+            double x = a.siteUnitMonths(t, 1, output), y = u == null ? Double.NaN : b.siteUnitMonths(u, 1, output);
+            if (!(Math.abs(x - y) <= 1e-9 * Math.abs(x))) { waits = false; out.printf("  %s waits %s against %s%n", k, x, y); }
+        }
+        assertTrue(label, p.keys.equals(q.keys) && same(p.share, q.share) && p.share.length == q.share.length);
+        assertTrue(label + ", and the city's waits", waits);
+    }
+
+    static boolean bits(double a, double b) { return Double.doubleToLongBits(a) == Double.doubleToLongBits(b); }
 
     /* ============================ 10. CONSERVED ============================ */
 

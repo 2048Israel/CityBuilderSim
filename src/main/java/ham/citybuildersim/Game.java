@@ -411,18 +411,9 @@ public class Game {
         // served first (0.7.129; BuildingManager, DEATH CARE FIRST WHILE THE
         // DEAD WAIT) - read off the healthcare a load or a new city puts here.
         buildingManager.setUnburied(() -> healthcare.getUnburied());
-        // ...and the city's water: what is asked and not served, and what one more works would add, which put its works
-        // first while the player has set no order (SW2; BuildingManager, THE WATER WORKS FIRST WHILE WATER IS SHORT).
-        buildingManager.setWater(new BuildingManager.WaterNow() {
-            @Override public double shortUnits() {
-                UtilitiesHandler u = servicesManager.getUtilitiesHandler();
-                return Math.max(0, u.getWaterConsumption() - u.getWaterProduction());
-            }
-            @Override public double served() { return servicesManager.getUtilitiesHandler().getWaterServed(); }
-            @Override public double adds(BuildingsTemplate t) {
-                return BuildAdvice.unit(Game.this, BuildAdvice.Measure.of(BuildAdvice.Kind.WATER), t);
-            }
-        });
+        // ...and the city's water as its last month settled it: what is asked and not served, and what one more works would treat,
+        // which put its works first while the player has set no order (SW2; BuildingManager, THE WATER WORKS FIRST WHILE WATER IS SHORT).
+        buildingManager.setWater(() -> waterSettled);
         // ...and whether the city could staff the builders' depots, by their own
         // plan's test, which a depot on site must pass to be built first (0.7.130;
         // BuildingManager, THE BUILDERS' OWN DEPOTS FIRST).
@@ -508,6 +499,8 @@ public class Game {
         // batch J2): read each time the services update, on every path. A new
         // city has no rights; a load sets its own (readTheSave()).
         freshRights = 0;
+        // ...and no month has settled its water (SW2); a load restores the saved city's.
+        waterSettled = WaterSettled.NONE;
         servicesManager.setFreshCapSource(this::getFreshCap);
         // ...and the merit order buys its fuel at the city's price, pays its upkeep abroad at the exchange rate, and has a season by the calendar month (PW1; UtilitiesHandler, THE MERIT ORDER).
         // ...at the margin: cityValue() is the refiners' first unit's worth (the export netback for a good the city trades none of, D$1.82 a tonne of coal
@@ -11789,6 +11782,15 @@ public class Game {
         return freshRights;
     }
 
+    /** The city's water as its last month settled it (SW2): what its crews' order reads, and nothing but a month's settlement moves. */
+    private WaterSettled waterSettled = WaterSettled.NONE;
+
+    /** The city's water as its last month settled it. */
+    public WaterSettled getWaterSettled() { return waterSettled; }
+
+    /** Strikes it of the services as they stand: the month, once they have settled, and an older save's load; harnesses that strike the services by hand. */
+    void settleWater() { waterSettled = WaterSettled.of(this); }
+
     /** Harnesses and the load only: sets the rights, never below nothing. */
     void setFreshRights(double units) {
         this.freshRights = Math.max(0, units);
@@ -16215,6 +16217,8 @@ public class Game {
                 householdBalance.getFoodAssistancePaid()));
 
         servicesManager.updateServices();
+        // ...which settles the month's water: what the crews' order reads until the next does (SW2).
+        settleWater();
         economyManager.setPowerPrices(servicesManager.getUtilitiesHandler().getPricePerWatt(),
                 servicesManager.getUtilitiesHandler().getIndustryPricePerWatt(), servicesManager.getUtilitiesHandler().getWorksPricePerWatt());
         economyManager.setPowerSeason(servicesManager.getUtilitiesHandler().getPowerSeason());
@@ -18797,6 +18801,8 @@ public class Game {
         dataSave.setLandMarketPrices(landManager.getMarket().getPriceState());
         // ...and the city's water rights (0.7.59): THE FRESH WATER LIMIT AND THE COAST.
         dataSave.setFreshRights(freshRights);
+        // ...and its water as the last month settled it (SW2).
+        dataSave.setWaterSettled(waterSettled.toState());
         // ...and its zones, the forest law and the forest cleared for building (0.7.107, batch Z1).
         dataSave.setZoning(landManager.zoningState());
         // ...and where its sea terminals stand, when one stands off its home landmass (ET5; absent otherwise).
@@ -23204,6 +23210,9 @@ public class Game {
             reserve.restore(loaded.getReserve());
             // The merit order's struck book and the fuel it paid (PW1): a save from before it has none, and loads the founding book.
             servicesManager.getUtilitiesHandler().restorePowerState(loaded.getPowerBooks());
+            // The water as the last month settled it (SW2): a save from before it has none, and is struck below, off the rebuilt services.
+            WaterSettled settled = WaterSettled.fromState(loaded.getWaterSettled());
+            waterSettled = settled == null ? WaterSettled.NONE : settled;
             // The old steel (0.7.123): a save from before it has none, and loads with nothing thrown out.
             oldMetal.restore(loaded.getOldMetal());
             // The ports (0.7.86): a save from before them has none, and loads with nothing at sea.
@@ -23635,6 +23644,8 @@ public class Game {
 
         if (inFoundingMonth()) keepTheFoundingState();
         else rebuildSimulationState();
+        // A save from before SW2 carries no settled water: its last month's is what the services rebuilt above say.
+        if (restoredFlows != null && restoredFlows.getWaterSettled() == null) settleWater();
 
         /*
          * The seam between the saved month and the next one, put back last.

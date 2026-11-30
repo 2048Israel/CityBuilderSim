@@ -191,6 +191,8 @@ adds its line here, not in `CLAUDE.md`.
                                    order, the city's water works that would cover it come next, out of the
                                    city's share (BuildingManager, THE WATER WORKS FIRST WHILE WATER IS
                                    SHORT; WaterFirstCheck holds it on a town it keeps short)
+        WaterSettled.java          the city's water as its last month settled it (SW2): what that rule reads, struck
+                                   once the month's services settle, saved, and moved by nothing else
         BuildersShort.java         the builders short (FC1, 2026-11-02): the premium every order's work pays as the
                                    queue outgrows what the repairs leave the sites, and the foreign contractor that
                                    takes the orders at twice the price once they leave none, builds the builders'

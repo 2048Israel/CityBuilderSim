@@ -464,9 +464,8 @@ public final class BuildAdvice {
                  * offered desalination; a desalination plant adds its own
                  * where the city owns sea, and nothing where it cannot stand.
                  */
-                double treats = u.getProduction1() * staffing(u, fill);
-                if (t.isSeaWater()) return game.hasCoastFor(t, 1) ? treats : 0;
-                return Math.min(treats, game.getServicesManager().getUtilitiesHandler().getFreshHeadroom());
+                double treats = treats(game, u);
+                return t.isSeaWater() ? treats : Math.min(treats, game.getServicesManager().getUtilitiesHandler().getFreshHeadroom());
             }
             case ROADS: {
                 Map<BuildingsTemplate, Long> base = onSite(game, m);
@@ -487,6 +486,12 @@ public final class BuildAdvice {
             default:
                 return t.getCapacity() * staffing(u, fill);
         }
+    }
+
+    /** What one new water works treats at today's staffing before the fresh water's limit: nothing for a desalination plant where the city owns no coast. */
+    static double treats(Game game, NewUnit u) {
+        if (u.template().isSeaWater() && !game.hasCoastFor(u.template(), 1)) return 0;
+        return u.getProduction1() * staffing(u, game.getPopulationManager().getJobFillRate());
     }
 
     /** The same, fully staffed: what the building is built for. */
