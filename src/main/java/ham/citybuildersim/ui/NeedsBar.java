@@ -48,6 +48,9 @@ final class NeedsBar {
     /** A circle's ring, its stroke. */
     static final double STROKE = 3;
 
+    /** A figure's size: CityNeeds.FIGURE of Plex Mono's characters are 68 px, what a row leaves beside its circle. */
+    static final double FIGURE = 9.5;
+
     /** The mark inside a circle, its side. */
     static final double MARK = 11;
 
@@ -79,11 +82,13 @@ final class NeedsBar {
     /**
      * The bar for the frame as it is laid now, with every redraw: read and drawn while it is shown, and set where it stands.
      *
+     * @param map    the map the frame laid, or null: the land office's head over it, and its cards, which stand clear of the bar
      * @param shown  whether there is a city in sight to read (no menu page, not cinematic)
      * @param folded under the wide sheet: the circles alone, in the map's gutter
      */
-    void place(boolean shown, boolean folded) {
+    void place(MapView map, boolean shown, boolean folded) {
         Pieces.showIf(box, shown);
+        if (map != null && (!shown || folded)) map.besideRight(0);
         if (!shown) return;
         List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
         rings = CityNeeds.rings(ui.game, all, SummaryScreen.WORDS);
@@ -91,8 +96,10 @@ final class NeedsBar {
         // The construction panel takes the stage's right edge: on the ground the bar stands beside it; under the sheet it is covered, as the zoom is.
         double beside = !folded && ui.constructionPanel != null && ui.constructionPanel.isVisible()
                 ? ui.constructionPanel.getPrefWidth() : 0;
-        Insets margin = new Insets(OFF, folded ? 0 : beside + OFF, 0, 0);
+        // With the land office's tools out it stands under their head, on their pane.
+        Insets margin = folded ? new Insets(OFF, 0, 0, 0) : new Insets(map.headRoom() + OFF, beside + map.sideRoom() + OFF, 0, 0);
         if (!margin.equals(StackPane.getMargin(box))) StackPane.setMargin(box, margin);
+        if (!folded) map.besideRight(beside + OFF + WIDTH);
         double width = folded ? Frame.GUTTER : WIDTH;
         if (box.getPrefWidth() != width) box.setPrefWidth(width);
         Kept.draw(pool, () -> draw(folded));
@@ -148,14 +155,14 @@ final class NeedsBar {
         // On the map the circle carries its own ground; on the bar it lies on the bar's.
         circle.setStyle(folded ? "-fx-background-color: " + (c == lit ? Palette.CONTROL : "rgba(16,25,36,0.93)")
                 + "; -fx-background-radius: 12;" : "");
-        HBox row = Kept.row(7, circle);
+        HBox row = Kept.row(6, circle);
         row.setAlignment(folded ? Pos.CENTER : Pos.CENTER_LEFT);
         row.setMinHeight(ROW);
         row.setPrefHeight(ROW);
         row.setMaxHeight(ROW);
         row.setPickOnBounds(!folded);
         row.setStyle("-fx-cursor: hand;" + (folded ? ""
-                : " -fx-padding: 0 4 0 9; -fx-border-width: 0 0 0 2;" + (c == lit
+                : " -fx-padding: 0 2 0 7; -fx-border-width: 0 0 0 2;" + (c == lit
                         ? " -fx-background-color: " + Palette.CONTROL + "; -fx-border-color: " + Palette.ACCENT + ";"
                         : " -fx-border-color: transparent;")));
         if (!folded) {
@@ -164,7 +171,7 @@ final class NeedsBar {
                 word.setStyle(Palette.words(11, c == lit ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
                 word.setMinWidth(0);
                 Label figure = Kept.label(r.figure());
-                figure.setStyle(Fonts.mono() + " -fx-font-size: 9.5px; -fx-text-fill: " + tone + ";");
+                figure.setStyle("-fx-font-family: " + Fonts.mono() + "; -fx-font-size: " + FIGURE + "px; -fx-text-fill: " + tone + ";");
                 figure.setMinWidth(0);
                 VBox v = Kept.column(0, word, figure);
                 v.setAlignment(Pos.CENTER_LEFT);

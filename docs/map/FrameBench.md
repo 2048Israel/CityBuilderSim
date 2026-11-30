@@ -91,7 +91,7 @@
 | 129 | 1 | `public boolean landTools() throws Exception` | Whether the land office's map has its own head on the ground (the old expanded map). |
 | 132 | 7 | `public double[] canvasOnGround() throws Exception` | Whether the map's canvas is drawn on the ground (under Frame.ground), and its box there. |
 | 141 | 7 | `public boolean canvasInHero() throws Exception` | Whether the map's canvas is in the office's hero (MapView.smallNode()), on the page. |
-| 149 | 8 | `private Node canvas()` |  |
+| 149 | 8 | `Node canvas()` |  |
 | 159 | 1 | `public double[] view() throws Exception` | The map's view: {1 on Earth else 0, a, b, scale, roll} (MapView.replayView()), or null when it is not on the ground. |
 | 162 | 1 | `public boolean legendShown() throws Exception` | Whether the map's key is out. |
 | 165 | 1 | `public long mapFrames() throws Exception` | Frames the map has drawn (MapView.framesDrawn()). |

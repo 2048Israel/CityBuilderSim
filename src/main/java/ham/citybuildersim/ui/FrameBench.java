@@ -146,7 +146,7 @@ public final class FrameBench {
         });
     }
 
-    private Node canvas() {
+    Node canvas() {
         // The one Canvas the MapView moves between its two boxes: the small box's, or the first canvas on the ground.
         Node small = map().smallNode();
         if (small instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) if (k instanceof javafx.scene.canvas.Canvas) return k;

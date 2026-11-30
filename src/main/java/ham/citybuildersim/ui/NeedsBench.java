@@ -33,9 +33,9 @@ public final class NeedsBench {
 
     /* ----- the bar ----- */
 
-    /** One circle as it is drawn: its row's node, the row's and the ring's boxes in the scene, how much of the ring is drawn, its colour, its word, its figure and its hover. */
+    /** One circle as it is drawn: its row's node, the row's and the ring's boxes in the scene, how much of the ring is drawn, its colour, its word, its figure and its hover, and whether either of them is cut. */
     public record Drawn(CityNeeds.Circle circle, int node, double[] row, double[] ring, double arc, String colour,
-                        String word, String figure, String tip) { }
+                        String word, String figure, String tip, boolean cut) { }
 
     /** The sidebar's box in the scene, or null while it is not shown. */
     public double[] bar() throws Exception { return f.read(() -> FrameBench.box(f.ui.frame.needs.box)); }
@@ -56,20 +56,61 @@ public final class NeedsBench {
                 if (row == null || !bar.box.getChildren().contains(row)) continue;
                 Arc[] arc = new Arc[1];
                 List<String> words = new ArrayList<>();
+                boolean[] cut = {false};
                 FrameBench.walk(row, n -> {
                     if (n instanceof Arc a) arc[0] = a;
-                    if (n instanceof Label l && !l.getText().isEmpty()) words.add(l.getText());
+                    if (n instanceof Label l && !l.getText().isEmpty()) {
+                        words.add(l.getText());
+                        cut[0] |= l.prefWidth(-1) > l.getWidth() + 1;
+                    }
                 });
                 Node ring = row.getChildrenUnmodifiable().get(0);
                 javafx.scene.control.Tooltip tip = Kept.tipOf(row);
                 out.add(new Drawn(c, System.identityHashCode(row), FrameBench.box(row), FrameBench.box(ring),
                         arc[0] == null ? 0 : arc[0].getLength() / -360, arc[0] == null ? "" : arc[0].getStroke().toString(),
                         words.isEmpty() ? null : words.get(0), words.size() < 2 ? null : words.get(1),
-                        tip == null ? null : tip.getText()));
+                        tip == null ? null : tip.getText(), cut[0]));
             }
             return out;
         });
     }
+
+    /** The longest figure in the bar's own face: {how wide CityNeeds.FIGURE characters are, how wide a row's words may be, the face's size}. */
+    public double[] longest() throws Exception {
+        return f.read(() -> {
+            Label[] last = new Label[1];
+            FrameBench.walk(f.ui.frame.needs.rows.get(CityNeeds.Circle.STREETS), n -> { if (n instanceof Label l && !l.getText().isEmpty()) last[0] = l; });
+            javafx.scene.text.Text t = new javafx.scene.text.Text("0".repeat(CityNeeds.FIGURE));
+            t.setFont(last[0].getFont());
+            return new double[] {t.getLayoutBounds().getWidth(), ((Region) last[0].getParent()).getWidth(), last[0].getFont().getSize()};
+        });
+    }
+
+    /** What the land office's head takes of the ground while it is out: {down, in from the side}. */
+    public double[] headRoom() throws Exception { return f.read(() -> new double[] {map().headRoom(), map().sideRoom()}); }
+
+    private MapView map() { return f.ui.landScreen.mapView(); }
+
+    /** The map's picture: the canvas, with its key and its three cards over it - the key (0), the buying card (1), a nation's (2) and the hover's (3) - in the scene; null where not shown. */
+    public double[] over(int which) throws Exception {
+        return f.read(() -> {
+            List<Node> kids = f.canvas().getParent().getChildrenUnmodifiable();
+            return FrameBench.box(kids.get(kids.size() - 4 + which));
+        });
+    }
+
+    /** The pointer moved over the map, so many px left of its right edge and down the picture at such a part of its height. */
+    public void point(double fromRight, double part) throws Exception {
+        f.act(() -> {
+            javafx.scene.canvas.Canvas c = (javafx.scene.canvas.Canvas) f.canvas();
+            double x = c.getWidth() - fromRight, y = c.getHeight() * part;
+            javafx.event.Event.fireEvent(c, new javafx.scene.input.MouseEvent(javafx.scene.input.MouseEvent.MOUSE_MOVED, x, y, x, y,
+                    javafx.scene.input.MouseButton.NONE, 0, false, false, false, false, false, false, false, false, false, true, null));
+        });
+    }
+
+    /** The land office's "Select every offer", pressed: how many offers its card then holds. */
+    public void pickEvery() throws Exception { f.act(() -> map().selectAll()); }
 
     /** A circle clicked as the mouse does. */
     public void click(CityNeeds.Circle c) throws Exception { f.act(() -> FrameBench.click(f.ui.frame.needs.rows.get(c))); }

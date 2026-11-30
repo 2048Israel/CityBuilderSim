@@ -249,7 +249,7 @@ public class NeedsBarCheck {
                 String f = r.figure();
                 boolean served = switch (s.kind()) { case POWER, WATER, ROADS, HIGHWAYS, CARE, BASIC_SCHOOLS, HIGHER_SCHOOL, FREIGHT -> true; default -> false; };
                 String w = null;
-                if (f.isEmpty() || f.length() > 15) w = "the figure \"" + f + "\"";
+                if (f.isEmpty() || f.length() > CityNeeds.FIGURE) w = "the figure \"" + f + "\"";
                 else if (!r.line().startsWith(c.word() + ": ")) w = "the hover \"" + r.line() + "\"";
                 else if (r.met() == null || r.met().level() != n.met().level()) w = "not the row's verdict";
                 else if (served) {
@@ -258,7 +258,7 @@ public class NeedsBarCheck {
                     else if (r.met().level() == 0 && (f.contains(CityNeeds.SHORT) || f.contains(CityNeeds.TIGHT))) w = "\"" + f + "\" in a green ring";
                     else if (p >= 1 && r.met().arc() < 1) w = "\"" + f + "\" in an open ring";
                     else if (p < 1 && r.met().arc() == 1) w = "\"" + f + "\" in a whole ring";
-                } else if (r.met().enough() && (f.contains("short") || f.contains("unburied") || f.contains("not held"))) w = "\"" + f + "\" in a green ring";
+                } else if (r.met().enough() && (f.contains("short") || f.contains("bodies") || f.contains("unheld"))) w = "\"" + f + "\" in a green ring";
                 if (w != null && bad == null) bad = w + " at " + n.value();
             }
             check(s + ": its circle's figure and hover agree with its ring at every share", bad == null, bad == null ? "" : bad);
@@ -432,7 +432,7 @@ public class NeedsBarCheck {
                     box(bar) + " zoom " + box(zoom));
             List<NeedsBench.Drawn> rows = b.drawn();
             List<CityNeeds.Ring> rings = b.rings();
-            boolean as = rows.size() == 11 && rings.size() == 11, in = true, below = true;
+            boolean as = rows.size() == 11 && rings.size() == 11, in = true, below = true, whole = true;
             String bad = "";
             double foot = 0;
             for (int i = 0; as && i < 11; i++) {
@@ -443,12 +443,31 @@ public class NeedsBarCheck {
                         && d.tip() != null && d.tip().startsWith(r.line());
                 if (!ok) bad += r.circle() + " " + d + "; ";
                 as &= ok;
+                whole &= !d.cut();
                 in &= inside(d.row(), bar) && inside(d.ring(), d.row()) && near(d.ring()[2], NeedsBench.ringSide(), PX);
                 below &= d.row()[1] >= foot - PX;
                 foot = d.row()[1] + d.row()[3];
             }
             check("...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover" + at, as, bad);
             check("...inside the bar, one under the other" + at, in && below);
+            double[] longest = b.longest();
+            check("...no word or figure cut, and room for a figure of " + CityNeeds.FIGURE + " characters at 9.5 px" + at,
+                    whole && near(longest[2], 9.5, .01) && longest[0] <= longest[1], java.util.Arrays.toString(longest));
+            // The map's key and its cards are the map's, under the bar: they stand clear of it.
+            f.zoomButton(2);
+            double[] key = b.over(0);
+            check("...the map's key, out, is clear of it" + at, key != null && clear(key, b.bar()), box(key) + " bar " + box(b.bar()));
+            f.zoomButton(2);
+            boolean met = false, off = true;
+            String where = "";
+            for (double part = .06; part < .99; part += .06) {
+                b.point(NeedsBench.barWidth() + NeedsBench.off() + 8, part);
+                double[] card = b.over(3);
+                if (card == null) continue;
+                met = true;
+                if (!clear(card, b.bar())) { off = false; where += box(card) + "; "; }
+            }
+            check("...the hover's card beside the bar stands clear of it, all down the picture" + at, met && off, met + " " + where);
             if (laid == null) laid = new double[11];
             for (int i = 0; i < rows.size() && i < 11; i++) laid[i] = rows.get(i).ring()[1];
 
@@ -508,6 +527,15 @@ public class NeedsBarCheck {
         check("Government lights none", b.lit() == null);
         f.open("land-map", null, null);
         boolean tools = f.landTools();
+        double[] bar = b.bar(), ground = f.groundBox(), room = b.headRoom();
+        check("over the land office's map it stands under the head, on the pane", tools && room[0] > 0 && room[1] > 0 && bar != null
+                && near(bar[1], ground[1] + room[0] + NeedsBench.off(), PX) && near(bar[0] + bar[2], ground[0] + ground[2] - room[1] - NeedsBench.off(), PX),
+                box(bar) + " ground " + box(ground) + " room " + java.util.Arrays.toString(room));
+        b.pickEvery();
+        double[] card = b.over(1);
+        check("...the buying card is clear of it", card != null && clear(card, bar), box(card) + " bar " + box(bar));
+        f.key(javafx.scene.input.KeyCode.ESCAPE);
+        if (!f.landTools()) f.open("land-map", null, null);
         b.click(CityNeeds.Circle.POWER);
         check("from the land office's map a circle opens its page, and the map's head goes", tools && !f.landTools()
                 && b.page().equals(b.door(CityNeeds.Circle.POWER)), b.page());

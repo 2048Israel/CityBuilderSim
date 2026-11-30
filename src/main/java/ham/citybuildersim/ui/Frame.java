@@ -232,7 +232,7 @@ final class Frame {
         if (!shown.equals(shownKey)) restoreTicket++;
         shownKey = shown;
         Kept.draw(pathPool, this::drawPath);
-        needs.place(!menu && map != null && !cinematic, now == WIDE);
+        needs.place(map, !menu && map != null && !cinematic, now == WIDE);
     }
 
     /** The sheet laid for a mode, when the mode changes. */

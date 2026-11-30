@@ -1134,10 +1134,14 @@ public final class CityNeeds {
         return new Ring(c, n, n.met(), figure(n, w), c.word() + ": " + line(n, w));
     }
 
+    /** The most characters a circle's figure has: what the sidebar holds beside a circle uncut. */
+    public static final int FIGURE = 12;
+
     /**
      * The figure under a circle's word: a served row's share, with its verdict's
      * word while it is not enough ("48% short", "104% tight", "222%"); a stock's
-     * or a count's own figure, in a dozen characters.
+     * or a count's own figure - in FIGURE characters, what stands beside a circle
+     * uncut.
      */
     public static String figure(Need n, Words w) {
         Served met = n.met();
@@ -1145,10 +1149,10 @@ public final class CityNeeds {
             case HOMES:  return n.level() == 0 ? "all housed" : w.shortNumber(n.value()) + " short";
             case JOBS:   return String.format("%.1f%% idle", n.value() * 100);
             case FOOD:   return n.value() < .005 ? "all fed" : String.format("%.0f%% hungry", n.value() * 100);
-            case DEAD:   return n.level() == 0 ? "all dealt with" : w.shortNumber(n.value()) + " unburied";
-            case PLOTS:  return String.format("%.0f mo plots", n.value());
-            case CRIME:  return n.level() == 0 ? "in hand" : String.format("%.1f× Canada", n.value());
-            case CELLS:  return n.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " not held";
+            case DEAD:   return n.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " bodies";
+            case PLOTS:  return n.value() < 99.5 ? String.format("%.0f mo plots", n.value()) : String.format("%.0f y plots", n.value() / 12);
+            case CRIME:  return n.level() == 0 ? "in hand" : String.format(n.value() < 9.95 ? "%.1f× Canada" : "%.0f× Canada", n.value());
+            case CELLS:  return n.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " unheld";
             case GROUND: return n.value() > 0 ? LandManager.areaWords(n.value()) : "none free";
             case FREIGHT: if (met.enough()) return "all carried"; break;
             default: break;
