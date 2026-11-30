@@ -1,4 +1,4 @@
-# WaterStaffCheck.java - 417 lines · 25 methods · 12 constants · harnesses
+# WaterStaffCheck.java - 462 lines · 26 methods · 12 constants · harnesses
 
 `ham/citybuildersim/WaterStaffCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -27,60 +27,63 @@
 >    measure some building would move with no order due says that.
 > 7. The grid's line once: a month in which a plant's order steps the wires first (PW9-G) and they are already on site, the grid's own
 >    step says why nothing is ordered, and nothing else does.
+> 8. A highway and a street on site together (REV-SW1): the through traffic's line names and counts the highway alone, whose months
+>    it gives, the street opening before it; a street alone on site is not a works it waits for.
 
-**Uses:** [Game](Game.md) (27), [AutoBuilder](AutoBuilder.md) (22), [BuildAdvice](BuildAdvice.md) (15), [EssentialWorksCheck](EssentialWorksCheck.md) (9), [WageBand](WageBand.md) (7), [JobType](JobType.md) (6), [NewUnit](NewUnit.md) (4), [AskProceedsCheck](AskProceedsCheck.md) (3), [Founding](Founding.md) (3), [Notice](Notice.md) (3), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [BuildingsTemplate](BuildingsTemplate.md) (2), [BuildingsStacks](BuildingsStacks.md) (2), [PopulationManager](PopulationManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [GameFiles](GameFiles.md) (1), [PowerWiresCheck](PowerWiresCheck.md) (1), [TempDirs](TempDirs.md) (1)
+**Uses:** [AutoBuilder](AutoBuilder.md) (29), [Game](Game.md) (28), [BuildAdvice](BuildAdvice.md) (21), [EssentialWorksCheck](EssentialWorksCheck.md) (12), [WageBand](WageBand.md) (7), [JobType](JobType.md) (6), [NewUnit](NewUnit.md) (4), [AskProceedsCheck](AskProceedsCheck.md) (3), [Founding](Founding.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Notice](Notice.md) (3), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [PopulationManager](PopulationManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [GameFiles](GameFiles.md) (1), [PowerWiresCheck](PowerWiresCheck.md) (1), [BuildingManager](BuildingManager.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [LandManager](LandManager.md) (1), [TempDirs](TempDirs.md) (1)
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 38 | `WaterStaffCheck.out` | `System.out` |  |
-| 50 | `WaterStaffCheck.WATER` | `BuildAdvice.Measure.of(BuildAdvice.Kind.WATER)` |  |
-| 51 | `WaterStaffCheck.PLANT` | `"Water Treatment Plant"` |  |
-| 52 | `WaterStaffCheck.DESALINATION` | `"Desalination Plant"` |  |
-| 53 | `WaterStaffCheck.STAFF` | `"could staff"` |  |
-| 56 | `WaterStaffCheck.MILLS` | `2` | The mills the town's first works are to serve: two draw 23,200 units, over the 18,000 that warrant a first Water Treatment Plant (BuildAdvice.FIRST_WORK_SHARE) and past the 8,000 the founding wells give. |
-| 59 | `WaterStaffCheck.MILLS_CASH` | `1e9` | The money the fixture stands the mills on: over what two cost at any of its towns' prices. |
-| 62 | `WaterStaffCheck.DEPOTS` | `"10"` | The depots the town builds with: so many that a first works is 27 months on site, as the finding's were two years. |
-| 65 | `WaterStaffCheck.MONTHS` | `60` | The most months the finding is played for: past the two years the finding's works took. |
-| 68 | `WaterStaffCheck.WAITED` | `12` | The fewest months the town has to wait on its works for the finding to be caused. |
-| 71 | `WaterStaffCheck.WIRES_MONTHS` | `16` | The most months the wires' town is played for: past the months its plants' orders step the wires already on site. |
-| 74 | `WaterStaffCheck.SHARE_FILLED` | `.5` | The share of the posts below a college graduate's that the short town's people can fill. |
+| 40 | `WaterStaffCheck.out` | `System.out` |  |
+| 52 | `WaterStaffCheck.WATER` | `BuildAdvice.Measure.of(BuildAdvice.Kind.WATER)` |  |
+| 53 | `WaterStaffCheck.PLANT` | `"Water Treatment Plant"` |  |
+| 54 | `WaterStaffCheck.DESALINATION` | `"Desalination Plant"` |  |
+| 55 | `WaterStaffCheck.STAFF` | `"could staff"` |  |
+| 58 | `WaterStaffCheck.MILLS` | `2` | The mills the town's first works are to serve: two draw 23,200 units, over the 18,000 that warrant a first Water Treatment Plant (BuildAdvice.FIRST_WORK_SHARE) and past the 8,000 the founding wells give. |
+| 61 | `WaterStaffCheck.MILLS_CASH` | `1e9` | The money the fixture stands the mills on: over what two cost at any of its towns' prices. |
+| 64 | `WaterStaffCheck.DEPOTS` | `"10"` | The depots the town builds with: so many that a first works is 27 months on site, as the finding's were two years. |
+| 67 | `WaterStaffCheck.MONTHS` | `60` | The most months the finding is played for: past the two years the finding's works took. |
+| 70 | `WaterStaffCheck.WAITED` | `12` | The fewest months the town has to wait on its works for the finding to be caused. |
+| 73 | `WaterStaffCheck.WIRES_MONTHS` | `16` | The most months the wires' town is played for: past the months its plants' orders step the wires already on site. |
+| 76 | `WaterStaffCheck.SHARE_FILLED` | `.5` | The share of the posts below a college graduate's that the short town's people can fill. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 39 | `static int fails` |  |
+| 41 | `static int fails` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 381 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
-| 41 | 4 | `static void check(String words, boolean condition)` |  |
-| 46 | 3 | `static boolean near(double a, double b)` |  |
-| 77 | 19 | `static Game town(Path root, String name)` | WorksFinanceCheck's town on its founding wells alone: no treatment plant, MILLS Pulp Mills, its streets ahead of their load, DEPOTS depots; its builder on, its treasury full and no debt to be had. |
-| 97 | 3 | `static BuildingsTemplate plant(Game g)` |  |
-| 101 | 4 | `static long standing(Game g)` |  |
-| 106 | 4 | `static long onSite(Game g)` |  |
-| 111 | 3 | `static double[] water(Game g)` |  |
-| 115 | 4 | `static double served(Game g)` |  |
-| 120 | 5 | `static List<String> lines(Game g, BuildAdvice.Measure m)` |  |
-| 127 | 4 | `static String notice(Game g)` | The inbox's live notice of what holds the builder back, its body one line. |
-| 132 | 5 | `static int count(String text, String part)` |  |
-| 138 | 3 | `static void pass(Game g)` |  |
-| 142 | 3 | `static AutoBuilder.Step step(Game g)` |  |
-| 146 | 8 | `static void stands(Game g)` |  |
-| 156 | 15 | `static void labour(Game g, double share)` | The city's people made short: no college or university graduate, and for the posts below them `share` of the people those posts want. |
-| 173 | 6 | `static void strike(Game g)` | The utilities as the month strikes them: the posts standing, the fill the city's have now, and what is made at it. |
-| 181 | 10 | `static double postsFill(Game g)` | The share of a new plant's posts the city's people fill. |
-| 192 | 47 | `static void theFinding(Path root)` |  |
-| 240 | 28 | `static void theFigure(Path root)` |  |
-| 269 | 34 | `static void shortOfLabour(Path root)` |  |
-| 304 | 27 | `static void withoutLabour(Path root)` |  |
-| 332 | 21 | `static void cannotPay(Path root)` |  |
-| 354 | 30 | `static void notLabour(Path root)` |  |
-| 385 | 18 | `static void gridOnce()` |  |
-| 404 | 13 | `public static void main(String[] args) throws Exception` |  |
+| 39 | 424 | **type** `public final class WaterStaffCheck` | A town short of water is sold its works for the staff it can get, and the builder's line says why nothing more is ordered: the works on site and when they open, the posts nobody is there to fill, the fresh water spent... |
+| 43 | 4 | `static void check(String words, boolean condition)` |  |
+| 48 | 3 | `static boolean near(double a, double b)` |  |
+| 79 | 19 | `static Game town(Path root, String name)` | WorksFinanceCheck's town on its founding wells alone: no treatment plant, MILLS Pulp Mills, its streets ahead of their load, DEPOTS depots; its builder on, its treasury full and no debt to be had. |
+| 99 | 3 | `static BuildingsTemplate plant(Game g)` |  |
+| 103 | 4 | `static long standing(Game g)` |  |
+| 108 | 4 | `static long onSite(Game g)` |  |
+| 113 | 3 | `static double[] water(Game g)` |  |
+| 117 | 4 | `static double served(Game g)` |  |
+| 122 | 5 | `static List<String> lines(Game g, BuildAdvice.Measure m)` |  |
+| 129 | 4 | `static String notice(Game g)` | The inbox's live notice of what holds the builder back, its body one line. |
+| 134 | 5 | `static int count(String text, String part)` |  |
+| 140 | 3 | `static void pass(Game g)` |  |
+| 144 | 3 | `static AutoBuilder.Step step(Game g)` |  |
+| 148 | 8 | `static void stands(Game g)` |  |
+| 158 | 15 | `static void labour(Game g, double share)` | The city's people made short: no college or university graduate, and for the posts below them `share` of the people those posts want. |
+| 175 | 6 | `static void strike(Game g)` | The utilities as the month strikes them: the posts standing, the fill the city's have now, and what is made at it. |
+| 183 | 10 | `static double postsFill(Game g)` | The share of a new plant's posts the city's people fill. |
+| 194 | 47 | `static void theFinding(Path root)` |  |
+| 242 | 28 | `static void theFigure(Path root)` |  |
+| 271 | 34 | `static void shortOfLabour(Path root)` |  |
+| 306 | 27 | `static void withoutLabour(Path root)` |  |
+| 334 | 21 | `static void cannotPay(Path root)` |  |
+| 356 | 30 | `static void notLabour(Path root)` |  |
+| 387 | 18 | `static void gridOnce()` |  |
+| 407 | 40 | `static void mixedSite(Path root)` | EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. |
+| 448 | 14 | `public static void main(String[] args) throws Exception` |  |
 

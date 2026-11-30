@@ -1924,7 +1924,7 @@ public final class AutoBuilder {
                 // ...said in the inbox while the measure is short of its margin: the works on site that are to cover it, or why nothing
                 // does (SW1; WHY NOTHING IS ORDERED). Once: the wires a plant takes with it are the grid's own step's to say (wiresCarry()).
                 if (wiresAt == null && !atTarget(game, m)) {
-                    held.add(outcome == Outcome.AHEAD && BuildAdvice.units(site) > 0
+                    held.add(outcome == Outcome.AHEAD && !awaited(m, site).isEmpty()
                             ? onSiteWords(game, m, site) : nothingWords(game, m));
                 }
                 return;
@@ -2785,6 +2785,14 @@ public final class AutoBuilder {
        still sold the works for the staff it can get.
        ===================================================================== */
 
+    /** The works of a measure's site its line names: those its first opening is read from (BuildAdvice.waitsFor(); the highways' site map holds the streets too). */
+    static Map<BuildingsTemplate, Long> awaited(BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site) {
+        Map<BuildingsTemplate, Long> works = new LinkedHashMap<>();
+        for (Map.Entry<BuildingsTemplate, Long> e : site.entrySet())
+            if (e.getValue() > 0 && BuildAdvice.waitsFor(m, e.getKey())) works.put(e.getKey(), e.getValue());
+        return works;
+    }
+
     /**
      * What is said of a measure short of its margin that the works on site are to cover (SW1): the works, and when the first of
      * them opens (BuildAdvice.firstCompletion(), the builders' own quote, as HW1's promise is made).
@@ -2792,8 +2800,7 @@ public final class AutoBuilder {
     static String onSiteWords(Game game, BuildAdvice.Measure m, Map<BuildingsTemplate, Long> site) {
         StringBuilder works = new StringBuilder();
         long units = 0;
-        for (Map.Entry<BuildingsTemplate, Long> e : site.entrySet()) {
-            if (e.getValue() <= 0) continue;
+        for (Map.Entry<BuildingsTemplate, Long> e : awaited(m, site).entrySet()) {
             works.append(works.length() > 0 ? ", " : "").append(String.format("%,d ", e.getValue())).append(e.getKey().getName());
             units += e.getValue();
         }

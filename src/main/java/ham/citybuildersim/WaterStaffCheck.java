@@ -33,6 +33,8 @@ import java.util.TreeMap;
  *    measure some building would move with no order due says that.
  * 7. The grid's line once: a month in which a plant's order steps the wires first (PW9-G) and they are already on site, the grid's own
  *    step says why nothing is ordered, and nothing else does.
+ * 8. A highway and a street on site together (REV-SW1): the through traffic's line names and counts the highway alone, whose months
+ *    it gives, the street opening before it; a street alone on site is not a works it waits for.
  */
 public final class WaterStaffCheck {
     static final PrintStream out = System.out;
@@ -401,6 +403,48 @@ public final class WaterStaffCheck {
         check("THE GRID'S LINE IS SAID ONCE IN EACH (" + once + ")", once == stepped);
     }
 
+    /** EssentialWorksCheck.highways()'s town: through traffic far past its highways, a Paved Road on site, the cash to buy the highway. */
+    static void mixedSite(Path root) {
+        out.println("--- 8. a highway and a street on site: the through traffic's line is the highway's ---");
+        Game g = EssentialWorksCheck.town(root, "sw1-highways");
+        BuildAdvice.Measure highways = BuildAdvice.Measure.of(BuildAdvice.Kind.HIGHWAYS);
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate highway = bm.getTemplateByName("Elevated Highway"), street = bm.getTemplateByName("Paved Road");
+        InfrastructureManager roads = g.getInfrastructureManager();
+        roads.setLoad(BuildAdvice.highwayFlow(g) * 10);
+        roads.setThrough(0, LandManager.SQ_FT_PER_KM2 * 100, 0);
+        g.setCashForTest(AutoBuilder.reserve(g) + 1_000_000_000 * g.getPriceIndex().getIndex());
+        EssentialWorksCheck.quietly(() -> g.buildStack(street, 1, false));
+        AutoBuilder auto = g.getAutoBuilder();
+        auto.setOn(true, null);
+        pass(g);
+        long highwaysOnSite = bm.getStack(highway) == null ? 0 : bm.getStack(highway).getUnderConstruction();
+        // The street a point of work from done, so it opens before the highway.
+        BuildingsStacks streets = bm.getStack(street);
+        streets.setConstructionProgress(streets.pointsOnSite() - 1);
+        long streetsOnSite = bm.getStack(street) == null ? 0 : bm.getStack(street).getUnderConstruction();
+        g.setCashForTest(0);
+        int logged = auto.log().size();
+        pass(g);
+        AutoBuilder.Step s = EssentialWorksCheck.step(g, highways);
+        double streetOpens = bm.siteUnitMonths(street, 1, g.getBuildingOutputAtEveryPost());
+        double highwayOpens = bm.siteUnitMonths(highway, 1, g.getBuildingOutputAtEveryPost());
+        check(String.format("fixture: %d highway(s) and %d street(s) on site, the street opening first (%.1f months against %.1f), and the through traffic short with nothing more ordered",
+                        highwaysOnSite, streetsOnSite, streetOpens, highwayOpens),
+                highwaysOnSite > 0 && streetsOnSite > 0 && Math.ceil(streetOpens) < Math.ceil(highwayOpens) && s != null
+                        && s.outcome() == AutoBuilder.Outcome.AHEAD && auto.log().size() == logged && !auto.atTarget(g, highways));
+        long n = Math.round(Math.ceil(highwayOpens));
+        String want = String.format("while %,d %s on site %s to cover it, %s in about %,d month%s.", highwaysOnSite, highway.getName(),
+                highwaysOnSite == 1 ? "is" : "are", highwaysOnSite == 1 ? "opening" : "the first opening", n, n == 1 ? "" : "s");
+        List<String> l = lines(g, highways);
+        out.println("   said: " + l);
+        check("THE LINE NAMES AND COUNTS THE HIGHWAY ALONE, AND ITS MONTHS: " + want, l.size() == 1 && l.get(0).endsWith("; nothing more is ordered " + want));
+        check("...and a street alone on site is not a works the through traffic waits for",
+                AutoBuilder.awaited(highways, Map.of(street, 1L)).isEmpty() && AutoBuilder.awaited(highways, Map.of(street, 1L, highway, 2L)).equals(Map.of(highway, 2L)));
+        check("...while the streets' own line names every road on site",
+                AutoBuilder.awaited(BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS), Map.of(street, 1L, highway, 2L)).size() == 2);
+    }
+
     public static void main(String[] args) throws Exception {
         java.util.Locale.setDefault(java.util.Locale.CANADA);
         Path root = TempDirs.create("waterstaffcheck");
@@ -411,6 +455,7 @@ public final class WaterStaffCheck {
         cannotPay(root);
         notLabour(root);
         gridOnce();
+        mixedSite(root);
         out.println(fails == 0 ? "All checks passed." : fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
     }

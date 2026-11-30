@@ -70,7 +70,8 @@ queued rows):
 
 ## 3. What changed (★ the calls)
 
-`AutoBuilder` only (87 lines in, 14 out); `BuildAdvice` is untouched. PL1's diff
+`AutoBuilder` only, and one predicate in `BuildAdvice` (`waitsFor()`, the filter
+`firstCompletion()` already had, named so the line and the date read one rule). PL1's diff
 was read first: it touches BuildAdvice's power draw lines, and nothing here.
 
 - ★ **The line says why nothing is ordered** (the banner WHY NOTHING IS ORDERED).
@@ -107,7 +108,7 @@ was read first: it touches BuildAdvice's power draw lines, and nothing here.
 
 ## 4. The checks
 
-`WaterStaffCheck` (new, 51 assertions, 28 s; registered in AllChecks) on
+`WaterStaffCheck` (new, 55 assertions, 30 s; registered in AllChecks) on
 WorksFinanceCheck's town, its Water Treatment Plant taken out, two Pulp Mills on
 its founding wells: 6,270 of 26,051 units, 24% served, demand past the 18,000.
 
@@ -125,15 +126,19 @@ its founding wells: 6,270 of 26,051 units, 24% served, demand past the 18,000.
    money's line.
 6. Fresh water spent, with and without sea, with and without labour.
 7. The grid's line once (PowerWiresCheck's heldTown: 6 months).
+8. A highway and a street on site together (REV-SW1): the street opens in 0.3 months
+   and the three Elevated Highways in 509; the line counts and dates the highways.
 
-Red on main (M1, main's words on today's tree, 9 red: section 1 reads
+Red on main (M1, main's words on today's tree, 10 red: section 1 reads
 "could staff" in 25 of 25 months at 20-23% served, plus 14 of Elementary, 14 of
 Middle school, 7 of Childcare and 4 of General care). Mutations, each red:
 M2 AHEAD given nothingWords (3), M3 the figure a month late (1), M4 no staff
 branch (3), M5 fresh water never spent (3), M6 the wires' line too (1), M7 the
-test refuses a plant any trade of which has nobody (4), M8 the test reads no
+test refuses a plant any trade of which has nobody (4: section 5's card too), M8 the test reads no
 labour (4), M9 a card that moves it is not read (1), M10 the spent fresh works
-still read (1), M11 main's words for NOTHING only (4). M7 and M8 mutate
+still read (1), M11 main's words for NOTHING only (4). M12 the line names every road on
+site (2b5f38866's rule, 2), M13 the date unfiltered too (2); M2 is 4 since section 8.
+M7 and M8 mutate
 BuildAdvice's unit: the test the brief names, shown to be load-bearing.
 
 The trace is not moved, only words:
@@ -158,7 +163,23 @@ The other harnesses, one at a time on this PC:
 box is owed. "review not needed" by its own reading (no money, saves or
 threading in the diff); the brief has a stranger's review at the mends.
 
-## 5. The ensemble
+## 5. REV-SW1 (the stranger's review at 2b5f38866)
+
+One P1, mended, no second look: through traffic's site map holds every
+infrastructure works on site (`BuildAdvice.onSite()`, `roadKind`), so its line
+named and counted ordinary roads beside highways while `firstCompletion()` skips
+them; a Paved Road opening before the Elevated Highway was named as if it were what
+"the first opening" dated. Caused in section 8 on EssentialWorksCheck's town: at
+2b5f38866 the line reads "while 1 Paved Road, 8 Gravel Road, 3 Elevated Highway on
+site are to cover it, the first opening in about 509 months"; now "while 3 Elevated
+Highway on site are to cover it, the first opening in about 509 months". The report
+uses `AutoBuilder.awaited()` (what `BuildAdvice.waitsFor()` waits for); the planning
+map is untouched. With only streets on site, the line says no order is due. The
+streets' own line still names every road on site: a highway takes through traffic
+off them and the planner counts it. The ship file's title now says what the batch
+does.
+
+## 6. The ensemble
 
 Not owed: nothing the model reads changes (the lines are strings in the
 builder's state, `held`, read by the inbox and the Build page). Shown by the csvs
@@ -167,7 +188,7 @@ for byte. What seeds 6, 9 and 15 do: on 0.9.229 seed 6 has its line m336-346 and
 now says the plant on site and its months in all 11; 9 and 15 have none (short
 89 and 74 months under the threshold, no line: SW3).
 
-## 6. What is left
+## 7. What is left
 
 - SW2 (queued): the water works first on the city's own crews while water is
   short, T1-B's shape, with the share the builders would give it: 0.9.205 seed 6
