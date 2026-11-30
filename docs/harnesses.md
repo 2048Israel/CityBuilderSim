@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**277 harness files, 32,520 labelled assertions.** AllChecks runs 277 of them.
+**277 harness files, 32,524 labelled assertions.** AllChecks runs 277 of them.
 
 ## Which harnesses read which class
 
@@ -401,7 +401,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [VaultTable](map/VaultTable.md) | **none** |
 | [VaultView](map/VaultView.md) | PartnersCheck |
 | [WageBand](map/WageBand.md) | AlertsCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, CapitalGainsCheck, EducationCheck, EssentialWorksCheck, HouseholdCheck, HousingMarketCheck, HungerCheck, InvestCheck, KeptCheck, LabourCheck, LongPlaytest, NewUnitCheck, OutsideCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PowerPlanCheck, PrizeCheck, SaveFileCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, StaffingTieCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, ZoningCheck |
-| [WageLadder](map/WageLadder.md) | LabourCheck, PriceLevelCheck, PrizeCheck, ScaleCheck, WageLadderCheck |
+| [WageLadder](map/WageLadder.md) | InvestCheck, LabourCheck, PriceLevelCheck, PrizeCheck, ScaleCheck, WageLadderCheck |
 | [WantedPosts](map/WantedPosts.md) | StaffingTieCheck, WantedPostsCheck |
 | [Where](map/Where.md) | KeptCheck |
 | [WoodProducts](map/WoodProducts.md) | BankFailureCheck, BuildCardCheck, BuildingDataCheck, GdpCheck, IndustryViewCheck, WoodProductsCheck |
@@ -20793,7 +20793,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L603 dealFactor() of a sale is the factor of its move, one or more
   - L605 ...and the move of a sale is dearer, a purchase's weaker
 
-## InvestCheck.java - 346 labelled assertions
+## InvestCheck.java - 350 labelled assertions
 
 > Verifies the private investment engine: forecasting, the demand tests, and
 > the brake. Not part of the game.
@@ -21055,137 +21055,141 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1525 fixture: the city reforms its currency
   - L1526 a reform leaves the builders' index where it was
   - L1527 ...and the work in today's money a tenth of what it was
-  - L1541 fixture: the city's Houses are on site under its own contract, material still to draw
-  - L1558 a save carries every payer's contract on site, field for field
-  - L1580 an older save's contract on site is read as its template's owner's - the landlords', for Houses,
-  - L1584 ...the whole contract left, and the material the sites still owe
-  - L1586 ...with an allowance of what is left past the work still owed at its cash cost
-  - L1605 fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older
-- **L1610 the rebates on a new rental home (0.7.19, revised)**
-  - L1612 the landlords' apartment buildings are purpose-built rental and get all the tax back; a House does not qualify
-  - L1615 ...and the city and the bank's branch get none of it back: the city's rebate is the tax coming home
-  - L1648 fixture: the three Houses fall under $350,000, between, and past $450,000
-  - L1650 ...so the rebate is the whole of A, part of it, and nothing
-  - L1656 a landlord's apartment building costs it its price before the tax
-  - L1657 ...a House its price and the tax less the rebate on it
-  - L1659 ...and the repairs on either the bill with all its tax: no rebate reaches a repair
-  - L1668 the landlords' new apartments are recorded as bought from the builders, the work and its escalation, for the rebate
-  - L1675 fixture: the landlords have a rebate coming
-  - L1677 the next strike pays the landlords the builders' rate on it, handed to them apart
-  - L1679 ...and their sales tax, on an exempt rent, is nothing: the rebate is not a tax on them
-  - L1682 ...and the month closes the audit with the rebate in it
-  - L1700 fixture: the landlords ordered an apartment building and five Houses
-  - L1703 an apartment building's contract is booked to get all its tax back, the Houses' the share the rule gives them
-- **L1733 an order is tested on its whole cost, whoever pays (0.7.113)**
-  - L1765 fixture: prime is struck, the restaurants own their till, a Diner costs something, and both bars are above nothing
-  - L1767 fixture: the wait is counted (BA1) - a Diner opens after a wait, so each bar is struck on a cost grown over it (carry over 1)
-  - L1769 fixture: the city is not under a borrowing ban for the restaurants
-  - L1774 fixture: the rule until 0.7.112 asked nothing of it from a till holding twice its cost
-  - L1777 A CASH-RICH SECTOR'S ORDER THAT EARNS LESS THAN ITS INTEREST ON ITS WHOLE COST IS REFUSED
-  - L1780 ...and the same order on a loan is refused alike
-  - L1782 ...and half from the till and half borrowed, alike
-  - L1785 from the till, earning PROFIT_OVER_INTEREST times a month's interest at the real rate on its whole cost
-  - L1787 ...and a hair under that is refused
-  - L1789 on a loan, the same bar at the rate the loan is judged at builds it
-  - L1791 ...and a hair under that is refused
-  - L1793 the refusal's rate is the one the whole order is judged at: the till's, then the loan's
-  - L1804 fixture: those earnings fail the order's own bar (half from the till)
-  - L1806 \"AT PRIME\" FOLLOWS THE WHOLE COST: earnings that would carry prime's interest on what it borrows,
-  - L1818 fixture: the luxury shops own nothing, so their loan is priced past prime
-  - L1820 ...and earnings over prime's bar on the whole cost, under the order's, are refused at prime
-  - L1832 an order of three, the till paying for one, earning each its share of the bar on all three's cost is
-  - L1835 ...and earning half the lower bar, none of it - the slice the till pays for included
-- **L1878 every business may build ahead: an order on site does not stop the next, and counts as supply (BA1)**
-  - L1907 fixture: the builders have a month for the sites, and the city could staff a store
-  - L1912 fixture: the shops are short by several stores, with nothing of theirs on site: they order
-  - L1922 A SECTOR SHORT OF CAPACITY WITH ITS OWN ORDER ON SITE ORDERS AGAIN (the cap held it to one: \"already building\")
-  - L1924 ...the stores on site counted as baskets to come: only what is still missing is ordered, not the whole shortage again
-  - L1931 A SECTOR WHOSE ORDER ON SITE COVERS THE SHORTAGE DOES NOT ORDER AGAIN, with the order on site
-  - L1933 ...the shops' own coverage on site is what holds it (Retail.storeCoverageOnSite())
-  - L1940 fixture: no kitchen on site
-  - L1942 the kitchens' seats on site are the Diners' under construction: three Diners' tables, and the seats standing unchanged
-- **L1950 an order is the gap and the plots; the horizon grows with the lead (BA1)**
-  - L1960 fixture: the ground holds a thousand stores
-  - L1961 a shortfall that needs 600 stores is 600
-  - L1962 ...one baskets under 600 stores' is still 600 (rounded up)
-  - L1963 ...and 599 stores' exactly is 599
-  - L1965 fixture: at a point of site output a store waits for years
-  - L1966 ...whatever the wait: 600 stores' shortfall, its wait years long, is 600 (the cut that read the wait is gone)
-  - L1969 a gap of nothing orders one: floored at one
-  - L1970 ...a negative gap, one
-  - L1971 ...a building that holds nothing to count, one
-  - L1973 the ground for seven stores caps the order at seven
-  - L1974 ...and the gap's own when it is under the plots
-  - L1976 ...and no ground, no order
-  - L1980 fixture: the horizon starts at six months and goes no further than twelve
-  - L1981 horizonFor(0) is the least, PLANNING_HORIZON
-  - L1982 ...(3), the least too
-  - L1983 ...(6), the least where it ends
-  - L1984 ...(9), the lead itself
-  - L1985 ...(12), the lead itself and the most
-  - L1986 ...(20), never past HORIZON_MOST
-  - L1987 ...a lead that is not a number, HORIZON_MOST
-  - L1988 ...an endless lead, HORIZON_MOST
-  - L1989 ...the longest wait Double.MAX_VALUE reads (no builders at all), HORIZON_MOST
-  - L1990 ...a lead under nothing, the least
-  - L2000 leadFor(lead + horizonFor(lead)) is the lead, within 1e-9, for leads from 0 to 100 by a quarter month (worst
-  - L2001 ...because lead + horizonFor(lead) rises strictly with the lead, so the sum says its lead
-  - L2002 leadFor() of the least, six months, is no lead
-  - L2003 ...of anything under it, none
-  - L2009 a building that opens in 30 months is sized to 30 + HORIZON_MOST months (the lead was clamped to twelve until BA1)
-  - L2011 ...its growth the businesses' growthFactor() over them
-  - L2012 one that opens in 9: 9 + 9
-  - L2013 ...in 3: 3 + the least
-  - L2014 ...in 0: the least
-  - L2015 ...a stalled one (NaN) counts as none: the least
-  - L2016 ...the order that opens in a year and a half is sized for the demand a year after it opens, not six months
-- **L2023 the interest on the wait: a cost grown over the months until the order opens (BA1)**
-  - L2033 exactly 1 at no wait
-  - L2034 ...for a wait under nothing
-  - L2035 ...for a wait that is not a number
-  - L2036 ...for a rate of nothing, however long the wait
-  - L2037 ...for a rate under nothing
-  - L2039 a year's wait at 9% with no inflation expected: (1 + .09 / 12)^12
-  - L2040 ...a wait of 30 months
-  - L2041 ...half a month, a fraction of a month's interest
-  - L2043 with 5% inflation expected the rate it grows at is the real one, 4%: (1 + .04 / 12)^12
-  - L2046 ...and never under REAL_HURDLE_FLOOR of the rate, however much is expected: (1 + .09 x .25 / 12)^12
-  - L2049 infinite for a wait that never ends: Double.MAX_VALUE, which leadTime() reads for no builders
-  - L2051 ...and for an infinite one
-  - L2059 it rises with every month of wait, from 1
-  - L2062 with no output supplier a bare fixture's carry is exactly 1
-  - L2064 with one, 5 stores' carry is waitCarry() over leadTime() at that output
-  - L2066 ...above 1, a store waiting for the builders
-  - L2067 ...1 for no template
-  - L2068 ...1 for fewer than one
-  - L2070 with the builders giving the sites nothing the wait never ends and the carry is infinite
-  - L2073 ...and 1 again once no output is handed in
-  - L2091 fixture: the carry is a finite one over 1 for a single store behind a queue
-  - L2092 carryOf() is never under 1 and never falls as the order grows, from 1 to 200 stores
-  - L2093 ...and does rise: 200 stores wait longer than one
-- **L2099 the wait counts: an order that carries its interest as though it opened tomorrow does not when the queue is long (BA1)**
-  - L2127 fixture: the queue lengthens the Diner's wait, and so its carry, and a Diner costs the same on it
-  - L2132 fixture: it earns more than the interest on its cost as though it opened tomorrow (the test before the wait counted), under the interest on the cost grown ov...
-  - L2134 it passes servicesItsOwnDebt() on its whole cost at carry 1
-  - L2136 fixture: the till pays it all and the restaurants are not under a ban
-  - L2137 ...but behind the queue its interest test does not carry: the carry is the long wait's and the cost is grown by it
-  - L2139 ...and consider()'s own search refuses the same order
-  - L2142 fixture: the universities' site is cleared
-  - L2144 with the queue gone the wait is the Diner's own and the same order carries its interest
-  - L2146 ...and consider()'s search builds it
-- **L2152 the posts of a sector's own buildings on site are spoken for: staffing counts them (BA1)**
-  - L2163 fixture: the city has no room (crowding 0), so migration brings nobody for the gate's year and the draw is nothing
-  - L2178 fixture: the city's spare workers are enough for one store's posts and not for two's, in both bands it uses
-  - L2183 fixture: nothing of the shops' is on site
-  - L2184 with nothing of its own on site, a store passes the staffing test
-  - L2187 ...a Diner on site (another sector's) does not touch the shops' test
-  - L2192 with a store of its own on site, the workers it will need are not spare: the second store fails the test
-  - L2195 ...by the posts on site, band by band: the diploma band's spare falls by a store's diploma posts, the unskilled band's by its own and what came down to it
-  - L2199 ...the posts the sector has on site, BuildingManager.postsOnSite(), are the store's, job by job
-  - L2204 fixture: the store's site is cleared
-  - L2205 with the order gone the posts are not spoken for and the store passes again
-  - L2269 the run's tally is consistent: no more orders cleared than judged, none cleared ahead that was not cleared
-  - L2272 ...and no order is cleared for more than the business asked
+  - L1543 fixture: every job has a native wage slot and a slot in the saved labour state
+  - L1563 fixture: a positive native land quote puts the rebate cutoff strictly between the two labour costs
+  - L1574 fixture: the city's Houses are on site under its own contract, material still to draw
+  - L1591 a save carries every payer's contract on site, field for field
+  - L1613 an older save's contract on site is read as its template's owner's - the landlords', for Houses,
+  - L1617 ...the whole contract left, and the material the sites still owe
+  - L1619 ...with an allowance of what is left past the work still owed at its cash cost
+  - L1638 ...the legacy save keeps the wage rise that was set
+  - L1639 fixture: the saved land quote gives a rebate at founding labour and exactly zero at today's labour
+  - L1641 fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older
+- **L1646 the rebates on a new rental home (0.7.19, revised)**
+  - L1648 the landlords' apartment buildings are purpose-built rental and get all the tax back; a House does not qualify
+  - L1651 ...and the city and the bank's branch get none of it back: the city's rebate is the tax coming home
+  - L1684 fixture: the three Houses fall under $350,000, between, and past $450,000
+  - L1686 ...so the rebate is the whole of A, part of it, and nothing
+  - L1692 a landlord's apartment building costs it its price before the tax
+  - L1693 ...a House its price and the tax less the rebate on it
+  - L1695 ...and the repairs on either the bill with all its tax: no rebate reaches a repair
+  - L1704 the landlords' new apartments are recorded as bought from the builders, the work and its escalation, for the rebate
+  - L1711 fixture: the landlords have a rebate coming
+  - L1713 the next strike pays the landlords the builders' rate on it, handed to them apart
+  - L1715 ...and their sales tax, on an exempt rent, is nothing: the rebate is not a tax on them
+  - L1718 ...and the month closes the audit with the rebate in it
+  - L1736 fixture: the landlords ordered an apartment building and five Houses
+  - L1739 an apartment building's contract is booked to get all its tax back, the Houses' the share the rule gives them
+- **L1769 an order is tested on its whole cost, whoever pays (0.7.113)**
+  - L1801 fixture: prime is struck, the restaurants own their till, a Diner costs something, and both bars are above nothing
+  - L1803 fixture: the wait is counted (BA1) - a Diner opens after a wait, so each bar is struck on a cost grown over it (carry over 1)
+  - L1805 fixture: the city is not under a borrowing ban for the restaurants
+  - L1810 fixture: the rule until 0.7.112 asked nothing of it from a till holding twice its cost
+  - L1813 A CASH-RICH SECTOR'S ORDER THAT EARNS LESS THAN ITS INTEREST ON ITS WHOLE COST IS REFUSED
+  - L1816 ...and the same order on a loan is refused alike
+  - L1818 ...and half from the till and half borrowed, alike
+  - L1821 from the till, earning PROFIT_OVER_INTEREST times a month's interest at the real rate on its whole cost
+  - L1823 ...and a hair under that is refused
+  - L1825 on a loan, the same bar at the rate the loan is judged at builds it
+  - L1827 ...and a hair under that is refused
+  - L1829 the refusal's rate is the one the whole order is judged at: the till's, then the loan's
+  - L1840 fixture: those earnings fail the order's own bar (half from the till)
+  - L1842 \"AT PRIME\" FOLLOWS THE WHOLE COST: earnings that would carry prime's interest on what it borrows,
+  - L1854 fixture: the luxury shops own nothing, so their loan is priced past prime
+  - L1856 ...and earnings over prime's bar on the whole cost, under the order's, are refused at prime
+  - L1868 an order of three, the till paying for one, earning each its share of the bar on all three's cost is
+  - L1871 ...and earning half the lower bar, none of it - the slice the till pays for included
+- **L1914 every business may build ahead: an order on site does not stop the next, and counts as supply (BA1)**
+  - L1943 fixture: the builders have a month for the sites, and the city could staff a store
+  - L1948 fixture: the shops are short by several stores, with nothing of theirs on site: they order
+  - L1958 A SECTOR SHORT OF CAPACITY WITH ITS OWN ORDER ON SITE ORDERS AGAIN (the cap held it to one: \"already building\")
+  - L1960 ...the stores on site counted as baskets to come: only what is still missing is ordered, not the whole shortage again
+  - L1967 A SECTOR WHOSE ORDER ON SITE COVERS THE SHORTAGE DOES NOT ORDER AGAIN, with the order on site
+  - L1969 ...the shops' own coverage on site is what holds it (Retail.storeCoverageOnSite())
+  - L1976 fixture: no kitchen on site
+  - L1978 the kitchens' seats on site are the Diners' under construction: three Diners' tables, and the seats standing unchanged
+- **L1986 an order is the gap and the plots; the horizon grows with the lead (BA1)**
+  - L1996 fixture: the ground holds a thousand stores
+  - L1997 a shortfall that needs 600 stores is 600
+  - L1998 ...one baskets under 600 stores' is still 600 (rounded up)
+  - L1999 ...and 599 stores' exactly is 599
+  - L2001 fixture: at a point of site output a store waits for years
+  - L2002 ...whatever the wait: 600 stores' shortfall, its wait years long, is 600 (the cut that read the wait is gone)
+  - L2005 a gap of nothing orders one: floored at one
+  - L2006 ...a negative gap, one
+  - L2007 ...a building that holds nothing to count, one
+  - L2009 the ground for seven stores caps the order at seven
+  - L2010 ...and the gap's own when it is under the plots
+  - L2012 ...and no ground, no order
+  - L2016 fixture: the horizon starts at six months and goes no further than twelve
+  - L2017 horizonFor(0) is the least, PLANNING_HORIZON
+  - L2018 ...(3), the least too
+  - L2019 ...(6), the least where it ends
+  - L2020 ...(9), the lead itself
+  - L2021 ...(12), the lead itself and the most
+  - L2022 ...(20), never past HORIZON_MOST
+  - L2023 ...a lead that is not a number, HORIZON_MOST
+  - L2024 ...an endless lead, HORIZON_MOST
+  - L2025 ...the longest wait Double.MAX_VALUE reads (no builders at all), HORIZON_MOST
+  - L2026 ...a lead under nothing, the least
+  - L2036 leadFor(lead + horizonFor(lead)) is the lead, within 1e-9, for leads from 0 to 100 by a quarter month (worst
+  - L2037 ...because lead + horizonFor(lead) rises strictly with the lead, so the sum says its lead
+  - L2038 leadFor() of the least, six months, is no lead
+  - L2039 ...of anything under it, none
+  - L2045 a building that opens in 30 months is sized to 30 + HORIZON_MOST months (the lead was clamped to twelve until BA1)
+  - L2047 ...its growth the businesses' growthFactor() over them
+  - L2048 one that opens in 9: 9 + 9
+  - L2049 ...in 3: 3 + the least
+  - L2050 ...in 0: the least
+  - L2051 ...a stalled one (NaN) counts as none: the least
+  - L2052 ...the order that opens in a year and a half is sized for the demand a year after it opens, not six months
+- **L2059 the interest on the wait: a cost grown over the months until the order opens (BA1)**
+  - L2069 exactly 1 at no wait
+  - L2070 ...for a wait under nothing
+  - L2071 ...for a wait that is not a number
+  - L2072 ...for a rate of nothing, however long the wait
+  - L2073 ...for a rate under nothing
+  - L2075 a year's wait at 9% with no inflation expected: (1 + .09 / 12)^12
+  - L2076 ...a wait of 30 months
+  - L2077 ...half a month, a fraction of a month's interest
+  - L2079 with 5% inflation expected the rate it grows at is the real one, 4%: (1 + .04 / 12)^12
+  - L2082 ...and never under REAL_HURDLE_FLOOR of the rate, however much is expected: (1 + .09 x .25 / 12)^12
+  - L2085 infinite for a wait that never ends: Double.MAX_VALUE, which leadTime() reads for no builders
+  - L2087 ...and for an infinite one
+  - L2095 it rises with every month of wait, from 1
+  - L2098 with no output supplier a bare fixture's carry is exactly 1
+  - L2100 with one, 5 stores' carry is waitCarry() over leadTime() at that output
+  - L2102 ...above 1, a store waiting for the builders
+  - L2103 ...1 for no template
+  - L2104 ...1 for fewer than one
+  - L2106 with the builders giving the sites nothing the wait never ends and the carry is infinite
+  - L2109 ...and 1 again once no output is handed in
+  - L2127 fixture: the carry is a finite one over 1 for a single store behind a queue
+  - L2128 carryOf() is never under 1 and never falls as the order grows, from 1 to 200 stores
+  - L2129 ...and does rise: 200 stores wait longer than one
+- **L2135 the wait counts: an order that carries its interest as though it opened tomorrow does not when the queue is long (BA1)**
+  - L2163 fixture: the queue lengthens the Diner's wait, and so its carry, and a Diner costs the same on it
+  - L2168 fixture: it earns more than the interest on its cost as though it opened tomorrow (the test before the wait counted), under the interest on the cost grown ov...
+  - L2170 it passes servicesItsOwnDebt() on its whole cost at carry 1
+  - L2172 fixture: the till pays it all and the restaurants are not under a ban
+  - L2173 ...but behind the queue its interest test does not carry: the carry is the long wait's and the cost is grown by it
+  - L2175 ...and consider()'s own search refuses the same order
+  - L2178 fixture: the universities' site is cleared
+  - L2180 with the queue gone the wait is the Diner's own and the same order carries its interest
+  - L2182 ...and consider()'s search builds it
+- **L2188 the posts of a sector's own buildings on site are spoken for: staffing counts them (BA1)**
+  - L2199 fixture: the city has no room (crowding 0), so migration brings nobody for the gate's year and the draw is nothing
+  - L2214 fixture: the city's spare workers are enough for one store's posts and not for two's, in both bands it uses
+  - L2219 fixture: nothing of the shops' is on site
+  - L2220 with nothing of its own on site, a store passes the staffing test
+  - L2223 ...a Diner on site (another sector's) does not touch the shops' test
+  - L2228 with a store of its own on site, the workers it will need are not spare: the second store fails the test
+  - L2231 ...by the posts on site, band by band: the diploma band's spare falls by a store's diploma posts, the unskilled band's by its own and what came down to it
+  - L2235 ...the posts the sector has on site, BuildingManager.postsOnSite(), are the store's, job by job
+  - L2240 fixture: the store's site is cleared
+  - L2241 with the order gone the posts are not spoken for and the store passes again
+  - L2305 the run's tally is consistent: no more orders cleared than judged, none cleared ahead that was not cleared
+  - L2308 ...and no order is cleared for more than the business asked
 
 ## IslandLinkCheck.java - 61 labelled assertions
 

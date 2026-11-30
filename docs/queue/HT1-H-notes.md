@@ -278,6 +278,49 @@ the original 32-month money audit stays green (worst 3.24e-08 versus cent
 TownGridCheck.log. All owned jobs ended; no model hook. The one HT1-H
 TownGridCheck row is mended and retires through the ship file, no other row.
 
+### InvestCheck — complete
+
+Source tracing refines PW2's account: FS9 pins the month-12 quote wages,
+but the later legacy-save case uses native market wages again. Untouched
+current focus exits 1 with exactly the target premise red: m15, unit 10,
+wage index 1.1192227971869584; founding/current pretax structure
+1.1544024873968375 / 1.1558574887565942, materials 0.04659023491736116,
+both rebate shares 0, inferred 0, land 1.3965627773163e-6. The earlier
+m13 wage pin 1.25 is stale by the save. Evidence:
+`target/ht1-h/invest/original.log`. ★ Cause the legacy
+case at its own quote/save phase: native wage inputs and a land quote
+strictly between the model's founding/current labour-cost thresholds.
+Keep inherited contract prices/basis, holdings, tax and save assertions;
+do not make a profitable/unprofitable contrast by rewriting the contracts.
+The selected land interval must be valid and positive; if baseline materials
+or profit leave none, cause another native quote input rather than use an
+invalid negative land price or weaken the margin.
+Review removed a silent out-of-range role skip: all 11 JobTypes map to
+all 11 native wage slots, so hard array-shape premises now verify the input.
+Native focus exits 0 at m15: saved/loaded wage index 1.25; positive land
+1.1034848608682257e-6 per square foot (8000 square feet); founding/current
+structure 1.1544024873968375 / 1.1574535006973288; cutoff
+1.164755872934029. Both strict total-cost margins are
+0.0015255066502456. Loaded current rebate 0, founding-labour rebate
+0.00047176429372197107, inferred rebate 0. No prior contract was rewritten.
+Two fault proofs are required: ignore labour-cost repricing to redden the
+existing contrast label, and restore the old pre-rebuild legacy inference
+to redden the actual saved tax/rebate law while the contrast stays present.
+Both isolated proofs behave as required. The BuildingManager wage-cost
+mutant exits 1: the exact HT1-H contrast label, existing House repricing
+and bank-repair laws, and new strict-threshold premises fail (five reds).
+Both costs become 1.1544024873968375 and both rebates 0. The separate
+Game load-before-rebuild mutant exits 1 at exactly the original older-save
+contract rebate assertion: inferred 0.00047176429372197107 versus current
+rule 0; loaded wage index 1.25 and the contrast premise stay green.
+Neither mutant modifies tracked model source or normal model classes.
+Fresh full named InvestCheck exits 0 locally (compile 131 seconds, one
+harness passed), Maps regenerated, Stale 0 firm. All original money,
+contracts and save laws pass; all owned jobs ended. Complete figures,
+source hashes and mutant receipts: `target/ht1-h/invest/evidence.txt`;
+full named archive: `full-checks/`. The one HT1-H InvestCheck row is mended
+and retires through the ship file, no other row.
+
 ## Checks and integration
 
 ### FC3 integration — 0.9.237
