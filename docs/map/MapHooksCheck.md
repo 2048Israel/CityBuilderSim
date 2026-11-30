@@ -1,4 +1,4 @@
-# MapHooksCheck.java - 702 lines · 23 methods · 5 constants · harnesses
+# MapHooksCheck.java - 728 lines · 24 methods · 5 constants · harnesses
 
 `ham/citybuildersim/MapHooksCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -43,7 +43,7 @@
 > 
 >   9. THE KEY FOLDS TO ITS DOOR by the zoom, from its own head too.
 
-**Uses:** [MapBuildings](MapBuildings.md) (34), [MapBench](MapBench.md) (33), [CityMap](CityMap.md) (32), [World](World.md) (21), [BuildingsTemplate](BuildingsTemplate.md) (14), [Game](Game.md) (13), [CityNeeds](CityNeeds.md) (11), [BuildingVisual](BuildingVisual.md) (6), [TilePainter](TilePainter.md) (6), [FrameBench](FrameBench.md) (4), [Sectors](Sectors.md) (4), [BuildCard](BuildCard.md) (4), [MapCheck](MapCheck.md) (4), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FollowBench](FollowBench.md) (2), [BuildingManager](BuildingManager.md) (2), [LandMap](LandMap.md) (2), [JobType](JobType.md) (2), [Sector](Sector.md) (2), [Founding](Founding.md) (2), [BuildAdvice](BuildAdvice.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [NewUnit](NewUnit.md) (1), [BuildingCatalog](BuildingCatalog.md) (1), [BuildingLook](BuildingLook.md) (1), [FrameCheck](FrameCheck.md) (1), [MapFrame](MapFrame.md) (1), [Ports](Ports.md) (1)
+**Uses:** [CityMap](CityMap.md) (39), [MapBuildings](MapBuildings.md) (36), [MapBench](MapBench.md) (35), [World](World.md) (23), [BuildingsTemplate](BuildingsTemplate.md) (15), [Game](Game.md) (14), [CityNeeds](CityNeeds.md) (11), [BuildingVisual](BuildingVisual.md) (6), [TilePainter](TilePainter.md) (6), [FrameBench](FrameBench.md) (4), [Sectors](Sectors.md) (4), [BuildCard](BuildCard.md) (4), [MapCheck](MapCheck.md) (4), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [FollowBench](FollowBench.md) (2), [BuildingManager](BuildingManager.md) (2), [LandMap](LandMap.md) (2), [JobType](JobType.md) (2), [Sector](Sector.md) (2), [Founding](Founding.md) (2), [BuildAdvice](BuildAdvice.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [NewUnit](NewUnit.md) (1), [BuildingCatalog](BuildingCatalog.md) (1), [BuildingLook](BuildingLook.md) (1), [FrameCheck](FrameCheck.md) (1), [MapFrame](MapFrame.md) (1), [Ports](Ports.md) (1)
 
 ## Sections
 
@@ -53,8 +53,8 @@
 | 243 | · 3: the map against the painter |
 | 343 | · 4 and 5: the card in the window |
 | 498 | · 6: a set lit |
-| 583 | · 7: what a page lights |
-| 651 | · 8 and 9 |
+| 609 | · 7: what a page lights |
+| 677 | · 8 and 9 |
 
 ## Constants
 
@@ -77,7 +77,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 56 | 647 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
+| 56 | 673 | **type** `public class MapHooksCheck` | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildings lights those and nothing else (UX5: MapBuildings, CityMap's WHAT S... |
 | 61 | 1 | `static void check(String label, boolean ok)` |  |
 | 63 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 83 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -112,24 +112,25 @@
 | 414 | 13 | `static boolean openOn(Game g, MapBench b, String name) throws Exception` | The card of a kind opened by a click; whether it opened. |
 | 428 | 69 | `static void closes(Game g, MapBench b) throws Exception` |  |
 
-### 6: a set lit (lines 498-582)
+### 6: a set lit (lines 498-608)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 500 | 4 | `static boolean of(MapBuildings.Lit set, List<CityMap.Standing> seen)` |  |
 | 506 | 5 | `static Set<CityMap.Standing> inView(MapBench b, MapBuildings.Lit set) throws Exception` | The buildings of a set whose boxes are in the view. |
-| 512 | 70 | `static void lit(Game g, MapBench b) throws Exception` |  |
+| 513 | 15 | `static CityMap.Standing carried(Game g, MapBench b) throws Exception` | A building in the plan of a district that counts none of its kind, or null. |
+| 529 | 79 | `static void lit(Game g, MapBench b) throws Exception` |  |
 
-### 7: what a page lights (lines 583-650)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 585 | 65 | `static void pages(Game g, MapBench b) throws Exception` |  |
-
-### 8 and 9 (lines 651-702)
+### 7: what a page lights (lines 609-676)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 653 | 35 | `static void needs(Game g, MapBench b) throws Exception` |  |
-| 689 | 13 | `static void key(MapBench b) throws Exception` |  |
+| 611 | 65 | `static void pages(Game g, MapBench b) throws Exception` |  |
+
+### 8 and 9 (lines 677-728)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 679 | 35 | `static void needs(Game g, MapBench b) throws Exception` |  |
+| 715 | 13 | `static void key(MapBench b) throws Exception` |  |
 
