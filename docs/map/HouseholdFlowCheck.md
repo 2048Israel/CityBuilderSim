@@ -1,4 +1,4 @@
-# HouseholdFlowCheck.java - 849 lines · 25 methods · 5 constants · harnesses
+# HouseholdFlowCheck.java - 910 lines · 25 methods · 5 constants · harnesses
 
 `ham/citybuildersim/HouseholdFlowCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      households into that dust, into a real cell that went hungry, and out
 > ... (4 more lines in the source)
 
-**Uses:** [FamilyStructure](FamilyStructure.md) (88), [PayTier](PayTier.md) (72), [Household](Household.md) (70), [HouseholdBalance](HouseholdBalance.md) (34), [UnemployedHousehold](UnemployedHousehold.md) (17), [LongPlaytest](LongPlaytest.md) (6), [AgeBand](AgeBand.md) (4), [AdultStage](AdultStage.md) (3), [GameFiles](GameFiles.md) (2), [Game](Game.md) (2), [Equity](Equity.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevel](PriceLevel.md) (1)
+**Uses:** [FamilyStructure](FamilyStructure.md) (103), [PayTier](PayTier.md) (85), [Household](Household.md) (76), [HouseholdBalance](HouseholdBalance.md) (36), [UnemployedHousehold](UnemployedHousehold.md) (17), [LongPlaytest](LongPlaytest.md) (6), [AgeBand](AgeBand.md) (4), [AdultStage](AdultStage.md) (3), [GameFiles](GameFiles.md) (2), [Game](Game.md) (2), [Equity](Equity.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevel](PriceLevel.md) (1)
 
 **Used by (3):** [CapitalGainsCheck](CapitalGainsCheck.md), [CardCheck](CardCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md)
 
@@ -108,7 +108,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 77 | 773 | **type** `public class HouseholdFlowCheck` | Money follows people: the households' balance carries each month's own flows - the retiring, the ageing on, the dead and the leavers - with the stocks they hold, before the census pool nets what is left (HS1). |
+| 77 | 834 | **type** `public class HouseholdFlowCheck` | Money follows people: the households' balance carries each month's own flows - the retiring, the ageing on, the dead and the leavers - with the stocks they hold, before the census pool nets what is left (HS1). |
 | 86 | 5 | `static void check(String label, double got, double want)` |  |
 | 92 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 97 | 5 | `static void quietly(Runnable r)` |  |
@@ -134,5 +134,5 @@
 | 260 | 6 | `private HouseholdBalance.Census census()` _(in HouseholdFlowCheck.Town)_ |  |
 | 269 | 6 | `static Household ate(Household c, double shortBy, double shortAtFull)` | A cell whose last sale left `shortBy` of its baskets unbought, and `shortAtFull` of them with the shelves full. |
 | 280 | 3 | `static boolean isZero(double x)` | True for a figure that is nought to the tolerance. |
-| 284 | 565 | `public static void main(String[] args) throws Exception` |  |
+| 284 | 626 | `public static void main(String[] args) throws Exception` |  |
 

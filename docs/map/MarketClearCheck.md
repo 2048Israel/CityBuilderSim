@@ -1,4 +1,4 @@
-# MarketClearCheck.java - 868 lines · 56 methods · 19 constants · harnesses
+# MarketClearCheck.java - 880 lines · 56 methods · 19 constants · harnesses
 
 `ham/citybuildersim/MarketClearCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -117,7 +117,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 808 | **type** `public class MarketClearCheck` | A market that has offers enough gives every buyer its whole bid, and the buyer imports nothing (MKR1); a draw hands over what it says it took (MKR2). |
+| 61 | 820 | **type** `public class MarketClearCheck` | A market that has offers enough gives every buyer its whole bid, and the buyer imports nothing (MKR1); a draw hands over what it says it took (MKR2). |
 | 99 | 4 | `static void check(String label, boolean ok)` |  |
 | 104 | 3 | `static boolean near(double a, double b, double rel)` |  |
 | 109 | 1 | `static double oldShare(double asked, double bid)` | The old line's share of a whole fill: what x * fill / bid came to when fill == bid. |
@@ -196,7 +196,7 @@
 | 646 | 37 | `static void section6(Town t)` |  |
 | 684 | 18 | `static void section7()` |  |
 
-### THE DRAWS (MKR2) (lines 703-868)
+### THE DRAWS (MKR2) (lines 703-880)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -208,6 +208,6 @@
 | 736 | 5 | `static double soldHome(List<Sector> makers, Good good)` |  |
 | 743 | 17 | `static Drawn draw(Game g, Good good, double units, double[] stocks, double ahead)` | A quote of `units` with `ahead` drawn first, then the two draws, by the railway's sector (it draws its coal this way), off sheds holding `stocks`. |
 | 762 | 7 | `static double stepOff(boolean low)` | A draw whose old piece from a lone maker holding BIG of it is a step low, or a step high. |
-| 770 | 81 | `static void section8(Town t)` |  |
-| 852 | 16 | `public static void main(String[] args)` |  |
+| 770 | 93 | `static void section8(Town t)` |  |
+| 864 | 16 | `public static void main(String[] args)` |  |
 

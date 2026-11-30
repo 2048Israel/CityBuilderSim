@@ -1,4 +1,4 @@
-# SummaryScreen.java - 1,558 lines · 33 methods · 8 constants · interface
+# SummaryScreen.java - 1,560 lines · 33 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/SummaryScreen.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -36,24 +36,24 @@
 | 139 | THE LEFT PANEL |
 | 277 | SUMMARY, OR DASHBOARD |
 | 448 | THE SUMMARY IS A PROBLEM LIST NOW. |
-| 731 | · · what needs you |
-| 769 | · · the symptoms |
-| 834 | · ECONOMY |
-| 865 | · BANK |
-| 901 | · TRADE - the city's edge, in one line. |
-| 936 | · THE TWO POCKETS, AND WHICH MONEY EACH IS IN. |
-| 1041 | · TAX |
-| 1063 | · LABOUR - and this is the one Jerus asked for by name. |
-| 1156 | · SCHOOLS |
-| 1194 | · PEOPLE |
-| 1212 | · HEALTH |
-| 1241 | · SAFETY (2026-09-11) |
-| 1271 | · RESOURCES |
-| 1302 | · LAND |
-| 1341 | · SECTOR CASH |
-| 1353 | · BUILDINGS, and this is where the folding pays for itself. |
-| 1431 | · THE VITALS, which are never folded away. |
-| 1463 | · AND WHATEVER IS ACTUALLY WRONG. |
+| 733 | · · what needs you |
+| 771 | · · the symptoms |
+| 836 | · ECONOMY |
+| 867 | · BANK |
+| 903 | · TRADE - the city's edge, in one line. |
+| 938 | · THE TWO POCKETS, AND WHICH MONEY EACH IS IN. |
+| 1043 | · TAX |
+| 1065 | · LABOUR - and this is the one Jerus asked for by name. |
+| 1158 | · SCHOOLS |
+| 1196 | · PEOPLE |
+| 1214 | · HEALTH |
+| 1243 | · SAFETY (2026-09-11) |
+| 1273 | · RESOURCES |
+| 1304 | · LAND |
+| 1343 | · SECTOR CASH |
+| 1355 | · BUILDINGS, and this is where the folding pays for itself. |
+| 1433 | · THE VITALS, which are never folded away. |
+| 1465 | · AND WHATEVER IS ACTUALLY WRONG. |
 
 ## Constants
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 40 | 1519 | **type** `final class SummaryScreen` | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen folded sections - and the problem list that decides what goes red, dr... |
+| 40 | 1521 | **type** `final class SummaryScreen` | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen folded sections - and the problem list that decides what goes red, dr... |
 | 45 | 1 | `SummaryScreen(UserInterface ui)` |  |
 
 ### HEADROOM, NOT SATISFACTION (lines 47-126)
@@ -115,7 +115,7 @@
 | 423 | 7 | `Label foldLink(String text, Runnable act)` |  |
 | 438 | 9 | `Label panelNote(String text)` | A caption inside an open section - a sub-heading, or a note. |
 
-### THE SUMMARY IS A PROBLEM LIST NOW. (lines 448-1558)
+### THE SUMMARY IS A PROBLEM LIST NOW. (lines 448-1560)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -127,14 +127,14 @@
 | 542 | 10 | `java.util.List<Watch> watchAll()` | Everything with a lever, measured against its own line: CityNeeds' list (0.7.24; it was measured here), each need with the door to the screen that answers it. |
 | 559 | 7 | `Runnable financesDoor(CityNeeds.Kind kind)` | Where a Finances row goes (0.7.32, the Finances spec's D17), through FinancesScreen.open() so it lands where it says rather than on the last page the tab had open (its B8): TREASURY on the hub, FALLS DUE on the hub's ... |
 | 573 | 47 | `Runnable goTo(CityNeeds.Go go)` | Where a need's row goes: the Build category that answers it, the land office, the builders' books, Finances, the bank, or the Policy page of the promise, the wage floor or the taxes - the doors watchAll() opened befor... |
-| 629 | 92 | `java.util.List<Watch> citySymptoms()` | The readings with no dial of their own. |
-| 722 | 3 | `void panelSummaryRows(VBox body)` |  |
-| 726 | 55 | `private void summaryRows(VBox body)` |  |
-| 783 | 18 | `VBox panelHeading(String text)` | A rule and a caption, dividing the panel's two halves. |
-| 810 | 3 | `void panelDashboardSections(VBox body)` | The thirteen sections, folded the way the player left them. |
-| 814 | 575 | `private void dashboardSections(VBox body)` |  |
-| 1395 | 4 | `void refreshCityPanel()` | The city panel, drawn kept (UP2): the nodes the last draw made, this month's figures set on them (ui.cityPool). |
-| 1400 | 128 | `private void drawCityPanel()` |  |
-| 1541 | 12 | `HBox careLine(String label, CareType care, double needed, double[] staffing)` | One coverage row: the percentage, and the two numbers behind it. |
-| 1555 | 3 | `String shorten(String name)` | Keeps building names inside the panel's fixed-width column. |
+| 629 | 94 | `java.util.List<Watch> citySymptoms()` | The readings with no dial of their own. |
+| 724 | 3 | `void panelSummaryRows(VBox body)` |  |
+| 728 | 55 | `private void summaryRows(VBox body)` |  |
+| 785 | 18 | `VBox panelHeading(String text)` | A rule and a caption, dividing the panel's two halves. |
+| 812 | 3 | `void panelDashboardSections(VBox body)` | The thirteen sections, folded the way the player left them. |
+| 816 | 575 | `private void dashboardSections(VBox body)` |  |
+| 1397 | 4 | `void refreshCityPanel()` | The city panel, drawn kept (UP2): the nodes the last draw made, this month's figures set on them (ui.cityPool). |
+| 1402 | 128 | `private void drawCityPanel()` |  |
+| 1543 | 12 | `HBox careLine(String label, CareType care, double needed, double[] staffing)` | One coverage row: the percentage, and the two numbers behind it. |
+| 1557 | 3 | `String shorten(String name)` | Keeps building names inside the panel's fixed-width column. |
 
