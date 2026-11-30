@@ -133,16 +133,28 @@ TownGridCheck: one red, named here and in the ship file:
 
 ## 6. Negative monthly GDP left
 
-The claimed site on main-shaped saves (section 2's third call) is the one left that FC3 knows of, and it ends with the site. The
-ensemble and the suite name any other; the 80 runs' figures are in section 7.
+None in the ensemble: no month of any of the 80 runs has GDP under nothing (the CSVs' `gdp_month`, every row), and no run has a
+LongPlaytest finding. On ZERO_HOT seed 3 (the run ASH4c read -85.08 at m275 in) every month from 260 to 285 is at least 920. The
+ASH4 classes' own run was not replayed: the ensemble's is main's 0.9.236 with FC3. The one left FC3 knows of is the claimed site of a
+city saved by main in the middle of a handover (section 2's third call), which ends with that site.
 
 ## 7. The ensemble and the dry run
 
-REV-FC3's second look: SHIP (2026-11-30). Where this stands: the branch is merged with main's ca3527fc8 (0.9.229) and its docs
-regenerated; the 80-run ensemble has **not started**. At 03:41 the box held the nightly and WM1's ensemble waiting (the box takes two
-heavy jobs, a third goes to the laptop), ASH4-A's is ahead of this one too, and the laptop restarts at 05:00: no run that would not end
-by 04:50. Next: after the boot, merge main if it moved (WM1 first, then compare with docs/ensemble/WM1.md, else with 0.9.228.md),
-start `tools/ensemble/ensemble.sh FC3` when nothing of it runs on the laptop, commit `docs/ensemble/FC3.md`, then mail "FC3 dry run?".
+REV-FC3's second look: SHIP (2026-11-30). Merged with main's 0.9.236 (35ca803e0, ASH4-A) and run once on that head, d85f3f734 (the
+docs regenerated after are b6c3fed00), on the gate box, behind FAR1's gate and UX8's dry run, 80 of 80 runs: `docs/ensemble/FC3.md`,
+its data files named, against `docs/ensemble/0.9.236.md`.
+
+- **Verdict: PASS.** Hard criteria 10 of 10 (M1 0 months in every policy, F1 0 of 16 in every policy); 23 of 26 criteria, H1 retired.
+- T2 (final population, at least 75% of the baseline): AUTO2 7.09 m against 6.83 m, ZERO_SLACK 5.38 m against 4.90 m, ZERO_HOT
+  15,124 against 15,933, SHOCK 175,006 against 160,302, HIGH 81,414 against 71,072. All pass.
+- **A3 (info) moved from PASS to FAIL:** seed 0 has a spell of 12 months of yoy under -10% (to m2367) where the threshold is under 12;
+  the baseline's longest was 3 in this version and 11 on 0.9.227, so it is a knife edge on one seed of 16. No code of FC3's reads the
+  price level.
+- A2 and R2 fail as in the baseline. R2 (HIGH, unemployment over its twin) is 0.44% against 0.33%, both under the 0.50% asked.
+- An earlier start on the laptop (2026-11-30 08:42, the box full) was stopped at 28 minutes, its five first runs unfinished: about ten
+  hours at that pace. Nothing of it was used.
+
+The dry run follows.
 
 ## For the manual
 
