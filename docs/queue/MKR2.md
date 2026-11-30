@@ -10,14 +10,11 @@ nothing books the step (a buyer told it took a step more than the maker gave,
 or a maker giving a step past what the buyer counts). It is the family MKR1
 mended in the clearing.
 
-The build: hand a draw over with MKR1's exact allocation (`Markets.allocate()`,
-`less()`: exact amounts, every give at most the largest double of what the buyer
-needs and the maker has), not the grid of the bid's last digit an earlier MKR1
-used, which the review rejected. Return as `local` what the trades gave and as
-imported exactly what is left of the units. `quote()` predicts the draw
-(`local = min(units, held)`; the builder's estimate, `Game`'s
-`materialsFromPlant`, the build card): it must predict the same figures, or say
-why it need not. A harness on MarketClearCheck's pattern: a draw whose old piece
-is a step off, one maker and several, the trades summed with BigDecimal against
-the `Draw` and against each shed's stock and rest, and the quote against the
-draw. Every draw's last digits move: the suite and an ensemble judge it.
+The build: hand a draw over with MKR1's `Markets.handOver()` and return as `local`
+and as imported what it gave and left. `quote()` predicts the draw
+(`local = min(units, held)`; the builder's estimate, `Game`'s `materialsFromPlant`,
+the build card): it must predict the same figures, or say why it need not. A
+harness section on MarketClearCheck's pattern, red on the old lines: a draw whose
+old piece is a step off, one maker and several, and the quote against the draw.
+Main's level is the bar, as for MKR1: no exact sums. Every draw's last digits move:
+the suite and an ensemble judge it.
