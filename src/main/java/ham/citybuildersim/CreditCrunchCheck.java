@@ -399,15 +399,17 @@ public final class CreditCrunchCheck {
         homes.sort(java.util.Comparator.comparingInt(BuildingsTemplate::getDwellings).reversed());
         // ...the landlords' own (HO1), and the room a dwelling takes with it the most any has taken so far: the families who own
         // theirs stay, so a retired block's tenants press on fewer homes and take more than two households of room a dwelling.
+        // The last step is a single door's own: what the last one took, or the one just stood added, which the assertion measures by.
         double perDwelling = 2;
         for (BuildingsTemplate t : homes) {
-            while (bm.removable(t) > 0 && room(g) - perDwelling * t.getDwellings() >= MARGIN) {
+            boolean door = t.getDwellings() == 1;
+            while (bm.removable(t) > 0 && room(g) - (door && Double.isFinite(singleDoorRoom) ? singleDoorRoom : perDwelling * t.getDwellings()) >= MARGIN) {
                 double before = room(g);
                 if (bm.retire(t, 1) < 1) break;
                 cutHomes += t.getDwellings();
                 double removedRoom = before - room(g);
                 perDwelling = Math.max(perDwelling, removedRoom / t.getDwellings());
-                if (t.getDwellings() == 1 && removedRoom > 0) singleDoorRoom = Math.min(singleDoorRoom, removedRoom);
+                if (door && removedRoom > 0) singleDoorRoom = removedRoom;
             }
         }
         roomAfterCut = room(g);
