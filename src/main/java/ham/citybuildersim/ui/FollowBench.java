@@ -836,7 +836,7 @@ public final class FollowBench {
 
     /**
      * What the copy's clicks do to the player's prefs, in the real window, on the FX thread, for the city {@code game} (TR2-G,
-     * ReplayCheck section 11): the drawer's pin and the construction tab clicked outside the copy, in it, and outside it again, the
+     * ReplayCheck section 11): the construction tab clicked outside the copy, in it, and outside it again, the
      * prefs file (in the city's own scratch folder, never the player's) and the prefs in memory read after each. The findings are
      * {label, "true"/"false"} pairs.
      */
@@ -862,30 +862,26 @@ public final class FollowBench {
         GameFiles files = game.getGameFiles();
         Path file = files.getDirectory().resolve(GamePrefs.FILE);
         GamePrefs player = ui.prefs;
-        player.setDrawerPinned(false);
         player.setConstructionOpen(false);
-        add(out, "fixture: the player's prefs, unpinned and folded, are on disk in the window's own scratch folder", player.save(files) && Files.isRegularFile(file));
+        add(out, "fixture: the player's prefs, the panel folded, are on disk in the window's own scratch folder", player.save(files) && Files.isRegularFile(file));
         byte[] before = ReplayCheck.bytesOrNull(file);
         String values = gson.toJson(player);
 
-        // Outside the copy a click on the pin and on the tab still changes the prefs and saves them.
-        clicked(ui, pin(ui));
+        // Outside the copy a click on the tab still changes the prefs and saves them.
         clicked(ui, ui.constructionTab);
         GamePrefs saved = GamePrefs.load(files);
-        add(out, "outside the copy a click on the drawer's pin and on the construction tab change the player's prefs and save them to his folder",
-                player.isDrawerPinned() && player.isConstructionOpen() && saved.isDrawerPinned() && saved.isConstructionOpen());
-        clicked(ui, pin(ui));
+        add(out, "outside the copy a click on the construction tab changes the player's prefs and saves them to his folder",
+                player.isConstructionOpen() && saved.isConstructionOpen());
         clicked(ui, ui.constructionTab);
-        add(out, "fixture: a second click on each puts them back, the file as it was at the start", !player.isDrawerPinned() && !player.isConstructionOpen()
+        add(out, "fixture: a second click puts it back, the file as it was at the start", !player.isConstructionOpen()
                 && Arrays.equals(before, ReplayCheck.bytesOrNull(file)));
 
-        // In the copy the same clicks do what they do there, and no more.
+        // In the copy the same click does what it does there, and no more.
         ReplayMode mode = ui.replayMode();
         mode.enterFolder(recording);
         add(out, "fixture: the replay is on and the window's game is the recording's copy", mode.isOn() && ui.game != game && ui.game.isReplayCopy());
-        clicked(ui, pin(ui));
         clicked(ui, ui.constructionTab);
-        add(out, "in the copy the pin pins and the tab opens the panel, as they do outside it", ui.prefs.isDrawerPinned() && ui.prefs.isConstructionOpen());
+        add(out, "in the copy the tab opens the panel, as it does outside it", ui.prefs.isConstructionOpen());
         // Whatever else a click in the copy can set: the map's toggles, the Reports' pins, the dashboard, the settings menu's two.
         ui.prefs.setPanelDashboard(!ui.prefs.isPanelDashboard());
         ui.prefs.setPauseOnEvents(!ui.prefs.isPauseOnEvents());
@@ -899,7 +895,7 @@ public final class FollowBench {
         ui.prefs.setMapLegendFolded(!ui.prefs.isMapLegendFolded());
         ui.prefs.save(ui.game.getGameFiles());
         add(out, "in the copy, the prefs in memory that the clicks changed are the copy's: the player's are as they were, every value",
-                gson.toJson(player).equals(values) && !player.isDrawerPinned() && !player.isConstructionOpen());
+                gson.toJson(player).equals(values) && !player.isConstructionOpen());
         add(out, "in the copy, the prefs save leaves the player's file byte for byte as it was", Arrays.equals(before, ReplayCheck.bytesOrNull(file)));
         add(out, "in the copy, the prefs save writes no prefs file to the copy's own folder either",
                 !Files.exists(ui.game.getGameFiles().getDirectory().resolve(GamePrefs.FILE)));
@@ -911,16 +907,10 @@ public final class FollowBench {
         add(out, "the first prefs save after the replay leaves the player's file as it was before the copy's clicks", Arrays.equals(before, ReplayCheck.bytesOrNull(file)));
 
         // And the player's clicks outside the copy still save as they did.
-        clicked(ui, pin(ui));
         clicked(ui, ui.constructionTab);
         GamePrefs after = GamePrefs.load(files);
-        add(out, "after the replay a click on the drawer's pin and on the construction tab still change the player's prefs and save them",
-                ui.prefs.isDrawerPinned() && ui.prefs.isConstructionOpen() && after.isDrawerPinned() && after.isConstructionOpen());
-    }
-
-    /** The drawer's pin: the first of the bar's two parts, made again at every draw (UserInterface.drawDrawerBar), so asked for each time. */
-    private static Node pin(UserInterface ui) {
-        return ui.drawerBar.getChildren().get(0);
+        add(out, "after the replay a click on the construction tab still changes the player's prefs and saves them",
+                ui.prefs.isConstructionOpen() && after.isConstructionOpen());
     }
 
     /** A click the way the scene delivers one to the node's handler: the event the node's onMouseClicked is given. */

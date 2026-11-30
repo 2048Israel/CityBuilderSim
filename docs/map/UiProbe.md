@@ -104,7 +104,7 @@
 | 145 | 1 | `private UiProbe()` |  |
 | 191 | 17 | `static double[] pulse(javafx.scene.Scene sc) throws Exception` | The pulse's CSS and layout, as a frame runs them (Scene.focusCleanup and doCSSPass, then doLayoutPass; by reflection, since the toolkit is on the class path): {CSS ms, layout ms}. |
 | 210 | 9 | `private static Method forgetChrome()` | UserInterface.forgetChrome() where the chrome is kept (UP2), or null on a build that rebuilds it. |
-| 221 | 7 | `private static void chrome() throws Exception` | The chrome drawn again, as every redraw draws it: the header, the rail, the city panel, the construction panel and the inbox. |
+| 221 | 7 | `private static void chrome() throws Exception` | The chrome drawn again, as every redraw draws it: the header, the rail, the construction panel, the inbox and the alert row. |
 | 230 | 5 | `private static<T> T fx(Callable<T> c) throws Exception` | The window's pump: runs on the FX thread and waits for the answer. |
 | 236 | 1 | **type** `private record Screen(String name, Runnable show)` |  |
 | 239 | 16 | `private static List<Screen> screens()` | The thirteen rail screens, in rail order. |
