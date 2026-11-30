@@ -646,6 +646,11 @@ public class ScaleCheck {
         try {
             quietly(() -> {
                 g.run();
+                // THE SCHOOLS ARE THE ONES IT BUILDS (EDU2): with the founding schools two of this town's classes of home stand within a
+                // hair of a tie at month 122, so the small copy and its K-times copy have whole cells take different ones (5e-7 of rent
+                // apart: 1,159 of one class wanted against 2,009) and the 1900 laws compare two homes markets instead of two scales. Their
+                // scaling is FoundingSchoolsCheck's (K sets) and section 9's, whose towns hold them.
+                g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
                 LongPlaytest.build(g, "House", 40);
                 LongPlaytest.build(g, "Convenience Store", 3);
                 LongPlaytest.build(g, "Mixed Farm", 2);
@@ -1466,8 +1471,12 @@ public class ScaleCheck {
             // MortgageCheck and BankCheck: the bank's equity moved by its income and its named causes.
             if (g.getBank().getBranches() > 0) {
                 Bank.EquityMovement em = g.getBank().equityMovement();
-                miss("the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)", 1e-6, 1e-6,
-                        em.residual(), em.scale());
+                // ...the floor at the size of the SHEET too (EDU2): its equity is what the sheet's cash and deposits leave, so its closing rounds
+                // at their size, which em.scale() does not read. Where the equity is thin (a copy's 1.2e8 of a sheet of 2.1e10, whose
+                // step is 3.8e-6) the 5.4e-6 missed is one or two steps of that, but the tolerance read against it was a floor of 1.9e-6.
+                double sheet = Math.abs(g.getBank().getCash()) + g.getBank().getDeposits();
+                miss("the bank's equity moved by its income and named causes (MortgageCheck, BankCheck)", 1e-6,
+                        Math.max(1e-6, MoneyAudit.ULP_STEPS * Math.ulp(sheet)), em.residual(), em.scale());
             }
             // LongPlaytest: the audit's MONEY lines are the central bank's issued less retired.
             double made = cb.getIssued() - cb.getRetired();

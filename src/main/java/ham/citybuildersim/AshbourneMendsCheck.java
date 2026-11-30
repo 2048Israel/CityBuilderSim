@@ -407,6 +407,8 @@ public class AshbourneMendsCheck {
         double each = g.quoteBuild(road, 1).total;
         long roads = (long) Math.ceil(2 * Math.max(surplus, g.surplusOverLastYear()) / each) + 1;
         g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + road.getLandSqFt() * (double) roads);
+        // ...and the cash for them, for its year's surplus moves with what it starts with (EDU2's founding schools' fees): the treasury's, whatever it has saved.
+        g.setCashForTest(Math.max(g.getCash(), 2 * roads * each));
         check("fixture: it builds roads costing more than its year's surplus", g.buildStack(road, roads, false) == Game.BuildResult.SUCCESS);
         g.setRolloverMode(Rollover.Mode.SAME_STRUCTURE);
         for (int waited = 0; !(note.principalDueNextMonth() > 0) && waited < 3; waited++) play(g);

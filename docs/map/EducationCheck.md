@@ -1,4 +1,4 @@
-# EducationCheck.java - 1,971 lines · 19 methods · 23 constants · harnesses
+# EducationCheck.java - 1,973 lines · 19 methods · 23 constants · harnesses
 
 `ham/citybuildersim/EducationCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -60,34 +60,34 @@
 > and the month or the course stepped by hand, where they were cities played hundreds of months. The one section still reading a condition off a played city is
 > "the queue for a job includes the overqualified", which builds the city it reads.
 
-**Uses:** [EducationType](EducationType.md) (132), [TaxPolicy](TaxPolicy.md) (77), [WageBand](WageBand.md) (49), [Education](Education.md) (48), [Game](Game.md) (43), [JobType](JobType.md) (39), [PriceLevel](PriceLevel.md) (15), [SchoolingLadderCheck](SchoolingLadderCheck.md) (13), [AdultStage](AdultStage.md) (12), [Migration](Migration.md) (11), [GameFiles](GameFiles.md) (10), [LabourCheck](LabourCheck.md) (10), [PopulationManager](PopulationManager.md) (9), [PopulationCohorts](PopulationCohorts.md) (9), [AgeBand](AgeBand.md) (7), [PayTier](PayTier.md) (7), [HouseholdBalance](HouseholdBalance.md) (7), [FamilyModel](FamilyModel.md) (6), [LabourMarket](LabourMarket.md) (6), [SchoolingLadder](SchoolingLadder.md) (6), [FamilyStructure](FamilyStructure.md) (4), [Household](Household.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [TempDirs](TempDirs.md) (2), [EconomyManager](EconomyManager.md) (2), [StudentHousehold](StudentHousehold.md) (2), [PrisonerHousehold](PrisonerHousehold.md) (2), [Sectors](Sectors.md) (1), [PriceLevelCheck](PriceLevelCheck.md) (1), [NationalAccounts](NationalAccounts.md) (1)... and 2 more
+**Uses:** [EducationType](EducationType.md) (132), [TaxPolicy](TaxPolicy.md) (77), [WageBand](WageBand.md) (49), [Education](Education.md) (48), [Game](Game.md) (43), [JobType](JobType.md) (39), [PriceLevel](PriceLevel.md) (15), [SchoolingLadderCheck](SchoolingLadderCheck.md) (13), [AdultStage](AdultStage.md) (12), [Migration](Migration.md) (11), [GameFiles](GameFiles.md) (10), [LabourCheck](LabourCheck.md) (10), [PopulationManager](PopulationManager.md) (9), [PopulationCohorts](PopulationCohorts.md) (9), [AgeBand](AgeBand.md) (7), [PayTier](PayTier.md) (7), [HouseholdBalance](HouseholdBalance.md) (7), [FamilyModel](FamilyModel.md) (6), [LabourMarket](LabourMarket.md) (6), [SchoolingLadder](SchoolingLadder.md) (6), [FamilyStructure](FamilyStructure.md) (4), [Household](Household.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [TempDirs](TempDirs.md) (2), [EconomyManager](EconomyManager.md) (2), [StudentHousehold](StudentHousehold.md) (2), [PrisonerHousehold](PrisonerHousehold.md) (2), [FoundingSchools](FoundingSchools.md) (1), [Sectors](Sectors.md) (1), [PriceLevelCheck](PriceLevelCheck.md) (1)... and 3 more
 
-**Used by (4):** [DebtExchangeCheck](DebtExchangeCheck.md), [HistoryCheck](HistoryCheck.md), [OutsideCheck](OutsideCheck.md), [Village1900Check](Village1900Check.md)
+**Used by (5):** [DebtExchangeCheck](DebtExchangeCheck.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [HistoryCheck](HistoryCheck.md), [OutsideCheck](OutsideCheck.md), [Village1900Check](Village1900Check.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 312 | · 1. THE PROFESSION IS GATED |
-| 352 | · 2. AND WITH ONE, IT CAN |
-| 399 | · 3. NO SCHOOL TEACHES NOBODY |
-| 436 | · 4. AND DOES NOT EMPTY THE BAND IT DRAWS FROM |
-| 466 | · 5. A DEGREE IS A MOVE, NOT AN APPEARANCE |
-| 499 | · 6. LICENCES CANNOT OUTNUMBER GRADUATES |
-| 532 | · 6b. THE MONTH'S GRADUATES ARE THE GAINS (A6, 0.7.46) |
-| 555 | · 7. THE PIPELINE IS ITS NARROWEST STAGE |
-| 648 | · 8. THE SUBSIDY IS A REAL DIAL |
-| 700 | · 9. IT SURVIVES A SAVE |
-| 767 | · 9b. THE WAIT IS REAL |
-| 816 | · 10. AND THE TREASURY PAYS FOR IT |
-| 869 | · 11. THE UNSKILLED BAND IS A REPORT CARD |
-| 981 | · 12. THE QUEUE FOR A JOB INCLUDES THE OVERQUALIFIED |
-| 1038 | · · THIS PREMISE USED TO READ `open[dip] > ownHeads[dip]` - "on its own |
-| 1084 | · 13. THE GRANT IS A MENU |
-| 1288 | · 14. THE LOAN'S RATE |
-| 1449 | · 15. THE PRICE OF A PLACE |
-| 1611 | · 16. ALL THREE SURVIVE A SAVE |
-| 1681 | · 17. A PRICE PER SCHOOL (0.7.6) |
+| 314 | · 1. THE PROFESSION IS GATED |
+| 354 | · 2. AND WITH ONE, IT CAN |
+| 401 | · 3. NO SCHOOL TEACHES NOBODY |
+| 438 | · 4. AND DOES NOT EMPTY THE BAND IT DRAWS FROM |
+| 468 | · 5. A DEGREE IS A MOVE, NOT AN APPEARANCE |
+| 501 | · 6. LICENCES CANNOT OUTNUMBER GRADUATES |
+| 534 | · 6b. THE MONTH'S GRADUATES ARE THE GAINS (A6, 0.7.46) |
+| 557 | · 7. THE PIPELINE IS ITS NARROWEST STAGE |
+| 650 | · 8. THE SUBSIDY IS A REAL DIAL |
+| 702 | · 9. IT SURVIVES A SAVE |
+| 769 | · 9b. THE WAIT IS REAL |
+| 818 | · 10. AND THE TREASURY PAYS FOR IT |
+| 871 | · 11. THE UNSKILLED BAND IS A REPORT CARD |
+| 983 | · 12. THE QUEUE FOR A JOB INCLUDES THE OVERQUALIFIED |
+| 1040 | · · THIS PREMISE USED TO READ `open[dip] > ownHeads[dip]` - "on its own |
+| 1086 | · 13. THE GRANT IS A MENU |
+| 1290 | · 14. THE LOAN'S RATE |
+| 1451 | · 15. THE PRICE OF A PLACE |
+| 1613 | · 16. ALL THREE SURVIVE A SAVE |
+| 1683 | · 17. A PRICE PER SCHOOL (0.7.6) |
 
 ## Constants
 
@@ -95,27 +95,27 @@
 |---:|---|---|---|
 | 70 | `EducationCheck.OUT` | `System.out` |  |
 | 71 | `EducationCheck.QUIET` | `new PrintStream(new OutputStream() { @ Override public void write(int b) { } })` |  |
-| 164 | `EducationCheck.TOWN_MONTHS` | `6` | Months a school town is lived before its section reads it (FS16): the first has no workforce and the second no staffed school, so by the sixth the schools teach and every band has people. |
-| 167 | `EducationCheck.DIPLOMA_SHARE` | `.15` | The diploma band a school town is set to, as a share of its workforce (FS16): the pool the colleges and the universities draw on, kept small enough that a drained band shows. |
-| 170 | `EducationCheck.COLLEGE_SHARE` | `.15` | The college band a school town is set to, as a share of its workforce (FS16): the people the universities' graduates join and the professional schools draw on. |
-| 173 | `EducationCheck.UNIVERSITY_SHARE` | `.20` | The university band a school town is set to, as a share of its workforce (FS16): the pool the medical school draws its doctors from, wider than the doctor posts. |
-| 176 | `EducationCheck.DOCTORS_OVER_POSTS` | `1.1` | The medical students finishing in the town that has enough doctors, as a multiple of its doctor posts (FS16): just over what the hospitals can seat. |
-| 179 | `EducationCheck.DOCTORS_UNDER_POSTS` | `.9` | The medical students finishing in the town that is short of doctors, as a multiple of its doctor posts (FS16): just under what the hospitals can seat. |
-| 182 | `EducationCheck.FINISHING_SHARE` | `.01` | The college and university students seeded to finish in each of the town's first two months, as a share of its workforce (FS16): enough to move the bands, few enough to leave the diploma band standing. |
-| 185 | `EducationCheck.PLENTY_OF_PLACES` | `.9` | The share of the children's need the primary seats must clear to be plenty (FS16): the pinched town's "plenty of primary places" law is coverage over this. |
-| 188 | `EducationCheck.SEATS_MARGIN` | `.05` | How far either side of PLENTY_OF_PLACES the seats of the coverage threshold are put, as a share of the need (FS16): just over and just under. |
-| 231 | `EducationCheck.PRICE_POOL_SHARE` | `.15` | The diploma band the price section's towns are set to, as a share of the first town's workforce (FS16): the same pool in all three, small enough that three universities never fill on it. |
-| 234 | `EducationCheck.GRANT_STUDENTS` | `400` | The students the grant's towns are put through a university with (FS16): enough that the bill is a sum of people and not a rounding. |
-| 237 | `EducationCheck.GRANT_EXPECTED_LEVEL` | `1.25` | The expected price level the grant's town is put at (FS16): off founding by a quarter, so the bill's level is a factor and not a one. |
-| 240 | `EducationCheck.LOAN_STAYING_STUDENTS` | `300` | The university students put into the lender town with their whole course before them (FS16): the ones who stay in the students' cell and keep borrowing. |
-| 243 | `EducationCheck.LOAN_FINISHING_STUDENTS` | `100` | The university students put into the lender town in their last month (FS16): the ones who graduate in its first month and carry their loans to the working families in its second. |
-| 246 | `EducationCheck.SURPLUS_CONTRIBUTION_RATE` | `.3` | The pension contribution rate the grant's town is put at to show a surplus (FS16): with the income tax at .5 and the property tax at its ceiling, enough that a town six months old closes its bridge. |
-| 249 | `EducationCheck.SURPLUS_HEALTH_PREMIUM` | `.1` | The health premium rate the grant's town is put at to show a surplus (FS16): with the contributions above, the last of what a town six months old needs to close its bridge. |
-| 265 | `EducationCheck.PLENTY_OF_LABOURERS` | `6_000` | The workforce of the hand-fed town whose labourers outnumber its labouring posts (FS16): over the 3,300 posts the section puts up, so the unskilled wage cannot rise over the going rate. |
-| 268 | `EducationCheck.SCARCE_OF_LABOURERS` | `2_400` | The workforce of the hand-fed town whose labouring posts outnumber its labourers (FS16): under the 3,300 posts less its skilled heads, so the unskilled wage climbs over the going rate. |
-| 271 | `EducationCheck.WAIT_POOL_SHARE` | `.5` | The diploma band the wait's town is set to, as a share of its workforce (FS16): a university's pool wide enough that its first month's intake is well over the ten students the section asks for. |
-| 276 | `EducationCheck.PRICE_TOWN_WORKFORCE` | `4_000` | The workforce of the hand-fed poor town the price section reads (FS16): large enough that its pool of diploma-holders is hundreds. |
-| 279 | `EducationCheck.PRICE_TOWN_DIPLOMAS` | `1_500` | The diploma-holders of the hand-fed poor town (FS16): three times its 500 diploma posts, so the diploma wage is a surplus's and sits near the table the fees were struck against. |
+| 166 | `EducationCheck.TOWN_MONTHS` | `6` | Months a school town is lived before its section reads it (FS16): the first has no workforce and the second no staffed school, so by the sixth the schools teach and every band has people. |
+| 169 | `EducationCheck.DIPLOMA_SHARE` | `.15` | The diploma band a school town is set to, as a share of its workforce (FS16): the pool the colleges and the universities draw on, kept small enough that a drained band shows. |
+| 172 | `EducationCheck.COLLEGE_SHARE` | `.15` | The college band a school town is set to, as a share of its workforce (FS16): the people the universities' graduates join and the professional schools draw on. |
+| 175 | `EducationCheck.UNIVERSITY_SHARE` | `.20` | The university band a school town is set to, as a share of its workforce (FS16): the pool the medical school draws its doctors from, wider than the doctor posts. |
+| 178 | `EducationCheck.DOCTORS_OVER_POSTS` | `1.1` | The medical students finishing in the town that has enough doctors, as a multiple of its doctor posts (FS16): just over what the hospitals can seat. |
+| 181 | `EducationCheck.DOCTORS_UNDER_POSTS` | `.9` | The medical students finishing in the town that is short of doctors, as a multiple of its doctor posts (FS16): just under what the hospitals can seat. |
+| 184 | `EducationCheck.FINISHING_SHARE` | `.01` | The college and university students seeded to finish in each of the town's first two months, as a share of its workforce (FS16): enough to move the bands, few enough to leave the diploma band standing. |
+| 187 | `EducationCheck.PLENTY_OF_PLACES` | `.9` | The share of the children's need the primary seats must clear to be plenty (FS16): the pinched town's "plenty of primary places" law is coverage over this. |
+| 190 | `EducationCheck.SEATS_MARGIN` | `.05` | How far either side of PLENTY_OF_PLACES the seats of the coverage threshold are put, as a share of the need (FS16): just over and just under. |
+| 233 | `EducationCheck.PRICE_POOL_SHARE` | `.15` | The diploma band the price section's towns are set to, as a share of the first town's workforce (FS16): the same pool in all three, small enough that three universities never fill on it. |
+| 236 | `EducationCheck.GRANT_STUDENTS` | `400` | The students the grant's towns are put through a university with (FS16): enough that the bill is a sum of people and not a rounding. |
+| 239 | `EducationCheck.GRANT_EXPECTED_LEVEL` | `1.25` | The expected price level the grant's town is put at (FS16): off founding by a quarter, so the bill's level is a factor and not a one. |
+| 242 | `EducationCheck.LOAN_STAYING_STUDENTS` | `300` | The university students put into the lender town with their whole course before them (FS16): the ones who stay in the students' cell and keep borrowing. |
+| 245 | `EducationCheck.LOAN_FINISHING_STUDENTS` | `100` | The university students put into the lender town in their last month (FS16): the ones who graduate in its first month and carry their loans to the working families in its second. |
+| 248 | `EducationCheck.SURPLUS_CONTRIBUTION_RATE` | `.3` | The pension contribution rate the grant's town is put at to show a surplus (FS16): with the income tax at .5 and the property tax at its ceiling, enough that a town six months old closes its bridge. |
+| 251 | `EducationCheck.SURPLUS_HEALTH_PREMIUM` | `.1` | The health premium rate the grant's town is put at to show a surplus (FS16): with the contributions above, the last of what a town six months old needs to close its bridge. |
+| 267 | `EducationCheck.PLENTY_OF_LABOURERS` | `6_000` | The workforce of the hand-fed town whose labourers outnumber its labouring posts (FS16): over the 3,300 posts the section puts up, so the unskilled wage cannot rise over the going rate. |
+| 270 | `EducationCheck.SCARCE_OF_LABOURERS` | `2_400` | The workforce of the hand-fed town whose labouring posts outnumber its labourers (FS16): under the 3,300 posts less its skilled heads, so the unskilled wage climbs over the going rate. |
+| 273 | `EducationCheck.WAIT_POOL_SHARE` | `.5` | The diploma band the wait's town is set to, as a share of its workforce (FS16): a university's pool wide enough that its first month's intake is well over the ten students the section asks for. |
+| 278 | `EducationCheck.PRICE_TOWN_WORKFORCE` | `4_000` | The workforce of the hand-fed poor town the price section reads (FS16): large enough that its pool of diploma-holders is hundreds. |
+| 281 | `EducationCheck.PRICE_TOWN_DIPLOMAS` | `1_500` | The diploma-holders of the hand-fed poor town (FS16): three times its 500 diploma posts, so the diploma wage is a surplus's and sits near the table the fees were struck against. |
 
 ## Fields (state)
 
@@ -127,24 +127,24 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 1905 | **type** `public class EducationCheck` | Verifies the schools: who gets taught, who is allowed to practise, and what it costs. |
+| 67 | 1907 | **type** `public class EducationCheck` | Verifies the schools: who gets taught, who is allowed to practise, and what it costs. |
 | 75 | 4 | `static void quietly(Runnable work)` |  |
 | 80 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 85 | 6 | `static BuildingsTemplate t(Game g, String name)` |  |
 | 92 | 1 | `static void build(Game g, String name, int n)` |  |
-| 95 | 45 | `static Game city(GameFiles files)` | A funded city with room, so the thing under test is never money or land. |
-| 151 | 3 | `static void held(Game g)` | GW1: the businesses hold, in sections 1 and 2's cities, whose subject is who can practise medicine and not what the businesses build. |
-| 155 | 7 | `static void schools(Game g)` |  |
-| 191 | 10 | `static Game townBuilt(boolean withSchools, boolean withMedical)` | A town of the schools sections (FS16): city(), held, optionally every school and a medical school, lived TOWN_MONTHS - 1 months so the schools are staffed and the arrivals are in. |
-| 203 | 8 | `static void skillsSet(Game g)` | The town's skilled bands set to their shares of its workforce (FS16): the applicants each school draws on, caused and not grown. |
-| 217 | 12 | `static boolean finishing(Education ed, EducationType type, double students, int monthsLeft)` | Students put part way through a course (FS16), who graduate in monthsLeft months: the course's queue in the education state (Education.getState(): the dial, the totals, then every course's queue in enum order), writte... |
-| 256 | 7 | `static boolean seeded(Game g, EducationType type, double students, int monthsLeft)` | Students put into a course and into the town's books (FS16): finishing()'s cohort, and then the population manager told who is out of the supply (Education.getStudying()) and the families who the students are (setSeek... |
-| 282 | 7 | `static double[] priceTownHeads()` | The skilled heads of the hand-fed poor town (FS16): PRICE_TOWN_DIPLOMAS diploma-holders and a few above them. |
-| 291 | 11 | `static long[] priceTownPosts()` | The posts of the hand-fed poor town (FS16): 500 for the diploma-holders, and a few labouring and graduate ones. |
-| 303 | 1498 | `public static void main(String[] args) throws Exception` |  |
-| 1803 | 88 | `static void afterCostReturns()` | WG3: fee and stage changes must reach actual intake through the original curve. |
-| 1893 | 40 | `static void afterCostBinding() throws Exception` | WG3's actual Game binding, through construction, a month and a load, using scratch saves only. |
-| 1934 | 21 | `static void assertStudyBinding(Game game, String path)` |  |
-| 1957 | 6 | `static double journalLine(Game g, String label)` | Last month's journal line by its label, or NaN for none. |
-| 1964 | 7 | `static void cleanUp(Path root)` |  |
+| 95 | 47 | `static Game city(GameFiles files)` | A funded city with room, so the thing under test is never money or land. |
+| 153 | 3 | `static void held(Game g)` | GW1: the businesses hold, in sections 1 and 2's cities, whose subject is who can practise medicine and not what the businesses build. |
+| 157 | 7 | `static void schools(Game g)` |  |
+| 193 | 10 | `static Game townBuilt(boolean withSchools, boolean withMedical)` | A town of the schools sections (FS16): city(), held, optionally every school and a medical school, lived TOWN_MONTHS - 1 months so the schools are staffed and the arrivals are in. |
+| 205 | 8 | `static void skillsSet(Game g)` | The town's skilled bands set to their shares of its workforce (FS16): the applicants each school draws on, caused and not grown. |
+| 219 | 12 | `static boolean finishing(Education ed, EducationType type, double students, int monthsLeft)` | Students put part way through a course (FS16), who graduate in monthsLeft months: the course's queue in the education state (Education.getState(): the dial, the totals, then every course's queue in enum order), writte... |
+| 258 | 7 | `static boolean seeded(Game g, EducationType type, double students, int monthsLeft)` | Students put into a course and into the town's books (FS16): finishing()'s cohort, and then the population manager told who is out of the supply (Education.getStudying()) and the families who the students are (setSeek... |
+| 284 | 7 | `static double[] priceTownHeads()` | The skilled heads of the hand-fed poor town (FS16): PRICE_TOWN_DIPLOMAS diploma-holders and a few above them. |
+| 293 | 11 | `static long[] priceTownPosts()` | The posts of the hand-fed poor town (FS16): 500 for the diploma-holders, and a few labouring and graduate ones. |
+| 305 | 1498 | `public static void main(String[] args) throws Exception` |  |
+| 1805 | 88 | `static void afterCostReturns()` | WG3: fee and stage changes must reach actual intake through the original curve. |
+| 1895 | 40 | `static void afterCostBinding() throws Exception` | WG3's actual Game binding, through construction, a month and a load, using scratch saves only. |
+| 1936 | 21 | `static void assertStudyBinding(Game game, String path)` |  |
+| 1959 | 6 | `static double journalLine(Game g, String label)` | Last month's journal line by its label, or NaN for none. |
+| 1966 | 7 | `static void cleanUp(Path root)` |  |
 

@@ -1,4 +1,4 @@
-# AshbourneMendsCheck.java - 950 lines · 30 methods · 27 constants · harnesses
+# AshbourneMendsCheck.java - 952 lines · 30 methods · 27 constants · harnesses
 
 `ham/citybuildersim/AshbourneMendsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -57,10 +57,10 @@
 | 116 | 1. the buyback shows the bank's loss |
 | 285 | 2. a licence wait is its school's demand |
 | 391 | 3. the rollover nets against the operating balance |
-| 442 | 4. Retail weighs every format; a short shelf prices its shortage |
-| 538 | 5. the founding year is fed |
-| 597 | 5b. the order that closes the gap is asked on its own (REV-ASH3) |
-| 735 | 5c. a bond's window under the closing count: every count built passes every gate (REV-ASH3's third look) |
+| 444 | 4. Retail weighs every format; a short shelf prices its shortage |
+| 540 | 5. the founding year is fed |
+| 599 | 5b. the order that closes the gap is asked on its own (REV-ASH3) |
+| 737 | 5c. a bond's window under the closing count: every count built passes every gate (REV-ASH3's third look) |
 
 ## Constants
 
@@ -83,16 +83,16 @@
 | 290 | `AshbourneMendsCheck.LICENCE_PREMIUM` | `3` | What an engineer's licence pays over a diploma, as a multiple: the return that makes the Institute of Technology's students willing (BuildAdviceCheck's controlled return). |
 | 292 | `AshbourneMendsCheck.LICENCES_WRITTEN` | `20` | The licences written into the town whose office stands, to move its vacancy under a held answer. |
 | 293 | `AshbourneMendsCheck.OFFICE` | `"Engineering Services Office"` |  |
-| 600 | `AshbourneMendsCheck.STALL_OF_GAP` | `.95` | Section 5b's stall's nameplate as a share of the town's gap: under it, so two stalls close it. |
-| 602 | `AshbourneMendsCheck.MOST_WORKERS_ADDED` | `60` | The most diploma workers section 5b adds to its town looking for one stall failing the gate and the closing pair passing. |
-| 604 | `AshbourneMendsCheck.ORDERS_PAST_CLOSING` | `3` | How far past the closing count section 5b's orders are counted, each against every count asked one by one. |
-| 636 | `AshbourneMendsCheck.TILL_STALLS` | `1.5` | The stalls' till, in stalls at the door: one paid for and not the pair. |
-| 638 | `AshbourneMendsCheck.BAN_MONTHS` | `12` | The months of the borrowing ban section 5b puts the shops under. |
-| 640 | `AshbourneMendsCheck.STALL_EARNS` | `2` | What section 5b's stall earns on its cost, as a multiple of what a Convenience Store earns on its own: enough to carry its interest. |
-| 738 | `AshbourneMendsCheck.WINDOW_CLOSES` | `12` | Section 5c's order, its closing count (the review's case: EP1's window under a shop's closing count). |
-| 740 | `AshbourneMendsCheck.WINDOW_STAFFED` | `4, WINDOW_FROM = 5, WINDOW_TO = 10` | ...the counts under it its staffing gate passes, from one; and the window a bond opens above them, its interest carried from WINDOW_FROM to WINDOW_TO (EP1's month 1226: 1 to 4 failing, 5 to 10 passing). |
-| 742 | `AshbourneMendsCheck.WINDOW_DEARER` | `1e6` | How many times its whole cost the window's gate strikes a count outside the window on: nothing a stall earns carries that. |
-| 744 | `AshbourneMendsCheck.HALVING_FROM` | `6` | Where the window of section 5c's halving opens: a count above half its top, so the half the door's halving reaches fails its interest. |
+| 602 | `AshbourneMendsCheck.STALL_OF_GAP` | `.95` | Section 5b's stall's nameplate as a share of the town's gap: under it, so two stalls close it. |
+| 604 | `AshbourneMendsCheck.MOST_WORKERS_ADDED` | `60` | The most diploma workers section 5b adds to its town looking for one stall failing the gate and the closing pair passing. |
+| 606 | `AshbourneMendsCheck.ORDERS_PAST_CLOSING` | `3` | How far past the closing count section 5b's orders are counted, each against every count asked one by one. |
+| 638 | `AshbourneMendsCheck.TILL_STALLS` | `1.5` | The stalls' till, in stalls at the door: one paid for and not the pair. |
+| 640 | `AshbourneMendsCheck.BAN_MONTHS` | `12` | The months of the borrowing ban section 5b puts the shops under. |
+| 642 | `AshbourneMendsCheck.STALL_EARNS` | `2` | What section 5b's stall earns on its cost, as a multiple of what a Convenience Store earns on its own: enough to carry its interest. |
+| 740 | `AshbourneMendsCheck.WINDOW_CLOSES` | `12` | Section 5c's order, its closing count (the review's case: EP1's window under a shop's closing count). |
+| 742 | `AshbourneMendsCheck.WINDOW_STAFFED` | `4, WINDOW_FROM = 5, WINDOW_TO = 10` | ...the counts under it its staffing gate passes, from one; and the window a bond opens above them, its interest carried from WINDOW_FROM to WINDOW_TO (EP1's month 1226: 1 to 4 failing, 5 to 10 passing). |
+| 744 | `AshbourneMendsCheck.WINDOW_DEARER` | `1e6` | How many times its whole cost the window's gate strikes a count outside the window on: nothing a stall earns carries that. |
+| 746 | `AshbourneMendsCheck.HALVING_FROM` | `6` | Where the window of section 5c's halving opens: a count above half its top, so the half the door's halving reaches fails its interest. |
 
 ## Fields (state)
 
@@ -104,7 +104,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 55 | 896 | **type** `public class AshbourneMendsCheck` | Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6, docs/queue/ASH-findings.md, and HG2, HG1's left-over). |
+| 55 | 898 | **type** `public class AshbourneMendsCheck` | Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6, docs/queue/ASH-findings.md, and HG2, HG1's left-over). |
 | 59 | 4 | `static void check(String label, boolean ok)` |  |
 | 64 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 69 | 4 | `static void close(String label, double actual, double expected, double tol)` |  |
@@ -132,42 +132,42 @@
 | 303 | 1 | `static boolean sameBits(double a, double b)` |  |
 | 305 | 85 | `static void licenceWait()` |  |
 
-### 3. the rollover nets against the operating balance (lines 391-441)
+### 3. the rollover nets against the operating balance (lines 391-443)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 393 | 48 | `static void rollover()` |  |
+| 393 | 50 | `static void rollover()` |  |
 
-### 4. Retail weighs every format; a short shelf prices its shortage (lines 442-537)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 444 | 4 | `static int indexOf(List<BuildingsTemplate> formats, String name)` |  |
-| 449 | 58 | `static void formats()` |  |
-| 508 | 29 | `static void shelf()` |  |
-
-### 5. the founding year is fed (lines 538-596)
+### 4. Retail weighs every format; a short shelf prices its shortage (lines 444-539)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 540 | 56 | `static void founding()` |  |
+| 446 | 4 | `static int indexOf(List<BuildingsTemplate> formats, String name)` |  |
+| 451 | 58 | `static void formats()` |  |
+| 510 | 29 | `static void shelf()` |  |
 
-### 5b. the order that closes the gap is asked on its own (REV-ASH3) (lines 597-734)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 607 | 6 | `static double mostForecast(Game g, Retail r)` | The most baskets any shop format's forecast wants (Retail.forecasts()): none until the households have shopped. |
-| 615 | 5 | `static long everyCount(Sector s, BuildingsTemplate t, long wanted)` | The largest count up to `wanted` the gate passes, every count asked: what staffableCount() must find. |
-| 622 | 12 | `static BusinessInvestment.Decision planWithOnly(Game g, Retail r, BuildingsTemplate stall)` | The planner asked with `stall` the town's one shop format; the town's own formats put back after. |
-| 643 | 6 | `static long builtOf(Game g, BuildingsTemplate t)` | The template's buildings, standing and on site. |
-| 651 | 4 | `static double brings(Game g, BuildingsTemplate t, long n)` | What reaches the shops' till before the door on an order of n: the register's raise and what they hold abroad (as OrderDoorCheck's). |
-| 662 | 72 | `static void moneyCuts(Game g, Retail r, BuildingsTemplate cs, BuildingsTemplate stall, BusinessInvestment.Decision d, int added...` | The planner's pair put to Game.consider() as the month puts it, with a till that pays for TILL_STALLS stalls at the door: under a borrowing ban, where the slice that carries its interest is the one its own cash buys, ... |
-
-### 5c. a bond's window under the closing count: every count built passes every gate (REV-ASH3's third look) (lines 735-950)
+### 5. the founding year is fed (lines 540-598)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 752 | 12 | `static ham.citybuildersim.sectors.SpreadPlanner.MoneyGate windowGate(BusinessInvestment bi, BuildingsTemplate t, long from, lon...` | EP1's window by count, through the seam the game has for another money rule (Game.setOrderGate(); OrderSearchCheck.windowGate() makes it of a till and a bank's room): a count from `from` to `to` is struck on nothing, ... |
-| 774 | 91 | `static void bondWindow(Game g, BuildingsTemplate stall)` | The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's, BusinessInvestment.Decision.staffedBy(), here passing 1 to WINDOW_STAFFED and the closing count) and whose... |
-| 866 | 84 | `static void closingCount()` |  |
+| 542 | 56 | `static void founding()` |  |
+
+### 5b. the order that closes the gap is asked on its own (REV-ASH3) (lines 599-736)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 609 | 6 | `static double mostForecast(Game g, Retail r)` | The most baskets any shop format's forecast wants (Retail.forecasts()): none until the households have shopped. |
+| 617 | 5 | `static long everyCount(Sector s, BuildingsTemplate t, long wanted)` | The largest count up to `wanted` the gate passes, every count asked: what staffableCount() must find. |
+| 624 | 12 | `static BusinessInvestment.Decision planWithOnly(Game g, Retail r, BuildingsTemplate stall)` | The planner asked with `stall` the town's one shop format; the town's own formats put back after. |
+| 645 | 6 | `static long builtOf(Game g, BuildingsTemplate t)` | The template's buildings, standing and on site. |
+| 653 | 4 | `static double brings(Game g, BuildingsTemplate t, long n)` | What reaches the shops' till before the door on an order of n: the register's raise and what they hold abroad (as OrderDoorCheck's). |
+| 664 | 72 | `static void moneyCuts(Game g, Retail r, BuildingsTemplate cs, BuildingsTemplate stall, BusinessInvestment.Decision d, int added...` | The planner's pair put to Game.consider() as the month puts it, with a till that pays for TILL_STALLS stalls at the door: under a borrowing ban, where the slice that carries its interest is the one its own cash buys, ... |
+
+### 5c. a bond's window under the closing count: every count built passes every gate (REV-ASH3's third look) (lines 737-952)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 754 | 12 | `static ham.citybuildersim.sectors.SpreadPlanner.MoneyGate windowGate(BusinessInvestment bi, BuildingsTemplate t, long from, lon...` | EP1's window by count, through the seam the game has for another money rule (Game.setOrderGate(); OrderSearchCheck.windowGate() makes it of a till and a bank's room): a count from `from` to `to` is struck on nothing, ... |
+| 776 | 91 | `static void bondWindow(Game g, BuildingsTemplate stall)` | The review's case put to Game.consider(): an order of WINDOW_CLOSES stalls whose staffing gate (the planner's, BusinessInvestment.Decision.staffedBy(), here passing 1 to WINDOW_STAFFED and the closing count) and whose... |
+| 868 | 84 | `static void closingCount()` |  |
 
