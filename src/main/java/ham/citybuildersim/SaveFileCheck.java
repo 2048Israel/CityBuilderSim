@@ -5088,6 +5088,14 @@ public class SaveFileCheck {
         hm.setHouseholdBuying(true);
         quietly(() -> { for (int m = 0; m < 9; m++) ParkingCheck.play(live, 0); });
         HousingInventory inv = HomeMarketCheck.invOf(live);
+        // ...a third of the houses the households own burn, and a month is played: what is owed on the homes lost is owed still
+        quietly(() -> {
+            for (BuildingsTemplate t : live.getBuildingManager().getTemplates()) if (t.getHousingRecipe() != null && t.getHousingRecipe().mix().size() == 1 && t.getHousingRecipe().mix().get(0).count() == 1 && live.getBuildingManager().getQuantity(t.getId()) > 2)
+                for (HousingRecipe.Dwelling d : t.getHousingRecipe().mix())
+                    if (inv.owned(new HousingInventory.Key(t.getId(), d.id()), HousingInventory.Owner.HOUSEHOLD) > 0) { live.homesDestroyed(t, live.getBuildingManager().getQuantity(t.getId()) / 3); break; }
+            ParkingCheck.play(live, 0);
+        });
+        assertTrue("(b) ...some households owe on homes they lost (" + HomeMarketCheck.lostOwers(live) + ")", HomeMarketCheck.lostOwed(live) > 0);
         HousingInventory.Stock heldStock = HomeMarketCheck.pickClass(live, true, 1, -1);
         HousingInventory.Key held = heldStock == null ? null : heldStock.key();
         assertTrue("(b) fixture: the households own homes (" + live.getHouseholdBalance().ownerHouseholds() + "), and a class has a vacant home to make an estate's", live.getHouseholdBalance().ownerHouseholds() > 0 && held != null);
@@ -5098,13 +5106,6 @@ public class SaveFileCheck {
         hm.takeIn(live, java.util.List.of(new HouseholdBalance.HomeFlow(source.key(), new Household.HomeKey(estateKey.recipe(), estateKey.dwelling(), false),
                 HomeMarketCheck.totalPosition(1, price, .5 * price, .05, .5 * price, 0, .2 * price, .1 * price))), HomeMarket.Kind.ESTATE);
         assertTrue("(b) ...a seller cohort stands, aged by its months, with its claims", hm.cohorts().size() >= 1);
-        // ...and half of every class the households own burns: what is owed on the homes lost is owed still
-        quietly(() -> {
-            for (BuildingsTemplate t : live.getBuildingManager().getTemplates()) if (t.getHousingRecipe() != null && live.getBuildingManager().getQuantity(t.getId()) > 1)
-                for (HousingRecipe.Dwelling d : t.getHousingRecipe().mix())
-                    if (inv.owned(new HousingInventory.Key(t.getId(), d.id()), HousingInventory.Owner.HOUSEHOLD) > 0) { live.homesDestroyed(t, live.getBuildingManager().getQuantity(t.getId()) / 2); break; }
-        });
-        assertTrue("(b) ...some households owe on homes they lost (" + HomeMarketCheck.lostOwers(live) + ")", HomeMarketCheck.lostOwed(live) > 0);
         assertTrue("(b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between",
                 live.getHouseholdBalance().takeHomesToEstate().isEmpty() && live.getHouseholdBalance().takeHomesOutbound().isEmpty());
         assertTrue("(b) the owner city saves", quietlyGet(() -> live.saveGame(10, "homes owned")).ok);
