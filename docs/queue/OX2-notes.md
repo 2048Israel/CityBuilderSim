@@ -5,14 +5,14 @@ d5a283570 (0.9.224). Brief: QUEUE.md's OX2 row (the ★ way of OX1's call) and [
 line is not OX1's own". Files: `FamilyModel.java` (the mend) and `DeathRecordCheck.java` (sections 5, 6 and 7, and
 the helpers they share); since REV-OX2's third look also `FundLedger.java` (`writtenDown`, one guard) and
 `FundLedgerCheck.java` (section 3b). Nothing saved, no format change, nothing in Game, the bank, the price index or
-`ui/`. `KeptCheck` and `ui/KeptBench` are main's own text again. Commits: 115a40a40 (the arrivals and the kept order), 7b50e3dc9 (the cap and the harness),
-f5a106413 (the maps); origin/main 023c5f865 (0.9.225, RES4) merged at 2b3e31802 (its maps b43d8c38f), d25256ea6
-(0.9.226, ASH2) at 198b91682 (its maps 9e7717fdc); **REV-OX2's mend at 79a98c09d** (the cap taken out, 5b restated,
-section 7 added; its records 7b32badea and c3c04a606); **the second look's mends at a1110c72e** (section 7 on the
-families' laws; KeptCheck's reuse read by scopes and roles, taken out again by the third look); **the third look's
-mend, the commit after 7349d7d1b's records** (`FundLedger.writtenDown`). The figures of "First, measured" and the
-first pick are from d5a283570's base; the shipped model's are under "After REV-OX2's mend", on 0.9.226. None of RES4,
-ASH2, BPM1 (0.9.227, merged at af82c8d39) and MKR1 (0.9.228, at 8a34bb7ad) touched a file of OX2's.
+`ui/`. `KeptCheck` and `ui/KeptBench` are main's own text again. Commits: 115a40a40 (the arrivals and the kept order),
+7b50e3dc9 (the cap and the harness), f5a106413 (the maps); origin/main 023c5f865 (0.9.225, RES4) merged at 2b3e31802,
+d25256ea6 (0.9.226, ASH2) at 198b91682, 4bda8ecc3 (0.9.227, BPM1) at af82c8d39, ddbe3a946 (0.9.228, MKR1) at 8a34bb7ad,
+ca3527fc8 (0.9.229, UX2) at @@UX2@@; **REV-OX2's mend at 79a98c09d** (the cap taken out, 5b restated, section 7 added;
+its records 7b32badea and c3c04a606); **the second look's mends at a1110c72e** (section 7 on the families' laws; and
+KeptCheck's reuse read by scopes and roles, taken out again by the third look); **the third look's mend at 57a498c9f**
+(`FundLedger.writtenDown`). The figures of "First, measured" and the first pick are from d5a283570's base; the shipped
+model's are under "After REV-OX2's mend". No main batch merged here touched a file of OX2's before the third look.
 
 ## First, measured (main d5a283570, before any change)
 
@@ -83,7 +83,7 @@ ASH2, BPM1 (0.9.227, merged at af82c8d39) and MKR1 (0.9.228, at 8a34bb7ad) touch
 ### After REV-OX2's mend (the model of 79a98c09d; the checks of a1110c72e, on 0.9.226): the shipped model
 
 BPM1 (0.9.227, 4bda8ecc3) was merged after these were read, at af82c8d39. DeathRecordCheck reads the same on it to
-the digit (and MKR1, 0.9.228, at 8a34bb7ad: @@DRC@@).
+the digit (and MKR1, 0.9.228: its log is identical line for line).
 
 - **DeathRecordCheck**, all green (exit 0, 97 s): **the m60 line 0.604** (on this same town main's model reads 2.013,
   `OX2ProbeMost` 60, and the cap 0.654; main's 1.179 was 0.9.224's town); section 3 peaked at **1.41 against the
@@ -114,12 +114,24 @@ the digit (and MKR1, 0.9.228, at 8a34bb7ad: @@DRC@@).
   same lot under another key**, `closed:B:3885|written off Jul 2101`, then `Aug`, then `Sep` (14 of them), or `repaid
   Oct` (1); 9 were other lots. That reading hid the re-keys from its denominator, so the third look took it out and
   mended the cause (Built 7). **With the guard alone, main's original reading is green: 10,714 of 11,007 (0.973)**, so
-  `KeptCheck` and `KeptBench` are put back to main's text and the scopes are dropped. @@KEPT@@
+  `KeptCheck` and `KeptBench` are put back to main's text and the scopes are dropped. On the shipped code
+  and 0.9.228's classes: KeptCheck exit 0, 4,515 lines, all OK (2,068 s), with HT1-H's paper fixture too (met on this
+  path).
 - **The one case left, not mended**: at its maturity a lot written to dust is stamped once more and reads "repaid"
   (`matured` books the dust; 1 of the 24). Its words come from the dust of its proceeds (`FundScreen` 543), so it would
   take the page or a dust rule in `matured`. No one asked for either, and the share does not need it.
-- **The pick on the final code** (`sh tools/pick.sh origin/main HEAD`): 37 of 271, not ALL; review "not needed - no
-  money, saves or threading in the diff", so no dry run. @@PICK@@
+- **The pick on the final code** (`sh tools/pick.sh origin/main HEAD`): 32 of 273, not ALL (`FundLedger` in the diff:
+  review needed - money), so no dry run. Each alone, on 0.9.228 with the guard: exit 0 DeathRecordCheck,
+  FundLedgerCheck, CapitalGainsCheck, ReadPathCheck, SaveFileCheck, ShortSellingCheck, ArrivalMixCheck, AshbourneCheck,
+  CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, EducationCheck, HealthCheck, HouseholdCheck, HouseholdMemoryCheck,
+  HouseholdStageCheck, HousingCheck, HousingChoiceCheck, HousingMarketCheck, LabourCheck, MoneyWordsCheck, OutsideCheck,
+  OwnerCheck, ParkingCheck, PopulationCheck, StaffingDrawCheck, TimingCheck; exit 3 (known reds only) FundCheck,
+  HousingDoorCheck, InvestCheck; KeptCheck direct, exit 0 (above); LongPlaytest direct, @@LP@@
+  - The wider picks before the third look (37 of 271 on 0.9.226, and 0.9.227 but for the long ones): green but for
+    UiSteadyCheck's "015-build-freight: a month keeps the page's scroller at its pixel" (79.7 px before, 80.3 after),
+    which main's `FamilyModel` fails on the same classes to the same pixel (F3's kind, UX7's known row, on another page;
+    measured on the laptop at 125% scale, and no line of `docs/notes/gate.txt`), and BankCheck, which the batch-check name also
+    matches as CentralBankCheck (timed out at 1,740 s; not picked), and which is green run direct (50 s).
 - **The pick of 79a98c09d**, for the two model files alone: 26 of 271, all exit 0 or 3 (HousingDoorCheck and
   InvestCheck, known reds only); LongPlaytest run directly, exit 0 in 2,055 s, "Every month passed the audit and
   every reload matched" (most orphans 202,079). `FamilyModel` changed since only in its comments and by losing three
