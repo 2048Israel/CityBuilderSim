@@ -199,6 +199,21 @@ clean on it, and `./batch-check.sh` NeedsBarCheck, BuildCardCheck, BuildAdviceCh
 known red only (UiSteadyCheck's 055, `gate.txt`). The trace was taken on 0.9.235, whose eight md5s these are; nothing of
 ASH4-A's meets a class of this batch.
 
+**The second look** (REV-UX4 at 90a16d680: the four mends and KT3's merge sound; one P1, in a check). BuildCardCheck's row
+colour asked that no row off the list be red, so it refused finding 2's own mend. `inItsColour()` is the law restated: a care
+its fee turns people away from is judged by who is treated, on the same lines, and is never better than the list; every other
+kind's constraint is as it was, and so is cover() over the places. Its fixture: 200 places, 100 people, 50 priced out; and in
+the town each care with half its people unable to pay (General care 3,018 places for 2,107, 1,075 priced out: 49.0%, level 0
+on the list, red). Two mutations red there: the old law (1 assertion), `treats()` the places (2).
+
+**UX8 merged** (33d1b5bfc, with FAR1 and KT4; 0.9.236 under it), to follow its gate. Outside the generated docs one hunk
+conflicted, `BuildCard.investors()`: KT3's forecast in hand and UX8's `Formats.read()` of the investors' word, both kept. None
+of this batch's words writes money: the sidebar's figures are shares, people, months and km², and Crime's "2.4× Canada" is
+Build's ring's own. Slot 1 again at 1,920: the city with the bar, Build's overview and Utilities, People, Services'
+utilities: the figures are UX8's, the bar and every ring as before. On the merge, `--fast` clean; NeedsBarCheck, BuildCardCheck, BuildAdviceCheck,
+AlertsCheck, FrameCheck, ReadPathCheck, FormatsCheck, MoneyWordsCheck, MoneySignCheck, CurrencyCheck, UiSteadyCheck: green but
+UiSteadyCheck's known 055; KeptCheck: see below. KT3's changelog block is under this batch's in the ship file; it queues nothing.
+
 ## 8. For the manual
 
 - A sidebar at the right of the map holds the city's eleven needs; a circle's ring is how far the need is met, a full
