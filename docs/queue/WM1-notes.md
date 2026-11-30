@@ -1,7 +1,7 @@
 # WM1 - the window's margin call is judged when it can be made: notes
 
 Built by Claude (WM1, headless, started by the orchestrator) on `batch/WM1`, cut from origin/main `ede9a6184` (0.9.226), origin/main
-`4bda8ecc3` (0.9.227, BPM1) merged. The brief is `docs/queue/WM1.md` and the orchestrator's widening (2026-11-29): every cause of a
+`4bda8ecc3` (0.9.227), `ddbe3a946` (0.9.228) and `ca3527fc8` (0.9.229) merged. The brief is `docs/queue/WM1.md` and the orchestrator's widening (2026-11-29): every cause of a
 reprice after the month's last settle, not the peg's break alone. Line numbers are 0.9.227's.
 
 ## 1. What can move the cap after the last settle, and why the rule covers each
@@ -70,16 +70,21 @@ shown by undoing the one statement, so the fixture for a rate rise uses the row 
 - `evidence()` in BankRulesCheck (a hand-run probe of one autosave) and GoldStandardCheck:1200 (a city with no reprice in the month)
   still read the live cap. Left as they are.
 
-## 4. The trace does not move, so no ensemble is owed
+## 4. The trace does not move; the 80-run ensemble on the mended head
 
-On the gate box, WM1's `LongPlaytest` and `CentralBank` on BPM1's head `7a2453013` (whose source is 0.9.227's but for the version), each
-replay against BPM1's own CSVs of the 0.9.227 ensemble, kept on the box:
+The orchestrator's call on REV-WM1's item 2 (F1's baseline counts are an allowance): one 80-run ensemble on the mended head, so its F1 counts
+become the next allowance. **Verdict: PASS, hard 10/10, 24 of 26 criteria, changed verdicts none, 80 of 80 runs** (label WM1, classes of `d5056f6ef`, box,
+Java 21.0.13, against `docs/ensemble/0.9.228.md`; `docs/ensemble/WM1.md` is its baseline and becomes the version's at the merge). It stopped at 56
+runs for the nightly and the laptop's restart and resumed on the same snapshot, 24 runs, under the same label.
 
-- AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK and HIGH of seeds 3 and 4: **all ten equal in all 78 other columns, every row** (AUTO2 2,399 months). Only
-  `findings_new`, `findings_distinct` and `finding` differ, and only in the five runs that raised it (seed 4's four from m286, ZERO_HOT seed 3 from m213).
-- Not run: AUTO2 and ZERO_HOT of seeds 0 and 15 on the merged head waited behind the box's ensembles and MKR1's dry run, and were stopped before
-  they started. ZERO_HOT seed 15's m82, the baseline's peg break by BPM1's notes, was therefore not replayed; BankRulesCheck's peg break is its path.
-- ASH4-A's `427263b27` with WM1, AUTO2 seed 4: equal to its ensemble ASH4-A-2's CSV in all 78, the finding gone.
+- **F1 is 0/16 in every policy, 0 of 80 runs**: no finding of any kind. 0.9.228 had 2/16 in ZERO_HOT (seed 3 from m204, seed 15 at m82), both this
+  line. Nothing is left to name.
+- **The trace equals 0.9.228's in all 78 other columns on all 80 CSVs** (MKR1's, c0b10ccb4, whose source is 0.9.228's): 78 of 80 byte for byte, and
+  ZERO_HOT seeds 3 and 15 differ in `findings_new`, `findings_distinct` and `finding` alone. This is the proof that WM1 is audit-only; seed 15's m82,
+  the peg break, is in it.
+- Before that, on the box: WM1's `LongPlaytest` and `CentralBank` on BPM1's `7a2453013` (0.9.227's source), AUTO2, ZERO_SLACK, ZERO_HOT, SHOCK and HIGH of seeds 3
+  and 4, each against BPM1's own CSV: all ten equal in all 78 other columns. ASH4-A's `427263b27` with WM1, AUTO2 seed 4: equal to ASH4-A-2's CSV
+  in all 78, the finding gone.
 
 ## 5. The runs the brief named
 
@@ -90,6 +95,8 @@ Over the repriced cap at the month's end, from the extra columns; each was a fin
 | BPM1, AUTO2 seed 4 | 286 to 290 | 0.0038, 0.045, 0.046, 0.088, 0.160 |
 | BPM1, ZERO_HOT seed 3 | 213, 214, 218 to 221 | 0.11 to 0.55 |
 | ASH4-A, AUTO2 seed 4 | 2366, 2367, 2368, 2370, 2372 | 35 to 577 |
+| the 80 runs, ZERO_HOT seed 15 | 82 | 0.9.228's finding, gone; every other column equal |
+| the 80 runs, ZERO_HOT seed 3 | 204 and nine more | 0.9.228's finding, gone; every other column equal |
 
 The BPM1 rows are the months and sizes its notes traced (0.003753 and 0.136235). Nothing was owed past any of them (deferred 0 at each
 following month's end), and no settle of the three runs raised a finding, so each call was met or owed to the cent.
@@ -106,13 +113,13 @@ following month's end), and no settle of the three runs raised a finding, so eac
   loan and to just over it, with 5% of the cap lent after the fall; lent and repaid; lent before the settle that takes it back; the deferred
   tranche counted as funded again. Each stands inside the settle's cap (red without the mend). 3h: lent straight back, put off with the reserves there, written off between
   the months, written off after the last settle: a finding each, and each month's end is inside its cap, so main's audit let it by.
-- **Mutations**, all red as intended: main's audit 22 reds; the settles unjudged 8; SPARED removed 1; WRITTEN_OFF at the settle removed 1, at the
-  audit 1; the month-end check removed 10; lent since judged by the settle's cap alone 4; the advance's line unread 1, the window's growth 1;
+- **Fourteen mutations**, all red as intended, run again on the mended head: main's audit 22 reds; the settles unjudged 8; SPARED removed 1; WRITTEN_OFF at the settle removed 1, at the
+  audit 1; the month-end check removed 15; lent since judged by the settle's cap alone 4; the advance's line unread 1, the window's growth 1;
   lent before the settle that takes it back unflagged 1; the cap read from the lender 3; MISSED removed 1; LENT_PAST at the settle removed 3; the first settle
   unjudged 7.
 - `--fast` exit 0 on the merge. One at a time on the merge: BankRulesCheck, BankCheck, YoungBankCheck, SaveFileCheck, SaveSlotCheck, ReloadCheck,
   ReplayCheck, DeterminismCheck, GroundSkipCheck (exit 3, known red only), GovernmentPlayerCheck, CentralBankStatementCheck,
-  CentralBankPaceCheck, GoldStandardCheck, CurrencyRegimeCheck, ForeignDebtCheck, BondPremiumCheck and EnsembleCheck: green. LongPlaytest reached m2327 with
+  CentralBankPaceCheck, GoldStandardCheck, CurrencyRegimeCheck, ForeignDebtCheck, BondPremiumCheck, EnsembleCheck and CreditCrunchCheck: green. LongPlaytest reached m2327 with
   no finding said and was cut by its 1,740 s limit on the loaded laptop (eight builders; not a red of the code); AUTO2 seeds 3 and 4 ran
   its 2,400 months to the end on the box, and a 150-month run prints the new summary line. The gate runs the whole suite.
 - The pick against origin/main is 109 harnesses, not ALL, and `review needed - money: CentralBank.java`. CentralBankCheck takes about 70 minutes
@@ -121,9 +128,8 @@ following month's end), and no settle of the three runs raised a finding, so eac
 ## 7. Records this makes untrue
 
 - The known-reds row `LongPlaytest | the window lent beyond eligible collateral after haircuts | WM1` is retired by WM1's own id at the gate.
-- `docs/ensemble/0.9.227.md`'s F1 rows read 1/16 in AUTO2, ZERO_SLACK, SHOCK and HIGH (seed 4) and 2/16 in ZERO_HOT (seeds 3 and 15).
-  WM1 makes each 0/16 where replayed (seeds 3 and 4); seed 15's peg break was not replayed and should go with them. The scorer's F1 is "at most the baseline's count", so until a batch records its own baseline a new finding in one
-  run would pass by the count: read F1's lines, not its verdict, in the next ensemble scored against 0.9.227.
+- 0.9.224 to 0.9.228's F1 rows each held this line in some policy (0.9.228: ZERO_HOT 2/16, seeds 3 and 15; 0.9.227: that and 1/16 in the other four).
+  WM1's baseline reads 0/16 in each, so a new finding in a policy fails F1 again. `tools/ensemble/score.py` is untouched, by the orchestrator's call.
 
 ## 8. The same-month call, queued as WM2
 
@@ -135,11 +141,3 @@ because a bank that repays this month draws the next month's deposits otherwise,
 ## 9. For the manual
 
 Nothing. The game plays as it did; what changed is how the playtest judges it.
-
-## Where this is (2026-11-30 04:31, before the laptop's restart at 05:00)
-
-REV-WM1's item 1 is mended (3c499a405) and 0.9.229 merged (d5056f6ef). The 80-run ensemble (label WM1, classes of d5056f6ef, against
-`docs/ensemble/0.9.228.md`) is 56 of 80 on the box; the nightly held it from 02:50 and mine was stopped at 04:31. Resume it in a detached worktree at
-d5056f6ef (`../wm1-ens`, kept), JDK_JAVA_OPTIONS unset, same label, `BASELINE=docs/ensemble/0.9.228.md bash tools/ensemble/ensemble.sh WM1`.
-Then: `docs/ensemble/WM1.md`, the 80 CSVs against 0.9.228's (`target/csv228`, `target/cmp.py`; MKR1's on the box at c0b10ccb4), sections 3, 4,
-6 and 7 restated, and "WM1 mends at".
