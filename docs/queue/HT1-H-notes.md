@@ -242,6 +242,42 @@ All owned jobs ended. Complete final archive:
 and first named receipts remain separate. The one BondCheck HT1-H row is
 mended and retires through the ship file, with no other row retired here.
 
+### TownGridCheck — complete (FC3 transfer)
+
+The original section-4 pace fixture reproduces exit 1, exact inherited
+label red: month 38→39, 39 small sites, output 8898, Substation plan
+1163.144033395896 versus physical 1143.053702422768; Duplexes 41→57,
+pre-month owed 3491.519804065881. `lastPlan` is null in this non-priority
+path. Evidence: `target/ht1-h/town-grid/baseline.log`. Admission had waited
+above 85%; no rejected JVM was started. ★ Use native `BusinessInvestment.holdSector` across
+`Sectors.KEYS` only for the pace interval: this prevents new private orders
+but preserves trading, payroll and the real month/advance mechanic. No model
+hook is needed. Keep the original point equality and tolerance. Do not turn
+nullable lastPlan into a pass: use native holds plus a hard per-template
+standing+onSite book check, with explicit no-cancellation/no-demolition
+premises, so completion cannot hide a new order or an offsetting removal.
+Restore only hold flags changed by this fixture if its city is reused.
+The physical-book map ignores zero-only stack entries: a read that creates
+an empty stack is not an order. Final-source both-case native focus exits 0:
+contractor off plan = advance 1163.144033; on plan 4160.709744 versus
+advance 4326.771674 remains inside the original foreign-month-change
+bound. Both hard stable-book and no-cancellation/no-demolition guards pass.
+Evidence: `target/ht1-h/town-grid/fixed-focus.log`. Rejected compile
+admissions are archived separately and started no javac JVM.
+The target-only actual-advance mutant halves the Substation's physical
+share while leaving the pre-plan oracle intact: 581.572017 versus
+1163.144033. Exactly the inherited point-equality label fails (exit 1),
+with physical-book and no-demolition/cancellation guards green. Evidence:
+`target/ht1-h/town-grid/mutation.log`. The next named wrapper sources the
+private launcher with the repository's local-gate admission predicate as
+well as the fresh memory counter; no repository process script changed.
+Fresh full named TownGridCheck exits 0 (terminal 19:04:21): compile
+113 seconds, Maps, Stale and tree pass. Native suite has zero failures;
+the original 32-month money audit stays green (worst 3.24e-08 versus cent
+0.000259). Complete archive: `target/ht1-h/town-grid/full-checks/`, including
+TownGridCheck.log. All owned jobs ended; no model hook. The one HT1-H
+TownGridCheck row is mended and retires through the ship file, no other row.
+
 ## Checks and integration
 
 ### FC3 integration — 0.9.237

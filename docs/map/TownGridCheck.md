@@ -1,4 +1,4 @@
-# TownGridCheck.java - 643 lines · 24 methods · 6 constants · harnesses
+# TownGridCheck.java - 669 lines · 25 methods · 6 constants · harnesses
 
 `ham/citybuildersim/TownGridCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -29,7 +29,7 @@
 > 
 > Every fixture CAUSES its condition rather than waiting for it, and asserts against the model's own constants and getters.
 
-**Uses:** [Game](Game.md) (48), [CityNeeds](CityNeeds.md) (34), [Substations](Substations.md) (25), [BuildingManager](BuildingManager.md) (24), [BuildAdvice](BuildAdvice.md) (15), [BuildingsTemplate](BuildingsTemplate.md) (14), [JobType](JobType.md) (11), [ConstructionControl](ConstructionControl.md) (8), [BuildCard](BuildCard.md) (5), [AutoBuilder](AutoBuilder.md) (3), [MoneyAudit](MoneyAudit.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [SubstationCheck](SubstationCheck.md) (2), [GameFiles](GameFiles.md) (1), [PriceLevel](PriceLevel.md) (1), [PowerDispatch](PowerDispatch.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [DeathCareFirstCheck](DeathCareFirstCheck.md) (1), [BuildingType](BuildingType.md) (1), [CareType](CareType.md) (1), [Construction](Construction.md) (1)
+**Uses:** [Game](Game.md) (48), [CityNeeds](CityNeeds.md) (34), [BuildingManager](BuildingManager.md) (25), [Substations](Substations.md) (25), [BuildAdvice](BuildAdvice.md) (15), [BuildingsTemplate](BuildingsTemplate.md) (14), [JobType](JobType.md) (11), [ConstructionControl](ConstructionControl.md) (9), [BuildCard](BuildCard.md) (5), [BuildingsStacks](BuildingsStacks.md) (4), [AutoBuilder](AutoBuilder.md) (3), [MoneyAudit](MoneyAudit.md) (3), [SubstationCheck](SubstationCheck.md) (2), [GameFiles](GameFiles.md) (1), [PriceLevel](PriceLevel.md) (1), [PowerDispatch](PowerDispatch.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [DeathCareFirstCheck](DeathCareFirstCheck.md) (1), [BuildingType](BuildingType.md) (1), [CareType](CareType.md) (1), [Construction](Construction.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [Sectors](Sectors.md) (1)
 
 ## Sections
 
@@ -39,7 +39,7 @@
 | 187 | 2 |
 | 280 | 3 |
 | 335 | 4 |
-| 625 | 5 |
+| 651 | 5 |
 
 ## Constants
 
@@ -64,7 +64,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 607 | **type** `public final class TownGridCheck` | Power for a small town (batch ASH1). |
+| 37 | 633 | **type** `public final class TownGridCheck` | Power for a small town (batch ASH1). |
 | 41 | 1 | `static void check(String label, boolean ok)` |  |
 | 42 | 1 | `static boolean near(double a, double b, double relative)` |  |
 | 43 | 1 | `static void quietly(Runnable work)` |  |
@@ -97,7 +97,7 @@
 |---:|---:|---|---|
 | 282 | 52 | `static void posts()` |  |
 
-### 4 (lines 335-624)
+### 4 (lines 335-650)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -107,12 +107,13 @@
 | 398 | 30 | `static void queued(Game g)` | REV-ASH1 4, the queue's wait and no work at all, on the town the contractor is off in (section 4's first). |
 | 437 | 58 | `static void handedAbroad()` | REV-ASH1 4, the foreign crews' work on a site handed to them (FC2b, ForeignChoiceCheck's section 5): a town of its own, warmed as section 4's with the contractor on (a handover needs the foreign trade, BuildingManager... |
 | 503 | 49 | `static void noHomeOutput()` | REV-ASH1 3: a town whose own crews give the sites nothing, standing roads' repairs taking every point of the builders' month (the trap, ConstructionTrapCheck), while the foreign contractor's crews build: the right pan... |
-| 553 | 71 | `static void pace(Game g, boolean contractorOn)` |  |
+| 554 | 8 | `static java.util.Map<Integer, Long> siteBook(BuildingManager bm)` | Orders and standing buildings by template: finishing a building changes neither their sum nor its key. |
+| 563 | 87 | `static void pace(Game g, boolean contractorOn)` |  |
 
-### 5 (lines 625-643)
+### 5 (lines 651-669)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 627 | 6 | `static void money()` |  |
-| 634 | 9 | `public static void main(String[] args)` |  |
+| 653 | 6 | `static void money()` |  |
+| 660 | 9 | `public static void main(String[] args)` |  |
 
