@@ -766,7 +766,7 @@ public class PowerDrawCheck {
             for (int works : new int[] { HeavyIndustry.COKE_OVENS, HeavyIndustry.BLAST_FURNACE, HeavyIndustry.OXYGEN_STEEL_SHOP })
                 g.getBuildingManager().addStack(g.getBuildingManager().getTemplate(works), 1, true);
         });
-        PublicLicenceCheck.months(g, 4);
+        PublicLicenceCheck.months(g, 3);
         g.getLandManager().restoreSites(Resource.IRON, 1, 0);
         PublicLicenceCheck.months(g, 1);
         Mining mine = g.getSectors().mining();
@@ -934,6 +934,7 @@ public class PowerDrawCheck {
             works.setUnfitted(ElectrolyserCheck.PIECE, 2);
             g.getEquipmentForms().apply(g);
         });
+        MaterialsCheck.handWorkers(g);
         PublicLicenceCheck.months(g, 2);
         heavy.setCash(1e9);
         boolean[] done = new boolean[2];
