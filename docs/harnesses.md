@@ -25759,192 +25759,192 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L457 three sectors in the game keep captive goods, Iron & Steel (a ProcessingSector since 0.7.120): since 0.7.123 its
 - **L498 4. a works' own power: billed net, the surplus sold to the grid, and the city's utility pays it**
   - L502 a building buys from the grid its draw past what it makes and sells the grid what it makes past its draw: none made,
-  - L516 fixture: three Industrial Bakeries making three times their draw and two Bakeries half theirs, three months on
-  - L518 the sector's surplus is its buildings' power past their draws, and its bill its net draw at the ratio, the month's season (PW1-R: the kWh served) and the tariff
-  - L523 its statement's powerSold is the surplus at the works' price (the struck book's), undimmed by the grid, and in its revenue past its sales
-  - L526 ...and in its operating income, every cost taken off the revenue it is in
-  - L537 the grid's consumption is every building's net draw, and the works' surplus is added to what it generates, whatever
-  - L542 fixture: the town's water works drew power the water's books paid for
-  - L543 the utility pays the works what their statements booked, out of its electricity income, which gains what the water's books
-  - L548 the month's money audit closes, the pair noted - the sectors' power sold and the utility's power bought - each off its
-  - L556 its powerSold crosses a save (SectorState), to the bit, and the twin's utility pays the same
-- **L564 5. consumables: bought from the world at the rate and the exchange factor, an import, in TRADE**
-  - L575 a works with none buys none, and books nothing
-  - L580 fixture: two Electric Arc Furnaces with 35 (world thousands) of consumables a month each, the world's money at 1.37
-  - L583 bought: their nameplate at the operating rate and the exchange factor, an import named Consumables on the input line
-  - L587 ...struck: in the statement's imports and inputs, and named among its inputs that are not a good
-  - L593 in the town, the bakeries' consumables are in Industry's imports, and the audit sees them leave in TRADE and closes
-- **L602 6. a processing sector's plan: what a works would make less what it would use, at the margin, less its costs**
-  - L624 ...a works at part of its rate sells the power it makes at it past the draw it has at it
-  - L626 a candidate earns what it makes at outValue() less what it uses at inValue(), at the rate, less its running and
-  - L630 ...and the last one standing the mirror: what it makes at inValue(), what losing it would cost the city, and what it
-  - L634 a refusal of its feed is the first gate it fails (a chain's own feed gate; none by default)
-  - L643 in a town Iron & Steel's candidates are its nine works (the two furnaces since 0.7.120, and since 0.7.123 the
-  - L650 ...and it orders the best that passes every gate, or says why not
-- **L658 7. idle, then shed: a kind of works whose last one loses money six months running may be sold**
-  - L677 fixture: four Electric Arc Furnaces whose last one loses money, one Steel Mini-Mill that earns
-  - L689 each month the losing kind counts one more idle month, and the earning kind none
-  - L690 ...under IDLE_MONTHS no kind is singled out: both are the distress rule's, and the spare-capacity rule has no
-  - L693 at IDLE_MONTHS the losing kind may be sold and the earning kind may not
-  - L694 ...the spare-capacity rule's measure is nothing used against its buildings, one a building
-  - L699 ...so, losing money six months, the rule sells a quarter of the foundries and nothing else
-  - L704 the idle months cross a save, by the template's id (extras idleMonths.<id>), the working kind's none
-  - L713 a month the foundry earns clears its count, and no kind may be singled out again
-- **L720 8. Mining on the extraction base: iron's counts, a mine on a free site, the dig, spare once worked out**
-  - L727 Mining is an ExtractionSector on iron's ground, its good iron ore
-  - L730 its sites owned and worked are the iron ones (LandManager.getIronDeposits(), Game.minesCommitted())
-  - L734 with free sites and ore in the ground it sinks an Iron Mine, or says why not (the staff, the ground)
-  - L742 its dig is the iron's tally (LandManager.extractIron()): what it lifted is what the ground gave, and kept for the land
-  - L746 ...with every site worked there is none left to dig, and while there is ore its plant is not spare
-  - L751 once the ore is out all its plant is spare: nothing used against its nameplate
-- **L776 9. the iron rows of batch I3 at parity: the study's four cases and its years abroad, to its rounding**
-  - L782 fixture: the game's founding tariffs are the study's: D$10 a kW a month, D$50 a unit of water
-  - L795 its consumables are the study's running cost less its wages, power, water and diesel (at the study's D$0.60 a litre)
-  - L806 the
-  - L811 ...and its cost over a year of what it would sell abroad is the study's
-  - L828 where caseEarns() and the study differ: the mine's diesel is a feed at the case's price, not D$0.60 a litre in its
-- **L837 10. a save from before the split is refused, in P7's words and its file untouched; this build's loads**
-  - L840 the floor is at or past the split's format (GameVersion): a save one format older is no longer readable, and one
-  - L860 fixture: a town whose two furnaces bought scrap three months, saved by this build in its own format, SCRAP in it by name
-  - L872 its twin written down to format 36 and stamped 0.7.115 is refused in P7's words: the build that saved it, which still
-  - L876 ...nothing of it applied, and its file byte for byte as it was
-  - L884 this build's own save loads, its month, the scrap market's price and the furnaces' scrap as saved
-- **L923 11. the integrated route's rows of batch I4 at parity: the study's four cases and its years abroad, to its rounding**
-  - L934 the
-  - L947 its consumables are the study's running cost less its wages, the power it buys from the grid and its water
-  - L959 ...its four cases (SpreadPlanner.caseEarns(), at parity) are the study's to its rounding:
-  - L964 ...and its cost over a year of what it would sell abroad is the study's
-  - L980 the yard's old steel is in every case at 70% of scrap's export price, D$210 a tonne at parity: 10,500 t, D$2,205k
-  - L992 on imported feed for export (case A) no works of the route earns past 0.25% of its cost a month at parity (the study's
-- **L999 12. old steel: the four sources at 85%, a yard buying it pro rata at 70% of scrap's export price, the rest to landfill**
-  - L1011 each source arises at RECOVERY (85%) of the steel in it, kept by its seller: 100 cars at 0.9 t the households', two Houses
-  - L1031 the yards take a quarter of what stands: from every seller a quarter of theirs, each paid its tonnes at the price; the
-  - L1039 ...and asked for more than arose they take what arose, no more, and nothing goes to landfill
-  - L1042 ...a month nothing arose records nothing, and pays nobody
-  - L1060 the households are paid for their cars into their savings, all of it, by the cars each scrapped
-  - L1070 fixture: a town's Scrap Yard standing, its pool handed 4,000 t of old steel from the households' cars and 3,000 t from
-  - L1079 the yard makes its scrap from what arose, at 1.05 t of old steel a tonne, no more than arose, and buys it at 70% of scrap's
-  - L1086 each seller paid pro rata: the households into their savings and on the yard's input billed by them, the fabricators by
-  - L1098 struck: the fabricators' sale is \"
-  - L1108 a second yard is refused its feed while the old steel past what the yard standing takes is under FEED_GATE of one
-  - L1122 ...with 30,000 t arising it is fed, weighed on the share of nameplate the pool fills, paying 70% for its old steel and
-  - L1131 a yard keeps no van for its 10,000 t of scrap, which is bulk and goes by Haulage's trucks (FR2): no van, no van's capital
-  - L1163 in a town played four months, the yard buying each month's old steel: every month's audit closes, the households' part
-  - L1176 the pool crosses a save (DataSave.oldMetal) to the bit - what stands by seller and source, the last month's record and
-- **L1189 13. captive coke and pig iron: the ovens' coke to the furnaces first, their pig iron to the shop, nothing booked for either**
-  - L1205 fixture: Iron & Steel's real rows, one Coke Ovens, two Mini Blast Furnaces and one Oxygen Steel Shop, the coke and pig iron
-  - L1209 the coke: the furnaces' 13,500 t met first out of the ovens' 40,000, the market bid none of it
-  - L1213 ...and what the ovens make for the market - for home, for the ship and idled - is the 26,500 t past it
-  - L1217 the pig iron: all the furnaces' 30,000 t to the shop, none to the market, and the shop bids for the 216,500 t past it
-  - L1221 ...no sale and no purchase booked for what it handed itself: no pig iron sold or bought, no coke bought
-  - L1238 its vans move its GOODS tonnes less what the works hands itself (Sector.tonnesMoved(), FR2): the route's coke, pig iron, ore,
-- **L1248 14. the works' own power: the ovens and the furnace sell what they make past their draws, the shop buys the rest**
-  - L1273 fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, four months on: whole they sell 5,800 and 8,600 kW and buy 26,600,
-  - L1280 its statement's powerSold is the ovens' and the furnace's surplus the month before at the works' price, in its revenue past its sales;
-  - L1285 the utility pays the works what their statement booked, and the grid counts their surplus as generation
-  - L1288 the month's money audit closes
-- **L1323 15. Iron Mining's rows of batch I5 at parity: by type and size, the study's four cases and its years abroad, to its rounding**
-  - L1331 the Iron Mine (14) stands on one site of a hematite field, ore as dug (ANY until batch I5)
-  - L1339 the
-  - L1350 ...its ground the iron sites it takes, an iron site's ground each (Resource.IRON.siteKm2())
-  - L1357 its consumables are the study's running cost less its wages, power, water and diesel (at the study's D$0.60 a litre)
-  - L1368 ...its four cases (SpreadPlanner.caseEarns(), at parity) are the study's to its rounding:
-  - L1371 ...and its cost over a year of what it would sell abroad is the study's
-  - L1384 the open pit burns the Iron Mine's diesel a tonne; the magnetite works burn none
-- **L1392 16. a mine fits its field: twenty sites of one field of its type for a large mine, never magnetite works on hematite**
-  - L1402 fixture: a town's iron by fiat, one field of 19 hematite sites (ground by fiat is the first type), none magnetite
-  - L1408 a works of twenty sites is refused on a field of nineteen: no deposit for it, before the money
-  - L1410 ...where one-site Iron Mines fit, nineteen and not twenty
-  - L1412 a magnetite works is refused on hematite, nineteen sites free: the small one and the large
-  - L1417 ...and the plan orders the mine that fits, the Iron Mine - never the pit or a magnetite works
-  - L1421 on a field of twenty the works of twenty fits, one and not two
-  - L1427 ...and the plan orders the one of the two that earns more on its whole cost, its freight in it
-  - L1436 a run counts the sites its orders take, not the orders: an Iron Mine ahead leaves the pit nineteen, the pit ahead
-  - L1440 with the pit standing its twenty sites are taken: not one Iron Mine more fits, and the sites committed are twenty
-  - L1444 ...a twenty-first site takes one more Iron Mine, and still no magnetite works
-- **L1473 17. on real fields of both types: what fits, the plan's choice, the dig by type with W exact, and retirement by type**
-  - L1498 fixture: a city on world
-  - L1505 as many twenty-site works fit as the fields of their type hold twenty sites, each on one field: the open pits on
-  - L1511 ...one-site works on every site of their type and not one more; magnetite works never on the hematite's
-  - L1533 the plan's order is the best earnings on the whole cost, freight in, of the mines that fit, staff and pay
-  - L1537 ...its freight in what it earns and costs: the open pit's vans carry its goods alone, the diesel it burns and not its ore
-  - L1558 fixture: two Iron Mines and two magnetite works standing, a month's ore asked of them at the sector's rate
-  - L1560 each type's share of the ask comes out of its own ground: the hematite as dug, the magnetite three tonnes of rock a tonne
-  - L1565 ...E rising by the ground taken out, the land office's month the same tonnes, and W by type to the tonne
-  - L1568 ...and from the first dig by type the save carries E by type
-  - L1572 while both types have ore no mine is spare, and any may be sold
-  - L1577 once the hematite is out the Iron Mines are spare - nothing used against their nameplate - while the magnetite has ore
-  - L1580 ...and only they may be sold, by the spare-capacity rule and the distress rule alike
-  - L1582 ...no hematite works is ordered on hematite sites with no ore under them, a magnetite one still may be
-  - L1587 ...and the next month's dig gives the hematite mines nothing and the magnetite works their share
-- **L1598 18. a kind's year (CY1): a month noted once, a year kept, the lesser of the two, the count idle over its year, and a save's round trip**
-  - L1605 a second note in the same month replaces the first: one month kept, its mean the second's
-  - L1608 ...and a note in the next month is a second month: the mean of both
-  - L1611 a figure that is not finite is not noted
-  - L1612 a kind never noted reads no months and no mean
-  - L1627 TRAILING_MONTHS (
-  - L1631 ...the months kept rise by one a month to TRAILING_MONTHS and no further
-  - L1632 lesser() is the month's where the year is not a number, and else the lower of the two
-  - L1654 premise: on FC2's figures (+54k, -83k, -33k) the count that a working month starts again (noteMonth(kind, standing, idle)) never reaches
-  - L1658 CY1: the same figures count every month idle from the second - the working months too, the year's mean below nothing - and the kind may be shed from the first
-  - L1670 one losing month in a year of paying ones counts one idle month, and the next paying month starts the count again
-  - L1681 a kind idle IDLE_MONTHS (
-  - L1687 ...and the month after that, losing again with the year below nothing, it may be shed again
-  - L1691 a kind idle IDLE_MONTHS running whose last month loses but whose year pays (the mean above nothing) may not be shed
-  - L1713 a holding smaller than at the kind's last note starts its year again (the new figure alone), its count going on; an equal, a larger and an unknown (NaN) hold...
-  - L1719 ...a smaller holding and a paying month: the year is that month alone and the count starts again, as it would not on the year that lagged
-  - L1730 the holding survives saveMargins/restoreMargins (HOLDING_KEY): a smaller holding noted after the restore starts the year again, an equal one does not
-  - L1736 none standing clears the kind's count and its year
-  - L1739 ...and the next one standing starts a year of its own: its first month alone, not idle
-  - L1746 a figure that is not a number counts as a working month (it did) and is not kept in the year
-  - L1770 a save carries each kind's year and what its last one earned, and the planner read back has the same means to the bit
-  - L1774 ...and what it held before the restore is gone
-  - L1789 a key with an age that is no number, none or past the year, one with no kind or no age, a figure that is not finite and a key of
-  - L1796 a map without the keys (a save from before CY1), or none, reads no months and no mean
-- **L1861 19. a one-month spike orders no works (CY1): the month alone passes, its year does not, and the order waits for the year**
-  - L1885 fixture: rod's export price at half the literal for TRAILING_MONTHS - 1 (
-  - L1907 premise: in the spike month the month alone passes every gate - the planner's best is a Rod Mill - and the town on main's rule orders one
-  - L1910 CY1: its year's mean is under the hurdle, so the plan orders no Rod Mill
-  - L1918 ...and the Rod Mill's own refusal gives the year, not the month: asked on the lesser of the two it would lose its year's mean a month, though the month alone...
-  - L1923 ...and the city orders none that month, as it had none before
-  - L1955 fixture: Copper Refining is not barred from borrowing in the spike month or any paying month after it, in the city, its twin or the held town,
-  - L1958 the order waits for the year: with rod paying on, the city orders its first Rod Mill after the spike month and within TRAILING_MONTHS (
-  - L1961 ...and the plan's words for that order give the year: the Rod Mill earns its mean over its last
-  - L1966 ...and the held planner agrees: until the month it plans one, every paying month passes alone and its year's mean sits under the hurdle
-- **L1974 20. a three-month cycle whose year does not pay builds nothing at its peaks, so its troughs strand no works (CY1)**
-  - L2019 premise: at a peak the month alone passes every gate and clears the hurdle (the peaks do not all: the town's tallies move as the cycle runs), and at every pe...
-  - L2023 premise: on main's rule the town orders Rod Mills at the peaks, and they stand losing in a trough
-  - L2025 CY1: the plan builds nothing at any month of the cycle, at the peaks the month alone passes least of all
-  - L2027 ...so the city orders no Rod Mill over
-- **L2035 21. a feed-short works orders no mill (CY1): its works that would run under FEED_GATE of nameplate on last month's make are refused one more**
-  - L2051 fixture: three Rod Mills and a wire works, rod unpaid: the mills make some rod and idle most of their nameplate, under FEED_GATE (
-  - L2054 the run the sector reads is the Output row's own, made over made and idled times last month's capacity over today's, and it is under FEED_GATE
-  - L2058 ...so a Rod Mill's first gate is its feed, and its refusal says the works would run at that share of nameplate on last month's make
-  - L2063 a kind none of whose goods' works stand is not refused on it: a smelter's run reads nothing and its feed gate is open
-  - L2076 premise: the loaded town has read no month yet: its save loaded, no Output row for rod, and the Rod Mills as many as were saved
-  - L2079 CY1 (REV-CY1): the feed gate's run survives a save: before any month runs the loaded town reads the saved town's run, under FEED_GATE, and refuses a Rod Mill...
-  - L2094 rod paying, the same mills run at or above FEED_GATE of nameplate and their feed gate is open
-  - L2106 Rod Mills standing in a town with no month run since: no Output row, a run of nothing (NaN) and no refusal on the feed
-- **L2126 22. an idle works is shed over its year (CY1): a kind whose last one loses two months in three counts them all, and may be sold**
-  - L2159 premise: the last Rod Mill earns something in a peak month (a working month that starts main's count again) and loses in the two between; the count that a wo...
-  - L2162 CY1: the count rises every month of the cycle, the working months with it, and reaches IDLE_MONTHS (
-  - L2166 ...so the Rod Mill may be sold and the spare-capacity rule has a measure: nothing used against the idle kind's buildings
-  - L2189 premise: the sector's own losing streak is under RETIREMENT_LOSS_MONTHS (
-  - L2192 CY1: the rule sells the idle kind on its own year, and the city's month sells a Rod Mill
-  - L2195 CY1: the sale's reason names the idle kind and its months over its year, not the sector's own \"0 months of losses\"
-  - L2201 CY1: the sale started the last Rod Mill's year again: the month after it has that month's figure alone for its year, not the year's mean before it
-  - L2246 premise: a month in which the last Rod Mill earns something while its idle count is at IDLE_MONTHS (
-  - L2251 CY1 (REV-CY1): ...the kind may not be sold on that note, though its count is at IDLE_MONTHS: the last one paid, so the sector counts no idle works and offers
-  - L2261 CY1 (REV-CY1): the next month's retirement, run on that note, sells none: the Rod Mill count is unchanged across it
-  - L2272 ...and nothing else was braking it: the month after, the last one losing again in its month and over its year, the rule may shed it and the retirement sells ...
-- **L2280 23. the planner weighs a works' own power as it is paid (PW1-R): what replaces its draw at its class's price, the surplus at the works' p...**
-  - L2298 fixture: section 14's town, four months on: the Coke Ovens make more power than they draw, and the struck book pays
-  - L2307 ...at the rate it makes more than it draws
-  - L2309 its own costs are its consumables at the rate and the exchange factor, less its draw, which it makes itself, at the industry price and its surplus
-  - L2326 the last one standing earns what its surplus gains at a works' price a tenth higher, and no more: lastEarns() rises by the surplus
-  - L2341 the industry price a tenth higher moves its own-power credit by its draw replaced times the rise alone (to 1e-12): the surplus is not paid the industry price
-  - L2358 a recipe of the ovens is weighed at the industry price for its draw and the works' for its surplus, and a shop's at the commerce price
-  - L2362 the month's money audit closes
+  - L517 fixture: three Industrial Bakeries making three times their draw and two Bakeries half theirs, four months on
+  - L519 the sector's surplus is its buildings' power past their draws, and its bill its net draw at the ratio, the month's season (PW1-R: the kWh served) and the tariff
+  - L524 its statement's powerSold is the surplus at the works' price (the struck book's), undimmed by the grid, and in its revenue past its sales
+  - L527 ...and in its operating income, every cost taken off the revenue it is in
+  - L538 the grid's consumption is every building's net draw, and the works' surplus is added to what it generates, whatever
+  - L543 fixture: the town's water works drew power the water's books paid for
+  - L544 the utility pays the works what their statements booked, out of its electricity income, which gains what the water's books
+  - L549 the month's money audit closes, the pair noted - the sectors' power sold and the utility's power bought - each off its
+  - L557 its powerSold crosses a save (SectorState), to the bit, and the twin's utility pays the same
+- **L565 5. consumables: bought from the world at the rate and the exchange factor, an import, in TRADE**
+  - L576 a works with none buys none, and books nothing
+  - L581 fixture: two Electric Arc Furnaces with 35 (world thousands) of consumables a month each, the world's money at 1.37
+  - L584 bought: their nameplate at the operating rate and the exchange factor, an import named Consumables on the input line
+  - L588 ...struck: in the statement's imports and inputs, and named among its inputs that are not a good
+  - L594 in the town, the bakeries' consumables are in Industry's imports, and the audit sees them leave in TRADE and closes
+- **L603 6. a processing sector's plan: what a works would make less what it would use, at the margin, less its costs**
+  - L625 ...a works at part of its rate sells the power it makes at it past the draw it has at it
+  - L627 a candidate earns what it makes at outValue() less what it uses at inValue(), at the rate, less its running and
+  - L631 ...and the last one standing the mirror: what it makes at inValue(), what losing it would cost the city, and what it
+  - L635 a refusal of its feed is the first gate it fails (a chain's own feed gate; none by default)
+  - L644 in a town Iron & Steel's candidates are its nine works (the two furnaces since 0.7.120, and since 0.7.123 the
+  - L651 ...and it orders the best that passes every gate, or says why not
+- **L659 7. idle, then shed: a kind of works whose last one loses money six months running may be sold**
+  - L678 fixture: four Electric Arc Furnaces whose last one loses money, one Steel Mini-Mill that earns
+  - L690 each month the losing kind counts one more idle month, and the earning kind none
+  - L691 ...under IDLE_MONTHS no kind is singled out: both are the distress rule's, and the spare-capacity rule has no
+  - L694 at IDLE_MONTHS the losing kind may be sold and the earning kind may not
+  - L695 ...the spare-capacity rule's measure is nothing used against its buildings, one a building
+  - L700 ...so, losing money six months, the rule sells a quarter of the foundries and nothing else
+  - L705 the idle months cross a save, by the template's id (extras idleMonths.<id>), the working kind's none
+  - L714 a month the foundry earns clears its count, and no kind may be singled out again
+- **L721 8. Mining on the extraction base: iron's counts, a mine on a free site, the dig, spare once worked out**
+  - L728 Mining is an ExtractionSector on iron's ground, its good iron ore
+  - L731 its sites owned and worked are the iron ones (LandManager.getIronDeposits(), Game.minesCommitted())
+  - L735 with free sites and ore in the ground it sinks an Iron Mine, or says why not (the staff, the ground)
+  - L743 its dig is the iron's tally (LandManager.extractIron()): what it lifted is what the ground gave, and kept for the land
+  - L747 ...with every site worked there is none left to dig, and while there is ore its plant is not spare
+  - L752 once the ore is out all its plant is spare: nothing used against its nameplate
+- **L777 9. the iron rows of batch I3 at parity: the study's four cases and its years abroad, to its rounding**
+  - L783 fixture: the game's founding tariffs are the study's: D$10 a kW a month, D$50 a unit of water
+  - L796 its consumables are the study's running cost less its wages, power, water and diesel (at the study's D$0.60 a litre)
+  - L807 the
+  - L812 ...and its cost over a year of what it would sell abroad is the study's
+  - L829 where caseEarns() and the study differ: the mine's diesel is a feed at the case's price, not D$0.60 a litre in its
+- **L838 10. a save from before the split is refused, in P7's words and its file untouched; this build's loads**
+  - L841 the floor is at or past the split's format (GameVersion): a save one format older is no longer readable, and one
+  - L861 fixture: a town whose two furnaces bought scrap three months, saved by this build in its own format, SCRAP in it by name
+  - L873 its twin written down to format 36 and stamped 0.7.115 is refused in P7's words: the build that saved it, which still
+  - L877 ...nothing of it applied, and its file byte for byte as it was
+  - L885 this build's own save loads, its month, the scrap market's price and the furnaces' scrap as saved
+- **L924 11. the integrated route's rows of batch I4 at parity: the study's four cases and its years abroad, to its rounding**
+  - L935 the
+  - L948 its consumables are the study's running cost less its wages, the power it buys from the grid and its water
+  - L960 ...its four cases (SpreadPlanner.caseEarns(), at parity) are the study's to its rounding:
+  - L965 ...and its cost over a year of what it would sell abroad is the study's
+  - L981 the yard's old steel is in every case at 70% of scrap's export price, D$210 a tonne at parity: 10,500 t, D$2,205k
+  - L993 on imported feed for export (case A) no works of the route earns past 0.25% of its cost a month at parity (the study's
+- **L1000 12. old steel: the four sources at 85%, a yard buying it pro rata at 70% of scrap's export price, the rest to landfill**
+  - L1012 each source arises at RECOVERY (85%) of the steel in it, kept by its seller: 100 cars at 0.9 t the households', two Houses
+  - L1032 the yards take a quarter of what stands: from every seller a quarter of theirs, each paid its tonnes at the price; the
+  - L1040 ...and asked for more than arose they take what arose, no more, and nothing goes to landfill
+  - L1043 ...a month nothing arose records nothing, and pays nobody
+  - L1061 the households are paid for their cars into their savings, all of it, by the cars each scrapped
+  - L1071 fixture: a town's Scrap Yard standing, its pool handed 4,000 t of old steel from the households' cars and 3,000 t from
+  - L1080 the yard makes its scrap from what arose, at 1.05 t of old steel a tonne, no more than arose, and buys it at 70% of scrap's
+  - L1087 each seller paid pro rata: the households into their savings and on the yard's input billed by them, the fabricators by
+  - L1099 struck: the fabricators' sale is \"
+  - L1109 a second yard is refused its feed while the old steel past what the yard standing takes is under FEED_GATE of one
+  - L1123 ...with 30,000 t arising it is fed, weighed on the share of nameplate the pool fills, paying 70% for its old steel and
+  - L1132 a yard keeps no van for its 10,000 t of scrap, which is bulk and goes by Haulage's trucks (FR2): no van, no van's capital
+  - L1164 in a town played four months, the yard buying each month's old steel: every month's audit closes, the households' part
+  - L1177 the pool crosses a save (DataSave.oldMetal) to the bit - what stands by seller and source, the last month's record and
+- **L1190 13. captive coke and pig iron: the ovens' coke to the furnaces first, their pig iron to the shop, nothing booked for either**
+  - L1206 fixture: Iron & Steel's real rows, one Coke Ovens, two Mini Blast Furnaces and one Oxygen Steel Shop, the coke and pig iron
+  - L1210 the coke: the furnaces' 13,500 t met first out of the ovens' 40,000, the market bid none of it
+  - L1214 ...and what the ovens make for the market - for home, for the ship and idled - is the 26,500 t past it
+  - L1218 the pig iron: all the furnaces' 30,000 t to the shop, none to the market, and the shop bids for the 216,500 t past it
+  - L1222 ...no sale and no purchase booked for what it handed itself: no pig iron sold or bought, no coke bought
+  - L1239 its vans move its GOODS tonnes less what the works hands itself (Sector.tonnesMoved(), FR2): the route's coke, pig iron, ore,
+- **L1249 14. the works' own power: the ovens and the furnace sell what they make past their draws, the shop buys the rest**
+  - L1274 fixture: a town with the Coke Ovens, the Blast Furnace and the Oxygen Steel Shop standing, four months on: whole they sell 5,800 and 8,600 kW and buy 26,600,
+  - L1281 its statement's powerSold is the ovens' and the furnace's surplus the month before at the works' price, in its revenue past its sales;
+  - L1286 the utility pays the works what their statement booked, and the grid counts their surplus as generation
+  - L1289 the month's money audit closes
+- **L1324 15. Iron Mining's rows of batch I5 at parity: by type and size, the study's four cases and its years abroad, to its rounding**
+  - L1332 the Iron Mine (14) stands on one site of a hematite field, ore as dug (ANY until batch I5)
+  - L1340 the
+  - L1351 ...its ground the iron sites it takes, an iron site's ground each (Resource.IRON.siteKm2())
+  - L1358 its consumables are the study's running cost less its wages, power, water and diesel (at the study's D$0.60 a litre)
+  - L1369 ...its four cases (SpreadPlanner.caseEarns(), at parity) are the study's to its rounding:
+  - L1372 ...and its cost over a year of what it would sell abroad is the study's
+  - L1385 the open pit burns the Iron Mine's diesel a tonne; the magnetite works burn none
+- **L1393 16. a mine fits its field: twenty sites of one field of its type for a large mine, never magnetite works on hematite**
+  - L1403 fixture: a town's iron by fiat, one field of 19 hematite sites (ground by fiat is the first type), none magnetite
+  - L1409 a works of twenty sites is refused on a field of nineteen: no deposit for it, before the money
+  - L1411 ...where one-site Iron Mines fit, nineteen and not twenty
+  - L1413 a magnetite works is refused on hematite, nineteen sites free: the small one and the large
+  - L1418 ...and the plan orders the mine that fits, the Iron Mine - never the pit or a magnetite works
+  - L1422 on a field of twenty the works of twenty fits, one and not two
+  - L1428 ...and the plan orders the one of the two that earns more on its whole cost, its freight in it
+  - L1437 a run counts the sites its orders take, not the orders: an Iron Mine ahead leaves the pit nineteen, the pit ahead
+  - L1441 with the pit standing its twenty sites are taken: not one Iron Mine more fits, and the sites committed are twenty
+  - L1445 ...a twenty-first site takes one more Iron Mine, and still no magnetite works
+- **L1474 17. on real fields of both types: what fits, the plan's choice, the dig by type with W exact, and retirement by type**
+  - L1499 fixture: a city on world
+  - L1506 as many twenty-site works fit as the fields of their type hold twenty sites, each on one field: the open pits on
+  - L1512 ...one-site works on every site of their type and not one more; magnetite works never on the hematite's
+  - L1534 the plan's order is the best earnings on the whole cost, freight in, of the mines that fit, staff and pay
+  - L1538 ...its freight in what it earns and costs: the open pit's vans carry its goods alone, the diesel it burns and not its ore
+  - L1559 fixture: two Iron Mines and two magnetite works standing, a month's ore asked of them at the sector's rate
+  - L1561 each type's share of the ask comes out of its own ground: the hematite as dug, the magnetite three tonnes of rock a tonne
+  - L1566 ...E rising by the ground taken out, the land office's month the same tonnes, and W by type to the tonne
+  - L1569 ...and from the first dig by type the save carries E by type
+  - L1573 while both types have ore no mine is spare, and any may be sold
+  - L1578 once the hematite is out the Iron Mines are spare - nothing used against their nameplate - while the magnetite has ore
+  - L1581 ...and only they may be sold, by the spare-capacity rule and the distress rule alike
+  - L1583 ...no hematite works is ordered on hematite sites with no ore under them, a magnetite one still may be
+  - L1588 ...and the next month's dig gives the hematite mines nothing and the magnetite works their share
+- **L1599 18. a kind's year (CY1): a month noted once, a year kept, the lesser of the two, the count idle over its year, and a save's round trip**
+  - L1606 a second note in the same month replaces the first: one month kept, its mean the second's
+  - L1609 ...and a note in the next month is a second month: the mean of both
+  - L1612 a figure that is not finite is not noted
+  - L1613 a kind never noted reads no months and no mean
+  - L1628 TRAILING_MONTHS (
+  - L1632 ...the months kept rise by one a month to TRAILING_MONTHS and no further
+  - L1633 lesser() is the month's where the year is not a number, and else the lower of the two
+  - L1655 premise: on FC2's figures (+54k, -83k, -33k) the count that a working month starts again (noteMonth(kind, standing, idle)) never reaches
+  - L1659 CY1: the same figures count every month idle from the second - the working months too, the year's mean below nothing - and the kind may be shed from the first
+  - L1671 one losing month in a year of paying ones counts one idle month, and the next paying month starts the count again
+  - L1682 a kind idle IDLE_MONTHS (
+  - L1688 ...and the month after that, losing again with the year below nothing, it may be shed again
+  - L1692 a kind idle IDLE_MONTHS running whose last month loses but whose year pays (the mean above nothing) may not be shed
+  - L1714 a holding smaller than at the kind's last note starts its year again (the new figure alone), its count going on; an equal, a larger and an unknown (NaN) hold...
+  - L1720 ...a smaller holding and a paying month: the year is that month alone and the count starts again, as it would not on the year that lagged
+  - L1731 the holding survives saveMargins/restoreMargins (HOLDING_KEY): a smaller holding noted after the restore starts the year again, an equal one does not
+  - L1737 none standing clears the kind's count and its year
+  - L1740 ...and the next one standing starts a year of its own: its first month alone, not idle
+  - L1747 a figure that is not a number counts as a working month (it did) and is not kept in the year
+  - L1771 a save carries each kind's year and what its last one earned, and the planner read back has the same means to the bit
+  - L1775 ...and what it held before the restore is gone
+  - L1790 a key with an age that is no number, none or past the year, one with no kind or no age, a figure that is not finite and a key of
+  - L1797 a map without the keys (a save from before CY1), or none, reads no months and no mean
+- **L1862 19. a one-month spike orders no works (CY1): the month alone passes, its year does not, and the order waits for the year**
+  - L1886 fixture: rod's export price at half the literal for TRAILING_MONTHS - 1 (
+  - L1908 premise: in the spike month the month alone passes every gate - the planner's best is a Rod Mill - and the town on main's rule orders one
+  - L1911 CY1: its year's mean is under the hurdle, so the plan orders no Rod Mill
+  - L1919 ...and the Rod Mill's own refusal gives the year, not the month: asked on the lesser of the two it would lose its year's mean a month, though the month alone...
+  - L1924 ...and the city orders none that month, as it had none before
+  - L1956 fixture: Copper Refining is not barred from borrowing in the spike month or any paying month after it, in the city, its twin or the held town,
+  - L1959 the order waits for the year: with rod paying on, the city orders its first Rod Mill after the spike month and within TRAILING_MONTHS (
+  - L1962 ...and the plan's words for that order give the year: the Rod Mill earns its mean over its last
+  - L1967 ...and the held planner agrees: until the month it plans one, every paying month passes alone and its year's mean sits under the hurdle
+- **L1975 20. a three-month cycle whose year does not pay builds nothing at its peaks, so its troughs strand no works (CY1)**
+  - L2020 premise: at a peak the month alone passes every gate and clears the hurdle (the peaks do not all: the town's tallies move as the cycle runs), and at every pe...
+  - L2024 premise: on main's rule the town orders Rod Mills at the peaks, and they stand losing in a trough
+  - L2026 CY1: the plan builds nothing at any month of the cycle, at the peaks the month alone passes least of all
+  - L2028 ...so the city orders no Rod Mill over
+- **L2036 21. a feed-short works orders no mill (CY1): its works that would run under FEED_GATE of nameplate on last month's make are refused one more**
+  - L2052 fixture: three Rod Mills and a wire works, rod unpaid: the mills make some rod and idle most of their nameplate, under FEED_GATE (
+  - L2055 the run the sector reads is the Output row's own, made over made and idled times last month's capacity over today's, and it is under FEED_GATE
+  - L2059 ...so a Rod Mill's first gate is its feed, and its refusal says the works would run at that share of nameplate on last month's make
+  - L2064 a kind none of whose goods' works stand is not refused on it: a smelter's run reads nothing and its feed gate is open
+  - L2077 premise: the loaded town has read no month yet: its save loaded, no Output row for rod, and the Rod Mills as many as were saved
+  - L2080 CY1 (REV-CY1): the feed gate's run survives a save: before any month runs the loaded town reads the saved town's run, under FEED_GATE, and refuses a Rod Mill...
+  - L2095 rod paying, the same mills run at or above FEED_GATE of nameplate and their feed gate is open
+  - L2107 Rod Mills standing in a town with no month run since: no Output row, a run of nothing (NaN) and no refusal on the feed
+- **L2127 22. an idle works is shed over its year (CY1): a kind whose last one loses two months in three counts them all, and may be sold**
+  - L2160 premise: the last Rod Mill earns something in a peak month (a working month that starts main's count again) and loses in the two between; the count that a wo...
+  - L2163 CY1: the count rises every month of the cycle, the working months with it, and reaches IDLE_MONTHS (
+  - L2167 ...so the Rod Mill may be sold and the spare-capacity rule has a measure: nothing used against the idle kind's buildings
+  - L2190 premise: the sector's own losing streak is under RETIREMENT_LOSS_MONTHS (
+  - L2193 CY1: the rule sells the idle kind on its own year, and the city's month sells a Rod Mill
+  - L2196 CY1: the sale's reason names the idle kind and its months over its year, not the sector's own \"0 months of losses\"
+  - L2202 CY1: the sale started the last Rod Mill's year again: the month after it has that month's figure alone for its year, not the year's mean before it
+  - L2247 premise: a month in which the last Rod Mill earns something while its idle count is at IDLE_MONTHS (
+  - L2252 CY1 (REV-CY1): ...the kind may not be sold on that note, though its count is at IDLE_MONTHS: the last one paid, so the sector counts no idle works and offers
+  - L2262 CY1 (REV-CY1): the next month's retirement, run on that note, sells none: the Rod Mill count is unchanged across it
+  - L2273 ...and nothing else was braking it: the month after, the last one losing again in its month and over its year, the rule may shed it and the retirement sells ...
+- **L2281 23. the planner weighs a works' own power as it is paid (PW1-R): what replaces its draw at its class's price, the surplus at the works' p...**
+  - L2299 fixture: section 14's town, four months on: the Coke Ovens make more power than they draw, and the struck book pays
+  - L2308 ...at the rate it makes more than it draws
+  - L2310 its own costs are its consumables at the rate and the exchange factor, less its draw, which it makes itself, at the industry price and its surplus
+  - L2327 the last one standing earns what its surplus gains at a works' price a tenth higher, and no more: lastEarns() rises by the surplus
+  - L2342 the industry price a tenth higher moves its own-power credit by its draw replaced times the rise alone (to 1e-12): the surplus is not paid the industry price
+  - L2359 a recipe of the ovens is weighed at the industry price for its draw and the works' for its surplus, and a shop's at the commerce price
+  - L2363 the month's money audit closes
 
 ## MedicineCheck.java - 67 labelled assertions
 

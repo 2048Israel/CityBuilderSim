@@ -152,7 +152,15 @@ conservation line:
 - `TownGridCheck` 4: the fixture's contractor had his month from orders the town happened to place; under PL1 it places
   none. The crews are held (`holdSector`) and the city pays for four schools past the threshold, so his month is caused.
 
-Harnesses run on the branch, one at a time (exit 0 unless said): PowerDraw, PowerPlan, EssentialWorks, Substation,
+After the mends, one at a time, all exit 0: PowerDraw, PowerWires, Electrolyser, HydrogenSteel, IndustryView, Materials (its
+section 4's power town a month longer: a statement is paid the month before's surplus, and in the town's second month the
+founding grid held the bakeries' run under their own draw), WoodProducts, WaterPower, LicenceFees, Agriculture, Substation,
+TownGrid, EssentialWorks, PowerPlan, Forms1900, SaveFile, Reload, ModernRows, CopperBuffer, CoalMining, CopperMining, Refinery,
+Mining, UndemandedFeed, Quarrying, GroundInput, PowerDispatch, PowerPrice, PowerView, SectorStatement, WorksFinance, ReadPath,
+Books, BuildAdvice, FoodProcessing, Haulage, Equipment, Fitting, Manufacturing, CementConcrete, Scale, Water, PowerPlants,
+Ashbourne, History, NewGame, Oil, RefineryView.
+
+Before them (at 562a49a4e; exit 0 unless said): PowerDraw, PowerPlan, EssentialWorks, Substation,
 PowerDispatch, Electrolyser, HydrogenSteel, Forms1900, Materials, ModernRows, BuildingData, Scale, WaterPower, Water,
 WoodProducts, PowerView, PowerWires, TownGrid, PowerPrice, PowerPlants, Ashbourne, BuildCard, BuildAdvice, Equipment,
 SaveFile, Reload, CoalMining, CopperMining, CopperBuffer, GroundInput, UndemandedFeed, Mining, GoldMining, SulphideLeach,
@@ -177,7 +185,9 @@ lines in gate.txt): InvestCheck (the rebate line), RoadCheck (2), CopperRefining
 4. PowerWiresCheck 2: section 6.
 5. PowerDrawCheck 9: the founding month, the mid-month save, the old save's first billed month. A founding load on main
    strikes the nameplates where the live city has struck nothing (HBS1's fix, not yet in main): the check holds both ways,
-   to the bit once HBS1 is in.
+   to the bit once HBS1 is in (tried at 91b104eaa merged into this branch: PowerDrawCheck and SaveFileCheck 0). And a save made
+   by main's own classes (ca3527fc8's line, a steel town at month 6), loaded by main and by this branch: the bills as it loads,
+   its load and its first month's five bills (Heavy Industry 509.7204204010721) the same to the bit.
 
 Each mend undone, PowerDrawCheck's reds: 1, the saving at the works' factor 6; 2, the run not kept 6 (562a49a4e's figure:
 83,700 kW made where the gas of what was made is 41,850), generation at the request in what is made 3, in what is bought 2,
