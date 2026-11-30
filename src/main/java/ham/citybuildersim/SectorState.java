@@ -1,7 +1,6 @@
 package ham.citybuildersim;
 
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -57,8 +56,6 @@ public final class SectorState {
     public boolean vansKnown;
 
     public Map<String, Double> stock = new LinkedHashMap<>();
-    /** What each shed held past its stock's last digit (Sector.stockRest, MKR1): written only where there is any; none in a save from before 2026-11-29, which reads as none. */
-    public Map<String, List<Double>> stockRest = new LinkedHashMap<>();
     public Map<String, Double> pantry = new LinkedHashMap<>();
     public Map<String, Double> pantryUsed = new LinkedHashMap<>();
 

@@ -1865,46 +1865,13 @@ public abstract class Sector {
     /** Output on hand, per stockable good it makes. */
     protected final Map<Good, Double> stock = new EnumMap<>(Good.class);
 
-    /**
-     * What a shed holds past its stock's last digit, per good: the shed holds
-     * the stock and these, exactly, the stock the double at or below it and the
-     * rest under a step of it (MKR1, 2026-11-29; Markets.less(): one double,
-     * now and then two). WHY (REV-MKR1 2): a sale's subtraction rounded - a
-     * shed of 1 that sold 1/4 + 2^-54 held 3/4, which is 2^-54 more than was
-     * there - so a shed's fall was not what it sold, and the step could be sold
-     * again. Only takeFromStock() leaves a rest; nothing reads it but the shed,
-     * its sale whole (Markets.clear()) and its audits, and the stock alone is
-     * never more than is there.
-     */
-    private final Map<Good, List<Double>> stockRest = new EnumMap<>(Good.class);
-
     /** Input on hand, per good it keeps a pantry of. */
     protected final Map<Good, Double> pantry = new EnumMap<>(Good.class);
 
     public double getStock(Good g)   { return stock.getOrDefault(g, 0.0); }
     public double getPantry(Good g)  { return pantry.getOrDefault(g, 0.0); }
 
-    /** What the shed holds past its stock's last digit (stockRest), largest first: under a step of getStock(g), and none but where a sale's subtraction left it. */
-    public List<Double> getStockRest(Good g) { return Collections.unmodifiableList(stockRest.getOrDefault(g, List.of())); }
-
-    /** The shed, exactly: its stock and what it holds past the stock's last digit, as Markets.less() keeps an amount (MKR1). */
-    double[] shed(Good g) {
-        List<Double> rest = stockRest.getOrDefault(g, List.of());
-        double[] shed = new double[1 + rest.size()];
-        shed[0] = getStock(g);
-        for (int i = 0; i < rest.size(); i++) shed[1 + i] = rest.get(i);
-        return shed;
-    }
-
-    /** Clears the shed's rest and returns what it came to: what a write-off past the room loses with the overflow (MKR1). */
-    private double dropStockRest(Good g) {
-        double rest = 0;
-        List<Double> was = stockRest.remove(g);
-        if (was != null) for (double part : was) rest += part;
-        return rest;
-    }
-
-    public void setStock(Good g, double units)  { stock.put(g, Math.max(0, units)); stockRest.remove(g); }
+    public void setStock(Good g, double units)  { stock.put(g, Math.max(0, units)); }
     public void setPantry(Good g, double units) { pantry.put(g, Math.max(0, units)); }
 
     /** Warehouse room for a good, off its buildings' `stock` field. */
@@ -3871,7 +3838,7 @@ public abstract class Sector {
             if (!g.stockable()) continue;
             double held = getStock(g), room = getStockCapacity(g);
             if (held > room) {
-                output(g).writtenOff += held - room + dropStockRest(g);
+                output(g).writtenOff += held - room;
                 stock.put(g, room);
             }
         }
@@ -3929,8 +3896,6 @@ public abstract class Sector {
         double capped = Math.min(held, room);
         o.writtenOff += Math.max(0, held - capped);
         stock.put(g, capped);
-        // ...and a shed past its room loses its rest with what it cannot hold (MKR1).
-        if (capped < held) o.writtenOff += dropStockRest(g);
 
         if (direct > 0 && g.exportable() && market != null) {
             sellDirectOutput(g, market, direct);
@@ -3942,27 +3907,10 @@ public abstract class Sector {
         bookSale(market.record(key, Trade.WORLD, units, market.exportPrice()));
     }
 
-    /**
-     * Units of a good taken out of stock by a local sale or an export from the
-     * shed: exactly, the shed's rest (stockRest) keeping what the stock's double
-     * cannot, so what left the shed is the units, to the bit (MKR1; Markets.less()).
-     * A take past the stock's double empties the shed, as it always did.
-     */
+    /** Units of a good taken out of stock by a local sale or an export from the shed. */
     protected void takeFromStock(Good g, double units) {
         if (!g.stockable()) return;
-        double held = getStock(g);
-        if (!(units > 0) || units > held) {
-            stock.put(g, Math.max(0, held - units));
-            if (units > held) stockRest.remove(g);
-            return;
-        }
-        double[] after = Markets.less(shed(g), units);
-        stock.put(g, after[0]);
-        stockRest.remove(g);
-        if (after.length == 1) return;
-        List<Double> rest = new ArrayList<>();
-        for (int i = 1; i < after.length; i++) rest.add(after[i]);
-        stockRest.put(g, rest);
+        stock.put(g, Math.max(0, getStock(g) - units));
     }
 
     /** Units of an input received into the pantry, or consumed on the spot. */
@@ -4364,7 +4312,6 @@ public abstract class Sector {
         s.roadRatio = ratioToSave(roadRatio);
         s.healthRatio = ratioToSave(healthRatio);
         for (Map.Entry<Good, Double> e : stock.entrySet())  s.stock.put(e.getKey().name(), e.getValue());
-        for (Map.Entry<Good, List<Double>> e : stockRest.entrySet()) s.stockRest.put(e.getKey().name(), new ArrayList<>(e.getValue()));
         for (Map.Entry<Good, Double> e : pantry.entrySet()) s.pantry.put(e.getKey().name(), e.getValue());
         for (Map.Entry<Good, Double> e : pantryUsedLastMonth.entrySet()) s.pantryUsed.put(e.getKey().name(), e.getValue());
         s.ledger = SectorState.LedgerState.of(pending);
@@ -4413,7 +4360,6 @@ public abstract class Sector {
         cash = s.cash;
         restoreBills(s);
         stock.clear();
-        stockRest.clear();
         pantry.clear();
         pantryUsedLastMonth.clear();
         /*
@@ -4435,14 +4381,6 @@ public abstract class Sector {
                 continue;
             }
             if (e.getValue() != null) stock.put(g, Math.max(0, e.getValue()));
-        }
-        // ...and what each shed held past its stock's last digit (MKR1): none in a save from before it.
-        if (s.stockRest != null) for (Map.Entry<String, List<Double>> e : s.stockRest.entrySet()) {
-            Good g = Good.byName(e.getKey());
-            if (g == null || !g.stockable() || e.getValue() == null || !stock.containsKey(g)) continue;
-            List<Double> rest = new ArrayList<>();
-            for (Double part : e.getValue()) if (part != null && part > 0) rest.add(part);
-            if (!rest.isEmpty()) stockRest.put(g, rest);
         }
         if (s.pantry != null) for (Map.Entry<String, Double> e : s.pantry.entrySet()) {
             Good g = Good.byName(e.getKey());
@@ -4518,7 +4456,6 @@ public abstract class Sector {
     public void reset() {
         cash = 0;
         stock.clear();
-        stockRest.clear();
         pantry.clear();
         pantryUsedLastMonth.clear();
         pending = new Ledger();
