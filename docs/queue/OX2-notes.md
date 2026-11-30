@@ -316,6 +316,59 @@ What it says:
 - **RES4** (0.9.225), **ASH2** (0.9.226), **BPM1** (0.9.227) and **MKR1** (0.9.228): merged; none of their files touched. ASH2's rate rule moves the
   played towns, so the m60 line and section 3 read differently on 0.9.226 (above).
 
+## The nightly's KeptTimingCheck (0.9.229): not OX2's, and OX2 is not its mend
+
+The orchestrator's question (2026-11-30 03:17): the nightly lost the harness to an OutOfMemoryError (2 GB) on "the
+fund's Activity", 3,974 nodes against GB5's 1,084; is it the closed lots' rows? All on the gate box, nice 19, behind
+gates and nights, beside ensembles (so no timing figure here is a verdict).
+
+- **`writtenDown`'s guard does not touch it.** Main ca3527fc8 with the guard alone: the same 56 lots at month 2,100,
+  the same 3,974 nodes, out of heap at the same line. Guard on and off, the played city's rows are identical; no row is
+  of dust. My own suggestion (a row for each closed lot at each later default swells the page) is refuted on this city:
+  the rows on the page are of lots the fund **holds**.
+- **OX2's head (d8a344e40), 2 GB:** Activity 718 nodes (Portfolio 629, Search 816, Rules & cash 275), 15 lots, no
+  write-down in the last 12 months. It finishes, no OOM: 32 OK, 3 red, all clock lines (below). It is not a mend: the families move the played
+  city, and this one holds few bonds of sectors in default. Another batch's city may bring the rows back.
+- **Which rows, and since when** (`OX2Run`: the harness's own city to the page that failed, month 2,229, each main from
+  0.9.223 on; the last 12 months of the record). No merge between them touched `FundLedger`, `FundView`, `FundScreen`,
+  `BondMarket`, `TreasuryFund` or the harness: only the city's path differs.
+
+  | main | lots held | rows WRITTEN_DOWN, last 12 months | Activity's nodes | a fresh page held |
+  |---|---|---|---|---|
+  | 0.9.223 (7b41beaba) | 49 | 51 (2 months, Freight) | 1,289 | 9.3 MB |
+  | 0.9.224 (d5a283570) | 12 | 0 | 569 | 3.9 MB |
+  | 0.9.225 (023c5f865, RES4) | 12 | 0 | 569 | 3.9 MB |
+  | 0.9.226 (d25256ea6, ASH2) | 77 | 0 (658 in the whole record) | 629 | 4.0 MB |
+  | 0.9.227 (4bda8ecc3, BPM1) | 55 | 192 (16 lots a month, Retail) | 2,529 | 19.3 MB |
+  | 0.9.228 (ddbe3a946, MKR1) | 122 | 321 (31 to 70 a month; Retail 197, Freight 124) | 3,974 | 30.8 MB |
+  | 0.9.229 (ca3527fc8, UX2) | 122 | 321, the same rows | 3,974 | 30.8 MB |
+
+  **0.9.228 (MKR1) is the first with the nightly's 3,974 nodes**, and 0.9.227 (BPM1) the first past 1,289; neither
+  changed the ledger. `BusinessDebtManager` writes every bond of a sector down by the month's share of its firms that
+  defaulted, so each lot held of a sector in trouble gets a row each month it has defaults (12 a year a lot), and each
+  row is about 10 nodes. `FundScreen.acts` makes one line of a month's rule trades, and of nothing else.
+- **Why the heap.** Not the page, which is 33 MB once drawn. `KeptTimingCheck.pageCost` makes 30 fresh pages (25 to
+  warm, 5 timed) in **one** call of the toolkit's thread. Each posts a `Platform.runLater` (`UserInterface`'s
+  `restoreScroll`, by the lambda's shape) that holds the fund's scroller, and so its page and, through
+  `FinancesScreen.frameOver`'s binding, its frame, until that call returns. 12 fresh pages in one call: 709 to 1,079 MB
+  live, all 12 still held (the chain walked from the toolkit's run queue); the call over, 709 MB; 12 in 12 calls, 709
+  MB. Thirty are 0.92 GB over 0.71; the months played in the call and the rest of the 2 GB were not measured apart.
+  `KeptBench.release()` (KP5) drains the dirty nodes and cannot see that queue. In the game a draw is a call of its own.
+- **The harness to its end, beside main's** (nice 19, no gate; the kept month in ms; main at 4 GB so that it passes
+  section 68, OX2 at 2 GB and part of it beside an ensemble; its Sectors line is KT2's, mended on 0.9.231):
+
+  | line | budget | OX2 d8a344e40 | main 0.9.229 | main 0.9.234 |
+  |---|---|---|---|---|
+  | the Sectors list | 18 | 51.6 red | 71.2 red | 3.3 |
+  | the fund's Activity | 92 | 8.5 | 210.9 red | 190.5 red |
+  | Household money | 8 | 16.0 red | 26.2 red | 26.9 red |
+  | Household money, a cell open | 8 | 15.9 red | 39.9 red | 39.6 red |
+
+  So **main's Household money is red too, where the nightly never came** (it died at 68). It is main's and not the
+  families': OX2 reads lower on another city. Not looked into; KT4, the ship file's second row. The timing harness's
+  verdict is the nightly's (`tools/nightly.sh`), not these readings.
+- **Not `FundLedger`'s, so not mended here**: FAR1, the ship file's queued row. The probes are not committed.
+
 ## The trace and the ensemble
 
 REV-OX2's item look on 7321d20bd: SHIP (2026-11-30 03:39).
