@@ -136,6 +136,7 @@ stuff".
 | FAR1 | The fund's Activity draws a row of about 10 nodes for each lot each month its sector's defaults write it down: on 0.9.228's and 0.9.229's city 321 of 394 rows of its last 12 months, 3,974 nodes (569 on 0.9.224's), and the nightly's KeptTimingCheck out of its 2 GB. (1) The screen: a month's write-downs of one sector are one line that opens to its lots, as the rule's trades are (`FundScreen.acts`), every figure the lots' sum; the record keeps its rows. (2) The harness: `KeptTimingCheck.pageCost` (and any loop like it) makes its 30 fresh pages in one call of the toolkit's thread, where `UserInterface.restoreScroll`'s posted call holds each one (30.8 MB) until the call returns: a call a month. Measured by OX2, whose own head only happens to play a city without the rows | docs/queue/OX2-notes.md, "The nightly's KeptTimingCheck" |
 | KT4 | Household money's kept month against KEPT_HOUSEHOLD_MS 8: 26.9 ms as it opens and 39.6 with a cell's books open on main 0.9.234 (26.2 and 39.9 on 0.9.229), the gate box at nice 19 and no gate, 4 GB. The nightly of 2026-11-30 ran out of heap in section 68 and never came to 90, so it did not say so. Bisect, profile, mend at the cause or restate by the dial's rule, as KT2 did; measure after KT3 (one housing forecast a draw) | docs/queue/OX2-notes.md, "The nightly's KeptTimingCheck" |
 | GB8 | The gate's tools refuse a word that is no batch (`gate-box.sh --help`, `status`, `--status` each opened a run on the box, four times on 2026-11-30), a look at the box that opens nothing, and no "shipped" mail to a shipped builder | docs/queue/GB8.md |
+| UX17 | UI section: the alert row's red from the one verdict (UX4, left to UX3's batch): an alert is red by the list's own level, so a road at 104 to 111% served is a red mark beside an amber "tight" circle; what its steps and its return read is decided with it | docs/queue/UX4-notes.md |
 
 ### UI
 
@@ -143,7 +144,6 @@ The UI rework's own order (Jerus, 2026-11-27: "there are no queue for UI"): besi
 
 | batch | what | brief |
 |---|---|---|
-| UX4 | After UX2 and ASH1: the needs sidebar, a small circle and a word per need by area at the right edge, a click opens its page; one reading of "served" for the sidebar, Build's rings and Services' rings | docs/queue/UX4.md |
 | UX5 | After UX2: the map's hooks: a card on a building (whose, what it does, staff, its page), a page lighting its buildings (a sector's works, Build's chosen kind), a need tinting its districts, the legend folded | docs/queue/UX5.md |
 | UX7 | After UX2, UX5, UX6 and BMD1: the build screen in the panel: the categories in two sets (the city's job, the market's), Industry's 18 groups in five families, a tile per building with the city's and the market's counts told apart, filters and a sort, one card, placing by a ghost on the map, Wide for the catalogue; mends UiSteadyCheck's -build-industry | docs/queue/UX7.md |
 | UX8 | After UX2, before the page rows: the figures read one way: one money formatter that scales its unit, axes that scale, the city's sign on every page and US$ only where two currencies meet, the minus before the sign | docs/queue/UX8.md |
