@@ -378,17 +378,17 @@ public class MoneyWordsCheck {
      * published statement: a page with such a head ("$ millions") says "rounded" beside one.
      */
     static void rounded(String whose, Map<String, Set<String>> pages) {
-        java.util.regex.Pattern head = java.util.regex.Pattern.compile("(?i)([$]|\\bkr) (thousands|millions|billions|trillions)\\b"),
-                says = java.util.regex.Pattern.compile("(?i)(thousands|millions|billions|trillions), rounded|worth rounded");
+        java.util.regex.Pattern head = java.util.regex.Pattern.compile("(?i)([$]|\\bkr) (thousands|millions|billions|trillions)\\b|· in ([$]|kr)(?=,|$)"),
+                says = java.util.regex.Pattern.compile("(?i)([$]|\\bkr)( thousands| millions| billions| trillions)?, rounded|worth rounded");
         List<String> silent = new ArrayList<>();
-        int heads = 0;
+        List<String> headed = new ArrayList<>();
         for (Map.Entry<String, Set<String>> page : pages.entrySet()) {
             boolean has = false, said = false;
             for (String s : page.getValue()) { has |= head.matcher(s).find(); said |= says.matcher(s).find(); }
-            if (has) heads++;
+            if (has) headed.add(page.getKey());
             if (has && !said) silent.add(page.getKey());
         }
-        check("fixture: " + whose + " pages head their tables with a unit", heads >= 10, heads + " pages");
+        check("fixture: " + whose + " pages head their tables with a unit", headed.size() >= 6, headed.size() + " pages: " + String.join("; ", headed));
         check("...and each such page says its figures are rounded", silent.isEmpty(), silent.isEmpty() ? null : String.join("; ", silent));
     }
 

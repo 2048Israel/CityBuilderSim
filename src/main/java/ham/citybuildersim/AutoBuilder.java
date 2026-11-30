@@ -246,7 +246,7 @@ public final class AutoBuilder {
         this.on = on;
         if (!on) {
             // Off, it orders nothing: its open asks are withdrawn, and what they raised stays (D30).
-            for (OpenAsk a : new ArrayList<>(asks)) withdrawAsk(a, "automatic building was turned off", null);
+            for (OpenAsk a : new ArrayList<>(asks)) withdrawAsk(a, "automatic building was turned off", decisions, false);
             held.clear();
             paybackHolds.clear();
             fundingHolds.clear();
@@ -2980,14 +2980,17 @@ public final class AutoBuilder {
     }
 
     /** Takes an ask off the books and says why; what it raised is the treasury's. */
-    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions) {
+    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions) { withdrawAsk(a, why, decisions, decisions != null); }
+
+    /** ...its money written in the city's own by the log that is the city's (DecisionLog.amount()), and the withdrawal a decision of its own where it is one. */
+    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions, boolean decided) {
         asks.remove(a);
         String line = String.format("Automatic building withdrew its ask for %s (%s): %s. %s", a.building(), a.measure(), why,
                 a.raised > 0 ? (decisions == null ? money(a.raised) : decisions.amount(a.raised)) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
                         : "Nothing had been raised, so nothing was borrowed for it.");
         asked.add(line);
         GameLog.note(line);
-        if (decisions != null) decisions.record(DecisionLog.CONSTRUCTION,
+        if (decided) decisions.record(DecisionLog.CONSTRUCTION,
                 "Withdrew automatic building's ask for " + a.building() + " (" + a.measure() + ")");
     }
 

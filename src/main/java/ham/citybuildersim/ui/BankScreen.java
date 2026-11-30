@@ -2217,13 +2217,14 @@ final class BankScreen {
             now[s.ordinal()] = bank.sheet(s);
             then[s.ordinal()] = bank.knowsYearAgo() ? bank.yearAgo(s) : 0;
         }
-        return sheetUnit(now, then, bank.liabilitiesAndEquity(), bank.knowsYearAgo() ? bank.yearAgoLiabilitiesAndEquity() : 0);
+        return sheetUnit(now, then, bank.liabilitiesAndEquity(), bank.knowsYearAgo() ? bank.yearAgoLiabilitiesAndEquity() : 0,
+                bank.sheetResidual(), bank.knowsYearAgo() ? bank.yearAgoResidual() : 0);   // the sheet's "Not accounted for", on show where it does not add up
     }
 
-    /** ...of these rows, in Bank.Sheet's order, and these totals, in thousands. */
-    static Formats.Unit sheetUnit(double[] now, double[] then, double total, double totalThen) {
-        double most = Math.max(Math.abs(total), Math.abs(totalThen));
-        for (double[] rows : new double[][] {now, then}) for (double v : rows) if (Double.isFinite(v)) most = Math.max(most, Math.abs(v));
+    /** ...of these rows, in Bank.Sheet's order, and the totals and the line beside them, in thousands. */
+    private static Formats.Unit sheetUnit(double[] now, double[] then, double... beside) {
+        double most = 0;
+        for (double[] rows : new double[][] {now, then, beside}) for (double v : rows) if (Double.isFinite(v)) most = Math.max(most, Math.abs(v));
         return Formats.Unit.ofRows(most);
     }
 
