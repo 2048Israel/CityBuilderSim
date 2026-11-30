@@ -6289,7 +6289,7 @@ public class UserInterface extends Application {
         Label what = new Label("Dismissed · " + a.title());
         what.setWrapText(true);
         what.setStyle(Palette.words(13, Palette.TEXT));
-        Label when = new Label(AlertsScreen.backWhen(a.reading(), game.getMonth() + Alerts.RETURN_MONTHS));
+        Label when = new Label(AlertsScreen.backWhen(a, game.getMonth()));
         when.setWrapText(true);
         when.setStyle(Palette.words(11, Palette.TEXT_MUTED));
         VBox words = new VBox(2, what, when);

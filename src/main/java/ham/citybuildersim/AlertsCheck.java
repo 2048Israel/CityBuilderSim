@@ -309,7 +309,9 @@ public class AlertsCheck {
         Alerts eased = new Alerts();
         eased.take(List.of(bad), 1, inbox);
         eased.dismiss(bad, 1, inbox);
-        assertTrue("and a bad one put away stays out when it eases to a warning", putAway(eased, warned, 2));
+        assertTrue("and a bad one put away stays out when it eases to a warning, and when it is bad again", putAway(eased, warned, 2) && putAway(eased, bad, 2));
+        assertTrue("the figure it is back at is the step past the one it was put away at, however it has eased since",
+                water(12).pastWords(water(24).step()).equals("30") && water(24).pastWords(water(24).step()).equals(water(24).nextWords()));
 
         assertTrue("a lower-is-worse figure steps the other way",
                 new Alerts.Reading(Alerts.Kind.WATER, true, false, .4, new double[] {.95, .75, .5}, false, 1, Alerts.Unit.SHARE, "", "", 1, List.of(), null, List.of()).step() == 3);
@@ -416,7 +418,7 @@ public class AlertsCheck {
         Game back = loaded[0];
         Alerts.Standing read = standing(back, Alerts.Kind.LAND);
         report("the dismissed alert is dismissed in the loaded city, at its step and from its month",
-                read != null && read.isDismissed() && read.dismissedStep() == put.dismissedStep() && read.dismissedMonth() == put.dismissedMonth()
+                read != null && read.isDismissed() && read.dismissedStep() == put.dismissedStep() && read.dismissedBad() == put.dismissedBad() && read.dismissedMonth() == put.dismissedMonth()
                         && read.opened() == put.opened() && read.returnMonth() == put.returnMonth(),
                 read == null ? "no standing" : "step " + read.dismissedStep() + " month " + read.dismissedMonth());
         assertTrue("and is off its row", kinds(back.getAlerts().view(back).dismissed()).contains(Alerts.Kind.LAND)

@@ -340,19 +340,23 @@ final class AlertsScreen {
         VBox box = Kept.column(6);
         if (s.isDismissed()) {
             box.getChildren().add(Kept.scope("back", () -> door("Put it back on the row", null, Icons.BACK, false, () -> ui.undismissAlert(a.kind()))));
-            box.getChildren().add(Kept.scope("said", () -> words("Dismissed in " + CityCalendar.format(s.dismissedMonth()) + ". " + backWhen(r, s.returnMonth()),
+            box.getChildren().add(Kept.scope("said", () -> words("Dismissed in " + CityCalendar.format(s.dismissedMonth()) + ". " + backWhen(a, ui.game.getMonth()),
                     Palette.words(12, Palette.TEXT_MUTED))));
         } else {
             box.getChildren().add(Kept.scope("go", () -> door("Dismiss until it worsens", null, Icons.CLOSE, false, () -> ui.dismissAlert(a.kind()))));
-            box.getChildren().add(Kept.scope("said", () -> words(backWhen(r, ui.game.getMonth() + Alerts.RETURN_MONTHS), Palette.words(12, Palette.TEXT_MUTED))));
+            box.getChildren().add(Kept.scope("said", () -> words(backWhen(a, ui.game.getMonth()), Palette.words(12, Palette.TEXT_MUTED))));
         }
         return box;
     }
 
-    /** "It comes back at 50%, or in Mar 1908 if it still holds; it goes by itself once it has cleared." */
-    static String backWhen(Alerts.Reading r, int month) {
-        String at = r.nextWords();
-        return "It comes back " + (at.isEmpty() ? "" : "at " + at + ", or ") + "in " + CityCalendar.format(month)
+    /** "It comes back at 50%, if it turns bad, or in Mar 1908 if it still holds, and goes by itself once it clears.": of one put away, or of one put away now. */
+    static String backWhen(Alerts.Alert a, int now) {
+        Alerts.Standing s = a.standing();
+        boolean away = s != null && s.isDismissed();
+        String at = a.reading().pastWords(away ? s.dismissedStep() : a.reading().step());
+        boolean turns = away ? !s.dismissedBad() : !a.reading().bad();
+        return "It comes back " + (at.isEmpty() ? "" : "at " + at + ", ") + (turns ? "if it turns bad, " : "")
+                + (at.isEmpty() && !turns ? "" : "or ") + "in " + CityCalendar.format(away ? s.returnMonth() : now + Alerts.RETURN_MONTHS)
                 + " if it still holds, and goes by itself once it clears.";
     }
 
@@ -398,7 +402,7 @@ final class AlertsScreen {
             return;
         }
         for (Alerts.Alert a : view.dismissed()) {
-            String said = "Dismissed in " + CityCalendar.format(a.standing().dismissedMonth()) + ". " + backWhen(a.reading(), a.standing().returnMonth());
+            String said = "Dismissed in " + CityCalendar.format(a.standing().dismissedMonth()) + ". " + backWhen(a, ui.game.getMonth());
             body.getChildren().add(Kept.scope(a.kind(), () -> entry(a, said, "Put back", () -> ui.undismissAlert(a.kind()))));
         }
     }

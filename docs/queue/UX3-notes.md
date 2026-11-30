@@ -11,8 +11,9 @@ Brief: `docs/queue/UX3.md` (UX1's P2; mockup 7). Built on ca3527fc8 (0.9.229).
   (`Alerts.Page`). `Alerts.Standing` is what is kept: opened, shown, cleared, its step, dismissed when and
   at which step, and the figure's last 24 months. `takeMonth()` (end of the month) moves the standings and
   writes the stories; `view()` is what is drawn: the row, bad first, newest first in each, and the dismissed.
-- **The return rule**: a dismissed alert is back when it crosses a step it had not, or turns from a warning
-  to bad, or after 12 months (`RETURN_MONTHS`) if it still holds; it leaves by itself when it clears.
+- **The return rule**: a dismissed alert is back when it crosses a step past the one it was put away at, when a
+  warning turns bad, or after 12 months (`RETURN_MONTHS`) if it still holds; it leaves by itself when it clears.
+  The panel, the list of the dismissed and the toast all say it in those words, from what it was put away at.
 - **`Inbox`**: the stories ("opened", "dismissed", "back, worse a step", "settled"), kept beside the
   notices; `lettersNewestFirst()`, `unreadLetters()`, `urgentLetter()`; an alert's notice is marked read
   when its alert is opened or dismissed.
@@ -43,6 +44,8 @@ Each ★ is a design choice of mine, the brief silent on it.
   map head when that is out); beside the panel when one is open; in a wide page's path line, at its right,
   28 px marks (mockup 3 draws none there, but the guard wants the row on every page). None on the game
   menus or in cinematic mode.
+- ★ **"Worsens a step" is a step of its figure or a warning turning bad**: what it was put away as (the step, and
+  whether it was red) is kept, so one that eases and comes back to where it was stays away.
 - ★ **What a dismissed alert's Undo undoes**: the dismissal, as if it had not been (no story line stays).
 - ★ **The inbox's notices of conditions are untouched** (they still stop the clock when urgent); the list
   shows letters, then ALERTS, the stories. The envelope counts unread letters and is red on an urgent one.
@@ -66,7 +69,31 @@ Each ★ is a design choice of mine, the brief silent on it.
 
 ## 3. The checks
 
-(filled below as they end)
+Named harnesses, one at a time on the PC. KeptCheck, UiSteadyCheck and the slot-1 pictures ran before the return rule's
+last line ("a warning that turns bad", and what it was put away at), which touches no drawing but one sentence.
+
+- **AlertsCheck** (new): all OK. Nine sections: one mark a kind, opened once; bad first, the newest first; eight and
+  "+N"; a dismissed one out while its figure holds; back a step worse, or turned bad; back at twelve months; gone when it
+  clears; the dismissed set saved and loaded; every one of today's warnings, caused in a city, opens its kind, and
+  each clears. Eight mutations of the return rule, each red: worse by two steps (3 FAIL), worse at the same step
+  (16), a month past the year (3), turning bad not counted (1), a bad one that stays bad counted (3), the month
+  it cleared lost (3), an old dismissal kept by the next alert (1), what it was put away as not saved (1).
+- **FrameCheck** (14 new, the row in the real window): all OK. The marks, the tip, the left click, the right click, the
+  toast's Undo, the panel's Back and Esc, and a month that changes no alert making no node and moving no scroll.
+- **UiSteadyCheck** (124 pages, the row on every one): pages that move 0, rebuild 1, grow 0, lose their place 0. The one
+  is main's known red, Government > Revenue's debug label (`-government-revenue`, UX10), as page 055 for main's 054: `city-drawer`
+  became `city-alert` and `city-alerts`.
+- **InboxCheck, ToastCheck, SaveFileCheck**: all OK.
+- **SaveSlotCheck**: one FAIL, the clock alone (the median due month 220.1 ms against CLOCK_MS 25 with the PC full of
+  other sessions' JVMs; main's classes read 231.2 the next minute); every field is in its list.
+- **KeptCheck** (run by itself): 2 FAIL, neither mine: "Profit page: a policyRow was found" is main's (known-reds, HT1-H), and
+  "soft-only renderer images have zero GC retention age" wants the JVM flag `AllChecks` gives it and I did not.
+- **ReplayCheck** (11 changed): 0 failures.
+- **`./batch-check.sh --fast`**: compile, maps, Stale, tree: FAST
+- **What a draw pays**: `Alerts.measure` 0.64 ms on a small town, of which `CityNeeds.measure` 0.22; the view 0.95 ms
+  (measured under load), once a draw; the rest of the row is Kept's.
+- **pick.sh**: ALL (AllChecks.java changed), 275 harnesses; review owed (money: BankScreen; saves: DataSave;
+  threading: UserInterface).
 
 ## 4. The model is untouched
 

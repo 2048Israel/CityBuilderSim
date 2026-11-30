@@ -24,7 +24,7 @@ import java.util.Map;
  * order placed between two months shows at once and an old save's row is whole before its next month runs.
  *
  * <p>THE RETURN RULE. A dismissed alert comes back when its figure crosses the next threshold past the one it
- * stood at or its warning turns bad (its {@link Reading#step()}), or {@link #RETURN_MONTHS} months later if it still
+ * stood at (its {@link Reading#step()}), when a warning turns bad, or {@link #RETURN_MONTHS} months later if it still
  * holds; it leaves by itself the month its condition clears. Every one of those is a line of its story in the
  * inbox ({@link Inbox.AlertStory}).
  */
@@ -244,9 +244,9 @@ public final class Alerts {
             line = line.isEmpty() ? line : Character.toUpperCase(line.charAt(0)) + line.substring(1);
         }
 
-        /** How bad it stands: the steps its figure has crossed, at least 1 while it holds and 0 while it does not, and one more while it is red. */
+        /** How many of its steps the figure has crossed, at least 1 while it holds and 0 while it does not. */
         public int step() {
-            return holds ? Math.max(atLeast, crossed()) + (bad ? 1 : 0) : 0;
+            return holds ? Math.max(atLeast, crossed()) : 0;
         }
 
         /** How many of its steps the figure has crossed, whatever holds. */
@@ -273,10 +273,14 @@ public final class Alerts {
             return !hasFigure() || n == 0 ? "" : words(unit, steps[n - 1]);
         }
 
-        /** The next threshold, the figure that would bring a dismissed alert back, in words; "" where there is none past this one. */
+        /** The next threshold its figure would cross, in words; "" where there is none past this one. */
         public String nextWords() {
-            int n = crossed();
-            return !hasFigure() || n >= steps.length ? "" : words(unit, steps[n]);
+            return pastWords(crossed());
+        }
+
+        /** The figure that brings it back once it has been put away at a step, in words; "" where none is past it. */
+        public String pastWords(int step) {
+            return !hasFigure() || step >= steps.length ? "" : words(unit, steps[step]);
         }
     }
 
@@ -721,8 +725,9 @@ public final class Alerts {
         private int opened, cleared;
         /** The month the row last took it: its opening, or its return. */
         private int shown;
-        /** The month the player put it away, 0 while it is on the row; and the step it stood at. */
+        /** The month the player put it away, 0 while it is on the row; and the step it stood at, and whether it was red. */
         private int dismissed, dismissedStep;
+        private boolean dismissedBad;
         /** Its step at the last reading. */
         private int step;
         /** Its figure, a month each, the newest last; null for a month with none. */
@@ -758,6 +763,20 @@ public final class Alerts {
 
         public int dismissedMonth() { return dismissed; }
         public int dismissedStep() { return dismissedStep; }
+        public boolean dismissedBad() { return dismissedBad; }
+
+        /** Put away at what a reading reads. */
+        private void putAway(Reading r, int month) {
+            dismissed = Math.max(1, month);
+            dismissedStep = r.step();
+            dismissedBad = r.bad();
+        }
+
+        /** Back on the row, or never off it. */
+        private void putBack() {
+            dismissed = dismissedStep = 0;
+            dismissedBad = false;
+        }
 
         /** The month it is back by, if it still holds. */
         public int returnMonth() { return dismissed + RETURN_MONTHS; }
@@ -795,14 +814,14 @@ public final class Alerts {
             moved = Move.SAME;
             if (!same) {
                 s.opened = s.shown = Math.max(1, month);
-                s.dismissed = s.dismissedStep = 0;
+                s.putBack();
                 return Move.OPENED;
             }
         }
         if (s.dismissed <= 0) return moved;
-        boolean worse = s.step > s.dismissedStep;
+        boolean worse = s.step > s.dismissedStep || r.bad() && !s.dismissedBad;
         if (!worse && month - s.dismissed < RETURN_MONTHS) return moved;
-        s.dismissed = s.dismissedStep = 0;
+        s.putBack();
         s.shown = Math.max(1, month);
         return worse ? Move.BACK_WORSE : Move.BACK_YEAR;
     }
@@ -928,8 +947,7 @@ public final class Alerts {
         Standing s = standings.computeIfAbsent(r.kind(), Standing::new);
         tell(inbox, r, s, move(s, r, month), month);
         if (s.isDismissed()) return;
-        s.dismissed = Math.max(1, month);
-        s.dismissedStep = r.step();
+        s.putAway(r, month);
         inbox.tellAlert(r.kind().name(), r.title(), month, Inbox.AlertStory.DISMISSED);
         seen(inbox, r.kind(), month);
     }
@@ -938,7 +956,7 @@ public final class Alerts {
     public void undo(Game game, Kind kind) {
         Standing s = standings.get(kind);
         if (s == null || !s.isDismissed()) return;
-        s.dismissed = s.dismissedStep = 0;
+        s.putBack();
         game.getInbox().untellAlert(kind.name(), Inbox.AlertStory.DISMISSED);
     }
 
