@@ -152,7 +152,8 @@ import java.util.Set;
  *       bit what it says alone on forecasts of its own; and nothing is kept:
  *       an ask moved, an order on the site, a month played, and the next
  *       reading is the bare one again. An order's rent is read at each size
- *       the lender is shown.
+ *       the lender is shown, and one the lender passes is bought on one
+ *       forecast, the lender's.
  *
  * Every fixture causes its condition.
  */
@@ -2269,6 +2270,24 @@ public class BuildCardCheck {
         }
     }
 
+    /** Game.consider(), the month's own door, run for one home: the order from the estimate on. */
+    static void landlordsConsider(Game g, BuildingsTemplate home) {
+        try {
+            java.lang.reflect.Method consider = Game.class.getDeclaredMethod("consider", BusinessInvestment.Decision.class, Investor.class);
+            consider.setAccessible(true);
+            BusinessInvestment.Decision one = new BusinessInvestment.Decision(Sectors.REAL_ESTATE, home, 1, "the check's", true);
+            quietly(() -> {
+                try {
+                    consider.invoke(g, one, g.getSectorInvestor(Sectors.REAL_ESTATE));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException("the landlords' order could not be run: " + e, e);
+                }
+            });
+        } catch (NoSuchMethodException e) {
+            throw new IllegalStateException("the landlords' order could not be found: " + e, e);
+        }
+    }
+
     /** BuildScreen.lenderWords(), a package-private static of the build screen, read through reflection: it needs no toolkit (RunWorksCheck's way). */
     static String lenderWords(BuildCard.Gate gate) {
         try {
@@ -2568,6 +2587,17 @@ public class BuildCardCheck {
             }
             assertTrue("fixture: " + asked + " Houses would let for less apiece than one", seen[0] && falls[0]);
             assertTrue("the lender of an order reads the rent at each size it is shown, to the bit the bare reading's", bare[0]);
+
+            // ...and an order is read on one forecast, the lender's, its count asked of itself on the same (Game.lendsOn()): from a till a hundredth
+            // short of the whole cost (section 14 builds one House at that).
+            economy.setSectorCash(re, .99 * g.doorPriceOf(house, 1));
+            long standing = g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House");
+            Forecasts<Boolean> order = forecasts(() -> {
+                landlordsConsider(g, house);
+                return g.getBuildingManager().getQuantity(house.getId()) + g.getBuildingManager().underConstructionByName("House") == standing + 1;
+            });
+            assertTrue("an order of one House that the lender passes is bought on one forecast (" + order.built() + "): \""
+                    + g.getLastInvestment(BuildCard.slot(house)) + "\"", order.read() && order.built() == 1);
 
             // 3. To the bit what each says alone, and nothing is kept: each thing a forecast reads moves, and the next reading is the bare one.
             homesMove(g, "a House's ask up by half", () -> {
