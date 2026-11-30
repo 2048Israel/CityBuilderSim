@@ -193,6 +193,8 @@ were: `check-box.sh` +183, `batch-check.sh` +25 -8, `gate-box.sh` +1, `AllChecks
 
 ## 9. Records
 
-- No dry run yet. The pick is ALL (`batch-check.sh`, `AllChecks`), so `--dry-run --branch-gate --no-tag`.
+- The dry run (2026-11-30, the pick ALL, `--dry-run --branch-gate --no-tag`, with the branch's own gate tools): exit 0, 261 harnesses
+  in 1,433 s, 245 passed and 16 with known reds only, none unnamed. Run `/home/jerus/cbs/runs/cbs-gate-GB7-rvOOsW0f` on the box, copied
+  to the laptop's `%TEMP%/cbs-gate-GB7-rvOOsW0f`; branch 37520f711, main caf594524 (0.9.235). ASH4-A-5's ensemble was on the box with it.
 - Main taken: 0.9.227 (BPM1) to 0.9.235 and the records after it; conflicts in generated docs only,
   regenerated.
