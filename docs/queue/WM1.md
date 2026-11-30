@@ -72,7 +72,9 @@ m2369 and 28.25% at m2373, on inflation of 15%, the bank's capital ratio from 15
 m2372 as the rise slows. It is the general case named above, read on a rate rise rather than a peg break, so the
 mend should hold the window to a cap a rise reprices as well. ASH4-A's diff touches none of Bank, CentralBank,
 ForeignAccounts, DebtManager, YieldCurve or LongPlaytest. Main's seed 4 does not reach it (0.9.226's AUTO2 F1 is 0 of
-16). Passed by name for ASH4-A (the orchestrator, 2026-11-29 17:15).
+16). Passed by name for ASH4-A (the orchestrator, 2026-11-29 17:15). That model
+also capped a business's bond at issue, which ASH4-A took out the same day (ruling (a)); `427263b27` still is the
+reproduction.
 
 The replay, with the window, the deferred part, the cap and the city paper as columns, read at the month's end:
 

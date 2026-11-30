@@ -1,4 +1,4 @@
-# IssueCapCheck.java - 932 lines · 29 methods · 6 constants · harnesses
+# IssueCapCheck.java - 938 lines · 31 methods · 6 constants · harnesses
 
 `ham/citybuildersim/IssueCapCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -46,13 +46,13 @@
 >      rule, the reference here and in sections 1 to 5, is the cap read in face at a share of 1 (Auction.runInFace()); the rule
 >      in money at a share of 1 is not main on paper sold over par, and is checked as that.
 > 
->   7. A BUSINESS'S BOND TOO (REV-ASH4-A). Jerus's question was one bond issue, whoever issues it: on the town a business's
->      bond at issue (BondMarket) takes from the households at most the share of their spare, where the rule before the cap
->      took more, and each cell pays at most the share of its own; the month's audit closes.
+>   7. A BUSINESS'S BOND AT ISSUE READS AS ON MAIN (the orchestrator, 2026-11-29). The cap is the city's auction's alone. On the town
+>      the households' bid for a business's bond (BondMarket) is the rule of 0.9.226 to the bit at every yield, at many of them more
+>      than the share a city's issue takes of their spare, and at issue they pay more than that share; the month's audit closes.
 > 
 > Every fixture CAUSES its condition; every figure is read off the model's own getters and constants.
 
-**Uses:** [Auction](Auction.md) (156), [MoneyAudit](MoneyAudit.md) (15), [Game](Game.md) (14), [HouseholdBalance](HouseholdBalance.md) (14), [AshbourneCheck](AshbourneCheck.md) (11), [Debt](Debt.md) (8), [DebtManager](DebtManager.md) (8), [Household](Household.md) (7), [HoldingsRules](HoldingsRules.md) (4), [CentralBank](CentralBank.md) (3), [BondMarket](BondMarket.md) (3), [LongPlaytest](LongPlaytest.md) (2), [AuctionTally](AuctionTally.md) (2), [FloatingRateNote](FloatingRateNote.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [PriceLevel](PriceLevel.md) (1), [OwnerHousehold](OwnerHousehold.md) (1), [GameFiles](GameFiles.md) (1), [YieldCurve](YieldCurve.md) (1), [LongTermBond](LongTermBond.md) (1), [Sectors](Sectors.md) (1)
+**Uses:** [Auction](Auction.md) (155), [MoneyAudit](MoneyAudit.md) (15), [Game](Game.md) (14), [HouseholdBalance](HouseholdBalance.md) (12), [AshbourneCheck](AshbourneCheck.md) (11), [Debt](Debt.md) (8), [DebtManager](DebtManager.md) (8), [Household](Household.md) (7), [HoldingsRules](HoldingsRules.md) (4), [CentralBank](CentralBank.md) (3), [BondMarket](BondMarket.md) (3), [LongPlaytest](LongPlaytest.md) (2), [AuctionTally](AuctionTally.md) (2), [FloatingRateNote](FloatingRateNote.md) (2), [InflationLinkedBond](InflationLinkedBond.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [PriceLevel](PriceLevel.md) (1), [OwnerHousehold](OwnerHousehold.md) (1), [GameFiles](GameFiles.md) (1), [YieldCurve](YieldCurve.md) (1), [LongTermBond](LongTermBond.md) (1), [Sectors](Sectors.md) (1)
 
 ## Sections
 
@@ -65,8 +65,8 @@
 | 473 | 4. nothing holds the bid |
 | 535 | 5. the cap fires in a played city |
 | 665 | what each cell paid, against the share of its own spare |
-| 701 | 6. a reopening over par: the cap is read in money |
-| 877 | 7. a business's bond at issue |
+| 706 | 6. a reopening over par: the cap is read in money |
+| 882 | 7. a business's bond at issue reads as on main |
 
 ## Constants
 
@@ -91,7 +91,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 61 | 872 | **type** `public class IssueCapCheck` | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; docs/queue/ASH4-A.md, docs/queue/ASH4-notes.md). |
+| 61 | 878 | **type** `public class IssueCapCheck` | One issue of the city's paper takes at most a quarter of the households' savings past their cushion (ASH4-A; Jerus, 2026-11-29, "Yes cap for now"; docs/queue/ASH4-A.md, docs/queue/ASH4-notes.md). |
 | 85 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 90 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 97 | 5 | `static void within(String label, double actual, double expected, double by)` | ...to an absolute figure (a cent of the money audit), not a share of it. |
@@ -150,23 +150,25 @@
 | 655 | 3 | `static Auction.Fill mainBidsAt(double y, Auction.Bidders b, Auction.Ask a)` | The four bids at y on main's households' rule, read in face (min(want, spare x share, face), no money conversion): main's own at a share of 1. |
 | 660 | 4 | `static boolean bound(Call c)` | Whether the cap held the households' bid back at the stop of this auction: what they would have bid at it on main's rule is more. |
 
-### what each cell paid, against the share of its own spare (lines 665-700)
+### what each cell paid, against the share of its own spare (lines 665-705)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 668 | 32 | **type** `record Cells(Household[] cells, double[] savings, double[] cushions, double[] spares)` | The cells as they stood before a payment: savings, cushion and spare for paper, each cell's for every household of it. |
+| 668 | 37 | **type** `record Cells(Household[] cells, double[] savings, double[] cushions, double[] spares)` | The cells as they stood before a payment: savings, cushion and spare for paper, each cell's for every household of it. |
 | 670 | 10 | `static Cells of(HouseholdBalance hb)` _(in IssueCapCheck.Cells)_ |  |
-| 682 | 17 | `double paidSince(String what)` _(in IssueCapCheck.Cells)_ | What they paid since, in all; and the assertions that each cell paid at most the share of its spare to the cent, and none out of its cushion. |
+| 682 | 3 | `double paidSince(String what)` _(in IssueCapCheck.Cells)_ | What they paid since, in all; and the assertions that each cell paid at most the share of its spare to the cent, and none out of its cushion. |
+| 687 | 17 | `double paidSince(String what, double share)` _(in IssueCapCheck.Cells)_ | ...and at this share of its spare at most: 1 for a business's bond, which the cap does not reach. |
 
-### 6. a reopening over par: the cap is read in money (lines 701-876)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 702 | 174 | `static void section6() throws Exception` |  |
-
-### 7. a business's bond at issue (lines 877-932)
+### 6. a reopening over par: the cap is read in money (lines 706-881)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 878 | 54 | `static void section7() throws Exception` |  |
+| 707 | 174 | `static void section6() throws Exception` |  |
+
+### 7. a business's bond at issue reads as on main (lines 882-938)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 883 | 48 | `static void section7() throws Exception` |  |
+| 933 | 5 | `static double businessRule(BondMarket.Demand dm, double y)` | What the households bid for a business's bond at this yield on main 0.9.226 (BondMarket.Demand.households()): the paper's share of the issue offered, out of all their spare. |
 

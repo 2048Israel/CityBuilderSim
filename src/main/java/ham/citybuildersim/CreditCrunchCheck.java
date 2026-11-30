@@ -782,7 +782,7 @@ public final class CreditCrunchCheck {
         // The price the month's own offer reads (Game.capitaliseBank()): the bank's traded price once its shares have traded, else its book's.
         boolean traded = g.getExchange().hasTraded(Equity.BANK);
         double offerPrice = traded ? g.getExchange().price(Equity.BANK) : bookOfferPrice(g);
-        double priorBankCash = g.getBank().getCash();   // its cash itself, not cashReserves(), which is never under nothing (ASH4-A, below)
+        double priorBankCash = g.getBank().cashReserves();
         java.lang.reflect.Method capitalise = Game.class.getDeclaredMethod("capitaliseBank", double.class);
         capitalise.setAccessible(true);
         double bankRaised = (double) capitalise.invoke(g, priorMeans);
@@ -809,20 +809,12 @@ public final class CreditCrunchCheck {
         double savingsDelta = g.getHouseholdBalance().totalSavings() - priorSavings;
         out.printf(Locale.ROOT, "   prior native bank offer: means=%.17g homePaid=%.17g abroadPaid=%.17g received=%.17g remainingMeans=%.17g pooledDelta=%.17g savingsDelta=%.17g residual=%.17g%n",
                 priorMeans, homePaid, abroadPaid, bankRaised, remainingMeans, pooledDelta, savingsDelta, pooledDelta + savingsDelta);
-        /*
-         * ASH4-A (2026-11-29) restated: the bank's cash was read through cashReserves(), max(0, cash). On ASH4-A's path
-         * seed 13's m270 bank is short of cash, -147.86 before the offer, so the 19.66 its owners paid in raised its cash
-         * and left cashReserves() at 0. The cap on a business's bond at issue moves that path (BondMarket.Demand.households:
-         * with it off the town parts from this one at m150 and its m270 bank is not short; the city's dial at 1 moves
-         * nothing). Bank.injectCapital() credits the cash itself, which is what the line asserts; Bank.getCash() reads it.
-         */
-        out.printf(Locale.ROOT, "   the bank's cash %.6f before the offer, %.6f after%n", priorBankCash, g.getBank().getCash());
         check("fixture: one actual household-funded bank offer issues shares and credits the bank's cash",
                 priorMeans > 0 && Math.abs(homePaid - priorMeans) < 1e-9 * priorMeans && abroadPaid == 0
                 && Math.abs(bankRaised - homePaid) < 1e-9 * priorMeans
                 && bought > 0 && Math.abs(issued - bought) < 1e-9 * Math.max(1, issued)
                 && Double.isFinite(basisAdded) && Math.round((basisAdded - homePaid) / MoneyAudit.CENT) == 0
-                && Math.round((g.getBank().getCash() - priorBankCash - homePaid) / MoneyAudit.CENT) == 0);
+                && Math.round((g.getBank().cashReserves() - priorBankCash - homePaid) / MoneyAudit.CENT) == 0);
         check("fixture: that native capital purchase transfers the owners' savings to the bank, conserving money to the cent",
                 Double.isFinite(pooledDelta) && Double.isFinite(savingsDelta)
                 && Math.round((pooledDelta - homePaid) / MoneyAudit.CENT) == 0

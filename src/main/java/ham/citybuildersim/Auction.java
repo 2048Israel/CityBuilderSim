@@ -50,10 +50,10 @@ public final class Auction {
     private static final int MAX_STEPS = 200;
 
     /**
-     * The most of the households' savings past their cushion that one bond issue takes: a quarter (ASH4-A; Jerus,
-     * 2026-11-29, "Yes cap for now", so a later batch may restate it), in money: the city's paper at its auction, where
-     * D32's fifth of the issue per point of spread bids under it (householdsAt()), and a business's bond at issue
-     * (BondMarket's households(), REV-ASH4-A).
+     * The most of the households' savings past their cushion that one issue of the city's paper takes at its auction: a
+     * quarter (ASH4-A; Jerus, 2026-11-29, "Yes cap for now", so a later batch may restate it), in money. D32's fifth of
+     * the issue per point of spread bids under it (householdsAt()). A business's bond at issue has no such cap
+     * (BondMarket's households(); whether it should is ASH4-B's).
      */
     public static final double MAX_SPARE_IN_ONE_ISSUE = .25;
 

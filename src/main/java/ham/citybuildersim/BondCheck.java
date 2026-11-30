@@ -540,10 +540,10 @@ public class BondCheck {
         close("households bid nothing where a bond's expected return is no more than the deposit rate",
                 dm.households(floor), 0, 0);
         close("...a point over it, the paper's rule: HOUSEHOLD_PAPER_APPETITE a unit of spread of the issue",
-                dm.households(floor + .01), Math.min(dm.householdSpare * Auction.MAX_SPARE_IN_ONE_ISSUE,
+                dm.households(floor + .01), Math.min(dm.householdSpare,
                         HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * .01 * size), 1e-9);
-        close("...and never more than MAX_HOUSEHOLD_PAPER_SHARE of it, nor than MAX_SPARE_IN_ONE_ISSUE of their spare", dm.households(floor + .30),
-                Math.min(dm.householdSpare * Auction.MAX_SPARE_IN_ONE_ISSUE, HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE * size), 1e-9);
+        close("...and never more than MAX_HOUSEHOLD_PAPER_SHARE of it", dm.households(floor + .30),
+                Math.min(dm.householdSpare, HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE * size), 1e-9);
 
         // The bank: its loan-equivalent yield, on its spare capital.
         assertTrue("fixture: the bank is over its capital target, so it buys", bank.equity() >= bank.targetEquity()

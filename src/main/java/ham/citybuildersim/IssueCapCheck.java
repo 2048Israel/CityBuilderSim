@@ -52,9 +52,9 @@ import java.util.Set;
  *      rule, the reference here and in sections 1 to 5, is the cap read in face at a share of 1 (Auction.runInFace()); the rule
  *      in money at a share of 1 is not main on paper sold over par, and is checked as that.
  *
- *   7. A BUSINESS'S BOND TOO (REV-ASH4-A). Jerus's question was one bond issue, whoever issues it: on the town a business's
- *      bond at issue (BondMarket) takes from the households at most the share of their spare, where the rule before the cap
- *      took more, and each cell pays at most the share of its own; the month's audit closes.
+ *   7. A BUSINESS'S BOND AT ISSUE READS AS ON MAIN (the orchestrator, 2026-11-29). The cap is the city's auction's alone. On the town
+ *      the households' bid for a business's bond (BondMarket) is the rule of 0.9.226 to the bit at every yield, at many of them more
+ *      than the share a city's issue takes of their spare, and at issue they pay more than that share; the month's audit closes.
  *
  * Every fixture CAUSES its condition; every figure is read off the model's own getters and constants.
  */
@@ -225,7 +225,7 @@ public class IssueCapCheck {
 
         out.println();
         if (fails == 0) {
-            out.println("One bond issue takes at most a quarter of the households' spare, in money, the city's at its auction and a business's at issue, and a small one reads as before.");
+            out.println("One issue of the city's takes at most a quarter of the households' spare, in money; a small one, and a business's bond, read as before.");
         } else {
             out.println(fails + " check(s) failed.");
             System.exit(1);
@@ -680,18 +680,23 @@ public class IssueCapCheck {
 
         /** What they paid since, in all; and the assertions that each cell paid at most the share of its spare to the cent, and none out of its cushion. */
         double paidSince(String what) {
+            return paidSince(what, Auction.MAX_SPARE_IN_ONE_ISSUE);
+        }
+
+        /** ...and at this share of its spare at most: 1 for a business's bond, which the cap does not reach. */
+        double paidSince(String what, double share) {
             double owed = 0, worst = 0;
             boolean withinShare = true, cushionsKept = true;
             for (int i = 0; i < cells.length; i++) {
                 Household c = cells[i];
                 double pay = (savings[i] - c.savings) * c.households;
                 owed += pay;
-                withinShare &= pay <= Auction.MAX_SPARE_IN_ONE_ISSUE * spares[i] + MoneyAudit.CENT;
+                withinShare &= pay <= share * spares[i] + MoneyAudit.CENT;
                 if (spares[i] > 0) worst = Math.max(worst, pay / spares[i]);
                 cushionsKept &= c.savings >= Math.min(savings[i], cushions[i]) - 1e-9 * Math.max(1, savings[i]);
             }
             out.printf("   %s: the cells paid %,.0fk; the most any cell paid of its spare %s (the share %s)%n",
-                    what, owed, pct(worst), pct(Auction.MAX_SPARE_IN_ONE_ISSUE));
+                    what, owed, pct(worst), pct(share));
             assertTrue(what + ": every cell paid at most the share of its own spare, to the cent", withinShare);
             assertTrue(what + ": no cell paid out of its cushion", cushionsKept);
             return owed;
@@ -874,9 +879,9 @@ public class IssueCapCheck {
         closes(g, "the month after");
     }
 
-    /* ============== 7. a business's bond at issue ============== */
+    /* ============== 7. a business's bond at issue reads as on main ============== */
     static void section7() throws Exception {
-        out.println("--- 7. a business's bond at issue takes at most the share of the households' spare ---");
+        out.println("--- 7. a business's bond at issue has no such cap: the households bid for it by the rule before this one, to the bit ---");
         Game g = AshbourneCheck.town("issuecapcheck-7");
         HouseholdBalance hb = g.getHouseholdBalance();
         BondMarket bm = g.getBondMarket();
@@ -893,40 +898,41 @@ public class IssueCapCheck {
         BusinessDebtManager.Plan p = bm.plan(issuer, amount, credit.projectRate(issuer, amount), amount, amount, amount, m);
         assertTrue("fixture: the book takes a bond of it", p != null && p.hasBond());
         BondMarket.Demand dm = bm.new Demand(issuer, p.bondFace(), p.offered(), p.dealDebt(), p.extraAssets());
-        double y = p.coupon();
-        double share = Math.min(HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE,
-                HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * Math.max(0, y - dm.el - dm.deposit));
-        double ruleBefore = Math.min(dm.householdSpare, share * dm.offered);
-        double inOneIssue = dm.householdSpare * Auction.MAX_SPARE_IN_ONE_ISSUE;
-        double total = dm.total(y);
-        double scale = Math.min(1, p.bondFace() / total);
-        out.printf("   %s's bond: face %,.0fk of %,.0fk offered at %.4f%%; the households' spare %,.0fk, they want %s of the issue at the coupon%n",
-                issuer, p.bondFace(), dm.offered, 100 * y, spareAll, pct(share));
+        double y = p.coupon(), inOneIssue = dm.householdSpare * Auction.MAX_SPARE_IN_ONE_ISSUE;
         assertTrue("fixture: the bidders read the households' spare for paper", sameBits(dm.householdSpare, spareAll));
-        /* The book is struck against the loan's price less the bond's costs (BondMarket.plan()): there the rule before the cap would have had
-           the households bid far past the share. The coupon is then the lowest yield that fills the bond, where their bid reaches the share. */
-        double struck = p.loanAllIn() - bm.issueCost(p.bondFace()) / p.bondFace() / BondMarket.TERM_YEARS;
-        double shareStruck = Math.min(HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE,
-                HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * Math.max(0, struck - dm.el - dm.deposit));
-        double ruleBeforeStruck = Math.min(dm.householdSpare, shareStruck * dm.offered);
-        out.printf("   at %.4f%%, the loan's price less the bond's costs, they want %s of the issue: the rule before would bid %,.0fk, %s of their spare; the cap %,.0fk%n",
-                100 * struck, pct(shareStruck), ruleBeforeStruck, pct(ruleBeforeStruck / spareAll), inOneIssue);
-        assertTrue("fixture: there the rule before the cap would have the households bid more than the share of their spare", ruleBeforeStruck > inOneIssue);
-        assertTrue("...where with the cap they bid the share, exactly", dm.households(struck) == inOneIssue);
-        assertTrue("the households bid the share of their spare at the coupon, exactly", dm.households(y) == inOneIssue);
-        assertTrue("...which is no more than they would have bid there on the rule before", ruleBefore >= inOneIssue);
+        /* The rule of BondMarket before this batch, on the demand's own figures, over yields from under its floor to past where no bid grows. */
+        double floor = dm.el + dm.deposit;
+        int wrong = 0, past = 0;
+        for (int i = 0; i <= 320; i++) {
+            double at = floor - .01 + i * .0005;
+            double rule = businessRule(dm, at);
+            if (!sameBits(dm.households(at), rule)) wrong++;
+            if (rule > inOneIssue) past++;
+        }
+        out.printf("   %s's bond: face %,.0fk of %,.0fk offered at %.4f%%; the households' spare %,.0fk, a quarter of it %,.0fk; of 321 yields the rule bids past the quarter at %d%n",
+                issuer, p.bondFace(), dm.offered, 100 * y, spareAll, inOneIssue, past);
+        assertTrue("fixture: at some of the yields the rule bids more than the share a city's issue takes of the spare", past > 0);
+        assertTrue("the households' bid is the rule's at every yield, to the bit", wrong == 0);
+        assertTrue("fixture: at the coupon too they bid more than that share", businessRule(dm, y) > inOneIssue);
+        double bid = dm.households(y), scale = Math.min(1, p.bondFace() / dm.total(y));
 
         Cells before = Cells.of(hb);
         double proceeds = bm.issue(p, m);
         // What is left is the issuer's, which the caller hands it (BondMarket.issue(); Game's investor does as much).
         g.getEconomyManager().setSectorCash(issuer, g.getEconomyManager().getSectorCash(issuer) + proceeds);
-        double owed = before.paidSince("the bond's issue");
-        out.printf("   sold, the households pay %,.0fk, %s of their spare (the bids %s over the face, so each is filled %s)%n",
-                owed, pct(owed / spareAll), total > p.bondFace() ? "more" : "not", pct(scale));
-        within("the households paid their bid at the coupon times the fill, to the cent", owed, inOneIssue * scale, MoneyAudit.CENT);
-        assertTrue("...at most the share of their spare", owed <= inOneIssue + MoneyAudit.CENT);
+        double owed = before.paidSince("the bond's issue", 1);
+        out.printf("   sold, the households pay %,.0fk, %s of their spare, each bid filled %s%n", owed, pct(owed / spareAll), pct(scale));
+        within("the households paid their bid at the coupon times the fill, to the cent", owed, bid * scale, MoneyAudit.CENT);
+        assertTrue("...more than a city's issue takes of the same spare, so no cap of it reached the sale", owed > inOneIssue + MoneyAudit.CENT);
 
         quietly(() -> g.simulateMonths(1));
         closes(g, "the month after");
+    }
+
+    /** What the households bid for a business's bond at this yield on main 0.9.226 (BondMarket.Demand.households()): the paper's share of the issue offered, out of all their spare. */
+    static double businessRule(BondMarket.Demand dm, double y) {
+        double share = Math.min(HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE,
+                HouseholdBalance.HOUSEHOLD_PAPER_APPETITE * Math.max(0, y - dm.el - dm.deposit));
+        return Math.min(dm.householdSpare, share * dm.offered);
     }
 }
