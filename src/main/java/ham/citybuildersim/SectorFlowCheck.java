@@ -5,8 +5,11 @@ import ham.citybuildersim.sectors.HeavyIndustry;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * The flow (0.7.30): SectorFlow's figures - what went into each business,
@@ -40,6 +43,9 @@ import java.util.Locale;
  *   6. THE PAGE IS THE BLOCK AND THE SECTOR'S OWN LINES: operations() is
  *      plantLines() then ownLines() for the sectors that keep the block, and
  *      ownLines() alone for the seven that replace it.
+ *   7. POWER SOLD is a home revenue row with no good or units, in every
+ *      sector whose works generate a surplus; absent when nothing is paid,
+ *      and preserved with the statement through a save and load.
  *
  * Every fixture causes its condition.
  */
@@ -119,6 +125,7 @@ public class SectorFlowCheck {
         theUnits(g);
         afterALoad(root, g);
         thePage(g);
+        powerSales(root);
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -305,4 +312,108 @@ public class SectorFlowCheck {
         assertTrue("operations() is plantLines() then ownLines() for the " + keep + " that keep the block, ownLines() for the "
                 + replace + " that replace it", same && keep > 0 && replace == 7);
     }
+
+    /* ============================ 7. POWER SOLD ============================ */
+
+    /** Finished generating works and enough demand to pay them, independent of the investors' building decisions. */
+    static void powerSales(Path root) {
+        out.println("\n--- 7. power sold to the grid: every surplus-generating sector, paid and unpaid months, and reload ---");
+        GameFiles files = new GameFiles(root.resolve("power"), root.resolve("power-no-legacy"));
+        Game g = MaterialsCheck.town(files);
+        BuildingManager b = g.getBuildingManager();
+        List<BuildingsTemplate> works = new ArrayList<>();
+        Map<String, Double> surplus = new LinkedHashMap<>();
+        for (Sector s : g.getSectors().all()) {
+            g.getBusinessInvestment().holdSector(s.key());
+            for (BuildingsTemplate t : b.getTemplatesBySector(s.key())) {
+                if (!BuildingsTemplate.isBilledForUtilities(t) || !(t.powerSold() > 0)) continue;
+                works.add(t);
+                surplus.merge(s.key(), t.powerSold(), Double::sum);
+            }
+        }
+        assertTrue("fixture includes Iron & Steel and Wood Products' generating works",
+                surplus.containsKey(Sectors.HEAVY_INDUSTRY) && surplus.containsKey(Sectors.WOOD_PRODUCTS));
+        quietly(() -> g.simulateMonths(1));
+        powerRows(g, surplus, "before the works", false);
+
+        quietly(() -> {
+            for (BuildingsTemplate t : works) b.addStack(t, 1, true);
+            // Demand exceeds the free grid and these works, so a fuel-burning plant sets a positive price.
+            BuildingsTemplate house = b.getTemplateByName("House");
+            double kw = surplus.values().stream().mapToDouble(Double::doubleValue).sum();
+            house.setElectricityConsumption((int) Math.ceil(4 * kw / b.getQuantity(house.getId())));
+            b.addStack(b.getTemplateByName("Coal Power Plant"), 2, true);
+            // The book clears after the statement: three months settle staffing and the tariff, then one books it.
+            g.simulateMonths(3);
+        });
+        double tariff = g.getEconomyManager().getWorksPricePerWatt();
+        quietly(() -> g.simulateMonths(1));
+        assertTrue("fixture: every generating works is finished, including the pulp mill",
+                works.stream().allMatch(t -> b.getQuantity(t.getId()) == 1));
+        for (Map.Entry<String, Double> e : surplus.entrySet()) {
+            Sector s = g.getSectors().byKey(e.getKey());
+            assertTrue("fixture: " + s.label() + " sells its templates' surplus at the preceding book's positive tariff",
+                    tariff > 0 && s.getPowerSurplus() == e.getValue()
+                            && Math.abs(s.statement().powerSold - e.getValue() * tariff) <= CENT);
+        }
+        powerRows(g, surplus, "paid", true);
+        reloadPower(g, files, surplus, true);
+
+        // The same standing works at a zero-price book: the old paid row must disappear.
+        quietly(() -> {
+            b.getTemplateByName("House").setElectricityConsumption(0);
+            g.simulateMonths(2);
+        });
+        assertTrue("fixture: the free grid and works now cover demand at a zero tariff",
+                g.getEconomyManager().getWorksPricePerWatt() == 0);
+        quietly(() -> g.simulateMonths(1));
+        assertTrue("fixture: the unpaid month keeps every generating works finished and its surplus available",
+                works.stream().allMatch(t -> b.getQuantity(t.getId()) == 1)
+                        && surplus.entrySet().stream().allMatch(e -> g.getSectors().byKey(e.getKey()).getPowerSurplus() == e.getValue()));
+        powerRows(g, surplus, "unpaid with works standing", false);
+        reloadPower(g, files, surplus, false);
+    }
+
+    /** Check the row contract and the two revenue totals the Operations and Income pages read. */
+    static void powerRows(Game g, Map<String, Double> surplus, String phase, boolean paid) {
+        for (String key : surplus.keySet()) {
+            Sector s = g.getSectors().byKey(key);
+            SectorFlow.Flow f = SectorFlow.of(g, s);
+            List<SectorFlow.Out> rows = f.outputs().stream()
+                    .filter(o -> "Power sold to the grid".equals(o.name())).toList();
+            String label = phase + ": " + s.label();
+            out.printf("      %s m%d: surplus=%.0f kW powerSold=%.9f outputs=%.9f revenue=%.9f gap=%.9f%n",
+                    label, g.getMonth(), s.getPowerSurplus(), s.statement().powerSold,
+                    f.revenueMoney(), s.statement().revenue, s.statement().revenue - f.revenueMoney());
+            assertTrue(label + (paid ? " books positive power sales and exactly one named row" : " has no power sales or row"),
+                    paid ? s.statement().powerSold > 0 && rows.size() == 1 : s.statement().powerSold == 0 && rows.isEmpty());
+            if (rows.size() == 1) {
+                SectorFlow.Out o = rows.get(0);
+                assertTrue(label + ": null good, home money only, and no invented units or price",
+                        o.good() == null && o.work() && o.moneyHome() == s.statement().powerSold && o.moneyAbroad() == 0
+                                && Double.isNaN(o.capacity()) && Double.isNaN(o.made()) && Double.isNaN(o.idled())
+                                && Double.isNaN(o.soldHome()) && Double.isNaN(o.exported()) && Double.isNaN(o.withheld())
+                                && Double.isNaN(o.spoiled()) && Double.isNaN(o.stock())
+                                && Double.isNaN(o.price()) && Double.isNaN(o.cost()));
+            }
+            assertTrue(label + ": outputs sum to statement revenue to the cent",
+                    Math.abs(f.revenueMoney() - s.statement().revenue) <= CENT);
+            assertTrue(label + ": outputs sum to the SectorBooks month to the cent",
+                    Math.abs(f.revenueMoney() - g.getSectorBooks().get(s).revenue()) <= CENT);
+        }
+    }
+
+    /** Statement power sales survive a load even though the production rows and live surplus do not. */
+    static void reloadPower(Game g, GameFiles files, Map<String, Double> surplus, boolean paid) {
+        quietly(() -> g.saveGame(10, "sectorflowcheck-power"));
+        Game twin = new Game(files);
+        quietly(() -> twin.loadGameSave(10));
+        assertTrue("power fixture reload: units are not counted", !twin.hasMonthRun());
+        for (String key : surplus.keySet()) {
+            assertTrue("power fixture reload: " + key + " preserves the statement's power sales",
+                    twin.getSectors().byKey(key).statement().powerSold == g.getSectors().byKey(key).statement().powerSold);
+        }
+        powerRows(twin, surplus, paid ? "paid reload" : "unpaid reload", paid);
+    }
+
 }
