@@ -10,7 +10,8 @@ take, the firms, the world and the bank bid for at the stop as before; where the
 (2,186k against 6,015k there). A small issue, and a business's bond at issue, read as on main to the bit (whether the
 second is capped is ASH4-B's question). Reality: UCITS lets a fund hold at most 30% in one government issue; households
 hold 1-4% of their financial assets in bonds. IssueCapCheck (seven sections); AuctionCheck and HoldersCheck restated,
-CentralBankCheck 10's fixture mended. The 80-run ensemble: pending.
+CentralBankCheck 10's fixture mended. The 80-run ensemble against 0.9.227: hard 10 of 10, M1 0; F1 at its counts (WM1);
+bank failures 187 against 146, not traced.
 
 ## queued
-| ASH4-B | Whether a business's bond at issue is capped as the city's paper is (ASH4-A's ruling left it out; a design question for Jerus, and nothing waits on it): with the same quarter on it, CreditCrunchCheck's seed 13 town has 771 homes at m270 against 1,423, today's village twin 1,072 people at m60 against 1,178, and the ensemble's final populations do not fall (AUTO2 7.36M against 6.77M) | docs/queue/ASH4-A-notes.md, section 7 |
+| ASH4-B | Whether a business's bond at issue is capped as the city's paper is (ASH4-A's ruling left it out; a design question for Jerus, and nothing waits on it): with the same quarter on it, CreditCrunchCheck's seed 13 town has 771 homes at m270 against 1,423, today's village twin 1,072 people at m60 against 1,178, and the ensemble's final populations do not fall (AUTO2 7.36M against 0.9.226's 6.77M, with both caps in) | docs/queue/ASH4-A-notes.md, section 7 |

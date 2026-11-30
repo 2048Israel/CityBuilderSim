@@ -236,12 +236,29 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   the city's cap is the cause and the mend stays. Sections 11 on play fresh Games; the merged head's run reached section 21 with no FAIL, and the dry run owes the rest.
 - **LongPlaytest** is the dry run's, on the gate box.
 - The pick is ALL (`HouseholdBalance` has 53 readers, and `AllChecks` changed), so a dry run is owed.
-- **The ensembles so far do not stand.** ASH4-A (6f6bfdaa8, against 0.9.225's: 80 of 80, PASS, hard 10 of 10) and ASH4-A-2
+- **The ensemble on the narrowed model (ASH4-A-3)**, on the gate box on 41cd9e220 (main 0.9.227, with BPM1, merged), scored
+  against `docs/ensemble/0.9.227.md`: 80 of 80 runs, **PASS, hard 10 of 10, 25 of 26 criteria** (one retired; AUTO2 A2,
+  the longest spell of yoy over 10%, fails on both). Committed as `docs/ensemble/ASH4-A.md`. It is to be run once more on the
+  merge with 0.9.228 (MKR1) after the review's SHIP.
+  - **M1** 0 in every policy. **T2** passes in every policy. HIGH R2 goes FAIL to PASS.
+  - **F1 is at the baseline's counts, not at 0**, and passes by "at most the baseline's": AUTO2, ZERO_SLACK, SHOCK and HIGH 1 of
+    16 each, ZERO_HOT 2 of 16, all "the window lent beyond eligible collateral after haircuts", WM1's finding. The four
+    policies' one is one event, seed 13 at m200 (one path before they diverge): fx went from 1.0710 to 1.1205 that month with
+    the treasury in debt abroad and the bank's window at 1,426.9, the shape BPM1's notes trace to the foreign debt's
+    revaluation. This one was not replayed or traced. The baseline's is seed 4 at m286, which is not here. ZERO_HOT's are
+    seeds 3 (m213) and 15 (m82), the baseline's own two.
+  - **Bank failures, cumulative, rise against 0.9.227 in four policies of five**: AUTO2 61 against 47, ZERO_SLACK 38 against
+    26, SHOCK 35 against 25, HIGH 34 against 25, ZERO_HOT 19 against 23; 187 against 146 in all. Per seed, AUTO2 reads more
+    in 9 seeds and fewer in 3 (seed 10 12 against 1; seed 8 2 against 17), and the policies share their path until they
+    diverge, so these are not five samples. It is info, not a criterion, and not traced. The cap does move city paper from
+    the households to the bank (★7), and a repricing of city paper is the bank's loss, but whether that is why is unproved.
+    The earlier reading, fewer failures in every policy, was ASH4-A-2 against 0.9.226, with the business half in.
+  - **Final populations, medians against 0.9.227**: AUTO2 7.07M against 7.84M, ZERO_SLACK 5.01M against 5.23M, ZERO_HOT 16.4k
+    against 16.5k, SHOCK 207k against 204k, HIGH 78k against 87k. The least, AUTO2's and HIGH's, are 90% of the baseline's,
+    against T2's line of 75%.
+- **The earlier ensembles do not stand.** ASH4-A (6f6bfdaa8, against 0.9.225's: 80 of 80, PASS, hard 10 of 10) and ASH4-A-2
   (427263b27, against 0.9.226's: FAIL, hard 9 of 10, by AUTO2 seed 4's WM1, which passed by name) both ran with the
-  business half in. The one that counts is run on the merged head with BPM1 in, against BPM1's docs/ensemble/BPM1.md;
-  its table replaces docs/ensemble/ASH4-A.md, which still holds ASH4-A-2's. WM1's second reproduction, on 427263b27, is
-  `docs/queue/WM1.md`'s; the bank failures of ASH4-A-2 (fewer in every policy) were the business half's and the city's
-  together.
+  business half in. WM1's second reproduction, on 427263b27, is `docs/queue/WM1.md`'s.
 - **The first dry run** (the gate box, on 48402e33e, pick ALL): exit 1 on lines of four harnesses, green on main 0.9.226.
   An A/B by scratch classes, one cap off at a time (`BondMarket` as on main, or the city's dial at 1) traced them.
   - **CreditCrunchCheck 4 and Village1900Check's two lines**: the business half's. Out with it, both are green on main's
@@ -266,6 +283,8 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
 - **A large issue where the others' room is short now sells less.** On ASH4's town the 30-year ask of four times the
   households' spare raises 2,186k of face where it raised 6,015k, because the bank's room cannot take the rest at the
   default ceiling.
+- **Bank failures read higher than on 0.9.227** (187 against 146 over the five policies, section 4), and the long runs end smaller
+  in two (AUTO2 7.07M against 7.84M, HIGH 78k against 87k), inside T2's line. Not traced.
 - **The open question is ASH4-B's**: whether a business's bond at issue should be capped too (section 7).
 
 ## 6. For the manual
