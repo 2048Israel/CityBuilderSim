@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-FC3-fF7Qk3E1 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — FC3, the foreign crews take their share of a contract — 2026-11-30, ready, see docs/queue/FC3-notes.md
 A payer's site handed to the foreign crews moved its whole home contract to them, whatever points went: a site whose other
