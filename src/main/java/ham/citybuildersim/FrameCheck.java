@@ -70,7 +70,7 @@ import java.util.List;
  *      A thumb pressed while the layout is still to land is not moved under the hand: the press lets the hold go, before
  *      the pointer moves (REV-UX2 on 779bc1f6a), whichever button, and a bar found held stops a putting-back too.
  *      A toast that comes, and one whose timer ends, with no month and no redraw, leave the place where it was too: the
- *      page's foot gives its corner up and takes it back under the same hold (ToastRoom).
+ *      page's foot gives its corner up and takes it back under the same hold (ToastRoom), at eight places, to a tenth.
  */
 public class FrameCheck {
 
@@ -119,6 +119,9 @@ public class FrameCheck {
 
     /** How far apart those places are (px): an eighth over a whole pixel, so they fall all over the grid. */
     static final double TOAST_STEP = 2.125;
+
+    /** How far a toast may leave the place from where it was (px): the hold puts the pixel back, and the skin's own step is off by up to 0.8. */
+    static final double TOAST_PX = 0.1;
 
     /** How long the map is watched for a pan after W comes up (ms): a dozen of its frames. */
     static final long PAN_WAIT_MS = 300;
@@ -576,8 +579,8 @@ public class FrameCheck {
         }
         check("fixture: at " + TOAST_PLACES + " places down the page a toast comes and its timer is run to its end, with no month and no redraw, and the page's foot gives its corner up and takes it back ("
                 + run(stood) + " px to scroll, then " + run(come) + ", then " + run(go) + ")", raised);
-        check("a toast that comes keeps the page's place to the pixel (the furthest of them " + at(stood) + ", then " + at(come) + ")", raised && worstCome <= STILL_PX);
-        check("...and a toast that leaves keeps it too (the furthest of them " + at(stayed) + ", then " + at(go) + ")", raised && worstGo <= STILL_PX);
+        check("a toast that comes keeps the page's place to the pixel (the furthest of them " + at(stood) + ", then " + at(come) + ")", raised && worstCome <= TOAST_PX);
+        check("...and a toast that leaves keeps it too (the furthest of them " + at(stayed) + ", then " + at(go) + ")", raised && worstGo <= TOAST_PX);
         b.scrollTo(SCROLLED + SCROLLED / 2);
         double[] moved = b.scroll();
         quietly(() -> b.month());
