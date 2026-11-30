@@ -504,7 +504,8 @@ public class MaterialsCheck {
                 && over.powerBought() == 0 && over.powerSold() == 150 && under.powerBought() == 60 && under.powerSold() == 0);
 
         GameFiles files = GameFiles.scratch("materialscheck-power");
-        Game g = powerTown(files, 3);
+        // ...four months: a statement is paid the month before's surplus, and in the town's second month the founding grid held the bakeries' run under their own draw.
+        Game g = powerTown(files, 4);
         BuildingManager b = g.getBuildingManager();
         Sector industry = g.getSectors().byKey(Sectors.INDUSTRY);
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
@@ -513,7 +514,7 @@ public class MaterialsCheck {
         double surplus = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? industry.powerSold(x) : 0);
         double net = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? industry.powerBought(x) : 0);
         double gross = b.totalBySector(Sectors.INDUSTRY, x -> BuildingsTemplate.isBilledForUtilities(x) ? x.drawAt(industry.powerActivity(x)) : 0);
-        report("fixture: three Industrial Bakeries making three times their draw and two Bakeries half theirs, three months on",
+        report("fixture: three Industrial Bakeries making three times their draw and two Bakeries half theirs, four months on",
                 surplus > 0 && net > 0 && net < gross, String.format("Industry draws %,.0f kW net of %,.0f, sells %,.0f kW", net, gross, surplus));
         assertTrue("the sector's surplus is its buildings' power past their draws, and its bill its net draw at the ratio, the month's season (PW1-R: the kWh served) and the tariff",
                 industry.getPowerSurplus() == surplus

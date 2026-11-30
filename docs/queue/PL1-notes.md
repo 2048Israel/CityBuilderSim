@@ -43,24 +43,24 @@ ovens generated at. They are one number in a month the power was whole.
 
 | held | raised by | shown red by mutation (PowerDrawCheck) |
 |---|---|---|
-| `Sector.powerActivity` | `Markets.clearMonth` -> `settleActivity()` | call removed: 33 red |
+| `Sector.powerActivity` | `Markets.clearMonth` -> `settleActivity()` | call removed: 52 red |
 | `Sector.powerPlanned` | the same | its order cut kept in (`planned`): 3 red |
-| `ServicesManager.ownerSource` | `Game`'s wiring | removed: 24 red |
-| the load, the water works' and the billed draw | `updateServices()` | `gridDraw` at nameplate: 24 red |
+| `ServicesManager.ownerSource` | `Game`'s wiring | removed: 43 red |
+| the load, the water works' and the billed draw | `updateServices()` | `gridDraw` at nameplate: 39 red |
 | the planned load | `updateServices()` | at the load: 3 red |
-| the works' power sold | `updateServices()` | at nameplate: 2 red |
-| `Sector.electricity` | `EconomyManager.setElectricityConsumption()` | at nameplate: 41 red |
-| `Sector.electricityAtRun` | the same | at nameplate: 2 red |
-| `Sector.powerSurplus` | the same | at nameplate: 3 red |
-| `Sector.highVoltageShare` | the same | at nameplate: 1 red (a fixture's mixed sector: no sector of the catalogue holds both) |
-| `ServicesManager.electrolyserSaving/Planned` | `EquipmentForms.tellTheGrid`, `HeavyIndustry.settleActivity()` | not told at the settle: 4 red |
-| the activities in the save | `SectorState` out and in | each of four lines removed: 5, 2, 5, 2 red |
-| `Sector.powerRun` | `settleActivity()`; emptied with the activity | not kept, kept past its month, left out of the save: RUNRED |
-| `Sector.wholeShares` (the order as planned with the power whole) | `planOrders()`; emptied by it and `endOrders()` | not planned, kept past its month: WHOLERED |
-| `Sector.flowShares` (a flow good's shortfall, the month's) | `produceFlow()`; emptied by `planOrders()` | left out of the limit: 2 red |
+| the works' power sold | `updateServices()` | at nameplate: 4 red |
+| `Sector.electricity` | `EconomyManager.setElectricityConsumption()` | at nameplate: 60 red |
+| `Sector.electricityAtRun` | the same | at nameplate: 5 red |
+| `Sector.powerSurplus` | the same | at nameplate: 8 red |
+| `Sector.highVoltageShare` | the same | at nameplate: 2 red (a fixture's mixed sector: no sector of the catalogue holds both) |
+| `ServicesManager.electrolyserSaving/Planned` | `EquipmentForms.tellTheGrid`, `HeavyIndustry.settleActivity()` | not told at the settle: 12 red |
+| the activities in the save | `SectorState` out and in | each of four lines removed: 19, 8, 19, 8 red |
+| `Sector.powerRun` | `settleActivity()`; emptied with the activity | not kept 6 red, kept past its month 5, left out of the save 7, not read back 7 |
+| `Sector.wholeShares` (the order as planned with the power whole) | `planOrders()`; emptied by it and `endOrders()` | not planned 3 red, not read at the settle 3, kept past its month 1 |
+| `Sector.flowShares` (a flow good's shortfall, the month's) | `produceFlow()`; emptied by `planOrders()` | left out of the limit: 3 red |
 
-The activity's parts likewise: the ground left out 9 red, the order's cut left out 7, the limit left out 10, the power's
-own ratio put in 2, the refinery's units' cut left out 2. `CoalMining.runCut` is the one mutation that stays green:
+The activity's parts likewise: the ground left out 10 red, the order's cut left out 14, the limit left out 16, the power's
+own ratio put in 18, the refinery's units' cut left out 2. `CoalMining.runCut` is the one mutation that stays green:
 nothing bought makes coking coal (the preparation plant washes the longwall's), so its order is never cut and the greater
 of the two coals' orders is always 1; it is there for the day one is.
 
@@ -125,7 +125,7 @@ dial's sentence in `PowerDraw.java` gives its figure and how much the survey lef
 
 ## 6. The checks
 
-`PowerDrawCheck` (new, COUNT assertions, in AllChecks): the brief's check on an Iron Mine staffed, then with no hands, then
+`PowerDrawCheck` (new, 339 assertions, in AllChecks): the brief's check on an Iron Mine staffed, then with no hands, then
 with no ground (draw to the standing share, the load down by the difference, the bill with it, all to 1e-9; full, its
 nameplate to the bit); a copper refinery with no inputs; the refinery's units and the coal plant; what works sell; shops,
 homes; a brownout; the forecast; the electrolysers; six played months of held figures against bare readings with the money
@@ -179,7 +179,11 @@ lines in gate.txt): InvestCheck (the rebate line), RoadCheck (2), CopperRefining
    strikes the nameplates where the live city has struck nothing (HBS1's fix, not yet in main): the check holds both ways,
    to the bit once HBS1 is in.
 
-MUTREDS
+Each mend undone, PowerDrawCheck's reds: 1, the saving at the works' factor 6; 2, the run not kept 6 (562a49a4e's figure:
+83,700 kW made where the gas of what was made is 41,850), generation at the request in what is made 3, in what is bought 2,
+in what is sold 4, the grid's ratio for the whole power's where part is on steam 1, the power's ratio back in the request 18,
+the order not read whole 3, not planned whole 3, the limit not read whole 2, a feed's or a dig's share not turned to the whole
+ask 2 and 1; 5, the run out of the save 7, not restored 7.
 
 ## 7. For the manual
 
