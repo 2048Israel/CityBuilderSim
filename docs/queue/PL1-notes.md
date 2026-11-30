@@ -241,6 +241,26 @@ REV-PL1's third look (at f95d0132d): both closed, and the second's own fault men
    and its till, and the whole save of the city, the same to the bit. Back to f95d0132d's call: 6 red (its limit 1.562
    against 1.443, its credit 1.562 against 1.046).
 
+## 6c. The ensemble (2026-11-30, 80 runs on the gate box, docs/ensemble/PL1.md, against docs/ensemble/0.9.237.md)
+
+Model 58cf13ef4: main 0.9.237 (FC3, format 67) and this batch. Hard criteria 10/10: M1 0 failed months in all five policies, F1 0
+runs with a finding. 24 of 26 criteria pass; A2 (a spell of inflation over 10 %) and R2 fail as in the baseline; A3 turns
+FAIL to PASS. Final population against the baseline's: AUTO2 7.57m against 7.09m (T2 at 75 %), ZERO_SLACK 5.75 and 5.38,
+ZERO_HOT 16.6k and 15.1k, SHOCK 198k and 175k, HIGH 75.1k and 81.4k. 64 of 64 runs match their twin before the switch.
+
+The five places, read month by month beside the baseline's own 80 CSVs (FC3's, on the box):
+- M1 and F1: none.
+- Load and output: no month-on-month alternation of short and whole power four months in a row in any of the 80 (0, and 0 at the
+  baseline); short months 1.47 % of AUTO2's (2.04), 2.41 % of HIGH's (4.34), ZERO_HOT 1.04 % (1.89); output's month-on-month move
+  .0271 at the median and .417 at the 99th percentile (.0276 and .483).
+- Shortages that end in a cut month: one-month flips of short and whole, 77 of AUTO2's 38,384 months (144), SHOCK 57 (139), HIGH 29
+  (97); ZERO_HOT 7 (5). A load that fell in a cut month, so the shortage ended and came back, would show as more of these; they are
+  fewer but in ZERO_HOT, by two months.
+- Plant sizing: the longest shortage 31 months (119 in AUTO2, 36 against 104 in SHOCK), months under .9 of their power .64 %
+  (1.47): no sign of plants built too small. The lowest month .24 (.21).
+- Charges against served load: the ensemble has no column; M1 is the money's and `PowerDrawCheck` 8 holds the utility's bill to the
+  load served times the price to the cent over played months.
+
 ## 7. For the manual
 
 (Not this batch's edition.) Power: "A works draws power for what it makes. Idle, it draws its standing share - lighting,
