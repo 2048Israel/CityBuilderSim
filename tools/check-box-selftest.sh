@@ -151,16 +151,20 @@ if [ -f "$SRC/target/classpath.txt" ]; then   # the real AllChecks, asking the r
 else echo 'SKIP  AllChecks asking: nothing built here (./batch-check.sh --fast)'; fi
 
 echo '--- a check there has its own folder, and touches no other ---'
-mkdir -p boxhome/keep boxhome/cbs/runs/check-W1.abcdef; for d in . keep cbs/runs/check-W1.abcdef; do echo kept > "boxhome/$d/f"; done
+mkdir -p boxhome/keep boxhome/empty boxhome/cbs/runs/check-W1.abcdef; for d in . keep cbs/runs/check-W1.abcdef; do echo kept > "boxhome/$d/f"; done
 snap() { ( cd "$TA/boxhome" && find . -path ./cbs/main/.git -prune -o -type f -not -name '*.lock' -print | sort | while read -r f; do echo "$f $(cksum < "$f")"; done ); }
 snap > snap.before; kept() { snap | cmp -s - "$TA/snap.before"; }
-for m in fail nothing "$TA/boxhome/keep" "$TA/boxhome" "$TA/boxhome/cbs/runs/check-W1./../.." "$TA/boxhome/cbs/runs/check-W1.abcdef"; do
+for m in fail nothing "$TA/boxhome/empty" "$TA/boxhome/keep" "$TA/boxhome" "$TA/boxhome/cbs/runs/check-W1./../.." "$TA/boxhome/cbs/runs/check-W1.abcdef"; do
     echo "$m" > says; ran w1 AaCheck; rm says; LABEL="mktemp there says ${m#"$TA/"}: nothing is unpacked, served or removed, and the check runs here"
     ok sh -c "[ '$WHERE' = 'here ' ] && grep -q '^box  *no folder for this check could be made there' '$TA/out.txt'"; ok kept
 done
 for d in . keep cbs cbs/runs cbs/runs/check-W1.abcdef; do
     ( cd "boxhome/$d" && HOME="$TA/boxhome" bash "$TA/w1/tools/check-box.sh" --serve W1 < /dev/null ) > out.txt 2>&1; R1=$?
     LABEL="a serve in $d refuses, and removes nothing"; ok sh -c "[ $R1 = 1 ] && grep -q 'is no folder this check made there' '$TA/out.txt'"; ok kept
+done
+for d in . keep cbs/runs; do
+    ( cd "boxhome/$d" && HOME="$TA/boxhome" sh -c 'echo $$ > pid; exec bash "$0" --serve W1' "$TA/w1/tools/check-box.sh" < /dev/null ) > out.txt 2>&1; R1=$?
+    LABEL="...nor with its own pid put in $d"; ok sh -c "[ $R1 = 1 ] && grep -q 'is no folder this check made there' '$TA/out.txt'"; rm "boxhome/$d/pid"; ok kept
 done
 echo 1 > boxhome/cbs/runs/check-W1.abcdef/pid; ( cd boxhome/cbs/runs/check-W1.abcdef && HOME="$TA/boxhome" bash "$TA/w1/tools/check-box.sh" --serve W1 < /dev/null ) > out.txt 2>&1; R1=$?
 LABEL="...nor in a check's folder that another made"; ok sh -c "[ $R1 = 1 ] && [ -e boxhome/cbs/runs/check-W1.abcdef/f ]"; rm boxhome/cbs/runs/check-W1.abcdef/pid

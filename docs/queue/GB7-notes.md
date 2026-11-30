@@ -17,7 +17,7 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
   on the box, 7,200 s here. A gate's harness keeps GF1's 1,740 s (`KnownRedsCheck`, section 6, three assertions).
   `-Dcbs.admit` names the shell it asks before each start, which waits for a yes (three more); only a run that fell back sets it.
 - **`tools/gate-box.sh --heavy`**: one line, its own `heavy()` printed, for a check to give way to. Nothing else of it changed.
-- **`tools/check-box-selftest.sh`**: the whole of it on a faked box, 102 cases on the laptop and 125 on the box (the flock and
+- **`tools/check-box-selftest.sh`**: the whole of it on a faked box, 110 cases on the laptop and 133 on the box (the flock and
   `/proc` ones).
 
 ## 2. The calls, and why (a star is one Jerus might make otherwise)
@@ -60,8 +60,9 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
     each AllChecks asks `check-box.sh --admit`: under 85% committed, read then, and no gate or dry run on the laptop (the
     `cbs-gate-*/ship.sh` of `gate.sh` in `/proc`, which Git Bash has too). A no waits 10 s and asks again. A whole suite here is
     then about twice as long as three at a time; it is the fall back, and the lanes' JVMs are the reason for the batch. `--here`
-    is a hand run already and stays as it was, as does a machine with no box named. **No box answers:** the laptop so, said on a line, and one mail to `jerus` an outage, not one a check
-    (`~/.cbs-gate-box-down`, removed when it answers). Over 85%, or beside a gate here, it waits for either and says so every ten minutes.
+    is a hand run already and stays as it was, as does a machine with no box named. **No box answers:** the laptop so,
+    said on a line, and one mail to `jerus` an outage, not one a check (`~/.cbs-gate-box-down`, removed when it answers). Over 85%,
+    or beside a gate here, a check waits for either and says so every ten minutes.
 13. **Three goes with no verdict end the check red** (exit 1) instead of waiting for ever.
 14. **The run's folder is made new or nothing is done** (REV-GB7, 1). `mktemp -d`'s own path is checked before anything is unpacked:
     directly under `~/cbs/runs`, `check-ID.` and six letters or digits, a folder, no link, ours, empty; the shell that made it puts its
@@ -71,7 +72,7 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
 
 ## 3. What each check showed
 
-- **`tools/check-box-selftest.sh`: 102 of 102 on the laptop, 125 of 125 on the box.** Every way in is run on a faked box and with
+- **`tools/check-box-selftest.sh`: 110 of 110 on the laptop, 133 of 133 on the box.** Every way in is run on a faked box and with
   `--here` and compared, verdict and exit code: a named harness green (0), a known red (3), a NEW red from an uncommitted edit
   (4), a record the caller names, a pick, an untracked harness, the suite, the suite with a nightly harness that changed, a
   commit not pushed, a build failure here (1, nothing sent) and on the box alone (1), `--fast`, a usage error (2). Then the
@@ -82,7 +83,10 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
 - **Mutations of `check-box.sh`, each red in it:** the admission, the poll, the verdict's code, the end of the connection, the
   silence, the beat, the guard, the untracked files, the record, the nightly picks, the JVM options, the slots, a reservation's
   `now`, and one that stopped every check. The first round left three green (the connection's end, the record, the nightly
-  picks); each got a case.
+  picks); each got a case. After the review, on the mended script: the folder's `pid`, its path, its emptiness, the serve's own look,
+  the removal's, the sweep's, the fetch under the gates' lock, without a limit (it hangs) and out of the group, no look for a gate,
+  no admission asked by `batch-check.sh` or by AllChecks, three at a time, a clone not made. Two of these were green at first, each
+  behind another guard that caught the same case (the path, the serve's look); each got a case of its own.
 - **`tools/ship-selftest.sh`: 212 of 212 on the box.** Five cases were red before, on main 4bda8ecc3 too: its throwaway ids BX1
   and BX2 have been used by real batches since, so `batch-id.sh` refused them. They are BXTEST1 to 5 now. (On the laptop, before
   that, 197 of 202, the same five; not run there since, 43 minutes.)
@@ -153,7 +157,7 @@ no builder's full pick beside an ensemble), and words said elsewhere.
 
 The mechanism itself is new, which Jerus asked for (2026-11-29, 20:40), counted openly as GB1's (+150 -13) and GB3's (+342 -89)
 were: `check-box.sh` +182, `batch-check.sh` +25 -8, `gate-box.sh` +1, `AllChecks` +27 -1, `KnownRedsCheck` +25, and its self-test
-+244 (`ship-selftest.sh` +23 -23, its ids). The laptop keeps its whole path: it is the fallback.
++248 (`ship-selftest.sh` +23 -23, its ids). The laptop keeps its whole path: it is the fallback.
 
 ## 7. What the orchestrator's builder prompts should read
 
