@@ -3444,7 +3444,7 @@ final class MapView {
         }
         if (!picks.pickable(g, key)) return null;
         quoteUsed = true;
-        return hoverQuotes.words(key, ui.landScreen::inToggle);
+        return hoverQuotes.words(key, ui.landScreen::priceInToggle);
     }
 
     /* ----- the hover's quote lifecycle (WN5d) ----- */
@@ -3859,6 +3859,7 @@ final class MapView {
 
     /** The expanded map's hover card: its lines, the first bold, by the pointer and inside the view - the hint last (CLICK_TO_BUY, CLICK_TO_PICK, CLICK_TO_DROP, and a nation's NationsMap.CLICK_FOR_CARD) in the accent's light blue. */
     private void showCard(List<String> lines, double sx, double sy, double vw, double vh) {
+        vw = Math.min(vw, cardsWidth());
         if (lines.isEmpty()) {
             Kept.give(card.visibleProperty(), false);
             return;
@@ -3875,7 +3876,8 @@ final class MapView {
         card.autosize();
         double cw = card.prefWidth(-1), ch = card.prefHeight(-1);
         double left = sx + 14, top = sy + 14;
-        if (left + cw > vw - 10) left = Math.max(10, sx - cw - 14);
+        // ...left of the pointer past the edge, and clear of the needs sidebar from the strip at its right too (UX4).
+        if (left + cw > vw - 10) left = Math.max(10, Math.min(sx - cw - 14, vw - cw - 10));
         if (top + ch > vh - 10) top = Math.max(10, vh - ch - 10);
         card.setTranslateX(left);
         card.setTranslateY(top);
@@ -4090,7 +4092,7 @@ final class MapView {
     /** The card beside its box of plots as the view moves (each draw): at its right, else at its left, its top level with the box's, inside the view. */
     private void placeBuyCard() {
         if (buyBox == null || !buyBox.isVisible()) return;
-        double vw = canvas.getWidth(), vh = canvas.getHeight();
+        double vw = cardsWidth(), vh = canvas.getHeight();
         double cw = buyBox.getWidth(), ch = buyBox.getHeight();
         double[] s = cardAt == null ? null : screenBox(cardAt);
         double left = vw - cw - CARD_MARGIN, top = CARD_MARGIN;
@@ -4398,7 +4400,7 @@ final class MapView {
     /** ...and the Trade routes chip's (WN3). */
     static String tradeTip() {
         return "This month's trade as routes from the city: violet what we sell, sand what we buy, the width by money, none for a partner under "
-                + Currency.writing().writeQualified("0.3M") + " a month at 2025's prices (the same trade in the money of the day)."
+                + Currency.writing().write("0.3M") + " a month at 2025's prices (the same trade in the money of the day)."
                 + " Partners the same way share a lane. On a generated world, the biggest partners as arrows at the map's edge.";
     }
 
@@ -5185,7 +5187,7 @@ final class MapView {
     /** The card beside the point clicked, as the buying card stands beside its offer: CARD_GAP off it, at its right else its left, level with it and CARD_MARGIN at least inside the view. */
     private void placeNationCard() {
         if (nationBox == null || !nationBox.isVisible()) return;
-        double vw = canvas.getWidth(), vh = canvas.getHeight();
+        double vw = cardsWidth(), vh = canvas.getHeight();
         double cw = nationBox.getWidth(), ch = nationBox.getHeight();
         double left = nationX + CARD_GAP;
         if (left + cw > vw - CARD_MARGIN) left = nationX - CARD_GAP - cw;
@@ -5267,11 +5269,24 @@ final class MapView {
     /** The map is grounded with the land office's tools on (what Expand opened until UX2): the head, the card, the buy box, the picks, the canvas's focus. */
     boolean landTools() { return expanded && landTools; }
 
-    /** How much of the ground's top the land office's map head takes while it is out: the alert row stands under it (UX3). */
+    /** How much of the ground's top the land office's map head takes while it is out: the alert row stands under it (UX3), and the needs sidebar (UX4). */
     double headRoom() { return landTools() ? PANE_TOP + PANE_HEAD : 0; }
 
-    /** ...and of its left, the pane's inset: the row stands on the pane. */
+    /** ...and of its left, the pane's inset: the row stands on the pane; and of its right, where the sidebar does. */
     double sideRoom() { return landTools() ? PANE_SIDE : 0; }
+
+    /** How much of the picture's right the needs sidebar covers (UX4): the hover's, an offer's and a nation's card stand clear of it. */
+    private double besideRight;
+
+    /** ...as the sidebar stands now (NeedsBar.place()). */
+    void besideRight(double px) {
+        if (besideRight == px) return;
+        besideRight = px;
+        requestDraw();
+    }
+
+    /** The width the cards stand in: the canvas's, less what the sidebar covers. */
+    double cardsWidth() { return canvas.getWidth() - besideRight; }
 
     /**
      * The map as the ground of the window (UX2): the canvas in the big pane and the pane on the frame's ground, plain - no head, no

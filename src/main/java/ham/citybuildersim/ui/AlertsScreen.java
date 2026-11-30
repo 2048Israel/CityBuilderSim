@@ -277,7 +277,7 @@ final class AlertsScreen {
                     0, flat, v -> v, reads, "").asDashed());
         }
         TimeChart chart = Kept.of(TimeChart.class, () -> new TimeChart(new ChartModel(), Set.of(), false));
-        chart.setData(axis, lines, new TimeChart.Axis((v, span) -> Alerts.words(unit, v), false), null, false, false, null,
+        chart.setData(axis, lines, new TimeChart.Axis((v, step, top) -> unit == Alerts.Unit.MONEY ? HistoryScreen.axisTick("money", v * 1000, step * 1000, top * 1000) : Alerts.words(unit, v), false), null, false, false, null,
                 List.of(), List.of(), List.of(), "no months read yet");
         chart.setSize(WIDE - 28, 110);
         card.getChildren().add(chart);

@@ -894,8 +894,11 @@ public final class HousingMarket {
     }
     /** Forecast only: one disjoint source per current household and per incoming worker cohort. */
     public double candidateIncome(Game game,BuildingsTemplate t,long quantity){return forecast(game).income(t,quantity);}
+    /** How many forecasts have been built (KT3): a harness's count, so that a reading of many homes can be shown to build one. */
+    static long forecasts;
     /** One planner read reserves standing homes and funded sites once for every alternative. */
     public Forecast forecast(Game game){
+        forecasts++;
         if(game==null)return new Forecast(null,List.of());
         // These are the closing household quantities and budgets attached to the
         // held contracts. Undoing five-to-one formation here drops its funded bill.

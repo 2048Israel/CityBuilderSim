@@ -209,7 +209,7 @@ final class PartnersPage {
                 table.add(gridCell(r.sold() > 0 ? trade.d(r.sold()) : "–", r.sold() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
                 table.add(gridCell(r.bought() > 0 ? trade.d(r.bought()) : "–", r.bought() > 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), col++, line);
                 table.add(gridCell(r.mark().isEmpty() ? "–" : r.mark(), Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
-                table.add(gridCell(Double.isFinite(r.dollarsPerUnit()) ? trade.symFig(fxRate(r.dollarsPerUnit())) : "–", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
+                table.add(gridCell(Double.isFinite(r.dollarsPerUnit()) ? Money.write(fxRate(r.dollarsPerUnit())) : "–", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
                 table.add(gridCell(Double.isFinite(r.policyRate()) ? ratePct(r.policyRate()) : "·", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
                 table.add(gridCell(tonnes(r.tonnesOut()) + " · " + tonnes(r.tonnesIn()), Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
                 table.add(gridCell(Double.isFinite(r.distanceKm()) ? String.format("%,.0f km", r.distanceKm()) : "–", Palette.TEXT_LABEL, Palette.SIZE_LABEL, true), col++, line);
@@ -673,7 +673,7 @@ final class PartnersPage {
                 return doorCard(() -> open(r.nation()), name,
                         muted("sold " + (r.sold() > 0 ? trade.d(r.sold()) : "–") + " · bought " + (r.bought() > 0 ? trade.d(r.bought()) : "–")),
                         muted("its money " + (r.mark().isEmpty() ? "–" : r.mark())
-                                + (Double.isFinite(r.dollarsPerUnit()) ? " · 1 = " + trade.symFig(fxRate(r.dollarsPerUnit())) : "")));
+                                + (Double.isFinite(r.dollarsPerUnit()) ? " · 1 = " + Money.write(fxRate(r.dollarsPerUnit())) : "")));
             }));
         }
         VBox box = Kept.column(Palette.GAP, sectionHead("OUR PARTNERS THIS MONTH", STRIP_INFO,
@@ -861,7 +861,7 @@ final class PartnersPage {
             c.getChildren().add(cardLine("the rate", fxRate(p.unitsPerUsd()) + " " + p.money() + " a US$", null));
         }
         if (Double.isFinite(p.dollarsPerUnit())) {
-            c.getChildren().add(cardLine("one of it is worth", trade.symFig(fxRate(p.dollarsPerUnit())), null));
+            c.getChildren().add(cardLine("one of it is worth", Money.write(fxRate(p.dollarsPerUnit())), null));
         }
         if (Double.isFinite(p.policyRate())) {
             c.getChildren().add(cardLine("its policy rate", ratePct(p.policyRate()) + " a year", null));

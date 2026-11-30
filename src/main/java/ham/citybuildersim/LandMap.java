@@ -849,10 +849,9 @@ public final class LandMap {
         return r == Resource.FOREST ? String.format("%,.0f m³", amount) : tonnes(amount);
     }
 
-    /** Thousands of US dollars as the screens write them: "US$12.1M". */
+    /** A plot's price in thousands of US dollars as the screens write one: "US$12.1M", "US$948,454". */
     public static String usd(double thousands) {
-        String written = Formats.INSTANCE.amount(thousands);
-        return Double.isFinite(thousands) ? Currency.marked(Currency.FOREIGN_SYMBOL, written) : written;
+        return Formats.INSTANCE.usdPrice(thousands, Currency.writing());
     }
 
     /** An area given in km2, as the player reads it (LandManager.areaWords(), since 0.7.68): "0.842 km²", "7,200 m²". */
