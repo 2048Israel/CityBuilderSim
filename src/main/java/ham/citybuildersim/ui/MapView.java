@@ -3814,7 +3814,8 @@ final class MapView {
         card.autosize();
         double cw = card.prefWidth(-1), ch = card.prefHeight(-1);
         double left = sx + 14, top = sy + 14;
-        if (left + cw > vw - 10) left = Math.max(10, sx - cw - 14);
+        // ...left of the pointer past the edge, and clear of the needs sidebar from the strip at its right too (UX4).
+        if (left + cw > vw - 10) left = Math.max(10, Math.min(sx - cw - 14, vw - cw - 10));
         if (top + ch > vh - 10) top = Math.max(10, vh - ch - 10);
         card.setTranslateX(left);
         card.setTranslateY(top);

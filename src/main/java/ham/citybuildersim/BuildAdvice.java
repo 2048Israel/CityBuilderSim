@@ -364,6 +364,20 @@ public final class BuildAdvice {
         return found;
     }
 
+    /**
+     * The row a measure's ring shows (UX4): of those that judge it the one
+     * that speaks for them, as the sidebar's circle, the tile and the Services
+     * system read theirs (CityNeeds.least()) - for death care the plots' once
+     * a full cemetery leaves the dead waiting too, where needFor(), which the
+     * advice and the auto-builder order by, keeps the dead's.
+     */
+    public static CityNeeds.Need rowOf(List<CityNeeds.Need> all, Measure m) {
+        return CityNeeds.least(all, n -> {
+            Measure of = measureOf(n);
+            return of != null && (of.equals(m) || m.kind() == Kind.DEATH && of.kind() == Kind.PLOTS);
+        });
+    }
+
     /* =====================================================================
        STAFFED CAPACITY
 
@@ -958,6 +972,8 @@ public final class BuildAdvice {
     public static double served(Game game, Measure m, Map<BuildingsTemplate, Long> added) {
         if (!isServed(m)) return Double.NaN;
         double[] sd = supplyDemand(game, m, added);
+        // A care's places serve the people who can pay (UX4): the row's own rule, so a card's "now" and "after" are the ring's.
+        if (m.kind() == Kind.CARE) sd[0] = CityNeeds.treats(sd[0], sd[1], game.getHealthcare().getPricedOut(m.care()));
         return CityNeeds.servedShare(sd[0], sd[1]);
     }
 
@@ -998,7 +1014,7 @@ public final class BuildAdvice {
      * would take, as the other stages' is, in the row's verdict.
      */
     public static CityNeeds.Served shown(Game game, Measure m, List<CityNeeds.Need> all) {
-        CityNeeds.Need n = needFor(all, m);
+        CityNeeds.Need n = rowOf(all, m);
         CityNeeds.Served met = n == null ? null : n.met();
         if (met == null) return verdict(game, m, Map.of());
         if (n.kind() == CityNeeds.Kind.BASIC_SCHOOLS && met.share() >= 1) {

@@ -48,6 +48,10 @@ import java.util.Set;
  *      its systems' dots, are the row's verdict - colour, arc and figure - and none says "served" over an open ring.
  *
  *   8. A REDRAW AND A MONTH MOVE NO CIRCLE: the same nodes, in the same places.
+ *
+ *   9. WHO THE CITY DOES NOT REACH (the review's): care with beds to spare and a fee half its people cannot pay is served as
+ *      the month applies it, on every ring; the dead nobody dealt with read nothing; a cemetery that fills with the dead
+ *      waiting is one need on the sidebar, the tile, the page it opens and Services' card, the advice's order as it was.
  */
 public class NeedsBarCheck {
 
@@ -109,10 +113,10 @@ public class NeedsBarCheck {
                     care == CareType.GENERAL ? CityNeeds.GENERAL_RED : CityNeeds.OTHER_CARE_RED, false, 1000 * x, 1000);
             case BASIC_SCHOOLS: return row(kind, CityNeeds.Go.EDUCATION, care, EducationType.ELEMENTARY, Math.min(1, x), CityNeeds.SCHOOLS_YELLOW, CityNeeds.SCHOOLS_RED, false, 0, 0);
             case HIGHER_SCHOOL: return row(kind, CityNeeds.Go.EDUCATION, care, EducationType.UNIVERSITY, load, CityNeeds.SEATS_YELLOW, CityNeeds.SEATS_RED, true, 1000 * x, 1000);
-            // the unburied: the deaths waiting past what was dealt with, over the DEAD row's own lines
+            // the unburied, of a hundred to deal with: nothing dealt with is all of them waiting
             case DEAD: {
                 double left = Math.max(0, 1 - x) * 100;
-                return row(kind, CityNeeds.Go.HEALTHCARE, CareType.BURIAL, EducationType.NONE, left, .5, 25, true, 100, 100 + left);
+                return row(kind, CityNeeds.Go.HEALTHCARE, CareType.BURIAL, EducationType.NONE, left, .5, 25, true, 100 - left, 100);
             }
             case PLOTS:  return row(kind, CityNeeds.Go.HEALTHCARE, CareType.BURIAL, EducationType.NONE, CityNeeds.PLOTS_YELLOW * x, CityNeeds.PLOTS_YELLOW, CityNeeds.PLOTS_RED, false, 0, 0);
             case CRIME:  return row(kind, CityNeeds.Go.SAFETY, care, EducationType.NONE, CityNeeds.CRIME_YELLOW * Math.min(load, 100), CityNeeds.CRIME_YELLOW, CityNeeds.CRIME_RED, true, 0, 0);
@@ -353,6 +357,7 @@ public class NeedsBarCheck {
             thePages(g, f, b);
             theOneReading(g, f, b);
             theStill(f, b);
+            theUnreached(g, f, b);
         } finally {
             f.shut();
         }
@@ -458,13 +463,15 @@ public class NeedsBarCheck {
             boolean met = false, off = true;
             String where = "";
             for (double part = .06; part < .99; part += .06) {
-                b.point(NeedsBench.barWidth() + NeedsBench.off() + 8, part);
-                double[] card = b.over(3);
-                if (card == null) continue;
-                met = true;
-                if (!clear(card, b.bar())) { off = false; where += box(card) + "; "; }
+                for (double fromRight : new double[] {NeedsBench.barWidth() + NeedsBench.off() + 8, NeedsBench.off() / 2}) {
+                    b.point(fromRight, part);
+                    double[] card = b.over(3);
+                    if (card == null) continue;
+                    met = true;
+                    if (!clear(card, b.bar())) { off = false; where += box(card) + "; "; }
+                }
             }
-            check("...the hover's card beside the bar stands clear of it, all down the picture" + at, met && off, met + " " + where);
+            check("...the hover's card stands clear of it, pointing beside it and in the strip at its right, all down the picture" + at, met && off, met + " " + where);
             if (laid == null) laid = new double[11];
             for (int i = 0; i < rows.size() && i < 11; i++) laid[i] = rows.get(i).ring()[1];
 
@@ -551,7 +558,7 @@ public class NeedsBarCheck {
             for (String category : new String[] {BuildAdvice.UTILITIES, BuildAdvice.ROADS, BuildAdvice.HEALTHCARE, BuildAdvice.EDUCATION, BuildAdvice.SAFETY}) {
                 for (BuildAdvice.Measure m : BuildAdvice.measuresOf(category)) {
                     NeedsBench.Seen r = b.build(m);
-                    CityNeeds.Need n = BuildAdvice.needFor(all, m);
+                    CityNeeds.Need n = BuildAdvice.rowOf(all, m);
                     CityNeeds.Served met = n == null ? null : n.met();
                     if (met != null) {
                         rings++;
@@ -604,6 +611,89 @@ public class NeedsBarCheck {
             }
             check("...the sidebar's circle, Services' system and Build's tile name the same need", bad.isEmpty(), bad);
         }
+    }
+
+    /* ----------------------------- 9. who the city does not reach ----------------------------- */
+
+    static void theUnreached(Game g, FrameBench f, NeedsBench b) throws Exception {
+        out.println("--- 9. who the city does not reach ---");
+        BuildingManager bm = g.getBuildingManager();
+        Healthcare hc = g.getHealthcare();
+        double[] fill = g.getPopulationManager().getJobFillRate();
+        int spare = 0;
+        for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
+            double beds = bm.getStaffedCareCapacity(care, fill), people = care.populationServed(g.getCohorts());
+            double[] offered = new double[CareType.values().length], pay = new double[CareType.values().length];
+            java.util.Arrays.fill(pay, 1);
+            offered[care.ordinal()] = Math.min(beds, people);
+            pay[care.ordinal()] = .5;
+            ham.citybuildersim.ui.FollowBench.fx(() -> {
+                hc.advanceMonth(0, 0, offered, pay, 0, 0, bm.getCareCapacity(CareType.BURIAL), bm.getStaffedCareCapacity(CareType.CREMATION, fill));
+                return null;
+            });
+            f.redraw();
+            double month = Health.coverageOf(beds, people) * .5, places = Math.max(0, beds - hc.getPricedOut(care));
+            boolean room = places > people * .5 + 1;
+            if (room) spare++;
+            String at = String.format(" (%s: %.0f staffed places for %.0f, %.0f priced out)", care.getLabel(), beds, people, hc.getPricedOut(care));
+            List<CityNeeds.Need> all = ham.citybuildersim.ui.FollowBench.fx(() -> CityNeeds.measure(g, CityNeeds.PLAIN));
+            BuildAdvice.Measure m = BuildAdvice.Measure.care(care);
+            CityNeeds.Need row = BuildAdvice.rowOf(all, m);
+            check("care half its people cannot pay for is served as the month applies it" + at, near(row.met().share(), month, 1e-9)
+                    && row.met().share() < 1 && near(BuildAdvice.served(g, m, java.util.Map.of()), month, 1e-9), row.met() + " month " + month);
+            NeedsBench.Seen ring = b.build(m), service = b.care(care);
+            check("...its rings, Build's and Services', open, in the verdict's colour, and the line says who is priced out" + at,
+                    ring.arc() < 1 && same("", service, ring).isEmpty() && ring.colour().equals(NeedsBench.colour(row.met().level())) && row.met().level() > 0
+                            && ring.words().contains("priced out") && !ring.words().contains(CityNeeds.SERVED), ring + " " + service);
+            CityNeeds.Ring health = null;
+            for (CityNeeds.Ring r : b.rings()) if (r.circle() == CityNeeds.Circle.HEALTH) health = r;
+            check("...and the sidebar's Health is no better" + at, health.met().level() >= row.met().level() && health.met().share() < 1, String.valueOf(health));
+            check("...while the list is read on the places, as it was: the fee is the lever" + at,
+                    near(row.value(), Health.coverageOf(places, people), 1e-9) && (!room || row.level() == 0 || places < people), row.toString());
+        }
+        check("fixture: a kind of care had places to spare past those who could pay", spare > 0, String.valueOf(spare));
+
+        // Ten die and there is nowhere for one of them.
+        ham.citybuildersim.ui.FollowBench.fx(() -> {
+            hc.advanceMonth(0, 0, new double[CareType.values().length], null, 10, 0, 0, 0);
+            return null;
+        });
+        f.redraw();
+        CityNeeds.Need dead = null;
+        for (CityNeeds.Need n : ham.citybuildersim.ui.FollowBench.fx(() -> CityNeeds.measure(g, CityNeeds.PLAIN))) if (n.kind() == CityNeeds.Kind.DEAD) dead = n;
+        NeedsBench.Seen ring = b.build(BuildAdvice.Measure.of(BuildAdvice.Kind.DEATH)), service = b.care(CareType.NONE);
+        check("the dead nobody dealt with: the row, Build's ring and Services' are nothing, as the card's own per cent", hc.getUnburied() >= 10 - 1e-9
+                && hc.getDeathCareRatio() == 0 && dead.met().share() == 0 && ring.arc() == 0 && percent(ring.figure()) == 0 && same("", service, ring).isEmpty(), dead + " " + ring + " " + service);
+
+        // The last plots are filled and as many again wait.
+        double left = Healthcare.plotsRemaining(bm.getCareCapacity(CareType.BURIAL), hc.getPlotsUsed());
+        ham.citybuildersim.ui.FollowBench.fx(() -> {
+            hc.advanceMonth(0, 0, new double[CareType.values().length], null, 2 * left, 1, bm.getCareCapacity(CareType.BURIAL), 0);
+            return null;
+        });
+        f.redraw();
+        List<CityNeeds.Need> all = ham.citybuildersim.ui.FollowBench.fx(() -> CityNeeds.measure(g, CityNeeds.PLAIN));
+        BuildAdvice.Measure m = BuildAdvice.Measure.of(BuildAdvice.Kind.DEATH);
+        CityNeeds.Need plots = null;
+        for (CityNeeds.Need n : all) {
+            if (n.kind() == CityNeeds.Kind.PLOTS) plots = n;
+            if (n.kind() == CityNeeds.Kind.DEAD) dead = n;
+        }
+        check("fixture: the cemetery is full and the dead wait, both red", left > 0 && plots != null && plots.level() == 2 && plots.met().share() == 0
+                && dead.level() == 2 && dead.met().share() > 0, plots + " " + dead);
+        ring = b.build(m);
+        service = b.care(CareType.NONE);
+        check("...Build's ring and Services' card are the plots', as the one that speaks for them", sameRow(BuildAdvice.rowOf(all, m), plots)
+                && ring.figure().endsWith(" mo") && ring.arc() == 0 && ring.colour().equals(NeedsBench.colour(2)) && same("", service, ring).isEmpty(), ring + " " + service);
+        check("...the advice's order is the dead's first, as it was", sameRow(BuildAdvice.needFor(all, m), dead));
+        CityNeeds.Ring health = null;
+        for (CityNeeds.Ring r : b.rings()) if (r.circle() == CityNeeds.Circle.HEALTH) health = r;
+        CityNeeds.Need tile = b.tile(BuildAdvice.HEALTHCARE);
+        BuildAdvice.Measure opens = BuildAdvice.measureOf(health.need());
+        b.click(CityNeeds.Circle.HEALTH);
+        check("...and the sidebar's Health, Build's tile and the ring a click opens are one need", sameRow(tile, health.need())
+                && sameRow(BuildAdvice.rowOf(all, b.measure()), health.need()), health.need() + " tile " + tile + " opens " + opens + " on " + b.measure());
+        f.close();
     }
 
     static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b) {

@@ -1218,7 +1218,7 @@ final class ServicesScreen {
                 : care == CareType.SENIOR ? seniorNeedWords()
                 : "Everybody in the city. General care is not means-tested or age-banded.";
         return who + "\n\nThe ring is what it serves, " + met.figure() + ": the staffed "
-                + "places less anybody the fee turned away, over who needs one. A place with no staff treats nobody — "
+                + "places, but nobody the fee turned away, over who needs one. A place with no staff treats nobody — "
                 + "check the professions table on the People screen.";
     }
 

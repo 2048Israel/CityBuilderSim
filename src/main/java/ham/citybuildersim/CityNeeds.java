@@ -109,7 +109,7 @@ public final class CityNeeds {
      *                served row is a over b. Since UX4 so are the homes (the
      *                households with the home they want, of all), the cells
      *                (the caught who were held, of the caught) and the dead
-     *                (a month's deaths, of them and the waiting); for JOBS
+     *                (those a month dealt with, of them and the waiting); for JOBS
      *                the people out of work and the posts open, for FREIGHT
      *                the trucks and the trucks needed
      * @param wires   whether a POWER row reads the wires, not the plants:
@@ -171,7 +171,7 @@ public final class CityNeeds {
          *
          *   HOMES    the households with the home they want, of all;
          *   CELLS    the caught who were held, of the caught;
-         *   DEAD     a month's deaths, of them and the waiting;
+         *   DEAD     the dead a month dealt with, of them and the waiting;
          *   FOOD     the fed, over the share fed at the line;
          *   JOBS     the employed, over the share in work at the line;
          *   CRIME    the line, over the rate;
@@ -671,24 +671,24 @@ public final class CityNeeds {
         // Listed on the cover as it always was; read as served (0.7.41), the
         // same places over the same people unclamped - "covered" until then.
         double general = careCover(game, CareType.GENERAL, cohorts, staffing);
-        under(out, "GENERAL CARE", servedPct(careServed(game, CareType.GENERAL, cohorts, staffing)) + " " + SERVED,
+        under(out, "GENERAL CARE", careReading(game, w, CareType.GENERAL, cohorts, staffing),
                 general, GENERAL_YELLOW, GENERAL_RED,
                 Kind.CARE, Go.HEALTHCARE, CareType.GENERAL, EducationType.NONE,
-                careHave(game, CareType.GENERAL, staffing), CareType.GENERAL.populationServed(cohorts));
+                careTreats(game, CareType.GENERAL, cohorts, staffing), CareType.GENERAL.populationServed(cohorts));
         onTheWay(game, w, out, pace, t -> t.getCare() == CareType.GENERAL);
 
         double childcare = careCover(game, CareType.CHILDCARE, cohorts, staffing);
-        under(out, "CHILDCARE", servedPct(careServed(game, CareType.CHILDCARE, cohorts, staffing)) + " " + SERVED,
+        under(out, "CHILDCARE", careReading(game, w, CareType.CHILDCARE, cohorts, staffing),
                 childcare, OTHER_CARE_YELLOW, OTHER_CARE_RED,
                 Kind.CARE, Go.HEALTHCARE, CareType.CHILDCARE, EducationType.NONE,
-                careHave(game, CareType.CHILDCARE, staffing), CareType.CHILDCARE.populationServed(cohorts));
+                careTreats(game, CareType.CHILDCARE, cohorts, staffing), CareType.CHILDCARE.populationServed(cohorts));
         onTheWay(game, w, out, pace, t -> t.getCare() == CareType.CHILDCARE);
 
         double senior = careCover(game, CareType.SENIOR, cohorts, staffing);
-        under(out, "SENIOR CARE", servedPct(careServed(game, CareType.SENIOR, cohorts, staffing)) + " " + SERVED,
+        under(out, "SENIOR CARE", careReading(game, w, CareType.SENIOR, cohorts, staffing),
                 senior, OTHER_CARE_YELLOW, OTHER_CARE_RED,
                 Kind.CARE, Go.HEALTHCARE, CareType.SENIOR, EducationType.NONE,
-                careHave(game, CareType.SENIOR, staffing), CareType.SENIOR.populationServed(cohorts));
+                careTreats(game, CareType.SENIOR, cohorts, staffing), CareType.SENIOR.populationServed(cohorts));
         onTheWay(game, w, out, pace, t -> t.getCare() == CareType.SENIOR);
 
         // The dead are a STOCK: a backlog does not clear itself and the plots do
@@ -696,7 +696,8 @@ public final class CityNeeds {
         double unburied = care.getUnburied();
         flag(out, "THE DEAD", unburied > 0 ? w.people(unburied) + " unburied" : "all dealt with",
                 unburied > 0, unburied > 0, Kind.DEAD, Go.HEALTHCARE, unburied);
-        out.set(out.size() - 1, out.get(out.size() - 1).withPair(care.getDeaths(), care.getDeaths() + unburied));
+        out.set(out.size() - 1, out.get(out.size() - 1).withPair(care.getBurials() + care.getCremations(),
+                care.getBurials() + care.getCremations() + unburied));   // Healthcare.getDeathCareRatio()'s two
         onTheWay(game, w, out, pace, t -> t.getCare() == CareType.BURIAL || t.getCare() == CareType.CREMATION);
 
         /*
@@ -1182,9 +1183,9 @@ public final class CityNeeds {
             case ROADS:    pair = w.shortNumber(n.b()) + " trips on " + w.shortNumber(n.a()) + " of road"; break;
             case HIGHWAYS: pair = w.shortNumber(n.b()) + " through trips on " + w.shortNumber(n.a()) + " of highway"; break;
             case WATER:    pair = w.shortNumber(n.a()) + " units for " + w.shortNumber(n.b()); break;
-            case CARE:     pair = w.people(n.a()) + " places for " + w.people(n.b()); break;
+            case CARE:     pair = n.a() < n.b() ? w.people(n.a()) + " of " + w.people(n.b()) : w.people(n.a()) + " places for " + w.people(n.b()); break;
             case FREIGHT:  pair = n.b() > 0 ? w.people(n.a()) + " trucks for " + w.people(n.b()) : null; break;
-            case DEAD:     pair = n.level() > 0 ? w.people(n.a()) + " die a month" : null; break;
+            case DEAD:     pair = n.level() > 0 ? w.people(n.a()) + " of " + w.people(n.b()) + " dealt with" : null; break;
             default:       pair = null;
         }
         return of + n.reading() + (pair == null ? "" : " · " + pair);
@@ -1207,6 +1208,13 @@ public final class CityNeeds {
      * beds' cover times the share who could pay); past them the spare beds
      * still count, so a city with room and a dear fee is not told to build
      * (its lever is the fee). Nobody priced out, the beds, as before.
+     *
+     * ...AND WHAT IS SERVED IS WHO IS TREATED (UX4, its review): the share
+     * every ring and circle shows is held to the people who can pay
+     * (treats()), since a spare bed treats nobody who cannot - 200 beds for
+     * 100 people of whom 50 cannot pay serve 50%, as the month applies it
+     * (Game: the coverage times the share who can pay), not 150%. The list
+     * reads careCover(), as above.
      */
 
     /** How much of the people who need a kind of care the staffed beds less the priced out could take, 0 to 1 (0.7.106; the beds alone until then, Game.careCoverage()'s). */
@@ -1214,12 +1222,32 @@ public final class CityNeeds {
         return Health.coverageOf(careHave(game, care, staffing), care.populationServed(cohorts));
     }
 
-    /** ...the same places over the same people, unclamped: what the care rows read as served (0.7.41), and Build's care rings. */
+    /** ...what those places serve over the same people, unclamped while nobody is priced out (treats()): what the care rows read as served (0.7.41), and Build's care rings. */
     public static double careServed(Game game, CareType care, PopulationCohorts cohorts, double[] staffing) {
-        return servedShare(careHave(game, care, staffing), care.populationServed(cohorts));
+        return servedShare(careTreats(game, care, cohorts, staffing), care.populationServed(cohorts));
     }
 
-    /** The places of a kind of care a row carries as its supply (0.7.41): its staffed beds less the people the fee turned away last month (0.7.106), never under nothing. */
+    /**
+     * What places of a kind of care serve (UX4): all of them while the fee turns away nobody, to the person - those past
+     * the people are room to spare - else no more than the people who can pay it.
+     */
+    public static double treats(double places, double people, double pricedOut) {
+        return pricedOut >= .5 ? Math.max(0, Math.min(places, people - pricedOut)) : places;
+    }
+
+    /** ...the city's staffed places as they stand (careHave()): what a care row carries as its supply. */
+    static double careTreats(Game game, CareType care, PopulationCohorts cohorts, double[] staffing) {
+        return treats(careHave(game, care, staffing), care.populationServed(cohorts), game.getHealthcare().getPricedOut(care));
+    }
+
+    /** A care row's words: what it serves, and how many the fee turns away (UX4). */
+    private static String careReading(Game game, Words w, CareType care, PopulationCohorts cohorts, double[] staffing) {
+        double pricedOut = game.getHealthcare().getPricedOut(care);
+        return servedPct(careServed(game, care, cohorts, staffing)) + " " + SERVED
+                + (pricedOut >= .5 ? ", " + w.people(pricedOut) + " priced out" : "");
+    }
+
+    /** The places of a kind of care (0.7.41): its staffed beds less the people the fee turned away last month (0.7.106), never under nothing. */
     static double careHave(Game game, CareType care, double[] staffing) {
         return Math.max(0, game.getBuildingManager().getStaffedCareCapacity(care, staffing)
                 - game.getHealthcare().getPricedOut(care));

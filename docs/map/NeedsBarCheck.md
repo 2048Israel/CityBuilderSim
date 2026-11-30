@@ -1,4 +1,4 @@
-# NeedsBarCheck.java - 645 lines · 31 methods · 3 constants · harnesses
+# NeedsBarCheck.java - 736 lines · 32 methods · 3 constants · harnesses
 
 `ham/citybuildersim/NeedsBarCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -38,124 +38,135 @@
 >      its systems' dots, are the row's verdict - colour, arc and figure - and none says "served" over an open ring.
 > 
 >   8. A REDRAW AND A MONTH MOVE NO CIRCLE: the same nodes, in the same places.
+> 
+>   9. WHO THE CITY DOES NOT REACH (the review's): care with beds to spare and a fee half its people cannot pay is served as
+>      the month applies it, on every ring; the dead nobody dealt with read nothing; a cemetery that fills with the dead
+>      waiting is one need on the sidebar, the tile, the page it opens and Services' card, the advice's order as it was.
 
-**Uses:** [CityNeeds](CityNeeds.md) (222), [NeedsBench](NeedsBench.md) (34), [CareType](CareType.md) (33), [BuildAdvice](BuildAdvice.md) (26), [EducationType](EducationType.md) (21), [FrameBench](FrameBench.md) (11), [Game](Game.md) (4), [FollowBench](FollowBench.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [LongPlaytest](LongPlaytest.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (247), [CareType](CareType.md) (48), [BuildAdvice](BuildAdvice.md) (41), [NeedsBench](NeedsBench.md) (40), [EducationType](EducationType.md) (21), [FrameBench](FrameBench.md) (12), [FollowBench](FollowBench.md) (9), [Game](Game.md) (5), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [Healthcare](Healthcare.md) (2), [Health](Health.md) (2), [LongPlaytest](LongPlaytest.md) (1), [BuildingManager](BuildingManager.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 89 | · the fixtures |
-| 165 | · 1. every kind's verdict |
-| 221 | · 2. a circle says its state |
-| 283 | · 3. one need speaks for a circle |
-| 302 | · the window |
-| 361 | · 4. the town's eleven |
-| 417 | · 5. the bar |
-| 500 | · 6. the pages |
-| 542 | · 7. one reading |
-| 613 | · 8. still |
+| 93 | · the fixtures |
+| 169 | · 1. every kind's verdict |
+| 225 | · 2. a circle says its state |
+| 287 | · 3. one need speaks for a circle |
+| 306 | · the window |
+| 366 | · 4. the town's eleven |
+| 422 | · 5. the bar |
+| 507 | · 6. the pages |
+| 549 | · 7. one reading |
+| 616 | · 9. who the city does not reach |
+| 704 | · 8. still |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 65 | `NeedsBarCheck.PX` | `1.5` | Two layout positions are the same to this (px): a layout's rounding. |
-| 68 | `NeedsBarCheck.STILL_PX` | `0.5` | How far a circle may move on a redraw or a month that changes no need (px): UiSteadyCheck's half a pixel. |
-| 71 | `NeedsBarCheck.LAPTOP_W` | `1536, LAPTOP_H = 864` | The laptop's window: 1920 x 1080 at Windows' 125%. |
+| 69 | `NeedsBarCheck.PX` | `1.5` | Two layout positions are the same to this (px): a layout's rounding. |
+| 72 | `NeedsBarCheck.STILL_PX` | `0.5` | How far a circle may move on a redraw or a month that changes no need (px): UiSteadyCheck's half a pixel. |
+| 75 | `NeedsBarCheck.LAPTOP_W` | `1536, LAPTOP_H = 864` | The laptop's window: 1920 x 1080 at Windows' 125%. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 54 | `static int fails` |  |
-| 55 | `static PrintStream out` |  |
+| 58 | `static int fails` |  |
+| 59 | `static PrintStream out` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 594 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
-| 57 | 1 | `static void check(String label, boolean ok)` |  |
-| 59 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 73 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 56 | 681 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
+| 61 | 1 | `static void check(String label, boolean ok)` |  |
+| 63 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 77 | 15 | `public static void main(String[] args) throws Exception` |  |
 
-### the fixtures (lines 89-164)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 92 | 5 | `static CityNeeds.Need row(CityNeeds.Kind kind, CityNeeds.Go go, CareType care, EducationType school, double value, double yello...` | A row as measure() lists it: the level its own lines give its value. |
-| 99 | 38 | `static CityNeeds.Need at(CityNeeds.Kind kind, CareType care, double x)` | A row of this kind with this much of what is asked of it met: a city with 1,000 asked of it and x thousand supplied, or the figure the kind is judged on at that. |
-| 139 | 3 | **type** `record Subject(CityNeeds.Kind kind, CareType care)` | A kind and a care: a fixture's subject. |
-| 140 | 1 | `public String toString()` _(in NeedsBarCheck.Subject)_ |  |
-| 144 | 8 | `static List<Subject> subjects()` | Every kind a circle reads but the jobs (which have a short end and a high one: theVerdicts() reads them by joblessLevel()). |
-| 154 | 4 | `static CityNeeds.Need jobs(double jobless)` | The jobs' row at a share out of work. |
-| 159 | 5 | `static List<CityNeeds.Need> sweep(Subject s)` |  |
-
-### 1. every kind's verdict (lines 165-220)
+### the fixtures (lines 93-168)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 168 | 17 | `static String wrong(CityNeeds.Need n)` | What is wrong with a verdict, or null. |
-| 186 | 34 | `static void theVerdicts()` |  |
+| 96 | 5 | `static CityNeeds.Need row(CityNeeds.Kind kind, CityNeeds.Go go, CareType care, EducationType school, double value, double yello...` | A row as measure() lists it: the level its own lines give its value. |
+| 103 | 38 | `static CityNeeds.Need at(CityNeeds.Kind kind, CareType care, double x)` | A row of this kind with this much of what is asked of it met: a city with 1,000 asked of it and x thousand supplied, or the figure the kind is judged on at that. |
+| 143 | 3 | **type** `record Subject(CityNeeds.Kind kind, CareType care)` | A kind and a care: a fixture's subject. |
+| 144 | 1 | `public String toString()` _(in NeedsBarCheck.Subject)_ |  |
+| 148 | 8 | `static List<Subject> subjects()` | Every kind a circle reads but the jobs (which have a short end and a high one: theVerdicts() reads them by joblessLevel()). |
+| 158 | 4 | `static CityNeeds.Need jobs(double jobless)` | The jobs' row at a share out of work. |
+| 163 | 5 | `static List<CityNeeds.Need> sweep(Subject s)` |  |
 
-### 2. a circle says its state (lines 221-282)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 223 | 4 | `static CityNeeds.Circle circleOf(CityNeeds.Need n)` |  |
-| 229 | 9 | `static double percent(String figure)` | The whole per cent a figure opens with, or NaN. |
-| 239 | 43 | `static void theCircles()` |  |
-
-### 3. one need speaks for a circle (lines 283-301)
+### 1. every kind's verdict (lines 169-224)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 285 | 16 | `static void theLeast()` |  |
+| 172 | 17 | `static String wrong(CityNeeds.Need n)` | What is wrong with a verdict, or null. |
+| 190 | 34 | `static void theVerdicts()` |  |
 
-### the window (lines 302-360)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 304 | 9 | `static void quietly(FrameBench b) throws Exception` |  |
-| 314 | 1 | `static boolean near(double a, double b, double by)` |  |
-| 316 | 5 | `static boolean within(double[] a, double[] b, double by)` |  |
-| 322 | 1 | `static String box(double[] b)` |  |
-| 324 | 4 | `static boolean inside(double[] in, double[] of)` |  |
-| 329 | 3 | `static boolean clear(double[] a, double[] b)` |  |
-| 333 | 27 | `static void theWindow() throws Exception` |  |
-
-### 4. the town's eleven (lines 361-416)
+### 2. a circle says its state (lines 225-286)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 364 | 47 | `static void theTown(Game g, FrameBench f) throws Exception` | Runs on the FX thread, where the window's own draws of this city run. |
-| 412 | 4 | `static boolean sameRow(CityNeeds.Need a, CityNeeds.Need b)` |  |
+| 227 | 4 | `static CityNeeds.Circle circleOf(CityNeeds.Need n)` |  |
+| 233 | 9 | `static double percent(String figure)` | The whole per cent a figure opens with, or NaN. |
+| 243 | 43 | `static void theCircles()` |  |
 
-### 5. the bar (lines 417-499)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 419 | 80 | `static void theBar(FrameBench f, NeedsBench b) throws Exception` |  |
-
-### 6. the pages (lines 500-541)
+### 3. one need speaks for a circle (lines 287-305)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 502 | 39 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 289 | 16 | `static void theLeast()` |  |
 
-### 7. one reading (lines 542-612)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 544 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
-| 609 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
-
-### 8. still (lines 613-645)
+### the window (lines 306-365)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 615 | 13 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
-| 630 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
-| 640 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
+| 308 | 9 | `static void quietly(FrameBench b) throws Exception` |  |
+| 318 | 1 | `static boolean near(double a, double b, double by)` |  |
+| 320 | 5 | `static boolean within(double[] a, double[] b, double by)` |  |
+| 326 | 1 | `static String box(double[] b)` |  |
+| 328 | 4 | `static boolean inside(double[] in, double[] of)` |  |
+| 333 | 3 | `static boolean clear(double[] a, double[] b)` |  |
+| 337 | 28 | `static void theWindow() throws Exception` |  |
+
+### 4. the town's eleven (lines 366-421)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 369 | 47 | `static void theTown(Game g, FrameBench f) throws Exception` | Runs on the FX thread, where the window's own draws of this city run. |
+| 417 | 4 | `static boolean sameRow(CityNeeds.Need a, CityNeeds.Need b)` |  |
+
+### 5. the bar (lines 422-506)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 424 | 82 | `static void theBar(FrameBench f, NeedsBench b) throws Exception` |  |
+
+### 6. the pages (lines 507-548)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 509 | 39 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+
+### 7. one reading (lines 549-615)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 551 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+
+### 9. who the city does not reach (lines 616-703)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 618 | 81 | `static void theUnreached(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 700 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
+
+### 8. still (lines 704-736)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 706 | 13 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
+| 721 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
+| 731 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
 

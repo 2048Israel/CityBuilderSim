@@ -2948,7 +2948,8 @@ public final class BuildScreen {
             case CARE: {
                 // The places are the beds less the priced out since 0.7.106 (Jerus's A20): say how many of
                 // those without are the fee's.
-                double without = sd[1] - sd[0], fee = Math.min(without, ui.game.getHealthcare().getPricedOut(n.care()));
+                // Those without are the people less the treated (UX4): a spare bed is nobody's who cannot pay.
+                double without = n.b() - n.a(), fee = Math.min(without, ui.game.getHealthcare().getPricedOut(n.care()));
                 return new Shown(CityNeeds.servedPct(s.share()), arc(s), said,
                         without >= .5 ? people(without) + " people without" + (fee >= .5 ? ", " + people(fee) + " priced out" : "")
                                 : "everyone has a place");
@@ -4195,7 +4196,7 @@ public final class BuildScreen {
 
     RingWords ringWords(BuildAdvice.Measure m, List<CityNeeds.Need> all) {
         Game game = ui.game;
-        CityNeeds.Need need = BuildAdvice.needFor(all, m);
+        CityNeeds.Need need = BuildAdvice.rowOf(all, m);
         CityNeeds.Served served = BuildAdvice.shown(game, m, all);
         String tone = servedTone(served);
         double[] sd = BuildAdvice.supplyDemand(game, m, java.util.Map.of());
@@ -4255,8 +4256,7 @@ public final class BuildScreen {
                     shortLine = "of burial plots left";
                 } else {
                     double waiting = game.getHealthcare().getUnburied();
-                    double toHandle = game.getHealthcare().getDeaths() + waiting;
-                    arc = served != null ? arc(served) : toHandle > 0 ? Math.max(0, 1 - waiting / toHandle) : 1;
+                    arc = served != null ? arc(served) : game.getHealthcare().getDeathCareRatio();
                     figure = served != null && !served.enough() ? CityNeeds.servedPct(served.share()) : pct(arc);
                     shortLine = waiting >= .5 ? people(waiting) + " unburied" : "every funeral has a place";
                 }
@@ -4302,7 +4302,11 @@ public final class BuildScreen {
             default: {
                 arc = arc(served);
                 figure = CityNeeds.servedPct(served.share());
-                shortLine = under ? shortBy(people(Math.max(1, lacks)) + " " + unitWords(m)) : says + "everyone has a place";
+                // ...of whom the fee turned some away (UX4): with places to spare, all of them.
+                double without = under ? Math.max(lacks, (1 - served.share()) * sd[1]) : 0;
+                double fee = m.kind() == BuildAdvice.Kind.CARE ? Math.min(without, game.getHealthcare().getPricedOut(m.care())) : 0;
+                shortLine = under ? shortBy(people(Math.max(1, without)) + " " + unitWords(m)) + (fee >= .5 ? ", " + people(fee) + " priced out" : "")
+                        : says + "everyone has a place";
             }
         }
         java.util.Map<BuildingsTemplate, Long> site = BuildAdvice.onSite(game, m);
