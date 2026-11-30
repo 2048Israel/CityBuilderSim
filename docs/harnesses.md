@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**277 harness files, 32,418 labelled assertions.** AllChecks runs 277 of them.
+**277 harness files, 32,493 labelled assertions.** AllChecks runs 277 of them.
 
 ## Which harnesses read which class
 
@@ -257,7 +257,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Mortgage](map/Mortgage.md) | BankFailureCheck, BankRulesCheck, BooksCheck, BuildCardCheck, CreditCheck, CreditCrunchCheck, HousingDoorCheck, HousingMarketCheck, InvestCheck, LongPlaytest, MortgageCheck, OrderDoorCheck, OrderSearchCheck, ReadPathCheck, ScaleCheck |
 | [Motoring](map/Motoring.md) | CarCheck, DenominationCheck, InfrastructureCheck, OilCheck, ReadPathCheck, ScaleCheck, TradeCostCheck |
 | [Names](map/Names.md) | StaleCheck |
-| [NationalAccounts](map/NationalAccounts.md) | AutoBuildCheck, CarCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DiscoveryCheck, EducationCheck, FloatLinkCheck, FundCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HealthCheck, HistoryCheck, HouseholdCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OilCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, ScaleCheck, SlopeCheck, TreasuryCheck, UndemandedFeedCheck, WoodProductsCheck, WorksFinanceCheck |
+| [NationalAccounts](map/NationalAccounts.md) | AutoBuildCheck, CarCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, DiscoveryCheck, EducationCheck, FloatLinkCheck, ForeignChoiceCheck, FundCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HealthCheck, HistoryCheck, HouseholdCheck, KeptCheck, LongPlaytest, MortgageCheck, NewGameCheck, OilCheck, PublicLicenceCheck, QuarryingCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, ScaleCheck, SlopeCheck, TreasuryCheck, UndemandedFeedCheck, WoodProductsCheck, WorksFinanceCheck |
 | [Nations](map/Nations.md) | AshbourneCheck, BankFailureCheck, CopperRefiningCheck, CurrencyRegimeCheck, DenominationCheck, FittingCheck, GlobeCheck, GoldPriceCheck, GoldStandardCheck, InterestAbroadCheck, LandNationsCheck, LongPlaytest, NationsCheck, NewGameCheck, PartnersCheck, PriceLevelCheck, RankingsCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMoneysCheck |
 | [NationsMap](map/NationsMap.md) | GlobeCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [NewUnit](map/NewUnit.md) | GapOrderCheck, InvestCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, WaterStaffCheck, YoungBankCheck |
@@ -13429,7 +13429,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2203 ...after which it needs nothing more
   - L2204 and selling it all leaves no cover
 
-## ForeignChoiceCheck.java - 245 labelled assertions
+## ForeignChoiceCheck.java - 320 labelled assertions
 
 > The choices that use the foreign crews (FC2b): a payer - a business by its own sum, the city from its card - hands its
 > share of one site's remaining work to the foreign crews, who build it on that site at the pace and price struck then;
@@ -13445,262 +13445,345 @@ _(this harness does not label its checks through a helper - it prints its findin
 > the others' progress is not touched; and every dollar is booked once. The model is BuildersShort (the arithmetic, THE
 > ...
 
-- **L186 the audit**
-- **L199 1. the arithmetic: the pace, the months, the earnings brought forward, the interest saved**
-  - L202 the pace is the points over the threshold's months when nothing floors or caps it
-  - L203 ...a depot under that changes nothing
-  - L204 ...a depot over it floors the pace at the depot
-  - L205 ...never over the points, whatever the depot (done in one month)
-  - L206 ...nor a threshold of a tenth of a month
-  - L207 ...a threshold of nothing, under nothing or endless reads as one month: the whole site
-  - L208 ...under nothing
-  - L209 ...endless
-  - L210 ...a finite build-time cap under it caps the pace
-  - L211 ...a cap under the depot wins over the depot
-  - L212 ...a cap over the pace changes nothing
-  - L213 ...a cap that is endless caps nothing
-  - L214 ...nor one of nothing, which is no cap
-  - L215 ...nor a NaN depot
-  - L216 no points, no pace
-  - L217 ...nor under nothing
-  - L231 over
-  - L232 ...with no cap never under the depot or the threshold's month (under the points)
-  - L233 ...with a finite cap never over it
-  - L234 ...with no depot and no cap the points over the threshold's months
-  - L237 a part of 1,000 points at 300 a month takes 4 months, rounded up
-  - L238 ...900 at 300 takes 3, a whole number of months is not one more
-  - L239 ...a ten-billionth over is not another month
-  - L240 ...a point over is
-  - L241 ...a few points are a month
-  - L242 ...no points, no months
-  - L243 ...no pace, endless
-  - L251 over a grid the months are whole and at least one
-  - L252 ...enough months to build it and not one more than it needs
-  - L259 the earnings brought forward are the months between, discounted one by one (summed here)
-  - L260 ...less than the months themselves and over nothing
-  - L261 ...linear in its earnings: twice the earnings, twice the figure
-  - L262 ...and additive in them
-  - L263 ...a negative earning gives the negative
-  - L264 ...as the rate goes to nothing it tends to the earnings x the months between
-  - L265 ...at no rate it is exactly that
-  - L266 ...under no rate the same
-  - L267 ...a home start endless: P / i x (1 + i)^-Wa
-  - L268 ...the more months saved the more it is worth
-  - L270 ...no start sooner, nothing (the same month)
-  - L271 ...a start later abroad than at home, nothing
-  - L272 ...a NaN month, nothing
-  - L273 ...endless at no rate has the earnings' sign
-  - L292 interestSaved(C) + broughtForward(P - C x i) is broughtForward(P) over
-  - L294 ...and the interest alone is the interest on the cost, the months saved discounted
-  - L295 ...with no rate it saves no interest
-  - L296 ...earnings that only pay the interest bring nothing over it
-- **L383 2. a business moves when its extra is under its saving and stays when it is over: twins that differ in the exchange rate alone**
-  - L390 fixture: the twins are the same city before the rate is set: the queue, the sites' month, the points owed and the landlords' cash
-  - L394 the one input that differs: the mover's D$ is stronger than the stayer's
-  - L401 fixture: a new House earns in both towns (the households that can pay the ask wait for doors past those standing and on site), so the months saved are worth ...
-  - L403 fixture: the landlords hold the cash for the extra in both, so neither borrows
-  - L405 in both the foreign crews would finish it sooner than the home crews (monthsAbroad under monthsHome)
-  - L407 the mover's extra, net of the tax it gets back, is something and under what the months saved are worth it (broughtForward of its earnings)
-  - L409 ...the stayer's is over it
-  - L410 ...and over the earnings' months undiscounted too, the most the saving could be at any rate
-  - L411 the crews' extra is the one thing that differs: the stayer's is the more
-  - L417 the mover has a record of work abroad on the site and the stack has work abroad
-  - L418 ...the stayer has neither
-  - L419 ...its home contract still the landlords'
-  - L420 ...and its cash untouched
-  - L422 the record is the landlords'
-  - L423 ...it owes the points the terms struck
-  - L424 ...at the pace and the price the terms struck
-  - L425 ...the price a point
-  - L426 ...it paid the gross extra: the terms' extra grossed up for the builders' tax
-  - L427 ...which is something
-  - L428 ...the landlords' cash fell by it
-  - L429 ...the months at home are the terms'
-  - L430 ...and the months abroad
-  - L431 ...the interest saved is the interest on the cost for the months saved (BuildersShort.interestSaved)
-  - L432 ...and the earnings over that interest brought forward are broughtForward(earnings - cost x i)
-  - L434 ...the two together are the saving the extra was weighed against
-  - L435 ...which the net cost it paid was under
-  - L436 the landlords' contract moved to the foreign crews' part: no home contract of theirs, an abroad one with the points
-  - L438 a site handed abroad is not the city's own: no reorder, rush, stop or cancel of it
-  - L439 ...and no second record on it while this one stands
-  - L463 fixture:
-  - L467 fixture:
-  - L469 fixture: the terms are read
-  - L473 the points handed are the payer's share of the points owed at home: what is owed less FC2's claim on his book
-  - L474 ...not its points on site
-  - L475 ...nor the points owed with the claim in them
-  - L478 the crews' excess is struck at their month with this work in it
-  - L479 the extra is struck on those points: points x base x (the crews' excess less the home premium, never under nothing)
-  - L481 the pace is those points over the threshold's months, the depot and the build-time cap (BuildersShort.sitePace)
-  - L483 the units of material are the part's share of those still owed
-  - L488 handed over: the record stands and the stack has work abroad
-  - L490 the stack's progress is what it was
-  - L491 ...its buildings under construction
-  - L492 ...and its buildings finished
-  - L493 the record owes those points
-  - L494 ...and handed those
-  - L495 ...FC2's claim stays on his book, as it was
-  - L496 ...the part abroad is under the points the site owes, the home share and the claim left out of it
-- **L500 3. a half-built site moves on its remaining work alone: its payer's share of the points owed less FC2's claim, not its points on site**
-  - L505 fixture: the landlords' sum is for moving
-  - L512 the city's card is open and it hands the site
-- **L536 4. one order's buildings leave a shared stack as settled: the city's contract untouched, each earned at its own part's fraction**
-  - L542 fixture: the stack is shared: the landlords' contract and the city's on it, the city's the later
-  - L548 fixture: the landlords' share of the site by points is a part of it, under one
-  - L551 ...the terms read it: the contract's points over the home contracts'
-  - L552 ...and the points moved are that share of the points owed
-  - L555 fixture: the landlords' sum is for moving
-  - L558 the landlords handed their share
-  - L560 the city's home contract's value, units, allowance and points are unchanged at the handover (to the bit)
-  - L561 ...the stack's progress
-  - L562 ...its buildings finished
-  - L563 ...and under construction
-  - L564 ...and the points it owes
-  - L566 the landlords' abroad contract is theirs whole, with what they paid over added to its value
-  - L567 ...its units
-  - L568 ...and its allowance
-  - L569 ...its points
-  - L570 ...which are the record's owed (the work the part still has)
-  - L571 the stack is not the city's own and its site is no longer the city's to reorder
-  - L609 fixture: months were played with both parts building
-  - L610 each month the city's contract's value fell by the home part's fraction done
-  - L611 ...and its points by the same
-  - L612 ...the landlords' abroad contract's by the abroad part's fraction done
-  - L613 ...each contract's dues are what its value fell by, the two never mixed
-  - L614 ...and the earned dues of both sum to the stack's revenue due
-- **L637 5. the city's site handed abroad finishes sooner, at the card's price: twins on a long queue, in one the card taken**
-  - L643 fixture: the twins are the same city: the queue at home, the sites' month, the points owed and the treasury
-  - L646 fixture: the queue at home is long, past the knee and the threshold
-  - L651 the card is open on the city's own site
-  - L652 ...with something to pay and something saved
-  - L653 ...the card's twin is the same card
-  - L655 the card's months saved are the months at home less the months abroad
-  - L656 ...its interest saved is BuildersShort.interestSaved on the buildings' cost at the city's long real rate a month (BuildAdvice.lifeRate)
-  - L658 ...its extra is the terms' grossed up for the builders' tax
-  - L660 ...its price a point is the terms'
-  - L664 the city hands the site over: handSiteAbroad returns null
-  - L666 ...the twin's site is its own still: no record
-  - L668 the treasury paid exactly the card's extra
-  - L669 ...which is in the builders' order book: unearned revenue up by it
-  - L670 the record paid is the card's extra
-  - L671 ...at the card's pace and price a point
-  - L672 ...its points the card's
-  - L673 ...its months at home and abroad the card's
-  - L674 ...its interest saved the card's
-  - L675 the site is handed and is no longer open on the card
-  - L676 ...handing it again is refused
-  - L700 the site's last building opened
-  - L701 ...in no more months than the card said (the crews' pace over the points)
-  - L702 ...and in fewer months than in the twin: the twin's site still has buildings on it that month
-  - L703 ...fewer months than the card's months at home as well
-  - L704 each month the crews built the least of what the part owed and their pace, and never over the pace
-  - L705 ...and each month the bill on it is its abroad points x the card's price a point (getAbroadBill)
-  - L706 ...in all the part's points were built and billed at that price: the record's points x the card's price a point
-  - L707 ...every point the card said
-  - L708 the record ended with the part built
-  - L726 ...and the abroad contract carries it: its value is the home contract's and the extra
-  - L753 the part ended and was built in full: the record's points, billed at its price a point
-  - L755 each month's bill is its points built here at the price struck at the handover, the builders' own figures agreeing
-  - L756 ...each month's statement carries the month before's bill as the builders' import from the crews (FOREIGN_CREWS), struck a month on
-  - L757 ...the statements carried every bill: their sum is the sum of the bills
-  - L758 ...in the audit's imports line for the builders and its TRADE scope: the line is the statement's, the trade out at least that
-  - L759 ...and in the national accounts' imports and the foreign accounts' trade imports
-  - L760 ...every month closed the money audit
-  - L761 the payer's payment was earned as the part was built: the abroad contract's dues are all of its value, the extra among them
-- **L767 6. the money is booked once: the payment in the builders' book and earned with the part, the crews' bill an import, every month balanced**
-  - L775 fixture: nothing is on the foreign crews' pooled book, so the only crews billed are the site's
-  - L778 the landlords handed the site
-  - L780 the landlords paid the gross extra out of their cash
-  - L789 the city hands its site
-  - L790 ...the treasury paid its extra and it is in the builders' book
-- **L829 7. the saved choice: a record half done, saved and loaded, is the same and plays on month for month as its live twin**
-  - L838 fixture: the record stands, half done: some of the part built, some owed
-  - L851 the loaded city has the record
-  - L854 ...every field of it the same to the bit
-  - L856 ...the abroad contracts, with their points
-  - L858 ...the home contracts, the city's with its points
-  - L859 ...the stack has work abroad and is not the city's own
-  - L860 ...its progress
-  - L861 ...its buildings under construction
-  - L862 ...and the crews' month last settled (the points they built on the sites)
-  - L864 ...and its bill
-  - L885 the next
-  - L886 ...the record is the live twin's every month, to the bit (or ended in both)
-  - L887 ...the crews' points and bill on the sites, to the bit
-  - L888 ...and the treasury's cash
-- **L934 8. a record from a wait at home that never ends: kept at the greatest finite wait, every figure finite, so that the city saves; loaded, t...**
-  - L943 fixture: the landlords' Houses are on site with terms to hand over
-  - L948 the cause: with no output to build with, the site's wait at home is NaN (siteMonths(): its never)
-  - L950 ...the terms read at it have a wait at home that is +Infinity, and a finite wait abroad
-  - L958 fixture: handed an endless wait, the earnings brought forward at a rate of nothing are endless (what the record must not keep)
-  - L960 ...and the interest saved at the real rate is a figure
-  - L968 the site is handed: the record stands and the stack has work abroad
-  - L970 the terms' wait at home is infinite and the record's is Double.MAX_VALUE, the greatest finite wait
-  - L973 every figure the record keeps is finite
-  - L974 ...the endless earnings brought forward it was handed are kept as nothing
-  - L975 ...its points are the terms'
-  - L976 ...at the pace and the price a point the terms struck
-  - L977 ...and the months abroad
-  - L978 ...it paid the gross extra, which is in the builders' book
-  - L983 the city saves and loads with the record in it (without BuildingManager's guard the record's infinity is DataSave's Gson refusing it, and this line throws)
-  - L988 the loaded city has the record
-  - L991 ...every field of it the same to the bit
-  - L992 ...its wait at home still the greatest finite wait
-  - L994 ...the abroad contracts and the home contracts the live city's
-  - L1004 the next
-  - L1005 ...and the treasury's cash
-  - L1011 fixture: standing roads' repairs take every point of the builders' month: the sites' output at every post is nothing
-  - L1013 ...read at that output alone the Houses' wait is endless (NaN)
-  - L1015 ...but orderWaitOutput() adds the contractor's month, which is over nothing, and the wait read at it is a finite number of months
-- **L1044 9. a paving handed abroad: its whole work to the foreign crews, nothing of it at home, the gravel roads retired as the paved roads open, ...**
-  - L1050 fixture: the twins are the same city: the queue at home, the sites' month, the points owed on the Paved Road site and the treasury
-  - L1053 fixture: the Paved Road site is a paving site with PAVINGS gravel roads being paved and none left to pave, the paving the whole of the site
-  - L1056 fixture: the queue at home is long, past the knee and the threshold
-  - L1061 the card is open on the paving site, with months saved and an extra to pay
-  - L1063 fixture: the site owes the paving's work: its pavings' points, nothing worked yet
-  - L1065 the city hands the paving over: handSiteAbroad returns null
-  - L1067 ...the twin keeps its paving at home: no record, the card still open
-  - L1069 the record's points are the paving's work: the site's owed points at the handover, the card's points
-  - L1070 ...the card's
-  - L1071 ...and what it owes is all of them: nothing built yet
-  - L1072 the treasury paid the card's extra (to the rounding of a treasury of a billion: a few of its last digits)
-  - L1073 the site is still the paving site, and open on the card no longer
-  - L1074 nothing of the paving stays at home: the city has no home contract on the site and no share of its home work
-  - L1076 ...the home work on the site is nothing: its owed points less the part abroad
-  - L1078 ...the queue at home fell by the paving's work
-  - L1079 ...and nothing is left to hand: no terms for the city on the site
-  - L1097 the gravel roads retired as the paved roads opened: each month as many retired as had opened, and the pavings left were the rest
-  - L1098 ...every one of them retired and the paving is done
-  - L1100 ...the land ledger was the buildings' footprint every month, to the bit
-  - L1101 they all retired in fewer months than in the twin that keeps the paving at home
-  - L1103 ...and sooner than the card's months at home
-  - L1104 the record ended with the paving built
-- **L1126 10. the payment's two refusals, both sides each: a business that must borrow (the bank lends / will not), the city's treasury (holds the ...**
-  - L1138 fixture: the landlords hold under the gross extra in both, so each is short and must borrow
-  - L1139 fixture: in both the extra, net of the tax recovered, is under the saving at the loan's rate for the shortfall, and the crews would finish it sooner: the sum...
-  - L1142 fixture: the one input that differs: one is under a borrowing ban, and the bank lends the shortfall to the other and not to it
-  - L1155 the landlords the bank lends to move: a record of work abroad on the site
-  - L1158 ...they paid the gross extra, as a business that holds the cash does
-  - L1159 ...their debt rose by the shortfall (the loan grossed for its fee: not under it)
-  - L1161 ...their cash after is the cash less the gross extra plus the loan: what the loan handed them
-  - L1162 ...and the extra is in the builders' book: unearned revenue up by it
-  - L1164 the landlords the bank will not lend to stay: no record, no work abroad, the home contract theirs still
-  - L1166 ...their cash unchanged
-  - L1167 ...their debt unchanged: nothing borrowed
-  - L1168 ...the builders' unearned revenue unchanged
-  - L1169 ...and the builders' cash
-  - L1177 fixture: the card is open on the city's site in both, at the same extra
-  - L1180 fixture: the one input that differs: the treasury holds over the card's extra in one and under it in the other
-  - L1186 the treasury that holds the extra hands the site over: handSiteAbroad returns null and the record stands
-  - L1188 ...it paid the card's extra out of the treasury
-  - L1189 ...which is in the builders' book
-  - L1190 the treasury that holds less is refused with the reason: \"the treasury holds ...\"
-  - L1191 ...no record, no work abroad, no abroad contract: the stack is the city's own as it was
-  - L1193 ...the treasury unchanged
-  - L1194 ...the builders' unearned revenue unchanged
-  - L1195 ...the stack's contract value unchanged
-  - L1196 ...and the card is open still, at the same extra
+- **L210 the audit**
+- **L223 1. the arithmetic: the pace, the months, the earnings brought forward, the interest saved**
+  - L226 the pace is the points over the threshold's months when nothing floors or caps it
+  - L227 ...a depot under that changes nothing
+  - L228 ...a depot over it floors the pace at the depot
+  - L229 ...never over the points, whatever the depot (done in one month)
+  - L230 ...nor a threshold of a tenth of a month
+  - L231 ...a threshold of nothing, under nothing or endless reads as one month: the whole site
+  - L232 ...under nothing
+  - L233 ...endless
+  - L234 ...a finite build-time cap under it caps the pace
+  - L235 ...a cap under the depot wins over the depot
+  - L236 ...a cap over the pace changes nothing
+  - L237 ...a cap that is endless caps nothing
+  - L238 ...nor one of nothing, which is no cap
+  - L239 ...nor a NaN depot
+  - L240 no points, no pace
+  - L241 ...nor under nothing
+  - L255 over
+  - L256 ...with no cap never under the depot or the threshold's month (under the points)
+  - L257 ...with a finite cap never over it
+  - L258 ...with no depot and no cap the points over the threshold's months
+  - L261 a part of 1,000 points at 300 a month takes 4 months, rounded up
+  - L262 ...900 at 300 takes 3, a whole number of months is not one more
+  - L263 ...a ten-billionth over is not another month
+  - L264 ...a point over is
+  - L265 ...a few points are a month
+  - L266 ...no points, no months
+  - L267 ...no pace, endless
+  - L275 over a grid the months are whole and at least one
+  - L276 ...enough months to build it and not one more than it needs
+  - L283 the earnings brought forward are the months between, discounted one by one (summed here)
+  - L284 ...less than the months themselves and over nothing
+  - L285 ...linear in its earnings: twice the earnings, twice the figure
+  - L286 ...and additive in them
+  - L287 ...a negative earning gives the negative
+  - L288 ...as the rate goes to nothing it tends to the earnings x the months between
+  - L289 ...at no rate it is exactly that
+  - L290 ...under no rate the same
+  - L291 ...a home start endless: P / i x (1 + i)^-Wa
+  - L292 ...the more months saved the more it is worth
+  - L294 ...no start sooner, nothing (the same month)
+  - L295 ...a start later abroad than at home, nothing
+  - L296 ...a NaN month, nothing
+  - L297 ...endless at no rate has the earnings' sign
+  - L316 interestSaved(C) + broughtForward(P - C x i) is broughtForward(P) over
+  - L318 ...and the interest alone is the interest on the cost, the months saved discounted
+  - L319 ...with no rate it saves no interest
+  - L320 ...earnings that only pay the interest bring nothing over it
+- **L407 2. a business moves when its extra is under its saving and stays when it is over: twins that differ in the exchange rate alone**
+  - L414 fixture: the twins are the same city before the rate is set: the queue, the sites' month, the points owed and the landlords' cash
+  - L418 the one input that differs: the mover's D$ is stronger than the stayer's
+  - L425 fixture: a new House earns in both towns (the households that can pay the ask wait for doors past those standing and on site), so the months saved are worth ...
+  - L427 fixture: the landlords hold the cash for the extra in both, so neither borrows
+  - L429 in both the foreign crews would finish it sooner than the home crews (monthsAbroad under monthsHome)
+  - L431 the mover's extra, net of the tax it gets back, is something and under what the months saved are worth it (broughtForward of its earnings)
+  - L433 ...the stayer's is over it
+  - L434 ...and over the earnings' months undiscounted too, the most the saving could be at any rate
+  - L435 the crews' extra is the one thing that differs: the stayer's is the more
+  - L441 the mover has a record of work abroad on the site and the stack has work abroad
+  - L442 ...the stayer has neither
+  - L443 ...its home contract still the landlords'
+  - L444 ...and its cash untouched
+  - L446 the record is the landlords'
+  - L447 ...it owes the points the terms struck
+  - L448 ...at the pace and the price the terms struck
+  - L449 ...the price a point
+  - L450 ...it paid the gross extra: the terms' extra grossed up for the builders' tax
+  - L451 ...which is something
+  - L452 ...the landlords' cash fell by it
+  - L453 ...the months at home are the terms'
+  - L454 ...and the months abroad
+  - L455 ...the interest saved is the interest on the cost for the months saved (BuildersShort.interestSaved)
+  - L456 ...and the earnings over that interest brought forward are broughtForward(earnings - cost x i)
+  - L458 ...the two together are the saving the extra was weighed against
+  - L459 ...which the net cost it paid was under
+  - L460 the landlords' contract moved to the foreign crews' part: no home contract of theirs, an abroad one with the points
+  - L462 a site handed abroad is not the city's own: no reorder, rush, stop or cancel of it
+  - L463 ...and no second record on it while this one stands
+  - L487 fixture:
+  - L491 fixture:
+  - L493 fixture: the terms are read
+  - L497 the points handed are the payer's share of the points owed at home: what is owed less FC2's claim on his book
+  - L498 ...not its points on site
+  - L499 ...nor the points owed with the claim in them
+  - L502 the crews' excess is struck at their month with this work in it
+  - L503 the extra is struck on those points: points x base x (the crews' excess less the home premium, never under nothing)
+  - L505 the pace is those points over the threshold's months, the depot and the build-time cap (BuildersShort.sitePace)
+  - L507 the units of material are the contract's, by the part the points are of its own (FC3)
+  - L512 handed over: the record stands and the stack has work abroad
+  - L514 the stack's progress is what it was
+  - L515 ...its buildings under construction
+  - L516 ...and its buildings finished
+  - L517 the record owes those points
+  - L518 ...and handed those
+  - L519 ...FC2's claim stays on his book, as it was
+  - L520 ...the part abroad is under the points the site owes, the home share and the claim left out of it
+- **L524 3. a half-built site moves on its remaining work alone: its payer's share of the points owed less FC2's claim, not its points on site**
+  - L529 fixture: the landlords' sum is for moving
+  - L536 the city's card is open and it hands the site
+- **L560 4. one order's buildings leave a shared stack as settled: the city's contract untouched, each earned at its own part's fraction**
+  - L566 fixture: the stack is shared: the landlords' contract and the city's on it, the city's the later
+  - L572 fixture: the landlords' share of the site by points is a part of it, under one
+  - L575 ...the terms read it: the contract's points over the home contracts'
+  - L576 ...and the points moved are that share of the points owed
+  - L579 fixture: the landlords' sum is for moving
+  - L582 the landlords handed their share
+  - L584 the city's home contract's value, units, allowance and points are unchanged at the handover (to the bit)
+  - L585 ...the stack's progress
+  - L586 ...its buildings finished
+  - L587 ...and under construction
+  - L588 ...and the points it owes
+  - L590 the landlords' abroad contract is theirs whole, with what they paid over added to its value
+  - L591 ...its units
+  - L592 ...and its allowance
+  - L593 ...its points
+  - L594 ...which are the record's owed (the work the part still has)
+  - L595 the stack is not the city's own and its site is no longer the city's to reorder
+  - L633 fixture: months were played with both parts building
+  - L634 each month the city's contract's value fell by the home part's fraction done
+  - L635 ...and its points by the same
+  - L636 ...the landlords' abroad contract's by the abroad part's fraction done
+  - L637 ...each contract's dues are what its value fell by, the two never mixed
+  - L638 ...and the earned dues of both sum to the stack's revenue due
+- **L661 5. the city's site handed abroad finishes sooner, at the card's price: twins on a long queue, in one the card taken**
+  - L667 fixture: the twins are the same city: the queue at home, the sites' month, the points owed and the treasury
+  - L670 fixture: the queue at home is long, past the knee and the threshold
+  - L675 the card is open on the city's own site
+  - L676 ...with something to pay and something saved
+  - L677 ...the card's twin is the same card
+  - L679 the card's months saved are the months at home less the months abroad
+  - L680 ...its interest saved is BuildersShort.interestSaved on the buildings' cost at the city's long real rate a month (BuildAdvice.lifeRate)
+  - L682 ...its extra is the terms' grossed up for the builders' tax
+  - L684 ...its price a point is the terms'
+  - L688 the city hands the site over: handSiteAbroad returns null
+  - L690 ...the twin's site is its own still: no record
+  - L692 the treasury paid exactly the card's extra
+  - L693 ...which is in the builders' order book: unearned revenue up by it
+  - L694 the record paid is the card's extra
+  - L695 ...at the card's pace and price a point
+  - L696 ...its points the card's
+  - L697 ...its months at home and abroad the card's
+  - L698 ...its interest saved the card's
+  - L699 the site is handed and is no longer open on the card
+  - L700 ...handing it again is refused
+  - L724 the site's last building opened
+  - L725 ...in no more months than the card said (the crews' pace over the points)
+  - L726 ...and in fewer months than in the twin: the twin's site still has buildings on it that month
+  - L727 ...fewer months than the card's months at home as well
+  - L728 each month the crews built the least of what the part owed and their pace, and never over the pace
+  - L729 ...and each month the bill on it is its abroad points x the card's price a point (getAbroadBill)
+  - L730 ...in all the part's points were built and billed at that price: the record's points x the card's price a point
+  - L731 ...every point the card said
+  - L732 the record ended with the part built
+  - L750 ...and the abroad contract carries it: its value is the home contract's and the extra
+  - L777 the part ended and was built in full: the record's points, billed at its price a point
+  - L779 each month's bill is its points built here at the price struck at the handover, the builders' own figures agreeing
+  - L780 ...each month's statement carries the month before's bill as the builders' import from the crews (FOREIGN_CREWS), struck a month on
+  - L781 ...the statements carried every bill: their sum is the sum of the bills
+  - L782 ...in the audit's imports line for the builders and its TRADE scope: the line is the statement's, the trade out at least that
+  - L783 ...and in the national accounts' imports and the foreign accounts' trade imports
+  - L784 ...every month closed the money audit
+  - L785 the payer's payment was earned as the part was built: the abroad contract's dues are all of its value, the extra among them
+- **L791 6. the money is booked once: the payment in the builders' book and earned with the part, the crews' bill an import, every month balanced**
+  - L799 fixture: nothing is on the foreign crews' pooled book, so the only crews billed are the site's
+  - L802 the landlords handed the site
+  - L804 the landlords paid the gross extra out of their cash
+  - L813 the city hands its site
+  - L814 ...the treasury paid its extra and it is in the builders' book
+- **L853 7. the saved choice: a record half done, saved and loaded, is the same and plays on month for month as its live twin**
+  - L862 fixture: the record stands, half done: some of the part built, some owed
+  - L875 the loaded city has the record
+  - L878 ...every field of it the same to the bit
+  - L880 ...the abroad contracts, with their points
+  - L882 ...the home contracts, the city's with its points
+  - L883 ...the stack has work abroad and is not the city's own
+  - L884 ...its progress
+  - L885 ...its buildings under construction
+  - L886 ...and the crews' month last settled (the points they built on the sites)
+  - L888 ...and its bill
+  - L909 the next
+  - L910 ...the record is the live twin's every month, to the bit (or ended in both)
+  - L911 ...the crews' points and bill on the sites, to the bit
+  - L912 ...and the treasury's cash
+- **L958 8. a record from a wait at home that never ends: kept at the greatest finite wait, every figure finite, so that the city saves; loaded, t...**
+  - L967 fixture: the landlords' Houses are on site with terms to hand over
+  - L972 the cause: with no output to build with, the site's wait at home is NaN (siteMonths(): its never)
+  - L974 ...the terms read at it have a wait at home that is +Infinity, and a finite wait abroad
+  - L982 fixture: handed an endless wait, the earnings brought forward at a rate of nothing are endless (what the record must not keep)
+  - L984 ...and the interest saved at the real rate is a figure
+  - L992 the site is handed: the record stands and the stack has work abroad
+  - L994 the terms' wait at home is infinite and the record's is Double.MAX_VALUE, the greatest finite wait
+  - L997 every figure the record keeps is finite
+  - L998 ...the endless earnings brought forward it was handed are kept as nothing
+  - L999 ...its points are the terms'
+  - L1000 ...at the pace and the price a point the terms struck
+  - L1001 ...and the months abroad
+  - L1002 ...it paid the gross extra, which is in the builders' book
+  - L1007 the city saves and loads with the record in it (without BuildingManager's guard the record's infinity is DataSave's Gson refusing it, and this line throws)
+  - L1012 the loaded city has the record
+  - L1015 ...every field of it the same to the bit
+  - L1016 ...its wait at home still the greatest finite wait
+  - L1018 ...the abroad contracts and the home contracts the live city's
+  - L1028 the next
+  - L1029 ...and the treasury's cash
+  - L1035 fixture: standing roads' repairs take every point of the builders' month: the sites' output at every post is nothing
+  - L1037 ...read at that output alone the Houses' wait is endless (NaN)
+  - L1039 ...but orderWaitOutput() adds the contractor's month, which is over nothing, and the wait read at it is a finite number of months
+- **L1068 9. a paving handed abroad: its whole work to the foreign crews, nothing of it at home, the gravel roads retired as the paved roads open, ...**
+  - L1074 fixture: the twins are the same city: the queue at home, the sites' month, the points owed on the Paved Road site and the treasury
+  - L1077 fixture: the Paved Road site is a paving site with PAVINGS gravel roads being paved and none left to pave, the paving the whole of the site
+  - L1080 fixture: the queue at home is long, past the knee and the threshold
+  - L1085 the card is open on the paving site, with months saved and an extra to pay
+  - L1087 fixture: the site owes the paving's work: its pavings' points, nothing worked yet
+  - L1089 the city hands the paving over: handSiteAbroad returns null
+  - L1091 ...the twin keeps its paving at home: no record, the card still open
+  - L1093 the record's points are the paving's work: the site's owed points at the handover, the card's points
+  - L1094 ...the card's
+  - L1095 ...and what it owes is all of them: nothing built yet
+  - L1096 the treasury paid the card's extra (to the rounding of a treasury of a billion: a few of its last digits)
+  - L1097 the site is still the paving site, and open on the card no longer
+  - L1098 nothing of the paving stays at home: the city has no home contract on the site and no share of its home work
+  - L1100 ...the home work on the site is nothing: its owed points less the part abroad
+  - L1102 ...the queue at home fell by the paving's work
+  - L1103 ...and nothing is left to hand: no terms for the city on the site
+  - L1121 the gravel roads retired as the paved roads opened: each month as many retired as had opened, and the pavings left were the rest
+  - L1122 ...every one of them retired and the paving is done
+  - L1124 ...the land ledger was the buildings' footprint every month, to the bit
+  - L1125 they all retired in fewer months than in the twin that keeps the paving at home
+  - L1127 ...and sooner than the card's months at home
+  - L1128 the record ended with the paving built
+- **L1150 10. the payment's two refusals, both sides each: a business that must borrow (the bank lends / will not), the city's treasury (holds the ...**
+  - L1162 fixture: the landlords hold under the gross extra in both, so each is short and must borrow
+  - L1163 fixture: in both the extra, net of the tax recovered, is under the saving at the loan's rate for the shortfall, and the crews would finish it sooner: the sum...
+  - L1166 fixture: the one input that differs: one is under a borrowing ban, and the bank lends the shortfall to the other and not to it
+  - L1179 the landlords the bank lends to move: a record of work abroad on the site
+  - L1182 ...they paid the gross extra, as a business that holds the cash does
+  - L1183 ...their debt rose by the shortfall (the loan grossed for its fee: not under it)
+  - L1185 ...their cash after is the cash less the gross extra plus the loan: what the loan handed them
+  - L1186 ...and the extra is in the builders' book: unearned revenue up by it
+  - L1188 the landlords the bank will not lend to stay: no record, no work abroad, the home contract theirs still
+  - L1190 ...their cash unchanged
+  - L1191 ...their debt unchanged: nothing borrowed
+  - L1192 ...the builders' unearned revenue unchanged
+  - L1193 ...and the builders' cash
+  - L1201 fixture: the card is open on the city's site in both, at the same extra
+  - L1204 fixture: the one input that differs: the treasury holds over the card's extra in one and under it in the other
+  - L1210 the treasury that holds the extra hands the site over: handSiteAbroad returns null and the record stands
+  - L1212 ...it paid the card's extra out of the treasury
+  - L1213 ...which is in the builders' book
+  - L1214 the treasury that holds less is refused with the reason: \"the treasury holds ...\"
+  - L1215 ...no record, no work abroad, no abroad contract: the stack is the city's own as it was
+  - L1217 ...the treasury unchanged
+  - L1218 ...the builders' unearned revenue unchanged
+  - L1219 ...the stack's contract value unchanged
+  - L1220 ...and the card is open still, at the same extra
+  - L1383 ...over its life the sites' book earned what its payers paid, to the cent
+  - L1384 ...and the payers' dues the same
+  - L1385 ...each month its payers' contracts held what the stack did
+  - L1386 ...the material it drew is the material it owed
+  - L1388 ...the builders' book (unearned revenue) kept with the sites' every month, to the cent
+  - L1389 ...the accounts' construction each month is the work the builders recognised the month before
+  - L1390 ...GDP is the sum of its sides every month, and the year's the sum of its twelve months
+  - L1397 ...each part's dues are for the units that part drew, and the contracts' units are the site's still to draw, every month
+  - L1399 ...and the contract holds something while points are owed
+  - L1408 fixture: terms to hand the payer's share of the site stand
+  - L1415 fixture: his book claims some of the site, so a part of the payer's share is handed and a part stays
+  - L1416 fixture: the contract's points are the payer's own points of what the site owes
+  - L1422 fixture: the city's card hands the site
+  - L1428 the record stands and owes the points handed
+  - L1433 the payer has a contract at home still, and one abroad
+  - L1435 ...the one at home keeps 1 less the points handed over its own points of its value
+  - L1436 ...of its units
+  - L1437 ...of its allowance
+  - L1438 ...and of its points: the ones his book claims
+  - L1439 ...the one abroad is the rest of its value, and what was paid over
+  - L1440 ...of its units, allowance and points
+  - L1441 ...nothing made or lost by the move: the two hold what the one did and the payment, and the stack's book with them
+  - L1445 ...the share of the tax its payer gets back is the same on both
+  - L1446 ...and the material the record draws is the units its contract moved, to the bit
+  - L1447 ...which the terms quoted
+- **L1452 11. a site his book claims most of: the points handed take their share of the contract, and the home crews earn the rest as they draw its...**
+  - L1456 fixture: one payer's contract, the city's, on a site of about 100,000 points
+  - L1457 fixture: his book claims over
+  - L1469 fixture: the home crews and his book build most of the site, and go on for months when the part abroad is built
+  - L1471 ...and no month's GDP is under nothing (before FC3 the least was -1,123.76)
+  - L1473 ...the builders recognised it all, the material's escalation apart
+- **L1477 12. a second handover on the same site, with an order placed between them, by the city's card**
+  - L1483 a site with work abroad is not cancelled: refused, and nothing marked
+  - L1485 fixture: the part abroad is built and the site is not
+  - L1487 ...and the city's contract holds the points the site owes still
+  - L1489 fixture: the second schools could be ordered
+  - L1491 fixture: the second order went on at home: his book is what it was, and claims less than the site owes
+  - L1495 ...a record of its own
+  - L1496 ...the crews' excess was paid for over the two handovers
+- **L1503 13. schools of the site demolished while the record stands, and the site cancelled when its part abroad is built**
+  - L1510 fixture: schools of the site stand and its part abroad is building
+  - L1514 fixture: a standing school is put down for demolition
+  - L1515 ...the site's contract, material and buildings are what they were
+  - L1522 fixture: the demolition was on site for months of the handover and is done
+  - L1524 fixture: the part abroad is built and the site is not
+  - L1526 the site is the city's own again, and is put down to be cancelled
+  - L1530 the month's end stops it: a shell stands
+  - L1534 ...the city is refunded what its contract held after the month's work, something
+- **L1541 14. the crews abroad last: the home part is built first, and the site is finished by them**
+  - L1553 the home contract is earned whole with its part: what the stack holds is the one abroad
+  - L1554 ...and its points are what the crews abroad owe
+  - L1557 fixture: the home part was built months before the site, which the crews abroad finished
+  - L1560 ...the record ended with it
+- **L1564 15. a payer that fails in the middle of its handover**
+  - L1575 fixture: the landlords' Houses are ordered past the threshold
+  - L1580 fixture: the part abroad is half built
+  - L1592 fixture: the landlords failed while the site was on: a default on their record, or bills written off
+  - L1612 ...its record the same until it ends in both
+- **L1621 16. a save and load in the middle of a handover: the two contracts as they were, played on to the end as the live twin; and a save from b...**
+  - L1631 fixture: the contract abroad is the payer's whole, none at home, the record owing the points handed: the shape the handover saved before FC3
+  - L1635 fixture: the record stands, half built
+  - L1638 the city saves and loads
+  - L1641 ...the contracts at home and abroad as they were, to the bit
+  - L1643 ...the stack's contract value
+  - L1644 ...its material owed
+  - L1647 ...and the record, every field
+- **L1656 17. his premium earned ahead leaves a site the allowance for the material it has still to draw (BuildingsStacks.earnAhead())**
+  - L1662 fixture: the contract holds an allowance for its material and more than it
+  - L1663 what may be earned ahead is what the contracts hold past their allowance
+  - L1664 under the ceiling all of the amount is earned
+  - L1665 ...off the contract
+  - L1666 over it, what is left past the allowance
+  - L1667 ...and the contract holds its allowance
+  - L1668 ...the stack's book with it
+  - L1669 ...its allowance, units and points untouched
+  - L1670 at the ceiling nothing is earned ahead
+  - L1689 fixture: his premium met the contract's ceiling with months of the site to go
+  - L1690 the contract always holds the allowance for the material it has still to draw
+  - L1691 ...and each month earns at least the allowance for what it drew
+- **L1697 18. two payers with unequal material on a shared, claimed site: the record draws what the payer's contract moved, not its points' share o...**
+  - L1712 fixture: the landlords' Houses are ordered, the yard empty, and the city's after with the yard holding most of theirs
+  - L1723 fixture: the two payers draw unlike units a point, so the split by points is another figure than the contract's
+  - L1726 ...the other payer's contract is untouched
 
 ## ForeignCrewsCheck.java - 173 labelled assertions
 
