@@ -321,3 +321,57 @@ has more than one home per structure ★; else freehold.
   bought" (4e, HomeMarketCheck 31). The gain on a sale is a HomeMarket flow, not in net income and not taxed, as
   the game taxes no business's gain on a building (salvage and retirement are not in income either): HO1 adds
   no exemption and no tax. It lands in the equity statement's "And the rest".
+- **Cardinalities, save and load** (Detroit, month 360: 3,834 households, 217 owning, 0.71% of them behind; the
+  brief's H/T/A/M/L). H 141 cells, 132 with homes. T 8 title rows over 2 classes in stock. A asking cohorts: 0 at
+  the month read, about 700 a year into a no-trade period at a 17% contract rate (bounded by kind x cell x class x
+  insured, whatever the counts are). M 528 position rows, 4 kinds. L accounts: 1. Most requests 4,766, regions 94
+  a group, offerings 7 considered (12 real plus 3 unlisted at most). Memory 141 MB of heap; a save 557 ms, a load
+  1,720 ms; the HomeMarket's JSON 250 KB and the positions' 200 KB (124 KB gzipped together, of a slot's 9.4 MB).
+- **Integrated month.** Detroit m348-384, ms a month: on 544, owners not buying 214; HomeMarket.month is 28 of 937
+  samples (3%). The 421 samples between are the map's (Gateways.run and EarthTerrain under CityMap.layRuns, the
+  reconcile of a city that built more), not HO1's. Kingston m204-240: HomeMarket 4.9%.
+- **Price and rate response** (one saved city at month 180, its policy rate then held where it was, a point higher and
+  a point lower; each typed quote after 12 and 24 months against the held run; three cities). A point up moved the
+  quotes by +1.5 to -10.1%: Toronto -2.5 to -10.1% at 12 months and -5.0 to -8.1% at 24, Perth -2.2 to -4.4%, Lagos
+  +1.5 to -5.0%; a point down +0.2 to +14.5%. The lender's value V_L moved -4 to -11% and +5 to +12% in most
+  classes; not where V_L is near nothing (Perth H240, 2.17 a unit, its rents barely over its costs) nor where the
+  24 months' cities had parted (Toronto H240 +8.5%, Lagos H55 +4.4%), the same load but two histories. RES1's old
+  -6.6% a point is inside the quotes' range. No-trade periods: Toronto's classes had been 4 months without a trade
+  at 12 months (T100 under a point up, 25 months) and Lagos's a point up 8 and then 3: the quote moved with the
+  rate and V_L, the last trade's price, volume and value stood, and only the staleness grew.
+
+## The bounds on the search (★)
+
+MAX_LOTS 4 (the cheapest lots a class considers), MAX_CONSIDERED 12 real homes for sale (the cheapest of Real
+Estate's always kept) plus MAX_SHADOWS 3 unlisted classes: the region kernel's work is in the offers it sees, and an
+unlisted class may not crowd a real home out. Persisted: none of it.
+
+## Where HO1 meets other batches
+
+- **OX2** (FamilyModel, arrivals' placement): HO1's owner carry is in the household flows' own move, beside the
+  movers (carryHomes, one estate or outbound cohort a death or a departure); arrivals hold no home and are placed
+  as today.
+- **ASH4** and **ASH4-A** (HouseholdBalance.cushion): an owner's bill is a fixed bill with the fees of settle()
+  (HO1's ownerDue inside feesDue), so Household.bills() and what the cushion reads (disposable, everyday) include
+  it and leave the rent out: three months of an owner's cushion are struck on what it pays now.
+- **BPM1, MKR1, UX2** are merged (0.9.227, 0.9.228, 0.9.229); Bank.monthLines is intact with HO1's home lines.
+
+## Saves
+
+No bump: SAVE_FORMAT and OLDEST stay 67. Every field is new; an older save loads with no owners, no home market and
+zero homesSold/homesBought, which is what it was, and its market starts selling next month.
+
+## Review points
+
+`HomeMarket.startsBuying` (a test hook, true in play); the owners' property tax reaches the city through
+receiveHomeMarketCash, a line the books' audit carries; an owner's arrears are not an eviction (HouseholdBalance,
+the bills' comparison leaves ownerDue out).
+
+## For the manual
+
+Families buy homes. A household renting a home it can afford may buy it, or another of the city's, with a thirty-year
+loan at a five-year rate (the insured premium financed with it where the down payment is under a fifth). The
+landlords sell above what a lender values the home at, and buy back below it. A family that owns pays no rent: it
+pays its share of the building's common costs, its property tax, its heat and its loan. A family that dies or leaves
+sells, and the cash after the loan goes to its heirs or out of the city with it. Where no one will buy, the price
+waits at the lender's value, then moves with what buyers ask and sellers hold.
