@@ -67,9 +67,9 @@ of the pair back alone and the other is wrong; they are no defect.)
 - **Bank.reset()** empties `carryBook`. It was the one derived figure of the bank the reset left; `refreshBank()` hid it
   at a load. Without the line a founding loaded into a game that has played another city opened its bank on that city's
   lending abroad (162.42 in the first month's lines).
-- **SaveFileCheck, HBS1's section** (270 checks, about 50 s here, scratch folders, slot 10): the founding, the 1900-gold
+- **SaveFileCheck, HBS1's section** (318 checks, about 55 s here, scratch folders, slot 10): the founding, the 1900-gold
   founding, a plant ordered and one standing, a house, a road, a zone with its tax, a school, a clinic, two orders, two
-  with one cancelled, a city mid-construction with a further order and with a cancel, and four loads into a game that has
+  with one cancelled, a reform of the currency before the press (today's with a house, 1900's, 1900-gold's), a city mid-construction with a further order and with a cancel, and four loads into a game that has
   played a year of another city (today's city in the game and today's, 1900's and 1900-gold's loaded, and a 1900-gold city in the game and today's loaded; its
   drivers or homes burning fuel). Each saved, loaded and, BEFORE any
   press: every job's wage, the month's fuel, every field of the two games (`WholeState`, by reflection, the named
@@ -101,7 +101,7 @@ is the loaded one's).
 | `jobs[]` off the buildings, `addResearchPosts()` | none (0 posts) |
 | `restoreWorkforce(pendingWorkforce)`, or `recomputeWorkforce()` | **keeps**: put back |
 | `updateJobs(jobs)` | none |
-| `takeWagesFrom(labourMarket)` | **strikes**: the ladder's table (`initialize()`, `layTheLadder(true)`); `setWagesPerType()` at the load. **Mended (P1 2).** ★ The founding's statement, not the rebuild's: the market's figure is an ulp off it in today's, and a minimum wage set before the first press is in the market's table and not yet in the live city's |
+| `takeWagesFrom(labourMarket)` | **strikes**: the ladder's table (`initialize()`, `layTheLadder(true)`); `setWagesPerType()` at the load, in the saved unit (below). **Mended (P1 2).** ★ The founding's statement, not the rebuild's: the market's figure is an ulp off it in today's, and a minimum wage set before the first press is in the market's table and not yet in the live city's |
 | `UpdateTotalWagePerType()`; the services' `updateServiceWages()`, `updateJobFillRate()`, `setPopulation()`, `updateServices()` (twice) | none |
 | the economy's `setPopulation()`, `setHouseholds()`, `setOccupiedHomes()`, `setHouseholdCount()`, `setHousingSeekers()`, `setMarginalHousingCost()` | none |
 | `acceptTypedHousing()` or `noteUnplaced(house())`; `restoreRentWeight()` or `setRentWeight()`, the landlord's | none (no market has cleared, no rent weight) |
@@ -159,12 +159,40 @@ count 14; the builders' 14; the power book 14; `hotMoney.setMonth()` ungated 42;
 homes' sale's put-backs turn none red, a founding having 0 of each.
 
 
+## 2b. Which of it is money, and in what unit (REV-HBS1's second look)
+
+A city reformed before its first press is saved with its unit (100, say) and its money divided; what the load writes must be in
+that unit. `keepTheFoundingState()` writes, by name:
+
+| what | money? | in the saved unit by |
+|---|---|---|
+| the workforce, the households' unplaced and doubled, the landlord's count | no: people, homes | - |
+| the builders' `restoreLoadedWorkFill()` | no: a share | - |
+| the wage table (`setWagesPerType()`) | **yes**: the ladder's, in founding money | `populationManager.redenominate(1 / unit)` after it, as the reform divided the live city's. **Mended**: at unit 100 the loaded table was 100 times the live one |
+| the fuel's month: the bill and the imports (litres no) | yes | the save's own figure, put back as read: 0 in a founding month, in any unit |
+| the homes' sale (`restoreSale()`): bill, cost, imports | yes | the save's own, scaled by the reform (`homeFuel.redenominate()`); none in a founding month |
+| the power book (`restorePendingPower()`) | yes | the save's own, scaled by the reform (`UtilitiesHandler.redenominate()`), put back as read |
+| `freight.forgetRailService()`, `foreign.forgetMonth()` | no: an unset (NaN, null) and a flag | - |
+
+The skipped strikes' replacements write no money: what `buildWorld()` founds is zeros, flags and counts, and what is in founding
+money among them is seeded off the unit by the load itself (`seedConstants(unit)`, `setMoneyUnit()`, the templates' prices), at every
+month, after `denomination.restore()`. The walker over a reformed city says so: one field off by a factor (the wage table, mended) and
+otherwise one rounding step in the seeded constants (a load divides by the unit where the reform multiplied by its scale), 6 names at 100 and
+15 at a factor of 7, main's as at every month; the check gives those six a tolerance of 1e-15 (`WholeState.RESEEDED`) and everything else none. Two
+reforms in a row (10 x 10) leave the wage table one rounding step apart from `1 / unit`'s, as the seeded constants are, and
+`foreignAccounts[18]` (the parity base) a step apart a month on: main's at every month, and nothing else.
+
+**The player cannot reform before the first press**: the button needs a price index of `Denomination.UNLOCK_AT` (10) and the index is 1
+in a founding (the basket is not based yet), 30 of 30 readings in three foundings, two of them 1900's; the check asserts the refusal and reforms by the
+harness's door (`reformCurrencyForTest(100)`). The mend is kept for the class, and the comparison with its mutation is the check's: the line out
+turns 6 red.
+
 ## 3. The checks
 
-- **The fixture on main** (main's `Game` and `Bank` under the branch's `SaveFileCheck`): 163 of its 270 red: 30 of 34 readings of the
-  cash, 30 of the pools, 30 of the saves' leaves and 16 of the people after a press, and before it 12 of 17 wage tables, 15 of 15
-  whole states (212 to 221 fields off), 15 of 17 saves. On the branch as reviewed (7e89aba83): 57 of 270 red, every one before a press but
-  six (fuel carried into the pressed months, 0.0000454 in the households' savings), the two P1s among them. On the branch now 0 of 270.
+- **The fixture on main** (main's `Game` and `Bank` under the branch's `SaveFileCheck`): 197 of its 318 red: 36 of 40 readings of the
+  cash, 36 of the pools, 36 of the saves' leaves and 22 of the people after a press, and before it 13 of 20 wage tables, 18 of 18
+  whole states (212 to 221 fields off), 18 of 20 saves, leaf for leaf and byte for byte. On the branch as reviewed (7e89aba83), before the three reformed cases: 57 of 270 red, every one before a press but
+  six (fuel carried into the pressed months, 0.0000454 in the households' savings), the two P1s among them. On the branch now 0 of 318; on d6af00030, 6 of 318, the three reformed wage tables and the three states.
   The mid-construction cases are green on main too, as they should be: a month had been pressed.
 - **Wider, by scratch tool, on the branch:** eight foundings (default, lean, insane, the Historical path, 1900, gold,
   1900 and gold, an Earth city) each with eight acts before the first press (nothing, a house, a road, an instant
@@ -181,6 +209,8 @@ homes' sale's put-backs turn none red, a founding having 0 of each.
   ZoningCheck, CarryTradeCheck, YoungBankCheck, FitoutCheck, LandNationsCheck.
 - Before the mends, one at a time: SaveFileCheck, ReloadCheck, SaveSlotCheck, ReadPathCheck, FarmlandReserveCheck, BankCheck,
   EarthFoundingCheck, CarryTradeCheck, ZoningCheck, MoneyDatesCheck, YoungBankCheck: green on 0.9.227. CentralBankCheck (drawn in by BankCheck's name) was ended by the laptop's 1,740 s limit at its section 21 with no other FAIL; the dry run runs it.
+- The second look's mend (the unit) is at 00ce0267d: the section 318 of 318 by scratch run; the default playtest's eight traces, main's
+  classes against the branch's, are running as this is written (04:00, 2026-11-30; `target/hbs1/tr/`, a restart at 05:00 cuts nothing but them).
 
 ## 4. Found unsaved or unreset that is not a hand build's (queued)
 

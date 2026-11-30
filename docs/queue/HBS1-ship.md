@@ -9,7 +9,7 @@ struck them all, so such a save came back as a city whose first month was half s
 its wage table (Game, THE FOUNDING MONTH). No saved
 field and no format bump; older saves in that month read right too. Bank.reset() empties the carry book it left. SaveFileCheck proves
 the kinds of build, the orders taken back, the foundings, a city mid-construction and loads into a played game, every field of the two
-games before a press among them: 163 of its 270 new checks red on main. The trace of a
+games before a press among them: 197 of its 318 new checks red on main. The trace of a
 city never saved does not move. Land bought between presses (LPM1) and a new city founded in a used game (NGR1) are queued.
 ## queued
 | LPM1 | The month's land purchases saved: a city that buys a plot and is saved before the press loses the purchase from its month's land lines (3.62 at a founding, no money off) | docs/queue/HBS1-notes.md |
