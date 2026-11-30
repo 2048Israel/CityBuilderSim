@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**272 harness files, 31,844 labelled assertions.** AllChecks runs 272 of them.
+**272 harness files, 31,850 labelled assertions.** AllChecks runs 272 of them.
 
 ## Which harnesses read which class
 
@@ -14080,7 +14080,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L632 the money audit's worst month is within 0.01% of what moved
   - L633 ...and nothing moved a pool after it
 
-## FrameCheck.java - 80 labelled assertions
+## FrameCheck.java - 83 labelled assertions
 
 > The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc,
 > the number keys and the zoom do what UX2 says (ui/Frame).
@@ -14096,98 +14096,101 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. THE CITY OPENS ON ITS MAP. No page over it, the map's canvas on the ground and filling it, the zoom in the
 > ...
 
-- **L185 1. the city opens on its map**
-  - L187 the city opens on the ground: no page over its map (
-  - L189 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
-  - L192 the map's canvas is on the ground and fills it (
-  - L195 the zoom stands in the gutter and the map's key is folded
-  - L196 on the map Esc is the menu's, not the frame's
-- **L198 2. the strip**
-  - L200 the strip is one band of
-  - L206 six figures in the strip, in order:
-  - L211 
-  - L219 then building, the rating, the inbox and Menu, Menu last
-  - L222 the rail is its
-  - L224 nothing stands at the window's right edge (the construction tab until UX2)
-  - L228 the building chip opens the construction panel, and folds it again
-  - L230 the strip's Menu opens the game menu (
-- **L233 3. a rail button opens its page wide, at today's width**
-  - L236 People opens in the wide sheet (
-  - L238 the sheet runs from the rail's edge to the gutter, under the strip:
-  - L241 the map under it is dimmed, the path line on top (
-  - L243 the map stays on the ground under the page
-  - L246 a month keeps the page in the sheet where it was (
-  - L249 the same rail button again puts the page away (
-- **L252 4. the map keeps its place and zoom**
-  - L256 fixture: the zoom moved the view
-  - L259 a page opened and closed leaves the map's view as it was
-  - L262 ...and so does the path line's close
-  - L264 ...and a month
-- **L267 5. the path line**
-  - L270 Finances > The position > Debt service is three crumbs
-  - L272 ...each drawn on the path line, with Back and close
-  - L275 the middle crumb lands on its level
-  - L277 Back steps up a level
-  - L279 ...and at the top closes onto the map (
-  - L308 fixture: a level's page scrolls at this window (
-  - L314 from
-- **L319 6. esc**
-  - L321 fixture: Government is open wide
-  - L323 Esc on a wide page with no narrow form folds it onto the map (
-  - L325 fixture: Expand lays the land office's map head on the ground, no page over it
-  - L327 Esc takes the map head back to the office, whose hero has the canvas (
-  - L330 ...and the next page puts the canvas back on the ground
-  - L333 on the map Esc opens the game menu (
-- **L336 7. the keys**
-  - L348 1 to 9 and 0 press the first ten rail buttons:
-  - L352 the same number again closes its page (
-  - L358 Space runs and pauses the clock
-- **L360 8. the panel, on a fixture page with a narrow form**
-  - L365 Services, given a narrow form, opens in the panel (
-  - L366 the panel is
-  - L369 the map beside it is not dimmed, and the path line offers Wide
-  - L372 Wide lays it wide, with Back to the panel (
-  - L375 Esc folds it back to the panel
-  - L377 fixture: a level down, Health > Books
-  - L379 Esc in the panel steps up a level
-  - L381 ...and at the top closes onto the map (
-- **L384 9. the zoom and the map's key**
-  - L386 the zoom stands at the gutter's foot, inside the window (
-  - L394 zoom in moves the view, zoom out brings it back
-  - L398 the key's door opens the map's key, and folds it
-  - L402 the zoom goes on the game menu and comes back on the map
-  - L406 ...and goes in cinematic mode, and comes back after
-  - L422 fixture: the window is the laptop's (
-  - L423 the strip's parts fit the window: their least widths come to
-  - L433 every figure keeps its label and its figure (
-  - L438 a month leaves Menu where it was (
-- **L442 11. an unchanged redraw holds the frame still**
-  - L455 
-- **L460 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
-  - L463 fixture: the map on the ground with nothing to draw stops its pump
-  - L467 a month on the map draws the map again, its pump stopped before (
-  - L471 fixture: W held on the map pans it
-  - L479 fixture: 1 with W held opens its page wide over the map (
-  - L480 ...and W let go under it leaves the map still: no key held, the view where it was
-  - L489 fixture: People left
-  - L494 People's crumb and Household money in one turn leave Household money where it opens (
-  - L505 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
-- **L508 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
-  - L518 fixture: People left
-  - L520 a month that grows the page keeps its place to the pixel (
-  - L522 ...and a month that shrinks it keeps its place too (
-  - L528 fixture: a month makes the page's window
-  - L530 a month that makes the page's window shorter keeps its place to the pixel (
-  - L532 ...and a month that gives it back keeps it too (
-  - L538 fixture: a month makes the page's window
-  - L540 a month whose layout lands a frame late keeps the place to the pixel (
-  - L542 ...and so does the month that gives the window back as late (
-  - L549 fixture: the page's thumb is pressed (
-  - L551 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
-  - L560 a scroll the player makes between months is theirs:
-  - L566 a page at its foot stays at its foot as a month grows it (
-  - L573 ...and when the month grows it a frame after its draw (
-  - L580 ...and a page at its top stays at its top (
+- **L196 1. the city opens on its map**
+  - L198 the city opens on the ground: no page over its map (
+  - L200 the ground is the stage: from the rail's edge and the strip's foot to the window's corner (
+  - L203 the map's canvas is on the ground and fills it (
+  - L206 the zoom stands in the gutter and the map's key is folded
+  - L207 on the map Esc is the menu's, not the frame's
+- **L209 2. the strip**
+  - L211 the strip is one band of
+  - L217 six figures in the strip, in order:
+  - L222 
+  - L230 then building, the rating, the inbox and Menu, Menu last
+  - L233 the rail is its
+  - L235 nothing stands at the window's right edge (the construction tab until UX2)
+  - L239 the building chip opens the construction panel, and folds it again
+  - L241 the strip's Menu opens the game menu (
+- **L244 3. a rail button opens its page wide, at today's width**
+  - L247 People opens in the wide sheet (
+  - L249 the sheet runs from the rail's edge to the gutter, under the strip:
+  - L252 the map under it is dimmed, the path line on top (
+  - L254 the map stays on the ground under the page
+  - L257 a month keeps the page in the sheet where it was (
+  - L260 the same rail button again puts the page away (
+- **L263 4. the map keeps its place and zoom**
+  - L267 fixture: the zoom moved the view
+  - L270 a page opened and closed leaves the map's view as it was
+  - L273 ...and so does the path line's close
+  - L275 ...and a month
+- **L278 5. the path line**
+  - L281 Finances > The position > Debt service is three crumbs
+  - L283 ...each drawn on the path line, with Back and close
+  - L286 the middle crumb lands on its level
+  - L288 Back steps up a level
+  - L290 ...and at the top closes onto the map (
+  - L319 fixture: a level's page scrolls at this window (
+  - L325 from
+- **L330 6. esc**
+  - L332 fixture: Government is open wide
+  - L334 Esc on a wide page with no narrow form folds it onto the map (
+  - L336 fixture: Expand lays the land office's map head on the ground, no page over it
+  - L338 Esc takes the map head back to the office, whose hero has the canvas (
+  - L341 ...and the next page puts the canvas back on the ground
+  - L344 on the map Esc opens the game menu (
+- **L347 7. the keys**
+  - L359 1 to 9 and 0 press the first ten rail buttons:
+  - L363 the same number again closes its page (
+  - L369 Space runs and pauses the clock
+- **L371 8. the panel, on a fixture page with a narrow form**
+  - L376 Services, given a narrow form, opens in the panel (
+  - L377 the panel is
+  - L380 the map beside it is not dimmed, and the path line offers Wide
+  - L383 Wide lays it wide, with Back to the panel (
+  - L386 Esc folds it back to the panel
+  - L388 fixture: a level down, Health > Books
+  - L390 Esc in the panel steps up a level
+  - L392 ...and at the top closes onto the map (
+- **L395 9. the zoom and the map's key**
+  - L397 the zoom stands at the gutter's foot, inside the window (
+  - L405 zoom in moves the view, zoom out brings it back
+  - L409 the key's door opens the map's key, and folds it
+  - L413 the zoom goes on the game menu and comes back on the map
+  - L417 ...and goes in cinematic mode, and comes back after
+  - L433 fixture: the window is the laptop's (
+  - L434 the strip's parts fit the window: their least widths come to
+  - L444 every figure keeps its label and its figure (
+  - L449 a month leaves Menu where it was (
+- **L453 11. an unchanged redraw holds the frame still**
+  - L466 
+- **L471 12. the frame keeps up: a month on the map, the keys handed away, a scroll kept to its page, another city**
+  - L474 fixture: the map on the ground with nothing to draw stops its pump
+  - L478 a month on the map draws the map again, its pump stopped before (
+  - L482 fixture: W held on the map pans it
+  - L490 fixture: 1 with W held opens its page wide over the map (
+  - L491 ...and W let go under it leaves the map still: no key held, the view where it was
+  - L500 fixture: People left
+  - L505 People's crumb and Household money in one turn leave Household money where it opens (
+  - L516 another city forgets the last one's scrolls: People's crumb after it opens People at its top (
+- **L519 13. a month keeps the page's place in pixels: its content taller, then shorter, its window shorter, at its foot and its top, and a frame ...**
+  - L529 fixture: People left
+  - L531 a month that grows the page keeps its place to the pixel (
+  - L533 ...and a month that shrinks it keeps its place too (
+  - L539 fixture: a month makes the page's window
+  - L541 a month that makes the page's window shorter keeps its place to the pixel (
+  - L543 ...and a month that gives it back keeps it too (
+  - L549 fixture: a month makes the page's window
+  - L551 a month whose layout lands a frame late keeps the place to the pixel (
+  - L553 ...and so does the month that gives the window back as late (
+  - L560 fixture: the page's thumb is pressed (
+  - L562 a thumb pressed and not yet dragged is not moved under the hand as the layout lands late (
+  - L580 fixture: at
+  - L582 a toast that comes keeps the page's place to the pixel (the furthest of them
+  - L583 ...and a toast that leaves keeps it too (the furthest of them
+  - L589 a scroll the player makes between months is theirs:
+  - L595 a page at its foot stays at its foot as a month grows it (
+  - L602 ...and when the month grows it a frame after its draw (
+  - L609 ...and a page at its top stays at its top (
 
 ## FreightViewCheck.java - 88 labelled assertions
 
@@ -36847,7 +36850,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L781 ...and on Monocle's software pipeline, the box's, the page is laid out and the harness passes (
   - L783 AllChecks' display line names the display harnesses a run started, and no other
 
-## ToastCheck.java - 37 labelled assertions
+## ToastCheck.java - 40 labelled assertions
 
 > A toast stays out of the page's way (TS1): while a toast shows, the page's foot takes a bottom padding as
 > tall as the toasts, the scroll's pixel offset is kept as the toast comes and goes, and the last control of a
@@ -36863,52 +36866,55 @@ _(this harness does not label its checks through a helper - it prints its findin
 > own, as the window builds them (a scroller over a stack, the page's minimum height bound to the viewport's,
 > ...
 
-- **L217 ToastCheck: a toast stays out of the page's way (TS1)**
-- **L224 1. the fixture causes the condition: without room, the last control is under the toast**
-  - L228 the page is taller than the window (it scrolls)
-  - L231 a toast up, the page at its end, the last control is under the toast's bounds
-  - L236 ...and with three toasts up
-- **L239 2. with room made, the last control of a page at its end is clear**
-  - L243 no toast: the page's padding is its own and no room is made
-  - L247 one toast: the padding is the stack's height and the corner's margin
-  - L249 one toast: the page's padding is its own and the room
-  - L250 one toast: the last control is clear of the toast
-  - L252 one toast: ...and inside the viewport
-  - L256 three toasts: the last control is clear of them
-  - L258 three toasts: the room grew with the stack
-  - L266 a wrapped toast (
-  - L267 three toasts with the first wrapped: the last control is clear of them
-- **L271 3. the scroll's pixel offset is kept as a toast comes and goes**
-  - L278 a toast comes
-  - L280 ...and the window is told the fraction the page is at, to the pixel
-  - L284 ...a second and a third come
-  - L286 ...the third goes
-  - L288 ...the first goes
-  - L290 ...and the last goes, the page where it was
-  - L300 at the end of a page with a toast, the toast going leaves the page no further than its end
-- **L304 4. the room is given back when the last toast goes**
-  - L312 two of three gone: the room is that of the one left
-  - L314 the last gone: no room
-  - L315 ...the page's padding is its own again
-  - L316 ...and the page is as tall as it was
-- **L319 5. a stack that is not on show takes no room**
-  - L324 shown, with a toast: there is room
-  - L327 hidden (a game menu): the room is given back
-  - L330 shown again: the room is made again
-  - L333 taken out of the window (cinematic mode): the room is given back
-  - L336 put back: the room is made again
-- **L339 6. a page that fits is not moved**
-  - L343 the page is shorter than the window without a toast
-  - L347 a toast up: the page is at the top and has not moved
-  - L348 ...and has not grown past the viewport
-  - L349 ...and the last control is clear of the toast
-- **L352 7. a toast that arrives with the page's rebuild is fitted to the rebuilt page**
-  - L365 the rebuild with a toast: the page is where it was
-  - L366 ...with the room made against the rebuilt page
-  - L368 ...and its end is clear of the toast
-- **L371 8. the window builds it**
-  - L378 UserInterface makes a ToastRoom of its scroller, its page and its stack of toasts
-  - L380 ...and keeps what it is told in pageScrollAt, the field the rebuild restores the player's place from
+- **L220 ToastCheck: a toast stays out of the page's way (TS1)**
+- **L227 1. the fixture causes the condition: without room, the last control is under the toast**
+  - L231 the page is taller than the window (it scrolls)
+  - L234 a toast up, the page at its end, the last control is under the toast's bounds
+  - L239 ...and with three toasts up
+- **L242 2. with room made, the last control of a page at its end is clear**
+  - L246 no toast: the page's padding is its own and no room is made
+  - L250 one toast: the padding is the stack's height and the corner's margin
+  - L252 one toast: the page's padding is its own and the room
+  - L253 one toast: the last control is clear of the toast
+  - L255 one toast: ...and inside the viewport
+  - L259 three toasts: the last control is clear of them
+  - L261 three toasts: the room grew with the stack
+  - L269 a wrapped toast (
+  - L270 three toasts with the first wrapped: the last control is clear of them
+- **L274 3. the scroll's pixel offset is kept as a toast comes and goes**
+  - L281 a toast comes
+  - L283 ...and the window is told the fraction the page is at, to the pixel
+  - L287 ...a second and a third come
+  - L289 ...the third goes
+  - L291 ...the first goes
+  - L293 ...and the last goes, the page where it was
+  - L303 at the end of a page with a toast, the toast going leaves the page no further than its end
+  - L313 a page at its foot follows its foot as a toast comes, the last control clear of it
+  - L315 ...and the window is told so
+  - L317 ...and it is at its foot, where it was, with the toast gone
+- **L320 4. the room is given back when the last toast goes**
+  - L328 two of three gone: the room is that of the one left
+  - L330 the last gone: no room
+  - L331 ...the page's padding is its own again
+  - L332 ...and the page is as tall as it was
+- **L335 5. a stack that is not on show takes no room**
+  - L340 shown, with a toast: there is room
+  - L343 hidden (a game menu): the room is given back
+  - L346 shown again: the room is made again
+  - L349 taken out of the window (cinematic mode): the room is given back
+  - L352 put back: the room is made again
+- **L355 6. a page that fits is not moved**
+  - L359 the page is shorter than the window without a toast
+  - L363 a toast up: the page is at the top and has not moved
+  - L364 ...and has not grown past the viewport
+  - L365 ...and the last control is clear of the toast
+- **L368 7. a toast that arrives with the page's rebuild is fitted to the rebuilt page**
+  - L383 the rebuild with a toast: the page is where it was
+  - L384 ...with the room made against the rebuilt page
+  - L386 ...and its end is clear of the toast
+- **L389 8. the window builds it**
+  - L396 UserInterface makes a ToastRoom of its scroller, its page and its stack of toasts
+  - L398 ...and keeps what it is told in pageScrollAt, the field the rebuild restores the player's place from, and says when a rebuild is in flight
 
 ## TownGridCheck.java - 51 labelled assertions
 

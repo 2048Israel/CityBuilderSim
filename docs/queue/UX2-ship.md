@@ -10,7 +10,8 @@ ui/Frame holds the 560 px panel beside the rail and the wide sheet over the dimm
 path line (Back, the crumbs, Wide, close): Back and Esc step up a level, a crumb's page keeps its scroll, and the same
 rail button again closes it. No page has its narrow form yet (UX9-UX13), so every page opens wide, unchanged. The keys
 1-9 and 0 press the first ten rail buttons, Esc folds the sheet, then the panel, and Space pauses. A month keeps every
-scroller on a page at its pixel, on every page (UX1's F3, Kept.Places). FrameCheck proves the frame in the real window;
+scroller on a page at its pixel, on every page, and a toast coming or going keeps the page's (UX1's F3, Kept.Places).
+FrameCheck proves the frame in the real window;
 the model is untouched (the trace's eight md5s are main's).
 ## known-reds
 UiSteadyCheck | -build-industry | UX2 | 2026-11-29 | F3 mended by UX2: a kept draw holds every scroller on the page in pixels (Kept.Places, FrameCheck 13), and section 4 is green on all 123 pages, under Monocle as on the box (UX2-notes 9 and 10)

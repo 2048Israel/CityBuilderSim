@@ -319,16 +319,37 @@ column's height asked at two widths, under the box's fonts. That was inferred an
 was the line that the page does not grow that month in the PC's own window: not measured. The figures, the late
 landing and the mend are as they were.
 
-What is left: a toast that leaves after the hold has let go is followed by the skin's own step alone (0.8 px measured),
-which is TS1's design (ToastCheck 3). If one leaves inside a page's month in UiSteadyCheck, its row could go red; not
-seen, 0 of 123 in every run since the mend.
+**The toast's own leaving, closed too** (the orchestrator's word, 19:53). What the settled hold left: a toast leaves
+8.7 s after it came, long after its month's hold, and the skin's own step alone followed the foot back, up to 0.8 px
+off. It is F3 again, on a wall clock, so UiSteadyCheck's row could have flaked in another batch's gate. It was small,
+so it is closed here and not queued, by arming the same hold where the padding changes. No wait and no tolerance was
+added to UiSteadyCheck.
+- `Kept.Places.across(page, change)` makes a change to the page's own box under the hold. A hold still waiting (a month's)
+  keeps the place it took, which is the true one, and waits for this layout too; otherwise the page's place is taken then
+  and there. `ToastRoom.fit()` sets the padding through it, coming and going.
+- The holds waiting are now a weak set (`PENDING`), not one: a toast's hold can stand beside a month's whose place on the
+  page the player has taken. A kept draw, or a page drawn new, lets all of them go, as before.
+- The rules are the hold's: a page at its top stays there, one at its foot follows its foot (before, it kept its pixel as a
+  toast came; a month's hold already moved it to its foot, so the two now agree), and a place the player takes hold of,
+  or holds as the toast goes, is theirs.
+- A page being drawn new (`settlingScroll`) is left to the rebuild, which puts the place back from `pageScrollAt`.
+- FrameCheck 13 raises a real toast with no month and no redraw and runs its timer to its end (`life.jumpTo`), so nothing
+  waits for the clock, at eight places 2.125 px apart, since the skin's step depends on how a place falls on the pixel
+  grid. The furthest of the eight:
+
+| case | without the arming, own window | without, Monocle | armed, both |
+|---|---|---|---|
+| a toast comes | 248.500 to 249.077 px FAIL | 248.500 to 249.257 px FAIL | 240.000, 240.000 px |
+| a toast leaves | 254.998 to 255.522 px FAIL | 250.525 to 251.305 px FAIL | 240.000, 240.000 px |
+
+The tolerance was tightened after those runs from 0.5 to 0.1 px, since the hold is exact. ToastCheck 3 gains the foot.
 
 **The mend**, still in `Kept.Places`, still once for every scroller Kept keeps:
 - The hold lasts until `QUIET_PULSES` (2) frames in a row move no held scroller's content or window, or until every
   place is the player's.
 - It never lasts past `MAX_PULSES` (60) frames.
 - The next kept draw, or a page drawn new, lets it go at once, as before.
-- `pending` is held weakly, so a window dropped while its hold waits for a frame is never kept by it.
+- A waiting hold is held weakly, so a window dropped while its hold waits for a frame is never kept by it.
 
 What the hold leaves alone is unchanged (section 9).
 
@@ -348,3 +369,36 @@ The checks after the mend, on the PC:
 - **FrameCheck**: all OK in its own window and under Monocle.
 - **KeptCheck**, run directly as the suite starts it: all OK in 1,774 s, section 106's nine lines with it.
 - **ChartFitCheck**, **MoneyWordsCheck**, **NewUnitCheck**, **ReplayCheck**, **StepsCheck** and **ToastCheck** under Monocle: green. UiSteadyCheck in its own window: "lose their place 0, of 123", F2 the one red.
+
+## 11. The thumb taken hold of while the hold waits (REV-UX2 on 779bc1f6a, 2026-11-29)
+
+P1. With the hold lasting some frames, a press on the page's thumb after the first frame and before the late layout
+left it in force: a thumb's press only notes where the drag starts (ScrollBarSkin), so the value had not moved and
+`theirs` was still false, and the putting-back moved the value under the held thumb. `dragged()` was read only as the
+hold began.
+
+**The mend**, in `Kept.Places`:
+- While the hold waits, each held scroller hears MOUSE_PRESSED (an event filter, off when the hold lets go). A press on
+  its own vertical bar, or anywhere in it where it pans, makes the place the player's at the press (`grips()`). The
+  event says so for any button. Node's pressed flag is set for the first button alone, and the thumb starts a drag with
+  any.
+- Every putting-back looks for a held bar first (`dragged()`), not only the start. A toast's hold (section 10) starts
+  and puts back through the same two, so the rule is its rule.
+
+**FrameCheck 13**: the toasts cleared, the bench draws the page again in place (no month, so no toast comes), presses the
+thumb in the post-layout pulse of the first frame after the draw, through the scene's own mouse entry, then makes the
+window 30 px shorter; the pointer never moves. The scroller's value after, 240 px down:
+
+| the press | 779bc1f6a | mended | without the filter | without the second look |
+|---|---|---|---|---|
+| with the first button | 0.2495 to 0.2418 FAIL | 0.2495 | 0.2495 | 0.2495 |
+| with the second button | 0.2492 to 0.2415 FAIL | 0.2492 | 0.2492 to 0.2415 FAIL | 0.2492 |
+| its press unheard (the pressed flag alone) | 0.2492 to 0.2415 FAIL | 0.2492 | 0.2492 | 0.2492 to 0.2415 FAIL |
+
+So each half is needed on its own. Under Monocle (the box's flags) the mended values stand at 0.2563, 0.2561 and 0.2561.
+
+The checks with both mends in, on the PC:
+- **FrameCheck** and **ToastCheck**: all OK in their own window and under Monocle.
+- **UiSteadyCheck** under Monocle: "lose their place 0, of 123", F2 (054) the one red. In its own window the same.
+- **ReplayCheck** under Monocle: green.
+- **KeptCheck**, run directly as the suite starts it: all OK in 1,873 s, section 106's nine lines with it.

@@ -1018,7 +1018,7 @@ adds its line here, not in `CLAUDE.md`.
                                    MapView.islandChips(); public so tools/ChipRender draws the same plate
                                    over a hatch for review), and ToastRoom.java (TS1: the page's foot
                                    takes a bottom padding as tall as the toasts while one shows and gives
-                                   it back, the scroller keeping its pixel offset; ToastCheck lays the
+                                   it back, the place held in pixels (Kept.Places); ToastCheck lays the
                                    same nodes out on a scene of its own). The model never imports it.
         *Check.java                144 harnesses, each a main() with static helpers
         HouseholdFlowCheck.java    HS1's money follows people: each flow's stocks to the cent, the estates, the leavers, a real run
