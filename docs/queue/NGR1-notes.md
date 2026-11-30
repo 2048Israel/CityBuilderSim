@@ -127,7 +127,8 @@ Both data files named; on the laptop, one JVM at a time (the gate box was taken 
 - **Green:** NewGameCheck, SaveFileCheck (312 s), LandCheck, ReloadCheck, ReadPathCheck, SaveSlotCheck, AlertsCheck, CausesOfDeathCheck,
   OwnerCheck, HistoricalRecipeCheck, FittingCheck, BondCheck, ScaleCheck, ShortSellingCheck, FrameCheck, DeterminismCheck, ReplayCheck,
   InboxCheck, RankingsCheck, EarthFoundingCheck, FoundingYardCheck, GoldStandardCheck, VaultMoneysCheck, CurrencyRegimeCheck, KeptCheck,
-  LongPlaytest (the trace's run). `--fast` on the merge of 2006d58fe: compile, maps, 0 firm stale.
+  LongPlaytest (the trace's run). `--fast` on the merge of 2006d58fe: compile, maps, 0 firm stale. On the merge of 0.9.236 (424c231fc): `--fast`,
+  NewGameCheck, SaveFileCheck, SaveSlotCheck, IssueCapCheck, BankRulesCheck, exit 0.
 - **Main's known reds only (exit 3):** DenominationCheck's 16 (DK1), line for line those of main's 0.9.232 classes; HoldersCheck's 4 (HT1-H),
   gate.txt's lines. SaveSlotCheck started by hand under the builders' load read the autosave's 25 ms at 177 ms (hard timing); through batch-check it
   is green. BuildMenuCheck says 4 labs describe themselves as nothing and exits 0: BMD1's.
