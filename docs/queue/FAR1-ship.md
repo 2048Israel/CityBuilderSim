@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — FAR1, a month's write-downs one line of the fund's Activity, the kept-page harness's heap, and KT4 — 2026-11-30, ready, see docs/queue/FAR1-notes.md
 The city fund's Activity drew a row for every lot each month its sector's bonds were written down: 3,974 nodes on the
