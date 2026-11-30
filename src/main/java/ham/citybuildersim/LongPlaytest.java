@@ -4371,8 +4371,8 @@ public class LongPlaytest {
      *   - ONCE IT CAN PAY FOR IT: out of the cash when the cash covers it, as
      *     the land office's Buy does; short, with the land office's funding
      *     page's bond - BUILD_BOND_YEARS, sized to Game.landCashGap() - when
-     *     the player's own test for borrowing passes (canService(): the
-     *     interest on all it owes with the bond in it within
+     *     the player's own test for borrowing passes (canService(): a year
+     *     of principal and interest on all it owes with the bond in it within
      *     DEBT_SERVICE_LIMIT of the tax take, the test every building it
      *     borrows for passes). Neither, it asks again at the next look: it
      *     waits only until the city can carry the cheapest field standing,
@@ -6299,8 +6299,23 @@ public class LongPlaytest {
      *
      * A debt-service ratio is what a real municipal borrower actually tests, and
      * it self-scales: as the quoted rate rises, the amount that passes falls.
-     * A quarter of revenue going to interest is at the aggressive end of what
-     * real cities carry, which suits an advisor that is supposed to push.
+     *
+     * AND THE PRINCIPAL WITH IT (ARL1, 2026-11-30)
+     *
+     * Until ARL1 the service was the interest alone, on the whole debt at the
+     * rate quoted for the next bond: no principal, and not what the book pays.
+     * A city that had borrowed dear and was now quoted cheap tested at the
+     * cheap rate, and one could owe what it could never repay: FB11's
+     * Rotterdam (today's founding) paid 32-37% of its tax in interest at
+     * m800-1200 under it (docs/queue/FB11-notes.md 8). The test is Ontario's
+     * Annual Repayment Limit now (O. Reg. 403/02): the average annual
+     * principal and interest on all the city owes, the bond asked for in it,
+     * within a quarter of its own-source revenue, which leaves out other
+     * governments' grants. yearOfService() is the book's half; the tax
+     * take (the taxes, the fees, the premiums and the contributions,
+     * EconomyManager.getTaxIncome()) is the revenue, as it was: the land it
+     * sells, its fund's transfer and its central bank's remittance are not in
+     * it. The test player's rule, not the game's: the player borrows as before.
      */
     static final double DEBT_SERVICE_LIMIT = .25;
 
@@ -6340,23 +6355,67 @@ public class LongPlaytest {
                 && abroad.marketRate() < ABROAD_SHARE * g.getDebtManager().quoteRate(needed);
     }
 
+    /** The test's year, in months (ARL1). */
+    static final int SERVICE_YEAR = 12;
+
+    /** The player's test counts principal and the book's own coupons by default (ARL1); -Dplaytest.servicing=interest keeps the rule before it (interestRuleLends()), for the paired traces. */
+    static final boolean SERVICE_PRINCIPAL = !"interest".equalsIgnoreCase(System.getProperty("playtest.servicing", "principal").trim());
+
+    /**
+     * What a year of the city's paper asks (ARL1), in local money: every piece's own coupon, a year of it as next month pays it
+     * (Debt.getMonthlyCoupon()), and its principal level over the term it was sold for, which is an average year of it. A bullet
+     * is counted as the sinking fund a municipality pays into for one, not as nothing until the year it is due; a serial bond
+     * as its slice, which is what it repays each year; a note, whose discount is in its face, as the face it repays inside the
+     * year; a linked bond as its indexed principal. Dollar paper is in local money at today's rate. Reads, and books nothing.
+     */
+    static double yearOfService(Game g) {
+        double year = 0;
+        for (Debt d : g.getDebtManager().getDebt()) {
+            year += d.getMonthlyCoupon() * SERVICE_YEAR
+                    + Math.max(d.getFaceValue(), d.getOustandingPrincipal()) * SERVICE_YEAR / Math.max(SERVICE_YEAR, d.getDuration());
+        }
+        return year;
+    }
+
+    /** ...and what `extra` of new borrowing adds to it: the funding page's BUILD_BOND_YEARS bond at the rate quoted for that term with the loan in it, and its principal level over the term. */
+    static double yearOfServiceOn(Game g, double extra) {
+        return extra * (g.getDebtManager().quoteRate(extra, Game.BUILD_BOND_YEARS * SERVICE_YEAR) + 1.0 / Game.BUILD_BOND_YEARS);
+    }
+
+    /** The rule before ARL1: the interest alone, on the whole debt with the loan in it, at the rate quoted for the loan, within DEBT_SERVICE_LIMIT of the month's revenue. */
+    static boolean interestRuleLends(Game g, double extra, double monthlyRevenue) {
+        DebtManager market = g.getDebtManager();
+        // Quoted WITH the new loan in it, which is the whole point of the repricing: ask what this specific borrowing would cost,
+        // not what the balance sheet happens to look like before the money arrives.
+        return (market.getAllPrincipal() + extra) * market.quoteRate(extra) / SERVICE_YEAR <= monthlyRevenue * DEBT_SERVICE_LIMIT;
+    }
+
+    /** ARL1: what the player's test was asked, what it refused, those of them the interest rule would have lent, and the first of these in words; printed at the end. */
+    static int servicingAsked, servicingRefused, servicingRefusedInterestLent;
+    static String servicingFirstRefused = "none";
+
     static boolean canService(Game g, double extra) {
 
         double monthlyRevenue = Math.max(g.getEconomyManager().getTaxIncome(), 0);
+        servicingAsked++;
         if (monthlyRevenue <= 0) {
+            servicingRefused++;
             return false;   // nothing to service it with
         }
 
-        DebtManager market = g.getDebtManager();
-
-        // Quoted WITH the new loan in it, which is the whole point of the
-        // repricing: ask what this specific borrowing would cost, not what the
-        // balance sheet happens to look like before the money arrives.
-        double rate = market.quoteRate(extra);
-        double projected = market.getAllPrincipal() + extra;
-        double monthlyInterest = projected * rate / 12.0;
-
-        return monthlyInterest <= monthlyRevenue * DEBT_SERVICE_LIMIT;
+        boolean interestLends = interestRuleLends(g, extra, monthlyRevenue);
+        double book = yearOfService(g), added = yearOfServiceOn(g, extra), revenue = monthlyRevenue * SERVICE_YEAR;
+        boolean lends = SERVICE_PRINCIPAL ? book + added <= revenue * DEBT_SERVICE_LIMIT : interestLends;
+        if (!lends) {
+            servicingRefused++;
+            if (interestLends && servicingRefusedInterestLent++ == 0) {
+                servicingFirstRefused = String.format("m%d, a bond for %,.0f: the book's year %,.0f (%.1f%% of the revenue's %,.0f)"
+                        + " and the bond's %,.0f, %.1f%% together; debt %,.0f, %,d people", g.getMonth(), extra, book,
+                        book / revenue * 100, revenue, added, (book + added) / revenue * 100,
+                        g.getDebtManager().getAllPrincipal(), g.getPopulationManager().getPopulation());
+            }
+        }
+        return lends;
     }
 
 
@@ -8722,6 +8781,9 @@ public class LongPlaytest {
         out.printf("  ...and funded while a sector waited on ground (FB11): %,d of them and %,d room move(s) on the funding"
                 + " page's bond, %,.0f raised for the ground kept ahead; %,d bond(s) that bought no ground, %,.0f raised by them%n",
                 groundAheadFunded, roomMovesFunded, groundAheadBorrowed, groundBondsUnspent, groundBondsUnspentRaised);
+        out.printf("  ...the test for borrowing (ARL1, %s): asked %,d time(s), refused %,d, %,d of them a bond the interest alone would"
+                + " have lent; the first: %s%n", SERVICE_PRINCIPAL ? "principal and interest" : "interest alone",
+                servicingAsked, servicingRefused, servicingRefusedInterestLent, servicingFirstRefused);
         out.printf("  ...and across the skips (LP-G1): %,d ground look(s) inside a skip; the most months a skip let the"
                 + " ground go unlooked at, %d (the horizon %.0f)%n", groundLooksInSkips, longestGroundGap, BuildAdvice.HORIZON);
         out.printf("  ...the build's bonds (CC1-S): %,d at home, %,d abroad, the dearest abroad %.2f%%%n",

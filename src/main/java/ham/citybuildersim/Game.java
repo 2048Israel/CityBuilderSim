@@ -690,8 +690,8 @@ public class Game {
          * measure) / FULL_STRESS_MULTIPLE per measure, so a $66M water plant
          * on a city with about $12M of yearly revenue adds roughly 0.2 points
          * (0.3 at the $110M a new city is actually invoiced for it - Founding,
-         * WHAT IT BUYS), and the playtest's advisor keeps its interest under
-         * DEBT_SERVICE_LIMIT (25%) of the month's tax income (canService()).
+         * WHAT IT BUYS), and the playtest's advisor keeps its principal and interest under
+         * DEBT_SERVICE_LIMIT (25%) of its tax income (canService(); ARL1).
          *
          * THE ENDOWMENT ITSELF IS STILL A GAME NUMBER. No real town is handed
          * cash; the figure has a job, the one above, and D$100M is Jerus's
