@@ -629,12 +629,12 @@ public class PegAnchorCheck {
         g.repeg(per * 1.03);
         lines = currencyLines(g);
         String lastLine = lines.isEmpty() ? "" : lines.get(lines.size() - 1);
-        assertTrue("a devaluation in the euro's money is logged in it: \"" + lastLine + "\"", lastLine.startsWith("Devalued the peg to ") && lastLine.endsWith(" D$ per €"));
+        assertTrue("a devaluation in the euro's money is logged in it: \"" + lastLine + "\"", lastLine.startsWith("Devalued the peg to ") && lastLine.endsWith(" $ per €"));
         g.setPegAnchor("GBP");
         lines = currencyLines(g);
         lastLine = lines.isEmpty() ? "" : lines.get(lines.size() - 1);
         assertTrue("moving the anchor under a peg re-pegs at the day's cross and says so: \"" + lastLine + "\"",
-                lastLine.startsWith("Re-pegged the D$ to the pound at ") && lastLine.endsWith(" D$ per £") && fx.getPegAnchor() == 3);
+                lastLine.startsWith("Re-pegged the $ to the pound at ") && lastLine.endsWith(" $ per £") && fx.getPegAnchor() == 3);
         close("...the held rate did not move on the switch", fx.getPegRate(), per * 1.03 / fx.getMoneyUsd(1), 1e-12);
         double poundRateBefore = dm.worldRate("GBP"), spreadNow = dm.getPegSpread();
         InterestAbroadCheck.play(g);

@@ -45,7 +45,7 @@ public record VaultView(List<Row> rows, double worthUsd, double worthD, double d
         for (int k = 0; k < ForeignAccounts.MONEYS; k++) {
             String code = ForeignAccounts.codeOf(k);
             double usd = fx.getHoldingUsd(k), owed = debts.getForeignPrincipalIn(code), usdPer = fx.getMoneyUsd(k);
-            rows.add(new Row(k, code, ForeignAccounts.MONEY_NAME[k], ForeignAccounts.MONEY_MARK[k], fx.getHolding(k), fx.hasRate(k), usdPer, usd, usd * rate,
+            rows.add(new Row(k, code, ForeignAccounts.MONEY_NAME[k], ForeignAccounts.markOf(k), fx.getHolding(k), fx.hasRate(k), usdPer, usd, usd * rate,
                     total > 0 ? usd / total : 0, k == ForeignAccounts.GOLD ? g.getGoldMove() : move(history, code),
                     policy == null || k == ForeignAccounts.GOLD ? Double.NaN : policy.rate(k), owed, owed == 0 ? 0 : owed * usdPer));
         }

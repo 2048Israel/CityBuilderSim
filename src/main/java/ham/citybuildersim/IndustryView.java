@@ -740,9 +740,9 @@ public final class IndustryView {
         return Double.isFinite(kw) ? String.format("%,.0f kW", kw) : "—";
     }
 
-    /** A month's money as the screens write it (Formats.amount()). */
+    /** A month's money as the screens write it (Formats.sum()). */
     public static String money(double thousands) {
-        return Formats.INSTANCE.amount(thousands);
+        return Formats.INSTANCE.sum(thousands);
     }
 
     /** A type in words: "Hematite", "Hard rock"; the forest "Forest". */
@@ -826,15 +826,15 @@ public final class IndustryView {
         return s;
     }
 
-    /** One more, in the plan's words: "one more earns $1,234.5k a month on $123,456k at the city's prices, 1.00% a month" (ProcessingSector.plan()'s), or the first gate it fails, its refusal: "one more: would lose $295.8k a month on it"; "" for a kind the plan does not weigh. */
+    /** One more, in the plan's words: "one more earns $1.23M a month on $123M at the city's prices, 1.00% a month" (ProcessingSector.plan()'s, the sums as a page writes them), or the first gate it fails, its refusal: "one more: would lose $295.8k a month on it"; "" for a kind the plan does not weigh. */
     public static String gateWords(Unit u) {
         SpreadPlanner.Candidate c = u.oneMore();
         if (c == null) return "";
         if (c.passes()) {
-            return String.format("one more earns %s a month on %s at the city's prices, %.2f%% a month", Currency.writing().write(String.format("%,.1fk", c.earns())), Currency.writing().write(String.format("%,.0fk", c.cost())),
+            return String.format("one more earns %s a month on %s at the city's prices, %.2f%% a month", money(c.earns()), money(c.cost()),
                     100 * c.score());
         }
-        return "one more: " + c.why();
+        return "one more: " + Formats.INSTANCE.read(c.why());
     }
 
     /** A gate's name, as SpreadPlanner orders them: "its feed" (a mine's ground, a crew's forest), "the ground", "the staff", "the money". */
