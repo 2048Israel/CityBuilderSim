@@ -1642,6 +1642,29 @@ public class EconomyManager {
      * @param month    the month the markets are clearing in
      */
     public double purchaseBudget(Sector s, double dividend, int month) {
+        double[] own = ownBudget(s, dividend, month);
+        if (!Double.isFinite(own[0])) return Double.POSITIVE_INFINITY;
+        /*
+         * ...AND WHAT ITS SUPPLIERS WILL WAIT FOR (0.7.44), a buyer with a
+         * supplier credit's - opened here for the clearing, beside the till it
+         * will have at the settle - on top of what its till and its lender
+         * cover, and not netted against the bills those could not: it buys
+         * stock and nothing else, and the sale of that stock repays it. See
+         * SupplierCredit, THE CREDIT IS THE STOCK'S.
+         */
+        SupplierCredit credit = s.supplierCredit();
+        return credit == null ? own[0] : own[0] + credit.open(supplierCreditLimit(s), own[1]);
+    }
+
+    /** purchaseBudget() as a reading (PL1): the same figure, and no supplier's credit opened, so a budget that is not the clearing's leaves the clearing's credit as it stands. */
+    public double readPurchaseBudget(Sector s, double dividend, int month) {
+        double own = ownBudget(s, dividend, month)[0];
+        if (!Double.isFinite(own)) return Double.POSITIVE_INFINITY;
+        return s.supplierCredit() == null ? own : own + supplierCreditLimit(s);
+    }
+
+    /** {what its till and its lender cover, to no less than nothing or infinite; the till the settle will find}: purchaseBudget() before its suppliers' credit, read and nothing moved. */
+    private double[] ownBudget(Sector s, double dividend, int month) {
         String k = s.key();
         Sector.Statement st = s.statement();
         Sector.Ledger p = s.pending();
@@ -1673,18 +1696,7 @@ public class EconomyManager {
          * the price of trucks doubled in the one city and not the other, and the twins parted from that month.
          */
         if (Math.abs(budget) <= BUDGET_NOISE * (Math.abs(atSettle) + Math.abs(raised))) budget = 0;
-        if (!Double.isFinite(budget)) return Double.POSITIVE_INFINITY;
-        /*
-         * ...AND WHAT ITS SUPPLIERS WILL WAIT FOR (0.7.44), a buyer with a
-         * supplier credit's - opened here for the clearing, beside the till it
-         * will have at the settle - on top of what its till and its lender
-         * cover, and not netted against the bills those could not: it buys
-         * stock and nothing else, and the sale of that stock repays it. See
-         * SupplierCredit, THE CREDIT IS THE STOCK'S.
-         */
-        SupplierCredit credit = s.supplierCredit();
-        return credit == null ? Math.max(0, budget)
-                : Math.max(0, budget) + credit.open(supplierCreditLimit(s), atSettle);
+        return new double[] { Double.isFinite(budget) ? Math.max(0, budget) : Double.POSITIVE_INFINITY, atSettle };
     }
 
     /** What a buyer's suppliers will wait for this clearing: the grocers' (Retail.supplierCreditLimit()); nothing for anybody else. */

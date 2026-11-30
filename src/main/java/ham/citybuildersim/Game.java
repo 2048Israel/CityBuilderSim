@@ -5097,6 +5097,11 @@ public class Game {
         return economyManager.purchaseBudget(s, dividendDueFor(s.key()), month);
     }
 
+    /** ...as a reading, which opens no supplier's credit (EconomyManager.readPurchaseBudget()): what it could pay for with its power whole (Markets.clearMonth(), PL1). */
+    public double readPurchaseBudget(Sector s) {
+        return economyManager.readPurchaseBudget(s, dividendDueFor(s.key()), month);
+    }
+
     /**
      * Pays every company's owners on its last closed month.
      *

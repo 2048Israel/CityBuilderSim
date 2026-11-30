@@ -6,6 +6,7 @@ import ham.citybuildersim.sectors.HeavyIndustry;
 import ham.citybuildersim.sectors.Mining;
 import ham.citybuildersim.sectors.Quarrying;
 import ham.citybuildersim.sectors.Refining;
+import ham.citybuildersim.sectors.Retail;
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.util.Locale;
@@ -36,7 +37,8 @@ import java.util.Map;
  *   5. the power's own ratio is not in what it asks for: a brownout lowers no
  *      load and raises none, a works' order and its feed read as they are with
  *      the power whole; what its own plant generates is what it made, so a
- *      brownout cuts that;
+ *      brownout cuts that; and what a brownout's buyer could pay for with it
+ *      whole is read, its suppliers' credit left the clearing's;
  *   6. the forecast reads the planned load, never under the load, and the bill
  *      a unit is costed at is the run's and not the idle month's;
  *   7. the electrolysers' saving is of what the works makes, and none idle;
@@ -151,6 +153,7 @@ public class PowerDrawCheck {
         brownout();
         ownPlant();
         asksNoMore();
+        takesNoCredit();
         forecast();
         electrolysers();
         played();
@@ -822,6 +825,96 @@ public class PowerDrawCheck {
         // ...the vans they also buy with it follow the crude they haul, so a short purse's split is not the whole month's to the bit.
         for (int k = 1; k < 3; k++) check("two crude units on what their purse buys ask at " + powers[k] + " of their power for no more than the purse would pay for whole",
                 asks[k][8] > .01 && asks[k][8] < purse && asks[k][8] < asks[0][7], asks[k][8] + " of " + purse);
+    }
+
+    /** A city whose markets' reading of a budget at the whole power can be left unread: it counts those read, and answers no limit. */
+    static class Previews extends Game {
+        final boolean unread;
+        int readings;
+
+        Previews(String name, boolean unread) {
+            super(GameFiles.scratch(name));
+            this.unread = unread;
+        }
+
+        private boolean skip(Sector s) {
+            if (!s.readWhole()) return false;
+            readings++;
+            return unread;
+        }
+
+        @Override public double purchaseBudget(Sector s) { return skip(s) ? Double.POSITIVE_INFINITY : super.purchaseBudget(s); }
+        @Override public double readPurchaseBudget(Sector s) { return skip(s) ? Double.POSITIVE_INFINITY : super.readPurchaseBudget(s); }
+    }
+
+    /**
+     * 5d. WHAT IT WOULD BUY WITH THE POWER WHOLE IS READ, AND NOTHING OPENED (REV-PL1). A grocer's budget opens its suppliers' credit on the till the
+     * clearing fixed its orders on; at the whole power its bill is more and its till less, so a budget struck a second time lent it more stock.
+     * Two towns, every sector in a brownout, one whose readings at the whole power are left unread: their saves are one.
+     */
+    static void takesNoCredit() throws Exception {
+        out.println("--- 5d. what a brownout's grocer could pay for with the power whole is read and nothing opened: its suppliers' credit is the clearing's ---");
+        Previews[] towns = { new Previews("powerdraw-grocer", false), new Previews("powerdraw-grocer-unread", true) };
+        double[] orders = new double[2], till = new double[2], limit = new double[2], bought = new double[2], owed = new double[2], cash = new double[2];
+        String[] from = { "", "" };
+        com.google.gson.JsonObject[] saves = new com.google.gson.JsonObject[2];
+        double wholeLimit = 0, wholeBill = 0, bill = 0;
+        int cut = 0;
+        for (int k = 0; k < 2; k++) {
+            Previews g = towns[k];
+            quietly(() -> SupplierCreditCheck.stand(g));
+            Retail shops = g.getSectors().retail();
+            SupplierCredit ledger = shops.supplierCredit();
+            for (int m = 0; m < SupplierCreditCheck.WARM_AT_MOST && !(shops.expectedBaskets() > 0); m++) PublicLicenceCheck.months(g, 1);
+            for (Sector s : g.getSectors().all()) s.setEnergyRatio(.05);
+            staff(g, shops, 1);
+            shops.setEnergyRatio(.05);
+            // ...the shelf empty, so the sale sells nothing and the orders are the whole of it; nobody lending; a till short of the orders by half of what its suppliers will wait for.
+            shops.setStoreInventory(0);
+            quietly(() -> shops.sellOwnPriced(g.getMarkets(), g));
+            EconomyManager books = g.getEconomyManager();
+            books.getBusinessDebtManager().setLendingOpen(false);
+            for (Good d : Good.values()) {
+                if (d.traded() && shops.isUser(d) && shops.buysAhead(d)) orders[k] += Math.max(0, shops.bid(d)) * g.getMarkets().get(d).landedPrice();
+            }
+            double much = 1e6;
+            books.setSectorCash(Sectors.RETAIL, much);
+            double rest = g.readPurchaseBudget(shops) - shops.supplierCreditLimit() - much;
+            books.setSectorCash(Sectors.RETAIL, orders[k] - shops.supplierCreditLimit() / 2 - rest);
+            double before = ledger.boughtTotal();
+            g.readings = 0;
+            cut = 0;
+            for (Sector s : g.getSectors().all()) if (s.powerShort()) cut++;
+            bill = shops.getElectricityCostAtRun();
+            wholeBill = shops.withWholePower(shops::getElectricityCostAtRun);
+            month(g);
+            limit[k] = ledger.getLimit();
+            wholeLimit = shops.withWholePower(shops::supplierCreditLimit);
+            till[k] = shops.getPurchaseBudget() - limit[k];
+            bought[k] = ledger.boughtTotal() - before;
+            for (String by : ledger.suppliers()) from[k] += by + " " + ledger.boughtFrom(by) + "; ";
+            quietly(() -> g.saveGame(SLOT, "a brownout's clearing"));
+            saves[k] = com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(g.getGameFiles().saveFile(SLOT))).getAsJsonObject();
+            PublicLicenceCheck.months(g, 1);
+            owed[k] = ledger.owedTotal();
+            cash[k] = shops.getCash();
+        }
+        out.printf("a grocer at a twentieth of its power ordered $%,.3fk of stock on a till of $%,.3fk and a limit of $%,.3fk (whole, $%,.3fk, on a bill $%,.3fk more): $%,.3fk of it on credit, $%,.3fk unread%n",
+                orders[0], till[0], limit[0], wholeLimit, wholeBill - bill, bought[0], bought[1]);
+        check("premise: the markets read every sector's budget at the whole power, its power short, and one town's were left unread", cut > 10 && towns[0].readings == cut && towns[1].readings == cut,
+                towns[0].readings + " and " + towns[1].readings + " of " + cut);
+        check("premise: unread, its till covers some of its stock, and its suppliers wait for the rest, which is less than they would",
+                till[1] > 0 && bought[1] > .1 * limit[1] && bought[1] < .9 * limit[1], bought[1] + " of " + limit[1] + ", till " + till[1]);
+        check("premise: with the power whole they would wait for more, and its bill would leave it no till", wholeLimit > 1.05 * limit[1] && wholeBill - bill > till[1]);
+        same("the suppliers will wait for what they would with the reading unread, to the bit", limit[0], limit[1]);
+        same("...and lend it as much", bought[0], bought[1]);
+        check("...each of them", from[0].equals(from[1]) && !from[0].isEmpty(), from[0] + "against " + from[1]);
+        String differs = "";
+        for (String key : saves[0].keySet()) if (!key.equals("savedAt") && !saves[0].get(key).equals(saves[1].get(key))) differs += " " + key;
+        check("and the two cities' saves are the same, every figure of every sector (but the time they were written)",
+                saves[0].size() > 50 && saves[0].keySet().equals(saves[1].keySet()) && differs.isEmpty(), differs);
+        same("the strike owes as much", owed[0], owed[1]);
+        same("...and leaves as much in its till", cash[0], cash[1]);
     }
 
     /* ============================ 6. the forecast ============================ */

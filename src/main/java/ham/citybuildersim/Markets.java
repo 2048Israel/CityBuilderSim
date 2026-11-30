@@ -211,9 +211,9 @@ public final class Markets {
             // A maker's inputs come out of it first: they are bought whole. And
             // the orders its suppliers' credit covers apart (0.7.44; SupplierCredit).
             s.openPurchases(budget - orderValue(s, false), orderValue(s, true), coveredOrderValue(s));
-            // ...and what they would be with its power whole (PL1; Sector.withWholePower()).
+            // ...and what they would be with its power whole (PL1; Sector.withWholePower()): read, with its suppliers' credit left as the line above opened it.
             if (s.powerShort()) {
-                s.openWholePurchases(s.withWholePower(() -> (game == null ? Double.POSITIVE_INFINITY : game.purchaseBudget(s)) - orderValue(s, false)),
+                s.openWholePurchases(s.withWholePower(() -> (game == null ? Double.POSITIVE_INFINITY : game.readPurchaseBudget(s)) - orderValue(s, false)),
                         s.withWholePower(() -> orderValue(s, true)));
             }
         }
