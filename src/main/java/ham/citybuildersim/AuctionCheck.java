@@ -269,12 +269,16 @@ public class AuctionCheck {
         assertTrue("...which is more than the old half-the-issue cap would have let through",
                 eight > HouseholdBalance.MAX_HOUSEHOLD_PAPER_SHARE * FACE);
 
+        // ASH4-A (Jerus, 2026-11-29, "Yes cap for now"): one issue takes at most MAX_SPARE_IN_ONE_ISSUE of savings past the
+        // cushion; at a share of 1 the bidders read the rule before it, which took the whole spare.
         Fx thin = calm();
         thin.spare = 1e7;
-        close("thin savings cap them at savings past the cushion, whatever the spread",
-                Auction.householdsAt(b.depositRate() + wide, thin.b(), FACE), thin.spare, 1e-12);
+        close("thin savings cap one issue at its share of savings past the cushion, whatever the spread",
+                Auction.householdsAt(b.depositRate() + wide, thin.b(), FACE), thin.spare * Auction.MAX_SPARE_IN_ONE_ISSUE, 1e-12);
         close("...and at a modest spread too, where the rule would take more than they have",
-                Auction.householdsAt(b.depositRate() + s, thin.b(), FACE), thin.spare, 1e-12);
+                Auction.householdsAt(b.depositRate() + s, thin.b(), FACE), thin.spare * Auction.MAX_SPARE_IN_ONE_ISSUE, 1e-12);
+        close("...where the rule before the cap took the whole of savings past the cushion",
+                Auction.householdsAt(b.depositRate() + s, thin.b().withSpareInOneIssue(1), FACE), thin.spare, 1e-12);
 
         close("at the deposit rate they take nothing", Auction.householdsAt(b.depositRate(), b, FACE), 0, 0);
         close("under the deposit rate they take nothing", Auction.householdsAt(b.depositRate() - .005, b, FACE), 0, 0);

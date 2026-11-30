@@ -56,7 +56,7 @@ public class AllChecks {
         "ForeignChoiceCheck",
         "SchoolingLadderCheck", "SchoolingPageCheck", "CentralBankStatementCheck",
         "UiSteadyCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
-        "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck"
+        "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck"
     };
 
     /** How many harnesses a soft, logged run runs at once (SP1); memory, not the cores, bounds it. */
@@ -73,6 +73,15 @@ public class AllChecks {
 
     /** A harness gets four times KeptCheck's usual 435 seconds before its process tree is ended (GF1, CD9's hung FX thread). */
     static final int HARNESS_SECONDS = 4 * 435;
+
+    /** The property that gives a builder's check a longer limit in seconds, never a shorter one (GB7: CentralBankCheck takes 70 minutes on the laptop). */
+    static final String LIMIT_PROPERTY = "cbs.harness.seconds";
+
+    /** The property that names the shell to ask, before each start, whether the machine takes one (GB7: a builder's run that fell back to the laptop). */
+    static final String ADMIT_PROPERTY = "cbs.admit";
+
+    /** A start the machine does not take asks again after this many seconds (GB7). */
+    static final int ADMIT_SECONDS = 10;
 
     /** Non-heap room is 512 MB per harness, above SP1's measured 103 MB at startup and allowing compiler, classes and JavaFX growth (MG1). */
     static final int NON_HEAP_MB = 512;
@@ -180,6 +189,8 @@ public class AllChecks {
         Map<String, Future<double[]>> runs = new HashMap<>();   // each: its exit code and its own seconds, from its start
         for (String name : order) {
             runs.put(name, pool.submit(() -> {
+                String shell = System.getProperty(ADMIT_PROPERTY);
+                if (shell != null) admit(name, List.of(shell, "tools/check-box.sh", "--admit"), ADMIT_SECONDS * 1000L);
                 ProcessBuilder pb = new ProcessBuilder(command(java, classpath, name, logged));
                 pb.redirectErrorStream(true);
                 if (logged) pb.redirectOutput(LOGS.resolve(name + ".log").toFile());
@@ -205,7 +216,7 @@ public class AllChecks {
                     live.add(p);
                 }
                 try {
-                    return new double[] {waitForHarness(p, HARNESS_SECONDS, logged ? LOGS.resolve(name + ".log") : null),
+                    return new double[] {waitForHarness(p, harnessSeconds(), logged ? LOGS.resolve(name + ".log") : null),
                             (System.currentTimeMillis() - t) / 1000.0};
                 } finally {
                     if (p.isAlive()) endTree(p);
@@ -303,6 +314,9 @@ public class AllChecks {
                 .thenComparingInt(n -> LONGEST_FIRST.contains(n) ? LONGEST_FIRST.indexOf(n) : LONGEST_FIRST.size());
     }
 
+    /** A gate's limit, or the longer one LIMIT_PROPERTY names (GB7). */
+    static int harnessSeconds() { return Math.max(HARNESS_SECONDS, Integer.getInteger(LIMIT_PROPERTY, 0)); }
+
     /** Waits at most the harness's limit, recording a timeout as a failing assertion (GF1). */
     static int waitForHarness(Process process, int seconds, Path log) throws InterruptedException, IOException {
         if (process.waitFor(seconds, TimeUnit.SECONDS)) return process.exitValue();
@@ -320,6 +334,18 @@ public class AllChecks {
         process.destroyForcibly();
         for (ProcessHandle child : descendants) child.onExit().completeOnTimeout(null, 5, TimeUnit.SECONDS).join();
         process.onExit().completeOnTimeout(null, 5, TimeUnit.SECONDS).join();
+    }
+
+    /** Waits until the command says yes by exit 0; exit 1 is no, its output why, and any other end is an error, so a run that cannot ask starts nothing. */
+    static void admit(String name, List<String> ask, long pause) throws IOException, InterruptedException {
+        for (boolean said = false; ; said = true, Thread.sleep(pause)) {
+            Process p = new ProcessBuilder(ask).redirectErrorStream(true).start();
+            String why = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8).strip();
+            int code = p.waitFor();
+            if (code == 0) return;
+            if (code != 1) throw new IOException(name + " was not started: its admission ended " + code + " " + why);
+            if (!said) System.out.println("memory: " + name + " start held, " + why);
+        }
     }
 
     /**

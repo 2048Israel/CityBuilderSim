@@ -150,6 +150,7 @@ adds its line here, not in `CLAUDE.md`.
                                    its own rule (the households, the firms, the world, the bank), the one
                                    clearing yield, capped or Fill it; the tally of the sales booked (D33);
                                    a cap as the save keeps it (docs/studies/spec-city-debt.md 4; AuctionCheck)
+        IssueCapCheck.java         ASH4-A: one issue of the city's paper takes at most a quarter of the households' spare (Auction.MAX_SPARE_IN_ONE_ISSUE) - each cell's payment through the production sale and settle, the rest to the other bidders and the short sale as before, a small issue to the bit as on main, the bidders read bare after every writer, and the cap counted in a played city
         YieldCurve.java            the city's curve (0.8.15, batch CD1; docs/studies/spec-city-debt.md 3): a
                                    discount factor for every month to fifty years, the forward the dial the
                                    market expects plus the credit spreads, compounded, with the term
@@ -1199,6 +1200,11 @@ adds its line here, not in `CLAUDE.md`.
                                          origin has its ship file (--ship, the orchestrator's: GP1, 2026-10-27),
                                          or a line of a file matches (--line); --for MIN gives up after so long
                                          (BP1, 2026-10-24)
+    tools/check-box.sh                   batch-check.sh's suite, pick or names on the gate box while it is free: the tree
+                                         as it stands goes there, the verdict and logs come home; a job that comes stops
+                                         it; --reserve and --release keep new ones off (GB7, 2026-11-29)
+    tools/check-box-selftest.sh          every way in, on a faked box and here: one verdict; the box's order, its failures
+                                         and what a stopped run leaves; run on both machines after a change (GB7)
     tools/bus.sh                         the one way to MemWatch's bus: cbs-bus ($CBS_BUS, else MemWatch's own),
                                          nothing where there is none, exit 0 always (BW1, 2026-11-18)
     tools/ship-selftest.sh               ship.sh run against a throwaway local origin with a stub batch-check.sh, so
@@ -1226,3 +1232,8 @@ same model through Kept and Ladder on Policy and the central bank page.
 `BankRulesCheck.java` causes collateral and stable-funding limits, tighter
 credit controls, missing-key defaults and actual save/load round trips; its
 optional evidence mode plays only a fresh copy of the supplied autosave.
+Its sections 3f to 3h (WM1) reprice the window's collateral after its last settle
+by a peg's break, the dollar debt's revaluation and a rate rise, and show the
+playtest's audit judging the window under the settle that struck it and the
+margin call at the settle that makes it (`LongPlaytest.WindowWatch`, read through
+`CentralBank.windowProbeForTest`), and flagging one lent past it or never made.

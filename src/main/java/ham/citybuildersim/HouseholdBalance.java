@@ -4927,7 +4927,7 @@ public class HouseholdBalance {
     /** The share of an issue the households take, per unit of spread between its yield and the deposit rate: 20 - a fifth of an issue for each point. The city's auction bids it at its own clearing yield (Auction.householdsAt(), D32); the businesses' bonds at theirs (BondMarket). */
     public static final double HOUSEHOLD_PAPER_APPETITE = 20;
 
-    /** ...and, for a BUSINESS issue, never more than this share of one: half, because a bond market with no bank in it is no longer the bank's market (BondMarket). The city's own paper has no such cap since CD2 (D32): the households bid by their rule at the auction's yield, out of savings past the cushion, up to the issue. */
+    /** ...and, for a BUSINESS issue, never more than this share of one: half, because a bond market with no bank in it is no longer the bank's market (BondMarket). The city's own paper has no such cap since CD2 (D32): the households bid by their rule at the auction's yield, out of savings past the cushion, up to the issue, and since ASH4-A one issue of the city's takes at most Auction.MAX_SPARE_IN_ONE_ISSUE of that spare, in money; a business's bond has no such cap. */
     public static final double MAX_HOUSEHOLD_PAPER_SHARE = .5;
 
     /**

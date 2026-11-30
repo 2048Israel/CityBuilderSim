@@ -18,6 +18,51 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.237 — FC3, the foreign crews take their share of a contract — 2026-11-30, ready, see docs/queue/FC3-notes.md
+A payer's site handed to the foreign crews moved its whole home contract to them, whatever points went: a site whose other
+points were on FC2's pooled book had the home crews draw its material with nothing left to earn (ASH4c's ZERO_HOT seed 3, GDP
+-85 at m275), and R1g's premium could take the allowance for material still to be drawn. `BuildingsStacks.handAbroad()` now moves
+the points handed over the payer's own points of the site (value, units, allowance and points alike), the record owes the units
+the contract moved, and `earnAhead()` leaves the allowance (`getHomeSpare()`). ForeignChoiceCheck 11 to 18: on main's methods the
+claimed site draws 15,339 units against nothing from month 15 and GDP is -1,124 at its least; the totals to the cent through a
+second handover, a cancel, a demolition, either crew last, a failing payer, a load and two payers. No format bump; a save made
+mid-handover reads as it was saved. The 80 runs: no finding and no negative month; AUTO2's A3 (info) FAILs on one seed, 12 months.
+
+### 0.9.236 — ASH4-A, one issue takes at most a quarter of a household's spare — 2026-11-29, ready, see docs/queue/ASH4-A-notes.md
+From Jerus's answer of 2026-11-29 ("Yes cap for now"): one issue of the city's paper takes at most a quarter of the
+households' savings past their cushion, counted in money (Auction.MAX_SPARE_IN_ONE_ISSUE, a dial a later batch may
+restate). D32's bid, a fifth of the issue per point of spread over the deposit rate, stands under it. On ASH4's town a
+30-year issue of four times the spare took 93.0% of the owner families' balance and now takes 23.1%; where the others'
+room is small the sale falls short (2,186k against 6,015k there). That it is on the city's paper alone, not on a
+business's bond (which reads as on main to the bit), is the orchestrator's call: ASH4-B asks Jerus. Reality: UCITS lets a
+fund hold at most 30% in one government issue. What the households no longer take, the bank buys at the same yield, and
+the one cost measured is its capital ratio, about 2 points thinner in the run traced (its room never short, the
+treasury's interest level). The ensemble against 0.9.235: 80 of 80, PASS, hard 10 of 10, M1 0 and F1 0. Bank failures read 174
+against 159 (81 against 79 with the months four policies share counted once), AUTO2 ends at 6.83M people against 6.98M, and
+SHOCK and HIGH end smaller in 11 and 10 of 16 cities: none is significant. IssueCapCheck (seven sections) is new.
+
+### GB7 — the builders' heavy checks run on the gate box — 2026-11-30, ready, see docs/queue/GB7-notes.md
+A builder's suite, pick or named harnesses run on the gate box while it is free (Jerus, 2026-11-29: the laptop's memory
+capped the lanes while the box idled; "preserving for gates and ensembles aka when its free its available"). batch-check.sh
+hands them to tools/check-box.sh: the working tree goes as it stands, committed or not; the branch's own batch-check.sh runs
+there in a clone; the output streams back, the logs land in target/checks, the exit codes and tags are as here. The compile,
+pick, maps and Stale stay on the laptop, as do --fast, --timing, --judge and --here. A gate, dry run, night or ensemble there,
+or reserved (check-box.sh --reserve ID, --release ID), sends a check to the laptop, a harness at a time, each asked for under
+the 85% rule and beside no gate there; one that comes stops it in seconds and waits for nothing. A stopped caller or dropped
+connection leaves nothing there; a box that does not answer is said and mailed once. A long harness gets an hour there, two
+here; a run under 5 of the box's seconds stays. check-box-selftest.sh: 118 and 141 cases. Nothing of a gate or ensemble moved.
+
+### 0.9.235 — WM1, the window's margin call is judged when it can be made — 2026-11-29, ready, see docs/queue/WM1-notes.md
+The playtest's audit read the bank's window against its collateral at the month's end, after the month's reprices, so a window lent inside
+its cap read as lent past it: a peg's break (ASH4, and the baseline's ZERO_HOT seed 15), the foreign debt's revaluation (BPM1's seed 4 at
+m286 and ZERO_HOT seed 3 at m213; ASH4-A's m2366, which was the weaker D$ and not the rate's rise). It is now judged against the cap its
+settle read, and the margin call at the next month's first settle, which must take the shortfall or leave it owed to the cent
+(`LongPlaytest.WindowWatch`, read through `CentralBank.windowProbeForTest`, null in a game). A window lent past its own settle's cap, a call
+never made or put off with the reserves there, principal written off, and anything lent outside a settle past the collateral of its moment
+are each a finding; main's reading missed most of these. BankRulesCheck 3f to 3h prove it on fixtures for the peg's break, the dollar debt, a
+rate rise and reserves short, and twenty-four mutations are red. The trace does not move: the 80-run ensemble passes hard 10 of 10 with F1 at 0 of 80
+(0.9.228's 2 were this line), and its CSVs equal 0.9.228's in every column but the findings'. The same-month call is queued (WM2).
+
 ### 0.9.234 — KTO1, a harness out of memory ends at once — 2026-11-30, ready, see docs/queue/KTO1-notes.md
 On 2026-11-30 KeptTimingCheck's FX thread outlived its OutOfMemoryError and hung to AllChecks' 1,740 s limit, and so did three of
 the six runs of its timing pair. Each harness JVM now has `-XX:+ExitOnOutOfMemoryError`; `AllChecks` reads the JVM's one line as

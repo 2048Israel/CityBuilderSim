@@ -49,6 +49,22 @@ public final class Auction {
     /** The bisection halves a gap of under a unit of yield to STOP_TOLERANCE in a few dozen steps; this is the belt over the braces. */
     private static final int MAX_STEPS = 200;
 
+    /**
+     * The most of the households' savings past their cushion that one issue of the city's paper takes at its auction: a
+     * quarter (ASH4-A; Jerus, 2026-11-29, "Yes cap for now", so a later batch may restate it), in money. D32's fifth of
+     * the issue per point of spread bids under it (householdsAt()). A business's bond at issue has no such cap
+     * (BondMarket's households(); whether it should is ASH4-B's).
+     */
+    public static final double MAX_SPARE_IN_ONE_ISSUE = .25;
+
+    /**
+     * The width of the yields over which the households' dearest price is bounded for paper whose coupon moves with the
+     * stop itself, an amortizing bond and a floater: a sixty-fourth of a point, an eighth of COUPON_STEP. Each band's
+     * bound is its top's coupon priced at its bottom, so it overstates the price by about this times the paper's
+     * annuity, a tenth of a percent on a 20-year amortizing bond (REV-ASH4-A; IssueCapCheck 6 prints it on ASH4's town).
+     */
+    public static final double DEAREST_BAND = COUPON_STEP / 8;
+
     /* =====================================================================
        WHAT IS SOLD, WHO BIDS, WHAT COMES OUT
        ===================================================================== */
@@ -111,11 +127,29 @@ public final class Auction {
      * @param monthlyGdp     a month of the city's output
      * @param bankRoomFace   the face the bank may still hold: its room over Bank.RISK_CITY, the caller's
      * @param bankExtra      the yield over fair the bank needs for its funding past the floor the curve carries; nothing usually
+     * @param spareInOneIssue the share of householdSpare this one issue may take: MAX_SPARE_IN_ONE_ISSUE, which the
+     *                        constructor without it gives; 1 is the households' rule before ASH4-A, which a harness reads
+     *                        beside it (IssueCapCheck)
      */
     public record Bidders(double depositRate, double worldRate, double countryPremium,
                           double householdSpare, double firmsIdle, double firmsHeld,
                           double worldStock, boolean worldPanicking, double monthlyGdp,
-                          double bankRoomFace, double bankExtra) {
+                          double bankRoomFace, double bankExtra, double spareInOneIssue) {
+
+        /** The bidders as the game reads them: one issue takes at most MAX_SPARE_IN_ONE_ISSUE of the households' spare. */
+        public Bidders(double depositRate, double worldRate, double countryPremium,
+                       double householdSpare, double firmsIdle, double firmsHeld,
+                       double worldStock, boolean worldPanicking, double monthlyGdp,
+                       double bankRoomFace, double bankExtra) {
+            this(depositRate, worldRate, countryPremium, householdSpare, firmsIdle, firmsHeld, worldStock,
+                    worldPanicking, monthlyGdp, bankRoomFace, bankExtra, MAX_SPARE_IN_ONE_ISSUE);
+        }
+
+        /** The same bidders, the households' spare in one issue at this share (1: their rule before ASH4-A). */
+        public Bidders withSpareInOneIssue(double share) {
+            return new Bidders(depositRate, worldRate, countryPremium, householdSpare, firmsIdle, firmsHeld, worldStock,
+                    worldPanicking, monthlyGdp, bankRoomFace, bankExtra, share);
+        }
 
         /** An empty city: nobody has anything to bid with. */
         public static Bidders none() {
@@ -270,11 +304,148 @@ public final class Auction {
      * auction's own yield - HOUSEHOLD_PAPER_APPETITE of the issue for each
      * unit of yield over the deposit rate - out of savings past the cushion
      * and never more than the issue. No half-of-the-issue cap: D32 removed it.
+     * Since ASH4-A one issue takes at most MAX_SPARE_IN_ONE_ISSUE of that
+     * spare (Bidders.spareInOneIssue()). WHY: ASH4's mended cushion left the
+     * owner families, who hold most of the deposits, putting 94% of their
+     * balance into one large 30-year issue in a month (docs/queue/ASH4-A.md).
+     * This is the rule for paper that sells at par or under, where a unit of
+     * face costs at most a unit of money; householdsAt(y, b, ask) reads the
+     * cap in money for paper that sells over par.
      */
     public static double householdsAt(double y, Bidders b, double face) {
+        return householdsAt(y, b, face, 1);
+    }
+
+    /**
+     * The households' bid for this paper at y: the rule above with the cap
+     * read in money, not face (REV-ASH4-A). The settle charges a unit of face
+     * at the price, so a reopening sold at 1.20 a unit would have taken 30%
+     * of the spare under a cap of a quarter in face; here the cap in face is
+     * the spare's share over what a unit of face may cost them at y
+     * (dearestPerFaceAt()), read over the default cap's yields. The bid a
+     * sale clears on is householdsAt(y, b, a, cap), over its own.
+     */
+    public static double householdsAt(double y, Bidders b, Ask a) {
+        return householdsAt(y, b, a, Cap.DEFAULT);
+    }
+
+    /** ...for a sale under this cap: the dearest a unit of face may cost read up to its ceiling (and to y, past it). */
+    public static double householdsAt(double y, Bidders b, Ask a, Cap cap) {
+        return householdsAt(y, b, a, Dearest.of(a, Math.max(y, ceilingOf(cap, a, b))));
+    }
+
+    /** ...a unit of face costing what this reading of the dearest price says at y. */
+    private static double householdsAt(double y, Bidders b, Ask a, Dearest dearest) {
+        // Paper is priced only where the cap can bind on it: a bid of nothing stays nothing at any price.
+        boolean priced = b.householdSpare() * b.spareInOneIssue() > 0 && y > Math.max(0, b.depositRate());
+        return householdsAt(y, b, a.face(), priced ? dearest.at(y) : 1);
+    }
+
+    /** D32's bid out of the spare's share in one issue, that share in face at this much money a unit of face. */
+    private static double householdsAt(double y, Bidders b, double face, double cashPerFace) {
         double want = HouseholdBalance.HOUSEHOLD_PAPER_APPETITE
                 * Math.max(0, y - Math.max(0, b.depositRate())) * face;
-        return Math.max(0, Math.min(Math.min(want, b.householdSpare()), face));
+        return Math.max(0, Math.min(Math.min(want, b.householdSpare() * b.spareInOneIssue() / cashPerFace), face));
+    }
+
+    /**
+     * What a unit of face may cost the households at yield y, as their bid
+     * reads it (REV-ASH4-A): the dearest price per 100, over 100 and never
+     * under 1, that the sale could strike at y or at any stop above it up to
+     * the ceiling. A household that limits what it spends names its face from
+     * the dearest price it could pay, as a non-competitive bidder at a
+     * Treasury auction names a face amount and pays the stop's price
+     * (TreasuryDirect). It never rises with y, so the bid never falls with it,
+     * as the stop's bisection needs; and at the stop it is at least the price
+     * struck there, so what the households pay is at most their share.
+     *
+     * Paper whose payments are fixed before the sale - a reopening keeps its
+     * line's coupon (a reopened issue sells at the market's price, often over
+     * par: TreasuryDirect, "Reopenings"), a bill pays none - costs its price
+     * at y itself, which falls as y rises. Paper whose coupon the sale sets
+     * from the stop is read off the Dearest table: on a curve a new line can
+     * sell a little over par at its stop (a new 50-year line at 1.008 a unit
+     * at fair plus MAX_TAIL on ASH4's town, IssueCapCheck 6).
+     */
+    public static double dearestPerFaceAt(double y, Ask a, double ceiling) {
+        return Dearest.of(a, Math.max(y, ceiling)).at(y);
+    }
+
+    /**
+     * THE DEAREST A UNIT OF FACE MAY COST (REV-ASH4-A). For paper whose
+     * payments are fixed, its price at the yield itself. For paper whose
+     * coupon the sale sets, the yields from fair to the ceiling are cut into
+     * bands, each band's dearest price bounded from above, and a yield reads
+     * the dearest of its own band and every band above it. A new bond line's
+     * and a linker's bands are the coupon's own steps: within one the coupon
+     * is fixed and the price falls with the yield, so the band's dearest is
+     * its coupon priced at its bottom, exactly. An amortizing bond's and a
+     * floater's coupon moves with the stop, so each DEAREST_BAND-wide band is
+     * bounded by its top's coupon priced at its bottom (the price rises with
+     * the coupon and falls with the yield). WHY a table and not a second sale:
+     * a new line's price does not fall with the yield across its coupon's
+     * steps, so read at the bid's own yield the bid would not be monotone;
+     * REV-ASH4-A's short look found the re-sale at the stop's price it first
+     * took (32 passes at most) overstated the stop within one coupon step and
+     * invented a short sale past its last pass.
+     */
+    private static final class Dearest {
+
+        /** Paper read in face, a unit of it costing 1 at any yield: main's rule (runInFace()). */
+        static final Dearest IN_FACE = new Dearest(null, null, null);
+
+        private final Ask ask;
+        /** Each band's lowest yield, ascending; null for paper whose payments are fixed. */
+        private final double[] from;
+        /** The dearest per face over that band and every band above it, never under 1. */
+        private final double[] most;
+
+        private Dearest(Ask ask, double[] from, double[] most) {
+            this.ask = ask;
+            this.from = from;
+            this.most = most;
+        }
+
+        static Dearest of(Ask a, double ceiling) {
+            boolean fixed = a.kind() == Kind.BILL || (a.kind() == Kind.BOND && !a.isNewLine());
+            if (fixed) return new Dearest(a, null, null);
+            double lo = a.fair();
+            double hi = Math.max(lo, ceiling);
+            boolean stepped = a.kind() == Kind.BOND || a.kind() == Kind.LINKED;
+            java.util.List<Double> bottoms = new java.util.ArrayList<>();
+            bottoms.add(lo);
+            if (stepped) {
+                // couponFor() floors (x + 1e-12) / COUPON_STEP, x the stop or the linker's real coupon at it: the
+                // coupon steps where x reaches a multiple less the hair.
+                double offset = (a.kind() == Kind.LINKED ? a.fair() - a.fairCoupon() : 0) - 1e-12;
+                for (long k = (long) Math.floor((lo - offset) / COUPON_STEP) + 1; offset + k * COUPON_STEP <= hi; k++) {
+                    double b = offset + k * COUPON_STEP;
+                    if (b > lo) bottoms.add(b);
+                }
+            } else {
+                for (int k = 1; lo + k * DEAREST_BAND < hi; k++) bottoms.add(lo + k * DEAREST_BAND);
+            }
+            int n = bottoms.size();
+            double[] from = new double[n];
+            double[] most = new double[n];
+            for (int j = n - 1; j >= 0; j--) {
+                double bottom = bottoms.get(j);
+                double top = j + 1 < n ? bottoms.get(j + 1) : hi;
+                double coupon = couponFor(a, stepped ? (bottom + top) / 2 : top);
+                from[j] = bottom;
+                most[j] = Math.max(j + 1 < n ? most[j + 1] : 1, priceAt(a, flowsAt(a, coupon), bottom) / 100);
+            }
+            return new Dearest(a, from, most);
+        }
+
+        /** What a unit of face may cost at y. */
+        double at(double y) {
+            if (ask == null) return 1;
+            if (from == null) return Math.max(1, priceAt(ask, flowsAt(ask, couponFor(ask, y)), y) / 100);
+            int j = java.util.Arrays.binarySearch(from, y);
+            if (j < 0) j = Math.max(0, -j - 2);
+            return most[j];
+        }
     }
 
     /**
@@ -312,9 +483,19 @@ public final class Auction {
         return y >= fair + b.bankExtra() ? Math.max(0, b.bankRoomFace()) : 0;
     }
 
-    /** The four bids at one yield, for the paper on offer. */
+    /** The four bids at one yield, for the paper on offer: what the screen's chart draws, the households read over the default cap's yields. */
     public static Fill bidsAt(double y, Bidders b, Ask a) {
-        return new Fill(householdsAt(y, b, a.face()), firmsAt(y, b), worldAt(y, b), bankAt(y, b, a.fair()));
+        return bidsAt(y, b, a, Cap.DEFAULT);
+    }
+
+    /** ...for a sale under this cap: the bids run() clears on. */
+    public static Fill bidsAt(double y, Bidders b, Ask a, Cap cap) {
+        return bidsAt(y, b, a, Dearest.of(a, Math.max(y, ceilingOf(cap, a, b))));
+    }
+
+    /** ...the households reading a unit of face at what this reading of the dearest price says. */
+    private static Fill bidsAt(double y, Bidders b, Ask a, Dearest dearest) {
+        return new Fill(householdsAt(y, b, a, dearest), firmsAt(y, b), worldAt(y, b), bankAt(y, b, a.fair()));
     }
 
     /* =====================================================================
@@ -345,60 +526,91 @@ public final class Auction {
      * and sells what was bid. Everyone is filled at the stop (D5): the
      * households first and in full (D13), the other three pro rata to their
      * bids at it.
+     *
+     * The households' bid reads a unit of face at the dearest the sale could
+     * strike at its yield or above (Dearest, REV-ASH4-A), read once for the
+     * sale up to its ceiling: a pure function of the yield, never falling
+     * with it, so the one bisection finds the stop and what the households
+     * pay at it is at most their share of the spare.
      */
     public static Result run(Ask a, Bidders b, Cap cap) {
-        double face = a.face();
-        double fair = a.fair();
-        if (face <= 0) {
-            return new Result(a, cap, fair, fair, 0, 0, 0, false, 0, 0, 0, new Fill(0, 0, 0, 0));
+        if (a.face() <= 0) {
+            return new Result(a, cap, a.fair(), a.fair(), 0, 0, 0, false, 0, 0, 0, new Fill(0, 0, 0, 0));
         }
         double ceiling = ceilingOf(cap, a, b);
+        boolean priced = b.householdSpare() * b.spareInOneIssue() > 0;
+        return sale(a, b, cap, ceiling, priced ? Dearest.of(a, ceiling) : Dearest.IN_FACE);
+    }
+
+    /**
+     * The sale on main's households' rule, their cap read in face -
+     * min(want, spare x share, face), with no money conversion. A harness's
+     * reference: at a share of 1 it is main's sale to the bit, for any paper.
+     */
+    static Result runInFace(Ask a, Bidders b, Cap cap) {
+        if (a.face() <= 0) return run(a, b, cap);
+        return sale(a, b, cap, ceilingOf(cap, a, b), Dearest.IN_FACE);
+    }
+
+    /** The sale, the households reading a unit of face at what this reading of the dearest price says. */
+    private static Result sale(Ask a, Bidders b, Cap cap, double ceiling, Dearest dearest) {
+        double face = a.face();
+        double fair = a.fair();
 
         double stop;
         double sold;
         boolean shortSale = false;
-        if (covered(fair, b, a)) {
+        if (covered(fair, b, a, dearest)) {
             stop = fair;
             sold = face;
-        } else if (!covered(ceiling, b, a)) {
+        } else if (!covered(ceiling, b, a, dearest)) {
             stop = ceiling;
             shortSale = true;
-            sold = Math.min(face, bidsAt(ceiling, b, a).total());
+            sold = Math.min(face, bidsAt(ceiling, b, a, dearest).total());
         } else {
             double lo = fair;
             double hi = ceiling;
             for (int i = 0; i < MAX_STEPS && hi - lo > STOP_TOLERANCE; i++) {
                 double mid = (lo + hi) / 2;
-                if (covered(mid, b, a)) hi = mid; else lo = mid;
+                if (covered(mid, b, a, dearest)) hi = mid; else lo = mid;
             }
             stop = hi;
             sold = face;
         }
 
-        Fill bids = bidsAt(stop, b, a);
+        Fill bids = bidsAt(stop, b, a, dearest);
         double households = Math.min(bids.households(), sold);
         double others = bids.firms() + bids.world() + bids.bank();
         double share = others > 0 ? (sold - households) / others : 0;
         Fill fills = new Fill(households, bids.firms() * share, bids.world() * share, bids.bank() * share);
 
-        Fill top = bidsAt(ceiling, b, a);
+        Fill top = bidsAt(ceiling, b, a, dearest);
         double cover = (Math.min(top.households(), face) + Math.min(top.firms(), face)
                 + Math.min(top.world(), face) + Math.min(top.bank(), face)) / face;
 
         double coupon = couponFor(a, stop);
-        double[] flows = a.schedule() != null ? a.schedule().per100(coupon)
-                : a.kind() == Kind.AMORTIZING
-                ? amortizingPer100(coupon, a.years()) : bulletPer100(coupon, a.months());
-        double price = a.pricer() != null ? a.pricer().per100(flows, stop - fair) : Debt.presentValue(flows, stop);
+        double price = priceAt(a, flowsAt(a, coupon), stop);
         double proceeds = sold > 0 ? price / 100 * sold - a.fee() : 0;
 
         return new Result(a, cap, ceiling, stop, stop - fair, cover, sold, shortSale,
                 coupon, price, proceeds, fills);
     }
 
-    /** Do the bids at this yield cover the issue? */
-    private static boolean covered(double y, Bidders b, Ask a) {
-        return bidsAt(y, b, a).total() >= a.face();
+    /** The paper's payments per 100 of face at this coupon: its own schedule, or the amortizing shape, or a bullet. */
+    private static double[] flowsAt(Ask a, double coupon) {
+        return a.schedule() != null ? a.schedule().per100(coupon)
+                : a.kind() == Kind.AMORTIZING
+                ? amortizingPer100(coupon, a.years()) : bulletPer100(coupon, a.months());
+    }
+
+    /** Those payments' value per 100 at yield y: on the ask's pricer with y over fair as the spread, or at y flat. */
+    private static double priceAt(Ask a, double[] flows, double y) {
+        return a.pricer() != null ? a.pricer().per100(flows, y - a.fair()) : Debt.presentValue(flows, y);
+    }
+
+    /** Do the bids at this yield cover the issue, the households reading a unit of face at what the dearest price says? */
+    private static boolean covered(double y, Bidders b, Ask a, Dearest dearest) {
+        return bidsAt(y, b, a, dearest).total() >= a.face();
     }
 
     /**
