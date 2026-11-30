@@ -54,7 +54,7 @@
 
 **Uses:** [ForeignAccounts](ForeignAccounts.md) (102), [Game](Game.md) (27), [Sectors](Sectors.md) (17), [GameFiles](GameFiles.md) (9), [Retail](Retail.md) (9), [TempDirs](TempDirs.md) (8), [MoneyAudit](MoneyAudit.md) (7), [Good](Good.md) (7), [Founding](Founding.md) (6), [CurrencyCheck](CurrencyCheck.md) (6), [BuildingManager](BuildingManager.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [WorldMarket](WorldMarket.md) (4), [Landmasses](Landmasses.md) (4), [Fitout](Fitout.md) (2), [Sector](Sector.md) (2), [GoodsMarket](GoodsMarket.md) (2), [Construction](Construction.md) (1), [CentralBank](CentralBank.md) (1), [Consumption](Consumption.md) (1)
 
-**Used by (8):** [BankRulesCheck](BankRulesCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [PassThroughCheck](PassThroughCheck.md), [RealDollarCheck](RealDollarCheck.md), [WorldMoneysCheck](WorldMoneysCheck.md)
+**Used by (7):** [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [PassThroughCheck](PassThroughCheck.md), [RealDollarCheck](RealDollarCheck.md), [WorldMoneysCheck](WorldMoneysCheck.md)
 
 ## Sections
 
