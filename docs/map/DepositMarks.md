@@ -1,4 +1,4 @@
-# DepositMarks.java - 164 lines · 12 methods · 6 constants · model
+# DepositMarks.java - 341 lines · 27 methods · 6 constants · model
 
 `ham/citybuildersim/DepositMarks.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -19,9 +19,15 @@
 > The squares of the thinning are ICON_PX pixels across on the screen but lie on the ground, not on the view (squareOf()): a drag
 > moves every deposit and every square with it, so the icons kept do not change while the view pans.
 
-**Uses:** [Deposit](Deposit.md) (10), [Resource](Resource.md) (4), [MapFrame](MapFrame.md) (4), [CityLand](CityLand.md) (3), [World](World.md) (1), [LandMap](LandMap.md) (1)
+**Uses:** [Deposit](Deposit.md) (21), [CityLand](CityLand.md) (21), [World](World.md) (15), [Resource](Resource.md) (12), [MapFrame](MapFrame.md) (5), [LandMap](LandMap.md) (2)
 
-**Used by (2):** [MapCheck](MapCheck.md), [MapView](MapView.md)
+**Used by (4):** [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md)
+
+## Sections
+
+| line | section |
+|---:|---|
+| 123 | THE WORLD'S PART READ AWAY FROM THE SCREEN (MWT1, 2026-11-30) |
 
 ## Constants
 
@@ -38,17 +44,32 @@
 
 | line | field | says |
 |---:|---|---|
-| 129 | `private boolean have` |  |
-| 130 | `private double x0, y0, x1, y1, scale` |  |
-| 131 | `private long key` |  |
-| 132 | `private List<Deposit> found` |  |
-| 133 | `private int searches` |  |
+| 146 | `private final World.Key world` |  |
+| 147 | `private final boolean old` |  |
+| 148 | `private final long key` |  |
+| 149 | `private final int x0, y0, across, down` |  |
+| 150 | `private CityLand.CellFields[][] of` |  |
+| 197 | `private Cells have` |  |
+| 199 | `private volatile Cells asked` | Those being read (or that failed: they stand until the land's key or the box moves, so a file that will not read is not asked for every frame). |
+| 201 | `private boolean failed` | Whether `asked` came back unread. |
+| 237 | `private final Reads reads` |  |
+| 238 | `private boolean boxed, have` |  |
+| 239 | `private double x0, y0, x1, y1, scale` |  |
+| 240 | `private CityLand land` |  |
+| 241 | `private long key` |  |
+| 242 | `private List<Deposit> found` |  |
+| 243 | `private int searches` |  |
+| 297 | `private final Reads reads` |  |
+| 298 | `private CityLand land` |  |
+| 299 | `private boolean have` |  |
+| 300 | `private long key` |  |
+| 301 | `private List<Deposit> found` |  |
 
-## Methods, in file order
+## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 26 | 139 | **type** `public final class DepositMarks` | The deposits the land office's map marks when it is zoomed far out: which to find for a view, which of them to draw, and the mark each is drawn with - what ui/MapView draws its icons by and MapCheck holds, without the... |
+| 26 | 316 | **type** `public final class DepositMarks` | The deposits the land office's map marks when it is zoomed far out: which to find for a view, which of them to draw, and the mark each is drawn with - what ui/MapView draws its icons by and MapCheck holds, without the... |
 | 46 | 1 | `private DepositMarks()` |  |
 | 49 | 12 | `public static String mark(Resource r)` | The mark a resource's icon carries: Iron "Fe", Oil "O", Stone "St", Coal "C", Copper "Cu", Uranium "U", Gold "Au"; empty for forest, which has no fields. |
 | 63 | 5 | `public static boolean darkInk(Resource r)` | Whether the mark is written dark (the light colours: stone, uranium, copper) rather than white (iron, oil, coal): by the luminance of Resource.colour(). |
@@ -58,8 +79,32 @@
 | 89 | 8 | `private static List<Deposit> find(CityLand land, double x0, double y0, double x1, double y1)` |  |
 | 99 | 4 | `public static long squareOf(Deposit d, MapFrame f)` | The thinning's square a deposit's centre falls in on a view's scale, ICON_PX pixels across, on the ground (see the class's note): one number a square. |
 | 109 | 13 | `public static List<Deposit> thin(List<Deposit> found, MapFrame f)` | The deposits to draw in a view, from those found: each mapped to the screen through the frame, those whose icon is wholly off the screen left out, and in each square (squareOf()) the one with the most sites kept - on ... |
-| 128 | 36 | **type** `public static final class Search` | The deposits found for a view, kept: a search is made for a box SEARCH_TIMES the view's size and made again only when the view leaves that box, its scale is more than RESCALE_MOST times or under 1/RESCALE_MOST of the ... |
-| 136 | 18 | `public List<Deposit> forView(CityLand land, long key, MapFrame f)` _(in DepositMarks.Search)_ | The deposits in the view's box and about it, found afresh only when the view or the land has moved off the last search; empty past ICON_CELLS_MOST cells (nothing is searched). |
-| 156 | 1 | `public int searches()` _(in DepositMarks.Search)_ | How many searches it has made. |
-| 159 | 4 | `public void forget()` _(in DepositMarks.Search)_ | Forgets the last search (a new game, a replay): the next view searches. |
+
+### THE WORLD'S PART READ AWAY FROM THE SCREEN (MWT1, 2026-11-30) (lines 123-341)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 142 | 1 | **type** `public interface Away` | What reads the world away from the screen's thread: runs `world` there, then `back` on the screen's - whether it failed or not - and has the view drawn again. |
+| 142 | 1 | `void read(Runnable world, Runnable back)` _(in DepositMarks.Away)_ |  |
+| 145 | 49 | **type** `private static final class Cells` | The world's part of a search: each cell's fields under a box, resource by resource. |
+| 153 | 10 | `Cells(CityLand land, long key, int[] under)` _(in DepositMarks.Cells)_ | For the cells `under` a box (CityLand.cellsUnder(): a rectangle, row by row), of the city's world, the old world's too where the city holds ground under it; asked while the land's key was `key`. |
+| 165 | 11 | `void read()` _(in DepositMarks.Cells)_ | Reads them from the world, in the order a search asks for them: any thread. |
+| 178 | 1 | `boolean isRead()` _(in DepositMarks.Cells)_ | Whether read() ran to its end. |
+| 181 | 6 | `boolean hold(CityLand land, int[] under)` _(in DepositMarks.Cells)_ | Whether the cells `under` a box are among them, for this city. |
+| 189 | 4 | `List<Deposit> find(CityLand land, Resource r, double bx0, double by0, double bx1, double by1, int most)` _(in DepositMarks.Cells)_ | The fields of a resource in a box as this city sees them: LandMap.fieldsIn(), from the cells in hand. |
+| 196 | 33 | **type** `private static final class Reads` | The cells last read for a search, and those asked for: the screen's thread's. |
+| 204 | 24 | `Cells under(CityLand land, long key, double x0, double y0, double x1, double y1, Away away)` _(in DepositMarks.Reads)_ | The cells under a box, if they are in hand; else null, and they are asked of `away`, once. |
+| 236 | 58 | **type** `public static final class Search` | The deposits found for a view, kept: a search is made for a box SEARCH_TIMES the view's size and made again only when the view leaves that box, its scale is more than RESCALE_MOST times or under 1/RESCALE_MOST of the ... |
+| 246 | 1 | `public List<Deposit> forView(CityLand land, long key, MapFrame f)` _(in DepositMarks.Search)_ | The deposits in the view's box and about it, found afresh only when the view or the land has moved off the last search; empty past ICON_CELLS_MOST cells (nothing is searched). |
+| 249 | 31 | `public List<Deposit> forView(CityLand land, long key, MapFrame f, Away away)` _(in DepositMarks.Search)_ | ...with the world read by `away` (null: here): the deposits found last for this city while it is. |
+| 282 | 1 | `public List<Deposit> found()` _(in DepositMarks.Search)_ | The deposits in hand: what forView() last answered. |
+| 285 | 1 | `public int searches()` _(in DepositMarks.Search)_ | How many searches it has made. |
+| 288 | 5 | `public void forget()` _(in DepositMarks.Search)_ | Forgets the last search (a new game, a replay): the next view searches. |
+| 296 | 45 | **type** `public static final class Near` | The deposits in a box about the city's land, kept until the land or its key moves: the dots of the middle views (MapView.deposits()), the world read as Search reads it. |
+| 304 | 1 | `public boolean holds(CityLand land, long key)` _(in DepositMarks.Near)_ | Whether the deposits in hand are this city's, found at this key: find() has nothing to do. |
+| 307 | 13 | `public List<Deposit> find(CityLand land, long key, double x0, double y0, double x1, double y1, int most, Away away)` _(in DepositMarks.Near)_ | The deposits in a box, at most `most` in all, resource by resource in Resource's order; those found last for this city while the world is read by `away` (null: read here). |
+| 322 | 1 | `public List<Deposit> found()` _(in DepositMarks.Near)_ | The deposits in hand. |
+| 325 | 1 | `public List<Deposit> none(CityLand land, long key)` _(in DepositMarks.Near)_ | Keeps none for this city at this key: where a box is too wide to search. |
+| 327 | 6 | `private List<Deposit> keep(CityLand land, long key, List<Deposit> all)` _(in DepositMarks.Near)_ |  |
+| 335 | 5 | `public void forget()` _(in DepositMarks.Near)_ | Forgets what was found (a new game, a replay); the world's cells in hand stay. |
 

@@ -88,6 +88,8 @@ public final class MapWaitCheck {
         private final List<Read> reads = Collections.synchronizedList(new ArrayList<>());
         private final Set<Thread> stuck = new HashSet<>();
         private volatile BiPredicate<Long, Thread> hold;
+        /** Every place in the file that has been read, kept over clear(). */
+        private final Set<Long> seen = Collections.synchronizedSet(new HashSet<>());
         /** What a read throws, asked after it is let go; null for a read that goes through. */
         volatile Callable<Throwable> fail;
         /** Whose reads are noted with where they came from: a thread's name. */
@@ -102,6 +104,7 @@ public final class MapWaitCheck {
                 for (int i = 3; i < at.length && b.length() < 400; i++) if (at[i].getClassName().startsWith("ham.")) b.append(at[i].getFileName()).append(':').append(at[i].getLineNumber()).append(' ');
                 stack = b.toString();
             }
+            seen.add(pos);
             reads.add(new Read(pos, t.getName(), t.threadId(), t.getPriority(), stack));
             BiPredicate<Long, Thread> h = hold;
             if (h != null && h.test(pos, t)) {
@@ -162,6 +165,11 @@ public final class MapWaitCheck {
         long readsAt(long pos) { return reads().stream().filter(r -> r.pos == pos).count(); }
 
         void clear() { reads.clear(); }
+
+        /** The places read so far. */
+        Set<Long> seen() {
+            synchronized (seen) { return new HashSet<>(seen); }
+        }
     }
 
     /** A call on a thread of its own. */
@@ -627,8 +635,9 @@ public final class MapWaitCheck {
         boolean six = all.await(LIMIT_S, java.util.concurrent.TimeUnit.SECONDS);
         may.set(2);
         go.countDown();
+        boolean madeAll = making.ends();
         check("a making on six threads, told to use two, goes on with two at most (" + late.size() + ") and makes every band",
-                making.ends() && six && making.threw == null && ran.get() == 18 && late.size() <= 2 && !late.isEmpty());
+                madeAll && six && making.threw == null && ran.get() == 18 && late.size() <= 2 && !late.isEmpty());
         AtomicInteger begun = new AtomicInteger();
         List<Runnable> bad = new ArrayList<>();
         for (int j = 0; j < 400; j++) {
@@ -809,6 +818,19 @@ public final class MapWaitCheck {
         return n;
     }
 
+    /** A month of the window's city, its report not printed. */
+    static void month(MapWaitBench b) throws Exception {
+        Exception[] threw = new Exception[1];
+        LandmassCheck.quietly(() -> {
+            try {
+                b.month();
+            } catch (Exception e) {
+                threw[0] = e;
+            }
+        });
+        if (threw[0] != null) throw threw[0];
+    }
+
     static void window(byte[] fixture) throws Exception {
         out.println("--- 7. the window: no picture until the zoom asks, no read on the screen's thread, and what comes late is drawn ---");
         String cannot = MapWaitBench.startJavaFx();
@@ -859,17 +881,18 @@ public final class MapWaitCheck {
             List<Deposit> icons = b.drawnIcons(), wanted = b.wanted();
             check("let go, the icons come and are drawn with nothing touched: " + icons.size() + ", the ones a search on the spot finds", settled && b.drawn() > drawn && !icons.isEmpty() && icons.equals(wanted));
             gate.clear();
-            b.month();
+            month(b);
             b.settle(false);
             check("a month later they are there still", b.drawnIcons().equals(b.wanted()));
             check("no picture has been asked for at " + String.format("%.3f", b.kmPx()) + " km a pixel", !b.pictureAsked() && GlobePicture.best(d) == null && named("globe-picture").isEmpty());
 
-            // out to the globe, the picture's reads held
+            // out to the globe, the picture's reads held: those of tiles the city has not read, so that what waits here waits for the picture's queue and not for the one tile it is in
             gate.clear();
-            gate.hold((pos, t) -> t.getName().equals("globe-picture"));
+            Set<Long> citys = gate.seen();
+            gate.hold((pos, t) -> t.getName().equals("globe-picture") && !citys.contains(pos));
             while (notches++ < 60 && !b.pictureAsked() && b.level() >= 0) {
                 b.out();
-                b.settle(false);
+                b.settle(true);
             }
             double askedAt = b.kmPx();
             check("the picture is asked for as the zoom comes near the globe and before it: at " + String.format("%.3f", askedAt) + " km a pixel, the hand-over at " + GlobeFrame.HANDOFF_KM,
@@ -877,17 +900,17 @@ public final class MapWaitCheck {
             check("fixture: its threads are in their reads, held", gate.stuck(1));
             while (notches++ < 90 && b.tier() != GlobeFrame.PICTURE) {
                 b.out();
-                b.settle(false);
+                b.settle(true);
             }
             drawn = b.drawn();
             b.in();
             b.out();
-            b.settle(false);
+            b.settle(true);
             check("on the globe before its picture is made the screen draws on (" + MapWaitBench.ANSWERS_S + " s at most an answer), the picture not there", MapWaitBench.answers() && b.tier() == GlobeFrame.PICTURE && b.drawn() > drawn && GlobePicture.best(d) == null);
-            Run<Object> month = Run.start("a month", () -> { b.month(); return null; });
+            Run<Object> month = Run.start("a month", () -> { month(b); return null; });
             check("...and a month runs with the picture's reads held", month.ends() && month.threw == null && gate.stuckNow() > 0);
             check("...its threads a share of the cores and of normal priority", named("globe-picture").size() <= GlobePicture.threads() + 1 && named("globe-picture").stream().allMatch(t -> t.getPriority() >= Thread.NORM_PRIORITY));
-            b.settle(false);
+            b.settle(true);
             drawn = b.drawn();
             gate.letGo();
             boolean made = until(() -> {

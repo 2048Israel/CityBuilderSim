@@ -27,7 +27,7 @@
 
 **Uses:** [PolicyScreen](PolicyScreen.md) (11), [UserInterface](UserInterface.md) (7), [GameFiles](GameFiles.md) (5), [Game](Game.md) (4), [KeptBench](KeptBench.md) (4), [Sector](Sector.md) (4), [MiniMapFrame](MiniMapFrame.md) (2), [FollowBench](FollowBench.md) (2), [LongPlaytest](LongPlaytest.md) (2), [GamePrefs](GamePrefs.md) (2), [MapView](MapView.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (1), [SectorScreen](SectorScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [FinancesScreen](FinancesScreen.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [ZoningScreen](ZoningScreen.md) (1), [ResearchScreen](ResearchScreen.md) (1)
 
-**Used by (2):** [FrameBench](FrameBench.md), [SteadyBench](SteadyBench.md)
+**Used by (3):** [FrameBench](FrameBench.md), [MapWaitBench](MapWaitBench.md), [SteadyBench](SteadyBench.md)
 
 ## Sections
 
