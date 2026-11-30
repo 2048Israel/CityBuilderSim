@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-HBS1-cNnmD0qh -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — HBS1, a save right after a hand build reloads exactly — 2026-11-30, ready, see docs/queue/HBS1-notes.md

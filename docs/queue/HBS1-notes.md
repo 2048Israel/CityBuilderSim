@@ -215,6 +215,8 @@ turns 6 red.
   6f749e8b13e286303b690bdde7cdd00a, t-house 666ae162b6ecb1cbfb5b7eecca2b903e, t-labour c9d7ad5b039023e74215c6aca4edbd3f, t-month
   e599abf6dfdaba032904fb9a5f5aa453, t-pop 8b933a09640ba7e95ac99d85e5028ebf. No ensemble.
 - The second look's mend (the unit) is at 00ce0267d: the section 318 of 318, by scratch run.
+- **The dry run** (gate box, run `cbs-gate-HBS1-cNnmD0qh`, 2026-11-30, branch 27833b5c3 on main d6b54d4e5 = 0.9.231, pick ALL): exit 0; 264 harnesses run, 247 passed, 17 known red
+  (every line main's), `unnamed.txt` empty, Stale 0 firm. SaveFileCheck and CentralBankCheck green.
 
 ## 4. Found unsaved or unreset that is not a hand build's (queued)
 
