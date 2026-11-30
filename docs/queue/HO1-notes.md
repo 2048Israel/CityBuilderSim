@@ -260,3 +260,13 @@ has more than one home per structure ★; else freehold.
   MoneyAudit lines from paidToTreasury(), insuranceClaimed(), leftTheCity(), the flow(...) names,
   accountCash(), the prepaid debt; a cohort's cost claims to Real Estate through bookUpkeepSold as the owners'
   costs are (4b1 put them straight to cash); the positions and the titles must agree (takeIn clamps).
+- 4c1 (wiring): owner bills as fixed bills in the settlement (HouseholdBalance: OwnerLine, payOwnerBills), the
+  charge and rate providers set in Game.syncHouseholdAccounts before advanceMonth, the postings after
+  Parking.settleCommon, homeMarket.month after motoring.month, setHomesHeldElsewhere once in buildWorld, deposit
+  interest to the accounts (creditInterest), getSectorDeposits. Audit lines: + bank HomeMortgagePrincipal,
+  + treasury HomePropertyTax, + RE HomeFees, + RE HomeCosts, + households HomeDownPayments, + treasury
+  HomeClosingTax, - households HomeSaleProceeds / HomeProceedsLeft, - bank HomeSaleInterest; RE's pool +
+  accountCash(). takeIn clamps to the holding's vacant homes (it had aborted the month on a title gap of 1e-5).
+- Mend (after 4c1): allocate made sparse and the consideration set capped (it ran out of memory on the
+  catalogue city: requests x listings dense); behind ramps toward homes x unpaid share over ARREARS_MONTHS 3
+  (the additive form defaulted most of a one-month miss); ParkingCheck's fixtures take an owner-free market.
