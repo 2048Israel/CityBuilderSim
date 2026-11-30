@@ -146,7 +146,7 @@ if [ "$PICK" = 1 ]; then
 fi
 
 # --- timing: hard for --timing alone, soft for every other run (TM1; BP1 made it always) --
-TIMED=""
+TIMED=""; ADMIT=""
 if [ "$TIMING" = 1 ]; then
     TIMED="-Dcbs.timing=hard"
     set -- --timing "$@"
@@ -170,7 +170,9 @@ if [ "$FAST" = 0 ] && [ "$RUNSUITE" = 1 ]; then
     rm -f "$OUT/timing.tsv"   # the figures of this run alone (TM3)
     if [ "$BOX" = 1 ]; then   # GB7: there this same script runs the suite and judges it by this record; 9 is "here"
         export CBS_GATE_NIGHTLY; bash tools/check-box.sh "$@"; SUITE_EXIT=$?
-        case "$SUITE_EXIT" in 0|3|4) RUNSUITE=0 ;; 9) SUITE_EXIT=0 ;; *) FAILED=1; RUNSUITE=0 ;; esac
+        case "$SUITE_EXIT" in 0|3|4) RUNSUITE=0 ;;
+            9) SUITE_EXIT=0; ADMIT=$(command -v bash); ! command -v cygpath > /dev/null || ADMIT=$(cygpath -m "$ADMIT") ;;   # one harness at a time, each asked of the laptop's rule
+            *) FAILED=1; RUNSUITE=0 ;; esac
     fi
 fi
 if [ "$FAST" = 0 ] && [ "$RUNSUITE" = 1 ]; then
@@ -178,7 +180,7 @@ if [ "$FAST" = 0 ] && [ "$RUNSUITE" = 1 ]; then
     # A builder's harness gets an hour on the box, two on the laptop (CentralBankCheck takes 70 minutes there); a gate's keeps GF1's limit.
     [ "$BUILDER" = 0 ] || TIMED="$TIMED -Dcbs.harness.seconds=$([ -n "${CBS_GATE_ON_BOX:-}" ] && echo 3600 || echo 7200)"
     # -Xms64m: the runner holds little; its default initial heap was 616 MB of commit (SP1)
-    java -Xms64m $TIMED -Dcbs.timing.tsv="$OUT/timing.tsv" -Dcbs.knownReds="$OUT/known-reds.txt" -Dstdout.encoding=UTF-8 -cp "$CP" ham.citybuildersim.AllChecks -f "$@" 2>&1 | quiet | tr -d '\r' > "$SUITE"
+    java -Xms64m $TIMED -Dcbs.timing.tsv="$OUT/timing.tsv" -Dcbs.knownReds="$OUT/known-reds.txt" ${ADMIT:+-Dcbs.parallel=1 "-Dcbs.admit=$ADMIT"} -Dstdout.encoding=UTF-8 -cp "$CP" ham.citybuildersim.AllChecks -f "$@" 2>&1 | quiet | tr -d '\r' > "$SUITE"
     suite_verdict
     grep ' SOFT, not counted ' "$SUITE" | sed 's/^/timing    /'
     grep ' OBSERVED, not counted: ' "$SUITE" | sed 's/^/observed  /'

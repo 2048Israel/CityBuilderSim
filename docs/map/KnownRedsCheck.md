@@ -1,4 +1,4 @@
-# KnownRedsCheck.java - 359 lines · 12 methods · 8 constants · harnesses
+# KnownRedsCheck.java - 376 lines · 12 methods · 8 constants · harnesses
 
 `ham/citybuildersim/KnownRedsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -14,14 +14,14 @@
 > preserving an in-time child's exit and output. Fixture output stays out of
 > this harness's own log so its intentional failures cannot be misread.
 
-**Uses:** [AllChecks](AllChecks.md) (92), [KnownReds](KnownReds.md) (7), [TempDirs](TempDirs.md) (1)
+**Uses:** [AllChecks](AllChecks.md) (94), [KnownReds](KnownReds.md) (7), [TempDirs](TempDirs.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 209 | 6. A HARNESS AND ITS DESCENDANTS HAVE A LIMIT (GF1) |
-| 253 | 8. A HARNESS'S OWN TALLY FOLLOWS ITS ASSERTIONS (R2b-J) |
+| 215 | 6. A HARNESS AND ITS DESCENDANTS HAVE A LIMIT (GF1) |
+| 270 | 8. A HARNESS'S OWN TALLY FOLLOWS ITS ASSERTIONS (R2b-J) |
 
 ## Constants
 
@@ -46,31 +46,31 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 332 | **type** `public class KnownRedsCheck` | The harness for AllChecks' known reds, time limit and resource admission. |
+| 28 | 349 | **type** `public class KnownRedsCheck` | The harness for AllChecks' known reds, time limit and resource admission. |
 | 33 | 4 | `static void check(String label, boolean ok)` | This harness's own assertion line, the suite's. |
 | 67 | 17 | **type** `public static class Fixture` | A miniature harness for a child JVM: one assertion that fails, a passing one whose label says FAILS, and when -Dknownreds.second=true a second that fails; its exit status is its count of failures, as any harness's. |
 | 68 | 15 | `public static void main(String[] args)` _(in KnownRedsCheck.Fixture)_ |  |
 | 86 | 1 | **type** `private record Run(int exit, List<String> printed)` | One run of the fixture: its exit status and the failing lines of its log, as AllChecks -f reads them. |
 | 88 | 62 | `public static void main(String[] args) throws Exception` |  |
 | 152 | 41 | `static void resourceAdmission()` | MG1 fixtures cause each hold through injected readings, independently of this PC's load. |
-| 195 | 13 | **type** `public static class LimitFixture` | A fixture with a never-ending descendant, or an immediate successful exit. |
-| 196 | 11 | `public static void main(String[] args) throws Exception` _(in KnownRedsCheck.LimitFixture)_ |  |
+| 195 | 19 | **type** `public static class LimitFixture` | A fixture with a never-ending descendant, or an immediate successful exit. |
+| 196 | 17 | `public static void main(String[] args) throws Exception` _(in KnownRedsCheck.LimitFixture)_ |  |
 
-### 6. A HARNESS AND ITS DESCENDANTS HAVE A LIMIT (GF1) (lines 209-252)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 212 | 40 | `private static void limited(Path tmp) throws Exception` |  |
-
-### 8. A HARNESS'S OWN TALLY FOLLOWS ITS ASSERTIONS (R2b-J) (lines 253-359)
+### 6. A HARNESS AND ITS DESCENDANTS HAVE A LIMIT (GF1) (lines 215-269)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 256 | 38 | `private static void tallies(Path tmp, Set<String> parts, Path record) throws Exception` |  |
-| 296 | 9 | `private static int quiet(java.util.concurrent.Callable<Integer> judged) throws Exception` | The common judge's exit, its console line kept out of this harness's log. |
-| 307 | 18 | `private static Run run(Path folder, boolean second, boolean tally) throws Exception` | Starts the fixture as AllChecks starts a harness and returns its exit status and failing lines. |
-| 327 | 1 | **type** `private record Judged(int exit, String output)` | What batch-check.sh --judge said and exited with. |
-| 330 | 15 | `private static Judged judge(Path folder, String suiteText, Path record) throws Exception` | Runs the script on a saved suite log against a record, from the repository root, which is where the suite runs. |
-| 347 | 3 | `private static String slashes(Path p)` | A path as a POSIX shell takes it on every system: forward slashes. |
-| 352 | 6 | `private static String suiteLog(Run run, Set<String> known)` | A suite log as AllChecks -f would print it for this one failed harness: its report, a blank line, the summary. |
+| 218 | 51 | `private static void limited(Path tmp) throws Exception` |  |
+
+### 8. A HARNESS'S OWN TALLY FOLLOWS ITS ASSERTIONS (R2b-J) (lines 270-376)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 273 | 38 | `private static void tallies(Path tmp, Set<String> parts, Path record) throws Exception` |  |
+| 313 | 9 | `private static int quiet(java.util.concurrent.Callable<Integer> judged) throws Exception` | The common judge's exit, its console line kept out of this harness's log. |
+| 324 | 18 | `private static Run run(Path folder, boolean second, boolean tally) throws Exception` | Starts the fixture as AllChecks starts a harness and returns its exit status and failing lines. |
+| 344 | 1 | **type** `private record Judged(int exit, String output)` | What batch-check.sh --judge said and exited with. |
+| 347 | 15 | `private static Judged judge(Path folder, String suiteText, Path record) throws Exception` | Runs the script on a saved suite log against a record, from the repository root, which is where the suite runs. |
+| 364 | 3 | `private static String slashes(Path p)` | A path as a POSIX shell takes it on every system: forward slashes. |
+| 369 | 6 | `private static String suiteLog(Run run, Set<String> known)` | A suite log as AllChecks -f would print it for this one failed harness: its report, a blank line, the summary. |
 

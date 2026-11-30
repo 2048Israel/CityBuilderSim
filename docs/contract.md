@@ -101,9 +101,8 @@ own words, and it is the requirement.
   mails `jerus` and runs here ("notify me then run on laptop"). Its runs are in
   `~/cbs/runs` there, copied home at the end; `--reuse` and a ship file's
   gate-run name the box's run, as `gate: run` prints it. `tools/nightly.sh` too
-  runs there, the box held whole, its verdict copied home (GB2), and builders'
-  checks while it is free (GB7, section 4). What the box is and what it
-  measured, alone and 8 or 16 jobs at once: `docs/gatebox.md`.
+  runs there, its verdict copied home (GB2), and builders' checks while it is
+  free (GB7, section 4). What the box is and what it measured: `docs/gatebox.md`.
 - **Still his to decide** (`docs/queue/WC1.md`), unanswered: what the
   orchestrator becomes once MemWatch dispatches; who keeps the gate day to day;
   which of the standing rules stay as they are (he said in the MemWatch session
@@ -191,18 +190,14 @@ own words, and it is the requirement.
   CU2, 2026-11-16). One Sonnet subagent per session at a time (2026-10-21: the
   commit charge reached 43 of 54 GB and a suite died with CreateProcess error
   1450).
-- **Checks while building:** `./batch-check.sh --fast`, here, and the harnesses
-  you name (`./batch-check.sh Name ...`, the long ones too) or `--pick`. Those
-  run on the gate box while it is free, your tree with them as it stands,
-  committed or not; `--here` keeps them here (GB7; Jerus, 2026-11-29: "its free
-  its available or if something going in next 5-10 minutes then no"). A gate,
-  dry run, night or ensemble there, or reserved, sends one to the laptop (under
-  85% committed, one harness a call, none beside a gate or a dry run there:
-  FB8's timed out under builders' long runs); one that comes stops it, to run
-  again. `AllChecks -f` gives a red harness's assertions; never a full rerun to
-  find one, nor a baseline suite of main, whose last gate gives its reds (BP1).
-  Builders' runs time soft; speed is judged nightly on main
-  (`tools/nightly.sh`; 2026-11-11: "Judge it nightly").
+- **Checks while building:** `./batch-check.sh --fast`, and the harnesses you
+  name (`./batch-check.sh Name ...`, long ones too) or `--pick`: on the gate box
+  while it is free (GB7), else here, one harness at a time under 85% committed
+  and none beside a gate or dry run (FB8's timed out under builders' long runs,
+  2026-11-17); with `--here`, keep that yourself. `AllChecks -f` gives a red
+  harness's assertions, never a full rerun to find one, nor a baseline suite of
+  main, whose last gate gives its reds (BP1). Builders' runs time soft; speed is
+  judged nightly on main (`tools/nightly.sh`; 2026-11-11: "Judge it nightly").
 - **The ensemble** (`tools/ensemble/ensemble.sh <label>`) runs once on the
   final model only when the default trace moves beyond runtime, against the
   newest `docs/ensemble/` baseline, never a rerun of main; its `baseline.md`,

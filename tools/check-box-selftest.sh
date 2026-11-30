@@ -11,9 +11,9 @@ FAILS=0; N=0
 ok() { N=$((N + 1)); if "$@" > /dev/null 2>&1; then echo "PASS  $LABEL"; else echo "FAIL  $LABEL"; FAILS=$((FAILS + 1)); cp "$TA/out.txt" "$TA/fail-$N.txt" 2> /dev/null; fi; }
 upto() { i=0; while [ "$i" -lt 60 ] && ! sh -c "$1"; do sleep 1; i=$((i + 1)); done; }
 said() { grep -q -F -- "$1" "$TA/out.txt"; }
-REAL_JAVA=$(command -v java); export REAL_JAVA TA
-mkdir -p "$TA/bin" "$TA/home" "$TA/boxhome/cbs"; cd "$TA" || exit 2
-# the stubs: a harness is red where its source says so, holds while HOLD stands, and marks each moment it runs
+REAL_JAVA=$(command -v java); REAL_GIT=$(command -v git); REAL_MKTEMP=$(command -v mktemp); export REAL_JAVA REAL_GIT REAL_MKTEMP TA
+mkdir -p "$TA/bin" "$TA/home" "$TA/proc" "$TA/boxhome/cbs"; cd "$TA" || exit 2
+# the stubs: a harness is red where its source says so, holds while HOLD stands, and marks each moment it runs; asked as AllChecks asks
 cat > bin/mvn <<'STUB'
 #!/bin/sh
 for a in "$@"; do case $a in -Dmdep.outputFile=*) echo stub.jar > "${a#*=}"; exit 0 ;; esac; done
@@ -31,11 +31,12 @@ case "$*" in
 esac
 W=here; [ -z "${CBS_GATE_ON_BOX:-}" ] || W=box
 echo "$W $(pwd) $* JDK=${JDK_JAVA_OPTIONS:-}" >> "$TA/runs.log"
-while [ "$1" != -f ]; do shift; done; shift; F=0; R=0; : > target/checks/times.tsv; A=" $* "
+ASK=; while [ "$1" != -f ]; do case $1 in -Dcbs.admit=*) ASK=${1#*=} ;; esac; shift; done; shift; F=0; R=0; : > target/checks/times.tsv; A=" $* "
 for f in src/main/java/ham/citybuildersim/*Check.java; do
     h=$(basename "$f" .java)
     case $A in *" --gate "*) case $h in NnCheck) case $A in *" NnCheck "*) ;; *) continue ;; esac ;; esac ;;
     *) m=0; for a in "$@"; do ! printf '%s' "$h" | grep -q -i -F -- "$a" || m=1; done; [ "$m" = 1 ] || continue ;; esac
+    [ -z "$ASK" ] || until "$ASK" tools/check-box.sh --admit >> "$TA/ask.txt"; do sleep 1; done
     echo "$W ran $h" > "target/checks/$h.log"; R=$((R + 1)); c=0
     ! grep -q HOLDS "$f" || { echo $$ > "$TA/$W.held"; while [ -e "$TA/hold" ]; do date +%s > "$TA/$W.tick"; sleep 1; done; }
     t=$(sed -n 's/.*FAILS: //p' "$f"); [ -z "$t" ] || { c=1; F=$((F + 1)); printf '%s  FAILED - exit 1 (0.1s)\n    %s FAIL\n' "$h" "$t"; }
@@ -52,6 +53,8 @@ while [ "$#" -gt 0 ]; do case "$1" in -o) shift 2 ;; -n) shift; exec < /dev/null
 sh -c 'echo $$ > "$TA/ssh.pid"; exec cat' | env -u CBS_KNOWN_REDS -u CBS_GATE_NIGHTLY -u JDK_JAVA_OPTIONS HOME="$TA/boxhome" sh -c "$2"   # ssh.pid killed is the connection dropped
 STUB
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$TA/bus.log"\n' > bin/bus
+printf '#!/bin/sh\ncase "$HOME: $* " in */boxhome:*" fetch "*) while [ -e "$TA/hang" ]; do date +%%s > "$TA/fetch.tick"; sleep 1; done ;; esac\nexec "$REAL_GIT" "$@"\n' > bin/git
+printf '#!/bin/sh\ncase $* in *boxhome/cbs/runs/check-*) [ ! -f "$TA/says" ] || { read -r s < "$TA/says"; [ "$s" != fail ] || exit 1; [ "$s" = nothing ] || echo "$s"; exit 0; } ;; esac\nexec "$REAL_MKTEMP" "$@"\n' > bin/mktemp
 chmod +x bin/*; echo 50 > pct
 # the repository: the files under test and harnesses of one line
 export GIT_CONFIG_GLOBAL="$TA/gitconfig"; git config --global user.name selftest; git config --global user.email selftest@example.invalid; git config --global core.autocrlf false
@@ -66,7 +69,7 @@ git -C w1 add -A; git -C w1 commit -q -m main; git -C w1 remote add origin "$TA/
 git clone -q origin.git boxhome/cbs/main; git -C w1 worktree add -q -b batch/W2 ../w2; git -C w1 checkout -q -b batch/W1
 set_() { echo "// $2" > "$TA/w1/$J/$1.java"; }   # what a harness's source says, uncommitted
 check() { D=$1; shift; ( cd "$TA/$D" && HOME="$TA/home" PATH="$TA/bin:$PATH" CBS_BUS="$TA/bin/bus" CBS_GATE_SSH="$TA/bin/fake-ssh" CBS_GATE_HOST="${BOXNAME-box}" \
-    CBS_CHECK_POLL=1 CBS_ME=builder sh ./batch-check.sh "$@" ) > "$TA/${OUTF:-out.txt}" 2>&1; RC=$?; }
+    CBS_PROC="$TA/proc" CBS_CHECK_POLL=1 CBS_ME=builder sh ./batch-check.sh "$@" ) > "$TA/${OUTF:-out.txt}" 2>&1; RC=$?; }
 verdict() { grep -E '^(suite|    )' "$TA/out.txt" | grep -v 'docs/\|tools/\|src/\|^    [ M?][ M?] '; }
 ran() { : > "$TA/runs.log"; check "$@"; WHERE=$(cut -d ' ' -f1 "$TA/runs.log" | sort -u | tr '\n' ' '); }
 left() { [ -z "$(ls -d "$TA"/boxhome/cbs/runs/check-* 2> /dev/null)" ]; }
@@ -126,7 +129,56 @@ check w1 AaCheck; LABEL='...once an outage, not once a check'; ok test "$(wc -l 
 echo 90 > pct; : > runs.log; OUTF=wait.txt check w1 AaCheck & WP=$!; upto "grep -q 'waits for either' '$TA/wait.txt'"
 LABEL='...and over 85% it waits, said'; ok sh -c "grep -q 'the laptop is at 90% committed (it takes one under 85%), so this check waits for either' '$TA/wait.txt' && [ ! -s '$TA/runs.log' ]"
 rm -f boxdown; wait "$WP"; LABEL='...and takes the box when it answers again'; ok grep -q '^box ' runs.log; ok test ! -e home/.cbs-gate-box-down
-echo 50 > pct
+echo 50 > pct; gate() { mkdir proc/7; printf 'sh\0/tmp/cbs-gate-XX-12345678/ship.sh\0batch/XX\0' > proc/7/cmdline; }   # a gate on the laptop, as its /proc shows it
+: > boxdown; gate; : > runs.log; OUTF=wait.txt check w1 AaCheck & WP=$!; upto "grep -q 'waits for either' '$TA/wait.txt'"
+LABEL='beside a gate on the laptop it waits, said'; ok sh -c "grep -q 'a gate or dry run is on the laptop, so this check waits for either' '$TA/wait.txt' && [ ! -s '$TA/runs.log' ]"
+rm -r proc/7; wait "$WP"; LABEL='...until that ends'; ok grep -q '^here ' runs.log
+LABEL='a run that falls back is one harness at a time, each asked for'; ok grep -q '^here .* -Dcbs.parallel=1 -Dcbs.admit=.*bash' runs.log
+ran w1 --here AaCheck; LABEL='...one that was sent with --here is not'; ok sh -c "[ '$WHERE' = 'here ' ] && ! grep -q 'cbs.admit' '$TA/runs.log'"
+set_ AaCheck HOLDS; : > hold; rm -f here.held ask.txt w1/target/checks/BbCheck.log; OUTF=wait.txt check w1 AaCheck BbCheck & WP=$!; upto "test -e '$TA/here.held'"
+echo 88 > pct; rm -f hold; upto "grep -q 88 '$TA/ask.txt'"; LABEL='...and its next one waits while the laptop is over its commit'; ok sh -c "grep -q -x 'the laptop is at 88% committed (it takes one under 85%)' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
+gate; echo 50 > pct; upto "grep -q gate '$TA/ask.txt'"; LABEL='...and while a gate is there'; ok sh -c "grep -q -x 'a gate or dry run is on the laptop' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
+rm -r proc/7; wait "$WP"; LABEL='...and then runs'; ok grep -q -x 'here ran BbCheck' w1/target/checks/BbCheck.log; git -C w1 checkout -q -- "$J"; rm -f boxdown
+mkdir cbs-gate-XX-87654321; printf 'while [ ! -e "$TA/gate.done" ]; do sleep 1; done\n' > cbs-gate-XX-87654321/ship.sh; sh "$TA/cbs-gate-XX-87654321/ship.sh" batch/XX & GP=$!; sleep 1
+LABEL='a gate that runs is seen in the real /proc'; PATH="$TA/bin:$PATH" bash w1/tools/check-box.sh --admit > out.txt; R1=$?; ok sh -c "[ $R1 = 1 ] && grep -q -x 'a gate or dry run is on the laptop' '$TA/out.txt'"; : > gate.done; wait "$GP"
+if [ -f "$SRC/target/classpath.txt" ]; then   # the real AllChecks, asking the real question of a faked laptop
+    win() { cygpath -m "$1" 2> /dev/null || echo "$1"; }; SEP=:; ! command -v cygpath > /dev/null || SEP=';'
+    echo 88 > pct; : > real.txt; ( cd w1 && CBS_PROC="$TA/proc" PATH="$TA/bin:$PATH" "$REAL_JAVA" -Dcbs.timing=soft -Dcbs.parallel=1 -Dcbs.admit="$(win "$(command -v bash)")" \
+        -cp "$(win "$SRC")/target/classes$SEP$(cat "$SRC/target/classpath.txt")" ham.citybuildersim.AllChecks -f BuildingDataCheck > "$TA/real.txt" 2>&1; echo "exit $?" >> "$TA/real.txt" ) & RP=$!
+    upto "grep -q 'start held' '$TA/real.txt'"; LABEL='AllChecks itself starts no harness while the laptop takes none, said'
+    ok sh -c "grep -q -x 'memory: BuildingDataCheck start held, the laptop is at 88% committed (it takes one under 85%)' '$TA/real.txt' && [ ! -e w1/target/checks/BuildingDataCheck.log ]"
+    echo 50 > pct; wait "$RP"; LABEL='...and starts it when it does'; ok grep -q '^1 harness run in .* 1 passed' real.txt; ok grep -q -x 'exit 0' real.txt
+else echo 'SKIP  AllChecks asking: nothing built here (./batch-check.sh --fast)'; fi
+
+echo '--- a check there has its own folder, and touches no other ---'
+mkdir -p boxhome/keep boxhome/cbs/runs/check-W1.abcdef; for d in . keep cbs/runs/check-W1.abcdef; do echo kept > "boxhome/$d/f"; done
+snap() { ( cd "$TA/boxhome" && find . -path ./cbs/main/.git -prune -o -type f -not -name '*.lock' -print | sort | while read -r f; do echo "$f $(cksum < "$f")"; done ); }
+snap > snap.before; kept() { snap | cmp -s - "$TA/snap.before"; }
+for m in fail nothing "$TA/boxhome/keep" "$TA/boxhome" "$TA/boxhome/cbs/runs/check-W1./../.." "$TA/boxhome/cbs/runs/check-W1.abcdef"; do
+    echo "$m" > says; ran w1 AaCheck; rm says; LABEL="mktemp there says ${m#"$TA/"}: nothing is unpacked, served or removed, and the check runs here"
+    ok sh -c "[ '$WHERE' = 'here ' ] && grep -q '^box  *no folder for this check could be made there' '$TA/out.txt'"; ok kept
+done
+for d in . keep cbs cbs/runs cbs/runs/check-W1.abcdef; do
+    ( cd "boxhome/$d" && HOME="$TA/boxhome" bash "$TA/w1/tools/check-box.sh" --serve W1 < /dev/null ) > out.txt 2>&1; R1=$?
+    LABEL="a serve in $d refuses, and removes nothing"; ok sh -c "[ $R1 = 1 ] && grep -q 'is no folder this check made there' '$TA/out.txt'"; ok kept
+done
+echo 1 > boxhome/cbs/runs/check-W1.abcdef/pid; ( cd boxhome/cbs/runs/check-W1.abcdef && HOME="$TA/boxhome" bash "$TA/w1/tools/check-box.sh" --serve W1 < /dev/null ) > out.txt 2>&1; R1=$?
+LABEL="...nor in a check's folder that another made"; ok sh -c "[ $R1 = 1 ] && [ -e boxhome/cbs/runs/check-W1.abcdef/f ]"; rm boxhome/cbs/runs/check-W1.abcdef/pid
+touch -d '5 minutes ago' boxhome/cbs/runs/check-W1.abcdef boxhome/keep; ran w1 AaCheck; LABEL='the sweep leaves a folder no check put its pid in'; ok sh -c "[ '$WHERE' = 'box ' ] && [ -e boxhome/cbs/runs/check-W1.abcdef/f ]"; rm -r boxhome/cbs/runs/check-W1.abcdef
+
+echo '--- a main commit the box has not ---'
+git -C w1 checkout -q -b next origin/main; git -C w1 commit -q --allow-empty -m 'main moved'; git -C w1 push -q origin next:main; git -C w1 fetch -q origin; git -C w1 checkout -q batch/W1; git -C w1 merge -q --no-edit origin/main
+B=$(git -C boxhome/cbs/main rev-parse origin/main); rm -f boxhome/cbs/tools.lock; ran w1 AaCheck
+LABEL="the run's own clone gets it, the gates' clone and its lock untouched"; ok sh -c "[ $RC = 0 ] && [ '$WHERE' = 'box ' ] && [ '$B' = \"\$(git -C boxhome/cbs/main rev-parse origin/main)\" ] && [ ! -e boxhome/cbs/tools.lock ]"
+: > hang; rm -f fetch.tick; : > runs.log; OUTF=fetch.txt check w1 AaCheck & CP=$!; upto "test -e '$TA/fetch.tick'"
+! command -v flock > /dev/null || { LABEL='while that hangs, the lock a gate needs is free'; ok flock -n "$TA/boxhome/cbs/tools.lock" true; }
+AT=$(date +%s); BOX_ --reserve KT 10 now > out.txt; wait "$CP"; LABEL='...and what comes stops it within seconds, nothing left'
+ok test "$(($(cat fetch.tick) - AT))" -le 5; ok left; ok sh -c "grep -q 'KT (reserved, 10 min more) came to the gate box' '$TA/fetch.txt' && grep -q '^here ' '$TA/runs.log'"; BOX_ --release KT > out.txt
+rm -f fetch.tick; ( cd w1 && HOME="$TA/home" PATH="$TA/bin:$PATH" CBS_BUS="$TA/bin/bus" CBS_GATE_SSH="$TA/bin/fake-ssh" CBS_GATE_HOST=box exec sh ./batch-check.sh AaCheck ) > stop.txt 2>&1 & CP=$!
+upto "test -e '$TA/fetch.tick'"; kill -KILL "$CP"; upto '[ -z "$(ls -d "$TA"/boxhome/cbs/runs/check-* 2> /dev/null)" ]'; LABEL='...and a killed caller leaves nothing'; ok left; ok test "$i" -lt 20; wait "$CP" 2> /dev/null
+sed -i 's/^FETCH=.*/FETCH=3/' w1/tools/check-box.sh; AT=$(date +%s); ran w1 AaCheck; LABEL='...and it has a limit, after which the check runs here'
+ok sh -c "[ '$WHERE' = 'here ' ] && [ $(($(cat fetch.tick) - AT)) -lt 20 ] && grep -q '^box  *the box cannot make a clone of' '$TA/out.txt'"; ok left
+rm -f hang; git -C w1 checkout -q -- tools/check-box.sh; git -C w2 merge -q --no-edit origin/main
 
 echo '--- the box is reserved for what is due ---'
 BOX_ --reserve GA 10 > out.txt; LABEL='--reserve says what it did'; ok said 'reserved for GA: no new check but its own starts there for 10 minutes, or until --release GA'
@@ -181,6 +233,8 @@ if command -v flock > /dev/null && [ -d /proc/self ]; then
     while [ "$n" -lt "$S" ]; do rm -f box.held; OUTF=slot$n.txt check w2 AaCheck & PS="$PS $!"; cp "w1/$J/AaCheck.java" "w2/$J/"; n=$((n + 1)); sleep 4; done
     OUTF=out.txt; check w1 BbCheck; LABEL="a check beyond the box's $S runs here"; ok said "the gate box has $S checks; this check runs on the laptop"; OUTF=
     rm -f hold; for p in $PS; do wait "$p"; done; git -C w2 checkout -q -- .
+    start moved.txt w1; D=$(ls -d boxhome/cbs/runs/check-W1.*); mv "$D" boxhome/aside; ln -s "$TA/boxhome/keep" "$D"; rm -f hold; wait "$CP"
+    LABEL="a run whose folder is another's at its end removes nothing"; ok sh -c "[ -L '$D' ] && [ -e boxhome/keep/f ]"; touch -h -d '5 minutes ago' "$D"; ran w1 BbCheck; ok sh -c "[ -L '$D' ] && [ -e boxhome/keep/f ]"; rm -r "$D" boxhome/aside
     start kill.txt w1; kill -KILL "$(cat boxhome/cbs/runs/check-W1.*/pid)"; upto "! kill -0 $(cat box.held) 2> /dev/null"; LABEL='a serve killed outright takes its run with it'
     ok test "$i" -lt 10; rm -f hold; wait "$CP"; for d in boxhome/cbs/runs/check-W1.*; do touch -d '5 minutes ago' "$d"; done; git -C w1 checkout -q -- "$J"; check w1 AaCheck
     LABEL='...its folder swept by the next check'; ok left

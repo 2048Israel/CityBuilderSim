@@ -110,14 +110,20 @@ the compile, the pick, the maps, Stale and the tree stay on the laptop, as do `-
   Monocle, where the laptop may open a window, and a played path can differ from the
   laptop's in the last digit (another CPU's maths): a red on one machine alone is
   looked into on the box.
-- **Free means nothing of the box's own there**: no gate, dry run, night or ensemble
-  runs, waits or is reserved. `bash tools/check-box.sh --reserve ID [MINUTES]` (10)
-  reserves it for one that is due, batch ID's own checks excepted; `--release ID` ends
-  that, and it ends by itself. With `now` after the minutes (a quiet slot for timing
-  readings) it stops the checks that run, too.
-  One that comes anyway stops the check within seconds and waits for nothing: the
-  check runs again, whole, on the laptop under 85% committed, else on whichever frees
-  first.
+- **Free means nothing of the box's own there** (Jerus, 2026-11-29: "preserving for
+  gates and ensembles aka when its free its available or if something going in next
+  5-10 minutes then no"): no gate, dry run, night or ensemble runs, waits or is
+  reserved. `bash tools/check-box.sh --reserve ID [MINUTES]` (10) reserves it for one
+  that is due, batch ID's own checks excepted; `--release ID` ends that, and it ends by
+  itself. With `now` after the minutes (a quiet slot for timing readings) it stops the
+  checks that run, too. One that comes anyway stops the check within seconds and waits
+  for nothing: a check holds no lock of theirs, and a main commit the box has not yet
+  goes into the check's own clone, in 2 minutes or not at all. The check runs again,
+  whole, on the laptop or on whichever frees first.
+- **On the laptop, as a hand run does:** one harness JVM at a time, each asked for just
+  before it starts (`check-box.sh --admit`): under 85% committed and no gate or dry run
+  there (`docs/contract.md`, section 4). `--here` and a machine with no box asked of it
+  run as before, three at a time under AllChecks' own guard.
 - **Three run at once** (`SLOTS`), each a pool of three like a gate's. Nine middle
   harnesses (266 s of them in a gate) took 152 s alone, 199 s each for two checks at once, 256 for
   three, 346 for four and 407 for five: 152, 99, 85, 86 and 81 s a check, so past three
@@ -131,7 +137,8 @@ the compile, the pick, the maps, Stale and the tree stay on the laptop, as do `-
   KnownRedsCheck 21-24 s against 19. What the box took last time is in
   `~/.cbs-check-times.tsv`; a harness it has not timed goes there.
 - **A stopped caller or a dropped connection stops the run**, and its folder goes,
-  scratch and all. A box that does not answer: the laptop, said, and one mail to
+  scratch and all: `~/cbs/runs/check-ID.XXXXXX`, made new for it, with its process in
+  `pid`; nothing is unpacked into, served from or removed at any other path. A box that does not answer: the laptop, said, and one mail to
   `jerus` an outage.
 
 ## Where the figures are

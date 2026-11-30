@@ -15,6 +15,7 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
   and the exit code are one code's. It prints as it goes; its `target/checks` comes home.
 - **`AllChecks`**: `-Dcbs.harness.seconds` lengthens a harness's limit, never shortens it. Only a builder's run sets it: 3,600 s
   on the box, 7,200 s here. A gate's harness keeps GF1's 1,740 s (`KnownRedsCheck`, section 6, three assertions).
+  `-Dcbs.admit` names the shell it asks before each start, which waits for a yes (three more); only a run that fell back sets it.
 - **`tools/gate-box.sh --heavy`**: one line, its own `heavy()` printed, for a check to give way to. Nothing else of it changed.
 - **`tools/check-box-selftest.sh`**: the whole of it on a faked box, 59 cases on the laptop and 79 on the box (the flock and
   `/proc` ones).
@@ -45,7 +46,8 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
    can do it, as its runs are measured in months, but a harness is timed by the wall and waits on FX latches with limits, so a
    paused one ends in reds nobody caused. And a gate's timing figures stay clean only with the box to itself.
 7. ★ **Checks stand behind ensembles**, and one stops them, as his rule says "preserving for gates and ensembles".
-8. **A gate never waits on a check.** A check holds none of the gates' locks, and its serve is `check-box.sh --serve`, which
+8. **A gate never waits on a check.** A check holds none of the gates' locks: a main commit the box has not yet is fetched into
+   the run's own clone, inside the run's process group and for at most 120 s (`FETCH`), so what comes stops that too. Its serve is `check-box.sh --serve`, which
    `heavy()` does not count: an ensemble from any branch, merged or not, never waits for one or is sent to the laptop by one.
 9. **How many at once: see section 4.** A slot is a lock the kernel drops with its holder.
 10. **Too short for the trip: see section 4.** The expected seconds are the box's own, from its last green run of each harness
@@ -54,14 +56,22 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
     live; the end of it, or 60 s of silence, ends the run. A guard inside the run's own process group ends it if the serve is
     killed outright. The run's folder, its scratch included (`java.io.tmpdir`), goes with it; what a killed serve left is swept
     by the next check.
-12. **No box answers:** the laptop under 85%, said on a line, and one mail to `jerus` an outage, not one a check
-    (`~/.cbs-gate-box-down`, removed when it answers). Over 85% it waits for either and says so every ten minutes.
+12. **The laptop, whenever the box does not take it, as a hand run:** one harness JVM at a time (`-Dcbs.parallel=1`), and before
+    each AllChecks asks `check-box.sh --admit`: under 85% committed, read then, and no gate or dry run on the laptop (the
+    `cbs-gate-*/ship.sh` of `gate.sh` in `/proc`, which Git Bash has too). A no waits 10 s and asks again. A whole suite here is
+    then about twice as long as three at a time; it is the fall back, and the lanes' JVMs are the reason for the batch. `--here`
+    is a hand run already and stays as it was, as does a machine with no box named. **No box answers:** the laptop so, said on a line, and one mail to `jerus` an outage, not one a check
+    (`~/.cbs-gate-box-down`, removed when it answers). Over 85%, or beside a gate here, it waits for either and says so every ten minutes.
 13. **Three goes with no verdict end the check red** (exit 1) instead of waiting for ever.
-14. **JVM options** beyond main's data files: plain `-Dx=y` ones go along, anything else keeps the run here and says which.
+14. **The run's folder is made new or nothing is done** (REV-GB7, 1). `mktemp -d`'s own path is checked before anything is unpacked:
+    directly under `~/cbs/runs`, `check-ID.` and six letters or digits, a folder, no link, ours, empty; the shell that made it puts its
+    process number in `pid`. The serve refuses a folder that is not so named or whose `pid` is not its own, and the removal at its end
+    and the sweep look again.
+15. **JVM options** beyond main's data files: plain `-Dx=y` ones go along, anything else keeps the run here and says which.
 
 ## 3. What each check showed
 
-- **`tools/check-box-selftest.sh`: 59 of 59 on the laptop, 79 of 79 on the box.** Every way in is run on a faked box and with
+- **`tools/check-box-selftest.sh`: LAPN of LAPN on the laptop, BOXN of BOXN on the box.** Every way in is run on a faked box and with
   `--here` and compared, verdict and exit code: a named harness green (0), a known red (3), a NEW red from an uncommitted edit
   (4), a record the caller names, a pick, an untracked harness, the suite, the suite with a nightly harness that changed, a
   commit not pushed, a build failure here (1, nothing sent) and on the box alone (1), `--fast`, a usage error (2). Then the
@@ -127,8 +137,8 @@ time, so only a harness near 5 s can be misjudged by it, and its next run mends 
 
 - A run stopped by what comes has its work to do again, from the start. `--here` is for a check that must not be stopped.
 - A harness on the box for a builder has 3,600 s, where a gate's has 1,740: a builder's green there is not yet the gate's.
-- The laptop's fallback does not look for a gate on the laptop itself (the box down); `docs/contract.md` keeps FB8's rule in
-  words, as before.
+- The laptop's admission sees a gate or a dry run that `gate.sh` started there (the box down), not the laptop's own night or an
+  ensemble sent there, as the rule it stands for (FB8's) does not either.
 - A run's folder is `~/cbs/runs/check-ID.XXXXXX`: whoever lists `~/cbs/runs` for gates (MemWatch) sees it while it lasts.
 - A name is a substring, as it always was: `BankCheck` takes CentralBankCheck with it.
 - `~/.cbs-gate-times.tsv` on the laptop is one line from a self-test: `ship-selftest.sh`'s gates write the real HOME's. Not this
@@ -136,20 +146,21 @@ time, so only a harness near 5 s can be misjudged by it, and its next run mends 
 
 ## 6. One in, one out
 
-`git diff --numstat origin/main`, without the generated maps, the notes, the brief and the ship file: +481 -48.
+The rules a session reads, which the rule is for, come out even (`git diff --numstat origin/main`): `contract.md` +10 -10,
+`CLAUDE.md` +5 -5, `slice.md` +2 -2, `orchestrator.md` +4 -4, **+21 -21 together**. The details are `gatebox.md`'s (+49 -4), and
+`tree.md` has its entry (+5). What went: the wording the new default makes idle (one at a time, no JVM beyond `--fast` beside a gate,
+no builder's full pick beside an ensemble), and words said elsewhere.
 
-- The scripts: `check-box.sh` +160, `batch-check.sh` +21 -6, `gate-box.sh` +1; `AllChecks` +7 -1, `KnownRedsCheck` +8.
-- The self-tests: `check-box-selftest.sh` +190, `ship-selftest.sh` +23 -23 (its ids).
-- The rules a session reads: `contract.md` +14 -9, `CLAUDE.md` +2 -1, `slice.md` +2 -2, `orchestrator.md` +6 -2, `gatebox.md`
-  +42 -4, `tree.md` +5.
-- It is a new mechanism, as GB1 (+150 -13) and GB3 (+342 -89) were, and the laptop keeps its whole path: it is the fallback.
+The mechanism itself is new, which Jerus asked for (2026-11-29, 20:40), counted openly as GB1's (+150 -13) and GB3's (+342 -89)
+were: `check-box.sh` NBOX, `batch-check.sh` NBATCH, `gate-box.sh` +1, `AllChecks` NALL, `KnownRedsCheck` NKNOWN, and its self-test
+NSELF (`ship-selftest.sh` +23 -23, its ids). The laptop keeps its whole path: it is the fallback.
 
 ## 7. What the orchestrator's builder prompts should read
 
 - For the lines on the laptop's JVMs and one harness a call: "`./batch-check.sh NAME...` and `./batch-check.sh --pick` run on the
   gate box while it is free, your uncommitted tree with them, and on the laptop under 85% committed when it is not; the script
-  decides and says so on its `box` line. On the box a call may name many harnesses; one that will run on the laptop names one
-  (`--here` forces it). Long harnesses (KeptCheck, LongPlaytest, CentralBankCheck) are named like any other, never started with
+  decides and says so on its `box` line. A call may name many harnesses; on the laptop it starts them one at a time, none beside a
+  gate there (`--here` forces the laptop: then name one a call yourself). Long harnesses (KeptCheck, LongPlaytest, CentralBankCheck) are named like any other, never started with
   `java` by hand. Start the call in the background with timeout 7200000: a call that is killed stops its run on the box. 'waits
   for either' is not a hang: the box is taken and the laptop is at 85%."
 - "Start no JVM on the laptop above 85%" still holds for probes and mutations started by hand; `batch-check.sh` keeps it itself.
@@ -159,7 +170,19 @@ time, so only a harness near 5 s can be misjudged by it, and its next run mends 
   is not kept off by it. KT2's slot can be made with it once this is in.
 - The lane cap is the orchestrator's to raise: a lane's checks held 3 to 9 GB of the laptop each while they ran.
 
-## 8. Records
+## 8. REV-GB7's four, mended
+
+1. **P1, the run's folder:** call 14. The self-test makes the box's `mktemp` fail, say nothing, name the home, a folder in it, a path
+   that climbs out, and another check's folder; serves by hand from five wrong folders and from one another made; swaps a run's
+   folder for a link before its end (the box). Nothing is unpacked, served or removed, every file's sum the same.
+2. **P1, the fetch under `tools.lock`:** call 8. The self-test moves main, sees the run's clone get it with the gates' clone and lock
+   untouched, then hangs the fetch: the lock is free, a job that comes stops it in 5 s, a killed caller leaves nothing, and it ends
+   at its limit with the check run here.
+3. **P1, the fall back beside a laptop gate:** call 12. The self-test holds a run beside a gate, and between two harnesses for memory
+   and for a gate, finds a live `cbs-gate-*/ship.sh` in the real `/proc`, and has the real AllChecks held at 88% and let go at 50%.
+4. **One in, one out:** section 6.
+
+## 9. Records
 
 - No dry run yet. The pick is ALL (`batch-check.sh`, `AllChecks`), so `--dry-run --branch-gate --no-tag`.
 - Main taken: 0.9.227 (BPM1), 0.9.228 (MKR1), 0.9.229 (UX2) and the records after it; conflicts in generated docs only,

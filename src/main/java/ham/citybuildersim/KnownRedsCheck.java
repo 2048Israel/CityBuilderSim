@@ -195,6 +195,12 @@ public class KnownRedsCheck {
     public static class LimitFixture {
         public static void main(String[] args) throws Exception {
             if (args[0].equals("done")) { System.out.println("finished in time"); return; }
+            if (args[0].equals("ask")) {   // the machine's answers, one to each ask
+                Path asked = Path.of(args[1]);
+                int n = Files.exists(asked) ? (int) Files.size(asked) : 0;
+                Files.writeString(asked, "x".repeat(n + 1));
+                System.exit(args[2].charAt(n) - '0');
+            }
             if (args[0].equals("parent")) {
                 List<String> command = new ArrayList<>(AllChecks.command(
                         System.getProperty("java.home") + File.separator + "bin" + File.separator + "java",
@@ -220,6 +226,17 @@ public class KnownRedsCheck {
         System.clearProperty(AllChecks.LIMIT_PROPERTY);
         check("with none named, the gate's", AllChecks.harnessSeconds() == AllChecks.HARNESS_SECONDS);
         if (named != null) System.setProperty(AllChecks.LIMIT_PROPERTY, named);
+        for (String answers : List.of("0", "110", "17")) {
+            Path asked = tmp.resolve("asked-" + answers);
+            List<String> ask = new ArrayList<>(AllChecks.command(
+                    System.getProperty("java.home") + File.separator + "bin" + File.separator + "java",
+                    System.getProperty("java.class.path"), "KnownRedsCheck$LimitFixture", true));
+            ask.addAll(List.of("ask", asked.toString(), answers));
+            boolean admitted = true;
+            try { AllChecks.admit("a fixture", ask, 1); } catch (IOException e) { admitted = false; }
+            check("asked whether a start is taken, answered " + answers + ": " + (answers.endsWith("0") ? "started then" : "never started"),
+                    admitted == answers.endsWith("0") && Files.size(asked) == answers.length());
+        }
         Path pid = tmp.resolve("descendant.pid");
         for (String mode : List.of("parent", "done")) {
             List<String> command = new ArrayList<>(AllChecks.command(

@@ -20,19 +20,28 @@ SHORT=5
 ROOM=85
 # A caller the box has not heard for this many seconds is gone, and its run with it.
 SILENT=60
+# A main commit the box has not yet is asked of GitHub for at most this many seconds, into the run's own clone.
+FETCH=120
 list() { paste -s -d, - | sed 's/, */, /g'; }
 
 if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller's beat on stdin, its end the run's
-    RUN=$PWD; P=; LABEL=${2:-check}; echo $$ > pid; mkdir -p tmp
+    RUN=$(pwd -P); RUNS=$(cd "$HOME/cbs/runs" 2> /dev/null && pwd -P); P=; LABEL=${2:-check}
+    ours() {   # a check's own folder: no other path is served from or removed
+        case ${RUNS:-/}:${1#"$RUNS"/} in /:*) return 1 ;; esac
+        case ${1#"$RUNS"/} in *[!A-Za-z0-9_.-]*) return 1 ;; check-*.[!.][!.][!.][!.][!.][!.]) ;; *) return 1 ;; esac
+        [ -d "$1" ] && [ ! -L "$1" ] && [ -O "$1" ]
+    }
+    ours "$RUN" && [ "$(cat pid 2> /dev/null)" = $$ ] || { echo "box       $RUN is no folder this check made there"; exit 1; }
+    mkdir -p tmp
     running() { kill -0 -- "-$P" 2> /dev/null; }
     stop() {
         [ -n "$P" ] || return 0
         kill -TERM -- "-$P" 2> /dev/null; for _ in 1 2 3; do ! running || sleep 1; done
         ! running || kill -KILL -- "-$P" 2> /dev/null; P=
     }
-    trap 'stop; cd /; rm -rf "$RUN"' EXIT; trap 'exit 143' HUP INT TERM; trap : PIPE   # not '', which the run's own pipes would inherit
-    for d in "$HOME"/cbs/runs/check-*; do   # what a killed serve left
-        [ -d "$d" ] && [ -n "$(find "$d" -maxdepth 0 -mmin +2)" ] && ! kill -0 "$(cat "$d/pid" 2> /dev/null)" 2> /dev/null && rm -rf "$d"
+    trap 'stop; cd /; ! ours "$RUN" || rm -rf "$RUN"' EXIT; trap 'exit 143' HUP INT TERM; trap : PIPE   # not '', which the run's own pipes would inherit
+    for d in "$RUNS"/check-*; do   # what a killed serve left
+        ours "$d" && [ -f "$d/pid" ] && [ -n "$(find "$d" -maxdepth 0 -mmin +2)" ] && ! kill -0 "$(cat "$d/pid" 2> /dev/null)" 2> /dev/null && rm -rf "$d"
     done
     taken() {   # what the box is for before a check; with "now", of the reservations those that stop one that runs
         for f in "$HOME"/cbs/reserved/*; do
@@ -53,10 +62,6 @@ if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller'
     fi
     [ ! -f "$HOME/cbs/gate.env" ] || . "$HOME/cbs/gate.env"
     read -r COMMIT BASE BRANCH < commit; mapfile -t NAMES < names; M=$HOME/cbs/main; JDK=
-    git -C "$M" cat-file -e "$BASE^{commit}" 2> /dev/null ||
-        ( ! command -v flock > /dev/null || flock 9; git -C "$M" fetch -q origin ) 9>> "$HOME/cbs/tools.lock"
-    git clone -q -s -n "$M" clone && git -C clone index-pack --fix-thin --stdin < pack > /dev/null &&
-        git -C clone checkout -q -B "$BRANCH" "$COMMIT" || { echo "box       the box cannot make a clone of $COMMIT"; exit 0; }
     for d in earth-2:earth world-1:world; do
         [ ! -f "$M/data/${d%:*}.bin" ] || JDK="$JDK-Dcbs.${d#*:}=$M/data/${d%:*}.bin "
     done
@@ -66,14 +71,20 @@ if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller'
     export CBS_GATE_NIGHTLY JDK_JAVA_OPTIONS CBS_GATE_ON_BOX=1 CBS_CHECK_PART=suite CBS_KNOWN_REDS="$RUN/known"
     echo "box       $(cat label) runs on $(uname -n)"
     set -m   # the run is a process group of its own: it ends as one, and by itself when this shell is killed
-    ( cd clone || exit 1; { while kill -0 $$; do sleep 2; done 2> /dev/null; kill -KILL 0; } & exec sh ./batch-check.sh "${NAMES[@]}" ) < /dev/null 2>&1 6>&- &
+    # The clone is made in it too: a check holds no lock a gate waits for, and what comes stops it here as it does the harnesses.
+    ( { while kill -0 $$; do sleep 2; done 2> /dev/null; kill -KILL 0; } &
+      git clone -q -s -n "$M" clone && { git -C clone cat-file -e "$BASE^{commit}" 2> /dev/null ||
+          timeout --foreground -k 5 "$FETCH" git -C clone fetch -q "$(git -C "$M" remote get-url origin)" main; } &&
+          git -C clone index-pack --fix-thin --stdin < pack > /dev/null && git -C clone checkout -q -B "$BRANCH" "$COMMIT" && : > made ||
+          { echo "box       the box cannot make a clone of $COMMIT"; exit 1; }
+      cd clone && exec sh ./batch-check.sh "${NAMES[@]}" ) < /dev/null 2>&1 6>&- &
     P=$!; set +m; RUNNER=$P; LAST=$SECONDS
     while kill -0 "$RUNNER" 2> /dev/null; do
         IFS= read -t 2 -r _; R=$?   # a beat each two seconds; above 128 none came in time, else it is the caller's end
         if [ "$R" = 0 ]; then LAST=$SECONDS; elif [ "$R" -le 128 ] || [ $((SECONDS - LAST)) -gt "$SILENT" ]; then exit 1; fi
         WHY=$(taken now | grep . | list); [ -z "$WHY" ] || { stop; echo "@@cbs-full $WHY came to the gate box, which stopped the check"; exit 0; }
     done
-    wait "$RUNNER"; CODE=$?
+    wait "$RUNNER"; CODE=$?; [ -e made ] || exit 0
     mkdir -p clone/target/checks; echo "@@cbs-exit $CODE"; echo @@cbs-tar; tar -C clone/target/checks -czf - .
     exit 0
 fi
@@ -92,16 +103,24 @@ case ${1:-} in --reserve|--release)
     exit ;;
 esac
 
-# --- the caller's half: batch-check.sh's, from the repository's root --------------------------------------------------
-OUT=target/checks; T=$(mktemp -d) || exit 1; PCT=
-trap 'rm -rf "$T"' EXIT; trap 'exit 143' HUP INT TERM
-TIMES=$HOME/.cbs-check-times.tsv   # the box's seconds of each harness, the last time it passed in a check there
 room() {   # PCT, the laptop's committed share; true while it may take the run (a machine without PowerShell has no such rule)
     PCT=0; ! command -v powershell.exe > /dev/null || PCT=$(powershell.exe -NoProfile -NonInteractive -Command \
         'Get-CimInstance Win32_OperatingSystem | % { [int](100 * (1 - $_.FreeVirtualMemory / $_.TotalVirtualMemorySize)) }' 2> /dev/null | tr -cd 0-9)
     [ "${PCT:-100}" -lt "$ROOM" ]
 }
-here() { echo "box       $1; this check runs on the laptop${PCT:+ ($PCT% committed)}"; exit 9; }
+admits() {   # true while the laptop takes a harness; else NO, why not (FB8's gate there timed out under builders' long runs)
+    if grep -a -l 'cbs-gate-[^/]*/ship\.sh' "${CBS_PROC:-/proc}"/[0-9]*/cmdline 2> /dev/null | grep -q .; then NO='a gate or dry run is on the laptop'
+    elif room; then NO=
+    else NO="the laptop is at ${PCT:-an unread }% committed (it takes one under $ROOM%)"; fi
+    [ -z "$NO" ]
+}
+if [ "${1:-}" = --admit ]; then admits || { echo "$NO"; exit 1; }; exit 0; fi   # AllChecks asks before each harness it starts
+
+# --- the caller's half: batch-check.sh's, from the repository's root --------------------------------------------------
+OUT=target/checks; T=$(mktemp -d) && [ -d "$T" ] || exit 1; PCT=
+trap 'rm -rf "$T"' EXIT; trap 'exit 143' HUP INT TERM
+TIMES=$HOME/.cbs-check-times.tsv   # the box's seconds of each harness, the last time it passed in a check there
+here() { echo "box       $1; this check runs on the laptop${PCT:+ ($PCT% committed)}, one harness at a time"; exit 9; }
 JAVA=   # what the caller's JVM options say beyond main's data files, which the box has its own copies of
 for o in ${JDK_JAVA_OPTIONS:-}; do
     o=$(printf '%s' "$o" | tr -d "\"'")
@@ -115,7 +134,7 @@ done
 matched() { ls src/main/java/ham/citybuildersim | sed -n 's/\.java$//; /Check$/p; /^LongPlaytest$/p' | grep -i -F "$(printf '%s\n' "$@")"; }
 SECS=; [ "$#" = 0 ] || [ ! -f "$TIMES" ] || SECS=$(matched "$@" |
     awk 'FILENAME == ARGV[1] { s[$2] = $1; next } !($1 in s) { new = 1 } { t += s[$1] } END { if (!new) printf "%.0f", t }' "$TIMES" -)
-if [ -n "$SECS" ] && [ "$SECS" -lt "$SHORT" ] && room; then here "$SECS s on the box, too short for the trip (under $SHORT)"; fi
+if [ -n "$SECS" ] && [ "$SECS" -lt "$SHORT" ] && admits; then here "$SECS s on the box, too short for the trip (under $SHORT)"; fi
 # The tree as it stands, as a commit on nobody's branch, and the objects of it that main has not.
 BASE=$(git merge-base HEAD origin/main 2> /dev/null) || here "this checkout has no origin/main for the box to start from"
 cp "$(git rev-parse --git-path index)" "$T/index"; GIT_INDEX_FILE=$T/index git add -A 2> /dev/null && TREE=$(GIT_INDEX_FILE=$T/index git write-tree) &&
@@ -126,7 +145,10 @@ echo "$COMMIT $BASE ${BRANCH:-check}" > "$T/commit"; printf '%s\n' "$@" | sed '/
 printf '%s\n' "${CBS_GATE_NIGHTLY:-}" > "$T/nightly"; echo "$LABEL's check" > "$T/label"; cp "$OUT/known-reds.txt" "$T/known" || exit 1
 mkdir "$T/tools" && cp "$HERE/check-box.sh" "$HERE/gate-box.sh" "$T/tools/" &&
     tar -C "$T" -czf "$T/run.tgz" commit names java nightly label known pack tools || exit 1
-R="mkdir -p ~/cbs/runs && cd \$(mktemp -d ~/cbs/runs/check-$LABEL.XXXXXX) && read -r N && head -c \$N | tar -xzf - && exec bash tools/check-box.sh --serve $LABEL"
+# There: a new folder of its own under cbs/runs, its pid this shell's, or nothing is unpacked.
+R="cd ~/cbs && mkdir -p runs && P=\"\$PWD/runs/check-$LABEL.\" && D=\$(mktemp -d \"\${P}XXXXXX\") && case \${D#\"\$P\"} in ''|*[!A-Za-z0-9]*) false ;; esac &&
+    [ -d \"\$D\" ] && [ ! -L \"\$D\" ] && [ -O \"\$D\" ] && [ -z \"\$(ls -A \"\$D\")\" ] && cd \"\$D\" && echo \$\$ > pid &&
+    read -r N && head -c \$N | tar -xzf - && exec bash tools/check-box.sh --serve $LABEL; echo 'box       no folder for this check could be made there'"
 beats() { while kill -0 $$ && { [ "$PPID" = 1 ] || kill -0 "$PPID"; }; do sleep 2; echo; done; }   # while this shell and batch-check.sh live
 try() {   # one go: CODE when it ran there, its logs home; else WHY
     rm -f "$T/exit" "$T/full" "$OUT/times.tsv"; STARTED=$SECONDS
@@ -153,8 +175,8 @@ while :; do
         [ ! -s "$OUT/times.tsv" ] || { touch "$TIMES"; awk -F '\t' '$3 == 0 && !($2 in k) { print; k[$2] = 1 }' "$OUT/times.tsv" "$TIMES" > "$TIMES.$$" && mv "$TIMES.$$" "$TIMES"; }
         echo "box       back in $((SECONDS - STARTED)) s; logs in $OUT"; exit "$CODE"
     fi
-    if room; then here "$WHY"; fi
+    if admits; then here "$WHY"; fi
     [ "$LOST" -lt 3 ] || { echo "box       $WHY, three times"; exit 1; }
-    [ $((N % 20)) != 0 ] || echo "box       $WHY; the laptop is at ${PCT:-an unread }% committed (it takes one under $ROOM%), so this check waits for either"
+    [ $((N % 20)) != 0 ] || echo "box       $WHY; $NO, so this check waits for either"
     N=$((N + 1)); sleep "${CBS_CHECK_POLL:-30}"
 done
