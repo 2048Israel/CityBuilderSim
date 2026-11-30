@@ -301,6 +301,16 @@ public class AlertsCheck {
         bank.dismiss(lent, 1, inbox);
         assertTrue("a bank put away as lent out is back when it fails, with no figure to say so", onRow(bank, failed, 2));
 
+        Alerts red = new Alerts();
+        Alerts.Reading warned = reading(Alerts.Kind.WATER, true, false, 12), bad = reading(Alerts.Kind.WATER, true, true, 12);
+        red.take(List.of(warned), 1, inbox);
+        red.dismiss(warned, 1, inbox);
+        assertTrue("a warning put away is back when it turns bad, its figure the same", putAway(red, warned, 2) && onRow(red, bad, 2));
+        Alerts eased = new Alerts();
+        eased.take(List.of(bad), 1, inbox);
+        eased.dismiss(bad, 1, inbox);
+        assertTrue("and a bad one put away stays out when it eases to a warning", putAway(eased, warned, 2));
+
         assertTrue("a lower-is-worse figure steps the other way",
                 new Alerts.Reading(Alerts.Kind.WATER, true, false, .4, new double[] {.95, .75, .5}, false, 1, Alerts.Unit.SHARE, "", "", 1, List.of(), null, List.of()).step() == 3);
         assertTrue("what it crossed and what is next are said in its unit",

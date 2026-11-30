@@ -5208,6 +5208,9 @@ final class MapView {
     /** How much of the ground's top the land office's map head takes while it is out: the alert row stands under it (UX3). */
     double headRoom() { return landTools() ? PANE_TOP + PANE_HEAD : 0; }
 
+    /** ...and of its left, the pane's inset: the row stands on the pane. */
+    double sideRoom() { return landTools() ? PANE_SIDE : 0; }
+
     /**
      * The map as the ground of the window (UX2): the canvas in the big pane and the pane on the frame's ground, plain - no head, no
      * cards, no padding, no picks, no focus taken. The view it had stays when it was set up; the first time, or after forget(), it is

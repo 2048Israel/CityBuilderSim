@@ -100,7 +100,7 @@ final class AlertRow {
      *
      * @param shown whether there is a city on show with its chrome
      * @param wide  whether the sheet is wide: the row in the path line
-     * @param left  how far right of the rail it starts (the panel's width, or nothing), where the sheet is not wide
+     * @param left  how far right of the rail it starts past LEFT (the panel's width, the land office's map inset, or nothing), where the sheet is not wide
      * @param down  how far under the strip it starts past TOP (the land office's map head, or nothing)
      * @param right how much of the path line's right is its buttons', where the sheet is wide
      */

@@ -234,7 +234,7 @@ final class Frame {
         Kept.draw(pathPool, this::drawPath);
         // The alert row (UX3): under the strip, past the panel where it is out and under the land office's map head where that is; in the
         // path line over the wide sheet.
-        alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : 0, tools ? map.headRoom() : 0,
+        alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
                 AlertRow.CLOSE_ROOM + (narrow.contains(screen) ? AlertRow.FOLD_ROOM : 0));
     }
 

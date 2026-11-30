@@ -24,9 +24,9 @@ import java.util.Map;
  * order placed between two months shows at once and an old save's row is whole before its next month runs.
  *
  * <p>THE RETURN RULE. A dismissed alert comes back when its figure crosses the next threshold past the one it
- * stood at (its {@link Reading#step()}), or {@link #RETURN_MONTHS} months later if it still holds; it leaves by
- * itself the month its condition clears. Every one of those is a line of its story in the inbox
- * ({@link Inbox.AlertStory}).
+ * stood at or its warning turns bad (its {@link Reading#step()}), or {@link #RETURN_MONTHS} months later if it still
+ * holds; it leaves by itself the month its condition clears. Every one of those is a line of its story in the
+ * inbox ({@link Inbox.AlertStory}).
  */
 public final class Alerts {
 
@@ -244,9 +244,9 @@ public final class Alerts {
             line = line.isEmpty() ? line : Character.toUpperCase(line.charAt(0)) + line.substring(1);
         }
 
-        /** How many of its steps the figure has crossed, at least 1 while it holds and 0 while it does not. */
+        /** How bad it stands: the steps its figure has crossed, at least 1 while it holds and 0 while it does not, and one more while it is red. */
         public int step() {
-            return holds ? Math.max(atLeast, crossed()) : 0;
+            return holds ? Math.max(atLeast, crossed()) + (bad ? 1 : 0) : 0;
         }
 
         /** How many of its steps the figure has crossed, whatever holds. */
@@ -723,7 +723,7 @@ public final class Alerts {
         private int shown;
         /** The month the player put it away, 0 while it is on the row; and the step it stood at. */
         private int dismissed, dismissedStep;
-        /** Its steps crossed at the last reading. */
+        /** Its step at the last reading. */
         private int step;
         /** Its figure, a month each, the newest last; null for a month with none. */
         private List<Double> values = new ArrayList<>();
