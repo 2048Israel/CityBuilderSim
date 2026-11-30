@@ -138,7 +138,11 @@ ensemble and the suite name any other; the 80 runs' figures are in section 7.
 
 ## 7. The ensemble and the dry run
 
-To follow the review.
+REV-FC3's second look: SHIP (2026-11-30). Where this stands: the branch is merged with main's ca3527fc8 (0.9.229) and its docs
+regenerated; the 80-run ensemble has **not started**. At 03:41 the box held the nightly and WM1's ensemble waiting (the box takes two
+heavy jobs, a third goes to the laptop), ASH4-A's is ahead of this one too, and the laptop restarts at 05:00: no run that would not end
+by 04:50. Next: after the boot, merge main if it moved (WM1 first, then compare with docs/ensemble/WM1.md, else with 0.9.228.md),
+start `tools/ensemble/ensemble.sh FC3` when nothing of it runs on the laptop, commit `docs/ensemble/FC3.md`, then mail "FC3 dry run?".
 
 ## For the manual
 
