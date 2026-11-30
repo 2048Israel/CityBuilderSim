@@ -1,4 +1,4 @@
-# OpeningPolicies.java - 305 lines · 17 methods · 9 constants · interface
+# OpeningPolicies.java - 310 lines · 18 methods · 9 constants · interface
 
 `ham/citybuildersim/ui/OpeningPolicies.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -34,9 +34,9 @@
 | line | section |
 |---:|---|
 | 89 | · up and away |
-| 124 | · the keys |
-| 146 | · what is staged |
-| 180 | · the drawing |
+| 129 | · the keys |
+| 151 | · what is staged |
+| 185 | · the drawing |
 
 ## Constants
 
@@ -50,7 +50,7 @@
 | 68 | `OpeningPolicies.BODY_LEAST` | `160` | The least the cards' scroller gives way to on a short window. |
 | 71 | `OpeningPolicies.STAGED` | `62` | The staged list's height, two rows of its chips, held with nothing staged so the buttons never move. |
 | 74 | `OpeningPolicies.SECTORS_ACROSS` | `4` | How many sector cards stand side by side on Subsidies. |
-| 151 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "Pension contribution", TaxPolicy : : getContribu...` |  |
+| 156 | `OpeningPolicies.DIALS` | `List.of(new Dial("contrib", "Pension contribution", TaxPolicy : : getContribu...` |  |
 
 ## Fields (state)
 
@@ -65,44 +65,45 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 256 | **type** `final class OpeningPolicies` | The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions, EI, food assistance and subsidies - are set or skipped (FO2, 2026-11-30). |
+| 50 | 261 | **type** `final class OpeningPolicies` | The opening policies: the popup between "Found the city" and the city's first month, where its promises - pensions, EI, food assistance and subsidies - are set or skipped (FO2, 2026-11-30). |
 | 78 | 1 | `OpeningPolicies(UserInterface ui)` |  |
 
-### up and away (lines 89-123)
+### up and away (lines 89-128)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 92 | 7 | `void show()` | Up, on the city just founded: its first page, with nothing staged - nothing of the last city's among it. |
-| 101 | 1 | `boolean isUp()` | Whether the popup is what the window shows. |
-| 104 | 5 | `void start()` | The promises staged, put on the city; and the city opens. |
-| 111 | 5 | `void skip()` | Nothing put on the city: it opens as it was founded. |
-| 117 | 6 | `private void leave()` |  |
+| 92 | 6 | `void show()` | Up, on the city just founded: its first page, with nothing staged - nothing of the last city's among it. |
+| 100 | 4 | `void leaveCity()` | Nothing of the last city's popup: its first page, and no Enter held (NGR1; UserInterface.leaveTheLastCity()). |
+| 106 | 1 | `boolean isUp()` | Whether the popup is what the window shows. |
+| 109 | 5 | `void start()` | The promises staged, put on the city; and the city opens. |
+| 116 | 5 | `void skip()` | Nothing put on the city: it opens as it was founded. |
+| 122 | 6 | `private void leave()` |  |
 
-### the keys (lines 124-145)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 127 | 1 | `void heldEnter()` | Enter founded the city, and is down: it starts nothing until it is let go. |
-| 130 | 3 | `void released(KeyCode code)` | A key let go. |
-| 135 | 10 | `boolean key(KeyCode code)` | A key pressed while the popup is up: Enter starts, Esc skips, P opens no menu over it. |
-
-### what is staged (lines 146-179)
+### the keys (lines 129-150)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 149 | 1 | **type** `private record Dial(String key, String name, ToDoubleFunction<TaxPolicy> now, DoubleFunction<String> read)` | One of the five dials, as the staged list names it: its key in the staged set, its name, the city's value and how it reads. |
-| 159 | 1 | **type** `record Change(String key, String words, Runnable out)` | One staged change in the list: what it is, and what takes it back out. |
-| 162 | 17 | `List<Change> changes()` | Every staged change: the dials in their pages' order, then the sectors protected as one. |
+| 132 | 1 | `void heldEnter()` | Enter founded the city, and is down: it starts nothing until it is let go. |
+| 135 | 3 | `void released(KeyCode code)` | A key let go. |
+| 140 | 10 | `boolean key(KeyCode code)` | A key pressed while the popup is up: Enter starts, Esc skips, P opens no menu over it. |
 
-### the drawing (lines 180-305)
+### what is staged (lines 151-184)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 182 | 3 | `void draw()` |  |
-| 187 | 26 | `private void panel()` | The panel in the middle of the window, over the founding screen's dimmed backdrop. |
-| 215 | 6 | `private static String[] icons()` | The pages' icons, the PROMISES tabs' own. |
-| 223 | 4 | `void open(String name)` | A page's chip. |
-| 229 | 30 | `private ScrollPane body()` | The page's cards, scrolling where they are taller than their room. |
-| 261 | 18 | `private Node staged()` | What is staged, a chip a change that comes out with its ×; its room is held with nothing in it. |
-| 281 | 24 | `private Node bar()` | The keys in words, then Skip and Start at the right - clear of where the founding screen's Found was clicked, so a double click starts nothing. |
+| 154 | 1 | **type** `private record Dial(String key, String name, ToDoubleFunction<TaxPolicy> now, DoubleFunction<String> read)` | One of the five dials, as the staged list names it: its key in the staged set, its name, the city's value and how it reads. |
+| 164 | 1 | **type** `record Change(String key, String words, Runnable out)` | One staged change in the list: what it is, and what takes it back out. |
+| 167 | 17 | `List<Change> changes()` | Every staged change: the dials in their pages' order, then the sectors protected as one. |
+
+### the drawing (lines 185-310)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 187 | 3 | `void draw()` |  |
+| 192 | 26 | `private void panel()` | The panel in the middle of the window, over the founding screen's dimmed backdrop. |
+| 220 | 6 | `private static String[] icons()` | The pages' icons, the PROMISES tabs' own. |
+| 228 | 4 | `void open(String name)` | A page's chip. |
+| 234 | 30 | `private ScrollPane body()` | The page's cards, scrolling where they are taller than their room. |
+| 266 | 18 | `private Node staged()` | What is staged, a chip a change that comes out with its ×; its room is held with nothing in it. |
+| 286 | 24 | `private Node bar()` | The keys in words, then Skip and Start at the right - clear of where the founding screen's Found was clicked, so a double click starts nothing. |
 

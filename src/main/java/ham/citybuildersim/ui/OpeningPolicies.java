@@ -90,11 +90,16 @@ final class OpeningPolicies {
 
     /** Up, on the city just founded: its first page, with nothing staged - nothing of the last city's among it. */
     void show() {
-        page = PAGES[0];
-        enterHeld = false;
+        leaveCity();
         ui.policyScreen.dropProposal();
         pool.forget();
         draw();
+    }
+
+    /** Nothing of the last city's popup: its first page, and no Enter held (NGR1; UserInterface.leaveTheLastCity()). */
+    void leaveCity() {
+        page = PAGES[0];
+        enterHeld = false;
     }
 
     /** Whether the popup is what the window shows. */

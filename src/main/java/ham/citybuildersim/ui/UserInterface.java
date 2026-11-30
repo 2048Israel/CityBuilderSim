@@ -3901,6 +3901,7 @@ public class UserInterface extends Application {
         financesScreen.leaveCity();
         tradeScreen.leaveCity();
         policyScreen.leaveCity();
+        openingPolicies.leaveCity();
     }
 
     /** The founding screen's last step: found the city as chosen, and offer its opening policies (FO2), whose Start or Skip opens it. */
