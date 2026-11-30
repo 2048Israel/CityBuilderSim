@@ -194,6 +194,10 @@ there is no pending offer immediately after that adequate load.
   Fill-it calls bypass that formatter, so this is proper fixture isolation,
   not a claimed paper-sale mend. The helper correctly started no cleanup JVM
   at 85.25% or 86.01% committed memory; the integrated compile must verify it.
+- Integrated `BKH1-final-fast` on `86813d470`: exit 0, compile 106 seconds,
+  maps regenerated, zero firm Stale findings. This verifies the fixture cleanup
+  compiles and the javadoc finding is mended. PID 35552 ended. Memory prevented
+  starts at 86.72%, 87.89%, 85.48% and 86.53%; the run began at 84.24%.
 
 ★ The duration proof also holds equity strictly between minimum and target:
 eleven adequate closes retain the plan; the twelfth releases to REBUILDING,

@@ -1,4 +1,4 @@
-# Equity.java - 1,371 lines · 120 methods · 22 constants · model
+# Equity.java - 1,380 lines · 121 methods · 22 constants · model
 
 `ham/citybuildersim/Equity.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -66,7 +66,7 @@
 
 **Uses:** [HouseholdBalance](HouseholdBalance.md) (9), [PriceLevel](PriceLevel.md) (2), [EstateCustody](EstateCustody.md) (2), [Sectors](Sectors.md) (1), [Exchange](Exchange.md) (1)
 
-**Used by (69):** [AgricultureCheck](AgricultureCheck.md), [Bank](Bank.md), [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BuildCardCheck](BuildCardCheck.md), [BusinessServicesCheck](BusinessServicesCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CarCheck](CarCheck.md), [CardCheck](CardCheck.md), [CentralBankCheck](CentralBankCheck.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [DenominationCheck](DenominationCheck.md), [EconomyManager](EconomyManager.md), [EquityCheck](EquityCheck.md), [EstateCustody](EstateCustody.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [FoodProcessingCheck](FoodProcessingCheck.md), [ForestryCheck](ForestryCheck.md), [FundCheck](FundCheck.md), [FundLedger](FundLedger.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [Household](Household.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [ManufacturingCheck](ManufacturingCheck.md), [MarketCheck](MarketCheck.md), [MoneyAudit](MoneyAudit.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OwnerCheck](OwnerCheck.md), [PeopleScreen](PeopleScreen.md), [PrizeCheck](PrizeCheck.md), [QuarryingCheck](QuarryingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RestaurantsCheck](RestaurantsCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SectorBooks](SectorBooks.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorStatements](SectorStatements.md), [ShortSellingCheck](ShortSellingCheck.md), [TaxPolicy](TaxPolicy.md), [TreasuryFund](TreasuryFund.md), [WoodProductsCheck](WoodProductsCheck.md), [YoungBankCheck](YoungBankCheck.md)
+**Used by (70):** [AgricultureCheck](AgricultureCheck.md), [Bank](Bank.md), [BankCheck](BankCheck.md), [BankFailureCheck](BankFailureCheck.md), [BankScreen](BankScreen.md), [BankStanceCheck](BankStanceCheck.md), [BuildCardCheck](BuildCardCheck.md), [BusinessServicesCheck](BusinessServicesCheck.md), [CapitalFlowCheck](CapitalFlowCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CarCheck](CarCheck.md), [CardCheck](CardCheck.md), [CentralBankCheck](CentralBankCheck.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CreditCheck](CreditCheck.md), [CreditCrunchCheck](CreditCrunchCheck.md), [DenominationCheck](DenominationCheck.md), [EconomyManager](EconomyManager.md), [EquityCheck](EquityCheck.md), [EstateCustody](EstateCustody.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [FoodProcessingCheck](FoodProcessingCheck.md), [ForestryCheck](ForestryCheck.md), [FundCheck](FundCheck.md), [FundLedger](FundLedger.md), [FundLedgerCheck](FundLedgerCheck.md), [FundScreen](FundScreen.md), [FundView](FundView.md), [Game](Game.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HistoryCheck](HistoryCheck.md), [HistorySave](HistorySave.md), [HistoryScreen](HistoryScreen.md), [Household](Household.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HousingDoorCheck](HousingDoorCheck.md), [HousingMarketCheck](HousingMarketCheck.md), [InterestAbroadCheck](InterestAbroadCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [ManufacturingCheck](ManufacturingCheck.md), [MarketCheck](MarketCheck.md), [MoneyAudit](MoneyAudit.md), [MoneyWordsCheck](MoneyWordsCheck.md), [MortgageCheck](MortgageCheck.md), [OrderDoorCheck](OrderDoorCheck.md), [OwnerCheck](OwnerCheck.md), [PeopleScreen](PeopleScreen.md), [PrizeCheck](PrizeCheck.md), [QuarryingCheck](QuarryingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RestaurantsCheck](RestaurantsCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SectorBooks](SectorBooks.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorStatements](SectorStatements.md), [ShortSellingCheck](ShortSellingCheck.md), [TaxPolicy](TaxPolicy.md), [TreasuryFund](TreasuryFund.md), [WoodProductsCheck](WoodProductsCheck.md), [YoungBankCheck](YoungBankCheck.md)
 
 ## Sections
 
@@ -78,9 +78,9 @@
 | 464 | HOW MUCH TO RAISE |
 | 514 | THE OFFERING |
 | 682 | THE DIVIDEND |
-| 874 | THE HOLDERS |
-| 1152 | · reading |
-| 1203 | · saving |
+| 883 | THE HOLDERS |
+| 1161 | · reading |
+| 1212 | · saving |
 
 ## Enum constants
 
@@ -110,13 +110,13 @@
 | 184 | `Equity.HORIZON_YEARS` | `3` | In good times, the years of expansion a company raises for ahead. |
 | 187 | `Equity.UNDER_TARGET` | `.10` | Under target by this much before a normal year raises instead of borrows. |
 | 190 | `Equity.FOREIGN_PREMIUM` | `.03` | What the world wants over its own rate to buy a share here, annual. |
-| 1211 | `Equity.SLOTS_BEFORE_DESK` | `RECORD_MONTHS * 2 + 10` | Slots a company before the desk (2026-09-10, night). |
-| 1214 | `Equity.SLOTS_BEFORE_PAID` | `SLOTS_BEFORE_DESK + 2` | ...and before the dividends actually paid (0.7.12 round 2). |
-| 1217 | `Equity.SLOTS_BEFORE_CITY` | `SLOTS_BEFORE_PAID + RECORD_MONTHS + 1` | ...and before the city's fund (0.7.14): the ring of dividends paid and its count, appended. |
-| 1220 | `Equity.SLOTS_BEFORE_PAID_IN` | `SLOTS_BEFORE_CITY + 3` | ...and before its paid-in capital (0.7.75): the city's shares, its rescue book and what it has been paid, appended (0.7.14). |
-| 1223 | `Equity.SLOTS_BEFORE_CUSTODY` | `SLOTS_BEFORE_PAID_IN + 3` | Its founders' book, what its buybacks paid and whether the two were derived, appended (0.7.75, R3; SAVE_FORMAT 33). |
-| 1224 | `Equity.SLOTS` | `SLOTS_BEFORE_CUSTODY + 2` |  |
-| 1227 | `Equity.PAID_IN_FORMAT` | `33` | The first save format that keeps a company's paid-in capital (0.7.75, R3): an older save's is derived at the load (restore(), SectorBooks.derivePaidIn()). |
+| 1220 | `Equity.SLOTS_BEFORE_DESK` | `RECORD_MONTHS * 2 + 10` | Slots a company before the desk (2026-09-10, night). |
+| 1223 | `Equity.SLOTS_BEFORE_PAID` | `SLOTS_BEFORE_DESK + 2` | ...and before the dividends actually paid (0.7.12 round 2). |
+| 1226 | `Equity.SLOTS_BEFORE_CITY` | `SLOTS_BEFORE_PAID + RECORD_MONTHS + 1` | ...and before the city's fund (0.7.14): the ring of dividends paid and its count, appended. |
+| 1229 | `Equity.SLOTS_BEFORE_PAID_IN` | `SLOTS_BEFORE_CITY + 3` | ...and before its paid-in capital (0.7.75): the city's shares, its rescue book and what it has been paid, appended (0.7.14). |
+| 1232 | `Equity.SLOTS_BEFORE_CUSTODY` | `SLOTS_BEFORE_PAID_IN + 3` | Its founders' book, what its buybacks paid and whether the two were derived, appended (0.7.75, R3; SAVE_FORMAT 33). |
+| 1233 | `Equity.SLOTS` | `SLOTS_BEFORE_CUSTODY + 2` |  |
+| 1236 | `Equity.PAID_IN_FORMAT` | `33` | The first save format that keeps a company's paid-in capital (0.7.75, R3): an older save's is derived at the load (restore(), SectorBooks.derivePaidIn()). |
 
 ## Fields (state)
 
@@ -153,13 +153,13 @@
 | 330 | `private EstateCustody custody` |  |
 | 334 | `private final double[] foreignTaxShares` |  |
 | 335 | `private HouseholdBalance taxBook` |  |
-| 1146 | `private double ordinaryPaidAtClose` | Every company's ordinary dividends at the last close (closeDividendMonth()): the month's, for the playtest. |
+| 1155 | `private double ordinaryPaidAtClose` | Every company's ordinary dividends at the last close (closeDividendMonth()): the month's, for the playtest. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 105 | 1267 | **type** `public class Equity` | The share register: who owns the city's companies, what they paid for them, and what the companies pay them back. |
+| 105 | 1276 | **type** `public class Equity` | The share register: who owns the city's companies, what they paid for them, and what the companies pay them back. |
 | 110 | 7 | `static { ... }` |  |
 | 118 | 4 | `public static int indexOf(String company)` |  |
 
@@ -227,105 +227,106 @@
 | 671 | 4 | `private static void founded(Listing l, double book)` | The founders' shares, issued against this book: its share capital from now on (0.7.75, R3). |
 | 677 | 4 | `public double bookPerShare(int company, double bookEquity)` | What one share is worth on the books today. |
 
-### THE DIVIDEND (lines 682-873)
+### THE DIVIDEND (lines 682-882)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 692 | 5 | `public double dividendDue(int company, double netIncome)` | What a company owes its owners on a month's result. |
 | 729 | 3 | `public double dividendDue(int company, double netIncome, double principalDue)` | ...PAID AFTER THE PRINCIPAL IT OWED (0.7.11, round 2): PAYOUT of the month's net income less the principal that fell due in it, and nothing when the principal is the larger. |
 | 739 | 3 | `public void noteDividendPaid(int company, double paid)` | The month's ordinary dividend, as paid - noted by Game.payDividends() beside payDividend(), which the special dividends went through too until round 4 removed them, so that only the ordinary one is a yield (0.7.12 rou... |
-| 744 | 11 | `public void closeDividendMonth()` | Files every company's month of dividends into its ring, paid or not: once a month, after the dividends. |
-| 766 | 3 | `public void followEmigrants(HouseholdBalance households)` | Shares that left the city with their holders this month are held abroad from now on. |
-| 775 | 13 | `public void followEmigrants(HouseholdBalance households, java.util.function.IntToDoubleFunction shortOf)` | ...with the shares the world is short of each company (LF1, EM2's review): the holdings add to the shares in issue plus what is short, so those who leave may take up to that many abroad; capped at the shares in issue ... |
-| 797 | 3 | `public double payDividend(int company, double paid, HouseholdBalance households)` | Pays a dividend: the households' part into their savings, the rest to the shareholders abroad. |
-| 811 | 45 | `public double payDividend(int company, double paid, HouseholdBalance households, double shortShares)` | ...with the shares the world is short of the company (EM2): the holders were sold them and hold them, so they are paid on them as on any share, and the short pays what the company does not - the dividend on its shares... |
-| 858 | 1 | `public double getDividendDeskThisMonth(int company)` | What the bank's trading desk was paid on its inventory this month. |
-| 861 | 1 | `public double getDividendCityThisMonth(int company)` | ...and the city's fund on what it holds (0.7.14), and over its life. |
-| 862 | 1 | `public double getLifetimeDividendsCity(int company)` |  |
-| 863 | 1 | `public double getDividendDeskThisMonth()` |  |
-| 866 | 1 | `public double getShortPaysThisMonth(int company)` | What the world paid on the shares it was short at this month's dividend, one company's and all (EM2); MoneyAudit declares it: the holders were paid it and the company's till was not debited. |
-| 867 | 1 | `public double getShortPaysThisMonth()` |  |
-| 869 | 1 | `public double getLifetimeShortPays(int company)` | ...and over the city's life (saved with the exchange's short: Exchange.State.shortPays). |
-| 870 | 1 | `public double getLifetimeShortPays()` |  |
-| 872 | 1 | `void setLifetimeShortPays(int company, double paid)` | A load puts the short's life back (Exchange.attach()); money in today's unit, as saved. |
+| 744 | 7 | `public void noteLateDividendPaid(int company, double paid)` | BKH1: a bank dividend settles after the desk has traded; amend its already filed month without filing another month. |
+| 753 | 11 | `public void closeDividendMonth()` | Files every company's month of dividends into its ring, paid or not: once a month, after the dividends. |
+| 775 | 3 | `public void followEmigrants(HouseholdBalance households)` | Shares that left the city with their holders this month are held abroad from now on. |
+| 784 | 13 | `public void followEmigrants(HouseholdBalance households, java.util.function.IntToDoubleFunction shortOf)` | ...with the shares the world is short of each company (LF1, EM2's review): the holdings add to the shares in issue plus what is short, so those who leave may take up to that many abroad; capped at the shares in issue ... |
+| 806 | 3 | `public double payDividend(int company, double paid, HouseholdBalance households)` | Pays a dividend: the households' part into their savings, the rest to the shareholders abroad. |
+| 820 | 45 | `public double payDividend(int company, double paid, HouseholdBalance households, double shortShares)` | ...with the shares the world is short of the company (EM2): the holders were sold them and hold them, so they are paid on them as on any share, and the short pays what the company does not - the dividend on its shares... |
+| 867 | 1 | `public double getDividendDeskThisMonth(int company)` | What the bank's trading desk was paid on its inventory this month. |
+| 870 | 1 | `public double getDividendCityThisMonth(int company)` | ...and the city's fund on what it holds (0.7.14), and over its life. |
+| 871 | 1 | `public double getLifetimeDividendsCity(int company)` |  |
+| 872 | 1 | `public double getDividendDeskThisMonth()` |  |
+| 875 | 1 | `public double getShortPaysThisMonth(int company)` | What the world paid on the shares it was short at this month's dividend, one company's and all (EM2); MoneyAudit declares it: the holders were paid it and the company's till was not debited. |
+| 876 | 1 | `public double getShortPaysThisMonth()` |  |
+| 878 | 1 | `public double getLifetimeShortPays(int company)` | ...and over the city's life (saved with the exchange's short: Exchange.State.shortPays). |
+| 879 | 1 | `public double getLifetimeShortPays()` |  |
+| 881 | 1 | `void setLifetimeShortPays(int company, double paid)` | A load puts the short's life back (Exchange.attach()); money in today's unit, as saved. |
 
-### THE HOLDERS (lines 874-1151)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 887 | 1 | `public double getDealerShares(int company)` | Shares the desk holds; negative when it has sold what it did not have. |
-| 890 | 4 | `public double getOutstanding(int company)` | Shares in the owners' hands: in issue less what the desk is long. |
-| 896 | 4 | `void moveDesk(int company, double n)` | The desk's holding moves by this many shares: bought, positive; sold, negative (0.7.12 round 2). |
-| 902 | 5 | `void moveForeign(int company, double n)` | ...and the world's: bought, positive; sold, negative - never under nothing. |
-| 911 | 5 | `void moveCity(int company, double n)` | The fund's market book in this company moves by this many shares: bought, positive; sold, negative - never into its rescue book, never under nothing. |
-| 924 | 10 | `double sellCityByHand(int company, double n)` | The player's hand sells this many of the fund's shares: its market book first, then its rescue book (TreasuryFund - "the hand may sell anything the fund holds, including the rescue book"). |
-| 950 | 13 | `double[] takeAllForCity(int company, double ifNone)` | EVERY COMMON SHARE PASSES TO THE CITY: a failed bank's resolution (0.7.14; Jerus: "City takes the shares"). |
-| 972 | 11 | `double cancelHeld(int company)` | THE SHARES A SHORT SOLD, CANCELLED WITH THE COMPANY (LF1, EM2's review): a company with no shares in issue has nothing to hold, so what the desk, the world and the fund's market book still hold of it - the shares the ... |
-| 985 | 7 | `void issueToCityRescue(int company, double n)` | New shares issued to the city's rescue book - warrants exercised at their expiry (0.7.14): in issue by this many, the city's by the same. |
-| 994 | 1 | `public double getCityShares(int company)` | Everything the city's fund holds of this company, both books. |
-| 996 | 1 | `public double getCityRescueShares(int company)` | ...of that, its rescue book. |
-| 998 | 1 | `public double getCityMarketShares(int company)` | ...and its market book: what its rule bought and may sell. |
-| 1000 | 4 | `public double cityShare(int company)` | The city's stake in the company, 0-1: both books over what is in issue. |
-| 1006 | 3 | `void issueOwn(int company, double n)` | The bank issues its own shares through its desk: in issue by this many. |
-| 1011 | 3 | `void cancelOwn(int company, double n)` | ...and buys them back, cancelled: out of issue by this many. |
-| 1023 | 8 | `void retire(int company, double n, double paid)` | A company buys back and cancels shares it bought on the book - the seller's holding already moved by the exchange - out of issue, and on its record of buybacks: the shares, and since 0.7.75 what it paid for them, off ... |
-| 1037 | 15 | `void split(int company, double k)` | A split (k > 1) or a consolidation (k < 1): every count by k, the last price by its inverse. |
-| 1053 | 1 | `public double getBoughtBackThisMonth(int company)` |  |
-| 1054 | 1 | `public double getLifetimeBoughtBack(int company)` |  |
-| 1064 | 5 | `public double getPaidIn(int company)` | A sector's share capital, in money: its founders' book, what it raised at home and abroad, less what its buybacks paid. |
-| 1070 | 1 | `public double getFoundersBook(int company)` | The book its founders' shares were issued against; nothing on a derived figure (isPaidInDerived()). |
-| 1072 | 1 | `public double getBoughtBackPaid(int company)` | What its buybacks paid over its life - since the load, on a derived figure. |
-| 1074 | 1 | `public double getFoundedThisMonth(int company)` | The founders' shares issued this month, at their book. |
-| 1076 | 1 | `public boolean isPaidInDerived(int company)` | True when its paid-in was derived at the load of a save from before 0.7.75 kept it. |
-| 1114 | 7 | `public double fairValue(int company, double bookEquity, double spare, double worldRate)` | What a share is worth on the register's own reckoning (EM1, 2026-10-29): the company's money past its working cushion at face (the spare, which the exchange strikes from its till, its dollars abroad and the bonds it h... |
-| 1123 | 4 | `public boolean valuedOnRecord(int company)` | True when fairValue() prices the company on its record: it has shares and a full year on the record (EM1); before that it is held on prospects. |
-| 1129 | 15 | `public double dividendPerShareAnnual(int company)` | The dividend a share paid over the last twelve months - the ordinary dividend actually paid, since 0.7.12 round 2 (it was PAYOUT of the income before the principal, which nobody was paid). |
-| 1147 | 1 | `public double getOrdinaryDividendsLastClose()` |  |
-| 1150 | 1 | `public double getDividendsPaidOverYear(int company)` | The ordinary dividends paid over the last twelve months, the company's whole (0.7.12 round 2). |
-
-### reading (lines 1152-1202)
+### THE HOLDERS (lines 883-1160)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1154 | 1 | `public double getShares(int company)` |  |
-| 1155 | 1 | `public double getForeignShares(int company)` |  |
-| 1157 | 1 | `public double getDomesticShares(int company)` | The shares in issue the others do not hold: the households', while nothing is short. |
-| 1158 | 1 | `public double getLastPrice(int company)` |  |
-| 1159 | 1 | `public Regime getRegime(int company)` |  |
-| 1160 | 1 | `public double getTargetEquityShare(int company)` |  |
-| 1161 | 1 | `public int getMonthsRecorded(int company)` |  |
-| 1163 | 1 | `public double getTrailingIncome(int company)` | Its net income over the last twelve months on the record (fewer while it has fewer): what its business earned, after tax (EM1). |
-| 1164 | 1 | `public int getOfferings(int company)` |  |
-| 1167 | 4 | `public double foreignShare(int company)` | Share of the company held abroad, 0-1. |
-| 1173 | 4 | `public double deskShare(int company)` | Share of the company on the bank's trading desk, 0-1: what the desk is long over what is in issue - nothing while it is short. |
-| 1178 | 1 | `public double getOfferedThisMonth(int company)` |  |
-| 1179 | 1 | `public double getRaisedHomeThisMonth(int company)` |  |
-| 1180 | 1 | `public double getRaisedAbroadThisMonth(int company)` |  |
-| 1181 | 1 | `public double getDividendHomeThisMonth(int company)` |  |
-| 1182 | 1 | `public double getDividendAbroadThisMonth(int company)` |  |
-| 1183 | 1 | `public double getRaisedThisMonth(int company)` |  |
-| 1184 | 1 | `public double getDividendThisMonth(int company)` |  |
-| 1186 | 1 | `public double getLifetimeRaisedHome(int company)` |  |
-| 1187 | 1 | `public double getLifetimeRaisedAbroad(int company)` |  |
-| 1188 | 1 | `public double getLifetimeDividendsHome(int company)` |  |
-| 1189 | 1 | `public double getLifetimeDividendsAbroad(int company)` |  |
-| 1193 | 1 | `public double getRaisedHomeThisMonth()` | ---- the city, for MoneyAudit and the summary ---- |
-| 1194 | 1 | `public double getRaisedAbroadThisMonth()` |  |
-| 1195 | 1 | `public double getDividendHomeThisMonth()` |  |
-| 1196 | 1 | `public double getDividendAbroadThisMonth()` |  |
-| 1197 | 1 | `public double getLifetimeRaisedHome()` |  |
-| 1198 | 1 | `public double getLifetimeRaisedAbroad()` |  |
-| 1199 | 1 | `public double getLifetimeDividendsHome()` |  |
-| 1200 | 1 | `public double getLifetimeDividendsAbroad()` |  |
-| 1201 | 1 | `public int getOfferings()` |  |
+| 896 | 1 | `public double getDealerShares(int company)` | Shares the desk holds; negative when it has sold what it did not have. |
+| 899 | 4 | `public double getOutstanding(int company)` | Shares in the owners' hands: in issue less what the desk is long. |
+| 905 | 4 | `void moveDesk(int company, double n)` | The desk's holding moves by this many shares: bought, positive; sold, negative (0.7.12 round 2). |
+| 911 | 5 | `void moveForeign(int company, double n)` | ...and the world's: bought, positive; sold, negative - never under nothing. |
+| 920 | 5 | `void moveCity(int company, double n)` | The fund's market book in this company moves by this many shares: bought, positive; sold, negative - never into its rescue book, never under nothing. |
+| 933 | 10 | `double sellCityByHand(int company, double n)` | The player's hand sells this many of the fund's shares: its market book first, then its rescue book (TreasuryFund - "the hand may sell anything the fund holds, including the rescue book"). |
+| 959 | 13 | `double[] takeAllForCity(int company, double ifNone)` | EVERY COMMON SHARE PASSES TO THE CITY: a failed bank's resolution (0.7.14; Jerus: "City takes the shares"). |
+| 981 | 11 | `double cancelHeld(int company)` | THE SHARES A SHORT SOLD, CANCELLED WITH THE COMPANY (LF1, EM2's review): a company with no shares in issue has nothing to hold, so what the desk, the world and the fund's market book still hold of it - the shares the ... |
+| 994 | 7 | `void issueToCityRescue(int company, double n)` | New shares issued to the city's rescue book - warrants exercised at their expiry (0.7.14): in issue by this many, the city's by the same. |
+| 1003 | 1 | `public double getCityShares(int company)` | Everything the city's fund holds of this company, both books. |
+| 1005 | 1 | `public double getCityRescueShares(int company)` | ...of that, its rescue book. |
+| 1007 | 1 | `public double getCityMarketShares(int company)` | ...and its market book: what its rule bought and may sell. |
+| 1009 | 4 | `public double cityShare(int company)` | The city's stake in the company, 0-1: both books over what is in issue. |
+| 1015 | 3 | `void issueOwn(int company, double n)` | The bank issues its own shares through its desk: in issue by this many. |
+| 1020 | 3 | `void cancelOwn(int company, double n)` | ...and buys them back, cancelled: out of issue by this many. |
+| 1032 | 8 | `void retire(int company, double n, double paid)` | A company buys back and cancels shares it bought on the book - the seller's holding already moved by the exchange - out of issue, and on its record of buybacks: the shares, and since 0.7.75 what it paid for them, off ... |
+| 1046 | 15 | `void split(int company, double k)` | A split (k > 1) or a consolidation (k < 1): every count by k, the last price by its inverse. |
+| 1062 | 1 | `public double getBoughtBackThisMonth(int company)` |  |
+| 1063 | 1 | `public double getLifetimeBoughtBack(int company)` |  |
+| 1073 | 5 | `public double getPaidIn(int company)` | A sector's share capital, in money: its founders' book, what it raised at home and abroad, less what its buybacks paid. |
+| 1079 | 1 | `public double getFoundersBook(int company)` | The book its founders' shares were issued against; nothing on a derived figure (isPaidInDerived()). |
+| 1081 | 1 | `public double getBoughtBackPaid(int company)` | What its buybacks paid over its life - since the load, on a derived figure. |
+| 1083 | 1 | `public double getFoundedThisMonth(int company)` | The founders' shares issued this month, at their book. |
+| 1085 | 1 | `public boolean isPaidInDerived(int company)` | True when its paid-in was derived at the load of a save from before 0.7.75 kept it. |
+| 1123 | 7 | `public double fairValue(int company, double bookEquity, double spare, double worldRate)` | What a share is worth on the register's own reckoning (EM1, 2026-10-29): the company's money past its working cushion at face (the spare, which the exchange strikes from its till, its dollars abroad and the bonds it h... |
+| 1132 | 4 | `public boolean valuedOnRecord(int company)` | True when fairValue() prices the company on its record: it has shares and a full year on the record (EM1); before that it is held on prospects. |
+| 1138 | 15 | `public double dividendPerShareAnnual(int company)` | The dividend a share paid over the last twelve months - the ordinary dividend actually paid, since 0.7.12 round 2 (it was PAYOUT of the income before the principal, which nobody was paid). |
+| 1156 | 1 | `public double getOrdinaryDividendsLastClose()` |  |
+| 1159 | 1 | `public double getDividendsPaidOverYear(int company)` | The ordinary dividends paid over the last twelve months, the company's whole (0.7.12 round 2). |
 
-### saving (lines 1203-1371)
+### reading (lines 1161-1211)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1229 | 1 | `public String[] keys()` |  |
-| 1231 | 30 | `public double[] toSaveArray()` |  |
-| 1263 | 82 | `public boolean restore(String[] keys, double[] saved)` |  |
-| 1346 | 4 | `public void reset()` |  |
-| 1355 | 16 | `public void redenominate(double scale)` | Everything in money, in the new unit. |
+| 1163 | 1 | `public double getShares(int company)` |  |
+| 1164 | 1 | `public double getForeignShares(int company)` |  |
+| 1166 | 1 | `public double getDomesticShares(int company)` | The shares in issue the others do not hold: the households', while nothing is short. |
+| 1167 | 1 | `public double getLastPrice(int company)` |  |
+| 1168 | 1 | `public Regime getRegime(int company)` |  |
+| 1169 | 1 | `public double getTargetEquityShare(int company)` |  |
+| 1170 | 1 | `public int getMonthsRecorded(int company)` |  |
+| 1172 | 1 | `public double getTrailingIncome(int company)` | Its net income over the last twelve months on the record (fewer while it has fewer): what its business earned, after tax (EM1). |
+| 1173 | 1 | `public int getOfferings(int company)` |  |
+| 1176 | 4 | `public double foreignShare(int company)` | Share of the company held abroad, 0-1. |
+| 1182 | 4 | `public double deskShare(int company)` | Share of the company on the bank's trading desk, 0-1: what the desk is long over what is in issue - nothing while it is short. |
+| 1187 | 1 | `public double getOfferedThisMonth(int company)` |  |
+| 1188 | 1 | `public double getRaisedHomeThisMonth(int company)` |  |
+| 1189 | 1 | `public double getRaisedAbroadThisMonth(int company)` |  |
+| 1190 | 1 | `public double getDividendHomeThisMonth(int company)` |  |
+| 1191 | 1 | `public double getDividendAbroadThisMonth(int company)` |  |
+| 1192 | 1 | `public double getRaisedThisMonth(int company)` |  |
+| 1193 | 1 | `public double getDividendThisMonth(int company)` |  |
+| 1195 | 1 | `public double getLifetimeRaisedHome(int company)` |  |
+| 1196 | 1 | `public double getLifetimeRaisedAbroad(int company)` |  |
+| 1197 | 1 | `public double getLifetimeDividendsHome(int company)` |  |
+| 1198 | 1 | `public double getLifetimeDividendsAbroad(int company)` |  |
+| 1202 | 1 | `public double getRaisedHomeThisMonth()` | ---- the city, for MoneyAudit and the summary ---- |
+| 1203 | 1 | `public double getRaisedAbroadThisMonth()` |  |
+| 1204 | 1 | `public double getDividendHomeThisMonth()` |  |
+| 1205 | 1 | `public double getDividendAbroadThisMonth()` |  |
+| 1206 | 1 | `public double getLifetimeRaisedHome()` |  |
+| 1207 | 1 | `public double getLifetimeRaisedAbroad()` |  |
+| 1208 | 1 | `public double getLifetimeDividendsHome()` |  |
+| 1209 | 1 | `public double getLifetimeDividendsAbroad()` |  |
+| 1210 | 1 | `public int getOfferings()` |  |
+
+### saving (lines 1212-1380)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1238 | 1 | `public String[] keys()` |  |
+| 1240 | 30 | `public double[] toSaveArray()` |  |
+| 1272 | 82 | `public boolean restore(String[] keys, double[] saved)` |  |
+| 1355 | 4 | `public void reset()` |  |
+| 1364 | 16 | `public void redenominate(double scale)` | Everything in money, in the new unit. |
 

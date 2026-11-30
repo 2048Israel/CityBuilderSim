@@ -1,4 +1,4 @@
-# BankScreen.java - 4,836 lines · 184 methods · 27 constants · interface
+# BankScreen.java - 4,831 lines · 184 methods · 27 constants · interface
 
 `ham/citybuildersim/ui/BankScreen.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > › Commercial bank"; the central bank's pages are CentralBankScreen's, behind
 > ... (1 more lines in the source)
 
-**Uses:** [Palette](Palette.md) (610), [Bank](Bank.md) (395), [Kept](Kept.md) (231), [Icons](Icons.md) (77), [BusinessDebtManager](BusinessDebtManager.md) (26), [Equity](Equity.md) (21), [Exchange](Exchange.md) (20), [TimeChart](TimeChart.md) (20), [SectorScreen](SectorScreen.md) (16), [StatementView](StatementView.md) (13), [Ladder](Ladder.md) (13), [SectorStatements](SectorStatements.md) (10), [HistorySave](HistorySave.md) (10), [Sectors](Sectors.md) (10), [CityNeeds](CityNeeds.md) (9), [Game](Game.md) (9), [CityCalendar](CityCalendar.md) (8), [Pieces](Pieces.md) (7), [Mortgage](Mortgage.md) (7), [ChartModel](ChartModel.md) (6), [TreasuryFund](TreasuryFund.md) (6), [UserInterface](UserInterface.md) (4), [CentralBankScreen](CentralBankScreen.md) (4), [HouseholdBalance](HouseholdBalance.md) (4), [BondMarket](BondMarket.md) (4), [OrderBook](OrderBook.md) (4), [DecisionLog](DecisionLog.md) (4), [HistoryScreen](HistoryScreen.md) (4), [Money](Money.md) (3), [DebtManager](DebtManager.md) (3)... and 15 more
+**Uses:** [Palette](Palette.md) (610), [Bank](Bank.md) (394), [Kept](Kept.md) (230), [Icons](Icons.md) (77), [BusinessDebtManager](BusinessDebtManager.md) (26), [Equity](Equity.md) (21), [Exchange](Exchange.md) (20), [TimeChart](TimeChart.md) (20), [SectorScreen](SectorScreen.md) (16), [StatementView](StatementView.md) (13), [Ladder](Ladder.md) (13), [SectorStatements](SectorStatements.md) (10), [HistorySave](HistorySave.md) (10), [Sectors](Sectors.md) (10), [CityNeeds](CityNeeds.md) (9), [Game](Game.md) (9), [CityCalendar](CityCalendar.md) (8), [Pieces](Pieces.md) (7), [Mortgage](Mortgage.md) (7), [ChartModel](ChartModel.md) (6), [UserInterface](UserInterface.md) (4), [CentralBankScreen](CentralBankScreen.md) (4), [HouseholdBalance](HouseholdBalance.md) (4), [BondMarket](BondMarket.md) (4), [OrderBook](OrderBook.md) (4), [TreasuryFund](TreasuryFund.md) (4), [DecisionLog](DecisionLog.md) (4), [HistoryScreen](HistoryScreen.md) (4), [Money](Money.md) (3), [DebtManager](DebtManager.md) (3)... and 15 more
 
 **Used by (8):** [CentralBankScreen](CentralBankScreen.md), [FinancesScreen](FinancesScreen.md), [Frame](Frame.md), [FundScreen](FundScreen.md), [KeptBench](KeptBench.md), [ResearchScreen](ResearchScreen.md), [SectorScreen](SectorScreen.md), [UserInterface](UserInterface.md)
 
@@ -126,18 +126,18 @@
 | 4024 | · · its branches |
 | 4061 | CAPITAL & OWNERS |
 | 4174 | · payout, and how its equity moved |
-| 4259 | · rescues, and the city's preferred |
-| 4327 | · the lines, under details |
-| 4334 | · · its capital |
-| 4348 | · · ...and against everything it has lent (0.7.11, round 2) |
-| 4359 | · · what it does with its profit |
-| 4380 | · · how its equity moved |
-| 4419 | · · its owners |
-| 4425 | · · its rescues |
-| 4446 | · · the city's preferred |
-| 4469 | THE RESCUE, WHEREVER THE PLAYER IS LOOKING. |
-| 4531 | THE BANK ASKS FOR PREFERRED (0.7.14) |
-| 4639 | HISTORY |
+| 4260 | · rescues, and the city's preferred |
+| 4329 | · the lines, under details |
+| 4336 | · · its capital |
+| 4350 | · · ...and against everything it has lent (0.7.11, round 2) |
+| 4361 | · · what it does with its profit |
+| 4382 | · · how its equity moved |
+| 4421 | · · its owners |
+| 4427 | · · its rescues |
+| 4448 | · · the city's preferred |
+| 4471 | THE RESCUE, WHEREVER THE PLAYER IS LOOKING. |
+| 4533 | THE BANK ASKS FOR PREFERRED (0.7.14) |
+| 4634 | HISTORY |
 
 ## Constants
 
@@ -167,9 +167,9 @@
 | 2960 | `BankScreen.BOOK_INFO` | `"Everything it has lent, by who owes it: the businesses' loans and the bonds ...` | Who-owes-it note (Lending 1225), behind THE BOOK's (i). |
 | 3621 | `BankScreen.LEND_AGAINST_INFO` | `"Savings reach the bank wherever its branches are - online - so it lends " + ...` | What it can lend against (Funding 1681), behind the banked bar's (i). |
 | 4111 | `BankScreen.STAKE_INFO` | `"A resolution makes every share the city's, in its fund's rescue book, which ...` | The city's stake's note (Capital 2002). |
-| 4206 | `BankScreen.MOVED_INFO` | `"Equity moves by what it earned, what it was given and what it paid out, and ...` | The equity's note (Capital 1990): Jerus's rule on a plug. |
-| 4262 | `BankScreen.RESCUES_INFO` | `"When a bank loses more than it owns, the city resolves it: the old owners lo...` | The rescues' note (Capital 2027). |
-| 4488 | `BankScreen.RESCUE_INFO` | `"Its owners lose everything: the households' shares and the world's pass to t...` | The rescue's note (Rescue 2119). |
+| 4207 | `BankScreen.MOVED_INFO` | `"Equity moves by what it earned, what it was given and what it paid out, and ...` | The equity's note (Capital 1990): Jerus's rule on a plug. |
+| 4263 | `BankScreen.RESCUES_INFO` | `"When a bank loses more than it owns, the city resolves it: the old owners lo...` | The rescues' note (Capital 2027). |
+| 4490 | `BankScreen.RESCUE_INFO` | `"Its owners lose everything: the households' shares and the world's pass to t...` | The rescue's note (Rescue 2119). |
 
 ## Fields (state)
 
@@ -193,7 +193,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 92 | 4745 | **type** `final class BankScreen` | The bank tab: whether the city's bank is healthy and what it charges, on an Overview - its state in a sentence, its capital in its band, eight figures and the ladder of its rates drawn in their parts - with its profit... |
+| 92 | 4740 | **type** `final class BankScreen` | The bank tab: whether the city's bank is healthy and what it charges, on an Overview - its state in a sentence, its capital in its band, eight figures and the ladder of its rates drawn in their parts - with its profit... |
 | 97 | 4 | `BankScreen(UserInterface ui)` |  |
 | 109 | 3 | `void forget()` | Every node is made new at the next draw - the History charts with them: another city opened (UserInterface.anotherCity()). |
 
@@ -531,53 +531,53 @@
 | 4133 | 25 | `Gauge measureGauge(boolean leverage)` | One of the two gauges, worked out without drawing it (pure: the probe reads them): the risk-weighted ratio, or the leverage ratio when `leverage`. |
 | 4160 | 13 | `VBox gaugeCard(Bank bank, boolean leverage)` | A gauge's card: its caption with BINDS on the larger requirement, the ratio, the bar in its band, the key, what it is of, and why the target is where it is. |
 
-### payout, and how its equity moved (lines 4174-4258)
+### payout, and how its equity moved (lines 4174-4259)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4177 | 7 | `static String payoutInfo()` | The payout rule (Capital 1948). |
-| 4186 | 18 | `VBox payoutCard(Bank bank)` | PAYOUT: its decision; last month's profit after tax with what it paid and bought back on it; what it held over its target and the top; the year's. |
-| 4210 | 30 | `List<Step> equitySteps()` | HOW ITS EQUITY MOVED, worked out without drawing it (pure): each cause as a step, at nothing left off, "Not accounted for" always. |
-| 4241 | 17 | `VBox equityMovedCard(Bank bank)` |  |
+| 4177 | 8 | `static String payoutInfo()` | The payout rule (Capital 1948). |
+| 4187 | 18 | `VBox payoutCard(Bank bank)` | PAYOUT: its decision; last month's profit after tax with what it paid and bought back on it; what it held over its target and the top; the year's. |
+| 4211 | 30 | `List<Step> equitySteps()` | HOW ITS EQUITY MOVED, worked out without drawing it (pure): each cause as a step, at nothing left off, "Not accounted for" always. |
+| 4242 | 17 | `VBox equityMovedCard(Bank bank)` |  |
 
-### rescues, and the city's preferred (lines 4259-4326)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4267 | 22 | `VBox rescuesCard(Bank bank)` |  |
-| 4291 | 6 | `Label bankDecisionChip()` | The bank's first decision this month, in the order they were made - a rescue, the preferred offer - as a chip (the spec's section 5), or null. |
-| 4299 | 5 | `static boolean preferredHasHistory(Bank bank)` | Whether the city's preferred has any history to show. |
-| 4306 | 7 | `static String preferredInfo()` | The preferred's note (Capital 2046). |
-| 4314 | 12 | `VBox preferredCard(Bank bank)` |  |
-
-### the lines, under details (lines 4327-4468)
+### rescues, and the city's preferred (lines 4260-4328)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4330 | 132 | `VBox capitalLines(Bank bank)` | The Capital & owners page's lines as it printed them until 0.7.33, verbatim (the spec's C1-C8), with B2's colours. |
-| 4464 | 4 | `void moved(VBox column, String label, double amount)` | One cause of the equity's movement, printed only when it moved it - plain since 0.7.33 (B2: it was green in and amber out). |
+| 4268 | 22 | `VBox rescuesCard(Bank bank)` |  |
+| 4292 | 6 | `Label bankDecisionChip()` | The bank's first decision this month, in the order they were made - a rescue, the preferred offer - as a chip (the spec's section 5), or null. |
+| 4300 | 5 | `static boolean preferredHasHistory(Bank bank)` | Whether the city's preferred has any history to show. |
+| 4307 | 8 | `static String preferredInfo()` | The preferred's note (Capital 2046). |
+| 4316 | 12 | `VBox preferredCard(Bank bank)` |  |
 
-### THE RESCUE, WHEREVER THE PLAYER IS LOOKING. (lines 4469-4530)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4494 | 31 | `VBox bankRescue()` |  |
-| 4527 | 3 | `static VBox rescueFigure(String caption, String value, String tone)` | One of the rescue's four figures: its caption over it. |
-
-### THE BANK ASKS FOR PREFERRED (0.7.14) (lines 4531-4638)
+### the lines, under details (lines 4329-4470)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4545 | 93 | `VBox preferredOffer()` |  |
+| 4332 | 132 | `VBox capitalLines(Bank bank)` | The Capital & owners page's lines as it printed them until 0.7.33, verbatim (the spec's C1-C8), with B2's colours. |
+| 4466 | 4 | `void moved(VBox column, String label, double amount)` | One cause of the equity's movement, printed only when it moved it - plain since 0.7.33 (B2: it was green in and amber out). |
 
-### HISTORY (lines 4639-4836)
+### THE RESCUE, WHEREVER THE PLAYER IS LOOKING. (lines 4471-4532)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4669 | 111 | `void historyPage(VBox page)` |  |
-| 4782 | 4 | `TimeChart.Line percentLine(HistorySave h, String key, String name, String colour)` | A line of a History series in per cent, read out as a rate. |
-| 4788 | 4 | `TimeChart.Line moneyLine(HistorySave h, String key, String name, String colour)` | ...in money. |
-| 4794 | 6 | `static TimeChart.Line flatLine(HistorySave h, String key, String name, double level, String colour, String unit)` | A reference line at one level for every month: what its owners want, the 100% line. |
-| 4806 | 9 | `TimeChart chart(HistorySave h, List<TimeChart.Line> lines, String unit, List<YearBook.Band> bands, List<ChartModel.Flag> flags,...` | One of the charts, on the tab's window (it follows `leader` when there is one), without controls. |
-| 4817 | 18 | `VBox smallCard(String title, String info, String unit, TimeChart leader, HistorySave h, List<YearBook.Band> bands, List<TimeCha...` | A small chart's card: its title and (i), the chart following the rates' window, its key, and its statistics as chips - made in the card's own scope, which is keyed by its title. |
+| 4496 | 31 | `VBox bankRescue()` |  |
+| 4529 | 3 | `static VBox rescueFigure(String caption, String value, String tone)` | One of the rescue's four figures: its caption over it. |
+
+### THE BANK ASKS FOR PREFERRED (0.7.14) (lines 4533-4633)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4547 | 86 | `VBox preferredOffer()` |  |
+
+### HISTORY (lines 4634-4831)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 4664 | 111 | `void historyPage(VBox page)` |  |
+| 4777 | 4 | `TimeChart.Line percentLine(HistorySave h, String key, String name, String colour)` | A line of a History series in per cent, read out as a rate. |
+| 4783 | 4 | `TimeChart.Line moneyLine(HistorySave h, String key, String name, String colour)` | ...in money. |
+| 4789 | 6 | `static TimeChart.Line flatLine(HistorySave h, String key, String name, double level, String colour, String unit)` | A reference line at one level for every month: what its owners want, the 100% line. |
+| 4801 | 9 | `TimeChart chart(HistorySave h, List<TimeChart.Line> lines, String unit, List<YearBook.Band> bands, List<ChartModel.Flag> flags,...` | One of the charts, on the tab's window (it follows `leader` when there is one), without controls. |
+| 4812 | 18 | `VBox smallCard(String title, String info, String unit, TimeChart leader, HistorySave h, List<YearBook.Band> bands, List<TimeCha...` | A small chart's card: its title and (i), the chart following the rates' window, its key, and its statistics as chips - made in the card's own scope, which is keyed by its title. |
 
