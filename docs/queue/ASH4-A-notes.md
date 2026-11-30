@@ -243,6 +243,8 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   nothing unsettled, its holders holding all of it), and keeps the runoff and the audits. With main's own
   fixture on the narrowed model it is red (2 lines: "fixture: the city carries a note", "...and runs its note off"), so
   the city's cap is the cause and the mend stays. Sections 11 on play fresh Games; the merged head's run reached section 21 with no FAIL, and the dry run owes the rest.
+- **On the merge with 0.9.229** (afe980625; MKR1's Markets and UX2's frame, no line of the batch's touched): IssueCapCheck
+  and AuctionCheck green, HoldersCheck main's 4 known reds.
 - **LongPlaytest** is the dry run's, on the gate box.
 - The pick is ALL (`HouseholdBalance` has 53 readers, and `AllChecks` changed), so a dry run is owed.
 - **The ensemble on the narrowed model (ASH4-A-3)**, on the gate box on 41cd9e220 (main 0.9.227, with BPM1, merged), scored
@@ -312,6 +314,12 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   - **Slips of mine in this diagnosis.** Several `javac`, `Where` and harness starts had no memory reading just before them
     (the readings around them were 76 to 84%). Probes ran beside a named KeptCheck. A run of mine was ended by a PID
     found afterwards in a listing of `java.exe`, matched by its three harness names, not captured when it started.
+
+- **Where it stands (2026-11-30, 03:30).** REV-ASH4-A's look is SHIP (02:32). The merge with 0.9.229 is pushed. Owed, in
+  this order: the 80-run ensemble on it (label ASH4-A-4, `BASELINE=docs/ensemble/0.9.228.md bash
+  tools/ensemble/ensemble.sh ASH4-A-4`, on the box, after the nightly and WM1's; if WM1 ships before it starts, merge it and
+  use docs/ensemble/WM1.md), its table as docs/ensemble/ASH4-A.md, this file's and the ship file's figures, 'dry run?',
+  the dry run on GO, 'ready' with the readiness marker dropped last. The ensemble was held over the laptop's 05:00 restart.
 
 ## 5. For Jerus
 
