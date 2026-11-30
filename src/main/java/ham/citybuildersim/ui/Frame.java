@@ -117,6 +117,9 @@ final class Frame {
 
     private final Label legendDoor;
 
+    /** "On the map", clear of the path's last words. */
+    private static final Insets LIGHTS_MARGIN = new Insets(0, 0, 0, 10);
+
     /** What stands over the map on the ground (UX5): the clicked building's card and the lit set's legend. */
     final MapCards cards;
 
@@ -625,8 +628,10 @@ final class Frame {
         // (UX5) A page over the map with buildings of its own: the map comes forward with them lit. In the panel they light beside it.
         // It stands with the path, clear of the alert row at the line's right.
         if (!panel && cards.pageLights()) {
-            kids.add(Kept.scope("lights", () -> button(Icons.MAP, "On the map", "The map with this page's buildings lit",
-                    () -> cards.showPage(path.isEmpty() ? null : path.get(path.size() - 1)))));
+            Node lights = Kept.scope("lights", () -> button(Icons.MAP, "On the map", "The map with this page's buildings lit",
+                    () -> cards.showPage(path.isEmpty() ? null : path.get(path.size() - 1))));
+            HBox.setMargin(lights, LIGHTS_MARGIN);
+            kids.add(lights);
         }
         Region gap = Kept.scope("gap", () -> {
             Region g = Kept.region();
