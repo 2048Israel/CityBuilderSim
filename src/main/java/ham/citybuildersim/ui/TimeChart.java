@@ -3,6 +3,7 @@ package ham.citybuildersim.ui;
 import ham.citybuildersim.ChartModel;
 import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.DecisionLog;
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.GameLog;
 import ham.citybuildersim.ResearchView;
 import ham.citybuildersim.YearBook;
@@ -1012,24 +1013,27 @@ final class TimeChart extends VBox {
      * ...a log axis's, given the powers of ten its gridlines are: all in one
      * unit too, the largest's ("$0.001T · $0.01T · $0.1T · $1T"), or where a
      * city's whole rise is on the axis and the smallest would not fit beside
-     * the plot, the largest unit under it in which every one does.
+     * the plot, the largest unit under it in which every one does (and where
+     * ten powers of ten fit in none, the one that is shortest).
      */
     static List<String> logTicks(Tick says, List<Double> powers) {
         double top = 0;
         for (double t : powers) top = Math.max(top, Math.pow(10, t));
-        List<String> largest = null;
-        for (double unit = top; unit >= 1 || largest == null; unit /= 1000) {
+        List<String> shortest = null;
+        int least = Integer.MAX_VALUE;
+        for (int u = Formats.Unit.of(top).ordinal(); u >= 0; u--) {
+            double unit = shortest == null ? top : 10 * Formats.Unit.values()[u].size;   // ten of a unit are written in it, a thousand dollars are not yet "$1k"
             List<String> out = new ArrayList<>();
-            boolean fit = true;
+            int most = 0;
             for (double t : powers) {
                 String text = says.says(Math.pow(10, t), Math.pow(10, t), unit);
-                fit &= text.length() <= TICK_CHARS;
+                most = Math.max(most, text.length());
                 out.add(text);
             }
-            if (fit) return out;
-            if (largest == null) largest = out;
+            if (most <= TICK_CHARS) return out;
+            if (most < least) { least = most; shortest = out; }
         }
-        return largest;
+        return shortest;
     }
 
     private void drawTime(GraphicsContext g, List<ChartModel.Tick> ticks, double bottom) {

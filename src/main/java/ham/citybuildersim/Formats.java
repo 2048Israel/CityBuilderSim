@@ -145,7 +145,7 @@ public final class Formats {
     public static String priceFigure(double dollars) {
         double a = Math.abs(dollars);
         if (Math.round(a * 100) >= CENTS_UNTIL * 100) return figure(a);
-        if (Math.round(a * 1000) >= 1000) return String.format(Locale.ROOT, "%.2f", a);
+        if (Math.round(a * 1000) >= 1000) return String.format(Locale.ROOT, "%,.2f", a);
         if (a == 0) return "0";
         java.math.BigDecimal shown = new java.math.BigDecimal(a).round(new java.math.MathContext(3, java.math.RoundingMode.HALF_UP)).stripTrailingZeros();
         return (shown.scale() < 2 ? shown.setScale(2) : shown).toPlainString();

@@ -64,6 +64,18 @@ public final class KeptBench {
     /** A gridline of money as City History's charts write it (UX8): its value, the step between two, its axis's largest (FormatsCheck, 7). */
     public static String moneyTick(double v, double step, double top) { return HistoryScreen.axisTick("money", v, step, top); }
 
+    /** ...and a log axis of them, given the powers of ten its gridlines are. */
+    public static List<String> logMoneyTicks(List<Double> powers) { return TimeChart.logTicks((v, step, top) -> HistoryScreen.axisTick("money", v, step, top), powers); }
+
+    /** A reading of a City History series as its card and its pin write it: "rate", 1.2345. */
+    public static String historyFigure(String unit, double v) { return HistoryScreen.fmtUnit(unit, v); }
+
+    /** What the debt desk's typed amount comes to, in thousands; NaN for words it does not read. */
+    public static double typedAsk(String typed) { return FinancesScreen.askFromWords(typed); }
+
+    /** The unit a bank's balance sheet is drawn in. */
+    public static ham.citybuildersim.Formats.Unit bankSheetUnit(ham.citybuildersim.Bank bank) { return BankScreen.sheetUnit(bank); }
+
     private final UserInterface ui;
     private final VBox column;
     private final Scene scene;

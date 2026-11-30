@@ -355,6 +355,8 @@ public class MoneyWordsCheck {
                 java.util.regex.Pattern.compile("\\$[0-9,.]+Q|\\$[0-9]{1,3}(,[0-9]{3})+(\\.[0-9]+)?[kMB]|\\$[0-9]{4,}(\\.[0-9]+)?[kMBT]"));
         none("...nor a figure in text of ten thousand dollars with every digit: no \"$948,454\"", dollarPages,
                 java.util.regex.Pattern.compile("(?<!US)\\$[0-9]{2,3}(,[0-9]{3})+(?![0-9,.]*[kMBT])"));
+        rounded("the \"$\" city's", dollarPages);
+        rounded("the Krona's", kronaPages);
         java.util.TreeMap<String, String> stray = new java.util.TreeMap<>();
         int meets = 0;
         for (Map.Entry<String, Set<String>> page : dollarPages.entrySet()) {
@@ -369,6 +371,25 @@ public class MoneyWordsCheck {
         check("fixture: the pages where two moneys meet show \"" + Currency.FOREIGN_SYMBOL + "\"", meets >= 40, String.valueOf(meets));
         for (Map.Entry<String, String> e : stray.entrySet()) System.out.println("        " + e.getKey() + ": \"" + e.getValue() + "\"");
         check("...and no other page does", stray.isEmpty(), stray.isEmpty() ? null : stray.size() + " pages");
+    }
+
+    /**
+     * REV-UX8: each entry of a table in one unit is rounded by itself, so its sum's last digit may be off by it, as in any
+     * published statement: a page with such a head ("$ millions") says "rounded" beside one.
+     */
+    static void rounded(String whose, Map<String, Set<String>> pages) {
+        java.util.regex.Pattern head = java.util.regex.Pattern.compile("(?i)(\$|\bkr) (thousands|millions|billions|trillions)\b"),
+                says = java.util.regex.Pattern.compile("(?i)(thousands|millions|billions|trillions), rounded|worth rounded");
+        List<String> silent = new ArrayList<>();
+        int heads = 0;
+        for (Map.Entry<String, Set<String>> page : pages.entrySet()) {
+            boolean has = false, said = false;
+            for (String s : page.getValue()) { has |= head.matcher(s).find(); said |= says.matcher(s).find(); }
+            if (has) heads++;
+            if (has && !said) silent.add(page.getKey());
+        }
+        check("fixture: " + whose + " pages head their tables with a unit", heads >= 10, heads + " pages");
+        check("...and each such page says its figures are rounded", silent.isEmpty(), silent.isEmpty() ? null : String.join("; ", silent));
     }
 
     /** Whether no string of any page holds the pattern; the first few that do are printed. */

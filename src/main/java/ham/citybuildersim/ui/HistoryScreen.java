@@ -2781,7 +2781,7 @@ final class HistoryScreen {
     }
 
     /** A value in the units it is actually kept in. */
-    String fmtUnit(String unit, double v) {
+    static String fmtUnit(String unit, double v) {
         switch (unit) {
             // Thousands, like everything else the model counts - see money().
             case "money":     return tightMoney(v * 1000);
