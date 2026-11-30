@@ -509,6 +509,23 @@ public class MapHooksCheck {
         return out;
     }
 
+    /** A building in the plan of a district that counts none of its kind, or null. */
+    static CityMap.Standing carried(Game g, MapBench b) throws Exception {
+        CityMap m = g.getCityMap();
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+            if (!MapBuildings.onMap(t) || g.getBuildingManager().getQuantity(t.getId()) <= 0) continue;
+            boolean[] only = new boolean[t.getId() + 1];
+            only[t.getId()] = true;
+            List<CityMap.Standing> apart = new ArrayList<>();
+            m.standingApart(only, apart);
+            for (CityMap.Standing s : b.all(only)) {
+                CityMap.District d = m.districtOfTile(Math.floorDiv(s.x(), World.TILE), Math.floorDiv(s.y(), World.TILE));
+                if (d != null && CityMap.countOf(d, only) == 0 && !apart.contains(s)) return s;
+            }
+        }
+        return null;
+    }
+
     static void lit(Game g, MapBench b) throws Exception {
         out.println("--- 6. a set asked lit is lit and nothing else ---");
         b.frame.open("ground", null, null);
@@ -553,6 +570,15 @@ public class MapHooksCheck {
             b.putOut();
             b.frame.mapIdle(IDLE_MS);
             check("...and put out, it is the picture before", java.util.Arrays.equals(plain[1], b.picture()[1]) && b.outlined().isEmpty() && b.lit() == null);
+        }
+        CityMap.Standing carried = carried(g, b);
+        check("fixture: a building stands in the plan of a district that counts none of its kind, carried there or packed", carried != null);
+        if (carried != null) {
+            b.show(carried, MapBench.NEAR);
+            b.light(MapBuildings.kind(g, template(g, carried.type())));
+            b.frame.mapIdle(IDLE_MS);
+            check("...and is lit with its kind all the same (" + template(g, carried.type()).getName() + ")", b.outlined().contains(carried), b.outlined().size() + " outlined");
+            b.putOut();
         }
         b.light(set);
         b.lookAt(v[0], v[1], FAR);
