@@ -5033,13 +5033,14 @@ public class Bank {
     }
 
     /** An old save has no decision: initialize from its fully restored books, without counting an adequate month. */
-    public void initializePayoutStance(boolean pendingOffer) {
-        if (!payoutStanceMissing) return;
+    public boolean initializePayoutStance(boolean pendingOffer) {
+        if (!payoutStanceMissing) return false;
         heldPayout = capitalStanceNow();
         adequateCapitalMonths = 0;
         payoutStanceMonth = month;
         restorationOfferMade = heldPayout == Payout.UNDER_MINIMUM && pendingOffer;
         payoutStanceMissing = false;
+        return true;
     }
 
     /** Adequate monthly closes in the current restoration plan; reading it never advances the plan. */

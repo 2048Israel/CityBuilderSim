@@ -114,6 +114,12 @@ the load's final books/deposits restoration, including a warm load. No format
 bump: the old record is incomplete in these newly introduced fields, and none
 of its old fields changes meaning or offset.
 
+★ Legacy initialization also ends an inherited pending offer when the old
+save's own equity initializes a released stance. That keeps the loaded offer
+and stance coherent before any press. A new-format record is left untouched;
+the full save/byte law remains. The legacy full-loader proof now asserts that
+there is no pending offer immediately after that adequate load.
+
 ## Checks
 
 - Initial `./batch-check.sh --fast`: compile OK, maps regenerated with no diff,
@@ -153,6 +159,28 @@ of its old fields changes meaning or offset.
   addition and liability subtraction. The sizing equation is correct; the
   monetary quote now rounds outward at cash/book precision, funding those
   bits as actual capital. The target and all assertions remain strict.
+- The mended short leverage probe on `130bf2b4a` passes the strict target:
+  quote 258.31056985803355, actual equity 407.39932159358796 versus target
+  407.39932159358125. The harness now also requires the actual minimum with
+  no target tolerance.
+- BKH1-late-ui's native late-minimum fixture fires the actual hot-money writer:
+  arrival 4.58893306543, final equity .0511860951242, minimum without that
+  arrival .00339806890069, actual final minimum .139203574817. It enters
+  UNDER_MINIMUM and posts its offer with zero common payout in that close.
+  Three raw-equity bounds on copies caused the premise; no held-field reset
+  or held-enum stopping criterion. This directly covers hot deposits; no
+  separate world-paper purchase fixture is claimed.
+- The focused section 106 UI proof passes on `130bf2b4a`: the real waiting
+  bank page is 726 px and the same saved city's declined copy 543 px. A
+  viewport between them (634.5 px) demonstrably overflows with the offer and
+  fits without it. Four alternate native raw-minimum crossings retain the
+  actual offer title/card, content and scroller above that boundary. The
+  full named `BankStanceCheck KeptCheck` run is still in progress.
+
+Main's FC3, 0.9.237 (`0f89da9c0`), merged cleanly at `d660ae7d6`; only its
+construction sources, harness, generated indexes and publisher records came
+in. Final integration checks and the ensemble must use this newer baseline
+(or a newer main if one ships).
 
 The helper's first native under-minimum fixture did not cause its premise:
 ordinary running costs exceeded half the young bank's small minimum. The final

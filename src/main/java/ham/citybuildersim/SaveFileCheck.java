@@ -3598,7 +3598,7 @@ public class SaveFileCheck {
         assertTrue("an old capital array loads without a format bump, from its own adequate restored equity",
                 legacyWarm.getLoadFailure() == null && format == GameVersion.SAVE_FORMAT
                         && old.equity() > old.targetEquity() && old.payoutStance() != Bank.Payout.UNDER_MINIMUM
-                        && old.adequateCapitalMonths() == 0);
+                        && old.adequateCapitalMonths() == 0 && !legacyWarm.isPreferredOfferPending());
         double[] initialized = old.capitalRecordToSave();
         assertTrue("the full legacy loader initializes the missing tail at the saved month, rather than leaving a live-read null",
                 initialized[oldRecord.size()] == old.payoutStance().ordinal()

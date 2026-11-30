@@ -23997,7 +23997,7 @@ public class Game {
             buildingManager.restoreAbroadClaims(restoredFlows.getAbroadClaimById());
         }
         // Old saves initialize only after their final books and deposits are back; no release month is counted.
-        bank.initializePayoutStance(fund.isOfferPending());
+        if (bank.initializePayoutStance(fund.isOfferPending()) && !bank.wantsPreferred()) fund.noteLapsed();
         // ...and what had moved each sector's debt so far (FW2, R7), over whatever the rebuild counted.
         if (restoredFlows != null) economyManager.getBusinessDebtManager().restoreMoved(restoredFlows.getCreditMoved());
         refreshBankCapitalDecision();
