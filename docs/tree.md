@@ -1040,7 +1040,8 @@ adds its line here, not in `CLAUDE.md`.
                                    fonts' OFL notice read from the jar, as the exe ships them, and cut into paragraphs for the
                                    screen (UserInterface.showCreditsMenu(), from the title screen and the Esc menu); no JavaFX
                                    (CR1-L: Gson and OpenJFX; CR1-J: the Java runtime's runtime/legal read from the image it runs on,
-                                   Microsoft's Visual C++ runtime terms, and source/README.txt for the two source archives beside the exe)
+                                   Microsoft's Visual C++ runtime terms, and source/README.txt for the two source archives beside the exe; CRL1: Lucide's
+                                   licence, the icons')
         CreditsCheck.java          the page held to the files: every ATTRIBUTION copy in Build EXE.bat is a section whose text is
                                    the file exactly, the fonts' notice over OFL.txt in full, a missing file named beside the exe,
                                    the paragraphs losing no line, and both files saying "Credits page"
@@ -1139,7 +1140,7 @@ adds its line here, not in `CLAUDE.md`.
                                          tools/world/measures.py and read by WorldMeasures; and land-2024.json,
                                          each nation's land a hectare (WN5), made by tools.LandTable from
                                          tools/world/land.tsv and read by LandFactors
-    tools/credits/                       the libraries' notices the jar carries under credits/ (CR1-L), Microsoft's VC++ and SDK terms
+    tools/credits/                       the libraries' notices the jar carries under credits/ (CR1-L), Lucide's licence (CRL1), Microsoft's VC++ and SDK terms
                                          and our notice (CR1-J), sources.properties their provenance, source-archives.properties
                                          the OpenJFX, Temurin and temurin-build archives pinned by version and SHA-256 (CR1-J)
     tools/earth/                         E0's pipeline that bakes earth-1.bin (Python, outside the game; the file
