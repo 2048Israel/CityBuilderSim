@@ -10,7 +10,7 @@ brownout in it (a blast furnace not blown makes no gas), and the electrolysers' 
 electricity, by sector (`PowerDraw`): the EIA's MECS 2022 and CBECS 2018, the DOE's mining study, New York's farm audits (an
 estimate): a refinery 5 %, a steelworks 11 %, a coal mine 27 %, a farm 45 %, a shop 88 %. Homes, the city's own buildings,
 the bank, rail, oil and forestry draw whole. Forecasts plan at the activity no month's order cut, and weigh new units whole,
-so a plant built ahead is not undersized. `PowerDrawCheck` (417 assertions): a works staffed then idle, its load and bill to
+so a plant built ahead is not undersized. `PowerDrawCheck` (426 assertions): a works staffed then idle, its load and bill to
 1e-9; brownouts; the held figures, each red by mutation; saves in the founding month and mid-month.
 ## queued
 | PWF1 | The order floors (`flowCostPerUnit`, the refinery's run rule) count the power a run saves, which follows the run since PL1 | [PWF1](docs/queue/PWF1.md) |

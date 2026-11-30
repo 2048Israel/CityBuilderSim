@@ -135,7 +135,7 @@ dial's sentence in `PowerDraw.java` gives its figure and how much the survey lef
 
 ## 6. The checks
 
-`PowerDrawCheck` (new, 417 assertions, in AllChecks): the brief's check on an Iron Mine staffed, then with no hands, then
+`PowerDrawCheck` (new, 426 assertions, in AllChecks): the brief's check on an Iron Mine staffed, then with no hands, then
 with no ground (draw to the standing share, the load down by the difference, the bill with it, all to 1e-9; full, its
 nameplate to the bit); a copper refinery with no inputs; the refinery's units and the coal plant; what works sell; shops,
 homes; a brownout; the forecast; the electrolysers; six played months of held figures against bare readings with the money
@@ -170,7 +170,12 @@ Mining, UndemandedFeed, Quarrying, GroundInput, PowerDispatch, PowerPrice, Power
 Books, BuildAdvice, FoodProcessing, Haulage, Equipment, Fitting, Manufacturing, CementConcrete, Scale, Water, PowerPlants,
 Ashbourne, History, NewGame, Oil, RefineryView.
 
-After the second look's, one at a time, all exit 0 but the founding's five lines, HBS1's: PowerDraw, PowerWires, Electrolyser,
+After the third look's, with main at 0.9.232 (HBS1), one at a time, exit 0: PowerDraw, SupplierCredit, SaveFile, Refinery,
+RefineryView, Oil, PowerWires, ReadPath, Reload, Materials. Red: DenominationCheck, 8 lines, every label one of DK1's in
+known-reds.txt (the same 8 of main's 16 in gate.txt, 5e-8 to 8e-7 apart here); not run on this branch before.
+CopperRefiningCheck (at f95d0132d, the second look's): sections 1 to 10 no FAIL, section 11 ended at its 28 minutes, as before.
+
+After the second look's, one at a time, all exit 0 but the founding's five lines, HBS1's (green since it shipped): PowerDraw, PowerWires, Electrolyser,
 HydrogenSteel, Materials, CopperBuffer, CopperMining, SulphideLeach, Quarrying, Mining, GroundInput, UndemandedFeed, CoalMining,
 GoldMining, Refinery, RefineryView, Oil, SaveFile, Reload, WoodProducts, Forestry, IndustryView, SectorStatement, ReadPath,
 WaterPower, PowerPlan, EssentialWorks, Substation, BuildAdvice.
@@ -221,7 +226,20 @@ REV-PL1's second look (at 468c8a4b7): 1, 3 and 4 closed, and two more mended.
 2. The founding's twins, every comparison to the bit and none skipped: draws and bills, the load, the planned load, the draw
    invoiced, the next month's bills. On this branch without HBS1 five are red (the load 2,525 kW against 0, Mining's first
    bill .155 against 0); with batch/HBS1 (882897dfb) merged into it in a scratch tree PowerDrawCheck is 417 ok and
-   SaveFileCheck 0. HBS1 ships first; nothing is named.
+   SaveFileCheck 0. HBS1 shipped first (0.9.232, merged): 426 ok here, SaveFileCheck 0; nothing is named.
+
+REV-PL1's third look (at f95d0132d): both closed, and the second's own fault mended.
+
+1. The budget read at the whole power (Markets.clearMonth(), for a crude unit's farm) was `purchaseBudget()`, which opens the
+   suppliers' credit: the grocer's till and limit became the whole power's, after its orders were shared on its own.
+   `readPurchaseBudget()` is the same figure and opens nothing; the live one reads `ownBudget()` and then opens, as it did, to
+   the bit. What else the reading reaches, read line by line: the statement and the pending ledger, payroll, power and water
+   bills, interest, both taxes, the dividend, principal due, the lender's line and the default point behind it, what is held
+   abroad and in bonds, every `bid()` (Freight's trucks, the refinery's crude, the old copper), the order planned at the
+   whole power, every `wouldCome()`: none writes but the whole power's own maps. 5d: two towns, every sector at a twentieth of
+   its power, one whose readings are left unread; the grocer's limit, what it takes on credit and of whom, the strike's debt
+   and its till, and the whole save of the city, the same to the bit. Back to f95d0132d's call: 6 red (its limit 1.562
+   against 1.443, its credit 1.562 against 1.046).
 
 ## 7. For the manual
 
