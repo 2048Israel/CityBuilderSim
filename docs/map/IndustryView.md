@@ -45,7 +45,7 @@
 > Pure: it reads the city and changes nothing; the rows are read without
 > making any (Sector.outputRow(), inputRow()).
 
-**Uses:** [Good](Good.md) (34), [Sectors](Sectors.md) (19), [Resource](Resource.md) (11), [Sector](Sector.md) (10), [Forestry](Forestry.md) (10), [SpreadPlanner](SpreadPlanner.md) (8), [RefineryView](RefineryView.md) (8), [Deposit](Deposit.md) (7), [OldMetal](OldMetal.md) (7), [Game](Game.md) (7), [Trade](Trade.md) (5), [CoalMining](CoalMining.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [LandManager](LandManager.md) (3), [ExtractionSector](ExtractionSector.md) (3), [BuildingManager](BuildingManager.md) (2), [Markets](Markets.md) (2), [ProcessingSector](ProcessingSector.md) (2), [CopperRefining](CopperRefining.md) (2), [HeavyIndustry](HeavyIndustry.md) (2), [Currency](Currency.md) (2), [BusinessInvestment](BusinessInvestment.md) (1), [Quarrying](Quarrying.md) (1), [GoodsMarket](GoodsMarket.md) (1), [Formats](Formats.md) (1)
+**Uses:** [Good](Good.md) (34), [Sectors](Sectors.md) (19), [Resource](Resource.md) (11), [Sector](Sector.md) (10), [Forestry](Forestry.md) (10), [SpreadPlanner](SpreadPlanner.md) (8), [RefineryView](RefineryView.md) (8), [Deposit](Deposit.md) (7), [OldMetal](OldMetal.md) (7), [Game](Game.md) (7), [Trade](Trade.md) (5), [CoalMining](CoalMining.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [LandManager](LandManager.md) (3), [ExtractionSector](ExtractionSector.md) (3), [BuildingManager](BuildingManager.md) (2), [Markets](Markets.md) (2), [ProcessingSector](ProcessingSector.md) (2), [CopperRefining](CopperRefining.md) (2), [HeavyIndustry](HeavyIndustry.md) (2), [Formats](Formats.md) (2), [BusinessInvestment](BusinessInvestment.md) (1), [Quarrying](Quarrying.md) (1), [GoodsMarket](GoodsMarket.md) (1)
 
 **Used by (6):** [IndustryPicture](IndustryPicture.md), [IndustryViewCheck](IndustryViewCheck.md), [KeptCheck](KeptCheck.md), [OilCheck](OilCheck.md), [SectorScreen](SectorScreen.md), [SubstationCheck](SubstationCheck.md)
 
@@ -193,7 +193,7 @@
 | 728 | 4 | `public static String groundWords(Resource r, double amount)` | A resource's quantity in the ground, short: "12.3M t", "830k m³". |
 | 734 | 3 | `public static String pct(double share)` | A share, whole: "87%". |
 | 739 | 3 | `public static String kw(double kw)` | kW, whole: "13,500 kW". |
-| 744 | 3 | `public static String money(double thousands)` | A month's money as the screens write it (Formats.amount()). |
+| 744 | 3 | `public static String money(double thousands)` | A month's money as the screens write it (Formats.sum()). |
 | 749 | 5 | `public static String typeWords(Resource r, Deposit.FieldType type)` | A type in words: "Hematite", "Hard rock"; the forest "Forest". |
 | 756 | 6 | `public static String vesselWords(Vessel v)` | A vessel's line: "Hematite · 3 of 5 sites worked · 12.3M t of 20.0M t left"; the forest's "Forest · 1.23M m³ of 2.34M m³ standing". |
 | 764 | 10 | `public static String partWords(Part p, Game game, boolean product)` | A part's words: who it came from or went to - "its own works", "Coal Mining", "the households", "the city's old steel", "imported", "shipped". |
@@ -203,7 +203,7 @@
 | 795 | 6 | `static String names(String name, long n)` | A building's name, plural for more than one: "Coke Ovens", "Quarries", "Sawmills". |
 | 803 | 16 | `public static String unitWords(Unit u)` | A kind's line: "2 Coke Ovens · runs 87% · 1 on site"; a mine worked out says so; a stand its growth: "3 Woodlots · grow 500 m³ a month"; with none standing "1 Harvesting Operation on site", "no Sawmill". |
 | 821 | 7 | `public static String lastWords(Unit u)` | What the last one standing earns, as the idle book counts it: "the last one earns $12.3k a month", "...loses $4.1k a month · idle 3 months"; "" for a mine or none standing. |
-| 830 | 9 | `public static String gateWords(Unit u)` | One more, in the plan's words: "one more earns $1,234.5k a month on $123,456k at the city's prices, 1.00% a month" (ProcessingSector.plan()'s), or the first gate it fails, its refusal: "one more: would lose $295.8k a ... |
+| 830 | 9 | `public static String gateWords(Unit u)` | One more, in the plan's words: "one more earns $1.23M a month on $123M at the city's prices, 1.00% a month" (ProcessingSector.plan()'s, the sums as a page writes them), or the first gate it fails, its refusal: "one mo... |
 | 841 | 9 | `public static String gateName(SpreadPlanner.Gate g)` | A gate's name, as SpreadPlanner orders them: "its feed" (a mine's ground, a crew's forest), "the ground", "the staff", "the money". |
 | 852 | 7 | `public static String powerWords(Power p)` | The works' power: "makes 8,000 kW, draws 2,200 kW · sells 5,800 kW to the grid"; with none made "draws 750 kW from the grid". |
 | 861 | 13 | `public static List<String> forestWords(Forest f)` | The forest's lines, top to bottom: what stands and may be cut, the cut against the regrowth and the planting line, and where it settles with the law and without. |

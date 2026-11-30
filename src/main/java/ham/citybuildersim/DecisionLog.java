@@ -111,12 +111,31 @@ public final class DecisionLog {
     /** How many doors are open that set dials without deciding anything; nothing is recorded while any is. */
     private int held;
 
+    /** The city's money, which every amount a decision names is written in (UX8). */
+    private final java.util.function.Supplier<Currency> ours;
+
     /** A log on no clock - every decision at month 0. For a fixture. */
     public DecisionLog() { this(() -> 0); }
 
-    public DecisionLog(IntSupplier clock) {
+    /** A log of no city, in the money on show. For a fixture. */
+    public DecisionLog(IntSupplier clock) { this(clock, Currency::writing); }
+
+    public DecisionLog(IntSupplier clock, java.util.function.Supplier<Currency> ours) {
         this.clock = clock == null ? () -> 0 : clock;
+        this.ours = ours;
     }
+
+    /** Money in the model's thousands as this city's decisions write it, in the city's own money and not the one on show: "$58.7M", "$1,850", "$2.75". */
+    public String amount(double thousands) { return amount(thousands, ours.get()); }
+
+    /** ...a price, as a page writes one: every dollar under a million, so two prices somebody set are two labels ("$10,001", "$10,049"). */
+    public String price(double thousands) { return Formats.INSTANCE.amount(thousands, ours.get()); }
+
+    /** ...what was paid for this many of a thing: one's is a price, several's a total. */
+    public String paid(double thousands, long n) { return n == 1 ? price(thousands) : amount(thousands); }
+
+    /** ...and the money itself, for a figure of another shape. */
+    public Currency ours() { return ours.get(); }
 
     /**
      * Records one decision at this month. Nothing while held, and nothing
@@ -195,9 +214,14 @@ public final class DecisionLog {
         return "x" + trim(String.format(Locale.ROOT, "%.2f", scale));
     }
 
-    /** Money, in the model's thousands, as the screens print it: "$58.7M". */
+    /** Money, in the model's thousands, as the screens print it: "$58.7M". For a page; what a city keeps is amount()'s. */
     public static String money(double thousands) {
-        return Formats.INSTANCE.amount(thousands);
+        return amount(thousands, Currency.writing());
+    }
+
+    /** A decision's amount may be a fare or the treasury: its cents are kept under a thousand dollars, as they always were here. */
+    private static String amount(double thousands, Currency own) {
+        return Math.abs(thousands) < 1 ? Formats.INSTANCE.amount(thousands, own) : Formats.INSTANCE.sum(thousands, own);
     }
 
     /** Whether two dial readings differ by more than a rounding hair. */
