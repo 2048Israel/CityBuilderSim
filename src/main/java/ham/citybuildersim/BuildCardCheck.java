@@ -1313,6 +1313,61 @@ public class BuildCardCheck {
     /** A row's level as its rings' colour: red only where less than the whole of it is served (UX4). */
     private static int colour(int level, double share) { return level == 2 && share >= 1 ? 1 : level; }
 
+    /**
+     * A served row in its own colour: listed with nothing on the way, the
+     * row's (amber for red with the whole of it served, UX4); never red off
+     * the list; on the way only ever lowers the level. A CARE its fee turns
+     * people away from is the one exception (REV-UX4): its level is of the
+     * places (A20: a dear fee is no call to build), its colour of who is
+     * treated (CityNeeds.treats()), by the same lines, so it can be red off
+     * the list and is never better than the list says.
+     */
+    private static boolean inItsColour(Game g, CityNeeds.Need n) {
+        CityNeeds.Served v = n.served();
+        if (n.kind() == CityNeeds.Kind.CARE && g.getHealthcare().getPricedOut(n.care()) >= .5) {
+            boolean general = n.care() == CareType.GENERAL;
+            double yellow = general ? CityNeeds.GENERAL_YELLOW : CityNeeds.OTHER_CARE_YELLOW, red = general ? CityNeeds.GENERAL_RED : CityNeeds.OTHER_CARE_RED;
+            return v.level() == (v.share() <= red ? 2 : v.share() < 1 || v.share() <= yellow ? 1 : 0) && v.level() >= colour(n.level(), v.share());
+        }
+        return n.onSite() == 0 && n.level() > 0 ? v.level() == colour(n.level(), v.share())
+                : n.level() == 0 ? v.level() < 2 : v.level() >= colour(n.level(), v.share());
+    }
+
+    /** Places for everybody and a fee half of them cannot pay: off the list, half served and in that half's colour (REV-UX4). */
+    private static void theAffordable(Game g) {
+        // 200 places, 100 people, 50 priced out: the list's 150 places cover all, and 50 are treated.
+        double half = CityNeeds.servedShare(CityNeeds.treats(200 - 50, 100, 50), 100);
+        assertTrue("200 places for 100 people of whom 50 cannot pay: covered on the list, and half of them served, red",
+                Health.coverageOf(200 - 50, 100) == 1 && half == .5 && CityNeeds.verdict(CityNeeds.Kind.CARE, CareType.GENERAL, half).level() == 2);
+        Healthcare hc = g.getHealthcare();
+        double[] held = hc.getAccessState(), fill = g.getPopulationManager().getJobFillRate();
+        boolean all = true;
+        int off = 0, red = 0;
+        for (CareType care : new CareType[] {CareType.CHILDCARE, CareType.GENERAL, CareType.SENIOR}) {
+            double people = care.populationServed(g.getCohorts()), beds = g.getBuildingManager().getStaffedCareCapacity(care, fill);
+            // The access state's order: what the beds take of the three kinds, then who can pay.
+            int k = care == CareType.CHILDCARE ? 0 : care == CareType.GENERAL ? 1 : 2;
+            double[] dear = held.clone();
+            dear[k] = Math.min(beds, people);
+            dear[k + 3] = .5;
+            hc.restoreAccessState(dear);
+            for (CityNeeds.Need n : CityNeeds.measure(g, CityNeeds.PLAIN)) {
+                if (n.kind() != CityNeeds.Kind.CARE || n.care() != care) continue;
+                boolean spare = beds >= people * 1.5 && people > 1;
+                double treated = people > 0 ? Math.min(1, beds / people) * .5 : 1;
+                all &= inItsColour(g, n) && (!(people > 1) || Math.abs(n.served().share() - treated) < 1e-9)
+                        && (!spare || n.level() == 0 && n.served().level() > 0);
+                if (spare) off++;
+                if (spare && n.served().level() == 2) red++;
+                out.printf("      %s: %.0f staffed places for %.0f, %.0f priced out: served %.1f%%, the list's level %d, the colour's %d%n", care.getLabel(),
+                        beds, people, hc.getPricedOut(care), n.served().share() * 100, n.level(), n.served().level());
+            }
+            hc.restoreAccessState(held);
+        }
+        assertTrue("...and in the town each care half its people cannot pay serves half of what its places do, in that share's colour; with places to "
+                + "spare (" + off + ", " + red + " of them red) it is off the list all the same", all && off > 0 && red > 0);
+    }
+
     static void theServed(Game g) {
         out.println("\n--- 10. served: every gauge is supply over demand, and one verdict, NEEDS YOU's lines turned over (0.7.41) ---");
 
@@ -1414,10 +1469,7 @@ public class BuildCardCheck {
             };
             rows &= n.kind() != CityNeeds.Kind.POWER ? Double.doubleToLongBits(v.share()) == Double.doubleToLongBits(want)
                     : variable ? v.share() > 0 && v.share() <= want * (1 + 1e-9) : Math.abs(v.share() / want - 1) < 1e-9;
-            // listed with nothing on the way: the row's colour (amber for red with the whole of it served, UX4); never red off the list; on the
-            // way only ever lowers the level
-            rows &= n.onSite() == 0 && n.level() > 0 ? v.level() == colour(n.level(), v.share())
-                    : n.level() == 0 ? v.level() < 2 : v.level() >= colour(n.level(), v.share());
+            rows &= inItsColour(g, n);
             rows &= n.reading().startsWith(n.kind() == CityNeeds.Kind.BASIC_SCHOOLS ? n.school().getLabel().toLowerCase() + " "
                     + CityNeeds.servedPct(v.share()) + " served" : n.kind() == CityNeeds.Kind.HIGHER_SCHOOL ? ""
                     // ...the through need (FR7) reads the through trips on highways, its share held to 100%
@@ -1427,7 +1479,9 @@ public class BuildCardCheck {
         }
         assertTrue("every served NEEDS YOU row (" + servedRows + " in the town, " + listedRows + " listed) reads its owner's "
                 + "figure, to the bit (power's the grid's own at the peak hour's draw, to 1e-9, at most it with wind or sun standing: "
-                + variable + "), as served, in the colour of its level where it is listed", rows && servedRows >= 6);
+                + variable + "), as served, in the colour of its level where it is listed (a care's people are priced out of, of who is treated)",
+                rows && servedRows >= 6);
+        theAffordable(g);
         // ASH1 finding 1: ...and it says "by the wires", and measures the grid's units, when and only when they serve less of the peak than the plants.
         double[] plantPair = BuildAdvice.supplyDemand(g, BuildAdvice.Measure.of(BuildAdvice.Kind.POWER), Map.of());
         boolean wiresLess = wiresAtPeak < CityNeeds.servedShare(plantPair[0], plantPair[1]);
