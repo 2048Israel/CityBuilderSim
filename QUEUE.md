@@ -143,7 +143,6 @@ The UI rework's own order (Jerus, 2026-11-27: "there are no queue for UI"): besi
 
 | batch | what | brief |
 |---|---|---|
-| UX3 | After UX2: the alert row (Jerus: "appear on the top and you can click to open or right click to make disappear"): an Alerts model, one mark per kind under the strip, eight then +N, hover tells, left click opens it in the panel, right click dismisses; a dismissed alert returns a step worse or after 12 months; the chip, the toasts' cards, the bank's and Trade's cards move there; the dismissed set saved | docs/queue/UX3.md |
 | UX4 | After UX2 and ASH1: the needs sidebar, a small circle and a word per need by area at the right edge, a click opens its page; one reading of "served" for the sidebar, Build's rings and Services' rings | docs/queue/UX4.md |
 | UX5 | After UX2: the map's hooks: a card on a building (whose, what it does, staff, its page), a page lighting its buildings (a sector's works, Build's chosen kind), a need tinting its districts, the legend folded | docs/queue/UX5.md |
 | UX7 | After UX2, UX5, UX6 and BMD1: the build screen in the panel: the categories in two sets (the city's job, the market's), Industry's 18 groups in five families, a tile per building with the city's and the market's counts told apart, filters and a sort, one card, placing by a ghost on the map, Wide for the catalogue; mends UiSteadyCheck's -build-industry | docs/queue/UX7.md |

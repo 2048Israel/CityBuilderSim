@@ -26,6 +26,13 @@ public class DataSave implements Cloneable {
     /** See setNotices: null on every save written before the inbox existed. */
     private java.util.List<Notice> notices;
 
+    /** The alerts' standings - what the player has dismissed, the step and the month, and each figure's months - and the month they were last taken (UX3): null and 0 in a save from before the alert row, which is nothing dismissed. */
+    private java.util.List<Alerts.Standing> alerts;
+    private int alertsTaken;
+
+    /** The alerts' stories the inbox keeps (UX3): null in a save from before the alert row. */
+    private java.util.List<Inbox.AlertStory> alertStories;
+
     private String slotName;
     private String gameVersion;
     private int saveFormat;
@@ -1055,6 +1062,17 @@ public class DataSave implements Cloneable {
     public void setNotices(java.util.List<Notice> notices){
         // UP1: copies, not the live inbox - markRead() changes a Notice after it is saved.
         this.notices = SaveCopy.list(notices, Notice::copy);
+    }
+
+    /** The alert row's standings and the month they were taken (UX3): copies, as the notices are, since a dismissal changes a live one. */
+    public void setAlerts(java.util.List<Alerts.Standing> alerts, int taken){
+        this.alerts = SaveCopy.list(alerts, Alerts.Standing::copy);
+        this.alertsTaken = taken;
+    }
+
+    /** The alerts' stories (UX3): copies, for the same reason. */
+    public void setAlertStories(java.util.List<Inbox.AlertStory> stories){
+        this.alertStories = SaveCopy.list(stories, Inbox.AlertStory::copy);
     }
     public void setGraphs(boolean graphs){
         this.graphs = graphs;
@@ -3153,6 +3171,18 @@ public class DataSave implements Cloneable {
     }
     public java.util.List<Notice> getNotices(){
         return notices;
+    }
+    /** The alert row's standings, or null in a save from before it (UX3). */
+    public java.util.List<Alerts.Standing> getAlerts(){
+        return alerts;
+    }
+    /** The month the standings were last taken, 0 before the first (UX3). */
+    public int getAlertsTaken(){
+        return alertsTaken;
+    }
+    /** The alerts' stories, or null in a save from before the alert row (UX3). */
+    public java.util.List<Inbox.AlertStory> getAlertStories(){
+        return alertStories;
     }
     public boolean getGraphs(){
         return graphs;

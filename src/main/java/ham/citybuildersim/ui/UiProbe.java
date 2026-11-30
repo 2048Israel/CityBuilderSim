@@ -217,13 +217,13 @@ public final class UiProbe {
         }
     }
 
-    /** The chrome drawn again, as every redraw draws it: the header, the rail, the city panel, the construction panel and the inbox. */
+    /** The chrome drawn again, as every redraw draws it: the header, the rail, the construction panel, the inbox and the alert row. */
     private static void chrome() throws Exception {
         call("refreshHeader");
         call("refreshTabRail");
-        ui.summaryScreen.refreshCityPanel();
         call("refreshConstructionPanel");
         call("refreshInbox");
+        call("placeFrame");
     }
 
     /** The window's pump: runs on the FX thread and waits for the answer. */
@@ -667,7 +667,7 @@ public final class UiProbe {
             "ham.citybuildersim.ui.UserInterface.refreshConstructionPanel",
             "ham.citybuildersim.ui.UserInterface.refreshInbox",
             "ham.citybuildersim.ui.UserInterface.refreshTabRail",
-            "ham.citybuildersim.ui.SummaryScreen.refreshCityPanel",
+            "ham.citybuildersim.ui.AlertRow.place",
             "ham.citybuildersim.HistorySave.aligned",
             "ham.citybuildersim.HistorySave.raw",
             "ham.citybuildersim.HistorySave.seriesByName",
