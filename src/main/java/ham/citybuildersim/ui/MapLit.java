@@ -48,7 +48,9 @@ final class MapLit {
 
     private CityMap map;
     private long at = -1;
+    /** The districts that hold any, read at the far nodes alone, and the map's changes they were read at. */
     private List<CityMap.District> districts = List.of();
+    private long districtsAt = -1;
     private final Map<CityMap.District, Read> read = new HashMap<>();
 
     /** A district's lit buildings, and the map's changes they were read at. */
@@ -98,7 +100,7 @@ final class MapLit {
 
     private void forget() {
         map = null;
-        at = -1;
+        at = districtsAt = -1;
         districts = List.of();
         read.clear();
     }
@@ -117,16 +119,17 @@ final class MapLit {
             forget();
             map = shown;
         }
-        if (at != shown.changes()) {
-            districts = shown.districtsWith(types);
-            at = shown.changes();
-        }
+        at = shown.changes();
         if (f.level() == MapFrame.FAR) drawDistricts(gc, f);
         else drawBuildings(gc, f);
     }
 
     /** At the far nodes: the districts that count any, tinted in the owner's colour most of theirs has. */
     private void drawDistricts(GraphicsContext gc, MapFrame f) {
+        if (districtsAt != at) {
+            districts = map.districtsWith(types);
+            districtsAt = at;
+        }
         for (CityMap.District d : districts) {
             long n = CityMap.countOf(d, types);
             if (n == 0) continue;
@@ -193,7 +196,7 @@ final class MapLit {
     private void tintTiles(GraphicsContext gc, MapFrame f, List<CityMap.Standing> seen) {
         Set<Long> pink = new HashSet<>(), violet = new HashSet<>();
         for (CityMap.Standing s : seen) {
-            long key = (Math.floorDiv(s.x(), World.TILE) << 32) | Math.floorDiv(s.y(), World.TILE);
+            long key = (Math.floorDiv(s.x(), World.TILE) << 32) | (Math.floorDiv(s.y(), World.TILE) & 0xffffffffL);
             (citys[s.type()] ? pink : violet).add(key);
         }
         pink.removeAll(violet);
