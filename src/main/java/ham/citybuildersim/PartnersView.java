@@ -144,7 +144,7 @@ public final class PartnersView {
 
     private static String markOf(String money) {
         int k = ForeignAccounts.moneyIndex(money);
-        return k >= 0 ? ForeignAccounts.MONEY_MARK[k] : money == null ? "" : money;
+        return k >= 0 ? ForeignAccounts.markOf(k) : money == null ? "" : money;
     }
 
     private static Row row(Ctx c, int nation, int rank, double sold, double bought, double tonnesOut, double tonnesIn) {

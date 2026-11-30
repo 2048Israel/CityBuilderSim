@@ -127,6 +127,10 @@ public final class Parking {
     private int month = Integer.MIN_VALUE;
     private final Map<Integer, PoolState> pools = new TreeMap<>();
     private List<Lease> leases = List.of();
+
+    /** Each cell's bills in one list of leases, a '#sharing' cell's on its owner's too: what billFor() reads. Derived, never saved. */
+    private record Bills(List<Lease> of, Map<String, Double> byCell) { }
+    private Bills bills = new Bills(null, Map.of());
     private Map<String, Double> unservedByCell = new TreeMap<>();
     private double noSupply, fullPool, pricedOut, noHome, outside, newCarParking, newCarWeight;
     /** The needs the last month() struck from the game, for a measurement (ParkingCheck's fee sensitivity): not saved, empty after a load. */
@@ -519,12 +523,29 @@ public final class Parking {
 
     // ---------------------------------------------------------------- bills, receipts, the common account
 
-    /** What a household cell pays a month per door: the bills of its leases (a '#sharing' cell's too) over its doors. */
+    /**
+     * What a household cell pays a month per door: the bills of its leases (a '#sharing' cell's too) over its doors.
+     *
+     * Read from the cells' sums, struck once a list of leases (KT4, 2026-11-30): the list is never changed, only put in another's place, so the sums
+     * are its own for as long as it is the list in force. WHY: every call scanned every lease, and a household statement calls it for each cell of its
+     * row: Household money draws several hundred statements, and at month 2,229 the scans were 37 of its redraw's 39 ms.
+     */
     public double billFor(String cell, double count) {
         if (!(count > 0)) return 0;
-        double sum = 0;
-        for (Lease l : leases) if (l.cell().equals(cell) || l.cell().startsWith(cell + "#")) sum += l.bill();
-        return sum / count;
+        Bills struck = bills;
+        if (struck.of() != leases) bills = struck = new Bills(leases, billsByCell(leases));
+        return struck.byCell().getOrDefault(cell, 0.0) / count;
+    }
+
+    /** Each cell's bills, summed over the leases in their order: a lease is billed to its own cell and, as "A#sharing" is to "A", to every cell its name opens with before a '#'. */
+    private static Map<String, Double> billsByCell(List<Lease> leases) {
+        Map<String, Double> sum = new HashMap<>();
+        for (Lease l : leases) {
+            String cell = l.cell();
+            for (int at = cell.indexOf('#'); at >= 0; at = cell.indexOf('#', at + 1)) sum.merge(cell.substring(0, at), l.bill(), Double::sum);
+            sum.merge(cell, l.bill(), Double::sum);
+        }
+        return sum;
     }
 
     /** Every bill of the month. */

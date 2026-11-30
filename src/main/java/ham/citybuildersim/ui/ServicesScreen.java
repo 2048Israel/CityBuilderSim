@@ -1207,9 +1207,7 @@ final class ServicesScreen {
 
     /** A factor, as the care pages write one: "×36.5", "×0.025". */
     static String times(double factor) {
-        if (!Double.isFinite(factor)) return "—";
-        double a = Math.abs(factor);
-        return "×" + (a >= 10 ? String.format("%.1f", factor) : a >= .1 ? String.format("%.2f", factor) : String.format("%.3f", factor));
+        return Formats.factor(factor);
     }
 
     /** Who a kind of care serves, and what its ring is (the old page's three notes, and what it serves). */
@@ -1637,7 +1635,7 @@ final class ServicesScreen {
 
         page.getChildren().add(Kept.scope("fee", () -> priceLine("a burial " + cash(service.feeNow(CareType.BURIAL)) + " · a cremation "
                         + cash(service.feeNow(CareType.CREMATION)) + " · funeral fees "
-                        + tightMoney(toDollars(service.getFuneralFees()), false) + " this month",
+                        + tightMoney(toDollars(service.getFuneralFees())) + " this month",
                 "The funeral fees are not on the dial: the Policy tab's Health page scales the three care fees, and the "
                 + "cemetery against the crematorium is its own design.",
                 "Set the fee", "Health")));
@@ -3184,7 +3182,7 @@ final class ServicesScreen {
 
     /** One line of a set of books: label, figure, and a colour when it matters. */
     HBox bookRow(String label, double thousands, String tone) {
-        return statementLine(label, tightMoney(toDollars(thousands), false), tone);
+        return statementLine(label, tightMoney(toDollars(thousands)), tone);
     }
 
     /* --------------------------------- HEALTH --------------------------------- */
@@ -3272,16 +3270,16 @@ final class ServicesScreen {
 
         column.getChildren().add(bookRow("Treatment fees", service.getTreatmentFees(), null));
         column.getChildren().add(bookRow("Funeral fees", service.getFuneralFees(), null));
-        column.getChildren().add(statementTotal("Fees collected", tightMoney(toDollars(service.getFees()), false), null));
+        column.getChildren().add(statementTotal("Fees collected", tightMoney(toDollars(service.getFees())), null));
         column.getChildren().add(statementNote(pricedOutWords()));
 
         /* ------------------------------ what it costs ------------------------------ */
         column.getChildren().add(statementHead("What it costs"));
         column.getChildren().add(bookRow("Wages", -service.getPayroll(), null));
         column.getChildren().add(bookRow("Buildings", -service.getUpkeep(), null));
-        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-service.getGrossCost()), false), null));
+        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-service.getGrossCost())), null));
         column.getChildren().add(bookRow("Fees back", service.getFees(), null));
-        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-service.getNetCost()), false), null));
+        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-service.getNetCost())), null));
         column.getChildren().add(statementNote(String.format(
                 "Fees cover %.0f%% of it. A hospital is not trying to make money — what "
                 + "the rest buys is on the four pages behind this one, in deaths avoided "
@@ -3329,7 +3327,7 @@ final class ServicesScreen {
          */
         double gap = service.getGrossCost() - namedCost;
         if (Math.abs(toDollars(gap)) > 1) {
-            column.getChildren().add(Kept.scope("gap", () -> statementLine("Not in the table above", tightMoney(toDollars(gap), false), Palette.TEXT_MUTED)));
+            column.getChildren().add(Kept.scope("gap", () -> statementLine("Not in the table above", tightMoney(toDollars(gap)), Palette.TEXT_MUTED)));
             column.getChildren().add(Kept.scope("gap note", () -> statementNote(
                     "Healthcare buildings that provide no care type of their own, and the "
                     + "doctor, nursery, almshouse and churchyard the city was founded with "
@@ -3415,9 +3413,9 @@ final class ServicesScreen {
         column.getChildren().add(statementHead("What it costs"));
         column.getChildren().add(bookRow("Teachers", -schools.getPayroll(), null));
         column.getChildren().add(bookRow("Buildings", -schools.getUpkeep(), null));
-        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-schools.getGrossCost()), false), null));
+        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-schools.getGrossCost())), null));
         column.getChildren().add(bookRow("Tuition collected", schools.getFees(), null));
-        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-schools.getNetCost()), false), null));
+        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-schools.getNetCost())), null));
         column.getChildren().add(statementNote(String.format("Tuition covers %.0f%% of it.", schools.getCostRecovery() * 100)));
 
         /* --------------------------- where the money goes --------------------------- */
@@ -3542,7 +3540,7 @@ final class ServicesScreen {
                 fuelHome != 0 ? Kept.scope("fuel home", () -> bookRow("Fuel, bought in the city", -fuelHome, null)) : null,
                 fuelAbroad != 0 ? Kept.scope("fuel abroad", () -> bookRow("Fuel, imported", -fuelAbroad, null)) : null,
                 upkeepAbroad != 0 ? Kept.scope("upkeep abroad", () -> bookRow("Plant upkeep, paid abroad", -upkeepAbroad, null)) : null,
-                statementTotal("Net income", tightMoney(toDollars(uh.getElectricityIncome()), false), null),
+                statementTotal("Net income", tightMoney(toDollars(uh.getElectricityIncome())), null),
                 statementNote(String.format("%s billed at the month's market price, %s a kW for shops and offices, "
                         + "%s for heavy industry. The other %s is the homes and the "
                         + "city's own buildings, which is real load and no revenue.",
@@ -3552,7 +3550,7 @@ final class ServicesScreen {
                 bookRow("Sales", waterSales, null),
                 bookRow("Wages", -waterPay, null),
                 waterPower != 0 ? Kept.scope("water works power", () -> bookRow("The works' power, at the market's price", -waterPower, null)) : null,
-                statementTotal("Net income", tightMoney(toDollars(uh.getWaterIncome()), false), null),
+                statementTotal("Net income", tightMoney(toDollars(uh.getWaterIncome())), null),
                 statementNote(String.format("%s of %s units billed, %s of it. Households are not billed for "
                         + "power or water, so the rest is supplied and never paid for.",
                         people(uh.getBilledWaterDraw()), people(uh.getWaterConsumption()),
@@ -3563,13 +3561,13 @@ final class ServicesScreen {
                 // ...so the lines still add up to the net when the power plants bought something.
                 powerBought != 0 ? Kept.scope("both power bought", () -> bookRow("Power bought from the works", -powerBought, null)) : null,
                 fuelBill != 0 ? Kept.scope("both fuel bill", () -> bookRow("Fuel and upkeep", -fuelBill, null)) : null,
-                statementTotal("Net income", tightMoney(toDollars(net), false), null),
+                statementTotal("Net income", tightMoney(toDollars(net)), null),
                 statementLine("Staff turnout", pct(uh.getAverageUtilityFill())),
                 statementNote("One workforce runs both, so they cannot be short-staffed independently."),
                 statementHead("Roads"),
                 bookRow("Revenue", 0, Palette.TEXT_SPENT),
                 bookRow("Upkeep", -roadUpkeep, null),
-                statementTotal("Net cost to the city", tightMoney(toDollars(-roadUpkeep), false), null),
+                statementTotal("Net cost to the city", tightMoney(toDollars(-roadUpkeep)), null),
                 statementNote(roadUpkeep > 0
                         ? "Nobody is tolled. Roads are the one utility with nothing to sell, so "
                           + "the only one that can never pay for itself — what it buys is on "
@@ -3616,7 +3614,7 @@ final class ServicesScreen {
                 bookRow("Police buildings", -policeKeep, null),
                 bookRow("Prison wages", -prisonPay, null),
                 bookRow("Prison upkeep, food included", -prisonKeep, null),
-                statementTotal("Cost to the city", tightMoney(toDollars(-crime.getGrossCost()), false), null),
+                statementTotal("Cost to the city", tightMoney(toDollars(-crime.getGrossCost())), null),
                 crime.getOfficers() > 0 ? Kept.scope("per head", () -> statementNote(perHead(crime, policePay + policeKeep, prisonPay + prisonKeep) + ".")) : null,
                 statementHead("What crime cost the city's people"),
                 bookRow("Stolen from households", -crime.getStolenFromHouseholds(), null),
@@ -3630,7 +3628,7 @@ final class ServicesScreen {
     static String perHead(Crime crime, double police, double prisons) {
         if (crime.getOfficers() <= 0) return null;
         return String.format("%s an officer on shift a year, and %s a prisoner a year",
-                tightMoney(toDollars(police * 12 / Math.max(1, crime.getOfficers() - SafetyType.POLICE.foundingCapacity())), false),
-                crime.prisoners() >= .5 ? tightMoney(toDollars(prisons * 12 / crime.prisoners()), false) : "nothing");
+                tightMoney(toDollars(police * 12 / Math.max(1, crime.getOfficers() - SafetyType.POLICE.foundingCapacity()))),
+                crime.prisoners() >= .5 ? tightMoney(toDollars(prisons * 12 / crime.prisoners())) : "nothing");
     }
 }

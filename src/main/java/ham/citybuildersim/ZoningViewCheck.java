@@ -566,8 +566,8 @@ public class ZoningViewCheck {
         String heading = one == null ? "" : one.heading(), body = one == null ? "" : one.body();
         assertTrue("the heading names the zone: \"" + heading + "\"", heading.equals(label + "'s zone holds less than it wants"));
         assertTrue("its first sentence is what it holds of what it wants: \"" + body + "\"",
-                one != null && body.startsWith("It holds " + LandManager.areaWords(one.heldSqFt()) + " of the "
-                        + LandManager.areaWords(one.wantSqFt()) + " it wants: all the free ground there is. ")
+                one != null && body.startsWith("It holds " + LandManager.km2Words(one.heldSqFt()) + " of the "
+                        + LandManager.km2Words(one.wantSqFt()) + " it wants: all the free ground there is. ")
                 && body.contains("Nothing is left for anyone else to build on."));
         List<String[]> hub = zoningFlags(g);
         assertTrue("the hub's WHAT IS BITING carries it, once, in Zoning's area with the view's words",
@@ -595,8 +595,8 @@ public class ZoningViewCheck {
         String heading2 = two == null ? "" : two.heading(), body2 = two == null ? "" : two.body();
         assertTrue("the heading counts them: \"" + heading2 + "\"", heading2.equals("2 zones hold less than they want"));
         assertTrue("...and its first sentence says they share alike: \"" + body2 + "\"",
-                two != null && body2.startsWith("They hold " + LandManager.areaWords(two.heldSqFt()) + " of the "
-                        + LandManager.areaWords(two.wantSqFt()) + " they want: all the free ground there is, each the same share"));
+                two != null && body2.startsWith("They hold " + LandManager.km2Words(two.heldSqFt()) + " of the "
+                        + LandManager.km2Words(two.wantSqFt()) + " they want: all the free ground there is, each the same share"));
         List<String[]> hubTwo = zoningFlags(g);
         assertTrue("the hub carries one flag for them, its door the ground's page",
                 hubTwo.size() == 1 && heading2.equals(hubTwo.get(0)[1]) && "The ground".equals(hubTwo.get(0)[3]));
@@ -616,7 +616,7 @@ public class ZoningViewCheck {
             ZoningView.Shortfall none = ZoningView.shortfall(g);
             assertTrue("the zone is flagged holding none of what it wants: \"" + (none == null ? "" : none.body()) + "\"",
                     none != null && none.heldSqFt() == 0 && none.share() == 0
-                    && none.body().startsWith("It holds none of the " + LandManager.areaWords(none.wantSqFt())
+                    && none.body().startsWith("It holds none of the " + LandManager.km2Words(none.wantSqFt())
                             + " it wants: the city has no free ground."));
         } finally {
             land.setAllocatedSqFt(allocated);

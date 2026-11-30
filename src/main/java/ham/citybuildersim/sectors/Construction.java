@@ -1221,9 +1221,9 @@ public final class Construction extends Sector {
                 + "the market price, and from the world for what the plant has not got."));
 
         lines.add(Line.head("How it bills"));
-        lines.add(Line.of("Billed but not yet earned", f.amount(unearnedRevenue)));
+        lines.add(Line.of("Billed but not yet earned", f.sum(unearnedRevenue)));
         if (escalationThisMonth != 0) {
-            lines.add(Line.of("Material escalation", f.amount(escalationThisMonth),
+            lines.add(Line.of("Material escalation", f.sum(escalationThisMonth),
                     escalationThisMonth > 0 ? Line.Tone.NONE : Line.Tone.MUTED));
         }
         lines.add(Line.of("Paid a point of work", f.amount(buildings == null ? 0 : buildings.nonMaterialPricePerPoint())
@@ -1235,7 +1235,7 @@ public final class Construction extends Sector {
                 + "material at today's price, sales tax included. As the crews use the material, "
                 + "the owner pays any rise or gets the difference back."));
         if (game != null && game.getSubsidyPaid(this) > 0) {
-            lines.add(Line.of("Subsidy this month", f.amount(game.getSubsidyPaid(this)), Line.Tone.GOOD));
+            lines.add(Line.of("Subsidy this month", f.sum(game.getSubsidyPaid(this)), Line.Tone.GOOD));
             lines.add(Line.note("You are keeping crews alive that the order book would not. Set on the policy screen."));
         }
         return lines;

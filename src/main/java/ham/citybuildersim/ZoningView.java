@@ -293,8 +293,8 @@ public final class ZoningView {
         String heading = one ? possessive(nameOf(g, rows.get(0).sector())) + " zone holds less than it wants"
                 : rows.size() + " zones hold less than they want";
         String body = (one ? "It holds " : "They hold ")
-                + (held > 0 ? LandManager.areaWords(held) + " of the " : "none of the ")
-                + LandManager.areaWords(want) + (one ? " it wants" : " they want")
+                + (held > 0 ? LandManager.km2Words(held) + " of the " : "none of the ")
+                + LandManager.km2Words(want) + (one ? " it wants" : " they want")
                 + (held > 0 ? ": all the free ground there is" + (one ? "" : ", each the same share of what it wants")
                         + ". Nothing is left for anyone else to build on."
                         : ": the city has no free ground.")

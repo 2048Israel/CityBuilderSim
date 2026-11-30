@@ -763,14 +763,14 @@ public class BuildCardCheck {
                     // ...a market card's: the city's own Strategic Reserve (0.7.85) has no investors.
                     if (!f.market()) continue;
                     BuildCard.Investors i = BuildCard.investors(g, f.template());
-                    words &= i.word().equals(g.getLastInvestment(i.slot()))
+                    words &= i.word().equals(Formats.INSTANCE.read(g.getLastInvestment(i.slot())))
                             && i.slot().equals(ham.citybuildersim.sectors.Retail.isStation(f.template()) ? Game.STATIONS_SLOT
                                     : f.template().isOwnedBySector() ? f.template().getSector() : "Bank");
                     if (!i.word().isEmpty()) said++;
                 }
             }
         }
-        assertTrue("every market card's word is Game.getLastInvestment() under its sector, the branch's under"
+        assertTrue("every market card's word is Game.getLastInvestment(), its money as a page reads it (UX8), under its sector, the branch's under"
                 + " \"Bank\" and a filling station's under the forecourts' own (0.7.83; " + said
                 + " of them with a word, the month after the load)", words && said > 0);
         assertTrue("...and the bank has a word of its own, filed under \"Bank\": "
@@ -1141,7 +1141,7 @@ public class BuildCardCheck {
             }
             List<BuildCard.Investors> weighed = BuildCard.sectorBuildings(g, s);
             weighsEach &= BuildCard.weighings == before + mine;
-            own &= si.word().equals(g.getLastInvestment(s.key())) && weighed.size() == mine
+            own &= si.word().equals(Formats.INSTANCE.read(g.getLastInvestment(s.key()))) && weighed.size() == mine
                     && si.landBlocked() == g.getLandBlockedSectors().contains(s.key());
             for (BuildCard.Investors i : weighed) own &= i.owner() == s;
             same &= saysWhatTheyWeigh(si, weighed);
@@ -1730,7 +1730,7 @@ public class BuildCardCheck {
                 SpreadPlanner.Candidate c = p.appraise(t, plans);
                 boolean same = w != null && Double.doubleToLongBits(w.earns()) == Double.doubleToLongBits(c.earns())
                         && Double.doubleToLongBits(w.cost()) == Double.doubleToLongBits(c.cost()) && w.failed() == c.failed()
-                        && java.util.Objects.equals(w.why(), c.why())
+                        && java.util.Objects.equals(w.why(), Formats.INSTANCE.read(c.why()))
                         && Double.doubleToLongBits(w.hurdle()) == Double.doubleToLongBits(p.planner().hurdle(p, plans, g, c.cost()))
                         && Math.abs(c.cost() - plans.getCostOf(t, 1) - w.fleet()) <= 1e-9 * c.cost()
                         && w.vans() == ProcessingSector.vansFor(t);
@@ -1767,7 +1767,7 @@ public class BuildCardCheck {
         assertTrue("only a materials building is one (its owner a ProcessingSector or an ExtractionSector), and only it is weighed",
                 onlyThem);
         assertTrue("a works is weighed as its sector's appraisal weighs it: what it earns, its whole cost with its vans, the"
-                + " planner's bar, its first gate and its words, to the bit", worksSame);
+                + " planner's bar, its first gate and its words (their money as a page reads it), to the bit", worksSame);
         assertTrue("...a mine, a quarry and the washing plant as their plan weighs one - ExtractionSector's estimate on its cost"
                 + " and vans, its field (or the raw coal it washes) the feed", minesSame);
         assertTrue("...a crew under E, and a planted stand not at all (Forestry plants it, nothing orders it)", crewsSame);
@@ -1876,8 +1876,8 @@ public class BuildCardCheck {
         // chained world prices (CU2) the plant earns, and its words name that bar; where it lost, as on main, they named no bar and the two agreed.
         assertTrue("its refusal is the planner's money gate in its own words (SpreadPlanner.City.money()), on its whole cost - the plant"
                 + " alone, no van and no truck in it, since the pellets and their feed are bulk and go by Haulage's trucks (FR2) - with"
-                + " its city legs at the quote in what it earns", w.why().equals(c.refusal(SpreadPlanner.Gate.MONEY))
-                && w.why().equals(steel.planner().city(steel, plans, g).money(pellets, w.earns(), w.cost())) && w.fleet() == 0 && w.vans() == 0
+                + " its city legs at the quote in what it earns", w.why().equals(Formats.INSTANCE.read(c.refusal(SpreadPlanner.Gate.MONEY)))
+                && w.why().equals(Formats.INSTANCE.read(steel.planner().city(steel, plans, g).money(pellets, w.earns(), w.cost()))) && w.fleet() == 0 && w.vans() == 0
                 && Math.abs(w.cost() - plans.getCostOf(pellets, 1)) <= 1e-9 * w.cost()
                 && ProcessingSector.cityLegs(pellets, 1, steel.legPrice()) > 0);
         BuildCard.Investors inv = BuildCard.investors(g, pellets);
@@ -2005,7 +2005,7 @@ public class BuildCardCheck {
         assertTrue("a Logging Camp's card: no room under E, none more, and its refusal the plan's own words, to the letter",
                 !rule.room() && rule.more() == 0 && rule.cuttable() == f.getLandManager().cuttableForest()
                 && rule.committed() == fo.crewsCut(true) && rule.cut() == Forestry.cutOf(camp)
-                && w != null && w.failed() == SpreadPlanner.Gate.FEED && w.why().equals(d.reason));
+                && w != null && w.failed() == SpreadPlanner.Gate.FEED && w.why().equals(Formats.INSTANCE.read(d.reason)));
         ForestryCheck.protect(f, f.getLandManager().getRemaining(Resource.FOREST));
         rule = BuildCard.crewRule(f, camp);
         double horizon = Forestry.FOREST_CREW_MONTHS;

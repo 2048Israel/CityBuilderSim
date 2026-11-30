@@ -1194,7 +1194,7 @@ public class ReadPathCheck {
         Currency money = g.getCurrency();
         money.describe();
         money.rateUnit();
-        money.qualified("1");
+        money.write("1");
         for (Founding.Preset p : Founding.Preset.values()) {
             if (p != Founding.Preset.CUSTOM) g.whatItBuys(p.cash(), p.reserveUsd());
         }

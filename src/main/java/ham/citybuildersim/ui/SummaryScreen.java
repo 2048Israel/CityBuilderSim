@@ -1329,13 +1329,13 @@ final class SummaryScreen {
          * groundPrice()); it printed a bare "$". The ground free in square
          * kilometres since 0.7.64, as NEEDS YOU's row reads it,
          * and under a hundredth of one in square metres since 0.7.68, the
-         * price a square metre - "137 m² · D$20,882/m²", its colour saying it
+         * price a square metre - "137 m² · $20.9k/m²", its colour saying it
          * is the free ground: with "free" and the wider dot it ran past the
          * panel's width at a few hundred square feet free and a four-figure
          * price.
          */
         CityNeeds.Need ground = CityNeeds.ground(ui.game, WORDS);
-        String perM2 = marked(ui.game.getCurrency().qualifiedSymbol(), groundPrice(land.getPricePerSqFt()));
+        String perM2 = groundPrice(land.getPricePerSqFt());
         body.getChildren().add(panelSection("land", "LAND",
                 LandManager.areaWords(land.getAvailableSqFt()) + " · " + perM2 + "/m²",
                 ground.level() >= 2 ? PANEL_BAD : ground.level() == 1 ? PANEL_WARN : null,

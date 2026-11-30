@@ -3,6 +3,7 @@ package ham.citybuildersim.ui;
 import ham.citybuildersim.ChartModel;
 import ham.citybuildersim.CityCalendar;
 import ham.citybuildersim.DecisionLog;
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.GameLog;
 import ham.citybuildersim.ResearchView;
 import ham.citybuildersim.YearBook;
@@ -138,8 +139,11 @@ final class TimeChart extends VBox {
         }
     }
 
-    /** One value axis: what a gridline says, from the value and the step; and whether it starts at zero. */
-    record Axis(java.util.function.BiFunction<Double, Double, String> tick, boolean fromZero) { }
+    /** What a gridline says: from its value, the step between two of them, and the largest on its axis, whose unit every one of them takes (UX8). */
+    interface Tick { String says(double v, double step, double top); }
+
+    /** One value axis: what a gridline says; and whether it starts at zero. */
+    record Axis(Tick tick, boolean fromZero) { }
 
     /** Layers stacked from zero under the first line (GDP in layers, 0.7.6): their values, names and colours. */
     record Stack(double[][] layers, String[] names, String[] colours, DoubleUnaryOperator toPlot,
@@ -982,15 +986,54 @@ final class TimeChart extends VBox {
             g.setTextAlign(side == 0 ? TextAlignment.RIGHT : TextAlignment.LEFT);
             g.setTextBaseline(VPos.CENTER);
             double x = side == 0 ? plotLeft - 7 : plotRight + 7;
-            for (double t : s.ticks()) {
-                String text = squashed ? String.format("%.0f", t)
-                        : a == null ? trim(t)
-                        : log ? a.tick().apply(Math.pow(10, t), Math.pow(10, t)) : a.tick().apply(t, s.step());
-                g.fillText(text, x, s.y(t, bottom, plotH));
+            List<Double> ticks = s.ticks();
+            List<String> words = squashed || a == null ? null : log ? logTicks(a.tick(), ticks) : ticks(a.tick(), ticks, s.step());
+            for (int i = 0; i < ticks.size(); i++) {
+                double t = ticks.get(i);
+                g.fillText(words != null ? words.get(i) : squashed ? String.format("%.0f", t) : trim(t), x, s.y(t, bottom, plotH));
             }
         }
         g.setTextBaseline(VPos.BASELINE);
         g.setTextAlign(TextAlignment.LEFT);
+    }
+
+    /** An axis's gridlines as it says them, each in the unit its largest takes (UX8). */
+    static List<String> ticks(Tick says, List<Double> ticks, double step) {
+        double top = 0;
+        for (double t : ticks) top = Math.max(top, Math.abs(t));
+        List<String> out = new ArrayList<>();
+        for (double t : ticks) out.add(says.says(t, step, top));
+        return out;
+    }
+
+    /** The most characters a gridline's words have beside the plot: AXIS_W less its gap, at the axis's face. */
+    static final int TICK_CHARS = 9;
+
+    /**
+     * ...a log axis's, given the powers of ten its gridlines are: all in one
+     * unit too, the largest's ("$0.001T · $0.01T · $0.1T · $1T"), or where a
+     * city's whole rise is on the axis and the smallest would not fit beside
+     * the plot, the largest unit under it in which every one does (and where
+     * ten powers of ten fit in none, the one that is shortest).
+     */
+    static List<String> logTicks(Tick says, List<Double> powers) {
+        double top = 0;
+        for (double t : powers) top = Math.max(top, Math.pow(10, t));
+        List<String> shortest = null;
+        int least = Integer.MAX_VALUE;
+        for (int u = Formats.Unit.of(top).ordinal(); u >= 0; u--) {
+            double unit = shortest == null ? top : 10 * Formats.Unit.values()[u].size;   // ten of a unit are written in it, a thousand dollars are not yet "$1k"
+            List<String> out = new ArrayList<>();
+            int most = 0;
+            for (double t : powers) {
+                String text = says.says(Math.pow(10, t), Math.pow(10, t), unit);
+                most = Math.max(most, text.length());
+                out.add(text);
+            }
+            if (most <= TICK_CHARS) return out;
+            if (most < least) { least = most; shortest = out; }
+        }
+        return shortest;
     }
 
     private void drawTime(GraphicsContext g, List<ChartModel.Tick> ticks, double bottom) {

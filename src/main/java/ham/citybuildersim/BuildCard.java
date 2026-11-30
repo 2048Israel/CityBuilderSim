@@ -1261,7 +1261,7 @@ public final class BuildCard {
         Sector owner = ownerOf(game, t);
         HousingMarket.Forecast homes = inHand != null ? inHand : homes(game, owner);
         Site site = site(game, t);
-        String word = game.getLastInvestment(slot);
+        String word = Formats.INSTANCE.read(game.getLastInvestment(slot));
         double estimate = estimate(game, t, nu, owner, homes);
         return new Investors(t.getName(), slot, owner, site.theirs(), site.yoursToo(), site.onSite(),
                 site.onSite() > 0 ? game.onSitePaceMonths(t) : 0, word == null ? "" : word, gate(game, nu, owner, estimate, homes), estimate,
@@ -1602,7 +1602,7 @@ public final class BuildCard {
             ham.citybuildersim.sectors.SpreadPlanner.Candidate c = p.appraise(nu, plans);
             double fleet = ham.citybuildersim.sectors.ProcessingSector.fleetCapital(nu,
                     ham.citybuildersim.sectors.SpreadPlanner.values(game.getMarkets()));
-            return new Weighed(c.earns(), c.cost(), vans, fleet, p.planner().hurdle(p, plans, game, c.cost()), c.failed(), c.why());
+            return new Weighed(c.earns(), c.cost(), vans, fleet, p.planner().hurdle(p, plans, game, c.cost()), c.failed(), Formats.INSTANCE.read(c.why()));
         }
         if (!(owner instanceof ham.citybuildersim.sectors.ExtractionSector e)) return null;
         String feed;
@@ -1622,7 +1622,7 @@ public final class BuildCard {
         double earns = e.estimatedMonthlyProfit(nu, plans);
         ham.citybuildersim.sectors.SpreadPlanner.Candidate c = ham.citybuildersim.sectors.SpreadPlanner.judge(t, earns, cost,
                 feed, e.planner().city(e, plans, game), null);
-        return new Weighed(earns, cost, vans, fleet, e.planner().hurdle(e, plans, game, cost), c.failed(), c.why());
+        return new Weighed(earns, cost, vans, fleet, e.planner().hurdle(e, plans, game, cost), c.failed(), Formats.INSTANCE.read(c.why()));
     }
 
     /**
@@ -1764,7 +1764,7 @@ public final class BuildCard {
             lines.add(Sector.Line.head("Its own power, a month"));
             lines.add(Sector.Line.of("Its works make", f.count(made) + " kW"));
             lines.add(Sector.Line.of("Sold to the grid, past their draw", f.count(Math.max(0, sector.getPowerSurplus())) + " kW · "
-                    + f.amount(sector.getPowerSoldValue()), sector.getPowerSurplus() > 0 ? Sector.Line.Tone.GOOD : Sector.Line.Tone.NONE));
+                    + f.sum(sector.getPowerSoldValue()), sector.getPowerSurplus() > 0 ? Sector.Line.Tone.GOOD : Sector.Line.Tone.NONE));
         }
         lines.add(Sector.Line.head("Who buys it here, at nameplate"));
         for (Good g : sector.goodsMade()) {
@@ -1958,7 +1958,7 @@ public final class BuildCard {
     /**
      * One sector's investors, nothing weighed: what it filed, and what is on its sites.
      *
-     * @param word        the word it filed for the month (Game.getLastInvestment()); "" until a month has run
+     * @param word        the word it filed for the month (Game.getLastInvestment()), its money as a page prints it (Formats.read()); "" until a month has run
      * @param kind        the word's kind, investors on site and the land-blocked list counted (wordKind())
      * @param theirs      investors have an order with value on the site of one of the market buildings it owns
      *                    (sectorBuildings())
@@ -2006,7 +2006,7 @@ public final class BuildCard {
             onSite += site.onSite();
             months = Math.max(months, game.onSitePaceMonths(t, plan));
         }
-        String word = game.getLastInvestment(sector.key());
+        String word = Formats.INSTANCE.read(game.getLastInvestment(sector.key()));
         if (word == null) word = "";
         boolean blocked = game.getLandBlockedSectors().contains(sector.key());
         return new SectorInvestors(sector, word, wordKind(word, theirs, blocked), theirs, yours, onSite, months, blocked);
