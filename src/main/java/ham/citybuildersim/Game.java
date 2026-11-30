@@ -46,6 +46,9 @@ public class Game {
      */
     private Inbox inbox = new Inbox();
 
+    /** Every open condition the alert row shows, and what the player has put away (UX3; Alerts): beside the inbox, which keeps its stories. */
+    private Alerts alerts = new Alerts();
+
     /*
      * The sector statements. Beside the inbox because it is the same kind of
      * thing: something the city writes down once a month whether or not
@@ -344,6 +347,8 @@ public class Game {
         // new city has to be identical to a freshly started one by
         // construction, and a cleared list is one more thing to remember.
         inbox = new Inbox();
+        // ...and the alert row's standings with it (UX3).
+        alerts = new Alerts();
         // ...and automatic building, off at its defaults (0.7.73).
         autoBuilder = new AutoBuilder();
         sectorBooks = new SectorBooks();
@@ -18215,6 +18220,8 @@ public class Game {
         // raised in the middle of a fifty-month skip has to be raised by the
         // city, not by whichever screen the player comes back to.
         inbox.takeMonth(this);
+        // ...and the alert row's standings, which read the inbox's open conditions (UX3). Reads only: nothing in the model reads a standing.
+        alerts.takeMonth(this);
         /*
          * THE SHEET AT THE MONTH'S CLOSE (0.7.102, Jerus's A16; the S1
          * statements' finding F-S1-2). The books read each business's cash as
@@ -18256,6 +18263,8 @@ public class Game {
     }
 
     public Inbox getInbox() { return inbox; }
+    /** The alert row's model (UX3). */
+    public Alerts getAlerts() { return alerts; }
     public SectorBooks getSectorBooks() { return sectorBooks; }
     /* ============================ the save system ============================
      *
@@ -18887,6 +18896,8 @@ public class Game {
         dataSave.setIncomeTaxRate(economyManager.getTaxPolicy().getIncomeTaxRate());
         dataSave.setPropertyTaxRate(economyManager.getTaxPolicy().getPropertyTaxRate());
         dataSave.setNotices(inbox.all());
+        dataSave.setAlerts(alerts.all(), alerts.takenMonth());
+        dataSave.setAlertStories(inbox.stories());
         dataSave.setSectorBooks(sectorBooks.thisMonth());
         dataSave.setSectorBooksBefore(sectorBooks.lastMonth());
         // ...the debt their sheets split, both months, and what had moved it so far (FW2; R1, R2 and R7).
@@ -22911,6 +22922,9 @@ public class Game {
                 this.recording = false;
             }
             inbox.restoreFrom(loaded.getNotices());
+            inbox.restoreStories(loaded.getAlertStories());
+            // ...and the alert row's standings: none in a save from before it, which reads as nothing dismissed (UX3).
+            alerts.restoreFrom(loaded.getAlerts(), loaded.getAlertsTaken());
             sectorBooks.restoreFrom(loaded.getSectorBooks(),
                     loaded.getSectorBooksBefore());
             // ...and the debt their sheets split, both months (FW2): an older save has none, and reads not counted.
@@ -24311,6 +24325,8 @@ public class Game {
         for (int i = 0; i < rateHistory.length; i++) rateHistory[i] *= scale;
 
         if (historySave != null) historySave.redenominate(scale);
+        // ...and the alerts' months of a figure in money (UX3): the treasury's two years, drawn against its steps in the new money.
+        alerts.redenominate(scale);
         // DZ1: the trade by partner's money and its finished years; cityExportPriceLevel() and tradeByNation() weigh the world's prices by them.
         if (partnerTrade != null) partnerTrade.redenominate(scale);
 

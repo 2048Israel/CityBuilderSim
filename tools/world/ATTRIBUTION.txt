@@ -123,7 +123,8 @@ OECD data
 Central bank policy rates (Bank for International Settlements)
   Credit:  Bank for International Settlements, central bank policy rates (WS_CBPOL)
   Licence: BIS terms of use of statistics: unrestricted, with the BIS cited (https://data.bis.org/help/legal)
-  Used for: the policy rate at 2025's end
+  Used for: the policy rate at 2025's end; and eight central banks' rates by month, January 2000 to December 2025, as
+           policy-rates.tsv in the game's jar carries them (the Historical path's)
 
 Total credit to the non-financial sector (Bank for International Settlements)
   Credit:  Bank for International Settlements, total credit to the non-financial sector (WS_TC), quarterly
@@ -191,8 +192,8 @@ Series YCNI (UK Office for National Statistics), London 2024
   Used for: the out-of-work tip's cities (London 5.5%)
 
 Table 14-10-0461-01 (Statistics Canada), Halifax and Toronto 2024
-  Credit:  Source: Statistics Canada, table 14-10-0461-01. This does not constitute an endorsement by Statistics Canada
-           of this product.
+  Credit:  Adapted from Statistics Canada, Table 14-10-0461-01, 2024. This does not constitute an endorsement by
+           Statistics Canada of this product.
   Licence: Statistics Canada Open Licence (https://www.statcan.gc.ca/en/terms-conditions/open-licence)
   Used for: the out-of-work tip's cities (Halifax 5.5%, Toronto 8.0%)
 
@@ -297,3 +298,17 @@ PVGIS 5.3 (European Commission, Joint Research Centre), PVcalc, ERA5
            10-degree latitude bands and normalised by the game; no map, table or image is copied
   Used for: a solar farm's yield by latitude and month, fixed before the single-axis tracker (E25) and tracked after
   Source:  https://re.jrc.ec.europa.eu/pvg_tools/
+
+An offshore oil well's decline (the game's code: Oil; DW1, its credit CRL1, 2026-11-30)
+
+Not part of world-1.bin: the figures are in the game's code.
+
+The Implications of Oil and Gas Field Decline Rates (International Energy Agency), 2025
+  Credit:  IEA (2025), The Implications of Oil and Gas Field Decline Rates, IEA, Paris,
+           https://www.iea.org/reports/the-implications-of-oil-and-gas-field-decline-rates, Licence: CC BY 4.0. This is a
+           work derived by the game's author from IEA material and the author is solely liable and responsible for this
+           derived work. The derived work is not endorsed by the IEA or its Member countries in any manner.
+  Licence: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+  Used for: what an offshore well loses a year past its plateau, 8.5% in shallow water and 10.3% in deep, and the depth
+           between the two, 450 m
+  Source:  https://www.iea.org/reports/the-implications-of-oil-and-gas-field-decline-rates (read 2026-11-30)

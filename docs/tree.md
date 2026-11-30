@@ -9,6 +9,8 @@ adds its line here, not in `CLAUDE.md`.
 
 
     src/main/java/ham/citybuildersim/
+        Alerts.java                every open condition the game warns of, one entry a kind (38), its state, figure and steps, the page that mends it, and what the player has put away: measure() reads the city, takeMonth() moves the standings, view() is the row (UX3)
+        AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
@@ -222,7 +224,8 @@ adds its line here, not in `CLAUDE.md`.
                                    holds it
         CityNeeds.java             NEEDS YOU, measured (0.7.24): everything with a lever against its own line,
                                    in the panel's order - moved out of ui/SummaryScreen whole, so the left
-                                   panel, the header's "Needs you" chip and the Build overview read one list;
+                                   panel, the header's "Needs you" chip (both gone with UX3: the alert row reads it
+                                   through Alerts) and the Build overview read one list;
                                    and SERVED (0.7.41), the one verdict every service gauge is read by -
                                    supply over demand, its lines turned over; since 0.7.106 a care row's
                                    supply the staffed beds less the priced out
@@ -997,7 +1000,12 @@ adds its line here, not in `CLAUDE.md`.
                                    FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
                                    from outside), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
                                    figures, out of UserInterface; a figure's line yields to the tooltip when the
-                                   row lacks the room, as at the laptop's 1,536 window), and
+                                   row lacks the room, as at the laptop's 1,536 window), and AlertRow.java (UX3: a
+                                   mark per open warning under the strip, red before amber, eight and then "+N", its
+                                   card under the pointer; beside the panel, or in the wide sheet's path line) with
+                                   AlertsScreen.java (the panel a mark opens: one alert with its figure, its two years
+                                   against its steps, what to do and "Dismiss until it worsens"; the open, the dismissed
+                                   and the history lists), and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a
                                    sale takes as three chips and a yield box - fair plus a point, a yield
                                    named, or Fill it - one for each cap: Borrow's, the rollover's,
@@ -1032,7 +1040,8 @@ adds its line here, not in `CLAUDE.md`.
                                    fonts' OFL notice read from the jar, as the exe ships them, and cut into paragraphs for the
                                    screen (UserInterface.showCreditsMenu(), from the title screen and the Esc menu); no JavaFX
                                    (CR1-L: Gson and OpenJFX; CR1-J: the Java runtime's runtime/legal read from the image it runs on,
-                                   Microsoft's Visual C++ runtime terms, and source/README.txt for the two source archives beside the exe)
+                                   Microsoft's Visual C++ runtime terms, and source/README.txt for the two source archives beside the exe; CRL1: Lucide's
+                                   licence, the icons')
         CreditsCheck.java          the page held to the files: every ATTRIBUTION copy in Build EXE.bat is a section whose text is
                                    the file exactly, the fonts' notice over OFL.txt in full, a missing file named beside the exe,
                                    the paragraphs losing no line, and both files saying "Credits page"
@@ -1077,7 +1086,7 @@ adds its line here, not in `CLAUDE.md`.
                                    and on a played town; the default run's defence never reaches the bound
         AllChecks.java             the runner; its HARNESSES list is the registry - a harness not in it does not run;
                                    since TM1 it hands -Dcbs.timing to each harness and --timing runs the timing ones;
-                                   since SP1 three at a time (PARALLEL), each JVM under -Xmx HEAP_MB
+                                   since SP1 three at a time (PARALLEL), each JVM under -Xmx HEAP_MB, ended at once when it runs out (KTO1)
         Timing.java                the one helper every timing assertion goes through (TM1, 2026-10-18): under
                                    -Dcbs.timing=soft a figure over its budget says SOFT and is not counted, so
                                    two batches' suites check side by side; TimingCheck holds it
@@ -1131,7 +1140,7 @@ adds its line here, not in `CLAUDE.md`.
                                          tools/world/measures.py and read by WorldMeasures; and land-2024.json,
                                          each nation's land a hectare (WN5), made by tools.LandTable from
                                          tools/world/land.tsv and read by LandFactors
-    tools/credits/                       the libraries' notices the jar carries under credits/ (CR1-L), Microsoft's VC++ and SDK terms
+    tools/credits/                       the libraries' notices the jar carries under credits/ (CR1-L), Lucide's licence (CRL1), Microsoft's VC++ and SDK terms
                                          and our notice (CR1-J), sources.properties their provenance, source-archives.properties
                                          the OpenJFX, Temurin and temurin-build archives pinned by version and SHA-256 (CR1-J)
     tools/earth/                         E0's pipeline that bakes earth-1.bin (Python, outside the game; the file

@@ -486,10 +486,9 @@ public class KeptCheck {
             case 1 -> bench.cityMode(false, false);
             case 2 -> { bench.cityMode(true, false); bench.sectionsAll(false); bench.section("econ", true); bench.section("labour", true); }
             case 3 -> { bench.cityMode(true, false); bench.sectionsAll(false); }
-            default -> bench.cityMode(true, true);      // the header's chip opened the drawer on NEEDS YOU: Summary, whatever is stored
+            default -> bench.cityMode(true, true);      // the panel on NEEDS YOU: Summary, whatever is stored
         }
         bench.section("land", at % 2 == 0);              // one section folded and unfolded among the months
-        bench.drawer(at % 3 != 0, at % 4 == 1);
     }
 
     /**
@@ -517,7 +516,6 @@ public class KeptCheck {
             g.getInbox().all().add(panelsNotice);
             bench.cityMode(true, false);
             bench.sectionsAll(true);
-            bench.drawer(true, false);
             bench.inboxList(true, "keptcheck-p");
             return null;
         });
@@ -9556,10 +9554,10 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         return g.getGameFiles().getDirectory().toAbsolutePath().normalize().startsWith(base);
     }
 
-    /** Section 94 (UP7): real drawer bar/construction tab kept and fresh across pin/fold/screen/site states, with spoil/redraw/hover/tooltips/clicks. */
+    /** Section 94 (UP7): the construction tab kept and fresh across fold/screen/site states, with spoil/redraw/hover/tooltip/clicks (the drawer's bar beside it went with the drawer, UX3). */
     static void up7Frame(Game g, KeptBench bench) throws Exception {
-        System.out.println("\n=== The drawer's bar, the construction tab and the speed's reading (UP7) ===");
-        System.out.println("\n--- 94: the drawer's bar and the construction tab are kept ---");
+        System.out.println("\n=== The construction tab and the speed's reading (UP7) ===");
+        System.out.println("\n--- 94: the construction tab is kept ---");
         BuildingManager buildings = g.getBuildingManager();
         List<BuildingsStacks> stacks = buildings.getStacksView();
         long[] held = new long[stacks.size()];
@@ -9568,24 +9566,23 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
         int[] first = fx(() -> {
             putSitesOn(buildings, SITE_COUNTS[1]);
-            bench.framePinned(false);
             bench.drawFrameKept(true, false);
             bench.framePasses();
             return bench.frameCounts();
         });
-        int barMade = first[0], tabMade = first[2];
-        System.out.printf("  the first draw made %d nodes through Kept (the bar's %d, the tab's %d)%n", barMade + tabMade, barMade, tabMade);
-        check("the first draw made the bar's nodes and the tab's (" + barMade + ", " + tabMade + ") and handed none back", barMade > 0 && tabMade > 0 && first[1] == 0 && first[3] == 0);
+        int tabMade = first[0];
+        System.out.printf("  the first draw made %d nodes through Kept%n", tabMade);
+        check("the first draw made the tab's nodes (" + tabMade + ") and handed none back", tabMade > 0 && first[1] == 0);
 
-        // Every state, twice, each time in another order (7 and 5 are coprime to 24): the nodes stay, and the kept pair equals the new pair.
-        int states = 2 * 2 * 2 * SITE_COUNTS.length;
+        // Every state, twice, each time in another order (7 and 5 are coprime to 12): the nodes stay, and the kept tab equals the new one.
+        int states = 2 * 2 * SITE_COUNTS.length;
         int differ = 0, countWrong = 0, madeAny = 0, drawn = 0, shots = 0, shotsSame = 0, shotsAlike = 0, tabMoved = 0;
         String firstDiffer = null;
         int nextShot = 0;
         for (int k = 0; k < 2 * states; k++) {
             final int idx = k < states ? (k * 7) % states : (k * 5 + 3) % states;
-            final boolean pinned = idx % 2 == 1, open = idx / 2 % 2 == 1, inCity = idx / 4 % 2 == 0;
-            final int sites = SITE_COUNTS[idx / 8 % SITE_COUNTS.length];
+            final boolean open = idx % 2 == 1, inCity = idx / 2 % 2 == 0;
+            final int sites = SITE_COUNTS[idx / 4 % SITE_COUNTS.length];
             final boolean shoot = inCity && k >= nextShot && shots < 3;
             if (shoot) {
                 shots++;
@@ -9594,45 +9591,42 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             Object[] r = fx(() -> {
                 List<javafx.scene.Node> before = bench.frameKids();
                 putSitesOn(buildings, sites);
-                bench.framePinned(pinned);
                 bench.drawFrameKept(inCity, open);
                 bench.framePasses();
                 int[] c = bench.frameCounts();
                 boolean same = before.equals(bench.frameKids());
                 List<String> kept = bench.frameSignature();
-                int[][] keptPx = shoot ? bench.framePixels() : null;
+                int[] keptPx = shoot ? bench.framePixels() : null;
                 bench.showFreshFrame(inCity, open);
                 List<String> fresh = bench.frameSignature();
-                int[][] freshPx = shoot ? bench.framePixels() : null;
+                int[] freshPx = shoot ? bench.framePixels() : null;
                 bench.restoreKeptFrame();
                 return new Object[]{firstDifference(kept, fresh), keptPx, freshPx, c, same, bench.tabCount().getText()};
             });
             int[] c = (int[]) r[3];
             drawn++;
-            if (c[0] != 0 || c[2] != 0 || c[1] != barMade || c[3] != tabMade) madeAny++;
+            if (c[0] != 0 || c[1] != tabMade) madeAny++;
             if (!(boolean) r[4]) tabMoved++;
             if (!String.valueOf(sites).equals(r[5])) countWrong++;
             if (r[0] != null) {
                 differ++;
-                if (firstDiffer == null) firstDiffer = "state " + idx + " (pinned " + pinned + ", open " + open + ", in the city " + inCity + ", " + sites + " site(s)), " + r[0];
+                if (firstDiffer == null) firstDiffer = "state " + idx + " (open " + open + ", in the city " + inCity + ", " + sites + " site(s)), " + r[0];
             }
             if (r[1] != null) {
-                int[][] kp = (int[][]) r[1], fp = (int[][]) r[2];
-                for (int i = 0; i < 2; i++) {
-                    if (java.util.Arrays.equals(kp[i], fp[i])) shotsSame++;
-                    if (alike(kp[i], fp[i])) shotsAlike++;
-                    else System.out.println("  " + (i == 0 ? "bar" : "tab") + " pixels differ at state " + idx + ": " + pixelDifference(kp[i], fp[i]));
-                }
+                int[] kp = (int[]) r[1], fp = (int[]) r[2];
+                if (java.util.Arrays.equals(kp, fp)) shotsSame++;
+                if (alike(kp, fp)) shotsAlike++;
+                else System.out.println("  tab pixels differ at state " + idx + ": " + pixelDifference(kp, fp));
             }
         }
         if (firstDiffer != null) System.out.println("  first difference: " + firstDiffer);
-        check("after the first, each of " + drawn + " draws hands back every node (" + barMade + " + " + tabMade + ") and makes none, through every state ("
+        check("after the first, each of " + drawn + " draws hands back every node (" + tabMade + ") and makes none, through every state ("
                 + madeAny + " drew otherwise)", madeAny == 0);
-        check("...and the nodes are the same objects in the same boxes (" + tabMoved + " moved)", tabMoved == 0);
+        check("...and the nodes are the same objects in the same box (" + tabMoved + " moved)", tabMoved == 0);
         check("the tab's count is the number of sites the city has, in every state (" + countWrong + " wrong)", countWrong == 0);
-        check("the kept bar and tab's signature equals the new ones' in every state (" + differ + " differ)", differ == 0);
-        System.out.printf("  %d of %d pictures the very same pixels%n", shotsSame, 2 * shots);
-        check("the kept bar and tab are the same pictures as the new ones at three states, to SHADE_LEVELS (" + shotsAlike + " of " + 2 * shots + ")", shots == 3 && shotsAlike == 2 * shots);
+        check("the kept tab's signature equals the new one's in every state (" + differ + " differ)", differ == 0);
+        System.out.printf("  %d of %d pictures the very same pixels%n", shotsSame, shots);
+        check("the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (" + shotsAlike + " of " + shots + ")", shots == 3 && shotsAlike == shots);
 
         // One figure made wrong by hand: seen, and set right by the next kept draw.
         Object[] spoilt = fx(() -> {
@@ -9642,51 +9636,49 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             String was = bench.spoilFrame();
             bench.framePasses();
             List<String> kept = bench.frameSignature();
-            int[][] keptPx = bench.framePixels();
+            int[] keptPx = bench.framePixels();
             bench.showFreshFrame(true, true);
             List<String> fresh = bench.frameSignature();
-            int[][] freshPx = bench.framePixels();
+            int[] freshPx = bench.framePixels();
             bench.restoreKeptFrame();
             bench.drawFrameKept(true, true);
             bench.framePasses();
             List<String> mended = bench.frameSignature();
-            return new Object[]{was, firstDifference(kept, fresh), alike(keptPx[1], freshPx[1]), firstDifference(mended, fresh)};
+            return new Object[]{was, firstDifference(kept, fresh), alike(keptPx, freshPx), firstDifference(mended, fresh)};
         });
         check("the tab's count made wrong by hand (\"" + spoilt[0] + "\") parts its signature from the new tab's", spoilt[0] != null && spoilt[1] != null);
         check("...and its picture", !(boolean) spoilt[2]);
         check("...and the next kept draw sets it right again", spoilt[3] == null);
 
-        // A second draw with nothing new writes nothing; the counter sees these nodes (a pin flipped between the draws is written).
+        // A second draw with nothing new writes nothing; the counter sees these nodes (a panel opened or folded between the draws is written).
         int wrote = 0, seen = 0;
         String wroteFrom = null;
         for (int idx = 0; idx < states; idx++) {
             final int at = idx;
             Object[] w = fx(() -> {
-                boolean inCity = at / 4 % 2 == 0, open = at / 2 % 2 == 1;
-                putSitesOn(buildings, SITE_COUNTS[at / 8 % SITE_COUNTS.length]);
-                bench.framePinned(at % 2 == 1);
+                boolean inCity = at / 2 % 2 == 0, open = at % 2 == 1;
+                putSitesOn(buildings, SITE_COUNTS[at / 4 % SITE_COUNTS.length]);
                 bench.drawFrameKept(inCity, open);
                 bench.framePasses();
-                KeptBench.Sets[] s = bench.frameSets(inCity, open);
+                KeptBench.Sets s = bench.frameSets(inCity, open);
                 bench.framePasses();
-                // ...and the draw after a pin flipped, which does write: the bar's label, its words and its look.
-                bench.framePinned(at % 2 == 0);
-                KeptBench.Sets[] flipped = bench.frameSets(inCity, open);
-                return new Object[]{s, flipped};
+                // ...and the draw after the count of sites moved, which does write: the tab's count and its words.
+                putSitesOn(buildings, SITE_COUNTS[(at / 4 + 1) % SITE_COUNTS.length]);
+                KeptBench.Sets moved = bench.frameSets(inCity, open);
+                return new Object[]{s, moved};
             });
-            KeptBench.Sets[] s = (KeptBench.Sets[]) w[0], flipped = (KeptBench.Sets[]) w[1];
-            wrote += s[0].count() + s[1].count();
-            if (wroteFrom == null && s[0].count() + s[1].count() > 0) wroteFrom = "state " + idx + ": " + s[0].first() + s[1].first();
-            seen += flipped[0].count();
+            KeptBench.Sets s = (KeptBench.Sets) w[0], moved = (KeptBench.Sets) w[1];
+            wrote += s.count();
+            if (wroteFrom == null && s.count() > 0) wroteFrom = "state " + idx + ": " + s.first();
+            seen += moved.count();
         }
         if (wroteFrom != null) System.out.println("  written: " + wroteFrom);
-        check("a second kept draw of the bar and of the tab in the same state sets no style, text, graphic, padding or width (" + wrote + " in " + states + " states)", wrote == 0);
-        check("...and a draw after the pin is flipped does set the bar's words and look (" + seen + " writes in " + states + " states): the counter sees the bar", seen >= 2 * states);
+        check("a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (" + wrote + " in " + states + " states)", wrote == 0);
+        check("...and a draw after the count of sites moved does set the tab's count (" + seen + " writes in " + states + " states): the counter sees the tab", seen >= states);
 
         // The pointer: the tab drawn again under a pointer that has not moved keeps the look the pointer gives it, and loses it with the pointer.
         String[] looks = fx(() -> {
             putSitesOn(buildings, SITE_COUNTS[1]);
-            bench.framePinned(false);
             bench.drawFrameKept(true, false);
             bench.framePasses();
             javafx.scene.Node tab = bench.tab();
@@ -9709,71 +9701,53 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 !looks[0].equals(looks[1]) && looks[2].equals(looks[1]) && looks[3].equals(looks[0]));
         check("...and drawn with the panel open it has that look with the pointer away", looks[4].equals(looks[1]));
 
-        // The tooltips are the same objects across draws, their text following the count and the pin.
+        // The tooltip is the same object across draws, its text following the count and the panel.
         Object[] tips = fx(() -> {
-            bench.framePinned(false);
             putSitesOn(buildings, SITE_COUNTS[0]);
             bench.drawFrameKept(true, false);
-            Object tab0 = KeptBench.tooltipOf(bench.tab()), pin0 = KeptBench.tooltipOf(bench.pinLabel()), close0 = KeptBench.tooltipOf(bench.closeLabel());
-            String none = ((javafx.scene.control.Tooltip) tab0).getText(), pinWords0 = ((javafx.scene.control.Tooltip) pin0).getText();
+            Object tab0 = KeptBench.tooltipOf(bench.tab());
+            String none = ((javafx.scene.control.Tooltip) tab0).getText();
             putSitesOn(buildings, SITE_COUNTS[1]);
             bench.drawFrameKept(true, false);
             String one = ((javafx.scene.control.Tooltip) KeptBench.tooltipOf(bench.tab())).getText();
             putSitesOn(buildings, SITE_COUNTS[2]);
-            bench.framePinned(true);
             bench.drawFrameKept(true, true);
             javafx.scene.control.Tooltip tab3 = (javafx.scene.control.Tooltip) KeptBench.tooltipOf(bench.tab());
-            javafx.scene.control.Tooltip pin3 = (javafx.scene.control.Tooltip) KeptBench.tooltipOf(bench.pinLabel());
-            boolean same = tab0 == tab3 && pin0 == pin3 && close0 == KeptBench.tooltipOf(bench.closeLabel());
-            return new Object[]{same, none, one, tab3.getText(), pinWords0, pin3.getText(), tab3.getShowDelay().toMillis(), pin3.getShowDelay().toMillis()};
+            return new Object[]{tab0 == tab3, none, one, tab3.getText(), tab3.getShowDelay().toMillis()};
         });
         System.out.println("  the tab says: \"" + tips[1] + "\" / \"" + tips[2] + "\" / \"" + tips[3] + "\"");
-        check("the tab's tooltip, the pin's and the close's are the same objects across draws", (boolean) tips[0]);
+        check("the tab's tooltip is the same object across draws", (boolean) tips[0]);
         check("...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)",
                 tips[1].toString().contains("nothing on site") && tips[2].toString().contains("1 site.") && tips[3].toString().contains("3 sites")
                         && tips[1].toString().contains("open the panel") && tips[3].toString().contains("fold the panel"));
-        check("...the pin's follow the pin (\"" + tips[4] + "\" then \"" + tips[5] + "\")",
-                !tips[4].equals(tips[5]) && tips[5].toString().startsWith("Pinned"));
-        check("...and the delays are the tab's own 300 ms and the pin's 1,000 (" + tips[6] + ", " + tips[7] + ")",
-                (double) tips[6] == 300 && (double) tips[7] == 1000);
+        check("...and the delay is the tab's own 300 ms (" + tips[4] + ")", (double) tips[4] == 300);
 
         // The clicks: the handlers are set at every draw on both sides; fired, when the city's prefs file is the scratch city's.
         boolean scratch = cityIsScratch(g);
         Object[] clicks = fx(() -> {
-            bench.framePinned(false);
             bench.drawFrameKept(true, false);
-            boolean there = bench.pinLabel().getOnMouseClicked() != null && bench.closeLabel().getOnMouseClicked() != null
-                    && bench.tab().getOnMouseClicked() != null && bench.tab().getOnMouseEntered() != null && bench.tab().getOnMouseExited() != null;
+            boolean there = bench.tab().getOnMouseClicked() != null && bench.tab().getOnMouseEntered() != null && bench.tab().getOnMouseExited() != null;
             bench.showFreshFrame(true, false);
-            boolean built = bench.pinLabel().getOnMouseClicked() != null && bench.closeLabel().getOnMouseClicked() != null
-                    && bench.tab().getOnMouseClicked() != null;
+            boolean built = bench.tab().getOnMouseClicked() != null;
             bench.restoreKeptFrame();
             bench.drawFrameKept(true, false);
-            boolean again = bench.pinLabel().getOnMouseClicked() != null && bench.closeLabel().getOnMouseClicked() != null
-                    && bench.tab().getOnMouseClicked() != null;
+            boolean again = bench.tab().getOnMouseClicked() != null;
             if (!scratch) return new Object[]{there, built, again, null};
-            // The pin's click pins the drawer and draws the bar: the label says so.
-            bench.pinLabel().getOnMouseClicked().handle(null);
-            boolean pinned = bench.framePinned() && "Pinned".equals(bench.pinLabel().getText());
-            bench.pinLabel().getOnMouseClicked().handle(null);
-            boolean unpinned = !bench.framePinned() && "Pin".equals(bench.pinLabel().getText());
             // The tab's click opens the panel (the prefs flip; the frame is the window's to place, which the bench has not).
             bench.tab().getOnMouseClicked().handle(null);
             boolean opened = bench.frameOpen();
             bench.tab().getOnMouseClicked().handle(null);
             boolean folded = !bench.frameOpen();
-            bench.closeLabel().getOnMouseClicked().handle(null);
-            return new Object[]{there, built, again, pinned && unpinned && opened && folded};
+            return new Object[]{there, built, again, opened && folded};
         });
-        check("the bar's pin and close and the tab have their click handlers after a kept draw, after one built new and after the kept draw again",
+        check("the tab has its click handler after a kept draw, after one built new and after the kept draw again",
                 (boolean) clicks[0] && (boolean) clicks[1] && (boolean) clicks[2]);
         if (clicks[3] == null) System.out.println("  the city's folder is not the scratch city's: the clicks are not fired");
-        else check("...fired, the pin pins and unpins the drawer and draws the bar, and the tab opens and folds the panel (prefs saved in the scratch city)", (boolean) clicks[3]);
+        else check("...fired, the tab opens and folds the panel (prefs saved in the scratch city)", (boolean) clicks[3]);
 
         // Put back what the section moved.
         fx(() -> {
             for (int i = 0; i < held.length; i++) stacks.get(i).setUnderConstruction(held[i]);
-            bench.framePinned(false);
             return null;
         });
     }
@@ -10301,7 +10275,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     }
 
     public static void main(String[] args) throws Exception {
-        System.out.println("=== KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sectors tab, the Bank, Finances, the city's fund, Government, Trade & the World, Policy, the drawer's bar and the construction tab kept between redraws, the speed's reading, the clock never rebuilding a rail screen, and the research screens (study UP4, UP2, KP1, KP2, KP3, KP4, KP5, KP6, KP7, UP7, R5) ===");
+        System.out.println("=== KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sectors tab, the Bank, Finances, the city's fund, Government, Trade & the World, Policy, the construction tab kept between redraws, the speed's reading, the clock never rebuilding a rail screen, and the research screens (study UP4, UP2, KP1, KP2, KP3, KP4, KP5, KP6, KP7, UP7, R5) ===");
         String down = startJavaFx();
         if (down != null) {
             System.out.println("skipped: the JavaFX toolkit cannot start here (" + down + "); the page needs it to be laid out");
