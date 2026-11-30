@@ -582,10 +582,10 @@ public final class Alerts {
             boolean under = bank.payoutStance() == Bank.Payout.UNDER_MINIMUM;
             double least = bank.bindingMinimum(), capital = bank.getBranches() > 0 ? finite(bank.bindingRatio()) : Double.NaN;
             put(Kind.BANK_MINIMUM, under, true, capital, new double[] {least, least * .75, least * .5, least * .25, 0}, false, Unit.FINE_SHARE,
-                    "The bank is under the minimum", !under ? "" : words(Unit.FINE_SHARE, capital) + " against the " + words(Unit.FINE_SHARE, least)
+                    "The bank is restoring capital", !under ? "" : words(Unit.FINE_SHARE, capital) + " against the " + words(Unit.FINE_SHARE, least)
                             + " the city requires" + (bank.leverageBinds() ? ", of everything it has lent" : ""), 1, null,
-                    !under ? List.of() : List.of(Formats.INSTANCE.amount(bank.recapitalisationNeeded()) + " would take it back to its own target of "
-                            + words(Unit.FINE_SHARE, bank.bindingTarget()) + "."), Page.BANK_CAPITAL);
+                    !under ? List.of() : List.of("Its capital restoration plan has closed " + bank.adequateCapitalMonths()
+                            + " of " + Bank.RESTORATION_MONTHS + " consecutive months at or above the minimum."), Page.BANK_CAPITAL);
 
             CityNeeds.Need borrowing = need(CityNeeds.Kind.BORROWING);
             if (borrowing != null) row(Kind.BORROWING, borrowing, borrowing.level(), new double[] {1, 2}, true, Unit.NONE, "The city is priced out of the market", Page.RATE);

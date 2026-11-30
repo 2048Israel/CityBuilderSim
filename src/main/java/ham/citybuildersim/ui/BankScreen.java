@@ -732,7 +732,7 @@ final class BankScreen {
         return switch (bank.payoutStance()) {
             case PAYING, RETURNING -> "HEALTHY";
             case REBUILDING        -> "REBUILDING";
-            case UNDER_MINIMUM     -> "UNDER ITS MINIMUM";
+            case UNDER_MINIMUM     -> "RESTORING CAPITAL";
             case FAILED            -> "FAILED";
             case NO_BANK           -> "NO BANK";
         };
@@ -4555,8 +4555,8 @@ final class BankScreen {
                 Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
                 marked(here, money(game.preferredOfferWarrantValue())), marked(here, unitPrice(game.preferredOfferStrike())));
         VBox c = actionCard(Icons.BANK, Palette.WARN, "The bank asks the city for capital",
-                "It is under its minimum capital and asks the city to buy " + terms,
-                "The bank is under its minimum capital and asks the city to buy " + terms + " The terms: its dividend is "
+                "Its capital restoration plan asks the city to buy " + terms,
+                "The bank's capital restoration plan asks the city to buy " + terms + " The terms: its dividend is "
                         + "cumulative - what the bank cannot pay accrues - and no common dividend is paid while any is owed. "
                         + "For three years it buys back none of its shares and raises no dividend a share. It counts in the "
                         + "bank's capital, ahead of its common. At its third anniversary the bank repays it at par with any "
@@ -4565,13 +4565,6 @@ final class BankScreen {
                         + "shares at ten years if they are worth anything. In a failure the preferred and its warrants go "
                         + "with the hole.", null);
         // Kept (KP5): what the offer shows only sometimes is a scope of its own, so it shifts no node after it.
-        if (bank.preferredOfferCapped()) {
-            c.getChildren().add(Kept.scope("capped", () -> noteLine(String.format("That is %.0f%% of its risk-weighted book, the most it may ask.",
-                            Bank.PREFERRED_MAX_SHARE * 100),
-                    String.format("That is %.0f%% of its risk-weighted book, the most it may ask; the %s it is still short of "
-                            + "its target is left to its own share issues.", Bank.PREFERRED_MAX_SHARE * 100,
-                            marked(here, money(bank.preferredOfferShortOfTarget()))), 1100)));
-        }
         c.getChildren().add(cardLine("The treasury holds", marked(here, money(game.getCash())),
                 shortBy > 0 ? Palette.BAD : null));
         if (shortBy > 0) {
@@ -4630,9 +4623,10 @@ final class BankScreen {
             return row;
         });
         c.getChildren().add(act);
-        c.getChildren().add(noteLine(String.format("Declined, it asks again in %d months.", TreasuryFund.OFFER_AGAIN_MONTHS),
-                String.format("Declined, it asks again in %d months if it is still under its minimum. Left unanswered it "
-                        + "waits, and a time skip passes without the city's capital.", TreasuryFund.OFFER_AGAIN_MONTHS), 1100));
+        c.getChildren().add(noteLine("One offer for this restoration plan.",
+                "Declined or accepted, it makes no second offer during this plan. Left unanswered it waits until the plan "
+                        + "ends; a time skip passes without the city's capital. The plan ends after "
+                        + Bank.RESTORATION_MONTHS + " consecutive monthly closes at or above the minimum.", 1100));
         return c;
     }
 

@@ -2293,13 +2293,12 @@ public class Bank {
        issue you shares"), on the TARP Capital Purchase Program's term sheet
        (home.treasury.gov/system/files/136/termsheet.pdf):
 
-         SIZE        what takes it back to its target (recapitalisationNeeded()),
-                     held between PREFERRED_MIN_SHARE and PREFERRED_MAX_SHARE
-                     of its risk-weighted assets (getWeightedBook()) - "not less
-                     than 1% of its risk-weighted assets and not more than the
-                     lesser of (i) $25 billion and (ii) 3%". The $25 billion is
-                     a 2008 dollar figure for the largest US banks and is not
-                     carried; past 3% it asks for 3% and says so.
+         SIZE        what takes it back to its target, at least PREFERRED_MIN_SHARE
+                     of its risk-weighted assets. BKH1 replaces the old TARP
+                     program's 3% ceiling: one capital restoration plan must
+                     fund adequate capital, not repeat insufficient offers
+                     (12 USC 1831o(e)(2)). The dividend and warrant terms remain
+                     the program's; the restoration issue funds the whole gap.
          DIVIDENDS   cumulative, PREFERRED_RATE a year until the fifth
                      anniversary, PREFERRED_STEP_RATE after, accrued monthly on
                      each block and paid to the city's fund when the bank can -
@@ -2343,9 +2342,6 @@ public class Bank {
 
     /** The least preferred the bank asks for, of its risk-weighted assets: 1%, TARP's "not less than 1% of its risk-weighted assets". */
     public static final double PREFERRED_MIN_SHARE = .01;
-
-    /** ...and the most: 3%, TARP's "not more than ... 3% of its risk-weighted assets". */
-    public static final double PREFERRED_MAX_SHARE = .03;
 
     /** The preferred's dividend, a year, until its fifth anniversary: 5%, TARP's "cumulative dividends at a rate of 5% per annum until the fifth anniversary". */
     public static final double PREFERRED_RATE = .05;
@@ -2460,37 +2456,27 @@ public class Bank {
         return false;
     }
 
-    /** True when a standing bank is under its minimum and would ask the city for preferred. */
+    /** True while a standing bank's struck capital restoration plan is in force. */
     public boolean wantsPreferred() {
         if (branches <= 0 || isInsolvent()) return false;
-        double minimum = minimumEquity();
-        return minimum > 0 && equity() < minimum;
+        return payoutStance() == Payout.UNDER_MINIMUM;
     }
 
-    /** What it takes back to its target: recapitalisationNeeded() for a standing bank under its minimum. */
-    private double preferredNeed() { return wantsPreferred() ? recapitalisationNeeded() : 0; }
+    /** The plan's current room to its target; a temporary adequate month does not cancel its offer. */
+    private double preferredNeed() { return wantsPreferred() ? Math.max(0, targetEquity() - equity()) : 0; }
 
     /**
-     * WHAT IT ASKS THE CITY FOR: what takes it back to its target, held
-     * between PREFERRED_MIN_SHARE and PREFERRED_MAX_SHARE of its
-     * risk-weighted assets (getWeightedBook()). Nothing when it is not
-     * asking.
+     * WHAT IT ASKS THE CITY FOR: the full amount to its target, at least
+     * PREFERRED_MIN_SHARE of its risk-weighted assets. Nothing outside its
+     * held restoration plan; the plan offers once and release ends it.
      */
     public double preferredOfferSize() {
+        if (!wantsPreferred()) return 0;
         double need = preferredNeed();
-        if (!(need > 0)) return 0;
         double rwa = Math.max(0, getWeightedBook());
-        return Math.max(PREFERRED_MIN_SHARE * rwa, Math.min(PREFERRED_MAX_SHARE * rwa, need));
-    }
-
-    /** True when 3% of its risk-weighted assets does not reach its target: it asks for 3%, and the rest is left to its own share issues. */
-    public boolean preferredOfferCapped() {
-        return preferredNeed() > PREFERRED_MAX_SHARE * Math.max(0, getWeightedBook());
-    }
-
-    /** ...and what the 3% leaves short of the target. */
-    public double preferredOfferShortOfTarget() {
-        return Math.max(0, preferredNeed() - preferredOfferSize());
+        // A restoration plan must fund adequate capital in one issue (12 USC 1831o(e)(2));
+        // a program's issue cap cannot leave this spell asking for another insufficient issue.
+        return Math.max(PREFERRED_MIN_SHARE * rwa, need);
     }
 
     /**
@@ -2541,7 +2527,7 @@ public class Bank {
      *
      * @return what it paid, to the city's fund
      */
-    public double payPreferredDividends() {
+    public void accruePreferredDividends() {
         double accrued = 0;
         for (Preferred p : preferred) {
             double a = p.par * p.rate(month) / 12;
@@ -2549,7 +2535,18 @@ public class Bank {
             accrued += a;
         }
         preferredAccruedThisMonth += accrued;
-        double room = branches > 0 && !isInsolvent() ? Math.max(0, equity() - targetEquity()) : 0;
+    }
+
+    /** The preferred's monthly accrual and payment, for a standalone monthly settlement. */
+    public double payPreferredDividends() {
+        accruePreferredDividends();
+        return settlePreferredDividends();
+    }
+
+    /** Pays the accrued senior dividend after the final capital decision; the month's accrual is already booked. */
+    public double settlePreferredDividends() {
+        double room = branches > 0 && !isInsolvent() && payoutStance() != Payout.UNDER_MINIMUM
+                ? Math.max(0, equity() - targetEquity()) : 0;
         double paid = 0;
         for (Preferred p : preferred) {
             double pay = Math.max(0, Math.min(p.arrears, room - paid));
@@ -2600,6 +2597,7 @@ public class Bank {
     public double[] redeemDuePreferred(java.util.function.DoubleUnaryOperator offering) {
         double arrearsPaid = 0, parPaid = 0;
         if (branches <= 0 || isInsolvent()) return new double[] { 0, 0 };
+        if (payoutStance() == Payout.UNDER_MINIMUM) return new double[] { 0, 0 };
         for (Preferred p : preferred) {
             if (!p.due(month)) continue;
             double due = p.arrears + p.par;
@@ -4982,6 +4980,62 @@ public class Bank {
     /** What the bank does with its profit, as its capital stands. */
     public enum Payout { NO_BANK, FAILED, UNDER_MINIMUM, REBUILDING, PAYING, RETURNING }
 
+    /** 12 CFR 324.404(h)(1)(ii) releases a restoration guarantee after four adequate quarters; the monthly model requires twelve consecutive adequate closes. */
+    public static final int RESTORATION_MONTHS = 12;
+
+    private Payout heldPayout;
+    private int adequateCapitalMonths;
+    private int payoutStanceMonth = Integer.MIN_VALUE;
+    private boolean restorationOfferMade;
+
+    /** The final capital classification before the restoration hold is applied; no state changes. */
+    private Payout capitalStanceNow() {
+        if (branches <= 0) return Payout.NO_BANK;
+        if (isInsolvent()) return Payout.FAILED;
+        double minimum = minimumEquity();
+        if (minimum > 0 && equity() < minimum) return Payout.UNDER_MINIMUM;
+        if (equity() < targetEquity()) return Payout.REBUILDING;
+        return excessCapital() > 0 ? Payout.RETURNING : Payout.PAYING;
+    }
+
+    /** Final bank capital decision, once per month after late losses and resolutions, before bank payouts and the capital offer (Game.nextMonth). */
+    public void strikePayoutStance() {
+        if (payoutStanceMonth == month) return;
+        Payout now = capitalStanceNow();
+        boolean restoring = heldPayout == Payout.UNDER_MINIMUM;
+        if (now == Payout.UNDER_MINIMUM) {
+            adequateCapitalMonths = 0;
+            if (!restoring) restorationOfferMade = false;
+        } else if (restoring && now != Payout.NO_BANK && now != Payout.FAILED) {
+            adequateCapitalMonths++;
+            if (adequateCapitalMonths < RESTORATION_MONTHS) now = Payout.UNDER_MINIMUM;
+            else adequateCapitalMonths = 0;
+        } else {
+            adequateCapitalMonths = 0;
+        }
+        if (now != Payout.UNDER_MINIMUM) restorationOfferMade = false;
+        heldPayout = now;
+        payoutStanceMonth = month;
+    }
+
+    /** An old save has no decision: initialize from its fully restored books, without counting an adequate month. */
+    public void initializePayoutStance(boolean pendingOffer) {
+        if (heldPayout != null) return;
+        heldPayout = capitalStanceNow();
+        adequateCapitalMonths = 0;
+        payoutStanceMonth = month;
+        restorationOfferMade = heldPayout == Payout.UNDER_MINIMUM && pendingOffer;
+    }
+
+    /** Adequate monthly closes in the current restoration plan; reading it never advances the plan. */
+    public int adequateCapitalMonths() { return adequateCapitalMonths; }
+
+    /** A restoration spell asks once, whether the city accepts, declines or leaves it pending. */
+    public boolean mayOfferPreferred() { return wantsPreferred() && !restorationOfferMade; }
+
+    /** Written only when Game posts the plan's capital offer. */
+    public void notePreferredOffered() { restorationOfferMade = true; }
+
     /**
      * The equity its target calls for on the book it has: the larger of its
      * target on the weighted book and its leverage target on the exposure
@@ -5012,13 +5066,7 @@ public class Bank {
 
     /** Where its capital puts it, for the words and the rules. */
     public Payout payoutStance() {
-        if (branches <= 0) return Payout.NO_BANK;
-        if (isInsolvent()) return Payout.FAILED;
-        // Under the larger of the two minimums since round 2 of 0.7.11.
-        double minimum = minimumEquity();
-        if (minimum > 0 && equity() < minimum) return Payout.UNDER_MINIMUM;
-        if (equity() < targetEquity()) return Payout.REBUILDING;
-        return excessCapital() > 0 ? Payout.RETURNING : Payout.PAYING;
+        return heldPayout == null ? capitalStanceNow() : heldPayout;
     }
 
     /** ...in words, for the Bank tab. */
@@ -5026,7 +5074,7 @@ public class Bank {
         return switch (payoutStance()) {
             case NO_BANK       -> "no bank yet";
             case FAILED        -> "failed - pays nothing";
-            case UNDER_MINIMUM -> "under its minimum - pays nothing";
+            case UNDER_MINIMUM -> "on its capital restoration plan - pays nothing";
             case REBUILDING    -> "rebuilding capital - pays nothing";
             case PAYING        -> String.format("paying out %.0f%% of its profit", PAYOUT_IN_BAND * 100);
             case RETURNING     -> "returning excess capital";
@@ -5044,6 +5092,8 @@ public class Bank {
      */
     public double dividendDue(double profitAfterTax) {
         if (branches <= 0 || isInsolvent()) return 0;
+        Payout stance = payoutStance();
+        if (stance != Payout.PAYING && stance != Payout.RETURNING) return 0;
         // ...and nothing while the city's preferred is owed a dividend
         // (0.7.14): TARP's "no common dividend ... while preferred dividends
         // are unpaid". The preferred's dividend ranks first.
@@ -5148,6 +5198,7 @@ public class Bank {
      */
     public boolean buysBackOwnShares() {
         if (branches <= 0 || isInsolvent()) return false;
+        if (payoutStance() == Payout.UNDER_MINIMUM) return false;
         // ...and never while the city's consent binds (0.7.14): TARP's three
         // years without its consent for "any share repurchase".
         if (inConsentPeriod()) return false;
@@ -5275,6 +5326,7 @@ public class Bank {
     public double lendingGrowthLimit() {
         if (branches <= 0) return Double.POSITIVE_INFINITY;
         if (isInsolvent()) return 0;
+        if (payoutStance() == Payout.UNDER_MINIMUM) return 0;
         return growthLimitOn(equity());
     }
 
@@ -5309,6 +5361,7 @@ public class Bank {
     public boolean lendsOnlyToKeepBorrowersGoing() {
         if (branches <= 0) return false;
         if (isInsolvent()) return true;
+        if (payoutStance() == Payout.UNDER_MINIMUM) return true;
         // Under the larger of the two minimums (0.7.11, round 2).
         double minimum = minimumEquity();
         return minimum > 0 && equity() < minimum;
@@ -5326,7 +5379,7 @@ public class Bank {
     public String lendingStance() {
         if (branches <= 0) return "no bank - the city is lent to from outside";
         if (inResolution) return "failed - lends nothing until it is recapitalised";
-        if (lendsOnlyToKeepBorrowersGoing()) return "under its minimum - lends only to keep its borrowers going";
+        if (lendsOnlyToKeepBorrowersGoing()) return "restoring capital - lends only to keep its borrowers going";
         double g = lendingGrowthLimit();
         if (Double.isInfinite(g)) return "lends freely";
         return String.format("rebuilding capital - new lending may grow a borrower's debt %.2f%% this month", g * 100);
@@ -5423,7 +5476,7 @@ public class Bank {
      * holds the standard buffer until it has lived a year.
      */
     public double[] capitalRecordToSave() {
-        double[] out = new double[3 + 4 * YEAR_MONTHS];
+        double[] out = new double[3 + 4 * YEAR_MONTHS + 4];
         int i = 0;
         out[i++] = lossMonths;
         out[i++] = worstLossRate;
@@ -5432,11 +5485,20 @@ public class Bank {
             System.arraycopy(ring, 0, out, i, ring.length);
             i += ring.length;
         }
+        out[i++] = heldPayout == null ? -1 : heldPayout.ordinal();
+        out[i++] = adequateCapitalMonths;
+        out[i++] = payoutStanceMonth;
+        out[i] = restorationOfferMade ? 1 : 0;
         return out;
     }
 
     public void restoreCapitalRecord(double[] in) {
-        if (in == null || in.length != 3 + 4 * YEAR_MONTHS) return;
+        heldPayout = null;
+        adequateCapitalMonths = 0;
+        payoutStanceMonth = Integer.MIN_VALUE;
+        restorationOfferMade = false;
+        int oldLength = 3 + 4 * YEAR_MONTHS;
+        if (in == null || (in.length != oldLength && in.length != oldLength + 4)) return;
         int i = 0;
         lossMonths = (int) Math.round(in[i++]);
         worstLossRate = in[i++];
@@ -5444,6 +5506,13 @@ public class Bank {
         for (double[] ring : new double[][] { lossRing, riskRing, dividendRing, buybackRing }) {
             System.arraycopy(in, i, ring, 0, ring.length);
             i += ring.length;
+        }
+        if (in.length == oldLength + 4) {
+            int stance = (int) in[i++];
+            heldPayout = stance >= 0 && stance < Payout.values().length ? Payout.values()[stance] : null;
+            adequateCapitalMonths = (int) in[i++];
+            payoutStanceMonth = (int) in[i++];
+            restorationOfferMade = in[i] != 0;
         }
     }
 
@@ -5983,6 +6052,10 @@ public class Bank {
     public void setCash(double value) { this.cash = value; }
 
     public void reset() {
+        heldPayout = null;
+        adequateCapitalMonths = 0;
+        payoutStanceMonth = Integer.MIN_VALUE;
+        restorationOfferMade = false;
         settledWindow = governmentCollateral = windowInterestDue = null;
         rules.reset();
         restoreFunding(null);
@@ -6893,9 +6966,10 @@ public class Bank {
             case FAILED -> String.format("Failed: it lost more than it owned, and lends nothing new until"
                     + " its capital is back to %.1f%% of %s - from a rescue, or"
                     + " from its own profit.", bindingMinimum() * RESOLUTION_EXIT_BUFFER * 100, measure);
-            case UNDER_MINIMUM -> String.format("Under the minimum, and lending only to keep its borrowers"
-                    + " going: its capital is %.1f%% of %s, where the city requires %.1f%%.",
-                    ratio * 100, measure, bindingMinimum() * 100);
+            case UNDER_MINIMUM -> String.format("On its capital restoration plan, lending only to keep its borrowers"
+                    + " going: its capital is %.1f%% of %s, where the city requires %.1f%%."
+                    + " It has closed %d of %d consecutive months at or above the minimum.",
+                    ratio * 100, measure, bindingMinimum() * 100, adequateCapitalMonths, RESTORATION_MONTHS);
             case REBUILDING -> String.format("Rebuilding its capital, and lending carefully: %.1f%% of"
                     + " %s against the %.1f%% it aims for, so new lending may grow a borrower's debt"
                     + " %.2f%% this month; the lines that keep its borrowers going stay open.", ratio * 100, measure,

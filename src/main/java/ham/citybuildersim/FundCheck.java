@@ -484,22 +484,23 @@ public class FundCheck {
         Game g = copy();
         Bank bank = g.getBank();
         takeEquityToOwn(bank, own -> .95 * own.minimumEquity());
+        bank.setMonth(g.getMonth() + 1);
+        bank.strikePayoutStance();
         check("fixture: a standing bank under its minimum", bank.wantsPreferred());
         double rwa = bank.getWeightedBook();
         double size = bank.preferredOfferSize();
         double need = bank.recapitalisationNeeded();
         out.printf("   it asks $%,.0fk against $%,.0fk to its target, on $%,.0fk of risk-weighted assets (%.2f%%)%n",
                 size, need, rwa, size / rwa * 100);
-        check("its size is at least 1% of its risk-weighted assets and at most 3%",
-                size >= Bank.PREFERRED_MIN_SHARE * rwa - 1e-9 && size <= Bank.PREFERRED_MAX_SHARE * rwa + 1e-9);
-        close("...what takes it back to its target, inside that band", size,
-                Math.max(Bank.PREFERRED_MIN_SHARE * rwa, Math.min(Bank.PREFERRED_MAX_SHARE * rwa, need)), 1e-9);
-        // Deeper under: 3% does not reach the target, and it says so.
+        check("its size is at least the program's minimum and funds the full restoration target",
+                size >= Bank.PREFERRED_MIN_SHARE * rwa - 1e-9 && size >= need - 1e-9);
+        close("...what takes it back to its target, with the minimum issue", size,
+                Math.max(Bank.PREFERRED_MIN_SHARE * rwa, need), 1e-9);
+        // BKH1: a deep shortfall must not leave the plan needing a second insufficient offer.
         double keep = bank.getCash();
         takeEquityToOwn(bank, own -> .2 * own.minimumEquity());
-        check("deeper under, it asks for 3% and says the rest is its own share issues'",
-                bank.preferredOfferCapped() && Math.abs(bank.preferredOfferSize() - Bank.PREFERRED_MAX_SHARE * rwa) < 1e-9
-                        && bank.preferredOfferShortOfTarget() > 0);
+        check("deeper under, its one issue still reaches its full target",
+                bank.preferredOfferSize() >= bank.targetEquity() - bank.equity());
         bank.setCash(keep);
 
         // Accepted, between two presses: the treasury pays, a purchase.
@@ -521,7 +522,13 @@ public class FundCheck {
         // Arrears: a month under its target pays nothing and owes it - the bank's
         // own rule for a distribution, "under its target it keeps everything".
         int m0 = p.issued();
-        bank.setMonth(m0 + 1);
+        // The term-sheet unit tests start with a completed restoration hold; BKH1 checks the hold itself.
+        takeEquityToOwn(bank, own -> 2 * own.targetEquity());
+        for (int adequate = 1; adequate <= Bank.RESTORATION_MONTHS; adequate++) {
+            bank.setMonth(m0 + adequate);
+            bank.strikePayoutStance();
+        }
+        bank.setMonth(m0 + Bank.RESTORATION_MONTHS + 1);
         check("fixture: its target is over its minimum", bank.targetEquity() > bank.minimumEquity());
         takeEquityToOwn(bank, own -> .5 * (own.minimumEquity() + own.targetEquity()));
         double paid = bank.payPreferredDividends();
@@ -529,7 +536,7 @@ public class FundCheck {
         close("...and owes a twelfth of 5% of its par", bank.getPreferredArrears(), size * Bank.PREFERRED_RATE / 12, 1e-9);
         takeEquityToOwn(bank, own -> 2 * own.targetEquity());
         check("with a dividend unpaid, the common gets nothing however much it holds", bank.dividendDue(1_000_000) == 0);
-        bank.setMonth(m0 + 2);
+        bank.setMonth(m0 + Bank.RESTORATION_MONTHS + 2);
         paid = bank.payPreferredDividends();
         close("the next month pays the arrears and the month's, cumulative", paid, 2 * size * Bank.PREFERRED_RATE / 12, 1e-9);
         check("...and the common is paid again", bank.dividendDue(1_000) > 0);
@@ -787,7 +794,7 @@ public class FundCheck {
     }
 
     static void theOffer() {
-        out.println("\n--- 6. the offer: in the inbox, a quarter after it is declined, and through a save ---");
+        out.println("\n--- 6. the offer: in the inbox, once per restoration spell, and through a save ---");
         /*
          * ...AT HALF ITS MINIMUM AS THE MONTH WILL LEAVE IT (0.7.17). The bank
          * was taken to half its minimum at the top of the month, and the
@@ -823,6 +830,12 @@ public class FundCheck {
         check("a standing bank under its minimum asks, at the month's end", g.isPreferredOfferPending()
                 && g.getFund().getOfferMonth() == g.getMonth());
         check("...and the inbox has it, the popup Jerus asked for", g.getInbox().live("preferred") != null);
+        quietly(() -> g.saveGame(2));
+        Game back = ShortSellingCheck.lineOff(new Game(files));
+        back.holdCausesOfDeathOff();
+        quietly(() -> back.loadGameSave(2));
+        check("a pending offer survives a save with its original month",
+                back.isPreferredOfferPending() && back.getFund().getOfferMonth() == g.getFund().getOfferMonth());
         g.declinePreferredOffer();
         int declined = g.getMonth();
         /*
@@ -847,13 +860,13 @@ public class FundCheck {
         check("declined, it does not ask for two months", !g.isPreferredOfferPending());
         takeToHalfItsMinimumPlus(bank, startThatLeavesUnder(g, lower));
         play(g);
-        check("...and asks again a quarter after", g.isPreferredOfferPending() && g.getMonth() - declined == TreasuryFund.OFFER_AGAIN_MONTHS);
+        check("the same restoration spell makes no second offer after the old quarter",
+                !g.isPreferredOfferPending() && g.getMonth() - declined == 3);
         quietly(() -> g.saveGame(2));
-        Game back = ShortSellingCheck.lineOff(new Game(files));
-        back.holdCausesOfDeathOff();   // R0b call 7: as the city (main()); the hold is not saved
         quietly(() -> back.loadGameSave(2));
-        check("a pending offer survives a save, its month and the refusal before it",
-                back.isPreferredOfferPending() && back.getFund().getOfferMonth() == g.getFund().getOfferMonth()
+        check("a declined offer stays answered through a save, with the held spell's exact record",
+                !back.isPreferredOfferPending() && back.getFund().getOfferMonth() == g.getFund().getOfferMonth()
+                        && java.util.Arrays.equals(back.getBank().capitalRecordToSave(), bank.capitalRecordToSave())
                         && back.getFund().getDeclinedMonth() == declined);
     }
 

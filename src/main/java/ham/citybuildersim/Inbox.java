@@ -907,22 +907,16 @@ public class Inbox {
         List<String> lines = new ArrayList<>();
         if (!game.isPreferredOfferPending()) return lines;
         Bank bank = game.getBank();
-        lines.add("The bank is under its minimum capital and asks the city to");
+        lines.add("The bank's capital restoration plan asks the city to");
         lines.add(String.format("buy %s of preferred shares: %.0f%% a year for five", money(game.preferredOfferSize()),
                 Bank.PREFERRED_RATE * 100));
         lines.add(String.format("years, then %.0f%%, repayable at par after three years;",
                 Bank.PREFERRED_STEP_RATE * 100));
         lines.add(String.format("with warrants on %s of its shares at %s.",
                 money(game.preferredOfferWarrantValue()), money(game.preferredOfferStrike())));
-        if (bank.preferredOfferCapped()) {
-            lines.add("");
-            lines.add("That is 3% of its risk-weighted assets, the most it may ask;");
-            lines.add(String.format("the other %s it leaves to its own share issues.",
-                    money(bank.preferredOfferShortOfTarget())));
-        }
         lines.add("");
-        lines.add("Accept or decline it on the Bank tab. Declined, it asks again");
-        lines.add("in three months if it is still under its minimum.");
+        lines.add("Accept or decline it on the Bank tab. It asks once per plan;");
+        lines.add("a new offer waits for a new capital restoration spell.");
         return lines;
     }
 

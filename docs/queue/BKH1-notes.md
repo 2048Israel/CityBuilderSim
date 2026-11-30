@@ -31,9 +31,60 @@ source has no `payoutShareOfProfit()`; its payout reader is `dividendDue()`, whi
 uses room over the live target directly. `PolicyPreview.realDepositAt()` reads
 the bank's pure deposit-rate preview and has no capital-stance write.
 
-The BKH1-trace helper has its own detached worktree at the starting main commit.
-It owns the actual Danzik and alternate-equity reproduction and the close-order
-trace; its report and the final decision will be recorded here.
+The BKH1-trace helper reproduced main before any model edit: equity 79.2 / 80.8
+against minimum 80 and target 105 alternates `UNDER_MINIMUM` / `REBUILDING`,
+and `wantsPreferred()` true / false, on twelve closes. It gives twelve stance
+changes against the required one. The committed `BankStanceCheck` fixture uses
+the same relative crossings at a larger scale. Its initial run on the unchanged
+model fails both hold assertions, exit 4 from batch-check (harness exit 1,
+two failed assertions); preserved log `target/BKH1-red-main-suite.txt`.
+
+The helper's source trace confirms that BPM1's later world-paper purchases
+are equity-neutral purchases at cost. Provisions, window costs, desk marks,
+preferred settlement and household-paper sales precede the existing late
+resolution boundary. The Danzik founding replay completed on starting main,
+through m2262:
+
+| month | equity | minimum | target | stance / pending |
+|---|---:|---:|---:|---|
+| 2255 | 397776.629466 | 231322.629152 | 477102.922627 | REBUILDING / false |
+| 2256 | 399203.168130 | 234656.785532 | 483979.620160 | REBUILDING / false |
+| 2259 | 403763.912827 | 232828.451881 | 480208.682005 | REBUILDING / false |
+| 2260 | 414515.757401 | 237617.988797 | 490087.101895 | REBUILDING / false |
+
+The exact historical months do not reproduce on this current main path. The
+probe uses `probeTodayCity`, going-rate minimum wage, `probePlay(CITY_MONTHS)`
+(which returns m605), then native presses. It does not replay KeptCheck's
+intervening mutations. The source cause and synthetic crossing do reproduce;
+the full KeptCheck run is still required. Since UX3, the under-minimum action
+card has already moved into Alerts, leaving the capital offer as the bank page's
+conditional card. BKH1 does not restore that removed card. Probe artifacts:
+`../codex-BKH1-trace/target/bkh1-trace/`, main `149f4ad1a`, exit 0.
+
+## What is being built and the calls taken
+
+★ The named strike is **FINAL BANK CAPITAL DECISION**, after the existing late
+`resolveIfFailed()` / `resolveIfAutomatic()` pair and before the offer. Only the
+bank's distributions move to that boundary; the other companies' dividends
+retain their phase. This lets the bank's payout and the final screen read one
+decision which includes late losses. The bank's already filed dividend ring is
+amended in place, without adding a second month. Existing raw solvency/rescue
+and live capital headroom checks remain in place.
+
+★ One restoration spell makes one offer, including when declined or accepted.
+This brief's explicit requirement replaces the old quarterly retry. Its issue
+funds the full room to target, at least the existing minimum issue. The old TARP
+program's 3% ceiling is removed: retaining it would leave a deep shortfall needing
+successive inadequate offers. The program's dividend and warrant terms remain.
+This follows the restoration plan's adequate-capital objective, rather than
+treating the TARP program's purchase budget as a bank capital law.
+
+The held enum, consecutive adequate closes, struck month and whether the plan
+has offered are appended to the existing saved capital record. An old record
+keeps all its existing rings and initializes the missing decision only after
+the load's final books/deposits restoration, including a warm load. No format
+bump: the old record is incomplete in these newly introduced fields, and none
+of its old fields changes meaning or offset.
 
 ## Checks
 
@@ -41,6 +92,8 @@ trace; its report and the final decision will be recorded here.
   Stale zero firm findings, tree zero changed. Log: `target/BKH1-fast-initial.txt`.
 - Every local JVM start, including Where lookups, is guarded by an immediately
   preceding committed-memory reading below 85%; process IDs are captured.
+- The first model check names `BankStanceCheck FundCheck SaveFileCheck
+  ReadPathCheck PolicyPreviewCheck`; results pending.
 
 ## For the manual
 
