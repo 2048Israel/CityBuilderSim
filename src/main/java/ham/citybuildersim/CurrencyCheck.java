@@ -80,6 +80,19 @@ import java.nio.file.Path;
  *      the unit - and the reformed currency moves exactly as the unreformed
  *      one would.
  *
+ *   7. THE SIGN (UX8). The city's money is written with its one sign, and a
+ *      foreign money with a mark that is never that sign nor another money's,
+ *      whatever sign the city chose: where two moneys meet - a rate, the vault,
+ *      the paper abroad - the two can be told apart. Until UX8 the city's own
+ *      was marked there instead ("D$"), so one sum read "$5.3T" on a page and
+ *      "D$5.3T" on the next. And every mark a page writes, the debt desk's box
+ *      reads (REV-UX8).
+ *   8. WHAT A CITY KEEPS IS IN ITS OWN MONEY (REV-UX8). Two cities in one
+ *      program, one of "kr" and one of "€", each deciding and playing months
+ *      with the other's money on the window: the peg's anchor is marked, and a
+ *      decision, a plot's receipt, the treasury's lines and the investors'
+ *      words are written, in the money of the city that keeps them.
+ *
  * Numbering is the running order. Money is in thousands, as everywhere.
  *
  * @author Jerus
@@ -154,6 +167,8 @@ public class CurrencyCheck {
         capital();
         uncapped();
         unguarded();
+        theSign();
+        twoCities();
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -1090,5 +1105,200 @@ public class CurrencyCheck {
         seeded.seedConstants(1_000);
         close("a city founded in the new unit carries the guards in it", seeded.getMaxRate(),
                 ForeignAccounts.MAX_RATE / 1_000, 1e-3);
+    }
+
+    /* ================= 7. the city's one sign, and a foreign mark that is never it ================= */
+    static void theSign() {
+        out.println("--- 7. the city's money has one sign, and a foreign money a mark that is never it ---");
+        Currency was = Currency.writing();
+        try {
+            StringBuilder own = new StringBuilder(), same = new StringBuilder(), twice = new StringBuilder(), lost = new StringBuilder();
+            StringBuilder unread = new StringBuilder();
+            int cities = 0, moneys = ForeignAccounts.MONEYS, asked = 0;
+            for (String sign : new String[] {"$", "€", "¥", "£", "CN¥", "C$", "A$", "CHF", "XAU", "kr", "R$", "US$"}) {
+                for (boolean after : new boolean[] {false, true}) {
+                    Currency city = Currency.typed("Florin", "FLO", sign, after);
+                    if (city == null) continue;   // a sign the founding refuses
+                    cities++;
+                    Currency.use(city);
+                    String sum = Formats.INSTANCE.sum(2_600);
+                    if (!sum.equals(city.write("2.6M")) || !sum.contains(sign)) own.append(' ').append(sum);
+                    if (!Formats.INSTANCE.sum(-2_600).equals("−" + sum)) own.append(' ').append(Formats.INSTANCE.sum(-2_600));
+                    java.util.Set<String> marks = new java.util.HashSet<>();
+                    for (int k = 0; k < moneys; k++) {
+                        String mark = ForeignAccounts.markOf(k);
+                        if (mark.trim().equals(sign)) same.append(' ').append(sign).append(" in ").append(mark);
+                        if (!marks.add(mark.trim())) twice.append(' ').append(sign).append(' ').append(mark);
+                        String foreign = Currency.marked(mark, sum);
+                        if (foreign.equals(sum) || !foreign.startsWith(mark.trim()) || !foreign.contains("2.6M")) lost.append(' ').append(sign).append(" -> ").append(foreign);
+                        // What the page writes, the desk's box reads (REV-UX8): "EUR 1M" in a city signed with the euro's own sign.
+                        for (String typed : new String[] {Currency.marked(mark, city.write("1M")), mark + "1M", mark.trim() + " 1M", ForeignAccounts.codeOf(k) + " 1M"}) {
+                            asked++;
+                            double ask = ham.citybuildersim.ui.KeptBench.typedAsk(typed);
+                            if (ask != 1_000) unread.append(' ').append(sign).append(": \"").append(typed).append('"');
+                        }
+                    }
+                    for (String typed : new String[] {city.write("1M"), "1M", "1,000,000", Currency.FOREIGN_SYMBOL + "1M"}) {
+                        asked++;
+                        if (ham.citybuildersim.ui.KeptBench.typedAsk(typed) != 1_000) unread.append(' ').append(sign).append(": \"").append(typed).append('"');
+                    }
+                    for (String typed : new String[] {"XYZQ 1M", "1M XYZQ", "EUR", "1M1M"}) {
+                        if (!Double.isNaN(ham.citybuildersim.ui.KeptBench.typedAsk(typed))) unread.append(' ').append(sign).append(" took \"").append(typed).append('"');
+                    }
+                }
+            }
+            assertTrue("fixture: cities of at least eight signs, before and after the figure: " + cities, cities >= 16);
+            assertTrue("every one writes its sum with its one sign, the minus before it" + own, own.length() == 0);
+            assertTrue("no foreign money's mark is the city's sign" + same, same.length() == 0);
+            assertTrue("...nor another foreign money's" + twice, twice.length() == 0);
+            assertTrue("...and a foreign sum carries its mark in front and its figure" + lost, lost.length() == 0);
+            assertTrue("every mark a page writes is one the debt desk's box reads: " + asked + " typed, each a million" + unread, asked > 700 && unread.length() == 0);
+            Currency.use(Currency.typed("Florin", "FLO", "€", false));
+            assertTrue("in a city signed \"€\" the box reads \"EUR 1M\", \"€1M\", \"eur 1M\" and \"EUR 2,500,000\"", ham.citybuildersim.ui.KeptBench.typedAsk("EUR 1M") == 1_000
+                    && ham.citybuildersim.ui.KeptBench.typedAsk("€1M") == 1_000 && ham.citybuildersim.ui.KeptBench.typedAsk("eur 1M") == 1_000 && ham.citybuildersim.ui.KeptBench.typedAsk("EUR 2,500,000") == 2_500);
+            Currency.use(Currency.DANZIK);
+            assertTrue("in a \"$\" city the dollar is \"US$\" and its own \"$\"", Currency.marked(Currency.FOREIGN_SYMBOL, Formats.INSTANCE.sum(2_600)).equals("US$2.6M")
+                    && Formats.INSTANCE.usd(2_600).equals("US$2.6M") && Formats.INSTANCE.sum(2_600).equals("$2.6M"));
+        } finally {
+            Currency.use(was);
+        }
+    }
+
+    /* ================= 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) ================= */
+
+    /** A founded city of this money with the euro's rate this month, homes and shops, and cash for a plot. */
+    static Game cityOf(String label, Currency money) {
+        Game g = new Game(GameFiles.scratch(label), Founding.defaults().withCurrency(money));
+        g.run();
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        g.getLandManager().setOwnedSqFt(30_000_000);
+        g.buildStack(ForeignCheck.template(g, "House"), 100, false);
+        g.buildStack(ForeignCheck.template(g, "Convenience Store"), 3, false);
+        g.getForeignAccounts().setMoneyRates(PegAnchorCheck.R);
+        return g;
+    }
+
+    /** Every line the city keeps in words but a plot's receipt, whose sellers are paid in theirs: its decisions, its treasury's lines, its investors' words. */
+    static java.util.List<String> keptBy(Game g) {
+        java.util.List<String> lines = new java.util.ArrayList<>();
+        for (DecisionLog.Entry e : g.getDecisions().entries()) lines.add(e.label());
+        for (TreasuryJournal.Entry e : g.getTreasuryJournal()) lines.add(e.label());
+        lines.addAll(g.getLastInvestments().values());
+        return lines;
+    }
+
+    /** The last decision of this kind in the city that holds these words; nothing when none does. */
+    static String lastOf(Game g, String kind, String words) {
+        String last = "";
+        for (DecisionLog.Entry e : g.getDecisions().entries()) if (kind.equals(e.kind()) && e.label().contains(words)) last = e.label();
+        return last;
+    }
+
+    /** The player's decisions in one city with the other on the window, and a month of it. */
+    static void decide(Game g, Currency shown) {
+        Currency.use(shown);
+        System.setOut(quiet);
+        try {
+            ForeignAccounts fx = g.getForeignAccounts();
+            g.setPegAnchor("EUR");
+            g.setCurrencyRegime(ForeignAccounts.Regime.PEG);
+            g.repeg(fx.getPegPerAnchor() * 1.1);
+            g.setMinimumWage(g.getLabourMarket().getMinimumWage() * 1.25 + .5);
+            g.setLandPaidFromVault(false);
+            g.buyLandBlock();
+        } finally {
+            System.setOut(out);
+        }
+    }
+
+    static void twoCities() {
+        out.println("--- 8. two cities in one program: each keeps its lines in its own money, whichever the window shows ---");
+        Currency was = Currency.writing();
+        try {
+            Currency kr = Currency.typed("Krona", "KRO", "kr", true), euro = Currency.typed("Florin", "FLO", "€", false);
+            Game north, south;
+            System.setOut(quiet);
+            try {
+                north = cityOf("currencycheck-kr", kr);
+                south = cityOf("currencycheck-euro", euro);   // founded after it: the window's money is now the florin
+            } finally {
+                System.setOut(out);
+            }
+            assertTrue("fixture: a city of \"kr\" and one of \"€\" beside it, each with the euro's rate", north.getCurrency().equals(kr) && south.getCurrency().equals(euro)
+                    && north.getForeignAccounts().hasRate(1) && south.getForeignAccounts().hasRate(1));
+            decide(north, euro);
+            decide(south, kr);
+            String n = lastOf(north, DecisionLog.CURRENCY, " the peg to "), s = lastOf(south, DecisionLog.CURRENCY, " the peg to ");
+            assertTrue("the Krona's city, the florin on the window, devalues \"kr per €\": \"" + n + "\"", n.matches("Devalued the peg to [0-9.]+ kr per €"));
+            assertTrue("the florin's, the Krona on the window, \"€ per EUR\", its own sign not the euro's: \"" + s + "\"", s.matches("Devalued the peg to [0-9.]+ € per EUR"));
+            String floorN = lastOf(north, DecisionLog.PROMISE, "Wage floor"), floorS = lastOf(south, DecisionLog.PROMISE, "Wage floor");
+            assertTrue("a wage floor is kept in the city's own money: \"" + floorN + "\" and \"" + floorS + "\"",
+                    floorN.matches("Wage floor to [0-9,.]+k? kr a month") && floorS.matches("Wage floor to €[0-9,.]+k? a month"));
+            String landN = north.getLastLandReceipt(), landS = south.getLastLandReceipt();
+            assertTrue("fixture: each bought a plot for cash", landN.contains("converting") && landS.contains("converting"));
+            assertTrue("...and its receipt says what it cost in its own: \"" + landN + "\" and \"" + landS + "\"",
+                    landN.matches("(?s).*converting [0-9,.]+[kMBT]? kr of cash at [0-9,.]+ kr to the dollar.*") && landN.contains("US$")
+                    && landS.matches("(?s).*converting €[0-9,.]+[kMBT]? of cash at €[0-9,.]+ to the dollar.*") && landS.contains("US$"));
+            // REV-UX8: two limits a dollar apart are two labels and two rows, where both read "10.0k kr".
+            Currency.use(euro);
+            System.setOut(quiet);
+            try {
+                north.fundPayIn(100);
+                for (double limit : new double[] {10.001, 10.049}) north.fundBuyShares(0, 5, limit);
+            } finally {
+                System.setOut(out);
+            }
+            StringBuilder placed = new StringBuilder();
+            int[] at = new int[2];
+            for (DecisionLog.Entry e : north.getDecisions().entries()) {
+                if (!DecisionLog.FUND.equals(e.kind()) || !e.label().contains("Order: buy")) continue;
+                placed.append(" | ").append(e.label());
+                if (e.label().endsWith(" shares at 10,001 kr")) at[0]++;
+                if (e.label().endsWith(" shares at 10,049 kr")) at[1]++;
+            }
+            assertTrue("a limit of 10,001 kr a share and one of 10,049 are kept as two decisions, every krone of each" + placed, at[0] == 1 && at[1] == 1);
+            Currency.use(kr);
+            StringBuilder rows = new StringBuilder();
+            at = new int[2];
+            for (int i = 0; i < north.getFund().getHandOrders().size(); i++) {
+                String row = ham.citybuildersim.ui.KeptBench.orderWords(north, i);
+                rows.append(" | ").append(row);
+                if (row.contains(" at 10,001 kr ")) at[0]++;
+                if (row.contains(" at 10,049 kr ")) at[1]++;
+            }
+            assertTrue("...and as two rows of the fund's orders" + rows, at[0] == 1 && at[1] == 1);
+            while (!north.getFund().getHandOrders().isEmpty()) north.fundCancelOrder(0);
+            // ...and the months: the planners' words and the treasury's lines, kept as the month runs.
+            System.setOut(quiet);
+            try {
+                Currency.use(euro);
+                for (int m = 0; m < 4; m++) north.toggleNextMonth();
+                Currency.use(kr);
+                for (int m = 0; m < 4; m++) south.toggleNextMonth();
+                Currency.use(euro);
+                north.simulateMonths(2);
+            } finally {
+                System.setOut(out);
+            }
+            assertTrue("a city's months leave the window's money as it was, and the player's next line is in it", Currency.writing() == euro);
+            java.util.regex.Pattern krona = java.util.regex.Pattern.compile("[0-9][kMBT]? kr(?![a-z])"), florin = java.util.regex.Pattern.compile("€[0-9]"),
+                    dollar = java.util.regex.Pattern.compile("(?<![A-Z])[$][0-9]");
+            int ownN = 0, ownS = 0;
+            StringBuilder strayN = new StringBuilder(), strayS = new StringBuilder();
+            for (String line : keptBy(north)) {
+                if (krona.matcher(line).find()) ownN++;
+                if (florin.matcher(line).find() || dollar.matcher(line).find()) strayN.append(" | ").append(line);
+            }
+            for (String line : keptBy(south)) {
+                if (florin.matcher(line).find()) ownS++;
+                if (krona.matcher(line).find() || dollar.matcher(line).find()) strayS.append(" | ").append(line);
+            }
+            assertTrue("fixture: months on, each keeps lines of money: " + ownN + " and " + ownS, ownN >= 3 && ownS >= 3);
+            assertTrue("no line the Krona's city kept is in the florin's" + strayN, strayN.length() == 0);
+            assertTrue("...nor the florin's in the Krona's" + strayS, strayS.length() == 0);
+        } finally {
+            System.setOut(out);
+            Currency.use(was);
+        }
     }
 }

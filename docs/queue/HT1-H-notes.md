@@ -351,6 +351,25 @@ After BondCheck, merge main `5514bd914` (GB8 queued): only QUEUE.md and
 its new brief changed on main, no model or check code. No conflict and no
 unchanged model rerun needed. The tested model remains FC3 `0f89da9c0`.
 
+### 0.9.238 integration
+
+Merged main `883902655`, including UX4 `3ef81dab8` and UX8/FAR1/KT3/KT4,
+at a safe boundary: FloatLink/Desk had no active job or source edit.
+Four conflicts were generated dials/harness/map indexes and regenerated;
+CurrencyCheck.java auto-merged. Scoped helper review confirms its complete
+native price year, calendar, policy presets and every old assertion remain;
+main adds separate UX8 cases. CLAUDE.md changes only UI file count.
+Registry now has 63 HT1-H rows, none retired: new KeptCheck Term20 callable
+funding premise crosses a cash binade (1.220703125e-4 residual versus
+6.103515625e-5 old-balance bound, settlement exact).
+Merged-source `--fast` exits 0: compile 172 seconds, Maps regenerated,
+Stale 0 firm / 218 soft, tree passed. A local gate transient held shared
+JVM admission; no skip or lowered threshold. Parent job (Bash PID 454171,
+session 77293, timeout 7200) is terminal. Log:
+`target/ht1-h/merge238-fast.log`, source `7b16f069a` plus `883902655`.
+Source delta against main is only the seven repaired harnesses; all imported
+model/UI changes are main's and there is no owned model change.
+
 Initial tree clean; branch and origin/main both at the launch commit above.
 `tools/batch-id.sh HT1-H` accepts the unmerged batch.
 Initial `batch-check.sh --fast`: exit 0, compile 150 seconds, generated maps,
