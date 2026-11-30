@@ -855,7 +855,13 @@ adds its line here, not in `CLAUDE.md`.
                                    mark, the deposits found for a box twice the view and kept until it
                                    leaves it, thinned to the one with most sites in each ICON_PX square,
                                    none past ICON_CELLS_MOST cells across; pure - ui/MapView draws the
-                                   icons, MapCheck LM1 holds it
+                                   icons, MapCheck LM1 holds it; since MWT1 (2026-11-30) the world's part
+                                   is read by the map's worker and drawn when it is there (Away, Near)
+        EarthMemory.java           what the Earth's data and worlds keep in memory, looked up under a
+                                   lock that is never held over a read, nor at the least priority (MWT1)
+        MapWaitCheck.java, ui/MapWaitBench.java
+                                   the map never waits for the Earth's picture (MWT1): reads held as
+                                   long as the check needs, the order of events judged and no time
         CityRuns.java              the city's highways and railway (0.7.89): laid city-wide, month by
                                    month, on corridors from the founding site's lines - straight by
                                    preference, never moved, the newest end taken first - with the
