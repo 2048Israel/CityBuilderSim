@@ -375,3 +375,9 @@ landlords sell above what a lender values the home at, and buy back below it. A 
 pays its share of the building's common costs, its property tax, its heat and its loan. A family that dies or leaves
 sells, and the cash after the loan goes to its heirs or out of the city with it. Where no one will buy, the price
 waits at the lender's value, then moves with what buyers ask and sellers hold.
+
+## Held figures (AP5 to AP8)
+
+HO1 writes none of what is held and reads none through a holder: the posts held for a pass (stacks, templates,
+the sector groupings) and the labour figures, warranted(), abroad-of-order terms and the order books' known order do not read a
+title, a loan, an owner's bill or a home's quote. Its market posts savings, tills, the bank's books and titles only.
