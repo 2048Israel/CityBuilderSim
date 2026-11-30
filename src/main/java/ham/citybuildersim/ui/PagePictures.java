@@ -90,10 +90,11 @@ public final class PagePictures {
      */
     public static List<Page> pages(UserInterface ui, Game g) {
         List<Page> out = new ArrayList<>();
-        // (UX2) the city opens on its map, no page over it (Frame.showGround()), and the drawer and the inbox lie over the map.
+        // (UX2) the city opens on its map, no page over it (Frame.showGround()), and the inbox lies over the map; (UX3) the first mark of the alert row opened, and the whole list "+N" opens.
         out.add(new Page("city", () -> ui.frame.showGround()));
-        out.add(new Page("city-drawer", () -> { ui.frame.showGround(); ui.drawerOpen = true; ui.redraw(); }));
-        out.add(new Page("city-inbox", () -> { ui.drawerOpen = false; ui.inboxOpen = true; ui.redraw(); }));
+        out.add(new Page("city-alert", () -> { ui.frame.showGround(); ui.alertsScreen.openFirst(); }));
+        out.add(new Page("city-alerts", () -> { ui.frame.showGround(); ui.alertsScreen.openList(); }));
+        out.add(new Page("city-inbox", () -> { ui.frame.showGround(); ui.inboxOpen = true; ui.redraw(); }));
         out.add(new Page("map", () -> { ui.inboxOpen = false; ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); }));
 
         for (String c : KeptBench.buildPages()) {
