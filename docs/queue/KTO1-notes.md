@@ -1,7 +1,9 @@
 # KTO1: a harness out of memory ends at once
 
-The requirement is KTO1's row in `QUEUE.md`. Built on 6a6fedd37 (0.9.229); origin/main 126953b8a (0.9.230, UX6) merged.
-Not versioned: the harness runner, its harness, and the nightly's timing.
+The requirement is KTO1's row in `QUEUE.md`. Built on 6a6fedd37 (0.9.229); origin/main 8f78eaac8 (0.9.233, UX3) merged.
+The harness runner, its harness, and the nightly's timing. Versioned because two reviewed batches ship with it, by the
+orchestrator's mail of 2026-11-30, in one dry run and one gate: CRL1 (4b8942f62) and SW1 (e7fb226a0). Their own
+accounts are `CRL1-notes.md` and `SW1-notes.md`; the counts and checks below are KTO1's alone.
 
 ## 1. What was found
 
