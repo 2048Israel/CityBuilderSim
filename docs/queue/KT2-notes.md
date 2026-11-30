@@ -79,16 +79,18 @@ and the catalogue 14 forms for 3.
   caught mid-count, 99 to 37,000 pixels by the page, and its Monocle framebuffer
   overflows), on the box and the PC; the Investors pages, the only ones whose
   code changed by more than a word, read equal whole in all the pairs.
-- **The trace** (LongPlaytest, 2,400 months, on one machine at a time). On the box
-  main (ca3527fc8) against the merge: the eight traces equal, byte for byte, over the
-  2,167 months the merge's run had made when the night took the box (its run in whole:
-  PENDING). On the laptop main (ddbe3a946) against the merge: equal over the 2,317
-  to 2,383 lines each file had when main's run was ended before the laptop's restart. The laptop's traces part from the box's at month
-  1,580, main's as the merge's do, so that is the two machines' (JDK 21.0.4 and
-  21.0.13) and not a change; the box's are the ones the ensemble's baseline has.
-  The code that moved is asked for by no month: `grep` finds `sectorInvestors()`,
-  `sectorBuildings()` and `investors()` in `ui/` and the harnesses only.
-
+- **The trace** (LongPlaytest, 2,400 months, one machine at a time): **the eight md5s
+  equal**, on the box, main (ca3527fc8) against the merge (5dd19ba28):
+  t-bank 9f6ad9dd, t-bonds 0fb9572b, t-borrow 54156a66, t-build d3876777,
+  t-house 971d530c, t-labour 854e3438, t-month 1ae29e56, t-pop 41ebc7e9. On the
+  laptop main (ddbe3a946) against the merge: equal over the 2,317 to 2,383 lines each
+  file had when main's run was ended before the laptop's restart. The laptop's traces
+  part from the box's at month 1,580, main's as the merge's do, so that is the two
+  machines' (JDK 21.0.4 and 21.0.13); the box's are the ones the ensemble's baseline
+  has. LongPlaytest's one red there is main's, on the list (CL7, m2400). The code that
+  moved is asked for by no month: `grep` finds `sectorInvestors()`, `sectorBuildings()`
+  and `investors()` in `ui/` and the harnesses only. After 5dd19ba28 only harnesses,
+  docs and records changed.
 - **KeptCheck** on the merge (laptop): green but two reds that are not this batch's: "a policyRow was found on the
   page of this city" (main's, HT1-H, on the list), and "soft-only renderer images have
   zero GC retention age", a JVM flag AllChecks gives it and my direct run did not.
