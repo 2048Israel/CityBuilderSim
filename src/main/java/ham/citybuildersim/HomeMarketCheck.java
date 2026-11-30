@@ -662,24 +662,34 @@ public class HomeMarketCheck {
         System.exit(fails > 0 ? 1 : 0);
     }
 
-    /* ======= 39: what each loan pays (REV-HO1 1) ======= */
+    /* ======= 39: what each loan pays (REV-HO1 1, and its second look) ======= */
 
-    /** A town of one cell that owns one kind of home, its loans nothing but loans: no charges, the rate `now` (none: each keeps its own). */
-    static HouseholdBalance loansTown(java.util.function.ToDoubleFunction<Boolean> now, int month) {
+    /** A town of one cell that owns one kind of home, its loans nothing but loans: no charges, the day's rate `now` (none: each keeps its own). */
+    static HouseholdBalance loansTown(java.util.function.ToDoubleFunction<Boolean> now) {
         HouseholdBalance b = new HouseholdBalance();
         Household c = b.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
         c.households = 1000;
-        b.setHomeTerms(null, now, month);
+        b.setHomeTerms(null, now);
         return b;
     }
 
+    static final HomeKey LOANS = new HomeKey(1, "house", false);
+
     static Household loansCell(HouseholdBalance b) { return b.cell(FamilyStructure.COUPLE, PayTier.SKILLED); }
 
-    /** A loan as a closing makes it, some of its months paid: homes 1, the balance left, the level payment it was made with. */
-    static HomePosition loanOf(double balance, double rate, double monthsLeft) {
+    /** Lends as a month's closing does: homes of the town's kind, their loan on the month's contract of the kind, rate and life. */
+    static void lend(HouseholdBalance b, int month, boolean insured, double homes, double loan, double rate, int life) {
+        HomeContracts on = b.homeContracts();
         HomePosition p = new HomePosition();
-        p.homes = 1; p.basis = balance; p.balance = balance; p.rateWeight = rate * balance; p.payment = HomeLoan.payment(balance, rate, monthsLeft);
-        return p;
+        p.homes = homes; p.basis = loan;
+        p.lend(on.get(insured, on.open(month, insured, rate, life)), loan);
+        b.addHomes(loansCell(b).key(), new HomeKey(1, "house", insured), p, 0);
+    }
+
+    /** The contract of a kind made in a month, null when none of it is owing. */
+    static HomeContracts.Contract madeIn(HouseholdBalance b, boolean insured, int month) {
+        for (HomeContracts.Contract c : b.homeContracts().of(insured)) if (c.month == month) return c;
+        return null;
     }
 
     static double balanceOf(HouseholdBalance b) {
@@ -688,135 +698,223 @@ public class HomeMarketCheck {
         return t * 1000;
     }
 
-    static void whatEachLoanPays() {
-        section("39. what each loan pays: a joining loan changes no other's payment, terms are kept apart, and a renewal strikes again only what renews");
-        double worst = 0;
-        for (double r : new double[]{0, .01, .05, .12}) for (double n : new double[]{1, 7.5, 60, 299, 300})
-            worst = Math.max(worst, Math.abs(HomeLoan.months(250_000, r, HomeLoan.payment(250_000, r, n)) - n) / n);
-        check(String.format("months() undoes payment() at four rates and five lives (worst %.1e)", worst), worst < 1e-9);
-        check("...a payment that never repays is the whole amortization's, and nothing owed a month's", HomeLoan.months(1000, .12, 9) == AM && HomeLoan.months(1000, .12, 0) == AM && HomeLoan.months(0, .05, 10) == 1);
-        check("a loan's vintage is its five-year term: months 59 and 60 are two, 60 and 119 one", HomeLoan.vintage(59) == 0 && HomeLoan.vintage(60) == 1 && HomeLoan.vintage(119) == 1);
+    static double paymentOf(HouseholdBalance b) {
+        double t = 0;
+        for (HomePosition p : loansCell(b).homePositions().values()) t += p.payment;
+        return t * 1000;
+    }
 
+    /** A town's bill for the month, all of it paid but `hole` a household. */
+    static double loansMonth(HouseholdBalance b, double hole) { return b.settleOwners(loansCell(b), hole) * 1000; }
+
+    static boolean sameContracts(List<HomeContracts.Contract> a, List<HomeContracts.Contract> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) if (!sameContract(a.get(i), b.get(i)) || a.get(i).id != b.get(i).id) return false;
+        return true;
+    }
+
+    /** ...to the bit, wherever it stands among its kind's. */
+    static boolean sameContract(HomeContracts.Contract x, HomeContracts.Contract y) {
+        return x != null && y != null && x.month == y.month && x.amortization == y.amortization && x.left == y.left && x.term == y.term && x.insured == y.insured
+                && x.posted == y.posted && x.rate == y.rate && x.owes == y.owes && x.pays == y.pays;
+    }
+
+    static void whatEachLoanPays() {
+        section("39. what each loan pays: the loans of one month, kind, rate and life are one contract and no others are; each keeps its own schedule, renewal and last payment, whatever it is held with");
         // one loan alone, the rate of the day its own: the schedule it was made with, to the end
-        HomeKey first = new HomeKey(1, "house", false);
         double loan = 300_000, rate = .05, pay = HomeLoan.payment(loan, rate, AM), r = rate / 12;
-        HouseholdBalance one = loansTown(x -> rate, 0);
-        one.addHomes(loansCell(one).key(), first, loanOf(loan, rate, AM), 0);
-        double paid = 0, gap = 0;
+        HouseholdBalance one = loansTown(x -> rate);
+        lend(one, 0, false, 1, loan, rate, AM);
+        double paid = 0, gap = 0, beforeLast = 0, lastBill = 0, after = -1;
         for (int m = 1; m <= AM + 1; m++) {
-            paid += one.settleOwners(loansCell(one), 0) * 1000;
+            if (m == AM) beforeLast = balanceOf(one);
+            double bill = loansMonth(one, 0);
+            paid += bill;
+            if (m == AM) { lastBill = bill; after = balanceOf(one); }
             double closed = loan * Math.pow(1 + r, m) - pay * (Math.pow(1 + r, m) - 1) / r;
             if (m < AM) gap = Math.max(gap, Math.abs(balanceOf(one) - closed));
         }
         check(String.format("one loan at its own rate runs its schedule, renewals at that rate and all (worst gap $%.1e of $300,000)", gap), gap < 1e-4);
-        check("...is repaid in its " + AM + " payments and not a cent more (" + (paid - AM * pay) + ")", Math.abs(paid - AM * pay) < 1e-4 && balanceOf(one) == 0);
-        HomePosition left = loansCell(one).homePositions().get(first.of(HomeLoan.PAID));
-        check("...and its home is then one with nothing left to pay: no balance, no rate, no payment", loansCell(one).homePositions().size() == 1 && left != null && near(left.homes, .001)
-                && left.balance == 0 && left.rateWeight == 0 && left.payment == 0);
+        check("...is repaid in its " + AM + " payments and not a cent more (" + (paid - AM * pay) + ")", Math.abs(paid - AM * pay) < 1e-4);
+        check("...with its last, which is what it owed and the month's interest on it: before it something, after it nothing (" + beforeLast + ")", beforeLast > .9 * pay && near(lastBill, beforeLast * (1 + r)) && after == 0);
+        HomePosition left = loansCell(one).homePositions().get(new HomeKey(1, "house", false));
+        check("...and its home is then one with nothing to pay, on no contract", loansCell(one).homePositions().size() == 1 && left != null && near(left.homes, .001)
+                && left.balance == 0 && left.rateWeight == 0 && left.payment == 0 && left.contracts() == 0 && one.homeContracts().of(false).isEmpty());
 
-        // two loans of two terms: an old one with a year to run, and a new one
-        HomePosition oldLoan = loanOf(10_000, .05, 12), newLoan = loanOf(300_000, .05, AM);
-        double own = oldLoan.payment + newLoan.payment;
-        double averaged = HomeLoan.payment(310_000, .05, (10_000 * 12 + 300_000.0 * AM) / 310_000);
-        HouseholdBalance two = loansTown(null, 5 * 60), a = loansTown(null, 5 * 60), b = loansTown(null, 5 * 60);
-        two.addHomes(loansCell(two).key(), first, oldLoan, 0);
-        two.addHomes(loansCell(two).key(), first.of(5), newLoan, 0);
-        a.addHomes(loansCell(a).key(), first, oldLoan, 0);
-        b.addHomes(loansCell(b).key(), first.of(5), newLoan, 0);
-        double bill = two.settleOwners(loansCell(two), 0) * 1000, billA = a.settleOwners(loansCell(a), 0) * 1000, billB = b.settleOwners(loansCell(b), 0) * 1000;
-        close(String.format("a loan with a year to run and a new one: the month's payment is the two payments (the averages would strike %,.2f)", averaged), bill, own, 1e-9 * own);
-        check("...far from what a payment struck from their averages would be", averaged < .75 * own);
-        double worstBill = Math.abs(bill - billA - billB), worstBalance = 0;
-        for (int m = 2; m <= AM + 2; m++) {
-            two.setHomeTerms(null, null, 5 * 60 + m - 1);
-            a.setHomeTerms(null, null, 5 * 60 + m - 1);
-            b.setHomeTerms(null, null, 5 * 60 + m - 1);
-            worstBill = Math.max(worstBill, Math.abs(two.settleOwners(loansCell(two), 0) - a.settleOwners(loansCell(a), 0) - b.settleOwners(loansCell(b), 0)) * 1000);
-            worstBalance = Math.max(worstBalance, Math.abs(balanceOf(two) - balanceOf(a) - balanceOf(b)));
-            if (m == 14) check("...the old one is repaid after its year and stops paying (" + loansCell(two).homePositions().keySet() + ")",
-                    loansCell(two).homePositions().containsKey(first.of(HomeLoan.PAID)) && loansCell(two).homePositions().containsKey(first.of(5)));
+        // sixty loans, a month apart, of two kinds, at the rate of the day each was made, which moves from 2% to 9% and renews them: held by one cell, and each in a town alone
+        final int LOANS = 60;
+        java.util.function.IntToDoubleFunction day = m -> .055 + .035 * Math.sin(m / 17.0);
+        int[] at = {0};
+        java.util.function.ToDoubleFunction<Boolean> today = ins -> day.applyAsDouble(at[0]) - (ins ? .004 : 0);
+        HouseholdBalance pool = loansTown(today);
+        HouseholdBalance[] alone = new HouseholdBalance[LOANS];
+        double worstBill = 0, worstOwed = 0, worstRate = 0;
+        boolean contracts = true, counts = true, dates = true, joined = true;
+        double averaged = 0, struck = 0;
+        for (int m = 0; m < LOANS + AM + 1; m++) {
+            at[0] = m;
+            if (m < LOANS) {
+                boolean ins = m % 3 == 0;
+                double dollars = 100_000 + 3_000 * m, posted = today.applyAsDouble(ins), before = paymentOf(pool);
+                lend(pool, m, ins, 1, dollars, posted, AM);
+                joined &= Math.abs(paymentOf(pool) - before - HomeLoan.payment(dollars, posted, AM)) < 1e-9 * paymentOf(pool);
+                alone[m] = loansTown(today);
+                lend(alone[m], m, ins, 1, dollars, posted, AM);
+            }
+            double bill = loansMonth(pool, 0), bills = 0, owed = 0, weight = 0, weights = 0;
+            for (int i = 0; i <= Math.min(m, LOANS - 1); i++) {
+                bills += loansMonth(alone[i], 0);
+                owed += balanceOf(alone[i]);
+                for (HomePosition p : loansCell(alone[i]).homePositions().values()) weights += p.rateWeight * 1000;
+                dates &= balanceOf(alone[i]) > 0 == m - i + 1 < AM;                            // the first payment in the month it was made
+                HomeContracts.Contract mine = madeIn(pool, i % 3 == 0, i), its = madeIn(alone[i], i % 3 == 0, i);
+                contracts &= m - i + 1 < AM ? sameContract(mine, its) : mine == null && its == null;
+            }
+            for (HomePosition p : loansCell(pool).homePositions().values()) weight += p.rateWeight * 1000;
+            worstBill = Math.max(worstBill, Math.abs(bill - bills) / Math.max(1, bills));
+            worstOwed = Math.max(worstOwed, Math.abs(balanceOf(pool) - owed) / Math.max(1, owed));
+            worstRate = Math.max(worstRate, Math.abs(weight - weights) / Math.max(1, weights));
+            int live = 0;
+            for (int i = 0; i <= Math.min(m, LOANS - 1); i++) if (m - i + 1 < AM) live++;
+            counts &= pool.homeContracts().of(false).size() + pool.homeContracts().of(true).size() == live;
+            if (m == LOANS - 1) {
+                struck = paymentOf(pool);
+                double balance = balanceOf(pool), months = 0;
+                for (int i = 0; i < LOANS; i++) months += balanceOf(alone[i]) * (AM - (m - i + 1));
+                averaged = HomeLoan.payment(balance, weight / balance, months / balance);
+            }
         }
-        check(String.format("...and for as long as either runs, the two together are billed and owe what each would alone (worst $%.1e a month, $%.1e owed)", worstBill, worstBalance),
-                worstBill < 1e-6 && worstBalance < 1e-4 && balanceOf(two) == 0);
+        check("a loan joining the others adds its own level payment, to the cent", joined);
+        check(String.format("sixty loans of as many months and rates, held together and renewed at the day's rate: in every month of their lives the bill is the sixty bills (worst %.1e)", worstBill), worstBill < 1e-12);
+        check(String.format("...the debt is the sixty debts, exactly (worst %.1e), and its rate theirs (%.1e)", worstOwed, worstRate), worstOwed < 1e-12 && worstRate < 1e-12);
+        check("...each contract stands to the bit where it does alone: its rate, its payment, what it owes, the payments and the term left", contracts);
+        check("...each is repaid by the payment of its last month, not a month before or after", dates);
+        check("...and sixty are kept, none merged with another, each freed when it is repaid", counts && pool.homeContracts().of(true).isEmpty() && balanceOf(pool) == 0);
+        check(String.format("fixture: a payment struck from their averages would be another's (%,.2f against %,.2f)", averaged, struck), Math.abs(averaged - struck) > 1e-4 * struck);
 
-        // two loans of one term, six points of rate and three years of age apart: the payments are the two payments for as long as both run (what is left of each is the pool's average's)
-        HomePosition cheap = loanOf(250_000, .03, 264), dear = loanOf(220_000, .09, AM);
-        HouseholdBalance same = loansTown(null, 59), c = loansTown(null, 59), d = loansTown(null, 59);
-        same.addHomes(loansCell(same).key(), first, cheap, 0);
-        same.addHomes(loansCell(same).key(), first, dear, 0);
-        c.addHomes(loansCell(c).key(), first, cheap, 0);
-        d.addHomes(loansCell(d).key(), first, dear, 0);
-        check("two loans made in one term are one position", loansCell(same).homePositions().size() == 1);
-        double cheapPay = cheap.payment + dear.payment, off = 0, drift = 0;
-        for (int m = 1; m <= 60; m++) {
-            double s = same.settleOwners(loansCell(same), 0) * 1000, x = c.settleOwners(loansCell(c), 0) * 1000 + d.settleOwners(loansCell(d), 0) * 1000;
-            if (m == 1) close("...billed the two payments in the month they join", s, cheapPay, 1e-9 * cheapPay);
-            off = Math.max(off, Math.abs(s - x));
-            drift = Math.max(drift, Math.abs(balanceOf(same) - balanceOf(c) - balanceOf(d)) / (balanceOf(c) + balanceOf(d)));
-        }
-        check(String.format("...and in every month of the next term, to the cent (worst $%.1e)", off), off < 1e-6);
-        check(String.format("...their balance within one per cent of the two apart after the whole term, at 3%% and 9%% (%.3f%%)", 100 * drift), drift < .01);
+        // what is one contract: the loans of one month, kind, rate and life, before its first payment
+        HomeContracts on = new HomeContracts();
+        int a = on.open(10, false, .05, AM);
+        check("loans of one month, kind, rate and life are one contract", on.open(10, false, .05, AM) == a && on.of(false).size() == 1);
+        check("...another month, rate, life or kind is another", on.open(10, false, .0501, AM) != a && on.open(10, false, .05, AM / 2) != a && on.open(11, false, .05, AM) != a
+                && on.open(11, true, .05, AM) == on.of(true).get(0).id && on.of(false).size() == 4 && on.of(true).size() == 1);
+        HomeContracts begun = new HomeContracts();
+        int first = begun.open(10, false, .05, AM);
+        begun.advance(null);
+        check("...and one that has had a payment takes no new loan", begun.open(10, false, .05, AM) != first && begun.of(false).size() == 2);
+        // two loans of lives of one year and the whole amortization, the old one's end: nothing of the new one's moves
+        HouseholdBalance two = loansTown(null), b = loansTown(null);
+        lend(two, 0, false, 1, 10_000, .05, 12);
+        lend(two, 0, false, 1, 300_000, .05, AM);
+        lend(b, 0, false, 1, 300_000, .05, AM);
+        double own = HomeLoan.payment(10_000, .05, 12) + pay, bill = loansMonth(two, 0);
+        loansMonth(b, 0);
+        close(String.format("a loan with a year to run and a new one: the month's payment is the two payments (the averages would strike %,.2f)",
+                HomeLoan.payment(310_000, .05, (10_000 * 12 + 300_000.0 * AM) / 310_000)), bill, own, 1e-12 * own);
+        for (int m = 2; m <= 11; m++) { loansMonth(two, 0); loansMonth(b, 0); }
+        boolean eleven = two.homeContracts().of(false).size() == 2 && balanceOf(two) > balanceOf(b) + 800;
+        loansMonth(two, 0);
+        loansMonth(b, 0);
+        check("...the old one is repaid with its twelfth and stops paying, and what is left is the new one alone, to the cent", eleven && two.homeContracts().of(false).size() == 1
+                && Math.abs(balanceOf(two) - balanceOf(b)) < 1e-6 && Math.abs(paymentOf(two) - pay) < 1e-9 * pay);
 
-        // a renewal: a sixtieth, at the day's rate, over the months the loan has left
-        double now = .08;
-        HouseholdBalance moved = loansTown(x -> now, 10);
-        moved.addHomes(loansCell(moved).key(), first, loanOf(loan, rate, AM), 0);
-        moved.settleOwners(loansCell(moved), 0);
-        double after = loan - (pay - loan * r), renew = 1.0 / HomeLoan.TERM_MONTHS;
-        HomePosition p = loansCell(moved).homePositions().get(first);
-        close("a renewal at a dearer rate: a sixtieth of the payment struck again over the " + (AM - 1) + " months left", p.payment * 1000,
-                (1 - renew) * pay + renew * HomeLoan.payment(after, now, AM - 1), 1e-6);
-        close("...and a sixtieth of the balance at the day's rate", p.rateWeight * 1000, after * ((1 - renew) * rate + renew * now), 1e-6);
-        // a whole life through rates that move: still repaid in its amortization, give or take
-        java.util.function.IntToDoubleFunction path = m -> .05 + .03 * Math.sin(m / 17.0);
-        HouseholdBalance life = loansTown(null, 0);
-        life.addHomes(loansCell(life).key(), first, loanOf(loan, rate, AM), 0);
-        int month = 0;
-        while (balanceOf(life) > 0 && month < 2 * AM) {
-            int at = month;
-            life.setHomeTerms(null, x -> path.applyAsDouble(at), 0);
-            life.settleOwners(loansCell(life), 0);
-            month++;
-        }
-        check("a loan whose rate moves between 2% and 8% as it renews is repaid within its " + AM + " months, and no more than a year and a half before them (" + month + ")", month <= AM && AM - month <= 18);
+        // a renewal: at the end of its own five years, at the day's rate, over the months it has left
+        double dear = .08;
+        HouseholdBalance moved = loansTown(x -> dear);
+        lend(moved, 0, false, 1, loan, rate, AM);
+        boolean fixed = true;
+        for (int m = 1; m < HomeLoan.TERM_MONTHS; m++) fixed &= Math.abs(loansMonth(moved, 0) - pay) < 1e-9 * pay && Math.abs(paymentOf(moved) - pay) < 1e-9 * pay;
+        lend(moved, 59, false, 1, 100_000, .03, AM);                                           // ...and one made in its last month
+        close("a loan's payment is its own for every month of its term, whatever the day's rate", loansMonth(moved, 0), pay + HomeLoan.payment(100_000, .03, AM), 1e-9);
+        double owes = loan * Math.pow(1 + r, 60) - pay * (Math.pow(1 + r, 60) - 1) / r, again = HomeLoan.payment(owes, dear, AM - 60);
+        check("fixture: the day's rate is not its own, and its payments were", fixed && again > 1.2 * pay);
+        close("...after its sixtieth it pays the day's rate over the " + (AM - 60) + " months left, and the loan made last month pays what it did", paymentOf(moved),
+                again + HomeLoan.payment(100_000, .03, AM), 1e-9);
+        close("...billed so from the next month", loansMonth(moved, 0), again + HomeLoan.payment(100_000, .03, AM), 1e-9);
+        HomeContracts.Contract old = madeIn(moved, false, 0), young = madeIn(moved, false, 59);
+        check("...one at the day's rate with 59 payments of its term to run, the other at its own with 58", old.rate == dear && old.posted == rate && old.term == 59 && young.rate == .03 && young.term == 58);
 
-        // what a household could not pay stays in the balance, the contract stands
-        HouseholdBalance broke = loansTown(x -> rate, 10);
-        broke.addHomes(loansCell(broke).key(), first, loanOf(loan, rate, AM), 0);
-        broke.settleOwners(loansCell(broke), pay / 2);      // a household's hole, shared by its owners: half the owners' bill
-        p = loansCell(broke).homePositions().get(first);
-        close("a half-funded month: half the scheduled principal stays in the balance", p.balance * 1000, loan - (pay - loan * r) / 2, 1e-6);
-        close("...half the interest is owed, and the payment is what it was", p.owedLoan * 1000 + p.payment * 1000, loan * r / 2 + pay, 1e-6);
+        // what a household could not pay is owed beside the contract, which stands
+        HouseholdBalance broke = loansTown(x -> rate);
+        lend(broke, 0, false, 1, loan, rate, AM);
+        loansMonth(broke, pay / 2);                                                            // a household's hole, shared by its owners: half the owners' bill
+        HomePosition p = loansCell(broke).homePositions().get(new HomeKey(1, "house", false));
+        double principal = pay - loan * r;
+        close("a half-funded month: half the scheduled principal is still owed", p.balance * 1000, loan - principal / 2, 1e-9);
+        close("...overdue, at the rate it was due at", p.latePrincipal * 1000 + p.lateRate * 1000 / rate, principal, 1e-9);
+        close("...half the interest is owed, and the payment is what it was", p.owedLoan * 1000 + p.payment * 1000, loan * r / 2 + pay, 1e-9);
+        close("...the contract's next bill is its own, with the interest on what is overdue and the cure of both", loansMonth(broke, 0), pay + principal / 2 * r + HomeMarket.CURE * (principal / 2 + loan * r / 2), 1e-9);
+        for (int m = 3; m < AM; m++) loansMonth(broke, 0);
+        boolean stillOwing = broke.homeContracts().of(false).size() == 1;
+        loansMonth(broke, 0);
+        check("...and it is repaid in its last month, as if nothing had been missed", stillOwing && broke.homeContracts().of(false).isEmpty() && p.payment == 0);
 
-        // the records are bounded: a purchase a month for a century, and the save
-        HouseholdBalance century = loansTown(x -> rate, 0);
-        int most = 0;
+        // the records are bounded: a purchase a month for a century, some months unpaid, and the save
+        HouseholdBalance century = loansTown(x -> day.applyAsDouble(at[0]));
+        int most = 0, widest = 0;
         for (int m = 0; m < 1200; m++) {
-            century.setHomeTerms(null, x -> rate, m);
-            HomePosition buy = loanOf(1000, rate, AM);
-            buy.homes = .5;
-            century.addHomes(loansCell(century).key(), first.of(HomeLoan.vintage(m)), buy, 0);
-            if (m % 7 == 3) century.settleOwners(loansCell(century), 4);      // and arrears, so that loans outlive their amortization
-            else century.settleOwners(loansCell(century), 0);
-            most = Math.max(most, loansCell(century).homePositions().size());
+            at[0] = m;
+            lend(century, m, m % 2 == 0, .4, 1000, day.applyAsDouble(m), AM);
+            if (m % 7 == 3) loansMonth(century, 4); else loansMonth(century, 0);
+            most = Math.max(most, Math.max(century.homeContracts().of(false).size(), century.homeContracts().of(true).size()));
+            for (HomePosition q : loansCell(century).homePositions().values()) widest = Math.max(widest, q.contracts());
         }
-        check("a purchase a month for a century, some months unpaid, is at most eight vintages and the homes paid off (" + most + ")", most <= HomeLoan.VINTAGES + 1 && most >= 5);
-        HouseholdBalance late = loansTown(null, 12 * 60);
-        HomePosition long0 = loanOf(50_000, rate, 60), five = loanOf(90_000, rate, 120);
-        late.addHomes(loansCell(late).key(), first, long0, 0);
-        late.addHomes(loansCell(late).key(), first.of(5), five, 0);
-        late.settleOwners(loansCell(late), 0);
-        HomePosition kept = loansCell(late).homePositions().get(first.of(5));
-        check("a loan twelve terms old that still owes is the oldest kept vintage's, its payment added to that one's", loansCell(late).homePositions().size() == 1 && kept != null
-                && near(kept.payment * 1000, long0.payment + five.payment) && near(kept.homes, .002));
-        List<HomeRow> rows = century.homePositionsForSave();
-        HouseholdBalance back = new HouseholdBalance();
+        check("a purchase a month for a century is at most the contracts of one amortization a kind (" + most + "), in two positions", most <= AM && widest <= AM && loansCell(century).homePositions().size() == 2
+                && century.homeContracts().of(false).size() > 100);
+        double sum = 0, pays = 0;
+        for (java.util.Map.Entry<HomeKey, HomePosition> e : loansCell(century).homePositions().entrySet()) {
+            for (HomeContracts.Contract c : century.homeContracts().of(e.getKey().insured())) { sum += e.getValue().lentOn(c.id) * c.owes; pays += e.getValue().lentOn(c.id) * c.pays; }
+            sum += e.getValue().latePrincipal;
+        }
+        check("...and the cell owes and pays the sum of them", near(sum * 1000, balanceOf(century)) && near(pays * 1000, paymentOf(century)));
         com.google.gson.Gson gson = new com.google.gson.Gson();
-        back.restoreHomePositions(gson.fromJson(gson.toJson(rows), new com.google.gson.reflect.TypeToken<List<HomeRow>>() { }.getType()));
-        check("...and is saved and read back vintage by vintage, to the last bit", rows.size() >= 5 && sameRows(rows, back.homePositionsForSave()));
+        List<HomeRow> rows = century.homePositionsForSave();
+        List<HomeContracts.Contract> saved = century.homeContracts().forSave();
+        HouseholdBalance back = loansTown(x -> day.applyAsDouble(at[0]));
+        back.restoreHomePositions(gson.fromJson(gson.toJson(rows), new com.google.gson.reflect.TypeToken<List<HomeRow>>() { }.getType()),
+                gson.fromJson(gson.toJson(saved), new com.google.gson.reflect.TypeToken<List<HomeContracts.Contract>>() { }.getType()));
+        check("the loans and their contracts are saved and read back, to the last bit", rows.size() == 2 && sameRows(rows, back.homePositionsForSave()) && sameContracts(saved, back.homeContracts().forSave()));
+        boolean onward = true;
+        for (int m = 1200; m < 1200 + 100; m++) {
+            at[0] = m;
+            for (HouseholdBalance x : List.of(century, back)) lend(x, m, m % 2 == 0, .4, 1000, day.applyAsDouble(m), AM);
+            onward &= loansMonth(century, 0) == loansMonth(back, 0) && balanceOf(century) == balanceOf(back);
+        }
+        check("...and what was read back is billed and repaid as what was saved, for a hundred months, to the bit", onward && sameContracts(century.homeContracts().forSave(), back.homeContracts().forSave()));
+        // ...refused whole, and nothing changed, when it is not a list of contracts or a loan is on none of them
+        List<HomeRow> mark = back.homePositionsForSave();
+        List<HomeContracts.Contract> good = back.homeContracts().forSave();
+        java.util.function.Function<java.util.function.Consumer<List<HomeContracts.Contract>>, Boolean> refuses = change -> {
+            List<HomeContracts.Contract> bad = new ArrayList<>(back.homeContracts().forSave());
+            change.accept(bad);
+            return refusedIAE(() -> back.restoreHomePositions(mark, bad));
+        };
+        check("a restore refuses a contract out of its order", refuses.apply(l -> l.remove(3)));
+        check("...one that owes less than nothing or no number", refuses.apply(l -> l.get(3).owes = -1) && refuses.apply(l -> l.get(3).rate = Double.NaN) && refuses.apply(l -> l.get(3).pays = Double.POSITIVE_INFINITY));
+        check("...one with more payments left than its life, or with none of it", refuses.apply(l -> l.get(3).left = AM + 1) && refuses.apply(l -> l.get(3).amortization = 0));
+        check("...a loan on a contract it has not", refuses.apply(l -> l.remove(l.size() - 1)));
+        check("...and nothing changed", sameRows(mark, back.homePositionsForSave()) && sameContracts(good, back.homeContracts().forSave()));
+        check("no loan is made at a rate that is no number or less than nothing, nor over no months", refusedIAE(() -> new HomeContracts().open(0, true, Double.NaN, AM)) && refusedIAE(() -> new HomeContracts().open(0, true, -.01, AM))
+                && refusedIAE(() -> new HomeContracts().open(0, true, .05, 0)));
+        HomePosition unbacked = new HomePosition();
+        unbacked.homes = 1; unbacked.balance = 1000;
+        check("a home is not bought on a debt with no contract", refusedIAE(() -> back.addHomes(loansCell(back).key(), new HomeKey(1, "house", false), unbacked, 0)));
+        // a currency reform scales the dollars lent, and no contract
+        double owedBefore = balanceOf(back), payBefore = paymentOf(back);
+        List<HomeContracts.Contract> unscaled = back.homeContracts().forSave();
+        back.redenominate(.01);
+        check("a currency reform scales what is owed and paid, and the contracts of a dollar are what they were", near(balanceOf(back), .01 * owedBefore) && near(paymentOf(back), .01 * payBefore)
+                && sameContracts(unscaled, back.homeContracts().forSave()));
+        close("...and bills the month after in the new money what it would have in the old", loansMonth(back, 0), .01 * loansMonth(century, 0), 1e-9);
+        // and a contract nobody owes on any more is freed, not run to its end
+        back.loseHomes(1, 1);
+        loansMonth(back, 0);
+        check("a kind nobody owes on keeps no contract", back.homeContracts().of(false).isEmpty() && back.homeContracts().of(true).isEmpty() && loansCell(back).homePositions().isEmpty());
+        back.homeContracts().open(5000, false, .05, AM);
+        check("...and its ids begin again", back.homeContracts().first(false) == 0 && back.homeContracts().next(false) == 1);
     }
 
-    /* ======= 40: a home destroyed (REV-HO1 8) ======= */
+    /* ======= 40: a home destroyed (REV-HO1 8, and its second look, 3) ======= */
 
     static double titlesOf(Game g, BuildingsTemplate t, HousingInventory.Owner o) {
         double n = 0;
@@ -838,7 +936,7 @@ public class HomeMarketCheck {
     }
 
     static void homesBurn() {
-        section("40. a home destroyed: every holder's titles go with the structures, the lot and the owner's savings pay the loan, the bank bears the rest, and no dollar is lost with the house");
+        section("40. a home destroyed: every holder's titles go with the structures, the lot and the owner's savings pay the loan, what is left of it is owed still, and no dollar is lost with the house");
         Game g = homeCity("ho1-fire", 40);
         lean(g);
         HousingInventory inv = invOf(g);
@@ -859,13 +957,14 @@ public class HomeMarketCheck {
         hm.strikeCharges(g);
         HomeKey kind = new HomeKey(key.recipe(), key.dwelling(), false);
         // 4 homes with nothing owed on them; 10 at 80% with arrears and little saved; 6 insured at 90% with nothing saved; 4 at 50% whose owners have the money; an estate's 2 and a leaver's 1
-        rich.homes.put(kind.of(HomeLoan.PAID), totalPosition(4, price, 0, 0, 0, 0, 0, 0).scaled(1.0 / 1000));
-        HomePosition poors = totalPosition(10, price, .8 * price, rate, .03 * price, .01 * price, .02 * price, .015 * price);
+        rich.homes.put(kind, totalPosition(4, price, 0, 0, 0, 0, 0, 0).scaled(1.0 / 1000));
+        HomePosition poors = heldPosition(g, false, 10, price, .8 * price, rate, .03 * price, .01 * price, .02 * price, .015 * price);
         poors.behind = 4;
         poor.homes.put(kind, poors.scaled(1.0 / 1000));
-        covered.homes.put(new HomeKey(key.recipe(), key.dwelling(), true), totalPosition(6, price, .9 * price, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
-        able.homes.put(kind, totalPosition(4, price, .5 * price, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
-        hm.takeIn(g, List.of(new HomeFlow(rich.key(), kind.of(HomeLoan.PAID), totalPosition(2, price, 0, 0, 0, 0, .001 * price, 0))), HomeMarket.Kind.ESTATE);
+        HomeKey insuredKind = new HomeKey(key.recipe(), key.dwelling(), true);
+        covered.homes.put(insuredKind, heldPosition(g, true, 6, price, .9 * price, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
+        able.homes.put(kind, heldPosition(g, false, 4, price, .5 * price, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
+        hm.takeIn(g, List.of(new HomeFlow(rich.key(), kind, totalPosition(2, price, 0, 0, 0, 0, .001 * price, 0))), HomeMarket.Kind.ESTATE);
         hm.takeIn(g, List.of(new HomeFlow(null, new HomeKey(key.recipe(), key.dwelling(), true), totalPosition(1, price, .9 * price, rate, 0, 0, 0, 0))), HomeMarket.Kind.OUTBOUND);
         check("fixture: the households own 24 homes, an estate 2, a leaver 1, and the positions are the titles", inv.owned(key, HH_OWNER) == 24 && inv.owned(key, HousingInventory.Owner.ESTATE) == 2
                 && inv.owned(key, HousingInventory.Owner.OUTBOUND) == 1 && near(positionHomes(g, key), 24));
@@ -879,6 +978,8 @@ public class HomeMarketCheck {
         double reTitles = inv.owned(key, RE_OWNER), freeGround = g.getLandManager().getAvailableSqFt();
         double[] save0 = {rich.savings() * 1000, poor.savings() * 1000, covered.savings() * 1000, able.savings() * 1000}, shut0 = {rich.shutOut(), poor.shutOut(), covered.shutOut(), able.shutOut()};
         HomePosition poor0 = poor.homePositions().get(kind).copy();
+        int contract = poor0.contracts() == 1 ? hb.homeContracts().of(false).get(hb.homeContracts().of(false).size() - 1).id : -1;
+        check("fixture: their loans are on one contract of the month", contract >= 0 && poor0.lentOn(contract) > 0);
         check("no order of the player's or the landlords' reaches a home a family owns, before and after", bm.removable(t) < standing && g.demolishable(t) == bm.removable(t));
         long gone = g.homesDestroyed(t, n);
         Cash after = cashOf(g);
@@ -892,17 +993,29 @@ public class HomeMarketCheck {
         double lots = lostPoor * plot, theirs = lostPoor * .05 * price;
         check("fixture: the lots and the savings of those who lost their homes reach part of what is owed (" + lots + " and " + theirs + " of " + claims + ")", lots + theirs < claims);
         close("an owner who owes more than the lot pays all it has saved, and nobody else's", save0[1] - poor.savings() * 1000, theirs, 1e-9 * price);
-        close("...is shut out of credit as a defaulter is", poor.shutOut() - shut0[1], lostPoor / 1000, 1e-12);
         double ablePays = 4 * x * (.5 * price - plot);
         close("an owner with the money pays the loan out of the lot and its savings", save0[3] - able.savings() * 1000, ablePays, 1e-9 * price);
-        check("...and keeps its credit, as the one who owed nothing does", able.shutOut() == shut0[3] && rich.shutOut() == shut0[0]);
-        check("an owner with nothing saved pays nothing more, and is shut out", covered.savings() == 0 && near(covered.shutOut() - shut0[2], 6 * x / 1000));
-        // the bank: what the lot and the owner reached is repaid, the rest written off, nothing claimed of a default insurer
-        double principalPoor = Math.min(lostPoor * .8 * price, lots + theirs - x * (poors.owedTax + poors.owedLoan));
+        check("...and owes no more, as the one who owed nothing does not", !able.homePositions().containsKey(kind.destroyed()) && !rich.homePositions().containsKey(kind.destroyed()));
+        check("an owner with nothing saved pays nothing", covered.savings() == 0);
+        check("a fire shuts nobody out of credit", able.shutOut() == shut0[3] && rich.shutOut() == shut0[0] && poor.shutOut() == shut0[1] && covered.shutOut() == shut0[2]);
+        double principalPoor = Math.min(lostPoor * .8 * price, lots + theirs - x * (poors.owedTax + poors.owedLoan)), owesPoor = lostPoor * .8 * price - principalPoor, owesCovered = 6 * x * (.9 * price - plot);
+        HomePosition still = poor.homePositions().get(kind.destroyed()), stillCovered = covered.homePositions().get(insuredKind.destroyed());
+        check("what they did not reach is owed still, by the households whose homes they were, on no home", still != null && stillCovered != null && still.homes == 0 && still.basis == 0
+                && near(still.lost * 1000, lostPoor) && near(stillCovered.lost * 1000, 6 * x) && poor.owingOnLost() == still.lost);
+        if (still == null || stillCovered == null) return;
+        close("...the principal the money did not reach", still.balance * 1000, owesPoor, 1e-9);
+        close("...the insured owner's too: the insurance is against its default, and it owes as it did", stillCovered.balance * 1000, owesCovered, 1e-9);
+        close("...and the fees and the costs after it, the tax and the interest paid first", still.owedFee * 1000 + still.owedCost * 1000 + still.owedTax + still.owedLoan, x * (poors.owedFee + poors.owedCost), 1e-9);
+        close("...the same loan, on the same contract: the dollars of it that are left", still.lentOn(contract) * 1000, x * poors.lentOn(contract) * owesPoor / (lostPoor * .8 * price), 1e-9);
+        close("...at its rate", still.rateWeight, rate * still.balance, 1e-9);
+        close("...paid as before over the months it has left", still.payment * 1000, HomeLoan.payment(owesPoor, rate, AM), 1e-9);
+        close("...as many of them behind as were", still.behind * 1000, 4 * x, 1e-9);
+        // the bank: what the lot and the owner reached is repaid, the rest owed, and nothing claimed of a default insurer
         double paid = principalPoor + 4 * x * .5 * price + 6 * x * plot + x * plot;
-        double short1 = lostPoor * .8 * price - principalPoor + 6 * x * (.9 * price - plot) + x * (.9 * price - plot);
+        double short1 = x * (.9 * price - plot);
         close("the bank is repaid the principal the lots and the savings reached", g.getBank().getHomeRepaid() - repaid, paid, 1e-9 * paid);
-        close("...and writes off the rest, the insured loans' too", g.getBank().getHomeWrittenOff() - written, short1, 1e-9 * short1);
+        close("...and writes off only a leaver's, who is gone: the owners who are here owe theirs", g.getBank().getHomeWrittenOff() - written, short1, 1e-9);
+        close("...the fire's flows say so", hm.flow(HomeMarket.OWED_ON_LOST), owesPoor + x * (poors.owedFee + poors.owedCost) + owesCovered, 1e-9);
         check("...the treasury, whose insurance is against a default and not a fire, pays no claim", hm.flow(HomeMarket.LOSS_INSURED) == 0);
         close("...so what is owed on homes fell by what was repaid and what was lost", owed - owedOnHomes(g), paid + short1, 1e-9 * owed);
         // the estate and the leaver
@@ -920,10 +1033,48 @@ public class HomeMarketCheck {
         check("...a home's loss counted once: " + hm.flow(HomeMarket.HOMES_DESTROYED) + " homes", near(hm.flow(HomeMarket.HOMES_DESTROYED), 27 * x) && fees >= 0);
         check("the homes that stand are no order's to take down", g.demolishable(t) == bm.removable(t) && bm.removable(t) < bm.getQuantity(t.getId()));
         check("none wanted, and a building with no homes, lose nothing", g.homesDestroyed(t, 0) == 0 && g.homesDestroyed(bm.getTemplates().stream().filter(b -> b != null && b.getHousingRecipe() == null).findFirst().orElse(null), 5) == 0);
+        double owedThen = owedOnHomes(g), repaidThen = g.getBank().getHomeRepaid(), writtenThen = g.getBank().getHomeWrittenOff();
         check("more than stand takes every one, and no title is left of it", g.homesDestroyed(t, 1_000_000) == standing - n && bm.getQuantity(t.getId()) == 0 && conveyed(inv, t) == 0 && positionHomes(g, key) == 0
-                && hm.cohorts().isEmpty() && owedOnHomes(g) == 0);
+                && hm.cohorts().isEmpty());
+        boolean onlyLost = true;
+        for (Household c : hb.cells()) for (Map.Entry<HomeKey, HomePosition> e : c.homePositions().entrySet()) if (e.getKey().recipe() == t.getId()) onlyLost &= e.getKey().lost() && e.getValue().homes == 0;
+        check("...but what is still owed on them: " + owedOnHomes(g), onlyLost && owedOnHomes(g) > owesPoor + owesCovered && poor.homePositions().size() == 1 && covered.homePositions().size() == 1);
+        close("...which, with what was repaid and written off of it, is what was owed", owedThen - owedOnHomes(g), g.getBank().getHomeRepaid() - repaidThen + g.getBank().getHomeWrittenOff() - writtenThen, 1e-9);
 
-        // a city that cannot pay: the ground is abandoned, and the loan is the owner's savings' and the bank's
+        // what is still owed: the households behind on it default as an owner's do, and then it is the lender's loss, that month
+        HomePosition debt = poor.homePositions().get(kind.destroyed()).copy();
+        double writtenDef = g.getBank().getHomeWrittenOff(), shutDef = poor.shutOut(), owedDef = owedOnHomes(g), lossOther = hm.flow(HomeMarket.LOSS_OTHER);
+        check("fixture: some of them are behind, and of the insured none", debt.behind > 0 && covered.homePositions().get(insuredKind.destroyed()).behind == 0);
+        Cash def0 = cashOf(g);
+        hm.intakeDefaults(g, hb);
+        double g1 = HomeMarket.DEFAULT_RATE * debt.behind, part = g1 / debt.lost;
+        close("the share of the debt of those who default (DEFAULT_RATE of the ones behind) is written off that month", g.getBank().getHomeWrittenOff() - writtenDef, part * debt.balance * 1000, 1e-9);
+        close("...with what they owed the city and the building", hm.flow(HomeMarket.LOSS_OTHER) - lossOther, HomeMarket.DEFAULT_RATE * (debt.owedFee + debt.owedCost + debt.owedTax + debt.owedLoan) * 1000, 1e-9);
+        close("...and they are shut out of credit, by the default and not the fire", poor.shutOut() - shutDef, g1, 1e-9);
+        HomePosition rest = poor.homePositions().get(kind.destroyed());
+        close("...the others owe the rest", rest.balance, (1 - part) * debt.balance, 1e-9);
+        check("...fewer of them, and as many fewer behind", near(rest.lost, debt.lost - g1) && near(rest.behind, debt.behind - g1));
+        check("...no home is sold for it, no claim is made of the insurer and no cash moves", hm.cohorts().isEmpty() && hm.flow(HomeMarket.LOSS_INSURED) == 0 && cashOf(g).total() == def0.total());
+        // ...an insured one's as the others': the insurer's cover ends with the home
+        covered.homes.get(insuredKind.destroyed()).behind = covered.homes.get(insuredKind.destroyed()).lost;
+        double claimsDef = g.getBank().getInsuranceClaims(), coveredOwes = covered.homePositions().get(insuredKind.destroyed()).balance * 1000, writtenCov = g.getBank().getHomeWrittenOff(), restOwes = rest.balance * 1000 * HomeMarket.DEFAULT_RATE * rest.behind / rest.lost;
+        hm.intakeDefaults(g, hb);
+        close("an insured owner's default on it is the bank's loss as another's is", g.getBank().getHomeWrittenOff() - writtenCov, HomeMarket.DEFAULT_RATE * coveredOwes + restOwes, 1e-9);
+        check("...no claim", g.getBank().getInsuranceClaims() == claimsDef);
+        // ...an estate pays what it had left to pay it with, a leaver nothing
+        HomePosition dead = poor.homePositions().get(kind.destroyed()).scaled(100);
+        double paidOn = .25 * (dead.owedTax + dead.owedLoan + dead.balance), repaidDead = g.getBank().getHomeRepaid(), writtenDead = g.getBank().getHomeWrittenOff(), bankCash = g.getBank().getCash();
+        hm.takeIn(g, List.of(new HomeFlow(poor.key(), kind.destroyed(), dead, paidOn)), HomeMarket.Kind.ESTATE);
+        close("an estate's cash repays what it owed on a lost home, as far as it goes", g.getBank().getCash() - bankCash + (dead.owedTax > 0 ? Math.min(paidOn, dead.owedTax) : 0), paidOn, 1e-9);
+        close("...the rest of the principal is the bank's loss", g.getBank().getHomeWrittenOff() - writtenDead + g.getBank().getHomeRepaid() - repaidDead, dead.balance, 1e-9);
+        close("...and the flow is the estates'", hm.flow(HomeMarket.ESTATES_PAID_ON_LOST), paidOn, 1e-12);
+        writtenDead = g.getBank().getHomeWrittenOff();
+        bankCash = g.getBank().getCash();
+        hm.takeIn(g, List.of(new HomeFlow(null, kind.destroyed(), dead)), HomeMarket.Kind.OUTBOUND);
+        check("a leaver's is a loss whole: no cash, no cohort", near(g.getBank().getHomeWrittenOff() - writtenDead, dead.balance) && g.getBank().getCash() == bankCash && hm.cohorts().isEmpty());
+        lostDebtAlone();
+
+        // a city that cannot pay: the ground is abandoned, and the owner owes the whole loan
         HousingInventory.Stock s2 = pickClass(g, false, 10, key.recipe());
         check("fixture: another freehold class stands", s2 != null);
         if (s2 == null) return;
@@ -932,14 +1083,17 @@ public class HomeMarketCheck {
         poor.homes.clear();
         poor.savings = 0;
         giveTitles(g, s2.key(), 4);
-        poor.homes.put(new HomeKey(s2.key().recipe(), s2.key().dwelling(), false), totalPosition(4, price2, .5 * price2, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
+        HomeKey kind2 = new HomeKey(s2.key().recipe(), s2.key().dwelling(), false);
+        poor.homes.put(kind2, heldPosition(g, false, 4, price2, .5 * price2, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
         g.setCashForTest(0);
-        double wrote = g.getBank().getHomeWrittenOff(), loans2 = owedOnHomes(g);
+        double wrote = g.getBank().getHomeWrittenOff(), loans2 = owedOnHomes(g), landPaid = hm.flow(HomeMarket.LAND_OF_DESTROYED);
         long half = bm.getQuantity(t2.getId()) / 2;
         double x2 = (double) half / bm.getQuantity(t2.getId());
         Cash b2 = cashOf(g);
         g.homesDestroyed(t2, half);
-        close("a city with no cash pays nothing for the ground, and the whole loan on the homes lost is written off", g.getBank().getHomeWrittenOff() - wrote, x2 * loans2, 1e-9 * loans2);
+        check("a city with no cash pays nothing for the ground, and nothing is written off", hm.flow(HomeMarket.LAND_OF_DESTROYED) == landPaid && g.getBank().getHomeWrittenOff() == wrote);
+        close("...the whole loan on the homes lost is owed still", poor.homePositions().get(kind2.destroyed()).balance * 1000, x2 * 4 * .5 * price2, 1e-9);
+        close("...and with the homes that stand, all that was", owedOnHomes(g), loans2, 1e-9);
         close("...no dollar made or lost", cashOf(g).total(), b2.total(), 1e-9 * Math.max(1, Math.abs(b2.total())));
 
         // a common project: the facility's owners, the account and the pool
@@ -950,7 +1104,7 @@ public class HomeMarketCheck {
         double cprice = classCapital(g, cs.key());
         giveTitles(g, cs.key(), 8);
         rich.homes.clear();
-        rich.homes.put(new HomeKey(cs.key().recipe(), cs.key().dwelling(), false).of(HomeLoan.PAID), totalPosition(8, cprice, 0, 0, 0, 0, 0, 0).scaled(1.0 / 1000));
+        rich.homes.put(new HomeKey(cs.key().recipe(), cs.key().dwelling(), false), totalPosition(8, cprice, 0, 0, 0, 0, 0, 0).scaled(1.0 / 1000));
         hm.refreshShare(g, ct.getId());
         hm.strikeCharges(g);
         hm.settleCommon(g, Map.of(ct.getId(), .01 * cprice));
@@ -959,11 +1113,13 @@ public class HomeMarketCheck {
         long all = bm.getQuantity(ct.getId()), third = all / 3;
         double cland = g.getLandManager().buybackPriceFor(third * ct.getLandSqFt(), ct.getSector(), Game.groundUse(ct)), lands = hm.flow(HomeMarket.LAND_OF_DESTROYED);
         g.homesDestroyed(ct, third);
+        check("...the account and the facility hold it written the moment the structures are gone, for the next bill and the save", near(hm.account(ct.getId()).share, share) && near(commonOf(g, ct.getId()), share));
         close("a common project's owners have their titles' share of its ground, the facility's in it", hm.flow(HomeMarket.LAND_OF_DESTROYED) - lands, cland * held, 1e-9 * cland);
         close("...hold the share of what stands they held", hm.heldElsewhere(g, ct), held, 1e-12);
         close("...and of the account, whose cash is theirs still", hm.commonShare(g, ct.getId()), share, 1e-12);
         check("...to the cent", hm.account(ct.getId()).cash == kept && near(titlesOf(g, ct, HH_OWNER), 8.0 * (all - third) / all));
         g.homesDestroyed(ct, all);
+        check("...and nothing, when none stands", hm.account(ct.getId()).share == 0 && commonOf(g, ct.getId()) == 0);
         hm.settleCommon(g, Map.of());
         check("a project all lost leaves no title, no share and no call", conveyed(inv, ct) == 0 && hm.commonShare(g, ct.getId()) == 0 && hm.account(ct.getId()).callDue == 0);
 
@@ -993,35 +1149,158 @@ public class HomeMarketCheck {
         }
         close("three in four of every class with four standing are gone (" + burnt + "), and the families' homes in them", positionHomes(v, null), expect, 1e-9);
         long orderedLeft = ordered == null ? 0 : vb.getQuantity(ordered.getId()) - vb.getControl().closingOf(ordered.getId());
-        for (int m = 1; m <= 3; m++) {
+        double owedLost = lostOwed(v), owers = lostOwers(v);
+        check("the owners the lot and the savings did not clear owe what is left (" + owers + " households, " + owedLost + ")", owedLost > 0 && owers > 0);
+        double lastOwed = owedLost, allOwed = owedOnHomes(v), rolled = 0;
+        boolean fell = true, booked = true;
+        for (int m = 1; m <= 24; m++) {
             ParkingCheck.play(v, 0);
+            double owedNow = lostOwed(v), owedAll = owedOnHomes(v);
+            Bank vb1 = v.getBank();
+            fell &= owedNow < lastOwed;
+            booked &= Math.abs(vb1.getHomeMortgageBook() - owedAll) <= 1e-6 * Math.max(1, owedAll);
+            rolled = Math.max(rolled, Math.abs(owedAll - (allOwed + vb1.getHomeLent() - vb1.getHomeRepaid() - vb1.getHomeWrittenOff() - vb1.getInsuranceClaims())) / Math.max(1, owedAll));
+            allOwed = owedAll;
+            lastOwed = owedNow;
+            if (m > 3) { String bad = unexplained(v); if (bad != null) check("the books of month " + m + " after the fire: " + bad, false); continue; }
             if (m == 1 && ordered != null) check("the order closes as it would have, and what the fire and the order left stands (" + orderedLeft + " " + ordered.getName() + ")", vb.getQuantity(ordered.getId()) == orderedLeft);
             audited(v, "the month " + m + " after the fire");
             check("...the titles are the positions", titlesOff(v) < 1e-9);
         }
         check("...and the city's families still own homes and pay for them", positionHomes(v, null) > 0 && v.getHouseholdBalance().homeBillsPaid() > 0);
+        check("what is owed on the lost homes falls in every month of two years, by what is paid and what defaults (" + owedLost + " to " + lastOwed + ")", fell && lastOwed > 0);
+        check(String.format("...the bank's book being what is owed on every home, lost or standing, and what it was the month before with what was lent, repaid and lost since (worst %.1e)", rolled), booked && rolled < 1e-9);
     }
+
+    /** What the households owe on homes they lost, and how many of them do. */
+    static double lostOwed(Game g) {
+        double t = 0;
+        for (Household c : g.getHouseholdBalance().cells()) for (Map.Entry<HomeKey, HomePosition> e : c.homePositions().entrySet()) if (e.getKey().lost()) t += e.getValue().balance * c.households();
+        return t;
+    }
+
+    static double lostOwers(Game g) {
+        double t = 0;
+        for (Household c : g.getHouseholdBalance().cells()) t += c.owingOnLost() * c.households();
+        return t;
+    }
+
+    /** The share of a recipe's facility its common account holds, as the pool has it written. */
+    static double commonOf(Game g, int recipe) {
+        for (Parking.PoolState p : g.getSectors().realEstate().parking().forSave().pools) if (p.recipe == recipe) return p.commonShare;
+        return -1;
+    }
+
+    /** What is left of a loan on a home that was lost, alone: its own contract's payments to its last month, its arrears after them. */
+    static void lostDebtAlone() {
+        double loan = 300_000, rate = .05;
+        HouseholdBalance b = loansTown(x -> rate), whole = loansTown(x -> rate);
+        lend(b, 0, false, 200, 200 * loan, rate, AM);
+        lend(whole, 0, false, 200, 200 * loan, rate, AM);
+        for (int m = 0; m < 24; m++) { loansMonth(b, 0); loansMonth(whole, 0); }
+        HomePosition lost = b.loseHomes(1, 1).get(0).total().scaled(.4);
+        lost.homes = lost.basis = 0;
+        lost.lost = 200;
+        HomeKey owed = LOANS.destroyed();
+        Household cell = loansCell(b);
+        check("a debt on a home that stands is not one on a lost home", refusedIAE(() -> b.oweOnLost(cell.key(), LOANS, lost)));
+        b.oweOnLost(cell.key(), owed, lost);
+        check("no home, no owner, and a fifth of the households owing on one", cell.owners() == 0 && near(cell.owingOnLost(), .2) && near(cell.lostHomePayment() * 1000, .4 * paymentOf(whole)));
+        double worst = 0;
+        for (int m = 24; m < AM; m++) {
+            double bill = loansMonth(b, 0), of = loansMonth(whole, 0);
+            worst = Math.max(worst, Math.max(Math.abs(bill - .4 * of) / of, Math.abs(balanceOf(b) - .4 * balanceOf(whole)) / Math.max(1, balanceOf(whole))));
+            if (m == AM - 2) check("...owed until its contract's last month", balanceOf(b) > 0 && cell.homePositions().containsKey(owed));
+        }
+        check(String.format("four tenths of a loan left is billed and owed as four tenths of the loan, in every month of its life (worst %.1e)", worst), worst < 1e-9);
+        check("...repaid with its last payment, and nothing is kept of it", cell.homePositions().isEmpty() && b.homeContracts().of(false).isEmpty());
+
+        // unfunded: the share of the households that owe bears its part of the cell's hole, and goes behind
+        HouseholdBalance u = loansTown(x -> rate);
+        lend(u, 0, false, 200, 200 * loan, rate, AM);
+        HomePosition all = u.loseHomes(1, 1).get(0).total();
+        all.homes = all.basis = 0;
+        all.lost = 200;
+        Household uc = loansCell(u);
+        u.oweOnLost(uc.key(), owed, all);
+        double bill = u.settleOwners(uc, .5 * HomeLoan.payment(loan, rate, AM));           // half a payment for each household: a fifth of them bear a tenth of one
+        HomePosition q = uc.homePositions().get(owed);
+        close("a hole is borne by the households that owe, in their share of it", uc.unfunded, .5 * HomeLoan.payment(loan, rate, AM) * .8, 1e-9);
+        close("...half of their bill unpaid is owed beside the contract", q.owedLoan + q.latePrincipal, bill / 2, 1e-9);
+        close("...and they go behind toward that share of them, over ARREARS_MONTHS", q.behind, .2 * .5 / HomeMarket.ARREARS_MONTHS, 1e-9);
+        // ...and what is behind once the loan is done is due whole
+        for (int m = 1; m < AM; m++) u.settleOwners(uc, .25 * HomeLoan.payment(loan, rate, AM));
+        double left = uc.homePositions().get(owed).owed();
+        check("fixture: the loan done, something is behind (" + left + ")", u.homeContracts().of(false).isEmpty() && left > 0);
+        double month = uc.homePositions().get(owed).rateWeight / 12;
+        close("the loan done, what is behind is billed whole, with the month's interest on it", u.settleOwners(uc, 0), left + month, 1e-9);
+        check("...and paid, it is gone", uc.homePositions().isEmpty());
+    }
+
 
     /* ======= 8 to 12: the homes households own, as positions that move with the people ======= */
 
     static final HomeKey HOUSE = new HomeKey(1, "house", true);
     static final HomeKey CONDO = new HomeKey(2, "condo", false);
-    static final HomeKey[] KINDS = {HOUSE, CONDO};
+    /** A house that was destroyed, what was owed on it still owed. */
+    static final HomeKey LOST = HOUSE.destroyed();
+    static final HomeKey[] KINDS = {HOUSE, CONDO, LOST};
+    /** The contracts these positions' loans are on, in every ledger that holds them: two of each kind, of two rates and two lives. */
+    static final HomeContracts FIX = contracted(new HomeContracts());
+
+    static HomeContracts contracted(HomeContracts c) {
+        for (boolean insured : new boolean[]{false, true}) { c.open(0, insured, .06, 360); c.open(1, insured, .04, 300); }
+        return c;
+    }
+
+    /** A ledger with those contracts. */
+    static HouseholdBalance homeLedger() {
+        HouseholdBalance b = new HouseholdBalance();
+        contracted(b.homeContracts());
+        return b;
+    }
+
+    /** ...and a town. */
+    static Town homeTown() {
+        Town t = new Town();
+        contracted(t.bal.homeContracts());
+        return t;
+    }
     static final String[] FIELD = {"homes", "basis", "balance", "rate weight", "payment", "behind",
-            "owed loan", "owed fee", "owed tax", "owed cost"};
+            "owed loan", "owed fee", "owed tax", "owed cost", "late principal", "late rate", "lost"};
     /** How close an average times a count, and back, must come: far inside any figure a position holds. */
     static final double TOL = 1e-9;
 
     /**
-     * A position per household: `homes` is the share owning, the arrears are a quarter of the homes, and every other
-     * field is its own multiple of k, so a field read as another's cannot come out right.
+     * A position per household: `homes` is the share owning, the arrears are a quarter of the homes, every other
+     * field is its own multiple of k, so a field read as another's cannot come out right, and it carries two loans.
      */
     static HomePosition holding(double homes, double k) {
         HomePosition p = new HomePosition();
         for (int f = 1; f < HomePosition.FIELDS; f++) p.field(f, f * k);
         p.homes = homes;
         p.behind = homes / 4;
+        p.lost = 0;
+        p.lend(FIX.get(true, 0), 2 * k);
+        p.lend(FIX.get(true, 1), 3 * k + homes);
+        p.restate(FIX, true);
         return p;
+    }
+
+    /** The same of a home that was lost: no home and no cost of one, and the households that owe on it. */
+    static HomePosition owing(double lost, double k) {
+        HomePosition p = holding(lost, k);
+        p.homes = p.basis = 0;
+        p.lost = lost;
+        return p;
+    }
+
+    /** A share of a position, with another share of its arrears: its sums struck again. */
+    static HomePosition part(HomePosition p, double share, double arrears) {
+        HomePosition q = p.scaled(share);
+        for (int f = 0; f < HomePosition.FIELDS; f++) if (HomePosition.arrears(f)) q.field(f, p.field(f) * arrears);
+        q.restate(FIX, true);
+        return q;
     }
 
     static double got(Household c, HomeKey key, int f) {
@@ -1099,10 +1378,9 @@ public class HomeMarketCheck {
         if (a.size() != b.size()) return false;
         for (int i = 0; i < a.size(); i++) {
             HomeRow x = a.get(i), y = b.get(i);
-            if (!x.cell.equals(y.cell) || x.recipe != y.recipe || !x.dwelling.equals(y.dwelling) || x.insured != y.insured || x.vintage != y.vintage) return false;
-            if (x.homes != y.homes || x.basis != y.basis || x.balance != y.balance || x.rateWeight != y.rateWeight
-                    || x.payment != y.payment || x.behind != y.behind || x.owedLoan != y.owedLoan
-                    || x.owedFee != y.owedFee || x.owedTax != y.owedTax || x.owedCost != y.owedCost) return false;
+            if (!x.cell.equals(y.cell) || x.recipe != y.recipe || !x.dwelling.equals(y.dwelling) || x.insured != y.insured || x.lost != y.lost) return false;
+            if (x.homes != y.homes || x.basis != y.basis || x.behind != y.behind || x.owedLoan != y.owedLoan || x.owedFee != y.owedFee || x.owedTax != y.owedTax || x.owedCost != y.owedCost
+                    || x.latePrincipal != y.latePrincipal || x.lateRate != y.lateRate || x.lostHomes != y.lostHomes || x.from != y.from || !java.util.Arrays.equals(x.lent, y.lent)) return false;
         }
         return true;
     }
@@ -1117,7 +1395,7 @@ public class HomeMarketCheck {
 
     /** Seniors living alone, a quarter of whom age on into elders who already own a house: the destination holds a kind the source has and a kind it has not. */
     static Town ageingTown(double s, Household[] cellsOut) {
-        Town t = new Town();
+        Town t = homeTown();
         Household seniors = t.cell(FamilyStructure.SENIOR_ALONE, PayTier.SKILLED, AGEING_SENIORS * s);
         seniors.homes.put(HOUSE, holding(.6, 1));
         seniors.homes.put(CONDO, holding(.2, 3));
@@ -1163,7 +1441,7 @@ public class HomeMarketCheck {
 
         // The young move up to the established cell of their shape and tier (HS2).
         final double AGE_UP = .2, YOUNG = 30, ESTABLISHED = 70;
-        Town moving = new Town();
+        Town moving = homeTown();
         double moved = AGE_UP * YOUNG;
         Household young = moving.youngCell(FamilyStructure.COUPLE_BABY, PayTier.SKILLED, YOUNG - moved);   // the census's count after the move
         young.households = YOUNG;
@@ -1198,7 +1476,7 @@ public class HomeMarketCheck {
         section("9. death: an estate's homes are captured with their source, a partner's death keeps the home");
 
         final double ELDER_DIES = .2, ELDER_CELL = 50;
-        Town estates = new Town();
+        Town estates = homeTown();
         Household elders = HouseholdFlowCheck.holds(estates.cell(FamilyStructure.ELDER_ALONE, PayTier.COLLEGE, ELDER_CELL), 500, 100, 2, 0, 20, 0, 0);
         elders.homes.put(HOUSE, holding(.7, 5));
         elders.homes.put(CONDO, holding(.1, 2));
@@ -1264,9 +1542,33 @@ public class HomeMarketCheck {
         }
         check("with no heir in the city and no custody to receive it, an estate's cash has nowhere to go", noCustody);
 
+        // What an elder owes on a house that was lost is a personal debt: paid from what is left of the savings once the card is, to the lender of it (HomeMarket.takeIn()).
+        for (double owed : new double[]{300, 4000}) {
+            Town owers = homeTown();
+            Household ower = HouseholdFlowCheck.holds(owers.cell(FamilyStructure.ELDER_ALONE, PayTier.COLLEGE, ELDER_CELL), 500, 100, 2, 0, 20, 0, 0);
+            HomePosition debt = owing(.3, 1);
+            ower.homes.put(LOST, debt = part(debt, owed / debt.owed(), owed / debt.owed()));
+            ower.homes.get(LOST).lost = .3;
+            Household heirs = HouseholdFlowCheck.holds(owers.cell(FamilyStructure.COUPLE, PayTier.COLLEGE, 30), 100, 0, 1, 0, 0, 0, 0);
+            owers.expectRetired(FamilyStructure.ELDER_ALONE, ELDER_CELL - dead);
+            double[][] beforeOwer = snapshot(owers.bal);
+            HomePosition held = copyOf(ower, LOST);
+            owers.bal.setFlows(0, 0, 0, 0, ELDER_DIES, 0, 0);
+            owers.run();
+            List<HomeFlow> owerEstate = owers.bal.takeHomesToEstate(), owerOut = owers.bal.takeHomesOutbound();
+            HomeFlow f = flowFor(owerEstate, ower.key(), LOST);
+            check("fixture: an elder who owes " + owed + " on a lost house, has 500 saved and owes 100 on a card", near(held.owed(), owed) && owerEstate.size() == 1 && f != null);
+            if (f == null) continue;
+            close("...its estate is the debt, in full", f.total().owed(), owed * dead, 1e-9);
+            close("...and what is left of the savings to pay it, no more than it", f.cash(), Math.min(400, owed) * dead, 1e-12);
+            close("...the heirs have the rest of the savings", heirs.savings * 30 - 100 * 30, Math.max(0, 400 - owed) * dead, 1e-9);
+            check("...the card was paid as before, and the ones alive owe what they did", near(owers.bal.getEstateRepaid(), dead * 100) && sameExactly(copyOf(ower, LOST), held));
+            conserved("an estate that owes on a lost house", beforeOwer, owers.bal, owerEstate, owerOut);
+        }
+
         // One of a couple dies: the survivor, whole, in the alone cell, and the home with them.
         final double DIES = .1, COUPLES = 100;
-        Town widowing = new Town();
+        Town widowing = homeTown();
         Household pairs = widowing.cell(FamilyStructure.SENIOR_COUPLE, PayTier.SKILLED, COUPLES);
         pairs.homes.put(HOUSE, holding(.9, 3));
         pairs.homes.put(CONDO, holding(.05, 8));
@@ -1292,7 +1594,7 @@ public class HomeMarketCheck {
 
     /** The mixed city of HouseholdFlowCheck's section 6, every count times s, with homes in most of its cells and a card bankruptcy in one. */
     static Town mixTown(double s) {
-        Town mix = new Town();
+        Town mix = homeTown();
         List<Household> owned = new ArrayList<>();
         owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE, PayTier.PROFESSIONAL, 100 * s), 1000, 50, 4, 30, 20, 1.5, 7));
         owned.add(HouseholdFlowCheck.holds(mix.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 100 * s), 300, 10, 1, 0, 0, 1, 2));
@@ -1316,6 +1618,7 @@ public class HomeMarketCheck {
             if (i % 4 == 3) continue;                              // some cells own nothing
             owned.get(i).homes.put(HOUSE, holding(.5 - .02 * i, 1 + i));
             if (i % 2 == 0) owned.get(i).homes.put(CONDO, holding(.2, 3 + i));
+            else owned.get(i).homes.put(LOST, owing(.1, 2 + i));
         }
         // A tenth of one couples' cell is discharged: a bankrupt household leaves with its home too.
         owned.get(1).bankruptcyLeaving = .05;
@@ -1335,7 +1638,7 @@ public class HomeMarketCheck {
         section("10. leaving: leavers' homes go out of the city, nothing is lost when a cell empties");
 
         final double LEAVE = .1, COUPLES = 100, SENIORS = 50;
-        Town leavers = new Town();
+        Town leavers = homeTown();
         Household couples = leavers.cell(FamilyStructure.COUPLE, PayTier.UNSKILLED, COUPLES);
         couples.homes.put(HOUSE, holding(.4, 6));
         Household seniors = leavers.cell(FamilyStructure.SENIOR_ALONE, PayTier.UNSKILLED, SENIORS);
@@ -1368,7 +1671,7 @@ public class HomeMarketCheck {
 
         // A card bankruptcy: the discharged households leave first, and take their home with them.
         final double DISCHARGED = .1;
-        Town bankrupt = new Town();
+        Town bankrupt = homeTown();
         Household debtors = bankrupt.cell(FamilyStructure.COUPLE, PayTier.UNSKILLED, COUPLES);
         debtors.savings = 200; debtors.debt = 40;
         debtors.homes.put(HOUSE, holding(.4, 6));
@@ -1388,7 +1691,7 @@ public class HomeMarketCheck {
 
         // A cell the census empties, with nobody to claim it: its homes leave rather than vanish.
         final double EMPTIED = 20;
-        Town emptied = new Town();
+        Town emptied = homeTown();
         Household gone = emptied.cell(FamilyStructure.COUPLE, PayTier.COLLEGE, EMPTIED);
         gone.homes.put(HOUSE, holding(.5, 3));
         gone.homes.put(CONDO, holding(.1, 4));
@@ -1405,7 +1708,7 @@ public class HomeMarketCheck {
         conserved("an emptied cell", beforeEmpty, emptied.bal, emptyEstate, emptyOut);
 
         // ...and with a claimant, the pool carries them to it instead, whole.
-        Town claimed = new Town();
+        Town claimed = homeTown();
         Household sold = claimed.cell(FamilyStructure.COUPLE, PayTier.COLLEGE, EMPTIED);
         sold.homes.put(HOUSE, holding(.5, 3));
         Household claimant = claimed.cell(FamilyStructure.COUPLE, PayTier.PROFESSIONAL, 0);
@@ -1419,7 +1722,7 @@ public class HomeMarketCheck {
         conserved("an emptied cell with a claimant", beforeClaim, claimed.bal, claimEstate, claimOut);
 
         // An ownerless cell's stale position has no total behind it: folding it clears it and invents nothing.
-        HouseholdBalance fold = new HouseholdBalance();
+        HouseholdBalance fold = homeLedger();
         Household stale = fold.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
         Household live = fold.cell(FamilyStructure.COUPLE, PayTier.UNSKILLED);
         live.households = 10;
@@ -1443,8 +1746,8 @@ public class HomeMarketCheck {
         conserved("all the flows at once, a reshuffle no flow explains and a bankruptcy", beforeMix, mix.bal, mixEstate, mixOut);
         boolean fieldsHold = true;
         for (Household c : mix.bal.cells()) for (HomePosition p : c.homePositions().values())
-            fieldsHold &= !p.isEmpty() && p.behind <= p.homes * (1 + TOL);
-        check("...no position is empty, and none has more homes behind than homes", fieldsHold);
+            fieldsHold &= !p.isEmpty() && p.behind <= p.holders() * (1 + TOL);
+        check("...no position is empty, and none has more households behind than hold it", fieldsHold);
         boolean noMoreThanOne = true;
         for (Household c : mix.bal.cells()) noMoreThanOne &= c.owners() <= 1 + TOL;
         check("...and no cell has more homes than households", noMoreThanOne);
@@ -1498,7 +1801,7 @@ public class HomeMarketCheck {
         check("an ageing on merges the arrivals' house into the elders' one: a record fewer than the two cells held and one more for the condo",
                 records(ageing.bal) == recordsBefore + 1 && two[1].homePositions().size() == 2);
 
-        HouseholdBalance bal = new HouseholdBalance();
+        HouseholdBalance bal = homeLedger();
         Household cell = bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
         cell.households = 200;
         cell.savings = 500;
@@ -1515,20 +1818,22 @@ public class HomeMarketCheck {
         for (int i = 0; i < 2; i++) {
             HomeRow r = new HomeRow();
             r.cell = cell.key(); r.recipe = HOUSE.recipe(); r.dwelling = HOUSE.dwelling(); r.insured = HOUSE.insured();
-            r.homes = .1; r.basis = 7; r.balance = 5; r.behind = .01; r.owedLoan = 2;
+            r.homes = .1; r.basis = 7; r.behind = .01; r.owedLoan = 2; r.latePrincipal = 1; r.from = i; r.lent = i == 0 ? new double[]{5, 4} : new double[]{3};
             rows.add(r);
         }
-        twice.restoreHomePositions(rows);
+        twice.restoreHomePositions(rows, FIX.forSave());
         List<HomeRow> merged = twice.homePositionsForSave();
         check("two rows of one cell and kind in a save load as one position", merged.size() == 1 && near(merged.get(0).homes, .2)
-                && near(merged.get(0).basis, 14) && near(merged.get(0).balance, 10) && near(merged.get(0).behind, .02) && near(merged.get(0).owedLoan, 4));
+                && near(merged.get(0).basis, 14) && near(merged.get(0).behind, .02) && near(merged.get(0).owedLoan, 4));
+        check("...owing, loan by loan, what both owed", merged.get(0).from == 0 && java.util.Arrays.equals(merged.get(0).lent, new double[]{5, 7}) && near(merged.get(0).latePrincipal, 2)
+                && near(got(twice.cellByKey(cell.key()), HOUSE, 2), 14) && near(got(twice.cellByKey(cell.key()), HOUSE, 3), 5 * .06 + 7 * .04));
     }
 
     /* ---- 12 ---- */
     static void saveRestoreAndCensus() {
         section("12. save and restore, the census copy, and the purchase, the default and the cash");
 
-        HouseholdBalance bal = new HouseholdBalance();
+        HouseholdBalance bal = homeLedger();
         Household couples = bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
         couples.households = 200;
         couples.savings = 500;
@@ -1544,7 +1849,7 @@ public class HomeMarketCheck {
         List<HomeRow> rows = bal.homePositionsForSave();
         check("a save has a row for every position, per household, cell by cell", rows.size() == 4 && rows.get(0).cell != null);
         HouseholdBalance back = new HouseholdBalance();
-        back.restoreHomePositions(rows);
+        back.restoreHomePositions(rows, bal.homeContracts().forSave());
         check("restoring the rows into a fresh ledger gives the same rows, to the last bit", sameRows(rows, back.homePositionsForSave()));
         com.google.gson.Gson gson = new com.google.gson.Gson();
         List<HomeRow> viaJson = gson.fromJson(gson.toJson(rows), new com.google.gson.reflect.TypeToken<List<HomeRow>>() { }.getType());
@@ -1554,29 +1859,29 @@ public class HomeMarketCheck {
         HomeRow unknown = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
         unknown.cell = "no such cell";
         HomeRow negative = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
-        negative.balance = -1e-6;
+        negative.latePrincipal = -1e-6;
         HomeRow hair = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
         hair.owedFee = -4e-19;
         HomeRow notFinite = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
         notFinite.basis = Double.NaN;
         HomeRow crowded = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
         crowded.homes = 1 + 2e-9;
-        check("a restore refuses an unknown cell", refusedIAE(() -> bal.restoreHomePositions(List.of(unknown))));
-        check("...a negative field", refusedIAE(() -> bal.restoreHomePositions(List.of(negative))));
+        check("a restore refuses an unknown cell", refusedIAE(() -> bal.restoreHomePositions(List.of(unknown), FIX.forSave())));
+        check("...a negative field", refusedIAE(() -> bal.restoreHomePositions(List.of(negative), FIX.forSave())));
         check("...but not a hair under nothing, what a subtraction of two equal sums leaves: a city is not lost to a rounding (BankCheck found -4e-19 a fee)",
-                !refusedIAE(() -> new HouseholdBalance().restoreHomePositions(List.of(hair))));
-        check("...a field that is not finite", refusedIAE(() -> bal.restoreHomePositions(List.of(notFinite))));
-        check("...more homes in a cell than households", refusedIAE(() -> bal.restoreHomePositions(List.of(crowded))));
+                !refusedIAE(() -> new HouseholdBalance().restoreHomePositions(List.of(hair), FIX.forSave())));
+        check("...a field that is not finite", refusedIAE(() -> bal.restoreHomePositions(List.of(notFinite), FIX.forSave())));
+        check("...more homes in a cell than households", refusedIAE(() -> bal.restoreHomePositions(List.of(crowded), FIX.forSave())));
         check("...a bad row among good ones, and then nothing changed",
-                refusedIAE(() -> bal.restoreHomePositions(List.of(rows.get(0), rows.get(1), negative))) && sameRows(mark, bal.homePositionsForSave()));
+                refusedIAE(() -> bal.restoreHomePositions(List.of(rows.get(0), rows.get(1), negative), FIX.forSave())) && sameRows(mark, bal.homePositionsForSave()));
         HomeRow justFull = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
         justFull.homes = 1 + 1e-10; justFull.behind = 0;
         HouseholdBalance full = new HouseholdBalance();
-        full.restoreHomePositions(List.of(justFull));
+        full.restoreHomePositions(List.of(justFull), FIX.forSave());
         check("...but not a rounding past one home a household", full.homePositionsForSave().size() == 1);
-        bal.restoreHomePositions(null);
+        bal.restoreHomePositions(null, null);
         check("a null list clears every position", records(bal) == 0 && bal.homePositionsForSave().isEmpty());
-        bal.restoreHomePositions(rows);
+        bal.restoreHomePositions(rows, FIX.forSave());
         check("fixture: the positions are back", sameRows(rows, bal.homePositionsForSave()));
 
         // Owners, per cell and in the city.
@@ -1587,12 +1892,12 @@ public class HomeMarketCheck {
 
         // The currency reform: money moves, counts do not.
         HouseholdBalance reform = new HouseholdBalance();
-        reform.restoreHomePositions(rows);
+        reform.restoreHomePositions(rows, FIX.forSave());
         reform.redenominate(.01);
         boolean money = true, counts = true;
         for (HomeRow r : rows) for (HomeRow x : reform.homePositionsForSave()) if (r.cell.equals(x.cell) && r.recipe == x.recipe) {
-            money &= near(x.basis, r.basis * .01) && near(x.balance, r.balance * .01) && near(x.rateWeight, r.rateWeight * .01)
-                    && near(x.payment, r.payment * .01) && near(x.owedLoan, r.owedLoan * .01) && near(x.owedFee, r.owedFee * .01)
+            money &= near(x.basis, r.basis * .01) && near(x.lent[0], r.lent[0] * .01) && near(x.lent[1], r.lent[1] * .01) && near(x.latePrincipal, r.latePrincipal * .01)
+                    && near(x.lateRate, r.lateRate * .01) && near(x.owedLoan, r.owedLoan * .01) && near(x.owedFee, r.owedFee * .01)
                     && near(x.owedTax, r.owedTax * .01) && near(x.owedCost, r.owedCost * .01);
             counts &= x.homes == r.homes && x.behind == r.behind;
         }
@@ -1600,7 +1905,7 @@ public class HomeMarketCheck {
         check("...and leaves the homes and the homes behind as counts", counts);
 
         // The purchase.
-        HouseholdBalance shop = new HouseholdBalance();
+        HouseholdBalance shop = homeLedger();
         Household buyers = shop.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
         buyers.households = 200;
         buyers.savings = 500;
@@ -1631,7 +1936,7 @@ public class HomeMarketCheck {
         check("...and the cash a cell spends down to nothing is allowed", buyers.savings == 0 && buyers.homePositions().size() == 2);
 
         // The default.
-        HouseholdBalance bank = new HouseholdBalance();
+        HouseholdBalance bank = homeLedger();
         Household behind = bank.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
         behind.households = 200;
         behind.shutOut = .2;
@@ -1654,14 +1959,13 @@ public class HomeMarketCheck {
         HomeFlow first = flowFor(taken, behind.key(), HOUSE), second = flowFor(taken, shut.key(), HOUSE);
         check("the defaults are the rate of the homes behind, one row for each position with some, none for the homes up to date",
                 taken.size() == 2 && first != null && second != null);
-        boolean moved = near(first.total().homes, g * 200) && near(first.total().behind, g * 200);
-        for (int f = 1; f < 5; f++) moved &= near(first.total().field(f), p.field(f) * share * 200);
-        for (int f = 6; f < HomePosition.FIELDS; f++) moved &= near(first.total().field(f), p.field(f) * DEFAULT_RATE * 200);
-        check("...they take the share of the cost, the mortgage and its weights, and the rate of what is owed, in totals", moved);
-        boolean left = near(got(behind, HOUSE, 0), p.homes - g) && near(got(behind, HOUSE, 5), p.behind - g);
-        for (int f = 1; f < 5; f++) left &= near(got(behind, HOUSE, f), p.field(f) * (1 - share));
-        for (int f = 6; f < HomePosition.FIELDS; f++) left &= near(got(behind, HOUSE, f), p.field(f) * (1 - DEFAULT_RATE));
-        check("...the households still behind keep the rest", left);
+        HomePosition taking = part(p, share, DEFAULT_RATE), keeping = part(p, 1 - share, 1 - DEFAULT_RATE);
+        taking.behind = g;
+        keeping.behind = p.behind - g;
+        check("...they take the share of the cost and of every loan, and the rate of what is owed, in totals", positionIs(first.total(), taking, 200) && near(taking.homes, g));
+        check("...the households still behind keep the rest", positionIs(behind.homePositions().get(HOUSE), keeping, 1) && near(keeping.homes, p.homes - g));
+        check("...loan by loan", near(first.total().lentOn(0), p.lentOn(0) * share * 200) && near(first.total().lentOn(1), p.lentOn(1) * share * 200)
+                && near(behind.homePositions().get(HOUSE).lentOn(0), p.lentOn(0) * (1 - share)) && near(behind.homePositions().get(HOUSE).lentOn(1), p.lentOn(1) * (1 - share)));
         check("the homes that were not behind are not touched", sameExactly(copyOf(behind, CONDO), paid));
         check("the households that defaulted are shut out of credit: the cell's share rises by them", near(behind.shutOut, .2 + g));
         check("...capped at one", shut.shutOut == 1);
@@ -2654,6 +2958,14 @@ public class HomeMarketCheck {
         return p;
     }
 
+    /** ...a cell's own to hold: its loan lent on the month's contract of its kind. */
+    static HomePosition heldPosition(Game g, boolean insured, double homes, double price, double loanPerHome, double rate, double owedLoan, double owedFee, double owedTax, double owedCost) {
+        HomePosition p = totalPosition(homes, price, 0, 0, owedLoan, owedFee, owedTax, owedCost);
+        HomeContracts on = g.getHouseholdBalance().homeContracts();
+        p.lend(on.get(insured, on.open(g.getMonth(), insured, rate, AM)), homes * loanPerHome);
+        return p;
+    }
+
     static HomeMarket.Cohort cohortOf(HomeMarket hm, HomeMarket.Kind kind, String cell, HousingInventory.Key key) {
         for (HomeMarket.Cohort c : hm.cohorts()) if (c.kind == kind && java.util.Objects.equals(c.cell, cell) && c.key().equals(key)) return c;
         return null;
@@ -3044,8 +3356,8 @@ public class HomeMarketCheck {
                 && cohortOf(hm, HomeMarket.Kind.OUTBOUND, null, key) != null && hm.cohorts().size() == 2);
         // a default, through the cell's own arrears: a position of ten homes of which nine are behind, a ninth default in the month
         HomePosition per = new HomePosition();
-        per.homes = 10.0 / 1000; per.basis = 10 * price / 1000; per.balance = 8 * price / 1000; per.rateWeight = rate * per.balance;
-        per.payment = HomeLoan.payment(per.balance, rate, 300); per.behind = 9.0 / 1000; per.owedLoan = 90.0 / 1000; per.owedTax = 45.0 / 1000;
+        per.addScaled(heldPosition(g, false, 10, price, .8 * price, rate, 90, 0, 45, 0), 1.0 / 1000);
+        per.behind = 9.0 / 1000;
         source.homes.put(uninsuredKey, per);
         double shutOut0 = source.shutOut, occ1 = inv.occupied(key, HH_OWNER);
         hm.intakeFlows(g, g.getHouseholdBalance());
@@ -3784,10 +4096,10 @@ public class HomeMarketCheck {
         }
         check("thirty months of buying: the cell's owners grow, and never pass the wanted share (" + last + " of " + wantB + ") nor its households", never && last > 0 && last < wantB);
         HomeKey held = new HomeKey(kv.recipe(), kv.dwelling(), true);
-        balance.addHomes(two.key(), held, totalPosition((wantB - two.owners()) * two.households(), price, .9 * price, rate, 0, 0, 0, 0), 0);
+        balance.addHomes(two.key(), held, heldPosition(g, true, (wantB - two.owners()) * two.households(), price, .9 * price, rate, 0, 0, 0, 0), 0);
         close("fixture: the cell owns exactly its wanted share", two.owners(), wantB, 1e-9);
         check("a cell at its wanted share seeks no second home: it is no search", searchOf(hm.searches(g), two.key()) == null);
-        balance.addHomes(two.key(), held, totalPosition(.1 * two.households(), price, .9 * price, rate, 0, 0, 0, 0), 0);
+        balance.addHomes(two.key(), held, heldPosition(g, true, .1 * two.households(), price, .9 * price, rate, 0, 0, 0, 0), 0);
         check("...nor one over it (" + two.owners() + " of " + wantB + "), and its owners are no more than its households", searchOf(hm.searches(g), two.key()) == null && two.owners() <= 1);
 
         // ---- an outside buyer: the unhoused and the tenants of another class buy a vacant home, and none of a tenant's
@@ -5027,10 +5339,11 @@ public class HomeMarketCheck {
             ParkingCheck.play(g, 0);
             SectorBooks.SectorMonth now = g.getSectorBooks().get(re);
             for (Household c : hb.cells()) for (Map.Entry<HomeKey, HomePosition> e : c.homePositions().entrySet()) {
-                boolean owes = e.getValue().balance > 0;
-                int vintage = e.getKey().vintage();
-                loans += owes ? 1 : 0;
-                if (owes ? vintage < 0 || vintage > HomeLoan.vintage(g.getMonth()) || !(e.getValue().payment > 0) : e.getValue().payment != 0) stray++;
+                HomePosition q = e.getValue();
+                double owed = q.latePrincipal, due = 0;
+                for (HomeContracts.Contract c1 : hb.homeContracts().of(e.getKey().insured())) { owed += q.lentOn(c1.id) * c1.owes; due += q.lentOn(c1.id) * c1.pays; }
+                loans += q.contracts() > 0 ? 1 : 0;
+                if (!near(owed, q.balance) || !near(due, q.payment) || q.contracts() > 0 != q.payment > 0) stray++;
             }
             double sold = hm.homesSoldCash(), bought = hm.homesBoughtCash();
             soldMonths += sold > 0 ? 1 : 0; boughtMonths += bought > 0 ? 1 : 0;
@@ -5044,7 +5357,7 @@ public class HomeMarketCheck {
         }
         System.out.printf("   %d months: homes sold to households in %d of them (%.6g), bought from the sellers who must in %d (%.6g)%n", months, soldMonths, soldTotal, boughtMonths, boughtTotal);
         check("fixture: the households bought from Real Estate in at least three of the months and Real Estate bought from the sellers who must in at least one", soldMonths >= 3 && boughtMonths >= 1);
-        check("every loan a closing made is of the term it closed in, with a payment of its own, and a home that owes nothing has none (" + loans + " positions over the months, " + stray + " astray)", loans > 0 && stray == 0);
+        check("every loan a closing made is on its month's contract: what each position owes and pays is the sum of its contracts', and a home that owes nothing is on none (" + loans + " positions over the months, " + stray + " astray)", loans > 0 && stray == 0);
         check("every sector's cash flow statement explained its till in every month (the first that did not: " + firstBad + ")", badMonths == 0);
         check("...the books carry the month's homes sold and bought as the market struck them (" + tied + " of " + months + ")", tied == months);
         check("...and without those two lines the months that traded are out of the books' reach (" + outWithout + " of " + (soldMonths + boughtMonths) + " sales and purchases)", outWithout > 0);
@@ -5179,12 +5492,12 @@ public class HomeMarketCheck {
         HomeKey k = new HomeKey(key.recipe(), key.dwelling(), false);
         // an opening default of three homes, and nine homes behind in the cell of which a ninth default in the month (its bills are paid or owed already)
         hm.takeIn(g, List.of(new HomeFlow(gone.key(), k, totalPosition(3, price, .8 * price, rate, 1000, 200, 500, 300))), HomeMarket.Kind.DEFAULT);
-        HomePosition per = totalPosition(10, price, .8 * price, rate, 900, 450, 360, 270).scaled(1.0 / 1000);
+        HomePosition per = heldPosition(g, false, 10, price, .8 * price, rate, 900, 450, 360, 270).scaled(1.0 / 1000);
         per.behind = 9.0 / 1000;
         owner.homes.put(k, per);
         // ...and an owner who left the city before the settlement: the captures followThePeople makes
         HomePosition left = totalPosition(2, price, .8 * price, rate, 40, 20, 10, 5);
-        for (int f = 0; f < HomePosition.FIELDS; f++) hb.captureOutboundHome(k, f, left.field(f));
+        hb.captureOutboundHomes(k, left, 1);
         HomeMarket.Charge ch = hm.charge(key);
         check("fixture: the class charges a tax and an owner's cost (" + ch.tax() + ", " + ch.ownerCost() + ")", ch.tax() > 0 && ch.ownerCost() > 0);
         HomeMarket.Cohort o0 = cohortOf(hm, HomeMarket.Kind.DEFAULT, gone.key(), key);

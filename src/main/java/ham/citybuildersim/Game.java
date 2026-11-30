@@ -344,6 +344,8 @@ public class Game {
         // ...and the homes Real Estate no longer owns (HO1): the share of each residential template that households, estates and leavers hold,
         // read live off the housing inventory every time it is asked (nothing is kept, so a new city, a load and a rebuilt world all read the inventory they hold).
         economyManager.setHomesHeldElsewhere(t -> getSectors().realEstate().homeMarket().heldElsewhere(this, t));
+        // ...and told when a template's structures change, for the titles' share of what is common to them.
+        buildingManager.getHousingInventory().onPhysicalChange(recipe -> getSectors().realEstate().homeMarket().physicalChanged(this, recipe));
         dataSave = new DataSave();
         historySave = new HistorySave();
         // Rebuilt here rather than reset, for the reason buildWorld exists: a
@@ -4725,7 +4727,7 @@ public class Game {
             // HO1: the owners' bills: the unit charges the home market struck at the end of last month, and the rate a renewing loan reprices to today.
             var homeCharges = getSectors().realEstate().homeMarket();
             householdBalance.setHomeTerms(k -> homeCharges.charge(new HousingInventory.Key(k.recipe(), k.dwelling())),
-                    insured -> bank.homeMortgageRate(debtManager.getPolicyRate(), insured), getMonth());
+                    insured -> bank.homeMortgageRate(debtManager.getPolicyRate(), insured));
             householdBalance.advanceMonth(families, disposable,
                     households.rentPerHousehold(), fees, actualShopping,
                     // The bank's household rate, which each household's own
@@ -18622,6 +18624,7 @@ public class Game {
         // HO1: the home market and the homes the households own (the titles are in the housing inventory above); a save from before has neither.
         dataSave.setHomeMarket(getSectors().realEstate().homeMarket().snapshot());
         dataSave.setHomePositions(householdBalance.homePositionsForSave());
+        dataSave.setHomeContracts(householdBalance.homeContracts().forSave());
         dataSave.setUsedCarTrade(motoring.usedTradeForSave());
         dataSave.setNewCarTrade(motoring.newTradeForSave());
         dataSave.setPetrolPrices(motoring.petrolPricesForSave());
@@ -22695,7 +22698,7 @@ public class Game {
                     loaded.getHouseholdCells(), loaded.getEquityKeys());
             // HO1: the homes the households own, per household of each cell (their titles come back with the housing inventory below); a save
             // from before has none. Nothing trades on a load: the positions and the market stand as the save left them.
-            householdBalance.restoreHomePositions(loaded.getHomePositions());
+            householdBalance.restoreHomePositions(loaded.getHomePositions(), loaded.getHomeContracts());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(loaded.getHouseholdInvestmentTaxes());
@@ -23968,7 +23971,7 @@ public class Game {
             householdBalance.restoreCells(restoredFlows.getHouseholdCellKeys(),
                     restoredFlows.getHouseholdCells(), restoredFlows.getEquityKeys());
             // HO1: the homes the households own, put back over the rebuild's census (which folds and moves cells and their positions with them).
-            householdBalance.restoreHomePositions(restoredFlows.getHomePositions());
+            householdBalance.restoreHomePositions(restoredFlows.getHomePositions(), restoredFlows.getHomeContracts());
             householdBalance.restoreOwnerLine(restoredFlows.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(restoredFlows.getHouseholdInvestmentTaxes());
             householdBalance.restoreSecuredTaxes(restoredFlows.getSecuredHouseholdTaxes());

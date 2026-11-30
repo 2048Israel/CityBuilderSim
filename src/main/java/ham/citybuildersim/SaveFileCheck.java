@@ -5098,6 +5098,13 @@ public class SaveFileCheck {
         hm.takeIn(live, java.util.List.of(new HouseholdBalance.HomeFlow(source.key(), new Household.HomeKey(estateKey.recipe(), estateKey.dwelling(), false),
                 HomeMarketCheck.totalPosition(1, price, .5 * price, .05, .5 * price, 0, .2 * price, .1 * price))), HomeMarket.Kind.ESTATE);
         assertTrue("(b) ...a seller cohort stands, aged by its months, with its claims", hm.cohorts().size() >= 1);
+        // ...and half of every class the households own burns: what is owed on the homes lost is owed still
+        quietly(() -> {
+            for (BuildingsTemplate t : live.getBuildingManager().getTemplates()) if (t.getHousingRecipe() != null && live.getBuildingManager().getQuantity(t.getId()) > 1)
+                for (HousingRecipe.Dwelling d : t.getHousingRecipe().mix())
+                    if (inv.owned(new HousingInventory.Key(t.getId(), d.id()), HousingInventory.Owner.HOUSEHOLD) > 0) { live.homesDestroyed(t, live.getBuildingManager().getQuantity(t.getId()) / 2); break; }
+        });
+        assertTrue("(b) ...some households owe on homes they lost (" + HomeMarketCheck.lostOwers(live) + ")", HomeMarketCheck.lostOwed(live) > 0);
         assertTrue("(b) the captures of the households' homes are consumed in the month (the estate's, the leavers'): a save cannot fall between",
                 live.getHouseholdBalance().takeHomesToEstate().isEmpty() && live.getHouseholdBalance().takeHomesOutbound().isEmpty());
         assertTrue("(b) the owner city saves", quietlyGet(() -> live.saveGame(10, "homes owned")).ok);
@@ -5108,7 +5115,11 @@ public class SaveFileCheck {
         assertTrue("(b) ...and loads at its month", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
         HomeMarket.Snapshot ls = hm.snapshot(), bs = bm.snapshot();
         assertTrue("(b) the titles: every holder's homes, occupied and listed, exactly", HomeMarketCheck.jsonOf(inv.forSave()).equals(HomeMarketCheck.jsonOf(HomeMarketCheck.invOf(back).forSave())));
-        assertTrue("(b) the positions: every cell's and kind's homes, basis, balance, rate weight, payment, vintage, behind and owed, exactly",
+        assertTrue("(b) the loans' contracts: every kind's, its month, rate, term, payments left and what a dollar lent on it owes and pays, exactly (" + live.getHouseholdBalance().homeContracts().forSave().size() + ")",
+                HomeMarketCheck.sameContracts(live.getHouseholdBalance().homeContracts().forSave(), back.getHouseholdBalance().homeContracts().forSave()) && live.getHouseholdBalance().homeContracts().forSave().size() > 1);
+        assertTrue("(b) ...and what is owed on them, insured and not", Double.compare(live.getHouseholdBalance().homeMortgageBalance(true), back.getHouseholdBalance().homeMortgageBalance(true)) == 0
+                && Double.compare(live.getHouseholdBalance().homeMortgageBalance(false), back.getHouseholdBalance().homeMortgageBalance(false)) == 0 && Double.compare(HomeMarketCheck.lostOwed(live), HomeMarketCheck.lostOwed(back)) == 0);
+        assertTrue("(b) the positions: every cell's and kind's homes, basis, loans on each contract, behind, owed, overdue and lost, exactly",
                 HomeMarketCheck.jsonOf(live.getHouseholdBalance().homePositionsForSave()).equals(HomeMarketCheck.jsonOf(back.getHouseholdBalance().homePositionsForSave()))
                         && !live.getHouseholdBalance().homePositionsForSave().isEmpty());
         assertTrue("(b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly",
@@ -5152,15 +5163,17 @@ public class SaveFileCheck {
         assertTrue("(c) ...and the month after, the next owner bill included", Double.compare(ha.homeBillsBilled(), hb.homeBillsBilled()) == 0);
         sameJson("(c) ...and the market after it", hm.snapshot(), bm.snapshot());
         sameJson("(c) ...and the positions after it", ha.homePositionsForSave(), hb.homePositionsForSave());
+        sameJson("(c) ...and the contracts", ha.homeContracts().forSave(), hb.homeContracts().forSave());
         Game none = quietlyGet(() -> ParkingCheck.ownerFree(ParkingCheck.ownerFreeCity("savefile-homes-old")));
         quietly(() -> { for (int m = 0; m < 2; m++) ParkingCheck.play(none, 0); });
         GameFiles nf = none.getGameFiles();
         // (a) a save from before the keys: a city nobody owns a home in, saved, its two keys taken out
         assertTrue("(a) a village nobody has bought a home in saves", quietlyGet(() -> none.saveGame(10, "homes before")).ok);
         com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(nf.saveFile(10))).getAsJsonObject();
-        assertTrue("(a) the save names the home market and the positions", json.has("homeMarket") && json.has("homePositions"));
+        assertTrue("(a) the save names the home market and the positions", json.has("homeMarket") && json.has("homePositions") && json.has("homeContracts"));
         json.remove("homeMarket");
         json.remove("homePositions");
+        json.remove("homeContracts");
         Files.writeString(nf.saveFile(11), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
         Files.copy(nf.historyFile(10), nf.historyFile(11), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Game old = new Game(nf);

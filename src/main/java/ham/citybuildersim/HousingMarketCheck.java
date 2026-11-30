@@ -796,7 +796,7 @@ public final class HousingMarketCheck {
             double n=inv.owned(st.key(),o);
             if(n>0)inv.transfer(st.key(),o,HousingInventory.Owner.REAL_ESTATE,n,inv.occupied(st.key(),o));
         }
-        g.getHouseholdBalance().restoreHomePositions(null);
+        g.getHouseholdBalance().restoreHomePositions(null, null);
         g.getSectors().realEstate().homeMarket().reset();
     }
     static void holdHousingFixture(Game g){

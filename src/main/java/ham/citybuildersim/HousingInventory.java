@@ -292,7 +292,12 @@ public final class HousingInventory {
             h.listedVacant = Math.min(h.listedVacant, vacant(key, Owner.REAL_ESTATE));
         }
         coalesce();
+        onPhysicalChange.accept(stack.getBuilding().getId());
     }
+
+    /** Told the recipe whose standing structures have just changed (HO1): what is common to them is shared by the titles over what stands now (HomeMarket.physicalChanged()). */
+    private java.util.function.IntConsumer onPhysicalChange = recipe -> { };
+    void onPhysicalChange(java.util.function.IntConsumer told) { onPhysicalChange = told == null ? recipe -> { } : told; }
 
     private void coalesce() {
         for (Map<Owner, Holding> row : holdings.values()) row.values().removeIf(h ->

@@ -124,6 +124,9 @@ public class DataSave implements Cloneable {
     private java.util.List<HouseholdBalance.HomeRow> homePositions;
     public void setHomePositions(java.util.List<HouseholdBalance.HomeRow> rows) { homePositions = rows; }
     public java.util.List<HouseholdBalance.HomeRow> getHomePositions() { return homePositions; }
+    private java.util.List<HomeContracts.Contract> homeContracts;
+    public void setHomeContracts(java.util.List<HomeContracts.Contract> contracts) { homeContracts = contracts; }
+    public java.util.List<HomeContracts.Contract> getHomeContracts() { return homeContracts; }
     private Motoring.UsedTrade usedCarTrade;
     public void setUsedCarTrade(Motoring.UsedTrade state) { usedCarTrade = state; }
     public Motoring.UsedTrade getUsedCarTrade() { return usedCarTrade; }

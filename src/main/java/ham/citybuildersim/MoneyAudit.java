@@ -887,6 +887,8 @@ public final class MoneyAudit {
          */
         in += credit.apply("+ households HomeDownPayments", g.getSectors().realEstate().homeMarket().flow(HomeMarket.DOWN_PAYMENTS), Scope.DOMESTIC);
         in += credit.apply("+ treasury HomeClosingTax", g.getSectors().realEstate().homeMarket().flow(HomeMarket.CLOSING_TAX_PAID), Scope.DOMESTIC);
+        // ...and what the estates paid on homes their people had lost (a personal debt, out of the savings before the heirs have them): to who was owed, pool by pool.
+        in += credit.apply("+ estates HomeDebt", g.getSectors().realEstate().homeMarket().flow(HomeMarket.ESTATES_PAID_ON_LOST), Scope.DOMESTIC);
         in += credit.apply("+ e WageTax", e.getWageTax(), Scope.DOMESTIC);
         in += credit.apply("+ e Contributions", e.getContributions(), Scope.DOMESTIC);
         // The EI premium, off the same payslips, and the student loans the
