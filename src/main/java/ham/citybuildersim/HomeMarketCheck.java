@@ -656,6 +656,7 @@ public class HomeMarketCheck {
         theManagersService();
         whatEachLoanPays();
         homesBurn();
+        theSharesFollowTheStructures();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -1237,6 +1238,117 @@ public class HomeMarketCheck {
         check("...and paid, it is gone", uc.homePositions().isEmpty());
     }
 
+
+    /* ======= 41: what is common is shared over what stands (REV-HO1's second look, 2) ======= */
+
+    /** How far what a recipe's account and its facility hold written is from the share its titles hold of what stands now. */
+    static double shareOff(Game g, int recipe) {
+        HomeMarket hm = marketOf(g);
+        double live = hm.commonShare(g, recipe);
+        return Math.max(Math.abs(hm.account(recipe).share - live), Math.abs(commonOf(g, recipe) - live));
+    }
+
+    static double billedOf(Game g, int recipe) {
+        for (Parking.PoolState p : g.getSectors().realEstate().parking().forSave().pools) if (p.recipe == recipe) return p.billedShare;
+        return -1;
+    }
+
+    /** A month, the households' buying off: the bays are billed at the share the titles hold of what stands, and the month after Real Estate and the account have the receipts at it. */
+    static void nextBill(Game g, int recipe, String what) {
+        Game back = reloaded(g, "after " + what);
+        marketOf(back).setHouseholdBuying(false);                                          // a switch of the harness, not of the save
+        check("the city that loads holds the shares written, to the bit", marketOf(back).account(recipe).share == marketOf(g).account(recipe).share && commonOf(back, recipe) == commonOf(g, recipe)
+                && shareOff(back, recipe) < 1e-12);
+        ParkingCheck.play(g, 0);
+        double live = marketOf(g).commonShare(g, recipe), billed = billedOf(g, recipe), receipts = g.getSectors().realEstate().parking().receipts(recipe);
+        check("the month after " + what + ": the bays are billed at the titles' share, and the account and the facility hold it written (" + billed + ")", near(billed, live) && live > 0 && receipts > 0 && shareOff(g, recipe) < 1e-12);
+        ParkingCheck.play(back, 0);
+        check("...as the city that loaded bills them", near(billedOf(back, recipe), billed) && Math.abs(back.getSectors().realEstate().parking().receipts(recipe) - receipts) <= 1e-6 * receipts
+                && near(marketOf(back).account(recipe).share, marketOf(g).account(recipe).share));
+        ParkingCheck.play(g, 0);
+        double received = -1;
+        for (Parking.PoolState p : g.getSectors().realEstate().parking().forSave().pools) if (p.recipe == recipe) received = p.commonReceived;
+        close("...and the account is paid that share of the receipts", received, billed * receipts, 1e-9);
+    }
+
+    static void theSharesFollowTheStructures() {
+        section("41. what is common is shared over what stands: the account's and the facility's shares are the titles' of it the moment a structure is completed, taken down or lost, and the bill and the save have them, nobody buying");
+        Game g = ownerVillage("ho1-shares");
+        HomeMarket hm = marketOf(g);
+        HousingInventory inv = invOf(g);
+        BuildingManager bm = g.getBuildingManager();
+        hm.setHouseholdBuying(true);
+        int recipe = -1;
+        for (int m = 1; m <= 24 && recipe < 0; m++) {
+            if (m % 6 == 1) { setQuotes(g, hm, 1.3); g.getHouseholdBalance().receiveCash(richCell, g.getHouseholdBalance().cellByKey(richCell).households() * 6 * cheapestQuote); }
+            ParkingCheck.play(g, 0);
+            for (HousingInventory.Stock s : inv.stock()) if (commonStock(s) && s.structures() >= 2 && hm.account(s.key().recipe()) != null && hm.commonShare(g, s.key().recipe()) > .02
+                    && commonOf(g, s.key().recipe()) > 0 && g.getSectors().realEstate().parking().receipts(s.key().recipe()) > 0) recipe = s.key().recipe();
+        }
+        hm.setHouseholdBuying(false);
+        check("fixture: families own homes of a project with a facility that bays are let in", recipe >= 0);
+        if (recipe < 0) return;
+        BuildingsTemplate t = bm.getTemplate(recipe);
+        BuildingsStacks stack = bm.getStack(t);
+        int r = recipe;
+        double share0 = hm.commonShare(g, r);
+        long n0 = stack.getQuantity();
+        check("fixture: " + n0 + " " + t.getName() + ", " + share0 + " of them the families', written so", shareOff(g, r) < 1e-12);
+
+        // completed: some that stand at once, and some through the gates
+        check("fixture: one more is ordered, standing", ParkingCheck.build(g, HousingForms.of(r).code(), 1, true) && stack.getQuantity() == n0 + 1);
+        close("a structure that is built stands among those the titles are a share of: written at once", hm.account(r).share, share0 * n0 / (n0 + 1), 1e-12);
+        check("...in the facility too", shareOff(g, r) < 1e-12);
+        check("fixture: two more are ordered, to be built", ParkingCheck.build(g, HousingForms.of(r).code(), 2, false) && stack.getUnderConstruction() == 2 && hm.account(r).share == share0 * n0 / (n0 + 1));
+        check("...a site is no structure: nothing moved", shareOff(g, r) < 1e-12);
+        stack.advanceConstruction(1e12);
+        check("...and they are finished", stack.getQuantity() == n0 + 3 && stack.getUnderConstruction() == 0);
+        close("a structure that is finished: written at once", hm.account(r).share, share0 * n0 / (n0 + 3), 1e-12);
+        check("...in the facility too", shareOff(g, r) < 1e-12);
+        nextBill(g, r, "a completion");
+
+        // taken down: Real Estate's own
+        double before = hm.commonShare(g, r);
+        long n1 = stack.getQuantity(), gone = Math.min(2, bm.removable(t));
+        check("fixture: Real Estate owns whole structures it can take down (" + gone + " of " + n1 + ")", gone > 0);
+        check("fixture: they are taken down", bm.retire(t, gone) == gone);
+        g.getLandManager().release(gone * t.getLandSqFt(), t.getSector(), Game.groundUse(t));
+        close("a structure that is taken down: what is left is shared by the same titles, written at once", hm.account(r).share, before * n1 / (n1 - gone), 1e-9);
+        check("...in the facility too", shareOff(g, r) < 1e-12 && hm.account(r).share > before);
+        nextBill(g, r, "a demolition");
+
+        // lost: titles and structures go together
+        before = hm.commonShare(g, r);
+        long n2 = stack.getQuantity(), lost = n2 / 2;
+        double cash = hm.account(r).cash;
+        check("fixture: half of them burn (" + lost + " of " + n2 + ")", lost > 0 && g.homesDestroyed(t, lost) == lost);
+        close("half the structures burnt, the titles in them gone with them: the share is what it was, and written so", hm.account(r).share, before, 1e-9);
+        check("...in the facility too, and the account's cash is its owners' still", shareOff(g, r) < 1e-12 && hm.account(r).cash == cash);
+        nextBill(g, r, "a fire");
+
+        // too little of a seller's row to sell: Real Estate takes the title, and the owners' share is without it
+        HousingInventory.Stock s = null;
+        for (HousingInventory.Stock x : inv.stock()) if (x.key().recipe() == r && inv.owned(x.key(), HH_OWNER) > .01) s = x;
+        check("fixture: families own homes of it yet", s != null);
+        if (s == null) return;
+        double price = classCapital(g, s.key());
+        Household source = null;
+        for (Household c : g.getHouseholdBalance().cells()) if (c.households() > 0 && cohortOf(hm, HomeMarket.Kind.DEFAULT, c.key(), s.key()) == null) source = c;
+        String cell = source.key();
+        double share1 = hm.commonShare(g, r), own1 = inv.owned(s.key(), RE_OWNER);
+        hm.takeIn(g, List.of(new HomeFlow(cell, new HomeKey(r, s.key().dwelling(), false), totalPosition(5e-10, price, .2 * price, .05, 0, 0, 0, 0))), HomeMarket.Kind.DEFAULT);
+        check("fixture: a remnant too little to list stands in a seller's row, the titles' share what it was", cohortOf(hm, HomeMarket.Kind.DEFAULT, cell, s.key()) != null && near(hm.commonShare(g, r), share1));
+        hm.closeMonth(new HomeMarket.MonthContext(g, hm.infos(g)), hm.list(g, hm.infos(g)), List.of());
+        check("a remnant Real Estate takes leaves the titles' share, written so to the bit", cohortOf(hm, HomeMarket.Kind.DEFAULT, cell, s.key()) == null && inv.owned(s.key(), RE_OWNER) > own1 && hm.commonShare(g, r) < share1
+                && hm.account(r).share == hm.commonShare(g, r) && commonOf(g, r) == hm.commonShare(g, r));
+
+        // a recipe nobody but Real Estate holds keeps no account
+        for (HousingInventory.Stock x : inv.stock()) if (commonStock(x) && hm.account(x.key().recipe()) == null) {
+            BuildingsTemplate o = bm.getTemplate(x.key().recipe());
+            check("a structure of a project only Real Estate owns opens no account (" + o.getName() + ")", ParkingCheck.build(g, HousingForms.of(o.getId()).code(), 1, true) && hm.account(o.getId()) == null);
+            break;
+        }
+    }
 
     /* ======= 8 to 12: the homes households own, as positions that move with the people ======= */
 
