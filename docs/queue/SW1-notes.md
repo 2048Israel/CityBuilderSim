@@ -154,7 +154,8 @@ first main trace was an older driver's; run again, it is the one compared.)
 The other harnesses, one at a time on this PC:
 
   `./batch-check.sh NAME`, each exit 0 on the tree merged with 0.9.231 (WaterStaffCheck
-  and AutoBuildCheck run again on 0.9.232): WaterStaffCheck,
+  and AutoBuildCheck again on 0.9.232, and with EssentialWorksCheck and --fast on
+  REV-SW1's mend; seed 6's csv again byte-identical there): WaterStaffCheck,
   AutoBuildCheck, AskProceedsCheck, EssentialWorksCheck, WaterCheck,
   WorksFinanceCheck, PowerWiresCheck, AuctionCheck, InboxCheck, SaveFileCheck.
   None of them was changed: no label of theirs read the old words.
