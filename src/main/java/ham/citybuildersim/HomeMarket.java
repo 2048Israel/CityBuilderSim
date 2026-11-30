@@ -55,9 +55,9 @@ public final class HomeMarket {
     public static final double COHORT_CUT = .01;
     /** The least a cohort asks, of the quote, however long it has waited (estimated). */
     public static final double COHORT_FLOOR = .8;
-    /** The months in a step of the age a cohort's ask is struck at, so a class lists a few lots (ages 0, 3, 6, 9, 12 and over) and not a price for every month a cohort has waited (estimated). */
+    /** The months in a step of the age a cohort's ask is struck at, so a class lists a few lots (ages 0, 3, 6, up to 21 and over) and not a price for every month a cohort has waited (estimated). */
     public static final int COHORT_AGE_STEP = 3;
-    /** The age, in months, at which a cohort's ask stops falling: the last step, 12 and over (estimated). */
+    /** The age, in months, at which a cohort's ask stops falling: the last step, where COHORT_FLOOR binds (estimated). */
     public static final int COHORT_AGE_CAP = 21;
     /** The months of its operating outgoings Real Estate keeps before it spends its cash on a cohort's homes (estimated). */
     public static final double SPARE_MONTHS = 3;
