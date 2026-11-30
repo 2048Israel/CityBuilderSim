@@ -5044,6 +5044,9 @@ public class HouseholdBalance {
 
     private PaperDesk paperDesk;
 
+    /** The desk as set, for a harness that watches what it buys (BondPremiumCheck section 3). */
+    PaperDesk paperDesk() { return paperDesk; }
+
     public void setPaperDesk(PaperDesk desk) {
         this.paperDesk = desk;
         rebuildLiquidity();
