@@ -171,6 +171,8 @@ public class SaveFileCheck {
         assertTrue("HC1 native format61 refusal preserves bytes and the running loaded twin", nativeCard61Refusal(false));
         assertTrue("PW5 format63: native shipped format62 refusal preserves both files and the running loaded twin", nativeGrid62Refusal(false));
         assertTrue("RES3 refuses the genuine shipped format62, format63, format64, format65 and format66 pairs with both files and the running city intact", nativeHousingBoundaryRefusal(false));
+        System.out.println("--- UX3: the alerts' months of money through a reform and a save ---");
+        assertTrue("a dismissed alert of the treasury's reformed in the middle crosses DataSave and the load path, its two years in the new money", AlertsCheck.saveChecks());
         System.out.println("--- R2c: paid IP service flows cross the save objects ---");
         assertTrue("nonzero IP charges survive DataSave, HistorySave and the load restorers", LicenceFeesCheck.saveChecks());
         assertTrue("the public works' licence crosses DataSave, HistorySave and the load restorers between its capture and its payment", PublicLicenceCheck.saveChecks());

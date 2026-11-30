@@ -24251,6 +24251,8 @@ public class Game {
         for (int i = 0; i < rateHistory.length; i++) rateHistory[i] *= scale;
 
         if (historySave != null) historySave.redenominate(scale);
+        // ...and the alerts' months of a figure in money (UX3): the treasury's two years, drawn against its steps in the new money.
+        alerts.redenominate(scale);
         // DZ1: the trade by partner's money and its finished years; cityExportPriceLevel() and tradeByNation() weigh the world's prices by them.
         if (partnerTrade != null) partnerTrade.redenominate(scale);
 

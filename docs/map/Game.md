@@ -1,4 +1,4 @@
-# Game.java - 24,357 lines · 1096 methods · 34 constants · model
+# Game.java - 24,359 lines · 1096 methods · 34 constants · model
 
 `ham/citybuildersim/Game.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -473,13 +473,13 @@
 | 21764 | `private long pendingWorkforce` | Set by loadGame() from the save, consumed by the next rebuildSimulationState(). |
 | 24004 | `private boolean bankAllowanceToOpen` | True between reading a save from before 0.7.8 and the end of its load: its bank's allowance is set up there. |
 | 24056 | `private final Denomination denomination` |  |
-| 24350 | `private boolean forcedReform` |  |
+| 24352 | `private boolean forcedReform` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 24333 | **type** `public class Game` |  |
+| 20 | 24335 | **type** `public class Game` |  |
 | 72 | 1 | `public DecisionLog getDecisions()` | The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. |
 | 83 | 1 | `public AutoBuilder getAutoBuilder()` | Automatic building (0.7.73): its settings, its log and its last pass. |
 | 95 | 1 | `public StrategicReserve getReserve()` | The city's strategic reserve (0.7.85). |
@@ -2048,13 +2048,13 @@
 | 23998 | 4 | `void seedFundLedger()` | THE FUND'S COST BASIS FOR A SAVE FROM BEFORE IT (0.7.39; the project's spec-fund-0739.md, 3.5): each market lot and bond at its market value this month, flagged as such, the rescue lot exact from the counters, one TRA... |
 | 24007 | 44 | `public void loadHistory(int slot)` |  |
 
-### THE CURRENCY REFORM (lines 24052-24357)
+### THE CURRENCY REFORM (lines 24052-24359)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 24063 | 18 | `private void seedMoneyConstants(double unit)` | Seeds every money constant struck in founding dollars at a unit: the load path's list since the reform, and since FX4 also buildWorld()'s at 1, so a new city does not keep the last loaded city's unit. |
 | 24082 | 1 | `public Denomination getDenomination()` |  |
 | 24085 | 3 | `public boolean canReformCurrency()` | Whether the reform button should be showing. |
-| 24116 | 218 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
-| 24345 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
+| 24116 | 220 | `public boolean reformCurrency(double factor)` | Lops zeros off the currency: one new dollar for `factor` old ones. |
+| 24347 | 4 | `boolean reformCurrencyForTest(double factor)` | The reform without the player's eligibility gates (price level and dated Bank of Canada), for a harness. |
 

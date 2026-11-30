@@ -306,11 +306,7 @@ final class AlertsScreen {
 
     /** What Build suggests for the need the alert reads, where the city builds for it; null for none. */
     private BuildAdvice.Suggestion advice(Alerts.Reading r) {
-        if (r.need() == null || !r.need().cityBuilds()) return null;
-        for (BuildAdvice.Suggestion s : BuildAdvice.suggest(ui.game)) {
-            if (s.need() != null && s.need().kind() == r.need().kind()) return s;
-        }
-        return null;
+        return r.need() == null || !r.need().cityBuilds() ? null : r.answeredBy(BuildAdvice.suggest(ui.game));
     }
 
     private static Node door(String words, String right, String svg, boolean first, Runnable go) {

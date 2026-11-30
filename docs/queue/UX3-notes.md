@@ -157,3 +157,30 @@ Not this batch's to edit. What a manual edition would say:
 
 - **UX4**: the needs sidebar, and the words "NEEDS YOU" on the pages (its brief has the list).
 - **UX8**: "$" and "R$" in the alerts' lines.
+- **The keyboard**: the row and the Alerts page take the mouse alone (REV-UX3's fourth, the orchestrator's call: Jerus's words are the
+  mouse's - "left click", "right click"). No mark can be reached by Tab, opened by Enter or put away by a key.
+
+## 8. The review's mends (REV-UX3 on 1886009d5)
+
+1. **What to do is the alert's own need's.** The page took the first suggestion of the same need kind, and GENERAL, CHILDCARE
+   and SENIOR are one kind, as the schools are, the plants and the wires, the burials and the plots: a Childcare alert could
+   say "Build a clinic". `Alerts.Reading.answeredBy()` matches the whole `BuildAdvice.Measure` (its `measureOf(need)`); a POWER
+   row the wires bind takes the grid's. AlertsCheck 12 runs each measure that shares a kind: answered by its own past every
+   other of its kind, and by none where only the others are there. ★ None is right where Build's three have no card for the need.
+2. **A currency reform divides what the alerts hold in money.** One kind's figure is money, the treasury's: `Alerts.redenominate()`
+   (called in `Game.reformCurrency()` beside `historySave`'s) divides its kept months. A step and what it was dismissed at count
+   thresholds, so they do not move; the thresholds are measured from a month's tax, which the reform divides, and the dollar under a
+   city with no tax (`Math.max(1, ...)`) was the founding dollar of the new money: it is `Denomination.money(1)` now, or a reform of a
+   small city moved its step from 4 to 2. AlertsCheck 10 (a dismissed, overdrawn treasury reformed 100 to 1: its months a hundredth, its last
+   month the reading's, the same step, no return and no story line, and the kinds divided the ones read in money) and SaveFileCheck (the same
+   through a save) are red without the call.
+3. **A month with no figure is a gap.** A kind that has months keeps one for every month since: a null where the city has no such figure or it
+   cannot be read, and one for each month it was not told of; the chart breaks its line there, and the rest stay under their own months. AlertsCheck 11.
+4. **The keyboard** is left, above.
+
+Mutations, each red in AlertsCheck: the reform's call gone (3 FAIL, and SaveFileCheck 1), no kind in money (4), the floor of a dollar (3), no gap
+without a figure (5), no gap for a month not told (2), a suggestion by kind alone (4).
+
+On the mends: AlertsCheck, FrameCheck, ToastCheck, InboxCheck, SaveFileCheck all OK; DenominationCheck's 16 reds are main's, line for line
+(ca3527fc8's classes, the same minute). The trace was taken before them and nothing in it reads `Alerts`: the mends touch no figure the model keeps but
+the alerts' own months and the dollar floor of the treasury's alert.

@@ -3,8 +3,10 @@ package ham.citybuildersim;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Every open condition the game warns of, one entry a kind, and what the player has put away.
@@ -282,6 +284,13 @@ public final class Alerts {
         public String pastWords(int step) {
             return !hasFigure() || step >= steps.length ? "" : words(unit, steps[step]);
         }
+
+        /** The first of Build's suggestions that is for the need it reads: the whole measure, its kind of care or its school with it; null for none. */
+        public BuildAdvice.Suggestion answeredBy(List<BuildAdvice.Suggestion> advice) {
+            BuildAdvice.Measure m = need == null || !need.cityBuilds() ? null : BuildAdvice.measureOf(need);
+            if (m != null) for (BuildAdvice.Suggestion s : advice) if (m.equals(s.measure())) return s;
+            return null;
+        }
     }
 
     /** A figure in a kind's unit. */
@@ -550,7 +559,7 @@ public final class Alerts {
         private void money() {
             CityNeeds.Need treasury = need(CityNeeds.Kind.TREASURY);
             if (treasury != null) {
-                double month = Math.max(1, CityNeeds.taxRaised(game));
+                double month = Math.max(game.getDenomination().money(1), CityNeeds.taxRaised(game));
                 row(Kind.TREASURY, treasury, finite(treasury.value()), new double[] {month, 0, -month, -3 * month, -6 * month, -12 * month}, false, Unit.MONEY,
                         treasury.level() >= 2 ? "The treasury is overdrawn" : "The treasury is low", Page.FINANCES, Page.TAXES);
             }
@@ -846,7 +855,11 @@ public final class Alerts {
                 standings.put(r.kind(), s);
             }
             tell(inbox, r, s, move(s, r, month), month);
-            if (r.hasFigure()) note(s, r.value(), again);
+            // A month its figure is not read is a gap in its line, or every month after it would stand one to the left; so is one the game has not told it of.
+            if (r.hasFigure() || !s.values.isEmpty()) {
+                for (int i = taken + 1; taken > 0 && i < month && !s.values.isEmpty() && i <= taken + TREND_MONTHS; i++) note(s, Double.NaN, false);
+                note(s, r.hasFigure() ? r.value() : Double.NaN, again);
+            }
         }
         taken = month;
         inbox.cullStories(month);
@@ -980,6 +993,17 @@ public final class Alerts {
 
     /** The month the figures were last taken: 0 before the first. */
     public int takenMonth() { return taken; }
+
+    /** The kinds whose figure is the city's money, not a share, a count or months: what a currency reform divides. */
+    private static final Set<Kind> IN_MONEY = EnumSet.of(Kind.TREASURY);
+
+    /** Whether the kind's figure is money: its readings are in Unit.MONEY, and only theirs (AlertsCheck). */
+    static boolean inMoney(Kind kind) { return IN_MONEY.contains(kind); }
+
+    /** A currency reform: the months kept of a figure in money, in the new money (Game.reformCurrency()); a step counts thresholds and a dismissal is none, so neither moves. */
+    public void redenominate(double scale) {
+        for (Standing s : standings.values()) if (inMoney(s.kind())) s.values.replaceAll(v -> v == null ? null : v * scale);
+    }
 
     /** Takes over a loaded city's standings: none in a save from before the alert row (UX3), which is nothing dismissed and no month of any figure. */
     public void restoreFrom(List<Standing> loaded, int takenMonth) {
