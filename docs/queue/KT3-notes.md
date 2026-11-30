@@ -46,7 +46,7 @@ and gate read the same in both trees.
 
 The gate box was not quiet from 14:00 to 17:25 UTC (ensembles, gates and dry runs end to
 end; my probe waits there for an idle box, no JVM and no served job, one JVM at a time):
-its table goes here when it has run.
+its table goes here when it has run, after FAR1's timed pair (the orchestrator's order).
 
 ## 2. What changed
 
@@ -87,6 +87,10 @@ its table goes here when it has run.
   t-bank b17dc762, t-bonds e7d8202f, t-borrow 85e65a1f, t-build 6f749e8b,
   t-house 666ae162, t-labour c9d7ad5b, t-month e599abf6, t-pop 8b933a09. Both runs end
   "All checks passed". No ensemble.
+  REV-KT3's note: the md5s play the month, not the player's hand. Card draws, presses, and
+  replayed and lots orders are not in them. Those order paths receive no draw's forecast:
+  `homes` goes into `BuildCard`'s readings only, and an order by hand is `buildStack()`'s,
+  which reads none.
 - **The pictures** (scratch `Kt3Pics`): at months 610 to 631 of one played city, 106
   drawings held still: the landlords' Investors page, its statement and the Homes cards
   (plain; every card pinned with orders dialled) at four months, every other sector's two
@@ -119,7 +123,8 @@ its table goes here when it has run.
   OrderSearchCheck green; OrderDoorCheck ("the landlord stands at HN1-A's edge") and
   HousingDoorCheck ("the window holds an order the door would have refused") one red
   each, main's exact lines in gate.txt.
-- **The pick is ALL** (Game.java), so a dry run is owed.
+- **REV-KT3: SHIP** at 09e43c6a7, no findings. The pick is ALL (Game.java): a dry run on the
+  orchestrator's mail.
 
 ## 4. For HO1, and the others in flight
 
