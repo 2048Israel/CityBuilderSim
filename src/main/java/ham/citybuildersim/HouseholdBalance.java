@@ -1513,9 +1513,9 @@ public class HouseholdBalance {
             totalPeople += people;
             lastMealsEaten += c.mealsEaten * c.households;
             double ate = c.groceriesGot + c.mealsEaten * basketsPerMeal;
-            if (c.groceriesNeed > 0 && ate < c.groceriesNeed) {
-                hungryPeople += people * (1 - ate / c.groceriesNeed);
-            }
+            // Struck per household of the cell the sale fed, carried with them through the census, and counted there (PH1; countHunger()).
+            c.fedPeople = c.headcount();
+            c.wentShort = c.groceriesNeed > 0 && ate < c.groceriesNeed ? c.fedPeople * (1 - ate / c.groceriesNeed) : 0;
             /*
              * ...AND THE SAME AT FULL SHELVES (0.7.27): what the household
              * would have been short of had the shops handed over every basket
@@ -1526,9 +1526,7 @@ public class HouseholdBalance {
              * apart. Nothing reads it in the month.
              */
             double askedFed = c.groceriesAsked + c.mealsEaten * basketsPerMeal;
-            if (c.groceriesNeed > 0 && askedFed < c.groceriesNeed) {
-                hungryAtFullShelves += people * (1 - askedFed / c.groceriesNeed);
-            }
+            c.shortAtFullShelves = c.groceriesNeed > 0 && askedFed < c.groceriesNeed ? c.fedPeople * (1 - askedFed / c.groceriesNeed) : 0;
             /*
              * READ, THEN CLEARED, here rather than in clearWorking(), because
              * this field is the one thing in the cell that is deliberately a
@@ -1585,6 +1583,7 @@ public class HouseholdBalance {
 
         /* ---- the stock belongs to the people, not to the cells ---- */
         followThePeople(fresh, buffer, plan);
+        countHunger();
         // ...the board, on the census the clearing struck its leases on, billed with the rents (RES3, HousingMarket.strikeBoard()).
         BoardStrike boarded = board.apply(this);
         lastUnsettledRent += boarded.unsettled();
@@ -2103,6 +2102,39 @@ public class HouseholdBalance {
         return stocks;
     }
 
+    /**
+     * What a household remembers and takes with it when it changes cell (PH1),
+     * carried as its stocks are and never a holding: the last sale as it lived
+     * it, the year's investment income its food assistance is judged on, and
+     * the most it may owe on the bank's capital rule.
+     * WHY: each was the cell's, so an arrival was counted hungry, means-tested
+     * and rationed at the figures of whoever stood in the cell before it; 103
+     * people off EI came into a cell of 2^-43 households and 11 of them were
+     * hungry at its last meal (docs/queue/PH1.md).
+     *
+     * Nothing a newcomer brings: it bought nothing here at the last sale, and
+     * owes nothing. The meal and the ceiling end with the household, as a
+     * borrower's status does; the year's income goes with the holdings it
+     * came from, to the heirs.
+     */
+    private void memories(java.util.List<Stock> stocks) {
+        stocks.add(new Memory(c -> c.wentShort, (c, v) -> c.wentShort = v, true, false));
+        stocks.add(new Memory(c -> c.shortAtFullShelves, (c, v) -> c.shortAtFullShelves = v, true, false));
+        stocks.add(new Memory(c -> c.fedPeople, (c, v) -> c.fedPeople = v, true, false));
+        stocks.add(new Memory(c -> c.meansIncome, (c, v) -> c.meansIncome = v, false, false));
+        // The ceiling moves as the debt it is struck on does. Free is every cell's alike (setCapitalRule()), and no position.
+        for (Household c : cells) if (Double.isInfinite(c.capitalCeiling)) return;
+        stocks.add(new Memory(c -> c.capitalCeiling, (c, v) -> c.capitalCeiling = v, true, true));
+    }
+
+    /** One of memories(): whether it ends with the household, and whether it is an allowance of debt, which a child never claims and a charged-off household leaves without. */
+    private record Memory(ToDoubleFunction<Household> read, java.util.function.ObjDoubleConsumer<Household> write,
+                          boolean borrowerStatus, boolean notAChildsToClaim) implements Stock {
+        public double get(Household c) { return read.applyAsDouble(c); }
+        public void set(Household c, double v) { write.accept(c, v); }
+        public double bankruptPosition(Household c) { return notAChildsToClaim ? 0 : get(c); }
+    }
+
     /** One existing row/city routing calculation shared by every component of each security. */
     private final class SecurityRoute {
         final double[] delta = new double[cells.length], rowKeep = new double[Household.STOCK_GROUPS],
@@ -2194,6 +2226,7 @@ public class HouseholdBalance {
     private void followThePeople(double[] fresh, double[] buffer, Plan plan, boolean quote) {
         int[] named = new int[3];
         java.util.List<Stock> stocks = stocks(named);
+        memories(stocks);
         final int loanSlot = named[0];
         final int paperSlot = named[1];
         final int bondSlot = named[2];
@@ -5591,6 +5624,24 @@ public class HouseholdBalance {
         if (total > 0) for (int r = 0; r < ROWS; r++) out[r] /= total;
         else java.util.Arrays.fill(out, 0);
         return out;
+    }
+
+    /**
+     * The hungry, on the census the month settles (PH1): each cell's people at
+     * the last sale as they lived it, whichever cell they bought from. People
+     * who came to the city since bought nothing at it and are counted from
+     * the next: they were counted at their cell's outcome before.
+     */
+    private void countHunger() {
+        for (Household c : cells) {
+            if (c.households > 0 && c.fedPeople > 0) {
+                // A survivor brings its whole household's meal: never more people than live there.
+                double of = c.households * Math.min(1, c.headcount() / c.fedPeople);
+                hungryPeople += of * c.wentShort;
+                hungryAtFullShelves += of * c.shortAtFullShelves;
+            }
+            c.wentShort = c.shortAtFullShelves = c.fedPeople = 0;
+        }
     }
 
     /** Share of the city going short of food, 0-1. What the health service reads. */
