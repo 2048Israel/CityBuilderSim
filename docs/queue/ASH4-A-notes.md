@@ -243,14 +243,35 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   nothing unsettled, its holders holding all of it), and keeps the runoff and the audits. With main's own
   fixture on the narrowed model it is red (2 lines: "fixture: the city carries a note", "...and runs its note off"), so
   the city's cap is the cause and the mend stays. Sections 11 on play fresh Games; the merged head's run reached section 21 with no FAIL, and the dry run owes the rest.
-- **On the merge with 0.9.229** (afe980625; MKR1's Markets and UX2's frame, no line of the batch's touched): IssueCapCheck
-  and AuctionCheck green, HoldersCheck main's 4 known reds.
+- **On the merges with 0.9.229 and 0.9.233** (afe980625, e91a861e4; no line of the batch's touched, the model's lines those
+  bring are MKR1's and HBS1's): IssueCapCheck and AuctionCheck green, HoldersCheck main's 4 known reds, on each.
 - **LongPlaytest** is the dry run's, on the gate box.
 - The pick is ALL (`HouseholdBalance` has 53 readers, and `AllChecks` changed), so a dry run is owed.
-- **The ensemble on the narrowed model (ASH4-A-3)**, on the gate box on 41cd9e220 (main 0.9.227, with BPM1, merged), scored
+- **The ensemble that counts (ASH4-A-4)**, on the gate box on d498d7fd0 (main 0.9.229 merged), scored against
+  `docs/ensemble/0.9.228.md` (0.9.229, UX2, moves no model line): 80 of 80 runs. Committed as `docs/ensemble/ASH4-A.md`.
+  Main has gone to 0.9.233 since, by UX6, KT2, HBS1 and UX3; HBS1 moves a loaded save's month and, by its own block, not a
+  trace of a city never saved.
+  - **M1** 0 in every policy, **T1** 16 of 16, **T2** passes in every policy. The verdict line reads **FAIL, hard 6 of 10**,
+    and F1 is the whole of it: 0.9.228's AUTO2, ZERO_SLACK, SHOCK and HIGH read 0 where this reads 1 of 16 each, one event,
+    seed 13 at m200, the same as ASH4-A-3's. (ZERO_HOT is at its baseline's count, 2: seeds 3, m204, and 15, m82.)
+  - **Shown to be WM1's line, by the same replay on this head** (the laptop, 0 cells differing from the box's rows: AUTO2 13 to
+    m206, 15,990 cells, ZERO_HOT 15 to m90, 6,942, ZERO_HOT 3 to m210, 16,302). With WM1's audit (`CentralBank` and
+    `LongPlaytest` of origin/batch/WM1) none of the three reads a finding. WM1's own runs on 0.9.228 read F1 0 of 80
+    (f97e372bd). So F1 reads FAIL here only because WM1 is not on main yet.
+  - **Info changes**: SHOCK K2 FAIL to PASS, HIGH R2 PASS to FAIL (.33 points for .63, against a line of .50).
+  - **Bank failures 174 against 159** (AUTO2 61 and 55, ZERO_SLACK 36 and 28, ZERO_HOT 18 and 24, SHOCK 30 and 26, HIGH 29 and
+    26). Counted once, 81 against 79; episodes 15 against 16 before m600, 34 against 33 in AUTO2, 47 against 47 in all
+    (sign-flip p .96). **So the 187 against 146 of ASH4-A-3 is gone here.** It reads as noise: MKR1 alone, which moves the
+    markets' last digits, moved the baseline itself from 70 to 79 counted once (146 to 159), and AUTO2's median population
+    from 7.84M to 6.98M, as much as the population gap ASH4-A-3 read (7.07M).
+  - **Final populations** (medians; by seed against 0.9.228's): AUTO2 6.83M for 6.98M (up 9, down 7, median ratio 1.02),
+    ZERO_SLACK 4.90M for 5.06M (8 and 8, 1.00), ZERO_HOT 15.9k for 17.4k (6 and 9, .92), SHOCK 160k for 166k (5 and 11, .90),
+    HIGH 71.1k for 71.2k (5 and 10, .89). SHOCK and HIGH are the same run to m600, so mostly one sample; a sign test on
+    either is past .2. One seed takes off late (AUTO2 seed 1 reaches 40,000 people at m1168, the last at 0.9.228 m804;
+    0.9.226 had m1234), so SHOCK and HIGH of that seed read 9.1k and 8.7k.
+- **The earlier one (ASH4-A-3)**, on the gate box on 41cd9e220 (main 0.9.227, with BPM1, merged), scored
   against `docs/ensemble/0.9.227.md`: 80 of 80 runs, **PASS, hard 10 of 10, 25 of 26 criteria** (one retired; AUTO2 A2,
-  the longest spell of yoy over 10%, fails on both). Committed as `docs/ensemble/ASH4-A.md`. It is to be run once more on the
-  merge with 0.9.228 (MKR1) after the review's SHIP.
+  the longest spell of yoy over 10%, fails on both).
   - **M1** 0 in every policy. **T2** passes in every policy. HIGH R2 goes FAIL to PASS.
   - **F1 is at the baseline's counts, not at 0**, and passes by "at most the baseline's": AUTO2, ZERO_SLACK, SHOCK and HIGH 1 of
     16 each, ZERO_HOT 2 of 16, all "the window lent beyond eligible collateral after haircuts", WM1's finding. The four
@@ -315,11 +336,8 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
     (the readings around them were 76 to 84%). Probes ran beside a named KeptCheck. A run of mine was ended by a PID
     found afterwards in a listing of `java.exe`, matched by its three harness names, not captured when it started.
 
-- **Where it stands (2026-11-30, 03:30).** REV-ASH4-A's look is SHIP (02:32). The merge with 0.9.229 is pushed. Owed, in
-  this order: the 80-run ensemble on it (label ASH4-A-4, `BASELINE=docs/ensemble/0.9.228.md bash
-  tools/ensemble/ensemble.sh ASH4-A-4`, on the box, after the nightly and WM1's; if WM1 ships before it starts, merge it and
-  use docs/ensemble/WM1.md), its table as docs/ensemble/ASH4-A.md, this file's and the ship file's figures, 'dry run?',
-  the dry run on GO, 'ready' with the readiness marker dropped last. The ensemble was held over the laptop's 05:00 restart.
+- **Where it stands (2026-11-30).** REV-ASH4-A's look is SHIP; the merge with 0.9.233 is pushed; the ensemble is in. Owed:
+  'dry run?', the dry run on GO, 'ready' with the readiness marker dropped last.
 
 ## 5. For Jerus
 
@@ -333,11 +351,11 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
 - **A large issue where the others' room is short now sells less.** On ASH4's town the 30-year ask of four times the
   households' spare raises 2,186k of face where it raised 6,015k, because the bank's room cannot take the rest at the
   default ceiling.
-- **What it costs, read on one pair of long runs (section 4).** Bank failures read 187 against 0.9.227's 146, and AUTO2
-  ends at 7.07M against 7.84M (HIGH 78k against 87k), inside T2's line. Neither is significant: 187 is mostly one sample
-  counted four times (83 against 70 counted once). The paper the households no longer buy goes to the bank at the same
-  yield, and costs it about 2 points of capital ratio, its room never short; the treasury's interest is +1.3%. Whether
-  that thinner ratio makes the failures is not shown.
+- **What it costs, read on one pair of long runs (section 4).** The paper the households no longer buy goes to the bank
+  at the same yield, and the one cost measured is its capital ratio, about 2 points thinner, its room never short; the
+  treasury's interest is +1.3%. Bank failures read 174 against 0.9.228's 159 (81 against 79 with the shared months
+  counted once) and the long runs end at 6.83M for 6.98M in AUTO2: no different. (ASH4-A-3 had read 187 against 146, and
+  7.07M for 7.84M, against 0.9.227; that gap reads as noise: MKR1's rounding alone moves AUTO2's median as much.)
 - **The open question is ASH4-B's**: whether a business's bond at issue should be capped too (section 7).
 
 ## 6. For the manual
