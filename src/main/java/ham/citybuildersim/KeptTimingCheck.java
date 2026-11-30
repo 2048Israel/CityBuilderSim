@@ -251,6 +251,9 @@ public final class KeptTimingCheck {
     /** The most of a section's pages built new that may still be held when it ends: the last one drawn, and what the toolkit keeps of it. */
     static final int FRESH_HELD = 3;
 
+    /** How long those pages may take to be let go (ms): a figure still counting up or a bar still growing holds its page to its end (SectorScreen.SWEEP_MILLIS, the longest of them, 0.7 s), and the pages are drawn faster than that. */
+    static final int HELD_MS = 5_000;
+
     /** A page's redraw and its passes, and what they cost (ms); it may throw as the bench's draws do. */
     interface Redraw {
         double run() throws Exception;
@@ -671,8 +674,14 @@ public final class KeptTimingCheck {
             return f[0] + f[1] + f[2];
         });
         System.out.printf("  the page's month (its draw, CSS and layout), median of %d: kept %.1f ms, built new %.1f ms%n", samples, cost[0], cost[1]);
+        long left = System.nanoTime(), counted = left;
         int held = fx(() -> held(freshPages));
-        check("...and its " + (WARM_MONTHS + samples) + " pages built new were let go as it went (" + held + " held)", held <= FRESH_HELD);
+        while (held > FRESH_HELD && (counted - left) / 1e6 < HELD_MS) {
+            Thread.sleep(100);
+            held = fx(() -> held(freshPages));
+            counted = System.nanoTime();
+        }
+        check(String.format("...and its %d pages built new were let go as it went (%d held, %.1f s after)", WARM_MONTHS + samples, held, (counted - left) / 1e9), held <= FRESH_HELD);
         timed(cost[0], budget, "the kept month on " + page.name() + " is within " + dial + " (" + budget + " ms)");
     }
 }
