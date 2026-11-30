@@ -1,4 +1,4 @@
-# BuildCard.java - 1,969 lines · 100 methods · 14 constants · model
+# BuildCard.java - 1,999 lines · 103 methods · 14 constants · model
 
 `ham/citybuildersim/BuildCard.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -30,9 +30,9 @@
 > Pure: it reads the city and changes nothing. Every figure is a model read,
 > or a ratio of two, and each is named where it is made below.
 
-**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (68), [Game](Game.md) (66), [BuildAdvice](BuildAdvice.md) (54), [Sector](Sector.md) (43), [Good](Good.md) (34), [NewUnit](NewUnit.md) (30), [Sectors](Sectors.md) (19), [Forestry](Forestry.md) (10), [Refining](Refining.md) (9), [JobType](JobType.md) (9), [Resource](Resource.md) (9), [StrategicReserve](StrategicReserve.md) (8), [CareType](CareType.md) (7), [Ports](Ports.md) (7), [BuildingType](BuildingType.md) (7), [Oil](Oil.md) (5), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [SpreadPlanner](SpreadPlanner.md) (5), [Retail](Retail.md) (4), [BuildingManager](BuildingManager.md) (4), [Formats](Formats.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [ExtractionSector](ExtractionSector.md) (3), [ConstructionControl](ConstructionControl.md) (2), [WorksValue](WorksValue.md) (2), [Bank](Bank.md) (2), [Haulage](Haulage.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [Deposit](Deposit.md) (2)... and 12 more
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (71), [Game](Game.md) (69), [BuildAdvice](BuildAdvice.md) (54), [Sector](Sector.md) (45), [Good](Good.md) (34), [NewUnit](NewUnit.md) (30), [Sectors](Sectors.md) (19), [Forestry](Forestry.md) (10), [Refining](Refining.md) (9), [JobType](JobType.md) (9), [Resource](Resource.md) (9), [StrategicReserve](StrategicReserve.md) (8), [CareType](CareType.md) (7), [Ports](Ports.md) (7), [BuildingType](BuildingType.md) (7), [BuildingManager](BuildingManager.md) (5), [Oil](Oil.md) (5), [LandManager](LandManager.md) (5), [ProcessingSector](ProcessingSector.md) (5), [SpreadPlanner](SpreadPlanner.md) (5), [Retail](Retail.md) (4), [Formats](Formats.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [ExtractionSector](ExtractionSector.md) (3), [ConstructionControl](ConstructionControl.md) (2), [WorksValue](WorksValue.md) (2), [Bank](Bank.md) (2), [Haulage](Haulage.md) (2), [BusinessInvestment](BusinessInvestment.md) (2), [Deposit](Deposit.md) (2)... and 12 more
 
-**Used by (44):** [AdviceValueOracle](AdviceValueOracle.md), [BridgeCheck](BridgeCheck.md), [BuildAdvice](BuildAdvice.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingStackCheck](BuildingStackCheck.md), [CementConcrete](CementConcrete.md), [ChildcareCheck](ChildcareCheck.md), [CoalMining](CoalMining.md), [ConstructionControlCheck](ConstructionControlCheck.md), [CopperMining](CopperMining.md), [CopperRefining](CopperRefining.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Forestry](Forestry.md), [GoldMining](GoldMining.md), [HeavyIndustry](HeavyIndustry.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HousingCheck](HousingCheck.md), [HydroCheck](HydroCheck.md), [KeptBench](KeptBench.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [Mining](Mining.md), [NewUnitCheck](NewUnitCheck.md), [OilCheck](OilCheck.md), [PortCheck](PortCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [Quarrying](Quarrying.md), [ReadPathCheck](ReadPathCheck.md), [RoadCheck](RoadCheck.md), [RunWorksCheck](RunWorksCheck.md), [SectorFlow](SectorFlow.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [StaffingDrawCheck](StaffingDrawCheck.md), [SubstationCheck](SubstationCheck.md), [TownGridCheck](TownGridCheck.md), [WaterCheck](WaterCheck.md), [WellCheck](WellCheck.md), [WoodProducts](WoodProducts.md), [WorksFinanceCheck](WorksFinanceCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningViewCheck](ZoningViewCheck.md)
+**Used by (47):** [AdviceValueOracle](AdviceValueOracle.md), [BridgeCheck](BridgeCheck.md), [BuildAdvice](BuildAdvice.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingLook](BuildingLook.md), [BuildingStackCheck](BuildingStackCheck.md), [CementConcrete](CementConcrete.md), [ChildcareCheck](ChildcareCheck.md), [CoalMining](CoalMining.md), [ConstructionControlCheck](ConstructionControlCheck.md), [CopperMining](CopperMining.md), [CopperRefining](CopperRefining.md), [EssentialWorksCheck](EssentialWorksCheck.md), [Forestry](Forestry.md), [GoldMining](GoldMining.md), [HeavyIndustry](HeavyIndustry.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [HousingCheck](HousingCheck.md), [HydroCheck](HydroCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandmassCheck](LandmassCheck.md), [LongPlaytest](LongPlaytest.md), [Mining](Mining.md), [NewUnitCheck](NewUnitCheck.md), [OilCheck](OilCheck.md), [PortCheck](PortCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [Quarrying](Quarrying.md), [ReadPathCheck](ReadPathCheck.md), [RoadCheck](RoadCheck.md), [RunWorksCheck](RunWorksCheck.md), [SectorFlow](SectorFlow.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [StaffingDrawCheck](StaffingDrawCheck.md), [SubstationCheck](SubstationCheck.md), [TownGridCheck](TownGridCheck.md), [WaterCheck](WaterCheck.md), [WellCheck](WellCheck.md), [WoodProducts](WoodProducts.md), [WorksFinanceCheck](WorksFinanceCheck.md), [ZoningScreen](ZoningScreen.md), [ZoningViewCheck](ZoningViewCheck.md)
 
 ## Sections
 
@@ -46,11 +46,11 @@
 | 778 | A BERTH'S PAYBACK AND THE DEPOT'S LINE (FR4, 2026-10-20; the study's |
 | 815 | A GROUP OF CARDS, SCALED AND TAGGED |
 | 992 | THE INVESTORS' LINE (market cards) |
-| 1254 | EVERY GATE (0.7.75, the sector statements' R4) |
-| 1377 | THE MATERIALS' CARDS (0.7.142, batch I13; docs/studies/spec-materials.md |
-| 1794 | THE WORD'S KIND (0.7.30) |
-| 1886 | ONE SECTOR'S INVESTORS (0.7.30) |
-| 1940 | THE VERDICT ON AN ORDER |
+| 1266 | EVERY GATE (0.7.75, the sector statements' R4) |
+| 1389 | THE MATERIALS' CARDS (0.7.142, batch I13; docs/studies/spec-materials.md |
+| 1806 | THE WORD'S KIND (0.7.30) |
+| 1898 | ONE SECTOR'S INVESTORS (0.7.30) |
+| 1970 | THE VERDICT ON AN ORDER |
 
 ## Enum constants
 
@@ -91,30 +91,30 @@
 | 1038 | `BuildCard.GateKind.LOSS` |  |
 | 1038 | `BuildCard.GateKind.INTEREST` |  |
 | 1038 | `BuildCard.GateKind.LENDER` |  |
-| 1274 | `BuildCard.Mark.PASS` |  |
-| 1274 | `BuildCard.Mark.FAIL` |  |
-| 1274 | `BuildCard.Mark.NONE` |  |
-| 1826 | `BuildCard.WordKind.BUILDING` |  |
-| 1826 | `BuildCard.WordKind.SELLING` |  |
-| 1826 | `BuildCard.WordKind.LAND` |  |
-| 1826 | `BuildCard.WordKind.STAFF` |  |
-| 1826 | `BuildCard.WordKind.LICENCE` |  |
-| 1826 | `BuildCard.WordKind.ORE` |  |
-| 1826 | `BuildCard.WordKind.SUPPLY` |  |
-| 1826 | `BuildCard.WordKind.CREDIT` |  |
-| 1826 | `BuildCard.WordKind.MONEY` |  |
-| 1826 | `BuildCard.WordKind.ENOUGH` |  |
-| 1826 | `BuildCard.WordKind.NONE` |  |
-| 1826 | `BuildCard.WordKind.OTHER` |  |
-| 1949 | `BuildCard.VerdictKind.NO_DEPOSIT` |  |
-| 1949 | `BuildCard.VerdictKind.NO_LICENCE` |  |
-| 1949 | `BuildCard.VerdictKind.NO_LAND` |  |
-| 1949 | `BuildCard.VerdictKind.BILL` |  |
-| 1949 | `BuildCard.VerdictKind.MONTHS` |  |
-| 1949 | `BuildCard.VerdictKind.NO_COAST` |  |
-| 1949 | `BuildCard.VerdictKind.NO_RIVER` |  |
-| 1949 | `BuildCard.VerdictKind.NO_BRIDGE` |  |
-| 1949 | `BuildCard.VerdictKind.NO_WATER` |  |
+| 1286 | `BuildCard.Mark.PASS` |  |
+| 1286 | `BuildCard.Mark.FAIL` |  |
+| 1286 | `BuildCard.Mark.NONE` |  |
+| 1838 | `BuildCard.WordKind.BUILDING` |  |
+| 1838 | `BuildCard.WordKind.SELLING` |  |
+| 1838 | `BuildCard.WordKind.LAND` |  |
+| 1838 | `BuildCard.WordKind.STAFF` |  |
+| 1838 | `BuildCard.WordKind.LICENCE` |  |
+| 1838 | `BuildCard.WordKind.ORE` |  |
+| 1838 | `BuildCard.WordKind.SUPPLY` |  |
+| 1838 | `BuildCard.WordKind.CREDIT` |  |
+| 1838 | `BuildCard.WordKind.MONEY` |  |
+| 1838 | `BuildCard.WordKind.ENOUGH` |  |
+| 1838 | `BuildCard.WordKind.NONE` |  |
+| 1838 | `BuildCard.WordKind.OTHER` |  |
+| 1979 | `BuildCard.VerdictKind.NO_DEPOSIT` |  |
+| 1979 | `BuildCard.VerdictKind.NO_LICENCE` |  |
+| 1979 | `BuildCard.VerdictKind.NO_LAND` |  |
+| 1979 | `BuildCard.VerdictKind.BILL` |  |
+| 1979 | `BuildCard.VerdictKind.MONTHS` |  |
+| 1979 | `BuildCard.VerdictKind.NO_COAST` |  |
+| 1979 | `BuildCard.VerdictKind.NO_RIVER` |  |
+| 1979 | `BuildCard.VerdictKind.NO_BRIDGE` |  |
+| 1979 | `BuildCard.VerdictKind.NO_WATER` |  |
 
 ## Constants
 
@@ -125,21 +125,27 @@
 | 495 | `BuildCard.ROAD_PER` | `"trip over " + BuildAdvice.LIFE_MONTHS / 12 + " years, with its land"` | What a road card's first bar is per (0.7.70): a trip it takes off the road, over its life, its ground in it - BuildAdvice.lifetime() over BuildAdvice.unit(); the bar's (i) says the rest. |
 | 1056 | `BuildCard.DRY_OIL` | `"dry oil"` | A DEPOSIT gate's word for a land Oil Well (0.7.103): its count is of dry sites (Game.sitesFor()). |
 | 1059 | `BuildCard.NO_FEED` | `"no feed: no crude unit stands to run its stream"` | What a conversion unit's card says in place of a loss with no crude unit standing to feed it (0.7.103). |
-| 1521 | `BuildCard.NOTHING_TO_WASH` | `"no raw coal goes unwashed"` | What a washing plant's feed gate says while its sector's coking mines make no raw coal its plants do not wash (CoalMining.unwashed()). |
-| 1829 | `BuildCard.LAND_WORDS` | `{ "no land", "short of homes" }` | The phrases each kind is read by, in lower case; a word starting "Could not build" is LAND as well, and one starting "Declined" is MONEY unless CREDIT took it. |
-| 1831 | `BuildCard.STAFF_WORDS` | `{ "could staff" }` | ...STAFF's. |
-| 1833 | `BuildCard.LICENCE_WORDS` | `{ "licence", "licences" }` | ...LICENCE's: whole words, so the plural as well. |
-| 1835 | `BuildCard.ORE_WORDS` | `{ "deposit", "ore", "forest", "field", "fields", "worked out" }` | ...ORE's: the ground has none - and since 0.7.138 Forestry's, the forest it may cut (none, or too little for E); since 0.7.142 a field of its type and a resource worked out, named as itself ("no coking coal left in th... |
-| 1837 | `BuildCard.SUPPLY_WORDS` | `{ "fabricates", "will not sell" }` | ...SUPPLY's. |
-| 1839 | `BuildCard.CREDIT_WORDS` | `{ "borrowing ban", "bank", "default point", "down payment", "lender", "mortga...` | ...CREDIT's. |
-| 1841 | `BuildCard.MONEY_WORDS` | `{ "below cost", "no margin", "worth sinking", "worth building", "cost more th...` | ...MONEY's. |
-| 1845 | `BuildCard.ENOUGH_WORDS` | `{ "ahead of", "already", "covers all", "months of work queued", "months of wo...` | ...ENOUGH's. |
+| 1533 | `BuildCard.NOTHING_TO_WASH` | `"no raw coal goes unwashed"` | What a washing plant's feed gate says while its sector's coking mines make no raw coal its plants do not wash (CoalMining.unwashed()). |
+| 1841 | `BuildCard.LAND_WORDS` | `{ "no land", "short of homes" }` | The phrases each kind is read by, in lower case; a word starting "Could not build" is LAND as well, and one starting "Declined" is MONEY unless CREDIT took it. |
+| 1843 | `BuildCard.STAFF_WORDS` | `{ "could staff" }` | ...STAFF's. |
+| 1845 | `BuildCard.LICENCE_WORDS` | `{ "licence", "licences" }` | ...LICENCE's: whole words, so the plural as well. |
+| 1847 | `BuildCard.ORE_WORDS` | `{ "deposit", "ore", "forest", "field", "fields", "worked out" }` | ...ORE's: the ground has none - and since 0.7.138 Forestry's, the forest it may cut (none, or too little for E); since 0.7.142 a field of its type and a resource worked out, named as itself ("no coking coal left in th... |
+| 1849 | `BuildCard.SUPPLY_WORDS` | `{ "fabricates", "will not sell" }` | ...SUPPLY's. |
+| 1851 | `BuildCard.CREDIT_WORDS` | `{ "borrowing ban", "bank", "default point", "down payment", "lender", "mortga...` | ...CREDIT's. |
+| 1853 | `BuildCard.MONEY_WORDS` | `{ "below cost", "no margin", "worth sinking", "worth building", "cost more th...` | ...MONEY's. |
+| 1857 | `BuildCard.ENOUGH_WORDS` | `{ "ahead of", "already", "covers all", "months of work queued", "months of wo...` | ...ENOUGH's. |
+
+## Fields (state)
+
+| line | field | says |
+|---:|---|---|
+| 1219 | `static long weighings` | How many times a building has been weighed (KT2): a harness's count, so that a page which shows no building's estimate can be shown to ask for none. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 1933 | **type** `public final class BuildCard` | One build card's figures, for every one of the buildings in buildings.json (0.7.25; 143 of them since FR3, the Bulk Berth): what it gives the city and in what unit, its price per unit of that, the scarce resource it t... |
+| 37 | 1963 | **type** `public final class BuildCard` | One build card's figures, for every one of the buildings in buildings.json (0.7.25; 143 of them since FR3, the Bulk Berth): what it gives the city and in what unit, its price per unit of that, the scarce resource it t... |
 | 39 | 1 | `private BuildCard()` |  |
 
 ### WHAT KIND OF CARD (lines 41-132)
@@ -232,7 +238,7 @@
 | 979 | 7 | `public static Note noteOf(Game game, Sector sector)` | The note of the group a sector's own buildings are compared under on Build (0.7.30): the Sectors screen's flow reads a seller-priced good's capacity off it - the shops' coverage, the counters', the kitchens' seats, th... |
 | 988 | 3 | `static double counted(Game game, Sector sector, double flow)` | A month's flow the save does not carry, or NaN while no month has run since the load (Game.hasMonthRun(); until 0.7.102, while the sector had no word for the month - the word is saved since). |
 
-### THE INVESTORS' LINE (market cards) (lines 992-1253)
+### THE INVESTORS' LINE (market cards) (lines 992-1265)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -254,82 +260,86 @@
 | 1187 | 14 | **type** `public record Investors(String building, String slot, Sector owner, boolean theirs, boolean yoursToo, long ...` | The investors' line's figures. |
 | 1191 | 1 | `public boolean showOwn()` _(in BuildCard.Investors)_ | "this one:" is said when there is a gate, no investor is already building it, and the word does not already name it. |
 | 1199 | 1 | `public boolean showPlanned()` _(in BuildCard.Investors)_ | ...and for a materials building the planner's gate is said in its place (0.7.142): the first its sector asks, in SpreadPlanner's words, on the same terms - when it fails one, no investor is building it and the word do... |
-| 1202 | 19 | `public static Investors investors(Game game, BuildingsTemplate t)` |  |
-| 1223 | 3 | `static Gate gate(Game game, BuildingsTemplate t, Sector owner, double estimate)` | The first gate investors would stop this building at now, in buildStack()'s order and then the planners': null when it passes them all. |
-| 1228 | 25 | `static Gate gate(Game game, NewUnit nu, Sector owner, double estimate)` | ...for one new building already resolved (QN1): its own licensed posts and staffing. |
+| 1203 | 1 | **type** `private record Site(long onSite, boolean theirs, boolean yoursToo)` | A building's site as its investors' line says it (KT2): what is on it for anyone's order, whether investors have an order with value left on it, and the city as well. |
+| 1205 | 12 | `private static Site site(Game game, BuildingsTemplate t)` |  |
+| 1221 | 12 | `public static Investors investors(Game game, BuildingsTemplate t)` |  |
+| 1235 | 3 | `static Gate gate(Game game, BuildingsTemplate t, Sector owner, double estimate)` | The first gate investors would stop this building at now, in buildStack()'s order and then the planners': null when it passes them all. |
+| 1240 | 25 | `static Gate gate(Game game, NewUnit nu, Sector owner, double estimate)` | ...for one new building already resolved (QN1): its own licensed posts and staffing. |
 
-### EVERY GATE (0.7.75, the sector statements' R4) (lines 1254-1376)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1274 | 1 | **type** `public enum Mark` | A gate's answer for one building: it passes, it fails, or it is not a gate this building has. |
-| 1277 | 1 | **type** `public record GateMark(GateKind kind, Mark mark, Gate failure)` | One gate's answer: its kind (LOSS is "it pays", INTEREST "it carries its interest on its whole cost"), the mark, and gate()'s figures when it fails. |
-| 1292 | 22 | **type** `public record Appraisal(BuildingsTemplate template, Sector owner, List<GateMark> gates, double estimate, do...` | One building at every gate (R4). |
-| 1296 | 4 | `public Gate first()` _(in BuildCard.Appraisal)_ | The first gate it fails - gate()'s answer - or null when it passes them all. |
-| 1302 | 5 | `public List<GateMark> failures()` _(in BuildCard.Appraisal)_ | Every gate it fails, in order. |
-| 1309 | 4 | `public Mark at(GateKind kind)` _(in BuildCard.Appraisal)_ | Its mark at one gate. |
-| 1316 | 50 | `public static Appraisal appraise(Game game, BuildingsTemplate t)` | Every gate investors would ask this building at now, and what one would earn, cost and be paid for with. |
-| 1368 | 8 | `public static List<Appraisal> appraiseAll(Game game, Sector sector)` | Every market building one sector owns, appraised at every gate, in the catalogue's order: the investor report's (R4). |
-
-### THE MATERIALS' CARDS (0.7.142, batch I13; docs/studies/spec-materials.md (lines 1377-1793)
+### EVERY GATE (0.7.75, the sector statements' R4) (lines 1266-1388)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1416 | 5 | `public static boolean materials(Game game, BuildingsTemplate t)` | Whether a building is one of the nine materials industries' (0.7.142): its owner a ProcessingSector or an ExtractionSector. |
-| 1437 | 6 | **type** `public record Stands(Resource resource, Deposit.FieldType type, int sites, long owned, long committed, doub...` | Where a building on a typed resource's sites stands (0.7.142): its resource and the type of field it needs (null for ANY - a quarry), the sites one takes, the city's sites of its type and those spoken for (Game.sitesF... |
-| 1441 | 1 | `public boolean anyType()` _(in BuildCard.Stands)_ | Whether it stands on its resource's fields of either type (a Quarry, a Large Quarry). |
-| 1445 | 17 | `public static Stands stands(Game game, BuildingsTemplate t)` | ...for a building on a typed resource's sites (iron, coal, copper, stone); null for any other. |
-| 1468 | 1 | **type** `public record Hydro(long free, long slots, int sites, double widthM, double headM)` | Where a Hydro Station stands (HY1): the slots free of the stations the city's linked hydro sites hold in all (Game.hydroSlotsFree(), hydroSlots()), how many sites that is, and the best linked site's river width and he... |
-| 1476 | 1 | **type** `public record Bridge(BridgeSurvey.Result survey, String farName, Game.BridgeSpan span, double landings)` | Where a long bridge would go (ET6): the crossing the model surveyed toward the landmass the card picked (Game.bridgeSurvey()), the far landmass's name as the card says it, one bridge's span (Game.bridgeSpan(): its dol... |
-| 1479 | 8 | `public static Bridge bridge(Game game, BuildingsTemplate t)` | ...for a bridge; null for any other building and for a game with no city. |
-| 1489 | 7 | `public static Hydro hydro(Game game, BuildingsTemplate t)` | ...for a hydro station; null for any other building. |
-| 1510 | 9 | **type** `public record Weighed(double earns, double cost, double vans, double fleet, double hurdle, ham.citybuilders...` | A materials building weighed by the rule its sector orders by (0.7.142): what one more would earn a month at the city's values, its freight in it (FR2: its vans' wear and diesel and its bulk's city legs at Haulage's q... |
-| 1514 | 1 | `public double score()` _(in BuildCard.Weighed)_ | What it earns a month on its whole cost; 0 with no cost (SpreadPlanner.Candidate.score()). |
-| 1517 | 1 | `public boolean passes()` _(in BuildCard.Weighed)_ | Whether it passes every gate its sector asks. |
-| 1534 | 3 | `public static Weighed weighed(Game game, BuildingsTemplate t)` | ...a works by its sector's own appraisal (ProcessingSector.appraise(): the candidate the plan weighs, to the bit); a mine, a crew or a washing plant as its sector's plan weighs one - ExtractionSector .estimatedMonthly... |
-| 1539 | 32 | `public static Weighed weighed(Game game, NewUnit nu)` | ...for one new building already resolved (QN1): the earnings, vans and crew's cut of its own recipe. |
-| 1580 | 1 | **type** `public record Power(double gen, double draw, double bought, double sold, double soldValue)` | A works' own power (0.7.142): the kW it makes (BuildingsTemplate .getGen()), its draw, what it buys past what it makes and what it sells the grid past its draw (powerBought(), powerSold()), and what that sells for a m... |
-| 1582 | 3 | `public static Power power(Game game, BuildingsTemplate t)` |  |
-| 1587 | 6 | `public static Power power(Game game, NewUnit nu)` | ...for one new building already resolved (QN1): the power of its own recipe. |
-| 1606 | 1 | **type** `public record OldMetalBought(Good metal, double intake, double price, double arisen, double standingTake, d...` | The city's old metal a yard buys (0.7.142; OldMetal, the spec's 2.9): the metal (STEEL for a Scrap Yard, COPPER for a Scrap Copper Refinery), what one takes a month at nameplate (BuildingsTemplate .oldMetal()), what i... |
-| 1608 | 20 | `public static OldMetalBought oldMetal(Game game, BuildingsTemplate t)` |  |
-| 1630 | 1 | **type** `public record Buyer(Sector sector, double takes)` | One sector here that buys a good (0.7.142): what its standing buildings take of it a month at nameplate (Sector.getInputAtCapacity()) - none while none stands. |
-| 1641 | 12 | `public static List<Buyer> buyers(Game game, Good g)` | Every sector here whose catalogue holds a building that uses `g`, in Sectors' order, with what its standing buildings take a month at nameplate (0.7.142): who could buy the good in this city. |
-| 1664 | 5 | **type** `public record Outlet(Good good, double made, boolean captive, double ownTakes, List<Buyer> others)` | What one of a materials building makes of a good, and where it goes (0.7.142): its tonnes a month at nameplate (Stands.makes() for a building on sites, its row's for any other), whether its owner's own works take it f... |
-| 1667 | 1 | `public boolean ships()` _(in BuildCard.Outlet)_ | Whether nothing here buys it: no other sector, and its owner does not take it first. |
-| 1671 | 16 | `public static List<Outlet> outlets(Game game, BuildingsTemplate t)` | ...each good one makes, in its makes' order; empty for a building that is not a materials one. |
-| 1701 | 28 | `public static List<Sector.Line> chainLines(Game game, Sector sector)` | A materials sector's chain as its Sectors page's lines (0.7.142; each of the nine industries' ownLines() ends on them): its works' own power, when any standing makes some - what they make (BuildingsTemplate .getGen())... |
-| 1740 | 2 | **type** `public record CrewRule(double cuttable, double committed, double cut, double months, double monthsWith, boo...` | E, the crew rule (0.7.142; sectors.Forestry, E AND THE PLAN; spec-zoning 3 and board 3): the forest Forestry may cut (LandManager .cuttableForest()), every crew's cut a month standing and on site (Forestry.crewsCut(tr... |
-| 1743 | 3 | `public static CrewRule crewRule(Game game, BuildingsTemplate t)` |  |
-| 1748 | 16 | `public static CrewRule crewRule(Game game, NewUnit t)` | ...for one new crew already resolved (QN1): the cut of its own recipe. |
-| 1766 | 4 | `public static CrewRule crewRule(Game game)` | ...the rule as the forest law's page says it: for the smallest crew in the catalogue (the one E refuses last); null with none. |
-| 1772 | 8 | `public static BuildingsTemplate smallestCrew(Game game)` | The crew in the catalogue that cuts least a month (Forestry.cutOf()), the first on a tie; null with none. |
-| 1782 | 6 | `static String eWords(CrewRule rule, BuildingsTemplate t)` | E's refusal in Forestry's plan's words (Forestry.eWords(), which BuildCardCheck 12 holds this to): the forest it may cut, and the months it would last with one more. |
-| 1790 | 3 | `static String a(String name)` | "a Logging Camp", "an Iron Mine": ProcessingSector.a()'s article. |
+| 1286 | 1 | **type** `public enum Mark` | A gate's answer for one building: it passes, it fails, or it is not a gate this building has. |
+| 1289 | 1 | **type** `public record GateMark(GateKind kind, Mark mark, Gate failure)` | One gate's answer: its kind (LOSS is "it pays", INTEREST "it carries its interest on its whole cost"), the mark, and gate()'s figures when it fails. |
+| 1304 | 22 | **type** `public record Appraisal(BuildingsTemplate template, Sector owner, List<GateMark> gates, double estimate, do...` | One building at every gate (R4). |
+| 1308 | 4 | `public Gate first()` _(in BuildCard.Appraisal)_ | The first gate it fails - gate()'s answer - or null when it passes them all. |
+| 1314 | 5 | `public List<GateMark> failures()` _(in BuildCard.Appraisal)_ | Every gate it fails, in order. |
+| 1321 | 4 | `public Mark at(GateKind kind)` _(in BuildCard.Appraisal)_ | Its mark at one gate. |
+| 1328 | 50 | `public static Appraisal appraise(Game game, BuildingsTemplate t)` | Every gate investors would ask this building at now, and what one would earn, cost and be paid for with. |
+| 1380 | 8 | `public static List<Appraisal> appraiseAll(Game game, Sector sector)` | Every market building one sector owns, appraised at every gate, in the catalogue's order: the investor report's (R4). |
 
-### THE WORD'S KIND (0.7.30) (lines 1794-1885)
+### THE MATERIALS' CARDS (0.7.142, batch I13; docs/studies/spec-materials.md (lines 1389-1805)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1826 | 1 | **type** `public enum WordKind` | What a sector's word is about. |
-| 1850 | 1 | `public static WordKind wordKind(String word)` | The kind of a word on its text alone. |
-| 1857 | 15 | `public static WordKind wordKind(String word, boolean building, boolean landBlocked)` | ...with what the text cannot say: whether investors have an order on site of one of the sector's buildings (`building`), and whether the month put it on Game.getLandBlockedSectors() (`landBlocked`). |
-| 1874 | 11 | `static boolean says(String text, String[] phrases)` | Whether any of the phrases is in the text as whole words: no letter or digit either side of it. |
+| 1428 | 5 | `public static boolean materials(Game game, BuildingsTemplate t)` | Whether a building is one of the nine materials industries' (0.7.142): its owner a ProcessingSector or an ExtractionSector. |
+| 1449 | 6 | **type** `public record Stands(Resource resource, Deposit.FieldType type, int sites, long owned, long committed, doub...` | Where a building on a typed resource's sites stands (0.7.142): its resource and the type of field it needs (null for ANY - a quarry), the sites one takes, the city's sites of its type and those spoken for (Game.sitesF... |
+| 1453 | 1 | `public boolean anyType()` _(in BuildCard.Stands)_ | Whether it stands on its resource's fields of either type (a Quarry, a Large Quarry). |
+| 1457 | 17 | `public static Stands stands(Game game, BuildingsTemplate t)` | ...for a building on a typed resource's sites (iron, coal, copper, stone); null for any other. |
+| 1480 | 1 | **type** `public record Hydro(long free, long slots, int sites, double widthM, double headM)` | Where a Hydro Station stands (HY1): the slots free of the stations the city's linked hydro sites hold in all (Game.hydroSlotsFree(), hydroSlots()), how many sites that is, and the best linked site's river width and he... |
+| 1488 | 1 | **type** `public record Bridge(BridgeSurvey.Result survey, String farName, Game.BridgeSpan span, double landings)` | Where a long bridge would go (ET6): the crossing the model surveyed toward the landmass the card picked (Game.bridgeSurvey()), the far landmass's name as the card says it, one bridge's span (Game.bridgeSpan(): its dol... |
+| 1491 | 8 | `public static Bridge bridge(Game game, BuildingsTemplate t)` | ...for a bridge; null for any other building and for a game with no city. |
+| 1501 | 7 | `public static Hydro hydro(Game game, BuildingsTemplate t)` | ...for a hydro station; null for any other building. |
+| 1522 | 9 | **type** `public record Weighed(double earns, double cost, double vans, double fleet, double hurdle, ham.citybuilders...` | A materials building weighed by the rule its sector orders by (0.7.142): what one more would earn a month at the city's values, its freight in it (FR2: its vans' wear and diesel and its bulk's city legs at Haulage's q... |
+| 1526 | 1 | `public double score()` _(in BuildCard.Weighed)_ | What it earns a month on its whole cost; 0 with no cost (SpreadPlanner.Candidate.score()). |
+| 1529 | 1 | `public boolean passes()` _(in BuildCard.Weighed)_ | Whether it passes every gate its sector asks. |
+| 1546 | 3 | `public static Weighed weighed(Game game, BuildingsTemplate t)` | ...a works by its sector's own appraisal (ProcessingSector.appraise(): the candidate the plan weighs, to the bit); a mine, a crew or a washing plant as its sector's plan weighs one - ExtractionSector .estimatedMonthly... |
+| 1551 | 32 | `public static Weighed weighed(Game game, NewUnit nu)` | ...for one new building already resolved (QN1): the earnings, vans and crew's cut of its own recipe. |
+| 1592 | 1 | **type** `public record Power(double gen, double draw, double bought, double sold, double soldValue)` | A works' own power (0.7.142): the kW it makes (BuildingsTemplate .getGen()), its draw, what it buys past what it makes and what it sells the grid past its draw (powerBought(), powerSold()), and what that sells for a m... |
+| 1594 | 3 | `public static Power power(Game game, BuildingsTemplate t)` |  |
+| 1599 | 6 | `public static Power power(Game game, NewUnit nu)` | ...for one new building already resolved (QN1): the power of its own recipe. |
+| 1618 | 1 | **type** `public record OldMetalBought(Good metal, double intake, double price, double arisen, double standingTake, d...` | The city's old metal a yard buys (0.7.142; OldMetal, the spec's 2.9): the metal (STEEL for a Scrap Yard, COPPER for a Scrap Copper Refinery), what one takes a month at nameplate (BuildingsTemplate .oldMetal()), what i... |
+| 1620 | 20 | `public static OldMetalBought oldMetal(Game game, BuildingsTemplate t)` |  |
+| 1642 | 1 | **type** `public record Buyer(Sector sector, double takes)` | One sector here that buys a good (0.7.142): what its standing buildings take of it a month at nameplate (Sector.getInputAtCapacity()) - none while none stands. |
+| 1653 | 12 | `public static List<Buyer> buyers(Game game, Good g)` | Every sector here whose catalogue holds a building that uses `g`, in Sectors' order, with what its standing buildings take a month at nameplate (0.7.142): who could buy the good in this city. |
+| 1676 | 5 | **type** `public record Outlet(Good good, double made, boolean captive, double ownTakes, List<Buyer> others)` | What one of a materials building makes of a good, and where it goes (0.7.142): its tonnes a month at nameplate (Stands.makes() for a building on sites, its row's for any other), whether its owner's own works take it f... |
+| 1679 | 1 | `public boolean ships()` _(in BuildCard.Outlet)_ | Whether nothing here buys it: no other sector, and its owner does not take it first. |
+| 1683 | 16 | `public static List<Outlet> outlets(Game game, BuildingsTemplate t)` | ...each good one makes, in its makes' order; empty for a building that is not a materials one. |
+| 1713 | 28 | `public static List<Sector.Line> chainLines(Game game, Sector sector)` | A materials sector's chain as its Sectors page's lines (0.7.142; each of the nine industries' ownLines() ends on them): its works' own power, when any standing makes some - what they make (BuildingsTemplate .getGen())... |
+| 1752 | 2 | **type** `public record CrewRule(double cuttable, double committed, double cut, double months, double monthsWith, boo...` | E, the crew rule (0.7.142; sectors.Forestry, E AND THE PLAN; spec-zoning 3 and board 3): the forest Forestry may cut (LandManager .cuttableForest()), every crew's cut a month standing and on site (Forestry.crewsCut(tr... |
+| 1755 | 3 | `public static CrewRule crewRule(Game game, BuildingsTemplate t)` |  |
+| 1760 | 16 | `public static CrewRule crewRule(Game game, NewUnit t)` | ...for one new crew already resolved (QN1): the cut of its own recipe. |
+| 1778 | 4 | `public static CrewRule crewRule(Game game)` | ...the rule as the forest law's page says it: for the smallest crew in the catalogue (the one E refuses last); null with none. |
+| 1784 | 8 | `public static BuildingsTemplate smallestCrew(Game game)` | The crew in the catalogue that cuts least a month (Forestry.cutOf()), the first on a tie; null with none. |
+| 1794 | 6 | `static String eWords(CrewRule rule, BuildingsTemplate t)` | E's refusal in Forestry's plan's words (Forestry.eWords(), which BuildCardCheck 12 holds this to): the forest it may cut, and the months it would last with one more. |
+| 1802 | 3 | `static String a(String name)` | "a Logging Camp", "an Iron Mine": ProcessingSector.a()'s article. |
 
-### ONE SECTOR'S INVESTORS (0.7.30) (lines 1886-1939)
+### THE WORD'S KIND (0.7.30) (lines 1806-1897)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1909 | 8 | **type** `public record SectorInvestors(Sector owner, String word, WordKind kind, List<Investors> buildings, boolean ...` | One sector's investors. |
-| 1913 | 3 | `public Investors line()` _(in BuildCard.SectorInvestors)_ | The sector's line as a build card's line is worded: its own name, its word, no gate of its own. |
-| 1918 | 21 | `public static SectorInvestors sectorInvestors(Game game, Sector sector)` |  |
+| 1838 | 1 | **type** `public enum WordKind` | What a sector's word is about. |
+| 1862 | 1 | `public static WordKind wordKind(String word)` | The kind of a word on its text alone. |
+| 1869 | 15 | `public static WordKind wordKind(String word, boolean building, boolean landBlocked)` | ...with what the text cannot say: whether investors have an order on site of one of the sector's buildings (`building`), and whether the month put it on Game.getLandBlockedSectors() (`landBlocked`). |
+| 1886 | 11 | `static boolean says(String text, String[] phrases)` | Whether any of the phrases is in the text as whole words: no letter or digit either side of it. |
 
-### THE VERDICT ON AN ORDER (lines 1940-1969)
+### ONE SECTOR'S INVESTORS (0.7.30) (lines 1898-1969)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1949 | 1 | **type** `public enum VerdictKind` |  |
-| 1952 | 3 | **type** `public record Verdict(VerdictKind kind, Game.BuildQuote quote, double figure, Resource site)` | The verdict, the quote it is on, and how short: sq ft of land, cash, or the months to wait - and, refused for a deposit, whose sites it needs (0.7.62; null otherwise). |
-| 1953 | 1 | `public Verdict(VerdictKind kind, Game.BuildQuote quote, double figure)` _(in BuildCard.Verdict)_ |  |
-| 1956 | 13 | `public static Verdict verdict(Game game, BuildingsTemplate t, long n)` |  |
+| 1926 | 8 | **type** `public record SectorInvestors(Sector owner, String word, WordKind kind, boolean theirs, boolean yoursToo, l...` | One sector's investors, nothing weighed: what it filed, and what is on its sites. |
+| 1930 | 3 | `public Investors line()` _(in BuildCard.SectorInvestors)_ | The sector's line as a build card's line is worded: its own name, its word, no gate of its own. |
+| 1936 | 3 | `private static boolean investedBy(Game game, Sector sector, BuildingsTemplate t)` | Whether a building is one the sector's investors put up: a market building it owns, Retail's bank branch among them (ownerOf()). |
+| 1941 | 7 | `public static List<Investors> sectorBuildings(Game game, Sector sector)` | Each market building a sector's investors put up, weighed, with its own line (investors()), in the catalogue's order: its Investors page's list. |
+| 1949 | 20 | `public static SectorInvestors sectorInvestors(Game game, Sector sector)` |  |
+
+### THE VERDICT ON AN ORDER (lines 1970-1999)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1979 | 1 | **type** `public enum VerdictKind` |  |
+| 1982 | 3 | **type** `public record Verdict(VerdictKind kind, Game.BuildQuote quote, double figure, Resource site)` | The verdict, the quote it is on, and how short: sq ft of land, cash, or the months to wait - and, refused for a deposit, whose sites it needs (0.7.62; null otherwise). |
+| 1983 | 1 | `public Verdict(VerdictKind kind, Game.BuildQuote quote, double figure)` _(in BuildCard.Verdict)_ |  |
+| 1986 | 13 | `public static Verdict verdict(Game game, BuildingsTemplate t, long n)` |  |
 

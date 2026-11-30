@@ -9,6 +9,8 @@ adds its line here, not in `CLAUDE.md`.
 
 
     src/main/java/ham/citybuildersim/
+        Alerts.java                every open condition the game warns of, one entry a kind (38), its state, figure and steps, the page that mends it, and what the player has put away: measure() reads the city, takeMonth() moves the standings, view() is the row (UX3)
+        AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
@@ -223,7 +225,8 @@ adds its line here, not in `CLAUDE.md`.
                                    holds it
         CityNeeds.java             NEEDS YOU, measured (0.7.24): everything with a lever against its own line,
                                    in the panel's order - moved out of ui/SummaryScreen whole, so the left
-                                   panel, the header's "Needs you" chip and the Build overview read one list;
+                                   panel, the header's "Needs you" chip (both gone with UX3: the alert row reads it
+                                   through Alerts) and the Build overview read one list;
                                    and SERVED (0.7.41), the one verdict every service gauge is read by -
                                    supply over demand, its lines turned over; since 0.7.106 a care row's
                                    supply the staffed beds less the priced out
@@ -961,7 +964,8 @@ adds its line here, not in `CLAUDE.md`.
                                    share), StatementView.java (0.7.74: SectorStatements' rows set as an
                                    accountant sets them, and the Summary | Statement switch the sector pages
                                    and the bank's share), Ladder.java (every dial, since 0.7.6), Palette.java (the colours, and
-                                   its nested Fonts, which loads IBM Plex since 0.7.21), Icons.java, and
+                                   its nested Fonts, which loads IBM Plex since 0.7.21), Icons.java (the outlines),
+                                   BuildingLook.java (UX6: a building's icon and colour, asked in one place; UX1's families), and
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,
@@ -997,7 +1001,12 @@ adds its line here, not in `CLAUDE.md`.
                                    FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
                                    from outside), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
                                    figures, out of UserInterface; a figure's line yields to the tooltip when the
-                                   row lacks the room, as at the laptop's 1,536 window), and
+                                   row lacks the room, as at the laptop's 1,536 window), and AlertRow.java (UX3: a
+                                   mark per open warning under the strip, red before amber, eight and then "+N", its
+                                   card under the pointer; beside the panel, or in the wide sheet's path line) with
+                                   AlertsScreen.java (the panel a mark opens: one alert with its figure, its two years
+                                   against its steps, what to do and "Dismiss until it worsens"; the open, the dismissed
+                                   and the history lists), and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a
                                    sale takes as three chips and a yield box - fair plus a point, a yield
                                    named, or Fill it - one for each cap: Borrow's, the rollover's,
