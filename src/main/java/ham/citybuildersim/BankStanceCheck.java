@@ -121,6 +121,20 @@ public final class BankStanceCheck {
         check("sustained adequate capital releases the funded bank and ends its offer",
                 deep.payoutStance() != Bank.Payout.UNDER_MINIMUM && !deep.wantsPreferred()
                         && !deep.mayOfferPreferred() && deep.preferredOfferSize() == 0);
+        Bank leverage = new Bank();
+        double deposits = Bank.PAID_IN_PER_BRANCH * Bank.RESTORATION_MONTHS;
+        leverage.refresh(1, 0, 0, 0, 0, 0);
+        leverage.setForeignDeposits(deposits);
+        leverage.setCash(deposits * (1 + leverage.leverageMinimum() / 2));
+        strike(leverage, 1);
+        check("fixture: a cash-only book is under minimum with leverage binding",
+                leverage.leverageBinds() && leverage.getWeightedBook() == 0
+                        && leverage.equity() > 0 && leverage.equity() < leverage.minimumEquity());
+        double exposure = leverage.exposure(), issue = leverage.preferredOfferSize();
+        leverage.issuePreferred(issue, 1, 0);
+        check("the actual leverage-bound preferred issue reaches its target even after the issue cash raises exposure",
+                issue > 0 && leverage.exposure() > exposure
+                        && leverage.equity() >= leverage.targetEquity() - 4 * Math.ulp(leverage.targetEquity()));
     }
 
     static void savedHold() {
@@ -162,11 +176,159 @@ public final class BankStanceCheck {
                 back.payoutStance() != Bank.Payout.UNDER_MINIMUM && back.adequateCapitalMonths() == 0);
     }
 
+    /** A standing bank is built by the fixture, rather than waiting for a city's investor. */
+    static Game nativeCity(String label) {
+        return SaveFileCheck.quietlyGet(() -> {
+            Game g = new Game(GameFiles.scratch("bank-stance-" + label));
+            g.run();
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            g.buildStack(SaveFileCheck.template(g, "Commercial Bank"), 1, true);
+            g.toggleNextMonth();
+            return g;
+        });
+    }
+
+    /**
+     * A stale desk carrying value is lost by Exchange.takeMonth's actual markSecurities
+     * writer, after the first resolve and the old dividend phase. Cash leaves the
+     * requested equity after that loss; no held decision or monthly guard is reset.
+     */
+    static double lateDeskClose(Game g, double equityAfterMark) {
+        Bank b = g.getBank();
+        double shock = Math.max(b.topEquity(), Math.max(Math.abs(b.equity()), b.minimumEquity()))
+                * Bank.RESTORATION_MONTHS;
+        b.restoreSecurities(b.getSecurities() + shock);
+        equityAt(b, shock + equityAfterMark);
+        check("fixture: before the late desk loss the native bank is solvent and above target",
+                !b.isInsolvent() && b.equity() > b.targetEquity());
+        SaveFileCheck.quietly(g::toggleNextMonth);
+        System.out.printf("native m%d late mark %.9f equity %.9f minimum %.9f target %.9f stance %s%n",
+                g.getMonth(), b.getMarkChange(), b.equity(), b.minimumEquity(), b.targetEquity(),
+                b.payoutStance().name().toLowerCase(java.util.Locale.ROOT));
+        check("fixture: the native exchange's hard mark writer booked the late loss", b.getMarkChange() < -shock / 2);
+        return shock;
+    }
+
+    /**
+     * Solve the fixture's cash, not the assertion: native running/funding costs can exceed
+     * half a young bank's minimum. Fresh copies of one snapshot bound the same raw
+     * positive-under-minimum premise; neither the held enum nor the offer chooses a try.
+     * BUTTON on the copies exposes a negative result instead of hiding it with a rescue.
+     */
+    static void lateUnderClose(Game g) throws java.io.IOException {
+        SaveFileCheck.quietly(() -> g.saveGame(SaveFileCheck.HAND_SLOT, "late mark fixture"));
+        g.awaitSaves();
+        double afterMark = g.getBank().minimumEquity() / 2;
+        for (int attempt = 0; attempt < Bank.RESTORATION_MONTHS; attempt++) {
+            Game probe = new Game(GameFiles.scratch("bank-late-mark-bound"));
+            SaveFileCheck.copyBankSave(g, probe);
+            SaveFileCheck.quietly(() -> probe.loadGameSave(SaveFileCheck.HAND_SLOT));
+            probe.setRescueMode(TreasuryFund.RescueMode.BUTTON);
+            lateDeskClose(probe, afterMark);
+            Bank b = probe.getBank();
+            if (!b.isInsolvent() && b.equity() > 0 && b.equity() < b.minimumEquity()) break;
+            afterMark += b.minimumEquity() / 2 - b.equity();
+        }
+        lateDeskClose(g, afterMark);
+    }
+
+    static void nativeReads(Game g) {
+        Bank b = g.getBank();
+        double[] before = b.capitalRecordToSave();
+        double[] lines = b.monthLinesToSave();
+        double[] pools = MoneyAudit.pools(g);
+        for (int read = 0; read < 20; read++) {
+            b.payoutDecision(); b.status(); b.lendingStance();
+            g.isPreferredOfferPending(); g.preferredOfferSize();
+            PolicyPreview.realDepositRateAt(g, .05);
+            PolicyPreview.spendFactorAt(g, .05);
+            PolicyPreview.taxTake(g, g.getEconomyManager().getTaxPolicy());
+            PolicyPreview.ruleAt(g, DebtManager.Strictness.values()[0]);
+        }
+        check("native advice and PolicyPreview reads preserve every capital bit, statement line and money pool",
+                Arrays.equals(before, b.capitalRecordToSave()) && Arrays.equals(lines, b.monthLinesToSave())
+                        && Arrays.equals(pools, MoneyAudit.pools(g)));
+        check("the native bank's advice agrees with its held restoration restriction",
+                b.payoutDecision().contains("restoration") && b.lendingStance().contains("restoring")
+                        && b.dividendDue(b.getPayoutProfit()) == 0 && !b.buysBackOwnShares());
+    }
+
+    static void adequateNativeClose(Game g) {
+        Bank b = g.getBank();
+        equityAt(b, Math.max(b.topEquity(), b.targetEquity()) * Bank.RESTORATION_MONTHS);
+        SaveFileCheck.quietly(g::toggleNextMonth);
+        check("fixture: the native adequate close really finishes above target", b.equity() > b.targetEquity());
+    }
+
+    static void nativeClose() throws java.io.IOException {
+        System.out.println("--- 5. the native Game close shares its final late-loss decision with payouts, offers and advice ---");
+        Game pending = nativeCity("pending");
+        Bank b = pending.getBank();
+        check("fixture: the bank is standing and its common shares are issued",
+                b.getBranches() > 0 && pending.getEquity().getShares(Equity.BANK) > 0 && b.minimumEquity() > 0);
+        lateUnderClose(pending);
+        check("a late native loss enters UNDER_MINIMUM and posts its offer on that very close",
+                b.equity() > 0 && b.equity() < b.minimumEquity()
+                        && b.payoutStance() == Bank.Payout.UNDER_MINIMUM && pending.isPreferredOfferPending());
+        check("the actual common payout and register both retain zero after the late loss",
+                b.getDividendsPaid() == 0 && pending.getEquity().getDividendThisMonth(Equity.BANK) == 0);
+        nativeReads(pending);
+        for (int adequate = 1; adequate <= Bank.RESTORATION_MONTHS; adequate++) {
+            adequateNativeClose(pending);
+            boolean released = adequate == Bank.RESTORATION_MONTHS;
+            check("native adequate close " + adequate + " holds or releases the pending offer with the stance",
+                    released ? b.payoutStance() != Bank.Payout.UNDER_MINIMUM && !pending.isPreferredOfferPending()
+                            : b.payoutStance() == Bank.Payout.UNDER_MINIMUM && pending.isPreferredOfferPending()
+                                    && b.getDividendsPaid() == 0 && b.adequateCapitalMonths() == adequate);
+        }
+        check("the released native bank actually pays its common owners",
+                b.getDividendsPaid() > 0 && pending.getEquity().getDividendThisMonth(Equity.BANK) == b.getDividendsPaid());
+
+        for (boolean accept : new boolean[] { false, true }) {
+            Game answered = nativeCity(accept ? "accepted" : "declined");
+            Bank bank = answered.getBank();
+            lateUnderClose(answered);
+            check("fixture: the native offer is waiting before its answer", answered.isPreferredOfferPending());
+            if (accept) check("fixture: the native preferred offer is accepted", answered.acceptPreferredOffer());
+            else answered.declinePreferredOffer();
+            int accepted = answered.getFund().getOffersAccepted();
+            int declined = answered.getFund().getOffersDeclined();
+            double preferred = bank.preferredOutstanding();
+            for (int adequate = 1; adequate < Bank.RESTORATION_MONTHS; adequate++) {
+                adequateNativeClose(answered);
+                check("answered native spell " + accept + " close " + adequate + " makes no duplicate offer or answer",
+                        bank.payoutStance() == Bank.Payout.UNDER_MINIMUM && !answered.isPreferredOfferPending()
+                                && !bank.mayOfferPreferred() && answered.getFund().getOffersAccepted() == accepted
+                                && answered.getFund().getOffersDeclined() == declined && bank.preferredOutstanding() == preferred
+                                && bank.getDividendsPaid() == 0 && bank.getPreferredDividendsThisMonth() == 0);
+            }
+            if (accept) check("preferred accrued at its original phase while the held plan prevented cash settlement",
+                    bank.getPreferredArrears() > 0 && preferred > 0);
+            nativeReads(answered);
+        }
+
+        for (TreasuryFund.RescueMode mode : TreasuryFund.RescueMode.values()) {
+            Game failed = nativeCity("late-resolution-" + mode);
+            failed.setRescueMode(mode);
+            Bank bank = failed.getBank();
+            int failures = bank.getFailures();
+            double hole = Math.max(bank.topEquity(), Math.abs(bank.equity())) * Bank.RESTORATION_MONTHS;
+            lateDeskClose(failed, -hole / 2);
+            check("late native loss is counted as a failure in its own month (" + mode + ")", bank.getFailures() == failures + 1);
+            check("final native strike sees the same month's resolution outcome (" + mode + ")",
+                    mode == TreasuryFund.RescueMode.AUTOMATIC
+                            ? !bank.isInsolvent() && bank.equity() >= bank.minimumEquity()
+                                    && bank.payoutStance() != Bank.Payout.FAILED
+                            : bank.isInsolvent() && bank.payoutStance() == Bank.Payout.FAILED);
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         straddling();
         releaseAndReads();
         offers();
         savedHold();
+        nativeClose();
         System.out.println(fails == 0 ? "BankStanceCheck ALL OK" : "BankStanceCheck FAIL " + fails);
         System.exit(fails == 0 ? 0 : 1);
     }

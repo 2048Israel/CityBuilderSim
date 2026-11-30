@@ -119,6 +119,26 @@ of its old fields changes meaning or offset.
   and preserves a new save's unstruck state. No save assertion is weakened.
 - `BKH1-current-fast`: exit 0, compiled checkpoint `8e6a260a4`, zero firm Stale
   findings. Further persistence/native-close proofs and final checks follow.
+- BKH1-proof's `SaveFileCheck` passes on `458bc1231`, including a mid-hold full
+  Game save resumed cold and warm, full JSON/bytes, every capital bit and money
+  pool through release and the next native close, and the legacy-tail load's
+  own first month. Existing assertions remain. Logs in the proof worktree's
+  `target/proof-second-suite.txt` and `target/SaveFile-proof.log`.
+- The same helper's native `BankStanceCheck` proofs pass for late hard marks,
+  pending-offer release cancellation, accepted/declined no-repeat spells,
+  actual payouts, preferred accrual, preview/advice purity and automatic/button
+  failure handling. Its new leverage fixture initially failed its own premise
+  because domestic deposits are not a liability in the net cash/book model;
+  the final patch correctly uses matching foreign deposits and cash, preserving
+  its positive-under-minimum and post-issue-target assertions. That correction
+  still needs its named rerun on the final strike boundary.
+
+The helper's first native under-minimum fixture did not cause its premise:
+ordinary running costs exceeded half the young bank's small minimum. The final
+fixture bounds pre-close cash on fresh copies of one snapshot, using only raw
+positive-under-minimum equity as the stopping condition. The real late desk
+mark writer, early healthy-capital premise and every final assertion remain.
+This follows the existing FundCheck's `startThatLeavesUnder` fixture pattern.
 
 Own diff review caught a phase requirement: the preferred dividend still accrues
 before anniversary redemption at the original dividend phase. Only its cash

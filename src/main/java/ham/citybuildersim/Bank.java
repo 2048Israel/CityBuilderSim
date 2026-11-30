@@ -2532,7 +2532,7 @@ public class Bank {
      * at the target, in the same build before the repayment at three years
      * was added (6 with it).
      *
-     * @return what it paid, to the city's fund
+     * Accrue before anniversary redemption; settlePreferredDividends() later pays the city's fund.
      */
     public void accruePreferredDividends() {
         double accrued = 0;

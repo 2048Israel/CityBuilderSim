@@ -3083,8 +3083,11 @@ public class SaveFileCheck {
         fundCity.setRescueMode(TreasuryFund.RescueMode.AUTOMATIC);
         fundCity.setCashForTest(fundCity.getCash() + 50_000 * PriceLevel.FACTOR);
         fundCity.fundPayIn(20_000 * PriceLevel.FACTOR);
-        fb.setCash(fb.getCash() - (fb.equity() - .9 * fb.minimumEquity()));
-        fundCity.getFund().noteOffered(fundCity.getMonth());
+        // BKH1: equity changed after a struck month cannot change its held decision.
+        // Cause the shortfall through the native late desk mark and let the next close post the offer.
+        BankStanceCheck.lateUnderClose(fundCity);
+        assertTrue("fixture: the native late mark leaves positive equity below minimum",
+                fb.getMarkChange() < 0 && fb.equity() > 0 && fb.equity() < fb.minimumEquity());
         assertTrue("fixture: the bank is under its minimum and its offer waits",
                 fb.wantsPreferred() && fundCity.isPreferredOfferPending());
         assertTrue("saved it with the offer waiting", fundCity.saveGame(3, "offer").ok);
@@ -3510,6 +3513,7 @@ public class SaveFileCheck {
         landPlotsCrossASave();
         constructionContinuesAfterALoad(root);
         handBuildsCrossASave(root);
+        bankHoldCrossesASave();
         brakeThresholdCrossesASave(root);
 
         cleanUp(root);
@@ -3525,6 +3529,101 @@ public class SaveFileCheck {
     /** Exact native .188 bytes, shared with HC1; no current JSON is converted. */
     static byte[] native60Bytes(String name) throws IOException {
         return nativeFixtureBytes("hc1-format60", name);
+    }
+
+    /** BKH1: the full loader, including a warm game, preserves the hold and its next native closes. */
+    static void bankHoldCrossesASave() throws IOException {
+        System.out.println("--- BKH1. a mid-restoration Game save resumes every bit, cold and warm; a legacy tail starts from its own books ---");
+        Game live = BankStanceCheck.nativeCity("save-live");
+        Bank bank = live.getBank();
+        BankStanceCheck.lateUnderClose(live);
+        assertTrue("fixture: a native close starts the restoration spell and its pending offer",
+                bank.equity() > 0 && bank.equity() < bank.minimumEquity()
+                        && bank.payoutStance() == Bank.Payout.UNDER_MINIMUM && live.isPreferredOfferPending());
+        int adequate = Bank.RESTORATION_MONTHS / 3;
+        for (int i = 0; i < adequate; i++) BankStanceCheck.adequateNativeClose(live);
+        assertTrue("fixture: the save is in the middle of a held spell, above target, with its offer still pending",
+                bank.equity() > bank.targetEquity() && bank.payoutStance() == Bank.Payout.UNDER_MINIMUM
+                        && bank.adequateCapitalMonths() == adequate && live.isPreferredOfferPending());
+        assertTrue("the mid-hold Game save succeeds", quietlyGet(() -> live.saveGame(HAND_SLOT, "bank hold")).ok);
+        live.awaitSaves();
+        byte[] saved = Files.readAllBytes(live.getGameFiles().saveFile(HAND_SLOT));
+        byte[] history = Files.readAllBytes(live.getGameFiles().historyFile(HAND_SLOT));
+        double[] decision = bank.capitalRecordToSave();
+        assertTrue("the saved capital record carries exactly four new tail slots",
+                decision.length == 3 + 4 * Bank.YEAR_MONTHS + 4);
+
+        Game cold = new Game(GameFiles.scratch("bank-hold-cold"));
+        Game warm = BankStanceCheck.nativeCity("save-warm");
+        assertTrue("fixture: the warm destination has a different month's decision before loading",
+                !java.util.Arrays.equals(warm.getBank().capitalRecordToSave(), decision));
+        for (Game twin : new Game[] { cold, warm }) {
+            copyBankSave(live, twin);
+            quietly(() -> twin.loadGameSave(HAND_SLOT));
+            assertTrue("cold/warm full Game load preserves every capital-record bit and the pending offer",
+                    twin.getLoadFailure() == null && java.util.Arrays.equals(decision, twin.getBank().capitalRecordToSave())
+                            && twin.isPreferredOfferPending() && twin.getBank().adequateCapitalMonths() == adequate);
+            handStandsAs("bank-hold-" + (twin == cold ? "cold" : "warm"), live, twin, twin == warm);
+        }
+        for (int close = adequate + 1; close <= Bank.RESTORATION_MONTHS + 1; close++) {
+            for (Game g : new Game[] { live, cold, warm }) BankStanceCheck.adequateNativeClose(g);
+            for (Game twin : new Game[] { cold, warm }) {
+                String at = "bank hold native close " + close + (twin == cold ? " cold" : " warm");
+                assertTrue(at + ": every saved decision bit matches uninterrupted play",
+                        java.util.Arrays.equals(bank.capitalRecordToSave(), twin.getBank().capitalRecordToSave()));
+                assertTrue(at + ": every money pool matches uninterrupted play to the bit",
+                        java.util.Arrays.equals(MoneyAudit.pools(live), MoneyAudit.pools(twin)));
+                handStandsAs(at, live, twin, twin == warm);
+            }
+            assertTrue("the native resumed plan releases and cancels its pending offer on exactly close " + close,
+                    close < Bank.RESTORATION_MONTHS
+                            ? bank.payoutStance() == Bank.Payout.UNDER_MINIMUM && live.isPreferredOfferPending()
+                            : bank.payoutStance() != Bank.Payout.UNDER_MINIMUM && !live.isPreferredOfferPending());
+        }
+
+        // Keep the original mid-hold save, not a reconstruction from the city after it has played on.
+        com.google.gson.JsonObject legacy = com.google.gson.JsonParser.parseString(new String(saved, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        com.google.gson.JsonArray oldRecord = legacy.getAsJsonArray("bankCapitalRecord");
+        while (oldRecord.size() > 3 + 4 * Bank.YEAR_MONTHS) oldRecord.remove(oldRecord.size() - 1);
+        int format = legacy.get("saveFormat").getAsInt();
+        Game legacyWarm = BankStanceCheck.nativeCity("save-legacy-warm");
+        BankStanceCheck.lateUnderClose(legacyWarm);
+        assertTrue("fixture: the old save is loaded over another city's active restoration spell",
+                legacyWarm.getBank().payoutStance() == Bank.Payout.UNDER_MINIMUM);
+        copyBankSave(live, legacyWarm);
+        Files.writeString(legacyWarm.getGameFiles().saveFile(HAND_SLOT), legacy.toString());
+        Files.write(legacyWarm.getGameFiles().historyFile(HAND_SLOT), history);
+        quietly(() -> legacyWarm.loadGameSave(HAND_SLOT));
+        Bank old = legacyWarm.getBank();
+        assertTrue("an old capital array loads without a format bump, from its own adequate restored equity",
+                legacyWarm.getLoadFailure() == null && format == GameVersion.SAVE_FORMAT
+                        && old.equity() > old.targetEquity() && old.payoutStance() != Bank.Payout.UNDER_MINIMUM
+                        && old.adequateCapitalMonths() == 0);
+        double[] initialized = old.capitalRecordToSave();
+        assertTrue("the full legacy loader initializes the missing tail at the saved month, rather than leaving a live-read null",
+                initialized[oldRecord.size()] == old.payoutStance().ordinal()
+                        && initialized[oldRecord.size() + 1] == 0
+                        && initialized[oldRecord.size() + 2] == legacyWarm.getMonth()
+                        && initialized[oldRecord.size() + 3] == 0);
+        assertTrue("the old array's complete preexisting ring prefix survives the full loader to the bit",
+                java.util.Arrays.equals(java.util.Arrays.copyOf(old.capitalRecordToSave(), oldRecord.size()),
+                        java.util.Arrays.copyOf(decision, oldRecord.size())));
+        int month = legacyWarm.getMonth();
+        quietly(legacyWarm::toggleNextMonth);
+        assertTrue("the old save's first native month strikes its own adequate equity, without inheriting the warm city's hold",
+                legacyWarm.getMonth() == month + 1 && old.equity() >= old.minimumEquity()
+                        && old.payoutStance() != Bank.Payout.UNDER_MINIMUM && old.adequateCapitalMonths() == 0
+                        && !legacyWarm.isPreferredOfferPending());
+    }
+
+    static void copyBankSave(Game from, Game to) throws IOException {
+        from.awaitSaves();
+        Path target = to.getGameFiles().saveFile(HAND_SLOT).getParent();
+        Files.createDirectories(target);
+        try (var files = Files.list(from.getGameFiles().saveFile(HAND_SLOT).getParent())) {
+            for (Path p : files.filter(Files::isRegularFile).toList())
+                Files.copy(p, target.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
     }
 
     static byte[] nativeCardBytes(int format, String name) throws IOException {
