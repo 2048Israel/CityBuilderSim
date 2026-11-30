@@ -3976,6 +3976,10 @@ public class SaveFileCheck {
         handCity(root, "plot-vault", plain, g -> { g.setLandPaidFromVault(true); plot(g, 1); }, 0);
         handCity(root, "plot-reformed", plain, g -> { plot(g, 1); reformed(g); }, 0);
         anOldSaveBoughtNone(root);
+        // ...and with its promises set before the first press (FO2, the opening policies' Start): the five dials and two standing subsidies.
+        handCity(root, "promises", plain, SaveFileCheck::promises, 0);
+        handCity(root, "promises-1900-gold", plain.withUnfitted(true).withGold(true), SaveFileCheck::promises, 0);
+        handCity(root, "promises-and-house", plain, g -> { promises(g); order(g, "House", 1, false); }, 1);
 
         // ...and into a game that has played another city: what a load does not strike is buildWorld()'s, so nothing of the other may stand.
         Founding in1900 = plain.withUnfitted(true);
@@ -3983,6 +3987,7 @@ public class SaveFileCheck {
         usedCity(root, "used-1900", in1900, plain, g -> order(g, "House", 1, false));
         usedCity(root, "used-1900-gold", in1900.withGold(true), plain, g -> { });
         usedCity(root, "used-by-1900", plain, in1900.withGold(true), g -> { });
+        usedCity(root, "used-promises", plain, plain, SaveFileCheck::promises);
     }
 
     /** A city founded and ordered, loaded into a game whose own city has played a year: today's, its drivers burning fuel, or 1900's, its homes lamp oil. */
@@ -4063,6 +4068,18 @@ public class SaveFileCheck {
         if (!g.reformCurrencyForTest(100)) throw new IllegalStateException("not reformed");
     }
 
+    /** The opening policies' five dials and two sectors, as their Start leaves them (PolicyScreen.applyOpening()): the model's pensions and EI, half of a voucher. */
+    static void promises(Game g) {
+        TaxPolicy p = g.getEconomyManager().getTaxPolicy();
+        p.setContributionRate(SocialSecurity.DEFAULT_CONTRIBUTION_RATE);
+        p.setPensionReplacement(SocialSecurity.DEFAULT_PENSION_REPLACEMENT);
+        p.setEiPremiumRate(Unemployment.DEFAULT_PREMIUM_RATE);
+        p.setEiBenefitRate(Unemployment.DEFAULT_BENEFIT_RATE);
+        p.setFoodAssistance(.5);
+        g.setAutoSubsidised(Sectors.RETAIL, true);
+        g.setAutoSubsidised(Sectors.OIL, true);
+    }
+
     static void takeBack(Game g, String name) {
         String key = ConstructionControl.keyOf(template(g, name));
         if (!g.cancelSite(key, true) || !g.getBuildingManager().getControl().isCancelling(key)) throw new IllegalStateException("the site of " + name + " was not cancelled");
@@ -4082,6 +4099,11 @@ public class SaveFileCheck {
 
     /** Saves the live city, loads a copy of the save into the other game, and presses both twice. */
     static void handPlaysOn(String kind, Game live, Game twin) throws IOException {
+        handPlaysOn(kind, live, twin, false);
+    }
+
+    /** ...a city a window has drawn (FO2) beside one none has: what the drawing left cached on it is not the city, so it is compared by its saves. */
+    static void handPlaysOn(String kind, Game live, Game twin, boolean drawn) throws IOException {
         assertTrue("saved (" + kind + ")", quietlyGet(() -> live.saveGame(HAND_SLOT, "hand")).ok);
         live.awaitSaves();
         Path from = live.getGameFiles().saveFile(HAND_SLOT).getParent(), to = twin.getGameFiles().saveFile(HAND_SLOT).getParent();
@@ -4092,7 +4114,7 @@ public class SaveFileCheck {
         }
         quietly(() -> twin.loadGameSave(HAND_SLOT));
         assertEquals("loaded (" + kind + ") at the live city's month", twin.getLoadFailure() + " " + twin.getMonth(), "null " + live.getMonth());
-        handStandsAs(kind, live, twin);
+        handStandsAs(kind, live, twin, drawn);
         for (int m = 1; m <= 2; m++) {
             quietly(live::toggleNextMonth);
             quietly(twin::toggleNextMonth);
@@ -4116,12 +4138,12 @@ public class SaveFileCheck {
      * two games in the founding month (where the load strikes nothing), and the two cities' own saves byte for byte. Comparing only after a
      * press hid two: the press takes the wages and burns the fuel again.
      */
-    static void handStandsAs(String kind, Game live, Game twin) throws IOException {
+    static void handStandsAs(String kind, Game live, Game twin, boolean drawn) throws IOException {
         String at = " (" + kind + ", before any press)";
         assertEquals("every job's wage, to the bit" + at, java.util.Arrays.toString(twin.getPopulationManager().getWagesPerType()),
                 java.util.Arrays.toString(live.getPopulationManager().getWagesPerType()));
         assertEquals("the month's fuel: the bill, the imports, the litres" + at, fuelOf(twin), fuelOf(live));
-        if (live.getMonth() == Game.FOUNDING_MONTH) {
+        if (live.getMonth() == Game.FOUNDING_MONTH && !drawn) {
             java.util.List<String> off = WholeState.off(live, twin, WholeState.NAMED.keySet());
             assertEquals("every field of the two games but the named" + at, firstOff(off), firstOff(java.util.List.of()));
         }
@@ -4173,6 +4195,8 @@ public class SaveFileCheck {
                     "servicesManager.utilitiesHandler.billedByStatement", "householdBalance.satiationPrice", "householdBalance.spendFactor",
                     "households.pensionPerSenior", "sickness.staysFactor", "sickness.longRecovery", "sickness.deathLift", "exchange.month", "bank.month");
             named("read at the founding alone: the standard is the saved regime", "founding.onGold");
+            named("the food assistance dial as the households were last told it: the load tells them as it strikes the month again, the next month before they plan on it (FO2)",
+                    "householdBalance.foodAssistance");
             named("the month the land office lists in, set as it lists", "landManager.market.month");
             named("the reserve's price, struck again as a reserve is set (Game.setFarmlandReserve())", "economyManager.zoning.farmlandShare");
         }
