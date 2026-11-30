@@ -397,16 +397,22 @@ title, a loan, an owner's bill or a home's quote. Its market posts savings, till
   owns: restated to the stock less EconomyManager.homesHeldElsewhereValue() (HO1's one figure for what left the sheet).
 - InvestCheck's fixture red ("the builders' wages have moved since founding...") and CarCheck's ("one household's money buys a car...") are main's (gate.txt).
 
-## Where I am (2026-11-30, 04:40, before the laptop's restart)
+## Where I am (2026-11-30, 06:00)
 
-Done and pushed: measurements, notes, HomeMarketCheck 32, the bank's book, the sales tax, the tiny-negative load fix, BondPremiumCheck's two
-assertions restated. Green after them: HomeMarket, Mortgage, SectorStatement, Equity, HousingInventory, HousingChoice, BuildingData, Parking,
-HousingMarket, Housing, HouseholdFlow, HouseholdMemory, HouseholdStage, LandlordPort, BankRules, BusinessServices, Crime, Bank (on the mend),
-BondPremium (on the mend); a played reload sweep (probe, Toronto and Lagos m120-168, 24 saves loaded, none refused, no figure under nothing).
-Main's own reds, the same here: InvestCheck (1), CarCheck (1), SaveSlotCheck's 25 ms line (169 ms on main's classes on this laptop, 181 ms here: the
-laptop's load). Left: ReloadCheck (over 600 s here: run with a long limit after the restart), HouseholdCheck-style others of the pick, the maps,
-"mends at", ensemble, dry run.
+Done and pushed: measurements, notes, HomeMarketCheck 1-33 (983 checks), the bank's book, the sales tax, the tiny-negative load fix, BondPremiumCheck's two
+assertions restated, the demolition (below). Green after them: HomeMarket, Mortgage, SectorStatement, Equity, HousingInventory, HousingChoice, BuildingData,
+Parking, HousingMarket, Housing, HouseholdFlow, HouseholdMemory, HouseholdStage, Household, LandlordPort, Bank, BankRules, BusinessServices, Crime,
+BondPremium, Reload (630 s), SaveFile, Ashbourne; a played reload sweep (probe, Toronto and Lagos m120-168, 24 saves loaded, none refused, no figure under
+nothing). HousingDoorCheck: its one red is the known FS11 line. Main's own reds, the same here: InvestCheck (1), CarCheck (1), SaveSlotCheck's 25 ms line
+(169 ms on main's classes on this laptop, 181 ms here: the laptop's load). Left: the maps, "mends at", the review, the ensemble, the dry run.
 
+- **A demolition over a family's home** (HousingDoorCheck's fire crashed: "Housing titles prevent removal"; play reached the same throw). The city's
+  buy-out (Game.buyOutAndDemolish) pays the sector for a building it owns; with families' titles in the class, an order for more than Real Estate holds whole
+  would have thrown as the month closed it (closeDemolished). Game.demolishable() is now capped at BuildingManager.removable(): the structures Real Estate's
+  own titles still make whole, less those closing; past it the order is refused, "families own homes in them" (Game.HOMES_FAMILIES_OWN). No expropriation of
+  a family's home: it would need the owner's compensation, its loan paid first and a new home, HO2/HO4's ground (reported, not built). HomeMarketCheck 33.
+  Harness fixtures that pulled down Houses by hand now take the landlords' own (LongPlaytest, MapCheck, OrderDoorCheck, HousingDoorCheck's fire); the fire
+  still causes its condition (six months of payers with no door, at most 2,167.858 boarding).
 - **BondPremiumCheck** on HO1's town: (45) a lot the desk bought was held 1.96e-07 under "lot x the month's ratio": in month 65 a household sold
   paper to pay its bills before the month's price was struck, so the desk paid last month's ratio on part of the lot (the purchase is at its cost; the
   harness assumed one ratio a month). Restated: between last month's and this month's. (158) `gains, 0, 0` (tolerance nothing): 1.8e-15 of a face times a

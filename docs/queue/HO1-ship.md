@@ -8,5 +8,5 @@ a tenant may buy its own class and a refusal goes on renting. An owner pays no r
 parking's surplus first), property tax, heat and loan, settled on the opening positions. Estates, leavers and defaults sell in cohorts by
 age, claims first, the net to the heirs, out of the city or the cell. A home waiting still owes its loan. The landlords never retire a home
 for money. Everything is aggregate: no person, home or loan has a record, and a thousandfold city plays the same. Real Estate's cash flow carries
-homes sold and bought; the bank's home book is weighted at 0 and 35%; an older save loads with no owners (no format bump). HomeMarketCheck (32
-sections, 967 checks), SaveFileCheck, and the affected harnesses.
+homes sold and bought; the bank's home book is weighted at 0 and 35%; an older save loads with no owners (no format bump). The city buys out and
+pulls down only buildings the landlords still hold whole. HomeMarketCheck (33 sections, 983 checks), SaveFileCheck, and the affected harnesses.
