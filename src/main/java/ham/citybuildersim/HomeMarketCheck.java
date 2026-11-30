@@ -110,6 +110,7 @@ import java.util.Map;
  *      its words, and no title goes with a building.
  *  34. A MONTH IS CHARGED ONCE: a home newly in default was billed its month and claims what it could not pay, an opening cohort accrues a month, and
  *      a home whose owner left before the bills accrues its month in its cohort.
+ *  35. ONE ROOM: the insured and the uninsured draw on the bank's one funding and one leverage room, rationed together and consumed as they close.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -640,6 +641,7 @@ public class HomeMarketCheck {
         loansWaitingForABuyer();
         notTheLandlordsToSell();
         aMonthOnce();
+        oneRoom();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -1599,9 +1601,9 @@ public class HomeMarketCheck {
         // ---- a loan: the cash goes out to the seller, and the book takes it at the next refresh
         Bank lent = midBank();
         double lentCash = lent.getCash(), lentEquity = lent.equity();
-        lent.lendHomeMortgage(HOME_LEND);
-        lent.lendHomeMortgage(0);
-        lent.lendHomeMortgage(-HOME_LEND);
+        lent.lendHomeMortgage(HOME_LEND, true);
+        lent.lendHomeMortgage(0, true);
+        lent.lendHomeMortgage(-HOME_LEND, true);
         close("a home mortgage lent takes its principal out of the bank's cash", lent.getCash(), lentCash - HOME_LEND, 1e-12);
         close("...and is counted in getHomeLent(), whatever nothing or a negative sum did", lent.getHomeLent(), HOME_LEND, 1e-12);
         check("...and not in the cards' flows", lent.getLentToHouseholds() == 0 && lent.getRepaidByHouseholds() == 0
@@ -1671,7 +1673,7 @@ public class HomeMarketCheck {
 
         // ---- the month's lines: cleared with the month, saved with it, scaled with the money
         Bank month = midBank();
-        month.lendHomeMortgage(HOME_LEND);
+        month.lendHomeMortgage(HOME_LEND, true);
         month.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
         month.writeOffHomeMortgages(HOME_LOSS);
         double[] lines = month.monthLinesToSave();
@@ -1687,7 +1689,7 @@ public class HomeMarketCheck {
         check("...an older save's lines, without them, read none", older.getHomeLent() == 0 && older.getHomeRepaid() == 0
                 && older.getHomeInterest() == 0 && older.getHomeWrittenOff() == 0 && older.getWriteOffs() == month.getWriteOffs());
         Bank scaled = midBank();
-        scaled.lendHomeMortgage(HOME_LEND);
+        scaled.lendHomeMortgage(HOME_LEND, true);
         scaled.takeHomeMortgage(HOME_PRINCIPAL, HOME_INTEREST);
         scaled.writeOffHomeMortgages(HOME_LOSS);
         double homeBook = scaled.getHomeMortgageBook(), insuredBook = scaled.getInsuredHomeMortgageBook();
@@ -4740,6 +4742,87 @@ public class HomeMarketCheck {
         close("the month after, the default is an opening cohort: one month of its own more", d2.owedLoan - d1.owedLoan, d1.rateWeight / 12, 1e-9);
         close("...its tax and costs too", d2.owedTax - d1.owedTax + d2.owedCost - d1.owedCost, (next.tax() + next.ownerCost()) * d1.homes, 1e-9);
         close("...and the older one's, one month a month", o2.owedLoan - o0.owedLoan, 2 * o0.rateWeight / 12, 1e-9);
+    }
+
+    /* ================================================================ 35 == */
+
+    /** A bank whose funding room is `wanted`, its book all insured home loans (which weigh nothing) and nine tenths of it capital: nothing but the funding is near. */
+    static void fundedTo(Bank b, double wanted) {
+        double book = 1000 * wanted;
+        strike(b, 0, 0, book, 0, 0);
+        b.setCash(0);
+        b.setForeignDeposits(.1 * b.getBook());
+        double reserve = b.depositsGathered() > 0 ? b.reserveRequired() / b.depositsGathered() : 0;
+        double savings = (b.getBook() + wanted) / (Bank.LEVERAGE * (1 - reserve)) - b.getForeignDeposits();
+        strike(b, 0, 0, book, 0, savings);
+    }
+
+    static void oneRoom() {
+        section("35. the bank's room for home loans is one for both kinds: rationed together, and consumed as they close");
+        // ---- the bank's own arithmetic
+        Bank f = new Bank();
+        fundedTo(f, 1000);
+        Bank.HomeRoom r = f.homeRoom();
+        check("fixture: the funding is what binds, a thousand for either kind (" + r + ")", near(r.left(true, 0, 0), 1000) && near(r.left(false, 0, 0), 1000));
+        close("six hundred insured leaves four hundred uninsured", r.left(false, 600, 0), 400, 1e-6);
+        close("...and six hundred uninsured four hundred insured", r.left(true, 0, 600), 400, 1e-6);
+        check("...a loan of either past that is refused, one at it is not", r.refuses(false, 401, 600, 0) && !r.refuses(false, r.left(false, 600, 0), 600, 0)
+                && r.refuses(true, 401, 0, 600) && !r.refuses(true, r.left(true, 0, 600), 0, 600));
+        f.lendHomeMortgage(600, true);
+        check("...and the bank that lent it, its book not struck again, reads the same", near(f.homeLendingRoom(false), 400) && near(f.homeLendingRoom(true), 400)
+                && f.getHomeLentUnbooked(true) == 600 && f.getHomeLentUnbooked(false) == 0);
+        f.setHomeMortgageBook(f.getInsuredHomeMortgageBook(), f.getHomeMortgageBook() - f.getInsuredHomeMortgageBook());
+        check("...until the book is struck with it", f.getHomeLentUnbooked(true) == 0);
+        Bank band = midBank();
+        Bank.HomeRoom br = band.homeRoom();
+        check("where the capital binds the uninsured, an insured loan, which ties up none, takes nothing from its room",
+                br.left(false, 0, 0) < br.left(true, 0, 0) && br.exposure() > br.growth() && br.left(false, .9 * (br.exposure() - br.growth()), 0) == br.left(false, 0, 0));
+        close("...and an uninsured one takes its whole", br.left(false, 0, .25 * br.left(false, 0, 0)), .75 * br.left(false, 0, 0), 1e-12);
+        Bank levProbe = homeBank(0, 0, BANK_INSURED + BANK_UNINSURED, 0, 0, BANK_SAVINGS);
+        double levRatio = levProbe.leverageMinimum() + .5 * (levProbe.leverageTarget() - levProbe.leverageMinimum());
+        Bank lev = homeBank(0, 0, BANK_INSURED + BANK_UNINSURED, 0, levRatio * (BANK_INSURED + BANK_UNINSURED), BANK_SAVINGS);
+        Bank.HomeRoom lr = lev.homeRoom();
+        check("fixture: a bank whose leverage requirement binds", lev.leverageBinds() && lr.leverage() > 0 && lr.leverage() < lr.funding());
+        close("the leverage room is one too: a loan of either kind leaves the other the rest", lr.left(true, 0, .4 * lr.shared()), .6 * lr.shared(), 1e-9);
+        check("...uninsured as insured", lr.left(false, .4 * lr.shared(), 0) <= .6 * lr.shared() * (1 + 1e-9));
+
+        // ---- a month's closings
+        Pair one = pair("ho1-room-one"), batch = pair("ho1-room-batch"), bare = pair("ho1-room-bare");
+        check("fixture: two cells ask for the same listing, at the 5% tier (insured) and the 20% tier (not)", one != null && one.ps().size() == 2);
+        if (one == null || one.ps().size() != 2) return;
+        double p = one.price();
+        double needI = 0, needU = 0;
+        for (HomeMarket.Purchase x : one.ps()) {
+            double down = HomeLoan.DOWN_TIERS[x.tier()], l = p * x.quantity() * (1 - down) * (1 + HomeLoan.premiumRate(down, AM));
+            if (HomeLoan.insured(down)) needI += l; else needU += l;
+        }
+        double room = .6 * (needI + needU);
+        check("fixture: either kind's loans fit the room alone, the two together do not (" + needI + " and " + needU + " against " + room + ")",
+                needI < room && needU < room && needI + needU > room * 1.2);
+        double[] got = closeAsks(one, g -> fundedTo(g.getBank(), room));
+        close("fixture: the bank's room for either kind is it", Math.min(got[3], got[4]), room, 1e-6);
+        double lent = one.g().getBank().getHomeLent();
+        close("what it lent on the month's homes is its room, and no more", lent, room, 1e-6);
+        check("...each cell's asks cut alike (" + got[0] + " and " + got[1] + " of five)", near(got[0] / 5, got[1] / 5) && near(got[0] / 5, .6) && near(got[2], got[0] + got[1]));
+        check("...and the bank's room is spent", one.g().getBank().homeLendingRoom(true) <= 1e-6 * room && one.g().getBank().homeLendingRoom(false) <= 1e-6 * room);
+        Game b = batch.g();
+        b.getEconomyManager().setSectorCash(b.getSectors().realEstate().key(), 1e10);
+        fundedTo(b.getBank(), room);
+        HomeMarket.MonthContext m = new HomeMarket.MonthContext(b, batch.hm().infos(b));
+        batch.hm().closeMonth(m, new ArrayList<>(List.of(batch.l())), batch.ps());
+        close("the month's closing in aggregate lends the same to the cent", b.getBank().getHomeLent(), lent, 1e-9);
+        // ...asks that were never rationed: the room is consumed as each is accepted, so the second is refused whole
+        Game n = bare.g();
+        n.getEconomyManager().setSectorCash(n.getSectors().realEstate().key(), 1e10);
+        fundedTo(n.getBank(), room);
+        HomeMarket.MonthContext bm = new HomeMarket.MonthContext(n, bare.hm().infos(n));
+        double[] asked = new double[bare.ps().size()];
+        for (int k = 0; k < asked.length; k++) asked[k] = bare.ps().get(k).quantity();
+        double[] done = bare.hm().closeBatch(bm, new ArrayList<>(List.of(bare.l())), bare.ps(), asked);
+        check("asks past the room, unrationed: the first closes whole and the second, past what it left, not at all (" + done[0] + ", " + done[1] + ")", done[0] == asked[0] && done[1] == 0);
+        check("...and the bank lent no more than its room (" + n.getBank().getHomeLent() + " of " + room + ")", n.getBank().getHomeLent() <= room * (1 + 1e-6) && n.getBank().getHomeLent() > 0);
+        HomeMarket.Closed later = bare.hm().close(n, bare.l(), asked[1], bare.ps().get(1).cell(), bare.ps().get(1).tier());
+        check("...nor does a closing on its own, the book not struck again, find the room a second time", later.homes() == 0);
     }
 
     /** The homes of a kind of building that somebody other than Real Estate holds the title to. */

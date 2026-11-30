@@ -503,6 +503,7 @@ public class Bank {
         double u = Math.max(0, Math.min(uninsured, householdBook - i));
         this.insuredHomeMortgageBook = i;
         this.homeMortgageBook = i + u;
+        homeLentInsured = homeLentUninsured = 0;              // the book is struck: what was lent is in it
     }
 
     /** The home mortgages it holds, insured and not, part of getHouseholdBook(). */
@@ -3399,11 +3400,15 @@ public class Bank {
      */
     private double homeLent, homeRepaid, homeInterest, homeWrittenOff;
 
-    /** A home mortgage lent: the cash goes out to the seller (HO1), for the buyer, who owes it. Counted in getHomeLent(); the book takes it at the next refresh. */
-    public void lendHomeMortgage(double amount) {
+    /**
+     * A home mortgage lent: the cash goes out to the seller (HO1), for the buyer, who owes it. Counted in getHomeLent(); the book takes it at
+     * the next refresh, and until then the room it took is gone for every later loan of either kind (homeRoom()).
+     */
+    public void lendHomeMortgage(double amount, boolean insured) {
         if (amount <= 0) return;
         cash -= amount;
         homeLent += amount;
+        if (insured) homeLentInsured += amount; else homeLentUninsured += amount;
     }
 
     /**
@@ -5463,17 +5468,51 @@ public class Bank {
      * The cap's other face is a rate on one borrower's own debt (BusinessDebtManager.capitalRoom(),
      * HouseholdBalance.setCapitalRule()): there is no borrower here, so that one is the caller's, a buyer at a time.
      */
-    public double homeLendingRoom(boolean insured) {
-        if (inResolution || lendsOnlyToKeepBorrowersGoing()) return 0;
-        double room = Math.max(0, fundingLimit() - getBook());
-        if (!insured) {
-            room = Math.min(room, Math.max(0, capitalLimit() - getWeightedBook()) / RISK_UNINSURED_MORTGAGE);
-            room = Math.min(room, settledProjectHeadroom());
-        } else if (leverageBinds()) {
-            room = Math.min(room, leverageHeadroom());
+    public double homeLendingRoom(boolean insured) { return homeRoom().left(insured, 0, 0); }
+
+    /**
+     * The bank's limits on the month's home loans TOGETHER (REV-HO1 2), read once for a month's closings: the funding is one pool
+     * both kinds draw on, an insured dollar and an uninsured one alike (fundingLimit() reads the deposits, not who insures what
+     * they are lent on), the leverage requirement counts both alike, and the capital and the growth cap weigh the uninsured alone.
+     * What was lent since the book was last struck is off them already (homeLentInsured, homeLentUninsured).
+     *
+     * @param funding  the funding over what it lends
+     * @param capital  the capital over the weighted book, at an uninsured loan's weight
+     * @param growth   the uninsured loans' growth cap (settledProjectHeadroom(), at a full weight)
+     * @param exposure what the leverage side of that cap leaves both kinds, where an uninsured loan asks it
+     * @param leverage the leverage room of an insured loan; no limit while the leverage requirement does not bind
+     */
+    public record HomeRoom(double funding, double capital, double growth, double exposure, double leverage) {
+        /** The most a loan of this kind may be, with so much already accepted of each kind. */
+        public double left(boolean insured, double insuredLent, double uninsuredLent) {
+            double lent = insuredLent + uninsuredLent;
+            double room = insured ? Math.min(funding, leverage) - lent
+                    : Math.min(Math.min(funding, exposure) - lent, Math.min(capital, growth) - uninsuredLent);
+            return Math.max(0, room);
         }
-        return room;
+        /** What the two kinds may come to together. */
+        public double shared() { return Math.max(0, Math.min(funding, leverage)); }
+        /** Whether a loan is past the room its kind has left: by more than the rounding of the sums accepted before it. */
+        public boolean refuses(boolean insured, double loan, double insuredLent, double uninsuredLent) {
+            return loan > left(insured, insuredLent, uninsuredLent) + 1e-9 * (loan + insuredLent + uninsuredLent);
+        }
     }
+
+    /** ...as they stand now; none of either kind in resolution, or while it lends only to keep its borrowers going. */
+    public HomeRoom homeRoom() {
+        if (inResolution || lendsOnlyToKeepBorrowersGoing()) return new HomeRoom(0, 0, 0, 0, 0);
+        double lent = homeLentInsured + homeLentUninsured, growth = settledProjectHeadroom(), leverage = leverageHeadroom();
+        return new HomeRoom(Math.max(0, fundingLimit() - getBook()) - lent,
+                Math.max(0, capitalLimit() - getWeightedBook()) / RISK_UNINSURED_MORTGAGE - homeLentUninsured,
+                growth - homeLentUninsured, Math.max(growth, leverage) - lent,
+                leverageBinds() ? leverage - lent : Double.POSITIVE_INFINITY);
+    }
+
+    /** What the bank has lent on home mortgages, insured and not, since its book was last struck with them (setHomeMortgageBook()): the room those loans took, until the book shows them. */
+    private double homeLentInsured, homeLentUninsured;
+
+    /** ...the insured, and the uninsured. */
+    public double getHomeLentUnbooked(boolean insured) { return insured ? homeLentInsured : homeLentUninsured; }
 
     /** The growth of the book the capital rule allows this month, in money: infinite when it lends freely. */
     public double lendingLimit() {
@@ -6165,6 +6204,7 @@ public class Bank {
         mortgageBook = 0;
         mortgageWeighted = 0;
         homeMortgageBook = insuredHomeMortgageBook = 0;
+        homeLentInsured = homeLentUninsured = 0;
         insuranceClaims = 0;
         bondBook = bondWeighted = bondFace = 0;
         exposures.clear();
@@ -6327,6 +6367,8 @@ public class Bank {
         lentToHouseholds  *= scale;
         repaidByHouseholds *= scale;
         homeLent          *= scale;
+        homeLentInsured   *= scale;
+        homeLentUninsured *= scale;
         homeRepaid        *= scale;
         fundingCost       *= scale;
         windowOwedCost    *= scale;

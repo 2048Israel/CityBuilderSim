@@ -258,7 +258,8 @@ public final class HomeMarket {
         final Game game;
         final Map<Key, Info> infos;
         final Map<Key, Held> held = new HashMap<>();
-        private final double[] rates = {Double.NaN, Double.NaN}, rooms = {Double.NaN, Double.NaN};
+        private final double[] rates = {Double.NaN, Double.NaN};
+        private Bank.HomeRoom room;
         private double move = Double.NaN;
         MonthContext(Game game, Map<Key, Info> infos) {
             this.game = game; this.infos = infos;
@@ -286,11 +287,10 @@ public final class HomeMarket {
             if (Double.isNaN(move)) move = rate(true) - game.getBank().homeMortgageRate(game.getDebtManager().neutralRate(), true);
             return move;
         }
-        /** What the bank can lend on home mortgages, insured or not. */
-        double room(boolean insured) {
-            int s = insured ? 1 : 0;
-            if (Double.isNaN(rooms[s])) rooms[s] = game.getBank().homeLendingRoom(insured);
-            return rooms[s];
+        /** What the bank can lend on the month's home mortgages, the two kinds together: read once; who closes keeps the running sums it is asked with. */
+        Bank.HomeRoom room() {
+            if (room == null) room = game.getBank().homeRoom();
+            return room;
         }
         Held held(Key key) { return held.get(key); }
     }
@@ -836,7 +836,7 @@ public final class HomeMarket {
             Household cell = balance.cellByKey(buyerCell);
             if (cell == null || !(cell.households() > 0)) return Closed.NONE;
             if (cash > cell.savings() * cell.households() * (1 + DUST)) return Closed.NONE;
-            if (loan > bank.homeLendingRoom(insured) * (1 + DUST)) return Closed.NONE;
+            if (bank.homeRoom().refuses(insured, loan, 0, 0)) return Closed.NONE;
         }
         if (l.cohort == null && released > gross + spareCash(game, infos) + DUST * Math.max(1, gross)) return Closed.NONE;
         double rate = reBuys ? 0 : rate(game, insured);
@@ -861,7 +861,7 @@ public final class HomeMarket {
         soldCapacity -= inv.ownedCapacity(Owner.REAL_ESTATE, true);
         // the money, once
         if (!reBuys) {
-            bank.lendHomeMortgage(loan);
+            bank.lendHomeMortgage(loan, insured);
             game.receiveHomeMarketCash("Home closing tax", tax);
             game.receiveHomeMarketCash("Mortgage insurance premiums", premium);
             add(CLOSING_TAX_PAID, tax); add(PREMIUMS, premium); add(LOANS_ADVANCED, loan); add(DOWN_PAYMENTS, down * gross);
@@ -1360,7 +1360,7 @@ public final class HomeMarket {
 
     /**
      * Steps d and e, closing one ask at a time through close(), the primitive: what the households ask, rationed pro rata first to what
-     * each listing has, then to what the bank can lend (insured and uninsured apart), then to what Real Estate can fund of the debt a sale
+     * each listing has, then to what the bank can lend (the insured and the uninsured together: Bank.HomeRoom), then to what Real Estate can fund of the debt a sale
      * releases; then each closes. The month itself closes the same rationed asks in aggregate (closeMonth), and agrees with this to the cent.
      */
     void closePurchases(Game game, List<Listing> listings, Map<Key, Info> infos, List<Purchase> asks) {
@@ -1375,7 +1375,7 @@ public final class HomeMarket {
     }
 
     /**
-     * What each ask may close: the asks pro rata to what its listing has left, then each insurance class's loans to the bank's room, then Real
+     * What each ask may close: the asks pro rata to what its listing has left, then the loans to the bank's room, one pool for both kinds, then Real
      * Estate's sales to what it can fund of the debt they release (the spare cash, a sale that releases more than it fetches costing the gap).
      * Records what was wanted in the class rows.
      */
@@ -1396,13 +1396,23 @@ public final class HomeMarket {
             Listing l = listings.get(asks.get(k).listing());
             if (want[asks.get(k).listing()] > l.left) q[k] *= l.left / want[asks.get(k).listing()];
         }
-        for (boolean insured : new boolean[] {true, false}) {
-            double need = 0;
-            for (int k = 0; k < n; k++) if (q[k] > 0 && HomeLoan.insured(HomeLoan.DOWN_TIERS[asks.get(k).tier()]) == insured)
-                need += loanOf(listings.get(asks.get(k).listing()), asks.get(k).tier(), q[k]);
-            double room = m.room(insured);
-            if (need > room) for (int k = 0; k < n; k++)
-                if (q[k] > 0 && HomeLoan.insured(HomeLoan.DOWN_TIERS[asks.get(k).tier()]) == insured) q[k] *= room / need;
+        double needInsured = 0, needUninsured = 0;
+        for (int k = 0; k < n; k++) if (q[k] > 0) {
+            double need = loanOf(listings.get(asks.get(k).listing()), asks.get(k).tier(), q[k]);
+            if (HomeLoan.insured(HomeLoan.DOWN_TIERS[asks.get(k).tier()])) needInsured += need; else needUninsured += need;
+        }
+        if (needInsured + needUninsured > 0) {
+            Bank.HomeRoom room = m.room();
+            // each kind to its own limits, the two together pro rata to what they share, and the uninsured to what its limits leave beside the insured's
+            double lendInsured = Math.min(needInsured, room.left(true, 0, 0)), lendUninsured = Math.min(needUninsured, room.left(false, 0, 0));
+            double both = lendInsured + lendUninsured, shared = room.shared();
+            if (both > shared) { lendInsured *= shared / both; lendUninsured *= shared / both; }
+            lendUninsured = Math.min(lendUninsured, room.left(false, lendInsured, 0));
+            for (int k = 0; k < n; k++) if (q[k] > 0) {
+                boolean insured = HomeLoan.insured(HomeLoan.DOWN_TIERS[asks.get(k).tier()]);
+                double lend = insured ? lendInsured : lendUninsured, need = insured ? needInsured : needUninsured;
+                if (lend < need) q[k] *= lend / need;
+            }
         }
         double spare = spareCash(m);
         double[] total = new double[nl];
@@ -1499,6 +1509,7 @@ public final class HomeMarket {
         double[] left = new double[nl], homes = new double[nl];
         for (int li = 0; li < nl; li++) { left[li] = listings.get(li).left; homes[li] = listings.get(li).homes(); }
         ReBooks books = null;
+        double lentInsured = 0, lentUninsured = 0;                        // the bank's room, consumed as asks are accepted: one pool for both kinds (Bank.HomeRoom)
         for (int k = 0; k < n; k++) {
             double qk = q[k];
             if (!(qk > 0) || !Double.isFinite(qk)) continue;
@@ -1523,7 +1534,7 @@ public final class HomeMarket {
                 cells.put(p.cell(), cl);
             }
             if (t.cash() > cl.cash * (1 + DUST)) continue;
-            if (t.loan() > m.room(t.insured()) * (1 + DUST)) continue;
+            if (m.room().refuses(t.insured(), t.loan(), lentInsured, lentUninsured)) continue;
             double rel = 0;
             if (l.cohort == null) {
                 if (books == null) books = new ReBooks(m);
@@ -1532,6 +1543,7 @@ public final class HomeMarket {
             }
             if (cl.owners + qk / cl.households > 1 + DUST) continue;                // the households' books: no household left to own the homes
             done[k] = qk; releasedOf[k] = rel;
+            if (t.insured()) lentInsured += t.loan(); else lentUninsured += t.loan();
             left[li] = Math.max(0, left[li] - qk);
             if (l.cohort != null) homes[li] = Math.max(0, homes[li] - qk);
             cl.cash = Math.max(0, cl.cash - t.cash());
@@ -1572,7 +1584,7 @@ public final class HomeMarket {
         Map<TitleKey, double[]> titles = new LinkedHashMap<>();
         Map<Key, double[]> byClass = new LinkedHashMap<>();
         double[] sellerHomes = new double[SELLERS.length], sellerValue = new double[SELLERS.length], lotQ = new double[nl], lotGross = new double[nl];
-        double loan = 0, tax = 0, premium = 0, down = 0, reGross = 0, reReleased = 0, reGain = 0, reCapacity = 0;
+        double loan = 0, insuredLoan = 0, tax = 0, premium = 0, down = 0, reGross = 0, reReleased = 0, reGain = 0, reCapacity = 0;
         TreeSet<Integer> shares = new TreeSet<>();
         for (int k = 0; k < n; k++) if (done[k] > 0) {
             Purchase p = asks.get(k);
@@ -1580,7 +1592,7 @@ public final class HomeMarket {
             Listing l = listings.get(li);
             Info info = m.infos.get(l.key);
             Terms t = terms(l.price, p.tier(), done[k]);
-            loan += t.loan(); tax += t.tax(); premium += t.premium(); down += t.down() * t.gross();
+            loan += t.loan(); if (t.insured()) insuredLoan += t.loan(); tax += t.tax(); premium += t.premium(); down += t.down() * t.gross();
             titles.computeIfAbsent(new TitleKey(l.key, l.from(), l.occupied), x -> new double[1])[0] += done[k];
             lotQ[li] += done[k]; lotGross[li] += t.gross();
             int seller = sellerOf(l.cohort);
@@ -1605,7 +1617,8 @@ public final class HomeMarket {
                 inv.occupy(tk.key(), Owner.HOUSEHOLD, inv.occupied(tk.key(), Owner.HOUSEHOLD) + amount);
             }
         }
-        bank.lendHomeMortgage(loan);
+        bank.lendHomeMortgage(insuredLoan, true);
+        bank.lendHomeMortgage(loan - insuredLoan, false);
         game.receiveHomeMarketCash("Home closing tax", tax);
         game.receiveHomeMarketCash("Mortgage insurance premiums", premium);
         add(CLOSING_TAX_PAID, tax); add(PREMIUMS, premium); add(LOANS_ADVANCED, loan); add(DOWN_PAYMENTS, down);
