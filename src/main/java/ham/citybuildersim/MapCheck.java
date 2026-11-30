@@ -650,8 +650,8 @@ public class MapCheck {
                     LongPlaytest.ensureSchools(g);
                 }
                 if (m == MONTHS / 2 && house != null) {
-                    // A demolition: ten houses retired between two months.
-                    g.getBuildingManager().retire(house, 10);
+                    // A demolition: ten houses retired between two months, the landlords' own (HO1: none a family holds the title to).
+                    g.getBuildingManager().retire(house, Math.min(10, g.getBuildingManager().removable(house)));
                 }
                 if (m == IRON_AT && g.getLandManager().getIronDeposits() == 0) {
                     /*

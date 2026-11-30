@@ -9486,6 +9486,12 @@ public class BuildingManager {
         return 0;
     }
 
+    /** How many of this kind may be taken down: all that stand, less the structures of homes a family or an estate holds the title to (HO1). Reads. */
+    public long removable(BuildingsTemplate template) {
+        BuildingsStacks stack = template == null ? null : getStack(template);
+        return stack == null ? 0 : housing.removable(stack);
+    }
+
     /** How many stacks exist, for callers checking a save's arrays line up. */
     public int getStackCount() {
         return stacks.size();

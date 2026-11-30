@@ -7302,7 +7302,9 @@ public class LongPlaytest {
                 // has been wrong about it before.
                 if (stop % 19 == 0) {
                     BuildingsTemplate house = template(g, "House");
-                    if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60) {
+                    // ...never a home a family holds the title to (HO1): the landlords' own alone.
+                    if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60
+                            && g.getBuildingManager().removable(house) >= 10) {
                         g.getBuildingManager().retire(house, 10);
                     }
                 }

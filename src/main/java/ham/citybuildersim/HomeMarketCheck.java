@@ -106,6 +106,8 @@ import java.util.Map;
  *  31. REAL ESTATE'S CASH FLOW: the lines that explain a home sold and a home bought leave nothing unaccounted for over sixty-six live months.
  *  32. A HOME WAITING FOR A BUYER STILL OWES ITS LOAN: the bank's book carries it and no month leaves its equity unexplained; what the owners
  *      reimburse Real Estate pays no sales tax.
+ *  33. A HOME A FAMILY OWNS IS NOT THE LANDLORDS' TO SELL TO THE CITY: a buy-out reaches the structures Real Estate holds whole, is refused past them in
+ *      its words, and no title goes with a building.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -634,6 +636,7 @@ public class HomeMarketCheck {
         quoteWaits();
         homesInTheBooks();
         loansWaitingForABuyer();
+        notTheLandlordsToSell();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -4628,6 +4631,66 @@ public class HomeMarketCheck {
         check("...a book without the homes waiting would leave those months out by the loans on them (" + without + " of " + waiting + ")", without == waiting);
         check("fixture: the owners reimbursed Real Estate's costs in at least a year of months (" + recovered + ")", recovered >= 12);
         check("...and no sales tax is charged on what they reimburse: what it lets and sells besides is taxed as it was (off in " + taxedOff + ")", taxedOff == 0);
+    }
+
+    /* ================ 33: a home a family owns is not the landlords' to sell to the city, and no demolition takes it ================ */
+
+    static void notTheLandlordsToSell() {
+        section("33. a home a family owns is not the landlords' to sell to the city: a buy-out reaches the structures Real Estate still holds whole, is refused with its words past them, and no family's title goes with a building");
+        Game g = ownerVillage("ho1-buyout");
+        HomeMarket hm = marketOf(g);
+        hm.setHouseholdBuying(true);
+        HouseholdBalance hb = g.getHouseholdBalance();
+        BuildingManager bm = g.getBuildingManager();
+        HousingInventory inv = bm.getHousingInventory();
+        BuildingsTemplate t = null;
+        for (int m = 1; m <= 24 && t == null; m++) {
+            if (m % 6 == 1) { setQuotes(g, hm, 1.3); hb.receiveCash(richCell, hb.cellByKey(richCell).households() * 6 * cheapestQuote); }
+            ParkingCheck.play(g, 0);
+            for (BuildingsTemplate each : bm.getTemplates())
+                if (each.getHousingRecipe() != null && bm.removable(each) >= 1 && bm.removable(each) < bm.getQuantity(each.getId())) t = each;
+        }
+        check("fixture: families own homes in a kind of building whose other structures are the landlords' whole (" + (t == null ? "none" : t.getName()) + ")", t != null);
+        if (t == null) return;
+        hm.setHouseholdBuying(false);
+        long standing = bm.getQuantity(t.getId()), may = bm.removable(t);
+        double least = Double.POSITIVE_INFINITY;
+        for (HousingRecipe.Dwelling d : t.getHousingRecipe().mix())
+            least = Math.min(least, inv.owned(new Key(t.getId(), d.id()), HousingInventory.Owner.REAL_ESTATE) / d.count());
+        check("fixture: pulling down every one that stands would take a family's home (" + standing + " " + t.getName() + ", " + may + " the landlords' whole)",
+                !inv.mayRemove(bm.getStack(t), standing) && may >= 1 && may < standing);
+        check("what may go is what Real Estate's titles still make whole, and one more would not be (" + least + ")",
+                may == (long) Math.floor(least) && inv.mayRemove(bm.getStack(t), may) && !inv.mayRemove(bm.getStack(t), may + 1));
+        check("...a building with no homes in it may all go: nobody's title stands in the way", bm.getTemplates().stream()
+                .filter(b -> b != null && b.getHousingRecipe() == null && bm.getQuantity(b.getId()) > 0).allMatch(b -> bm.removable(b) == bm.getQuantity(b.getId())));
+        check("...and it is what the city may buy out", g.demolishable(t) == may);
+        g.setCashForTest(1e12);
+        double cash = g.getCash(), landlords = g.getSectors().realEstate().getCash();
+        boolean more = g.buyOutAndDemolish(t, may + 1);
+        check("a buy-out of one more is refused, in its words, and nothing is paid (" + g.getLastHandRefusal() + ")",
+                !more && Game.HOMES_FAMILIES_OWN.equals(g.getLastHandRefusal()) && g.getCash() == cash && g.getSectors().realEstate().getCash() == landlords
+                        && bm.getControl().closingOf(t.getId()) == 0);
+        boolean past = g.buyOutAndDemolish(t, standing + 1);
+        check("...and more than stand is refused as it was: not that many standing", !past && "not that many standing".equals(g.getLastHandRefusal()) && g.getCash() == cash);
+        check("...and the city buys out every one that is the landlords' (" + may + "), and Real Estate is paid for them", g.buyOutAndDemolish(t, may)
+                && g.getSectors().realEstate().getCash() > landlords && g.getCash() < cash);
+        boolean again = g.buyOutAndDemolish(t, 1);
+        check("...and no second order in the month reaches a family's home: none is left to order", g.demolishable(t) == 0 && !again
+                && Game.HOMES_FAMILIES_OWN.equals(g.getLastHandRefusal()));
+        double theirs = conveyed(inv, t);
+        ParkingCheck.play(g, 0);
+        check("the month starts and the buildings close: " + may + " of " + standing + " gone", bm.getQuantity(t.getId()) == standing - may);
+        check("...and every home the families and their estates hold still stands, the titles as they were (" + theirs + ")",
+                theirs > 0 && Math.abs(conveyed(inv, t) - theirs) <= 1e-9 * theirs && bm.removable(t) == 0 && g.demolishable(t) == 0);
+        audited(g, "the month the city's buy-out closed");
+    }
+
+    /** The homes of a kind of building that somebody other than Real Estate holds the title to. */
+    static double conveyed(HousingInventory inv, BuildingsTemplate t) {
+        double n = 0;
+        for (HousingRecipe.Dwelling d : t.getHousingRecipe().mix()) for (HousingInventory.Owner o : HousingInventory.Owner.values())
+            if (o != HousingInventory.Owner.REAL_ESTATE) n += inv.owned(new Key(t.getId(), d.id()), o);
+        return n;
     }
 
     /** Two saved forms the same to the bit; where they differ, the first place is printed (what a load did not carry). */

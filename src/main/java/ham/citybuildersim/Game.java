@@ -10668,6 +10668,8 @@ public class Game {
 
     /** Why a demolition or a buy-out was not made, or null when it was. */
     private String lastHandRefusal;
+    /** Why homes that stand are not the landlords' to sell to the city (HO1). */
+    static final String HOMES_FAMILIES_OWN = "families own homes in them";
     public String getLastHandRefusal() { return lastHandRefusal; }
 
     /** D. Demolishes n of the city's own standing buildings of this kind: pays the quote and puts the demolition on site; they close as the next month starts (closeDemolished()). */
@@ -10694,7 +10696,12 @@ public class Game {
     public boolean buyOutAndDemolish(BuildingsTemplate t, long n) {
         lastHandRefusal = null;
         if (!isBuyOutable(t)) { lastHandRefusal = "not a business's or a landlord's"; return false; }
-        if (n < 1 || demolishable(t) < n) { lastHandRefusal = "not that many standing"; return false; }
+        if (n < 1 || demolishable(t) < n) {
+            boolean stand = n >= 1 && t.getHousingRecipe() != null
+                    && buildingManager.getQuantity(t.getId()) - buildingManager.getControl().closingOf(t.getId()) >= n;
+            lastHandRefusal = stand ? HOMES_FAMILIES_OWN : "not that many standing";
+            return false;
+        }
         BuyOutQuote q = quoteBuyOut(t, n);
         if (q == null) { lastHandRefusal = "the builders have no output to time a replacement by"; return false; }
         if (q.total() > cash) { lastHandRefusal = "the treasury is short of it"; return false; }
@@ -10736,6 +10743,8 @@ public class Game {
         long paving = ConstructionControl.paves(t) ? buildingManager.getControl().paving() : 0;
         long n = Math.max(0, buildingManager.getQuantity(t.getId()) - buildingManager.getControl().closingOf(t.getId())
                 - paving);
+        // A HOME A FAMILY OWNS IS NOT THE LANDLORDS' TO SELL (HO1): what may go is what Real Estate's own titles still make whole.
+        if (t.getHousingRecipe() != null) n = Math.max(0, Math.min(n, buildingManager.removable(t) - buildingManager.getControl().closingOf(t.getId())));
         /*
          * THE BUILDERS' LAST DEPOT CANNOT BE BOUGHT OUT AND DEMOLISHED (PT1-M4):
          * the depot is what builds, the demolition itself included, and a city

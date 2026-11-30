@@ -247,6 +247,15 @@ public final class HousingInventory {
         }
         return true;
     }
+    /** How many of a stack's structures may physically go: those Real Estate's own titles still make whole, all of them where it holds no homes. */
+    long removable(BuildingsStacks stack) {
+        long n = stack.getQuantity();
+        HousingRecipe r = stack.getBuilding().getHousingRecipe();
+        if (r != null) for (HousingRecipe.Dwelling d : r.mix()) n = Math.min(n, (long) Math.floor(
+                owned(new Key(stack.getBuilding().getId(), d.id()), Owner.REAL_ESTATE) / d.count()));
+        while (n > 0 && !mayRemove(stack, n)) n--;
+        return Math.max(0, n);
+    }
     void physicalChanged(BuildingsStacks stack) {
         if (stack.getBuilding().getHousingRecipe() == null) return;
         for (HousingRecipe.Dwelling d : stack.getBuilding().getHousingRecipe().mix()) {
