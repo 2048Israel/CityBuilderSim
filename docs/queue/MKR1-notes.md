@@ -131,11 +131,37 @@ run the month, so it was not met.
   reading a batch-check, which starts several JVMs in turn) but for one `tools.Where`
   look-up; it held twice, at 85.5% and 89.9%.
 
-## 6. Still to come
+## 6. The review, the merge and the ensemble
 
-REV-MKR1's short look; then merge main, the 80-run ensemble on the gate box
-against `docs/ensemble/0.9.226.md` (every clearing's last digits move), and the dry
-run (the pick is ALL) on the orchestrator's go.
+- **REV-MKR1: SHIP on 89dc9e5f5**, "at main's level, the uncapped covered give
+  included". Merged since: 0.9.226's records (7b30673a2) and 0.9.227, BPM1
+  (c0b10ccb4); only generated docs conflicted. On c0b10ccb4 `--fast`,
+  MarketClearCheck (73 OK) and RefineryCheck (45 OK) are green.
+- **The ensemble on c0b10ccb4 against `docs/ensemble/0.9.227.md`: PASS** (the gate
+  box, 80 of 80 runs, none short; hard 10/10, criteria 24/26). M1 is 0 in every
+  policy, pairing 64/64. Its baseline is `docs/ensemble/MKR1.md`.
+  - F1, runs with a finding, this reading / 0.9.227: AUTO2 0 / 1, ZERO_SLACK 0 / 1,
+    ZERO_HOT 2 / 2, SHOCK 0 / 1, HIGH 0 / 1; no other finding. It is all WM1's line,
+    "the window lent beyond eligible collateral after haircuts".
+  - ★ Named: **ZERO_HOT seed 15, m82**, the baseline's own seed and month (a peg
+    break: fx 1.000 to 1.699), and **ZERO_HOT seed 3, first at m204** (then 205, 207, 213, 214 and 218-222), the
+    baseline's seed, first at m213 there. Seed 3's city floats (fx 1.416 to 1.453
+    in m204), as in BPM1's trace of m213, the foreign debt revalued after the last
+    settle. Not replayed here: seed and month are the CSVs', the cause is BPM1's.
+    AUTO2 seed 4's m286, four of BPM1's six, is not met on this path.
+  - **The diff does not touch the window**: `Markets.java` is its only model file
+    (AllChecks' registry line and two harnesses beside it).
+  - Changed info verdicts: HIGH R2 FAIL to PASS (0.63%, median at least 0.50%);
+    SHOCK K2 PASS to FAIL (inflation m720-840 3.09% for at most 3.00%, baseline
+    2.92%; against its twin -0.11%, inside its 1.00%). T2 passes in all five (AUTO2 6,978,388
+    for 7,837,372, 89%). Info rows stop nothing.
+- **Second reading, 7b30673a2 (0.9.226) against `docs/ensemble/0.9.226.md`: PASS**,
+  hard 10/10, criteria 23/26, M1 0; F1 ZERO_HOT 1 (seed 15, m82; baseline 1), the
+  rest 0. Info: SHOCK T2 and HIGH T2 FAIL to PASS. SHOCK K2 passes there (2.52%).
+
+## 7. Still to come
+
+The dry run (the pick is ALL) on the orchestrator's go.
 
 ## For the manual
 
