@@ -328,6 +328,11 @@ has more than one home per structure ★; else freehold.
   insured, whatever the counts are). M 528 position rows, 4 kinds. L accounts: 1. Most requests 4,766, regions 94
   a group, offerings 7 considered (12 real plus 3 unlisted at most). Memory 141 MB of heap; a save 557 ms, a load
   1,720 ms; the HomeMarket's JSON 250 KB and the positions' 200 KB (124 KB gzipped together, of a slot's 9.4 MB).
+- **The same with the vintages** (REV-HO1 1; the mends on 0.9.236, Detroit, month 360): H 141 cells, 135 with homes; T 14 title rows over 4 classes; M
+  4,098 position rows of 38 kinds (class x insured x the five-year term it closed in: 8 terms and PAID, so at most 18 a class, whatever the counts
+  are), 528 of 4 kinds before; asking cohorts 0 at the month read, 1,426 settled by the last month's closings; L accounts 1; 5,874 requests at most, 61
+  regions a group, 7 offerings. A month 318 ms (12 months; another town than the first reading's), heap 144 MB, a save 647 ms and a load 1,903 ms; the
+  positions' JSON 1.85 MB, 496 KB gzipped with the HomeMarket's, of a slot's 9.5 MB.
 - **Integrated month.** Detroit m348-384, ms a month: on 544, owners not buying 214; HomeMarket.month is 28 of 937
   samples (3%). The 421 samples between are the map's (Gateways.run and EarthTerrain under CityMap.layRuns, the
   reconcile of a city that built more), not HO1's. Kingston m204-240: HomeMarket 4.9%.

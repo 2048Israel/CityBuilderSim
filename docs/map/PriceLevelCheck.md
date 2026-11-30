@@ -1,4 +1,4 @@
-# PriceLevelCheck.java - 1,693 lines · 64 methods · 21 constants · harnesses
+# PriceLevelCheck.java - 1,708 lines · 65 methods · 21 constants · harnesses
 
 `ham/citybuildersim/PriceLevelCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -61,7 +61,7 @@
 > The one oracle for "today's figure" is the child at today's prices: a constant that is read there is the figure as the class writes it, so
 > nothing in this file copies a literal from the model.
 
-**Uses:** [PriceLevel](PriceLevel.md) (57), [LongPlaytest](LongPlaytest.md) (36), [Game](Game.md) (28), [PayTier](PayTier.md) (16), [Good](Good.md) (16), [WorldData](WorldData.md) (15), [TradeLanes](TradeLanes.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (10), [RealDollar](RealDollar.md) (8), [LabourMarket](LabourMarket.md) (7), [GameFiles](GameFiles.md) (7), [NationsMap](NationsMap.md) (7), [Nations](Nations.md) (6), [Consumption](Consumption.md) (6), [UtilitiesHandler](UtilitiesHandler.md) (6), [EducationType](EducationType.md) (5), [HistorySave](HistorySave.md) (5), [BuildingManager](BuildingManager.md) (4), [Education](Education.md) (4), [BuildingCatalog](BuildingCatalog.md) (3), [FundView](FundView.md) (3), [EarthProj](EarthProj.md) (3), [CityCalendar](CityCalendar.md) (2), [WorldMoneys](WorldMoneys.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Money](Money.md) (2), [Rankings](Rankings.md) (2), [Founding](Founding.md) (2), [Mining](Mining.md) (2), [MiningCheck](MiningCheck.md) (2)... and 16 more
+**Uses:** [PriceLevel](PriceLevel.md) (57), [LongPlaytest](LongPlaytest.md) (36), [Game](Game.md) (28), [PayTier](PayTier.md) (16), [Good](Good.md) (16), [WorldData](WorldData.md) (15), [TradeLanes](TradeLanes.md) (14), [BuildingsTemplate](BuildingsTemplate.md) (10), [HistorySave](HistorySave.md) (9), [RealDollar](RealDollar.md) (8), [LabourMarket](LabourMarket.md) (7), [GameFiles](GameFiles.md) (7), [NationsMap](NationsMap.md) (7), [Nations](Nations.md) (6), [Consumption](Consumption.md) (6), [UtilitiesHandler](UtilitiesHandler.md) (6), [EducationType](EducationType.md) (5), [BuildingManager](BuildingManager.md) (4), [Education](Education.md) (4), [BuildingCatalog](BuildingCatalog.md) (3), [FundView](FundView.md) (3), [EarthProj](EarthProj.md) (3), [CityCalendar](CityCalendar.md) (2), [WorldMoneys](WorldMoneys.md) (2), [TaxPolicy](TaxPolicy.md) (2), [Money](Money.md) (2), [Rankings](Rankings.md) (2), [Founding](Founding.md) (2), [Mining](Mining.md) (2), [MiningCheck](MiningCheck.md) (2)... and 16 more
 
 **Used by (13):** [BondCheck](BondCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [CreditCheck](CreditCheck.md), [EducationCheck](EducationCheck.md), [ForestryCheck](ForestryCheck.md), [MaterialsCheck](MaterialsCheck.md), [ObservationCheck](ObservationCheck.md), [QuarryingCheck](QuarryingCheck.md), [TreasuryCheck](TreasuryCheck.md), [WoodProductsCheck](WoodProductsCheck.md)
 
@@ -127,17 +127,17 @@
 | 1416 | `final Map<String, Character> kinds` |  |
 | 1417 | `final Map<String, double[]> values` |  |
 | 1420 | `String prefix` | A prefix for every series name, so a second city's one month rides in the first's digest. |
-| 1512 | `final Map<String, int[]> lengths` | How many entries each history list held at each month (FS2), named as history() names them: the L lines prefix() cuts the history by. |
-| 1585 | `final int months` |  |
-| 1586 | `final Map<String, double[]> values` |  |
-| 1587 | `NationsMap map` |  |
-| 1588 | `boolean mapTried` |  |
+| 1527 | `final Map<String, int[]> lengths` | How many entries each history list held at each month (FS2), named as history() names them: the L lines prefix() cuts the history by. |
+| 1600 | `final int months` |  |
+| 1601 | `final Map<String, double[]> values` |  |
+| 1602 | `NationsMap map` |  |
+| 1603 | `boolean mapTried` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 85 | 1609 | **type** `public class PriceLevelCheck` | A city founded at 1900's prices is today's real economy with every dollar multiplied by one factor, and this is how we know (EP1, Jerus 2026-10-30: "1900 price level"; docs/studies/spec-1900-start.md 2). |
+| 85 | 1624 | **type** `public class PriceLevelCheck` | A city founded at 1900's prices is today's real economy with every dollar multiplied by one factor, and this is how we know (EP1, Jerus 2026-10-30: "1900 price level"; docs/studies/spec-1900-start.md 2). |
 | 178 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 183 | 5 | `static void relative(String label, double actual, double expected, double band)` |  |
 | 190 | 7 | `static double gap(double a, double b)` | The relative gap of two figures: \|a - b\| over the larger; 0 for two NaNs, two equal infinities or two zeros, infinite for one NaN. |
@@ -220,7 +220,7 @@
 | 1087 | 39 | `static Child run(boolean todaysPrices, String flag, double nudge, int months) throws Exception` _(in PriceLevelCheck.Child)_ | ...with its every dollar nudged by `nudge` (1 for none, NUDGES), and run `months` months where that is not 0 (MONTHS_DOOR). |
 | 1127 | 29 | `void read(String line)` _(in PriceLevelCheck.Child)_ |  |
 
-### THE CHILD: found the default city, run it, print what happened (lines 1158-1693)
+### THE CHILD: found the default city, run it, print what happened (lines 1158-1708)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -238,23 +238,24 @@
 | 1350 | 13 | `static void constants(PrintStream o) throws Exception` _(in PriceLevelCheck.Twin)_ |  |
 | 1365 | 44 | `static void ratios(PrintStream o) throws Exception` _(in PriceLevelCheck.Twin)_ | Ratios between files: dimensionless, so today's and the factor's are one number (study 2.7, item 4). |
 | 1410 | 1 | `static void q(PrintStream o, String name, double v)` _(in PriceLevelCheck.Twin)_ |  |
-| 1414 | 164 | **type** `static final class Digest` | The month-by-month record: a name, whether it is money, and a value for every month. |
+| 1414 | 179 | **type** `static final class Digest` | The month-by-month record: a name, whether it is money, and a value for every month. |
 | 1422 | 1 | `Digest(int months)` _(in PriceLevelCheck.Digest)_ |  |
 | 1424 | 6 | `void put(String name, char kind, int m, double x)` _(in PriceLevelCheck.Digest)_ |  |
 | 1431 | 49 | `void sample(Game g, int m)` _(in PriceLevelCheck.Digest)_ |  |
-| 1486 | 24 | `void history(Game g) throws Exception` _(in PriceLevelCheck.Digest)_ | The history the game keeps, every series of it, classified by the model's own definition of money: the series HistorySave.redenominate() divides are money, but for the four rates it divides by the unit (the D$ per US$... |
-| 1514 | 11 | `void lengths(Game g, int m) throws Exception` _(in PriceLevelCheck.Digest)_ |  |
-| 1526 | 1 | `void length(String name, int m, int n)` _(in PriceLevelCheck.Digest)_ |  |
-| 1528 | 1 | `static boolean hasNumber(List<?> l)` _(in PriceLevelCheck.Digest)_ |  |
-| 1530 | 4 | `static boolean isListMap(Field f)` _(in PriceLevelCheck.Digest)_ |  |
-| 1536 | 10 | `static boolean halved(List<?> before, List<?> after)` _(in PriceLevelCheck.Digest)_ | Whether redenominating by one half halved the series: at least one nonzero entry, and every nonzero one halved. |
-| 1547 | 11 | `void addList(String name, char kind, List<?> l)` _(in PriceLevelCheck.Digest)_ |  |
-| 1559 | 18 | `void print(PrintStream o)` _(in PriceLevelCheck.Digest)_ |  |
-| 1584 | 109 | **type** `static final class Counts` | What the screens' cut-offs did to the city each month (EP2): counts the model's own code gives, a row of one per month for each, printed as K lines for section 10. |
-| 1590 | 1 | `Counts(int months)` _(in PriceLevelCheck.Counts)_ |  |
-| 1592 | 1 | `void put(String name, int m, double x)` _(in PriceLevelCheck.Counts)_ |  |
-| 1595 | 14 | `NationsMap map()` _(in PriceLevelCheck.Counts)_ | The nations' map of the world file, built once the first time it is wanted (as MapView builds it); null where there is no file or it will not open. |
-| 1610 | 22 | `void sample(Game g, Digest d, int m)` _(in PriceLevelCheck.Counts)_ |  |
-| 1639 | 42 | `void lanes(Game g, int m)` _(in PriceLevelCheck.Counts)_ | The partners given a lane this month, built as ui/MapView.lanesNow() builds them: TradeLanes.of over the feed's exports and imports by nation and its minLane(), at the city's place (the Earth's key where the map draws... |
-| 1682 | 10 | `void print(PrintStream o)` _(in PriceLevelCheck.Counts)_ |  |
+| 1487 | 24 | `void history(Game g) throws Exception` _(in PriceLevelCheck.Digest)_ | The history the game keeps, every series of it, classified by the model's own definition of money: the series HistorySave.redenominate() divides are money, but for the four rates it divides by the unit (the D$ per US$... |
+| 1514 | 11 | `static HistorySave ones(HistorySave h) throws Exception` _(in PriceLevelCheck.Digest)_ | A copy of the history with one in every entry that is a figure (a count of type int stays as it is). |
+| 1529 | 11 | `void lengths(Game g, int m) throws Exception` _(in PriceLevelCheck.Digest)_ |  |
+| 1541 | 1 | `void length(String name, int m, int n)` _(in PriceLevelCheck.Digest)_ |  |
+| 1543 | 1 | `static boolean hasNumber(List<?> l)` _(in PriceLevelCheck.Digest)_ |  |
+| 1545 | 4 | `static boolean isListMap(Field f)` _(in PriceLevelCheck.Digest)_ |  |
+| 1551 | 10 | `static boolean halved(List<?> before, List<?> after)` _(in PriceLevelCheck.Digest)_ | Whether redenominating by one half halved the series: at least one nonzero entry, and every nonzero one halved. |
+| 1562 | 11 | `void addList(String name, char kind, List<?> l)` _(in PriceLevelCheck.Digest)_ |  |
+| 1574 | 18 | `void print(PrintStream o)` _(in PriceLevelCheck.Digest)_ |  |
+| 1599 | 109 | **type** `static final class Counts` | What the screens' cut-offs did to the city each month (EP2): counts the model's own code gives, a row of one per month for each, printed as K lines for section 10. |
+| 1605 | 1 | `Counts(int months)` _(in PriceLevelCheck.Counts)_ |  |
+| 1607 | 1 | `void put(String name, int m, double x)` _(in PriceLevelCheck.Counts)_ |  |
+| 1610 | 14 | `NationsMap map()` _(in PriceLevelCheck.Counts)_ | The nations' map of the world file, built once the first time it is wanted (as MapView builds it); null where there is no file or it will not open. |
+| 1625 | 22 | `void sample(Game g, Digest d, int m)` _(in PriceLevelCheck.Counts)_ |  |
+| 1654 | 42 | `void lanes(Game g, int m)` _(in PriceLevelCheck.Counts)_ | The partners given a lane this month, built as ui/MapView.lanesNow() builds them: TradeLanes.of over the feed's exports and imports by nation and its minLane(), at the city's place (the Earth's key where the map draws... |
+| 1697 | 10 | `void print(PrintStream o)` _(in PriceLevelCheck.Counts)_ |  |
 

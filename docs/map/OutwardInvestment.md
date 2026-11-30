@@ -1,4 +1,4 @@
-# OutwardInvestment.java - 773 lines · 50 methods · 5 constants · model
+# OutwardInvestment.java - 776 lines · 51 methods · 5 constants · model
 
 `ham/citybuildersim/OutwardInvestment.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -73,7 +73,7 @@
 | 273 | · · the move |
 | 342 | · reading |
 | 393 | THE CITY'S PAPER (CD2, slice 4, D33) |
-| 675 | · save and restore |
+| 678 | · save and restore |
 
 ## Constants
 
@@ -101,17 +101,17 @@
 | 157 | `private double lifetimeOut, lifetimeHome, lifetimeInterest` | of wealth, abroad |
 | 158 | `private double peakUsd` | local money |
 | 438 | `private PaperDesk paperDesk` |  |
-| 449 | `private double paperRatio` | What a dollar of face of the businesses' paper is worth this month (the businesses' book at the curve over its face, DebtManager.firmBookRatio()) and what that paper yields at today's curve (firmBookYield()): struck o... |
-| 450 | `private double paperYield` |  |
-| 461 | `private double lifetimePaperBought, lifetimePaperSold` | Bought, and sold to the desk, over the city's life, in cash. |
-| 473 | `private final Map<String, Double> paperSpent` | THE MONTH'S CASH ON THE PAPER, per sector, for the sector's books: what it spent on it net of what came back (bought at the settle, less what it sold the desk, was repaid and was paid in a buyback) and the coupons it ... |
-| 474 | `private final Map<String, Double> paperCoupons` |  |
+| 452 | `private double paperRatio` | What a dollar of face of the businesses' paper is worth this month (the businesses' book at the curve over its face, DebtManager.firmBookRatio()) and what that paper yields at today's curve (firmBookYield()): struck o... |
+| 453 | `private double paperYield` |  |
+| 464 | `private double lifetimePaperBought, lifetimePaperSold` | Bought, and sold to the desk, over the city's life, in cash. |
+| 476 | `private final Map<String, Double> paperSpent` | THE MONTH'S CASH ON THE PAPER, per sector, for the sector's books: what it spent on it net of what came back (bought at the settle, less what it sold the desk, was repaid and was paid in a buyback) and the coupons it ... |
+| 477 | `private final Map<String, Double> paperCoupons` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 63 | 711 | **type** `public class OutwardInvestment` | Outward investment: what the city's businesses do with money the bank will not pay for. |
+| 63 | 714 | **type** `public class OutwardInvestment` | Outward investment: what the city's businesses do with money the bank will not pay for. |
 
 ### HOW MUCH WANTS TO GO (lines 65-96)
 
@@ -158,43 +158,44 @@
 | 390 | 1 | `public double getLifetimeInterest()` |  |
 | 391 | 1 | `public double getPeakUsd()` |  |
 
-### THE CITY'S PAPER (CD2, slice 4, D33) (lines 393-674)
+### THE CITY'S PAPER (CD2, slice 4, D33) (lines 393-677)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 433 | 4 | **type** `public interface PaperDesk` | Where the businesses' paper is sold: Game's desk books the bank's end and takes the face off every piece's businesses' share pro rata. |
 | 435 | 1 | `void buy(double face, double cash)` _(in OutwardInvestment.PaperDesk)_ | The desk buys this much face of the businesses' paper for this much cash. |
 | 440 | 1 | `public void setPaperDesk(PaperDesk desk)` |  |
-| 452 | 4 | `public void setPaperBook(double ratio, double bookYield)` |  |
-| 457 | 1 | `public double getPaperRatio()` |  |
-| 458 | 1 | `public double getPaperYield()` |  |
-| 477 | 4 | `public void startMonth()` | Starts the month's figures over: Game calls it as the month opens. |
-| 483 | 1 | `public double getPaperSpentThisMonth(String sector)` | Cash a sector spent on the city's paper this month, net: positive bought, negative sold or repaid. |
-| 486 | 1 | `public double getPaperCouponsThisMonth(String sector)` | Coupons the city paid a sector on its paper this month. |
-| 488 | 1 | `public double getLifetimePaperBought()` |  |
-| 489 | 1 | `public double getLifetimePaperSold()` |  |
-| 492 | 1 | `public double paperOf(String sector)` | The city's paper one sector holds, at face. |
-| 495 | 5 | `public double totalPaper()` | ...and every sector's, at face: DebtManager.firmPrincipal() from the other side. |
-| 502 | 4 | `private boolean mayHold(String sector, double cash, EconomyManager economy)` | True when a sector may hold more of it: the rule that sends dollars abroad - money in the till and nothing owed (WHO GOES). |
-| 508 | 4 | `private boolean mayHold(double cash, double owed)` | ...given what it owes (getPrincipal()). |
-| 514 | 4 | `private static double[] owedByKey(EconomyManager economy)` | (AP2) What each sector of Sectors.KEYS owes, in that order, from one pass over the bank's book (BusinessDebtManager.getPrincipalsByKey()); nothing without a bank. |
-| 524 | 12 | `public double idleWealth(EconomyManager economy)` | The businesses' idle money, for the auction (Auction.Bidders.firmsIdle): the tills and the dollars abroad, at the rate they were last valued at, of every sector that may hold the city's paper. |
-| 544 | 6 | `public double bidOf(String sector, double yield, double depositRate, double worldRate, EconomyManager economy)` | What one sector would bid for the city's paper at this yield: Auction.firmsAt() for the one sector - a share of its idle money, APPETITE per unit of what the paper pays over the better of the deposit rate and the worl... |
-| 552 | 6 | `private double bid(String sector, double cash, double yield, double depositRate, double worldRate)` | bidOf() for a sector that may hold the paper. |
-| 566 | 22 | `public double[] allotmentWeights(double yield, double depositRate, double worldRate, EconomyManager economy)` | How a sale at this yield is shared among the sectors, in Sectors.KEYS order, summing to one: each sector's bid over all of them. |
-| 590 | 7 | `public void takeAllotment(String sector, double cash, double face, EconomyManager economy)` | A sector pays this cash out of its till at the settle for this face of the city's paper (Game.firmsTakeTheirShare(), which has capped it at the till). |
-| 599 | 11 | `public void creditPaperCoupon(double total, EconomyManager economy)` | A coupon on the businesses' share, into the tills pro rata to the paper each sector holds. |
-| 612 | 3 | `public void creditPaperPrincipal(double face, EconomyManager economy)` | Principal on their share, into the tills with the paper down by the same, pro rata. |
-| 621 | 12 | `public void creditPaperBuyback(double face, double price, EconomyManager economy)` | A bond bought back: this much of the businesses' face off the paper, this much of the price into the tills, each sector's in proportion to the paper it holds. |
-| 640 | 13 | `private double sellPaper(String sector, double face, EconomyManager economy)` | A sector sells up to this much face of the city's paper to the desk, at the month's market value, into its till. |
-| 663 | 11 | `private void sellExcessPaper(String sector, double depositRate, double worldRate, double rate, boolean borrower, EconomyManager...` | THE SPREAD GONE, and the borrower: a sector's target for the city's paper is its rule at the paper's book yield - a share of its idle money for each unit the paper pays over the better of the deposit rate and the worl... |
+| 443 | 1 | `PaperDesk paperDesk()` | The desk it sells to, for a harness that watches every leg the desk buys. |
+| 455 | 4 | `public void setPaperBook(double ratio, double bookYield)` |  |
+| 460 | 1 | `public double getPaperRatio()` |  |
+| 461 | 1 | `public double getPaperYield()` |  |
+| 480 | 4 | `public void startMonth()` | Starts the month's figures over: Game calls it as the month opens. |
+| 486 | 1 | `public double getPaperSpentThisMonth(String sector)` | Cash a sector spent on the city's paper this month, net: positive bought, negative sold or repaid. |
+| 489 | 1 | `public double getPaperCouponsThisMonth(String sector)` | Coupons the city paid a sector on its paper this month. |
+| 491 | 1 | `public double getLifetimePaperBought()` |  |
+| 492 | 1 | `public double getLifetimePaperSold()` |  |
+| 495 | 1 | `public double paperOf(String sector)` | The city's paper one sector holds, at face. |
+| 498 | 5 | `public double totalPaper()` | ...and every sector's, at face: DebtManager.firmPrincipal() from the other side. |
+| 505 | 4 | `private boolean mayHold(String sector, double cash, EconomyManager economy)` | True when a sector may hold more of it: the rule that sends dollars abroad - money in the till and nothing owed (WHO GOES). |
+| 511 | 4 | `private boolean mayHold(double cash, double owed)` | ...given what it owes (getPrincipal()). |
+| 517 | 4 | `private static double[] owedByKey(EconomyManager economy)` | (AP2) What each sector of Sectors.KEYS owes, in that order, from one pass over the bank's book (BusinessDebtManager.getPrincipalsByKey()); nothing without a bank. |
+| 527 | 12 | `public double idleWealth(EconomyManager economy)` | The businesses' idle money, for the auction (Auction.Bidders.firmsIdle): the tills and the dollars abroad, at the rate they were last valued at, of every sector that may hold the city's paper. |
+| 547 | 6 | `public double bidOf(String sector, double yield, double depositRate, double worldRate, EconomyManager economy)` | What one sector would bid for the city's paper at this yield: Auction.firmsAt() for the one sector - a share of its idle money, APPETITE per unit of what the paper pays over the better of the deposit rate and the worl... |
+| 555 | 6 | `private double bid(String sector, double cash, double yield, double depositRate, double worldRate)` | bidOf() for a sector that may hold the paper. |
+| 569 | 22 | `public double[] allotmentWeights(double yield, double depositRate, double worldRate, EconomyManager economy)` | How a sale at this yield is shared among the sectors, in Sectors.KEYS order, summing to one: each sector's bid over all of them. |
+| 593 | 7 | `public void takeAllotment(String sector, double cash, double face, EconomyManager economy)` | A sector pays this cash out of its till at the settle for this face of the city's paper (Game.firmsTakeTheirShare(), which has capped it at the till). |
+| 602 | 11 | `public void creditPaperCoupon(double total, EconomyManager economy)` | A coupon on the businesses' share, into the tills pro rata to the paper each sector holds. |
+| 615 | 3 | `public void creditPaperPrincipal(double face, EconomyManager economy)` | Principal on their share, into the tills with the paper down by the same, pro rata. |
+| 624 | 12 | `public void creditPaperBuyback(double face, double price, EconomyManager economy)` | A bond bought back: this much of the businesses' face off the paper, this much of the price into the tills, each sector's in proportion to the paper it holds. |
+| 643 | 13 | `private double sellPaper(String sector, double face, EconomyManager economy)` | A sector sells up to this much face of the city's paper to the desk, at the month's market value, into its till. |
+| 666 | 11 | `private void sellExcessPaper(String sector, double depositRate, double worldRate, double rate, boolean borrower, EconomyManager...` | THE SPREAD GONE, and the borrower: a sector's target for the city's paper is its rule at the paper's book yield - a share of its idle money for each unit the paper pays over the better of the deposit rate and the worl... |
 
-### save and restore (lines 675-773)
+### save and restore (lines 678-776)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 686 | 23 | `public double[] toSaveArray()` | Seven headline figures, then three per sector in SECTORS order - and since CD2 (slice 4) the city's paper: one per sector, then the ratio and the yield it was struck at and what the businesses have bought and sold ove... |
-| 710 | 24 | `public void restore(double[] saved)` |  |
-| 735 | 15 | `public void reset()` |  |
-| 756 | 17 | `public void redenominate(double scale)` | A reform divides the local money and leaves the dollars alone. |
+| 689 | 23 | `public double[] toSaveArray()` | Seven headline figures, then three per sector in SECTORS order - and since CD2 (slice 4) the city's paper: one per sector, then the ratio and the yield it was struck at and what the businesses have bought and sold ove... |
+| 713 | 24 | `public void restore(double[] saved)` |  |
+| 738 | 15 | `public void reset()` |  |
+| 759 | 17 | `public void redenominate(double scale)` | A reform divides the local money and leaves the dollars alone. |
 

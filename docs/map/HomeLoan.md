@@ -1,4 +1,4 @@
-# HomeLoan.java - 399 lines · 17 methods · 17 constants · model
+# HomeLoan.java - 424 lines · 19 methods · 19 constants · model
 
 `ham/citybuildersim/HomeLoan.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -32,9 +32,9 @@
 | line | section |
 |---:|---|
 | 72 | the annuity and the premium |
-| 116 | the inputs |
-| 197 | the regions of a cell |
-| 315 | sharing the homes |
+| 141 | the inputs |
+| 222 | the regions of a cell |
+| 340 | sharing the homes |
 
 ## Constants
 
@@ -56,61 +56,65 @@
 | 65 | `HomeLoan.CLOSING_TAX` | `.015` | The land transfer tax paid at closing as a share of the price, to the treasury (about 1.5% in Ontario and British Columbia). |
 | 67 | `HomeLoan.INCOME_SIGMA` | `.35` | The spread of pay inside one cell, the sigma of the lognormal multiple u of the cell's mean household (estimated). |
 | 70 | `HomeLoan.TOLERANCE` | `1e-12` | The slack, in shares of the price, that lets a share such as 1 - .8 count as the .2 it means. |
-| 180 | `HomeLoan.TAIL` | `.001` | The share of a cell's households under which an offer is not worth weighing: those above the 99.9th percentile of savings or of income (game policy, a rounding of who can ever afford it). |
+| 108 | `HomeLoan.PAID` | `Integer.MIN_VALUE` | The vintage of a home with nothing left to pay on it: every loan's, once it is repaid. |
+| 111 | `HomeLoan.VINTAGES` | `8` | The most vintages a kind of loan is kept in: an amortization's six and two terms of arrears; what is left of an older one is the oldest's. |
+| 205 | `HomeLoan.TAIL` | `.001` | The share of a cell's households under which an offer is not worth weighing: those above the 99.9th percentile of savings or of income (game policy, a rounding of who can ever afford it). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 205 | `public final double mass` |  |
-| 206 | `public final int[] tier` |  |
+| 230 | `public final double mass` |  |
+| 231 | `public final int[] tier` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 368 | **type** `public final class HomeLoan` | The underwriting of a household mortgage, as pure arithmetic: what a cell's households need in savings and in income to buy one home at one price, and how a market's homes are shared among the households who can affor... |
+| 32 | 393 | **type** `public final class HomeLoan` | The underwriting of a household mortgage, as pure arithmetic: what a cell's households need in savings and in income to buy one home at one price, and how a market's homes are shared among the households who can affor... |
 | 33 | 1 | `private HomeLoan()` |  |
 
-### the annuity and the premium (lines 72-115)
+### the annuity and the premium (lines 72-140)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 80 | 7 | `public static double payment(double balance, double annualRate, double months)` | The level monthly payment that repays a balance over the months at the annual rate. |
-| 89 | 3 | `public static boolean insured(double down)` | Whether a down payment (a share of the price) is under the line below which the loan must be insured. |
-| 100 | 15 | `public static double premiumRate(double down, int amortizationMonths)` | The insurance premium as a share of the base loan: 0 when the down payment needs no insurance, else the premium of the first band whose loan-to-value ceiling holds the loan, and the surcharge for an amortization past ... |
+| 92 | 11 | `public static double months(double balance, double annualRate, double payment)` | The months a level payment takes to repay a balance at the annual rate: payment()'s inverse, no less than one and no more than AMORTIZATION_MONTHS (a payment that would take longer, or never, is struck again over it w... |
+| 105 | 1 | `public static int vintage(int month)` | The five-year term a loan closed in a month belongs to (HO1, REV-HO1 1): loans of one vintage have within a term of each other left to run. |
+| 114 | 3 | `public static boolean insured(double down)` | Whether a down payment (a share of the price) is under the line below which the loan must be insured. |
+| 125 | 15 | `public static double premiumRate(double down, int amortizationMonths)` | The insurance premium as a share of the base loan: 0 when the down payment needs no insurance, else the premium of the first band whose loan-to-value ceiling holds the loan, and the surcharge for an amortization past ... |
 
-### the inputs (lines 116-196)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 124 | 1 | **type** `public record Carry(double tax, double fee, double ownerCost, double heat, double parking)` | One home's monthly costs: property tax, the common fee (0 for a house), the private owner cost, the heat counted in GDS (a house's; 0 for an apartment, whose heat is inside its fee and must not be counted twice) and t... |
-| 135 | 2 | **type** `public record Buyer(double gross, double takeHome, double essentials, double otherDebt, double savingsMean,...` | A cell's MEAN household, per month: gross income, take-home, essential spending with the non-housing fixed bills, the other debt payments (card minimum, student loan) that TDS counts, then the savings mean and the two... |
-| 139 | 1 | **type** `public record Offer(double price, Carry carry)` | A home for sale: its price and its monthly carry. |
-| 149 | 3 | **type** `public record Tier(double down, double savings, double loan, double premium, boolean insured, double contra...` | One offer bought with one down share. |
-| 154 | 17 | `public static Tier tier(Buyer b, Offer o, double rate, double down)` | The terms on which a cell's mean household buys an offer with one down share at the contract rate. |
-| 173 | 5 | `public static Tier[] tiers(Buyer b, Offer o, double rate)` | One tier per DOWN_TIERS step, in that order. |
-| 187 | 9 | `public static boolean reachable(Buyer b, Offer o, double rate)` | Whether any household of the cell can buy the offer at any down tier: at some tier both the savings it needs and the income it needs (as a multiple of the cell's mean) are under the 99.9th percentile (TAIL, CellSpread... |
-
-### the regions of a cell (lines 197-314)
+### the inputs (lines 141-221)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 204 | 30 | **type** `public static final class Region` | A share of the cell's households that can afford the same set of offers at the same down tiers: mass is the share (0..1), tier holds per offer the DOWN_TIERS index it buys at or -1 when it cannot. |
-| 208 | 4 | `public Region(double mass, int[] tier)` _(in HomeLoan.Region)_ |  |
-| 214 | 7 | `public long mask()` _(in HomeLoan.Region)_ | Bit i set where offer i is affordable (offers past the 64th have no bit). |
-| 222 | 3 | `public boolean equals(Object o)` _(in HomeLoan.Region)_ |  |
-| 226 | 3 | `public int hashCode()` _(in HomeLoan.Region)_ |  |
-| 230 | 3 | `public String toString()` _(in HomeLoan.Region)_ |  |
-| 249 | 51 | `public static List<Region> regions(Buyer b, List<Offer> offers, double rate)` | The TEMPORARY DISJOINT partition of the cell's households by what they can afford. |
-| 301 | 6 | `private static double[] toArray(TreeSet<Double> set)` |  |
-| 309 | 5 | `private static double slice(double lo, double hi, double mean, double sigma)` | The lognormal share in [lo, hi), from whichever tail keeps its digits (CellSpread's closed forms). |
+| 149 | 1 | **type** `public record Carry(double tax, double fee, double ownerCost, double heat, double parking)` | One home's monthly costs: property tax, the common fee (0 for a house), the private owner cost, the heat counted in GDS (a house's; 0 for an apartment, whose heat is inside its fee and must not be counted twice) and t... |
+| 160 | 2 | **type** `public record Buyer(double gross, double takeHome, double essentials, double otherDebt, double savingsMean,...` | A cell's MEAN household, per month: gross income, take-home, essential spending with the non-housing fixed bills, the other debt payments (card minimum, student loan) that TDS counts, then the savings mean and the two... |
+| 164 | 1 | **type** `public record Offer(double price, Carry carry)` | A home for sale: its price and its monthly carry. |
+| 174 | 3 | **type** `public record Tier(double down, double savings, double loan, double premium, boolean insured, double contra...` | One offer bought with one down share. |
+| 179 | 17 | `public static Tier tier(Buyer b, Offer o, double rate, double down)` | The terms on which a cell's mean household buys an offer with one down share at the contract rate. |
+| 198 | 5 | `public static Tier[] tiers(Buyer b, Offer o, double rate)` | One tier per DOWN_TIERS step, in that order. |
+| 212 | 9 | `public static boolean reachable(Buyer b, Offer o, double rate)` | Whether any household of the cell can buy the offer at any down tier: at some tier both the savings it needs and the income it needs (as a multiple of the cell's mean) are under the 99.9th percentile (TAIL, CellSpread... |
 
-### sharing the homes (lines 315-399)
+### the regions of a cell (lines 222-339)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 318 | 1 | **type** `public record Request(double quantity, int[] choices)` | A group of buyers: how many, and the listing indices they would take, in order of preference. |
-| 334 | 51 | `public static double[][] allocate(List<Request> requests, double[] supply)` | Shares the supply of each listing among the requests, in rounds. |
-| 390 | 9 | `public static double[][] allocateDense(List<Request> requests, double[] supply)` | allocate() as one row per request and one column per listing (a listing a request names twice is summed): the whole matrix of a few requests over a few listings. |
+| 229 | 30 | **type** `public static final class Region` | A share of the cell's households that can afford the same set of offers at the same down tiers: mass is the share (0..1), tier holds per offer the DOWN_TIERS index it buys at or -1 when it cannot. |
+| 233 | 4 | `public Region(double mass, int[] tier)` _(in HomeLoan.Region)_ |  |
+| 239 | 7 | `public long mask()` _(in HomeLoan.Region)_ | Bit i set where offer i is affordable (offers past the 64th have no bit). |
+| 247 | 3 | `public boolean equals(Object o)` _(in HomeLoan.Region)_ |  |
+| 251 | 3 | `public int hashCode()` _(in HomeLoan.Region)_ |  |
+| 255 | 3 | `public String toString()` _(in HomeLoan.Region)_ |  |
+| 274 | 51 | `public static List<Region> regions(Buyer b, List<Offer> offers, double rate)` | The TEMPORARY DISJOINT partition of the cell's households by what they can afford. |
+| 326 | 6 | `private static double[] toArray(TreeSet<Double> set)` |  |
+| 334 | 5 | `private static double slice(double lo, double hi, double mean, double sigma)` | The lognormal share in [lo, hi), from whichever tail keeps its digits (CellSpread's closed forms). |
+
+### sharing the homes (lines 340-424)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 343 | 1 | **type** `public record Request(double quantity, int[] choices)` | A group of buyers: how many, and the listing indices they would take, in order of preference. |
+| 359 | 51 | `public static double[][] allocate(List<Request> requests, double[] supply)` | Shares the supply of each listing among the requests, in rounds. |
+| 415 | 9 | `public static double[][] allocateDense(List<Request> requests, double[] supply)` | allocate() as one row per request and one column per listing (a listing a request names twice is summed): the whole matrix of a few requests over a few listings. |
 
