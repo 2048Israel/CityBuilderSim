@@ -2046,7 +2046,7 @@ final class SectorScreen {
         SectorBooks.Shares share = ui.game.getSectorBooks().shares(sector.key());
         if (share != null && share.shares() > 0) {
             double eps = now.netIncome() / share.shares();
-            rows.add(ratio("Earnings a share", tightMoney(toDollars(eps)) + " a month",
+            rows.add(ratio("Earnings a share", unitPrice(eps) + " a month",
                     eps < 0 ? Palette.BAD : Palette.TEXT_LABEL, "What it kept this month over its shares."));
         }
         // ...and its format's own (spec 4.6).
@@ -2241,7 +2241,7 @@ final class SectorScreen {
                 "Twelve months at this month's profit, over its owners' equity averaged across the two months."));
         SectorBooks.Shares share = ui.game.getSectorBooks().shares(sector.key());
         if (share != null && share.shares() > 0) {
-            rows.add(ratio("Book a share", tightMoney(toDollars(equity / share.shares())),
+            rows.add(ratio("Book a share", unitPrice(equity / share.shares()),
                     equity < 0 ? Palette.BAD : Palette.TEXT_LABEL, "Its owners' equity over its shares."));
         }
         SectorStatements.Format f = sector.statementFormat();
@@ -2353,7 +2353,7 @@ final class SectorScreen {
         javafx.scene.layout.FlowPane strip = Kept.flow(18, 8);
         // The price is the quote (EM2): the middle of the book, or the last trade held inside a side that stands. The bid, the ask and
         // the last trade are beside it, so a price far from the book can be seen to be one.
-        strip.getChildren().add(miniFigure("QUOTE", tightMoney(toDollars(price)), market.quoteWords(company),
+        strip.getChildren().add(miniFigure("QUOTE", unitPrice(price), market.quoteWords(company),
                 dear ? Palette.WARN : cheap ? Palette.GOOD : Palette.TEXT_HEAD,
                 "The share's price: the middle of the best bid and the best ask while both rest; with one side empty, the last trade, "
                         + "never over the ask that stands nor under the bid; with neither, the last trade; fair value before the first trade."
@@ -2361,16 +2361,16 @@ final class SectorScreen {
                         + "register reckons it is worth." : cheap ? " Below fair value by more than the tolerance: sellers "
                         + "took less to get out." : "")));
         double bestBid = market.bestBid(company), bestAsk = market.bestAsk(company);
-        strip.getChildren().add(miniFigure("BID / ASK", (Double.isNaN(bestBid) ? "none" : tightMoney(toDollars(bestBid))) + " / "
-                + (Double.isNaN(bestAsk) ? "none" : tightMoney(toDollars(bestAsk))), "on the book now", Palette.TEXT_HEAD, null));
-        strip.getChildren().add(miniFigure("LAST", market.hasTraded(company) ? tightMoney(toDollars(shareBook.lastPrice())) : "none",
+        strip.getChildren().add(miniFigure("BID / ASK", (Double.isNaN(bestBid) ? "none" : unitPrice(bestBid)) + " / "
+                + (Double.isNaN(bestAsk) ? "none" : unitPrice(bestAsk)), "on the book now", Palette.TEXT_HEAD, null));
+        strip.getChildren().add(miniFigure("LAST", market.hasTraded(company) ? unitPrice(shareBook.lastPrice()) : "none",
                 market.hasTraded(company) ? "traded " + CityCalendar.format(shareBook.lastTradeMonth()) : "it has not traded yet",
                 Palette.TEXT_HEAD, null));
         // ...and what it is (EM1): its money past a cushion at face, and its business on what it earns.
         boolean onRecord = register.valuedOnRecord(company);
         double spareShare = market.fairSpare(company);
-        strip.getChildren().add(miniFigure("FAIR VALUE", tightMoney(toDollars(fairValue)), onRecord
-                        ? tightMoney(toDollars(spareShare)) + " money + " + tightMoney(toDollars(fairValue - spareShare)) + " business"
+        strip.getChildren().add(miniFigure("FAIR VALUE", unitPrice(fairValue), onRecord
+                        ? unitPrice(spareShare) + " money + " + unitPrice(fairValue - spareShare) + " business"
                         : "on its prospects, in its first year",
                 Palette.TEXT_HEAD, onRecord
                         ? String.format("The money it holds past %.0f months of its costs - its till, its dollars abroad and the bonds it holds - "
@@ -2400,7 +2400,7 @@ final class SectorScreen {
                 ? String.format("%,.0f", market.getVolume(company)) : "none", "shares this month", Palette.TEXT_HEAD, null));
         double paid = register.getDividendThisMonth(company);
         strip.getChildren().add(miniFigure("DIVIDEND", tightMoney(toDollars(paid)), "this month", Palette.TEXT_HEAD, null));
-        strip.getChildren().add(miniFigure("BOOK", tightMoney(toDollars(register.bookPerShare(company, bookEquity))),
+        strip.getChildren().add(miniFigure("BOOK", unitPrice(register.bookPerShare(company, bookEquity)),
                 "a share is worth on the books", Palette.TEXT_HEAD, null));
         double retired = register.getBoughtBackThisMonth(company);
         if (retired > 0 && register.getShares(company) + retired > 0) {
@@ -2518,7 +2518,7 @@ final class SectorScreen {
                 int line = 1;
                 for (OrderBook.Level level : levels) {
                     if (line > 5) break;
-                    t.add(gridCell(tightMoney(toDollars(level.price())), Palette.TEXT_BODY,
+                    t.add(gridCell(unitPrice(level.price()), Palette.TEXT_BODY,
                             Palette.SIZE_CAPTION, false), 0, line);
                     t.add(gridCell(String.format("%,.0f", level.quantity()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, line);
                     t.add(gridCell(String.valueOf(level.orders()), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, line);
@@ -3752,7 +3752,7 @@ final class SectorScreen {
         if (!Double.isFinite(v)) return "—";
         return switch (kind) {
             case "n" -> String.format("%,.0f", v);
-            case "$" -> tightMoney(toDollars(v));
+            case "$" -> unitPrice(v);
             case "%" -> pctWords(v);
             case "x" -> timesWords(v);
             default -> m(v);
@@ -6635,16 +6635,16 @@ final class SectorScreen {
         boolean empty = !(r.getDemandAtPrice() > 0) && !(r.getSupplyBaskets() > 0);
         boolean drawn = counted && !empty && !slack && clearing <= 2 * cap;
         String tag = counted && !empty && !slack && clearing > 2 * cap ? "clears at " + unitPrice(clearing) + " ›" : null;
-        String shelfLine = "the shelf " + unitPrice(shelf) + String.format(" · %.2f× its floor", r.shelfOverFloor())
+        String shelfLine = "the shelf " + unitPrice(shelf) + " · " + Formats.times(r.shelfOverFloor()) + " its floor"
                 + " · moves " + wayWords(Retail.CLEAR_SPEED) + " of the way a month";
         double opening = r.getOpeningSellPrice();
         // The level this month's constants are struck at (B2, 0.7.47): Retail's
         // expected level is the one the next month strikes at, a month ahead.
         double struck = ui.game.getExpectations().getStruckLevel();
         String floorLine = Math.abs(floor - opening) <= 1e-12 * Math.max(1e-12, opening)
-                ? String.format("the floor is the opening price struck at ×%.3f this month", struck)
-                : String.format("the floor is its stock's cost × %.1f - over the opening price, %s struck at ×%.3f",
-                        Retail.RETAIL_MARKUP, unitPrice(opening), struck);
+                ? String.format("the floor is the opening price struck at %s this month", Formats.factor(struck))
+                : String.format("the floor is its stock's cost × %.1f - over the opening price, %s struck at %s",
+                        Retail.RETAIL_MARKUP, unitPrice(opening), Formats.factor(struck));
         String clearingLine, clearingTone = Palette.TEXT_LABEL;
         if (!counted) {
             clearingLine = "the price that clears it: not counted yet - a month has to run after a load";
@@ -6782,8 +6782,8 @@ final class SectorScreen {
 
     static ChargesWords chargesWords(Restaurants k) {
         return new ChargesWords(Restaurants.MARGIN_FLOOR, Restaurants.MARGIN_CEILING, k.getMargin(), k.getTargetMargin(),
-                String.format("charges %.2f× the food in a plate · aiming at %.2f× · moves %s of the way a month",
-                        k.getMargin(), k.getTargetMargin(), wayWords(Restaurants.MARGIN_SPEED)),
+                String.format("charges %s the food in a plate · aiming at %s · moves %s of the way a month",
+                        Formats.times(k.getMargin()), Formats.times(k.getTargetMargin()), wayWords(Restaurants.MARGIN_SPEED)),
                 served(k.getServed(), k.getSeats(), k.getWanted()),
                 "What a meal costs over the food in it. The kitchens aim higher the fuller their seats, between "
                 + String.format("%.0f× and %.0f×", Restaurants.MARGIN_FLOOR, Restaurants.MARGIN_CEILING)
@@ -6792,8 +6792,8 @@ final class SectorScreen {
 
     static ChargesWords chargesWords(LuxuryRetail l) {
         return new ChargesWords(LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING, l.getMargin(), l.getTargetMargin(),
-                String.format("charges %.2f× what a piece lands at · aiming at %.2f× · moves %s of the way a month",
-                        l.getMargin(), l.getTargetMargin(), wayWords(LuxuryRetail.MARGIN_SPEED)),
+                String.format("charges %s what a piece lands at · aiming at %s · moves %s of the way a month",
+                        Formats.times(l.getMargin()), Formats.times(l.getTargetMargin()), wayWords(LuxuryRetail.MARGIN_SPEED)),
                 served(l.getServed(), l.getCoverage(), l.getWanted()),
                 "What a piece costs over what it lands at. The counters aim higher the more is wanted against what they "
                 + String.format("can serve, between %.2f× and %.0f×", LuxuryRetail.MARGIN_FLOOR, LuxuryRetail.MARGIN_CEILING)
@@ -6804,11 +6804,11 @@ final class SectorScreen {
     VBox marginCard(ChargesWords w) {
         double span = Math.max(1e-9, w.ceiling() - w.floor());
         List<Rule> rules = List.of(
-                new Rule(0, Palette.TEXT_MUTED, false, String.format("%.2f×", w.floor()), "The least it charges", null),
+                new Rule(0, Palette.TEXT_MUTED, false, Formats.times(w.floor()), "The least it charges", null),
                 new Rule(Math.max(0, Math.min(span, w.target() - w.floor())), Palette.TEXT_LABEL, true,
-                        String.format("aims at %.2f×", w.target()), "What it aims at", null),
+                        "aims at " + Formats.times(w.target()), "What it aims at", null),
                 new Rule(span, Palette.TEXT_MUTED, false, String.format("%.0f×", w.ceiling()), "The most it charges", null));
-        ScaleRow row = ScaleRow.of("charged", String.format("%.2f×", w.charged()),
+        ScaleRow row = ScaleRow.of("charged", Formats.times(w.charged()),
                 List.of(Run.of(0, Math.max(0, Math.min(span, w.charged() - w.floor())), Palette.BUSINESS)));
         VBox c = card(head("WHAT IT CHARGES", w.info(), null), scaleRows(List.of(row), span, rules, 80, 70, 12),
                 caption(w.line(), Palette.TEXT_LABEL));

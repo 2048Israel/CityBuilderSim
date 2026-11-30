@@ -195,17 +195,17 @@ final class ZoningScreen {
     List<Cell> vitalCells() {
         ZoningView.Figures f = ZoningView.figures(ui.game);
         List<Cell> out = new ArrayList<>();
-        out.add(new Cell("ZONED", f.zones() == 0 ? "none" : LandManager.areaWords(f.zonedSqFt()),
+        out.add(new Cell("ZONED", f.zones() == 0 ? "none" : LandManager.km2Words(f.zonedSqFt()),
                 f.zones() == 0 ? "every square metre free for anyone"
                         : pct2(f.zonedShare()) + " of the dry ground · " + f.zones() + (f.zones() == 1 ? " zone" : " zones"),
                 Palette.TEXT_HEAD, "The ground: the city's dry ground and its zones"));
-        out.add(new Cell("HELD FOR THEM", LandManager.areaWords(f.heldSqFt()),
+        out.add(new Cell("HELD FOR THEM", LandManager.km2Words(f.heldSqFt()),
                 f.zones() == 0 ? "no zone holds any ground" : "free ground no other business may take",
                 Palette.TEXT_HEAD, "The ground: what each zone holds"));
         out.add(new Cell("PRICE GIVEN UP", money(f.priceGivenUp()),
                 "on what they hold · " + money(f.taxRelief()) + " a month tax relief",
                 Palette.TEXT_HEAD, "The ground: each zone's price"));
-        out.add(new Cell("FOREST KEPT", f.lawSet() && f.forestSqFt() > 0 ? LandManager.areaWords(f.keptSqFt()) : "none",
+        out.add(new Cell("FOREST KEPT", f.lawSet() && f.forestSqFt() > 0 ? LandManager.km2Words(f.keptSqFt()) : "none",
                 f.forestSqFt() <= 0 ? "the city owns no forest"
                         : !f.lawSet() ? "no law: every tree may be cut or built on"
                         : pct0(f.protectedShare()) + " protected · " + pct0(f.keptShare()) + " kept from building",
@@ -293,7 +293,7 @@ final class ZoningScreen {
         for (ZoningView.Part p : parts) {
             if (!(p.sqFt() > 0) && p.kind() != ZoningView.Kind.BARE) continue;
             Pieces.Part d = Pieces.Part.of(partName(p), p.sqFt(), partColour(p))
-                    .tip(partName(p) + "\n" + LandManager.areaWords(p.sqFt()) + " · " + partWhat(p));
+                    .tip(partName(p) + "\n" + LandManager.km2Words(p.sqFt()) + " · " + partWhat(p));
             if (p.kind() == ZoningView.Kind.HELD) d = d.leftOver();
             if (p.sector() != null) {
                 String sector = p.sector();
@@ -304,7 +304,7 @@ final class ZoningScreen {
             }
             drawn.add(d);
         }
-        return causeBar(drawn, 0, band, LandManager::areaWords);
+        return causeBar(drawn, 0, band, LandManager::km2Words);
     }
 
     /* =====================================================================
@@ -335,7 +335,7 @@ final class ZoningScreen {
         List<ZoningView.Part> parts = ZoningView.ground(g);
 
         page.getChildren().add(sectionHead("THE CITY'S GROUND", GROUND_INFO,
-                PolicyScreen.quiet(LandManager.areaWords(land.getLinkedOwnedSqFt()) + " dry")));
+                PolicyScreen.quiet(LandManager.km2Words(land.getLinkedOwnedSqFt()) + " dry")));
         // Kept (KP6): what comes and goes (the closer bar, the picker, the zones' list or its note) is a scope each, and a zone a row keyed by its sector.
         page.getChildren().add(Kept.scope("bars", () -> {
             VBox bars = PolicyScreen.card(groundBar(parts, 18));
@@ -401,7 +401,7 @@ final class ZoningScreen {
 
     /** A zone's size in words: "2.50% of the dry ground", "1.25 km²". */
     static String sizeWords(Zoning.Size kind, double size) {
-        return kind == Zoning.Size.SHARE ? pct2(size) + " of the dry ground" : LandManager.areaWords(LandManager.sqFt(size));
+        return kind == Zoning.Size.SHARE ? pct2(size) + " of the dry ground" : LandManager.km2Words(LandManager.sqFt(size));
     }
 
     /** A rate chip's words: "profit 15.00%", "sales 13.00% (−2.00 pts)". */
@@ -424,7 +424,7 @@ final class ZoningScreen {
         lead.setPrefWidth(200);
         lead.setMaxWidth(200);
 
-        VBox size = Kept.column(0, PolicyScreen.figure(LandManager.areaWords(r.sizeSqFt()), Palette.SIZE_BODY + 1, Palette.TEXT_HEAD),
+        VBox size = Kept.column(0, PolicyScreen.figure(LandManager.km2Words(r.sizeSqFt()), Palette.SIZE_BODY + 1, Palette.TEXT_HEAD),
                 PolicyScreen.muted(pct2(r.share()) + " of the dry ground"));
         size.setMinWidth(130);
         size.setPrefWidth(140);
@@ -432,8 +432,8 @@ final class ZoningScreen {
 
         double scale = Math.max(r.sizeSqFt(), r.usedSqFt() + r.heldSqFt());
         SegmentBar bar = segmentBar(List.of(
-                new Segment(r.usedSqFt(), colour, false, null, null, "built in it · " + LandManager.areaWords(r.usedSqFt()), null),
-                new Segment(r.heldSqFt(), colour, true, null, null, "held for it · " + LandManager.areaWords(r.heldSqFt()), null)),
+                new Segment(r.usedSqFt(), colour, false, null, null, "built in it · " + LandManager.km2Words(r.usedSqFt()), null),
+                new Segment(r.heldSqFt(), colour, true, null, null, "held for it · " + LandManager.km2Words(r.heldSqFt()), null)),
                 scale > 0 ? scale : 1, List.of(), 0, 8);
         VBox used = Kept.column(3, bar, PolicyScreen.muted(usedWords(r)));
         used.setMinWidth(150);
@@ -479,8 +479,8 @@ final class ZoningScreen {
 
     /** "built 0.4 · holds 1.6 km²", and "of 4.0 it wants" when it is short. */
     static String usedWords(ZoningView.Row r) {
-        return "built " + LandManager.areaWords(r.usedSqFt()) + " · holds " + LandManager.areaWords(r.heldSqFt())
-                + (r.isShort() ? " of " + LandManager.areaWords(r.wantSqFt()) + " it wants" : "");
+        return "built " + LandManager.km2Words(r.usedSqFt()) + " · holds " + LandManager.km2Words(r.heldSqFt())
+                + (r.isShort() ? " of " + LandManager.km2Words(r.wantSqFt()) + " it wants" : "");
     }
 
     /**
@@ -493,7 +493,7 @@ final class ZoningScreen {
                     PolicyScreen.muted("A law here keeps nothing until the city buys forest ground.")));
         }
         return Kept.scope("forest", () -> PolicyScreen.doorCard(go, PolicyScreen.cardHead(Icons.TREES, FOREST_PROTECTED, lawTitle(z), null,
-                        PolicyScreen.quiet(LandManager.areaWords(f.forestSqFt()) + " of forest")),
+                        PolicyScreen.quiet(LandManager.km2Words(f.forestSqFt()) + " of forest")),
                 forestBar(f, 14), PolicyScreen.words(lawWords(f, z), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
     }
 
@@ -507,10 +507,10 @@ final class ZoningScreen {
     static String lawWords(ZoningView.Forest f, Zoning z) {
         PolicyPreview.ForestAt a = f.at();
         if (z.protectedShare() == 0 && z.keptShare() == 0) {
-            return "Every tree may be cut and every hectare built on: " + LandManager.areaWords(f.openStandingSqFt())
-                    + " of open forest stands, " + LandManager.areaWords(f.clearedSqFt()) + " cleared for building.";
+            return "Every tree may be cut and every hectare built on: " + LandManager.km2Words(f.openStandingSqFt())
+                    + " of open forest stands, " + LandManager.km2Words(f.clearedSqFt()) + " cleared for building.";
         }
-        return LandManager.areaWords(a.protectedSqFt()) + " never cut nor built on, " + LandManager.areaWords(a.workingSqFt())
+        return LandManager.km2Words(a.protectedSqFt()) + " never cut nor built on, " + LandManager.km2Words(a.workingSqFt())
                 + " cut but never built on; " + m3(a.protectedWood()) + " of wood stands for ever, "
                 + m3(a.cuttableWood()) + " may be cut.";
     }
@@ -528,14 +528,14 @@ final class ZoningScreen {
         PolicyPreview.ForestAt a = f.at();
         List<Pieces.Part> parts = new ArrayList<>();
         parts.add(Pieces.Part.of("Protected", a.protectedSqFt(), FOREST_PROTECTED)
-                .tip("Protected forest\n" + LandManager.areaWords(a.protectedSqFt()) + " · never cut, never built on"));
+                .tip("Protected forest\n" + LandManager.km2Words(a.protectedSqFt()) + " · never cut, never built on"));
         parts.add(Pieces.Part.of("Working", a.workingSqFt(), FOREST_WORKING)
-                .tip("Working forest\n" + LandManager.areaWords(a.workingSqFt()) + " · cut, never built on"));
+                .tip("Working forest\n" + LandManager.km2Words(a.workingSqFt()) + " · cut, never built on"));
         parts.add(Pieces.Part.of("Open", f.openStandingSqFt(), FOREST_OPEN)
-                .tip("Open forest standing\n" + LandManager.areaWords(f.openStandingSqFt()) + " · any business may build on it, and clear it"));
+                .tip("Open forest standing\n" + LandManager.km2Words(f.openStandingSqFt()) + " · any business may build on it, and clear it"));
         parts.add(Pieces.Part.of("Cleared", Math.min(f.clearedSqFt(), a.openSqFt()), BUILT_COLOUR)
-                .tip("Cleared for building\n" + LandManager.areaWords(f.clearedSqFt()) + " · built on, or built on once; never regrows"));
-        return causeBar(parts, 0, band, LandManager::areaWords);
+                .tip("Cleared for building\n" + LandManager.km2Words(f.clearedSqFt()) + " · built on, or built on once; never regrows"));
+        return causeBar(parts, 0, band, LandManager::km2Words);
     }
 
     /* =====================================================================
@@ -751,8 +751,8 @@ final class ZoningScreen {
         ZoningView.Row row = ZoningView.row(g, s);
 
         String line = !zoned ? name + " has no zone: its buildings take the ground free for anyone, at the going price."
-                : name + "'s zone holds " + LandManager.areaWords(row.heldSqFt()) + " for it; it has built on "
-                        + LandManager.areaWords(row.usedSqFt()) + " in it" + (row.isShort() ? " - short of what it wants." : ".");
+                : name + "'s zone holds " + LandManager.km2Words(row.heldSqFt()) + " for it; it has built on "
+                        + LandManager.km2Words(row.usedSqFt()) + " in it" + (row.isShort() ? " - short of what it wants." : ".");
         // Kept (KP6): every card is a scope of its own, and the zone's own "take it off" and its staged note come and go.
         page.getChildren().add(sectionHead(possessive(name).toUpperCase() + " ZONE", null,
                 zoned ? Kept.scope("off", () -> offControl(s, name, off)) : null));
@@ -817,7 +817,7 @@ final class ZoningScreen {
         boolean share = kind == Zoning.Size.SHARE;
         double step = share ? SHARE_STEP : km2Step();
         double top = share ? Zoning.MAX_SIZE_SHARE : km2Top();
-        java.util.function.DoubleFunction<String> read = share ? Money::pct2 : v -> LandManager.areaWords(LandManager.sqFt(v));
+        java.util.function.DoubleFunction<String> read = share ? Money::pct2 : v -> LandManager.km2Words(LandManager.sqFt(v));
         Lever unit = new Lever(unitKey(s), possessive(name) + " zone, given", unitOf(kindNow(s)), 0, 1, 1,
                 v -> v >= .5 ? "in km²" : "as a share", v -> applyZone(s));
         policy.policyLevers.put(unit.key(), unit);
@@ -829,7 +829,7 @@ final class ZoningScreen {
         ZoningView.Page now = ZoningView.page(ui.game, ui.game.getZoning(), s);
         String status = now.plot() == null ? "Its sector has no building that stands on ground."
                 : "Measured in " + Formats.plural(now.plot().getName()) + ", "
-                        + LandManager.areaWords(now.plot().getLandSqFt()) + " a plot.";
+                        + LandManager.km2Words(now.plot().getLandSqFt()) + " a plot.";
         return dialCard(new DialCard(Icons.ofSector(sector), Palette.MONEY, "HOW MUCH GROUND", SIZE_INFO, null, status,
                 List.of(units), ladder, policy.staged(lever.key(), current), sizeEffects(s, now), GROUND_CAVEAT, SIZE_INFO, null),
                 520, false);
@@ -865,9 +865,9 @@ final class ZoningScreen {
                 out.add(Effect.of(plural + " it carries, in all", now.carries(), then.carries(), n -> String.format("%,.0f", n))
                         .delta(d -> String.format("%+,.0f", d).replace('-', '−')));
             }
-            out.add(Effect.of("It holds for " + nameOf(s), now.zone().heldSqFt(), then.zone().heldSqFt(), LandManager::areaWords)
+            out.add(Effect.of("It holds for " + nameOf(s), now.zone().heldSqFt(), then.zone().heldSqFt(), LandManager::km2Words)
                     .colour(Palette.BUSINESS));
-            out.add(Effect.of("Free for anyone", now.freeForAnyone(), then.freeForAnyone(), LandManager::areaWords)
+            out.add(Effect.of("Free for anyone", now.freeForAnyone(), then.freeForAnyone(), LandManager::km2Words)
                     .colour(Palette.BUILDING));
             out.add(Effect.of("What it holds, at the going price", now.zone().heldAtGoingPrice(), then.zone().heldAtGoingPrice(),
                     Money::money).delta(PolicyScreen::moneyMove));
@@ -1050,8 +1050,8 @@ final class ZoningScreen {
         ZoningView.Forest now = ZoningView.forest(g, live);
         ZoningView.Forest then = ZoningView.forest(g, staged);
         boolean moved = policy.isStaged(PROTECTED_KEY) || policy.isStaged(KEPT_KEY);
-        page.getChildren().add(sectionHead("THE FOREST", null, PolicyScreen.quiet(LandManager.areaWords(now.forestSqFt())
-                + " of the city's " + LandManager.areaWords(g.getLandManager().getLinkedOwnedSqFt()) + " dry ground")));
+        page.getChildren().add(sectionHead("THE FOREST", null, PolicyScreen.quiet(LandManager.km2Words(now.forestSqFt())
+                + " of the city's " + LandManager.km2Words(g.getLandManager().getLinkedOwnedSqFt()) + " dry ground")));
         VBox bars = PolicyScreen.card(PolicyScreen.words(moved ? "Under the staged law" : "Under the law as it stands",
                 Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL), forestBar(then, 18));
         if (moved) {
@@ -1108,9 +1108,9 @@ final class ZoningScreen {
                 .colour(FOREST_PROTECTED));
         out.add(Effect.of("The most that may be cut", now.at().cuttableWood(), then.at().cuttableWood(), ZoningScreen::m3)
                 .colour(FOREST_WORKING));
-        out.add(Effect.of("Forest a building may take", now.openStandingSqFt(), then.openStandingSqFt(), LandManager::areaWords)
+        out.add(Effect.of("Forest a building may take", now.openStandingSqFt(), then.openStandingSqFt(), LandManager::km2Words)
                 .colour(FOREST_OPEN));
-        out.add(Effect.of("Ground free for anyone", now.at().freeForAnyone(), then.at().freeForAnyone(), LandManager::areaWords)
+        out.add(Effect.of("Ground free for anyone", now.at().freeForAnyone(), then.at().freeForAnyone(), LandManager::km2Words)
                 .colour(Palette.BUILDING));
         return out;
     }
@@ -1129,9 +1129,9 @@ final class ZoningScreen {
                 new Slice("Free for anyone", ZoningView.total(parts, ZoningView.Kind.BARE) + ZoningView.total(parts, ZoningView.Kind.OPEN), FREE_COLOUR),
                 new Slice("Forest kept", ZoningView.total(parts, ZoningView.Kind.WORKING) + ZoningView.total(parts, ZoningView.Kind.PROTECTED), FOREST_WORKING));
         String line = f.zones() == 0 ? "no zone: the ground is free for anyone"
-                : f.zones() + (f.zones() == 1 ? " zone holds " : " zones hold ") + LandManager.areaWords(f.heldSqFt());
+                : f.zones() + (f.zones() == 1 ? " zone holds " : " zones hold ") + LandManager.km2Words(f.heldSqFt());
         String foot = !f.lawSet() ? "no forest law" : "forest: " + pct0(f.protectedShare()) + " protected, " + pct0(f.keptShare()) + " kept";
-        return policy.areaCard(Icons.ZONING, "ZONING", f.zones() == 0 ? "none zoned" : LandManager.areaWords(f.zonedSqFt()) + " zoned",
+        return policy.areaCard(Icons.ZONING, "ZONING", f.zones() == 0 ? "none zoned" : LandManager.km2Words(f.zonedSqFt()) + " zoned",
                 areaSlices(slices), line, foot, () -> policy.open(PolicyScreen.ZONING, THE_GROUND));
     }
 
@@ -1140,7 +1140,7 @@ final class ZoningScreen {
         List<Segment> parts = new ArrayList<>();
         for (Slice s : slices) {
             parts.add(new Segment(Math.max(0, s.amount()), s.colour(), false, null, null,
-                    s.name() + "\n" + LandManager.areaWords(s.amount()), null));
+                    s.name() + "\n" + LandManager.km2Words(s.amount()), null));
         }
         return segmentBar(parts, 0, List.of(), 0, 12);
     }

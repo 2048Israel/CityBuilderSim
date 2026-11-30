@@ -184,13 +184,22 @@ public final class Formats {
         return (s.indexOf('.') < 0 ? s : s.replaceAll("\\.?0+$", "")) + u.letter;
     }
 
-    /** A factor to three significant figures: "×0.10", "×1.25", "×341k"; "—" for one that is not a number. */
+    /** A factor to three significant figures: "×0.025", "×1.25", "×36.5", "×341k"; "—" for one that is not a number. */
     public static String factor(double ratio) {
-        if (!Double.isFinite(ratio)) return "—";
+        return Double.isFinite(ratio) ? "×" + ratio(ratio) : "—";
+    }
+
+    /** ...as a sentence that says how many times reads it: "1.25×", "341k×". */
+    public static String times(double ratio) {
+        return Double.isFinite(ratio) ? ratio(ratio) + "×" : "—";
+    }
+
+    private static String ratio(double ratio) {
         double a = threeFigures(Math.abs(ratio));
         String shown = a >= 1000 ? figure(a) : a >= 100 ? String.format(Locale.ROOT, "%.0f", a)
-                : a >= 10 ? String.format(Locale.ROOT, "%.1f", a) : String.format(Locale.ROOT, "%.2f", a);
-        return (ratio < 0 && says(shown) ? "×−" : "×") + shown;
+                : a >= 10 ? String.format(Locale.ROOT, "%.1f", a)
+                : String.format(Locale.ROOT, a > 0 && a < .1 ? "%.3f" : "%.2f", a);
+        return (ratio < 0 && says(shown) ? "−" : "") + shown;
     }
 
     /**

@@ -2992,7 +2992,7 @@ public class UserInterface extends Application {
                         + " is that share the target, the rest recent prices.",
                 rate1(e.getExpectedInflation()), trust(e.getCredibility())));
         s.append(String.format("%nPrices are %s the city's first basket, chained; the sparkline is that price level.",
-                String.format(index < 100 ? "×%.2f" : "×%,.0f", index)));
+                Formats.factor(index)));
         s.append("\nClick for both lines in City History.");
         return s.toString();
     }

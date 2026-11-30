@@ -856,10 +856,9 @@ final class LandScreen {
                 + (crowding > 0 ? String.format(": %,.0f people a km\u00b2 of the city's land", crowding) : "");
     }
 
-    /** A multiple as the land office writes it: "×1.65", "×36.0", "×104". */
+    /** A multiple as the land office writes it: "×1.65", "×36.0", "×104", "×30.7k". */
     static String times(double multiple) {
-        return "×" + (multiple < 10 ? String.format("%.2f", multiple)
-                : multiple < 100 ? String.format("%.1f", multiple) : String.format("%.0f", multiple));
+        return Formats.factor(multiple);
     }
 
     Margin margin() {

@@ -943,9 +943,9 @@ final class PolicyScreen {
      * against the index, which an old save's level of 1 would misread.
      */
     String struckWords(String what) {
-        return String.format(" Every %s here is its founding figure struck at ×%.3f this month (what money constants"
+        return String.format(" Every %s here is its founding figure struck at %s this month (what money constants"
                 + " are struck at): it follows what people expect prices to be, not what they were.", what,
-                ui.game.getExpectations().getStruckLevel());
+                Formats.factor(ui.game.getExpectations().getStruckLevel()));
     }
 
     /** A card's head: its icon in a square tinted in its colour, its title in capitals, an (i) when `info` is not null, and at its right `right` (null: nothing) - BankScreen's. */
@@ -1156,7 +1156,7 @@ final class PolicyScreen {
     static String pct0(double share) { return Formats.INSTANCE.percentage(unsigned0(share * 100, 0) / 100, "%.0f%%"); }
 
     /** "x1.00". */
-    static String times(double scale) { return String.format("x%.2f", scale); }
+    static String times(double scale) { return "x" + Formats.factor(scale).substring(1); }
 
     /* =====================================================================
        THE HUB (0.7.36; the landing's four rows until then)
@@ -1780,7 +1780,7 @@ final class PolicyScreen {
         Ladder ladder = ladderOf(lever);
         DoubleFunction<List<Effect>> effects = fuelDutyEffects(live);
         String status = current <= 0 ? "None: the pump's price is the grocers' and their sales tax."
-                : "Set at " + unitPrice(current) + " a litre at founding prices, " + String.format("×%.3f", level)
+                : "Set at " + unitPrice(current) + " a litre at founding prices, " + Formats.factor(level)
                   + " the prices people expect.";
         return dialCard(new DialCard(Icons.DROP, Palette.MONEY, "THE FUEL DUTY", FUEL_INFO, null, status, null, ladder,
                 staged(FUEL_DUTY, current), effects, CAVEAT_LINE, FUEL_CAVEAT + " " + CAVEAT, null), 520, false);
@@ -3103,7 +3103,7 @@ final class PolicyScreen {
     VBox floorCard(LabourMarket market, double floor, FloorView view) {
         double min = market.getMinSettable(), max = market.getMaxSettable(), step = (max - min) / 200;
         DoubleFunction<String> today = v -> moneyFull(market.cashAt(v));
-        Ladder ladder = ownLadder("floor", floor, min, max, step, today).stepReads(today);
+        Ladder ladder = ownLadder("floor", floor, min, max, step, today).stepReads(v -> today.apply(v) + " a month");
         double want = staged("floor", floor);
         String info = FLOOR_INFO + " The floor is tied to " + market.getFloorTie().label() + ": " + floorTieWords(market)
                 + ". The dial is set in founding money - " + moneyFull(floor) + " a month at founding "
@@ -3896,8 +3896,8 @@ final class PolicyScreen {
                         DebtManager.targetWords(target))
                 : "What trust is judged on: inflation smoothed over a year, once the basket is fixed - until then "
                   + "everyone expects the target";
-        String struck = String.format("Money constants are struck at ×%.3f their founding figures this month"
-                + " (×%.3f expected next)", e.getStruckLevel(), e.getExpectedLevel());
+        String struck = String.format("Money constants are struck at %s their founding figures this month"
+                + " (%s expected next)", Formats.factor(e.getStruckLevel()), Formats.factor(e.getExpectedLevel()));
         return new AnchorWords(rate2(e.getExpectedInflation()) + " expected", e.getCredibility(),
                 "trust " + trust(e.getCredibility()), move, moveTone, lean, judged, struck);
     }
@@ -5397,7 +5397,7 @@ final class PolicyScreen {
         double index = ui.game.getPriceIndex().getIndex();
         VBox head = card(cardHead(Icons.BANKNOTE, Palette.MONEY, "LOPPING THE ZEROS OFF", reformInfo(), null),
                 line(firstWords(reformInfo()), reformInfo()),
-                figure(String.format("%.2f× of %.0f×", index, Denomination.UNLOCK_AT), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
+                figure(String.format("%s of %s", Formats.times(index), Formats.times(Denomination.UNLOCK_AT)), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
                 bulletBar(index, Denomination.UNLOCK_AT, Palette.MONEY, 0, "prices since founding, against where a reform unlocks"));
         page.getChildren().add(head);
         if (!ui.game.canReformCurrency()) {

@@ -2699,7 +2699,7 @@ final class BankScreen {
             c.getChildren().add(Kept.scope("none lent", () -> line("lent none of them: it lends from its own cash")));
         }
         if (bank.totalAssets() > 0) {
-            c.getChildren().add(Kept.scope("times", () -> muted(String.format("%.1f× the sheet", local / bank.totalAssets())
+            c.getChildren().add(Kept.scope("times", () -> muted(Formats.times(local / bank.totalAssets()) + " the sheet"
                     + (known ? " · a year ago " + m(bank.yearAgo(Bank.Sheet.HOUSEHOLD_DEPOSITS)
                             + bank.yearAgo(Bank.Sheet.SECTOR_DEPOSITS)) : ""))));
         }
@@ -3121,7 +3121,7 @@ final class BankScreen {
                         tick(point, Palette.TEXT_MUTED, String.format("%.2f×", point),
                                 "the default point: half its firms default a year here"),
                         new Tick(Math.min(b.leverage(), scale), levTone, 3, null,
-                                String.format("its leverage %.2f×", b.leverage()))),
+                                "its leverage " + Formats.times(b.leverage()))),
                 0, 10);
 
         // Kept (KP5): what a card shows only sometimes is a scope of its own, so it shifts no node after it.
@@ -3129,7 +3129,7 @@ final class BankScreen {
                 line("owes the bank " + m(b.owesBank())),
                 b.bonds() > 0 ? Kept.scope("bonds", () -> muted("its bonds " + m(b.bonds()) + " · the bank holds " + m(b.bankHolds()))) : null,
                 lev,
-                line(String.format("leverage %.2f× · %s of its firms default a year", b.leverage(),
+                line(String.format("leverage %s · %s of its firms default a year", Formats.times(b.leverage()),
                         b.owesBank() + b.bonds() > 0 ? defaultShare(b.defaultRate()) : "none")));
         javafx.scene.layout.FlowPane chips = Kept.scope("chips", () -> {
             javafx.scene.layout.FlowPane f = Kept.flow(6, 6);
@@ -3887,7 +3887,7 @@ final class BankScreen {
         double per = bank.customersPerBranch();
         double share = per / Bank.CUSTOMERS_PER_BRANCH;
         Region ring = ring(Math.min(1, share), Palette.MONEY, 72, 8,
-                share > 1 ? String.format("%.1f×", share) : String.format("%.0f%%", share * 100), 12);
+                share > 1 ? Formats.times(share) : String.format("%.0f%%", share * 100), 12);
         VBox ringSide = Kept.column(4, ring, muted(String.format("%s customers a branch, of the %s one serves",
                 formatter.format(Math.round(per)), formatter.format(Math.round(Bank.CUSTOMERS_PER_BRANCH)))));
         ringSide.setAlignment(Pos.TOP_CENTER);

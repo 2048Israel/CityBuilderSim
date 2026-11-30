@@ -1212,9 +1212,7 @@ final class ServicesScreen {
 
     /** A factor, as the care pages write one: "×36.5", "×0.025". */
     static String times(double factor) {
-        if (!Double.isFinite(factor)) return "—";
-        double a = Math.abs(factor);
-        return "×" + (a >= 10 ? String.format("%.1f", factor) : a >= .1 ? String.format("%.2f", factor) : String.format("%.3f", factor));
+        return Formats.factor(factor);
     }
 
     /** Who a kind of care serves, and what its ring is (the old page's three notes, and the month's coverage). */

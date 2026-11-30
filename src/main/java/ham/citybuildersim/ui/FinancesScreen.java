@@ -3739,7 +3739,7 @@ final class FinancesScreen {
                         + ", reset monthly", FLOATING_INFO, true, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, 560));
             } else if (debt instanceof InflationLinkedBond linked) {
                 terms.getChildren().add(infoLine("coupon " + d(coupon) + " a month · real " + couponWords(linked.getRealCoupon()) + " on "
-                        + d(linked.getIndexedPrincipal()) + " indexed (the index ×" + String.format("%.3f", linked.getRatio())
+                        + d(linked.getIndexedPrincipal()) + " indexed (the index " + Formats.factor(linked.getRatio())
                         + " since the sale)", INDEXED_INFO, true, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL, 560));
                 terms.getChildren().add(line("uplift last month " + d(linked.getLastUplift()) + " · repays " + d(linked.owedAtMaturity())
                         + " at today's index"
@@ -4761,7 +4761,7 @@ final class FinancesScreen {
         VBox result = Kept.column(6);
         result.getChildren().add(caption("WHAT IT BUYS", null));
         result.getChildren().add(cardLine("Face available to close", d(q.offeredFace())
-                + (asked > 0 && q.offeredFace() > 0 ? String.format(" · %.2f× the face asked", q.cover()) : ""),
+                + (asked > 0 && q.offeredFace() > 0 ? " · " + Formats.times(q.cover()) + " the face asked" : ""),
                 q.offeredFace() > 0 ? null : Palette.TEXT_MUTED));
         for (Buyback.Holder h : Buyback.Holder.values()) {
             double hf = switch (h) {
@@ -6000,7 +6000,7 @@ final class FinancesScreen {
                 : "the whole face falls due in " + CityCalendar.formatShort(due));
         end.setWrapText(true);
         end.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
-        Label how = Kept.label(String.format("Stops at %s, %s over fair, covered %.2f×", pct3(sale.stop()), bp(sale.tail()), sale.cover()));
+        Label how = Kept.label(String.format("Stops at %s, %s over fair, covered %s", pct3(sale.stop()), bp(sale.tail()), Formats.times(sale.cover())));
         how.setWrapText(true);
         how.setStyle(Palette.words(Palette.SIZE_LABEL, tailTone(sale)) + " -fx-font-weight: bold;");
 
@@ -6176,7 +6176,7 @@ final class FinancesScreen {
                 cardLine("Stops at · tail over fair", pct3(r.stop()) + " · " + bp(r.tail()), tailTone(r), STOP_INFO),
                 cardLine(fill ? "Bids, up to the most any rule bids (" + pct3(r.ceiling()) + ")"
                                 : "Bids, up to your highest yield (" + pct3(r.ceiling()) + ")",
-                        String.format("%.2f× the issue", r.cover()), r.cover() >= 1 ? null : Palette.BAD_SOFT, COVER_INFO),
+                        Formats.times(r.cover()) + " the issue", r.cover() >= 1 ? null : Palette.BAD_SOFT, COVER_INFO),
                 cardLine(couponLabel, coupon, null),
                 fillLine("Households, first", f.households(), r.sold()),
                 fillLine("The firms", f.firms(), r.sold()),
@@ -6212,12 +6212,12 @@ final class FinancesScreen {
         if (r == null || r.isEmpty() || !r.shortSale()) return null;
         String what = r.cap().fill()
                 ? String.format("Fill it, and still short: no bidder's rule takes more at any yield. The most they "
-                        + "bid, up to %s, is %s - %.2f× the issue. It sells that at %s, a tail of %s, and %s of face "
+                        + "bid, up to %s, is %s - %s the issue. It sells that at %s, a tail of %s, and %s of face "
                         + "is not sold.",
-                        pct3(r.ceiling()), d(r.sold()), r.cover(), pct3(r.stop()), bp(r.tail()), d(r.shortBy()))
-                : String.format("Capped at %s: the bids reach only %s, %.2f× the issue. It sells that at %s, a tail "
+                        pct3(r.ceiling()), d(r.sold()), Formats.times(r.cover()), pct3(r.stop()), bp(r.tail()), d(r.shortBy()))
+                : String.format("Capped at %s: the bids reach only %s, %s the issue. It sells that at %s, a tail "
                         + "of %s, and %s of face is not sold.",
-                        pct3(r.ceiling()), d(r.sold()), r.cover(), pct3(r.stop()), bp(r.tail()), d(r.shortBy()));
+                        pct3(r.ceiling()), d(r.sold()), Formats.times(r.cover()), pct3(r.stop()), bp(r.tail()), d(r.shortBy()));
         Label head = Kept.label("THIS SALE WOULD NOT COVER");
         head.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.BAD_TEXT));
         VBox red = Kept.column(6, head,
@@ -6410,8 +6410,8 @@ final class FinancesScreen {
             double sx = x.applyAsDouble(r.stop()), sy = y.applyAsDouble(r.sold());
             javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(sx, sy, 5, javafx.scene.paint.Color.web(Palette.WARN));
             dot.setStroke(javafx.scene.paint.Color.web(Palette.STAGE));
-            Tooltip tip = new Tooltip(String.format("Stops at %s, %s over fair: %s sold, %.2f× the issue bid up to %s.",
-                    pct3(r.stop()), bp(r.tail()), money.apply(r.sold()), r.cover(), pct3(ceiling)));
+            Tooltip tip = new Tooltip(String.format("Stops at %s, %s over fair: %s sold, %s the issue bid up to %s.",
+                    pct3(r.stop()), bp(r.tail()), money.apply(r.sold()), Formats.times(r.cover()), pct3(ceiling)));
             tip.setShowDelay(Duration.millis(150));
             tip.setWrapText(true);
             tip.setMaxWidth(320);
@@ -7168,7 +7168,7 @@ final class FinancesScreen {
                 // Kept (KP5): each row the receipt has only sometimes is a scope of its own.
                 Node receipt = Kept.scope("receipt", () -> {
                     HBox sold = Kept.scope("sold", () -> sale != null && !sale.isEmpty() ? cardLine("Sold at auction", String.format("stopped at %s, %s over fair, "
-                            + "covered %.2f×", pct3(sale.stop()), bp(sale.tail()), sale.cover()), null) : null);
+                            + "covered %s", pct3(sale.stop()), bp(sale.tail()), Formats.times(sale.cover())), null) : null);
                     HBox unsold = Kept.scope("unsold", () -> sale != null && sale.shortSale() ? cardLine("Asked for, and not sold", w.apply(sale.shortBy()) + " of "
                             + w.apply(sale.ask().face()), Palette.BAD_SOFT) : null);
                     HBox due = Kept.scope("due", () -> "Serial".equals(quote.instrument())

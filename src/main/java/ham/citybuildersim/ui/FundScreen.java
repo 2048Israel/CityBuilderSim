@@ -373,7 +373,7 @@ final class FundScreen {
         if (p.putIn() > 0) {
             since = "Since it began: " + pnl(sym(g), p.gain(), Double.NaN).text().replaceFirst("^[▲▼] ", "")
                     + " on " + d(g, p.putIn()) + " put in" + (Double.isFinite(p.multiple())
-                    ? " · ×" + String.format("%.1f", p.multiple()) : "");
+                    ? " · " + Formats.factor(p.multiple()) : "");
         } else {
             since = "Since it began: nothing put in yet";
         }

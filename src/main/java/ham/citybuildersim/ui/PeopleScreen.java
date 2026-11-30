@@ -681,7 +681,7 @@ final class PeopleScreen {
     }
 
     /** A multiplier: "×1.01". */
-    static String times(double x) { return String.format("×%.2f", x); }
+    static String times(double x) { return Formats.factor(x); }
 
     /* ---------------------------------- care ---------------------------------- */
 

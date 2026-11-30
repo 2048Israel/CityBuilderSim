@@ -4360,9 +4360,9 @@ public final class BuildScreen {
 
     /** The money bar's (i) (0.7.45): what a build's money is struck at this month. */
     String moneyBarInfo() {
-        return String.format("Cash costs and upkeep are struck at ×%.3f their founding figures this month (what money"
+        return String.format("Cash costs and upkeep are struck at %s their founding figures this month (what money"
                 + " constants are struck at: what people expect prices to be); the builders' labour at today's wage.",
-                ui.game.getExpectations().getStruckLevel());
+                Formats.factor(ui.game.getExpectations().getStruckLevel()));
     }
 
     /** A road card's money bar's (i) (0.7.70): what its cost over its life is made of - BuildAdvice.lifetime(), the advice's own figure. */
