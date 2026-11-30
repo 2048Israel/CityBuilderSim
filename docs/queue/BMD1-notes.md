@@ -1,7 +1,8 @@
 # BMD1 - the research labs' descriptions, and BuildMenuCheck's exit: notes
 
 Batch BMD1, built by a headless Opus session from the orchestrator's brief (`docs/queue/FS5-notes.md`, "BMD1") on
-`batch/BMD1`, cut from main at 8f78eaac8 (0.9.233) and merged with 4a915970b (0.9.234: KTO1, CRL1, SW1). Every call
+`batch/BMD1`, cut from main at 8f78eaac8 (0.9.233) and merged with 4a915970b (0.9.234: KTO1, CRL1, SW1) and
+2006d58fe (0.9.235: WM1, and GB7). Every call
 this batch took without Jerus is marked ★. Text and one harness: no figure of the model moves, `buildings.json` is
 untouched, nothing is saved.
 
@@ -56,7 +57,8 @@ nothing" and "a thing of itself" would have found the transit lines' "Carries 0 
 
 ## 3. The checks
 
-All on this PC, run one at a time except as section 4 says, memory read before each.
+All on this PC (the gate box had ASH4-A's ensemble, so GB7's check ran here), run one at a time except as section 4
+says. The green list ran on the batch's code over 8f78eaac8; the two lists after it and the mutations say where.
 
 - **Mutations of `BuildScreen`**, compiled into a folder of their own and run as `BuildMenuCheck`, the tree untouched:
   the Law lab's description emptied: 17 failed, **exit 1**; the transit branch gone: 3 failed, **exit 1** (the new
@@ -78,7 +80,15 @@ All on this PC, run one at a time except as section 4 says, memory read before e
 - A batch-check was started at 86.96% committed, past the 85% rule: the reading and the start were in one command. Its
   compile failed and no harness ran. Every later start goes through a wait on the reading.
 - Three of the picked runs crossed the tool's 10-minute limit and moved to the background, and the next call started
-  beside them, so for a while two ran at once. All ended as listed; none failed for it. The last of the three wrappers was stopped by the background limit after its harnesses had ended.
+  beside them, so for a while two ran at once. All ended as listed; none failed for it. The last of the three wrappers
+  was stopped by the background limit after its harnesses had ended.
+- KeptCheck was first run with `java` by hand (before GB7's mail asked for `batch-check.sh`) and read two reds: main's
+  known one (HT1-H) and "soft-only renderer images have zero GC retention age". The second is not the code's: AllChecks
+  starts KeptCheck with `-XX:SoftRefLRUPolicyMSPerMB=0` (`AllChecks.java:552`), and my command did not. The run in
+  section 3 is the one with the flag.
+- A direct LongPlaytest of mine was stopped by its own process id after 622 s (the chain traced to my shell first), and
+  so was a first `--pick` call, when it would have run past the tool's two hours. One later `--fast` was started without
+  a memory reading of its own.
 - The mended sentences were read in source in the batch. The list in section 5 is a helper's reading, a part of it
   checked by me and not each line.
 
