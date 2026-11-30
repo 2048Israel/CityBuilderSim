@@ -926,36 +926,26 @@ final class FinancesScreen {
 
     /* ----------------------------- the screen's own pieces ----------------------------- */
 
-    /** The city's money's mark where a foreign figure is on the tab: "D$" (the spec's D9). */
-    String sym() { return ui.game.getCurrency().qualifiedSymbol(); }
+    /** The city's sign, for the tab's prose. */
+    String sym() { return Money.sign(); }
 
-    /** Local money with its mark and a true minus: "D$2.4M", "−D$725k" (the spec's D9, B9). */
-    String d(double thousands) {
-        String shown = money(Math.abs(thousands));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + marked(sym(), shown);
-    }
+    /** Local money: "$2.4M", "−$725k". */
+    String d(double thousands) { return money(thousands); }
 
-    /** ...with every digit. */
-    String dFull(double thousands) {
-        String shown = moneyFull(Math.abs(thousands));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + marked(sym(), shown);
-    }
+    /** ...the same since UX8, as Money.moneyFull() is. */
+    String dFull(double thousands) { return money(thousands); }
 
-    /** ...signed, as a movement: "+D$1.2M", "−D$3.5M", "D$0". */
-    String signedD(double thousands) {
-        String shown = money(Math.abs(thousands));
-        if (Money.isZero(shown)) return marked(sym(), shown);
-        return (thousands < 0 ? "−" : "+") + marked(sym(), shown);
-    }
+    /** ...signed, as a movement: "+$1.2M", "−$3.5M", "$0". */
+    String signedD(double thousands) { return Money.signed(thousands, false); }
 
     /**
      * What closing a line (or the book) would book, as the screen writes it (CD6, Jerus 2026-10-23: "show green or red,
-     * and a % value and dollar value"): the D$ with its sign, the share of the carrying value with its sign (empty at
+     * and a % value and dollar value"): the money with its sign, the share of the carrying value with its sign (empty at
      * no money, and under a two-hundredth of a point), and the colour - green for a gain, red for a loss, the body's
      * ink for a figure that rounds to no money (Pieces.BRIDGE_NOTHING, as pnl() holds it).
      */
     record Gain(String money, String percent, String tone) {
-        /** "+D$5.1M · +33.8%", "−D$725k · −4.2%", or just "D$0". */
+        /** "+$5.1M · +33.8%", "−$725k · −4.2%", or just "$0". */
         String both() { return percent.isEmpty() ? money : money + " · " + percent; }
     }
 
@@ -983,15 +973,15 @@ final class FinancesScreen {
         return row;
     }
 
-    /** An exchange rate with its unit, as the land office writes it: "D$0.7035 per US$" (the spec's B10). */
+    /** An exchange rate with its unit, as the land office writes it: "$0.7035 per US$" (the spec's B10). */
     String perUsd(double rate) { return perMoney(Currency.FOREIGN_CODE, rate); }
 
     /* ----- the city's paper in any of the eight moneys (CD8): the mark, the words and the figure of the money a piece is written in ----- */
 
-    /** The mark a figure in one of the eight's moneys is written with, by code: "US$", "€", "¥", "CHF " (ForeignAccounts.MONEY_MARK). The US$'s for null and for a code that is none of them. */
+    /** The mark a figure in one of the eight's moneys is written with, by code: "US$", "€", "¥", "CHF " (ForeignAccounts.markOf()). The US$'s for null and for a code that is none of them. */
     static String markOf(String code) {
         int k = ForeignAccounts.moneyIndex(code);
-        return k < 0 ? Currency.FOREIGN_SYMBOL : ForeignAccounts.MONEY_MARK[k];
+        return k < 0 ? Currency.FOREIGN_SYMBOL : ForeignAccounts.markOf(k);
     }
 
     /** The mark of the money a piece is written in. */
@@ -1026,8 +1016,8 @@ final class FinancesScreen {
     /** ...a sentence's first letter in capitals. */
     static String upFirst(String words) { return words.isEmpty() ? words : Character.toUpperCase(words.charAt(0)) + words.substring(1); }
 
-    /** An exchange rate with its unit for any of the eight: "D$1.0731 per €", "D$0.7035 per US$" (perUsd() to the letter). */
-    String perMoney(String code, double rate) { return sym() + fxRate(rate) + " per " + markOf(code).trim(); }
+    /** An exchange rate with its unit for any of the eight: "$1.0731 per €", "$0.7035 per US$" (perUsd() to the letter). */
+    String perMoney(String code, double rate) { return Money.write(fxRate(rate)) + " per " + markOf(code).trim(); }
 
     /** A share as a whole per cent: "58%". */
     static String pc(double share) { return Formats.INSTANCE.percentage(share, "%.0f%%").replace('-', '−'); }
@@ -5556,9 +5546,9 @@ final class FinancesScreen {
 
     /* ----------------------------- the ask, typed (0.7.40) ----------------------------- */
 
-    /** HOW MUCH's (i): what the box takes - the case rules - and what the buttons do. The city's own marks are the city's (FM1): "A D$, $ or US$ in front" with the "$" before, and a sign after the amount ignored too where the city writes it there. */
+    /** HOW MUCH's (i): what the box takes - the case rules - and what the buttons do. The city's own marks are the city's (FM1): "A $ or US$ in front" with the "$" before, and a sign after the amount ignored too where the city writes it there. */
     static String askTypedInfo() {
-        String own = Money.sign().equals(Money.ours()) ? Money.ours() : Money.ours() + ", " + Money.sign();
+        String own = Money.sign();
         String where = Currency.writing().signAfter() ? " in front, or " + Money.sign() + " after the amount, is ignored. " : " in front is ignored. ";
         return "Type an amount in dollars: digits, with or without commas, a decimal "
             + "point if you like, and k, M, B or T after them for thousands, millions, billions or trillions - "
@@ -5577,13 +5567,12 @@ final class FinancesScreen {
 
     /**
      * A typed amount: an optional mark (D$, US$, $, or one of the eight's - €, ¥, £, CN¥, C$, A$, CHF), digits (grouped by commas or not), an optional fraction, an optional unit.
-     * The city's own sign is a mark too (FM1), in front or after the unit ("2.6M kr"), and its qualified sign in front; built for each reading, as the sign is the city's to choose.
+     * The city's own sign is a mark too (FM1), in front or after the unit ("2.6M kr"), built for each reading, as the sign is the city's to choose.
      */
     private static java.util.regex.Pattern askWords() {
         String own = java.util.regex.Pattern.quote(Money.sign());
-        String qualified = java.util.regex.Pattern.quote(Money.ours());
         return java.util.regex.Pattern.compile(
-            "(?:[A-Za-z]{0,3}[$€¥£]|(?i:chf)|" + own + "|" + qualified + ")?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?|\\.\\d+)\\s*([kKmMbBtT])?(?:\\s*" + own + ")?");
+            "(?:[A-Za-z]{0,3}[$€¥£]|(?i:chf)|" + own + ")?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?|\\.\\d+)\\s*([kKmMbBtT])?(?:\\s*" + own + ")?");
     }
 
     /** The ask a typed amount sets, in the model's thousands (Money.toDollars()'s unit), by askTypedInfo()'s rules; NaN when it is not an amount. Pure. */
@@ -5608,15 +5597,16 @@ final class FinancesScreen {
                 + "or 12,000,000. The ask stays as it was.";
     }
 
-    /** The ask written in full and short: {"D$2,500,000,000,000", "D$2.5T"} - the second null when it would say the same; nothing asked, {"nothing asked for yet", null}. Pure. */
+    /** The ask written in full and short: {"$2,500,000,000,000", "$2.5T"} - the second null when it would say the same; nothing asked, {"nothing asked for yet", null}. Pure. */
     String[] askShown(double ask, boolean foreign, String money) {
         if (!(ask > 0)) return new String[] { "nothing asked for yet", null };
-        String full = marked(foreign ? markOf(money) : sym(), Money.cash(ask));
+        String exact = Money.write(String.format("%,.0f", Money.toDollars(ask)));   // what was typed, to the dollar
+        String full = foreign ? marked(markOf(money), exact) : exact;
         String brief = foreign ? inMoney(money, ask) : d(ask);
         return new String[] { full, full.equals(brief) ? null : brief };
     }
 
-    /** The ± steps for an ask: one unit of its leading digit and a tenth of that - D$1B and D$100M at D$3.4B - never under a lot; at nothing, one lot. Pure. */
+    /** The ± steps for an ask: one unit of its leading digit and a tenth of that - $1B and $100M at $3.4B - never under a lot; at nothing, one lot. Pure. */
     static double[] askSteps(double ask, double lot) {
         return ham.citybuildersim.MagnitudeSteps.of(ask, lot);
     }

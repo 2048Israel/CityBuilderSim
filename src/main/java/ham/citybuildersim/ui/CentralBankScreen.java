@@ -307,10 +307,10 @@ final class CentralBankScreen {
                            double base, double baseThen, String period, java.util.function.Function<String, String> info,
                            Node ratios) {
         SectorScreen sectors = ui.sectorScreen;
-        boolean millions = SectorStatements.inMillions(t);
+        Formats.Unit unit = SectorStatements.unit(t);
         StatementView.Columns c = sectors.columns(shareWord);
         VBox table = StatementView.table(t, key, nowWord, thenWord, c, base, baseThen, openLines, null, info, ui::redraw);
-        VBox card = StatementView.card(StatementView.titleBlock("The central bank", t.title(), period, millions),
+        VBox card = StatementView.card(StatementView.titleBlock("The central bank", t.title(), period, unit),
                 StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
         return StatementView.beside(card, ratios);

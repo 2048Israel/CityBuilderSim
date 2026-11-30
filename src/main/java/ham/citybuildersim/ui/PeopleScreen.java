@@ -3826,7 +3826,7 @@ final class PeopleScreen {
         double homes = hh.getRowHouseholds(t);
         double per = householdPerFamily && homes >= .5 ? homes : 1;
         double left = toDollars(hh.getRowSaving(t)) / per;
-        return moneyCell(homes < .5 ? "—" : tightMoney(left, !householdPerFamily),
+        return moneyCell(homes < .5 ? "—" : tightMoney(left),
                 homes < .5 ? Palette.TEXT_LABEL
                         : left < 0 ? Palette.BAD : Palette.GOOD,
                 " -fx-padding: 4 4 4 4;"
@@ -4012,7 +4012,7 @@ final class PeopleScreen {
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
 
-        Label figure = Kept.label(tightMoney(shown, !householdPerFamily));
+        Label figure = Kept.label(tightMoney(shown));
         figure.setStyle(Palette.figure(Palette.SIZE_CAPTION, tone));
 
         HBox box = Kept.row(8, many, gap, figure);
@@ -4066,7 +4066,7 @@ final class PeopleScreen {
         String key = tierIndex + ":" + shape.name() + stage.keySuffix();
         boolean open = key.equals(openCell);
 
-        Label cell = moneyCell(tightMoney(left, !householdPerFamily),
+        Label cell = moneyCell(tightMoney(left),
                 s.left() < 0 ? Palette.BAD : Palette.GOOD,
                 " -fx-padding: 4 4 4 4; -fx-cursor: hand;"
                 + " -fx-background-radius: " + Palette.RADIUS_TIGHT + ";"

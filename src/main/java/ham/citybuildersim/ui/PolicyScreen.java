@@ -4176,11 +4176,11 @@ final class PolicyScreen {
     /** The size of a deal the BUY OR SELL card weighs, a share of a year's output. */
     static final double DEAL_SHARE = .01;
 
-    /** The city's money's mark: "D$". */
-    private String sym() { return ui.game.getCurrency().qualifiedSymbol(); }
+    /** The city's sign, for the page's prose. */
+    private String sym() { return Money.sign(); }
 
-    /** An exchange rate with the D$'s mark: "D$1.411". */
-    private String curRate(double rate) { return sym() + fxRate(rate); }
+    /** An exchange rate in the city's money: "$1.411". */
+    private String curRate(double rate) { return Money.write(fxRate(rate)); }
 
     /** The money the peg is kept in, staged or kept (WN4b): its index in the eight, the US$ (0) by default. A staged index that is no money with a rate falls back to the kept one. */
     private int stagedAnchor(ForeignAccounts fx) {
@@ -4191,7 +4191,7 @@ final class PolicyScreen {
     }
 
     /** A money's mark as the page shows it (WN4b): the US$'s as the page has always written it (Currency.FOREIGN_SYMBOL), the others' without the franc's trailing space: "€", "CHF" (pure). */
-    static String anchorMark(int k) { return k == 0 ? Currency.FOREIGN_SYMBOL : ForeignAccounts.MONEY_MARK[k].trim(); }
+    static String anchorMark(int k) { return ForeignAccounts.markOf(k).trim(); }
 
     /** The float's rate today in the money k, D$ per unit of it: the rate over the money's US$ price (pure). The US$'s is the rate itself, to the bit. */
     private double rateIn(ForeignAccounts fx, int k) { return k == 0 ? fx.getRate() : fx.getRate() * fx.getMoneyUsd(k); }
@@ -4208,11 +4208,8 @@ final class PolicyScreen {
         return fx.getRegime() == ForeignAccounts.Regime.PEG ? tieOwner(fx) : "the US's";
     }
 
-    /** Local money with its mark and a true minus: "D$2.4M", "−D$725k". */
-    private String curLocal(double thousands) {
-        String shown = money(Math.abs(thousands));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + marked(sym(), shown);
-    }
+    /** Local money: "$2.4M", "−$725k". */
+    private String curLocal(double thousands) { return money(thousands); }
 
     /** A gap of the shadow from its target in words: "8.5% weaker than the peg", "3.0% stronger than the centre", "level with the peg" (pure). */
     static String curGap(double gap, String target) {
@@ -4766,7 +4763,7 @@ final class PolicyScreen {
                         v -> v >= COVER_CHART_TOP ? "over " + curMonths(COVER_CHART_TOP) : coverMonths(v)),
                 curLine("fxFloor", "the floor", Palette.TEXT_LABEL, curFlat(n, ForeignAccounts.VAULT_FLOOR),
                         v -> curMonths(v)).asDashed()),
-                new TimeChart.Axis((v, step) -> String.format("%.0f", v), true), 520, 150);
+                new TimeChart.Axis((v, step, top) -> String.format("%.0f", v), true), 520, 150);
         VBox left = Kept.column(4, words("THE RATE AND THE SHADOW · " + sym() + " per " + Currency.FOREIGN_SYMBOL,
                         Palette.SIZE_LABEL, Palette.TEXT_LABEL), rates,
                 flowOf(14, 4, keySwatch(Palette.MONEY, "the rate (the peg, while it holds)"),
@@ -4880,9 +4877,9 @@ final class PolicyScreen {
         return fx.hasRate(ForeignAccounts.GOLD) && fx.getMoneyUsd(ForeignAccounts.GOLD) > 0;
     }
 
-    /** A mint price with the money's mark, to the four places the mint strikes at: "D$20.6718" (pure). */
+    /** A mint price with the money's mark, to the four places the mint strikes at: "$20.6718" (pure). */
     private String mintWords(double price) {
-        return Double.isFinite(price) ? sym() + String.format("%,.4f", price) : "no price";
+        return Double.isFinite(price) ? Money.write(String.format("%,.4f", price)) : "no price";
     }
 
     /** Gold's price this month, US$ an ounce, as Trade says it: "US$20.67 an ounce" (pure). */

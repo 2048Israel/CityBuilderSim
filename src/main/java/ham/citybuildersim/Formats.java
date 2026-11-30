@@ -171,7 +171,7 @@ public final class Formats {
     /**
      * A gridline's figure, with no sign: in the unit `top`, the axis's largest
      * tick, is written in, to the places the step between two gridlines needs
-     * and no more - "0", "0.5T", "1T"; "15,000"; "1.24".
+     * and no more - "0", "0.5T", "1T"; "15k"; "1.24".
      */
     public static String tick(double size, double step, double top) {
         Unit u = Unit.of(top);

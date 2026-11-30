@@ -247,28 +247,21 @@ final class FundScreen {
        without a node (pure: the probe reads them)
        ===================================================================== */
 
-    /** The city's money's mark: "D$". */
-    static String sym(Game g) { return g.getCurrency().qualifiedSymbol(); }
+    /** The city's sign. */
+    static String sym(Game g) { return g.getCurrency().symbol(); }
 
-    /** Local money with its mark and a true minus: "D$2.4M", "−D$725k". */
-    static String d(Game g, double thousands) {
-        if (!Double.isFinite(thousands)) return "—";
-        String shown = tidyMoney(money(Math.abs(thousands)));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + marked(sym(g), shown);
-    }
+    /** Local money: "$2.4M", "−$725k". */
+    static String d(Game g, double thousands) { return money(thousands); }
 
-    /** ...signed, as a movement: "+D$1.2M", "−D$3.5M", "D$0". */
+    /** ...signed, as a movement: "+$1.2M", "−$3.5M", "$0". */
     static String signed(Game g, double thousands) {
-        if (!Double.isFinite(thousands)) return "—";
-        String shown = tidyMoney(money(Math.abs(thousands)));
-        if (Money.isZero(shown)) return marked(sym(g), shown);
-        return (thousands < 0 ? "−" : "+") + marked(sym(g), shown);
+        return Double.isFinite(thousands) ? Money.signed(thousands, false) : "—";
     }
 
-    /** A price a unit: a share's money ("D$101,355", "D$0.9415"), or a bond's per 100 ("102.80 per 100"). */
+    /** A price a unit: a share's money ("$101k", "$0.942"), or a bond's per 100 ("102.80 per 100"). */
     static String price(Game g, boolean bond, double p) {
         if (!Double.isFinite(p) || !(p > 0)) return "—";
-        return bond ? per100(p) + " per 100" : marked(sym(g), unitPrice(p));
+        return bond ? per100(p) + " per 100" : unitPrice(p);
     }
 
     /** Shares: two places from one ("553.73"), four under it ("0.0076"), and none at all as "0". */

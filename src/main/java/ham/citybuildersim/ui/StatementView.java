@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.SectorStatements;
 import java.util.List;
 import java.util.Set;
@@ -30,9 +31,9 @@ import static ham.citybuildersim.ui.Pieces.*;
  * what a Summary draws where it draws a statement at all, and this is the
  * Statement view's: one shape for every sector and the bank, so a statement
  * on one page lines up with every other. The figures are the model's
- * thousands as they are (D2: in millions past seven digits), never
- * abbreviated - a statement whose column reads 13.6M over 940k does not
- * line up.
+ * thousands in the one unit its largest needs, said once in its title
+ * (D2; Formats.Unit since UX8), never abbreviated one by one - a statement
+ * whose column reads 13.6M over 940k does not line up.
  */
 final class StatementView {
 
@@ -117,14 +118,14 @@ final class StatementView {
 
     /* --------------------------------------------------------------- figures */
 
-    /** A figure as the statement prints it: thousands (or millions, D2) grouped, negatives in parentheses (D3), nothing a dash, not known an em dash. */
-    static String figure(double thousands, boolean millions) {
+    /** A figure as the statement prints it: in its one unit (D2), grouped, negatives in parentheses (D3), nothing a dash, not known an em dash. */
+    static String figure(double thousands, Formats.Unit unit) {
         if (Double.isNaN(thousands)) return "—";
         if (Double.isInfinite(thousands)) return "n/m";
-        double v = millions ? thousands / 1000 : thousands;
-        if (Math.abs(v) < (millions ? .05 : .5)) return "–";
-        String s = String.format(millions ? "%,.1f" : "%,.0f", Math.abs(v));
-        return v < 0 ? "(" + s + ")" : s;
+        double v = Math.abs(thousands) * 1000 / unit.size;
+        if (v < (unit == Formats.Unit.ONE ? .5 : .05)) return "–";
+        String s = Formats.cell(Math.abs(thousands), unit);
+        return thousands < 0 ? "(" + s + ")" : s;
     }
 
     /** A part of a base as the common-size column prints it: a tenth of a per cent, in parentheses below nothing; blank on no base, "n/m" past SHARE_MOST. */
@@ -137,16 +138,16 @@ final class StatementView {
         return r < 0 ? "(" + s + ")" : s;
     }
 
-    /** The units line: "in $ thousands", or millions past seven digits (D2). */
-    static String units(boolean millions) {
-        return millions ? "in " + Money.sign() + " millions" : "in " + Money.sign() + " thousands";
+    /** The units line: "in $ thousands" (D2: SectorStatements.unit()). */
+    static String units(Formats.Unit unit) {
+        return "in " + unit.header();
     }
 
     /* --------------------------------------------------------------- the title block */
 
     /** The title block: the company, the statement's name, the period and the units. */
-    static VBox titleBlock(String company, String title, String period, boolean millions) {
-        return titleBlock(company, title, period + " · " + units(millions));
+    static VBox titleBlock(String company, String title, String period, Formats.Unit unit) {
+        return titleBlock(company, title, period + " · " + units(unit));
     }
 
     /** ...for a report whose figures are not all money in one unit (the investor report): the period alone. */
@@ -250,21 +251,21 @@ final class StatementView {
     private static VBox tableOf(SectorStatements.Table t, String table, String nowWord, String thenWord, Columns c,
                       double base, double baseThen, Set<String> open, IntFunction<Node> notes,
                       Function<String, String> info, Runnable redraw) {
-        boolean millions = SectorStatements.inMillions(t);
+        Formats.Unit unit = SectorStatements.unit(t);
         VBox box = Kept.column(0);
         box.setMinWidth(TABLE);
         box.setPrefWidth(TABLE);
         box.setMaxWidth(TABLE);
         box.getChildren().add(Kept.scope("heads", () -> heads(nowWord, thenWord, c)));
         for (SectorStatements.Row r : t.rows()) {
-            if (!r.shown() || nil(r, t, c, millions)) continue;
+            if (!r.shown() || nil(r, t, c, unit)) continue;
             // Kept (KP4): a row is a scope keyed by its id, and the note it opens is made in a scope of its own whether or
             // not it is open, so a line that comes and goes takes its own nodes and shifts no other's.
             Kept.scope("row:" + r.id(), () -> {
                 Node detail = r.note() > 0 && notes != null ? Kept.scope("note", () -> notes.apply(r.note())) : null;
                 if (detail instanceof javafx.scene.layout.Pane p && p.getChildren().isEmpty()) detail = null;
                 boolean opened = detail != null && open.contains(noteKey(table, r.note()));
-                box.getChildren().add(row(r, t.thenKnown(), millions, c, base, baseThen, detail != null, opened,
+                box.getChildren().add(row(r, t.thenKnown(), unit, c, base, baseThen, detail != null, opened,
                         () -> {
                             String k = noteKey(table, r.note());
                             if (!open.remove(k)) open.add(k);
@@ -285,10 +286,10 @@ final class StatementView {
      * is never left off: NOT ACCOUNTED FOR shows from a dollar, whatever it
      * prints.
      */
-    static boolean nil(SectorStatements.Row r, SectorStatements.Table t, Columns c, boolean millions) {
+    static boolean nil(SectorStatements.Row r, SectorStatements.Table t, Columns c, Formats.Unit unit) {
         if (r.kind() != SectorStatements.Kind.LINE && r.kind() != SectorStatements.Kind.MEMO) return false;
         if (r.showFrom() > 0) return false;
-        return blank(figure(r.now(), millions)) && (!c.then() || !t.thenKnown() || blank(figure(r.then(), millions)));
+        return blank(figure(r.now(), unit)) && (!c.then() || !t.thenKnown() || blank(figure(r.then(), unit)));
     }
 
     private static boolean blank(String figure) { return "–".equals(figure) || "—".equals(figure); }
@@ -322,7 +323,7 @@ final class StatementView {
     }
 
     /** One row: its note number, its label, and its figures, ruled as its kind is. */
-    static Node row(SectorStatements.Row r, boolean known, boolean millions, Columns c, double base, double baseThen,
+    static Node row(SectorStatements.Row r, boolean known, Formats.Unit unit, Columns c, double base, double baseThen,
                     boolean hasNote, boolean opened, Runnable toggle, String info) {
         SectorStatements.Kind k = r.kind();
         boolean head = k == SectorStatements.Kind.HEAD;
@@ -342,13 +343,13 @@ final class StatementView {
         String nowStyle = sub || total ? Palette.figure(Palette.SIZE_BODY, nowTone)
                 : Palette.figureRegular(Palette.SIZE_BODY, memo ? Palette.TEXT_MUTED : Palette.TEXT_BODY);
         String quiet = Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_MUTED);
-        row.getChildren().add(ruled(figure(r.now(), millions), FIGURE_COLUMN, nowStyle, rule));
+        row.getChildren().add(ruled(figure(r.now(), unit), FIGURE_COLUMN, nowStyle, rule));
         // Kept (KP5): each optional column is a scope of its own, so a column that goes (the change, the share) shifts no cell after it onto its
         // neighbour's node: a kept cell that had words and wrapped keeps its height when it is handed to a cell that has none.
-        if (c.then()) row.getChildren().add(Kept.scope("then", () -> ruled(figure(then, millions), FIGURE_COLUMN, quiet, rule)));
+        if (c.then()) row.getChildren().add(Kept.scope("then", () -> ruled(figure(then, unit), FIGURE_COLUMN, quiet, rule)));
         if (c.then() && c.change()) {
             double move = Double.isFinite(r.now()) && Double.isFinite(then) ? r.now() - then : Double.NaN;
-            row.getChildren().add(Kept.scope("change", () -> ruled(Double.isNaN(move) ? "" : figure(move, millions), CHANGE_COLUMN, quiet, rule)));
+            row.getChildren().add(Kept.scope("change", () -> ruled(Double.isNaN(move) ? "" : figure(move, unit), CHANGE_COLUMN, quiet, rule)));
         }
         if (c.share() && c.shareWord() != null) {
             row.getChildren().add(Kept.scope("share", () -> ruled(memo ? "" : share(r.now(), base), SHARE_COLUMN, quiet, rule)));
@@ -414,7 +415,7 @@ final class StatementView {
 
     private static VBox columnsTableOf(SectorStatements.Table t, String table, String[] heads, Set<String> open,
                              IntFunction<Node> notes, Function<String, String> info, Runnable redraw) {
-        boolean millions = SectorStatements.inMillions(t);
+        Formats.Unit unit = SectorStatements.unit(t);
         VBox box = Kept.column(0);
         box.setMinWidth(TABLE);
         box.setPrefWidth(TABLE);
@@ -431,13 +432,13 @@ final class StatementView {
             return top;
         }));
         for (SectorStatements.Row r : t.rows()) {
-            if (!r.shown() || nilColumns(r, millions)) continue;
+            if (!r.shown() || nilColumns(r, unit)) continue;
             // Kept (KP4): as table()'s - a row a scope keyed by its id, the note it opens a scope of its own.
             Kept.scope("row:" + r.id(), () -> {
                 Node detail = r.note() > 0 && notes != null ? Kept.scope("note", () -> notes.apply(r.note())) : null;
                 if (detail instanceof javafx.scene.layout.Pane p && p.getChildren().isEmpty()) detail = null;
                 boolean opened = detail != null && open.contains(noteKey(table, r.note()));
-                box.getChildren().add(columnsRow(r, millions, detail != null, opened, () -> {
+                box.getChildren().add(columnsRow(r, unit, detail != null, opened, () -> {
                     String k = noteKey(table, r.note());
                     if (!open.remove(k)) open.add(k);
                     redraw.run();
@@ -450,16 +451,16 @@ final class StatementView {
     }
 
     /** Whether a line in columns prints as nothing in every one of them (nil()'s rule); a residual never is. */
-    static boolean nilColumns(SectorStatements.Row r, boolean millions) {
+    static boolean nilColumns(SectorStatements.Row r, Formats.Unit unit) {
         if (r.kind() != SectorStatements.Kind.LINE && r.kind() != SectorStatements.Kind.MEMO) return false;
         if (r.showFrom() > 0) return false;
-        if (!blank(figure(r.now(), millions))) return false;
-        if (r.parts() != null) for (double p : r.parts()) if (!blank(figure(p, millions))) return false;
+        if (!blank(figure(r.now(), unit))) return false;
+        if (r.parts() != null) for (double p : r.parts()) if (!blank(figure(p, unit))) return false;
         return true;
     }
 
     /** One row in columns: its parts, then its figure; ruled as its kind is, and a bottom line's negatives in the verdict's colour. */
-    static Node columnsRow(SectorStatements.Row r, boolean millions, boolean hasNote, boolean opened, Runnable toggle,
+    static Node columnsRow(SectorStatements.Row r, Formats.Unit unit, boolean hasNote, boolean opened, Runnable toggle,
                            String info) {
         SectorStatements.Kind k = r.kind();
         HBox row = lead(r, hasNote, opened, toggle, info);
@@ -473,11 +474,11 @@ final class StatementView {
         int n = r.parts() == null ? 0 : r.parts().length;
         for (int i = 0; i < n; i++) {
             String style = sub || total ? Palette.figure(Palette.SIZE_BODY, total && r.part(i) < 0 ? Palette.BAD : Palette.TEXT_HEAD) : plain;
-            row.getChildren().add(ruled(figure(r.part(i), millions), FIGURE_COLUMN, style, rule));
+            row.getChildren().add(ruled(figure(r.part(i), unit), FIGURE_COLUMN, style, rule));
         }
         String nowStyle = sub || total ? Palette.figure(Palette.SIZE_BODY, total && r.now() < 0 ? Palette.BAD : Palette.TEXT_HEAD)
                 : Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD);
-        row.getChildren().add(ruled(figure(r.now(), millions), FIGURE_COLUMN, nowStyle, rule));
+        row.getChildren().add(ruled(figure(r.now(), unit), FIGURE_COLUMN, nowStyle, rule));
         row.setStyle("-fx-padding: " + (sub || total ? "2" : "1") + " 0 " + (total ? "2" : "1") + " 0;");
         return row;
     }
@@ -545,7 +546,7 @@ final class StatementView {
     }
 
     /** A note's rows, this month: a small list under the line it opens (D12: this month only). */
-    static VBox noteRows(List<SectorStatements.Row> rows, boolean millions, String sentence) {
+    static VBox noteRows(List<SectorStatements.Row> rows, Formats.Unit unit, String sentence) {
         // Kept (KP4): a scope of its own, each row a scope keyed by its id, and the sentence (drawn only sometimes) a scope of its own.
         return Kept.scope("noteRows", () -> {
             VBox box = Kept.column(1);
@@ -556,7 +557,7 @@ final class StatementView {
                     what.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
                     Region gap = Kept.region();
                     HBox.setHgrow(gap, Priority.ALWAYS);
-                    HBox line = Kept.row(GAP, what, gap, cell(figure(r.now(), millions), FIGURE_COLUMN,
+                    HBox line = Kept.row(GAP, what, gap, cell(figure(r.now(), unit), FIGURE_COLUMN,
                             Palette.figureRegular(Palette.SIZE_CAPTION, Palette.TEXT_MUTED), Pos.CENTER_RIGHT));
                     line.setMaxWidth(TABLE - NOTE_COLUMN - GAP - INDENT - FIGURE_COLUMN * 1 - GAP);
                     return line;
@@ -577,7 +578,7 @@ final class StatementView {
 
     /** A sentence as a note: what a line is, when it has no parts to list. */
     static VBox noteSentence(String sentence) {
-        return noteRows(List.of(), false, sentence);
+        return noteRows(List.of(), Formats.Unit.ONE, sentence);
     }
 
     /* --------------------------------------------------------------- IN SHORT */
@@ -587,8 +588,10 @@ final class StatementView {
 
     /**
      * IN SHORT (the summaries' card): five lines, this month, last month and
-     * the change, in $ millions - the statement's own subtotals (D14), so the
-     * summary and the statement say the same thing in two sizes.
+     * the change, in the one unit its largest needs (UX8; $ millions until
+     * then, which read 0.0 down a young town's) - the statement's own
+     * subtotals (D14), so the summary and the statement say the same thing in
+     * two sizes.
      */
     static VBox inShort(String[] labels, double[] now, double[] then, boolean known, String info) {
         // Kept (KP4): a scope of its own.
@@ -597,7 +600,11 @@ final class StatementView {
 
     private static VBox inShortOf(String[] labels, double[] now, double[] then, boolean known, String info) {
         VBox c = Kept.column(4, SectorScreen.head("IN SHORT", info, null));
-        HBox heads = Kept.scope("heads", () -> Kept.row(GAP, cell(Money.sign() + " millions", SHORT_LABEL, headStyle(), Pos.CENTER_LEFT),
+        double most = 0;
+        for (double v : now) if (Double.isFinite(v)) most = Math.max(most, Math.abs(v));
+        if (known) for (double v : then) if (Double.isFinite(v)) most = Math.max(most, Math.abs(v));
+        Formats.Unit unit = Formats.Unit.ofColumn(most * 1000);
+        HBox heads = Kept.scope("heads", () -> Kept.row(GAP, cell(unit.header(), SHORT_LABEL, headStyle(), Pos.CENTER_LEFT),
                 cell("this month", SHORT_FIGURE, headStyle(), Pos.CENTER_RIGHT),
                 cell("last month", SHORT_FIGURE, headStyle(), Pos.CENTER_RIGHT),
                 cell("change", SHORT_FIGURE, headStyle(), Pos.CENTER_RIGHT)));
@@ -609,9 +616,9 @@ final class StatementView {
                 double t = known ? then[at] : Double.NaN;
                 double move = Double.isFinite(now[at]) && Double.isFinite(t) ? now[at] - t : Double.NaN;
                 return Kept.row(GAP, cell(labels[at], SHORT_LABEL, Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL), Pos.CENTER_LEFT),
-                        cell(millions(now[at]), SHORT_FIGURE, Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD), Pos.CENTER_RIGHT),
-                        cell(millions(t), SHORT_FIGURE, Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_MUTED), Pos.CENTER_RIGHT),
-                        cell(Double.isNaN(move) ? "—" : signedMillions(move), SHORT_FIGURE,
+                        cell(Formats.cell(now[at], unit), SHORT_FIGURE, Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD), Pos.CENTER_RIGHT),
+                        cell(Formats.cell(t, unit), SHORT_FIGURE, Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_MUTED), Pos.CENTER_RIGHT),
+                        cell(Double.isNaN(move) ? "—" : change(move, unit), SHORT_FIGURE,
                                 Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_MUTED), Pos.CENTER_RIGHT));
             }));
         }
@@ -622,18 +629,10 @@ final class StatementView {
         return c;
     }
 
-    /** Thousands as millions to a tenth, a true minus below nothing (the summaries keep their signs, D3). */
-    static String millions(double thousands) {
-        if (!Double.isFinite(thousands)) return "—";
-        double v = thousands / 1000;
-        String s = String.format("%,.1f", Math.abs(v));
-        return v < 0 && !"0.0".equals(s) ? "−" + s : s;
-    }
-
-    /** ...with a sign either way, for a change. */
-    static String signedMillions(double thousands) {
-        String s = millions(Math.abs(thousands));
-        if ("0.0".equals(s)) return s;
+    /** A column's figure with a sign either way, for a change (the summaries keep their signs, D3). */
+    static String change(double thousands, Formats.Unit unit) {
+        String s = Formats.cell(Math.abs(thousands), unit);
+        if (s.equals(Formats.cell(0, unit))) return s;
         return (thousands < 0 ? "−" : "+") + s;
     }
 

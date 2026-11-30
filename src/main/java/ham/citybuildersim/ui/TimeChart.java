@@ -138,8 +138,11 @@ final class TimeChart extends VBox {
         }
     }
 
-    /** One value axis: what a gridline says, from the value and the step; and whether it starts at zero. */
-    record Axis(java.util.function.BiFunction<Double, Double, String> tick, boolean fromZero) { }
+    /** What a gridline says: from its value, the step between two of them, and the largest on its axis, whose unit every one of them takes (UX8). */
+    interface Tick { String says(double v, double step, double top); }
+
+    /** One value axis: what a gridline says; and whether it starts at zero. */
+    record Axis(Tick tick, boolean fromZero) { }
 
     /** Layers stacked from zero under the first line (GDP in layers, 0.7.6): their values, names and colours. */
     record Stack(double[][] layers, String[] names, String[] colours, DoubleUnaryOperator toPlot,
@@ -982,10 +985,12 @@ final class TimeChart extends VBox {
             g.setTextAlign(side == 0 ? TextAlignment.RIGHT : TextAlignment.LEFT);
             g.setTextBaseline(VPos.CENTER);
             double x = side == 0 ? plotLeft - 7 : plotRight + 7;
+            double top = 0;
+            for (double t : s.ticks()) top = Math.max(top, Math.abs(t));
             for (double t : s.ticks()) {
                 String text = squashed ? String.format("%.0f", t)
                         : a == null ? trim(t)
-                        : log ? a.tick().apply(Math.pow(10, t), Math.pow(10, t)) : a.tick().apply(t, s.step());
+                        : log ? a.tick().says(Math.pow(10, t), Math.pow(10, t), Math.pow(10, t)) : a.tick().says(t, s.step(), top);
                 g.fillText(text, x, s.y(t, bottom, plotH));
             }
         }

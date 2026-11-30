@@ -4093,11 +4093,11 @@ public final class KeptBench {
         ham.citybuildersim.Sector s = ui.game.getSectors().byKey(key);
         ham.citybuildersim.SectorBooks books = ui.game.getSectorBooks();
         ham.citybuildersim.SectorStatements.Table t = ui.sectorScreen.incomeTable(s, books.get(s), books.previous(s));
-        boolean millions = ham.citybuildersim.SectorStatements.inMillions(t);
+        ham.citybuildersim.Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
         StatementView.Columns c = ui.sectorScreen.columns("of revenue");
-        java.util.function.IntFunction<Node> notes = ui.sectorScreen.incomeNotes(s, t, millions);
+        java.util.function.IntFunction<Node> notes = ui.sectorScreen.incomeNotes(s, t, unit);
         for (ham.citybuildersim.SectorStatements.Row r : t.rows()) {
-            if (r.note() <= 0 || !r.shown() || StatementView.nil(r, t, c, millions)) continue;
+            if (r.note() <= 0 || !r.shown() || StatementView.nil(r, t, c, unit)) continue;
             Node detail = notes.apply(r.note());
             if (detail == null || detail instanceof Pane p && p.getChildren().isEmpty()) continue;
             return r.note();

@@ -2021,7 +2021,7 @@ final class HistoryScreen {
 
     /** One value axis: its gridlines in the unit's own words (axisTick()), and from zero when a per cent. */
     static TimeChart.Axis axisFor(String unit) {
-        return new TimeChart.Axis((v, step) -> axisTick(unit, v, step), "percent".equals(unit));
+        return new TimeChart.Axis((v, step, top) -> axisTick(unit, v, step, top), "percent".equals(unit));
     }
 
     /* =====================================================================
@@ -2149,62 +2149,40 @@ final class HistoryScreen {
      * That is what makes this a formatter and not a converter - it does no
      * arithmetic on the number, only on how many characters it spends.
      *
-     * Steps are always 1, 2 or 5 times a power of ten, so one decimal place is
-     * the most any label can need, and trim() takes the ".0" off the ones that
-     * do not need it: "$500M" rather than "$500.0M".
+     * IN ITS AXIS'S UNIT SINCE UX8: every gridline of money or of a count takes
+     * the unit the axis's largest tick is written in (Formats.tick()), so an
+     * axis reads "$0 · $1T · $2T" and not "$0 · $500B · $1000B · $2000B"; an
+     * index or an exchange rate past a thousand takes it too ("15k", where it
+     * read "15000.000").
      */
-    static String axisTick(String unit, double v, double step) {
+    static String axisTick(String unit, double v, double step, double top) {
         double a = Math.abs(v);
         // A gridline the arithmetic left a hair below zero is zero, and has no sign (0.7.20).
-        String sign = v < 0 && a > Math.abs(step) * 1e-6 ? "-" : "";
+        String sign = v < 0 && a > Math.abs(step) * 1e-6 ? "−" : "";
         return switch (unit) {
-            case "money"     -> sign + shortCash(a);
+            case "money"     -> sign + Money.write(Formats.tick(a, step, top));
             // Somebody else's money, and it says so - the same rule fmtUnit
             // follows, for the same reason.
-            case "usd"       -> sign + Money.marked(Currency.FOREIGN_SYMBOL, shortCash(a));
+            case "usd"       -> sign + Money.marked(Currency.FOREIGN_SYMBOL, Money.write(Formats.tick(a, step, top)));
             // Prices, which live in the range where the cents can be the news.
             // Ground is the world's price, in its money since 0.7.6.
-            case "land"      -> sign + Money.marked(Currency.FOREIGN_SYMBOL, priceTick(a, step));
-            case "unitprice", "rent", "share" -> sign + priceTick(a, step);
-            case "percent"   -> sign + trim(a) + "%";
-            case "ratio"     -> sign + trim(a) + "x";
+            case "land"      -> sign + Money.marked(Currency.FOREIGN_SYMBOL, priceTick(a, step, top));
+            case "unitprice", "rent", "share" -> sign + priceTick(a, step, top);
+            case "percent"   -> sign + (top < 1000 ? trim(a) : Formats.tick(a, step, 1)) + "%";
+            case "ratio"     -> sign + (top < 1000 ? trim(a) : Formats.tick(a, step, top)) + "x";
             // A currency needs its small moves; three places is the axis's
             // share of fmtUnit's four.
-            case "rate"      -> sign + String.format("%.3f", a);
-            case "index"     -> sign + String.format("%.2f", a);
-            case "count"     -> sign + (a >= 1000 ? shortCount(a) : trim(a));
+            case "rate"      -> sign + (top < 1000 ? String.format("%.3f", a) : Formats.tick(a, step, top));
+            case "index"     -> sign + (top < 1000 ? String.format("%.2f", a) : Formats.tick(a, step, top));
+            case "count"     -> sign + (top < 1000 ? trim(a) : Formats.tick(a, step, top));
             default          -> sign + trim(a);
         };
     }
 
-    /**
-     * A price on an axis: cents only when the gridlines are finer than a dollar.
-     *
-     * Abbreviated later than money is, because a price axis is read against the
-     * prices on the screens beside it and those say "$1,250". The threshold is
-     * the STEP again rather than the value: materials step by $5,000 and read
-     * $0 / $5k / $10k, while food steps by $500 and reads $0 / $500 / $1,000.
-     * Asking each value gave one axis both conventions at once.
-     */
-    static String priceTick(double a, double step) {
-        if (step >= 1_000) return shortCash(a);
-        if (step < 1) return Money.write(String.format("%.2f", a));
-        return Money.write(formatter.format(Math.round(a)));
-    }
-
-    /** Dollars, abbreviated from a thousand up - an axis has no room for digits. */
-    static String shortCash(double a) {
-        if (a >= 1_000_000_000) return Money.write(trim(a / 1_000_000_000) + "B");
-        if (a >= 1_000_000)     return Money.write(trim(a / 1_000_000) + "M");
-        if (a >= 1_000)         return Money.write(trim(a / 1_000) + "k");
-        return Money.write(trim(a));
-    }
-
-    /** People, homes, jobs - the same abbreviation without the dollar. */
-    static String shortCount(double a) {
-        if (a >= 1_000_000_000) return trim(a / 1_000_000_000) + "B";
-        if (a >= 1_000_000)     return trim(a / 1_000_000) + "M";
-        return trim(a / 1_000) + "k";
+    /** A price on an axis: money's, and its cents together ("$0.50", not "$0.5") when the gridlines are finer than a dollar. */
+    static String priceTick(double a, double step, double top) {
+        if (step >= 1 || Formats.Unit.of(top) != Formats.Unit.ONE) return Money.write(Formats.tick(a, step, top));
+        return Money.write(String.format(step < .01 ? "%.4f" : "%.2f", a));
     }
 
     /** One decimal at most, and none at all when it would read ".0". */
@@ -2812,21 +2790,21 @@ final class HistoryScreen {
             // already shows it multiplied out. Two screens, one convention -
             // and in US dollars since 0.7.6, which is what the world asks, a
             // square metre since 0.7.68 (LandManager.perM2()).
-            case "land":      return String.format("US$%.2f", unsigned0(LandManager.perM2(v) * 1000, 2));
+            case "land":      return Money.marked(Currency.FOREIGN_SYMBOL, groundPrice(v));
             // A world price - food, materials, ore - kept in thousands like
             // every other price in the game. Multiplied out for the same reason
             // rent is: printed raw it reads as cents.
-            case "unitprice": return Money.write(String.format("%,.2f", unsigned0(v * 1000, 2)));
-            case "ratio":     return String.format("%.2fx", unsigned0(v, 2));
+            case "unitprice": return unitPrice(v);
+            case "ratio":     return Math.abs(v) >= 1000 ? Formats.figure(v) + "x" : String.format("%.2fx", unsigned0(v, 2));
             // Four places, because the whole point of watching a currency is
             // the small moves - a rate that reads 1.20 for thirty months is a
             // rate nobody can see drifting.
-            case "rate":      return String.format("%.4f", unsigned0(v, 4));
+            case "rate":      return Math.abs(v) >= 1000 ? fxRate(v) : String.format("%.4f", unsigned0(v, 4));
             // Somebody else's money, and it says so. A dollar figure printed
             // with the same $ as the local one is the single most confusing
             // thing this screen could do.
             case "usd":       return Money.marked(Currency.FOREIGN_SYMBOL, tightMoney(v * 1000));
-            case "index":     return String.format("%.3f", unsigned0(v, 3));
+            case "index":     return Math.abs(v) >= 1000 ? Formats.figure(v) : String.format("%.3f", unsigned0(v, 3));
             /*
              * Rent is a price per person of housing capacity, kept in thousands
              * like every other price in the game - about 0.08 of them. Printed
@@ -2834,7 +2812,7 @@ final class HistoryScreen {
              * which is what the play-test showed. Multiplied out it is the
              * figure a player recognises: about $82 a head a month.
              */
-            case "rent":      return Money.write(String.format("%.2f", unsigned0(v * 1000, 2)));
+            case "rent":      return unitPrice(v);
             // A share's price, kept in thousands like every price here, and
             // per FOUNDING share so a split is not a cliff on the chart.
             case "share":     return unitPrice(v);
@@ -3248,12 +3226,8 @@ final class HistoryScreen {
         return null;
     }
 
-    /** A good's price, to the cent: "$296.67", "$11,454.16" - tiny ones to the place that shows them. */
-    static String goodPrice(double thousands) {
-        double d = thousands * 1000;
-        if (Math.abs(d) >= .01) return Money.write(String.format("%,.2f", unsigned0(d, 2)));
-        return unitPrice(thousands);
-    }
+    /** A good's price, as every page writes one (unitPrice()): "$297", "$41.20", "$11.5k", "$0.0238". */
+    static String goodPrice(double thousands) { return unitPrice(thousands); }
 
     /** "imported 54,201", "exported 87,294", both, or null when nothing crossed; a fraction of a unit is "under 1" (a wagon set's worth read "imported 0"). */
     static String flowWords(GoodsMarket m) {

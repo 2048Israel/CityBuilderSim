@@ -370,7 +370,7 @@ final class BankScreen {
         Bank bank = ui.game.getBank();
         ham.citybuildersim.SectorStatements.Table t = ham.citybuildersim.SectorStatements.bankIncome(bank);
         SectorScreen sectors = ui.sectorScreen;
-        boolean millions = ham.citybuildersim.SectorStatements.inMillions(t);
+        Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
         StatementView.Columns c = sectors.columns("of income");
         VBox table = StatementView.table(t, "bank:income", "this month", "last month", c,
                 bank.thisMonth(Bank.Line.REVENUE), bank.lastMonth(Bank.Line.REVENUE), openLines, null,
@@ -379,7 +379,7 @@ final class BankScreen {
                         + "arrears, on last month's %s of profit: the city's take is struck before the bank knows what "
                         + "it made.", m(bank.getProfitLastMonth())) : null, ui::redraw);
         VBox card = StatementView.card(StatementView.titleBlock("The bank", t.title(), "For the month of "
-                        + CityCalendar.format(ui.game.getMonth()), millions),
+                        + CityCalendar.format(ui.game.getMonth()), unit),
                 StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
         page.getChildren().add(StatementView.beside(card, bankRatios(bank, false)));
@@ -390,14 +390,14 @@ final class BankScreen {
         Bank bank = ui.game.getBank();
         ham.citybuildersim.SectorStatements.Table t = ham.citybuildersim.SectorStatements.bankSheet(bank);
         SectorScreen sectors = ui.sectorScreen;
-        boolean millions = ham.citybuildersim.SectorStatements.inMillions(t);
+        Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
         StatementView.Columns c = sectors.columns("of assets");
         VBox table = StatementView.table(t, "bank:sheet", "this month", "a year ago", c,
                 bank.sheet(Bank.Sheet.ASSETS), bank.yearAgo(Bank.Sheet.ASSETS), openLines, null,
                 id -> id.startsWith("bs.") && id.length() > 3 && sheetLineOf(id) != null ? sheetSaid(bank, sheetLineOf(id))
                         : null, ui::redraw);
         VBox card = StatementView.card(StatementView.titleBlock("The bank", t.title(), "As "
-                        + CityCalendar.format(ui.game.getMonth()) + " closed", millions),
+                        + CityCalendar.format(ui.game.getMonth()) + " closed", unit),
                 StatementView.toolbar(c, () -> { sectors.showChange = !sectors.showChange; ui.redraw(); },
                         () -> { sectors.showShare = !sectors.showShare; ui.redraw(); }, null, null), table);
         page.getChildren().add(StatementView.beside(card, bankRatios(bank, true)));
@@ -4555,15 +4555,14 @@ final class BankScreen {
     VBox preferredOffer() {
         Game game = ui.game;
         Bank bank = game.getBank();
-        String here = game.getCurrency().qualifiedSymbol();
-        double size = game.preferredOfferSize();
+                double size = game.preferredOfferSize();
         double shortBy = game.preferredOfferShortBy();
-        java.util.function.DoubleFunction<String> written = v -> marked(here, money(v));
+        java.util.function.DoubleFunction<String> written = Money::money;
 
         String terms = String.format("%s of preferred shares: %.0f%% a year for five years, then %.0f%%, repayable at par "
-                        + "after three years; with warrants on %s of its shares at %s.", marked(here, money(size)),
+                        + "after three years; with warrants on %s of its shares at %s.", money(size),
                 Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
-                marked(here, money(game.preferredOfferWarrantValue())), marked(here, unitPrice(game.preferredOfferStrike())));
+                money(game.preferredOfferWarrantValue()), unitPrice(game.preferredOfferStrike()));
         VBox c = actionCard(Icons.BANK, Palette.WARN, "The bank asks the city for capital",
                 "It is under its minimum capital and asks the city to buy " + terms,
                 "The bank is under its minimum capital and asks the city to buy " + terms + " The terms: its dividend is "
@@ -4580,13 +4579,13 @@ final class BankScreen {
                             Bank.PREFERRED_MAX_SHARE * 100),
                     String.format("That is %.0f%% of its risk-weighted book, the most it may ask; the %s it is still short of "
                             + "its target is left to its own share issues.", Bank.PREFERRED_MAX_SHARE * 100,
-                            marked(here, money(bank.preferredOfferShortOfTarget()))), 1100)));
+                            money(bank.preferredOfferShortOfTarget())), 1100)));
         }
-        c.getChildren().add(cardLine("The treasury holds", marked(here, money(game.getCash())),
+        c.getChildren().add(cardLine("The treasury holds", money(game.getCash()),
                 shortBy > 0 ? Palette.BAD : null));
         if (shortBy > 0) {
             Kept.scope("short", () -> {
-                c.getChildren().add(cardLine("Funding required", marked(here, money(shortBy)), Palette.BAD));
+                c.getChildren().add(cardLine("Funding required", money(shortBy), Palette.BAD));
                 DebtQuote bond = game.quoteLongBondForCash(shortBy, Game.BUILD_BOND_YEARS, game.issueLot("Term"));
                 DebtQuote note = game.quoteTBill(shortBy, Game.BUILD_NOTE_MONTHS, game.issueLot("Note"));
                 DebtManager market = game.getDebtManager();
@@ -4626,7 +4625,7 @@ final class BankScreen {
         }
         HBox act = Kept.scope("act", () -> {
             Button accept = Kept.of(Button.class, Button::new);
-            accept.setText("Accept – buy " + marked(here, money(size)));
+            accept.setText("Accept – buy " + money(size));
             Kept.give(accept.disableProperty(), shortBy > 0);
             // Set on both sides (KP5): a button kept from a draw with the treasury short is not left grey of its green.
             accept.setStyle(shortBy > 0 ? "" : "-fx-background-color: " + Palette.CONFIRM + "; -fx-text-fill: white;"

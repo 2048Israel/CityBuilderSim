@@ -73,10 +73,13 @@ import java.text.Normalizer;
  * letter ("CHF 2.6M", "2.6M kr", "R$2.6M"), and a minus is never moved by
  * write(): the caller keeps it outside, as "-$5" always was.
  *
- * WHERE A FOREIGN FIGURE IS IN SIGHT the qualified sign is written instead
- * (qualifiedFor()): the city's initial and the sign where the sign is one the
- * vault's moneys also use ("$", "¥", "€", "C$" - D$, T¥), the sign alone where
- * it is the city's own ("kr", "zł", "R$").
+ * ONE SIGN ON EVERY PAGE (UX8). Until then a page with a foreign figure in
+ * sight wrote a qualified sign in its place (qualifiedFor(): the city's initial
+ * and the sign where the sign is one the vault's moneys also use, D$, T¥), so
+ * one vault was "$5.3T" on a page and "D$5.3T" on the next. The sign the city
+ * chose is the one written now, and it is the FOREIGN money that is marked,
+ * always, and by its code where its own mark is the city's sign
+ * (ForeignAccounts.markOf()). The qualified sign stays in the save.
  *
  * THE ONE STATIC (writing()): ui/Money and Formats are static and cannot hold a
  * city, so they write the sign of the money the game last founded or loaded
@@ -196,7 +199,7 @@ public final class Currency {
     public String code()            { return code; }
     /** "$" - written alone. */
     public String symbol()          { return symbol; }
-    /** "A$" - written where a foreign figure is on the same line. */
+    /** "A$" - how another country's paper would write it, kept in the save. No page writes it since UX8 (THE SIGN AND ITS PLACE). */
     public String qualifiedSymbol() { return qualifiedSymbol; }
     /** Whether the sign follows the figure ("2.6M kr") rather than leads it ("$2.6M"). */
     public boolean signAfter()      { return signAfter; }
@@ -210,18 +213,10 @@ public final class Currency {
      *
      * A MINUS IS NEVER MOVED. write("-5") is "$-5", which is what
      * String.format("$%,.0f", -5.0) printed, and the trace is compared byte for
-     * byte; a caller that wants "-$5" keeps the minus outside: "-" + write("5").
+     * byte; a page keeps the minus outside, "−" + write("5"), as every shape
+     * of Formats does (UX8).
      */
     public String write(String number) { return place(symbol, number); }
-
-    /** The same with the qualified sign, where a foreign figure is in sight. */
-    public String writeQualified(String number) { return place(qualifiedSymbol, number); }
-
-    /** Local money, on a screen with no foreign figure on it. */
-    public String local(String amount) { return write(amount); }
-
-    /** Local money, on a screen that also shows dollars. */
-    public String qualified(String amount) { return writeQualified(amount); }
 
     private String place(String sign, String number) {
         return signAfter ? number + gap(sign) + sign : sign + gap(sign) + number;
@@ -232,19 +227,6 @@ public final class Currency {
         if (sign.isEmpty()) return "";
         int touching = signAfter ? sign.codePointAt(0) : sign.codePointBefore(sign.length());
         return Character.isLetter(touching) ? " " : "";
-    }
-
-    /**
-     * A figure this money wrote with its sign, rewritten with its qualified sign
-     * in its place: "$5" is "D$5", "-$5" is "-D$5", "5¥" is "5 T¥", "5 kr" stays
-     * "5 kr". Every figure of the text is rewritten, as the replace of the "$"
-     * this stands for was; the text unchanged where the sign is not found.
-     */
-    public String qualify(String written) {
-        if (symbol.isEmpty() || qualifiedSymbol.isEmpty()) return written;
-        String was = signAfter ? gap(symbol) + symbol : symbol + gap(symbol);
-        String now = signAfter ? gap(qualifiedSymbol) + qualifiedSymbol : qualifiedSymbol + gap(qualifiedSymbol);
-        return was.equals(now) ? written : written.replace(was, now);
     }
 
     /**
@@ -261,11 +243,10 @@ public final class Currency {
      * month". No sign found: the mark and the text.
      *
      * THE CITY'S OWN MARK STAYS IN ITS PLACE (FM1, slice C's finding): the
-     * screens mark local figures with the qualified sign the same way
+     * screens mark local figures with the city's sign the same way
      * ("marked(sym(), shown)"), which with a sign after put it in front,
-     * "kr2.4M". So with a sign after, the city's qualified or bare sign as
-     * the mark is qualify()'s or the figure as written; with a sign before
-     * nothing changes.
+     * "kr2.4M", and with a letter before lost its space. So the city's own
+     * sign as the mark is the figure as written.
      */
     public static String marked(String mark, String written) {
         return writing.markedIn(mark, written);
@@ -274,10 +255,7 @@ public final class Currency {
     private String markedIn(String mark, String written) {
         String bare = symbol.isEmpty() ? "" : signAfter ? gap(symbol) + symbol : symbol + gap(symbol);
         int at = bare.isEmpty() ? -1 : written.indexOf(bare);
-        if (signAfter && at >= 0 && mark != null) {
-            if (mark.trim().equals(qualifiedSymbol)) return qualify(written);
-            if (mark.trim().equals(symbol)) return written;
-        }
+        if (at >= 0 && mark != null && mark.trim().equals(symbol)) return written;
         if (at < 0) return mark + written;
         if (!signAfter) return written.substring(0, at) + mark + written.substring(at + bare.length());
         String figure = written.substring(0, at) + written.substring(at + bare.length());
@@ -290,8 +268,8 @@ public final class Currency {
     /** "Arden dollars per USD", as the exchange rate's unit. */
     public String rateUnit() { return plural + " per " + FOREIGN_CODE; }
 
-    /** "the Arden dollar, A$, ARD" - the founding screen's line. */
-    public String describe() { return "the " + name + ", " + qualifiedSymbol + ", " + code; }
+    /** "the Arden dollar, $, ARD" - the founding screen's line. */
+    public String describe() { return "the " + name + ", " + symbol + ", " + code; }
 
     /* ------------------------------------------------------------ derived from the city */
 

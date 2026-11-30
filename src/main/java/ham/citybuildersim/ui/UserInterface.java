@@ -2395,8 +2395,8 @@ public class UserInterface extends Application {
         DebtManager market = game.getDebtManager();
         ForeignAccounts fx = game.getForeignAccounts();
         double rate = fx.getRate();
-        String here = game.getCurrency().qualifiedSymbol();
-        String perDollar = game.getCurrency().writeQualified(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
+        String here = game.getCurrency().symbol();
+        String perDollar = game.getCurrency().write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
         out.add(new Headline("RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
                 words(perDollar + " per " + Currency.FOREIGN_SYMBOL, perDollar + "/" + Currency.FOREIGN_SYMBOL),
                 rateColour(fx),
@@ -2571,13 +2571,13 @@ public class UserInterface extends Application {
                         + " outside it, priced as the central bank's window money.")
                 : bankFailed ? String.format("%nThe bank has failed: it may lend nothing until it is"
                         + " recapitalised or earns its way back.") : "",
-                Currency.FOREIGN_SYMBOL, city.writeQualified(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate)),
+                Currency.FOREIGN_SYMBOL, city.write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate)),
                 oneLocal >= 1
-                        ? city.writeQualified("1") + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", oneLocal)
+                        ? city.write("1") + " = " + Currency.FOREIGN_SYMBOL + String.format("%,.2f", oneLocal)
                         : oneLocal * 100 >= .01
-                        ? city.writeQualified("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", oneLocal * 100)
-                        : Currency.FOREIGN_CENT_SYMBOL + "1 = " + city.writeQualified(String.format("%,.0f", 1 / (oneLocal * 100))),
-                city.writeQualified(String.format("%.2f", fx.getParity())),
+                        ? city.write("1") + " = " + Currency.FOREIGN_CENT_SYMBOL + String.format("%.2f", oneLocal * 100)
+                        : Currency.FOREIGN_CENT_SYMBOL + "1 = " + city.write(String.format("%,.0f", 1 / (oneLocal * 100))),
+                city.write(String.format("%.2f", fx.getParity())),
                 Math.abs(fx.deviationFromParity()) * 100 < .5 ? "at parity"
                         : String.format("%.0f%% %s than it", Math.abs(fx.deviationFromParity()) * 100,
                                 fx.deviationFromParity() > 0 ? "weaker" : "stronger"));

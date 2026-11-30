@@ -1981,7 +1981,7 @@ final class SectorScreen {
         String[] labels = { f.revenue, f.gross != null ? StatementView.sentence(f.gross) : "Revenue after sales tax",
                 StatementView.sentence(f.operating), "Profit before tax", "Profit for the month" };
         return StatementView.inShort(labels, nows(t, ids), thens(t, ids), t.thenKnown(),
-                "Five lines of the statement of profit or loss, this month against last, in millions: the Statement "
+                "Five lines of the statement of profit or loss, this month against last: the Statement "
                 + "view has every line and its notes.");
     }
 
@@ -2194,7 +2194,7 @@ final class SectorScreen {
                 new String[] { "What it owns", "What it owes", "Owners' equity", "Cash", "Loans and bonds" },
                 new double[] { n[0], n[1], n[2], n[3], now.bondsPayable() },
                 new double[] { p[0], p[1], p[2], p[3], then.bondsPayable() }, t.thenKnown(),
-                "Five lines of the statement of financial position, as this month closed against last, in millions: "
+                "Five lines of the statement of financial position, as this month closed against last: "
                 + "the Statement view has the sheet classified, and how its equity moved."),
                 balanceRatios(sector, t, now, then))));
         Node bridge = Kept.scope("bridge", () -> equityBridge(now, then));
@@ -3062,7 +3062,7 @@ final class SectorScreen {
      * price a square metre (LandClassView.landNoteLabel()); the value is the statement's own column.
      */
     List<SectorStatements.Row> landNoteRows(List<SectorStatements.Row> rows) {
-        String mark = ui.game.getCurrency().qualifiedSymbol();
+        String mark = ui.game.getCurrency().symbol();
         List<SectorStatements.Row> out = new ArrayList<>();
         for (SectorStatements.Row r : rows) {
             out.add(new SectorStatements.Row(r.id(), LandClassView.landNoteLabel(r, mark), r.kind(), r.now(), r.then(), r.note(),
@@ -3129,22 +3129,22 @@ final class SectorScreen {
     void incomeStatementView(VBox page, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         SectorStatements.Table t = incomeTable(sector, now, then);
         java.util.Set<String> open = linesOpen(sector);
-        boolean millions = SectorStatements.inMillions(t);
-        java.util.function.IntFunction<Node> notes = incomeNotes(sector, t, millions);
+        Formats.Unit unit = SectorStatements.unit(t);
+        java.util.function.IntFunction<Node> notes = incomeNotes(sector, t, unit);
         StatementView.Columns c = columns("of revenue");
         // Kept (KP4): the statement and its ratios are a scope of their own, so nothing else on the page shifts their nodes.
         page.getChildren().add(Kept.scope("statement", () -> {
             VBox table = StatementView.table(t, INCOME, "this month", "last month", c, now.revenue(), then.revenue(), open,
                     notes, id -> incomeInfo(id, now), ui::redraw);
             VBox card = StatementView.card(StatementView.titleBlock(sector.label(), t.title() + " · "
-                            + sector.statementFormat().word.toLowerCase(), period(now), millions),
+                            + sector.statementFormat().word.toLowerCase(), period(now), unit),
                     toolbar(t, INCOME, c, open, notes), table);
             return StatementView.beside(card, incomeRatios(sector, t, now));
         }));
     }
 
     /** What each note of a business's income statement opens on, by its number (null for a number it has none). */
-    java.util.function.IntFunction<Node> incomeNotes(Sector sector, SectorStatements.Table t, boolean millions) {
+    java.util.function.IntFunction<Node> incomeNotes(Sector sector, SectorStatements.Table t, Formats.Unit unit) {
         return n -> switch (n) {
             case 1 -> revenueDetail(sector);
             case 2 -> salesTaxDetail(sector);
@@ -3153,7 +3153,7 @@ final class SectorScreen {
             case SectorStatements.FINANCE_NOTE -> t.note(n).isEmpty()
                     ? StatementView.noteSentence("By instrument it is counted at the next month's books: a load keeps the "
                             + "line, not its parts.")
-                    : StatementView.noteRows(t.note(n), millions, "Each kind's interest as the month's bill was struck: the "
+                    : StatementView.noteRows(t.note(n), unit, "Each kind's interest as the month's bill was struck: the "
                             + "bank's loans and its interim financing at their rates, the bonds at their coupons, the "
                             + "mortgages at theirs.");
             case SectorStatements.OUTSIDE_NOTE -> StatementView.noteSentence(OUTSIDE_INFO);
@@ -3186,7 +3186,7 @@ final class SectorScreen {
     void balanceStatementView(VBox page, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         SectorStatements.Table t = sheetTable(sector, now, then);
         java.util.Set<String> open = linesOpen(sector);
-        boolean millions = SectorStatements.inMillions(t);
+        Formats.Unit unit = SectorStatements.unit(t);
         java.util.function.IntFunction<Node> notes = n -> switch (n) {
             case SectorStatements.STOCK_NOTE -> StatementView.noteSentence(STOCK_WORDS);
             case SectorStatements.BUILDINGS_NOTE -> StatementView.noteSentence(String.format("Its %,d buildings standing, "
@@ -3194,9 +3194,9 @@ final class SectorScreen {
                     + "materials price moves the whole estate, which the equity statement counts as a revaluation. "
                     + "Nothing here depreciates.", sector.buildingsStanding()));
             case SectorStatements.ABROAD_NOTE -> StatementView.noteSentence(ABROAD_WORDS);
-            case SectorStatements.LAND_NOTE -> StatementView.noteRows(landNoteRows(t.note(n)), millions, LAND_WORDS);
+            case SectorStatements.LAND_NOTE -> StatementView.noteRows(landNoteRows(t.note(n)), unit, LAND_WORDS);
             case SectorStatements.CAPITAL_NOTE -> StatementView.noteRows(
-                    SectorStatements.capitalNote(ui.game.getEquity(), sector.key()), millions,
+                    SectorStatements.capitalNote(ui.game.getEquity(), sector.key()), unit,
                     now.paidInDerived() ? DERIVED_INFO : CAPITAL_INFO + " As it stands now.");
             default -> null;
         };
@@ -3205,7 +3205,7 @@ final class SectorScreen {
         page.getChildren().add(Kept.scope("statement", () -> {
             VBox table = StatementView.table(t, SHEET, "this month", "last month", c, now.totalAssets(), then.totalAssets(),
                     open, notes, id -> sheetInfo(id, now), ui::redraw);
-            VBox card = StatementView.card(StatementView.titleBlock(sector.label(), t.title(), asAt(now), millions),
+            VBox card = StatementView.card(StatementView.titleBlock(sector.label(), t.title(), asAt(now), unit),
                     toolbar(t, SHEET, c, open, notes), table);
             return StatementView.beside(card, balanceRatios(sector, t, now, then));
         }));
@@ -3221,7 +3221,7 @@ final class SectorScreen {
                     n -> n == SectorStatements.OUTSIDE_NOTE ? StatementView.noteSentence(OUTSIDE_INFO) : null,
                     id -> equityInfo(id, now), ui::redraw);
             return StatementView.card(StatementView.titleBlock(sector.label(), eq.title()
-                    + (now.paidInDerived() ? " · share capital derived" : ""), period(now), SectorStatements.inMillions(eq)),
+                    + (now.paidInDerived() ? " · share capital derived" : ""), period(now), SectorStatements.unit(eq)),
                     null, moved);
         }));
     }
@@ -3284,17 +3284,17 @@ final class SectorScreen {
     void cashStatementView(VBox page, Sector sector, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         SectorStatements.Table t = SectorStatements.cashFlow(now, then);
         java.util.Set<String> open = linesOpen(sector);
-        boolean millions = SectorStatements.inMillions(t);
+        Formats.Unit unit = SectorStatements.unit(t);
         StatementView.Columns c = columns(null);
         // Kept (KP4): each card is a scope of its own, so what one makes shifts none of the next one's nodes.
         page.getChildren().add(Kept.scope("statement", () -> {
             VBox table = StatementView.table(t, CASH, "this month", "last month", c, 0, 0, open, null,
                     id -> cashInfo(id, now), ui::redraw);
-            return StatementView.card(StatementView.titleBlock(sector.label(), t.title(), period(now), millions),
+            return StatementView.card(StatementView.titleBlock(sector.label(), t.title(), period(now), unit),
                     toolbar(t, CASH, c, open, null), table);
         }));
-        page.getChildren().add(Kept.scope("schedule", () -> scheduleCard(sector, millions)));
-        page.getChildren().add(Kept.scope("debt", () -> debtCard(sector, millions)));
+        page.getChildren().add(Kept.scope("schedule", () -> scheduleCard(sector, unit)));
+        page.getChildren().add(Kept.scope("debt", () -> debtCard(sector, unit)));
     }
 
     /** The debt schedule's columns (R7): the kind (DEBT_KIND), five figures (DEBT_FIGURE), the rate and when the last of it falls due. */
@@ -3317,7 +3317,7 @@ final class SectorScreen {
      * on a city played since; kept for the rule it states. Not counted until
      * two months have run after a load: one for each sheet.
      */
-    VBox scheduleCard(Sector sector, boolean millions) {
+    VBox scheduleCard(Sector sector, Formats.Unit unit) {
         SectorBooks books = ui.game.getSectorBooks();
         SectorBooks.Debt now = books.debt(sector.key()), before = books.debtBefore(sector.key());
         SectorStatements.Schedule s = SectorStatements.schedule(now, before);
@@ -3327,7 +3327,7 @@ final class SectorScreen {
                     "Not counted yet: after a load, two months have to run - one for each sheet.", Palette.TEXT_MUTED)));
         } else {
             String head = Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            c.getChildren().add(scheduleRow(new String[] { StatementView.units(millions), "at the start", "borrowed",
+            c.getChildren().add(scheduleRow(new String[] { StatementView.units(unit), "at the start", "borrowed",
                     "repaid", "written off", "at the end", "rate", "runs to" }, head, head));
             double[] total = new double[5];
             int n = SectorBooks.Debt.KINDS.length;
@@ -3337,14 +3337,14 @@ final class SectorScreen {
                 for (double x : v) any |= Math.abs(x) >= SectorStatements.NOTICE;
                 if (!any) continue;
                 for (int i = 0; i < 5; i++) total[i] += v[i];
-                c.getChildren().add(scheduleRow(SectorBooks.Debt.KINDS[k], v, s.rate()[k], s.runsTo()[k], millions, false));
+                c.getChildren().add(scheduleRow(SectorBooks.Debt.KINDS[k], v, s.rate()[k], s.runsTo()[k], unit, false));
             }
             SectorBooks.SectorMonth m = books.get(sector), p = books.previous(sector);
             if (m.tradePayables() != 0 || p.tradePayables() != 0) {
                 c.getChildren().add(scheduleRow("Its suppliers", new double[] { p.tradePayables(), Double.NaN, Double.NaN,
-                        Double.NaN, m.tradePayables() }, Double.NaN, 0, millions, false));
+                        Double.NaN, m.tradePayables() }, Double.NaN, 0, unit, false));
             }
-            c.getChildren().add(scheduleRow("Loans and bonds", total, Double.NaN, 0, millions, true));
+            c.getChildren().add(scheduleRow("Loans and bonds", total, Double.NaN, 0, unit, true));
             double rest = 0;
             for (double x : s.rest()) rest += Math.abs(x);
             // Kept (KP4): the two notes at the foot come and go, each a scope of its own.
@@ -3366,10 +3366,10 @@ final class SectorScreen {
     }
 
     /** One kind's row of the schedule: its five figures, its rate and when the last of it falls due. */
-    private static HBox scheduleRow(String kind, double[] v, double rate, double runsTo, boolean millions, boolean total) {
+    private static HBox scheduleRow(String kind, double[] v, double rate, double runsTo, Formats.Unit unit, boolean total) {
         String[] words = new String[8];
         words[0] = kind;
-        for (int i = 0; i < 5; i++) words[i + 1] = Double.isNaN(v[i]) ? "" : StatementView.figure(v[i], millions);
+        for (int i = 0; i < 5; i++) words[i + 1] = Double.isNaN(v[i]) ? "" : StatementView.figure(v[i], unit);
         words[6] = Double.isFinite(rate) && rate > 0 ? String.format("%.2f%%", rate * 100) : "";
         words[7] = runsTo > 0 ? CityCalendar.formatShort((int) runsTo) : "";
         return scheduleRow(words, Palette.words(Palette.SIZE_BODY, total ? Palette.TEXT_HEAD : Palette.TEXT_LABEL),
@@ -3428,7 +3428,7 @@ final class SectorScreen {
      * and the city debt's ladder under it. The month after a load: not
      * counted yet.
      */
-    VBox debtCard(Sector sector, boolean millions) {
+    VBox debtCard(Sector sector, Formats.Unit unit) {
         SectorBooks.Debt d = ui.game.getSectorBooks().debt(sector.key());
         SectorBooks.SectorMonth now = ui.game.getSectorBooks().get(sector);
         VBox c = Kept.column(4, head("ITS DEBT, BY KIND AND BY WHEN IT FALLS DUE", DUE_WORDS, null));
@@ -3437,7 +3437,7 @@ final class SectorScreen {
                     + m(now.bondsPayable()) + " in all.", Palette.TEXT_MUTED)));
         } else {
             String head = Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            c.getChildren().add(debtRow(new String[] { StatementView.units(millions), "owed", "within a year",
+            c.getChildren().add(debtRow(new String[] { StatementView.units(unit), "owed", "within a year",
                     "in one to five", "after five", "interest" }, head, head));
             double[] total = new double[5];
             for (int k = 0; k < SectorBooks.Debt.KINDS.length; k++) {
@@ -3445,15 +3445,15 @@ final class SectorScreen {
                         d.owed()[k] - d.withinFive()[k], d.interest() == null ? Double.NaN : d.interest()[k] };
                 if (v[0] == 0 && !(v[4] > 0)) continue;
                 for (int i = 0; i < 5; i++) total[i] += v[i];
-                c.getChildren().add(debtRow(SectorBooks.Debt.KINDS[k], v, millions, false));
+                c.getChildren().add(debtRow(SectorBooks.Debt.KINDS[k], v, unit, false));
             }
             if (now.tradePayables() != 0) {
                 c.getChildren().add(debtRow("Its suppliers", new double[] { now.tradePayables(), now.tradePayables(), 0, 0, 0 },
-                        millions, false));
+                        unit, false));
                 total[0] += now.tradePayables();
                 total[1] += now.tradePayables();
             }
-            c.getChildren().add(debtRow("All it owes", total, millions, true));
+            c.getChildren().add(debtRow("All it owes", total, unit, true));
             c.getChildren().addAll(Kept.scope("due", () -> whenDue(sector)));
         }
         c.setMaxWidth(StatementView.TABLE + 32);
@@ -3462,10 +3462,10 @@ final class SectorScreen {
         return c;
     }
 
-    private static HBox debtRow(String kind, double[] v, boolean millions, boolean total) {
+    private static HBox debtRow(String kind, double[] v, Formats.Unit unit, boolean total) {
         String[] words = new String[6];
         words[0] = kind;
-        for (int i = 0; i < 5; i++) words[i + 1] = StatementView.figure(v[i], millions);
+        for (int i = 0; i < 5; i++) words[i + 1] = StatementView.figure(v[i], unit);
         return debtRow(words, Palette.words(Palette.SIZE_BODY, total ? Palette.TEXT_HEAD : Palette.TEXT_LABEL),
                 total ? Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD) : Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_BODY));
     }

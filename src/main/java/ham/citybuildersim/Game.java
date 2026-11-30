@@ -2545,19 +2545,19 @@ public class Game {
                 + debtManager.getForeignPrincipalUsd() * foreign.getRate());
     }
 
-    /** The log's lines about the world, after the reprice: money running to safety abroad (with where the D$ went in it) and the world pegs that broke. */
+    /** The log's lines about the world, after the reprice: money running to safety abroad (with where the city's money went in it) and the world pegs that broke. */
     private void noteTheWorldMoneys(double rateBeforeReprice) {
         if (worldMoneys == null) return;
         if (worldRiskOffStarted) {
             GameLog.note(String.format("Money ran to safety abroad this month: the yen %+.1f%%, the franc %+.1f%%, the Australian dollar %+.1f%% against the US$, and the %s %+.1f%%.",
-                    100 * worldRiskOffMoves[0], 100 * worldRiskOffMoves[1], 100 * worldRiskOffMoves[2], getCurrency().qualifiedSymbol(),
+                    100 * worldRiskOffMoves[0], 100 * worldRiskOffMoves[1], 100 * worldRiskOffMoves[2], getCurrency().symbol(),
                     100 * valueMove(rateBeforeReprice, foreign.getRate())));
             worldRiskOffStarted = false;
         }
         // ...and the money that ran home in it (XR4): the hot money that left and the carry that was repaid, this month's, while the risk-off is felt (the figures are in thousands, so a cent is 1e-5).
         double ranHome = hotMoney.getRiskOffDeparted(), repaid = hotMoney.getCarryRiskRepaid();
         if ((ranHome > 1e-5 || repaid > 1e-5) && worldRiskOffLevel() >= CapitalFlows.RISK_OFF_FELT) {
-            GameLog.note(String.format("Money ran home: %s of hot money left and %s of the carry was repaid.", hereK("%,.1fM", ranHome / 1000), hereK("%,.1fM", repaid / 1000)));
+            GameLog.note(String.format("Money ran home: %s of hot money left and %s of the carry was repaid.", cityK("%,.1fM", ranHome / 1000), cityK("%,.1fM", repaid / 1000)));
         }
         for (String line : worldPegBreaks) GameLog.note(line);
         worldPegBreaks.clear();
@@ -3392,12 +3392,12 @@ public class Game {
          * IN THE SCREENS' MONEY SINCE 0.7.26 (Formats.amount(), rate()): it
          * printed the model's thousands with a "k" stuck on and every digit
          * kept - "for US$101,800k, converting D$72,000k" - beside an office
-         * whose cards said "US$101.8M" and "D$72.0M" for the same plot.
+         * whose cards said "US$101.8M" and "$72.0M" for the same plot.
          */
         if (paidFromVault <= 0) {
             lastLandReceipt = String.format("Bought %s for %s, converting %s of cash at %s"
                     + " to the dollar.", area, usdWords(usd), localWords(convertedLocal),
-                    getCurrency().writeQualified(Formats.INSTANCE.rate(rate)));
+                    getCurrency().write(Formats.INSTANCE.rate(rate)));
         } else if (converted <= 0) {
             lastLandReceipt = String.format("Bought %s for %s out of the vault, which holds"
                     + " %s now. No cash moved.", area, usdWords(usd), usdWords(foreign.getReservesUsd()));
@@ -3586,7 +3586,7 @@ public class Game {
     /**
      * "Sold by United States (62%, US$1.3M) and Canada (38%, C$1.1M)." - each part's share of the offer's area and its price in its own money at today's
      * rate (WorldMoneys.rate(); in US$ where the moneys are not built or the nation's money is not one of them), marked as the eight are
-     * (ForeignAccounts.MONEY_MARK) and otherwise by its ISO code. Empty for an offer with no seller named, for one whose one seller is the host, and where
+     * (ForeignAccounts.markOf()) and otherwise by its ISO code. Empty for an offer with no seller named, for one whose one seller is the host, and where
      * the city has no sellers to name them from. The sentence is LandSellersView.receiptLine()'s (WN5b), whose percents are the card's own, by largest
      * remainder; this gives it each part's price in the seller's money.
      */
@@ -3601,19 +3601,15 @@ public class Game {
         double rate = code == null || moneys == null ? Double.NaN : moneys.rate(code);
         if (code == null || !(rate > 0) || !Double.isFinite(rate)) return usdWords(s.usd());
         int k = ForeignAccounts.moneyIndex(code);
-        String mark = k >= 0 ? ForeignAccounts.MONEY_MARK[k] : code + " ";
-        return Currency.marked(mark, Formats.INSTANCE.amount(s.usd() * rate));
+        String mark = k >= 0 ? ForeignAccounts.markOf(k) : code + " ";
+        return Currency.marked(mark, Formats.INSTANCE.sum(s.usd() * rate));
     }
 
-    /** Thousands of US dollars as the screens write them: "US$101.8M" (Formats.amount() with the dollar's mark). */
-    private static String usdWords(double thousands) {
-        return Currency.marked(Currency.FOREIGN_SYMBOL, Formats.INSTANCE.amount(thousands));
-    }
+    /** Thousands of US dollars as the screens write them: "US$102M". */
+    private static String usdWords(double thousands) { return Formats.INSTANCE.usd(thousands); }
 
-    /** ...and thousands of local money, with its own mark: "D$72.0M". */
-    private String localWords(double thousands) {
-        return getCurrency().qualify(Formats.INSTANCE.amount(thousands));
-    }
+    /** ...and thousands of local money: "$72.0M". */
+    private static String localWords(double thousands) { return Formats.INSTANCE.sum(thousands); }
 
     /* ----- AN ORDER PAID FROM ITS OWN BOND'S PROCEEDS (OA1, 2026-11-25) -----
        A bond the city sold for a works is the works's: its proceeds are
@@ -5662,16 +5658,11 @@ public class Game {
         GameLog.note(String.format("The bank failed. The city took all its shares; the old owners lost everything"
                         + " (%s at the last price). The city put in %s: %s from its cash and"
                         + " %s advanced by the central bank.",
-                hereK("%,.0fk", r.ownersLost()), hereK("%,.0fk", amount), hereK("%,.0fk", fromCash), hereK("%,.0fk", r.advanced)));
+                cityK("%,.0fk", r.ownersLost()), cityK("%,.0fk", amount), cityK("%,.0fk", fromCash), cityK("%,.0fk", r.advanced)));
         return amount;
     }
 
-    /** A figure of the city's money as the log writes it where a foreign one may be in sight: the format given the number, in the city's qualified sign - hereK("%,.0fk", 12) is "D$12k" (FM1). */
-    private String hereK(String format, double figure) {
-        return getCurrency().writeQualified(String.format(format, figure));
-    }
-
-    /** ...and in the city's own sign where no foreign figure is in sight: cityK("%,.0fk", 12) is "$12k" (FM1). */
+    /** A figure of the city's money as the log writes it: the format given the number, in the city's sign - cityK("%,.0fk", 12) is "$12k" (FM1). */
     private String cityK(String format, double figure) {
         return getCurrency().write(String.format(format, figure));
     }
@@ -5701,7 +5692,7 @@ public class Game {
         if (bank.wantsPreferred() && fund.mayOffer(month) && bank.preferredOfferSize() > 0) {
             fund.noteOffered(month);
             GameLog.note(String.format("The bank is under its minimum capital and asks the city to buy %s"
-                    + " of preferred shares.", hereK("%,.0fk", bank.preferredOfferSize())));
+                    + " of preferred shares.", cityK("%,.0fk", bank.preferredOfferSize())));
         }
     }
 
@@ -5745,7 +5736,7 @@ public class Game {
         decisions.record(DecisionLog.BANK, "Bought " + DecisionLog.money(size) + " of the bank's preferred shares");
         GameLog.note(String.format("The city bought %s of the bank's preferred shares, %.0f%% a year for five"
                         + " years then %.0f%%, with warrants on %,.0f of its shares at %s.",
-                hereK("%,.0fk", size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100, warrants, hereK("%,.3fk", price)));
+                cityK("%,.0fk", size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100, warrants, cityK("%,.3fk", price)));
         return true;
     }
 
@@ -5787,7 +5778,7 @@ public class Game {
         if (redeemed[1] > 0 || warrants > 0) {
             GameLog.note(String.format("The bank repaid the city: %s of preferred at par, %s of its unpaid"
                             + " dividends and %s for the warrants; %s of it raised by selling new shares.",
-                    hereK("%,.0fk", redeemed[1]), hereK("%,.0fk", redeemed[0]), hereK("%,.0fk", warrants), hereK("%,.0fk", bank.getRepaymentRaisedThisMonth())));
+                    cityK("%,.0fk", redeemed[1]), cityK("%,.0fk", redeemed[0]), cityK("%,.0fk", warrants), cityK("%,.0fk", bank.getRepaymentRaisedThisMonth())));
         }
         double shares = bank.exerciseExpiredWarrants(price);
         if (shares > 0) {
@@ -6050,9 +6041,9 @@ public class Game {
         fund.getLedger().flow(FundLedger.PAY_IN, total, false, month);
         GameLog.note(year > 0
                 ? String.format("THE FUND, year end: %.0f%% of the year's surplus of %s - %s from the surplus"
-                        + " and %s from the treasury's cash - paid in.", fund.getDial() * 100, hereK("%,.0fk", year),
-                        hereK("%,.0fk", in[0]), hereK("%,.0fk", in[1]))
-                : String.format("THE FUND, year end: the year ran a deficit of %s, and saves nothing.", hereK("%,.0fk", -year)));
+                        + " and %s from the treasury's cash - paid in.", fund.getDial() * 100, cityK("%,.0fk", year),
+                        cityK("%,.0fk", in[0]), cityK("%,.0fk", in[1]))
+                : String.format("THE FUND, year end: the year ran a deficit of %s, and saves nothing.", cityK("%,.0fk", -year)));
     }
 
     /* ------------------------------ the hand ------------------------------ */
@@ -6066,7 +6057,7 @@ public class Game {
         fund.getLedger().flow(FundLedger.PAY_IN, moved, true, month);
         treasuryJournal.record("Paid into the fund", -moved);
         decisions.record(DecisionLog.FUND, "Paid " + DecisionLog.money(moved) + " into the fund");
-        GameLog.note(String.format("The city paid %s into its fund.", hereK("%,.0fk", moved)));
+        GameLog.note(String.format("The city paid %s into its fund.", cityK("%,.0fk", moved)));
         return moved;
     }
 
@@ -6079,7 +6070,7 @@ public class Game {
         fund.getLedger().flow(FundLedger.DRAW_OUT, moved, true, month);
         treasuryJournal.record("Drawn from the fund", moved);
         decisions.record(DecisionLog.FUND, "Drew " + DecisionLog.money(moved) + " from the fund");
-        GameLog.note(String.format("The city drew %s from its fund.", hereK("%,.0fk", moved)));
+        GameLog.note(String.format("The city drew %s from its fund.", cityK("%,.0fk", moved)));
         return moved;
     }
 
@@ -6322,7 +6313,7 @@ public class Game {
         ForeignAccounts.Regime now = foreign.getRegime();
         if (now != was) {
             if (now == ForeignAccounts.Regime.GOLD) {
-                decisions.record(DecisionLog.CURRENCY, "Currency regime to Gold at " + hereK("%.4f", foreign.getMintPrice()) + " an ounce");
+                decisions.record(DecisionLog.CURRENCY, "Currency regime to Gold at " + cityK("%.4f", foreign.getMintPrice()) + " an ounce");
                 if (debtManager.getAim() != DebtManager.Aim.GOLD) debtManager.setAim(DebtManager.Aim.GOLD);
             } else {
                 decisions.record(DecisionLog.CURRENCY, "Currency regime to " + foreign.regimeWords());
@@ -6336,7 +6327,7 @@ public class Game {
         double was = foreign.getMintPrice();
         foreign.setMintPrice(price);
         if (DecisionLog.moved(was, foreign.getMintPrice())) {
-            decisions.record(DecisionLog.CURRENCY, "Mint price to " + hereK("%.4f", foreign.getMintPrice()) + " an ounce");
+            decisions.record(DecisionLog.CURRENCY, "Mint price to " + cityK("%.4f", foreign.getMintPrice()) + " an ounce");
         }
     }
 
@@ -6353,7 +6344,7 @@ public class Game {
         }
         foreign.answerGoldEvent(choice);
         decisions.record(DecisionLog.CURRENCY, (choice == ForeignAccounts.GoldChoice.STAY ? "Stayed on gold at "
-                : "Moved the mint price with the dollar, to ") + hereK("%.4f", foreign.getMintPrice()) + " an ounce");
+                : "Moved the mint price with the dollar, to ") + cityK("%.4f", foreign.getMintPrice()) + " an ounce");
     }
 
     /**
@@ -6386,14 +6377,14 @@ public class Game {
         foreign.repeg(rate);
         if (DecisionLog.moved(was, foreign.getPegPerAnchor())) {
             decisions.record(DecisionLog.CURRENCY, String.format("%s the peg to %.4f %s per %s",
-                    foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued", foreign.getPegPerAnchor(), getCurrency().qualifiedSymbol(), anchorMark()));
+                    foreign.getPegPerAnchor() > was ? "Devalued" : "Revalued", foreign.getPegPerAnchor(), getCurrency().symbol(), anchorMark()));
         }
     }
 
     /** The mark the peg's anchor is written with in a decision's line: "US$" for the US$, the money's own mark ("€") for another (WN4b). */
     private String anchorMark() {
         int k = foreign.getPegAnchor();
-        return k == 0 ? "US$" : ForeignAccounts.MONEY_MARK[k].trim();
+        return ForeignAccounts.markOf(k).trim();
     }
 
     /**
@@ -6409,7 +6400,7 @@ public class Game {
             k = foreign.getPegAnchor();
             if (foreign.getRegime() == ForeignAccounts.Regime.PEG) {
                 decisions.record(DecisionLog.CURRENCY, String.format("Re-pegged the %s to %s at %.4f %s per %s",
-                        getCurrency().qualifiedSymbol(), ForeignAccounts.MONEY_NAME[k], foreign.getPegPerAnchor(), getCurrency().qualifiedSymbol(), anchorMark()));
+                        getCurrency().symbol(), ForeignAccounts.MONEY_NAME[k], foreign.getPegPerAnchor(), getCurrency().symbol(), anchorMark()));
             } else {
                 decisions.record(DecisionLog.CURRENCY, "The peg's anchor to " + ForeignAccounts.MONEY_NAME[k]);
             }
@@ -6423,7 +6414,7 @@ public class Game {
         if (DecisionLog.moved(c, foreign.getBandCentre()) || DecisionLog.moved(s, foreign.getBandSlope())
                 || DecisionLog.moved(w, foreign.getBandWidth())) {
             decisions.record(DecisionLog.CURRENCY, String.format("Band to %.4f %s per US$, %s either side, crawling %s a year",
-                    foreign.getBandCentre(), getCurrency().qualifiedSymbol(), DecisionLog.pct(foreign.getBandWidth()), DecisionLog.pct(foreign.getBandSlope())));
+                    foreign.getBandCentre(), getCurrency().symbol(), DecisionLog.pct(foreign.getBandWidth()), DecisionLog.pct(foreign.getBandSlope())));
         }
     }
 
@@ -13788,7 +13779,7 @@ public class Game {
         debtManager.updateInterest();
         // The US$'s words as they were; another money's named with its mark ("€1.2M"), in place of the city's sign DecisionLog.money() writes (Currency.marked()).
         String face = DecisionLog.money(quote.faceValue());
-        String written = Currency.marked(k == 0 ? Currency.FOREIGN_SYMBOL : ForeignAccounts.MONEY_MARK[k], face);
+        String written = Currency.marked(ForeignAccounts.markOf(k), face);
         decisions.record(DecisionLog.BORROWING, "Borrowed " + written + " abroad: "
                 + ("Note".equals(type) ? duration + "-month note" : duration + "-year term bond")
                 + (holdAsReserves ? ", held as reserves" : ""));
@@ -14240,11 +14231,11 @@ public class Game {
 
         GameLog.note(String.format("THE ROLLOVER, %s: %s falls due next month; last year's surplus"
                         + " nets %s of it; %s to roll.%s", Rollover.words(plan.mode()),
-                hereK("%,.0fk", plan.due()), hereK("%,.0fk", plan.netted()), hereK("%,.0fk", plan.toRoll()),
+                cityK("%,.0fk", plan.due()), cityK("%,.0fk", plan.netted()), cityK("%,.0fk", plan.toRoll()),
                 plan.centralBankDue() > 0 ? String.format(" The central bank holds %s of it: the surplus"
                         + " pays %s of that, it rolls %s at issue, and %s runs off past its dial.",
-                        hereK("%,.0fk", plan.centralBankDue()), hereK("%,.0fk", plan.centralBankNetted()), hereK("%,.0fk", plan.centralBankPar()),
-                        hereK("%,.0fk", plan.centralBankRunsOff())) : ""));
+                        cityK("%,.0fk", plan.centralBankDue()), cityK("%,.0fk", plan.centralBankNetted()), cityK("%,.0fk", plan.centralBankPar()),
+                        cityK("%,.0fk", plan.centralBankRunsOff())) : ""));
         double raised = 0, faced = 0;
         int issued = 0, atHome = 0;
         // Each issue sold at auction, for the notes below (D29) and the skip's report.
@@ -14268,12 +14259,12 @@ public class Game {
                 atHome += issue.atHomeForDollars();
             }
             GameLog.note(String.format("  rolled %s into %s, %s: %s of face raised %s. %s",
-                    hereK("%,.0fk", issue.cash()), issue.paper(), issue.why(plan.mode()), hereK("%,.0fk", face), hereK("%,.0fk", brought),
+                    cityK("%,.0fk", issue.cash()), issue.paper(), issue.why(plan.mode()), cityK("%,.0fk", face), cityK("%,.0fk", brought),
                     booked.replace('\n', ' ')));
         }
         if (plan.issues().isEmpty() && plan.toRoll() > 0) {
             GameLog.note(String.format("  nothing issued: %s is under the smallest deal worth arranging"
-                    + " (%s), and is paid out of cash.", hereK("%,.0fk", plan.toRoll()), hereK("%,.0fk", minimumIssueSize())));
+                    + " (%s), and is paid out of cash.", cityK("%,.0fk", plan.toRoll()), cityK("%,.0fk", minimumIssueSize())));
         }
         noteRolloverSales(sales, plan);
         rollover.record(month, plan.due(), plan.netted(), faced, raised, issued, atHome);
@@ -14357,16 +14348,16 @@ public class Game {
                 cashLeft -= fromCash;
                 fromAdvances = shortfall - fromCash;
                 String where = fromAdvances > 0
-                        ? String.format("%s of %s was paid by the central bank's advances", hereK("%,.0fk", fromAdvances), maturity)
-                        : String.format("%s of %s was paid from the treasury's cash", hereK("%,.0fk", shortfall), maturity);
+                        ? String.format("%s of %s was paid by the central bank's advances", cityK("%,.0fk", fromAdvances), maturity)
+                        : String.format("%s of %s was paid from the treasury's cash", cityK("%,.0fk", shortfall), maturity);
                 String note = String.format("The rollover's %s sale covered %s of the %s it needed, at its cap"
-                        + " of %.2f%%; %s.", name, hereK("%,.0fk", s.brought()), hereK("%,.0fk", s.issue().cash()), r.ceiling() * 100, where);
+                        + " of %.2f%%; %s.", name, cityK("%,.0fk", s.brought()), cityK("%,.0fk", s.issue().cash()), r.ceiling() * 100, where);
                 rolloverShortNotes.add(note);
                 GameLog.note("  " + note);
             } else if (r.tail() > Auction.MAX_TAIL + 1e-9) {
                 String note = String.format("The rollover's %s sale cleared at %.2f%%, a tail of %.0f basis points over fair"
                         + " (%s of face), with its cap set to %s: past the %.0f basis points the default cap takes.",
-                        name, r.stop() * 100, r.tail() * 10_000, hereK("%,.0fk", r.sold()), CapSetting.words(rollover.getCap()),
+                        name, r.stop() * 100, r.tail() * 10_000, cityK("%,.0fk", r.sold()), CapSetting.words(rollover.getCap()),
                         Auction.MAX_TAIL * 10_000);
                 rolloverTailNotes.add(note);
                 GameLog.note("  " + note);
@@ -15263,7 +15254,7 @@ public class Game {
             expectations.pegBroke();
             GameLog.note(String.format(onGoldBeforeReprice ? "The %2$s came off gold, by %1$s: the %2$s went from %3$.4f to %4$.4f per US$ (%5$+.1f%%)."
                             : "The peg broke, by %1$s: the %2$s went from %3$.4f to %4$.4f per US$ (%5$+.1f%%).",
-                    foreign.getLastBreakCause().words, getCurrency().qualifiedSymbol(), rateBeforeReprice, foreign.getRate(),
+                    foreign.getLastBreakCause().words, getCurrency().symbol(), rateBeforeReprice, foreign.getRate(),
                     100 * (foreign.getRate() / rateBeforeReprice - 1)));
             if (onGoldBeforeReprice) debtManager.dropGoldAim();
         }
@@ -20552,7 +20543,7 @@ public class Game {
         restrikeBankDiscount(bankUnearnedBefore, bankFaceBefore, 0);
         if (took < par * (1 - 1e-12)) {
             GameLog.note(String.format("The central bank's %s falling due runs off: nothing was issued"
-                    + " to add it on to.", hereK("%,.0fk", par - took)));
+                    + " to add it on to.", cityK("%,.0fk", par - took)));
         }
         if (paid > 0) {
             cash += paid;
@@ -20567,10 +20558,10 @@ public class Game {
         if (!(paid > 0) && !(paidAtAuction > 0)) return;
         debtManager.updateInterest();
         if (paid > 0) GameLog.note(String.format("The central bank rolled %s of its own falling due into new paper"
-                + " at issue, paying the treasury %s.", hereK("%,.0fk", took), hereK("%,.0fk", paid)));
+                + " at issue, paying the treasury %s.", cityK("%,.0fk", took), cityK("%,.0fk", paid)));
         if (paidAtAuction > 0) GameLog.note(String.format("The central bank took %s of the city's new term paper"
                 + " at auction, its auction share, paying the treasury %s in money made for it.",
-                hereK("%,.0fk", tookAtAuction), hereK("%,.0fk", paidAtAuction)));
+                cityK("%,.0fk", tookAtAuction), cityK("%,.0fk", paidAtAuction)));
     }
 
     /**

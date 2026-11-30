@@ -178,15 +178,13 @@ public final class SectorStatements {
     }
 
     /**
-     * D2: a statement is in $ thousands - the model's own unit - until its
-     * largest figure passes seven digits, and then in $ millions, so the
-     * landlords' $1.2B a month does not run to ten. In the model's thousands.
+     * The one unit a statement is printed in (D2, and UX8): what its largest
+     * figure of either month needs, from dollars to trillions, so the
+     * landlords' $1.2B a month does not run to ten digits and a village's
+     * clinic does not read 0.0.
      */
-    public static final double THOUSANDS_UNTIL = 10_000_000;
-
-    /** Whether a statement is printed in millions (D2). */
-    public static boolean inMillions(Table t) {
-        return t.largest() >= THOUSANDS_UNTIL;
+    public static Formats.Unit unit(Table t) {
+        return Formats.Unit.ofColumn(t.largest() * 1000);
     }
 
     /**

@@ -1135,9 +1135,9 @@ public class LandClassCheck {
        7. THE SCREENS' WORDS ARE THE MODEL'S (slice C, spec 5.3)
        ===================================================================== */
 
-    /** The city's money's mark, then a ground price a square metre as the screens write it (LandScreen.local()): "D$41.20". */
+    /** The city's money's mark, then a ground price a square metre as the screens write it (LandScreen.local()): "$41.20". */
     static String localWords(Game g, double thousandsPerSqFt) {
-        return ham.citybuildersim.ui.Money.marked(g.getCurrency().qualifiedSymbol(), ham.citybuildersim.ui.Money.groundPrice(thousandsPerSqFt));
+        return ham.citybuildersim.ui.Money.groundPrice(thousandsPerSqFt);
     }
 
     /** ...in the world's (LandScreen.dollars()): "US$3.10". */
@@ -1171,17 +1171,16 @@ public class LandClassCheck {
         StringBuilder bad = new StringBuilder();
         for (double x : prices) {
             if (!LandClassView.groundPrice(x).equals(ham.citybuildersim.ui.Money.groundPrice(x))) { ground = false; bad.append(" groundPrice(").append(x).append(")"); }
-            if (!LandClassView.unitPrice(x).equals(ham.citybuildersim.ui.Money.unitPrice(x))) { ground = false; bad.append(" unitPrice(").append(x).append(")"); }
             if (!LandClassView.money(x).equals(ham.citybuildersim.ui.Money.money(x))) { sums = false; bad.append(" money(").append(x).append(")"); }
             if (!LandClassView.usd0(x).equals(ham.citybuildersim.ui.Money.usd(x))) { marked = false; bad.append(" usd(").append(x).append(")"); }
         }
         for (double x : new double[] { 9.99, 10, 123.4, 999.6, 12345, 999_600, 1e6, 2.5e9, 3e12, 4.2e15, -17 }) {
             if (!LandClassView.money(x).equals(ham.citybuildersim.ui.Money.money(x))) { sums = false; bad.append(" money(").append(x).append(")"); }
         }
-        report("the view's ground prices a square metre are ui.Money's, to the digit: under a dollar to four places, to a thousand to the cent, past it whole", ground, bad.toString());
-        report("...its sums are ui.Money.money()'s (k from ten thousand, M, B, T, Q), and its US$ marks ui.Money.usd()'s", sums && marked, bad.toString());
+        report("the view's ground prices a square metre are ui.Money's, to the digit: three figures under a dollar, the cents under a hundred, whole past it", ground, bad.toString());
+        report("...its sums are ui.Money.money()'s (k from ten thousand, M, B, T), and its US$ marks ui.Money.usd()'s", sums && marked, bad.toString());
         check("...and the mark replaces the dollar sign as ui.Money.marked() does it", LandClassView.marked("D$", "$41.20").equals(ham.citybuildersim.ui.Money.marked("D$", "$41.20"))
-                && LandClassView.marked("D$", "-$5").equals(ham.citybuildersim.ui.Money.marked("D$", "-$5")));
+                && LandClassView.marked("D$", "−$5").equals(ham.citybuildersim.ui.Money.marked("D$", "−$5")));
     }
 
     /** The land office's lines: every price the getter's, a line for each class owned or on the shelf, none for a flat city. */
@@ -1307,7 +1306,7 @@ public class LandClassCheck {
     static void noteWords() {
         Game g = hillyCity("landclass-7c");
         SectorBooks books = g.getSectorBooks();
-        String mark = g.getCurrency().qualifiedSymbol();
+        String mark = g.getCurrency().symbol();
         SectorBooks.SectorMonth houses = books.get(g.getSectors().byKey(Sectors.REAL_ESTATE)), mines = books.get(g.getSectors().byKey(Sectors.MINING));
         report("fixture: houses on flat and foothill ground and mines on steep, the books closed with the going price four preparations over the base",
                 houses.hasLandByRelief() && mines.hasLandByRelief() && houses.landSqFtOf(1) > 0 && mines.landSqFtOf(2) > 0,
