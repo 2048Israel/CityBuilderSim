@@ -19,7 +19,8 @@ Ensemble baseline: docs/ensemble/0.9.228.md (MKR1; UX2's 0.9.229 is ui/ only). M
   regions with identical eligible masks merge. Nothing about a region is saved.
 - **Owner positions are household stocks** ★. Each `Household` cell carries, per household, a sparse map of
   positions keyed (recipe, dwelling, insured): homes, basis, balance, rateWeight (rate x balance),
-  monthsWeight (months left x balance), behind (homes in arrears), owedLoan, owedFee, owedTax, owedCost.
+  payment (the sum of the loans' own monthly payments; REV-HO1 1, it was months left x balance), behind (homes in
+  arrears), owedLoan, owedFee, owedTax, owedCost. The key carries a fourth part since REV-HO1 1, the vintage.
   All additive, so HouseholdBalance.followThePeople moves them like every other stock (one Stock per field
   per key present). Death alone sends them to an ESTATE seller cohort (not passOn); leavers, bankrupt
   leavers and the pool's unclaimed remainder send them to OUTBOUND; folding never clears them. WHY: the
@@ -196,7 +197,7 @@ has more than one home per structure ★; else freehold.
   .01, COHORT_FLOOR .8 ★. No RE bid on its own listings. RE buys cohort listings priced below V_L with spare
   cash (its cash above three months of its operating outgoings ★), titles to REAL_ESTATE, vacant.
 - Seller cohorts (saved): kind ESTATE / OUTBOUND / DEFAULT, source cell (null outbound), key, insured, homes,
-  basis, balance, rateWeight, monthsWeight, owedLoan, owedFee, owedTax, owedCost, age. Titles: ESTATE ->
+  basis, balance, rateWeight, payment, owedLoan, owedFee, owedTax, owedCost, age. Titles: ESTATE ->
   Owner.ESTATE; OUTBOUND and DEFAULT -> Owner.OUTBOUND (vacated). Each month: interest balance x rbar / 12 into
   owedLoan, unit charges x homes into owedTax/owedFee/owedCost, age + 1. A sale's proceeds pay in priority:
   tax (treasury), loan (bank: principal = balance share, interest = owedLoan share), fees (common account),
@@ -217,19 +218,19 @@ has more than one home per structure ★; else freehold.
 - Closing (once per match): inventory transfer to HOUSEHOLD, occupied; the buyers' leases released (the
   renters' clearing rebuilds leases next); cash = down + CLOSING_TAX x price from savings (addHomes); loan =
   base + premium: bank.lendHomeMortgage(loan), the premium to the treasury, base + down to the seller; the
-  position: homes q, basis q x price, balance loan, rateWeight rate x loan, monthsWeight 360 x loan. RE as
+  position: homes q, basis q x price, balance loan, rateWeight rate x loan, payment the loan's annuity, its vintage the month's. RE as
   seller: receives the price, prepays the sold homes' share of its housing mortgages first
   (prepayMortgagesFromCash), homesSold(...), gain = price - the sold share's book value (a recorded figure, not
   revenue: retirement proceeds set the precedent). Trades: lastTrade, tradeQuantity, tradeValue, stale = 0;
   no trade: stale + 1, last price kept.
-- Owner bills (the household settlement, opening positions): per position, rbar = rateWeight / balance, nbar =
-  monthsWeight / balance, payment = HomeLoan.payment(balance, rbar, nbar), interest = balance rbar / 12,
+- Owner bills (the household settlement, opening positions): per position, rbar = rateWeight / balance, payment the
+  position's own (REV-HO1 1; HomeLoan.months(balance, rbar, payment) at a renewal only), interest = balance rbar / 12,
   principal = payment - interest; + homes x (tax_k + fee_k + ownerCost_k); + CURE x each owed amount. Paid:
   the bank takeHomeMortgage(principal, interest), the treasury the tax, the accounts the fees, RE the costs.
   Unpaid = min(owner bills, the cell's unfunded x owners share): pro rata into owedLoan/owedFee/owedTax/
   owedCost, not booked to the recipients, out of the Unfunded line; behind += homes x unpaid / bill (<= homes),
   and falls in proportion as the owed is cured. After payment: balance -= principal; a 1/TERM of the balance
-  renews at the day's rate; months - 1. DEFAULT_RATE 1/9 of behind a month -> takeDefaults. CURE .08 ★.
+  renews at the day's rate. DEFAULT_RATE 1/9 of behind a month -> takeDefaults. CURE .08 ★.
 - HomeMarket (4b1, ded150301), held by RealEstate beside housingMarket and parking; Game.receiveHomeMarketCash
   (the treasury's receipt, journalled), Parking.setCommonShare (up or down) and drawCommon;
   RealEstate.setHeldElsewhereCapacity (from repriceHousingCosts) scales the rent floor's maintenance and payroll
@@ -397,6 +398,82 @@ title, a loan, an owner's bill or a home's quote. Its market posts savings, till
   owns: restated to the stock less EconomyManager.homesHeldElsewhereValue() (HO1's one figure for what left the sheet).
 - InvestCheck's fixture red ("the builders' wages have moved since founding...") and CarCheck's ("one household's money buys a car...") are main's (gate.txt).
 
+## REV-HO1's eight (2026-11-30; read at f8441ad1e, all eight reproduced and mended)
+
+Each mutation is the mend undone (or its part) in the source, the section run, the source put back.
+
+1. **What each loan pays** (480fa7089; HomeMarketCheck 39, 22 checks; 31's extra line; SaveFileCheck). A position's payment was struck again every
+   month from its average rate and average term, and a payment is not linear in either, so a loan that joined changed what the others owed. A position
+   now carries `payment`, the sum of its loans' own level payments (it took monthsWeight's place, HomePosition field 4), and HomeKey a fourth part,
+   the vintage: the five-year term a loan closed in (HomeLoan.vintage(); eight kept, PAID once repaid, an older remainder folds into the oldest). The
+   bill is payment, interest = balance x rbar / 12, principal the rest, at most the balance. ★ A month's renewal (1/60 of a position's loan meets the
+   day's rate) strikes the renewed sixtieth's payment only, over the months its own loan has left (HomeLoan.months(balance, rbar, payment)); the other
+   59 sixtieths are not touched. What stays an approximation, measured: two loans of ONE vintage at 3% and 9%, three years apart, are billed exactly
+   the two payments for 60 months and the pooled balance is 0.594% off after the term (the interest on an average rate, which is linear in the
+   balance only while the shares hold); a loan through 2 to 8% rates is repaid in 347 of its 360 months (convexity of the renewals). Reds: a joining
+   loan strikes the pool's payment from averages (as reviewed) 5 of 22 (1,664.147 against 2,466.540); every loan one vintage 3; vintages never
+   folded 1; a renewal strikes the whole payment 2 (2,200.12 against 1,620.29); a repaid loan keeps its vintage 3; the save forgets the vintage 1;
+   closings all key one vintage 1 of 7 (64,863 positions).
+2. **The bank's room is one pool** (09ef2370e; section oneRoom). Insured and uninsured buyers were each rationed against the whole opening room,
+   and closeBatch's cached room was never consumed. Bank.homeRoom() reads the limits once for a month's closings: funding is one pool both kinds draw
+   on, the leverage requirement counts both alike, capital and the growth cap weigh the uninsured alone; the kinds are rationed together and what
+   closes is consumed. Reds: no joint ration 3 (lent 136.329 against room 147.903); closeBatch reads the opening room at each ask 2 (246.505 lent of
+   147.903); the bank does not count what it lent 3; the kinds apart (as reviewed) 7.
+3. **A month is charged once** (955524c86; section aMonthOnce). payOwnerBills bills a home's month on its opening position and leaves what was not
+   paid in its arrears; the default then became a cohort that accrued the same month again. Leavers and estates are taken in before the cohorts'
+   accrual (their household left before its settlement) and defaults after it (intakeDefaults). Reds: defaults taken in before the accrual 1; leavers
+   after it 2.
+4. **The owners pay for the facility they own** (93f96d34c; section theFacilitysOwners, 20 checks). The common budget is now the homes' and the
+   facility's carry; the pool's callDue is carried into the fee with the account's (carried()), and the settlement pays both, so a deficit with no
+   bay let is billed and underwritten (the fee of the ratios and the cash test is the same one). Reds: the fee leaves the facility out 8 of 20
+   (0.015514455 against 0.016267595); the pool's call is not billed 2; the settlement does not pay the pool's call 7.
+5. **A title's capital is the whole project's** (93f96d34c; section aTitlesCapital, 20 checks). titleShare() = the home's own capital share and,
+   held in common, its weight of the facility; the shares of a project add to 1; a sale releases that share of the loans and of the book, the quote
+   opens on it, and after the last condominium's sale the facility stands on no balance sheet of Real Estate's. Rental capital still leaves separately
+   let parking out (RES4's rent quote). Reds: the title leaves the facility out 9 of 20 (0.960968562 against 1); debt released by homes' capital
+   alone 3; the quote opens without the facility 1.
+6. **What a manager does is its sale** (93f96d34c; section theManagersService, 16 checks). Exempt: the owners' fee to their corporation (Excise
+   Tax Act, Schedule V, Part I, s. 13, residential units: https://www.bakertilly.ca/insights/application-of-gst-hst-to-condominium-fees). An
+   agent's disbursement is not its sale: CRA P-182R "Agency", "the reimbursement to the agent is not consideration for a supply and is not subject
+   to GST/HST" (https://www.canada.ca/en/revenue-agency/services/forms-publications/publications/p-182r/agency.html), and its Example 1 is this
+   case: a property manager is the owner's agent for insurance and utilities, its own overhead and expenses "are not incurred as agent of the
+   landlord but on its own behalf", and its commission is a taxable supply. So: the builders', the utilities' and the treasury's bills Real Estate
+   pays on for the owners pass to the dollar, each taxed where its supplier sold it; its own people's work (the staff in a home's upkeep, common or
+   private) is a taxable sale, billed with the tax passed on (EconomyManager.managementBill()) and kept in the save (the pool's service,
+   upkeepAsAgent). A tradesman's work for a freehold owner is the same staff's. Reds: all as agent (as reviewed) 7 of 16; all its own sale 6; the
+   service billed without its tax 7; a call forgets whose work 2; private cost all its own sale 1; tax on everything 1.
+7. **Every priced leg at its exact cost** (20a62d442; BondPremiumCheck 3). My restatement was wrong twice: in its range and in its cause. Traced at
+   every purchase of the window: the households' 209 legs all sold at the month's own ratio (the ratio is struck before the settlement sells). The
+   early lot was a BUSINESS's: one took 0.00473049 of the line at month 64's settle and sold it before month 65's ratio was struck
+   (OutwardInvestment.sellPaper), at 1.011683781, month 64's. Both desks are now watched and a leg is kept as {the line's face, its seller's ratio
+   standing at the sale}; the whole carries at what was held plus the sum of the legs' costs (1e-9, main's tolerance; 7.1e-15 seen), the legs are
+   the whole of the lot, each was paid its face at its ratio (1e-12), and the fixture makes the early sale happen (the spread's sale between two
+   ratios, 11.4k) and asserts it: two months have legs at two ratios and the month's ratio alone is 0.00326 astray. `gains, 0, 0` is main's again
+   (exactly 0). Reds: the spread's leg booked midway to the day's ratio 1 (the reviewed range passed it); a business's leg 2e-5 a face off 1; no
+   early sale 1 (the fixture); main's one-ratio line 1.
+8. **A fire spares no house for its title** (dd4e0e127, and 3e219fb3b; section homesBurn, 53 checks; HousingDoorCheck's fire is main's three in four
+   of every class again). Game.homesDestroyed() -> HomeMarket.destroyed(): every holder's titles of the form fall in the share that burns; the city
+   buys the plots at what it pays for ground handed back (retire()'s price), as far as its cash goes, each owner its title's share; the money pays a
+   sale's order of claims; what is still owed the owner pays out of its savings; what neither reaches is the bank's loss, the insured loan's too; an
+   owner not paid in full is shut out of credit as a defaulter; an estate's or a leaver's net goes where its sale's does; Real Estate's part settles
+   its loans as a retirement does. ★ What I took and why: the city has no fire insurer and an owner's costs carry no premium, so no one could pay a
+   claim and the owner bears the structure (a lender here requires insurance: "lenders are required to ensure standard all-risk insurance is in
+   place", CMHC, after Fort McMurray; the game has no such line yet, and HO1 invents neither the premium nor the insurer). The mortgage does not burn
+   with its security: CMHC's FAQ, a sale that does not satisfy the debt leaves the borrower "responsible for the payment of the shortfall"
+   (https://www.cmhc-schl.gc.ca/consumers/home-buying/mortgage-loan-insurance-for-consumers/faqs-mortgage-loan-insurance). Default insurance does not
+   pay for the damage: CMHC's "does not provide coverage for force majeure events such as the wildfires"
+   (https://beta.theglobeandmail.com/report-on-business/cmhc-doesnt-expect-to-backstop-major-losses-from-fort-mcmurray-blaze/article30048212/); a
+   mortgagee's own claim on a policy is for its shortfall (Gowling WLG on Equitable Trust v. Portage La Prairie). Conserved: the audit and the
+   people's books to the cent through a live village's fire and three months after. The harnesses' "ten houses go" (LongPlaytest, HousingDoorCheck,
+   BondPremiumCheck, OrderDoorCheck, CreditCrunchCheck, MapCheck, PriceLevelCheck) take the same path, main's condition and main's number, where my
+   first version took the landlords' own alone. Reds: titles stay: the month throws (retire refused); the lots' money all Real Estate's 10 of 53; the
+   loan burns with the house 2 (0 against 189.94 written off); the default insurer pays 3; savings out of reach 6; the positions keep the homes 9;
+   the owner's credit kept 2; the fire takes what a demolition is ordered for 1; the fire spares owned homes (as reviewed) 21.
+
+Also **PriceLevelCheck**'s kinds: a history series' kind (nominal or real) was read off its own values, halved or not, so a fund a city never opened,
+all zeros, was "real" at one level and nominal at the other (--twin-played: the cities part at month 15 by rounding, as on main, and one of the eight
+then never opens the fund). Read now on copies whose every entry is one, by HistorySave.redenominate() itself: stricter, and no value's.
+
 ## Where I am (2026-11-30, 06:00)
 
 Done and pushed: measurements, notes, HomeMarketCheck 1-33 (983 checks), the bank's book, the sales tax, the tiny-negative load fix, BondPremiumCheck's two
@@ -413,7 +490,4 @@ nothing). HousingDoorCheck: its one red is the known FS11 line. Main's own reds,
   a family's home: it would need the owner's compensation, its loan paid first and a new home, HO2/HO4's ground (reported, not built). HomeMarketCheck 33.
   Harness fixtures that pulled down Houses by hand now take the landlords' own (LongPlaytest, MapCheck, OrderDoorCheck, HousingDoorCheck's fire); the fire
   still causes its condition (six months of payers with no door, at most 2,167.858 boarding).
-- **BondPremiumCheck** on HO1's town: (45) a lot the desk bought was held 1.96e-07 under "lot x the month's ratio": in month 65 a household sold
-  paper to pay its bills before the month's price was struck, so the desk paid last month's ratio on part of the lot (the purchase is at its cost; the
-  harness assumed one ratio a month). Restated: between last month's and this month's. (158) `gains, 0, 0` (tolerance nothing): 1.8e-15 of a face times a
-  ratio on this town, 0 on main's; now a relative 1e-12 (the loss the line guards is 0.09).
+- **BondPremiumCheck** on HO1's town: restated twice; see REV-HO1 7 below (the first restatement was wrong about its cause).
