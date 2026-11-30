@@ -220,6 +220,25 @@ Main 0.9.237 (FC3, 0f89da9c0) merged: the generated docs alone conflicted, `--fa
 BuildAdviceCheck, ForeignCrewsCheck, AlertsCheck and FormatsCheck green on it. UX8's mend (e892e4c0c: KeptCheck whole on its
 tree, main's policyRow alone red) and main's records (5514bd914) merged after it; `--fast` clean.
 
+### The dry run (221cec061 on main 5514bd914, pick ALL, the box)
+
+`/home/jerus/cbs/runs/cbs-gate-UX4-q4EdEsS4`, the suite 2,035 s: every red named but one, KeptCheck's `fixture: Term 20
+callable sold through the model, its proceeds fund the treasury and its buyers owe the settle` (`sellPiece()`, the Finances
+section's second city). Run again on the box with the two sides printed (the print reverted, nothing committed):
+
+| | before | after | change less `paid` |
+|---|---|---|---|
+| the treasury (thousands) | 2.5953459787501007E11 | 8.586202286916831E11 | 1.220703125E-4 |
+| the piece's settle due | 0.0 | 5.99085630816673E11 | 0.0 |
+
+`paid` 5.99085630816673E11, the face 6.0E11 all unsettled, one sale more (32 to 33), sold by auction. The miss is one ulp of
+the new balance (2^-13); the bound is `Math.max(1e-9, 2 ulp)` of the balance BEFORE the sale, 6.103515625E-5, and the sale takes
+the treasury across two binades. `MoneyAudit.tolerance(8.586E11)` is 0.859, 7,000 times the miss. So it is the check's rounding
+and no money: main's row of 2026-11-26 is the same signature on Term 10, and FC3 moved the city that finds it (green on UX8's
+run on 0.9.236). Named in the ship file to HT1-H on the orchestrator's word (19:14), the code unchanged since the run; the
+check is mended by scaling its bound to the larger balance. The kept
+run judged again with it: exit 3, known reds only (21 harnesses).
+
 ## 8. For the manual
 
 - A sidebar at the right of the map holds the city's eleven needs; a circle's ring is how far the need is met, a full
