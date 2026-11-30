@@ -10,6 +10,7 @@ import ham.citybuildersim.sectors.RealEstate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -69,6 +70,10 @@ public final class HomeMarket {
     public static final double ARREARS_MONTHS = 3;
     /** The most offers a group of buyers weighs in a month: a household looks at about a dozen homes (estimated). */
     public static final int MAX_CONSIDERED = 12;
+    /** The most lots of one class at different prices (a class's estates and leavers, waiting longer and cheaper) that list holds (estimated). */
+    public static final int MAX_LOTS = 4;
+    /** The most classes Real Estate does not list that a list holds besides the homes for sale, so demand for them is read (estimated). */
+    public static final int MAX_SHADOWS = 3;
     /** The share of a young working cell's households (18 to 34) that want to own their home, the brief's figure (estimated). */
     public static final double WANT_YOUNG = .36;
     /** The share of an established working cell's households (35 to 69) that want to own their home (estimated). */
@@ -329,6 +334,10 @@ public final class HomeMarket {
     /** Homes closed this month by a seller (0 Real Estate, 1 estate, 2 outbound, 3 default), and their value. */
     public double closedHomes(int seller) { return flow("homes " + SELLERS[seller]); }
     public double closedValue(int seller) { return flow("value " + SELLERS[seller]); }
+    /** What households paid Real Estate for the homes it sold them this month: its till's cash in, the books' "Homes sold". */
+    public double homesSoldCash() { return flow(PROCEEDS_REAL_ESTATE); }
+    /** What Real Estate paid the sellers who must (estates, leavers, defaulters) for the homes it bought from them this month: its till's cash out, the books' "Homes bought". */
+    public double homesBoughtCash() { return flow(BOUGHT_VALUE); }
     /** What crossed to the treasury this month: the closing tax, the premiums and a forced sale's tax. */
     public double paidToTreasury() { return flow(CLOSING_TAX_PAID) + flow(PREMIUMS) + flow(CLAIM_TAX); }
     /** What the treasury paid the bank for insured losses. */
@@ -636,6 +645,24 @@ public final class HomeMarket {
         return i == null ? 0 : capRate(rateMove(game), i);
     }
 
+    /**
+     * How far the month's funded demand and its asks are apart, -1 to 1: their gap over the larger of them, but never over less than a month's
+     * turnover of the class (SELL_PACE of its homes), so a few estates waiting in a class of a thousand homes do not sink its price.
+     */
+    static double pressure(double wanted, double offered, double homes) {
+        return Math.max(-1, Math.min(1, (wanted - offered) / Math.max(Math.max(wanted, offered), Math.max(SELL_PACE * homes, 1e-9))));
+    }
+
+    /**
+     * What the quote leans toward: the pressure's EPS over itself, and the lender's value where the quote is under it and no pressure says
+     * otherwise. A landlord who can buy a home for less than the rent makes it worth holds it and does not ask less, so a class nobody
+     * trades does not drift to nothing: it waits at the lender's value for the first household that would pay more.
+     */
+    static double leans(double quote, double vL, double x) {
+        double base = quote < vL ? quote + (vL - quote) * (1 - Math.abs(x)) : quote;
+        return base * (1 + EPS * x);
+    }
+
     /** The share of its stock of a class Real Estate lists in a month: nothing at or under V_L, the whole SELL_PACE at SELL_GAP over it. */
     static double pace(double quote, double vL) {
         if (!(quote > vL)) return 0;
@@ -915,7 +942,8 @@ public final class HomeMarket {
         }
         add(LOSS_OTHER, p.lossOther);
         add(GAIN_COHORTS, p.gain);
-        for (Map.Entry<String, Double> e : p.heirs.entrySet()) { balance.receiveEstateCash(e.getKey(), e.getValue()); add(NET_HEIRS, e.getValue()); }
+        balance.receiveEstateCash(p.heirs);
+        for (Map.Entry<String, Double> e : p.heirs.entrySet()) add(NET_HEIRS, e.getValue());
         for (Map.Entry<String, Double> e : p.defaulted.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_DEFAULTED, e.getValue()); }
         add(NET_OUTBOUND, p.outbound);
         cohorts.values().removeIf(x -> p.settled.contains(x) && !(x.homes > DUST));
@@ -1073,20 +1101,30 @@ public final class HomeMarket {
             eligible.add(oi);
         }
         // best score first; the same score (one class at two prices, or listed and tenanted): the cheaper, then the tenant's own home
-        eligible.sort((a, b) -> {
+        java.util.Comparator<Integer> better = (a, b) -> {
             int c = Double.compare(score[b], score[a]);
             if (c == 0) c = Double.compare(offs[a].price, offs[b].price);
             if (c == 0) c = Boolean.compare(offs[b].occupied, offs[a].occupied);
             return c != 0 ? c : Integer.compare(a, b);
-        });
-        if (eligible.size() > MAX_CONSIDERED) {
+        };
+        eligible.sort(better);
+        // a class's lots are one home at several prices: the cheapest few of them, so the rest of the list is other classes
+        Map<Key, Integer> lots = new HashMap<>();
+        eligible.removeIf(oi -> !offs[oi].occupied && lots.merge(offs[oi].key, 1, Integer::sum) > MAX_LOTS);
+        // a class nobody lists (a shadow) is a home with nothing to sell: the best few, and none of them takes the place of a home that is for sale
+        List<Integer> shadows = new ArrayList<>(), real = new ArrayList<>();
+        for (int oi : eligible) (offs[oi].listings.isEmpty() ? shadows : real).add(oi);
+        if (real.size() > MAX_CONSIDERED) {
             // the top MAX_CONSIDERED, the cheapest of all always among them: a household that refuses refuses because of its means, not because of the cap
             int cheapest = 0;
-            for (int j = 1; j < eligible.size(); j++) if (offs[eligible.get(j)].price < offs[eligible.get(cheapest)].price) cheapest = j;
-            List<Integer> kept = new ArrayList<>(eligible.subList(0, MAX_CONSIDERED));
-            if (cheapest >= MAX_CONSIDERED) kept.set(MAX_CONSIDERED - 1, eligible.get(cheapest));
-            eligible = kept;
+            for (int x = 1; x < real.size(); x++) if (offs[real.get(x)].price < offs[real.get(cheapest)].price) cheapest = x;
+            List<Integer> kept = new ArrayList<>(real.subList(0, MAX_CONSIDERED));
+            if (cheapest >= MAX_CONSIDERED) kept.set(MAX_CONSIDERED - 1, real.get(cheapest));
+            real = kept;
         }
+        eligible = new ArrayList<>(real);
+        eligible.addAll(shadows.size() > MAX_SHADOWS ? shadows.subList(0, MAX_SHADOWS) : shadows);
+        eligible.sort(better);
         List<HomeLoan.Offer> offers = new ArrayList<>();
         for (int oi : eligible) offers.add(priced[oi]);
         Plan plan = new Plan();
@@ -1115,17 +1153,18 @@ public final class HomeMarket {
      * tier its savings reach, and what an offer gives is spread back over its listings by what each has left. Rows are merged by
      * listing, cell and tier, so the rows are the same for any number of households. What a request wanted and every offer it would take
      * ran out of is added to its first choice's class (ClassRow.wanted), so the quote can rise on funded demand that found no home; what
-     * it got is added by closePurchases, as asked.
+     * it got is added by closePurchases, as asked. A class Real Estate holds and does not list is weighed as well, at the least it would
+     * take (the quote, or V_L if that is more) with nothing to sell, so the demand for it is read and it comes to market.
      */
     List<Purchase> search(Game game, List<Listing> listings, List<Search> searches) {
-        return listings.isEmpty() || searches.isEmpty() ? List.of() : search(new MonthContext(game, infos(game)), listings, searches);
+        return searches.isEmpty() ? List.of() : search(new MonthContext(game, infos(game)), listings, searches);
     }
 
     /** ...the same with the month's class facts given (struck once). */
     List<Purchase> search(MonthContext m, List<Listing> listings, List<Search> searches) {
         Game game = m.game;
         int n = listings.size();
-        if (n == 0 || searches.isEmpty()) return List.of();
+        if (searches.isEmpty()) return List.of();
         Map<Key, Info> infos = m.infos;
         Map<Key, Charge> live = struck ? Map.of() : unitCharges(game, infos);
         double rate = m.rate(false);
@@ -1144,6 +1183,14 @@ public final class HomeMarket {
             o.listings.add(li);
             o.supply += l.left;
             o.ownable |= l.cohort == null && l.occupied;
+        }
+        // the classes Real Estate does not ask for now, at what it would take: demand there is read, though nothing is sold
+        Set<Key> asked = new HashSet<>();
+        for (Listing l : listings) if (l.cohort == null && l.left > DUST) asked.add(l.key);
+        for (Info i : infos.values()) {
+            if (asked.contains(i.key) || !(m.held.get(i.key).owned(Owner.REAL_ESTATE) > DUST)) continue;
+            double price = Math.max(row(i).quote, vL(m, i));
+            if (price > 0) offered.add(new Offering(i.key, price, false));
         }
         Offering[] offs = offered.toArray(new Offering[0]);
         double[] supply = new double[offs.length];
@@ -1596,10 +1643,9 @@ public final class HomeMarket {
                 r.tradeQuantity = 0; r.tradeValue = 0; r.stale++;
             }
             Held h = m.held.get(r.key());
-            double offered = r.offered > 0 ? r.offered : SELL_PACE * (h != null ? h.owned(Owner.REAL_ESTATE) : inv.owned(r.key(), Owner.REAL_ESTATE));
-            double top = Math.max(Math.max(r.wanted, offered), 1e-9);
-            double x = Math.max(-1, Math.min(1, (r.wanted - offered) / top));
-            r.quote += (r.quote * (1 + EPS * x) - r.quote) / QUOTE_LAG;
+            Info i = m.infos.get(r.key());
+            double x = pressure(r.wanted, r.offered, h != null ? h.homes : 0);
+            r.quote += (leans(r.quote, i == null ? 0 : vL(m, i), x) - r.quote) / QUOTE_LAG;
             r.monthHomes = 0; r.monthValue = 0;
         }
     }

@@ -3,7 +3,8 @@
 Started 2026-11-29 on batch/HO1 from origin/main 023c5f865 (0.9.225, RES4).
 Brief: docs/queue/HO1-real-estate.md; design: docs/studies/spec-real-estate.md sections 6, 8, 10, 14;
 credit policy: docs/studies/spec-credit-housing.md 2.3 and 7 (superseded where RES1 section 10 says).
-Ensemble baseline: docs/ensemble/0.9.226.md (ASH2 shipped; the orchestrator, 16:14; merged at f358ea976).
+Ensemble baseline: docs/ensemble/0.9.228.md (MKR1; UX2's 0.9.229 is ui/ only). Merged: 0.9.226 at f358ea976, 0.9.227 and
+0.9.228 at the merge of 2026-11-30.
 
 ## Design (decided at the start; ★ = a design call of mine)
 
@@ -180,9 +181,15 @@ has more than one home per structure ★; else freehold.
   rate never takes the cap under the floor). Where even the normal net rent yields under MIN_CAP (a carry of
   about .038 to .061 of the capital a year at BUILD_MARGIN .33) the floor binds and V_L < capital_k. PASS .4,
   MIN_CAP .02 ★.
-- The quote q_k (ordinary price per home, saved): starts at capital_k; each month q += (q (1 + EPS x) - q) /
-  QUOTE_LAG, x = clamp((wanted - offered) / max(wanted, offered, 1e-9), -1, 1); wanted = the funded matches
-  sought, offered = all asks listed (with none, RE's potential pace). EPS .5, QUOTE_LAG 12 ★.
+- The quote q_k (ordinary price per home, saved): starts at capital_k; each month q += (leans(q, V_L, x) - q) /
+  QUOTE_LAG. x = pressure() = clamp((wanted - offered) / max(wanted, offered, SELL_PACE x the class's homes), -1,
+  1): the floor is a normal month's turnover, so a few waiting estates in a class of a thousand do not sink its
+  price. leans() = base (1 + EPS x), base = q at or over V_L, and q + (V_L - q)(1 - |x|) under it (restated in
+  4e). WHY: the first law took RE's potential pace as supply when nothing was offered, so a class with no
+  buyers fell 4% a month to 0 (the probe: quote 0, stale 108 to 288), and nothing at 0 is ever listed or
+  wanted again: in a twin run from one saved state the market sold nothing in 60 months. The shadow offers
+  (search()) are the other half: a class RE holds and does not list is weighed at max(q, V_L) with nothing to
+  sell, so funded demand for it is read (wanted) and the quote rises until RE lists. EPS .5, QUOTE_LAG 12 ★.
 - Listings: RE lists, when q_k > V_L, vacant and occupied each up to SELL_PACE x its class stock x min(1,
   (q_k / V_L - 1) / SELL_GAP), at q_k; an occupied listing sells only to its sitting tenants. Seller cohorts
   list everything at q_k x max(COHORT_FLOOR, 1 - COHORT_CUT x age). SELL_PACE .004, SELL_GAP .1, COHORT_CUT
@@ -285,3 +292,32 @@ has more than one home per structure ★; else freehold.
   owns a home in (tested by stripping the keys).
 - To measure before the review: the monthly overhead with live buyers (HousingDoorCheck and a full SaveFileCheck
   hit the 1740 s timeout on the laptop under load; their baselines are not known yet).
+
+## The first played figures, and what they showed (probe outside the repository, 2026-11-30)
+
+- **Cost (4d, 4e).** A live month at 144 months cost 5,738 ms against 132 with the buyers off: closings were
+  made one tiny purchase at a time against about 350 seller cohorts, each rebuilding the month's class facts.
+  Now listings are LOTS (class x seller kind x stepped asking age: 0, 3, ... 21 months; COHORT_AGE_STEP,
+  COHORT_AGE_CAP ★), the month's facts are struck once (MonthContext) and the closings are posted in
+  aggregate (closeBatch; close() stays the primitive, and HomeMarketCheck 29 proves the two agree to the
+  cent). 4e batched the estates' cash and moved the home stocks a block at a time. Kingston, months 204-240,
+  same load, ms a month: buyers on 244, owners but no buying 188, buyers off 196 (on/off 1.24). What is left
+  over 5% of a month is Household.bondFace, which the city without owners pays as well; HO1's own search is 4.9%.
+- **The quote trap (4e).** See the quote's entry: a class without buyers decayed to 0 and never came back.
+  A twin (one saved city, 60 months on and off) traded nothing at all before and trades after.
+- **Played cities with the market on start faster and end elsewhere.** Same spot, same player, buying on
+  against off, month 240: households Kingston 2,548/2,669, Halifax 1,931/5,934, Detroit 2,120/4,073, Lagos
+  5,086/3,674, Lima 1,942/3,453, Osaka 1,977/4,695; by month 120: Perth 1,858/1,926, Toronto 1,836/1,417, Lagos
+  1,725/1,918. WHY, traced on Detroit: (1) a sale frees Real Estate's own cash, and a builder's mortgage
+  asks it for 15% down, so each dollar it keeps of a sale builds about 6.7 of homes: 8 to 17% more households
+  by months 24 to 60. (2) The boom is inflation (Detroit 6.9% at month 60 against -2.9%), the advised rate
+  rises (7.5% against 1.3%) and LongPlaytest's player moves it only at its looks, 6 to 120 months apart, so a
+  rate set at the boom's top holds for years and the landlords' borrowing stops. (3) Real Estate ends with less
+  debt and, over its target equity share, raises no new shares (Equity.raiseFor: 0 a month against 56 to 573),
+  so the 15% down is what rations it. The same city played passively from one saved state is identical on and
+  off until a home sells, and no leak: every audit line balances. T1/T2 of the ensemble is where it is judged.
+- **Real Estate's statement** had no line for a home sale: its cash flow's "NOT ACCOUNTED FOR" was the
+  proceeds less what it bought (0.5 to 24 a month). SectorMonth.homesSold/homesBought, "Homes sold" and "Homes
+  bought" (4e, HomeMarketCheck 31). The gain on a sale is a HomeMarket flow, not in net income and not taxed, as
+  the game taxes no business's gain on a building (salvage and retirement are not in income either): HO1 adds
+  no exemption and no tax. It lands in the equity statement's "And the rest".
