@@ -34,7 +34,7 @@ public final class FrameBench {
     public static final int ARRIVE_MS = 600;
 
     private final Game g;
-    private UserInterface ui;
+    UserInterface ui;
     private Stage stage;
 
     /** The game's window on this city, as it lands after a load. */
@@ -76,7 +76,7 @@ public final class FrameBench {
 
     /* ----- readings ----- */
 
-    private <T> T read(Callable<T> c) throws Exception {
+    <T> T read(Callable<T> c) throws Exception {
         return FollowBench.fx(c);
     }
 
@@ -90,7 +90,7 @@ public final class FrameBench {
     public double[] window() throws Exception { return read(() -> new double[] {stage.getScene().getWidth(), stage.getScene().getHeight()}); }
 
     /** A node's box in the scene: {x, y, width, height}; null when it is not on the scene or not shown. */
-    private static double[] box(Node n) {
+    static double[] box(Node n) {
         if (n == null || n.getScene() == null || !PagePictures.shown(n)) return null;
         Bounds b = n.localToScene(n.getLayoutBounds());
         return new double[] {b.getMinX(), b.getMinY(), b.getWidth(), b.getHeight()};
@@ -378,7 +378,7 @@ public final class FrameBench {
 
     /* ----- presses ----- */
 
-    private void act(Runnable r) throws Exception {
+    void act(Runnable r) throws Exception {
         FollowBench.fx(() -> { r.run(); return null; });
         Thread.sleep(ARRIVE_MS);
         settle();
@@ -819,7 +819,7 @@ public final class FrameBench {
     public void cinematic(boolean on) throws Exception { act(() -> ui.replayCinematic(on)); }
 
     /** A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. */
-    private static void click(Node n) {
+    static void click(Node n) {
         if (n.getOnMouseClicked() == null) throw new IllegalStateException("nothing to click on " + n);
         Event.fireEvent(n, mouse(n, MouseEvent.MOUSE_PRESSED, true));
         Event.fireEvent(n, mouse(n, MouseEvent.MOUSE_RELEASED, false));
@@ -832,7 +832,7 @@ public final class FrameBench {
                 false, false, false, false, down, false, false, true, false, true, null);
     }
 
-    private static void walk(Node n, java.util.function.Consumer<Node> each) {
+    static void walk(Node n, java.util.function.Consumer<Node> each) {
         each.accept(n);
         if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) walk(k, each);
     }

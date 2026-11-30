@@ -85,8 +85,9 @@ final class NeedsBar {
     void place(boolean shown, boolean folded) {
         Pieces.showIf(box, shown);
         if (!shown) return;
-        rings = CityNeeds.rings(ui.game, CityNeeds.measure(ui.game, SummaryScreen.WORDS), SummaryScreen.WORDS);
-        lit = litNow();
+        List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
+        rings = CityNeeds.rings(ui.game, all, SummaryScreen.WORDS);
+        lit = litNow(all);
         // The construction panel takes the stage's right edge: on the ground the bar stands beside it; under the sheet it is covered, as the zoom is.
         double beside = !folded && ui.constructionPanel != null && ui.constructionPanel.isVisible()
                 ? ui.constructionPanel.getPrefWidth() : 0;
@@ -254,7 +255,7 @@ final class NeedsBar {
     Circle lit() { return lit; }
 
     /** The circle whose page is open: the page its click opens, or the Services pages of its system. */
-    private Circle litNow() {
+    private Circle litNow(List<CityNeeds.Need> all) {
         List<Frame.Crumb> path = ui.frame.path();
         String key = path.isEmpty() ? "" : path.get(path.size() - 1).key();
         String[] at = key.split("\\|");
@@ -262,8 +263,8 @@ final class NeedsBar {
         switch (at[0]) {
             case "build":
                 if (page.equals(BuildAdvice.UTILITIES)) {
-                    BuildAdvice.Measure m = ui.buildScreen.measureOnShow();
-                    return m == null ? null : m.kind() == BuildAdvice.Kind.WATER ? Circle.WATER : Circle.POWER;
+                    BuildAdvice.Measure on = ui.buildScreen.measureOn(BuildAdvice.category(page), BuildAdvice.measuresOf(page), all);
+                    return on.kind() == BuildAdvice.Kind.WATER ? Circle.WATER : Circle.POWER;
                 }
                 for (CityNeeds.Ring r : rings) {
                     if (r.circle() != Circle.JOBS && r.circle() != Circle.FREIGHT && page.equals(category(door(r)))) return r.circle();

@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**274 harness files, 32,080 labelled assertions.** AllChecks runs 274 of them.
+**275 harness files, 32,122 labelled assertions.** AllChecks runs 275 of them.
 
 ## Which harnesses read which class
 
@@ -33,7 +33,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BridgeView](map/BridgeView.md) | BridgeCheck, EarthFoundingCheck, FB13Check, IslandLinkCheck, ReadPathCheck |
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
-| [BuildAdvice](map/BuildAdvice.md) | AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HistoricalLicenceCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WorksFinanceCheck |
+| [BuildAdvice](map/BuildAdvice.md) | AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HistoricalLicenceCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, NeedsBarCheck, NewUnitCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WorksFinanceCheck |
 | [BuildCard](map/BuildCard.md) | BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HistoricalRecipeCheck, HousingCheck, HydroCheck, LandmassCheck, LongPlaytest, NewUnitCheck, OilCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildLog](map/BuildLog.md) | CalendarCheck, SaveSlotCheck |
 | [BuildScreen](map/BuildScreen.md) | MoneyWordsCheck |
@@ -58,7 +58,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CapChips](map/CapChips.md) | **none** |
 | [CapSetting](map/CapSetting.md) | AuctionCheck |
 | [CapitalFlows](map/CapitalFlows.md) | AuctionCheck, BondCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarryTradeCheck, CurrencyCheck, CurrencyRegimeCheck, FloatLinkCheck, HoldersCheck, InterestAbroadCheck, LongPlaytest, ReadPathCheck, ReloadCheck, SaveFileCheck |
-| [CareType](map/CareType.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CausesOfDeathCheck, ChildcareCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, KeptCheck, LongPlaytest, MedicineCheck, ModernRowsCheck, OwnerCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, SaveFileCheck, SicknessCheck, TownGridCheck, WorksFinanceCheck |
+| [CareType](map/CareType.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CausesOfDeathCheck, ChildcareCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, KeptCheck, LongPlaytest, MedicineCheck, ModernRowsCheck, NeedsBarCheck, OwnerCheck, PowerPlanCheck, PowerWiresCheck, ReadPathCheck, SaveFileCheck, SicknessCheck, TownGridCheck, WorksFinanceCheck |
 | [CausesOfDeath](map/CausesOfDeath.md) | CausesOfDeathCheck, LongPlaytest, MedicineCheck, ReadPathCheck, SaveFileCheck, SicknessCheck |
 | [CellSpread](map/CellSpread.md) | CardCheck, DebtStatisticsCheck, HealthCheck, OutsideCheck |
 | [CementConcrete](map/CementConcrete.md) | BuildingDataCheck, CementConcreteCheck, Forms1900Check, IndustryViewCheck, MarketClearCheck, QuarryingCheck |
@@ -74,7 +74,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CityLand](map/CityLand.md) | AutoBuildCheck, BridgeMapCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, EarthFoundingCheck, EarthTerrainCheck, ForeignCrewsCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundSkipCheck, HydroCheck, IslandNetCheck, IslandRailCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, NewGameCheck, OilCheck, PortCheck, PowerPlantsCheck, QuarryingCheck, ReadPathCheck, ReplayCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WorksFinanceCheck, WorldCheck |
 | [CityMap](map/CityMap.md) | BridgeCheck, BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, LandmassCheck, LongPlaytest, MainLineCheck, MapCheck, PlanCheck, RailDrawCheck, ReadPathCheck, ReplayCheck, SaveFileCheck, SlopeCheck, TruckRouteCheck |
 | [CityMeasures](map/CityMeasures.md) | RankingsCheck |
-| [CityNeeds](map/CityNeeds.md) | AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, HungerCheck, LandCheck, LongPlaytest, NewUnitCheck, PlaytestFixCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
+| [CityNeeds](map/CityNeeds.md) | AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, ChildcareCheck, EssentialWorksCheck, HungerCheck, LandCheck, LongPlaytest, NeedsBarCheck, NewUnitCheck, PlaytestFixCheck, PolicyPreviewCheck, ReadPathCheck, RoadCheck, TownGridCheck, WaterCheck, ZoningViewCheck |
 | [CityRuns](map/CityRuns.md) | BridgeMapCheck, CrossingCheck, EarthTerrainCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, MainLineCheck, MapCheck, PlanCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
 | [CityShore](map/CityShore.md) | IslandRailCheck, LandmassCheck, MapCheck, PortCheck, QuayCraneCheck, QuayRailCheck, RailDrawCheck, TruckRouteCheck |
 | [ClockPace](map/ClockPace.md) | ClockCheck, KeptCheck |
@@ -111,7 +111,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [EarthTerrain](map/EarthTerrain.md) | BridgeCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, FB13Check, GatewayCheck, GlobeCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, LandCheck, LandmassCheck, MapCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, SlopeCheck |
 | [EconomyManager](map/EconomyManager.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BuildCardCheck, CapitalFlowCheck, CopperBufferCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DebtExchangeCheck, DiscoveryCheck, EducationCheck, FarmlandReserveCheck, FoodProcessingCheck, ForeignChoiceCheck, FundLedgerCheck, GdpCheck, GovernmentViewCheck, GroundInputCheck, HealthCheck, HoldersCheck, HousingCheck, InvestCheck, KeptCheck, LabourCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MortgageCheck, NewGameCheck, OilCheck, OrderDoorCheck, OutsideCheck, PassThroughCheck, PlaytestFixCheck, PolicyPreviewCheck, PopulationCheck, PrizeCheck, RailDepotCheck, ReadPathCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, SectorStatementCheck, SupplierCreditCheck, TreasuryCheck, UndemandedFeedCheck, WellCheck, ZoningCheck, ZoningViewCheck |
 | [Education](map/Education.md) | AutoBuildCheck, BuildAdviceCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, LongPlaytest, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, Village1900Check |
-| [EducationType](map/EducationType.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, DiscoveryCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, KeptCheck, LongPlaytest, NewUnitCheck, OutsideCheck, PriceLevelCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, Village1900Check |
+| [EducationType](map/EducationType.md) | AshbourneMendsCheck, AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, BuildingDataCheck, DiscoveryCheck, EducationCheck, EssentialWorksCheck, ExpectationsCheck, KeptCheck, LongPlaytest, NeedsBarCheck, NewUnitCheck, OutsideCheck, PriceLevelCheck, ReadPathCheck, ResearchViewCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, Village1900Check |
 | [Equipment](map/Equipment.md) | DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, KeptCheck, LicenceFeesCheck, ModernEngineeringCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, ScaleCheck |
 | [EquipmentFit](map/EquipmentFit.md) | DiscoveryCheck, DriverlessTruckCheck, ElectrolyserCheck, EquipmentCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, LicenceFeesCheck, ModernRowsCheck, NewUnitCheck, PostwarRecipeCheck, PublicLicenceCheck, RecipeCheck, ResearchCheck, ResearchViewCheck |
 | [EquipmentForms](map/EquipmentForms.md) | **none** |
@@ -128,7 +128,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
 | [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck |
 | [FloorView](map/FloorView.md) | PolicyPreviewCheck |
-| [FollowBench](map/FollowBench.md) | FrameCheck, KeptCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
+| [FollowBench](map/FollowBench.md) | FrameCheck, KeptCheck, NeedsBarCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
 | [FollowPlayer](map/FollowPlayer.md) | ReplayCheck |
 | [FollowRules](map/FollowRules.md) | ReplayCheck |
 | [FoodIndustry](map/FoodIndustry.md) | BooksCheck, CreditCheck, FoodIndustryCheck, WaterCheck |
@@ -141,17 +141,17 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FoundingName](map/FoundingName.md) | NewGameCheck |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
 | [Frame](map/Frame.md) | **none** |
-| [FrameBench](map/FrameBench.md) | FrameCheck |
+| [FrameBench](map/FrameBench.md) | FrameCheck, NeedsBarCheck |
 | [Freight](map/Freight.md) | BuildCardCheck, DriverlessTruckCheck, EquipmentCheck, FittingCheck, Forms1900Check, FreightViewCheck, GdpCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, LandlordPortCheck, LongPlaytest, MapCheck, OilCheck, PortCheck, RailCheck, RailDepotCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, TradeBandCheck, TruckRouteCheck, WorldDataCheck |
 | [FreightView](map/FreightView.md) | FreightViewCheck, HistoricalLicenceCheck, TradeBandCheck |
 | [FuelSplit](map/FuelSplit.md) | OilCheck |
 | [FundLedger](map/FundLedger.md) | CapitalGainsCheck, FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, ReadPathCheck, SaveFileCheck, ShortSellingCheck |
 | [FundScreen](map/FundScreen.md) | **none** |
 | [FundView](map/FundView.md) | FundCheck, FundLedgerCheck, KeptCheck, LongPlaytest, PriceLevelCheck, ReadPathCheck, ShortSellingCheck |
-| [Game](map/Game.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
-| [GameFiles](map/GameFiles.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [Game](map/Game.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DebtMoneysCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, DriverlessTruckCheck, ER1Check, EarthFoundingCheck, EducationCheck, ElectrolyserCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FB13Check, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandRailCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerViewCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, VaultMoneysCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
+| [GameFiles](map/GameFiles.md) | AgricultureCheck, ArrivalMixCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, ChartCheck, ChildcareCheck, ClockCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DeathCareFirstCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, DeterminismCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, EducationCheck, EquipmentCheck, EquityCheck, EssentialWorksCheck, ExchangeCheck, ExchangeRateCheck, ExpectationsCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FrameCheck, FreightViewCheck, FundCheck, FundLedgerCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GovernmentPlayerCheck, GovernmentViewCheck, GroceryCheck, GroundInputCheck, GroundSkipCheck, HaulageCheck, HealthCheck, HistoryCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdFlowCheck, HouseholdMemoryCheck, HouseholdStageCheck, HousingCheck, HousingDoorCheck, HousingInventoryCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandCheck, LandClassCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NeedsBarCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OrderSearchCheck, OutsideCheck, OwnerCheck, ParkingCheck, PartnersCheck, PassThroughCheck, PlanCheck, PlaytestFixCheck, PolicyCheck, PolicyOpenCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ReplayCheck, ResearchCheck, ResearchViewCheck, RestaurantsCheck, RestructureCheck, RoadCheck, RobustnessCheck, RunWorksCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, ShortSellingCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, StepsCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, TruckRouteCheck, UiSteadyCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, WorldMoneysCheck, YearBookCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [GameLog](map/GameLog.md) | RobustnessCheck |
-| [GamePrefs](map/GamePrefs.md) | FrameCheck, MapCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
+| [GamePrefs](map/GamePrefs.md) | FrameCheck, MapCheck, NeedsBarCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
 | [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
 | [Gateways](map/Gateways.md) | GatewayCheck |
 | [Geology](map/Geology.md) | CoalMiningCheck, EarthDepositsCheck, EarthTerrainCheck, GoldMiningCheck |
@@ -196,7 +196,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [IndustryPicture](map/IndustryPicture.md) | IndustryViewCheck |
 | [IndustryView](map/IndustryView.md) | IndustryViewCheck, KeptCheck, OilCheck, SubstationCheck |
 | [InflationLinkedBond](map/InflationLinkedBond.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck, GovernmentViewCheck |
-| [InfrastructureManager](map/InfrastructureManager.md) | BuildCardCheck, CarCheck, EssentialWorksCheck, FoodProcessingCheck, FreightViewCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, KeptCheck, LongPlaytest, PortCheck, PowerPlanCheck, RailCheck, ReadPathCheck, RoadCheck, SaveFileCheck, TradeCostCheck, TruckRouteCheck, WorksFinanceCheck |
+| [InfrastructureManager](map/InfrastructureManager.md) | BuildCardCheck, CarCheck, EssentialWorksCheck, FoodProcessingCheck, FreightViewCheck, HaulageCheck, HomeRailCheck, InfrastructureCheck, KeptCheck, LongPlaytest, NeedsBarCheck, PortCheck, PowerPlanCheck, RailCheck, ReadPathCheck, RoadCheck, SaveFileCheck, TradeCostCheck, TruckRouteCheck, WorksFinanceCheck |
 | [InfrastructureScreen](map/InfrastructureScreen.md) | **none** |
 | [InputLog](map/InputLog.md) | ReplayCheck |
 | [InputRecorder](map/InputRecorder.md) | **none** |
@@ -218,7 +218,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [LandDrawing](map/LandDrawing.md) | EarthTerrainCheck, LandCheck, MiningCheck, OilCheck, SaveFileCheck, ScaleCheck |
 | [LandFactors](map/LandFactors.md) | FarmlandReserveCheck, LandNationsCheck, PartnersCheck |
 | [LandGrid](map/LandGrid.md) | EarthTerrainCheck, GridCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MapCheck |
-| [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, OilCheck, OilViewCheck, OrderSearchCheck, PolicyPreviewCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
+| [LandManager](map/LandManager.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, ER1Check, EarthFoundingCheck, EarthTerrainCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, ForestryCheck, FundCheck, GoldMiningCheck, GridCheck, GroundInputCheck, GroundSkipCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HomeRailCheck, HouseholdMemoryCheck, HousingDoorCheck, HydroCheck, IndustryViewCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, NeedsBarCheck, OilCheck, OilViewCheck, OrderSearchCheck, PolicyPreviewCheck, PortCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, QuarryingCheck, RankingsCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, SlopeCheck, SulphideLeachCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningCheck, ZoningViewCheck |
 | [LandMap](map/LandMap.md) | EarthTerrainCheck, FB13Check, GatewayCheck, HydroCheck, LandCheck, LandNationsCheck, LandmassCheck, MainLineCheck, MapCheck, RailDrawCheck, ReadPathCheck, RunWorksCheck, SlopeCheck, ZoningViewCheck |
 | [LandMarket](map/LandMarket.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CoalMiningCheck, CopperMiningCheck, ER1Check, FarmlandReserveCheck, ForestryCheck, FundCheck, GroundSkipCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LongPlaytest, MapCheck, MiningCheck, OilCheck, PowerPlanCheck, QuarryingCheck, ReadPathCheck, ReloadCheck, RoadCheck, SaveFileCheck |
 | [LandParcel](map/LandParcel.md) | AutoBuildCheck, BondPremiumCheck, BuildAdviceCheck, BuildCardCheck, CreditCrunchCheck, ER1Check, EarthFoundingCheck, ForestryCheck, GroundSkipCheck, HousingDoorCheck, IslandNetCheck, KeptCheck, LandCheck, LandClassCheck, LandNationsCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, MapCheck, MaterialsCheck, MiningCheck, OilCheck, OrderDoorCheck, PortCheck, PowerPlanCheck, ReadPathCheck, ReloadCheck, ReplayCheck, SaveFileCheck, ScaleCheck, TreasuryCheck, WaterCheck, WellCheck, WorksFinanceCheck |
@@ -258,6 +258,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Nations](map/Nations.md) | AshbourneCheck, BankFailureCheck, CopperRefiningCheck, CurrencyRegimeCheck, DenominationCheck, FittingCheck, GlobeCheck, GoldPriceCheck, GoldStandardCheck, InterestAbroadCheck, LandNationsCheck, LongPlaytest, NationsCheck, NewGameCheck, PartnersCheck, PriceLevelCheck, RankingsCheck, RealDollarCheck, SaveFileCheck, VaultMoneysCheck, WorldDataCheck, WorldMarketCheck, WorldMoneysCheck |
 | [NationsMap](map/NationsMap.md) | GlobeCheck, MapCheck, PartnerCallsCheck, PartnersCheck, PriceLevelCheck |
 | [NeedsBar](map/NeedsBar.md) | **none** |
+| [NeedsBench](map/NeedsBench.md) | NeedsBarCheck |
 | [NewUnit](map/NewUnit.md) | GapOrderCheck, InvestCheck, NewUnitCheck, PowerPlanCheck, StaffingDrawCheck, YoungBankCheck |
 | [Notice](map/Notice.md) | AuctionCheck, AutoBuildCheck, BankCheck, CausesOfDeathCheck, ConstructionControlCheck, DiscoveryCheck, FB13Check, GoldStandardCheck, InboxCheck, KeptCheck, LandmassCheck, LongPlaytest, PlaytestFixCheck, PrizeCheck, SaveSlotCheck |
 | [Observation](map/Observation.md) | AutoBuildCheck, BuildAdviceCheck, ConstructionControlCheck, FittingCheck, HealthCheck, HousingCheck, ObservationCheck, PriceLevelCheck, PrizeCheck, ScaleCheck |
@@ -3438,133 +3439,133 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L1237 a run whose second order is two mines, with one deposit free, goes one order ahead and stops for the deposit
   - L1242 a run with an office nobody is licensed for stops there for licences, as buildStack() would
   - L1245 a run whose first order is refused goes nowhere
-- **L1260 10. served: every gauge is supply over demand, and one verdict, NEEDS YOU's lines turned over (0.7.41)**
-  - L1294 a network's verdict on what it serves is NEEDS YOU's level on its load, at every load from 25% to 300% (power's yellow its reserve, PW3)
-  - L1295 ...the road's, on STRAINED and FREE_FLOW
-  - L1296 ...a school's seats, on who would come and be hired over them - and a crowd off the list but over its seats is amber
-  - L1297 ...care and the basic ladder, listed, the row's level; off the list, green only at 100% and amber under it
-  - L1298 ...and every word is the verdict's: enough only green and at 100% or more, short under 100%, tight from it
-  - L1301 general care at 90%, past GENERAL_YELLOW and off the list, is amber and short - no tick (Jerus's case)
-  - L1304 a network serving 120%, a fifth in hand, is tight: amber, though over 100%
-  - L1310 power serving just under 1 + RESERVE is tight: amber, though over 100%; just over it, enough
-  - L1313 the road 180% full serves 56%: red, short
-  - L1315 nothing asked is all of it met, and nothing supplying an ask is nothing; not a number has no verdict
-  - L1319 a share just under 100% never prints as 100% (the word would say short beside it)
-  - L1367 every served NEEDS YOU row (
-  - L1375 the POWER row reads \"by the wires\" exactly when the wires serve less of the peak than the plants (the wires'
-  - L1399 every Build ring of power, water, the road, transit, care and the schools (
-  - L1405 ...power's ring is the grid's own figure at the peak hour's draw (to 1e-9; at most it with wind or sun standing:
-  - L1412 the curve the Roads page draws against served is the road's flow at what it serves
-  - L1422 fixture: with general care at 90% off the list, NEEDS YOU lists nothing for Healthcare, and the tile shows
-- **L1443 11. the interest on its whole cost: consider()'s brake, the card's last gate**
-  - L1489 ...and consider() would build it
-  - L1502 fixture: it still earns over nothing, the same estimate, and its interest bar is over that
-  - L1505 A BAKERY THAT PAYS BUT NOT ITS INTEREST ON ITS WHOLE COST FAILS THE CARD'S INTEREST GATE, the last
-  - L1507 ...with what one would earn and what it must: PROFIT_OVER_INTEREST times a month's interest
-  - L1513 fixture: the Bakery waits for the builders, so its cost is grown over the wait (carry over 1, and the card's is the model's)
-  - L1516 ...its interest struck on its whole cost grown over the wait though the till pays it all, at the real rate the test reads
-  - L1519 ...the rate it is judged at the bakers' own, the till paying (projectRate() of nothing)
-  - L1522 ...and every gate's report the same: it pays, it fails the interest, and that is its first failure
-  - L1527 THE CARD AGREES WITH consider(): the same order of one is refused
-  - L1531 at today's prime again the card passes it and consider() builds the same order
-  - L1543 fixture: the bakers are under a borrowing ban, and their till holds half a Bakery
-  - L1545 under a ban the gate is the interest's, in consider()'s words: \"
-  - L1550 ...and consider() refuses the same order
-  - L1558 ...and the bakers' till, prime and record put back
-  - L1563 a spur that would lose money fails the interest too, behind the loss, which stays its first
-- **L1591 12. the materials' cards: where it stands, how its sector weighs it, its power, old metal, buyers, E**
-  - L1647 fixture: the catalogue's materials buildings - the nine industries' - and the rest
-  - L1650 only a materials building is one (its owner a ProcessingSector or an ExtractionSector), and only it is weighed
-  - L1652 a works is weighed as its sector's appraisal weighs it: what it earns, its whole cost with its vans, the
-  - L1654 ...a mine, a quarry and the washing plant as their plan weighs one - ExtractionSector's estimate on its cost
-  - L1656 ...a crew under E, and a planted stand not at all (Forestry plants it, nothing orders it)
-  - L1680 fixture: the town holds three iron sites by fiat, all hematite (the first type)
-  - L1684 an Iron Mine's card: one hematite site, the city's three by type, its own and those spoken for, what is left -
-  - L1689 a Large Open-Pit Mine's: twenty sites of one hematite field, which three do not hold - it does not fit
-  - L1694 ...a magnetite works on a city of hematite: none of its type, in its words:
-  - L1698 ...and how its sector weighs it: the field its feed, refused first in the same words
-  - L1706 the words name each resource by its type: hematite ore, coking coal, sulphide copper ore, limestone - and
-  - L1715 an Underground Coal Mine on a town with no coking coal says so in coal's words, read as the ground (ORE):
-  - L1728 fixture: two stone sites by fiat, limestone; a Quarry's row makes aggregate
-  - L1730 a Quarry's card: either type, and one more stands on limestone - it makes the row's tonnes of limestone,
-  - L1736 ...and where it goes is limestone's buyers
-  - L1753 fixture: a Pelletising Plant in a town that digs no ore - its feed imported - fails only the money gate
-  - L1760 its refusal is the planner's money gate in its own words (SpreadPlanner.City.money()), on its whole cost - the plant
-  - L1767 the card's \"this one:\" is it - the planner asks before consider() - unless the sector's word already
-  - L1786 ...an Oxygen Steel Shop makes less than it draws, and buys the rest; a Pulp Mill draws none and sells it all;
-  - L1793 fixture: a Scrap Yard standing in the town
-  - L1795 its card buys the city's old steel: its intake (oldMetal()), Iron & Steel's price - PAY_SHARE of scrap's
-  - L1804 ...and with less old steel arising past the yards standing than one more takes, its sector's feed gate
-  - L1810 a Scrap Copper Refinery's buys the city's old copper the same way: Copper Refining's price and spare
-  - L1835 every good's buyers are the sectors whose buildings use it, each taking its standing buildings' need at
-  - L1844 a Copper Smelter's acid goes to copper's leach plants and gold's mill at nameplate; its anode to its
-  - L1851 a Panel Mill's panels: nobody here buys them, they ship (until the construction upgrade); a Sawmill's
-  - L1872 each of the ten industries' pages says who here buys each good it makes, or that it ships
-  - L1885 fixture: a forest town with 10 km2 cuttable - its plan holds in E's words
-  - L1888 a Logging Camp's card: no room under E, none more, and its refusal the plan's own words, to the letter
-  - L1895 the whole forest cuttable: room for N more Logging Camps exactly where E allows N and not N + 1, and it carries
-  - L1922 every offer standing: its fields of each resource by type add up to its sites (CityLand.fieldsOn()), as
-  - L1931 an offer on the
-  - L1946 fixture: offers on the nearest hematite field under twenty sites and the nearest magnetite field
-  - L1952 the magnetite field is filled with magnetite works, never an Iron Mine, no more sites than it holds
-  - L1954 the hematite field under twenty sites takes Iron Mines alone, and its earnings are the old rule's for its
-  - L1959 Build's payback on the magnetite offer is its by-type earnings
-- **L1991 13. a berth's payback, the owner and the depot's line (FR4)**
-  - L2038 A SEA TERMINAL'S CARD HAS A PAYBACK AND NO OTHER BUILDING'S - the Strategic Reserve's, the Tank Farm's and a
-  - L2045 fixture: no cargo of any kind has crossed the boundary (a new city), the dues dial at its default
-  - L2055 A KIND WITH NO CARGO READS NO PAYBACK: NO_CARGO, no years, no tonnes carried and no dues, for every terminal
-  - L2056 ...and not a NaN or an infinity in any other figure the card prints (the years alone are NaN, the sentinel for none)
-  - L2057 ...the price is the one the Build button charges
-  - L2062 fixture: the city buys an offer that runs out to the sea
-  - L2068 AT A BERTH'S WORTH_A_BERTH OF TONNES: the Bulk Berth's card PAYS BACK, and the Bulk Terminal's is SHORT of tonnes
-  - L2070 ...and the card says what the advice does (portTerminal() orders the Bulk Berth, not the Terminal)
-  - L2072 ...it carries the tonnes uncovered, all of them, a month
-  - L2073 ...at the advice's uncovered tonnes
-  - L2074 ...the tonnes the advice waits for are WORTH_A_BERTH over the dial of its month
-  - L2075 ...its dues are the tonnes it carries at the rate struck a tonne
-  - L2076 ...its years are its price over a year's dues less its upkeep
-  - L2077 ...a payback of years above nothing
-  - L2078 ...the shortfall's figures: the Terminal's tonnes needed are the Berth's scaled by their months, its years NaN
-  - L2082 A HAIR UNDER IT: the Bulk Berth is SHORT too, and the card agrees with the advice
-  - L2087 AT THE TERMINAL'S WORTH_A_BERTH: both cards pay back, each judged alone, as portTerminal() asks them with the other
-  - L2089 ...the Bulk Berth carries its whole month (the tonnes uncovered are more)
-  - L2090 ...MORE TONNES CARRIED, FEWER YEARS: the Berth at its full month pays back in fewer years than at 60% of it
-  - L2096 fixture: half the threshold is no berth's worth at the default dial
-  - L2099 THE DIAL AT 2, AT HALF THE THRESHOLD: the Bulk Berth pays back, and the card agrees with the advice
-  - L2104 THE DIAL AT 0 - NO DUES, NO PAYBACK: NO_DUES for every terminal however many tonnes, no NaN but the years
-  - L2115 A BERTH WHOSE UPKEEP IS MORE THAN ITS DUES is UPKEEP, no years - the break-even does not see its upkeep, the card does
-  - L2125 THE DUES RATE IS THE PORT DUES' OWN: PortDivision.duesRateOf() with the berth standing is the rate the card struck for
-  - L2129 ONE BERTH STANDING FOR TONNES THAT FILL HALF OF IT: COVERED for the Berth and the Terminal - cargo crosses, none is
-  - L2151 THE RAIL AND DEPOT CARDS ARE OWNED BY FREIGHT - the owner the card names, its investors' line's and the slot the
-  - L2159 ...and Build's source no longer says \"Owned by the rail sector\" (the card's owner line reads the owner's key)
-  - L2162 could not read Build's source:
-  - L2170 only the Truck Depot has the line: a Rail Spur, a House and the Strategic Reserve have none
-  - L2174 fixture: no Truck Depot stands or is on site, and the margin is a fraction of a depot's room
-  - L2177 the line's trucks are Haulage's
-  - L2178 ...its depots' room
-  - L2179 ...the trucks past the room, on the street
-  - L2180 ...what it waits for is DEPOT_ORDER_MARGIN of the depot's room
-  - L2181 ...and it would build one exactly when Haulage would order this depot (depotToOrder())
-  - L2186 with the fleet raised past the margin and no depot standing, every truck is on the street
-  - L2187 ...and the line says Freight would build one exactly when the order's own test does, and here that test says yes
-  - L2192 with four trucks and no depot: four over the room, and short of the margin Freight would not build one yet
-- **L2231 14. the landlords' card: the mortgage lender's test, the last gate of a landlord's home (I13-L)**
-  - L2256 ...so a Bakery's door to the lender's test is closed
-  - L2271 fixture: the landlords' owners are not asked for the down payment, and a House costs more than its down payment
-  - L2282 fixture: from a till of twice its down payment a House needs a lender, which reads a rent too small for the payment
-  - L2287 THE LENDER REFUSES IT ON ITS RENT: the card's first gate is the lender's, the last, and the INTEREST gate is none
-  - L2290 ...with the cover the rent gives the payment and the cover the lender asks, the test itself beside them
-  - L2295 ...in the lender's words, with what it lends, the payment and the cover against what it asks
-  - L2302 THE ORDER AGREES: with the card's funds and rent the landlords' order is declined in the same cover, in the lender's line: \"
-  - L2305 ...and no House is ordered
-  - L2311 fixture: a till of half the down payment leaves the landlord short of the down payment, and the lender reads no cover
-  - L2314 SHORT OF THE DOWN PAYMENT IT FAILS THE CARD FOR THAT: the lender's gate with the funds and the down payment
-  - L2319 ...in the lender's words: what it wants of its own and what it would put in
-  - L2324 ...and the order holds for it, in the same line: \"
-  - L2340 A HOUSE THE LENDER WOULD WRITE PASSES THE CARD: no first gate, the lender's mark a tick
-  - L2353 ...so the card fails it at the lender's gate, the cover now the rate's
-  - L2357 ...and the order is declined in the cover the card read, at the dearer rate: \"
-  - L2368 at today's rate again the card passes it, and the order builds one House on an insured mortgage: \"
+- **L1267 10. served: every gauge is supply over demand, and one verdict, NEEDS YOU's lines turned over (0.7.41)**
+  - L1304 a network's verdict on what it serves is NEEDS YOU's level on its load, at every load from 25% to 300% (power's yellow its reserve, PW3) - amber where that i...
+  - L1305 ...the road's, on STRAINED and FREE_FLOW
+  - L1306 ...a school's seats, on who would come and be hired over them - and a crowd off the list but over its seats is amber
+  - L1307 ...care and the basic ladder, listed, the row's level; off the list, green only at 100% and amber under it
+  - L1308 ...and every word is the verdict's: enough only green and at 100% or more, short under 100%, tight from it; \"served\" and a whole arc from 100% and only fro...
+  - L1311 general care at 90%, past GENERAL_YELLOW and off the list, is amber and short - no tick (Jerus's case)
+  - L1314 a network serving 120%, a fifth in hand, is tight: amber, though over 100%
+  - L1320 power serving just under 1 + RESERVE is tight: amber, though over 100%; just over it, enough
+  - L1323 the road 180% full serves 56%: red, short
+  - L1325 nothing asked is all of it met, and nothing supplying an ask is nothing; not a number has no verdict
+  - L1329 a share just under 100% never prints as 100% (the word would say short beside it)
+  - L1378 every served NEEDS YOU row (
+  - L1386 the POWER row reads \"by the wires\" exactly when the wires serve less of the peak than the plants (the wires'
+  - L1410 every Build ring of power, water, the road, transit, care and the schools (
+  - L1416 ...power's ring is the grid's own figure at the peak hour's draw (to 1e-9; at most it with wind or sun standing:
+  - L1423 the curve the Roads page draws against served is the road's flow at what it serves
+  - L1433 fixture: with general care at 90% off the list, NEEDS YOU lists nothing for Healthcare, and the tile shows
+- **L1454 11. the interest on its whole cost: consider()'s brake, the card's last gate**
+  - L1500 ...and consider() would build it
+  - L1513 fixture: it still earns over nothing, the same estimate, and its interest bar is over that
+  - L1516 A BAKERY THAT PAYS BUT NOT ITS INTEREST ON ITS WHOLE COST FAILS THE CARD'S INTEREST GATE, the last
+  - L1518 ...with what one would earn and what it must: PROFIT_OVER_INTEREST times a month's interest
+  - L1524 fixture: the Bakery waits for the builders, so its cost is grown over the wait (carry over 1, and the card's is the model's)
+  - L1527 ...its interest struck on its whole cost grown over the wait though the till pays it all, at the real rate the test reads
+  - L1530 ...the rate it is judged at the bakers' own, the till paying (projectRate() of nothing)
+  - L1533 ...and every gate's report the same: it pays, it fails the interest, and that is its first failure
+  - L1538 THE CARD AGREES WITH consider(): the same order of one is refused
+  - L1542 at today's prime again the card passes it and consider() builds the same order
+  - L1554 fixture: the bakers are under a borrowing ban, and their till holds half a Bakery
+  - L1556 under a ban the gate is the interest's, in consider()'s words: \"
+  - L1561 ...and consider() refuses the same order
+  - L1569 ...and the bakers' till, prime and record put back
+  - L1574 a spur that would lose money fails the interest too, behind the loss, which stays its first
+- **L1602 12. the materials' cards: where it stands, how its sector weighs it, its power, old metal, buyers, E**
+  - L1658 fixture: the catalogue's materials buildings - the nine industries' - and the rest
+  - L1661 only a materials building is one (its owner a ProcessingSector or an ExtractionSector), and only it is weighed
+  - L1663 a works is weighed as its sector's appraisal weighs it: what it earns, its whole cost with its vans, the
+  - L1665 ...a mine, a quarry and the washing plant as their plan weighs one - ExtractionSector's estimate on its cost
+  - L1667 ...a crew under E, and a planted stand not at all (Forestry plants it, nothing orders it)
+  - L1691 fixture: the town holds three iron sites by fiat, all hematite (the first type)
+  - L1695 an Iron Mine's card: one hematite site, the city's three by type, its own and those spoken for, what is left -
+  - L1700 a Large Open-Pit Mine's: twenty sites of one hematite field, which three do not hold - it does not fit
+  - L1705 ...a magnetite works on a city of hematite: none of its type, in its words:
+  - L1709 ...and how its sector weighs it: the field its feed, refused first in the same words
+  - L1717 the words name each resource by its type: hematite ore, coking coal, sulphide copper ore, limestone - and
+  - L1726 an Underground Coal Mine on a town with no coking coal says so in coal's words, read as the ground (ORE):
+  - L1739 fixture: two stone sites by fiat, limestone; a Quarry's row makes aggregate
+  - L1741 a Quarry's card: either type, and one more stands on limestone - it makes the row's tonnes of limestone,
+  - L1747 ...and where it goes is limestone's buyers
+  - L1764 fixture: a Pelletising Plant in a town that digs no ore - its feed imported - fails only the money gate
+  - L1771 its refusal is the planner's money gate in its own words (SpreadPlanner.City.money()), on its whole cost - the plant
+  - L1778 the card's \"this one:\" is it - the planner asks before consider() - unless the sector's word already
+  - L1797 ...an Oxygen Steel Shop makes less than it draws, and buys the rest; a Pulp Mill draws none and sells it all;
+  - L1804 fixture: a Scrap Yard standing in the town
+  - L1806 its card buys the city's old steel: its intake (oldMetal()), Iron & Steel's price - PAY_SHARE of scrap's
+  - L1815 ...and with less old steel arising past the yards standing than one more takes, its sector's feed gate
+  - L1821 a Scrap Copper Refinery's buys the city's old copper the same way: Copper Refining's price and spare
+  - L1846 every good's buyers are the sectors whose buildings use it, each taking its standing buildings' need at
+  - L1855 a Copper Smelter's acid goes to copper's leach plants and gold's mill at nameplate; its anode to its
+  - L1862 a Panel Mill's panels: nobody here buys them, they ship (until the construction upgrade); a Sawmill's
+  - L1883 each of the ten industries' pages says who here buys each good it makes, or that it ships
+  - L1896 fixture: a forest town with 10 km2 cuttable - its plan holds in E's words
+  - L1899 a Logging Camp's card: no room under E, none more, and its refusal the plan's own words, to the letter
+  - L1906 the whole forest cuttable: room for N more Logging Camps exactly where E allows N and not N + 1, and it carries
+  - L1933 every offer standing: its fields of each resource by type add up to its sites (CityLand.fieldsOn()), as
+  - L1942 an offer on the
+  - L1957 fixture: offers on the nearest hematite field under twenty sites and the nearest magnetite field
+  - L1963 the magnetite field is filled with magnetite works, never an Iron Mine, no more sites than it holds
+  - L1965 the hematite field under twenty sites takes Iron Mines alone, and its earnings are the old rule's for its
+  - L1970 Build's payback on the magnetite offer is its by-type earnings
+- **L2002 13. a berth's payback, the owner and the depot's line (FR4)**
+  - L2049 A SEA TERMINAL'S CARD HAS A PAYBACK AND NO OTHER BUILDING'S - the Strategic Reserve's, the Tank Farm's and a
+  - L2056 fixture: no cargo of any kind has crossed the boundary (a new city), the dues dial at its default
+  - L2066 A KIND WITH NO CARGO READS NO PAYBACK: NO_CARGO, no years, no tonnes carried and no dues, for every terminal
+  - L2067 ...and not a NaN or an infinity in any other figure the card prints (the years alone are NaN, the sentinel for none)
+  - L2068 ...the price is the one the Build button charges
+  - L2073 fixture: the city buys an offer that runs out to the sea
+  - L2079 AT A BERTH'S WORTH_A_BERTH OF TONNES: the Bulk Berth's card PAYS BACK, and the Bulk Terminal's is SHORT of tonnes
+  - L2081 ...and the card says what the advice does (portTerminal() orders the Bulk Berth, not the Terminal)
+  - L2083 ...it carries the tonnes uncovered, all of them, a month
+  - L2084 ...at the advice's uncovered tonnes
+  - L2085 ...the tonnes the advice waits for are WORTH_A_BERTH over the dial of its month
+  - L2086 ...its dues are the tonnes it carries at the rate struck a tonne
+  - L2087 ...its years are its price over a year's dues less its upkeep
+  - L2088 ...a payback of years above nothing
+  - L2089 ...the shortfall's figures: the Terminal's tonnes needed are the Berth's scaled by their months, its years NaN
+  - L2093 A HAIR UNDER IT: the Bulk Berth is SHORT too, and the card agrees with the advice
+  - L2098 AT THE TERMINAL'S WORTH_A_BERTH: both cards pay back, each judged alone, as portTerminal() asks them with the other
+  - L2100 ...the Bulk Berth carries its whole month (the tonnes uncovered are more)
+  - L2101 ...MORE TONNES CARRIED, FEWER YEARS: the Berth at its full month pays back in fewer years than at 60% of it
+  - L2107 fixture: half the threshold is no berth's worth at the default dial
+  - L2110 THE DIAL AT 2, AT HALF THE THRESHOLD: the Bulk Berth pays back, and the card agrees with the advice
+  - L2115 THE DIAL AT 0 - NO DUES, NO PAYBACK: NO_DUES for every terminal however many tonnes, no NaN but the years
+  - L2126 A BERTH WHOSE UPKEEP IS MORE THAN ITS DUES is UPKEEP, no years - the break-even does not see its upkeep, the card does
+  - L2136 THE DUES RATE IS THE PORT DUES' OWN: PortDivision.duesRateOf() with the berth standing is the rate the card struck for
+  - L2140 ONE BERTH STANDING FOR TONNES THAT FILL HALF OF IT: COVERED for the Berth and the Terminal - cargo crosses, none is
+  - L2162 THE RAIL AND DEPOT CARDS ARE OWNED BY FREIGHT - the owner the card names, its investors' line's and the slot the
+  - L2170 ...and Build's source no longer says \"Owned by the rail sector\" (the card's owner line reads the owner's key)
+  - L2173 could not read Build's source:
+  - L2181 only the Truck Depot has the line: a Rail Spur, a House and the Strategic Reserve have none
+  - L2185 fixture: no Truck Depot stands or is on site, and the margin is a fraction of a depot's room
+  - L2188 the line's trucks are Haulage's
+  - L2189 ...its depots' room
+  - L2190 ...the trucks past the room, on the street
+  - L2191 ...what it waits for is DEPOT_ORDER_MARGIN of the depot's room
+  - L2192 ...and it would build one exactly when Haulage would order this depot (depotToOrder())
+  - L2197 with the fleet raised past the margin and no depot standing, every truck is on the street
+  - L2198 ...and the line says Freight would build one exactly when the order's own test does, and here that test says yes
+  - L2203 with four trucks and no depot: four over the room, and short of the margin Freight would not build one yet
+- **L2242 14. the landlords' card: the mortgage lender's test, the last gate of a landlord's home (I13-L)**
+  - L2267 ...so a Bakery's door to the lender's test is closed
+  - L2282 fixture: the landlords' owners are not asked for the down payment, and a House costs more than its down payment
+  - L2293 fixture: from a till of twice its down payment a House needs a lender, which reads a rent too small for the payment
+  - L2298 THE LENDER REFUSES IT ON ITS RENT: the card's first gate is the lender's, the last, and the INTEREST gate is none
+  - L2301 ...with the cover the rent gives the payment and the cover the lender asks, the test itself beside them
+  - L2306 ...in the lender's words, with what it lends, the payment and the cover against what it asks
+  - L2313 THE ORDER AGREES: with the card's funds and rent the landlords' order is declined in the same cover, in the lender's line: \"
+  - L2316 ...and no House is ordered
+  - L2322 fixture: a till of half the down payment leaves the landlord short of the down payment, and the lender reads no cover
+  - L2325 SHORT OF THE DOWN PAYMENT IT FAILS THE CARD FOR THAT: the lender's gate with the funds and the down payment
+  - L2330 ...in the lender's words: what it wants of its own and what it would put in
+  - L2335 ...and the order holds for it, in the same line: \"
+  - L2351 A HOUSE THE LENDER WOULD WRITE PASSES THE CARD: no first gate, the lender's mark a tick
+  - L2364 ...so the card fails it at the lender's gate, the cover now the rate's
+  - L2368 ...and the order is declined in the cover the card read, at the dearer rate: \"
+  - L2379 at today's rate again the card passes it, and the order builds one House on an insured mortgage: \"
 
 ## BuildMenuCheck.java - 0 labelled assertions
 
@@ -27030,6 +27031,73 @@ _(no printed sections or labelled assertions found)_
 - **L664 what Random counts across all the nations (full)**
   - L678 some nation-years fell more than 5% and not all of them: the share is between 1% and 20%
 
+## NeedsBarCheck.java - 42 labelled assertions
+
+> The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it
+> is met, and the sidebar, Build's rings and the Services rings say the same (UX4).
+> 
+> WHY (UX4, 2026-11-30). UX1's audit found the needs drawn three ways that disagreed: "served" under a 0% ring, a red ring
+> that read 104%, a full green ring over 71 officers short, power "362% served" over hours nobody was served. One verdict
+> since (CityNeeds' Need.met()), drawn by the sidebar (ui.NeedsBar) and read by every other ring of a need; nothing held
+> the rings to it.
+> 
+> WHAT THIS HAS TO PROVE:
+> 
+>   1. EVERY KIND'S VERDICT, on rows built from nothing met to three times over: short, tight and met each reached; a
+>      ring whole exactly when the need is met and a gap in it that shows when it is short; red only short; "served"
+> ...
+
+- **L187 1. every kind's verdict, from nothing met to three times over**
+  - L199 ...
+  - L214 JOBS: its ring, colour and word agree from nobody to four in ten out of work
+  - L215 ...JOBS: nobody spare is tight and whole, high is short and amber, far too many red, between them met
+  - L217 a row that is no need of the people or the ground (TREASURY) has no share, and its colour is its level
+- **L240 2. a circle says its state**
+  - L267 the jobs' circle says the share idle, red and open at a half (\"
+  - L270 every circle was read by a fixture
+  - L272 a circle with nothing asked of it is met, with a dash and no per cent
+  - L275 the brief's streets: 48% is \"48% short\", red and half drawn; 104% is \"104% tight\", amber and whole (it was red)
+  - L278 a circle's ring at 99.6% is open, reads 99% and short
+- **L286 3. one need speaks for a circle**
+  - L289 fixture: one enough, two amber and one red
+  - L291 the worst verdict speaks, wherever it stands
+  - L293 ...of equals, the least met
+  - L296 ...of those, the first in order
+  - L297 ...and of all enough, the least of them
+  - L299 with none of its rows there is none
+- **L365 4. the town's eleven circles**
+  - L384 eleven circles in their order, the people's, the services' and the ground's together
+  - L385 each the least met of its own rows, with that row's verdict
+  - L391 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
+  - L394 the homes' row on its own is NEEDS YOU's
+  - L409 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
+- **L423 5. the bar at the window's right edge**
+  - L429 over the map:
+  - L450 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
+  - L451 ...inside the bar, one under the other
+  - L464 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
+  - L471 with the construction panel out the bar stands beside it
+  - L475 cinematic mode takes it away
+  - L477 ...and gives it back
+  - L479 the game menu has none of it
+  - L481 ...and the map has it again
+- **L487 6. a click opens the need's page**
+  - L488 on the map no circle is lit
+  - L501 ...closed onto the map, where none is
+  - L505 Services ›
+  - L508 Government lights none
+  - L512 from the land office's map a circle opens its page, and the map's head goes
+- **L520 7. one reading: the sidebar, Build's rings and Services'**
+  - L546 month
+  - L550 Services'
+  - L552 Services' death care
+  - L557 Services'
+  - L566 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
+  - L578 ...the sidebar's circle, Services' system and Build's tile name the same need
+- **L589 8. a redraw and a month move no circle**
+  - L595 an unchanged redraw on
+  - L597 a month on
+
 ## NewGameCheck.java - 173 labelled assertions
 
 > Does "Start New Game" actually start a new game?
@@ -32473,77 +32541,77 @@ _(no printed sections or labelled assertions found)_
 >                              reloaded city collected $0 where the live one
 > ...
 
-  - L1612 HT1 appended household stocks and struck flows survive both read paths
-- **L1614 XR7: reads keep the support already bought under a peg**
-  - L1617 fixture: a chosen peg has nonzero support and an unpaid nonlinear purchase
-  - L1621 reading a supported peg keeps its support, its purchase bill and all foreign-account state to the bit
-- **L1622 R2c: IP service flows and planner reads**
-  - L1623 reading paid IP charges and net planner gains keeps the money still
-  - L1624 reading the public works' licence and its planners keeps the money still
-  - L1625 live and loaded rail reads keep the saved steam period when its depot is gone
-  - L1626 R6e current E21 loads keep physical choices through real reads; formats58/59 are refused without changing a running city
-  - L1627 native format60 refusal and repeated reads preserve an actual running loaded twin and both files
-  - L1628 native format61 refusal and repeated reads preserve an actual running loaded twin and both files
-  - L1629 HC1 native format61 refusal and repeated reads preserve both files and the running loaded twin
-  - L1630 PW5 format63: native shipped format62 refusal and repeated reads preserve both files and the running loaded twin
-  - L1631 RES3 format67: native format62, format63, format64, format65 and format66 refusal and repeated reads preserve both files and the running loaded twin
-- **L1632 R0f: the dated Money readers keep the saved rule still**
-  - L1633 reading dated Money keeps the gold episode, its exit and the inherited rate unchanged
-- **L1638 a city with money moving in every sector**
-  - L1716 fixture: the bond desk prices a bond for the builders
-  - L1734 fixture: the issue is on the books, and somebody other than the fund holds part of it
-  - L1743 fixture: the fund's hand holds part of the issue, and the ask rests on its book
-  - L1755 fixture: the fund holds a share of a company the world sold it
-  - L1759 fixture: the businesses owe bonds, and orders rest on their books
-  - L1761 fixture: the city's fund holds shares and bonds
-  - L1770 every sector is actually trading
-- **L1776 the FIRST read, which is the hard one**
-  - L1832 one pass over the screens moved nothing
-  - L1849 the live sale figure IS the one in the ledger
-- **L1853 read it, and read it again**
-  - L1882 reading the city fifty times changed nothing
-- **L1884 and the specific one item 7 was about**
-  - L1940 every one of the thirteen pantries fell by what sold and rose by what arrived
-  - L1947 ...and the statement never sold more than was in stock
-  - L1949 ...and the shelf never goes negative
-- **L1952 the tax the city takes is the tax it shows**
-  - L1960 business tax collected == business tax printed
-  - L1964 ...and it is the companies taxed separately, not netted
-- **L1969 a rate change reaches the treasury at once**
-  - L1999 doubling the rate moves the very next month's commercial tax
-- **L2002 the build advice's reads, after a load (0.7.51)**
-- **L2018 reading acute influenza shares leaves them and the ring alone (R0h)**
-  - L2027 fixture: influenza acute shares and chronic sickness are both present
-  - L2038 fifty reads leave every acute share, ring slot and Health component unchanged
-  - L2139 fixture: the offers have sellers by hand (two named in the first, one in the second, none in the rest), and the tally has figures where the world file sizes it
-  - L2143 fixture: the city holds hills by hand - the centre,
-  - L2152 fixture: the loaded city's diplomas this month are not known (getNewDiplomas() NaN after a load)
-  - L2162 fixture: the city has suggestions to compare
-  - L2163 every one of them the same after a load, to the bit
-  - L2164 ...the high schools' leavers a number, not NaN
-  - L2166 the land on the world is the same after a load: its centre, its blocks and purchases
-  - L2168 ...its offers, field for field
-  - L2170 ...with the ground by relief (ET1) as given: the centre's, each purchase's and each offer's, foothill, steep, very steep and shallow sea, to the bit
-  - L2181 ...with who sells each of them (WN5): the offers' sellers back to the bit, the first two named and the rest not, every offer the same field for field
-  - L2190 ...and what the city has bought from whom (WN5): every nation's area and dollars back to the bit
-  - L2203 the save carries who sells each offer, and the tally where the file sizes it, in keys of their own (WN5)
-  - L2204 the save carries the three keys of the ground by relief, and they are what the load read
-  - L2216 ...a save with none of the three loads, and reads all flat: its dry ground flat in the centre, every holding and every offer,
-  - L2221 ...and a save without WN5's three keys loads every offer the host's whole, at the price it was listed at, and nothing bought from anyone
-  - L2223 a city on one landmass writes no \"landmasses\" key, and loaded it is the same one landmass: no placements, nothing unlinked, the same free ground
-  - L2228 the saved file reads:
-  - L2230 ...and what was taken out of its ground
-  - L2232 ...and out of its offshore pool (0.7.93)
-  - L2234 ...and by type, once a works dug by type (0.7.110): the save's state and E by type, to the bit
-- **L2249 and a city on the real Earth: reading its world fifty times**
-  - L2251 fixture: EarthCheck's fixture is beside the classes
-  - L2277 fixture: a town on the Earth, played a year, with ground across the water and a terminal on it that no port at home links
-  - L2283 fixture: a plot of the North Sea west of it
-  - L2310 reading an Earth city's world fifty times changed nothing (
-- **L2321 the world market and the trade by partner: reading them changes nothing (WN3)**
-  - L2323 fixture: the twelve-nation world file is beside the classes
-  - L2349 fixture: a city on the file has a market, solved for the year it is in, and a trade by partner that has seen a year turn
-  - L2369 reading the world market and the trade by partner fifty times changed nothing (
+  - L1623 HT1 appended household stocks and struck flows survive both read paths
+- **L1625 XR7: reads keep the support already bought under a peg**
+  - L1628 fixture: a chosen peg has nonzero support and an unpaid nonlinear purchase
+  - L1632 reading a supported peg keeps its support, its purchase bill and all foreign-account state to the bit
+- **L1633 R2c: IP service flows and planner reads**
+  - L1634 reading paid IP charges and net planner gains keeps the money still
+  - L1635 reading the public works' licence and its planners keeps the money still
+  - L1636 live and loaded rail reads keep the saved steam period when its depot is gone
+  - L1637 R6e current E21 loads keep physical choices through real reads; formats58/59 are refused without changing a running city
+  - L1638 native format60 refusal and repeated reads preserve an actual running loaded twin and both files
+  - L1639 native format61 refusal and repeated reads preserve an actual running loaded twin and both files
+  - L1640 HC1 native format61 refusal and repeated reads preserve both files and the running loaded twin
+  - L1641 PW5 format63: native shipped format62 refusal and repeated reads preserve both files and the running loaded twin
+  - L1642 RES3 format67: native format62, format63, format64, format65 and format66 refusal and repeated reads preserve both files and the running loaded twin
+- **L1643 R0f: the dated Money readers keep the saved rule still**
+  - L1644 reading dated Money keeps the gold episode, its exit and the inherited rate unchanged
+- **L1649 a city with money moving in every sector**
+  - L1727 fixture: the bond desk prices a bond for the builders
+  - L1745 fixture: the issue is on the books, and somebody other than the fund holds part of it
+  - L1754 fixture: the fund's hand holds part of the issue, and the ask rests on its book
+  - L1766 fixture: the fund holds a share of a company the world sold it
+  - L1770 fixture: the businesses owe bonds, and orders rest on their books
+  - L1772 fixture: the city's fund holds shares and bonds
+  - L1781 every sector is actually trading
+- **L1787 the FIRST read, which is the hard one**
+  - L1843 one pass over the screens moved nothing
+  - L1860 the live sale figure IS the one in the ledger
+- **L1864 read it, and read it again**
+  - L1893 reading the city fifty times changed nothing
+- **L1895 and the specific one item 7 was about**
+  - L1951 every one of the thirteen pantries fell by what sold and rose by what arrived
+  - L1958 ...and the statement never sold more than was in stock
+  - L1960 ...and the shelf never goes negative
+- **L1963 the tax the city takes is the tax it shows**
+  - L1971 business tax collected == business tax printed
+  - L1975 ...and it is the companies taxed separately, not netted
+- **L1980 a rate change reaches the treasury at once**
+  - L2010 doubling the rate moves the very next month's commercial tax
+- **L2013 the build advice's reads, after a load (0.7.51)**
+- **L2029 reading acute influenza shares leaves them and the ring alone (R0h)**
+  - L2038 fixture: influenza acute shares and chronic sickness are both present
+  - L2049 fifty reads leave every acute share, ring slot and Health component unchanged
+  - L2150 fixture: the offers have sellers by hand (two named in the first, one in the second, none in the rest), and the tally has figures where the world file sizes it
+  - L2154 fixture: the city holds hills by hand - the centre,
+  - L2163 fixture: the loaded city's diplomas this month are not known (getNewDiplomas() NaN after a load)
+  - L2173 fixture: the city has suggestions to compare
+  - L2174 every one of them the same after a load, to the bit
+  - L2175 ...the high schools' leavers a number, not NaN
+  - L2177 the land on the world is the same after a load: its centre, its blocks and purchases
+  - L2179 ...its offers, field for field
+  - L2181 ...with the ground by relief (ET1) as given: the centre's, each purchase's and each offer's, foothill, steep, very steep and shallow sea, to the bit
+  - L2192 ...with who sells each of them (WN5): the offers' sellers back to the bit, the first two named and the rest not, every offer the same field for field
+  - L2201 ...and what the city has bought from whom (WN5): every nation's area and dollars back to the bit
+  - L2214 the save carries who sells each offer, and the tally where the file sizes it, in keys of their own (WN5)
+  - L2215 the save carries the three keys of the ground by relief, and they are what the load read
+  - L2227 ...a save with none of the three loads, and reads all flat: its dry ground flat in the centre, every holding and every offer,
+  - L2232 ...and a save without WN5's three keys loads every offer the host's whole, at the price it was listed at, and nothing bought from anyone
+  - L2234 a city on one landmass writes no \"landmasses\" key, and loaded it is the same one landmass: no placements, nothing unlinked, the same free ground
+  - L2239 the saved file reads:
+  - L2241 ...and what was taken out of its ground
+  - L2243 ...and out of its offshore pool (0.7.93)
+  - L2245 ...and by type, once a works dug by type (0.7.110): the save's state and E by type, to the bit
+- **L2260 and a city on the real Earth: reading its world fifty times**
+  - L2262 fixture: EarthCheck's fixture is beside the classes
+  - L2288 fixture: a town on the Earth, played a year, with ground across the water and a terminal on it that no port at home links
+  - L2294 fixture: a plot of the North Sea west of it
+  - L2321 reading an Earth city's world fifty times changed nothing (
+- **L2332 the world market and the trade by partner: reading them changes nothing (WN3)**
+  - L2334 fixture: the twelve-nation world file is beside the classes
+  - L2360 fixture: a city on the file has a market, solved for the year it is in, and a trade by partner that has seen a year turn
+  - L2380 reading the world market and the trade by partner fifty times changed nothing (
 
 ## RealDollarCheck.java - 62 labelled assertions
 

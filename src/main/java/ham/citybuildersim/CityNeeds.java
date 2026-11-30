@@ -1040,32 +1040,6 @@ public final class CityNeeds {
     }
 
     /**
-     * The worst need of those a screen answers: the highest level, and of
-     * equals the first in NEEDS YOU's order - the row the panel would list
-     * first. Null when none of them is near its line.
-     */
-    public static Need worst(List<Need> all, Go go) {
-        for (Need n : biting(all)) if (n.go() == go) return n;
-        return null;
-    }
-
-    /**
-     * ...and of the served rows NEEDS YOU does NOT list, the one that is
-     * still not enough (0.7.41): general care at 90% is past its line, so
-     * not listed, and short of 100% - the worst verdict, of equals the first
-     * in order. Null when every unlisted served row is enough. Build's tile
-     * showed its tick on such a city, and Jerus clicked through to 90%.
-     */
-    public static Need worstUnlisted(List<Need> all, Go go) {
-        Need found = null;
-        for (Need n : all) {
-            if (n.go() != go || n.level() > 0) continue;
-            if (n.verdictLevel() > 0 && (found == null || n.verdictLevel() > found.verdictLevel())) found = n;
-        }
-        return found;
-    }
-
-    /**
      * The need that speaks for a group of them (UX4): the worst verdict, of
      * equals the least met, of those the first in order - what a sidebar
      * circle, a Build tile and a Services system show when several needs

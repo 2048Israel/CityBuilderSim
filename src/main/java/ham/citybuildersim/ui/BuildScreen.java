@@ -3043,7 +3043,7 @@ public final class BuildScreen {
      * One of the city's five: its worst need as a ring, a caption, a line, and
      * what is on site. NOTHING LISTED IS NOT ALWAYS ENOUGH (0.7.41): with no
      * NEEDS YOU row of its own, a tile shows a served row that is still short
-     * or tight (CityNeeds.worstUnlisted()) before it shows its tick - Jerus:
+     * or tight (tileNeed()) before it shows its tick - Jerus:
      * "shows check no issues yet if you click general care is at 90%". The
      * ring's colour is the row's verdict (Need.verdictLevel()). Since UX4 the
      * row is CityNeeds.least()'s, as the sidebar's circle and the Services
@@ -3955,8 +3955,11 @@ public final class BuildScreen {
     /** The measure the order bar reads, the picked one; null on a market page (orderMarket). */
     private BuildAdvice.Measure orderMeasure;
 
-    /** The ring a city category's page is on, picked or its worst; null on any other page: the sidebar's lit circle on Utilities (UX4). */
-    BuildAdvice.Measure measureOnShow() { return orderMarket ? null : orderMeasure; }
+    /** The ring a city category's page is on: the one picked (measurePicked), else its worst - read by the page as it is drawn and, for the sidebar's lit circle on Utilities, as the frame is (UX4). */
+    BuildAdvice.Measure measureOn(BuildAdvice.Category c, List<BuildAdvice.Measure> measures, List<CityNeeds.Need> all) {
+        BuildAdvice.Measure picked = measurePicked.get(c.name());
+        return picked == null || !measures.contains(picked) ? worstMeasure(c, measures, all) : picked;
+    }
 
     /** The need a category's tile shows, which its page opens on (UX4): CityNeeds.least() of the rows its door answers, the sidebar circle's and the Services dot's; null while every one is enough. */
     static CityNeeds.Need tileNeed(String category, List<CityNeeds.Need> all) {
@@ -4009,9 +4012,7 @@ public final class BuildScreen {
 
             List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
             List<BuildAdvice.Measure> measures = BuildAdvice.measuresOf(c.name());
-            BuildAdvice.Measure picked = measurePicked.get(c.name());
-            if (picked == null || !measures.contains(picked)) picked = worstMeasure(c, measures, all);
-            final BuildAdvice.Measure on = picked;
+            final BuildAdvice.Measure on = measureOn(c, measures, all);
             orderMeasure = on;
             orderMarket = false;
 

@@ -1254,8 +1254,15 @@ public class BuildCardCheck {
        verdict is them read the other way up, so where a row is listed it
        must be the row's colour - checked on the constants at every load and
        crowd from 25% to 300% and every cover from 25% to 100% - and the
-       figures are the owners' own.
+       figures are the owners' own. UX4 (2026-11-30): never red at 100% or
+       more - the road's red line is FREE_FLOW, which 111% served is under,
+       and a red ring read 104% - so there the verdict is tight, amber, where
+       the row's level is red (colour()).
        --------------------------------------------------------------------- */
+
+    /** A row's level as its rings' colour: red only where less than the whole of it is served (UX4). */
+    private static int colour(int level, double share) { return level == 2 && share >= 1 ? 1 : level; }
+
     static void theServed(Game g) {
         out.println("\n--- 10. served: every gauge is supply over demand, and one verdict, NEEDS YOU's lines turned over (0.7.41) ---");
 
@@ -1265,11 +1272,11 @@ public class BuildCardCheck {
             double x = k / 1000.0;
             // ...power's yellow its reserve (PW3: POWER_YELLOW, 1 / (1 + PowerDispatch.RESERVE)), water's NETWORK_YELLOW
             CityNeeds.Served net = CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, 1 / x);
-            networks &= net.level() == CityNeeds.level(x, CityNeeds.POWER_YELLOW, CityNeeds.NETWORK_RED, true);
+            networks &= net.level() == colour(CityNeeds.level(x, CityNeeds.POWER_YELLOW, CityNeeds.NETWORK_RED, true), 1 / x);
             CityNeeds.Served wet = CityNeeds.verdict(CityNeeds.Kind.WATER, CareType.NONE, 1 / x);
-            networks &= wet.level() == CityNeeds.level(x, CityNeeds.NETWORK_YELLOW, CityNeeds.NETWORK_RED, true);
+            networks &= wet.level() == colour(CityNeeds.level(x, CityNeeds.NETWORK_YELLOW, CityNeeds.NETWORK_RED, true), 1 / x);
             CityNeeds.Served road = CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, 1 / x);
-            roads &= road.level() == CityNeeds.level(x, InfrastructureManager.STRAINED, InfrastructureManager.FREE_FLOW, true);
+            roads &= road.level() == colour(CityNeeds.level(x, InfrastructureManager.STRAINED, InfrastructureManager.FREE_FLOW, true), 1 / x);
             CityNeeds.Served seats = CityNeeds.verdict(CityNeeds.Kind.HIGHER_SCHOOL, CareType.NONE, 1 / x);
             int listed = CityNeeds.level(x, CityNeeds.SEATS_YELLOW, CityNeeds.SEATS_RED, true);
             // ...a crowd off the list but over its seats (1 < x < SEATS_YELLOW) is short of 100%: amber, not listed
@@ -1289,13 +1296,16 @@ public class BuildCardCheck {
             for (CityNeeds.Served v : new CityNeeds.Served[] {net, road, seats}) {
                 words &= v.word().equals(v.level() == 0 ? CityNeeds.ENOUGH : v.share() < 1 ? CityNeeds.SHORT : CityNeeds.TIGHT)
                         && (v.level() != 0 || v.share() >= 1);
+                // UX4: "served" is said from 100% and never under it, red never from it, and the arc is whole exactly from it.
+                words &= v.words().contains(CityNeeds.SERVED) == (v.share() >= 1) && (v.level() < 2 || v.share() < 1)
+                        && (v.arc() == 1) == (v.share() >= 1);
             }
         }
-        assertTrue("a network's verdict on what it serves is NEEDS YOU's level on its load, at every load from 25% to 300% (power's yellow its reserve, PW3)", networks);
+        assertTrue("a network's verdict on what it serves is NEEDS YOU's level on its load, at every load from 25% to 300% (power's yellow its reserve, PW3) - amber where that is red with the whole of it served (UX4)", networks);
         assertTrue("...the road's, on STRAINED and FREE_FLOW", roads);
         assertTrue("...a school's seats, on who would come and be hired over them - and a crowd off the list but over its seats is amber", crowds);
         assertTrue("...care and the basic ladder, listed, the row's level; off the list, green only at 100% and amber under it", covers);
-        assertTrue("...and every word is the verdict's: enough only green and at 100% or more, short under 100%, tight from it", words);
+        assertTrue("...and every word is the verdict's: enough only green and at 100% or more, short under 100%, tight from it; \"served\" and a whole arc from 100% and only from it, red never (UX4)", words);
 
         CityNeeds.Served jerus = CityNeeds.verdict(CityNeeds.Kind.CARE, CareType.GENERAL, .9);
         assertTrue("general care at 90%, past GENERAL_YELLOW and off the list, is amber and short - no tick (Jerus's case)",
@@ -1354,9 +1364,10 @@ public class BuildCardCheck {
             };
             rows &= n.kind() != CityNeeds.Kind.POWER ? Double.doubleToLongBits(v.share()) == Double.doubleToLongBits(want)
                     : variable ? v.share() > 0 && v.share() <= want * (1 + 1e-9) : Math.abs(v.share() / want - 1) < 1e-9;
-            // listed with nothing on the way: the row's colour; never red off the list; on the way only ever lowers the level
-            rows &= n.onSite() == 0 && n.level() > 0 ? v.level() == n.level()
-                    : n.level() == 0 ? v.level() < 2 : v.level() >= n.level();
+            // listed with nothing on the way: the row's colour (amber for red with the whole of it served, UX4); never red off the list; on the
+            // way only ever lowers the level
+            rows &= n.onSite() == 0 && n.level() > 0 ? v.level() == colour(n.level(), v.share())
+                    : n.level() == 0 ? v.level() < 2 : v.level() >= colour(n.level(), v.share());
             rows &= n.reading().startsWith(n.kind() == CityNeeds.Kind.BASIC_SCHOOLS ? n.school().getLabel().toLowerCase() + " "
                     + CityNeeds.servedPct(v.share()) + " served" : n.kind() == CityNeeds.Kind.HIGHER_SCHOOL ? ""
                     // ...the through need (FR7) reads the through trips on highways, its share held to 100%
@@ -1412,7 +1423,7 @@ public class BuildCardCheck {
         assertTrue("the curve the Roads page draws against served is the road's flow at what it serves",
                 Math.abs(InfrastructureManager.throughputAtServed(road.getServed()) - road.getThroughputRatio()) < 1e-12);
 
-        // Build's tile: a served row off the list that is not enough is shown before the tick.
+        // Build's tile: a served row off the list that is not enough is shown before the tick (the one need that speaks for the category since UX4: least()).
         CityNeeds.Need short90 = new CityNeeds.Need("GENERAL CARE", "90% served", 0, .89, CityNeeds.Kind.CARE,
                 CityNeeds.Go.HEALTHCARE, CareType.GENERAL, EducationType.NONE, .9, CityNeeds.GENERAL_YELLOW,
                 CityNeeds.GENERAL_RED, false, 0, Double.NaN, 900, 1000);
@@ -1421,10 +1432,10 @@ public class BuildCardCheck {
                 CityNeeds.OTHER_CARE_RED, false, 0, Double.NaN, 1000, 1000);
         assertTrue("fixture: with general care at 90% off the list, NEEDS YOU lists nothing for Healthcare, and the tile shows "
                         + "the care, amber - with every care at 100%, nothing, and the tick",
-                CityNeeds.worst(List.of(short90, enough), CityNeeds.Go.HEALTHCARE) == null
-                && CityNeeds.worstUnlisted(List.of(short90, enough), CityNeeds.Go.HEALTHCARE) == short90
+                CityNeeds.biting(List.of(short90, enough)).isEmpty()
+                && CityNeeds.least(List.of(enough, short90), n -> n.go() == CityNeeds.Go.HEALTHCARE) == short90
                 && short90.verdictLevel() == 1 && enough.verdictLevel() == 0
-                && CityNeeds.worstUnlisted(List.of(enough), CityNeeds.Go.HEALTHCARE) == null);
+                && CityNeeds.least(List.of(enough), n -> n.go() == CityNeeds.Go.HEALTHCARE).verdictLevel() == 0);
     }
 
     /* ============================ 11. THE INTEREST ON ITS WHOLE COST ============================ */

@@ -10,9 +10,9 @@
 > (UserInterface.start at 1920x1080 on a transparent stage off the screen) with the frame's handles: every reading and
 > every press runs on the FX thread and is followed by the layout's pulses.
 
-**Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (9), [Frame](Frame.md) (9), [UserInterface](UserInterface.md) (4), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (21), [PagePictures](PagePictures.md) (9), [Frame](Frame.md) (9), [UserInterface](UserInterface.md) (5), [Game](Game.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
 
-**Used by (1):** [FrameCheck](FrameCheck.md)
+**Used by (3):** [FrameCheck](FrameCheck.md), [NeedsBarCheck](NeedsBarCheck.md), [NeedsBench](NeedsBench.md)
 
 ## Sections
 
@@ -45,7 +45,7 @@
 | line | field | says |
 |---:|---|---|
 | 36 | `private final Game g` |  |
-| 37 | `private UserInterface ui` |  |
+| 37 | `UserInterface ui` |  |
 | 38 | `private Stage stage` |  |
 | 506 | `private javafx.geometry.Insets padded` | The page column's padding before the first monthGrowing(), or null before it. |
 
@@ -73,11 +73,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 79 | 3 | `private<T> T read(Callable<T> c) throws Exception` |  |
+| 79 | 3 | `<T> T read(Callable<T> c) throws Exception` |  |
 | 84 | 1 | `public String screen() throws Exception` | The screen on show (UserInterface.currentScreen). |
 | 87 | 1 | `public String mode() throws Exception` | How the sheet is laid: "ground", "wide", "panel" or "menu" (Frame.modeName()). |
 | 90 | 1 | `public double[] window() throws Exception` | The window's size, as the stage has it. |
-| 93 | 5 | `private static double[] box(Node n)` | A node's box in the scene: {x, y, width, height}; null when it is not on the scene or not shown. |
+| 93 | 5 | `static double[] box(Node n)` | A node's box in the scene: {x, y, width, height}; null when it is not on the scene or not shown. |
 | 100 | 1 | `public double[] groundBox() throws Exception` | The stage's middle, the map's ground: its box. |
 | 103 | 1 | `public double[] sheetBox() throws Exception` | The page's sheet: its box, or null while it is put away. |
 | 106 | 1 | `public double[] pathBox() throws Exception` | The path line: its box, or null while it is not shown. |
@@ -122,7 +122,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 381 | 5 | `private void act(Runnable r) throws Exception` |  |
+| 381 | 5 | `void act(Runnable r) throws Exception` |  |
 | 388 | 1 | `public void rail(String key) throws Exception` | A rail button pressed, as the player's click does (its page again closes it). |
 | 391 | 6 | `public void key(KeyCode code) throws Exception` | A key pressed on the window, through the scene's filter as the keyboard's are; released after. |
 | 399 | 1 | `public void keyDown(KeyCode code) throws Exception` | A key pressed on the window and held (keyUp lets it go): W held while a number key opens a page. |
@@ -162,9 +162,9 @@
 | 799 | 6 | `private void head(double px)` | The path line over the page made this many pixels taller than its own height. |
 | 807 | 10 | `private void late(boolean month, Runnable change) throws Exception` | The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
 | 819 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
-| 822 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
+| 822 | 6 | `static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
 | 829 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
-| 835 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 835 | 4 | `static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
 | 841 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
 | 856 | 3 | `public void shut() throws Exception` | The stage put away. |
 

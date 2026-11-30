@@ -27,7 +27,7 @@
 
 **Uses:** [Palette](Palette.md) (29), [Kept](Kept.md) (27), [MapView](MapView.md) (8), [Icons](Icons.md) (7), [Pieces](Pieces.md) (5), [BankScreen](BankScreen.md) (5), [UserInterface](UserInterface.md) (4), [SectorScreen](SectorScreen.md) (4), [BuildScreen](BuildScreen.md) (3), [ServicesScreen](ServicesScreen.md) (3), [TradeScreen](TradeScreen.md) (3), [NeedsBar](NeedsBar.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (2), [GovernmentScreen](GovernmentScreen.md) (2), [FinancesScreen](FinancesScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [Sector](Sector.md) (1), [CentralBankScreen](CentralBankScreen.md) (1)
 
-**Used by (7):** [FollowBench](FollowBench.md), [FrameBench](FrameBench.md), [HarbourRenders](HarbourRenders.md), [JavaScan](JavaScan.md), [MapView](MapView.md), [NeedsBar](NeedsBar.md), [UserInterface](UserInterface.md)
+**Used by (8):** [FollowBench](FollowBench.md), [FrameBench](FrameBench.md), [HarbourRenders](HarbourRenders.md), [JavaScan](JavaScan.md), [MapView](MapView.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
