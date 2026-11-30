@@ -25,7 +25,7 @@
 
 **Uses:** [Auction](Auction.md) (7)
 
-**Used by (4):** [AuctionCheck](AuctionCheck.md), [DebtManager](DebtManager.md), [LongPlaytest](LongPlaytest.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (5):** [AuctionCheck](AuctionCheck.md), [DebtManager](DebtManager.md), [IssueCapCheck](IssueCapCheck.md), [LongPlaytest](LongPlaytest.md), [SaveFileCheck](SaveFileCheck.md)
 
 ## Constants
 

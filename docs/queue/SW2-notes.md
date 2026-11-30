@@ -122,6 +122,18 @@ every plant first 3, adds ignored 3, cancelling ignored 2, no plan in the advanc
 5, the depot's path without it 1, half a share 26, the wait not read 3, the
 additional order's wait not read 1.
 
+Named harnesses on this branch at 94862c287's code (0.9.235's model; the
+laptop, one harness at a time, the box being taken by a dry run): WaterFirst,
+DeathCareFirst, BuildersFirst, ConstructionControl, ConstructionTrap,
+ForeignCrews, FoundingYard, GapOrder, WaterStaff, Water, EssentialWorks,
+WorksFinance, AutoBuild, AskProceeds, BuildAdvice, BuildCard, BuildingData,
+SaveFile, Stale, Kept, LongPlaytest: exit 3 (one known red, KeptCheck's Profit
+page policyRow, known-reds.txt's HT1-H; one path assertion of AutoBuildCheck
+OBSERVED, not counted). LongPlaytest's run had water short in 24 months, a
+works of the city's on site in 13 of them and the rule on in 14 (m352 to m951),
+142,182 points over the crews' share. After the merge of 0.9.236, WaterFirstCheck
+is green again (month 9 against 31).
+
 ## 6. For SW3 (next in the queue, not this batch's)
 
 HW1's threshold decides whether a works is ordered at all. Read at the works'
