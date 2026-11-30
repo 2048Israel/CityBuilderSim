@@ -1999,7 +1999,7 @@ final class BankScreen {
                 double share = register.deskShare(c);
                 if (share <= 0) continue;
                 h2.getChildren().add(chip(String.format("%s %.1f%% at %s", Equity.COMPANIES[c], share * 100,
-                        tightMoney(toDollars(exchange.mark(c)), false).replace('-', '\u2212')), Palette.MONEY));
+                        unitPrice(exchange.mark(c)).replace('-', '\u2212')), Palette.MONEY));
             }
             if (h2.getChildren().isEmpty()) h2.getChildren().add(muted("It holds nothing."));
             return h2;
@@ -2024,9 +2024,9 @@ final class BankScreen {
             if (orders.length() > 0) orders.append("; ");
             orders.append(Equity.COMPANIES[c]).append(':');
             if (bid > 0) orders.append(String.format(" bids for %,.0f at %s", bid,
-                    tightMoney(toDollars(exchange.bestBidOf(c, Exchange.DESK)), false)));
+                    unitPrice(exchange.bestBidOf(c, Exchange.DESK))));
             if (ask > 0) orders.append(String.format("%s asks %,.0f at %s", bid > 0 ? "," : "", ask,
-                    tightMoney(toDollars(exchange.bestAskOf(c, Exchange.DESK)), false)));
+                    unitPrice(exchange.bestAskOf(c, Exchange.DESK))));
         }
         String said = "It bids for every company a little under what the register says a share is worth, for what "
                 + "its capital carries, and asks a little over it for what it holds - carried at the quote or the "
@@ -2259,13 +2259,13 @@ final class BankScreen {
         double onOffer = exchange.deskExcessOnOffer();
         desk.getChildren().add(statementLine("...at fair value, of the bank's equity",
                 String.format("%.0f%% of a %.0f%% cap%s", bookShare * 100, Exchange.BOOK_LIMIT * 100,
-                        onOffer > 0 ? ", " + tightMoney(toDollars(onOffer), false) + " over it on offer at fair value" : ""),
+                        onOffer > 0 ? ", " + tightMoney(toDollars(onOffer)) + " over it on offer at fair value" : ""),
                 bookShare > Exchange.BOOK_LIMIT ? Palette.WARN : Palette.TEXT_MUTED));
         if (largestName != null) {
             double itsOffer = exchange.deskExcessOnOffer(Equity.indexOf(largestName));
             desk.getChildren().add(statementLine("...its largest holding, " + largestName,
                     String.format("%.0f%% of a %.0f%% cap%s", largest * 100, Exchange.POSITION_LIMIT * 100,
-                            itsOffer > 0 ? ", " + tightMoney(toDollars(itsOffer), false) + " of it on offer at fair value" : ""),
+                            itsOffer > 0 ? ", " + tightMoney(toDollars(itsOffer)) + " of it on offer at fair value" : ""),
                     largest > Exchange.POSITION_LIMIT ? Palette.WARN : Palette.TEXT_MUTED));
         }
         StringBuilder positions = new StringBuilder();
@@ -2274,7 +2274,7 @@ final class BankScreen {
             if (held <= 0) continue;
             if (positions.length() > 0) positions.append(", ");
             positions.append(String.format("%s %.1f%% of the company at %s",
-                    Equity.COMPANIES[c], held * 100, tightMoney(toDollars(exchange.mark(c)), false)));
+                    Equity.COMPANIES[c], held * 100, unitPrice(exchange.mark(c))));
         }
         desk.getChildren().add(statementNote(positions.length() == 0
                 ? "The desk holds nothing. It bids for every company a little under what the register says"
@@ -2293,9 +2293,9 @@ final class BankScreen {
             if (orders.length() > 0) orders.append("; ");
             orders.append(Equity.COMPANIES[c]).append(':');
             if (bid > 0) orders.append(String.format(" bids for %,.0f at %s", bid,
-                    tightMoney(toDollars(exchange.bestBidOf(c, Exchange.DESK)), false)));
+                    unitPrice(exchange.bestBidOf(c, Exchange.DESK))));
             if (ask > 0) orders.append(String.format("%s asks %,.0f at %s", bid > 0 ? "," : "", ask,
-                    tightMoney(toDollars(exchange.bestAskOf(c, Exchange.DESK)), false)));
+                    unitPrice(exchange.bestAskOf(c, Exchange.DESK))));
         }
         desk.getChildren().add(statementNote(orders.length() == 0
                 ? (exchange.isOpen() ? "Nothing of its own rests on the book." : "It posts nothing: it has no capital to trade with.")

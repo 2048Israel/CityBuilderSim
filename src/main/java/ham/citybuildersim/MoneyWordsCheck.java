@@ -445,7 +445,7 @@ public class MoneyWordsCheck {
             check("the stage's statement count is its model census", g.getHouseholds().statementFor(families,
                     FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).households() == families.get(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage));
             check("the stage's open ledger shows its own savings", lineShows(bench, "Put by",
-                    ham.citybuildersim.ui.Money.tightMoney(bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).savings() * 1000, false)));
+                    ham.citybuildersim.ui.Money.tightMoney(bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.ELITE, stage).savings() * 1000)));
         }
         check("both former tiers are named on the page", words.contains(college.label()) && words.contains(elite.label()));
         check("the owner family has its own line", words.contains(bal.owners().label()) && bench.householdCells().contains("OUT:" + bal.owners().key()));
@@ -465,12 +465,12 @@ public class MoneyWordsCheck {
             bench.householdCell("OUT:" + own.key());
             bench.drawKept(page);
             check("the open ledger shows the model's savings for " + own.label(), lineShows(bench, "Put by",
-                    ham.citybuildersim.ui.Money.tightMoney(own.savings() * 1000, false)));
+                    ham.citybuildersim.ui.Money.tightMoney(own.savings() * 1000)));
         }
         String[] labels = {"Estate cash passed to heirs", "Estate debt repaid", "Estate debt written off", "Tax on realised gains", "Tax on dividends"};
         double[] amounts = {bal.getEstatePassed(), bal.getEstateRepaid(), bal.getEstateWrittenOff(), bal.getCapitalGainsTax(), bal.getDividendTax()};
         for (int i = 0; i < labels.length; i++) {
-            String amount = ham.citybuildersim.ui.Money.tightMoney(amounts[i] * 1000, false);
+            String amount = ham.citybuildersim.ui.Money.tightMoney(amounts[i] * 1000);
             check("the page shows the model's " + labels[i], lineShows(bench, labels[i], amount), amount);
         }
         check("the fixture records a yearly debt survey", !g.getHistorySave().getDebtSurveys().isEmpty());
@@ -485,7 +485,7 @@ public class MoneyWordsCheck {
             Set<String> debtWords = pageWords(bench);
             check("debt table names the kinds and the holder median, " + (adult ? "adult" : "household"),
                     debtWords.contains("Credit cards") && debtWords.contains("Median")
-                    && debtWords.contains(ham.citybuildersim.ui.Money.tightMoney(card.medianAmongHolders() * 1000, false)));
+                    && debtWords.contains(ham.citybuildersim.ui.Money.tightMoney(card.medianAmongHolders() * 1000)));
             check("debt burden uses the selected tier and stage's model", lineShows(bench, "Debt / assets",
                     String.format(java.util.Locale.ROOT, "%.2f%%", 100 * survey.debtToAssets())));
         }
@@ -522,7 +522,7 @@ public class MoneyWordsCheck {
         bench.passes();
         check("the real redraw keeps the same scroller and its position", scroll == bench.householdScroller() && scroll.getVvalue() == .43);
         check("the redraw updates the estate line to the new month's model", bal.getEstatePassed() == 0
-                && lineShows(bench, labels[0], ham.citybuildersim.ui.Money.tightMoney(0, false)));
+                && lineShows(bench, labels[0], ham.citybuildersim.ui.Money.tightMoney(0)));
         check("the redraw retains the month's disclosure nodes", bench.nodesOnPage().containsAll(nodes));
         bench.release();
     }

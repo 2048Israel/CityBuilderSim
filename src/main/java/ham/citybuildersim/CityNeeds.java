@@ -175,7 +175,7 @@ public final class CityNeeds {
     /** The same four shapes without the toolkit (Formats), for a harness and a log. */
     public static final Words PLAIN = new Words() {
         @Override public String people(double count)       { return Formats.INSTANCE.count(count); }
-        @Override public String money(double thousands)    { return Formats.INSTANCE.amount(thousands); }
+        @Override public String money(double thousands)    { return Formats.INSTANCE.sum(thousands); }
         @Override public String shortNumber(double value) {
             if (value >= 1_000_000) return String.format("%.1fM", value / 1_000_000);
             if (value >= 10_000)    return String.format("%.0fk", value / 1_000);

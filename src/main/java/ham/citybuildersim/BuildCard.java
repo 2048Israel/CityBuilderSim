@@ -1212,7 +1212,7 @@ public final class BuildCard {
                 if ("City".equals(c.payer)) yours = true; else theirs = true;
             }
         }
-        String word = game.getLastInvestment(slot);
+        String word = Formats.INSTANCE.read(game.getLastInvestment(slot));
         double estimate = game.getBusinessInvestment().estimatedMonthlyProfit(owner.key(), t);
         return new Investors(t.getName(), slot, owner, theirs, theirs && yours, onSite,
                 onSite > 0 ? game.onSitePaceMonths(t) : 0, word == null ? "" : word, gate(game, nu, owner, estimate), estimate,
@@ -1546,7 +1546,7 @@ public final class BuildCard {
             ham.citybuildersim.sectors.SpreadPlanner.Candidate c = p.appraise(nu, plans);
             double fleet = ham.citybuildersim.sectors.ProcessingSector.fleetCapital(nu,
                     ham.citybuildersim.sectors.SpreadPlanner.values(game.getMarkets()));
-            return new Weighed(c.earns(), c.cost(), vans, fleet, p.planner().hurdle(p, plans, game, c.cost()), c.failed(), c.why());
+            return new Weighed(c.earns(), c.cost(), vans, fleet, p.planner().hurdle(p, plans, game, c.cost()), c.failed(), Formats.INSTANCE.read(c.why()));
         }
         if (!(owner instanceof ham.citybuildersim.sectors.ExtractionSector e)) return null;
         String feed;
@@ -1566,7 +1566,7 @@ public final class BuildCard {
         double earns = e.estimatedMonthlyProfit(nu, plans);
         ham.citybuildersim.sectors.SpreadPlanner.Candidate c = ham.citybuildersim.sectors.SpreadPlanner.judge(t, earns, cost,
                 feed, e.planner().city(e, plans, game), null);
-        return new Weighed(earns, cost, vans, fleet, e.planner().hurdle(e, plans, game, cost), c.failed(), c.why());
+        return new Weighed(earns, cost, vans, fleet, e.planner().hurdle(e, plans, game, cost), c.failed(), Formats.INSTANCE.read(c.why()));
     }
 
     /**
@@ -1896,7 +1896,7 @@ public final class BuildCard {
     /**
      * One sector's investors.
      *
-     * @param word        the word it filed for the month (Game.getLastInvestment()); "" until a month has run
+     * @param word        the word it filed for the month (Game.getLastInvestment()), its money as a page prints it (Formats.read()); "" until a month has run
      * @param kind        the word's kind, investors on site and the land-blocked list counted (wordKind())
      * @param buildings   each market building it owns, with its own line, in the catalogue's order - Retail's
      *                    bank branch among them (ownerOf())
@@ -1930,7 +1930,7 @@ public final class BuildCard {
             onSite += i.onSite();
             months = Math.max(months, i.months());
         }
-        String word = game.getLastInvestment(sector.key());
+        String word = Formats.INSTANCE.read(game.getLastInvestment(sector.key()));
         if (word == null) word = "";
         boolean blocked = game.getLandBlockedSectors().contains(sector.key());
         return new SectorInvestors(sector, word, wordKind(word, theirs, blocked), all,

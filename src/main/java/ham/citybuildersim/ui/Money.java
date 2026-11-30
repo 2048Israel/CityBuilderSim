@@ -33,10 +33,11 @@ public final class Money {
        "$2,300,000" on the strip and "$2.3B" in the vital six inches above it -
        a thousand-fold apart, on one screen, at the same moment.
 
-       So this converts, and it abbreviates: k above ten thousand, M above a
-       million, B above a billion, T above a trillion (0.7.20), Q above a
-       quadrillion (0.7.54). Everything that shows city money goes through it,
-       which is what makes the two figures agree.
+       So this converts, and it abbreviates: the unit and the figures are the
+       model's one formatter's since UX8 (Formats, THE FIGURES READ ONE WAY:
+       whole dollars under ten thousand, then three figures in k, M, B or T).
+       Everything that shows city money goes through it, which is what makes
+       the two figures agree.
 
        WHAT DOES NOT COME HERE: anything that is not money in the model's unit.
        An exchange rate is a ratio, a percentage is a percentage, and a price
@@ -146,10 +147,8 @@ public final class Money {
         return formatter.format(Math.round(count));
     }
 
-    /** A wage or a price the model holds in thousands, in the dollars it is. */
-    public static String cash(double thousands) {
-        return Currency.writing().write(formatter.format(Math.round(toDollars(thousands))));
-    }
+    /** A wage or a price the model holds in thousands, in the dollars it is: unitPrice(). */
+    public static String cash(double thousands) { return unitPrice(thousands); }
 
     /**
      * Thousands into dollars, for the one screen that has to talk about a family.
@@ -165,60 +164,20 @@ public final class Money {
     public static double toDollars(double thousands) { return thousands * 1000; }
 
     /**
-     * Money at a width that cannot overflow its column.
-     *
-     * THE READABILITY BUG THIS FIXES. The per-tier table formatted every cell as
-     * "$" + a comma-grouped total into fields of six to nine characters. A city
-     * of eighty thousand earns tens of millions, so almost every cell was wider
-     * than the cell it was in - and a mono table whose first row overflows is
-     * not a table any more, it is nine columns of numbers sliding sideways past
-     * each other. Compact above a hundred thousand keeps every cell inside seven
-     * characters up to a thousand quadrillion dollars, which only a city of
-     * billions passes ("$1,317.0Q", 0.7.54).
+     * Money given in dollars, at a width that cannot overflow its column: the
+     * one shape of a sum (Formats.dollars()). Until 0.7.20 the per-tier table
+     * wrote every digit, and a city of eighty thousand had a table of numbers
+     * sliding sideways past each other.
      */
-    public static String tightMoney(double value) { return tightMoney(value, true); }
-
-    /**
-     * @param compact where to start abbreviating.
-     *
-     *        Two thresholds, because the two views of the tier table hold
-     *        numbers three orders apart. A city total wants k and M from ten
-     *        thousand up, or the column goes ragged - "$418k" beside
-     *        "-$87,579" is the same misalignment in a politer font. A family's
-     *        budget wants every digit to a million, because "$19k a month" is
-     *        an answer nobody asked for when the question was "can they pay
-     *        the rent".
-     */
-    public static String tightMoney(double value, boolean compact) {
-        double a = Math.abs(value);
-        String sign = value < 0 ? "-" : "";
-        Currency w = Currency.writing();
-        // Trillions (0.7.20): the load list printed a big city as "$3108.1B".
-        // And each unit from where the one below it would print a thousand (0.7.40): 999.97B is
-        // "$1.0T", not "$1000.0B", and 999,600 in a compact column "$1.0M", not "$1000k".
-        // ...and quadrillions (0.7.54), grouped past a thousand of them: a 10 billion city.
-        if (a >= 1e15 || tenths(a / 1e12) >= 1000)         return sign + w.write(String.format("%,.1fQ", a / 1e15));
-        if (a >= 1e12 || tenths(a / 1e9) >= 1000)          return sign + w.write(String.format("%.1fT", a / 1e12));
-        if (a >= 1_000_000_000 || tenths(a / 1e6) >= 1000) return sign + w.write(String.format("%.1fB", a / 1_000_000_000));
-        if (a >= 1_000_000 || (compact && Math.round(a / 1e3) >= 1000)) return sign + w.write(String.format("%.1fM", a / 1_000_000));
-        if (compact && a >= 10_000) return sign + w.write(String.format("%.0fk", a / 1_000));
-        // ...and no sign on a figure that rounds to no dollars at all: "-$0" is a direction.
-        long whole = Math.round(a);
-        return (whole == 0 ? "" : sign) + w.write(formatter.format(whole));
-    }
-
-    /** A figure to one place, as "%.1f" prints it: where a unit's figure would read a thousand. */
-    private static double tenths(double v) { return Math.round(v * 10) / 10.0; }
+    public static String tightMoney(double dollars) { return Formats.INSTANCE.dollars(dollars); }
 
     /** City money. Takes THOUSANDS - the unit the whole model counts in. */
     public static String money(double thousands) {
-        return tightMoney(toDollars(thousands));
+        return Formats.INSTANCE.sum(thousands);
     }
 
-    /** The same, with every digit rather than an abbreviation. */
-    public static String moneyFull(double thousands) {
-        return tightMoney(toDollars(thousands), false);
-    }
+    /** ...the same since UX8: until then every digit up to a million, so one column read "$948,454" beside "$1.0M". */
+    public static String moneyFull(double thousands) { return money(thousands); }
 
     /** A money figure under this either way, thousands, is too small for a line or a word of its own on a screen: half a thousand of today's (2025's) dollars, priced at the founding's level (times PriceLevel.FACTOR, as every nominal anchor is: EP2), $12.95 of 1900. */
     public static final double NOTHING = .5 * PriceLevel.FACTOR;
@@ -254,25 +213,14 @@ public final class Money {
     /** An already formatted number with the city's sign put around it (Currency.write()): the one door a screen's own figure takes to be money. */
     public static String write(String number) { return Currency.writing().write(number); }
 
-    /** The city's qualified sign, for prose that names the city's money where a foreign one is in sight: "D$" for the Danzik dollar, "kr" for a krona. */
-    public static String ours() { return Currency.writing().qualifiedSymbol(); }
+    /** The city's sign, for prose that names the city's money: "the $" - the one sign every page writes (UX8; until then "D$" where a foreign one was in sight, so one vault was $5.3T on a page and D$5.3T on the next). */
+    public static String ours() { return sign(); }
 
     /** The city's bare sign, "$" unless it chose another (FM1): for a legend or a field's caption, never for a figure - write() places the sign. */
     public static String sign() { return Currency.writing().symbol(); }
 
-    /**
-     * signed(), in the k/M column a city-scale statement wants.
-     *
-     * The balance-of-payments ledger reads in millions on every line but one,
-     * and moneyFull() printed that one as "-$336,443" beside "+$51.2M". A
-     * column that changes units line to line is a column nobody can scan.
-     * A figure that rounds to no dollars prints "$0", and only that one (EP2).
-     */
-    public static String signedTight(double thousands, boolean negate) {
-        if (Math.round(Math.abs(toDollars(thousands))) == 0) return money(0);
-        boolean minus = negate != (thousands < 0);
-        return (minus ? "\u2212" : "+") + money(Math.abs(thousands));
-    }
+    /** signed(), and since UX8 the same: until then the one of the two that abbreviated. */
+    public static String signedTight(double thousands, boolean negate) { return signed(thousands, negate); }
 
     /**
      * A movement, signed - and a zero movement is written without one.
@@ -284,7 +232,7 @@ public final class Money {
     public static String signed(double thousands, boolean negate) {
         if (Math.round(Math.abs(toDollars(thousands))) == 0) return money(0);
         boolean minus = negate != (thousands < 0);
-        return (minus ? "\u2212" : "+") + moneyFull(Math.abs(thousands));
+        return (minus ? "−" : "+") + money(Math.abs(thousands));
     }
 
     /** Foreign money, abbreviated. */
@@ -292,29 +240,19 @@ public final class Money {
         return marked(Currency.FOREIGN_SYMBOL, money(thousands));
     }
 
-    /** ...and with every digit. */
-    public static String usdFull(double thousands) {
-        return marked(Currency.FOREIGN_SYMBOL, moneyFull(thousands));
-    }
+    /** ...the same since UX8, as moneyFull() is. */
+    public static String usdFull(double thousands) { return usd(thousands); }
 
     /**
      * A price small enough that the cents matter - a unit on the shelf, an
-     * hourly rate, anything a lopped currency has just made tiny.
+     * hourly rate, a share, anything a lopped currency has just made tiny:
+     * Formats.amount()'s shape, "$41.20", "$0.0238".
      *
-     * tightMoney() rounds to the dollar, which is right for a treasury and
-     * useless for a loaf: the redenomination preview exists to show a $20 unit
+     * money() rounds to the dollar, which is right for a treasury and useless
+     * for a loaf: the redenomination preview exists to show a $20 unit
      * becoming a $0.02 one, and rounding draws both as "$0".
      */
-    public static String unitPrice(double thousands) {
-        double d = toDollars(thousands);
-        double a = Math.abs(d);
-        Currency w = Currency.writing();
-        if (a >= 1_000) return tightMoney(d, false);
-        if (a >= 1)     return w.write(String.format("%,.2f", d));
-        if (a >= .001)  return w.write(String.format("%.4f", unsigned0(d, 4)));
-        if (a > 0)      return w.write(String.format("%.6f", unsigned0(d, 6)));   // EP1: at 1900's prices a price under a tenth of a cent is common, and four decimals left it one figure ($0.0003)
-        return w.write("0");
-    }
+    public static String unitPrice(double thousands) { return Formats.INSTANCE.amount(thousands); }
 
     /**
      * A ground price as the player reads it since 0.7.68: a square metre

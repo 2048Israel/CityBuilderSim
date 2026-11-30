@@ -667,7 +667,7 @@ final class RankingsScreen {
         if (!Double.isFinite(v)) return "—";
         if (m.money()) {
             // FM1: the city's own money is written by the city's sign, where it placed it; the world's two dollars take "US$" before the figure.
-            String tight = Money.tightMoney(v, false);
+            String tight = Money.tightMoney(v);
             return (settings.money() == Rankings.Money.CITY ? ui.game.getCurrency().qualify(tight)
                     : Money.marked(Currency.FOREIGN_SYMBOL, tight)).replace('-', '−');
         }

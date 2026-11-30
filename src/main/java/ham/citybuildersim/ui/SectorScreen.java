@@ -844,7 +844,7 @@ final class SectorScreen {
         if (tag != null) first.getChildren().add(2, Kept.scope("built", () -> tag(tag, Palette.BUILDING)));
         VBox lines = Kept.column(4, first);
         if (si.owner() == ui.game.getSectors().retail()) {
-            String bank = ui.game.getLastInvestment("Bank");
+            String bank = Formats.INSTANCE.read(ui.game.getLastInvestment("Bank"));
             if (bank != null && !bank.isEmpty()) {
                 lines.getChildren().add(Kept.scope("bank", () -> {
                     BuildCard.WordKind bk = BuildCard.wordKind(bank);
@@ -1395,7 +1395,7 @@ final class SectorScreen {
     }
 
     HBox bookDetailRow(String label, double amount, boolean indented) {
-        return bookDetailRow(label, tightMoney(toDollars(amount), false), indented, null);
+        return bookDetailRow(label, tightMoney(toDollars(amount)), indented, null);
     }
 
     /** A sentence at the bottom of an opened line, when the split has something to say. */
@@ -1629,7 +1629,7 @@ final class SectorScreen {
 
     /** A footer figure of the shippers table. */
     Label shipperTotal(double amount) {
-        Label l = Kept.label(tightMoney(toDollars(amount), false));
+        Label l = Kept.label(tightMoney(toDollars(amount)));
         l.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_HEAD));
         return l;
     }
@@ -1637,7 +1637,7 @@ final class SectorScreen {
     /** A shipper's figure for a division: a door to its input line, or a dash that opens nothing where the division billed it nothing. */
     Label shipperFigure(double amount, Sector sector, String tone, String word) {
         boolean billed = amount > 0;
-        Label l = Kept.label(billed ? tightMoney(toDollars(amount), false) : "—");
+        Label l = Kept.label(billed ? tightMoney(toDollars(amount)) : "—");
         l.setStyle(Palette.figure(Palette.SIZE_CAPTION, billed ? tone : Palette.TEXT_MUTED)
                 + (billed && sector != null ? " -fx-cursor: hand;" : ""));
         // Kept (KP4): the underline a hover gives is chosen from isHover() where it is set, and set on both sides.
@@ -1797,7 +1797,7 @@ final class SectorScreen {
             box.getChildren().add(bookDetailNote(String.format(
                     "These posts are %.0f%% filled. Fully staffed the wage bill would be %s, "
                     + "and the business would be making what its buildings can make.",
-                    sector.getAverageFill() * 100, tightMoney(toDollars(full), false))));
+                    sector.getAverageFill() * 100, tightMoney(toDollars(full)))));
         }
         long standing = 0;
         for (long p : sector.postsPerTier()) standing += p;
@@ -1850,7 +1850,7 @@ final class SectorScreen {
         if (Math.abs(payable - importTax) >= .0000005) {
             box.getChildren().add(Kept.scope("charged", () -> bookDetailRow(
                     String.format("Charged on %s sold here, at %.1f%%",
-                            tightMoney(toDollars(taxable), false), rate * 100),
+                            tightMoney(toDollars(taxable)), rate * 100),
                     -(payable - importTax), false)));
         }
         if (Math.abs(importTax) >= .0000005) {
@@ -1862,7 +1862,7 @@ final class SectorScreen {
         if (zeroRated > 0) {
             box.getChildren().add(Kept.scope("zero-rated", () -> bookDetailRow(
                     String.format("Zero-rated: %s shipped abroad",
-                            tightMoney(toDollars(zeroRated), false)), "—", false, null)));
+                            tightMoney(toDollars(zeroRated))), "—", false, null)));
         }
         box.getChildren().add(bookDetailNote(payable - credit < 0
                 ? "The city owes this business tax this month rather than the other way round. "
@@ -2046,7 +2046,7 @@ final class SectorScreen {
         SectorBooks.Shares share = ui.game.getSectorBooks().shares(sector.key());
         if (share != null && share.shares() > 0) {
             double eps = now.netIncome() / share.shares();
-            rows.add(ratio("Earnings a share", tightMoney(toDollars(eps), false) + " a month",
+            rows.add(ratio("Earnings a share", tightMoney(toDollars(eps)) + " a month",
                     eps < 0 ? Palette.BAD : Palette.TEXT_LABEL, "What it kept this month over its shares."));
         }
         // ...and its format's own (spec 4.6).
@@ -2073,7 +2073,7 @@ final class SectorScreen {
             }
             case CARRIERS -> {
                 if (sector.getWorkers() > 0 && rev > 0) rows.add(ratio("Revenue a worker",
-                        tightMoney(toDollars(rev / sector.getWorkers()), false) + " a month", Palette.TEXT_LABEL,
+                        tightMoney(toDollars(rev / sector.getWorkers())) + " a month", Palette.TEXT_LABEL,
                         "This month's revenue over the workers it has today."));
             }
             default -> { }
@@ -2241,7 +2241,7 @@ final class SectorScreen {
                 "Twelve months at this month's profit, over its owners' equity averaged across the two months."));
         SectorBooks.Shares share = ui.game.getSectorBooks().shares(sector.key());
         if (share != null && share.shares() > 0) {
-            rows.add(ratio("Book a share", tightMoney(toDollars(equity / share.shares()), false),
+            rows.add(ratio("Book a share", tightMoney(toDollars(equity / share.shares())),
                     equity < 0 ? Palette.BAD : Palette.TEXT_LABEL, "Its owners' equity over its shares."));
         }
         SectorStatements.Format f = sector.statementFormat();
@@ -2353,7 +2353,7 @@ final class SectorScreen {
         javafx.scene.layout.FlowPane strip = Kept.flow(18, 8);
         // The price is the quote (EM2): the middle of the book, or the last trade held inside a side that stands. The bid, the ask and
         // the last trade are beside it, so a price far from the book can be seen to be one.
-        strip.getChildren().add(miniFigure("QUOTE", tightMoney(toDollars(price), false), market.quoteWords(company),
+        strip.getChildren().add(miniFigure("QUOTE", tightMoney(toDollars(price)), market.quoteWords(company),
                 dear ? Palette.WARN : cheap ? Palette.GOOD : Palette.TEXT_HEAD,
                 "The share's price: the middle of the best bid and the best ask while both rest; with one side empty, the last trade, "
                         + "never over the ask that stands nor under the bid; with neither, the last trade; fair value before the first trade."
@@ -2361,16 +2361,16 @@ final class SectorScreen {
                         + "register reckons it is worth." : cheap ? " Below fair value by more than the tolerance: sellers "
                         + "took less to get out." : "")));
         double bestBid = market.bestBid(company), bestAsk = market.bestAsk(company);
-        strip.getChildren().add(miniFigure("BID / ASK", (Double.isNaN(bestBid) ? "none" : tightMoney(toDollars(bestBid), false)) + " / "
-                + (Double.isNaN(bestAsk) ? "none" : tightMoney(toDollars(bestAsk), false)), "on the book now", Palette.TEXT_HEAD, null));
-        strip.getChildren().add(miniFigure("LAST", market.hasTraded(company) ? tightMoney(toDollars(shareBook.lastPrice()), false) : "none",
+        strip.getChildren().add(miniFigure("BID / ASK", (Double.isNaN(bestBid) ? "none" : tightMoney(toDollars(bestBid))) + " / "
+                + (Double.isNaN(bestAsk) ? "none" : tightMoney(toDollars(bestAsk))), "on the book now", Palette.TEXT_HEAD, null));
+        strip.getChildren().add(miniFigure("LAST", market.hasTraded(company) ? tightMoney(toDollars(shareBook.lastPrice())) : "none",
                 market.hasTraded(company) ? "traded " + CityCalendar.format(shareBook.lastTradeMonth()) : "it has not traded yet",
                 Palette.TEXT_HEAD, null));
         // ...and what it is (EM1): its money past a cushion at face, and its business on what it earns.
         boolean onRecord = register.valuedOnRecord(company);
         double spareShare = market.fairSpare(company);
-        strip.getChildren().add(miniFigure("FAIR VALUE", tightMoney(toDollars(fairValue), false), onRecord
-                        ? tightMoney(toDollars(spareShare), false) + " money + " + tightMoney(toDollars(fairValue - spareShare), false) + " business"
+        strip.getChildren().add(miniFigure("FAIR VALUE", tightMoney(toDollars(fairValue)), onRecord
+                        ? tightMoney(toDollars(spareShare)) + " money + " + tightMoney(toDollars(fairValue - spareShare)) + " business"
                         : "on its prospects, in its first year",
                 Palette.TEXT_HEAD, onRecord
                         ? String.format("The money it holds past %.0f months of its costs - its till, its dollars abroad and the bonds it holds - "
@@ -2399,8 +2399,8 @@ final class SectorScreen {
         strip.getChildren().add(miniFigure("TRADED", market.getVolume(company) > 0
                 ? String.format("%,.0f", market.getVolume(company)) : "none", "shares this month", Palette.TEXT_HEAD, null));
         double paid = register.getDividendThisMonth(company);
-        strip.getChildren().add(miniFigure("DIVIDEND", tightMoney(toDollars(paid), false), "this month", Palette.TEXT_HEAD, null));
-        strip.getChildren().add(miniFigure("BOOK", tightMoney(toDollars(register.bookPerShare(company, bookEquity)), false),
+        strip.getChildren().add(miniFigure("DIVIDEND", tightMoney(toDollars(paid)), "this month", Palette.TEXT_HEAD, null));
+        strip.getChildren().add(miniFigure("BOOK", tightMoney(toDollars(register.bookPerShare(company, bookEquity))),
                 "a share is worth on the books", Palette.TEXT_HEAD, null));
         double retired = register.getBoughtBackThisMonth(company);
         if (retired > 0 && register.getShares(company) + retired > 0) {
@@ -2518,7 +2518,7 @@ final class SectorScreen {
                 int line = 1;
                 for (OrderBook.Level level : levels) {
                     if (line > 5) break;
-                    t.add(gridCell(tightMoney(toDollars(level.price()), false), Palette.TEXT_BODY,
+                    t.add(gridCell(tightMoney(toDollars(level.price())), Palette.TEXT_BODY,
                             Palette.SIZE_CAPTION, false), 0, line);
                     t.add(gridCell(String.format("%,.0f", level.quantity()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, line);
                     t.add(gridCell(String.valueOf(level.orders()), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, line);
@@ -2901,7 +2901,7 @@ final class SectorScreen {
         l.add(Sector.Line.note(spreadInfo(key)));
         l.add(Sector.Line.of("Leverage", String.format("%.2f", unsigned0(now.leverage(), 2)),
                 now.leverage() > .7 ? Sector.Line.Tone.BAD : now.leverage() > .5 ? Sector.Line.Tone.WARN : Sector.Line.Tone.GOOD));
-        l.add(Sector.Line.of("Principal outstanding", tightMoney(toDollars(credit.getPrincipal(key)), false)));
+        l.add(Sector.Line.of("Principal outstanding", tightMoney(toDollars(credit.getPrincipal(key)))));
         l.add(Sector.Line.of("Loans running", String.valueOf(credit.getLoanCount(key))));
         /*
          * INTERIM FINANCING (0.7.12, round 5): what the bank lent it after a
@@ -2912,10 +2912,10 @@ final class SectorScreen {
         if (interim > 0) {
             int n = credit.getInterimCount(key);
             l.add(Sector.Line.of("...of it, interim financing",
-                    tightMoney(toDollars(interim), false) + String.format("   %d loan%s, ranked first", n, n == 1 ? "" : "s"),
+                    tightMoney(toDollars(interim)) + String.format("   %d loan%s, ranked first", n, n == 1 ? "" : "s"),
                     Sector.Line.Tone.WARN));
         }
-        l.add(Sector.Line.of("Interest this month", tightMoney(toDollars(credit.getMonthlyInterest(key)), false), none));
+        l.add(Sector.Line.of("Interest this month", tightMoney(toDollars(credit.getMonthlyInterest(key))), none));
         // A sector is many firms (0.7.8): the share of them that default a
         // year at its leverage, the curve the bank writes the month's slice
         // off and sets its allowance aside by.
@@ -2933,16 +2933,16 @@ final class SectorScreen {
         double bonds = credit.getBondPrincipal(key), loans = credit.getLoanPrincipal(key);
         if (bonds > 0 || market.getLifeIssues() > 0) {
             l.add(Sector.Line.head("Its bank loans and its bonds"));
-            l.add(Sector.Line.of("Bank loans", tightMoney(toDollars(loans), false)
+            l.add(Sector.Line.of("Bank loans", tightMoney(toDollars(loans))
                     + (loans > 0 ? String.format("   at %.2f%% on average", credit.getLoanInterest(key) * 12 / loans * 100) : "")));
-            l.add(Sector.Line.of("Bonds", tightMoney(toDollars(bonds), false)
+            l.add(Sector.Line.of("Bonds", tightMoney(toDollars(bonds))
                     + (bonds > 0 ? String.format("   at %.2f%% on average", market.averageCoupon(key) * 100) : "")));
             if (loans + bonds > 0) {
                 l.add(Sector.Line.of("...its debt in bonds", String.format("%.0f%%", bonds / (loans + bonds) * 100)));
             }
         }
         if (market.faceHeldBy(key) > 0) {
-            l.add(Sector.Line.of("Other businesses' bonds it holds", tightMoney(toDollars(market.faceHeldBy(key)), false)));
+            l.add(Sector.Line.of("Other businesses' bonds it holds", tightMoney(toDollars(market.faceHeldBy(key)))));
         }
         /*
          * ITS INSURED MORTGAGES (0.7.11), beside its other debt: the
@@ -2959,18 +2959,18 @@ final class SectorScreen {
                         credit.getInsuredMortgageRate() * 100, Mortgage.MORTGAGE_TERM_MONTHS / 12)));
             } else {
                 l.add(Sector.Line.of(String.format("Owed on %d mortgage%s", mortgages, mortgages == 1 ? "" : "s"),
-                        tightMoney(toDollars(credit.getMortgagePrincipal(key)), false)));
+                        tightMoney(toDollars(credit.getMortgagePrincipal(key)))));
                 l.add(Sector.Line.note(String.format(
                         "Insured by the city. The rate is fixed for %d years and renews at the day's; the "
                         + "payment pays it off over %d. Only the interest is a cost on its statement - the "
                         + "principal is money it owes going back.", Mortgage.MORTGAGE_TERM_MONTHS / 12,
                         Mortgage.MORTGAGE_AMORTIZATION_MONTHS / 12)));
                 l.add(Sector.Line.of("...its other debt",
-                        tightMoney(toDollars(credit.getPrincipal(key) - credit.getMortgagePrincipal(key)), false)));
+                        tightMoney(toDollars(credit.getPrincipal(key) - credit.getMortgagePrincipal(key)))));
                 l.add(Sector.Line.of("At", String.format("%.2f%% a year, on average", credit.getMortgageRate(key) * 100)));
-                l.add(Sector.Line.of("The monthly payment", tightMoney(toDollars(credit.getMortgagePayment(key)), false)));
+                l.add(Sector.Line.of("The monthly payment", tightMoney(toDollars(credit.getMortgagePayment(key)))));
                 l.add(Sector.Line.of("Principal repaid this month",
-                        tightMoney(toDollars(credit.getMortgageRepaidThisMonth(key)), false)));
+                        tightMoney(toDollars(credit.getMortgageRepaidThisMonth(key)))));
                 int next = credit.getNextRenewalMonth(key);
                 l.add(Sector.Line.of("Next renewal", next < 0 ? "none"
                         : CityCalendar.format(next) + " (" + CityCalendar.until(ui.game.getMonth(), next) + ")"));
@@ -2980,7 +2980,7 @@ final class SectorScreen {
         // owes much; a total under a dollar is the curve's far tail.
         if (toDollars(credit.getWrittenOffTotal(key)) >= 1 || credit.getRestructureCount(key) > 0) {
             l.add(Sector.Line.head("What its lenders have lost"));
-            l.add(Sector.Line.of("Written off this month", tightMoney(toDollars(now.writtenOff()), false),
+            l.add(Sector.Line.of("Written off this month", tightMoney(toDollars(now.writtenOff())),
                     credit.defaultsAreNews(key) ? Sector.Line.Tone.BAD : none));
             l.add(Sector.Line.note(String.format(
                     "Its firms default a few at a time as its leverage rises; the bank loses "
@@ -2988,17 +2988,17 @@ final class SectorScreen {
                     + "plant. Going under whole is having nothing left, or no lender willing to carry it past a "
                     + "default - most of what it owed is written off and it is shut out for a while.",
                     BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT * 100, BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT * 100)));
-            l.add(Sector.Line.of("Written off in all", tightMoney(toDollars(credit.getWrittenOffTotal(key)), false)));
+            l.add(Sector.Line.of("Written off in all", tightMoney(toDollars(credit.getWrittenOffTotal(key)))));
             // ...of which the city's insurance paid the bank the insured part (0.7.11).
             if (credit.getInsuredWrittenOffTotal(key) > 0) {
                 l.add(Sector.Line.of("...of it off insured mortgages, which the city paid",
-                        tightMoney(toDollars(credit.getInsuredWrittenOffTotal(key)), false)));
+                        tightMoney(toDollars(credit.getInsuredWrittenOffTotal(key)))));
             }
             // ...of which its bondholders lost (0.7.12): each class at its own
             // recovery since round 2 (BusinessDebtManager, RECOVERIES BY INSTRUMENT).
             if (credit.getBondWrittenOffTotal(key) > 0) {
                 l.add(Sector.Line.of("...and its bondholders lost, in all",
-                        tightMoney(toDollars(credit.getBondWrittenOffTotal(key)), false)));
+                        tightMoney(toDollars(credit.getBondWrittenOffTotal(key)))));
             }
             l.add(Sector.Line.of("Times it went under whole", String.valueOf(credit.getRestructureCount(key))));
         }
@@ -3752,7 +3752,7 @@ final class SectorScreen {
         if (!Double.isFinite(v)) return "—";
         return switch (kind) {
             case "n" -> String.format("%,.0f", v);
-            case "$" -> tightMoney(toDollars(v), false);
+            case "$" -> tightMoney(toDollars(v));
             case "%" -> pctWords(v);
             case "x" -> timesWords(v);
             default -> m(v);

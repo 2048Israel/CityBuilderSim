@@ -2837,7 +2837,7 @@ final class HistoryScreen {
             case "rent":      return Money.write(String.format("%.2f", unsigned0(v * 1000, 2)));
             // A share's price, kept in thousands like every price here, and
             // per FOUNDING share so a split is not a cliff on the chart.
-            case "share":     return tightMoney(v * 1000, false);
+            case "share":     return unitPrice(v);
             default:          return formatter.format(Math.round(v));
         }
     }

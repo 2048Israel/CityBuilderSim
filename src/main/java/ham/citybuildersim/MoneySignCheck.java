@@ -77,8 +77,8 @@ public class MoneySignCheck {
         switch (form) {
             case "money":          return Money.money(x);
             case "moneyFull":      return Money.moneyFull(x);
-            case "tight":          return Money.tightMoney(x, true);
-            case "tightFull":      return Money.tightMoney(x, false);
+            case "tight":          return Money.tightMoney(x);
+            case "tightFull":      return Money.tightMoney(x);
             case "cash":           return Money.cash(x);
             case "unitPrice":      return Money.unitPrice(x);
             case "signed":         return Money.signed(x, false);

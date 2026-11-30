@@ -1864,7 +1864,7 @@ final class LandScreen {
                     Label row = Kept.label(name + "  ›");
                     row.setWrapText(true);
                     row.setStyle(Palette.words(Palette.SIZE_BODY, Palette.BAD) + " -fx-cursor: hand;");
-                    String word = ui.game.getLastInvestment(key);
+                    String word = Formats.INSTANCE.read(ui.game.getLastInvestment(key));
                     Kept.tip(row, (word == null || word.isEmpty() ? "No word recorded" : word)
                             + "\nClick for its investors.", 250);
                     Sector sector = ui.game.getSectors().byKey(key);

@@ -221,14 +221,14 @@ public final class Statement {
             Region gap = Kept.region();
             HBox.setHgrow(gap, Priority.ALWAYS);
 
-            Label a = Kept.label(Double.isNaN(now) ? "—" : tightMoney(toDollars(now), false));
+            Label a = Kept.label(Double.isNaN(now) ? "—" : tightMoney(toDollars(now)));
             a.setPrefWidth(BOOK_NOW);
             a.setMinWidth(BOOK_NOW);
             a.setAlignment(Pos.CENTER_RIGHT);
             a.setStyle(Palette.figure(Palette.SIZE_BODY,
                     tone == null ? Palette.TEXT_BODY : tone));
 
-            Label b = Kept.label(known && !Double.isNaN(then) ? tightMoney(toDollars(then), false) : "—");
+            Label b = Kept.label(known && !Double.isNaN(then) ? tightMoney(toDollars(then)) : "—");
             b.setPrefWidth(BOOK_THEN);
             b.setMinWidth(BOOK_THEN);
             b.setAlignment(Pos.CENTER_RIGHT);
@@ -337,14 +337,14 @@ public final class Statement {
             Region gap = Kept.region();
             HBox.setHgrow(gap, Priority.ALWAYS);
 
-            Label a = Kept.label(tightMoney(toDollars(now), false));
+            Label a = Kept.label(tightMoney(toDollars(now)));
             a.setPrefWidth(BOOK_NOW);
             a.setMinWidth(BOOK_NOW);
             a.setAlignment(Pos.CENTER_RIGHT);
             a.setStyle(Palette.figure(Palette.SIZE_LEAD,
                     tone == null ? Palette.TEXT_HEAD : tone));
 
-            Label b = Kept.label(known ? tightMoney(toDollars(then), false) : "—");
+            Label b = Kept.label(known ? tightMoney(toDollars(then)) : "—");
             b.setPrefWidth(BOOK_THEN);
             b.setMinWidth(BOOK_THEN);
             b.setAlignment(Pos.CENTER_RIGHT);

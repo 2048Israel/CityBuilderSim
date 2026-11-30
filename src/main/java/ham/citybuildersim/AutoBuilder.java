@@ -2258,10 +2258,9 @@ public final class AutoBuilder {
         double bondMoney = from == null ? raised : raised + from.raised;
         steps.add(new Step(m, Outcome.ORDERED, name, wanted, n, cut, cost, bondMoney, landShort, List.copyOf(got), landCost,
                 weighed));
-        Currency w = Currency.writing();
         GameLog.note(String.format("Automatic building: %d %s for %s, %s%s. %s", n, name,
-                m.label().toLowerCase(), w.write(String.format("%,.0fk", cost)), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
-                        w.write(String.format("%,.0fk", bondMoney)), Game.BUILD_BOND_YEARS) : "", why));
+                m.label().toLowerCase(), money(cost), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
+                        money(bondMoney), Game.BUILD_BOND_YEARS) : "", why));
         return true;
     }
 
@@ -2399,10 +2398,8 @@ public final class AutoBuilder {
             return;
         }
         String crossing = l.kind() == BuildAdvice.LinkKind.BRIDGE ? " (" + BridgeView.lengthWords(l.survey().lengthM()) + ")" : "";
-        Currency w = Currency.writing();
-        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing,
-                w.write(String.format("%,.0fk", cost)),
-                raised > 0 ? String.format(" (%s of it on a %d-year bond)", w.write(String.format("%,.0fk", raised)), Game.BUILD_BOND_YEARS) : "", why);
+        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing, money(cost),
+                raised > 0 ? String.format(" (%s of it on a %d-year bond)", money(raised), Game.BUILD_BOND_YEARS) : "", why);
         linkSteps.add(new LinkStep(game.getMonth(), l.landmass(), l.kind(), Outcome.ORDERED, building, cost, line));
         GameLog.note(line);
     }
@@ -2734,7 +2731,7 @@ public final class AutoBuilder {
         if (!Double.isFinite(after)) return "the cash over a month's tax is short of " + one + " and the city has no GDP"
                 + " recorded to borrow against.";
         return String.format("borrowing %s for %s would take the city's debt to %s of a year's GDP, past your"
-                + " limit of %s.", Currency.writing().write(String.format("%,.0fk", gap)), one, gdpShare(after), gdpShare(debtLimit));
+                + " limit of %s.", money(gap), one, gdpShare(after), gdpShare(debtLimit));
     }
 
     /** Why the cash pays for no first of a kind (0.7.101): built from the cash alone, and the cash over a month's tax short of one and its ground. */
