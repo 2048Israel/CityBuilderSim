@@ -75,6 +75,7 @@ changed verdict ZERO_SLACK F1 (hard) FAIL -> PASS
 changed verdict ZERO_HOT F1 (hard) FAIL -> PASS
 changed verdict SHOCK F1 (hard) FAIL -> PASS
 changed verdict HIGH F1 (hard) FAIL -> PASS
+read by name (docs/queue/MKR1-notes.md 6): SHOCK K2 3.09% for at most 3.00%; F1's two are WM1's line, ZERO_HOT seed 15 at m82 and seed 3 first at m204, the baseline's own two seeds
 time per run (median s): AUTO2 440.5, ZERO_SLACK 384.4, ZERO_HOT 40.0, SHOCK 104.0, HIGH 76.2; total 279.6 min
 
 ## summary.json
