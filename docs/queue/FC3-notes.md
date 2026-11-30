@@ -34,30 +34,54 @@ against 0.7123), main's method: the ceiling is the whole contract, so the contra
 draws 24,820 units over 17 months with no revenue. With FC3 the ceiling is what is past the allowance (47,440.81 of 71,796.84):
 met in month 4, and every month still earns at least the allowance for what it drew.
 
-The two mutations of the finished code, one at a time: `handAbroad` whole = 14 of the 74 assertions of sections 11 to 15 red (45
-months of unpaid draws from month 15, 15,339 units, 26 negative months, least -1,123.76, on section 11's site; 2 months on the
-failing payer's); main's `earnAhead()` = 9 of section 17's 19 red.
+**How these were run.** The table and the `earnAhead()` figures were read before the harness's `main()` called the new sections: a
+probe runner outside the repository (`target/probe`) compiled ForeignChoiceCheck over main's classes, or over the new ones, and ran
+its section methods one by one. Head 0badf37f7 was reported with those sections not wired into `main()`, so its "ForeignChoiceCheck
+green" was sections 1 to 10 alone, and `--fast` and a gate would have skipped 11 to 17 (REV-FC3's first finding). They are wired now,
+and everything below is `ForeignChoiceCheck`'s own `main()`, 596 assertions, with one or both of the two sources laid over the head's
+classes:
+
+| laid over the head | red | where |
+|---|---|---|
+| nothing (the head) | 0 of 596 | |
+| main's `handAbroad` (the whole contract, the record's material by the points' share of the site's) | 29 | 11 (5), 12 (2), 13 (3), 14 (3), 15 (4), 16 (6), 18 (6) |
+| main's `earnAhead` | 9 | 17 |
+| both of main's | 40 | 11 to 18 |
+| FC3's `handAbroad` with main's record material alone (the reviewer's second) | 7 | 12 (1, the last bit), 18 (6) |
+
+Section 11 on main's two methods: contract empty from month 14, 45 months of unpaid draws from month 15 (15,339 units), 26 negative
+months, the least -1,123.76 (the table's figures are the probe's site, 5,145 points handed; the harness's hands 5,292). Section 17:
+17 months, 24,820 units from month 7, the contract empty from month 6. Early returns leave 463 of the 596 made in the mutants that
+move the whole contract.
 
 ## 2. What changed
 
 - `BuildingsStacks.handAbroad(payer, points)` moves the share `f` of value, units, allowance and points alike and leaves the rest
   in the home contract, merging into the payer's abroad contract when it has one, the share recovered averaged by value as
   before. The WHY has the figures. Its caller `BuildingManager.handSiteAbroad()` passes the points handed.
+- The record of the handover owes **the units its contract moved** (REV-FC3's second finding): `handAbroad()` returns them, and
+  `handSiteAbroad()` keeps them as the record's material; `abroadTermsOf()` quotes the same figure (`handedUnits()`). Before, on main
+  and in the first head, the record took `materialsOwed x points / owedAll`, the points' share of the site's. One payer's contract
+  draws the site's units at the site's own rate, so the two agree; on a site two payers share, the yard's deliveries make one payer's
+  units a point another's (an order takes from the yard), and they part. On section 18's site: the city's contract 0.1 unit a point,
+  the landlords' 1.0; handing the city's 1,512 points moved 151.2 units where the record drew 1,123.2, and handing the landlords'
+  3,780 moved 3,780 where it drew 2,808. The physical draws then belong to other payers than the dues, and the escalation is billed on
+  the dues. `Life` reads both sides every month now: each part's dues are for the units that part drew, and the contracts' units are
+  what the site still draws.
 - `BuildingsStacks.getHomeSpare()` (new, in place of `getHomeContractValue()`, which nothing else read): what the home contracts
   hold past the allowance still in them, never more than the site's value. `earnAhead()` and `BuildingManager.earnAtHisPrice()`'s
   ceilings read it.
 - `PowerWiresCheck`: its direct call passes the record's points.
-- `ForeignChoiceCheck` sections 11 to 17 (section 4).
+- `ForeignChoiceCheck` sections 11 to 18, called from its `main()` (section 4).
 
 No format bump: the two contracts are `Contract`s as before and the saved fields are the same.
 
 ### The calls taken
 
 - ★ `f` is the points handed over the payer's **own** points of the site (`homePointsShare(payer) x owedPoints()`): the brief's
-  `points / c.points` where the contract's points are kept, and the same share as the record's own material
-  (`materialsOwed x points / owedAll`). Where a contract's points are short, as in a city saved by main in the middle of a
-  handover, `points / c.points` could pass one and the units would part from the record; the own-points form cannot. All of a
-  payer's points (to 1e-9 of them) moves the whole contract, as on main.
+  `points / c.points` where the contract's points are kept. Where a contract's points are short, as in a city saved by main in the
+  middle of a handover, `points / c.points` could pass one; the own-points form cannot. All of a payer's points (to 1e-9 of them)
+  moves the whole contract, as on main.
 - ★ The allowance is a **floor** under `earnAhead()`: a dear premium's bill past it stands, R1g's rule that what the contracts
   cannot hold is not earned, now at a lower ceiling. The alternative, letting the allowance be spent and billing the material,
   moves the whole bill to the last month and is the fault the brief names.
@@ -77,20 +101,23 @@ No format bump: the two contracts are `Contract`s as before and the saved fields
 | a cancel; a demolition | 13 (and 12: refused while a record stands) |
 | completion by either crew | 11 and 12 (home last), 14 (abroad last) |
 | a site whose payer fails | 15 (the landlords default and bills are written off in the middle) |
+| two payers of unequal material | 18 |
 | a load in the middle | 16 (to the bit, played on to the end), and 16's main-shaped save |
 | a save mid-handover from main | 16 `loaded-before`; SaveFileCheck green |
 
-## 4. ForeignChoiceCheck, 11 to 17
+## 4. ForeignChoiceCheck, 11 to 18
 
 11 the claimed site, the home crews last; 12 a second handover; 13 demolished and cancelled; 14 the crews abroad last; 15 a failing
-payer; 16 the loads; 17 the premium's allowance. Each opens with `handShare()`: the payer's home contract keeps `1 - handed/owed` of
+payer; 16 the loads; 17 the premium's allowance; 18 two payers of unequal material on one claimed site, either handing. Each opens with `handShare()`: the payer's home contract keeps `1 - handed/owed` of
 value, units, allowance and points, and the moved part is the rest; nothing is made or lost; the share of tax recovered is the same
-on both; the record draws its own share of the site's material. `earnsAsItDraws` is the brief's (b) and (c): no month draws material
-with no revenue against it, and the contract holds something while points are owed. 51 s for the whole harness.
+on both; the record draws the units its contract moved, to the bit. `earnsAsItDraws` is the brief's (b) and (c): no month draws material
+with no revenue against it, the contract holds something while points are owed, and each part's dues are for the units it drew. 105 s
+for the whole harness, which `main()` runs.
 
 ## 5. Checks
 
-`./batch-check.sh --fast` exit 0 (compile, maps, stale, tree). Harnesses on the laptop, one at a time: ForeignChoiceCheck,
+On the merge with main's 0.9.229: `./batch-check.sh --fast` exit 0 (compile, maps, stale, tree). Harnesses on the laptop, one at a
+time, the head's own `main()`s: ForeignChoiceCheck (596 assertions),
 ForeignCrewsCheck, ConstructionControlCheck, ConstructionTrapCheck, PowerWiresCheck, SaveFileCheck, FitoutCheck, GapOrderCheck,
 NewUnitCheck, WorldMoneysCheck: green. InvestCheck: main's known red alone (the builders' wages since founding; gate.txt).
 TownGridCheck: one red, named here and in the ship file:
