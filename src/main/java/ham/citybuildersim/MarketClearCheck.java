@@ -827,26 +827,38 @@ public class MarketClearCheck {
         Drawn afterTwo = draw(t.g, TWICE, START / 2, new double[] { BIG * START, SMALL * START }, SMALL * START);
         check("...and so from two makers", afterTwo.quote().equals(afterTwo.draw()) && afterTwo.local().size() == 2 && afterTwo.world().isEmpty());
 
+        // REV-MKR2's own: the pieces are the draw to half its last digit, and added up as doubles they are a step under it.
+        double stepOver = Math.nextUp(1.0), dust = Math.nextDown(0x1p-52);
+        Drawn split = draw(t.g, TWICE, stepOver, new double[] { 2, dust }, 0);
+        check("fixture: two makers' pieces are half a last digit under the draw, and their sum as the model adds them is a step under it",
+                split.local().size() == 2 && bd(stepOver).subtract(split.exactly()).compareTo(bd(Math.ulp(1.0) / 2)) == 0 && split.gave() == 1);
+        check("the draw says the sum of its trades, as the model adds them, to the bit, and nothing was imported",
+                split.draw().local() == split.gave() && split.draw().units() == stepOver && split.draw().imported() == 0 && split.world().isEmpty());
+        check("...the sheds fell by them, and the quote before it was the draw, to the bit", split.shedsMoved(two) && split.quote().equals(split.draw()));
+
         java.util.Random random = new java.util.Random(SEED);
-        int quoted = 0, booked = 0, sheds = 0, covered = 0, gave = 0, miss = 0;
+        int quoted = 0, booked = 0, sheds = 0, covered = 0, gave = 0, whole = 0, miss = 0;
         for (int i = 0; i < DRAWS; i++) {
             double a = SHED * random.nextDouble(), b = SHED * random.nextDouble(), units = PAST * (a + b) * random.nextDouble();
             Drawn seeded = draw(t.g, TWICE, units, new double[] { a, b }, 0);
             double local = Math.min(units, a + b);
-            if (units < a + b) covered++;
+            boolean holds = units < a + b;
+            if (holds) covered++;
             if (piecesMiss(local, a, b)) miss++;
             if (seeded.quote().equals(seeded.draw())) quoted++;
             if (seeded.shedsMoved(two)) sheds++;
-            if (seeded.exactly().subtract(bd(local)).abs().compareTo(bd(Math.ulp(local) / 2)) <= 0) gave++;
-            if (seeded.draw().local() == local && seeded.draw().imported() == units - local
+            if (seeded.draw().local() == seeded.gave()) gave++;
+            if (seeded.exactly().subtract(bd(local)).abs().compareTo(bd(Math.ulp(local) / 2)) <= 0) whole++;
+            if (seeded.draw().imported() == (holds ? 0 : units - (a + b)) && seeded.world().isEmpty() == holds
                     && summed(seeded.world(), w -> true) == seeded.draw().imported()) booked++;
         }
         check("fixture: of " + DRAWS + " seeded draws " + covered + " are covered, " + (DRAWS - covered) + " are past the sheds, and " + miss + " miss by the old pieces",
                 covered > 0 && covered < DRAWS && miss > 0);
-        check("in every one the makers gave what the draw says it took, exactly, to half its last digit (" + gave + ")", gave == DRAWS);
+        check("in every one the draw says the sum of its trades, as the model adds them, to the bit (" + gave + ")", gave == DRAWS);
+        check("...and they are the units asked of the makers, exactly, to half their last digit (" + whole + ")", whole == DRAWS);
         check("...the quote before it was the draw, to the bit (" + quoted + ")", quoted == DRAWS);
         check("...each shed fell by what it gave, and none below nothing (" + sheds + ")", sheds == DRAWS);
-        check("...and the world sold the rest of it (" + booked + ")", booked == DRAWS);
+        check("...and the world sold what was past the sheds, and nothing where they held it (" + booked + ")", booked == DRAWS);
     }
 
     public static void main(String[] args) {

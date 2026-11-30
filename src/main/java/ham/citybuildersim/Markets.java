@@ -478,7 +478,12 @@ public final class Markets {
        DRAWS - taken on demand, at the price of the month
        =================================================================== */
 
-    /** What a draw came to. */
+    /**
+     * What a draw came to: the units asked for, the units the makers gave -
+     * their trades' own sum in the order they were booked, to the bit, which
+     * from two makers can be a last digit off the units asked - the units the
+     * world sold, and what each came to in money.
+     */
     public record Draw(double units, double local, double imported, double localCost, double importCost) {
         public double cost() { return localCost + importCost; }
     }
@@ -505,14 +510,13 @@ public final class Markets {
         Split split = split(g, units, sectors, takenAhead);
         double price = m.getLocalPrice(), localCost = 0;
         for (double give : split.gives()) if (give > 0) localCost += give * price;
-        double shortfall = units - split.local();
-        double imported = g.importable() ? shortfall : 0;
+        double imported = g.importable() ? split.beyond() : 0;
         return new Draw(units, split.local(), imported, localCost,
                 imported * (g.importable() ? m.importPrice() : 0));
     }
 
-    /** What a draw takes here: the makers holding the good, what each gives, and what they come to. */
-    private record Split(List<Sector> makers, double[] gives, double local) { }
+    /** What a draw takes here: the makers holding the good, what each gives, what those come to as a reader adds them, and the units past all they hold. */
+    private record Split(List<Sector> makers, double[] gives, double local, double beyond) { }
 
     /**
      * A draw's split between the makers holding the good, pro rata to their
@@ -521,7 +525,10 @@ public final class Markets {
      * WHY (MKR2, 2026-11-30): each maker gave local x stock / held, and a lone
      * one x * s / s, a step either side of the x the buyer was told it took in
      * about one draw in eleven, and nothing booked the step; and the quote priced
-     * the whole, not the pieces.
+     * the whole, not the pieces. What they come to is the pieces' running sum in
+     * the makers' order (REV-MKR2): the pieces are the units to half a last
+     * digit, so 1 and 2^-53 of them, for a draw a step over 1, add up to 1. A
+     * draw the sheds cover imports nothing, whatever its last digit.
      *
      * @param takenAhead units drawn first by orders placed before this one
      */
@@ -536,7 +543,10 @@ public final class Markets {
             held = 0;
             for (int i = 0; i < stock.length; i++) held += stock[i] = Math.max(0, stock[i] - ahead[i]);
         }
-        return new Split(makers, gives(stock, held, units), Math.min(units, held));
+        double[] gives = gives(stock, held, units);
+        double local = 0;
+        for (double give : gives) if (give > 0) local += give;
+        return new Split(makers, gives, local, units > held ? units - held : 0);
     }
 
     /** What each shed gives of a draw: all it holds where the draw takes them all, and otherwise its hand-over piece, which add up to the draw (handOver(), MKR1). */
@@ -549,8 +559,8 @@ public final class Markets {
 
     /**
      * Takes units of a good now, from whoever makes and holds it, and
-     * imports the rest: what it says it took here (local) is what the makers
-     * gave (split(), MKR2).
+     * imports the rest: what it says it took here (local) is its makers'
+     * trades, added in the order they were booked, to the bit (split(), MKR2).
      *
      * @param buyer   the sector taking it, or null for the city
      * @param buyerKey what to book the trade against when the buyer is not a sector
@@ -578,7 +588,7 @@ public final class Markets {
         }
 
         double imported = 0, importCost = 0;
-        double shortfall = units - local;
+        double shortfall = split.beyond();
         if (shortfall > 0 && g.importable()) {
             Trade t = m.record(Trade.WORLD, who, shortfall, m.importPrice());
             m.logDraw(t);
