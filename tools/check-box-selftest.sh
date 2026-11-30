@@ -233,8 +233,8 @@ if command -v flock > /dev/null && [ -d /proc/self ]; then
     while [ "$n" -lt "$S" ]; do rm -f box.held; OUTF=slot$n.txt check w2 AaCheck & PS="$PS $!"; cp "w1/$J/AaCheck.java" "w2/$J/"; n=$((n + 1)); sleep 4; done
     OUTF=out.txt; check w1 BbCheck; LABEL="a check beyond the box's $S runs here"; ok said "the gate box has $S checks; this check runs on the laptop"; OUTF=
     rm -f hold; for p in $PS; do wait "$p"; done; git -C w2 checkout -q -- .
-    start moved.txt w1; D=$(ls -d boxhome/cbs/runs/check-W1.*); mv "$D" boxhome/aside; ln -s "$TA/boxhome/keep" "$D"; rm -f hold; wait "$CP"
-    LABEL="a run whose folder is another's at its end removes nothing"; ok sh -c "[ -L '$D' ] && [ -e boxhome/keep/f ]"; touch -h -d '5 minutes ago' "$D"; ran w1 BbCheck; ok sh -c "[ -L '$D' ] && [ -e boxhome/keep/f ]"; rm -r "$D" boxhome/aside
+    start moved.txt w1; LK=$(ls -d boxhome/cbs/runs/check-W1.*); mv "$LK" boxhome/aside; ln -s "$TA/boxhome/keep" "$LK"; rm -f hold; wait "$CP"
+    LABEL="a run whose folder is another's at its end removes nothing"; ok sh -c "[ -L '$LK' ] && [ -e boxhome/keep/f ]"; touch -h -d '5 minutes ago' "$LK"; ran w1 BbCheck; ok sh -c "[ -L '$LK' ] && [ -e boxhome/keep/f ]"; rm -r "$LK" boxhome/aside
     start kill.txt w1; kill -KILL "$(cat boxhome/cbs/runs/check-W1.*/pid)"; upto "! kill -0 $(cat box.held) 2> /dev/null"; LABEL='a serve killed outright takes its run with it'
     ok test "$i" -lt 10; rm -f hold; wait "$CP"; for d in boxhome/cbs/runs/check-W1.*; do touch -d '5 minutes ago' "$d"; done; git -C w1 checkout -q -- "$J"; check w1 AaCheck
     LABEL='...its folder swept by the next check'; ok left
