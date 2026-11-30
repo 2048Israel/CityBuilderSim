@@ -31,16 +31,22 @@ import java.util.Map;
  *      grid and the share it takes at high voltage are of the same activity, and
  *      a works short of its feed draws for what came;
  *   4. a building with nothing to make draws for its staffing;
- *   5. the power's own ratio is not in it: a brownout lowers no load;
+ *   5. the power's own ratio is not in what it asks for: a brownout lowers no
+ *      load and raises none, a works' order and its feed read as they are with
+ *      the power whole; what its own plant generates is what it made, so a
+ *      brownout cuts that;
  *   6. the forecast reads the planned load, never under the load, and the bill
  *      a unit is costed at is the run's and not the idle month's;
- *   7. the electrolysers' saving falls with the works that has it;
+ *   7. the electrolysers' saving is of what the works makes, and none idle;
  *   8. played months, the held figures: after each, every figure that reads the
  *      load is the bare sum at the activity the month settled - while a mine's
  *      field runs out under it - the utility's bill is the load's, and the
  *      money audit closes;
- *   9. a save and a reload keep the activity, the load, the draws and the next
- *      month's bills, to the bit, and a save from before PL1 draws whole.
+ *   9. a save and a reload keep the activity, the run, the load, the draws and
+ *      the next month's bills, to the bit - after played months, in the
+ *      founding month, and in mid-month with a works ordered, one closing and
+ *      one being fitted - and a save from before PL1 draws whole: its bills as
+ *      it loads are the nameplate's, as they were before PL1.
  */
 public class PowerDrawCheck {
 
@@ -115,13 +121,19 @@ public class PowerDrawCheck {
                 t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerBought(activity.applyAsDouble(t)) : 0);
     }
 
+    /** ...and at the activity and the run the month settled, what each made itself netted off it. */
+    static double settled(Game g, Sector s) {
+        return g.getBuildingManager().totalBySector(s.key(),
+                t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerBought(s.powerActivity(t), s.powerRun(t)) : 0);
+    }
+
     /** What every building in the city draws, each at its own sector's activity and a building of none whole: the load before a steam share or a saving. */
     static double bareLoad(Game g, boolean planned) {
         double[] sum = { 0 };
         quietly(() -> sum[0] = g.getBuildingManager().getTotalDouble(t -> {
             Sector s = t.isOwnedBySector() ? g.getSectors().byKey(t.getSector()) : null;
             if (s == null) return t.powerBought();
-            return planned ? t.powerBought(s.plannedActivity(t)) : t.powerBought(s.powerActivity(t));
+            return planned ? t.powerBought(s.plannedActivity(t)) : t.powerBought(s.powerActivity(t), s.powerRun(t));
         }));
         return sum[0];
     }
@@ -135,6 +147,8 @@ public class PowerDrawCheck {
         sold();
         staffing();
         brownout();
+        ownPlant();
+        asksNoMore();
         forecast();
         electrolysers();
         played();
@@ -448,6 +462,134 @@ public class PowerDrawCheck {
         check("premise: its bill is a bill", cost >= 0);
     }
 
+    /** A town with a coke oven battery, a blast furnace and a steel shop, three months on, its Iron & Steel staffed and powered as given and its month settled. */
+    static Game ovens(String label, double power) {
+        Game g = MaterialsCheck.town(label);
+        quietly(() -> {
+            BuildingManager b = g.getBuildingManager();
+            b.addStack(b.getTemplate(HeavyIndustry.COKE_OVENS), 1, true);
+            b.addStack(b.getTemplate(HeavyIndustry.BLAST_FURNACE), 1, true);
+            b.addStack(b.getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP), 1, true);
+        });
+        PublicLicenceCheck.months(g, 3);
+        HeavyIndustry heavy = g.getSectors().heavyIndustry();
+        staff(g, heavy, .9);
+        heavy.setEnergyRatio(power);
+        month(g);
+        return g;
+    }
+
+    /** What a sector made of a good over its nameplate: sold, kept for its own works and shipped alike. */
+    static double made(Sector s, Good good) {
+        Sector.Output o = s.outputRow(good);
+        return (o.produced + o.captive + o.exportBound) / s.getCapacity(good);
+    }
+
+    static void ownPlant() {
+        out.println("\n--- 5b. a works' own plant generates what its run makes: a brownout cuts it, and not what the works asks for ---");
+        double cut = .5;
+        Game whole = ovens("powerdraw-ovens-whole", 1), g = ovens("powerdraw-ovens-cut", cut);
+        HeavyIndustry full = whole.getSectors().heavyIndustry(), heavy = g.getSectors().heavyIndustry();
+        BuildingsTemplate oven = template(g, whole.getBuildingManager().getTemplate(HeavyIndustry.COKE_OVENS).getName());
+        BuildingsTemplate furnace = g.getBuildingManager().getTemplate(HeavyIndustry.BLAST_FURNACE);
+        BuildingsTemplate shop = g.getBuildingManager().getTemplate(HeavyIndustry.OXYGEN_STEEL_SHOP);
+        double coke = made(heavy, Good.COKE), iron = made(heavy, Good.PIG_IRON);
+        out.printf("coke %.6f of nameplate and pig iron %.6f, at whole power %.6f and %.6f; own plant %,.1f kW, at whole power %,.1f%n", coke, iron,
+                made(full, Good.COKE), made(full, Good.PIG_IRON), heavy.getPowerMade(), full.getPowerMade());
+        check("premise: the ovens and the furnace ran, and the brownout cut them", oven.getGen() > 0 && furnace.getGen() > 0 && coke > .1 && iron > .1
+                && coke < .8 * made(full, Good.COKE) && iron < .8 * made(full, Good.PIG_IRON));
+        near("what Iron & Steel's own plant made is its gas at the coke and the iron it made", heavy.getPowerMade(), oven.getGen() * coke + furnace.getGen() * iron);
+        near("...and so at whole power", full.getPowerMade(), oven.getGen() * made(full, Good.COKE) + furnace.getGen() * made(full, Good.PIG_IRON));
+        boolean asks = true;
+        String bad = "";
+        for (BuildingsTemplate t : new BuildingsTemplate[] { oven, furnace, shop }) {
+            if (near(heavy.powerActivity(t), full.powerActivity(t))) continue;
+            asks = false;
+            bad += " " + t.getName() + " " + heavy.powerActivity(t) + " v " + full.powerActivity(t);
+        }
+        check("each works asks for the draw it would have had with the power whole", asks, bad);
+        near("...the sector's draw before its own plant's is the same", heavy.getPowerDrawn(), full.getPowerDrawn());
+        double sells = Math.max(0, oven.getGen() * coke - oven.drawAt(heavy.powerActivity(oven)))
+                + Math.max(0, furnace.getGen() * iron - furnace.drawAt(heavy.powerActivity(furnace)));
+        near("the grid is sold what the ovens' and the furnace's gas made past their request", heavy.getPowerSurplus(), sells);
+        check("...less than at whole power", heavy.getPowerSurplus() < full.getPowerSurplus(), heavy.getPowerSurplus() + " against " + full.getPowerSurplus());
+        near("what its works sell less what they buy is what they made less what they drew", heavy.getPowerSurplus() - bought(g, heavy),
+                heavy.getPowerMade() - heavy.getPowerDrawn());
+        held(g, "the ovens' brownout");
+
+        // ...a works whose plant makes part of its draw: MaterialsCheck's power town, its small bakeries making half theirs.
+        Game b = MaterialsCheck.powerTown(GameFiles.scratch("powerdraw-rationed"), 3);
+        Sector makers = b.getSectors().byKey(Sectors.INDUSTRY);
+        BuildingsTemplate small = template(b, "Bakery"), big = template(b, "Industrial Bakery");
+        staff(b, makers, .5);
+        makers.setEnergyRatio(cut);
+        month(b);
+        double a = makers.powerActivity(small);
+        out.printf("a bakery: activity %.6f, its plant's run %.6f; it buys %.4f kW of a request of %.4f%n", a, makers.powerRun(small), makers.powerBought(small), small.drawAt(a));
+        check("premise: the small bakeries make part of their draw and ran part of their month", small.getGen() > 0 && small.getGen() < small.getElectricityConsumption() && a > 0 && a < 1);
+        near("a works whose plant makes part of its draw buys its request past what its plant made", makers.powerBought(small),
+                small.getElectricityConsumption() * (PowerDraw.FOOD + (1 - PowerDraw.FOOD) * a) - small.getGen() * a * cut);
+        near("...one whose plant makes more than its draw sells what its plant made past its request", makers.powerSold(big),
+                Math.max(0, big.getGen() * makers.powerActivity(big) * cut - big.drawAt(makers.powerActivity(big))));
+        double bill = makers.getElectricityCost();
+        near("...the sector's bill its net request at the ratio it was served", bill, settled(b, makers) * makers.getEnergyRatio() * makers.getPowerSeason() * 1);
+        held(b, "the bakeries' brownout");
+    }
+
+    static double bought(Game g, Sector s) { return settled(g, s); }
+
+    /* ----- a brownout raises no request ----- */
+
+    /** The copper refinery of section 3 on a home demand for part of its rate, its month settled at a power ratio. */
+    static Game partMonth(String label, double power) {
+        Game h = CopperBufferCheck.fixture(label, 11, 9);
+        CopperRefining part = h.getSectors().copperRefining();
+        h.getMarkets().get(Good.COPPER).strike(0, 0, part.madeAtRate(Good.COPPER) / (4 * Sector.STOCK_MONTHS));
+        staff(h, part, 1);
+        part.setEnergyRatio(power);
+        month(h);
+        return h;
+    }
+
+    /** A scrap yard of section 3c on a quarter of its feed, its month settled at a power ratio. */
+    static Game yardMonth(String label, double power) {
+        Game y = MaterialsCheck.town(label);
+        HeavyIndustry heavy = y.getSectors().heavyIndustry();
+        BuildingsTemplate yard = y.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD);
+        quietly(() -> y.buildStack(yard, 1, true));
+        PublicLicenceCheck.months(y, 3);
+        staff(y, heavy, 1);
+        heavy.setEnergyRatio(power);
+        y.getOldMetal().carsScrapped(.25 * yard.oldMetal(Good.STEEL) / OldMetal.STEEL_A_CAR / OldMetal.RECOVERY);
+        month(y);
+        return y;
+    }
+
+    static void asksNoMore() {
+        out.println("\n--- 5c. a brownout raises no request: a works on part of its demand or part of its feed asks for what it would with the power whole ---");
+        Game whole = partMonth("powerdraw-ask-whole", 1);
+        CopperRefining full = whole.getSectors().copperRefining();
+        BuildingsTemplate t = whole.getBuildingManager().getTemplate(CopperRefining.ELECTROLYTIC_REFINERY);
+        double want = full.powerActivity(t);
+        for (double power : new double[] { .5, .1 }) {
+            CopperRefining cut = partMonth("powerdraw-ask-" + power, power).getSectors().copperRefining();
+            out.printf("at %.1f of its power the refinery made %.6f of nameplate and asks for %.6f; whole, %.6f and %.6f%n", power, made(cut, Good.COPPER),
+                    cut.powerActivity(t), made(full, Good.COPPER), want);
+            check("premise: whole, the demand held it under its hands; " + (power > want ? "cut, it still made its demand" : "cut, the power held it under its demand"),
+                    want > .01 && want < .9 && (power > want ? near(made(cut, Good.COPPER), made(full, Good.COPPER)) : made(cut, Good.COPPER) < .9 * made(full, Good.COPPER)));
+            near("it asks for what it would with the power whole", cut.powerActivity(t), want);
+            near("...and is planned for the same", cut.plannedActivity(t), full.plannedActivity(t));
+        }
+        Game y = yardMonth("powerdraw-yard-whole", 1), z = yardMonth("powerdraw-yard-cut", .5);
+        HeavyIndustry fed = y.getSectors().heavyIndustry(), less = z.getSectors().heavyIndustry();
+        BuildingsTemplate yard = y.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD);
+        out.printf("a scrap yard on part of its feed: made %.6f, asks for %.6f; at .5 of its power %.6f and %.6f%n", made(fed, Good.SCRAP), fed.powerActivity(yard),
+                made(less, Good.SCRAP), less.powerActivity(yard));
+        check("premise: the yard's feed held it under half, so half its power made it all", fed.powerActivity(yard) > 0 && fed.powerActivity(yard) < .5
+                && near(made(fed, Good.SCRAP), made(less, Good.SCRAP)));
+        near("a yard short of old steel asks for what it would with the power whole", less.powerActivity(yard), fed.powerActivity(yard));
+    }
+
     /* ============================ 6. the forecast ============================ */
 
     static void forecast() {
@@ -481,7 +623,7 @@ public class PowerDrawCheck {
     /* ============================ 7. the electrolysers ============================ */
 
     static void electrolysers() {
-        out.println("\n--- 7. the electrolysers' saving falls with the works that has it ---");
+        out.println("\n--- 7. the electrolysers' saving is of what the works makes: in proportion to its run, and none of an idle works' draw ---");
         Game g = ElectrolyserCheck.city("powerdraw-electrolyser", ElectrolyserCheck.WORKS);
         HeavyIndustry heavy = g.getSectors().heavyIndustry();
         BuildingsTemplate t = g.getBuildingManager().getTemplate(HeavyIndustry.HYDROGEN_WORKS);
@@ -493,22 +635,29 @@ public class PowerDrawCheck {
             g.getServicesManager().setElectrolyserSaving(heavy.getGridUnitsSaved(), heavy.getGridUnitsPlanned());
         });
         books(g);
-        double saving = heavy.getElectrolyserUnitsSaved(), drawFull = heavy.getGridDraw();
+        double saving = heavy.getElectrolyserUnitsSaved(), drawFull = heavy.getGridDraw() + saving;
         double before = bareLoad(g, false) - grid(g).getConsumption();
         out.printf("all fitted, whole: the works save %,.3f kW of their draw; the load is %,.3f kW under the buildings'%n", saving, before);
         check("premise: every works fitted, they save some of their draw", saving > 0);
         near("premise: ...which the load is under the buildings' by", before, g.getServicesManager().getElectrolyserSaving());
+        double half = .4;
+        staff(g, heavy, half);
+        quietly(heavy::settleActivity);
+        books(g);
+        check("premise: the works run part of their month", near(heavy.powerActivity(t), half), String.valueOf(heavy.powerActivity(t)));
+        near("in part, they save that part of it: so much a kilogram of hydrogen made", heavy.getElectrolyserUnitsSaved(), saving * half);
+        near("...the utility is told as the activity is settled", g.getServicesManager().getElectrolyserSaving(), heavy.getGridUnitsSaved());
+        near("...so the load is under the buildings' by that and no more", bareLoad(g, false) - grid(g).getConsumption(), heavy.getGridUnitsSaved());
+        near("...and the sector's own draw is its buildings' less it", heavy.getGridDraw(), settled(g, heavy) - saving * half);
         staff(g, heavy, 0);
         quietly(heavy::settleActivity);
         books(g);
         double idle = PowerDraw.IRON_AND_STEEL;
-        near("idle, the works save the standing share of it", heavy.getElectrolyserUnitsSaved(), saving * idle);
-        near("...the utility is told as the activity is settled", g.getServicesManager().getElectrolyserSaving(), heavy.getGridUnitsSaved());
-        near("...so the load is under the buildings' by that and no more", bareLoad(g, false) - grid(g).getConsumption(), heavy.getGridUnitsSaved());
-        near("...and the sector's own draw is its buildings' less it, never under 0", heavy.getGridDraw(),
-                Math.max(0, bare(g, heavy, heavy::powerActivity) - heavy.getElectrolyserUnitsSaved()));
-        near("...the standing share of what it drew whole", heavy.getGridDraw(), drawFull * idle);
-        check("premise: the works' activity is none", heavy.powerActivity(t) == 0);
+        check("premise: idle, the works' activity is none", heavy.powerActivity(t) == 0);
+        same("idle, they make no hydrogen and save nothing", heavy.getElectrolyserUnitsSaved(), 0);
+        same("...the utility is told so", g.getServicesManager().getElectrolyserSaving(), 0);
+        near("...so the load is the buildings' own", grid(g).getConsumption(), bareLoad(g, false));
+        near("...and the sector draws the whole standing share of its buildings', the lights and the fans as they were", heavy.getGridDraw(), drawFull * idle);
 
         // ...and a month played, the saving held from a whole month as it begins: what the load keeps is the month's own.
         heavy.forgetActivity();
@@ -529,7 +678,7 @@ public class PowerDrawCheck {
         String bad = "";
         double sum = 0;
         for (Sector s : g.getSectors().all()) {
-            double kw = bare(g, s, s::powerActivity);
+            double kw = settled(g, s);
             double run = bare(g, s, s::plannedActivity);
             if (s instanceof HeavyIndustry h) {
                 kw = Math.max(0, kw - h.getElectrolyserUnitsSaved());
@@ -542,11 +691,11 @@ public class PowerDrawCheck {
                 double ratio = s.getElectricityCostAtRun() * s.getGridDraw(), want = s.getElectricityCost() * run * steam;
                 if (Math.abs(ratio - want) > 1e-9 * Math.max(1, Math.abs(want))) { atRun = false; bad += " " + s.key() + " run " + ratio + " v " + want; }
             }
-            double sold = g.getBuildingManager().totalBySector(s.key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerSold(s.powerActivity(t)) : 0);
+            double sold = g.getBuildingManager().totalBySector(s.key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerSold(s.powerActivity(t), s.powerRun(t)) : 0);
             if (!near(s.getPowerSurplus(), sold)) { surplus = false; bad += " " + s.key() + " sells " + s.getPowerSurplus() + " v " + sold; }
-            double all = bare(g, s, s::powerActivity);
+            double all = settled(g, s);
             double high = g.getBuildingManager().totalBySector(s.key(),
-                    t -> BuildingsTemplate.isBilledForUtilities(t) && BuildingsTemplate.isHighVoltage(t) ? t.powerBought(s.powerActivity(t)) : 0);
+                    t -> BuildingsTemplate.isBilledForUtilities(t) && BuildingsTemplate.isHighVoltage(t) ? t.powerBought(s.powerActivity(t), s.powerRun(t)) : 0);
             if (!near(s.getHighVoltageShare(), all > 0 ? high / all : 0)) { hv = false; bad += " " + s.key() + " hv"; }
         }
         UtilitiesHandler u = grid(g);
@@ -555,14 +704,14 @@ public class PowerDrawCheck {
         check(when + ": ...what its works sell, and its share at high voltage, the same activity's", surplus && hv, bad);
         near(when + ": the draw the utility invoices is the sectors' draws", u.getBilledElectricityDraw(), sum);
         double steamed = 0;
-        for (Sector s : g.getSectors().all()) steamed += bare(g, s, s::powerActivity) * s.getSteamShare();
+        for (Sector s : g.getSectors().all()) steamed += settled(g, s) * s.getSteamShare();
         near(when + ": the load is every building's draw at it, less what is turned with steam and saved", u.getConsumption(),
                 Math.max(0, bareLoad(g, false) - steamed - g.getServicesManager().getElectrolyserSaving()));
         check(when + ": the planned load is at or over the load", u.getPlannedConsumption() >= u.getConsumption());
         double[] works = { 0, 0 };
         quietly(() -> works[0] = g.getBuildingManager().getTotalDouble(t -> {
             Sector s = t.isOwnedBySector() ? g.getSectors().byKey(t.getSector()) : null;
-            return s == null ? t.powerSold() : t.powerSold(s.powerActivity(t));
+            return s == null ? t.powerSold() : t.powerSold(s.powerActivity(t), s.powerRun(t));
         }));
         near(when + ": the works' power the grid is sold is theirs at it", u.getWorksPower(), works[0]);
         near(when + ": the electrolysers' saving held for the load is the works' own", g.getServicesManager().getElectrolyserSaving(),
@@ -619,29 +768,9 @@ public class PowerDrawCheck {
         Game back = new Game(files);
         quietly(() -> back.loadGameSave(SLOT));
         check("fixture: a town with an idle mine saved in its scratch folder's slot " + SLOT, written && mine.powerActivity(t) == 0 && mine.getGridDraw() > 0);
-        boolean activity = true, planned = true, draws = true, bills = true;
-        for (Sector s : g.getSectors().all()) {
-            Sector b = back.getSectors().byKey(s.key());
-            for (BuildingsTemplate x : g.getBuildingManager().getTemplatesBySector(s.key())) {
-                BuildingsTemplate y = back.getBuildingManager().getTemplate(x.getId());
-                activity &= b.powerActivity(y) == s.powerActivity(x);
-                planned &= b.plannedActivity(y) == s.plannedActivity(x);
-            }
-            draws &= b.getGridDraw() == s.getGridDraw() && b.getPowerSurplus() == s.getPowerSurplus();
-            bills &= b.getElectricityCost() == s.getElectricityCost() && b.getElectricityCostAtRun() == s.getElectricityCostAtRun();
-        }
-        check("loaded, every building's activity is the one settled, to the bit, and the one planned", activity && planned);
-        check("...every sector's draw, what it sells and its bills, to the bit", draws && bills);
-        same("...the load", grid(back).getConsumption(), grid(g).getConsumption());
-        same("...the planned load", grid(back).getPlannedConsumption(), grid(g).getPlannedConsumption());
-        same("...the draw invoiced", grid(back).getBilledElectricityDraw(), grid(g).getBilledElectricityDraw());
-        same("...and the works' power", grid(back).getWorksPower(), grid(g).getWorksPower());
-        PublicLicenceCheck.months(g, 1);
-        PublicLicenceCheck.months(back, 1);
-        boolean statements = true;
-        for (Sector s : g.getSectors().all()) statements &= back.getSectors().byKey(s.key()).statement().electricity == s.statement().electricity;
-        check("the next month's power bills are the unsaved city's, to the bit", statements);
-        same("...and its load", grid(back).getConsumption(), grid(g).getConsumption());
+        asLoaded(g, back, "loaded");
+        loadAsLoaded(g, back, "loaded");
+        nextMonth(g, back, "loaded");
 
         // ...and the same save with nothing settled in it.
         java.nio.file.Path file = files.saveFile(SLOT);
@@ -657,15 +786,138 @@ public class PowerDrawCheck {
         check("fixture: the save's activities taken out of it, " + taken[0] + " of them", taken[0] > 0);
         same("a save from before PL1 draws whole until its first month settles it", oldMine.getGridDraw(),
                 old.getBuildingManager().getTemplate(Mining.IRON_MINE).powerBought());
+        // ...and what it is billed as it loads, against main's own: the sum of the nameplates each sector's is struck on, by the formulas EconomyManager had.
+        boolean nameplate = true;
+        String bad = "";
+        double load = 0;
+        for (Sector s : old.getSectors().all()) {
+            double kw = old.getBuildingManager().totalBySector(s.key(), x -> BuildingsTemplate.isBilledForUtilities(x) ? x.powerBought() : 0);
+            double sold = old.getBuildingManager().totalBySector(s.key(), x -> BuildingsTemplate.isBilledForUtilities(x) ? x.powerSold() : 0);
+            double high = old.getBuildingManager().totalBySector(s.key(),
+                    x -> BuildingsTemplate.isBilledForUtilities(x) && BuildingsTemplate.isHighVoltage(x) ? x.powerBought() : 0);
+            boolean same = s.getGridDraw() == kw * (1 - s.getSteamShare()) && s.getPowerSurplus() == sold && s.getHighVoltageShare() == (kw > 0 ? high / kw : 0)
+                    && s.getElectricityCostAtRun() == s.getElectricityCost();
+            if (!same) { nameplate = false; bad += " " + s.key(); }
+            load += s.getGridDraw();
+        }
+        check("...every sector's draw, what it sells, its share at high voltage and the bill a unit is costed at, the nameplate's to the bit, as before PL1", nameplate, bad);
+        same("...the draw the utility invoices it, the nameplates'", grid(old).getBilledElectricityDraw(), load);
+        same("...and the planned load is the load", grid(old).getPlannedConsumption(), grid(old).getConsumption());
+        java.util.Map<String, Double> bills = new java.util.HashMap<>();
+        for (Sector s : old.getSectors().all()) bills.put(s.key(), s.getElectricityCost());
         PublicLicenceCheck.months(old, 1);
+        for (Sector s : old.getSectors().all()) if (bills.get(s.key()) > 0)
+            out.printf("    %s: the bill as it loaded %.9f, its first month's %.9f%n", s.key(), bills.get(s.key()), s.statement().electricity);
         near("...and after it, its standing share", oldMine.getGridDraw(), t.powerBought() * PowerDraw.METAL_MINE);
+
+        founding();
+        midMonth();
     }
 
-    /** Every powerActivity and powerPlanned taken out of a save. */
+    /** A city's activities, and what its sectors draw, sell and are billed, against its loaded twin's, to the bit. */
+    static void asLoaded(Game g, Game back, String when) {
+        boolean activity = true, planned = true, draws = true, bills = true;
+        String bad = "";
+        for (Sector s : g.getSectors().all()) {
+            Sector b = back.getSectors().byKey(s.key());
+            for (BuildingsTemplate x : g.getBuildingManager().getTemplatesBySector(s.key())) {
+                BuildingsTemplate y = back.getBuildingManager().getTemplate(x.getId());
+                activity &= b.powerActivity(y) == s.powerActivity(x) && b.powerRun(y) == s.powerRun(x);
+                planned &= b.plannedActivity(y) == s.plannedActivity(x);
+            }
+            boolean draw = b.getGridDraw() == s.getGridDraw() && b.getPowerSurplus() == s.getPowerSurplus() && b.getHighVoltageShare() == s.getHighVoltageShare();
+            boolean bill = b.getElectricityCost() == s.getElectricityCost() && b.getElectricityCostAtRun() == s.getElectricityCostAtRun();
+            if (!draw || !bill) bad += " " + s.key() + " " + b.getGridDraw() + " v " + s.getGridDraw() + ", " + b.getElectricityCost() + " v " + s.getElectricityCost();
+            draws &= draw;
+            bills &= bill;
+        }
+        check(when + ", every building's activity is the one settled, to the bit, and its run, and the one planned", activity && planned);
+        check(when + ", ...every sector's draw, what it sells and its bills, to the bit", draws && bills, bad);
+    }
+
+    /** ...and the grid's figures. */
+    static void loadAsLoaded(Game g, Game back, String when) {
+        same(when + ", ...the load", grid(back).getConsumption(), grid(g).getConsumption());
+        same(when + ", ...the planned load", grid(back).getPlannedConsumption(), grid(g).getPlannedConsumption());
+        same(when + ", ...the draw invoiced", grid(back).getBilledElectricityDraw(), grid(g).getBilledElectricityDraw());
+        same(when + ", ...the works' power", grid(back).getWorksPower(), grid(g).getWorksPower());
+        same(when + ", ...and the electrolysers' saving", back.getServicesManager().getElectrolyserSaving(), g.getServicesManager().getElectrolyserSaving());
+    }
+
+    /** ...and the next month's bills and load. */
+    static void nextMonth(Game g, Game back, String when) {
+        PublicLicenceCheck.months(g, 1);
+        PublicLicenceCheck.months(back, 1);
+        boolean statements = true;
+        String bad = "";
+        for (Sector s : g.getSectors().all()) {
+            double mine = s.statement().electricity, theirs = back.getSectors().byKey(s.key()).statement().electricity;
+            if (mine == theirs) continue;
+            statements = false;
+            bad += " " + s.key() + " " + theirs + " v " + mine;
+        }
+        check(when + ", the next month's power bills are the unsaved city's, to the bit", statements, bad);
+        loadAsLoaded(g, back, when + ", a month on");
+    }
+
+    /** A city saved in the month it was founded in, a works standing in it and one ordered, and the first month it is billed. */
+    static void founding() throws Exception {
+        Game g = playedTown("powerdraw-founding");
+        quietly(() -> g.buildStack(g.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD), 1, false));
+        GameFiles files = g.getGameFiles();
+        boolean written = g.saveGame(SLOT, "the founding month").ok;
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(SLOT));
+        Mining mine = g.getSectors().mining(), hers = back.getSectors().mining();
+        BuildingsTemplate t = g.getBuildingManager().getTemplate(Mining.IRON_MINE);
+        out.printf("founding: draw %.3f, loaded %.3f; load %.3f, loaded %.3f; planned %.3f, loaded %.3f%n", mine.getGridDraw(), hers.getGridDraw(), grid(g).getConsumption(),
+                grid(back).getConsumption(), grid(g).getPlannedConsumption(), grid(back).getPlannedConsumption());
+        check("fixture: a city in its founding month, a mine standing and a works on site", written && g.getMonth() == 1 && mine.powerActivity(t) == 1);
+        asLoaded(g, back, "in the founding month");
+        nextMonth(g, back, "in the founding month");
+        held(back, "the founding's first month");
+    }
+
+    /** A city saved in mid-month with a works ordered, one the city closes and one being fitted. */
+    static void midMonth() throws Exception {
+        Game g = ElectrolyserCheck.city("powerdraw-midmonth", ElectrolyserCheck.WORKS);
+        ElectrolyserCheck.at(g, ElectrolyserCheck.fe10());
+        BuildingsStacks works = ElectrolyserCheck.works(g);
+        HeavyIndustry heavy = g.getSectors().heavyIndustry();
+        BuildingsTemplate t = works.getBuilding();
+        quietly(() -> {
+            works.setUnfitted(ElectrolyserCheck.PIECE, 2);
+            g.getEquipmentForms().apply(g);
+        });
+        PublicLicenceCheck.months(g, 2);
+        heavy.setCash(1e9);
+        boolean[] done = new boolean[2];
+        String[] why = new String[1];
+        quietly(() -> {
+            g.buildStack(g.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD), 1, false);
+            done[0] = g.buyOutAndDemolish(t, 1);
+            why[0] = g.fit(g.getSectorInvestor(heavy.key()), works, ElectrolyserCheck.piece(g));
+        });
+        check("fixture: in mid-month a works is ordered, one bought out to be pulled down and one's electrolysers being fitted",
+                done[0] && why[0] == null && g.getBuildingManager().getControl().closingOf(t.getId()) == 1, g.getLastHandRefusal() + "; " + why[0]);
+        GameFiles files = g.getGameFiles();
+        boolean written = g.saveGame(SLOT, "mid-month").ok;
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(SLOT));
+        out.printf("mid-month: activity %.6f, the saving %,.1f kW, load %,.1f%n", heavy.powerActivity(t), g.getServicesManager().getElectrolyserSaving(), grid(g).getConsumption());
+        check("fixture: saved", written && heavy.powerActivity(t) < 1);
+        asLoaded(g, back, "in mid-month");
+        loadAsLoaded(g, back, "in mid-month");
+        nextMonth(g, back, "in mid-month");
+        held(back, "the month after the mid-month save");
+        nextMonth(g, back, "in mid-month, two months on");
+    }
+
+    /** Every powerActivity, powerPlanned and powerRun taken out of a save. */
     static void strip(com.google.gson.JsonElement e, int[] taken) {
         if (e.isJsonObject()) {
             com.google.gson.JsonObject o = e.getAsJsonObject();
-            for (String field : new String[] { "powerActivity", "powerPlanned" }) if (o.remove(field) != null) taken[0]++;
+            for (String field : new String[] { "powerActivity", "powerPlanned", "powerRun" }) if (o.remove(field) != null) taken[0]++;
             for (String k : o.keySet()) strip(o.get(k), taken);
         } else if (e.isJsonArray()) {
             for (com.google.gson.JsonElement x : e.getAsJsonArray()) strip(x, taken);
