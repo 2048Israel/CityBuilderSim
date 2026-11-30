@@ -71,7 +71,16 @@ Construction take it.
   TimingCheck, 5 of 274; "review not needed - no money, saves or threading in the diff". Not ALL, so no dry
   run is owed. No model class is touched.
 
-@LONG@
+## 4. The long harnesses
+
+- **UiSteadyCheck** (295 s): its one red is main's (`-government-revenue`, UX10's row): "known red only".
+- **KeptCheck**: through `AllChecks -f` it was ended at the suite's 1,740 s limit, in section 77, with 3,193
+  lines OK and no red line but the timeout (the PC held its other builders' runs). Run again directly, with
+  the suite's own flags and no limit: 2,305 s, 4,503 lines OK and one red, main's known one ("Policy's Taxes ›
+  Profit page: a policyRow was found on the page of this city", HT1-H's row of 2026-11-30).
+- **TimingCheck** (and KeptTimingCheck, which its name also matches): green. A slip of this session's: the
+  commit reading was printed beside its start instead of deciding it, and it started at 85.6%, over the 85%
+  line; nothing came of it. Every other JVM started between 76 and 78%.
 
 ## 5. No picture and no figure moves: every other class is main's, byte for byte
 
