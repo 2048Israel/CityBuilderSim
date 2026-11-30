@@ -10,6 +10,8 @@
 
 **Uses:** [Good](Good.md) (77), [CopperRefining](CopperRefining.md) (18), [Sector](Sector.md) (16), [Game](Game.md) (13), [GoodsMarket](GoodsMarket.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (5), [BuildingManager](BuildingManager.md) (4), [OldMetal](OldMetal.md) (4), [EconomyManager](EconomyManager.md) (2), [NationalAccounts](NationalAccounts.md) (2), [Trade](Trade.md) (2), [GameFiles](GameFiles.md) (1)
 
+**Used by (1):** [PowerDrawCheck](PowerDrawCheck.md)
+
 ## Constants
 
 | line | constant | value | says |

@@ -1,4 +1,4 @@
-# SectorState.java - 301 lines · 6 methods · 0 constants · model
+# SectorState.java - 311 lines · 6 methods · 0 constants · model
 
 `ham/citybuildersim/SectorState.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -40,51 +40,52 @@
 | 85 | `public Map<String, Double> exported, imported` | The month's trade in units by good name: what it shipped and what it landed in the month the save was taken (A1, 0.7.46). |
 | 94 | `public Map<String, Double> boughtLocal` | ...and the units of each good it bought at home in that month (FR2, 2026-10-18): the third of a bulk tonne's city-leg tonnes, which Freight's Haulage bills at the top of the next month with the two above (Sector.units... |
 | 103 | `public Map<String, Double> writtenOff` | ...and the units of each good written off in that month (0.7.133, batch I8): stock a yard sold back or demolished could not hold, which the national accounts add back at the next strike - see Sector, WHAT A MONTH WROT... |
-| 115 | `public double atHome, abroad` |  |
-| 143 | `public Map<String, Double> extras` | A sector's own state - a price it walks, an order book - by name. |
-| 147 | `public double localSales, exports, otherRevenue, imports, salesToHouseholds` |  |
-| 148 | `public Map<String, Double> purchasesBySupplier` |  |
-| 149 | `public Map<String, Double> unitsSold` |  |
-| 150 | `public Map<String, Double> unitsBought` |  |
-| 151 | `public Map<String, SplitState> sold` |  |
-| 152 | `public Map<String, SplitState> bought` |  |
-| 154 | `public Map<String, Double> otherInputs` | The named non-goods part of the month's purchases. |
-| 156 | `public double paidEarlier` | Sector.Ledger.paidEarlier (0.7.8); an older save reads none. |
-| 158 | `public Map<String, Double> capitalBySupplier` | Sector.Ledger.capitalBySupplier (0.7.19): the builders' work on its premises this month, which the tax credit is struck on at the next strike. |
-| 160 | `public double oldMetalSold` | Sector.Ledger.oldMetalSold (0.7.123, batch I4): its old steel sold to the yards this month, named apart at the strike. |
-| 162 | `public double upkeepSold` | Sector.Ledger.upkeepSold (HL1): the upkeep sold to the city's services and the bank this month, in transit until the next strike. |
-| 164 | `public double householdServices` | The pending household-service receipt, named and struck next month (HC1). |
-| 166 | `public double parkingLet` | Sector.Ledger.parkingLet (RES4): the bays let households this month, struck next month. |
-| 168 | `public double paidToCity` | Sector.Ledger.paidToCity (FR3): the dues it pays the city this month, in its inputs. |
-| 170 | `public Map<String, Double> servicesSold` | Sector.Ledger.servicesSold (FC2): the exports with no good behind them, by name (the builders' work sold abroad), in transit until the next strike. |
-| 229 | `public double revenue, inputs, payroll, electricity, water, maintenance` |  |
-| 230 | `public double operatingIncome, interest, propertyTax, salesTax, preTaxIncome, profitTax, netIncome` |  |
-| 231 | `public double localSales, exports, otherRevenue, salesToHouseholds, localPurchases, imports` |  |
-| 232 | `public Map<String, Double> purchasesBySupplier` |  |
-| 233 | `public Map<String, SplitState> sold` |  |
-| 234 | `public Map<String, SplitState> bought` |  |
-| 235 | `public Map<String, Double> otherParts` |  |
-| 237 | `public Map<String, Double> otherInputs` | The named non-goods part of the input line. |
-| 239 | `public double paidEarlier` | Sector.Statement.paidEarlier (0.7.8); an older save reads none. |
-| 241 | `public Map<String, Double> capitalBySupplier` | Sector.Statement.capitalBySupplier and capitalTaxCredit (0.7.19); an older save reads none. |
-| 242 | `public double capitalTaxCredit` |  |
-| 244 | `public double borrowingCosts` | Sector.Statement.borrowingCosts (0.7.102, A16); an older save reads none, which is what it expensed. |
-| 246 | `public double powerSold` | Sector.Statement.powerSold (0.7.112, batch I2); an older save reads none, which is what it sold. |
-| 248 | `public double foreignIncome` | Sector.Statement.foreignIncome (HD1, 2026-10-29): the coupon on its dollars abroad, paid home and inside the profit; an older save reads none, which is what it earned. |
-| 250 | `public Map<String, Double> servicesSold` | Sector.Statement.servicesSold (FC2): the struck month's exports with no good behind them, by name, inside its exports and revenue. |
+| 113 | `public Map<String, Double> powerActivity, powerPlanned` | The activity each of its buildings' draw was settled at that month, by the template's id (PL1, 2026-11-30): the one the load, the bill and the water works read until the next month settles it, and the one a forecast p... |
+| 125 | `public double atHome, abroad` |  |
+| 153 | `public Map<String, Double> extras` | A sector's own state - a price it walks, an order book - by name. |
+| 157 | `public double localSales, exports, otherRevenue, imports, salesToHouseholds` |  |
+| 158 | `public Map<String, Double> purchasesBySupplier` |  |
+| 159 | `public Map<String, Double> unitsSold` |  |
+| 160 | `public Map<String, Double> unitsBought` |  |
+| 161 | `public Map<String, SplitState> sold` |  |
+| 162 | `public Map<String, SplitState> bought` |  |
+| 164 | `public Map<String, Double> otherInputs` | The named non-goods part of the month's purchases. |
+| 166 | `public double paidEarlier` | Sector.Ledger.paidEarlier (0.7.8); an older save reads none. |
+| 168 | `public Map<String, Double> capitalBySupplier` | Sector.Ledger.capitalBySupplier (0.7.19): the builders' work on its premises this month, which the tax credit is struck on at the next strike. |
+| 170 | `public double oldMetalSold` | Sector.Ledger.oldMetalSold (0.7.123, batch I4): its old steel sold to the yards this month, named apart at the strike. |
+| 172 | `public double upkeepSold` | Sector.Ledger.upkeepSold (HL1): the upkeep sold to the city's services and the bank this month, in transit until the next strike. |
+| 174 | `public double householdServices` | The pending household-service receipt, named and struck next month (HC1). |
+| 176 | `public double parkingLet` | Sector.Ledger.parkingLet (RES4): the bays let households this month, struck next month. |
+| 178 | `public double paidToCity` | Sector.Ledger.paidToCity (FR3): the dues it pays the city this month, in its inputs. |
+| 180 | `public Map<String, Double> servicesSold` | Sector.Ledger.servicesSold (FC2): the exports with no good behind them, by name (the builders' work sold abroad), in transit until the next strike. |
+| 239 | `public double revenue, inputs, payroll, electricity, water, maintenance` |  |
+| 240 | `public double operatingIncome, interest, propertyTax, salesTax, preTaxIncome, profitTax, netIncome` |  |
+| 241 | `public double localSales, exports, otherRevenue, salesToHouseholds, localPurchases, imports` |  |
+| 242 | `public Map<String, Double> purchasesBySupplier` |  |
+| 243 | `public Map<String, SplitState> sold` |  |
+| 244 | `public Map<String, SplitState> bought` |  |
+| 245 | `public Map<String, Double> otherParts` |  |
+| 247 | `public Map<String, Double> otherInputs` | The named non-goods part of the input line. |
+| 249 | `public double paidEarlier` | Sector.Statement.paidEarlier (0.7.8); an older save reads none. |
+| 251 | `public Map<String, Double> capitalBySupplier` | Sector.Statement.capitalBySupplier and capitalTaxCredit (0.7.19); an older save reads none. |
+| 252 | `public double capitalTaxCredit` |  |
+| 254 | `public double borrowingCosts` | Sector.Statement.borrowingCosts (0.7.102, A16); an older save reads none, which is what it expensed. |
+| 256 | `public double powerSold` | Sector.Statement.powerSold (0.7.112, batch I2); an older save reads none, which is what it sold. |
+| 258 | `public double foreignIncome` | Sector.Statement.foreignIncome (HD1, 2026-10-29): the coupon on its dollars abroad, paid home and inside the profit; an older save reads none, which is what it earned. |
+| 260 | `public Map<String, Double> servicesSold` | Sector.Statement.servicesSold (FC2): the struck month's exports with no good behind them, by name, inside its exports and revenue. |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 22 | 280 | **type** `public final class SectorState` | One sector, as a save carries it. |
-| 114 | 3 | **type** `public static final class SplitState` | A good's money in a save: what it sold or bought at home and abroad. |
-| 118 | 10 | `static Map<String, SplitState> splitsOf(Map<Good, Sector.Split> from)` |  |
-| 129 | 12 | `static Map<Good, Sector.Split> splitsTo(Map<String, SplitState> from)` |  |
-| 146 | 80 | **type** `public static final class LedgerState` | The month in progress, unstruck. |
-| 172 | 23 | `static LedgerState of(Sector.Ledger l)` _(in SectorState.LedgerState)_ |  |
-| 196 | 29 | `Sector.Ledger toLedger()` _(in SectorState.LedgerState)_ |  |
-| 228 | 73 | **type** `public static final class StatementState` | The month last struck. |
-| 252 | 23 | `static StatementState of(Sector.Statement t)` _(in SectorState.StatementState)_ |  |
-| 276 | 24 | `Sector.Statement toStatement()` _(in SectorState.StatementState)_ |  |
+| 22 | 290 | **type** `public final class SectorState` | One sector, as a save carries it. |
+| 124 | 3 | **type** `public static final class SplitState` | A good's money in a save: what it sold or bought at home and abroad. |
+| 128 | 10 | `static Map<String, SplitState> splitsOf(Map<Good, Sector.Split> from)` |  |
+| 139 | 12 | `static Map<Good, Sector.Split> splitsTo(Map<String, SplitState> from)` |  |
+| 156 | 80 | **type** `public static final class LedgerState` | The month in progress, unstruck. |
+| 182 | 23 | `static LedgerState of(Sector.Ledger l)` _(in SectorState.LedgerState)_ |  |
+| 206 | 29 | `Sector.Ledger toLedger()` _(in SectorState.LedgerState)_ |  |
+| 238 | 73 | **type** `public static final class StatementState` | The month last struck. |
+| 262 | 23 | `static StatementState of(Sector.Statement t)` _(in SectorState.StatementState)_ |  |
+| 286 | 24 | `Sector.Statement toStatement()` _(in SectorState.StatementState)_ |  |
 

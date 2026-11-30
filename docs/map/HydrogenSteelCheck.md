@@ -1,4 +1,4 @@
-# HydrogenSteelCheck.java - 510 lines · 22 methods · 5 constants · harnesses
+# HydrogenSteelCheck.java - 511 lines · 22 methods · 5 constants · harnesses
 
 `ham/citybuildersim/HydrogenSteelCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -39,7 +39,7 @@
 > is known; the works and the plant are placed by hand where a section is about them; the labour is handed (MaterialsCheck.handWorkers()) as the plan fixtures
 > of the materials chains hand it, because the plan under test is the planner's own, not a labour market's.
 
-**Uses:** [Good](Good.md) (76), [HeavyIndustry](HeavyIndustry.md) (45), [Game](Game.md) (25), [SpreadPlanner](SpreadPlanner.md) (18), [BuildingManager](BuildingManager.md) (16), [MaterialsCheck](MaterialsCheck.md) (14), [Sector](Sector.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (11), [Sectors](Sectors.md) (7), [CityCalendar](CityCalendar.md) (6), [BusinessInvestment](BusinessInvestment.md) (4), [Markets](Markets.md) (4), [MoneyAudit](MoneyAudit.md) (4), [ResearchCatalog](ResearchCatalog.md) (3), [ResearchCheck](ResearchCheck.md) (3), [Founding](Founding.md) (2), [HydroSites](HydroSites.md) (2), [GoodsMarket](GoodsMarket.md) (2), [LicenceFees](LicenceFees.md) (2), [GameFiles](GameFiles.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Trade](Trade.md) (1), [Statement](Statement.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1)
+**Uses:** [Good](Good.md) (76), [HeavyIndustry](HeavyIndustry.md) (45), [Game](Game.md) (25), [SpreadPlanner](SpreadPlanner.md) (18), [BuildingManager](BuildingManager.md) (16), [MaterialsCheck](MaterialsCheck.md) (14), [Sector](Sector.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (11), [Sectors](Sectors.md) (8), [CityCalendar](CityCalendar.md) (6), [BusinessInvestment](BusinessInvestment.md) (4), [Markets](Markets.md) (4), [MoneyAudit](MoneyAudit.md) (4), [ResearchCatalog](ResearchCatalog.md) (3), [ResearchCheck](ResearchCheck.md) (3), [Founding](Founding.md) (2), [HydroSites](HydroSites.md) (2), [GoodsMarket](GoodsMarket.md) (2), [LicenceFees](LicenceFees.md) (2), [GameFiles](GameFiles.md) (1), [BuildingsStacks](BuildingsStacks.md) (1), [Trade](Trade.md) (1), [Statement](Statement.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1)
 
 **Used by (1):** [ElectrolyserCheck](ElectrolyserCheck.md)
 
@@ -51,8 +51,8 @@
 | 167 | 2. known by the research |
 | 216 | 3. where it pays, and where it does not |
 | 322 | 4. captive pellets |
-| 411 | 5. nothing moves without the works |
-| 460 | 6. a played count |
+| 412 | 5. nothing moves without the works |
+| 461 | 6. a played count |
 
 ## Constants
 
@@ -74,7 +74,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 461 | **type** `public class HydrogenSteelCheck` | The Hydrogen Steel Works, checked (R6b, FE4: hydrogen-reduced iron, Boden, Sweden, projected June 2028): the near-future row that makes steel from pellets and the grid's power alone, no coke, no limestone, no scrap, i... |
+| 50 | 462 | **type** `public class HydrogenSteelCheck` | The Hydrogen Steel Works, checked (R6b, FE4: hydrogen-reduced iron, Boden, Sweden, projected June 2028): the near-future row that makes steel from pellets and the grid's power alone, no coke, no limestone, no scrap, i... |
 | 58 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 63 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 68 | 5 | `static void quietly(Runnable r)` |  |
@@ -109,23 +109,23 @@
 | 251 | 6 | `static String ranked(List<SpreadPlanner.Candidate> all)` | The candidates the planner ranks, best earnings on the whole cost first, as text. |
 | 258 | 63 | `static void wherePays()` |  |
 
-### 4. captive pellets (lines 322-410)
+### 4. captive pellets (lines 322-411)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 324 | 86 | `static void capturedPellets()` |  |
+| 324 | 87 | `static void capturedPellets()` |  |
 
-### 5. nothing moves without the works (lines 411-459)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 413 | 46 | `static void nothingMoves()` |  |
-
-### 6. a played count (lines 460-510)
+### 5. nothing moves without the works (lines 412-460)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 463 | 5 | `static double dearest(Game g)` | The dearest of Heavy Industry's candidates' whole cost: what the sector's till is topped to when its money gate is set aside. |
-| 470 | 15 | `static long played(Game g, boolean freed)` | The 154s held (built and ordered) after the played months, with the money gate its own or set aside (RefineryCheck's lever: ON_ITS_BORROWING and the dearest cost in the till). |
-| 486 | 24 | `static void aPlayedCount()` |  |
+| 414 | 46 | `static void nothingMoves()` |  |
+
+### 6. a played count (lines 461-511)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 464 | 5 | `static double dearest(Game g)` | The dearest of Heavy Industry's candidates' whole cost: what the sector's till is topped to when its money gate is set aside. |
+| 471 | 15 | `static long played(Game g, boolean freed)` | The 154s held (built and ordered) after the played months, with the money gate its own or set aside (RefineryCheck's lever: ON_ITS_BORROWING and the dearest cost in the till). |
+| 487 | 24 | `static void aPlayedCount()` |  |
 
