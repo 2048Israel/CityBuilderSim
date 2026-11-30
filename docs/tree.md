@@ -960,7 +960,8 @@ adds its line here, not in `CLAUDE.md`.
                                    share), StatementView.java (0.7.74: SectorStatements' rows set as an
                                    accountant sets them, and the Summary | Statement switch the sector pages
                                    and the bank's share), Ladder.java (every dial, since 0.7.6), Palette.java (the colours, and
-                                   its nested Fonts, which loads IBM Plex since 0.7.21), Icons.java, and
+                                   its nested Fonts, which loads IBM Plex since 0.7.21), Icons.java (the outlines),
+                                   BuildingLook.java (UX6: a building's icon and colour, asked in one place; UX1's families), and
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,
