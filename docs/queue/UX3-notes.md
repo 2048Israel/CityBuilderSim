@@ -184,3 +184,12 @@ without a figure (5), no gap for a month not told (2), a suggestion by kind alon
 On the mends: AlertsCheck, FrameCheck, ToastCheck, InboxCheck, SaveFileCheck all OK; DenominationCheck's 16 reds are main's, line for line
 (ca3527fc8's classes, the same minute). The trace was taken before them and nothing in it reads `Alerts`: the mends touch no figure the model keeps but
 the alerts' own months and the dollar floor of the treasury's alert.
+
+## 9. REV-UX3's SHIP and the dry run (2026-11-30)
+
+REV-UX3 said SHIP on cfbc442c7. After that, only main was merged in (12c7adc09: KT2 0.9.231, HBS1 0.9.232); the conflicts were the
+generated docs, regenerated, and `Game` and `SaveFileCheck` took both sides.
+
+The dry run, pick ALL (275 harnesses): run `/home/jerus/cbs/runs/cbs-gate-UX3-NHwirbAE` on the gate box, copied to
+`%TEMP%/cbs-gate-UX3-NHwirbAE`; branch commit 12c7adc09 against main 29afb5583. `gate exit 0`, `unnamed.txt` empty, suite 1,725 s: the 17 red
+harnesses are main's known reds, none of this batch's. After it, only these notes and the ship file change.

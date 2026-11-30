@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX3-NHwirbAE -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX3, the alert row — 2026-11-30, ready, see docs/queue/UX3-notes.md
