@@ -85,11 +85,12 @@ compared the nodes and found them the same; section 7 now counts the layer's chi
 where it must read 0. "No Apply on the popup" was first asked on Subsidies alone and let a card with one pass; it is
 asked on each dial's page now (5 red). The rest: the held Enter (red on the Enter that founds), Start dropping the subsidies, `show()` keeping the last
 city's staged values (2), Skip applying them (12), P opening the menu (1), the popup out of `GAME_MENUS` (2), the
-body at 300 instead of 370 (12 dials scroll).
+body at 300 instead of 370 (12 dials scroll). `leave()`'s `pool.forget()` was tried too and is in no assertion: it frees
+the popup's nodes once the city is open and changes nothing drawn.
 
 **The trace.** The branch's `LongPlaytest -Dplaytest.trace`, both data files named (1825c23c9: main caf594524, 0.9.235,
 merged; the model's classes are main's), ends "All checks passed.", 4,284 s. Its eight md5s are the eight UX3 recorded for
-main at ca3527fc8 (`UX3-notes.md`, section 4), and no batch between moves the trace (WM1's note), so they are main's:
+main at ca3527fc8 (`UX3-notes.md`, section 4), and the batches between (UX3's merge to 0.9.235) are in the branch too, so they are main's:
 
 | file | md5, branch and main |
 |---|---|
@@ -102,9 +103,9 @@ main at ca3527fc8 (`UX3-notes.md`, section 4), and no batch between moves the tr
 | t-month | e599abf6dfdaba032904fb9a5f5aa453 |
 | t-pop | 8b933a09640ba7e95ac99d85e5028ebf |
 
-Main's own second run at caf594524 was started and stopped (40 months in) once these were in: the branch holds that main's
-classes, so a second 70-minute run could show nothing the equality does not. Since then ASH4-A (0.9.236) is merged, which
-moves the trace on purpose; FO2 adds no model line to it.
+Main's own run at caf594524 was started and stopped at month 76 once the branch's were in: the branch holds that main's
+model classes, which FO2 does not touch, and its eight files equal the older table's, so main's are those. ASH4-A (0.9.236)
+is merged since; FO2 changes no model class, so what it moves is ASH4-A's own.
 
 **The slip.** One `batch-check.sh --fast` was started at 86.4% committed, above the 85% line, in the same command that
 read it. The guard (`target/fo2-mem.sh` and the runner's own) has stood before every JVM since.
@@ -114,7 +115,9 @@ read it. The guard (`target/fo2-mem.sh` and the runner's own) has stood before e
 `ui.PagePictures`, software drawing, 1,920 x 1,080: the default playtest at month 240 with both sides' classes. 128 of
 the 136 pages main draws are the same bytes; the branch adds five, all the popup's. The other eight
 (001 and 002, city alerts; 048 to 053, the sectors' construction pages) were caught in transition on a loaded PC:
-the map's tiles half painted, a counter or the income chart still rolling, on main's as on the branch's. Main's second run of them differs from main's first. Drawn again by both sides with the pictures' settle raised from 0.4 s to 4 s (the tool's constant, in a scratch copy), all eight are the same bytes, so every page main draws is unmoved.
+the map's tiles half painted, a counter or the income chart still rolling, on main's as on the branch's, and main's
+second run of them differs from its first. Drawn again by both sides with the pictures' settle raised from 0.4 s to 4 s
+(the tool's constant, in a scratch copy), all eight are the same bytes: every page main draws is unmoved.
 
 The popup, drawn by "founding" and opened by eye at both sizes:
 
