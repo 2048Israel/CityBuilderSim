@@ -42,8 +42,17 @@ public final class MapBench {
     /** The scale a business's works are pictured at (px a plot): the middle view. */
     private static final double MIDDLE = 5;
 
-    /** How long a building's tile is waited for (ms). */
-    private static final long TILE_WAIT_MS = 8_000;
+    /**
+     * How long the map's worker is waited for (ms), PagePictures' own: 8 s was not enough on a full PC, the worker being
+     * at the lowest priority (2026-11-30, MapHooksCheck red on "the map's plans are not drawn").
+     */
+    private static final long WORK_WAIT_MS = 180_000;
+
+    /** How many looks in a row (LOOK_MS apart) find the worker idle and no frame drawn before a building the map does not say is given up. */
+    private static final int STILL_LOOKS = 25;
+
+    /** Between two looks at the map while it is waited for (ms). */
+    private static final int LOOK_MS = 40;
 
     /** A press's frames and layout (ms). */
     private static final int SETTLE_MS = 120;
@@ -121,8 +130,8 @@ public final class MapBench {
     /** Every building of the kinds wanted that the city's map draws. */
     public List<CityMap.Standing> all(boolean[] wanted) throws Exception {
         // The window's worker may have a plan in hand: it is drawn when the map takes it.
-        long until = System.currentTimeMillis() + TILE_WAIT_MS;
-        while (!fx(() -> plan(g.getCityMap())) && System.currentTimeMillis() < until) Thread.sleep(50);
+        long until = System.currentTimeMillis() + WORK_WAIT_MS;
+        while (!fx(() -> plan(g.getCityMap())) && System.currentTimeMillis() < until) Thread.sleep(LOOK_MS);
         return fx(() -> {
             if (!plan(g.getCityMap())) throw new IllegalStateException("the map's plans are not drawn");
             return standing(g.getCityMap(), wanted);
@@ -135,11 +144,16 @@ public final class MapBench {
     /** The view put on a building, its tile waited for: the point of the canvas where the map says the building is, or null when it says it nowhere in its box. */
     public double[] show(CityMap.Standing s, double scale) throws Exception {
         lookAt(s.x() + s.w() / 2.0, s.y() + s.h() / 2.0, scale);
-        long until = System.currentTimeMillis() + TILE_WAIT_MS;
-        while (System.currentTimeMillis() < until) {
+        long until = System.currentTimeMillis() + WORK_WAIT_MS, last = Long.MIN_VALUE;
+        int still = 0;
+        while (still < STILL_LOOKS && System.currentTimeMillis() < until) {
+            boolean idle = MapView.WORKER.getQueue().isEmpty() && MapView.WORKER.getActiveCount() == 0;
             double[] at = fx(() -> pointOn(s));
             if (at != null) return at;
-            Thread.sleep(40);
+            long frames = fx(() -> map().framesDrawn());
+            still = idle && frames == last ? still + 1 : 0;
+            last = frames;
+            Thread.sleep(LOOK_MS);
         }
         return null;
     }
