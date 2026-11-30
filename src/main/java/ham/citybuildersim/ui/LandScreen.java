@@ -191,6 +191,11 @@ final class LandScreen {
         shownWorldUsd = Double.NaN;
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): the best-N control's count is an order's. */
+    void leaveCity() {
+        nextCount = 5;
+    }
+
     void showLandMenu() {
         // The month's pop is for a page being watched as it turns, as the clock's is: arriving, nothing pops.
         if (!"showLandMenu".equals(ui.currentScreen)) shownMonth = -1;

@@ -177,6 +177,26 @@ final class FundScreen {
     private double shownWorth = Double.NaN;
     private boolean landed;
 
+    /** Another city opened (FinancesScreen.leaveCity()): no security open and no ticket - a lot's key names another lot there - no month drawn, and the charts back on their range. */
+    void leaveCity() {
+        security = null;
+        cameFrom = "Portfolio";
+        ticketKey = null;
+        buy = true;
+        byAmount = true;
+        amount = 0;
+        priceKind = FAIR;
+        steps = 0;
+        review = false;
+        here = false;
+        drawnPage = null;
+        drawnMonth = -1;
+        shownWorth = Double.NaN;
+        landed = false;
+        worthWindow.reset();
+        priceWindow.reset();
+    }
+
     /** Draws one of the fund's pages - or the security open - into `page`. */
     void draw(VBox page, String name) {
         String drawing = security != null ? "security:" + security : name == null ? "" : name;

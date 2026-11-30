@@ -1,4 +1,4 @@
-# Equity.java - 1,371 lines · 120 methods · 22 constants · model
+# Equity.java - 1,366 lines · 119 methods · 22 constants · model
 
 `ham/citybuildersim/Equity.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -159,7 +159,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 105 | 1267 | **type** `public class Equity` | The share register: who owns the city's companies, what they paid for them, and what the companies pay them back. |
+| 105 | 1262 | **type** `public class Equity` | The share register: who owns the city's companies, what they paid for them, and what the companies pay them back. |
 | 110 | 7 | `static { ... }` |  |
 | 118 | 4 | `public static int indexOf(String company)` |  |
 
@@ -319,13 +319,12 @@
 | 1200 | 1 | `public double getLifetimeDividendsAbroad()` |  |
 | 1201 | 1 | `public int getOfferings()` |  |
 
-### saving (lines 1203-1371)
+### saving (lines 1203-1366)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1229 | 1 | `public String[] keys()` |  |
 | 1231 | 30 | `public double[] toSaveArray()` |  |
 | 1263 | 82 | `public boolean restore(String[] keys, double[] saved)` |  |
-| 1346 | 4 | `public void reset()` |  |
-| 1355 | 16 | `public void redenominate(double scale)` | Everything in money, in the new unit. |
+| 1350 | 16 | `public void redenominate(double scale)` | Everything in money, in the new unit. |
 

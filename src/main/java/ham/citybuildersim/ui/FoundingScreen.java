@@ -217,6 +217,7 @@ public final class FoundingScreen {
         path = Nations.DEFAULT_PATH;
         historicalEquipment = true;
         pathSeed = String.valueOf(Founding.rollWorldSeed());
+        startOnGold = false;
         // The Earth, when its data is here (0.7.121): looked for off the screen's thread, the page redrawn when it is known.
         spotLat = spotLon = Double.NaN;
         spotPlace = null;

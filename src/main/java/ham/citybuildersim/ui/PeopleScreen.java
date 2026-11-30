@@ -185,6 +185,12 @@ final class PeopleScreen {
         books = null;
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): no household of the last one's is open. */
+    void leaveCity() {
+        openCell = "";
+        revealOpened = false;
+    }
+
     void showPopulationInfoMenu() {
         // The count-up is for a page being watched as the month turns, as the clock's is: arriving, nothing moves.
         if (!"showPopulationInfoMenu".equals(ui.currentScreen)) shownMonth = -1;

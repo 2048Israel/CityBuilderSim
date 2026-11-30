@@ -96,6 +96,15 @@ public final class BuildScreen {
         newSeen.clear();
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing dialled up, and the funding page's cap the new city's builder's. */
+    void leaveCity() {
+        orderQty.clear();
+        paveQty = 0;
+        fundCap = null;
+        fundChips.leaveCity();
+        autoChips.leaveCity();
+    }
+
     /**
      * A Build page of the shared screen name drawn through the window's keepMenu(): the page the pool last drew redrawn
      * (a month landing, a stepper, a click on the same page) is kept over its nodes; another page (the Overview to

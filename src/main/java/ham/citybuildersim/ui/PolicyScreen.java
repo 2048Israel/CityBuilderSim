@@ -107,6 +107,12 @@ final class PolicyScreen {
         pool.forget();
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing is staged, and no flag of it has been seen. */
+    void leaveCity() {
+        policyStaged.clear();
+        flagSeen.clear();
+    }
+
     /* =====================================================================
        POLICY (0.7.36): THE FRAME
 

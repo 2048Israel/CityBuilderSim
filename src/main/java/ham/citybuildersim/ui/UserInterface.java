@@ -3767,6 +3767,7 @@ public class UserInterface extends Application {
         }
 
         // A load replaces the city - Continue's autosave on a cold start included.
+        leaveTheLastCity();
         anotherCity();
         // ...and what it was already saying before the save is not toasted again (PT1).
         game.getInbox().markAllToasted(toasted);
@@ -3846,10 +3847,53 @@ public class UserInterface extends Application {
         forgetChrome();
     }
 
+    /* ===== WHAT THE WINDOW MAY KEEP OF A CITY (NGR1, 2026-11-30) =============
+     *
+     * The player's own settings of the window outlive a city: the speed, the
+     * scrolls, the page and fold each tab was left on, a chart's range and its
+     * hidden lines, a list's filter and its words, the pinned places and cards.
+     *
+     * What was half made of the last city, or read off it, does not: a fund's
+     * ticket, an order's count, the borrow page's ask and its cap, a staged
+     * dial, a pick to demolish, a nation or a bond open by its number, a chart
+     * dragged to the last city's months, an export's report, and the clock. A
+     * city opened in a window that has shown another opens as it does in a new
+     * one: paused, on its first day. NewGameCheck's section on the window holds
+     * every one of the screens' own fields to being put back here, or named
+     * there as the window's.
+     *
+     * NOT a replay's loads: those follow one city from month to month, and what
+     * its player had half made in one month is what the next's clicks are made
+     * on. So this is apart from anotherCity(), which they do run.
+     * ====================================================================== */
+
+    /** The player has opened another city - a founding, or a load that went through: nothing half made of the last one is this one's. Before anotherCity(). */
+    private void leaveTheLastCity() {
+        clockRunning = false;
+        pausedBecause = null;
+        pausedOnKey = "";
+        clockAt = -1;
+        pace.stopped();
+        receiptSeen = 0;
+        inboxExpanded = "";
+        landScreen.leaveCity();
+        peopleScreen.leaveCity();
+        historyScreen.leaveCity();
+        servicesScreen.leaveCity();
+        buildScreen.leaveCity();
+        constructionScreen.leaveCity();
+        sectorScreen.leaveCity();
+        bankScreen.leaveCity();
+        financesScreen.leaveCity();
+        tradeScreen.leaveCity();
+        policyScreen.leaveCity();
+    }
+
     /** The founding screen's last step: found the city as chosen, and open it. */
     void foundCity(Founding choices) {
         game.newGame(choices);
         Currency.use(game.getCurrency());   // FM1: the founded city's sign
+        leaveTheLastCity();
         anotherCity();
         openCity();
     }

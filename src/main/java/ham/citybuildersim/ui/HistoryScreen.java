@@ -167,6 +167,22 @@ final class HistoryScreen {
         drawnMonth = -1;
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): no export of its books, no hard times seen, no figure counted from, and the charts back on their range. */
+    void leaveCity() {
+        bookExportSaid = null;
+        bookFolder = null;
+        bookFiles.clear();
+        bookFailed.clear();
+        shownBefore.clear();
+        episodeSeen.clear();
+        episodesSeenAt = -1;
+        pressed = null;
+        pressedAt = Double.NaN;
+        chartWindow.reset();
+        if (bigChart != null) bigChart.unpin();
+        for (TimeChart c : smallCharts) if (c != null) c.unpin();
+    }
+
     /**
      * The month each named episode was first listed, by kind and first
      * month (0.7.37): an episode the list did not have at the previous draw

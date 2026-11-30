@@ -1,4 +1,4 @@
-# Denomination.java - 199 lines · 12 methods · 3 constants · model
+# Denomination.java - 194 lines · 11 methods · 3 constants · model
 
 `ham/citybuildersim/Denomination.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -93,7 +93,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 70 | 130 | **type** `public class Denomination` | The currency's unit, and the power to lop zeros off it. |
+| 70 | 125 | **type** `public class Denomination` | The currency's unit, and the power to lop zeros off it. |
 | 113 | 1 | `public double getUnit()` |  |
 | 114 | 1 | `public int getReforms()` |  |
 | 123 | 3 | `public double money(double foundingDollars)` | A founding-dollar constant, expressed in today's money. |
@@ -104,11 +104,10 @@
 | 165 | 4 | `public String describeUnit(Currency money)` | What one of today's dollars is worth in founding money, for the screen. |
 | 170 | 12 | `private static String ordinal(int n)` |  |
 
-### carrying (lines 183-199)
+### carrying (lines 183-194)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 185 | 3 | `public double[] toSaveArray()` |  |
 | 189 | 5 | `public void restore(double[] saved)` |  |
-| 195 | 4 | `public void reset()` |  |
 

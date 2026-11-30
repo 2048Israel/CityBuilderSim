@@ -21822,7 +21822,7 @@ public class Game {
        if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
        families.adoptCarriedUnplaced();
        families.adoptCarriedDoubling();
-       // ...a game's Motoring outlives buildWorld(): the save's month of fuel, which at a founding is none, over another city's.
+       // ...the save's month of fuel, which at a founding is none.
        double[] fuel = carriedFuelMonth != null && carriedFuelMonth.length >= 3 ? carriedFuelMonth : new double[3];
        motoring.restoreFuel(fuel[0], fuel[1], fuel[2]);
        homeFuel.restoreSale(carriedHomeFuelSale);

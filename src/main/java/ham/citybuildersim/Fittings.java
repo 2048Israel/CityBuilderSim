@@ -128,7 +128,7 @@ public final class Fittings {
         return finished;
     }
 
-    /** Forgets every job: Game.buildWorld() calls it, as it clears the forms, so a city founded or loaded into a Game that played another starts with none on site. */
+    /** Forgets every job: for a harness. A city founded or loaded has fittings of its own, none on site (Game.forgetTheCity(), NGR1). */
     public void clear() { jobs.clear(); }
 
     /** The jobs on site, in the order placed, as copies: for the save and for the harnesses. */

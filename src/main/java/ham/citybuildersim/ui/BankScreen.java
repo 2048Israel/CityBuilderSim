@@ -110,6 +110,12 @@ final class BankScreen {
         pool.forget();
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): no month of it has been drawn, and the charts are back on their range. */
+    void leaveCity() {
+        drawnMonth = Integer.MIN_VALUE;
+        historyWindow.reset();
+    }
+
     /* =====================================================================
        THE BANK (0.7.33): THE FRAME
 

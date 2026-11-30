@@ -208,12 +208,6 @@ public final class TreasuryJournal {
         pending.clear();
     }
 
-    /** Both months emptied - a new city. */
-    void reset() {
-        pending.clear();
-        closed = List.of();
-    }
-
     /** Last month's lines, in the order they happened. Empty until a month has closed. */
     public List<Entry> lastMonth() { return closed; }
 
