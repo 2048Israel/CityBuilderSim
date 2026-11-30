@@ -29,7 +29,6 @@ stuff".
 
 | batch | what | brief |
 |---|---|---|
-| GB7 | The builders' heavy checks (batch-check, --pick, named and long harnesses) run on the gate box, so the laptop's memory stops capping the lanes; the laptop is the overflow (Jerus, 2026-11-29: "Yes") | [GB7](docs/queue/GB7.md) |
 | WD1 | The world file's makers: FAOSTAT, USGS and EIA downloaded, their output figures in `tools/world/` where the fallback estimate stands now, and a re-bake after LC3's (WN0-M; Jerus, 2026-10-31: "Take all (Recommended)"); with LC3-L's ★1 (the household consumption deflator at the re-bake) and ★3 (R2 read again at its ensemble), and WN3-D (each seller's base-year unit value from BACI's tonnes), folded in from Pending on 2026-11-16 | [WD1](docs/queue/WD1.md) |
 | EP1b | The world from 1900: world-1.bin rebuilt from 1900 (people and output replayed, the moneys before the euro on gold and Bretton Woods, the nations under their 1900 ruler, the eight banks' real rates), one re-bake with LC3's and WD1's, a new file and release (his); WorldData's stand-in century retired where the file reaches (EP1's calls 5-9; Jerus, 2026-10-30); with EP1-H (the 1900-1912 US CPI shipped cited as HSUS series E 135, read against a public-domain copy), folded in from Pending on 2026-11-16 | [EP1b](docs/queue/EP1b.md) |
 | ASH4-A | One bond issue takes at most a quarter of a household's savings past its cushion (Jerus, 2026-11-29: "Yes cap for now"): D32's fifth per point of spread under the cap, a dial at 0.25 | [ASH4-A](docs/queue/ASH4-A.md) |
