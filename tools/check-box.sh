@@ -18,7 +18,7 @@ SHORT=12
 ROOM=85
 # A caller the box has not heard for this many seconds is gone, and its run with it.
 SILENT=60
-list() { paste -s -d, - | sed 's/,/, /g'; }
+list() { paste -s -d, - | sed 's/, */, /g'; }
 
 if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller's beat on stdin, its end the run's
     RUN=$PWD; P=; echo $$ > pid; mkdir -p tmp

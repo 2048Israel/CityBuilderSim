@@ -58,7 +58,6 @@ export GIT_CONFIG_GLOBAL="$TA/gitconfig"; git config --global user.name selftest
 git init -q --bare origin.git; git -C origin.git symbolic-ref HEAD refs/heads/main; git init -q w1; git -C w1 symbolic-ref HEAD refs/heads/main
 J=src/main/java/ham/citybuildersim; mkdir -p "w1/$J" w1/tools w1/docs/notes
 cp "$SRC/batch-check.sh" w1/; for f in check-box gate-box bus pick known-reds check-data; do cp "$SRC/tools/$f.sh" w1/tools/; done; cp "$SRC/$J/KnownReds.java" "w1/$J/"
-sed -i 's/^SILENT=.*/SILENT=8/' w1/tools/check-box.sh   # the test does not wait a minute
 for h in Aa Bb Nn; do echo "// ${h}Check" > "w1/$J/${h}Check.java"; done
 printf '    static final String[] HARNESSES = { "AaCheck", "BbCheck", "NnCheck", "CcCheck" };\n    static final List<String> NIGHTLY = List.of(\n            "NnCheck");\n' > "w1/$J/AllChecks.java"
 printf '## Which harnesses read which class\n\n| [Aa](x) | AaCheck |\n' > w1/docs/harnesses.md; echo '# gate' > w1/docs/notes/gate.txt
@@ -87,6 +86,7 @@ LABEL='...with an hour a harness there, two here'; ok sh -c "grep '^box ' '$TA/r
 ran w1 --here AaCheck; ok sh -c "grep '^here ' '$TA/runs.log' | grep -q -- '-Dcbs.harness.seconds=7200'"
 set_ BbCheck 'FAILS: an old fault'; same 'a known red' 3 BbCheck
 set_ AaCheck 'FAILS: a new fault';  same 'a NEW red, an uncommitted edit' 4 AaCheck
+echo 'AaCheck | a new fault | FIX | 2026-11-12 | fixture' > reds; export CBS_KNOWN_REDS="$TA/reds"; same 'a record the caller names' 3 AaCheck; unset CBS_KNOWN_REDS
 same 'a pick' 4 --pick
 LABEL='...the harnesses the edits picked, and no other'; ok sh -c "grep -q -- ' -f AaCheck BbCheck TimingCheck JDK' '$TA/runs.log' || grep -q -- ' -f AaCheck BbCheck' '$TA/runs.log'"
 set_ CcCheck 'FAILS: a fault of a file not added'; same 'an untracked harness' 4 CcCheck; rm "w1/$J/CcCheck.java"
@@ -145,7 +145,7 @@ upto "test -e '$TA/box.held'"; kill -KILL "$CP"; upto '[ -z "$(ls -d "$TA"/boxho
 LABEL='a batch-check killed outright leaves nothing on the box'; ok alone; ok test "$i" -lt 20; wait "$CP" 2> /dev/null
 start drop.txt w1; kill -KILL "$(cat ssh.pid)"; upto "test -e '$TA/here.held'"; LABEL='a dropped connection: nothing left there, and the check runs here, said'
 ok alone; rm -f hold; wait "$CP"; ok sh -c "grep -q 'box gave no verdict (a dropped connection stops the run there); this check runs on the laptop' '$TA/drop.txt' && grep -q '^suite  *OK' '$TA/drop.txt'"
-sed -i 's/do sleep 2; echo; done; }/do sleep 25; echo; done; }/' w1/tools/check-box.sh   # a caller that hangs: its connection stands and no beat comes
+sed -i 's/do sleep 2; echo; done; }/do sleep 25; echo; done; }/; s/^SILENT=.*/SILENT=8/' w1/tools/check-box.sh   # a caller that hangs: its connection stands and no beat comes
 start mute.txt w1; AT=$(date +%s); upto '[ -z "$(ls -d "$TA"/boxhome/cbs/runs/check-* 2> /dev/null)" ]'; LABEL='a caller the box no longer hears is gone: its run is stopped'
 ok alone; ok test "$(($(date +%s) - AT))" -lt 20; rm -f hold; wait "$CP"; git -C w1 checkout -q -- tools/check-box.sh
 
