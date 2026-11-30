@@ -18,6 +18,41 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.235 — WM1, the window's margin call is judged when it can be made — 2026-11-29, ready, see docs/queue/WM1-notes.md
+The playtest's audit read the bank's window against its collateral at the month's end, after the month's reprices, so a window lent inside
+its cap read as lent past it: a peg's break (ASH4, and the baseline's ZERO_HOT seed 15), the foreign debt's revaluation (BPM1's seed 4 at
+m286 and ZERO_HOT seed 3 at m213; ASH4-A's m2366, which was the weaker D$ and not the rate's rise). It is now judged against the cap its
+settle read, and the margin call at the next month's first settle, which must take the shortfall or leave it owed to the cent
+(`LongPlaytest.WindowWatch`, read through `CentralBank.windowProbeForTest`, null in a game). A window lent past its own settle's cap, a call
+never made or put off with the reserves there, principal written off, and anything lent outside a settle past the collateral of its moment
+are each a finding; main's reading missed most of these. BankRulesCheck 3f to 3h prove it on fixtures for the peg's break, the dollar debt, a
+rate rise and reserves short, and twenty-four mutations are red. The trace does not move: the 80-run ensemble passes hard 10 of 10 with F1 at 0 of 80
+(0.9.228's 2 were this line), and its CSVs equal 0.9.228's in every column but the findings'. The same-month call is queued (WM2).
+
+### 0.9.234 — KTO1, a harness out of memory ends at once — 2026-11-30, ready, see docs/queue/KTO1-notes.md
+On 2026-11-30 KeptTimingCheck's FX thread outlived its OutOfMemoryError and hung to AllChecks' 1,740 s limit, and so did three of
+the six runs of its timing pair. Each harness JVM now has `-XX:+ExitOnOutOfMemoryError`; `AllChecks` reads the JVM's one line as
+a red of its own, which a known red before it would have covered (KnownRedsCheck section 9). `tools/nightly-timing.sh` stops a
+pair at its first incomplete side, says which, never judges it OK or SLOWER, and goes on; the night's own such run counts too.
+With it, CRL1: the Credits page has "The icons", Lucide's licence in full (ISC, and Feather's part, MIT), in the jar and beside
+the exe (`legal/lucide/LICENSE`), pinned, and a build without it stops (`CreditsCheck` section 12); 87 of the 89 Lucide outlines
+in `ui/Icons` are its 1.84.0's. Three credits of the nations' data were mended; what else is owed is CRL2. docs/queue/CRL1-notes.md.
+With it, SW1: "No building the city could staff would move it now" (OA1, two years at 40% water) was never the staff: the works
+was on site, the outcome AHEAD given NOTHING's words. The inbox's line now says the works on site and the months to the first
+opening, or the water spent, posts nobody fills, or no order due. Words only: ZERO_HOT 6, 9 and 15 byte for byte;
+WaterStaffCheck (new). What keeps the water short: SW2, SW3. docs/queue/SW1-notes.md.
+
+### 0.9.233 — UX3, the alert row — 2026-11-30, ready, see docs/queue/UX3-notes.md
+Every condition the game warns of is one mark under the top strip, beside the panel (UX1, mockup 7; Jerus: "appear on the
+top and you can click to open or right click to make disappear"). A new model, Alerts, holds 38 kinds, one mark each, read
+from the getters the old warnings read: the kind's icon on red or amber, a count where it stands for several, bad first, the
+newest first, eight and then "+N". Pointing tells what it is; a left click opens it in the 560 px panel (its figures, its
+last two years against the steps it worsens by, what to do, "Dismiss until it worsens"), the first page in UX2's panel; a
+right click puts it away, with an Undo. A dismissed alert is back when it worsens a step, turns bad, or still holds twelve
+months on; it leaves by itself when its condition clears. The dismissed are saved, no format bump. The inbox keeps letters
+and each alert's story. Gone: the Needs you chip, its drawer and pin, the toasts' [!] cards, the bank's card on its 16 pages,
+Trade's four. A month makes no node of the row and moves no page; AlertsCheck (new) and FrameCheck 14 hold the rules.
+
 ### 0.9.232 — HBS1, a save right after a hand build reloads exactly — 2026-11-30, ready, see docs/queue/HBS1-notes.md
 A city saved before its first press reloads as the live city, to the bit: whatever was ordered, its state before the press and
 its first two months, in cash, every pool of money, the people and the goods. The state was the founding's, not the build's: the live city has struck
