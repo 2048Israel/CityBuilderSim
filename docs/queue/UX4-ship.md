@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX4-q4EdEsS4 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX4, the needs sidebar — 2026-11-30, ready, see docs/queue/UX4-notes.md
 The city's eleven needs stand as small circles at the window's right edge, 112 px wide over the map (UX1, mockup 1): homes,
