@@ -69,8 +69,8 @@ Each ★ is a design choice of mine, the brief silent on it.
 
 ## 3. The checks
 
-Named harnesses, one at a time on the PC. KeptCheck, UiSteadyCheck and the slot-1 pictures ran before the return rule's
-last line ("a warning that turns bad", and what it was put away at), which touches no drawing but one sentence.
+Named harnesses, one at a time on the PC. KeptCheck and the pictures ran before the return rule's last line ("a warning
+that turns bad", and what it was put away at), which touches no drawing but one sentence; the rest on the final code.
 
 - **AlertsCheck** (new): all OK. Nine sections: one mark a kind, opened once; bad first, the newest first; eight and
   "+N"; a dismissed one out while its figure holds; back a step worse, or turned bad; back at twelve months; gone when it
@@ -89,7 +89,7 @@ last line ("a warning that turns bad", and what it was put away at), which touch
 - **KeptCheck** (run by itself): 2 FAIL, neither mine: "Profit page: a policyRow was found" is main's (known-reds, HT1-H), and
   "soft-only renderer images have zero GC retention age" wants the JVM flag `AllChecks` gives it and I did not.
 - **ReplayCheck** (11 changed): 0 failures.
-- **`./batch-check.sh --fast`**: compile, maps, Stale, tree: FAST
+- **`./batch-check.sh --fast`**: compile OK, 0 firm findings, exit 0.
 - **What a draw pays**: `Alerts.measure` 0.64 ms on a small town, of which `CityNeeds.measure` 0.22; the view 0.95 ms
   (measured under load), once a draw; the rest of the row is Kept's.
 - **pick.sh**: ALL (AllChecks.java changed), 275 harnesses; review owed (money: BankScreen; saves: DataSave;
@@ -98,6 +98,36 @@ last line ("a warning that turns bad", and what it was put away at), which touch
 ## 4. The model is untouched
 
 ## 5. The pictures
+
+`ui.PagePictures`, main's classes (ca3527fc8) against the branch's, 1,920 x 1,080, software drawing: a copy of slot 1
+(month 115), the default playtest's young town (month 36) and its big city (month 2,406). On the PC's scratch:
+`%TEMP%\cbs-UX3-scratch\pics\` (`main-slot`, `branch-slot`, `main-young`, `branch-young`, `main-big`, `branch-big`);
+the pairs below are in `docs/studies/ux3/`.
+
+**What moves on every page**: the strip (the "Needs you" chip is gone, the row is beside the panel, or in the path line
+of a wide page). So no page's whole md5 equals main's; under the strip and the path line (the top 92 px), the pages compare
+pixel for pixel:
+
+| city | pages | the same below the strip | moved |
+|---|---|---|---|
+| slot 1, month 115 | 123 / 124 | 118 (10 the same whole) | city, map (the row); city-inbox (the drawer's bar gone, letters, then alerts); the six Trade pages (the cards gone); four Sectors pages, see below |
+| young town, month 36 | 132 / 135 | 114 (10 whole) | city, map, city-inbox; four Sectors pages, see below |
+| big city, month 2,406 | BIG | BIG | BIG |
+
+Branch only: `city-alert`, `city-alerts` (and the young town's `city-inbox-whole`, its list now longer than the window);
+main only: `city-drawer`.
+
+**Sectors and Sectors > Construction's pages** are the figures' count-up (a figure runs to its value for a fraction
+of a second, so a picture 400 ms after the page opens is mid-count): main drawn twice moves the same pages by the same
+boxes (Construction's Income 15,340 px in 294,377 - 1656,464 main against main; 15,283 px in the same box main against
+branch). Nothing of them is this batch's.
+
+**Looked at**, 1,920 and 1,536: the city with its row (12 px from the rail, 10 px under the strip, the marks on one line,
+the panel's marks beside the panel when one is out); one alert (four tiles, what is happening, the last two years against
+the steps, what to do, dismiss, its history); the open list, the dismissed list, the history; the wide page with the row at 28 px in its
+path line (it fits beside "Back to the panel"); the toast with Undo; the inbox, letters then alerts; the land office's map (the
+row clear of its pane); Trade's overview and reserves, with no card and the gauges whole. At 1,536 the row, the path line and
+the strip fit; nothing overlaps.
 
 ## 6. For the manual
 

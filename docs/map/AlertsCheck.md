@@ -1,4 +1,4 @@
-# AlertsCheck.java - 789 lines · 31 methods · 5 constants · harnesses
+# AlertsCheck.java - 801 lines · 31 methods · 5 constants · harnesses
 
 `ham/citybuildersim/AlertsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -31,7 +31,7 @@
 > 
 > Every fixture CAUSES its condition on a city founded for it; none reads a played city.
 
-**Uses:** [Alerts](Alerts.md) (230), [Inbox](Inbox.md) (58), [CityNeeds](CityNeeds.md) (29), [Game](Game.md) (26), [Notice](Notice.md) (8), [GovernmentView](GovernmentView.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [GameFiles](GameFiles.md) (3), [LandmassView](LandmassView.md) (2), [CareType](CareType.md) (2), [PriceIndex](PriceIndex.md) (2), [ForeignAccounts](ForeignAccounts.md) (1), [Founding](Founding.md) (1), [WageBand](WageBand.md) (1), [Bank](Bank.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [HistorySave](HistorySave.md) (1)
+**Uses:** [Alerts](Alerts.md) (237), [Inbox](Inbox.md) (58), [CityNeeds](CityNeeds.md) (29), [Game](Game.md) (26), [Notice](Notice.md) (8), [GovernmentView](GovernmentView.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [GameFiles](GameFiles.md) (3), [LandmassView](LandmassView.md) (2), [CareType](CareType.md) (2), [PriceIndex](PriceIndex.md) (2), [ForeignAccounts](ForeignAccounts.md) (1), [Founding](Founding.md) (1), [WageBand](WageBand.md) (1), [Bank](Bank.md) (1), [BusinessDebtManager](BusinessDebtManager.md) (1), [HistorySave](HistorySave.md) (1)
 
 **Used by (1):** [FrameCheck](FrameCheck.md)
 
@@ -45,21 +45,21 @@
 | 204 | 3. EIGHT SHOW, THE REST FOLD |
 | 226 | 4. A DISMISSED ALERT STAYS OUT |
 | 265 | 5. BACK A STEP WORSE |
-| 310 | 6. BACK A YEAR ON |
-| 334 | 7. IT LEAVES WHEN ITS CONDITION CLEARS |
-| 379 | 8. THE DISMISSED SET, SAVED AND LOADED |
-| 454 | 9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND |
-| 594 | THE CITIES, AND WHAT CAUSES EACH KIND |
+| 322 | 6. BACK A YEAR ON |
+| 346 | 7. IT LEAVES WHEN ITS CONDITION CLEARS |
+| 391 | 8. THE DISMISSED SET, SAVED AND LOADED |
+| 466 | 9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND |
+| 606 | THE CITIES, AND WHAT CAUSES EACH KIND |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 70 | `AlertsCheck.STEPS` | `{ 10, 20, 30 }` | The steps of every made reading: worse as it rises. |
-| 459 | `AlertsCheck.NEEDS_YOU` | `new EnumMap<>(Map.ofEntries(Map.entry(CityNeeds.Kind.POWER, List.of(Alerts.Ki...` | What the header's list showed, and the kind each row is now; CARE is told by its care type. |
-| 485 | `AlertsCheck.NOTICES` | `Map.ofEntries(Map.entry("shedding", List.of(Alerts.Kind.BUILDERS)), Map.entry...` | The inbox's standing notices, and the kinds each is now: what a toast told. |
-| 503 | `AlertsCheck.LETTERS` | `List.of("resolved", "preferred", "demolished", "autobuild-land", "autobuild-a...` | What stays a letter: it happened, it is read once, and it is never a mark. |
-| 668 | `AlertsCheck.LIVED` | `EnumSet.of(Alerts.Kind.GENERAL_CARE, Alerts.Kind.CHILDCARE, Alerts.Kind.SENIO...` | The kinds whose condition is measured on people who have arrived, a bank that has opened or a month on record. |
+| 471 | `AlertsCheck.NEEDS_YOU` | `new EnumMap<>(Map.ofEntries(Map.entry(CityNeeds.Kind.POWER, List.of(Alerts.Ki...` | What the header's list showed, and the kind each row is now; CARE is told by its care type. |
+| 497 | `AlertsCheck.NOTICES` | `Map.ofEntries(Map.entry("shedding", List.of(Alerts.Kind.BUILDERS)), Map.entry...` | The inbox's standing notices, and the kinds each is now: what a toast told. |
+| 515 | `AlertsCheck.LETTERS` | `List.of("resolved", "preferred", "demolished", "autobuild-land", "autobuild-a...` | What stays a letter: it happened, it is read once, and it is never a mark. |
+| 680 | `AlertsCheck.LIVED` | `EnumSet.of(Alerts.Kind.GENERAL_CARE, Alerts.Kind.CHILDCARE, Alerts.Kind.SENIO...` | The kinds whose condition is measured on people who have arrived, a bank that has opened or a month on record. |
 
 ## Fields (state)
 
@@ -73,7 +73,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 45 | 745 | **type** `public class AlertsCheck` | The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind. |
+| 45 | 757 | **type** `public class AlertsCheck` | The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind. |
 | 51 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 56 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 61 | 5 | `static void quietly(Runnable r)` |  |
@@ -115,49 +115,49 @@
 |---:|---:|---|---|
 | 229 | 35 | `static void staysOut()` |  |
 
-### 5. BACK A STEP WORSE (lines 265-309)
+### 5. BACK A STEP WORSE (lines 265-321)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 268 | 41 | `static void aStepWorse()` |  |
+| 268 | 53 | `static void aStepWorse()` |  |
 
-### 6. BACK A YEAR ON (lines 310-333)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 313 | 20 | `static void aYearOn()` |  |
-
-### 7. IT LEAVES WHEN ITS CONDITION CLEARS (lines 334-378)
+### 6. BACK A YEAR ON (lines 322-345)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 337 | 41 | `static void clears()` |  |
+| 325 | 20 | `static void aYearOn()` |  |
 
-### 8. THE DISMISSED SET, SAVED AND LOADED (lines 379-453)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 382 | 66 | `static void saved()` |  |
-| 449 | 4 | `static Alerts.Standing standing(Game g, Alerts.Kind kind)` |  |
-
-### 9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND (lines 454-593)
+### 7. IT LEAVES WHEN ITS CONDITION CLEARS (lines 346-390)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 506 | 87 | `static void everyWarning()` |  |
+| 349 | 41 | `static void clears()` |  |
 
-### THE CITIES, AND WHAT CAUSES EACH KIND (lines 594-789)
+### 8. THE DISMISSED SET, SAVED AND LOADED (lines 391-465)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 599 | 8 | `static Game founded(String label)` | A city founded, before its first month: nobody has arrived, and nothing holds. |
-| 609 | 10 | `static Game town(String label, int months)` | ...and one given homes for a town and nothing else, and months to fill them: people with no work, no school and no doctor. |
-| 620 | 4 | `static BuildingsTemplate template(Game g, String name)` |  |
-| 625 | 4 | `static Alerts.Reading of(Game g, Alerts.Kind kind)` |  |
-| 631 | 5 | `static void retire(Game g, java.util.function.Predicate<BuildingsTemplate> picked)` | Every unit of the buildings a test picks, retired. |
-| 637 | 12 | `static Field field(Class<?> type, String name)` |  |
-| 650 | 7 | `static void set(Object of, String name, Object value)` |  |
-| 659 | 7 | `static<T> T get(Object of, String name)` |  |
-| 672 | 98 | `static Alerts.Reading cause(Game g, Alerts.Kind kind)` | One kind's condition caused on a city, and its reading after: the figure itself where a month would overwrite the cause. |
-| 772 | 17 | `static void year(Game g, String series, Number was, Number is)` | Three years of the record as a city keeps it, the last of them down from `was` to `is`, prices level. |
+| 394 | 66 | `static void saved()` |  |
+| 461 | 4 | `static Alerts.Standing standing(Game g, Alerts.Kind kind)` |  |
+
+### 9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND (lines 466-605)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 518 | 87 | `static void everyWarning()` |  |
+
+### THE CITIES, AND WHAT CAUSES EACH KIND (lines 606-801)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 611 | 8 | `static Game founded(String label)` | A city founded, before its first month: nobody has arrived, and nothing holds. |
+| 621 | 10 | `static Game town(String label, int months)` | ...and one given homes for a town and nothing else, and months to fill them: people with no work, no school and no doctor. |
+| 632 | 4 | `static BuildingsTemplate template(Game g, String name)` |  |
+| 637 | 4 | `static Alerts.Reading of(Game g, Alerts.Kind kind)` |  |
+| 643 | 5 | `static void retire(Game g, java.util.function.Predicate<BuildingsTemplate> picked)` | Every unit of the buildings a test picks, retired. |
+| 649 | 12 | `static Field field(Class<?> type, String name)` |  |
+| 662 | 7 | `static void set(Object of, String name, Object value)` |  |
+| 671 | 7 | `static<T> T get(Object of, String name)` |  |
+| 684 | 98 | `static Alerts.Reading cause(Game g, Alerts.Kind kind)` | One kind's condition caused on a city, and its reading after: the figure itself where a month would overwrite the cause. |
+| 784 | 17 | `static void year(Game g, String series, Number was, Number is)` | Three years of the record as a city keeps it, the last of them down from `was` to `is`, prices level. |
 

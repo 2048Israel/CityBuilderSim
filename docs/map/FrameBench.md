@@ -21,7 +21,7 @@
 | 68 | · the frame's dials, for the harness to assert against |
 | 78 | · readings |
 | 380 | · presses |
-| 823 | · the alert row (UX3) |
+| 822 | · the alert row (UX3) |
 
 ## Enum constants
 
@@ -119,7 +119,7 @@
 | 375 | 1 | `public List<String> railKeys() throws Exception` | The rail's keys, top to foot. |
 | 378 | 1 | `public String tabOf(String screen) throws Exception` | The screen a rail key opens (UserInterface.replayTabOf() backwards: the tab's home). |
 
-### presses (lines 380-822)
+### presses (lines 380-821)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -164,33 +164,33 @@
 | 808 | 10 | `private void late(boolean month, Runnable change) throws Exception` | The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
 | 820 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
 
-### the alert row (UX3) (lines 823-986)
+### the alert row (UX3) (lines 822-986)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 826 | 1 | `public static double markSide()` | The row's dials, for the harness to assert against: a mark's side, its side in the wide sheet's path line, the row's drop under the strip and its gap from what is left of it. |
-| 827 | 1 | `public static double wideMarkSide()` |  |
-| 828 | 1 | `public static double rowTop()` |  |
-| 829 | 1 | `public static double rowLeft()` |  |
-| 832 | 1 | `public List<Node> marks() throws Exception` | The row's marks, first to last, the "+N" last where there is one: the same objects from one draw to the next. |
-| 835 | 7 | `public List<double[]> markBoxes() throws Exception` | Each mark's box in the window, or null for one that is not shown. |
-| 844 | 8 | `public List<String> marksSay() throws Exception` | What the marks stand for, first to last: the kind, whether it is red, how many it counts (the "+N" mark is not in it). |
-| 854 | 1 | `public int openAlerts() throws Exception` | How many alerts are open and not put away. |
-| 857 | 8 | `public List<String> markLook() throws Exception` | The marks' look, a line a node: what a draw that changes nothing leaves as it was. |
-| 867 | 5 | `private Node markOf(Alerts.Kind kind)` | The mark of a kind, by its place in the row. |
-| 874 | 1 | `public void mark(Alerts.Kind kind, boolean left) throws Exception` | A kind's mark clicked: opened (left) or put away (right). |
-| 877 | 3 | `public void foldMark() throws Exception` | The "+N" mark clicked. |
-| 882 | 7 | `public void pointAt(Alerts.Kind kind, boolean on) throws Exception` | The pointer comes onto a kind's mark, or leaves it. |
-| 891 | 1 | `public List<String> tipWords() throws Exception` | The card under the pointer: its words in order, or null while none is out. |
-| 894 | 1 | `public double[] tipBox() throws Exception` | The card's box, or null while none is out. |
-| 897 | 1 | `public List<String> pageWords() throws Exception` | The page's words, in order. |
-| 900 | 7 | `public List<List<String>> toasts() throws Exception` | The toasts up, each its words in order. |
-| 909 | 8 | `public void undoToast() throws Exception` | The last toast's Undo clicked. |
-| 919 | 10 | `public void pageButton(String says) throws Exception` | The page's button that says this, clicked: the nearest node at or above the words with a click of its own. |
-| 931 | 1 | `public void change(Runnable r) throws Exception` | The city changed by the model's own hand on the FX thread, and the window drawn. |
-| 933 | 5 | `private static List<String> words(Node n)` |  |
-| 939 | 9 | `private static void click(Node n, boolean left)` |  |
-| 949 | 6 | `private static void click(Node n)` |  |
+| 825 | 1 | `public static double markSide()` | The row's dials, for the harness to assert against: a mark's side, its side in the wide sheet's path line, the row's drop under the strip and its gap from what is left of it. |
+| 826 | 1 | `public static double wideMarkSide()` |  |
+| 827 | 1 | `public static double rowTop()` |  |
+| 828 | 1 | `public static double rowLeft()` |  |
+| 831 | 1 | `public List<Node> marks() throws Exception` | The row's marks, first to last, the "+N" last where there is one: the same objects from one draw to the next. |
+| 834 | 7 | `public List<double[]> markBoxes() throws Exception` | Each mark's box in the window, or null for one that is not shown. |
+| 843 | 8 | `public List<String> marksSay() throws Exception` | What the marks stand for, first to last: the kind, whether it is red, how many it counts (the "+N" mark is not in it). |
+| 853 | 1 | `public int openAlerts() throws Exception` | How many alerts are open and not put away. |
+| 856 | 8 | `public List<String> markLook() throws Exception` | The marks' look, a line a node: what a draw that changes nothing leaves as it was. |
+| 866 | 5 | `private Node markOf(Alerts.Kind kind)` | The mark of a kind, by its place in the row. |
+| 873 | 1 | `public void mark(Alerts.Kind kind, boolean left) throws Exception` | A kind's mark clicked: opened (left) or put away (right). |
+| 876 | 3 | `public void foldMark() throws Exception` | The "+N" mark clicked. |
+| 881 | 7 | `public void pointAt(Alerts.Kind kind, boolean on) throws Exception` | The pointer comes onto a kind's mark, or leaves it. |
+| 890 | 1 | `public List<String> tipWords() throws Exception` | The card under the pointer: its words in order, or null while none is out. |
+| 893 | 1 | `public double[] tipBox() throws Exception` | The card's box, or null while none is out. |
+| 896 | 1 | `public List<String> pageWords() throws Exception` | The page's words, in order. |
+| 899 | 7 | `public List<List<String>> toasts() throws Exception` | The toasts up, each its words in order. |
+| 908 | 8 | `public void undoToast() throws Exception` | The last toast's Undo clicked. |
+| 918 | 10 | `public void pageButton(String says) throws Exception` | The page's button that says this, clicked: the nearest node at or above the words with a click of its own. |
+| 930 | 1 | `public void change(Runnable r) throws Exception` | The city changed by the model's own hand on the FX thread, and the window drawn. |
+| 932 | 5 | `private static List<String> words(Node n)` |  |
+| 938 | 9 | `private static void click(Node n, boolean left)` |  |
+| 949 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
 | 956 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
 | 962 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
 | 968 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |

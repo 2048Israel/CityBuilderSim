@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**275 harness files, 32,158 labelled assertions.** AllChecks runs 275 of them.
+**275 harness files, 32,161 labelled assertions.** AllChecks runs 275 of them.
 
 ## Which harnesses read which class
 
@@ -490,7 +490,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L435 ...so, losing money RETIREMENT_LOSS_MONTHS months with nothing used, the rule sells the most-held kind of farm
   - L439 ...at the founding's price level, where a money-per-tonne quotient sold nothing (PriceLevel.FACTOR below 1)
 
-## AlertsCheck.java - 68 labelled assertions
+## AlertsCheck.java - 71 labelled assertions
 
 > The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind.
 > 
@@ -541,48 +541,51 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L292 dismissed again at that step, it is out again until the one past it
   - L294 and back at the one past it
   - L302 a bank put away as lent out is back when it fails, with no figure to say so
-  - L304 a lower-is-worse figure steps the other way
-  - L306 what it crossed and what is next are said in its unit
-- **L314 6. it is back twelve months on, if it still holds**
-  - L325 out for eleven months
-  - L326 its page says the month it is back by
-  - L328 back the twelfth
-  - L329 and its story says a year on
-  - L331 the newest of its sort
-- **L338 7. it leaves when its condition clears**
-  - L342 off the row the month it clears, with nothing dismissed
-  - L343 its story is settled
-  - L345 and the figure's months go on while it is clear
-  - L352 one put away settles too
-  - L354 and the next one, milder, is a new alert on the row: the old dismissal is not its
-  - L365 a settled story is kept
-  - L369 a story keeps its opening and its newest lines
-  - L376 a month taken twice is one month of the figure, the last
-- **L383 8. the dismissed set survives a save and a load**
-  - L397 fixture: the ground's alert is put away and the cells' is on the row
-  - L405 the city saved
-  - L408 the dismissed alert is dismissed in the loaded city, at its step and from its month
-  - L412 and is off its row
-  - L419 every kind's standing and its figure's months came back
-  - L426 every story came back
-  - L433 a save from before the row is nothing dismissed, no month of any figure and no story
-  - L436 and its row is whole before its next month: what holds, all of it on the row
-  - L442 the loaded city's month takes the standings on
-  - L446 a new city starts with none
-- **L507 9. every one of today's warnings has its kind**
-  - L510 the list's
-  - L513 the notice \"
-  - L517 \"
-  - L523 a city that has just been founded has no alert
-  - L540 its title and line say something, its step is at least one, its page has a name
-  - L548 its steps worsen one after the other, and the figure is past the first
-  - L553 every kind was caused
-  - L570 every row the list shows in a town of homes alone is an alert
-  - L578 money leaving and hot money barely backed are one mark, counted two
-  - L584 a letter is in the envelope and on no row
-  - L587 a condition's notice is on the row and not in the envelope
-  - L589 it stops the clock until it is seen
-  - L591 and not after its mark was opened
+  - L308 a warning put away is back when it turns bad, its figure the same
+  - L312 and a bad one put away stays out when it eases to a warning, and when it is bad again
+  - L313 the figure it is back at is the step past the one it was put away at, however it has eased since
+  - L316 a lower-is-worse figure steps the other way
+  - L318 what it crossed and what is next are said in its unit
+- **L326 6. it is back twelve months on, if it still holds**
+  - L337 out for eleven months
+  - L338 its page says the month it is back by
+  - L340 back the twelfth
+  - L341 and its story says a year on
+  - L343 the newest of its sort
+- **L350 7. it leaves when its condition clears**
+  - L354 off the row the month it clears, with nothing dismissed
+  - L355 its story is settled
+  - L357 and the figure's months go on while it is clear
+  - L364 one put away settles too
+  - L366 and the next one, milder, is a new alert on the row: the old dismissal is not its
+  - L377 a settled story is kept
+  - L381 a story keeps its opening and its newest lines
+  - L388 a month taken twice is one month of the figure, the last
+- **L395 8. the dismissed set survives a save and a load**
+  - L409 fixture: the ground's alert is put away and the cells' is on the row
+  - L417 the city saved
+  - L420 the dismissed alert is dismissed in the loaded city, at its step and from its month
+  - L424 and is off its row
+  - L431 every kind's standing and its figure's months came back
+  - L438 every story came back
+  - L445 a save from before the row is nothing dismissed, no month of any figure and no story
+  - L448 and its row is whole before its next month: what holds, all of it on the row
+  - L454 the loaded city's month takes the standings on
+  - L458 a new city starts with none
+- **L519 9. every one of today's warnings has its kind**
+  - L522 the list's
+  - L525 the notice \"
+  - L529 \"
+  - L535 a city that has just been founded has no alert
+  - L552 its title and line say something, its step is at least one, its page has a name
+  - L560 its steps worsen one after the other, and the figure is past the first
+  - L565 every kind was caused
+  - L582 every row the list shows in a town of homes alone is an alert
+  - L590 money leaving and hot money barely backed are one mark, counted two
+  - L596 a letter is in the envelope and on no row
+  - L599 a condition's notice is on the row and not in the envelope
+  - L601 it stops the clock until it is seen
+  - L603 and not after its mark was opened
 
 ## ArrivalMixCheck.java - 47 labelled assertions
 
