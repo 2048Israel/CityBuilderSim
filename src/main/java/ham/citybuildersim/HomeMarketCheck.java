@@ -108,6 +108,8 @@ import java.util.Map;
  *      reimburse Real Estate pays no sales tax.
  *  33. A HOME A FAMILY OWNS IS NOT THE LANDLORDS' TO SELL TO THE CITY: a buy-out reaches the structures Real Estate holds whole, is refused past them in
  *      its words, and no title goes with a building.
+ *  34. A MONTH IS CHARGED ONCE: a home newly in default was billed its month and claims what it could not pay, an opening cohort accrues a month, and
+ *      a home whose owner left before the bills accrues its month in its cohort.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -637,6 +639,7 @@ public class HomeMarketCheck {
         homesInTheBooks();
         loansWaitingForABuyer();
         notTheLandlordsToSell();
+        aMonthOnce();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -2622,7 +2625,8 @@ public class HomeMarketCheck {
         per.monthsWeight = 300 * per.balance; per.behind = 9.0 / 1000; per.owedLoan = 90.0 / 1000; per.owedTax = 45.0 / 1000;
         source.homes.put(uninsuredKey, per);
         double shutOut0 = source.shutOut, occ1 = inv.occupied(key, HH_OWNER);
-        hm.intake(g, g.getHouseholdBalance());
+        hm.intakeFlows(g, g.getHouseholdBalance());
+        hm.intakeDefaults(g, g.getHouseholdBalance());
         HomeMarket.Cohort def = cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key);
         check("a default: a ninth of the nine homes behind (DEFAULT_RATE) become a cohort of their cell, uninsured", def != null && !def.insured);
         if (def == null) return;
@@ -4683,6 +4687,59 @@ public class HomeMarketCheck {
         check("...and every home the families and their estates hold still stands, the titles as they were (" + theirs + ")",
                 theirs > 0 && Math.abs(conveyed(inv, t) - theirs) <= 1e-9 * theirs && bm.removable(t) == 0 && g.demolishable(t) == 0);
         audited(g, "the month the city's buy-out closed");
+    }
+
+    /* ================================================================ 34 == */
+
+    static void aMonthOnce() {
+        section("34. a home newly in default was billed its month, and its sale claims it once; an opening cohort accrues a month, an owner gone before the bills in its cohort");
+        Game g = homeCity("ho1-month-once", 40);
+        lean(g);
+        HousingInventory inv = invOf(g);
+        HomeMarket hm = marketOf(g);
+        hm.setHouseholdBuying(false);
+        HouseholdBalance hb = g.getHouseholdBalance();
+        g.getEconomyManager().setSectorCash(g.getSectors().realEstate().key(), 0);      // nothing spare: no cohort is bought in these months
+        HousingInventory.Stock s = pickClass(g, false, 40, -1);
+        check("fixture: a freehold class stands", s != null);
+        if (s == null) return;
+        Key key = s.key();
+        double price = classCapital(g, key), rate = .06;
+        Household owner = workingCell(g, 0, 1000, price), gone = workingCell(g, 1, 1000, price);
+        giveTitles(g, key, 30);
+        hm.strikeCharges(g);
+        HomeKey k = new HomeKey(key.recipe(), key.dwelling(), false);
+        // an opening default of three homes, and nine homes behind in the cell of which a ninth default in the month (its bills are paid or owed already)
+        hm.takeIn(g, List.of(new HomeFlow(gone.key(), k, totalPosition(3, price, .8 * price, rate, 1000, 200, 500, 300))), HomeMarket.Kind.DEFAULT);
+        HomePosition per = totalPosition(10, price, .8 * price, rate, 900, 450, 360, 270).scaled(1.0 / 1000);
+        per.behind = 9.0 / 1000;
+        owner.homes.put(k, per);
+        // ...and an owner who left the city before the settlement: the captures followThePeople makes
+        HomePosition left = totalPosition(2, price, .8 * price, rate, 40, 20, 10, 5);
+        for (int f = 0; f < HomePosition.FIELDS; f++) hb.captureOutboundHome(k, f, left.field(f));
+        HomeMarket.Charge ch = hm.charge(key);
+        check("fixture: the class charges a tax and an owner's cost (" + ch.tax() + ", " + ch.ownerCost() + ")", ch.tax() > 0 && ch.ownerCost() > 0);
+        HomeMarket.Cohort o0 = cohortOf(hm, HomeMarket.Kind.DEFAULT, gone.key(), key);
+        double g0 = HomeMarket.DEFAULT_RATE, behind = 9;
+        hm.month(g);
+        HomeMarket.Cohort o1 = cohortOf(hm, HomeMarket.Kind.DEFAULT, gone.key(), key), d1 = cohortOf(hm, HomeMarket.Kind.DEFAULT, owner.key(), key),
+                l1 = cohortOf(hm, HomeMarket.Kind.OUTBOUND, null, key);
+        check("the opening cohort, the new default's and the leaver's are three rows", o1 != null && d1 != null && l1 != null && hm.cohorts().size() == 3);
+        if (o1 == null || d1 == null || l1 == null) return;
+        close("the new default: a ninth of the homes behind", d1.homes, g0 * behind, 1e-12);
+        check("...claims the arrears it brought and not a cent of the month it was billed (interest " + d1.owedLoan + ", fees " + d1.owedFee + ", tax " + d1.owedTax + ", costs " + d1.owedCost + ")",
+                near(d1.owedLoan, g0 * 900) && near(d1.owedFee, g0 * 450) && near(d1.owedTax, g0 * 360) && near(d1.owedCost, g0 * 270));
+        close("the opening cohort: exactly a month's interest more", o1.owedLoan - o0.owedLoan, o0.rateWeight / 12, 1e-9);
+        close("...a month's tax and costs on its homes", o1.owedTax - o0.owedTax + o1.owedCost - o0.owedCost, (ch.tax() + ch.ownerCost()) * o0.homes, 1e-9);
+        close("the leaver's homes, whose owner nobody billed this month: a month's interest, in the cohort", l1.owedLoan - 40, left.rateWeight / 12, 1e-9);
+        close("...and a month's tax and costs", l1.owedTax - 10 + l1.owedCost - 5, (ch.tax() + ch.ownerCost()) * 2, 1e-9);
+        HomeMarket.Charge next = hm.charge(key);
+        owner.homes.clear();
+        hm.month(g);
+        HomeMarket.Cohort o2 = cohortOf(hm, HomeMarket.Kind.DEFAULT, gone.key(), key), d2 = cohortOf(hm, HomeMarket.Kind.DEFAULT, owner.key(), key);
+        close("the month after, the default is an opening cohort: one month of its own more", d2.owedLoan - d1.owedLoan, d1.rateWeight / 12, 1e-9);
+        close("...its tax and costs too", d2.owedTax - d1.owedTax + d2.owedCost - d1.owedCost, (next.tax() + next.ownerCost()) * d1.homes, 1e-9);
+        close("...and the older one's, one month a month", o2.owedLoan - o0.owedLoan, 2 * o0.rateWeight / 12, 1e-9);
     }
 
     /** The homes of a kind of building that somebody other than Real Estate holds the title to. */

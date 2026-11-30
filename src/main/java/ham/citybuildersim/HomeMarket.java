@@ -720,12 +720,21 @@ public final class HomeMarket {
 
     /* ===================== the cohorts ===================== */
 
-    /** Takes in the homes the month's estates, leavers and defaults left (HouseholdBalance's captures): step a. */
-    void intake(Game game, HouseholdBalance balance) {
+    /**
+     * Takes in the homes the month's estates and leavers left (HouseholdBalance's captures): step a. Their owners were gone before the
+     * settlement billed anybody (HouseholdBalance.followThePeople runs ahead of payOwnerBills), so the month is the cohort's to accrue.
+     */
+    void intakeFlows(Game game, HouseholdBalance balance) {
         takeIn(game, balance.takeHomesToEstate(), Kind.ESTATE);
         takeIn(game, balance.takeHomesOutbound(), Kind.OUTBOUND);
-        takeIn(game, balance.takeDefaults(DEFAULT_RATE), Kind.DEFAULT);
     }
+
+    /**
+     * ...and the month's defaults, after accrual: payOwnerBills billed the owner this month's interest, tax, fees and costs on the
+     * same opening position and what it could not pay is in its arrears already, so a new default's claims are exactly the arrears it
+     * brought, and its cohort's first accrual is the next month's (REV-HO1 3: before, the sale's claims charged the default month twice).
+     */
+    void intakeDefaults(Game game, HouseholdBalance balance) { takeIn(game, balance.takeDefaults(DEFAULT_RATE), Kind.DEFAULT); }
 
     /**
      * Makes the flows' homes a cohort of the kind (coalesced by kind, source cell, class and insurance: a row is never made for a
@@ -1282,9 +1291,10 @@ public final class HomeMarket {
      */
     public void month(Game game) {
         flows = new TreeMap<>();
-        intake(game, game.getHouseholdBalance());                                  // a
+        intakeFlows(game, game.getHouseholdBalance());                             // a: who left before the month was billed
         if (!struck) strikeCharges(game);
-        accrue();                                                                  // b
+        accrue();                                                                  // b: the opening cohorts' month
+        intakeDefaults(game, game.getHouseholdBalance());                          // a, the rest: who was billed the month already
         MonthContext m = new MonthContext(game, infos(game));
         List<Listing> listings = list(m);                                          // c
         closeMonth(m, listings, householdBuyers(m, listings));                     // d, e

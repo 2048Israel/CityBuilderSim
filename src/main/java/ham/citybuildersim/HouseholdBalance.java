@@ -6986,7 +6986,8 @@ public class HouseholdBalance {
         addHome(homesToEstate.computeIfAbsent(cell, k -> new java.util.TreeMap<>()), key, field, amount);
     }
 
-    private void captureOutboundHome(Household.HomeKey key, int field, double amount) {
+    /** A leaving household's home, a field of it (package: HomeMarketCheck makes a leaver's). */
+    void captureOutboundHome(Household.HomeKey key, int field, double amount) {
         if (amount == 0) return;
         addHome(homesOutbound, key, field, amount);
     }
