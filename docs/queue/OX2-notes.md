@@ -3,15 +3,16 @@
 Built by a Claude session (Opus 5.5, headless, started by the orchestrator) on `batch/OX2`, cut from origin/main
 d5a283570 (0.9.224). Brief: QUEUE.md's OX2 row (the ★ way of OX1's call) and [OX1 notes](OX1-notes.md), "The m60
 line is not OX1's own". Files: `FamilyModel.java` (the mend) and `DeathRecordCheck.java` (sections 5, 6 and 7, and
-the helpers they share); since REV-OX2's second look also `KeptCheck.java` and its bench `ui/KeptBench.java` (the
-reuse law, and nothing else of either). Nothing saved, no format change, nothing in Game, the bank, the price index
-or a screen of `ui/`. Commits: 115a40a40 (the arrivals and the kept order), 7b50e3dc9 (the cap and the harness),
+the helpers they share); since REV-OX2's third look also `FundLedger.java` (`writtenDown`, one guard) and
+`FundLedgerCheck.java` (section 3b). Nothing saved, no format change, nothing in Game, the bank, the price index or
+`ui/`. `KeptCheck` and `ui/KeptBench` are main's own text again. Commits: 115a40a40 (the arrivals and the kept order), 7b50e3dc9 (the cap and the harness),
 f5a106413 (the maps); origin/main 023c5f865 (0.9.225, RES4) merged at 2b3e31802 (its maps b43d8c38f), d25256ea6
 (0.9.226, ASH2) at 198b91682 (its maps 9e7717fdc); **REV-OX2's mend at 79a98c09d** (the cap taken out, 5b restated,
 section 7 added; its records 7b32badea and c3c04a606); **the second look's mends at a1110c72e** (section 7 on the
-families' laws, KeptCheck's reuse by the scopes and roles that persist). The figures of "First, measured" and the
+families' laws; KeptCheck's reuse read by scopes and roles, taken out again by the third look); **the third look's
+mend, the commit after 7349d7d1b's records** (`FundLedger.writtenDown`). The figures of "First, measured" and the
 first pick are from d5a283570's base; the shipped model's are under "After REV-OX2's mend", on 0.9.226. None of RES4,
-ASH2 and BPM1 (0.9.227, merged at af82c8d39) touched a file of OX2's.
+ASH2, BPM1 (0.9.227, merged at af82c8d39) and MKR1 (0.9.228, at 8a34bb7ad) touched a file of OX2's.
 
 ## First, measured (main d5a283570, before any change)
 
@@ -67,19 +68,22 @@ ASH2 and BPM1 (0.9.227, merged at af82c8d39) touched a file of OX2's.
    left them, up to what they need; every person is somewhere, band by band. The two-year means are printed and not
    asserted. Fixtures: every closing put adults out of work, children arrived at every start, and the households of
    adults alone were short in some months of the starts together.
-7. **KeptCheck's reuse law** (REV-OX2's second look, `pageKeptCaused`): the share of the nodes handed back is now read
-   by what persists, the scopes on the page in both draws and each role in them (`Persistent`; `KeptBench.roles` reads
-   them, and only the `ui` package can). The 90%, the unchanged-draw checks and the fresh-page checks stand.
-   `Redraws`, the share by the draws' size, stays for its other readers and is still printed beside the new one.
-   `persistentBothWays` proves it both ways on a small page: the page again, 36 of 36; its rows replaced one for one,
-   20 of 20 (by size 20 of 36, which would fail); its pool let go, 0 of 36.
+7. **A closed lot keeps the month it closed in** (REV-OX2's third look, `FundLedger.writtenDown`): the guard its sibling
+   `sharesGone` has. A default leaves every holder a share of a face and never nothing, so a lot at dust was written
+   down again at each later default of its issuer; it closed again in that month and wrote a row of no money. The
+   fund's page moved "written off Jul 2101" to Aug, then Sep, and drew the row anew under another key. Nothing in the
+   model reads the month or the rows (`FundView`, the pages and `LongPlaytest`'s row count do). **No money moves**: a
+   closed bond lot's ACB is 0, so all it skipped were zeros. **FundLedgerCheck section 3b** holds it: a lot written
+   to dust keeps its closing month, every money figure of the lot and the ledger's totals to the bit, and no new row,
+   over three later defaults; bought again, it is written down as any other. On main's ledger it is red on the two
+   claims (the month, 4 for 1; 3 more rows), and the money claims hold on main's too.
 
 ## What each check showed
 
 ### After REV-OX2's mend (the model of 79a98c09d; the checks of a1110c72e, on 0.9.226): the shipped model
 
 BPM1 (0.9.227, 4bda8ecc3) was merged after these were read, at af82c8d39. DeathRecordCheck reads the same on it to
-the digit; the pick, LongPlaytest and KeptCheck were run again on it (below).
+the digit (and MKR1, 0.9.228, at 8a34bb7ad: @@DRC@@).
 
 - **DeathRecordCheck**, all green (exit 0, 97 s): **the m60 line 0.604** (on this same town main's model reads 2.013,
   `OX2ProbeMost` 60, and the cap 0.654; main's 1.179 was 0.9.224's town); section 3 peaked at **1.41 against the
@@ -103,24 +107,17 @@ the digit; the pick, LongPlaytest and KeptCheck were run again on it (below).
   tree touched), on 0.9.227. The arrivals' children left to the pool: 6 FAILED, section 7's most unplaced 21.8 to
   26.8 at every start, red in 5 (three times) and 5b too, and the m60 line. A hundredth of an adult lost each time a
   stage's arrivals are placed: 3 FAILED, the people's gap 0.02 in 5, 5b and 7.
-- **KeptCheck** run directly on a1110c72e's code (exit 1, **1 FAILED**, 2,026 s): the failure is "fixture: the books
-  hold one piece of every kind of paper" (0 of 6), the HT1-H known row (it names 1 of 6). **The Portfolio line is
-  green: 9,934 of 9,934** by what persists, 9,934 of 11,239 by the draws' size. Control, main's `FamilyModel` on the
-  same 0.9.226 classes under the old law: exit 0, both lines green (9,118 of 9,272). So both lines are reached only on
-  OX2's path, through the played city, not its code.
-- **What the mended law does not see, and it is not nothing.** The new law prints the scopes that came and went, and
-  in the three months it printed **15 of the 24 closed rows that came were the same lot under another key**, not other
-  lots: `closed:B:3885|written off Jul 2101`, then `Aug`, then `Sep`, then `repaid Oct 2101` (B:3891, B:3895 and others
-  alike); 9 were other lots. So REV-OX2's reading (one row retired, another added) is right for 9 of the 24, and the
-  other 15 are a row whose key is not stable. The cause, read and not mended: `FundLedger.writtenDown` sets
-  `closedMonth` when the face is at dust and, unlike `sharesGone` and `gone`, does not ask `isClosed()`;
-  `BondMarket.writeDown` calls it for any city face above 0, so a lot at dust is stamped again at its issuer's next
-  default, and `matured` stamps it once more for the dust repaid. `FundScreen`'s closed row carries that month in its
-  key (KP5). It is main's, it moves no money (the lot's ACB is 0), and it costs the page a closed lot's date and its
-  nodes. The fund and `ui/` are not OX2's. The old share was red partly on it; a law by scopes cannot see a key that moves, since the same lot then reads as another row. Kept hands
-  back by scope, class and index, so what the new law catches is a pool lost or replaced, or a role whose class
-  changed: **on all 38 pages it reads, kept equals again exactly**, and its power is shown by `persistentBothWays`
-  alone. By the draws' size only the Portfolio was under the 90% (0.884; the next, the Build Overview, 0.990).
+- **KeptCheck's Portfolio line, and the two readings before the mend** (all on OX2's path; control, main's `FamilyModel`
+  on the 0.9.226 classes: green, 9,118 of 9,272). It read 9,934 of 11,239 by the draws' size (red). REV-OX2's second
+  look called that the check's defect, rows replaced by others, and a1110c72e read the share by the scopes and roles
+  that persist (9,934 of 9,934). The scopes it printed showed otherwise: **15 of the 24 closed rows that came were the
+  same lot under another key**, `closed:B:3885|written off Jul 2101`, then `Aug`, then `Sep` (14 of them), or `repaid
+  Oct` (1); 9 were other lots. That reading hid the re-keys from its denominator, so the third look took it out and
+  mended the cause (Built 7). **With the guard alone, main's original reading is green: 10,714 of 11,007 (0.973)**, so
+  `KeptCheck` and `KeptBench` are put back to main's text and the scopes are dropped. @@KEPT@@
+- **The one case left, not mended**: at its maturity a lot written to dust is stamped once more and reads "repaid"
+  (`matured` books the dust; 1 of the 24). Its words come from the dust of its proceeds (`FundScreen` 543), so it would
+  take the page or a dust rule in `matured`. No one asked for either, and the share does not need it.
 - **The pick on the final code** (`sh tools/pick.sh origin/main HEAD`): 37 of 271, not ALL; review "not needed - no
   money, saves or threading in the diff", so no dry run. @@PICK@@
 - **The pick of 79a98c09d**, for the two model files alone: 26 of 271, all exit 0 or 3 (HousingDoorCheck and
@@ -252,9 +249,8 @@ the digit; the pick, LongPlaytest and KeptCheck were run again on it (below).
    does not imply equal counterfactual means. On all thirteen starts the shipped model reads 0.144, a hair under that
    bound. The laws asserted now hold in each month by what they say, not by a reading, and the cap is red on them at
    every start. m60's and section 3's one-orphan limits stand as they were.
-8. ★ **KeptCheck mended to the scopes and roles that persist, as REV-OX2 said**, and not to the closed rows' unstable
-   key, which the mend brought to light (above). Two ways for the orchestrator, both outside OX2: a guard in
-   `FundLedger.writtenDown` (one line, the fund's), or a key without the month in `FundScreen` (KP5's).
+8. ★ **The Portfolio's red mended at its cause, in `FundLedger`** (REV-OX2's third look; the orchestrator's call), with
+   `KeptCheck` left as main has it: see Built 7 and the KeptCheck paragraph above.
 
 ## Beyond the harness: the m60 pair from other start months
 
@@ -302,12 +298,12 @@ What it says:
   HF1 keeps the out of work in their households, those months shrink and it matters less. Neither depends on the
   other.
 - **PH1**: not met by any fixture here.
-- **RES4** (0.9.225), **ASH2** (0.9.226) and **BPM1** (0.9.227): merged; none of their files touched. ASH2's rate rule moves the
+- **RES4** (0.9.225), **ASH2** (0.9.226), **BPM1** (0.9.227) and **MKR1** (0.9.228): merged; none of their files touched. ASH2's rate rule moves the
   played towns, so the m60 line and section 3 read differently on 0.9.226 (above).
 
 ## The trace and the ensemble
 
-Not yet run: it follows the review, by the brief's order, on the gate box (`tools/ensemble`), against `docs/ensemble/0.9.227.md`, the newest baseline.
+Not yet run: it follows the review, by the brief's order, on the gate box (`tools/ensemble`), against `docs/ensemble/0.9.228.md`, the newest baseline.
 
 ## For the manual
 

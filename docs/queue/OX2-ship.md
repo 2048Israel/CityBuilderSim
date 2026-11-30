@@ -10,5 +10,5 @@ DeathRecordCheck's m60 pair the layoff's greatest same-month excess over its twi
 A young city's orphan section, mostly its arrivals' children, falls to about one orphan (an arrivals wave over its
 twin: 10.66 on main's model, 0.43); the residue Jerus named stays ("they're the orphans"). DeathRecordCheck's new
 sections 5-7: the arrivals as families, a layoff beside owner families (+14.14 on main's model, now -1.13), and the
-pair closed at thirteen later months, the families' laws asserted in every month of both towns. KeptCheck reads a
-page's reuse by the scopes and roles that persist, so rows replaced one for one no longer read as lost. Nothing saved.
+pair closed at thirteen later months, the families' laws asserted in every month of both towns. A lot the fund
+wrote off keeps the month it closed in (it was stamped again at each later default of its issuer). Nothing saved.
