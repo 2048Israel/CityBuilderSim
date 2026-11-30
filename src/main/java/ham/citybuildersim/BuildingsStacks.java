@@ -239,24 +239,42 @@ public class BuildingsStacks {
     public boolean hasAbroad() { return !abroadContracts.isEmpty(); }
 
     /**
-     * Hands a payer's home contract to the foreign crews (FC2b): it moves, whole, from the contracts the city's crews'
-     * rule earns to the ones the foreign crews' part does, merged into the payer's contract there when it has one - value,
-     * units, allowance and points summed, the share recovered averaged by value as bookContract() does. Nothing for a
-     * payer with no home contract.
+     * Hands {@code points} of a payer's work at home to the foreign crews (FC2b): of its home contract, the share those points
+     * are of the payer's own points of the site (its share of what is owed, homePointsShare()) moves - value, units, allowance
+     * and points alike - from the contracts the city's crews' rule earns to the ones the foreign crews' part does, merged into
+     * the payer's contract there when it has one, the share recovered averaged by value as bookContract() does. The rest stays
+     * at home, for the work that does: all of it moves for all its points (a hair under is rounding), and nothing for no
+     * points, or a payer with no home contract.
+     *
+     * WHY (FC3, 2026-11-30). It moved whole, whatever was handed: the work on FC2's pooled book stays at home (abroadTermsOf()
+     * leaves the claim out), and the home crews built it, drawing its material, with no contract left to earn. ASH4c's ZERO_HOT
+     * seed 3 handed 5,336 of a Pulp Mill's 90,400 points, earned all of its contract with them by m269, and drew 221 to 270
+     * units a month against nothing until m276: GDP fell from 1,100 to -85 at m275. Over the site's life the sum was right.
      */
-    void handAbroad(String payer) {
-        Contract c = contracts.remove(payer);
-        if (c == null) return;
+    void handAbroad(String payer, double points) {
+        Contract c = contracts.get(payer);
+        if (c == null || !(points > 0)) return;
+        double own = homePointsShare(payer) * owedPoints();
+        boolean whole = !(own > 0) || points >= own * (1 - 1e-9);
+        double f = whole ? 1 : points / own;
+        double v = c.value * f, u = c.units * f, al = c.allowance * f, p = c.points * f;
+        if (whole) contracts.remove(payer);
         Contract a = abroadContracts.get(payer);
-        if (a == null) { abroadContracts.put(payer, c); return; }
-        if (a.recovered != c.recovered && a.value + c.value > 0) {
-            a.recovered = (a.recovered * a.value + c.recovered * c.value) / (a.value + c.value);
+        if (a == null) {
+            a = new Contract(payer, c.recovered);
+            abroadContracts.put(payer, a);
+        } else if (a.recovered != c.recovered && a.value + v > 0) {
+            a.recovered = (a.recovered * a.value + c.recovered * v) / (a.value + v);
             a.creditable = a.recovered > 0;
         }
-        a.value += c.value;
-        a.units += c.units;
-        a.allowance += c.allowance;
-        a.points += c.points;
+        a.value += v;
+        a.units += u;
+        a.allowance += al;
+        a.points += p;
+        c.value -= v;
+        c.units -= u;
+        c.allowance -= al;
+        c.points -= p;
     }
 
     /**
@@ -384,26 +402,41 @@ public class BuildingsStacks {
         return Math.min(v, Math.max(0, contractValue));
     }
 
+    /** What a contract holds past the material allowance still in it: what earnAhead() may take. */
+    private static double spare(Contract c) { return Math.max(0, c.value - c.allowance); }
+
+    /** What the home contracts hold past the material allowances in them: what earnAhead() may still take of the site (FC3). */
+    public double getHomeSpare() {
+        double v = 0;
+        for (Contract c : contracts.values()) v += spare(c);
+        return Math.min(v, Math.max(0, contractValue));
+    }
+
     /**
      * Earns {@code amount} of the home contracts now, ahead of the work that would have earned it, each payer's contract
-     * by its share of what they hold (R1g; BuildingManager, THE CONTRACTOR'S POINTS EARNED AT HIS PRICE): the premium
-     * the payers paid for the pooled contractor's points, earned the month his points go in. The value comes off the
-     * contracts and the site's value alike, so what is earned ahead is not earned again; the units, the allowance and the
-     * points stay, drawn and done by the work as ever. Never more than the contracts hold, nor than the site's value.
-     * Adds to the month's dues and revenue; returns what it earned. Call after advanceConstruction().
+     * by its share of what they hold past their material (R1g; BuildingManager, THE CONTRACTOR'S POINTS EARNED AT HIS PRICE):
+     * the premium the payers paid for the pooled contractor's points, earned the month his points go in. The value comes off
+     * the contracts and the site's value alike, so what is earned ahead is not earned again; the units, the allowance and the
+     * points stay, drawn and done by the work as ever. Never more than the contracts hold past the allowance in them, nor
+     * than the site's value. Adds to the month's dues and revenue; returns what it earned. Call after advanceConstruction().
+     *
+     * WHY the allowance stays (FC3, 2026-11-30): it is the price of the material still to be drawn, and a premium that took it
+     * left the site drawing that material with nothing to earn for it - a Distribution Substation on ASH4c's ZERO_HOT seed 3,
+     * 58 units a month of it, beside the Pulp Mill's (handAbroad()).
      */
     public double earnAhead(double amount) {
         double held = 0;
-        for (Contract c : contracts.values()) held += c.value;
-        double take = Math.min(Math.max(0, amount), getHomeContractValue());
+        for (Contract c : contracts.values()) held += spare(c);
+        double take = Math.min(Math.max(0, amount), getHomeSpare());
         if (!(take > 0)) return 0;
         // ...each contract by its share of what the contracts hold, not of the site's value (REV-R1g2, P3): were the site's
         // value ever below its contracts' sum, a fraction of the lesser would hand the payers' dues more than the site earns.
         double f = Math.min(1, take / held);
         for (Contract c : contracts.values()) {
-            double v = f >= 1 ? c.value : c.value * f;
-            c.value -= v;
-            if (v > 0) dues.add(new Due(c, v, 0, 0, false));
+            double v = f >= 1 ? spare(c) : spare(c) * f;
+            if (!(v > 0)) continue;
+            c.value = f >= 1 ? c.allowance : c.value - v;
+            dues.add(new Due(c, v, 0, 0, false));
         }
         contractValue = Math.max(0, contractValue - take);
         revenueDue += take;

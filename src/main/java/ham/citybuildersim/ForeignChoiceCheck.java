@@ -1195,4 +1195,45 @@ public class ForeignChoiceCheck {
         exact("...the stack's contract value unchanged", su.getContractValue(), valueU);
         check("...and the card is open still, at the same extra", under.abroadPreview(ck).open() && under.abroadPreview(ck).extra() == cardU.extra());
     }
+
+    /* ============================ 11. A CLAIMED SITE (FC3) ============================ */
+
+    static final long CLAIMED_SCHOOLS = 48;
+    static final double CLAIMED_SITES_MONTH = 250;
+    static final int HOME_MONTH = 4500;
+
+    static Game claimedSite(Path root, String name) {
+        Game g = calm(root, name);
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate house = template(g, HOUSE), school = template(g, SCHOOL);
+        for (int k = 0; k < MOST_MONTHS && bm.getStack(house).getUnderConstruction() > 0; k++) month(g);
+        if (bm.getStack(house).getUnderConstruction() > 0) throw new IllegalStateException("the landlords' Houses did not finish in " + MOST_MONTHS + " months");
+        out.printf("  before: S %.1f T %.2f queue %.1f output %.1f repairs %.1f depot %.1f%n", (double) g.getBuildingOutputAtEveryPost(), bm.thresholdMonths(), bm.queueAtHome(), (double) g.getConstructionOutputAtEveryPost(), (double) g.getMaintenancePoints(), (double) bm.largestDepotPoints());
+        double room = g.getConstructionOutputAtEveryPost() - g.getMaintenancePoints() - CLAIMED_SITES_MONTH;
+        roads(g, (int) Math.max(0, Math.ceil(room / ConstructionTrapCheck.perRoad(g))));
+        out.printf("  roads: S %.1f T %.2f queue %.1f%n", (double) g.getBuildingOutputAtEveryPost(), bm.thresholdMonths(), bm.queueAtHome());
+        if (!ForeignCrewsCheck.cityOrders(g, school, CLAIMED_SCHOOLS)) throw new IllegalStateException("the city's schools could not be ordered");
+        g.setCashForTest(g.getCash() + 1e9);
+        return g;
+    }
+
+    static void theClaimedSite(Path root) {
+        out.println("\n--- 11. a site on his book, the rest handed ---");
+        Game g = claimedSite(root, "claimed");
+        BuildingManager bm = g.getBuildingManager();
+        BuildingsTemplate school = template(g, SCHOOL);
+        BuildingsStacks s = bm.getStack(school);
+        String key = ConstructionControl.keyOf(school);
+        BuildingManager.AbroadTerms terms = bm.abroadTermsOf(school, "City", g.orderWaitOutput());
+        out.printf("  owed %.1f claim %.1f (%.3f) book %.1f points %.1f pace %.2f cap %.1f; contract v %.2f u %.2f a %.2f p %.1f%n", s.owedPoints(), bm.abroadOwedOf(school),
+                bm.abroadOwedOf(school) / s.owedPoints(), bm.foreignBookPoints(), terms.points(), terms.pace(), BuildingManager.monthCap(school, s.pointsOnSite()), contractOf(s, "City").getValue(),
+                contractOf(s, "City").getUnits(), contractOf(s, "City").getAllowance(), contractOf(s, "City").getPoints());
+        ConstructionControl.Abroad rec = bm.handSiteAbroad(terms, g.getMonth(), 0, 0, 0);
+        out.printf("  home %.2f of %.2f%n", s.getHomeContractValue(), s.getContractValue());
+        Construction c = g.getSectors().construction();
+        for (int m = 1; m <= 150 && s.getUnderConstruction() > 0; m++) {
+            month(g);
+            out.printf("  m%d owed %.1f rec %.1f applied %.1f abroad %.1f mat %.3f rev %.3f held %.2f home %.2f book %.1f unearned %.2f gdp %.2f%n", m, s.owedPoints(), rec.owed, s.getLastApplied(), s.getLastAbroadApplied(), s.getMaterialsDue(), s.getRevenueDue(), s.getContractValue(), s.getHomeContractValue(), c.getForeignBook(), c.getUnearnedRevenue(), g.getEconomyManager().getMonthGdp());
+        }
+    }
 }

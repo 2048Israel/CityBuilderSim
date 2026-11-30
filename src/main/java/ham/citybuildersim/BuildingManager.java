@@ -6026,8 +6026,8 @@ public class BuildingManager {
      * its output his bill and its material, the material intermediate and his bill the import); the rest - the premium his
      * payers paid - is earned now out of the home contracts of the sites that claimed his book, by claim, and those
      * contracts owe it less after (BuildingsStacks.earnAhead()): earned sooner, never more. No claim on any site, and it
-     * is earned by the points the month built on each. A site's contracts are the ceiling: what none has left is not
-     * earned, and the bill stands. A month that earned more than his bill gives nothing back.
+     * is earned by the points the month built on each. A site's contracts are the ceiling, the material allowance still in
+     * them apart (FC3: it pays for the material still to be drawn): what none has left is not earned, and the bill stands. A month that earned more than his bill gives nothing back.
      */
 
     /** R1g's switch (on unless -Dr1g.hisprice=off; ForeignCrewsCheck section 9 plays a twin with it off): the sites earn the contractor's points at his price. */
@@ -6065,24 +6065,24 @@ public class BuildingManager {
         for (int k = 0; k < stacks.size(); k++) {
             BuildingsStacks s = stacks.get(k);
             // ...the sites with points owed, as liveClaims() reads them: a finished site's claim is stale, and a load reads none for it.
-            weight[k] = s.owedPoints() > 0 && s.getHomeContractValue() > 0 ? s.getAbroadClaim() : 0;
+            weight[k] = s.owedPoints() > 0 && s.getHomeSpare() > 0 ? s.getAbroadClaim() : 0;
             claims += weight[k];
         }
         if (!(claims > 0)) {
             for (int k = 0; k < stacks.size(); k++) {
                 BuildingsStacks s = stacks.get(k);
-                weight[k] = s.getHomeContractValue() > 0 ? Math.max(0, s.getLastApplied() - s.getLastAbroadApplied()) : 0;
+                weight[k] = s.getHomeSpare() > 0 ? Math.max(0, s.getLastApplied() - s.getLastAbroadApplied()) : 0;
             }
         }
         // ...by weight, and what a site's contracts could not take goes round the others still holding some.
         for (int round = 0; round < stacks.size() && premium > 1e-9; round++) {
             double total = 0;
-            for (int k = 0; k < stacks.size(); k++) if (weight[k] > 0 && stacks.get(k).getHomeContractValue() > 0) total += weight[k];
+            for (int k = 0; k < stacks.size(); k++) if (weight[k] > 0 && stacks.get(k).getHomeSpare() > 0) total += weight[k];
             if (!(total > 0)) break;
             double left = premium;
             for (int k = 0; k < stacks.size(); k++) {
                 BuildingsStacks s = stacks.get(k);
-                if (!(weight[k] > 0) || !(s.getHomeContractValue() > 0)) continue;
+                if (!(weight[k] > 0) || !(s.getHomeSpare() > 0)) continue;
                 int before = s.getDues().size();
                 double taken = s.earnAhead(left * weight[k] / total);
                 if (!(taken > 0)) continue;
@@ -6975,8 +6975,9 @@ public class BuildingManager {
     }
 
     /**
-     * The books' half of a handover (FC2b): the payer's home contract on the site moves to the foreign crews' part
-     * (BuildingsStacks.handAbroad()), what it paid over is booked to it (bookAbroad()), and the site's record is made and
+     * The books' half of a handover (FC2b): the part of the payer's home contract the points handed are of its own points of
+     * the site moves to the foreign crews' part (BuildingsStacks.handAbroad(); FC3: the rest stays at home, with FC2's pooled
+     * claim), what it paid over is booked to it (bookAbroad()), and the site's record is made and
      * kept (ConstructionControl.addAbroad()), owing the points and the units the terms give, at the pace and price they
      * struck; returned. The payer's payment and the builders' bill are Game's. Null for a site that is not there. Every
      * figure it keeps is finite (REV-FC2b-1): the record is saved, and the save's Gson refuses an infinity.
@@ -6986,7 +6987,7 @@ public class BuildingManager {
         if (a == null) return null;
         BuildingsStacks stack = stackOfKey(a.key());
         if (stack == null) return null;
-        stack.handAbroad(a.payer());
+        stack.handAbroad(a.payer(), a.points());
         stack.bookAbroad(a.payer(), paid);
         ConstructionControl.Abroad r = new ConstructionControl.Abroad();
         r.key = a.key();
