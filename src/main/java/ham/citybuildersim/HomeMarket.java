@@ -8,10 +8,13 @@ import ham.citybuildersim.HouseholdBalance.HomeFlow;
 import ham.citybuildersim.sectors.RealEstate;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -48,10 +51,14 @@ public final class HomeMarket {
     public static final double SELL_PACE = .004;
     /** The quote's gap over the lender's value at which Real Estate lists at the full pace (estimated). */
     public static final double SELL_GAP = .1;
-    /** What a cohort's asking price falls by a month it has been listed, of the quote (estimated). */
+    /** What a cohort's asking price falls by each month of the age its ask is struck at (askAge), of the quote (estimated). */
     public static final double COHORT_CUT = .01;
     /** The least a cohort asks, of the quote, however long it has waited (estimated). */
     public static final double COHORT_FLOOR = .8;
+    /** The months in a step of the age a cohort's ask is struck at, so a class lists a few lots (ages 0, 3, 6, 9, 12 and over) and not a price for every month a cohort has waited (estimated). */
+    public static final int COHORT_AGE_STEP = 3;
+    /** The age, in months, at which a cohort's ask stops falling: the last step, 12 and over (estimated). */
+    public static final int COHORT_AGE_CAP = 21;
     /** The months of its operating outgoings Real Estate keeps before it spends its cash on a cohort's homes (estimated). */
     public static final double SPARE_MONTHS = 3;
     /** The share of the homes in arrears that default in a month: a ninth, three months to the lender's sale (estimated). */
@@ -184,16 +191,103 @@ public final class HomeMarket {
         double capacityPerHome() { return stock.dwelling().capacity() * (double) t.getCapacity() / stock.recipe().capacity(); }
     }
 
-    /** A home for sale this month: whose it is (null: Real Estate's), which class, with a tenant or vacant, how many are left and the price. */
+    /**
+     * Homes for sale this month, ONE LOT: the homes of a class a seller kind lists at one price (Real Estate's vacant, Real Estate's with a
+     * tenant, or the estates', the leavers' or the defaulters' cohorts of one asking age), with how many are left. The cohorts of a lot
+     * share what it sells pro rata to their homes. `cohort` is the lot's first cohort (null: Real Estate's), for a lot of one.
+     */
     static final class Listing {
-        final Cohort cohort;
+        Cohort cohort;
+        final List<Cohort> cohorts;
+        final Kind kind;
         final Key key;
         final boolean occupied;
         double left;
         final double price;
         Listing(Cohort cohort, Key key, boolean occupied, double left, double price) {
-            this.cohort = cohort; this.key = key; this.occupied = occupied; this.left = left; this.price = price;
+            this(cohort == null ? null : cohort.kind, cohort == null ? List.<Cohort>of() : List.of(cohort), key, occupied, left, price);
         }
+        private Listing(Kind kind, List<Cohort> cohorts, Key key, boolean occupied, double left, double price) {
+            this.kind = kind; this.cohorts = cohorts; this.cohort = cohorts.isEmpty() ? null : cohorts.get(0);
+            this.key = key; this.occupied = occupied; this.left = left; this.price = price;
+        }
+        /** A lot of a seller kind's cohorts (filled by list()). */
+        static Listing lot(Kind kind, Key key, double price) { return new Listing(kind, new ArrayList<>(), key, false, 0, price); }
+        /** Puts a cohort in the lot: its homes are for sale in it. */
+        void add(Cohort c) { cohorts.add(c); if (cohort == null) cohort = c; left += c.homes; }
+        Owner from() { return kind == null ? Owner.REAL_ESTATE : kind == Kind.ESTATE ? Owner.ESTATE : Owner.OUTBOUND; }
+        /** What the lot's cohorts hold in all: what they can sell (0 for Real Estate's). */
+        double homes() { double s = 0; for (Cohort c : cohorts) if (c.homes > 0) s += c.homes; return s; }
+    }
+
+    /** What a cohort's ask is struck at of the quote: its age rounded down to a step of COHORT_AGE_STEP months, none over COHORT_AGE_CAP. */
+    static int askAge(int age) { return Math.min(COHORT_AGE_CAP, Math.max(0, age) / COHORT_AGE_STEP * COHORT_AGE_STEP); }
+
+    /** What a cohort of an age asks, of the quote. */
+    static double askShare(int age) { return Math.max(COHORT_FLOOR, 1 - COHORT_CUT * askAge(age)); }
+
+    private record LotKey(Key key, Kind kind, int step) { }
+
+    /** One class's titles as the closings read them: the inventory's owned and occupied by owner, Real Estate's owned being what the others leave of the homes. */
+    static final class Held {
+        double homes;
+        final double[] owned = new double[Owner.values().length], occupied = new double[Owner.values().length];
+        double owned(Owner o) {
+            if (o != Owner.REAL_ESTATE) return owned[o.ordinal()];
+            double rest = homes;
+            for (Owner x : Owner.values()) if (x != Owner.REAL_ESTATE) rest -= owned[x.ordinal()];
+            return Math.max(0, rest);
+        }
+        double occupied(Owner o) { return occupied[o.ordinal()]; }
+        double vacant(Owner o) { return Math.max(0, owned(o) - occupied(o)); }
+        Held copy() { Held h = new Held(); h.homes = homes; System.arraycopy(owned, 0, h.owned, 0, owned.length); System.arraycopy(occupied, 0, h.occupied, 0, occupied.length); return h; }
+    }
+
+    /**
+     * The month's facts, struck ONCE in month() and passed down: the class infos, the inventory's titles by class and owner (Held) and
+     * what the bank's rates and rooms were. Nothing that runs once per purchase or per cohort rebuilds infos(game) or reads the
+     * inventory's stock(): it asks this. The titles are read again (resync) after something moves them; the rates and rooms are the
+     * month's first reading.
+     */
+    static final class MonthContext {
+        final Game game;
+        final Map<Key, Info> infos;
+        final Map<Key, Held> held = new HashMap<>();
+        private final double[] rates = {Double.NaN, Double.NaN}, rooms = {Double.NaN, Double.NaN};
+        private double move = Double.NaN;
+        MonthContext(Game game, Map<Key, Info> infos) {
+            this.game = game; this.infos = infos;
+            resync();
+        }
+        /** Reads every class's titles from the inventory again, in one pass over its holdings. */
+        void resync() {
+            held.clear();
+            for (Info i : infos.values()) { Held h = new Held(); h.homes = i.stock.homes(); held.put(i.key, h); }
+            for (HousingInventory.Holding x : game.getBuildingManager().getHousingInventory().forSave()) {
+                Held h = held.get(new Key(x.recipe, x.dwelling));
+                if (h == null || x.owner == null) continue;
+                if (x.owner != Owner.REAL_ESTATE) h.owned[x.owner.ordinal()] = x.owned;
+                h.occupied[x.owner.ordinal()] = x.occupied;
+            }
+        }
+        /** The rate a closing is struck at, insured or not. */
+        double rate(boolean insured) {
+            int s = insured ? 1 : 0;
+            if (Double.isNaN(rates[s])) rates[s] = game.getBank().homeMortgageRate(game.getDebtManager().getPolicyRate(), insured);
+            return rates[s];
+        }
+        /** The move in the insured rate from its neutral value. */
+        double rateMove() {
+            if (Double.isNaN(move)) move = rate(true) - game.getBank().homeMortgageRate(game.getDebtManager().neutralRate(), true);
+            return move;
+        }
+        /** What the bank can lend on home mortgages, insured or not. */
+        double room(boolean insured) {
+            int s = insured ? 1 : 0;
+            if (Double.isNaN(rooms[s])) rooms[s] = game.getBank().homeLendingRoom(insured);
+            return rooms[s];
+        }
+        Held held(Key key) { return held.get(key); }
     }
 
     /** What the household buyers ask for: so many homes of a listing (an index into the month's listings) for a cell at a down payment tier. */
@@ -388,9 +482,10 @@ public final class HomeMarket {
      * a common home's fee is the common budget's per-home part, moved by the call (billed()) shared by the owners' weights, its
      * private costs the units' own share of the repairs, and its heat nothing (it is inside the fee).
      */
-    public Map<Key, Charge> unitCharges(Game game) {
+    public Map<Key, Charge> unitCharges(Game game) { return unitCharges(game, infos(game)); }
+
+    Map<Key, Charge> unitCharges(Game game, Map<Key, Info> infos) {
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
-        Map<Key, Info> infos = infos(game);
         Map<Integer, Double> due = new HashMap<>(), weight = new HashMap<>();
         for (Info i : infos.values()) if (i.common && !due.containsKey(i.key.recipe())) {
             due.put(i.key.recipe(), dueOf(infos, inv, i.key.recipe()));
@@ -412,9 +507,10 @@ public final class HomeMarket {
     }
 
     /** Strikes the charges into the class rows: step h of the month. */
-    void strikeCharges(Game game) {
-        Map<Key, Info> infos = infos(game);
-        for (Map.Entry<Key, Charge> e : unitCharges(game).entrySet()) {
+    void strikeCharges(Game game) { strikeCharges(game, infos(game)); }
+
+    void strikeCharges(Game game, Map<Key, Info> infos) {
+        for (Map.Entry<Key, Charge> e : unitCharges(game, infos).entrySet()) {
             ClassRow r = row(infos.get(e.getKey()));
             r.tax = e.getValue().tax(); r.fee = e.getValue().fee(); r.ownerCost = e.getValue().ownerCost(); r.heat = e.getValue().heat();
         }
@@ -433,8 +529,25 @@ public final class HomeMarket {
      * Sets a common recipe's account share and the parking facility's common share to what the titles now hold, up or down. Called
      * at every closing of the recipe: with no owner and no account there is nothing to set (no account is made for none).
      */
-    void refreshShare(Game game, int recipe) {
-        double s = commonShare(game, recipe);
+    void refreshShare(Game game, int recipe) { setShare(game, recipe, commonShare(game, recipe)); }
+
+    /** ...the same, from the month's titles (MonthContext), which the caller has read again after the last title moved. */
+    void refreshShare(MonthContext m, int recipe) { setShare(m.game, recipe, commonShare(m, recipe)); }
+
+    /** commonShare(game, recipe) from the month's titles: the same sum, over the context's classes. */
+    double commonShare(MonthContext m, int recipe) {
+        double structures = 0, weight = 0;
+        boolean common = false;
+        for (Info i : m.infos.values()) if (i.key.recipe() == recipe) {
+            structures = i.stock.structures();
+            common = i.common;
+            Held h = m.held.get(i.key);
+            for (Owner o : Owner.values()) if (o != Owner.REAL_ESTATE) weight += h.owned(o) * i.w;
+        }
+        return common && structures > 0 ? Math.min(1, weight / structures) : 0;
+    }
+
+    private void setShare(Game game, int recipe, double s) {
         Account a = account(recipe, s > 0);
         if (a != null) a.share = s;
         Parking par = game.getSectors().realEstate().parking();
@@ -491,29 +604,36 @@ public final class HomeMarket {
      * occupancy and the neutral rate, however heavy its carry: a carry heavier than the yield does not make every home worth 50 years of
      * a rent that is not paid.
      */
-    private double capRate(Game game, Info i) {
+    private double capRate(double rateMove, Info i) {
         double base = i.capital > 0 ? 12 * (normalAsk(i) - i.opCarry()) / i.capital : 0;
-        return Math.max(MIN_CAP, Math.max(MIN_CAP, base) + PASS * rateMove(game));
+        return Math.max(MIN_CAP, Math.max(MIN_CAP, base) + PASS * rateMove);
     }
 
-    private double vL(Game game, Info i) {
-        HousingInventory inv = game.getBuildingManager().getHousingInventory();
-        double owned = inv.owned(i.key, Owner.REAL_ESTATE);
-        double occupancy = owned > 0 ? inv.occupied(i.key, Owner.REAL_ESTATE) / owned : 1;
+    private double vL(Info i, double occupancy, double rateMove) {
         double noi = i.ask * occupancy - i.opCarry();
-        return noi > 0 ? 12 * noi / capRate(game, i) : 0;
+        return noi > 0 ? 12 * noi / capRate(rateMove, i) : 0;
+    }
+
+    /** V_L of a class from the month's titles and rates. */
+    private double vL(MonthContext m, Info i) {
+        Held h = m.held.get(i.key);
+        double owned = h.owned(Owner.REAL_ESTATE);
+        return vL(i, owned > 0 ? h.occupied(Owner.REAL_ESTATE) / owned : 1, m.rateMove());
     }
 
     /** What a landlord who must borrow at the lender's rate would pay for one home of the class: 12 x NOI / cap rate, 0 where the home earns nothing. */
     public double vL(Game game, Key key) {
         Info i = infos(game).get(key);
-        return i == null ? 0 : vL(game, i);
+        if (i == null) return 0;
+        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        double owned = inv.owned(i.key, Owner.REAL_ESTATE);
+        return vL(i, owned > 0 ? inv.occupied(i.key, Owner.REAL_ESTATE) / owned : 1, rateMove(game));
     }
 
     /** The cap rate (MIN_CAP at the least) V_L is struck at. */
     public double capRate(Game game, Key key) {
         Info i = infos(game).get(key);
-        return i == null ? 0 : capRate(game, i);
+        return i == null ? 0 : capRate(rateMove(game), i);
     }
 
     /** The share of its stock of a class Real Estate lists in a month: nothing at or under V_L, the whole SELL_PACE at SELL_GAP over it. */
@@ -528,6 +648,17 @@ public final class HomeMarket {
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         double outgoings = 0;
         for (Info i : infos.values()) outgoings += inv.owned(i.key, Owner.REAL_ESTATE) * i.opCarry();
+        return spare(game, outgoings);
+    }
+
+    /** ...the same, from the month's titles. */
+    double spareCash(MonthContext m) {
+        double outgoings = 0;
+        for (Info i : m.infos.values()) outgoings += m.held.get(i.key).owned(Owner.REAL_ESTATE) * i.opCarry();
+        return spare(m.game, outgoings);
+    }
+
+    private static double spare(Game game, double outgoings) {
         RealEstate re = game.getSectors().realEstate();
         return Math.max(0, game.getEconomyManager().getSectorCash(re.key()) - SPARE_MONTHS * outgoings);
     }
@@ -568,6 +699,7 @@ public final class HomeMarket {
      */
     void takeIn(Game game, List<HomeFlow> in, Kind kind) {
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        TreeSet<Integer> recipes = new TreeSet<>();                // a recipe's share is set once, from what the titles hold when the flows are in
         for (HomeFlow f : in) {
             HomePosition p = f.total();
             if (p == null || !(p.homes > 0)) continue;
@@ -591,8 +723,9 @@ public final class HomeMarket {
             c.homes += homes; c.basis += p.basis * share; c.balance += p.balance * share; c.rateWeight += p.rateWeight * share;
             c.monthsWeight += p.monthsWeight * share; c.owedLoan += p.owedLoan * share; c.owedFee += p.owedFee * share;
             c.owedTax += p.owedTax * share; c.owedCost += p.owedCost * share;
-            refreshShare(game, key.recipe());
+            recipes.add(key.recipe());
         }
+        for (int recipe : recipes) refreshShare(game, recipe);
     }
 
     /** Each cohort owes a month more: the interest on its balance, and the charges on its homes, all of it owed to be paid from the sale; and is a month older. Step b. */
@@ -619,9 +752,15 @@ public final class HomeMarket {
      * paid the premium and the tax) and the seller paid the price; Real Estate as the seller prepays the sold homes' share of its
      * mortgages from the proceeds, tells its books (homesSold) and records the gain; a cohort as the seller pays its claims from
      * the proceeds in priority (tax, loan, fees, costs), a shortfall on the loan going to the treasury if insured and to the bank's
-     * loss if not, and the net to the heirs, out of the city, or the defaulted cell.
+     * loss if not, and the net to the heirs, out of the city, or the defaulted cell. A lot's cohorts each sell their share of it.
      */
     Closed close(Game game, Listing l, double q, String buyerCell, int tier) {
+        return close(new MonthContext(game, infos(game)), l, q, buyerCell, tier);
+    }
+
+    /** ...the same with the month's class facts given (struck once); it reads the inventory itself, so the context's titles are read again by the caller. */
+    Closed close(MonthContext m, Listing l, double q, String buyerCell, int tier) {
+        Game game = m.game;
         if (l == null || !(q > 0) || !Double.isFinite(q) || !(l.price > 0)) return Closed.NONE;
         boolean reBuys = buyerCell == null;
         if (reBuys && l.cohort == null) return Closed.NONE;                       // no bid on its own listing
@@ -629,12 +768,12 @@ public final class HomeMarket {
         EconomyManager em = game.getEconomyManager();
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         RealEstate re = game.getSectors().realEstate();
-        Map<Key, Info> infos = infos(game);
+        Map<Key, Info> infos = m.infos;
         Info info = infos.get(l.key);
         if (info == null) return Closed.NONE;
-        Owner from = l.cohort == null ? Owner.REAL_ESTATE : l.cohort.owner();
+        Owner from = l.from();
         double available = l.occupied ? inv.occupied(l.key, Owner.REAL_ESTATE) : inv.vacant(l.key, from);
-        if (l.cohort != null) available = Math.min(available, l.cohort.homes);
+        if (l.cohort != null) available = Math.min(available, l.homes());
         if (l.occupied && l.cohort != null) return Closed.NONE;
         if (q > available * (1 + DUST) + DUST || q > l.left * (1 + DUST) + DUST) return Closed.NONE;
         q = Math.min(q, available);
@@ -695,7 +834,9 @@ public final class HomeMarket {
             re.homesSold(soldCapacity, debtBefore, lender.getPrincipal(re.key()));
             add(PROCEEDS_REAL_ESTATE, gross); add(DEBT_PREPAID, prepaid); add(GAIN_REAL_ESTATE, gross - q * info.book());
         } else {
-            settleCohort(game, l.cohort, q, gross);
+            Posting posting = new Posting();
+            sellLot(balance, l, q, gross, posting);
+            post(game, posting);
         }
         int seller = sellerOf(l.cohort);
         add("homes " + SELLERS[seller], q); add("value " + SELLERS[seller], gross);
@@ -706,8 +847,27 @@ public final class HomeMarket {
         return new Closed(q, gross, reBuys ? 0 : loan, premium, tax, down * gross, released, prepaid);
     }
 
-    /** A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary. */
-    private void settleCohort(Game game, Cohort c, double q, double gross) {
+    /** What cohorts' sales pay out and book, summed over a closing's sales (or a month's), and posted once: post(). */
+    private static final class Posting {
+        double tax, interest, principal, costs, lossInsured, lossUninsured, lossOther, gain, outbound;
+        final Map<Integer, Double> fees = new TreeMap<>();
+        final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>();
+        final Set<Cohort> settled = Collections.newSetFromMap(new IdentityHashMap<>());
+        int calls;
+    }
+
+    /** A lot's sale of q homes for gross: each of its cohorts sells its share (its homes over the lot's) and is settled with it. */
+    private void sellLot(HouseholdBalance balance, Listing l, double q, double gross, Posting p) {
+        double total = l.homes();
+        for (Cohort c : l.cohorts) {
+            if (!(c.homes > 0)) continue;
+            double w = c.homes / total;
+            settle(balance, c, q * w, gross * w, p);
+        }
+    }
+
+    /** A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary (posted by post()). */
+    private void settle(HouseholdBalance balance, Cohort c, double q, double gross, Posting p) {
         double f = c.homes > 0 ? Math.min(1, q / c.homes) : 1;
         double tax = c.owedTax * f, interest = c.owedLoan * f, principal = c.balance * f, fees = c.owedFee * f, costs = c.owedCost * f;
         double left = gross;
@@ -716,37 +876,49 @@ public final class HomeMarket {
         double payPrincipal = Math.min(left, principal); left -= payPrincipal;
         double payFees = Math.min(left, fees); left -= payFees;
         double payCosts = Math.min(left, costs); left -= payCosts;
-        Bank bank = game.getBank();
-        EconomyManager em = game.getEconomyManager();
-        RealEstate re = game.getSectors().realEstate();
-        game.receiveHomeMarketCash("Property tax on forced sales", payTax);
-        bank.takeHomeMortgage(payPrincipal, payInterest);
-        if (payFees > 0) account(c.recipe, true).cash += payFees;
-        re.homeCostsRecovered(payCosts);                   // booked as upkeep sold, as the owners' own costs are (the audit counts it in transit)
-        add(CLAIM_TAX, payTax); add(CLAIM_INTEREST, payInterest); add(CLAIM_PRINCIPAL, payPrincipal);
-        add(CLAIM_FEES, payFees); add(CLAIM_COSTS, payCosts);
+        p.tax += payTax; p.interest += payInterest; p.principal += payPrincipal; p.costs += payCosts;
+        if (payFees > 0) p.fees.merge(c.recipe, payFees, Double::sum);
         double short1 = principal - payPrincipal;
-        if (short1 > 0) {
-            if (c.insured) {
-                bank.receiveInsuranceClaim(game.treasuryPays(TreasuryLine.MORTGAGE_INSURANCE_CLAIMS, short1));
-                add(LOSS_INSURED, short1);
-            } else {
-                bank.writeOffHomeMortgages(short1);
-                add(LOSS_UNINSURED, short1);
-            }
-        }
-        add(LOSS_OTHER, (interest - payInterest) + (tax - payTax) + (fees - payFees) + (costs - payCosts));
-        add(GAIN_COHORTS, gross - c.basis * f);
+        if (short1 > 0) { if (c.insured) p.lossInsured += short1; else p.lossUninsured += short1; }
+        p.lossOther += (interest - payInterest) + (tax - payTax) + (fees - payFees) + (costs - payCosts);
+        p.gain += gross - c.basis * f;
         double net = left;
-        HouseholdBalance balance = game.getHouseholdBalance();
         if (net > 0) {
             Household cell = c.cell == null ? null : balance.cellByKey(c.cell);
-            if (c.kind == Kind.ESTATE && cell != null) { balance.receiveEstateCash(c.cell, net); add(NET_HEIRS, net); }
-            else if (c.kind == Kind.DEFAULT && cell != null && cell.households() > 0) { balance.receiveCash(c.cell, net); add(NET_DEFAULTED, net); }
-            else add(NET_OUTBOUND, net);
+            if (c.kind == Kind.ESTATE && cell != null) p.heirs.merge(c.cell, net, Double::sum);
+            else if (c.kind == Kind.DEFAULT && cell != null && cell.households() > 0) p.defaulted.merge(c.cell, net, Double::sum);
+            else p.outbound += net;
         }
         c.scale(1 - f);
-        if (!(c.homes > DUST)) cohorts.values().removeIf(x -> x == c);
+        p.settled.add(c); p.calls++;
+    }
+
+    /** Pays what the sales settled owe and are owed, once each: the treasury its tax, the bank its loans, the accounts their fees, Real Estate its costs, the insured and uninsured losses, and the nets. */
+    private void post(Game game, Posting p) {
+        Bank bank = game.getBank();
+        RealEstate re = game.getSectors().realEstate();
+        HouseholdBalance balance = game.getHouseholdBalance();
+        game.receiveHomeMarketCash("Property tax on forced sales", p.tax);
+        bank.takeHomeMortgage(p.principal, p.interest);
+        double fees = 0;
+        for (Map.Entry<Integer, Double> e : p.fees.entrySet()) { account(e.getKey(), true).cash += e.getValue(); fees += e.getValue(); }
+        re.homeCostsRecovered(p.costs);                    // booked as upkeep sold, as the owners' own costs are (the audit counts it in transit)
+        add(CLAIM_TAX, p.tax); add(CLAIM_INTEREST, p.interest); add(CLAIM_PRINCIPAL, p.principal);
+        add(CLAIM_FEES, fees); add(CLAIM_COSTS, p.costs);
+        if (p.lossInsured > 0) {
+            bank.receiveInsuranceClaim(game.treasuryPays(TreasuryLine.MORTGAGE_INSURANCE_CLAIMS, p.lossInsured));
+            add(LOSS_INSURED, p.lossInsured);
+        }
+        if (p.lossUninsured > 0) {
+            bank.writeOffHomeMortgages(p.lossUninsured);
+            add(LOSS_UNINSURED, p.lossUninsured);
+        }
+        add(LOSS_OTHER, p.lossOther);
+        add(GAIN_COHORTS, p.gain);
+        for (Map.Entry<String, Double> e : p.heirs.entrySet()) { balance.receiveEstateCash(e.getKey(), e.getValue()); add(NET_HEIRS, e.getValue()); }
+        for (Map.Entry<String, Double> e : p.defaulted.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_DEFAULTED, e.getValue()); }
+        add(NET_OUTBOUND, p.outbound);
+        cohorts.values().removeIf(x -> p.settled.contains(x) && !(x.homes > DUST));
     }
 
     /* ===================== the month ===================== */
@@ -787,6 +959,7 @@ public final class HomeMarket {
         HousingMarket market = game.getSectors().realEstate().housingMarket();
         HouseholdAccounts accounts = game.getHouseholds();
         List<Search> out = new ArrayList<>();
+        Map<String, List<HousingChoice.Lease>> leasesOf = null;     // the leases by cell, once for every cell that needs them
         for (Household c : balance.cells()) {
             double want = c instanceof RetiredHousehold ? WANT_RETIRED
                     : c instanceof WorkingHousehold w ? (w.stage() == AdultStage.YOUNG ? WANT_YOUNG : WANT_ESTABLISHED) : -1;
@@ -798,13 +971,15 @@ public final class HomeMarket {
             if (!(seekers > 0) || !(takeHome > 0) || !(c.savings() > 0)) continue;
             double net = accounts.getRowDisposable(c.row()), pay = accounts.getRowWages(c.row()) + accounts.getRowPensions(c.row());
             double gross = net > 0 && pay > net ? takeHome * pay / net : takeHome;
-            double rent = market.active() ? market.rentFor(c.key(), h) : accounts.rentPerHousehold() * c.rentShare();
+            if (leasesOf == null) leasesOf = leasesByCell(market.leases());
+            List<HousingChoice.Lease> mine = leasesOf.getOrDefault(c.key(), List.of());
+            double rent = market.active() ? (h > 0 ? mine.stream().mapToDouble(HousingChoice.Lease::bill).sum() / h : 0) : accounts.rentPerHousehold() * c.rentShare();
             double essentials = c.subsistence() + Math.max(0, takeHome - c.afterFixed() - rent);
             double otherDebt = c.minimumDue() + c.studentInterest() + c.studentRepaid();
             HomeLoan.Buyer buyer = new HomeLoan.Buyer(gross, takeHome, essentials, otherDebt, c.savings(), CellSpread.SAVINGS_SIGMA, HomeLoan.INCOME_SIGMA);
             Map<Key, Double> leased = new LinkedHashMap<>();
             double housed = 0;
-            for (HousingChoice.Lease l : market.leases()) if (l.cell().equals(c.key()) || l.cell().startsWith(c.key() + "#")) {
+            for (HousingChoice.Lease l : mine) {
                 leased.merge(l.home(), l.households(), Double::sum);
                 housed += l.households();
             }
@@ -813,6 +988,20 @@ public final class HomeMarket {
             for (Map.Entry<Key, Double> e : leased.entrySet()) groups.add(new Group(e.getKey(), seekers * e.getValue() / total));
             if (total - housed > 0) groups.add(new Group(null, seekers * (total - housed) / total));
             out.add(new Search(c.key(), demandOf(c, h, Math.max(0, takeHome - essentials)), buyer, c.cars(), groups));
+        }
+        return out;
+    }
+
+    /**
+     * The leases by the cell they are of, in the book's order: a lease of cell "a#b" (an owner row of "a") is of "a#b" and of "a", as the
+     * test `cell equals the lease's or the lease's starts with the cell and '#'` reads it, so a cell finds its leases without a pass over all of them.
+     */
+    private static Map<String, List<HousingChoice.Lease>> leasesByCell(List<HousingChoice.Lease> leases) {
+        Map<String, List<HousingChoice.Lease>> out = new HashMap<>();
+        for (HousingChoice.Lease l : leases) {
+            String cell = l.cell();
+            out.computeIfAbsent(cell, k -> new ArrayList<>()).add(l);
+            for (int i = cell.indexOf('#'); i >= 0; i = cell.indexOf('#', i + 1)) out.computeIfAbsent(cell.substring(0, i), k -> new ArrayList<>()).add(l);
         }
         return out;
     }
@@ -861,6 +1050,9 @@ public final class HomeMarket {
 
     /* The largest figures a search has met, for the harnesses to print (not saved, not part of the model): the requests of one search, and of one group the regions, the offers kept and the offers that were suitable. */
     int mostRequests, mostRegions, mostOffers, mostSuitable;
+
+    /* What the last aggregate closing did, for the harnesses to count (not saved, not part of the model): the cohort settlements it made, the cohorts they were of, the title moves, the positions added and the asks it closed. */
+    int lastSettlements, lastCohortsSettled, lastTitleMoves, lastPositions, lastClosed;
 
     /** The offers a group of a cell weighs: the suitable offerings it could ever afford, the best scored MAX_CONSIDERED of them and always the cheapest, each at its price and carry, and the regions of the cell's households that can afford them. */
     private Plan plan(Search s, int own, Offering[] offs, Map<Key, Info> infos, Map<Key, Charge> live, Parking parking, double rate) {
@@ -926,11 +1118,17 @@ public final class HomeMarket {
      * it got is added by closePurchases, as asked.
      */
     List<Purchase> search(Game game, List<Listing> listings, List<Search> searches) {
+        return listings.isEmpty() || searches.isEmpty() ? List.of() : search(new MonthContext(game, infos(game)), listings, searches);
+    }
+
+    /** ...the same with the month's class facts given (struck once). */
+    List<Purchase> search(MonthContext m, List<Listing> listings, List<Search> searches) {
+        Game game = m.game;
         int n = listings.size();
         if (n == 0 || searches.isEmpty()) return List.of();
-        Map<Key, Info> infos = infos(game);
-        Map<Key, Charge> live = struck ? Map.of() : unitCharges(game);
-        double rate = rate(game, false);
+        Map<Key, Info> infos = m.infos;
+        Map<Key, Charge> live = struck ? Map.of() : unitCharges(game, infos);
+        double rate = m.rate(false);
         Parking parking = game.getSectors().realEstate().parking();
         List<Offering> offered = new ArrayList<>();
         Map<OfferingKey, Offering> byKey = new HashMap<>();
@@ -968,9 +1166,9 @@ public final class HomeMarket {
             }
             for (Map.Entry<Integer, Double> e : seekers.entrySet()) {
                 Plan p = plan(s, e.getKey(), offs, infos, live, parking, rate);
-                for (int m = 0; m < p.mass.size(); m++) {
-                    requests.add(new HomeLoan.Request(e.getValue() * p.mass.get(m), p.choices.get(m)));
-                    plans.add(p); region.add(m); cells.add(s.cell());
+                for (int mi = 0; mi < p.mass.size(); mi++) {
+                    requests.add(new HomeLoan.Request(e.getValue() * p.mass.get(mi), p.choices.get(mi)));
+                    plans.add(p); region.add(mi); cells.add(s.cell());
                 }
             }
         }
@@ -1017,33 +1215,56 @@ public final class HomeMarket {
         return householdBuying ? search(game, listings, searches(game)) : List.of();
     }
 
-    /** One month of the market, steps a to h of the notes' "The month" 2 in order. Not called from Game's month yet: slice 4c wires it. */
+    /** ...the same with the month's class facts given (struck once). */
+    List<Purchase> householdBuyers(MonthContext m, List<Listing> listings) {
+        return householdBuying ? search(m, listings, searches(m.game)) : List.of();
+    }
+
+    /**
+     * One month of the market, steps a to h of the notes' "The month" 2 in order. The class facts and the inventory's titles are struck
+     * ONCE, after the month's intake and accrual (MonthContext), and passed down; the households' closings are applied in aggregate
+     * (closeMonth), the other steps read the context and read it again after a title moves.
+     */
     public void month(Game game) {
         flows = new TreeMap<>();
         intake(game, game.getHouseholdBalance());                                  // a
         if (!struck) strikeCharges(game);
         accrue();                                                                  // b
-        Map<Key, Info> infos = infos(game);
-        List<Listing> listings = list(game, infos);                                // c
-        closePurchases(game, listings, infos, householdBuyers(game, listings));    // d, e
-        realEstateBuys(game, listings, infos);                                     // f
-        strikeTrades(game, infos);                                                 // g
-        strikeCharges(game);                                                       // h
+        MonthContext m = new MonthContext(game, infos(game));
+        List<Listing> listings = list(m);                                          // c
+        closeMonth(m, listings, householdBuyers(m, listings));                     // d, e
+        realEstateBuys(m, listings);                                               // f
+        strikeTrades(m);                                                           // g
+        strikeCharges(game, m.infos);                                              // h
     }
 
     /** Step c: lists Real Estate's homes above V_L at the pace and every cohort's at its asking price. */
-    List<Listing> list(Game game, Map<Key, Info> infos) {
-        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+    List<Listing> list(Game game, Map<Key, Info> infos) { return list(new MonthContext(game, infos)); }
+
+    /** Sets what an owner lists of a class in the inventory, when it is not what the inventory already lists. */
+    private static void setListed(HousingInventory inv, Key key, Owner owner, double vacant, double occupied) {
+        if (inv.listed(key, owner, false) != vacant || inv.listed(key, owner, true) != occupied) inv.list(key, owner, vacant, occupied);
+    }
+
+    /**
+     * ...from the month's facts. Real Estate's own homes are two listings a class (vacant, with a tenant) at the quote; the cohorts' are
+     * LOTS: one per class, seller kind (estate, leaver, default) and asking age step (askAge), at the quote's share for the step, each lot
+     * the sum of its cohorts' homes, so a class lists a handful of lots however many cohorts there are.
+     */
+    List<Listing> list(MonthContext m) {
+        HousingInventory inv = m.game.getBuildingManager().getHousingInventory();
+        Map<Key, Info> infos = m.infos;
         List<Listing> out = new ArrayList<>();
         for (Info i : infos.values()) {
             ClassRow r = row(i);
             r.listedVacant = r.listedOccupied = 0; r.wanted = 0; r.offered = 0;
             r.monthHomes = 0; r.monthValue = 0;
-            double owned = inv.owned(i.key, Owner.REAL_ESTATE);
-            double f = i.stock.structures() > 0 ? pace(r.quote, vL(game, i)) : 0;
-            double lv = Math.min(inv.vacant(i.key, Owner.REAL_ESTATE), SELL_PACE * owned * f);
-            double lo = Math.min(inv.occupied(i.key, Owner.REAL_ESTATE), SELL_PACE * owned * f);
-            inv.list(i.key, Owner.REAL_ESTATE, lv, lo);
+            Held h = m.held.get(i.key);
+            double owned = h.owned(Owner.REAL_ESTATE);
+            double f = i.stock.structures() > 0 ? pace(r.quote, vL(m, i)) : 0;
+            double lv = Math.min(h.vacant(Owner.REAL_ESTATE), SELL_PACE * owned * f);
+            double lo = Math.min(h.occupied(Owner.REAL_ESTATE), SELL_PACE * owned * f);
+            setListed(inv, i.key, Owner.REAL_ESTATE, lv, lo);
             r.listedVacant = lv; r.listedOccupied = lo;
             if (lv > 0) out.add(new Listing(null, i.key, false, lv, r.quote));
             if (lo > 0) out.add(new Listing(null, i.key, true, lo, r.quote));
@@ -1053,35 +1274,56 @@ public final class HomeMarket {
             Map<Key, Double> held = new LinkedHashMap<>();
             for (Cohort c : cohorts.values()) if (c.owner() == o) held.merge(c.key(), c.homes, Double::sum);
             for (Info i : infos.values()) {
-                double v = Math.min(held.getOrDefault(i.key, 0.0), inv.vacant(i.key, o));
-                inv.list(i.key, o, v, 0);
+                double v = Math.min(held.getOrDefault(i.key, 0.0), m.held.get(i.key).vacant(o));
+                setListed(inv, i.key, o, v, 0);
             }
         }
+        Map<LotKey, Listing> lots = new LinkedHashMap<>();
         for (Cohort c : cohorts.values()) {
             Info i = infos.get(c.key());
             if (i == null || !(c.homes > 0)) continue;
             ClassRow r = row(i);
-            double price = r.quote * Math.max(COHORT_FLOOR, 1 - COHORT_CUT * c.age);
-            out.add(new Listing(c, c.key(), false, c.homes, price));
+            LotKey lk = new LotKey(c.key(), c.kind, askAge(c.age));
+            Listing lot = lots.get(lk);
+            if (lot == null) { lot = Listing.lot(c.kind, c.key(), r.quote * askShare(c.age)); lots.put(lk, lot); }
+            lot.add(c);
             r.offered += c.homes;
         }
+        out.addAll(lots.values());
         return out;
     }
 
     /**
-     * Steps d and e: what the households ask, rationed pro rata first to what each listing has, then to what the bank can lend
-     * (insured and uninsured apart), then to what Real Estate can fund of the debt a sale releases; then each closes.
+     * Steps d and e, closing one ask at a time through close(), the primitive: what the households ask, rationed pro rata first to what
+     * each listing has, then to what the bank can lend (insured and uninsured apart), then to what Real Estate can fund of the debt a sale
+     * releases; then each closes. The month itself closes the same rationed asks in aggregate (closeMonth), and agrees with this to the cent.
      */
     void closePurchases(Game game, List<Listing> listings, Map<Key, Info> infos, List<Purchase> asks) {
-        int n = asks.size();
+        MonthContext m = new MonthContext(game, infos);
+        double[] q = ration(m, listings, asks);
+        for (int k = 0; k < asks.size(); k++) if (q[k] > 0) close(m, listings.get(asks.get(k).listing()), q[k], asks.get(k).cell(), asks.get(k).tier());
+    }
+
+    /** Steps d and e as the month runs them: the same rationing, the closings applied in aggregate (closeBatch). */
+    void closeMonth(MonthContext m, List<Listing> listings, List<Purchase> asks) {
+        closeBatch(m, listings, asks, ration(m, listings, asks));
+    }
+
+    /**
+     * What each ask may close: the asks pro rata to what its listing has left, then each insurance class's loans to the bank's room, then Real
+     * Estate's sales to what it can fund of the debt they release (the spare cash, a sale that releases more than it fetches costing the gap).
+     * Records what was wanted in the class rows.
+     */
+    double[] ration(MonthContext m, List<Listing> listings, List<Purchase> asks) {
+        int n = asks.size(), nl = listings.size();
         double[] q = new double[n];
-        double[] want = new double[listings.size()];
+        double[] want = new double[nl];
         for (int k = 0; k < n; k++) {
             Purchase p = asks.get(k);
-            if (p.listing() < 0 || p.listing() >= listings.size() || !(p.quantity() > 0) || p.tier() < 0 || p.tier() >= HomeLoan.DOWN_TIERS.length) continue;
+            if (p.listing() < 0 || p.listing() >= nl || !(p.quantity() > 0) || p.tier() < 0 || p.tier() >= HomeLoan.DOWN_TIERS.length) continue;
             q[k] = p.quantity();
             want[p.listing()] += q[k];
-            Info i = infos.get(listings.get(p.listing()).key);
+            Info i = m.infos.get(listings.get(p.listing()).key);
             if (i != null) row(i).wanted += q[k];
         }
         for (int k = 0; k < n; k++) {
@@ -1089,29 +1331,29 @@ public final class HomeMarket {
             Listing l = listings.get(asks.get(k).listing());
             if (want[asks.get(k).listing()] > l.left) q[k] *= l.left / want[asks.get(k).listing()];
         }
-        Bank bank = game.getBank();
         for (boolean insured : new boolean[] {true, false}) {
             double need = 0;
             for (int k = 0; k < n; k++) if (q[k] > 0 && HomeLoan.insured(HomeLoan.DOWN_TIERS[asks.get(k).tier()]) == insured)
                 need += loanOf(listings.get(asks.get(k).listing()), asks.get(k).tier(), q[k]);
-            double room = bank.homeLendingRoom(insured);
+            double room = m.room(insured);
             if (need > room) for (int k = 0; k < n; k++)
                 if (q[k] > 0 && HomeLoan.insured(HomeLoan.DOWN_TIERS[asks.get(k).tier()]) == insured) q[k] *= room / need;
         }
-        double spare = spareCash(game, infos);
-        for (int li = 0; li < listings.size(); li++) {
+        double spare = spareCash(m);
+        double[] total = new double[nl];
+        for (int k = 0; k < n; k++) if (asks.get(k).listing() >= 0 && asks.get(k).listing() < nl) total[asks.get(k).listing()] += q[k];
+        for (int li = 0; li < nl; li++) {
             Listing l = listings.get(li);
-            if (l.cohort != null) continue;
-            double total = 0;
-            for (int k = 0; k < n; k++) if (asks.get(k).listing() == li) total += q[k];
-            if (!(total > 0)) continue;
-            double gap = released(game, infos.get(l.key), 1) - l.price;
+            if (l.cohort != null || !(total[li] > 0)) continue;
+            Info info = m.infos.get(l.key);
+            if (info == null) continue;
+            double gap = released(m.game, info, 1) - l.price;
             if (gap <= 0) continue;
-            double allowed = Math.min(total, spare / gap);
-            for (int k = 0; k < n; k++) if (asks.get(k).listing() == li) q[k] *= allowed / total;
+            double allowed = Math.min(total[li], spare / gap);
+            for (int k = 0; k < n; k++) if (asks.get(k).listing() == li) q[k] *= allowed / total[li];
             spare = Math.max(0, spare - gap * allowed);
         }
-        for (int k = 0; k < n; k++) if (q[k] > 0) close(game, listings.get(asks.get(k).listing()), q[k], asks.get(k).cell(), asks.get(k).tier());
+        return q;
     }
 
     private static double loanOf(Listing l, int tier, double q) {
@@ -1119,31 +1361,242 @@ public final class HomeMarket {
         return base * (1 + HomeLoan.premiumRate(down, HomeLoan.AMORTIZATION_MONTHS));
     }
 
-    /** Step f: Real Estate buys, cheapest first, the cohorts' listings priced under V_L, with the cash it can spare, and none of its own. */
-    void realEstateBuys(Game game, List<Listing> listings, Map<Key, Info> infos) {
-        double spare = spareCash(game, infos);
+    /** What a household closing moves: the price, the down payment's share, the financed loan and its premium, the closing tax and the cash the buyers put down. */
+    private record Terms(double gross, double down, boolean insured, double loan, double premium, double tax, double cash) { }
+
+    private static Terms terms(double price, int tier, double q) {
+        double gross = price * q, down = HomeLoan.DOWN_TIERS[tier];
+        double base = gross * (1 - down), premium = HomeLoan.premiumRate(down, HomeLoan.AMORTIZATION_MONTHS) * base, tax = HomeLoan.CLOSING_TAX * gross;
+        return new Terms(gross, down, HomeLoan.insured(down), base + premium, premium, tax, down * gross + tax);
+    }
+
+    /** What a buying cell can still pay and how many of its households can still own a home, while a month's closings are decided. */
+    private static final class CellLeft {
+        final double households;
+        double cash, owners;
+        CellLeft(Household c) { households = c.households(); cash = c.savings() * c.households(); owners = c.owners(); }
+    }
+
+    /** Real Estate's books while a month's sales to households are decided: what close() would read of them before each closing, kept as each sale would leave them. */
+    private static final class ReBooks {
+        double cash, outgoings, principal, mortgage, capacity;
+        ReBooks(MonthContext m) {
+            RealEstate re = m.game.getSectors().realEstate();
+            EconomyManager em = m.game.getEconomyManager();
+            BusinessDebtManager lender = em.getBusinessDebtManager();
+            cash = em.getSectorCash(re.key());
+            for (Info i : m.infos.values()) outgoings += m.held.get(i.key).owned(Owner.REAL_ESTATE) * i.opCarry();
+            principal = lender.getPrincipal(re.key()); mortgage = lender.getMortgagePrincipal(re.key()); capacity = re.getOwnedHousingCapacity();
+        }
+        double spare() { return Math.max(0, cash - SPARE_MONTHS * outgoings); }
+        /** What a sale of homes of a class releases of the mortgages (as released() reads it). */
+        double released(Info i, double homes) {
+            return capacity > 0 ? Math.min(mortgage, principal * Math.min(1, homes * i.capacityPerHome() / capacity)) : 0;
+        }
+        /** The books after a sale of q homes of a class for gross that released `released`: the price in, the mortgages prepaid out, the places and the carry gone. */
+        void sold(Info i, double q, double gross, double released) {
+            cash += gross;
+            double paid = Math.min(released, mortgage);
+            if (paid > 0) { cash -= paid; principal -= paid; mortgage -= paid; }
+            capacity = Math.max(0, capacity - Math.min(q * i.capacityPerHome(), capacity));
+            outgoings -= q * i.opCarry();
+        }
+    }
+
+    private record GroupKey(String cell, Key key, boolean insured) { }
+
+    private record TitleKey(Key key, Owner from, boolean occupied) { }
+
+    /**
+     * The month's household closings in AGGREGATE, which agree with closing the asks one by one through close() to the cent. First each
+     * ask is decided in order against what the asks before it left (the same refusals as close(): the lot's and the title's homes, the
+     * cell's savings and its households left to own a home, the bank's room, Real Estate's funding of the debt a sale releases), on running
+     * figures and no rebuilding. Then what was accepted is applied once: one position per (cell, class, insured) (HouseholdBalance.addHomes), one
+     * title move per (class, seller owner, occupied or not), the bank lends once, the treasury is paid the tax and the premium once, Real
+     * Estate is paid, prepays its mortgages and tells its books once, and each cohort that sold is settled once with what it sold. A group the
+     * households' books refuse after all closes nothing. Returns what each ask closed.
+     *
+     * @param q the asks' quantities after ration(), which this does not change
+     */
+    double[] closeBatch(MonthContext m, List<Listing> listings, List<Purchase> asks, double[] q) {
+        Game game = m.game;
+        int n = asks.size(), nl = listings.size();
+        EconomyManager em = game.getEconomyManager();
+        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        RealEstate re = game.getSectors().realEstate();
+        HouseholdBalance balance = game.getHouseholdBalance();
+        Bank bank = game.getBank();
+        int rei = Owner.REAL_ESTATE.ordinal(), hhi = Owner.HOUSEHOLD.ordinal();
+        double[] done = new double[n], releasedOf = new double[n];
+        // ---- 1. decide, ask by ask, as close() does, on running figures
+        Map<Key, Held> work = new HashMap<>();
+        Map<String, CellLeft> cells = new HashMap<>();
+        double[] left = new double[nl], homes = new double[nl];
+        for (int li = 0; li < nl; li++) { left[li] = listings.get(li).left; homes[li] = listings.get(li).homes(); }
+        ReBooks books = null;
+        for (int k = 0; k < n; k++) {
+            double qk = q[k];
+            if (!(qk > 0) || !Double.isFinite(qk)) continue;
+            Purchase p = asks.get(k);
+            int li = p.listing();
+            Listing l = listings.get(li);
+            if (!(l.price > 0) || p.cell() == null || (l.occupied && l.cohort != null)) continue;
+            Info info = m.infos.get(l.key);
+            if (info == null) continue;
+            Held h = work.computeIfAbsent(l.key, x -> m.held.get(x).copy());
+            Owner from = l.from();
+            double available = l.occupied ? h.occupied(Owner.REAL_ESTATE) : h.vacant(from);
+            if (l.cohort != null) available = Math.min(available, homes[li]);
+            if (qk > available * (1 + DUST) + DUST || qk > left[li] * (1 + DUST) + DUST) continue;
+            qk = Math.min(qk, available);
+            Terms t = terms(l.price, p.tier(), qk);
+            CellLeft cl = cells.get(p.cell());
+            if (cl == null) {
+                Household cell = balance.cellByKey(p.cell());
+                if (cell == null || !(cell.households() > 0)) continue;
+                cl = new CellLeft(cell);
+                cells.put(p.cell(), cl);
+            }
+            if (t.cash() > cl.cash * (1 + DUST)) continue;
+            if (t.loan() > m.room(t.insured()) * (1 + DUST)) continue;
+            double rel = 0;
+            if (l.cohort == null) {
+                if (books == null) books = new ReBooks(m);
+                rel = books.released(info, qk);
+                if (rel > t.gross() + books.spare() + DUST * Math.max(1, t.gross())) continue;
+            }
+            if (cl.owners + qk / cl.households > 1 + DUST) continue;                // the households' books: no household left to own the homes
+            done[k] = qk; releasedOf[k] = rel;
+            left[li] = Math.max(0, left[li] - qk);
+            if (l.cohort != null) homes[li] = Math.max(0, homes[li] - qk);
+            cl.cash = Math.max(0, cl.cash - t.cash());
+            cl.owners += qk / cl.households;
+            if (l.occupied) {
+                h.owned[hhi] += qk; h.occupied[hhi] += qk; h.occupied[rei] = Math.max(0, h.occupied[rei] - qk);
+            } else {
+                if (from != Owner.REAL_ESTATE) h.owned[from.ordinal()] -= qk;
+                h.owned[hhi] += qk; h.occupied[hhi] += qk;
+            }
+            if (l.cohort == null) books.sold(info, qk, t.gross(), rel);
+        }
+        // ---- 2. the positions: one per (cell, class, insured); the households' books may still refuse a group, and it closes nothing
+        Map<GroupKey, double[]> groups = new LinkedHashMap<>();
+        Map<GroupKey, List<Integer>> members = new HashMap<>();
+        for (int k = 0; k < n; k++) if (done[k] > 0) {
+            Purchase p = asks.get(k);
+            Listing l = listings.get(p.listing());
+            Terms t = terms(l.price, p.tier(), done[k]);
+            GroupKey gk = new GroupKey(p.cell(), l.key, t.insured());
+            double[] v = groups.computeIfAbsent(gk, x -> new double[6]);
+            members.computeIfAbsent(gk, x -> new ArrayList<>()).add(k);
+            v[0] += done[k]; v[1] += t.gross(); v[2] += t.loan(); v[3] += m.rate(t.insured()) * t.loan();
+            v[4] += HomeLoan.AMORTIZATION_MONTHS * t.loan(); v[5] += t.cash();
+        }
+        for (Map.Entry<GroupKey, double[]> e : groups.entrySet()) {
+            GroupKey gk = e.getKey();
+            double[] v = e.getValue();
+            HomePosition pos = new HomePosition();
+            pos.homes = v[0]; pos.basis = v[1]; pos.balance = v[2]; pos.rateWeight = v[3]; pos.monthsWeight = v[4];
+            try {
+                balance.addHomes(gk.cell(), new HomeKey(gk.key().recipe(), gk.key().dwelling(), gk.insured()), pos, v[5]);
+            } catch (IllegalArgumentException refused) {
+                for (int k : members.get(gk)) done[k] = 0;
+            }
+        }
+        // ---- 3. what closed, summed
+        Map<TitleKey, double[]> titles = new LinkedHashMap<>();
+        Map<Key, double[]> byClass = new LinkedHashMap<>();
+        double[] sellerHomes = new double[SELLERS.length], sellerValue = new double[SELLERS.length], lotQ = new double[nl], lotGross = new double[nl];
+        double loan = 0, tax = 0, premium = 0, down = 0, reGross = 0, reReleased = 0, reGain = 0, reCapacity = 0;
+        TreeSet<Integer> shares = new TreeSet<>();
+        for (int k = 0; k < n; k++) if (done[k] > 0) {
+            Purchase p = asks.get(k);
+            int li = p.listing();
+            Listing l = listings.get(li);
+            Info info = m.infos.get(l.key);
+            Terms t = terms(l.price, p.tier(), done[k]);
+            loan += t.loan(); tax += t.tax(); premium += t.premium(); down += t.down() * t.gross();
+            titles.computeIfAbsent(new TitleKey(l.key, l.from(), l.occupied), x -> new double[1])[0] += done[k];
+            lotQ[li] += done[k]; lotGross[li] += t.gross();
+            int seller = sellerOf(l.cohort);
+            sellerHomes[seller] += done[k]; sellerValue[seller] += t.gross();
+            double[] c = byClass.computeIfAbsent(l.key, x -> new double[2]);
+            c[0] += done[k]; c[1] += t.gross();
+            if (l.cohort == null) {
+                reGross += t.gross(); reReleased += releasedOf[k]; reGain += t.gross() - done[k] * info.book(); reCapacity += done[k] * info.capacityPerHome();
+            }
+            if (info.common) shares.add(l.key.recipe());
+        }
+        // ---- 4. applied once each: the titles, the loans and what the treasury is paid, Real Estate as the seller, each cohort as the seller
+        for (Map.Entry<TitleKey, double[]> e : titles.entrySet()) {
+            TitleKey tk = e.getKey();
+            double amount = e.getValue()[0];
+            if (tk.occupied()) {
+                amount = Math.min(amount, inv.occupied(tk.key(), Owner.REAL_ESTATE));
+                inv.transfer(tk.key(), Owner.REAL_ESTATE, Owner.HOUSEHOLD, amount, amount);
+            } else {
+                amount = Math.min(amount, inv.vacant(tk.key(), tk.from()));
+                inv.transfer(tk.key(), tk.from(), Owner.HOUSEHOLD, amount, 0);
+                inv.occupy(tk.key(), Owner.HOUSEHOLD, inv.occupied(tk.key(), Owner.HOUSEHOLD) + amount);
+            }
+        }
+        bank.lendHomeMortgage(loan);
+        game.receiveHomeMarketCash("Home closing tax", tax);
+        game.receiveHomeMarketCash("Mortgage insurance premiums", premium);
+        add(CLOSING_TAX_PAID, tax); add(PREMIUMS, premium); add(LOANS_ADVANCED, loan); add(DOWN_PAYMENTS, down);
+        if (reGross > 0) {
+            BusinessDebtManager lender = em.getBusinessDebtManager();
+            double debtBefore = lender.getPrincipal(re.key());
+            em.setSectorCash(re.key(), em.getSectorCash(re.key()) + reGross);
+            double prepaid = em.prepayMortgagesFromCash(re.key(), reReleased);
+            re.homesSold(reCapacity, debtBefore, lender.getPrincipal(re.key()));
+            add(PROCEEDS_REAL_ESTATE, reGross); add(DEBT_PREPAID, prepaid); add(GAIN_REAL_ESTATE, reGain);
+        }
+        Posting posting = new Posting();
+        for (int li = 0; li < nl; li++) if (lotQ[li] > 0 && listings.get(li).cohort != null) sellLot(balance, listings.get(li), lotQ[li], lotGross[li], posting);
+        post(game, posting);
+        lastSettlements = posting.calls; lastCohortsSettled = posting.settled.size(); lastTitleMoves = titles.size(); lastPositions = groups.size();
+        lastClosed = 0;
+        for (int k = 0; k < n; k++) if (done[k] > 0) lastClosed++;
+        for (int s = 0; s < SELLERS.length; s++) { add("homes " + SELLERS[s], sellerHomes[s]); add("value " + SELLERS[s], sellerValue[s]); }
+        for (Map.Entry<Key, double[]> e : byClass.entrySet()) { ClassRow r = row(m.infos.get(e.getKey())); r.monthHomes += e.getValue()[0]; r.monthValue += e.getValue()[1]; }
+        for (int li = 0; li < nl; li++) if (lotQ[li] > 0) listings.get(li).left = Math.max(0, listings.get(li).left - lotQ[li]);
+        m.resync();
+        for (int recipe : shares) refreshShare(m, recipe);
+        return done;
+    }
+
+    /** Step f: Real Estate buys, cheapest first, the cohorts' lots priced under V_L, with the cash it can spare, and none of its own. */
+    void realEstateBuys(Game game, List<Listing> listings, Map<Key, Info> infos) { realEstateBuys(new MonthContext(game, infos), listings); }
+
+    void realEstateBuys(MonthContext m, List<Listing> listings) {
+        double spare = spareCash(m);
         List<Listing> sorted = new ArrayList<>();
         for (Listing l : listings) if (l.cohort != null && l.left > DUST) sorted.add(l);
         sorted.sort((a, b) -> Double.compare(a.price, b.price));
         for (Listing l : sorted) {
-            if (!(l.price < vL(game, infos.get(l.key)))) continue;
+            if (!(l.price < vL(m, m.infos.get(l.key)))) continue;
             double q = Math.min(l.left, spare / l.price);
             if (!(q > DUST)) continue;
-            Closed c = close(game, l, q, null, 0);
+            Closed c = close(m, l, q, null, 0);
             spare -= c.value();
+            if (c.homes() > 0) m.resync();                 // the titles moved: the next lot's V_L reads Real Estate's occupancy as it now is
         }
     }
 
     /** Step g: each class's trade (the price, count and value of the month's closings, or a stale month with its last price kept), then its quote leans toward demand, a lag at a time. */
-    void strikeTrades(Game game, Map<Key, Info> infos) {
-        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+    void strikeTrades(Game game, Map<Key, Info> infos) { strikeTrades(new MonthContext(game, infos)); }
+
+    void strikeTrades(MonthContext m) {
+        HousingInventory inv = m.game.getBuildingManager().getHousingInventory();
         for (ClassRow r : classes.values()) {
             if (r.monthHomes > 0) {
                 r.lastTrade = r.monthValue / r.monthHomes; r.tradeQuantity = r.monthHomes; r.tradeValue = r.monthValue; r.stale = 0;
             } else {
                 r.tradeQuantity = 0; r.tradeValue = 0; r.stale++;
             }
-            double offered = r.offered > 0 ? r.offered : SELL_PACE * inv.owned(r.key(), Owner.REAL_ESTATE);
+            Held h = m.held.get(r.key());
+            double offered = r.offered > 0 ? r.offered : SELL_PACE * (h != null ? h.owned(Owner.REAL_ESTATE) : inv.owned(r.key(), Owner.REAL_ESTATE));
             double top = Math.max(Math.max(r.wanted, offered), 1e-9);
             double x = Math.max(-1, Math.min(1, (r.wanted - offered) / top));
             r.quote += (r.quote * (1 + EPS * x) - r.quote) / QUOTE_LAG;

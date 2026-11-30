@@ -95,6 +95,8 @@ import java.util.Map;
  *  25. EQUIVALENCE AND SCALING: two identical cells buy what one of their sum does, in any order; a thousand times the households is a thousand
  *      times the purchases in the same rows.
  *   (later, slice 4c) the wired month, the live versus reload.
+ *  29. (slice 4d) THE MARKET'S COST: cohorts sell in LOTS (a class lists at most kinds x steps of the asking age), the month's closings are applied in aggregate
+ *      (counted: positions, title moves, one settlement a cohort) and agree to the cent with closing the asks one by one, refusals included.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -619,6 +621,7 @@ public class HomeMarketCheck {
         liveMonths();
         ownersAndTheClearing();
         saveAndLoadLive();
+        marketCost();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -2622,8 +2625,9 @@ public class HomeMarketCheck {
         var infos = hm.infos(g);
         List<HomeMarket.Listing> ls = hm.list(g, infos);
         HomeMarket.Listing lst = listingOf(ls, HomeMarket.Kind.ESTATE, key);
-        check("the estate lists everything it holds at the quote less a month's cut", lst != null
-                && Math.abs(lst.left - 7) < 1e-12 && Math.abs(lst.price - hm.quote(key) * Math.max(HomeMarket.COHORT_FLOOR, 1 - HomeMarket.COHORT_CUT)) < 1e-9 * price);
+        // restated in HO1's lots: a cohort's ask is struck at its age stepped (askAge), so the estate's first month (age 1) asks the quote whole, a month's cut only from the step on
+        check("the estate lists everything it holds at the quote less the cut of its age's step", lst != null
+                && Math.abs(lst.left - 7) < 1e-12 && Math.abs(lst.price - hm.quote(key) * Math.max(HomeMarket.COHORT_FLOOR, 1 - HomeMarket.COHORT_CUT * HomeMarket.askAge(e1.age))) < 1e-9 * price);
         if (lst == null) return;
         double q = .6 * lst.left, f = q / e1.homes, gross = lst.price * q, down = HomeLoan.DOWN_TIERS[0];
         double base = gross * (1 - down), premium = HomeLoan.premiumRate(down, AM) * base, loan = base + premium, tax = HomeLoan.CLOSING_TAX * gross;
@@ -4002,6 +4006,244 @@ public class HomeMarketCheck {
         ParkingCheck.play(back, 0);
         check("...and the month after that, the next owner bill included", sameBits(ha.homeBillsBilled(), hb.homeBillsBilled()) && identical(hm.snapshot(), bm.snapshot())
                 && identical(ha.homePositionsForSave(), hb.homePositionsForSave()));
+    }
+
+    /* ================ 29: the market's cost ================ */
+
+    /** The most cohort lots a class may list: every seller kind at every step of the asking age. */
+    static int lotBound() { return HomeMarket.Kind.values().length * (HomeMarket.COHORT_AGE_CAP / HomeMarket.COHORT_AGE_STEP + 1); }
+
+    /**
+     * The live village (buyers on) with a market's worth of cohorts the fixture CAUSES: in two classes, estates of three cells, defaults of three
+     * cells and two leavers' rows, aged 1, 2, 2 / 4, 5, 8 / 13, 40 so that cohorts of one kind share a lot (the first three; the 4 and the 5) and
+     * others do not; rich cells to buy them, and the bank with room.
+     */
+    static Game costCity(String label) {
+        Game g = ownerVillage(label);
+        HomeMarket hm = marketOf(g);
+        hm.setHouseholdBuying(true);
+        for (int m = 0; m < 4; m++) ParkingCheck.play(g, 0);
+        HouseholdBalance balance = g.getHouseholdBalance();
+        List<Household> sources = new ArrayList<>();
+        for (Household c : balance.cells()) if (c instanceof WorkingHousehold && c.households() > 0 && sources.size() < 3) sources.add(c);
+        HousingInventory.Stock sa = pickClass(g, false, 3, -1);
+        HousingInventory.Stock sb = sa == null ? null : pickClass(g, true, 3, sa.key().recipe());
+        if (sb == null && sa != null) sb = pickClass(g, false, 3, sa.key().recipe());
+        int before = hm.cohorts().size();
+        if (sa != null && sb != null) for (HousingInventory.Stock s : List.of(sa, sb)) {
+            Key key = s.key();
+            double price = classCapital(g, key), homes = .25, rate = hm.rate(g, true);
+            for (HomeMarket.Kind kind : HomeMarket.Kind.values()) {
+                for (int i = 0; i < (kind == HomeMarket.Kind.OUTBOUND ? 2 : sources.size()); i++) {
+                    boolean insured = kind == HomeMarket.Kind.ESTATE || (kind == HomeMarket.Kind.OUTBOUND && i == 0);
+                    giveTitles(g, key, homes);
+                    hm.takeIn(g, List.of(new HomeFlow(kind == HomeMarket.Kind.OUTBOUND ? null : sources.get(i).key(), new HomeKey(key.recipe(), key.dwelling(), insured),
+                            totalPosition(homes, price, .5 * price, rate, .05 * price, 0, .01 * price, .005 * price))), kind);
+                }
+            }
+        }
+        int[] ages = {1, 2, 2, 4, 5, 8, 13, 40};
+        HomeMarket.Snapshot sn = hm.snapshot();
+        for (int j = before; j < sn.cohorts.size(); j++) sn.cohorts.get(j).age = ages[(j - before) % ages.length];
+        hm.restore(sn);
+        int rich = 0;
+        for (Household c : balance.cells()) if ((c instanceof WorkingHousehold || c instanceof RetiredHousehold) && c.households() > 0 && rich++ < 4)
+            balance.receiveCash(c.key(), c.households() * 6 * cheapestQuote);
+        bankRoom(g, 1e3 * cheapestQuote);
+        return g;
+    }
+
+    /** Every figure the closings move, as one saved-form tree: the market, the positions, the titles, the cash and the debts. */
+    static com.google.gson.JsonElement ledger(Game g) {
+        Map<String, Object> m = new java.util.TreeMap<>();
+        var re = g.getSectors().realEstate();
+        BusinessDebtManager lender = g.getEconomyManager().getBusinessDebtManager();
+        Cash c = cashOf(g);
+        Bank bank = g.getBank();
+        m.put("market", marketOf(g).snapshot());
+        m.put("positions", g.getHouseholdBalance().homePositionsForSave());
+        m.put("titles", invOf(g).forSave());
+        m.put("cash", new double[] {c.savings(), c.realEstate(), c.bank(), c.pending(), c.treasury()});
+        m.put("bank", new double[] {bank.getHomeLent(), bank.getHomeRepaid(), bank.getHomeInterest(), bank.getHomeWrittenOff(), bank.getInsuranceClaims(), bank.getHomeMortgageBook()});
+        m.put("realEstate", new double[] {lender.getPrincipal(re.key()), lender.getMortgagePrincipal(re.key()), re.getOwnedHousingCapacity()});
+        return com.google.gson.JsonParser.parseString(GSON.toJson(m));
+    }
+
+    /** The first place two figure trees differ by more than a rounding (a billionth of the figure, a cent's worth at ten million), or null. */
+    static String differs(com.google.gson.JsonElement a, com.google.gson.JsonElement b, String path) {
+        if (a.isJsonObject() && b.isJsonObject()) {
+            if (!a.getAsJsonObject().keySet().equals(b.getAsJsonObject().keySet())) return path + " has other keys";
+            for (String k : a.getAsJsonObject().keySet()) {
+                String d = differs(a.getAsJsonObject().get(k), b.getAsJsonObject().get(k), path + "." + k);
+                if (d != null) return d;
+            }
+            return null;
+        }
+        if (a.isJsonArray() && b.isJsonArray()) {
+            if (a.getAsJsonArray().size() != b.getAsJsonArray().size()) return path + " has " + a.getAsJsonArray().size() + " rows against " + b.getAsJsonArray().size();
+            for (int i = 0; i < a.getAsJsonArray().size(); i++) {
+                String d = differs(a.getAsJsonArray().get(i), b.getAsJsonArray().get(i), path + "[" + i + "]");
+                if (d != null) return d;
+            }
+            return null;
+        }
+        if (a.isJsonPrimitive() && b.isJsonPrimitive() && a.getAsJsonPrimitive().isNumber() && b.getAsJsonPrimitive().isNumber()) {
+            double x = a.getAsDouble(), y = b.getAsDouble();
+            return Math.abs(x - y) <= 1e-9 * Math.max(Math.abs(x), Math.abs(y)) + 1e-12 ? null : path + " " + x + " against " + y;
+        }
+        return a.equals(b) ? null : path + " " + a + " against " + b;
+    }
+
+    /** What a month's asks do to the twin that closes them: made to both twins after the asks are struck and before anything closes. */
+    interface Tweak { void apply(Game g, List<HomeMarket.Listing> listings, List<HomeMarket.Purchase> asks); }
+
+    static boolean sameAsks(List<HomeMarket.Purchase> a, List<HomeMarket.Purchase> b) {
+        if (a.size() != b.size()) return false;
+        for (int i = 0; i < a.size(); i++) {
+            HomeMarket.Purchase x = a.get(i), y = b.get(i);
+            if (x.listing() != y.listing() || !x.cell().equals(y.cell()) || x.tier() != y.tier() || !sameBits(x.quantity(), y.quantity())) return false;
+        }
+        return true;
+    }
+
+    /**
+     * One month's closings both ways on twins of the same saved city: the asks (the same on both) closed in AGGREGATE by closeMonth on one twin
+     * and one by one through close() on the other, after `tweak` has been made to both; then every figure compared. Returns the asks closed
+     * in aggregate.
+     */
+    static int agree(String what, Game g0, Tweak tweak) {
+        Game a = reloaded(g0, what + ", aggregate"), b = reloaded(g0, what + ", one by one");
+        HomeMarket ha = marketOf(a), hb = marketOf(b);
+        HomeMarket.MonthContext ma = new HomeMarket.MonthContext(a, ha.infos(a)), mb = new HomeMarket.MonthContext(b, hb.infos(b));
+        List<HomeMarket.Listing> la = ha.list(ma), lb = hb.list(mb);
+        List<HomeMarket.Purchase> pa = ha.householdBuyers(ma, la), pb = hb.householdBuyers(mb, lb);
+        check(what + ": the twins list the same lots (" + la.size() + ") and ask the same (" + pa.size() + " asks)", la.size() == lb.size() && sameAsks(pa, pb) && !pa.isEmpty());
+        tweak.apply(a, la, pa);
+        tweak.apply(b, lb, pb);
+        ha.closeMonth(new HomeMarket.MonthContext(a, ha.infos(a)), la, pa);
+        hb.closePurchases(b, lb, hb.infos(b), pb);
+        String d = differs(ledger(a), ledger(b), "ledger");
+        check(what + ": every figure of the two ways agrees to the cent (the market, the positions, the titles, the cash, the bank, Real Estate's debt)" + (d == null ? "" : ": " + d), d == null);
+        check(what + ": the aggregate closed " + ha.lastClosed + " of the asks, with " + ha.lastTitleMoves + " title moves, " + ha.lastPositions + " positions and " + ha.lastSettlements + " cohort settlements",
+                ha.lastClosed > 0);
+        return ha.lastClosed;
+    }
+
+    static void marketCost() {
+        section("29. the market's cost: cohorts sell in lots, a month's closings are applied in aggregate and agree with closing them one by one");
+        // ---- the asking age is stepped
+        java.util.TreeSet<Integer> steps = new java.util.TreeSet<>();
+        for (int age = 0; age < 200; age++) steps.add(HomeMarket.askAge(age));
+        int step = HomeMarket.COHORT_AGE_STEP, cap = HomeMarket.COHORT_AGE_CAP;
+        check("the asking age steps by COHORT_AGE_STEP months and stops at COHORT_AGE_CAP: " + steps.size() + " asks in all, 0 to " + cap,
+                steps.size() == cap / step + 1 && steps.first() == 0 && steps.last() == cap
+                && HomeMarket.askAge(step - 1) == 0 && HomeMarket.askAge(step) == step && HomeMarket.askAge(2 * step + 1) == 2 * step
+                && HomeMarket.askAge(cap + 1) == cap && HomeMarket.askAge(1000) == cap);
+        boolean shares = true;
+        for (int age = 0; age < 60; age++) shares &= HomeMarket.askShare(age) == Math.max(HomeMarket.COHORT_FLOOR, 1 - HomeMarket.COHORT_CUT * HomeMarket.askAge(age));
+        check("a cohort asks the quote less COHORT_CUT of its stepped age, never under COHORT_FLOOR", shares);
+
+        // ---- lots: a class lists at most the bound, however many cohorts it has
+        Game g0 = costCity("ho1-cost");
+        HomeMarket hm0 = marketOf(g0);
+        List<HomeMarket.Cohort> cohortRows = hm0.cohorts();
+        List<HomeMarket.Listing> ls = hm0.list(g0, hm0.infos(g0));
+        Map<Key, Integer> lotsOf = new java.util.LinkedHashMap<>(), reOf = new java.util.LinkedHashMap<>(), cohortsOfClass = new java.util.LinkedHashMap<>();
+        for (HomeMarket.Cohort c : cohortRows) cohortsOfClass.merge(c.key(), 1, Integer::sum);
+        java.util.Set<HomeMarket.Cohort> seen = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        boolean once = true, kinds = true, priced = true, homesAdd = true, multi = false;
+        double lotHomes = 0, cohortHomes = 0;
+        for (HomeMarket.Listing l : ls) {
+            if (l.cohort == null) { reOf.merge(l.key, 1, Integer::sum); continue; }
+            lotsOf.merge(l.key, 1, Integer::sum);
+            multi |= l.cohorts.size() > 1;
+            double inLot = 0;
+            for (HomeMarket.Cohort c : l.cohorts) {
+                once &= seen.add(c);
+                kinds &= c.kind == l.kind && c.key().equals(l.key) && l.cohort != null;
+                priced &= Math.abs(l.price - hm0.quote(l.key) * HomeMarket.askShare(c.age)) <= 1e-9 * l.price;
+                inLot += c.homes;
+            }
+            homesAdd &= Math.abs(l.left - inLot) <= 1e-12 * Math.max(1, inLot);
+            lotHomes += l.left;
+        }
+        for (HomeMarket.Cohort c : cohortRows) cohortHomes += c.homes;
+        int mostLots = 0;
+        for (int n : lotsOf.values()) mostLots = Math.max(mostLots, n);
+        int mostRe = 0;
+        for (int n : reOf.values()) mostRe = Math.max(mostRe, n);
+        boolean fewer = true;
+        int crowded = 0;
+        for (Map.Entry<Key, Integer> e : cohortsOfClass.entrySet()) if (e.getValue() >= 6) { crowded++; fewer &= lotsOf.getOrDefault(e.getKey(), 0) < e.getValue(); }
+        check("fixture: the city holds " + cohortRows.size() + " cohorts in " + cohortsOfClass.size() + " classes, and some lot is made of several", cohortRows.size() >= 8 && multi);
+        check("a class lists at most " + lotBound() + " cohort lots (kinds x steps of the asking age): the most is " + mostLots + ", and Real Estate's own two at most (" + mostRe + ")",
+                !lotsOf.isEmpty() && mostLots <= lotBound() && mostRe <= 2);
+        check("...fewer lots than cohorts in every class that has six or more (" + crowded + " classes)", crowded >= 1 && fewer);
+        check("every cohort is in exactly one lot, of its own kind and class", once && kinds && seen.size() == cohortRows.size());
+        check("...a lot asks the quote at its cohorts' stepped age, and holds the sum of their homes", priced && homesAdd);
+        close("...and the lots sell what the cohorts hold: every home, once", lotHomes, cohortHomes, 1e-9);
+
+        // ---- the search is the same over the lots and over the cohorts they are made of
+        List<HomeMarket.Search> searches = hm0.searches(g0);
+        List<HomeMarket.Listing> single = new ArrayList<>();
+        for (HomeMarket.Listing l : ls) {
+            if (l.cohort == null) single.add(l);
+            else for (HomeMarket.Cohort c : l.cohorts) single.add(new HomeMarket.Listing(c, l.key, false, c.homes, l.price));
+        }
+        hm0.mostRequests = 0; hm0.mostRegions = 0;
+        List<HomeMarket.Purchase> overLots = hm0.search(g0, ls, searches);
+        int requestsLots = hm0.mostRequests, regionsLots = hm0.mostRegions;
+        hm0.mostRequests = 0; hm0.mostRegions = 0;
+        List<HomeMarket.Purchase> overCohorts = hm0.search(g0, single, searches);
+        check("fixture: cells search (" + searches.size() + ") and ask for homes (" + overLots.size() + " rows over the lots, " + overCohorts.size() + " over the cohorts)",
+                !searches.isEmpty() && !overLots.isEmpty() && overLots.size() <= overCohorts.size());
+        check("the requests and the regions are the same over the lots and over the cohorts (" + requestsLots + " requests, " + regionsLots + " regions)",
+                requestsLots > 0 && requestsLots == hm0.mostRequests && regionsLots == hm0.mostRegions);
+        Map<String, Double> byLots = new java.util.TreeMap<>(), byCohorts = new java.util.TreeMap<>();
+        for (HomeMarket.Purchase p : overLots) { HomeMarket.Listing l = ls.get(p.listing()); byLots.merge(p.cell() + "|" + p.tier() + "|" + l.key + "|" + l.kind + "|" + l.occupied, p.quantity(), Double::sum); }
+        for (HomeMarket.Purchase p : overCohorts) { HomeMarket.Listing l = single.get(p.listing()); byCohorts.merge(p.cell() + "|" + p.tier() + "|" + l.key + "|" + l.kind + "|" + l.occupied, p.quantity(), Double::sum); }
+        boolean sameBuys = byLots.keySet().equals(byCohorts.keySet());
+        for (Map.Entry<String, Double> e : byLots.entrySet()) sameBuys &= byCohorts.containsKey(e.getKey()) && Math.abs(e.getValue() - byCohorts.get(e.getKey())) <= 1e-9 * Math.max(1e-9, e.getValue());
+        check("...and each cell buys the same of each class, tier and seller kind (" + byLots.size() + " rows)", sameBuys && !byLots.isEmpty());
+
+        // ---- the aggregate closing agrees with the closings one by one
+        int plain = agree("the asks as they stand", g0, (g, listings, asks) -> { });
+        int starved = agree("a cell short of savings, so later asks are refused", g0, (g, listings, asks) -> {
+            Map<String, Double> need = new java.util.LinkedHashMap<>();
+            for (HomeMarket.Purchase p : asks) {
+                double gross = listings.get(p.listing()).price * p.quantity();
+                need.merge(p.cell(), HomeLoan.DOWN_TIERS[p.tier()] * gross + HomeLoan.CLOSING_TAX * gross, Double::sum);
+            }
+            String worst = null;
+            for (Map.Entry<String, Double> e : need.entrySet()) if (worst == null || e.getValue() > need.get(worst)) worst = e.getKey();
+            Household c = g.getHouseholdBalance().cellByKey(worst);
+            c.savings = .4 * need.get(worst) / c.households();
+        });
+        int shortOfTitles = agree("Real Estate's vacant homes of a class let after the asks: its listings stand on nothing", g0, (g, listings, asks) -> {
+            HousingInventory inv = invOf(g);
+            HousingInventory.Key key = null;
+            for (HomeMarket.Purchase p : asks) { HomeMarket.Listing l = listings.get(p.listing()); if (l.cohort == null && !l.occupied) { key = l.key; break; } }
+            check("fixture: some ask is for a vacant home of Real Estate's", key != null);
+            if (key != null) fullOccupancy(inv, key);
+        });
+        check("fixture: the starved cell's refusals closed fewer asks (" + starved + ") than the plain month (" + plain + ")", starved < plain);
+        check("...and so did the vacancy that was gone (" + shortOfTitles + ")", shortOfTitles < plain);
+
+        // ---- a live month with buyers on: count and structure, not time
+        ParkingCheck.play(g0, 0);
+        audited(g0, "the live month with the buyers on");
+        int lots = 0;
+        Map<Key, Integer> lotsAfter = new java.util.LinkedHashMap<>();
+        for (HomeMarket.Listing l : hm0.list(g0, hm0.infos(g0))) if (l.cohort != null) lotsAfter.merge(l.key, 1, Integer::sum);
+        for (int n : lotsAfter.values()) lots = Math.max(lots, n);
+        check("the month's closings are counted: " + hm0.lastClosed + " asks closed in " + hm0.lastPositions + " positions and " + hm0.lastTitleMoves + " title moves", hm0.lastClosed > 0
+                && hm0.lastPositions <= hm0.lastClosed && hm0.lastTitleMoves <= hm0.lastClosed);
+        check("each cohort that sold was settled once in the month (" + hm0.lastSettlements + " settlements of " + hm0.lastCohortsSettled + " cohorts)", hm0.lastCohortsSettled > 0 && hm0.lastSettlements == hm0.lastCohortsSettled);
+        check("the title moves are at most one per class, seller kind and occupancy, and the positions at most one per cell, class and insurance",
+                hm0.lastTitleMoves <= hm0.infos(g0).size() * (HomeMarket.Kind.values().length + 1) * 2
+                && hm0.lastPositions <= g0.getHouseholdBalance().cells().size() * hm0.infos(g0).size() * 2);
+        check("the search met " + hm0.mostRequests + " requests in at most " + hm0.mostRegions + " regions a group: the cells' own, whatever the lots", hm0.mostRequests > 0 && hm0.mostRegions > 0);
+        check("a class still lists at most " + lotBound() + " cohort lots after the month (the most is " + lots + ")", lots <= lotBound());
     }
 
     /** Two saved forms the same to the bit; where they differ, the first place is printed (what a load did not carry). */
