@@ -1451,14 +1451,16 @@ public class BuildCardCheck {
                     continue;
                 }
                 double[] sd = BuildAdvice.supplyDemand(g, m, Map.of());
-                measures &= Double.doubleToLongBits(served) == Double.doubleToLongBits(CityNeeds.servedShare(sd[0], sd[1]))
-                        && (!(sd[1] > 0) || BuildAdvice.cover(g, m, Map.of()) == Math.max(0, Math.min(1, served)));
+                // A care's places serve the people who can pay (UX4, CityNeeds.treats()); cover(), the advice's share, is of the places.
+                double serves = m.kind() == BuildAdvice.Kind.CARE ? CityNeeds.treats(sd[0], sd[1], g.getHealthcare().getPricedOut(m.care())) : sd[0];
+                measures &= Double.doubleToLongBits(served) == Double.doubleToLongBits(CityNeeds.servedShare(serves, sd[1]))
+                        && (!(sd[1] > 0) || BuildAdvice.cover(g, m, Map.of()) == Math.max(0, Math.min(1, sd[0] / sd[1])));
                 counted++;
             }
         }
         measures &= notServed.equals(Set.of(BuildAdvice.Kind.DEATH, BuildAdvice.Kind.POLICE, BuildAdvice.Kind.CELLS));
         assertTrue("every Build ring of power, water, the road, transit, care and the schools (" + counted + ") reads its "
-                + "supply over its demand, the arc that held to 0-1; the police, the cells and the dead are not served", measures);
+                + "supply over its demand (a care's, of those who can pay: UX4), the arc that held to 0-1; the police, the cells and the dead are not served", measures);
         BuildAdvice.Measure power = BuildAdvice.Measure.of(BuildAdvice.Kind.POWER);
         BuildAdvice.Measure roadM = BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS);
         // ...the ring as the row (above): the grid's own figure at the peak hour's draw with no wind or sun, at most it with either (PW1-R).

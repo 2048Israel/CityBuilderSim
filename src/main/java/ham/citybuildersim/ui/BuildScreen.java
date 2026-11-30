@@ -4530,9 +4530,10 @@ public final class BuildScreen {
         orderBar.getChildren().add(Kept.scope("ring bar", () -> {
             java.util.Map<BuildingsTemplate, Long> site = BuildAdvice.onSite(game, ring);
             java.util.Map<BuildingsTemplate, Long> withOrder = BuildAdvice.plus(site, order);
-            double now = BuildAdvice.cover(game, ring, java.util.Map.of());
-            double whenOpen = BuildAdvice.cover(game, ring, site);
-            double with = BuildAdvice.cover(game, ring, withOrder);
+            // The bar is the words' own share (UX4): a care's places serve the people who can pay.
+            double now = served01(ring, java.util.Map.of());
+            double whenOpen = served01(ring, site);
+            double with = served01(ring, withOrder);
             Label measure = Kept.label(ring.label().toLowerCase());
             measure.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
             long onSiteUnits = BuildAdvice.units(site);
@@ -4570,6 +4571,12 @@ public final class BuildScreen {
             VBox.setMargin(bar, new javafx.geometry.Insets(4, 0, 0, 0));
             return bar;
         }));
+    }
+
+    /** The order bar's share of a measure, 0 to 1: what it serves, or its cover where it is not served. */
+    private double served01(BuildAdvice.Measure m, java.util.Map<BuildingsTemplate, Long> added) {
+        double share = BuildAdvice.served(ui.game, m, added);
+        return Double.isNaN(share) ? BuildAdvice.cover(ui.game, m, added) : Math.max(0, Math.min(1, share));
     }
 
     /** The order bar's Build (0.7.34): "Build 5 · $X" with the order's total, or "Build 5 on credit · $X" past the cash. */

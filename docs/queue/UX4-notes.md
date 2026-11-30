@@ -1,6 +1,6 @@
 # UX4 - the needs sidebar: the notes
 
-Brief: `docs/queue/UX4.md` (UX1's P2, mockup 1). Built on 0.9.230, merged up to 0.9.235 (KT2, HBS1, UX3; KTO1, CRL1, SW1; WM1).
+Brief: `docs/queue/UX4.md` (UX1's P2, mockup 1). Built on 0.9.230, merged up to 0.9.235 (KT2, HBS1, UX3; KTO1, CRL1, SW1; WM1; GB7) and `batch/KT3`.
 
 ## 1. What was built
 
@@ -21,7 +21,7 @@ Brief: `docs/queue/UX4.md` (UX1's P2, mockup 1). Built on 0.9.230, merged up to 
 - **`MapView`**: `headRoom()`/`sideRoom()` (UX3's, shared now) and `besideRight` with `cardsWidth()`: the hover's, the
   buying and a nation's card stand clear of the bar. `Frame` builds the bar and places it, one line each;
   `UserInterface` adds one child to the stage.
-- **`NeedsBarCheck`** (new, on `NeedsBench` over `FrameBench`): eight sections, in `AllChecks`.
+- **`NeedsBarCheck`** (new, on `NeedsBench` over `FrameBench`): nine sections, in `AllChecks`.
 
 The model is the model's still: nothing that moves the city reads any of it. `CityNeeds`, `BuildAdvice` and one
 constant of `Alerts` are model classes (screen advice), `UserInterface` is UI-wide: the review is asked for.
@@ -39,8 +39,8 @@ Each ★ is a design choice of mine, the brief silent on it.
   the line says nothing.
 - ★ **A ring is full exactly when the need is met**; a short one draws its share, at most 95%, so 99.8% shows a gap.
 - ★ **`met()` for every kind**: the share is on the row's own line, so a ring is full while the row is off NEEDS YOU's
-  list. Homes: the households with the home they want, of all. Cells: the caught who were held, of the caught. Dead: a
-  month's deaths, of them and the waiting. Food: the fed over the share fed at the line. Jobs: the employed over the
+  list. Homes: the households with the home they want, of all. Cells: the caught who were held, of the caught. Dead: those
+  a month dealt with, of them and the waiting. Food: the fed over the share fed at the line. Jobs: the employed over the
   share in work at the line. Crime: the line over the rate. Plots and land: what is left over the line.
 - ★ **Jobs and Freight are not rows of NEEDS YOU**, so nothing is added to its list, to the alerts or to the advice.
   Jobs' lines are the People page's (3% and 7%, red at the share where nobody moves here for work), now `CityNeeds`'
@@ -84,7 +84,8 @@ that `cardsWidth()`.
 | the same at 95–99.9% | an arc that looks whole | at most 95% of it drawn |
 | Build › Infrastructure, highways | its share held to 100%, "served" | "—" while none is wanted, else its share |
 | Build › Education, a school off the list | "0%", "served · 47 would come" | "—", "not needed yet · 47 would come and be hired" |
-| Services › Health, death care | the ring of the dead in the plots' colour | the ring and the colour of one need, the dead's or the plots' |
+| Services › Health and Build › Healthcare, death care | the ring of the dead in the plots' colour; Build's, deaths over them and the waiting (50% where nobody was dealt with) | the ring and the colour of one need, the dead's (the card's own "0% dealt with") or the plots' |
+| Build › Healthcare, a care its fee turns people away from | the places over the people (150%, "everyone has a place") | who is treated (50%), "short by 50 people, 50 priced out"; the order bar the same |
 | Build › Safety, police | full green ring, "71 officers short of full cover" | full green ring, "in hand · 71 more officers for full cover" |
 | Build › Safety, cells | the cells over the caught at full sentences | the caught who were held, of the caught |
 | Build's overview, a tile | the first row on NEEDS YOU | the least met of the worst verdict (its page opens there) |
@@ -153,7 +154,44 @@ LongPlaytest, 2,405 months, `-Dplaytest.trace`, this branch's classes: all passe
   amber; Power "5% · short" beside Services › Utilities' 5%. That page's POWER card takes two lines for its words there,
   and the page sits 13 px lower.
 
-## 7. For the manual
+## 7. The review (REV-UX4, Codex, at a681b8de5) and its mends
+
+1. **P1, the dead.** The DEAD row's pair was a month's deaths over them and the waiting (main's ring did the same:
+   1 − waiting/(died + waiting)), so ten dead with nowhere to go read 50% beside the card's "0% dealt with". It is
+   `Healthcare.getDeathCareRatio()`'s own two now: buried and cremated, of them and the waiting. NeedsBarCheck's
+   fixture is nothing dealt with at nothing met, and section 9 causes it: ten die, no plot, no oven: 0% everywhere.
+2. **P1, the priced out.** The care row's share let spare beds stand in for the people the fee turned away: 200 places,
+   100 people, 50 priced out read 150%, green, and the month applies 50%. `CityNeeds.treats()`: while the fee turns away
+   a person or more, places serve no more than the people who can pay; with nobody turned away they read as they were,
+   past 100% too. Build's rings, tiles, "now" and "after" (`BuildAdvice.served()`), Services' rings and LEAST SERVED and
+   the sidebar read it, and the row and the ring say how many are priced out. ★ The list is as Jerus's A20 has it
+   (`careCover()`: a city with room and a dear fee is not told to build), so such a ring is red off NEEDS YOU's list.
+   Services' pages read the month's coverage until UX4, which was right there; Build's read 150% on main.
+3. **P1, death care's row.** `BuildAdvice.rowOf()` is what a measure's ring shows, by `least()` as the sidebar and the
+   tile; `needFor()`, the advice's and the auto-builder's, is untouched. A full cemetery with the dead waiting is "0 mo"
+   on the sidebar, the tile, the page a click opens and Services' card.
+4. **P2, the hover's card** is clamped left of the bar from the strip at its right too; the check points there.
+5. **P2, the keyboard: left.** The strip's figures and the alert row's marks are reached by Tab no more than these
+   (`AlertRow` and `Frame` have mouse handlers alone, and nothing in `ui/` gives a mark the focus), so a focus ring on
+   one of the frame's bars alone would be a fourth habit; a batch that gives the frame the keyboard should give it all.
+
+Main (2006d58fe, GB7) and `batch/KT3` (72c251ea3) merged: the two conflict in the generated docs alone.
+
+**Checks on the mends**, each alone on this PC (the box was the ensemble's): NeedsBarCheck (nine sections), BuildCardCheck,
+BuildAdviceCheck, AlertsCheck, ChildcareCheck, ReadPathCheck, HealthCheck, AutoBuildCheck, FrameCheck: green.
+BuildCardCheck was red once: its ring line asked that a care's ring be its places over its people and the same as
+`BuildAdvice.cover()`, in a town with people priced out beside spare places, which is finding 2's fault itself. It asks
+`treats()`'s share of a care now and `cover()` of the places, as it was: `cover()` is what EssentialWorksCheck holds a
+building's good by, and it is untouched. The order bar under Build's rings drew `cover()`; it draws the share its words say.
+**Mutations**, five, all red in NeedsBarCheck: the dead's pair as it was (1 assertion), `treats()` the places (9: each care's
+row, its rings and the sidebar's), `shown()` by `needFor()` (1), the ring's words by `needFor()` (1), the hover's card left
+in the strip (1 at each window).
+**The trace** again on the mended model classes, 2,405 months: all passed, the eight md5s are section 5's.
+**The pictures** again: the old city's healthcare page and Services › Health's six have nobody priced out, and move in no
+pixel left of the gutter (there the map's own pan); the city's one difference is the real pointer's hover card.
+@@PLAYPICS@@
+
+## 8. For the manual
 
 - A sidebar at the right of the map holds the city's eleven needs; a circle's ring is how far the need is met, a full
   ring is met. Point for the figure, click for the page. On a wide page only the circles stay.
