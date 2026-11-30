@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-MKR1-l3RH1TSs -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — MKR1, Markets' clearing takes the whole bid when covered — 2026-11-29, ready, see docs/queue/MKR1-notes.md

@@ -159,9 +159,22 @@ run the month, so it was not met.
   hard 10/10, criteria 23/26, M1 0; F1 ZERO_HOT 1 (seed 15, m82; baseline 1), the
   rest 0. Info: SHOCK T2 and HIGH T2 FAIL to PASS. SHOCK K2 passes there (2.52%).
 
-## 7. Still to come
+## 7. The dry run
 
-The dry run (the pick is ALL) on the orchestrator's go.
+On the orchestrator's go (2026-11-29; cbs-gate-MKR1-l3RH1TSs on the gate box, head
+1ac609782 on main 4bda8ecc3): **gate exit 0**. The pick is ALL, 273 harnesses, 260
+run in 1725 s; `unnamed.txt` is empty and every red is main's known one: CarCheck,
+CopperRefiningCheck, DeathRecordCheck, DenominationCheck, FundCheck,
+GroundSkipCheck, HoldersCheck, HousingDoorCheck, InvestCheck, LongPlaytest,
+OrderDoorCheck, PlanCheck, PriceLevelCheck, RailDrawCheck, RoadCheck,
+SectorFlowCheck, UiSteadyCheck. Two of them were not red in BPM1's: LongPlaytest (the
+industry farther out than the homes, m2400, CL7) and CopperRefiningCheck (FS8's: no
+rod order cut, and seed 1's 46 Rod Mills for at most 1; CL7's: its child playtest).
+Green here: MarketClearCheck 73, RefineryCheck, CopperBufferCheck 22,
+UndemandedFeedCheck 44, GdpCheck 203, SaveFileCheck, BankCheck 637, CentralBankCheck
+482. Three timing assertions were soft and eight path ones observed, as the gate
+counts them. The ship file's known-reds row of MKR1's is the one the merge drops.
+After it only this file and the ship file change.
 
 ## For the manual
 
