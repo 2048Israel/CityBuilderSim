@@ -30,6 +30,8 @@
 > harness map). Everything is line-numbered so the reader can go straight
 > to the source.
 
+**Uses:** [Frame](Frame.md) (7)
+
 **Used by (8):** [CodeMap](CodeMap.md), [Dials](Dials.md), [HarnessMap](HarnessMap.md), [MonthOrder](MonthOrder.md), [Names](Names.md), [SourceTree](SourceTree.md), [Stale](Stale.md), [Where](Where.md)
 
 ## Sections

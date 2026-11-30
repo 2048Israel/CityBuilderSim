@@ -10076,7 +10076,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
     /** Return this diagnostic frame before the final GC, so its roots cannot inflate the heap reading. */
     private static void rendererCacheControls(KeptBench bench) throws Exception {
         var retiredFixture = fx(KeptBench::retiredRendererFixture);
-        check("fixture: attaching the actual rail starts its minimap pump, and no-window layout stops it",
+        check("fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)",
                 retiredFixture.started() && retiredFixture.stopped());
         fx(() -> null);
         System.gc();
@@ -10086,7 +10086,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         fx(() -> null);
         System.gc();
         System.gc();
-        check("the no-window minimap pump does not retain a dropped fixture UI", retiredFixture.ui().get() == null);
+        check("nothing in the rail retains a dropped fixture UI", retiredFixture.ui().get() == null);
         boolean refusedFx = fx(() -> {
             try { KeptBench.releaseIdleEffectImages(); return false; }
             catch (IllegalStateException expected) { return true; }
@@ -10159,8 +10159,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         check("...two kept redraws preserve all four handlers and the same row picture's hand", interactions[1]);
         check("History starts with its action button's hand cursor", interactions[2]);
         check("...two kept redraws preserve that same action button's hand", interactions[3]);
-        check("the header starts with mouse-transparent sparklines", interactions[4]);
-        check("...two kept redraws preserve those same sparklines' transparency", interactions[5]);
+        // UX2: the strip's figures are a label, a figure and a short line - their sparklines (0.7.23 to UX2) went with the 84 px header.
+        check("the strip starts with no sparkline in its figures (UX2)", interactions[4]);
+        check("...and two kept redraws make none", interactions[5]);
         check("Pieces.sparkline starts mouse-transparent when pooled directly", interactions[6]);
         check("...two kept redraws preserve that same directly pooled sparkline's transparency", interactions[7]);
         int[] layouts = fx(bench::sizeAndMarginSets);
