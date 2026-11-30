@@ -1,6 +1,7 @@
 #!/bin/sh
 # Compile, selected suite, maps and Stale. --fast skips the suite; --pick selects it.
 # --timing is the hard nightly; --judge LOG uses the common judge without building.
+# The suite runs on the gate box while it is free (GB7, tools/check-box.sh), the compile, maps and Stale here; --here keeps it all here.
 # Exit 0 green, 3 known reds, 4 NEW reds, 1 incomplete/build failure, 2 usage.
 # CBS_KNOWN_REDS overrides the combined record for --judge; CBS_REJUDGE ignores old tags.
 # WHY (GR2): builders and gates need one verdict and the same repository approvals.
@@ -9,8 +10,8 @@ ASKED_FROM=$(pwd)   # where the caller stood: a relative LOG of --judge is their
 cd "$(dirname "$0")" || exit 1
 
 # --- the options: read and checked first, before the lock and the compile (BP1) ---
-FAST=0; TIMING=0; PICK=0; JUDGE=0; WANTLOG=0; LOGARG=""; NAMES=""
-bad() { echo "batch-check: $1" >&2; echo "usage: ./batch-check.sh [--fast | --timing | --pick] [harness names]   (no names with --fast)" >&2; echo "       ./batch-check.sh --judge LOG   (a saved AllChecks -f log, nothing else)" >&2; exit 2; }
+FAST=0; TIMING=0; PICK=0; JUDGE=0; BOX=1; WANTLOG=0; LOGARG=""; NAMES=""
+bad() { echo "batch-check: $1" >&2; echo "usage: ./batch-check.sh [--fast | --timing | --pick] [--here] [harness names]   (no names with --fast)" >&2; echo "       ./batch-check.sh --judge LOG   (a saved AllChecks -f log, nothing else)" >&2; exit 2; }
 HARNESS_FILES=$(ls src/main/java/ham/citybuildersim 2>/dev/null | sed -n 's/\.java$//; /Check$/p; /^LongPlaytest$/p')
 for a in "$@"; do
     if [ "$WANTLOG" = 1 ]; then LOGARG="$a"; WANTLOG=0; continue; fi   # the argument after --judge is its log, whatever it looks like
@@ -18,6 +19,7 @@ for a in "$@"; do
         --fast)   FAST=1 ;;
         --timing) TIMING=1 ;;
         --pick)   PICK=1 ;;
+        --here)   BOX=0 ;;
         --judge)  JUDGE=1; WANTLOG=1 ;;
         -*)       bad "unknown option $a" ;;
         '')       bad "an empty harness name" ;;
@@ -28,6 +30,9 @@ for a in "$@"; do
     esac
 done
 [ $((FAST + TIMING + PICK)) -le 1 ] || bad "--fast, --timing and --pick exclude each other"
+# GB7: a builder's suite goes to the gate box; a gate's, a night's and the box's own run where they are.
+BUILDER=1; [ "$TIMING" = 0 ] && [ -z "${CBS_SHIP_COPY:-}${CBS_GATE_RUN:-}" ] || BUILDER=0
+[ "$BUILDER" = 1 ] && [ -z "${CBS_GATE_ON_BOX:-}" ] && [ -n "${CBS_GATE_HOST-$(cat "$HOME/.cbs-gate-box" 2>/dev/null)}" ] || BOX=0
 [ "$FAST" = 0 ] || [ -z "$NAMES" ] || bad "--fast runs no suite, so the names$NAMES select nothing"
 if [ "$JUDGE" = 1 ]; then   # FW7: judge a saved log; exactly one log, no other option or name
     [ "$WANTLOG" = 0 ] && [ -n "$LOGARG" ] || bad "--judge needs the log to judge after it"
@@ -129,8 +134,8 @@ if [ "$PICK" = 1 ]; then
         echo "pick      FAILED (exit $PRC) - no suite: $OUT/pick.txt"
     else
         case "$PICKED" in
-            ALL)  NIGHTLY_PICKED=$(sh tools/pick.sh --nightly) || { FAILED=1; RUNSUITE=0; }
-                  set -- --gate $NIGHTLY_PICKED ;;   # nightly tier only by its direct rules (HA1)
+            ALL)  CBS_GATE_NIGHTLY=$(sh tools/pick.sh --nightly) || { FAILED=1; RUNSUITE=0; }
+                  set -- ;;   # nightly tier only by its direct rules (HA1)
             NONE) if [ "$#" = 0 ]; then
                       RUNSUITE=0
                       echo "suite     none picked - no harness reads what changed; the gate runs the suite"
@@ -151,17 +156,27 @@ elif [ "$FAST" = 0 ]; then
 fi
 
 # --- the suite -------------------------------------------------------------
+WHOLE=""
 if [ "$FAST" = 0 ] && [ "$RUNSUITE" = 1 ] && [ "$#" = 0 ]; then
     # HA1's own gate may still be launched by the preceding publisher.
     if [ "${CBS_GATE_NIGHTLY+x}" != x ]; then
         CBS_GATE_NIGHTLY=$(sh tools/pick.sh --nightly) || { FAILED=1; RUNSUITE=0; }
     fi
-    set -- --gate $CBS_GATE_NIGHTLY
+    WHOLE=--gate
 fi
 if [ "$FAST" = 0 ] && [ "$RUNSUITE" = 1 ]; then
     touch "$OUT/.started"   # the logs this run writes are newer; an earlier run's are not read
     record_reds > "$OUT/known-reds.txt" || exit 1   # Same retirements and transfers as the gate (GG1).
     rm -f "$OUT/timing.tsv"   # the figures of this run alone (TM3)
+    if [ "$BOX" = 1 ]; then   # GB7: there this same script runs the suite and judges it by this record; 9 is "here"
+        export CBS_GATE_NIGHTLY; bash tools/check-box.sh "$@"; SUITE_EXIT=$?
+        case "$SUITE_EXIT" in 0|3|4) RUNSUITE=0 ;; 9) SUITE_EXIT=0 ;; *) FAILED=1; RUNSUITE=0 ;; esac
+    fi
+fi
+if [ "$FAST" = 0 ] && [ "$RUNSUITE" = 1 ]; then
+    [ -z "$WHOLE" ] || set -- --gate $CBS_GATE_NIGHTLY
+    # A builder's harness gets an hour on the box, two on the laptop (CentralBankCheck takes 70 minutes there); a gate's keeps GF1's limit.
+    [ "$BUILDER" = 0 ] || TIMED="$TIMED -Dcbs.harness.seconds=$([ -n "${CBS_GATE_ON_BOX:-}" ] && echo 3600 || echo 7200)"
     # -Xms64m: the runner holds little; its default initial heap was 616 MB of commit (SP1)
     java -Xms64m $TIMED -Dcbs.timing.tsv="$OUT/timing.tsv" -Dcbs.knownReds="$OUT/known-reds.txt" -Dstdout.encoding=UTF-8 -cp "$CP" ham.citybuildersim.AllChecks -f "$@" 2>&1 | quiet | tr -d '\r' > "$SUITE"
     suite_verdict
@@ -174,7 +189,7 @@ if [ "$FAST" = 0 ] && [ "$RUNSUITE" = 1 ]; then
         && echo "    note: no earth-2.bin here, so the Earth harnesses' full-file sections did not run"
     grep 'skipped (needs JavaFX' "$SUITE" | sed 's/^/    note: /'
 fi
-[ "$TIMING" = 0 ] || finish   # --timing: the timing harnesses and nothing more
+[ "$TIMING" = 0 ] && [ -z "${CBS_CHECK_PART:-}" ] || finish   # --timing: the timing harnesses and nothing more; the box's part of a check (GB7): the suite
 
 # --- the maps ----------------------------------------------------------------
 if java -cp target/classes ham.citybuildersim.tools.Maps > "$OUT/maps.txt" 2>&1; then

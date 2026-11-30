@@ -74,6 +74,9 @@ public class AllChecks {
     /** A harness gets four times KeptCheck's usual 435 seconds before its process tree is ended (GF1, CD9's hung FX thread). */
     static final int HARNESS_SECONDS = 4 * 435;
 
+    /** The property that gives a builder's check a longer limit in seconds, never a shorter one (GB7: CentralBankCheck takes 70 minutes on the laptop). */
+    static final String LIMIT_PROPERTY = "cbs.harness.seconds";
+
     /** Non-heap room is 512 MB per harness, above SP1's measured 103 MB at startup and allowing compiler, classes and JavaFX growth (MG1). */
     static final int NON_HEAP_MB = 512;
 
@@ -205,7 +208,7 @@ public class AllChecks {
                     live.add(p);
                 }
                 try {
-                    return new double[] {waitForHarness(p, HARNESS_SECONDS, logged ? LOGS.resolve(name + ".log") : null),
+                    return new double[] {waitForHarness(p, harnessSeconds(), logged ? LOGS.resolve(name + ".log") : null),
                             (System.currentTimeMillis() - t) / 1000.0};
                 } finally {
                     if (p.isAlive()) endTree(p);
@@ -302,6 +305,9 @@ public class AllChecks {
         return Comparator.<String>comparingDouble(n -> seconds.getOrDefault(n, -1.0)).reversed()
                 .thenComparingInt(n -> LONGEST_FIRST.contains(n) ? LONGEST_FIRST.indexOf(n) : LONGEST_FIRST.size());
     }
+
+    /** A gate's limit, or the longer one LIMIT_PROPERTY names (GB7). */
+    static int harnessSeconds() { return Math.max(HARNESS_SECONDS, Integer.getInteger(LIMIT_PROPERTY, 0)); }
 
     /** Waits at most the harness's limit, recording a timeout as a failing assertion (GF1). */
     static int waitForHarness(Process process, int seconds, Path log) throws InterruptedException, IOException {
