@@ -490,15 +490,19 @@ then never opens the fund). Read now on copies whose every entry is one, by Hist
     no capital to lend on", is found in the played town, not caused: two builds of mine that differ by what becomes of 1e-9 of a home reach m150 with
     room for 312.4 and 466.7 households; in the first 23 crunch months have the landlords asking and the bank short, in the second none. A known-reds
     row names HT1-H (harness fixtures that find their condition in a played city).
+12. **IssueCapCheck** (ASH4-A's, 0.9.236; 11 reds on the merge). Its sections 2 and 6 found the short sale in Ashbourne: four times the households' spare
+    was more than every bid. Where families buy homes the landlords owe the bank less, and the bank's room for the city's paper (24,952k) is over that
+    issue (20,083k): it clears at fair. The sale is now caused: an issue of four times the spare, the bank's room and the firms' idle cash, read before it
+    is sold (pastEveryBid()); section 6's new lines are asked at it too (392 sales over par where the share in face costs more, where 9 were). No
+    assertion changed. Reds: the cap read in face 8, the cap off 9.
 
-## Where I am (2026-11-30, 06:00)
+## Where I am (2026-11-30, 16:30)
 
-Done and pushed: measurements, notes, HomeMarketCheck 1-33 (983 checks), the bank's book, the sales tax, the tiny-negative load fix, BondPremiumCheck's two
-assertions restated, the demolition (below). Green after them: HomeMarket, Mortgage, SectorStatement, Equity, HousingInventory, HousingChoice, BuildingData,
-Parking, HousingMarket, Housing, HouseholdFlow, HouseholdMemory, HouseholdStage, Household, LandlordPort, Bank, BankRules, BusinessServices, Crime,
-BondPremium, Reload (630 s), SaveFile, Ashbourne; a played reload sweep (probe, Toronto and Lagos m120-168, 24 saves loaded, none refused, no figure under
-nothing). HousingDoorCheck: its one red is the known FS11 line. Main's own reds, the same here: InvestCheck (1), CarCheck (1), SaveSlotCheck's 25 ms line
-(169 ms on main's classes on this laptop, 181 ms here: the laptop's load). Left: the maps, "mends at", the review, the ensemble, the dry run.
+Done and pushed: the mends of REV-HO1's eight, 0.9.231 to 0.9.236 merged (KT2, HBS1, UX3, KTO1, WM1, GB7, ASH4-A), HomeMarketCheck 1-40 (1,159 checks).
+Green on the mends (laptop): HomeMarket, SaveFile, SectorStatement, Reload, BankRules, Bank, PriceLevel, BondPremium, Parking, HousingMarket,
+HousingInventory, Housing, Mortgage, BusinessServices, Equity; HousingDoorCheck's one red is FS11's; OrderDoorCheck's is main's; ScaleCheck's and
+CreditCrunchCheck's are known-reds rows (HT1-H); MapCheck's 13 are wall-clock lines under six builders' load (HO1 touches no map). LongPlaytest to
+m1836 without a FAIL before 0.9.236 stopped it. Left: the reviewer's look, the ensemble, the dry run.
 
 - **A demolition over a family's home** (HousingDoorCheck's fire crashed: "Housing titles prevent removal"; play reached the same throw). The city's
   buy-out (Game.buyOutAndDemolish) pays the sector for a building it owns; with families' titles in the class, an order for more than Real Estate holds whole
