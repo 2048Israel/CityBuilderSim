@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**276 harness files, 32,302 labelled assertions.** AllChecks runs 276 of them.
+**276 harness files, 32,314 labelled assertions.** AllChecks runs 276 of them.
 
 ## Which harnesses read which class
 
@@ -96,7 +96,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Crime](map/Crime.md) | BuildAdviceCheck, CrimeCheck, EssentialWorksCheck, LongPlaytest, ScaleCheck |
 | [Currency](map/Currency.md) | DenominationCheck, FittingCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck |
-| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
+| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
 | [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FloatLinkCheck, ForeignDebtCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HoldersCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, TreasuryCheck |
 | [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, MoneyWordsCheck, ReadPathCheck |
@@ -129,7 +129,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [FinancialOwnerFinding](map/FinancialOwnerFinding.md) | DenominationCheck, HousingMarketCheck |
 | [Fitout](map/Fitout.md) | FitoutCheck, ForeignCheck, ForeignCrewsCheck |
 | [Fittings](map/Fittings.md) | FittingCheck, ScaleCheck |
-| [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, FloatLinkCheck |
+| [FloatingRateNote](map/FloatingRateNote.md) | CapitalGainsCheck, DeskCheck, ER1Check, FloatLinkCheck |
 | [FloorView](map/FloorView.md) | PolicyPreviewCheck |
 | [FollowBench](map/FollowBench.md) | FrameCheck, KeptCheck, ReplayCheck, TimingCheck, UiSteadyCheck |
 | [FollowPlayer](map/FollowPlayer.md) | ReplayCheck |
@@ -10278,7 +10278,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L412 section 3's verdict was PAYS: the city fits the kit, so the driven share was below 1 in
   - L413 ...and the share it fell to is the share of the depots still lacking it (
 
-## ER1Check.java - 38 labelled assertions
+## ER1Check.java - 50 labelled assertions
 
 > The growth hold when a full city's treasury cannot buy a whole land offer, and its repair: the offer funded on the
 > land office's bond while a sector waits on ground (FB11).
@@ -10294,50 +10294,66 @@ _(this harness does not label its checks through a helper - it prints its findin
 > city its own test will not lend to still holds its jobs every month; a city
 > ...
 
-- **L115 with nothing waiting on ground the cash share alone decides, and nothing is borrowed**
-  - L119 premise: used ground exceeds the player's own horizon and slack line
-  - L121 premise: a linked offer stands, past what the cash share pays
-  - L123 premise: no sector waits on ground, and the player's own test would lend what the share cannot pay
-  - L128 the look is counted short, buys no ground and borrows nothing
-- **L132 a full city past its own test for borrowing holds jobs while its land buyer has no cash**
-  - L153 premise: the shop is known and its private buyer can pay its whole quote
-  - L158 premise: used ground exceeds the line, and the linked offer a look finds is past what the cash share pays
-  - L161 premise: the city borrowed until the player's own test refused even no more
-  - L166 premise: the city has jobs and no inherited jobs or homes on site
-  - L189 premise: a sector waited on ground at a look, so the hold is the lender's
-  - L190 every look is counted cash-short, borrows nothing and refuses the funded private order
-  - L193 every simulated month retains the land shortage and adds no physical or queued jobs
-- **L195 restoring the land buyer's cash releases the same held order**
-  - L197 premise: a linked offer remains available for the counterfactual
-  - L219 the same ground rule now buys land out of the share, borrowing nothing, and permits a plot for the held shop
-  - L226 the funded private order is accepted and adds the template's own jobs on site
-- **L245 land paid from the vault is not the bond's: the look borrows nothing**
-  - L248 premise: used ground exceeds the line, a sector waits on ground, and a linked offer stands past the share
-  - L251 premise: the player's own test would lend what the share cannot pay
-  - L258 paying from the vault, the look borrows nothing and funds no offer
-- **L261 a city its own test will lend to funds the demanded ground on the funding page's bond**
-  - L263 premise: the month before the look closed its money audit, the fixture's hand out of it
-  - L264 premise: a sector still waits on ground and the share cannot pay the offer the look will find
-  - L267 premise: the shop's plot is refused before the look, and its private buyer can pay its whole quote
-  - L281 the look bought the offer it found, whole: it leaves the listing and the city owns at least its ground
-  - L284 ...on the bond: the offers past the share are counted funded, the look short at most at its end
-  - L286 ...the treasury's own cash paid no more than the share
-  - L287 ...the city's debt rose by no less than the bonds raised
-  - L288 ...what the bonds raised and the cash paid together are the offers' price
-  - L290 ...and the sellers are owed the offers' dollars
-  - L291 the held shop's plot is now permitted
-  - L294 the private order is accepted and adds the template's own jobs on site
-  - L299 the month after the funded look closes its money audit
-- **L311 an overdrawn treasury: the bond covers the overdraft with the offer, and buys it**
-  - L319 premise: the treasury is overdrawn, a sector waits on ground, and a linked offer stands past the line
-  - L322 premise: the office's gap is the price and the overdraft, and the player's own test would lend it
-  - L332 the look bought the offer it found, whole: it leaves the listing and the city owns at least its ground
-  - L334 ...on the bond, and sold no bond that bought no ground
-  - L336 ...the bond cleared the overdraft: the treasury ends the look not overdrawn
-  - L337 ...the city's debt rose by no less than the bonds raised
-  - L338 ...what the bonds raised, less the overdraft they cleared, is the offers' price
-  - L340 ...and the sellers are owed the offers' dollars
-  - L343 the second month after the look closes its money audit
+- **L120 with nothing waiting on ground the cash share alone decides, and nothing is borrowed**
+  - L124 premise: used ground exceeds the player's own horizon and slack line
+  - L126 premise: a linked offer stands, past what the cash share pays
+  - L128 premise: no sector waits on ground, and the player's own test would lend what the share cannot pay
+  - L133 the look is counted short, buys no ground and borrows nothing
+- **L137 a full city past its own test for borrowing holds jobs while its land buyer has no cash**
+  - L158 premise: the shop is known and its private buyer can pay its whole quote
+  - L163 premise: used ground exceeds the line, and the linked offer a look finds is past what the cash share pays
+  - L166 premise: the city borrowed until the player's own test refused even no more
+  - L171 premise: the city has jobs and no inherited jobs or homes on site
+  - L194 premise: a sector waited on ground at a look, so the hold is the lender's
+  - L195 every look is counted cash-short, borrows nothing and refuses the funded private order
+  - L198 every simulated month retains the land shortage and adds no physical or queued jobs
+- **L200 restoring the land buyer's cash releases the same held order**
+  - L202 premise: a linked offer remains available for the counterfactual
+  - L224 the same ground rule now buys land out of the share, borrowing nothing, and permits a plot for the held shop
+  - L231 the funded private order is accepted and adds the template's own jobs on site
+- **L250 land paid from the vault is not the bond's: the look borrows nothing**
+  - L253 premise: used ground exceeds the line, a sector waits on ground, and a linked offer stands past the share
+  - L256 premise: the player's own test would lend what the share cannot pay
+  - L263 paying from the vault, the look borrows nothing and funds no offer
+- **L266 a city its own test will lend to funds the demanded ground on the funding page's bond**
+  - L268 premise: the month before the look closed its money audit, the fixture's hand out of it
+  - L269 premise: a sector still waits on ground and the share cannot pay the offer the look will find
+  - L272 premise: the shop's plot is refused before the look, and its private buyer can pay its whole quote
+  - L286 the look bought the offer it found, whole: it leaves the listing and the city owns at least its ground
+  - L289 ...on the bond: the offers past the share are counted funded, the look short at most at its end
+  - L291 ...the treasury's own cash paid no more than the share
+  - L292 ...the city's debt rose by no less than the bonds raised
+  - L293 ...what the bonds raised and the cash paid together are the offers' price
+  - L295 ...and the sellers are owed the offers' dollars
+  - L296 the held shop's plot is now permitted
+  - L299 the private order is accepted and adds the template's own jobs on site
+  - L304 the month after the funded look closes its money audit
+- **L316 an overdrawn treasury: the bond covers the overdraft with the offer, and buys it**
+  - L324 premise: the treasury is overdrawn, a sector waits on ground, and a linked offer stands past the line
+  - L327 premise: the office's gap is the price and the overdraft, and the player's own test would lend it
+  - L337 the look bought the offer it found, whole: it leaves the listing and the city owns at least its ground
+  - L339 ...on the bond, and sold no bond that bought no ground
+  - L341 ...the bond cleared the overdraft: the treasury ends the look not overdrawn
+  - L342 ...the city's debt rose by no less than the bonds raised
+  - L343 ...what the bonds raised, less the overdraft they cleared, is the offers' price
+  - L345 ...and the sellers are owed the offers' dollars
+  - L348 the second month after the look closes its money audit
+- **L368 a city with no revenue is lent nothing**
+  - L369 premise: a city not yet played has no revenue
+  - L370 it is lent nothing, a bond of nothing included
+  - L378 premise: the city has a revenue, owes nothing, and a year of its paper asks nothing
+- **L381 the largest bond lent and the least refused stand either side of a quarter of the revenue**
+  - L383 premise: a bond of nothing is lent and one of the term's years of revenue refused
+  - L391 the last lent asks within the quarter of the revenue and the least refused over it, nearer than a part in a million
+  - L396 a year of the bond is the interest and the principal its term pays in all, over its years
+  - L398 the interest rule lends the bond the test refuses
+  - L401 ...and the refusal is counted, with the bonds the interest rule would have lent, and the one lent is not
+- **L405 a year of service is each piece's own average year, coupons and principal, off its own schedule**
+  - L427 ...
+  - L430 every kind of paper the city can sell is counted once, whole
+- **L432 the book's coupons are its own: the market's rate does not move them**
+  - L443 premise: five points on the dial moved the rate the next bond is quoted
+  - L444 ...and a year of the book's service, its floating coupons apart, is what it was
 
 ## EarthCheck.java - 80 labelled assertions
 
