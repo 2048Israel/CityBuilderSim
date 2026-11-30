@@ -8984,9 +8984,9 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 48 | `PowerDrawCheck.out` | `System.out` |  |
-| 49 | `PowerDrawCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 52 | `PowerDrawCheck.SLOT` | `10` | The scratch folder's slot a city is saved in: never 1 to 9. |
+| 54 | `PowerDrawCheck.out` | `System.out` |  |
+| 55 | `PowerDrawCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 58 | `PowerDrawCheck.SLOT` | `10` | The scratch folder's slot a city is saved in: never 1 to 9. |
 
 ### PowerPlanCheck.java ([map](map/PowerPlanCheck.md))
 

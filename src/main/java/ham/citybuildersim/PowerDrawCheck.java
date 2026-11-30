@@ -611,19 +611,19 @@ public class PowerDrawCheck {
                 && near(made(fed, Good.SCRAP), made(less, Good.SCRAP)));
         near("a yard short of old steel asks for what it would with the power whole", less.powerActivity(yard), fed.powerActivity(yard));
 
-        // ...a second month, on more demand, the plan made afresh.
+        // ...a second month, its shed part full, so on less of a run than the first's: the plan made afresh.
         Game one = partMonth("powerdraw-again-whole", 1), two = partMonth("powerdraw-again-cut", .5);
         double[] again = new double[2];
         int i = 0;
         for (Game h : new Game[] { one, two }) {
             CopperRefining part = h.getSectors().copperRefining();
-            h.getMarkets().get(Good.COPPER).strike(0, 0, part.madeAtRate(Good.COPPER) / (h == one ? 1.5 : .75) / Sector.STOCK_MONTHS);
+            h.getMarkets().get(Good.COPPER).strike(0, 0, part.madeAtRate(Good.COPPER) * (h == one ? .35 : .7) / Sector.STOCK_MONTHS);
             staff(h, part, 1);
             if (h == two) part.setEnergyRatio(.5);
             month(h);
             again[i++] = part.powerActivity(t);
         }
-        out.printf("a second month on more demand: whole it asks for %.6f, cut %.6f (the month before, %.6f)%n", again[0], again[1], want);
+        out.printf("a second month, the shed part full: whole it asks for %.6f, cut %.6f (the month before, %.6f)%n", again[0], again[1], want);
         check("premise: the second month's demand asks for another run than the first's", again[0] > 0 && !near(again[0], want));
         near("in a second month it asks for that month's", again[1], again[0]);
 
