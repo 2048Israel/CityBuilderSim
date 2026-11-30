@@ -27,6 +27,7 @@ heavy() {   # GB3, on the box: its other gates, nights and ensembles, a "kind na
             END { for (i in up) if (i != me && !(up[i] in up) && k[i] != "stop") print k[i] (n[i] == "" ? "" : " " n[i]) }'
 }
 list() { paste -s -d, - | sed 's/,/, /g'; }
+[ "${1:-}" != --heavy ] || { heavy | list; exit 0; }   # GB7: what a check gives way to, being itself no such job (tools/check-box.sh)
 
 if [ "${1:-}" = --ensemble-here ]; then   # GB3, on the box, the serve's child: one ensemble at a time, gates and nights first
     LABEL=$2; Y=$PWD/target/ensemble/$LABEL.yield; unset ENSEMBLE_OUT ENSEMBLE_DEPS; mkdir -p target/ensemble; rm -f "$Y"

@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**276 harness files, 32,387 labelled assertions.** AllChecks runs 276 of them.
+**276 harness files, 32,302 labelled assertions.** AllChecks runs 276 of them.
 
 ## Which harnesses read which class
 
@@ -23,7 +23,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [AutoBuilder](map/AutoBuilder.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BuildAdviceCheck, EssentialWorksCheck, FarmlandReserveCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, LandCheck, LandClassCheck, LandmassCheck, LongPlaytest, PowerPlanCheck, PowerPlantsCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, SubstationCheck, TownGridCheck, WaterStaffCheck, WorksFinanceCheck |
 | [Automotive](map/Automotive.md) | BuildingDataCheck, CarCheck |
 | [BalanceSheet](map/BalanceSheet.md) | BooksCheck, CreditCheck, SupplierCreditCheck |
-| [Bank](map/Bank.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FloatLinkCheck, ForestryCheck, FormatsCheck, FundCheck, FundLedgerCheck, GoldStandardCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, MarketCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewUnitCheck, OutsideCheck, PolicyPreviewCheck, QuarryingCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
+| [Bank](map/Bank.md) | AlertsCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankFailureCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CarCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CoalMiningCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, EquityCheck, ExchangeCheck, ExpectationsCheck, FloatLinkCheck, ForestryCheck, FundCheck, FundLedgerCheck, GoldStandardCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HousingMarketCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, MarketCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, MortgageCheck, NewUnitCheck, OutsideCheck, PolicyPreviewCheck, QuarryingCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, WoodProductsCheck, YoungBankCheck |
 | [BankRules](map/BankRules.md) | BankRulesCheck, GoldStandardCheck, LongPlaytest, MortgageCheck |
 | [BankRulesPane](map/BankRulesPane.md) | **none** |
 | [BankScreen](map/BankScreen.md) | **none** |
@@ -94,13 +94,13 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [CpiReferenceFinding](map/CpiReferenceFinding.md) | **none** |
 | [Credits](map/Credits.md) | CreditsCheck, PackagingCheck |
 | [Crime](map/Crime.md) | BuildAdviceCheck, CrimeCheck, EssentialWorksCheck, LongPlaytest, ScaleCheck |
-| [Currency](map/Currency.md) | CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |
+| [Currency](map/Currency.md) | DenominationCheck, FittingCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck |
 | [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
 | [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FloatLinkCheck, ForeignDebtCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HoldersCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, TreasuryCheck |
 | [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, MoneyWordsCheck, ReadPathCheck |
-| [DecisionLog](map/DecisionLog.md) | AutoBuildCheck, BankCheck, CentralBankCheck, ChartCheck, CurrencyCheck, ForeignDebtCheck, FundCheck, GoldStandardCheck, KeptCheck, LabourCheck, LongPlaytest, OilCheck, PegAnchorCheck, PolicyOpenCheck, ReadPathCheck, ResearchViewCheck, SaveFileCheck, YearBookCheck, ZoningViewCheck |
+| [DecisionLog](map/DecisionLog.md) | AutoBuildCheck, BankCheck, CentralBankCheck, ChartCheck, ForeignDebtCheck, FundCheck, GoldStandardCheck, KeptCheck, LabourCheck, LongPlaytest, OilCheck, PegAnchorCheck, PolicyOpenCheck, ReadPathCheck, ResearchViewCheck, SaveFileCheck, YearBookCheck, ZoningViewCheck |
 | [DemolitionLog](map/DemolitionLog.md) | BuildingStackCheck, CalendarCheck, HouseholdCheck, MortgageCheck |
 | [Denomination](map/Denomination.md) | DenominationCheck, NewGameCheck |
 | [Deposit](map/Deposit.md) | BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, LandCheck, LandmassCheck, LicenceFeesCheck, MapCheck, MaterialsCheck, MiningCheck, OilCheck, QuarryingCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, SulphideLeachCheck, WellCheck, WorldCheck |
@@ -139,7 +139,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ForeignAccounts](map/ForeignAccounts.md) | AlertsCheck, AshbourneCheck, BankRulesCheck, CapitalFlowCheck, CarryTradeCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, ExchangeRateCheck, ExpectationsCheck, FB13Check, ForeignCheck, ForeignCrewsCheck, ForeignDebtCheck, GoldMiningCheck, GoldStandardCheck, HoldersCheck, InterestAbroadCheck, InterventionCheck, KeptCheck, LabourCheck, LandCheck, LandNationsCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, OilCheck, PartnersCheck, PassThroughCheck, PegAnchorCheck, PolicyOpenCheck, RankingsCheck, RateRuleCheck, ReadPathCheck, RealDollarCheck, SaveFileCheck, ShortSellingCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [ForeignCouponView](map/ForeignCouponView.md) | FB13Check |
 | [Forestry](map/Forestry.md) | BuildCardCheck, BuildingDataCheck, ForestryCheck, IndustryViewCheck, WoodProductsCheck, ZoningCheck |
-| [Formats](map/Formats.md) | AgricultureCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, CurrencyCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, LandCheck, MoneySignCheck, MortgageCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
+| [Formats](map/Formats.md) | AgricultureCheck, BuildAdviceCheck, BuildCardCheck, CarCheck, FarmlandReserveCheck, FoodProcessingCheck, FormatsCheck, LandCheck, MoneySignCheck, MortgageCheck, PolicyPreviewCheck, ScaleCheck, SectorFlowCheck, SulphideLeachCheck, TradeCostCheck, WellCheck, ZoningCheck |
 | [Founding](map/Founding.md) | AlertsCheck, ArrivalMixCheck, AshbourneCheck, AshbourneMendsCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BankRulesCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BridgeCheck, BridgeMapCheck, BuildAdviceCheck, BuildCardCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CarCheck, CarryTradeCheck, CausesOfDeathCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperMiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, DeathCareFirstCheck, DenominationCheck, DeskCheck, DeterminismCheck, DiscoveryCheck, DriverlessTruckCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ExchangeRateCheck, FarmlandReserveCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, FundCheck, GapOrderCheck, GatewayCheck, GdpCheck, GoldMiningCheck, GoldStandardCheck, GridCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HealthCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HoldersCheck, HouseholdCheck, HousingCheck, HousingDoorCheck, HousingMarketCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, InfrastructureCheck, InterestAbroadCheck, InterventionCheck, InvestCheck, IslandLinkCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, KeptCheck, LandCheck, LandNationsCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MapCheck, MarketClearCheck, MaterialsCheck, MedicineCheck, MiningCheck, MonetaryCheck, MoneyDatesCheck, MoneySignCheck, MoneyWordsCheck, MortgageCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, OrderDoorCheck, OutsideCheck, PartnerCallsCheck, PartnersCheck, PassThroughCheck, PlanCheck, PolicyOpenCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDrawCheck, ReadPathCheck, RealDollarCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, ResearchCheck, ResearchViewCheck, RoadCheck, SaveFileCheck, SectorFlowCheck, SectorStatementCheck, SicknessCheck, SkipReportCheck, SlopeCheck, StaffingDrawCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TreasuryCheck, TruckRouteCheck, VanCheck, Village1900Check, WageLadderCheck, WaterStaffCheck, WellCheck, WorksFinanceCheck, WorldCheck, WorldMoneysCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [FoundingName](map/FoundingName.md) | NewGameCheck |
 | [FoundingScreen](map/FoundingScreen.md) | **none** |
@@ -212,7 +212,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [JavaScan](map/JavaScan.md) | **none** |
 | [JobType](map/JobType.md) | AgricultureCheck, ArrivalMixCheck, AshbourneMendsCheck, BankCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, DriverlessTruckCheck, ER1Check, EducationCheck, EquipmentCheck, EssentialWorksCheck, FieldOperatorsCheck, FittingCheck, FoodProcessingCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FundCheck, HaulageCheck, HealthCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingMarketCheck, HungerCheck, InvestCheck, LabourCheck, LandlordPortCheck, LicenceFeesCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MiningCheck, ModernRowsCheck, NewUnitCheck, OilCheck, OutsideCheck, OwnerCheck, PolicyCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PrizeCheck, QuarryingCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, ResearchPreviewCheck, RestaurantsCheck, ScaleCheck, SchoolingLadderCheck, SchoolingPageCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, Village1900Check, WageLadderCheck, WantedPostsCheck, WaterStaffCheck, WellCheck, WoodProductsCheck, YoungBankCheck |
 | [Kept](map/Kept.md) | **none** |
-| [KeptBench](map/KeptBench.md) | CurrencyCheck, FormatsCheck, KeptCheck, KeptTimingCheck, MoneyWordsCheck, NewUnitCheck, ShortSellingCheck, StepsCheck |
+| [KeptBench](map/KeptBench.md) | KeptCheck, KeptTimingCheck, MoneyWordsCheck, NewUnitCheck, ShortSellingCheck, StepsCheck |
 | [KnownReds](map/KnownReds.md) | KnownRedsCheck |
 | [LabourMarket](map/LabourMarket.md) | ArrivalMixCheck, BuildAdviceCheck, DiscoveryCheck, EducationCheck, ExpectationsCheck, LabourCheck, LongPlaytest, PolicyPreviewCheck, PopulationCheck, PriceLevelCheck, SchoolingLadderCheck, SchoolingPageCheck, StaffingDrawCheck, WageLadderCheck, WantedPostsCheck |
 | [Ladder](map/Ladder.md) | BankCheck, ForeignDebtCheck, MortgageCheck |
@@ -389,7 +389,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [TrainSchedule](map/TrainSchedule.md) | GatewayCheck, MainLineCheck, MapCheck, PartnerCallsCheck, RailCheck, RailDrawCheck, ReadPathCheck, TruckRouteCheck |
 | [TrainShapes](map/TrainShapes.md) | ReadPathCheck |
 | [TreasuryFund](map/TreasuryFund.md) | AuctionCheck, AutoBuildCheck, BankFailureCheck, BondPremiumCheck, CentralBankCheck, CentralBankStatementCheck, ChartCheck, CopperRefiningCheck, CreditCrunchCheck, ExchangeCheck, ExchangeRateCheck, FundCheck, FundLedgerCheck, GovernmentPlayerCheck, HomeRailCheck, HousingDoorCheck, KeptCheck, LandmassCheck, LongPlaytest, MapCheck, OrderDoorCheck, OrderSearchCheck, OwnerCheck, PlanCheck, PolicyPreviewCheck, PriceLevelCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, SectorStatementCheck, ShortSellingCheck, SlopeCheck, TreasuryCheck, Village1900Check, YoungBankCheck |
-| [TreasuryJournal](map/TreasuryJournal.md) | CentralBankCheck, ConstructionControlCheck, CurrencyCheck, CurrencyRegimeCheck, DebtExchangeCheck, EducationCheck, FloatLinkCheck, FundCheck, LandCheck, OilCheck, SaveFileCheck, TreasuryCheck |
+| [TreasuryJournal](map/TreasuryJournal.md) | CentralBankCheck, ConstructionControlCheck, CurrencyRegimeCheck, DebtExchangeCheck, EducationCheck, FloatLinkCheck, FundCheck, LandCheck, OilCheck, SaveFileCheck, TreasuryCheck |
 | [TreasuryLine](map/TreasuryLine.md) | BankCheck, CentralBankCheck, DiscoveryCheck, FundCheck, GroceryCheck, KeptCheck, LongPlaytest, PrizeCheck |
 | [TruckSchedule](map/TruckSchedule.md) | MapCheck, TruckRouteCheck |
 | [TruckShapes](map/TruckShapes.md) | **none** |
@@ -3522,7 +3522,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 - **L710 4. the notes: each group's note reads the sector's own figures**
   - L735 homes' doors, the shops' coverage, the counters', the kitchens', the rail's and each maker
 - **L742 5. the investors' line: on site only for an investor's order; the word is the month's**
-  - L761 every market card's word is Game.getLastInvestment(), its money as a page reads it (UX8), under its sector, the branch's under
+  - L761 every market card's word is Game.getLastInvestment() under its sector, the branch's under
   - L764 ...and the bank has a word of its own, filed under \"Bank\":
   - L770 fixture: no department store and no grocery store on site before the orders
   - L778 fixture: Luxury Retail's order of three department stores went on site
@@ -8217,7 +8217,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L514 a gravel and a paved street's reach in MAX_BRIDGE is STREET_BRIDGE
   - L515 the highway's and the railway's reach is 1,020 m: 34 plots of World.PLOT_M
 
-## CurrencyCheck.java - 164 labelled assertions
+## CurrencyCheck.java - 146 labelled assertions
 
 > Proves the currency under a central bank (0.7.2): the rate answers to the
 > real rate, the vault is spent defending it, and the dial and the carry
@@ -8233,178 +8233,158 @@ _(this harness does not label its checks through a helper - it prints its findin
 > its currency fall 40% a year by rule, whatever its central bank did - the
 > ...
 
-- **L179 1. the real rate holds the currency at a level, and the inflation differential reaches it only through parity's trend**
-  - L207 fixture: past settling, trade in balance, the vault empty
-  - L209 fixture: ...and the whole economy trades, so openness is one
-  - L212 fixture: the market is quiet, and the empty vault costs the whole risk premium
-  - L230 after 120 months,
-  - L234 paying over the world in real terms strengthens the rate
-  - L235 paying under it weakens the rate
-  - L239 at the world's real rate the rate is parity's trend times the cover's premium alone
-  - L242 ...and parity's trend is the parity it was handed, held for 120 months
-  - L247 ...so the inflation differential reaches the rate only through the parity it raises
-- **L253 2. ten months of inflation move the rate with parity's trend and no further**
-  - L284 fixture: ten months with no push and no deficit
-  - L287 each month the rate is parity's trend, and nothing else moved it
-  - L290 ...and after ten months it is above where it began: it followed the inflation
-- **L348 3. the defence sells the vault's dollars, and what it sells lifts the D$**
-  - L382 fixture: the trailing deficit pushes the currency weaker
-  - L383 fixture: the month's own accounts show a US$2M deficit
-  - L384 fixture: the vault is at six months' cover
-  - L385 fixture: ...so its capacity is the most there is
-  - L386 fixture: the treasury bought nothing this month
-  - L389 fixture: the rate has dealt with nothing, and the fall is large: the need exceeds absorption() x the deficit, which the vault holds
-  - L395 fixture: the month's move before the defence weakens the D$
-  - L396 fixture: ...and is what the fixture's figures make it
-  - L402 the central bank sells absorption() x the deficit, to the cent
-  - L404 ...which is what the lean sells: the need, at most absorption() x the deficit, at most the vault
-  - L406 ...and the vault falls by exactly that
-  - L407 ...at the month's rate, which is what it fetches
-  - L408 ...and comes off the treasury's intervention record, as a sale does
-  - L410 the realised absorption is what the sale met of the deficit
-  - L415 the sale lifted the D$ by INTERVENTION_IMPACT x what it fetched over a year's GDP: nothing was felt before, so the intervention's move is minus the lift
-  - L417 ...and the move that reached the rate is the fall less the lift
-  - L419 ...which is less than absorption() of the fall: the deficit's cap held the sale back
-  - L421 ...and cover fell
-  - L422 ...to what is left, at the new rate
-  - L424 the dollars sold since founding count it
-  - L432 fixture: the fall is small: the need to take back absorption() of it is under absorption() x the deficit and under the vault
-  - L439 a small fall is sold into to take back absorption() of it, to the cent: the need
-  - L441 ...which is what the lean sells from the constants and the getters
-  - L443 ...under absorption() x the deficit
-  - L444 ...and the lift takes back absorption() of the fall, exactly
-  - L445 ...so the move that reached the rate is the fall less absorption() of it
-  - L452 fixture: the month's move before the defence weakens the D$, with nothing to sell
-  - L454 an empty vault sells nothing
-  - L455 ...damps nothing
-  - L456 ...lifts nothing: the intervention's move is nothing
-  - L458 ...and the whole push reaches the rate
-  - L464 fixture: a month in surplus, pushed stronger
-  - L467 ...and the surplus month's would-be move strengthens it
-  - L468 a surplus month sells nothing
-  - L469 ...and buys nothing: the vault is what it was
-  - L470 ...not by the treasury either
-  - L472 ...and the rise reaches the rate in full
-  - L474 ...which rose
-  - L488 fixture: the vault's capacity would sell more than it holds
-  - L491 fixture: ...and so would the need to take back absorption() of the fall
-  - L494 fixture: the month's move before the defence weakens the D$
-  - L495 fixture: ...and is what the fixture's figures make it
-  - L498 a US$500k vault against a US$2M deficit sells all of it
-  - L499 ...and is empty
-  - L500 ...and damps 500k / 2M
-  - L501 ...not absorption()
-  - L503 ...which is what the lean sells: the need, the deficit's cap and the vault, whichever is least
-  - L508 ...and it lifted the D$ by what it fetched, over a year of the GDP: minus the lift
-  - L510 ...so the move that reached the rate is the fall less the lift
-  - L532 fixture: SHADOW_SLOT holds the log of the last reprice's shadow, which under Lean is the rate's
-  - L536 fixture: the shadow stands the gap under the rate
-- **L549 4. and what the dollars fetch is the central bank's capital spent, not money destroyed**
-  - L571 fixture: the bank has made money and owes a remittance
-  - L580 fixture: the defence sold
-  - L581 M0 did not move
-  - L582 ...nothing issued
-  - L583 ...and nothing retired
-  - L584 equity fell by exactly what the dollars fetched, at the rate they were sold at
-  - L586 ...which is exactly what the vault fell by, at that rate
-  - L588 the remittance is untouched
-  - L589 ...the loss carried
-  - L590 ...and the month's profit: it is capital spent, not a loss to recover
-  - L592 the balance sheet's line says why: spent defending the currency
-  - L594 ...this month
-  - L642 fixture: the hot money placed stands over what the dial draws, so it leaves
-  - L662 every month, Game handed the currency the real rate differential
-  - L664 fixture: the month ran a deficit (the hot money's leaving)
-  - L665 fixture: the currency was defended in a real city
-  - L681 fixture: the treasury neither bought nor sold
-  - L694 the sale is what takes back the vault's capacity of the month's new fall, at most that capacity times the month's own deficit and at most the vault
-  - L697 ...the vault fell by exactly it
-  - L698 ...and it fetched the dollars at the month's rate
-  - L699 the central bank booked it the month it was sold
-  - L705 ...as spent defending the currency since founding
-  - L706 equity fell by it: its move, less the rest of the sheet's, less the revaluation
-  - L728 a save keeps the month's sale
-  - L729 ...what it fetched
-  - L730 ...the dollars sold since founding
-  - L731 ...the vault
-  - L732 ...what the central bank spent on it
-  - L733 ...its equity
-  - L734 ...and the real rate the reprice was handed
-  - L761 the defence fires in a real city more than once
-  - L762 ...and the equity line is every month's sale at its own month's rate
-  - L764 in every one of those months: M0 moved by the money made alone
-  - L765 ...nothing retired but what the named operations took back
-  - L766 ...the audit closed, and declared nothing for the defence
-  - L767 ...the remittance was the month's profit, the sale not in it
-  - L768 ...and the central bank kept nothing: its equity less the vault is what it owes
-  - L810 M0 moved by the money made and nothing else,
-  - L811 ...nothing retired but what the named operations took back
-  - L812 ...the audit closed, and declared nothing for the defence
-  - L813 ...the remittance is the month's profit, the sale not in it
-  - L814 ...and equity less the vault is what the bank owes: nothing kept
-- **L820 5. the dial, the rule and the appetite are uncapped**
-  - L824 the dial takes 60%
-  - L826 ...and stops at MAX_POLICY_RATE, where a typo would have taken it
-  - L828 the rule is advised unclamped past the old stop
-  - L869 fixture: the city reads a year of 45% inflation
-  - L870 fixture: ...and so does the rule (ruleInflation(), the core's year or, before the core has one, the headline's)
-  - L882 the autopilot sets the rule's rate
-  - L884 ...as ruledDial() said before the month: the rule's month on the shadow at the rule's rate, the quarter point nearest it
-  - L885 ...past the old stop of the dial
-  - L895 the appetite at twenty points is larger than at six: it no longer stops there
-  - L897 ...it is twenty points' worth
-  - L898 ...and it stops at MAX_SPREAD
-  - L901 a month at twenty points is pulled by all twenty
-  - L902 ...toward the stock twenty points want
-- **L990 6. the rate goes where parity's trend takes it: the guards are a billion either way**
-  - L1007 fixture: past settling, trade in balance, the vault empty, the whole economy trading
-  - L1010 fixture: the market is quiet
-  - L1024 a month's trend past the old guard of 100 takes the rate beyond it, not held at 100: the trend arrived
-  - L1028 ...a rate under the old guard crosses it
-  - L1029 ...and every month is the trend and the levels, never the guard
-  - L1030 ...and the dollar debt is worth the dollars at it
-  - L1038 fixture: the real city owes dollars, on one piece
-  - L1042 fixture: the city's debt was valued at a rate past the old guard of 100, as the load path leaves it
-  - L1043 fixture: the month moved the rate, so there is a revaluation to book
-  - L1044 ...the month's revaluation the whole of the move: the booked line is the dollars carried times the rate it left
-  - L1046 ...and it is a gain, the D$ having risen from the extreme (the debt costs fewer of it)
-  - L1047 ...the pieces were told the rate the month ended on
-  - L1048 ...and the dollar debt is worth the dollars at it, in the city's books
-  - L1050 ...the history's series holds that month's line (to its two decimals), the only one the city has booked
-  - L1069 a month's trend past the old floor of .01 takes the rate under it, not held at .01: the trend arrived
-  - L1071 a rate over the old floor crosses it
-  - L1072 ...and the dollar debt is worth the dollars at it
-  - L1076 fixture: the city's debt was valued at a rate under the old floor of .01, as the load path leaves it
-  - L1077 fixture: the month moved the rate, so there is a revaluation to book
-  - L1078 ...the month's revaluation the whole of the move, the mirror: the booked line is the dollars carried times the rate it left
-  - L1080 ...and it is a loss, the D$ having fallen from the extreme (the debt costs more of it)
-  - L1081 ...the pieces were told the rate the month ended on
-  - L1082 ...and since founding the city has booked both months' lines (to the history's two decimals)
-  - L1095 three zeros off: the rate a thousandth
-  - L1096 ...the guard above it a thousandth of MAX_RATE
-  - L1098 ...and the one below a thousandth of MIN_RATE
-  - L1110 ...and the push moves it as it moves the unreformed one, a thousandth the size
-  - L1114 a city founded in the new unit carries the guards in it
-- **L1120 7. the city's money has one sign, and a foreign money a mark that is never it**
-  - L1158 fixture: cities of at least eight signs, before and after the figure:
-  - L1159 every one writes its sum with its one sign, the minus before it
-  - L1160 no foreign money's mark is the city's sign
-  - L1161 ...nor another foreign money's
-  - L1162 ...and a foreign sum carries its mark in front and its figure
-  - L1163 every mark a page writes is one the debt desk's box reads:
-  - L1165 in a city signed \"€\" the box reads \"EUR 1M\", \"€1M\", \"eur 1M\" and \"EUR 2,500,000\"
-  - L1168 in a \"$\" city the dollar is \"US$\" and its own \"$\"
-- **L1223 8. two cities in one program: each keeps its lines in its own money, whichever the window shows**
-  - L1235 fixture: a city of \"kr\" and one of \"€\" beside it, each with the euro's rate
-  - L1240 the Krona's city, the florin on the window, devalues \"kr per €\": \"
-  - L1241 the florin's, the Krona on the window, \"€ per EUR\", its own sign not the euro's: \"
-  - L1243 a wage floor is kept in the city's own money: \"
-  - L1246 fixture: each bought a plot for cash
-  - L1247 ...and its receipt says what it cost in its own: \"
-  - L1262 a city's months leave the window's money as it was, and the player's next line is in it
-  - L1275 fixture: months on, each keeps lines of money:
-  - L1276 no line the Krona's city kept is in the florin's
-  - L1277 ...nor the florin's in the Krona's
+- **L164 1. the real rate holds the currency at a level, and the inflation differential reaches it only through parity's trend**
+  - L192 fixture: past settling, trade in balance, the vault empty
+  - L194 fixture: ...and the whole economy trades, so openness is one
+  - L197 fixture: the market is quiet, and the empty vault costs the whole risk premium
+  - L215 after 120 months,
+  - L219 paying over the world in real terms strengthens the rate
+  - L220 paying under it weakens the rate
+  - L224 at the world's real rate the rate is parity's trend times the cover's premium alone
+  - L227 ...and parity's trend is the parity it was handed, held for 120 months
+  - L232 ...so the inflation differential reaches the rate only through the parity it raises
+- **L238 2. ten months of inflation move the rate with parity's trend and no further**
+  - L269 fixture: ten months with no push and no deficit
+  - L272 each month the rate is parity's trend, and nothing else moved it
+  - L275 ...and after ten months it is above where it began: it followed the inflation
+- **L333 3. the defence sells the vault's dollars, and what it sells lifts the D$**
+  - L367 fixture: the trailing deficit pushes the currency weaker
+  - L368 fixture: the month's own accounts show a US$2M deficit
+  - L369 fixture: the vault is at six months' cover
+  - L370 fixture: ...so its capacity is the most there is
+  - L371 fixture: the treasury bought nothing this month
+  - L374 fixture: the rate has dealt with nothing, and the fall is large: the need exceeds absorption() x the deficit, which the vault holds
+  - L380 fixture: the month's move before the defence weakens the D$
+  - L381 fixture: ...and is what the fixture's figures make it
+  - L387 the central bank sells absorption() x the deficit, to the cent
+  - L389 ...which is what the lean sells: the need, at most absorption() x the deficit, at most the vault
+  - L391 ...and the vault falls by exactly that
+  - L392 ...at the month's rate, which is what it fetches
+  - L393 ...and comes off the treasury's intervention record, as a sale does
+  - L395 the realised absorption is what the sale met of the deficit
+  - L400 the sale lifted the D$ by INTERVENTION_IMPACT x what it fetched over a year's GDP: nothing was felt before, so the intervention's move is minus the lift
+  - L402 ...and the move that reached the rate is the fall less the lift
+  - L404 ...which is less than absorption() of the fall: the deficit's cap held the sale back
+  - L406 ...and cover fell
+  - L407 ...to what is left, at the new rate
+  - L409 the dollars sold since founding count it
+  - L417 fixture: the fall is small: the need to take back absorption() of it is under absorption() x the deficit and under the vault
+  - L424 a small fall is sold into to take back absorption() of it, to the cent: the need
+  - L426 ...which is what the lean sells from the constants and the getters
+  - L428 ...under absorption() x the deficit
+  - L429 ...and the lift takes back absorption() of the fall, exactly
+  - L430 ...so the move that reached the rate is the fall less absorption() of it
+  - L437 fixture: the month's move before the defence weakens the D$, with nothing to sell
+  - L439 an empty vault sells nothing
+  - L440 ...damps nothing
+  - L441 ...lifts nothing: the intervention's move is nothing
+  - L443 ...and the whole push reaches the rate
+  - L449 fixture: a month in surplus, pushed stronger
+  - L452 ...and the surplus month's would-be move strengthens it
+  - L453 a surplus month sells nothing
+  - L454 ...and buys nothing: the vault is what it was
+  - L455 ...not by the treasury either
+  - L457 ...and the rise reaches the rate in full
+  - L459 ...which rose
+  - L473 fixture: the vault's capacity would sell more than it holds
+  - L476 fixture: ...and so would the need to take back absorption() of the fall
+  - L479 fixture: the month's move before the defence weakens the D$
+  - L480 fixture: ...and is what the fixture's figures make it
+  - L483 a US$500k vault against a US$2M deficit sells all of it
+  - L484 ...and is empty
+  - L485 ...and damps 500k / 2M
+  - L486 ...not absorption()
+  - L488 ...which is what the lean sells: the need, the deficit's cap and the vault, whichever is least
+  - L493 ...and it lifted the D$ by what it fetched, over a year of the GDP: minus the lift
+  - L495 ...so the move that reached the rate is the fall less the lift
+  - L517 fixture: SHADOW_SLOT holds the log of the last reprice's shadow, which under Lean is the rate's
+  - L521 fixture: the shadow stands the gap under the rate
+- **L534 4. and what the dollars fetch is the central bank's capital spent, not money destroyed**
+  - L556 fixture: the bank has made money and owes a remittance
+  - L565 fixture: the defence sold
+  - L566 M0 did not move
+  - L567 ...nothing issued
+  - L568 ...and nothing retired
+  - L569 equity fell by exactly what the dollars fetched, at the rate they were sold at
+  - L571 ...which is exactly what the vault fell by, at that rate
+  - L573 the remittance is untouched
+  - L574 ...the loss carried
+  - L575 ...and the month's profit: it is capital spent, not a loss to recover
+  - L577 the balance sheet's line says why: spent defending the currency
+  - L579 ...this month
+  - L627 fixture: the hot money placed stands over what the dial draws, so it leaves
+  - L647 every month, Game handed the currency the real rate differential
+  - L649 fixture: the month ran a deficit (the hot money's leaving)
+  - L650 fixture: the currency was defended in a real city
+  - L666 fixture: the treasury neither bought nor sold
+  - L679 the sale is what takes back the vault's capacity of the month's new fall, at most that capacity times the month's own deficit and at most the vault
+  - L682 ...the vault fell by exactly it
+  - L683 ...and it fetched the dollars at the month's rate
+  - L684 the central bank booked it the month it was sold
+  - L690 ...as spent defending the currency since founding
+  - L691 equity fell by it: its move, less the rest of the sheet's, less the revaluation
+  - L713 a save keeps the month's sale
+  - L714 ...what it fetched
+  - L715 ...the dollars sold since founding
+  - L716 ...the vault
+  - L717 ...what the central bank spent on it
+  - L718 ...its equity
+  - L719 ...and the real rate the reprice was handed
+  - L746 the defence fires in a real city more than once
+  - L747 ...and the equity line is every month's sale at its own month's rate
+  - L749 in every one of those months: M0 moved by the money made alone
+  - L750 ...nothing retired but what the named operations took back
+  - L751 ...the audit closed, and declared nothing for the defence
+  - L752 ...the remittance was the month's profit, the sale not in it
+  - L753 ...and the central bank kept nothing: its equity less the vault is what it owes
+  - L795 M0 moved by the money made and nothing else,
+  - L796 ...nothing retired but what the named operations took back
+  - L797 ...the audit closed, and declared nothing for the defence
+  - L798 ...the remittance is the month's profit, the sale not in it
+  - L799 ...and equity less the vault is what the bank owes: nothing kept
+- **L805 5. the dial, the rule and the appetite are uncapped**
+  - L809 the dial takes 60%
+  - L811 ...and stops at MAX_POLICY_RATE, where a typo would have taken it
+  - L813 the rule is advised unclamped past the old stop
+  - L854 fixture: the city reads a year of 45% inflation
+  - L855 fixture: ...and so does the rule (ruleInflation(), the core's year or, before the core has one, the headline's)
+  - L867 the autopilot sets the rule's rate
+  - L869 ...as ruledDial() said before the month: the rule's month on the shadow at the rule's rate, the quarter point nearest it
+  - L870 ...past the old stop of the dial
+  - L880 the appetite at twenty points is larger than at six: it no longer stops there
+  - L882 ...it is twenty points' worth
+  - L883 ...and it stops at MAX_SPREAD
+  - L886 a month at twenty points is pulled by all twenty
+  - L887 ...toward the stock twenty points want
+- **L975 6. the rate goes where parity's trend takes it: the guards are a billion either way**
+  - L992 fixture: past settling, trade in balance, the vault empty, the whole economy trading
+  - L995 fixture: the market is quiet
+  - L1009 a month's trend past the old guard of 100 takes the rate beyond it, not held at 100: the trend arrived
+  - L1013 ...a rate under the old guard crosses it
+  - L1014 ...and every month is the trend and the levels, never the guard
+  - L1015 ...and the dollar debt is worth the dollars at it
+  - L1023 fixture: the real city owes dollars, on one piece
+  - L1027 fixture: the city's debt was valued at a rate past the old guard of 100, as the load path leaves it
+  - L1028 fixture: the month moved the rate, so there is a revaluation to book
+  - L1029 ...the month's revaluation the whole of the move: the booked line is the dollars carried times the rate it left
+  - L1031 ...and it is a gain, the D$ having risen from the extreme (the debt costs fewer of it)
+  - L1032 ...the pieces were told the rate the month ended on
+  - L1033 ...and the dollar debt is worth the dollars at it, in the city's books
+  - L1035 ...the history's series holds that month's line (to its two decimals), the only one the city has booked
+  - L1054 a month's trend past the old floor of .01 takes the rate under it, not held at .01: the trend arrived
+  - L1056 a rate over the old floor crosses it
+  - L1057 ...and the dollar debt is worth the dollars at it
+  - L1061 fixture: the city's debt was valued at a rate under the old floor of .01, as the load path leaves it
+  - L1062 fixture: the month moved the rate, so there is a revaluation to book
+  - L1063 ...the month's revaluation the whole of the move, the mirror: the booked line is the dollars carried times the rate it left
+  - L1065 ...and it is a loss, the D$ having fallen from the extreme (the debt costs more of it)
+  - L1066 ...the pieces were told the rate the month ended on
+  - L1067 ...and since founding the city has booked both months' lines (to the history's two decimals)
+  - L1080 three zeros off: the rate a thousandth
+  - L1081 ...the guard above it a thousandth of MAX_RATE
+  - L1083 ...and the one below a thousandth of MIN_RATE
+  - L1095 ...and the push moves it as it moves the unreformed one, a thousandth the size
+  - L1099 a city founded in the new unit carries the guards in it
 
 ## CurrencyRegimeCheck.java - 356 labelled assertions
 
@@ -12323,11 +12303,11 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L353 ...and ground bought (the land's stamp moves) is surveyed afresh, not read from a memory of ground that is gone
 - **L361 6. the Government screen's '...of which paid abroad': D$, and the moneys the coupons are written in**
   - L366 premise: the city has the world's moneys, owes nothing abroad yet, and every one of the eight is offered but by what the files say
-  - L368 with no foreign paper the note is the city's sign alone: 'in $, at the month's rates'
+  - L368 with no foreign paper the note is D$ alone: 'in D$, at the month's rates'
   - L370 premise: a US$ term bond is sold
-  - L371 one money: the note says the city's sign first and names the paper held now ('US dollars' is ForeignAccounts.MONEY_PLURAL's first)
+  - L371 one money: the note says D$ first and names the paper held now ('US dollars' is ForeignAccounts.MONEY_PLURAL's first)
   - L376 premise: a euro term bond and a twelve-month yen note are sold as well
-  - L380 three moneys: 'in $, at the month's rates · paper held now in US dollars, euros and yen' - in the eight's order, each as the model names it, and saying held ...
+  - L380 three moneys: 'in D$, at the month's rates · paper held now in US dollars, euros and yen' - in the eight's order, each as the model names it, and saying held...
   - L384 ...and no money the city owes nothing in is named; 'in dollars' is not said of any of them
   - L387 the figure the row carries is the month's coupons in the city's own D$ (Game.getForeignInterestPaidThisMonth()): positive after a month with paper in three m...
   - L396 the screen's row puts ForeignCouponView.note() beside the figure, and the old 'in dollars' is not said anywhere on the screen
@@ -14139,105 +14119,27 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L701 saved and reloaded: the crews' cut and the forest the same
   - L705 ...a month on, the two the same month: Forestry's cash and cut, the forest, the city's cash
 
-## FormatsCheck.java - 73 labelled assertions
+## FormatsCheck.java - 12 labelled assertions
 
-> Proves the shared readable percentage rule (SX1) and the one way a figure
-> of money is written (UX8), without the toolkit.
+> Proves the shared readable percentage rule (SX1), without the toolkit.
 > WHY: centuries of growth printed gains with sixteen digits; cost-basis
 > returns and ratios need multiples, while an observed price span can have a CAGR.
-> And the same money read "$14,155,161.0k" on a card, "16,765,275.6" in a
-> statement and "$1000000B" on an axis, the minus before the sign or after it.
-> 
-> What it proves, a section each:
->   1. to 3. the percentages, the yearly growth, the multiples (SX1).
->   4. Every magnitude from $1 to $10^18 is written in one unit, k, M, B or T,
->      with three significant figures (whole dollars under ten thousand), and
->      reads as what it is to half of its last figure.
-> ...
 
-- **L34 1. ordinary percentages keep their precision and sign**
-  - L36 an ordinary percentage is unchanged:
-  - L38 an ordinary change is unchanged:
-  - L41 a missing figure is a dash
-- **L44 2. yearly growth matches the closed form over the actual months**
-  - L48 the centuries-long gain is its compound yearly rate
-  - L50 an exact doubling every year reads as 100% a year
-  - L52 a short observation is a multiple, never extrapolated to a year
-- **L55 3. ratios and cost-basis returns are different multiples**
-  - L56 a 12-fold ratio is twelve times its base
-  - L57 a gain of eleven times the cost leaves twelve times the cost
-  - L58 cost-basis gains have no invented investment date
-  - L59 trillions have a named scale
-  - L60 a huge one-year gain is still bounded in length
-  - L61 a loss past the original cost keeps its negative meaning
-- **L87 4. every magnitude from $1 to $10^18 in one unit, with three figures**
-  - L104 fixture:
-  - L105 each is whole dollars under ten thousand, then one to three digits and one of k, M, B, T
-  - L106 each reads back as what it is, to half of its third figure
-  - L107 no one prints more than three figures before its unit
-  - L108 \"$412\", \"$8,736\", \"$98.4k\", \"$948M\", \"$1.02T\"
-  - L110 a third figure that says nothing is dropped, \"$2.0T\"; \"$25.0M\" keeps it
-  - L111 a figure is rounded before its unit is chosen: 999.97B is \"$1.0T\" and 9,999.7 is \"$10.0k\"
-  - L113 a thousand trillion is \"$1,000T\", 10^18 \"$1,000,000T\", and nothing is a \"Q\"
-  - L115 no sum is \"$0\", a figure that is not a number is a dash
-- **L119 5. a price keeps its cents while a cent tells two prices apart, and three figures under $1**
-  - L120 \"$41.20\", \"$0.75\", \"$0.0238\", \"$0.000123\"
-  - L123 two prices a cent apart read apart: \"$100.04\" and \"$100.05\", \"$9,999.98\" and \"$9,999.99\"
-  - L134 ...and so does every pair of neighbouring cents from $1 to $10,000,
-  - L135 from ten thousand dollars it is a sum: \"$296.70\" under it, \"$10.0k\" and \"$11.5k\" over
-  - L137 99.996 is \"$100.00\", 9,999.996 is \"$10.0k\" and 0.9996 is \"$1.00\": rounded before the shape is chosen
-  - L139 a share of $9.4382 reads \"$9.44\", where a sum reads \"$9\"
-- **L143 6. a column of mixed magnitudes takes one unit**
-  - L149 the young bank's sheet is in thousands:
-  - L151 ...and its header says the unit once: \"$ thousands\"; \"US$ billions\" in another money
-  - L153 the city's $16.8T is a column of billions, \"16,765.3\"
-  - L180 from $1 to $10^17 the largest fits eight characters
-  - L181 ...and prints three figures at least in every unit but the dollar
-  - L182 ...and no figure of a column carries a letter or a sign of its own
-  - L183 fixture:
-  - L184 ...and every one is its value to half its last digit, \"<0.1\" (\"<1\" of dollars) for one under that, and 0.0 for nothing alone
-  - L185 past it the trillion is the last unit
-  - L189 $1 beside $1B is \"<0.1\" of a million, owed \"−<0.1\", and nothing \"0.0\"
-  - L191 ...in a column of dollars thirty cents are \"<1\", and a thousandth of a cent is the arithmetic's dust, \"0\"
-  - L194 $100,049 and $100,049 are 100.0 and 100.0, their sum 200.1, and the table's head says \"in $ thousands, rounded\"
-  - L199 a failed bank's sheet, $400M of deposits on $2M of assets, is in millions:
-  - L201 ...and one that had failed a year ago, sound now: its columns are read together
-- **L231 7. an axis takes the unit its largest tick needs**
-  - L232 to $4T:
-  - L233 to $2T by a half:
-  - L234 past a thousand trillion:
-  - L235 to $25:
-  - L236 to 15,000 of an index: \"15k\", where it read \"15000.000\"
-  - L237 a gridline a hair off zero is \"0\"
-  - L251 every gridline says its own value
-  - L252 ...one unit down the whole axis
-  - L253 ...and no two say the same
-  - L256 a reading of a rate, an index or a ratio keeps its decimals at any size, so two months' read apart: \"1234.5678\" and \"1234.5679\", \"1234.567\" and \"1234....
-  - L262 the charts' money axis is it: \"$4T\", \"$0\", and \"−$2T\" with the minus before the sign
-  - L269 a log axis to $1T is in trillions all the way:
-  - L287 fixture:
-  - L288 every gridline of a log axis says its own value
-  - L289 ...in one unit down the whole axis
-  - L290 ...and fits beside the plot, nine characters, where the axis spans a million or less
-- **L294 8. the minus is before the sign**
-  - L295 \"−$2.0T\", \"−$412\", \"−$0.0238\", \"−US$5.0M\"
-  - L297 a figure that reads nothing has no minus: \"$0\", and \"0.0\" of dust in a column; forty cents owed are \"−<0.1\" there
-  - L302 a sign after the figure: \"−2.0T kr\", \"2.6M kr\"
-  - L303 ...and its column's header: \"kr millions\"
-- **L310 9. a factor prints three figures at most**
-  - L311 \"×30.7k\", \"×341k\", \"×36.5\", \"×1.25\", \"×0.0251\"
-  - L314 a small one keeps its three figures: \"×0.0004\", \"×0.000123\", \"0.0999×\", and \"×0.10\" from a tenth
-  - L316 ...as a sentence reads it: \"341k×\", \"12.0×\", \"1.00×\"
-  - L328 from a millionth to 10^15 none prints a fourth figure
-  - L329 ...and each reads back as what it is
-  - L330 no factor is a dash
-- **L334 10. a planner's sentence is read in the page's figures**
-  - L335 \"would lose $14,155,161.0k a month\" reads \"would lose $14.2B a month\"
-  - L337 \"($-14,106,717.7k this month)\" reads \"(−$14.1B this month)\"
-  - L338 \"needs $1,922,909 of its own\" reads \"needs $1.92M of its own\"
-  - L340 what is not money, and a price under ten thousand dollars, stays as it was
-  - L342 a foreign sum is not the city's and stays
-  - L343 read twice is read once, and no sentence is none
+- **L18 1. ordinary percentages keep their precision and sign**
+  - L20 an ordinary percentage is unchanged:
+  - L22 an ordinary change is unchanged:
+  - L25 a missing figure is a dash
+- **L28 2. yearly growth matches the closed form over the actual months**
+  - L32 the centuries-long gain is its compound yearly rate
+  - L34 an exact doubling every year reads as 100% a year
+  - L36 a short observation is a multiple, never extrapolated to a year
+- **L39 3. ratios and cost-basis returns are different multiples**
+  - L40 a 12-fold ratio is twelve times its base
+  - L41 a gain of eleven times the cost leaves twelve times the cost
+  - L42 cost-basis gains have no invented investment date
+  - L43 trillions have a named scale
+  - L44 a huge one-year gain is still bounded in length
+  - L45 a loss past the original cost keeps its negative meaning
 
 ## Forms1900Check.java - 172 labelled assertions
 
@@ -15967,7 +15869,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2860 the open Atlantic (40 N, 40 W) gives no one and Canada's interior (60 N, 100 W) gives Canada
   - L2861 ownerAt is the owner layer's, and ownerName names an area as well as a nation (Kosovo)
   - L2962 the ordinal words are 1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 101st 111th 112th (
-  - L2969 usd() writes US$2.24T, US$580B, US$58.1B, US$5.81B, the same in M and k, whole dollars under ten thousand, as every page writes a sum (UX8), and steps up whe...
+  - L2969 usd() writes US$2.24T, US$580B, US$58.1B, US$5.81B, the same in M, a whole number with thousands separated below, and steps up where a rounding reaches the n...
   - L2974 people() writes 1.43B, 41.5M, 390k, 57k (not 57.0k), 5.81k, the whole number below a thousand, and steps up where a rounding reaches the next unit
   - L2975 sig3() keeps three significant figures: 54,300 for 54,321, 1.37, 0.857, 0.86 (not 0.860), 15,800 for 15,812, 150 and 1.30
   - L2982 a hover says the name, \"GDP ... people\", the km from the city and CLICK_FOR_CARD last (
@@ -22438,7 +22340,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L464 ...and a materials industry with works standing (
   - L591 the fund's heaviest page is Search or Activity, the two costed (
 
-## KnownRedsCheck.java - 67 labelled assertions
+## KnownRedsCheck.java - 71 labelled assertions
 
 > The harness for AllChecks' known reds, time limit and resource admission.
 > 
@@ -22502,32 +22404,36 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L196 the full CPU window keeps the ceiling
   - L198 a new CPU sample replaces the oldest
   - L200 an unavailable CPU sample holds until it ages out
-- **L218 6. a harness and its descendants have a limit**
-  - L219 the fixture exercises the wait with a shorter limit than production
-  - L228 the fixture really started its never-ending descendant
-  - L233 a harness over its limit is counted failed
-  - L234 its failing line names the time limit
-  - L236 the never-ending descendant was ended with its parent
-  - L238 a harness that finishes in time keeps its own exit and output
-- **L248 8. a harness's own \"<Name>: N FAILED of TOTAL\" tally follows its assertions, live and in a kept run**
-  - L252 fixture: the tally headed by the harness's name is one of its three red lines
-  - L253 live: a covered assertion covers its exit and its own tally
-  - L255 live: the runner tags the tally known with the assertion
-  - L257 live: the tally without its total, as YoungBankCheck prints it, follows too
-  - L260 live: an uncovered assertion keeps itself, the exit and the tally NEW
-  - L264 a tally headed by another name is an assertion and stays NEW
-  - L265 counts and tallies alone never cover a red
-  - L273 kept: the shell and the common judge read fixture
-  - L276 kept: an untagged log of the tally is known red only
-  - L282 kept: a run the unmended runner tagged NEW is rejudged known red only
-- **L303 9. a harness out of memory on a thread not its main ends at once, its own red**
-  - L310 fixture: without AllChecks' option the thread outlives its error
-  - L311 ...and the child hangs until its limit ends it
-  - L317 the fixture's known assertion came before its end
-  - L318 as AllChecks starts it the child ends itself within
-  - L320 its failing lines name the error
-  - L321 the known assertion covers neither the error nor the exit
-  - L323 the shell's judge names it NEW, the error in its lines
+- **L224 6. a harness and its descendants have a limit**
+  - L225 the fixture exercises the wait with a shorter limit than production
+  - L228 a builder's longer limit is taken
+  - L230 a shorter one never is
+  - L232 with none named, the gate's
+  - L242 asked whether a start is taken, answered
+  - L253 the fixture really started its never-ending descendant
+  - L258 a harness over its limit is counted failed
+  - L259 its failing line names the time limit
+  - L261 the never-ending descendant was ended with its parent
+  - L263 a harness that finishes in time keeps its own exit and output
+- **L273 8. a harness's own \"<Name>: N FAILED of TOTAL\" tally follows its assertions, live and in a kept run**
+  - L277 fixture: the tally headed by the harness's name is one of its three red lines
+  - L278 live: a covered assertion covers its exit and its own tally
+  - L280 live: the runner tags the tally known with the assertion
+  - L282 live: the tally without its total, as YoungBankCheck prints it, follows too
+  - L285 live: an uncovered assertion keeps itself, the exit and the tally NEW
+  - L289 a tally headed by another name is an assertion and stays NEW
+  - L290 counts and tallies alone never cover a red
+  - L298 kept: the shell and the common judge read fixture
+  - L301 kept: an untagged log of the tally is known red only
+  - L307 kept: a run the unmended runner tagged NEW is rejudged known red only
+- **L328 9. a harness out of memory on a thread not its main ends at once, its own red**
+  - L335 fixture: without AllChecks' option the thread outlives its error
+  - L336 ...and the child hangs until its limit ends it
+  - L342 the fixture's known assertion came before its end
+  - L343 as AllChecks starts it the child ends itself within
+  - L345 its failing lines name the error
+  - L346 the known assertion covers neither the error nor the exit
+  - L348 the shell's judge names it NEW, the error in its lines
 
 ## LabourCheck.java - 288 labelled assertions
 
@@ -23272,287 +23178,287 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1975 ...is the row measure() lists, word for word
   - L1978 fixture: the last is over 90% used, and still fine
 - **L1981 the receipt writes its money as the office does**
-  - L1986 fixture: the plot is bought
-  - L1989 the receipt prices the plot as the screens do
-  - L1991 ...and the cash it converted
-  - L1993 ...at the rate as the screens write it
-  - L1995 ...and no thousands with a k stuck on
-- **L2072 the world's totals are kept to the tonne**
-  - L2079 the city stores the world's totals, recomputed to the tonne
-  - L2080 ...and its sea's level
-  - L2089 fixture: an offer with iron in it
-  - L2098 unowned, remaining and extracted add up to the world's, every resource
-  - L2107 a purchase moves exactly what it listed from the world's unowned to the city's ground
-  - L2108 ...and the three still add up to the world's, to the tonne
-  - L2113 extraction moves what was lifted from the ground to the extracted
-  - L2114 ...and the three still add up to the world's (to a part in 1e15)
-- **L2117 a field goes whole to the one piece of ground holding its centre**
-  - L2159 fixture: a new city's centre holds an iron field some of whose sites lie under its first offers
-  - L2160 no offer of a new city's carries any of the field its centre holds: it goes whole with the ground its centre is on
-  - L2202 fixture: fields near the site, some with their sites under more than one piece
-  - L2203 a field's sites' shares of its amount sum to it exactly
-  - L2204 every field is held by one piece of ground at most - a holding or an offer standing - whole, wherever its sites lie
-  - L2213 fixture: an iron field in the nine cells round the founding site
-- **L2234 a new city's iron is a significant investment, and the funding page sizes to it**
-  - L2255 a new default city is offered no iron in its first ring
-  - L2267 buying toward its centre, the offer nearest it each time, lists the founding field
-  - L2270 ...whole, in one offer: every one of its sites and tonnes
-  - L2272 ...with every other iron field centred on its free plots, recounted
-  - L2273 ...and their tonnes, to the tonne
-  - L2279 ...past a new city's founding treasury
-  - L2288 fixture: some of its sites lie outside the offer's rectangle
-  - L2289 the map's hover gives the field to the offer holding its centre, whole: \"
-  - L2292 the funding page's gap is the offer's price here less the cash
-  - L2295 ...its bond's cash covers the gap
-  - L2299 ...and once it is issued the cash covers the offer
-  - L2303 ...which the Buy then buys
-  - L2304 the city gains the whole field's sites
-  - L2305 ...and its tonnes
-  - L2306 ...and the hover gives the field to the city, whole
-- **L2310 the ground is worked out in the order it was bought**
-  - L2322 fixture: an offer with iron, after the centre's
-  - L2329 a million tonnes out comes out of the centre first
-  - L2330 ...leaving the purchase whole
-  - L2333 past the centre's 3 Mt, the centre is worked out
-  - L2334 ...and the rest comes out of the next bought
-  - L2337 ...the holdings' remainders add to what remains
-- **L2340 ground set by hand: the land drawn again, the iron kept**
-  - L2358 the city owns exactly the figure
-  - L2359 ...and its land's dry ground is that figure to within a plot, and never less
-  - L2361 ...all of it in the centre, nothing bought
-  - L2362 its iron sites are kept
-  - L2363 ...and what remains of its tonnes
-  - L2364 ...and what it had taken out
-  - L2367 offers stand round the new centre, each against it
-- **L2369 forest grows back: a twentieth left in sixty years**
-  - L2378 fixture: the city's ground has forest on it
-  - L2381 clearing a month's flows grows nothing back (a load does that)
-  - L2383 each month's end takes FOREST_REGROWTH off what was cut: after twenty years
-  - L2386 ...and after sixty, 95% has grown back
-- **L2388 the best offer for each need**
-  - L2398 room: the most dry ground a dollar the city can afford, never mostly sea
-  - L2406 a shortfall: the cheapest offer whose dry ground covers it
-  - L2416 a deposit: the cheapest offer holding it (LandMarket.cheapestWith()), what the test player buys
-  - L2417 ...for oil the same, or none when no offer holds any
-  - L2419 a coast: the cheapest offer with sea in it
-- **L2434 a city saved and loaded is the same land**
-  - L2441 fixture: the city buys an offer
-  - L2448 fixture: it loads
-  - L2450 the centre, its blocks and the purchase come back field for field, the grid node for node
-  - L2451 ...the purchase's ground by relief as given, foothill, steep, very steep and shallow sea (ET1)
-  - L2458 ...the offers
-  - L2464 ...the others exactly as listed before the purchase
-  - L2465 ...the next offer's id
-  - L2467 ...what was taken out of the ground
-  - L2469 ...the world's totals and its sea's level
-  - L2472 ...the square feet owned
-  - L2473 ...and the office's block level
-  - L2478 its next month plays to the same population
-  - L2480 ...the same cash
-  - L2481 ...and the same land and offers
-- **L2521 an older save's land: refused since 0.7.120 (to 0.7.119 put on the world, once)**
-  - L2551 (
-- **L2632 the test player keeps its ground ahead (0.7.58)**
-  - L2637 the line is the ground in use HORIZON months out, SLACK past it
-  - L2639 ...never more built on than 1 / (1 + SLACK)
-  - L2641 fixture: 99% of the ground is built on, past the line
-  - L2645 past the line, room to grow is weighed at the output from the line to a city built full (0.7.67)
-  - L2654 it bought ground, each purchase counted
-  - L2655 ...until no more is built on than the line
-  - L2657 ...for no more than the cash share
-  - L2659 ...and kept to the line, room to grow is weighed at nothing (0.7.67)
-  - L2673 fixture: built on past .85, within the ground-ahead line
-  - L2674 ...where room to grow is weighed at nothing: the projection's ground holds
-  - L2685 fixture: the best value is past the cash share, inside the cash
-  - L2688 a look the cash share cannot cover buys nothing
-  - L2689 ...and is counted stopped short
-  - L2694 fixture: a city as founded is under the line
-  - L2697 ...and buys nothing
-- **L2731 the test player buys its iron a whole field at a time (0.7.64)**
-  - L2740 the cheapest whole field: the offer holding iron at the least price, whatever its size
-  - L2741 fixture: an Iron Mine would pay, and the city owns no unworked iron site
-  - L2755 a field's payment repays its price here over BUILD_BOND_YEARS at the market's rate
-  - L2758 its mines no more than its sites and than the mining sector could staff
-  - L2760 fixture: a new city of a month staffs none of the field's mines, so it does not pay back
-  - L2768 with the cash to cover it, a field that does not pay back is not bought, nor anything borrowed
-  - L2771 ...and the look is counted, to ask again at the next
-  - L2776 with the cash to cover it, it buys that offer, whole, out of the cash
-  - L2779 ...the cash down by its price here
-  - L2780 ...and nothing borrowed
-  - L2783 with a site unworked it buys no more
-  - L2791 fixture: a few thousand short, which the player's test for borrowing carries
-  - L2796 short, it borrows the funding page's bond for the gap and buys the offer, whole
-  - L2799 ...the bond's cash covering it: the treasury not overdrawn
-  - L2805 fixture: a founding treasury, far short, which the player's test for borrowing refuses
-  - L2810 neither, it buys nothing and borrows nothing
-  - L2819 with no iron listed - a new city's first ring - it buys nothing, and counts the look
-- **L2873 25. the ledger with zones and the forest law (0.7.107)**
-  - L2877 forest is dry ground: part of what the city owns
-  - L2878 ...and with no law, every foot of it free to build on
-  - L2880 a sector with no zone allocates as anyone does
-  - L2881 ...allocated by exactly what was built
-  - L2882 ...and the zone it has not got records nothing
-  - L2884 ...and releases as anyone does
-  - L2889 the ledger closes: owned = built + kept from building + held by zones + free for anyone
-  - L2892 a zoned sector's plot comes off its zone's held ground
-  - L2893 ...allocated up by exactly what was built
-  - L2894 ...recorded as the zone's used ground
-  - L2895 ...and the zone holds that much less
-  - L2897 another sector's plot past the ground free for anyone is refused
-  - L2898 ...and took nothing when it refused
-  - L2899 the ledger still closes
-  - L2903 un-zoned and the law lifted, the free ground is owned less allocated again
-- **L2930 26. the ground by type (0.7.110)**
-  - L2945 fixture: the city holds iron fields of both types
-  - L2973 every resource's sites and tonnes by type add up to its sites and tonnes, exactly
-  - L2974 ...each type's the sites and tonnes of the fields of that type the city holds
-  - L2975 a type not the resource's holds nothing; a resource of one type is all NONE
-  - L2979 W by type: unowned + remaining by type + taken out by type is the world's, to the tonne
-  - L2989 fixture: the ground has a run of each type
-  - L2990 a dig on ANY takes the first run's type and nothing else
-  - L2991 ...and nothing is kept for it: the save carries no E by type
-  - L2997 ...one past the first run takes the next run's type: the walk
-  - L2998 ...W by type to the tonne
-  - L3005 a dig by type lifts what it asked while its type has it
-  - L3006 ...its type's E and the resource's rise by exactly that, the other type's not at all
-  - L3008 ...its type's remainder falls by that, the other's not at all
-  - L3010 ...and from then on the resource keeps its E by type
-  - L3012 ...W by type to the tonne
-  - L3017 a dig on ANY then takes the walk's next unworked tonne, the first run's, not the type dug ahead
-  - L3022 ...and past the first run's end, the other type's next unworked tonne, after what was dug of it by type
-  - L3024 ...W by type to the tonne
-  - L3029 fixture: some remains
-  - L3030 what remains holding by holding adds up to what remains, each type's E out of its own fields
-  - L3036 a dig by type takes at most what remains of its type, then nothing
-  - L3038 ...a type not the resource's gives nothing
-  - L3039 ...W by type to the tonne
-  - L3045 E by type comes back from the save's state to the bit
-  - L3051 ...and a save without it reads as a city that dug all of E on ANY
-  - L3059 ore by fiat is all the first type, its sites and its tonnes
-  - L3072 a works fits on its type's largest piece and not on a site more
-  - L3075 ...a 20-site works only where a field of its type has 20 sites
-  - L3078 1-site works on a type fill every site of it, and not one more
-  - L3081 ...ANY works fill both types' sites, the first type's first
-  - L3086 a standing works the packing cannot place counts against its type's free sites first
-  - L3089 a works taking no site always fits; one on a type not the resource's never
-  - L3095 ...and packing is pure: the same answer every time, nothing moved
-  - L3104 the Iron Mines take one site each, on hematite (on ANY to 0.7.123): committedOn counts their sites, none on ANY
-  - L3108 ...a Large Open-Pit Mine twenty (0.7.124), and the claims fits() packs are each template's type, sites and count
-  - L3118 fixture: a 43-site hematite field by fiat, none magnetite
-  - L3120 the order gate is the packing: past the pit's twenty and the mines' three, one more pit fits on the twenty left and
-- **L3152 27. where the cut and the clearing meet (0.7.138)**
-  - L3158 fixture: the bare ground built on to the foot, forest beyond it, nothing cleared, nothing to salvage
-  - L3162 the crews cut two square kilometres' wood: E
-  - L3164 three square kilometres built past the bare ground clear the two cut over first - no salvage in them - and one
-  - L3166 ...E is the crews' cut moved into C, nothing of it left to regrow
-  - L3167 ...what stands is less only the standing square kilometre
-  - L3168 ...and W holds: unowned + remaining + taken out
-  - L3171 Forestry takes the salvage once: the standing wood, and nothing waits after it
-  - L3172 ...nothing twice
-  - L3176 the crews cut again and stands growing past it bring E to nothing: the forest full again but for the cleared ground
-  - L3178 ...which never grows back: C still the three square kilometres' wood, W exact
-- **L3319 the books by relief (ET1): flat, foothill, steep, very steep and the shallow sea, beside the five areas**
-  - L3336 a generated city is all flat: the centre's, the total's, every purchase's and every offer's dry ground flat, nothing steep, nothing shallow
-  - L3342 fixture: EarthCheck's fixture and its expected figures are beside the classes
-  - L3350 fixture: Perth's window
-  - L3352 Perth (the fixture)
-  - L3359 Medellin
-  - L3360 Halifax
-- **L3435 29. the player's ground: a draft bought as an offer is (BL1)**
-  - L3454 fixture: the office's largest offer has two blocks or more along one axis to cut in halves
-  - L3456 a draft of a rectangle the office listed: one draft, under a negative id (-1, the counter's first), standing in getDrafts()
-  - L3459 ...priced to the cent at what the office listed that rectangle at (measure(): the price struck last)
-  - L3460 ...holding the offer's ground, its relief, its fields and its forest, figure for figure
-  - L3461 ...find() knows it, and the office's own offer of the same ground is still listed under its own id
-  - L3464 ...on a side and place as GridOffers sees its centre from the site, so a holding bought from it records them like any
-  - L3467 quote() is the same measure with no id and nothing kept: the draft's price, id 0, still one draft standing
-  - L3482 drafts of its two halves replace the draft standing: two, under new ids (-2, -3), the whole's id gone
-  - L3486 ...together they cost the whole's price (the rule is linear: the halves differ by at most the one US$5k rounding the pieces add)
-  - L3490 ...hold the whole's area to the square metre
-  - L3491 ...its dry ground
-  - L3492 ...its sea
-  - L3498 ...and every field in it, whole, to one half or the other: the sites and amounts of each resource add up
-  - L3500 drafting the same two rectangles again, in the other order, keeps their ids (the card is keyed by them), each with its own
-  - L3504 a rectangle given twice is one draft
-  - L3509 fixture: the halves are drafted again, the first keeping its id (the other, not standing, takes a new one)
-  - L3510 drafts are not in getListing(): the same offers, none under a negative id, the same count
-  - L3513 ...the going rate is the offers' alone
-  - L3514 ...so are the pickers' bests: the best value, the cheapest, and the shelf the build screens rank
-  - L3516 ...the next offer's number did not move for drafting (no draft takes nextId)
-  - L3517 ...nor did the offers' saved rows, or their relief's, change by a figure: DataSave carries the offers and no draft
-  - L3519 ...and offerIn() and emptyWithRoom() read the twenty-four alone
-  - L3527 update() measures the drafts again at the month's price: ids kept, the world's price level doubled, every draft re-priced
-  - L3530 ...twice what it was to the rounding (LandMarket.PRICE_STEP_USD, US$5k of today's money) each price is struck at (price(): the ground and the resources both ...
-  - L3532 ...and to the cent what an offer of that rectangle would be listed at now
-  - L3542 fixture: the longer draft holds the offer's ground and a block beyond it
-  - L3547 fixture: the offer the longer draft overlaps is on the shelf
-  - L3550 a draft whose ground the city then buys in part keeps its id and holds what is left: the block beyond, less than it held
-  - L3558 a draft whose ground the city came to own whole is dropped at the update that follows the purchase: not found, not listed in getDrafts()
-  - L3560 fixture: the bought-whole draft's ground is the city's, every plot
-  - L3561 a rectangle the city wholly owns, drafted, is no draft
-  - L3564 attach() - a new city, a load, a restatement - drops the drafts
-- **L3567 29b. a draft bought leaves the books as an offer's purchase does**
-  - L3574 fixture: two cities founded alike list the same offer
-  - L3578 the draft is bought through LandManager.buyParcel() as an offer is: the price paid
-  - L3579 ...the owned square feet
-  - L3580 ...the month's land purchases
-  - L3581 ...the blocks purchased, and one purchase in the books
-  - L3583 ...the grid, node for node: the same plots the city's, under the same holding
-  - L3591 ...the city's ground by area and by relief, and its sites and amounts of every resource, to the tonne
-  - L3593 ...the holding records the ground, the fields and the price (its id, side and place are the draft's own)
-  - L3596 ...and the shelf after: the same offers in the same places under the same ids, field for field, the draft's own place listed again as the offer's
-  - L3598 ...and no draft is left
-  - L3609 fixture (
-  - L3611 a draft is bought by Game.buyLandParcel(
-  - L3615 ...the vault falls by the draft's dollars
-  - L3618 ...the vault ends where it began
-  - L3619 ...and the city's pool fell by exactly that, money across the edge
-  - L3621 ...the city owns the draft's dry ground more
-  - L3622 ...the receipt names its area and how it was paid
-  - L3625 the month after, bought
-  - L3627 ...the budget carries the land at the draft's dollars x the rate
-  - L3629 ...and the month's dollars paid for it
-- **L3633 29c. the offers a draft bites leave the shelf, unbought; every other stands as it was**
-  - L3648 fixture: the victim offer has a free block to draft
-  - L3650 fixture: a block of the victim's free ground bites the victim
-  - L3654 fixture: the block is bought
-  - L3661 every offer whose free ground the draft's rectangle met is off the shelf, bought by no one (counted plot by plot:
-  - L3663 ...and every one it did not touch stands with its id, its rectangle, its ground and its price, field for field
-  - L3665 ...the victim's place is listed again, against the city as it stands: free ground, touching what the city owns, under a new id past the old counter
-  - L3668 ...and the shelf is full wherever there is room (an empty place lists once there is: no place waits with room)
-  - L3687 a draft across two offers' ground (and what lies between them) takes off the shelf every offer it met -
-  - L3690 fixture: two offers on one side to draft across
-  - L3716 a draft of ground no offer holds takes no offer off the shelf: all
-- **L3719 29d. drafts are never saved or restored**
-  - L3732 fixture: drafts stand in the city saved, and drafting moved no offer's number
-  - L3733 the AutoBuilder's pick (the build screen's land shortcut), the best offer for a need and the shelf the screens rank are the offers' alone, as they were with ...
-  - L3740 fixture: the save loads
-  - L3741 a city saved holding drafts loads with none, and no negative id is anywhere in the loaded office
-  - L3744 ...its offers come back as saved, field for field, and the next offer's number is as it was
-- **L3782 30. the Ore card covers every ore: each its deposits, tonnes and mines, and \"nothing is digging\" where a deposit has no mine (I13-L)**
-  - L3792 fixture: three iron sites and a coal field with no mine of either, and iron the first row
-  - L3800 every row's figures are the getters the sector pages read: sites, tonnes in the ground, sites the mines take
-  - L3803 ...the oil (a line of its own) and the forest (not in fields) are not rows, and an ore past iron is a row only where a site is owned
-  - L3804 ...and each is dug by the industry that has it: iron by Mining, coal by Coal Mining, copper by Copper Mining, stone by Quarrying, uranium by none
-  - L3812 nothing digging: iron's card says \"3 deposits\" and flags ore that nothing is digging, as it always did
-  - L3814 ...and the card has a line for coal, flagged \"coal that nothing is digging\", Coal Mining the industry it goes to
-  - L3822 fixture: a surface coal mine stands on
-  - L3826 with a mine on every coal deposit coal is not flagged, and the line still shows its mines
-  - L3829 ...while iron, with still no mine, is flagged as before
-  - L3835 fixture: an iron mine stands on
-  - L3838 with a mine on every iron deposit iron is not flagged, and its card reads as it always did
-  - L3846 an ore no industry digs has a line too, its words that none does and no industry to go to
-- **L3864 31. the centre's stamp is kept between its changes and moves with them (AP2)**
-  - L3871 a founded centre's stamp is the hash drawn from its blocks
-  - L3872 ...and asked again, the same
-  - L3875 a restored copy has the original's stamp, kept and drawn
-  - L3881 after a restatement with more ground the stamp is the hash of the new blocks
-  - L3883 ...and is not the stamp it was
-  - L3884 ...asked again, the same
-  - L3885 a copy taken before it keeps the stamp it had
-  - L3888 a copy taken after it has the new stamp
-  - L3894 a second restatement, to less ground, moves the kept stamp again to the hash of its blocks
-  - L3896 ...asked again, the same
+  - L1987 fixture: the plot is bought
+  - L1990 the receipt prices the plot as the screens do
+  - L1992 ...and the cash it converted
+  - L1994 ...at the rate as the screens write it
+  - L1996 ...and no thousands with a k stuck on
+- **L2073 the world's totals are kept to the tonne**
+  - L2080 the city stores the world's totals, recomputed to the tonne
+  - L2081 ...and its sea's level
+  - L2090 fixture: an offer with iron in it
+  - L2099 unowned, remaining and extracted add up to the world's, every resource
+  - L2108 a purchase moves exactly what it listed from the world's unowned to the city's ground
+  - L2109 ...and the three still add up to the world's, to the tonne
+  - L2114 extraction moves what was lifted from the ground to the extracted
+  - L2115 ...and the three still add up to the world's (to a part in 1e15)
+- **L2118 a field goes whole to the one piece of ground holding its centre**
+  - L2160 fixture: a new city's centre holds an iron field some of whose sites lie under its first offers
+  - L2161 no offer of a new city's carries any of the field its centre holds: it goes whole with the ground its centre is on
+  - L2203 fixture: fields near the site, some with their sites under more than one piece
+  - L2204 a field's sites' shares of its amount sum to it exactly
+  - L2205 every field is held by one piece of ground at most - a holding or an offer standing - whole, wherever its sites lie
+  - L2214 fixture: an iron field in the nine cells round the founding site
+- **L2235 a new city's iron is a significant investment, and the funding page sizes to it**
+  - L2256 a new default city is offered no iron in its first ring
+  - L2268 buying toward its centre, the offer nearest it each time, lists the founding field
+  - L2271 ...whole, in one offer: every one of its sites and tonnes
+  - L2273 ...with every other iron field centred on its free plots, recounted
+  - L2274 ...and their tonnes, to the tonne
+  - L2280 ...past a new city's founding treasury
+  - L2289 fixture: some of its sites lie outside the offer's rectangle
+  - L2290 the map's hover gives the field to the offer holding its centre, whole: \"
+  - L2293 the funding page's gap is the offer's price here less the cash
+  - L2296 ...its bond's cash covers the gap
+  - L2300 ...and once it is issued the cash covers the offer
+  - L2304 ...which the Buy then buys
+  - L2305 the city gains the whole field's sites
+  - L2306 ...and its tonnes
+  - L2307 ...and the hover gives the field to the city, whole
+- **L2311 the ground is worked out in the order it was bought**
+  - L2323 fixture: an offer with iron, after the centre's
+  - L2330 a million tonnes out comes out of the centre first
+  - L2331 ...leaving the purchase whole
+  - L2334 past the centre's 3 Mt, the centre is worked out
+  - L2335 ...and the rest comes out of the next bought
+  - L2338 ...the holdings' remainders add to what remains
+- **L2341 ground set by hand: the land drawn again, the iron kept**
+  - L2359 the city owns exactly the figure
+  - L2360 ...and its land's dry ground is that figure to within a plot, and never less
+  - L2362 ...all of it in the centre, nothing bought
+  - L2363 its iron sites are kept
+  - L2364 ...and what remains of its tonnes
+  - L2365 ...and what it had taken out
+  - L2368 offers stand round the new centre, each against it
+- **L2370 forest grows back: a twentieth left in sixty years**
+  - L2379 fixture: the city's ground has forest on it
+  - L2382 clearing a month's flows grows nothing back (a load does that)
+  - L2384 each month's end takes FOREST_REGROWTH off what was cut: after twenty years
+  - L2387 ...and after sixty, 95% has grown back
+- **L2389 the best offer for each need**
+  - L2399 room: the most dry ground a dollar the city can afford, never mostly sea
+  - L2407 a shortfall: the cheapest offer whose dry ground covers it
+  - L2417 a deposit: the cheapest offer holding it (LandMarket.cheapestWith()), what the test player buys
+  - L2418 ...for oil the same, or none when no offer holds any
+  - L2420 a coast: the cheapest offer with sea in it
+- **L2435 a city saved and loaded is the same land**
+  - L2442 fixture: the city buys an offer
+  - L2449 fixture: it loads
+  - L2451 the centre, its blocks and the purchase come back field for field, the grid node for node
+  - L2452 ...the purchase's ground by relief as given, foothill, steep, very steep and shallow sea (ET1)
+  - L2459 ...the offers
+  - L2465 ...the others exactly as listed before the purchase
+  - L2466 ...the next offer's id
+  - L2468 ...what was taken out of the ground
+  - L2470 ...the world's totals and its sea's level
+  - L2473 ...the square feet owned
+  - L2474 ...and the office's block level
+  - L2479 its next month plays to the same population
+  - L2481 ...the same cash
+  - L2482 ...and the same land and offers
+- **L2522 an older save's land: refused since 0.7.120 (to 0.7.119 put on the world, once)**
+  - L2552 (
+- **L2633 the test player keeps its ground ahead (0.7.58)**
+  - L2638 the line is the ground in use HORIZON months out, SLACK past it
+  - L2640 ...never more built on than 1 / (1 + SLACK)
+  - L2642 fixture: 99% of the ground is built on, past the line
+  - L2646 past the line, room to grow is weighed at the output from the line to a city built full (0.7.67)
+  - L2655 it bought ground, each purchase counted
+  - L2656 ...until no more is built on than the line
+  - L2658 ...for no more than the cash share
+  - L2660 ...and kept to the line, room to grow is weighed at nothing (0.7.67)
+  - L2674 fixture: built on past .85, within the ground-ahead line
+  - L2675 ...where room to grow is weighed at nothing: the projection's ground holds
+  - L2686 fixture: the best value is past the cash share, inside the cash
+  - L2689 a look the cash share cannot cover buys nothing
+  - L2690 ...and is counted stopped short
+  - L2695 fixture: a city as founded is under the line
+  - L2698 ...and buys nothing
+- **L2732 the test player buys its iron a whole field at a time (0.7.64)**
+  - L2741 the cheapest whole field: the offer holding iron at the least price, whatever its size
+  - L2742 fixture: an Iron Mine would pay, and the city owns no unworked iron site
+  - L2756 a field's payment repays its price here over BUILD_BOND_YEARS at the market's rate
+  - L2759 its mines no more than its sites and than the mining sector could staff
+  - L2761 fixture: a new city of a month staffs none of the field's mines, so it does not pay back
+  - L2769 with the cash to cover it, a field that does not pay back is not bought, nor anything borrowed
+  - L2772 ...and the look is counted, to ask again at the next
+  - L2777 with the cash to cover it, it buys that offer, whole, out of the cash
+  - L2780 ...the cash down by its price here
+  - L2781 ...and nothing borrowed
+  - L2784 with a site unworked it buys no more
+  - L2792 fixture: a few thousand short, which the player's test for borrowing carries
+  - L2797 short, it borrows the funding page's bond for the gap and buys the offer, whole
+  - L2800 ...the bond's cash covering it: the treasury not overdrawn
+  - L2806 fixture: a founding treasury, far short, which the player's test for borrowing refuses
+  - L2811 neither, it buys nothing and borrows nothing
+  - L2820 with no iron listed - a new city's first ring - it buys nothing, and counts the look
+- **L2874 25. the ledger with zones and the forest law (0.7.107)**
+  - L2878 forest is dry ground: part of what the city owns
+  - L2879 ...and with no law, every foot of it free to build on
+  - L2881 a sector with no zone allocates as anyone does
+  - L2882 ...allocated by exactly what was built
+  - L2883 ...and the zone it has not got records nothing
+  - L2885 ...and releases as anyone does
+  - L2890 the ledger closes: owned = built + kept from building + held by zones + free for anyone
+  - L2893 a zoned sector's plot comes off its zone's held ground
+  - L2894 ...allocated up by exactly what was built
+  - L2895 ...recorded as the zone's used ground
+  - L2896 ...and the zone holds that much less
+  - L2898 another sector's plot past the ground free for anyone is refused
+  - L2899 ...and took nothing when it refused
+  - L2900 the ledger still closes
+  - L2904 un-zoned and the law lifted, the free ground is owned less allocated again
+- **L2931 26. the ground by type (0.7.110)**
+  - L2946 fixture: the city holds iron fields of both types
+  - L2974 every resource's sites and tonnes by type add up to its sites and tonnes, exactly
+  - L2975 ...each type's the sites and tonnes of the fields of that type the city holds
+  - L2976 a type not the resource's holds nothing; a resource of one type is all NONE
+  - L2980 W by type: unowned + remaining by type + taken out by type is the world's, to the tonne
+  - L2990 fixture: the ground has a run of each type
+  - L2991 a dig on ANY takes the first run's type and nothing else
+  - L2992 ...and nothing is kept for it: the save carries no E by type
+  - L2998 ...one past the first run takes the next run's type: the walk
+  - L2999 ...W by type to the tonne
+  - L3006 a dig by type lifts what it asked while its type has it
+  - L3007 ...its type's E and the resource's rise by exactly that, the other type's not at all
+  - L3009 ...its type's remainder falls by that, the other's not at all
+  - L3011 ...and from then on the resource keeps its E by type
+  - L3013 ...W by type to the tonne
+  - L3018 a dig on ANY then takes the walk's next unworked tonne, the first run's, not the type dug ahead
+  - L3023 ...and past the first run's end, the other type's next unworked tonne, after what was dug of it by type
+  - L3025 ...W by type to the tonne
+  - L3030 fixture: some remains
+  - L3031 what remains holding by holding adds up to what remains, each type's E out of its own fields
+  - L3037 a dig by type takes at most what remains of its type, then nothing
+  - L3039 ...a type not the resource's gives nothing
+  - L3040 ...W by type to the tonne
+  - L3046 E by type comes back from the save's state to the bit
+  - L3052 ...and a save without it reads as a city that dug all of E on ANY
+  - L3060 ore by fiat is all the first type, its sites and its tonnes
+  - L3073 a works fits on its type's largest piece and not on a site more
+  - L3076 ...a 20-site works only where a field of its type has 20 sites
+  - L3079 1-site works on a type fill every site of it, and not one more
+  - L3082 ...ANY works fill both types' sites, the first type's first
+  - L3087 a standing works the packing cannot place counts against its type's free sites first
+  - L3090 a works taking no site always fits; one on a type not the resource's never
+  - L3096 ...and packing is pure: the same answer every time, nothing moved
+  - L3105 the Iron Mines take one site each, on hematite (on ANY to 0.7.123): committedOn counts their sites, none on ANY
+  - L3109 ...a Large Open-Pit Mine twenty (0.7.124), and the claims fits() packs are each template's type, sites and count
+  - L3119 fixture: a 43-site hematite field by fiat, none magnetite
+  - L3121 the order gate is the packing: past the pit's twenty and the mines' three, one more pit fits on the twenty left and
+- **L3153 27. where the cut and the clearing meet (0.7.138)**
+  - L3159 fixture: the bare ground built on to the foot, forest beyond it, nothing cleared, nothing to salvage
+  - L3163 the crews cut two square kilometres' wood: E
+  - L3165 three square kilometres built past the bare ground clear the two cut over first - no salvage in them - and one
+  - L3167 ...E is the crews' cut moved into C, nothing of it left to regrow
+  - L3168 ...what stands is less only the standing square kilometre
+  - L3169 ...and W holds: unowned + remaining + taken out
+  - L3172 Forestry takes the salvage once: the standing wood, and nothing waits after it
+  - L3173 ...nothing twice
+  - L3177 the crews cut again and stands growing past it bring E to nothing: the forest full again but for the cleared ground
+  - L3179 ...which never grows back: C still the three square kilometres' wood, W exact
+- **L3320 the books by relief (ET1): flat, foothill, steep, very steep and the shallow sea, beside the five areas**
+  - L3337 a generated city is all flat: the centre's, the total's, every purchase's and every offer's dry ground flat, nothing steep, nothing shallow
+  - L3343 fixture: EarthCheck's fixture and its expected figures are beside the classes
+  - L3351 fixture: Perth's window
+  - L3353 Perth (the fixture)
+  - L3360 Medellin
+  - L3361 Halifax
+- **L3436 29. the player's ground: a draft bought as an offer is (BL1)**
+  - L3455 fixture: the office's largest offer has two blocks or more along one axis to cut in halves
+  - L3457 a draft of a rectangle the office listed: one draft, under a negative id (-1, the counter's first), standing in getDrafts()
+  - L3460 ...priced to the cent at what the office listed that rectangle at (measure(): the price struck last)
+  - L3461 ...holding the offer's ground, its relief, its fields and its forest, figure for figure
+  - L3462 ...find() knows it, and the office's own offer of the same ground is still listed under its own id
+  - L3465 ...on a side and place as GridOffers sees its centre from the site, so a holding bought from it records them like any
+  - L3468 quote() is the same measure with no id and nothing kept: the draft's price, id 0, still one draft standing
+  - L3483 drafts of its two halves replace the draft standing: two, under new ids (-2, -3), the whole's id gone
+  - L3487 ...together they cost the whole's price (the rule is linear: the halves differ by at most the one US$5k rounding the pieces add)
+  - L3491 ...hold the whole's area to the square metre
+  - L3492 ...its dry ground
+  - L3493 ...its sea
+  - L3499 ...and every field in it, whole, to one half or the other: the sites and amounts of each resource add up
+  - L3501 drafting the same two rectangles again, in the other order, keeps their ids (the card is keyed by them), each with its own
+  - L3505 a rectangle given twice is one draft
+  - L3510 fixture: the halves are drafted again, the first keeping its id (the other, not standing, takes a new one)
+  - L3511 drafts are not in getListing(): the same offers, none under a negative id, the same count
+  - L3514 ...the going rate is the offers' alone
+  - L3515 ...so are the pickers' bests: the best value, the cheapest, and the shelf the build screens rank
+  - L3517 ...the next offer's number did not move for drafting (no draft takes nextId)
+  - L3518 ...nor did the offers' saved rows, or their relief's, change by a figure: DataSave carries the offers and no draft
+  - L3520 ...and offerIn() and emptyWithRoom() read the twenty-four alone
+  - L3528 update() measures the drafts again at the month's price: ids kept, the world's price level doubled, every draft re-priced
+  - L3531 ...twice what it was to the rounding (LandMarket.PRICE_STEP_USD, US$5k of today's money) each price is struck at (price(): the ground and the resources both ...
+  - L3533 ...and to the cent what an offer of that rectangle would be listed at now
+  - L3543 fixture: the longer draft holds the offer's ground and a block beyond it
+  - L3548 fixture: the offer the longer draft overlaps is on the shelf
+  - L3551 a draft whose ground the city then buys in part keeps its id and holds what is left: the block beyond, less than it held
+  - L3559 a draft whose ground the city came to own whole is dropped at the update that follows the purchase: not found, not listed in getDrafts()
+  - L3561 fixture: the bought-whole draft's ground is the city's, every plot
+  - L3562 a rectangle the city wholly owns, drafted, is no draft
+  - L3565 attach() - a new city, a load, a restatement - drops the drafts
+- **L3568 29b. a draft bought leaves the books as an offer's purchase does**
+  - L3575 fixture: two cities founded alike list the same offer
+  - L3579 the draft is bought through LandManager.buyParcel() as an offer is: the price paid
+  - L3580 ...the owned square feet
+  - L3581 ...the month's land purchases
+  - L3582 ...the blocks purchased, and one purchase in the books
+  - L3584 ...the grid, node for node: the same plots the city's, under the same holding
+  - L3592 ...the city's ground by area and by relief, and its sites and amounts of every resource, to the tonne
+  - L3594 ...the holding records the ground, the fields and the price (its id, side and place are the draft's own)
+  - L3597 ...and the shelf after: the same offers in the same places under the same ids, field for field, the draft's own place listed again as the offer's
+  - L3599 ...and no draft is left
+  - L3610 fixture (
+  - L3612 a draft is bought by Game.buyLandParcel(
+  - L3616 ...the vault falls by the draft's dollars
+  - L3619 ...the vault ends where it began
+  - L3620 ...and the city's pool fell by exactly that, money across the edge
+  - L3622 ...the city owns the draft's dry ground more
+  - L3623 ...the receipt names its area and how it was paid
+  - L3626 the month after, bought
+  - L3628 ...the budget carries the land at the draft's dollars x the rate
+  - L3630 ...and the month's dollars paid for it
+- **L3634 29c. the offers a draft bites leave the shelf, unbought; every other stands as it was**
+  - L3649 fixture: the victim offer has a free block to draft
+  - L3651 fixture: a block of the victim's free ground bites the victim
+  - L3655 fixture: the block is bought
+  - L3662 every offer whose free ground the draft's rectangle met is off the shelf, bought by no one (counted plot by plot:
+  - L3664 ...and every one it did not touch stands with its id, its rectangle, its ground and its price, field for field
+  - L3666 ...the victim's place is listed again, against the city as it stands: free ground, touching what the city owns, under a new id past the old counter
+  - L3669 ...and the shelf is full wherever there is room (an empty place lists once there is: no place waits with room)
+  - L3688 a draft across two offers' ground (and what lies between them) takes off the shelf every offer it met -
+  - L3691 fixture: two offers on one side to draft across
+  - L3717 a draft of ground no offer holds takes no offer off the shelf: all
+- **L3720 29d. drafts are never saved or restored**
+  - L3733 fixture: drafts stand in the city saved, and drafting moved no offer's number
+  - L3734 the AutoBuilder's pick (the build screen's land shortcut), the best offer for a need and the shelf the screens rank are the offers' alone, as they were with ...
+  - L3741 fixture: the save loads
+  - L3742 a city saved holding drafts loads with none, and no negative id is anywhere in the loaded office
+  - L3745 ...its offers come back as saved, field for field, and the next offer's number is as it was
+- **L3783 30. the Ore card covers every ore: each its deposits, tonnes and mines, and \"nothing is digging\" where a deposit has no mine (I13-L)**
+  - L3793 fixture: three iron sites and a coal field with no mine of either, and iron the first row
+  - L3801 every row's figures are the getters the sector pages read: sites, tonnes in the ground, sites the mines take
+  - L3804 ...the oil (a line of its own) and the forest (not in fields) are not rows, and an ore past iron is a row only where a site is owned
+  - L3805 ...and each is dug by the industry that has it: iron by Mining, coal by Coal Mining, copper by Copper Mining, stone by Quarrying, uranium by none
+  - L3813 nothing digging: iron's card says \"3 deposits\" and flags ore that nothing is digging, as it always did
+  - L3815 ...and the card has a line for coal, flagged \"coal that nothing is digging\", Coal Mining the industry it goes to
+  - L3823 fixture: a surface coal mine stands on
+  - L3827 with a mine on every coal deposit coal is not flagged, and the line still shows its mines
+  - L3830 ...while iron, with still no mine, is flagged as before
+  - L3836 fixture: an iron mine stands on
+  - L3839 with a mine on every iron deposit iron is not flagged, and its card reads as it always did
+  - L3847 an ore no industry digs has a line too, its words that none does and no industry to go to
+- **L3865 31. the centre's stamp is kept between its changes and moves with them (AP2)**
+  - L3872 a founded centre's stamp is the hash drawn from its blocks
+  - L3873 ...and asked again, the same
+  - L3876 a restored copy has the original's stamp, kept and drawn
+  - L3882 after a restatement with more ground the stamp is the hash of the new blocks
+  - L3884 ...and is not the stamp it was
+  - L3885 ...asked again, the same
+  - L3886 a copy taken before it keeps the stamp it had
+  - L3889 a copy taken after it has the new stamp
+  - L3895 a second restatement, to less ground, moves the kept stamp again to the hash of its blocks
+  - L3897 ...asked again, the same
 
 ## LandClassCheck.java - 159 labelled assertions
 
@@ -23711,32 +23617,32 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1129 with a zone, the roll's land is the old expression, to the bit
   - L1131 the ground price the investors read for one more house is the going price, as it was
 - **L1160 7. the screens' words are the model's: the office's prices by class, an offer's ground and note 11**
-  - L1180 the view's ground prices a square metre are ui.Money's, to the digit: three figures under a dollar, the cents under a hundred, whole past it
-  - L1181 ...its sums are ui.Money.money()'s (k from ten thousand, M, B, T), and its US$ marks ui.Money.usd()'s
-  - L1182 ...and the mark replaces the dollar sign as ui.Money.marked() does it
-  - L1196 fixture: a city owning flat, foothill and steep ground, the going price four preparations over the base
-  - L1199 the office has a line for each class the city owns, flat first, each price the land manager's and each US$ price the land market's
-  - L1200 ...the foothill's line says it is the flat price less its preparation, and the steep's that only works use it
-  - L1205 with the going price between the base and the base plus the preparation, the foothill is the base price and its line says why
-  - L1209 ...with it under the base, every class is the going price and the foothill's line says so
-  - L1218 fixture: a city of flat ground and a shelf of flat offers
-  - L1220 the office has no lines for it: the screen draws what it drew
-  - L1231 a foothill offer on the shelf of a flat city brings the foothill's line, and no steep one
-  - L1234 ...a steep and very steep one the steep line and no foothill one
-  - L1237 ...and both, all three
-  - L1249 an offer all flat, or none, has no line
-  - L1254 a mixed offer (50% flat, 30% foothill, 10% steep, 10% very steep) says each class in the dry ground's unit, the steep and very steep as one, what a building ...
-  - L1256 ...the buildable ground is the flat and foothill (LandMarket.buildableSqFt()) and the price the market's priceWithPrepUsd(), over the listed price by the foo...
-  - L1259 an offer with steep ground and no foothill has no preparation to price: its buildable ground is its flat, and the line stops there
-  - L1261 an offer of mountain says its steep ground and that no building can stand on it, with no price for preparation
-  - L1263 an offer all foothill opens with the foothill, capitalised, and is all buildable
-  - L1271 an offer of a few thousand square metres reads in them, every figure in its dry ground's unit
-  - L1311 fixture: houses on flat and foothill ground and mines on steep, the books closed with the going price four preparations over the base
-  - L1332 note 11's lines are the books' land by class in words: a row for each class that holds any, its square kilometres, its price a square metre and its value, in...
-  - L1334 ...each line opens with the label the statement's row is drawn under (landNoteLabel()), the value after it the statement's own
-  - L1336 ...only the works' sector has a steep line, and its line says whose it is
-  - L1338 the game's overload says the same with the city's own mark
-  - L1345 a city of flat ground has no note 11 lines, nor does a month that is not there
+  - L1181 the view's ground prices a square metre are ui.Money's, to the digit: under a dollar to four places, to a thousand to the cent, past it whole
+  - L1182 ...its sums are ui.Money.money()'s (k from ten thousand, M, B, T, Q), and its US$ marks ui.Money.usd()'s
+  - L1183 ...and the mark replaces the dollar sign as ui.Money.marked() does it
+  - L1197 fixture: a city owning flat, foothill and steep ground, the going price four preparations over the base
+  - L1200 the office has a line for each class the city owns, flat first, each price the land manager's and each US$ price the land market's
+  - L1201 ...the foothill's line says it is the flat price less its preparation, and the steep's that only works use it
+  - L1206 with the going price between the base and the base plus the preparation, the foothill is the base price and its line says why
+  - L1210 ...with it under the base, every class is the going price and the foothill's line says so
+  - L1219 fixture: a city of flat ground and a shelf of flat offers
+  - L1221 the office has no lines for it: the screen draws what it drew
+  - L1232 a foothill offer on the shelf of a flat city brings the foothill's line, and no steep one
+  - L1235 ...a steep and very steep one the steep line and no foothill one
+  - L1238 ...and both, all three
+  - L1250 an offer all flat, or none, has no line
+  - L1255 a mixed offer (50% flat, 30% foothill, 10% steep, 10% very steep) says each class in the dry ground's unit, the steep and very steep as one, what a building ...
+  - L1257 ...the buildable ground is the flat and foothill (LandMarket.buildableSqFt()) and the price the market's priceWithPrepUsd(), over the listed price by the foo...
+  - L1260 an offer with steep ground and no foothill has no preparation to price: its buildable ground is its flat, and the line stops there
+  - L1262 an offer of mountain says its steep ground and that no building can stand on it, with no price for preparation
+  - L1264 an offer all foothill opens with the foothill, capitalised, and is all buildable
+  - L1272 an offer of a few thousand square metres reads in them, every figure in its dry ground's unit
+  - L1312 fixture: houses on flat and foothill ground and mines on steep, the books closed with the going price four preparations over the base
+  - L1333 note 11's lines are the books' land by class in words: a row for each class that holds any, its square kilometres, its price a square metre and its value, in...
+  - L1335 ...each line opens with the label the statement's row is drawn under (landNoteLabel()), the value after it the statement's own
+  - L1337 ...only the works' sector has a steep line, and its line says whose it is
+  - L1339 the game's overload says the same with the city's own mark
+  - L1346 a city of flat ground has no note 11 lines, nor does a month that is not there
 
 ## LandNationsCheck.java - 127 labelled assertions
 
@@ -26872,86 +26778,86 @@ _(this harness does not label its checks through a helper - it prints its findin
 >     by a "$" the code now routes through the writer. Section 1 holds the
 > ...
 
-  - L160 in a \"$\" city each foreign money has its own mark, and no one's is the city's
-  - L161 ...and the sign a page says in its prose is the one its figures carry: Money.ours() and Money.sign()
-  - L164 fixture: a city that signs its money \"€\", after
-  - L165 ...writes the euro of the vault by its code, \"EUR 2.6M\", and the others by their marks
-  - L168 a \"¥\" city writes the yen \"JPY \", the yuan \"CN¥\" as ever
-  - L170 a city that signs its money \"CHF\" writes the franc by name, \"Swiss franc 2.6M\"
-- **L177 MoneySignCheck: the money's sign, before or after the figure, one writer, and the default unchanged (FM1)**
-- **L189 1**
-  - L191 fixture: the static formatters write the Danzik dollar, \"$\" before
-  - L210 marked() with the \"$\" before is the old code's text for every mark and every shape of text
-  - L211 ...the foreign mark placed in the sign's place, a minus staying outside it: \"-$5\" is \"-US$5\", \"$-5\" is \"US$-5\"
-- **L214 2**
-  - L221 a \"$\" before is \"$2.6M\"
-  - L222 a letter before gets a space: \"CHF 2.6M\"
-  - L223 a sign ending in a symbol does not: \"R$2.6M\"
-  - L224 a letter after gets a space: \"2.6M kr\"
-  - L225 a symbol after does not: \"2.6M€\"
-  - L226 a sign that starts with a letter, after, does: \"2.6M T¥\"; the yen alone does not
-  - L228 write() never moves a minus: \"$\" before writes \"-5\" as \"$-5\", as String.format(\"$%,.0f\", -5.0) printed
-  - L230 ...a sign after leaves it in front of the figure: \"-5 kr\"; a caller's \"-\" + write(\"5\") is \"-$5\"
-- **L233 3**
-  - L239 a sign the vault's moneys use takes the money's initial: $ ¥ € £ C$ A$ S$
-  - L242 a sign of the city's own stands alone: kr zł R$ Kč Fr ₹
-  - L243 the Danzik dollar's is \"D$\", a derived money's the city's initial and \"$\": \"A$\" for Arden
-  - L245 a typed money with the old two arguments keeps the initial and \"$\", the sign before
-- **L249 4**
-  - L252 fixture: a krona, \"kr\" after, which stands alone when qualified
-  - L258 the formatters write the krona
-  - L276 no \"$\" in money, moneyFull, cash, unitPrice, signed, signedTight, Formats.cash and amount, at all
-  - L277 ...each ends in \" kr\" (a \"+\", \"-\" or \"−\" in front of it)
-  - L278 usd() and usdFull() are what a \"$\" city writes, and marked(mark, money(x)) for each of the nine marks
-  - L279 a minus stays in front: \"−5,000 kr\", \"−5,000 kr\" and \"+5,000 kr\"
-  - L281 a figure that rounds to nothing is \"0 kr\", with no sign on it
-  - L282 the foreign mark takes the sign's place: \"-5 kr\" is \"-US$5\", \"2.6M kr a month\" is \"US$2.6M a month\"
-  - L284 ...a mark that carries its own space keeps it: \"CHF 2.6M\"; no sign found, the mark and the text
-  - L286 the city's own sign as the mark (the screens' marked(sym(), shown)) keeps its place: \"2.6M kr\", not \"kr2.6M\"
-  - L290 ...and a symbol's: a yen after, \"2.6M¥\" marked \"¥\" is \"2.6M¥\"; \"US$\" still goes in front
-  - L293 ...and a letter's before keeps its space: \"CHF 2.6M\", not \"CHF2.6M\"
-  - L295 isZero(money(0)) is true and isZero(money(5)) false
-  - L296 write(), ours() and sign() speak for the city: \"12 kr\", \"kr\", \"kr\"
-  - L299 ...and with the \"$\" before: isZero(money(0)) true, isZero(money(5)) false, \"$12\", \"$\", \"$\"
-  - L303 a letter before, \"CHF\": \"CHF 2.6M\" marked is \"US$2.6M\", \"-CHF 5\" is \"-US$5\"
-  - L306 a symbol after: \"2.6M€\" marked is \"US$2.6M\"
-  - L308 a letter-first sign after: \"2.6M T¥ a month\" marked is \"US$2.6M a month\"
-  - L312 the Danzik dollar is back for what comes after
-- **L314 5**
-  - L320 a sign of one to three characters passes ($ kr zł CHF T¥ € R$ ₹, trimmed, three letters outside the BMP)
-  - L324 empty, longer than
-  - L325 MAX_SIGN_LENGTH is three
-  - L326 a refusal says why in a sentence
-  - L329 typed(name, code, sign, after) takes the sign trimmed and its place, the code upper-cased
-  - L332 ...with a sign that needs the letter, the initial in front of it: \"T¥\"
-  - L333 ...null when the sign, the name or the code does not pass
-  - L337 the old typed(name, code) is the \"$\" before
-  - L338 a money's place is part of what it is: kr after is not kr before
-  - L342 a currency with no place given is before
-- **L344 6**
-  - L349 fixture: a city founded with the krona; the formatters write it
-  - L350 saved
-  - L354 the load reads the place back: kr, after, qualified \"kr\"
-  - L355 ...the whole money, as it was founded
-  - L356 ...and Currency.writing() after the load is that money
-  - L359 a city on the default founding writes \"$\" before, and founding it sets the formatters to it
-  - L361 saved
-  - L363 ...and loaded, the default comes back with its \"$\" before the figure
-  - L367 a save from before FM1 has no place on file and reads before
-- **L369 7**
-  - L375 fixture: the font can refuse a sign - a Chinese character and a money bag are not in Plex
-  - L377 every sign the founding row offers is one the font draws
-  - L378 every candidate it dropped is one the font refuses
-  - L381 ...the offered ones are the candidates in their own order
-  - L382 \"$\", \"€\", \"£\", \"¥\" and \"kr\" are offered
-  - L390 a city founded with a typed \"kr\"-after money has its place
-  - L391 ...and the static formatters write that money once it is founded
-  - L397 using() draws in the money it is given
-  - L398 ...and restores the one it found
-  - L401 ...whichever that was: a drawing of the \"$\" inside a krona's window
-  - L408 ...also when the drawing throws, and the throw is the caller's
+- **L154 MoneySignCheck: the money's sign, before or after the figure, one writer, and the default unchanged (FM1)**
+- **L166 1**
+  - L168 fixture: the static formatters write the Danzik dollar, \"$\" before
+  - L187 marked() with the \"$\" before is the old code's text for every mark and every shape of text
+  - L188 ...the foreign mark placed in the sign's place, a minus staying outside it: \"-$5\" is \"-US$5\", \"$-5\" is \"US$-5\"
+- **L191 2**
+  - L198 a \"$\" before is \"$2.6M\"
+  - L199 a letter before gets a space: \"CHF 2.6M\"
+  - L200 a sign ending in a symbol does not: \"R$2.6M\"
+  - L201 a letter after gets a space: \"2.6M kr\"
+  - L202 a symbol after does not: \"2.6M€\"
+  - L203 a sign that starts with a letter, after, does: \"2.6M T¥\"; the yen alone does not, its qualified sign does
+  - L205 write() never moves a minus: \"$\" before writes \"-5\" as \"$-5\", as String.format(\"$%,.0f\", -5.0) printed
+  - L207 ...a sign after leaves it in front of the figure: \"-5 kr\"; a caller's \"-\" + write(\"5\") is \"-$5\"
+  - L209 writeQualified() is the same with the qualified sign: \"D$2.6M\", \"2.6M A€\"
+  - L211 local() and qualified() are write() and writeQualified()
+- **L214 3**
+  - L220 a sign the vault's moneys use takes the money's initial: $ ¥ € £ C$ A$ S$
+  - L223 a sign of the city's own stands alone: kr zł R$ Kč Fr ₹
+  - L224 the Danzik dollar's is \"D$\", a derived money's the city's initial and \"$\": \"A$\" for Arden
+  - L226 a typed money with the old two arguments keeps the initial and \"$\", the sign before
+  - L228 qualify() rewrites a figure its money wrote: \"$5\" is \"D$5\", \"-$5\" is \"-D$5\"
+  - L230 ...leaves a sign that is its own qualified one alone: \"5 kr\"
+  - L231 ...and writes the space a letter needs: \"5¥\" is \"5 T¥\", the same as writeQualified()
+  - L233 ...the text unchanged where its sign is not found
+- **L235 4**
+  - L238 fixture: a krona, \"kr\" after, which stands alone when qualified
+  - L244 the formatters write the krona
+  - L263 no \"$\" in money, moneyFull, cash, unitPrice, signed, signedTight, Formats.cash and amount, at all
+  - L264 ...each ends in \" kr\" (a \"+\", \"-\" or \"−\" in front of it)
+  - L265 usd() and usdFull() are what a \"$\" city writes, and marked(mark, money(x)) for each of the nine marks
+  - L266 qualify() of money(x) is unchanged for a sign that stands alone
+  - L267 a minus stays in front: \"-5,000 kr\", \"−5,000 kr\" and \"+5,000 kr\"
+  - L269 a figure that rounds to nothing is \"0 kr\", with no sign on it
+  - L270 the foreign mark takes the sign's place: \"-5 kr\" is \"-US$5\", \"2.6M kr a month\" is \"US$2.6M a month\"
+  - L272 ...a mark that carries its own space keeps it: \"CHF 2.6M\"; no sign found, the mark and the text
+  - L274 the city's own sign as the mark (the screens' marked(sym(), shown)) keeps its place: \"2.6M kr\", not \"kr2.6M\"
+  - L278 ...and its qualified sign after: a yen after, \"2.6M¥\" marked \"T¥\" is \"2.6M T¥\"; \"US$\" still goes in front
+  - L281 isZero(money(0)) is true and isZero(money(5)) false
+  - L282 write(), ours() and sign() speak for the city: \"12 kr\", \"kr\", \"kr\"
+  - L285 ...and with the \"$\" before: isZero(money(0)) true, isZero(money(5)) false, \"$12\", \"D$\", \"$\"
+  - L289 a letter before, \"CHF\": \"CHF 2.6M\" marked is \"US$2.6M\", \"-CHF 5\" is \"-US$5\"
+  - L292 a symbol after: \"2.6M€\" marked is \"US$2.6M\"
+  - L294 a letter-first sign after: \"2.6M T¥ a month\" marked is \"US$2.6M a month\"
+  - L298 the Danzik dollar is back for what comes after
+- **L300 5**
+  - L306 a sign of one to three characters passes ($ kr zł CHF T¥ € R$ ₹, trimmed, three letters outside the BMP)
+  - L310 empty, longer than
+  - L311 MAX_SIGN_LENGTH is three
+  - L312 a refusal says why in a sentence
+  - L315 typed(name, code, sign, after) takes the sign trimmed and its place, the code upper-cased
+  - L318 ...with a sign that needs the letter, the initial in front of it: \"T¥\"
+  - L319 ...null when the sign, the name or the code does not pass
+  - L323 the old typed(name, code) is the \"$\" before
+  - L324 a money's place is part of what it is: kr after is not kr before
+  - L328 a currency with no place given is before
+- **L330 6**
+  - L335 fixture: a city founded with the krona; the formatters write it
+  - L336 saved
+  - L340 the load reads the place back: kr, after, qualified \"kr\"
+  - L341 ...the whole money, as it was founded
+  - L342 ...and Currency.writing() after the load is that money
+  - L345 a city on the default founding writes \"$\" before, and founding it sets the formatters to it
+  - L347 saved
+  - L349 ...and loaded, the default comes back with its \"$\" before the figure
+  - L353 a save from before FM1 has no place on file and reads before
+- **L355 7**
+  - L361 fixture: the font can refuse a sign - a Chinese character and a money bag are not in Plex
+  - L363 every sign the founding row offers is one the font draws
+  - L364 every candidate it dropped is one the font refuses
+  - L367 ...the offered ones are the candidates in their own order
+  - L368 \"$\", \"€\", \"£\", \"¥\" and \"kr\" are offered
+  - L376 a city founded with a typed \"kr\"-after money has its place
+  - L377 ...and the static formatters write that money once it is founded
+  - L383 using() draws in the money it is given
+  - L384 ...and restores the one it found
+  - L387 ...whichever that was: a drawing of the \"$\" inside a krona's window
+  - L394 ...also when the drawing throws, and the throw is the caller's
 
-## MoneyWordsCheck.java - 43 labelled assertions
+## MoneyWordsCheck.java - 33 labelled assertions
 
 > The words of every page, read off the nodes, in a city whose money is written after the figure (FM1). Not part of the game.
 > 
@@ -26967,55 +26873,44 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   1. The fixture: the same pages of a "$" city show "$", and the Krona's show " kr" - a page that draws nothing would pass
 > ...
 
-- **L275 MoneyWordsCheck: every word of every page, in a city whose money is written \"2.6M kr\" (FM1)**
-- **L301 1**
-  - L309 the Krona's money is the one founded: written after the figure, \"kr\"
-  - L310 both cities drew the same pages
-  - L311 the \"$\" city's pages show \"$\" (at least
-  - L312 the Krona's pages show \" kr\" (at least
-- **L314 2**
-  - L332 no string of any page holds a \"$\" that is not a foreign mark's
-- **L347 5. one way on every page: the city's one sign, the minus before it, its unit, and a foreign sign only where two moneys meet**
-  - L349 fixture: the \"$\" city's money has a qualified sign of its own, \"
-  - L350 the \"$\" city writes its money \"$\" on every page, never \"
-  - L351 the minus is before the sign, and a true one: no \"$-5\", no \"$−5\", no \"-$5\"
-  - L353 ...on the Krona's: no \"-5 kr\" with a hyphen for a minus
-  - L354 no figure is in a unit past T, nor four digits of a unit under it: no \"$2.2Q\", \"$14,155,161.0k\", \"$4000B\"
-  - L356 ...nor a figure in text of ten thousand dollars with every digit: no \"$948,454\"
-  - L371 fixture: the pages where two moneys meet show \"
-  - L373 ...and no other page does
-  - L391 fixture:
-  - L392 ...and each such page says its figures are rounded
-- **L415 4. the builders' tooltip (FC2) takes a typed name with a \"%\" in it as a word, never as a format**
-  - L417 fixture: \"100% Crown\" is a money the player may type, a \"%\" in its name
-  - L425 the tooltip is written whole
-  - L426 ...and names the money as typed: \"a strong 100% Crown makes them cheaper\"
-- **L432 3. household money by stage, former tier, owners, estates and investment taxes (HS3)**
-  - L473 two former tiers survive the estate month
-  - L474 dying alone caused estate cash, repayment and write-off
-  - L492 the census supplied an investor at the elite tier
-  - L499 the investor actually buys the lot
-  - L502 the investor actually sells at a gain
-  - L504 the fills and dividend cause both tax lines
-  - L514 the page names
-  - L516 the stage has its own clickable cell:
-  - L519 opening the stage shows its own ledger
-  - L521 the stage's statement count is its model census
-  - L523 the stage's open ledger shows its own savings
-  - L526 both former tiers are named on the page
-  - L527 the owner family has its own line
-  - L538 the longest shape, tier and stage caption is shown in full with the books stacked
-  - L543 the open ledger shows the model's savings for
-  - L550 the page shows the model's
-  - L552 the fixture records a yearly debt survey
-  - L562 debt table names the kinds and the holder median,
-  - L565 debt burden uses the selected tier and stage's model
-  - L570 the untiered stage filter uses its own population
-  - L576 yearly view reads the saved survey instead of today's changed book
-  - L589 the stage page kept equals the page built new
-  - L599 the real redraw keeps the same scroller and its position
-  - L600 the redraw updates the estate line to the new month's model
-  - L602 the redraw retains the month's disclosure nodes
+- **L271 MoneyWordsCheck: every word of every page, in a city whose money is written \"2.6M kr\" (FM1)**
+- **L297 1**
+  - L305 the Krona's money is the one founded: written after the figure, \"kr\"
+  - L306 both cities drew the same pages
+  - L307 the \"$\" city's pages show \"$\" (at least
+  - L308 the Krona's pages show \" kr\" (at least
+- **L310 2**
+  - L328 no string of any page holds a \"$\" that is not a foreign mark's
+- **L339 4. the builders' tooltip (FC2) takes a typed name with a \"%\" in it as a word, never as a format**
+  - L341 fixture: \"100% Crown\" is a money the player may type, a \"%\" in its name
+  - L349 the tooltip is written whole
+  - L350 ...and names the money as typed: \"a strong 100% Crown makes them cheaper\"
+- **L356 3. household money by stage, former tier, owners, estates and investment taxes (HS3)**
+  - L397 two former tiers survive the estate month
+  - L398 dying alone caused estate cash, repayment and write-off
+  - L416 the census supplied an investor at the elite tier
+  - L423 the investor actually buys the lot
+  - L426 the investor actually sells at a gain
+  - L428 the fills and dividend cause both tax lines
+  - L438 the page names
+  - L440 the stage has its own clickable cell:
+  - L443 opening the stage shows its own ledger
+  - L445 the stage's statement count is its model census
+  - L447 the stage's open ledger shows its own savings
+  - L450 both former tiers are named on the page
+  - L451 the owner family has its own line
+  - L462 the longest shape, tier and stage caption is shown in full with the books stacked
+  - L467 the open ledger shows the model's savings for
+  - L474 the page shows the model's
+  - L476 the fixture records a yearly debt survey
+  - L486 debt table names the kinds and the holder median,
+  - L489 debt burden uses the selected tier and stage's model
+  - L494 the untiered stage filter uses its own population
+  - L500 yearly view reads the saved survey instead of today's changed book
+  - L513 the stage page kept equals the page built new
+  - L523 the real redraw keeps the same scroller and its position
+  - L524 the redraw updates the estate line to the new month's model
+  - L526 the redraw retains the month's disclosure nodes
 
 ## MonthPostsCheck.java - 0 labelled assertions
 
@@ -36033,9 +35928,9 @@ _(no printed sections or labelled assertions found)_
   - L852 ...so the cash-flow statement K's copy missed on rounding alone is within it
   - L858 a cent never moves: a cent or a part in a trillion, at every size, as before
   - L859 ...and a size that is not a number keeps the floor alone
-- **L865 money at that size reads in trillions, three figures, no unit past it**
-  - L867 a 10 billion city's treasury, 2.6e13 units (the study's), reads in trillions
-  - L868 ...a million trillion and more is grouped, to three figures
+- **L865 money at that size reads in its own unit**
+  - L867 a 10 billion city's treasury, 2.6e13 units (the study's), reads in quadrillions
+  - L868 ...a thousand quadrillion and more is grouped
   - L869 ...a negative one keeps its sign
   - L870 ...and a trillion still reads as one
   - L872 cash() prints every whole dollar a double holds, as before
