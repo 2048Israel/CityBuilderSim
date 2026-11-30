@@ -1,4 +1,4 @@
-# HousingCheck.java - 1,153 lines · 12 methods · 1 constants · harnesses
+# HousingCheck.java - 1,154 lines · 12 methods · 1 constants · harnesses
 
 `ham/citybuildersim/HousingCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -97,17 +97,17 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 1087 | **type** `public class HousingCheck` | Audits the three subsystems that describe the same housing, every month, and makes them agree. |
+| 67 | 1088 | **type** `public class HousingCheck` | Audits the three subsystems that describe the same housing, every month, and makes them agree. |
 | 74 | 8 | `static void near(String what, int month, double actual, double expected)` |  |
 | 83 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 88 | 722 | `public static void main(String[] args)` |  |
-| 811 | 87 | `static void homesKeepHeadroomOverDemand()` |  |
-| 899 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
-| 907 | 7 | `static void legacyHousingMenu(Game g)` | These controlled HD1/RN1-H fixtures retain their original three-form choice set. |
-| 921 | 15 | `static boolean assertGlutLegsNotLifted(ham.citybuildersim.sectors.RealEstate re, int month)` | A leg under GLUT_PRESSURE is its own cost times its scarcity and is not lifted to cover the carry (RN1, 2026-11-09). |
-| 950 | 85 | `static void heldRateRentsItsGlutAtNoLift()` | RN1, 2026-11-09. |
-| 1044 | 63 | `static void aClosedHomesDebtIsTheLandlordsLoss()` | RN1, 2026-11-09. |
-| 1120 | 20 | `static void anExactPackingLeavesNobody()` | AN EXACT PACKING LEAVES NOBODY (OE1, 2026-11-20). |
-| 1141 | 3 | `static void isNear(String label, double actual, double expected)` |  |
-| 1145 | 8 | `static void assertNotMore(String what, int month, double actual, double ceiling)` |  |
+| 88 | 723 | `public static void main(String[] args)` |  |
+| 812 | 87 | `static void homesKeepHeadroomOverDemand()` |  |
+| 900 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
+| 908 | 7 | `static void legacyHousingMenu(Game g)` | These controlled HD1/RN1-H fixtures retain their original three-form choice set. |
+| 922 | 15 | `static boolean assertGlutLegsNotLifted(ham.citybuildersim.sectors.RealEstate re, int month)` | A leg under GLUT_PRESSURE is its own cost times its scarcity and is not lifted to cover the carry (RN1, 2026-11-09). |
+| 951 | 85 | `static void heldRateRentsItsGlutAtNoLift()` | RN1, 2026-11-09. |
+| 1045 | 63 | `static void aClosedHomesDebtIsTheLandlordsLoss()` | RN1, 2026-11-09. |
+| 1121 | 20 | `static void anExactPackingLeavesNobody()` | AN EXACT PACKING LEAVES NOBODY (OE1, 2026-11-20). |
+| 1142 | 3 | `static void isNear(String label, double actual, double expected)` |  |
+| 1146 | 8 | `static void assertNotMore(String what, int month, double actual, double ceiling)` |  |
 

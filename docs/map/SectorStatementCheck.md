@@ -1,4 +1,4 @@
-# SectorStatementCheck.java - 1,367 lines · 30 methods · 7 constants · harnesses
+# SectorStatementCheck.java - 1,368 lines · 30 methods · 7 constants · harnesses
 
 `ham/citybuildersim/SectorStatementCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -77,22 +77,22 @@
 | 275 | · · 1. the income statement |
 | 334 | · · 2. the cash flow |
 | 350 | · · 3. the classified sheet |
-| 398 | · · 4. the equity statement |
-| 446 | · · 5. the bank |
-| 482 | · 8, a month |
-| 516 | · 1-5 |
-| 549 | · 6 |
-| 821 | · 7 |
-| 861 | · 6, an older save |
-| 919 | · 8 |
-| 940 | · 9 |
-| 1059 | 4. AND EVERY FIGURE ON THE PAGE IS A FIGURE (2026-09-16) |
-| 1140 | · · the sheet |
-| 1145 | · · the income statement |
-| 1159 | · · the cash flow |
-| 1253 | · AND IT HAS TO SURVIVE A SAVE. |
-| 1285 | · · and the month after |
-| 1291 | · 5. CONSTRUCTION'S MATERIALS ARE THE STATEMENT'S MONTH (A5, 0.7.46) |
+| 399 | · · 4. the equity statement |
+| 447 | · · 5. the bank |
+| 483 | · 8, a month |
+| 517 | · 1-5 |
+| 550 | · 6 |
+| 822 | · 7 |
+| 862 | · 6, an older save |
+| 920 | · 8 |
+| 941 | · 9 |
+| 1060 | 4. AND EVERY FIGURE ON THE PAGE IS A FIGURE (2026-09-16) |
+| 1141 | · · the sheet |
+| 1146 | · · the income statement |
+| 1160 | · · the cash flow |
+| 1254 | · AND IT HAS TO SURVIVE A SAVE. |
+| 1286 | · · and the month after |
+| 1292 | · 5. CONSTRUCTION'S MATERIALS ARE THE STATEMENT'S MONTH (A5, 0.7.46) |
 
 ## Constants
 
@@ -101,10 +101,10 @@
 | 94 | `SectorStatementCheck.CENT` | `.00001` | A cent, in the model's thousands. |
 | 132 | `SectorStatementCheck.tallies` | `new LinkedHashMap<>()` | The tallies of one city's run, by identity. |
 | 263 | `SectorStatementCheck.bondsSoonBefore` | `new LinkedHashMap<>()` | Last month's bonds falling due within a year, by sector: what this month's bond repayments must be inside. |
-| 607 | `SectorStatementCheck.SOLD_MONTHS` | `48` | The months the calm town is given to sell its builders' spare points abroad (ForeignCrewsCheck 5 gives it 24 to run its queue down, and 24 more). |
-| 609 | `SectorStatementCheck.SOLD_SLOT` | `11, STRUCK_SLOT = 12` | The scratch slots the builders' sale is saved in: the month it is pending, and the month it is struck. |
-| 864 | `SectorStatementCheck.NEW_FIELDS` | `{ "paidIn", "founded", "paidInDerived", "loanFees", "premiums", "bondCosts", ...` | The S2 fields a save from before 0.7.75 does not carry in its books' months. |
-| 1102 | `SectorStatementCheck.BooksAudit.TOLERANCE` | `1e-6` | Everything here is in thousands, so a tenth of a cent is plenty. |
+| 608 | `SectorStatementCheck.SOLD_MONTHS` | `48` | The months the calm town is given to sell its builders' spare points abroad (ForeignCrewsCheck 5 gives it 24 to run its queue down, and 24 more). |
+| 610 | `SectorStatementCheck.SOLD_SLOT` | `11, STRUCK_SLOT = 12` | The scratch slots the builders' sale is saved in: the month it is pending, and the month it is struck. |
+| 865 | `SectorStatementCheck.NEW_FIELDS` | `{ "paidIn", "founded", "paidInDerived", "loanFees", "premiums", "bondCosts", ...` | The S2 fields a save from before 0.7.75 does not carry in its books' months. |
+| 1103 | `SectorStatementCheck.BooksAudit.TOLERANCE` | `1e-6` | Everything here is in thousands, so a tenth of a cent is plenty. |
 
 ## Fields (state)
 
@@ -119,17 +119,17 @@
 | 137 | `static int statements, outsideMonths, splitCounted, splitMissing, owedMissing, dueSoonMonths, residualShown...` | What the cities caused: sector-months with each condition. |
 | 141 | `static int upfrontMonths, bondCostMonths, foundedMonths, issuedMonths, boughtBackMonths, derivedMonths, sto...` | ...and S2's (0.7.75): sector-months with each of the new lines, and with each flow of the debt schedule. |
 | 146 | `static int expensedMonths` | ...and 0.7.102's (A16): sector-months that expensed some of what their borrowing cost them up front. |
-| 582 | `static String worstRow` | The row the last comparison missed worst on, for the message. |
-| 1054 | `static int fails` |  |
-| 1055 | `static int months` |  |
-| 1056 | `static int statements` |  |
-| 1057 | `static int screenLines` |  |
+| 583 | `static String worstRow` | The row the last comparison missed worst on, for the message. |
+| 1055 | `static int fails` |  |
+| 1056 | `static int months` |  |
+| 1057 | `static int statements` |  |
+| 1058 | `static int screenLines` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 87 | 1281 | **type** `public class SectorStatementCheck` | The sector statements (0.7.74, batch S1): SectorStatements' formal statements held to the model's own figures, every sector and the bank, every month of two played cities, and across a save. |
+| 87 | 1282 | **type** `public class SectorStatementCheck` | The sector statements (0.7.74, batch S1): SectorStatements' formal statements held to the model's own figures, every sector and the bank, every month of two played cities, and across a save. |
 | 96 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 101 | 5 | `static void quietly(Runnable r)` |  |
 | 108 | 22 | **type** `static final class Tally` | One identity's tally over a run: how many times it was checked, how many missed by more than a cent, and the worst miss. |
@@ -147,64 +147,64 @@
 | 240 | 11 | `static Game youngCity(Path root)` | A plain founding three years old, for section 9's F11: its labour is slack (about four in ten of its workers have no job), so a building that would lose money still passes its staffing gate and stops first at the land. |
 | 253 | 6 | `static void months(Game g, int n)` | Months played one at a time, each audited. |
 
-### one month (lines 260-481)
+### one month (lines 260-482)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 266 | 215 | `static void audit(Game g)` | Every sector's four statements and the bank's two, held to the model. |
+| 266 | 216 | `static void audit(Game g)` | Every sector's four statements and the bank's two, held to the model. |
 
-### 8, a month (lines 482-515)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 492 | 23 | `static void scheduleOf(String key, SectorBooks books, SectorBooks.SectorMonth now, String at)` | The debt schedule (R7), this month: each kind closes from last month's sheet to this month's; and from close to close the running totals are the month's own figures - the loans' principal written (what it was handed a... |
-
-### 1-5 (lines 516-548)
+### 8, a month (lines 483-516)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 518 | 30 | `static void everyMonth()` |  |
+| 493 | 23 | `static void scheduleOf(String key, SectorBooks books, SectorBooks.SectorMonth now, String at)` | The debt schedule (R7), this month: each kind closes from last month's sheet to this month's; and from close to close the running totals are the month's own figures - the loans' principal written (what it was handed a... |
 
-### 6 (lines 549-820)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 552 | 10 | `static Map<String, double[]> rows(SectorStatements.Table t)` | Every row of a table, this month and last, as text to the cent: what a save must keep. |
-| 564 | 16 | `static double compare(Map<String, double[]> a, Map<String, double[]> b, Set<String> skip)` | The rows two tables share, compared to the cent; @return the worst miss, infinite for a figure one knows and the other does not. |
-| 585 | 6 | `static boolean sameDebt(SectorBooks.Debt x, SectorBooks.Debt y)` | Two of R1 and R2's records the same to the cent, field by field: both null, or every array alike. |
-| 592 | 6 | `static boolean near(double[][] x, double[][] y)` |  |
-| 599 | 6 | `static boolean near(double[] x, double[] y)` |  |
-| 620 | 49 | `static void theWorkSoldAbroadSaved(Path root)` | REV-FC2b: the builders' spare points sold abroad (FC2) are an export with no good behind it, named on the opened revenue line (Sector.Ledger.servicesSold, struck into Statement.servicesSold). |
-| 671 | 5 | `static boolean sameParts(Map<String, Double> x, Map<String, Double> y)` | Two named maps the same to the cent, name by name. |
-| 677 | 143 | `static void savedAndLoaded(Path root, Game g)` |  |
-
-### 7 (lines 821-860)
+### 1-5 (lines 517-549)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 823 | 37 | `static void theFormats(Game g)` |  |
+| 519 | 30 | `static void everyMonth()` |  |
 
-### 6, an older save (lines 861-918)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 877 | 41 | `static void anOlderSave(Game g) throws Exception` | A FORMAT-32 SAVE (0.7.74's shape), made from the test player's city by taking out what 0.7.75 added - the register's three slots a company and the books' new fields - is refused since 0.7.120 (batch I3: the floor, Gam... |
-
-### 8 (lines 919-939)
+### 6 (lines 550-821)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 921 | 18 | `static void theSchedule()` |  |
+| 553 | 10 | `static Map<String, double[]> rows(SectorStatements.Table t)` | Every row of a table, this month and last, as text to the cent: what a save must keep. |
+| 565 | 16 | `static double compare(Map<String, double[]> a, Map<String, double[]> b, Set<String> skip)` | The rows two tables share, compared to the cent; @return the worst miss, infinite for a figure one knows and the other does not. |
+| 586 | 6 | `static boolean sameDebt(SectorBooks.Debt x, SectorBooks.Debt y)` | Two of R1 and R2's records the same to the cent, field by field: both null, or every array alike. |
+| 593 | 6 | `static boolean near(double[][] x, double[][] y)` |  |
+| 600 | 6 | `static boolean near(double[] x, double[] y)` |  |
+| 621 | 49 | `static void theWorkSoldAbroadSaved(Path root)` | REV-FC2b: the builders' spare points sold abroad (FC2) are an export with no good behind it, named on the opened revenue line (Sector.Ledger.servicesSold, struck into Statement.servicesSold). |
+| 672 | 5 | `static boolean sameParts(Map<String, Double> x, Map<String, Double> y)` | Two named maps the same to the cent, name by name. |
+| 678 | 143 | `static void savedAndLoaded(Path root, Game g)` |  |
 
-### 9 (lines 940-1367)
+### 7 (lines 822-861)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 951 | 63 | `static void everyGate(Game...cities)` | Every building at every gate (R4), on the test player's city as it stands: each one's first failure is the build card's gate (gate()); a gate it has not is NONE - no ore without a site, no licence, no posts, no ground... |
-| 1052 | 315 | **type** `static final class BooksAudit` | Plays a city and audits every sector's statements, every month. |
-| 1075 | 10 | `static boolean isAFigure(String value)` _(in SectorStatementCheck.BooksAudit)_ |  |
-| 1086 | 14 | `static void pageIsReadable(Game game)` _(in SectorStatementCheck.BooksAudit)_ |  |
-| 1105 | 4 | `static void check(String label, boolean ok, String detail)` _(in SectorStatementCheck.BooksAudit)_ | One labelled assertion, printed either way (0.7.46): the rest of this harness speaks only when it fails. |
-| 1110 | 9 | `static void near(String what, String sector, int month, double actual, double expected)` _(in SectorStatementCheck.BooksAudit)_ |  |
-| 1120 | 246 | `static void run(String[] args)` _(in SectorStatementCheck.BooksAudit)_ |  |
+| 824 | 37 | `static void theFormats(Game g)` |  |
+
+### 6, an older save (lines 862-919)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 878 | 41 | `static void anOlderSave(Game g) throws Exception` | A FORMAT-32 SAVE (0.7.74's shape), made from the test player's city by taking out what 0.7.75 added - the register's three slots a company and the books' new fields - is refused since 0.7.120 (batch I3: the floor, Gam... |
+
+### 8 (lines 920-940)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 922 | 18 | `static void theSchedule()` |  |
+
+### 9 (lines 941-1368)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 952 | 63 | `static void everyGate(Game...cities)` | Every building at every gate (R4), on the test player's city as it stands: each one's first failure is the build card's gate (gate()); a gate it has not is NONE - no ore without a site, no licence, no posts, no ground... |
+| 1053 | 315 | **type** `static final class BooksAudit` | Plays a city and audits every sector's statements, every month. |
+| 1076 | 10 | `static boolean isAFigure(String value)` _(in SectorStatementCheck.BooksAudit)_ |  |
+| 1087 | 14 | `static void pageIsReadable(Game game)` _(in SectorStatementCheck.BooksAudit)_ |  |
+| 1106 | 4 | `static void check(String label, boolean ok, String detail)` _(in SectorStatementCheck.BooksAudit)_ | One labelled assertion, printed either way (0.7.46): the rest of this harness speaks only when it fails. |
+| 1111 | 9 | `static void near(String what, String sector, int month, double actual, double expected)` _(in SectorStatementCheck.BooksAudit)_ |  |
+| 1121 | 246 | `static void run(String[] args)` _(in SectorStatementCheck.BooksAudit)_ |  |
 
