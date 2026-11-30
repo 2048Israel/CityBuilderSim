@@ -1199,10 +1199,10 @@ public final class BuildCard {
         public boolean showPlanned() { return planned != null && !planned.passes() && !theirs && !word.contains(building); }
     }
 
-    public static Investors investors(Game game, BuildingsTemplate t) {
-        NewUnit nu = NewUnit.of(game, t);   // one new building as it would open (QN1): the gate and the planner read the same one
-        String slot = slot(t);
-        Sector owner = ownerOf(game, t);
+    /** A building's site as its investors' line says it (KT2): what is on it for anyone's order, whether investors have an order with value left on it, and the city as well. */
+    private record Site(long onSite, boolean theirs, boolean yoursToo) { }
+
+    private static Site site(Game game, BuildingsTemplate t) {
         BuildingsStacks stack = game.getBuildingManager().getStack(t);
         long onSite = stack == null ? 0 : stack.getUnderConstruction();
         boolean theirs = false, yours = false;
@@ -1212,10 +1212,22 @@ public final class BuildCard {
                 if ("City".equals(c.payer)) yours = true; else theirs = true;
             }
         }
+        return new Site(onSite, theirs, theirs && yours);
+    }
+
+    /** How many times a building has been weighed (KT2): a harness's count, so that a page which shows no building's estimate can be shown to ask for none. */
+    static long weighings;
+
+    public static Investors investors(Game game, BuildingsTemplate t) {
+        weighings++;
+        NewUnit nu = NewUnit.of(game, t);   // one new building as it would open (QN1): the gate and the planner read the same one
+        String slot = slot(t);
+        Sector owner = ownerOf(game, t);
+        Site site = site(game, t);
         String word = game.getLastInvestment(slot);
         double estimate = game.getBusinessInvestment().estimatedMonthlyProfit(owner.key(), t);
-        return new Investors(t.getName(), slot, owner, theirs, theirs && yours, onSite,
-                onSite > 0 ? game.onSitePaceMonths(t) : 0, word == null ? "" : word, gate(game, nu, owner, estimate), estimate,
+        return new Investors(t.getName(), slot, owner, site.theirs(), site.yoursToo(), site.onSite(),
+                site.onSite() > 0 ? game.onSitePaceMonths(t) : 0, word == null ? "" : word, gate(game, nu, owner, estimate), estimate,
                 weighed(game, nu));
     }
 
@@ -1887,27 +1899,32 @@ public final class BuildCard {
        ONE SECTOR'S INVESTORS (0.7.30)
 
        The Sectors screen's line under every page's strip and on every card
-       of the list, and its Investors page: the sector's word for the month,
-       its kind, and each of the market buildings it owns with its own line
+       of the list: the sector's word for the month and its kind; and for its
+       Investors page each of the market buildings it owns with its own line
        (investors() above) - so the two screens word one record the same way
        (the project's spec-sectors-0730.md, D5).
+
+       THE WORD WEIGHS NOTHING (KT2, 2026-11-30). One record held both, so a
+       list of cards that each show one word weighed every market building in
+       the city at every draw; and since RES3 (0.9.216) weighing a home is the
+       whole housing forecast, run again for each of the landlords' forms -
+       the list's kept month went from 6 ms to 47.
        ===================================================================== */
 
     /**
-     * One sector's investors.
+     * One sector's investors, nothing weighed: what it filed, and what is on its sites.
      *
      * @param word        the word it filed for the month (Game.getLastInvestment()); "" until a month has run
      * @param kind        the word's kind, investors on site and the land-blocked list counted (wordKind())
-     * @param buildings   each market building it owns, with its own line, in the catalogue's order - Retail's
-     *                    bank branch among them (ownerOf())
-     * @param theirs      investors have an order with value on the site of one of them
+     * @param theirs      investors have an order with value on the site of one of the market buildings it owns
+     *                    (sectorBuildings())
      * @param yoursToo    ...and the city has an order on one of those sites too
      * @param onSite      what is on site of the buildings investors are putting up, for anyone's order
      * @param months      the longest wait at today's queue among those sites; 0 with none
      * @param landBlocked the month put it on Game.getLandBlockedSectors()
      */
-    public record SectorInvestors(Sector owner, String word, WordKind kind, List<Investors> buildings,
-                                  boolean theirs, boolean yoursToo, long onSite, double months, boolean landBlocked) {
+    public record SectorInvestors(Sector owner, String word, WordKind kind, boolean theirs, boolean yoursToo, long onSite,
+                                  double months, boolean landBlocked) {
 
         /** The sector's line as a build card's line is worded: its own name, its word, no gate of its own. */
         public Investors line() {
@@ -1915,26 +1932,39 @@ public final class BuildCard {
         }
     }
 
-    public static SectorInvestors sectorInvestors(Game game, Sector sector) {
+    /** Whether a building is one the sector's investors put up: a market building it owns, Retail's bank branch among them (ownerOf()). */
+    private static boolean investedBy(Game game, Sector sector, BuildingsTemplate t) {
+        return ownerOf(game, t) == sector && !citys(t);
+    }
+
+    /** Each market building a sector's investors put up, weighed, with its own line (investors()), in the catalogue's order: its Investors page's list. */
+    public static List<Investors> sectorBuildings(Game game, Sector sector) {
         List<Investors> all = new ArrayList<>();
+        for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
+            if (investedBy(game, sector, t)) all.add(investors(game, t));
+        }
+        return all;
+    }
+
+    public static SectorInvestors sectorInvestors(Game game, Sector sector) {
         boolean theirs = false, yours = false;
         long onSite = 0;
         double months = 0;
+        BuildingManager.Plan plan = null;   // the month's plan of the sites (Game.sitesPlan()), read once for them all
         for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
-            if (citys(t) || ownerOf(game, t) != sector) continue;
-            Investors i = investors(game, t);
-            all.add(i);
-            if (!i.theirs()) continue;
+            if (!investedBy(game, sector, t)) continue;
+            Site site = site(game, t);
+            if (!site.theirs()) continue;
+            if (plan == null) plan = game.sitesPlan();
             theirs = true;
-            yours |= i.yoursToo();
-            onSite += i.onSite();
-            months = Math.max(months, i.months());
+            yours |= site.yoursToo();
+            onSite += site.onSite();
+            months = Math.max(months, game.onSitePaceMonths(t, plan));
         }
         String word = game.getLastInvestment(sector.key());
         if (word == null) word = "";
         boolean blocked = game.getLandBlockedSectors().contains(sector.key());
-        return new SectorInvestors(sector, word, wordKind(word, theirs, blocked), all,
-                theirs, yours, onSite, months, blocked);
+        return new SectorInvestors(sector, word, wordKind(word, theirs, blocked), theirs, yours, onSite, months, blocked);
     }
 
     /* =====================================================================
