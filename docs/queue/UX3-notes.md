@@ -97,6 +97,20 @@ that turns bad", and what it was put away at), which touches no drawing but one 
 
 ## 4. The model is untouched
 
+The default `LongPlaytest` with `-Dplaytest.trace`, both data files named, one JVM each (2026-11-30, 1 a path): main's
+classes (ca3527fc8) and the branch's (the final source, with the dismissed state). Both end "All checks passed." The eight md5s are equal:
+
+| file | md5 |
+|---|---|
+| t-bank | b17dc762fee390f0a29891d7594ebb5d |
+| t-bonds | e7d8202f1966da022dc94abd5466c7fd |
+| t-borrow | 85e65a1f353fea983a8471301c1d2bbe |
+| t-build | 6f749e8b13e286303b690bdde7cdd00a |
+| t-house | 666ae162b6ecb1cbfb5b7eecca2b903e |
+| t-labour | c9d7ad5b039023e74215c6aca4edbd3f |
+| t-month | e599abf6dfdaba032904fb9a5f5aa453 |
+| t-pop | 8b933a09640ba7e95ac99d85e5028ebf |
+
 ## 5. The pictures
 
 `ui.PagePictures`, main's classes (ca3527fc8) against the branch's, 1,920 x 1,080, software drawing: a copy of slot 1
