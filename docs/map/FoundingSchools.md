@@ -23,7 +23,7 @@
 
 **Uses:** [EducationType](EducationType.md) (4), [Education](Education.md) (2), [Founding](Founding.md) (1), [JobType](JobType.md) (1)
 
-**Used by (9):** [BuildingManager](BuildingManager.md), [ChildcareCheck](ChildcareCheck.md), [DataSave](DataSave.md), [DiscoveryCheck](DiscoveryCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [ScaleCheck](ScaleCheck.md)
+**Used by (10):** [BuildingManager](BuildingManager.md), [ChildcareCheck](ChildcareCheck.md), [DataSave](DataSave.md), [DeathCareFirstCheck](DeathCareFirstCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [Education](Education.md), [EducationCheck](EducationCheck.md), [FoundingSchoolsCheck](FoundingSchoolsCheck.md), [Game](Game.md), [ScaleCheck](ScaleCheck.md)
 
 ## Enum constants
 

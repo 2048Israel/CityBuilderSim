@@ -1,4 +1,4 @@
-# ConstructionControlCheck.java - 872 lines · 21 methods · 1 constants · harnesses
+# ConstructionControlCheck.java - 873 lines · 21 methods · 1 constants · harnesses
 
 `ham/citybuildersim/ConstructionControlCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -72,11 +72,11 @@
 | 272 | 3. PRIORITY |
 | 320 | 4. RUSH |
 | 405 | 5. CANCEL |
-| 482 | 6. DEMOLITION |
-| 584 | 7. BUY-OUT |
-| 646 | 8. CONSERVED |
-| 655 | 9. SAVE AND LOAD |
-| 747 | 10. ONE WAIT, AND THE ORDER'S LIFE |
+| 483 | 6. DEMOLITION |
+| 585 | 7. BUY-OUT |
+| 647 | 8. CONSERVED |
+| 656 | 9. SAVE AND LOAD |
+| 748 | 10. ONE WAIT, AND THE ORDER'S LIFE |
 
 ## Constants
 
@@ -98,7 +98,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 75 | 798 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
+| 75 | 799 | **type** `public class ConstructionControlCheck` | The player's hand on the construction queue (0.7.22): each of ConstructionControl's five rules held to its own arithmetic, in a played city. |
 | 81 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 86 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 92 | 5 | `static void bits(String label, double actual, double expected)` |  |
@@ -134,40 +134,40 @@
 |---:|---:|---|---|
 | 322 | 82 | `static void rush(Path root)` |  |
 
-### 5. CANCEL (lines 405-481)
+### 5. CANCEL (lines 405-482)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 407 | 74 | `static void cancel(Path root)` |  |
+| 407 | 75 | `static void cancel(Path root)` |  |
 
-### 6. DEMOLITION (lines 482-583)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 484 | 99 | `static void demolition(Path root)` |  |
-
-### 7. BUY-OUT (lines 584-645)
+### 6. DEMOLITION (lines 483-584)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 586 | 59 | `static void buyOut(Path root)` |  |
+| 485 | 99 | `static void demolition(Path root)` |  |
 
-### 8. CONSERVED (lines 646-654)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 648 | 6 | `static void conserved()` |  |
-
-### 9. SAVE AND LOAD (lines 655-746)
+### 7. BUY-OUT (lines 585-646)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 657 | 89 | `static void saveAndLoad(Path root) throws Exception` |  |
+| 587 | 59 | `static void buyOut(Path root)` |  |
 
-### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 747-872)
+### 8. CONSERVED (lines 647-655)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 749 | 119 | `static void oneWaitAndTheOrder(Path root)` |  |
-| 869 | 3 | `static String fmt(double thousands)` |  |
+| 649 | 6 | `static void conserved()` |  |
+
+### 9. SAVE AND LOAD (lines 656-747)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 658 | 89 | `static void saveAndLoad(Path root) throws Exception` |  |
+
+### 10. ONE WAIT, AND THE ORDER'S LIFE (lines 748-873)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 750 | 119 | `static void oneWaitAndTheOrder(Path root)` |  |
+| 870 | 3 | `static String fmt(double thousands)` |  |
 
