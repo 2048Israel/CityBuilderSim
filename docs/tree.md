@@ -150,6 +150,7 @@ adds its line here, not in `CLAUDE.md`.
                                    its own rule (the households, the firms, the world, the bank), the one
                                    clearing yield, capped or Fill it; the tally of the sales booked (D33);
                                    a cap as the save keeps it (docs/studies/spec-city-debt.md 4; AuctionCheck)
+        IssueCapCheck.java         ASH4-A: one issue of the city's paper takes at most a quarter of the households' spare (Auction.MAX_SPARE_IN_ONE_ISSUE) - each cell's payment through the production sale and settle, the rest to the other bidders and the short sale as before, a small issue to the bit as on main, the bidders read bare after every writer, and the cap counted in a played city
         YieldCurve.java            the city's curve (0.8.15, batch CD1; docs/studies/spec-city-debt.md 3): a
                                    discount factor for every month to fifty years, the forward the dial the
                                    market expects plus the credit spreads, compounded, with the term

@@ -12818,8 +12818,14 @@ public class Game {
         } else {
             ask = new Auction.Ask(kind, months, face, fair, lineCoupon, issuanceFee(), pricer);
         }
-        return Auction.run(ask, auctionBidders(months, face), cap == null ? Auction.Cap.DEFAULT : cap);
+        Auction.Bidders bidders = auctionBidders(months, face);
+        Auction.Result r = Auction.run(ask, bidders, cap == null ? Auction.Cap.DEFAULT : cap);
+        if (auctionProbeForTest != null) auctionProbeForTest.accept(bidders, r);
+        return r;
     }
+
+    /** A harness's look at every auction the city runs, a sale or only a quote, with the bidders it ran on (IssueCapCheck, ASH4-A). Null in play. */
+    java.util.function.BiConsumer<Auction.Bidders, Auction.Result> auctionProbeForTest;
 
     /**
      * A sale that is no sale (CD2): the bids fell short of the issue at the
