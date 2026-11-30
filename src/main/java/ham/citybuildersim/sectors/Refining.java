@@ -1101,6 +1101,26 @@ public final class Refining extends Sector {
     /** The share of the crude units' nameplate they run this month (THE RUN). */
     public double runShare() { return runShare; }
 
+    /** Every refinery building's draw follows the run and not its staffing (PL1; Sector, THE POWER IT DRAWS FOLLOWS WHAT IT DOES): the units make their products together, off the flow. */
+    @Override
+    protected boolean runsALine(BuildingsTemplate t) {
+        return t.refineryUnit() != null || t.uses(Good.CRUDE) > 0 || super.runsALine(t);
+    }
+
+    /** What the month left of a refinery building's run (PL1): the run, and the crude there was for it (getOperatingRate() over plantRate()), and of a conversion unit the share of its feed the flow gave its kind. */
+    @Override
+    protected double runCut(BuildingsTemplate t) {
+        double plant = plantRate();
+        double run = plant > 0 ? getOperatingRate() / plant : runShare;
+        if (t.refineryUnit() == null) return run;
+        double feed = unitFeed(false)[t.refineryUnit().ordinal()];
+        return feed > 0 ? run * Math.min(1, flow().run(t.refineryUnit()) / feed) : 0;
+    }
+
+    /** A refined product's cost is struck on the power of the month as it ran (PL1): the run, not an order, is what cuts it, and its output is the run's. */
+    @Override
+    public double getElectricityCostAtRun() { return getElectricityCost(); }
+
     /** The plant's own rate - staffing, power, water, roads, health and vans (Sector.getOperatingRate()) - without the run: what the planner weighs an order at. */
     public double plantRate() { return super.getOperatingRate(); }
 

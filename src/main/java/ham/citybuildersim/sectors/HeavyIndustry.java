@@ -152,6 +152,9 @@ public final class HeavyIndustry extends ProcessingSector {
     /** The draw the buildings' templates sum to, before FE10's saving: kept so that a count set after the month's sum can take its saving off the same figure. NaN until EconomyManager has set one. */
     private double drawBeforeSaving = Double.NaN;
 
+    /** ...and the draw its line is costed at, kept the same way (PL1). */
+    private double runBeforeSaving = Double.NaN;
+
     /** The grid units a month's draw one Hydrogen Steel Works saves at nameplate with FE10's electrolysers: its steel a month at HYDROGEN_MWH_SAVED_A_TONNE, in the units the sectors are billed (HydroSites.KWH_PER_UNIT). */
     public static double unitsSavedAWorks(BuildingsTemplate t) {
         return t == null ? 0 : t.makes(Good.STEEL) * HYDROGEN_MWH_SAVED_A_TONNE * 1000 / HydroSites.KWH_PER_UNIT;
@@ -161,20 +164,51 @@ public final class HeavyIndustry extends ProcessingSector {
     public void setElectrolyserWorks(long n) {
         long was = electrolyserWorks;
         electrolyserWorks = Math.max(0, n);
-        if (was != electrolyserWorks && !Double.isNaN(drawBeforeSaving)) setElectricityConsumption(drawBeforeSaving);
+        if (was == electrolyserWorks || Double.isNaN(drawBeforeSaving)) return;
+        double atRun = runBeforeSaving;
+        setElectricityConsumption(drawBeforeSaving);
+        setElectricityAtRun(atRun);
     }
 
     public long getElectrolyserWorks() { return electrolyserWorks; }
 
-    /** The grid units the fitted works save at nameplate: 0 with none fitted. */
+    /** The grid units the fitted works save at the activity the month settled their draw at (PL1): 0 with none fitted. */
     public double getElectrolyserUnitsSaved() {
-        return electrolyserWorks > 0 && buildings != null ? electrolyserWorks * unitsSavedAWorks(buildings.getTemplate(HYDROGEN_WORKS)) : 0;
+        return unitsSaved(false);
     }
 
-    /** What the works with FE10's electrolysers save the GRID at nameplate: getElectrolyserUnitsSaved() less the part of the sector's draw its steam form turns on site (1 - getSteamShare()), the draw the sector is billed on and the city's demand is struck on. */
+    /** ...at the activity a forecast plans for (PL1): what they save of the draw getElectricityCostAtRun() and the planned load are struck on. */
+    public double getElectrolyserUnitsPlanned() {
+        return unitsSaved(true);
+    }
+
+    /** The fitted works' saving, in proportion to their draw at an activity (PL1): a works that is idle saves the electrolysers' part of what it still draws, so it never saves more than it draws. */
+    private double unitsSaved(boolean planned) {
+        if (electrolyserWorks <= 0 || buildings == null) return 0;
+        BuildingsTemplate works = buildings.getTemplate(HYDROGEN_WORKS);
+        double saved = electrolyserWorks * unitsSavedAWorks(works);
+        return saved * ham.citybuildersim.PowerDraw.factor(works, planned ? plannedActivity(works) : powerActivity(works));
+    }
+
+    /** What the works with FE10's electrolysers save the GRID: getElectrolyserUnitsSaved() less the part of the sector's draw its steam form turns on site (1 - getSteamShare()), the draw the sector is billed on and the city's demand is struck on. */
     public double getGridUnitsSaved() {
         double saved = getElectrolyserUnitsSaved();
         return getSteamShare() > 0 ? saved * (1 - getSteamShare()) : saved;
+    }
+
+    /** ...at the activity a forecast plans for (PL1). */
+    public double getGridUnitsPlanned() {
+        double saved = getElectrolyserUnitsPlanned();
+        return getSteamShare() > 0 ? saved * (1 - getSteamShare()) : saved;
+    }
+
+    /** The month's activity, and the works' saving that goes with it handed to the utility (PL1): told at the fitting alone, the load would keep the saving of the month before's. */
+    @Override
+    public void settleActivity() {
+        super.settleActivity();
+        if (game != null && game.getServicesManager() != null) {
+            game.getServicesManager().setElectrolyserSaving(getGridUnitsSaved(), getGridUnitsPlanned());
+        }
     }
 
     /**
@@ -185,6 +219,14 @@ public final class HeavyIndustry extends ProcessingSector {
     public void setElectricityConsumption(double kw) {
         drawBeforeSaving = kw;
         super.setElectricityConsumption(electrolyserWorks > 0 ? Math.max(0, kw - getElectrolyserUnitsSaved()) : kw);
+        setElectricityAtRun(kw);
+    }
+
+    /** The draw its line is costed at (PL1), less the works' saving at the same run. */
+    @Override
+    public void setElectricityAtRun(double kw) {
+        runBeforeSaving = kw;
+        super.setElectricityAtRun(electrolyserWorks > 0 ? Math.max(0, kw - getElectrolyserUnitsPlanned()) : kw);
     }
 
     public HeavyIndustry() {

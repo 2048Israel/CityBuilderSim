@@ -233,6 +233,10 @@ public final class Markets {
         // numbers here, before the next mix/run is chosen.
         if (licences != null) licences.finish();
 
+        // ...and what each building did with the month, which its power draw follows (PL1; Sector.settleActivity()): every good is made, and the month's
+        // orders and its ground still stand.
+        for (Sector s : sectors.all()) s.settleActivity();
+
         // 5. the month's loose ends
         for (Sector s : sectors.all()) s.endOfMonth(game);
         // ...and the pass is over: every share reads 1 again (WN3).

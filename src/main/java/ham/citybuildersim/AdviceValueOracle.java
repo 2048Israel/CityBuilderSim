@@ -101,7 +101,7 @@ final class AdviceValueOracle {
             double[] after = power ? powerService(g, planned, BuildAdvice.NOW, loads)
                     : BuildAdvice.supplyDemand(g, measure, planned, future);
             if (power) {
-                double present = g.getServicesManager().getUtilitiesHandler().getConsumption();
+                double present = g.getServicesManager().getUtilitiesHandler().getPlannedConsumption();
                 double pendingLoad = 0;
                 for (Map.Entry<BuildingsTemplate, Long> load : ready(g, loads, date).entrySet())
                     pendingLoad += load.getValue() * (double) load.getKey().getElectricityConsumption();
@@ -125,7 +125,7 @@ final class AdviceValueOracle {
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates())
             if (t.getCategory() == BuildingType.ELECTRICITY && t.getProduction1() > 0)
                 smallest = Math.min(smallest, t.getProduction1());
-        double current = g.getServicesManager().getUtilitiesHandler().getConsumption();
+        double current = g.getServicesManager().getUtilitiesHandler().getPlannedConsumption();
         if (!(current > 0) || Double.isFinite(smallest) && current < BuildAdvice.FIRST_WORK_SHARE * smallest) return true;
         double[] sd = powerService(g, stock, at, loads);
         return !(sd[1] > 0) || sd[0] >= sd[1];
@@ -153,7 +153,7 @@ final class AdviceValueOracle {
                                          BuildAdvice.Ahead at, Map<BuildingsTemplate, Long> loads) {
         UtilitiesHandler utility = g.getServicesManager().getUtilitiesHandler();
         BuildingManager bm = g.getBuildingManager();
-        double demand = utility.getConsumption() * at.scale();
+        double demand = utility.getPlannedConsumption() * at.scale();
         if (at.months() > 0) for (Map.Entry<BuildingsTemplate, Long> e : ready(g, loads, at.months()).entrySet())
             demand += e.getValue() * (double) NewUnit.of(g, e.getKey()).getElectricityConsumption();
         double variable = 0, sun = PowerDispatch.solarYear(utility.latitude(), utility.trackers());
@@ -165,7 +165,7 @@ final class AdviceValueOracle {
             BuildingsTemplate t = e.getKey();
             if (t.isWind() || t.isSolar()) variable += e.getValue() * NewUnit.of(g, t).getProduction1() * (t.isSolar() ? sun : 1);
         }
-        double share = utility.getConsumption() > 0 ? Math.max(0, variable) / utility.getConsumption() : 0;
+        double share = utility.getPlannedConsumption() > 0 ? Math.max(0, variable) / utility.getPlannedConsumption() : 0;
         double supply = Math.max(0, utility.getWorksPower());
         double[] fill = g.getPopulationManager().getJobFillRate();
         for (BuildingsStacks stack : bm.getStacksView()) {

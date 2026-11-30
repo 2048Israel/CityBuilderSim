@@ -244,15 +244,17 @@ public class EconomyManager {
     public void setElectricityConsumption() {
         for (Sector s : sectors.all()) {
             // ...each building's draw past the power it makes itself, and beside it what it makes past its
-            // draw, sold to the grid (0.7.112, batch I2; Sector, THE POWER ITS WORKS MAKE THEMSELVES).
-            s.setElectricityConsumption(buildingManager.totalBySector(s.key(),
-                    t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerBought() : 0));
+            // draw, sold to the grid (0.7.112, batch I2; Sector, THE POWER ITS WORKS MAKE THEMSELVES), at the activity the month settled (PL1).
+            double kw = buildingManager.totalBySector(s.key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? s.powerBought(t) : 0);
+            s.setElectricityConsumption(kw);
             s.setPowerSurplus(buildingManager.totalBySector(s.key(),
-                    t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerSold() : 0));
+                    t -> BuildingsTemplate.isBilledForUtilities(t) ? s.powerSold(t) : 0));
+            // ...the draw of the run its line is costed at, no order cutting it (PL1; Sector.getElectricityCostAtRun()).
+            s.setElectricityAtRun(buildingManager.totalBySector(s.key(),
+                    t -> BuildingsTemplate.isBilledForUtilities(t) ? s.plannedPowerBought(t) : 0));
             // ...and the share of that draw its Heavy Industry and Mining buildings take at high voltage (PW1; Sector.getElectricityCost()).
-            double kw = buildingManager.totalBySector(s.key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerBought() : 0);
             double hvKw = buildingManager.totalBySector(s.key(),
-                    t -> BuildingsTemplate.isBilledForUtilities(t) && BuildingsTemplate.isHighVoltage(t) ? t.powerBought() : 0);
+                    t -> BuildingsTemplate.isBilledForUtilities(t) && BuildingsTemplate.isHighVoltage(t) ? s.powerBought(t) : 0);
             s.setHighVoltageShare(kw > 0 ? hvKw / kw : 0);
             s.setWaterConsumption(buildingManager.totalBySector(s.key(),
                     t -> BuildingsTemplate.isBilledForUtilities(t) ? t.getWaterConsumption() : 0));
@@ -1647,7 +1649,7 @@ public class EconomyManager {
         for (double v : st.otherInputs.values()) services += v;
         services = Math.max(0, services - st.paidEarlier);
         double costs = Math.max(0, p.purchases()) + Math.max(0, s.getPayroll())
-                + Math.max(0, s.getElectricityCost()) + Math.max(0, s.getWaterCost())
+                + Math.max(0, s.getElectricityCostAtRun()) + Math.max(0, s.getWaterCost())
                 + Math.max(0, st.maintenance) + services
                 + Math.max(0, businessDebtManager.getMonthlyInterest(k)) + Math.max(0, st.propertyTax);
         double salesTax = Math.max(0, salesTaxSoFar(s, p));

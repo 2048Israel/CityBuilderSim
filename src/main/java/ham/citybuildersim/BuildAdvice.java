@@ -702,7 +702,7 @@ public final class BuildAdvice {
     /** The variable rows' share of the city's energy with these added: the wind and solar farms' average kW (the sun's at the city's place) over the city's draw; 0 drawing nothing. */
     public static double variableShare(Game game, Map<BuildingsTemplate, Long> added) {
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
-        double draw = u.getConsumption();
+        double draw = u.getPlannedConsumption();
         if (!(draw > 0)) return 0;
         BuildingManager bm = game.getBuildingManager();
         double sun = PowerDispatch.solarYear(u.latitude(), u.trackers()), kw = 0;
@@ -738,7 +738,7 @@ public final class BuildAdvice {
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
         BuildingManager bm = game.getBuildingManager();
         double[] fill = game.getPopulationManager().getJobFillRate();
-        double demand = p.scale() * u.getConsumption() + WorksValue.pendingPowerLoad(game, p.months());
+        double demand = p.scale() * u.getPlannedConsumption() + WorksValue.pendingPowerLoad(game, p.months());
         double share = variableShare(game, added), firm = Math.max(0, u.getWorksPower());
         // ...each standing stack (not the catalogue's templates: a plant off the menu still stands), at its own posts' fill.
         for (BuildingsStacks stack : bm.getStacksView()) {
@@ -800,7 +800,7 @@ public final class BuildAdvice {
         BuildingManager bm = game.getBuildingManager();
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
         long nSub = bm.getQuantity(Substations.ID), nDist = bm.getQuantity(Substations.DISTRIBUTION_ID);
-        double draw = p.scale() * u.getConsumption() + WorksValue.pendingPowerLoad(game, p.months());
+        double draw = p.scale() * u.getPlannedConsumption() + WorksValue.pendingPowerLoad(game, p.months());
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             if (e.getKey().getId() == Substations.ID) nSub += e.getValue();
             if (e.getKey().getId() == Substations.DISTRIBUTION_ID) nDist += e.getValue();

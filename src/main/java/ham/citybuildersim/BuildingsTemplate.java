@@ -516,6 +516,36 @@ public class BuildingsTemplate {
         return gen > 0 ? Math.max(0, gen - electricityConsumption) : 0;
     }
 
+    /* ----- WHAT IT DRAWS SHORT OF FULL (PL1, 2026-11-30; PowerDraw) -----
+       The three figures above are a building's at full. At an activity short
+       of it (0 to 1, what the month made of it over its nameplate, or its
+       staffing where it makes nothing sold: Sector.settleActivity()) it draws
+       its standing share and the rest in proportion, and the power it makes
+       itself, which is its own furnaces' and ovens' gas, falls with the run.
+       At full each is the figure above, to the bit. */
+
+    /** kW it draws at an activity, before what it makes itself: its whole draw at full, its standing share (PowerDraw.standing()) at none. */
+    public double drawAt(double activity) {
+        return electricityConsumption * PowerDraw.factor(this, activity);
+    }
+
+    /** kW of power it makes itself at an activity: in proportion to the run its gas comes out of. */
+    public double genAt(double activity) {
+        return gen * PowerDraw.activity(activity);
+    }
+
+    /** kW it buys from the grid at an activity: drawAt() past genAt(); powerBought(), to the bit, at full. */
+    public double powerBought(double activity) {
+        if (PowerDraw.activity(activity) >= 1) return powerBought();
+        return gen > 0 ? Math.max(0, drawAt(activity) - genAt(activity)) : drawAt(activity);
+    }
+
+    /** kW it sells the grid at an activity: genAt() past drawAt(); powerSold(), to the bit, at full. */
+    public double powerSold(double activity) {
+        if (PowerDraw.activity(activity) >= 1) return powerSold();
+        return gen > 0 ? Math.max(0, genAt(activity) - drawAt(activity)) : 0;
+    }
+
     /* ----- WHAT A WORKS BUYS ABROAD THAT IS NOT A GOOD (0.7.112, batch I2; docs/studies/spec-materials.md 2.5) -----
        A works burns through refractories, reagents, explosives, rolls and
        spares the model keeps no market for. The study costs them as the rest

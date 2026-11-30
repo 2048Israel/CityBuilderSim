@@ -103,6 +103,16 @@ public final class SectorState {
     public Map<String, Double> writtenOff;
 
     /**
+     * The activity each of its buildings' draw was settled at that month, by
+     * the template's id (PL1, 2026-11-30): the one the load, the bill and the
+     * water works read until the next month settles it, and the one a forecast
+     * plans for (Sector.settleActivity()). Null in a save from before them,
+     * and no line for a template none stood of: either reads 1, the whole
+     * draw, as that city drew.
+     */
+    public Map<String, Double> powerActivity, powerPlanned;
+
+    /**
      * A good's money in a save: what it sold or bought at home and abroad.
      *
      * A NEW FIELD IN AN OLD SAVE READS ZERO, which is what this class's header

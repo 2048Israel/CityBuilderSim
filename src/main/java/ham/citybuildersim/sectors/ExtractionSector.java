@@ -176,6 +176,12 @@ public abstract class ExtractionSector extends Sector {
         return t.makes(groundGood()) > 0 ? dugShare(t) : 1;
     }
 
+    /** A flow good's shortfall is its type's own where the dig kept it by type (noteDug(), groundShare()): the good's average over the types would be taken off it twice (PL1; Sector.runLimit()). */
+    @Override
+    protected double flowShare(BuildingsTemplate t) {
+        return dugShares.containsKey(kindOf(t)) ? 1 : super.flowShare(t);
+    }
+
     /** A building's kind of dig, as digs() merges them: the type of field it stands on and its dig (ANY at a tonne a tonne off its resource). */
     final String kindOf(BuildingsTemplate t) {
         BuildingsTemplate.Site site = t.site();
