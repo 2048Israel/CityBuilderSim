@@ -1,4 +1,4 @@
-# Debt.java - 1,472 lines · 121 methods · 8 constants · model
+# Debt.java - 1,554 lines · 125 methods · 8 constants · model
 
 `ham/citybuildersim/Debt.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -26,9 +26,9 @@
 > instrument - a revenue bond, a serial with a deferred first slice, anything -
 > gets correct pricing and yield with no change here at all.
 
-**Uses:** [Game](Game.md) (3), [Auction](Auction.md) (1)
+**Uses:** [Game](Game.md) (3), [Auction](Auction.md) (1), [LongTermBond](LongTermBond.md) (1)
 
-**Used by (55):** [AshbourneCheck](AshbourneCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [Auction](Auction.md), [AuctionCheck](AuctionCheck.md), [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRulesCheck](BankRulesCheck.md), [BookDesk](BookDesk.md), [Buyback](Buyback.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [ChartCheck](ChartCheck.md), [CityNeeds](CityNeeds.md), [CreditCheck](CreditCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurveCheck](CurveCheck.md), [DataSave](DataSave.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [FloatingRateNote](FloatingRateNote.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HoldersCheck](HoldersCheck.md), [HouseholdBalance](HouseholdBalance.md), [InflationLinkedBond](InflationLinkedBond.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [LongTermBond](LongTermBond.md), [MediumTermBond](MediumTermBond.md), [NewGameCheck](NewGameCheck.md), [OutwardInvestment](OutwardInvestment.md), [ReadPathCheck](ReadPathCheck.md), [RestructureCheck](RestructureCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SectorBooks](SectorBooks.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorStatements](SectorStatements.md), [ShortTermTBill](ShortTermTBill.md), [TreasuryCheck](TreasuryCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
+**Used by (56):** [AshbourneCheck](AshbourneCheck.md), [AshbourneMendsCheck](AshbourneMendsCheck.md), [Auction](Auction.md), [AuctionCheck](AuctionCheck.md), [Bank](Bank.md), [BankCheck](BankCheck.md), [BankRulesCheck](BankRulesCheck.md), [BondPremiumCheck](BondPremiumCheck.md), [BookDesk](BookDesk.md), [Buyback](Buyback.md), [BuybackCheck](BuybackCheck.md), [CallCheck](CallCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [ChartCheck](ChartCheck.md), [CityNeeds](CityNeeds.md), [CreditCheck](CreditCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurveCheck](CurveCheck.md), [DataSave](DataSave.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtManager](DebtManager.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [FloatingRateNote](FloatingRateNote.md), [ForeignDebtCheck](ForeignDebtCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GdpCheck](GdpCheck.md), [GovernmentScreen](GovernmentScreen.md), [GovernmentView](GovernmentView.md), [GovernmentViewCheck](GovernmentViewCheck.md), [HoldersCheck](HoldersCheck.md), [HouseholdBalance](HouseholdBalance.md), [InflationLinkedBond](InflationLinkedBond.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [LongTermBond](LongTermBond.md), [MediumTermBond](MediumTermBond.md), [NewGameCheck](NewGameCheck.md), [OutwardInvestment](OutwardInvestment.md), [ReadPathCheck](ReadPathCheck.md), [RestructureCheck](RestructureCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SectorBooks](SectorBooks.md), [SectorScreen](SectorScreen.md), [SectorStatementCheck](SectorStatementCheck.md), [SectorStatements](SectorStatements.md), [ShortTermTBill](ShortTermTBill.md), [TreasuryCheck](TreasuryCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md)
 
 ## Sections
 
@@ -36,14 +36,15 @@
 |---:|---|
 | 37 | WHICH MONEY THIS PAPER IS WRITTEN IN |
 | 108 | WHO HOLDS IT (0.7.1) |
-| 358 | · THE ALLOTMENT (CD2, spec-city-debt.md section 4) |
-| 623 | THE CITY'S BOOKS (CD3, spec-city-debt.md section 5) |
-| 827 | WHAT A PIECE REMEMBERS (CD6, spec-city-debt.md section 7) |
-| 1063 | · what a subclass declares, in its own currency |
-| 1090 | · ...and what the city's books see |
-| 1119 | · and the same figures, in dollars |
-| 1130 | · what the next month repays (0.7.13) |
-| 1149 | · paying for it |
+| 359 | · THE ALLOTMENT (CD2, spec-city-debt.md section 4) |
+| 640 | · BPM1: the bank's own discount by the interest method |
+| 705 | THE CITY'S BOOKS (CD3, spec-city-debt.md section 5) |
+| 909 | WHAT A PIECE REMEMBERS (CD6, spec-city-debt.md section 7) |
+| 1145 | · what a subclass declares, in its own currency |
+| 1172 | · ...and what the city's books see |
+| 1201 | · and the same figures, in dollars |
+| 1212 | · what the next month repays (0.7.13) |
+| 1231 | · paying for it |
 
 ## Enum constants
 
@@ -59,14 +60,14 @@
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 520 | `Debt.HOLDING_ROUNDING` | `1e-12` | The share of the face moved under which what a holder is left with is the subtraction's rounding, and none (RT1). |
-| 675 | `Debt.EFFECTIVE_RATE_FLOOR` | `- 0.5` | The lowest effective rate effectiveRateOf() will report: a premium so deep it costs the issuer less than nothing, a year. |
-| 678 | `Debt.EFFECTIVE_RATE_CEILING` | `5.0` | The highest, as getYieldToMaturity()'s bracket always was: 500% a year. |
-| 849 | `Debt.AUCTION` | `"auction"` | How a sale at auction reads on the piece. |
-| 852 | `Debt.CENTRAL_BANK_AT_PAR` | `"the central bank, at its par"` | ...the central bank's own par, rolled into a line or a new piece at issue. |
-| 855 | `Debt.CENTRAL_BANK_ADD_ON` | `"the central bank's add-on"` | ...and its non-competitive add-on to a sale. |
-| 858 | `Debt.CENTRAL_BANK_AUCTION_SHARE` | `"the central bank's auction share"` | ...and its auction share, past its own rollover, under the law on direct purchases (CBK2). |
-| 861 | `Debt.ROLLOVER` | `"the rollover"` | ...and the treasury's rollover of what fell due. |
+| 536 | `Debt.HOLDING_ROUNDING` | `1e-12` | The share of the face moved under which what a holder is left with is the subtraction's rounding, and none (RT1). |
+| 757 | `Debt.EFFECTIVE_RATE_FLOOR` | `- 0.5` | The lowest effective rate effectiveRateOf() will report: a premium so deep it costs the issuer less than nothing, a year. |
+| 760 | `Debt.EFFECTIVE_RATE_CEILING` | `5.0` | The highest, as getYieldToMaturity()'s bracket always was: 500% a year. |
+| 931 | `Debt.AUCTION` | `"auction"` | How a sale at auction reads on the piece. |
+| 934 | `Debt.CENTRAL_BANK_AT_PAR` | `"the central bank, at its par"` | ...the central bank's own par, rolled into a line or a new piece at issue. |
+| 937 | `Debt.CENTRAL_BANK_ADD_ON` | `"the central bank's add-on"` | ...and its non-competitive add-on to a sale. |
+| 940 | `Debt.CENTRAL_BANK_AUCTION_SHARE` | `"the central bank's auction share"` | ...and its auction share, past its own rollover, under the law on direct purchases (CBK2). |
+| 943 | `Debt.ROLLOVER` | `"the rollover"` | ...and the treasury's rollover of what fell due. |
 
 ## Fields (state)
 
@@ -92,27 +93,27 @@
 | 181 | `protected double unsettledDiscount` |  |
 | 183 | `private double custodyReservedFace, custodyReservedDiscount` | HT1: reserved actual household property; a subset of raw household face/discount. |
 | 184 | `private transient boolean retiringCustody` |  |
-| 372 | `protected double allotHouseholdsFace, allotHouseholdsCash` | The face the sale still to be settled gave the households, and the cash they pay for it at the settle. |
-| 375 | `protected double allotFirmsFace, allotFirmsCash` | ...the businesses' (CD2, slice 4: they pay it from their tills at the settle, Game.firmsTakeTheirShare()). |
-| 378 | `protected double allotWorldFace, allotWorldCash` | ...and the world's (CD2, slice 5: it pays it from abroad at the settle, Game.worldTakesItsShare()). |
-| 387 | `protected double unsettledFace` | The face the market has bought since the last settle and not yet paid for: the whole piece for a new one, the reopening's own face for a line reopened. |
-| 681 | `protected double carryingValue` | What the piece is carried at, in the currency it is written in: what it raised, stepped by the effective interest less the payments. |
-| 684 | `protected double effectiveRate` | The yield, a year, compounded monthly, at which the payments still owed are worth carryingValue: the piece's effective rate. |
-| 687 | `protected boolean booksOpen` | True once openBooks() has run: what a sold piece's books are opened with, and what a piece built without a sale (a fixture, the founding's land bond) is given at par by its first month. |
-| 690 | `protected double lastExpenseOwn, lastCouponOwn` | The month's interest expense and coupon as amortise() last booked them, in the currency the piece is written in. |
-| 869 | `private int month` |  |
-| 870 | `private double face, proceeds, yield` |  |
-| 871 | `private String how` |  |
-| 873 | `private double rate` | CD7: local money per unit of the piece's own money at the sale (the piece's exchangeRate then); 0 for a sale from a save that did not keep it - unknown. |
-| 898 | `private java.util.List<Sale> sales` | The sales into this piece, oldest first; null until the first is noted. |
-| 901 | `private int pathFirstMonth` | The month of the first entry of the price path, and the price per 100 of what is owed and the carrying value per 100, one entry a month from it; null until the first month is recorded. |
-| 902 | `private double[] pricePath, carriedPath` |  |
+| 373 | `protected double allotHouseholdsFace, allotHouseholdsCash` | The face the sale still to be settled gave the households, and the cash they pay for it at the settle. |
+| 376 | `protected double allotFirmsFace, allotFirmsCash` | ...the businesses' (CD2, slice 4: they pay it from their tills at the settle, Game.firmsTakeTheirShare()). |
+| 379 | `protected double allotWorldFace, allotWorldCash` | ...and the world's (CD2, slice 5: it pays it from abroad at the settle, Game.worldTakesItsShare()). |
+| 388 | `protected double unsettledFace` | The face the market has bought since the last settle and not yet paid for: the whole piece for a new one, the reopening's own face for a line reopened. |
+| 763 | `protected double carryingValue` | What the piece is carried at, in the currency it is written in: what it raised, stepped by the effective interest less the payments. |
+| 766 | `protected double effectiveRate` | The yield, a year, compounded monthly, at which the payments still owed are worth carryingValue: the piece's effective rate. |
+| 769 | `protected boolean booksOpen` | True once openBooks() has run: what a sold piece's books are opened with, and what a piece built without a sale (a fixture, the founding's land bond) is given at par by its first month. |
+| 772 | `protected double lastExpenseOwn, lastCouponOwn` | The month's interest expense and coupon as amortise() last booked them, in the currency the piece is written in. |
+| 951 | `private int month` |  |
+| 952 | `private double face, proceeds, yield` |  |
+| 953 | `private String how` |  |
+| 955 | `private double rate` | CD7: local money per unit of the piece's own money at the sale (the piece's exchangeRate then); 0 for a sale from a save that did not keep it - unknown. |
+| 980 | `private java.util.List<Sale> sales` | The sales into this piece, oldest first; null until the first is noted. |
+| 983 | `private int pathFirstMonth` | The month of the first entry of the price path, and the price per 100 of what is owed and the carrying value per 100, one entry a month from it; null until the first month is recorded. |
+| 984 | `private double[] pricePath, carriedPath` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 1445 | **type** `public abstract class Debt` | One piece of city paper. |
+| 28 | 1527 | **type** `public abstract class Debt` | One piece of city paper. |
 
 ### WHICH MONEY THIS PAPER IS WRITTEN IN (lines 37-107)
 
@@ -125,7 +126,7 @@
 | 99 | 3 | `void setExchangeRate(double rate)` | Told to it by DebtManager, every month and on the load path. |
 | 104 | 3 | `protected double inLocal(double own)` | The paper's own money into local money, for foreign paper; the identity for domestic. |
 
-### WHO HOLDS IT (0.7.1) (lines 108-357)
+### WHO HOLDS IT (0.7.1) (lines 108-358)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -152,139 +153,148 @@
 | 306 | 16 | `void reopen(double face, double proceeds, double yield, int month, String how)` | ...in the month the caller knows, sold the way it says (CD6): the sale the piece remembers (getSales()). |
 | 330 | 3 | `void reopenForCentralBank(double face, double price, double yield)` | The central bank's own par, rolled into a line that is already on the books (CD2): reopen() for this much face at this price, but paid for at once by the central bank (Game, THE CENTRAL BANK ROLLS ITS OWN, AT ISSUE) -... |
 | 335 | 10 | `void reopenForCentralBank(double face, double price, double yield, int month)` | ...in the month the caller knows, recorded as the central bank's own sale (CD6). |
-| 347 | 10 | `void settled()` | The settle has taken place: nothing is owed for this paper any more, and the allotment is paid. |
+| 347 | 11 | `void settled()` | The settle has taken place: nothing is owed for this paper any more, and the allotment is paid. |
 
-### THE ALLOTMENT (CD2, spec-city-debt.md section 4) (lines 358-622)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 389 | 1 | `public double allotHouseholdsFace()` |  |
-| 390 | 1 | `public double allotHouseholdsCash()` |  |
-| 391 | 1 | `public double allotFirmsFace()` |  |
-| 392 | 1 | `public double allotFirmsCash()` |  |
-| 393 | 1 | `public double allotWorldFace()` |  |
-| 394 | 1 | `public double allotWorldCash()` |  |
-| 395 | 1 | `public double unsettledFace()` |  |
-| 406 | 10 | `void allot(Auction.Fill fills, double sold, double cash)` | Adds a sale's allotment: each bidder's face from the auction's fills, and the cash it pays - its share of what the sale raised, since the buyers pay together what the treasury was paid (settleDue), the fee and the res... |
-| 424 | 3 | `public double bankPrincipalPaid()` | What the commercial bank holds of this paper that it has PAID for: its principal less the face sold since the last settle and not yet paid for. |
-| 432 | 3 | `public double unaccretedOnPaid()` | The discount the bank has not yet earned on what it has paid for: its own (BK2), which the unsettled sale's is not in until the settle gives the bank what is left of it (settled()). |
-| 440 | 1 | `double moveToHouseholds(double face)` | Moves face between the holders: positive to the households, the central bank, the businesses or the world from the bank, negative back to it - and the seller's discount per face with it (pass()). |
-| 441 | 1 | `double moveToCentralBank(double face)` |  |
-| 442 | 1 | `double moveToFirms(double face)` |  |
-| 443 | 1 | `double moveToWorld(double face)` |  |
-| 453 | 12 | `double pass(Holder from, Holder to, double face)` | FACE CHANGES HANDS (BK2): `face` of the line goes from one holder to another with the SELLER's own discount per face on it, and that discount is returned. |
-| 472 | 6 | `void takeAtSettle(Holder h, double face, double cash)` | A SALE'S SHARE TAKEN AT THE SETTLE (BK2): this holder (never the bank, which is the residual) takes `face` of the unsettled sale for `cash`. |
-| 483 | 4 | `void repay(Holder h, double face)` | Principal repaid off a holder (BK2): its face falls by `face` and its own discount stays - every holder's face falls in proportion, so their discount per face moves alike, as the pool's did. |
-| 488 | 9 | `private double principalField(Holder h)` |  |
-| 498 | 9 | `private void setPrincipal(Holder h, double value)` |  |
-| 508 | 10 | `private void setDiscount(Holder h, double value)` |  |
-| 532 | 4 | `static double moved(double held, double face)` | What a holder holds after a move of face: nothing below nothing, as it always was, and nothing for a remainder within HOLDING_ROUNDING of the face moved. |
-| 556 | 3 | `void addOnForCentralBank(double face)` | THE CENTRAL BANK'S ADD-ON (0.7.15, round 2): this much more face of the same paper, on the same terms, for the central bank, which holds it from issue - its non-competitive bid, which the Federal Reserve Bank of New Y... |
-| 561 | 3 | `void addOnForCentralBank(double face, int month)` | ...in the month the caller knows (CD6): recorded as the add-on it is, at the price of the sale it rides on and the piece's issue yield. |
-| 566 | 18 | `void addOnForCentralBank(double face, int month, String how)` | ...recorded as this kind of add-on (CBK2): its rollover's, or its auction share past the rollover (CENTRAL_BANK_AUCTION_SHARE). |
-| 590 | 9 | `public double unaccretedOn(Holder h, double face)` | The unaccreted discount that rides on this much of a holder's face - the part it gives up, or takes on, when that face changes hands (pass()): its own discount pro rata to the face it holds, or all of it when the face... |
-| 606 | 12 | `double accrete()` | This month's accretion: what is left of each holder's own discount over the months left, taken off what is left. |
-| 619 | 3 | `private double accretionOf(double own)` |  |
-
-### THE CITY'S BOOKS (CD3, spec-city-debt.md section 5) (lines 623-826)
+### THE ALLOTMENT (CD2, spec-city-debt.md section 4) (lines 359-639)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 707 | 13 | `static double effectiveRateOf(double[] flows, double price)` | The yield, a year compounded monthly, at which these payments are worth this price: the bisection getYieldToMaturity() always made, on a bracket that reaches below nothing so that a piece sold well over par (a coupon ... |
-| 729 | 6 | `void openBooks(double proceedsOwn)` | The books are opened with what the sale raised, in the currency the piece is written in (the treasury's cash, net of the fixed cost): that is the carrying value, and the effective rate is solved on the payments the pi... |
-| 737 | 3 | `private void ensureBooks()` | A piece that was never sold through the treasury (a fixture's, the founding's land bond) is carried at par before anything is added to it or booked on it: its effective rate is its coupon's. |
-| 750 | 4 | `protected final void reestimateRate()` | A FLOATING PIECE'S RATE RESETS WITH ITS COUPON (CD5, spec-city-debt.md section 5.3): the effective rate is solved again on the schedule as it now stands, at the carrying value as it now stands. |
-| 765 | 8 | `protected final double reestimateCarrying()` | AN INDEXED PIECE'S BOOKS CATCH UP (CD5, IFRS 9 B5.4.6): the carrying value becomes the present value of the schedule as it now stands at the effective rate it has (unchanged), and the change is returned - the month's ... |
-| 787 | 21 | `double amortise()` | This month's books, once, BEFORE processMonth() pays the month (the payment is read off the schedule as it stands, so the books follow the cash by construction): the interest expense at the effective rate on the carry... |
-| 810 | 1 | `public final double carryingInCurrency()` | What the piece is carried at, in the currency written on it; par for a piece whose books were never opened. |
-| 813 | 1 | `public final double getCarryingValue()` | ...and in local money, at the rate the paper is valued at (inLocal()). |
-| 816 | 1 | `public final double getEffectiveRate()` | The effective rate, a year: the yield the piece's sale made of its payments. |
-| 819 | 1 | `public final double getLastInterestExpense()` | This month's interest expense as amortise() booked it, in local money: the carrying value at the effective rate, a month. |
-| 822 | 1 | `public final double getLastCoupon()` | ...the coupon that month paid, likewise. |
-| 825 | 1 | `public final double getLastAmortised()` | ...and the part of the expense that is not coupon: the discount wearing off, below nothing for a premium. |
+| 390 | 1 | `public double allotHouseholdsFace()` |  |
+| 391 | 1 | `public double allotHouseholdsCash()` |  |
+| 392 | 1 | `public double allotFirmsFace()` |  |
+| 393 | 1 | `public double allotFirmsCash()` |  |
+| 394 | 1 | `public double allotWorldFace()` |  |
+| 395 | 1 | `public double allotWorldCash()` |  |
+| 396 | 1 | `public double unsettledFace()` |  |
+| 407 | 10 | `void allot(Auction.Fill fills, double sold, double cash)` | Adds a sale's allotment: each bidder's face from the auction's fills, and the cash it pays - its share of what the sale raised, since the buyers pay together what the treasury was paid (settleDue), the fee and the res... |
+| 425 | 3 | `public double bankPrincipalPaid()` | What the commercial bank holds of this paper that it has PAID for: its principal less the face sold since the last settle and not yet paid for. |
+| 433 | 3 | `public double unaccretedOnPaid()` | The discount the bank has not yet earned on what it has paid for: its own (BK2), which the unsettled sale's is not in until the settle gives the bank what is left of it (settled()). |
+| 441 | 1 | `double moveToHouseholds(double face)` | Moves face between the holders: positive to the households, the central bank, the businesses or the world from the bank, negative back to it - and the seller's discount per face with it (pass()). |
+| 442 | 1 | `double moveToCentralBank(double face)` |  |
+| 443 | 1 | `double moveToFirms(double face)` |  |
+| 444 | 1 | `double moveToWorld(double face)` |  |
+| 454 | 12 | `double pass(Holder from, Holder to, double face)` | FACE CHANGES HANDS (BK2): `face` of the line goes from one holder to another with the SELLER's own discount per face on it, and that discount is returned. |
+| 473 | 6 | `void takeAtSettle(Holder h, double face, double cash)` | A SALE'S SHARE TAKEN AT THE SETTLE (BK2): this holder (never the bank, which is the residual) takes `face` of the unsettled sale for `cash`. |
+| 484 | 4 | `void repay(Holder h, double face)` | Principal repaid off a holder (BK2): its face falls by `face` and its own discount stays - every holder's face falls in proportion, so their discount per face moves alike, as the pool's did. |
+| 489 | 9 | `private double principalField(Holder h)` |  |
+| 506 | 7 | `double sell(Holder from, Holder to, double face, double cost)` | FACE IS SOLD (BPM1): `face` of the line goes from one holder to another for `cost`, the buyer at what it paid. |
+| 514 | 9 | `private void setPrincipal(Holder h, double value)` |  |
+| 524 | 10 | `private void setDiscount(Holder h, double value)` |  |
+| 548 | 4 | `static double moved(double held, double face)` | What a holder holds after a move of face: nothing below nothing, as it always was, and nothing for a remainder within HOLDING_ROUNDING of the face moved. |
+| 572 | 3 | `void addOnForCentralBank(double face)` | THE CENTRAL BANK'S ADD-ON (0.7.15, round 2): this much more face of the same paper, on the same terms, for the central bank, which holds it from issue - its non-competitive bid, which the Federal Reserve Bank of New Y... |
+| 577 | 3 | `void addOnForCentralBank(double face, int month)` | ...in the month the caller knows (CD6): recorded as the add-on it is, at the price of the sale it rides on and the piece's issue yield. |
+| 582 | 18 | `void addOnForCentralBank(double face, int month, String how)` | ...recorded as this kind of add-on (CBK2): its rollover's, or its auction share past the rollover (CENTRAL_BANK_AUCTION_SHARE). |
+| 606 | 9 | `public double unaccretedOn(Holder h, double face)` | The unaccreted discount that rides on this much of a holder's face - the part it gives up, or takes on, when that face changes hands (pass()): its own discount pro rata to the face it holds, or all of it when the face... |
+| 623 | 12 | `double accrete()` | This month's accretion: what is left of each holder's own discount over the months left, taken off what is left. |
+| 636 | 3 | `private double accretionOf(double own)` |  |
 
-### WHAT A PIECE REMEMBERS (CD6, spec-city-debt.md section 7) (lines 827-1062)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 868 | 28 | **type** `public static final class Sale` | ONE SALE INTO A PIECE, as it was made: the month, the face sold and what it raised (in the currency the piece is written in), the yield it cleared at and how it was sold. |
-| 875 | 8 | `Sale(int month, double face, double proceeds, double yield, String how, double rate)` _(in Debt.Sale)_ |  |
-| 884 | 1 | `public int getMonth()` _(in Debt.Sale)_ |  |
-| 885 | 1 | `public double getFace()` _(in Debt.Sale)_ |  |
-| 886 | 1 | `public double getProceeds()` _(in Debt.Sale)_ |  |
-| 887 | 1 | `public double getYield()` _(in Debt.Sale)_ |  |
-| 888 | 1 | `public String getHow()` _(in Debt.Sale)_ |  |
-| 891 | 1 | `public double getRate()` _(in Debt.Sale)_ | The rate the sale was made at (CD7): local money per unit of the money the piece is written in, as the piece was valued then; 0 when a save did not keep it. |
-| 894 | 1 | `public double getPricePer100()` _(in Debt.Sale)_ | The price the sale made, for each 100 of face (CD6): what it raised over its face, times 100; 0 for a sale of no face. |
-| 904 | 1 | `private static double finiteOrZero(double v)` |  |
-| 912 | 5 | `void noteSale(int month, double face, double proceeds, double yield, String how)` | Remembers a sale, and the rate the piece was valued at when it was made (CD7: a dollar piece's exchangeRate then, which DebtManager.book() had already told it). |
-| 926 | 11 | `public final double soldAtRate()` | THE RATE THE PIECE WAS SOLD AT (CD7): the mean of its sales' rates, each weighted by what the sale raised, over the sales that kept a rate and raised something. |
-| 946 | 4 | `public final double exchangeSinceSold()` | WHAT THE EXCHANGE HAS DONE TO WHAT IS STILL CARRIED, since the sale (CD7), in local money, a gain positive: the carrying value in the piece's own money times the sale's rate less the rate now. |
-| 958 | 3 | `public java.util.List<Sale> getSales()` | The sales into this piece, oldest first (a reopened line is one line with several): read-only. |
-| 970 | 27 | `void recordPath(int month, double pricePer100, double carriedPer100)` | Appends this month's entry to the price path: where the piece trades and what it is carried at, each per 100 of what is owed. |
-| 999 | 1 | `public int getPathFirstMonth()` | The month the price path starts at: the first month recorded. |
-| 1002 | 1 | `public double[] getPricePath()` | Where the piece traded against par at each month's close since the first recorded, per 100 of what was owed: a copy, empty before the first. |
-| 1005 | 1 | `public double[] getCarriedPath()` | ...and what it was carried at, per 100 of what was owed, month for month with getPricePath(). |
-| 1014 | 1 | **type** `public record BooksMonth(int ahead, double opening, double interest, double coupon, double amortised, doubl...` | ONE MONTH OF THE BOOKS TO COME, in local money: what the piece opens the month carried at, the interest at the effective rate, the coupon, the discount that wears off (the interest less the coupon; below nothing for a... |
-| 1028 | 24 | `public java.util.List<BooksMonth> booksAhead(int months)` | THE NEXT MONTHS ON THE BOOKS: amortise() projected on the schedule as it stands (scheduleOwed(), couponScheduleOwed()) at the effective rate as it stands, exactly as amortise() strikes a month - the interest on the ca... |
-| 1053 | 1 | `public abstract void processMonth(Game game)` |  |
-| 1055 | 1 | `public abstract double getIssuePrice()` |  |
-| 1057 | 1 | `public abstract int getMaturityMonth()` |  |
-| 1059 | 1 | `public abstract boolean isMatured()` |  |
-| 1061 | 1 | `public abstract String getType()` |  |
-
-### what a subclass declares, in its own currency (lines 1063-1089)
+### BPM1: the bank's own discount by the interest method (lines 640-704)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1066 | 1 | `protected abstract double principalOwed()` | Principal still owed, in the currency the paper is written in. |
-| 1069 | 1 | `protected abstract double couponOwed()` | This month's coupon, in its own currency. |
-| 1078 | 1 | `protected abstract double[] scheduleOwed()` | Every payment still owed, in order, starting with next month's, in its own currency. |
-| 1088 | 1 | `protected abstract double[] couponScheduleOwed()` | The coupon part of every payment still owed, in order, starting with next month's, in its own currency: scheduleOwed() less the principal each payment repays, so the first is couponOwed() to the bit. |
+| 653 | 19 | `double bankStep()` | BPM1: the bank's month of its own discount on the line by the interest method (ASC 310-20-35-18; the OCC's Bank Accounting Advisory Series, 1A question 16): what it carries the slice at (its settled face less its own ... |
+| 682 | 12 | `static double holderYield(double[] flows, double price)` | BPM1: the yield that prices these monthly flows at this price, the treasury's own bisection (effectiveRateOf()) on its bounds, each month's discount factor stepped by a product rather than a quotient and stopped once ... |
+| 696 | 8 | `private static double presentValueAt(double[] flows, double rate)` | holderYield()'s present value: these monthly flows at this annual rate, compounded monthly, the first a month out. |
 
-### ...and what the city's books see (lines 1090-1118)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1092 | 1 | `public final double getOustandingPrincipal()` |  |
-| 1095 | 1 | `public final double getMonthlyInterestExpense()` | This month's coupon, in local money. |
-| 1103 | 1 | `protected double upliftOwed()` | The part of couponOwed() that is a linked bond's inflation uplift, in the piece's own currency: nothing for every other piece. |
-| 1106 | 1 | `public final double getMonthlyCoupon()` | This month's coupon in local money, without the uplift a linked bond pays with its last: the coupon proper. |
-| 1109 | 1 | `public final double getUpliftDue()` | The inflation uplift the coupon path pays this month, in local money: a linked bond's last month, nothing in any other piece or month. |
-| 1111 | 7 | `public final double[] remainingCashFlows()` |  |
-
-### and the same figures, in dollars (lines 1119-1129)
+### THE CITY'S BOOKS (CD3, spec-city-debt.md section 5) (lines 705-908)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1122 | 1 | `public final double principalInCurrency()` | Principal still owed, in the currency written on the paper. |
-| 1125 | 1 | `public final double faceInCurrency()` | Face value in the currency written on the paper. |
-| 1128 | 1 | `public final double couponInCurrency()` | This month's coupon in the currency written on the paper. |
+| 789 | 13 | `static double effectiveRateOf(double[] flows, double price)` | The yield, a year compounded monthly, at which these payments are worth this price: the bisection getYieldToMaturity() always made, on a bracket that reaches below nothing so that a piece sold well over par (a coupon ... |
+| 811 | 6 | `void openBooks(double proceedsOwn)` | The books are opened with what the sale raised, in the currency the piece is written in (the treasury's cash, net of the fixed cost): that is the carrying value, and the effective rate is solved on the payments the pi... |
+| 819 | 3 | `private void ensureBooks()` | A piece that was never sold through the treasury (a fixture's, the founding's land bond) is carried at par before anything is added to it or booked on it: its effective rate is its coupon's. |
+| 832 | 4 | `protected final void reestimateRate()` | A FLOATING PIECE'S RATE RESETS WITH ITS COUPON (CD5, spec-city-debt.md section 5.3): the effective rate is solved again on the schedule as it now stands, at the carrying value as it now stands. |
+| 847 | 8 | `protected final double reestimateCarrying()` | AN INDEXED PIECE'S BOOKS CATCH UP (CD5, IFRS 9 B5.4.6): the carrying value becomes the present value of the schedule as it now stands at the effective rate it has (unchanged), and the change is returned - the month's ... |
+| 869 | 21 | `double amortise()` | This month's books, once, BEFORE processMonth() pays the month (the payment is read off the schedule as it stands, so the books follow the cash by construction): the interest expense at the effective rate on the carry... |
+| 892 | 1 | `public final double carryingInCurrency()` | What the piece is carried at, in the currency written on it; par for a piece whose books were never opened. |
+| 895 | 1 | `public final double getCarryingValue()` | ...and in local money, at the rate the paper is valued at (inLocal()). |
+| 898 | 1 | `public final double getEffectiveRate()` | The effective rate, a year: the yield the piece's sale made of its payments. |
+| 901 | 1 | `public final double getLastInterestExpense()` | This month's interest expense as amortise() booked it, in local money: the carrying value at the effective rate, a month. |
+| 904 | 1 | `public final double getLastCoupon()` | ...the coupon that month paid, likewise. |
+| 907 | 1 | `public final double getLastAmortised()` | ...and the part of the expense that is not coupon: the discount wearing off, below nothing for a premium. |
 
-### what the next month repays (0.7.13) (lines 1130-1148)
+### WHAT A PIECE REMEMBERS (CD6, spec-city-debt.md section 7) (lines 909-1144)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1141 | 4 | `public final double principalDueNextMonthInCurrency()` | The principal the next month's payment repays, in the currency written on the paper: the first payment of its own schedule less that month's coupon - a note's or a term bond's whole face in its last month, a serial bo... |
-| 1147 | 1 | `public final double principalDueNextMonth()` | ...and in local money, at the rate the paper is valued at. |
+| 950 | 28 | **type** `public static final class Sale` | ONE SALE INTO A PIECE, as it was made: the month, the face sold and what it raised (in the currency the piece is written in), the yield it cleared at and how it was sold. |
+| 957 | 8 | `Sale(int month, double face, double proceeds, double yield, String how, double rate)` _(in Debt.Sale)_ |  |
+| 966 | 1 | `public int getMonth()` _(in Debt.Sale)_ |  |
+| 967 | 1 | `public double getFace()` _(in Debt.Sale)_ |  |
+| 968 | 1 | `public double getProceeds()` _(in Debt.Sale)_ |  |
+| 969 | 1 | `public double getYield()` _(in Debt.Sale)_ |  |
+| 970 | 1 | `public String getHow()` _(in Debt.Sale)_ |  |
+| 973 | 1 | `public double getRate()` _(in Debt.Sale)_ | The rate the sale was made at (CD7): local money per unit of the money the piece is written in, as the piece was valued then; 0 when a save did not keep it. |
+| 976 | 1 | `public double getPricePer100()` _(in Debt.Sale)_ | The price the sale made, for each 100 of face (CD6): what it raised over its face, times 100; 0 for a sale of no face. |
+| 986 | 1 | `private static double finiteOrZero(double v)` |  |
+| 994 | 5 | `void noteSale(int month, double face, double proceeds, double yield, String how)` | Remembers a sale, and the rate the piece was valued at when it was made (CD7: a dollar piece's exchangeRate then, which DebtManager.book() had already told it). |
+| 1008 | 11 | `public final double soldAtRate()` | THE RATE THE PIECE WAS SOLD AT (CD7): the mean of its sales' rates, each weighted by what the sale raised, over the sales that kept a rate and raised something. |
+| 1028 | 4 | `public final double exchangeSinceSold()` | WHAT THE EXCHANGE HAS DONE TO WHAT IS STILL CARRIED, since the sale (CD7), in local money, a gain positive: the carrying value in the piece's own money times the sale's rate less the rate now. |
+| 1040 | 3 | `public java.util.List<Sale> getSales()` | The sales into this piece, oldest first (a reopened line is one line with several): read-only. |
+| 1052 | 27 | `void recordPath(int month, double pricePer100, double carriedPer100)` | Appends this month's entry to the price path: where the piece trades and what it is carried at, each per 100 of what is owed. |
+| 1081 | 1 | `public int getPathFirstMonth()` | The month the price path starts at: the first month recorded. |
+| 1084 | 1 | `public double[] getPricePath()` | Where the piece traded against par at each month's close since the first recorded, per 100 of what was owed: a copy, empty before the first. |
+| 1087 | 1 | `public double[] getCarriedPath()` | ...and what it was carried at, per 100 of what was owed, month for month with getPricePath(). |
+| 1096 | 1 | **type** `public record BooksMonth(int ahead, double opening, double interest, double coupon, double amortised, doubl...` | ONE MONTH OF THE BOOKS TO COME, in local money: what the piece opens the month carried at, the interest at the effective rate, the coupon, the discount that wears off (the interest less the coupon; below nothing for a... |
+| 1110 | 24 | `public java.util.List<BooksMonth> booksAhead(int months)` | THE NEXT MONTHS ON THE BOOKS: amortise() projected on the schedule as it stands (scheduleOwed(), couponScheduleOwed()) at the effective rate as it stands, exactly as amortise() strikes a month - the interest on the ca... |
+| 1135 | 1 | `public abstract void processMonth(Game game)` |  |
+| 1137 | 1 | `public abstract double getIssuePrice()` |  |
+| 1139 | 1 | `public abstract int getMaturityMonth()` |  |
+| 1141 | 1 | `public abstract boolean isMatured()` |  |
+| 1143 | 1 | `public abstract String getType()` |  |
 
-### paying for it (lines 1149-1472)
+### what a subclass declares, in its own currency (lines 1145-1171)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1162 | 4 | `protected void payPrincipal(Game game, double owed)` | A repayment of principal, routed by the currency it is owed in. |
-| 1171 | 4 | `protected void payCoupon(Game game, double owed)` | A coupon, likewise - and at home, split by who holds the paper (0.7.1): see Game.payDomesticCoupon(). |
-| 1177 | 3 | `public int getRemainingMonths()` | Months of payments still to run. |
-| 1182 | 3 | `public final double getFaceValue()` | What it says on the bond, in local money. |
-| 1186 | 3 | `public int getDuration()` |  |
-| 1190 | 3 | `public int getMonthStarted()` |  |
-| 1223 | 17 | `public double getMarketValue(double annualMarketRate)` | What this paper is worth today, to somebody buying it. |
-| 1242 | 25 | `static double presentValue(double[] cashFlows, double annualRate)` | PV of a monthly schedule at an annual nominal rate. |
-| 1287 | 34 | `public double getYieldToMaturity(double price)` | The yield a buyer earns at a given price - the bond's true cost to the city, as opposed to the coupon printed on it. |
-| 1323 | 3 | `public double getCurrentYield(double annualMarketRate)` | Yield at what the market would actually pay today. |
-| 1334 | 5 | `public double getPriceAsPercentOfPar(double annualMarketRate)` | Where this bond trades against par, as a percentage of face. |
-| 1349 | 46 | `public void redenominate(double scale)` | The instrument in the new unit. |
-| 1400 | 1 | `protected void redenominateSchedule(double scale)` | Anything a subclass carries in its own currency - a coupon, an amortisation schedule - in the new unit. |
-| 1430 | 31 | `void retirePart(double bankFace, double householdFace, double firmFace, double worldFace)` | PART OF THE PIECE BOUGHT BACK (CD4, spec-city-debt.md section 6.2): this much face taken off it, by holder. |
-| 1470 | 1 | `protected void shrinkSchedule(double k)` | What a subclass carries in its own currency that scales with the piece when part of it is bought back (retirePart()): a serial bond's slice. |
+| 1148 | 1 | `protected abstract double principalOwed()` | Principal still owed, in the currency the paper is written in. |
+| 1151 | 1 | `protected abstract double couponOwed()` | This month's coupon, in its own currency. |
+| 1160 | 1 | `protected abstract double[] scheduleOwed()` | Every payment still owed, in order, starting with next month's, in its own currency. |
+| 1170 | 1 | `protected abstract double[] couponScheduleOwed()` | The coupon part of every payment still owed, in order, starting with next month's, in its own currency: scheduleOwed() less the principal each payment repays, so the first is couponOwed() to the bit. |
+
+### ...and what the city's books see (lines 1172-1200)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1174 | 1 | `public final double getOustandingPrincipal()` |  |
+| 1177 | 1 | `public final double getMonthlyInterestExpense()` | This month's coupon, in local money. |
+| 1185 | 1 | `protected double upliftOwed()` | The part of couponOwed() that is a linked bond's inflation uplift, in the piece's own currency: nothing for every other piece. |
+| 1188 | 1 | `public final double getMonthlyCoupon()` | This month's coupon in local money, without the uplift a linked bond pays with its last: the coupon proper. |
+| 1191 | 1 | `public final double getUpliftDue()` | The inflation uplift the coupon path pays this month, in local money: a linked bond's last month, nothing in any other piece or month. |
+| 1193 | 7 | `public final double[] remainingCashFlows()` |  |
+
+### and the same figures, in dollars (lines 1201-1211)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1204 | 1 | `public final double principalInCurrency()` | Principal still owed, in the currency written on the paper. |
+| 1207 | 1 | `public final double faceInCurrency()` | Face value in the currency written on the paper. |
+| 1210 | 1 | `public final double couponInCurrency()` | This month's coupon in the currency written on the paper. |
+
+### what the next month repays (0.7.13) (lines 1212-1230)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1223 | 4 | `public final double principalDueNextMonthInCurrency()` | The principal the next month's payment repays, in the currency written on the paper: the first payment of its own schedule less that month's coupon - a note's or a term bond's whole face in its last month, a serial bo... |
+| 1229 | 1 | `public final double principalDueNextMonth()` | ...and in local money, at the rate the paper is valued at. |
+
+### paying for it (lines 1231-1554)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1244 | 4 | `protected void payPrincipal(Game game, double owed)` | A repayment of principal, routed by the currency it is owed in. |
+| 1253 | 4 | `protected void payCoupon(Game game, double owed)` | A coupon, likewise - and at home, split by who holds the paper (0.7.1): see Game.payDomesticCoupon(). |
+| 1259 | 3 | `public int getRemainingMonths()` | Months of payments still to run. |
+| 1264 | 3 | `public final double getFaceValue()` | What it says on the bond, in local money. |
+| 1268 | 3 | `public int getDuration()` |  |
+| 1272 | 3 | `public int getMonthStarted()` |  |
+| 1305 | 17 | `public double getMarketValue(double annualMarketRate)` | What this paper is worth today, to somebody buying it. |
+| 1324 | 25 | `static double presentValue(double[] cashFlows, double annualRate)` | PV of a monthly schedule at an annual nominal rate. |
+| 1369 | 34 | `public double getYieldToMaturity(double price)` | The yield a buyer earns at a given price - the bond's true cost to the city, as opposed to the coupon printed on it. |
+| 1405 | 3 | `public double getCurrentYield(double annualMarketRate)` | Yield at what the market would actually pay today. |
+| 1416 | 5 | `public double getPriceAsPercentOfPar(double annualMarketRate)` | Where this bond trades against par, as a percentage of face. |
+| 1431 | 46 | `public void redenominate(double scale)` | The instrument in the new unit. |
+| 1482 | 1 | `protected void redenominateSchedule(double scale)` | Anything a subclass carries in its own currency - a coupon, an amortisation schedule - in the new unit. |
+| 1512 | 31 | `void retirePart(double bankFace, double householdFace, double firmFace, double worldFace)` | PART OF THE PIECE BOUGHT BACK (CD4, spec-city-debt.md section 6.2): this much face taken off it, by holder. |
+| 1552 | 1 | `protected void shrinkSchedule(double k)` | What a subclass carries in its own currency that scales with the piece when part of it is bought back (retirePart()): a serial bond's slice. |
 
