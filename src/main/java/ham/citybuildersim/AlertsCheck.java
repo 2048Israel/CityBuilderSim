@@ -1,0 +1,996 @@
+package ham.citybuildersim;
+
+import java.io.OutputStream;
+import java.io.PrintStream;
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind.
+ *
+ * WHAT THIS HAS TO PROVE (UX3), and none of it is how a mark is drawn - UiSteadyCheck and FrameCheck hold that:
+ *
+ *   1. ONE MARK A KIND. A condition that holds for forty months is one mark that opened once, whatever its
+ *      figure does in them, and one that flickers at its line is the same mark, not a new one a month.
+ *
+ *   2. BAD BEFORE WARNINGS, and of the same the newest first.
+ *
+ *   3. EIGHT SHOW, and the rest fold into one "+N".
+ *
+ *   4. A DISMISSED ALERT STAYS OUT while its figure holds, or gets better.
+ *
+ *   5. IT IS BACK A STEP WORSE, the month its figure crosses the next threshold past the one it stood at, and
+ *      what it was told by in the inbox is the story of it.
+ *
+ *   6. IT IS BACK TWELVE MONTHS ON if it still holds.
+ *
+ *   7. IT LEAVES WHEN ITS CONDITION CLEARS, dismissed or not, and a later one is a new alert.
+ *
+ *   8. THE DISMISSED SET SURVIVES A SAVE AND A LOAD, with the figures' months and the stories; a save from
+ *      before the row reads as nothing dismissed.
+ *
+ *   9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND: the header's list row by row, the standing notices the
+ *      toasts told, the bank's card, Trade's four and the strip's red figures, each caused on a founded city
+ *      and seen on the row with its page; and no letter is a mark.
+ *
+ *  10. A CURRENCY REFORM divides the figures that are money, with the months kept of them, and nothing else: a
+ *      dismissed alert stays dismissed, at its step, through it and through a save.
+ *
+ *  11. A MONTH WITH NO FIGURE IS A GAP in its line, not a month that was not there.
+ *
+ *  12. WHAT TO DO is Build's suggestion for the alert's own need: its kind of care, its school, the wires or the
+ *      plants, the burials or the plots.
+ *
+ * Every fixture CAUSES its condition on a city founded for it; none reads a played city.
+ */
+public class AlertsCheck {
+
+    static int fails = 0;
+    static PrintStream out = System.out;
+    static PrintStream quiet = new PrintStream(OutputStream.nullOutputStream());
+
+    static void assertTrue(String label, boolean ok) {
+        if (!ok) fails++;
+        out.printf("%-92s %s%n", label, ok ? "OK" : "FAIL");
+    }
+
+    static void report(String label, boolean ok, String detail) {
+        if (!ok) fails++;
+        out.printf("%-92s %s  %s%n", label, ok ? "OK" : "FAIL", detail);
+    }
+
+    static void quietly(Runnable r) {
+        PrintStream real = System.out;
+        System.setOut(quiet);
+        try { r.run(); } finally { System.setOut(real); }
+    }
+
+    /* ----- readings made here, so a figure is what the section says it is ----- */
+
+    /** The steps of every made reading: worse as it rises. */
+    static final double[] STEPS = {10, 20, 30};
+
+    static Alerts.Reading reading(Alerts.Kind kind, boolean holds, boolean bad, double value) {
+        return new Alerts.Reading(kind, holds, bad, value, STEPS, true, 1, Alerts.Unit.COUNT, kind.label() + " is wrong", "its line", 1,
+                List.of(Alerts.Page.FINANCES), null, List.of());
+    }
+
+    static Alerts.Reading water(double value) {
+        return reading(Alerts.Kind.WATER, value >= STEPS[0], false, value);
+    }
+
+    /** The months of one figure, taken one a month from `from`. */
+    static int live(Alerts alerts, Inbox inbox, int from, double... figures) {
+        int month = from;
+        for (double v : figures) alerts.take(List.of(water(v)), month++, inbox);
+        return month;
+    }
+
+    static List<String> said(Inbox inbox, Alerts.Kind kind) {
+        List<String> all = new ArrayList<>();
+        Inbox.AlertStory story = inbox.story(kind.name());
+        for (int i = 0; story != null && i < story.size(); i++) all.add(story.said(i));
+        return all;
+    }
+
+    static List<Alerts.Kind> kinds(List<Alerts.Alert> alerts) {
+        List<Alerts.Kind> all = new ArrayList<>();
+        for (Alerts.Alert a : alerts) all.add(a.kind());
+        return all;
+    }
+
+    static boolean onRow(Alerts alerts, Alerts.Reading r, int month) {
+        return kinds(alerts.view(List.of(r), month).row()).contains(r.kind());
+    }
+
+    static boolean putAway(Alerts alerts, Alerts.Reading r, int month) {
+        return kinds(alerts.view(List.of(r), month).dismissed()).contains(r.kind());
+    }
+
+    public static void main(String[] args) throws Exception {
+        out.println("ALERTS");
+
+        oneMarkAKind();
+        order();
+        eight();
+        staysOut();
+        aStepWorse();
+        aYearOn();
+        clears();
+        saved();
+        everyWarning();
+        aReform();
+        gaps();
+        theAdviceIsTheNeeds();
+
+        out.println(fails == 0 ? "\nOK" : "\n" + fails + " FAILED");
+        System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /* =====================================================================
+       1. ONE MARK A KIND
+       ===================================================================== */
+    static void oneMarkAKind() {
+        out.println("\n--- 1. one mark a kind, opened once ---");
+        Alerts alerts = new Alerts();
+        Inbox inbox = new Inbox();
+        for (int m = 1; m <= 40; m++) alerts.take(List.of(water(12 + m % 5)), m, inbox);
+        Alerts.View view = alerts.view(List.of(water(14)), 40);
+        assertTrue("forty months of one condition are one mark", view.row().size() == 1);
+        assertTrue("it opened in the first of them", view.row().get(0).opened() == 1);
+        assertTrue("and its story says so once", said(inbox, Alerts.Kind.WATER).equals(List.of(Inbox.AlertStory.OPENED)));
+        assertTrue("its figure's months are kept, the last twenty-four of them",
+                alerts.all().get(0).trend().length == Alerts.TREND_MONTHS && alerts.all().get(0).trend()[Alerts.TREND_MONTHS - 1] == 12 + 40 % 5);
+
+        // A figure on its line: under it one month, over it the next.
+        Alerts flicker = new Alerts();
+        Inbox stories = new Inbox();
+        int month = live(flicker, stories, 1, 11, 9, 11, 9, 9, 11, 9);
+        month = live(flicker, stories, month, 11);
+        Alerts.Standing s = flicker.all().get(0);
+        assertTrue("a figure that sits on its line is the same mark, opened when it first crossed", s.isOpen() && s.opened() == 1);
+        assertTrue("with one story, and no line of it a month", stories.stories().size() == 1 && said(stories, Alerts.Kind.WATER).equals(List.of(Inbox.AlertStory.OPENED)));
+        month = live(flicker, stories, month, 9, 9, 9, 9);
+        live(flicker, stories, month, 11);
+        assertTrue("cleared for longer than " + Alerts.SAME_MONTHS + " months, the next is a new one",
+                flicker.all().get(0).opened() == month && stories.stories().size() == 2);
+
+        // A row of the view holds each kind once, whatever is read.
+        Alerts many = new Alerts();
+        List<Alerts.Reading> all = new ArrayList<>();
+        for (Alerts.Kind k : Alerts.Kind.values()) all.add(reading(k, true, false, 12));
+        many.take(all, 5, new Inbox());
+        List<Alerts.Kind> row = kinds(many.view(all, 5).row());
+        assertTrue("every kind open is a row of every kind, each once",
+                row.size() == Alerts.Kind.values().length && EnumSet.copyOf(row).size() == row.size());
+    }
+
+    /* =====================================================================
+       2. BAD BEFORE WARNINGS, THEN THE NEWEST
+       ===================================================================== */
+    static void order() {
+        out.println("\n--- 2. bad before warnings, and of the same the newest first ---");
+        Alerts alerts = new Alerts();
+        Inbox inbox = new Inbox();
+        Alerts.Reading streets = reading(Alerts.Kind.STREETS, true, false, 12), crime = reading(Alerts.Kind.CRIME, true, true, 12),
+                food = reading(Alerts.Kind.FOOD, true, true, 12), homes = reading(Alerts.Kind.HOMES, true, false, 12);
+        alerts.take(List.of(crime), 3, inbox);
+        alerts.take(List.of(crime, streets), 4, inbox);
+        alerts.take(List.of(crime, streets, homes), 6, inbox);
+        List<Alerts.Reading> all = List.of(streets, crime, homes, food);
+        alerts.take(all, 8, inbox);
+        report("the two bad ones lead, the newer first; then the two warnings, the newer first",
+                kinds(alerts.view(all, 8).row()).equals(List.of(Alerts.Kind.FOOD, Alerts.Kind.CRIME, Alerts.Kind.HOMES, Alerts.Kind.STREETS)),
+                kinds(alerts.view(all, 8).row()).toString());
+
+        Alerts.Reading worse = reading(Alerts.Kind.STREETS, true, true, 25);
+        List<Alerts.Reading> turned = List.of(worse, crime, homes, food);
+        alerts.take(turned, 9, inbox);
+        assertTrue("a warning that turns bad goes among the bad, at the age it has",
+                kinds(alerts.view(turned, 9).row()).equals(List.of(Alerts.Kind.FOOD, Alerts.Kind.STREETS, Alerts.Kind.CRIME, Alerts.Kind.HOMES)));
+
+        // Opened the same month: the order the kinds are in.
+        Alerts same = new Alerts();
+        List<Alerts.Reading> pair = List.of(reading(Alerts.Kind.WATER, true, false, 12), reading(Alerts.Kind.POWER, true, false, 12));
+        same.take(pair, 2, new Inbox());
+        assertTrue("two of one month stand in the order the kinds are in", kinds(same.view(pair, 2).row()).equals(List.of(Alerts.Kind.POWER, Alerts.Kind.WATER)));
+
+        // Back from a dismissal, an alert is the newest of its sort.
+        alerts.dismiss(homes, 10, inbox);
+        Alerts.Reading more = reading(Alerts.Kind.HOMES, true, true, 31);
+        List<Alerts.Reading> back = List.of(worse, crime, more, food);
+        alerts.take(back, 12, inbox);
+        assertTrue("an alert that is back is the newest of its sort", kinds(alerts.view(back, 12).row()).get(0) == Alerts.Kind.HOMES);
+    }
+
+    /* =====================================================================
+       3. EIGHT SHOW, THE REST FOLD
+       ===================================================================== */
+    static void eight() {
+        out.println("\n--- 3. eight show, and the rest fold into one +N ---");
+        for (int n : new int[] {0, 1, 8, 9, 13}) {
+            Alerts alerts = new Alerts();
+            List<Alerts.Reading> all = new ArrayList<>();
+            for (int i = 0; i < n; i++) all.add(reading(Alerts.Kind.values()[i], true, i >= 9, 12));
+            alerts.take(all, 2, new Inbox());
+            Alerts.View v = alerts.view(all, 2);
+            report(n + " open: " + Math.min(n, Alerts.SHOWN) + " marks and " + Math.max(0, n - Alerts.SHOWN) + " folded",
+                    v.marks().size() == Math.min(n, Alerts.SHOWN) && v.folded() == Math.max(0, n - Alerts.SHOWN) && v.row().size() == n,
+                    v.marks().size() + " and " + v.folded());
+        }
+        Alerts alerts = new Alerts();
+        List<Alerts.Reading> all = new ArrayList<>();
+        for (int i = 0; i < 12; i++) all.add(reading(Alerts.Kind.values()[i], true, i == 11, 12));
+        alerts.take(all, 2, new Inbox());
+        assertTrue("a bad one is among the marks however many warnings there are", kinds(alerts.view(all, 2).marks()).get(0) == Alerts.Kind.values()[11]);
+    }
+
+    /* =====================================================================
+       4. A DISMISSED ALERT STAYS OUT
+       ===================================================================== */
+    static void staysOut() {
+        out.println("\n--- 4. a dismissed alert stays out while its figure holds ---");
+        Alerts alerts = new Alerts();
+        Inbox inbox = new Inbox();
+        int month = live(alerts, inbox, 1, 22, 22);
+        alerts.dismiss(water(22), month - 1, inbox);
+        assertTrue("put away, it is off the row and among the dismissed", !onRow(alerts, water(22), month - 1) && putAway(alerts, water(22), month - 1));
+        boolean out22 = true;
+        for (double v : new double[] {22, 24, 29.9, 22, 12, 11, 29, 22}) {
+            alerts.take(List.of(water(v)), month, inbox);
+            out22 &= putAway(alerts, water(v), month);
+            month++;
+        }
+        assertTrue("it stays out while the figure moves inside its step, and while it is better", out22);
+        assertTrue("its story is its opening and its dismissal", said(inbox, Alerts.Kind.WATER).equals(List.of(Inbox.AlertStory.OPENED, Inbox.AlertStory.DISMISSED)));
+
+        alerts.take(List.of(water(9)), month++, inbox);
+        alerts.take(List.of(water(22)), month, inbox);
+        assertTrue("cleared a month and back at the step it stood at, it stays out", putAway(alerts, water(22), month));
+
+        // Undone: where it was, and the story without the dismissal.
+        Game city = founded("undo");
+        Alerts.Reading land = cause(city, Alerts.Kind.LAND);
+        assertTrue("fixture: the founded city has no ground free", land.holds());
+        city.getAlerts().takeMonth(city);
+        Alerts.Standing before = city.getAlerts().view(city).of(Alerts.Kind.LAND).standing().copy();
+        city.getAlerts().dismiss(city, Alerts.Kind.LAND);
+        assertTrue("a dismissal of the live city's alert takes its mark off the row",
+                !kinds(city.getAlerts().view(city).row()).contains(Alerts.Kind.LAND) && kinds(city.getAlerts().view(city).dismissed()).contains(Alerts.Kind.LAND));
+        city.getAlerts().undo(city, Alerts.Kind.LAND);
+        Alerts.Standing after = city.getAlerts().view(city).of(Alerts.Kind.LAND).standing();
+        assertTrue("undone, it is on the row again, as old as it was",
+                kinds(city.getAlerts().view(city).row()).contains(Alerts.Kind.LAND) && after.opened() == before.opened() && after.shown() == before.shown());
+        assertTrue("and its story does not say it was dismissed", said(city.getInbox(), Alerts.Kind.LAND).equals(List.of(Inbox.AlertStory.OPENED)));
+    }
+
+    /* =====================================================================
+       5. BACK A STEP WORSE
+       ===================================================================== */
+    static void aStepWorse() {
+        out.println("\n--- 5. it is back a step worse ---");
+        Alerts alerts = new Alerts();
+        Inbox inbox = new Inbox();
+        int month = live(alerts, inbox, 1, 12, 12);
+        alerts.dismiss(water(12), month - 1, inbox);
+        alerts.take(List.of(water(19.9)), month, inbox);
+        assertTrue("a whisker under the next step it is out", putAway(alerts, water(19.9), month));
+        month++;
+        assertTrue("the row shows it the moment the figure is read on the step, before the month is taken", onRow(alerts, water(20), month));
+        assertTrue("and reading it changed nothing kept", alerts.all().get(0).isDismissed());
+        alerts.take(List.of(water(20)), month, inbox);
+        assertTrue("on the step, it is back", onRow(alerts, water(20), month) && !alerts.all().get(0).isDismissed());
+        assertTrue("its story says why, and it is the same alert",
+                said(inbox, Alerts.Kind.WATER).equals(List.of(Inbox.AlertStory.OPENED, Inbox.AlertStory.DISMISSED, Inbox.AlertStory.BACK_WORSE))
+                        && alerts.all().get(0).opened() == 1 && inbox.stories().size() == 1);
+        assertTrue("a line of it has its month", inbox.story("WATER").month(2) == month);
+
+        alerts.dismiss(water(22), month, inbox);
+        boolean stays = true;
+        for (int i = 1; i <= 3; i++) {
+            alerts.take(List.of(water(22)), month + i, inbox);
+            stays &= putAway(alerts, water(22), month + i);
+        }
+        assertTrue("dismissed again at that step, it is out again until the one past it", stays);
+        alerts.take(List.of(water(35)), month + 4, inbox);
+        assertTrue("and back at the one past it", onRow(alerts, water(35), month + 4));
+
+        // A condition past any figure: at least so many steps, whatever it reads.
+        Alerts.Reading lent = new Alerts.Reading(Alerts.Kind.BANK, true, false, 12, STEPS, true, 1, Alerts.Unit.SHARE, "lent", "", 1, List.of(), null, List.of());
+        Alerts.Reading failed = new Alerts.Reading(Alerts.Kind.BANK, true, true, Double.NaN, STEPS, true, STEPS.length + 1, Alerts.Unit.SHARE, "failed", "", 1, List.of(), null, List.of());
+        Alerts bank = new Alerts();
+        bank.take(List.of(lent), 1, inbox);
+        bank.dismiss(lent, 1, inbox);
+        assertTrue("a bank put away as lent out is back when it fails, with no figure to say so", onRow(bank, failed, 2));
+
+        Alerts red = new Alerts();
+        Alerts.Reading warned = reading(Alerts.Kind.WATER, true, false, 12), bad = reading(Alerts.Kind.WATER, true, true, 12);
+        red.take(List.of(warned), 1, inbox);
+        red.dismiss(warned, 1, inbox);
+        assertTrue("a warning put away is back when it turns bad, its figure the same", putAway(red, warned, 2) && onRow(red, bad, 2));
+        Alerts eased = new Alerts();
+        eased.take(List.of(bad), 1, inbox);
+        eased.dismiss(bad, 1, inbox);
+        assertTrue("and a bad one put away stays out when it eases to a warning, and when it is bad again", putAway(eased, warned, 2) && putAway(eased, bad, 2));
+        assertTrue("the figure it is back at is the step past the one it was put away at, however it has eased since",
+                water(12).pastWords(water(24).step()).equals("30") && water(24).pastWords(water(24).step()).equals(water(24).nextWords()));
+
+        assertTrue("a lower-is-worse figure steps the other way",
+                new Alerts.Reading(Alerts.Kind.WATER, true, false, .4, new double[] {.95, .75, .5}, false, 1, Alerts.Unit.SHARE, "", "", 1, List.of(), null, List.of()).step() == 3);
+        assertTrue("what it crossed and what is next are said in its unit",
+                water(24).crossedWords().equals("20") && water(24).nextWords().equals("30") && water(31).nextWords().isEmpty());
+    }
+
+    /* =====================================================================
+       6. BACK A YEAR ON
+       ===================================================================== */
+    static void aYearOn() {
+        out.println("\n--- 6. it is back twelve months on, if it still holds ---");
+        Alerts alerts = new Alerts();
+        Inbox inbox = new Inbox();
+        int month = live(alerts, inbox, 1, 12);
+        int at = month - 1;
+        alerts.dismiss(water(12), at, inbox);
+        boolean out11 = true;
+        for (int i = 1; i < Alerts.RETURN_MONTHS; i++) {
+            alerts.take(List.of(water(12)), at + i, inbox);
+            out11 &= putAway(alerts, water(12), at + i);
+        }
+        assertTrue("out for eleven months", out11);
+        assertTrue("its page says the month it is back by", alerts.all().get(0).returnMonth() == at + 12);
+        alerts.take(List.of(water(12)), at + 12, inbox);
+        assertTrue("back the twelfth", onRow(alerts, water(12), at + 12));
+        assertTrue("and its story says a year on",
+                said(inbox, Alerts.Kind.WATER).equals(List.of(Inbox.AlertStory.OPENED, Inbox.AlertStory.DISMISSED, Inbox.AlertStory.BACK_YEAR)));
+        assertTrue("the newest of its sort", alerts.all().get(0).shown() == at + 12);
+    }
+
+    /* =====================================================================
+       7. IT LEAVES WHEN ITS CONDITION CLEARS
+       ===================================================================== */
+    static void clears() {
+        out.println("\n--- 7. it leaves when its condition clears ---");
+        Alerts alerts = new Alerts();
+        Inbox inbox = new Inbox();
+        int month = live(alerts, inbox, 1, 12, 12, 9);
+        assertTrue("off the row the month it clears, with nothing dismissed", !onRow(alerts, water(9), month) && !putAway(alerts, water(9), month));
+        assertTrue("its story is settled", inbox.story("WATER").isSettled()
+                && said(inbox, Alerts.Kind.WATER).equals(List.of(Inbox.AlertStory.OPENED, Inbox.AlertStory.SETTLED)));
+        assertTrue("and the figure's months go on while it is clear", alerts.all().get(0).trend().length == 3);
+
+        Alerts away = new Alerts();
+        Inbox stories = new Inbox();
+        month = live(away, stories, 1, 25);
+        away.dismiss(water(25), 1, stories);
+        month = live(away, stories, month, 9, 9, 9, 9, 9);
+        assertTrue("one put away settles too", stories.story("WATER").isSettled());
+        away.take(List.of(water(12)), month, stories);
+        assertTrue("and the next one, milder, is a new alert on the row: the old dismissal is not its",
+                onRow(away, water(12), month) && away.all().get(0).opened() == month);
+
+        // The inbox keeps a settled story as long as a settled notice, and an open one for good.
+        Inbox kept = new Inbox();
+        kept.tellAlert("WATER", "w", 1, Inbox.AlertStory.OPENED);
+        kept.tellAlert("WATER", null, 4, Inbox.AlertStory.SETTLED);
+        kept.tellAlert("POWER", "p", 2, Inbox.AlertStory.OPENED);
+        kept.cullStories(4 + Inbox.KEEP_MONTHS);
+        boolean both = kept.stories().size() == 2;
+        kept.cullStories(5 + Inbox.KEEP_MONTHS);
+        assertTrue("a settled story is kept " + Inbox.KEEP_MONTHS + " months, an open one while it is open",
+                both && kept.stories().size() == 1 && kept.stories().get(0).kind().equals("POWER"));
+        for (int i = 0; i < 40; i++) kept.tellAlert("POWER", "p", 3 + i, Inbox.AlertStory.DISMISSED);
+        Inbox.AlertStory power = kept.story("POWER");
+        assertTrue("a story keeps its opening and its newest lines", power.size() == Inbox.AlertStory.LINES
+                && power.said(0).equals(Inbox.AlertStory.OPENED) && power.lastMonth() == 42);
+
+        // The months a game is paused on: taken again, a month's figure is not a second one.
+        Alerts again = new Alerts();
+        again.take(List.of(water(12)), 5, kept);
+        again.take(List.of(water(14)), 5, kept);
+        assertTrue("a month taken twice is one month of the figure, the last", Arrays.equals(again.all().get(0).trend(), new double[] {14}));
+    }
+
+    /* =====================================================================
+       8. THE DISMISSED SET, SAVED AND LOADED
+       ===================================================================== */
+    static void saved() {
+        out.println("\n--- 8. the dismissed set survives a save and a load ---");
+        GameFiles files = GameFiles.scratch("alerts");
+        Game[] held = new Game[1];
+        quietly(() -> {
+            held[0] = new Game(files);
+            held[0].newGame();
+            held[0].simulateMonths(2);
+            cause(held[0], Alerts.Kind.LAND);
+            cause(held[0], Alerts.Kind.CELLS);
+            held[0].getAlerts().takeMonth(held[0]);
+        });
+        Game city = held[0];
+        city.getAlerts().dismiss(city, Alerts.Kind.LAND);
+        Alerts.Standing put = standing(city, Alerts.Kind.LAND);
+        assertTrue("fixture: the ground's alert is put away and the cells' is on the row", put.isDismissed() && !standing(city, Alerts.Kind.CELLS).isDismissed());
+        boolean[] wrote = new boolean[1];
+        Game[] loaded = new Game[1];
+        quietly(() -> {
+            wrote[0] = city.saveGame(1, "alerts").ok;
+            loaded[0] = new Game(files);
+            loaded[0].loadGameSave(1);
+        });
+        assertTrue("the city saved", wrote[0]);
+        Game back = loaded[0];
+        Alerts.Standing read = standing(back, Alerts.Kind.LAND);
+        report("the dismissed alert is dismissed in the loaded city, at its step and from its month",
+                read != null && read.isDismissed() && read.dismissedStep() == put.dismissedStep() && read.dismissedBad() == put.dismissedBad() && read.dismissedMonth() == put.dismissedMonth()
+                        && read.opened() == put.opened() && read.returnMonth() == put.returnMonth(),
+                read == null ? "no standing" : "step " + read.dismissedStep() + " month " + read.dismissedMonth());
+        assertTrue("and is off its row", kinds(back.getAlerts().view(back).dismissed()).contains(Alerts.Kind.LAND)
+                && !kinds(back.getAlerts().view(back).row()).contains(Alerts.Kind.LAND));
+        boolean months = back.getAlerts().all().size() == city.getAlerts().all().size() && back.getAlerts().takenMonth() == city.getAlerts().takenMonth();
+        for (int i = 0; months && i < city.getAlerts().all().size(); i++) {
+            Alerts.Standing a = city.getAlerts().all().get(i), b = back.getAlerts().all().get(i);
+            months = a.kind() == b.kind() && a.step() == b.step() && a.shown() == b.shown() && a.cleared() == b.cleared() && Arrays.equals(a.trend(), b.trend());
+        }
+        assertTrue("every kind's standing and its figure's months came back", months);
+        boolean stories = back.getInbox().stories().size() == city.getInbox().stories().size();
+        for (int i = 0; stories && i < city.getInbox().stories().size(); i++) {
+            Inbox.AlertStory a = city.getInbox().stories().get(i), b = back.getInbox().stories().get(i);
+            stories = a.kind().equals(b.kind()) && a.title().equals(b.title()) && a.size() == b.size() && a.lastMonth() == b.lastMonth()
+                    && a.said(a.size() - 1).equals(b.said(b.size() - 1));
+        }
+        assertTrue("every story came back", stories && said(back.getInbox(), Alerts.Kind.LAND).contains(Inbox.AlertStory.DISMISSED));
+
+        // A save from before the row has none of it.
+        Alerts old = new Alerts();
+        old.restoreFrom(null, 7);
+        Inbox before = new Inbox();
+        before.restoreStories(null);
+        assertTrue("a save from before the row is nothing dismissed, no month of any figure and no story",
+                old.all().isEmpty() && old.takenMonth() == 0 && before.stories().isEmpty());
+        Alerts.View row = old.view(city);
+        assertTrue("and its row is whole before its next month: what holds, all of it on the row",
+                row.dismissed().isEmpty() && kinds(row.row()).contains(Alerts.Kind.LAND) && kinds(row.row()).contains(Alerts.Kind.CELLS));
+
+        // The city's own month keeps the rule: a founded city's month takes the standings.
+        int taken = back.getAlerts().takenMonth();
+        quietly(() -> back.simulateMonths(1));
+        assertTrue("the loaded city's month takes the standings on", back.getAlerts().takenMonth() == taken + 1);
+
+        // Another city is another row.
+        quietly(city::newGame);
+        assertTrue("a new city starts with none", city.getAlerts().all().isEmpty() && city.getInbox().stories().isEmpty());
+    }
+
+    static Alerts.Standing standing(Game g, Alerts.Kind kind) {
+        for (Alerts.Standing s : g.getAlerts().all()) if (s.kind() == kind) return s;
+        return null;
+    }
+
+    /* =====================================================================
+       9. EVERY ONE OF TODAY'S WARNINGS HAS ITS KIND
+       ===================================================================== */
+
+    /** What the header's list showed, and the kind each row is now; CARE is told by its care type. */
+    static final Map<CityNeeds.Kind, List<Alerts.Kind>> NEEDS_YOU = new EnumMap<>(Map.ofEntries(
+            Map.entry(CityNeeds.Kind.POWER, List.of(Alerts.Kind.POWER)),
+            Map.entry(CityNeeds.Kind.WATER, List.of(Alerts.Kind.WATER)),
+            Map.entry(CityNeeds.Kind.ROADS, List.of(Alerts.Kind.STREETS)),
+            Map.entry(CityNeeds.Kind.HIGHWAYS, List.of(Alerts.Kind.HIGHWAYS)),
+            Map.entry(CityNeeds.Kind.CARE, List.of(Alerts.Kind.GENERAL_CARE, Alerts.Kind.CHILDCARE, Alerts.Kind.SENIOR_CARE)),
+            Map.entry(CityNeeds.Kind.DEAD, List.of(Alerts.Kind.DEAD)),
+            Map.entry(CityNeeds.Kind.PLOTS, List.of(Alerts.Kind.PLOTS)),
+            Map.entry(CityNeeds.Kind.BASIC_SCHOOLS, List.of(Alerts.Kind.SCHOOLS)),
+            Map.entry(CityNeeds.Kind.HIGHER_SCHOOL, List.of(Alerts.Kind.COLLEGES)),
+            Map.entry(CityNeeds.Kind.CRIME, List.of(Alerts.Kind.CRIME)),
+            Map.entry(CityNeeds.Kind.CELLS, List.of(Alerts.Kind.CELLS)),
+            Map.entry(CityNeeds.Kind.HOMES, List.of(Alerts.Kind.HOMES)),
+            Map.entry(CityNeeds.Kind.FOOD, List.of(Alerts.Kind.FOOD)),
+            Map.entry(CityNeeds.Kind.GROUND, List.of(Alerts.Kind.LAND)),
+            Map.entry(CityNeeds.Kind.BUILDERS, List.of(Alerts.Kind.BUILDERS)),
+            Map.entry(CityNeeds.Kind.TREASURY, List.of(Alerts.Kind.TREASURY)),
+            Map.entry(CityNeeds.Kind.BANK, List.of(Alerts.Kind.BANK)),
+            Map.entry(CityNeeds.Kind.BORROWING, List.of(Alerts.Kind.BORROWING)),
+            Map.entry(CityNeeds.Kind.FALLS_DUE, List.of(Alerts.Kind.FALLS_DUE)),
+            Map.entry(CityNeeds.Kind.PENSIONS, List.of(Alerts.Kind.PENSIONS)),
+            Map.entry(CityNeeds.Kind.WAGES, List.of(Alerts.Kind.WAGES)),
+            Map.entry(CityNeeds.Kind.BUDGET, List.of(Alerts.Kind.BUDGET)),
+            Map.entry(CityNeeds.Kind.PRICES, List.of(Alerts.Kind.PRICES))));
+
+    /** The inbox's standing notices, and the kinds each is now: what a toast told. */
+    static final Map<String, List<Alerts.Kind>> NOTICES = Map.ofEntries(
+            Map.entry("shedding", List.of(Alerts.Kind.BUILDERS)),
+            Map.entry("landlock", List.of(Alerts.Kind.LAND)),
+            Map.entry("bank", List.of(Alerts.Kind.BANK)),
+            Map.entry("defaults", List.of(Alerts.Kind.BUSTS)),
+            Map.entry("healthcare", List.of(Alerts.Kind.GENERAL_CARE, Alerts.Kind.CHILDCARE, Alerts.Kind.SENIOR_CARE, Alerts.Kind.DEAD)),
+            Map.entry("crime", List.of(Alerts.Kind.CRIME, Alerts.Kind.CELLS)),
+            Map.entry("influenza", List.of(Alerts.Kind.DISEASE)),
+            Map.entry("overtime", List.of(Alerts.Kind.OVERTIME)),
+            Map.entry("autobuild", List.of(Alerts.Kind.AUTO_BUILD)),
+            Map.entry("autosave", List.of(Alerts.Kind.AUTOSAVE)),
+            Map.entry("autosave-paused", List.of(Alerts.Kind.AUTOSAVE)),
+            Map.entry(LandmassView.noticeKey(3), List.of(Alerts.Kind.ISLANDS)),
+            Map.entry(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.BROKE, List.of(Alerts.Kind.WEALTH)),
+            Map.entry(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.THIN, List.of(Alerts.Kind.WEALTH)),
+            Map.entry(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING, List.of(Alerts.Kind.WEALTH)));
+
+    /** What stays a letter: it happened, it is read once, and it is never a mark. */
+    static final List<String> LETTERS = List.of("resolved", "preferred", "demolished", "autobuild-land", "autobuild-ask",
+            "gold:" + ForeignAccounts.GoldEvent.values()[1], "found:x", Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.SOUND);
+
+    static void everyWarning() {
+        out.println("\n--- 9. every one of today's warnings has its kind ---");
+
+        for (CityNeeds.Kind k : CityNeeds.Kind.values()) {
+            assertTrue("the list's " + k + " row has a kind", NEEDS_YOU.containsKey(k) && !NEEDS_YOU.get(k).isEmpty());
+        }
+        for (Map.Entry<String, List<Alerts.Kind>> e : NOTICES.entrySet()) {
+            report("the notice \"" + e.getKey() + "\" is told by its kinds", Alerts.kindsOf(e.getKey()).equals(e.getValue())
+                    && !Alerts.isLetter(new Notice(e.getKey(), "t", List.of(), 1)), Alerts.kindsOf(e.getKey()).toString());
+        }
+        for (String key : LETTERS) {
+            assertTrue("\"" + key + "\" stays a letter", Alerts.kindsOf(key).isEmpty() && Alerts.isLetter(new Notice(key, "t", List.of(), 1)));
+        }
+
+        // Nothing holds in a city that has just opened but what the fixture does to it.
+        Game quietCity = founded("quiet");
+        List<Alerts.Kind> founding = kinds(quietCity.getAlerts().view(quietCity).row());
+        report("a city that has just been founded has no alert", founding.isEmpty(), founding.toString());
+
+        Set<Alerts.Kind> caused = new HashSet<>();
+        for (Alerts.Kind kind : Alerts.Kind.values()) {
+            Game city = founded(kind.name().toLowerCase());
+            Alerts.Reading before = of(city, kind);
+            Alerts.Reading after;
+            try {
+                after = cause(city, kind);
+            } catch (RuntimeException e) {
+                report(kind + ": the fixture runs", false, String.valueOf(e));
+                continue;
+            }
+            report(kind + ": not held in the founded city, held once it is caused, on the row with a page",
+                    !before.holds() && after.holds() && kinds(city.getAlerts().view(city).row()).contains(kind) && !after.pages().isEmpty(),
+                    (before.holds() ? "held before; " : "") + (after.holds() ? "" : "NOT HELD; ") + (after.bad() ? "bad" : "warning") + " [" + after.title() + "] "
+                            + after.line() + (after.hasFigure() ? " | " + after.figure() + ", step " + after.step() : ""));
+            assertTrue("   its title and line say something, its step is at least one, its page has a name",
+                    !after.title().isEmpty() && !after.line().isEmpty() && after.step() >= 1 && !kind.label().isEmpty() && !kind.means().isEmpty()
+                            && after.pages().stream().allMatch(p -> !p.label().isEmpty()));
+            if (after.hasFigure() && !Double.isNaN(after.value())) {
+                boolean rising = true;
+                for (int i = 1; i < after.steps().length; i++) {
+                    rising &= after.higherWorse() ? after.steps()[i] > after.steps()[i - 1] : after.steps()[i] < after.steps()[i - 1];
+                }
+                report("   its steps worsen one after the other, and the figure is past the first", rising && (after.crossed() >= 1 || after.atLeast() > 1),
+                        Arrays.toString(after.steps()) + " at " + after.value());
+            }
+            if (after.holds()) caused.add(kind);
+        }
+        assertTrue("every kind was caused", caused.size() == Alerts.Kind.values().length);
+
+        // The rows the list shows and the alerts that hold are the same rows, in a city with many.
+        Game town = town("many", 5);
+        EnumSet<Alerts.Kind> holds = EnumSet.noneOf(Alerts.Kind.class);
+        for (Alerts.Reading r : Alerts.measure(town)) if (r.holds()) holds.add(r.kind());
+        boolean all = true;
+        int rows = 0;
+        for (CityNeeds.Need n : CityNeeds.needsYou(town)) {
+            rows++;
+            Alerts.Kind k = n.kind() == CityNeeds.Kind.CARE ? switch (n.care()) {
+                case GENERAL -> Alerts.Kind.GENERAL_CARE;
+                case CHILDCARE -> Alerts.Kind.CHILDCARE;
+                default -> Alerts.Kind.SENIOR_CARE;
+            } : NEEDS_YOU.get(n.kind()).get(0);
+            all &= holds.contains(k);
+        }
+        report("every row the list shows in a town of homes alone is an alert", all && rows > 1, rows + " rows, " + holds);
+
+        // The bank's card, Trade's four: the sentence the page's own gauge keeps is the alert's.
+        Game abroad = founded("abroad");
+        cause(abroad, Alerts.Kind.MONEY_LEAVING);
+        set(abroad.getCapitalFlows(), "panicUntil", abroad.getMonth() + 5);
+        set(abroad.getCapitalFlows(), "lastMonth", abroad.getMonth());
+        Alerts.Reading leaving = of(abroad, Alerts.Kind.MONEY_LEAVING);
+        assertTrue("money leaving and hot money barely backed are one mark, counted two", leaving.holds() && leaving.count() == 2
+                && leaving.title().equals("The money is leaving"));
+
+        // A letter arrives and no mark does; opening a mark reads what it is told by.
+        Game mail = founded("mail");
+        mail.getInbox().all().add(new Notice("demolished", "A demolition is done", List.of("It is done."), mail.getMonth()));
+        assertTrue("a letter is in the envelope and on no row", mail.getInbox().unreadLetters() == 1 && mail.getInbox().lettersNewestFirst().size() == 1
+                && mail.getAlerts().view(mail).row().isEmpty());
+        mail.getInbox().all().add(new Notice("overtime", "Overtime", List.of("It costs."), mail.getMonth()));
+        assertTrue("a condition's notice is on the row and not in the envelope",
+                kinds(mail.getAlerts().view(mail).row()).equals(List.of(Alerts.Kind.OVERTIME)) && mail.getInbox().unreadLetters() == 1);
+        assertTrue("it stops the clock until it is seen", mail.getInbox().urgent() != null);
+        mail.getAlerts().seen(mail, Alerts.Kind.OVERTIME);
+        assertTrue("and not after its mark was opened", mail.getInbox().urgent() == null || !"overtime".equals(mail.getInbox().urgent().getKey()));
+    }
+
+    /* =====================================================================
+       10. A CURRENCY REFORM
+       ===================================================================== */
+
+    /** The reform's factor. */
+    static final double LOP = 100;
+
+    /** A city with tax, its treasury overdrawn past two steps for months and put away; then its currency reformed. */
+    record Reformed(Game city, Alerts.Standing before, Alerts.Reading read, Alerts.Standing after, boolean done) { }
+
+    static Reformed reformed(String label, GameFiles files) {
+        Game[] city = new Game[1];
+        quietly(() -> {
+            Game g = city[0] = new Game(files);
+            g.newGame();
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 50_000_000L);
+            g.getBuildingManager().addStack(template(g, "House"), 900, true);
+            g.simulateMonths(5);
+            for (int i = 0; i < 3; i++) {
+                g.setCashForTest(-4 * CityNeeds.taxRaised(g));
+                g.getAlerts().takeMonth(g);
+                g.simulateMonths(1);
+            }
+            g.setCashForTest(-4 * CityNeeds.taxRaised(g));
+            g.getAlerts().takeMonth(g);
+            g.getAlerts().dismiss(g, Alerts.Kind.TREASURY);
+        });
+        Game g = city[0];
+        Alerts.Standing before = standing(g, Alerts.Kind.TREASURY).copy();
+        boolean[] done = {false};
+        quietly(() -> done[0] = g.reformCurrencyForTest(LOP));
+        return new Reformed(g, before, of(g, Alerts.Kind.TREASURY), standing(g, Alerts.Kind.TREASURY), done[0]);
+    }
+
+    /** The treasury's months a hundredth of what they were, the dismissal and its step unmoved. */
+    static boolean scaled(Alerts.Standing before, Alerts.Standing after) {
+        if (after == null || before.trend().length != after.trend().length || before.trend().length < 4) return false;
+        boolean same = after.isDismissed() && after.dismissedStep() == before.dismissedStep() && after.dismissedBad() == before.dismissedBad()
+                && after.dismissedMonth() == before.dismissedMonth() && after.step() == before.step();
+        for (int i = 0; i < before.trend().length; i++) {
+            double was = before.trend()[i], now = after.trend()[i];
+            same &= Double.isNaN(was) ? Double.isNaN(now) : Math.abs(now - was / LOP) <= 1e-9 * Math.max(1, Math.abs(was));
+        }
+        return same;
+    }
+
+    static void aReform() {
+        out.println("\n--- 10. a currency reform divides its figures in money, and only those ---");
+        Reformed r = reformed("reform", GameFiles.scratch("alerts-reform"));
+        report("fixture: the city has tax, its treasury is overdrawn and put away past two steps, and it reforms",
+                r.done() && r.before().isDismissed() && r.before().dismissedStep() >= 3 && r.before().trend().length >= 4 && CityNeeds.taxRaised(r.city()) > 0,
+                "step " + r.before().dismissedStep() + ", a month's tax " + CityNeeds.taxRaised(r.city()) + " after it");
+        report("the treasury's months are in the new money, the dismissal and its step where they were", scaled(r.before(), r.after()),
+                Arrays.toString(r.before().trend()) + " to " + Arrays.toString(r.after().trend()));
+        Alerts.Reading read = r.read();
+        double[] trend = r.after().trend();
+        double last = trend[trend.length - 1];
+        report("its last month is the figure the reading gives now, at the same step against the reading's own lines",
+                Math.abs(last - read.value()) <= 1e-9 * Math.abs(read.value()) && read.step() == r.before().step(), last + " against " + read.value() + ", step " + read.step());
+        assertTrue("a reform brings no dismissed alert back and tells no story", kinds(r.city().getAlerts().view(r.city()).dismissed()).contains(Alerts.Kind.TREASURY)
+                && said(r.city().getInbox(), Alerts.Kind.TREASURY).get(said(r.city().getInbox(), Alerts.Kind.TREASURY).size() - 1).equals(Inbox.AlertStory.DISMISSED));
+        // A city no tax is raised in yet: its lines are a dollar of its founding money, which a reform divides with the rest.
+        Game bare = founded("reform-bare");
+        bare.setCashForTest(-5);
+        int step = of(bare, Alerts.Kind.TREASURY).step();
+        boolean[] lopped = {false};
+        quietly(() -> lopped[0] = bare.reformCurrencyForTest(LOP));
+        report("a treasury with no tax behind it stands at the same step before a reform and after", lopped[0] && step > 1 && of(bare, Alerts.Kind.TREASURY).step() == step,
+                "step " + step + ", then " + of(bare, Alerts.Kind.TREASURY).step());
+        boolean right = true;
+        StringBuilder wrong = new StringBuilder();
+        for (Alerts.Kind kind : Alerts.Kind.values()) {
+            Alerts.Reading one = of(r.city(), kind);
+            if (one.hasFigure() && (one.unit() == Alerts.Unit.MONEY) != Alerts.inMoney(kind)) { right = false; wrong.append(' ').append(kind); }
+        }
+        report("the kinds it divides are the ones whose figure is in money", right, wrong.toString());
+    }
+
+    /** SaveFileCheck: a treasury's dismissed alert reformed in the middle crosses a save, in the new money. */
+    static boolean saveChecks() {
+        GameFiles files = GameFiles.scratch("alerts-reform-save");
+        Reformed r = reformed("reform-save", files);
+        Game city = r.city();
+        Game[] back = new Game[1];
+        boolean[] wrote = new boolean[1];
+        quietly(() -> {
+            wrote[0] = city.saveGame(1, "alerts-reform").ok;
+            back[0] = new Game(files);
+            back[0].loadGameSave(1);
+        });
+        if (!wrote[0] || !r.done()) return false;
+        Alerts.Standing read = standing(back[0], Alerts.Kind.TREASURY), live = r.after();
+        return scaled(r.before(), read) && scaled(r.before(), live) && Arrays.equals(read.trend(), live.trend())
+                && kinds(back[0].getAlerts().view(back[0]).dismissed()).contains(Alerts.Kind.TREASURY);
+    }
+
+    /* =====================================================================
+       11. A MONTH WITH NO FIGURE IS A GAP
+       ===================================================================== */
+    static void gaps() {
+        out.println("\n--- 11. a month with no figure is a gap in its line ---");
+        Alerts.Reading silent = new Alerts.Reading(Alerts.Kind.WATER, false, false, Double.NaN, new double[0], true, 1, Alerts.Unit.NONE, "", "", 1, List.of(), null, List.of());
+        Alerts.Reading blank = reading(Alerts.Kind.WATER, true, false, Double.NaN);
+        Inbox inbox = new Inbox();
+        Alerts alerts = new Alerts();
+        int month = live(alerts, inbox, 1, 12, 13);
+        alerts.take(List.of(silent), month++, inbox);
+        alerts.take(List.of(blank), month++, inbox);
+        alerts.take(List.of(water(14)), month, inbox);
+        double[] t = alerts.all().get(0).trend();
+        report("a month the city has no such figure, and one it has and cannot read, each keep their place in the line",
+                Arrays.equals(t, new double[] {12, 13, Double.NaN, Double.NaN, 14}), Arrays.toString(t));
+        alerts.take(List.of(water(15)), month, inbox);
+        assertTrue("a month taken twice, figure or not, stays one point", Arrays.equals(alerts.all().get(0).trend(), new double[] {12, 13, Double.NaN, Double.NaN, 15}));
+        alerts.take(List.of(silent), month, inbox);
+        assertTrue("...and the second with none takes the point back", Arrays.equals(alerts.all().get(0).trend(), new double[] {12, 13, Double.NaN, Double.NaN, Double.NaN}));
+        Alerts skipped = new Alerts();
+        skipped.take(List.of(water(12)), 1, inbox);
+        skipped.take(List.of(water(14)), 4, inbox);
+        assertTrue("months it was not told of are gaps too", Arrays.equals(skipped.all().get(0).trend(), new double[] {12, Double.NaN, Double.NaN, 14}));
+        Alerts nothing = new Alerts();
+        nothing.take(List.of(silent), 1, inbox);
+        assertTrue("a kind that has never had a figure keeps no months", nothing.all().isEmpty());
+        Alerts held = new Alerts();
+        held.take(List.of(reading(Alerts.Kind.WATER, true, false, 12)), 1, inbox);
+        for (int i = 2; i <= 40; i++) held.take(List.of(silent), i, inbox);
+        assertTrue("a line is never longer than two years", held.all().get(0).trend().length == Alerts.TREND_MONTHS);
+    }
+
+    /* =====================================================================
+       12. THE SUGGESTION IS THE ALERT'S OWN NEED'S
+       ===================================================================== */
+
+    /** A suggestion of Build's for a measure, and nothing else of it. */
+    static BuildAdvice.Suggestion suggestion(BuildAdvice.Measure m) {
+        return new BuildAdvice.Suggestion(null, m, null, 1, 1, 0, 0, 0, 0, true, false, 0, 0, 0, null, 0, 0, 0, 0, null, 0, null, 0, false, null, null);
+    }
+
+    static CityNeeds.Need need(CityNeeds.Kind kind, CareType care, EducationType school, boolean wires) {
+        return new CityNeeds.Need("n", "r", 2, 0, kind, CityNeeds.Go.HEALTHCARE, care, school, .1, .9, .5, false, 0, 0, 0, 0, wires);
+    }
+
+    static Alerts.Reading reads(CityNeeds.Need need) {
+        return new Alerts.Reading(Alerts.Kind.CHILDCARE, true, true, .1, new double[] {.5}, false, 1, Alerts.Unit.SHARE, "t", "l", 1, List.of(), need, List.of());
+    }
+
+    static void theAdviceIsTheNeeds() {
+        out.println("\n--- 12. what to do is Build's suggestion for the same measure, not one like it ---");
+        CareType no = CareType.NONE;
+        EducationType none = EducationType.NONE;
+        Map<String, List<CityNeeds.Need>> shared = new java.util.LinkedHashMap<>();
+        List<CityNeeds.Need> cares = new ArrayList<>(), basic = new ArrayList<>(), higher = new ArrayList<>();
+        for (BuildAdvice.Measure m : BuildAdvice.measuresOf(BuildAdvice.HEALTHCARE)) {
+            if (m.kind() == BuildAdvice.Kind.CARE) cares.add(need(CityNeeds.Kind.CARE, m.care(), none, false));
+        }
+        for (BuildAdvice.Measure m : BuildAdvice.measuresOf(BuildAdvice.EDUCATION)) {
+            basic.add(need(CityNeeds.Kind.BASIC_SCHOOLS, no, m.school(), false));
+            higher.add(need(CityNeeds.Kind.HIGHER_SCHOOL, no, m.school(), false));
+        }
+        shared.put("the kinds of care", cares);
+        shared.put("the basic schools", basic);
+        shared.put("the higher schools", higher);
+        shared.put("the plants and the wires", List.of(need(CityNeeds.Kind.POWER, no, none, false), need(CityNeeds.Kind.POWER, no, none, true)));
+        shared.put("the burials and the plots", List.of(need(CityNeeds.Kind.DEAD, no, none, false), need(CityNeeds.Kind.PLOTS, no, none, false)));
+        assertTrue("fixture: three kinds of care and at least two schools share a kind", cares.size() == 3 && basic.size() >= 2);
+        shared.forEach((name, all) -> {
+            boolean own = true, others = true;
+            for (CityNeeds.Need n : all) {
+                BuildAdvice.Measure mine = BuildAdvice.measureOf(n);
+                List<BuildAdvice.Suggestion> theirs = new ArrayList<>();
+                for (CityNeeds.Need o : all) if (!BuildAdvice.measureOf(o).equals(mine)) theirs.add(suggestion(BuildAdvice.measureOf(o)));
+                // Its own comes last, past every other that shares its kind.
+                List<BuildAdvice.Suggestion> every = new ArrayList<>(theirs);
+                every.add(suggestion(mine));
+                BuildAdvice.Suggestion got = reads(n).answeredBy(every);
+                own &= got != null && got.measure().equals(mine);
+                others &= !theirs.isEmpty() && reads(n).answeredBy(theirs) == null;
+            }
+            assertTrue(name + ": each is answered by its own, and by none of the others'", own && others);
+        });
+        List<BuildAdvice.Suggestion> power = List.of(suggestion(BuildAdvice.Measure.of(BuildAdvice.Kind.POWER)));
+        assertTrue("a reading with no need, or with one the city builds nothing for, has none", reads(null).answeredBy(power) == null
+                && reads(need(CityNeeds.Kind.TREASURY, no, none, false)).answeredBy(power) == null);
+    }
+
+    /* =====================================================================
+       THE CITIES, AND WHAT CAUSES EACH KIND
+       ===================================================================== */
+
+    /** A city founded, before its first month: nobody has arrived, and nothing holds. */
+    static Game founded(String label) {
+        Game[] g = new Game[1];
+        quietly(() -> {
+            g[0] = new Game(GameFiles.scratch("alerts-" + label));
+            g[0].newGame();
+        });
+        return g[0];
+    }
+
+    /** ...and one given homes for a town and nothing else, and months to fill them: people with no work, no school and no doctor. */
+    static Game town(String label, int months) {
+        Game g = founded(label);
+        quietly(() -> {
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 50_000_000L);
+            g.getBuildingManager().addStack(template(g, "House"), 900, true);
+            g.simulateMonths(months);
+        });
+        return g;
+    }
+
+    static BuildingsTemplate template(Game g, String name) {
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) if (t.getName().equals(name)) return t;
+        throw new IllegalStateException("no " + name);
+    }
+
+    static Alerts.Reading of(Game g, Alerts.Kind kind) {
+        for (Alerts.Reading r : Alerts.measure(g)) if (r.kind() == kind) return r;
+        throw new IllegalStateException("no reading of " + kind);
+    }
+
+    /** Every unit of the buildings a test picks, retired. */
+    static void retire(Game g, java.util.function.Predicate<BuildingsTemplate> picked) {
+        for (BuildingsTemplate t : new ArrayList<>(g.getBuildingManager().getTemplates())) {
+            if (picked.test(t)) g.getBuildingManager().retire(t, Long.MAX_VALUE / 4);
+        }
+    }
+
+    static Field field(Class<?> type, String name) {
+        for (Class<?> c = type; c != null; c = c.getSuperclass()) {
+            try {
+                Field f = c.getDeclaredField(name);
+                f.setAccessible(true);
+                return f;
+            } catch (NoSuchFieldException up) {
+                // The class above has it.
+            }
+        }
+        throw new IllegalStateException(type.getSimpleName() + " has no field " + name);
+    }
+
+    static void set(Object of, String name, Object value) {
+        try {
+            field(of.getClass(), name).set(of, value);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    static <T> T get(Object of, String name) {
+        try {
+            return (T) field(of.getClass(), name).get(of);
+        } catch (IllegalAccessException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /** The kinds whose condition is measured on people who have arrived, a bank that has opened or a month on record. */
+    static final Set<Alerts.Kind> LIVED = EnumSet.of(Alerts.Kind.GENERAL_CARE, Alerts.Kind.CHILDCARE, Alerts.Kind.SENIOR_CARE, Alerts.Kind.SCHOOLS,
+            Alerts.Kind.COLLEGES, Alerts.Kind.WAGES, Alerts.Kind.PENSIONS, Alerts.Kind.BANK_MINIMUM, Alerts.Kind.POPULATION, Alerts.Kind.OUTPUT);
+
+    /** One kind's condition caused on a city, and its reading after: the figure itself where a month would overwrite the cause. */
+    static Alerts.Reading cause(Game g, Alerts.Kind kind) {
+        Inbox inbox = g.getInbox();
+        int month = g.getMonth() + (LIVED.contains(kind) ? 1 : 0);
+        quietly(() -> {
+            // What is measured on people, on a bank or on the record wants a month of them first.
+            if (LIVED.contains(kind)) g.simulateMonths(1);
+            switch (kind) {
+                case POWER -> set(g.getServicesManager().getUtilitiesHandler(), "consumption", 1e9);
+                case WATER -> set(g.getServicesManager().getUtilitiesHandler(), "waterConsumption", 1e12);
+                case STREETS -> set(g.getInfrastructureManager(), "load", 1e9);
+                case HIGHWAYS -> {
+                    set(g.getInfrastructureManager(), "load", 1e9);
+                    set(g.getInfrastructureManager(), "gateLoad", 9e8);
+                }
+                // Nobody in the city has a place: what it was founded with is taken from it.
+                case GENERAL_CARE, CHILDCARE, SENIOR_CARE -> {
+                    set(g.getBuildingManager(), "foundingEndowments", 0L);
+                    retire(g, t -> t.getCare() != CareType.NONE);
+                }
+                case DEAD -> set(g.getHealthcare(), "unburied", 12.0);
+                case PLOTS -> set(g.getHealthcare(), "burials", g.getBuildingManager().getCareCapacity(CareType.BURIAL) / 2);
+                case DISEASE -> {
+                    set(g.getHealth(), "outbreakSeverity", .6);
+                    set(g.getHealth(), "outbreakStarted", month);
+                    set(g.getHealth(), "sickRate", .09);
+                }
+                // Its children have a school for one in five.
+                case SCHOOLS -> Arrays.fill((double[]) get(g.getEducation(), "coverage"), .2);
+                // Fifty thousand with a diploma and nobody trained past it, and hospitals that would hire them.
+                case COLLEGES -> {
+                    double[] heads = get(g.getPopulationManager(), "skilledHeads");
+                    Arrays.fill(heads, 0);
+                    heads[WageBand.DIPLOMA.ordinal()] = 50_000;
+                    set(g.getPopulationManager(), "workforce", 60_000L);
+                    g.getBuildingManager().addStack(template(g, "General Hospital"), 40, true);
+                }
+                case CRIME -> {
+                    set(g.getCrime(), "population", 1_000.0);
+                    set(g.getCrime(), "crimes", 100.0);
+                }
+                case CELLS -> set(g.getCrime(), "notHeld", 40.0);
+                case HOMES -> set(g.getFamilies(), "stillUnplaced", 60.0);
+                case FOOD -> {
+                    set(g.getHouseholdBalance(), "totalPeople", 1_000.0);
+                    set(g.getHouseholdBalance(), "hungryPeople", 150.0);
+                }
+                case LAND -> g.getLandManager().setOwnedSqFt(g.getLandManager().getAllocatedSqFt());
+                case ISLANDS -> inbox.all().add(new Notice(LandmassView.noticeKey(3), "An island no port links", List.of("Nothing may be built there."), month));
+                case BUILDERS -> g.restoreConstructionShedding(month, 5);
+                case OVERTIME -> inbox.all().add(new Notice("overtime", "Overtime now costs more than it gains", List.of("It does."), month));
+                case AUTO_BUILD -> {
+                    ((List<String>) AlertsCheck.<List<String>>get(g.getAutoBuilder(), "held")).add("Power is held back by the budget.");
+                    inbox.all().add(new Notice("autobuild", "Automatic building is held back", List.of("Power."), month));
+                }
+                case TREASURY -> g.setCashForTest(-50);
+                case BANK -> set(g.getBank(), "inResolution", true);
+                case BANK_MINIMUM -> {
+                    Bank bank = g.getBank();
+                    double over = bank.equity() - bank.minimumEquity() / 2;
+                    set(bank, "unearnedDiscount", (double) get(bank, "unearnedDiscount") + over);
+                }
+                case BORROWING -> set(g.getDebtManager(), "currentRate", 10.0);
+                case FALLS_DUE -> g.getDebtManager().addShortTermTBill(1_000, 2, month);
+                case PENSIONS -> {
+                    g.getEconomyManager().getTaxPolicy().setPensionReplacement(.5);
+                    set(g.getEconomyManager(), "totalContributions", 0.0);
+                    set(g.getEconomyManager(), "seniors", 50_000.0);
+                    set(g.getEconomyManager().getNationalAccounts(), "retiredGain", -1e6);
+                }
+                // Every wage on the floor, and people spare in every band.
+                case WAGES -> {
+                    Arrays.fill((double[]) get(g.getLabourMarket(), "wage"), 0);
+                    Arrays.fill((double[]) get(g.getPopulationManager(), "skilledHeads"), 5_000);
+                    set(g.getPopulationManager(), "workforce", 50_000L);
+                }
+                case BUDGET -> set(g.getEconomyManager().getNationalAccounts(), "retiredGain", -1e6);
+                case PRICES -> set(g.getExpectations(), "step", -.01);
+                case DEFLATION -> {
+                    PriceIndex index = g.getPriceIndex();
+                    set(index, "monthsSeen", PriceIndex.WINDOW + 1);
+                    Arrays.fill((double[]) get(index, "history"), (double) get(index, "index") * 1.25);
+                }
+                case BUSTS -> {
+                    BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+                    AlertsCheck.<Set<String>>get(credit, "restructuredThisMonth").add(credit.sectors()[0]);
+                }
+                case WEALTH -> inbox.all().add(new Notice(Inbox.WEALTH_BAND_PREFIX + GovernmentView.Band.HOARDING, "Government wealth: hoarding", List.of("It hoards."), month));
+                case OUT_OF_WORK -> set(g.getPopulationManager(), "workforce", 100_000L);
+                case POPULATION -> year(g, "population", 10_000L, 9_000L);
+                case OUTPUT -> year(g, "gdp", 10_000.0, 9_000.0);
+                case IMPORT_COVER -> set(g.getForeignAccounts(), "importsTrailing", Math.max(1, g.getForeignAccounts().getReserves()));
+                case MONEY_LEAVING -> set(g.getCapitalFlows(), "stock", Math.max(1, g.getForeignAccounts().getReserves()) * 12);
+                case DOLLAR_DEBT -> set(g.getForeignAccounts(), "foreignDebt", Math.max(1, g.getForeignAccounts().getReserves()) * 3);
+                case AUTOSAVE -> inbox.autosavesPaused(month, true, "The disk is full.");
+            }
+        });
+        return of(g, kind);
+    }
+
+    /** Three years of the record as a city keeps it, the last of them down from `was` to `is`, prices level. */
+    static void year(Game g, String series, Number was, Number is) {
+        HistorySave h = g.getHistorySave();
+        List<Integer> months = get(h, "month");
+        List<Number> values = get(h, series);
+        List<Double> prices = get(h, "priceIndex");
+        months.clear();
+        values.clear();
+        prices.clear();
+        for (int m = 1; m <= 36; m++) {
+            months.add(m);
+            values.add(m <= 24 ? was : is);
+            prices.add(1.0);
+        }
+        set(g, "month", 36);
+        List<Object> lived = get(g.getEconomyManager().getNationalAccounts(), "history");
+        while (lived.size() < 36) lived.add(lived.get(0));
+    }
+}
