@@ -30,8 +30,16 @@ package ham.citybuildersim.ui;
  *
  * SOURCE AND LICENCE
  *
- * Lucide (lucide.dev), ISC licence - free to use in a commercial game, no
- * attribution required in the product. Each icon is drawn on a 24x24 grid with
+ * Lucide (lucide.dev), the ISC licence, and for the outlines Lucide has from
+ * Feather the MIT licence: free to use in a game that is sold, and each asks
+ * that its copyright line and notice be in every copy, so the game shows both
+ * in full on its Credits page and ships them beside the exe (Credits.LUCIDE,
+ * CRL1; until then this said no attribution was needed). The outlines are
+ * those of Lucide 1.84.0, but for INFRASTRUCTURE's and TROPHY's, earlier
+ * drawings of Lucide's "route" and "trophy", and BANK, its "landmark" changed;
+ * the rest are drawn here (docs/queue/CRL1-notes.md, section 1, has the list).
+ *
+ * Each icon is drawn on a 24x24 grid with
  * a 2px stroke, round caps and round joins, and is STROKED rather than filled:
  * see UserInterface.railButton(), which sets fill to null.
  *
