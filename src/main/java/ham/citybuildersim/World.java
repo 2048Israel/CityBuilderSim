@@ -674,8 +674,13 @@ public final class World {
     /** The world a key names, shared (0.7.115): a generated key's is World.of(its seed), the same object; an Earth key's is kept apart, the last WORLDS_KEPT asked for. */
     public static World of(Key key) {
         if (!key.earth()) return of(key.seed());
-        synchronized (KEPT_EARTH) {
-            return KEPT_EARTH.computeIfAbsent(key, World::new);
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (KEPT_EARTH) {
+                return KEPT_EARTH.computeIfAbsent(key, World::new);
+            }
+        } finally {
+            EarthMemory.backTo(was);
         }
     }
 
@@ -694,30 +699,37 @@ public final class World {
     /** The sea pass, the site and the river, once - on Earth (0.7.115) the cells pass and the snap, and no river. */
     private void build() {
         if (built) return;
-        synchronized (this) {
-            if (built) return;
-            if (earth != null) {
-                earth.build();
-                seaTheta = EarthTerrain.SEA_LEVEL;
-                fx = earth.siteX();
-                fy = earth.siteY();
-                siteChecks = earth.siteTests();
-                siteCells = 1;
-                riverX = new double[0];
-                riverY = new double[0];
-                riverW = new double[0];
-                lakeX = fx + 0.5;
-                lakeY = fy + 0.5;
-                lakeR = 0;
-                riverBox0x = riverBox0y = Double.MAX_VALUE;
-                riverBox1x = riverBox1y = -Double.MAX_VALUE;
-            } else {
-                seaPass();
-                found();
-                walkRiver();
-            }
-            built = true;
+        int was = EarthMemory.ceiling();        // another thread may wait for it (EarthMemory)
+        try {
+            buildOnce();
+        } finally {
+            EarthMemory.backTo(was);
         }
+    }
+
+    private synchronized void buildOnce() {
+        if (built) return;
+        if (earth != null) {
+            earth.build();
+            seaTheta = EarthTerrain.SEA_LEVEL;
+            fx = earth.siteX();
+            fy = earth.siteY();
+            siteChecks = earth.siteTests();
+            siteCells = 1;
+            riverX = new double[0];
+            riverY = new double[0];
+            riverW = new double[0];
+            lakeX = fx + 0.5;
+            lakeY = fy + 0.5;
+            lakeR = 0;
+            riverBox0x = riverBox0y = Double.MAX_VALUE;
+            riverBox1x = riverBox1y = -Double.MAX_VALUE;
+        } else {
+            seaPass();
+            found();
+            walkRiver();
+        }
+        built = true;
     }
 
     /** What a generated world's heights answer and an Earth world has none of (earth-1 holds no heights, Jerus's Q8): refused there. */
@@ -1808,11 +1820,7 @@ public final class World {
     private static final Pool NO_POOL = new Pool(new long[0], new long[0], new int[0], new double[0], 0, 0);
 
     /** The pools drawn, kept: by resource and place, the last POOLS_KEPT asked for. */
-    private final Map<Long, Pool> pools = new LinkedHashMap<>(64, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Long, Pool> eldest) {
-            return size() > POOLS_KEPT;
-        }
-    };
+    private final EarthMemory<Long, Pool> pools = new EarthMemory<>(64, POOLS_KEPT);
 
     /* ----- EG1's counters: how often the Earth rules fire (they feed no draw) ----- */
 
@@ -1837,14 +1845,10 @@ public final class World {
     /** A pool, drawn once and kept: its place in pools (px east, py south, each 0 to poolsOnSide() - 1). */
     private Pool pool(Resource r, int px, int py) {
         long key = (((long) py * CELLS + px) << 8) | r.ordinal();
-        synchronized (pools) {
-            Pool p = pools.get(key);
-            if (p != null) return p;
-        }
-        Pool p = drawPool(r, px, py);
-        synchronized (pools) {
-            pools.put(key, p);
-        }
+        Pool p = pools.get(key);
+        if (p != null) return p;
+        p = drawPool(r, px, py);
+        pools.put(key, p);
         return p;
     }
 
@@ -2132,9 +2136,14 @@ public final class World {
      * stores, so a load needs no pass (spec-land 2.1).
      */
     public double[] totals() {
-        synchronized (this) {
-            if (totals == null) totals = computeTotals();
-            return totals.clone();
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (this) {
+                if (totals == null) totals = computeTotals();
+                return totals.clone();
+            }
+        } finally {
+            EarthMemory.backTo(was);
         }
     }
 

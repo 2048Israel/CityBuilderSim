@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.IntSupplier;
 
 /**
  * The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the forest dithered, the rivers wide enough for a texel - and a frame of the globe drawn from it, each pixel's orthographic inverse then its texel.
@@ -160,6 +162,10 @@ public final class GlobePicture {
 
     /** The data's picture at `arcmin` (a divisor of 60), made on `threads` threads a band each: the far rule through the grid's camera (EarthTerrain.grid()). */
     public static GlobePicture make(EarthData d, int arcmin, int threads) {
+        return make(d, arcmin, () -> threads);
+    }
+
+    private static GlobePicture make(EarthData d, int arcmin, IntSupplier threads) {
         if (arcmin <= 0 || 60 % arcmin != 0) throw new IllegalArgumentException("a texel of " + arcmin + "' does not divide a degree");
         long t0 = System.nanoTime();
         String id = EarthTerrain.use(d);
@@ -180,20 +186,32 @@ public final class GlobePicture {
         return new GlobePicture(arcmin, texels, id, (System.nanoTime() - t0) / 1e6);
     }
 
-    /** Jobs run on `threads` threads (on this one alone at one), waited for. */
-    private static void run(List<Runnable> jobs, int threads) {
-        if (threads <= 1) {
+    /** Jobs run in their order on `threads` threads (on this one alone at one), waited for: asked again before each job, so a making told to use fewer (inPlay()) lets threads go as they finish one. */
+    private static void run(List<Runnable> jobs, IntSupplier threads) {
+        int n = threads.getAsInt();
+        if (n <= 1) {
             for (Runnable r : jobs) r.run();
             return;
         }
-        ExecutorService pool = Executors.newFixedThreadPool(threads, r -> {
+        ExecutorService pool = Executors.newFixedThreadPool(n, r -> {
             Thread t = new Thread(r, "globe-picture");
             t.setDaemon(true);
+            t.setPriority(Thread.NORM_PRIORITY);        // never under it: the screen and the month read the same data (EarthMemory)
             return t;
         });
+        AtomicInteger next = new AtomicInteger();
         try {
             List<Future<?>> fs = new ArrayList<>();
-            for (Runnable r : jobs) fs.add(pool.submit(r));
+            for (int k = 0; k < n; k++) {
+                int mine = k;
+                fs.add(pool.submit(() -> {
+                    while (mine == 0 || mine < threads.getAsInt()) {
+                        int job = next.getAndIncrement();
+                        if (job >= jobs.size()) return;
+                        jobs.get(job).run();
+                    }
+                }));
+            }
             for (Future<?> f : fs) f.get();
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();
@@ -201,6 +219,7 @@ public final class GlobePicture {
         } catch (java.util.concurrent.ExecutionException ex) {
             throw new IllegalStateException(ex.getCause());
         } finally {
+            next.set(jobs.size());      // a job that failed, or a wait that was interrupted: no other job is begun
             pool.shutdown();
         }
     }
@@ -210,12 +229,16 @@ public final class GlobePicture {
 
     /** The data's picture at `arcmin`, made the first time it is asked for (on as many threads as there are cores) and kept - FIRST_ARCMIN then ARCMIN, as the globe asks. */
     public static GlobePicture of(EarthData d, int arcmin) {
+        return of(d, arcmin, GlobePicture::cores);
+    }
+
+    private static GlobePicture of(EarthData d, int arcmin, IntSupplier threads) {
         String key = d.identity() + "@" + arcmin;
         synchronized (KEPT) {
             GlobePicture p = KEPT.get(key);
             if (p != null) return p;
         }
-        GlobePicture p = make(d, arcmin, Runtime.getRuntime().availableProcessors());
+        GlobePicture p = make(d, arcmin, threads);
         synchronized (KEPT) {
             GlobePicture q = KEPT.putIfAbsent(key, p);
             return q != null ? q : p;
@@ -359,6 +382,22 @@ public final class GlobePicture {
 
     /* ----- made away from the screen ----- */
 
+    /** Whether a city's map has been open in this run (inPlay()). */
+    private static volatile boolean played;
+
+    /** The share of the cores a picture is made on once a city's clock may run (MWT1): one in 4, one at least - the screen, the month and the month's own threads have the rest. */
+    static final int PLAY_CORES_SHARE = 4;
+
+    /** The threads a picture is made on, asked again as it goes: every core before any city's map has been open - the founding screen's, where no clock runs and the globe is what the player waits for - and a quarter of them (PLAY_CORES_SHARE) from then on, a picture begun on the founding screen too. */
+    static int threads() {
+        return played ? Math.max(1, cores() / PLAY_CORES_SHARE) : cores();
+    }
+
+    /** A city's map is open, so its clock may run: from now on a picture, the one being made too, is made on a share of the cores (threads()). */
+    public static void inPlay() {
+        if (!played) played = true;
+    }
+
     /** The identities whose pictures are being made, and who to tell as each is kept. */
     private static final Map<String, List<Runnable>> MAKING = new HashMap<>();
 
@@ -393,7 +432,7 @@ public final class GlobePicture {
         Thread t = new Thread(() -> {
             try {
                 for (int arcmin : new int[] { FIRST_ARCMIN, ARCMIN }) {
-                    of(d, arcmin);
+                    of(d, arcmin, GlobePicture::threads);
                     List<Runnable> tell;
                     synchronized (KEPT) { tell = new ArrayList<>(MAKING.get(id)); }
                     for (Runnable r : tell) r.run();
@@ -405,7 +444,7 @@ public final class GlobePicture {
             }
         }, "globe-picture");
         t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
+        t.setPriority(Thread.NORM_PRIORITY);        // MIN_PRIORITY until MWT1: what it held, the screen and the month waited for (EarthMemory)
         t.start();
     }
 }

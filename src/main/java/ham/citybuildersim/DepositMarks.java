@@ -120,33 +120,159 @@ public final class DepositMarks {
         return out;
     }
 
+    /* =====================================================================
+       THE WORLD'S PART READ AWAY FROM THE SCREEN (MWT1, 2026-11-30)
+
+       WHY. A search asks the world for the fields of every cell under its box,
+       and on Earth the world reads the planet's data for them - the cells pass
+       the first time a world is asked anything, the geology, a tile. It ran in
+       the drawing, so the screen's thread waited for the disk and for whoever
+       was reading the data: 84 s of 616 on a city of 700,000 whose map opens on
+       the ground (docs/queue/MWT1-notes.md). Now the world's part - each cell's
+       fields, which ask nothing of a city - is read by the map's worker
+       (Cells, through Away), and only the city's part is done in the drawing:
+       which of them this city sees (CityLand.fieldsIn(CellFields)), the box and
+       the count, by the one method that always did it (LandMap.fieldsIn()).
+       Until the cells come back the deposits found last are drawn; then the
+       view is drawn again, whatever the player does. A month or a purchase that
+       moves the land's key asks the world for nothing: the cells are in hand.
+       ===================================================================== */
+
+    /** What reads the world away from the screen's thread: runs `world` there, then `back` on the screen's - whether it failed or not - and has the view drawn again. */
+    public interface Away { void read(Runnable world, Runnable back); }
+
+    /** The world's part of a search: each cell's fields under a box, resource by resource. Read once on one thread, then only looked up. */
+    private static final class Cells {
+        private final World.Key world;
+        private final boolean old;
+        private final long key;
+        private final int x0, y0, across, down;
+        private CityLand.CellFields[][] of;
+
+        /** For the cells `under` a box (CityLand.cellsUnder(): a rectangle, row by row), of the city's world, the old world's too where the city holds ground under it; asked while the land's key was `key`. */
+        Cells(CityLand land, long key, int[] under) {
+            world = land.key();
+            old = land.oldWorldHoldings() > 0;
+            this.key = key;
+            int n = under.length;
+            x0 = n == 0 ? 0 : under[0] % World.CELLS;
+            y0 = n == 0 ? 0 : under[0] / World.CELLS;
+            across = n == 0 ? 0 : under[n - 1] % World.CELLS - x0 + 1;
+            down = n == 0 ? 0 : under[n - 1] / World.CELLS - y0 + 1;
+        }
+
+        /** Reads them from the world, in the order a search asks for them: any thread. */
+        void read() {
+            World w = World.of(world);
+            Resource[] kinds = Resource.values();
+            CityLand.CellFields[][] all = new CityLand.CellFields[kinds.length][];
+            for (Resource r : kinds) {
+                if (!r.inFields()) continue;
+                CityLand.CellFields[] cells = all[r.ordinal()] = new CityLand.CellFields[across * down];
+                for (int i = 0; i < cells.length; i++) cells[i] = CityLand.worldFields(w, (y0 + i / across) * World.CELLS + x0 + i % across, r, old);
+            }
+            of = all;
+        }
+
+        /** Whether read() ran to its end. */
+        boolean isRead() { return of != null; }
+
+        /** Whether the cells `under` a box are among them, for this city. */
+        boolean hold(CityLand land, int[] under) {
+            if (!world.equals(land.key()) || (!old && land.oldWorldHoldings() > 0)) return false;
+            if (under.length == 0) return true;
+            int a = under[0], b = under[under.length - 1];
+            return a % World.CELLS >= x0 && a / World.CELLS >= y0 && b % World.CELLS < x0 + across && b / World.CELLS < y0 + down;
+        }
+
+        /** The fields of a resource in a box as this city sees them: LandMap.fieldsIn(), from the cells in hand. */
+        List<Deposit> find(CityLand land, Resource r, double bx0, double by0, double bx1, double by1, int most) {
+            return LandMap.fieldsIn(land, r, bx0, by0, bx1, by1, most,
+                    cell -> land.fieldsIn(of[r.ordinal()][(cell / World.CELLS - y0) * across + cell % World.CELLS - x0], r));
+        }
+    }
+
+    /** The cells last read for a search, and those asked for: the screen's thread's. */
+    private static final class Reads {
+        private Cells have;
+        /** Those being read (or that failed: they stand until the land's key or the box moves, so a file that will not read is not asked for every frame). Read by the reading thread, which leaves a read no longer wanted. */
+        private volatile Cells asked;
+        /** Whether `asked` came back unread. */
+        private boolean failed;
+
+        /** The cells under a box, if they are in hand; else null, and they are asked of `away`, once. With no `away` they are read here. */
+        Cells under(CityLand land, long key, double x0, double y0, double x1, double y1, Away away) {
+            int[] under = CityLand.cellsUnder(x0, y0, x1, y1);
+            if (have != null && have.hold(land, under)) return have;
+            Cells a = asked;
+            if (a != null && a.hold(land, under) && away != null && (!failed || a.key == key)) return null;
+            Cells want = new Cells(land, key, under);
+            if (away == null) {
+                want.read();
+                asked = null;
+                return have = want;
+            }
+            asked = want;
+            failed = false;
+            away.read(() -> {
+                if (asked == want) want.read();
+            }, () -> {
+                if (asked != want) return;
+                failed = !want.isRead();
+                if (failed) return;
+                have = want;
+                asked = null;
+            });
+            return null;
+        }
+    }
+
     /**
      * The deposits found for a view, kept: a search is made for a box SEARCH_TIMES the view's size and made again only when the view
      * leaves that box, its scale is more than RESCALE_MOST times or under 1/RESCALE_MOST of the search's, or the land's key moves. The box
-     * is not cut to the world: a view at the world's edge would never lie inside a box that is.
+     * is not cut to the world: a view at the world's edge would never lie inside a box that is. Given an Away, a search whose cells are
+     * not in hand answers with the deposits found last for this city until they are (MWT1).
      */
     public static final class Search {
-        private boolean have;
+        private final Reads reads = new Reads();
+        private boolean boxed, have;
         private double x0, y0, x1, y1, scale;
+        private CityLand land;
         private long key;
         private List<Deposit> found = List.of();
         private int searches;
 
-        /** The deposits in the view's box and about it, found afresh only when the view or the land has moved off the last search; empty past ICON_CELLS_MOST cells (nothing is searched). `key` changes whenever the land or its offers do. */
-        public List<Deposit> forView(CityLand land, long key, MapFrame f) {
+        /** The deposits in the view's box and about it, found afresh only when the view or the land has moved off the last search; empty past ICON_CELLS_MOST cells (nothing is searched). `key` changes whenever the land or its offers do. The world is read here. */
+        public List<Deposit> forView(CityLand land, long key, MapFrame f) { return forView(land, key, f, null); }
+
+        /** ...with the world read by `away` (null: here): the deposits found last for this city while it is. */
+        public List<Deposit> forView(CityLand land, long key, MapFrame f, Away away) {
             if (tooWide(f)) return List.of();
+            if (land != this.land) {
+                this.land = land;
+                found = List.of();
+                have = false;
+            }
             double vx0 = f.plotX(0), vy0 = f.plotY(0), vx1 = f.plotX(f.width()), vy1 = f.plotY(f.height());
-            boolean held = have && key == this.key && vx0 >= x0 && vy0 >= y0 && vx1 <= x1 && vy1 <= y1
+            boolean inBox = boxed && vx0 >= x0 && vy0 >= y0 && vx1 <= x1 && vy1 <= y1
                     && f.scale() <= scale * RESCALE_MOST && f.scale() >= scale / RESCALE_MOST;
-            if (held) return found;
-            double w = (vx1 - vx0) * SEARCH_TIMES, h = (vy1 - vy0) * SEARCH_TIMES, cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2;
-            x0 = cx - w / 2;
-            y0 = cy - h / 2;
-            x1 = cx + w / 2;
-            y1 = cy + h / 2;
-            scale = f.scale();
+            if (inBox && have && key == this.key) return found;
+            if (!inBox) {
+                double w = (vx1 - vx0) * SEARCH_TIMES, h = (vy1 - vy0) * SEARCH_TIMES, cx = (vx0 + vx1) / 2, cy = (vy0 + vy1) / 2;
+                x0 = cx - w / 2;
+                y0 = cy - h / 2;
+                x1 = cx + w / 2;
+                y1 = cy + h / 2;
+                scale = f.scale();
+                boxed = true;
+                have = false;
+            }
+            Cells cells = reads.under(land, key, x0, y0, x1, y1, away);
+            if (cells == null) return found;
+            List<Deposit> all = new ArrayList<>();
+            for (Resource r : Resource.values()) if (r.inFields()) all.addAll(cells.find(land, r, x0, y0, x1, y1, DEPOSITS_MOST));
             this.key = key;
-            found = find(land, x0, y0, x1, y1);
+            found = all;
             have = true;
             searches++;
             return found;
@@ -155,9 +281,57 @@ public final class DepositMarks {
         /** How many searches it has made. */
         public int searches() { return searches; }
 
-        /** Forgets the last search (a new game, a replay): the next view searches. */
+        /** Forgets the last search (a new game, a replay): the next view searches. The world's cells in hand stay, for they are a world's and no city's. */
+        public void forget() {
+            boxed = have = false;
+            land = null;
+            found = List.of();
+        }
+    }
+
+    /** The deposits in a box about the city's land, kept until the land or its key moves: the dots of the middle views (MapView.deposits()), the world read as Search reads it. */
+    public static final class Near {
+        private final Reads reads = new Reads();
+        private CityLand land;
+        private boolean have;
+        private long key;
+        private List<Deposit> found = List.of();
+
+        /** Whether the deposits in hand are this city's, found at this key: find() has nothing to do. */
+        public boolean holds(CityLand land, long key) { return have && land == this.land && key == this.key; }
+
+        /** The deposits in a box, at most `most` in all, resource by resource in Resource's order; those found last for this city while the world is read by `away` (null: read here). */
+        public List<Deposit> find(CityLand land, long key, double x0, double y0, double x1, double y1, int most, Away away) {
+            if (holds(land, key)) return found;
+            if (land != this.land) {
+                this.land = land;
+                found = List.of();
+                have = false;
+            }
+            Cells cells = reads.under(land, key, x0, y0, x1, y1, away);
+            if (cells == null) return found;
+            List<Deposit> all = new ArrayList<>();
+            for (Resource r : Resource.values()) if (r.inFields() && all.size() < most) all.addAll(cells.find(land, r, x0, y0, x1, y1, most - all.size()));
+            return keep(land, key, all);
+        }
+
+        /** The deposits in hand. */
+        public List<Deposit> found() { return found; }
+
+        /** Keeps none for this city at this key: where a box is too wide to search. */
+        public List<Deposit> none(CityLand land, long key) { return keep(land, key, List.of()); }
+
+        private List<Deposit> keep(CityLand land, long key, List<Deposit> all) {
+            this.land = land;
+            this.key = key;
+            have = true;
+            return found = all;
+        }
+
+        /** Forgets what was found (a new game, a replay); the world's cells in hand stay. */
         public void forget() {
             have = false;
+            land = null;
             found = List.of();
         }
     }

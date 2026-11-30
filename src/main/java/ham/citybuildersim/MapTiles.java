@@ -1,7 +1,9 @@
 package ham.citybuildersim;
 
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * The map view's tiles without the toolkit: each tile's ground kept so it is read from the world once, its inputs stamped so a tile is painted again only when what it is painted from has changed, a few painted tiles kept for the hover and a change of level, the per-tile path from inputs to pixels, and the far view's node pixels from the world's ground, the districts' pictures and shares, and the city's runs and edge.
@@ -101,6 +103,48 @@ public final class MapTiles {
             terrain.put(k, t);
         }
         return t;
+    }
+
+    /* ----- an Earth tile's ground, read away from the screen (MWT1, 2026-11-30) -----
+       On Earth the world reads the planet's file for a tile's ground, so a
+       tile painted for the first time had the screen's thread wait for the
+       disk. The view asks groundAway() before it paints, has WORKER read it
+       (ground()) and keeps it here when it comes back; a generated world's
+       ground is arithmetic, and is made as it is painted, as it was. */
+
+    /** The tiles whose ground has been asked for and is not in hand, and those of them that came back unread. */
+    private final Set<Long> groundAsked = new HashSet<>(), groundUnread = new HashSet<>();
+
+    /** Whether tile (tx, ty)'s ground is to be read away from the screen before it is painted: on Earth, until it is in hand. */
+    public boolean groundAway(long tx, long ty) {
+        return map.worldKey().earth() && !terrain.containsKey(key(tx, ty));
+    }
+
+    /** Whether to have it read now: true once, until it is kept. */
+    public boolean askGround(long tx, long ty) { return groundAsked.add(key(tx, ty)); }
+
+    /** A tile's ground from its world: any thread. */
+    public static byte[] ground(World.Key world, long tx, long ty) {
+        byte[] t = new byte[TilePainter.PLOTS];
+        World.of(world).tileTerrain(tx, ty, t);
+        return t;
+    }
+
+    /** A tile's ground read away, kept; null where it could not be read, which is asked again after groundAgain(). */
+    public void keepGround(long tx, long ty, byte[] ground) {
+        long k = key(tx, ty);
+        if (ground == null) {
+            groundUnread.add(k);
+            return;
+        }
+        groundAsked.remove(k);
+        terrain.put(k, ground);
+    }
+
+    /** The view's version has moved: ground that could not be read may be asked for again - a file that will not read is not asked every frame. */
+    public void groundAgain() {
+        groundAsked.removeAll(groundUnread);
+        groundUnread.clear();
     }
 
     /** Whether tile (tx, ty) paints without planning (0.7.88): the district plans it is drawn from are drawn (CityMap.tileReady()). */

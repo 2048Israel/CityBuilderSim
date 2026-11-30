@@ -293,11 +293,11 @@ final class MapView {
     /** Who hears a click: a side, and an offer's place on it or -1. */
     interface Picker { void picked(int side, int place); }
 
-    /** The one thread the view's arithmetic runs on away from the screen: the first draw of a map, the far nodes' ground, the district plans (0.7.88) and their pictures (0.7.128) - and since 0.7.134 the minimap's (MiniMap), so the map's jobs run on one thread in the order handed out. Low priority; it dies with the window. Built as Executors.newSingleThreadExecutor() builds its own, but a Worker (CM1, FB7): its asked() is the camera tally's count of asks (MoveTally) and the load's. */
+    /** The one thread the view's arithmetic runs on away from the screen: the first draw of a map, the far nodes' ground, the district plans (0.7.88) and their pictures (0.7.128) - and since 0.7.134 the minimap's (MiniMap), so the map's jobs run on one thread in the order handed out. It dies with the window. At NORM_PRIORITY since MWT1 (the least until then): it reads the Earth's ground, and what it holds of the Earth's while it does the screen and the month wait for (EarthMemory). Built as Executors.newSingleThreadExecutor() builds its own, but a Worker (CM1, FB7): its asked() is the camera tally's count of asks (MoveTally) and the load's. */
     static final Worker WORKER = new Worker(new LinkedBlockingQueue<>(), r -> {
         Thread t = new Thread(r, "city-map");
         t.setDaemon(true);
-        t.setPriority(Thread.MIN_PRIORITY);
+        t.setPriority(Thread.NORM_PRIORITY);
         return t;
     });
 
@@ -430,9 +430,8 @@ final class MapView {
     /** The districts whose pictures' jobs are on WORKER (0.7.128), and those the far nodes drawn this frame lacked. */
     private final Set<CityMap.District> picturesAsked = new HashSet<>(), picturesWanted = new java.util.LinkedHashSet<>();
 
-    /** The deposits the far views mark, and the land they were found for. */
-    private List<Deposit> fields = List.of();
-    private long fieldsFor = Long.MIN_VALUE;
+    /** The deposits the middle views dot, and the land they were found for (DepositMarks.Near). */
+    private final DepositMarks.Near nearFields = new DepositMarks.Near();
 
     /** ...and (LM1) those the FAR view's icons are drawn from: found for a box twice the view and kept until the view leaves it (DepositMarks.Search), thinned each frame. */
     private final DepositMarks.Search farFields = new DepositMarks.Search();
@@ -695,8 +694,7 @@ final class MapView {
         nodesAsked.clear();
         picturesAsked.clear();
         picturesWanted.clear();
-        fields = List.of();
-        fieldsFor = Long.MIN_VALUE;
+        nearFields.forget();
         farFields.forget();
         edge = new double[4][0];
         ownedIn.clear();
@@ -755,6 +753,7 @@ final class MapView {
         more |= hoverQuotes.tick();
         more |= keys();
         boolean camera = replayCamera();     // (TR1) the replay's glide, fly and smooth hand
+        pictureUp();        // after everything that moves the view
         // The head's money and the card caught up with the city (0.7.137): a month, a purchase, the toggle.
         if (expanded) {
             if (landTools) syncHead();
@@ -860,6 +859,7 @@ final class MapView {
             if (v != version) {
                 version = v;
                 dirty = true;
+                tiles.groundAgain();
             }
         }
         size();
@@ -936,6 +936,11 @@ final class MapView {
                 img.version = version;
                 continue;
             }
+            // (MWT1) On Earth its ground is read by WORKER first: it waits as it does for its plans.
+            if (tiles.groundAway(tx, ty)) {
+                askGround(tx, ty);
+                continue;
+            }
             long stamp = tiles.input(tx, ty, in);
             if (img != null && img.stamp == stamp) {
                 img.key = tileKey;
@@ -988,6 +993,30 @@ final class MapView {
                 });
             });
         }
+    }
+
+    /** An Earth tile's ground read on WORKER (MapTiles' groundAway(), MWT1), kept on the FX thread when it is, and the view drawn again. */
+    private void askGround(long tx, long ty) {
+        if (!tiles.askGround(tx, ty)) return;
+        final MapTiles askedFor = tiles;
+        final World.Key world = shownMap.worldKey();
+        final int moveSerial = move == null ? 0 : move.serial;
+        final long slot = move == null ? 0 : ((long) cacheIndex(picturesFor(frame().level(), MapFrame.tilePx(frame().level(), frame().scale()))) << 58) ^ MapTiles.key(tx, ty);
+        WORKER.submit(() -> {
+            if (tiles != askedFor) return;      // a map a replay has stepped past
+            byte[] ground = null;
+            try {
+                ground = MapTiles.ground(world, tx, ty);
+            } catch (RuntimeException e) {
+                System.out.println("A tile's ground could not be read: " + e);
+            }
+            final byte[] got = ground;
+            Platform.runLater(() -> {
+                if (got == null && moveSerial != 0 && move != null && move.serial == moveSerial) move.stuckTiles.add(slot);
+                askedFor.keepGround(tx, ty, got);
+                requestDraw();
+            });
+        });
     }
 
     /** The tiles in view, nearest the view's middle first. */
@@ -2408,19 +2437,14 @@ final class MapView {
     /** The fields in and about the city's land and offers, each a dot in its resource's colour, sized by its sites - the far views' deposits (spec-land 2.6). */
     private void deposits(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market) {
         long key = landKey(land, market);
-        if (key != fieldsFor) {
-            fieldsFor = key;
+        if (!nearFields.holds(land, key)) {
             double r = LandMap.offersReach(land, market) + 1;
             double ox = land.siteX() + 0.5, oy = land.siteY() + 0.5;
-            List<Deposit> all = new ArrayList<>();
             double cells = Math.pow(Math.ceil(2 * r / World.CELL) + 1, 2);
-            for (Resource res : Resource.values()) {
-                if (!res.inFields() || all.size() >= FIELDS_MOST || cells > FIELD_CELLS_MOST) continue;
-                all.addAll(LandMap.fieldsIn(land, res, ox - r, oy - r, ox + r, oy + r, FIELDS_MOST - all.size()));
-            }
-            fields = all;
+            if (cells > FIELD_CELLS_MOST) nearFields.none(land, key);
+            else nearFields.find(land, key, ox - r, oy - r, ox + r, oy + r, FIELDS_MOST, this::readAway);
         }
-        for (Deposit d : fields) {
+        for (Deposit d : nearFields.found()) {
             double x = f.screenX(d.x() + 0.5), y = f.screenY(d.y() + 0.5);
             if (x < -10 || y < -10 || x > f.width() + 10 || y > f.height() + 10) continue;
             double r = Math.max(2.5, Math.min(6, 1.2 * Math.sqrt(d.sites())));
@@ -2430,6 +2454,21 @@ final class MapView {
             gc.setLineWidth(1);
             gc.strokeOval(x - r, y - r, 2 * r, 2 * r);
         }
+    }
+
+    /** The world's part of a search for deposits (DepositMarks.Away) read on WORKER, then kept on the FX thread and the view drawn again (MWT1): the drawing waits for no disk. */
+    private void readAway(Runnable world, Runnable back) {
+        WORKER.submit(() -> {
+            try {
+                world.run();
+            } catch (RuntimeException e) {
+                System.out.println("The deposits could not be read: " + e);
+            }
+            Platform.runLater(() -> {
+                back.run();
+                requestDraw();
+            });
+        });
     }
 
     /** What the land's deposits are found again by (deposits(), depositIcons()): its purchases, its stamp and the next offer's number - any of which moving makes the fields in and about it a new list. */
@@ -2443,11 +2482,11 @@ final class MapView {
     /**
      * (LM1) The far view's deposits: an icon DepositMarks.ICON_PX across at each deposit in view's centre plot, in its resource's colour, edged dark like the
      * dots, with its mark in the caption font - dark on a light colour, white on a dark one (DepositMarks.darkInk()). The deposits are found for a
-     * box twice the view's (farFields) and thinned to one an ICON_PX square, the one with the most sites, here every frame; none past
+     * box twice the view's (farFields), the world read for it on WORKER (readAway(): the last found are drawn until it is), and thinned to one an ICON_PX square, the one with the most sites, here every frame; none past
      * DepositMarks.ICON_CELLS_MOST cells across.
      */
     private void depositIcons(GraphicsContext gc, MapFrame f, CityLand land, LandMarket market) {
-        List<Deposit> shown = DepositMarks.thin(farFields.forView(land, landKey(land, market), f), f);
+        List<Deposit> shown = DepositMarks.thin(farFields.forView(land, landKey(land, market), f, this::readAway), f);
         if (shown.isEmpty()) return;
         double r = DepositMarks.ICON_PX / 2.0;
         gc.setFont(Palette.Fonts.monoFont(Palette.SIZE_CAPTION));
@@ -2558,6 +2597,7 @@ final class MapView {
         globe = null;
         globeKey = null;
         globeData = null;
+        pictureAsked = false;
         reachFor = Long.MIN_VALUE;
         charts.clear();
         chartsAsked.clear();
@@ -2583,8 +2623,34 @@ final class MapView {
         chartNodesFor = null;
     }
 
-    /** The globe made for the city's world while the map is over the window on Earth (none on a generated world), its reach found again when the land or the offers move, and the planet's picture asked for. */
+    /** The planet's picture is asked for this many notches of the wheel before the plane hands over to the globe: 4, about two and a half times closer in than the handoff. */
+    static final int PICTURE_NOTCHES = 4;
+
+    /** The plane's scale, km a pixel, from which the picture is asked for: PICTURE_NOTCHES notches under GlobeFrame.HANDOFF_KM. */
+    static final double PICTURE_KM = GlobeFrame.HANDOFF_KM / Math.pow(GlobeFrame.ZOOM_STEP, PICTURE_NOTCHES);
+
+    /**
+     * The planet's picture asked for, once a globe, when the view comes near needing it (MWT1): on the globe, or within PICTURE_NOTCHES
+     * notches of it. WHY NOT AS THE CITY OPENS, as globeUp() did: the map is the main view (UX2), so every city opened with the whole
+     * planet being read on every core for a picture most sessions never look at, and the clock running over it. A view that gets to
+     * the globe before the picture is made draws DRAWING_EARTH, as it always did.
+     */
+    private void pictureUp() {
+        if (pictureAsked || globe == null || globeData == null || !expanded) return;
+        if (globe.tier() == GlobeFrame.PLANE && globe.kmPx() < PICTURE_KM) return;
+        pictureAsked = true;
+        GlobePicture.prepare(globeData, () -> Platform.runLater(() -> {
+            inputs++;
+            requestDraw();
+        }));
+    }
+
+    /** Whether this globe's picture has been asked for (pictureUp()). */
+    private boolean pictureAsked;
+
+    /** The globe made for the city's world while the map is over the window on Earth (none on a generated world), and its reach found again when the land or the offers move. */
     private void globeUp(CityLand land, LandMarket market, long landKey) {
+        GlobePicture.inPlay();
         World.Key key = land.key();
         if (!key.earth()) {
             if (globe != null) resetGlobe();
@@ -2597,10 +2663,6 @@ final class MapView {
             globeKey = key;
             globeData = GlobePicture.dataOf(key);
             globe.fromPlane(big.centreX(), big.centreY(), big.scale());
-            GlobePicture.prepare(globeData, () -> Platform.runLater(() -> {
-                inputs++;
-                requestDraw();
-            }));
         }
         if (landKey != reachFor) {
             reachFor = landKey;
@@ -6218,6 +6280,7 @@ final class MapView {
     /** The cells of the view being loaded, as loadSettled() reads them; with {@code record} (the view settled, a move across months) each is copied into the month's store. */
     private boolean scanView(MoveLoad m, boolean record, int month) {
         if (onGlobe()) {
+            pictureUp();
             if (globe.tier() != GlobeFrame.GROUND) return true;
             long[] r = globeNodes(globe);
             if (r != null) {

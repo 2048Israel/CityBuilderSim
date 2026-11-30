@@ -5,21 +5,27 @@ import java.io.DataInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
+import java.nio.channels.ClosedByInterruptException;
+import java.nio.channels.ClosedChannelException;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
@@ -244,13 +250,18 @@ public final class EarthData implements AutoCloseable {
     private final List<Layer> layers;
     private final Map<String, Layer> byName = new LinkedHashMap<>();
     private final long cacheBytes;
+    /** The LRU, and the lock over it, `cached`, `inflations` and `reading`: held for a look-up or to keep a tile, never over a read (THREADS below). */
     private final LinkedHashMap<Long, byte[]> cache = new LinkedHashMap<>(64, 0.75f, true);
     private long cached;
     private int inflations;
-    private String identity;
-    private String fileName;
-    private List<Province> provinces;
-    private List<Place> places;
+    /** The blobs being read now, each by one thread (blob()). */
+    private final Map<Long, Reading> reading = new HashMap<>();
+    /** Held by the one thread working out identity() or fileName(): nothing else takes it. */
+    private final Object identityLock = new Object();
+    private volatile String identity;
+    private volatile String fileName;
+    private volatile List<Province> provinces;
+    private volatile List<Place> places;
 
     /** Opens an earth file (earth-2.bin, or earth-1.bin), reading tiles from the file as they are asked for. */
     public static EarthData open(Path file) throws IOException {
@@ -259,25 +270,98 @@ public final class EarthData implements AutoCloseable {
 
     /** Opens an earth file with an LRU of the given bytes. */
     public static EarthData open(Path file, long cacheBytes) throws IOException {
-        FileChannel ch = FileChannel.open(file, StandardOpenOption.READ);
-        Source s = new Source() {
-            public long size() {
-                try { return ch.size(); } catch (IOException e) { throw new UncheckedIOException(e); }
-            }
-            public void read(long pos, byte[] into, int off, int len) throws IOException {
-                ByteBuffer b = ByteBuffer.wrap(into, off, len);
-                while (b.hasRemaining()) {
-                    int n = ch.read(b, pos + (b.position() - off));
-                    if (n < 0) throw new IOException("earth data: the file ends at " + (pos + b.position() - off));
-                }
-            }
-            public void close() throws IOException { ch.close(); }
-        };
+        FileSource s = new FileSource(file);
         try {
             return new EarthData(s, cacheBytes);
         } catch (IOException | RuntimeException e) {
-            ch.close();
+            s.close();
             throw e;
+        }
+    }
+
+    /**
+     * The file, read by as many threads at once as ask (MWT1): a read borrows a channel and gives it back, and one is opened
+     * when none is idle. WHY more than one: on Windows a FileChannel's read at a position takes the channel's own position
+     * lock, so through one channel every thread's read waits for every other's. And an interrupt closes the channel its
+     * thread is in (ClosedByInterruptException): the hover's superseded quote is interrupted (LandMap.Quotes), which on the
+     * one channel there was shut the Earth's file for the rest of the run. Here it shuts the channel that thread had; the
+     * thread reads again on another and keeps its interrupt. A channel opened later must be of the file first opened - the
+     * same size and time - or the read is refused: a file swapped under a running game is not read half of each.
+     */
+    private static final class FileSource implements Source {
+        private final Path file;
+        private final long size;
+        private final FileTime modified;
+        private final ConcurrentLinkedDeque<FileChannel> idle = new ConcurrentLinkedDeque<>();
+        private volatile boolean closed;
+
+        FileSource(Path file) throws IOException {
+            this.file = file;
+            FileChannel first = FileChannel.open(file, StandardOpenOption.READ);
+            try {
+                size = first.size();
+                modified = Files.getLastModifiedTime(file);
+            } catch (IOException | RuntimeException e) {
+                first.close();
+                throw e;
+            }
+            idle.push(first);
+        }
+
+        public long size() { return size; }
+
+        public void read(long pos, byte[] into, int off, int len) throws IOException {
+            boolean interrupted = false;
+            try {
+                while (true) {
+                    FileChannel ch = take();
+                    boolean whole = false;
+                    try {
+                        ByteBuffer b = ByteBuffer.wrap(into, off, len);
+                        while (b.hasRemaining()) {
+                            int n = ch.read(b, pos + (b.position() - off));
+                            if (n < 0) throw new IOException("earth data: the file ends at " + (pos + b.position() - off));
+                        }
+                        whole = true;
+                        return;
+                    } catch (ClosedByInterruptException e) {
+                        interrupted = true;
+                        Thread.interrupted();        // cleared for the read again, put back below
+                    } finally {
+                        if (whole) give(ch);
+                        else ch.close();
+                    }
+                }
+            } finally {
+                if (interrupted) Thread.currentThread().interrupt();
+            }
+        }
+
+        /** A channel for this thread alone until give(): an idle one, or one opened. */
+        private FileChannel take() throws IOException {
+            if (closed) throw new ClosedChannelException();
+            FileChannel ch = idle.poll();
+            if (ch != null) return ch;
+            ch = FileChannel.open(file, StandardOpenOption.READ);
+            try {
+                BasicFileAttributes now = Files.readAttributes(file, BasicFileAttributes.class);
+                if (now.size() != size || !now.lastModifiedTime().equals(modified)) throw new IOException("earth data: " + file + " is not the file that was opened ("
+                        + size + " bytes, " + modified + "; now " + now.size() + ", " + now.lastModifiedTime() + ")");
+            } catch (IOException | RuntimeException e) {
+                ch.close();
+                throw e;
+            }
+            return ch;
+        }
+
+        private void give(FileChannel ch) throws IOException {
+            idle.push(ch);
+            if (closed) close();        // closed while this read was out: its channel goes too
+        }
+
+        public void close() throws IOException {
+            closed = true;
+            for (FileChannel ch; (ch = idle.poll()) != null; ) ch.close();
         }
     }
 
@@ -288,9 +372,18 @@ public final class EarthData implements AutoCloseable {
 
     /** Reads a file of the earth container's layout held in memory, with an LRU of the given bytes. */
     public static EarthData of(byte[] bytes, long cacheBytes) throws IOException {
+        return of(bytes, cacheBytes, null);
+    }
+
+    /** Told of each read of a file held in memory, on the thread reading it and before its bytes are copied: how a harness makes a read slow, or fail (MapWaitCheck). */
+    interface Tap { void reading(long pos, int len) throws IOException; }
+
+    /** ...and with each read told to `tap` first; null for none. */
+    static EarthData of(byte[] bytes, long cacheBytes, Tap tap) throws IOException {
         Source s = new Source() {
             public long size() { return bytes.length; }
             public void read(long pos, byte[] into, int off, int len) throws IOException {
+                if (tap != null) tap.reading(pos, len);
                 if (pos < 0 || pos + len > bytes.length) throw new IOException("earth data: " + len + " bytes at " + pos + " past the end, " + bytes.length);
                 System.arraycopy(bytes, (int) pos, into, off, len);
             }
@@ -383,47 +476,66 @@ public final class EarthData implements AutoCloseable {
     public long size() { return source.size(); }
 
     /** The file's own name, from its meta layer ("earth-2" for earth-2.bin, "earth-1" for earth-1.bin and for a file whose meta has none), the prefix of identity(). */
-    public synchronized String fileName() {
-        if (fileName == null) {
-            String name = "earth-1";
-            if (has("meta")) {
-                try {
-                    Layer m = layer("meta");
-                    byte[] z = new byte[(int) m.dataLength];
-                    source.read(m.dataOffset, z, 0, z.length);
-                    var n = com.google.gson.JsonParser.parseString(new String(inflate(z, 0), StandardCharsets.UTF_8)).getAsJsonObject().get("name");
-                    if (n != null && n.isJsonPrimitive() && !n.getAsString().isBlank()) name = n.getAsString();
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                } catch (DataFormatException e) {
-                    throw new UncheckedIOException(new IOException("earth data: the meta does not inflate", e));
-                }
+    public String fileName() {
+        if (fileName != null) return fileName;
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (identityLock) {
+                if (fileName == null) fileName = readFileName();
+                return fileName;
             }
-            fileName = name;
+        } finally {
+            EarthMemory.backTo(was);
         }
-        return fileName;
     }
 
-    /** The file's name (fileName(): "earth-2" here), a colon and the file's SHA-256 in hex: the name a save carries (spec-earth 6). Read once, then kept. */
-    public synchronized String identity() {
-        if (identity == null) {
+    private String readFileName() {
+        if (has("meta")) {
             try {
-                MessageDigest md = MessageDigest.getInstance("SHA-256");
-                byte[] buf = new byte[1 << 20];
-                long size = source.size();
-                for (long pos = 0; pos < size; pos += buf.length) {
-                    int len = (int) Math.min(buf.length, size - pos);
-                    source.read(pos, buf, 0, len);
-                    md.update(buf, 0, len);
-                }
-                identity = fileName() + ":" + hex(md.digest());
+                Layer m = layer("meta");
+                byte[] z = new byte[(int) m.dataLength];
+                source.read(m.dataOffset, z, 0, z.length);
+                var n = com.google.gson.JsonParser.parseString(new String(inflate(z, 0), StandardCharsets.UTF_8)).getAsJsonObject().get("name");
+                if (n != null && n.isJsonPrimitive() && !n.getAsString().isBlank()) return n.getAsString();
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
-            } catch (NoSuchAlgorithmException e) {
-                throw new IllegalStateException(e);
+            } catch (DataFormatException e) {
+                throw new UncheckedIOException(new IOException("earth data: the meta does not inflate", e));
             }
         }
-        return identity;
+        return "earth-1";
+    }
+
+    /** The file's name (fileName(): "earth-2" here), a colon and the file's SHA-256 in hex: the name a save carries (spec-earth 6). Read once, then kept and answered with no lock (the globe asks it every frame it draws). */
+    public String identity() {
+        if (identity != null) return identity;
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (identityLock) {
+                if (identity == null) identity = readIdentity();
+                return identity;
+            }
+        } finally {
+            EarthMemory.backTo(was);
+        }
+    }
+
+    private String readIdentity() {
+        try {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[1 << 20];
+            long size = source.size();
+            for (long pos = 0; pos < size; pos += buf.length) {
+                int len = (int) Math.min(buf.length, size - pos);
+                source.read(pos, buf, 0, len);
+                md.update(buf, 0, len);
+            }
+            return fileName() + ":" + hex(md.digest());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Bytes as lower-case hex. */
@@ -526,17 +638,118 @@ public final class EarthData implements AutoCloseable {
         return cell(layer, lat0 + 90, r, (int) c);
     }
 
-    /** How many blobs this reader has inflated (an LRU hit inflates none). */
-    public synchronized int inflations() { return inflations; }
+    /** How many blobs this reader has inflated (an LRU hit inflates none, and neither does a thread that waits for another's read). */
+    public int inflations() {
+        synchronized (cache) { return inflations; }
+    }
 
     /** The inflated bytes the LRU holds now. */
-    public synchronized long cachedBytes() { return cached; }
+    public long cachedBytes() {
+        synchronized (cache) { return cached; }
+    }
 
-    /** A blob, from the LRU or the file. */
-    private synchronized byte[] blob(Layer l, int i, long pos, int len, int expect) {
+    /* =====================================================================
+       THREADS - a read outside the lock, one reader a tile (MWT1, 2026-11-30)
+
+       WHY. blob() was one synchronized method over the look-up, the read of
+       the file and the inflate. Since the map is the main view (UX2) a city
+       opened with the planet's picture being made: 19 threads at the least
+       priority reading the whole planet, inside that lock nearly all the time.
+       The screen and the month want it for tiles already in memory, and on a
+       busy machine the thread that held it was the one run last: on a city of
+       700,000 the screen's thread waited there 110 s of 616, 67 of them in one
+       month (docs/queue/MWT1-notes.md).
+
+       So the lock (`cache`) is held for a look-up or to keep a tile, never over
+       a read. The first thread to want a tile that is not kept marks it in
+       `reading`, reads and inflates it with no lock, keeps it, and hands the
+       bytes to the threads that waited for that tile - and only they wait. A
+       tile is inflated once however many ask at once, and the LRU's bytes, order
+       and bound are as they were; a tile being read stands outside the bound,
+       one a reading thread. A read that fails gives its mark up and throws; the
+       threads that waited for it ask again, so one of them reads, and throws for
+       itself if it fails too. A thread reading a tile waits for no other, so
+       there is no ring to wait in.
+
+       THE CEILING. A thread at the least priority that another waits for holds
+       it up for as long as the machine leaves it unrun. So a thread that looks a
+       tile up or reads one, or that holds a lock of the Earth's over work - a
+       world's build, the geology, the ranking - runs at NORM_PRIORITY while it
+       does (EarthMemory.ceiling(), backTo()), whoever it is; the land quotes'
+       threads are at the least priority the rest of the time, as WN5d measured
+       they must be.
+       ===================================================================== */
+
+    /** One blob being read by one thread; the threads that want it wait here for its bytes, or for the mark given up. */
+    private static final class Reading {
+        private byte[] bytes;
+        private boolean over;
+
+        /** The bytes once they are in, null when the read failed. An interrupt is kept for after. */
+        synchronized byte[] await() {
+            boolean interrupted = false;
+            while (!over) {
+                try {
+                    wait();
+                } catch (InterruptedException e) {
+                    interrupted = true;
+                }
+            }
+            if (interrupted) Thread.currentThread().interrupt();
+            return bytes;
+        }
+
+        synchronized void end(byte[] got) {
+            bytes = got;
+            over = true;
+            notifyAll();
+        }
+    }
+
+    /** A blob: from the LRU, from the thread that is reading it, or from the file. */
+    private byte[] blob(Layer l, int i, long pos, int len, int expect) {
         long key = ((long) l.number << 32) | i;
-        byte[] hit = cache.get(key);
-        if (hit != null) return hit;
+        int was = EarthMemory.ceiling();
+        try {
+            while (true) {
+                Reading r;
+                boolean mine = false;
+                synchronized (cache) {
+                    byte[] hit = cache.get(key);
+                    if (hit != null) return hit;
+                    r = reading.get(key);
+                    if (r == null) {
+                        mine = true;
+                        reading.put(key, r = new Reading());
+                    }
+                }
+                byte[] got = mine ? readBlob(l, i, pos, len, expect, key, r) : r.await();
+                if (got != null) return got;
+            }
+        } finally {
+            EarthMemory.backTo(was);
+        }
+    }
+
+    /** A blob read and inflated on this thread with no lock held, kept, and handed to the threads that waited; its mark is given up whatever happens. */
+    private byte[] readBlob(Layer l, int i, long pos, int len, int expect, long key, Reading r) {
+        byte[] out = null;
+        try {
+            out = inflated(l, i, pos, len, expect);
+            return out;
+        } finally {
+            try {
+                synchronized (cache) {
+                    reading.remove(key);
+                    if (out != null) keep(key, out);
+                }
+            } finally {
+                r.end(out);
+            }
+        }
+    }
+
+    private byte[] inflated(Layer l, int i, long pos, int len, int expect) {
         byte[] z = new byte[len];
         byte[] out;
         try {
@@ -548,6 +761,11 @@ public final class EarthData implements AutoCloseable {
             throw new UncheckedIOException(new IOException("earth data: " + l.name + " " + i + " does not inflate", e));
         }
         if (expect > 0 && out.length != expect) throw new UncheckedIOException(new IOException("earth data: " + l.name + " " + i + " inflates to " + out.length + " bytes, not " + expect));
+        return out;
+    }
+
+    /** A blob just read into the LRU, the least recently used let go past the bound; under `cache`'s lock. */
+    private void keep(long key, byte[] out) {
         inflations++;
         cache.put(key, out);
         cached += out.length;
@@ -558,7 +776,6 @@ public final class EarthData implements AutoCloseable {
             cached -= eldest.getValue().length;
             it.remove();
         }
-        return out;
     }
 
     /** A zlib stream inflated (java.util.zip's default, as the file's blobs are written); expect is its length if known, else 0. */
@@ -778,7 +995,7 @@ public final class EarthData implements AutoCloseable {
     }
 
     /** The provinces, in their rows' order (row 1 first). */
-    public synchronized List<Province> provinces() {
+    public List<Province> provinces() {
         if (provinces == null) {
             List<Province> list = new ArrayList<>();
             for (String line : new String(raw("provinces"), StandardCharsets.UTF_8).split("\n")) {
@@ -786,7 +1003,7 @@ public final class EarthData implements AutoCloseable {
                 String[] f = line.split("\t", -1);
                 list.add(new Province(Integer.parseInt(f[0]), f[1], f[2], f[3], Double.parseDouble(f[4])));
             }
-            provinces = Collections.unmodifiableList(list);
+            synchronized (cache) { if (provinces == null) provinces = Collections.unmodifiableList(list); }
         }
         return provinces;
     }
@@ -800,7 +1017,7 @@ public final class EarthData implements AutoCloseable {
     }
 
     /** The places, most populous first. */
-    public synchronized List<Place> places() {
+    public List<Place> places() {
         if (places == null) {
             List<Place> list = new ArrayList<>();
             for (String line : new String(raw("places"), StandardCharsets.UTF_8).split("\n")) {
@@ -808,7 +1025,7 @@ public final class EarthData implements AutoCloseable {
                 String[] f = line.split("\t", -1);
                 list.add(new Place(f[0], f[1].isEmpty() ? f[0] : f[1], f[2], Double.parseDouble(f[3]), Double.parseDouble(f[4]), Long.parseLong(f[5])));
             }
-            places = Collections.unmodifiableList(list);
+            synchronized (cache) { if (places == null) places = Collections.unmodifiableList(list); }
         }
         return places;
     }
@@ -876,10 +1093,9 @@ public final class EarthData implements AutoCloseable {
         }
     }
 
-    private List<Landmass> landmasses;
+    private volatile List<Landmass> landmasses;
     /** The palette read of the landmass tile last asked for, with the inflated bytes it was read from (the LRU's own array: a palette of a few ints kept beside it, not the cells widened). */
-    private byte[] paletteBlob;
-    private Palette paletteRead;
+    private volatile PaletteOf paletteRead;
 
     /** Whether the file has earth-2's ground layers (the slope and, with it, the shallow sea, the depth and the landmasses): earth-2.bin does, earth-1.bin does not. */
     public boolean hasRelief() { return has(SLOPE); }
@@ -946,8 +1162,8 @@ public final class EarthData implements AutoCloseable {
     /**
      * One landmass tile read out of its blob into arrays of its own (ET5): the ids it holds and an index a cell,
      * copied, so a read takes no lock and shares nothing with the blob LRU or with paletteOf()'s one-slot memory.
-     * WHY: the books count plots in parallel from PARALLEL_TILES tiles, and landmassCell() goes through two
-     * synchronized methods and a palette cache that keeps the last tile only, which threads on two tiles thrash.
+     * WHY: the books count plots in parallel from PARALLEL_TILES tiles, and landmassCell() goes through the blob LRU's
+     * lock and a palette cache that keeps the last tile only, which threads on two tiles thrash.
      */
     public static final class LandmassGrid {
         private final int cells;
@@ -977,20 +1193,24 @@ public final class EarthData implements AutoCloseable {
     /** How many landmass tiles landmassGrid() keeps read out: 16, about a megabyte (a 15" tile is 57,600 cells, a byte each). */
     static final int LANDMASS_GRIDS_KEPT = 16;
 
-    private final Map<Integer, LandmassGrid> landmassGrids = new LinkedHashMap<>(32, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<Integer, LandmassGrid> eldest) {
-            return size() > LANDMASS_GRIDS_KEPT;
-        }
-    };
+    private final EarthMemory<Integer, LandmassGrid> landmassGrids = new EarthMemory<>(32, LANDMASS_GRIDS_KEPT);
+    /** The grid landmassGrid() last answered and its tile, read with no lock: the next plot asked is nearly always on it. */
+    private volatile GridOf lastGrid;
+
+    /** A landmass tile and what was read out of it, together. */
+    private record GridOf(int tile, LandmassGrid grid) { }
 
     /**
      * A 1-degree tile of the landmass layer read out for lock-free reads (ET5): decoded once and kept
-     * (LANDMASS_GRIDS_KEPT). Taking it from the cache is synchronized, reading a cell of it is not. Needs hasRelief().
+     * (LANDMASS_GRIDS_KEPT). Taking another tile's than the last is a look-up under a lock, reading a cell of it is not. Needs hasRelief().
      */
     public LandmassGrid landmassGrid(int tile) {
-        synchronized (landmassGrids) {
-            LandmassGrid hit = landmassGrids.get(tile);
-            if (hit != null) return hit;
+        GridOf last = lastGrid;
+        if (last != null && last.tile == tile) return last.grid;
+        LandmassGrid hit = landmassGrids.get(tile);
+        if (hit != null) {
+            lastGrid = new GridOf(tile, hit);
+            return hit;
         }
         Layer l = layer(LANDMASS);
         int cpd = l.cellsPerDegree;
@@ -1013,9 +1233,8 @@ public final class EarthData implements AutoCloseable {
                 g = new LandmassGrid(cpd, 0, p.ids.clone(), idx, null);
             }
         }
-        synchronized (landmassGrids) {
-            landmassGrids.put(tile, g);
-        }
+        landmassGrids.put(tile, g);
+        lastGrid = new GridOf(tile, g);
         return g;
     }
 
@@ -1060,13 +1279,14 @@ public final class EarthData implements AutoCloseable {
         return paletteOf(raw(LANDMASS, tile), l.cellsPerDegree * l.cellsPerDegree).ids.clone();
     }
 
+    /** A landmass tile's blob and its palette, together: what paletteOf() keeps. */
+    private record PaletteOf(byte[] blob, Palette palette) { }
+
     /** The palette read of an inflated landmass tile, the last one kept so that a scan of a tile reads it once. */
-    private synchronized Palette paletteOf(byte[] blob, int cells) {
-        if (blob != paletteBlob) {
-            paletteRead = palette(blob, cells);
-            paletteBlob = blob;
-        }
-        return paletteRead;
+    private Palette paletteOf(byte[] blob, int cells) {
+        PaletteOf last = paletteRead;
+        if (last == null || last.blob != blob) paletteRead = last = new PaletteOf(blob, palette(blob, cells));
+        return last.palette;
     }
 
     /** An inflated landmass tile's palette (uvarint n, then n uvarints, the ids ascending as deltas from 0) and where its cells' indexes begin; the indexes must fill the rest of the blob. */
@@ -1096,7 +1316,7 @@ public final class EarthData implements AutoCloseable {
     static int landmassCellOf(byte[] blob, int cells, int index) { return idAt(palette(blob, cells), blob, index); }
 
     /** The landmasses, in id order (id 1 first): from the landmasses layer's text, a line each, read once. Needs hasRelief(). */
-    public synchronized List<Landmass> landmasses() {
+    public List<Landmass> landmasses() {
         if (landmasses == null) {
             List<Landmass> list = new ArrayList<>();
             for (String line : new String(raw("landmasses"), StandardCharsets.UTF_8).split("\n")) {
@@ -1105,7 +1325,7 @@ public final class EarthData implements AutoCloseable {
                 if (f.length < 3) throw new IllegalStateException("earth data: landmass line " + (list.size() + 1) + " has " + f.length + " fields: " + line);
                 list.add(new Landmass(list.size() + 1, Double.parseDouble(f[0]), Long.parseLong(f[1]), f[2]));
             }
-            landmasses = Collections.unmodifiableList(list);
+            synchronized (cache) { if (landmasses == null) landmasses = Collections.unmodifiableList(list); }
         }
         return landmasses;
     }
