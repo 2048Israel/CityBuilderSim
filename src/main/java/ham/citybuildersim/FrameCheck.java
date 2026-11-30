@@ -69,6 +69,8 @@ import java.util.List;
  *      run: a toast has the page give its corner up after that frame, the vehicles build page on the gate box).
  *      A thumb pressed while the layout is still to land is not moved under the hand: the press lets the hold go, before
  *      the pointer moves (REV-UX2 on 779bc1f6a), whichever button, and a bar found held stops a putting-back too.
+ *      A toast that comes, and one whose timer ends, with no month and no redraw, leave the place where it was too: the
+ *      page's foot gives its corner up and takes it back under the same hold (ToastRoom).
  */
 public class FrameCheck {
 
@@ -111,6 +113,12 @@ public class FrameCheck {
 
     /** How much taller a month makes the path line over the page in section 13's fixture (px), so its window that much shorter: a line of a head. */
     static final double HEAD_PX = 30;
+
+    /** How many places down the page section 13's toast comes and goes at: the skin's own step is off by how the place falls on the pixel grid. */
+    static final int TOAST_PLACES = 8;
+
+    /** How far apart those places are (px): an eighth over a whole pixel, so they fall all over the grid. */
+    static final double TOAST_STEP = 2.125;
 
     /** How long the map is watched for a pan after W comes up (ms): a dozen of its frames. */
     static final long PAN_WAIT_MS = 300;
@@ -552,6 +560,24 @@ public class FrameCheck {
                     + String.format("%.4f, then %.4f", grip[0][0], grip[0][1]) + ")", took && grip[0][0] == grip[0][1]);
             quietly(() -> b.monthWithLateHead(0));
         }
+        double worstCome = 0, worstGo = 0;
+        double[] come = null, go = null, stood = null, stayed = null;
+        boolean raised = true;
+        for (int i = 0; i < TOAST_PLACES; i++) {
+            double down = SCROLLED + i * TOAST_STEP;
+            double[][][] toast = new double[1][][];
+            quietly(() -> toast[0] = b.toastComesAndGoes(down));
+            double[][] at = toast[0];
+            raised &= at != null && at[0] != null && at[1] != null && at[2] != null && near(at[0][0], down, SCROLL_PX)
+                    && at[1][1] > at[0][1] + HEAD_PX && near(at[2][1], at[0][1], 1);
+            if (!raised) break;
+            if (come == null || Math.abs(at[1][0] - at[0][0]) > worstCome) { worstCome = Math.abs(at[1][0] - at[0][0]); stood = at[0]; come = at[1]; }
+            if (go == null || Math.abs(at[2][0] - at[1][0]) > worstGo) { worstGo = Math.abs(at[2][0] - at[1][0]); stayed = at[1]; go = at[2]; }
+        }
+        check("fixture: at " + TOAST_PLACES + " places down the page a toast comes and its timer is run to its end, with no month and no redraw, and the page's foot gives its corner up and takes it back ("
+                + run(stood) + " px to scroll, then " + run(come) + ", then " + run(go) + ")", raised);
+        check("a toast that comes keeps the page's place to the pixel (the furthest of them " + at(stood) + ", then " + at(come) + ")", raised && worstCome <= STILL_PX);
+        check("...and a toast that leaves keeps it too (the furthest of them " + at(stayed) + ", then " + at(go) + ")", raised && worstGo <= STILL_PX);
         b.scrollTo(SCROLLED + SCROLLED / 2);
         double[] moved = b.scroll();
         quietly(() -> b.month());
@@ -598,6 +624,8 @@ public class FrameCheck {
     }
 
     static String px(double[] at) { return at == null ? "none" : String.format("%.1f px", at[0]); }
+
+    static String at(double[] at) { return at == null ? "none" : String.format("%.3f px", at[0]); }
 
     static String run(double[] at) { return at == null ? "none" : String.format("%.1f", at[1]); }
 

@@ -46,7 +46,8 @@ import java.util.regex.Pattern;
  *   3. THE PIXEL OFFSET IS KEPT. A page scrolled to a third and to two thirds of the way down, and to the top,
  *      is at the same pixel offset (within a pixel) after a toast comes, after a second and a third come, and
  *      after each of them goes; and the window is told the fraction the page ends at, which is what it
- *      restores the player's place from after a rebuild.
+ *      restores the player's place from after a rebuild. A page at its foot follows its foot (FrameCheck 13
+ *      holds the place to half a pixel, in the window's own page).
  *   4. IT IS GIVEN BACK. When the last toast goes the page's padding is its own again and the page is as
  *      tall as it was; with two of three gone the padding is that of the one left.
  *   5. A STACK THAT IS NOT ON SHOW GIVES NOTHING. Hidden (a game menu) or taken out of the window (cinematic
@@ -99,6 +100,8 @@ public class ToastCheck {
         final ToastRoom room;
         /** The fraction of the way down the window was last told the page would be at (the field a rebuild restores it from). */
         double wrote = Double.NaN;
+        /** Whether the page is being drawn new (the window's settlingScroll). */
+        boolean rebuilding;
 
         Rig(boolean withRoom, int rowCount) {
             page.setAlignment(Pos.TOP_CENTER);
@@ -116,7 +119,7 @@ public class ToastCheck {
             StackPane.setMargin(stack, CORNER);
             root = new StackPane(scroller, stack);
             scene = new Scene(root, WIDTH, HEIGHT);
-            room = withRoom ? new ToastRoom(scroller, page, stack, at -> wrote = at) : null;
+            room = withRoom ? new ToastRoom(scroller, page, stack, at -> wrote = at, () -> rebuilding) : null;
             relayout();
         }
 
@@ -301,6 +304,19 @@ public class ToastCheck {
                     "offset " + px(rig.offset()) + " of " + px(span));
         }
 
+        {
+            // At its foot it follows its foot, as a kept draw's list does (Kept.Places): the hold the room is given under.
+            Rig rig = KeptCheck.fx(() -> new Rig(true, TALL_ROWS));
+            scrollTo(rig, 1);
+            double end = rig.offset();
+            Label a = arrive(rig, SHORT);
+            check("a page at its foot follows its foot as a toast comes, the last control clear of it", rig.scroller.getVvalue() == 1 && !rig.covered(),
+                    "control to " + px(rig.footOfLast()) + ", toast from " + px(rig.topOfStack()));
+            check("...and the window is told so", rig.wrote == 1, "told " + String.format("%.5f", rig.wrote));
+            leave(rig, a);
+            check("...and it is at its foot, where it was, with the toast gone", rig.scroller.getVvalue() == 1 && Math.abs(rig.offset() - end) <= WITHIN,
+                    "was " + px(end) + ", now " + px(rig.offset()));
+        }
         System.out.println("--- 4. the room is given back when the last toast goes ---");
         {
             Rig rig = KeptCheck.fx(() -> new Rig(true, TALL_ROWS));
@@ -356,12 +372,14 @@ public class ToastCheck {
             double at = rig.offset();
             // One pulse, as clearMenu() and a screen's draw are: the page emptied, a toast raised, the page drawn again.
             KeptCheck.fx(() -> {
+                rig.rebuilding = true;
                 rig.page.getChildren().clear();
                 rig.stack.getChildren().add(rig.toast(SHORT));
                 rig.fill(TALL_ROWS);
                 return null;
             });
             settle(rig);
+            rig.rebuilding = false;
             check("the rebuild with a toast: the page is where it was", Math.abs(rig.offset() - at) <= WITHIN, "was " + px(at) + ", now " + px(rig.offset()));
             check("...with the room made against the rebuilt page", rig.room.room() > 0 && rig.page.getHeight() > HEIGHT + 100, "room " + px(rig.room.room()));
             scrollTo(rig, 1);
@@ -377,8 +395,8 @@ public class ToastCheck {
                 String src = Files.readString(window);
                 check("UserInterface makes a ToastRoom of its scroller, its page and its stack of toasts",
                         Pattern.compile("new ToastRoom\\(\\s*menuScroller,\\s*rootMenu,\\s*toastStack,").matcher(src).find(), null);
-                check("...and keeps what it is told in pageScrollAt, the field the rebuild restores the player's place from",
-                        Pattern.compile("new ToastRoom\\(\\s*menuScroller,\\s*rootMenu,\\s*toastStack,\\s*at\\s*->\\s*pageScrollAt\\s*=\\s*at\\)").matcher(src).find(), null);
+                check("...and keeps what it is told in pageScrollAt, the field the rebuild restores the player's place from, and says when a rebuild is in flight",
+                        Pattern.compile("new ToastRoom\\(\\s*menuScroller,\\s*rootMenu,\\s*toastStack,\\s*at\\s*->\\s*pageScrollAt\\s*=\\s*at,\\s*\\(\\)\\s*->\\s*settlingScroll\\)").matcher(src).find(), null);
             }
         }
 

@@ -590,6 +590,36 @@ public final class FrameBench {
         return at;
     }
 
+    /**
+     * A toast raised at this place on the page, then its timer run to its end: never the clock's wait (FrameCheck 13, F3's
+     * residue). No month and no redraw, so nothing but the page's foot changes (ToastRoom). The place, the run and the
+     * window's height (scroll()) before, with the toast up, and with it gone; null where the city has no notice to raise.
+     */
+    public double[][] toastComesAndGoes(double down) throws Exception {
+        if (g.getInbox().all().isEmpty()) return null;
+        FollowBench.fx(() -> { ui.toastStack.getChildren().clear(); return null; });
+        settle();
+        scrollTo(down);
+        double[][] at = new double[3][];
+        at[0] = scroll();
+        Label toast = FollowBench.fx(() -> {
+            Label made = ui.toast(g.getInbox().all().get(0));
+            ui.toastStack.getChildren().add(made);
+            return made;
+        });
+        settle();
+        at[1] = scroll();
+        FollowBench.fx(() -> {
+            javafx.animation.Animation life = (javafx.animation.Animation) toast.getProperties().get(UserInterface.TOAST_LIFE);
+            life.jumpTo(life.getTotalDuration());
+            return null;
+        });
+        for (int i = 0; i < 50 && FollowBench.fx(() -> ui.toastStack.getChildren().contains(toast)); i++) Thread.sleep(40);
+        settle();
+        at[2] = scroll();
+        return at;
+    }
+
     /** A scroller's vertical thumb. */
     private static Node thumb(ScrollPane sp) {
         for (Node c : sp.getChildrenUnmodifiable()) {

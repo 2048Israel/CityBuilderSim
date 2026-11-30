@@ -821,9 +821,9 @@ public class UserInterface extends Application {
         StackPane.setMargin(toastStack, new javafx.geometry.Insets(0, Frame.GUTTER + 8, 16, 0));
         this.stagePane.getChildren().add(toastStack);
         // ...and the page gives the corner up while a toast stands in it (TS1; see ToastRoom). It is told where
-        // the page will be, which the rebuild restores the player's place from (pageScrollAt); the scroller keeps
-        // the pixel offset itself.
-        this.toastRoom = new ToastRoom(menuScroller, rootMenu, toastStack, at -> pageScrollAt = at);
+        // the page will be, which the rebuild restores the player's place from (pageScrollAt), and while one is in
+        // flight (settlingScroll) it holds no place of its own.
+        this.toastRoom = new ToastRoom(menuScroller, rootMenu, toastStack, at -> pageScrollAt = at, () -> settlingScroll);
 
         /* =====================================================================
            AND THE TIME CONTROLS DID NOT FLOAT, WHICH WAS A CORRECTION.
@@ -6467,8 +6467,11 @@ public class UserInterface extends Application {
         while (toastStack.getChildren().size() > TOAST_MAX) toastStack.getChildren().remove(0);
     }
 
+    /** The property a toast carries its timer under, for the bench that runs it to its end (FrameBench.toastLeaves). */
+    static final String TOAST_LIFE = "cbs.toast.life";
+
     /** One toast: the notice's title, a timer, and a door to the inbox. */
-    private Label toast(Notice notice) {
+    Label toast(Notice notice) {
         Label toast = new Label("[!]  " + notice.getTitle());
         toast.setUserData(notice);
         toast.setWrapText(true);
@@ -6485,6 +6488,7 @@ public class UserInterface extends Application {
         javafx.animation.SequentialTransition life = new javafx.animation.SequentialTransition(
                 new javafx.animation.PauseTransition(Duration.seconds(TOAST_SECONDS)), fade);
         life.setOnFinished(e -> toastStack.getChildren().remove(toast));
+        toast.getProperties().put(TOAST_LIFE, life);
         // Held while the pointer is on it, so it cannot fade under a click.
         Kept.give(toast.onMouseEnteredProperty(), e -> { life.stop(); Kept.give(toast.opacityProperty(), 1); });
         Kept.give(toast.onMouseExitedProperty(), e -> life.playFromStart());

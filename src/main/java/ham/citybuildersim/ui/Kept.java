@@ -949,7 +949,8 @@ public final class Kept {
      * TS1) from a runLater, and on the gate box's headless display that padding, 49 px on the vehicles build page, came
      * after the first frame and after the hold had gone, and the skin's step left the place 0.8 px off. So the hold lasts until
      * QUIET_PULSES frames in a row have moved no held scroller's content or window, or every place is the player's, and
-     * never past MAX_PULSES frames; the next kept draw, or a page drawn new, lets it go at once.
+     * never past MAX_PULSES frames; the next kept draw, or a page drawn new, lets it go at once. A toast leaves on its own
+     * clock, long after a month's hold, so ToastRoom arms the same hold at the padding itself, coming and going (across()).
      *
      * <p>WHAT IS NOT OURS. A scroller the draw moved itself (a tab's body sent to its top) is the draw's. One moved
      * between the draw and that frame while its sizes stood still (the wheel, a key, a bar dragged, a jump a click
@@ -960,9 +961,10 @@ public final class Kept {
      * too. The skin's own move as the content's height changes is the only move the hold overrides.
      */
     static final class Places {
-        /** The hold waiting for its layout to settle: one at a time, on the FX thread; held weakly, so a window dropped
-         *  while its hold waits (no frame comes to end it) is never kept by it. */
-        private static java.lang.ref.WeakReference<Places> pending = new java.lang.ref.WeakReference<>(null);
+        /** The holds waiting for their layout to settle, on the FX thread: a kept draw's, and a toast's beside it where the
+         *  draw's does not hold the page (across()). Held weakly, so a window dropped while its hold waits (no frame comes
+         *  to end it) is never kept by it. */
+        private static final Set<Places> PENDING = Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
         /**
          * Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among
@@ -1001,10 +1003,35 @@ public final class Kept {
             }
         }
 
-        /** A hold still waiting for its frame let go: another draw is starting, and it takes the places afresh. */
+        /** The holds still waiting for their frame let go: another draw is starting, and it takes the places afresh. */
         static void letGo() {
-            Places p = pending.get();
-            if (p != null) p.close();
+            for (Places p : new ArrayList<>(PENDING)) p.close();
+        }
+
+        /**
+         * A page whose own box changes height with no draw to hold its place across (a toast's corner given up or given
+         * back, ToastRoom): the change made under the same hold, for the page's scroller alone. A hold still waiting keeps
+         * the place it took, which is the true one, and waits for this layout too; otherwise the place is taken now. Says
+         * whether the place is held.
+         */
+        static boolean across(ScrollPane page, Runnable change) {
+            for (Places p : PENDING) {
+                if (!p.holds(page)) continue;
+                p.stirred = true;
+                p.pulses = 0;
+                change.run();
+                return true;
+            }
+            Places p = new Places();
+            p.take(page);
+            change.run();
+            return p.hold(page.getScene());
+        }
+
+        /** Whether this hold still has a scroller's place: taken, and not the player's since. */
+        private boolean holds(ScrollPane page) {
+            for (Place p : places) if (p.at == page) return p.moved != null && !p.theirs;
+            return false;
         }
 
         /** The places of a page's scroller and of every kept scroller under its column, as the last layout left them. */
@@ -1041,9 +1068,9 @@ public final class Kept {
             places.add(new Place(sp, v, (v - sp.getVmin()) / span * run, end));
         }
 
-        /** The draw is done: each place still ours is put back as the layout measures what the draw made. */
-        void hold(Scene on) {
-            if (on == null || closed) return;
+        /** The draw is done: each place still ours is put back as the layout measures what the draw made. Says whether any is. */
+        boolean hold(Scene on) {
+            if (on == null || closed) return false;
             scene = on;
             boolean any = false;
             for (Place p : places) {
@@ -1065,9 +1092,10 @@ public final class Kept {
                 p.content.layoutBoundsProperty().addListener(p.sized);
                 any = true;
             }
-            if (!any) return;
-            pending = new java.lang.ref.WeakReference<>(this);
+            if (!any) return false;
+            PENDING.add(this);
             on.addPostLayoutPulseListener(pulse);
+            return true;
         }
 
         /** Whether the scroller's content or window is another height than the place was last put against: a layout's move. */
@@ -1120,7 +1148,7 @@ public final class Kept {
         private void close() {
             if (closed) return;
             closed = true;
-            if (pending.get() == this) pending.clear();
+            PENDING.remove(this);
             for (Place p : places) {
                 if (p.moved == null) continue;
                 p.at.vvalueProperty().removeListener(p.moved);
