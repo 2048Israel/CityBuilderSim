@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — SW1, why nothing is ordered — 2026-11-30, ready, see docs/queue/SW1-notes.md
 "No building the city could staff would move it now" (OA1, two years at 40% water) was never the staff: in every month traced a
