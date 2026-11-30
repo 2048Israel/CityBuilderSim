@@ -1233,3 +1233,8 @@ same model through Kept and Ladder on Policy and the central bank page.
 `BankRulesCheck.java` causes collateral and stable-funding limits, tighter
 credit controls, missing-key defaults and actual save/load round trips; its
 optional evidence mode plays only a fresh copy of the supplied autosave.
+Its sections 3f to 3h (WM1) reprice the window's collateral after its last settle
+by a peg's break, the dollar debt's revaluation and a rate rise, and show the
+playtest's audit judging the window under the settle that struck it and the
+margin call at the settle that makes it (`LongPlaytest.WindowWatch`, read through
+`CentralBank.windowProbeForTest`), and flagging one lent past it or never made.

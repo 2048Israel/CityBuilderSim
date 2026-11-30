@@ -1,6 +1,6 @@
 # UX4 - the needs sidebar: the notes
 
-Brief: `docs/queue/UX4.md` (UX1's P2, mockup 1). Built on 0.9.230, merged up to 0.9.234 (KT2, HBS1, UX3; KTO1, CRL1, SW1).
+Brief: `docs/queue/UX4.md` (UX1's P2, mockup 1). Built on 0.9.230, merged up to 0.9.235 (KT2, HBS1, UX3; KTO1, CRL1, SW1; WM1).
 
 ## 1. What was built
 
@@ -109,7 +109,9 @@ that `cardsWidth()`.
   window held the focus; green on the rerun, and main's is green).
 - UiSteadyCheck: 398 lines, one red, main's known one (055-government-revenue, "Capital gains: assessed …", UX10's); every
   page with the bar on show keeps its nodes and its place over an unchanged redraw and over a month, at both windows.
-- KeptCheck: @@KEPT@@
+- KeptCheck: 3,774 assertions green and two red, neither the batch's: "Policy's Taxes › Profit page: a policyRow was
+  found" is main's (HT1-H, `known-reds.txt`), and "soft-only renderer images have zero GC retention age" is my launch,
+  without the suite's `-XX:SoftRefLRUPolicyMSPerMB=0`.
 - AlertsCheck: green, 0.9.234 merged. Its section 9 asked that every `CityNeeds.Kind` have an alert; the sidebar's own two are
   on no list (`Kind.listed()`), so it asserts that of them and the old of the rest, and NeedsBarCheck that `measure()` holds neither.
 - BuildCardCheck (section 10 restated: red only under 100%, "served" never under it), ReadPathCheck, BuildAdviceCheck,

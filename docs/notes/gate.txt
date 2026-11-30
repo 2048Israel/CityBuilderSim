@@ -1,8 +1,8 @@
-# gate of Merge batch/KTO1: Merge batch/KTO1: a harness JVM out of memory ends at once and a timing pair with an incomplete side stops; with it CRL1 (the Credits page names Lucide) and SW1 (why the auto-builder orders nothing), 0.9.234
+# gate of Merge batch/WM1: the window's margin call is judged when it can be made: a peg that breaks after the month's last settle reprices the bank's city paper under a window already struck, and LongPlaytest reads it against the new cap a month before the next settle calls the margin (ASH4e's AUTO2 seed 3, m148: window $9,888.30, collateral $8,974.84), 0.9.235
 # date: 2026-11-30
 # earth-2.bin: named
 # nightly: 2026-11-29 04:52 0.9.223 7b41beaba 4,000 months: RED, exit 1 in 617 s: FAIL a building on the map moved 6 time(s), months 3002-3998; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 2 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-11-29-7b41beaba-hfMWT8Ja; SaveSlotCheck | the median due month, 30.0 ms, holds the clock at most CLOCK_MS (25 ms) | previous 22.2, tonight 28.5, budget 25 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b; KeptTimingCheck | the kept month on the Sectors list is within KEPT_SECTORS_MS (18.0 ms) | previous 6.16, tonight 47.1, budget 18 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b
-# suite: 265 harnesses run in 1642s: 248 passed, 17 failed
+# suite: 269 harnesses run in 2054s: 251 passed, 18 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -68,16 +68,16 @@ DeathRecordCheck | 1 FAILED
 CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
 CarCheck | 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 6.3 minutes; its output: /tmp/citybuildersim-tmp/2172751/copperrefiningcheck-rodmills17585216160920456728/seed1.log
+CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  46 Rod Mills, 6.3 minutes
+CopperRefiningCheck | 3 FAILED
 LongPlaytest | exit 1
 LongPlaytest | FAIL industry stands farther out than the homes         1 time(s), months 2400-2400
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
 GroundSkipCheck | 1 FAILED
 UiSteadyCheck | exit 1
-UiSteadyCheck | 2. 055-government-revenue: an unchanged redraw makes no node new and lets none go (580 nodes)    FAIL  2 made, 2 lost: Label "Capital gains: assessed ..." in Column; LabeledText in Label
+UiSteadyCheck | 2. 055-government-revenue: an unchanged redraw makes no node new and lets none go (580 nodes)    FAIL  2 made, 2 lost: LabeledText in Label; Label "Capital gains: assessed ..." in Column
 UiSteadyCheck | UiSteadyCheck: 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 7.0 minutes; its output: /tmp/citybuildersim-tmp/853247/copperrefiningcheck-rodmills15255731092083012100/seed1.log
-CopperRefiningCheck | seed 1's 2,400 months stand at most ROD_MILLS_STANDING (1) Rod Mill                                  FAIL  46 Rod Mills, 7.0 minutes
-CopperRefiningCheck | 3 FAILED
