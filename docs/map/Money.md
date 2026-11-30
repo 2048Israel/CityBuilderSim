@@ -1,4 +1,4 @@
-# Money.java - 349 lines · 34 methods · 2 constants · interface
+# Money.java - 356 lines · 36 methods · 2 constants · interface
 
 `ham/citybuildersim/ui/Money.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -11,7 +11,7 @@
 > reference to the window. The model counts in THOUSANDS; toDollars() is the
 > one conversion and everything else calls it.
 
-**Uses:** [Formats](Formats.md) (8), [Currency](Currency.md) (4), [PriceLevel](PriceLevel.md) (1), [LandManager](LandManager.md) (1)
+**Uses:** [Formats](Formats.md) (9), [Currency](Currency.md) (5), [PriceLevel](PriceLevel.md) (1), [LandManager](LandManager.md) (1)
 
 **Used by (36):** [AlertsScreen](AlertsScreen.md), [BankScreen](BankScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [GovernmentScreen](GovernmentScreen.md), [HistoryScreen](HistoryScreen.md), [HoldingsRulesPane](HoldingsRulesPane.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LandClassCheck](LandClassCheck.md), [LandScreen](LandScreen.md), [MoneySignCheck](MoneySignCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PartnersPage](PartnersPage.md), [PeopleScreen](PeopleScreen.md), [Pieces](Pieces.md), [PolicyScreen](PolicyScreen.md), [PriceLevelCheck](PriceLevelCheck.md), [Rankings](Rankings.md), [RankingsCheck](RankingsCheck.md), [RankingsScreen](RankingsScreen.md), [ReplayGraphLayer](ReplayGraphLayer.md), [RunWorksCheck](RunWorksCheck.md), [SchoolingProbe](SchoolingProbe.md), [ServicesScreen](ServicesScreen.md), [SummaryScreen](SummaryScreen.md), [TradeBandCheck](TradeBandCheck.md), [TradeScreen](TradeScreen.md), [UserInterface](UserInterface.md), [VaultTable](VaultTable.md), [WorldData](WorldData.md), [WorldDataCheck](WorldDataCheck.md), [ZoningScreen](ZoningScreen.md)
 
@@ -33,7 +33,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 20 | 330 | **type** `public final class Money` | Every figure the interface prints as money, in one place. |
+| 20 | 337 | **type** `public final class Money` | Every figure the interface prints as money, in one place. |
 
 ### THE ONE PLACE MODEL MONEY BECOMES A STRING. (lines 22-55)
 
@@ -41,7 +41,7 @@
 |---:|---:|---|---|
 | 51 | 4 | `static { ... }` |  |
 
-### NO NEGATIVE ZERO (0.7.20). (lines 56-349)
+### NO NEGATIVE ZERO (0.7.20). (lines 56-356)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -70,13 +70,15 @@
 | 232 | 5 | `public static String signed(double thousands, boolean negate)` | A movement, signed - and a zero movement is written without one. |
 | 239 | 3 | `public static String usd(double thousands)` | Foreign money, abbreviated. |
 | 244 | 1 | `public static String usdFull(double thousands)` | ...the same since UX8, as moneyFull() is. |
-| 255 | 1 | `public static String unitPrice(double thousands)` | A price small enough that the cents matter - a unit on the shelf, an hourly rate, a share, anything a lopped currency has just made tiny: Formats.amount()'s shape, "$41.20", "$0.0238". |
-| 263 | 3 | `public static String groundPrice(double thousandsPerSqFt)` | A ground price as the player reads it since 0.7.68: a square metre (LandManager.perM2()) of what the model keeps a square foot in thousands, as unitPrice() writes it - "$20,882", "$7.53". |
-| 282 | 3 | `public static String fxRate(double rate)` | An exchange rate - local dollars per US dollar, a ratio and not money, so it never goes through toDollars(). |
-| 287 | 6 | `public static String shortNumber(double value)` | 12.4k rather than 12,400 - the panel is narrow and these are two to a row. |
-| 303 | 7 | `public static String power(double kW)` | Power, from the model's kilowatts (0.7.28): "900 kW", "38.9 MW", "199 MW", "1.18 GW" - three figures at most, the unit scaled to fit. |
-| 312 | 6 | `private static String scaled(double v)` | A figure of one to three digits before its unit: 8.1, 38.9, 199, 1.18 - its three significant figures, under 10 to two places only when they say something. |
-| 328 | 5 | `public static String coverMonths(double months)` | Months of import cover in words a player can act on (Trade's since 0.7.35, every screen's since 0.7.38): "over 10 years" past ten years (a city with D$100M in the vault and D$36k a month of imports has 2,777 months, w... |
-| 342 | 3 | `public static String rate1(double rate)` | A yearly rate to one place, with a true minus: "2.2%", "−0.5%". |
-| 347 | 1 | `public static String trust(double credibility)` | How far the city believes the bank, a whole per cent (Expectations.getCredibility()): "82%" - floored, so a trust under CityNeeds.TRUST_RED never reads as half. |
+| 247 | 1 | `public static String usdPrice(double thousands)` | A price in foreign money, every dollar of it under a million (Formats.PRICE_WHOLE_UNTIL): what one plot is asked for. |
+| 250 | 1 | `public static String paid(double thousands, long n)` | What this many of a thing cost (Formats.paid()): one's is a price, unitPrice(); several's a total, money(). |
+| 262 | 1 | `public static String unitPrice(double thousands)` | A price: what one of a thing is asked or sold for - a unit on the shelf, a wage, a share, a building - with every dollar of it under a million and its cents under ten thousand, down to anything a lopped currency has j... |
+| 270 | 3 | `public static String groundPrice(double thousandsPerSqFt)` | A ground price as the player reads it since 0.7.68: a square metre (LandManager.perM2()) of what the model keeps a square foot in thousands, as unitPrice() writes it - "$20,882", "$7.53". |
+| 289 | 3 | `public static String fxRate(double rate)` | An exchange rate - local dollars per US dollar, a ratio and not money, so it never goes through toDollars(). |
+| 294 | 6 | `public static String shortNumber(double value)` | 12.4k rather than 12,400 - the panel is narrow and these are two to a row. |
+| 310 | 7 | `public static String power(double kW)` | Power, from the model's kilowatts (0.7.28): "900 kW", "38.9 MW", "199 MW", "1.18 GW" - three figures at most, the unit scaled to fit. |
+| 319 | 6 | `private static String scaled(double v)` | A figure of one to three digits before its unit: 8.1, 38.9, 199, 1.18 - its three significant figures, under 10 to two places only when they say something. |
+| 335 | 5 | `public static String coverMonths(double months)` | Months of import cover in words a player can act on (Trade's since 0.7.35, every screen's since 0.7.38): "over 10 years" past ten years (a city with D$100M in the vault and D$36k a month of imports has 2,777 months, w... |
+| 349 | 3 | `public static String rate1(double rate)` | A yearly rate to one place, with a true minus: "2.2%", "−0.5%". |
+| 354 | 1 | `public static String trust(double credibility)` | How far the city believes the bank, a whole per cent (Expectations.getCredibility()): "82%" - floored, so a trust under CityNeeds.TRUST_RED never reads as half. |
 

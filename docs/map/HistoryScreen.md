@@ -326,7 +326,7 @@
 |---:|---:|---|---|
 | 3220 | 3 | `GoodsMarket market(Good g)` | A good's market, or null. |
 | 3225 | 4 | `Sector seller(Good g)` | The business that sells a seller-priced good: the sector that makes it, or null. |
-| 3231 | 1 | `static String goodPrice(double thousands)` | A good's price, as every page writes one (unitPrice()): "$297.45", "$41.20", "$11.5k", "$0.0238". |
+| 3231 | 1 | `static String goodPrice(double thousands)` | A good's price, as every page writes one (unitPrice()): "$297.45", "$41.20", "$11,454", "$0.0238". |
 | 3234 | 8 | `static String flowWords(GoodsMarket m)` | "imported 54,201", "exported 87,294", both, or null when nothing crossed; a fraction of a unit is "under 1" (a wagon set's worth read "imported 0"). |
 | 3244 | 3 | `static String units(double v)` | A count of units that crossed: whole ones grouped, or "under 1". |
 | 3249 | 3 | `static String some(int n)` | "1 at", "none at": a count in the summary's words. |

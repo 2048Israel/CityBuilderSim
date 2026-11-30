@@ -407,7 +407,6 @@ public class MoneyWordsCheck {
         check("...and each such page says its figures are rounded", silent.isEmpty(), silent.isEmpty() ? null : String.join("; ", silent));
     }
 
-    /** Whether no string of any page holds the pattern; the first few that do are printed. */
     /** What one of a thing costs in this city, as a page writes it: a building all in and its sticker, a plot on offer and a km² of its dry ground, a road paved, a unit of each good. */
     static Set<String> pricesOfOne(Game g) {
         Set<String> all = new java.util.HashSet<>();
@@ -434,6 +433,7 @@ public class MoneyWordsCheck {
         return all;
     }
 
+    /** Whether no string of any page holds the pattern; the first few that do are printed. */
     static void none(String label, Map<String, Set<String>> pages, java.util.regex.Pattern p) {
         Set<String> found = new LinkedHashSet<>();
         for (Map.Entry<String, Set<String>> page : pages.entrySet()) {

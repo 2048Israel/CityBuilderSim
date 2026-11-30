@@ -16,11 +16,11 @@
 > flat, every method here answers nothing - the screens draw exactly what they drew before ET3.
 > 
 > THE MONEY WORDS are the screens' (ui.Money): a ground price is a square metre's, to the cent from a dollar up and
-> to the ten-thousandth under one (unitPrice()), a sum compact (money()), the city's mark ahead of the figure and
-> the world's "US$". They are copied here, since the model never imports the interface, and LandClassCheck 7 holds
+> three figures under one (unitPrice()), a sum compact (money()), the city's mark ahead of the figure and the
+> world's "US$". They are copied here, since the model never imports the interface, and LandClassCheck 7 holds
 > the copy against ui.Money on a spread of figures so the two cannot drift.
 
-**Uses:** [LandManager](LandManager.md) (9), [CityLand](CityLand.md) (7), [SectorStatements](SectorStatements.md) (5), [LandMarket](LandMarket.md) (3), [Formats](Formats.md) (3), [Currency](Currency.md) (3), [Game](Game.md) (2), [LandParcel](LandParcel.md) (2), [SectorBooks](SectorBooks.md) (2)
+**Uses:** [LandManager](LandManager.md) (9), [CityLand](CityLand.md) (7), [SectorStatements](SectorStatements.md) (5), [Formats](Formats.md) (4), [LandMarket](LandMarket.md) (3), [Currency](Currency.md) (3), [Game](Game.md) (2), [LandParcel](LandParcel.md) (2), [SectorBooks](SectorBooks.md) (2)
 
 **Used by (4):** [LandClassCheck](LandClassCheck.md), [LandClassRenders](LandClassRenders.md), [LandScreen](LandScreen.md), [SectorScreen](SectorScreen.md)
 
@@ -66,7 +66,7 @@
 |---:|---:|---|---|
 | 128 | 1 | `public static String local(String mark, double thousandsPerSqFt)` | A ground price a square metre in the city's money from the thousands a square foot the model keeps: "$41.20" (Money.groundPrice() marked). |
 | 131 | 1 | `public static String usd(double thousandsPerSqFt)` | ...in the world's: "US$3.10". |
-| 134 | 1 | `public static String usd0(double thousands)` | A sum in thousands of US dollars: "US$1.2M" (Money.usd()). |
+| 134 | 1 | `public static String usd0(double thousands)` | An offer's price in thousands of US dollars: "US$1.2M", "US$948,454" (Money.usdPrice()). |
 | 137 | 1 | `static String groundPrice(double thousandsPerSqFt)` | Money.groundPrice(): a square metre of what the model keeps a square foot, as Formats.amount() writes it, no mark. |
 | 140 | 3 | `public static String marked(String prefix, String amount)` | Money.marked(): the mark replaces the "$" of the amount. |
 | 145 | 1 | `public static String money(double thousands)` | Money.money(): thousands as the screens abbreviate city money. |

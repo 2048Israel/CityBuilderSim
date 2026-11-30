@@ -162,7 +162,7 @@
 | 251 | 1 | `static String sym(Game g)` | The city's sign. |
 | 254 | 1 | `static String d(Game g, double thousands)` | Local money: "$2.4M", "−$725k". |
 | 257 | 3 | `static String signed(Game g, double thousands)` | ...signed, as a movement: "+$1.2M", "−$3.5M", "$0". |
-| 262 | 4 | `static String price(Game g, boolean bond, double p)` | A price a unit: a share's money ("$101k", "$0.942"), or a bond's per 100 ("102.80 per 100"). |
+| 262 | 4 | `static String price(Game g, boolean bond, double p)` | A price a unit: a share's money ("$101,771", "$0.942"), or a bond's per 100 ("102.80 per 100"). |
 | 268 | 8 | `static String shares(double n)` | Shares: two places from one ("553.73"), four under it ("0.0076"), and none at all as "0". |
 | 278 | 3 | `static String units(Game g, boolean bond, double n)` | Units of a holding: shares, or face in money. |
 | 283 | 3 | `static String pct1(double share)` | A share as a percentage, to one place, with a true minus. |

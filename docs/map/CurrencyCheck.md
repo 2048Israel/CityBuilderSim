@@ -1,4 +1,4 @@
-# CurrencyCheck.java - 1,283 lines · 33 methods · 10 constants · harnesses
+# CurrencyCheck.java - 1,312 lines · 33 methods · 10 constants · harnesses
 
 `ham/citybuildersim/CurrencyCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      the sale and the equity line. And every month Game hands the currency
 > ... (29 more lines in the source)
 
-**Uses:** [ForeignAccounts](ForeignAccounts.md) (60), [Currency](Currency.md) (28), [Game](Game.md) (21), [DebtManager](DebtManager.md) (13), [ForeignCheck](ForeignCheck.md) (12), [CapitalFlows](CapitalFlows.md) (7), [PriceIndex](PriceIndex.md) (7), [KeptBench](KeptBench.md) (7), [CentralBank](CentralBank.md) (6), [Formats](Formats.md) (6), [DecisionLog](DecisionLog.md) (6), [GameFiles](GameFiles.md) (5), [MoneyAudit](MoneyAudit.md) (4), [Founding](Founding.md) (4), [TempDirs](TempDirs.md) (3), [Debt](Debt.md) (2), [PriceLevel](PriceLevel.md) (2), [PegAnchorCheck](PegAnchorCheck.md) (1), [TreasuryJournal](TreasuryJournal.md) (1)
+**Uses:** [ForeignAccounts](ForeignAccounts.md) (60), [Currency](Currency.md) (30), [Game](Game.md) (21), [DebtManager](DebtManager.md) (13), [ForeignCheck](ForeignCheck.md) (12), [KeptBench](KeptBench.md) (8), [DecisionLog](DecisionLog.md) (8), [CapitalFlows](CapitalFlows.md) (7), [PriceIndex](PriceIndex.md) (7), [CentralBank](CentralBank.md) (6), [Formats](Formats.md) (6), [GameFiles](GameFiles.md) (5), [MoneyAudit](MoneyAudit.md) (4), [Founding](Founding.md) (4), [TempDirs](TempDirs.md) (3), [Debt](Debt.md) (2), [PriceLevel](PriceLevel.md) (2), [PegAnchorCheck](PegAnchorCheck.md) (1), [TreasuryJournal](TreasuryJournal.md) (1)
 
 **Used by (6):** [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [ExchangeRateCheck](ExchangeRateCheck.md), [ExpectationsCheck](ExpectationsCheck.md), [ForeignCheck](ForeignCheck.md), [InterventionCheck](InterventionCheck.md), [VaultMoneysCheck](VaultMoneysCheck.md)
 
@@ -109,7 +109,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 100 | 1184 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
+| 100 | 1213 | **type** `public class CurrencyCheck` | Proves the currency under a central bank (0.7.2): the rate answers to the real rate, the vault is spent defending it, and the dial and the carry appetite have lost their stops. |
 | 106 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 111 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 134 | 8 | `static MoneyAudit.Result month(double exports, double imports, double capitalIn, double capitalOut)` | A synthetic month: the trade and the financial account are all takeMonth() reads. |
@@ -176,7 +176,7 @@
 |---:|---:|---|---|
 | 1119 | 55 | `static void theSign()` |  |
 
-### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1175-1283)
+### 8. what a city keeps is written in its own money, whichever city the window shows (REV-UX8) (lines 1175-1312)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -184,5 +184,5 @@
 | 1190 | 7 | `static java.util.List<String> keptBy(Game g)` | Every line the city keeps in words but a plot's receipt, whose sellers are paid in theirs: its decisions, its treasury's lines, its investors' words. |
 | 1199 | 5 | `static String lastOf(Game g, String kind, String words)` | The last decision of this kind in the city that holds these words; nothing when none does. |
 | 1206 | 15 | `static void decide(Game g, Currency shown)` | The player's decisions in one city with the other on the window, and a month of it. |
-| 1222 | 61 | `static void twoCities()` |  |
+| 1222 | 90 | `static void twoCities()` |  |
 

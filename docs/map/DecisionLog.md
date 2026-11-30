@@ -1,4 +1,4 @@
-# DecisionLog.java - 234 lines · 29 methods · 10 constants · model
+# DecisionLog.java - 237 lines · 30 methods · 10 constants · model
 
 `ham/citybuildersim/DecisionLog.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -53,8 +53,8 @@
 | line | section |
 |---:|---|
 | 54 | · the kinds a decision comes in: what its flag is coloured by |
-| 171 | · the save (DataSave.decisionLog) |
-| 190 | · the words a line is written in |
+| 174 | · the save (DataSave.decisionLog) |
+| 193 | · the words a line is written in |
 
 ## Constants
 
@@ -87,9 +87,9 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 183 | **type** `public final class DecisionLog` | What the player decided, and when: every change of a policy and every spend at scale, one short line each, at the month it was made (0.7.23). |
+| 52 | 186 | **type** `public final class DecisionLog` | What the player decided, and when: every change of a policy and every spend at scale, one short line each, at the month it was made (0.7.23). |
 
-### the kinds a decision comes in: what its flag is coloured by (lines 54-170)
+### the kinds a decision comes in: what its flag is coloured by (lines 54-173)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -103,34 +103,35 @@
 | 121 | 1 | `public DecisionLog(IntSupplier clock)` | A log of no city, in the money on show. |
 | 123 | 4 | `public DecisionLog(IntSupplier clock, java.util.function.Supplier<Currency> ours)` |  |
 | 129 | 1 | `public String amount(double thousands)` | Money in the model's thousands as this city's decisions write it, in the city's own money and not the one on show: "$58.7M", "$1,850", "$2.75". |
-| 132 | 1 | `public String price(double thousands)` | ...a price, to the cent as a page writes one. |
-| 135 | 1 | `public Currency ours()` | ...and the money itself, for a figure of another shape. |
-| 142 | 4 | `public void record(String kind, String label)` | Records one decision at this month. |
-| 148 | 1 | `public void hold()` | Stops recording until the matching release(): a city being built or loaded. |
-| 151 | 1 | `public void release()` | Ends one hold(). |
-| 154 | 1 | `public boolean isHeld()` | Whether anything is being recorded now. |
-| 157 | 1 | `public List<Entry> entries()` | Every decision, oldest first. |
-| 159 | 1 | `public int size()` |  |
-| 162 | 5 | `public List<Entry> inMonth(int month)` | The decisions of one month, in the order they were made. |
-| 169 | 1 | `public Entry last()` | The newest decision, or null. |
+| 132 | 1 | `public String price(double thousands)` | ...a price, as a page writes one: every dollar under a million, so two prices somebody set are two labels ("$10,001", "$10,049"). |
+| 135 | 1 | `public String paid(double thousands, long n)` | ...what was paid for this many of a thing: one's is a price, several's a total. |
+| 138 | 1 | `public Currency ours()` | ...and the money itself, for a figure of another shape. |
+| 145 | 4 | `public void record(String kind, String label)` | Records one decision at this month. |
+| 151 | 1 | `public void hold()` | Stops recording until the matching release(): a city being built or loaded. |
+| 154 | 1 | `public void release()` | Ends one hold(). |
+| 157 | 1 | `public boolean isHeld()` | Whether anything is being recorded now. |
+| 160 | 1 | `public List<Entry> entries()` | Every decision, oldest first. |
+| 162 | 1 | `public int size()` |  |
+| 165 | 5 | `public List<Entry> inMonth(int month)` | The decisions of one month, in the order they were made. |
+| 172 | 1 | `public Entry last()` | The newest decision, or null. |
 
-### the save (DataSave.decisionLog) (lines 171-189)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 174 | 5 | `public List<Entry> toState()` | For the save: a copy, so the save never holds the live list. |
-| 181 | 8 | `public void restore(List<Entry> saved)` | ...and back; null - a save from before 0.7.23 (format 28 and older) - is an empty log. |
-
-### the words a line is written in (lines 190-234)
+### the save (DataSave.decisionLog) (lines 174-192)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 193 | 3 | `public static String pct(double share)` | A share as a percentage, as few places as it needs and never more than two: "17%", "17.5%", "0.25%". |
-| 198 | 3 | `public static String pct2(double share)` | A rate to two places, as the central bank's dial reads: "0.00%", "3.25%". |
-| 203 | 5 | `public static String points(double share)` | Points over or under a base: "+2 pts", "-1.5 pts", "0 pts". |
-| 210 | 3 | `public static String times(double scale)` | A multiplier: "x1.2", "x0". |
-| 215 | 3 | `public static String money(double thousands)` | Money, in the model's thousands, as the screens print it: "$58.7M". |
-| 220 | 3 | `private static String amount(double thousands, Currency own)` | A decision's amount may be a fare or the treasury: its cents are kept under a thousand dollars, as they always were here. |
-| 225 | 3 | `public static boolean moved(double was, double now)` | Whether two dial readings differ by more than a rounding hair. |
-| 229 | 5 | `private static String trim(String s)` |  |
+| 177 | 5 | `public List<Entry> toState()` | For the save: a copy, so the save never holds the live list. |
+| 184 | 8 | `public void restore(List<Entry> saved)` | ...and back; null - a save from before 0.7.23 (format 28 and older) - is an empty log. |
+
+### the words a line is written in (lines 193-237)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 196 | 3 | `public static String pct(double share)` | A share as a percentage, as few places as it needs and never more than two: "17%", "17.5%", "0.25%". |
+| 201 | 3 | `public static String pct2(double share)` | A rate to two places, as the central bank's dial reads: "0.00%", "3.25%". |
+| 206 | 5 | `public static String points(double share)` | Points over or under a base: "+2 pts", "-1.5 pts", "0 pts". |
+| 213 | 3 | `public static String times(double scale)` | A multiplier: "x1.2", "x0". |
+| 218 | 3 | `public static String money(double thousands)` | Money, in the model's thousands, as the screens print it: "$58.7M". |
+| 223 | 3 | `private static String amount(double thousands, Currency own)` | A decision's amount may be a fare or the treasury: its cents are kept under a thousand dollars, as they always were here. |
+| 228 | 3 | `public static boolean moved(double was, double now)` | Whether two dial readings differ by more than a rounding hair. |
+| 232 | 5 | `private static String trim(String s)` |  |
 
