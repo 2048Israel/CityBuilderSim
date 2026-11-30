@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX6, the icon set: an icon and a colour per building — 2026-11-30, ready, see docs/queue/UX6-notes.md
 From UX1 (Jerus: "an icon and colour per building"). Every one of the 174 kinds has an outline of its own on Icons' grid
