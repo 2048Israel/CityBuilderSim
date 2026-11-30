@@ -44,8 +44,8 @@ Every result you read is re-sent on every later step, so read little:
   over 600 lines whole; `sed -n` ranges stay under 150 lines. Grep, then read
   around the hit.
 - Independent reads and greps go in one message, not one step each.
-- Run the harness the brief names with `./batch-check.sh <Name>` (always times
-  soft); its log is in `target/checks/`: `grep -n FAIL` it, never cat it. Any
+- Run the harness the brief names with `./batch-check.sh <Name>` (times soft; on
+  the gate box when free, your edits with it); its log is in `target/checks/`: `grep -n FAIL` it, never cat it. Any
   other command that may print much goes to a file and is grepped. Never run the
   suite or `--pick`: that is the gate's.
 - You have 120 steps. Order the work so each file you finish compiles, and at

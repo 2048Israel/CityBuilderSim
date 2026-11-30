@@ -597,25 +597,25 @@ printf 'The body line.\nSecond: it'"'"'s kept.\n' > "$TA/box-body.txt"
 # GB5: the box's ldconfig, stubbed: one that lists libpangoft2, one that lists nothing
 for l in pango nopango; do mkdir -p "$TA/$l"; printf '#!/bin/sh\n' > "$TA/$l/ldconfig"; chmod +x "$TA/$l/ldconfig"; done
 printf 'echo "\tlibpangoft2-1.0.so.0 (libc6,x86-64) => /usr/lib/libpangoft2-1.0.so.0"\n' >> "$TA/pango/ldconfig"
-PATH="$TA/pango:$PATH" CBS_BUS="$TA/bus-stub" boxlaunch "nobox box" BX1 -m "the box's \"title\"  kept" -F "$TA/box-body.txt"
-LABEL="GB1 a gate tries each gate box in order and runs on the first that answers"; ok boxsaid BX1 'gate: on the gate box box, tools at'
-LABEL="...ships as it does here"; ok shipped BX1
-LABEL="...with its title and its body file whole"; ok merged %s "Merge batch/BX1: the box's \"title\"  kept, "
+PATH="$TA/pango:$PATH" CBS_BUS="$TA/bus-stub" boxlaunch "nobox box" BXTEST1 -m "the box's \"title\"  kept" -F "$TA/box-body.txt"
+LABEL="GB1 a gate tries each gate box in order and runs on the first that answers"; ok boxsaid BXTEST1 'gate: on the gate box box, tools at'
+LABEL="...ships as it does here"; ok shipped BXTEST1
+LABEL="...with its title and its body file whole"; ok merged %s "Merge batch/BXTEST1: the box's \"title\"  kept, "
 ok merged %B "Second: it's kept."
 LABEL="...its steps posted here in order, from the box's run"
-ok test "$(sed -n 's/^gate BX1 \([a-z]*\) .*/\1/p' "$BUS_LOG" | uniq | tr '\n' ' ')" = "merge suite maps tag push done "
-ok grep -q "^gate BX1 merge .* log=[^ ]*boxhome/cbs/runs/bus-BX1/ship.log " "$BUS_LOG"
-LABEL="...and the run's files copied home"; ok sh -c "test -f '$RUNDIR/ship.log' && grep -q -F 'is copied to $TA/laptop/bus-BX1' '$TA/box-BX1.out'"
-LABEL="GB5 a box with Pango says nothing of it"; ok sh -c "! grep -q -F 'display:' '$TA/box-BX1.out'"
-STUB_EXIT=4 STUB_REDS="$REDS;ZzCheck | 14 FAILED" CBS_BUS="$TA/bus-stub" boxlaunch box BX2
+ok test "$(sed -n 's/^gate BXTEST1 \([a-z]*\) .*/\1/p' "$BUS_LOG" | uniq | tr '\n' ' ')" = "merge suite maps tag push done "
+ok grep -q "^gate BXTEST1 merge .* log=[^ ]*boxhome/cbs/runs/bus-BXTEST1/ship.log " "$BUS_LOG"
+LABEL="...and the run's files copied home"; ok sh -c "test -f '$RUNDIR/ship.log' && grep -q -F 'is copied to $TA/laptop/bus-BXTEST1' '$TA/box-BXTEST1.out'"
+LABEL="GB5 a box with Pango says nothing of it"; ok sh -c "! grep -q -F 'display:' '$TA/box-BXTEST1.out'"
+STUB_EXIT=4 STUB_REDS="$REDS;ZzCheck | 14 FAILED" CBS_BUS="$TA/bus-stub" boxlaunch box BXTEST2
 LABEL="GB1 a box gate's stop exits as there, one urgent mail to the batch here"; ok test "$RC" = 1
-ok one_send 'send BX2 --kind instruction --urgent -'
+ok one_send 'send BXTEST2 --kind instruction --urgent -'
 LABEL="...holding every unnamed line through the relay"; ok every_line
-LABEL="...its clone kept on the box and not copied"; ok sh -c "test -d '$TA/boxhome/cbs/runs/bus-BX2/clone' && test ! -e '$RUNDIR/clone'"
-CBS_BUS="$TA/bus-stub" boxlaunch nobox BX3
+LABEL="...its clone kept on the box and not copied"; ok sh -c "test -d '$TA/boxhome/cbs/runs/bus-BXTEST2/clone' && test ! -e '$RUNDIR/clone'"
+CBS_BUS="$TA/bus-stub" boxlaunch nobox BXTEST3
 LABEL="GB1 with no gate box answering, the gate mails jerus and runs here"
-ok grep -q -x -F "send jerus --kind info --urgent --body The gate box cannot be reached (nobox): BX3's gate runs on the laptop." "$BUS_LOG"
-LABEL="...and ships"; ok shipped BX3
+ok grep -q -x -F "send jerus --kind info --urgent --body The gate box cannot be reached (nobox): BXTEST3's gate runs on the laptop." "$BUS_LOG"
+LABEL="...and ships"; ok shipped BXTEST3
 # GB2: the nightly through the box, faked: tools/nightly.sh here, and on the box gate-box.sh and bus.sh beside a stub night.
 NB=$TA/nbox/tools; mkdir -p "$NB" "$TA/nhome"; cp "$SRC/tools/gate-box.sh" "$SRC/tools/bus.sh" "$NB/"
 cat > "$NB/nightly.sh" <<'STUB'
@@ -651,10 +651,10 @@ if command -v flock > /dev/null; then   # the box's lock: flock is the box's, no
     ( export NIGHT_HOLD=$TA/night-go; nightrun n3 box ) & NP=$!; upto "test -f '$TA/night-go.held'"
     nightrun n4 box; RC=$?
     LABEL="GB2 a second nightly while one runs is refused"; ok sh -c "test '$RC' = 3 && grep -q 'nightly: already running on the gate box' '$TA/night-n4.out'"
-    ( export CBS_BUS="$TA/bus-stub"; boxlaunch box BX4; exit "$RC" ) & GP=$!; upto "grep -q 'this gate waits for it' '$TA/box-BX4.out' 2> /dev/null"
-    LABEL="GB2 a gate waits while the nightly holds the gate box"; ok sh -c "test ! -f '$TA/boxhome/cbs/runs/bus-BX4/ship.log'"
-    : > "$TA/night-go"; wait "$NP"; wait "$GP"; RC=$?; RUNDIR=$TA/laptop/bus-BX4; TAGV=$(cat "$RUNDIR/tag" 2>/dev/null)
-    LABEL="...and ships once the night is done"; ok shipped BX4; ok boxsaid BX4 'gate: the gate box is held (nightly); this gate waits for it'
+    ( export CBS_BUS="$TA/bus-stub"; boxlaunch box BXTEST4; exit "$RC" ) & GP=$!; upto "grep -q 'this gate waits for it' '$TA/box-BXTEST4.out' 2> /dev/null"
+    LABEL="GB2 a gate waits while the nightly holds the gate box"; ok sh -c "test ! -f '$TA/boxhome/cbs/runs/bus-BXTEST4/ship.log'"
+    : > "$TA/night-go"; wait "$NP"; wait "$GP"; RC=$?; RUNDIR=$TA/laptop/bus-BXTEST4; TAGV=$(cat "$RUNDIR/tag" 2>/dev/null)
+    LABEL="...and ships once the night is done"; ok shipped BXTEST4; ok boxsaid BXTEST4 'gate: the gate box is held (nightly); this gate waits for it'
 else echo "SKIP  GB2 the gate box's lock: no flock on this machine"; fi
 # GB3: an ensemble through the gate box, faked: a checkout pushed to its own origin, the box its clone, a stub runner
 # (on the box it plays the runs, ENS_PART=runs; here it hands them over, plays them here, or scores the box's) and mvn.
@@ -706,12 +706,12 @@ if command -v flock > /dev/null && [ -d /proc/self ]; then   # the box's queue: 
     ok sh -c "test $RC = 0 && test -s '$TA/ens-out/EN6/here.txt' && grep -q 'ensemble: the gate box has .* running or waiting (Jerus, 2026-11-20: the laptop is the overflow when two are); EN6 runs on this laptop' '$TA/ens-EN6.out'"
     ok sh -c "grep 'the gate box has' '$TA/ens-EN6.out' | grep 'gate GA' | grep -q nightly"
     rm -f "$TA/ens-go"; ( ensrun EN7 box ENS_HOLD="$TA/ens-go" RESUME=0 ) & EP=$!; upto "test -f '$TA/ens-box/target/ensemble/EN7/started'"
-    ( export CBS_BUS="$TA/bus-stub"; boxlaunch box BX5; exit "$RC" ) & GP=$!; upto "grep -q 'this gate waits for it' '$TA/box-BX5.out' 2> /dev/null"
+    ( export CBS_BUS="$TA/bus-stub"; boxlaunch box BXTEST5; exit "$RC" ) & GP=$!; upto "grep -q 'this gate waits for it' '$TA/box-BXTEST5.out' 2> /dev/null"
     LABEL="GB3 a gate that comes while an ensemble plays waits for the runs started, never beside them"
-    ok sh -c "grep -q -F 'gate: the gate box is held (ensemble EN7); this gate waits for it' '$TA/box-BX5.out' && test ! -f '$TA/boxhome/cbs/runs/bus-BX5/ship.log'"
-    upto "grep -q 'gate BX5 came; the runs started finish, then EN7 waits' '$TA/ens-EN7.out'"; : > "$TA/ens-go"
-    wait "$GP"; RC=$?; RUNDIR=$TA/laptop/bus-BX5; TAGV=$(cat "$RUNDIR/tag" 2>/dev/null)
-    LABEL="...and ships, the ensemble yielding the box to it"; ok shipped BX5; ok grep -q 'ensemble: gate BX5 came; the runs started finish, then EN7 waits' "$TA/ens-EN7.out"
+    ok sh -c "grep -q -F 'gate: the gate box is held (ensemble EN7); this gate waits for it' '$TA/box-BXTEST5.out' && test ! -f '$TA/boxhome/cbs/runs/bus-BXTEST5/ship.log'"
+    upto "grep -q 'gate BXTEST5 came; the runs started finish, then EN7 waits' '$TA/ens-EN7.out'"; : > "$TA/ens-go"
+    wait "$GP"; RC=$?; RUNDIR=$TA/laptop/bus-BXTEST5; TAGV=$(cat "$RUNDIR/tag" 2>/dev/null)
+    LABEL="...and ships, the ensemble yielding the box to it"; ok shipped BXTEST5; ok grep -q 'ensemble: gate BXTEST5 came; the runs started finish, then EN7 waits' "$TA/ens-EN7.out"
     wait "$EP"; RC=$?
     LABEL="...which then plays the runs left, resumed, and they come home"
     ok sh -c "test $RC = 4 && test \"\$(cut -d' ' -f1 '$TA/ens-box/target/ensemble/EN7/passes' | tr '\n' ' ')\" = '0 1 ' && grep -q -x AUTO2-0.csv '$TA/ens-out/EN7/seen.txt'"

@@ -112,6 +112,8 @@ rm -f home/.cbs-check-times.tsv; set_ AaCheck 'SECONDS: 3'; ran w1 AaCheck; LABE
 ran w1 AaCheck; LABEL='one it ran in 3 s stays here, said'; ok sh -c "[ '$WHERE' = 'here ' ] && grep -q '^box  *3 s on the box, too short for the trip' '$TA/out.txt'"
 ran w1 AaCheck BbCheck; LABEL='...but not beside one it has not timed'; ok test "$WHERE" = 'box '
 echo 90 > pct; ran w1 AaCheck; LABEL='...nor with the laptop over its commit'; ok test "$WHERE" = 'box '; echo 50 > pct
+rm -f home/.cbs-check-times.tsv; printf '// FAILS: a fast end\n// SECONDS: 3\n' > "w1/$J/AaCheck.java"; ran w1 AaCheck; ran w1 AaCheck
+LABEL='a harness that ended red has no length'; ok test "$WHERE" = 'box '
 git -C w1 checkout -q -- "$J"; rm -f home/.cbs-check-times.tsv
 
 echo '--- a box that does not answer, and the 85% rule ---'

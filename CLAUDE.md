@@ -23,7 +23,8 @@ every call after it.
 - **Checks:** `./batch-check.sh [harness names]` - compile, suite, maps,
   Stale, tree, in about ten lines (`--fast` skips the suite, `--timing`
   runs the timing harnesses alone and hard, judged nightly on the gate box by `tools/nightly.sh`, `--pick` runs the harnesses that
-  read what the diff changed, `tools/pick.sh`). Exit 3 means the only reds
+  read what the diff changed, `tools/pick.sh`). The suite, a pick or names run on the gate box while it is free, uncommitted
+  edits too (GB7; `--here` keeps them here). Exit 3 means the only reds
   are exact lines in `docs/notes/gate.txt` or harness-scoped parts in
   `docs/notes/known-reds.txt` (GR2, the approvals left in temp scripts). Logs go to
   `target/checks/`; grep them, never cat them. On the PC: the same script in

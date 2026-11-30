@@ -163,8 +163,11 @@ gives back what Windows holds.
   orchestrator's: never two dry runs or two ensembles at once there, and no
   ensemble beside a dry run or a gate (2026-11-18: R2c-P's dry run went red
   when KeptCheck timed out at 1740 s beside HN1's 80-run ensemble; DQ1's died
-  on a fork failure, 2026-11-17 20:05, with 1.4 GB free); no builder's full
-  pick beside either.
+  on a fork failure, 2026-11-17 20:05, with 1.4 GB free). A builder's check
+  (GB7) uses the box only while it is free, and a gate, dry run, night or
+  ensemble that comes stops it: start yours without asking. For one due in the
+  next 10 minutes, `bash tools/check-box.sh --reserve ID [MINUTES]` keeps new
+  checks off; it ends by itself, or at `--release ID`.
 - Before removing a worktree, check its session is done and its work is on
   origin, and grep `docs/queue` for references to its `target/` (2026-11-18:
   HN1's probe was lost to a `git worktree remove`).

@@ -28,7 +28,7 @@ if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller'
         kill -TERM -- "-$P" 2> /dev/null; for _ in 1 2 3; do ! running || sleep 1; done
         ! running || kill -KILL -- "-$P" 2> /dev/null; P=
     }
-    trap 'stop; cd /; rm -rf "$RUN"' EXIT; trap 'exit 143' HUP INT TERM; trap '' PIPE
+    trap 'stop; cd /; rm -rf "$RUN"' EXIT; trap 'exit 143' HUP INT TERM; trap : PIPE   # not '', which the run's own pipes would inherit
     for d in "$HOME"/cbs/runs/check-*; do   # what a killed serve left
         [ -d "$d" ] && [ -n "$(find "$d" -maxdepth 0 -mmin +2)" ] && ! kill -0 "$(cat "$d/pid" 2> /dev/null)" 2> /dev/null && rm -rf "$d"
     done
@@ -83,7 +83,7 @@ case ${1:-} in --reserve|--release)
     case $ID:$MIN in :*|*:|*:*[!0-9]*) echo "usage: bash tools/check-box.sh --reserve ID [MINUTES] | --release ID" >&2; exit 2 ;; esac
     answers || { echo "box       no gate box answers ($BOXES): nothing to reserve"; exit 1; }
     if [ "$1" = --release ]; then $SSH $OPTS -n "$HOST" "cd && rm -f cbs/reserved/$ID" && echo "box       $ID's reservation is gone"; exit; fi
-    $SSH $OPTS -n "$HOST" "cd && mkdir -p cbs/reserved && echo \$((\$(date +%s) + $MIN * 60)) > cbs/reserved/$ID" &&
+    $SSH $OPTS -n "$HOST" "cd && mkdir -p cbs/reserved && echo \$((\$(date +%s) + $MIN * 60)) > cbs/.$ID && mv cbs/.$ID cbs/reserved/$ID" &&
         echo "box       reserved for $ID: no new check starts there for $MIN minutes, or until --release $ID"
     exit ;;
 esac
@@ -91,7 +91,7 @@ esac
 # --- the caller's half: batch-check.sh's, from the repository's root --------------------------------------------------
 OUT=target/checks; T=$(mktemp -d) || exit 1; PCT=
 trap 'rm -rf "$T"' EXIT; trap 'exit 143' HUP INT TERM
-TIMES=$HOME/.cbs-check-times.tsv   # the box's seconds of each harness, the last time a check ran it there
+TIMES=$HOME/.cbs-check-times.tsv   # the box's seconds of each harness, the last time it passed in a check there
 room() {   # PCT, the laptop's committed share; true while it may take the run (a machine without PowerShell has no such rule)
     PCT=0; ! command -v powershell.exe > /dev/null || PCT=$(powershell.exe -NoProfile -NonInteractive -Command \
         'Get-CimInstance Win32_OperatingSystem | % { [int](100 * (1 - $_.FreeVirtualMemory / $_.TotalVirtualMemorySize)) }' 2> /dev/null | tr -cd 0-9)
@@ -125,7 +125,7 @@ mkdir "$T/tools" && cp "$HERE/check-box.sh" "$HERE/gate-box.sh" "$T/tools/" &&
 R="mkdir -p ~/cbs/runs && cd \$(mktemp -d ~/cbs/runs/check-$LABEL.XXXXXX) && read -r N && head -c \$N | tar -xzf - && exec bash tools/check-box.sh --serve $LABEL"
 beats() { while kill -0 $$ && { [ "$PPID" = 1 ] || kill -0 "$PPID"; }; do sleep 2; echo; done; }   # while this shell and batch-check.sh live
 try() {   # one go: CODE when it ran there, its logs home; else WHY
-    rm -f "$T/exit" "$T/full"; STARTED=$SECONDS
+    rm -f "$T/exit" "$T/full" "$OUT/times.tsv"; STARTED=$SECONDS
     { wc -c < "$T/run.tgz" | tr -d ' '; cat "$T/run.tgz"; beats; } 2> /dev/null | $SSH $OPTS "$HOST" "$R" 2>&1 | while IFS= read -r line; do
         case $line in
             "@@cbs-full "*) printf '%s\n' "${line#@@cbs-full }" > "$T/full" ;;
@@ -146,7 +146,7 @@ while :; do
         ( set -C; : > "$HOME/.cbs-gate-box-down" ) 2> /dev/null && sh "$HERE/bus.sh" send jerus --kind info --urgent \
             --body "The gate box cannot be reached ($BOXES): builders' checks run on the laptop until it can." < /dev/null > /dev/null 2>&1
     elif rm -f "$HOME/.cbs-gate-box-down"; try; then
-        [ ! -s "$OUT/times.tsv" ] || { touch "$TIMES"; awk -F '\t' '!($2 in k) { print; k[$2] = 1 }' "$OUT/times.tsv" "$TIMES" > "$TIMES.$$" && mv "$TIMES.$$" "$TIMES"; }
+        [ ! -s "$OUT/times.tsv" ] || { touch "$TIMES"; awk -F '\t' '$3 == 0 && !($2 in k) { print; k[$2] = 1 }' "$OUT/times.tsv" "$TIMES" > "$TIMES.$$" && mv "$TIMES.$$" "$TIMES"; }
         echo "box       back in $((SECONDS - STARTED)) s; logs in $OUT"; exit "$CODE"
     fi
     if room; then here "$WHY"; fi
