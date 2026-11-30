@@ -148,6 +148,42 @@ public final class SteadyBench {
         });
     }
 
+    /** The pages of the walk with something standing over the map (UX5): the card of a building, a set lit, a set lit beside a page. */
+    public static final List<String> HOOKS = List.of("map-card", "map-lit", "map-panel");
+
+    /**
+     * What stands over the map, and the map's place (UX5): the view's centre and scale, the open card's building {type, x, y} and
+     * box, and the lit legend's box - zeros for what is not up. {x, y, scale, type, bx, by, card x, y, w, h, legend x, y, w, h}.
+     */
+    public double[] hooks() throws Exception {
+        return FollowBench.fx(() -> {
+            double[] out = new double[14];
+            ham.citybuildersim.MapFrame f = ui.landScreen.mapView().planeFrame();
+            if (f != null) {
+                out[0] = f.centreX();
+                out[1] = f.centreY();
+                out[2] = f.scale();
+            }
+            ham.citybuildersim.CityMap.Standing s = ui.frame.cards.opened();
+            if (s != null) {
+                out[3] = s.type();
+                out[4] = s.x();
+                out[5] = s.y();
+            }
+            box(ui.frame.cards.card, out, 6);
+            box(ui.frame.cards.legend, out, 10);
+            return out;
+        });
+    }
+
+    private static void box(Region r, double[] out, int at) {
+        if (!PagePictures.shown(r)) return;
+        out[at] = r.getTranslateX();
+        out[at + 1] = r.getTranslateY();
+        out[at + 2] = r.getWidth();
+        out[at + 3] = r.getHeight();
+    }
+
     /** How far a scroller can move: its content's height over its window's (px). */
     static double run(ScrollPane sp) {
         double content = sp.getContent() == null ? 0 : sp.getContent().getLayoutBounds().getHeight();

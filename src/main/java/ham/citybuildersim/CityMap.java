@@ -9509,7 +9509,7 @@ public final class CityMap {
     /** A district's square's first plot. */
     public long[] originOf(District d) { return new long[] { (baseDX + d.dx) * DISTRICT, (baseDY + d.dy) * DISTRICT }; }
 
-    /** The districts that count any building of the types wanted, or have sites worked by one, in the map's order: the ones a lit set is looked for in. The screen's thread. */
+    /** The districts that count any building of the types wanted, or have sites worked by one, in the map's order: what the far view tints. Not where their buildings are drawn: a plan carries what it cannot hold to the next, and a band packs the rest (standingIn() reads that). The screen's thread. */
     public List<District> districtsWith(boolean[] wanted) {
         if (!sitedPlaced) placeSited(totals());
         List<District> out = new ArrayList<>();

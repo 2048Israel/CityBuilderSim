@@ -106,7 +106,7 @@ final class MapCards {
     MapBuildings.Lit lit() { return lit; }
 
     /** A click on the plain ground: a building's card, or none. */
-    private void clicked(CityMap.Standing s) {
+    void clicked(CityMap.Standing s) {
         open = s;
         draw();
     }
@@ -232,13 +232,10 @@ final class MapCards {
     void showPage(Frame.Crumb here) {
         MapBuildings.Lit now = pageSet();
         if (now == null) return;
-        Supplier<MapBuildings.Lit> again = again(now);
-        light(again, here == null ? null : here.words(), here == null || here.go() == null ? null : here.go());
-    }
-
-    /** A page's set as it will be read next month: the same kinds, counted again. */
-    private Supplier<MapBuildings.Lit> again(MapBuildings.Lit now) {
-        return () -> MapBuildings.of(ui.game, now.key(), now.title(), t -> now.has(t.getId()));
+        // The same kinds next month, counted again: the page's own fields may have moved on by then.
+        Supplier<MapBuildings.Lit> again = () -> MapBuildings.of(ui.game, now.key(), now.title(), t -> now.has(t.getId()));
+        boolean leads = here != null && here.go() != null;
+        light(again, leads ? here.words() : null, leads ? () -> ui.frame.jump(here) : null);
     }
 
     /* =====================================================================
@@ -290,7 +287,7 @@ final class MapCards {
         MapView map = hooked;
         if (map == null) return;
         boolean clear = !filming();
-        Pieces.showIf(legend, clear && lit != null);
+        legend.setVisible(clear && lit != null);      // never managed: it is laid by hand
         if (lit != null) {
             legend.setTranslateX(left + EDGE + Frame.GUTTER / 4);
             legend.setTranslateY(EDGE + 4);
@@ -299,7 +296,7 @@ final class MapCards {
         double[] b = f == null ? null : MapLit.screenBox(f, open);
         // The part of the map the panel leaves: a building wholly under it has no card in sight.
         boolean seen = b != null && b[2] > left;
-        Pieces.showIf(card, seen);
+        card.setVisible(seen);
         if (!seen) return;
         double vw = f.width(), vh = f.height(), cw = card.getWidth(), ch = card.getHeight();
         double x = b[2] + CARD_GAP;

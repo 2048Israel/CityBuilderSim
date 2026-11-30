@@ -145,10 +145,10 @@ final class MapLit {
         double x0 = f.plotX(0), y0 = f.plotY(0), x1 = f.plotX(f.width()), y1 = f.plotY(f.height());
         List<CityMap.Standing> seen = new ArrayList<>();
         List<CityMap.District> inView = new ArrayList<>();
-        for (CityMap.District d : districts) {
-            long[] from = map.originOf(d);
-            if (from[0] - SITE_PAD >= x1 || from[1] - SITE_PAD >= y1
-                    || from[0] + World.DISTRICT + SITE_PAD <= x0 || from[1] + World.DISTRICT + SITE_PAD <= y0) continue;
+        // Every district in view is read, whatever it counts: a plan's buildings may be another's, carried or packed.
+        for (long dy = district(y0 - SITE_PAD); dy <= district(y1 + SITE_PAD); dy++) for (long dx = district(x0 - SITE_PAD); dx <= district(x1 + SITE_PAD); dx++) {
+            CityMap.District d = map.districtOfTile(dx * CityMap.TILES_A_SIDE, dy * CityMap.TILES_A_SIDE);
+            if (d == null) continue;
             inView.add(d);
             Read r = read.get(d);
             if (r == null || r.at() != at) {
@@ -173,6 +173,9 @@ final class MapLit {
         for (CityMap.Standing s : seen) outline(gc, f, s, colour(s), FILL_ALPHA, 1.5);
         outlined = seen;
     }
+
+    /** The district a plot's line is in. */
+    private static long district(double plot) { return Math.floorDiv((long) Math.floor(plot), (long) World.DISTRICT); }
 
     /** The platforms' jackets and their wells, which stand on the water and in no district. */
     private void atSea(List<CityMap.Standing> out) {

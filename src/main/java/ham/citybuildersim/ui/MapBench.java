@@ -1,0 +1,412 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.BuildCard;
+import ham.citybuildersim.BuildingVisual;
+import ham.citybuildersim.BuildingsTemplate;
+import ham.citybuildersim.CityMap;
+import ham.citybuildersim.CityNeeds;
+import ham.citybuildersim.Game;
+import ham.citybuildersim.MapBuildings;
+import ham.citybuildersim.MapFrame;
+import ham.citybuildersim.Sector;
+import ham.citybuildersim.Sectors;
+import ham.citybuildersim.TilePainter;
+import ham.citybuildersim.World;
+import javafx.event.Event;
+import javafx.event.EventType;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.canvas.Canvas;
+import javafx.scene.control.Label;
+import javafx.scene.image.PixelFormat;
+import javafx.scene.image.WritableImage;
+import javafx.scene.input.MouseButton;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.Region;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.Callable;
+
+/**
+ * The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the
+ * canvas clicked where it is drawn, and the card, the lit set and their words read as they stand.
+ *
+ * <p>WHY BESIDE FrameBench. FrameBench presses the frame; this presses the map in it, on the same window ({@link #frame}).
+ */
+public final class MapBench {
+
+    /** The scale the buildings are clicked at, and the card's picture (px a plot): near, with the buildings one by one. */
+    public static final double NEAR = 8;
+
+    /** The scale a business's works are pictured at (px a plot): the middle view. */
+    private static final double MIDDLE = 2;
+
+    /** How long a building's tile is waited for (ms). */
+    private static final long TILE_WAIT_MS = 8_000;
+
+    /** A press's frames and layout (ms). */
+    private static final int SETTLE_MS = 120;
+
+    public final FrameBench frame;
+    private final Game g;
+    private final UserInterface ui;
+
+    public MapBench(Game g) throws Exception {
+        this.g = g;
+        frame = new FrameBench(g);
+        ui = frame.ui();
+    }
+
+    /* ----- the dials and the words a check asserts against ----- */
+
+    public static int legendRows() { return MapCards.LEGEND_ROWS; }
+    public static double panelWidth() { return Frame.PANEL_WIDTH; }
+    public static String money(double v) { return Money.money(v); }
+    public static String people(double v) { return Money.people(v); }
+    public static String figure(BuildCard.Figures f) { return MapCards.figureWords(f); }
+    public static String owner(MapBuildings.Card c) { return MapCards.ownerWords(c); }
+
+    private <T> T fx(Callable<T> c) throws Exception { return FollowBench.fx(c); }
+
+    private void act(Runnable r) throws Exception {
+        fx(() -> { r.run(); return null; });
+        settle();
+    }
+
+    private void settle() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            Thread.sleep(SETTLE_MS / 3);
+            fx(() -> {
+                if (ui.frame.ground.getScene() != null) {
+                    ui.frame.ground.getScene().getRoot().applyCss();
+                    ui.frame.ground.getScene().getRoot().layout();
+                }
+                return null;
+            });
+        }
+    }
+
+    private MapView map() { return ui.landScreen.mapView(); }
+
+    /* ----- the map ----- */
+
+    /** How many times the districts are walked for a map's plans: a plan waits for its neighbours' and a band's packing for its plans. */
+    private static final int PLAN_PASSES = 6;
+
+    /** A map's every plan drawn, where none is on a worker's hands: whether they all are. */
+    public static boolean plan(CityMap m) {
+        TilePainter.Input in = new TilePainter.Input();
+        boolean planned = false;
+        for (int pass = 0; pass < PLAN_PASSES && !planned; pass++) {
+            planned = true;
+            for (CityMap.District d : m.districts()) {
+                if (m.planned(d)) continue;
+                long[] from = m.originOf(d);
+                m.tileInput(Math.floorDiv(from[0], World.TILE), Math.floorDiv(from[1], World.TILE), in);
+                planned &= m.planned(d);
+            }
+        }
+        return planned;
+    }
+
+    /** Every building of the kinds wanted in the plans a map has drawn. */
+    public static List<CityMap.Standing> standing(CityMap m, boolean[] wanted) {
+        List<CityMap.Standing> out = new ArrayList<>();
+        for (CityMap.District d : m.districts()) m.standingIn(d, wanted, out);
+        m.standingApart(wanted, out);
+        return out;
+    }
+
+    /** Every building of the kinds wanted that the city's map draws. */
+    public List<CityMap.Standing> all(boolean[] wanted) throws Exception {
+        // The window's worker may have a plan in hand: it is drawn when the map takes it.
+        long until = System.currentTimeMillis() + TILE_WAIT_MS;
+        while (!fx(() -> plan(g.getCityMap())) && System.currentTimeMillis() < until) Thread.sleep(50);
+        return fx(() -> {
+            if (!plan(g.getCityMap())) throw new IllegalStateException("the map's plans are not drawn");
+            return standing(g.getCityMap(), wanted);
+        });
+    }
+
+    /** The view put on a plot at a scale. */
+    public void lookAt(double x, double y, double scale) throws Exception { act(() -> map().lookAt(x, y, scale)); }
+
+    /** The view put on a building, its tile waited for: the point of the canvas where the map says the building is, or null when it says it nowhere in its box. */
+    public double[] show(CityMap.Standing s, double scale) throws Exception {
+        lookAt(s.x() + s.w() / 2.0, s.y() + s.h() / 2.0, scale);
+        long until = System.currentTimeMillis() + TILE_WAIT_MS;
+        while (System.currentTimeMillis() < until) {
+            double[] at = fx(() -> pointOn(s));
+            if (at != null) return at;
+            Thread.sleep(40);
+        }
+        return null;
+    }
+
+    private double[] pointOn(CityMap.Standing s) {
+        MapFrame f = map().planeFrame();
+        if (f == null) return null;
+        for (long y = s.y(); y < s.y() + s.h(); y++) {
+            for (long x = s.x(); x < s.x() + s.w(); x++) {
+                double sx = f.screenX(x + 0.5), sy = f.screenY(y + 0.5);
+                CityMap.Standing at = map().buildingAt(sx, sy);
+                if (at != null && at.type() == s.type() && at.holds(x, y)) return new double[] { sx, sy };
+            }
+        }
+        return null;
+    }
+
+    /** A point of the canvas in view where the map draws no building, or null. */
+    public double[] bareGround() throws Exception {
+        return fx(() -> {
+            MapFrame f = map().planeFrame();
+            for (double sy = 40; sy < f.height() - 40; sy += 17) {
+                for (double sx = 40; sx < f.width() - 200; sx += 17) if (map().buildingAt(sx, sy) == null) return new double[] { sx, sy };
+            }
+            return null;
+        });
+    }
+
+    /** The building the map says is at a point of the canvas. */
+    public CityMap.Standing buildingAt(double sx, double sy) throws Exception { return fx(() -> map().buildingAt(sx, sy)); }
+
+    /** The canvas clicked at a point, as the mouse does: pressed and let go. */
+    public void click(double sx, double sy) throws Exception {
+        act(() -> {
+            Canvas c = canvas();
+            // An event is sent in the scene's own coordinates: the node's are worked out from them.
+            javafx.geometry.Point2D at = c.localToScene(sx, sy);
+            for (EventType<MouseEvent> t : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED)) {
+                Event.fireEvent(c, mouse(t, at.getX(), at.getY(), t == MouseEvent.MOUSE_PRESSED));
+            }
+        });
+    }
+
+    private static MouseEvent mouse(EventType<MouseEvent> type, double x, double y, boolean down) {
+        return new MouseEvent(type, x, y, 0, 0, MouseButton.PRIMARY, 1, false, false, false, false, down, false, false, true, false, true, null);
+    }
+
+    private Canvas canvas() {
+        Canvas[] found = new Canvas[1];
+        walk(ui.frame.ground, n -> { if (found[0] == null && n instanceof Canvas c) found[0] = c; });
+        return found[0];
+    }
+
+    /** The canvas as drawn: {its width}, its pixels. */
+    public int[][] picture() throws Exception {
+        return fx(() -> {
+            WritableImage img = canvas().snapshot(null, null);
+            int w = (int) img.getWidth(), h = (int) img.getHeight();
+            int[] px = new int[w * h];
+            img.getPixelReader().getPixels(0, 0, w, h, PixelFormat.getIntArgbInstance(), px, 0, w);
+            return new int[][] { { w }, px };
+        });
+    }
+
+    /** The view's centre and scale: {x, y, scale}; null on the globe. */
+    public double[] view() throws Exception {
+        return fx(() -> {
+            MapFrame f = map().planeFrame();
+            return f == null ? null : new double[] { f.centreX(), f.centreY(), f.scale() };
+        });
+    }
+
+    /** A building's box on the canvas, {left, top, right, bottom}, or null when it is off the view. */
+    public double[] boxOf(CityMap.Standing s) throws Exception {
+        return fx(() -> map().planeFrame() == null ? null : MapLit.screenBox(map().planeFrame(), s));
+    }
+
+    /** The level the view is drawn at (MapFrame.level()); -1 on the globe. */
+    public int level() throws Exception { return fx(() -> map().planeFrame() == null ? -1 : map().planeFrame().level()); }
+
+    /* ----- the card ----- */
+
+    /** The building whose card is open, or null. */
+    public CityMap.Standing opened() throws Exception { return fx(() -> ui.frame.cards.opened()); }
+
+    /** The building outlined in white, or null. */
+    public CityMap.Standing marked() throws Exception { return fx(() -> map().lit().marked()); }
+
+    /** The card's box on the canvas, {x, y, width, height}, or null while it is not shown. */
+    public double[] cardBox() throws Exception { return fx(() -> placed(ui.frame.cards.card)); }
+
+    /** The card's words, in order. */
+    public List<String> cardWords() throws Exception { return fx(() -> words(ui.frame.cards.card)); }
+
+    /** The lit legend's box on the canvas, {x, y, width, height}, or null while it is not shown. */
+    public double[] legendBox() throws Exception { return fx(() -> placed(ui.frame.cards.legend)); }
+
+    /** The lit legend's words, in order. */
+    public List<String> legendWords() throws Exception { return fx(() -> words(ui.frame.cards.legend)); }
+
+    private static double[] placed(Region r) {
+        return !PagePictures.shown(r) ? null : new double[] { r.getTranslateX(), r.getTranslateY(), r.getWidth(), r.getHeight() };
+    }
+
+    private static List<String> words(Node box) {
+        List<String> out = new ArrayList<>();
+        if (!PagePictures.shown(box)) return out;
+        walk(box, n -> { if (n instanceof Label l && l.isVisible() && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText()); });
+        return out;
+    }
+
+    /** The card's, or the lit legend's, label that starts with these words clicked: "×", a link. */
+    public void press(boolean legend, String words) throws Exception {
+        act(() -> {
+            Node[] found = new Node[1];
+            walk(legend ? ui.frame.cards.legend : ui.frame.cards.card, n -> {
+                if (found[0] == null && n instanceof Label l && l.getText() != null && l.getText().startsWith(words) && n.getOnMouseClicked() != null) found[0] = n;
+            });
+            if (found[0] == null) throw new IllegalArgumentException("nothing to press says " + words);
+            found[0].getOnMouseClicked().handle(mouse(MouseEvent.MOUSE_CLICKED, 1, 1, false));
+        });
+    }
+
+    /** The link a kind's card has: its words. */
+    public String doorOf(BuildingsTemplate t) throws Exception { return fx(() -> ui.frame.cards.doorOf(MapBuildings.card(g, t)).words()); }
+
+    /* ----- the lit set ----- */
+
+    /** What is lit, or null. */
+    public MapBuildings.Lit lit() throws Exception { return fx(() -> map().lit().lit()); }
+
+    /** The buildings the last frame outlined... */
+    public List<CityMap.Standing> outlined() throws Exception { return fx(() -> map().lit().outlined()); }
+
+    /** ...and how many tiles and districts it tinted: {tiles, districts}. */
+    public int[] tinted() throws Exception { return fx(() -> new int[] { map().lit().tilesTinted(), map().lit().districtsTinted() }); }
+
+    /** A set lit on the ground by hand, as a page's "On the map" does. */
+    public void light(MapBuildings.Lit set) throws Exception { act(() -> ui.frame.cards.light(() -> set, null, null)); }
+
+    /** A need lit, as the sidebar's will be (UX4): whether any building answers it. */
+    public boolean lightNeed(CityNeeds.Need need) throws Exception {
+        boolean did = fx(() -> ui.frame.cards.lightNeed(need));
+        settle();
+        return did;
+    }
+
+    /** ...and put out. */
+    public void putOut() throws Exception { act(() -> ui.frame.cards.putOut()); }
+
+    /** What the page on show would light, or null. */
+    public MapBuildings.Lit pageSet() throws Exception { return fx(() -> ui.frame.cards.pageSet()); }
+
+    /** A business's books opened on their first page. */
+    public void openBooks(Sector s) throws Exception { act(() -> ui.sectorScreen.openSectorBooks(s, SectorScreen.SECTOR_HOME)); }
+
+    /** An infrastructure page opened. */
+    public void openInfrastructure(String page) throws Exception { act(() -> ui.infrastructureScreen.open(page)); }
+
+    /** A kind's order on Build set to a number, the page drawn again. */
+    public void order(String name, long n) throws Exception {
+        act(() -> {
+            if (n > 0) ui.buildScreen.orderQty.put(name, n); else ui.buildScreen.orderQty.remove(name);
+            ui.redraw();
+        });
+    }
+
+    /** The map's key's own head clicked, where it folds. */
+    public void keyHead() throws Exception { act(() -> map().legendHead().getOnMouseClicked().handle(mouse(MouseEvent.MOUSE_CLICKED, 1, 1, false))); }
+
+    private static void walk(Node n, java.util.function.Consumer<Node> each) {
+        each.accept(n);
+        if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) walk(k, each);
+    }
+
+    /* ----- the pictures (PagePictures) ----- */
+
+    /** The ground with a card open: the first elementary school the map draws, else its first building of the city's, else any. */
+    static void pictureCard(UserInterface ui, Game g) {
+        clear(ui);
+        BuildingsTemplate pick = null;
+        for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+            if (g.getBuildingManager().getQuantity(t.getId()) == 0 || !BuildingVisual.of(t).drawn()) continue;
+            if (pick == null || !BuildCard.citys(pick) && BuildCard.citys(t)) pick = t;
+            if ("Elementary School".equals(t.getName())) {
+                pick = t;
+                break;
+            }
+        }
+        CityMap.Standing s = pick == null ? null : middle(g, pick);
+        if (s == null) return;
+        ui.landScreen.mapView().lookAt(s.x() + s.w() / 2.0, s.y() + s.h() / 2.0, NEAR);
+        ui.frame.cards.clicked(s);
+    }
+
+    /** The ground with a business's works lit, as "On the map" on its books leaves it. */
+    static void pictureLit(UserInterface ui, Game g) {
+        clear(ui);
+        Sector s = books(g);
+        ui.sectorScreen.openSectorBooks(s, SectorScreen.SECTOR_HOME);
+        List<Frame.Crumb> path = ui.frame.path();
+        ui.frame.cards.showPage(path.get(path.size() - 1));
+        onWorks(ui, g, s);
+    }
+
+    /** A business's books in the panel beside the map, its works lit (mockup 2): the books given a narrow form for the picture. */
+    static void picturePanel(UserInterface ui, Game g) {
+        clear(ui);
+        Sector s = books(g);
+        ui.frame.showGround();
+        onWorks(ui, g, s);
+        ui.sectorScreen.openSectorBooks(s, SectorScreen.SECTOR_HOME);
+        ui.frame.narrow.add(ui.currentScreen);
+        ui.redraw();
+    }
+
+    /** The view at the middle scale on the first of a business's works the map draws. */
+    private static void onWorks(UserInterface ui, Game g, Sector s) {
+        MapBuildings.Lit set = MapBuildings.works(g, s);
+        if (set == null) return;
+        for (MapBuildings.Kind k : set.present()) {
+            CityMap.Standing at = middle(g, k.template());
+            if (at == null) continue;
+            ui.landScreen.mapView().lookAt(at.x() + at.w() / 2.0, at.y() + at.h() / 2.0, MIDDLE);
+            return;
+        }
+    }
+
+    /** The window before one of these pictures: the replay's picture alone let go, no page narrow but the game's own, nothing open on the map. */
+    private static void clear(UserInterface ui) {
+        ui.replayCinematic(false);
+        ui.frame.narrow.retainAll(Frame.NARROW);
+        ui.frame.showGround();
+        ui.frame.cards.close();
+    }
+
+    /** The business whose books are drawn: -Dpictures.sector=, else the one with the most buildings on the map, the landlords' homes aside. */
+    private static Sector books(Game g) {
+        String asked = System.getProperty("pictures.sector");
+        Sector best = null;
+        long most = -1;
+        for (Sector s : g.getSectors().all()) {
+            if (asked != null && s.getClass().getSimpleName().equals(asked)) return s;
+            MapBuildings.Lit set = MapBuildings.works(g, s);
+            long n = set == null ? 0 : set.standing();
+            if (n > most && !s.key().equals(Sectors.REAL_ESTATE)) {
+                most = n;
+                best = s;
+            }
+        }
+        return best;
+    }
+
+    /** A kind's building nearest the middle of what the city's map draws of it, or null. */
+    private static CityMap.Standing middle(Game g, BuildingsTemplate t) {
+        boolean[] wanted = new boolean[t.getId() + 1];
+        wanted[t.getId()] = true;
+        plan(g.getCityMap());
+        List<CityMap.Standing> all = standing(g.getCityMap(), wanted);
+        if (all.isEmpty()) return null;
+        double mx = 0, my = 0;
+        for (CityMap.Standing s : all) {
+            mx += s.x() / (double) all.size();
+            my += s.y() / (double) all.size();
+        }
+        CityMap.Standing best = all.get(0);
+        for (CityMap.Standing s : all) if (Math.hypot(s.x() - mx, s.y() - my) < Math.hypot(best.x() - mx, best.y() - my)) best = s;
+        return best;
+    }
+}

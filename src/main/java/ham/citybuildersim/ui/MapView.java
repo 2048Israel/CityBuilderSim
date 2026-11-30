@@ -1290,6 +1290,20 @@ final class MapView {
         if (lit.set(set)) requestDraw();
     }
 
+    /** The view on a plot of the plane at a scale, on the globe too. */
+    void lookAt(double x, double y, double scale) {
+        if (!expanded || big == null) return;
+        big.set(x, y, scale);
+        if (globe != null) {
+            globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+            follow();
+        }
+        requestDraw();
+    }
+
+    /** The key's head, which folds it (the checks press it). */
+    javafx.scene.Node legendHead() { return legendHead; }
+
     /** The building whose card is open, outlined; null for none. */
     void markBuilding(CityMap.Standing s) {
         if (lit.mark(s)) requestDraw();

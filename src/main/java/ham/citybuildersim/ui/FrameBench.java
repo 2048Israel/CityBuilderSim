@@ -76,6 +76,9 @@ public final class FrameBench {
 
     /* ----- readings ----- */
 
+    /** The window, for a bench built on this one (MapBench). */
+    UserInterface ui() { return ui; }
+
     private <T> T read(Callable<T> c) throws Exception {
         return FollowBench.fx(c);
     }
