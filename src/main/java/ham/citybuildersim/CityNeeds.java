@@ -788,7 +788,9 @@ public final class CityNeeds {
         double priced = households == null ? 0 : households.getHungerPricedOut();
         double shelves = households == null ? 0 : households.getHungerShortOfStock();
         boolean shops = shelves >= priced;
-        String reading = hungry < .005 ? "everybody fed"
+        // Nobody measured (a city's first month): not listed, and not called fed (REV-MKR2).
+        String reading = households == null || !households.isHungerMeasured() ? "nobody measured yet"
+                : hungry < .005 ? "everybody fed"
                 : String.format("%.0f%% go hungry, ", hungry * 100)
                   + (shops ? "the shops cannot serve them" : "they cannot pay for a basket");
         List<Need> one = new ArrayList<>(1);

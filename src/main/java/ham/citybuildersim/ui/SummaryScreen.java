@@ -649,11 +649,13 @@ final class SummaryScreen {
          * points are in its tooltip.
          */
         double hungry = ui.game.getHouseholdBalance().getHungerRate();
-        over(out, "HUNGRY", hungry > 0 ? String.format("%.1f%% of people", hungry * 100) : "nobody",
+        boolean measured = ui.game.getHouseholdBalance().isHungerMeasured();
+        over(out, "HUNGRY", !measured ? "nobody measured yet" : hungry > 0 ? String.format("%.1f%% of people", hungry * 100) : "nobody",
                 hungry, PeopleScreen.GOING_SHORT_WARN, PeopleScreen.GOING_SHORT_BAD, ui.peopleScreen::showHouseholdMenu);
         Watch last = out.remove(out.size() - 1);
-        out.add(new Watch(last.label(), last.reading(), last.level(), last.near(), last.go(), String.format(
-                "%.1f%% of the city ate less than a basket this month.%nHunger adds %.1f points to the sick rate.",
+        out.add(new Watch(last.label(), last.reading(), last.level(), last.near(), last.go(), !measured
+                ? "Nobody here was in the city at the last sale: the hunger has no reading, and adds nothing to the sick rate."
+                : String.format("%.1f%% of the people measured ate less than a basket this month.%nHunger adds %.1f points to the sick rate.",
                 hungry * 100, health.getHungerRate() * 100)));
 
         double net = ui.game.getMigration().getLastNet()

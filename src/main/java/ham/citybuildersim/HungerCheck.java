@@ -1,6 +1,7 @@
 package ham.citybuildersim;
 
 import ham.citybuildersim.sectors.Retail;
+import ham.citybuildersim.ui.Pieces;
 
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -32,7 +33,8 @@ import java.util.List;
  *
  *   3. THE SCREENS. At red hunger from an empty shelf CityNeeds.food() is level 2, FOOD, door SHOPS, and NEEDS YOU lists it
  *      (so the header cannot say "Nothing needs you"); with the people priced out the door is FOOD_PROMISE; a fed city reads
- *      level 0 and lists no FOOD row; and the row follows the thresholds in every month any city here played.
+ *      level 0 and lists no FOOD row; a city nobody has shopped in reads no hunger and none of them says everybody eats
+ *      (REV-MKR2); and the row follows the thresholds in every month any city here played.
  *
  *   4. THE INDEX. A basket with rent and a good bought beside it (meals, luxury, cars, fuels) bases at the SETTLING_MONTHS-th
  *      month with no groceries in it; rent alone, the city's own fees and a half that is priced or bought but not both never
@@ -403,6 +405,18 @@ public class HungerCheck {
         Game d = found("hunger-fed", Founding.defaults());
         Retail dr = d.getSectors().retail();
         HouseholdBalance dh = d.getHouseholdBalance();
+        // ...and before it: nobody has been to a sale here, which no screen may read as everybody eating (REV-MKR2).
+        check("a city nobody has shopped in has no reading of hunger", !dh.isHungerMeasured() && dh.getHungerRate() == 0);
+        CityNeeds.Need unread = CityNeeds.food(d);
+        check("...FOOD is not listed and does not say everybody is fed", unread.level() == 0 && !unread.reading().contains("fed"), unread.reading());
+        Pieces.Hunger card = Pieces.hunger(d);
+        check("...WHO GOES WITHOUT does not say nobody goes short", !card.figure().contains("nobody ate less") && !card.sentence().contains("Everybody"),
+                card.figure() + " / " + card.sentence());
+        check("...and GOING SHORT shows no share, and not that everybody can eat", Pieces.goingShortFigure(dh).equals("—")
+                && Pieces.goingShortNote(dh).equals(Pieces.HUNGER_UNMEASURED), Pieces.goingShortFigure(dh) + " / " + Pieces.goingShortNote(dh));
+        play(d, otherAudit, watch);
+        check("...nor is anybody sick of a hunger nobody measured", dh.isHungerMeasured() || d.getHealth().getHungerRate() == 0,
+                String.format("month %d: measured %b, hunger in the sick rate %.4f", d.getMonth(), dh.isHungerMeasured(), d.getHealth().getHungerRate()));
         int months = 0;
         while (months < FED_BOUND && !(dr.getLastMonthSales() > 0 && dh.getHungerRate() < CityNeeds.HUNGER_YELLOW)) {
             play(d, otherAudit, watch);
@@ -414,6 +428,8 @@ public class HungerCheck {
                 months + " months");
         CityNeeds.Need fedFood = CityNeeds.food(d);
         check("FOOD reads level 0 in a fed city", fedFood.level() == 0 && fedFood.kind() == CityNeeds.Kind.FOOD, fedFood.reading());
+        check("...and the share is of the people measured: GOING SHORT shows it", dh.isHungerMeasured()
+                && Pieces.goingShortFigure(dh).equals(String.format("%.1f%%", dh.getHungerRate() * 100)), Pieces.goingShortFigure(dh));
         check("...and NEEDS YOU has no FOOD row, while measure() still lists the row", !hasFood(CityNeeds.needsYou(d)) && rowOf(CityNeeds.measure(d, CityNeeds.PLAIN)) != null);
 
         // and every month any of them played

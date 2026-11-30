@@ -795,11 +795,72 @@ public class HouseholdFlowCheck {
         Household pairs = ate(widow.cell(FamilyStructure.SENIOR_COUPLE, PayTier.SKILLED, 100), SHORT, AT_FULL);
         double bereaved = .1 * 200;
         widow.expectRetired(FamilyStructure.SENIOR_COUPLE, 100 - bereaved).expectRetired(FamilyStructure.SENIOR_ALONE, bereaved);
-        widow.bal.setFlows(0, 0, .1, 0, 0, 0, 0);
+        widow.bal.setFlows(0, 0, 0, .1, 0, 0, 0);
         widow.settle();
         check("fixture: twenty of the couples lost one", pairs.households(), 100 - bereaved);
+        check("...by the flow, and not the pool", widow.bal.getFlowHouseholds(HouseholdBalance.PARTNER_DIES), bereaved);
         check("a widow is counted for herself, at the meal the two of them had",
                 widow.bal.getHungryPeople(), ((100 - bereaved) * 2 + bereaved) * SHORT);
+
+        // ...and into a cell with people of its own (REV-MKR2): twenty wholly hungry widows among the fed are twenty hungry.
+        double lived = 20, died = .1 * lived;
+        for (boolean hungryPairs : new boolean[] { true, false }) {
+            Town among = new Town();
+            ate(among.cell(FamilyStructure.SENIOR_COUPLE, PayTier.SKILLED, 100), hungryPairs ? 1 : 0, hungryPairs ? .5 : 0);
+            Household alone = ate(among.cell(FamilyStructure.SENIOR_ALONE, PayTier.SKILLED, lived), hungryPairs ? 0 : 1, hungryPairs ? 0 : .5);
+            Household heirs = ate(among.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 10), 0, 0);
+            among.expectRetired(FamilyStructure.SENIOR_COUPLE, 100 - bereaved).expectRetired(FamilyStructure.SENIOR_ALONE, lived - died + bereaved);
+            among.bal.setFlows(0, 0, 0, .1, 0, 0, 0);
+            among.settle();
+            double pairsLeft = (100 - bereaved) * 2, ownLeft = lived - died, all = pairsLeft + bereaved + ownLeft + 10 * heirs.headcount();
+            double hungryNow = hungryPairs ? pairsLeft + bereaved : ownLeft;
+            String who = hungryPairs ? " (the widows went hungry)" : " (the others did)";
+            check("fixture: twenty widows joined the " + ownLeft + " left of twenty who lived alone" + who, alone.households(), ownLeft + bereaved);
+            check("...by the flow, and not the pool" + who, among.bal.getFlowHouseholds(HouseholdBalance.PARTNER_DIES), bereaved);
+            check("the hungry are the hungry, and nobody beside them" + who, among.bal.getHungryPeople(), hungryNow);
+            check("...and at full shelves" + who, among.bal.getHungryAtFullShelves(), hungryNow * .5);
+            check("...of everybody left, whom the sale measured" + who, among.bal.getHungerRate(), hungryNow / all);
+        }
+
+        // The pool the same: a household that comes out of it into a smaller home brings the people who live there.
+        Town reshuffled = new Town();
+        Household parents = ate(reshuffled.cell(FamilyStructure.COUPLE_CHILD, PayTier.SKILLED, 100), 1, 1);
+        Household flats = ate(reshuffled.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 40), 0, 0);
+        reshuffled.expect(FamilyStructure.COUPLE_CHILD, PayTier.SKILLED, 80).expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 80);
+        reshuffled.settle();
+        check("fixture: twenty hungry couples with a child are forty singles among forty fed", flats.households(), 80);
+        assertTrue("...and there were more at their table than the forty", 20 * parents.headcount() > 40);
+        check("the forty are hungry, and the forty they joined are not", reshuffled.bal.getHungryPeople(), 80 * parents.headcount() + 40);
+
+        // No history is not "fed" (REV-MKR2): who came since is in neither half of the share.
+        check("sixty couples nobody fed yet do not water the share down", grown.bal.getHungerRate(), SHORT);
+        check("...nor is it struck on them", grown.bal.getHungerPricedOut(), AT_FULL);
+        Town influx = new Town();
+        Household here = ate(influx.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 10), 0, 0);
+        Household came = influx.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 0);
+        influx.expect(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 1000);
+        influx.settle();
+        check("fixture: a thousand came into a cell that had nobody in it", came.households(), 1000);
+        assertTrue("an influx there is no food for yet: the ten who were here are fed, and that is the reading",
+                influx.bal.isHungerMeasured() && influx.bal.getHungerRate() == 0);
+        ate(here, 0, 0);
+        ate(came, 1, 0);
+        influx.settle();
+        check("...and after their first sale, which had nothing for them, the thousand are hungry", influx.bal.getHungryPeople(), 1000 * came.headcount());
+        check("......of everybody the sale measured", influx.bal.getHungerRate(), 1000 * came.headcount() / (1000 * came.headcount() + 10 * here.headcount()));
+        check("......for want of stock: at full shelves they would have eaten", influx.bal.getHungerPricedOut(), 0);
+        Town founded = new Town();
+        founded.expect(FamilyStructure.COUPLE, PayTier.SKILLED, 100);
+        founded.settle();
+        check("fixture: a hundred couples came to an empty town", founded.bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED).households(), 100);
+        assertTrue("a town of newcomers alone has no reading: no share, no hungry, and not a fed city",
+                !founded.bal.isHungerMeasured() && founded.bal.getHungerRate() == 0 && founded.bal.getHungryPeople() == 0
+                        && founded.bal.getHungerPricedOut() == 0 && founded.bal.getHungerShortOfStock() == 0);
+        founded.settle();
+        assertTrue("...nor after a month with no sale in it", !founded.bal.isHungerMeasured());
+        ate(founded.bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED), SHORT, AT_FULL);
+        founded.settle();
+        assertTrue("...and has one from its first sale", founded.bal.isHungerMeasured() && Math.abs(founded.bal.getHungerRate() - SHORT) < TOLERANCE);
 
         Town still = new Town();
         Household a = ate(still.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 100), SHORT, AT_FULL);

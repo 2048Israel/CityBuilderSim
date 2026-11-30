@@ -6713,11 +6713,46 @@ public final class Pieces {
     public static Hunger hunger(Game g) {
         HouseholdBalance hb = g.getHouseholdBalance();
         double rate = hb.getHungerRate(), priced = hb.getHungerPricedOut(), shortOf = hb.getHungerShortOfStock();
-        String figure = rate > 0 ? smallShare(rate) + " of people ate less than a basket" : "nobody ate less than a basket";
-        String sentence = rate > 0 ? "A voucher reaches the first. It cannot put a basket on an empty shelf."
+        // Nobody measured is not "nobody went short" (REV-MKR2): the first month, or a city of newcomers alone.
+        boolean measured = hb.isHungerMeasured();
+        String figure = !measured ? "no sale measured yet"
+                : rate > 0 ? smallShare(rate) + " of people ate less than a basket" : "nobody ate less than a basket";
+        String sentence = !measured ? "Nobody here was in the city at the last sale."
+                : rate > 0 ? "A voucher reaches the first. It cannot put a basket on an empty shelf."
                 : "Everybody was handed a basket a head or ate out.";
         return new Hunger(rate, priced, shortOf, figure, "can't afford one, " + smallShare(priced),
                 "the shelves ran short, " + smallShare(shortOf), shortOf > priced, sentence, HUNGER_INFO);
+    }
+
+    /** GOING SHORT's note where the last sale measured nobody who is here (HouseholdBalance.isHungerMeasured()): a first month, or newcomers alone. */
+    public static final String HUNGER_UNMEASURED = "nobody here at the last sale";
+
+    /** GOING SHORT's figure: the share of the people measured, or none where nobody was. */
+    public static String goingShortFigure(HouseholdBalance bal) {
+        return bal.isHungerMeasured() ? String.format("%.1f%%", bal.getHungerRate() * 100) : "—";
+    }
+
+    /**
+     * GOING SHORT's note: which of the two hungers it is (0.7.27). The share
+     * is mostly empty shelves in an old city and the page never said so -
+     * HouseholdBalance.getHungryAtFullShelves() is the money half, and the
+     * share the shops handed over (getDeliveredShare()) says the rest. Since
+     * 0.7.43 that share is of the baskets asked for at the price, not of what
+     * the households planned (the UI spec's B4). Where nobody was measured it
+     * says so, and not that everybody can eat (REV-MKR2).
+     */
+    public static String goingShortNote(HouseholdBalance bal) {
+        if (!bal.isHungerMeasured()) return HUNGER_UNMEASURED;
+        if (bal.getHungryPeople() < .5) return "everybody can eat";
+        double money = Math.min(bal.getHungryPeople(), bal.getHungryAtFullShelves());
+        double handed = bal.getDeliveredShare();
+        // Full shelves and nobody short of money, and still hungry: a save from before the split was
+        // kept, read before its first month. The old words until the month runs.
+        if (handed >= 1 && money <= 0) return "eating less than a full basket";
+        String shelves = String.format("the shops handed over %s of what was asked", PeopleScreen.shareWords(handed));
+        if (handed >= .995) return flowText(money) + " can't afford a basket";
+        if (money < .5) return shelves;
+        return flowText(money) + " can't afford a basket · " + shelves;
     }
 
     /** A share of the people, to one place, two under a tenth of a point: "26.8%", "0.04%", "none". */

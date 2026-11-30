@@ -17001,7 +17001,8 @@ public class Game {
         health.advanceMonth(generalCapacity, servedThisMonth, month,
                 healthcare.getUnburied(),
                 // The last step of the household waterfall, arriving as a health
-                // problem: savings gone, credit gone, so they eat less.
+                // problem: savings gone, credit gone, so they eat less
+                // (nobody measured at the last sale: no sickness from it).
                 householdBalance.getHungerRate(),
                 // ...and the people with no home, who get sick faster.
                 unhousedShareOfCity(),

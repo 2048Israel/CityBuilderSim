@@ -550,7 +550,7 @@ public class CausesOfDeath {
      * @param people            the people in each band, in band order
      * @param mortalityFactor   Healthcare.mortalityFactors(): the swing this month
      * @param pipedWater        the share of the people with piped water
-     * @param hungry            the share who go short of food
+     * @param hungry            the share who go short of food (0 where the last sale measured nobody: no death from it)
      * @param generalCoverage   general care's coverage
      * @param outbreakSeverity  Health's outbreakSeverity this month
      * @param lastBirths        the births last month, a count
