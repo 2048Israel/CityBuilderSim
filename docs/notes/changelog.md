@@ -18,6 +18,77 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.236 — ASH4-A, one issue takes at most a quarter of a household's spare — 2026-11-29, ready, see docs/queue/ASH4-A-notes.md
+From Jerus's answer of 2026-11-29 ("Yes cap for now"): one issue of the city's paper takes at most a quarter of the
+households' savings past their cushion, counted in money (Auction.MAX_SPARE_IN_ONE_ISSUE, a dial a later batch may
+restate). D32's bid, a fifth of the issue per point of spread over the deposit rate, stands under it. On ASH4's town a
+30-year issue of four times the spare took 93.0% of the owner families' balance and now takes 23.1%; where the others'
+room is small the sale falls short (2,186k against 6,015k there). That it is on the city's paper alone, not on a
+business's bond (which reads as on main to the bit), is the orchestrator's call: ASH4-B asks Jerus. Reality: UCITS lets a
+fund hold at most 30% in one government issue. What the households no longer take, the bank buys at the same yield, and
+the one cost measured is its capital ratio, about 2 points thinner in the run traced (its room never short, the
+treasury's interest level). The ensemble against 0.9.235: 80 of 80, PASS, hard 10 of 10, M1 0 and F1 0. Bank failures read 174
+against 159 (81 against 79 with the months four policies share counted once), AUTO2 ends at 6.83M people against 6.98M, and
+SHOCK and HIGH end smaller in 11 and 10 of 16 cities: none is significant. IssueCapCheck (seven sections) is new.
+
+### GB7 — the builders' heavy checks run on the gate box — 2026-11-30, ready, see docs/queue/GB7-notes.md
+A builder's suite, pick or named harnesses run on the gate box while it is free (Jerus, 2026-11-29: the laptop's memory
+capped the lanes while the box idled; "preserving for gates and ensembles aka when its free its available"). batch-check.sh
+hands them to tools/check-box.sh: the working tree goes as it stands, committed or not; the branch's own batch-check.sh runs
+there in a clone; the output streams back, the logs land in target/checks, the exit codes and tags are as here. The compile,
+pick, maps and Stale stay on the laptop, as do --fast, --timing, --judge and --here. A gate, dry run, night or ensemble there,
+or reserved (check-box.sh --reserve ID, --release ID), sends a check to the laptop, a harness at a time, each asked for under
+the 85% rule and beside no gate there; one that comes stops it in seconds and waits for nothing. A stopped caller or dropped
+connection leaves nothing there; a box that does not answer is said and mailed once. A long harness gets an hour there, two
+here; a run under 5 of the box's seconds stays. check-box-selftest.sh: 118 and 141 cases. Nothing of a gate or ensemble moved.
+
+### 0.9.235 — WM1, the window's margin call is judged when it can be made — 2026-11-29, ready, see docs/queue/WM1-notes.md
+The playtest's audit read the bank's window against its collateral at the month's end, after the month's reprices, so a window lent inside
+its cap read as lent past it: a peg's break (ASH4, and the baseline's ZERO_HOT seed 15), the foreign debt's revaluation (BPM1's seed 4 at
+m286 and ZERO_HOT seed 3 at m213; ASH4-A's m2366, which was the weaker D$ and not the rate's rise). It is now judged against the cap its
+settle read, and the margin call at the next month's first settle, which must take the shortfall or leave it owed to the cent
+(`LongPlaytest.WindowWatch`, read through `CentralBank.windowProbeForTest`, null in a game). A window lent past its own settle's cap, a call
+never made or put off with the reserves there, principal written off, and anything lent outside a settle past the collateral of its moment
+are each a finding; main's reading missed most of these. BankRulesCheck 3f to 3h prove it on fixtures for the peg's break, the dollar debt, a
+rate rise and reserves short, and twenty-four mutations are red. The trace does not move: the 80-run ensemble passes hard 10 of 10 with F1 at 0 of 80
+(0.9.228's 2 were this line), and its CSVs equal 0.9.228's in every column but the findings'. The same-month call is queued (WM2).
+
+### 0.9.234 — KTO1, a harness out of memory ends at once — 2026-11-30, ready, see docs/queue/KTO1-notes.md
+On 2026-11-30 KeptTimingCheck's FX thread outlived its OutOfMemoryError and hung to AllChecks' 1,740 s limit, and so did three of
+the six runs of its timing pair. Each harness JVM now has `-XX:+ExitOnOutOfMemoryError`; `AllChecks` reads the JVM's one line as
+a red of its own, which a known red before it would have covered (KnownRedsCheck section 9). `tools/nightly-timing.sh` stops a
+pair at its first incomplete side, says which, never judges it OK or SLOWER, and goes on; the night's own such run counts too.
+With it, CRL1: the Credits page has "The icons", Lucide's licence in full (ISC, and Feather's part, MIT), in the jar and beside
+the exe (`legal/lucide/LICENSE`), pinned, and a build without it stops (`CreditsCheck` section 12); 87 of the 89 Lucide outlines
+in `ui/Icons` are its 1.84.0's. Three credits of the nations' data were mended; what else is owed is CRL2. docs/queue/CRL1-notes.md.
+With it, SW1: "No building the city could staff would move it now" (OA1, two years at 40% water) was never the staff: the works
+was on site, the outcome AHEAD given NOTHING's words. The inbox's line now says the works on site and the months to the first
+opening, or the water spent, posts nobody fills, or no order due. Words only: ZERO_HOT 6, 9 and 15 byte for byte;
+WaterStaffCheck (new). What keeps the water short: SW2, SW3. docs/queue/SW1-notes.md.
+
+### 0.9.233 — UX3, the alert row — 2026-11-30, ready, see docs/queue/UX3-notes.md
+Every condition the game warns of is one mark under the top strip, beside the panel (UX1, mockup 7; Jerus: "appear on the
+top and you can click to open or right click to make disappear"). A new model, Alerts, holds 38 kinds, one mark each, read
+from the getters the old warnings read: the kind's icon on red or amber, a count where it stands for several, bad first, the
+newest first, eight and then "+N". Pointing tells what it is; a left click opens it in the 560 px panel (its figures, its
+last two years against the steps it worsens by, what to do, "Dismiss until it worsens"), the first page in UX2's panel; a
+right click puts it away, with an Undo. A dismissed alert is back when it worsens a step, turns bad, or still holds twelve
+months on; it leaves by itself when its condition clears. The dismissed are saved, no format bump. The inbox keeps letters
+and each alert's story. Gone: the Needs you chip, its drawer and pin, the toasts' [!] cards, the bank's card on its 16 pages,
+Trade's four. A month makes no node of the row and moves no page; AlertsCheck (new) and FrameCheck 14 hold the rules.
+
+### 0.9.232 — HBS1, a save right after a hand build reloads exactly — 2026-11-30, ready, see docs/queue/HBS1-notes.md
+A city saved before its first press reloads as the live city, to the bit: whatever was ordered, its state before the press and
+its first two months, in cash, every pool of money, the people and the goods. The state was the founding's, not the build's: the live city has struck
+none of the figures a month strikes (posts, fills, wage bills, utility prices and dispatch, the bank's branches, the world market), and a load
+struck them all, so such a save came back as a city whose first month was half struck, 1.17 in cash off at a bare founding and
+8.54 with a school ordered. A save in the founding month now strikes nothing as it loads but what the founding struck,
+its wage table (Game, THE FOUNDING MONTH). No saved
+field and no format bump; older saves in that month read right too. Bank.reset() empties the carry book it left. SaveFileCheck proves
+the kinds of build, the orders taken back, the foundings, a city mid-construction and loads into a played game, every field of the two
+games before a press among them: 197 of its 318 new checks red on main. The trace of a
+city never saved does not move. Land bought between presses (LPM1) and a new city founded in a used game (NGR1) are queued.
+
 ### 0.9.231 — KT2, the Sectors list's kept month — 2026-11-30, ready, see docs/queue/KT2-notes.md
 The nightly of 2026-11-29 read the Sectors list's kept month at 47.1 ms against KEPT_SECTORS_MS 18, from 6.16 on 0.9.215.
 On the quiet gate box 0.9.215 reads 5.3 to 5.7 ms, RES3 (0.9.216, the next merge) 46.0, main 65.9 to 71.6. Each card shows
