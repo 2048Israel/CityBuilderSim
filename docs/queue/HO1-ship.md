@@ -4,9 +4,12 @@
 Families buy homes. Each month, after the cars and before the luxuries, Real Estate lists homes whose quote is above what a lender values
 them at (V_L), families who may take a loan buy them (a thirty-year loan at a five-year rate, 5% down and the insured premium financed with
 it, GDS 39% and TDS 44% two points over, half the common fee in the ratios and all of it in the cash test) and Real Estate buys back below V_L;
-a tenant may buy its own class and a refusal goes on renting. An owner pays no rent: its share of the common cost (a fixed-weight account, the
-parking's surplus first), property tax, heat and loan, settled on the opening positions. Estates, leavers and defaults sell in cohorts by
-age, claims first, the net to the heirs, out of the city or the cell. A home waiting still owes its loan. The landlords never retire a home
-for money. Everything is aggregate: no person, home or loan has a record, and a thousandfold city plays the same. Real Estate's cash flow carries
-homes sold and bought; the bank's home book is weighted at 0 and 35%; an older save loads with no owners (no format bump). The city buys out and
-pulls down only buildings the landlords still hold whole. HomeMarketCheck (33 sections, 983 checks), SaveFileCheck, and the affected harnesses.
+a tenant may buy its own class and a refusal goes on renting. An owner pays no rent: its share of the common cost (a fixed-weight account of the
+homes and the parking facility they own together, the parking's receipts first), property tax, heat and loan, settled on the opening positions;
+a loan's payment is its own, kept by the five-year term it closed in, and no later loan changes it. Estates, leavers and defaults sell in cohorts by
+age, claims first, the net to the heirs, out of the city or the cell. A home waiting still owes its loan. The bank's room is one pool for insured
+and uninsured loans. A manager's own work is a taxed sale; what it pays on as the owners' agent is not. The landlords never retire a home for money,
+and the city buys out and pulls down only buildings the landlords still hold whole; a fire spares no house for its title: the lot and its owner's
+savings pay the loan, the bank bears the rest. Everything is aggregate: no person, home or loan has a record, and a thousandfold city plays the
+same. Real Estate's cash flow carries homes sold and bought; the bank's home book is weighted at 0 and 35%; an older save loads with no owners (no
+format bump). HomeMarketCheck (40 sections, 1,159 checks), SaveFileCheck, and the affected harnesses.

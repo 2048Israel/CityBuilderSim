@@ -891,7 +891,10 @@ public final class HomeMarket {
      * loss if not, and the net to the heirs, out of the city, or the defaulted cell. A lot's cohorts each sell their share of it.
      */
     Closed close(Game game, Listing l, double q, String buyerCell, int tier) {
-        return close(new MonthContext(game, infos(game)), l, q, buyerCell, tier);
+        MonthContext m = new MonthContext(game, infos(game));
+        Closed closed = close(m, l, q, buyerCell, tier);
+        settleRemnants(m);
+        return closed;
     }
 
     /** ...the same with the month's class facts given (struck once); it reads the inventory itself, so the context's titles are read again by the caller. */
@@ -991,10 +994,6 @@ public final class HomeMarket {
         final Map<Integer, Double> fees = new TreeMap<>();
         final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>();
         final Set<Cohort> settled = Collections.newSetFromMap(new IdentityHashMap<>());
-        /** The titles of what was too little to sell, settled with the sale that left it: Real Estate's, so no title is without its row. */
-        final Map<TitleKey, Double> dust = new LinkedHashMap<>();
-        /** What Real Estate pays for them. */
-        double dustCash;
         int calls;
     }
 
@@ -1010,17 +1009,7 @@ public final class HomeMarket {
 
     /** A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary (posted by post()). */
     private void settle(HouseholdBalance balance, Cohort c, double q, double gross, Posting p) {
-        // What a sale leaves of a row is settled with it when it is less than a listing holds (DUST): no later sale could reach it, and a row
-        // dropped with a loan still on it would leave the bank's book short of what it lent by a loan nobody repaid or wrote off. Real Estate
-        // takes it at the sale's own price, so the row's claims are paid by every home of the row and not by the last buyer's share alone.
-        double rest = c.homes - q;
-        boolean whole = !(rest > DUST);
-        double f = whole ? 1 : q / c.homes;
-        if (whole && rest > 0) {
-            p.dust.merge(new TitleKey(c.key(), c.owner(), false), rest, Double::sum);
-            double bought = q > 0 ? gross / q * rest : 0;
-            gross += bought; p.dustCash += bought;
-        }
+        double f = c.homes > 0 ? Math.min(1, q / c.homes) : 1;
         double tax = c.owedTax * f, interest = c.owedLoan * f, principal = c.balance * f, fees = c.owedFee * f, costs = c.owedCost * f;
         double left = gross;
         double payTax = Math.min(left, tax); left -= payTax;
@@ -1073,18 +1062,32 @@ public final class HomeMarket {
         for (Map.Entry<String, Double> e : p.heirs.entrySet()) add(NET_HEIRS, e.getValue());
         for (Map.Entry<String, Double> e : p.defaulted.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_DEFAULTED, e.getValue()); }
         add(NET_OUTBOUND, p.outbound);
-        HousingInventory inv = game.getBuildingManager().getHousingInventory();
-        double dust = 0;
-        for (Map.Entry<TitleKey, Double> e : p.dust.entrySet()) {
-            double q = Math.min(e.getValue(), inv.vacant(e.getKey().key(), e.getKey().from()));
-            if (q > 0) { inv.transfer(e.getKey().key(), e.getKey().from(), Owner.REAL_ESTATE, q, 0); dust += q; }
-        }
-        if (p.dustCash > 0) {
-            game.getEconomyManager().setSectorCash(re.key(), game.getEconomyManager().getSectorCash(re.key()) - p.dustCash);
-            add(BOUGHT_VALUE, p.dustCash);
-            add(BOUGHT_HOMES, dust);
-        }
         cohorts.values().removeIf(x -> p.settled.contains(x) && !(x.homes > 0));
+    }
+
+    /**
+     * What the closings left too little of to sell (DUST or less in a row: no listing holds it, so no later sale could reach it): Real Estate takes the
+     * title at what the row asks and the row is settled whole, its claims and its net. WHY: a row dropped with its loan still on it left the bank's book
+     * short of what it lent, by a loan nobody repaid or wrote off. Run once the closings are done, not within them, so a lot's buyers share its rows alike.
+     */
+    private void settleRemnants(MonthContext m) {
+        Posting p = new Posting();
+        HousingInventory inv = m.game.getBuildingManager().getHousingInventory();
+        EconomyManager em = m.game.getEconomyManager();
+        double cash = 0, homes = 0;
+        for (Cohort c : new ArrayList<>(cohorts.values())) if (c.homes <= DUST) {
+            ClassRow r = classes.get(c.key());
+            double gross = r == null ? 0 : c.homes * Math.max(0, r.quote) * askShare(c.age), title = Math.min(c.homes, inv.vacant(c.key(), c.owner()));
+            if (title > 0) inv.transfer(c.key(), c.owner(), Owner.REAL_ESTATE, title, 0);
+            cash += gross; homes += Math.max(0, title);
+            settle(m.game.getHouseholdBalance(), c, c.homes, gross, p);
+        }
+        if (p.calls == 0) return;
+        String re = m.game.getSectors().realEstate().key();
+        em.setSectorCash(re, em.getSectorCash(re) - cash);
+        add(BOUGHT_VALUE, cash); add(BOUGHT_HOMES, homes);
+        post(m.game, p);
+        if (homes > 0) m.resync();
     }
 
     /* ===================== a home destroyed (REV-HO1 8) ===================== */
@@ -1540,11 +1543,13 @@ public final class HomeMarket {
         MonthContext m = new MonthContext(game, infos);
         double[] q = ration(m, listings, asks);
         for (int k = 0; k < asks.size(); k++) if (q[k] > 0) close(m, listings.get(asks.get(k).listing()), q[k], asks.get(k).cell(), asks.get(k).tier());
+        settleRemnants(m);
     }
 
     /** Steps d and e as the month runs them: the same rationing, the closings applied in aggregate (closeBatch). */
     void closeMonth(MonthContext m, List<Listing> listings, List<Purchase> asks) {
         closeBatch(m, listings, asks, ration(m, listings, asks));
+        settleRemnants(m);
     }
 
     /**
@@ -1836,6 +1841,7 @@ public final class HomeMarket {
             spare -= c.value();
             if (c.homes() > 0) m.resync();                 // the titles moved: the next lot's V_L reads Real Estate's occupancy as it now is
         }
+        settleRemnants(m);
     }
 
     /** Step g: each class's trade (the price, count and value of the month's closings, or a stale month with its last price kept), then its quote leans toward demand, a lag at a time. */

@@ -355,7 +355,7 @@ unlisted class may not crowd a real home out. Persisted: none of it.
 - **ASH4** and **ASH4-A** (HouseholdBalance.cushion): an owner's bill is a fixed bill with the fees of settle()
   (HO1's ownerDue inside feesDue), so Household.bills() and what the cushion reads (disposable, everyday) include
   it and leave the rent out: three months of an owner's cushion are struck on what it pays now.
-- **BPM1, MKR1, UX2, KT2, HBS1, UX3** are merged (0.9.227 to 0.9.229, 0.9.231 to 0.9.233); Bank.monthLines is intact with HO1's home lines.
+- **BPM1, MKR1, UX2, KT2, HBS1, UX3, KTO1** are merged (0.9.227 to 0.9.229, 0.9.231 to 0.9.234); Bank.monthLines is intact with HO1's home lines.
 
 ## Saves
 
@@ -476,11 +476,13 @@ then never opens the fund). Read now on copies whose every entry is one, by Hist
 
 **What the battery on the mends found besides** (5b52b755f, d47834b76):
 
-9. **A row's remnant** (HomeMarketCheck 18, 5 more checks). A row left with less than DUST homes was dropped with its titles and its loan, which the bank
+9. **A row's remnant** (HomeMarketCheck 18, 8 more checks). A row left with less than DUST homes was dropped with its titles and its loan, which the bank
    still booked: its equity's parts parted from its equity by 1e-5 k$ by month 360 (SectorStatementCheck's two reds). A sale that leaves less than DUST
-   settles the whole row, and the remnant's title goes to Real Estate with it; money comes whole into a row and a loan whose home has no title is written
-   off as the bank's loss (nobody is left to owe it). The drift is -9.7e-11 now. Reds: the remnant dropped with its loan (as before) 2 of 54; its title
-   stays the seller's 1; a loan whose home has no title is nobody's 1; a title short by a rounding takes its share of the loan 1.
+   settles the whole row; the remnant's title goes to Real Estate, which pays the sale's own price for it (else the last buyer's share, however small,
+   bore the row's claims: section 29's two ways of closing parted by 1e-8 k$ of loss, 3 reds); money comes whole into a row, and a loan whose home has
+   no title is written off as the bank's loss (nobody is left to owe it). The drift is -9.7e-11 now. Reds: the remnant dropped with its loan (as before)
+   2 of 54; its title stays the seller's 1; a loan whose home has no title is nobody's 1; a title short by a rounding takes its share of the loan 1; the
+   remnant's price unpaid 2 of 57.
 10. **HBS1's whole state** (0.9.232's SaveFileCheck, 4 reds): a used game that founds another city kept the home's charges, rate and month of the last;
     HouseholdBalance.reset() clears them. A founding month has no lender's terms.
 11. **CreditCrunchCheck**'s fixture (red in the battery, its room not the single door's): the cut to the doubling valve ends on single doors, each step the
