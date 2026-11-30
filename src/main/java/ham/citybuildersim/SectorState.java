@@ -113,6 +113,12 @@ public final class SectorState {
     public Map<String, Double> powerActivity, powerPlanned;
 
     /**
+     * ...and the run its own generation was at, where a brownout held it under
+     * the activity (Sector.powerRun()); a building with no line ran at it.
+     */
+    public Map<String, Double> powerRun;
+
+    /**
      * A good's money in a save: what it sold or bought at home and abroad.
      *
      * A NEW FIELD IN AN OLD SAVE READS ZERO, which is what this class's header

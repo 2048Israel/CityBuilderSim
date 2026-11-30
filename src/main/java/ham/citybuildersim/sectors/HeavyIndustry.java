@@ -182,12 +182,12 @@ public final class HeavyIndustry extends ProcessingSector {
         return unitsSaved(true);
     }
 
-    /** The fitted works' saving, in proportion to their draw at an activity (PL1): a works that is idle saves the electrolysers' part of what it still draws, so it never saves more than it draws. */
+    /** The fitted works' saving at an activity (PL1): so much a kilogram of hydrogen made (the DOE's PEM targets), so in proportion to the run asked, and none of an idle works' standing draw. */
     private double unitsSaved(boolean planned) {
         if (electrolyserWorks <= 0 || buildings == null) return 0;
         BuildingsTemplate works = buildings.getTemplate(HYDROGEN_WORKS);
         double saved = electrolyserWorks * unitsSavedAWorks(works);
-        return saved * ham.citybuildersim.PowerDraw.factor(works, planned ? plannedActivity(works) : powerActivity(works));
+        return saved * (planned ? plannedActivity(works) : powerActivity(works));
     }
 
     /** What the works with FE10's electrolysers save the GRID: getElectrolyserUnitsSaved() less the part of the sector's draw its steam form turns on site (1 - getSteamShare()), the draw the sector is billed on and the city's demand is struck on. */

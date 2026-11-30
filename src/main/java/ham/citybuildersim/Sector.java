@@ -1294,7 +1294,9 @@ public abstract class Sector {
      *     yard, a depot, a laboratory; whole where it has no posts either.
      *
      * THE POWER RATIO IS NOT IN IT: it is what the works ask the grid for, and the ratio is what the grid gave them. With it in, a brownout
-     * would lower the load it is struck on and hide itself, and the bill - the draw times the ratio - would be discounted twice.
+     * would lower the load it is struck on and hide itself, and the bill - the draw times the ratio - would be discounted twice. What a works'
+     * own furnaces and ovens generate is the other way about: it comes out of what was made, and a brownout cuts that. So beside the activity
+     * its run is settled, the same with the ratio in (powerRun()), and its generation, what it nets off its draw and what it sells are the run's.
      *
      * Beside it, what a forecast plans for (plannedActivity()): the same with no order cut, so a plant built ahead counts a works the month's
      * prices idled as the running works it may be again, and one that has no hands, or no ground, as idle. It is also the run a unit is costed
@@ -1310,6 +1312,9 @@ public abstract class Sector {
     /** ...and the activity a forecast plans for. */
     private final Map<Integer, Double> powerPlanned = new HashMap<>();
 
+    /** ...and the activity its own generation ran at: what the month made, the power's ratio in it. Kept where a brownout held it under the activity. */
+    private final Map<Integer, Double> powerRun = new HashMap<>();
+
     /** The activity, 0 to 1, a building's draw is at until the next month settles it: 1 for one that has none settled. */
     public double powerActivity(BuildingsTemplate t) {
         return t == null ? 1 : powerActivity.getOrDefault(t.getId(), 1.0);
@@ -1320,14 +1325,19 @@ public abstract class Sector {
         return t == null ? 1 : powerPlanned.getOrDefault(t.getId(), 1.0);
     }
 
-    /** kW one of its buildings buys from the grid at its settled activity. */
-    public double powerBought(BuildingsTemplate t) {
-        return t.powerBought(powerActivity(t));
+    /** The activity a building's own generation ran at (THE POWER IT DRAWS FOLLOWS WHAT IT DOES): its activity, less what a brownout cut of its run. */
+    public double powerRun(BuildingsTemplate t) {
+        return t == null ? 1 : powerRun.getOrDefault(t.getId(), powerActivity(t));
     }
 
-    /** kW one of its buildings sells the grid at its settled activity. */
+    /** kW one of its buildings buys from the grid at its settled activity, past what it made itself. */
+    public double powerBought(BuildingsTemplate t) {
+        return t.powerBought(powerActivity(t), powerRun(t));
+    }
+
+    /** kW one of its buildings sells the grid: what it made itself past its draw at its settled activity. */
     public double powerSold(BuildingsTemplate t) {
-        return t.powerSold(powerActivity(t));
+        return t.powerSold(powerActivity(t), powerRun(t));
     }
 
     /** kW one of its buildings buys from the grid at the activity a forecast plans for. */
@@ -1370,8 +1380,11 @@ public abstract class Sector {
             } else {
                 planned = now = PowerDraw.activity(staffingOf(t));
             }
-            powerActivity.put(t.getId(), Math.min(now, planned));
+            double asked = Math.min(now, planned);
+            powerActivity.put(t.getId(), asked);
             powerPlanned.put(t.getId(), planned);
+            double run = asked * PowerDraw.activity(energyRatio);
+            if (t.getGen() > 0 && run < asked) powerRun.put(t.getId(), run);
         }
     }
 
@@ -1379,6 +1392,7 @@ public abstract class Sector {
     public void forgetActivity() {
         powerActivity.clear();
         powerPlanned.clear();
+        powerRun.clear();
     }
 
     /** Whether a building's activity is what it makes and not its staffing: one that makes a traded good. A sector whose buildings make a good together says so of the rest. */
@@ -4507,6 +4521,7 @@ public abstract class Sector {
         // ...and the activity its draw was settled at (PL1), and the one a forecast plans for.
         s.powerActivity = activityToSave(powerActivity);
         s.powerPlanned = activityToSave(powerPlanned);
+        s.powerRun = activityToSave(powerRun);
         // The month's trade in units (A1): through the getters, so a city
         // loaded and saved again before its first press carries it again -
         // written even when empty, which a save from before it is not (0.7.63).
@@ -4598,6 +4613,7 @@ public abstract class Sector {
         // ...and the activity its draw was settled at (PL1); a save from before it has none, and every building draws whole.
         activityFromSave(s.powerActivity, powerActivity);
         activityFromSave(s.powerPlanned, powerPlanned);
+        activityFromSave(s.powerRun, powerRun);
         // ...and the month's trade, carried to the first strike (A1); a save
         // from before it has no map, which is the zero it always read.
         carry(s.exported, carriedExports);
@@ -4716,13 +4732,13 @@ public abstract class Sector {
        Reads only.
        ===================================================================== */
 
-    /** kW its buildings make themselves, at the activity the month settled (PL1): every billed building's gen (BuildingsTemplate.genAt()) - nothing until a works makes power. */
+    /** kW its buildings make themselves, at the run the month settled (PL1; powerRun()): every billed building's gen (BuildingsTemplate.genAt()) - nothing until a works makes power. */
     public double getPowerMade() {
         return buildings == null ? 0 : buildings.totalBySector(key,
-                t -> BuildingsTemplate.isBilledForUtilities(t) ? t.genAt(powerActivity(t)) : 0);
+                t -> BuildingsTemplate.isBilledForUtilities(t) ? t.genAt(powerRun(t)) : 0);
     }
 
-    /** ...and kW they draw, at the same activity, before what they make: every billed building's (BuildingsTemplate.drawAt()). */
+    /** ...and kW they draw, at the activity it settled, before what they make: every billed building's (BuildingsTemplate.drawAt()). */
     public double getPowerDrawn() {
         return buildings == null ? 0 : buildings.totalBySector(key,
                 t -> BuildingsTemplate.isBilledForUtilities(t) ? t.drawAt(powerActivity(t)) : 0);

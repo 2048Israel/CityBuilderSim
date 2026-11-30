@@ -522,7 +522,9 @@ public class BuildingsTemplate {
        staffing where it makes nothing sold: Sector.settleActivity()) it draws
        its standing share and the rest in proportion, and the power it makes
        itself, which is its own furnaces' and ovens' gas, falls with the run.
-       At full each is the figure above, to the bit. */
+       The two are not one activity: the draw is what it asks the grid for and
+       the run what it made, which a brownout cuts (Sector.powerRun()). At
+       full each is the figure above, to the bit. */
 
     /** kW it draws at an activity, before what it makes itself: its whole draw at full, its standing share (PowerDraw.standing()) at none. */
     public double drawAt(double activity) {
@@ -534,16 +536,22 @@ public class BuildingsTemplate {
         return gen * PowerDraw.activity(activity);
     }
 
-    /** kW it buys from the grid at an activity: drawAt() past genAt(); powerBought(), to the bit, at full. */
-    public double powerBought(double activity) {
-        if (PowerDraw.activity(activity) >= 1) return powerBought();
-        return gen > 0 ? Math.max(0, drawAt(activity) - genAt(activity)) : drawAt(activity);
+    /** kW it buys from the grid at an activity it runs whole: powerBought(activity, activity). */
+    public double powerBought(double activity) { return powerBought(activity, activity); }
+
+    /** kW it buys from the grid drawing at one activity and making what it makes itself at a run: drawAt() past genAt(); powerBought(), to the bit, at full. */
+    public double powerBought(double activity, double run) {
+        if (PowerDraw.activity(activity) >= 1 && PowerDraw.activity(run) >= 1) return powerBought();
+        return gen > 0 ? Math.max(0, drawAt(activity) - genAt(run)) : drawAt(activity);
     }
 
-    /** kW it sells the grid at an activity: genAt() past drawAt(); powerSold(), to the bit, at full. */
-    public double powerSold(double activity) {
-        if (PowerDraw.activity(activity) >= 1) return powerSold();
-        return gen > 0 ? Math.max(0, genAt(activity) - drawAt(activity)) : 0;
+    /** kW it sells the grid at an activity it runs whole: powerSold(activity, activity). */
+    public double powerSold(double activity) { return powerSold(activity, activity); }
+
+    /** kW it sells the grid drawing at one activity and making what it makes itself at a run: genAt() past drawAt(); powerSold(), to the bit, at full. */
+    public double powerSold(double activity, double run) {
+        if (PowerDraw.activity(activity) >= 1 && PowerDraw.activity(run) >= 1) return powerSold();
+        return gen > 0 ? Math.max(0, genAt(run) - drawAt(activity)) : 0;
     }
 
     /* ----- WHAT A WORKS BUYS ABROAD THAT IS NOT A GOOD (0.7.112, batch I2; docs/studies/spec-materials.md 2.5) -----
