@@ -520,6 +520,18 @@ public class PowerDrawCheck {
                 heavy.getPowerMade() - heavy.getPowerDrawn());
         held(g, "the ovens' brownout");
 
+        // ...with part of the plant on its own steam, which no brownout reaches (R1d): the run is the power's whole ratio, not the grid's.
+        Game st = ovens("powerdraw-ovens-steam", 1);
+        HeavyIndustry steamed = st.getSectors().heavyIndustry();
+        quietly(() -> steamed.setSteamShare(.4));
+        staff(st, steamed, .9);
+        steamed.setEnergyRatio(cut);
+        month(st);
+        double gas = oven.getGen() * made(steamed, Good.MET_COKE) + furnace.getGen() * made(steamed, Good.PIG_IRON) + shop.getGen() * made(steamed, Good.STEEL);
+        out.printf("four tenths on steam: pig iron %.6f of nameplate, own plant %,.1f kW%n", made(steamed, Good.PIG_IRON), steamed.getPowerMade());
+        check("premise: on steam in part, the same brownout left them more of their run", made(steamed, Good.PIG_IRON) > iron * 1.1 && made(steamed, Good.PIG_IRON) < .99 * made(full, Good.PIG_IRON));
+        near("a plant on steam in part makes its own power of what it made too", steamed.getPowerMade(), gas);
+
         // ...a works whose plant makes part of its draw: MaterialsCheck's power town, its small bakeries making half theirs.
         Game b = MaterialsCheck.powerTown(GameFiles.scratch("powerdraw-rationed"), 3);
         Sector makers = b.getSectors().byKey(Sectors.INDUSTRY);
@@ -591,6 +603,64 @@ public class PowerDrawCheck {
         check("premise: the yard's feed held it under half, so half its power made it all", fed.powerActivity(yard) > 0 && fed.powerActivity(yard) < .5
                 && near(made(fed, Good.SCRAP), made(less, Good.SCRAP)));
         near("a yard short of old steel asks for what it would with the power whole", less.powerActivity(yard), fed.powerActivity(yard));
+
+        // ...a second month of the demand, halved, the plan made afresh.
+        Game one = partMonth("powerdraw-again-whole", 1), two = partMonth("powerdraw-again-cut", .5);
+        double[] again = new double[2];
+        int i = 0;
+        for (Game h : new Game[] { one, two }) {
+            CopperRefining part = h.getSectors().copperRefining();
+            h.getMarkets().get(Good.COPPER).strike(0, 0, part.madeAtRate(Good.COPPER) / (h == one ? 8 : 4) / Sector.STOCK_MONTHS);
+            staff(h, part, 1);
+            if (h == two) part.setEnergyRatio(.5);
+            month(h);
+            again[i++] = part.powerActivity(t);
+        }
+        out.printf("a second month on half the demand: whole it asks for %.6f, cut %.6f (the month before, %.6f)%n", again[0], again[1], want);
+        check("premise: the second month's demand asks for another run than the first's", again[0] > 0 && !near(again[0], want));
+        near("in a second month it asks for that month's", again[1], again[0]);
+
+        // ...a mine on a quarter of a month's ore, a coal mine and its preparation plant, and a refinery.
+        Game f = GroundInputCheck.ironTown("powerdraw-field-cut", 5_000_000);
+        Mining mine = f.getSectors().mining();
+        BuildingsTemplate pit = f.getBuildingManager().getTemplate(Mining.IRON_MINE);
+        double cap = mine.getCapacity(Good.IRON);
+        f.getLandManager().restoreSites(Resource.IRON, 1, .25 * cap);
+        staff(f, mine, 1);
+        mine.setEnergyRatio(.5);
+        month(f);
+        check("premise: at half its power the mine still dug the quarter its field held", near(mine.outputRow(Good.IRON).produced, .25 * cap));
+        near("a mine whose field gave a quarter asks for the quarter, at half its power as at the whole", mine.powerActivity(pit), .25);
+
+        double[][] asked = new double[2][4];
+        for (int k = 0; k < 2; k++) {
+            Game c = CoalMiningCheck.coalTown("powerdraw-coal-ask" + k, 3);
+            ham.citybuildersim.sectors.CoalMining coal = c.getSectors().coalMining();
+            BuildingsTemplate plant = c.getBuildingManager().getTemplate(ham.citybuildersim.sectors.CoalMining.PREPARATION_PLANT),
+                    longwall = c.getBuildingManager().getTemplate(ham.citybuildersim.sectors.CoalMining.UNDERGROUND_MINE);
+            quietly(() -> {
+                c.getBuildingManager().addStack(longwall, 1, true);
+                c.getBuildingManager().addStack(plant, 1, true);
+            });
+            staff(c, coal, 1);
+            coal.setEnergyRatio(k == 0 ? 1 : .4);
+            month(c);
+            asked[k][0] = coal.powerActivity(plant);
+            asked[k][1] = coal.powerActivity(longwall);
+
+            Game o = RefineryViewCheck.town("powerdraw-refinery-ask" + k, 0, "Cracking Unit");
+            PublicLicenceCheck.months(o, 3);
+            Refining oil = o.getSectors().refining();
+            staff(o, oil, .6);
+            oil.setEnergyRatio(k == 0 ? 1 : .4);
+            month(o);
+            asked[k][2] = oil.powerActivity(template(o, "Oil Refinery"));
+            asked[k][3] = oil.powerActivity(template(o, "Cracking Unit"));
+        }
+        out.printf("a preparation plant, a longwall, a crude unit and a cracker ask for %s whole and %s cut%n", java.util.Arrays.toString(asked[0]), java.util.Arrays.toString(asked[1]));
+        check("premise: each runs", asked[0][0] > 0 && asked[0][1] > 0 && asked[0][2] > 0 && asked[0][3] > 0);
+        for (int k = 0; k < 4; k++) near("..." + new String[] { "the preparation plant", "the longwall", "the crude unit", "the cracker" }[k]
+                + " asks at four tenths of its power for what it asks whole", asked[1][k], asked[0][k]);
     }
 
     /* ============================ 6. the forecast ============================ */
