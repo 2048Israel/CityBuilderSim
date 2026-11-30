@@ -185,8 +185,8 @@ Nothing: no question was his.
 ## 8. The ensemble
 
 **The head that is to ship, 7a2453013 (BPM1 on 0.9.226 alone), 80 of 80 on the gate box against `docs/ensemble/0.9.226.md`: FAIL on
-F1, hard 5/10, 19 of 26 criteria; M1 passes in every policy. The orchestrator's ruling is open**, so its baseline is not committed
-(`target/ensemble/BPM1/baseline.md`). On this head `--fast` is green with no tree change, BondPremiumCheck 188 OK, BankCheck 637 OK,
+F1, hard 5/10, 19 of 26 criteria; M1 passes in every policy. It passes by name (the orchestrator, 2026-11-29; the ruling below)**.
+Its baseline is `docs/ensemble/BPM1.md`. On this head `--fast` is green with no tree change, BondPremiumCheck 188 OK, BankCheck 637 OK,
 HoldersCheck main's four known reds only.
 
 | bank failures, cumulative at the recorded end | AUTO2 | ZERO_SLACK | ZERO_HOT | SHOCK | HIGH | all |
@@ -219,6 +219,18 @@ reach, the replays and the forced counts were checked again here):
 - **Not established**: whether BPM1 makes a window at its cap, or borrowing abroad, commoner over all seeds (two seeds were traced);
   why this head's bond quotes part from main's at m125 and m134 (the paths part at m63 and m72); whether other main seeds come close.
   So this is main's mechanism, but BPM1 is what takes these two cities to it.
+
+**The ruling: F1 by name, as WM1 widened** (the orchestrator's, 2026-11-29). The score itself is FAIL, and nothing here makes it a PASS.
+
+- **Its grounds.** The class is main's: Game.java:15301 revalues the foreign debt after the last settle, under a window left at its
+  cap. Main's code raises it when forced (ZERO_HOT seed 3, 8 and 9 months). The diff touches neither DebtManager, CentralBank,
+  LongPlaytest nor the window's live path. Nothing was lent past the cap when it was struck, the excess is 0.0038 and 0.136 in raw
+  units, and the next settle fits it. M1 passes, and bank failures are 146 for 318.
+- **What it does not show.** Whether BPM1 makes capped windows or dollar borrowing commoner over all seeds: two cities were traced,
+  and the 80 runs were not counted (the orchestrator's call). It is not known that it does not.
+- **Its name.** Not known-reds' WM1 line, which describes a peg break, and ASH2's pass by name is no ground for it. The orchestrator
+  widens WM1 to every reprice after the month's last settle (a peg break, the foreign debt's revaluation, a fast rise) and builds it
+  next, an audit-only batch. BPM1 does not touch known-reds.
 
 **The order (the orchestrator, 2026-11-29).** RES4 shipped as 0.9.225 (merged at e31aa13c7: only the generated docs conflicted;
 BondPremiumCheck, SaveFileCheck and BankCheck green, HoldersCheck with main's known reds, section 11's m176 and m200 unchanged), and
