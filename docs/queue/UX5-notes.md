@@ -273,5 +273,5 @@ Run again merged with origin/main (0.9.237, FC3; the box had an ensemble, so the
 BuildCardCheck UiSteadyCheck ForeignChoiceCheck`, exit 3, the one red UiSteadyCheck's government-revenue (main's). Stale 0 firm.
 
 **The pictures.** The legend's hint changed (finding 5), so the study's three with a legend are drawn again (the same cities, the
-classes of 670a471b8, the land office's page walked before as in the first set): **no pixel outside the legend's box moved** in
-any of the three; inside it the hint's line alone.
+classes of 670a471b8, the land office's page walked before as in the first set): **the hint's own line is
+all that moved** (727 pixels of each), but for the panel's OWES tile, which the first set caught lit under the PC's own pointer.
