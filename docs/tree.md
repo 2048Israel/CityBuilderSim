@@ -66,6 +66,13 @@ adds its line here, not in `CLAUDE.md`.
                                    placements before soft preferences, equivalent ties split pro rata
         HousingMarket.java         one monthly quote and clearing, explicit emergency sharing, class asks
                                    and actual trades, saved flows, and one-count attainable builder income
+        HomeLoan.java              HO1's mortgage policy and the region kernel: down payments, the financed premium,
+                                   GDS/TDS/stress and the full cash test, and the closed-form shares of a cell each
+                                   home's thresholds admit (income and savings independent, the approximation)
+        HomeMarket.java            HO1's one month of buying and selling homes: charges, quotes and V_L, seller
+                                   cohorts (estate, outbound, default) in lots, the closing in aggregate, the common
+                                   accounts' ownership shares, and what is saved; no person, home or loan has a record
+        HomeMarketCheck.java       HO1: sections 1-31, from the annuity to sixty-six months of a trading city's books
         HousingChoiceCheck.java, HousingMarketCheck.java
                                    caused choice, rent, budget, construction and native continuation proofs;
                                    actual historical/present-day catalogue report and integrated profiles
