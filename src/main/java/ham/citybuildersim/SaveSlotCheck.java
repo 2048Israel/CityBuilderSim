@@ -1068,6 +1068,14 @@ public class SaveSlotCheck {
         save.setNotices(notices);
         copiesOf("the inbox's notices (setNotices)", notices, save.getNotices());
 
+        List<Alerts.Standing> standings = new ArrayList<>(List.of(filler.make(Alerts.Standing.class), filler.make(Alerts.Standing.class)));
+        save.setAlerts(standings, 5);
+        copiesOf("the alerts' standings (setAlerts)", standings, save.getAlerts());
+
+        List<Inbox.AlertStory> stories = new ArrayList<>(List.of(filler.make(Inbox.AlertStory.class), filler.make(Inbox.AlertStory.class)));
+        save.setAlertStories(stories);
+        copiesOf("the alerts' stories (setAlertStories)", stories, save.getAlertStories());
+
         List<BuildLog.Entry> builds = new ArrayList<>(List.of(new BuildLog.Entry("Farm", 3, 12), new BuildLog.Entry("Mine", 1, 13)));
         save.setBuilds(builds);
         copiesOf("the build log's entries (setBuilds)", builds, save.getBuilds());
