@@ -5,8 +5,8 @@ Main's latent rounding, found at R1g's second dry run. A market gave each buyer 
 and each seller its piece take x offer / offered; with the offers covering the bids these round a step either way in
 about one bid in twelve, and a step low was bought from the world. On R1g's path RefineryCheck's 600-house town met it
 at m18: 9.09e-13 barrels (2^-40) of crude imported against "imported == 0"; BA1 had dodged it by holding 1900's deaths
-off. Now a clearing closes to the bit: what each seller has left and each buyer needs are exact pairs of doubles, a
-covered buyer gets its whole bid, offers the bids pass are sold whole, and the world sells exactly the rest; a shed
+off. Now a clearing closes to the bit: what each seller has left and each buyer needs are kept exactly, a covered
+buyer gets its whole bid, offers the bids pass are sold whole, and the world sells exactly the rest; a shed
 keeps what its double cannot hold (Sector.stockRest, saved), so what left it is what it sold. MarketClearCheck proves
 it, summing the trades exactly, and goes red on the old lines; RefineryCheck runs 1900's deaths again. Every clearing's
 last digits move.

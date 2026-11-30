@@ -25,7 +25,7 @@ import java.util.function.Predicate;
  * are a step low, sellers holding more than the bids, and the real clearing; and it sums the month's trades with BigDecimal, never with a
  * tolerance of an ulp, which is how a step went by unseen once.
  *
- * AND (REV-MKR1 2) the clearing keeps every offer left, every need and every shed as an exact pair of doubles (Markets.less(): a double
+ * AND (REV-MKR1 2) the clearing keeps every offer left, every need and every shed exactly, as doubles that sum to it (Markets.less(): a double
  * and the rest under its last digit, which a subtraction of doubles cannot hold), sells what the shares leave to whoever is still short
  * (Markets.allocate()), so a short fill sells every offer whole, and has the world sell exactly the rest. A shed's truth is therefore
  * Sector.getStock(g) + Sector.getStockRest(g), and these fixtures cause the cases a rounded figure gets wrong: offers that straddle half
@@ -74,6 +74,8 @@ import java.util.function.Predicate;
  *
  *  11. THE SHED'S REST. The city alone bidding w = S/4 + S * 2^-54 of a shed of S, a power of two: one trade of w, nothing imported, the
  *      shed fell by w exactly and holds S - w exactly, of which the stock's double cannot hold the last of it: the rest is more than 0.
+ *      And that shed offered whole to a bid of twice S: it sells S - w exactly, its rest with it, the world the rest of the bid exactly,
+ *      and the shed is empty.
  *
  *  12. A SHORT FILL SELLS EVERY OFFER WHOLE, EXACTLY. The mine and the release offering about 0.6 of the sector's bid, the shortfall no
  *      double: the sellers sold exactly their offers, the buyer's receipts and imports are its bid, and the imports are the bid less the
@@ -82,7 +84,9 @@ import java.util.function.Predicate;
  *  13. THE ALLOCATION ALONE (Markets.allocate(), the clearing's own hand-over). The review's numbers (a bid of 1 on 1/2 + 2^-53 and
  *      1/2 - 2^-53; a stock of 1 and bids of 1/4 + 2^-54 and 3/4), then seeded random clearings of up to four sellers and four buyers, a
  *      third all but exactly covered: each buyer's receipts and need are its bid, no seller gives past its offer, a covered clearing buys
- *      nothing from the world, a short one sells every offer whole and the world exactly the rest; and Markets.less() on random pairs.
+ *      nothing from the world, a short one sells every offer whole and the world exactly the rest; Markets.less() on random amounts; and
+ *      chains of clearings over the same sheds, where last month's remainder is this month's offer: the same to the bit, each shed's fall
+ *      what it sold, and a shed offered whole and sold whole empty.
  *
  * The city is a trader of the harness's own (Markets.CityTrader), which bids for the one good (or releases it) and records every trade it
  * is handed. It reads the sector's bid inside cityBid(), which the clearing calls before it reads the sectors' bids and nothing changes
@@ -164,11 +168,13 @@ public class MarketClearCheck {
      * What a shed holds past its stock's last digit (Sector.getStockRest), read by reflection: this compiles on older Sectors, which have no
      * rest and read 0 here, so the red proof (this harness against the code before the rest) can run.
      */
-    static double rest(Sector s, Good g) {
+    static BigDecimal rest(Sector s, Good g) {
         try {
-            return (Double) Sector.class.getMethod("getStockRest", Good.class).invoke(s, g);
+            BigDecimal rest = BigDecimal.ZERO;
+            for (Object part : (List<?>) Sector.class.getMethod("getStockRest", Good.class).invoke(s, g)) rest = rest.add(bd((Double) part));
+            return rest;
         } catch (NoSuchMethodException e) {
-            return 0;
+            return BigDecimal.ZERO;
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException(e);
         }
@@ -298,11 +304,13 @@ public class MarketClearCheck {
         boolean found = true;
         /** What the sectors bid (summed as the clearing sums them), the sector's, the city's and the whole. */
         double users, userBid, cityBid, whole;
+        /** What the shed has sold of what it is set to, before the clearing (soldFirst()). */
+        double soldFirst;
         /** What was picked: the multiples of the whole bid (units, inUnits), and the maker's stock and the city's release set from them. */
         double stockTimes, releaseTimes, stockSet, releaseSet;
         double stockBefore = Double.NaN, stockAfter = Double.NaN, soldBefore, soldAfter;
         /** What the maker's shed held past its stock's last digit before the clearing and after it (rest()). */
-        double restBefore, restAfter;
+        BigDecimal restBefore = BigDecimal.ZERO, restAfter = BigDecimal.ZERO;
         final List<Trade> bought = new ArrayList<>();
         final List<Trade> sold = new ArrayList<>();
 
@@ -317,6 +325,9 @@ public class MarketClearCheck {
 
         /** The picks are units, not multiples of the whole bid; they are given what the sectors bid before the city's (0 where none does). */
         Trader inUnits() { inUnits = true; return this; }
+
+        /** The shed has sold `units` of what it is set to before the clearing reads it. */
+        Trader soldFirst(double units) { soldFirst = units; return this; }
 
         /** The city bids f(the sector's bid), not `alone` or k ulps of it. */
         Trader withCityBid(DoubleUnaryOperator f) { cityFrom = f; return this; }
@@ -354,6 +365,7 @@ public class MarketClearCheck {
                 stockSet = inUnits ? stockTimes : stockTimes * whole;
                 releaseSet = cityBid > 0 ? 0 : inUnits ? releaseTimes : releaseTimes * whole;
                 maker.setStock(GOOD, stockSet);
+                if (soldFirst > 0) maker.takeFromStock(GOOD, soldFirst);
             }
             stockBefore = maker.getStock(GOOD);
             restBefore = rest(maker, GOOD);
@@ -579,8 +591,9 @@ public class MarketClearCheck {
         }
         f.put(covered ? "a covered buyer is given its whole bid at home and nothing from the world, to the bit"
                       : "a short buyer's receipts at home and from the world add up to its bid, to the bit", receipts);
+        // the mine offers all it holds (the fixture above): its stock, and the rest beside it where a sale left one
         f.put("no seller gave more than it had on offer, to the bit",
-                r.gave(mine).compareTo(bd(tr.stockBefore)) <= 0 && r.gave(Trade.CITY).compareTo(bd(tr.releaseSet)) <= 0);
+                r.gave(mine).compareTo(bd(tr.stockBefore).add(tr.restBefore)) <= 0 && r.gave(Trade.CITY).compareTo(bd(tr.releaseSet)) <= 0);
         f.put("the market's local trades add up to what the buyers received at home, to the bit",
                 units(r.trades, t -> !t.isImport() && !t.isExport()).compareTo(local) == 0);
         if (covered) f.put("in a covered clearing the sellers' units given are the sum of the bids, to the bit",
@@ -607,7 +620,7 @@ public class MarketClearCheck {
                     near(r.moved.boughtAbroad(), booked.boughtAbroad(), 1e-12) && near(r.moved.imports(), booked.imports() + r.moved.consumables(), 1e-12));
         }
         // the shed is its stock and the rest beside it; what left it is what the mine's trades here say it sold, at home and to the world
-        BigDecimal fell = bd(tr.stockBefore).add(bd(tr.restBefore)).subtract(bd(tr.stockAfter).add(bd(tr.restAfter)));
+        BigDecimal fell = bd(tr.stockBefore).add(tr.restBefore).subtract(bd(tr.stockAfter).add(tr.restAfter));
         BigDecimal soldOut = units(r.trades, t -> t.seller().equals(mine));
         f.put("the mine's shed (stock and rest) fell by what it sold here and shipped abroad, to the bit",
                 fell.compareTo(soldOut) == 0 && (tr.stockBefore > 0) == (soldOut.signum() > 0));
@@ -900,7 +913,7 @@ public class MarketClearCheck {
         out.printf("b %.15f; the mine holds S %.1f (%.1f times b); the city bids c = fl(S - b) %.15f, %s over the S - b that is left; b + c is %s past S%n",
                 b, s, s / b, c, bd(c).subtract(left), shortBy);
         check("fixture: the sector and the city bid, the mine holds S and the city releases nothing: S is the market's offers",
-                tr.found && tr.positive == 1 && b > 0 && c > 0 && s > 0 && tr.releaseSet == 0 && r.userRowBid == b && r.offered == s && tr.stockBefore == s && tr.restBefore == 0);
+                tr.found && tr.positive == 1 && b > 0 && c > 0 && s > 0 && tr.releaseSet == 0 && r.userRowBid == b && r.offered == s && tr.stockBefore == s && tr.restBefore.signum() == 0);
         check("fixture: S is a power of two, at least 4b", s == Math.scalb(1.0, Math.getExponent(s)) && s >= 4 * b);
         check("fixture: c = fl(S - b) is not S - b: it is above it, the subtraction rounded up (BigDecimal)", c == s - b && bd(c).compareTo(left) > 0);
         check("fixture: the rounded sum b + c is at most S, and the exact one is past it: the true shortfall b + c - S is above 0",
@@ -912,7 +925,7 @@ public class MarketClearCheck {
                 units(r.trades, tt -> tt.seller().equals(r.mine())), bd(s), r.gave(r.mine()), units(r.trades, Trade::isImport), shortBy);
         check("the trades from the mine total exactly S, at home and abroad (BigDecimal)", units(r.trades, tt -> tt.seller().equals(r.mine())).compareTo(bd(s)) == 0);
         check("...the mine did not sell past S, to its buyers or the world's", r.gave(r.mine()).compareTo(bd(s)) <= 0);
-        check("...the mine's stock and its rest are 0 after", tr.stockAfter == 0 && tr.restAfter == 0);
+        check("...the mine's stock and its rest are 0 after", tr.stockAfter == 0 && tr.restAfter.signum() == 0);
         check("...the sector received no more than its bid b, and the city no more than its bid c, the world's units counted",
                 r.local(user).add(r.world(user)).compareTo(bd(b)) <= 0 && r.local(Trade.CITY).add(r.world(Trade.CITY)).compareTo(bd(c)) <= 0);
         check("...and the world sold exactly b + c - S in all, to the sector and the city together (BigDecimal)",
@@ -929,11 +942,11 @@ public class MarketClearCheck {
                 bd(s - w).compareTo(left) != 0);
         Run r = run("section 11, the shed's rest", t, new Trader(t.g, t.maker, w, held(s, 0)).inUnits());
         Trader tr = r.trader;
-        BigDecimal before = bd(tr.stockBefore).add(bd(tr.restBefore)), after = bd(tr.stockAfter).add(bd(tr.restAfter));
+        BigDecimal before = bd(tr.stockBefore).add(tr.restBefore), after = bd(tr.stockAfter).add(tr.restAfter);
         out.printf("S %.1f, w %.15f; the shed after holds %.15f and a rest of %s, which together are %s; S - w is %s%n",
                 s, w, tr.stockAfter, tr.restAfter, after, left);
         check("fixture: the city alone bids w, the mine holds S and offers it, and the shed holds no rest to begin with",
-                tr.positive == 0 && r.bid == w && tr.stockBefore == s && tr.restBefore == 0 && r.offered == s);
+                tr.positive == 0 && r.bid == w && tr.stockBefore == s && tr.restBefore.signum() == 0 && r.offered == s);
         show(r);
         out.printf("the city got %s at home and %s from the world, in %d trades; the shed fell by %s, w is %s%n", r.local(Trade.CITY), r.world(Trade.CITY),
                 r.trades.stream().filter(tt -> tt.buyer().equals(Trade.CITY)).count(), before.subtract(after), bd(w));
@@ -942,7 +955,20 @@ public class MarketClearCheck {
         check("the shed's fall (stock + rest, before less after) is w, exactly", before.subtract(after).compareTo(bd(w)) == 0);
         check("...and the shed holds S - w, exactly: its stock and its rest together", after.compareTo(left) == 0);
         check("...of which the stock's double holds less than that and the rest is the difference, above 0 (what the double cannot hold)",
-                tr.restAfter > 0 && bd(tr.stockAfter).compareTo(left) < 0 && bd(tr.stockAfter).add(bd(tr.restAfter)).compareTo(left) == 0);
+                tr.restAfter.signum() > 0 && bd(tr.stockAfter).compareTo(left) < 0 && bd(tr.stockAfter).add(tr.restAfter).compareTo(left) == 0);
+
+        // ...and that shed, offered whole to a bid past it, goes whole: its rest with it
+        Run all = run("section 11, the shed and its rest sold whole", t, new Trader(t.g, t.maker, 2 * s, held(s, 0)).inUnits().soldFirst(w));
+        tr = all.trader;
+        show(all);
+        BigDecimal whole = units(all.trades, tt -> tt.seller().equals(t.maker.key()));
+        out.printf("the shed held %s and a rest of %s; the mine sold %s, the world %s; after, its stock is %s and its rest %s%n",
+                bd(tr.stockBefore), tr.restBefore, whole, all.world(Trade.CITY), tr.stockAfter, tr.restAfter);
+        check("fixture: the shed holds S - w, its rest above 0, and offers its stock; the city alone bids 2S",
+                tr.positive == 0 && all.bid == 2 * s && tr.restBefore.signum() > 0 && bd(tr.stockBefore).add(tr.restBefore).compareTo(left) == 0 && all.offered == tr.stockBefore);
+        check("the mine sold S - w exactly, all it held, the rest with it", whole.compareTo(left) == 0);
+        check("...the world sold 2S less that, exactly", all.world(Trade.CITY).compareTo(bd(2 * s).subtract(left)) == 0);
+        check("...and the shed is empty: its stock is 0 and it has no rest", tr.stockAfter == 0 && tr.restAfter.signum() == 0);
     }
 
     static void section12(Town t) {
@@ -970,7 +996,7 @@ public class MarketClearCheck {
 
     /* ----- 13: the allocation alone (Markets.allocate(), the clearing's own hand-over) ----- */
 
-    /** Section 13's random clearings, and the pair subtractions beside them. */
+    /** Section 13's random clearings, and the subtractions (Markets.less()) beside them. */
     static final int CLEARINGS = 100_000, PAIRS = 200_000;
 
     /** The seed of section 13's draws. */
@@ -978,28 +1004,42 @@ public class MarketClearCheck {
 
     /** What one allocation came to, summed exactly. */
     static final class Allocated {
-        final double[] onOffer, asks;
+        /** Each seller's offer as the clearing takes it: doubles that sum to it, largest first (Markets.less()). */
+        final double[][] onOffer;
+        final double[] asks;
         final BigDecimal[] gave, got;
+        /** Each seller's gives, in turn. */
+        final List<List<Double>> gives = new ArrayList<>();
         final double[][] needs;
         final boolean covered;
         /** The doubles' own sums say the other thing about covered than the exact ones do. */
         final boolean sumsDisagree;
 
-        Allocated(double[] onOffer, double... asks) {
+        Allocated(double[] onOffer, double... asks) { this(one(onOffer), asks); }
+
+        static double[][] one(double[] xs) {
+            double[][] out = new double[xs.length][];
+            for (int i = 0; i < xs.length; i++) out[i] = new double[] { xs[i] };
+            return out;
+        }
+
+        Allocated(double[][] onOffer, double... asks) {
             this.onOffer = onOffer;
             this.asks = asks;
             gave = new BigDecimal[onOffer.length];
             got = new BigDecimal[asks.length];
             java.util.Arrays.fill(gave, BigDecimal.ZERO);
             java.util.Arrays.fill(got, BigDecimal.ZERO);
+            for (int i = 0; i < onOffer.length; i++) gives.add(new ArrayList<>());
             double offered = 0, bid = 0;
-            for (double o : onOffer) offered += o;
+            for (double[] o : onOffer) offered += o[0];
             for (double a : asks) bid += a;
             Markets.Give[] to = new Markets.Give[asks.length];
             for (int j = 0; j < asks.length; j++) {
                 int at = j;
                 to[j] = (i, units) -> {
                     gave[i] = gave[i].add(bd(units));
+                    gives.get(i).add(units);
                     got[at] = got[at].add(bd(units));
                 };
             }
@@ -1014,12 +1054,16 @@ public class MarketClearCheck {
             return total;
         }
 
-        BigDecimal offers() { return sum(onOffer); }
+        BigDecimal offers() {
+            BigDecimal total = BigDecimal.ZERO;
+            for (double[] o : onOffer) total = total.add(sum(o));
+            return total;
+        }
 
         BigDecimal bids() { return sum(asks); }
 
         /** What buyer j still needs: what the world sells it. */
-        BigDecimal need(int j) { return bd(needs[j][0]).add(bd(needs[j][1])); }
+        BigDecimal need(int j) { return sum(needs[j]); }
 
         BigDecimal imported() {
             BigDecimal total = BigDecimal.ZERO;
@@ -1041,7 +1085,7 @@ public class MarketClearCheck {
 
         /** No seller gave past its offer. */
         boolean within() {
-            for (int i = 0; i < onOffer.length; i++) if (gave[i].compareTo(bd(onOffer[i])) > 0) return false;
+            for (int i = 0; i < onOffer.length; i++) if (gave[i].compareTo(sum(onOffer[i])) > 0) return false;
             return true;
         }
 
@@ -1091,8 +1135,8 @@ public class MarketClearCheck {
             if (a.covered) coveredRuns++; else shortRuns++;
             if (a.sumsDisagree) disagree++;
             for (double[] need : a.needs) {
-                if (need[1] < 0 || need[0] == 0 && need[1] != 0 || need[0] > 0 && need[1] >= Math.nextUp(need[0]) - need[0]) form++;
-                if (need[1] > 0) rests++;
+                if (!formed(need)) form++;
+                if (need.length > 1) rests++;
             }
         }
         out.printf("%,d clearings: %,d covered, %,d short, %,d where the doubles' sums say the other thing; %,d needs left as a double and a rest%n",
@@ -1104,26 +1148,99 @@ public class MarketClearCheck {
         check("...a covered one buys nothing from the world; a short one sells every offer whole, and the world exactly the rest (" + closes + " not)", closes == 0);
         check("...and what is left of a need is a double and a rest under its step (" + form + " not)", form == 0);
 
-        // the pair's subtraction alone
-        int wrong = 0, over = 0, formed = 0;
+        // the subtraction alone
+        int wrong = 0, over = 0, unformed = 0;
         for (int k = 0; k < PAIRS; k++) {
             double held = Math.scalb(random.nextDouble(), random.nextInt(30) - 5);
-            double[] pair = { held, 0 };
+            double[] left = { held };
             BigDecimal truth = bd(held);
             for (int s = 0; s < 4; s++) {
-                double units = random.nextInt(4) == 0 ? pair[0] : pair[0] * random.nextDouble();
+                double units = random.nextInt(4) == 0 ? left[0] : left[0] * random.nextDouble();
                 if (!(units > 0)) break;
-                pair = Markets.less(pair[0], pair[1], units);
+                left = Markets.less(left, units);
                 truth = truth.subtract(bd(units));
-                BigDecimal now = bd(pair[0]).add(bd(pair[1]));
+                BigDecimal now = Allocated.sum(left);
                 if (now.compareTo(truth) != 0) wrong++;
                 if (now.compareTo(truth) > 0) over++;
-                if (pair[1] < 0 || pair[0] > 0 && pair[1] >= Math.nextUp(pair[0]) - pair[0]) formed++;
+                if (!formed(left)) unformed++;
             }
         }
-        check("a pair less some units, up to four times, is what is left, exactly (" + PAIRS + " of them, " + wrong + " wrong)", wrong == 0);
-        check("...never more than is left, and its double the one at or below it (" + over + " over, " + formed + " not of the form)",
-                over == 0 && formed == 0);
+        check("an amount less some units, up to four times, is what is left, exactly (" + PAIRS + " of them, " + wrong + " wrong)", wrong == 0);
+        check("...never more than is left, and in the form the next one takes (" + over + " over, " + unformed + " not)", over == 0 && unformed == 0);
+
+        chains(random);
+    }
+
+    /** Whether an amount is in less()'s form: largest first, each a positive double the next one's whole sum is under a step of; or { 0 }. */
+    static boolean formed(double[] parts) {
+        if (parts.length == 0 || parts[0] < 0 || parts[0] == 0 && parts.length > 1) return false;
+        for (int i = 0; i + 1 < parts.length; i++) {
+            BigDecimal after = BigDecimal.ZERO;
+            for (int k = i + 1; k < parts.length; k++) after = after.add(bd(parts[k]));
+            if (!(parts[i + 1] > 0) || after.compareTo(bd(Math.nextUp(parts[i])).subtract(bd(parts[i]))) >= 0) return false;
+        }
+        return true;
+    }
+
+    /** The chains of clearings over the same sheds, and the months of each. */
+    static final int CHAINS = 5_000, CHAIN_MONTHS = 24;
+
+    /**
+     * Sheds cleared month after month, each keeping what its last clearing left to the last digit (a third of the months it makes nothing,
+     * so a remainder is what it offers): now its whole shed, now its stock's double alone, as a maker with a threshold does.
+     */
+    static void chains(java.util.Random random) {
+        long clearings = 0, receipts = 0, within = 0, closes = 0, sheds = 0, form = 0, dust = 0, third = 0, emptied = 0, notEmptied = 0;
+        for (int chain = 0; chain < CHAINS; chain++) {
+            int n = 1 + random.nextInt(3), m = 1 + random.nextInt(3);
+            double scale = Math.scalb(1.0, random.nextInt(30) - 5);
+            double[][] shed = new double[n][];
+            for (int i = 0; i < n; i++) shed[i] = new double[] { 0 };
+            boolean hungry = random.nextBoolean();
+            for (int month = 0; month < CHAIN_MONTHS; month++) {
+                double[][] offer = new double[n][];
+                boolean[] whole = new boolean[n];
+                for (int i = 0; i < n; i++) {
+                    if (random.nextInt(3) > 0) {           // ...made as a shed is filled, its double alone
+                        shed[i] = shed[i].clone();
+                        shed[i][0] += scale * random.nextDouble();
+                    }
+                    whole[i] = random.nextBoolean();
+                    offer[i] = whole[i] ? shed[i] : new double[] { shed[i][0] };
+                    if (shed[i][0] > 0 && shed[i][0] < 1e-10 * scale) dust++;
+                }
+                double[] asks = new double[m];
+                for (int j = 0; j < m; j++) asks[j] = scale * random.nextDouble() * (hungry ? 2 : 0.5) * (random.nextInt(4) == 0 ? 1e-3 : 1);
+                Allocated a = new Allocated(offer, asks);
+                clearings++;
+                if (!a.receipts()) receipts++;
+                if (!a.within()) within++;
+                if (!a.closes()) closes++;
+                for (double[] need : a.needs) {
+                    if (!formed(need)) form++;
+                    if (need.length > 2) third++;
+                }
+                for (int i = 0; i < n; i++) {
+                    BigDecimal left = Allocated.sum(shed[i]).subtract(a.gave[i]);
+                    for (double units : a.gives.get(i)) shed[i] = Markets.less(shed[i], units);
+                    if (Allocated.sum(shed[i]).compareTo(left) != 0) sheds++;
+                    if (!formed(shed[i])) form++;
+                    if (shed[i].length > 2) third++;
+                    if (whole[i] && offer[i][0] > 0 && a.gave[i].compareTo(Allocated.sum(offer[i])) == 0) {
+                        emptied++;
+                        if (shed[i].length != 1 || shed[i][0] != 0) notEmptied++;
+                    }
+                }
+            }
+        }
+        out.printf("%,d clearings over the same sheds: %,d offers of a remainder under 1e-10 of the scale, %,d amounts of three doubles or more, %,d sheds sold whole%n",
+                clearings, dust, third, emptied);
+        check("fixture: some offers are a remainder, some amounts need a third double, and some sheds sold whole", dust > 0 && third > 0 && emptied > 0);
+        check("month after month each buyer's receipts and what the world sells it are its bid, exactly (" + receipts + " not)", receipts == 0);
+        check("...no seller gave past its offer (" + within + " did)", within == 0);
+        check("...a covered clearing buys nothing from the world; a short one sells every offer whole, and the world exactly the rest (" + closes + " not)", closes == 0);
+        check("...each shed fell by what it sold, exactly (" + sheds + " not), in the form the next month takes (" + form + " not)", sheds == 0 && form == 0);
+        check("...and a shed offered whole and sold whole is empty: 0, with no rest (" + notEmptied + " not)", notEmptied == 0);
     }
 
     public static void main(String[] args) {

@@ -2,7 +2,7 @@
 
 Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**7,168 constants in 675 files.**
+**7,169 constants in 675 files.**
 
 ## model (3152 constants)
 
@@ -2690,7 +2690,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 487 | `Markets.HAND_OVER_ROUNDS` | `64` | How many times a hand-over goes round the sellers for what is still to give before it stops: a covered need closes in one or two (handOver()). |
+| 492 | `Markets.HAND_OVER_ROUNDS` | `64` | How many times a hand-over goes round the sellers for what is still to give before it stops: a covered need closes in one or two (handOver()). |
 
 ### MedicalRows.java ([map](map/MedicalRows.md))
 
@@ -3474,13 +3474,13 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 1436 | `Sector.DIESEL_LITRES_PER_100_KM` | `12` | What a laden van or truck burns: twelve litres of diesel a hundred kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
 | 1439 | `Sector.DIESEL_LITRES_A_VAN_MONTH` | `LOADS_A_VAN_MONTH * KM_A_LOAD * DIESEL_LITRES_PER_100_KM / 100` | ...so a van-month burns LOADS_A_VAN_MONTH x KM_A_LOAD x DIESEL_LITRES_PER_100_KM / 100 litres: 240. |
 | 1759 | `Sector.BORROWING_COST_MOST_MONTHS` | `Mortgage.MORTGAGE_AMORTIZATION_MONTHS` | The longest life a cost of borrowing is expensed over, in months: a mortgage's amortization, forty years (0.7.102, A16) - the clock's length. |
-| 2585 | `Sector.UPKEEP_SOLD` | `"Upkeep work"` | The name of the upkeep sold, in a statement's otherParts (HL1). |
-| 2588 | `Sector.HOUSEHOLD_SERVICES` | `"Household emergency services"` | Named household service receipts, with no physical seat-service good sold (HC1). |
-| 2599 | `Sector.PARKING_LET` | `"Parking let"` | The name of the bays Real Estate lets households, in a statement's otherParts (RES4). |
-| 3038 | `Sector.STOCK_MONTHS` | `2` | How many months of local demand a maker holds in stock before it idles. |
-| 3041 | `Sector.DUMP_THRESHOLD` | `.8` | Above this share of warehouse room a maker clears stock even at a loss. |
-| 3490 | `Sector.FLOW_EXPORT_HEADROOM` | `.02` | The margin over its inputs' cost a works aims next month's export price at on the world's slope (FL1): a month's drift in the band then leaves this month's price over the cost, so the line does not... |
-| 3821 | `Sector.UNSOLD_DUST` | `1e-9` | What of a flow good's output may go unsold as rounding, a share of what was made: under it the remainder is idled, not exported (EM2). |
+| 2603 | `Sector.UPKEEP_SOLD` | `"Upkeep work"` | The name of the upkeep sold, in a statement's otherParts (HL1). |
+| 2606 | `Sector.HOUSEHOLD_SERVICES` | `"Household emergency services"` | Named household service receipts, with no physical seat-service good sold (HC1). |
+| 2617 | `Sector.PARKING_LET` | `"Parking let"` | The name of the bays Real Estate lets households, in a statement's otherParts (RES4). |
+| 3056 | `Sector.STOCK_MONTHS` | `2` | How many months of local demand a maker holds in stock before it idles. |
+| 3059 | `Sector.DUMP_THRESHOLD` | `.8` | Above this share of warehouse room a maker clears stock even at a loss. |
+| 3508 | `Sector.FLOW_EXPORT_HEADROOM` | `.02` | The margin over its inputs' cost a works aims next month's export price at on the world's slope (FL1): a month's drift in the band then leaves this month's price over the cost, so the line does not... |
+| 3839 | `Sector.UNSOLD_DUST` | `1e-9` | What of a flow good's output may go unsold as rounding, a share of what was made: under it the remainder is idled, not exported (EM2). |
 
 ### SectorBooks.java ([map](map/SectorBooks.md))
 
@@ -6195,7 +6195,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2492 constants)
+## harnesses (2493 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -8404,26 +8404,27 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 93 | `MarketClearCheck.out` | `System.out` |  |
-| 94 | `MarketClearCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
-| 97 | `MarketClearCheck.GOOD` | `Good.THERMAL_COAL` | The good every fixture clears: the city's coal mine makes it (no works stand, so its shed holds what the harness puts there) and the world sells it. |
-| 100 | `MarketClearCheck.START` | `4096.5, STEP = 0.37` | Where the search for a bid whose old share is low starts (a number in [4096, 8192), where an ulp is 2^-40) and how far each step goes. |
-| 103 | `MarketClearCheck.FAMILY` | `8` | How many such bids section 1's family clears, one clearing each. |
-| 106 | `MarketClearCheck.COVERS` | `2, SHORT = 0.5` | The maker's stock when it covers the bids (twice the whole bid) and when it does not (half of it). |
-| 109 | `MarketClearCheck.MOST_ULPS` | `256` | The most ulps of the sector's bid the city's bid is stepped by, looking for one whose old share is low. |
-| 112 | `MarketClearCheck.BIG` | `1.9137, SMALL = 0.3719, SMALL_STEP = 0.0137` | The big offer of two sellers' and the small one's first try, in units of the bid, and the step every search for an offer that rounds takes: all off a round number, so no offer is one. |
-| 114 | `MarketClearCheck.MIXES` | `200` | How many tries a search for offers that round gets. |
-| 117 | `MarketClearCheck.RELEASE` | `1.5` | The city's release where it is alone, in units of the bid, before the search for one whose old piece is low steps it up. |
-| 120 | `MarketClearCheck.SHORT_MINE` | `0.2113, SHORT_RELEASE = 0.3887` | The two offers of the short fill with several sellers, in units of the bid: the mine's and the city's release (0.6 of the bid together). |
-| 123 | `MarketClearCheck.FIXTURES` | `8` | The clearings sections 1 to 7 make besides the family's: 1, 2, 3, 4, two in 5, 6 and 7. |
-| 126 | `MarketClearCheck.HALF_STEPS` | `16` | How many doubles above half the bid section 9's search for an offer that is not a whole digit of the bid steps before it gives up. |
-| 129 | `MarketClearCheck.SHED_STEPS` | `64` | How many powers of two from 4b up section 10's search for a shed whose remainder rounds up steps before it gives up (a bid that is a whole number, as the plant's is, needs one past 2^54: S - b is e... |
-| 132 | `MarketClearCheck.SHED` | `4096` | Section 11's shed, a power of two so that S * 2^-54 is exact: the city bids a quarter of it and 2^-54 of it more. |
-| 135 | `MarketClearCheck.WHISKER` | `- 54` | The binary exponent of the sliver section 11's bid is over a quarter of the shed by: S * 2^WHISKER, a step above S/4 at this shed. |
-| 138 | `MarketClearCheck.SHORT_STEP` | `0.0001` | The step of the bid, in units of it, section 12's search for offers that leave a shortfall which is no double takes from SHORT_MINE. |
-| 443 | `MarketClearCheck.runs` | `new ArrayList<>()` |  |
-| 974 | `MarketClearCheck.CLEARINGS` | `100_000, PAIRS = 200_000` | Section 13's random clearings, and the pair subtractions beside them. |
-| 977 | `MarketClearCheck.SEED` | `20261129L` | The seed of section 13's draws. |
+| 97 | `MarketClearCheck.out` | `System.out` |  |
+| 98 | `MarketClearCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
+| 101 | `MarketClearCheck.GOOD` | `Good.THERMAL_COAL` | The good every fixture clears: the city's coal mine makes it (no works stand, so its shed holds what the harness puts there) and the world sells it. |
+| 104 | `MarketClearCheck.START` | `4096.5, STEP = 0.37` | Where the search for a bid whose old share is low starts (a number in [4096, 8192), where an ulp is 2^-40) and how far each step goes. |
+| 107 | `MarketClearCheck.FAMILY` | `8` | How many such bids section 1's family clears, one clearing each. |
+| 110 | `MarketClearCheck.COVERS` | `2, SHORT = 0.5` | The maker's stock when it covers the bids (twice the whole bid) and when it does not (half of it). |
+| 113 | `MarketClearCheck.MOST_ULPS` | `256` | The most ulps of the sector's bid the city's bid is stepped by, looking for one whose old share is low. |
+| 116 | `MarketClearCheck.BIG` | `1.9137, SMALL = 0.3719, SMALL_STEP = 0.0137` | The big offer of two sellers' and the small one's first try, in units of the bid, and the step every search for an offer that rounds takes: all off a round number, so no offer is one. |
+| 118 | `MarketClearCheck.MIXES` | `200` | How many tries a search for offers that round gets. |
+| 121 | `MarketClearCheck.RELEASE` | `1.5` | The city's release where it is alone, in units of the bid, before the search for one whose old piece is low steps it up. |
+| 124 | `MarketClearCheck.SHORT_MINE` | `0.2113, SHORT_RELEASE = 0.3887` | The two offers of the short fill with several sellers, in units of the bid: the mine's and the city's release (0.6 of the bid together). |
+| 127 | `MarketClearCheck.FIXTURES` | `8` | The clearings sections 1 to 7 make besides the family's: 1, 2, 3, 4, two in 5, 6 and 7. |
+| 130 | `MarketClearCheck.HALF_STEPS` | `16` | How many doubles above half the bid section 9's search for an offer that is not a whole digit of the bid steps before it gives up. |
+| 133 | `MarketClearCheck.SHED_STEPS` | `64` | How many powers of two from 4b up section 10's search for a shed whose remainder rounds up steps before it gives up (a bid that is a whole number, as the plant's is, needs one past 2^54: S - b is e... |
+| 136 | `MarketClearCheck.SHED` | `4096` | Section 11's shed, a power of two so that S * 2^-54 is exact: the city bids a quarter of it and 2^-54 of it more. |
+| 139 | `MarketClearCheck.WHISKER` | `- 54` | The binary exponent of the sliver section 11's bid is over a quarter of the shed by: S * 2^WHISKER, a step above S/4 at this shed. |
+| 142 | `MarketClearCheck.SHORT_STEP` | `0.0001` | The step of the bid, in units of it, section 12's search for offers that leave a shortfall which is no double takes from SHORT_MINE. |
+| 455 | `MarketClearCheck.runs` | `new ArrayList<>()` |  |
+| 1000 | `MarketClearCheck.CLEARINGS` | `100_000, PAIRS = 200_000` | Section 13's random clearings, and the subtractions (Markets.less()) beside them. |
+| 1003 | `MarketClearCheck.SEED` | `20261129L` | The seed of section 13's draws. |
+| 1186 | `MarketClearCheck.CHAINS` | `5_000, CHAIN_MONTHS = 24` | The chains of clearings over the same sheds, and the months of each. |
 
 ### MaterialsCheck.java ([map](map/MaterialsCheck.md))
 
@@ -9318,7 +9319,7 @@ Generated 2026-11-29 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | line | constant | value | says |
 |---:|---|---|---|
 | 33 | `SaveFileCheck.OTHER_PATH` | `Nations.DEFAULT_PATH = = Nations.Path.RANDOM ? Nations.Path.HISTORICAL : Nations.Path.R...` | The path a fixture founds on to be off the default, whichever Nations.DEFAULT_PATH is (WN3: the default became Random, Jerus 2026-10-29). |
-| 4596 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
+| 4612 | `SaveFileCheck.REAL_OUT` | `System.out` | The console, as the harness found it: where quietly() puts the narration back. |
 
 ### SaveSlotCheck.java ([map](map/SaveSlotCheck.md))
 

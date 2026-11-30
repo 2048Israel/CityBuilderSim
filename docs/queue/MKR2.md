@@ -11,7 +11,7 @@ or a maker giving a step past what the buyer counts). It is the family MKR1
 mended in the clearing.
 
 The build: hand a draw over with MKR1's exact allocation (`Markets.allocate()`,
-`less()`: exact pairs, every give at most the double part of what the buyer
+`less()`: exact amounts, every give at most the largest double of what the buyer
 needs and the maker has), not the grid of the bid's last digit an earlier MKR1
 used, which the review rejected. Return as `local` what the trades gave and as
 imported exactly what is left of the units. `quote()` predicts the draw
