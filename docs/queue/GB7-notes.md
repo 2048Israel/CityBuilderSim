@@ -17,7 +17,7 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
   on the box, 7,200 s here. A gate's harness keeps GF1's 1,740 s (`KnownRedsCheck`, section 6, three assertions).
   `-Dcbs.admit` names the shell it asks before each start, which waits for a yes (three more); only a run that fell back sets it.
 - **`tools/gate-box.sh --heavy`**: one line, its own `heavy()` printed, for a check to give way to. Nothing else of it changed.
-- **`tools/check-box-selftest.sh`**: the whole of it on a faked box, 59 cases on the laptop and 79 on the box (the flock and
+- **`tools/check-box-selftest.sh`**: the whole of it on a faked box, 102 cases on the laptop and 125 on the box (the flock and
   `/proc` ones).
 
 ## 2. The calls, and why (a star is one Jerus might make otherwise)
@@ -71,7 +71,7 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
 
 ## 3. What each check showed
 
-- **`tools/check-box-selftest.sh`: LAPN of LAPN on the laptop, BOXN of BOXN on the box.** Every way in is run on a faked box and with
+- **`tools/check-box-selftest.sh`: 102 of 102 on the laptop, 125 of 125 on the box.** Every way in is run on a faked box and with
   `--here` and compared, verdict and exit code: a named harness green (0), a known red (3), a NEW red from an uncommitted edit
   (4), a record the caller names, a pick, an untracked harness, the suite, the suite with a nightly harness that changed, a
   commit not pushed, a build failure here (1, nothing sent) and on the box alone (1), `--fast`, a usage error (2). Then the
@@ -152,8 +152,8 @@ The rules a session reads, which the rule is for, come out even (`git diff --num
 no builder's full pick beside an ensemble), and words said elsewhere.
 
 The mechanism itself is new, which Jerus asked for (2026-11-29, 20:40), counted openly as GB1's (+150 -13) and GB3's (+342 -89)
-were: `check-box.sh` NBOX, `batch-check.sh` NBATCH, `gate-box.sh` +1, `AllChecks` NALL, `KnownRedsCheck` NKNOWN, and its self-test
-NSELF (`ship-selftest.sh` +23 -23, its ids). The laptop keeps its whole path: it is the fallback.
+were: `check-box.sh` +182, `batch-check.sh` +25 -8, `gate-box.sh` +1, `AllChecks` +27 -1, `KnownRedsCheck` +25, and its self-test
++244 (`ship-selftest.sh` +23 -23, its ids). The laptop keeps its whole path: it is the fallback.
 
 ## 7. What the orchestrator's builder prompts should read
 

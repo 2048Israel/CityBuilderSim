@@ -2,7 +2,7 @@
 # batch-check.sh on a faked gate box (GB7): a throwaway origin, two checkouts of it, a box that is a folder here, stub mvn and
 # java whose harnesses are red as their source says. Every way in is compared with --here; then the box's order, its failures
 # and what a stopped run leaves. The box's slots and what comes there need its flock and /proc: those cases skip on the laptop.
-#   sh tools/check-box-selftest.sh      ten minutes on the laptop, five on the box; exit: the failed cases. CBS_BOXTEST_KEEP=1 keeps the area.
+#   sh tools/check-box-selftest.sh      twenty minutes on the laptop, seven on the box; exit: the failed cases. CBS_BOXTEST_KEEP=1 keeps the area.
 # WHY (GB7): every builder's check goes this way, and one that says green when the box says red ships the red.
 unset CBS_GATE_RUN CBS_SHIP_COPY CBS_GATE_ON_BOX CBS_CHECK_PART CBS_KNOWN_REDS CBS_REJUDGE CBS_GATE_NIGHTLY JDK_JAVA_OPTIONS CBS_LOCKED
 SRC=$(cd "$(dirname "$0")/.." && pwd) || exit 2
