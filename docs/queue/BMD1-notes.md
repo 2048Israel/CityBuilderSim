@@ -1,8 +1,8 @@
 # BMD1 - the research labs' descriptions, and BuildMenuCheck's exit: notes
 
 Batch BMD1, built by a headless Opus session from the orchestrator's brief (`docs/queue/FS5-notes.md`, "BMD1") on
-`batch/BMD1`, cut from main at 8f78eaac8 (0.9.233) and merged with 4a915970b (0.9.234: KTO1, CRL1, SW1) and
-2006d58fe (0.9.235: WM1, and GB7). Every call
+`batch/BMD1`, cut from main at 8f78eaac8 (0.9.233) and merged with 4a915970b (0.9.234: KTO1, CRL1, SW1),
+2006d58fe (0.9.235: WM1, and GB7) and 149f4ad1a (0.9.236: ASH4-A). Every call
 this batch took without Jerus is marked ★. Text and one harness: no figure of the model moves, `buildings.json` is
 untouched, nothing is saved.
 
@@ -64,14 +64,20 @@ says. The green list ran on the batch's code over 8f78eaac8; the two lists after
   the Law lab's description emptied: 17 failed, **exit 1**; the transit branch gone: 3 failed, **exit 1** (the new
   "says it does nothing" law, "Carries 0 trips" on Bus Network, Light Rail Line and Metro Line); the prize's test
   inverted: 12 failed, **exit 1**. A failing fixture also gave the suite's own red through `batch-check.sh` (exit 4, "BuildMenuCheck | exit 1"), so the judge sees it.
-- **Green, exit 0:** BuildMenuCheck, BuildCardCheck, NewUnitCheck, ResearchViewCheck, and the picked BondPremiumCheck,
+- **Green, exit 0, on 8f78eaac8 plus the batch (run with `java` by hand, or batch-check for the first three):** BuildMenuCheck, BuildCardCheck, NewUnitCheck, ResearchViewCheck, and the picked BondPremiumCheck,
   BridgeCheck, BuildingDataCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck,
   ForeignChoiceCheck, HistoricalRecipeCheck, HousingCheck, HydroCheck, LandmassCheck, MoneyWordsCheck, OilCheck,
   PortCheck, PowerPlantsCheck, ReadPathCheck, RunWorksCheck, SectorStatementCheck, SlopeCheck, StaffingDrawCheck,
   SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck.
 - **Red only with main's recorded lines:** SectorFlowCheck (SFP1, two lines) and RoadCheck (FS12, two lines); both are
   in main's `gate.txt` and `known-reds.txt`, and neither reads a line this batch changed.
-- @LONG@
+- **On the merges:** BuildMenuCheck, BuildCardCheck, RoadCheck, SectorFlowCheck and KeptCheck through `batch-check.sh`
+  on the 2006d58fe merge: the first two green, the other three red only with lines main already records (KeptCheck's is
+  HT1-H's policyRow; 6745 s, the laptop being crowded). LongPlaytest through `batch-check.sh` on the 149f4ad1a merge:
+  OK, exit 0. `--fast` on every merge: exit 0, 0 firm stale findings.
+- **Not judged here:** TimingCheck (a picked harness, timed soft in a builder's run and judged nightly). The rest of the
+  pick was not rerun on the last merge. The orchestrator's mail of 16:39 says the bundle's dry run (NGR1, FO2 and
+  UX5 with this batch) runs the whole pick on the box, and to stop waiting for the laptop.
 - `sh tools/pick.sh origin/main HEAD` on the merged head: review **not needed**, 35 of 276 harnesses. The default
   trace is unchanged: the diff is the screen's words, the card's two heroes and two harnesses, so no ensemble.
 
@@ -116,6 +122,6 @@ has a problem open), and BuildMenuCheck's new exit if the manual describes the c
 
 ## 7. For the ship
 
-A small batch that may go in one joint dry run with another: ready on the go, with no dry run of its own (the pick is
-not ALL and the publisher is not touched). It moves no figure, so it touches no ensemble baseline. UX7 reads the same
+A small batch with no dry run of its own (the pick is not ALL and the publisher is not touched); it rides in a joint
+dry run with NGR1, FO2 and UX5, whose pick is ALL. It moves no figure, so it touches no ensemble baseline. UX7 reads the same
 descriptions after this.
