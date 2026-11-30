@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — WM1, the window's margin call is judged when it can be made — 2026-11-29, ready, see docs/queue/WM1-notes.md
 The playtest's audit read the bank's window against its collateral at the month's end, after the month's reprices, so a window lent inside
