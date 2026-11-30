@@ -50,7 +50,8 @@ import javafx.scene.text.Text;
  *      actual profitable fills and dividends show the public model's figures, kept equal to built new and through a real redraw.
  *
  *   5. One way on every page (UX8): the city's sign is the one its figures carry, never the qualified one ("D$"); the minus is
- *      before the sign; no figure is longer than its unit needs ("$14,155,161.0k") nor in a unit past T; and the dollar's sign,
+ *      before the sign; no figure is longer than its unit needs ("$14,155,161.0k") nor in a unit past T, and what is written
+ *      with every dollar from $10,000 to $1M is the price of one thing (pricesOfOne()) and no total; and the dollar's sign,
  *      "US$", is on the pages where two moneys meet (MEETS) and on no other.
  *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
@@ -353,8 +354,22 @@ public class MoneyWordsCheck {
         none("...on the Krona's: no \"-5 kr\" with a hyphen for a minus", kronaPages, java.util.regex.Pattern.compile("(?<![0-9A-Za-z),.])-[0-9][0-9,.]*[kMBT]? kr(?![a-z])"));
         none("no figure is in a unit past T, nor four digits of a unit under it: no \"$2.2Q\", \"$14,155,161.0k\", \"$4000B\"", dollarPages,
                 java.util.regex.Pattern.compile("\\$[0-9,.]+Q|\\$[0-9]{1,3}(,[0-9]{3})+(\\.[0-9]+)?[kMB]|\\$[0-9]{4,}(\\.[0-9]+)?[kMBT]"));
-        none("...nor a figure in text of ten thousand dollars with every digit: no \"$948,454\"", dollarPages,
-                java.util.regex.Pattern.compile("(?<!US)\\$[0-9]{2,3}(,[0-9]{3})+(?![0-9,.]*[kMBT])"));
+        // A price of one is whole to a million (Formats.PRICE_WHOLE_UNTIL); a total, and any figure that is not one of those, scales.
+        java.util.regex.Pattern whole = java.util.regex.Pattern.compile("(?<!US)\\$[0-9]{2,3}(,[0-9]{3})+(?![0-9,.]*[kMBT])");
+        Set<String> prices = pricesOfOne(dollars), seen = new java.util.TreeSet<>();
+        Map<String, Set<String>> rest = new LinkedHashMap<>();
+        for (Map.Entry<String, Set<String>> page : dollarPages.entrySet()) {
+            Set<String> left = new LinkedHashSet<>();
+            for (String s : page.getValue()) {
+                java.util.regex.Matcher m = whole.matcher(s);
+                StringBuilder other = new StringBuilder();
+                while (m.find()) if (prices.contains(m.group())) { seen.add(m.group()); m.appendReplacement(other, "(a price)"); }
+                left.add(m.appendTail(other).toString());
+            }
+            rest.put(page.getKey(), left);
+        }
+        check("fixture: prices of one thing from $10,000 to $1M are on the pages, every dollar of each: " + String.join(", ", seen), seen.size() >= 15, seen.size() + " of them");
+        none("...nor any other figure in text of ten thousand dollars with every digit: no total of \"$948,454\"", rest, whole);
         rounded("the \"$\" city's", dollarPages);
         rounded("the Krona's", kronaPages);
         java.util.TreeMap<String, String> stray = new java.util.TreeMap<>();
@@ -393,6 +408,32 @@ public class MoneyWordsCheck {
     }
 
     /** Whether no string of any page holds the pattern; the first few that do are printed. */
+    /** What one of a thing costs in this city, as a page writes it: a building all in and its sticker, a plot on offer and a km² of its dry ground, a road paved, a unit of each good. */
+    static Set<String> pricesOfOne(Game g) {
+        Set<String> all = new java.util.HashSet<>();
+        java.util.function.DoubleConsumer price = v -> all.add(ham.citybuildersim.ui.Money.unitPrice(v));
+        Currency was = Currency.writing();
+        Currency.use(g.getCurrency());
+        try {
+            for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+                BuildCard.Figures f = BuildCard.of(g, t, null);
+                if (f == null) continue;
+                price.accept(f.price());
+                price.accept(f.sticker());
+            }
+            price.accept(g.quotePave(1).total);
+            for (Good good : Good.values()) if (good.traded()) price.accept(g.getMarkets().get(good).getLocalPrice());
+            double rate = g.getForeignAccounts().getRate();
+            for (LandParcel p : g.landShelf()) {
+                price.accept(p.localPrice(rate));
+                if (p.getDryKm2() > 0) price.accept(p.getPriceUsd() / p.getDryKm2() * rate);
+            }
+        } finally {
+            Currency.use(was);
+        }
+        return all;
+    }
+
     static void none(String label, Map<String, Set<String>> pages, java.util.regex.Pattern p) {
         Set<String> found = new LinkedHashSet<>();
         for (Map.Entry<String, Set<String>> page : pages.entrySet()) {

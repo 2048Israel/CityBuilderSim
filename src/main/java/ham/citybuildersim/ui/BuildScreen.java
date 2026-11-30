@@ -1548,7 +1548,7 @@ public final class BuildScreen {
         Label price = Kept.label(unitPrice(f.price()));
         price.setStyle(Palette.figure(Palette.SIZE_SECTION, afford ? Palette.GOOD : Palette.BAD));
         price.setMinWidth(Region.USE_PREF_SIZE);
-        Label allIn = Kept.label(" all in · sticker " + money(f.sticker()));
+        Label allIn = Kept.label(" all in · sticker " + unitPrice(f.sticker()));
         allIn.setStyle(wordsAt(9.5, Palette.TEXT_MUTED));
         allIn.setWrapText(true);
         allIn.setMinWidth(0);
@@ -2166,7 +2166,7 @@ public final class BuildScreen {
 
     /** How its sector weighs one: "its whole cost $268.6M, its ground and 2,538 lorries ($173.0M) with it · it would earn $1.2M a month on it, 0.45% a month · the money gate asks $1.5M". */
     static String weighedWords(BuildCard.Weighed w) {
-        StringBuilder s = new StringBuilder("its whole cost ").append(unitPrice(w.cost()));
+        StringBuilder s = new StringBuilder("its whole cost ").append(money(w.cost()));
         if (w.vans() > 0) {
             s.append(", its ground and ").append(formatter.format(Math.round(w.vans())))
                     .append(Math.round(w.vans()) == 1 ? " lorry (" : " lorries (").append(money(w.fleet())).append(") with it");
