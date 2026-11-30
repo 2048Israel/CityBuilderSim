@@ -1766,7 +1766,7 @@ public final class PowerWiresCheck {
             rec.payer = "City";
             rec.month = g.getMonth();
             rec.points = rec.owed = stack.owedPoints();
-            stack.handAbroad("City");
+            stack.handAbroad("City", rec.points);
             bm.getControl().addAbroad(rec);
         }
         rec.pace = stack.pointsOfFirst(1) / ABROAD_FIRST_MONTHS;
