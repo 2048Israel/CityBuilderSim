@@ -77,6 +77,24 @@ CASE='missing pairs are inconclusive'; if pairjudge >/dev/null; then exit 1; els
     CASE='production pairs alternate sides and judge the medians'
     ok test "$(timing_pair new | cut -f1)" = SLOWER
     ok test "$(tr '\n' ' ' < "$TEST/order")" = 'old new new old old new '
+    # KTO1: a harness dies after its figure (the shape of 2026-11-30), which even the last run must not judge; then a side without the line.
+    timing_run() { mkdir -p "$2"; row 130 > "$2/timing.tsv"; echo "$1" >> "$TEST/order"
+        [ "$(wc -l < "$TEST/order")" -ne "$DIES" ] || { echo 'PlanCheck: FAIL: timed out after 1740 s' > "$2/unfinished"; return 2; }; }
+    for DIES in 2 3 6; do
+        : > "$TEST/order"
+        CASE="a pair stops at its unfinished run $DIES, incomplete and never judged"
+        if timing_pair new > "$TEST/incomplete"; then exit 1; else ok test "$?" = 2; fi
+        ok test "$(wc -l < "$TEST/order")" -eq "$DIES"
+        ok grep -q "^INCOMPLETE: round $(( (DIES + 1) / 2 )), batch side, PlanCheck at new: PlanCheck: FAIL: timed out after 1740 s\$" "$TEST/incomplete"
+        CASE="run $DIES's pair gives one line and no verdict"; ok test "$(grep -cv '^INCOMPLETE: ' "$TEST/incomplete")" = 0
+    done
+    timing_run() { mkdir -p "$2"; row 130 | sed 's/plan 42/another/' > "$2/timing.tsv"; }
+    CASE='a side without the line stops the pair at the main side of round 1'
+    if timing_pair new > "$TEST/incomplete"; then exit 1; else ok test "$?" = 2; fi
+    ok grep -q '^INCOMPLETE: round 1, main side, PlanCheck at old: INCONCLUSIVE' "$TEST/incomplete"
+    timing_run() { return 1; }
+    CASE='a side that never ran stops it too'
+    if timing_pair new > "$TEST/incomplete"; then exit 1; else ok grep -q 'at old: no whole run$' "$TEST/incomplete"; fi
 )
 
 CLONE=$TEST/repo; mkdir "$CLONE"; git -C "$CLONE" init -q
@@ -95,6 +113,27 @@ for n in 1 2 3 4 5; do
     [ "$n" != 3 ] || EXPECT=$(git -C "$CLONE" rev-parse HEAD)
 done
 FULL=$(git -C "$CLONE" rev-parse HEAD); SHA=$(git -C "$CLONE" rev-parse --short HEAD)
+# KTO1: the production run, a stub suite in place of the JVMs: what ended by itself, and what did not.
+(
+    mvn() { :; }
+    cat > "$CLONE/batch-check.sh" <<'EOF'
+#!/bin/sh
+C=target/checks; mkdir -p "$C"; echo '1 harness run in 1s: 0 passed, 1 failed' > "$C/suite.txt"; printf 'a figure\n' > "$C/timing.tsv"
+printf '1.0\t%s\t%s\n' GoodCheck 0 TallyCheck 1 ReplayCheck 1 LateCheck 1 ${DEAD:+LimitCheck 1 HeapCheck 3 DiedCheck 1 GoneCheck 134} > "$C/times.tsv"
+printf 'a line FAIL\n\n1 FAILED\na toolkit word\n' > "$C/TallyCheck.log"; printf 'a line FAIL\r\n\r\nReplayCheck: 1 failure(s)\r\n' > "$C/ReplayCheck.log"
+printf 'Exception in thread "x"\n\nLateCheck: 1 FAILED of 2\n' > "$C/LateCheck.log"; printf '1 FAILED\nFAIL: timed out after 1740 s\n' > "$C/LimitCheck.log"
+printf -- '--- 1: a ---\nx OK\n--- 68: the Activity ---\na line FAIL\nhalf a lineTerminating due to java.lang.OutOfMemoryError: Java heap space\n' > "$C/HeapCheck.log"
+printf 'a line FAIL\nException in thread "main" java.lang.IllegalStateException\n' > "$C/DiedCheck.log"; exit 4
+EOF
+    chmod +x "$CLONE/batch-check.sh"
+    CASE='reds that ended by themselves make a whole run'; DEAD=; export DEAD; ok timing_run "$FULL" "$TEST/whole"; ok test ! -s "$TEST/whole/unfinished"
+    CASE='a limit, the heap, a death and a crash are named as unfinished, with the section'; DEAD=1
+    if timing_run "$FULL" "$TEST/part"; then exit 1; else ok test "$?" = 2; fi
+    ok test "$(cut -d: -f1 "$TEST/part/unfinished" | tr '\n' ' ')" = 'LimitCheck HeapCheck DiedCheck GoneCheck '
+    ok grep -q '^HeapCheck: half a lineTerminating due to java.lang.OutOfMemoryError: Java heap space, in --- 68: the Activity ---$' "$TEST/part/unfinished"
+    ok test -s "$TEST/part/timing.tsv"
+    rm "$CLONE/batch-check.sh"
+)
 NIGHT=$TEST/search; mkdir "$NIGHT"; MARGIN=15
 timing_pair() {
     if git -C "$CLONE" merge-base --is-ancestor "$EXPECT" "$1"; then printf 'SLOWER\t90\t130\t100\tms\n'
@@ -116,6 +155,26 @@ CASE='loaded night retains figures and leaves quiet baseline'; nightly_timing "$
 ok test "$(cat "$STORE/baseline")" = "$BASELINE"
 CASE='loaded metadata and verdict are retained'; ok test "$(cat "$NIGHT/loaded")" = 1
 CASE='machine data is isolated'; ok test "$STORE" = "$TEST_STORE/$(hostname | tr -d '\r\n' | tr -c 'A-Za-z0-9_.-' '_')"
+# KTO1: the night goes on past an incomplete pair to the next miss, and an unfinished harness of its own run leaves the baseline.
+(
+    . "$ROOT/tools/nightly-timing.sh"
+    two() { row "$1"; row "$1" | sed 's/PlanCheck/GridCheck/'; }
+    git -C "$CLONE" rev-list --max-parents=0 "$FULL" > "$BASELINE/commit"; two 90 > "$BASELINE/timing.tsv"
+    timing_quiet() { return 0; }
+    timing_search() { echo 'ST3 0.0.3 fixture'; }
+    timing_run() { mkdir -p "$2"; value=130; [ "$1" = "$FULL" ] || value=90; two "$value" > "$2/timing.tsv"
+        [ "${3:-}" != PlanCheck ] || { echo 'PlanCheck: FAIL: timed out after 1740 s' > "$2/unfinished"; return 2; }; }
+    CBS_TIMING_WAIT_SECONDS=60
+    CASE='the pair after an incomplete one is judged'
+    if nightly_timing "$TEST_STORE" > "$TEST/on.log"; then exit 1; else ok grep -q '^confirmation INCOMPLETE: round 1, main side, PlanCheck at ' "$TEST/on.log"; fi
+    ok grep -q '^SLOWER GridCheck .* introduced by ST3 0.0.3 fixture$' "$TEST/on.log"; ok grep -q '^timing: 1 SLOWER, .* 1 incomplete; loaded=0' "$TEST/on.log"
+    CASE='an incomplete pair is neither OK nor SLOWER'; if grep -qE '^(OK|SLOWER|STEADY) PlanCheck ' "$TEST/on.log"; then exit 1; else echo "PASS $CASE"; fi
+    CASE='and the baseline stays'; ok test "$(cat "$STORE/baseline")" = "$BASELINE"
+    timing_run() { mkdir -p "$2"; two 90 > "$2/timing.tsv"; echo 'WorldCheck: no closing count' > "$2/unfinished"; return 2; }
+    CASE="the night's own unfinished harness is incomplete, its figures judged"
+    if nightly_timing "$TEST_STORE" > "$TEST/own.log"; then exit 1; else ok grep -q '^INCOMPLETE: the hard run, WorldCheck: no closing count$' "$TEST/own.log"; fi
+    ok grep -q '^OK: GridCheck ' "$TEST/own.log"; ok grep -q ' 1 incomplete; loaded=0' "$TEST/own.log"; ok test "$(cat "$STORE/baseline")" = "$BASELINE"
+)
 # HA1: the production tier entry point, with a no-JVM runner and the five merges above.
 cd "$CLONE"
 mkdir -p target; printf 'fixture\n' > target/classpath.txt

@@ -1076,7 +1076,7 @@ adds its line here, not in `CLAUDE.md`.
                                    and on a played town; the default run's defence never reaches the bound
         AllChecks.java             the runner; its HARNESSES list is the registry - a harness not in it does not run;
                                    since TM1 it hands -Dcbs.timing to each harness and --timing runs the timing ones;
-                                   since SP1 three at a time (PARALLEL), each JVM under -Xmx HEAP_MB
+                                   since SP1 three at a time (PARALLEL), each JVM under -Xmx HEAP_MB, ended at once when it runs out (KTO1)
         Timing.java                the one helper every timing assertion goes through (TM1, 2026-10-18): under
                                    -Dcbs.timing=soft a figure over its budget says SOFT and is not counted, so
                                    two batches' suites check side by side; TimingCheck holds it

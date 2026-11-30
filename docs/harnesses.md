@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**274 harness files, 32,063 labelled assertions.** AllChecks runs 274 of them.
+**274 harness files, 32,070 labelled assertions.** AllChecks runs 274 of them.
 
 ## Which harnesses read which class
 
@@ -22122,7 +22122,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L464 ...and a materials industry with works standing (
   - L591 the fund's heaviest page is Search or Activity, the two costed (
 
-## KnownRedsCheck.java - 60 labelled assertions
+## KnownRedsCheck.java - 67 labelled assertions
 
 > The harness for AllChecks' known reds, time limit and resource admission.
 > 
@@ -22133,75 +22133,85 @@ _(this harness does not label its checks through a helper - it prints its findin
 > Proves harness-scoped parts, exact records, count guards and agreement
 > through the common judge and both shell callers, and (R2b-J) a harness's
 > own "<Name>: N FAILED of TOTAL" tally, live and in a kept run. The time limit fails and ends a hung process tree,
-> preserving an in-time child's exit and output. Fixture output stays out of
-> this harness's own log so its intentional failures cannot be misread.
+> preserving an in-time child's exit and output; a child whose heap runs out
+> on a thread that would outlive it ends at once, a NEW red naming the error
+> (KTO1). Fixture output stays out of this harness's own log so its
+> ...
 
-- **L70 1. the fixture's known red**
-- **L76 3. the second**
-  - L95 the fixture exits with one failing assertion
-  - L96 passing FAILS labels and section titles stay out of reds
-  - L97 exact main lines cover the fixture
-  - L99 exact red lines preserve literal pipe characters
-  - L100 a harness-scoped part covers its assertion and both counts
-  - L101 another harness's part covers nothing
-  - L102 counts alone never cover a red
-  - L104 a second assertion keeps its counts NEW too
-  - L105 an exit with no assertion remains NEW
-  - L106 one-time qualified crash parts retain their explicit approval
-  - L109 the runner tags covered assertion and count known
-  - L110 the quiet report keeps the same verdict
-  - L111 without a record the report has no tags
-  - L112 a missing record reads as null
-  - L115 a mending batch loses its exact-record cover too
-  - L117 explicit one-time words can pass a retired line
-  - L120 late failing assertions reach the judge
-  - L123 metadata and comment lines read back intact
-- **L124 one judge through the runner, batch check and publisher entry point**
-  - L135 runner and both shell callers agree for fixture
-  - L136 the shell names the extra assertion
-  - L139 an older untagged log gets the same verdict
-  - L141 inconsistent runner tags fail closed
-  - L142 a missing summary fails closed
-  - L143 a zero-harness summary fails closed
-- **L153 7. another harness starts only with room for its memory and CPU**
-  - L160 the free commit reserves both running harnesses' remaining growth
-  - L161 one more starts at the commit and RAM floors, below the CPU ceiling
-  - L163 a byte-short commitment holds the next start
-  - L164 room for only the new child still holds while the others can grow
-  - L165 fully committed children need only one more harness's budget
-  - L166 unknown child commitment reserves its full growth
-  - L168 RAM just below its floor holds despite free commit
-  - L170 CPU at its ceiling holds despite both memory figures
-  - L176 CPU crossing its ceiling during a slow memory probe holds the next start
-  - L177 unknown commit holds an extra start
-  - L178 unknown RAM holds an extra start
-  - L179 unknown CPU holds an extra start
-  - L180 the first harness always starts even without resource readings
-  - L181 commit holds name free GB and the growth budget
-  - L182 RAM holds name available GB
-  - L183 CPU holds name percent
-  - L185 CPU warmup holds until a full window is collected
-  - L187 the full CPU window keeps the ceiling
-  - L189 a new CPU sample replaces the oldest
-  - L191 an unavailable CPU sample holds until it ages out
-- **L213 6. a harness and its descendants have a limit**
-  - L214 the fixture exercises the wait with a shorter limit than production
-  - L229 the fixture really started its never-ending descendant
-  - L234 a harness over its limit is counted failed
-  - L235 its failing line names the time limit
-  - L237 the never-ending descendant was ended with its parent
-  - L239 a harness that finishes in time keeps its own exit and output
-- **L249 8. a harness's own \"<Name>: N FAILED of TOTAL\" tally follows its assertions, live and in a kept run**
-  - L253 fixture: the tally headed by the harness's name is one of its three red lines
-  - L254 live: a covered assertion covers its exit and its own tally
-  - L256 live: the runner tags the tally known with the assertion
-  - L258 live: the tally without its total, as YoungBankCheck prints it, follows too
-  - L261 live: an uncovered assertion keeps itself, the exit and the tally NEW
-  - L265 a tally headed by another name is an assertion and stays NEW
-  - L266 counts and tallies alone never cover a red
-  - L274 kept: the shell and the common judge read fixture
-  - L277 kept: an untagged log of the tally is known red only
-  - L283 kept: a run the unmended runner tagged NEW is rejudged known red only
+- **L78 1. the fixture's known red**
+- **L84 3. the second**
+  - L103 the fixture exits with one failing assertion
+  - L104 passing FAILS labels and section titles stay out of reds
+  - L105 exact main lines cover the fixture
+  - L107 exact red lines preserve literal pipe characters
+  - L108 a harness-scoped part covers its assertion and both counts
+  - L109 another harness's part covers nothing
+  - L110 counts alone never cover a red
+  - L112 a second assertion keeps its counts NEW too
+  - L113 an exit with no assertion remains NEW
+  - L114 one-time qualified crash parts retain their explicit approval
+  - L117 the runner tags covered assertion and count known
+  - L118 the quiet report keeps the same verdict
+  - L119 without a record the report has no tags
+  - L120 a missing record reads as null
+  - L123 a mending batch loses its exact-record cover too
+  - L125 explicit one-time words can pass a retired line
+  - L128 late failing assertions reach the judge
+  - L131 metadata and comment lines read back intact
+- **L132 one judge through the runner, batch check and publisher entry point**
+  - L143 runner and both shell callers agree for fixture
+  - L144 the shell names the extra assertion
+  - L147 an older untagged log gets the same verdict
+  - L149 inconsistent runner tags fail closed
+  - L150 a missing summary fails closed
+  - L151 a zero-harness summary fails closed
+- **L162 7. another harness starts only with room for its memory and CPU**
+  - L169 the free commit reserves both running harnesses' remaining growth
+  - L170 one more starts at the commit and RAM floors, below the CPU ceiling
+  - L172 a byte-short commitment holds the next start
+  - L173 room for only the new child still holds while the others can grow
+  - L174 fully committed children need only one more harness's budget
+  - L175 unknown child commitment reserves its full growth
+  - L177 RAM just below its floor holds despite free commit
+  - L179 CPU at its ceiling holds despite both memory figures
+  - L185 CPU crossing its ceiling during a slow memory probe holds the next start
+  - L186 unknown commit holds an extra start
+  - L187 unknown RAM holds an extra start
+  - L188 unknown CPU holds an extra start
+  - L189 the first harness always starts even without resource readings
+  - L190 commit holds name free GB and the growth budget
+  - L191 RAM holds name available GB
+  - L192 CPU holds name percent
+  - L194 CPU warmup holds until a full window is collected
+  - L196 the full CPU window keeps the ceiling
+  - L198 a new CPU sample replaces the oldest
+  - L200 an unavailable CPU sample holds until it ages out
+- **L218 6. a harness and its descendants have a limit**
+  - L219 the fixture exercises the wait with a shorter limit than production
+  - L228 the fixture really started its never-ending descendant
+  - L233 a harness over its limit is counted failed
+  - L234 its failing line names the time limit
+  - L236 the never-ending descendant was ended with its parent
+  - L238 a harness that finishes in time keeps its own exit and output
+- **L248 8. a harness's own \"<Name>: N FAILED of TOTAL\" tally follows its assertions, live and in a kept run**
+  - L252 fixture: the tally headed by the harness's name is one of its three red lines
+  - L253 live: a covered assertion covers its exit and its own tally
+  - L255 live: the runner tags the tally known with the assertion
+  - L257 live: the tally without its total, as YoungBankCheck prints it, follows too
+  - L260 live: an uncovered assertion keeps itself, the exit and the tally NEW
+  - L264 a tally headed by another name is an assertion and stays NEW
+  - L265 counts and tallies alone never cover a red
+  - L273 kept: the shell and the common judge read fixture
+  - L276 kept: an untagged log of the tally is known red only
+  - L282 kept: a run the unmended runner tagged NEW is rejudged known red only
+- **L303 9. a harness out of memory on a thread not its main ends at once, its own red**
+  - L310 fixture: without AllChecks' option the thread outlives its error
+  - L311 ...and the child hangs until its limit ends it
+  - L317 the fixture's known assertion came before its end
+  - L318 as AllChecks starts it the child ends itself within
+  - L320 its failing lines name the error
+  - L321 the known assertion covers neither the error nor the exit
+  - L323 the shell's judge names it NEW, the error in its lines
 
 ## LabourCheck.java - 288 labelled assertions
 
