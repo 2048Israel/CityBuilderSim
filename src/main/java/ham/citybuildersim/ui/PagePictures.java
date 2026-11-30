@@ -57,8 +57,8 @@ public final class PagePictures {
 
     private PagePictures() { }
 
-    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief). */
-    static final int WIDTH = 1920, HEIGHT = 1080;
+    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief), or the laptop's by -Dpictures.width and -Dpictures.height (UX3). */
+    static final int WIDTH = Integer.getInteger("pictures.width", 1920), HEIGHT = Integer.getInteger("pictures.height", 1080);
 
     /** How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). */
     static final int SETTLE_MS = 400;

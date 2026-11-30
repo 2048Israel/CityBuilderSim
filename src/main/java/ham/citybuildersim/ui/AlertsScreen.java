@@ -194,13 +194,18 @@ final class AlertsScreen {
         Region square = Pieces.iconSquare(AlertRow.icon(a.kind()), tone, 38, 20);
         Label title = words(a.title(), Palette.strong(Palette.SIZE_LEAD, Palette.TEXT_HEAD));
         Label since = words((a.isBad() ? "Bad" : "Warning") + " · " + a.kind().label() + (a.count() > 1 ? " · " + a.count() + " of them" : "")
-                + " · " + AlertRow.since(a).toLowerCase(), Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+                + " · " + small(AlertRow.since(a)), Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         VBox said = Kept.column(2, title, since);
         HBox.setHgrow(said, Priority.ALWAYS);
         HBox row = Kept.row(10, square, said);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setStyle("-fx-padding: 4 0 0 0;");
         return row;
+    }
+
+    /** The same words in the middle of a line: the first letter small, a month's name left as it is. */
+    private static String small(String said) {
+        return Character.toLowerCase(said.charAt(0)) + said.substring(1);
     }
 
     /** Four tiles: the figure, the step it crossed, the one that would bring it back, and how long it has been open. */

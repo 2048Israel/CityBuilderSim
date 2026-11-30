@@ -239,6 +239,11 @@ public final class Alerts {
     public record Reading(Kind kind, boolean holds, boolean bad, double value, double[] steps, boolean higherWorse, int atLeast,
                           Unit unit, String title, String line, int count, List<Page> pages, CityNeeds.Need need, List<String> said) {
 
+        /** A row's reading and the hot money's reason start in the small letters their own places want: here the line stands alone, a sentence. */
+        public Reading {
+            line = line.isEmpty() ? line : Character.toUpperCase(line.charAt(0)) + line.substring(1);
+        }
+
         /** How many of its steps the figure has crossed, at least 1 while it holds and 0 while it does not. */
         public int step() {
             return holds ? Math.max(atLeast, crossed()) : 0;
