@@ -1,4 +1,4 @@
-# BankRulesCheck.java - 1,236 lines · 39 methods · 7 constants · harnesses
+# BankRulesCheck.java - 1,250 lines · 39 methods · 7 constants · harnesses
 
 `ham/citybuildersim/BankRulesCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -9,7 +9,7 @@
 > Sections 3f to 3h (WM1): a collateral repriced after the month's last settle
 > is no loan past it, and the next settle proves the call was met or owed.
 
-**Uses:** [LongPlaytest](LongPlaytest.md) (55), [CentralBank](CentralBank.md) (43), [MoneyAudit](MoneyAudit.md) (40), [BankRules](BankRules.md) (38), [Bank](Bank.md) (37), [Game](Game.md) (35), [LongTermBond](LongTermBond.md) (26), [GameFiles](GameFiles.md) (18), [DebtManager](DebtManager.md) (17), [CallTree](CallTree.md) (8), [ForeignAccounts](ForeignAccounts.md) (8), [YieldCurve](YieldCurve.md) (7), [SectorStatements](SectorStatements.md) (6), [ForeignCheck](ForeignCheck.md) (6), [Mortgage](Mortgage.md) (6), [Exchange](Exchange.md) (5), [TempDirs](TempDirs.md) (4), [Sectors](Sectors.md) (4), [CentralBankCheck](CentralBankCheck.md) (4), [Debt](Debt.md) (3), [ShortTermTBill](ShortTermTBill.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [GameVersion](GameVersion.md) (1), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (1), [Founding](Founding.md) (1)
+**Uses:** [LongPlaytest](LongPlaytest.md) (57), [CentralBank](CentralBank.md) (44), [MoneyAudit](MoneyAudit.md) (41), [BankRules](BankRules.md) (38), [Bank](Bank.md) (37), [Game](Game.md) (35), [LongTermBond](LongTermBond.md) (26), [GameFiles](GameFiles.md) (18), [DebtManager](DebtManager.md) (17), [CallTree](CallTree.md) (8), [ForeignAccounts](ForeignAccounts.md) (8), [YieldCurve](YieldCurve.md) (7), [SectorStatements](SectorStatements.md) (6), [ForeignCheck](ForeignCheck.md) (6), [Mortgage](Mortgage.md) (6), [Exchange](Exchange.md) (5), [TempDirs](TempDirs.md) (4), [Sectors](Sectors.md) (4), [CentralBankCheck](CentralBankCheck.md) (4), [Debt](Debt.md) (3), [ShortTermTBill](ShortTermTBill.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [GameVersion](GameVersion.md) (1), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (1), [Founding](Founding.md) (1)
 
 **Used by (3):** [CentralBankCheck](CentralBankCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -44,7 +44,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 16 | 1221 | **type** `public final class BankRulesCheck` | The window against collateral and the bank's rules as the player's dials. |
+| 16 | 1235 | **type** `public final class BankRulesCheck` | The window against collateral and the bank's rules as the player's dials. |
 | 21 | 4 | `static void check(String label, boolean ok)` |  |
 | 26 | 5 | `static void silently(Runnable action)` |  |
 | 33 | 15 | `static boolean dueLiabilityRowsFoot(Bank bank)` | Add the displayed liability rows themselves; the model's enum list cannot stand in for a missing visible row. |
@@ -66,7 +66,7 @@
 | 550 | 34 | `static void coldCallableTreePrefixes()` |  |
 | 586 | 113 | `static void rolloverLaw() throws Exception` | Actual capital actions do not forgive debt; new credit and the next rollover use the live cap. |
 
-### THE MARGIN CALL (WM1, 2026-11-29) (lines 700-1236)
+### THE MARGIN CALL (WM1, 2026-11-29) (lines 700-1250)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -90,6 +90,6 @@
 | 930 | 6 | `static void lendPast(Game g, double x)` | Lends at the window past every limit: the capacity callback broken, then put back. |
 | 938 | 6 | `static void settlePast(Game g, double owed)` | ...and settles past them. |
 | 945 | 33 | `static void lentPastLaw()` |  |
-| 979 | 40 | `static void callMissedLaw() throws ReflectiveOperationException` |  |
-| 1020 | 216 | `public static void main(String[] args) throws Exception` |  |
+| 979 | 54 | `static void callMissedLaw() throws ReflectiveOperationException` |  |
+| 1034 | 216 | `public static void main(String[] args) throws Exception` |  |
 

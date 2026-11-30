@@ -1568,7 +1568,7 @@ public class LongPlaytest {
         /**
          * One settle: the month, what stood as it opened, the cap it was struck under, what it left lent and of that what it left
          * owed past its call, the reserves left, and the principal that moved with no advance and no repayment to show for it -
-         * since the settle before it, and in it.
+         * since it was last read (the settle before it, or the audit between), and in it.
          */
         record Settle(int month, double opened, double cap, double closed, double deferred, double reservesLeft,
                       double driftSince, double driftIn) {
@@ -1585,13 +1585,28 @@ public class LongPlaytest {
         final Game city;
         /** The settles since the last audit, in order. */
         final List<Settle> settles = new ArrayList<>();
-        private double opened, cap, openedFlow, lastClosed = Double.NaN, lastFlow;
+        private double opened, cap, openedFlow, since, lastHeld, lastFlow;
         private int lastMonth;
 
-        WindowWatch(Game city) { this.city = city; }
+        WindowWatch(Game city) {
+            this.city = city;
+            reread();
+        }
 
         /** The month's principal lent less repaid, the central bank's own two lines: cleared at the top of a month. */
         private double flow() { return city.getCentralBank().getAdvancedToBank() - city.getCentralBank().getRepaidByBank(); }
+
+        /** What the principal has moved by since it was last read with no line to show for it: the same month's lines have gone on counting, a new month's began at nothing. */
+        double drift() {
+            return city.getCentralBank().getAdvancesToBank() - lastHeld - (flow() - (city.getMonth() == lastMonth ? lastFlow : 0));
+        }
+
+        /** Reads the principal and its lines as they stand. */
+        void reread() {
+            lastHeld = city.getCentralBank().getAdvancesToBank();
+            lastFlow = flow();
+            lastMonth = city.getMonth();
+        }
 
         @Override public void accept(Boolean closed) {
             CentralBank cb = city.getCentralBank();
@@ -1599,17 +1614,13 @@ public class LongPlaytest {
                 opened = cb.getAdvancesToBank();
                 cap = cap(city.getBank());
                 openedFlow = flow();
+                since = drift();
                 return;
             }
-            double held = cb.getAdvancesToBank(), flow = flow();
-            // Since the settle before: the same month's lines have gone on counting, a new month's began at nothing.
-            double since = Double.isNaN(lastClosed) ? 0
-                    : opened - lastClosed - (openedFlow - (city.getMonth() == lastMonth ? lastFlow : 0));
+            double held = cb.getAdvancesToBank();
             settles.add(new Settle(city.getMonth(), opened, cap, held, cb.getWindowDeferred(), cb.getReserves(),
-                    since, held - opened - (flow - openedFlow)));
-            lastClosed = held;
-            lastFlow = flow;
-            lastMonth = city.getMonth();
+                    since, held - opened - (flow() - openedFlow)));
+            reread();
         }
 
         /** The most the window may lend this bank as it stands: its collateral after haircuts, times its own rule. */
@@ -1649,7 +1660,7 @@ public class LongPlaytest {
             flag(s.month(), WINDOW_CALL_SPARED, String.format("owed $%,.9f, reserves left $%,.9f", s.deferred(), s.reservesLeft()));
         }
         if (Math.abs(s.driftSince()) > s.cent() || Math.abs(s.driftIn()) > s.cent()) {
-            flag(s.month(), WINDOW_WRITTEN_OFF, String.format("$%,.9f since the settle before, $%,.9f in it; opened on $%,.9f, closed on $%,.9f",
+            flag(s.month(), WINDOW_WRITTEN_OFF, String.format("$%,.9f since it was last read, $%,.9f in the settle; opened on $%,.9f, closed on $%,.9f",
                     s.driftSince(), s.driftIn(), s.opened(), s.closed()));
         }
         if (s.shortfall() > s.cent()) {
@@ -1685,6 +1696,12 @@ public class LongPlaytest {
         double repriced = WindowWatch.cap(bank), collateral = repriced;
         boolean said = false;
         WindowWatch watch = WindowWatch.of(g);
+        if (watch != null) {
+            if (Math.abs(watch.drift()) > MoneyAudit.tolerance(held)) {
+                flag(month, WINDOW_WRITTEN_OFF, String.format("$%,.9f since the last settle; held $%,.9f", watch.drift(), held));
+            }
+            watch.reread();
+        }
         if (watch != null && !watch.settles.isEmpty()) {
             for (WindowWatch.Settle s : watch.settles) said = auditWindowSettle(s);
             collateral = watch.last().cap();

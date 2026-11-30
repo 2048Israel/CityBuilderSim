@@ -1015,6 +1015,20 @@ public final class BankRulesCheck {
             check(broken + ": it is a finding", auditOf(g).equals(java.util.Set.of(finding)));
             g.settleProbeForTest = null;
         }
+        // ...and the same month's: the shortfall dropped after its last settle instead of left for the next one to call.
+        Repricing r = pegBreak("wm1-missed-late");
+        CentralBank cb = r.city().getCentralBank();
+        r.cause().run();
+        month(r.city());
+        double[] books = cb.toSaveArray();
+        books[0] = r.city().getBank().windowCreditLimit();
+        check("written off after the settle: fixture: the collateral fell under the window", r.happened().getAsBoolean()
+                && cb.getAdvancesToBank() > books[0] + MoneyAudit.CENT);
+        cb.restore(books);
+        check("written off after the settle: the window's end is inside the cap: until WM1 the audit let it by",
+                !auditUntilWm1(r.city()).contains(LongPlaytest.WINDOW_LENT_PAST));
+        check("written off after the settle: it is a finding", auditOf(r.city()).equals(java.util.Set.of(LongPlaytest.WINDOW_WRITTEN_OFF)));
+        r.city().settleProbeForTest = null;
     }
 
     public static void main(String[] args) throws Exception {
