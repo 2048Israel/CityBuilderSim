@@ -665,6 +665,8 @@ public final class FrameBench {
             ScrollPane sp = ui.frame.scroller();
             at[4] = sp.getContent().getLayoutBounds().getHeight();
             boolean[] redrawn = {false};
+            // Before the step is asked for, so the redraw's hold is walked first in each pulse and still waits when the step runs.
+            if (when == Taken.REDRAW) ui.redraw();
             pulses(() -> {
                 if (when == Taken.REDRAW && !redrawn[0]) {
                     redrawn[0] = true;
@@ -680,7 +682,6 @@ public final class FrameBench {
                 head(px);
                 return true;
             });
-            if (when == Taken.REDRAW) ui.redraw();
             if (when == Taken.BEFORE) hand.run();
             if (when != Taken.REDRAW) ends.run();
         });
