@@ -1,4 +1,3 @@
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — KT2, the Sectors list's kept month — 2026-11-30, ready, see docs/queue/KT2-notes.md
 The nightly of 2026-11-29 read the Sectors list's kept month at 47.1 ms against KEPT_SECTORS_MS 18, from 6.16 on 0.9.215.
