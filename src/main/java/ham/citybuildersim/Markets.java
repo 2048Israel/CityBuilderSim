@@ -1,6 +1,5 @@
 package ham.citybuildersim;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -361,8 +360,6 @@ public final class Markets {
             bid += cityBid;
         }
 
-        double fill = Math.min(offered, bid);
-
         /*
          * THE RECEIPTS ARE THE BOOKINGS (MKR1, 2026-11-29; REV-MKR1 2). Each
          * buyer's take is its share() of the fill, handed over seller by seller
@@ -374,10 +371,9 @@ public final class Markets {
          * sellers did not give, exactly: nothing when they cover it.
          */
         int sellers = makers.size() + 1;
-        double[] onOffer = new double[sellers], left = new double[sellers], leftRest = new double[sellers];
+        double[] onOffer = new double[sellers];
         for (int i = 0; i < makers.size(); i++) onOffer[i] = Math.max(0, offers[i]);
         onOffer[makers.size()] = cityOffer;
-        System.arraycopy(onOffer, 0, left, 0, sellers);
         // ...the buyers in turn, the city last; and what each was handed, booked
         int buyers = users.size() + 1, cityAt = users.size();
         double[] asks = new double[buyers];
@@ -406,21 +402,7 @@ public final class Markets {
             makers.get(i).takeFromStock(g, units);
             city.cityBought(t);
         };
-        double[][] stillShort = new double[buyers][];
-        for (int j = 0; j < buyers; j++) stillShort[j] = new double[] { Math.max(0, asks[j]), 0 };
-        boolean covered = covers(onOffer, asks);
-        if (fill > 0) {
-            for (int j = 0; j < buyers; j++) {
-                if (asks[j] <= 0) continue;
-                handOver(stillShort[j], share(asks[j], covered, fill, bid), onOffer, offered, left, leftRest, to[j]);
-            }
-            // A SHORT FILL SELLS EVERY OFFER WHOLE (MKR1): the shares round, so what they left of the
-            // offers goes to whoever is still short, in turn, before the world sells anybody anything.
-            if (!covered) for (int j = 0; j < buyers; j++) {
-                double[] still = stillShort[j];
-                if (still[0] > 0) handOver(still, still[0] + still[1], onOffer, offered, left, leftRest, to[j]);
-            }
-        }
+        double[][] stillShort = allocate(onOffer, offered, asks, bid, to);
 
         // the shortfall, from the world: what each buyer still needs, exactly - its
         // double, and the rest below its last digit as a trade of its own where there is one
@@ -456,35 +438,50 @@ public final class Markets {
 
     /**
      * A buyer's share of the month's local fill: its whole bid, exactly, when
-     * the offers cover the bids (covers(), on their exact sums), its pro rata
-     * share otherwise.
+     * the offers cover the bids (fill >= bid), its pro rata share otherwise.
+     * The sums are doubles, which round either way: allocate() closes what they
+     * get wrong, so the share is who gets what, never how much is got in all.
      * WHY (MKR1, 2026-11-29): it was bid x fill / bid, and with fill == bid
      * x * x / x rounds a step either way in about one bid in twelve; a step
      * low was bought from the world as an import (RefineryCheck's town, m18:
      * 9.09e-13 barrels, 2^-40, against "imported == 0"), a step high taken
      * from the makers past the bid.
      */
-    private static double share(double asked, boolean covered, double fill, double bid) {
+    private static double share(double asked, double fill, double bid) {
         if (asked <= 0 || bid <= 0) return 0;
-        return covered ? asked : Math.min(asked, asked * fill / bid);
+        return fill >= bid ? asked : Math.min(asked, asked * fill / bid);
     }
 
     /**
-     * Whether the offers cover the bids, on their exact sums. WHY (MKR1,
-     * REV-MKR1 2): the doubles' own sums round, either way, so offers that
-     * covered the bids to the bit could sum a step short of them, and every
-     * buyer was given a pro rata share a hair short and the world sold the
-     * hair.
+     * One clearing's hand-over, whole (THE RECEIPTS ARE THE BOOKINGS): what
+     * each seller offers (`onOffer`: the makers, then the city's release),
+     * handed to the buyers (`asks`: the sectors, then the city) in turn, each
+     * give through the buyer's own `to`, and what each buyer still needs
+     * after, exactly, as a pair ({ double, rest }, less()): the world sells
+     * that. `offered` and `bid` are the doubles' sums the market struck on.
+     * Bids the offers cover, on their exact sums, leave nothing needed; offers
+     * the bids pass are sold whole.
      */
-    private static boolean covers(double[] onOffer, double[] asks) {
-        BigDecimal offered = BigDecimal.ZERO, asked = BigDecimal.ZERO;
-        for (double o : onOffer) if (o > 0) offered = offered.add(new BigDecimal(o));
-        for (double a : asks) if (a > 0) asked = asked.add(new BigDecimal(a));
-        return offered.compareTo(asked) >= 0;
+    static double[][] allocate(double[] onOffer, double offered, double[] asks, double bid, Give[] to) {
+        double[] left = onOffer.clone(), leftRest = new double[onOffer.length];
+        double[][] needs = new double[asks.length][];
+        for (int j = 0; j < asks.length; j++) needs[j] = new double[] { Math.max(0, asks[j]), 0 };
+        double fill = Math.min(offered, bid);
+        if (!(fill > 0)) return needs;
+        for (int j = 0; j < asks.length; j++) {
+            if (asks[j] > 0) handOver(needs[j], share(asks[j], fill, bid), onOffer, offered, left, leftRest, to[j]);
+        }
+        // AND EVERY OFFER THAT SOMEBODY STILL NEEDS IS SOLD (MKR1): the shares, and the doubles' sums they are struck
+        // on, round either way, so what they left of the offers goes to whoever is still short, in turn, before the
+        // world sells anybody anything. After it no buyer is short or no offer has anything left.
+        for (int j = 0; j < asks.length; j++) {
+            if (needs[j][0] > 0) handOver(needs[j], needs[j][0] + needs[j][1], onOffer, offered, left, leftRest, to[j]);
+        }
+        return needs;
     }
 
     /** One give of a hand-over: seller `seller` (onOffer's index) hands the buyer `units`, booked as its own trade. */
-    private interface Give { void units(int seller, double units); }
+    interface Give { void units(int seller, double units); }
 
     /** How many times a hand-over goes round the sellers for what is still to give before it stops: a covered need closes in one or two (handOver()). */
     static final int HAND_OVER_ROUNDS = 64;
@@ -500,10 +497,10 @@ public final class Markets {
      * round the sellers again, whoever has some left gives what is still to
      * give, until nobody can give more; each give is at most what the buyer
      * still wants and the double part of each pair (giveOf()). So the gives
-     * and the shortfall sum to the bid to the bit, no seller gives past its
-     * offer, and a buyer the offers cover is given its whole bid: with what is
-     * left of the offers at least the need, the double part of what is left is
-     * at least the need's, so every round closes the need or empties an offer.
+     * and the shortfall sum to the bid to the bit, and no seller gives past its
+     * offer. Each give empties the double part of the need or of an offer (the
+     * lesser of the two), and what is then left of that pair is its rest, a
+     * double alone; so it ends with the need closed or the offers sold.
      * WHY (MKR1, REV-MKR1 1 and 2): each seller gave take x offer / offered,
      * which rounds (a lone seller offering twice the bid gave x * 2x / 2x, a
      * step short, and nobody booked the step); then the gives were rounded

@@ -3512,6 +3512,7 @@ public class SaveFileCheck {
         cleanUp(root);
 
         acuteSicknessCrossesASave();
+        shedRestCrossesASave();
         landLoadFallbacks();
         LoadConservation.run(args);
         fails += LoadConservation.fails;
@@ -3803,6 +3804,57 @@ public class SaveFileCheck {
         assertTrue("an old save without acute shares loads none, even over a city that had them",
                 java.util.Arrays.stream(back.getSickness().getAcuteShares()).allMatch(v -> v == 0)
                 && java.util.Arrays.equals(city.getSickness().getState(), back.getSickness().getState()));
+    }
+
+    /**
+     * What a shed holds past its stock's last digit (Sector.getStockRest, MKR1), read by reflection: this compiles on a Sector from before
+     * the rest, which has none and reads 0, so a harness can be run against the older code to see it fail.
+     */
+    static double shedRest(Sector s, Good g) {
+        try {
+            return (Double) Sector.class.getMethod("getStockRest", Good.class).invoke(s, g);
+        } catch (NoSuchMethodException e) {
+            return 0;
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * A SHED'S REST CROSSES A SAVE (MKR1, REV-MKR1 2). A shed that sold w = S/4 + S * 2^-54 of its S, a power of two, holds S - w, which
+     * no double does: its stock is the double at or below it and its rest the remainder (Sector.takeFromStock(), Markets.less()). Both
+     * are saved (SectorState.stock, SectorState.stockRest) and read back by the load, to the bit, and together are S - w exactly.
+     */
+    static void shedRestCrossesASave() throws IOException {
+        System.out.println("\n--- a shed's rest, what its stock's double cannot hold, crosses a save (MKR1) ---");
+        Game city = new Game(GameFiles.scratch("savecheck-shedrest"));
+        quietly(city::run);
+        Good good = Good.THERMAL_COAL;
+        Sector mine = null;
+        for (Sector s : city.getSectors().all()) if (s.isMaker(good)) { mine = s; break; }
+        assertTrue("fixture: a sector makes " + good + ", and the good is stockable", mine != null && good.stockable());
+        if (mine == null) return;
+        double held = 4096, sold = held / 4 + held * Math.scalb(1.0, -54);
+        java.math.BigDecimal truth = new java.math.BigDecimal(held).subtract(new java.math.BigDecimal(sold));
+        mine.setStock(good, held);
+        mine.takeFromStock(good, sold);
+        double stock = mine.getStock(good), rest = shedRest(mine, good);
+        java.math.BigDecimal shed = new java.math.BigDecimal(stock).add(new java.math.BigDecimal(rest));
+        System.out.printf("   the shed sold %.15f of %.1f: its stock %.15f and its rest %s; S - w is %s%n", sold, held, stock, rest, truth);
+        assertTrue("fixture: the sale leaves a rest, and the stock and the rest are S - w, exactly (BigDecimal)", rest > 0 && shed.compareTo(truth) == 0);
+        assertTrue("fixture: the stock alone is not S - w: it is below it", new java.math.BigDecimal(stock).compareTo(truth) < 0);
+
+        assertTrue("the shed's city saved", quietlyGet(() -> city.saveGame(10, "shedrest")).ok);
+        Game back = new Game(city.getGameFiles());
+        quietly(() -> back.loadGameSave(10));
+        assertTrue("the shed's city loaded", back.getLoadFailure() == null);
+        Sector twin = back.getSectors().byKey(mine.key());
+        assertTrue("the same sector is there to read", twin != null);
+        if (twin == null) return;
+        bits("the shed's stock crosses the save, to the bit", twin.getStock(good), stock);
+        bits("...and so does its rest, to the bit", shedRest(twin, good), rest);
+        assertTrue("...and together they are S - w, exactly (BigDecimal)",
+                new java.math.BigDecimal(twin.getStock(good)).add(new java.math.BigDecimal(shedRest(twin, good))).compareTo(truth) == 0);
     }
 
     static BuildingsTemplate template(Game game, String name) {
