@@ -129,11 +129,14 @@ rm -f boxdown; wait "$WP"; LABEL='...and takes the box when it answers again'; o
 echo 50 > pct
 
 echo '--- the box is reserved for what is due ---'
-BOX_ --reserve GA 10 > out.txt; LABEL='--reserve says what it did'; ok said 'reserved for GA: no new check starts there for 10 minutes, or until --release GA'
-ran w1 AaCheck; LABEL='a set reservation sends a check here'; ok sh -c "[ $RC = 0 ] && [ '$WHERE' = 'here ' ] && grep -q '^box  *the gate box has GA due (reserved 10 min more); this check runs on the laptop' '$TA/out.txt'"
-BOX_ --release GA > out.txt; ran w1 AaCheck; LABEL='--release opens it'; ok test "$WHERE" = 'box '
+BOX_ --reserve GA 10 > out.txt; LABEL='--reserve says what it did'; ok said 'reserved for GA: no new check but its own starts there for 10 minutes, or until --release GA'
+ran w1 AaCheck; LABEL='a set reservation sends a check here'; ok sh -c "[ $RC = 0 ] && [ '$WHERE' = 'here ' ] && grep -q '^box  *the gate box has GA (reserved, 10 min more); this check runs on the laptop' '$TA/out.txt'"
+BOX_ --reserve W1 10 > out.txt; ran w1 AaCheck; LABEL="...the batch's own one too, while another's stands"; ok test "$WHERE" = 'here '
+BOX_ --release GA > out.txt; ran w1 AaCheck; LABEL='a reservation lets its own batch in'; ok test "$WHERE" = 'box '
+ran w2 AaCheck; LABEL='...and no other'; ok test "$WHERE" = 'here '
+BOX_ --release W1 > out.txt; ran w2 AaCheck; LABEL='--release opens it'; ok test "$WHERE" = 'box '
 BOX_ --reserve GA 0 > out.txt; sleep 1; ran w1 AaCheck; LABEL='an expired reservation does not keep one off, and goes'; ok sh -c "[ '$WHERE' = 'box ' ] && [ ! -e '$TA/boxhome/cbs/reserved/GA' ]"
-BOX_ --reserve > out.txt 2>&1; R1=$?; BOX_ --reserve GA soon > out.txt 2>&1; R2=$?; LABEL='--reserve asks for an id and whole minutes'; ok test "$R1$R2" = 22
+BOX_ --reserve > out.txt 2>&1; R1=$?; BOX_ --reserve GA soon > out.txt 2>&1; R2=$?; BOX_ --reserve GA 5 then > out.txt 2>&1; R3=$?; LABEL='--reserve asks for an id, whole minutes and now or nothing'; ok test "$R1$R2$R3" = 222
 
 echo '--- two checks at once; a caller that stops; a connection that drops ---'
 set_ AaCheck HOLDS; cp "w1/$J/AaCheck.java" "w2/$J/AaCheck.java"; : > runs.log
@@ -142,6 +145,9 @@ start one.txt w1; P1=$CP; rm -f box.held; OUTF=two.txt check w2 AaCheck & P2=$!;
 LABEL='two checks from two worktrees run on the box together'; ok test "$(ls -d boxhome/cbs/runs/check-W[12].* | wc -l | tr -d ' ')" = 2
 rm -f hold; wait "$P1"; R1=$?; wait "$P2"; LABEL='...and both come home'; ok sh -c "grep -q '^suite' '$TA/one.txt' && grep -q '^suite' '$TA/two.txt'"; ok left
 git -C w2 checkout -q -- .
+start quiet.txt w1; BOX_ --reserve KT 10 > out.txt; sleep 5; LABEL='a reservation leaves a check that runs'; ok test -n "$(ls -d boxhome/cbs/runs/check-W1.*)"
+BOX_ --reserve KT 10 now > out.txt; upto "test -e '$TA/here.held'"; LABEL='...with now, a quiet slot stops it, which runs here'; ok alone
+rm -f hold; wait "$CP"; ok grep -q -F 'KT (reserved, 10 min more) came to the gate box, which stopped the check; this check runs on the laptop' quiet.txt; BOX_ --release KT > out.txt
 : > hold; rm -f box.held; ( cd w1 && HOME="$TA/home" PATH="$TA/bin:$PATH" CBS_BUS="$TA/bin/bus" CBS_GATE_SSH="$TA/bin/fake-ssh" CBS_GATE_HOST=box exec sh ./batch-check.sh AaCheck ) > stop.txt 2>&1 & CP=$!
 upto "test -e '$TA/box.held'"; kill -KILL "$CP"; upto '[ -z "$(ls -d "$TA"/boxhome/cbs/runs/check-* 2> /dev/null)" ]'
 LABEL='a batch-check killed outright leaves nothing on the box'; ok alone; ok test "$i" -lt 20; wait "$CP" 2> /dev/null

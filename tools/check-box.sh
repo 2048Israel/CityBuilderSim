@@ -2,8 +2,9 @@
 # A builder's check on the gate box (GB7). batch-check.sh hands its suite, pick or names here: the working tree as it stands,
 # committed or not, goes to the box as a commit of its own; there it compiles and runs in a clone, batch-check.sh's output
 # streams back and its logs land in target/checks. Exit 0, 3, 4 or 1 as batch-check.sh's there; 9: run it here, said why.
-#   bash tools/check-box.sh --reserve ID [MINUTES]   keeps new checks off the box for a gate that is due (10 minutes unless said)
-#   bash tools/check-box.sh --release ID             ends that sooner; a reservation ends by itself
+#   bash tools/check-box.sh --reserve ID [MINUTES] [now]   keeps new checks off the box, but batch ID's own, for what is due there
+#                                          (10 minutes unless said); with now, for a quiet slot, it stops the ones that run too
+#   bash tools/check-box.sh --release ID   ends that sooner; a reservation ends by itself
 # WHY (GB7, Jerus 2026-11-29): the laptop's memory capped the lanes while the box idled. "preserving for gates and ensembles
 # aka when its free its available or if something going in next 5-10 minutes then no". So a check starts there only while no
 # gate, dry run, night or ensemble runs, waits or is reserved; one that comes stops it within seconds, and it runs again here,
@@ -21,7 +22,7 @@ SILENT=60
 list() { paste -s -d, - | sed 's/, */, /g'; }
 
 if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller's beat on stdin, its end the run's
-    RUN=$PWD; P=; echo $$ > pid; mkdir -p tmp
+    RUN=$PWD; P=; LABEL=${2:-check}; echo $$ > pid; mkdir -p tmp
     running() { kill -0 -- "-$P" 2> /dev/null; }
     stop() {
         [ -n "$P" ] || return 0
@@ -32,15 +33,16 @@ if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller'
     for d in "$HOME"/cbs/runs/check-*; do   # what a killed serve left
         [ -d "$d" ] && [ -n "$(find "$d" -maxdepth 0 -mmin +2)" ] && ! kill -0 "$(cat "$d/pid" 2> /dev/null)" 2> /dev/null && rm -rf "$d"
     done
-    heavy() { sh "$RUN/tools/gate-box.sh" --heavy; }
-    reserved() {
+    taken() {   # what the box is for before a check; with "now", of the reservations those that stop one that runs
         for f in "$HOME"/cbs/reserved/*; do
-            [ -f "$f" ] || continue
-            M=$(( ($(cat "$f") - $(date +%s) + 59) / 60 ))
-            if [ "$M" -gt 0 ]; then echo "${f##*/} due (reserved $M min more)"; else rm -f "$f"; fi
+            [ -f "$f" ] && read -r E NOW < "$f" && [ "$E" -gt 0 ] 2> /dev/null || continue
+            M=$(( (E - $(date +%s) + 59) / 60 ))
+            if [ "$M" -le 0 ]; then rm -f "$f"
+            elif [ "${f##*/}" != "$LABEL" ] && [ "${1:-$NOW}" = "$NOW" ]; then echo "${f##*/} (reserved, $M min more)"; fi
         done
+        sh "$RUN/tools/gate-box.sh" --heavy
     }
-    WHY=$({ reserved; heavy; } | grep . | list)
+    WHY=$(taken | grep . | list)
     [ -z "$WHY" ] || { echo "@@cbs-full the gate box has $WHY"; exit 0; }
     if command -v flock > /dev/null; then   # a slot, which dies with its holder
         for n in $(seq "$SLOTS") 0; do
@@ -68,7 +70,7 @@ if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller'
     while kill -0 "$RUNNER" 2> /dev/null; do
         IFS= read -t 2 -r _; R=$?   # a beat each two seconds; above 128 none came in time, else it is the caller's end
         if [ "$R" = 0 ]; then LAST=$SECONDS; elif [ "$R" -le 128 ] || [ $((SECONDS - LAST)) -gt "$SILENT" ]; then exit 1; fi
-        WHY=$(heavy); [ -z "$WHY" ] || { stop; echo "@@cbs-full $WHY came to the gate box, which stopped the check"; exit 0; }
+        WHY=$(taken now | grep . | list); [ -z "$WHY" ] || { stop; echo "@@cbs-full $WHY came to the gate box, which stopped the check"; exit 0; }
     done
     wait "$RUNNER"; CODE=$?
     mkdir -p clone/target/checks; echo "@@cbs-exit $CODE"; echo @@cbs-tar; tar -C clone/target/checks -czf - .
@@ -79,12 +81,13 @@ SSH=${CBS_GATE_SSH:-ssh}; OPTS='-o BatchMode=yes -o ConnectTimeout=8 -o ServerAl
 BOXES=$(echo ${CBS_GATE_HOST-$(cat "$HOME/.cbs-gate-box" 2> /dev/null)})
 answers() { for HOST in $BOXES; do ! $SSH $OPTS -n "$HOST" true > /dev/null 2>&1 || return 0; done; return 1; }
 case ${1:-} in --reserve|--release)
-    ID=$(printf '%s' "${2:-}" | tr -cd 'A-Za-z0-9_-'); MIN=${3:-10}
-    case $ID:$MIN in :*|*:|*:*[!0-9]*) echo "usage: bash tools/check-box.sh --reserve ID [MINUTES] | --release ID" >&2; exit 2 ;; esac
+    ID=$(printf '%s' "${2:-}" | tr -cd 'A-Za-z0-9_-'); MIN=${3:-10}; NOW=${4:-}
+    case $NOW in ''|now) ;; *) ID= ;; esac
+    case $ID:$MIN in :*|*:|*:*[!0-9]*) echo "usage: bash tools/check-box.sh --reserve ID [MINUTES] [now] | --release ID" >&2; exit 2 ;; esac
     answers || { echo "box       no gate box answers ($BOXES): nothing to reserve"; exit 1; }
     if [ "$1" = --release ]; then $SSH $OPTS -n "$HOST" "cd && rm -f cbs/reserved/$ID" && echo "box       $ID's reservation is gone"; exit; fi
-    $SSH $OPTS -n "$HOST" "cd && mkdir -p cbs/reserved && echo \$((\$(date +%s) + $MIN * 60)) > cbs/.$ID && mv cbs/.$ID cbs/reserved/$ID" &&
-        echo "box       reserved for $ID: no new check starts there for $MIN minutes, or until --release $ID"
+    $SSH $OPTS -n "$HOST" "cd && mkdir -p cbs/reserved && echo \$((\$(date +%s) + $MIN * 60)) $NOW > cbs/.$ID && mv cbs/.$ID cbs/reserved/$ID" &&
+        echo "box       reserved for $ID: no new check but its own starts there for $MIN minutes, or until --release $ID${NOW:+, and those that run stop}"
     exit ;;
 esac
 
