@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.*;
 import ham.citybuildersim.ui.Pieces.Rung;
 import ham.citybuildersim.ui.Pieces.Segment;
@@ -224,16 +225,10 @@ final class BankScreen {
     static String mv(double thousands) { return signed(thousands, false); }
 
     /** Money with a true minus when below nothing, abbreviated: "−$2.1M". */
-    static String m(double thousands) {
-        String shown = money(Math.abs(thousands));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + shown;
-    }
+    static String m(double thousands) { return money(thousands); }
 
     /** ...with every digit. */
-    static String mFull(double thousands) {
-        String shown = moneyFull(Math.abs(thousands));
-        return (thousands < 0 && !Money.isZero(shown) ? "−" : "") + shown;
-    }
+    static String mFull(double thousands) { return moneyFull(thousands); }
 
     /* ------------------------------ the frame ------------------------------ */
 
@@ -2057,36 +2052,37 @@ final class BankScreen {
         boolean known = bank.knowsLastMonth();
 
         column.getChildren().add(statementHead("Its income statement"));
-        column.getChildren().add(bookHead(CityCalendar.format(ui.game.getMonth())));
+        Formats.Unit unit = profitUnit(bank);
+        column.getChildren().add(bookHead(CityCalendar.format(ui.game.getMonth()) + " · in " + unit.header()));
 
         VBox byWho = Kept.column(0);
         byWho.getChildren().addAll(
-                line(bank, "From the businesses", Bank.Line.FROM_BUSINESSES, known, false),
-                line(bank, "From the families", Bank.Line.FROM_HOUSEHOLDS, known, false),
-                line(bank, "From the city, on its paper", Bank.Line.FROM_CITY, known, false),
-                line(bank, "The discount on the city's paper, as it is earned", Bank.Line.DISCOUNT, known, false),
-                line(bank, "From the carry trade", Bank.Line.FROM_CARRY, known, false),
-                line(bank, "On its reserves at the central bank", Bank.Line.FROM_RESERVES, known, false),
-                line(bank, "On the businesses' bonds it holds", Bank.Line.FROM_BONDS, known, false));
+                line(bank, "From the businesses", Bank.Line.FROM_BUSINESSES, known, false, unit),
+                line(bank, "From the families", Bank.Line.FROM_HOUSEHOLDS, known, false, unit),
+                line(bank, "From the city, on its paper", Bank.Line.FROM_CITY, known, false, unit),
+                line(bank, "The discount on the city's paper, as it is earned", Bank.Line.DISCOUNT, known, false, unit),
+                line(bank, "From the carry trade", Bank.Line.FROM_CARRY, known, false, unit),
+                line(bank, "On its reserves at the central bank", Bank.Line.FROM_RESERVES, known, false, unit),
+                line(bank, "On the businesses' bonds it holds", Bank.Line.FROM_BONDS, known, false, unit));
         column.getChildren().add(bookLine("Interest earned",
                 bank.thisMonth(Bank.Line.INTEREST), bank.lastMonth(Bank.Line.INTEREST), known,
-                null, byWho, "from whom", openLines));
-        column.getChildren().add(line(bank, "Paid to savers", Bank.Line.SAVERS, known, true));
+                null, byWho, "from whom", openLines, unit));
+        column.getChildren().add(line(bank, "Paid to savers", Bank.Line.SAVERS, known, true, unit));
         column.getChildren().add(line(bank, "Paid for borrowing overnight from the central bank",
-                Bank.Line.WINDOW, known, true));
-        column.getChildren().add(line(bank, "Paid for wholesale borrowing abroad", Bank.Line.WHOLESALE_ABROAD, known, true));
-        column.getChildren().add(total(bank, "Net interest income", Bank.Line.NET_INTEREST, known));
+                Bank.Line.WINDOW, known, true, unit));
+        column.getChildren().add(line(bank, "Paid for wholesale borrowing abroad", Bank.Line.WHOLESALE_ABROAD, known, true, unit));
+        column.getChildren().add(total(bank, "Net interest income", Bank.Line.NET_INTEREST, known, unit));
 
         VBox fees = Kept.column(0);
         fees.getChildren().addAll(
-                line(bank, "On the families' accounts", Bank.Line.ACCOUNT_FEES, known, false),
-                line(bank, "On the businesses' new loans", Bank.Line.LOAN_FEES_PAID, known, false),
+                line(bank, "On the families' accounts", Bank.Line.ACCOUNT_FEES, known, false, unit),
+                line(bank, "On the businesses' new loans", Bank.Line.LOAN_FEES_PAID, known, false, unit),
                 line(bank, "On the families' new borrowing, added to what they owe",
-                        Bank.Line.LOAN_FEES_OWED, known, false),
-                line(bank, "Underwriting the businesses' bonds", Bank.Line.UNDERWRITING, known, false));
+                        Bank.Line.LOAN_FEES_OWED, known, false, unit),
+                line(bank, "Underwriting the businesses' bonds", Bank.Line.UNDERWRITING, known, false, unit));
         column.getChildren().add(bookLine("Fees",
                 bank.thisMonth(Bank.Line.FEES), bank.lastMonth(Bank.Line.FEES), known,
-                null, fees, "on what", openLines));
+                null, fees, "on what", openLines, unit));
 
         /*
          * PROVISIONS, "money set aside for loans expected to go bad" (0.7.8):
@@ -2106,41 +2102,41 @@ final class BankScreen {
                 "%s It holds %s now.", PROVISIONS_INFO, moneyFull(bank.getAllowance()))));
         column.getChildren().add(bookLine("Provisions for loans expected to go bad",
                 -bank.thisMonth(Bank.Line.PROVISIONS), -bank.lastMonth(Bank.Line.PROVISIONS), known,
-                null, provided, "what", openLines));
+                null, provided, "what", openLines, unit));
 
         column.getChildren().add(bookLine("The trading desk",
                 bank.thisMonth(Bank.Line.TRADING), bank.lastMonth(Bank.Line.TRADING), known,
-                null, deskDetail(bank), "what it did", openLines));
+                null, deskDetail(bank), "what it did", openLines, unit));
         if (Math.abs(bank.thisMonth(Bank.Line.PAPER_GAINS)) > 1e-9
                 || Math.abs(bank.lastMonth(Bank.Line.PAPER_GAINS)) > 1e-9) {
             column.getChildren().add(line(bank, "Gains on the city's paper that changed hands",
-                    Bank.Line.PAPER_GAINS, known, false));
+                    Bank.Line.PAPER_GAINS, known, false, unit));
         }
         if (Math.abs(bank.thisMonth(Bank.Line.BOND_GAINS)) > 1e-9
                 || Math.abs(bank.lastMonth(Bank.Line.BOND_GAINS)) > 1e-9) {
             column.getChildren().add(line(bank, "Gains on the businesses' bonds it sold or was repaid",
-                    Bank.Line.BOND_GAINS, known, false));
+                    Bank.Line.BOND_GAINS, known, false, unit));
         }
 
         VBox running = Kept.column(0);
         running.getChildren().addAll(
-                line(bank, "Its staff", Bank.Line.PAYROLL, known, true),
-                line(bank, "Its branches' upkeep", Bank.Line.UPKEEP, known, true));
+                line(bank, "Its staff", Bank.Line.PAYROLL, known, true, unit),
+                line(bank, "Its branches' upkeep", Bank.Line.UPKEEP, known, true, unit));
         column.getChildren().add(bookLine("Staff and branches",
                 -bank.thisMonth(Bank.Line.COSTS), -bank.lastMonth(Bank.Line.COSTS), known,
-                null, running, "what", openLines));
-        column.getChildren().add(total(bank, "Profit before tax", Bank.Line.PRE_TAX, known));
-        column.getChildren().add(line(bank, "Tax", Bank.Line.TAX, known, true));
-        column.getChildren().add(total(bank, "What it kept", Bank.Line.NET, known));
+                null, running, "what", openLines, unit));
+        column.getChildren().add(total(bank, "Profit before tax", Bank.Line.PRE_TAX, known, unit));
+        column.getChildren().add(line(bank, "Tax", Bank.Line.TAX, known, true, unit));
+        column.getChildren().add(total(bank, "What it kept", Bank.Line.NET, known, unit));
         column.getChildren().add(statementNote(String.format(
                 "Tax is paid a month in arrears, on last month's %s of profit: the city's take is "
                 + "struck before the bank knows what it made.", money(bank.getProfitLastMonth()))));
 
         /* ---------------------------- and what it did with it ---------------------------- */
         column.getChildren().add(subHead("And what it did with it"));
-        column.getChildren().add(line(bank, "Paid to its shareholders", Bank.Line.DIVIDENDS, known, true));
-        column.getChildren().add(line(bank, "Its own shares, bought back", Bank.Line.BUYBACKS, known, true));
-        column.getChildren().add(total(bank, "Kept in the bank", Bank.Line.RETAINED, known));
+        column.getChildren().add(line(bank, "Paid to its shareholders", Bank.Line.DIVIDENDS, known, true, unit));
+        column.getChildren().add(line(bank, "Its own shares, bought back", Bank.Line.BUYBACKS, known, true, unit));
+        column.getChildren().add(total(bank, "Kept in the bank", Bank.Line.RETAINED, known, unit));
         column.getChildren().add(statementNote(
                 "Its owners are paid on last month's profit, by its capital - " + bank.payoutDecision() + "."));
 
@@ -2188,15 +2184,32 @@ final class BankScreen {
     }
 
     /** One statement line, this month and last - negated for money going out. */
-    HBox line(Bank bank, String label, Bank.Line which, boolean known, boolean out) {
+    HBox line(Bank bank, String label, Bank.Line which, boolean known, boolean out, Formats.Unit unit) {
         double now = bank.thisMonth(which), then = bank.lastMonth(which);
-        return bookLine(label, out ? -now : now, out ? -then : then, known, null);
+        return bookLine(label, out ? -now : now, out ? -then : then, known, null, unit);
     }
 
     /** One total, this month and last. */
-    VBox total(Bank bank, String label, Bank.Line which, boolean known) {
+    VBox total(Bank bank, String label, Bank.Line which, boolean known, Formats.Unit unit) {
         double now = bank.thisMonth(which);
-        return bookTotal(label, now, bank.lastMonth(which), known, now < 0 ? Palette.BAD : null);
+        return bookTotal(label, now, bank.lastMonth(which), known, now < 0 ? Palette.BAD : null, unit);
+    }
+
+    /** The one unit the income statement's two columns take (UX8): what the largest of the lines of either month needs. */
+    static Formats.Unit profitUnit(Bank bank) {
+        double most = 0;
+        for (Bank.Line l : Bank.Line.values()) {
+            most = Math.max(most, Math.abs(bank.thisMonth(l)));
+            if (bank.knowsLastMonth()) most = Math.max(most, Math.abs(bank.lastMonth(l)));
+        }
+        return Formats.Unit.ofColumn(most * 1000);
+    }
+
+    /** The one unit the balance sheet's columns take (UX8), its key's and the statement's: what the larger of its totals needs, now or a year ago. */
+    static Formats.Unit sheetUnit(Bank bank) {
+        double most = Math.max(Math.abs(bank.sheet(Bank.Sheet.ASSETS)), Math.abs(bank.liabilitiesAndEquity()));
+        if (bank.knowsYearAgo()) most = Math.max(most, Math.max(Math.abs(bank.yearAgo(Bank.Sheet.ASSETS)), Math.abs(bank.yearAgoLiabilitiesAndEquity())));
+        return Formats.Unit.ofColumn(most * 1000);
     }
 
     /** One line of the year, negated for money going out. */
@@ -2468,27 +2481,28 @@ final class BankScreen {
         VBox bars = balanceBars(b.ownsWords(), b.owns(), b.ownsTicks(), b.owesWords(), b.owes(), b.owesTicks(),
                 b.scale(), 220, 22);
         boolean known = bank.knowsYearAgo();
+        Formats.Unit unit = sheetUnit(bank);
         // Kept (KP5): a line of the key is a scope keyed by its sheet line, a total by its name: a line that opens takes none of its neighbours'.
         VBox owns = Kept.column(2, muted("WHAT IT OWNS"));
-        for (SheetPart p : OWNS) owns.getChildren().add(Kept.scope("legend:" + p.line().name(), () -> legendRow(bank, p, known)));
+        for (SheetPart p : OWNS) owns.getChildren().add(Kept.scope("legend:" + p.line().name(), () -> legendRow(bank, p, known, unit)));
         owns.getChildren().add(Kept.scope("legend:" + Bank.Sheet.ALLOWANCE.name(), () -> legendRow(bank,
                 new SheetPart(Bank.Sheet.ALLOWANCE, "Less what it has set aside for loans expected to go bad",
-                        Palette.TEXT_MUTED, true), known)));
+                        Palette.TEXT_MUTED, true), known, unit)));
         owns.getChildren().add(Kept.scope("total:assets", () ->
-                legendTotal("Total assets", bank.sheet(Bank.Sheet.ASSETS), bank.yearAgo(Bank.Sheet.ASSETS), known)));
+                legendTotal("Total assets", bank.sheet(Bank.Sheet.ASSETS), bank.yearAgo(Bank.Sheet.ASSETS), known, unit)));
         VBox owes = Kept.column(2, muted("WHAT IT OWES, AND WHAT IS ITS OWNERS'"));
-        for (SheetPart p : OWES) owes.getChildren().add(Kept.scope("legend:" + p.line().name(), () -> legendRow(bank, p, known)));
+        for (SheetPart p : OWES) owes.getChildren().add(Kept.scope("legend:" + p.line().name(), () -> legendRow(bank, p, known, unit)));
         owes.getChildren().add(Kept.scope("total:liabilities", () -> legendTotal("Total liabilities",
-                bank.sheet(Bank.Sheet.LIABILITIES), bank.yearAgo(Bank.Sheet.LIABILITIES), known)));
+                bank.sheet(Bank.Sheet.LIABILITIES), bank.yearAgo(Bank.Sheet.LIABILITIES), known, unit)));
         owes.getChildren().add(Kept.scope("legend:" + Bank.Sheet.EQUITY.name(), () ->
-                legendRow(bank, new SheetPart(Bank.Sheet.EQUITY, "Its equity", Palette.MONEY, false), known)));
+                legendRow(bank, new SheetPart(Bank.Sheet.EQUITY, "Its equity", Palette.MONEY, false), known, unit)));
         owes.getChildren().add(Kept.scope("total:liabilities and equity", () -> legendTotal("Liabilities and equity",
-                bank.liabilitiesAndEquity(), bank.yearAgoLiabilitiesAndEquity(), known)));
+                bank.liabilitiesAndEquity(), bank.yearAgoLiabilitiesAndEquity(), known, unit)));
         GridPane key = equalColumns(2, 24);
         key.add(owns, 0, 0);
         key.add(owes, 1, 0);
         return card(cardHead(Icons.FINANCES, Palette.MONEY, "WHAT IT OWNS · WHAT IT OWES, AND WHAT IS ITS OWNERS'",
-                        sheetInfo(bank), quiet("as at " + CityCalendar.format(ui.game.getMonth()))),
+                        sheetInfo(bank), quiet("as at " + CityCalendar.format(ui.game.getMonth()) + " · in " + unit.header())),
                 bars, key);
     }
 
@@ -2506,16 +2520,17 @@ final class BankScreen {
         });
     }
 
-    /** A line's move on a year ago: "▲ $1.2M", "▼ $3.4M", nothing when none is on file or it did not move. */
-    static String moved(double now, double then, boolean known) {
+    /** A line's move on a year ago: "▲ 1.2", "▼ 3.4" in the key's unit, nothing when none is on file or it did not move. */
+    static String moved(double now, double then, boolean known, Formats.Unit unit) {
         if (!known) return "";
         double d = now - then;
-        if (Money.nothing(d)) return "";
-        return (d > 0 ? "▲ " : "▼ ") + money(Math.abs(d));
+        String by = Formats.cell(Math.abs(d), unit);
+        if (by.equals(Formats.cell(0, unit))) return "";
+        return (d > 0 ? "▲ " : "▼ ") + by;
     }
 
     /** One line of the key: its swatch, its name with its sentence behind an (i), its figure now and its move on a year ago; the loans and the interim financing open by sector in place. */
-    Node legendRow(Bank bank, SheetPart p, boolean known) {
+    Node legendRow(Bank bank, SheetPart p, boolean known, Formats.Unit unit) {
         double now = bank.sheet(p.line()), then = bank.yearAgo(p.line());
         Region sw = Kept.region();
         sw.setMinSize(10, 10);
@@ -2523,7 +2538,7 @@ final class BankScreen {
         sw.setMaxSize(10, 10);
         sw.setStyle(p.ghost() ? "-fx-background-color: " + p.colour() + "33; -fx-border-color: " + p.colour() + "; -fx-border-width: 1;"
                 : "-fx-background-color: " + p.colour() + "; -fx-background-radius: 2;");
-        VBox detail = bySector(bank, p.line(), known);
+        VBox detail = bySector(bank, p.line(), known, unit);
         String key = "sheet:" + p.line().name();
         boolean opens = detail != null;
         boolean open = opens && openLines.contains(key);
@@ -2541,8 +2556,8 @@ final class BankScreen {
         HBox row = Kept.row(Palette.GAP, sw, name);
         String said = sheetSaid(bank, p.line());
         if (said != null) row.getChildren().add(infoButton(said, true));
-        Label mv = moveFigure(moved(now, then, known));
-        row.getChildren().addAll(figure(mFull(now), Palette.SIZE_LABEL + 1,
+        Label mv = moveFigure(moved(now, then, known, unit));
+        row.getChildren().addAll(figure(Formats.cell(now, unit), Palette.SIZE_LABEL + 1,
                 p.line() == Bank.Sheet.EQUITY && now < 0 ? Palette.BAD : Palette.TEXT_HEAD), mv);
         row.setAlignment(Pos.CENTER_LEFT);
         // Kept (KP5): always in a box of its own, with its detail under it while it is open, so a line that opens
@@ -2556,12 +2571,12 @@ final class BankScreen {
     }
 
     /** A total under a column of the key. */
-    Node legendTotal(String label, double now, double then, boolean known) {
+    Node legendTotal(String label, double now, double then, boolean known, Formats.Unit unit) {
         Label name = words(label, Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
         HBox.setHgrow(name, Priority.ALWAYS);
         name.setMaxWidth(Double.MAX_VALUE);
-        Label mv = moveFigure(moved(now, then, known));
-        HBox row = Kept.row(Palette.GAP, name, figure(mFull(now), Palette.SIZE_LABEL + 1,
+        Label mv = moveFigure(moved(now, then, known, unit));
+        HBox row = Kept.row(Palette.GAP, name, figure(Formats.cell(now, unit), Palette.SIZE_LABEL + 1,
                 now < 0 ? Palette.BAD : Palette.TEXT_HEAD), mv);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setStyle("-fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0; -fx-padding: 3 0 4 18;");
@@ -2569,7 +2584,7 @@ final class BankScreen {
     }
 
     /** The loans or the interim financing by sector, this month and a year ago - null for a line that does not open. */
-    VBox bySector(Bank bank, Bank.Sheet line, boolean known) {
+    VBox bySector(Bank bank, Bank.Sheet line, boolean known, Formats.Unit unit) {
         if (line != Bank.Sheet.BUSINESS_LOANS && line != Bank.Sheet.INTERIM) return null;
         VBox out = Kept.column(0);
         // Kept (KP5): the sectors that owe it, a number that changes, in a scope of their own.
@@ -2578,7 +2593,7 @@ final class BankScreen {
                 double now = line == Bank.Sheet.INTERIM ? bank.getInterimToSector(s) : bank.getLoansToSector(s);
                 double then = line == Bank.Sheet.INTERIM ? bank.yearAgoInterimToSector(s) : bank.yearAgoLoansToSector(s);
                 if (Math.abs(now) > 1e-9 || (known && Math.abs(then) > 1e-9)) {
-                    out.getChildren().add(bookLine(Sectors.KEYS[s], now, then, known, null));
+                    out.getChildren().add(bookLine(Sectors.KEYS[s], now, then, known, null, unit));
                 }
             }
         });
@@ -2696,10 +2711,22 @@ final class BankScreen {
     /** ITS EQUITY IN PARTS: the city's preferred, paid in and retained, now and a year ago, on one scale; a part below nothing drawn leftward in the spent grey. */
     VBox equityParts(Bank bank) {
         boolean known = bank.knowsYearAgo();
+        Bank.Sheet[] parts = {Bank.Sheet.PREFERRED, Bank.Sheet.PAID_IN, Bank.Sheet.RETAINED};
+        double pos = 0, neg = 0;
+        if (bank.knowsEquitySplit()) {
+            for (Bank.Sheet p : parts) {
+                for (double v : new double[] {bank.sheet(p), known ? bank.yearAgo(p) : 0}) {
+                    pos = Math.max(pos, v);
+                    neg = Math.max(neg, -v);
+                }
+            }
+        }
+        final double posMax = pos, negMax = neg;
+        Formats.Unit unit = Formats.Unit.ofColumn(Math.max(pos, neg) * 1000);
         VBox c = card(cardHead(Icons.STAFF, Palette.MONEY, "ITS EQUITY IN PARTS",
                 "Its equity in two parts since 0.7.13's round 2 - what was paid in and what it kept - and since 0.7.14 a "
                 + "third, the city's preferred, ahead of the common. " + sheetSaid(bank, Bank.Sheet.PAID_IN) + " "
-                + sheetSaid(bank, Bank.Sheet.RETAINED), null),
+                + sheetSaid(bank, Bank.Sheet.RETAINED), bank.knowsEquitySplit() ? quiet("in " + unit.header()) : null),
                 big(m(bank.sheet(Bank.Sheet.EQUITY)), bank.sheet(Bank.Sheet.EQUITY) < 0 ? Palette.BAD : Palette.TEXT_HEAD));
         if (!bank.knowsEquitySplit()) {
             c.getChildren().add(Kept.scope("no split", () -> line("This city was saved before the bank kept its equity in two parts, and they cannot be "
@@ -2707,16 +2734,7 @@ final class BankScreen {
                     + "it owes.")));
             return c;
         }
-        Bank.Sheet[] parts = {Bank.Sheet.PREFERRED, Bank.Sheet.PAID_IN, Bank.Sheet.RETAINED};
         String[] names = {"the city's preferred", "paid in", "retained"};
-        double pos = 0, neg = 0;
-        for (Bank.Sheet p : parts) {
-            for (double v : new double[] {bank.sheet(p), known ? bank.yearAgo(p) : 0}) {
-                pos = Math.max(pos, v);
-                neg = Math.max(neg, -v);
-            }
-        }
-        final double posMax = pos, negMax = neg;
         GridPane g = Kept.grid();
         g.setHgap(Palette.GAP);
         g.setVgap(2);
@@ -2737,13 +2755,13 @@ final class BankScreen {
                 name.setAlignment(Pos.CENTER_LEFT);
                 g.add(name, 0, r);
                 g.add(rank(now, posMax, negMax, Palette.MONEY), 1, r);
-                g.add(figure(mFull(now), Palette.SIZE_LABEL + 1, now < 0 ? Palette.TEXT_SPENT : Palette.TEXT_HEAD), 2, r);
+                g.add(figure(Formats.cell(now, unit), Palette.SIZE_LABEL + 1, now < 0 ? Palette.TEXT_SPENT : Palette.TEXT_HEAD), 2, r);
                 if (known) {
                     Kept.scope("a year ago", () -> {
                         double then = bank.yearAgo(parts[at]);
                         g.add(muted("a year ago"), 0, r + 1);
                         g.add(rank(then, posMax, negMax, Palette.MONEY_LIGHT), 1, r + 1);
-                        g.add(figure(mFull(then), Palette.SIZE_LABEL, Palette.TEXT_MUTED), 2, r + 1);
+                        g.add(figure(Formats.cell(then, unit), Palette.SIZE_LABEL, Palette.TEXT_MUTED), 2, r + 1);
                     });
                 }
             });
@@ -2767,51 +2785,52 @@ final class BankScreen {
         boolean known = bank.knowsYearAgo();
 
         column.getChildren().add(statementHead("Its balance sheet"));
-        column.getChildren().add(bookHead("as at " + CityCalendar.format(ui.game.getMonth()),
+        Formats.Unit unit = sheetUnit(bank);
+        column.getChildren().add(bookHead("as at " + CityCalendar.format(ui.game.getMonth()) + " · in " + unit.header(),
                 "this month", "a year ago"));
 
         /* ------------------------------ what it owns ------------------------------ */
         column.getChildren().add(subHead("What it owns"));
         column.getChildren().add(sheetLine(bank, "Reserves at the central bank", Bank.Sheet.RESERVES, known,
-                said(sheetSaid(bank, Bank.Sheet.RESERVES))));
-        VBox bySector = bySector(bank, Bank.Sheet.BUSINESS_LOANS, known);
+                said(sheetSaid(bank, Bank.Sheet.RESERVES)), unit));
+        VBox bySector = bySector(bank, Bank.Sheet.BUSINESS_LOANS, known, unit);
         column.getChildren().add(sheetLine(bank, "Loans to the businesses", Bank.Sheet.BUSINESS_LOANS, known,
-                bySector, "by sector"));
+                bySector, "by sector", unit));
         column.getChildren().add(sheetLine(bank, "Interim financing", Bank.Sheet.INTERIM, known,
-                bySector(bank, Bank.Sheet.INTERIM, known), "by sector"));
+                bySector(bank, Bank.Sheet.INTERIM, known, unit), "by sector", unit));
         column.getChildren().add(sheetLine(bank, "The landlords' insured mortgages", Bank.Sheet.MORTGAGES, known,
-                said(sheetSaid(bank, Bank.Sheet.MORTGAGES))));
+                said(sheetSaid(bank, Bank.Sheet.MORTGAGES)), unit));
         column.getChildren().add(sheetLine(bank, "The families' credit lines", Bank.Sheet.FAMILIES, known,
-                said(sheetSaid(bank, Bank.Sheet.FAMILIES))));
+                said(sheetSaid(bank, Bank.Sheet.FAMILIES)), unit));
         column.getChildren().add(sheetLine(bank, "Lent to the carry trade", Bank.Sheet.CARRY, known,
-                said(sheetSaid(bank, Bank.Sheet.CARRY))));
+                said(sheetSaid(bank, Bank.Sheet.CARRY)), unit));
         column.getChildren().add(sheetLine(bank, "The city's paper", Bank.Sheet.CITY_PAPER, known,
-                said(sheetSaid(bank, Bank.Sheet.CITY_PAPER))));
+                said(sheetSaid(bank, Bank.Sheet.CITY_PAPER)), unit));
         column.getChildren().add(sheetLine(bank, "The businesses' bonds it holds", Bank.Sheet.BONDS, known,
-                said(sheetSaid(bank, Bank.Sheet.BONDS))));
+                said(sheetSaid(bank, Bank.Sheet.BONDS)), unit));
         column.getChildren().add(sheetLine(bank, "Less what it has set aside for loans expected to go bad",
-                Bank.Sheet.ALLOWANCE, known, said(sheetSaid(bank, Bank.Sheet.ALLOWANCE))));
+                Bank.Sheet.ALLOWANCE, known, said(sheetSaid(bank, Bank.Sheet.ALLOWANCE)), unit));
         column.getChildren().add(sheetLine(bank, "The trading desk's shares, at their mark", Bank.Sheet.DESK, known,
-                said(sheetSaid(bank, Bank.Sheet.DESK))));
+                said(sheetSaid(bank, Bank.Sheet.DESK)), unit));
         column.getChildren().add(bookTotal("Total assets", bank.sheet(Bank.Sheet.ASSETS),
-                bank.yearAgo(Bank.Sheet.ASSETS), known, null));
+                bank.yearAgo(Bank.Sheet.ASSETS), known, null, unit));
 
         /* ------------------------------ what it owes ------------------------------ */
         column.getChildren().add(subHead("What it owes"));
         column.getChildren().add(sheetLine(bank, "Net funding outside settled wholesale",
-                Bank.Sheet.DEPOSIT_FUNDING, known, said(sheetSaid(bank, Bank.Sheet.DEPOSIT_FUNDING))));
+                Bank.Sheet.DEPOSIT_FUNDING, known, said(sheetSaid(bank, Bank.Sheet.DEPOSIT_FUNDING)), unit));
         column.getChildren().add(sheetLine(bank, "Borrowed at the central bank's window", Bank.Sheet.WINDOW, known,
-                said(sheetSaid(bank, Bank.Sheet.WINDOW))));
+                said(sheetSaid(bank, Bank.Sheet.WINDOW)), unit));
         column.getChildren().add(sheetLine(bank, "Wholesale borrowing abroad", Bank.Sheet.WHOLESALE_ABROAD, known,
-                said(sheetSaid(bank, Bank.Sheet.WHOLESALE_ABROAD))));
+                said(sheetSaid(bank, Bank.Sheet.WHOLESALE_ABROAD)), unit));
         column.getChildren().add(sheetLine(bank, "Deposits from abroad", Bank.Sheet.FOREIGN_DEPOSITS, known,
-                said(sheetSaid(bank, Bank.Sheet.FOREIGN_DEPOSITS))));
+                said(sheetSaid(bank, Bank.Sheet.FOREIGN_DEPOSITS)), unit));
         column.getChildren().add(sheetLine(bank, "Shares the desk has sold short", Bank.Sheet.DESK_SHORT, known,
-                said(sheetSaid(bank, Bank.Sheet.DESK_SHORT))));
+                said(sheetSaid(bank, Bank.Sheet.DESK_SHORT)), unit));
         column.getChildren().add(sheetLine(bank, "The discount on the city's paper, not yet earned",
-                Bank.Sheet.UNEARNED_DISCOUNT, known, said(sheetSaid(bank, Bank.Sheet.UNEARNED_DISCOUNT))));
+                Bank.Sheet.UNEARNED_DISCOUNT, known, said(sheetSaid(bank, Bank.Sheet.UNEARNED_DISCOUNT)), unit));
         column.getChildren().add(bookTotal("Total liabilities", bank.sheet(Bank.Sheet.LIABILITIES),
-                bank.yearAgo(Bank.Sheet.LIABILITIES), known, null));
+                bank.yearAgo(Bank.Sheet.LIABILITIES), known, null, unit));
 
         /* ------------------------------ what is left ------------------------------ */
         // Its equity in two parts since 0.7.13's round 2 (Bank, ITS EQUITY, IN
@@ -2821,17 +2840,17 @@ final class BankScreen {
         // The city's preferred, ahead of the common (0.7.14): a line of its own, in the equity.
         column.getChildren().add(bookLine("Preferred shares (the city)",
                 bank.sheet(Bank.Sheet.PREFERRED), bank.yearAgo(Bank.Sheet.PREFERRED), known, null,
-                said(sheetSaid(bank, Bank.Sheet.PREFERRED)), "what", openLines));
+                said(sheetSaid(bank, Bank.Sheet.PREFERRED)), "what", openLines, unit));
         column.getChildren().add(bookLine("Paid-in capital",
                 split ? bank.sheet(Bank.Sheet.PAID_IN) : Double.NaN,
                 split ? bank.yearAgo(Bank.Sheet.PAID_IN) : Double.NaN, known, null,
-                said(sheetSaid(bank, Bank.Sheet.PAID_IN)), "what", openLines));
+                said(sheetSaid(bank, Bank.Sheet.PAID_IN)), "what", openLines, unit));
         column.getChildren().add(bookLine("Retained earnings",
                 split ? bank.sheet(Bank.Sheet.RETAINED) : Double.NaN,
                 split ? bank.yearAgo(Bank.Sheet.RETAINED) : Double.NaN, known, null,
-                said(sheetSaid(bank, Bank.Sheet.RETAINED)), "what", openLines));
+                said(sheetSaid(bank, Bank.Sheet.RETAINED)), "what", openLines, unit));
         column.getChildren().add(bookTotal("Its equity", bank.sheet(Bank.Sheet.EQUITY),
-                bank.yearAgo(Bank.Sheet.EQUITY), known, bank.isInsolvent() ? Palette.BAD : null));
+                bank.yearAgo(Bank.Sheet.EQUITY), known, bank.isInsolvent() ? Palette.BAD : null, unit));
         if (!split) {
             column.getChildren().add(statementNote("This city was saved before the bank kept its equity in two "
                     + "parts, and they cannot be rebuilt: what its buybacks paid was never kept. Its equity is "
@@ -2840,17 +2859,17 @@ final class BankScreen {
         double off = bank.sheetResidual(), offThen = bank.yearAgoResidual();
         boolean unexplained = !bank.sheetAddsUp() || !bank.yearAgoSheetAddsUp();   // BI1: the model's verdict, as the card's
         if (unexplained) {
-            column.getChildren().add(bookLine("Not accounted for", off, offThen, known, Palette.BAD));
+            column.getChildren().add(bookLine("Not accounted for", off, offThen, known, Palette.BAD, unit));
         }
         column.getChildren().add(bookTotal("Liabilities and equity", bank.liabilitiesAndEquity(),
-                bank.yearAgoLiabilitiesAndEquity(), known, bank.isInsolvent() ? Palette.BAD : null));
+                bank.yearAgoLiabilitiesAndEquity(), known, bank.isInsolvent() ? Palette.BAD : null, unit));
 
         /* ------------------------------ beside the sheet ------------------------------ */
         column.getChildren().add(subHead("Beside the sheet"));
         column.getChildren().add(bookLine("Deposits the families hold with it",
-                bank.sheet(Bank.Sheet.HOUSEHOLD_DEPOSITS), bank.yearAgo(Bank.Sheet.HOUSEHOLD_DEPOSITS), known, null));
+                bank.sheet(Bank.Sheet.HOUSEHOLD_DEPOSITS), bank.yearAgo(Bank.Sheet.HOUSEHOLD_DEPOSITS), known, null, unit));
         column.getChildren().add(bookLine("...and the businesses",
-                bank.sheet(Bank.Sheet.SECTOR_DEPOSITS), bank.yearAgo(Bank.Sheet.SECTOR_DEPOSITS), known, null));
+                bank.sheet(Bank.Sheet.SECTOR_DEPOSITS), bank.yearAgo(Bank.Sheet.SECTOR_DEPOSITS), known, null, unit));
         column.getChildren().add(statementNote("Counted for what it can lend and not held on its sheet in "
                 + "full: the families' savings and the businesses' tills are their own money in the city's "
                 + "accounts, and holding them here as well would count every dollar twice. What it has lent "
@@ -2864,12 +2883,12 @@ final class BankScreen {
     }
 
     /** One line of the balance sheet, this month and a year ago, opening into its detail. */
-    VBox sheetLine(Bank bank, String label, Bank.Sheet line, boolean known, VBox detail) {
-        return sheetLine(bank, label, line, known, detail, "what");
+    VBox sheetLine(Bank bank, String label, Bank.Sheet line, boolean known, VBox detail, Formats.Unit unit) {
+        return sheetLine(bank, label, line, known, detail, "what", unit);
     }
 
-    VBox sheetLine(Bank bank, String label, Bank.Sheet line, boolean known, VBox detail, String word) {
-        return bookLine(label, bank.sheet(line), bank.yearAgo(line), known, null, detail, word, openLines);
+    VBox sheetLine(Bank bank, String label, Bank.Sheet line, boolean known, VBox detail, String word, Formats.Unit unit) {
+        return bookLine(label, bank.sheet(line), bank.yearAgo(line), known, null, detail, word, openLines, unit);
     }
 
     /** A line's detail that is a sentence. */

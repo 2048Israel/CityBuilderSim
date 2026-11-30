@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.*;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -208,11 +209,22 @@ public final class Statement {
      * before it was kept (0.7.13).
      */
     public static HBox bookLine(String label, double now, double then, boolean known, String tone) {
-        return bookLine(label, now, then, known, tone, "-fx-padding: 3 0 3 0;");
+        return bookLine(label, now, then, known, tone, (Formats.Unit) null);
+    }
+
+    /** ...in the one unit its statement's columns take (UX8), the unit said at their head; null for each figure in its own. */
+    public static HBox bookLine(String label, double now, double then, boolean known, String tone, Formats.Unit unit) {
+        return bookLine(label, now, then, known, tone, "-fx-padding: 3 0 3 0;", unit);
+    }
+
+    /** A book's figure, in its column's unit, or in its own where the column has none; "—" for one the model does not have. */
+    private static String bookFigure(double thousands, boolean known, Formats.Unit unit) {
+        if (!known || Double.isNaN(thousands)) return "—";
+        return unit == null ? tightMoney(toDollars(thousands)) : Formats.cell(thousands, unit);
     }
 
     /** ...in a style of its own (KP2b: the hand, for a line that opens), given where the line is made and not set again after it. */
-    private static HBox bookLine(String label, double now, double then, boolean known, String tone, String style) {
+    private static HBox bookLine(String label, double now, double then, boolean known, String tone, String style, Formats.Unit unit) {
         return Kept.scope("bookLine", () -> {
 
             Label what = Kept.label(label);
@@ -221,14 +233,14 @@ public final class Statement {
             Region gap = Kept.region();
             HBox.setHgrow(gap, Priority.ALWAYS);
 
-            Label a = Kept.label(Double.isNaN(now) ? "—" : tightMoney(toDollars(now)));
+            Label a = Kept.label(bookFigure(now, true, unit));
             a.setPrefWidth(BOOK_NOW);
             a.setMinWidth(BOOK_NOW);
             a.setAlignment(Pos.CENTER_RIGHT);
             a.setStyle(Palette.figure(Palette.SIZE_BODY,
                     tone == null ? Palette.TEXT_BODY : tone));
 
-            Label b = Kept.label(known && !Double.isNaN(then) ? tightMoney(toDollars(then)) : "—");
+            Label b = Kept.label(bookFigure(then, known, unit));
             b.setPrefWidth(BOOK_THEN);
             b.setMinWidth(BOOK_THEN);
             b.setAlignment(Pos.CENTER_RIGHT);
@@ -255,11 +267,17 @@ public final class Statement {
      */
     public static VBox bookLine(String label, double now, double then, boolean known, String tone,
                           VBox detail, String word, java.util.Set<String> open) {
+        return bookLine(label, now, then, known, tone, detail, word, open, null);
+    }
+
+    /** ...in the one unit its statement's columns take (UX8). */
+    public static VBox bookLine(String label, double now, double then, boolean known, String tone,
+                          VBox detail, String word, java.util.Set<String> open, Formats.Unit unit) {
         // Kept (KP4): a scope of one shape: the line, the box, and the mark a line with something under it has.
         return Kept.scope("bookLine opens", () -> {
 
             HBox row = bookLine(label, now, then, known, tone, detail == null || detail.getChildren().isEmpty() ? "-fx-padding: 3 0 3 0;"
-                    : "-fx-padding: 3 0 3 0; -fx-cursor: hand;");
+                    : "-fx-padding: 3 0 3 0; -fx-cursor: hand;", unit);
             VBox box = Kept.column(0, row);
             box.setMaxWidth(STATEMENT);
             if (detail == null || detail.getChildren().isEmpty()) return box;
@@ -320,6 +338,11 @@ public final class Statement {
      * the toolkit since the bank's income statement wanted it too (0.7.9).
      */
     public static VBox bookTotal(String label, double now, double then, boolean known, String tone) {
+        return bookTotal(label, now, then, known, tone, null);
+    }
+
+    /** ...in the one unit its statement's columns take (UX8). */
+    public static VBox bookTotal(String label, double now, double then, boolean known, String tone, Formats.Unit unit) {
         return Kept.scope("bookTotal", () -> {
 
             Region rule = Kept.region();
@@ -337,14 +360,14 @@ public final class Statement {
             Region gap = Kept.region();
             HBox.setHgrow(gap, Priority.ALWAYS);
 
-            Label a = Kept.label(tightMoney(toDollars(now)));
+            Label a = Kept.label(bookFigure(now, true, unit));
             a.setPrefWidth(BOOK_NOW);
             a.setMinWidth(BOOK_NOW);
             a.setAlignment(Pos.CENTER_RIGHT);
             a.setStyle(Palette.figure(Palette.SIZE_LEAD,
                     tone == null ? Palette.TEXT_HEAD : tone));
 
-            Label b = Kept.label(known ? tightMoney(toDollars(then)) : "—");
+            Label b = Kept.label(bookFigure(then, known, unit));
             b.setPrefWidth(BOOK_THEN);
             b.setMinWidth(BOOK_THEN);
             b.setAlignment(Pos.CENTER_RIGHT);
