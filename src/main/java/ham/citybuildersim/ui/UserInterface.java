@@ -4257,7 +4257,7 @@ public class UserInterface extends Application {
     /* ----- the Credits page (CR1, 2026-11-09) ----- */
 
     /**
-     * The Credits page: the data's, fonts' and libraries' notices and licences in full,
+     * The Credits page: the data's, fonts', icons' and libraries' notices and licences in full,
      * each as Credits reads it from the jar (the game is sold, and those licences ask that the
      * credit reach the player). Drawn like Settings, and scrolled the same way: long legal texts, so
      * it must scroll in the Esc menu (the column in the page) and over the title backdrop (the panel
@@ -4274,7 +4274,7 @@ public class UserInterface extends Application {
         column.setMaxWidth(Region.USE_PREF_SIZE);
 
         column.getChildren().add(statementNote(
-                "The data the city's world is made from, the type it is set in, the libraries and the Java runtime it uses, "
+                "The data the city's world is made from, the type it is set in, the icons it draws, the libraries and the Java runtime it uses, "
                 + "and where their source code is. Their licences and notices are shown in full."));
         for (Credits.Section s : Credits.sections()) {
             column.getChildren().add(statementHead(s.title()));
