@@ -5,6 +5,8 @@
 #   bash tools/check-box.sh --reserve ID [MINUTES] [now]   keeps new checks off the box, but batch ID's own, for what is due there
 #                                          (10 minutes unless said); with now, for a quiet slot, it stops the ones that run too
 #   bash tools/check-box.sh --release ID   ends that sooner; a reservation ends by itself
+#   bash tools/check-box.sh --status       what runs on the box (gate, dry run, night, ensemble, checks), since when, what is reserved,
+#                                          in eight lines at most; read-only: nothing is opened, reserved or started there (GB8)
 # WHY (GB7, Jerus 2026-11-29): the laptop's memory capped the lanes while the box idled. "preserving for gates and ensembles
 # aka when its free its available or if something going in next 5-10 minutes then no". So a check starts there only while no
 # gate, dry run, night or ensemble runs, waits or is reserved; one that comes stops it within seconds, and it runs again here,
@@ -89,6 +91,12 @@ if [ "${1:-}" = --serve ]; then   # on the box, in the run's folder; the caller'
     exit 0
 fi
 
+usage() {
+    echo 'usage: bash tools/check-box.sh --status                       what runs on the gate box, since when, what is reserved (opens nothing)'
+    echo '       bash tools/check-box.sh --reserve ID [MINUTES] [now] | --release ID      keeps new checks off the box for a job that is due'
+    echo '       batch-check.sh calls it with harness names; --admit and --serve are its own. Any other option is refused.'
+}
+case ${1:-} in -h|--help) usage; exit 0 ;; esac
 SSH=${CBS_GATE_SSH:-ssh}; OPTS='-o BatchMode=yes -o ConnectTimeout=8 -o ServerAliveInterval=30 -o ServerAliveCountMax=6'
 BOXES=$(echo ${CBS_GATE_HOST-$(cat "$HOME/.cbs-gate-box" 2> /dev/null)})
 answers() { for HOST in $BOXES; do ! $SSH $OPTS -n "$HOST" true > /dev/null 2>&1 || return 0; done; return 1; }
@@ -100,6 +108,47 @@ case ${1:-} in --reserve|--release)
     if [ "$1" = --release ]; then $SSH $OPTS -n "$HOST" "cd && rm -f cbs/reserved/$ID" && echo "box       $ID's reservation is gone"; exit; fi
     $SSH $OPTS -n "$HOST" "cd && mkdir -p cbs/reserved && echo \$((\$(date +%s) + $MIN * 60)) $NOW > cbs/.$ID && mv cbs/.$ID cbs/reserved/$ID" &&
         echo "box       reserved for $ID: no new check but its own starts there for $MIN minutes, or until --release $ID${NOW:+, and those that run stop}"
+    exit ;;
+--status)   # GB8: one read-only ssh; the same filter as gate-box.sh's heavy() (a serve of this HOME, none the child of another)
+    answers || { echo "box       no gate box answers ($BOXES): nothing to look at"; exit 1; }
+    read -r -d '' THERE <<'EOS'
+cd; NOW=$(date +%s); echo "now $NOW $(date +%H:%M)"
+ps -eww -o pid=,ppid=,etimes=,args= 2> /dev/null | while read -r p q t a; do
+    set -f; set -- $a   # (no globbing in this loop) a serve is: the shell, the script, --serve, its job (this look's own command line holds these words, but not so)
+    case "${2:-}:${3:-}" in *gate-box.sh:--serve) K=gate ;; *check-box.sh:--serve) K=check ;; *) continue ;; esac
+    tr '\0' '\n' < "${CBS_PROC:-/proc}/$p/environ" 2> /dev/null | grep -q -x -F "HOME=$HOME" || continue
+    shift 3; echo "serve $K $p $q $t $(date -d "@$((NOW - t))" +%H:%M) $*"
+done
+for f in cbs/reserved/*; do [ -f "$f" ] && read -r E _ < "$f" && echo "reserved ${f##*/} $E"; done
+true
+EOS
+    $SSH $OPTS -n "$HOST" "$THERE" 2> /dev/null | awk -v host="$HOST" -v slots="$SLOTS" '
+        function sorted(a, n,  i, j, v) { for (i = 2; i <= n; i++) { v = a[i]; for (j = i - 1; j > 0 && a[j] > v; j--) a[j + 1] = a[j]; a[j + 1] = v } }
+        function span(t,  m) { m = int(t / 60); return m >= 120 ? sprintf("%d h %d min", m / 60, m % 60) : m " min" }
+        $1 == "now" { now = $2; at = $3 }
+        $1 == "serve" { up[$3] = $4; kind[$3] = $2; job[$3] = $2 == "check" ? $7 : ($7 == "" ? "gate" : $7); who[$3] = $8; since[$3] = $6 " (" span($5) ")" }
+        $1 == "reserved" && ($3 - now + 59) / 60 >= 1 { r = r (r == "" ? "" : ", ") $2 " (" int(($3 - now + 59) / 60) " min more)"; rn++ }
+        END {
+            if (now == "") { print "box       " host " gave no answer to the look"; exit 1 }
+            print "box       " host " answers, " at " there"
+            for (i in up) if (!(up[i] in up) && job[i] != "stop") {   # not a fork of a serve; a serve of this home alone is listed
+                if (kind[i] == "check") { cw[++cn] = job[i]; cs[job[i]] = since[i]; continue }
+                w = job[i] == "nightly" ? "night" : job[i] == "dry-run" ? "dry run" : job[i]
+                if (who[i] != "") w = w " " who[i]
+                hw[++hn] = w; hs[w] = since[i]
+            }
+            sorted(cw, cn); sorted(hw, hn)   # a fixed order, whatever awk walks in
+            for (i = 1; i <= cn; i++) c = c (i > 1 ? ", " : "") cw[i] " since " cs[cw[i]]
+            for (i = 1; i <= hn; i++) held = held (i > 1 ? ", " : "") hw[i]
+            L = hn > 4 ? 3 : hn   # eight lines at most: the fourth place goes to "and N more" when there are five or more
+            for (i = 1; i <= L; i++) print "box       " hw[i] " since " hs[hw[i]]
+            if (hn > 4) print "box       and " hn - 3 " more there"
+            if (hn == 0) print "box       no gate, dry run, night or ensemble runs or waits there"
+            print "box       checks: " (cn == 0 ? "none" : cn " of " slots ": " c)
+            print "box       reserved: " (rn == 0 ? "none" : r)
+            why = held; if (rn > 0) why = why (why == "" ? "" : "; ") "reserved " r
+            print "box       a new check starts there: " (why == "" && cn < slots ? "yes" : why == "" ? "no, " slots " checks run" : "no, " why)
+        }'
     exit ;;
 esac
 
@@ -116,6 +165,7 @@ admits() {   # true while the laptop takes a harness; else NO, why not (FB8's ga
     [ -z "$NO" ]
 }
 if [ "${1:-}" = --admit ]; then admits || { echo "$NO"; exit 1; }; exit 0; fi   # AllChecks asks before each harness it starts
+case ${1:-} in -*) echo "check-box.sh: '$1' is no option of it (batch-check.sh passes harness names, never one): nothing was started"; usage; exit 2 ;; esac   # GB8
 
 # --- the caller's half: batch-check.sh's, from the repository's root --------------------------------------------------
 OUT=target/checks; T=$(mktemp -d) && [ -d "$T" ] || exit 1; PCT=

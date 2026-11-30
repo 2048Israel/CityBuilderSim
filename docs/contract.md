@@ -198,6 +198,10 @@ own words, and it is the requirement.
   harness's assertions, never a full rerun to find one, nor a baseline suite of
   main, whose last gate gives its reds (BP1). Builders' runs time soft; speed is
   judged nightly on main (`tools/nightly.sh`; 2026-11-11: "Judge it nightly").
+  To look at the gate box: `bash tools/check-box.sh --status` (what runs there,
+  since when, what is reserved; opens nothing). `gate.sh` and `gate-box.sh` take a
+  batch's id first and refuse any other word (GB8: `--help` and `status` each opened
+  a run there, 2026-11-30).
 - **The ensemble** (`tools/ensemble/ensemble.sh <label>`) runs once on the
   final model only when the default trace moves beyond runtime, against the
   newest `docs/ensemble/` baseline, never a rerun of main; its `baseline.md`,
