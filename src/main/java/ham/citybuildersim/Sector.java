@@ -1197,7 +1197,7 @@ public abstract class Sector {
        month's window.
        ------------------------------------------------------------------- */
 
-    /** kW its buildings make past their own draws, at nameplate - what it sells the grid. Set by EconomyManager with the draw. */
+    /** kW its buildings make past their own draws, at the activity the month settled (PL1) - what it sells the grid. Set by EconomyManager with the draw. */
     protected double powerSurplus;
 
     public void setPowerSurplus(double kw) { powerSurplus = Double.isFinite(kw) ? Math.max(0, kw) : 0; }
@@ -3632,8 +3632,10 @@ public abstract class Sector {
        makes. That is the building's inputs and NOT getMarginalCostPerUnit(),
        which splits the joint bill by sales value (costShareOf()) and in
        Medellin read 214 a tonne of rod while the cathode in it cost 443;
-       power, water and consumables are left out on purpose, as their bills do
-       not move with the order, so inputs are all an order can save. The
+       power, water and consumables are left out on purpose, as their bills did
+       not move with the order, so inputs were all an order could save (the
+       power's part that follows the run moves with it since PL1, and is left
+       out still: a small share of these works' cost, its own batch). The
        volume is judged on the slope too (GoodsMarket.netExportPriceAt()): it
        is not enough that this month's price pays, since exporting the whole
        spare would sink next month's, so the spare exported is the most whose
@@ -3819,7 +3821,7 @@ public abstract class Sector {
     /**
      * What the inputs of a unit of a flow good cost the sector (THE ORDER, FL1): over its standing buildings that make it, nameplate-weighted, each
      * one's traded inputs at inputCost() less what its other traded goods are worth (their export price, else their price here), to no less than
-     * nothing. Power, water and consumables are left out (they do not move with the order), and so is the joint bill's split by sales value that
+     * nothing. Power, water and consumables are left out (THE ORDER; all but the power's running part do not move with the order), and so is the joint bill's split by sales value that
      * getMarginalCostPerUnit() makes. 0 for a good no building of it makes, or one that buys nothing to make it.
      */
     public double flowCostPerUnit(Good g) {

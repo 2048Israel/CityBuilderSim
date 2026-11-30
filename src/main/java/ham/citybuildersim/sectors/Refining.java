@@ -1062,9 +1062,10 @@ public final class Refining extends Sector {
        LUBRICANTS). Its crude: the wells' at the local price while they
        lift it, the rest at the net import price, landed and hauled. Only
        what the run moves counts - the crude, the haulage in and out (inside
-       those prices) and the vans' diesel; the wages, the power and the
-       water (billed at nameplate, Sector.getElectricityCost()) and the
-       capital are paid whether the barrel runs or not.
+       those prices) and the vans' diesel; the wages, the water (billed at
+       nameplate) and the capital are paid whether the barrel runs or not, and
+       the power is left out with them (its part that follows the run moves
+       with it since PL1, and is not weighed here: its own batch).
 
        THE BARRELS IN ORDER. The campus's barrel is its flow at nameplate a
        tonne of crude (THE FLOW: one crew at one rate, so every tonne of

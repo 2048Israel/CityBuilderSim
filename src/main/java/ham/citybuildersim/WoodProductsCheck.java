@@ -472,7 +472,7 @@ public class WoodProductsCheck {
         BuildingManager b = g.getBuildingManager();
         WoodProducts wp = g.getSectors().woodProducts();
         // ...the works' price the last month's statement is struck at: the book of the month before, read before that month runs (PW1).
-        double[] struckAt = new double[1];
+        double[] struckAt = new double[2];
         quietly(() -> {
             // THE FIXTURE CAUSES IT (PW1): the merit order pays the works what their kWh clear at. The mill's 13,500 kW and the founding grid
             // (10,000 kW, free) would clear a town of 400 homes at nothing, so the homes draw 70 kW each and the coal plant is the margin.
@@ -482,21 +482,23 @@ public class WoodProductsCheck {
             // ...four months: the first two clear before the plants are staffed (at nothing, then short), and a statement is struck at the month before's book.
             g.simulateMonths(3);
             struckAt[0] = g.getEconomyManager().getWorksPricePerWatt();
+            struckAt[1] = wp.getPowerSurplus();
             g.simulateMonths(1);
         });
         BuildingsTemplate mill = b.getTemplate(WoodProducts.PULP_MILL);
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
         double worksPrice = struckAt[0];
-        report("fixture: a town with a pulp mill standing, four months on: it draws nothing from the grid and sells 13,500 kW",
+        report("fixture: a town with a pulp mill standing, four months on: whole it draws nothing from the grid and sells 13,500 kW,"
+                        + " and it sells what it makes past its draw at the activity the month settled (PL1)",
                 b.getQuantity(WoodProducts.PULP_MILL) == 1 && mill.powerBought() == 0 && mill.powerSold() == PULP_GEN
-                        && wp.getPowerSurplus() == PULP_GEN,
+                        && wp.getPowerSurplus() == mill.powerSold(wp.powerActivity(mill)) && wp.getPowerSurplus() > 0 && wp.getGridDraw() == 0,
                 String.format("Wood Products sells %,.0f kW, buys %,.0f", wp.getPowerSurplus(), mill.powerBought()));
         Sector.Statement st = wp.statement();
-        assertTrue("its statement's powerSold is the 13,500 kW at the works' price (the struck book's), in its revenue past its sales; its electricity bill nothing",
-                st.powerSold == PULP_GEN * worksPrice && st.powerSold > 0 && st.revenue == st.localSales + st.exports + st.otherRevenue + st.powerSold
+        assertTrue("its statement's powerSold is the surplus of the month before at the works' price (the struck book's), in its revenue past its sales; its electricity bill nothing",
+                st.powerSold == struckAt[1] * worksPrice && st.powerSold > 0 && st.revenue == st.localSales + st.exports + st.otherRevenue + st.powerSold
                         && wp.getElectricityCost() == 0);
         assertTrue("the utility pays the works what their statement booked, and the grid counts their surplus as generation",
-                u.getPowerBought() == g.getEconomyManager().getSectorPowerSold() && u.getWorksPower() >= PULP_GEN);
+                u.getPowerBought() == g.getEconomyManager().getSectorPowerSold() && u.getWorksPower() >= wp.getPowerSurplus());
         MoneyAudit.Result audit = g.getLastMoneyAudit();
         report("the month's money audit closes", audit.relative() < 1e-4, String.format("residual %.3g of what moved", audit.relative()));
     }

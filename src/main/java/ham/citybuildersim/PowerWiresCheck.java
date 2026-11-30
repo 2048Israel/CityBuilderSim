@@ -498,11 +498,25 @@ public final class PowerWiresCheck {
                     .filter(x -> x.measure().equals(GRID)).mapToLong(AutoBuilder.Step::ordered).sum());
         }
 
+        /**
+         * How near two towns' kWh served in a month are to be the same kWh: to a ten-thousandth. To 1e-9 while a works drew its nameplate whatever it did; since PL1 it
+         * draws for what it makes, which reads the month's prices and cash, and the two laws pay for the same orders in another order (1.1e-5 of a month's kWh at the most, 2026-11-30).
+         */
+        static final double SERVED_NEAR = 1e-4;
+
+        /** The most, of any month, this run's kWh served and `o`'s lie apart, as a share of them. */
+        double servedApart(Delivery o) {
+            double most = 0;
+            for (int i = 0; i < Math.min(servedBy.size(), o.servedBy.size()); i++)
+                most = Math.max(most, Math.abs(servedBy.get(i) - o.servedBy.get(i)) / Math.max(1, Math.max(servedBy.get(i), o.servedBy.get(i))));
+            return most;
+        }
+
         /** The first month (counted from 1) in which this run's plants standing, grid standing or kWh served differ from `o`'s, or 0 where they are the same in every month of both. */
         int firstDifference(Delivery o) {
             if (standing.size() != o.standing.size()) return Math.min(standing.size(), o.standing.size()) + 1;
             for (int i = 0; i < standing.size(); i++)
-                if (!standing.get(i).equals(o.standing.get(i)) || !gridStanding.get(i).equals(o.gridStanding.get(i)) || !near(servedBy.get(i), o.servedBy.get(i), 1e-9)) return i + 1;
+                if (!standing.get(i).equals(o.standing.get(i)) || !gridStanding.get(i).equals(o.gridStanding.get(i)) || !near(servedBy.get(i), o.servedBy.get(i), SERVED_NEAR)) return i + 1;
             return 0;
         }
 
@@ -636,6 +650,7 @@ public final class PowerWiresCheck {
         on.print();
         off.print();
         int differ = on.firstDifference(off);
+        OUT.printf("   law on and law off: kWh served within %.1e of each other in every month%n", on.servedApart(off));
         check("where nothing holds the wires the law changes nothing: law on and law off have the same plants standing, grid standing and kWh served in each of " + on.months + " months ("
                 + (differ == 0 ? "no month differs" : "month " + differ + " differs: plants " + on.standing.get(differ - 1) + " against " + off.standing.get(differ - 1) + ", grid " + on.gridStanding.get(differ - 1) + " against "
                 + off.gridStanding.get(differ - 1) + ", served " + on.servedBy.get(differ - 1) + " against " + off.servedBy.get(differ - 1)) + ")", on.months == off.months && differ == 0);

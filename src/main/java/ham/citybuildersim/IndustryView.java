@@ -301,7 +301,7 @@ public final class IndustryView {
 
     /**
      * The power an industry's works make, draw and trade with the grid,
-     * kW at nameplate (Sector, THE POWER ITS WORKS MAKE THEMSELVES).
+     * kW at the activity the month settled (Sector, THE POWER ITS WORKS MAKE THEMSELVES; PL1).
      *
      * @param made      what they make (Sector.getPowerMade())
      * @param drawn     what they draw (getPowerDrawn())
