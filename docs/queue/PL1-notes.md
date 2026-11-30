@@ -140,6 +140,21 @@ ReadPath, History, NewGame, BankFailure, BasketYear, Hunger, Household, HousingM
 lines in gate.txt): InvestCheck (the rebate line), RoadCheck (2), CopperRefiningCheck (the order rule's line; its section
 11 was ended at 28 minutes by the laptop's load, FS8's line).
 
+## 6b. REV-PL1's five points, the mends decided (2026-11-30 04:30, in progress)
+
+1. The electrolysers' saving = the fitted works' full saving x the requested activity (a kilogram made), not x
+   PowerDraw.factor: none at no activity. PowerDrawCheck 7's idle saving becomes its absence.
+2. Two activities held: the requested (no power ratio; the draw) and the run (requested x the energy ratio: what it made),
+   a third saved map; generation is genAt(run): bought = max(0, drawAt(asked) - genAt(run)), sold the other way, made =
+   genAt(run), so made - drawn = sold - bought still holds. Forecasts keep one planned activity for both; the planned load
+   keeps max(load, planned). Fixture: a rationed cogeneration works, red on 562a49a4e.
+3. FARM: find a source of the whole of farm electricity (EIA's NEMS industrial module, USDA, state audits), or say the dial is
+   an estimate; re-read every dial's figures as shares of ELECTRICITY and of the part classified (the DOE mining
+   exhibit especially: is 360.8 TBtu electricity?).
+4. PowerWiresCheck 2: the feedback held off by a test switch (PowerDraw.wholeForTest), the served comparison back at 1e-9.
+5. PowerDrawCheck 9: the founding month; a mid-month save after building, closing and refitting; an old save's first billed
+   month at main's nameplate bill.
+
 ## 7. For the manual
 
 (Not this batch's edition.) Power: "A works draws power for what it makes. Idle, it draws its standing share - lighting,
