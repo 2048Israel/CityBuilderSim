@@ -327,11 +327,37 @@ public class BondCheck {
         assertTrue("...the two raising it all", p.covers());
         close("...at the leverage the whole deal leaves, which every bid read", p.dealDebt(), amount, 0);
 
-        BusinessDebtManager.Plan none = bm.plan(ISSUER, amount, .001, amount, amount, amount, m);
+        /* HT1-H: the played city's ceiling bids need not cover the whole issue (FC3: $4,980.90k for $5,000k).
+           Give this quote-only case its own bank and book: native foreign shareholder capital puts twice the issue
+           in cash/equity before the interval. A fresh household cell owns the matching opening deposits the bank's
+           funding limit reads. No played holding or money pool is changed. */
+        HouseholdBalance savers = new HouseholdBalance();
+        double[] empty = new double[HouseholdBalance.ROWS];
+        savers.advanceMonth((s, t) -> s == FamilyStructure.COUPLE && t == PayTier.SKILLED ? 100 : 0,
+                empty, 0, empty, empty, .25, .05, 1);
+        Household saver = savers.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        saver.savings = 2 * amount / saver.households;
+        Bank funded = new Bank();
+        funded.injectCapital(2 * amount);
+        funded.refresh(1, saver.totalSavings(), 0, 0, 0, 0);
+        funded.startMonth();
+        close("fixture: the separate bank opens with its shareholders' cash", funded.getCash(), 2 * amount, 0);
+        close("fixture: its opening equity is that capital", funded.equity(), 2 * amount, 0);
+        close("fixture: its deposits are the household cell's savings asset", funded.getDeposits(), saver.totalSavings(), 0);
+        BondMarket covered = new BondMarket();
+        covered.attach(readings(false), savers, funded, null, null);
+        BondMarket.Demand whole = covered.new Demand(ISSUER, amount, amount, amount, amount);
+        double clearing = covered.clearingYield(whole, amount);
+        assertTrue("fixture: the native bank has cash and room to cover the whole issue at the book's ceiling",
+                funded.getCash() >= amount && whole.bankRoom >= amount && whole.total(whole.ceiling()) >= amount);
+        assertTrue("fixture: the whole issue has a finite book-clearing yield", Double.isFinite(clearing));
+        out.printf("   the covered book: $%,.1fk opening bank cash, $%,.1fk bank room, $%,.1fk ceiling bids; whole clearing %.6f%%%n",
+                funded.getCash(), whole.bankRoom, whole.total(whole.ceiling()), clearing * 100);
+        BusinessDebtManager.Plan none = covered.plan(ISSUER, amount, .001, amount, amount, amount, covered.readings().month());
         assertTrue("at a loan rate under every bid the book fills nothing: all of it is a bank loan",
                 !none.hasBond() && none.loan() == amount);
         close("...and the plan says what the book would have cleared the whole at",
-                none.clearing(), bm.clearingYield(bm.new Demand(ISSUER, amount, amount, amount, amount), amount), 1e-12);
+                none.clearing(), clearing, 1e-12);
 
         BusinessDebtManager.Plan shut = bm.plan(ISSUER, amount, lr, 0, amount, amount, m);
         assertTrue("where the bank would lend nothing, no bond either: \"within the bank's limit\"", !shut.hasBond());

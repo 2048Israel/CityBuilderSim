@@ -1,4 +1,4 @@
-# BondCheck.java - 2,110 lines · 58 methods · 1 constants · harnesses
+# BondCheck.java - 2,136 lines · 58 methods · 1 constants · harnesses
 
 `ham/citybuildersim/BondCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      short of capital still covers a healthy sector's short month - the
 > ... (25 more lines in the source)
 
-**Uses:** [BusinessDebtManager](BusinessDebtManager.md) (74), [BondMarket](BondMarket.md) (69), [CorporateBond](CorporateBond.md) (62), [Bank](Bank.md) (60), [OrderBook](OrderBook.md) (52), [Game](Game.md) (39), [Household](Household.md) (14), [PayTier](PayTier.md) (14), [Sectors](Sectors.md) (13), [HouseholdBalance](HouseholdBalance.md) (13), [MoneyAudit](MoneyAudit.md) (12), [Sector](Sector.md) (10), [EconomyManager](EconomyManager.md) (8), [FamilyStructure](FamilyStructure.md) (8), [Good](Good.md) (6), [PriceLevel](PriceLevel.md) (5), [Statement](Statement.md) (4), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (2), [DebtManager](DebtManager.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Founding](Founding.md) (1), [BuildingManager](BuildingManager.md) (1), [LongPlaytest](LongPlaytest.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevelCheck](PriceLevelCheck.md) (1), [BankCheck](BankCheck.md) (1), [Retail](Retail.md) (1), [BusinessLoan](BusinessLoan.md) (1), [SupplierCredit](SupplierCredit.md) (1)... and 2 more
+**Uses:** [BusinessDebtManager](BusinessDebtManager.md) (74), [BondMarket](BondMarket.md) (72), [CorporateBond](CorporateBond.md) (62), [Bank](Bank.md) (62), [OrderBook](OrderBook.md) (52), [Game](Game.md) (39), [HouseholdBalance](HouseholdBalance.md) (16), [PayTier](PayTier.md) (16), [Household](Household.md) (15), [Sectors](Sectors.md) (13), [MoneyAudit](MoneyAudit.md) (12), [FamilyStructure](FamilyStructure.md) (10), [Sector](Sector.md) (10), [EconomyManager](EconomyManager.md) (8), [Good](Good.md) (6), [PriceLevel](PriceLevel.md) (5), [Statement](Statement.md) (4), [OutwardInvestment](OutwardInvestment.md) (3), [GameFiles](GameFiles.md) (2), [DebtManager](DebtManager.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Founding](Founding.md) (1), [BuildingManager](BuildingManager.md) (1), [LongPlaytest](LongPlaytest.md) (1), [TempDirs](TempDirs.md) (1), [PriceLevelCheck](PriceLevelCheck.md) (1), [BankCheck](BankCheck.md) (1), [Retail](Retail.md) (1), [BusinessLoan](BusinessLoan.md) (1), [SupplierCredit](SupplierCredit.md) (1)... and 2 more
 
 **Used by (2):** [GroceryCheck](GroceryCheck.md), [SupplierCreditCheck](SupplierCreditCheck.md)
 
@@ -74,20 +74,20 @@
 |---:|---|
 | 243 | 1. THE ARITHMETIC |
 | 283 | 2. BOOKBUILDING |
-| 343 | 3. THE CHOICE |
-| 391 | 7a. A BOND SOLD IN THE MONTH |
-| 450 | 1b. THE COUPONS |
-| 479 | 4. THE BOOK IN PLAY |
-| 512 | 7. THE PARTICIPANTS |
-| 745 | 5c. CAN'T PAY MEANS DEFAULT |
-| 959 | 5d. BUY ONLY WHAT IT CAN PAY FOR |
-| 1182 | 5. RECOVERIES BY INSTRUMENT |
-| 1346 | 6. CONCENTRATION |
-| 1453 | 8. SAVE AND LOAD |
-| 1621 | 9. EACH HOUSEHOLD TYPE TRADES |
-| 1739 | 9b. DEFER ONLY THE MONTH'S HOUSEHOLD FOLDS |
-| 2006 | 1c. MATURITY |
-| 2048 | 9c. THE KNOWN ORDER IN PLAY (AP8) |
+| 369 | 3. THE CHOICE |
+| 417 | 7a. A BOND SOLD IN THE MONTH |
+| 476 | 1b. THE COUPONS |
+| 505 | 4. THE BOOK IN PLAY |
+| 538 | 7. THE PARTICIPANTS |
+| 771 | 5c. CAN'T PAY MEANS DEFAULT |
+| 985 | 5d. BUY ONLY WHAT IT CAN PAY FOR |
+| 1208 | 5. RECOVERIES BY INSTRUMENT |
+| 1372 | 6. CONCENTRATION |
+| 1479 | 8. SAVE AND LOAD |
+| 1647 | 9. EACH HOUSEHOLD TYPE TRADES |
+| 1765 | 9b. DEFER ONLY THE MONTH'S HOUSEHOLD FOLDS |
+| 2032 | 1c. MATURITY |
+| 2074 | 9c. THE KNOWN ORDER IN PLAY (AP8) |
 
 ## Constants
 
@@ -103,26 +103,26 @@
 | 106 | `static PrintStream out` |  |
 | 107 | `static PrintStream quiet` |  |
 | 108 | `static int closedMonths, brokenMonths` |  |
-| 957 | `static String interimSector` | The sector §5c lent an interim loan to, for the save's round trip (§8). |
-| 1632 | `final HouseholdBalance hb` |  |
-| 1633 | `final BondMarket bm` |  |
-| 1634 | `final Household poor, rich` |  |
-| 1635 | `final CorporateBond bond` |  |
-| 1743 | `Household seller` |  |
-| 1744 | `int id` |  |
-| 1745 | `double before` |  |
-| 1746 | `boolean armed, thrown` |  |
-| 1747 | `final RuntimeException failure` |  |
-| 1767 | `final RecountBalance hb` |  |
-| 1768 | `final BondMarket bm` |  |
-| 1769 | `final Household[] cells` |  |
-| 1770 | `int month` |  |
+| 983 | `static String interimSector` | The sector §5c lent an interim loan to, for the save's round trip (§8). |
+| 1658 | `final HouseholdBalance hb` |  |
+| 1659 | `final BondMarket bm` |  |
+| 1660 | `final Household poor, rich` |  |
+| 1661 | `final CorporateBond bond` |  |
+| 1769 | `Household seller` |  |
+| 1770 | `int id` |  |
+| 1771 | `double before` |  |
+| 1772 | `boolean armed, thrown` |  |
+| 1773 | `final RuntimeException failure` |  |
+| 1793 | `final RecountBalance hb` |  |
+| 1794 | `final BondMarket bm` |  |
+| 1795 | `final Household[] cells` |  |
+| 1796 | `int month` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 103 | 2008 | **type** `public class BondCheck` | Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it over the bank, who loses what in a default, what the bank charges for concentration, who buys and sells, and the save. |
+| 103 | 2034 | **type** `public class BondCheck` | Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it over the bank, who loses what in a default, what the bank charges for concentration, who buys and sells, and the save. |
 | 110 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 116 | 4 | `static boolean fixture(String label, boolean ok)` | A premise the fixture itself set up, asserted: a failure is counted, and the caller stops its section where it could not go on (FS14). |
 | 121 | 5 | `static void close(String label, double actual, double expected, double tol)` |  |
@@ -140,128 +140,128 @@
 |---:|---:|---|---|
 | 245 | 37 | `static void arithmetic()` |  |
 
-### 2. BOOKBUILDING (lines 283-342)
+### 2. BOOKBUILDING (lines 283-368)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 285 | 57 | `static void bookbuilding(Game g)` |  |
+| 285 | 83 | `static void bookbuilding(Game g)` |  |
 
-### 3. THE CHOICE (lines 343-390)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 345 | 45 | `static void theChoice(Game g)` |  |
-
-### 7a. A BOND SOLD IN THE MONTH (lines 391-449)
+### 3. THE CHOICE (lines 369-416)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 393 | 34 | `static CorporateBond issuedInTheMonth(Game g)` |  |
-| 437 | 12 | `static void theBankHoldsSome(Game g)` | The bank holds some of every bond, caused. |
+| 371 | 45 | `static void theChoice(Game g)` |  |
 
-### 1b. THE COUPONS (lines 450-478)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 452 | 26 | `static void coupons(Game g)` |  |
-
-### 4. THE BOOK IN PLAY (lines 479-511)
+### 7a. A BOND SOLD IN THE MONTH (lines 417-475)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 481 | 30 | `static void theBookInPlay(Game g)` |  |
+| 419 | 34 | `static CorporateBond issuedInTheMonth(Game g)` |  |
+| 463 | 12 | `static void theBankHoldsSome(Game g)` | The bank holds some of every bond, caused. |
 
-### 7. THE PARTICIPANTS (lines 512-744)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 514 | 67 | `static void participants(Game g, CorporateBond bond)` |  |
-| 586 | 41 | `static void companies(Game g)` | The companies, in a city of their own before anything borrows: the one that owes nothing bids for another's bonds and never its own. |
-| 629 | 26 | `static void underItsTarget()` | A market of its own around a bank rebuilding its capital. |
-| 657 | 6 | `static void worldRunning()` | The world's rule while its money is running: no bid. |
-| 664 | 14 | `static BondMarket.Readings readings(boolean running)` |  |
-| 680 | 64 | `static void shortOfMoney(Game g, CorporateBond bond)` | A household cell short of money asks at the price its own borrowing rate makes the buyer's yield: into a bid at or over it, it sells at the bid's price; under every bid, it waits. |
-
-### 5c. CAN'T PAY MEANS DEFAULT (lines 745-958)
+### 1b. THE COUPONS (lines 476-504)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 754 | 3 | `static boolean standsInPlant(EconomyManager em, String sector)` | Whether a sector's assets stand in plant (land and buildings), which no waterfall sells: the section's three sectors are each short past what the waterfall raises, so each must have something under its assets to stay ... |
-| 759 | 8 | `static String heaviestHolder(BusinessDebtManager credit, BondMarket bm, EconomyManager em)` | The company holding the most of the other sectors' bonds, or null if none holds any (5c's Y, and what it is handed). |
-| 769 | 9 | `static String widestUnderTheCeiling(BusinessDebtManager credit, String y, EconomyManager em)` | The largest sector, by its assets, that owes under the shortfall desk's ceiling and is not y, the issuer or barred (5c's W). |
-| 789 | 166 | `static void cantPayInPlay(Game g)` | 0.7.12 round 4 (Jerus: "Can't pay means default"): a sector whose till the month leaves short first sells what it holds, by the households' waterfall rule - the other sectors' bonds, into the bids resting - then asks ... |
+| 478 | 26 | `static void coupons(Game g)` |  |
 
-### 5d. BUY ONLY WHAT IT CAN PAY FOR (lines 959-1181)
+### 4. THE BOOK IN PLAY (lines 505-537)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 970 | 190 | `static void buyOnlyWhatItCanPayFor(Path root)` | 0.7.12 round 6 (Jerus: "Buy only what it can pay for"; Kashyap, Lamont & Stein, QJE 109(3), 1994): a sector's orders for stock - the shops' shelves and every fleet - are limited to its cash plus the credit it can get ... |
-| 1162 | 13 | `static double[] stockBought(Sector s)` | What a sector bought of its stock in the month just played: {its value, the units it asked for, the units it got}. |
-| 1176 | 5 | `static void check0(String label, double actual)` |  |
+| 507 | 30 | `static void theBookInPlay(Game g)` |  |
 
-### 5. RECOVERIES BY INSTRUMENT (lines 1182-1345)
+### 7. THE PARTICIPANTS (lines 538-770)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1184 | 83 | `static void seniorityOnTheLender()` |  |
-| 1268 | 77 | `static void seniorityInPlay(Game g)` |  |
+| 540 | 67 | `static void participants(Game g, CorporateBond bond)` |  |
+| 612 | 41 | `static void companies(Game g)` | The companies, in a city of their own before anything borrows: the one that owes nothing bids for another's bonds and never its own. |
+| 655 | 26 | `static void underItsTarget()` | A market of its own around a bank rebuilding its capital. |
+| 683 | 6 | `static void worldRunning()` | The world's rule while its money is running: no bid. |
+| 690 | 14 | `static BondMarket.Readings readings(boolean running)` |  |
+| 706 | 64 | `static void shortOfMoney(Game g, CorporateBond bond)` | A household cell short of money asks at the price its own borrowing rate makes the buyer's yield: into a bid at or over it, it sells at the bid's price; under every bid, it waits. |
 
-### 6. CONCENTRATION (lines 1346-1452)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1348 | 94 | `static void concentration(Game g)` |  |
-| 1443 | 9 | `static double concentrationAt(Bank b, double a, double b2, double c)` |  |
-
-### 8. SAVE AND LOAD (lines 1453-1620)
+### 5c. CAN'T PAY MEANS DEFAULT (lines 771-984)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1455 | 125 | `static void saveAndLoad(Game g, Path root) throws Exception` |  |
-| 1581 | 5 | `static int resting(BondMarket bm)` |  |
-| 1587 | 12 | `static boolean sameBonds(BondMarket a, BondMarket b)` |  |
-| 1600 | 10 | `static boolean sameBooks(BondMarket a, BondMarket b)` |  |
-| 1611 | 9 | `static boolean sameOrders(List<OrderBook.Order> a, List<OrderBook.Order> b)` |  |
+| 780 | 3 | `static boolean standsInPlant(EconomyManager em, String sector)` | Whether a sector's assets stand in plant (land and buildings), which no waterfall sells: the section's three sectors are each short past what the waterfall raises, so each must have something under its assets to stay ... |
+| 785 | 8 | `static String heaviestHolder(BusinessDebtManager credit, BondMarket bm, EconomyManager em)` | The company holding the most of the other sectors' bonds, or null if none holds any (5c's Y, and what it is handed). |
+| 795 | 9 | `static String widestUnderTheCeiling(BusinessDebtManager credit, String y, EconomyManager em)` | The largest sector, by its assets, that owes under the shortfall desk's ceiling and is not y, the issuer or barred (5c's W). |
+| 815 | 166 | `static void cantPayInPlay(Game g)` | 0.7.12 round 4 (Jerus: "Can't pay means default"): a sector whose till the month leaves short first sells what it holds, by the households' waterfall rule - the other sectors' bonds, into the bids resting - then asks ... |
 
-### 9. EACH HOUSEHOLD TYPE TRADES (lines 1621-1738)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1631 | 43 | **type** `static final class TwoCells` | Two cells and one bond, on a market of their own: skilled couples with $88k each past their cushion and no bonds, and unskilled couples with nothing saved holding the households' face. |
-| 1637 | 36 | `TwoCells(double face, double poorHolds)` _(in BondCheck.TwoCells)_ |  |
-| 1675 | 21 | `static void priceTick()` |  |
-| 1697 | 41 | `static void eachTypeTrades()` |  |
-
-### 9b. DEFER ONLY THE MONTH'S HOUSEHOLD FOLDS (lines 1739-2005)
+### 5d. BUY ONLY WHAT IT CAN PAY FOR (lines 985-1207)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1742 | 16 | **type** `static final class RecountBalance extends HouseholdBalance` | A fixture-only failed buyer lookup, inside Settle after the seller has actually changed. |
-| 1749 | 8 | `public Household cellByKey(String key)` _(in BondCheck.RecountBalance)_ |  |
-| 1766 | 53 | **type** `static final class RecountMarket` | Two sellers precede two buyers on three nonconsecutive ids. |
-| 1772 | 39 | `RecountMarket(boolean eager)` _(in BondCheck.RecountMarket)_ |  |
-| 1812 | 6 | `void armFailure()` _(in BondCheck.RecountMarket)_ |  |
-| 1820 | 5 | `static boolean rawSame(double...values)` |  |
-| 1826 | 5 | `static boolean rawArray(double[] a, double[] b)` |  |
-| 1832 | 9 | `static boolean rawOrders(List<OrderBook.Order> a, List<OrderBook.Order> b)` |  |
-| 1842 | 13 | `static double[] bondAuditFlows(BondMarket b)` |  |
-| 1857 | 34 | `static void recountTwins(String label, RecountMarket a, RecountMarket b)` | Compare the actual model reads, without tolerance or recounting either twin for the assertion. |
-| 1892 | 29 | `static void eagerOutside(String label, RecountMarket a, RecountMarket b)` |  |
-| 1922 | 9 | `static boolean rawFills(List<OrderBook.Fill> a, List<OrderBook.Fill> b)` |  |
-| 1941 | 64 | `static void deferredBondRecounts()` | Mutation witnesses: remove finally's recountBonds and the raw aggregates fail; omit the seller's touched identity and the two seller totals fail; omit the buyer's identity and the two buyer totals fail. |
+| 996 | 190 | `static void buyOnlyWhatItCanPayFor(Path root)` | 0.7.12 round 6 (Jerus: "Buy only what it can pay for"; Kashyap, Lamont & Stein, QJE 109(3), 1994): a sector's orders for stock - the shops' shelves and every fleet - are limited to its cash plus the credit it can get ... |
+| 1188 | 13 | `static double[] stockBought(Sector s)` | What a sector bought of its stock in the month just played: {its value, the units it asked for, the units it got}. |
+| 1202 | 5 | `static void check0(String label, double actual)` |  |
 
-### 1c. MATURITY (lines 2006-2047)
+### 5. RECOVERIES BY INSTRUMENT (lines 1208-1371)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2008 | 5 | `static CorporateBond largestTheFundHoldsNone(BondMarket bm)` |  |
-| 2014 | 33 | `static void maturity(Game g)` |  |
+| 1210 | 83 | `static void seniorityOnTheLender()` |  |
+| 1294 | 77 | `static void seniorityInPlay(Game g)` |  |
 
-### 9c. THE KNOWN ORDER IN PLAY (AP8) (lines 2048-2110)
+### 6. CONCENTRATION (lines 1372-1478)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2051 | 12 | `static String marketBits(Game g)` | The played city's bond market to the bit: every bond's holders and its book, and the households' paper and savings. |
-| 2065 | 9 | `static Game reloaded(Game g, int slot, OrderBook.Probe probe)` | A copy of the played city from its scratch slot, every book of its market under `probe`. |
-| 2075 | 35 | `static void knownOrderInPlay(Game g, OrderBook.Probe inPlay)` |  |
+| 1374 | 94 | `static void concentration(Game g)` |  |
+| 1469 | 9 | `static double concentrationAt(Bank b, double a, double b2, double c)` |  |
+
+### 8. SAVE AND LOAD (lines 1479-1646)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1481 | 125 | `static void saveAndLoad(Game g, Path root) throws Exception` |  |
+| 1607 | 5 | `static int resting(BondMarket bm)` |  |
+| 1613 | 12 | `static boolean sameBonds(BondMarket a, BondMarket b)` |  |
+| 1626 | 10 | `static boolean sameBooks(BondMarket a, BondMarket b)` |  |
+| 1637 | 9 | `static boolean sameOrders(List<OrderBook.Order> a, List<OrderBook.Order> b)` |  |
+
+### 9. EACH HOUSEHOLD TYPE TRADES (lines 1647-1764)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1657 | 43 | **type** `static final class TwoCells` | Two cells and one bond, on a market of their own: skilled couples with $88k each past their cushion and no bonds, and unskilled couples with nothing saved holding the households' face. |
+| 1663 | 36 | `TwoCells(double face, double poorHolds)` _(in BondCheck.TwoCells)_ |  |
+| 1701 | 21 | `static void priceTick()` |  |
+| 1723 | 41 | `static void eachTypeTrades()` |  |
+
+### 9b. DEFER ONLY THE MONTH'S HOUSEHOLD FOLDS (lines 1765-2031)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1768 | 16 | **type** `static final class RecountBalance extends HouseholdBalance` | A fixture-only failed buyer lookup, inside Settle after the seller has actually changed. |
+| 1775 | 8 | `public Household cellByKey(String key)` _(in BondCheck.RecountBalance)_ |  |
+| 1792 | 53 | **type** `static final class RecountMarket` | Two sellers precede two buyers on three nonconsecutive ids. |
+| 1798 | 39 | `RecountMarket(boolean eager)` _(in BondCheck.RecountMarket)_ |  |
+| 1838 | 6 | `void armFailure()` _(in BondCheck.RecountMarket)_ |  |
+| 1846 | 5 | `static boolean rawSame(double...values)` |  |
+| 1852 | 5 | `static boolean rawArray(double[] a, double[] b)` |  |
+| 1858 | 9 | `static boolean rawOrders(List<OrderBook.Order> a, List<OrderBook.Order> b)` |  |
+| 1868 | 13 | `static double[] bondAuditFlows(BondMarket b)` |  |
+| 1883 | 34 | `static void recountTwins(String label, RecountMarket a, RecountMarket b)` | Compare the actual model reads, without tolerance or recounting either twin for the assertion. |
+| 1918 | 29 | `static void eagerOutside(String label, RecountMarket a, RecountMarket b)` |  |
+| 1948 | 9 | `static boolean rawFills(List<OrderBook.Fill> a, List<OrderBook.Fill> b)` |  |
+| 1967 | 64 | `static void deferredBondRecounts()` | Mutation witnesses: remove finally's recountBonds and the raw aggregates fail; omit the seller's touched identity and the two seller totals fail; omit the buyer's identity and the two buyer totals fail. |
+
+### 1c. MATURITY (lines 2032-2073)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2034 | 5 | `static CorporateBond largestTheFundHoldsNone(BondMarket bm)` |  |
+| 2040 | 33 | `static void maturity(Game g)` |  |
+
+### 9c. THE KNOWN ORDER IN PLAY (AP8) (lines 2074-2136)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2077 | 12 | `static String marketBits(Game g)` | The played city's bond market to the bit: every bond's holders and its book, and the households' paper and savings. |
+| 2091 | 9 | `static Game reloaded(Game g, int slot, OrderBook.Probe probe)` | A copy of the played city from its scratch slot, every book of its market under `probe`. |
+| 2101 | 35 | `static void knownOrderInPlay(Game g, OrderBook.Probe inPlay)` |  |
 

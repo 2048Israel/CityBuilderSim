@@ -193,6 +193,55 @@ proof sources/classes: `target/ht1-h/education/`, full archive `full-checks/`.
 All owned jobs ended. The one HT1-H EducationCheck row is mended and retires
 through the ship file; no other registry row retires here.
 
+### BondCheck — complete (FC3 transfer)
+
+Untouched section 2 reproduces exit 1 on current FC3 main at m25, only
+`...and the plan says what the book would have cleared the whole at` red.
+Amount 5000, loan rate 0.05207422622707386, partial bond
+672.5447580964458 and loan 4327.455241903554. At ceiling 0.2788,
+demand is 4980.900312970236: bank 4131.800320873768, households
+452.21752849793415, world 196.88246359853318, firms 200. Plan and
+book whole-clearing are both NaN. The uncovered quote is correct model
+behavior, not a model defect. Evidence: `target/ht1-h/bond/baseline.log`.
+★ Isolate a native funded bank/book for the low-rate whole-clearing case,
+retaining amount 5000, all original labels/caps/prices, and the played
+partial-loan/holdings/flow laws. Declare opening bank state before the
+interval and cause actual finite coverage with room; never accept NaN
+equality or manufacture unsupported bids. Mutation must alter the plan
+quote independently of the native book oracle.
+Review found that the first convenience bank helper silently seeded a
+million in deposits. It was replaced with explicit native setup. A
+zero-deposit attempt correctly fails the model's funding headroom despite
+cash/equity 10000: bank room 0, ceiling bids 400, clearing NaN. The native
+capacity is the minimum of capital and funding limits, with growth further
+bounded by EASY_STRAIN; those rules stay. ★ Supply a genuine matched opening
+household deposit asset/bank liability as well as foreign capital, and
+assert that backing before the quote interval. No played field is cleared.
+Final native focus passes (exit 0): a fresh household cell owns savings
+10000 matching the bank's deposits 10000; foreign capital leaves native
+bank cash/equity 10000. Actual bank room is 48000, ceiling demand 5400 for
+the unchanged 5000 issue, and whole clearing 0.5966875 (59.66875%). This
+standalone quote context has no issuer-credit ledger and prices that risk
+highly; no rate cap changes. All played partial-plan figures remain the
+baseline's, and every old section-2 law passes.
+The target-only plan-quote mutant adds 0.01 to plan clearing while leaving
+the native book oracle unchanged. Exactly the existing whole-clearing
+label fails at 0.6066875 versus 0.5966875 (exit 1); all cash/equity,
+matched-deposit, finite and coverage guards remain green. Mutant model
+source/classes are isolated under `target/ht1-h/bond/`, normal classes intact.
+Fresh full named BondCheck first passes locally (60 seconds, 33 audited
+months), but its wrapper exits 1 because Maps admission is denied at
+85.627%, with no Maps JVM started. A second named call had already begun
+before the builder requested shared-stage-only retry; it is retained
+separately, not hidden. It completes exit 0: compile 36 seconds, one
+harness passed, Maps regenerated, Stale 0 firm / 218 soft. The private
+target-only java/mvn launch wrappers now wait for memory instead of failing
+a shared stage; no repository script changes. First compile was 140 seconds.
+All owned jobs ended. Complete final archive:
+`target/ht1-h/bond/named-final.log` and `named-final-checks/`; the original
+and first named receipts remain separate. The one BondCheck HT1-H row is
+mended and retires through the ship file, with no other row retired here.
+
 ## Checks and integration
 
 ### FC3 integration — 0.9.237
