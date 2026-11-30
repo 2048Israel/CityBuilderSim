@@ -397,11 +397,17 @@ title, a loan, an owner's bill or a home's quote. Its market posts savings, till
   owns: restated to the stock less EconomyManager.homesHeldElsewhereValue() (HO1's one figure for what left the sheet).
 - InvestCheck's fixture red ("the builders' wages have moved since founding...") and CarCheck's ("one household's money buys a car...") are main's (gate.txt).
 
-## Where I am (2026-11-30, 04:30, before the laptop's restart)
+## Where I am (2026-11-30, 04:40, before the laptop's restart)
 
-Done and pushed: measurements, notes, HomeMarketCheck 32, the bank's book, the sales tax, the tiny-negative load fix. Green after them: HomeMarket, Mortgage,
-SectorStatement, Equity, HousingInventory, HousingChoice, BuildingData, Parking, HousingMarket, Housing, HouseholdFlow, HouseholdMemory,
-HouseholdStage, LandlordPort, BankRules, BusinessServices, Crime. Main's own reds: InvestCheck (1), CarCheck (1). Open: BankCheck and the
-restore fix to re-run (BankCheck found that a saved fee of -4.3e-19 refused the load), BondPremiumCheck's two assertions
-(45, 158: green on main, dust on HO1's town - to diagnose), SaveSlotCheck's 25 ms line (laptop load; compare with main), ReloadCheck over 600 s
-(re-run longer, after the restart), a played reload sweep (probe Ho1Reload, scratch), then maps, "mends at", ensemble, dry run.
+Done and pushed: measurements, notes, HomeMarketCheck 32, the bank's book, the sales tax, the tiny-negative load fix, BondPremiumCheck's two
+assertions restated. Green after them: HomeMarket, Mortgage, SectorStatement, Equity, HousingInventory, HousingChoice, BuildingData, Parking,
+HousingMarket, Housing, HouseholdFlow, HouseholdMemory, HouseholdStage, LandlordPort, BankRules, BusinessServices, Crime, Bank (on the mend),
+BondPremium (on the mend); a played reload sweep (probe, Toronto and Lagos m120-168, 24 saves loaded, none refused, no figure under nothing).
+Main's own reds, the same here: InvestCheck (1), CarCheck (1), SaveSlotCheck's 25 ms line (169 ms on main's classes on this laptop, 181 ms here: the
+laptop's load). Left: ReloadCheck (over 600 s here: run with a long limit after the restart), HouseholdCheck-style others of the pick, the maps,
+"mends at", ensemble, dry run.
+
+- **BondPremiumCheck** on HO1's town: (45) a lot the desk bought was held 1.96e-07 under "lot x the month's ratio": in month 65 a household sold
+  paper to pay its bills before the month's price was struck, so the desk paid last month's ratio on part of the lot (the purchase is at its cost; the
+  harness assumed one ratio a month). Restated: between last month's and this month's. (158) `gains, 0, 0` (tolerance nothing): 1.8e-15 of a face times a
+  ratio on this town, 0 on main's; now a relative 1e-12 (the loss the line guards is 0.09).
