@@ -194,5 +194,5 @@ were: `check-box.sh` +183, `batch-check.sh` +25 -8, `gate-box.sh` +1, `AllChecks
 ## 9. Records
 
 - No dry run yet. The pick is ALL (`batch-check.sh`, `AllChecks`), so `--dry-run --branch-gate --no-tag`.
-- Main taken: 0.9.227 (BPM1) to 0.9.232 (HBS1) and the records after it; conflicts in generated docs only,
+- Main taken: 0.9.227 (BPM1) to 0.9.235 and the records after it; conflicts in generated docs only,
   regenerated.
