@@ -1,6 +1,6 @@
 # UX4 - the needs sidebar: the notes
 
-Brief: `docs/queue/UX4.md` (UX1's P2, mockup 1). Built on 0.9.230, merged up to 0.9.233 (KT2, HBS1, UX3).
+Brief: `docs/queue/UX4.md` (UX1's P2, mockup 1). Built on 0.9.230, merged up to 0.9.234 (KT2, HBS1, UX3; KTO1, CRL1, SW1).
 
 ## 1. What was built
 
@@ -69,7 +69,7 @@ Each ★ is a design choice of mine, the brief silent on it.
   "0%", an empty ring, over "served".
 
 **Left, with the reason.** Alerts' red still comes from the list's level (`Need.level()`), so the road alert at 104–111%
-served is red beside an amber "tight" circle: the alerts' steps are UX3's. Infrastructure's curves keep their bands
+served is red beside an amber "tight" circle: the alerts' steps are UX3's (queued: UX17). Infrastructure's curves keep their bands
 (UX9 is that page's). UX5's `ui/MapCards` takes `f.width()` for its card's room; whichever of the two ships second makes
 that `cardsWidth()`.
 
@@ -107,16 +107,27 @@ that `cardsWidth()`.
 
 - NeedsBarCheck: green. FrameCheck: green, 170 lines (one run red on "W held on the map pans it" while another
   window held the focus; green on the rerun, and main's is green).
-- UiSteadyCheck: @@UISTEADY@@
+- UiSteadyCheck: 398 lines, one red, main's known one (055-government-revenue, "Capital gains: assessed …", UX10's); every
+  page with the bar on show keeps its nodes and its place over an unchanged redraw and over a month, at both windows.
 - KeptCheck: @@KEPT@@
-- AlertsCheck: @@ALERTS@@
+- AlertsCheck: green, 0.9.234 merged. Its section 9 asked that every `CityNeeds.Kind` have an alert; the sidebar's own two are
+  on no list (`Kind.listed()`), so it asserts that of them and the old of the rest, and NeedsBarCheck that `measure()` holds neither.
 - BuildCardCheck (section 10 restated: red only under 100%, "served" never under it), ReadPathCheck, BuildAdviceCheck,
   BuildMenuCheck, HungerCheck, PowerWiresCheck: green.
-- **Mutations** (scratch classes, each alone): @@MUT@@
+- **Mutations** (scratch classes, each alone): ten, all red in NeedsBarCheck: "served" said under a short ring (23 lines), red from 100%
+  (5), no gap in a ring at 95.5% (19), Build's rings off the row's verdict (4), the cards as wide as the map (3), Utilities
+  lighting Power on the water ring (2), three rows drawn lit (23), a row made anew at each draw (5), a click that opens
+  nothing (9), the figure's face lost (3).
 
 ## 5. The figures' trace
 
-LongPlaytest, 2,405 months, `-Dplaytest.trace`, this branch's classes: @@TRACE@@
+LongPlaytest, 2,405 months, `-Dplaytest.trace`, this branch's classes: all passed, and the eight md5s are main's
+(`trace-main`, 0.9.230; KT2, HBS1, UX3, KTO1, CRL1 and SW1 each say theirs does not move):
+
+    b17dc762fee390f0a29891d7594ebb5d t-bank      666ae162b6ecb1cbfb5b7eecca2b903e t-house
+    e7d8202f1966da022dc94abd5466c7fd t-bonds     c9d7ad5b039023e74215c6aca4edbd3f t-labour
+    85e65a1f353fea983a8471301c1d2bbe t-borrow    e599abf6dfdaba032904fb9a5f5aa453 t-month
+    6f749e8b13e286303b690bdde7cdd00a t-build     8b933a09640ba7e95ac99d85e5028ebf t-pop
 
 ## 6. The pictures
 
