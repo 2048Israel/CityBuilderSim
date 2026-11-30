@@ -128,8 +128,8 @@ run the month, so it was not met.
   (four javac, three short java) at 87.6%, and about a dozen `tools.Where` look-ups.
   Nothing was seen to fail from it. For this form every check, fuzz, compile and
   timing run started behind a gate that waits for 85% or starts nothing (one
-  reading a batch-check, which starts several JVMs in turn); it held twice, at 85.5%
-  and 89.9%.
+  reading a batch-check, which starts several JVMs in turn) but for one `tools.Where`
+  look-up; it held twice, at 85.5% and 89.9%.
 
 ## 6. Still to come
 
