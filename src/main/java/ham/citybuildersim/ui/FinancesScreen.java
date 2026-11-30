@@ -3250,6 +3250,7 @@ final class FinancesScreen {
         // the row beside the gain it adds to; a book of home paper is the twelve columns it was, to the pixel.
         final boolean dollars = holdsDollars(desk);
         final int cols = dollars ? 13 : 12;
+        Formats.Unit unit = deskUnit(desk);
         // If closed now stands second, beside the line it is about: at a narrow window the table scrolls across, and the gain and the
         // door that closes it are the first things in view (Jerus, 2026-10-23).
         GridPane t = grid(dollars ? new double[] {210, CLOSE_CELL, EXCHANGE_CELL, 58, 84, 64, 44, 58, 60, 60, 58, 48, 80}
@@ -3292,7 +3293,7 @@ final class FinancesScreen {
                 // CD7: the D$'s move since it was sold on a dollar line, green or red; a home line has none.
                 if (dollars) cells.add(debt.isForeign() ? gainFigure(gainOf(l.exchangeSinceSold(), l.exchangeShare()), Palette.SIZE_CAPTION)
                         : gridCell("—", Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true));
-                cells.add(gridCell(d(l.face()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true));
+                cells.add(gridCell(Formats.cell(l.face(), unit), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true));
                 cells.add(gridCell(lineCoupon(l), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
                 cells.add(stacked(pct2(l.bookedRate()), linker ? "real" : null));
                 cells.add(gridCell(String.format("%.2f", l.pricePer100()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
@@ -3302,9 +3303,9 @@ final class FinancesScreen {
                         ? "A floater has no fixed yield: this is the return on the payments the market expects of it at today's price, the dial following its expected path."
                         : "A linked bond's real yield: the return over the price index. Its nominal yield is in its page.", 1000);
                 cells.add(yieldCell);
-                cells.add(gridCell(d(l.worth()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
-                cells.add(gridCell(d(l.carried()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
-                cells.add(gridCell(signedD(l.vsFace()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
+                cells.add(gridCell(Formats.cell(l.worth(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
+                cells.add(gridCell(Formats.cell(l.carried(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
+                cells.add(gridCell(StatementView.change(l.vsFace(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
                 cells.add(gridCell(String.format("%.1f", l.duration()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true));
                 cells.add(segmentBar(holderParts(l), 1, null, 76, 6));
                 for (int c = 0; c < cells.size(); c++) {
@@ -3337,8 +3338,8 @@ final class FinancesScreen {
         rule.setStyle("-fx-background-color: " + Palette.EDGE + ";");
         GridPane.setColumnSpan(rule, cols);
         t.add(rule, 0, row++);
-        String[] foot = {"The book", "", d(desk.face()), d(desk.coupon()) + " a month", "", "", "", d(desk.worth()), d(desk.carried()),
-                signedD(desk.vsFace()), "", ""};
+        String[] foot = {"The book", "", Formats.cell(desk.face(), unit), d(desk.coupon()) + " a month", "", "", "", Formats.cell(desk.worth(), unit),
+                Formats.cell(desk.carried(), unit), StatementView.change(desk.vsFace(), unit), "", ""};
         if (dollars) {
             // CD7: the exchange column's place in the foot (third), the others one to the right.
             String[] shifted = new String[cols];
@@ -3363,10 +3364,15 @@ final class FinancesScreen {
         Node holdersKey = keyRow(muted("Holders:"), swatch(Palette.PEOPLE, "households", false), swatch(Palette.MONEY, "the bank", false),
                 swatch(Palette.MONEY_DARK, "the central bank", false), swatch(Palette.BUSINESS_DARK, "the businesses", false),
                 swatch(Palette.BUILDING_DARK, "the world", false));
-        return card(caption("EVERY LINE", deskInfo(), hint("by when it falls due · click a line for its page")), acrossWhenNarrow(t),
+        return card(caption("EVERY LINE", deskInfo(), hint("by when it falls due · in " + unit.header() + " · click a line for its page")), acrossWhenNarrow(t),
                 holdersKey, muted("If closed now: the carrying value less the worth, in " + Money.ours() + " and as a share of the carrying value. "
                         + "Green is a gain the statement would book buying the line back at today's fair price, red a loss; the reverse "
                         + "auction pays holders who ask more than fair, so a line's page shows what the auction itself would book."));
+    }
+
+    /** The one unit the desk's face, worth, carried and vs face columns take (UX8): what the larger of the book's totals needs. */
+    static Formats.Unit deskUnit(BookDesk desk) {
+        return Formats.Unit.ofColumn(Math.max(Math.abs(desk.face()), Math.max(Math.abs(desk.worth()), Math.abs(desk.carried()))) * 1000);
     }
 
     /** The width of the desk's If closed now column (CD6): the gain or loss, and the Close it now button beside it. */
@@ -3879,7 +3885,8 @@ final class FinancesScreen {
     VBox booksCard(Debt debt, int month, BookDesk.Line l) {
         boolean linker = debt instanceof InflationLinkedBond;
         List<Debt.BooksMonth> ahead = debt.booksAhead(6);
-        VBox card = card(caption("THE NEXT SIX MONTHS ON THE BOOKS", LINE_BOOKS_INFO),
+        Formats.Unit unit = booksUnit(ahead);
+        VBox card = card(caption("THE NEXT SIX MONTHS ON THE BOOKS", LINE_BOOKS_INFO, ahead.isEmpty() ? null : hint("in " + unit.header())),
                 muted("effective interest at " + pct2(debt.getEffectiveRate()) + (linker ? " real" : "")
                         + (debt instanceof FloatingRateNote || linker ? " · today's " + (linker ? "index" : "dial") + " held flat" : "")));
         // Kept (KP5): the words are an alternative to the table, a scope of their own; and the table of seven columns is another of six.
@@ -3890,12 +3897,21 @@ final class FinancesScreen {
         boolean repaid = false;
         for (Debt.BooksMonth b : ahead) repaid |= b.repaid() >= Money.NOTHING;
         final boolean withRepaid = repaid;
-        card.getChildren().add(Kept.scope(repaid ? "table with repaid" : "table", () -> booksTable(ahead, month, withRepaid)));
+        card.getChildren().add(Kept.scope(repaid ? "table with repaid" : "table", () -> booksTable(ahead, month, withRepaid, unit)));
         return card;
     }
 
+    /** The one unit the books' table takes (UX8): what its largest figure needs. */
+    static Formats.Unit booksUnit(List<Debt.BooksMonth> ahead) {
+        double most = 0;
+        for (Debt.BooksMonth b : ahead) {
+            for (double v : new double[] {b.opening(), b.interest(), b.coupon(), b.amortised(), b.repaid(), b.closing()}) most = Math.max(most, Math.abs(v));
+        }
+        return Formats.Unit.ofColumn(most * 1000);
+    }
+
     /** The books' table: a row a month, in six columns, or seven where any of the months repays principal. */
-    private Node booksTable(List<Debt.BooksMonth> ahead, int month, boolean repaid) {
+    private Node booksTable(List<Debt.BooksMonth> ahead, int month, boolean repaid, Formats.Unit unit) {
         GridPane t = repaid
                 ? grid(new double[] {52, 62, 52, 52, 60, 56, 62}, rightAfterFirst(7))
                 : grid(new double[] {52, 66, 56, 56, 64, 66}, rightAfterFirst(6));
@@ -3907,12 +3923,12 @@ final class FinancesScreen {
         for (Debt.BooksMonth b : ahead) {
             int c = 0;
             t.add(gridCell(CityCalendar.formatShort(month + b.ahead()), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, false), c++, row);
-            t.add(gridCell(d(b.opening()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(d(b.interest()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(d(b.coupon()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(signedD(b.amortised()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            if (repaid) t.add(gridCell(d(b.repaid()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
-            t.add(gridCell(d(b.closing()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), c, row);
+            t.add(gridCell(Formats.cell(b.opening(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            t.add(gridCell(Formats.cell(b.interest(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            t.add(gridCell(Formats.cell(b.coupon(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            t.add(gridCell(StatementView.change(b.amortised(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            if (repaid) t.add(gridCell(Formats.cell(b.repaid(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), c++, row);
+            t.add(gridCell(Formats.cell(b.closing(), unit), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), c, row);
             row++;
         }
         return acrossWhenNarrow(t);
@@ -6897,17 +6913,20 @@ final class FinancesScreen {
         int month = ui.game.getMonth();
         List<CorporateBond> bonds = new ArrayList<>(market.getBonds());
         bonds.sort(java.util.Comparator.comparingInt(CorporateBond::maturityMonth));
+        double most = 0;
+        for (CorporateBond b : bonds) most = Math.max(most, b.face());
+        Formats.Unit unit = Formats.Unit.ofColumn(most * 1000);   // what every figure of the two tables takes (UX8)
         // Kept (KP5): the two tables are scopes of their own, and a row of each is a scope keyed by its bond.
         GridPane t = Kept.scope("prices", () -> {
             GridPane tab = grid(new double[] {130, 96, 64, 84, 70, 70}, rightAfterFirst(6));
-            gridHead(tab, "", "owed", "coupon", "matures", "price", "yield");
+            gridHead(tab, "in " + unit.header(), "owed", "coupon", "matures", "price", "yield");
             int line = 1;
             for (CorporateBond b : bonds) {
                 final int at = line;
                 Kept.scope("bond:" + b.id(), () -> {
                     double last = market.lastPrice(b);
                     tab.add(gridCell(b.issuer(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
-                    tab.add(gridCell(d(b.face()), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, at);
+                    tab.add(gridCell(Formats.cell(b.face(), unit), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, at);
                     tab.add(gridCell(pct2(b.coupon()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
                     tab.add(gridCell(CityCalendar.formatShort(b.maturityMonth()), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, at);
                     tab.add(gridCell(Double.isNaN(last) ? per100(market.modelPrice(b, month)) + "*" : per100(last),
@@ -6920,16 +6939,16 @@ final class FinancesScreen {
         });
         GridPane h = Kept.scope("holders", () -> {
             GridPane tab = grid(new double[] {130, 100, 90, 100, 100}, rightAfterFirst(5));
-            gridHead(tab, "held by", "households", "the bank", "companies", "the world");
+            gridHead(tab, "held by, " + unit.header(), "households", "the bank", "companies", "the world");
             int line = 1;
             for (CorporateBond b : bonds) {
                 final int at = line;
                 Kept.scope("bond:" + b.id(), () -> {
                     tab.add(gridCell(b.issuer(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
-                    tab.add(gridCell(d(b.households()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 1, at);
-                    tab.add(gridCell(d(b.bank()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
-                    tab.add(gridCell(d(b.companiesTotal()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, at);
-                    tab.add(gridCell(d(b.world()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 4, at);
+                    tab.add(gridCell(Formats.cell(b.households(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 1, at);
+                    tab.add(gridCell(Formats.cell(b.bank(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
+                    tab.add(gridCell(Formats.cell(b.companiesTotal(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, at);
+                    tab.add(gridCell(Formats.cell(b.world(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 4, at);
                 });
                 line++;
             }

@@ -461,6 +461,7 @@ final class FundScreen {
         List<Holding> out = new ArrayList<>();
         double total = Math.max(0, g.fundValue());
         int now = g.getMonth();
+        Formats.Unit unit = worthUnit(g);
         for (FundView.Position p : FundView.positions(g)) {
             boolean bond = p.isBond();
             String group = switch (p.kind()) {
@@ -495,10 +496,31 @@ final class FundScreen {
                     : FundView.WARRANTS.equals(p.kind()) ? shares(p.units()) + " shares' worth" : units(g, bond, p.units());
             String priceWords = FundView.PREFERRED.equals(p.kind()) ? "par" : price(g, bond, p.price());
             out.add(new Holding(group, p.key(), p.name(), sub, p.company(), p.bondId(), p.issuer(), unitsWords, priceWords,
-                    priceNote, d(g, p.value()), avg, tag, pnl(sym(g), p.unrealized(), p.unrealizedPct()),
+                    priceNote, Formats.cell(p.value(), unit), avg, tag, pnl(sym(g), p.unrealized(), p.unrealizedPct()),
                     total > 0 ? p.value() / total : 0, p.value(), paidNow));
         }
         return out;
+    }
+
+    /** The one unit HOLDINGS' WORTH column takes (UX8): what the largest of its rows needs, an issuer's bonds being one row. */
+    static Formats.Unit worthUnit(Game g) {
+        Map<String, Double> rows = new LinkedHashMap<>();
+        for (FundView.Position p : FundView.positions(g)) {
+            rows.merge(FundView.BOND.equals(p.kind()) ? "issuer:" + p.issuer() : p.key(), p.value(), Double::sum);
+        }
+        double most = 0;
+        for (double v : rows.values()) most = Math.max(most, Math.abs(v));
+        return Formats.Unit.ofColumn(most * 1000);
+    }
+
+    /** ...and SINCE IT BEGAN, BY KIND's four money columns': what the largest of them needs. */
+    static Formats.Unit kindsUnit(Game g) {
+        FundView.Portfolio p = FundView.portfolio(g);
+        double most = Math.max(Math.abs(p.putIn()), Math.max(Math.abs(p.takenOut()), Math.abs(p.value())));
+        for (FundView.Kind k : p.kinds()) {
+            for (double v : new double[] {k.putIn(), k.gotBack(), k.worth(), k.income()}) most = Math.max(most, Math.abs(v));
+        }
+        return Formats.Unit.ofColumn(most * 1000);
     }
 
     /** "bought 26% below value": a lot whose buys paid FundLedger.BARGAIN or more under what they bought was worth at the step's value (the spec's 5); null otherwise. */
@@ -514,14 +536,15 @@ final class FundScreen {
         List<KindLine> out = new ArrayList<>();
         FundView.Portfolio p = FundView.portfolio(g);
         TreasuryFund f = g.getFund();
+        Formats.Unit unit = kindsUnit(g);
         for (FundView.Kind k : p.kinds()) {
             String note = null;
             if ("Company bonds".equals(k.name()) && f.getBondFaceLost() > 0) note = d(g, f.getBondFaceLost()) + " of face lost to defaults";
             if ("Preferred & warrants".equals(k.name()) && k.note() != null) note = "some cancelled by a rescue: the hole took it";
-            out.add(new KindLine(k.name(), d(g, k.putIn()), d(g, k.gotBack()), d(g, k.worth()), d(g, k.income()),
+            out.add(new KindLine(k.name(), Formats.cell(k.putIn(), unit), Formats.cell(k.gotBack(), unit), Formats.cell(k.worth(), unit), Formats.cell(k.income(), unit),
                     pnl(sym(g), k.gain(), k.putIn() > 0 ? k.gain() / k.putIn() : Double.NaN), note));
         }
-        out.add(new KindLine("The fund", d(g, p.putIn()), d(g, p.takenOut()), d(g, p.value()), "",
+        out.add(new KindLine("The fund", Formats.cell(p.putIn(), unit), Formats.cell(p.takenOut(), unit), Formats.cell(p.value(), unit), "",
                 pnl(sym(g), p.gain(), p.putIn() > 0 ? p.gain() / p.putIn() : Double.NaN),
                 "put in: pay-ins, rescues, preferred; got back: the transfers and draw-outs; worth: with its cash"));
         return out;
@@ -1174,7 +1197,7 @@ final class FundScreen {
             card.getChildren().add(Kept.scope("none", () -> line("It holds nothing yet: what is paid in waits as cash until the book offers something.")));
             return card;
         }
-        card.getChildren().add(Kept.scope("heads", FundScreen::headRow));
+        card.getChildren().add(Kept.scope("heads", () -> headRow(worthUnit(g))));
         for (String grp : new String[] {SHARES, RESCUE, BONDS}) {
             List<Holding> rows = new ArrayList<>();
             for (Holding hd : all) if (hd.group().equals(grp)) rows.add(hd);
@@ -1220,9 +1243,9 @@ final class FundScreen {
     }
 
     /** The column heads over the holdings. */
-    static HBox headRow() {
+    static HBox headRow(Formats.Unit unit) {
         HBox row = Kept.row(8, cell("", COL_NAME, false), cell("UNITS", COL_UNITS, true), cell("PRICE", COL_PRICE, true),
-                cell("WORTH", COL_VALUE, true), cell("AVERAGE COST", COL_AVG, true), cell("UNREALIZED", COL_PNL, true));
+                cell("WORTH, " + unit.header().toUpperCase(java.util.Locale.ROOT), COL_VALUE, true), cell("AVERAGE COST", COL_AVG, true), cell("UNREALIZED", COL_PNL, true));
         Label share = Kept.label("OF THE FUND");
         share.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         share.setMinWidth(0);
@@ -1383,7 +1406,7 @@ final class FundScreen {
         lead.setMaxWidth(COL_NAME);
         Region gap = Kept.region();
         gap.setMinWidth(COL_UNITS + COL_PRICE + 16);
-        HBox row = Kept.row(8, lead, gap, figureCell(d(g, worth), null, null, COL_VALUE));
+        HBox row = Kept.row(8, lead, gap, figureCell(Formats.cell(worth, worthUnit(g)), null, null, COL_VALUE));
         row.setAlignment(Pos.CENTER_LEFT);
         String rest = "-fx-padding: 5 6 5 6; -fx-background-radius: 6; -fx-cursor: hand;"
                 + " -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 1 0;";
@@ -1402,7 +1425,7 @@ final class FundScreen {
             + "was before cost tracking began.";
 
     VBox kindsCard(Game g) {
-        VBox card = card(caption("SINCE IT BEGAN, BY KIND", KINDS_INFO));
+        VBox card = card(caption("SINCE IT BEGAN, BY KIND", KINDS_INFO, hint("in " + kindsUnit(g).header())));
         GridPane t = Kept.grid();
         t.setHgap(8);
         t.setVgap(3);

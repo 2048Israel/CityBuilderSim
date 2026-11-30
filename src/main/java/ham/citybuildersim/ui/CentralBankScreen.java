@@ -513,29 +513,30 @@ final class CentralBankScreen {
     private VBox ladderCard(DebtManager ledger) {
         List<CentralBankStatements.Rung> rungs = CentralBankStatements.ladder(ledger);
         boolean holds = something(rungs.get(rungs.size() - 1).face());
-        Node body = holds ? Kept.scope("table", () -> ladderTable(rungs))
+        Formats.Unit unit = Formats.Unit.ofColumn(Math.max(rungs.get(rungs.size() - 1).face(), rungs.get(rungs.size() - 1).market()) * 1000);
+        Node body = holds ? Kept.scope("table", () -> ladderTable(rungs, unit))
                 : Kept.scope("nothing", () -> muted("It holds none of the city's paper, so there is nothing to put on a ladder."));
         return card(cardHead(Icons.SAFE, Palette.MONEY, "ITS PAPER, BY WHEN IT MATURES",
                 "Every piece of the city's paper it holds, grouped by the months it has left. At face is what the treasury owes it; "
                         + "at market is what the market would pay for its share today, on the curve as it stands, so a piece "
                         + "that pays less than today's rates is worth less than face. The gain or loss is the one less the "
                         + "other, below nothing in red. Nothing here is booked: the central bank carries its paper at face.",
-                null), body);
+                holds ? BankScreen.quiet("in " + unit.header()) : null), body);
     }
 
     /** The ladder: a row to a rung, the last "Every piece", in the table pieces the commercial bank's lending tables use. */
-    private static GridPane ladderTable(List<CentralBankStatements.Rung> rungs) {
+    private static GridPane ladderTable(List<CentralBankStatements.Rung> rungs, Formats.Unit unit) {
         GridPane t = grid(new double[] {150, 100, 100, 110}, rightAfterFirst(4));
         gridHead(t, "it matures in", "at face", "at market", "gain or loss");
         int row = 1;
         for (CentralBankStatements.Rung r : rungs) {
             String tone = row == rungs.size() ? Palette.TEXT_HEAD : Palette.TEXT_BODY;
             t.add(gridCell(r.label(), tone, Palette.SIZE_CAPTION, false), 0, row);
-            t.add(gridCell(something(r.face()) ? m(r.face()) : "—", something(r.face()) ? tone : Palette.TEXT_SPENT,
+            t.add(gridCell(something(r.face()) ? Formats.cell(r.face(), unit) : "—", something(r.face()) ? tone : Palette.TEXT_SPENT,
                     Palette.SIZE_CAPTION, true), 1, row);
-            t.add(gridCell(something(r.market()) ? m(r.market()) : "—", something(r.market()) ? tone : Palette.TEXT_SPENT,
+            t.add(gridCell(something(r.market()) ? Formats.cell(r.market(), unit) : "—", something(r.market()) ? tone : Palette.TEXT_SPENT,
                     Palette.SIZE_CAPTION, true), 2, row);
-            t.add(gridCell(something(r.gain()) ? mv(r.gain()) : "—",
+            t.add(gridCell(something(r.gain()) ? StatementView.change(r.gain(), unit) : "—",
                     !something(r.gain()) ? Palette.TEXT_SPENT : r.gain() < 0 ? Palette.BAD : tone, Palette.SIZE_CAPTION, true), 3, row);
             row++;
         }
