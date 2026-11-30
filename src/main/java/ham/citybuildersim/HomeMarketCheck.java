@@ -95,9 +95,15 @@ import java.util.Map;
  *      unmet funded demand and falls with unsold asks; a month with no trade keeps the last price.
  *  25. EQUIVALENCE AND SCALING: two identical cells buy what one of their sum does, in any order; a thousand times the households is a thousand
  *      times the purchases in the same rows.
- *   (later, slice 4c) the wired month, the live versus reload.
+ *  26. (slice 4c) THE MONTH, LIVE: the owners' bills at the settlement and their arrears, the books and the audit in balance every month of a
+ *      live city, a starved cell's defaults.
+ *  27. OWNERS AND THE RENTERS' CLEARING: a buyer's rent ends and its lease shrinks, the titles hold, owners are housed and park on their rights.
+ *  28. SAVE AND LOAD, LIVE: the same city reloaded plays the next month and the next bill identically, the first allocation after a load included.
  *  29. (slice 4d) THE MARKET'S COST: cohorts sell in LOTS (a class lists at most kinds x steps of the asking age), the month's closings are applied in aggregate
  *      (counted: positions, title moves, one settlement a cohort) and agree to the cent with closing the asks one by one, refusals included.
+ *  30. (slice 4e) THE QUOTE WAITS AT THE LENDER'S VALUE: a class nobody can afford does not decay to nothing, a class Real Estate does not list still
+ *      registers funded demand and comes to market, and shadows and lots take no place from a home for sale.
+ *  31. REAL ESTATE'S CASH FLOW: the lines that explain a home sold and a home bought leave nothing unaccounted for over sixty-six live months.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
