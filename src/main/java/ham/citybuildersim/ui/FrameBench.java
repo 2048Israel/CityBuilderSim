@@ -819,7 +819,6 @@ public final class FrameBench {
     /** Replay's cinematic mode on or off (the chrome taken away). */
     public void cinematic(boolean on) throws Exception { act(() -> ui.replayCinematic(on)); }
 
-    /** A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. */
     /* ----- the alert row (UX3) ----- */
 
     /** The row's dials, for the harness to assert against: a mark's side, its side in the wide sheet's path line, the row's drop under the strip and its gap from what is left of it. */
@@ -946,6 +945,7 @@ public final class FrameBench {
         }
     }
 
+    /** A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. */
     private static void click(Node n) {
         if (n.getOnMouseClicked() == null) throw new IllegalStateException("nothing to click on " + n);
         Event.fireEvent(n, mouse(n, MouseEvent.MOUSE_PRESSED, true));
