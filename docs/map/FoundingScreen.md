@@ -66,7 +66,7 @@
 
 **Uses:** [Palette](Palette.md) (133), [Founding](Founding.md) (62), [Currency](Currency.md) (34), [EarthSite](EarthSite.md) (28), [World](World.md) (20), [Nations](Nations.md) (17), [GlobeFrame](GlobeFrame.md) (15), [EarthProj](EarthProj.md) (14), [EarthData](EarthData.md) (12), [MapFrame](MapFrame.md) (4), [GlobePicture](GlobePicture.md) (4), [UserInterface](UserInterface.md) (2), [FoundingName](FoundingName.md) (2), [SignFont](SignFont.md) (2), [Resource](Resource.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [PolicyScreen](PolicyScreen.md) (2), [TileRaster](TileRaster.md) (2), [Icons](Icons.md) (1), [Geology](Geology.md) (1), [CityCalendar](CityCalendar.md) (1), [WorldData](WorldData.md) (1), [WorldEconomy](WorldEconomy.md) (1), [MapTiles](MapTiles.md) (1)
 
-**Used by (2):** [SlopeRenders](SlopeRenders.md), [UserInterface](UserInterface.md)
+**Used by (3):** [OpeningBench](OpeningBench.md), [SlopeRenders](SlopeRenders.md), [UserInterface](UserInterface.md)
 
 ## Sections
 

@@ -16,7 +16,7 @@
 
 **Uses:** [FollowBench](FollowBench.md) (12), [PagePictures](PagePictures.md) (11), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2)
 
-**Used by (1):** [UiSteadyCheck](UiSteadyCheck.md)
+**Used by (3):** [OpeningBench](OpeningBench.md), [OpeningPoliciesCheck](OpeningPoliciesCheck.md), [UiSteadyCheck](UiSteadyCheck.md)
 
 ## Sections
 
