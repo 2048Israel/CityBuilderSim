@@ -159,7 +159,11 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   linker by up to the price's fall within one coupon step, on an amortizing bond or a floater by up to `DEAREST_BAND`
   times the annuity. Over section 6's 1,638 sales that held them to the share, they paid at least 96.8% of it on a new
   bond line or linker and 99.7% on an amortizing bond or floater; in section 5's city at least 99.9%, and on section 1's
-  30-year line 24.7% of the spare for 25%. A reopening and a bill pay the share exactly.
+  30-year line 24.7% of the spare for 25%. A reopening and a bill at par or over pay the share exactly (under par, ★12).
+- ★12 **Under par the cap reads the face.** `dearestPerFaceAt` is never under 1, so paper sold under par is capped at a
+  quarter of the spare in face, and the households pay less than a quarter in money: 15.6% at a price of 62.44 (AUTO2
+  seed 10's 228-month bond at m131, face 1,622, 1,013 of a spare of 6,490). It errs on the small side, never over the
+  share; `Auction`'s `householdsAt` javadoc says so. Letting a discount up to the share in money would be another change.
 - The dial's size, 0.25, is Jerus's. It is kept, and checked against reality (above).
 
 ## 4. The checks
@@ -231,7 +235,12 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   d25256ea6, compiled into a folder of their own), its log differs from the batch's in 0 of 96 lines.
 - **KeptCheck** in full (about 35 min, by hand with `AllChecks`'s flag `-XX:SoftRefLRUPolicyMSPerMB=0`): ALL OK with
   main's own file. The first dry run's red at section 80 was the business half's, so the mend went out.
-- **CentralBankCheck** 1 to 10, in a copy that stops there (about 12 s): green with the mended fixture. With main's own
+- **CentralBankCheck** 1 to 10, in a copy that stops there (about 12 s): green with the mended fixture. The note is sold
+  where main sells it, after section 8's reform and before the save, so it is unsettled in the legacy save (REV-ASH4-A's
+  P1). The fixture first brings the bank back into business (its exit equity, plus `NOTE_ROOM` least issues of room at
+  `Bank.RISK_CITY`), so it bids for the note. The section asserts the note is sold and unsettled at the save
+  (534.5 there), that the loaded city owes what the sale left unsettled, that it settles in the next month (nothing owed,
+  nothing unsettled, its holders holding all of it), and keeps the runoff and the audits. With main's own
   fixture on the narrowed model it is red (2 lines: "fixture: the city carries a note", "...and runs its note off"), so
   the city's cap is the cause and the mend stays. Sections 11 on play fresh Games; the merged head's run reached section 21 with no FAIL, and the dry run owes the rest.
 - **LongPlaytest** is the dry run's, on the gate box.
@@ -243,16 +252,47 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   - **M1** 0 in every policy. **T2** passes in every policy. HIGH R2 goes FAIL to PASS.
   - **F1 is at the baseline's counts, not at 0**, and passes by "at most the baseline's": AUTO2, ZERO_SLACK, SHOCK and HIGH 1 of
     16 each, ZERO_HOT 2 of 16, all "the window lent beyond eligible collateral after haircuts", WM1's finding. The four
-    policies' one is one event, seed 13 at m200 (one path before they diverge): fx went from 1.0710 to 1.1205 that month with
-    the treasury in debt abroad and the bank's window at 1,426.9, the shape BPM1's notes trace to the foreign debt's
-    revaluation. This one was not replayed or traced. The baseline's is seed 4 at m286, which is not here. ZERO_HOT's are
-    seeds 3 (m213) and 15 (m82), the baseline's own two.
-  - **Bank failures, cumulative, rise against 0.9.227 in four policies of five**: AUTO2 61 against 47, ZERO_SLACK 38 against
-    26, SHOCK 35 against 25, HIGH 34 against 25, ZERO_HOT 19 against 23; 187 against 146 in all. Per seed, AUTO2 reads more
-    in 9 seeds and fewer in 3 (seed 10 12 against 1; seed 8 2 against 17), and the policies share their path until they
-    diverge, so these are not five samples. It is info, not a criterion, and not traced. The cap does move city paper from
-    the households to the bank (★7), and a repricing of city paper is the bank's loss, but whether that is why is unproved.
-    The earlier reading, fewer failures in every policy, was ASH4-A-2 against 0.9.226, with the business half in.
+    policies' one is one event, seed 13 at m200 (one path before they diverge), where fx went from 1.0710 to 1.1205. The
+    baseline's is seed 4 at m286, which is not here. ZERO_HOT's are seeds 3 (m213, where the path is the baseline's own
+    to the bit, up to m272) and 15 (m82), the baseline's own two.
+    **Shown to be WM1's line, by replay** (on the laptop, whose rows equal the box's: AUTO2 seed 13 to m206, ZERO_HOT 15
+    to m90 and 3 to m220, in 0 of 15,990, 6,942 and 17,082 cells differing). With WM1's audit over the batch's model
+    (`CentralBank` and `LongPlaytest` of 3c499a405, scratch classes) **none of the three reads a finding**, and seed 13
+    without it reads m200's. At m200, read at the month's end, the window is 18,224.10 against a cap of 18,223.09, over
+    by 1.01 with nothing deferred, 0.34 and 0.26 over at m201 and m202 and under at m203; it stands a hair under the
+    cap (0.46, 0.44, 0.33) at m197-199. So the window was struck inside its cap and its collateral repriced under it
+    afterwards, which is what WM1's audit judges. Which move repriced it (BPM1's notes trace theirs to the foreign
+    debt's revaluation) was not instrumented here.
+  - **Bank failures, cumulative, read higher than 0.9.227 in four policies of five**: AUTO2 61 against 47, ZERO_SLACK 38
+    against 26, SHOCK 35 against 25, HIGH 34 against 25, ZERO_HOT 19 against 23; 187 against 146. AUTO2's final population
+    is 7.07M against 7.84M. Info, not criteria. (The earlier reading, fewer failures in every policy, was ASH4-A-2 against
+    0.9.226, with the business half in.)
+  - **What the cap costs (why).** One pair, AUTO2 seed 10 (failures 1 on 0.9.227, 12 here), replayed to m160 on both
+    models, every ensemble column reproduced. Figures in thousands; measured unless marked inference.
+    1. **The bank buys what the households no longer buy, at the same yield.** The first parting is m131's sale (228
+       months, face 3,823, 5.945%, 62.44 a 100): households 1,622 for 3,823 (1,013 paid for 2,387 in money), bank 2,194
+       for 0, firms and world 7 for 0. m133's (3,865, 5.614%): households 1,564 for 3,442, bank 2,297 for 422. All 31
+       sales on main to m160 and 30 here cleared at fair and none fell short. At m159: households 8,632 for 12,378, bank
+       8,862 for 4,941.
+    2. **The bank's room: about 2 points of capital ratio, and it never binds.** Equity is the same (983.3 for 983.2) and
+       the weighted book 439.6 larger: .2039 for .2244 at m132, .193 for .225 at m146. Room in face 37.3k for 39.5k, then
+       44.2k for 50.9k, past every issue. Net interest income over m132-159 is 545 for 543 (from the city 433 for 197,
+       paid on deposits 573 for 448); desk income 1,202 for 1,560.
+    3. **The treasury's interest is level.** m131's proceeds and rate are main's. Interest over m132-159 is 1,260 for
+       1,244 (+1.3%), total debt 17,494 for 17,320, GDP 16,591 for 16,594, cash 111.2 for 106.4 at m132. From m146
+       the paths part on something else (Wood Products opens on 5,389 of its cash, a month before main's on a 5,541 bank
+       loan); that the households' freed spare funded its shares is inference.
+    4. **187 for 146 is mostly one sample counted four times.** AUTO2, ZERO_SLACK, SHOCK and HIGH are the same run until
+       m600, and 25 to 34 there is 36 of the 41. Counted once it is 83 for 70: +9 before m600, all repeats
+       within 24 months of an earlier failure (the episodes are 17 for 17), +5 in AUTO2 after it, -1 elsewhere. AUTO2's
+       episodes over all months are 35 for 26. Paired by seed AUTO2 rises in 9 and falls in 3 (sign p .15, Wilcoxon .14,
+       sign-flip on the sum .56). Not significant; it leans up.
+    5. **No mechanism was seen for the failures or the populations.** Paired, AUTO2 ends higher in 6 seeds and lower in 10
+       (median ratio .94), ZERO_SLACK 7 and 9 (.94), ZERO_HOT 5 and 10 (.98), SHOCK 9 and 7 (1.04), HIGH 9 and 6 (1.01):
+       not significant. In seed 10 the first failure is the same slump on both models (m184 here, m185 on main), the bank
+       better capitalised here before it (.163 for .123 at m178); over AUTO2's 16 seeds its ratio at m130-200 is higher
+       in 6 and lower in 8. The cap's one measured cost is the bank's thinner ratio. Chaos of the path is consistent with
+       the rest and not proved; nothing after m160 was replayed.
   - **Final populations, medians against 0.9.227**: AUTO2 7.07M against 7.84M, ZERO_SLACK 5.01M against 5.23M, ZERO_HOT 16.4k
     against 16.5k, SHOCK 207k against 204k, HIGH 78k against 87k. The least, AUTO2's and HIGH's, are 90% of the baseline's,
     against T2's line of 75%.
@@ -264,9 +304,11 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   - **CreditCrunchCheck 4 and Village1900Check's two lines**: the business half's. Out with it, both are green on main's
     own files.
   - **KeptCheck 80**: green on the narrowed model with main's file, so it came with the business half.
-  - **CentralBankCheck 10**: the city's cap. Its note sold after section 8's reform by a hundred; now that sale books
-    nothing. The households bid 0.30 (a quarter of 1.20), the firms 0.06, the bank none (`bankRoomFace` 0), against a
-    least issue of 1.29, whose floor a reform does not scale. The note is sold before the reform (37.7 against 1.42).
+  - **CentralBankCheck 10**: the city's cap, on a fixture whose bank is in resolution. Section 8's reform by a hundred
+    leaves it there (`Bank.isInsolvent`), so it bids nothing (`Game.auctionBidders`) and the note hangs on the households.
+    They bid 0.30 (a quarter of 1.20) and the firms 0.06, against a least issue of 1.29, whose floor a reform does
+    not scale, so the sale books nothing. At a share of one the same sale booked its note. (This file said before that
+    the bank had no room over `Bank.RISK_CITY`; it is in resolution.)
   - **Slips of mine in this diagnosis.** Several `javac`, `Where` and harness starts had no memory reading just before them
     (the readings around them were 76 to 84%). Probes ran beside a named KeptCheck. A run of mine was ended by a PID
     found afterwards in a listing of `java.exe`, matched by its three harness names, not captured when it started.
@@ -283,8 +325,11 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
 - **A large issue where the others' room is short now sells less.** On ASH4's town the 30-year ask of four times the
   households' spare raises 2,186k of face where it raised 6,015k, because the bank's room cannot take the rest at the
   default ceiling.
-- **Bank failures read higher than on 0.9.227** (187 against 146 over the five policies, section 4), and the long runs end smaller
-  in two (AUTO2 7.07M against 7.84M, HIGH 78k against 87k), inside T2's line. Not traced.
+- **What it costs, read on one pair of long runs (section 4).** Bank failures read 187 against 0.9.227's 146, and AUTO2
+  ends at 7.07M against 7.84M (HIGH 78k against 87k), inside T2's line. Neither is significant: 187 is mostly one sample
+  counted four times (83 against 70 counted once). The paper the households no longer buy goes to the bank at the same
+  yield, and costs it about 2 points of capital ratio, its room never short; the treasury's interest is +1.3%. Whether
+  that thinner ratio makes the failures is not shown.
 - **The open question is ASH4-B's**: whether a business's bond at issue should be capped too (section 7).
 
 ## 6. For the manual
