@@ -6584,9 +6584,10 @@ public class BuildingManager {
        twelve seeds are the same to the byte.
 
        STRICT, NOT A SHARE. With half of the city's share of the month the
-       works' own and the rest by the rule, seed 6's wait was 15 months and
-       seed 3's works opened 3 months later than by the whole of it. What the
-       whole of it holds back is the city's own: power served no less while
+       works' own and the rest by the rule, the four waits were 8, 15, 15 and
+       10 months and seed 3's works opened 3 months later than by the whole of
+       it: the rule gives the works over half already, so half moves little.
+       What the whole holds back is the city's own: power served no less while
        the rule was on in any of the four, streets 0.81 against 0.91 in seed 3
        for its nine months, police 0.11 against 0.52 in seed 6 for its eleven;
        a station's and a road's months, against water for everybody. The
