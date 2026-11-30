@@ -118,31 +118,23 @@ final class PeopleScreen {
      * names the cities beside the number (docs/studies/wages/mockup.html).
      */
 
+    /* The lines are CityNeeds' since UX4 (JOBLESS_*), which the sidebar's Jobs circle and the drawer read too. */
+
     /** Under this share out of work, nobody is spare: amber, "jobs going unfilled". */
-    static final double OUT_OF_WORK_SHORT = .03;
+    static final double OUT_OF_WORK_SHORT = CityNeeds.JOBLESS_SHORT;
 
     /** Over this share out of work, high: amber (Toronto runs 8.0% and Madrid 9.0%, the high end of the big rich-country cities). Arrivals already slow from Migration.HEALTHY_OUT_OF_WORK (6%), a sixth slower at 7%, which the migration word says while the tile is still green. */
-    static final double OUT_OF_WORK_HIGH = .07;
+    static final double OUT_OF_WORK_HIGH = CityNeeds.JOBLESS_HIGH;
 
     /** Over this, a city in trouble: red, and the share at which nobody moves here for work (Migration.ARRIVALS_STOP_OUT_OF_WORK). */
-    static final double OUT_OF_WORK_FAR = Migration.ARRIVALS_STOP_OUT_OF_WORK;
+    static final double OUT_OF_WORK_FAR = CityNeeds.JOBLESS_FAR;
 
     /** The out-of-work rate's verdict: red far too high, amber high or short of hands, green between. */
-    static String outOfWorkTone(double jobless) {
-        return jobless > OUT_OF_WORK_FAR ? Palette.BAD
-                : jobless > OUT_OF_WORK_HIGH || jobless < OUT_OF_WORK_SHORT ? Palette.WARN
-                : Palette.GOOD;
-    }
+    static String outOfWorkTone(double jobless) { return BuildScreen.verdict(CityNeeds.joblessLevel(jobless)); }
 
-    /** Over this share of the city eating less than a basket, GOING SHORT is amber; the dashboard's HUNGRY reads it too (0.7.27). */
-    static final double GOING_SHORT_WARN = .01;
-
-    /** ...and over this, red. */
-    static final double GOING_SHORT_BAD = .10;
-
-    /** GOING SHORT's verdict, on the share of people eating less than a basket (HouseholdBalance.getHungerRate()). */
+    /** GOING SHORT's verdict, on the share of people eating less than a basket (HouseholdBalance.getHungerRate()): NEEDS YOU's FOOD row's lines since UX4 (amber over 1%, red over 10% until then), as the sidebar's Food circle and the dashboard's HUNGRY. */
     static String goingShortTone(double hunger) {
-        return hunger > GOING_SHORT_BAD ? Palette.BAD : hunger > GOING_SHORT_WARN ? Palette.WARN : Palette.GOOD;
+        return BuildScreen.verdict(CityNeeds.level(hunger, CityNeeds.HUNGER_YELLOW, CityNeeds.HUNGER_RED, true));
     }
 
     /** OFF SICK's verdict: red over 12% of the workforce, amber over 6%. */
@@ -322,7 +314,7 @@ final class PeopleScreen {
             new Cell("OUT OF WORK", String.format("%.1f%%", jobless * 100),
                     outOfWorkNote(jobless, pm.getUnemployed(), unfilled), outOfWorkTone(jobless),
                     "Who works, and at what: the Work card below"),
-            new Cell(!h.isShort() ? "SPARE HOMES" : "HOMES SHORT", people(Math.max(0, h.isShort() ? -h.spare() : h.spare())),
+            new Cell(!h.isShort() ? "SPARE HOMES" : h.housed() ? "DOORS SHARED" : "HOMES SHORT", people(Math.max(0, h.isShort() ? -h.spare() : h.spare())),
                     h.cellNote(), h.tone(), "Who has a door: the Homes card below"),
             new Cell("OFF SICK", String.format("%.1f%%", sick * 100),
                     people(pm.getWorkforce() * sick) + " of the workforce", sickTone(sick),
@@ -380,10 +372,13 @@ final class PeopleScreen {
      * amber and the sentence under Homes red for the same doubled-up
      * households - two colours for one fact. The sentence's reading wins:
      * doubling up is the last resort, red; flatsharing is what people do
-     * first, amber; short of doors, red.
+     * first, amber; short of doors, red. UX4: the verdict is NEEDS YOU's
+     * HOMES row's (CityNeeds.homes()), the sidebar's circle's: red or amber
+     * for whoever has no home or an overcrowded one, and a city that houses
+     * everybody by sharing doors is housed (`housed`).
      */
     record Homes(double built, double needed, double spare, double onSite, double shares, double doubled,
-                 String tone, String word, String line, String whole) {
+                 boolean housed, String tone, String word, String line, String whole) {
         /** SPARE HOMES' note: the old cell's words. */
         String cellNote() {
             return doubled >= .5 ? people(doubled) + " doubled up anyway"
@@ -391,7 +386,7 @@ final class PeopleScreen {
                     : isShort() ? "households without a door" : "everyone has a front door";
         }
 
-        /** Short of doors by a whole household or more: the verdict's red, and the gauge's short segment. */
+        /** Fewer doors than households by a whole one or more: the gauge's last segment, the verdict's colour unless everybody is housed (by sharing). */
         boolean isShort() { return spare <= -.5; }
     }
 
@@ -403,20 +398,14 @@ final class PeopleScreen {
         double spare = built - needed;
         double shares = families.getSharedHouseholds();
         double doubled = families.getDoubledUpHouseholds();
-        String tone, word, line, whole;
-        if (spare <= -.5) {
-            tone = Palette.BAD;
-            word = "short of doors";
-        } else if (doubled >= .5) {
-            tone = Palette.BAD;
-            word = "doubled up";
-        } else if (shares >= .5) {
-            tone = Palette.WARN;
-            word = "flatsharing";
-        } else {
-            tone = Palette.GOOD;
-            word = "a door each";
-        }
+        String word, line, whole;
+        // UX4: the colour is NEEDS YOU's HOMES row's, as the sidebar's circle - who has no home, or an overcrowded one - and the
+        // chip's word says what that row says; who shares and who doubles up are the line's. It was red while anybody doubled
+        // up or the doors were under the households, and amber while anybody shared, beside a row that said everybody was housed.
+        CityNeeds.Need row = CityNeeds.homes(ui.game, SummaryScreen.WORDS);
+        String tone = BuildScreen.verdict(row.verdictLevel());
+        word = row.level() > 0 ? (families.getStillUnplaced() >= .5 ? "short of doors" : "overcrowded")
+                : doubled >= .5 || shares >= .5 ? "everybody housed" : "a door each";
         if (shares < .5 && doubled < .5) {
             line = "Everyone who wants their own front door has one.";
             whole = line;
@@ -435,7 +424,7 @@ final class PeopleScreen {
             whole += String.format(" The city is short of %s homes for the households that want one.",
                     people(-spare));
         }
-        return new Homes(built, needed, spare, bm.getHomesUnderConstruction(), shares, doubled, tone, word,
+        return new Homes(built, needed, spare, bm.getHomesUnderConstruction(), shares, doubled, row.level() == 0, tone, word,
                 line, whole);
     }
 
@@ -1664,8 +1653,8 @@ final class PeopleScreen {
         } else {
             parts.add(new Segment(h.built(), Palette.PEOPLE, false, null, null,
                     people(h.built()) + " households with a home", null));
-            parts.add(new Segment(-h.spare(), Palette.BAD, true, null, null,
-                    people(-h.spare()) + " short of a door", null));
+            parts.add(new Segment(-h.spare(), h.housed() ? Palette.PEOPLE_LIGHT : h.tone(), true, null, null,
+                    people(-h.spare()) + (h.housed() ? " more households than doors, housed by sharing" : " short of a door"), null));
             scale = h.needed() + h.onSite();
         }
         if (h.onSite() >= .5) {
@@ -1675,7 +1664,8 @@ final class PeopleScreen {
         SegmentBar bar = segmentBar(parts, scale, null, 0, 16);
 
         HBox key = Kept.row(Palette.GAP, keySwatch(Palette.PEOPLE, "wanting one"),
-                keySwatch(!h.isShort() ? Palette.PEOPLE_LIGHT : Palette.BAD, !h.isShort() ? "spare" : "short"),
+                keySwatch(!h.isShort() || h.housed() ? Palette.PEOPLE_LIGHT : h.tone(),
+                        !h.isShort() ? "spare" : h.housed() ? "sharing" : "short"),
                 LandScreen.ghostSwatch(Palette.BUILDING, "on site"));
         key.setAlignment(Pos.CENTER_LEFT);
 

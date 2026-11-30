@@ -84,6 +84,9 @@ final class Frame {
     /** The zoom and the legend's door, at the gutter's foot. */
     final VBox zoom = new VBox(6);
 
+    /** The needs sidebar (UX4): the bar over the map, its circles alone in the gutter under the wide sheet. */
+    final NeedsBar needs;
+
     final Kept.Pool pathPool = new Kept.Pool();
     private final Kept.Pool groundPool = new Kept.Pool();
 
@@ -116,6 +119,7 @@ final class Frame {
 
     Frame(UserInterface ui, ScrollPane page) {
         this.ui = ui;
+        this.needs = new NeedsBar(ui);
         // The map never pushes the window: whatever its canvas measures, the ground takes the stage's size and clips to it.
         ground.setMinSize(0, 0);
         ground.setPrefSize(0, 0);
@@ -228,6 +232,7 @@ final class Frame {
         if (!shown.equals(shownKey)) restoreTicket++;
         shownKey = shown;
         Kept.draw(pathPool, this::drawPath);
+        needs.place(!menu && map != null && !cinematic, now == WIDE);
     }
 
     /** The sheet laid for a mode, when the mode changes. */

@@ -778,10 +778,11 @@ public class UserInterface extends Application {
         this.stagePane = new StackPane();
         this.stagePane.setStyle("-fx-background-color: " + STAGE + ";");
         // THE MAP IS THE GROUND (UX2; Frame): the land office's map at the bottom of the stage, the map dimmed under the
-        // wide sheet, the sheet - the path line over the page's scroller - and the zoom in the map's gutter; the overlays
+        // wide sheet, the sheet - the path line over the page's scroller - the zoom in the map's gutter and the needs
+        // sidebar (UX4) at its right; the overlays
         // below go over all of it, as they went over the page.
         this.frame = new Frame(this, menuScroller);
-        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom);
+        this.stagePane.getChildren().addAll(frame.ground, frame.dim, frame.sheet, frame.zoom, frame.needs.box);
 
         /*
          * THE DRAWER AND THE PANEL, over the stage (0.7.24): the City overview
