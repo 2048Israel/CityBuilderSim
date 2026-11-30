@@ -2604,6 +2604,9 @@ public abstract class Sector {
         pending.upkeepSold += amount;
     }
 
+    /** Whether what it books as upkeep sold is its costs reimbursed, which pays no sales tax (Real Estate's owners, HO1): no for every other sector. */
+    public boolean reimbursedUpkeepIsExempt() { return false; }
+
     /**
      * ...and a price given back (0.7.19): the builders' refund of material
      * escalation to an owner whose material cost less when it was drawn than

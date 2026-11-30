@@ -104,6 +104,8 @@ import java.util.Map;
  *  30. (slice 4e) THE QUOTE WAITS AT THE LENDER'S VALUE: a class nobody can afford does not decay to nothing, a class Real Estate does not list still
  *      registers funded demand and comes to market, and shadows and lots take no place from a home for sale.
  *  31. REAL ESTATE'S CASH FLOW: the lines that explain a home sold and a home bought leave nothing unaccounted for over sixty-six live months.
+ *  32. A HOME WAITING FOR A BUYER STILL OWES ITS LOAN: the bank's book carries it and no month leaves its equity unexplained; what the owners
+ *      reimburse Real Estate pays no sales tax.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -631,6 +633,7 @@ public class HomeMarketCheck {
         marketCost();
         quoteWaits();
         homesInTheBooks();
+        loansWaitingForABuyer();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -4567,6 +4570,49 @@ public class HomeMarketCheck {
         check("...and the sections and the cash at the start are the cash at the end, with nothing not accounted for",
                 Math.abs(cash.now(SectorStatements.FROM_OPERATING) + cash.now(SectorStatements.FROM_INVESTING) + cash.now(SectorStatements.FROM_FINANCING)
                         + last.openingCash() - last.cash()) <= MoneyAudit.tolerance(1e-6, last.unexplainedScale()) && !cash.row(SectorStatements.UNEXPLAINED).shown());
+    }
+
+    /* ================ 32: a home waiting for a buyer still owes its loan, and what owners reimburse pays no sales tax ================ */
+
+    static void loansWaitingForABuyer() {
+        section("32. a home waiting for a buyer still owes its loan, and the bank's book carries it: forty-eight months of sellers no one pays, and no month of its equity unexplained; what the owners reimburse Real Estate pays no sales tax");
+        Game g = ownerVillage("ho1-waiting");
+        HomeMarket hm = marketOf(g);
+        hm.setHouseholdBuying(true);
+        HouseholdBalance hb = g.getHouseholdBalance();
+        Bank bank = g.getBank();
+        EconomyManager em = g.getEconomyManager();
+        String re = Sectors.REAL_ESTATE;
+        int months = 48, waiting = 0, unexplained = 0, bookOff = 0, without = 0, recovered = 0, taxedOff = 0;
+        double most = 0, off = 0;
+        for (int m = 1; m <= months; m++) {
+            if (m <= 18) {
+                // the households buy from Real Estate, at its quotes
+                if (m % 6 == 1) { setQuotes(g, hm, 1.3); hb.receiveCash(richCell, hb.cellByKey(richCell).households() * 6 * cheapestQuote); }
+            } else {
+                // what an estate, a leaver and a default leave is listed at three times what a lender values it at: it waits
+                setQuotes(g, hm, 3);
+                for (Household c : hb.cells()) for (Household.HomePosition p : c.homePositions().values()) p.behind = p.homes * .9;
+            }
+            ParkingCheck.play(g, 0);
+            double loans = hm.cohortLoans(true) + hm.cohortLoans(false), positions = hb.homeMortgageBalance(true) + hb.homeMortgageBalance(false);
+            most = Math.max(most, loans);
+            if (loans > MoneyAudit.CENT) waiting++;
+            if (!(Math.abs(bank.getHomeMortgageBook() - (positions + loans)) <= 1e-6 * Math.max(1, positions + loans))) { bookOff++; off = Math.max(off, Math.abs(bank.getHomeMortgageBook() - (positions + loans))); }
+            if (!bank.equitySplitAddsUp()) unexplained++;
+            if (loans > MoneyAudit.CENT && Math.abs(bank.equitySplitResidual() + loans) > MoneyAudit.tolerance(1e-9, bank.equitySplitSize())) without++;
+            Sector.Statement st = g.getSectors().realEstate().statement();
+            double upkeep = st.otherParts.getOrDefault(Sector.UPKEEP_SOLD, 0.0), other = st.otherRevenue;
+            recovered += upkeep > MoneyAudit.CENT ? 1 : 0;
+            // ...what it lets and sells besides is taxed as it was
+            if (!(Math.abs(em.getSalesTaxLedger().getTaxableSales(re) - Math.max(0, other - upkeep)) <= 1e-9 * Math.max(1, Math.abs(other)))) taxedOff++;
+        }
+        check("fixture: the households' homes waited for a buyer with a loan owed on them in at least three months (" + waiting + " of " + months + ", at most " + most + ")", waiting >= 3);
+        check("the bank's home book is the owners' loans and the loans on homes waiting, every month (off in " + bookOff + ", at most " + off + ")", bookOff == 0);
+        check("...and its equity is its paid-in, retained and preferred parts in every month: no loan left it when a family died or left, and none came back unexplained (" + unexplained + ")", unexplained == 0);
+        check("...a book without the homes waiting would leave those months out by the loans on them (" + without + " of " + waiting + ")", without == waiting);
+        check("fixture: the owners reimbursed Real Estate's costs in at least a year of months (" + recovered + ")", recovered >= 12);
+        check("...and no sales tax is charged on what they reimburse: what it lets and sells besides is taxed as it was (off in " + taxedOff + ")", taxedOff == 0);
     }
 
     /** Two saved forms the same to the bit; where they differ, the first place is printed (what a load did not carry). */

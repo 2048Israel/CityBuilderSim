@@ -1461,7 +1461,8 @@ public class EconomyManager {
         for (Sector s : sectors.all()) {
             Sector.Statement st = s.statement();
             double taxable = st.localSales - exemptSales(s);
-            salesTaxLedger.recordSales(s.key(), taxable + st.otherRevenue);
+            salesTaxLedger.recordSales(s.key(), taxable + st.otherRevenue
+                    - (s.reimbursedUpkeepIsExempt() ? st.otherParts.getOrDefault(Sector.UPKEEP_SOLD, 0.0) : 0));
             salesTaxLedger.recordExport(s.key(), st.exports);
             for (Map.Entry<String, Double> e : st.purchasesBySupplier.entrySet()) {
                 Sector supplier = sectors.byKey(e.getKey());
@@ -1534,7 +1535,7 @@ public class EconomyManager {
      * credit.
      */
     private double salesTaxSoFar(Sector s, Sector.Ledger p) {
-        double taxable = p.localSales - exemptOf(s, p.localSales) + p.otherRevenue;
+        double taxable = p.localSales - exemptOf(s, p.localSales) + p.otherRevenue - (s.reimbursedUpkeepIsExempt() ? p.upkeepSold : 0);
         double due = Math.max(0, taxable) * taxPolicy.effectiveSalesRate(s);
         for (Map.Entry<String, Double> e : p.purchasesBySupplier.entrySet()) {
             Sector supplier = sectors.byKey(e.getKey());

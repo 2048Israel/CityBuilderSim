@@ -5328,8 +5328,9 @@ public class Game {
          * the one base - the sectors in credit plus the trust - and the bank's
          * book, M2 and the interest split below all read it.
          */
-        double homeInsured = householdBalance.homeMortgageBalance(true);
-        double homeUninsured = householdBalance.homeMortgageBalance(false);
+        // ...and the loans on homes an estate, a leaver or a lender has for sale (HO1): owed until the home sells, so the bank's still.
+        double homeInsured = householdBalance.homeMortgageBalance(true) + getSectors().realEstate().homeMarket().cohortLoans(true);
+        double homeUninsured = householdBalance.homeMortgageBalance(false) + getSectors().realEstate().homeMarket().cohortLoans(false);
         bank.refresh(
                 buildingManager.countByName("Commercial Bank"),
                 householdBalance.totalSavings(),
@@ -5344,7 +5345,7 @@ public class Game {
                 // (Debt, WHO HOLDS IT), and paper sold between the presses is
                 // on nobody's book until the settle (DebtManager.bankBook()).
                 debtManager.bankBook(),
-                // ...the families' cards and the home mortgages the owners carry on their homes (HO1), both owed it.
+                // ...the families' cards and the home mortgages, the owners' and those on homes waiting for a buyer (HO1), all owed it.
                 householdBalance.bookOwed() + homeInsured + homeUninsured);
         // ...less the discount on it the bank has not yet earned (0.7.1),
         // re-derived with the book from the paper's own remainders.

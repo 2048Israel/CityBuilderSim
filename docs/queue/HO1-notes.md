@@ -381,3 +381,18 @@ waits at the lender's value, then moves with what buyers ask and sellers hold.
 HO1 writes none of what is held and reads none through a holder: the posts held for a pass (stacks, templates,
 the sector groupings) and the labour figures, warranted(), abroad-of-order terms and the order books' known order do not read a
 title, a loan, an owner's bill or a home's quote. Its market posts savings, tills, the bank's books and titles only.
+
+## The affected harnesses found two faults (2026-11-30, mended)
+
+- **The bank's equity lost every loan in a seller cohort** (SectorStatementCheck 5, "its equity's parts are its equity": -2.86 at m245, 245 of 479
+  months): the bank's book read the households' positions only, and a home an estate, a leaver or a default put up for sale carried its
+  loan out of the books until it sold (a probe: up to 47 of equity unexplained at m240 of Toronto). The loan is owed until the home
+  sells: Game.refreshBank() adds HomeMarket.cohortLoans(). HomeMarketCheck 32: 38 of 48 months had such loans, and without them every one
+  of those months was out by the loans on them.
+- **Sales tax on what the owners reimburse** (InvestCheck's "their sales tax, on an exempt rent, is nothing": 0.001). The owners' costs and the
+  common account reach Real Estate as upkeep sold, which settleSalesTax() taxed as its other revenue: the reimbursement at cost would have been
+  a loss on every dollar, on bills whose tax is already in the cost. A condominium's fees are exempt supplies (Excise Tax Act, Schedule V,
+  Part I, section 13). Sector.reimbursedUpkeepIsExempt(), Real Estate's alone; the bays let stay taxable as RES4 left them.
+- **SectorStatementCheck's "its buildings and land what it holds"** reads the physical stock by sector, and Real Estate's sheet is the homes it
+  owns: restated to the stock less EconomyManager.homesHeldElsewhereValue() (HO1's one figure for what left the sheet).
+- InvestCheck's fixture red ("the builders' wages have moved since founding...") and CarCheck's ("one household's money buys a car...") are main's (gate.txt).

@@ -140,6 +140,13 @@ public final class RealEstate extends Sector {
      */
     public void homeCostsRecovered(double amount) { bookUpkeepSold(amount); }
 
+    /**
+     * Its upkeep "sold" is the owners' common and private costs it is reimbursed at cost (markup 0): not a supply it makes of the
+     * city's tax. A condominium's fees are exempt (Excise Tax Act, Schedule V, Part I, section 13), as rent is; taxing the
+     * reimbursement would tax the bills it paid once already, and leave the landlords a loss on every dollar they pass on (HO1).
+     */
+    @Override public boolean reimbursedUpkeepIsExempt() { return true; }
+
     /** What share of a working household's income rent should take. The affordability yardstick. */
     public static final double TARGET_RENT_BURDEN = .30;
 

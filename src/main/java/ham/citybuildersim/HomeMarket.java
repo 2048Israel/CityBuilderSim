@@ -322,6 +322,13 @@ public final class HomeMarket {
 
     public ClassRow classRow(Key key) { ClassRow r = classes.get(key); return r == null ? null : r.copy(); }
     public double quote(Key key) { ClassRow r = classes.get(key); return r == null ? 0 : r.quote; }
+    /** What is still owed on the homes the seller cohorts hold, insured or not: the bank's, until each is sold (Game.refreshBank() reads it beside the households' own). */
+    public double cohortLoans(boolean insured) {
+        double s = 0;
+        for (Cohort c : cohorts.values()) if (c.insured == insured) s += c.balance;
+        return s;
+    }
+
     public List<Cohort> cohorts() { List<Cohort> out = new ArrayList<>(); for (Cohort c : cohorts.values()) out.add(c.copy()); return out; }
     public Account account(int recipe) { Account a = accounts.get(recipe); return a == null ? null : a.copy(); }
     public List<Account> accounts() { List<Account> out = new ArrayList<>(); for (Account a : accounts.values()) out.add(a.copy()); return out; }
