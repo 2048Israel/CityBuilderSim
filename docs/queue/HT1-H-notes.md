@@ -266,6 +266,12 @@ Log: `target/ht1-h/merge237-fast.log`, of `c08a22fc7` plus main
 `0f89da9c0`. Source diff against new main contains only FundCheck,
 PlanCheck and CurrencyCheck; there is no owned model delta.
 
+### Records-only main integration
+
+After BondCheck, merge main `5514bd914` (GB8 queued): only QUEUE.md and
+its new brief changed on main, no model or check code. No conflict and no
+unchanged model rerun needed. The tested model remains FC3 `0f89da9c0`.
+
 Initial tree clean; branch and origin/main both at the launch commit above.
 `tools/batch-id.sh HT1-H` accepts the unmerged batch.
 Initial `batch-check.sh --fast`: exit 0, compile 150 seconds, generated maps,
