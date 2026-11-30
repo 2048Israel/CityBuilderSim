@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**274 harness files, 32,080 labelled assertions.** AllChecks runs 274 of them.
+**274 harness files, 32,091 labelled assertions.** AllChecks runs 274 of them.
 
 ## Which harnesses read which class
 
@@ -7773,12 +7773,12 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L818 fixture: that native capital purchase transfers the owners' savings to the bank, conserving money to the cent
   - L823 fixture: the subscribing owners retain a positive smaller offering budget
 
-## CreditsCheck.java - 71 labelled assertions
+## CreditsCheck.java - 82 labelled assertions
 
 > The Credits page shows every attribution file the exe ships, in full, and the fonts' notice and
-> licence, the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for
+> licence, the icons', the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for
 > its runtime files and where the source is, and says where a file is when this build lacks it
-> (CR1, CR1-L, CR1-J).
+> (CR1, CR1-L, CR1-J, CRL1).
 > 
 > WHY THIS EXISTS. The game is sold, and the licences of its data (CC BY among them) and of its
 > type (the SIL Open Font License) ask that the credit reach the player. The page reads the files
@@ -7789,89 +7789,101 @@ _(this harness does not label its checks through a helper - it prints its findin
 > them; elsewhere those sections say so and are skipped.
 > ...
 
-- **L88 the libraries' release notices and licences**
-  - L89 the game's own notice first; the libraries follow the fonts, one section each, then the runtime, Microsoft's libraries and the source
-  - L93 the jar carries the legal texts' release provenance
-  - L116 Gson shows its Apache licence exactly
-  - L121 OpenJFX shows every release notice exactly, in order
-  - L122 OpenJFX includes GPL v2 and the Classpath Exception
-  - L124 the JPEG credit is given explicitly
-  - L131 missing
-  - L132 its missing note identifies the library
-  - L137 Gson's legal release version is pinned to pom.xml
-  - L139 OpenJFX's legal release version is pinned to pom.xml
-  - L141 both OpenJFX dependencies use the audited version
-- **L169 the Java runtime's notices are its own legal folder's, in full**
-  - L181 a whole legal folder is read with no problem
-  - L183 NOTICE first, then java.base's files, then the other modules', each by name
-  - L187 jlink's \"Please see\" note is kept as written
-  - L188 and resolved to the file it names, inside the folder
-  - L189 a file that is not a note refers to nothing
-  - L192 the page's runtime section is that folder's files under their names, in full
-  - L194 its lead names this JVM's vendor and counts the files
-  - L196 it names the runtime folder beside the exe
-  - L200 a note naming a file the folder lacks makes it unreadable
-  - L203 and the page marks the whole section missing, naming runtime/legal
-  - L206 a note naming a file outside the folder makes it unreadable
-  - L211 a runtime without a legal folder has no notices to show
-  - L216 this JVM's legal folder is read whole
-  - L218 the page shows this JVM's runtime notices
-  - L222 java.base's LICENSE is among them
-  - L223 every \"Please see\" in it names a file shown
-  - L224 every file is on the page in full
-  - L227 none of the folder's files is left out
-- **L233 the game's own copyright notice comes first**
-  - L235 the page opens with
-  - L237 it gives the game's copyright, Credits.COPYRIGHT, which Build EXE.bat stamps on the exe
-  - L239 Build EXE.bat's --copyright is it
-- **L241 Microsoft's runtime libraries: the notice and Microsoft's terms in full**
-  - L243 the page has Microsoft's section, not missing
-  - L249 it shows the notice and both licences exactly, in order, under their names
-  - L250 the first terms are Microsoft's for the Visual C++ 2015 - 2022 runtime
-  - L253 they are the pinned text of Microsoft's document
-  - L255 the second are the Windows SDK's, with their Distributable Code terms
-  - L258 and the pinned text of the SDK's own licence file
-  - L259 the notice gives the game's copyright and Microsoft's
-  - L262 it puts the C++ files under Visual Studio's terms and the C runtime under the SDK's, each in its own paragraph
-  - L265 the lead says whose libraries they are
-  - L268 the jar's notice and terms are tools/credits/microsoft's
-  - L285 OpenJFX's Windows graphics jar carries Microsoft libraries
-  - L292 the notice names every one of them, and the image check covers it
-  - L298 without
-  - L299 and its note names the legal folder beside the exe
-- **L302 the source code: where the complete source is**
-  - L305 the jar carries the source archives' pins
-  - L308 the section is the README tools.Packaging writes beside the archives
-  - L310 it names
-  - L314 it says the archives are in the folder
-  - L315 and why: GPL v2 section 3
-  - L316 the jar's pins are tools/credits'
-  - L319 without the pins the section is missing, naming source/README.txt
-- **L331 CreditsCheck: the Credits page carries the data, fonts and libraries' notices and licences, in full (CR1, CR1-L)**
-- **L340 later visits reuse the loaded notices**
-  - L341 another visit receives the same loaded sections
-  - L348 a caller cannot change the cached sections
-- **L350 every file the exe ships as a credit is on the page, in full**
-  - L356 Build EXE.bat copies at least two ATTRIBUTION files beside the exe
-  - L373 every one of them was matched to a section
-- **L378 the fonts' notice and licence**
-  - L381 the page has a fonts section reading
-  - L382 the notice says 2017 IBM Corp.
-  - L383 the notice names the SIL Open Font License, Version 1.1
-  - L385 the fonts' section leads with the notice
-  - L386 the fonts' section is not missing
-  - L399 there is at least one font in resources/fonts/
-  - L400 every font there is IBM Plex, whose licence the page carries
-  - L402 OFL.txt is beside the fonts
-  - L405 OFL.txt carries Copyright
-  - L406 OFL.txt names the SIL Open Font License, Version 1.1
-  - L408 the fonts' section shows OFL.txt exactly
-- **L414 a build without a file says where the file is**
-  - L421 and its note names
-- **L425 the paragraphs keep the whole text**
-  - L443 \"a\\nb\\n\\n\\nc\\r\\n\" is [\"a\\nb\", \"c\"]
-  - L444 a null text has no paragraphs
-- **L446 each shipped file names the page**
+- **L91 the libraries' release notices and licences**
+  - L92 the game's own notice first; the icons and the libraries follow the fonts, one section each, then the runtime, Microsoft's libraries and the source
+  - L96 the jar carries the legal texts' release provenance
+  - L119 Gson shows its Apache licence exactly
+  - L124 OpenJFX shows every release notice exactly, in order
+  - L125 OpenJFX includes GPL v2 and the Classpath Exception
+  - L127 the JPEG credit is given explicitly
+  - L134 missing
+  - L135 its missing note identifies the library
+  - L140 Gson's legal release version is pinned to pom.xml
+  - L142 OpenJFX's legal release version is pinned to pom.xml
+  - L144 both OpenJFX dependencies use the audited version
+- **L153 the icons' notice and licences**
+  - L155 the page has an icons section reading
+  - L156 its lead names Lucide and the ISC License, and Feather's part and the MIT License, each with its copyright line
+  - L161 the jar carries Lucide's licence
+  - L163 the section shows it exactly
+  - L164 it is the ISC License with Lucide's copyright line and its notice
+  - L166 and the MIT License of its Feather part, with Cole Bemis's copyright line and its notice
+  - L171 it is the pinned release's own file
+  - L173 the jar's copy is tools/credits/lucide's
+  - L175 the exe ships it in
+  - L177 without it the section is missing, and its note names the file beside the exe
+  - L182 ui/Icons takes outlines from Lucide, and its header names both licences and where the game shows them
+- **L208 the Java runtime's notices are its own legal folder's, in full**
+  - L220 a whole legal folder is read with no problem
+  - L222 NOTICE first, then java.base's files, then the other modules', each by name
+  - L226 jlink's \"Please see\" note is kept as written
+  - L227 and resolved to the file it names, inside the folder
+  - L228 a file that is not a note refers to nothing
+  - L231 the page's runtime section is that folder's files under their names, in full
+  - L233 its lead names this JVM's vendor and counts the files
+  - L235 it names the runtime folder beside the exe
+  - L239 a note naming a file the folder lacks makes it unreadable
+  - L242 and the page marks the whole section missing, naming runtime/legal
+  - L245 a note naming a file outside the folder makes it unreadable
+  - L250 a runtime without a legal folder has no notices to show
+  - L255 this JVM's legal folder is read whole
+  - L257 the page shows this JVM's runtime notices
+  - L261 java.base's LICENSE is among them
+  - L262 every \"Please see\" in it names a file shown
+  - L263 every file is on the page in full
+  - L266 none of the folder's files is left out
+- **L272 the game's own copyright notice comes first**
+  - L274 the page opens with
+  - L276 it gives the game's copyright, Credits.COPYRIGHT, which Build EXE.bat stamps on the exe
+  - L278 Build EXE.bat's --copyright is it
+- **L280 Microsoft's runtime libraries: the notice and Microsoft's terms in full**
+  - L282 the page has Microsoft's section, not missing
+  - L288 it shows the notice and both licences exactly, in order, under their names
+  - L289 the first terms are Microsoft's for the Visual C++ 2015 - 2022 runtime
+  - L292 they are the pinned text of Microsoft's document
+  - L294 the second are the Windows SDK's, with their Distributable Code terms
+  - L297 and the pinned text of the SDK's own licence file
+  - L298 the notice gives the game's copyright and Microsoft's
+  - L301 it puts the C++ files under Visual Studio's terms and the C runtime under the SDK's, each in its own paragraph
+  - L304 the lead says whose libraries they are
+  - L307 the jar's notice and terms are tools/credits/microsoft's
+  - L324 OpenJFX's Windows graphics jar carries Microsoft libraries
+  - L331 the notice names every one of them, and the image check covers it
+  - L337 without
+  - L338 and its note names the legal folder beside the exe
+- **L341 the source code: where the complete source is**
+  - L344 the jar carries the source archives' pins
+  - L347 the section is the README tools.Packaging writes beside the archives
+  - L349 it names
+  - L353 it says the archives are in the folder
+  - L354 and why: GPL v2 section 3
+  - L355 the jar's pins are tools/credits'
+  - L358 without the pins the section is missing, naming source/README.txt
+- **L370 CreditsCheck: the Credits page carries the data, fonts, icons and libraries' notices and licences, in full (CR1, CR1-L, CRL1)**
+- **L379 later visits reuse the loaded notices**
+  - L380 another visit receives the same loaded sections
+  - L387 a caller cannot change the cached sections
+- **L389 every file the exe ships as a credit is on the page, in full**
+  - L395 Build EXE.bat copies at least two ATTRIBUTION files beside the exe
+  - L412 every one of them was matched to a section
+- **L417 the fonts' notice and licence**
+  - L420 the page has a fonts section reading
+  - L421 the notice says 2017 IBM Corp.
+  - L422 the notice names the SIL Open Font License, Version 1.1
+  - L424 the fonts' section leads with the notice
+  - L425 the fonts' section is not missing
+  - L438 there is at least one font in resources/fonts/
+  - L439 every font there is IBM Plex, whose licence the page carries
+  - L441 OFL.txt is beside the fonts
+  - L444 OFL.txt carries Copyright
+  - L445 OFL.txt names the SIL Open Font License, Version 1.1
+  - L447 the fonts' section shows OFL.txt exactly
+- **L453 a build without a file says where the file is**
+  - L460 and its note names
+- **L464 the paragraphs keep the whole text**
+  - L482 \"a\\nb\\n\\n\\nc\\r\\n\" is [\"a\\nb\", \"c\"]
+  - L483 a null text has no paragraphs
+- **L485 each shipped file names the page**
 
 ## CrimeCheck.java - 85 labelled assertions
 
