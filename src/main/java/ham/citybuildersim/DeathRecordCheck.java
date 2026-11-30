@@ -305,12 +305,11 @@ public class DeathRecordCheck {
         /*
          * ...AND IN A MONTH THE KEPT HOUSEHOLDS ARE SHORT OF ADULTS (REV-OX2): the newcomers are placed before them, whole; the
          * households of adults alone keep every adult the families with children left them, up to what they need, none let go so
-         * that another household can form; and every band is still somewhere. A job lost sends people into other households (SIPP) and
-         * arrivals join the households already there (the Census): nothing dissolves a household in proportion (OX2's notes,
-         * "Reality"). So both months run out of adults, every adult in a household or at home, and the children still waiting when
-         * they do are the orphans. What is left then differs: the newcomers' households, formed first in the builder's order, take
-         * adults and children in its proportions, and the kept households after them run out of adults with more children over.
-         * The effect is asserted as there and under the children who came, not held under one (1.14 on the model restated here).
+         * that another household can form; and every band is still somewhere. The out of work move in with others (SIPP) and movers
+         * join households already there (the Census); neither reports one let go to make another (OX2's notes, "Reality"). Both
+         * months' kept households use every adult, so the children still waiting are the orphans, and the arrivals' month has more of
+         * them. That is measured, its cause band by band is not: the effect is asserted as there, and under the children who came, not
+         * held under one (1.14 on this model).
          */
         PopulationCohorts arrive = sectionFourCity(), stay = sectionFourCity();
         FamilyModel laidOff = settled(arrive, jobs, 0), alone = settled(stay, jobs, 0);
@@ -388,12 +387,12 @@ public class DeathRecordCheck {
      * mean: over the two years the closed town's orphans stay with its twin's, above or below, as a closing neither fills the section nor
      * empties it. One town is played to each start, saved, and loaded twice, so each pair is one city to the month; the premises are
      * section 3's, the mill closed and nothing else. A share-alike cap on the couples (REV-OX2's P1) parted them: on 0.9.224's town the
-     * closed town's means stood 0.26 to 0.40 above its twin's from start 68, on 0.9.226's 0.27 below at start 68 (OX2's notes).
+     * closed town's means stood 0.26 to 0.40 above its twin's from start 68 (a probe), and OX2's notes give this section's run on it.
      */
     static final int[] LATER_STARTS = { 44, 56, 68, 76, 84 };
     /**
-     * How far apart the closed town's mean orphans over two years and its twin's may stand, from any later start: a month's phase on a step
-     * of one orphan moves a two-year mean by 1/24, and this is three and a half of them (OX2's notes: 0.111 at most, the cap 0.27).
+     * How far apart the closed town's mean orphans over two years and its twin's may stand, from any later start: set from the evidence,
+     * between this model's widest and the capped model's (OX2's notes); one month's phase on a step of one orphan moves such a mean 1/24.
      */
     static final double MEANS_APART = 0.15;
     /** The scratch slot the later starts' town is saved into and loaded from twice. */

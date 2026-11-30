@@ -1,4 +1,4 @@
-# DeathRecordCheck.java - 671 lines · 18 methods · 4 constants · harnesses
+# DeathRecordCheck.java - 670 lines · 18 methods · 4 constants · harnesses
 
 `ham/citybuildersim/DeathRecordCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -15,19 +15,19 @@
 
 | line | section |
 |---:|---|
-| 453 | · 1. who among the dead |
-| 483 | · 2. the running total |
-| 493 | · 3. a city whose employer closes |
-| 518 | · CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES. |
+| 452 | · 1. who among the dead |
+| 482 | · 2. the running total |
+| 492 | · 3. a city whose employer closes |
+| 517 | · CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES. |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
 | 224 | `DeathRecordCheck.SETTLE` | `120` | The months sections 5 and 6 settle their bare models for: section 4's 36 leave the orphan section still falling (54 to 4 in the next 50). |
-| 393 | `DeathRecordCheck.LATER_STARTS` | `{ 44, 56, 68, 76, 84 }` | 7. |
-| 398 | `DeathRecordCheck.MEANS_APART` | `0.15` | How far apart the closed town's mean orphans over two years and its twin's may stand, from any later start: a month's phase on a step of one orphan moves a two-year mean by 1/24, and this is three and a half of them (... |
-| 400 | `DeathRecordCheck.LATER_SLOT` | `7` | The scratch slot the later starts' town is saved into and loaded from twice. |
+| 392 | `DeathRecordCheck.LATER_STARTS` | `{ 44, 56, 68, 76, 84 }` | 7. |
+| 397 | `DeathRecordCheck.MEANS_APART` | `0.15` | How far apart the closed town's mean orphans over two years and its twin's may stand, from any later start: set from the evidence, between this model's widest and the capped model's (OX2's notes); one month's phase on... |
+| 399 | `DeathRecordCheck.LATER_SLOT` | `7` | The scratch slot the later starts' town is saved into and loaded from twice. |
 
 ## Fields (state)
 
@@ -39,7 +39,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 11 | 661 | **type** `public class DeathRecordCheck` | The running totals of the dead, by age and for the orphans and the unhoused. |
+| 11 | 660 | **type** `public class DeathRecordCheck` | The running totals of the dead, by age and for the orphans and the unhoused. |
 | 15 | 5 | `static void check(String label, double actual, double expected, double tol)` |  |
 | 21 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 26 | 5 | `static void quietly(Runnable work)` |  |
@@ -53,9 +53,9 @@
 | 226 | 7 | `static double[] sectionFourJobs()` |  |
 | 234 | 5 | `static PopulationCohorts sectionFourCity()` |  |
 | 244 | 11 | `static double peopleGap(FamilyModel f, PopulationCohorts city)` | Every person of the pyramid's working and younger bands is somewhere: in a household of the families, in the orphan section, with an adult outside the families, or (an adult) outside them or unhoused. |
-| 264 | 77 | `static void arrivalsComeAsFamilies()` | 5. |
-| 350 | 33 | `static void familiesKeptFirst()` | 6. |
-| 402 | 32 | `static void laterStarts(java.nio.file.Path root) throws java.io.IOException` |  |
-| 436 | 14 | `static Game copyOf(Game g, java.nio.file.Path root, String name) throws java.io.IOException` | The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. |
-| 451 | 220 | `public static void main(String[] args) throws Exception` |  |
+| 264 | 76 | `static void arrivalsComeAsFamilies()` | 5. |
+| 349 | 33 | `static void familiesKeptFirst()` | 6. |
+| 401 | 32 | `static void laterStarts(java.nio.file.Path root) throws java.io.IOException` |  |
+| 435 | 14 | `static Game copyOf(Game g, java.nio.file.Path root, String name) throws java.io.IOException` | The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. |
+| 450 | 220 | `public static void main(String[] args) throws Exception` |  |
 

@@ -910,16 +910,14 @@ public class FamilyModel implements HouseholdBalance.Census {
          * ...AND THE HOUSEHOLDS OF ADULTS ALONE ARE KEPT WHILE THEY STILL FIT:
          * from what the families leave, each shrunk only by its own bands'
          * shortfall. A household that still has its people is not let go so
-         * that another can form: a job lost sends people into other
-         * households (SIPP), and arrivals join existing households as
-         * partners, roommates and whole subfamilies (the Census), so nothing
-         * dissolves them in proportion (OX2's notes, "Reality"). A month
-         * short of adults runs out of them: every adult is in a household or
-         * outside the families, and the children still waiting when they ran
-         * out are the orphans. The arrivals placed first change what is left
-         * for the builder, so a layoff month with arrivals leaves more of them
-         * than the same layoff without (1.14 in DeathRecordCheck's section 5,
-         * asserted there as an effect, not held under one). OX2 shipped no
+         * that another can form. The out of work are three times as likely to
+         * move in with others (SIPP), and movers join households already there
+         * (the Census): both have households take people in, and neither
+         * reports one let go to make another (OX2's notes, "Reality"). In such
+         * a month the kept households use every adult, so the children still
+         * waiting are the orphans. A layoff month with arrivals leaves more of
+         * them than the same layoff without (1.14 in DeathRecordCheck's
+         * section 5, asserted there as an effect, not held under one). OX2 shipped no
          * share-alike cap on the couples: it held that section to 0.67 but
          * parted the later starts from their twins, section 7 (OX2's notes,
          * REV-OX2).

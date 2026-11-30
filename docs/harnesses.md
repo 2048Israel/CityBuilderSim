@@ -8667,48 +8667,48 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L301 the arrivals add at most one orphan against the twin in any month of the wave
   - L302 ...and in any month of the year after it
   - L303 every person is in a household, the orphan section or outside the families, each month
-  - L330 fixture: the layoff left the kept households short of adults
-  - L331 ...and children arrived in it
-  - L332 ...and the households of adults alone were among those short
-  - L333 the month a layoff lands, every child who arrived is placed with the adults who came
-  - L335 ...the households of adults alone keep every adult the families left them, up to what they need
-  - L336 ...so no adult is left over in either month while a child waits: each is in a household or outside the families
-  - L337 ...and the children waiting when the adults ran out are more with the arrivals, fewer than the children who came
-  - L339 ...and every person is still somewhere, band by band
-- **L351 a layoff with adults outside the families who have no child: the families with children are kept**
-  - L378 fixture: the owner families stand outside the families at their cap
-  - L379 ...so the layoff took the families' adults faster than their children
-  - L380 the layoff adds at most one orphan against its twin in any month of it
-  - L381 ...and every person is still somewhere
-- **L403 the later starts: the closed town's orphans stay with its twin's**
-  - L431 fixture: every closing put adults out of work: more at home than the twin in some month
-  - L432 from every later start, the closed town's mean orphans over two years stay with its twin's
-- **L453 1. who among the dead**
-  - L467 a tenth of the babies orphaned, at forty times the rate: their share of the dead
-  - L469 a tenth of the adults with no home, at 3.7 times: their share
-  - L474 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
-  - L476 ...and the unhoused a tenth of the adults'
-  - L480 a city with no orphans and nobody unhoused attributes none of its dead to them
-- **L483 2. the running total**
-  - L487 months before a series was recorded stay unrecorded
-  - L489 ...then it sums
-  - L490 ...carries across a gap
-  - L491 ...and goes on
-- **L493 3. a city whose employer closes**
-  - L507 the graph holds this month's dead:
-  - L511 ...and the bands add up to the month's dead
-  - L515 the running total is every month's dead since the founding
-  - L516 fixture: the city has buried somebody
-- **L518 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
-  - L606 fixture: the closing put adults out of work
-  - L621 ...and big enough that the old rule would have at least doubled the orphans
-  - L644 the orphan section does not fill behind it, in any month of the two years
-  - L647 ...because the children went with their parents
-  - L649 fixture: the city still has orphans for the record to count
-  - L651 ...and some of them died
-  - L652 the graph holds this month's orphans who died
-  - L654 ...and this month's dead with no home
-  - L657 ...and its running total grew with them
+  - L329 fixture: the layoff left the kept households short of adults
+  - L330 ...and children arrived in it
+  - L331 ...and the households of adults alone were among those short
+  - L332 the month a layoff lands, every child who arrived is placed with the adults who came
+  - L334 ...the households of adults alone keep every adult the families left them, up to what they need
+  - L335 ...so no adult is left over in either month while a child waits: each is in a household or outside the families
+  - L336 ...and the children waiting when the adults ran out are more with the arrivals, fewer than the children who came
+  - L338 ...and every person is still somewhere, band by band
+- **L350 a layoff with adults outside the families who have no child: the families with children are kept**
+  - L377 fixture: the owner families stand outside the families at their cap
+  - L378 ...so the layoff took the families' adults faster than their children
+  - L379 the layoff adds at most one orphan against its twin in any month of it
+  - L380 ...and every person is still somewhere
+- **L402 the later starts: the closed town's orphans stay with its twin's**
+  - L430 fixture: every closing put adults out of work: more at home than the twin in some month
+  - L431 from every later start, the closed town's mean orphans over two years stay with its twin's
+- **L452 1. who among the dead**
+  - L466 a tenth of the babies orphaned, at forty times the rate: their share of the dead
+  - L468 a tenth of the adults with no home, at 3.7 times: their share
+  - L473 the sick die alike across the band, so an orphan takes a tenth of the babies' illness deaths
+  - L475 ...and the unhoused a tenth of the adults'
+  - L479 a city with no orphans and nobody unhoused attributes none of its dead to them
+- **L482 2. the running total**
+  - L486 months before a series was recorded stay unrecorded
+  - L488 ...then it sums
+  - L489 ...carries across a gap
+  - L490 ...and goes on
+- **L492 3. a city whose employer closes**
+  - L506 the graph holds this month's dead:
+  - L510 ...and the bands add up to the month's dead
+  - L514 the running total is every month's dead since the founding
+  - L515 fixture: the city has buried somebody
+- **L517 CLOSING THE MILL USED TO ORPHAN CHILDREN, AND IT NO LONGER DOES.**
+  - L605 fixture: the closing put adults out of work
+  - L620 ...and big enough that the old rule would have at least doubled the orphans
+  - L643 the orphan section does not fill behind it, in any month of the two years
+  - L646 ...because the children went with their parents
+  - L648 fixture: the city still has orphans for the record to count
+  - L650 ...and some of them died
+  - L651 the graph holds this month's orphans who died
+  - L653 ...and this month's dead with no home
+  - L656 ...and its running total grew with them
 
 ## DebtExchangeCheck.java - 126 labelled assertions
 
