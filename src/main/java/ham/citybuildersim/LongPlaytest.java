@@ -1304,6 +1304,14 @@ public class LongPlaytest {
      * depots got over what the crews' rule would have given them.
      */
     static int monthsBuildersFirst = 0, firstBuildersFirst = 0, lastBuildersFirst = 0, monthsBothFirst = 0;
+    /**
+     * THE WATER WORKS FIRST WHILE WATER IS SHORT (SW2; BuildingManager): the
+     * months water was short, those with a works of the city's on site, the
+     * months the advance served works first - the first and the last of them -
+     * and the points they got over what the crews' rule would have given them.
+     */
+    static int monthsWaterShort = 0, monthsWaterShortOnSite = 0, monthsWaterFirst = 0, firstWaterFirst = 0, lastWaterFirst = 0;
+    static double waterFirstPoints = 0;
     static double buildersFirstPoints = 0;
     static double workLostToIllness = 0;
     static int monthsObserved = 0;
@@ -2259,6 +2267,22 @@ public class LongPlaytest {
             for (String k : applied.buildersFirst) {
                 if (applied.shareOf(k) > applied.ruleOf(k)) buildersFirstPoints += applied.shareOf(k) - applied.ruleOf(k);
             }
+        }
+        // ...and the months water was short, and those its works went first (SW2).
+        if (g.getServicesManager().getUtilitiesHandler().getWaterServed() < 1) {
+            monthsWaterShort++;
+            boolean site = false;
+            for (String k : g.getBuildingManager().citySiteKeys()) {
+                int id = ConstructionControl.templateIdOf(k);
+                site |= id >= 0 && BuildingManager.treatsWater(g.getBuildingManager().getTemplate(id));
+            }
+            if (site) monthsWaterShortOnSite++;
+        }
+        if (applied != null && !applied.waterFirst.isEmpty()) {
+            monthsWaterFirst++;
+            if (firstWaterFirst == 0) firstWaterFirst = g.getMonth();
+            lastWaterFirst = g.getMonth();
+            for (String k : applied.waterFirst.keySet()) waterFirstPoints += Math.max(0, applied.shareOf(k) - applied.ruleOf(k));
         }
         lastSickRate = health.getSickRate();
         if (lastSickRate > worstSickRate) worstSickRate = lastSickRate;
@@ -7803,6 +7827,9 @@ public class LongPlaytest {
         out.printf("  the builders' depots first: a depot on site and served off the top in %,d months (months %,d to %,d),"
                 + " %,d of them beside death care; %,.0f points over their crews' share%n",
                 monthsBuildersFirst, firstBuildersFirst, lastBuildersFirst, monthsBothFirst, buildersFirstPoints);
+        out.printf("  water works first: water short at the end of %,d months, a works of the city's on site in %,d of them; served first in %,d"
+                + " (months %,d to %,d), %,.0f points over their crews' share%n",
+                monthsWaterShort, monthsWaterShortOnSite, monthsWaterFirst, firstWaterFirst, lastWaterFirst, waterFirstPoints);
         /*
          * THE PRICE OF A PLACE (2026-09-21): the four dials, who is studying,
          * who has graduated, what is owed and what the loans brought in -

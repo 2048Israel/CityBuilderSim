@@ -32,6 +32,8 @@
 
 **Uses:** [AutoBuilder](AutoBuilder.md) (29), [Game](Game.md) (28), [BuildAdvice](BuildAdvice.md) (21), [EssentialWorksCheck](EssentialWorksCheck.md) (12), [WageBand](WageBand.md) (7), [JobType](JobType.md) (6), [NewUnit](NewUnit.md) (4), [AskProceedsCheck](AskProceedsCheck.md) (3), [Founding](Founding.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [Notice](Notice.md) (3), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [PopulationManager](PopulationManager.md) (1), [ServicesManager](ServicesManager.md) (1), [UtilitiesHandler](UtilitiesHandler.md) (1), [GameFiles](GameFiles.md) (1), [PowerWiresCheck](PowerWiresCheck.md) (1), [BuildingManager](BuildingManager.md) (1), [InfrastructureManager](InfrastructureManager.md) (1), [LandManager](LandManager.md) (1), [TempDirs](TempDirs.md) (1)
 
+**Used by (1):** [WaterFirstCheck](WaterFirstCheck.md)
+
 ## Constants
 
 | line | constant | value | says |

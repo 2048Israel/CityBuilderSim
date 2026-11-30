@@ -411,6 +411,18 @@ public class Game {
         // served first (0.7.129; BuildingManager, DEATH CARE FIRST WHILE THE
         // DEAD WAIT) - read off the healthcare a load or a new city puts here.
         buildingManager.setUnburied(() -> healthcare.getUnburied());
+        // ...and the city's water: what is asked and not served, and what one more works would add, which put its works
+        // first while the player has set no order (SW2; BuildingManager, THE WATER WORKS FIRST WHILE WATER IS SHORT).
+        buildingManager.setWater(new BuildingManager.WaterNow() {
+            @Override public double shortUnits() {
+                UtilitiesHandler u = servicesManager.getUtilitiesHandler();
+                return Math.max(0, u.getWaterConsumption() - u.getWaterProduction());
+            }
+            @Override public double served() { return servicesManager.getUtilitiesHandler().getWaterServed(); }
+            @Override public double adds(BuildingsTemplate t) {
+                return BuildAdvice.unit(Game.this, BuildAdvice.Measure.of(BuildAdvice.Kind.WATER), t);
+            }
+        });
         // ...and whether the city could staff the builders' depots, by their own
         // plan's test, which a depot on site must pass to be built first (0.7.130;
         // BuildingManager, THE BUILDERS' OWN DEPOTS FIRST).

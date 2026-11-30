@@ -5891,8 +5891,9 @@ public class BuildingManager {
 
         // The player's hand on the queue (0.7.22): an order set, a rush, a
         // cancel or a demolition. Without one - and without the model's own
-        // two rules below, death care and the builders' depots first - the
-        // month below is the one it always was - see THE PLAYER'S HAND ON THE QUEUE.
+        // three rules below, death care, the water works (SW2) and the builders'
+        // depots first - the month below is the one it always was - see THE
+        // PLAYER'S HAND ON THE QUEUE.
         boolean engaged = control.engaged();
         Plan plan = null;
         lastPlan = null;
@@ -5903,10 +5904,12 @@ public class BuildingManager {
             // and, once the player has a hand on it, the city's share in the
             // city's order and its rushed sites on overtime (plan()); and
             // while the dead wait, the city's death care first in that share
-            // (0.7.129, DEATH CARE FIRST WHILE THE DEAD WAIT); and the
+            // (0.7.129, DEATH CARE FIRST WHILE THE DEAD WAIT), and after it the
+            // water works while water is short and the player has set no order
+            // (SW2, THE WATER WORKS FIRST WHILE WATER IS SHORT); and the
             // builders' own depots off the top of the month, with that death
             // care beside them (0.7.130, THE BUILDERS' OWN DEPOTS FIRST).
-            boolean planned = engaged || !deathCareFirst().isEmpty() || !buildersOwnOnSite().isEmpty();
+            boolean planned = engaged || !deathCareFirst().isEmpty() || !waterFirst().isEmpty() || !buildersOwnOnSite().isEmpty();
             if (planned) plan = lastPlan = plan(constructionOutput, foreignPoints);
             double[] share = planned ? plan.work : siteShares(constructionOutput);
             for (int k = 0; k < stacks.size(); k++) {
@@ -6107,8 +6110,10 @@ public class BuildingManager {
        has done none of it: advanceConstruction() asks control.engaged()
        first, and siteShares() appends no demolition it has not got - except
        the city's death care served first while the dead wait (0.7.129,
-       DEATH CARE FIRST WHILE THE DEAD WAIT, below) and the builders' own
-       depots served first (0.7.130, THE BUILDERS' OWN DEPOTS FIRST, below),
+       DEATH CARE FIRST WHILE THE DEAD WAIT, below), its water works while
+       water is short (SW2, THE WATER WORKS FIRST WHILE WATER IS SHORT, below)
+       and the builders' own depots (0.7.130, THE BUILDERS' OWN DEPOTS FIRST,
+       below), served first,
        which are the model's rules, not the player's hand, and plan the month
        the same way.
        ===================================================================== */
@@ -6138,7 +6143,9 @@ public class BuildingManager {
      * Since 0.7.129 it also says whether the city's death care was served
      * first because the dead wait (deathCareFirst, line()), and since 0.7.130
      * whether the builders' own depots were, off the top of the month and
-     * beside that death care (buildersFirst; THE BUILDERS' OWN DEPOTS FIRST).
+     * beside that death care (buildersFirst; THE BUILDERS' OWN DEPOTS FIRST);
+     * since SW2 whether its water works were, while water is short
+     * (waterFirst; THE WATER WORKS FIRST WHILE WATER IS SHORT).
      */
     public static final class Plan {
         public final java.util.List<String> keys;
@@ -6156,24 +6163,40 @@ public class BuildingManager {
         public final java.util.List<String> buildersFirst;
         /** ...and the buildings on them: the depots the line counts. */
         public final long buildersOnSite;
+        /** The city's water works served first because water is short (SW2), in the order served, and the points of each served first; empty when the rule is off. */
+        public final java.util.Map<String, Double> waterFirst;
+        /** ...and the share of the water asked that was served, which put them there; 1 when the rule is off. */
+        public final double waterServed;
         Plan(java.util.List<String> keys, double output, double[] owed, double[] rule, double[] share, double[] work,
              java.util.List<ConstructionControl.Overtime> overtime, double overtimePoints,
              java.util.List<String> deathCareFirst, double unburied,
-             java.util.List<String> buildersFirst, long buildersOnSite) {
+             java.util.List<String> buildersFirst, long buildersOnSite,
+             java.util.Map<String, Double> waterFirst, double waterServed) {
             this.keys = keys; this.output = output; this.owed = owed; this.rule = rule; this.share = share;
             this.work = work; this.overtime = overtime; this.overtimePoints = overtimePoints;
             this.deathCareFirst = java.util.Collections.unmodifiableList(deathCareFirst);
             this.unburied = deathCareFirst.isEmpty() ? 0 : unburied;
             this.buildersFirst = java.util.Collections.unmodifiableList(buildersFirst);
             this.buildersOnSite = buildersFirst.isEmpty() ? 0 : buildersOnSite;
+            this.waterFirst = java.util.Collections.unmodifiableMap(waterFirst);
+            this.waterServed = waterFirst.isEmpty() ? 1 : waterServed;
         }
         /**
          * The construction page's line where the order shows: DEATH_CARE_FIRST and
          * how many lie unburied (0.7.129); BUILDERS_FIRST and their depots on
          * site, with the death care beside them while the dead wait (0.7.130);
-         * null when neither rule is on.
+         * WATER_FIRST and the share of the water asked that is served (SW2), after
+         * either; null when no rule is on.
          */
         public String line() {
+            String first = deadAndDepotsLine();
+            if (waterFirst.isEmpty()) return first;
+            String water = String.format(java.util.Locale.CANADA, "%s: %,.0f%% of the water asked is served, so the water"
+                    + " works that would cover it take the city's crews before its other sites.", WATER_FIRST,
+                    Math.min(99, Math.floor(waterServed * 100)));
+            return first == null ? water : first + " " + water;
+        }
+        private String deadAndDepotsLine() {
             if (buildersFirst.isEmpty() && deathCareFirst.isEmpty()) return null;
             if (buildersFirst.isEmpty()) {
                 return String.format(java.util.Locale.CANADA, "%s: %,.0f lie unburied, so the city's cemeteries and"
@@ -6258,12 +6281,18 @@ public class BuildingManager {
         java.util.List<String> first = firstGroup();
         java.util.List<String> builders = new java.util.ArrayList<>();
         long buildersOn = 0;
+        // ...and the water works while water is short (SW2), never with the player's order set.
+        java.util.Map<String, Double> water = waterFirst();
         if (!first.isEmpty()) {
             share = firstOffTheTop(siteOutput, weight, owed, keys, first);
             if (control.isPrioritySet()) {
                 java.util.List<String> rest = new java.util.ArrayList<>(control.effectiveOrder(city));
                 rest.removeAll(first);
                 applyPriority(share, owed, keys, rest);
+            } else if (!water.isEmpty()) {
+                java.util.List<String> rest = new java.util.ArrayList<>(city);
+                rest.removeAll(first);
+                applyCityFirst(share, owed, weight, keys, java.util.List.of(), water, rest);
             }
             for (String k : first) {
                 if (!addsToTheBuilders(k)) continue;
@@ -6275,8 +6304,9 @@ public class BuildingManager {
         // with the player's order, at its top; without one, top down before the
         // rest of the city's sites share what is left by the crews' rule.
         else if (control.isPrioritySet()) applyPriority(share, owed, keys, order);
-        else if (!dead.isEmpty()) {
-            applyDeathCareFirst(share, owed, weight, keys, order.subList(0, dead.size()), city);
+        // ...and after it the water works while water is short (SW2), never with the player's order set.
+        else if (!dead.isEmpty() || !water.isEmpty()) {
+            applyCityFirst(share, owed, weight, keys, order.subList(0, dead.size()), water, city);
         }
 
         double[] work = share.clone();
@@ -6302,10 +6332,11 @@ public class BuildingManager {
             extra += work[i] - share[i];
         }
         return new Plan(keys, siteOutput, owed, rule, share, work, overtime, extra,
-                new java.util.ArrayList<>(order.subList(0, dead.size())), unburiedNow(), builders, buildersOn);
+                new java.util.ArrayList<>(order.subList(0, dead.size())), unburiedNow(), builders, buildersOn,
+                water, waterServedNow());
     }
 
-    /** The plan the last month's advance applied, or null when the player's hand was not on the queue and nothing was served first - no death care (0.7.129), no depot of the builders' (0.7.130): a month's reading, not saved. */
+    /** The plan the last month's advance applied, or null when the player's hand was not on the queue and nothing was served first - no death care (0.7.129), no depot of the builders' (0.7.130), no water works (SW2): a month's reading, not saved. */
     private Plan lastPlan;
 
     public Plan getLastPlan() { return lastPlan; }
@@ -6344,12 +6375,17 @@ public class BuildingManager {
      * stacks' order with none set - and while the dead wait, the city's
      * death care at its top (0.7.129, DEATH CARE FIRST WHILE THE DEAD WAIT);
      * and a depot of the city's own, which goes first with the builders'
-     * (0.7.130, THE BUILDERS' OWN DEPOTS FIRST), at the top beside it.
+     * (0.7.130, THE BUILDERS' OWN DEPOTS FIRST), at the top beside it; and
+     * after them its water works while water is short and the player has set
+     * no order (SW2), which an arrow may move: the order is then the player's.
      */
     public java.util.List<String> cityOrder() {
         java.util.List<String> city = citySiteKeys();
         java.util.List<String> first = firstGroup();
-        return firstTheDead(control.effectiveOrder(city), first.isEmpty() ? deathCareAmong(city) : first);
+        java.util.List<String> order = control.effectiveOrder(city);
+        java.util.Map<String, Double> water = waterFirst();
+        if (!water.isEmpty()) order = firstTheDead(order, new java.util.ArrayList<>(water.keySet()));
+        return firstTheDead(order, first.isEmpty() ? deathCareAmong(city) : first);
     }
 
     /** How many of the city's order head it because they are served first (0.7.130): its death care while the dead wait, and its depots - what the page's arrows keep within. */
@@ -6476,6 +6512,17 @@ public class BuildingManager {
      */
     static void applyDeathCareFirst(double[] share, double[] owed, double[] weight, java.util.List<String> keys,
                                     java.util.List<String> dead, java.util.List<String> city) {
+        applyCityFirst(share, owed, weight, keys, dead, java.util.Map.of(), city);
+    }
+
+    /**
+     * ...and after the death care the water works while water is short (SW2):
+     * each the points it is served first, at most, of what is left, and the
+     * rest of what it owes beside the city's other sites by the crews' rule.
+     * With no water works served first, the death care's split to the bit.
+     */
+    static void applyCityFirst(double[] share, double[] owed, double[] weight, java.util.List<String> keys,
+                               java.util.List<String> dead, java.util.Map<String, Double> water, java.util.List<String> city) {
         double pool = 0;
         for (String key : city) {
             int i = keys.indexOf(key);
@@ -6488,16 +6535,177 @@ public class BuildingManager {
             share[i] = give;
             pool -= give;
         }
+        double[] taken = new double[share.length];
+        for (java.util.Map.Entry<String, Double> e : water.entrySet()) {
+            int i = keys.indexOf(e.getKey());
+            if (i < 0) continue;
+            taken[i] = Math.max(0, Math.min(Math.min(owed[i], e.getValue()), pool));
+            pool -= taken[i];
+        }
         java.util.List<Integer> rest = new java.util.ArrayList<>();
         for (String key : city) {
             int i = keys.indexOf(key);
             if (i >= 0 && !dead.contains(key)) rest.add(i);
         }
         double[] w = new double[rest.size()], o = new double[rest.size()];
-        for (int j = 0; j < rest.size(); j++) { w[j] = weight[rest.get(j)]; o[j] = owed[rest.get(j)]; }
+        for (int j = 0; j < rest.size(); j++) { w[j] = weight[rest.get(j)]; o[j] = owed[rest.get(j)] - taken[rest.get(j)]; }
         double[] fill = waterFill(Math.max(0, pool), w, o);
-        for (int j = 0; j < rest.size(); j++) share[rest.get(j)] = fill[j];
+        for (int j = 0; j < rest.size(); j++) share[rest.get(j)] = taken[rest.get(j)] + fill[j];
     }
+
+    /* ---------------------------------------------------------------------
+       THE WATER WORKS FIRST WHILE WATER IS SHORT (SW2, 2026-11-30)
+
+       While the city's water is short (less made than asked, as last month
+       settled it), the city's own water works on site are served first out of
+       the city's share of the crews, after any death care and any depots
+       served first: works by works in the stacks' order, the buildings that
+       would cover what is still short at what one more of them would add
+       today (WaterNow.adds(), the advice's unit), and the points until the
+       last of those opens (waterFirst()). What a works owes past those points
+       shares the rest of the city's month with its other sites by the crews'
+       rule (applyCityFirst()). Every other owner's site keeps the rule's
+       share to the bit. A works that would add nothing - nobody to staff it,
+       no fresh water left for it - does not go first, nor one being
+       cancelled, nor one of another owner's or with a part of it abroad
+       (not a city site). Once water is served, or with no works of the city's
+       on site, the order is what it was, to the bit.
+
+       WHY. A first Water Treatment Plant is 44,000 points, which the crews'
+       rule gave its crew's share of. On 0.9.235, ZERO_HOT, 402 months, four
+       seeds of sixteen were short with a works of the city's on site: seed 3
+       for 8 months, 5 for 15, 6 for 25 and 7 for 11, served 33% to 44% for
+       most of them. The works had 41%, 81%, 60% and 73% of the city's points
+       in them, which were 29%, 72%, 14% and 37% of all the builders did; the
+       city's power works, ports, roads and police had the rest of its points.
+       (SW1's on earlier models: 103 to 2,540 points a month, 12 to 52 months.)
+       With the rule those waits are 8, 12, 10 and 9 months (seed 3's ended
+       with its mills' demand, not its works), and the runs of the other
+       twelve seeds are the same to the byte.
+
+       STRICT, NOT A SHARE. With half of the city's share of the month the
+       works' own and the rest by the rule, seed 6's wait was 15 months and
+       seed 3's works opened 3 months later than by the whole of it. What the
+       whole of it holds back is the city's own: power served no less while
+       the rule was on in any of the four, streets 0.81 against 0.91 in seed 3
+       for its nine months, police 0.11 against 0.52 in seed 6 for its eleven;
+       a station's and a road's months, against water for everybody. The
+       private builders' orders keep their crews: seed 6's plant still waits
+       behind the 77% that were theirs.
+
+       THE PLAYER'S ORDER IS HIS. With an order of the city's sites set, no
+       works goes first: the player puts it where they like, and an arrow on
+       the page, which moves the works the rule put at the top, sets an order
+       and so ends the rule until the order is reset (moveSite()). The death
+       care heads an order (above), because an order set before the dead
+       waited says nothing of them; a shortage of water is an alert while it
+       lasts, and whose order it is can move the works in it. The construction
+       page's line says when the rule is on (Plan.line(), WATER_FIRST).
+
+       ONE WAIT. Every wait reads it as it does death care's (handOn(),
+       handWait(), firstWait(), joined()), and so do an order's quote
+       (quoteCityMonths()), the auto-builder's reading of a site and the
+       works' value (siteStamp()). WaterFirstCheck holds it, on a town it
+       keeps short: the works opens in 9 months with the rule and 31 without.
+       How often it acts is LongPlaytest's line "water works first".
+       --------------------------------------------------------------------- */
+
+    /** The page's words for the rule, which Plan.line() gives its sentence under. */
+    public static final String WATER_FIRST = "Water works first while water is short";
+
+    /** What the rule reads of the city's water, as Game hands it: how much is short, the share served, and what one more works would add. */
+    public interface WaterNow {
+        /** Units a month asked and not served, as last month settled them; 0 when all of it is. */
+        double shortUnits();
+        /** The share of the water asked that is served, unclamped. */
+        double served();
+        /** What one more building of a works' template would add now, in the same units (BuildAdvice.unit()); 0 when it would add nothing. */
+        double adds(BuildingsTemplate t);
+    }
+
+    /** The city's water as Game hands it; null - a harness's bare manager - reads none short. */
+    private WaterNow water;
+
+    /** Told by Game: where the water short today is read from (SW2). */
+    public void setWater(WaterNow water) { this.water = water; }
+
+    /** The units of water a month asked and not served, as last month settled them; 0 without the hook. */
+    public double waterShortNow() {
+        if (water == null) return 0;
+        double u = water.shortUnits();
+        return u > 0 && Double.isFinite(u) ? u : 0;
+    }
+
+    /** The share of the water asked that is served; 1 without the hook. */
+    private double waterServedNow() { return water == null ? 1 : water.served(); }
+
+    /** Whether the rule may run: water is short, and the player has set no order of the city's sites. */
+    private boolean waterRuleOn() { return !control.isPrioritySet() && waterShortNow() > 0; }
+
+    /** Whether a template treats water: a water works, fresh or sea. */
+    public static boolean treatsWater(BuildingsTemplate t) { return t != null && t.getCategory() == BuildingType.WATER; }
+
+    /**
+     * The city's water works served first this month, in the order served,
+     * and the points of each: empty when water is not short, when the player
+     * has set an order, or when none of the city's on site would add any.
+     */
+    public java.util.Map<String, Double> waterFirst() {
+        if (!waterRuleOn()) return java.util.Map.of();
+        boolean any = false;
+        for (BuildingsStacks s : stacks) any |= s.getUnderConstruction() > 0 && treatsWater(s.getBuilding());
+        return any ? waterFirst(citySiteKeys(), quotedSites(null, 0, 0)) : java.util.Map.of();
+    }
+
+    /**
+     * ...of these city sites, as `by` has them ({crew's weight, points owed},
+     * a quoted site's in place of what is on site): works by works, the
+     * buildings that would cover what is still short at what one adds now,
+     * and the points until the last of those opens.
+     */
+    private java.util.Map<String, Double> waterFirst(java.util.List<String> city, java.util.Map<String, double[]> by) {
+        java.util.Map<String, Double> out = new java.util.LinkedHashMap<>();
+        if (!waterRuleOn()) return out;
+        double left = waterShortNow();
+        for (String key : city) {
+            if (!(left > 0)) break;
+            int id = ConstructionControl.templateIdOf(key);
+            BuildingsTemplate t = id < 0 ? null : getTemplate(id);
+            double[] site = by.get(key);
+            if (!treatsWater(t) || site == null || !(site[1] > 0) || control.cancelling().contains(key)) continue;
+            double adds = water.adds(t);
+            if (!(adds > 0)) continue;
+            // ...the buildings on it, read back off its crew's weight (weightOf()), as firstWait() reads a depot's.
+            long on = Math.round(site[0] / Math.pow(t.getConstructionPoints(), CREW_SCALE_EXPONENT));
+            long n = (long) Math.min(on, Math.ceil(left / adds));
+            BuildingsStacks s = getStack(t);
+            long standing = s == null ? 0 : Math.max(0, s.getUnderConstruction());
+            double points = standing > 0 ? Math.max(0, s.pointsOfFirst(Math.min(n, standing)) - s.getConstructionProgress()) : 0;
+            if (n > standing) points += (n - standing) * (double) t.getConstructionPoints();
+            out.put(key, Math.min(points, site[1]));
+            left -= n * adds;
+        }
+        return out;
+    }
+
+    /** The city's points ahead of a site's own by the rule, the part of its own served first with them: the death care's and the works' served first, or for one of those works no more than what comes before it and its own when all `owed` is in it (SW2). */
+    private static double behindTheFirst(String key, double owed, double deadOwed, java.util.Map<String, Double> water) {
+        double ahead = deadOwed;
+        boolean whole = water.containsKey(key) && owed <= water.get(key);
+        for (java.util.Map.Entry<String, Double> e : water.entrySet()) {
+            boolean me = e.getKey().equals(key);
+            ahead += me ? Math.min(owed, e.getValue()) : e.getValue();
+            if (me && whole) break;
+        }
+        return ahead;
+    }
+
+    /** ...and what a site owes past what is served first: all of it for any but the works served first (SW2). */
+    private static double restOf(String key, double owed, java.util.Map<String, Double> water) {
+        Double first = water.get(key);
+        return first == null ? owed : Math.max(0, owed - first);
+    }
+
 
     /* ---------------------------------------------------------------------
        THE BUILDERS' OWN DEPOTS FIRST (0.7.130, batch T1-C)
@@ -7363,7 +7571,9 @@ public class BuildingManager {
        and for a stack it is waitWith(), to the bit what it always was - and
        since 0.7.129 with no death care of the city's served first while the
        dead wait, which times the city's sites as an order would (DEATH CARE
-       FIRST WHILE THE DEAD WAIT; handWait()). Only
+       FIRST WHILE THE DEAD WAIT; handWait()), nor since SW2 any water works
+       of its while water is short (THE WATER WORKS FIRST WHILE WATER IS
+       SHORT). Only
        the player's hand times it otherwise (handWait()): a city site while
        an order is set, by everything ahead of it in the order and itself
        over the city's share of the crews; a rushed one at each coming
@@ -7378,10 +7588,11 @@ public class BuildingManager {
     /**
      * Whether the player's hand times this site: a city site while an order
      * is set, or a rushed one - or, since 0.7.129, any city site while the
-     * city's death care is served first (DEATH CARE FIRST WHILE THE DEAD WAIT).
+     * city's death care is served first (DEATH CARE FIRST WHILE THE DEAD WAIT),
+     * or its water works are (SW2, THE WATER WORKS FIRST WHILE WATER IS SHORT).
      */
     private boolean handOn(String key) {
-        return (control.isRushed(key) || control.isPrioritySet() || !deathCareFirst().isEmpty())
+        return (control.isRushed(key) || control.isPrioritySet() || !deathCareFirst().isEmpty() || !waterFirst().isEmpty())
                 && citySiteKeys().contains(key);
     }
 
@@ -7466,6 +7677,8 @@ public class BuildingManager {
         s.add(control.paving());
         s.add(buildersFirstOn);
         s.add(unburiedNow());
+        s.add(waterShortNow());
+        s.add(waterFirst());
         s.add(priorityPoints());
         return s;
     }
@@ -7489,7 +7702,7 @@ public class BuildingManager {
         java.util.Map<String, double[]> projected = quotedSites(additional, quantity, additionalPoints);
         if (!buildersFirstAfter(projected, additional, quantity).isEmpty())
             wait = firstWait(key, mine, false, false, siteOutput, additional, quantity, additionalPoints);
-        else if (handOn(key) || unburiedNow() > 0 && servesTheDead(additional))
+        else if (handOn(key) || unburiedNow() > 0 && servesTheDead(additional) || waterRuleOn() && treatsWater(additional))
             wait = handWait(key, mine, false, siteOutput, additional, quantity, additionalPoints);
         else {
             double totalWeight = 0;
@@ -7572,8 +7785,9 @@ public class BuildingManager {
      * - {its crew's weight, its points owed} - when the player's hand times
      * it: a city site (or none, which the city's order would make one) while
      * an order is set, or a rushed one, or while the dead wait one that
-     * serves them or waits behind the death care on site (0.7.129). Null
-     * when the rule times it.
+     * serves them or waits behind the death care on site (0.7.129), or while
+     * water is short one that treats it or waits behind the works on site
+     * that do (SW2). Null when the rule times it.
      */
     private double[] joined(BuildingsTemplate t, long n, double owed) {
         BuildingsStacks s = getStack(t);
@@ -7582,7 +7796,9 @@ public class BuildingManager {
         String key = ConstructionControl.keyOf(t);
         // ...or the dead wait, and it serves them or waits behind the death care on site (0.7.129).
         boolean deadFirst = unburiedNow() > 0 && (servesTheDead(t) || !deathCareFirst().isEmpty());
-        if (!control.isPrioritySet() && !(onSite && control.isRushed(key)) && !deadFirst) return null;
+        // ...or water is short, and it treats it or waits behind the works on site that do (SW2).
+        boolean waterFirst = waterRuleOn() && (treatsWater(t) || !waterFirst().isEmpty());
+        if (!control.isPrioritySet() && !(onSite && control.isRushed(key)) && !deadFirst && !waterFirst) return null;
         long on = onSite ? s.getUnderConstruction() : 0;
         double aheadOwed = onSite
                 ? Math.max(0, s.pointsOnSite() - s.getConstructionProgress()) : 0;
@@ -7674,6 +7890,8 @@ public class BuildingManager {
      * a death-care site is timed as the order times its top, with or
      * without the player's - and with no order set, any other city site
      * waits for the death care's points at the city's pace, then by the rule.
+     * While water is short and no order is set (SW2) the works served first
+     * come after the death care, and every other city site after them.
      * NaN when its pace is nothing; MAX_VALUE past a hundred years.
      */
     private double handWait(String key, double[] mine, boolean isNew, double siteOutput) {
@@ -7692,8 +7910,9 @@ public class BuildingManager {
         if (isNew && !city.contains(key)) city.add(key);
         if (additional != null && quantity > 0 && !city.contains(ConstructionControl.keyOf(additional)))
             city.add(ConstructionControl.keyOf(additional));
-        // While the dead wait, the city's death care heads its order (0.7.129).
+        // While the dead wait, the city's death care heads its order (0.7.129); and while water is short its works come next (SW2).
         java.util.List<String> dead = deathCareAmong(city);
+        java.util.Map<String, Double> water = waterFirst(city, by);
         double months;
         if (city.contains(key) && (control.isPrioritySet() || dead.contains(key))) {
             double cityWeight = 0, ahead = 0;
@@ -7706,16 +7925,17 @@ public class BuildingManager {
             double pace = siteOutput * cityWeight / total;
             if (!(pace > 0)) return Double.NaN;
             months = ahead / pace;
-        } else if (city.contains(key) && !dead.isEmpty()) {
+        } else if (city.contains(key) && (!dead.isEmpty() || !water.isEmpty())) {
             // With no order set, a city site behind the death care: the death
             // care's points at the city's pace, which it takes whole until it
-            // is done, and then its own by the rule held steady.
+            // is done, and then its own by the rule held steady - and behind
+            // the water works served first (SW2) as behind the death care.
             double cityWeight = 0, deadOwed = 0;
             for (String k : city) { double[] v = by.get(k); if (v != null) cityWeight += v[0]; }
             for (String k : dead) { double[] v = by.get(k); if (v != null) deadOwed += v[1]; }
             double pace = siteOutput * cityWeight / total;
             if (!(pace > 0) || !(me[0] > 0)) return Double.NaN;
-            months = deadOwed / pace + me[1] * total / (siteOutput * me[0]);
+            months = behindTheFirst(key, me[1], deadOwed, water) / pace + restOf(key, me[1], water) * total / (siteOutput * me[0]);
         } else {
             if (!(me[0] > 0)) return Double.NaN;
             months = me[1] * total / (siteOutput * me[0]);
@@ -7774,7 +7994,8 @@ public class BuildingManager {
      * group's points at the month's whole pace and then its own as it waits
      * among the rest: by the rule, or a city site while the player's order
      * is set, everything of the city's ahead of it in the order over the
-     * city's share of the rest; a rushed one at each coming month's overtime
+     * city's share of the rest, or behind the water works served first while
+     * water is short (SW2); a rushed one at each coming month's overtime
      * factor. NaN when its pace is nothing; MAX_VALUE past a hundred years.
      */
     private double firstWait(String key, double[] mine, boolean isNew, boolean cityOrder, double siteOutput) {
@@ -7810,6 +8031,9 @@ public class BuildingManager {
         if (additional != null && quantity > 0 && !city.contains(ConstructionControl.keyOf(additional)))
             city.add(ConstructionControl.keyOf(additional));
         group.addAll(deathCareAmong(city));
+        java.util.List<String> others = new java.util.ArrayList<>(city);
+        others.removeAll(group);
+        java.util.Map<String, Double> water = waterFirst(others, by);
         double groupWeight = 0, groupOwed = 0, restWeight = 0;
         for (java.util.Map.Entry<String, double[]> e : by.entrySet()) {
             String k = e.getKey();
@@ -7836,6 +8060,14 @@ public class BuildingManager {
             double pace = restWeight > 0 ? siteOutput * cityWeight / restWeight : 0;
             if (!(pace > 0)) return Double.NaN;
             months = groupOwed / siteOutput + ahead / pace;
+        } else if (city.contains(key) && !water.isEmpty()) {
+            // ...behind the water works served first out of the city's part of the rest (SW2).
+            double cityWeight = 0;
+            for (String k : city) { double[] v = by.get(k); if (v != null && !group.contains(k)) cityWeight += v[0]; }
+            double pace = restWeight > 0 ? siteOutput * cityWeight / restWeight : 0;
+            if (!(pace > 0) || !(me[0] > 0)) return Double.NaN;
+            months = groupOwed / siteOutput + behindTheFirst(key, me[1], 0, water) / pace
+                    + restOf(key, me[1], water) * restWeight / (siteOutput * me[0]);
         } else {
             if (!(me[0] > 0) || !(restWeight > 0)) return Double.NaN;
             months = groupOwed / siteOutput + me[1] * restWeight / (siteOutput * me[0]);

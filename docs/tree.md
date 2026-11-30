@@ -185,7 +185,11 @@ adds its line here, not in `CLAUDE.md`.
                                    the builders expand at, and the city could staff, is built off the top
                                    of the builders' whole month, with that death care beside it at one
                                    priority (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST;
-                                   BuildersFirstCheck holds it on a fixture that causes the stall)
+                                   BuildersFirstCheck holds it on a fixture that causes the stall); and
+                                   since SW2 (2026-11-30), while water is short and the player has set no
+                                   order, the city's water works that would cover it come next, out of the
+                                   city's share (BuildingManager, THE WATER WORKS FIRST WHILE WATER IS
+                                   SHORT; WaterFirstCheck holds it on a town it keeps short)
         BuildersShort.java         the builders short (FC1, 2026-11-02): the premium every order's work pays as the
                                    queue outgrows what the repairs leave the sites, and the foreign contractor that
                                    takes the orders at twice the price once they leave none, builds the builders'
