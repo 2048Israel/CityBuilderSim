@@ -132,6 +132,16 @@ of its old fields changes meaning or offset.
   the final patch correctly uses matching foreign deposits and cash, preserving
   its positive-under-minimum and post-issue-target assertions. That correction
   still needs its named rerun on the final strike boundary.
+- Core rerun on `688e5d6dd`: FundCheck, SaveFileCheck, ReadPathCheck and
+  PolicyPreviewCheck pass. The only red is the corrected cash-only leverage
+  issue's actual post-issue target. BKH1-late-ui's target-only probe found:
+  equity 149.08875173555498, assets/cash 10088.338867439268, foreign liability
+  9939.250115703713, leverage target .039375, issue 258.310569858026. After the
+  issue, equity is 407.3993215935807 against target 407.39932159358096:
+  a real shortfall of 2.8421709430404007e-13 (five target ulps), after cash
+  addition and liability subtraction. The sizing equation is correct; the
+  monetary quote now rounds outward at cash/book precision, funding those
+  bits as actual capital. The target and all assertions remain strict.
 
 The helper's first native under-minimum fixture did not cause its premise:
 ordinary running costs exceeded half the young bank's small minimum. The final

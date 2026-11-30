@@ -2483,7 +2483,12 @@ public class Bank {
         double rwa = Math.max(0, getWeightedBook());
         // A restoration plan must fund adequate capital in one issue (12 USC 1831o(e)(2));
         // a program's issue cap cannot leave this spell asking for another insufficient issue.
-        return Math.max(PREFERRED_MIN_SHARE * rwa, need);
+        double issue = Math.max(PREFERRED_MIN_SHARE * rwa, need);
+        if (!(issue > 0)) return 0;
+        // Round the quote outward at the cash/book scale: adding cash and subtracting liabilities
+        // can lose more than an issue-sized ulp. This is actual funded capital, not a relaxed target.
+        double scale = Math.max(Math.abs(cash), Math.max(totalAssets(), issue));
+        return issue + 4 * Math.ulp(scale) / (1 - leverageTarget());
     }
 
     /**
