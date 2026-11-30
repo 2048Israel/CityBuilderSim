@@ -676,7 +676,6 @@ public final class UiProbe {
             "ham.citybuildersim.ui.TimeChart.setData",
             "ham.citybuildersim.ui.TimeChart.draw",
             "ham.citybuildersim.ui.TimeChart.",
-            "ham.citybuildersim.ui.MiniMap.tick",
             "ham.citybuildersim.ui.MapView.tick",
             "ham.citybuildersim.MapTiles.",
             "ham.citybuildersim.CityMap.",
