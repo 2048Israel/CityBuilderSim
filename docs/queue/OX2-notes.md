@@ -10,8 +10,8 @@ f5a106413 (the maps); origin/main 023c5f865 (0.9.225, RES4) merged at 2b3e31802 
 (0.9.226, ASH2) at 198b91682 (its maps 9e7717fdc); **REV-OX2's mend at 79a98c09d** (the cap taken out, 5b restated,
 section 7 added; its records 7b32badea and c3c04a606); **the second look's mends at a1110c72e** (section 7 on the
 families' laws, KeptCheck's reuse by the scopes and roles that persist). The figures of "First, measured" and the
-first pick are from d5a283570's base; the shipped model's are under "After REV-OX2's mend", on 0.9.226. Neither RES4
-nor ASH2 touched a file of OX2's.
+first pick are from d5a283570's base; the shipped model's are under "After REV-OX2's mend", on 0.9.226. None of RES4,
+ASH2 and BPM1 (0.9.227, merged at af82c8d39) touched a file of OX2's.
 
 ## First, measured (main d5a283570, before any change)
 
@@ -78,6 +78,9 @@ nor ASH2 touched a file of OX2's.
 
 ### After REV-OX2's mend (the model of 79a98c09d; the checks of a1110c72e, on 0.9.226): the shipped model
 
+BPM1 (0.9.227, 4bda8ecc3) was merged after these were read, at af82c8d39. DeathRecordCheck reads the same on it to
+the digit; the pick, LongPlaytest and KeptCheck were run again on it (below).
+
 - **DeathRecordCheck**, all green (exit 0, 97 s): **the m60 line 0.604** (on this same town main's model reads 2.013,
   `OX2ProbeMost` 60, and the cap 0.654; main's 1.179 was 0.9.224's town); section 3 peaked at **1.41 against the
   twin's 1.59**, 0.03 before the closing; section 4 0.000 during, 0.000 in the year after; section 5 0.430 during the
@@ -95,7 +98,11 @@ nor ASH2 touched a file of OX2's.
   0.91 / 0.83, m80 1.08 / 0.99, m84 1.10 / 1.15.
 - **The cap shown red** (its lines put back uncommitted, then restored, `cmp` equal): exit 1, **3 FAILED**. 5b twice
   (14.24 adults let go; the pin gone), and section 7's adults-alone law, at **every one of the thirteen starts** (0.92
-  to 3.38 adults let go). Its means stood 0.281 apart at most. @@MUT@@
+  to 3.38 adults let go). Its means stood 0.281 apart at most.
+- **The other two laws shown red**, each on a mutated `FamilyModel` compiled beside `target/classes` (nothing of the
+  tree touched), on 0.9.227. The arrivals' children left to the pool: 6 FAILED, section 7's most unplaced 21.8 to
+  26.8 at every start, red in 5 (three times) and 5b too, and the m60 line. A hundredth of an adult lost each time a
+  stage's arrivals are placed: 3 FAILED, the people's gap 0.02 in 5, 5b and 7.
 - **KeptCheck** run directly on a1110c72e's code (exit 1, **1 FAILED**, 2,026 s): the failure is "fixture: the books
   hold one piece of every kind of paper" (0 of 6), the HT1-H known row (it names 1 of 6). **The Portfolio line is
   green: 9,934 of 9,934** by what persists, 9,934 of 11,239 by the draws' size. Control, main's `FamilyModel` on the
@@ -295,12 +302,12 @@ What it says:
   HF1 keeps the out of work in their households, those months shrink and it matters less. Neither depends on the
   other.
 - **PH1**: not met by any fixture here.
-- **RES4** (0.9.225) and **ASH2** (0.9.226): merged; none of their files touched. ASH2's rate rule moves the
+- **RES4** (0.9.225), **ASH2** (0.9.226) and **BPM1** (0.9.227): merged; none of their files touched. ASH2's rate rule moves the
   played towns, so the m60 line and section 3 read differently on 0.9.226 (above).
 
 ## The trace and the ensemble
 
-Not yet run: it follows the review, by the brief's order, on the gate box (`tools/ensemble`), against `docs/ensemble/0.9.226.md`, the newest baseline.
+Not yet run: it follows the review, by the brief's order, on the gate box (`tools/ensemble`), against `docs/ensemble/0.9.227.md`, the newest baseline.
 
 ## For the manual
 
