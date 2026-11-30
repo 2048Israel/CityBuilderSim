@@ -340,8 +340,10 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
     (the readings around them were 76 to 84%). Probes ran beside a named KeptCheck. A run of mine was ended by a PID
     found afterwards in a listing of `java.exe`, matched by its three harness names, not captured when it started.
 
-- **Where it stands (2026-11-30, 14:45).** REV-ASH4-A's look is SHIP; the merge with 0.9.235 is pushed; ASH4-A-5 is in, M1
-  and F1 0. Owed: the dry run on GO (after GB7's gate: merge it then), 'ready', the readiness marker dropped last.
+- **The dry run** (the gate box, e9e4ad9d0 with main 2006d58fe, run /home/jerus/cbs/runs/cbs-gate-ASH4-A-vgqHmopg, pick ALL):
+  gate exit 0, suite exit 3 on known reds alone (CarCheck, DeathRecordCheck, DenominationCheck, FundCheck, GroundSkipCheck,
+  HoldersCheck, HousingDoorCheck, InvestCheck, KeptCheck, OrderDoorCheck, PlanCheck, PriceLevelCheck, RailDrawCheck), unnamed.txt
+  empty. CentralBankCheck is green in full, IssueCapCheck and AuctionCheck with it.
 
 ## 5. For Jerus
 
