@@ -589,6 +589,16 @@ public class PowerDrawCheck {
         return y;
     }
 
+    /** ...and a second, all the old steel the yard takes arisen. */
+    static void yardAgain(Game y, double power) {
+        HeavyIndustry heavy = y.getSectors().heavyIndustry();
+        BuildingsTemplate yard = y.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD);
+        staff(y, heavy, 1);
+        heavy.setEnergyRatio(power);
+        y.getOldMetal().carsScrapped(yard.oldMetal(Good.STEEL) / OldMetal.STEEL_A_CAR / OldMetal.RECOVERY);
+        month(y);
+    }
+
     static void asksNoMore() {
         out.println("\n--- 5c. a brownout raises no request: a works on part of its demand or part of its feed asks for what it would with the power whole ---");
         Game whole = partMonth("powerdraw-ask-whole", 1);
@@ -607,15 +617,20 @@ public class PowerDrawCheck {
         Game y = yardMonth("powerdraw-yard-whole", 1);
         HeavyIndustry fed = y.getSectors().heavyIndustry();
         BuildingsTemplate yard = y.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD);
-        double feed = fed.powerActivity(yard);
+        double feed = fed.powerActivity(yard), plan = fed.plannedActivity(yard);
+        yardAgain(y, 1);
+        double fuller = fed.powerActivity(yard);
+        check("premise: a second month with all the old steel it takes, the yard asks for more", fuller > 2 * feed);
         for (double power : new double[] { .5, .1 }) {
-            HeavyIndustry less = yardMonth("powerdraw-yard-" + power, power).getSectors().heavyIndustry();
-            out.printf("a scrap yard on part of its feed: made %.6f, asks for %.6f; at %.1f of its power %.6f and %.6f%n", made(fed, Good.SCRAP), feed, power,
-                    made(less, Good.SCRAP), less.powerActivity(yard));
+            Game z = yardMonth("powerdraw-yard-" + power, power);
+            HeavyIndustry less = z.getSectors().heavyIndustry();
+            out.printf("a scrap yard on part of its feed: asks for %.6f; at %.1f of its power made %.6f and asks for %.6f%n", feed, power, made(less, Good.SCRAP), less.powerActivity(yard));
             check("premise: the yard's feed held it, whole; " + (power > feed ? "cut, it made as much" : "cut, the power held it under its feed, which filled all it asked"),
-                    feed > .2 && feed < .3 && (power > feed ? near(made(fed, Good.SCRAP), made(less, Good.SCRAP)) : near(made(less, Good.SCRAP), power)));
+                    feed > .2 && feed < .3 && near(made(less, Good.SCRAP), Math.min(power, feed)));
             near("a yard short of old steel asks for what it would with the power whole", less.powerActivity(yard), feed);
-            near("...and is planned for the same", less.plannedActivity(yard), fed.plannedActivity(yard));
+            near("...and is planned for the same", less.plannedActivity(yard), plan);
+            yardAgain(z, power);
+            near("...and a second month with all it takes, for what it would whole", less.powerActivity(yard), fuller);
         }
 
         // ...a second month, its shed part full, so on less of a run than the first's: the plan made afresh.
@@ -647,7 +662,12 @@ public class PowerDrawCheck {
             check("premise: at " + power + " of its power the mine dug " + (power > .25 ? "the quarter its field held" : "all it asked of a field that held more"),
                     near(mine.outputRow(Good.IRON).produced, Math.min(power, .25) * cap));
             near("a mine whose field gave a quarter asks for the quarter, at that as at the whole", mine.powerActivity(pit), .25);
-            near("...and took out of the ground what it dug and no more", f.getLandManager().getRemaining(Resource.IRON), .25 * cap - mine.outputRow(Good.IRON).produced);
+            double left = .25 * cap - mine.outputRow(Good.IRON).produced;
+            near("...and took out of the ground what it dug and no more", f.getLandManager().getRemaining(Resource.IRON), left);
+            staff(f, mine, 1);
+            mine.setEnergyRatio(power);
+            month(f);
+            check("...and a second month, for what the first left there", Math.abs(mine.powerActivity(pit) - left / cap) < 1e-9, mine.powerActivity(pit) + " of " + left / cap);
         }
 
         shortFeeds();
@@ -744,11 +764,15 @@ public class PowerDrawCheck {
             BuildingsTemplate scrap = o.getBuildingManager().getTemplate(CopperRefining.SCRAP_REFINERY);
             quietly(() -> o.getBuildingManager().addStack(scrap, 1, true));
             PublicLicenceCheck.months(o, 1);
-            refiner.setStock(Good.COPPER, refiner.getStockCapacity(Good.COPPER));
-            o.getOldMetal().copper().arise(OldMetal.Source.DEMOLITIONS, Sectors.MANUFACTURING, .25 * scrap.oldMetal(Good.COPPER) / OldMetal.RECOVERY);
-            staff(o, refiner, 1);
-            refiner.setEnergyRatio(powers[k]);
-            month(o);
+            // ...a month on a half of it before, so nothing of one is read in the next.
+            for (double part : new double[] { .5, .25 }) {
+                refiner.setStock(Good.COPPER, refiner.getStockCapacity(Good.COPPER));
+                o.getOldMetal().copper().arise(OldMetal.Source.DEMOLITIONS, Sectors.MANUFACTURING, part * scrap.oldMetal(Good.COPPER) / OldMetal.RECOVERY);
+                staff(o, refiner, 1);
+                refiner.setEnergyRatio(powers[k]);
+                month(o);
+                check("a scrap refinery on " + part + " of its old copper asks for that", near(refiner.powerActivity(scrap), part), refiner.powerActivity(scrap) + "");
+            }
             asks[k][6] = refiner.powerActivity(scrap);
             plans[k][6] = refiner.plannedActivity(scrap);
 
@@ -763,13 +787,16 @@ public class PowerDrawCheck {
                     w.getBuildingManager().addStack(template(w, "Tank Farm"), 1, true);
                 });
                 oil.setPantry(Good.VANS, oil.getPantry(Good.VANS) + 2 * oil.bid(Good.VANS));
-                oil.setPantry(Good.CRUDE, 0);
-                oil.inputRow(Good.CRUDE).boughtLocal = oil.inputRow(Good.CRUDE).imported = 0;
-                oil.setCash(part == 0 ? 1e12 : 4_000);
-                oil.setRunShareForTest(1);
-                staff(w, oil, .9);
-                oil.setEnergyRatio(powers[k]);
-                month(w);
+                // ...a month on a third of its run before, for the same; not on the purse, which that month's bill would be out of.
+                for (double share : part == 0 ? new double[] { .3, 1 } : new double[] { 1 }) {
+                    oil.setPantry(Good.CRUDE, 0);
+                    oil.inputRow(Good.CRUDE).boughtLocal = oil.inputRow(Good.CRUDE).imported = 0;
+                    oil.setCash(part == 0 ? 1e12 : 4_000);
+                    oil.setRunShareForTest(share);
+                    staff(w, oil, .9);
+                    oil.setEnergyRatio(powers[k]);
+                    month(w);
+                }
                 asks[k][7 + part] = oil.powerActivity(unit);
                 plans[k][7 + part] = oil.plannedActivity(unit);
                 bought[k][part] = (oil.inputRow(Good.CRUDE).boughtLocal + oil.inputRow(Good.CRUDE).imported) / oil.getInputAtCapacity(Good.CRUDE);
