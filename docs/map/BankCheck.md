@@ -1,4 +1,4 @@
-# BankCheck.java - 5,188 lines · 36 methods · 25 constants · harnesses
+# BankCheck.java - 5,204 lines · 37 methods · 25 constants · harnesses
 
 `ham/citybuildersim/BankCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      reload reads the same month.
 > ... (75 more lines in the source)
 
-**Uses:** [Bank](Bank.md) (395), [BusinessDebtManager](BusinessDebtManager.md) (124), [Game](Game.md) (48), [HouseholdBalance](HouseholdBalance.md) (47), [Sectors](Sectors.md) (46), [MoneyAudit](MoneyAudit.md) (45), [ExchangeCheck](ExchangeCheck.md) (33), [Equity](Equity.md) (25), [PriceLevel](PriceLevel.md) (20), [Exchange](Exchange.md) (19), [FamilyStructure](FamilyStructure.md) (19), [DebtManager](DebtManager.md) (16), [PayTier](PayTier.md) (16), [GameFiles](GameFiles.md) (16), [CentralBank](CentralBank.md) (14), [OrderBook](OrderBook.md) (12), [BusinessInvestment](BusinessInvestment.md) (11), [Founding](Founding.md) (10), [DecisionLog](DecisionLog.md) (10), [TempDirs](TempDirs.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (6), [Household](Household.md) (6), [Sector](Sector.md) (5), [BusinessLoan](BusinessLoan.md) (3), [WageBand](WageBand.md) (3), [EconomyManager](EconomyManager.md) (3), [SectorBooks](SectorBooks.md) (3), [JobType](JobType.md) (3), [Ladder](Ladder.md) (3), [Debt](Debt.md) (3)... and 17 more
+**Uses:** [Bank](Bank.md) (395), [BusinessDebtManager](BusinessDebtManager.md) (124), [Game](Game.md) (48), [HouseholdBalance](HouseholdBalance.md) (47), [Sectors](Sectors.md) (46), [MoneyAudit](MoneyAudit.md) (45), [ExchangeCheck](ExchangeCheck.md) (33), [Equity](Equity.md) (25), [PriceLevel](PriceLevel.md) (20), [Exchange](Exchange.md) (19), [FamilyStructure](FamilyStructure.md) (19), [DebtManager](DebtManager.md) (16), [PayTier](PayTier.md) (16), [GameFiles](GameFiles.md) (16), [CentralBank](CentralBank.md) (14), [OrderBook](OrderBook.md) (12), [BusinessInvestment](BusinessInvestment.md) (11), [Founding](Founding.md) (10), [DecisionLog](DecisionLog.md) (10), [TempDirs](TempDirs.md) (8), [BuildingsTemplate](BuildingsTemplate.md) (6), [Household](Household.md) (6), [Debt](Debt.md) (6), [Sector](Sector.md) (5), [BusinessLoan](BusinessLoan.md) (3), [WageBand](WageBand.md) (3), [EconomyManager](EconomyManager.md) (3), [SectorBooks](SectorBooks.md) (3), [JobType](JobType.md) (3), [Ladder](Ladder.md) (3)... and 17 more
 
 **Used by (3):** [BondCheck](BondCheck.md), [ModernRowsCheck](ModernRowsCheck.md), [YoungBankCheck](YoungBankCheck.md)
 
@@ -93,9 +93,9 @@
 | 3474 | 13. WHAT THE BANK TAB READS (0.7.9) |
 | 4078 | 7-11. THE BANK AS A BUSINESS WITH ITS CAPITAL (0.7.8) |
 | 4456 | 10. the bank pays for the city's paper (2026-09-21) |
-| 4704 | 13b. THE TAB DRAWS EACH RATE IN ITS PARTS (0.7.33) |
-| 4883 | THE PAGE'S TWO INTEGRITY CARDS READ THE BOOK'S SIZE (BI1, 2026-11-20) |
-| 5050 | THE EQUITY-MOVEMENT ALERT READS THE MOVEMENT'S SIZE (BI2, 2026-11-20) |
+| 4720 | 13b. THE TAB DRAWS EACH RATE IN ITS PARTS (0.7.33) |
+| 4899 | THE PAGE'S TWO INTEGRITY CARDS READ THE BOOK'S SIZE (BI1, 2026-11-20) |
+| 5066 | THE EQUITY-MOVEMENT ALERT READS THE MOVEMENT'S SIZE (BI2, 2026-11-20) |
 
 ## Constants
 
@@ -125,7 +125,7 @@
 | 215 | `BankCheck.TAB_RESCUE_MONTH` | `45` | The month of the tab city in which the city puts capital into the bank that stands, between two presses: its preferred, since 0.7.14. |
 | 218 | `BankCheck.TAB_PLAYED` | `TAB_RESCUE_MONTH + 1 + Bank.YEAR_MONTHS` | The months the tab city is played: through its last caused event, the rescue, and the year after it that a year ago on the Balance sheet page needs to read a sheet that has the rescue in it. |
 | 226 | `BankCheck.DESK_MONTHS` | `6` | The months the trading desk is stepped after the leavers sell it their shares, so it goes on to hold, re-mark and sell what it bought. |
-| 5101 | `BankCheck.OLD_ABSOLUTE` | `.005` | What the Bank page's three sites tested before BI2: an absolute $5 (.005 of a thousand). |
+| 5117 | `BankCheck.OLD_ABSOLUTE` | `.005` | What the Bank page's three sites tested before BI2: an absolute $5 (.005 of a thousand). |
 
 ## Fields (state)
 
@@ -139,7 +139,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 145 | 5044 | **type** `public class BankCheck` | The commercial bank, and the families it discharges. |
+| 145 | 5060 | **type** `public class BankCheck` | The commercial bank, and the families it discharges. |
 | 221 | 3 | `static boolean parted(double drawn, double priced)` | Whether a rate drawn in its parts is the rate priced, to 1e-12 of it: the parts' arithmetic can part from the pricing's by an ulp on another path. |
 | 228 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 234 | 5 | `static double[] sheetOf(Bank bank)` | The bank's balance sheet as it stands, every line of it (0.7.13). |
@@ -201,34 +201,35 @@
 | 4101 | 5 | `static java.util.Map<String, double[]> owing(String sector, double principal, double assets)` | The sectors' positions as the bank's provide() reads them: one sector, owing this against these assets. |
 | 4107 | 348 | `static void theBankAsABusinessWithItsCapital()` |  |
 
-### 10. the bank pays for the city's paper (2026-09-21) (lines 4456-4703)
+### 10. the bank pays for the city's paper (2026-09-21) (lines 4456-4719)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4510 | 193 | `static void theBankPaysForTheCitysPaper() throws Exception` |  |
+| 4510 | 194 | `static void theBankPaysForTheCitysPaper() throws Exception` |  |
+| 4712 | 7 | `static double interestMonthEnded(Debt d)` | BPM1: the month of the bank's own discount on a piece that has just ended its month, by the interest method and from where it ended: the yield that prices the bank's slice of what is still owed at what the bank carrie... |
 
-### 13b. THE TAB DRAWS EACH RATE IN ITS PARTS (0.7.33) (lines 4704-4882)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 4722 | 160 | `static void theTabDrawsEachRateInItsParts() throws Exception` |  |
-
-### THE PAGE'S TWO INTEGRITY CARDS READ THE BOOK'S SIZE (BI1, 2026-11-20) (lines 4883-5049)
+### 13b. THE TAB DRAWS EACH RATE IN ITS PARTS (0.7.33) (lines 4720-4898)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4903 | 12 | `static Bank bookOf(double scale, int k)` | A bank built by hand whose books are of this scale, k giving each figure its fraction so that their sums round (BI1): no city, no save. |
-| 4917 | 9 | `static void fileYearAgo(Bank bank, double off)` | Files the bank's own sheet as the one a year ago, its lines `off` more than its equity line (a residual of `off`): the save's own path (restoreSheetYear). |
-| 4928 | 4 | `static void splitEquity(Bank bank, double off)` | Splits the bank's equity into paid in and retained, `off` more than equity makes: what a save carries (restoreEquitySplit), the preferred being nothing here. |
-| 4934 | 7 | `static boolean aBankOfNoSplitOrYear()` | A bank that has kept no split (a save from before the bank kept it) and no year of sheets reads both as adding up. |
-| 4942 | 107 | `static void theIntegrityCardsReadTheBooksSize()` |  |
+| 4738 | 160 | `static void theTabDrawsEachRateInItsParts() throws Exception` |  |
 
-### THE EQUITY-MOVEMENT ALERT READS THE MOVEMENT'S SIZE (BI2, 2026-11-20) (lines 5050-5188)
+### THE PAGE'S TWO INTEGRITY CARDS READ THE BOOK'S SIZE (BI1, 2026-11-20) (lines 4899-5065)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 5071 | 22 | `static double[] movementFigures(double scale, int k, double out)` | The seventeen figures of a movement by hand, in the record's order (opening ... |
-| 5094 | 3 | `static Bank.EquityMovement movementFrom(double[] f)` |  |
-| 5098 | 1 | `static Bank.EquityMovement movementOf(double scale, int k, double out)` |  |
-| 5103 | 85 | `static void theEquityMovementAlertReadsTheMovementsSize()` |  |
+| 4919 | 12 | `static Bank bookOf(double scale, int k)` | A bank built by hand whose books are of this scale, k giving each figure its fraction so that their sums round (BI1): no city, no save. |
+| 4933 | 9 | `static void fileYearAgo(Bank bank, double off)` | Files the bank's own sheet as the one a year ago, its lines `off` more than its equity line (a residual of `off`): the save's own path (restoreSheetYear). |
+| 4944 | 4 | `static void splitEquity(Bank bank, double off)` | Splits the bank's equity into paid in and retained, `off` more than equity makes: what a save carries (restoreEquitySplit), the preferred being nothing here. |
+| 4950 | 7 | `static boolean aBankOfNoSplitOrYear()` | A bank that has kept no split (a save from before the bank kept it) and no year of sheets reads both as adding up. |
+| 4958 | 107 | `static void theIntegrityCardsReadTheBooksSize()` |  |
+
+### THE EQUITY-MOVEMENT ALERT READS THE MOVEMENT'S SIZE (BI2, 2026-11-20) (lines 5066-5204)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 5087 | 22 | `static double[] movementFigures(double scale, int k, double out)` | The seventeen figures of a movement by hand, in the record's order (opening ... |
+| 5110 | 3 | `static Bank.EquityMovement movementFrom(double[] f)` |  |
+| 5114 | 1 | `static Bank.EquityMovement movementOf(double scale, int k, double out)` |  |
+| 5119 | 85 | `static void theEquityMovementAlertReadsTheMovementsSize()` |  |
 

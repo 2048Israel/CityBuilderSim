@@ -1,8 +1,8 @@
-# gate of Merge batch/ASH2: after CBK3, beside CBK2: the city's rate rule smooths (the world's shadow and steps) and looks through food and energy, from Ashbourne findings 7, 14, 14b (the rule went 11.7% to 22.4% on a food shock while the month ran at 7.1%), finding 4's call re-measured after; a saved shadow. An ensemble, 0.9.226
-# date: 2026-11-29
+# gate of Merge batch/BPM1: carry and amortize the bank's purchased treasury-bond premiums; stop the inherited immediate premium capital write-down, 0.9.227
+# date: 2026-11-30
 # earth-2.bin: named
 # nightly: 2026-11-29 04:52 0.9.223 7b41beaba 4,000 months: RED, exit 1 in 617 s: FAIL a building on the map moved 6 time(s), months 3002-3998; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 2 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-11-29-7b41beaba-hfMWT8Ja; SaveSlotCheck | the median due month, 30.0 ms, holds the clock at most CLOCK_MS (25 ms) | previous 22.2, tonight 28.5, budget 25 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b; KeptTimingCheck | the kept month on the Sectors list is within KEPT_SECTORS_MS (18.0 ms) | previous 6.16, tonight 47.1, budget 18 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b
-# suite: 264 harnesses run in 1844s: 248 passed, 16 failed
+# suite: 259 harnesses run in 1506s: 244 passed, 15 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -65,13 +65,13 @@ DeathRecordCheck | 1 FAILED
 CarCheck | exit 1
 CarCheck | the fixture: one household's money buys a car at the price the draw is sized at and none at the price it is struck at FAIL  4800 trials, no edge found
 CarCheck | 1 FAILED
-CopperRefiningCheck | exit 1
-CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
-CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 5.9 minutes; its output: /tmp/citybuildersim-tmp/2074552/copperrefiningcheck-rodmills1787056427043879766/seed1.log
-CopperRefiningCheck | 2 FAILED
 GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
 GroundSkipCheck | 1 FAILED
 UiSteadyCheck | exit 1
 UiSteadyCheck | 2. 054-government-revenue: an unchanged redraw makes no node new and lets none go (540 nodes)    FAIL  2 made, 2 lost: LabeledText in Label; Label "Capital gains: assessed ..." in Column
 UiSteadyCheck | UiSteadyCheck: 1 FAILED
+CopperRefiningCheck | exit 1
+CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
+CopperRefiningCheck | the child ran the playtest's seed 1 to its end (exit 0) and printed its copper works line            FAIL  exit 1, 5.9 minutes; its output: /tmp/citybuildersim-tmp/2074552/copperrefiningcheck-rodmills1787056427043879766/seed1.log
+CopperRefiningCheck | 2 FAILED
