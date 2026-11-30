@@ -1447,13 +1447,17 @@ public final class BuildScreen {
                         : "the refiners keep a month of their crude in it, their products the rest · "
                                 + shortNumber(d[0]) + " t on hand of " + shortNumber(d[1]) + " t";
             case OFFICE:
+                // ...a Research Lab (BMD1) sells nothing: what it earns is its part of a prize (Research, THE PRIZE).
+                if (ResearchView.isLab(t)) return "sells nothing · a find pays it its share of the field's prize";
                 return f.addsNothing() ? "the world pays nothing for it at today's prices"
                         : "worth " + money(f.valueAdded()) + " a month at " + unitPrice(d[0]) + " a seat-month";
             case MAKER: {
+                // ...a planted stand (BMD1) has no inputs and sells nothing: it read "its inputs cost more than it makes".
+                if (ham.citybuildersim.sectors.Forestry.isStand(t)) return "back into the forest Forestry cuts · sells nothing itself";
                 List<String> parts = new ArrayList<>();
                 if (ham.citybuildersim.sectors.Refining.isConversionUnit(t)) {
                     // A conversion unit (0.7.80): the hero names its feed, and this what the feed becomes.
-                    parts.add("into " + goodsList(ham.citybuildersim.sectors.Refining.madeBy(f.newUnit())) + " from the crude units' run"
+                    parts.add("into " + goodsList(ham.citybuildersim.sectors.Refining.madeBy(f.newUnit())) + " from the refinery's own streams"
                             + (t.refineryUnit() == ham.citybuildersim.sectors.RefineryFlow.Kind.HYDROCRACKER
                             ? " and a reformer's hydrogen" : ""));
                 } else if (ham.citybuildersim.sectors.Refining.isCrudeUnit(t)) {
@@ -1514,7 +1518,7 @@ public final class BuildScreen {
     static List<String> conversionUnitLines(BuildingsTemplate t) {
         ham.citybuildersim.sectors.RefineryFlow.Kind k = t.refineryUnit();
         List<String> out = new ArrayList<>();
-        out.add(String.format("A %s-barrel-a-day %s: it takes %s litres of %s a month from the refinery's crude units, not"
+        out.add(String.format("A %s-barrel-a-day %s: it takes %s litres of %s a month from the refinery's own streams, not"
                         + " from the market, and makes what follows of it.",
                 formatter.format(Math.round(t.feedPerMonth() / ham.citybuildersim.sectors.RefineryFlow.LITRES_A_MONTH_PER_BARREL_A_DAY)),
                 k.unitName().toLowerCase(), formatter.format(Math.round(t.feedPerMonth())), k.feed().words()));
@@ -4841,13 +4845,13 @@ public final class BuildScreen {
         return r;
     }
 
-    /** A kind of cargo's goods, in words (0.7.86; Good.cargo()). */
+    /** Some of a kind of cargo's goods, in words (0.7.86; Good.cargo()): four or fewer, never the whole list. */
     static String cargoWords(ham.citybuildersim.Ports.Cargo k) {
         switch (k) {
-            case LIQUID:    return "crude, petrol, diesel and the refinery's other products";
-            case DRY_BULK:  return "iron ore, crops, grain, building materials and coke";
-            case CONTAINER: return "the shelf's goods, drinks and watches, in boxes";
-            default:        return "steel, machinery, wagon sets, cars, vans and trucks";
+            case LIQUID:    return "crude, petrol and diesel";
+            case DRY_BULK:  return "ore, coal, grain and cement";
+            case CONTAINER: return "boxed food, drinks and watches";
+            default:        return "steel, machinery, logs and cars";
         }
     }
 
@@ -4901,8 +4905,8 @@ public final class BuildScreen {
                     formatter.format(t.pumpLitres()), ham.citybuildersim.sectors.Retail.PUMP_MARGIN * 100,
                     pump > 0 ? " - " + unitPrice(pump) + " a litre today" : ""));
             out.add(String.format("The grocers buy it off the city's refineries first and from the world for the rest."
-                    + " Past what the stations can sell the drivers queue and pay %.0f%% more, and the grocers build"
-                    + " another.", ham.citybuildersim.sectors.Retail.QUEUE_MARGIN * 100));
+                    + " Past what the stations can sell the drivers queue and pay wholesale plus %.0f%% instead, and"
+                    + " the grocers build another.", ham.citybuildersim.sectors.Retail.QUEUE_MARGIN * 100));
             return out;
         }
         // ...a planted stand (0.7.138): Forestry's plantation or woodlot, what it grows and where it may stand (sectors.Forestry, PLANTING).
@@ -4920,16 +4924,16 @@ public final class BuildScreen {
             out.add(String.format("Holds %s litres: the refiners keep a month of their crude units' crude in it, and"
                     + " their products share the rest of the room.", formatter.format(t.getStock())));
             out.add("While the refiners keep crude, they buy it as stock and run on what they have and what they"
-                    + " bought. A port's tankers will land their cargo in it.");
+                    + " bought. A Tanker Terminal's crude lands in it, as far as it has room.");
             return out;
         }
         // ...a sea terminal (0.7.86): its berth, its kind's goods, and what a tonne by sea costs (Ports).
         if (ham.citybuildersim.Ports.isPort(t)) {
             ham.citybuildersim.Ports.Cargo k = t.berthCargo();
-            out.add(String.format("One berth on the city's coast for %s t a year of %s - %s. Those goods go by sea in the"
-                    + " share the berths cover, their freight at %.0f%% of what a lorry charges.",
+            out.add(String.format("Handles up to %s t a year of %s on the city's coast (%s, among others). Those goods go by"
+                    + " sea in the share the berths cover, their freight at %.0f%% of what a lorry charges.",
                     formatter.format(t.berthTonnesAYear()), k.label().toLowerCase(), cargoWords(k), k.seaFreightShare() * 100));
-            out.add("The city builds it and pays its crews with transit's. It needs the city to own some sea"
+            out.add("The city builds and keeps it; Freight works it and pays its crew. It needs the city to own some sea"
                     // ...and (ET5), once the city owns ground on more than one landmass, in front of dry shore on the landmass it serves.
                     + LandmassView.seaClause(ui.game.getLandManager().getLandmasses())
                     + (k == ham.citybuildersim.Ports.Cargo.LIQUID
@@ -4954,7 +4958,7 @@ public final class BuildScreen {
                                 ham.citybuildersim.sectors.Oil.wellCostFactor(next), ham.citybuildersim.sectors.Oil.upkeepFactor(next, slots))
                         : String.format("The next stands in %,.0f m: a fixed jacket, at the template's price.", next));
             }
-            out.add("Its crude goes ashore by shuttle tanker at the boundary's freight a tonne, paid abroad, until a"
+            out.add("Its crude sold in the city comes by shuttle tanker at the boundary's freight a tonne, paid abroad, until a"
                     + " Crude Pipeline from its field stands.");
             return out;
         }
@@ -4969,8 +4973,8 @@ public final class BuildScreen {
         if (StrategicReserve.isReserve(t)) {
             out.add(String.format("Holds %s litres of crude oil, %s t, for the city.", formatter.format(t.getStock()),
                     formatter.format(Math.round(t.getStock() / ham.citybuildersim.sectors.Refining.CRUDE_LITRES_PER_TONNE))));
-            out.add("The city fills it in the month's crude market, from its wells first and the world for the rest,"
-                    + " and releases it there to the refiners, keeping what they do not take. Paid at the next strike.");
+            out.add("On your order the city fills it in the month's crude market, from its wells first and the world for the"
+                    + " rest, or releases it there to the refiners, keeping what they do not take. Paid at the next strike.");
             return out;
         }
         // ...what it makes: a crude unit's slate since 0.7.76 (Refining.madeBy()), a conversion unit's products of its feed since 0.7.80.
@@ -4980,9 +4984,9 @@ public final class BuildScreen {
             for (java.util.Map.Entry<Good, Double> e : makesNow.entrySet()) {
                 Good g = e.getKey();
                 if (g == Good.GROCERIES) {
-                    // capacity is shelf stock; coverage is what it sells in a month.
-                    out.add(String.format("Sells %s units a month and holds %s"
-                            + " units of stock on the shelves.",
+                    // stock is the room for each good; coverage is the people it serves in a month.
+                    out.add(String.format("Sells groceries to up to %s people a month and has"
+                            + " room for %s units of each.",
                             formatter.format(t.getCoverage()),
                             formatter.format(t.getStock())));
                 } else if (g == Good.BUILDING_WORK) {
@@ -4991,28 +4995,31 @@ public final class BuildScreen {
                             formatter.format(e.getValue())));
                 } else if (g.traded()) {
                     double price = ui.game.getMarkets().get(g).getLocalPrice();
-                    String made = String.format("Makes %s %s of %s a month",
-                            formatter.format(e.getValue()), Formats.plural(g.unit()), g.label().toLowerCase());
+                    String made = String.format("Makes %s%s a month", formatter.format(e.getValue()), unitsOf(g));
                     if (price > 0) made += String.format(", worth %s at today's price of %s a %s",
                             money(e.getValue() * price), unitPrice(price), g.unit());
-                    out.add(made + (t.getStock() > 0
+                    // ...a refinery's tanks are shared by its products (Refining.getStockCapacity()): said once, below.
+                    out.add(made + (t.getStock() > 0 && !ham.citybuildersim.sectors.Refining.isCrudeUnit(t)
                             ? String.format(", and warehouses %s.", formatter.format(t.getStock()))
                             : "."));
                 }
+            }
+            if (t.getStock() > 0 && ham.citybuildersim.sectors.Refining.isCrudeUnit(t)) {
+                out.add(String.format("Its tanks hold %s litres, shared by what it makes.", formatter.format(t.getStock())));
             }
             for (java.util.Map.Entry<Good, Double> e : u.goodsUsed().entrySet()) {
                 Good g = e.getKey();
                 if (!g.traded()) continue;
                 double price = ui.game.getMarkets().get(g).getLocalPrice();
-                out.add(String.format("Uses %s %s of %s a month%s, bought on the market"
-                        + " or imported.",
-                        formatter.format(e.getValue()), Formats.plural(g.unit()), g.label().toLowerCase(),
-                        price > 0 ? " - " + money(e.getValue() * price) + " at today's price" : ""));
+                out.add(String.format("Uses %s%s a month%s, bought on the market%s.",
+                        formatter.format(e.getValue()), unitsOf(g),
+                        price > 0 ? " - " + money(e.getValue() * price) + " at today's price" : "",
+                        g.importable() ? " or imported" : ""));
             }
             if (t.isPlatformWell()) {
                 // ...a platform's well (0.7.91): at sea, in a platform's slot.
                 out.add("Stands in a free slot on an Offshore Platform, one a sea site of its field - cash alone will not"
-                        + " put one up. Its crude goes ashore by shuttle tanker, or by a field's pipe once one stands.");
+                        + " put one up. Its crude sold in the city comes by shuttle tanker, or by a field's pipe once one stands.");
                 ham.citybuildersim.sectors.Oil oil = ui.game.getSectors().oil();
                 double next = oil == null ? 0 : oil.depthOfNext(t);
                 if (ham.citybuildersim.sectors.Oil.isFloating(next)) {
@@ -5022,8 +5029,9 @@ public final class BuildScreen {
             } else if (Game.siteOf(t) != null) {
                 // ...a coal field's mine says its type (0.7.126): a coking mine's coal is raw until a plant washes it.
                 Resource r = Game.siteOf(t);
-                String field = r == Resource.OIL ? "an oil" : r == Resource.IRON ? "an iron"
-                        : "a " + BuildCard.depositWord(r) + (t.site().type() == null ? "" : " (" + t.site().type().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + ")");
+                // ...and iron's its type too (BMD1): a magnetite mine stands on no hematite field.
+                String field = (r == Resource.OIL ? "an oil" : r == Resource.IRON ? "an iron" : "a " + BuildCard.depositWord(r))
+                        + (t.site().type() == null ? "" : " (" + t.site().type().name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ') + ")");
                 out.add("Needs land with " + field + " field under it - cash and space alone will not put one up.");
                 if (ham.citybuildersim.sectors.CoalMining.digsRaw(t)) {
                     out.add("Its coal is raw: it sells as thermal coal, tonne for tonne, until a Coal Preparation Plant washes it.");
@@ -5036,6 +5044,8 @@ public final class BuildScreen {
             }
             return out;
         }
+        // ...a Research Lab (R4; BMD1): what its researchers work on, what a find pays, and the prize now.
+        if (ResearchView.isLab(t)) return labLines(t);
         // ...a coal preparation plant (0.7.126): the raw coal it washes, Coal Mining's flow (sectors.CoalMining).
         if (t.getWash() > 0) {
             out.add(String.format("Washes %s t of raw coal a month from Coal Mining's underground mines into %.0f%% coking coal"
@@ -5077,7 +5087,19 @@ public final class BuildScreen {
                 break;
 
             case ELECTRICITY:
-                out.add(String.format("Generates %s of electricity.", power(u.getProduction1())));
+                // ...the wires (PW5, ASH1) carry power and make none.
+                if (Substations.isSubstation(t)) {
+                    double founding = ui.game.getServicesManager().getUtilitiesHandler().getFoundingGridKw();
+                    out.add(String.format("Carries up to %s of the city's power to its users, and generates none.",
+                            power(Substations.unitKw(t))));
+                    if (t.getId() == Substations.DISTRIBUTION_ID) out.add("It adds to the wires that stand.");
+                    else if (founding > 0) out.add(String.format("The first replaces the %s of wires the city was founded with.", power(founding)));
+                    break;
+                }
+                // ...what the weather gives is an average (UtilitiesHandler.rowFor()); what burns fuel is dispatched up to its figure.
+                out.add(String.format(t.isWind() || t.isSolar() || t.isHydro() ? "Generates %s of electricity on average over the year%s."
+                                : "Generates up to %s of electricity%s.", power(u.getProduction1()),
+                        t.isSolar() ? ", more or less with the sun of the city's latitude" : ""));
                 break;
 
             case WATER:
@@ -5099,8 +5121,16 @@ public final class BuildScreen {
                 break;
 
             case INFRASTRUCTURE: {
-                out.add(String.format("Carries %s trips a month. Every building in the"
-                        + " city puts load on the same network.",
+                // ...a transit line's capacity is its riders', and no freight's (BuildingsTemplate.getTransitCapacity()).
+                if (t.isTransit()) {
+                    out.add(String.format("Carries up to %s commuters a month off the road. It carries no freight.",
+                            formatter.format(t.getTransitCapacity())));
+                    break;
+                }
+                // ...and a highway gives no access (InfrastructureManager, STREETS AND HIGHWAYS, TWO NEEDS).
+                out.add(String.format(t.isHighway() ? "Carries %s through trips a month: the long trips across the city and"
+                                + " the freight at its gates. No building fronts it."
+                                : "Carries %s trips a month. Every building in the city puts load on the same network.",
                         formatter.format(t.getCapacity())));
                 /*
                  * PER TRIP CARRIED, because that is the only way three roads of
@@ -5151,8 +5181,8 @@ public final class BuildScreen {
                  */
                 ham.citybuildersim.sectors.Freight rail = ui.game.getSectors().freight();
                 out.add(String.format("Hauls up to %s tonnes a month of the city's trade "
-                        + "to and from the world. Everything it does not carry goes by "
-                        + "lorry, at the price the world charges.",
+                        + "to and from the world. What neither it nor the ships carry goes "
+                        + "by lorry, at the price the world charges.",
                         formatter.format(t.getRailCapacity())));
                 double lorry = rail.lorryRatePerTonne();
                 if (lorry > 0) {
@@ -5173,7 +5203,7 @@ public final class BuildScreen {
             }
 
             case HAULAGE:
-                out.add(String.format("Keeps up to %s of Freight's trucks, with a driver for each and the mechanics who"
+                out.add(String.format("Keeps up to %s of Freight's trucks, with their drivers and the mechanics who"
                         + " keep them running. Trucks past the depots' room park on the street and wear out a tenth faster.",
                         formatter.format(t.getTruckRoom())));
                 // ...and whose it is: Freight orders one when its trucks pass its depots' room by half a depot (FR4).
@@ -5209,14 +5239,13 @@ public final class BuildScreen {
                             + " they leave with is permission to practise.");
                 } else if (teaches.isBasic()) {
                     out.add(String.format("Part of the schooling every child needs before"
-                            + " a diploma. The three stages are a pipeline, so the city"
-                            + " produces as many diplomas as its NARROWEST stage seats -"
-                            + " here that is %s.",
-                            teaches.servesAges() == null ? "adults"
-                                    : teaches.servesAges().getLabel().toLowerCase()));
+                            + " a diploma. Diplomas follow whichever of the three stages"
+                            + " has room for the smallest share of its ages; this one"
+                            + " seats %s.", teaches == EducationType.HIGH ? "the teens"
+                                    : teaches == EducationType.MIDDLE ? "the older children" : "the younger children"));
                 } else {
-                    out.add(String.format("Takes people with a %s and turns them into a"
-                            + " %s.", teaches.requires().label().toLowerCase(),
+                    out.add(String.format("Takes people with a %s and gives them a %s"
+                            + " education.", teaches.requires().label().toLowerCase(),
                             teaches.produces().label().toLowerCase()));
                 }
 
@@ -5232,6 +5261,38 @@ public final class BuildScreen {
 
             default:
                 break;
+        }
+        return out;
+    }
+
+    /** A good after its count, as a card's hero writes it (BuildCard.goodWords()), with the tonne in full: " tonnes of steel", " cars". */
+    static String unitsOf(Good g) {
+        return g.unit().equals("tonne") ? " tonnes of " + g.label().toLowerCase() : BuildCard.goodWords(g);
+    }
+
+    /**
+     * What a Research Lab does (BMD1), off the model: the problems its researchers take (Research.month()), how a find's prize
+     * is split (Research.Purse; Game.payPrizes()), and the field's prize now. What a lab is for is the face's line (labWords()).
+     * WHY. A lab makes no good and is no care or school, so it fell through every branch and its cover was empty (FS5 found it).
+     */
+    List<String> labLines(BuildingsTemplate t) {
+        ResearchCatalog.Field f = t.getResearches();
+        String field = ResearchScreen.fieldName(f).toLowerCase(java.util.Locale.ROOT);
+        double prize = ui.game.getResearch().prize(f);
+        List<String> out = new ArrayList<>();
+        out.add(String.format("%s research posts in %s: they work the open problems the field's prize pays for and they can beat the"
+                + " world to, cheapest first.", formatter.format(Research.LAB_POSTS), field));
+        out.add(String.format("It sells nothing. A problem solved here pays the prize once, split by the work done: the labs' part"
+                + " to %s, the rest to the schools.", t.getSector()));
+        if (!ui.game.foundedUnfitted()) {
+            out.add("In a city founded the default way nothing is open to them.");
+        } else if (!(prize > 0)) {
+            out.add(String.format("No prize is set for %s, so they have nothing to work on.", field));
+        } else {
+            ResearchCatalog.Entry next = ui.game.getResearch().labTarget(f, ui.game.getMonth(),
+                    ui.game.getPopulationManager().getWagesPerType());
+            out.add(String.format("The prize is %s a find; %s.", money(prize), next == null ? "no open problem is worth it today"
+                    : "the first they would work is " + next.name()));
         }
         return out;
     }
@@ -5290,9 +5351,11 @@ public final class BuildScreen {
             case CHILDCARE:
                 out.add(String.format("Looks after %s children a month when fully staffed.",
                         formatter.format(cap)));
+                // ...the swing is each way from half coverage (Healthcare.swing()).
                 out.add(String.format("Childcare is the strongest lever in the game:"
-                        + " full coverage cuts infant deaths by a factor of %.0f,"
-                        + " doubles the birth rate, and stops babies falling ill twice"
+                        + " against half coverage, babies and children die %1$.0f times"
+                        + " as often with none and %1$.0f times less often with full, which"
+                        + " also doubles the birth rate and stops babies falling ill twice"
                         + " as often as everybody else.", Healthcare.CHILDCARE_SWING));
                 break;
 
@@ -5304,7 +5367,8 @@ public final class BuildScreen {
                         + " sick get better: %.0f%% a month with none, %.0f%% with enough."
                         + " Anyone ill for more than two months can die of it.",
                         Health.UNTREATED_RATE * 100, Health.WELL_SERVED_RATE * 100,
-                        Sickness.RECOVERY_UNTREATED * 100, Sickness.RECOVERY_SERVED * 100));
+                        // ...this month's, which an older medicine holds lower (Sickness.recoveryAt()).
+                        ui.game.getSickness().recoveryAt(0) * 100, ui.game.getSickness().servedRecovery() * 100));
                 break;
 
             case SENIOR:
