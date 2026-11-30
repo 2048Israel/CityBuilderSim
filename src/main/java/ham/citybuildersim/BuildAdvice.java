@@ -547,12 +547,15 @@ public final class BuildAdvice {
         return out;
     }
 
+    /** Whether a works on site is one whose opening a measure waits for: the highways share the streets' map (onSite()) and wait for a highway alone (HW1, SW1). */
+    static boolean waitsFor(Measure m, BuildingsTemplate t) { return m.kind() != Kind.HIGHWAYS || t.isHighway(); }
+
     /** First pending unit's quoted opening at the current shares, including preparation owed before it (HW1). */
     public static double firstCompletion(Game game, Measure m, Map<BuildingsTemplate, Long> site) {
         double first = Double.POSITIVE_INFINITY;
         for (Map.Entry<BuildingsTemplate, Long> e : site.entrySet()) {
             BuildingsTemplate t = e.getKey();
-            if (e.getValue() <= 0 || m.kind() == Kind.HIGHWAYS && !t.isHighway()) continue;
+            if (e.getValue() <= 0 || !waitsFor(m, t)) continue;
             BuildingsStacks stack = game.getBuildingManager().getStack(t);
             if (stack == null || stack.getUnderConstruction() <= 0) continue;
             double lead = game.getBuildingManager().siteUnitMonths(t, 1, game.getBuildingOutputAtEveryPost());

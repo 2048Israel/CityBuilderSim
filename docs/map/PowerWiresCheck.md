@@ -66,6 +66,8 @@
 
 **Uses:** [BuildAdvice](BuildAdvice.md) (131), [AutoBuilder](AutoBuilder.md) (96), [Game](Game.md) (80), [BuildingsTemplate](BuildingsTemplate.md) (45), [Substations](Substations.md) (34), [BuildingManager](BuildingManager.md) (21), [PowerDispatch](PowerDispatch.md) (14), [UtilitiesHandler](UtilitiesHandler.md) (12), [WorksValue](WorksValue.md) (11), [ConstructionControl](ConstructionControl.md) (6), [CityCalendar](CityCalendar.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [BuildingType](BuildingType.md) (2), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [PowerDraw](PowerDraw.md) (2), [MoneyAudit](MoneyAudit.md) (2), [GameFiles](GameFiles.md) (1), [TempDirs](TempDirs.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [CareType](CareType.md) (1)
 
+**Used by (1):** [WaterStaffCheck](WaterStaffCheck.md)
+
 ## Constants
 
 | line | constant | value | says |

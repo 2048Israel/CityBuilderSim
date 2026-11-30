@@ -107,8 +107,9 @@ final class TradeScreen {
        VAULT - each a door to the page that takes it apart. Only the page
        scrolls under them (BankScreen's frame, 0.7.33). What the player must
        act on or know of first - the money leaving, thin cover, hot money
-       barely backed, more owed abroad than held - is a card at the top of
-       every page (Jerus: "both - quiet gauges plus loud blocks").
+       barely backed, more owed abroad than held - was a card at the top of
+       every page until UX3: each is a mark of the alert row now (AlertRow),
+       and the pages keep their quiet gauges.
        ===================================================================== */
 
     /** The six pages, in the strip's order (Partners since WN6). */
@@ -320,7 +321,6 @@ final class TradeScreen {
             // ...the page itself in a scope of its own, so what its sections make shifts none of the frame's nodes.
             VBox page = Kept.scope("page", () -> {
                 VBox p = widePage();
-                p.getChildren().addAll(actionCards());
                 switch (tradePage) {
                     case MONTH    -> monthPage(p);
                     case GOODS    -> goodsPage(p, fresh);
@@ -373,7 +373,7 @@ final class TradeScreen {
     /** The Overview, at its top. */
     void openOverview() { open(OVERVIEW); }
 
-    /** The exchange card, buying or selling - an ask the other way cleared: the cover alert's "Buy reserves". */
+    /** The exchange card, buying or selling - an ask the other way cleared: the import cover alert's "Buy reserves". */
     void openExchange(boolean buying) {
         if (buying != tradeBuying) { tradeExchange = 0; tradeMoney = null; }
         tradeBuying = buying;
@@ -574,60 +574,6 @@ final class TradeScreen {
         double move = ui.game.getHistorySave().changeOver("fxRate", 1);
         if (!Double.isFinite(move) || Math.abs(move) * 100 < .0005) return null;
         return (move > 0 ? "▲ " : "▼ ") + moveWords(move) + " this month";
-    }
-
-    /* ------------------------------ the action cards ------------------------------ */
-
-    /**
-     * What the player must act on or know of first, at the top of every page
-     * (the landing's four loud blocks, the spec's D18): the money leaving,
-     * under three months of cover, the hot money barely backed - red - and
-     * more owed abroad than held - amber. Each a card with one line of
-     * figures, the old paragraph whole behind its (i), and a door.
-     */
-    List<Node> actionCards() {
-        ForeignAccounts fx = ui.game.getForeignAccounts();
-        CapitalFlows hot = ui.game.getCapitalFlows();
-        List<Node> out = new ArrayList<>();
-        // Kept (KP6): each card is a scope of its own, since they come and go with the city's state.
-        if (hot.isStopped()) {
-            int left = hot.stopMonthsLeft();
-            String months = left + " month" + (left == 1 ? "" : "s");
-            out.add(Kept.scope("leaving", () -> actionCard(Icons.ALERT, Palette.BAD, "The money is leaving",
-                    String.format("%s · %s before anybody abroad looks at this city again.", hot.getStopReason(), months),
-                    String.format("%s. %s before anybody abroad looks at this city again. Nothing new will be lent here "
-                            + "and what is here is going home.", hot.getStopReason(), months),
-                    doorPill("The money that can leave", Icons.SAFE, Palette.MONEY, () -> open(RESERVES, LEAVE)))));
-        }
-        if (fx.monthlyImports() > 0 && fx.importCover() < ForeignAccounts.THIN_COVER) {
-            out.add(Kept.scope("thin cover", () -> actionCard(Icons.ALERT, Palette.BAD,
-                    String.format("Under %.0f months of import cover", ForeignAccounts.THIN_COVER),
-                    String.format("The vault holds %s against %s a month of imports.",
-                            d(fx.getReserves()), d(fx.monthlyImports())),
-                    String.format("The vault holds %s against %s a month of buying abroad. %.0f months is the line below "
-                            + "which the world stops pricing a currency on its trade balance and starts pricing it for a "
-                            + "crisis.", d(fx.getReserves()), d(fx.monthlyImports()), ForeignAccounts.THIN_COVER),
-                    doorPill("Buy reserves", Icons.EXCHANGE, Palette.MONEY, () -> openExchange(true)))));
-        }
-        if (hot.getStock() > 0 && fx.getReserves() / hot.getStock() < CapitalFlows.PANIC_BACKING) {
-            double backing = fx.getReserves() / hot.getStock();
-            out.add(Kept.scope("barely backed", () -> actionCard(Icons.ALERT, Palette.BAD, "The hot money is barely backed",
-                    String.format("%s parked here against %s in the vault: %.0f%% cover.",
-                            d(hot.getStock()), d(fx.getReserves()), backing * 100),
-                    String.format("%s of foreign money is parked in this city's bank and the vault holds %s against it — "
-                            + "%.0f%% cover. Under %.0f%% the next shock stops being a wobble and becomes a run.",
-                            d(hot.getStock()), d(fx.getReserves()), backing * 100, CapitalFlows.PANIC_BACKING * 100),
-                    doorPill("The money that can leave", Icons.SAFE, Palette.MONEY, () -> open(RESERVES, LEAVE)))));
-        }
-        if (fx.netForeignPosition() < 0 && fx.getForeignDebt() > 0) {
-            out.add(Kept.scope("owes more", () -> actionCard(Icons.ALERT, Palette.WARN, "The city owes the world more than it holds",
-                    String.format("%s of dollar paper against %s of reserves.", d(fx.getForeignDebt()), d(fx.getReserves())),
-                    String.format("%s of dollar paper against %s of reserves. A city with deep reserves and deeper dollar "
-                            + "debt is not rich, and the reserve line on its own says it is.",
-                            d(fx.getForeignDebt()), d(fx.getReserves())),
-                    doorPill("The dollar debt", Icons.EXCHANGE, Palette.MONEY, () -> open(CURRENCY, DEBT)))));
-        }
-        return out;
     }
 
     /** One action card: its icon square, its title, one line with the whole behind an (i), and its door (null: none), on the raised ground with a 3 px top edge in `tone` (BankScreen's). */

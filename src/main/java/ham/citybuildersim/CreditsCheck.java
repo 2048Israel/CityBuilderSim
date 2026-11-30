@@ -23,9 +23,9 @@ import javax.xml.xpath.XPathFactory;
 
 /**
  * The Credits page shows every attribution file the exe ships, in full, and the fonts' notice and
- * licence, the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for
+ * licence, the icons', the libraries' licences and notices, the Java runtime's legal folder, Microsoft's terms for
  * its runtime files and where the source is, and says where a file is when this build lacks it
- * (CR1, CR1-L, CR1-J).
+ * (CR1, CR1-L, CR1-J, CRL1).
  *
  * WHY THIS EXISTS. The game is sold, and the licences of its data (CC BY among them) and of its
  * type (the SIL Open Font License) ask that the credit reach the player. The page reads the files
@@ -62,6 +62,9 @@ import javax.xml.xpath.XPathFactory;
  *  10. WHERE THE SOURCE IS. The section is the README the pins make, naming each archive.
  *  11. THE GAME'S OWN COPYRIGHT FIRST (the CR1-J review). Microsoft's Distributable Code terms ask
  *      for the program's copyright notice: the page opens with it, and the exe carries the same.
+ *  12. THE ICONS' NOTICE AND LICENCES (CRL1). ui/Icons draws Lucide's outlines, so the page carries
+ *      Lucide's LICENSE in full, its pinned release's: the ISC License and Feather's MIT License, each
+ *      with its copyright line and its notice; the exe ships it too, and Icons points at it.
  */
 public class CreditsCheck {
 
@@ -86,8 +89,8 @@ public class CreditsCheck {
     /** The release copies reach the page unchanged, and a dependency upgrade cannot silently keep old notices. */
     static void libraryNotices(List<Credits.Section> sections, boolean inRepository) throws Exception {
         System.out.println("--- the libraries' release notices and licences ---");
-        check("the game's own notice first; the libraries follow the fonts, one section each, then the runtime, Microsoft's libraries and the source",
-                sections.stream().map(Credits.Section::title).toList().equals(List.of(GameVersion.NAME, "The Earth", "The nations", "The fonts", "Gson", "OpenJFX",
+        check("the game's own notice first; the icons and the libraries follow the fonts, one section each, then the runtime, Microsoft's libraries and the source",
+                sections.stream().map(Credits.Section::title).toList().equals(List.of(GameVersion.NAME, "The Earth", "The nations", "The fonts", "The icons", "Gson", "OpenJFX",
                         "The Java runtime", "Microsoft's runtime libraries", "The source code")), null);
         String provenance = Credits.readResource("/credits/sources.properties");
         check("the jar carries the legal texts' release provenance", provenance != null, null);
@@ -142,6 +145,42 @@ public class CreditsCheck {
                     "/project/dependencies/dependency[artifactId='javafx-controls']/version", pom)) && "${javafx.version}".equals(xpath.evaluate(
                     "/project/dependencies/dependency[artifactId='javafx-fxml']/version", pom)), null);
             dependencyNotices();
+        }
+    }
+
+    /** Lucide's outlines are in ui/Icons, so Lucide's licence and Feather's are on the page and beside the exe (CRL1). */
+    static void iconsNotice(List<Credits.Section> sections, boolean inRepository) throws IOException {
+        System.out.println("--- the icons' notice and licences ---");
+        Credits.Section icons = section(sections, "The icons");
+        check("the page has an icons section reading " + Credits.LUCIDE + ", not missing", icons != null && Credits.LUCIDE.equals(icons.resource()) && !icons.missing(), null);
+        check("its lead names Lucide and the ISC License, and Feather's part and the MIT License, each with its copyright line", icons != null
+                && Credits.LUCIDE_NOTICE.equals(icons.lead()) && icons.lead().contains("Lucide (lucide.dev), Copyright (c) 2026 Lucide Icons and Contributors")
+                && icons.lead().contains("ISC License") && icons.lead().contains("Feather's, Copyright (c) 2013-present Cole Bemis")
+                && icons.lead().contains("MIT License"), icons == null ? null : icons.lead());
+        String licence = Credits.readResource(Credits.LUCIDE);
+        check("the jar carries Lucide's licence", licence != null && !licence.isBlank(), null);
+        if (licence != null) {
+            check("the section shows it exactly", icons != null && licence.equals(icons.text()), licence.length() + " characters");
+            check("it is the ISC License with Lucide's copyright line and its notice", licence.startsWith("ISC License")
+                    && licence.contains("Copyright (c) 2026 Lucide Icons and Contributors") && licence.contains("this permission notice appear in all copies"), null);
+            check("and the MIT License of its Feather part, with Cole Bemis's copyright line and its notice", licence.contains("derived from the Feather project")
+                    && licence.contains("The MIT License (MIT)") && licence.contains("Copyright (c) 2013-present Cole Bemis")
+                    && licence.contains("this permission notice shall be included in all"), null);
+            Properties sources = Credits.properties(String.valueOf(Credits.readResource("/credits/sources.properties")));
+            String hash = HexFormat.of().formatHex(sha256(licence.getBytes(StandardCharsets.UTF_8)));
+            check("it is the pinned release's own file", hash.equals(sources.getProperty("sha256.lucide/LICENSE"))
+                    && sources.getProperty("lucide.source", "").contains("/" + sources.getProperty("lucide.version") + "/LICENSE"), sources.getProperty("lucide.source"));
+            if (inRepository) check("the jar's copy is tools/credits/lucide's", licence.equals(read(Path.of("tools", "credits", "lucide", "LICENSE"))), null);
+        }
+        check("the exe ships it in " + Credits.LEGAL_FOLDER, Packaging.legalFiles().contains(Credits.LUCIDE), null);
+        Credits.Section without = section(Credits.sections(path -> path.equals(Credits.LUCIDE) ? null : Credits.readResource(path)), "The icons");
+        check("without it the section is missing, and its note names the file beside the exe", without != null && without.missing()
+                && Credits.missingNote(without).contains(Credits.LEGAL_FOLDER + "/lucide/LICENSE"), without == null ? null : Credits.missingNote(without));
+        if (inRepository) {
+            String source = read(Path.of("src", "main", "java", "ham", "citybuildersim", "ui", "Icons.java"));
+            String header = source.substring(0, source.indexOf("public final class Icons"));
+            check("ui/Icons takes outlines from Lucide, and its header names both licences and where the game shows them", header.contains("Lucide (lucide.dev)")
+                    && header.contains("ISC") && header.contains("MIT") && header.contains("Credits.LUCIDE"), null);
         }
     }
 
@@ -328,7 +367,7 @@ public class CreditsCheck {
     }
 
     public static void main(String[] args) throws Exception {
-        System.out.println("=== CreditsCheck: the Credits page carries the data, fonts and libraries' notices and licences, in full (CR1, CR1-L) ===");
+        System.out.println("=== CreditsCheck: the Credits page carries the data, fonts, icons and libraries' notices and licences, in full (CR1, CR1-L, CRL1) ===");
 
         Path bat = Path.of("Build EXE.bat");
         Path fonts = Path.of("src", "main", "resources", "fonts");
@@ -452,6 +491,7 @@ public class CreditsCheck {
             System.out.println("  (skipped)");
         }
 
+        iconsNotice(sections, inRepository);
         libraryNotices(sections, inRepository);
         runtimeNotices(sections);
         microsoftAndSource(sections, inRepository);
