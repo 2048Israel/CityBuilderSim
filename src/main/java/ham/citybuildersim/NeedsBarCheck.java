@@ -272,11 +272,11 @@ public class NeedsBarCheck {
         check("a circle with nothing asked of it is met, with a dash and no per cent", none.met().enough() && none.met().arc() == 1 && none.figure().equals("—"));
         CityNeeds.Ring half = CityNeeds.ring(CityNeeds.Circle.STREETS, at(CityNeeds.Kind.ROADS, CareType.NONE, .48), CityNeeds.PLAIN);
         CityNeeds.Ring over = CityNeeds.ring(CityNeeds.Circle.STREETS, at(CityNeeds.Kind.ROADS, CareType.NONE, 1.04), CityNeeds.PLAIN);
-        check("the brief's streets: 48% is \"48% short\", red and half drawn; 104% is \"104% tight\", amber and whole (it was red)",
-                half.figure().equals("48% short") && half.met().level() == 2 && Math.abs(half.met().arc() - .48) < 1e-9
-                        && over.figure().equals("104% tight") && over.met().level() == 1 && over.met().arc() == 1);
+        check("the brief's streets: 48% is \"48% · short\", red and half drawn; 104% is \"104% · tight\", amber and whole (it was red)",
+                half.figure().equals("48% · short") && half.met().level() == 2 && Math.abs(half.met().arc() - .48) < 1e-9
+                        && over.figure().equals("104% · tight") && over.met().level() == 1 && over.met().arc() == 1);
         check("a circle's ring at 99.6% is open, reads 99% and short",
-                CityNeeds.ring(CityNeeds.Circle.WATER, at(CityNeeds.Kind.WATER, CareType.NONE, .996), CityNeeds.PLAIN).figure().equals("99% short")
+                CityNeeds.ring(CityNeeds.Circle.WATER, at(CityNeeds.Kind.WATER, CareType.NONE, .996), CityNeeds.PLAIN).figure().equals("99% · short")
                         && at(CityNeeds.Kind.WATER, CareType.NONE, .996).met().arc() <= CityNeeds.SHORT_ARC);
     }
 

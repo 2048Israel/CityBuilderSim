@@ -1139,7 +1139,8 @@ public final class CityNeeds {
 
     /**
      * The figure under a circle's word: a served row's share, with its verdict's
-     * word while it is not enough ("48% short", "104% tight", "222%"); a stock's
+     * word while it is not enough ("48% · short", "104% · tight", "222%" - the dot between, so that 90% met is not
+     * read as lacking 90%); a stock's
      * or a count's own figure - in FIGURE characters, what stands beside a circle
      * uncut.
      */
@@ -1160,7 +1161,7 @@ public final class CityNeeds {
         if (met == null) return "";
         // Nothing at all of a thing that is asked for: "none", not a per cent.
         if (met.level() > 0 && met.share() <= 0) return "none";
-        return met.figure() + (met.level() == 0 ? "" : " " + met.word());
+        return met.figure() + (met.level() == 0 ? "" : " · " + met.word());
     }
 
     /** ...and what its hover says after the circle's word: the row's reading, and the pair behind it. */
