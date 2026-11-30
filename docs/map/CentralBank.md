@@ -1,6 +1,6 @@
 # CentralBank.java - 1,508 lines · 136 methods · 13 constants · model
 
-`ham/citybuildersim/CentralBank.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/CentralBank.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The city's central bank: the balance sheet its money is made on, and the one
 > place money is made or destroyed.

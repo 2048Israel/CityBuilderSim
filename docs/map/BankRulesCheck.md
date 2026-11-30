@@ -1,6 +1,6 @@
 # BankRulesCheck.java - 1,250 lines · 39 methods · 7 constants · harnesses
 
-`ham/citybuildersim/BankRulesCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BankRulesCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The window against collateral and the bank's rules as the player's dials.
 > WHY (CBK3): a capital-only equity desk could be financed without limit at
