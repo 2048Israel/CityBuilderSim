@@ -278,6 +278,9 @@ public final class DepositMarks {
             return found;
         }
 
+        /** The deposits in hand: what forView() last answered. */
+        public List<Deposit> found() { return found; }
+
         /** How many searches it has made. */
         public int searches() { return searches; }
 

@@ -187,7 +187,7 @@ public final class GlobePicture {
     }
 
     /** Jobs run in their order on `threads` threads (on this one alone at one), waited for: asked again before each job, so a making told to use fewer (inPlay()) lets threads go as they finish one. */
-    private static void run(List<Runnable> jobs, IntSupplier threads) {
+    static void run(List<Runnable> jobs, IntSupplier threads) {
         int n = threads.getAsInt();
         if (n <= 1) {
             for (Runnable r : jobs) r.run();
@@ -413,6 +413,11 @@ public final class GlobePicture {
             GlobePicture p = KEPT.get(d.identity() + "@" + ARCMIN);
             return p != null ? p : KEPT.get(d.identity() + "@" + FIRST_ARCMIN);
         }
+    }
+
+    /** The pictures kept let go, as at the game's start: a check's, to see one made again. */
+    static void forgetForTest() {
+        synchronized (KEPT) { KEPT.clear(); }
     }
 
     /** The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw best() meanwhile. */
