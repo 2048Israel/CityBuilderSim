@@ -1,0 +1,9 @@
+## changelog
+### {next} — SW1, why nothing is ordered — 2026-11-30, ready, see docs/queue/SW1-notes.md
+"No building the city could staff would move it now" (OA1, two years at 40% water) was never the staff: in every month traced a
+Water Treatment Plant was on site, its posts filled, the outcome AHEAD given NOTHING's words, for every measure (1,725 lines on
+0.9.229). The inbox's line now says the works on site and the months to the first opening, or the fresh water spent, posts
+nobody fills, or no order due. Words only: ZERO_HOT 6, 9 and 15 byte for byte; WaterStaffCheck (new). What keeps the water short: SW2, SW3.
+## queued
+| SW2 | The water works first on the city's own crews while water is short (SW1's finding, the cause of the two years): the works takes 12 to 52 months because it gets 17-27% of the builders (0.9.205 ZERO_HOT seed 6: 1,450-2,540 of 8,500-9,290 points a month, 4,845 of 44,000 owed at m402; 0.9.199 seed 15: 103-236 of 595-1,124, 345 months quoted, the city's own roads taking the rest; 0.9.229 seed 6: 1,173-1,600 of about 5,000, three Lime Kilns about 3,300). The shape of DEATH CARE FIRST WHILE THE DEAD WAIT (T1-B, Jerus's pick), for water short today, on the city's own crews; weigh the wires, the power and the roads it would starve (strict first), say what each share is on the three seeds, and whether a share rather than a first is what holds | [SW1 notes 1 and 7](docs/queue/SW1-notes.md) |
+| SW3 | HW1's first-works threshold read at the works' opening: a first Water Treatment Plant (60,000 units) is ordered at 18,000 units of demand while the founding wells give 8,000, so a town is at 44% served before it may order and the builders' months come after (0.9.229 ZERO_HOT seeds 9 and 15: 89 and 74 months short, no line, `warranted` false). Recommended: read the demand grown to the works' quoted opening, the threshold (30%) as it is; no change to FIRST_WORK_SHARE without Jerus | [SW1 notes 1 and 7](docs/queue/SW1-notes.md) |
