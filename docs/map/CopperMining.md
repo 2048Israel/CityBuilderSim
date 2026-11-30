@@ -60,9 +60,9 @@
 > cathode; the world the rest. The leach plants buy Copper Refining's acid
 > first, the world's past it.
 
-**Uses:** [Good](Good.md) (18), [LandManager](LandManager.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [Resource](Resource.md) (4), [Game](Game.md) (3), [Deposit](Deposit.md) (2), [Formats](Formats.md) (2), [BuildCard](BuildCard.md) (2), [ExtractionSector](ExtractionSector.md) (1), [Sectors](Sectors.md) (1), [BuildingType](BuildingType.md) (1)
+**Uses:** [Good](Good.md) (18), [LandManager](LandManager.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (5), [Resource](Resource.md) (3), [Game](Game.md) (3), [Deposit](Deposit.md) (2), [Formats](Formats.md) (2), [BuildCard](BuildCard.md) (2), [ExtractionSector](ExtractionSector.md) (1), [Sectors](Sectors.md) (1), [BuildingType](BuildingType.md) (1)
 
-**Used by (11):** [BuildCardCheck](BuildCardCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [GdpCheck](GdpCheck.md), [GroundInputCheck](GroundInputCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [Sectors](Sectors.md), [SulphideLeachCheck](SulphideLeachCheck.md)
+**Used by (12):** [BuildCardCheck](BuildCardCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [BuildingManager](BuildingManager.md), [CopperMiningCheck](CopperMiningCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [GdpCheck](GdpCheck.md), [GroundInputCheck](GroundInputCheck.md), [HistoricalRecipeCheck](HistoricalRecipeCheck.md), [IndustryViewCheck](IndustryViewCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [Sectors](Sectors.md), [SulphideLeachCheck](SulphideLeachCheck.md)
 
 ## Sections
 

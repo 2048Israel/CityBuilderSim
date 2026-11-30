@@ -211,6 +211,11 @@ public final class Markets {
             // A maker's inputs come out of it first: they are bought whole. And
             // the orders its suppliers' credit covers apart (0.7.44; SupplierCredit).
             s.openPurchases(budget - orderValue(s, false), orderValue(s, true), coveredOrderValue(s));
+            // ...and what they would be with its power whole (PL1; Sector.withWholePower()).
+            if (s.powerShort()) {
+                s.openWholePurchases(s.withWholePower(() -> (game == null ? Double.POSITIVE_INFINITY : game.purchaseBudget(s)) - orderValue(s, false)),
+                        s.withWholePower(() -> orderValue(s, true)));
+            }
         }
 
         // 3. the traded goods, in turn

@@ -1385,7 +1385,7 @@ public abstract class Sector {
                 if (power < 1) {
                     limit = withWholePower(() -> runLimit(t));
                     cut = withWholePower(() -> runCut(t));
-                    asked = Math.max(run, PowerDraw.activity(rate * limit * cut));
+                    asked = PowerDraw.activity(rate * limit * cut);
                     planned = Math.max(asked, PowerDraw.activity(rate * limit));
                 }
             } else {
@@ -1394,33 +1394,34 @@ public abstract class Sector {
             }
             powerActivity.put(t.getId(), asked);
             powerPlanned.put(t.getId(), planned);
-            if (t.getGen() > 0 && run < asked) powerRun.put(t.getId(), run);
+            if (t.getGen() > 0 && run != asked) powerRun.put(t.getId(), run);
         }
     }
 
     /** Whether the sector is being read as it would be with its power whole (withWholePower()). */
     private boolean wholePower;
 
-    /** ...and the power's ratio it has, while it is. */
-    private double ratioHeld = 1;
+    /** ...for a sector that keeps a feed of its own: its ground (ExtractionSector), its old copper, its crude. */
+    protected final boolean readWhole() { return wholePower; }
 
-    /** What a figure of the sector's would be this month with its power whole (THE POWER IT DRAWS FOLLOWS WHAT IT DOES): its ratio 1, its order the one planned at that (planOrders()) and a feed that fell short what came. */
-    private double withWholePower(java.util.function.DoubleSupplier figure) {
+    /** Whether the month's power is short, so what it would be with it whole is kept beside what it is. */
+    protected final boolean powerShort() { return PowerDraw.activity(getPowerRatio()) < 1; }
+
+    /**
+     * What a figure of the sector's would be this month with its power whole (THE POWER IT DRAWS FOLLOWS WHAT IT DOES): its ratio 1, its
+     * order the one planned at that (planOrders()), and its feed and its ground what there was before the month took any (wouldCome()).
+     */
+    protected final double withWholePower(java.util.function.DoubleSupplier figure) {
         double held = energyRatio;
-        ratioHeld = getPowerRatio();
+        boolean was = wholePower;
         wholePower = true;
         energyRatio = 1;
         try {
             return figure.getAsDouble();
         } finally {
             energyRatio = held;
-            wholePower = false;
+            wholePower = was;
         }
-    }
-
-    /** A share of its ask that came, kept in the month (noteFlow(), a dig's): with the power read whole, where it fell short, the same units over the whole ask. Where it did not, what more there was is not known and it reads 1. */
-    protected final double shareThatCame(double share) {
-        return wholePower && share < 1 ? share * ratioHeld : share;
     }
 
     /** Forgets what was settled: every building draws whole until the next month settles it (a new city's, and a harness's). */
@@ -1456,23 +1457,37 @@ public abstract class Sector {
     /** The share of a flow good's ask its ground or its feed gave this month, where it was short (produceFlow()); emptied as the next month's orders are planned, never saved. */
     private final Map<Good, Double> flowShares = new EnumMap<>(Good.class);
 
+    /** ...and the share of the ask it would have made with its power whole that the same ground or feed would have given, as it stood before the month took any: empty in a month its power was. */
+    private final Map<Good, Double> wholeFlowShares = new EnumMap<>(Good.class);
+
     /** Keeps what came of a flow good's ask (produceFlow(), and a sector that makes its own): only a shortfall is kept. */
     protected final void noteFlow(Good g, double asked, double came) {
         if (asked > 0 && came < asked) flowShares.put(g, Math.max(0, came / asked));
         else flowShares.remove(g);
     }
 
+    /** ...and what would have come of the ask with the power whole (produceFlow(), before the month takes any): a brownout's smaller ask, filled whole, says nothing of it. */
+    private void noteWholeFlow(Good g, double capacity) {
+        double asked = withWholePower(() -> capacity * getOperatingRate() * (ordering && g.traded() ? flowRunShare(g) : 1));
+        double came = withWholePower(() -> wouldCome(g, asked));
+        if (asked > 0 && came < asked) wholeFlowShares.put(g, Math.max(0, came / asked));
+    }
+
+    /** What groundLimit() would give of an ask, and nothing taken: the ask, but for a sector whose ground or feed limits it. */
+    protected double wouldCome(Good g, double asked) { return asked; }
+
     /** The greatest share of its ask any traded good of a building's came to this month: 1 where none fell short. */
     protected double flowShare(BuildingsTemplate t) {
-        if (flowShares.isEmpty()) return 1;
+        Map<Good, Double> shares = wholePower ? wholeFlowShares : flowShares;
+        if (shares.isEmpty()) return 1;
         double most = 0;
         boolean traded = false;
         for (Map.Entry<Good, Double> e : t.goodsMade().entrySet()) {
             if (!(e.getValue() > 0) || !e.getKey().traded()) continue;
             traded = true;
-            most = Math.max(most, flowShares.getOrDefault(e.getKey(), 1.0));
+            most = Math.max(most, shares.getOrDefault(e.getKey(), 1.0));
         }
-        return traded ? shareThatCame(most) : 1;
+        return traded ? most : 1;
     }
 
     /** The share of a building's posts that are filled: each tier's fill on the posts its sector offers of it, over every post it has; 1 for one with none. */
@@ -2657,6 +2672,23 @@ public abstract class Sector {
         }
     }
 
+    /** What it could pay for its stock with its power whole, and the share of each order that funds (PL1): struck as openPurchases() strikes its own, in a month its power is short. */
+    private double wholePurse = Double.POSITIVE_INFINITY, wholePurchaseShare = 1;
+
+    void openWholePurchases(double budget, double orderValue) {
+        wholePurse = Double.isNaN(budget) ? Double.POSITIVE_INFINITY : Math.max(0, budget);
+        wholePurchaseShare = orderValue > wholePurse ? wholePurse / orderValue : 1;
+    }
+
+    /** What it would have bought of a stock good with its power whole, of `order` units, as that good has cleared at `unit` each: the order's share, no further than what its other stock would have left of the purse. */
+    protected final double wholePurchase(Good g, double order, double unit) {
+        if (wholePurse == Double.POSITIVE_INFINITY || !(unit > 0)) return order;
+        Input in = input(g);
+        double others = Math.max(0, Math.max(0, rPurchaseBudget) - purchasesLeft - (in.boughtLocal + in.imported) * unit);
+        if (purchaseShare > 0) others *= wholePurchaseShare / purchaseShare;
+        return Math.min(order * wholePurchaseShare, Math.max(0, wholePurse - others) / unit);
+    }
+
     /** ...and closes it: a purchase outside the clearing is not read against it. What it bought on its suppliers' credit is struck here (SupplierCredit.close()). */
     public void closePurchases() {
         purchasesLeft = Double.POSITIVE_INFINITY;
@@ -3531,6 +3563,7 @@ public abstract class Sector {
         // comes out of (flowRunShare()).
         double asked = ordering && g.traded() ? full * flowRunShare(g) : full;
         o.planned = asked;
+        if (powerShort()) noteWholeFlow(g, o.capacity);
         o.produced = groundLimit(g, asked);
         noteFlow(g, asked, o.produced);
         o.idled = full - asked;
@@ -3732,6 +3765,7 @@ public abstract class Sector {
         wholeShares.clear();
         flowCut.clear();
         flowShares.clear();
+        wholeFlowShares.clear();
         ordering = false;
         if (buildings == null || markets == null || !ordersForWhatItMakes()) return;
         boolean any = false;
@@ -3740,7 +3774,7 @@ public abstract class Sector {
         ordering = true;
         deciding = true;
         try {
-            if (PowerDraw.activity(getPowerRatio()) < 1) {
+            if (powerShort()) {
                 withWholePower(() -> {
                     for (Good g : makes) orderShare(g);
                     return 0;

@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**275 harness files, 32,189 labelled assertions.** AllChecks runs 275 of them.
+**275 harness files, 32,197 labelled assertions.** AllChecks runs 275 of them.
 
 ## Which harnesses read which class
 
@@ -83,7 +83,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [ConstructionControl](map/ConstructionControl.md) | AutoBuildCheck, BankCheck, BridgeCheck, BuildAdviceCheck, BuildersFirstCheck, BuildingStackCheck, ChartCheck, ConstructionControlCheck, ConstructionTrapCheck, DeathCareFirstCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, ForeignChoiceCheck, ForeignCrewsCheck, HousingMarketCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerWiresCheck, RoadCheck, SaveSlotCheck, TownGridCheck, WorksFinanceCheck |
 | [ConstructionScreen](map/ConstructionScreen.md) | **none** |
 | [Consumption](map/Consumption.md) | BasketYearCheck, ConsumptionCheck, ForeignCheck, PriceLevelCheck |
-| [CopperMining](map/CopperMining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, CopperRefiningCheck, GdpCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, SulphideLeachCheck |
+| [CopperMining](map/CopperMining.md) | BuildCardCheck, BuildingDataCheck, CopperMiningCheck, CopperRefiningCheck, GdpCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, PowerDrawCheck, SulphideLeachCheck |
 | [CopperRefining](map/CopperRefining.md) | BuildCardCheck, BuildingDataCheck, CopperBufferCheck, CopperRefiningCheck, GdpCheck, IndustryViewCheck, LongPlaytest, MaterialsCheck, PowerDrawCheck, ReadPathCheck, SaveFileCheck, SulphideLeachCheck, UndemandedFeedCheck |
 | [CorporateBond](map/CorporateBond.md) | BankFailureCheck, BondCheck, CapitalFlowCheck, CapitalGainsCheck, FundCheck, FundLedgerCheck, KeptCheck, KeptTimingCheck, LongPlaytest, ReadPathCheck, SaveFileCheck |
 | [CpiCoverageFinding](map/CpiCoverageFinding.md) | MonetaryCheck |
@@ -99,7 +99,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [DecisionLog](map/DecisionLog.md) | AutoBuildCheck, BankCheck, CentralBankCheck, ChartCheck, ForeignDebtCheck, FundCheck, GoldStandardCheck, KeptCheck, LabourCheck, LongPlaytest, OilCheck, PegAnchorCheck, PolicyOpenCheck, ReadPathCheck, ResearchViewCheck, SaveFileCheck, YearBookCheck, ZoningViewCheck |
 | [DemolitionLog](map/DemolitionLog.md) | BuildingStackCheck, CalendarCheck, HouseholdCheck, MortgageCheck |
 | [Denomination](map/Denomination.md) | DenominationCheck, NewGameCheck |
-| [Deposit](map/Deposit.md) | BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, LandCheck, LandmassCheck, LicenceFeesCheck, MapCheck, MaterialsCheck, MiningCheck, OilCheck, QuarryingCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, SulphideLeachCheck, WellCheck, WorldCheck |
+| [Deposit](map/Deposit.md) | BuildCardCheck, CementConcreteCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, EarthDepositsCheck, EarthFoundingCheck, EarthTerrainCheck, ForestryCheck, GoldMiningCheck, GroundInputCheck, HistoricalRecipeCheck, IndustryViewCheck, LandCheck, LandmassCheck, LicenceFeesCheck, MapCheck, MaterialsCheck, MiningCheck, OilCheck, PowerDrawCheck, QuarryingCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, SaveFileCheck, SulphideLeachCheck, WellCheck, WorldCheck |
 | [DepositMarks](map/DepositMarks.md) | MapCheck |
 | [Dials](map/Dials.md) | ResearchPreviewCheck |
 | [DistrictPicture](map/DistrictPicture.md) | MapCheck |
@@ -293,7 +293,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [PriceLevel](map/PriceLevel.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BondPremiumCheck, BridgeCheck, BuildingDataCheck, BusinessServicesCheck, BuybackCheck, CarCheck, CementConcreteCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CoalMiningCheck, ConsumptionCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CrimeCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DenominationCheck, DeskCheck, DiscoveryCheck, EducationCheck, ExchangeCheck, ExchangeRateCheck, FarmlandReserveCheck, FloatLinkCheck, FoodProcessingCheck, ForeignDebtCheck, ForestryCheck, Forms1900Check, FundCheck, GoldPriceCheck, GoldStandardCheck, GroceryCheck, HealthCheck, HistoricalRecipeCheck, HistoryCheck, HoldersCheck, HouseholdCheck, HouseholdFlowCheck, HousingCheck, HousingMarketCheck, InfrastructureCheck, InterestAbroadCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MaterialsCheck, MiningCheck, MonetaryCheck, NationsCheck, NewGameCheck, OilCheck, OrderBookCheck, OutsideCheck, OwnerCheck, ParkingCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RestaurantsCheck, RestructureCheck, SaveFileCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, TradeCostCheck, TreasuryCheck, VanCheck, Village1900Check, WaterCheck, WaterPowerCheck, WoodProductsCheck, WorldDataCheck, YearBookCheck, ZoningCheck, ZoningViewCheck |
 | [PrisonerHousehold](map/PrisonerHousehold.md) | CrimeCheck, EducationCheck |
 | [ProcessingSector](map/ProcessingSector.md) | BuildCardCheck, CementConcreteCheck, CopperRefiningCheck, HaulageCheck, IndustryViewCheck, LicenceFeesCheck, MaterialsCheck, RecipeCheck, SaveFileCheck, WoodProductsCheck |
-| [Quarrying](map/Quarrying.md) | BuildCardCheck, BuildingDataCheck, CementConcreteCheck, IndustryViewCheck, QuarryingCheck |
+| [Quarrying](map/Quarrying.md) | BuildCardCheck, BuildingDataCheck, CementConcreteCheck, IndustryViewCheck, PowerDrawCheck, QuarryingCheck |
 | [QuayCrane](map/QuayCrane.md) | QuayCraneCheck |
 | [QuayRail](map/QuayRail.md) | QuayRailCheck |
 | [Rankings](map/Rankings.md) | PriceLevelCheck, RankingsCheck |
@@ -30433,7 +30433,7 @@ _(no printed sections or labelled assertions found)_
   - L406 a redenomination scales the book's prices and the fuel paid
   - L410 seedConstants re-strikes the wires: the dial over the unit
 
-## PowerDrawCheck.java - 122 labelled assertions
+## PowerDrawCheck.java - 130 labelled assertions
 
 > A building's power draw follows what it does: an idle works draws its standing share (PL1; PowerDraw, Sector.settleActivity()).
 > 
@@ -30449,141 +30449,149 @@ _(no printed sections or labelled assertions found)_
 >   2. one works staffed then idle - no hands, then no ground: its draw falls
 > ...
 
-- **L163 1. the dials and the formula: full to the bit what it drew, idle its standing share, between in proportion**
-  - L185 every building has a standing share over 0 and up to 1, over
-  - L186 at full activity every one draws, makes, buys and sells what it did, to the bit, and an activity that is no number is full
-  - L187 idle, every one draws its standing share of it, and one under 0 is idle
-  - L188 at half, half way between the two
-  - L189 at any activity what it buys less what it sells is its draw less what it makes, and it never draws more than its whole
-  - L190 what no sector owns - a home the city holds, a school, a station, a plant - keeps its whole draw, idle or not
-- **L206 2. one works staffed then idle - no hands, then no ground: its draw falls to the standing share, the load and the bill with it**
-  - L218 premise: one Iron Mine fully staffed made its whole nameplate, and draws
-  - L219 a full works' activity is whole
-  - L220 ...and it draws what it drew before PL1, to the bit
-  - L221 ...billed for it at its price
-  - L229 premise: no hands, nothing made, the mine standing
-  - L230 with no hands its draw is its standing share
-  - L231 ...the city's load is down by the difference
-  - L232 ...nobody else's draw moved
-  - L233 ...the draw invoiced too
-  - L234 ...and its bill by the same
-  - L235 ...the forecast's load as well: nobody plans a plant for a works with no hands
-  - L242 premise: at four tenths of its hands it made part of its month, its lorries' wear in it
-  - L243 ...its activity is what it made of its nameplate
-  - L244 ...and it draws the standing share and that of the rest
-  - L245 ...the load the same
-  - L255 premise: the field held a quarter of the month's ask and gave it all
-  - L256 a mine whose field gave a quarter of the ask draws the standing share and a quarter of the rest
-  - L260 premise: the field worked out, the mine still fully staffed
-  - L261 on a worked-out field it draws its standing share, staffed or not
-  - L262 ...the load by the difference
-  - L263 ...the bill too
-- **L269 3. a works whose month ordered no inputs draws its standing share, and the forecast keeps it running**
-  - L281 premise: a fully staffed refinery whose anode costs more than its cathode fetches orders none and makes none
-  - L282 it draws its standing share
-  - L283 ...its bill the same
-  - L284 the activity a forecast plans for is the run its hands and its city allow
-  - L285 ...so the planned load is over the load by what the order took off it
-  - L287 ...and the bill a unit is costed at is the run's, not the idle month's
-  - L300 premise: the month's order cut the run to part of it
-  - L301 ordered in part, its activity is what it made of its nameplate
-  - L302 ...and it draws the standing share and that of the rest
-- **L314 3b. a refinery's buildings and a coal preparation plant run as their sector's line does**
-  - L327 premise: the refinery ran part of its month, the cracker standing
-  - L328 the crude unit's activity is the refinery's run
-  - L329 ...the cracker's is the share of its feed the run gave it
-  - L330 ...and the two draw the standing share and that of the rest
-  - L332 ...its products' bill the month's as it ran
-  - L335 premise: no hands
-  - L336 with no hands the whole refinery draws its standing share
-  - L338 ...which is the refineries' of the crude unit's and the cracker's
-  - L357 premise: one longwall's raw coal fills part of the plant's wash
-  - L358 the plant's activity is the share of its wash the raw coal it was ordered filled
-  - L360 ...and it draws the standing share and that of the rest
-- **L367 3c. a works' surplus and its share at high voltage are of the same activity, and a works short of its feed draws for what came**
-  - L376 premise: the bakeries make more than they draw, and ran part of their month
-  - L377 their own plant follows the run and so does what they sell: its making less the draw, both at the activity
-  - L379 ...and the grid is sold the same
-  - L394 premise: a sector with both, whose share at the activities is not its nameplate's
-  - L395 the share it takes at high voltage is its high voltage works' of the draw as it ran
-  - L410 premise: the yard's feed held it under its hands
-  - L411 a yard short of old steel draws for the share it made
-  - L412 ...the standing share and that of the rest
-- **L419 4. a building with nothing to make draws for its staffing**
-  - L432 a shop with
-  - L433 ...planned the same
-  - L434 ...and draws the standing share and that of the rest
-  - L439 a home keeps its whole draw
-  - L440 premise: the homes draw
-- **L446 5. a brownout lowers no load: the power's own ratio is not in the activity**
-  - L456 premise: a mine on three tenths of its power made three tenths
-  - L457 ...it asks the grid for a whole month's power all the same
-  - L461 ...and is billed for the three tenths it was served, once
-  - L462 premise: its bill is a bill
-- **L489 5b. a works' own plant generates what its run makes: a brownout cuts it, and not what the works asks for**
-  - L499 premise: the ovens, the furnace and the shop ran, and the brownout cut them
-  - L501 what Iron & Steel's own plant made is its gas at the coke, the iron and the steel it made
-  - L503 ...and so at whole power
-  - L512 each works asks for the draw it would have had with the power whole
-  - L513 ...the sector's draw before its own plant's is the same
-  - L517 the grid is sold what each works' gas made past its own request
-  - L518 ...less than at whole power
-  - L519 what its works sell less what they buy is what they made less what they drew
-  - L526 premise: the power back, the furnace ran its whole month again
-  - L527 the power back, what the plant made is its gas at that month's run
-  - L539 premise: on steam in part, the same brownout left them more of their run
-  - L540 a plant on steam in part makes its own power of what it made too
-  - L551 premise: the small bakeries make part of their draw and ran part of their month
-  - L552 a works whose plant makes part of its draw buys its request past what its plant made
-  - L554 ...one whose plant makes more than its draw sells what its plant made past its request
-  - L557 ...the sector's bill its net request at the ratio it was served
-- **L591 5c. a brownout raises no request: a works on part of its demand or part of its feed asks for what it would with the power whole**
-  - L600 premise: whole, the demand held it under its hands;
-  - L602 it asks for what it would with the power whole
-  - L603 ...and is planned for the same
-  - L610 premise: the yard's feed held it under half, so half its power made it all
-  - L612 a yard short of old steel asks for what it would with the power whole
-  - L627 premise: the second month's demand asks for another run than the first's
-  - L628 in a second month it asks for that month's
-  - L639 premise: at half its power the mine still dug the quarter its field held
-  - L640 a mine whose field gave a quarter asks for the quarter, at half its power as at the whole
-  - L668 premise: each runs
-  - L669 ...
-- **L676 6. the forecast reads the planned load, never under the load**
-  - L683 premise: the refinery stands idle by order, so the planned load is over the load
-  - L684 the load is the bare sum at the settled activities
-  - L685 ...and the planned load the bare sum at the planned ones
-  - L694 the power the city is advised to build for is the planned load's
-  - L700 ...and the wires' too
-- **L706 7. the electrolysers' saving is of what the works makes: in proportion to its run, and none of an idle works' draw**
-  - L721 premise: every works fitted, they save some of their draw
-  - L722 premise: ...which the load is under the buildings' by
-  - L727 premise: the works run part of their month
-  - L728 in part, they save that part of it: so much a kilogram of hydrogen made
-  - L729 ...the utility is told as the activity is settled
-  - L730 ...so the load is under the buildings' by that and no more
-  - L731 ...and the sector's own draw is its buildings' less it
-  - L736 premise: idle, the works' activity is none
-  - L737 idle, they make no hydrogen and save nothing
-  - L738 ...the utility is told so
-  - L739 ...so the load is the buildings' own
-  - L740 ...and the sector draws the whole standing share of its buildings', the lights and the fans as they were
-  - L749 premise: the month's activity is not the whole of it
-- **L813 8. played months: every held figure is the bare reading at the activity settled, the bill is the load's, the audit closes**
-- **L839 9. a save and a reload, to the bit; a save from before PL1 draws whole**
-  - L855 fixture: a town with an idle mine saved in its scratch folder's slot
-  - L871 fixture: the save's activities taken out of it,
-  - L872 a save from before PL1 draws whole until its first month settles it
-  - L888 ...every sector's draw, what it sells, its share at high voltage and the bill a unit is costed at, the nameplate's to the bit, as before PL1
-  - L889 ...the draw the utility invoices it, the nameplates'
-  - L890 ...and the planned load is the load
-  - L906 ...its first month is billed that, to the bit: what it would have been billed before PL1
-  - L907 ...and after it, its standing share
-  - L971 fixture: a city in its founding month, a mine standing and a works on site
-  - L978 in the founding month, every building reads whole, live and loaded
-  - L996 in the founding month, the loaded city's first month is billed the draw it opened on, to the bit
-  - L1021 fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving
-  - L1047 fixture: in mid-month a works is ordered, a bakery bought out to be pulled down and another being fitted
+- **L165 1. the dials and the formula: full to the bit what it drew, idle its standing share, between in proportion**
+  - L187 every building has a standing share over 0 and up to 1, over
+  - L188 at full activity every one draws, makes, buys and sells what it did, to the bit, and an activity that is no number is full
+  - L189 idle, every one draws its standing share of it, and one under 0 is idle
+  - L190 at half, half way between the two
+  - L191 at any activity what it buys less what it sells is its draw less what it makes, and it never draws more than its whole
+  - L192 what no sector owns - a home the city holds, a school, a station, a plant - keeps its whole draw, idle or not
+- **L208 2. one works staffed then idle - no hands, then no ground: its draw falls to the standing share, the load and the bill with it**
+  - L220 premise: one Iron Mine fully staffed made its whole nameplate, and draws
+  - L221 a full works' activity is whole
+  - L222 ...and it draws what it drew before PL1, to the bit
+  - L223 ...billed for it at its price
+  - L231 premise: no hands, nothing made, the mine standing
+  - L232 with no hands its draw is its standing share
+  - L233 ...the city's load is down by the difference
+  - L234 ...nobody else's draw moved
+  - L235 ...the draw invoiced too
+  - L236 ...and its bill by the same
+  - L237 ...the forecast's load as well: nobody plans a plant for a works with no hands
+  - L244 premise: at four tenths of its hands it made part of its month, its lorries' wear in it
+  - L245 ...its activity is what it made of its nameplate
+  - L246 ...and it draws the standing share and that of the rest
+  - L247 ...the load the same
+  - L257 premise: the field held a quarter of the month's ask and gave it all
+  - L258 a mine whose field gave a quarter of the ask draws the standing share and a quarter of the rest
+  - L262 premise: the field worked out, the mine still fully staffed
+  - L263 on a worked-out field it draws its standing share, staffed or not
+  - L264 ...the load by the difference
+  - L265 ...the bill too
+- **L271 3. a works whose month ordered no inputs draws its standing share, and the forecast keeps it running**
+  - L283 premise: a fully staffed refinery whose anode costs more than its cathode fetches orders none and makes none
+  - L284 it draws its standing share
+  - L285 ...its bill the same
+  - L286 the activity a forecast plans for is the run its hands and its city allow
+  - L287 ...so the planned load is over the load by what the order took off it
+  - L289 ...and the bill a unit is costed at is the run's, not the idle month's
+  - L302 premise: the month's order cut the run to part of it
+  - L303 ordered in part, its activity is what it made of its nameplate
+  - L304 ...and it draws the standing share and that of the rest
+- **L316 3b. a refinery's buildings and a coal preparation plant run as their sector's line does**
+  - L329 premise: the refinery ran part of its month, the cracker standing
+  - L330 the crude unit's activity is the refinery's run
+  - L331 ...the cracker's is the share of its feed the run gave it
+  - L332 ...and the two draw the standing share and that of the rest
+  - L334 ...its products' bill the month's as it ran
+  - L337 premise: no hands
+  - L338 with no hands the whole refinery draws its standing share
+  - L340 ...which is the refineries' of the crude unit's and the cracker's
+  - L359 premise: one longwall's raw coal fills part of the plant's wash
+  - L360 the plant's activity is the share of its wash the raw coal it was ordered filled
+  - L362 ...and it draws the standing share and that of the rest
+- **L369 3c. a works' surplus and its share at high voltage are of the same activity, and a works short of its feed draws for what came**
+  - L378 premise: the bakeries make more than they draw, and ran part of their month
+  - L379 their own plant follows the run and so does what they sell: its making less the draw, both at the activity
+  - L381 ...and the grid is sold the same
+  - L396 premise: a sector with both, whose share at the activities is not its nameplate's
+  - L397 the share it takes at high voltage is its high voltage works' of the draw as it ran
+  - L412 premise: the yard's feed held it under its hands
+  - L413 a yard short of old steel draws for the share it made
+  - L414 ...the standing share and that of the rest
+- **L421 4. a building with nothing to make draws for its staffing**
+  - L434 a shop with
+  - L435 ...planned the same
+  - L436 ...and draws the standing share and that of the rest
+  - L441 a home keeps its whole draw
+  - L442 premise: the homes draw
+- **L448 5. a brownout lowers no load: the power's own ratio is not in the activity**
+  - L458 premise: a mine on three tenths of its power made three tenths
+  - L459 ...it asks the grid for a whole month's power all the same
+  - L463 ...and is billed for the three tenths it was served, once
+  - L464 premise: its bill is a bill
+- **L491 5b. a works' own plant generates what its run makes: a brownout cuts it, and not what the works asks for**
+  - L501 premise: the ovens, the furnace and the shop ran, and the brownout cut them
+  - L503 what Iron & Steel's own plant made is its gas at the coke, the iron and the steel it made
+  - L505 ...and so at whole power
+  - L514 each works asks for the draw it would have had with the power whole
+  - L515 ...the sector's draw before its own plant's is the same
+  - L519 the grid is sold what each works' gas made past its own request
+  - L520 ...less than at whole power
+  - L521 what its works sell less what they buy is what they made less what they drew
+  - L528 premise: the power back, the furnace ran its whole month again
+  - L529 the power back, what the plant made is its gas at that month's run
+  - L541 premise: on steam in part, the same brownout left them more of their run
+  - L542 a plant on steam in part makes its own power of what it made too
+  - L553 premise: the small bakeries make part of their draw and ran part of their month
+  - L554 a works whose plant makes part of its draw buys its request past what its plant made
+  - L556 ...one whose plant makes more than its draw sells what its plant made past its request
+  - L559 ...the sector's bill its net request at the ratio it was served
+- **L593 5c. a brownout raises no request: a works on part of its demand or part of its feed asks for what it would with the power whole**
+  - L602 premise: whole, the demand held it under its hands;
+  - L604 it asks for what it would with the power whole
+  - L605 ...and is planned for the same
+  - L615 premise: the yard's feed held it, whole;
+  - L617 a yard short of old steel asks for what it would with the power whole
+  - L618 ...and is planned for the same
+  - L634 premise: the second month's demand asks for another run than the first's
+  - L635 in a second month it asks for that month's
+  - L647 premise: at
+  - L649 a mine whose field gave a quarter asks for the quarter, at that as at the whole
+  - L650 ...and took out of the ground what it dug and no more
+  - L682 premise: each runs
+  - L683 ...
+  - L782 premise: whole,
+  - L786 ...and is planned for the same
+  - L791 premise: the ground and the feed are short whole, and more than a tenth of the power asks for
+  - L793 premise: at a tenth of their power the crude units bought too little for their whole run, and whole enough
+  - L794 premise: their purse holds them, whole, under it
+  - L796 two crude units on what their purse buys ask at
+- **L803 6. the forecast reads the planned load, never under the load**
+  - L810 premise: the refinery stands idle by order, so the planned load is over the load
+  - L811 the load is the bare sum at the settled activities
+  - L812 ...and the planned load the bare sum at the planned ones
+  - L821 the power the city is advised to build for is the planned load's
+  - L827 ...and the wires' too
+- **L833 7. the electrolysers' saving is of what the works makes: in proportion to its run, and none of an idle works' draw**
+  - L848 premise: every works fitted, they save some of their draw
+  - L849 premise: ...which the load is under the buildings' by
+  - L854 premise: the works run part of their month
+  - L855 in part, they save that part of it: so much a kilogram of hydrogen made
+  - L856 ...the utility is told as the activity is settled
+  - L857 ...so the load is under the buildings' by that and no more
+  - L858 ...and the sector's own draw is its buildings' less it
+  - L863 premise: idle, the works' activity is none
+  - L864 idle, they make no hydrogen and save nothing
+  - L865 ...the utility is told so
+  - L866 ...so the load is the buildings' own
+  - L867 ...and the sector draws the whole standing share of its buildings', the lights and the fans as they were
+  - L876 premise: the month's activity is not the whole of it
+- **L940 8. played months: every held figure is the bare reading at the activity settled, the bill is the load's, the audit closes**
+- **L966 9. a save and a reload, to the bit; a save from before PL1 draws whole**
+  - L982 fixture: a town with an idle mine saved in its scratch folder's slot
+  - L998 fixture: the save's activities taken out of it,
+  - L999 a save from before PL1 draws whole until its first month settles it
+  - L1015 ...every sector's draw, what it sells, its share at high voltage and the bill a unit is costed at, the nameplate's to the bit, as before PL1
+  - L1016 ...the draw the utility invoices it, the nameplates'
+  - L1017 ...and the planned load is the load
+  - L1033 ...its first month is billed that, to the bit: what it would have been billed before PL1
+  - L1034 ...and after it, its standing share
+  - L1098 fixture: a city in its founding month, a mine standing and a works on site
+  - L1100 in the founding month, every building reads whole, live and loaded
+  - L1114 in the founding month, the loaded city's first month is billed the draw it opened on, to the bit
+  - L1139 fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving
+  - L1165 fixture: in mid-month a works is ordered, a bakery bought out to be pulled down and another being fitted
 
 ## PowerPlanCheck.java - 90 labelled assertions
 

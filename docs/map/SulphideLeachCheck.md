@@ -33,6 +33,8 @@
 
 **Uses:** [CopperMining](CopperMining.md) (40), [Good](Good.md) (24), [Game](Game.md) (21), [BuildingsTemplate](BuildingsTemplate.md) (12), [BuildingManager](BuildingManager.md) (11), [Sectors](Sectors.md) (11), [BusinessInvestment](BusinessInvestment.md) (6), [Deposit](Deposit.md) (5), [LandCheck](LandCheck.md) (5), [ResearchCatalog](ResearchCatalog.md) (4), [CopperMiningCheck](CopperMiningCheck.md) (4), [LandManager](LandManager.md) (4), [CityCalendar](CityCalendar.md) (4), [Formats](Formats.md) (3), [MaterialsCheck](MaterialsCheck.md) (3), [Sector](Sector.md) (3), [MoneyAudit](MoneyAudit.md) (3), [SpreadPlanner](SpreadPlanner.md) (3), [Resource](Resource.md) (2), [Founding](Founding.md) (2), [World](World.md) (2), [CityLand](CityLand.md) (2), [CopperRefining](CopperRefining.md) (2), [ResearchCheck](ResearchCheck.md) (1), [GameFiles](GameFiles.md) (1), [BuildingsStacks](BuildingsStacks.md) (1)
 
+**Used by (1):** [PowerDrawCheck](PowerDrawCheck.md)
+
 ## Sections
 
 | line | section |

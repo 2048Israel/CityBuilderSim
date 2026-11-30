@@ -1002,8 +1002,13 @@ public final class Refining extends Sector {
 
     @Override
     protected void afterClearing(Good g) {
-        if (g == Good.CRUDE && keepsCrude()) crudeCleared = true;
+        if (g != Good.CRUDE || !keepsCrude()) return;
+        if (powerShort()) wholeCrudeFill = wholePurchase(Good.CRUDE, withWholePower(() -> bid(Good.CRUDE)), markets.get(Good.CRUDE).importPrice());
+        crudeCleared = true;
     }
+
+    /** The crude it would have bought this month with its power whole (PL1): its order at that rate, as far as its purse went round it; what the rate is held to then. */
+    private double wholeCrudeFill;
 
     /** The crude bought this month, at home and from the world, in tonnes. */
     double monthsCrudeFill() {
@@ -1035,7 +1040,7 @@ public final class Refining extends Sector {
     public double getOperatingRate() {
         double rate = super.getOperatingRate() * runShare;
         if (!crudeCleared) return rate;
-        double cap = crudeRunCap(getPantry(Good.CRUDE), monthsCrudeFill(), getInputAtCapacity(Good.CRUDE));
+        double cap = crudeRunCap(getPantry(Good.CRUDE), readWhole() ? wholeCrudeFill : monthsCrudeFill(), getInputAtCapacity(Good.CRUDE));
         return cap < rate ? cap : rate;
     }
 

@@ -1,8 +1,10 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.sectors.CopperMining;
 import ham.citybuildersim.sectors.CopperRefining;
 import ham.citybuildersim.sectors.HeavyIndustry;
 import ham.citybuildersim.sectors.Mining;
+import ham.citybuildersim.sectors.Quarrying;
 import ham.citybuildersim.sectors.Refining;
 import java.io.OutputStream;
 import java.io.PrintStream;
@@ -602,14 +604,19 @@ public class PowerDrawCheck {
             near("it asks for what it would with the power whole", cut.powerActivity(t), want);
             near("...and is planned for the same", cut.plannedActivity(t), full.plannedActivity(t));
         }
-        Game y = yardMonth("powerdraw-yard-whole", 1), z = yardMonth("powerdraw-yard-cut", .5);
-        HeavyIndustry fed = y.getSectors().heavyIndustry(), less = z.getSectors().heavyIndustry();
+        Game y = yardMonth("powerdraw-yard-whole", 1);
+        HeavyIndustry fed = y.getSectors().heavyIndustry();
         BuildingsTemplate yard = y.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD);
-        out.printf("a scrap yard on part of its feed: made %.6f, asks for %.6f; at .5 of its power %.6f and %.6f%n", made(fed, Good.SCRAP), fed.powerActivity(yard),
-                made(less, Good.SCRAP), less.powerActivity(yard));
-        check("premise: the yard's feed held it under half, so half its power made it all", fed.powerActivity(yard) > 0 && fed.powerActivity(yard) < .5
-                && near(made(fed, Good.SCRAP), made(less, Good.SCRAP)));
-        near("a yard short of old steel asks for what it would with the power whole", less.powerActivity(yard), fed.powerActivity(yard));
+        double feed = fed.powerActivity(yard);
+        for (double power : new double[] { .5, .1 }) {
+            HeavyIndustry less = yardMonth("powerdraw-yard-" + power, power).getSectors().heavyIndustry();
+            out.printf("a scrap yard on part of its feed: made %.6f, asks for %.6f; at %.1f of its power %.6f and %.6f%n", made(fed, Good.SCRAP), feed, power,
+                    made(less, Good.SCRAP), less.powerActivity(yard));
+            check("premise: the yard's feed held it, whole; " + (power > feed ? "cut, it made as much" : "cut, the power held it under its feed, which filled all it asked"),
+                    feed > .2 && feed < .3 && (power > feed ? near(made(fed, Good.SCRAP), made(less, Good.SCRAP)) : near(made(less, Good.SCRAP), power)));
+            near("a yard short of old steel asks for what it would with the power whole", less.powerActivity(yard), feed);
+            near("...and is planned for the same", less.plannedActivity(yard), fed.plannedActivity(yard));
+        }
 
         // ...a second month, its shed part full, so on less of a run than the first's: the plan made afresh.
         Game one = partMonth("powerdraw-again-whole", 1), two = partMonth("powerdraw-again-cut", .5);
@@ -627,18 +634,25 @@ public class PowerDrawCheck {
         check("premise: the second month's demand asks for another run than the first's", again[0] > 0 && !near(again[0], want));
         near("in a second month it asks for that month's", again[1], again[0]);
 
-        // ...a mine on a quarter of a month's ore, a coal mine and its preparation plant, and a refinery.
-        Game f = GroundInputCheck.ironTown("powerdraw-field-cut", 5_000_000);
-        Mining mine = f.getSectors().mining();
-        BuildingsTemplate pit = f.getBuildingManager().getTemplate(Mining.IRON_MINE);
-        double cap = mine.getCapacity(Good.IRON);
-        f.getLandManager().restoreSites(Resource.IRON, 1, .25 * cap);
-        staff(f, mine, 1);
-        mine.setEnergyRatio(.5);
-        month(f);
-        check("premise: at half its power the mine still dug the quarter its field held", near(mine.outputRow(Good.IRON).produced, .25 * cap));
-        near("a mine whose field gave a quarter asks for the quarter, at half its power as at the whole", mine.powerActivity(pit), .25);
+        // ...a mine on a quarter of a month's ore.
+        for (double power : new double[] { .5, .1 }) {
+            Game f = GroundInputCheck.ironTown("powerdraw-field-" + power, 5_000_000);
+            Mining mine = f.getSectors().mining();
+            BuildingsTemplate pit = f.getBuildingManager().getTemplate(Mining.IRON_MINE);
+            double cap = mine.getCapacity(Good.IRON);
+            f.getLandManager().restoreSites(Resource.IRON, 1, .25 * cap);
+            staff(f, mine, 1);
+            mine.setEnergyRatio(power);
+            month(f);
+            check("premise: at " + power + " of its power the mine dug " + (power > .25 ? "the quarter its field held" : "all it asked of a field that held more"),
+                    near(mine.outputRow(Good.IRON).produced, Math.min(power, .25) * cap));
+            near("a mine whose field gave a quarter asks for the quarter, at that as at the whole", mine.powerActivity(pit), .25);
+            near("...and took out of the ground what it dug and no more", f.getLandManager().getRemaining(Resource.IRON), .25 * cap - mine.outputRow(Good.IRON).produced);
+        }
 
+        shortFeeds();
+
+        // ...a coal mine and its preparation plant, and a refinery.
         double[][] asked = new double[2][4];
         for (int k = 0; k < 2; k++) {
             Game c = CoalMiningCheck.coalTown("powerdraw-coal-ask" + k, 3);
@@ -668,6 +682,119 @@ public class PowerDrawCheck {
         check("premise: each runs", asked[0][0] > 0 && asked[0][1] > 0 && asked[0][2] > 0 && asked[0][3] > 0);
         for (int k = 0; k < 4; k++) near("..." + new String[] { "the preparation plant", "the longwall", "the crude unit", "the cracker" }[k]
                 + " asks at four tenths of its power for what it asks whole", asked[1][k], asked[0][k]);
+    }
+
+    /**
+     * Goods of one ground, where the second's dig reads what the first left of it; a feed committed outside the market; and the crude a farm
+     * keeps: each at the whole, half and a tenth of its power, and every building asks for what it asks whole.
+     */
+    static void shortFeeds() {
+        String[] names = { "a mill on a third of its ore", "a mill on its ore", "a leach plant on what the mill leaves", "a quarry on a quarter of its rock",
+                "a quarry on its rock", "a block quarry on what the quarry leaves", "a scrap refinery on a quarter of its old copper",
+                "two crude units on what a farm keeps", "two crude units on what their purse buys" };
+        double[] powers = { 1, .5, .1 };
+        double[][] asks = new double[3][names.length], plans = new double[3][names.length], bought = new double[3][2];
+        double purse = 0;
+        for (int k = 0; k < 3; k++) {
+            for (int part = 0; part < 2; part++) {
+                // ...a heap leach of sulphide is only where that is known.
+                Game c = part == 0 ? CopperMiningCheck.copperTown("powerdraw-ore-" + k, 8) : SulphideLeachCheck.town1900("powerdraw-leach-" + k, Deposit.FieldType.SULPHIDE, 8);
+                CopperMining copper = c.getSectors().copperMining();
+                BuildingsTemplate mill = c.getBuildingManager().getTemplate(CopperMining.MINE_AND_MILL), leach = c.getBuildingManager().getTemplate(CopperMining.SULPHIDE_LEACH);
+                quietly(() -> {
+                    c.getBuildingManager().addStack(mill, 1, true);
+                    c.getBuildingManager().addStack(leach, 1, true);
+                });
+                double mills = mill.makes(Good.COPPER_CONC) * mill.site().dig(), plants = leach.makes(Good.COPPER) * leach.site().dig();
+                LandManager land = c.getLandManager();
+                land.extract(Resource.COPPER, Deposit.FieldType.SULPHIDE, land.getRemaining(Resource.COPPER, Deposit.FieldType.SULPHIDE) - (part == 0 ? mills / 3 : mills + plants / 5));
+                staff(c, copper, 1);
+                copper.setEnergyRatio(powers[k]);
+                month(c);
+                asks[k][part] = copper.powerActivity(mill);
+                plans[k][part] = copper.plannedActivity(mill);
+                if (part == 1) {
+                    asks[k][2] = copper.powerActivity(leach);
+                    plans[k][2] = copper.plannedActivity(leach);
+                }
+
+                Game q = QuarryingCheck.stoneTown("powerdraw-rock-" + k + part, Deposit.FieldType.HARD_ROCK, 0);
+                Quarrying stone = q.getSectors().quarrying();
+                BuildingsTemplate quarry = q.getBuildingManager().getTemplate(Quarrying.QUARRY), blocks = q.getBuildingManager().getTemplate(Quarrying.DIMENSION_STONE_QUARRY);
+                quietly(() -> {
+                    q.getBuildingManager().addStack(quarry, 1, true);
+                    q.getBuildingManager().addStack(blocks, 1, true);
+                });
+                double rock = quarry.makes(Good.AGGREGATE), block = blocks.makes(Good.DIMENSION_STONE) * blocks.site().dig();
+                LandManager hard = q.getLandManager();
+                hard.extract(Resource.STONE, Deposit.FieldType.HARD_ROCK, hard.getRemaining(Resource.STONE, Deposit.FieldType.HARD_ROCK) - (part == 0 ? rock / 4 : rock + .4 * block));
+                staff(q, stone, 1);
+                stone.setEnergyRatio(powers[k]);
+                month(q);
+                asks[k][3 + part] = stone.powerActivity(quarry);
+                plans[k][3 + part] = stone.plannedActivity(quarry);
+                if (part == 1) {
+                    asks[k][5] = stone.powerActivity(blocks);
+                    plans[k][5] = stone.plannedActivity(blocks);
+                }
+            }
+
+            Game o = CopperMiningCheck.copperTown("powerdraw-oldcopper-" + k, 0);
+            CopperRefining refiner = o.getSectors().copperRefining();
+            BuildingsTemplate scrap = o.getBuildingManager().getTemplate(CopperRefining.SCRAP_REFINERY);
+            quietly(() -> o.getBuildingManager().addStack(scrap, 1, true));
+            PublicLicenceCheck.months(o, 1);
+            refiner.setStock(Good.COPPER, refiner.getStockCapacity(Good.COPPER));
+            o.getOldMetal().copper().arise(OldMetal.Source.DEMOLITIONS, Sectors.MANUFACTURING, .25 * scrap.oldMetal(Good.COPPER) / OldMetal.RECOVERY);
+            staff(o, refiner, 1);
+            refiner.setEnergyRatio(powers[k]);
+            month(o);
+            asks[k][6] = refiner.powerActivity(scrap);
+            plans[k][6] = refiner.plannedActivity(scrap);
+
+            // ...with a purse for all it orders, and with one for what it orders at a tenth of its power and half of what it does whole.
+            for (int part = 0; part < 2; part++) {
+                Game w = RefineryViewCheck.town("powerdraw-farm-" + k + part, 0);
+                PublicLicenceCheck.months(w, 2);
+                Refining oil = w.getSectors().refining();
+                BuildingsTemplate unit = template(w, "Crude Unit");
+                quietly(() -> {
+                    w.getBuildingManager().addStack(unit, 2, true);
+                    w.getBuildingManager().addStack(template(w, "Tank Farm"), 1, true);
+                });
+                oil.setPantry(Good.VANS, oil.getPantry(Good.VANS) + 2 * oil.bid(Good.VANS));
+                oil.setPantry(Good.CRUDE, 0);
+                oil.inputRow(Good.CRUDE).boughtLocal = oil.inputRow(Good.CRUDE).imported = 0;
+                oil.setCash(part == 0 ? 1e12 : 4_000);
+                oil.setRunShareForTest(1);
+                staff(w, oil, .9);
+                oil.setEnergyRatio(powers[k]);
+                month(w);
+                asks[k][7 + part] = oil.powerActivity(unit);
+                plans[k][7 + part] = oil.plannedActivity(unit);
+                bought[k][part] = (oil.inputRow(Good.CRUDE).boughtLocal + oil.inputRow(Good.CRUDE).imported) / oil.getInputAtCapacity(Good.CRUDE);
+                if (k == 0 && part == 1) purse = oil.getPurchaseBudget() / w.getMarkets().get(Good.CRUDE).importPrice() / oil.getInputAtCapacity(Good.CRUDE);
+            }
+        }
+        for (int n = 0; n < names.length; n++) {
+            out.printf("%s: asks for %.6f whole, %.6f at half its power and %.6f at a tenth (planned %.6f, %.6f, %.6f)%n", names[n], asks[0][n], asks[1][n], asks[2][n],
+                    plans[0][n], plans[1][n], plans[2][n]);
+            check("premise: whole, " + names[n] + " runs", asks[0][n] > .01);
+            if (n == 8) continue;
+            for (int k = 1; k < 3; k++) {
+                near(names[n] + " asks at " + powers[k] + " of its power for what it asks whole", asks[k][n], asks[0][n]);
+                near("...and is planned for the same", plans[k][n], plans[0][n]);
+            }
+        }
+        out.printf("two crude units' crude, of nameplate: bought %.6f whole, %.6f and %.6f cut; on the purse %.6f, %.6f and %.6f, which pays for %.6f whole%n",
+                bought[0][0], bought[1][0], bought[2][0], bought[0][1], bought[1][1], bought[2][1], purse);
+        check("premise: the ground and the feed are short whole, and more than a tenth of the power asks for", asks[0][0] < .4 && asks[0][0] > .3 && near(asks[0][2], .2)
+                && near(asks[0][3], .25) && near(asks[0][5], .4) && near(asks[0][6], .25));
+        check("premise: at a tenth of their power the crude units bought too little for their whole run, and whole enough", bought[2][0] < asks[0][7] && bought[0][0] > asks[0][7]);
+        check("premise: their purse holds them, whole, under it", bought[0][1] < asks[0][7] && asks[0][8] < .9 * asks[0][7]);
+        // ...the vans they also buy with it follow the crude they haul, so a short purse's split is not the whole month's to the bit.
+        for (int k = 1; k < 3; k++) check("two crude units on what their purse buys ask at " + powers[k] + " of their power for no more than the purse would pay for whole",
+                asks[k][8] > .01 && asks[k][8] < purse && asks[k][8] < asks[0][7], asks[k][8] + " of " + purse);
     }
 
     /* ============================ 6. the forecast ============================ */
@@ -969,23 +1096,14 @@ public class PowerDrawCheck {
         out.printf("founding: draw %.3f, loaded %.3f; load %.3f, loaded %.3f; planned %.3f, loaded %.3f%n", mine.getGridDraw(), hers.getGridDraw(), grid(g).getConsumption(),
                 grid(back).getConsumption(), grid(g).getPlannedConsumption(), grid(back).getPlannedConsumption());
         check("fixture: a city in its founding month, a mine standing and a works on site", written && g.getMonth() == 1 && mine.powerActivity(t) == 1);
-        // A load in the founding month struck the month's figures as it loads (the nameplates', nothing settled); since HBS1 it strikes none, as the live city has
-        // struck none, and is the live city's to the bit. Never a share either way, and the month billed first is the one it opened on.
-        boolean struck = hers.getGridDraw() != mine.getGridDraw(), whole = true;
-        for (Sector s : back.getSectors().all())
-            whole &= s.getGridDraw() == (struck ? back.getBuildingManager().totalBySector(s.key(), x -> BuildingsTemplate.isBilledForUtilities(x) ? x.powerBought() : 0)
-                    * (1 - s.getSteamShare()) : 0);
-        check("in the founding month, every building reads whole, live and loaded", whole && hers.powerActivity(t) == 1 && hers.plannedActivity(t) == 1 && hers.powerRun(t) == 1);
-        if (!struck) {
-            asLoaded(g, back, "in the founding month");
-            loadAsLoaded(g, back, "in the founding month");
-        }
+        // The month of a founding has struck no draw and no bill yet, and a load of it strikes none (HBS1): the twins are one city, to the bit, and its next month.
+        check("in the founding month, every building reads whole, live and loaded", mine.plannedActivity(t) == 1 && mine.powerRun(t) == 1
+                && hers.powerActivity(t) == 1 && hers.plannedActivity(t) == 1 && hers.powerRun(t) == 1);
+        asLoaded(g, back, "in the founding month");
+        loadAsLoaded(g, back, "in the founding month");
         java.util.Map<String, Double> bills = new java.util.HashMap<>();
         for (Sector s : back.getSectors().all()) bills.put(s.key(), s.getElectricityCost());
-        if (struck) {
-            PublicLicenceCheck.months(g, 1);
-            PublicLicenceCheck.months(back, 1);
-        } else nextMonth(g, back, "in the founding month");
+        nextMonth(g, back, "in the founding month");
         boolean billed = true;
         String bad = "";
         for (Sector s : back.getSectors().all()) {

@@ -334,6 +334,12 @@ public final class HeavyIndustry extends ProcessingSector {
         return Math.max(0, Math.min(asked, pool.available() / per));
     }
 
+    /** ...and what would come with the power whole is the same limit, which takes nothing (produceFlow() buys the old steel after it). */
+    @Override
+    protected double wouldCome(Good g, double asked) {
+        return groundLimit(g, asked);
+    }
+
     /**
      * Makes a flow good for the month; its scrap, from the old steel its
      * yards buy now (THE OLD STEEL): what they made at the rate, at

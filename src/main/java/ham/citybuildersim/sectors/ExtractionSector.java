@@ -125,7 +125,7 @@ public abstract class ExtractionSector extends Sector {
         LandManager land = game.getLandManager();
         if (land == null) return asked;
         List<Dig> digs = digs(g);
-        if (digs.isEmpty()) return dig(land, asked);
+        if (digs.isEmpty()) return digFor(land, asked);
         double nameplate = 0;
         for (Dig d : digs) nameplate += d.capacity;
         double came = 0;
@@ -136,7 +136,7 @@ public abstract class ExtractionSector extends Sector {
                 came += part;
                 continue;
             }
-            double field = part * d.dig, got = dig(land, d.type, field, i > 0);
+            double field = part * d.dig, got = digFor(land, d.type, field, i > 0);
             came += got / d.dig;
             // ...and what of its ask each kind's ground gave, for the inputs it orders after the dig (NG1, groundShare()).
             noteDug(d.type, d.dig, field, got);
@@ -152,18 +152,64 @@ public abstract class ExtractionSector extends Sector {
      * the dig's (CopperMining's concentrate). Exactly 1 where the ground held the whole ask, as extract() then returns it whole.
      */
     protected final void noteDug(Deposit.FieldType type, double dig, double field, double got) {
-        if (field > 0) dugShares.put(kind(type, dig), got / field);
+        if (field > 0) (readWhole() ? wholeDugShares : dugShares).put(kind(type, dig), got / field);
+    }
+
+    /* ----- the ground a whole month's dig would have had (PL1; Sector.withWholePower()) -----
+       In a brownout the dig is first asked for what it would give of the ask with the power whole, taking none (wouldCome()), from the
+       ground as it stood before the month took any; and what that dig would have taken of a type past what the month's took is kept, so
+       a good of the same ground dug after it reads what that would have left. */
+
+    /** What of its ask with the power whole each kind of dig would have got: noteDug()'s, empty in a month the power was whole. */
+    private final Map<String, Double> wholeDugShares = new HashMap<>();
+
+    /** Field tonnes of each type the month's dig would have taken with the power whole, less what it took. */
+    private final Map<Deposit.FieldType, Double> beyond = new HashMap<>();
+
+    /** Its dig; with the power read whole, what it would give, and nothing taken. */
+    protected final double digFor(LandManager land, Deposit.FieldType type, double fieldTonnes, boolean more) {
+        if (readWhole()) return wouldDig(land, type, fieldTonnes);
+        double got = dig(land, type, fieldTonnes, more);
+        beyond.computeIfPresent(type, (ground, past) -> past - got);
+        return got;
+    }
+
+    /** ...of a sector with no kind of dig standing. */
+    protected final double digFor(LandManager land, double asked) {
+        return readWhole() ? wouldDig(land, null, asked) : dig(land, asked);
+    }
+
+    /** The field tonnes of a type there are for a whole month's dig of what it asks, kept as the dig's (LandManager.extract()'s limit). */
+    private double wouldDig(LandManager land, Deposit.FieldType type, double fieldTonnes) {
+        double got = Math.max(0, Math.min(fieldTonnes, leftFor(land, type)));
+        beyond.merge(type, got, Double::sum);
+        return got;
+    }
+
+    /** What a type's ground holds; with the power read whole, what the month's digs would have left of it. */
+    protected final double leftFor(LandManager land, Deposit.FieldType type) {
+        double left = resource == Resource.FOREST ? land.cuttableForest() : land.getRemaining(resource, type);
+        return readWhole() ? Math.max(0, left - beyond.getOrDefault(type, 0.0)) : left;
+    }
+
+    /** groundLimit(), whose digs take nothing with the power read whole (digFor()), and only then. */
+    @Override
+    protected double wouldCome(Good g, double asked) {
+        return readWhole() ? groundLimit(g, asked) : asked;
     }
 
     /** The share of its ask a building's kind of dig got this month (noteDug()): 1 before the dig and for a kind not dug. */
     protected final double dugShare(BuildingsTemplate t) {
-        return dugShares.isEmpty() ? 1 : shareThatCame(dugShares.getOrDefault(kindOf(t), 1.0));
+        Map<String, Double> shares = readWhole() ? wholeDugShares : dugShares;
+        return shares.isEmpty() ? 1 : shares.getOrDefault(kindOf(t), 1.0);
     }
 
     /** A month's dig shares are the month's: none until groundLimit() digs, so every building reads 1 before it (THE ORDER, NG1). */
     @Override
     public void planOrders() {
         dugShares.clear();
+        wholeDugShares.clear();
+        beyond.clear();
         super.planOrders();
     }
 

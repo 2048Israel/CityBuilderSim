@@ -1,4 +1,4 @@
-# HeavyIndustry.java - 412 lines · 25 methods · 15 constants · sectors
+# HeavyIndustry.java - 418 lines · 26 methods · 15 constants · sectors
 
 `ham/citybuildersim/sectors/HeavyIndustry.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > 
 > ... (29 more lines in the source)
 
-**Uses:** [Good](Good.md) (28), [OldMetal](OldMetal.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (6), [Formats](Formats.md) (2), [Trade](Trade.md) (2), [ProcessingSector](ProcessingSector.md) (1), [HydroSites](HydroSites.md) (1), [BuildingType](BuildingType.md) (1), [Game](Game.md) (1), [BuildCard](BuildCard.md) (1), [Sector](Sector.md) (1), [SpreadPlanner](SpreadPlanner.md) (1)
+**Uses:** [Good](Good.md) (29), [OldMetal](OldMetal.md) (13), [BuildingsTemplate](BuildingsTemplate.md) (6), [Formats](Formats.md) (2), [Trade](Trade.md) (2), [ProcessingSector](ProcessingSector.md) (1), [HydroSites](HydroSites.md) (1), [BuildingType](BuildingType.md) (1), [Game](Game.md) (1), [BuildCard](BuildCard.md) (1), [Sector](Sector.md) (1), [SpreadPlanner](SpreadPlanner.md) (1)
 
 **Used by (36):** [AgricultureCheck](AgricultureCheck.md), [BuildCard](BuildCard.md), [BuildCardCheck](BuildCardCheck.md), [BuildingDataCheck](BuildingDataCheck.md), [CementConcreteCheck](CementConcreteCheck.md), [CopperRefiningCheck](CopperRefiningCheck.md), [DenominationCheck](DenominationCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [EquipmentFit](EquipmentFit.md), [EssentialWorksCheck](EssentialWorksCheck.md), [FreightViewCheck](FreightViewCheck.md), [GdpCheck](GdpCheck.md), [HaulageCheck](HaulageCheck.md), [HydrogenSteelCheck](HydrogenSteelCheck.md), [IndustryPicture](IndustryPicture.md), [IndustryView](IndustryView.md), [IndustryViewCheck](IndustryViewCheck.md), [LabourCheck](LabourCheck.md), [LongPlaytest](LongPlaytest.md), [ManufacturingCheck](ManufacturingCheck.md), [MaterialsCheck](MaterialsCheck.md), [MiningCheck](MiningCheck.md), [PolicyPreviewCheck](PolicyPreviewCheck.md), [PortCheck](PortCheck.md), [PowerDrawCheck](PowerDrawCheck.md), [PowerPlanCheck](PowerPlanCheck.md), [PriceLevelCheck](PriceLevelCheck.md), [RailCheck](RailCheck.md), [ReadPathCheck](ReadPathCheck.md), [SaveFileCheck](SaveFileCheck.md), [SectorFlowCheck](SectorFlowCheck.md), [SectorScreen](SectorScreen.md), [Sectors](Sectors.md), [TradeCostCheck](TradeCostCheck.md), [VanCheck](VanCheck.md), [WoodProductsCheck](WoodProductsCheck.md)
 
@@ -106,7 +106,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 99 | 314 | **type** `public final class HeavyIndustry extends ProcessingSector` | The mills - Iron & Steel since 0.7.120, under the key it was saved by, "Heavy Industry": the arc furnaces, which melt scrap into steel, and since 0.7.123 the integrated route from ore and coke to steel and the yards t... |
+| 99 | 320 | **type** `public final class HeavyIndustry extends ProcessingSector` | The mills - Iron & Steel since 0.7.120, under the key it was saved by, "Heavy Industry": the arc furnaces, which melt scrap into steel, and since 0.7.123 the integrated route from ore and coke to steel and the yards t... |
 | 159 | 3 | `public static double unitsSavedAWorks(BuildingsTemplate t)` | The grid units a month's draw one Hydrogen Steel Works saves at nameplate with FE10's electrolysers: its steel a month at HYDROGEN_MWH_SAVED_A_TONNE, in the units the sectors are billed (HydroSites.KWH_PER_UNIT). |
 | 164 | 8 | `public void setElectrolyserWorks(long n)` | Sets how many Hydrogen Steel Works carry FE10's electrolysers (never below 0) and takes their saving off the month's draw. |
 | 173 | 1 | `public long getElectrolyserWorks()` |  |
@@ -120,7 +120,7 @@
 | 227 | 4 | `public void setElectricityAtRun(double kw)` | The draw its line is costed at (PL1), less the works' saving at the same run. |
 | 232 | 26 | `public HeavyIndustry()` |  |
 
-### THE OLD STEEL (0.7.123, batch I4; OldMetal, the spec's 2.9) (lines 259-412)
+### THE OLD STEEL (0.7.123, batch I4; OldMetal, the spec's 2.9) (lines 259-418)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -132,9 +132,10 @@
 | 304 | 17 | `public java.util.List<Line> ownLines(ham.citybuildersim.Game game)` | The page (0.7.142, batch I13): the city's old steel last month - what arose, what its yards bought and what went to landfill (OldMetal), as Copper Refining's page says its old copper - and the price they pay; then its... |
 | 323 | 3 | `private double spareOldSteel(ham.citybuildersim.OldMetal pool)` | Old steel arisen in the pool's last month past what the yards standing and on site take: what one more would run on. |
 | 329 | 7 | `protected double groundLimit(Good g, double asked)` | Its scrap is limited by the old steel that arose (the yards make no scrap past it); every other good as Sector's. |
-| 350 | 23 | `public void produceFlow(Good g)` | Makes a flow good for the month; its scrap, from the old steel its yards buy now (THE OLD STEEL): what they made at the rate, at oldSteelPerTonneOfScrap() a tonne, bought from the pool pro rata to each seller at oldSt... |
-| 376 | 9 | `protected String feedRefusal(ham.citybuildersim.BuildingsTemplate t)` | A yard is fed only while old steel for FEED_GATE of one arises past what the yards standing and on site take; every other works buys its feed on the market. |
-| 388 | 6 | `protected double feedShare(ham.citybuildersim.BuildingsTemplate t)` | One more yard runs on the old steel past what the yards standing and on site take, at most its nameplate; every other works on all of it. |
-| 397 | 8 | `protected double feedShareStanding(ham.citybuildersim.BuildingsTemplate t)` | The last yard standing runs on what the others leave of the old steel that arose, at most its nameplate. |
-| 408 | 4 | `protected double offMarketFeed(ham.citybuildersim.BuildingsTemplate t, double rate)` | What a yard pays a month for the old steel it takes at `rate`: its intake at the rate, at oldSteelPrice(). |
+| 339 | 3 | `protected double wouldCome(Good g, double asked)` | ...and what would come with the power whole is the same limit, which takes nothing (produceFlow() buys the old steel after it). |
+| 356 | 23 | `public void produceFlow(Good g)` | Makes a flow good for the month; its scrap, from the old steel its yards buy now (THE OLD STEEL): what they made at the rate, at oldSteelPerTonneOfScrap() a tonne, bought from the pool pro rata to each seller at oldSt... |
+| 382 | 9 | `protected String feedRefusal(ham.citybuildersim.BuildingsTemplate t)` | A yard is fed only while old steel for FEED_GATE of one arises past what the yards standing and on site take; every other works buys its feed on the market. |
+| 394 | 6 | `protected double feedShare(ham.citybuildersim.BuildingsTemplate t)` | One more yard runs on the old steel past what the yards standing and on site take, at most its nameplate; every other works on all of it. |
+| 403 | 8 | `protected double feedShareStanding(ham.citybuildersim.BuildingsTemplate t)` | The last yard standing runs on what the others leave of the old steel that arose, at most its nameplate. |
+| 414 | 4 | `protected double offMarketFeed(ham.citybuildersim.BuildingsTemplate t, double rate)` | What a yard pays a month for the old steel it takes at `rate`: its intake at the rate, at oldSteelPrice(). |
 
