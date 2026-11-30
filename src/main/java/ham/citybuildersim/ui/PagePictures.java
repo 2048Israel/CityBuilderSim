@@ -57,8 +57,8 @@ public final class PagePictures {
 
     private PagePictures() { }
 
-    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief). */
-    static final int WIDTH = 1920, HEIGHT = 1080;
+    /** The window's size every picture is drawn at: the full-HD screen most players have (UX1's brief); -Dpictures.width and -Dpictures.height for another, 1536 by 864 being that screen at Windows' 125 per cent (UX8). */
+    static final int WIDTH = Integer.getInteger("pictures.width", 1920), HEIGHT = Integer.getInteger("pictures.height", 1080);
 
     /** How long a page is left after it opens before it is drawn: the layout's pulses, and any fade (ms). */
     static final int SETTLE_MS = 400;
@@ -265,12 +265,12 @@ public final class PagePictures {
         System.out.println("scratch " + files.getDirectory());
     }
 
-    /** The game's own window on the city {@link #g}, at 1920x1080. */
+    /** The game's own window on the city {@link #g}, at {@link #WIDTH} by {@link #HEIGHT}. */
     private static void openWindow() throws Exception {
         fx(() -> {
             ui = new UserInterface(g);
             stage = new Stage();
-            stage.initStyle(StageStyle.UNDECORATED);    // the scene, not the window and its frame, is 1920x1080
+            stage.initStyle(StageStyle.UNDECORATED);    // the scene, not the window and its frame, is that size
             ui.start(stage);
             stage.setFullScreen(false);
             stage.setMaximized(false);
