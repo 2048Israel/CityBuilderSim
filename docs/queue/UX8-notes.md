@@ -98,7 +98,8 @@ branch's, one JVM each; both end "All checks passed", and the eight CSVs' md5s a
 
 The review's answer at 0469def4b was mended in full after merging main (UX6, then KT2: 0.9.231). Each has
 a case that is red there: 0469def4b's source with the cases, and four doors in KeptBench over its own
-code, was compiled apart and the cases run on it (FormatsCheck 19 red, CurrencyCheck's 7 and 8 nine).
+code, was compiled apart and the cases run on it (FormatsCheck 19 red, CurrencyCheck's 7 and 8 nine,
+MoneyWordsCheck two).
 
 1. **A price keeps its cents** (FormatsCheck 5; red there: "$100.04" and "$100.05" read "$100"). ★ They
    stop at $10,000 (`CENTS_UNTIL`), where whole dollars stop and a price is three figures in k ("$11.5k"):
@@ -112,7 +113,7 @@ code, was compiled apart and the cases run on it (FormatsCheck 19 red, CurrencyC
    ★ under half a cent is dust and "0.0". The entries of a column are each asserted to half their last
    digit. A table with a unit says "in $ millions, rounded" once at its head (a narrow one "$ millions,
    rounded", the fund's "worth rounded"): MoneyWordsCheck 5 walks every page of two cities for a unit's
-   head without it. ★ A statement's line that is under its unit's tenth in both months is left off as it
+   head without it (red there on five pages in each). ★ A statement's line that is under its unit's tenth in both months is left off as it
    was (the nil rule); one on show says "<0.1".
 3. **The desk's box reads every mark a page writes** (CurrencyCheck 7; red there: "EUR 1M" refused in a
    "€" city): the eight's signs, their codes and the mark each is written with, in any case, 880 typed.
