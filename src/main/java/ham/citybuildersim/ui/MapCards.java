@@ -158,6 +158,16 @@ final class MapCards {
         place(ui.frame.modeName());
     }
 
+    /** A replay's other month of the same city (UserInterface.replayAnotherMonth()): what is open and lit stands, on nodes of the new month's. */
+    void redrawn() {
+        cardPool.forget();
+        legendPool.forget();
+        card.getChildren().clear();
+        legend.getChildren().clear();
+        card.setVisible(false);
+        legend.setVisible(false);
+    }
+
     /** Another city: nothing of the last one's is open or lit. */
     void forget() {
         open = null;
@@ -165,12 +175,7 @@ final class MapCards {
         back = null;
         backWords = null;
         lit = null;
-        cardPool.forget();
-        legendPool.forget();
-        card.getChildren().clear();
-        legend.getChildren().clear();
-        card.setVisible(false);
-        legend.setVisible(false);
+        redrawn();
         if (hooked != null) {
             hooked.light(null);
             hooked.markBuilding(null);
@@ -483,7 +488,7 @@ final class MapCards {
             Kept.tip(l, "What is on site has no place on the map until it opens.", 300);
             return l;
         }));
-        if (set.standing() > 0) kids.add(Kept.scope("hint", () -> muted("Click one for its card")));
+        if (set.standing() > 0) kids.add(Kept.scope("hint", () -> muted("Up close, click one for its card")));
         if (back != null && held != null) kids.add(Kept.scope("back", () -> {
             Runnable go = back;
             return Pieces.door("Back to " + (backWords == null ? "the page" : backWords), Palette.TEXT_LABEL, go);

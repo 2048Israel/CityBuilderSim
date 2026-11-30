@@ -725,6 +725,10 @@ public final class BuildCard {
                 good = firstGood(nu);
                 verb = "exports "; words = (good == null ? "" : goodWords(good)) + " a month";
                 figure = good == null ? 0 : nu.makes(good);
+                // ...a Research Lab (R4) exports nothing: its research posts (BMD1; it read "exports 0 a month").
+                if (t.getResearches() != null) {
+                    verb = "holds "; words = " research posts"; figure = Research.LAB_POSTS;
+                }
                 va = valueAdded(game, nu); unit = va;
                 detail = new double[] { priceOf(game, good) };
                 break;
@@ -747,6 +751,10 @@ public final class BuildCard {
                 if (t.getWash() > 0) {
                     verb = "washes "; words = " t of raw coal a month";
                     figure = t.getWash();
+                }
+                // ...and a planted stand by the wood it grows (BMD1; it read "lifts 0 a month").
+                if (ham.citybuildersim.sectors.Forestry.isStand(t)) {
+                    verb = "grows "; words = " m³ of wood a month"; figure = ham.citybuildersim.sectors.Forestry.growthOf(t);
                 }
                 va = valueAdded(game, nu); unit = va;
                 Resource site = Game.siteOf(t);

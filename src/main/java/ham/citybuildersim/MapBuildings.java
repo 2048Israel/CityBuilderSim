@@ -81,40 +81,58 @@ public final class MapBuildings {
     }
 
     /**
-     * The posts of one building of a kind that are filled this month: each type's posts, at the share its employer offers
-     * (BuildingManager.offeredShareOf(): the builders' crews laid off, Freight's trucks; the grid units' by the wires' load) and
-     * the city's fill rate for it - what Sector.getWorkers() sums over a sector's buildings.
+     * The posts of one building of a kind that are filled this month: those it offers (offered()) at the city's fill rate for each
+     * job type - what Sector.getWorkers() sums over a sector's buildings.
      */
     public static double filled(Game game, BuildingsTemplate t) {
-        double[] fill = game.getPopulationManager().getJobFillRate();
+        double[] fill = game.getPopulationManager().getJobFillRate(), offered = offered(game, t);
         double n = 0;
-        for (JobType job : JobType.values()) n += offered(game, t, job) * fill[job.ordinal()];
+        for (int j = 0; j < offered.length; j++) n += offered[j] * fill[j];
         return n;
     }
 
     /** What one building of a kind costs to run this month: its upkeep, and its filled posts at today's wages (BuildCard.runningCost() for a kind whose employer offers every post). */
     public static double cost(Game game, BuildingsTemplate t) {
-        double[] fill = game.getPopulationManager().getJobFillRate(), wages = game.getPopulationManager().getWagesPerType();
+        double[] fill = game.getPopulationManager().getJobFillRate(), wages = game.getPopulationManager().getWagesPerType(), offered = offered(game, t);
         double bill = 0;
-        for (JobType job : JobType.values()) {
-            int j = job.ordinal();
-            if (wages != null && j < wages.length) bill += offered(game, t, job) * fill[j] * wages[j];
-        }
+        for (int j = 0; j < offered.length; j++) if (wages != null && j < wages.length) bill += offered[j] * fill[j] * wages[j];
         return t.getUpkeep() + bill;
     }
 
-    /** The posts of a type one building of a kind offers this month. */
-    private static double offered(Game game, BuildingsTemplate t, JobType job) {
-        int posts = t.getJobs(job);
-        if (posts == 0) return 0;
+    /**
+     * The posts one building of a kind offers this month, by job type: its own, at the share of them its employer offers (the builders'
+     * crews laid off, Freight's trucks; the grid units' by the wires' load). An employer's posts of a type are rounded to whole ones once, over all
+     * its buildings (BuildingManager.getPostsOfferedBySector(), getGridPostsOffered()), and each building has its part of those: the kinds' posts
+     * add up to the posts the books pay (REV-UX5 3; at the share alone they came to parts of a post more or fewer).
+     */
+    static double[] offered(Game game, BuildingsTemplate t) {
         BuildingManager bm = game.getBuildingManager();
-        if (Substations.isSubstation(t)) {
-            long all = 0;
-            for (BuildingsTemplate s : bm.getTemplates()) if (Substations.isSubstation(s)) all += (long) s.getJobs(job) * bm.getQuantity(s.getId());
-            return all == 0 ? posts : posts * ((double) bm.getGridPostsOffered(job) / all);
+        JobType[] types = JobType.values();
+        double[] out = new double[types.length];
+        for (int j = 0; j < out.length; j++) out[j] = t.getJobs(types[j]);
+        // The city's own offer every post but the grid units', and so does a sea terminal's crew, whatever its operator's own are (BuildingManager.getPostsOfferedBySector()).
+        boolean grid = Substations.isSubstation(t);
+        if (!grid && !t.isOwnedBySector()) return out;
+        long[] all = new long[out.length], said = new long[out.length];
+        if (grid) {
+            for (BuildingsTemplate s : bm.getTemplates()) if (Substations.isSubstation(s)) for (int j = 0; j < out.length; j++) all[j] += (long) s.getJobs(types[j]) * bm.getQuantity(s.getId());
+            for (int j = 0; j < out.length; j++) if (all[j] > 0) said[j] = bm.getGridPostsOffered(types[j]);
+        } else {
+            all = bm.getJobArrayBySector(t.getSector());
+            said = bm.getPostsOfferedBySector(t.getSector());
+            long[] crews = bm.getCrewArrayBySector(t.getSector());
+            for (int j = 0; j < out.length; j++) {
+                all[j] -= crews[j];
+                said[j] -= crews[j];
+            }
         }
-        // A sea terminal's crew is the city's works' and is offered whole, whatever its operator's own are (BuildingManager.getPostsOfferedBySector()).
-        return Ports.isPort(t) ? posts : posts * bm.offeredShareOf(t.getSector(), job);
+        for (int j = 0; j < out.length; j++) {
+            if (out[j] == 0) continue;
+            // With none of its kind standing the employer's share says it: there is no whole post to have a part of.
+            if (all[j] > 0) out[j] *= (double) said[j] / all[j];
+            else if (!grid) out[j] *= bm.offeredShareOf(t.getSector(), types[j]);
+        }
+        return out;
     }
 
     /* =====================================================================

@@ -3,9 +3,11 @@ package ham.citybuildersim.ui;
 import ham.citybuildersim.BuildCard;
 import ham.citybuildersim.BuildingVisual;
 import ham.citybuildersim.BuildingsTemplate;
+import ham.citybuildersim.CameraPath;
 import ham.citybuildersim.CityMap;
 import ham.citybuildersim.CityNeeds;
 import ham.citybuildersim.Game;
+import ham.citybuildersim.InputLog;
 import ham.citybuildersim.MapBuildings;
 import ham.citybuildersim.MapFrame;
 import ham.citybuildersim.Sector;
@@ -24,6 +26,7 @@ import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Region;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -197,6 +200,12 @@ public final class MapBench {
         });
     }
 
+    /** The view put on a plot and the canvas clicked at a point before a frame is drawn: the click is in a view the log's poll has not seen. */
+    public void lookAndClick(double x, double y, double scale, double sx, double sy) throws Exception {
+        fx(() -> { map().lookAt(x, y, scale); return null; });
+        click(sx, sy);
+    }
+
     private static MouseEvent mouse(EventType<MouseEvent> type, double x, double y, boolean down) {
         return new MouseEvent(type, x, y, 0, 0, MouseButton.PRIMARY, 1, false, false, false, false, down, false, false, true, false, true, null);
     }
@@ -230,6 +239,17 @@ public final class MapBench {
     public double[] boxOf(CityMap.Standing s) throws Exception {
         return fx(() -> map().planeFrame() == null ? null : MapLit.screenBox(map().planeFrame(), s));
     }
+
+    /** The globe brought over the plane, its far tier (the city on Earth); lookAt() comes back from it. */
+    public void toGlobe() throws Exception {
+        act(() -> {
+            double[] v = map().replayView();
+            map().replayShowView(new CameraPath.View(true, v[1], v[2], GLOBE_KM_PX, 0));
+        });
+    }
+
+    /** Far enough out that the globe's own picture is drawn, in km a pixel. */
+    private static final double GLOBE_KM_PX = 12;
 
     /** The level the view is drawn at (MapFrame.level()); -1 on the globe. */
     public int level() throws Exception { return fx(() -> map().planeFrame() == null ? -1 : map().planeFrame().level()); }
@@ -337,6 +357,89 @@ public final class MapBench {
         each.accept(n);
         if (n instanceof Parent p) for (Node k : p.getChildrenUnmodifiable()) walk(k, each);
     }
+
+    /* ----- a sitting recorded and followed (REV-UX5 1) ----- */
+
+    /** "Record this city" on or off, and the window's input log with it: open, or written and closed. */
+    public void recording(boolean on) throws Exception {
+        act(() -> g.setRecording(on));
+        long until = System.currentTimeMillis() + WORK_WAIT_MS;
+        while (on && InputLog.sittings(g.recordingFolder()).isEmpty() && System.currentTimeMillis() < until) Thread.sleep(LOOK_MS);
+        settle();
+    }
+
+    /** A card Follow had open, in turn (null for none), and the plot under the logged point it was opened at as the copy's view stood then: {x, y}. */
+    public record Followed(CityMap.Standing card, double[] plot) { }
+
+    /** A recording entered in the window and followed from a month by the replay's own clock, until its log ends: each card it had open in turn, with the plot under the next of the points. */
+    public List<Followed> follow(Path folder, int month, List<double[]> points) throws Exception {
+        List<Followed> out = new ArrayList<>();
+        act(() -> ui.replayMode().enterFolder(folder));
+        act(() -> {
+            ui.replayMode().showMonth(month);
+            ui.replayMode().setFollow(true);
+        });
+        long until = System.currentTimeMillis() + WORK_WAIT_MS;
+        int[] opened = { 0 };
+        CityMap.Standing[] last = new CityMap.Standing[1];
+        while (System.currentTimeMillis() < until && fx(() -> {
+            CityMap.Standing now = ui.frame.cards.opened();
+            MapFrame f = map().planeFrame();
+            if (!java.util.Objects.equals(now, last[0])) {
+                double[] at = now == null || f == null || opened[0] >= points.size() ? null : points.get(opened[0]++);
+                out.add(new Followed(now, at == null ? null : new double[] { f.plotX(at[0]), f.plotY(at[1]) }));
+                last[0] = now;
+            }
+            return ui.replayMode().following();
+        })) Thread.sleep(FOLLOW_LOOK_MS);
+        return out;
+    }
+
+    /** Between two looks at a sitting followed (ms): under the replay's frame. */
+    private static final int FOLLOW_LOOK_MS = 8;
+
+    /** The replay left. */
+    public void leaveReplay() throws Exception { act(() -> ui.replayMode().leave()); }
+
+    /* ----- a set lit on a map with no window (REV-UX5 2) ----- */
+
+    /** A lit set drawn over a map on a canvas of its own, as the window's frame draws it: what a frame costs and what it drew, with no window and no city's month. */
+    public static final class Sheet {
+        private final MapLit lit = new MapLit();
+        private final Canvas canvas = new Canvas(PagePictures.WIDTH, PagePictures.HEIGHT);
+        private final MapFrame f = new MapFrame(PagePictures.WIDTH, PagePictures.HEIGHT);
+        private final CityMap map;
+
+        public Sheet(CityMap map, MapBuildings.Lit set) {
+            this.map = map;
+            lit.set(set);
+        }
+
+        /** One frame with the view on a plot at a scale: its time (ms). */
+        public double frame(double x, double y, double scale) throws Exception {
+            return FollowBench.fx(() -> {
+                f.set(x, y, scale);
+                long t0 = System.nanoTime();
+                lit.draw(canvas.getGraphicsContext2D(), f, map);
+                double ms = (System.nanoTime() - t0) / 1e6;
+                // Nothing shows the canvas: what it holds to draw is let go.
+                canvas.snapshot(null, null);
+                return ms;
+            });
+        }
+
+        public int level() { return f.level(); }
+        public List<CityMap.Standing> outlined() { return lit.outlined(); }
+        public int tiles() { return lit.tilesTinted(); }
+        public int districts() { return lit.districtsTinted(); }
+        /** The plots in view: {left, top, right, bottom}. */
+        public double[] inView() { return new double[] { f.plotX(0), f.plotY(0), f.plotX(f.width()), f.plotY(f.height()) }; }
+        /** Whether any of a box of plots is in view. */
+        public boolean sees(CityMap.Standing s) { return f.onScreen(s.x(), s.y(), s.x() + s.w(), s.y() + s.h()) != null; }
+    }
+
+    /** The most buildings outlined one by one in a view. */
+    public static int mostBoxes() { return MapLit.MOST_BOXES; }
 
     /* ----- the pictures (PagePictures) ----- */
 

@@ -389,14 +389,15 @@ final class Frame {
     }
 
     /** Another city (a load, a founding: UserInterface.anotherCity()): the last one's scrolls, its Wide and any scroll
-     *  still to be put back are forgotten, so none lands on the new city's pages. */
-    void forget() {
+     *  still to be put back are forgotten, so none lands on the new city's pages; and what its map had open and lit, but in a
+     *  replay's other month of the same one ({@code keepsCards}). */
+    void forget(boolean keepsCards) {
         placeOf.clear();
         shownKey = null;
         restoreTicket++;
         wide = false;
         alerts.unpoint();
-        cards.forget();
+        if (keepsCards) cards.redrawn(); else cards.forget();
     }
 
     /**

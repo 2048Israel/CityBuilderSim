@@ -1,4 +1,4 @@
-# Frame.java - 724 lines · 33 methods · 8 constants · interface
+# Frame.java - 725 lines · 33 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/Frame.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -27,7 +27,7 @@
 
 **Uses:** [Palette](Palette.md) (29), [Kept](Kept.md) (28), [MapView](MapView.md) (9), [Icons](Icons.md) (8), [Pieces](Pieces.md) (5), [BankScreen](BankScreen.md) (5), [AlertsScreen](AlertsScreen.md) (4), [UserInterface](UserInterface.md) (4), [AlertRow](AlertRow.md) (4), [SectorScreen](SectorScreen.md) (4), [BuildScreen](BuildScreen.md) (3), [ServicesScreen](ServicesScreen.md) (3), [TradeScreen](TradeScreen.md) (3), [MapCards](MapCards.md) (2), [ConstructionScreen](ConstructionScreen.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (2), [GovernmentScreen](GovernmentScreen.md) (2), [FinancesScreen](FinancesScreen.md) (2), [PolicyScreen](PolicyScreen.md) (2), [Sector](Sector.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [Alerts](Alerts.md) (1)
 
-**Used by (10):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [FollowBench](FollowBench.md), [FrameBench](FrameBench.md), [HarbourRenders](HarbourRenders.md), [JavaScan](JavaScan.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [UserInterface](UserInterface.md)
+**Used by (11):** [AlertRow](AlertRow.md), [AlertsScreen](AlertsScreen.md), [FollowBench](FollowBench.md), [FrameBench](FrameBench.md), [HarbourRenders](HarbourRenders.md), [JavaScan](JavaScan.md), [MapBench](MapBench.md), [MapCards](MapCards.md), [MapView](MapView.md), [ReplayMode](ReplayMode.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
@@ -35,9 +35,9 @@
 |---:|---|
 | 176 | · the layers |
 | 302 | · going places |
-| 457 | · the path |
-| 607 | · the path line, drawn kept |
-| 698 | · the zoom, made once |
+| 458 | · the path |
+| 608 | · the path line, drawn kept |
+| 699 | · the zoom, made once |
 
 ## Constants
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 50 | 675 | **type** `final class Frame` | The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel, {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with ... |
+| 50 | 676 | **type** `final class Frame` | The window's frame (UX2): the city's map as the ground of every screen, and the page laid over it - in the panel, {@link #PANEL_WIDTH} px beside the rail, or in the wide sheet from the rail to the map's gutter - with ... |
 | 126 | 49 | `Frame(UserInterface ui, ScrollPane page)` |  |
 
 ### the layers (lines 176-301)
@@ -97,7 +97,7 @@
 | 294 | 1 | `boolean filming()` | Whether a replay is filming the map's picture alone. |
 | 297 | 4 | `void cinematic(boolean on)` | Cinematic mode on or off (UserInterface.replayCinematic()): the zoom goes with the chrome. |
 
-### going places (lines 302-456)
+### going places (lines 302-457)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -109,35 +109,35 @@
 | 349 | 15 | `boolean escape()` | Esc: the wide sheet folds - to the panel where the page has a narrow form, onto the map where it has none; the panel steps up a level, and at its top closes onto the map; on the map the land office's head goes back to... |
 | 366 | 6 | `void up()` | Back: the level above the page on show, or the map when the page is at its top. |
 | 378 | 12 | `void jump(Crumb c)` | A crumb's level opened, the page at the scroll it had when it was left: a pulse later, once the page is laid, and only while that level is still the one on show in the same city (another navigation first, Follow's cat... |
-| 393 | 8 | `void forget()` | Another city (a load, a founding: UserInterface.anotherCity()): the last one's scrolls, its Wide and any scroll still to be put back are forgotten, so none lands on the new city's pages. |
-| 406 | 5 | `void file()` | The page's scroll filed under its level. |
-| 416 | 8 | `ScrollPane scroller()` | The page's own scroller: the largest one on show in the sheet that has a run (an inner one where the page holds a fixed head over its body, as Finances and Government do), else the sheet's. |
-| 425 | 11 | `private static void find(Node n, ScrollPane[] best, double[] area)` |  |
-| 437 | 4 | `static double run(ScrollPane page)` |  |
-| 442 | 4 | `static double scrollPx(ScrollPane page)` |  |
-| 447 | 9 | `private void restore(double px)` |  |
+| 394 | 8 | `void forget(boolean keepsCards)` | Another city (a load, a founding: UserInterface.anotherCity()): the last one's scrolls, its Wide and any scroll still to be put back are forgotten, so none lands on the new city's pages; and what its map had open and ... |
+| 407 | 5 | `void file()` | The page's scroll filed under its level. |
+| 417 | 8 | `ScrollPane scroller()` | The page's own scroller: the largest one on show in the sheet that has a run (an inner one where the page holds a fixed head over its body, as Finances and Government do), else the sheet's. |
+| 426 | 11 | `private static void find(Node n, ScrollPane[] best, double[] area)` |  |
+| 438 | 4 | `static double run(ScrollPane page)` |  |
+| 443 | 4 | `static double scrollPx(ScrollPane page)` |  |
+| 448 | 9 | `private void restore(double px)` |  |
 
-### the path (lines 457-606)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 463 | 1 | **type** `record Crumb(String words, String key, Runnable go)` | One level of the path: its words, its key (the state it lands on), and the hand that opens it, or null for the page's own last level where nothing else opens it. |
-| 466 | 9 | `static Crumb parent(List<Crumb> path)` | The parent of the page on show: the nearest level above it that lands somewhere else, or null at the top. |
-| 476 | 3 | `private static String key(List<Crumb> path)` |  |
-| 484 | 122 | `List<Crumb> path()` | The path to the page on show, read from the screens' fields: the rail's area, then its levels as the page's own chips name them. |
-
-### the path line, drawn kept (lines 607-697)
+### the path (lines 458-607)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 609 | 48 | `private void drawPath()` |  |
-| 659 | 22 | `private HBox crumb(Crumb c, boolean separated, boolean last, boolean link)` | One crumb: a separator before it but the first, its words as a link to its level, the page's own in the heading's colour. |
-| 683 | 14 | `private Label button(String svg, String words, String tip, Runnable go)` | A button of the path line: an outline icon, its words if any, its tip, and what it does. |
+| 464 | 1 | **type** `record Crumb(String words, String key, Runnable go)` | One level of the path: its words, its key (the state it lands on), and the hand that opens it, or null for the page's own last level where nothing else opens it. |
+| 467 | 9 | `static Crumb parent(List<Crumb> path)` | The parent of the page on show: the nearest level above it that lands somewhere else, or null at the top. |
+| 477 | 3 | `private static String key(List<Crumb> path)` |  |
+| 485 | 122 | `List<Crumb> path()` | The path to the page on show, read from the screens' fields: the rail's area, then its levels as the page's own chips name them. |
 
-### the zoom, made once (lines 698-724)
+### the path line, drawn kept (lines 608-698)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 700 | 16 | `private static Label zoomButton(String svg, String tip)` |  |
-| 718 | 6 | `private void lightLegendDoor(boolean out)` | The legend's door lit while the legend is out. |
+| 610 | 48 | `private void drawPath()` |  |
+| 660 | 22 | `private HBox crumb(Crumb c, boolean separated, boolean last, boolean link)` | One crumb: a separator before it but the first, its words as a link to its level, the page's own in the heading's colour. |
+| 684 | 14 | `private Label button(String svg, String words, String tip, Runnable go)` | A button of the path line: an outline icon, its words if any, its tip, and what it does. |
+
+### the zoom, made once (lines 699-725)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 701 | 16 | `private static Label zoomButton(String svg, String tip)` |  |
+| 719 | 6 | `private void lightLegendDoor(boolean out)` | The legend's door lit while the legend is out. |
 

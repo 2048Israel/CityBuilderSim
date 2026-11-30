@@ -1204,6 +1204,12 @@ final class MapView {
        ===================================================================== */
 
     private void draw() {
+        drawView();
+        // (UX5) whatever the view drew: what is laid over the plane's buildings leaves with the plane (REV-UX5 6: the globe and a loading move returned before it).
+        if (onDrawn != null) onDrawn.run();
+    }
+
+    private void drawView() {
         labelCall = null;
         hitTol = -1;
         if (drawLoading()) return;      // (CM1) a replay's move being loaded: the words alone
@@ -1253,7 +1259,6 @@ final class MapView {
         drawBox(gc);
         placeBuyCard();
         placeNationCard();
-        if (onDrawn != null) onDrawn.run();
         drawReady();
     }
 
@@ -1312,17 +1317,18 @@ final class MapView {
     /** What is lit and what the last frame drew of it (MapCards, the checks). */
     MapLit lit() { return lit; }
 
-    /** The view's frame where the plane is drawn - where a building has a place on the screen - or null on the globe. */
-    MapFrame planeFrame() { return onGlobe() ? null : frame(); }
+    /** The view's frame where the plane is drawn - where a building has a place on the screen - or null on the globe and behind a loading move's words. */
+    MapFrame planeFrame() { return onGlobe() || loading() ? null : frame(); }
 
     /**
      * The building under a point of the plain ground as the map draws it - off the painter's own plots, so it is the one the
-     * hover names - or null: none there, a scale its buildings are not drawn one by one at, or its tile not painted yet.
+     * hover names - or null: none there, a scale its buildings are not drawn one by one at (L0 alone draws them so: from L1 out a
+     * block of plots is the colour most of them have, REV-UX5 5), or its tile not painted yet.
      */
     CityMap.Standing buildingAt(double sx, double sy) {
         if (!expanded || tiles == null || shownMap == null || onGlobe()) return null;
         MapFrame f = frame();
-        if (f.level() != MapFrame.L0 && f.level() != MapFrame.L1) return null;
+        if (f.level() != MapFrame.L0) return null;
         long x = (long) Math.floor(f.plotX(sx)), y = (long) Math.floor(f.plotY(sy));
         long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
         if (!tiles.ready(tx, ty)) return null;
@@ -1346,9 +1352,9 @@ final class MapView {
         return -1;
     }
 
-    /** Whether a building the map drew still stands where it was: true while the plans about it are being drawn. */
+    /** Whether a building the map drew still stands where it was: true while the map, or the plans about it, are being drawn. */
     boolean stillStands(CityMap.Standing s) {
-        if (shownMap == null || tiles == null) return false;
+        if (shownMap == null || tiles == null) return true;
         if (!tiles.ready(Math.floorDiv(s.x(), World.TILE), Math.floorDiv(s.y(), World.TILE))) return true;
         BuildingVisual.Type[] types = shownMap.types();
         if (s.type() >= types.length || types[s.type()] == null || !types[s.type()].drawn()) return ui.game.getBuildingManager().getQuantity(s.type()) > 0;
@@ -5848,6 +5854,13 @@ final class MapView {
         return big == null ? null : new double[] {0, big.centreX(), big.centreY(), big.scale(), 0};
     }
 
+    /** Another month of a replay's city, loaded whole, with the ground kept (UX5): what is worked out against a version that starts again at every load is worked out again. */
+    void replayMonth() {
+        islandFor = Long.MIN_VALUE;
+        draftsFailed = 0;
+        requestDraw();
+    }
+
     /** The city's map is another object (a replay's quick step swapped it): the view draws again, and the frame's keepUp() takes the new map, so a small map in the office and the expanded one both follow. */
     void replayChanged() {
         requestDraw();
@@ -6466,7 +6479,7 @@ final class MapView {
      * move's views and what it paints is not for the eye. False (draw as usual) outside a load, and once the load waits for its click.
      */
     private boolean drawLoading() {
-        if (move == null || move.running) return false;
+        if (!loading()) return false;
         ReplayCamera cam = ui.replayCamera();
         GraphicsContext gc = canvas.getGraphicsContext2D();
         gc.setFill(colour(TileRaster.VOID));
@@ -6477,6 +6490,9 @@ final class MapView {
         if (words != null) overWords(gc, words);
         return true;
     }
+
+    /** Whether a replay's move is being loaded, and the canvas holds its words alone. */
+    private boolean loading() { return move != null && !move.running; }
 
     /** The map as usual, and over it the words of a loaded move waiting for its click ("Ready - click to run"). */
     private void drawReady() {
