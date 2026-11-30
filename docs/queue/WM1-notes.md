@@ -76,9 +76,9 @@ shown by undoing the one statement, so the fixture for a rate rise uses the row 
 ## 4. The trace does not move; the 80-run ensemble on the mended head
 
 The orchestrator's call on REV-WM1's item 2 (F1's baseline counts are an allowance): one 80-run ensemble on the mended head, so its F1 counts
-become the next allowance. **Verdict: PASS, hard 10/10, 24 of 26 criteria, changed verdicts none, 80 of 80 runs** (label WM1, classes of `d5056f6ef`, box,
-Java 21.0.13, against `docs/ensemble/0.9.228.md`; `docs/ensemble/WM1.md` is its baseline and becomes the version's at the merge). It stopped at 56
-runs for the nightly and the laptop's restart and resumed on the same snapshot, 24 runs, under the same label.
+become the next allowance. **Verdict: PASS, hard 10/10, 24 of 26 criteria, changed verdicts none, 80 of 80 runs** (label WM1, classes of `d8a0b53d6`, box,
+Java 21.0.13, against `docs/ensemble/0.9.228.md`; `docs/ensemble/WM1.md` is its baseline and becomes the version's at the merge). It is the second: the
+first, on `d5056f6ef` before REV-WM1's second look, gave the same verdict and the same CSVs. It gave way to two gates and resumed on its own snapshot.
 
 - **F1 is 0/16 in every policy, 0 of 80 runs**: no finding of any kind. 0.9.228 had 2/16 in ZERO_HOT (seed 3 from m204, seed 15 at m82), both this
   line. Nothing is left to name.

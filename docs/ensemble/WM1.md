@@ -1,6 +1,6 @@
 # Ensemble baseline: {next}
 
-The ensemble on the model of **{next}**: classes snapshot of commit d5056f6ef (2026-11-30T06:00Z), label WM1, 80 of 80 runs.
+The ensemble on the model of **{next}**: classes snapshot of commit d8a0b53d6 (2026-11-30T15:13Z), label WM1, 80 of 80 runs.
 Data files named for this snapshot — `-Dcbs.earth=/home/jerus/cbs/main/data/earth-2.bin -Dcbs.world=/home/jerus/cbs/main/data/world-1.bin`.
 Run on gatebox, openjdk version "21.0.13" 2026-10-20 LTS.
 Scored against `docs/ensemble/0.9.228.md` for T1, T2 and F1. 
@@ -71,7 +71,7 @@ WM1 changes the playtest's audit and no model figure: all 80 CSVs equal 0.9.228'
 criteria passed: 24/26 (vacuous, not counted: 0; retired, not counted: 1); missing runs: none; short runs: none
 batch verdict PASS (hard criteria passed 10/10)
 changed verdicts none
-time per run (median s): AUTO2 477.2, ZERO_SLACK 413.2, ZERO_HOT 31.6, SHOCK 104.2, HIGH 77.6; total 294.2 min
+time per run (median s): AUTO2 506.8, ZERO_SLACK 372.2, ZERO_HOT 58.1, SHOCK 116.9, HIGH 81.1; total 305.2 min
 
 ## summary.json
 
