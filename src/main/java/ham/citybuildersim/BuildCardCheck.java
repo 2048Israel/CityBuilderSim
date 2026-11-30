@@ -1104,6 +1104,16 @@ public class BuildCardCheck {
                 && BuildCard.wordKind("Sold 1 Diner to the city by compulsory purchase", false, true) == BuildCard.WordKind.SELLING
                 && BuildCard.wordKind("Scrapped 1 Diner - losses", true, true) == BuildCard.WordKind.BUILDING);
 
+        // Fixture: the landlords order a block of flats, which waits longer than the duplexes after it in the catalogue (KT2).
+        BuildingsTemplate flats = template(g, "Low-Rise Apartments"), duplex = template(g, "Duplex");
+        boolean[] placed = new boolean[1];
+        quietly(() -> {
+            g.getSectors().realEstate().addCash(Founding.WEALTHY_CASH);
+            placed[0] = g.buildFor(g.getSectorInvestor(g.getSectors().realEstate().key()), flats, 1);
+        });
+        assertTrue(String.format(java.util.Locale.ROOT, "fixture: the landlords' flats on site wait %.1f months, and the duplexes after them in the catalogue %.1f",
+                g.onSitePaceMonths(flats), g.onSitePaceMonths(duplex)), placed[0] && onSite(g.getBuildingManager(), duplex) > 0
+                && g.onSitePaceMonths(flats) > g.onSitePaceMonths(duplex));
         // One sector's investors: its own buildings, its word, and building while investors are.
         boolean own = true, same = true, weighsNone = true, weighsEach = true;
         int building = 0, resting = 0;
