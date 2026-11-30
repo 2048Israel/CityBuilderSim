@@ -189,7 +189,15 @@ in the strip (1 at each window).
 **The trace** again on the mended model classes, 2,405 months: all passed, the eight md5s are section 5's.
 **The pictures** again: the old city's healthcare page and Services › Health's six have nobody priced out, and move in no
 pixel left of the gutter (there the map's own pan); the city's one difference is the real pointer's hover card.
-@@PLAYPICS@@
+Taken with half of each care's people priced out and ten dead with nobody dealt with (set on the scratch copy; slot 1 and
+the playtest city price nobody out): Build › Healthcare reads General care 50% red "short by 944 people, 944 priced out",
+Childcare 48%, Senior care 45% "short by 51 seniors, 42 priced out", Death care 0% "10 unburied", the page opened on it;
+Services › Health's four rings read 50%, 48%, 45%, 0% in the same colours. Every line stands whole in its card.
+
+Main 0.9.236 (ASH4-A, 149f4ad1a) merged after: the generated docs and one line of `AllChecks`' list conflicted; `--fast`
+clean on it, and `./batch-check.sh` NeedsBarCheck, BuildCardCheck, BuildAdviceCheck, AlertsCheck, FrameCheck, UiSteadyCheck:
+known red only (UiSteadyCheck's 055, `gate.txt`). The trace was taken on 0.9.235, whose eight md5s these are; nothing of
+ASH4-A's meets a class of this batch.
 
 ## 8. For the manual
 
