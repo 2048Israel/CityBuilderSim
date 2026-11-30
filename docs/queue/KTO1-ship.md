@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-KTO1-Cthfud8M -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — KTO1, a harness out of memory ends at once — 2026-11-30, ready, see docs/queue/KTO1-notes.md

@@ -67,7 +67,9 @@ The evidence is the box's `~/cbs/evidence/nightly-1130/KeptTimingCheck.log` and 
   the kept month on the fund's Activity costs ---`.
 - The figures' trace cannot move: the diff's game classes are AllChecks and KnownRedsCheck, which no model class names; no
   ensemble.
-- The pick is ALL (AllChecks), so a dry run is owed.
+- The pick is ALL (AllChecks, and CRL1's pom.xml). The joint dry run, `cbs-gate-KTO1-Cthfud8M` on the gate box at a84db9420 on
+  main 8f78eaac8: exit 0, 1,663 s, 17 harnesses known red only, nothing unnamed. On the merge here: `--fast`, KnownRedsCheck,
+  CreditsCheck, PackagingCheck, WaterStaffCheck and the nightly's selftest green.
 
 ## 4. The other JVMs that run a harness
 
