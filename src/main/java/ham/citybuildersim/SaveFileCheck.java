@@ -3965,6 +3965,18 @@ public class SaveFileCheck {
             takeBack(g, "Elementary School");
         }, 3);
 
+        // ...and a plot bought between two presses (LPM1), with cash and out of the vault: the month to come books it, in the government's land line and the two of the balance of payments.
+        handCity(root, "plot", plain, g -> plot(g, 1), 0);
+        handCity(root, "plots-later", plain, g -> {
+            order(g, "House", 30, true);
+            for (int m = 1; m <= 6; m++) g.toggleNextMonth();
+            g.setCashForTest(Founding.WEALTHY_CASH);
+            plot(g, 2);
+        }, 1);   // the landlords' own duplexes
+        handCity(root, "plot-vault", plain, g -> { g.setLandPaidFromVault(true); plot(g, 1); }, 0);
+        handCity(root, "plot-reformed", plain, g -> { plot(g, 1); reformed(g); }, 0);
+        anOldSaveBoughtNone(root);
+
         // ...and into a game that has played another city: what a load does not strike is buildWorld()'s, so nothing of the other may stand.
         Founding in1900 = plain.withUnfitted(true);
         usedCity(root, "used", plain, plain, g -> order(g, "House", 1, false));
@@ -4001,6 +4013,38 @@ public class SaveFileCheck {
         Game g = new Game(new GameFiles(root.resolve("hand-" + name), root.resolve("no-legacy")));
         g.newGame(founding);
         return g;
+    }
+
+    /** The land office's first plots, bought by hand as the player buys them. */
+    static void plot(Game g, int plots) {
+        for (int i = 0; i < plots; i++) {
+            double was = g.getLandManager().getLandPurchasesThisMonth();
+            if (!g.buyLandParcel(g.getLandManager().getMarket().getListing().get(0).getId()) || !(g.getLandManager().getLandPurchasesThisMonth() > was))
+                throw new IllegalStateException("the plot was not bought");
+        }
+    }
+
+    /** A save from before LPM1 carries no key, and reads as none bought: what its load always read. */
+    static void anOldSaveBoughtNone(Path root) throws IOException {
+        Game live = quietlyGet(() -> {
+            Game g = handFounded(root, "plot-old", Founding.defaults());
+            plot(g, 1);
+            g.saveGame(HAND_SLOT, "hand");
+            return g;
+        });
+        live.awaitSaves();
+        Path file = live.getGameFiles().saveFile(HAND_SLOT);
+        com.google.gson.JsonObject save = com.google.gson.JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+        bits("a plot bought before the press is in the save", save.getAsJsonArray("landMonth").get(0).getAsDouble(), live.getLandManager().getLandPurchasesThisMonth());
+        bits("...and the dollars it cost", save.getAsJsonArray("landMonth").get(1).getAsDouble(), live.getForeignAccounts().getLandUsdPending());
+        save.remove("landMonth");
+        Files.writeString(file, save.toString());
+        Game old = new Game(new GameFiles(root.resolve("hand-plot-old"), root.resolve("no-legacy")));
+        quietly(() -> old.loadGameSave(HAND_SLOT));
+        assertEquals("a save without the key loads", String.valueOf(old.getLoadFailure()), "null");
+        bits("...and reads as none bought", old.getLandManager().getLandPurchasesThisMonth(), 0);
+        bits("...nor any dollar of it", old.getForeignAccounts().getLandUsdPending(), 0);
+        bits("...the plot its own", old.getLandManager().getOwnedSqFt(), live.getLandManager().getOwnedSqFt());
     }
 
     static void groundForAPlant(Game g) {
@@ -4111,7 +4155,7 @@ public class SaveFileCheck {
         static {
             named("files, writers and what a screen counts: not the city", "gameFiles", "dataSave", "historySave", "saveWriter", "playerSavesInWriter",
                     "recordingTimeline", "lastSaveResult", "autosavedYet", "lastAutosaveAt", "mapAtSeaStale", "mapGeneration");
-            named("the last order's receipt, shown once and saved by nothing", "hasNewReceipt", "lastBuildQuantity", "lastBuildingName", "receiptMaterials",
+            named("the last order's receipt, shown once and saved by nothing", "hasNewReceipt", "lastBuildQuantity", "lastBuildingName", "lastLandReceipt", "lastLandReceiptMonth", "receiptMaterials",
                     "receiptSerial", "totalBuildingCost", "economyManager.sectors.construction.billedPoints");
             named("a cache, filled at its first reading", "consumptionLoaded", "consumption.*", "economyManager.sectors.retail.basket",
                     "economyManager.sectors.restaurants.basket", "estateCustody.ledger.index", "fund.ledger.index", "landManager.land.centreEdits", "landManager.land.centreStampKept",

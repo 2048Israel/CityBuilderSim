@@ -18627,6 +18627,8 @@ public class Game {
         dataSave.setRolloverCap(rollover.getCap());
         // ...and how the land office pays (0.7.6), the player's toggle.
         dataSave.setLandPaidFromVault(landPaidFromVault);
+        // ...and what it has paid for land since the last press (LPM1): the month to come books it.
+        dataSave.setLandMonth(landManager.getLandPurchasesThisMonth(), foreign.landMonthForSave());
         // ...and how the city was founded (0.7.10): its name, its money, the
         // treasury and the vault. The world's mean rides in its own array.
         dataSave.setFounding(founding);
@@ -22584,6 +22586,7 @@ public class Game {
             }
             economyManager.setBankTax(loaded.getBankTaxCharged());
             foreign.restore(loaded.getForeignAccounts());
+            foreign.restoreLandMonth(loaded.getLandAbroadSinceThePress());   // ...and the plots bought by hand since the last press (LPM1)
             restoreRateHistory(loaded.getRateHistory());
             /*
              * AN OLDER QUOTE WAS PRICED IN LOCAL MONEY (0.7.6), and it is
@@ -23182,6 +23185,7 @@ public class Game {
             landManager.restoreBridges(loaded.getBridges());
             landManager.restoreLandmasses(loaded.getLandmasses());
             landManager.clearMonth();
+            landManager.restoreLandPurchases(loaded.getLandPaidSinceThePress());   // ...but the plots bought by hand since the last press (LPM1)
 
             // The water rights (0.7.59), after the buildings and the land they
             // are reckoned from: a save from before them carries none, and is
