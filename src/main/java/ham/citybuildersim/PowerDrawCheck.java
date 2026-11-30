@@ -27,7 +27,9 @@ import java.util.Map;
  *   3. a works whose month ordered no inputs does the same, and the forecast's
  *      load keeps it running; ordered in part, it draws for what it made; a
  *      refinery's units and a coal preparation plant, whose goods their sector
- *      makes together, draw for their share of its run;
+ *      makes together, draw for their share of its run; what a works sells the
+ *      grid and the share it takes at high voltage are of the same activity, and
+ *      a works short of its feed draws for what came;
  *   4. a building with nothing to make draws for its staffing;
  *   5. the power's own ratio is not in it: a brownout lowers no load;
  *   6. the forecast reads the planned load, never under the load, and the bill
@@ -130,6 +132,7 @@ public class PowerDrawCheck {
         staffedThenIdle();
         noInputs();
         together();
+        sold();
         staffing();
         brownout();
         forecast();
@@ -342,6 +345,58 @@ public class PowerDrawCheck {
                 coal.getOperatingRate() * lift.washed() / lift.wash() * share);
         near("...and it draws the standing share and that of the rest", coal.powerBought(plant),
                 plant.powerBought() * (PowerDraw.COAL_MINE + (1 - PowerDraw.COAL_MINE) * coal.powerActivity(plant)));
+    }
+
+    /* ----- what a works sells, what it takes at high voltage, and a flow good's shortfall ----- */
+
+    static void sold() {
+        out.println("\n--- 3c. a works' surplus and its share at high voltage are of the same activity, and a works short of its feed draws for what came ---");
+        // MaterialsCheck's power town: bakeries handed power of their own, three times the big ones' draw.
+        Game g = MaterialsCheck.powerTown(GameFiles.scratch("powerdraw-sold"), 3);
+        Sector makers = g.getSectors().byKey(Sectors.INDUSTRY);
+        BuildingsTemplate big = template(g, "Industrial Bakery");
+        staff(g, makers, .5);
+        month(g);
+        double a = makers.powerActivity(big), n = g.getBuildingManager().getQuantity(big.getId());
+        out.printf("activity %.6f; the bakeries sell the grid %.2f kW of %.2f at full%n", a, makers.getPowerSurplus(), n * big.powerSold());
+        check("premise: the bakeries make more than they draw, and ran part of their month", big.powerSold() > 0 && a > 0 && a < 1);
+        near("their own plant follows the run and so does what they sell: its making less the draw, both at the activity", makers.getPowerSurplus(),
+                n * Math.max(0, big.getGen() * a - big.getElectricityConsumption() * (PowerDraw.FOOD + (1 - PowerDraw.FOOD) * a)));
+        near("...and the grid is sold the same", grid(g).getWorksPower(), makers.getPowerSurplus());
+        held(g, "a month of the works that make power");
+
+        // No sector of the catalogue holds both a high voltage works and another, so the fixture moves a quarry into the bakeries'.
+        BuildingsTemplate quarry = template(g, "Quarry");
+        quietly(() -> {
+            big.setGen(0);
+            quarry.setSector(Sectors.INDUSTRY);
+            g.getBuildingManager().addStack(quarry, 1, true);
+        });
+        staff(g, makers, .5);
+        month(g);
+        double mix = quarry.powerBought(makers.powerActivity(quarry));
+        double all = bare(g, makers, makers::powerActivity), whole = bare(g, makers, x -> 1);
+        out.printf("the quarry's draw %.2f of the sector's %.2f: %.4f at the activities, %.4f at nameplate%n", mix, all, mix / all, quarry.powerBought() / whole);
+        check("premise: a sector with both, whose share at the activities is not its nameplate's", mix > 0 && mix < all && !near(mix / all, quarry.powerBought() / whole));
+        near("the share it takes at high voltage is its high voltage works' of the draw as it ran", makers.getHighVoltageShare(), mix / all);
+
+        // A Scrap Yard makes what old steel arose: a flow good short of its feed, no field of its own.
+        Game y = MaterialsCheck.town("powerdraw-scrap");
+        HeavyIndustry heavy = y.getSectors().heavyIndustry();
+        BuildingsTemplate yard = y.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD);
+        quietly(() -> y.buildStack(yard, 1, true));
+        PublicLicenceCheck.months(y, 3);
+        staff(y, heavy, 1);
+        y.getOldMetal().carsScrapped(.25 * yard.oldMetal(Good.STEEL) / OldMetal.STEEL_A_CAR / OldMetal.RECOVERY);
+        double arose = y.getOldMetal().available();
+        month(y);
+        Sector.Output scrap = heavy.outputRow(Good.SCRAP);
+        double came = (scrap.produced + scrap.captive) / yard.makes(Good.SCRAP);
+        out.printf("%,.0f t of old steel arose; the yard made %.6f of its nameplate, activity %.6f%n", arose, came, heavy.powerActivity(yard));
+        check("premise: the yard's feed held it under its hands", came > 0 && came < .9 * heavy.getOperatingRate());
+        near("a yard short of old steel draws for the share it made", heavy.powerActivity(yard), came);
+        near("...the standing share and that of the rest", heavy.powerBought(yard),
+                yard.powerBought() * (PowerDraw.IRON_AND_STEEL + (1 - PowerDraw.IRON_AND_STEEL) * came));
     }
 
     /* ============================ 4. staffing ============================ */
