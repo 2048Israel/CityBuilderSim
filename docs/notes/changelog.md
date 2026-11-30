@@ -18,6 +18,28 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### GB7 — the builders' heavy checks run on the gate box — 2026-11-30, ready, see docs/queue/GB7-notes.md
+A builder's suite, pick or named harnesses run on the gate box while it is free (Jerus, 2026-11-29: the laptop's memory
+capped the lanes while the box idled; "preserving for gates and ensembles aka when its free its available"). batch-check.sh
+hands them to tools/check-box.sh: the working tree goes as it stands, committed or not; the branch's own batch-check.sh runs
+there in a clone; the output streams back, the logs land in target/checks, the exit codes and tags are as here. The compile,
+pick, maps and Stale stay on the laptop, as do --fast, --timing, --judge and --here. A gate, dry run, night or ensemble there,
+or reserved (check-box.sh --reserve ID, --release ID), sends a check to the laptop, a harness at a time, each asked for under
+the 85% rule and beside no gate there; one that comes stops it in seconds and waits for nothing. A stopped caller or dropped
+connection leaves nothing there; a box that does not answer is said and mailed once. A long harness gets an hour there, two
+here; a run under 5 of the box's seconds stays. check-box-selftest.sh: 118 and 141 cases. Nothing of a gate or ensemble moved.
+
+### 0.9.235 — WM1, the window's margin call is judged when it can be made — 2026-11-29, ready, see docs/queue/WM1-notes.md
+The playtest's audit read the bank's window against its collateral at the month's end, after the month's reprices, so a window lent inside
+its cap read as lent past it: a peg's break (ASH4, and the baseline's ZERO_HOT seed 15), the foreign debt's revaluation (BPM1's seed 4 at
+m286 and ZERO_HOT seed 3 at m213; ASH4-A's m2366, which was the weaker D$ and not the rate's rise). It is now judged against the cap its
+settle read, and the margin call at the next month's first settle, which must take the shortfall or leave it owed to the cent
+(`LongPlaytest.WindowWatch`, read through `CentralBank.windowProbeForTest`, null in a game). A window lent past its own settle's cap, a call
+never made or put off with the reserves there, principal written off, and anything lent outside a settle past the collateral of its moment
+are each a finding; main's reading missed most of these. BankRulesCheck 3f to 3h prove it on fixtures for the peg's break, the dollar debt, a
+rate rise and reserves short, and twenty-four mutations are red. The trace does not move: the 80-run ensemble passes hard 10 of 10 with F1 at 0 of 80
+(0.9.228's 2 were this line), and its CSVs equal 0.9.228's in every column but the findings'. The same-month call is queued (WM2).
+
 ### 0.9.234 — KTO1, a harness out of memory ends at once — 2026-11-30, ready, see docs/queue/KTO1-notes.md
 On 2026-11-30 KeptTimingCheck's FX thread outlived its OutOfMemoryError and hung to AllChecks' 1,740 s limit, and so did three of
 the six runs of its timing pair. Each harness JVM now has `-XX:+ExitOnOutOfMemoryError`; `AllChecks` reads the JVM's one line as
