@@ -1788,7 +1788,8 @@ public class CentralBankCheck {
 
     /** A line as the section reads it at one moment: its face, each holder's own discount (Debt.Holder order), the bank's face of it, and the bank's book and unearned discount over all the paper. */
     record LineNow(double face, double[] discounts, double bankFace, double householdFace, double centralBankFace,
-                   double bankBook, double bankUnearned, double discountLeft, int sales, String lastHow) {
+                   double bankBook, double bankUnearned, double discountLeft, int sales, String lastHow,
+                   double householdsHeld, double deskPaid) {
         double of(Debt.Holder h) { return discounts[h.ordinal()]; }
     }
 
@@ -1799,7 +1800,10 @@ public class CentralBankCheck {
         java.util.List<Debt.Sale> sales = line.getSales();
         return new LineNow(line.getOustandingPrincipal(), discounts, line.bankPrincipal(), line.householdPrincipal(),
                 line.centralBankPrincipal(), g.getDebtManager().bankBook(), g.getDebtManager().bankUnearnedDiscount(), line.getDiscountLeft(),
-                sales.size(), sales.isEmpty() ? "" : sales.get(sales.size() - 1).getHow());
+                sales.size(), sales.isEmpty() ? "" : sales.get(sales.size() - 1).getHow(),
+                // BPM1: what the households held of every line, and what the desk has paid them since the bank's month began
+                // (Bank.startMonth(), before the probe): the price of the face they sold it, which the bank carries at its cost.
+                g.getDebtManager().householdPrincipal(), g.getBank().getPaperBoughtFromHouseholds());
     }
 
     /** A month played, with the line read going in and read once the central bank's face has joined it: after the roll and the holdings step, before the households' settle and the month's accretion (Game.settleProbeForTest). */
@@ -1980,18 +1984,27 @@ public class CentralBankCheck {
         // out, or the spread gone: HouseholdBalance's paper desk), and the face carries the households' discount per face with it. That is
         // not the roll's, and it is accounted: what is asserted is that the roll moved nothing else.
         double hhFace = going.householdFace(), hhPerFace = hhFace > 0 ? going.of(Debt.Holder.HOUSEHOLDS) / hhFace : 0;
-        double deskFace = hhFace - rolled.householdFace(), deskDiscount = deskFace * hhPerFace;
+        // BPM1: the desk takes that face at its cost (Game.desksBuysHouseholdPaper(), one price a face over every line it buys that
+        // month), so the bank's own discount on it is the face less what the bank paid for it, not the households' handed on: theirs
+        // leaves with their face (Debt.sell()). A discount is a yield adjustment from the date of purchase (the OCC's Bank Accounting
+        // Advisory Series, 1A question 16).
+        double deskFace = hhFace - rolled.householdFace(), deskAll = going.householdsHeld() - rolled.householdsHeld();
+        double deskPerFace = deskAll > 0 ? rolled.deskPaid() / deskAll : 0;
+        double deskDiscount = deskFace - deskFace * deskPerFace;
         close(how + ": the central bank's own discount on the line rose by the par less what it paid (not under nothing)",
                 rolled.of(Debt.Holder.CENTRAL_BANK), expectedCb, 1e-9 * scale);
         close(how + ": the households' own discount per face did not move across the roll (read before the settle and the month's accretion)",
                 rolled.of(Debt.Holder.HOUSEHOLDS), hhPerFace * rolled.householdFace(), 1e-9 * scale);
-        close(how + ": the bank's own did not move but by the discount on the face the households' desk sold it (" + String.format("$%,.4fk", deskFace) + " of face)",
+        close(how + ": the bank's own did not move but by the face the households' desk sold it less what it paid for that face (BPM1: at its cost; "
+                        + String.format("$%,.4fk", deskFace) + " of face)",
                 rolled.of(Debt.Holder.BANK), going.of(Debt.Holder.BANK) + deskDiscount, 1e-9 * scale);
         close(how + ": the businesses' and the world's did not move either",
                 rolled.of(Debt.Holder.FIRMS) + rolled.of(Debt.Holder.WORLD),
                 going.of(Debt.Holder.FIRMS) + going.of(Debt.Holder.WORLD), 1e-9 * scale);
-        close(how + ": the line's discount left grew by the central bank's alone", rolled.discountLeft() - going.discountLeft(),
-                expectedCb - going.of(Debt.Holder.CENTRAL_BANK), 1e-9 * scale);
+        // BPM1: ...and by what the desk's face carries at the bank's cost over what it carried at the households' (nothing if no desk).
+        close(how + ": the line's discount left grew by the central bank's, and by the desk's face at the bank's cost over the households'",
+                rolled.discountLeft() - going.discountLeft(),
+                expectedCb - going.of(Debt.Holder.CENTRAL_BANK) + deskDiscount - deskFace * hhPerFace, 1e-9 * scale);
 
         /* ---- the bank's books did not move ---- */
         close(how + ": the bank's face of the line grew by the desk's face and nothing from the roll", rolled.bankFace(),

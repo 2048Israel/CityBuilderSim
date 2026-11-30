@@ -19631,12 +19631,19 @@ public class Game {
         double take = 0, unearned = 0;
         // BD1: the book's figure and the carried one before any face moves, for the re-strike below.
         double carriedBefore = bank.getUnearnedDiscount(), bookBefore = debtManager.bankUnearnedDiscount();
+        // BPM1: the bank takes each line at its cost, the basket's price per face (the one ratio the households' paper is priced at).
+        for (Debt d : debtManager.getDebt()) {
+            double mine = d.householdPrincipal();
+            if (mine > 0) take += share >= 1 ? mine : mine * share;
+        }
+        double perFace = take > 0 ? cash / take : 0;
         for (Debt d : debtManager.getDebt()) {
             double mine = d.householdPrincipal();
             if (mine <= 0) continue;
             double off = share >= 1 ? mine : mine * share;
-            take += off;
-            unearned += d.pass(Debt.Holder.HOUSEHOLDS, Debt.Holder.BANK, off);
+            double cost = off * perFace;
+            d.sell(Debt.Holder.HOUSEHOLDS, Debt.Holder.BANK, off, cost);
+            unearned += off - cost;
         }
         bank.buyPaperFromHouseholds(cash, take, unearned);
         restrikeBankDiscountCarried(carriedBefore, bookBefore);
@@ -19657,12 +19664,21 @@ public class Game {
         double unearned = 0;
         // BD1: the book's figure and the carried one before any face moves, for the re-strike below.
         double carriedBefore = bank.getUnearnedDiscount(), bookBefore = debtManager.bankUnearnedDiscount();
+        // BPM1: each line at its cost, the basket's price per face, as the households' (desksBuysHouseholdPaper()).
+        double moved = 0;
+        for (Debt d : debtManager.getDebt()) {
+            double mine = d.firmPrincipal();
+            if (mine > 0) moved += Math.min(mine >= held ? take : take * mine / held, mine);
+        }
+        double perFace = moved > 0 ? cash / moved : 0;
         for (Debt d : debtManager.getDebt()) {
             double mine = d.firmPrincipal();
             if (mine <= 0) continue;
             double off = mine >= held ? take : take * mine / held;
             off = Math.min(off, mine);
-            unearned += d.pass(Debt.Holder.FIRMS, Debt.Holder.BANK, off);
+            double cost = off * perFace;
+            d.sell(Debt.Holder.FIRMS, Debt.Holder.BANK, off, cost);
+            unearned += off - cost;
         }
         bank.buyPaperFromFirms(cash, take, unearned);
         restrikeBankDiscountCarried(carriedBefore, bookBefore);
@@ -19693,8 +19709,11 @@ public class Game {
             if (mine <= 0) continue;
             double off = mine >= held ? take : take * mine / held;
             off = Math.min(off, mine);
-            price += debtManager.marketValue(d) * off / d.getOustandingPrincipal();
-            unearned += d.pass(Debt.Holder.WORLD, Debt.Holder.BANK, off);
+            // BPM1: each line at its cost, its market value.
+            double cost = debtManager.marketValue(d) * off / d.getOustandingPrincipal();
+            price += cost;
+            d.sell(Debt.Holder.WORLD, Debt.Holder.BANK, off, cost);
+            unearned += off - cost;
         }
         bank.buyPaperFromWorld(price, take, unearned);
         restrikeBankDiscountCarried(carriedBefore, bookBefore);
@@ -19787,7 +19806,8 @@ public class Game {
      * discount rose by - nothing when only its own purchase moved. The 1e-9 is a numerical guard, not a policy:
      * the three are sums of thousands of pieces, a fresh line leaves only their rounding, and booking that would
      * move every month's figures at the last bit. Since BK2 each holder's own discount moves with its face, so this books nothing at
-     * a reopening at a discount; what is left is a premium the bank pays beyond its own discount on the line (the floor), as on main.
+     * a reopening at a discount; since BPM1 the bank's own discount is signed (Debt.settled(): a premium carried and amortised, not
+     * floored), so nothing at a premium either. It stays as the guard that names any mismatch left.
      */
     private void restrikeBankDiscount(double unearnedBefore, double faceBefore, double bankPaid) {
         if (restrikeOffForTest) return;
@@ -19807,8 +19827,8 @@ public class Game {
      * The gain is what the bank's carried
      * unearned discount moved by, less what the book's figure for it moved by, struck from the two figures taken
      * just before any face or discount moved. The 1e-9 is BK1's numerical guard: sums of thousands of pieces.
-     * Since BK2 each holder's own discount moves with its face, so this books nothing at a reopening at a discount; what is left is a
-     * premium the bank pays beyond its own discount on the line (the floor), as on main.
+     * Since BK2 each holder's own discount moves with its face, so this books nothing at a reopening at a discount; since BPM1 the
+     * bank's is signed and the desk books each line at its cost (Debt.sell()), so nothing at a premium either: the guard is left.
      */
     private void restrikeBankDiscountCarried(double carriedBefore, double bookBefore) {
         if (restrikeOffForTest) return;
@@ -19983,8 +20003,13 @@ public class Game {
             double unearned = 0;
             for (int i = 0; i < plan.pieces().size(); i++) {
                 Debt d = plan.pieces().get(i);
-                unearned += move > 0 ? d.pass(Debt.Holder.BANK, Debt.Holder.CENTRAL_BANK, plan.faceOf()[i])
-                        : d.pass(Debt.Holder.CENTRAL_BANK, Debt.Holder.BANK, plan.faceOf()[i]);
+                // BPM1: the bank sells its slice against what it carries it at, and buys at its cost, the piece's market value.
+                if (move > 0) {
+                    unearned += d.pass(Debt.Holder.BANK, Debt.Holder.CENTRAL_BANK, plan.faceOf()[i]);
+                } else {
+                    d.sell(Debt.Holder.CENTRAL_BANK, Debt.Holder.BANK, plan.faceOf()[i], plan.priceOf()[i]);
+                    unearned += plan.faceOf()[i] - plan.priceOf()[i];
+                }
             }
             if (move > 0) {
                 centralBank.buyPaper(plan.price(), face);
@@ -20018,10 +20043,10 @@ public class Game {
      * the businesses and the world are asked for, and they are not here: the commercial bank is not party to them.
      */
     public record HoldingsPlan(double move, double face, double price, double unearned, double weight,
-                               java.util.List<Debt> pieces, double[] faceOf) {
+                               java.util.List<Debt> pieces, double[] faceOf, double[] priceOf) {
 
         /** A step that moves nothing. */
-        static final HoldingsPlan NONE = new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double[0]);
+        static final HoldingsPlan NONE = new HoldingsPlan(0, 0, 0, 0, 0, java.util.List.of(), new double[0], new double[0]);
 
         /** True when the dial moves nothing at the press. */
         public boolean isEmpty() { return move == 0; }
@@ -20092,7 +20117,7 @@ public class Game {
         }
         double face = Math.min(Math.abs(move), pool);
         double price = 0, unearned = 0, weight = 0;
-        double[] faceOf = new double[pieces.size()];
+        double[] faceOf = new double[pieces.size()], priceOf = new double[pieces.size()];
         if (face > 0) {
             Debt.Holder from = move > 0 ? Debt.Holder.BANK : Debt.Holder.CENTRAL_BANK;
             for (int i = 0; i < pieces.size(); i++) {
@@ -20101,13 +20126,15 @@ public class Game {
                 double f = face >= pool ? available : face * available / pool;
                 faceOf[i] = f;
                 double out = d.getOustandingPrincipal();
-                price += debtManager.marketValue(d) * f / out;
-                // The discount riding on the face that moves, struck before it does (Debt.pass() carries the same share).
-                unearned += d.unaccretedOn(from, f);
+                priceOf[i] = debtManager.marketValue(d) * f / out;
+                price += priceOf[i];
+                // The discount riding on the face that moves, struck before it does (Debt.pass() carries the same share); since BPM1
+                // the bank buys at its cost, so on the central bank's sale it is the face less the price (Debt.sell()).
+                unearned += move > 0 ? d.unaccretedOn(from, f) : f - priceOf[i];
                 weight += Bank.cityPaperWeight(f, d.getRemainingMonths());
             }
         }
-        return new HoldingsPlan(move, face, price, unearned, weight, pieces, faceOf);
+        return new HoldingsPlan(move, face, price, unearned, weight, pieces, faceOf, priceOf);
     }
 
     /**

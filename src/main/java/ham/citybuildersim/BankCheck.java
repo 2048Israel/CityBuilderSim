@@ -4668,13 +4668,14 @@ public class BankCheck {
                 noteDiscount + serialDiscount, discount, 1e-6);
         double noteShare = note.bankPrincipal() / note.getOustandingPrincipal();
         double serialShare = serialBond.bankPrincipal() / serialBond.getOustandingPrincipal();
-        double oneMonth = noteShare * noteDiscount / note.getDuration()
-                + serialShare * serialDiscount / serialBond.getDuration();
+        // BPM1: one month by the interest method (Debt.bankStep(); the OCC's Bank Accounting Advisory Series, 1A question 16), struck
+        // back from where each piece ended through the treasury's own solver: the level yield a straight-line month would not keep.
+        double oneMonth = interestMonthEnded(note) + interestMonthEnded(serialBond);
         // EM1: paper a business sold the desk in the month moved into the bank's share after the month's accretion was struck, so the expected
         // figure, on the shares as they ended, is out by no more than that much face at the faster piece's monthly accretion a dollar of face.
         double perFace = Math.max(noteDiscount / note.getOustandingPrincipal() / note.getDuration(),
                 serialDiscount / serialBond.getOustandingPrincipal() / serialBond.getDuration());
-        close("the bank's interest in the settle month carries one month of its share of the discount,"
+        close("the bank's interest in the settle month carries one month of its share of the discount by the interest method (BPM1),"
                 + " not the whole", accreted, oneMonth, 1e-6 + 1.1 * paperFromFirms * perFace);
         assertTrue("...which is well short of the whole (the old rule booked all of it)",
                 accreted < .5 * (noteShare * noteDiscount + serialShare * serialDiscount));
@@ -4699,6 +4700,21 @@ public class BankCheck {
                 runsDown, noteDiscount, 1e-6);
         close("...and nothing of it is left unearned once it is repaid", note.getDiscountLeft(), 0, 1e-9);
         assertTrue("...and it is off the books", !city.getDebtManager().getDebt().contains(note));
+    }
+
+    /**
+     * BPM1: the month of the bank's own discount on a piece that has just ended its month, by the interest method and from where it
+     * ended: the yield that prices the bank's slice of what is still owed at what the bank carries it at now (Debt.effectiveRateOf(),
+     * the treasury's solver) is the yield it was carried at through the month, so it carried C0 = (C1 + the slice's coupon) / (1 +
+     * yield / 12) at the month's start, and the month earned C1 - C0 of discount. True for a month with no anniversary and no face
+     * bought or sold after the accretion (the caller's tolerance holds EM1's).
+     */
+    static double interestMonthEnded(Debt d) {
+        double face = d.bankPrincipalPaid(), share = face / d.getOustandingPrincipal(), carrying = face - d.discountOf(Debt.Holder.BANK);
+        double[] slice = d.scheduleOwed();
+        for (int i = 0; i < slice.length; i++) slice[i] *= share;
+        double yield = Debt.effectiveRateOf(slice, carrying);
+        return carrying - (carrying + d.couponOwed() * share) / (1 + yield / 12);
     }
 
     /* ============ 13b. THE TAB DRAWS EACH RATE IN ITS PARTS (0.7.33) ============
