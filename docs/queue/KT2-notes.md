@@ -79,7 +79,16 @@ and the catalogue 14 forms for 3.
   caught mid-count, 99 to 37,000 pixels by the page, and its Monocle framebuffer
   overflows), on the box and the PC; the Investors pages, the only ones whose
   code changed by more than a word, read equal whole in all the pairs.
-- **The trace** (LongPlaytest, 2,400 months): TRACE
+- **The trace** (LongPlaytest, 2,400 months, on one machine at a time). On the box
+  main (ca3527fc8) against the merge: the eight traces equal, byte for byte, over the
+  2,167 months the merge's run had made when the night took the box (its run in whole:
+  PENDING). On the laptop main (ddbe3a946) against the merge: equal over the 1,790
+  months written so far (WHOLE). The laptop's traces part from the box's at month
+  1,580, main's as the merge's do, so that is the two machines' (JDK 21.0.4 and
+  21.0.13) and not a change; the box's are the ones the ensemble's baseline has.
+  The code that moved is asked for by no month: `grep` finds `sectorInvestors()`,
+  `sectorBuildings()` and `investors()` in `ui/` and the harnesses only.
+
 - **KeptCheck** on the merge (laptop): green but two reds that are not this batch's: "a policyRow was found on the
   page of this city" (main's, HT1-H, on the list), and "soft-only renderer images have
   zero GC retention age", a JVM flag AllChecks gives it and my direct run did not.
