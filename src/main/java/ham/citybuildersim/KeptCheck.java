@@ -4172,6 +4172,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
      */
     static void centralPicks(Game g, KeptBench bench) throws Exception {
         System.out.println("\n--- 106: a chip of the central bank picked lands at the top of its page ---");
+        bankOfferViewportProof();
         List<String> chips = KeptBench.centralPages();
         for (String chip : chips) {
             KeptBench.Page page = fx(() -> bench.central(centralName(chip), chip));
@@ -4265,6 +4266,79 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         check("...and a page of the central bank picked from the choice, scrolled, at its top (" + s[3] + ")", (double) s[3] == 0);
         check("...and that page is equal to a page built new", s[4] == null);
         if (s[4] != null) System.out.println("  " + s[4]);
+    }
+
+    /** Section 106, BKH1: alternating native closes keep the actual offer card above a derived viewport boundary. */
+    static void bankOfferViewportProof() throws Exception {
+        System.out.println("\n--- 106: the held capital offer keeps a bank page across alternate raw minimum crossings ---");
+        int fixtureFails = BankStanceCheck.fails;
+        Game waiting = fx(() -> BankStanceCheck.nativeCity("kept-offer"));
+        fx(() -> { BankStanceCheck.lateUnderClose(waiting); return null; });
+        fx(() -> { waiting.saveGame(SaveFileCheck.HAND_SLOT, "waiting bank offer"); return null; });
+        waiting.awaitSaves();
+        Game declined = new Game(GameFiles.scratch("bank-offer-declined"));
+        SaveFileCheck.copyBankSave(waiting, declined);
+        fx(() -> { declined.loadGameSave(SaveFileCheck.HAND_SLOT); declined.declinePreferredOffer(); return null; });
+        KeptBench on = fx(() -> new KeptBench(waiting)), off = fx(() -> new KeptBench(declined));
+        try {
+            fx(() -> {
+                for (KeptBench b : List.of(on, off)) {
+                    KeptBench.Page page = b.central("held offer income statement", "Income statement");
+                    b.home(page); b.clock(false, null); b.speed(0); b.showBank(); b.settle();
+                }
+                return null;
+            });
+            double[] heights = fx(() -> new double[] {
+                    on.pageScroller().getContent().getLayoutBounds().getHeight(),
+                    off.pageScroller().getContent().getLayoutBounds().getHeight() });
+            check("106 fixture: declining the same saved offer removes a real card and shortens the same bank page",
+                    waiting.isPreferredOfferPending() && !declined.isPreferredOfferPending() && heights[0] > heights[1]);
+            double boundary = (heights[0] + heights[1]) / 2;
+            fx(() -> {
+                for (KeptBench b : List.of(on, off)) {
+                    var sp = b.pageScroller();
+                    sp.prefHeightProperty().unbind();
+                    double height = boundary + sp.getInsets().getTop() + sp.getInsets().getBottom();
+                    sp.setMinHeight(height); sp.setPrefHeight(height); sp.setMaxHeight(height);
+                    b.settle();
+                }
+                return null;
+            });
+            var scroller = fx(on::pageScroller);
+            var content = fx(scroller::getContent);
+            var title = fx(() -> on.nodesOnPage().stream()
+                    .filter(n -> n instanceof javafx.scene.control.Label label
+                            && label.getText().equals("The bank asks the city for capital"))
+                    .findFirst().orElse(null));
+            var card = fx(() -> title == null ? null : title.getParent().getParent());
+            check("106 fixture: the waiting card makes the page overflow while its declined copy fits the derived viewport",
+                    fx(() -> title != null && card != null
+                            && scroller.getContent().getLayoutBounds().getHeight() > scroller.getViewportBounds().getHeight()
+                            && off.pageScroller().getContent().getLayoutBounds().getHeight() <= off.pageScroller().getViewportBounds().getHeight()));
+            for (int close = 1; close <= 4; close++) {
+                boolean adequate = close % 2 == 1;
+                fx(() -> {
+                    if (adequate) BankStanceCheck.adequateNativeClose(waiting);
+                    else BankStanceCheck.lateUnderClose(waiting);
+                    on.showBank(); on.settle();
+                    return null;
+                });
+                Bank bank = waiting.getBank();
+                check("106 fixture close " + close + ": native raw equity really crosses " + (adequate ? "above" : "under") + " minimum",
+                        bank.equity() > 0 && (adequate ? bank.equity() > bank.minimumEquity() : bank.equity() < bank.minimumEquity()));
+                check("106 close " + close + ": one held stance and pending offer retain the card, page and scroller above the viewport",
+                        bank.payoutStance() == Bank.Payout.UNDER_MINIMUM && waiting.isPreferredOfferPending()
+                                && fx(() -> on.pageScroller() == scroller && scroller.getContent() == content
+                                        && on.nodesOnPage().contains(title) && on.nodesOnPage().contains(card)
+                                        && title.getParent().getParent() == card
+                                        && content.getLayoutBounds().getHeight() > scroller.getViewportBounds().getHeight()));
+            }
+            System.out.printf("106 offer viewport: waiting %.1f px, declined %.1f px, boundary %.1f px; four alternate native closes%n",
+                    heights[0], heights[1], boundary);
+            check("106 native fixture retained every early healthy-capital and actual-writer premise", BankStanceCheck.fails == fixtureFails);
+        } finally {
+            fx(() -> { on.release(); off.release(); return null; });
+        }
     }
 
     /* ----- Finances ----- */

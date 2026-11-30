@@ -175,7 +175,18 @@ there is no pending offer immediately after that adequate load.
   viewport between them (634.5 px) demonstrably overflows with the offer and
   fits without it. Four alternate native raw-minimum crossings retain the
   actual offer title/card, content and scroller above that boundary. The
-  full named `BankStanceCheck KeptCheck` run is still in progress.
+  full named `BankStanceCheck` passes on `130bf2b4a` plus the helper's proof
+  patch. Section 106 also passes in the full `KeptCheck`, including the
+  existing page navigation, scroll and reshape laws. That longer run is still
+  in progress; its later Finances fixture has sold 0 of its six paper types.
+  The exact assertion is already recorded under HT1-H in
+  `docs/notes/known-reds.txt`: the native default-cap and Fill-it attempts issue
+  nothing in a moved played city. No paper premise or sale check is changed.
+
+★ The duration proof also holds equity strictly between minimum and target:
+eleven adequate closes retain the plan; the twelfth releases to REBUILDING,
+with no dividend. This distinguishes the chosen adequate-capital duration
+from a hidden requirement to reach the bank's higher target.
 
 Main's FC3, 0.9.237 (`0f89da9c0`), merged cleanly at `d660ae7d6`; only its
 construction sources, harness, generated indexes and publisher records came

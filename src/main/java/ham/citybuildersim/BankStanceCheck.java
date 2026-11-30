@@ -94,6 +94,20 @@ public final class BankStanceCheck {
         strike(bank, Bank.RESTORATION_MONTHS + 2);
         check("a new true fall enters on that very close, with no release grace",
                 bank.payoutStance() == Bank.Payout.UNDER_MINIMUM && bank.adequateCapitalMonths() == 0);
+
+        Bank belowTarget = under();
+        for (int adequate = 1; adequate <= Bank.RESTORATION_MONTHS; adequate++) {
+            equityAt(belowTarget, (belowTarget.minimumEquity() + belowTarget.targetEquity()) / 2);
+            strike(belowTarget, adequate + 1);
+            check("fixture: adequate close " + adequate + " is genuinely above minimum and below target",
+                    belowTarget.equity() >= belowTarget.minimumEquity() && belowTarget.equity() < belowTarget.targetEquity());
+            check("adequate capital below target holds until the exact required close " + adequate,
+                    adequate < Bank.RESTORATION_MONTHS ? belowTarget.payoutStance() == Bank.Payout.UNDER_MINIMUM
+                            : belowTarget.payoutStance() == Bank.Payout.REBUILDING);
+        }
+        check("the duration rule releases a bank still rebuilding its own target, without permitting a payout",
+                belowTarget.adequateCapitalMonths() == 0 && !belowTarget.wantsPreferred()
+                        && belowTarget.dividendDue(10_000) == 0);
     }
 
     static void offers() {
@@ -131,10 +145,15 @@ public final class BankStanceCheck {
                 leverage.leverageBinds() && leverage.getWeightedBook() == 0
                         && leverage.equity() > 0 && leverage.equity() < leverage.minimumEquity());
         double exposure = leverage.exposure(), issue = leverage.preferredOfferSize();
+        System.out.printf("leverage before: equity=%.17g exposure=%.17g minimum=%.17g target=%.17g leverageTarget=%.17g issue=%.17g%n",
+                leverage.equity(), exposure, leverage.minimumEquity(), leverage.targetEquity(), leverage.leverageTarget(), issue);
         leverage.issuePreferred(issue, 1, 0);
+        System.out.printf("leverage after: equity=%.17g exposure=%.17g target=%.17g gap=%.17g targetUlp=%.17g%n",
+                leverage.equity(), leverage.exposure(), leverage.targetEquity(), leverage.equity() - leverage.targetEquity(),
+                Math.ulp(leverage.targetEquity()));
         check("the actual leverage-bound preferred issue reaches its target even after the issue cash raises exposure",
                 issue > 0 && leverage.exposure() > exposure
-                        && leverage.equity() >= leverage.targetEquity() - 4 * Math.ulp(leverage.targetEquity()));
+                        && leverage.equity() >= leverage.minimumEquity() && leverage.equity() >= leverage.targetEquity());
     }
 
     static void savedHold() {
@@ -260,6 +279,99 @@ public final class BankStanceCheck {
         check("fixture: the native adequate close really finishes above target", b.equity() > b.targetEquity());
     }
 
+    static double[] creditEvidence(Game g) {
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        double[] evidence = new double[Sectors.KEYS.length * 4 + 2];
+        int i = 0;
+        evidence[i++] = credit.getCapitalGrowth();
+        evidence[i++] = credit.projectRoom();
+        for (String sector : Sectors.KEYS) {
+            evidence[i++] = credit.wasRefusedForCapital(sector) ? 1 : 0;
+            evidence[i++] = credit.wasProjectRefusedForCapital(sector) ? 1 : 0;
+            evidence[i++] = credit.wasMortgageRefusedForCapital(sector) ? 1 : 0;
+            evidence[i++] = credit.getLineLentRationed(sector);
+        }
+        return evidence;
+    }
+
+    static void creditReadersAgree(Game g) {
+        Bank b = g.getBank();
+        BusinessDebtManager credit = g.getEconomyManager().getBusinessDebtManager();
+        check("the completed native credit desk agrees with the final held or released lending rule",
+                credit.getCapitalGrowth() == b.lendingGrowthLimit()
+                        && credit.isKeepGoingOnly() == b.lendsOnlyToKeepBorrowersGoing());
+        if (b.payoutStance() != Bank.Payout.UNDER_MINIMUM && b.settledProjectHeadroom() > 0) {
+            check("the released native credit desk exposes the bank's restored project allowance", credit.projectRoom() > 0);
+        }
+        double[] capital = b.capitalRecordToSave(), evidence = creditEvidence(g), pools = MoneyAudit.pools(g);
+        for (int read = 0; read < 20; read++) {
+            b.lendingStance(); b.payoutDecision();
+            PolicyPreview.realDepositRateAt(g, g.getDebtManager().getPolicyRate());
+            PolicyPreview.spendFactorAt(g, g.getDebtManager().getPolicyRate());
+            for (String sector : Sectors.KEYS) credit.projectLoanRoom(sector, Bank.PAID_IN_PER_BRANCH);
+        }
+        check("completed-month advice and preview reads preserve capital, credit refusals, rationed flows and money",
+                Arrays.equals(capital, b.capitalRecordToSave()) && Arrays.equals(evidence, creditEvidence(g))
+                        && Arrays.equals(pools, MoneyAudit.pools(g)));
+    }
+
+    /** The final books with only this month's arriving hot deposits removed, using the bank's own minimum. */
+    static double minimumWithoutArrival(Game g) {
+        Bank b = g.getBank();
+        double cash = b.getCash(), deposits = b.getForeignDeposits();
+        double arrival = g.getCapitalFlows().getArrived() - g.getCapitalFlows().getDeparted();
+        try {
+            b.setCash(cash - arrival);
+            b.setForeignDeposits(deposits - arrival);
+            return b.minimumEquity();
+        } finally {
+            b.setForeignDeposits(deposits);
+            b.setCash(cash);
+        }
+    }
+
+    /** Bound raw equity between the minimum before and after the native late hot-deposit writer. */
+    static void lateMinimum() throws java.io.IOException {
+        System.out.println("--- 6. equity-neutral late hot deposits raise the final capital minimum ---");
+        Game g = nativeCity("late-minimum");
+        g.getDebtManager().setPolicyRate(DebtManager.MAX_POLICY_RATE);
+        SaveFileCheck.quietly(() -> g.saveGame(SaveFileCheck.HAND_SLOT, "late minimum fixture"));
+        g.awaitSaves();
+        double afterMark = g.getBank().minimumEquity();
+        boolean bounded = false;
+        for (int attempt = 0; attempt < Bank.RESTORATION_MONTHS; attempt++) {
+            Game probe = new Game(GameFiles.scratch("bank-late-minimum-bound"));
+            SaveFileCheck.copyBankSave(g, probe);
+            SaveFileCheck.quietly(() -> probe.loadGameSave(SaveFileCheck.HAND_SLOT));
+            probe.setRescueMode(TreasuryFund.RescueMode.BUTTON);
+            lateDeskClose(probe, afterMark);
+            Bank b = probe.getBank();
+            double beforeMinimum = minimumWithoutArrival(probe);
+            System.out.printf("late minimum bound: arrival=%.12g equity=%.12g beforeMinimum=%.12g finalMinimum=%.12g%n",
+                    probe.getCapitalFlows().getArrived(), b.equity(), beforeMinimum, b.minimumEquity());
+            if (b.equity() > 0 && b.equity() >= beforeMinimum && b.equity() < b.minimumEquity()) {
+                bounded = true;
+                break;
+            }
+            afterMark += (beforeMinimum + b.minimumEquity()) / 2 - b.equity();
+        }
+        check("fixture: raw equity is bounded between the native pre-arrival and final minimum", bounded);
+        lateDeskClose(g, afterMark);
+        Bank b = g.getBank();
+        double without = minimumWithoutArrival(g);
+        check("fixture: the native hot-money writer actually arrived and raised the minimum after the late desk loss",
+                g.getCapitalFlows().getArrived() > 0 && g.getCapitalFlows().getDeparted() == 0
+                        && b.getHotMoneyIn() == g.getCapitalFlows().getArrived() && b.getHotMoneyOut() == 0
+                        && b.getForeignDeposits() == g.getCapitalFlows().getStock()
+                        && b.minimumEquity() > without && b.equity() >= without);
+        check("the late minimum increase enters UNDER_MINIMUM on this close, despite adequate equity before arrival",
+                b.equity() > 0 && b.equity() < b.minimumEquity()
+                        && b.payoutStance() == Bank.Payout.UNDER_MINIMUM && g.isPreferredOfferPending());
+        check("the final minimum, held decision, common payout and offer agree",
+                b.getDividendsPaid() == 0 && g.getEquity().getDividendThisMonth(Equity.BANK) == 0
+                        && b.wantsPreferred() && b.preferredOfferSize() > 0);
+    }
+
     static void nativeClose() throws java.io.IOException {
         System.out.println("--- 5. the native Game close shares its final late-loss decision with payouts, offers and advice ---");
         Game pending = nativeCity("pending");
@@ -273,6 +385,7 @@ public final class BankStanceCheck {
         check("the actual common payout and register both retain zero after the late loss",
                 b.getDividendsPaid() == 0 && pending.getEquity().getDividendThisMonth(Equity.BANK) == 0);
         nativeReads(pending);
+        creditReadersAgree(pending);
         for (int adequate = 1; adequate <= Bank.RESTORATION_MONTHS; adequate++) {
             adequateNativeClose(pending);
             boolean released = adequate == Bank.RESTORATION_MONTHS;
@@ -283,6 +396,7 @@ public final class BankStanceCheck {
         }
         check("the released native bank actually pays its common owners",
                 b.getDividendsPaid() > 0 && pending.getEquity().getDividendThisMonth(Equity.BANK) == b.getDividendsPaid());
+        creditReadersAgree(pending);
 
         for (boolean accept : new boolean[] { false, true }) {
             Game answered = nativeCity(accept ? "accepted" : "declined");
@@ -329,6 +443,7 @@ public final class BankStanceCheck {
         offers();
         savedHold();
         nativeClose();
+        lateMinimum();
         System.out.println(fails == 0 ? "BankStanceCheck ALL OK" : "BankStanceCheck FAIL " + fails);
         System.exit(fails == 0 ? 0 : 1);
     }

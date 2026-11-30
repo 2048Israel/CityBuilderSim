@@ -4308,8 +4308,8 @@ final class BankScreen {
         return String.format("Each block is repaid whole at its %d-month anniversary, at par with its unpaid dividends: from "
                 + "what the bank holds over its target first, and the rest by selling new shares to the public - the "
                 + "households, then the world - which dilutes the city's own. Once none is left it buys the city's warrants "
-                  + "back at their value, the same way. A capital restoration plan holds cash dividends and redemption "
-                  + "until release; the preferred still accrues. No common dividend is paid while any preferred dividend is owed.",
+                + "back at their value, the same way. A capital restoration plan holds cash dividends and redemption "
+                + "until release; the preferred still accrues. No common dividend is paid while any preferred dividend is owed.",
                 Bank.PREFERRED_REDEEM_MONTHS);
     }
 

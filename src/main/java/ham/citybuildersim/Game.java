@@ -5293,6 +5293,12 @@ public class Game {
             // the minimum, nothing owed a regulator, a record neither bad nor new.
         };
 
+    /** Publish the final stance to cached credit/advice readers without clearing the month's evidence. */
+    private void refreshBankCapitalDecision() {
+        economyManager.getBusinessDebtManager().refreshCapitalDecision(bank);
+        householdBalance.setCapitalRule(bank.lendingGrowthLimit(), bank.lendsOnlyToKeepBorrowersGoing());
+    }
+
     /**
      * Re-reads the bank off the city it is banking.
      *
@@ -5310,12 +5316,6 @@ public class Game {
      * neither is a flow: the position is whatever is standing at the end of the
      * month, and a bank that added up its own history would drift from it.
      */
-    /** Publish the final stance to cached credit/advice readers without clearing the month's evidence. */
-    private void refreshBankCapitalDecision() {
-        economyManager.getBusinessDebtManager().refreshCapitalDecision(bank);
-        householdBalance.setCapitalRule(bank.lendingGrowthLimit(), bank.lendsOnlyToKeepBorrowersGoing());
-    }
-
     private void refreshBank() {
         /*
          * WHAT THE SECTORS ARE IN CREDIT FOR, not what they are worth on net.
