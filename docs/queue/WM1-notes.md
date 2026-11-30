@@ -126,8 +126,10 @@ because a bank that repays this month draws the next month's deposits otherwise,
 
 Nothing. The game plays as it did; what changed is how the playtest judges it.
 
-## Where this is (2026-11-30 03:31, before the laptop's restart at 05:00)
+## Where this is (2026-11-30 04:31, before the laptop's restart at 05:00)
 
-REV-WM1's item 1 is mended (3c499a405) and 0.9.229 merged (d5056f6ef); the 80-run ensemble (label WM1, on d5056f6ef, against
-`docs/ensemble/0.9.228.md`) is 56 of 80 on the box behind the nightly, to be resumed by the same label. Then: `docs/ensemble/WM1.md`, the 80
-CSVs against 0.9.228's (`target/csv228`, MKR1's on the box at c0b10ccb4), the notes' verdict, and "WM1 mends at".
+REV-WM1's item 1 is mended (3c499a405) and 0.9.229 merged (d5056f6ef). The 80-run ensemble (label WM1, classes of d5056f6ef, against
+`docs/ensemble/0.9.228.md`) is 56 of 80 on the box; the nightly held it from 02:50 and mine was stopped at 04:31. Resume it in a detached worktree at
+d5056f6ef (`../wm1-ens`, kept), JDK_JAVA_OPTIONS unset, same label, `BASELINE=docs/ensemble/0.9.228.md bash tools/ensemble/ensemble.sh WM1`.
+Then: `docs/ensemble/WM1.md`, the 80 CSVs against 0.9.228's (`target/csv228`, `target/cmp.py`; MKR1's on the box at c0b10ccb4), sections 3, 4,
+6 and 7 restated, and "WM1 mends at".
