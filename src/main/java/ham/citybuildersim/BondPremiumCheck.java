@@ -351,16 +351,19 @@ public class BondPremiumCheck {
         List<Position> seen = new ArrayList<>();
         List<Double> steps = new ArrayList<>(), expected = new ArrayList<>(), heldYield = new ArrayList<>(), lotYield = new ArrayList<>();
         List<Double> carriedGap = new ArrayList<>();
-        double[] ratio = { Double.NaN };
+        // {the ratio households' paper is priced at this month, last month's}: a household that sells to pay its bills before the month's
+        // price is struck (an owner's, HO1) is paid last month's, so the month's lot is at what the desk paid, between the two.
+        double[] ratio = { Double.NaN, Double.NaN };
         city.settleProbeForTest = after -> {
-            if (!after) { ratio[0] = hb.getPaperRatio(); return; }
+            if (!after) { ratio[1] = ratio[0]; ratio[0] = hb.getPaperRatio(); return; }
             // Read where the month's accretion is about to be struck (before processAllDebts()): the bank's position and its step.
             Position p = Position.of(line);
             if (!seen.isEmpty()) {
                 Position was = seen.get(seen.size() - 1);
                 double lot = p.face() - was.face(), outstanding = line.getOustandingPrincipal();
                 double heldCarrying = was.carrying() + steps.get(steps.size() - 1);
-                carriedGap.add(p.carrying() - (heldCarrying + lot * ratio[0]));
+                double least = heldCarrying + lot * Math.min(ratio[0], ratio[1]), most = heldCarrying + lot * Math.max(ratio[0], ratio[1]);
+                carriedGap.add(p.carrying() < least ? p.carrying() - least : p.carrying() > most ? p.carrying() - most : 0);
                 heldYield.add(Debt.effectiveRateOf(slice(line.scheduleOwed(), was.face() / outstanding), heldCarrying));
                 lotYield.add(lot > 0 ? Debt.effectiveRateOf(slice(line.scheduleOwed(), lot / outstanding), lot * ratio[0]) : Double.NaN);
             }
@@ -391,7 +394,7 @@ public class BondPremiumCheck {
                 seen.size(), s.after().yield() * 100, seen.get(seen.size() - 1).yield() * 100, coupon(line) * 100, worstLevel, worstCarried);
         assertTrue("every month, what the bank held a month before yields last month's rate at last month's carrying and step: the"
                 + " interest method's one rate, re-solved from the line's state", level);
-        assertTrue("...and the whole carries at that plus the lot the desk added at its cost, the month's ratio a face", carried);
+        assertTrue("...and the whole carries at that plus the lot the desk added at its cost, a ratio of the month's or the one before it a face", carried);
         assertTrue("...so its yield moves only toward the lot's: between last month's and the lot's own", between);
         assertTrue("...under the coupon and over nothing every month: it earns what it paid for", under);
         assertTrue("each month's step is the interest method's, struck apart: what it carries at its yield less its coupon", stepsAgree);
@@ -828,7 +831,7 @@ public class BondPremiumCheck {
         out.printf("   they sold $%,.6fk of face for $%,.6fk%n", sold, raised);
         if (!fixture("fixture: they sold the desk some, over its face", sold > 0 && raised > sold)) return;
         closeRel("the bank paid them what they raised", cash - bank.getCash(), raised, 1e-9);
-        close("...and booked nothing the day it bought (until BPM1 a loss of the premium)", bank.getPaperGains() - gains, 0, 0);
+        close("...and booked nothing the day it bought (until BPM1 a loss of the premium)", bank.getPaperGains() - gains, 0, 1e-12 * raised);   // what it paid is its cost, to the bits of a face times a ratio
         closeRel("...its unearned discount fell by the premium it paid: carried, to be amortised", bank.getUnearnedDiscount() - unearned,
                 sold - raised, 1e-9);
         close("...the book's figure moved with it, so nothing was re-struck", bank.getDiscountRestruck() - restruck, 0, 0);
