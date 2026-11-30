@@ -4,7 +4,7 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 682 files, 735,273 lines, 32,317 methods, 7,234 constants. `GameVersion.VERSION` is "0.9.229", `SAVE_FORMAT` 67.
+**The tree:** 682 files, 735,313 lines, 32,320 methods, 7,233 constants. `GameVersion.VERSION` is "0.9.229", `SAVE_FORMAT` 67.
 
 ## model (292 files)
 
@@ -38,7 +38,7 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [BuildingType.java](BuildingType.md) | 255 | 0 |  | 116 |
 | [BuildingVisual.java](BuildingVisual.md) | 553 | 24 | How the painted map draws each building type: its class and colour, its footprint (the model's own land for it), whether it is a road and of which ... | 33 |
 | [BuildingsStacks.java](BuildingsStacks.md) | 973 | 88 | One building type in the city: how many stand, how many are on site, and the progress, material and contract its sites carry. | 81 |
-| [BuildingsTemplate.java](BuildingsTemplate.md) | 1,757 | 195 | One kind of building, and what it costs to put up. | 262 |
+| [BuildingsTemplate.java](BuildingsTemplate.md) | 1,765 | 197 | One kind of building, and what it costs to put up. | 262 |
 | [BusinessDebt.java](BusinessDebt.md) | 100 | 14 | Base class for private-sector borrowing. | 11 |
 | [BusinessDebtManager.java](BusinessDebtManager.md) | 3,852 | 255 | Private-sector credit. | 48 |
 | [BusinessInvestment.java](BusinessInvestment.md) | 1,893 | 112 | Capacity planning for the private sector. | 106 |
@@ -211,7 +211,7 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [PopulationManager.java](PopulationManager.md) | 1,400 | 75 | The working population: the workforce by skill band, the city's posts and their wages by job type, and who fills which post (fillByBand()). | 53 |
 | [Ports.java](Ports.md) | 770 | 57 | The city's ports: the berths its sea terminals stand, the share of each kind of cargo they take off the lorries and the railway, and the tonnes tha... | 60 |
 | [PowerDispatch.java](PowerDispatch.md) | 484 | 34 | One month's merit order for the city's grid: the rows that make power, the load a month asks of them cut in six half-blocks, and the price each hal... | 27 |
-| [PowerDraw.java](PowerDraw.md) | 133 | 4 | The power a building draws when it runs short of full (PL1, 2026-11-30): a standing share of its draw that is there whatever it makes, and the rest... | 8 |
+| [PowerDraw.java](PowerDraw.md) | 147 | 4 | The power a building draws when it runs short of full (PL1, 2026-11-30): a standing share of its draw that is there whatever it makes, and the rest... | 7 |
 | [PowerView.java](PowerView.md) | 95 | 4 | The power screen's pure projection of a retained dispatch and its struck tariff. | 5 |
 | [PriceIndex.java](PriceIndex.md) | 944 | 49 | What a month costs a household, against what it cost at founding. | 33 |
 | [PriceLevel.java](PriceLevel.md) | 84 | 5 | The price level a city is founded at, 1900's: the US consumer price index of the calendar's first year over its 2025, and the series it is read fro... | 142 |
@@ -245,10 +245,10 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [SchoolingLadder.java](SchoolingLadder.md) | 173 | 15 | What each qualification pays after its course's cost, as a level monthly wage. | 7 |
 | [SeaLanes.java](SeaLanes.md) | 210 | 15 | The sea lanes a map draws: every leg of every terminal's route once - a leg that many routes share, once - indexed by the district cells it reaches... | 4 |
 | [SeaRoutes.java](SeaRoutes.md) | 974 | 45 | Each sea terminal's route out to the world: found once on a grid of the sea at 480 m, pulled straight, sailed from the terminal's quay out to the o... | 6 |
-| [Sector.java](Sector.md) | 4,735 | 339 | One business in the city, and the template every sector extends. | 201 |
+| [Sector.java](Sector.md) | 4,751 | 340 | One business in the city, and the template every sector extends. | 201 |
 | [SectorBooks.java](SectorBooks.md) | 1,030 | 60 | A month of books for every business in the city, and last month's too. | 30 |
 | [SectorFlow.java](SectorFlow.md) | 267 | 17 | One business's month as a flow (0.7.30): what went in, what its plant made of it and what held the plant back, and what came out - each good's unit... | 5 |
-| [SectorState.java](SectorState.md) | 311 | 6 | One sector, as a save carries it. | 19 |
+| [SectorState.java](SectorState.md) | 317 | 6 | One sector, as a save carries it. | 19 |
 | [SectorStatements.java](SectorStatements.md) | 1,088 | 66 | A business's month as formal statements (0.7.74): the income statement classified down through gross and operating profit, the balance sheet in cur... | 24 |
 | [Sectors.java](Sectors.md) | 516 | 49 | Every sector in the city, in one order, by one name. | 183 |
 | [ServicesManager.java](ServicesManager.md) | 503 | 42 | / | 8 |
@@ -613,7 +613,7 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [PowerPlantsCheck.java](PowerPlantsCheck.md) | 672 | 23 | The power plants and their fuels (PW2, 2026-11-23; spec-electricity 2.3 and 2.5): the Oil-Fired Plant, the Diesel Station, the Oil-Fired Turbine, t... | 0 |
 | [PowerPriceCheck.java](PowerPriceCheck.md) | 747 | 31 | The month's power at the market's price, through the game's own month (PW1, 2026-11-11; Jerus's Q1: "Market price"): the struck book's prices, what... | 6 |
 | [PowerViewCheck.java](PowerViewCheck.md) | 377 | 14 | Power observations against native dispatch, including shortage, curtailment, fuel order, phase timing and saves. | 1 |
-| [PowerWiresCheck.java](PowerWiresCheck.md) | 1,867 | 95 | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). | 0 |
+| [PowerWiresCheck.java](PowerWiresCheck.md) | 1,863 | 95 | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). | 0 |
 | [PriceLevelCheck.java](PriceLevelCheck.md) | 1,693 | 64 | A city founded at 1900's prices is today's real economy with every dollar multiplied by one factor, and this is how we know (EP1, Jerus 2026-10-30:... | 13 |
 | [PrizeCheck.java](PrizeCheck.md) | 2,024 | 76 | A prize pays only for a result, a Research Lab goes for the cheapest problem the purse pays for, and the schools' share of a purse buys posts (R4, ... | 1 |
 | [PublicLicenceCheck.java](PublicLicenceCheck.md) | 787 | 34 | The city's own patented works pay R2c's patent rent too: a utility whose upgrade came from abroad is billed the patent share of the service it deli... | 4 |

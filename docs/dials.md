@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` constant in the tree, with the comment that explains it. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**7,234 constants in 682 files.**
+**7,233 constants in 682 files.**
 
 ## model (3170 constants)
 
@@ -389,8 +389,8 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 1544 | `BuildingsTemplate.TONNES_PER_WORKER` | `20` | One worker's monthly travel, as tonnes of freight. |
-| 1547 | `BuildingsTemplate.WORKERS_PER_HOME` | `1.2` | A home's monthly travel, as workers. |
+| 1552 | `BuildingsTemplate.TONNES_PER_WORKER` | `20` | One worker's monthly travel, as tonnes of freight. |
+| 1555 | `BuildingsTemplate.WORKERS_PER_HOME` | `1.2` | A home's monthly travel, as workers. |
 
 ### BusinessDebtManager.java ([map](map/BusinessDebtManager.md))
 
@@ -3109,25 +3109,25 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 47 | `PowerDraw.FOOD` | `49.0 / 291` | The standing share of a food plant's electricity: MECS 2022 Table 5.4, NAICS 311, 49 of the 291 TBtu whose use is named (.168). |
-| 50 | `PowerDraw.WOOD_AND_PAPER` | `55.0 / 404` | The standing share of a sawmill's, a panel, pulp, paper or pellet mill's: MECS 2022 Table 5.4, NAICS 321 and 322, 55 of 404 TBtu (.136). |
-| 53 | `PowerDraw.REFINERY` | `.054` | The standing share of a refinery's: MECS 2022 Table 5.4, NAICS 324110, petroleum refineries (.054). |
-| 56 | `PowerDraw.CEMENT` | `2.0 / 44` | The standing share of a cement plant's or a lime kiln's: MECS 2022 Table 5.4, NAICS 327310, 2 of 44 TBtu (.045). |
-| 59 | `PowerDraw.BUILDING_MATERIALS` | `34.0 / 211` | The standing share of a building materials plant's: MECS 2022 Table 5.4, NAICS 327, nonmetallic minerals, 34 of 211 TBtu (.161). |
-| 62 | `PowerDraw.IRON_AND_STEEL` | `22.0 / 200` | The standing share of an iron or steel works': MECS 2022 Table 5.4, NAICS 331110, 22 of 200 TBtu (.110). |
-| 65 | `PowerDraw.COPPER_WORKS` | `4.0 / 34` | The standing share of a copper works': MECS 2022 Table 5.4, NAICS 3314, nonferrous metals but aluminium, 4 of 34 TBtu (.118). |
-| 68 | `PowerDraw.METAL_GOODS` | `67.0 / 211` | The standing share of a fabricator's or a machine works': MECS 2022 Table 5.4, NAICS 332 and 333, 67 of 211 TBtu (.318). |
-| 71 | `PowerDraw.VEHICLES` | `58.0 / 157` | The standing share of a vehicle works': MECS 2022 Table 5.4, NAICS 336, transport equipment, 58 of 157 TBtu (.369). |
-| 74 | `PowerDraw.OFFICE` | `143.0 / 175` | The standing share of an office's: CBECS 2018 Table E5, office buildings, 143 of the 175 TBtu whose use is named (.817). |
-| 77 | `PowerDraw.SHOP` | `129.0 / 146` | The standing share of a shop's: CBECS 2018 Table E5, mercantile buildings, 129 of 146 TBtu (.884). |
-| 80 | `PowerDraw.KITCHEN` | `38.0 / 51` | The standing share of a restaurant's: CBECS 2018 Table E5, food service buildings, 38 of 51 TBtu (.745). |
-| 83 | `PowerDraw.YARD` | `30.0 / 32` | The standing share of a builders' yard's or a truck depot's: CBECS 2018 Table E5, service buildings (the vehicle garages' class), 30 of 32 TBtu (.938). |
-| 86 | `PowerDraw.COAL_MINE` | `97.3 / 360.8` | The standing share of a coal mine's: the DOE's mining study (2007) Exhibit 26, ventilation 97.3 of the 360.8 TBtu of coal mining's electric operations (.270). |
-| 89 | `PowerDraw.METAL_MINE` | `27.4 / 355.5` | The standing share of a metal mine's and its mill's: the DOE's mining study (2007) Exhibit 26, ventilation 24.3 and dewatering 3.1 of the 355.5 TBtu of metal mining's electric operations (.077). |
-| 92 | `PowerDraw.QUARRY` | `24.6 / 73.5` | The standing share of a quarry's: the DOE's mining study (2007) Exhibit 26, dewatering 24.6 of the 73.5 TBtu of mineral mining's electric operations (.335). |
-| 95 | `PowerDraw.FARM` | `3.0 / 12` | The standing share of a farm's: ACEEE IE052 (2005) Table A-1, lighting 3 of the 12 TBtu of farm electricity whose use is named (.25; its Florida and Wisconsin tables, A-3 and A-7, read .251 and .264). |
-| 98 | `PowerDraw.WHOLE` | `1` | The share of a draw no survey here splits - a home, a city building, the railway, a well - which is there whatever it does: all of it. |
-| 101 | `PowerDraw.BY_SECTOR` | `Map.ofEntries(Map.entry(Sectors.INDUSTRY, FOOD), Map.entry(Sectors.FOOD_PROCESSING, FOO...` | The standing share by the owning sector's key; a sector that is not here keeps its whole draw. |
+| 58 | `PowerDraw.FOOD` | `49.0 / 291` | The standing share of a food plant's electricity: MECS 2022 Table 5.4, NAICS 311, 49 of the 291 TBtu of electricity put to a use, of 296 (.168). |
+| 61 | `PowerDraw.WOOD_AND_PAPER` | `55.0 / 404` | The standing share of a sawmill's, a panel, pulp, paper or pellet mill's: MECS 2022 Table 5.4, NAICS 321 and 322, 55 of the 404 TBtu of electricity put to a use, of 406 (.136). |
+| 64 | `PowerDraw.REFINERY` | `12.0 / 224` | The standing share of a refinery's: MECS 2022 Table 5.4, NAICS 324110, petroleum refineries, 12 of 224 TBtu of electricity, all of it put to a use (.054). |
+| 67 | `PowerDraw.CEMENT` | `2.0 / 44` | The standing share of a cement plant's or a lime kiln's: MECS 2022 Table 5.4, NAICS 327310, 2 of 44 TBtu of electricity, all of it put to a use (.045). |
+| 70 | `PowerDraw.BUILDING_MATERIALS` | `34.0 / 211` | The standing share of a building materials plant's: MECS 2022 Table 5.4, NAICS 327, nonmetallic minerals, 34 of the 211 TBtu of electricity put to a use, of 213 (.161). |
+| 73 | `PowerDraw.IRON_AND_STEEL` | `22.0 / 200` | The standing share of an iron or steel works': MECS 2022 Table 5.4, NAICS 331110, 22 of 200 TBtu of electricity, all of it put to a use (.110). |
+| 76 | `PowerDraw.COPPER_WORKS` | `4.0 / 34` | The standing share of a copper works': MECS 2022 Table 5.4, NAICS 3314, nonferrous metals but aluminium, 4 of the 34 TBtu of electricity put to a use (.118). |
+| 79 | `PowerDraw.METAL_GOODS` | `67.0 / 211` | The standing share of a fabricator's or a machine works': MECS 2022 Table 5.4, NAICS 332 and 333, 67 of the 211 TBtu of electricity put to a use, of 221 (.318). |
+| 82 | `PowerDraw.VEHICLES` | `58.0 / 157` | The standing share of a vehicle works': MECS 2022 Table 5.4, NAICS 336, transport equipment, 58 of the 157 TBtu of electricity put to a use, of 162 (.369). |
+| 85 | `PowerDraw.OFFICE` | `143.0 / 175` | The standing share of an office's: CBECS 2018 Table E5, office buildings, 143 of the 175 billion kWh put to a named use, of 227 (.817). |
+| 88 | `PowerDraw.SHOP` | `129.0 / 146` | The standing share of a shop's: CBECS 2018 Table E5, mercantile buildings, 129 of the 146 billion kWh put to a named use, of 180 (.884). |
+| 91 | `PowerDraw.KITCHEN` | `38.0 / 51` | The standing share of a restaurant's: CBECS 2018 Table E5, food service buildings, 38 of the 51 billion kWh put to a named use, of 61 (.745). |
+| 94 | `PowerDraw.YARD` | `30.0 / 32` | The standing share of a builders' yard's or a truck depot's: CBECS 2018 Table E5, service buildings (the vehicle garages' class), 30 of the 32 billion kWh put to a named use, of 45 (.938). |
+| 97 | `PowerDraw.COAL_MINE` | `97.3 / 360.8` | The standing share of a coal mine's: the DOE's mining study (2007) Exhibit 26, ventilation 97.3 of the 360.8 TBtu of the lines coal mining runs on electricity alone (.270). |
+| 100 | `PowerDraw.METAL_MINE` | `27.4 / 355.5` | The standing share of a metal mine's and its mill's: the DOE's mining study (2007) Exhibit 26, ventilation 24.3 and dewatering 3.1 of the 355.5 TBtu of the lines metal mining runs on electricity al... |
+| 103 | `PowerDraw.QUARRY` | `24.6 / 73.5` | The standing share of a quarry's: the DOE's mining study (2007) Exhibit 26, dewatering 24.6 of the 73.5 TBtu of the lines mineral mining runs on electricity alone (.335). |
+| 106 | `PowerDraw.FARM` | `1_523_618.0 / 3_361_255` | The standing share of a farm's, an estimate (above): NYSERDA's Dairy Farm Energy Audit Summary (2003) Table 2, 32 New York dairy farms, lighting 794,607 and ventilation 729,011 of their 3,361,255 k... |
+| 109 | `PowerDraw.WHOLE` | `1` | The share of a draw no survey here splits - a home, a city building, the railway, a well - which is there whatever it does: all of it. |
+| 112 | `PowerDraw.BY_SECTOR` | `Map.ofEntries(Map.entry(Sectors.INDUSTRY, FOOD), Map.entry(Sectors.FOOD_PROCESSING, FOO...` | The standing share by the owning sector's key; a sector that is not here keeps its whole draw. |
 
 ### PriceIndex.java ([map](map/PriceIndex.md))
 
@@ -3482,23 +3482,23 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 728 | `Sector.SHARE_ROUNDING` | `1e-12` | The share of a building's posts the city could staff at or under which staffing() reads none: the subtraction's rounding, not a worker (BA1, 2026-11-04). |
 | 737 | `Sector.DRAWN_SHARE_GRID` | `1e-9` | The grid a share the drawn workers filled is snapped to (GW1, 2026-11-10): where every band's chance is whole (Migration.opportunity() at 1) the draw grows with the posts, so two templates whose po... |
 | 1233 | `Sector.STEAM_COAL_KG_A_KWH` | `1.8` | Coal a 1900 factory's steam engine burned for a kWh at the shaft: 1.8 kg (research-1900 section 4, [P2.26], [P2.27], est.). |
-| 1459 | `Sector.CONSUMABLES` | `"Consumables"` | The consumables' name on a sector's input line. |
-| 1546 | `Sector.TONNES_PER_VAN` | `120` | What one vehicle in a sector's fleet moves in a month. |
-| 1552 | `Sector.VAN_LIFE_MONTHS` | `120` | How long a working vehicle lasts. |
-| 1581 | `Sector.FLEET_DELIVERY_MONTHS` | `8` | The fastest a sector can put vehicles on the road: this much of the fleet it needs, a month. |
-| 1595 | `Sector.MIN_VAN_RATE` | `.6` | What a sector with no lorries of its own still gets done. |
-| 1609 | `Sector.LOADS_A_VAN_MONTH` | `TONNES_PER_VAN / Good.VANS.tonnesPerUnit()` | The loads a van-month carries: TONNES_PER_VAN at a van's own weight, three tonnes (Good.VANS.tonnesPerUnit()) - forty. |
-| 1612 | `Sector.KM_A_LOAD` | `50` | How far a load goes, there and back: fifty kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
-| 1615 | `Sector.DIESEL_LITRES_PER_100_KM` | `12` | What a laden van or truck burns: twelve litres of diesel a hundred kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
-| 1618 | `Sector.DIESEL_LITRES_A_VAN_MONTH` | `LOADS_A_VAN_MONTH * KM_A_LOAD * DIESEL_LITRES_PER_100_KM / 100` | ...so a van-month burns LOADS_A_VAN_MONTH x KM_A_LOAD x DIESEL_LITRES_PER_100_KM / 100 litres: 240. |
-| 1938 | `Sector.BORROWING_COST_MOST_MONTHS` | `Mortgage.MORTGAGE_AMORTIZATION_MONTHS` | The longest life a cost of borrowing is expensed over, in months: a mortgage's amortization, forty years (0.7.102, A16) - the clock's length. |
-| 2749 | `Sector.UPKEEP_SOLD` | `"Upkeep work"` | The name of the upkeep sold, in a statement's otherParts (HL1). |
-| 2752 | `Sector.HOUSEHOLD_SERVICES` | `"Household emergency services"` | Named household service receipts, with no physical seat-service good sold (HC1). |
-| 2763 | `Sector.PARKING_LET` | `"Parking let"` | The name of the bays Real Estate lets households, in a statement's otherParts (RES4). |
-| 3202 | `Sector.STOCK_MONTHS` | `2` | How many months of local demand a maker holds in stock before it idles. |
-| 3205 | `Sector.DUMP_THRESHOLD` | `.8` | Above this share of warehouse room a maker clears stock even at a loss. |
-| 3657 | `Sector.FLOW_EXPORT_HEADROOM` | `.02` | The margin over its inputs' cost a works aims next month's export price at on the world's slope (FL1): a month's drift in the band then leaves this month's price over the cost, so the line does not... |
-| 3989 | `Sector.UNSOLD_DUST` | `1e-9` | What of a flow good's output may go unsold as rounding, a share of what was made: under it the remainder is idled, not exported (EM2). |
+| 1473 | `Sector.CONSUMABLES` | `"Consumables"` | The consumables' name on a sector's input line. |
+| 1560 | `Sector.TONNES_PER_VAN` | `120` | What one vehicle in a sector's fleet moves in a month. |
+| 1566 | `Sector.VAN_LIFE_MONTHS` | `120` | How long a working vehicle lasts. |
+| 1595 | `Sector.FLEET_DELIVERY_MONTHS` | `8` | The fastest a sector can put vehicles on the road: this much of the fleet it needs, a month. |
+| 1609 | `Sector.MIN_VAN_RATE` | `.6` | What a sector with no lorries of its own still gets done. |
+| 1623 | `Sector.LOADS_A_VAN_MONTH` | `TONNES_PER_VAN / Good.VANS.tonnesPerUnit()` | The loads a van-month carries: TONNES_PER_VAN at a van's own weight, three tonnes (Good.VANS.tonnesPerUnit()) - forty. |
+| 1626 | `Sector.KM_A_LOAD` | `50` | How far a load goes, there and back: fifty kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
+| 1629 | `Sector.DIESEL_LITRES_PER_100_KM` | `12` | What a laden van or truck burns: twelve litres of diesel a hundred kilometres (docs/studies/spec-oil.md 2.5, est.; to confirm). |
+| 1632 | `Sector.DIESEL_LITRES_A_VAN_MONTH` | `LOADS_A_VAN_MONTH * KM_A_LOAD * DIESEL_LITRES_PER_100_KM / 100` | ...so a van-month burns LOADS_A_VAN_MONTH x KM_A_LOAD x DIESEL_LITRES_PER_100_KM / 100 litres: 240. |
+| 1952 | `Sector.BORROWING_COST_MOST_MONTHS` | `Mortgage.MORTGAGE_AMORTIZATION_MONTHS` | The longest life a cost of borrowing is expensed over, in months: a mortgage's amortization, forty years (0.7.102, A16) - the clock's length. |
+| 2763 | `Sector.UPKEEP_SOLD` | `"Upkeep work"` | The name of the upkeep sold, in a statement's otherParts (HL1). |
+| 2766 | `Sector.HOUSEHOLD_SERVICES` | `"Household emergency services"` | Named household service receipts, with no physical seat-service good sold (HC1). |
+| 2777 | `Sector.PARKING_LET` | `"Parking let"` | The name of the bays Real Estate lets households, in a statement's otherParts (RES4). |
+| 3216 | `Sector.STOCK_MONTHS` | `2` | How many months of local demand a maker holds in stock before it idles. |
+| 3219 | `Sector.DUMP_THRESHOLD` | `.8` | Above this share of warehouse room a maker clears stock even at a loss. |
+| 3671 | `Sector.FLOW_EXPORT_HEADROOM` | `.02` | The margin over its inputs' cost a works aims next month's export price at on the world's slope (FL1): a month's drift in the band then leaves this month's price over the cost, so the line does not... |
+| 4003 | `Sector.UNSOLD_DUST` | `1e-9` | What of a flow good's output may go unsold as rounding, a share of what was made: under it the remainder is idled, not exported (EM2). |
 
 ### SectorBooks.java ([map](map/SectorBooks.md))
 
@@ -6236,7 +6236,7 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 772 | `ZoningScreen.RESERVE_INFO` | `"A farmland reserve, as BC's Agricultural Land Reserve, Oregon's exclusive farm-use " +...` | THE FARMLAND RESERVE's (i) (RG1). |
 | 1042 | `ZoningScreen.FOREST_INFO` | `LAW_INFO + " What it would do is the long run: the protected share of the forest's " + ...` | The law's (i) on its page. |
 
-## harnesses (2522 constants)
+## harnesses (2521 constants)
 
 ### AgricultureCheck.java ([map](map/AgricultureCheck.md))
 
@@ -9061,29 +9061,28 @@ Generated 2026-11-30 by `ham.citybuildersim.tools.Dials` - every `static final` 
 | 108 | `PowerWiresCheck.LEAST_MONTHS` | `15, MOST_MONTHS = 70` | Section 2: the native months run at least this many (a year and a quarter, so that the highest season comes round), at most MOST_MONTHS. |
 | 111 | `PowerWiresCheck.AUDIT` | `new ArrayList<>()` | Every month's money audit residual, sections 2 and 3's, for section 6. |
 | 431 | `PowerWiresCheck.YEAR_AFTER` | `13` | The months a run goes on after every order has opened (a year and a month, so that the highest season comes round with them all standing). |
-| 505 | `PowerWiresCheck.Delivery.SERVED_NEAR` | `1e-4` | How near two towns' kWh served in a month are to be the same kWh: to a ten-thousandth. |
-| 663 | `PowerWiresCheck.CARE` | `BuildAdvice.Measure.care(CareType.GENERAL)` | The service whose first completion the fixtures protect: General care's Community Health Centres. |
-| 666 | `PowerWiresCheck.STEAM` | `"Small Steam Station"` | The one plant section 3 knows: a unit a twentieth of a Diesel Station's, so that an order of several is cut to fewer. |
-| 907 | `PowerWiresCheck.WIND` | `"Wind Farm"` | The one plant section 4 (b)'s spread orders: a farm that displaces the diesels' fuel. |
-| 910 | `PowerWiresCheck.SPREAD_UNITS` | `2` | Section 4 (b): the distribution units that stand, so that the wires carry more than the founding grid's plant and the diesels run past it. |
-| 959 | `PowerWiresCheck.SEASON_DRAW` | `.5` | Section 5: the town's draw as a share of the founding wires', the ahead windows' months, and their growth and slack. |
-| 960 | `PowerWiresCheck.WINDOWS` | `{ 3, 8, 14, 20, 30, 45 }` |  |
-| 961 | `PowerWiresCheck.WINDOW_K` | `1.07, WINDOW_SLACK =.1` |  |
-| 1139 | `PowerWiresCheck.FRONTIER_UNITS` | `2, PROMISE_UNITS = 3` | Sections 8, 9: the distribution units ordered before the pass (8: so many that the first of them opens after the plant; 9: few, so that it opens before). |
-| 1173 | `PowerWiresCheck.FRONTIER_MONTHS` | `36` | Section 8: the months run, the law on and off. |
-| 1229 | `PowerWiresCheck.CASH_DRAW` | `.97` | Section 8 (b): the town's peak today, as a share of the founding wires' carry: high, so that the plant's months start soon after it is ordered. |
-| 1232 | `PowerWiresCheck.CASH_UNITS` | `2` | Section 8 (b): the plant units the money pays for, fewer than the card, so that they open sooner. |
-| 1314 | `PowerWiresCheck.CARRY_MOST` | `600` | The months a promise's reading runs to at most. |
-| 1374 | `PowerWiresCheck.PROMISE_WORDS` | `"waits to preserve the opening of the wires Power's plants were ordered with"` |  |
-| 1470 | `PowerWiresCheck.TWO_CREWS` | `{ 3, 2, 2.5, 1.5 }` | Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. |
-| 1473 | `PowerWiresCheck.TWO_GRID_UNITS` | `5` | Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. |
-| 1598 | `PowerWiresCheck.HOME` | `"House"` | Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crew... |
-| 1675 | `PowerWiresCheck.RUSHED_UNITS` | `3, RUSHED_PLANTS = 100` | Section 10: the units on the rushed site, the plants whose points share its crews (the chosen count, and those the search tried), and the months run counting the grid's units. |
-| 1676 | `PowerWiresCheck.RUSHED_SEARCH` | `{ RUSHED_PLANTS }` |  |
-| 1679 | `PowerWiresCheck.GRID_MONTHS` | `70` | Sections 10, 11: the months run counting the grid's units standing. |
-| 1751 | `PowerWiresCheck.ABROAD_UNITS` | `3` | Section 11: the units on the site handed abroad, and the months the foreign crews take on the first of them. |
-| 1752 | `PowerWiresCheck.ABROAD_FIRST_MONTHS` | `30` |  |
-| 1805 | `PowerWiresCheck.CANCELLED_UNITS` | `3` | Section 12: the units on the site that is cancelled. |
+| 659 | `PowerWiresCheck.CARE` | `BuildAdvice.Measure.care(CareType.GENERAL)` | The service whose first completion the fixtures protect: General care's Community Health Centres. |
+| 662 | `PowerWiresCheck.STEAM` | `"Small Steam Station"` | The one plant section 3 knows: a unit a twentieth of a Diesel Station's, so that an order of several is cut to fewer. |
+| 903 | `PowerWiresCheck.WIND` | `"Wind Farm"` | The one plant section 4 (b)'s spread orders: a farm that displaces the diesels' fuel. |
+| 906 | `PowerWiresCheck.SPREAD_UNITS` | `2` | Section 4 (b): the distribution units that stand, so that the wires carry more than the founding grid's plant and the diesels run past it. |
+| 955 | `PowerWiresCheck.SEASON_DRAW` | `.5` | Section 5: the town's draw as a share of the founding wires', the ahead windows' months, and their growth and slack. |
+| 956 | `PowerWiresCheck.WINDOWS` | `{ 3, 8, 14, 20, 30, 45 }` |  |
+| 957 | `PowerWiresCheck.WINDOW_K` | `1.07, WINDOW_SLACK =.1` |  |
+| 1135 | `PowerWiresCheck.FRONTIER_UNITS` | `2, PROMISE_UNITS = 3` | Sections 8, 9: the distribution units ordered before the pass (8: so many that the first of them opens after the plant; 9: few, so that it opens before). |
+| 1169 | `PowerWiresCheck.FRONTIER_MONTHS` | `36` | Section 8: the months run, the law on and off. |
+| 1225 | `PowerWiresCheck.CASH_DRAW` | `.97` | Section 8 (b): the town's peak today, as a share of the founding wires' carry: high, so that the plant's months start soon after it is ordered. |
+| 1228 | `PowerWiresCheck.CASH_UNITS` | `2` | Section 8 (b): the plant units the money pays for, fewer than the card, so that they open sooner. |
+| 1310 | `PowerWiresCheck.CARRY_MOST` | `600` | The months a promise's reading runs to at most. |
+| 1370 | `PowerWiresCheck.PROMISE_WORDS` | `"waits to preserve the opening of the wires Power's plants were ordered with"` |  |
+| 1466 | `PowerWiresCheck.TWO_CREWS` | `{ 3, 2, 2.5, 1.5 }` | Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. |
+| 1469 | `PowerWiresCheck.TWO_GRID_UNITS` | `5` | Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. |
+| 1594 | `PowerWiresCheck.HOME` | `"House"` | Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crew... |
+| 1671 | `PowerWiresCheck.RUSHED_UNITS` | `3, RUSHED_PLANTS = 100` | Section 10: the units on the rushed site, the plants whose points share its crews (the chosen count, and those the search tried), and the months run counting the grid's units. |
+| 1672 | `PowerWiresCheck.RUSHED_SEARCH` | `{ RUSHED_PLANTS }` |  |
+| 1675 | `PowerWiresCheck.GRID_MONTHS` | `70` | Sections 10, 11: the months run counting the grid's units standing. |
+| 1747 | `PowerWiresCheck.ABROAD_UNITS` | `3` | Section 11: the units on the site handed abroad, and the months the foreign crews take on the first of them. |
+| 1748 | `PowerWiresCheck.ABROAD_FIRST_MONTHS` | `30` |  |
+| 1801 | `PowerWiresCheck.CANCELLED_UNITS` | `3` | Section 12: the units on the site that is cancelled. |
 
 ### PriceLevelCheck.java ([map](map/PriceLevelCheck.md))
 

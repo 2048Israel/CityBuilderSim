@@ -1,4 +1,4 @@
-# PowerWiresCheck.java - 1,867 lines · 95 methods · 33 constants · harnesses
+# PowerWiresCheck.java - 1,863 lines · 95 methods · 32 constants · harnesses
 
 `ham/citybuildersim/PowerWiresCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > 
 > ... (9 more lines in the source)
 
-**Uses:** [BuildAdvice](BuildAdvice.md) (131), [AutoBuilder](AutoBuilder.md) (96), [Game](Game.md) (80), [BuildingsTemplate](BuildingsTemplate.md) (45), [Substations](Substations.md) (34), [BuildingManager](BuildingManager.md) (21), [PowerDispatch](PowerDispatch.md) (14), [UtilitiesHandler](UtilitiesHandler.md) (12), [WorksValue](WorksValue.md) (11), [ConstructionControl](ConstructionControl.md) (6), [CityCalendar](CityCalendar.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [BuildingType](BuildingType.md) (2), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [MoneyAudit](MoneyAudit.md) (2), [GameFiles](GameFiles.md) (1), [TempDirs](TempDirs.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [CareType](CareType.md) (1)
+**Uses:** [BuildAdvice](BuildAdvice.md) (131), [AutoBuilder](AutoBuilder.md) (96), [Game](Game.md) (80), [BuildingsTemplate](BuildingsTemplate.md) (45), [Substations](Substations.md) (34), [BuildingManager](BuildingManager.md) (21), [PowerDispatch](PowerDispatch.md) (14), [UtilitiesHandler](UtilitiesHandler.md) (12), [WorksValue](WorksValue.md) (11), [ConstructionControl](ConstructionControl.md) (6), [CityCalendar](CityCalendar.md) (4), [PriceLevel](PriceLevel.md) (3), [BuildingsStacks](BuildingsStacks.md) (3), [BuildingType](BuildingType.md) (2), [WorksFinanceCheck](WorksFinanceCheck.md) (2), [PowerDraw](PowerDraw.md) (2), [MoneyAudit](MoneyAudit.md) (2), [GameFiles](GameFiles.md) (1), [TempDirs](TempDirs.md) (1), [EssentialWorksCheck](EssentialWorksCheck.md) (1), [BusinessInvestment](BusinessInvestment.md) (1), [CareType](CareType.md) (1)
 
 ## Constants
 
@@ -80,29 +80,28 @@
 | 108 | `PowerWiresCheck.LEAST_MONTHS` | `15, MOST_MONTHS = 70` | Section 2: the native months run at least this many (a year and a quarter, so that the highest season comes round), at most MOST_MONTHS. |
 | 111 | `PowerWiresCheck.AUDIT` | `new ArrayList<>()` | Every month's money audit residual, sections 2 and 3's, for section 6. |
 | 431 | `PowerWiresCheck.YEAR_AFTER` | `13` | The months a run goes on after every order has opened (a year and a month, so that the highest season comes round with them all standing). |
-| 505 | `PowerWiresCheck.Delivery.SERVED_NEAR` | `1e-4` | How near two towns' kWh served in a month are to be the same kWh: to a ten-thousandth. |
-| 663 | `PowerWiresCheck.CARE` | `BuildAdvice.Measure.care(CareType.GENERAL)` | The service whose first completion the fixtures protect: General care's Community Health Centres. |
-| 666 | `PowerWiresCheck.STEAM` | `"Small Steam Station"` | The one plant section 3 knows: a unit a twentieth of a Diesel Station's, so that an order of several is cut to fewer. |
-| 907 | `PowerWiresCheck.WIND` | `"Wind Farm"` | The one plant section 4 (b)'s spread orders: a farm that displaces the diesels' fuel. |
-| 910 | `PowerWiresCheck.SPREAD_UNITS` | `2` | Section 4 (b): the distribution units that stand, so that the wires carry more than the founding grid's plant and the diesels run past it. |
-| 959 | `PowerWiresCheck.SEASON_DRAW` | `.5` | Section 5: the town's draw as a share of the founding wires', the ahead windows' months, and their growth and slack. |
-| 960 | `PowerWiresCheck.WINDOWS` | `{ 3, 8, 14, 20, 30, 45 }` |  |
-| 961 | `PowerWiresCheck.WINDOW_K` | `1.07, WINDOW_SLACK =.1` |  |
-| 1139 | `PowerWiresCheck.FRONTIER_UNITS` | `2, PROMISE_UNITS = 3` | Sections 8, 9: the distribution units ordered before the pass (8: so many that the first of them opens after the plant; 9: few, so that it opens before). |
-| 1173 | `PowerWiresCheck.FRONTIER_MONTHS` | `36` | Section 8: the months run, the law on and off. |
-| 1229 | `PowerWiresCheck.CASH_DRAW` | `.97` | Section 8 (b): the town's peak today, as a share of the founding wires' carry: high, so that the plant's months start soon after it is ordered. |
-| 1232 | `PowerWiresCheck.CASH_UNITS` | `2` | Section 8 (b): the plant units the money pays for, fewer than the card, so that they open sooner. |
-| 1314 | `PowerWiresCheck.CARRY_MOST` | `600` | The months a promise's reading runs to at most. |
-| 1374 | `PowerWiresCheck.PROMISE_WORDS` | `"waits to preserve the opening of the wires Power's plants were ordered with"` |  |
-| 1470 | `PowerWiresCheck.TWO_CREWS` | `{ 3, 2, 2.5, 1.5 }` | Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. |
-| 1473 | `PowerWiresCheck.TWO_GRID_UNITS` | `5` | Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. |
-| 1598 | `PowerWiresCheck.HOME` | `"House"` | Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crews take). |
-| 1675 | `PowerWiresCheck.RUSHED_UNITS` | `3, RUSHED_PLANTS = 100` | Section 10: the units on the rushed site, the plants whose points share its crews (the chosen count, and those the search tried), and the months run counting the grid's units. |
-| 1676 | `PowerWiresCheck.RUSHED_SEARCH` | `{ RUSHED_PLANTS }` |  |
-| 1679 | `PowerWiresCheck.GRID_MONTHS` | `70` | Sections 10, 11: the months run counting the grid's units standing. |
-| 1751 | `PowerWiresCheck.ABROAD_UNITS` | `3` | Section 11: the units on the site handed abroad, and the months the foreign crews take on the first of them. |
-| 1752 | `PowerWiresCheck.ABROAD_FIRST_MONTHS` | `30` |  |
-| 1805 | `PowerWiresCheck.CANCELLED_UNITS` | `3` | Section 12: the units on the site that is cancelled. |
+| 659 | `PowerWiresCheck.CARE` | `BuildAdvice.Measure.care(CareType.GENERAL)` | The service whose first completion the fixtures protect: General care's Community Health Centres. |
+| 662 | `PowerWiresCheck.STEAM` | `"Small Steam Station"` | The one plant section 3 knows: a unit a twentieth of a Diesel Station's, so that an order of several is cut to fewer. |
+| 903 | `PowerWiresCheck.WIND` | `"Wind Farm"` | The one plant section 4 (b)'s spread orders: a farm that displaces the diesels' fuel. |
+| 906 | `PowerWiresCheck.SPREAD_UNITS` | `2` | Section 4 (b): the distribution units that stand, so that the wires carry more than the founding grid's plant and the diesels run past it. |
+| 955 | `PowerWiresCheck.SEASON_DRAW` | `.5` | Section 5: the town's draw as a share of the founding wires', the ahead windows' months, and their growth and slack. |
+| 956 | `PowerWiresCheck.WINDOWS` | `{ 3, 8, 14, 20, 30, 45 }` |  |
+| 957 | `PowerWiresCheck.WINDOW_K` | `1.07, WINDOW_SLACK =.1` |  |
+| 1135 | `PowerWiresCheck.FRONTIER_UNITS` | `2, PROMISE_UNITS = 3` | Sections 8, 9: the distribution units ordered before the pass (8: so many that the first of them opens after the plant; 9: few, so that it opens before). |
+| 1169 | `PowerWiresCheck.FRONTIER_MONTHS` | `36` | Section 8: the months run, the law on and off. |
+| 1225 | `PowerWiresCheck.CASH_DRAW` | `.97` | Section 8 (b): the town's peak today, as a share of the founding wires' carry: high, so that the plant's months start soon after it is ordered. |
+| 1228 | `PowerWiresCheck.CASH_UNITS` | `2` | Section 8 (b): the plant units the money pays for, fewer than the card, so that they open sooner. |
+| 1310 | `PowerWiresCheck.CARRY_MOST` | `600` | The months a promise's reading runs to at most. |
+| 1370 | `PowerWiresCheck.PROMISE_WORDS` | `"waits to preserve the opening of the wires Power's plants were ordered with"` |  |
+| 1466 | `PowerWiresCheck.TWO_CREWS` | `{ 3, 2, 2.5, 1.5 }` | Section 9 (b): the builders' output, as multiples of the town's, tried in turn for wires whose second unit opens about as the plant does. |
+| 1469 | `PowerWiresCheck.TWO_GRID_UNITS` | `5` | Section 9 (b): the distribution units on order, more than section 9's, so that the wires leave room for power's later orders past the plant's. |
+| 1594 | `PowerWiresCheck.HOME` | `"House"` | Section 9's second town: the homes going up by hand on the same crews before the pass, as many as leave the wires read carrying the promise by its month (each a few points: the finest load the crews take). |
+| 1671 | `PowerWiresCheck.RUSHED_UNITS` | `3, RUSHED_PLANTS = 100` | Section 10: the units on the rushed site, the plants whose points share its crews (the chosen count, and those the search tried), and the months run counting the grid's units. |
+| 1672 | `PowerWiresCheck.RUSHED_SEARCH` | `{ RUSHED_PLANTS }` |  |
+| 1675 | `PowerWiresCheck.GRID_MONTHS` | `70` | Sections 10, 11: the months run counting the grid's units standing. |
+| 1747 | `PowerWiresCheck.ABROAD_UNITS` | `3` | Section 11: the units on the site handed abroad, and the months the foreign crews take on the first of them. |
+| 1748 | `PowerWiresCheck.ABROAD_FIRST_MONTHS` | `30` |  |
+| 1801 | `PowerWiresCheck.CANCELLED_UNITS` | `3` | Section 12: the units on the site that is cancelled. |
 
 ## Fields (state)
 
@@ -133,7 +132,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 82 | 1786 | **type** `public final class PowerWiresCheck` | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). |
+| 82 | 1782 | **type** `public final class PowerWiresCheck` | The wires are ordered with the power, and the grid is planned at its date and latitude (batch PW9-G). |
 | 86 | 1 | `static void check(String label, boolean ok)` |  |
 | 87 | 1 | `static boolean near(double a, double b, double relative)` |  |
 | 88 | 1 | `static void quietly(Runnable work)` |  |
@@ -176,60 +175,60 @@
 | 390 | 5 | `static int openMonth(Game g, Map<BuildingsTemplate, Long> site, long unit, BuildingsTemplate plant, long count, int most)` | The month the n-th of a measure's units on order opens by, counted from now (0 for none within `most` months): by WorksValue.openByAfter() with the plant's points. |
 | 398 | 29 | `static void physics()` | ------------------------------------------------------------------------------------------------------------------ 1 |
 | 434 | 5 | **type** `static final class Run` | What a run of native months found. |
-| 441 | 90 | **type** `static final class Delivery` | What a run delivered, the law on or off: the plants the builder ordered and what they cost, the months the grid failed and how, the load asked and served. |
+| 441 | 76 | **type** `static final class Delivery` | What a run delivered, the law on or off: the plants the builder ordered and what they cost, the months the grid failed and how, the load asked and served. |
 | 460 | 1 | `Delivery(String law)` _(in PowerWiresCheck.Delivery)_ |  |
 | 463 | 3 | `void passed(AutoBuilder auto)` _(in PowerWiresCheck.Delivery)_ | The plant units the builder's last pass ordered, and their cost. |
 | 468 | 5 | `void passed(Game g)` _(in PowerWiresCheck.Delivery)_ | ...and the construction points those units put on the crews (the units' own: the preparation and works a site may owe are not counted). |
 | 475 | 25 | `void struck(Game g)` _(in PowerWiresCheck.Delivery)_ | What the month last struck asked and served, and whether the wires or the plants bound it (unserved while the plants offered no more than the carry). |
-| 508 | 6 | `double servedApart(Delivery o)` _(in PowerWiresCheck.Delivery)_ | The most, of any month, this run's kWh served and `o`'s lie apart, as a share of them. |
-| 516 | 6 | `int firstDifference(Delivery o)` _(in PowerWiresCheck.Delivery)_ | The first month (counted from 1) in which this run's plants standing, grid standing or kWh served differ from `o`'s, or 0 where they are the same in every month of both. |
-| 524 | 1 | `double share()` _(in PowerWiresCheck.Delivery)_ | Served over asked across the run: 1 where nothing was asked. |
-| 526 | 4 | `void print()` _(in PowerWiresCheck.Delivery)_ |  |
-| 533 | 4 | `static long gridUnits(Game g)` | The grid units standing: Substations and distribution units. |
-| 544 | 42 | `static Run run(Game g, BuildAdvice.Measure care, int most, Delivery d, boolean exact)` | Native months, one at a time and the automatic builder on, until every order of the grid, the power and `care` (null for none) has opened and YEAR_AFTER months more have run, at most `most`; or, `exact`, `most` months... |
-| 588 | 7 | `static Game orderTown(String label)` | Section 2's town, built afresh: the builders ample, nothing protected, the automatic builder on at slack 0, the draw UNDER_CARRY of the founding wires in the year's lowest month. |
-| 596 | 63 | `static void ordered()` |  |
-| 672 | 17 | `static Game schoolTown(String label)` | 3's town: section 2's, the Small Steam Station the plant known, with General care lacking now, its Community Health Centres going up on the builders the town has and their first completion saved (PowerPlanCheck's care... |
-| 691 | 8 | `static boolean delays(Game g, BuildingsTemplate t, long count)` | Whether `count` of the order would put the protected centres' first completion past its quote (AutoBuilder.pendingDelay(), read from outside). |
-| 705 | 16 | `static Game heldTown(boolean cut)` | 3's town, built afresh: the school's town in the year's lowest month with a distribution unit standing and the draw HELD_LOAD of the carry (the wires carry today's peak, and not the highest season's), the automatic bu... |
-| 723 | 10 | `static String sites(Game g)` | The two sites a plant order crowds, for the log: the care centres and the grid's units, each as standing, on site and points done of points on site. |
-| 738 | 130 | `static void held(boolean cut)` | 3 (a) and (b): the plants short of the wires' share (a) or already at it and short of the reserve (b), and the wires' units held by the school's deadline; then the same town with the law off, and what each delivered. |
-| 871 | 34 | `static void leftAlone()` | ------------------------------------------------------------------------------------------------------------------ 4 |
-| 917 | 38 | `static void spreadLeftAlone()` | 4 (b): the town of section 1 (the founding wires short of its peak, Diesel Stations standing well past it) knowing the Wind Farm too, so that the plants on site serve the load at the farm's opening and the one order t... |
-| 963 | 44 | `static void season()` |  |
-| 1011 | 5 | `static long plantsStanding(Game g)` | The power plants standing, for the runs' months. |
-| 1018 | 6 | `static String said(AutoBuilder auto)` | The steps of the last pass that are the grid's or the power's, for the log: measure, ordered of wanted, and what cut them. |
-| 1025 | 17 | `static void searched()` |  |
-| 1046 | 13 | `static AutoBuilder.OpenAsk fundedAsk(Game g, BuildAdvice.Suggestion card)` | The ask for a plant, open and funded: its bond has raised the order's cost and a tenth more (AskProceedsCheck's ask()), opened six months ago. |
-| 1061 | 9 | `static void open(Game g, AutoBuilder.OpenAsk ask)` | The ask open on the city's books, the pass its next one. |
-| 1072 | 8 | `static int stepOf(AutoBuilder auto, BuildAdvice.Measure m, boolean ordering)` | The index of the first step of the last pass that is `m`'s (and ordered some, if `ordering`); -1 for none. |
-| 1081 | 54 | `static void reoffered()` |  |
-| 1145 | 1 | `static Game wiresTown(String label, long units)` | The town of sections 8 and 9: the Small Steam Station the one plant known, the founding wires with a peak that passes them at the year's high season, `units` distribution units ordered through the game's own build pat... |
-| 1148 | 11 | `static Game wiresTown(String label, long units, double share)` | wiresTown() with the town's peak today at `share` of the founding wires' carry. |
-| 1161 | 10 | `static double idleBefore(Delivery d, long plants0, long grid0, double carry, int[] bounds)` | The months from the plants' opening (the first run month with more plants standing than at the start) to the wires' (the first with more grid units), and the kW-months the plants offered past the carry in them. |
-| 1175 | 52 | `static void frontier()` |  |
-| 1242 | 49 | `static void frontierCut()` | 8 (b): the count a later cut leaves, read from its own commissioning. |
-| 1295 | 9 | `static double carryWith(Game g, Map<BuildingsTemplate, Long> open)` | The grid's carry, kW, with `open` of its units on site open as well as those standing: the founding wires and the units (Substations.carryKw(), the harness's own count). |
-| 1306 | 1 | `static double nextUnitKw(Game g)` | The carry one more distribution unit than stands would give: the wires' next unit. |
-| 1309 | 3 | `static double carryBy(Game g, double months, BuildingsTemplate t, long n)` | The grid's carry `months` from now: its units on site open by then as the frontier reads them (WorksValue.openByAfter()), with `n` of `t` on the crews (none: t null). |
-| 1317 | 5 | `static int monthsToCarry(Game g, double kw, BuildingsTemplate t, long n)` | The first whole month from now by which the grid carries `kw` (carryBy()), read month by month; -1 for none within CARRY_MOST. |
-| 1327 | 12 | `static boolean breaks(Game g, BuildingsTemplate t, long n)` | Whether the guard holds `n` of `t` for the promises the builder keeps (AutoBuilder.wiresDelayed(), read from outside): a carry the queue reads by its month that the order would leave short, or one read short already t... |
-| 1341 | 5 | `static boolean anyLate(Game g)` | Whether the queue reads some promise's carry short by its month, no order of the plant's on the crews. |
-| 1352 | 7 | `static java.util.TreeMap<Double, Double> kept(Game g, int month0, java.util.TreeMap<Double, Double> relied)` | What the builder should keep for a plant just placed in a town that kept nothing before, relying on `relied` (Frontier.relied(), months from `month0`): each month absolute where the queue, the plant now on the crews, ... |
-| 1361 | 5 | `static boolean same(Map<Double, Double> a, Map<Double, Double> b)` | Whether two promise maps hold the same months with the same carry (to a watt). |
-| 1368 | 5 | `static String promised(Map<Double, Double> m)` | A promise map for the log: month and MW. |
-| 1380 | 37 | `static void heavyHeld(Game g, String what, boolean counter)` | While a promise stands, the town's draw grows until the pass would place an order the wires allow that the guard holds (breaks(): one unit of it leaves a promised carry short by its month); then the pass holds it. |
-| 1418 | 50 | `static void promise()` |  |
-| 1481 | 5 | `static void twoUnits()` | 9 (b): the carry relied on, not the first unit. |
-| 1488 | 62 | `static boolean twoUnitsWith(double crews)` | One try of 9 (b) at `crews` times the town's builders: false where the fixture does not arise there (said why), true once its assertions ran. |
-| 1556 | 40 | `static void discharged()` | 9 (c): a promise kept is discharged. |
-| 1608 | 63 | `static void overtaken()` | 9's second town: section 9's, its plant placed and its promise recorded; then its power served now (plants stood), its General care stood at the line now in its least unit (the one offered for it), the reserve raised ... |
-| 1682 | 9 | `static long[] gridOpened(Game g, int most)` | The grid units open by each month 0..most of `most` months from now: the game's own count, every month's. |
-| 1693 | 4 | `static int monthOf(long[] byMonth, int k)` | The first month by which `k` units are counted open in a by-month count, 0 for never within it. |
-| 1698 | 4 | `static void rushed()` |  |
-| 1703 | 44 | `static void rushed(long plants, boolean asserted)` |  |
-| 1754 | 47 | `static void abroad()` |  |
-| 1807 | 28 | `static void cancelled()` |  |
-| 1838 | 6 | `static void money()` | ------------------------------------------------------------------------------------------------------------------ 13 |
-| 1847 | 20 | `public static void main(String[] args)` |  |
+| 502 | 6 | `int firstDifference(Delivery o)` _(in PowerWiresCheck.Delivery)_ | The first month (counted from 1) in which this run's plants standing, grid standing or kWh served differ from `o`'s, or 0 where they are the same in every month of both. |
+| 510 | 1 | `double share()` _(in PowerWiresCheck.Delivery)_ | Served over asked across the run: 1 where nothing was asked. |
+| 512 | 4 | `void print()` _(in PowerWiresCheck.Delivery)_ |  |
+| 519 | 4 | `static long gridUnits(Game g)` | The grid units standing: Substations and distribution units. |
+| 530 | 42 | `static Run run(Game g, BuildAdvice.Measure care, int most, Delivery d, boolean exact)` | Native months, one at a time and the automatic builder on, until every order of the grid, the power and `care` (null for none) has opened and YEAR_AFTER months more have run, at most `most`; or, `exact`, `most` months... |
+| 574 | 7 | `static Game orderTown(String label)` | Section 2's town, built afresh: the builders ample, nothing protected, the automatic builder on at slack 0, the draw UNDER_CARRY of the founding wires in the year's lowest month. |
+| 586 | 6 | `static void ordered()` | 2, with every building's draw whole (PL1): the section's law is the wires' order's, that where nothing holds the wires nothing it does moves the city. |
+| 593 | 62 | `static void orderedWhole()` |  |
+| 668 | 17 | `static Game schoolTown(String label)` | 3's town: section 2's, the Small Steam Station the plant known, with General care lacking now, its Community Health Centres going up on the builders the town has and their first completion saved (PowerPlanCheck's care... |
+| 687 | 8 | `static boolean delays(Game g, BuildingsTemplate t, long count)` | Whether `count` of the order would put the protected centres' first completion past its quote (AutoBuilder.pendingDelay(), read from outside). |
+| 701 | 16 | `static Game heldTown(boolean cut)` | 3's town, built afresh: the school's town in the year's lowest month with a distribution unit standing and the draw HELD_LOAD of the carry (the wires carry today's peak, and not the highest season's), the automatic bu... |
+| 719 | 10 | `static String sites(Game g)` | The two sites a plant order crowds, for the log: the care centres and the grid's units, each as standing, on site and points done of points on site. |
+| 734 | 130 | `static void held(boolean cut)` | 3 (a) and (b): the plants short of the wires' share (a) or already at it and short of the reserve (b), and the wires' units held by the school's deadline; then the same town with the law off, and what each delivered. |
+| 867 | 34 | `static void leftAlone()` | ------------------------------------------------------------------------------------------------------------------ 4 |
+| 913 | 38 | `static void spreadLeftAlone()` | 4 (b): the town of section 1 (the founding wires short of its peak, Diesel Stations standing well past it) knowing the Wind Farm too, so that the plants on site serve the load at the farm's opening and the one order t... |
+| 959 | 44 | `static void season()` |  |
+| 1007 | 5 | `static long plantsStanding(Game g)` | The power plants standing, for the runs' months. |
+| 1014 | 6 | `static String said(AutoBuilder auto)` | The steps of the last pass that are the grid's or the power's, for the log: measure, ordered of wanted, and what cut them. |
+| 1021 | 17 | `static void searched()` |  |
+| 1042 | 13 | `static AutoBuilder.OpenAsk fundedAsk(Game g, BuildAdvice.Suggestion card)` | The ask for a plant, open and funded: its bond has raised the order's cost and a tenth more (AskProceedsCheck's ask()), opened six months ago. |
+| 1057 | 9 | `static void open(Game g, AutoBuilder.OpenAsk ask)` | The ask open on the city's books, the pass its next one. |
+| 1068 | 8 | `static int stepOf(AutoBuilder auto, BuildAdvice.Measure m, boolean ordering)` | The index of the first step of the last pass that is `m`'s (and ordered some, if `ordering`); -1 for none. |
+| 1077 | 54 | `static void reoffered()` |  |
+| 1141 | 1 | `static Game wiresTown(String label, long units)` | The town of sections 8 and 9: the Small Steam Station the one plant known, the founding wires with a peak that passes them at the year's high season, `units` distribution units ordered through the game's own build pat... |
+| 1144 | 11 | `static Game wiresTown(String label, long units, double share)` | wiresTown() with the town's peak today at `share` of the founding wires' carry. |
+| 1157 | 10 | `static double idleBefore(Delivery d, long plants0, long grid0, double carry, int[] bounds)` | The months from the plants' opening (the first run month with more plants standing than at the start) to the wires' (the first with more grid units), and the kW-months the plants offered past the carry in them. |
+| 1171 | 52 | `static void frontier()` |  |
+| 1238 | 49 | `static void frontierCut()` | 8 (b): the count a later cut leaves, read from its own commissioning. |
+| 1291 | 9 | `static double carryWith(Game g, Map<BuildingsTemplate, Long> open)` | The grid's carry, kW, with `open` of its units on site open as well as those standing: the founding wires and the units (Substations.carryKw(), the harness's own count). |
+| 1302 | 1 | `static double nextUnitKw(Game g)` | The carry one more distribution unit than stands would give: the wires' next unit. |
+| 1305 | 3 | `static double carryBy(Game g, double months, BuildingsTemplate t, long n)` | The grid's carry `months` from now: its units on site open by then as the frontier reads them (WorksValue.openByAfter()), with `n` of `t` on the crews (none: t null). |
+| 1313 | 5 | `static int monthsToCarry(Game g, double kw, BuildingsTemplate t, long n)` | The first whole month from now by which the grid carries `kw` (carryBy()), read month by month; -1 for none within CARRY_MOST. |
+| 1323 | 12 | `static boolean breaks(Game g, BuildingsTemplate t, long n)` | Whether the guard holds `n` of `t` for the promises the builder keeps (AutoBuilder.wiresDelayed(), read from outside): a carry the queue reads by its month that the order would leave short, or one read short already t... |
+| 1337 | 5 | `static boolean anyLate(Game g)` | Whether the queue reads some promise's carry short by its month, no order of the plant's on the crews. |
+| 1348 | 7 | `static java.util.TreeMap<Double, Double> kept(Game g, int month0, java.util.TreeMap<Double, Double> relied)` | What the builder should keep for a plant just placed in a town that kept nothing before, relying on `relied` (Frontier.relied(), months from `month0`): each month absolute where the queue, the plant now on the crews, ... |
+| 1357 | 5 | `static boolean same(Map<Double, Double> a, Map<Double, Double> b)` | Whether two promise maps hold the same months with the same carry (to a watt). |
+| 1364 | 5 | `static String promised(Map<Double, Double> m)` | A promise map for the log: month and MW. |
+| 1376 | 37 | `static void heavyHeld(Game g, String what, boolean counter)` | While a promise stands, the town's draw grows until the pass would place an order the wires allow that the guard holds (breaks(): one unit of it leaves a promised carry short by its month); then the pass holds it. |
+| 1414 | 50 | `static void promise()` |  |
+| 1477 | 5 | `static void twoUnits()` | 9 (b): the carry relied on, not the first unit. |
+| 1484 | 62 | `static boolean twoUnitsWith(double crews)` | One try of 9 (b) at `crews` times the town's builders: false where the fixture does not arise there (said why), true once its assertions ran. |
+| 1552 | 40 | `static void discharged()` | 9 (c): a promise kept is discharged. |
+| 1604 | 63 | `static void overtaken()` | 9's second town: section 9's, its plant placed and its promise recorded; then its power served now (plants stood), its General care stood at the line now in its least unit (the one offered for it), the reserve raised ... |
+| 1678 | 9 | `static long[] gridOpened(Game g, int most)` | The grid units open by each month 0..most of `most` months from now: the game's own count, every month's. |
+| 1689 | 4 | `static int monthOf(long[] byMonth, int k)` | The first month by which `k` units are counted open in a by-month count, 0 for never within it. |
+| 1694 | 4 | `static void rushed()` |  |
+| 1699 | 44 | `static void rushed(long plants, boolean asserted)` |  |
+| 1750 | 47 | `static void abroad()` |  |
+| 1803 | 28 | `static void cancelled()` |  |
+| 1834 | 6 | `static void money()` | ------------------------------------------------------------------------------------------------------------------ 13 |
+| 1843 | 20 | `public static void main(String[] args)` |  |
 
