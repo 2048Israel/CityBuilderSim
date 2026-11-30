@@ -2830,13 +2830,9 @@ public final class AutoBuilder {
         if (freshSpent && !(game.getLandManager().getSeaKm2() > 0)) {
             return said + "the fresh water the city owns is all treated and it owns no sea. Buy land with a lake, a river or coast.";
         }
-        if (freshSpent && sea == null) {
-            return said + "the fresh water the city owns is all treated and no building that treats sea water is known yet."
+        if (freshSpent && (sea == null || !game.hasCoastFor(sea, 1))) {
+            return said + "the fresh water the city owns is all treated and no works that treats the sea can stand on its shore now."
                     + " Buy land with a lake or a river.";
-        }
-        if (freshSpent && !game.hasCoastFor(sea, 1)) {
-            return said + "the fresh water the city owns is all treated and no shore it has linked can take a " + sea.getName()
-                    + ". Buy land with a lake, a river or coast.";
         }
         if (unstaffed != null) {
             return said + "no building the city could staff would move it now: nobody is there to fill a post of a "
