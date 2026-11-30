@@ -1,4 +1,4 @@
-# GamePrefs.java - 282 lines · 31 methods · 3 constants · model
+# GamePrefs.java - 276 lines · 29 methods · 3 constants · model
 
 `ham/citybuildersim/GamePrefs.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -25,13 +25,13 @@
 
 **Uses:** [GameFiles](GameFiles.md) (3), [GameLog](GameLog.md) (2)
 
-**Used by (11):** [FollowBench](FollowBench.md), [FrameCheck](FrameCheck.md), [HistoryScreen](HistoryScreen.md), [MapCheck](MapCheck.md), [PagePictures](PagePictures.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
+**Used by (12):** [FollowBench](FollowBench.md), [FrameCheck](FrameCheck.md), [HistoryScreen](HistoryScreen.md), [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [PagePictures](PagePictures.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [TruckRouteCheck](TruckRouteCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 219 | THE FILE |
+| 213 | THE FILE |
 
 ## Constants
 
@@ -57,14 +57,13 @@
 | 191 | `private boolean resourcesOnMap` | Whether the map draws the deposits: at its far views (a view holding more tiles than MapFrame.NEAR_TILES_MOST, the scale bar's 2 km under 75 px or so) an icon a deposit in its resource's colour with its mark (DepositM... |
 | 197 | `private boolean bordersOnMap` | Whether the map draws the nations' borders, dashed white - at the far views, and up close where one crosses the city's ground (WN2; Jerus: "a map button to ... |
 | 208 | `private boolean tradeRoutesOnMap` | Whether the map draws the city's trade as routes: on the Earth's globe a lane from the city toward each partner over D$0.3M a month at today's prices (TradeLanes.minLane(): TP1), the lanes that go the same way shared,... |
-| 214 | `private boolean mapLegendFolded` | Whether the expanded map's legend is folded to its head line (WN2; Jerus: "legend should be collapsable"). |
-| 263 | `private transient boolean detached` |  |
+| 257 | `private transient boolean detached` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 253 | **type** `public final class GamePrefs` | How the player likes the window, kept between runs. |
+| 30 | 247 | **type** `public final class GamePrefs` | How the player likes the window, kept between runs. |
 | 44 | 1 | `public boolean isFullScreen()` |  |
 | 45 | 1 | `public void setFullScreen(boolean value)` |  |
 | 61 | 1 | `public boolean isPanelDashboard()` |  |
@@ -89,16 +88,14 @@
 | 200 | 1 | `public void setBordersOnMap(boolean value)` |  |
 | 210 | 1 | `public boolean isTradeRoutesOnMap()` |  |
 | 211 | 1 | `public void setTradeRoutesOnMap(boolean value)` |  |
-| 216 | 1 | `public boolean isMapLegendFolded()` |  |
-| 217 | 1 | `public void setMapLegendFolded(boolean value)` |  |
 
-### THE FILE (lines 219-282)
+### THE FILE (lines 213-276)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 223 | 3 | `private static Path fileIn(GameFiles files)` |  |
-| 228 | 16 | `public static GamePrefs load(GameFiles files)` | Whatever is on disk, or the defaults. |
-| 253 | 6 | `public GamePrefs copyForReplay()` | A copy of these for a replay's throwaway city to hold as its own (TR2-G): the same values, and a copy that never writes ({@link #save} on it does nothing and says no). |
-| 261 | 1 | `public boolean isDetached()` | Whether this is a replay's copy ({@link #copyForReplay}), which never writes. |
-| 272 | 10 | `public boolean save(GameFiles files)` | Writes them back, through the same atomic replace the saves use. |
+| 217 | 3 | `private static Path fileIn(GameFiles files)` |  |
+| 222 | 16 | `public static GamePrefs load(GameFiles files)` | Whatever is on disk, or the defaults. |
+| 247 | 6 | `public GamePrefs copyForReplay()` | A copy of these for a replay's throwaway city to hold as its own (TR2-G): the same values, and a copy that never writes ({@link #save} on it does nothing and says no). |
+| 255 | 1 | `public boolean isDetached()` | Whether this is a replay's copy ({@link #copyForReplay}), which never writes. |
+| 266 | 10 | `public boolean save(GameFiles files)` | Writes them back, through the same atomic replace the saves use. |
 

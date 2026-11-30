@@ -1,4 +1,4 @@
-# FollowBench.java - 941 lines · 35 methods · 14 constants · interface
+# FollowBench.java - 940 lines · 35 methods · 14 constants · interface
 
 `ham/citybuildersim/ui/FollowBench.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -15,7 +15,7 @@
 
 **Uses:** [InputLog](InputLog.md) (57), [Frame](Frame.md) (25), [UserInterface](UserInterface.md) (23), [ReplayCheck](ReplayCheck.md) (10), [Reenactor](Reenactor.md) (8), [FollowRules](FollowRules.md) (8), [ReplayMode](ReplayMode.md) (7), [GamePrefs](GamePrefs.md) (7), [Game](Game.md) (6), [Recording](Recording.md) (5), [GameFiles](GameFiles.md) (3), [LongPlaytest](LongPlaytest.md) (1), [TempDirs](TempDirs.md) (1), [InputTimeline](InputTimeline.md) (1)
 
-**Used by (11):** [AllChecks](AllChecks.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [KeptCheck](KeptCheck.md), [PagePictures](PagePictures.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SteadyBench](SteadyBench.md), [TimingCheck](TimingCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md)
+**Used by (13):** [AllChecks](AllChecks.md), [FrameBench](FrameBench.md), [FrameCheck](FrameCheck.md), [KeptCheck](KeptCheck.md), [MapBench](MapBench.md), [MapHooksCheck](MapHooksCheck.md), [PagePictures](PagePictures.md), [ReplayCheck](ReplayCheck.md), [ReplayMoveProbe](ReplayMoveProbe.md), [SteadyBench](SteadyBench.md), [TimingCheck](TimingCheck.md), [UiProbe](UiProbe.md), [UiSteadyCheck](UiSteadyCheck.md)
 
 ## Sections
 
@@ -53,7 +53,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 882 | **type** `public final class FollowBench` | The Reenactor on the real window (TR2, 2026-11-09): a city's window made as the game makes it (UserInterface.start on an undecorated stage that is invisible and off every screen, laid out at 1600 x 900), and logged ev... |
+| 60 | 881 | **type** `public final class FollowBench` | The Reenactor on the real window (TR2, 2026-11-09): a city's window made as the game makes it (UserInterface.start on an undecorated stage that is invisible and off every screen, laid out at 1600 x 900), and logged ev... |
 | 62 | 1 | `private FollowBench()` |  |
 | 77 | 22 | `public static void main(String[] args) throws Exception` | The bench on a small city of its own; {@code args[0]}, if given, is a recording's folder (the copy of one is followed in the window too: {@link #followCheck}). |
 | 109 | 9 | `public static String startJavaFx()` | Why JavaFX cannot start here, in a few words, or null when it is up; every display harness starts the toolkit here. |
@@ -93,13 +93,13 @@
 | 826 | 4 | `private static boolean within(Node n, Node ancestor)` | Whether the node is the ancestor or a node inside it. |
 | 831 | 3 | `private static boolean near(double[] at, double x, double y)` |  |
 
-### the copy's clicks and the player's prefs (TR2-G) (lines 835-941)
+### the copy's clicks and the player's prefs (TR2-G) (lines 835-940)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 843 | 16 | `public static List<String[]> prefsCheck(Game game, Path recording)` | What the copy's clicks do to the player's prefs, in the real window, on the FX thread, for the city {@code game} (TR2-G, ReplayCheck section 11): the drawer's pin and the construction tab clicked outside the copy, in ... |
-| 860 | 60 | `private static void prefsSitting(Game game, UserInterface ui, Path recording, List<String[]> out) throws Exception` |  |
-| 922 | 3 | `private static Node pin(UserInterface ui)` | The drawer's pin: the first of the bar's two parts, made again at every draw (UserInterface.drawDrawerBar), so asked for each time. |
-| 927 | 6 | `private static void clicked(UserInterface ui, Node target)` | A click the way the scene delivers one to the node's handler: the event the node's onMouseClicked is given. |
-| 935 | 6 | `private static void fireMouse(UserInterface ui, Node target, javafx.event.EventType<MouseEvent> type, double x, double y)` | A real mouse event of the viewer's, not the Reenactor's (it is not counted as firing), sent to the node through the scene. |
+| 860 | 59 | `private static void prefsSitting(Game game, UserInterface ui, Path recording, List<String[]> out) throws Exception` |  |
+| 921 | 3 | `private static Node pin(UserInterface ui)` | The drawer's pin: the first of the bar's two parts, made again at every draw (UserInterface.drawDrawerBar), so asked for each time. |
+| 926 | 6 | `private static void clicked(UserInterface ui, Node target)` | A click the way the scene delivers one to the node's handler: the event the node's onMouseClicked is given. |
+| 934 | 6 | `private static void fireMouse(UserInterface ui, Node target, javafx.event.EventType<MouseEvent> type, double x, double y)` | A real mouse event of the viewer's, not the Reenactor's (it is not counted as firing), sent to the node through the scene. |
 

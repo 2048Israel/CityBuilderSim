@@ -1,0 +1,86 @@
+# MapBuildings.java - 214 lines · 20 methods · 0 constants · model
+
+`ham/citybuildersim/MapBuildings.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+
+> What the map says of a building and which buildings a page lights on it (UX5): the card's figures and the lit sets, read
+> off the model's getters and holding nothing of their own.
+> 
+> WHY. UX1's study (docs/queue/UX1-notes.md, mockups 2, 5 and 9) puts the city's map under every screen and asks it two
+> things: a click on a building opens a small card - its kind, whose it is, what it does, its staff and its cost - and a page
+> lights the buildings it is about. Until UX5 the map answered a pointer with a kind's name and a page knew nothing of it.
+> 
+> A BUILDING'S OWNER IS ITS KIND'S. The model counts buildings by type and keeps none apart from its fellows, so it has no
+> owner, age or staff of one building: a kind is the city's (BuildCard.citys()), a sector's (Sectors.ownerOf()) or the bank's
+> branch, and the card's figures are one building of the kind's share of the kind's. What one was, "built 1906", has no model
+> behind it and is not said.
+> 
+> WHAT IS ON SITE HAS NO PLACE. The map places a building the month it opens (CityMap.reconcile()), so a lit set outlines what
+> stands and says how many are on site.
+> 
+> Reads the city; changes nothing. Nothing in the model reads it.
+
+**Uses:** [BuildingsTemplate](BuildingsTemplate.md) (12), [Game](Game.md) (10), [JobType](JobType.md) (5), [BuildAdvice](BuildAdvice.md) (4), [BuildCard](BuildCard.md) (3), [Sector](Sector.md) (3), [BuildingManager](BuildingManager.md) (3), [BuildingsStacks](BuildingsStacks.md) (2), [Substations](Substations.md) (2), [Sectors](Sectors.md) (2), [BuildingVisual](BuildingVisual.md) (1), [Ports](Ports.md) (1), [CityNeeds](CityNeeds.md) (1)
+
+**Used by (5):** [MapBench](MapBench.md), [MapCards](MapCards.md), [MapHooksCheck](MapHooksCheck.md), [MapLit](MapLit.md), [MapView](MapView.md)
+
+## Sections
+
+| line | section |
+|---:|---|
+| 30 | WHOSE |
+| 48 | THE CARD |
+| 120 | THE LIT SETS |
+
+## Enum constants
+
+| line | constant | says |
+|---:|---|---|
+| 35 | `MapBuildings.Owner.CITY` |  |
+| 35 | `MapBuildings.Owner.SECTOR` |  |
+| 35 | `MapBuildings.Owner.BANK` |  |
+
+## Methods, in file order, under their sections
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 26 | 189 | **type** `public final class MapBuildings` | What the map says of a building and which buildings a page lights on it (UX5): the card's figures and the lit sets, read off the model's getters and holding nothing of their own. |
+| 28 | 1 | `private MapBuildings()` |  |
+
+### WHOSE (lines 30-47)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 35 | 1 | **type** `public enum Owner` | Who owns a kind: the city, a sector of the market, or the bank (its branches). |
+| 38 | 4 | `public static Owner ownerOf(Game game, BuildingsTemplate t)` | Whose a kind is. |
+| 44 | 3 | `public static boolean onMap(BuildingsTemplate t)` | Whether it is drawn on the map as a building of its own: not a street, a track or a pipe, which the map draws as lines. |
+
+### THE CARD (lines 48-119)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 64 | 9 | **type** `public record Card(BuildingsTemplate template, Owner owner, Sector sector, BuildCard.Figures does, int post...` | A building's card. |
+| 68 | 1 | `public boolean citys()` _(in MapBuildings.Card)_ | The city's, and not the market's. |
+| 71 | 1 | `public double staffed()` _(in MapBuildings.Card)_ | The share of its posts that are filled; NaN with none. |
+| 75 | 7 | `public static Card card(Game game, BuildingsTemplate t)` | The card of a kind that stands. |
+| 88 | 6 | `public static double filled(Game game, BuildingsTemplate t)` | The posts of one building of a kind that are filled this month: each type's posts, at the share its employer offers (BuildingManager.offeredShareOf(): the builders' crews laid off, Freight's trucks; the grid units' by... |
+| 96 | 9 | `public static double cost(Game game, BuildingsTemplate t)` | What one building of a kind costs to run this month: its upkeep, and its filled posts at today's wages (BuildCard.runningCost() for a kind whose employer offers every post). |
+| 107 | 12 | `private static double offered(Game game, BuildingsTemplate t, JobType job)` | The posts of a type one building of a kind offers this month. |
+
+### THE LIT SETS (lines 120-214)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 125 | 4 | **type** `public record Kind(BuildingsTemplate template, Owner owner, long standing, long onSite)` | One kind of a lit set: its template, whose it is, how many stand and how many are on site. |
+| 127 | 1 | `public boolean citys()` _(in MapBuildings.Kind)_ | The city's, and not the market's. |
+| 134 | 26 | **type** `public record Lit(String key, String title, List<Kind> kinds)` | A set of buildings a page asks the map to light: what it is of, and its kinds, the most standing first - every kind the map draws, the ones with none standing too, so that a count that moves from nothing lights withou... |
+| 137 | 7 | `public boolean[] types()` _(in MapBuildings.Lit)_ | The types lit, by id. |
+| 146 | 1 | `public long standing()` _(in MapBuildings.Lit)_ | How many buildings stand in it. |
+| 149 | 1 | `public long onSite()` _(in MapBuildings.Lit)_ | ...and how many are on site, which have no place on the map yet. |
+| 152 | 4 | `public boolean has(int type)` _(in MapBuildings.Lit)_ | Whether a type is lit. |
+| 158 | 1 | `public List<Kind> present()` _(in MapBuildings.Lit)_ | The kinds with any standing or on site: the legend's rows. |
+| 162 | 12 | `public static Lit of(Game game, String key, String title, Predicate<BuildingsTemplate> takes)` | A set of the kinds a test takes, of those the map draws; null where it takes none. |
+| 176 | 4 | `public static Lit works(Game game, Sector sector)` | A sector's works: the kinds it owns, and the city's it works (Freight's sea terminals). |
+| 182 | 3 | `public static Lit kind(Game game, BuildingsTemplate t)` | One kind, the city's or the market's: what Build's selected kind lights (UX7's placing ghost stands beside it). |
+| 187 | 6 | `public static Lit serving(Game game, String key, String title, List<BuildAdvice.Measure> measures)` | The kinds that serve any of some measures: a system's page, or a need's. |
+| 202 | 12 | `public static Lit need(Game game, CityNeeds.Need need)` | What a need lights: the kinds that would answer it - the city's own for a measure of the city's job, the builders', the homes' and the grocers' works for theirs - or null for one no building answers (the treasury's, t... |
+

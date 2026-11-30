@@ -10,6 +10,8 @@ adds its line here, not in `CLAUDE.md`.
 
     src/main/java/ham/citybuildersim/
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
+        MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
+        MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
         TownGridCheck.java         power for a small town: the POWER row at the lesser of plants and wires, the 5 MW unit ordered as a town grows past 10 MW, the grid units' posts at the load, the months on the way at the site's pace, and the money audit over them (ASH1)
@@ -995,7 +997,10 @@ adds its line here, not in `CLAUDE.md`.
                                    line on top, Esc and the number keys, the zoom in the map's gutter; the rail's minimap,
                                    0.7.134 to UX2, went with it, MiniMapFrame's arithmetic staying for the map) with
                                    FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
-                                   from outside), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
+                                   from outside), and MapCards.java (UX5: the clicked building's card and the lit set's legend over
+                                   the ground, the pages' sets, "On the map") with MapLit.java (the set drawn over the map's own
+                                   picture: outlines, tiles past 4,000 boxes, districts far out) and MapBench.java (the map clicked
+                                   and read in FrameBench's window for MapHooksCheck, UiSteadyCheck and the pictures), and HeadlineRow.java and HeadlineTile.java (UX2: the strip's
                                    figures, out of UserInterface; a figure's line yields to the tooltip when the
                                    row lacks the room, as at the laptop's 1,536 window), and
                                    CapChips.java (0.8.17, batch CD2: the highest yield a

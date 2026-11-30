@@ -332,7 +332,7 @@ final class MapCards {
         MapBuildings.Card c = MapBuildings.card(ui.game, t);
         List<Node> kids = new ArrayList<>();
 
-        StackPane tile = Kept.stack(Pieces.icon(iconOf(t), lookOf(t), 18));
+        StackPane tile = Kept.stack(Pieces.icon(BuildingLook.icon(t), BuildingLook.colour(t), 18));
         tile.setMinSize(30, 30);
         Pieces.prefSize(tile, 30, 30);
         tile.setMaxSize(30, 30);
@@ -444,10 +444,6 @@ final class MapCards {
         String[] at = ServicesScreen.pageFor(m);
         return new Door(at[0] + (ServicesScreen.OVERVIEW.equals(at[1]) ? "" : " › " + at[1]), () -> ui.servicesScreen.open(at[0], at[1]));
     }
-
-    private static String iconOf(BuildingsTemplate t) { return Icons.INDUSTRY; }
-
-    private static String lookOf(BuildingsTemplate t) { return Palette.TEXT_LABEL; }
 
     /* =====================================================================
        THE LIT SET'S LEGEND

@@ -40,7 +40,7 @@ public final class MapBench {
     public static final double NEAR = 8;
 
     /** The scale a business's works are pictured at (px a plot): the middle view. */
-    private static final double MIDDLE = 2;
+    private static final double MIDDLE = 5;
 
     /** How long a building's tile is waited for (ms). */
     private static final long TILE_WAIT_MS = 8_000;
@@ -234,6 +234,15 @@ public final class MapBench {
     /** The card's words, in order. */
     public List<String> cardWords() throws Exception { return fx(() -> words(ui.frame.cards.card)); }
 
+    /** The card's icon, as its outline's path. */
+    public String cardIcon() throws Exception {
+        return fx(() -> {
+            String[] found = new String[1];
+            walk(ui.frame.cards.card, n -> { if (found[0] == null && n instanceof javafx.scene.shape.SVGPath p) found[0] = p.getContent(); });
+            return found[0];
+        });
+    }
+
     /** The lit legend's box on the canvas, {x, y, width, height}, or null while it is not shown. */
     public double[] legendBox() throws Exception { return fx(() -> placed(ui.frame.cards.legend)); }
 
@@ -320,6 +329,10 @@ public final class MapBench {
     /** The ground with a card open: the first elementary school the map draws, else its first building of the city's, else any. */
     static void pictureCard(UserInterface ui, Game g) {
         clear(ui);
+        whenPlanned(g, PLAN_TRIES, () -> openCard(ui, g));
+    }
+
+    private static void openCard(UserInterface ui, Game g) {
         BuildingsTemplate pick = null;
         for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
             if (g.getBuildingManager().getQuantity(t.getId()) == 0 || !BuildingVisual.of(t).drawn()) continue;
@@ -342,18 +355,31 @@ public final class MapBench {
         ui.sectorScreen.openSectorBooks(s, SectorScreen.SECTOR_HOME);
         List<Frame.Crumb> path = ui.frame.path();
         ui.frame.cards.showPage(path.get(path.size() - 1));
-        onWorks(ui, g, s);
+        whenPlanned(g, PLAN_TRIES, () -> onWorks(ui, g, s));
     }
 
     /** A business's books in the panel beside the map, its works lit (mockup 2): the books given a narrow form for the picture. */
     static void picturePanel(UserInterface ui, Game g) {
         clear(ui);
         Sector s = books(g);
-        ui.frame.showGround();
-        onWorks(ui, g, s);
         ui.sectorScreen.openSectorBooks(s, SectorScreen.SECTOR_HOME);
         ui.frame.narrow.add(ui.currentScreen);
         ui.redraw();
+        whenPlanned(g, PLAN_TRIES, () -> onWorks(ui, g, s));
+    }
+
+    /** How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. */
+    private static final int PLAN_TRIES = 600, PLAN_LOOK_MS = 50;
+
+    /** Run on the FX thread once the map's every plan is drawn: the window's worker may have one in hand. */
+    private static void whenPlanned(Game g, int tries, Runnable then) {
+        if (plan(g.getCityMap()) || tries <= 0) {
+            then.run();
+            return;
+        }
+        javafx.animation.PauseTransition wait = new javafx.animation.PauseTransition(javafx.util.Duration.millis(PLAN_LOOK_MS));
+        wait.setOnFinished(e -> whenPlanned(g, tries - 1, then));
+        wait.play();
     }
 
     /** The view at the middle scale on the first of a business's works the map draws. */
@@ -397,7 +423,6 @@ public final class MapBench {
     private static CityMap.Standing middle(Game g, BuildingsTemplate t) {
         boolean[] wanted = new boolean[t.getId() + 1];
         wanted[t.getId()] = true;
-        plan(g.getCityMap());
         List<CityMap.Standing> all = standing(g.getCityMap(), wanted);
         if (all.isEmpty()) return null;
         double mx = 0, my = 0;

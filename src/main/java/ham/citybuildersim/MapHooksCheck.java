@@ -388,7 +388,7 @@ public class MapHooksCheck {
             MapBuildings.Card c = MapBuildings.card(g, t);
             if (c.owner() == MapBuildings.Owner.CITY) city++; else if (c.owner() == MapBuildings.Owner.SECTOR) market++; else bank++;
             List<String> words = b.cardWords();
-            boolean told = words.contains(t.getName()) && words.contains(MapBench.owner(c)) && words.contains(MapBench.figure(c.does()))
+            boolean told = words.contains(t.getName()) && ham.citybuildersim.ui.BuildingLook.icon(t).equals(b.cardIcon()) && words.contains(MapBench.owner(c)) && words.contains(MapBench.figure(c.does()))
                     && words.contains(MapBench.money(c.cost()))
                     && (c.posts() == 0 ? !words.contains("Staff") : words.contains(MapBench.people(c.filled()) + " of " + MapBench.people(c.posts())));
             if (!told) {
@@ -405,7 +405,7 @@ public class MapHooksCheck {
         check("every kind the city's map draws is drawn where the map says one stands (" + one.size() + " kinds)", unseen == 0 && one.size() >= CLICKED_LEAST, unseen + " unseen" + odd);
         check("a click on each opens its own card (" + city + " the city's, " + market + " the market's, " + bank + " the bank's)",
                 unopened == 0 && city > 30 && market > 50 && bank == 1, unopened + " not" + odd);
-        check("...its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them", wrongWords == 0, wrongWords + " not" + odd);
+        check("...its icon, its name, its owner, its figure, its staff and its cost a month the model's getters', as the window formats them", wrongWords == 0, wrongWords + " not" + odd);
         check("...beside the building and inside the view", badly == 0, badly + " not" + odd);
         check("...and the building outlined", unmarked == 0, unmarked + " not");
     }
