@@ -193,7 +193,7 @@ public class PackagingCheck {
         check("a cache holding every pinned archive fetches nothing and passes", inPlace.isEmpty(), inPlace.toString());
 
         System.out.println("--- a lost notice or terms file stops the build ---");
-        for (String lost : List.of("legal/microsoft/NOTICE.txt", "legal/microsoft/LICENSE-vc-runtime-2015-2022.txt", "legal/microsoft/LICENSE-windows-sdk.txt", "legal/openjfx/LICENSE",
+        for (String lost : List.of("legal/microsoft/NOTICE.txt", "legal/microsoft/LICENSE-vc-runtime-2015-2022.txt", "legal/microsoft/LICENSE-windows-sdk.txt", "legal/openjfx/LICENSE", "legal/lucide/LICENSE",
                 "data/world-ATTRIBUTION.txt", "data/earth-2-ATTRIBUTION.txt", "runtime/NOTICE", "source/README.txt", "legal/source-archives.properties")) {
             Fixture g = staged();
             Files.delete(g.image().resolve(lost));
