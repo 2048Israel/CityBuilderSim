@@ -122,7 +122,10 @@ the compile, the pick, the maps, Stale and the tree stay on the laptop, as do `-
   whole, on the laptop or on whichever frees first.
 - **On the laptop, as a hand run does:** one harness JVM at a time, each asked for just
   before it starts (`check-box.sh --admit`): under 85% committed and no gate or dry run
-  there (`docs/contract.md`, section 4). `--here` and a machine with no box asked of it
+  there (`docs/contract.md`, section 4), `gate.sh` seen from its first line. A harness
+  that runs already when a gate starts there (the box is down) plays to its end beside
+  it: the gate does not wait, and its AllChecks holds its further JVMs while commit, RAM
+  or CPU is short, as beside anything else there (MG1). `--here` and a machine with no box asked of it
   run as before, three at a time under AllChecks' own guard.
 - **Three run at once** (`SLOTS`), each a pool of three like a gate's. Nine middle
   harnesses (266 s of them in a gate) took 152 s alone, 199 s each for two checks at once, 256 for

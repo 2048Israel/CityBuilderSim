@@ -109,7 +109,8 @@ room() {   # PCT, the laptop's committed share; true while it may take the run (
     [ "${PCT:-100}" -lt "$ROOM" ]
 }
 admits() {   # true while the laptop takes a harness; else NO, why not (FB8's gate there timed out under builders' long runs)
-    if grep -a -l 'cbs-gate-[^/]*/ship\.sh' "${CBS_PROC:-/proc}"/[0-9]*/cmdline 2> /dev/null | grep -q .; then NO='a gate or dry run is on the laptop'
+    # gate.sh, from its first line, and the wrapper it starts: an argument of a process, so no shell whose words name one
+    if LC_ALL=C grep -a -z -q -x -E '(.*/)?gate\.sh|.*/cbs-gate-[^/]*/ship\.sh' "${CBS_PROC:-/proc}"/[0-9]*/cmdline 2> /dev/null; then NO='a gate or dry run is on the laptop'
     elif room; then NO=
     else NO="the laptop is at ${PCT:-an unread }% committed (it takes one under $ROOM%)"; fi
     [ -z "$NO" ]

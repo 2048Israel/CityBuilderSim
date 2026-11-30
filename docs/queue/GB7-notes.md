@@ -57,8 +57,9 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
     killed outright. The run's folder, its scratch included (`java.io.tmpdir`), goes with it; what a killed serve left is swept
     by the next check.
 12. **The laptop, whenever the box does not take it, as a hand run:** one harness JVM at a time (`-Dcbs.parallel=1`), and before
-    each AllChecks asks `check-box.sh --admit`: under 85% committed, read then, and no gate or dry run on the laptop (the
-    `cbs-gate-*/ship.sh` of `gate.sh` in `/proc`, which Git Bash has too). A no waits 10 s and asks again. A whole suite here is
+    each AllChecks asks `check-box.sh --admit`: under 85% committed, read then, and no gate or dry run on the laptop
+    (`gate.sh` from its first line, or its `cbs-gate-*/ship.sh`, a whole argument of a process in `/proc`, which Git Bash has too; a
+    shell whose words name it, or the laptop's end of a box gate, `gate-box.sh`, is none). A no waits 10 s and asks again. A whole suite here is
     then about twice as long as three at a time; it is the fall back, and the lanes' JVMs are the reason for the batch. `--here`
     is a hand run already and stays as it was, as does a machine with no box named. **No box answers:** the laptop so,
     said on a line, and one mail to `jerus` an outage, not one a check (`~/.cbs-gate-box-down`, removed when it answers). Over 85%,
@@ -151,7 +152,7 @@ time, so only a harness near 5 s can be misjudged by it, and its next run mends 
 ## 6. One in, one out
 
 The rules a session reads, which the rule is for, come out even (`git diff --numstat origin/main`): `contract.md` +10 -10,
-`CLAUDE.md` +5 -5, `slice.md` +2 -2, `orchestrator.md` +4 -4, **+21 -21 together**. The details are `gatebox.md`'s (+49 -4), and
+`CLAUDE.md` +5 -5, `slice.md` +2 -2, `orchestrator.md` +4 -4, **+21 -21 together**. The details are `gatebox.md`'s (+52 -4), and
 `tree.md` has its entry (+5). What went: the wording the new default makes idle (one at a time, no JVM beyond `--fast` beside a gate,
 no builder's full pick beside an ensemble), and words said elsewhere.
 
@@ -184,6 +185,10 @@ were: `check-box.sh` +182, `batch-check.sh` +25 -8, `gate-box.sh` +1, `AllChecks
    at its limit with the check run here.
 3. **P1, the fall back beside a laptop gate:** call 12. The self-test holds a run beside a gate, and between two harnesses for memory
    and for a gate, finds a live `cbs-gate-*/ship.sh` in the real `/proc`, and has the real AllChecks held at 88% and let go at 50%.
+   The second look found the gate's preparation unseen (its clone and fetch, before the wrapper): now `gate.sh` itself is seen. The
+   self-test holds a real `gate.sh` at its clone and finds it in `/proc`, with a check that waits beside it (red on dadd91c61), and
+   tells it from a shell that names it and from a box gate's client. The overlap left, a harness that runs when a laptop gate starts,
+   is in `gatebox.md`: not mended, as the gate would have to wait for a check or stop one, and it is there only with the box down.
 4. **One in, one out:** section 6.
 
 ## 9. Records

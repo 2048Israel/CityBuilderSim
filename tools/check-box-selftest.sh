@@ -4,7 +4,7 @@
 # and what a stopped run leaves. The box's slots and what comes there need its flock and /proc: those cases skip on the laptop.
 #   sh tools/check-box-selftest.sh      twenty minutes on the laptop, seven on the box; exit: the failed cases. CBS_BOXTEST_KEEP=1 keeps the area.
 # WHY (GB7): every builder's check goes this way, and one that says green when the box says red ships the red.
-unset CBS_GATE_RUN CBS_SHIP_COPY CBS_GATE_ON_BOX CBS_CHECK_PART CBS_KNOWN_REDS CBS_REJUDGE CBS_GATE_NIGHTLY JDK_JAVA_OPTIONS CBS_LOCKED
+unset CBS_GATE_RUN CBS_SHIP_COPY CBS_GATE_ON_BOX CBS_CHECK_PART CBS_KNOWN_REDS CBS_REJUDGE CBS_GATE_NIGHTLY JDK_JAVA_OPTIONS CBS_LOCKED CBS_PROC
 SRC=$(cd "$(dirname "$0")/.." && pwd) || exit 2
 TA=$(mktemp -d "${TEMP:-/tmp}/cbs-check-selftest-XXXXXXXX") || exit 2; TA=$(cd "$TA" && pwd)
 FAILS=0; N=0
@@ -53,14 +53,14 @@ while [ "$#" -gt 0 ]; do case "$1" in -o) shift 2 ;; -n) shift; exec < /dev/null
 sh -c 'echo $$ > "$TA/ssh.pid"; exec cat' | env -u CBS_KNOWN_REDS -u CBS_GATE_NIGHTLY -u JDK_JAVA_OPTIONS HOME="$TA/boxhome" sh -c "$2"   # ssh.pid killed is the connection dropped
 STUB
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$TA/bus.log"\n' > bin/bus
-printf '#!/bin/sh\ncase "$HOME: $* " in */boxhome:*" fetch "*) while [ -e "$TA/hang" ]; do date +%%s > "$TA/fetch.tick"; sleep 1; done ;; esac\nexec "$REAL_GIT" "$@"\n' > bin/git
+printf '#!/bin/sh\ncase "$HOME: $* " in */boxhome:*" fetch "*) while [ -e "$TA/hang" ]; do date +%%s > "$TA/fetch.tick"; sleep 1; done ;; *" clone -q --no-hardlinks "*) : > "$TA/clone.tick"; while [ -e "$TA/hang" ]; do sleep 1; done; exit 1 ;; esac\nexec "$REAL_GIT" "$@"\n' > bin/git
 printf '#!/bin/sh\ncase $* in *boxhome/cbs/runs/check-*) [ ! -f "$TA/says" ] || { read -r s < "$TA/says"; [ "$s" != fail ] || exit 1; [ "$s" = nothing ] || echo "$s"; exit 0; } ;; esac\nexec "$REAL_MKTEMP" "$@"\n' > bin/mktemp
 chmod +x bin/*; echo 50 > pct
 # the repository: the files under test and harnesses of one line
 export GIT_CONFIG_GLOBAL="$TA/gitconfig"; git config --global user.name selftest; git config --global user.email selftest@example.invalid; git config --global core.autocrlf false
 git init -q --bare origin.git; git -C origin.git symbolic-ref HEAD refs/heads/main; git init -q w1; git -C w1 symbolic-ref HEAD refs/heads/main
 J=src/main/java/ham/citybuildersim; mkdir -p "w1/$J" w1/tools w1/docs/notes
-cp "$SRC/batch-check.sh" w1/; for f in check-box gate-box bus pick known-reds check-data; do cp "$SRC/tools/$f.sh" w1/tools/; done; cp "$SRC/$J/KnownReds.java" "w1/$J/"
+cp "$SRC/batch-check.sh" w1/; for f in check-box gate-box gate bus pick known-reds check-data; do cp "$SRC/tools/$f.sh" w1/tools/; done; cp "$SRC/$J/KnownReds.java" "w1/$J/"
 for h in Aa Bb Nn; do echo "// ${h}Check" > "w1/$J/${h}Check.java"; done
 printf '    static final String[] HARNESSES = { "AaCheck", "BbCheck", "NnCheck", "CcCheck" };\n    static final List<String> NIGHTLY = List.of(\n            "NnCheck");\n' > "w1/$J/AllChecks.java"
 printf '## Which harnesses read which class\n\n| [Aa](x) | AaCheck |\n' > w1/docs/harnesses.md; echo '# gate' > w1/docs/notes/gate.txt
@@ -69,7 +69,7 @@ git -C w1 add -A; git -C w1 commit -q -m main; git -C w1 remote add origin "$TA/
 git clone -q origin.git boxhome/cbs/main; git -C w1 worktree add -q -b batch/W2 ../w2; git -C w1 checkout -q -b batch/W1
 set_() { echo "// $2" > "$TA/w1/$J/$1.java"; }   # what a harness's source says, uncommitted
 check() { D=$1; shift; ( cd "$TA/$D" && HOME="$TA/home" PATH="$TA/bin:$PATH" CBS_BUS="$TA/bin/bus" CBS_GATE_SSH="$TA/bin/fake-ssh" CBS_GATE_HOST="${BOXNAME-box}" \
-    CBS_PROC="$TA/proc" CBS_CHECK_POLL=1 CBS_ME=builder sh ./batch-check.sh "$@" ) > "$TA/${OUTF:-out.txt}" 2>&1; RC=$?; }
+    CBS_PROC="${CBS_PROC:-$TA/proc}" CBS_CHECK_POLL=1 CBS_ME=builder sh ./batch-check.sh "$@" ) > "$TA/${OUTF:-out.txt}" 2>&1; RC=$?; }
 verdict() { grep -E '^(suite|    )' "$TA/out.txt" | grep -v 'docs/\|tools/\|src/\|^    [ M?][ M?] '; }
 ran() { : > "$TA/runs.log"; check "$@"; WHERE=$(cut -d ' ' -f1 "$TA/runs.log" | sort -u | tr '\n' ' '); }
 left() { [ -z "$(ls -d "$TA"/boxhome/cbs/runs/check-* 2> /dev/null)" ]; }
@@ -129,7 +129,13 @@ check w1 AaCheck; LABEL='...once an outage, not once a check'; ok test "$(wc -l 
 echo 90 > pct; : > runs.log; OUTF=wait.txt check w1 AaCheck & WP=$!; upto "grep -q 'waits for either' '$TA/wait.txt'"
 LABEL='...and over 85% it waits, said'; ok sh -c "grep -q 'the laptop is at 90% committed (it takes one under 85%), so this check waits for either' '$TA/wait.txt' && [ ! -s '$TA/runs.log' ]"
 rm -f boxdown; wait "$WP"; LABEL='...and takes the box when it answers again'; ok grep -q '^box ' runs.log; ok test ! -e home/.cbs-gate-box-down
-echo 50 > pct; gate() { mkdir proc/7; printf 'sh\0/tmp/cbs-gate-XX-12345678/ship.sh\0batch/XX\0' > proc/7/cmdline; }   # a gate on the laptop, as its /proc shows it
+echo 50 > pct; gate() { mkdir -p proc/7; printf "${1:-sh\\0/tmp/cbs-gate-XX-12345678/ship.sh\\0batch/XX\\0}" > proc/7/cmdline; }   # a gate on the laptop, as its /proc shows it
+admit() { CBS_PROC="$TA/proc" PATH="$TA/bin:$PATH" bash w1/tools/check-box.sh --admit > out.txt; R1=$?; }
+for c in 'sh\0tools/gate.sh\0XX\0--dry-run\0' '/usr/bin/sh\0/c/a b/tools/gate.sh\0XX\0' 'sh\0/tmp/cbs-gate-XX-12345678/ship.sh\0batch/XX\0'; do
+    gate "$c"; admit; LABEL="a gate on the laptop is seen: $(printf "$c" | tr "\000" " ")"; ok sh -c "[ $R1 = 1 ] && grep -q -x 'a gate or dry run is on the laptop' '$TA/out.txt'"; done
+for c in 'bash\0-c\0sh tools/gate.sh XX > o; sh tools/wait.sh\0' 'sh\0/c/x/tools/gate-box.sh\0XX\0--dry-run\0' 'sh\0/tmp/cbs-gate-selftest/r/tools/nightly.sh\0'; do
+    gate "$c"; admit; LABEL="no gate on the laptop: $(printf "$c" | tr "\000" " ")"; ok test "$R1" = 0; done
+rm -r proc/7
 : > boxdown; gate; : > runs.log; OUTF=wait.txt check w1 AaCheck & WP=$!; upto "grep -q 'waits for either' '$TA/wait.txt'"
 LABEL='beside a gate on the laptop it waits, said'; ok sh -c "grep -q 'a gate or dry run is on the laptop, so this check waits for either' '$TA/wait.txt' && [ ! -s '$TA/runs.log' ]"
 rm -r proc/7; wait "$WP"; LABEL='...until that ends'; ok grep -q '^here ' runs.log
@@ -139,6 +145,10 @@ set_ AaCheck HOLDS; : > hold; rm -f here.held ask.txt w1/target/checks/BbCheck.l
 echo 88 > pct; rm -f hold; upto "grep -q 88 '$TA/ask.txt'"; LABEL='...and its next one waits while the laptop is over its commit'; ok sh -c "grep -q -x 'the laptop is at 88% committed (it takes one under 85%)' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
 gate; echo 50 > pct; upto "grep -q gate '$TA/ask.txt'"; LABEL='...and while a gate is there'; ok sh -c "grep -q -x 'a gate or dry run is on the laptop' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
 rm -r proc/7; wait "$WP"; LABEL='...and then runs'; ok grep -q -x 'here ran BbCheck' w1/target/checks/BbCheck.log; git -C w1 checkout -q -- "$J"; rm -f boxdown
+: > hang; rm -f clone.tick; ( cd w1 && CBS_GATE_HOST= TMP="$TA" PATH="$TA/bin:$PATH" exec sh tools/gate.sh XX --dry-run ) > gate.txt 2>&1 & GP=$!; upto "test -e '$TA/clone.tick'"
+LABEL='gate.sh itself, at its clone, is seen in the real /proc'; PATH="$TA/bin:$PATH" bash w1/tools/check-box.sh --admit > out.txt; R1=$?; ok sh -c "[ $R1 = 1 ] && grep -q -x 'a gate or dry run is on the laptop' '$TA/out.txt'"
+: > boxdown; : > runs.log; OUTF=wait.txt CBS_PROC=/proc check w1 AaCheck & WP=$!; upto "grep -q 'waits for either' '$TA/wait.txt'"; LABEL='...and no harness starts beside it'
+ok sh -c "grep -q 'a gate or dry run is on the laptop, so this check waits for either' '$TA/wait.txt' && [ ! -s '$TA/runs.log' ]"; rm -f hang; wait "$GP"; rm -f boxdown; wait "$WP"; rm -rf cbs-gate-XX-*
 mkdir cbs-gate-XX-87654321; printf 'while [ ! -e "$TA/gate.done" ]; do sleep 1; done\n' > cbs-gate-XX-87654321/ship.sh; sh "$TA/cbs-gate-XX-87654321/ship.sh" batch/XX & GP=$!; sleep 1
 LABEL='a gate that runs is seen in the real /proc'; PATH="$TA/bin:$PATH" bash w1/tools/check-box.sh --admit > out.txt; R1=$?; ok sh -c "[ $R1 = 1 ] && grep -q -x 'a gate or dry run is on the laptop' '$TA/out.txt'"; : > gate.done; wait "$GP"
 if [ -f "$SRC/target/classpath.txt" ]; then   # the real AllChecks, asking the real question of a faked laptop
