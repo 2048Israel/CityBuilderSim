@@ -1,4 +1,4 @@
-# FrameBench.java - 620 lines · 85 methods · 1 constants · interface
+# FrameBench.java - 689 lines · 89 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/FrameBench.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > (UserInterface.start at 1920x1080 on a transparent stage off the screen) with the frame's handles: every reading and
 > every press runs on the FX thread and is followed by the layout's pulses.
 
-**Uses:** [PagePictures](PagePictures.md) (9), [Frame](Frame.md) (9), [FollowBench](FollowBench.md) (8), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (10), [PagePictures](PagePictures.md) (9), [Frame](Frame.md) (8), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [Palette](Palette.md) (2), [ServicesScreen](ServicesScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [MapView](MapView.md) (1), [HeadlineTile](HeadlineTile.md) (1), [Kept](Kept.md) (1)
 
 **Used by (1):** [FrameCheck](FrameCheck.md)
 
@@ -21,6 +21,14 @@
 | 67 | · the frame's dials, for the harness to assert against |
 | 77 | · readings |
 | 379 | · presses |
+
+## Enum constants
+
+| line | constant | says |
+|---:|---|---|
+| 555 | `FrameBench.Press.PRIMARY` |  |
+| 555 | `FrameBench.Press.SECONDARY` |  |
+| 555 | `FrameBench.Press.FLAG` |  |
 
 ## Constants
 
@@ -41,7 +49,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 590 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
+| 31 | 659 | **type** `public final class FrameBench` | The real window on a city, for FrameCheck (UX2): the frame as the player meets it - the map on the ground, a rail button's page in the wide sheet or the panel, the path line, the keys, the zoom - asked and pressed fro... |
 | 41 | 20 | `public FrameBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 63 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 
@@ -106,7 +114,7 @@
 | 374 | 1 | `public List<String> railKeys() throws Exception` | The rail's keys, top to foot. |
 | 377 | 1 | `public String tabOf(String screen) throws Exception` | The screen a rail key opens (UserInterface.replayTabOf() backwards: the tab's home). |
 
-### presses (lines 379-620)
+### presses (lines 379-689)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -132,14 +140,19 @@
 | 500 | 1 | `public void redraw() throws Exception` | The page on show drawn again, as the clock does after a month. |
 | 503 | 1 | `public void month() throws Exception` | A month played and the page drawn again, as the clock does. |
 | 514 | 8 | `public void monthGrowing(double px) throws Exception` | A month played and the page drawn again, the page's content made this many pixels taller at its foot in the same turn (0 takes the growth away): a page a month makes taller, then shorter, whatever the city did (FrameC... |
-| 527 | 10 | `public void monthWithHead(double px) throws Exception` | A month played and the page drawn again, the path line over the page this many pixels taller in the same turn (0 puts it back): a page whose window a month makes shorter, as a head above a scroller that gains a line d... |
-| 543 | 8 | `public void monthWithLateHead(double px) throws Exception` | A month played and the page drawn again, the path line over the page made this many pixels taller (0 puts it back) only once the first frame after the draw has been laid out: a page whose layout settles a frame late, ... |
-| 553 | 6 | `public void monthGrowingLate(double px) throws Exception` | A month played and the page drawn again, its content made this many pixels taller at its foot (0 takes it away) only once the first frame after the draw has been laid out. |
-| 561 | 17 | `private void late(Runnable change) throws Exception` | The month and its redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
-| 580 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
-| 583 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
-| 590 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
-| 596 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
-| 602 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
-| 617 | 3 | `public void shut() throws Exception` | The stage put away. |
+| 527 | 7 | `public void monthWithHead(double px) throws Exception` | A month played and the page drawn again, the path line over the page this many pixels taller in the same turn (0 puts it back): a page whose window a month makes shorter, as a head above a scroller that gains a line d... |
+| 540 | 5 | `public void monthWithLateHead(double px) throws Exception` | A month played and the page drawn again, the path line over the page made this many pixels taller (0 puts it back) only once the first frame after the draw has been laid out: a page whose sizes change after that frame... |
+| 547 | 6 | `public void monthGrowingLate(double px) throws Exception` | A month played and the page drawn again, its content made this many pixels taller at its foot (0 takes it away) only once the first frame after the draw has been laid out. |
+| 555 | 1 | **type** `public enum Press` | How redrawPressedLate() takes hold of the thumb: the window's press with the first button or the second (the pressed flag is the first's alone), or the flag with no press heard. |
+| 565 | 27 | `public double[] redrawPressedLate(double px, Press how) throws Exception` | The page drawn again in place, no month played; once the first frame after the draw has been laid out, the page scroller's thumb pressed where it stands, then the path line made this many pixels taller, the pointer ne... |
+| 594 | 6 | `private static Node thumb(ScrollPane sp)` | A scroller's vertical thumb. |
+| 602 | 18 | `private static void press(Node thumb, Press how, boolean down)` | The thumb pressed or let go of: through the scene's own mouse entry, at the thumb's middle, or its bar's pressed flag alone. |
+| 622 | 6 | `private void head(double px)` | The path line over the page made this many pixels taller than its own height. |
+| 630 | 17 | `private void late(boolean month, Runnable change) throws Exception` | The month, or none, and the redraw, then the change made in the scene's post-layout pulse of the first frame after them, so the next frame is the first to lay it out. |
+| 649 | 1 | `public void cinematic(boolean on) throws Exception` | Replay's cinematic mode on or off (the chrome taken away). |
+| 652 | 6 | `private static void click(Node n)` | A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. |
+| 659 | 5 | `private static MouseEvent mouse(Node n, javafx.event.EventType<MouseEvent> type, boolean down)` |  |
+| 665 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 671 | 13 | `private void settle() throws Exception` | Three pulses and their layout. |
+| 686 | 3 | `public void shut() throws Exception` | The stage put away. |
 

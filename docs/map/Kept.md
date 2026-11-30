@@ -1,4 +1,4 @@
-# Kept.java - 1,137 lines · 103 methods · 9 constants · interface
+# Kept.java - 1,156 lines · 104 methods · 9 constants · interface
 
 `ham/citybuildersim/ui/Kept.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -85,7 +85,7 @@
 | 920 | `Kept.AT_END` | `1e-9` | A scroller's vvalue within this fraction of its span of an end is at that end: the end it was set to, to the float. |
 | 923 | `Kept.QUIET_PULSES` | `2` | Frames in a row that move no held scroller's content or window before a kept draw's hold lets go: its layout has settled. |
 | 926 | `Kept.MAX_PULSES` | `60` | The most frames a kept draw's hold lasts, settled or not (a second at sixty frames), so a page that never stops moving is let go. |
-| 968 | `Kept.Places.KEPT` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among for those under its page, so it never walks the page's nodes (12,725 on Build > Industry, 1.8 ms a month). |
+| 971 | `Kept.Places.KEPT` | `Collections.newSetFromMap(new java.util.WeakHashMap<>())` | Every scroller a kept page has made (Kept.of() files each, kept or new), held weakly: the ones a draw looks among for those under its page, so it never walks the page's nodes (12,725 on Build > Industry, 1.8 ms a month). |
 
 ## Fields (state)
 
@@ -121,27 +121,28 @@
 | 621 | `private ObservableList<Node> stage` |  |
 | 622 | `private ObservableList<ColumnConstraints> columns` |  |
 | 623 | `private ObservableList<RowConstraints> rows` |  |
-| 962 | `private static java.lang.ref.WeakReference<Places> pending` | The hold waiting for its layout to settle: one at a time, on the FX thread; held weakly, so a window dropped while its hold waits (no frame comes to end it) is never kept by it. |
-| 970 | `private final List<Place> places` |  |
-| 971 | `private final Runnable pulse` |  |
-| 972 | `private Scene scene` |  |
-| 973 | `private boolean closed` |  |
-| 975 | `private boolean stirred` | Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. |
-| 976 | `private int quiet, pulses` |  |
-| 980 | `final ScrollPane at` |  |
-| 981 | `final Node content` |  |
-| 982 | `final double value, px` |  |
-| 983 | `final int end` |  |
-| 984 | `double tall, window` |  |
-| 985 | `boolean theirs, putting` |  |
-| 986 | `javafx.beans.value.ChangeListener<Number> moved` |  |
-| 987 | `javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized` |  |
+| 965 | `private static java.lang.ref.WeakReference<Places> pending` | The hold waiting for its layout to settle: one at a time, on the FX thread; held weakly, so a window dropped while its hold waits (no frame comes to end it) is never kept by it. |
+| 973 | `private final List<Place> places` |  |
+| 974 | `private final Runnable pulse` |  |
+| 975 | `private Scene scene` |  |
+| 976 | `private boolean closed` |  |
+| 978 | `private boolean stirred` | Whether a held scroller's content or window moved since the last frame; the frames in a row that moved none, and all of them. |
+| 979 | `private int quiet, pulses` |  |
+| 983 | `final ScrollPane at` |  |
+| 984 | `final Node content` |  |
+| 985 | `final double value, px` |  |
+| 986 | `final int end` |  |
+| 987 | `double tall, window` |  |
+| 988 | `boolean theirs, putting` |  |
+| 989 | `javafx.beans.value.ChangeListener<Number> moved` |  |
+| 990 | `javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized` |  |
+| 991 | `javafx.event.EventHandler<MouseEvent> pressed` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 104 | 1034 | **type** `public final class Kept` | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the same code, in the order it asks for them, at the next - so a month th... |
+| 104 | 1053 | **type** `public final class Kept` | A page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): the nodes a screen's code made at its last draw, handed back to the same code, in the order it asks for them, at the next - so a month th... |
 | 106 | 1 | `private Kept()` |  |
 
 ### THE POOL, THE DRAW AND THE SCOPES (lines 108-430)
@@ -270,22 +271,23 @@
 | 902 | 4 | `static boolean held(Node n)` | Whether the player holds this node now (see {@link #grip}); a slider also counts as held while its value is changing. |
 | 911 | 5 | `static void text(TextInputControl f, String text)` | A field's text set only where it differs and never while the field has the focus: a set marks the field edited and moves its caret, and the player typing owns it. |
 
-### THE PLACE: every scroller on a kept page held in pixels across its draw (UX2, F3, 2026-11-29) (lines 917-1137)
+### THE PLACE: every scroller on a kept page held in pixels across its draw (UX2, F3, 2026-11-29) (lines 917-1156)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 959 | 178 | **type** `static final class Places` | The places of the scrollers on a page, taken in pixels before a kept draw and put back as the draw's new content is laid out. |
-| 979 | 20 | **type** `private static final class Place` _(in Kept.Places)_ | One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. |
-| 989 | 9 | `Place(ScrollPane at, double value, double px, int end)` _(in Kept.Places.Place)_ |  |
-| 1001 | 4 | `static void letGo()` _(in Kept.Places)_ | A hold still waiting for its frame let go: another draw is starting, and it takes the places afresh. |
-| 1007 | 9 | `static Places of(ScrollPane page, Node column)` _(in Kept.Places)_ | The places of a page's scroller and of every kept scroller under its column, as the last layout left them. |
-| 1018 | 4 | `private static boolean under(Node n, Node column)` _(in Kept.Places)_ | Whether a node is inside another: the other is one of its parents. |
-| 1024 | 4 | `static double run(ScrollPane sp)` _(in Kept.Places)_ | How far a scroller can travel: its content's height over its window's (px). |
-| 1029 | 10 | `private void take(ScrollPane sp)` _(in Kept.Places)_ |  |
-| 1041 | 23 | `void hold(Scene on)` _(in Kept.Places)_ | The draw is done: each place still ours is put back as the layout measures what the draw made. |
-| 1066 | 3 | `private static boolean resized(Place p)` _(in Kept.Places)_ | Whether the scroller's content or window is another height than the place was last put against: a layout's move. |
-| 1071 | 23 | `private static void put(Place p)` _(in Kept.Places)_ | One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. |
-| 1099 | 12 | `private void pulsed()` _(in Kept.Places)_ | A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES. |
-| 1112 | 14 | `private void close()` _(in Kept.Places)_ |  |
-| 1128 | 8 | `private static boolean dragged(ScrollPane sp)` _(in Kept.Places)_ | Whether the player is dragging a scroller now: its own vertical bar held, or its content where it pans. |
+| 962 | 194 | **type** `static final class Places` | The places of the scrollers on a page, taken in pixels before a kept draw and put back as the draw's new content is laid out. |
+| 982 | 21 | **type** `private static final class Place` _(in Kept.Places)_ | One scroller's place: in pixels from its top, or at its top (-1) or foot (1); and the sizes it was last put against. |
+| 993 | 9 | `Place(ScrollPane at, double value, double px, int end)` _(in Kept.Places.Place)_ |  |
+| 1005 | 4 | `static void letGo()` _(in Kept.Places)_ | A hold still waiting for its frame let go: another draw is starting, and it takes the places afresh. |
+| 1011 | 9 | `static Places of(ScrollPane page, Node column)` _(in Kept.Places)_ | The places of a page's scroller and of every kept scroller under its column, as the last layout left them. |
+| 1022 | 4 | `private static boolean under(Node n, Node column)` _(in Kept.Places)_ | Whether a node is inside another: the other is one of its parents. |
+| 1028 | 4 | `static double run(ScrollPane sp)` _(in Kept.Places)_ | How far a scroller can travel: its content's height over its window's (px). |
+| 1033 | 10 | `private void take(ScrollPane sp)` _(in Kept.Places)_ |  |
+| 1045 | 27 | `void hold(Scene on)` _(in Kept.Places)_ | The draw is done: each place still ours is put back as the layout measures what the draw made. |
+| 1074 | 3 | `private static boolean resized(Place p)` _(in Kept.Places)_ | Whether the scroller's content or window is another height than the place was last put against: a layout's move. |
+| 1079 | 23 | `private static void put(Place p)` _(in Kept.Places)_ | One place put back against the scroller's sizes now: in pixels, clamped to the run, or at its end. |
+| 1107 | 12 | `private void pulsed()` _(in Kept.Places)_ | A frame after the draw laid out: every place still ours put back once more; the hold let go once QUIET_PULSES frames in a row have moved none of its scrollers' content or window, once no place is ours, or at MAX_PULSES. |
+| 1120 | 15 | `private void close()` _(in Kept.Places)_ |  |
+| 1137 | 8 | `private static boolean grips(ScrollPane sp, javafx.event.EventTarget target)` _(in Kept.Places)_ | Whether a press on this starts a drag of the scroller: its own vertical bar (any button: the flag dragged() reads is the primary's), or anything in it where it pans. |
+| 1147 | 8 | `private static boolean dragged(ScrollPane sp)` _(in Kept.Places)_ | Whether the player is dragging a scroller now: its own vertical bar held, or its content where it pans. |
 

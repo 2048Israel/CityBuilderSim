@@ -1,4 +1,4 @@
-# FrameCheck.java - 591 lines · 14 methods · 10 constants · harnesses
+# FrameCheck.java - 605 lines · 14 methods · 10 constants · harnesses
 
 `ham/citybuildersim/FrameCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -59,50 +59,52 @@
 >      shorter, then one that gives it back, leave the place where it was to half a pixel; a scroll the player makes
 >      between months stays theirs; a page at its foot stays at its foot as it grows, and one at its top at its top.
 >      The same holds when the month's change lands a frame after its draw, the window and the foot (the second dry
->      run: a page whose layout settles a frame late, the vehicles build page on the gate box).
+>      run: a toast has the page give its corner up after that frame, the vehicles build page on the gate box).
+>      A thumb pressed while the layout is still to land is not moved under the hand: the press lets the hold go, before
+>      the pointer moves (REV-UX2 on 779bc1f6a), whichever button, and a bar found held stops a putting-back too.
 
-**Uses:** [FrameBench](FrameBench.md) (24), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1)
+**Uses:** [FrameBench](FrameBench.md) (28), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [LongPlaytest](LongPlaytest.md) (1)
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 87 | `FrameCheck.PX` | `1.5` | Two layout positions or sizes are the same to this (px): a layout's rounding. |
-| 90 | `FrameCheck.SCROLL_PX` | `3` | The scroll a crumb brings back is the page's to this (px). |
-| 93 | `FrameCheck.SCROLLED` | `240` | How far down a level's page is scrolled before it is left (px). |
-| 96 | `FrameCheck.LAPTOP_W` | `1536, LAPTOP_H = 864` | The laptop's window, in the toolkit's pixels: 1920 x 1080 at Windows' 125% scale. |
-| 99 | `FrameCheck.STRIP_PAD` | `14` | The strip's padding at its ends (UserInterface's header: 12 px), with a pixel's rounding: how far from the window's edge its right block ends. |
-| 102 | `FrameCheck.STILL_PX` | `0.5` | How far a node may move on an unchanged redraw (px): UiSteadyCheck's half a pixel. |
-| 105 | `FrameCheck.IDLE_MS` | `5000` | How long the map on the ground is given to draw what it has and stop its pump (ms). |
-| 108 | `FrameCheck.GROW_PX` | `60` | How much taller a month makes the page in section 13's fixture (px): a card's worth. |
-| 111 | `FrameCheck.HEAD_PX` | `30` | How much taller a month makes the path line over the page in section 13's fixture (px), so its window that much shorter: a line of a head. |
-| 114 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
+| 89 | `FrameCheck.PX` | `1.5` | Two layout positions or sizes are the same to this (px): a layout's rounding. |
+| 92 | `FrameCheck.SCROLL_PX` | `3` | The scroll a crumb brings back is the page's to this (px). |
+| 95 | `FrameCheck.SCROLLED` | `240` | How far down a level's page is scrolled before it is left (px). |
+| 98 | `FrameCheck.LAPTOP_W` | `1536, LAPTOP_H = 864` | The laptop's window, in the toolkit's pixels: 1920 x 1080 at Windows' 125% scale. |
+| 101 | `FrameCheck.STRIP_PAD` | `14` | The strip's padding at its ends (UserInterface's header: 12 px), with a pixel's rounding: how far from the window's edge its right block ends. |
+| 104 | `FrameCheck.STILL_PX` | `0.5` | How far a node may move on an unchanged redraw (px): UiSteadyCheck's half a pixel. |
+| 107 | `FrameCheck.IDLE_MS` | `5000` | How long the map on the ground is given to draw what it has and stop its pump (ms). |
+| 110 | `FrameCheck.GROW_PX` | `60` | How much taller a month makes the page in section 13's fixture (px): a card's worth. |
+| 113 | `FrameCheck.HEAD_PX` | `30` | How much taller a month makes the path line over the page in section 13's fixture (px), so its window that much shorter: a line of a head. |
+| 116 | `FrameCheck.PAN_WAIT_MS` | `300` | How long the map is watched for a pan after W comes up (ms): a dozen of its frames. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 73 | `static int fails` |  |
-| 74 | `static PrintStream out` |  |
+| 75 | `static int fails` |  |
+| 76 | `static PrintStream out` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 71 | 521 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
-| 76 | 4 | `static void check(String label, boolean ok)` |  |
-| 81 | 4 | `static void check(String label, boolean ok, String detail)` |  |
-| 116 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 133 | 9 | `static void month(FrameBench b) throws Exception` | A month played, its report to the console kept out of the check's. |
-| 144 | 5 | `static boolean within(double[] a, double[] b, double by)` | Two boxes the same to this much (px) in each of their four numbers. |
-| 150 | 1 | `static boolean near(double a, double b, double by)` |  |
-| 152 | 3 | `static String box(double[] b)` |  |
-| 156 | 5 | `static boolean same(double[] a, double[] b)` |  |
-| 162 | 410 | `static void run() throws Exception` |  |
-| 574 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
-| 574 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
-| 576 | 9 | `static void quietly(Step step) throws Exception` |  |
-| 586 | 1 | `static String px(double[] at)` |  |
-| 588 | 1 | `static String run(double[] at)` |  |
-| 590 | 1 | `static String view(double[] at)` |  |
+| 73 | 533 | **type** `public class FrameCheck` | The frame holds: the city's map is the window's ground, a rail button lays its page over it, and the path line, Esc, the number keys and the zoom do what UX2 says (ui/Frame). |
+| 78 | 4 | `static void check(String label, boolean ok)` |  |
+| 83 | 4 | `static void check(String label, boolean ok, String detail)` |  |
+| 118 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 135 | 9 | `static void month(FrameBench b) throws Exception` | A month played, its report to the console kept out of the check's. |
+| 146 | 5 | `static boolean within(double[] a, double[] b, double by)` | Two boxes the same to this much (px) in each of their four numbers. |
+| 152 | 1 | `static boolean near(double a, double b, double by)` |  |
+| 154 | 3 | `static String box(double[] b)` |  |
+| 158 | 5 | `static boolean same(double[] a, double[] b)` |  |
+| 164 | 422 | `static void run() throws Exception` |  |
+| 588 | 1 | **type** `interface Step` | A bench step whose own report is kept out of the check's. |
+| 588 | 1 | `void run() throws Exception` _(in FrameCheck.Step)_ |  |
+| 590 | 9 | `static void quietly(Step step) throws Exception` |  |
+| 600 | 1 | `static String px(double[] at)` |  |
+| 602 | 1 | `static String run(double[] at)` |  |
+| 604 | 1 | `static String view(double[] at)` |  |
 

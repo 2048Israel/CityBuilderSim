@@ -295,7 +295,7 @@ The checks after the mend, on the PC:
 - **KeptCheck**, run directly as the suite starts it (`-XX:SoftRefLRUPolicyMSPerMB=0`): all OK in 1,894 s,
   section 106 with it. ASH2's restated 106 is run again on the merged head once ASH2 ships.
 
-## 10. The second dry run: a page that settles a frame late (2026-11-29)
+## 10. The second dry run: a toast's room lands a frame late (2026-11-29)
 
 ASH2 shipped as 0.9.226 and was merged at `e285dcb8e`. KeptCheck passed in full on the merged head (all OK in
 1,853 s, section 106's nine "a month landing leaves the kept scroller where it was put" lines with it). Dry run 2,
@@ -303,17 +303,25 @@ ASH2 shipped as 0.9.226 and was merged at `e285dcb8e`. KeptCheck passed in full 
 `UiSteadyCheck | 4. 016-build-vehicles`, 68.3 px before, 67.5 after, of 254.0.
 
 **The cause.** The box runs the display harnesses under Monocle (`-Dglass.platform=Monocle
--Dmonocle.platform=Headless -Dprism.order=sw`). Under those flags the PC shows the same red with the same figures; in
-its own window the vehicles page does not grow that month, which is why the PC was green. A probe (scratch, not
-committed) logged every change to the page scroller's value, content and window across the month, with the stack
-that made it:
+-Dmonocle.platform=Headless -Dprism.order=sw`). Under those flags the PC shows the same red with the same figures.
+A probe (scratch, not committed) logged every change to the page scroller's value, content and window across the
+month, with the stack that made it, and the page box's padding at each frame:
 - the first frame after the draw laid the page out at its old height, 1,191 px, and the hold let go after it;
 - the next frame grew the content to 1,240 px, and the skin's step moved the place from 68.3 to 67.5 px.
 
-The 49 px is the page's own box (`rootMenu`), not its column, which stays at 1,169 px. The box's height asks for the
-column's height at the box's width, and the column is laid out at its own narrower width; the two agree only after
-the column's first layout under the new month. So the page settles a frame late, which is plain JavaFX for a height
-that hangs on a width. The real window would move the same way on any page that does it.
+The 49 px is the page box's (`rootMenu`) bottom padding, 14 px and then 63. `ToastRoom` (TS1) sets it, from a
+`runLater`, while a toast shows: 33 px of toast and its 16 px corner. Toasts come with a month's notices and leave on
+an 8.7 s timer, so whether one lands after the first frame is timing, on any machine. Nothing else on the page changed:
+its column is 1,169 px at its own width before and after.
+
+A correction. This section, the mails of 17:53 and 18:46 and `8e7b51f11`'s message first gave another cause: the
+column's height asked at two widths, under the box's fonts. That was inferred and never measured, and it was wrong. So
+was the line that the page does not grow that month in the PC's own window: not measured. The figures, the late
+landing and the mend are as they were.
+
+What is left: a toast that leaves after the hold has let go is followed by the skin's own step alone (0.8 px measured),
+which is TS1's design (ToastCheck 3). If one leaves inside a page's month in UiSteadyCheck, its row could go red; not
+seen, 0 of 123 in every run since the mend.
 
 **The mend**, still in `Kept.Places`, still once for every scroller Kept keeps:
 - The hold lasts until `QUIET_PULSES` (2) frames in a row move no held scroller's content or window, or until every
