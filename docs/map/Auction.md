@@ -1,6 +1,6 @@
 # Auction.java - 672 lines · 44 methods · 12 constants · model
 
-`ham/citybuildersim/Auction.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Auction.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The city's paper sold at auction: the bidders, each by its own rule in the
 > game, and the one yield that clears them.

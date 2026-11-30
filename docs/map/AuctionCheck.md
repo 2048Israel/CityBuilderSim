@@ -1,6 +1,6 @@
 # AuctionCheck.java - 1,901 lines · 46 methods · 5 constants · harnesses
 
-`ham/citybuildersim/AuctionCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AuctionCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The city's paper sold at auction: one clearing yield, and what it costs.
 > 
