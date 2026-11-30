@@ -154,7 +154,28 @@ its data files named, against `docs/ensemble/0.9.236.md`.
 - An earlier start on the laptop (2026-11-30 08:42, the box full) was stopped at 28 minutes, its five first runs unfinished: about ten
   hours at that pace. Nothing of it was used.
 
-The dry run follows.
+## 8. The dry run
+
+`sh tools/gate.sh FC3 --dry-run` at eff84f1a8 (main 0.9.236, the pick ALL 277) on the box: run
+`/home/jerus/cbs/runs/cbs-gate-FC3-fF7Qk3E1`, 24.5 min. Exit 1 on three new reds, every other harness green or main's known. Each is a
+played city that moved, found by running the harness on the head and on the head with main 0.9.236's `BuildingsStacks` and
+`BuildingManager` laid over (both harnesses red on the first and green on the second), and named in the ship file to the queued row
+that owns it. No code changed after the run.
+
+- **BondCheck, section 2** (HT1-H). The city is the harness's own, played 24 months. The plan for a loan rate under every bid says what the
+  book would have cleared the whole $5,000k at, and the book agrees; on FC3's path that is NaN on both sides (the bids at their ceiling do
+  not add to $5,000k; on main's two sources they cleared at 5.54%), and `close()` calls NaN against NaN unequal. Everything else in the
+  section holds, at the moved city's figures (the loan 5.21% against 5.19%, a bond of $672.5k against $630.5k).
+- **FoodProcessingCheck, the Meat Works on a farm's floor** (FS11). The played town plants its first food works at m166 and 10,708 people
+  (m64 and 3,401 on main). The fixture sets the goods at par, the founding's ladder, the fills, the roads and the team hire, and not the
+  tariff: power is $79.27 a unit in the m166 town and free in the m64 one. 8 units of it are $634 a month against the $657 the
+  plant's month fell ($294.05 to -$363.12); the other terms of the later month (the goods' floors, the running cost, the repairs) were
+  read but not split and net to $23. A ship's meat fell by the same $657, so the gap between the two, $403.78, is unchanged.
+- **PriceLevelCheck, section 8** (HT1-H, RES3's own record of the same premise, RES3-notes 960). The twins part at m15 (the same-level
+  rounding the check allows) and are compared through m14, where `h.capitalTaxWrittenOff` is zero in both. The factor's child writes off
+  $90 of capital-tax claims at m109, today's child none, and `Child.prefix` keeps the kind read over the whole 120 months, so N stands
+  against R.
+
 
 ## For the manual
 
