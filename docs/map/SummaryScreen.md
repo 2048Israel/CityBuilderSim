@@ -1,4 +1,4 @@
-# SummaryScreen.java - 1,565 lines · 33 methods · 8 constants · interface
+# SummaryScreen.java - 1,558 lines · 33 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/SummaryScreen.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -12,7 +12,10 @@
 > THE SUMMARY IS A PROBLEM LIST NOW and SEATS AGAINST WHO WOULD COME exactly
 > as they were, the shell's members reached through ui; five since 0.7.24,
 > when the last went to the model (below). The shell owns the
-> panel itself (cityPanel) and calls refreshCityPanel() on the clock; this
+> panel itself (cityPanel) and, until UX3, called refreshCityPanel() on the
+> clock. Since UX3 no window draws it: what it warned of is the alert row
+> (Alerts, AlertRow), UX4 takes its rows for the needs sidebar, and
+> KeptCheck draws it on a bench of its own. This
 > class owns what is drawn into it, and which sections the player has opened
 > (panelOpen). Since 0.7.24 the panel is a drawer the header's "Needs you"
 > chip opens (UserInterface, THE FRAME FOLDS AWAY) - always on NEEDS YOU
@@ -20,118 +23,118 @@
 > model, CityNeeds - the list, its lines and SEATS AGAINST WHO WOULD COME
 > moved there whole - so the Build tab and the chip read the same verdicts.
 
-**Uses:** [CityNeeds](CityNeeds.md) (58), [Kept](Kept.md) (48), [Palette](Palette.md) (30), [BuildAdvice](BuildAdvice.md) (11), [ServicesScreen](ServicesScreen.md) (10), [CareType](CareType.md) (9), [BuildScreen](BuildScreen.md) (7), [ForeignAccounts](ForeignAccounts.md) (7), [PolicyScreen](PolicyScreen.md) (5), [Health](Health.md) (5), [LandManager](LandManager.md) (5), [Crime](Crime.md) (5), [UserInterface](UserInterface.md) (3), [Money](Money.md) (3), [PopulationManager](PopulationManager.md) (3), [PopulationCohorts](PopulationCohorts.md) (3), [Healthcare](Healthcare.md) (3), [WageBand](WageBand.md) (3), [EducationType](EducationType.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [EconomyManager](EconomyManager.md) (2), [BuildingManager](BuildingManager.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [LabourMarket](LabourMarket.md) (2), [Currency](Currency.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Pieces](Pieces.md) (1), [FinancesScreen](FinancesScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [Bank](Bank.md) (1)... and 7 more
+**Uses:** [CityNeeds](CityNeeds.md) (50), [Kept](Kept.md) (48), [Palette](Palette.md) (30), [CareType](CareType.md) (14), [BuildScreen](BuildScreen.md) (7), [BuildAdvice](BuildAdvice.md) (7), [ForeignAccounts](ForeignAccounts.md) (7), [PolicyScreen](PolicyScreen.md) (5), [Health](Health.md) (5), [LandManager](LandManager.md) (5), [Crime](Crime.md) (5), [UserInterface](UserInterface.md) (3), [Money](Money.md) (3), [PopulationManager](PopulationManager.md) (3), [PopulationCohorts](PopulationCohorts.md) (3), [PeopleScreen](PeopleScreen.md) (3), [Healthcare](Healthcare.md) (3), [WageBand](WageBand.md) (3), [EducationType](EducationType.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [EconomyManager](EconomyManager.md) (2), [BuildingManager](BuildingManager.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [LabourMarket](LabourMarket.md) (2), [Currency](Currency.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Pieces](Pieces.md) (1), [FinancesScreen](FinancesScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [Bank](Bank.md) (1)... and 7 more
 
-**Used by (12):** [BankScreen](BankScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [GovernmentScreen](GovernmentScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [NeedsBar](NeedsBar.md), [NeedsBench](NeedsBench.md), [PeopleScreen](PeopleScreen.md), [ServicesScreen](ServicesScreen.md), [UserInterface](UserInterface.md)
+**Used by (10):** [BankScreen](BankScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [GovernmentScreen](GovernmentScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [PeopleScreen](PeopleScreen.md), [ServicesScreen](ServicesScreen.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 44 | HEADROOM, NOT SATISFACTION |
-| 123 | CITY OVERVIEW PANEL |
-| 135 | THE LEFT PANEL |
-| 273 | SUMMARY, OR DASHBOARD |
-| 444 | THE SUMMARY IS A PROBLEM LIST NOW. |
-| 730 | · · what needs you |
-| 768 | · · the symptoms |
-| 836 | · ECONOMY |
-| 867 | · BANK |
-| 903 | · TRADE - the city's edge, in one line. |
-| 938 | · THE TWO POCKETS, AND WHICH MONEY EACH IS IN. |
-| 1043 | · TAX |
-| 1065 | · LABOUR - and this is the one Jerus asked for by name. |
-| 1159 | · SCHOOLS |
-| 1197 | · PEOPLE |
-| 1215 | · HEALTH |
-| 1244 | · SAFETY (2026-09-11) |
-| 1274 | · RESOURCES |
-| 1306 | · LAND |
-| 1345 | · SECTOR CASH |
-| 1357 | · BUILDINGS, and this is where the folding pays for itself. |
-| 1435 | · THE VITALS, which are never folded away. |
-| 1467 | · AND WHATEVER IS ACTUALLY WRONG. |
+| 47 | HEADROOM, NOT SATISFACTION |
+| 127 | CITY OVERVIEW PANEL |
+| 139 | THE LEFT PANEL |
+| 277 | SUMMARY, OR DASHBOARD |
+| 448 | THE SUMMARY IS A PROBLEM LIST NOW. |
+| 731 | · · what needs you |
+| 769 | · · the symptoms |
+| 834 | · ECONOMY |
+| 865 | · BANK |
+| 901 | · TRADE - the city's edge, in one line. |
+| 936 | · THE TWO POCKETS, AND WHICH MONEY EACH IS IN. |
+| 1041 | · TAX |
+| 1063 | · LABOUR - and this is the one Jerus asked for by name. |
+| 1156 | · SCHOOLS |
+| 1194 | · PEOPLE |
+| 1212 | · HEALTH |
+| 1241 | · SAFETY (2026-09-11) |
+| 1271 | · RESOURCES |
+| 1302 | · LAND |
+| 1341 | · SECTOR CASH |
+| 1353 | · BUILDINGS, and this is where the folding pays for itself. |
+| 1431 | · THE VITALS, which are never folded away. |
+| 1463 | · AND WHATEVER IS ACTUALLY WRONG. |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 160 | `SummaryScreen.PANEL_LABEL` | `Palette.TEXT_LABEL` |  |
-| 161 | `SummaryScreen.PANEL_VALUE` | `Palette.TEXT_HEAD` |  |
-| 162 | `SummaryScreen.PANEL_GOOD` | `Palette.GOOD` |  |
-| 163 | `SummaryScreen.PANEL_WARN` | `Palette.WARN` |  |
-| 164 | `SummaryScreen.PANEL_BAD` | `Palette.BAD` |  |
-| 171 | `SummaryScreen.DEBT_GDP_LABEL` | `"Debt/GDP, bonds and bills"` | ECONOMY's debt to GDP, named for what it counts (0.7.129): the city's bonds and bills, DebtManager.getAllPrincipal(). |
-| 428 | `SummaryScreen.PANEL_SECTIONS` | `{ "econ", "bank", "trade", "tax", "labour", "school", "people", "health", "sa...` | Every section key, so open-all does not have to be kept in step by hand. |
-| 524 | `SummaryScreen.WORDS` | `new CityNeeds.Words() { @ Override public String people(double count) { retur...` | The interface's own words for a figure, which the needs are read in (CityNeeds.Words). |
+| 164 | `SummaryScreen.PANEL_LABEL` | `Palette.TEXT_LABEL` |  |
+| 165 | `SummaryScreen.PANEL_VALUE` | `Palette.TEXT_HEAD` |  |
+| 166 | `SummaryScreen.PANEL_GOOD` | `Palette.GOOD` |  |
+| 167 | `SummaryScreen.PANEL_WARN` | `Palette.WARN` |  |
+| 168 | `SummaryScreen.PANEL_BAD` | `Palette.BAD` |  |
+| 175 | `SummaryScreen.DEBT_GDP_LABEL` | `"Debt/GDP, bonds and bills"` | ECONOMY's debt to GDP, named for what it counts (0.7.129): the city's bonds and bills, DebtManager.getAllPrincipal(). |
+| 432 | `SummaryScreen.PANEL_SECTIONS` | `{ "econ", "bank", "trade", "tax", "labour", "school", "people", "health", "sa...` | Every section key, so open-all does not have to be kept in step by hand. |
+| 528 | `SummaryScreen.WORDS` | `new CityNeeds.Words() { @ Override public String people(double count) { retur...` | The interface's own words for a figure, which the needs are read in (CityNeeds.Words). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 40 | `private final UserInterface ui` | The window this screen draws into: its game, its root, its clearMenu(). |
-| 158 | `final java.util.Set<String> panelOpen` | Which sections and rows the player has opened. |
-| 317 | `boolean needsView` | THE CHIP OPENS ON NEEDS YOU (0.7.24, after the PC check). |
+| 43 | `private final UserInterface ui` | The window this screen draws into: its game, its root, its clearMenu(). |
+| 162 | `final java.util.Set<String> panelOpen` | Which sections and rows the player has opened. |
+| 321 | `boolean needsView` | THE CHIP OPENS ON NEEDS YOU (0.7.24, after the PC check). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 1529 | **type** `final class SummaryScreen` | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen folded sections - and the problem list that decides what goes red, dr... |
-| 42 | 1 | `SummaryScreen(UserInterface ui)` |  |
+| 40 | 1519 | **type** `final class SummaryScreen` | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen folded sections - and the problem list that decides what goes red, dr... |
+| 45 | 1 | `SummaryScreen(UserInterface ui)` |  |
 
-### HEADROOM, NOT SATISFACTION (lines 44-122)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 62 | 12 | `HBox utilityLine(String label, CityNeeds.Served s, double consumption, double production)` | What a network serves (0.7.41; it was "% used"), in the one verdict - since UX4 its NEEDS YOU row's (power's the peak hour's; the water's was read on the power's lines). |
-| 92 | 6 | `HBox roadLine()` | Roads, in NEEDS YOU's colour for them (0.7.29) - in the one verdict on what the road serves since 0.7.41. |
-| 100 | 4 | `String roadColour()` | The road's verdict: since 0.7.41 the one verdict on what it serves, as every road gauge has it (it was NEEDS YOU's ROADS row's level, amber while road sites were on the way). |
-| 117 | 5 | `String roadSummary()` | Roads on the city overview, in one cell: "62% served · 56% flow" (0.7.29; "162% full" until 0.7.41). |
-
-### CITY OVERVIEW PANEL (lines 123-134)
-
-### THE LEFT PANEL (lines 135-272)
+### HEADROOM, NOT SATISFACTION (lines 47-126)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 166 | 3 | `HBox statLine(String label, String value)` |  |
-| 180 | 24 | `HBox statLine(String label, String value, String tone)` | One row: what it is on the left, what it reads on the right. |
-| 218 | 47 | `VBox panelSection(String key, String heading, String summary, String tone, java.util.function.Supplier<VBox> detail)` | A row that hides something, and says so. |
-| 267 | 5 | `VBox panelBody(javafx.scene.Node...rows)` | A section's detail, built from rows. |
+| 65 | 13 | `HBox utilityLine(String label, double served, double consumption, double production)` | What a network serves (0.7.41; it was "% used"), in the one verdict: amber from a third in hand, red once it serves no more than it is asked. |
+| 96 | 6 | `HBox roadLine()` | Roads, in NEEDS YOU's colour for them (0.7.29) - in the one verdict on what the road serves since 0.7.41. |
+| 104 | 4 | `String roadColour()` | The road's verdict: since 0.7.41 the one verdict on what it serves, as every road gauge has it (it was NEEDS YOU's ROADS row's level, amber while road sites were on the way). |
+| 121 | 5 | `String roadSummary()` | Roads on the city overview, in one cell: "62% served · 56% flow" (0.7.29; "162% full" until 0.7.41). |
 
-### SUMMARY, OR DASHBOARD (lines 273-443)
+### CITY OVERVIEW PANEL (lines 127-138)
 
-| line | len | member | says |
-|---:|---:|---|---|
-| 320 | 3 | `boolean dashboardShown()` | Whether the panel draws as Dashboard now: the stored mode, unless the chip opened it on NEEDS YOU. |
-| 324 | 12 | `HBox panelModeSwitch()` |  |
-| 337 | 18 | `Label panelModeChip(String text, boolean on, boolean dashboard)` |  |
-| 371 | 27 | `VBox summaryRow(String heading, String value, String tone, Runnable go)` | One row of the summary: what it is, and what it reads. |
-| 400 | 18 | `HBox panelFoldAll()` | Open everything, or close it. |
-| 419 | 7 | `Label foldLink(String text, Runnable act)` |  |
-| 434 | 9 | `Label panelNote(String text)` | A caption inside an open section - a sub-heading, or a note. |
-
-### THE SUMMARY IS A PROBLEM LIST NOW. (lines 444-1565)
+### THE LEFT PANEL (lines 139-276)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 498 | 8 | **type** `record Watch(String label, String reading, int level, double near, Runnable go, String tip, int verdict)` | One thing being watched. |
-| 499 | 3 | `Watch(String label, String reading, int level, double near, Runnable go)` _(in SummaryScreen.Watch)_ |  |
-| 502 | 3 | `Watch(String label, String reading, int level, double near, Runnable go, String tip)` _(in SummaryScreen.Watch)_ |  |
-| 508 | 6 | `void over(java.util.List<Watch> out, String label, String reading, double value, double yellow, double red, Runnable go)` | Higher is worse. |
-| 516 | 6 | `void under(java.util.List<Watch> out, String label, String reading, double value, double yellow, double red, Runnable go)` | Lower is worse. |
-| 538 | 10 | `java.util.List<Watch> watchAll()` | Everything with a lever, measured against its own line: CityNeeds' list (0.7.24; it was measured here), each need with the door to the screen that answers it. |
-| 555 | 7 | `Runnable financesDoor(CityNeeds.Kind kind)` | Where a Finances row goes (0.7.32, the Finances spec's D17), through FinancesScreen.open() so it lands where it says rather than on the last page the tab had open (its B8): TREASURY on the hub, FALLS DUE on the hub's ... |
-| 569 | 50 | `Runnable goTo(CityNeeds.Go go)` | Where a need's row goes: the Build category that answers it, the land office, the builders' books, Finances, the bank, or the Policy page of the promise, the wage floor or the taxes - the doors watchAll() opened befor... |
-| 628 | 92 | `java.util.List<Watch> citySymptoms()` | The readings with no dial of their own. |
-| 721 | 3 | `void panelSummaryRows(VBox body)` |  |
-| 725 | 55 | `private void summaryRows(VBox body)` |  |
-| 782 | 18 | `VBox panelHeading(String text)` | A rule and a caption, dividing the panel's two halves. |
-| 809 | 3 | `void panelDashboardSections(VBox body)` | The thirteen sections, folded the way the player left them. |
-| 813 | 580 | `private void dashboardSections(VBox body)` |  |
-| 1399 | 4 | `void refreshCityPanel()` | The city panel, drawn kept (UP2): the nodes the last draw made, this month's figures set on them (ui.cityPool). |
-| 1404 | 130 | `private void drawCityPanel()` |  |
-| 1549 | 11 | `HBox careLine(String label, CareType care, double needed, double[] staffing, List<CityNeeds.Need> rows)` | One coverage row: the percentage, and the two numbers behind it. |
-| 1562 | 3 | `String shorten(String name)` | Keeps building names inside the panel's fixed-width column. |
+| 170 | 3 | `HBox statLine(String label, String value)` |  |
+| 184 | 24 | `HBox statLine(String label, String value, String tone)` | One row: what it is on the left, what it reads on the right. |
+| 222 | 47 | `VBox panelSection(String key, String heading, String summary, String tone, java.util.function.Supplier<VBox> detail)` | A row that hides something, and says so. |
+| 271 | 5 | `VBox panelBody(javafx.scene.Node...rows)` | A section's detail, built from rows. |
+
+### SUMMARY, OR DASHBOARD (lines 277-447)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 324 | 3 | `boolean dashboardShown()` | Whether the panel draws as Dashboard now: the stored mode, unless the chip opened it on NEEDS YOU. |
+| 328 | 12 | `HBox panelModeSwitch()` |  |
+| 341 | 18 | `Label panelModeChip(String text, boolean on, boolean dashboard)` |  |
+| 375 | 27 | `VBox summaryRow(String heading, String value, String tone, Runnable go)` | One row of the summary: what it is, and what it reads. |
+| 404 | 18 | `HBox panelFoldAll()` | Open everything, or close it. |
+| 423 | 7 | `Label foldLink(String text, Runnable act)` |  |
+| 438 | 9 | `Label panelNote(String text)` | A caption inside an open section - a sub-heading, or a note. |
+
+### THE SUMMARY IS A PROBLEM LIST NOW. (lines 448-1558)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 502 | 8 | **type** `record Watch(String label, String reading, int level, double near, Runnable go, String tip, int verdict)` | One thing being watched. |
+| 503 | 3 | `Watch(String label, String reading, int level, double near, Runnable go)` _(in SummaryScreen.Watch)_ |  |
+| 506 | 3 | `Watch(String label, String reading, int level, double near, Runnable go, String tip)` _(in SummaryScreen.Watch)_ |  |
+| 512 | 6 | `void over(java.util.List<Watch> out, String label, String reading, double value, double yellow, double red, Runnable go)` | Higher is worse. |
+| 520 | 6 | `void under(java.util.List<Watch> out, String label, String reading, double value, double yellow, double red, Runnable go)` | Lower is worse. |
+| 542 | 10 | `java.util.List<Watch> watchAll()` | Everything with a lever, measured against its own line: CityNeeds' list (0.7.24; it was measured here), each need with the door to the screen that answers it. |
+| 559 | 7 | `Runnable financesDoor(CityNeeds.Kind kind)` | Where a Finances row goes (0.7.32, the Finances spec's D17), through FinancesScreen.open() so it lands where it says rather than on the last page the tab had open (its B8): TREASURY on the hub, FALLS DUE on the hub's ... |
+| 573 | 47 | `Runnable goTo(CityNeeds.Go go)` | Where a need's row goes: the Build category that answers it, the land office, the builders' books, Finances, the bank, or the Policy page of the promise, the wage floor or the taxes - the doors watchAll() opened befor... |
+| 629 | 92 | `java.util.List<Watch> citySymptoms()` | The readings with no dial of their own. |
+| 722 | 3 | `void panelSummaryRows(VBox body)` |  |
+| 726 | 55 | `private void summaryRows(VBox body)` |  |
+| 783 | 18 | `VBox panelHeading(String text)` | A rule and a caption, dividing the panel's two halves. |
+| 810 | 3 | `void panelDashboardSections(VBox body)` | The thirteen sections, folded the way the player left them. |
+| 814 | 575 | `private void dashboardSections(VBox body)` |  |
+| 1395 | 4 | `void refreshCityPanel()` | The city panel, drawn kept (UP2): the nodes the last draw made, this month's figures set on them (ui.cityPool). |
+| 1400 | 128 | `private void drawCityPanel()` |  |
+| 1541 | 12 | `HBox careLine(String label, CareType care, double needed, double[] staffing)` | One coverage row: the percentage, and the two numbers behind it. |
+| 1555 | 3 | `String shorten(String name)` | Keeps building names inside the panel's fixed-width column. |
 

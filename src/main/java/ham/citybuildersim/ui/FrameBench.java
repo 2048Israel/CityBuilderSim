@@ -1,5 +1,6 @@
 package ham.citybuildersim.ui;
 
+import ham.citybuildersim.Alerts;
 import ham.citybuildersim.Game;
 import javafx.event.Event;
 import javafx.geometry.Bounds;
@@ -817,6 +818,132 @@ public final class FrameBench {
 
     /** Replay's cinematic mode on or off (the chrome taken away). */
     public void cinematic(boolean on) throws Exception { act(() -> ui.replayCinematic(on)); }
+
+    /* ----- the alert row (UX3) ----- */
+
+    /** The row's dials, for the harness to assert against: a mark's side, its side in the wide sheet's path line, the row's drop under the strip and its gap from what is left of it. */
+    public static double markSide() { return AlertRow.MARK; }
+    public static double wideMarkSide() { return AlertRow.WIDE_MARK; }
+    public static double rowTop() { return AlertRow.TOP; }
+    public static double rowLeft() { return AlertRow.LEFT; }
+
+    /** The row's marks, first to last, the "+N" last where there is one: the same objects from one draw to the next. */
+    public List<Node> marks() throws Exception { return read(() -> new ArrayList<>(ui.frame.alerts.row.getChildren())); }
+
+    /** Each mark's box in the window, or null for one that is not shown. */
+    public List<double[]> markBoxes() throws Exception {
+        return read(() -> {
+            List<double[]> out = new ArrayList<>();
+            for (Node n : ui.frame.alerts.row.getChildren()) out.add(box(n));
+            return out;
+        });
+    }
+
+    /** What the marks stand for, first to last: the kind, whether it is red, how many it counts (the "+N" mark is not in it). */
+    public List<String> marksSay() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            Alerts.View v = ui.frame.alerts.view();
+            if (v != null) for (Alerts.Alert a : v.marks()) out.add(a.kind() + (a.isBad() ? " bad " : " warns ") + a.count());
+            return out;
+        });
+    }
+
+    /** How many alerts are open and not put away. */
+    public int openAlerts() throws Exception { return read(() -> ui.frame.alerts.view() == null ? 0 : ui.frame.alerts.view().row().size()); }
+
+    /** The marks' look, a line a node: what a draw that changes nothing leaves as it was. */
+    public List<String> markLook() throws Exception {
+        return read(() -> {
+            List<String> out = new ArrayList<>();
+            walk(ui.frame.alerts.row, n -> out.add(System.identityHashCode(n) + " " + n.getStyle() + (n instanceof Labeled l ? " " + l.getText() : "")
+                    + " " + n.getLayoutX() + "," + n.getLayoutY()));
+            return out;
+        });
+    }
+
+    /** The mark of a kind, by its place in the row. */
+    private Node markOf(Alerts.Kind kind) {
+        List<Alerts.Alert> marks = ui.frame.alerts.view().marks();
+        for (int i = 0; i < marks.size(); i++) if (marks.get(i).kind() == kind) return ui.frame.alerts.row.getChildren().get(i);
+        throw new IllegalArgumentException("no mark for " + kind);
+    }
+
+    /** A kind's mark clicked: opened (left) or put away (right). */
+    public void mark(Alerts.Kind kind, boolean left) throws Exception { act(() -> click(markOf(kind), left)); }
+
+    /** The "+N" mark clicked. */
+    public void foldMark() throws Exception {
+        act(() -> click(ui.frame.alerts.row.getChildren().get(ui.frame.alerts.row.getChildren().size() - 1), true));
+    }
+
+    /** The pointer comes onto a kind's mark, or leaves it. */
+    public void pointAt(Alerts.Kind kind, boolean on) throws Exception {
+        act(() -> {
+            Node n = markOf(kind);
+            if (on) n.getOnMouseEntered().handle(mouse(n, MouseEvent.MOUSE_ENTERED, false));
+            else n.getOnMouseExited().handle(mouse(n, MouseEvent.MOUSE_EXITED, false));
+        });
+    }
+
+    /** The card under the pointer: its words in order, or null while none is out. */
+    public List<String> tipWords() throws Exception { return read(() -> PagePictures.shown(ui.frame.alerts.tip) ? words(ui.frame.alerts.tip) : null); }
+
+    /** The card's box, or null while none is out. */
+    public double[] tipBox() throws Exception { return read(() -> box(ui.frame.alerts.tip)); }
+
+    /** The page's words, in order. */
+    public List<String> pageWords() throws Exception { return read(() -> words(ui.frame.sheet)); }
+
+    /** The toasts up, each its words in order. */
+    public List<List<String>> toasts() throws Exception {
+        return read(() -> {
+            List<List<String>> out = new ArrayList<>();
+            for (Node n : ui.toastStack.getChildren()) out.add(words(n));
+            return out;
+        });
+    }
+
+    /** The last toast's Undo clicked. */
+    public void undoToast() throws Exception {
+        act(() -> {
+            Node last = ui.toastStack.getChildren().get(ui.toastStack.getChildren().size() - 1);
+            Node[] undo = {null};
+            walk(last, n -> { if (n instanceof Label l && "Undo".equals(l.getText())) undo[0] = l; });
+            click(undo[0]);
+        });
+    }
+
+    /** The page's button that says this, clicked: the nearest node at or above the words with a click of its own. */
+    public void pageButton(String says) throws Exception {
+        act(() -> {
+            Node[] at = {null};
+            walk(ui.frame.sheet, n -> { if (at[0] == null && n instanceof Labeled l && says.equals(l.getText()) && PagePictures.shown(n)) at[0] = l; });
+            Node n = at[0];
+            while (n != null && n.getOnMouseClicked() == null) n = n.getParent();
+            if (n == null) throw new IllegalArgumentException("no button " + says);
+            click(n);
+        });
+    }
+
+    /** The city changed by the model's own hand on the FX thread, and the window drawn. */
+    public void change(Runnable r) throws Exception { act(() -> { r.run(); ui.redraw(); }); }
+
+    private static List<String> words(Node n) {
+        List<String> out = new ArrayList<>();
+        walk(n, k -> { if (k instanceof Labeled l && l.getText() != null && !l.getText().isEmpty() && PagePictures.shown(k)) out.add(l.getText()); });
+        return out;
+    }
+
+    private static void click(Node n, boolean left) {
+        javafx.scene.input.MouseButton button = left ? javafx.scene.input.MouseButton.PRIMARY : javafx.scene.input.MouseButton.SECONDARY;
+        Bounds b = n.getLayoutBounds();
+        for (javafx.event.EventType<MouseEvent> type : List.of(MouseEvent.MOUSE_PRESSED, MouseEvent.MOUSE_RELEASED, MouseEvent.MOUSE_CLICKED)) {
+            boolean down = type == MouseEvent.MOUSE_PRESSED;
+            Event.fireEvent(n, new MouseEvent(type, b.getCenterX(), b.getCenterY(), 0, 0, button, 1, false, false, false, false,
+                    down && left, false, down && !left, true, false, true, null));
+        }
+    }
 
     /** A click as the mouse makes it: the press and the release through the scene's filters (the frame files the page's scroll at the press), then the click's hand. */
     static void click(Node n) {

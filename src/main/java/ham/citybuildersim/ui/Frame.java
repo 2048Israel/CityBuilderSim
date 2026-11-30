@@ -64,8 +64,8 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel. None yet: every page opens wide and unchanged in UX2, and each page row adds its screens. */
-    static final Set<String> NARROW = Set.of();
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN);
 
     private final UserInterface ui;
 
@@ -83,6 +83,9 @@ final class Frame {
 
     /** The zoom and the legend's door, at the gutter's foot. */
     final VBox zoom = new VBox(6);
+
+    /** The alert row (UX3), laid with the rest of the frame at every draw. */
+    final AlertRow alerts;
 
     /** The needs sidebar (UX4): the bar over the map, its circles alone in the gutter under the wide sheet. */
     final NeedsBar needs;
@@ -119,6 +122,7 @@ final class Frame {
 
     Frame(UserInterface ui, ScrollPane page) {
         this.ui = ui;
+        this.alerts = new AlertRow(ui);
         this.needs = new NeedsBar(ui);
         // The map never pushes the window: whatever its canvas measures, the ground takes the stage's size and clips to it.
         ground.setMinSize(0, 0);
@@ -232,6 +236,10 @@ final class Frame {
         if (!shown.equals(shownKey)) restoreTicket++;
         shownKey = shown;
         Kept.draw(pathPool, this::drawPath);
+        // The alert row (UX3): under the strip, past the panel where it is out and under the land office's map head where that is; in the
+        // path line over the wide sheet.
+        alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
+                AlertRow.CLOSE_ROOM + (narrow.contains(screen) ? AlertRow.FOLD_ROOM : 0));
         needs.place(map, !menu && map != null && !cinematic, now == WIDE);
     }
 
@@ -375,6 +383,7 @@ final class Frame {
         shownKey = null;
         restoreTicket++;
         wide = false;
+        alerts.unpoint();
     }
 
     /**
@@ -562,6 +571,17 @@ final class Frame {
                         String words = page.startsWith("zone:") ? s.zoning.nameOf(page.substring(5)) : page;
                         p.add(new Crumb(words, "policy|" + area + "|" + page, () -> s.open(area, page)));
                     }
+                }
+            }
+            case "alerts" -> {
+                AlertsScreen s = ui.alertsScreen;
+                p.add(new Crumb("Alerts", "alerts|" + AlertsScreen.ALL, s::openList));
+                if (s.kind() != null) {
+                    ham.citybuildersim.Alerts.Kind k = s.kind();
+                    p.add(new Crumb(s.words(), "alerts|" + k, () -> s.open(k)));
+                } else if (!AlertsScreen.ALL.equals(s.tab())) {
+                    String tab = s.tab();
+                    p.add(new Crumb(tab, "alerts|" + tab, () -> s.openTab(tab)));
                 }
             }
             case "reports" -> p.add(new Crumb("History", "reports", ui.historyScreen::showHistoryMenu));

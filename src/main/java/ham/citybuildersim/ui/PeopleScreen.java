@@ -118,7 +118,7 @@ final class PeopleScreen {
      * names the cities beside the number (docs/studies/wages/mockup.html).
      */
 
-    /* The lines are CityNeeds' since UX4 (JOBLESS_*), which the sidebar's Jobs circle and the drawer read too. */
+    /* The lines are CityNeeds' since UX4 (JOBLESS_*), which the sidebar's Jobs circle and the alert (Alerts.OUT_OF_WORK) read too. */
 
     /** Under this share out of work, nobody is spare: amber, "jobs going unfilled". */
     static final double OUT_OF_WORK_SHORT = CityNeeds.JOBLESS_SHORT;
