@@ -22,6 +22,15 @@ reading). A city of 174,226 with no school shows it as a red dot.
    `CityNeeds` (the share met, the state, the word), through public getters; the word "served" is never
    printed under a short ring, and a ring's colour and its figure never disagree.
 
+4. **What UX3 left for it** (2026-11-30). The "Needs you" chip and its drawer left the window with UX3; a
+   need past its line is a mark of the alert row (`Alerts`), and the drawer's panel (`SummaryScreen.
+   refreshCityPanel()`, its sections econ, bank, trade, tax, labour, school, people, health, safety, res,
+   land, sectors, built, and its dashboard) is drawn by no window, only by KeptCheck's bench: keep what the
+   sidebar wants of it and take the rest away. Pages still name the list by its old name, "NEEDS YOU": a
+   tick on Land (`LandScreen` "NEEDS YOU's line"), the Services and Infrastructure ticks' tooltips, the
+   Government's THE BUDGET and pensions notes, Build's rings' tooltips and the auto-builder's (i), the
+   Bank's HOW FULL note, Trade's "the drawer's THE ..." - reword them to the sidebar's name.
+
 ## Files
 
 `CityNeeds.java` (a getter per need for the share and state, if one is missing), `ui/Frame.java` (UX2's)
