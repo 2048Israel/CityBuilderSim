@@ -313,6 +313,9 @@ public class CentralBankCheck {
         return kinds;
     }
 
+    /** Section 10: the smallest issues worth selling the bank is given room for before its note is sold. */
+    static final int NOTE_ROOM = 40;
+
     /** Plays a month and holds it to the identities. Returns how many kinds of flow it had. */
     static int play(Game g) {
         double m0Before = g.getCentralBank().m0();
@@ -981,10 +984,27 @@ public class CentralBankCheck {
         /* ================= 10. an old save ================= */
         out.println("\n--- 10. a save from before the central bank founds an empty one ---");
 
+        /*
+         * The bank is in resolution here and bids nothing (Game.auctionBidders()), so it is brought back into business first
+         * (ASH4-A, 2026-11-30), with room over Bank.RISK_CITY for the note. Under Auction.MAX_SPARE_IN_ONE_ISSUE the households bid a
+         * quarter of a spare of 1.20 (0.30) and the firms 0.06, short of the smallest issue worth selling, Game.minimumIssueSize(),
+         * whose floor MINIMUM_ISSUE_FLOOR a reform does not scale (1.29), so without the bank the sale books nothing.
+         */
+        Bank thin = city.getBank();
+        thin.injectCapital(Math.max(0, thin.resolutionExitEquity() - thin.equity())
+                + NOTE_ROOM * city.minimumIssueSize() * Bank.RISK_CITY * thin.capitalMinimum());
+        thin.resolveIfFailed();
+        assertTrue("fixture: the bank is in business, so it bids for the note", !thin.isInsolvent());
         quietly(() -> city.handleTBillLogic(20_000 * PriceLevel.FACTOR, Game.BUILD_NOTE_MONTHS, 1000.0 * PriceLevel.FACTOR));
         int notesBefore = 0;
-        for (Debt d : ledger.getDebt()) if (d instanceof ShortTermTBill) notesBefore++;
+        double unsettledBefore = 0;
+        for (Debt d : ledger.getDebt()) {
+            if (!(d instanceof ShortTermTBill)) continue;
+            notesBefore++;
+            unsettledBefore += d.getSettleDue();
+        }
         assertTrue("fixture: the city carries a note", notesBefore > 0);
+        assertTrue("fixture: ...sold and not yet settled when the city is saved", unsettledBefore > 0);
         quietly(() -> city.saveGame(7, "before the central bank"));
         com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(
                 Files.readString(files.saveFile(7))).getAsJsonObject();
@@ -1006,8 +1026,24 @@ public class CentralBankCheck {
         close("...nothing printed", founded.getPrintedLifetime(), 0, 0);
         assertTrue("...nothing owed in arrears", !old.hasArrears());
         assertTrue("...and the player's hand on the dial", !old.getDebtManager().isAutopilot());
+        java.util.List<Debt> unsettled = new java.util.ArrayList<>();
+        double unsettledLoaded = 0;
+        for (Debt d : old.getDebtManager().getDebt()) {
+            if (!(d instanceof ShortTermTBill) || !(d.getSettleDue() > 0)) continue;
+            unsettled.add(d);
+            unsettledLoaded += d.getSettleDue();
+        }
+        close("the loaded city owes its buyers what the note's sale left unsettled", unsettledLoaded, unsettledBefore, 1e-6);
+        assertTrue("...so it carries a note to settle", !unsettled.isEmpty());
         int brokenOld = monthsBroken;
-        for (int i = 0; i < Game.BUILD_NOTE_MONTHS + 1; i++) play(old);
+        play(old);
+        for (Debt d : unsettled) {
+            double held = 0;
+            for (Debt.Holder h : Debt.Holder.values()) held += d.heldBy(h);
+            assertTrue("the note settled after the load: nothing owed, nothing unsettled", d.getSettleDue() == 0 && d.unsettledFace() == 0);
+            close("...and its holders hold all of it", held, d.getOustandingPrincipal(), 1e-6);
+        }
+        for (int i = 0; i < Game.BUILD_NOTE_MONTHS; i++) play(old);
         assertTrue("and it runs, closing the audit and the M0 identity every month",
                 monthsBroken == brokenOld);
         int notesAfter = 0;
