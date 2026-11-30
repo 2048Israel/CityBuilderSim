@@ -1,8 +1,8 @@
-# gate of Merge batch/KT2: the kept Sectors list month at 47 ms against KEPT_SECTORS_MS 18 (the nightly 2026-11-29 on 0.9.223; 6.16 on 0.9.215): bisect, profile, mend at the cause or restate by the dial's rule, 0.9.231
+# gate of Merge batch/HBS1: a save made right after a hand build, before the month is pressed, must reload exactly (REV-RG1 item 3): main's city saved at month 0 is 0.99 off in cash a month on, 1.33 after a hand-built Wind Farm, 0 once a month is pressed; find the state a hand build leaves unsaved, with a SaveFileCheck fixture of build, save, load, press, 0.9.232
 # date: 2026-11-30
 # earth-2.bin: named
 # nightly: 2026-11-29 04:52 0.9.223 7b41beaba 4,000 months: RED, exit 1 in 617 s: FAIL a building on the map moved 6 time(s), months 3002-3998; nightly tier OK; observations: 7 miss(es); /home/jerus/.cbs-observations/misses.tsv; timing: 2 SLOWER, 1 standing miss(es), 0 first-night miss(es), 0 incomplete; loaded=0; /home/jerus/.cbs-timing/gatebox/2026-11-29-7b41beaba-hfMWT8Ja; SaveSlotCheck | the median due month, 30.0 ms, holds the clock at most CLOCK_MS (25 ms) | previous 22.2, tonight 28.5, budget 25 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b; KeptTimingCheck | the kept month on the Sectors list is within KEPT_SECTORS_MS (18.0 ms) | previous 6.16, tonight 47.1, budget 18 ms | RES3 0.9.216 4d9c5aebef4e1e715a81753212a12aeda412078b
-# suite: 261 harnesses run in 1612s: 244 passed, 17 failed
+# suite: 264 harnesses run in 1818s: 247 passed, 17 failed
 InvestCheck | exit 1
 InvestCheck | fixture: the builders' wages have moved since founding, and at the founding ladder's labour, which a load read an older save's contract at before its wages were struck, the House's rebate is not today's - the line lies between them FAIL
 InvestCheck | 1 FAILED
@@ -74,7 +74,7 @@ GroundSkipCheck | exit 1
 GroundSkipCheck | the landlords are never held for land across the watched skip, where the old skip held them 58 month(s) FAIL
 GroundSkipCheck | 1 FAILED
 UiSteadyCheck | exit 1
-UiSteadyCheck | 2. 054-government-revenue: an unchanged redraw makes no node new and lets none go (565 nodes)    FAIL  2 made, 2 lost: Label "Capital gains: assessed ..." in Column; LabeledText in Label
+UiSteadyCheck | 2. 054-government-revenue: an unchanged redraw makes no node new and lets none go (565 nodes)    FAIL  2 made, 2 lost: LabeledText in Label; Label "Capital gains: assessed ..." in Column
 UiSteadyCheck | UiSteadyCheck: 1 FAILED
 CopperRefiningCheck | exit 1
 CopperRefiningCheck | ...with the world's file named, the rule cut an order in at least one month of the run (the Rotterdam January where rod's price fell under its cathode's) FAIL  0 months; []
