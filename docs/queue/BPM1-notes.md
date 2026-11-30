@@ -184,8 +184,41 @@ Nothing: no question was his.
 
 ## 8. The ensemble
 
-**Owed on the head that ships**: BPM1 on main at 0.9.226 (ASH2) alone, 80 of 80 on the gate box against `docs/ensemble/0.9.226.md`,
-the bank failures named. Its baseline will be `docs/ensemble/BPM1.md`.
+**The head that is to ship, 7a2453013 (BPM1 on 0.9.226 alone), 80 of 80 on the gate box against `docs/ensemble/0.9.226.md`: FAIL on
+F1, hard 5/10, 19 of 26 criteria; M1 passes in every policy. The orchestrator's ruling is open**, so its baseline is not committed
+(`target/ensemble/BPM1/baseline.md`). On this head `--fast` is green with no tree change, BondPremiumCheck 188 OK, BankCheck 637 OK,
+HoldersCheck main's four known reds only.
+
+| bank failures, cumulative at the recorded end | AUTO2 | ZERO_SLACK | ZERO_HOT | SHOCK | HIGH | all |
+|---|---|---|---|---|---|---|
+| 7a2453013 (BPM1, ASH2) | 47 | 26 | 23 | 25 | 25 | 146 |
+| 0.9.226 (ASH2) | 102 | 71 | 24 | 64 | 57 | 318 |
+| 0.9.225 (RES4) | 84 | 60 | 22 | 54 | 53 | 273 |
+
+Info verdicts: AUTO2 A3, SHOCK T2 and HIGH T2 went FAIL to PASS, and no info row went to FAIL (SHOCK K2 passes, 2.92%).
+
+**F1's finding, "the window lent beyond eligible collateral after haircuts"** (WM1's line; a foreground helper traced it, and the diff's
+reach, the replays and the forced counts were checked again here):
+
+- Seed 4 at m286 (AUTO2, ZERO_SLACK, SHOCK and HIGH: one path before they diverge) and ZERO_HOT seed 3 at m213 are new. ZERO_HOT seed
+  15 at m82 is the baseline's own, WM1's peg break. The pair's head 2b4b65fa6 has none, not even seed 15's. The new two are **not peg
+  breaks**: both cities have floated for years.
+- **The statement** is `debtManager.revalueForeign(foreign.getRate())` in `Game.nextMonth` (Game.java:15301), after the last settle
+  (15176) and the audit's strike (15179). The bank asked for more than the cap, so 15176 left the window exactly at it. The new rate
+  made the city's dollar debt dearer, so `getPricedDebt`, the spread and the curve rose and `bankCollateralValue` fell. Over by
+  0.003753 (m286) and 0.136235 (m213) in raw units, against the cent's 0.000259. Nothing was lent past the cap when it was struck. The
+  next settle lent 695.33 under the new cap (m287) and called 253.55 (m214), deferred 0. They are WM1's gap without a break.
+- The CSV's column names a run's first month only: AUTO2 seed 4 is over at m286-290, ZERO_HOT seed 3 at m213, 214 and 218-221.
+- **The diff**: DebtManager, CentralBank, ForeignAccounts and LongPlaytest are untouched, and Game's first hunk is at line 19627. It
+  does touch `Bank.windowCollateral`, in the fallback read only when no market is wired (Game.java:576 always wires one).
+- **Main does it when it owes dollars.** On main's classes ZERO_HOT seed 3 stands at the cap m200-219 and owes none; its m134 bond sold
+  at home (abroad over home 0.890, 0.751 here, the player's limit 0.8). With that one bond sold abroad it raises the finding from
+  m205, 8 months, by up to 0.735; with US$100 of dollar debt put in at m198, from m200, 9 months, by up to 0.061. On this head with
+  `-Dplaytest.borrowAtHome=true` neither city is ever over. Main's AUTO2 seed 4 never reaches its cap in 600 months.
+- **The replays**: AUTO2 seed 4, ZERO_HOT seed 3 and ZERO_HOT seed 15 equal the box's CSVs in all 81 columns, months past the event.
+- **Not established**: whether BPM1 makes a window at its cap, or borrowing abroad, commoner over all seeds (two seeds were traced);
+  why this head's bond quotes part from main's at m125 and m134 (the paths part at m63 and m72); whether other main seeds come close.
+  So this is main's mechanism, but BPM1 is what takes these two cities to it.
 
 **The order (the orchestrator, 2026-11-29).** RES4 shipped as 0.9.225 (merged at e31aa13c7: only the generated docs conflicted;
 BondPremiumCheck, SaveFileCheck and BankCheck green, HoldersCheck with main's known reds, section 11's m176 and m200 unchanged), and
