@@ -485,8 +485,11 @@ then never opens the fund). Read now on copies whose every entry is one, by Hist
    whose home has no title is nobody's 1 of 54; a title short by a rounding takes its share of the loan 1.
 10. **HBS1's whole state** (0.9.232's SaveFileCheck, 4 reds): a used game that founds another city kept the home's charges, rate and month of the last;
     HouseholdBalance.reset() clears them. A founding month has no lender's terms.
-11. **CreditCrunchCheck**'s fixture (red in the battery, its room not the single door's): the cut to the doubling valve ends on single doors, each step the
-    last door's own room, where it had stepped by the most any dwelling had taken and the check then measured by the least.
+11. **CreditCrunchCheck** (a played city, seed 13). Its cut to the doubling valve ends on single doors, each step the last door's own room, where it had
+    stepped by the most any dwelling had taken and the check then measured by the least. Its other fixture, "the landlords asked for homes the bank had
+    no capital to lend on", is found in the played town, not caused: two builds of mine that differ by what becomes of 1e-9 of a home reach m150 with
+    room for 312.4 and 466.7 households; in the first 23 crunch months have the landlords asking and the bank short, in the second none. A known-reds
+    row names HT1-H (harness fixtures that find their condition in a played city).
 
 ## Where I am (2026-11-30, 06:00)
 
