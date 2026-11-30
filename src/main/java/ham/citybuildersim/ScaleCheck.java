@@ -85,7 +85,7 @@ import java.util.regex.Pattern;
  *      crowding, the same premium), its rents in reach as that city's are,
  *      and homes built - where at 0.7.54 its land cost about two million
  *      times the city's and it built nothing;
- *   7. money at that size reads in its own unit: quadrillions, and never a
+ *   7. money at that size reads in trillions, the last unit (UX8), and never a
  *      whole-dollar figure past what a double holds (Formats);
  *   8. the audit's floor at size (0.7.63; 64 steps since 0.7.64): a floor of
  *      its own never under MoneyAudit.ULP_STEPS of a double's steps at the
@@ -865,20 +865,20 @@ public class ScaleCheck {
                 MoneyAudit.tolerance(floor, Double.NaN) == floor && MoneyAudit.tolerance(floor, Double.POSITIVE_INFINITY) == floor);
     }
 
-    /** Section 7: Formats at ten billion - the quadrillion step, and cash() past the whole dollars a double holds. */
+    /** Section 7: Formats at ten billion - no unit past T (UX8; "Q" until then), and cash() past the whole dollars a double holds. */
     static void reads() {
-        out.println("\n--- money at that size reads in its own unit ---");
+        out.println("\n--- money at that size reads in trillions, three figures, no unit past it ---");
         Formats f = Formats.INSTANCE;
-        sameText("a 10 billion city's treasury, 2.6e13 units (the study's), reads in quadrillions", f.amount(2.6e13), "$26.0Q");
-        sameText("...a thousand quadrillion and more is grouped", f.amount(1.317e15), "$1,317.0Q");
-        sameText("...a negative one keeps its sign", f.amount(-2.6e13), "-$26.0Q");
+        sameText("a 10 billion city's treasury, 2.6e13 units (the study's), reads in trillions", f.amount(2.6e13), "$26,000T");
+        sameText("...a million trillion and more is grouped, to three figures", f.amount(1.317e15), "$1,320,000T");
+        sameText("...a negative one keeps its sign", f.amount(-2.6e13), "−$26,000T");
         sameText("...and a trillion still reads as one", f.amount(5e9), "$5.0T");
         double lastWhole = Math.floor(Formats.WHOLE_DOLLARS_MOST / 1000 / 2);
         sameText("cash() prints every whole dollar a double holds, as before",
                 f.cash(lastWhole), "$" + String.format("%,d", Math.round(lastWhole * 1000)));
         sameText("...and past Formats.WHOLE_DOLLARS_MOST it is amount()'s", f.cash(1.317e15), f.amount(1.317e15));
         assertTrue("...so a sum past a long's reach is not the saturated $9,223,372,036,854,775,807",
-                !f.cash(1e17).contains("9,223,372,036,854,775,807") && f.cash(1e17).endsWith("Q"));
+                !f.cash(1e17).contains("9,223,372,036,854,775,807") && f.cash(1e17).endsWith("T"));
     }
 
     static void sameText(String label, String actual, String expected) {

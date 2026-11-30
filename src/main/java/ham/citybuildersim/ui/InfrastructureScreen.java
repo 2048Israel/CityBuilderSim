@@ -1231,7 +1231,7 @@ final class InfrastructureScreen {
                         fare <= 0 ? "free: nobody pays to ride"
                                 : money(policy.monthlyFare()) + " a month for " + String.format("%.0f", TaxPolicy.JOURNEYS_A_MONTH)
                                   + " journeys · set at " + unitPrice(fare) + " at founding prices, "
-                                  + String.format("×%.3f", policy.getExpectedLevel()) + " the prices people expect",
+                                  + Formats.factor(policy.getExpectedLevel()) + " the prices people expect",
                         List.of(words(fareWeighs(roads, policy), Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
                         ladder, want, fareEffects(roads, econ),
                         "this month's ceilings at the new fare - the second round is not in it", PREVIEW_INFO,
@@ -1260,8 +1260,8 @@ final class InfrastructureScreen {
     /** The fare's (i) with the dial behind it (0.7.45): its founding figure and the level it is charged at. */
     static String fareInfo(TaxPolicy policy) {
         return FARE_INFO + String.format(" The dial is set at founding prices - %s a ride - and charged at the price level"
-                        + " people expect, ×%.3f this month (what money constants are struck at): %s.",
-                unitPrice(policy.getTransitFare()), policy.getExpectedLevel(), unitPrice(policy.chargedFare()));
+                        + " people expect, %s this month (what money constants are struck at): %s.",
+                unitPrice(policy.getTransitFare()), Formats.factor(policy.getExpectedLevel()), unitPrice(policy.chargedFare()));
     }
 
     /** The fare's ladder, and its effects under it: the card is one of two across the page. */

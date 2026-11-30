@@ -228,7 +228,7 @@ public class ChartCheck {
         decides(g, "a sector's offset", DecisionLog.TAX, "Sales tax, " + Sectors.RETAIL + ", to -2 pts",
                 () -> tax.setSalesOffset(Sectors.RETAIL, -.02));
         decides(g, "the wage floor", DecisionLog.PROMISE,
-                () -> "Wage floor to " + DecisionLog.money(g.getLabourMarket().getMinimumWage()) + " a month",
+                () -> "Wage floor to " + g.getDecisions().price(g.getLabourMarket().getMinimumWage()) + " a month",
                 () -> g.getLabourMarket().setMinimumWage(g.getLabourMarket().getMinimumWage() * 1.1));
         decides(g, "pensions", DecisionLog.PROMISE, "Pensions to 30% of a wage", () -> tax.setPensionReplacement(.30));
         // The grant's basis and amount in one call, as the Policy screen applies a basis chip (after the
@@ -276,7 +276,7 @@ public class ChartCheck {
         final double[] price = new double[1];
         quietly(() -> price[0] = g.quoteDemolition(template(g, "Walk-in Clinic"), 1).price().total);
         decides(g, "a demolition", DecisionLog.CONSTRUCTION,
-                "Demolished 1 Walk-in Clinic for " + DecisionLog.money(price[0]),
+                "Demolished 1 Walk-in Clinic for " + g.getDecisions().price(price[0]),
                 () -> g.demolish(template(g, "Walk-in Clinic"), 1));
         int decidedIn = g.getMonth();
 

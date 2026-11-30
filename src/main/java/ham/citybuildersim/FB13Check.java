@@ -365,11 +365,11 @@ public class FB13Check {
         DebtManager ledger = g.getDebtManager();
         check("premise: the city has the world's moneys, owes nothing abroad yet, and every one of the eight is offered but by what the files say",
                 !g.isOnLiterals() && !ledger.hasForeignDebt() && ledger.offers("USD") && ledger.offers("EUR") && ledger.offers("JPY"));
-        check("with no foreign paper the note is D$ alone: 'in D$, at the month's rates'", ForeignCouponView.moneys(ledger).isEmpty() && ForeignCouponView.note(ledger).equals("in D$, at the month's rates"));
+        check("with no foreign paper the note is the city's sign alone: 'in $, at the month's rates'", ForeignCouponView.moneys(ledger).isEmpty() && ForeignCouponView.note(ledger).equals("in $, at the month's rates"));
         String usd = DebtMoneysCheck.sell(g, "Term", "USD", DebtMoneysCheck.askIn(g, "USD"), 10, false);
         report("premise: a US$ term bond is sold", ledger.hasForeignDebtIn("USD") && !ledger.hasForeignDebtIn("EUR"), usd);
-        check("one money: the note says D$ first and names the paper held now ('US dollars' is ForeignAccounts.MONEY_PLURAL's first)",
-                ForeignCouponView.note(ledger).equals("in D$, at the month's rates · paper held now in " + ForeignAccounts.MONEY_PLURAL[0])
+        check("one money: the note says the city's sign first and names the paper held now ('US dollars' is ForeignAccounts.MONEY_PLURAL's first)",
+                ForeignCouponView.note(ledger).equals("in $, at the month's rates · paper held now in " + ForeignAccounts.MONEY_PLURAL[0])
                         && ForeignCouponView.moneys(ledger).equals(List.of("US dollars")));
         String euro = DebtMoneysCheck.sell(g, "Term", "EUR", DebtMoneysCheck.askIn(g, "EUR"), 10, false);
         String yen = DebtMoneysCheck.sell(g, "Note", "JPY", DebtMoneysCheck.askIn(g, "JPY"), 12, false);
@@ -377,8 +377,8 @@ public class FB13Check {
         String names = ForeignAccounts.MONEY_PLURAL[ForeignAccounts.moneyIndex("USD")] + ", " + ForeignAccounts.MONEY_PLURAL[ForeignAccounts.moneyIndex("EUR")]
                 + " and " + ForeignAccounts.MONEY_PLURAL[ForeignAccounts.moneyIndex("JPY")];
         String note = ForeignCouponView.note(ledger);
-        check("three moneys: 'in D$, at the month's rates · paper held now in US dollars, euros and yen' - in the eight's order, each as the model names it, and saying held now (the books keep no split of the month's coupons by money)",
-                note.equals("in D$, at the month's rates · paper held now in " + names) && note.equals("in D$, at the month's rates · paper held now in US dollars, euros and yen"));
+        check("three moneys: 'in $, at the month's rates · paper held now in US dollars, euros and yen' - in the eight's order, each as the model names it, and saying held now (the books keep no split of the month's coupons by money)",
+                note.equals("in $, at the month's rates · paper held now in " + names) && note.equals("in $, at the month's rates · paper held now in US dollars, euros and yen"));
         boolean none = true;
         for (String code : WorldMoneys.EIGHT) if (!List.of("USD", "EUR", "JPY").contains(code)) none &= !ledger.hasForeignDebtIn(code) && !note.contains(ForeignAccounts.MONEY_PLURAL[ForeignAccounts.moneyIndex(code)]);
         check("...and no money the city owes nothing in is named; 'in dollars' is not said of any of them", none && !note.contains("in dollars"));
