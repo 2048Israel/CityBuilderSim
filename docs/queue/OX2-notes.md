@@ -116,7 +116,8 @@ the digit (and MKR1, 0.9.228: its log is identical line for line).
   mended the cause (Built 7). **With the guard alone, main's original reading is green: 10,714 of 11,007 (0.973)**, so
   `KeptCheck` and `KeptBench` are put back to main's text and the scopes are dropped. On the shipped code
   and 0.9.228's classes: KeptCheck exit 0, 4,515 lines, all OK (2,068 s), with HT1-H's paper fixture too (met on this
-  path).
+  path); and again on 0.9.229's merge (UX2's frame), exit 0, 4,515 lines, the Portfolio 10,714 of 11,007 (4,183 s beside
+  the other builders).
 - **The one case left, not mended**: at its maturity a lot written to dust is stamped once more and reads "repaid"
   (`matured` books the dust; 1 of the 24). Its words come from the dust of its proceeds (`FundScreen` 543), so it would
   take the page or a dust rule in `matured`. No one asked for either, and the share does not need it.
@@ -316,6 +317,8 @@ What it says:
   played towns, so the m60 line and section 3 read differently on 0.9.226 (above).
 
 ## The trace and the ensemble
+
+REV-OX2's item look on 7321d20bd: SHIP (2026-11-30 03:39).
 
 Not yet run: it follows the review, by the brief's order, on the gate box (`tools/ensemble`), against `docs/ensemble/0.9.228.md`, the newest baseline.
 
