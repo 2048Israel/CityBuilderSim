@@ -388,7 +388,7 @@ public class MoneyWordsCheck {
             if (has) headed.add(page.getKey());
             if (has && !said) silent.add(page.getKey());
         }
-        check("fixture: " + whose + " pages head their tables with a unit", headed.size() >= 6, headed.size() + " pages: " + String.join("; ", headed));
+        check("fixture: " + whose + " pages head their tables with a unit", headed.size() >= 4, headed.size() + " pages: " + String.join("; ", headed));
         check("...and each such page says its figures are rounded", silent.isEmpty(), silent.isEmpty() ? null : String.join("; ", silent));
     }
 

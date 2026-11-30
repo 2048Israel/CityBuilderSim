@@ -13,7 +13,7 @@ Jerus is marked ★.
    LandMap, NationsMap, RefineryView, LandClassView, CityNeeds) go through it.
 2. **A column in one unit.** `Formats.Unit.ofColumn(largest)` is the unit a table's largest figure takes
    (under 100,000 of it, one decimal); the unit is said once, in the card's or table's head
-   ("$ millions"), and the cells are bare figures with separators, right-aligned. Built into
+   ("$ millions, rounded"), and the cells are bare figures with separators, right-aligned. Built into
    `ui/Statement` (bookLine and bookTotal), StatementView (a sector's income, cash and balance sheets),
    the bank's sheet, equity and books, the fund's kinds, portfolio and ladders, the debt desk and the
    bond tables, and the central bank's balance sheet and its ladders.
@@ -38,7 +38,8 @@ Jerus is marked ★.
 - **A foreign money is marked, and the city's never is.** ("D$" was the mark on the city's own money where
   two meet: now the other is marked.) `Currency.qualifiedSymbol()` stays for the save and the playtest's
   report; nothing on a page writes it.
-- **An axis of an index, a rate, a per cent or a ratio keeps its decimals** (its largest tick under 1,000).
+- **An axis of an index, a rate, a per cent or a ratio keeps its decimals** (its largest tick under 1,000),
+  and a reading of one (a card, a pin) keeps main's at any size.
 - **What keeps the text's shape**: a two-column statement of text lines (`Pieces.statementLine`), a cell
   that holds a sum and its per cent (UNREALIZED, GAIN, "If closed now"), the desk foot's "coupon a month",
   and the vault's table, whose total cell holds two moneys.
@@ -92,6 +93,51 @@ branch's, one JVM each; both end "All checks passed", and the eight CSVs' md5s a
 | t-labour.csv | c9d7ad5b039023e74215c6aca4edbd3f |
 | t-month.csv | e599abf6dfdaba032904fb9a5f5aa453 |
 | t-pop.csv | 8b933a09640ba7e95ac99d85e5028ebf |
+
+## 3b. REV-UX8's eight, mended
+
+The review's answer at 0469def4b was mended in full after merging main (UX6, then KT2: 0.9.231). Each has
+a case that is red there: 0469def4b's source with the cases, and four doors in KeptBench over its own
+code, was compiled apart and the cases run on it (FormatsCheck 19 red, CurrencyCheck's 7 and 8 nine).
+
+1. **A price keeps its cents** (FormatsCheck 5; red there: "$100.04" and "$100.05" read "$100"). ★ They
+   stop at $10,000 (`CENTS_UNTIL`), where whole dollars stop and a price is three figures in k ("$11.5k"):
+   under it a cent tells two prices apart whatever the price is, and over it the cents would follow a
+   figure that is not the dollar's. Main's own places stopped at different sizes (a quote never, the rest
+   at $1,000). Grouped: "$9,999.99". What is clearly a sum and was printed with the price's name (a card's
+   cost, YearBook's, Freight's, Retail's, Oil's, the refinery's, the crews') is `sum()` now, so it did not
+   grow cents; a decision's amounts keep cents under $1,000 as on main, a limit order's price to $10,000.
+2. **"<0.1", and "rounded"** (FormatsCheck 6; red there: 510 entries of every size read back, $1 beside
+   $1B "0.0"). An entry that is not nothing and rounds to nothing is "<0.1" ("<1" in the dollar; "−<0.1");
+   ★ under half a cent is dust and "0.0". The entries of a column are each asserted to half their last
+   digit. A table with a unit says "in $ millions, rounded" once at its head (a narrow one "$ millions,
+   rounded", the fund's "worth rounded"): MoneyWordsCheck 5 walks every page of two cities for a unit's
+   head without it. ★ A statement's line that is under its unit's tenth in both months is left off as it
+   was (the nil rule); one on show says "<0.1".
+3. **The desk's box reads every mark a page writes** (CurrencyCheck 7; red there: "EUR 1M" refused in a
+   "€" city): the eight's signs, their codes and the mark each is written with, in any case, 880 typed.
+4. **The unit is the largest row's** (FormatsCheck 6, a bank that owes $400M on $2M of assets, now and a
+   year ago; red there: THOUSAND). `Unit.ofRows` over every row shown, the "Not accounted for" among them.
+   The same way for what else took totals alone: the debt desk, the bond grids, the six months on the
+   books, the fund's kinds and portfolio, the central bank's ladder, a sector's statements. Found by it:
+   the bank's income took its unit from stocks (its book, its equity), and a sector's schedule and debt
+   cards took the cash statement's.
+5. **What a city keeps is in its own money** (CurrencyCheck 8, new: a "kr" city and a "€" city in one
+   program, each deciding and playing with the other's on the window; red there: "kr per EUR" and "€ per
+   €", a wage floor, a plot's receipt, five investors' words in each). An explicit currency in
+   `DecisionLog` (amount(), price()), Game's land and peg lines, TaxPolicy, LabourMarket, AutoBuilder and
+   Research; and ★ a month runs inside `Currency.using(getCurrency())` (Game.ourMonth()), which holds on
+   its own thread and leaves the window's static alone, so the planners' words are the city's too.
+6. **Three significant figures** (FormatsCheck 9; red there: 0.0004 "×0.000"): "×0.0004", "×0.0251"; a
+   factor from a tenth up is as it was.
+7. **Rates, indices and ratios keep main's decimals** (FormatsCheck 7; red there: 1234.5678 and 1234.5679
+   alike): `HistoryScreen.fmtUnit` is main's for the three again.
+8. **A log axis is in one unit** (FormatsCheck 7, 150 axes; red there: "$1B … $1T" on one): the largest
+   tick's, "$0.001T · $0.01T · $0.1T · $1T"; ★ where the smallest would be over the nine characters the
+   gutter has, the largest unit under it in which they all fit.
+
+Restated pins: MoneySignCheck (four rows: a price's cents at $400, $1,000, $5,000, $9,500), FormatsCheck's
+and the checks listed below.
 
 ## 4. The pictures
 
