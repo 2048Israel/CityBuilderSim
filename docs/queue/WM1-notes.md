@@ -122,7 +122,7 @@ following month's end), and no settle of the three runs raised a finding, so eac
   CentralBankPaceCheck, GoldStandardCheck, CurrencyRegimeCheck, ForeignDebtCheck, BondPremiumCheck, EnsembleCheck and CreditCrunchCheck: green. LongPlaytest reached m2327 with
   no finding said and was cut by its 1,740 s limit on the loaded laptop (eight builders; not a red of the code); AUTO2 seeds 3 and 4 ran
   its 2,400 months to the end on the box, and a 150-month run prints the new summary line. The gate runs the whole suite.
-- The pick against origin/main is 109 harnesses, not ALL, and `review needed - money: CentralBank.java`. CentralBankCheck takes about 70 minutes
+- The pick against origin/main is 110 harnesses of 274, not ALL, and `review needed - money: CentralBank.java`. CentralBankCheck takes about 70 minutes
   here and is left to the gate: the settles' code has two null tests more.
 
 ## 7. Records this makes untrue
