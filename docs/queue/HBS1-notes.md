@@ -209,8 +209,12 @@ turns 6 red.
   ZoningCheck, CarryTradeCheck, YoungBankCheck, FitoutCheck, LandNationsCheck.
 - Before the mends, one at a time: SaveFileCheck, ReloadCheck, SaveSlotCheck, ReadPathCheck, FarmlandReserveCheck, BankCheck,
   EarthFoundingCheck, CarryTradeCheck, ZoningCheck, MoneyDatesCheck, YoungBankCheck: green on 0.9.227. CentralBankCheck (drawn in by BankCheck's name) was ended by the laptop's 1,740 s limit at its section 21 with no other FAIL; the dry run runs it.
-- The second look's mend (the unit) is at 00ce0267d: the section 318 of 318 by scratch run; the default playtest's eight traces, main's
-  classes against the branch's, are running as this is written (04:00, 2026-11-30; `target/hbs1/tr/`, a restart at 05:00 cuts nothing but them).
+- **The default playtest's eight traces** (`-Dplaytest.trace`, both data files named, 2,405 months, one JVM each): main 0.9.229's classes
+  (`Game`, `Bank`, `ForeignAccounts`, `Freight` of ca3527fc8 over the branch's) and the branch's (00ce0267d): byte for byte the same, by md5 -
+  t-bank b17dc762fee390f0a29891d7594ebb5d, t-bonds e7d8202f1966da022dc94abd5466c7fd, t-borrow 85e65a1f353fea983a8471301c1d2bbe, t-build
+  6f749e8b13e286303b690bdde7cdd00a, t-house 666ae162b6ecb1cbfb5b7eecca2b903e, t-labour c9d7ad5b039023e74215c6aca4edbd3f, t-month
+  e599abf6dfdaba032904fb9a5f5aa453, t-pop 8b933a09640ba7e95ac99d85e5028ebf. No ensemble.
+- The second look's mend (the unit) is at 00ce0267d: the section 318 of 318, by scratch run.
 
 ## 4. Found unsaved or unreset that is not a hand build's (queued)
 
