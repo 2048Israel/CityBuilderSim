@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX4-q4EdEsS4 -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX4, the needs sidebar — 2026-11-30, ready, see docs/queue/UX4-notes.md
@@ -40,5 +41,7 @@ LongPlaytest's 2,400 months build 6,738 forecasts for 11,321. On the laptop, loa
 of the pages are main's node for node and pixel for pixel. BuildCardCheck section 15 (new) holds each home, weighed together,
 to what it says alone, to the bit; KeptCheck section 47 counts the forecasts; seventeen mutations each read red.
 docs/queue/KT3-notes.md.
+## known-reds
+KeptCheck | fixture: Term 20 callable sold through the model, its proceeds fund the treasury and its buyers owe the settle | HT1-H | 2026-11-30 | A sale of 599 billion thousands onto a treasury of 260 billion, read against the last bit of the treasury before it: cash 2.5953459787501007E11 to 8.586202286916831E11, paid 5.99085630816673E11, off by 1.220703125E-4, exactly one ulp of the new balance (2^-13, 12 cents in $599 trillion); the settle due is off by 0.0; the bound is two ulps of the OLD balance, 6.103515625E-5, and the sale crosses two binades. MoneyAudit's own tolerance at that size is 0.859, 7,000 times the miss: the money is whole. The other conditions pass (one sale, face 6.0E11 unsettled). main's 2026-11-26 row names the same signature on Term 10. Found in main's played city, which FC3 (0.9.237) moved: green on UX8's run on 0.9.236; UX4 touches no treasury, bond or booking code. The bound belongs on the larger balance.
 ## queued
 | UX17 | UI section: the alert row's red from the one verdict (UX4, left to UX3's batch): an alert is red by the list's own level, so a road at 104 to 111% served is a red mark beside an amber "tight" circle; what its steps and its return read is decided with it | docs/queue/UX4-notes.md |
