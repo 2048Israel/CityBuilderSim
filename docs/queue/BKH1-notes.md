@@ -93,7 +93,20 @@ of its old fields changes meaning or offset.
 - Every local JVM start, including Where lookups, is guarded by an immediately
   preceding committed-memory reading below 85%; process IDs are captured.
 - The first model check names `BankStanceCheck FundCheck SaveFileCheck
-  ReadPathCheck PolicyPreviewCheck`; results pending.
+  ReadPathCheck PolicyPreviewCheck`: the new stance proof, read purity and policy
+  preview pass; FundCheck and SaveFileCheck expose fixtures which mutate capital
+  after their closed-month decision. SaveFileCheck also finds a real load defect:
+  a present new-format, unstruck null decision must not be initialized as if its
+  tail were missing. The helper diagnosed the exact field/JSON/byte mismatch;
+  the model now distinguishes an absent legacy tail with a transient load flag,
+  and preserves a new save's unstruck state. No save assertion is weakened.
+- `BKH1-current-fast`: exit 0, compiled checkpoint `8e6a260a4`, zero firm Stale
+  findings. Further persistence/native-close proofs and final checks follow.
+
+Own diff review caught a phase requirement: the preferred dividend still accrues
+before anniversary redemption at the original dividend phase. Only its cash
+settlement waits for the final stance. The accrual and settlement now have
+separate methods; the standalone monthly payment API still does both.
 
 ## For the manual
 

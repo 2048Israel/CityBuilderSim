@@ -906,7 +906,6 @@ public class Inbox {
     private static List<String> preferredBody(Game game) {
         List<String> lines = new ArrayList<>();
         if (!game.isPreferredOfferPending()) return lines;
-        Bank bank = game.getBank();
         lines.add("The bank's capital restoration plan asks the city to");
         lines.add(String.format("buy %s of preferred shares: %.0f%% a year for five", money(game.preferredOfferSize()),
                 Bank.PREFERRED_RATE * 100));

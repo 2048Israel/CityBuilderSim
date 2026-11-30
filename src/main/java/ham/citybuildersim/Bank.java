@@ -4977,7 +4977,7 @@ public class Bank {
     /** How many months a bank over the top of its band takes to return the excess: a year, the term of a normal-course issuer bid on the TSX. */
     public static final double EXCESS_PAYOUT_MONTHS = YEAR_MONTHS;
 
-    /** What the bank does with its profit, as its capital stands. */
+    /** What the bank does with its profit; the capital record saves this order, so new entries go at the end. */
     public enum Payout { NO_BANK, FAILED, UNDER_MINIMUM, REBUILDING, PAYING, RETURNING }
 
     /** 12 CFR 324.404(h)(1)(ii) releases a restoration guarantee after four adequate quarters; the monthly model requires twelve consecutive adequate closes. */
@@ -4987,6 +4987,8 @@ public class Bank {
     private int adequateCapitalMonths;
     private int payoutStanceMonth = Integer.MIN_VALUE;
     private boolean restorationOfferMade;
+    /** Load-path control only: a present, unstruck new record is different from an old record with no stance tail. */
+    private transient boolean payoutStanceMissing;
 
     /** The final capital classification before the restoration hold is applied; no state changes. */
     private Payout capitalStanceNow() {
@@ -5020,11 +5022,12 @@ public class Bank {
 
     /** An old save has no decision: initialize from its fully restored books, without counting an adequate month. */
     public void initializePayoutStance(boolean pendingOffer) {
-        if (heldPayout != null) return;
+        if (!payoutStanceMissing) return;
         heldPayout = capitalStanceNow();
         adequateCapitalMonths = 0;
         payoutStanceMonth = month;
         restorationOfferMade = heldPayout == Payout.UNDER_MINIMUM && pendingOffer;
+        payoutStanceMissing = false;
     }
 
     /** Adequate monthly closes in the current restoration plan; reading it never advances the plan. */
@@ -5064,7 +5067,7 @@ public class Bank {
         return Math.max(0, equity() - topEquity());
     }
 
-    /** Where its capital puts it, for the words and the rules. */
+    /** The month's struck supervisory stance, shared by the words and the rules; an unstruck fixture is a pure live read. */
     public Payout payoutStance() {
         return heldPayout == null ? capitalStanceNow() : heldPayout;
     }
@@ -5498,6 +5501,7 @@ public class Bank {
         payoutStanceMonth = Integer.MIN_VALUE;
         restorationOfferMade = false;
         int oldLength = 3 + 4 * YEAR_MONTHS;
+        payoutStanceMissing = in == null || in.length == oldLength;
         if (in == null || (in.length != oldLength && in.length != oldLength + 4)) return;
         int i = 0;
         lossMonths = (int) Math.round(in[i++]);
@@ -5869,7 +5873,7 @@ public class Bank {
     public String branchHoldReason() { return branchHoldReason(branches); }
     public String branchHoldReason(double standing) {
         if (inResolution) return "the bank has failed - it needs capital, not counters";
-        if (lendsOnlyToKeepBorrowersGoing()) return "the bank is under its minimum - it needs capital, not counters";
+        if (lendsOnlyToKeepBorrowersGoing()) return "the bank is restoring capital - it needs capital, not counters";
         if (standing <= 0) return getWeightedBook() > 0 ? null : "nobody is borrowing yet";
         if (!customersForAnother(standing)) {
             return String.format("%,.0f customers at %,.0f branch%s - a branch serves %,.0f, so there are none for another",
@@ -6056,6 +6060,7 @@ public class Bank {
         adequateCapitalMonths = 0;
         payoutStanceMonth = Integer.MIN_VALUE;
         restorationOfferMade = false;
+        payoutStanceMissing = false;
         settledWindow = governmentCollateral = windowInterestDue = null;
         rules.reset();
         restoreFunding(null);

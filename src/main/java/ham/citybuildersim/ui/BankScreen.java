@@ -4544,7 +4544,6 @@ final class BankScreen {
 
     VBox preferredOffer() {
         Game game = ui.game;
-        Bank bank = game.getBank();
         String here = game.getCurrency().qualifiedSymbol();
         double size = game.preferredOfferSize();
         double shortBy = game.preferredOfferShortBy();
