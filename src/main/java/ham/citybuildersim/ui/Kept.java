@@ -370,7 +370,10 @@ public final class Kept {
             d.staged.add(st);
         }
         // A kept scroller is filed for the place its next kept draw holds (Places, UX2's F3).
-        if (n instanceof ScrollPane sp) Places.KEPT.add(sp);
+        if (n instanceof ScrollPane sp) {
+            Places.KEPT.add(sp);
+            Places.watch(sp);
+        }
         return n;
     }
 
@@ -957,8 +960,10 @@ public final class Kept {
      * queued) is the player's or the code's, and is left where they put it; so is one whose bar the player holds as the
      * month lands, or takes hold of while the hold waits. The press lets go, not the first move: a thumb's press only
      * notes where the drag starts, so the value says nothing until the pointer moves, and a late layout between the two
-     * would put the place back under the held thumb (REV-UX2 on 779bc1f6a). Each putting-back looks again for a held bar
-     * too. The skin's own move as the content's height changes is the only move the hold overrides.
+     * would put the place back under the held thumb (REV-UX2 on 779bc1f6a). Presses are tracked for every button from
+     * before any hold (watch()), since a thumb can be held when a toast's timer ends; a waiting hold whose place is the
+     * player's is left theirs, not armed again over them (REV-UX2 on 0df7c2f56). Each putting-back looks again for a held
+     * bar too. The skin's own move as the content's height changes is the only move the hold overrides.
      */
     static final class Places {
         /** The holds waiting for their layout to settle, on the FX thread: a kept draw's, and a toast's beside it where the
@@ -971,6 +976,26 @@ public final class Kept {
          * for those under its page, so it never walks the page's nodes (12,725 on Build > Industry, 1.8 ms a month).
          */
         static final Set<ScrollPane> KEPT = Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+        /** The scrollers whose bar a mouse button holds, or whose content where they pan: any button, from its press to its release. */
+        private static final Set<ScrollPane> GRIPPED = Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+        /** Hears every mouse event through a watched scroller: a press that takes hold of it, and the first event after with no button down. */
+        private static final javafx.event.EventHandler<MouseEvent> GRIP = e -> {
+            if (!(e.getSource() instanceof ScrollPane sp)) return;
+            if (e.getEventType() == MouseEvent.MOUSE_PRESSED && grips(sp, e.getTarget())) {
+                GRIPPED.add(sp);
+                for (Places p : PENDING) p.taken(sp);
+            } else if (!e.isPrimaryButtonDown() && !e.isSecondaryButtonDown() && !e.isMiddleButtonDown()
+                    && !e.isBackButtonDown() && !e.isForwardButtonDown()) {
+                GRIPPED.remove(sp);
+            }
+        };
+
+        /** A scroller's presses tracked from now on (once: the same filter given again is not added again). */
+        static void watch(ScrollPane sp) {
+            sp.addEventFilter(MouseEvent.ANY, GRIP);
+        }
 
         private final List<Place> places = new ArrayList<>();
         private final Runnable pulse = this::pulsed;
@@ -990,7 +1015,6 @@ public final class Kept {
             boolean theirs, putting;
             javafx.beans.value.ChangeListener<Number> moved;
             javafx.beans.value.ChangeListener<javafx.geometry.Bounds> sized;
-            javafx.event.EventHandler<MouseEvent> pressed;
 
             Place(ScrollPane at, double value, double px, int end) {
                 this.at = at;
@@ -1011,16 +1035,20 @@ public final class Kept {
         /**
          * A page whose own box changes height with no draw to hold its place across (a toast's corner given up or given
          * back, ToastRoom): the change made under the same hold, for the page's scroller alone. A hold still waiting keeps
-         * the place it took, which is the true one, and waits for this layout too; otherwise the place is taken now. Says
-         * whether the place is held.
+         * the place it took, which is the true one, and waits for this layout too, unless the place has become the
+         * player's, which it stays; with none waiting on the page the place is taken now. Says whether the place is held.
          */
         static boolean across(ScrollPane page, Runnable change) {
             for (Places p : PENDING) {
-                if (!p.holds(page)) continue;
-                p.stirred = true;
-                p.pulses = 0;
+                Place at = p.place(page);
+                if (at == null) continue;
+                boolean ours = at.moved != null && !at.theirs;
+                if (ours) {
+                    p.stirred = true;
+                    p.pulses = 0;
+                }
                 change.run();
-                return true;
+                return ours;
             }
             Places p = new Places();
             p.take(page);
@@ -1028,10 +1056,16 @@ public final class Kept {
             return p.hold(page.getScene());
         }
 
-        /** Whether this hold still has a scroller's place: taken, and not the player's since. */
-        private boolean holds(ScrollPane page) {
-            for (Place p : places) if (p.at == page) return p.moved != null && !p.theirs;
-            return false;
+        /** The place this hold took of a scroller, or none. */
+        private Place place(ScrollPane sp) {
+            for (Place p : places) if (p.at == sp) return p;
+            return null;
+        }
+
+        /** The player has taken hold of a scroller: its place is theirs. */
+        private void taken(ScrollPane sp) {
+            Place p = place(sp);
+            if (p != null) p.theirs = true;
         }
 
         /** The places of a page's scroller and of every kept scroller under its column, as the last layout left them. */
@@ -1059,7 +1093,8 @@ public final class Kept {
 
         private void take(ScrollPane sp) {
             if (sp.getScene() == null || sp.getContent() == null) return;
-            for (Place q : places) if (q.at == sp) return;
+            if (place(sp) != null) return;
+            watch(sp);
             double run = run(sp), span = sp.getVmax() - sp.getVmin();
             // A page that fits its window has no place to hold: its vvalue is left as it is (KeptCheck's hand-set value).
             if (run <= 0 || span <= 0) return;
@@ -1083,11 +1118,7 @@ public final class Kept {
                     stirred = true;
                     put(p);
                 };
-                p.pressed = e -> {
-                    if (grips(sp, e.getTarget())) p.theirs = true;
-                };
                 sp.vvalueProperty().addListener(p.moved);
-                sp.addEventFilter(MouseEvent.MOUSE_PRESSED, p.pressed);
                 sp.viewportBoundsProperty().addListener(p.sized);
                 p.content.layoutBoundsProperty().addListener(p.sized);
                 any = true;
@@ -1152,7 +1183,6 @@ public final class Kept {
             for (Place p : places) {
                 if (p.moved == null) continue;
                 p.at.vvalueProperty().removeListener(p.moved);
-                p.at.removeEventFilter(MouseEvent.MOUSE_PRESSED, p.pressed);
                 p.at.viewportBoundsProperty().removeListener(p.sized);
                 p.content.layoutBoundsProperty().removeListener(p.sized);
             }
@@ -1161,7 +1191,7 @@ public final class Kept {
             if (s != null) javafx.application.Platform.runLater(() -> s.removePostLayoutPulseListener(pulse));
         }
 
-        /** Whether a press on this starts a drag of the scroller: its own vertical bar (any button: the flag dragged() reads is the primary's), or anything in it where it pans. */
+        /** Whether a press on this starts a drag of the scroller: its own vertical bar, with any button, or anything in it where it pans. */
         private static boolean grips(ScrollPane sp, javafx.event.EventTarget target) {
             if (sp.isPannable()) return true;
             for (Node n = target instanceof Node t ? t : null; n != null && n != sp; n = n.getParent()) {
@@ -1171,9 +1201,9 @@ public final class Kept {
             return false;
         }
 
-        /** Whether the player is dragging a scroller now: its own vertical bar held, or its content where it pans. */
+        /** Whether the player is dragging a scroller now: its own vertical bar held, with any button, or its content where it pans. */
         private static boolean dragged(ScrollPane sp) {
-            if (sp.isPannable() && sp.isPressed()) return true;
+            if (GRIPPED.contains(sp) || sp.isPannable() && sp.isPressed()) return true;
             for (Node c : sp.getChildrenUnmodifiable()) {
                 if (c instanceof javafx.scene.control.ScrollBar bar
                         && bar.getOrientation() == javafx.geometry.Orientation.VERTICAL && bar.isPressed()) return true;

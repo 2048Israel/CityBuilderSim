@@ -71,6 +71,8 @@ import java.util.List;
  *      the pointer moves (REV-UX2 on 779bc1f6a), whichever button, and a bar found held stops a putting-back too.
  *      A toast that comes, and one whose timer ends, with no month and no redraw, leave the place where it was too: the
  *      page's foot gives its corner up and takes it back under the same hold (ToastRoom), at eight places, to a tenth.
+ *      That hold is never armed over a place that is the player's: a thumb held with any button before the timer ends or
+ *      taken hold of after, or a place a redraw's hold already left to them (REV-UX2 on 0df7c2f56).
  */
 public class FrameCheck {
 
@@ -552,7 +554,7 @@ public class FrameCheck {
                 lateNarrowed && near(late1[0], head2[0], STILL_PX));
         check("...and so does the month that gives the window back as late (" + px(late2) + ")", lateWidened && near(late2[0], head2[0], STILL_PX));
         for (FrameBench.Press how : FrameBench.Press.values()) {
-            String words = how == FrameBench.Press.PRIMARY ? "with the first button" : how == FrameBench.Press.SECONDARY ? "with the second button" : "its press unheard";
+            String words = words(how);
             b.scrollTo(SCROLLED);
             double[][] grip = new double[1][];
             quietly(() -> grip[0] = b.redrawPressedLate(HEAD_PX, how));
@@ -581,6 +583,22 @@ public class FrameCheck {
                 + run(stood) + " px to scroll, then " + run(come) + ", then " + run(go) + ")", raised);
         check("a toast that comes keeps the page's place to the pixel (the furthest of them " + at(stood) + ", then " + at(come) + ")", raised && worstCome <= TOAST_PX);
         check("...and a toast that leaves keeps it too (the furthest of them " + at(stayed) + ", then " + at(go) + ")", raised && worstGo <= TOAST_PX);
+        for (FrameBench.Taken when : FrameBench.Taken.values()) {
+            for (FrameBench.Press how : when == FrameBench.Taken.AFTER ? FrameBench.Press.values() : when == FrameBench.Taken.BEFORE
+                    ? new FrameBench.Press[] {FrameBench.Press.PRIMARY, FrameBench.Press.SECONDARY, FrameBench.Press.FLAG}
+                    : new FrameBench.Press[] {FrameBench.Press.SECONDARY, null}) {
+                String words = (how == null ? "the page scrolled on" : "the thumb pressed " + words(how))
+                        + (when == FrameBench.Taken.BEFORE ? ", then the toast leaves" : when == FrameBench.Taken.AFTER ? " in the frame the toast's foot goes" : " and the toast leaves, in a redraw's first frame");
+                double[][] hand = new double[1][];
+                quietly(() -> hand[0] = b.toastLeavesTaken(SCROLLED, HEAD_PX, how, when));
+                double[] at = hand[0];
+                boolean took = at[3] == 1 && at[5] < at[4] - HEAD_PX && at[5] == at[6] && head2 != null && near(at[2], head2[2] - HEAD_PX, 1);
+                check("fixture: " + words + "; the foot goes and then the window is " + (int) HEAD_PX + " px shorter ("
+                        + String.format("content %.1f, %.1f, then %.1f, window %.1f px", at[4], at[5], at[6], at[2]) + ")", took);
+                check("...and a toast's hold never puts back a place that is the player's (value " + String.format("%.4f, then %.4f", at[0], at[1]) + ")",
+                        took && at[0] == at[1]);
+            }
+        }
         b.scrollTo(SCROLLED + SCROLLED / 2);
         double[] moved = b.scroll();
         quietly(() -> b.month());
@@ -627,6 +645,16 @@ public class FrameCheck {
     }
 
     static String px(double[] at) { return at == null ? "none" : String.format("%.1f px", at[0]); }
+
+    /** How the thumb is taken hold of, in the labels' words. */
+    static String words(FrameBench.Press how) {
+        return switch (how) {
+            case PRIMARY -> "with the first button";
+            case SECONDARY -> "with the second button";
+            case FLAG -> "its press unheard";
+            case CLICK -> "and let go at once";
+        };
+    }
 
     static String at(double[] at) { return at == null ? "none" : String.format("%.3f px", at[0]); }
 

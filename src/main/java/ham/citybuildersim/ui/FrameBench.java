@@ -551,8 +551,11 @@ public final class FrameBench {
         });
     }
 
-    /** How redrawPressedLate() takes hold of the thumb: the window's press with the first button or the second (the pressed flag is the first's alone), or the flag with no press heard. */
-    public enum Press { PRIMARY, SECONDARY, FLAG }
+    /**
+     * How the bench takes hold of the thumb: the window's press with the first button or the second (the pressed flag is the
+     * first's alone), the flag with no press heard, or a press let go at once.
+     */
+    public enum Press { PRIMARY, SECONDARY, FLAG, CLICK }
 
     /**
      * The page drawn again in place, no month played; once the first frame after the draw has been laid out, the page scroller's
@@ -568,12 +571,7 @@ public final class FrameBench {
         settle();
         late(false, () -> {
             ScrollPane sp = ui.frame.scroller();
-            Node thumb = thumb(sp);
-            javafx.event.EventHandler<MouseEvent> heard = e -> at[3] = 1;
-            thumb.addEventFilter(MouseEvent.MOUSE_PRESSED, heard);
-            press(thumb, how, true);
-            thumb.removeEventFilter(MouseEvent.MOUSE_PRESSED, heard);
-            if (how == Press.FLAG && thumb.getParent().isPressed()) at[3] = 1;
+            at[3] = take(sp, how) ? 1 : 0;
             at[0] = sp.getVvalue();
             at[4] = sp.getContent().getLayoutBounds().getHeight();
             head(px);
@@ -602,12 +600,7 @@ public final class FrameBench {
         scrollTo(down);
         double[][] at = new double[3][];
         at[0] = scroll();
-        Label toast = FollowBench.fx(() -> {
-            Label made = ui.toast(g.getInbox().all().get(0));
-            ui.toastStack.getChildren().add(made);
-            return made;
-        });
-        settle();
+        Label toast = raise();
         at[1] = scroll();
         FollowBench.fx(() -> {
             javafx.animation.Animation life = (javafx.animation.Animation) toast.getProperties().get(UserInterface.TOAST_LIFE);
@@ -618,6 +611,116 @@ public final class FrameBench {
         settle();
         at[2] = scroll();
         return at;
+    }
+
+    /** The thumb taken hold of: whether it heard the press (or stands pressed, where no press is heard). */
+    private static boolean take(ScrollPane sp, Press how) {
+        Node thumb = thumb(sp);
+        boolean[] reached = {false};
+        javafx.event.EventHandler<MouseEvent> heard = e -> reached[0] = true;
+        thumb.addEventFilter(MouseEvent.MOUSE_PRESSED, heard);
+        press(thumb, how, true);
+        thumb.removeEventFilter(MouseEvent.MOUSE_PRESSED, heard);
+        if (how == Press.CLICK) press(thumb, how, false);
+        return how == Press.FLAG ? thumb.getParent().isPressed() : reached[0];
+    }
+
+    /**
+     * When toastLeavesTaken() has the player take the place: before the toast's timer ends, in its foot's first frame (the
+     * toast's own hold waits), or in the first frame of a redraw whose hold still waits, the timer ending there too.
+     */
+    public enum Taken { BEFORE, AFTER, REDRAW }
+
+    /**
+     * A toast up, a part of the way down the page; its timer ends and the player takes the place, the thumb taken hold of and
+     * never moved or, with no way to take it named, scrolled 40 px on; and once the foot the toast gave back is laid out
+     * the path line is made this many pixels taller, so that a hold still in force would put the place back (FrameCheck 13,
+     * REV-UX2 on 0df7c2f56). No month is played. The scroller's value as the foot's first frame was laid out and once the
+     * window's is in, its window's height then, 1 if the player's hand reached it, and its content's height before, as the
+     * first value was read and after; the thumb let go after.
+     */
+    public double[] toastLeavesTaken(double down, double px, Press how, Taken when) throws Exception {
+        double[] at = {Double.NaN, Double.NaN, Double.NaN, 0, Double.NaN, Double.NaN, Double.NaN};
+        if (g.getInbox().all().isEmpty()) return at;
+        FollowBench.fx(() -> { ui.toastStack.getChildren().clear(); return null; });
+        settle();
+        Label toast = raise();
+        scrollTo(down);
+        Runnable hand = () -> {
+            ScrollPane sp = ui.frame.scroller();
+            if (how != null) {
+                at[3] = take(sp, how) ? 1 : 0;
+                return;
+            }
+            double was = sp.getVvalue();
+            sp.setVvalue(was + 40 / Frame.run(sp) * (sp.getVmax() - sp.getVmin()));
+            at[3] = sp.getVvalue() > was ? 1 : 0;
+        };
+        Runnable ends = () -> {
+            javafx.animation.Animation life = (javafx.animation.Animation) toast.getProperties().get(UserInterface.TOAST_LIFE);
+            life.stop();
+            life.getOnFinished().handle(null);
+        };
+        act(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            at[4] = sp.getContent().getLayoutBounds().getHeight();
+            boolean[] redrawn = {false};
+            pulses(() -> {
+                if (when == Taken.REDRAW && !redrawn[0]) {
+                    redrawn[0] = true;
+                    hand.run();
+                    ends.run();
+                    return false;
+                }
+                // The foot's first frame: the content shorter than it stood with the toast up.
+                if (sp.getContent().getLayoutBounds().getHeight() > at[4] - 1) return false;
+                if (when == Taken.AFTER) hand.run();
+                at[0] = sp.getVvalue();
+                at[5] = sp.getContent().getLayoutBounds().getHeight();
+                head(px);
+                return true;
+            });
+            if (when == Taken.REDRAW) ui.redraw();
+            if (when == Taken.BEFORE) hand.run();
+            if (when != Taken.REDRAW) ends.run();
+        });
+        FollowBench.fx(() -> {
+            ScrollPane sp = ui.frame.scroller();
+            at[1] = sp.getVvalue();
+            at[2] = sp.getViewportBounds().getHeight();
+            at[6] = sp.getContent().getLayoutBounds().getHeight();
+            if (how != null) press(thumb(sp), how, false);
+            head(0);
+            return null;
+        });
+        settle();
+        return at;
+    }
+
+    /** A toast raised as a notice's is, its notice taken off it so that a redraw leaves it up. */
+    private Label raise() throws Exception {
+        Label toast = FollowBench.fx(() -> {
+            Label made = ui.toast(g.getInbox().all().get(0));
+            made.setUserData(null);
+            ui.toastStack.getChildren().add(made);
+            return made;
+        });
+        settle();
+        return toast;
+    }
+
+    /** A step in each of the scene's post-layout pulses until it says it is done. */
+    private void pulses(java.util.function.BooleanSupplier step) {
+        Scene sc = stage.getScene();
+        boolean[] done = {false};
+        Runnable[] each = new Runnable[1];
+        each[0] = () -> {
+            if (done[0] || !step.getAsBoolean()) return;
+            done[0] = true;
+            // Not from inside the pulse's own walk of its listeners.
+            javafx.application.Platform.runLater(() -> sc.removePostLayoutPulseListener(each[0]));
+        };
+        sc.addPostLayoutPulseListener(each[0]);
     }
 
     /** A scroller's vertical thumb. */
@@ -638,7 +741,7 @@ public final class FrameBench {
                 return;
             }
             Bounds b = thumb.localToScene(thumb.getBoundsInLocal());
-            boolean first = how == Press.PRIMARY;
+            boolean first = how != Press.SECONDARY;
             MouseEvent e = new MouseEvent(down ? MouseEvent.MOUSE_PRESSED : MouseEvent.MOUSE_RELEASED, b.getCenterX(), b.getCenterY(), b.getCenterX(), b.getCenterY(),
                     first ? javafx.scene.input.MouseButton.PRIMARY : javafx.scene.input.MouseButton.SECONDARY, 1,
                     false, false, false, false, down && first, false, down && !first, false, false, true, null);
@@ -661,17 +764,10 @@ public final class FrameBench {
         act(() -> {
             if (month) g.toggleNextMonth();
             ui.redraw();
-            Scene sc = stage.getScene();
-            boolean[] done = {false};
-            Runnable[] once = new Runnable[1];
-            once[0] = () -> {
-                if (done[0]) return;
-                done[0] = true;
+            pulses(() -> {
                 change.run();
-                // Not from inside the pulse's own walk of its listeners.
-                javafx.application.Platform.runLater(() -> sc.removePostLayoutPulseListener(once[0]));
-            };
-            sc.addPostLayoutPulseListener(once[0]);
+                return true;
+            });
         });
     }
 

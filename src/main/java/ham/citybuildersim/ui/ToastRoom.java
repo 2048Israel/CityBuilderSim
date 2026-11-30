@@ -69,6 +69,7 @@ public final class ToastRoom {
         this.placeAt = placeAt;
         this.rebuilding = rebuilding;
         this.base = page.getPadding();
+        Kept.Places.watch(scroller);
         stack.getChildren().addListener((ListChangeListener<javafx.scene.Node>) c -> ask());
         stack.visibleProperty().addListener((o, was, now) -> ask());
         stack.parentProperty().addListener((o, was, now) -> ask());

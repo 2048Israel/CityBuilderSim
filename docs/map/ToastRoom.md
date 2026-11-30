@@ -1,4 +1,4 @@
-# ToastRoom.java - 124 lines · 5 methods · 0 constants · interface
+# ToastRoom.java - 125 lines · 5 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/ToastRoom.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
@@ -29,7 +29,7 @@
 > (UserInterface.pageSpan: prefHeight needs no layout), before and after the padding changes, so it is right
 > on the first frame and does not wait for a layout pass.
 
-**Uses:** [Kept](Kept.md) (2)
+**Uses:** [Kept](Kept.md) (3)
 
 **Used by (2):** [ToastCheck](ToastCheck.md), [UserInterface](UserInterface.md)
 
@@ -50,10 +50,10 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 83 | **type** `public final class ToastRoom` | The corner a toast stands in, given up by the page (TS1): while a toast shows, the page's foot takes a bottom padding as tall as the toasts and the corner they are set in, its pixel offset kept, and gives it back when... |
-| 65 | 12 | `public ToastRoom(ScrollPane scroller, Region page, Pane stack, DoubleConsumer placeAt, BooleanSupplier rebuilding)` | (or without it): the window keeps that number as the player's place; it moves nothing |
-| 79 | 3 | `public double room()` | What the page's foot gives now: the toasts' height and the corner's, or nothing while no toast is on show. |
-| 84 | 7 | `double wanted()` | What it should give: the stack's height (asked, not measured) and the margin under it, or nothing. |
-| 93 | 5 | `private void ask()` | A toast came or went, or the stack was shown, hidden or moved: fit once, when what is in flight has finished. |
-| 103 | 21 | `public void fit()` | Give the page the room the toasts want, and say where the page will be (the pixel it is at, as a fraction of the new length). |
+| 42 | 84 | **type** `public final class ToastRoom` | The corner a toast stands in, given up by the page (TS1): while a toast shows, the page's foot takes a bottom padding as tall as the toasts and the corner they are set in, its pixel offset kept, and gives it back when... |
+| 65 | 13 | `public ToastRoom(ScrollPane scroller, Region page, Pane stack, DoubleConsumer placeAt, BooleanSupplier rebuilding)` | (or without it): the window keeps that number as the player's place; it moves nothing |
+| 80 | 3 | `public double room()` | What the page's foot gives now: the toasts' height and the corner's, or nothing while no toast is on show. |
+| 85 | 7 | `double wanted()` | What it should give: the stack's height (asked, not measured) and the margin under it, or nothing. |
+| 94 | 5 | `private void ask()` | A toast came or went, or the stack was shown, hidden or moved: fit once, when what is in flight has finished. |
+| 104 | 21 | `public void fit()` | Give the page the room the toasts want, and say where the page will be (the pixel it is at, as a fraction of the new length). |
 
