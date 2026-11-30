@@ -154,14 +154,14 @@ final class NeedsBar {
         circle.setMaxSize(RING, RING);
         // On the map the circle carries its own ground; on the bar it lies on the bar's.
         circle.setStyle(folded ? "-fx-background-color: rgba(16,25,36,0.93); -fx-background-radius: 12;" : "");
-        HBox row = Kept.row(6, circle);
+        HBox row = Kept.row(5, circle);
         row.setAlignment(folded ? Pos.CENTER : Pos.CENTER_LEFT);
         row.setMinHeight(ROW);
         row.setPrefHeight(ROW);
         row.setMaxHeight(ROW);
         row.setPickOnBounds(!folded || c == lit);
         // Lit as the rail lights its own: the row's ground, and a bar at its edge - at the map's side in the gutter.
-        row.setStyle("-fx-cursor: hand; -fx-border-width: 0 0 0 2;" + (folded ? " -fx-padding: 0 2 0 0;" : " -fx-padding: 0 2 0 7;")
+        row.setStyle("-fx-cursor: hand; -fx-border-width: 0 0 0 2;" + (folded ? " -fx-padding: 0 2 0 0;" : " -fx-padding: 0 1 0 7;")
                 + (c == lit ? " -fx-background-color: " + Palette.CONTROL + "; -fx-border-color: " + Palette.ACCENT + ";"
                         : " -fx-border-color: transparent;"));
         if (!folded) {
