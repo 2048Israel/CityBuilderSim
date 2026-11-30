@@ -186,7 +186,7 @@ lines in gate.txt): InvestCheck (the rebate line), RoadCheck (2), CopperRefining
 5. PowerDrawCheck 9: the founding month, the mid-month save, the old save's first billed month. A founding load on main
    strikes the nameplates where the live city has struck nothing (HBS1's fix, not yet in main): the check holds both ways,
    to the bit once HBS1 is in (tried at 91b104eaa merged into this branch: PowerDrawCheck and SaveFileCheck 0). And a save made
-   by main's own classes (ca3527fc8's line, a steel town at month 6), loaded by main and by this branch: the bills as it loads,
+   by main's own classes (ddbe3a946, a steel town at month 6), loaded by main and by this branch: the bills as it loads,
    its load and its first month's five bills (Heavy Industry 509.7204204010721) the same to the bit.
 
 Each mend undone, PowerDrawCheck's reds: 1, the saving at the works' factor 6; 2, the run not kept 6 (562a49a4e's figure:
