@@ -6850,6 +6850,10 @@ public class HouseholdBalance {
         for (Household c : cells) c.clearAll();
         homesToEstate.clear();
         homesOutbound.clear();
+        // ...and no lender's terms struck yet (HO1): the last city's would stand in a founding month, which strikes none (HBS1).
+        homeCharges = k -> null;
+        homeRate = null;
+        homeMonth = 0;
         // A new city has no owner families yet (BO1); the line stays on or off as Game set it.
         java.util.Arrays.fill(ownerFloorMonths, -1);
         java.util.Arrays.fill(lastSharesTakenAway, 0);

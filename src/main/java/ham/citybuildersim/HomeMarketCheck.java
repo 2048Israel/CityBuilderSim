@@ -3122,6 +3122,17 @@ public class HomeMarketCheck {
         hm.close(g, dl, d1.homes, buyer.key(), 0);
         check("an uninsured shortfall: written off by the bank, no claim on the treasury", bank.getHomeWrittenOff() - writtenA > 0 && bank.getInsuranceClaims() == claimsA);
         close("...the bank's write-off is the principal unpaid", bank.getHomeWrittenOff() - writtenA, d1.balance - Math.max(0, dGross - d1.owedLoan - d1.owedTax), 1e-9);
+        // what a sale leaves is less than a listing can hold: its loan is settled with the sale, or the bank's book would be short of what it lent
+        hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(2, price, 40 * price, rate, .05 * price, 0, 0, 0))), HomeMarket.Kind.DEFAULT);
+        HomeMarket.Cohort dd = cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key);
+        HomeMarket.Listing ddl = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.DEFAULT, key);
+        double leftOver = 5e-10, writtenD = bank.getHomeWrittenOff(), repaidD = bank.getHomeRepaid(), outboundTitles = inv.owned(key, HousingInventory.Owner.OUTBOUND);
+        HomeMarket.Closed ddc = hm.close(g, ddl, dd.homes - leftOver, buyer.key(), 0);
+        check("fixture: all but " + leftOver + " of a default's homes sold", Math.abs(ddc.homes() - (dd.homes - leftOver)) <= 1e-12);
+        close("a remnant too little to sell is settled with the sale that left it: the loan is repaid or written off whole, to the bit of it", bank.getHomeWrittenOff() - writtenD
+                + bank.getHomeRepaid() - repaidD, dd.balance, 1e-13);
+        check("...the row is gone, and no title of the seller's stays without one", cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key) == null
+                && Math.abs(outboundTitles - inv.owned(key, HousingInventory.Owner.OUTBOUND) - dd.homes) <= 1e-12);
         // a default's surplus goes to the defaulting cell's own savings, an outbound's out of the city
         hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(2, price, .5 * price, rate, .05 * price, 0, .02 * price, 0))), HomeMarket.Kind.DEFAULT);
         HomeMarket.Cohort d2 = cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key);
@@ -3165,6 +3176,13 @@ public class HomeMarketCheck {
         close("...the cohort's row is the rest", cohortOf(hm, HomeMarket.Kind.ESTATE, source.key(), key).homes, cohortHomes0 - 2.5, 1e-9);
         HomeMarket.Listing own = new HomeMarket.Listing(null, key, false, 1, price);
         check("Real Estate does not bid on its own listing", hm.close(g, own, 1, null, 0).homes() == 0);
+
+        // ---- a flow whose title is short by a rounding brings its loan whole
+        double titles = inv.owned(key, HousingInventory.Owner.HOUSEHOLD), writtenT = bank.getHomeWrittenOff(), loansT = hm.cohortLoans(false);
+        hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(titles + 1e-9, price, 2 * price, rate, 0, 0, 0, 0))), HomeMarket.Kind.DEFAULT);
+        close("a flow of homes whose titles are short by a rounding owes its loan whole", hm.cohortLoans(false) - loansT, (titles + 1e-9) * 2 * price, 1e-13);
+        hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(1e-9, price, 3e9 * price, rate, 0, 0, 0, 0))), HomeMarket.Kind.DEFAULT);
+        close("...and one with no title at all is the bank's loss", bank.getHomeWrittenOff() - writtenT, 3 * price, 1e-12);
     }
 
     /* ---- 19 ---- */

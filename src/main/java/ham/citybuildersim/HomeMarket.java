@@ -835,19 +835,19 @@ public final class HomeMarket {
     void takeIn(Game game, List<HomeFlow> in, Kind kind) {
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         TreeSet<Integer> recipes = new TreeSet<>();                // a recipe's share is set once, from what the titles hold when the flows are in
+        double titleless = 0;                                      // loans whose homes have no title left to take: none but a rounding's
         for (HomeFlow f : in) {
             HomePosition p = f.total();
-            if (p == null || !(p.homes > 0)) continue;
+            if (p == null) continue;
+            if (!(p.homes > 0)) { titleless += p.balance; continue; }
             Key key = new Key(f.key().recipe(), f.key().dwelling());
             double homes = Math.min(p.homes, inv.owned(key, Owner.HOUSEHOLD));
-            if (!(homes > 0)) continue;
-            double share = homes / p.homes;
+            if (!(homes > 0)) { titleless += p.balance; continue; }
             Owner to = kind == Kind.ESTATE ? Owner.ESTATE : Owner.OUTBOUND;
             inv.occupy(key, Owner.HOUSEHOLD, Math.max(0, inv.occupied(key, Owner.HOUSEHOLD) - homes));
             // ...and what the holding can give up vacant: a title is never moved past its own rounding (the transfer refuses it, and a month that threw here was lost whole)
             homes = Math.min(homes, inv.vacant(key, Owner.HOUSEHOLD));
-            if (!(homes > 0)) continue;
-            share = homes / p.homes;
+            if (!(homes > 0)) { titleless += p.balance; continue; }
             inv.transfer(key, Owner.HOUSEHOLD, to, homes, 0);
             String cell = kind == Kind.OUTBOUND ? null : f.cell();
             Cohort c = cohorts.computeIfAbsent(new CohortKey(kind, cell, key.recipe(), key.dwelling(), f.key().insured()), k -> {
@@ -855,11 +855,12 @@ public final class HomeMarket {
                 n.kind = kind; n.cell = cell; n.recipe = key.recipe(); n.dwelling = key.dwelling(); n.insured = f.key().insured();
                 return n;
             });
-            c.homes += homes; c.basis += p.basis * share; c.balance += p.balance * share; c.rateWeight += p.rateWeight * share;
-            c.owedLoan += p.owedLoan * share; c.owedFee += p.owedFee * share;
-            c.owedTax += p.owedTax * share; c.owedCost += p.owedCost * share;
+            // ...and what they cost and owe whole: a title short by a rounding takes no loan off the bank's book.
+            c.homes += homes; c.basis += p.basis; c.balance += p.balance; c.rateWeight += p.rateWeight;
+            c.owedLoan += p.owedLoan; c.owedFee += p.owedFee; c.owedTax += p.owedTax; c.owedCost += p.owedCost;
             recipes.add(key.recipe());
         }
+        if (titleless > 0) { game.getBank().writeOffHomeMortgages(titleless); add(LOSS_UNINSURED, titleless); }
         for (int recipe : recipes) refreshShare(game, recipe);
     }
 
@@ -990,6 +991,8 @@ public final class HomeMarket {
         final Map<Integer, Double> fees = new TreeMap<>();
         final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>();
         final Set<Cohort> settled = Collections.newSetFromMap(new IdentityHashMap<>());
+        /** The titles of what was too little to sell, settled with the sale that left it: Real Estate's, so no title is without its row. */
+        final Map<TitleKey, Double> dust = new LinkedHashMap<>();
         int calls;
     }
 
@@ -1005,7 +1008,12 @@ public final class HomeMarket {
 
     /** A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary (posted by post()). */
     private void settle(HouseholdBalance balance, Cohort c, double q, double gross, Posting p) {
-        double f = c.homes > 0 ? Math.min(1, q / c.homes) : 1;
+        // What a sale leaves of a row is settled with it when it is less than a listing holds (DUST): no later sale could reach it, and a row
+        // dropped with a loan still on it would leave the bank's book short of what it lent by a loan nobody repaid or wrote off.
+        double rest = c.homes - q;
+        boolean whole = !(rest > DUST);
+        double f = whole ? 1 : q / c.homes;
+        if (whole && rest > 0) p.dust.merge(new TitleKey(c.key(), c.owner(), false), rest, Double::sum);
         double tax = c.owedTax * f, interest = c.owedLoan * f, principal = c.balance * f, fees = c.owedFee * f, costs = c.owedCost * f;
         double left = gross;
         double payTax = Math.min(left, tax); left -= payTax;
@@ -1058,7 +1066,12 @@ public final class HomeMarket {
         for (Map.Entry<String, Double> e : p.heirs.entrySet()) add(NET_HEIRS, e.getValue());
         for (Map.Entry<String, Double> e : p.defaulted.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_DEFAULTED, e.getValue()); }
         add(NET_OUTBOUND, p.outbound);
-        cohorts.values().removeIf(x -> p.settled.contains(x) && !(x.homes > DUST));
+        HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        for (Map.Entry<TitleKey, Double> e : p.dust.entrySet()) {
+            double q = Math.min(e.getValue(), inv.vacant(e.getKey().key(), e.getKey().from()));
+            if (q > 0) inv.transfer(e.getKey().key(), e.getKey().from(), Owner.REAL_ESTATE, q, 0);
+        }
+        cohorts.values().removeIf(x -> p.settled.contains(x) && !(x.homes > 0));
     }
 
     /* ===================== a home destroyed (REV-HO1 8) ===================== */
