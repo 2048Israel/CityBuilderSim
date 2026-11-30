@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**277 harness files, 32,418 labelled assertions.** AllChecks runs 277 of them.
+**277 harness files, 32,437 labelled assertions.** AllChecks runs 277 of them.
 
 ## Which harnesses read which class
 
@@ -97,7 +97,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Currency](map/Currency.md) | DenominationCheck, FittingCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck |
 | [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
-| [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FloatLinkCheck, ForeignDebtCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HoldersCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, IssueCapCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, TreasuryCheck |
+| [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FloatLinkCheck, ForeignDebtCheck, FundCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HoldersCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, IssueCapCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, TreasuryCheck |
 | [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, MoneyWordsCheck, ReadPathCheck |
 | [DecisionLog](map/DecisionLog.md) | AutoBuildCheck, BankCheck, CentralBankCheck, ChartCheck, ForeignDebtCheck, FundCheck, GoldStandardCheck, KeptCheck, LabourCheck, LongPlaytest, OilCheck, PegAnchorCheck, PolicyOpenCheck, ReadPathCheck, ResearchViewCheck, SaveFileCheck, YearBookCheck, ZoningViewCheck |
@@ -342,7 +342,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [SchoolingProbe](map/SchoolingProbe.md) | SchoolingPageCheck |
 | [SeaLanes](map/SeaLanes.md) | MapCheck |
 | [SeaRoutes](map/SeaRoutes.md) | GatewayCheck, MapCheck, PartnerCallsCheck |
-| [Sector](map/Sector.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, CallCheck, CapitalFlowCheck, CarCheck, CardCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, DistressBleedCheck, DriverlessTruckCheck, EquipmentCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomeRailCheck, HousingCheck, HungerCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, ParkingCheck, PassThroughCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RestaurantsCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck |
+| [Sector](map/Sector.md) | AgricultureCheck, AshbourneMendsCheck, AutoBuildCheck, BankCheck, BankFailureCheck, BondCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildersFirstCheck, BuildingDataCheck, BusinessServicesCheck, CallCheck, CapitalFlowCheck, CarCheck, CardCheck, CementConcreteCheck, CentralBankCheck, ChartCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, DeathCareFirstCheck, DenominationCheck, DeterminismCheck, DistressBleedCheck, DriverlessTruckCheck, EquipmentCheck, EssentialWorksCheck, FarmlandReserveCheck, FitoutCheck, FittingCheck, FloatLinkCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FreightViewCheck, FundCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroceryCheck, GroundInputCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HistoryCheck, HomeRailCheck, HousingCheck, HungerCheck, HydrogenSteelCheck, InboxCheck, IndustryViewCheck, InfrastructureCheck, InvestCheck, KeptCheck, KeptTimingCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MarketClearCheck, MaterialsCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, MoneyWordsCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, ParkingCheck, PassThroughCheck, PolicyCheck, PolicyPreviewCheck, PortCheck, PostwarRecipeCheck, PowerPlantsCheck, PowerPriceCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RecipeCheck, RefineryCheck, RefineryViewCheck, ReloadCheck, RestaurantsCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SlopeCheck, StaffingDrawCheck, StaffingTieCheck, SulphideLeachCheck, SupplierCreditCheck, TradeBandCheck, TruckRouteCheck, UndemandedFeedCheck, VanCheck, Village1900Check, WantedPostsCheck, WaterCheck, WaterPowerCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck |
 | [SectorBooks](map/SectorBooks.md) | BankCheck, BusinessServicesCheck, CapitalFlowCheck, CentralBankCheck, CreditCheck, CrimeCheck, HistoryCheck, HoldersCheck, LandClassCheck, LongPlaytest, LuxuryRetailCheck, ManufacturingCheck, MortgageCheck, OrderDoorCheck, PolicyPreviewCheck, PrizeCheck, ReloadCheck, ScaleCheck, SectorFlowCheck, SectorStatementCheck, SupplierCreditCheck |
 | [SectorFlow](map/SectorFlow.md) | IndustryViewCheck, KeptCheck, ReadPathCheck, SectorFlowCheck |
 | [SectorScreen](map/SectorScreen.md) | **none** |
@@ -14703,7 +14703,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L683 ...and no figure of any strip is NaN or infinite (the quote is the estimate)
 - **L687 7. the works' strip: each sector's tonnes by leg and mode, its bill by division, what a siding saves**
 
-## FundCheck.java - 326 labelled assertions
+## FundCheck.java - 345 labelled assertions
 
 > Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). Not part of the game.
 > 
@@ -15005,65 +15005,84 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1839 the idle transfer fired: a month's transfer had a part struck on the idle cash
   - L1840 in every month the company bought back over the limit, it met the fund's ask first: the fund sold what it asked, or all that was retired (RB3)
   - L1842 no company was held past the fixed point
-- **L1848 10. the hand: its orders at fair value, and pay-in and draw-out off the surplus**
-  - L1866 a pay-in is not spending: at the default dial the budget moves by the fund's transfer on it and by the households' taxes on the shares its buying moved, read...
-  - L1884 fixture: over the default the rule buys nothing, so neither twin's fund holds a share or a bond of the market, and a's holds its cash
-  - L1889 ...and over the default, where the fund buys nothing, the budget moves by the fund's transfer on the pay-in and nothing more
-  - L1891 ...and the journal names it
-  - L1893 a draw-out moves what the fund's cash holds back
-  - L1895 the hand's order waits for the step
-  - L1897 ...and is posted at it, at fair value
-  - L1904 fixture: two orders wait for the step, one at a price the player named
-  - L1906 ...and the second can be cancelled
-  - L1908 a limit posts at its limit
-  - L1912 a cancelled order never reaches the step
-- **L1919 11. every piece through a save, and an older save's fund**
-  - L1938 the dial and the rescue setting
-  - L1939 its cash
-  - L1945 its shares, both books, on the register
-  - L1946 its bonds, on the bonds
-  - L1947 the preferred
-  - L1948 ...its arrears
-  - L1949 ...its anniversary and warrants
-  - L1952 the player's order waiting for the step
-  - L1954 its record of the offers
-  - L1956 its value
-  - L1957 fixture: the month just closed paid a transfer and bought something
-  - L1959 ...and the month's transfer and flows, which the Fund page reads, come back with it
-  - L1964 ...and the part of it struck on the idle cash, this month's and the life total (RB1)
-  - L1968 a save from before the fund loads it empty, the dial at 0, the rescue on the button
-- **L1976 12. Insane: nothing, and the ground owed abroad**
-  - L1978 D$0 and US$0 read back as Insane
-  - L1980 ...and a custom founding still takes at least D$6M
-  - L1983 the treasury holds nothing and the vault nothing
-  - L1988 it owes one piece of paper
-  - L1989 ...a dollar term loan abroad
-  - L1991 ...at 3%
-  - L1992 ...for twenty years
-  - L1996 ...for the plots it was founded on, as the land office charges ground, at the opening dollar price
-  - L2000 ...the figure the founding screen quotes for its world
-  - L2002 ...more than STARTING_SQ_FT at that price: its dry plots are a little more, and its lake is in it
-  - L2016 a day-0 city is quoted a bond
-  - L2020 ...and the note
-  - L2022 the build screen at D$0: a house asks for funding, the whole of it
-  - L2025 the land office at D$0: a plot asks for funding, and is quoted both offers
-  - L2030 borrowed, the treasury holds cash
-  - L2032 ...a month
-  - L2034 ...and its audit closes
-- **L2048 13. Insane, never borrowing: play runs on the central bank's advances**
-  - L2053 day 0: nothing in the treasury and no revenue behind it, so the central bank's ceiling is nothing
-  - L2055 ...and nothing that is not a promise may be spent
-  - L2058 ...a purchase asked of it is refused whole, and nothing is owed for it
-  - L2060 ...a discretionary line is refused, and owed as arrears
-  - L2063 ...and a promise is paid past it, taking the treasury under nothing
-  - L2092 an Insane city that never borrowed runs twelve months through the time skip
-  - L2093 ...and the audit closes every month, nothing moving after it
-  - L2094 month one pays the land bond's coupon, a twelfth of INSANE_LAND_COUPON on its face at the month's rate
-  - L2096 ...from a treasury that held nothing, which the month leaves overdrawn
-  - L2097 month two's settle: the central bank advances the whole shortfall
-  - L2098 every month's coupon is paid, the land bond owed whole and never missed
-  - L2102 nothing that is not a promise was spent past the room the month opened with
-  - L2103 ...and it borrowed nothing: the land bond is still all it owes
+  - L1855 fixture: the hand's Retail issuer raises its declared opening cash through its first offering
+  - L1856 fixture: the native offering issues exactly the shares its capital paid for
+  - L1858 fixture: the world actually holds the new issue, and the fund holds none
+  - L1861 fixture: the hand keeps the ordinary default withdrawal rule
+  - L1862 fixture: the hand's opening month closes its audit
+  - L1863 fixture: the fixed issuer is listed, live and leaves room for both hand tickets
+- **L1871 10. the hand: its orders at fair value, and pay-in and draw-out off the surplus**
+  - L1889 a pay-in is not spending: at the default dial the budget moves by the fund's transfer on it and by the households' taxes on the shares its buying moved, read...
+  - L1907 fixture: over the default the rule buys nothing, so neither twin's fund holds a share or a bond of the market, and a's holds its cash
+  - L1912 ...and over the default, where the fund buys nothing, the budget moves by the fund's transfer on the pay-in and nothing more
+  - L1914 ...and the journal names it
+  - L1916 a draw-out moves what the fund's cash holds back
+  - L1921 the hand's order waits for the step
+  - L1922 the hand's fair-value step closes its audit
+  - L1923 ...and is posted at it, at fair value
+  - L1930 fixture: the live issuer still has room and cash for the limit and cancellation tickets
+  - L1936 fixture: two orders wait for the step, one at a price the player named
+  - L1938 ...and the second can be cancelled
+  - L1939 the hand's limit step closes its audit
+  - L1940 a limit posts at its limit
+  - L1945 a cancelled order never reaches the step
+  - L1953 fixture: the fresh fund holds none of the control before its cap purchases
+  - L1959 fixture: native purchases put the control exactly at its ownership cap
+  - L1960 the cap purchases debit actual fund cash
+  - L1961 the cap purchases take actual world holdings
+  - L1963 the cap purchases carry their actual cost into the fund ledger
+  - L1964 fixture: the live control has no ownership room
+  - L1967 the no-room control's step closes its audit
+  - L1968 a hand buy with no room is rejected, with its cap reason in the ledger
+  - L1974 the rejected ticket buys no shares
+  - L1975 the rejected ticket leaves the control's actual holding at the cap
+- **L1981 11. every piece through a save, and an older save's fund**
+  - L2000 the dial and the rescue setting
+  - L2001 its cash
+  - L2007 its shares, both books, on the register
+  - L2008 its bonds, on the bonds
+  - L2009 the preferred
+  - L2010 ...its arrears
+  - L2011 ...its anniversary and warrants
+  - L2014 the player's order waiting for the step
+  - L2016 its record of the offers
+  - L2018 its value
+  - L2019 fixture: the month just closed paid a transfer and bought something
+  - L2021 ...and the month's transfer and flows, which the Fund page reads, come back with it
+  - L2026 ...and the part of it struck on the idle cash, this month's and the life total (RB1)
+  - L2030 a save from before the fund loads it empty, the dial at 0, the rescue on the button
+- **L2038 12. Insane: nothing, and the ground owed abroad**
+  - L2040 D$0 and US$0 read back as Insane
+  - L2042 ...and a custom founding still takes at least D$6M
+  - L2045 the treasury holds nothing and the vault nothing
+  - L2050 it owes one piece of paper
+  - L2051 ...a dollar term loan abroad
+  - L2053 ...at 3%
+  - L2054 ...for twenty years
+  - L2058 ...for the plots it was founded on, as the land office charges ground, at the opening dollar price
+  - L2062 ...the figure the founding screen quotes for its world
+  - L2064 ...more than STARTING_SQ_FT at that price: its dry plots are a little more, and its lake is in it
+  - L2078 a day-0 city is quoted a bond
+  - L2082 ...and the note
+  - L2084 the build screen at D$0: a house asks for funding, the whole of it
+  - L2087 the land office at D$0: a plot asks for funding, and is quoted both offers
+  - L2092 borrowed, the treasury holds cash
+  - L2094 ...a month
+  - L2096 ...and its audit closes
+- **L2110 13. Insane, never borrowing: play runs on the central bank's advances**
+  - L2115 day 0: nothing in the treasury and no revenue behind it, so the central bank's ceiling is nothing
+  - L2117 ...and nothing that is not a promise may be spent
+  - L2120 ...a purchase asked of it is refused whole, and nothing is owed for it
+  - L2122 ...a discretionary line is refused, and owed as arrears
+  - L2125 ...and a promise is paid past it, taking the treasury under nothing
+  - L2154 an Insane city that never borrowed runs twelve months through the time skip
+  - L2155 ...and the audit closes every month, nothing moving after it
+  - L2156 month one pays the land bond's coupon, a twelfth of INSANE_LAND_COUPON on its face at the month's rate
+  - L2158 ...from a treasury that held nothing, which the month leaves overdrawn
+  - L2159 month two's settle: the central bank advances the whole shortfall
+  - L2160 every month's coupon is paid, the land bond owed whole and never missed
+  - L2164 nothing that is not a promise was spent past the room the month opened with
+  - L2165 ...and it borrowed nothing: the land bond is still all it owes
 
 ## FundLedgerCheck.java - 185 labelled assertions
 

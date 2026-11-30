@@ -1,4 +1,4 @@
-# FundCheck.java - 2,109 lines · 41 methods · 4 constants · harnesses
+# FundCheck.java - 2,171 lines · 42 methods · 4 constants · harnesses
 
 `ham/citybuildersim/FundCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      at the step, pro rata - since 0.7.102 asked at the desk's bid (A21),
 > ... (40 more lines in the source)
 
-**Uses:** [TreasuryFund](TreasuryFund.md) (125), [Equity](Equity.md) (87), [Game](Game.md) (86), [Bank](Bank.md) (48), [Exchange](Exchange.md) (42), [OrderBook](OrderBook.md) (28), [Household](Household.md) (18), [Founding](Founding.md) (17), [PriceLevel](PriceLevel.md) (16), [HouseholdBalance](HouseholdBalance.md) (11), [ShortSellingCheck](ShortSellingCheck.md) (10), [MoneyAudit](MoneyAudit.md) (8), [GameFiles](GameFiles.md) (5), [FundLedger](FundLedger.md) (5), [LongTermBond](LongTermBond.md) (5), [CityLand](CityLand.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [Sectors](Sectors.md) (4), [LandMarket](LandMarket.md) (4), [CorporateBond](CorporateBond.md) (3), [BondMarket](BondMarket.md) (3), [LandManager](LandManager.md) (3), [TreasuryLine](TreasuryLine.md) (3), [CentralBank](CentralBank.md) (2), [JobType](JobType.md) (2), [FundView](FundView.md) (2), [PolicyPreview](PolicyPreview.md) (2), [NationalAccounts](NationalAccounts.md) (2), [WorldEconomy](WorldEconomy.md) (2), [Debt](Debt.md) (2)... and 4 more
+**Uses:** [TreasuryFund](TreasuryFund.md) (130), [Game](Game.md) (91), [Equity](Equity.md) (90), [Bank](Bank.md) (48), [Exchange](Exchange.md) (48), [OrderBook](OrderBook.md) (31), [PriceLevel](PriceLevel.md) (21), [Household](Household.md) (18), [Founding](Founding.md) (17), [ShortSellingCheck](ShortSellingCheck.md) (11), [HouseholdBalance](HouseholdBalance.md) (11), [FundLedger](FundLedger.md) (9), [MoneyAudit](MoneyAudit.md) (8), [GameFiles](GameFiles.md) (6), [LongTermBond](LongTermBond.md) (5), [CityLand](CityLand.md) (5), [BuildingsTemplate](BuildingsTemplate.md) (4), [Sectors](Sectors.md) (4), [LandMarket](LandMarket.md) (4), [CorporateBond](CorporateBond.md) (3), [BondMarket](BondMarket.md) (3), [LandManager](LandManager.md) (3), [TreasuryLine](TreasuryLine.md) (3), [CentralBank](CentralBank.md) (2), [JobType](JobType.md) (2), [FundView](FundView.md) (2), [PolicyPreview](PolicyPreview.md) (2), [NationalAccounts](NationalAccounts.md) (2), [WorldEconomy](WorldEconomy.md) (2), [Debt](Debt.md) (2)... and 6 more
 
 **Used by (1):** [FundLedgerCheck](FundLedgerCheck.md)
 
@@ -87,9 +87,9 @@
 | 1539 | 9d. the idle cash after last month's toRaise (RB1-R) |
 | 1625 | 9e. a real run at the default dial (RB1-R) |
 | 1845 | 10. the hand |
-| 1916 | 11. the save |
-| 1973 | 12. Insane |
-| 2037 | 13. Insane, never borrowing (0.7.15) |
+| 1978 | 11. the save |
+| 2035 | 12. Insane |
+| 2099 | 13. Insane, never borrowing (0.7.15) |
 
 ## Constants
 
@@ -114,7 +114,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 110 | 2000 | **type** `public class FundCheck` | Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). |
+| 110 | 2062 | **type** `public class FundCheck` | Proves the city's fund, the bank's rescue for its shares, the preferred a standing bank asks for, and the Insane founding (0.7.14). |
 | 116 | 4 | `static void check(String label, boolean ok)` |  |
 | 121 | 9 | `static void close(String label, double actual, double expected, double tol)` |  |
 | 131 | 4 | `static void quietly(Runnable r)` |  |
@@ -218,27 +218,28 @@
 | 1673 | 6 | `static boolean sameBits(double[] before, double[] after)` |  |
 | 1692 | 152 | `static void theRealRun()` | A REAL RUN AT THE DEFAULT DIAL: THE CAP SALE AND THE IDLE TRANSFER FIRE, AND NO HOLDING PASSES THE FIXED POINT (RB1-R). |
 
-### 10. the hand (lines 1845-1915)
+### 10. the hand (lines 1845-1977)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1847 | 68 | `static void theHand()` |  |
+| 1848 | 21 | `static Game handCity(String label)` | A fixed issuer with opening capital, listed natively before the hand's interval (FS13H). |
+| 1870 | 107 | `static void theHand()` |  |
 
-### 11. the save (lines 1916-1972)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1918 | 54 | `static void theSave()` |  |
-
-### 12. Insane (lines 1973-2036)
+### 11. the save (lines 1978-2034)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1975 | 61 | `static void insane()` |  |
+| 1980 | 54 | `static void theSave()` |  |
 
-### 13. Insane, never borrowing (0.7.15) (lines 2037-2109)
+### 12. Insane (lines 2035-2098)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2047 | 62 | `static void insaneOnAdvances()` | Jerus, asked whether play should work before the city borrows: "Play works from day one. |
+| 2037 | 61 | `static void insane()` |  |
+
+### 13. Insane, never borrowing (0.7.15) (lines 2099-2171)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2109 | 62 | `static void insaneOnAdvances()` | Jerus, asked whether play should work before the city borrows: "Play works from day one. |
 
