@@ -98,6 +98,7 @@ second path in `BuildingManager` for a state no player reaches: queued as INP1.
   and as a town) played 60 months under main's classes and the branch's give the same digest of the whole save
   (`target/hbs1/trace-main.txt`, `trace-hbs1.txt`). The code a never-saved city runs is the founding month's name for the
   literal 1 and a `carryBook = 0` that a fresh `Bank` already holds. No ensemble.
+- After the merge of main 0.9.228 (MKR1, the clearing): the section 154 of 154 again, SaveFileCheck green, `--fast` exit 0 (0 firm).
 - The harnesses run one at a time: SaveFileCheck, ReloadCheck, SaveSlotCheck, ReadPathCheck, FarmlandReserveCheck, BankCheck,
   EarthFoundingCheck, CarryTradeCheck, ZoningCheck, MoneyDatesCheck, YoungBankCheck: green on 0.9.227. CentralBankCheck (drawn in by BankCheck's name) was ended by the laptop's 1,740 s limit at its section 21 with no other FAIL; the dry run runs it.
 
