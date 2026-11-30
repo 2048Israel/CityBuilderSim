@@ -31,7 +31,7 @@ had the same trouble: HBS1's "used" loads needed 50 named exemptions (`WholeStat
 ★ **Every field of `Game` is the city's unless it says otherwise.** `forgetTheCity()`, the first line of `buildWorld()` (the one
 door of the constructor, `newGame()` and `loadGameSave()`), puts each back to what a new Game's own initialisers make it: a
 blank `new Game(THE_CITYS)` is made, which runs the initialisers and nothing else, and each field is copied from it. There
-is no list. A field that outlives the city carries `@OutlivesTheCity("why")` (26 do: where the game saves, the save
+is no list. A field that outlives the city carries `@OutlivesTheCity("why")` (27 do: where the game saves, the save
 writer's hand-offs and counts, the autosave floor, the map's generation count, four objects that read the game and hold
 nothing, and the harnesses' hooks). **A final field without the annotation stops the class loading**, so a founding can
 never meet a field it cannot put back. The game's managers became non-final for it.
@@ -121,7 +121,7 @@ Both data files named; on the laptop, one JVM at a time (the gate box was taken 
 - **The default playtest's eight traces** (`-Dplaytest.trace`, 2,405 months, the branch at b60c5b9c6, "All checks passed."): the
   eight md5s are main's (HBS1's and UX3's notes have them): t-bank b17dc762..., t-bonds e7d8202f..., t-borrow 85e65a1f..., t-build
   6f749e8b..., t-house 666ae162..., t-labour c9d7ad5b..., t-month e599abf6..., t-pop 8b933a09.... No ensemble. After it only main's
-  merges came in (0.9.234, WM1) and records.
+  merges came in (0.9.234, WM1, ASH4-A) and records; ASH4-A's new `auctionProbeForTest` took its annotation in the merge.
 - A founding in a fresh game, main's classes against the branch's, every field: 0 off at month 0 (default, 1900, 1900 on gold, run()); at
   30 months the clock readings alone.
 - **Green:** NewGameCheck, SaveFileCheck (312 s), LandCheck, ReloadCheck, ReadPathCheck, SaveSlotCheck, AlertsCheck, CausesOfDeathCheck,
