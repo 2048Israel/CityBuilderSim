@@ -7050,6 +7050,35 @@ public class Game {
         return scrapped;
     }
 
+    /**
+     * HOMES DESTROYED (HO1, REV-HO1 8): `wanted` structures of a housing template are lost where they stand, the people in them put out and the
+     * ground released, whoever owned the homes - a fire spares no house for its title. The city buys the plots at the price it pays for any ground
+     * handed back (retire()), as far as its cash goes, and the money is the owners' in their shares: a household's or a seller's home is settled by
+     * HomeMarket.destroyed(), and Real Estate's part pays down the loans on what it has lost, as a plot it sells back does. Nothing is built, sold or
+     * salvaged. No order of the player's or the landlords' takes this path (demolishable(), mayRetireForMoney()); it is a disaster's. Returns how many went.
+     */
+    public long homesDestroyed(BuildingsTemplate t, long wanted) {
+        if (t == null || t.getHousingRecipe() == null) return 0;
+        long exposed = buildingManager.getQuantity(t.getId()) - buildingManager.getControl().closingOf(t.getId()), n = Math.min(wanted, exposed);
+        if (n <= 0) return 0;
+        double area = n * t.getLandSqFt(), price = landManager.buybackPriceFor(area, t.getSector(), groundUse(t));
+        double paid = treasuryPays(TreasuryLine.LAND, Math.min(Math.max(0, price), Math.max(0, cash)));
+        double owners = getSectors().realEstate().homeMarket().destroyed(this, t, n, exposed, paid), rest = Math.max(0, paid - owners);
+        buildingManager.retire(t, n);
+        landManager.release(area, t.getSector(), groundUse(t));
+        if (paid > 0) landManager.recordBuyback(area, paid);
+        Investor holder = sectorInvestor(t.getSector());
+        if (rest > 0) holder.receive(rest);
+        BusinessDebtManager credit = economyManager.getBusinessDebtManager();
+        boolean empty = !(buildingManager.getBuildingsValueBySector(t.getSector()) > 0);
+        double available = Math.max(0, holder.getCash());
+        Sector closing = getSectors().byKey(t.getSector());
+        double repaid = credit.settleRetirement(t.getSector(), empty ? available : Math.min(available, rest), empty, closing == null ? 0 : closing.retirementRecovery());
+        if (repaid > 0) economyManager.setSectorCash(t.getSector(), holder.getCash() - repaid);
+        GameLog.note(String.format("%,d %s were lost with the homes in them.", n, t.getName()));
+        return n;
+    }
+
     /* =================== THE CONSTRUCTION WARNING ===================
      *
      * Two facts and a question. The facts: when construction last sold

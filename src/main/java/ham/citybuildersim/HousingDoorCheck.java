@@ -250,10 +250,8 @@ public final class HousingDoorCheck {
             coda[0] = g.getMonth();
             for (BuildingsTemplate t : bm.getTemplates()) {
                 if (t.getHousingRecipe() == null || bm.getQuantity(t.getId()) < FIRE) continue;
-                // ...the landlords' own structures (HO1): a family's title goes with its home, and no order takes it down.
-                long gone = bm.retire(t, Math.min(bm.getQuantity(t.getId()) * (FIRE - 1) / FIRE, bm.removable(t)));
-                g.getLandManager().release(gone * t.getLandSqFt(), t.getSector(), Game.groundUse(t));
-                coda[1] += gone;
+                // ...a family's home as a landlord's (HO1): owning a home prevents no fire, and the loss has its path (Game.homesDestroyed()).
+                coda[1] += g.homesDestroyed(t, bm.getQuantity(t.getId()) * (FIRE - 1) / FIRE);
             }
             for (int i = 0; i < CODA && !stuck; i++) {
                 int before = g.getMonth();

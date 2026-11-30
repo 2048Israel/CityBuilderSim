@@ -256,6 +256,30 @@ public final class HousingInventory {
         while (n > 0 && !mayRemove(stack, n)) n--;
         return Math.max(0, n);
     }
+    /**
+     * The titles of structures about to be lost, whoever holds them (HO1; Game.homesDestroyed()): every holder's homes of the template
+     * fall in the share that goes of the `exposed` structures (those no demolition is ordered for), the occupied and the listed with
+     * them, and Real Estate's are what is left over.
+     */
+    void destroy(BuildingsStacks stack, long structures, long exposed) {
+        HousingRecipe r = stack.getBuilding().getHousingRecipe();
+        long left = Math.max(0, exposed - Math.max(0, structures));
+        if (r == null || left >= exposed) return;
+        double keep = (double) left / exposed;
+        for (HousingRecipe.Dwelling d : r.mix()) {
+            Map<Owner, Holding> row = holdings.get(new Key(stack.getBuilding().getId(), d.id()));
+            if (row == null) continue;
+            double room = left * (double) d.count();          // the titles left are never more than the homes left, to the last bit
+            for (Holding h : row.values()) if (h.owner != Owner.REAL_ESTATE) {
+                h.owned = Math.min(room, h.owned * keep);
+                room -= h.owned;
+                h.occupied = Math.min(h.owned, h.occupied * keep);
+                h.listedOccupied = Math.min(h.occupied, h.listedOccupied * keep);
+                h.listedVacant = Math.min(h.owned - h.occupied, h.listedVacant * keep);
+            }
+        }
+        coalesce();
+    }
     void physicalChanged(BuildingsStacks stack) {
         if (stack.getBuilding().getHousingRecipe() == null) return;
         for (HousingRecipe.Dwelling d : stack.getBuilding().getHousingRecipe().mix()) {

@@ -7080,6 +7080,40 @@ public class HouseholdBalance {
         return out;
     }
 
+    /**
+     * Homes of a recipe destroyed (HO1; HomeMarket.destroyed()): the share of every cell's positions in it that goes, every total of it in
+     * that share, and what went, in totals with its source cell. Nothing is paid or forgiven here: the market settles what is owed on them.
+     */
+    java.util.List<HomeFlow> loseHomes(int recipe, double share) {
+        if (!Double.isFinite(share) || share < 0 || share > 1) throw new IllegalArgumentException("A share of homes lost is " + share);
+        java.util.List<HomeFlow> out = new java.util.ArrayList<>();
+        if (share == 0) return out;
+        for (Household c : cells) for (java.util.Iterator<java.util.Map.Entry<Household.HomeKey, Household.HomePosition>> it = c.homes.entrySet().iterator(); it.hasNext(); ) {
+            java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e = it.next();
+            if (e.getKey().recipe() != recipe) continue;
+            Household.HomePosition p = e.getValue(), gone = p.scaled(share);
+            for (int k = 0; k < Household.HomePosition.FIELDS; k++) p.field(k, share == 1 ? 0 : Math.max(0, p.field(k) - gone.field(k)));
+            if (p.isEmpty()) it.remove();
+            if (c.households > 0 && gone.homes > 0) out.add(new HomeFlow(c.key(), e.getKey(), gone.scaled(c.households)));
+        }
+        return out;
+    }
+
+    /** What some of a cell's households pay out of their savings, a total: no more than `households` of them have saved. Returns what was paid. */
+    double payFromSavings(String cell, double amount, double saved) {
+        Household c = homeCell(cell);
+        if (!(amount > 0) || !(c.households > 0)) return 0;
+        double paid = Math.min(Math.min(amount, Math.max(0, saved)), Math.max(0, c.savings) * c.households);
+        c.savings = Math.max(0, c.savings - paid / c.households);
+        return paid;
+    }
+
+    /** Households of a cell that could not pay what their lost homes owed: shut out of credit, as a defaulter is. */
+    void shutOutOwners(String cell, double households) {
+        Household c = homeCell(cell);
+        if (households > 0 && c.households > 0) c.shutOut = Math.min(1, c.shutOut + households / c.households);
+    }
+
     /** A defaulted seller's surplus: the amount, shared over the cell's households, into their savings. */
     public void receiveCash(String cell, double amount) {
         Household c = homeCell(cell);

@@ -118,6 +118,8 @@ import java.util.Map;
  *  38. WHAT A MANAGER DOES IS ITS SALE, WHAT IT PAYS ON FOR AN OWNER IS NOT: the sales tax on the one, none on the other.
  *  39. WHAT EACH LOAN PAYS: a position carries its loans' own payments, which another loan joining changes by nothing; loans made in different terms are
  *      kept apart, so one repaid stops paying; a renewal strikes again only what renews.
+ *  40. A HOME DESTROYED: the titles of a structure lost go with it, whoever held them; the lot is its owner's money, the loan is paid out of it, then
+ *      out of what the owner has saved, and what neither reaches is the bank's loss; every dollar is somebody's, and the city plays on.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -653,6 +655,7 @@ public class HomeMarketCheck {
         aTitlesCapital();
         theManagersService();
         whatEachLoanPays();
+        homesBurn();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -811,6 +814,192 @@ public class HomeMarketCheck {
         com.google.gson.Gson gson = new com.google.gson.Gson();
         back.restoreHomePositions(gson.fromJson(gson.toJson(rows), new com.google.gson.reflect.TypeToken<List<HomeRow>>() { }.getType()));
         check("...and is saved and read back vintage by vintage, to the last bit", rows.size() >= 5 && sameRows(rows, back.homePositionsForSave()));
+    }
+
+    /* ======= 40: a home destroyed (REV-HO1 8) ======= */
+
+    static double titlesOf(Game g, BuildingsTemplate t, HousingInventory.Owner o) {
+        double n = 0;
+        for (HousingRecipe.Dwelling d : t.getHousingRecipe().mix()) n += invOf(g).owned(new Key(t.getId(), d.id()), o);
+        return n;
+    }
+
+    static double owedOnHomes(Game g) {
+        double t = 0;
+        for (Household c : g.getHouseholdBalance().cells()) for (HomePosition p : c.homePositions().values()) t += p.balance * c.households();
+        return t + marketOf(g).cohortLoans(true) + marketOf(g).cohortLoans(false);
+    }
+
+    /** How far a class's household titles are from the positions, the most over the classes. */
+    static double titlesOff(Game g) {
+        double off = 0;
+        for (HousingInventory.Stock st : invOf(g).stock()) off = Math.max(off, Math.abs(invOf(g).owned(st.key(), HH_OWNER) - positionHomes(g, st.key())));
+        return off;
+    }
+
+    static void homesBurn() {
+        section("40. a home destroyed: every holder's titles go with the structures, the lot and the owner's savings pay the loan, the bank bears the rest, and no dollar is lost with the house");
+        Game g = homeCity("ho1-fire", 40);
+        lean(g);
+        HousingInventory inv = invOf(g);
+        HomeMarket hm = marketOf(g);
+        hm.setHouseholdBuying(false);
+        HouseholdBalance hb = g.getHouseholdBalance();
+        BuildingManager bm = g.getBuildingManager();
+        EconomyManager em = g.getEconomyManager();
+        String re = g.getSectors().realEstate().key();
+        HousingInventory.Stock s = pickClass(g, false, 30, -1);
+        check("fixture: a freehold class stands", s != null);
+        if (s == null) return;
+        Key key = s.key();
+        BuildingsTemplate t = bm.getTemplate(key.recipe());
+        double price = classCapital(g, key), rate = .05;
+        Household rich = workingCell(g, 0, 1000, 5 * price), poor = workingCell(g, 1, 1000, .05 * price), covered = workingCell(g, 2, 1000, 0), able = workingCell(g, 3, 1000, price);
+        giveTitles(g, key, 27);
+        hm.strikeCharges(g);
+        HomeKey kind = new HomeKey(key.recipe(), key.dwelling(), false);
+        // 4 homes with nothing owed on them; 10 at 80% with arrears and little saved; 6 insured at 90% with nothing saved; 4 at 50% whose owners have the money; an estate's 2 and a leaver's 1
+        rich.homes.put(kind.of(HomeLoan.PAID), totalPosition(4, price, 0, 0, 0, 0, 0, 0).scaled(1.0 / 1000));
+        HomePosition poors = totalPosition(10, price, .8 * price, rate, .03 * price, .01 * price, .02 * price, .015 * price);
+        poors.behind = 4;
+        poor.homes.put(kind, poors.scaled(1.0 / 1000));
+        covered.homes.put(new HomeKey(key.recipe(), key.dwelling(), true), totalPosition(6, price, .9 * price, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
+        able.homes.put(kind, totalPosition(4, price, .5 * price, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
+        hm.takeIn(g, List.of(new HomeFlow(rich.key(), kind.of(HomeLoan.PAID), totalPosition(2, price, 0, 0, 0, 0, .001 * price, 0))), HomeMarket.Kind.ESTATE);
+        hm.takeIn(g, List.of(new HomeFlow(null, new HomeKey(key.recipe(), key.dwelling(), true), totalPosition(1, price, .9 * price, rate, 0, 0, 0, 0))), HomeMarket.Kind.OUTBOUND);
+        check("fixture: the households own 24 homes, an estate 2, a leaver 1, and the positions are the titles", inv.owned(key, HH_OWNER) == 24 && inv.owned(key, HousingInventory.Owner.ESTATE) == 2
+                && inv.owned(key, HousingInventory.Owner.OUTBOUND) == 1 && near(positionHomes(g, key), 24));
+        g.setCashForTest(1e6 * price);
+        long standing = bm.getQuantity(t.getId()), n = standing / 2;
+        double x = (double) n / standing, land = g.getLandManager().buybackPriceFor(n * t.getLandSqFt(), t.getSector(), Game.groundUse(t));
+        double plot = land / n * hm.infos(g).get(key).share;
+        check("fixture: half the structures (" + n + " of " + standing + "), their ground worth " + land + " and a home's lot " + plot + ", less than what is owed on the mortgaged homes", n > 0 && x < 1 && plot > 0 && plot < .4 * price);
+        Cash before = cashOf(g);
+        double accounts = hm.accountCash(), owed = owedOnHomes(g), written = g.getBank().getHomeWrittenOff(), repaid = g.getBank().getHomeRepaid(), treasury = g.getCash();
+        double reTitles = inv.owned(key, RE_OWNER), freeGround = g.getLandManager().getAvailableSqFt();
+        double[] save0 = {rich.savings() * 1000, poor.savings() * 1000, covered.savings() * 1000, able.savings() * 1000}, shut0 = {rich.shutOut(), poor.shutOut(), covered.shutOut(), able.shutOut()};
+        HomePosition poor0 = poor.homePositions().get(kind).copy();
+        check("no order of the player's or the landlords' reaches a home a family owns, before and after", bm.removable(t) < standing && g.demolishable(t) == bm.removable(t));
+        long gone = g.homesDestroyed(t, n);
+        Cash after = cashOf(g);
+        check("the structures are gone, and their ground is the city's to sell again", gone == n && bm.getQuantity(t.getId()) == standing - n && g.getLandManager().getAvailableSqFt() > freeGround);
+        check("every holder's titles fell in the share that went: a household's 24 to " + inv.owned(key, HH_OWNER) + ", an estate's and a leaver's, and Real Estate's", near(inv.owned(key, HH_OWNER), 24 * (1 - x))
+                && near(inv.owned(key, HousingInventory.Owner.ESTATE), 2 * (1 - x)) && near(inv.owned(key, HousingInventory.Owner.OUTBOUND), 1 - x) && near(inv.owned(key, RE_OWNER), reTitles * (1 - x)));
+        check("...the positions are the titles still, and those who lived in the rest are out of them", near(positionHomes(g, key), 24 * (1 - x)) && near(inv.occupied(key, HH_OWNER), 24 * (1 - x)));
+        check("the homes that stand owe, pay and are behind what they were", positionIs(poor.homePositions().get(kind), poor0, 1 - x));
+        // the owners: the lot is theirs
+        double lostPoor = 10 * x, claims = x * poors.owedTax + x * poors.owedLoan + lostPoor * .8 * price + x * poors.owedFee + x * poors.owedCost;
+        double lots = lostPoor * plot, theirs = lostPoor * .05 * price;
+        check("fixture: the lots and the savings of those who lost their homes reach part of what is owed (" + lots + " and " + theirs + " of " + claims + ")", lots + theirs < claims);
+        close("an owner who owes more than the lot pays all it has saved, and nobody else's", save0[1] - poor.savings() * 1000, theirs, 1e-9 * price);
+        close("...is shut out of credit as a defaulter is", poor.shutOut() - shut0[1], lostPoor / 1000, 1e-12);
+        double ablePays = 4 * x * (.5 * price - plot);
+        close("an owner with the money pays the loan out of the lot and its savings", save0[3] - able.savings() * 1000, ablePays, 1e-9 * price);
+        check("...and keeps its credit, as the one who owed nothing does", able.shutOut() == shut0[3] && rich.shutOut() == shut0[0]);
+        check("an owner with nothing saved pays nothing more, and is shut out", covered.savings() == 0 && near(covered.shutOut() - shut0[2], 6 * x / 1000));
+        // the bank: what the lot and the owner reached is repaid, the rest written off, nothing claimed of a default insurer
+        double principalPoor = Math.min(lostPoor * .8 * price, lots + theirs - x * (poors.owedTax + poors.owedLoan));
+        double paid = principalPoor + 4 * x * .5 * price + 6 * x * plot + x * plot;
+        double short1 = lostPoor * .8 * price - principalPoor + 6 * x * (.9 * price - plot) + x * (.9 * price - plot);
+        close("the bank is repaid the principal the lots and the savings reached", g.getBank().getHomeRepaid() - repaid, paid, 1e-9 * paid);
+        close("...and writes off the rest, the insured loans' too", g.getBank().getHomeWrittenOff() - written, short1, 1e-9 * short1);
+        check("...the treasury, whose insurance is against a default and not a fire, pays no claim", hm.flow(HomeMarket.LOSS_INSURED) == 0);
+        close("...so what is owed on homes fell by what was repaid and what was lost", owed - owedOnHomes(g), paid + short1, 1e-9 * owed);
+        // the estate and the leaver
+        close("an owner who owed nothing has the lot's money and nothing for the house", hm.flow(HomeMarket.NET_DEFAULTED), 4 * x * plot, 1e-9 * price);
+        close("an estate's lots are its heirs', less what it owed", hm.flow(HomeMarket.NET_HEIRS), 2 * x * plot - x * .001 * price, 1e-9 * price);
+        close("...and the city's savings moved by those and by what the owners paid", after.savings() - before.savings(), 4 * x * plot + 2 * x * plot - x * .001 * price - theirs - ablePays, 1e-9 * price);
+        check("a leaver's lot is the bank's, its loan being more", hm.flow(HomeMarket.NET_OUTBOUND) == 0);
+        // the treasury and Real Estate
+        double claimedTax = x * poors.owedTax + x * .001 * price;
+        close("the treasury paid for the ground and was paid the taxes owed on the homes", treasury - g.getCash(), land - claimedTax, 1e-9 * land);
+        close("Real Estate's part of the ground's price is what is not the owners'", hm.flow(HomeMarket.LAND_OF_DESTROYED), 27 * x * plot, 1e-9 * land);
+        double costs = hm.flow(HomeMarket.CLAIM_COSTS), fees = hm.flow(HomeMarket.CLAIM_FEES);
+        close("...and is in its till, or repaid on its loans, with the costs its owners were billed", after.realEstate() + after.pending() - before.realEstate() - before.pending(), land - 27 * x * plot + costs, 1e-9 * land);
+        close("and every dollar is somebody's: the pools hold what they held", after.total() + hm.accountCash() + hm.flow(HomeMarket.NET_OUTBOUND), before.total() + accounts, 1e-9 * before.total());
+        check("...a home's loss counted once: " + hm.flow(HomeMarket.HOMES_DESTROYED) + " homes", near(hm.flow(HomeMarket.HOMES_DESTROYED), 27 * x) && fees >= 0);
+        check("the homes that stand are no order's to take down", g.demolishable(t) == bm.removable(t) && bm.removable(t) < bm.getQuantity(t.getId()));
+        check("none wanted, and a building with no homes, lose nothing", g.homesDestroyed(t, 0) == 0 && g.homesDestroyed(bm.getTemplates().stream().filter(b -> b != null && b.getHousingRecipe() == null).findFirst().orElse(null), 5) == 0);
+        check("more than stand takes every one, and no title is left of it", g.homesDestroyed(t, 1_000_000) == standing - n && bm.getQuantity(t.getId()) == 0 && conveyed(inv, t) == 0 && positionHomes(g, key) == 0
+                && hm.cohorts().isEmpty() && owedOnHomes(g) == 0);
+
+        // a city that cannot pay: the ground is abandoned, and the loan is the owner's savings' and the bank's
+        HousingInventory.Stock s2 = pickClass(g, false, 10, key.recipe());
+        check("fixture: another freehold class stands", s2 != null);
+        if (s2 == null) return;
+        BuildingsTemplate t2 = bm.getTemplate(s2.key().recipe());
+        double price2 = classCapital(g, s2.key());
+        poor.homes.clear();
+        poor.savings = 0;
+        giveTitles(g, s2.key(), 4);
+        poor.homes.put(new HomeKey(s2.key().recipe(), s2.key().dwelling(), false), totalPosition(4, price2, .5 * price2, rate, 0, 0, 0, 0).scaled(1.0 / 1000));
+        g.setCashForTest(0);
+        double wrote = g.getBank().getHomeWrittenOff(), loans2 = owedOnHomes(g);
+        long half = bm.getQuantity(t2.getId()) / 2;
+        double x2 = (double) half / bm.getQuantity(t2.getId());
+        Cash b2 = cashOf(g);
+        g.homesDestroyed(t2, half);
+        close("a city with no cash pays nothing for the ground, and the whole loan on the homes lost is written off", g.getBank().getHomeWrittenOff() - wrote, x2 * loans2, 1e-9 * loans2);
+        close("...no dollar made or lost", cashOf(g).total(), b2.total(), 1e-9 * Math.max(1, Math.abs(b2.total())));
+
+        // a common project: the facility's owners, the account and the pool
+        HousingInventory.Stock cs = pickFacility(g, 10);
+        check("fixture: a common class with a facility stands", cs != null);
+        if (cs == null) return;
+        BuildingsTemplate ct = bm.getTemplate(cs.key().recipe());
+        double cprice = classCapital(g, cs.key());
+        giveTitles(g, cs.key(), 8);
+        rich.homes.clear();
+        rich.homes.put(new HomeKey(cs.key().recipe(), cs.key().dwelling(), false).of(HomeLoan.PAID), totalPosition(8, cprice, 0, 0, 0, 0, 0, 0).scaled(1.0 / 1000));
+        hm.refreshShare(g, ct.getId());
+        hm.strikeCharges(g);
+        hm.settleCommon(g, Map.of(ct.getId(), .01 * cprice));
+        double share = hm.commonShare(g, ct.getId()), held = hm.heldElsewhere(g, ct), kept = hm.account(ct.getId()).cash;
+        g.setCashForTest(1e6 * price);
+        long all = bm.getQuantity(ct.getId()), third = all / 3;
+        double cland = g.getLandManager().buybackPriceFor(third * ct.getLandSqFt(), ct.getSector(), Game.groundUse(ct)), lands = hm.flow(HomeMarket.LAND_OF_DESTROYED);
+        g.homesDestroyed(ct, third);
+        close("a common project's owners have their titles' share of its ground, the facility's in it", hm.flow(HomeMarket.LAND_OF_DESTROYED) - lands, cland * held, 1e-9 * cland);
+        close("...hold the share of what stands they held", hm.heldElsewhere(g, ct), held, 1e-12);
+        close("...and of the account, whose cash is theirs still", hm.commonShare(g, ct.getId()), share, 1e-12);
+        check("...to the cent", hm.account(ct.getId()).cash == kept && near(titlesOf(g, ct, HH_OWNER), 8.0 * (all - third) / all));
+        g.homesDestroyed(ct, all);
+        hm.settleCommon(g, Map.of());
+        check("a project all lost leaves no title, no share and no call", conveyed(inv, ct) == 0 && hm.commonShare(g, ct.getId()) == 0 && hm.account(ct.getId()).callDue == 0);
+
+        // live: a village whose families own homes, three in four of every class burnt, and the months after
+        Game v = ownerVillage("ho1-fire-live");
+        HomeMarket vm = marketOf(v);
+        vm.setHouseholdBuying(true);
+        for (int m = 1; m <= 8; m++) {
+            if (m % 6 == 1) { setQuotes(v, vm, 1.3); v.getHouseholdBalance().receiveCash(richCell, v.getHouseholdBalance().cellByKey(richCell).households() * 6 * cheapestQuote); }
+            ParkingCheck.play(v, 0);
+        }
+        double owned = positionHomes(v, null), loans = owedOnHomes(v);
+        check("fixture: families own homes in the village, on loans (" + owned + " homes, " + loans + " owed)", owned > 1 && loans > 0);
+        // ...one of them bought out by the city and ordered down the same month: it is the order's, not the fire's
+        BuildingManager vb = v.getBuildingManager();
+        BuildingsTemplate ordered = null;
+        for (BuildingsTemplate b : vb.getTemplates()) if (b.getHousingRecipe() != null && vb.removable(b) >= 3 && vb.removable(b) < vb.getQuantity(b.getId())) { ordered = b; break; }
+        v.setCashForTest(1e9);
+        check("fixture: a kind of building families own some of, of which the city buys out and orders down a third", ordered != null && v.buyOutAndDemolish(ordered, vb.removable(ordered) / 3));
+        long burnt = 0;
+        double expect = 0;
+        for (BuildingsTemplate b : v.getBuildingManager().getTemplates()) {
+            if (b.getHousingRecipe() == null || v.getBuildingManager().getQuantity(b.getId()) < 1) continue;
+            long q = vb.getQuantity(b.getId()), exposed = q - vb.getControl().closingOf(b.getId()), take = exposed * 3 / 4;
+            expect += exposed > 0 ? titlesOf(v, b, HH_OWNER) * (exposed - take) / exposed : 0;
+            burnt += v.homesDestroyed(b, take);
+        }
+        close("three in four of every class with four standing are gone (" + burnt + "), and the families' homes in them", positionHomes(v, null), expect, 1e-9);
+        long orderedLeft = ordered == null ? 0 : vb.getQuantity(ordered.getId()) - vb.getControl().closingOf(ordered.getId());
+        for (int m = 1; m <= 3; m++) {
+            ParkingCheck.play(v, 0);
+            if (m == 1 && ordered != null) check("the order closes as it would have, and what the fire and the order left stands (" + orderedLeft + " " + ordered.getName() + ")", vb.getQuantity(ordered.getId()) == orderedLeft);
+            audited(v, "the month " + m + " after the fire");
+            check("...the titles are the positions", titlesOff(v) < 1e-9);
+        }
+        check("...and the city's families still own homes and pay for them", positionHomes(v, null) > 0 && v.getHouseholdBalance().homeBillsPaid() > 0);
     }
 
     /* ======= 8 to 12: the homes households own, as positions that move with the people ======= */
