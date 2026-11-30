@@ -1,4 +1,4 @@
-# KeptBench.java - 6,460 lines · 644 methods · 13 constants · interface
+# KeptBench.java - 6,460 lines · 642 methods · 13 constants · interface
 
 `ham/citybuildersim/ui/KeptBench.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -13,31 +13,31 @@
 > a snapshot all the same, so the bench lays the page out there, at the menu column's width.
 > The FX toolkit must be up and every call made on its thread; KeptCheck sees to both.
 
-**Uses:** [Kept](Kept.md) (147), [Pieces](Pieces.md) (57), [FinancesScreen](FinancesScreen.md) (50), [Game](Game.md) (41), [Palette](Palette.md) (37), [FundScreen](FundScreen.md) (34), [BuildingsTemplate](BuildingsTemplate.md) (32), [BuildScreen](BuildScreen.md) (31), [SectorScreen](SectorScreen.md) (28), [RankingsScreen](RankingsScreen.md) (23), [BuildAdvice](BuildAdvice.md) (21), [UserInterface](UserInterface.md) (20), [TradeScreen](TradeScreen.md) (19), [TimeChart](TimeChart.md) (18), [FreightView](FreightView.md) (17), [Auction](Auction.md) (16), [Rankings](Rankings.md) (15), [ResearchScreen](ResearchScreen.md) (13), [PolicyScreen](PolicyScreen.md) (12), [Buyback](Buyback.md) (12), [HistoryScreen](HistoryScreen.md) (10), [BankScreen](BankScreen.md) (10), [GovernmentScreen](GovernmentScreen.md) (10), [PartnersView](PartnersView.md) (9), [WorldMeasures](WorldMeasures.md) (9), [PartnersPage](PartnersPage.md) (8), [ServicesScreen](ServicesScreen.md) (6), [DebtQuote](DebtQuote.md) (6), [Sector](Sector.md) (5), [SavedCities](SavedCities.md) (5)... and 47 more
+**Uses:** [Kept](Kept.md) (147), [Pieces](Pieces.md) (57), [FinancesScreen](FinancesScreen.md) (49), [Game](Game.md) (42), [Palette](Palette.md) (37), [FundScreen](FundScreen.md) (36), [BuildingsTemplate](BuildingsTemplate.md) (32), [BuildScreen](BuildScreen.md) (31), [SectorScreen](SectorScreen.md) (28), [RankingsScreen](RankingsScreen.md) (23), [BuildAdvice](BuildAdvice.md) (21), [UserInterface](UserInterface.md) (20), [TradeScreen](TradeScreen.md) (19), [TimeChart](TimeChart.md) (17), [FreightView](FreightView.md) (17), [Auction](Auction.md) (16), [Rankings](Rankings.md) (15), [ResearchScreen](ResearchScreen.md) (13), [PolicyScreen](PolicyScreen.md) (12), [Buyback](Buyback.md) (12), [GovernmentScreen](GovernmentScreen.md) (10), [BankScreen](BankScreen.md) (9), [PartnersView](PartnersView.md) (9), [WorldMeasures](WorldMeasures.md) (9), [PartnersPage](PartnersPage.md) (8), [HistoryScreen](HistoryScreen.md) (7), [ServicesScreen](ServicesScreen.md) (6), [DebtQuote](DebtQuote.md) (6), [Sector](Sector.md) (5), [SavedCities](SavedCities.md) (5)... and 46 more
 
-**Used by (9):** [CurrencyCheck](CurrencyCheck.md), [FormatsCheck](FormatsCheck.md), [KeptCheck](KeptCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PagePictures](PagePictures.md), [ShortSellingCheck](ShortSellingCheck.md), [StepsCheck](StepsCheck.md)
+**Used by (7):** [KeptCheck](KeptCheck.md), [KeptTimingCheck](KeptTimingCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [NewUnitCheck](NewUnitCheck.md), [PagePictures](PagePictures.md), [ShortSellingCheck](ShortSellingCheck.md), [StepsCheck](StepsCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 225 | THE CHROME (UP2): the header and the rail, kept and built new |
-| 410 | THE THREE PANELS (UP2, slice 2b): the city panel, the construction panel, the inbox's list |
-| 590 | CITY HISTORY (KP1): the page kept and built new, and the hands on its choices |
-| 834 | · the hands on what reshapes the page |
-| 980 | · the pointer on the big chart |
-| 1009 | · the real show methods, for what the clock decides (the count-up) |
-| 1082 | INFRASTRUCTURE, SERVICES AND THE LAND OFFICE (KP2): the three pages kept and built new, |
-| 1990 | · the hands on what reshapes the pages |
-| 2112 | · the controls (the rule: a control keeps the player's hand) |
-| 2216 | BUILD AND THE CONSTRUCTION PAGE (KP3): the Build screen's pages and the construction page, kept and built new, |
-| 2928 | · the construction page |
-| 2990 | · the first text field on a page: the yield box on the Overview, the find box on Demolish |
-| 3019 | · the pointer over what a hover styles |
-| 3147 | THE BANK (KP5): the Overview and the six pages behind it, in both views, kept and built new, the hands on what |
-| 3254 | FINANCES (KP5): the hub and the six areas' pages, kept and built new, the hands on what reshapes them (an area and a |
-| 3374 | · Borrow, the bond market's book, the city's fund (KP5, slice C) |
-| 3456 | · the fund's words, read without a window (LF1c): a harness reads them on a played city |
+| 207 | THE CHROME (UP2): the header and the rail, kept and built new |
+| 392 | THE THREE PANELS (UP2, slice 2b): the city panel, the construction panel, the inbox's list |
+| 572 | CITY HISTORY (KP1): the page kept and built new, and the hands on its choices |
+| 816 | · the hands on what reshapes the page |
+| 962 | · the pointer on the big chart |
+| 991 | · the real show methods, for what the clock decides (the count-up) |
+| 1064 | INFRASTRUCTURE, SERVICES AND THE LAND OFFICE (KP2): the three pages kept and built new, |
+| 1972 | · the hands on what reshapes the pages |
+| 2094 | · the controls (the rule: a control keeps the player's hand) |
+| 2198 | BUILD AND THE CONSTRUCTION PAGE (KP3): the Build screen's pages and the construction page, kept and built new, |
+| 2910 | · the construction page |
+| 2972 | · the first text field on a page: the yield box on the Overview, the find box on Demolish |
+| 3001 | · the pointer over what a hover styles |
+| 3129 | THE BANK (KP5): the Overview and the six pages behind it, in both views, kept and built new, the hands on what |
+| 3236 | FINANCES (KP5): the hub and the six areas' pages, kept and built new, the hands on what reshapes them (an area and a |
+| 3356 | · Borrow, the bond market's book, the city's fund (KP5, slice C) |
+| 3438 | · the fund's words, read without a window (LF1c): a harness reads them on a played city |
 | 3608 | · the foreign default menu and the debt result menu (KP5, slice C) |
 | 3655 | THE MONEY SCREENS' HANDS (KP5, slice D): what KeptCheck's sections 55 to 68 reach that the slices' hands did not - the |
 | 3691 | · the boxes, given the focus and pressed under |
@@ -64,16 +64,16 @@
 | line | constant | value | says |
 |---:|---|---|---|
 | 62 | `KeptBench.WIDTH` | `1456` | The width the page is laid out at: the menu column's in a 1600-pixel window (the study's renders). |
-| 88 | `KeptBench.HEADER_WIDTH` | `1600` | The window's width in KeptCheck's pictures: the header is laid out across it. |
-| 91 | `KeptBench.RAIL_HEIGHT` | `900` | The window's height: the rail is laid out down it. |
-| 98 | `KeptBench.PANEL_HEIGHT` | `900` | The three panels' scenes (UP2, slice 2b): the city panel's 290 wide, the construction panel's 280, the inbox list's. |
-| 743 | `KeptBench.SETTLED_HEIGHT` | `"keptbench.settledHeight"` | The key a scroller keeps the height its content had when the page was last settled, in its properties. |
-| 772 | `KeptBench.SETTLE_PASSES` | `10, QUIET_PASSES = 2` | The most layout passes settle() runs, and the quiet ones in a row it takes to stop. |
-| 1440 | `KeptBench.SETS_NAMED` | `Integer.getInteger("keptbench.named", 12)` | The most sources redrawSets names. |
-| 1867 | `KeptBench.RENDER_RELEASE_SECONDS` | `60` | REV-FS5: a missing render callback must fail the check rather than wait forever. |
-| 2558 | `KeptBench.STOPPED` | `List.of("deposit", "coast", "river", "bridge", "licence", "land", "water")` | The stopped pages' kinds, by the way the model refuses an order. |
-| 2888 | `KeptBench.FUNDING_CAP_TITLE` | `"THE HIGHEST YIELD YOU WILL TAKE"` | The title over the funding page's cap chips, as BuildScreen.shortAnswers() writes it. |
-| 3022 | `KeptBench.ABSENT` | `"absent"` | What hoverKept() says when the page has no node of the kind asked for. |
+| 70 | `KeptBench.HEADER_WIDTH` | `1600` | The window's width in KeptCheck's pictures: the header is laid out across it. |
+| 73 | `KeptBench.RAIL_HEIGHT` | `900` | The window's height: the rail is laid out down it. |
+| 80 | `KeptBench.PANEL_HEIGHT` | `900` | The three panels' scenes (UP2, slice 2b): the city panel's 290 wide, the construction panel's 280, the inbox list's. |
+| 725 | `KeptBench.SETTLED_HEIGHT` | `"keptbench.settledHeight"` | The key a scroller keeps the height its content had when the page was last settled, in its properties. |
+| 754 | `KeptBench.SETTLE_PASSES` | `10, QUIET_PASSES = 2` | The most layout passes settle() runs, and the quiet ones in a row it takes to stop. |
+| 1422 | `KeptBench.SETS_NAMED` | `Integer.getInteger("keptbench.named", 12)` | The most sources redrawSets names. |
+| 1849 | `KeptBench.RENDER_RELEASE_SECONDS` | `60` | REV-FS5: a missing render callback must fail the check rather than wait forever. |
+| 2540 | `KeptBench.STOPPED` | `List.of("deposit", "coast", "river", "bridge", "licence", "land", "water")` | The stopped pages' kinds, by the way the model refuses an order. |
+| 2870 | `KeptBench.FUNDING_CAP_TITLE` | `"THE HIGHEST YIELD YOU WILL TAKE"` | The title over the funding page's cap chips, as BuildScreen.shortAnswers() writes it. |
+| 3004 | `KeptBench.ABSENT` | `"absent"` | What hoverKept() says when the page has no node of the kind asked for. |
 | 4341 | `KeptBench.PRECISE` | `Boolean.getBoolean("keptbench.precise")` | Whether a signature writes a node's place and size to four decimals instead of one (-Dkeptbench.precise=true). |
 | 6395 | `KeptBench.RECURRING_LINES` | `{ "Raised by issuing paper", "Principal repaid", "Interest that was no cash",...` | KS1-Gov: the rows a scope parks are the ones last asked for. |
 
@@ -81,37 +81,37 @@
 
 | line | field | says |
 |---:|---|---|
-| 82 | `private final UserInterface ui` |  |
-| 83 | `private final VBox column` |  |
-| 84 | `private final Scene scene` |  |
-| 85 | `private List<Node> kept` |  |
-| 93 | `private final Scene headerScene, railScene` |  |
-| 94 | `private List<Node> keptHeader` |  |
-| 95 | `private Kept.Pool[] keptPools` |  |
-| 99 | `private final Scene cityScene, sitesScene, listScene` |  |
-| 100 | `private List<Node> keptCity` |  |
-| 101 | `private Kept.Pool[] keptPanelPools` |  |
-| 104 | `private final Scene tabScene` | The construction tab (its own width, the strip's height), on a scene of its own (UP7; the drawer's bar beside it went with the drawer, UX3). |
-| 105 | `private List<Node> keptTab` |  |
-| 106 | `private Kept.Pool keptTabPool` |  |
-| 594 | `private List<Node> keptHistory` |  |
-| 595 | `private Kept.Pool keptHistoryPool` |  |
-| 597 | `private Kept.Pool[] keptChipPools` | What a page built new took from the charts the kept page holds: their pools, their chips, and where they sat. |
-| 598 | `private List<List<Node>> keptLegend` |  |
-| 599 | `private javafx.scene.Parent[] chartParents` |  |
-| 600 | `private int[] chartAt` |  |
-| 804 | `private int graphicMoves` |  |
-| 1091 | `private final String name, screen` |  |
-| 1092 | `private final java.util.function.Supplier<Kept.Pool> pool` |  |
-| 1093 | `private final java.util.function.ToDoubleFunction<Kept.Pool> draw` |  |
-| 1094 | `private final Runnable home` |  |
-| 1553 | `private List<Node> keptPage` | What the kept page held when a page was built new in its place: its top nodes, and what every box under it held. |
-| 1554 | `private java.util.Map<Pane, List<Node>> keptBoxes` |  |
-| 1555 | `private Object keptReferenceOwner, keptScreenBody` |  |
-| 1556 | `private java.util.Map<String, Node> keptScreenTargets` |  |
-| 1629 | `private List<Node> retainedComparisonControl` | An actual temporary page held deliberately by the release guard's negative control. |
-| 1696 | `private final WritableImage tiny` |  |
-| 1697 | `private final javafx.scene.SnapshotParameters tinyView` |  |
+| 64 | `private final UserInterface ui` |  |
+| 65 | `private final VBox column` |  |
+| 66 | `private final Scene scene` |  |
+| 67 | `private List<Node> kept` |  |
+| 75 | `private final Scene headerScene, railScene` |  |
+| 76 | `private List<Node> keptHeader` |  |
+| 77 | `private Kept.Pool[] keptPools` |  |
+| 81 | `private final Scene cityScene, sitesScene, listScene` |  |
+| 82 | `private List<Node> keptCity` |  |
+| 83 | `private Kept.Pool[] keptPanelPools` |  |
+| 86 | `private final Scene tabScene` | The construction tab (its own width, the strip's height), on a scene of its own (UP7; the drawer's bar beside it went with the drawer, UX3). |
+| 87 | `private List<Node> keptTab` |  |
+| 88 | `private Kept.Pool keptTabPool` |  |
+| 576 | `private List<Node> keptHistory` |  |
+| 577 | `private Kept.Pool keptHistoryPool` |  |
+| 579 | `private Kept.Pool[] keptChipPools` | What a page built new took from the charts the kept page holds: their pools, their chips, and where they sat. |
+| 580 | `private List<List<Node>> keptLegend` |  |
+| 581 | `private javafx.scene.Parent[] chartParents` |  |
+| 582 | `private int[] chartAt` |  |
+| 786 | `private int graphicMoves` |  |
+| 1073 | `private final String name, screen` |  |
+| 1074 | `private final java.util.function.Supplier<Kept.Pool> pool` |  |
+| 1075 | `private final java.util.function.ToDoubleFunction<Kept.Pool> draw` |  |
+| 1076 | `private final Runnable home` |  |
+| 1535 | `private List<Node> keptPage` | What the kept page held when a page was built new in its place: its top nodes, and what every box under it held. |
+| 1536 | `private java.util.Map<Pane, List<Node>> keptBoxes` |  |
+| 1537 | `private Object keptReferenceOwner, keptScreenBody` |  |
+| 1538 | `private java.util.Map<String, Node> keptScreenTargets` |  |
+| 1611 | `private List<Node> retainedComparisonControl` | An actual temporary page held deliberately by the release guard's negative control. |
+| 1678 | `private final WritableImage tiny` |  |
+| 1679 | `private final javafx.scene.SnapshotParameters tinyView` |  |
 | 3617 | `private ham.citybuildersim.DebtQuote bookedQuote` | What the last booking the bench made quoted and said: the receipt's two inputs. |
 | 3618 | `private String bookedSummary, bookedMoney` |  |
 | 3619 | `private boolean bookedForeign` |  |
@@ -129,428 +129,427 @@
 | line | len | member | says |
 |---:|---:|---|---|
 | 59 | 6402 | **type** `public final class KeptBench` | The game's kept screens on scenes of their own, without a stage, for KeptCheck and KeptTimingCheck. |
-| 65 | 1 | `public static String moneyTick(double v, double step, double top)` | A gridline of money as City History's charts write it (UX8): its value, the step between two, its axis's largest (FormatsCheck, 7). |
-| 68 | 1 | `public static List<String> logMoneyTicks(List<Double> powers)` | ...and a log axis of them, given the powers of ten its gridlines are. |
-| 71 | 1 | `public static String historyFigure(String unit, double v)` | A reading of a City History series as its card and its pin write it: "rate", 1.2345. |
-| 74 | 1 | `public static double typedAsk(String typed)` | What the debt desk's typed amount comes to, in thousands; NaN for words it does not read. |
-| 77 | 1 | `public static String orderWords(ham.citybuildersim.Game game, int i)` | The player's order at this place in the fund's list, as its row words it. |
-| 80 | 1 | `public static ham.citybuildersim.Formats.Unit bankSheetUnit(ham.citybuildersim.Bank bank)` | The unit a bank's balance sheet is drawn in. |
-| 109 | 34 | `public KeptBench(Game game)` | The bench on a city: the window's object with no stage, its menu column in a scene of its own. |
-| 145 | 5 | `public double drawKept()` | People's page drawn kept from its pool (the first draw makes every node): the draw's own milliseconds. |
-| 152 | 3 | `public int lastMade()` | The nodes the last kept draw made new. |
-| 157 | 3 | `public int lastKept()` | The nodes the last kept draw handed back. |
-| 162 | 3 | `public Node top()` | The page's top node, kept or not: the same object from one kept draw to the next. |
-| 170 | 8 | `public double[] showFresh() throws Exception` | The page built new in place of the kept one (no pool, every node new) and laid out, as every redraw was before UP4: {its draw ms, CSS ms, layout ms}. |
-| 180 | 6 | `public void restoreKept() throws Exception` | The kept page back in the column, as it was, and laid out. |
-| 192 | 3 | `public String spoil()` | One figure on the page made wrong: the first label whose words hold a digit gets a "9" in front (KeptCheck's proof that its comparison sees one wrong figure, and that the next kept draw sets it right). |
-| 196 | 17 | `private static String spoil(List<Node> nodes)` |  |
-| 215 | 4 | `public void details(String name, boolean open)` | A "details" fold opened or closed, as its toggle would (the next draw shows it). |
-| 221 | 3 | `public void yearView(boolean on)` | The month card's year view on or off. |
+| 91 | 34 | `public KeptBench(Game game)` | The bench on a city: the window's object with no stage, its menu column in a scene of its own. |
+| 127 | 5 | `public double drawKept()` | People's page drawn kept from its pool (the first draw makes every node): the draw's own milliseconds. |
+| 134 | 3 | `public int lastMade()` | The nodes the last kept draw made new. |
+| 139 | 3 | `public int lastKept()` | The nodes the last kept draw handed back. |
+| 144 | 3 | `public Node top()` | The page's top node, kept or not: the same object from one kept draw to the next. |
+| 152 | 8 | `public double[] showFresh() throws Exception` | The page built new in place of the kept one (no pool, every node new) and laid out, as every redraw was before UP4: {its draw ms, CSS ms, layout ms}. |
+| 162 | 6 | `public void restoreKept() throws Exception` | The kept page back in the column, as it was, and laid out. |
+| 174 | 3 | `public String spoil()` | One figure on the page made wrong: the first label whose words hold a digit gets a "9" in front (KeptCheck's proof that its comparison sees one wrong figure, and that the next kept draw sets it right). |
+| 178 | 17 | `private static String spoil(List<Node> nodes)` |  |
+| 197 | 4 | `public void details(String name, boolean open)` | A "details" fold opened or closed, as its toggle would (the next draw shows it). |
+| 203 | 3 | `public void yearView(boolean on)` | The month card's year view on or off. |
 
-### THE CHROME (UP2): the header and the rail, kept and built new (lines 225-409)
+### THE CHROME (UP2): the header and the rail, kept and built new (lines 207-391)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 234 | 6 | `public double drawChromeKept()` | The header and the rail drawn kept, from their pools (the first draw makes every node): the draw's own milliseconds. |
-| 242 | 5 | `public double drawEnvelope()` | The envelope drawn on its own, as a notice read elsewhere draws it (refreshInboxButton()). |
-| 249 | 4 | `public int[] chromeCounts()` | The nodes the last draws of each pool made new and handed back: {header made, kept, envelope made, kept, rail made, kept}. |
-| 255 | 5 | `public List<Node> chromeTops()` | The header's top nodes and the rail's, in order: the same objects from one kept draw to the next. |
-| 266 | 14 | `public double[] showFreshChrome() throws Exception` | The chrome built new in place of the kept one - the pools swapped for empty ones, so every node is made again, as every redraw did before UP2 - and laid out: {its draw ms, CSS ms, layout ms}. |
-| 282 | 11 | `public void restoreKeptChrome() throws Exception` | The kept chrome back where it was, with its pools, and laid out. |
-| 299 | 6 | `public double[] chromePasses() throws Exception` | Both chrome scenes' CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}, summed. |
-| 306 | 8 | `private static void finishAnimations(Node n)` |  |
-| 316 | 8 | `public List<String> chromeSignature()` | The header's signature, then the rail's, a line a node (see signature()). |
-| 326 | 3 | `public int[][] chromePixels()` | The header's pixels and the rail's, each as pixels() gives them: {header, rail}. |
-| 330 | 9 | `private static int[] pixelsOf(Node root)` |  |
-| 341 | 3 | `public String spoilHeader()` | One figure in the header made wrong: the first label with a digit gets a "9" in front (see spoil()). |
-| 346 | 4 | `public void clock(boolean running, String pausedBecause)` | The clock as the header shows it: running or stopped, and the line saying why it stopped itself (null for none). |
-| 352 | 3 | `public void speed(int rung)` | The speed's rung (an index into the ladder, 0 to 8). |
-| 357 | 3 | `public void screen(String name)` | The screen on show, by the name its clearMenu() call gives: the rail lights its tab; a game menu hides the rail and the clock. |
-| 362 | 6 | `public boolean focusPlay()` | A node of the header's that can take the focus (the play button), given it; whether the scene has it. |
-| 369 | 11 | `private static Node firstButton(Node n)` |  |
-| 382 | 6 | `public boolean headerHasFocus()` | Whether the focus is on a node inside the header (the header itself is the scene's root here, where the draw puts the focus). |
-| 394 | 15 | `public static boolean nestedDrawsKeepEach()` | A draw of one pool inside a draw of another (the header's draw reaches the envelope's) gives each its own nodes: the outer's three are handed back to it at the next round, the inner's one to the inner pool - drawn on ... |
+| 216 | 6 | `public double drawChromeKept()` | The header and the rail drawn kept, from their pools (the first draw makes every node): the draw's own milliseconds. |
+| 224 | 5 | `public double drawEnvelope()` | The envelope drawn on its own, as a notice read elsewhere draws it (refreshInboxButton()). |
+| 231 | 4 | `public int[] chromeCounts()` | The nodes the last draws of each pool made new and handed back: {header made, kept, envelope made, kept, rail made, kept}. |
+| 237 | 5 | `public List<Node> chromeTops()` | The header's top nodes and the rail's, in order: the same objects from one kept draw to the next. |
+| 248 | 14 | `public double[] showFreshChrome() throws Exception` | The chrome built new in place of the kept one - the pools swapped for empty ones, so every node is made again, as every redraw did before UP2 - and laid out: {its draw ms, CSS ms, layout ms}. |
+| 264 | 11 | `public void restoreKeptChrome() throws Exception` | The kept chrome back where it was, with its pools, and laid out. |
+| 281 | 6 | `public double[] chromePasses() throws Exception` | Both chrome scenes' CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}, summed. |
+| 288 | 8 | `private static void finishAnimations(Node n)` |  |
+| 298 | 8 | `public List<String> chromeSignature()` | The header's signature, then the rail's, a line a node (see signature()). |
+| 308 | 3 | `public int[][] chromePixels()` | The header's pixels and the rail's, each as pixels() gives them: {header, rail}. |
+| 312 | 9 | `private static int[] pixelsOf(Node root)` |  |
+| 323 | 3 | `public String spoilHeader()` | One figure in the header made wrong: the first label with a digit gets a "9" in front (see spoil()). |
+| 328 | 4 | `public void clock(boolean running, String pausedBecause)` | The clock as the header shows it: running or stopped, and the line saying why it stopped itself (null for none). |
+| 334 | 3 | `public void speed(int rung)` | The speed's rung (an index into the ladder, 0 to 8). |
+| 339 | 3 | `public void screen(String name)` | The screen on show, by the name its clearMenu() call gives: the rail lights its tab; a game menu hides the rail and the clock. |
+| 344 | 6 | `public boolean focusPlay()` | A node of the header's that can take the focus (the play button), given it; whether the scene has it. |
+| 351 | 11 | `private static Node firstButton(Node n)` |  |
+| 364 | 6 | `public boolean headerHasFocus()` | Whether the focus is on a node inside the header (the header itself is the scene's root here, where the draw puts the focus). |
+| 376 | 15 | `public static boolean nestedDrawsKeepEach()` | A draw of one pool inside a draw of another (the header's draw reaches the envelope's) gives each its own nodes: the outer's three are handed back to it at the next round, the inner's one to the inner pool - drawn on ... |
 
-### THE THREE PANELS (UP2, slice 2b): the city panel, the construction panel, the inbox's list (lines 410-589)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 415 | 7 | `public double drawPanelsKept()` | The three drawn kept, from their pools (the first draw makes every node): the draws' own milliseconds. |
-| 424 | 4 | `public int[] panelCounts()` | The nodes the last draws of the three made new and handed back: {city made, kept, construction made, kept, list made, kept}. |
-| 430 | 6 | `public List<Node> panelTops()` | The panels' top nodes, in order: the same objects from one kept draw to the next. |
-| 442 | 16 | `public double[] showFreshPanels() throws Exception` | The three built new in place of the kept ones - their pools swapped for empty ones, so every node is made again, as every redraw did before UP2 - and laid out: {draw ms, CSS ms, layout ms}. |
-| 460 | 12 | `public void restoreKeptPanels() throws Exception` | The kept panels back where they were, with their pools, and laid out. |
-| 474 | 4 | `public double[] panelPasses() throws Exception` | The three scenes' CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}, summed. |
-| 480 | 10 | `public List<String> panelSignature()` | The three panels' signatures, one after the other, a line a node (see signature()). |
-| 492 | 3 | `public int[][] panelPixels()` | The three panels' pixels, each as pixels() gives them: {city, construction, inbox list}. |
-| 497 | 3 | `public String spoilPanel()` | One figure in the city panel made wrong: the first label with a digit gets a "9" in front (see spoil()). |
-| 502 | 4 | `public void cityMode(boolean dashboard, boolean needsView)` | The city panel's mode: Dashboard or Summary, and whether the header's chip opened it on NEEDS YOU (which draws Summary). |
-| 508 | 4 | `public void section(String key, boolean open)` | One dashboard section opened or folded, as its header's click would. |
-| 514 | 4 | `public void sectionsAll(boolean open)` | "Open all" or "close all", as the dashboard's links do. |
-| 520 | 4 | `public void inboxList(boolean open, String expandedKey)` | The inbox's list dropped down or put away, and which notice is unfolded ("" for none). |
-| 526 | 7 | `public Node firstHoverInCityPanel()` | The first node of the city panel with a hover look given by code (a summary row), or null. |
-| 534 | 11 | `private static Node firstHover(Node n)` |  |
-| 547 | 6 | `public boolean focusInboxButton()` | The inbox list's action button (an unfolded notice's), given the focus; whether the scene has it. |
-| 555 | 6 | `public boolean inboxHasFocus()` | Whether the focus is on a node inside the inbox list (the box itself is the scene's root here, where the draw puts the focus). |
-| 563 | 4 | `public ScrollPane cityScroller()` | The city panel's scroller (kept: the same object from one draw to the next). |
-| 569 | 3 | `public void forgetChrome()` | Every kept node of the chrome let go, as anotherCity() lets them go: the next draw makes them all new. |
-| 574 | 3 | `public Node headerChild(int i)` | The header's i-th child (the clock, the money block, the row of tiles, the rating and inbox). |
-| 579 | 3 | `public Node railChild(int i)` | The rail's i-th child (a destination's button, or the gap, the minimap, Menu). |
-| 584 | 5 | `public static void hover(Node n, boolean on) throws ReflectiveOperationException` | The pointer put over a node, or taken off it, as the scene's own mouse handling does (Node.setHover). |
-
-### CITY HISTORY (KP1): the page kept and built new, and the hands on its choices (lines 590-833)
+### THE THREE PANELS (UP2, slice 2b): the city panel, the construction panel, the inbox's list (lines 392-571)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 607 | 4 | `private void historyStage()` | City History's stage: the screen's name (its scroller is filed under it), the first-visit preset (showHistoryMenu() hands it over, and the bench draws the page itself), the window's scroller the page's height reads, a... |
-| 613 | 7 | `private void historyEnsure()` | ...without naming the screen on show: the real show methods name it themselves, and arriving is not being there. |
-| 622 | 8 | `private void ensureWindow()` | The window a page reads: the stand-in scroller its height follows, and the stack a full screen goes in. |
-| 632 | 6 | `public double drawHistoryKept()` | City History drawn kept from its pool (the first draw makes every node): the draw's own milliseconds. |
-| 640 | 3 | `public int[] historyCounts()` | The nodes the last kept draw of City History made new and handed back: {made, kept}. |
-| 645 | 3 | `public List<Node> historyTop()` | The page's top nodes (the frame and its scroller), kept or not: the same objects from one kept draw to the next. |
-| 650 | 5 | `public List<Node> historyCharts()` | The charts the page holds, for scene and parent checks: the big chart, then the two pins' (those made). |
-| 662 | 32 | `public double[] showFreshHistory() throws Exception` | City History built new in place of the kept page - its pool and the big chart's chips' pool swapped for empty ones, so every node is made again, as every redraw was before KP1 - and laid out: {its draw ms, CSS ms, lay... |
-| 696 | 25 | `public void restoreKeptHistory() throws Exception` | The kept page back in the column with its pool, the charts back in the boxes that held them, and laid out. |
-| 725 | 16 | `public void settle() throws Exception` | Repeat layout until quiet, including a scroller whose changed content invalidated its bars. |
-| 745 | 7 | `private List<ScrollPane> scrollersOnPage()` |  |
-| 753 | 17 | `private void settlePasses() throws Exception` |  |
-| 775 | 3 | `public String spoilHistory()` | One figure on City History made wrong: the first label whose words hold a digit gets a "9" in front (see spoil()). |
-| 782 | 3 | `public void finishPageAnimations()` | Finish page animations and their handlers before layout, as a real pulse does on a window. |
-| 786 | 8 | `private static void finishOne(Node n)` |  |
-| 796 | 7 | `private static void each(Node n, java.util.function.Consumer<Node> f)` | `f` on a node and everything under it, through the scroller's content and a label's graphic too. |
-| 807 | 10 | `public int watchGraphics()` | Every graphic of a label on the page now watched for entering or leaving the scene: how many are watched. |
-| 819 | 5 | `public int graphicMoves()` | How many times a watched graphic left or entered the scene since this was last asked. |
-| 826 | 7 | `private<T extends Node> T first(Class<T> type)` | The first node of this class under the page, or null. |
+| 397 | 7 | `public double drawPanelsKept()` | The three drawn kept, from their pools (the first draw makes every node): the draws' own milliseconds. |
+| 406 | 4 | `public int[] panelCounts()` | The nodes the last draws of the three made new and handed back: {city made, kept, construction made, kept, list made, kept}. |
+| 412 | 6 | `public List<Node> panelTops()` | The panels' top nodes, in order: the same objects from one kept draw to the next. |
+| 424 | 16 | `public double[] showFreshPanels() throws Exception` | The three built new in place of the kept ones - their pools swapped for empty ones, so every node is made again, as every redraw did before UP2 - and laid out: {draw ms, CSS ms, layout ms}. |
+| 442 | 12 | `public void restoreKeptPanels() throws Exception` | The kept panels back where they were, with their pools, and laid out. |
+| 456 | 4 | `public double[] panelPasses() throws Exception` | The three scenes' CSS and layout, as a frame's pulse runs them: {CSS ms, layout ms}, summed. |
+| 462 | 10 | `public List<String> panelSignature()` | The three panels' signatures, one after the other, a line a node (see signature()). |
+| 474 | 3 | `public int[][] panelPixels()` | The three panels' pixels, each as pixels() gives them: {city, construction, inbox list}. |
+| 479 | 3 | `public String spoilPanel()` | One figure in the city panel made wrong: the first label with a digit gets a "9" in front (see spoil()). |
+| 484 | 4 | `public void cityMode(boolean dashboard, boolean needsView)` | The city panel's mode: Dashboard or Summary, and whether the header's chip opened it on NEEDS YOU (which draws Summary). |
+| 490 | 4 | `public void section(String key, boolean open)` | One dashboard section opened or folded, as its header's click would. |
+| 496 | 4 | `public void sectionsAll(boolean open)` | "Open all" or "close all", as the dashboard's links do. |
+| 502 | 4 | `public void inboxList(boolean open, String expandedKey)` | The inbox's list dropped down or put away, and which notice is unfolded ("" for none). |
+| 508 | 7 | `public Node firstHoverInCityPanel()` | The first node of the city panel with a hover look given by code (a summary row), or null. |
+| 516 | 11 | `private static Node firstHover(Node n)` |  |
+| 529 | 6 | `public boolean focusInboxButton()` | The inbox list's action button (an unfolded notice's), given the focus; whether the scene has it. |
+| 537 | 6 | `public boolean inboxHasFocus()` | Whether the focus is on a node inside the inbox list (the box itself is the scene's root here, where the draw puts the focus). |
+| 545 | 4 | `public ScrollPane cityScroller()` | The city panel's scroller (kept: the same object from one draw to the next). |
+| 551 | 3 | `public void forgetChrome()` | Every kept node of the chrome let go, as anotherCity() lets them go: the next draw makes them all new. |
+| 556 | 3 | `public Node headerChild(int i)` | The header's i-th child (the clock, the money block, the row of tiles, the rating and inbox). |
+| 561 | 3 | `public Node railChild(int i)` | The rail's i-th child (a destination's button, or the gap, the minimap, Menu). |
+| 566 | 5 | `public static void hover(Node n, boolean on) throws ReflectiveOperationException` | The pointer put over a node, or taken off it, as the scene's own mouse handling does (Node.setHover). |
 
-### the hands on what reshapes the page (lines 834-979)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 837 | 5 | `public void historyPick(String key, boolean on)` | A line ticked or unticked, as its chip would (the next draw shows it). |
-| 844 | 5 | `public void historyPickOnly(String...keys)` | Exactly these lines drawn, none hidden (what "clear all" and a preset leave). |
-| 851 | 3 | `public static int historyPresets()` | How many presets there are. |
-| 856 | 3 | `public void historyPreset(int i)` | The i-th preset pressed, as its chip would (the lines it names, none hidden). |
-| 861 | 3 | `public String historyGroupOf(String key)` | The picker's group (by name) a line is in. |
-| 866 | 3 | `public void historyGroup(String group, boolean open)` | A picker group opened or closed, as its heading would. |
-| 871 | 6 | `public boolean historyType(String text)` | Typed into the picker's filter box, as a key would (it refills the groups in place); false when the page has no box. |
-| 879 | 4 | `public void historyFold(String key, boolean open)` | A fold of the page opened or closed ("hard times", "goods"), as its toggle would. |
-| 885 | 4 | `public String historyLog(boolean on)` | The big chart on a log scale or off, as the chip would; why it cannot be drawn, or null when it can. |
-| 891 | 3 | `public void historyLayers(boolean on)` | Real GDP's layers on or off, as the chip would. |
-| 896 | 7 | `public boolean historyLegendClick(int i)` | The legend chip i of the big chart clicked, as the pointer would (it hides or shows the line); false when it has none. |
-| 905 | 4 | `public List<Node> historyLegend()` | The big chart's legend chips, as they are now. |
-| 911 | 3 | `public static Object tooltipOf(Node n)` | The tooltip installed on a node (the object, to see it is the same one from month to month), or null. |
-| 916 | 4 | `public List<Node> historyRanges()` | The big chart's range buttons, as they are now. |
-| 922 | 3 | `public int historyHidden()` | How many lines the legend has switched off. |
-| 927 | 3 | `public void historyWindow(double from, double to)` | The chart's window moved to these months, as a drag or an episode's row would. |
-| 932 | 3 | `public void historyRange(int months)` | The chart's window on one of its ranges (a number of months, as ChartModel.RANGES gives them, or ChartModel.ALL), as a range button would. |
-| 937 | 3 | `public int[] historyWindow()` | The window as it is: {first month shown, last month shown}. |
-| 942 | 4 | `public int[] historyBounds()` | The history's ends: {first month, last month}. |
-| 948 | 6 | `public double[] historyEpisodeSpan()` | The first named episode's span with a year either side, as moveChartTo(episode) would put the window, or null when the city has none. |
-| 956 | 3 | `public void historyPin(String key)` | A line pinned, as its chip would (it writes the city's scratch preferences). |
-| 961 | 3 | `public void historyUnpin(boolean left)` | A pin taken off, as its "unpin" would. |
-| 966 | 3 | `public String historyPinned(boolean left)` | The line on a pin. |
-| 971 | 3 | `public void historyFull(boolean on)` | The chart's full screen on or off, as its button would (the page is drawn by the caller). |
-| 976 | 3 | `public void historyBook(String said)` | The year book's card shown (with this said) or put away (null), without writing a book. |
-
-### the pointer on the big chart (lines 980-1008)
+### CITY HISTORY (KP1): the page kept and built new, and the hands on its choices (lines 572-815)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 983 | 7 | `public boolean historyHoverPlot()` | The pointer moved over the big chart's plot, as the toolkit would: a MOUSE_MOVED fired on the canvas; whether the chart now shows its crosshair. |
-| 992 | 4 | `public boolean historyHovering()` | Whether the big chart shows its crosshair. |
-| 997 | 4 | `private static void fireMouse(Node target, javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y, java...` |  |
-| 1002 | 6 | `private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double...` |  |
+| 589 | 4 | `private void historyStage()` | City History's stage: the screen's name (its scroller is filed under it), the first-visit preset (showHistoryMenu() hands it over, and the bench draws the page itself), the window's scroller the page's height reads, a... |
+| 595 | 7 | `private void historyEnsure()` | ...without naming the screen on show: the real show methods name it themselves, and arriving is not being there. |
+| 604 | 8 | `private void ensureWindow()` | The window a page reads: the stand-in scroller its height follows, and the stack a full screen goes in. |
+| 614 | 6 | `public double drawHistoryKept()` | City History drawn kept from its pool (the first draw makes every node): the draw's own milliseconds. |
+| 622 | 3 | `public int[] historyCounts()` | The nodes the last kept draw of City History made new and handed back: {made, kept}. |
+| 627 | 3 | `public List<Node> historyTop()` | The page's top nodes (the frame and its scroller), kept or not: the same objects from one kept draw to the next. |
+| 632 | 5 | `public List<Node> historyCharts()` | The charts the page holds, for scene and parent checks: the big chart, then the two pins' (those made). |
+| 644 | 32 | `public double[] showFreshHistory() throws Exception` | City History built new in place of the kept page - its pool and the big chart's chips' pool swapped for empty ones, so every node is made again, as every redraw was before KP1 - and laid out: {its draw ms, CSS ms, lay... |
+| 678 | 25 | `public void restoreKeptHistory() throws Exception` | The kept page back in the column with its pool, the charts back in the boxes that held them, and laid out. |
+| 707 | 16 | `public void settle() throws Exception` | Repeat layout until quiet, including a scroller whose changed content invalidated its bars. |
+| 727 | 7 | `private List<ScrollPane> scrollersOnPage()` |  |
+| 735 | 17 | `private void settlePasses() throws Exception` |  |
+| 757 | 3 | `public String spoilHistory()` | One figure on City History made wrong: the first label whose words hold a digit gets a "9" in front (see spoil()). |
+| 764 | 3 | `public void finishPageAnimations()` | Finish page animations and their handlers before layout, as a real pulse does on a window. |
+| 768 | 8 | `private static void finishOne(Node n)` |  |
+| 778 | 7 | `private static void each(Node n, java.util.function.Consumer<Node> f)` | `f` on a node and everything under it, through the scroller's content and a label's graphic too. |
+| 789 | 10 | `public int watchGraphics()` | Every graphic of a label on the page now watched for entering or leaving the scene: how many are watched. |
+| 801 | 5 | `public int graphicMoves()` | How many times a watched graphic left or entered the scene since this was last asked. |
+| 808 | 7 | `private<T extends Node> T first(Class<T> type)` | The first node of this class under the page, or null. |
 
-### the real show methods, for what the clock decides (the count-up) (lines 1009-1081)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1012 | 3 | `public static double[] speedLadder()` | The speed ladder, as the clock steps along it. |
-| 1017 | 3 | `public static double countUpTop()` | The fastest speed a figure still counts up at. |
-| 1022 | 3 | `public void showPeople()` | People shown, as the rail's tab or a month landing shows it: the real show method (the chrome, then the page kept). |
-| 1027 | 4 | `public void showHistory()` | City History shown, as the rail's tab or a month landing shows it. |
-| 1033 | 3 | `public void forgetPeople()` | People forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
-| 1038 | 3 | `public void forgetHistory()` | City History forgotten, as another city opened would leave it. |
-| 1043 | 4 | `public javafx.animation.Animation peopleCount()` | The count-up last started on LIVING HERE's figure on People, or null. |
-| 1049 | 4 | `public javafx.animation.Animation pinCount()` | The count-up last started on the left pin's figure on City History, or null. |
-| 1054 | 9 | `private Label livingHere()` |  |
-| 1065 | 4 | `public boolean headcountMoved()` | Whether last month's headcount differs from this month's, as LIVING HERE's count-up reads them (it counts nothing from the same figure). |
-| 1071 | 3 | `public void historyPinLeft(String key)` | The line on the left pin set directly (the preferences are not written): a line that moves most months, for the count-up. |
-| 1076 | 5 | `public String[] pinFigures()` | The left pin's figure on the page now, and the figure the model gives it now: they differ when a month has landed that the page has not drawn. |
-
-### INFRASTRUCTURE, SERVICES AND THE LAND OFFICE (KP2): the three pages kept and built new, (lines 1082-1989)
+### the hands on what reshapes the page (lines 816-961)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1090 | 20 | **type** `public final class Page` | A screen, its retained pool, its drawing code and the hand that opens its home. |
-| 1096 | 8 | `private Page(String name, String screen, java.util.function.Supplier<Kept.Pool> pool, java.util.function.ToDoubleFunction<Kept....` _(in KeptBench.Page)_ |  |
-| 1106 | 3 | `public String name()` _(in KeptBench.Page)_ | What the harness's lines call the page. |
-| 1112 | 5 | `private double timed(Kept.Pool pool, Runnable page)` | The draw's own milliseconds, for a page's code run as a kept draw from this pool. |
-| 1119 | 12 | `public Page infrastructure()` | Infrastructure's tab: the page `infraPage` (and on Freight `freightDivision`) names, over its fold state. |
-| 1133 | 13 | `public Page services()` | Services' tab: the sub-page `serviceArea` and `servicePage` name, over its fold state. |
-| 1148 | 15 | `public Page land()` | The land office: its side and place, the best-N count and its fold as the screen has them; the map is the screen's own. |
-| 1165 | 7 | `public Page landFunding(List<Integer> ids)` | The land office's funding page for these plots (Game.landNeedsFunding() holds for them). |
-| 1174 | 7 | `public Page landFellShort(String paper, int bought, int asked)` | The page for when the city fell short: `bought` of `asked` plots, the loan `paper` taken (null: the vault's dollars). |
-| 1183 | 6 | `public double drawKept(Page p)` | A page drawn kept from its screen's own pool (an arrival from another screen forgets it first, as keepMenu does): the draw's own milliseconds. |
-| 1191 | 3 | `public void home(Page p)` | A page back on the page it opens on, nothing kept: the next draw makes every node. |
-| 1202 | 1 | **type** `public record Sets(int count, int ignored, List<String> first)` | What one kept draw set on the nodes it handed back (KP2b/KP2c): style, text, graphic, padding, preferred size, disabling, constraints, and size/margin layout requests, including requests made by an equal raw JavaFX se... |
-| 1214 | 3 | `public Sets redrawSets(Page p, java.util.Set<String> unmended)` | One more kept draw of a page, the city unchanged (no month between), with a listener on every node of the page before it: on its style; on a label's or a text's words and a label's graphic; on a region's padding and p... |
-| 1222 | 51 | `public Sets redrawSets(Node root, Runnable draw, java.util.Set<String> unmended)` | ...the same for any root and any draw (UP7): the listeners go on `root` and everything under it (a label, a box and its children), `draw` runs - a screen's refresh, the header's, the speed's repaint - and they come off. |
-| 1275 | 3 | `public Sets redrawSets(Page p)` | ...with nothing unmended. |
-| 1280 | 40 | `public boolean[] drawEndState() throws Exception` | KP2c's draw-end fixture: equal constraints and a greyed button stay put; omissions reset once. |
-| 1322 | 14 | `public boolean foreignVitalsCell()` | A non-limitCell maker reapplies its own style before vitalsBar on each draw (KP2b's review). |
-| 1338 | 40 | `public boolean[] keptPageInteractions() throws Exception` | Real pages twice kept: retold pictures and controls must give their own optional state each draw. |
-| 1379 | 4 | `private static boolean rowsHandlers(Node n)` |  |
-| 1385 | 18 | `public int[] sizeAndMarginSets() throws Exception` | Equal raw JavaFX setters cause layout, and the same redraw through the screens' helpers does not. |
-| 1405 | 9 | `public int comparisonRoots()` | Saved comparison roots must end with the restore; they otherwise hold whole retired pages. |
-| 1416 | 5 | `public java.lang.ref.WeakReference<Pane> retiredPicture()` | An unattached picture counted by the bench: only the diagnostic map could keep it alive. |
-| 1423 | 9 | `public java.lang.ref.WeakReference<Node> retiredChrome() throws Exception` | A rendered temporary header child retired by restore: a no-stage scene must drain its dirty list too. |
-| 1434 | 4 | `public static void releaseElsewhere(Node n)` | A physical release caught by the scene while a disabled slider cannot hear its own handler. |
-| 1442 | 11 | `private static void watchSets(Node n, String what, javafx.beans.value.ObservableValue<?> property, int[] count, java.util.Map<S...` |  |
-| 1454 | 7 | `private static void watchList(Node n, String what, javafx.collections.ObservableList<?> list, int[] count, java.util.Map<String...` |  |
-| 1462 | 12 | `private static void heardSet(Node n, String what, Object was, Object now, int[] count, java.util.Map<String, Object[]> sources,...` |  |
-| 1479 | 12 | `private static String[] whereSet()` | Where the write that is being counted comes from: {the two nearest lines of the game's own code on the stack that are not the bench's, "Pieces.java:132 < Kept.java:61"; the file of the nearest that is not Kept's, the ... |
-| 1493 | 12 | `private static String differ(Object was, Object now)` | What changed between two values, as the report writes it: from where they part, each cut. |
-| 1507 | 7 | `private static String describeSet(Node n)` | A node as the report of redrawSets names it: its class, its words (cut) and its first style class. |
-| 1521 | 19 | `public List<List<String>> berthRowGoesToNone() throws Exception` | A berth kind's row, as the Ports page draws it (SectorScreen.berthRow in the scope berthScope() names), drawn kept with two berths standing and then with none, and the same row built new with none (KP2b): the signatur... |
-| 1542 | 4 | `public int[] counts(Page p)` | The nodes the last kept draw of the page made new and handed back: {made, kept}. |
-| 1548 | 3 | `public List<Node> pageTop()` | The page's top nodes, kept or not: the same objects from one kept draw to the next. |
-| 1560 | 18 | `private void screenReferences(Object owner, boolean save) throws ReflectiveOperationException` | FS5: Bank and Government fresh draws overwrite their body/target owners. |
-| 1583 | 21 | `public double[] showFresh(Page p) throws Exception` | Draw with an empty pool, saving the kept boxes and proven screen owners for exact restore. |
-| 1606 | 18 | `public void restoreKeptPage() throws Exception` | The kept page and its captured owners back, without a redraw that could heal a faulty kept value. |
-| 1625 | 2 | **type** `public record ReleasedComparison(List<java.lang.ref.WeakReference<Node>> fresh, boolean signature, boolean ...` |  |
-| 1632 | 4 | `public void clearComparisonReleaseControl()` | Drop only the negative control's deliberately retained roots. |
-| 1638 | 3 | `public ReleasedComparison retiredGovernmentComparisons() throws Exception` | Eight comparisons of an already active Government page; the last deliberately aborts after making its fresh graph. |
-| 1643 | 4 | `public ReleasedComparison retiredGovernmentComparisons(boolean retain) throws Exception` | The same release fixture, optionally retaining its first actual fresh page as a leak control. |
-| 1649 | 4 | `public ReleasedComparison retiredBankComparisons(boolean retain) throws Exception` | The same ordinary/aborted/leaked-page fixture for the Bank's proven body and target owners. |
-| 1654 | 41 | `private ReleasedComparison retiredComparisons(Page page, boolean retain) throws Exception` |  |
-| 1702 | 3 | `public void release()` | KP5: one-pixel snapshots drain dirty-node lists on scenes that have no window to pulse them. |
-| 1706 | 4 | `private void release(Scene...scenes)` |  |
-| 1716 | 3 | `public long[] canvasTargets()` | FS5/GB5: {canvases, targets, heap targets, heap bytes} reachable from the UI and its scenes. |
-| 1721 | 5 | `public java.util.Set<Object> canvasTargetIdentities()` | Actual live Canvas textures: the cache purge must preserve these exact objects. |
-| 1727 | 41 | `private List<Node> retainedNodes()` |  |
-| 1770 | 3 | `public java.util.Set<Object> bitmapCaches() throws ReflectiveOperationException` | Reconstructible bitmap caches on the exact retained node graph, including skin viewport children. |
-| 1774 | 13 | `private static java.util.Set<Object> bitmapCaches(List<Node> nodes) throws ReflectiveOperationException` |  |
-| 1788 | 47 | `private long[] canvasTargetsProbe(java.util.Set<Object> identities)` |  |
-| 1837 | 8 | `public static String renderer()` | The renderer Prism draws with (its pipeline's class: SWPipeline in software, D3DPipeline on Direct3D, ES2Pipeline), or why it could not be asked. |
-| 1852 | 3 | `public static int[] releaseIdleEffectImages() throws Exception` | FS5: release only reusable, unlocked Decora images before weighing live UI ownership. |
-| 1857 | 3 | `public static int[] invalidateBitmapImages(java.util.Set<Object> caches) throws Exception` | Release only reconstructible node bitmaps, leaving their nodes, cached flags and Canvas drawing buffers intact. |
-| 1862 | 3 | `public static int[] releaseRendererImages(java.util.Set<Object> caches) throws Exception` | Normalize reconstructible node bitmaps and idle pool images before the fixed object budget. |
-| 1869 | 56 | `private static int[] releaseRendererImages(java.util.Set<Object> caches, boolean pruneIdle) throws Exception` |  |
-| 1927 | 4 | **type** `public record FixtureLifecycle(java.lang.ref.WeakReference<KeptBench> bench, java.lang.ref.WeakReference<?>...` | The actual fixture UI remains usable after its bench ends, then must release when its owner drops. |
-| 1929 | 1 | `public void drop()` _(in KeptBench.FixtureLifecycle)_ |  |
-| 1932 | 12 | `public static FixtureLifecycle retiredRendererFixture() throws Exception` |  |
-| 1946 | 6 | **type** `public record BitmapPicture(javafx.scene.layout.StackPane root, ScrollPane pane, Label label)` | A real skin viewport's reconstructible bitmap, containing a non-reconstructible Canvas drawing. |
-| 1947 | 1 | `public int[] pixels() throws Exception` _(in KeptBench.BitmapPicture)_ |  |
-| 1948 | 1 | `public Node viewport()` _(in KeptBench.BitmapPicture)_ |  |
-| 1949 | 1 | `public java.util.Set<Object> caches() throws ReflectiveOperationException` _(in KeptBench.BitmapPicture)_ |  |
-| 1950 | 1 | `public void state(String text)` _(in KeptBench.BitmapPicture)_ |  |
-| 1954 | 15 | `public BitmapPicture bitmapCachePicture() throws Exception` | ScrollPaneSkin itself enables the viewport bitmap cache; no production cache flag is changed. |
-| 1971 | 7 | `private static void boxesOf(Node n, java.util.Map<Pane, List<Node>> out)` | Every box (Pane) under a node and the children it holds now. |
-| 1980 | 3 | `public String spoilPage()` | One figure on the page made wrong (see spoil()). |
-| 1985 | 4 | `private static void fold(java.util.Set<String> open, String key, boolean on)` | A fold's key put in a set or taken out of it. |
+| 819 | 5 | `public void historyPick(String key, boolean on)` | A line ticked or unticked, as its chip would (the next draw shows it). |
+| 826 | 5 | `public void historyPickOnly(String...keys)` | Exactly these lines drawn, none hidden (what "clear all" and a preset leave). |
+| 833 | 3 | `public static int historyPresets()` | How many presets there are. |
+| 838 | 3 | `public void historyPreset(int i)` | The i-th preset pressed, as its chip would (the lines it names, none hidden). |
+| 843 | 3 | `public String historyGroupOf(String key)` | The picker's group (by name) a line is in. |
+| 848 | 3 | `public void historyGroup(String group, boolean open)` | A picker group opened or closed, as its heading would. |
+| 853 | 6 | `public boolean historyType(String text)` | Typed into the picker's filter box, as a key would (it refills the groups in place); false when the page has no box. |
+| 861 | 4 | `public void historyFold(String key, boolean open)` | A fold of the page opened or closed ("hard times", "goods"), as its toggle would. |
+| 867 | 4 | `public String historyLog(boolean on)` | The big chart on a log scale or off, as the chip would; why it cannot be drawn, or null when it can. |
+| 873 | 3 | `public void historyLayers(boolean on)` | Real GDP's layers on or off, as the chip would. |
+| 878 | 7 | `public boolean historyLegendClick(int i)` | The legend chip i of the big chart clicked, as the pointer would (it hides or shows the line); false when it has none. |
+| 887 | 4 | `public List<Node> historyLegend()` | The big chart's legend chips, as they are now. |
+| 893 | 3 | `public static Object tooltipOf(Node n)` | The tooltip installed on a node (the object, to see it is the same one from month to month), or null. |
+| 898 | 4 | `public List<Node> historyRanges()` | The big chart's range buttons, as they are now. |
+| 904 | 3 | `public int historyHidden()` | How many lines the legend has switched off. |
+| 909 | 3 | `public void historyWindow(double from, double to)` | The chart's window moved to these months, as a drag or an episode's row would. |
+| 914 | 3 | `public void historyRange(int months)` | The chart's window on one of its ranges (a number of months, as ChartModel.RANGES gives them, or ChartModel.ALL), as a range button would. |
+| 919 | 3 | `public int[] historyWindow()` | The window as it is: {first month shown, last month shown}. |
+| 924 | 4 | `public int[] historyBounds()` | The history's ends: {first month, last month}. |
+| 930 | 6 | `public double[] historyEpisodeSpan()` | The first named episode's span with a year either side, as moveChartTo(episode) would put the window, or null when the city has none. |
+| 938 | 3 | `public void historyPin(String key)` | A line pinned, as its chip would (it writes the city's scratch preferences). |
+| 943 | 3 | `public void historyUnpin(boolean left)` | A pin taken off, as its "unpin" would. |
+| 948 | 3 | `public String historyPinned(boolean left)` | The line on a pin. |
+| 953 | 3 | `public void historyFull(boolean on)` | The chart's full screen on or off, as its button would (the page is drawn by the caller). |
+| 958 | 3 | `public void historyBook(String said)` | The year book's card shown (with this said) or put away (null), without writing a book. |
 
-### the hands on what reshapes the pages (lines 1990-2111)
+### the pointer on the big chart (lines 962-990)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1993 | 4 | `public void infraOpen(String page, String division)` | Infrastructure on one of its pages (and on Freight, a division), as its strip would (the show method normalises the two; the draw does not). |
-| 1999 | 3 | `public void infraFold(String name, boolean open)` | One of Infrastructure's folds ("roads", "transit", "railway", "freight") opened or closed. |
-| 2004 | 7 | `public static List<String[]> servicesPages()` | Every sub-page of Services as {system, page}, in the strips' order. |
-| 2013 | 4 | `public void servicesOpen(String area, String page)` | Services on one sub-page, as the two strips would. |
-| 2019 | 3 | `public void servicesFold(String key, boolean open)` | One of Services' folds ("health:sick", "books:safety"...) opened or closed. |
-| 2024 | 4 | `public void landSide(int side)` | The land office's side (0 north to 3 west) picked, as its chip or the map would: no place on it yet. |
-| 2030 | 3 | `public void landPlace(int place)` | The offer at a place (0 to 5) on the side shown picked, as its row would. |
-| 2035 | 3 | `public int landSide()` | The side the office shows. |
-| 2040 | 3 | `public void landCount(int n)` | How many offers "Buy the best N" is set to buy (the draw holds it inside what is listed). |
-| 2045 | 3 | `public void landDetails(boolean open)` | The office's "details" fold opened or closed. |
-| 2050 | 3 | `public void landPay(boolean fromVault)` | How the office pays: from the vault (true) or by converting cash (false), as its toggle sets it. |
-| 2055 | 3 | `public boolean landPaidFromVault()` | Whether the office pays from the vault. |
-| 2060 | 3 | `public int landListed()` | How many offers are listed. |
-| 2065 | 8 | `public List<Integer> landFundingIds()` | The first count of the best offers the city cannot pay for as it stands, or null when it can pay for the whole shelf. |
-| 2075 | 6 | `public String landBuy()` | The best offer bought through the model, as its row's Buy would (the receipt shows until the month turns); why not, or null when it was. |
-| 2086 | 9 | `public int landBuyUntilShort(int limit)` | Offers bought, the best first through the model (Game.buyLandParcels(), as a row's Buy), until the city cannot pay for the best one as it stands, so that the funding page exists: how many it took, or -1 when the limit... |
-| 2097 | 3 | `public int landWaiting()` | How many sectors wait on ground (the office's waiting card lists them). |
-| 2102 | 4 | `public boolean landReceipt()` | Whether the land office holds a receipt now. |
-| 2108 | 3 | `public boolean landLandmasses()` | Whether the city owns ground on a second landmass, so that the office lists its ground by landmass (a table kept since KP4: SectorScreen.oilTable, whose rows are scopes). |
+| 965 | 7 | `public boolean historyHoverPlot()` | The pointer moved over the big chart's plot, as the toolkit would: a MOUSE_MOVED fired on the canvas; whether the chart now shows its crosshair. |
+| 974 | 4 | `public boolean historyHovering()` | Whether the big chart shows its crosshair. |
+| 979 | 4 | `private static void fireMouse(Node target, javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double y, java...` |  |
+| 984 | 6 | `private static javafx.scene.input.MouseEvent mouse(javafx.event.EventType<javafx.scene.input.MouseEvent> type, double x, double...` |  |
 
-### the controls (the rule: a control keeps the player's hand) (lines 2112-2215)
+### the real show methods, for what the clock decides (the count-up) (lines 991-1063)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2115 | 4 | `public void showInfrastructure()` | Infrastructure shown, as the rail's tab or a month landing shows it: the real show method (the chrome, then the page kept). |
-| 2121 | 3 | `public javafx.scene.control.Slider slider()` | The first slider on the page - Transit's fare - or null. |
-| 2126 | 3 | `public static boolean held(Node n)` | Whether the player holds a node (Kept.held). |
-| 2131 | 4 | `public static Label readingOf(javafx.scene.control.Slider s)` | The reading beside a slider, as the latest draw made it (the label the slider's listener writes). |
-| 2137 | 4 | `public static double shownBy(javafx.scene.control.Slider s)` | What the dial's ladder says its thumb shows, as the latest draw built it (Ladder.shown()). |
-| 2143 | 3 | `public static void press(Node n)` | A primary press on a node, as the pointer's. |
-| 2148 | 3 | `public static void release(Node n)` | ...and the release (the node's own release handler runs: for the fare dial, it stages the thumb and redraws the screen). |
-| 2153 | 3 | `public double stagedFare()` | The staged fare, or NaN when none is. |
-| 2158 | 3 | `public void unstageFare()` | The fare put back as it is, as the card's "Leave it as it is" does (it drops the proposal). |
-| 2163 | 3 | `public void stageFare(double value)` | The fare staged at a value, as a release on the dial stages it. |
-| 2168 | 3 | `private javafx.scene.control.TextField filter()` | The filter box of City History as it is now, or null when the page has none. |
-| 2177 | 16 | `public String historyFilterFocus(String text) throws ReflectiveOperationException` | Words typed into City History's filter box and the box given the focus: how it got it - "requestFocus" when the scene took it, "setFocused by reflection" when this scene has no window to give it (a scene with no stage... |
-| 2195 | 7 | `public void historyFilterBlur() throws ReflectiveOperationException` | The focus taken off City History's filter box, as another click would. |
-| 2204 | 4 | `public Object[] historyFilterState()` | City History's filter box: the node, its text, its caret and whether it has the focus. |
-| 2210 | 5 | `public String historyFilterSet(String text)` | Kept.text on City History's filter box: the text it holds after. |
+| 994 | 3 | `public static double[] speedLadder()` | The speed ladder, as the clock steps along it. |
+| 999 | 3 | `public static double countUpTop()` | The fastest speed a figure still counts up at. |
+| 1004 | 3 | `public void showPeople()` | People shown, as the rail's tab or a month landing shows it: the real show method (the chrome, then the page kept). |
+| 1009 | 4 | `public void showHistory()` | City History shown, as the rail's tab or a month landing shows it. |
+| 1015 | 3 | `public void forgetPeople()` | People forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+| 1020 | 3 | `public void forgetHistory()` | City History forgotten, as another city opened would leave it. |
+| 1025 | 4 | `public javafx.animation.Animation peopleCount()` | The count-up last started on LIVING HERE's figure on People, or null. |
+| 1031 | 4 | `public javafx.animation.Animation pinCount()` | The count-up last started on the left pin's figure on City History, or null. |
+| 1036 | 9 | `private Label livingHere()` |  |
+| 1047 | 4 | `public boolean headcountMoved()` | Whether last month's headcount differs from this month's, as LIVING HERE's count-up reads them (it counts nothing from the same figure). |
+| 1053 | 3 | `public void historyPinLeft(String key)` | The line on the left pin set directly (the preferences are not written): a line that moves most months, for the count-up. |
+| 1058 | 5 | `public String[] pinFigures()` | The left pin's figure on the page now, and the figure the model gives it now: they differ when a month has landed that the page has not drawn. |
 
-### BUILD AND THE CONSTRUCTION PAGE (KP3): the Build screen's pages and the construction page, kept and built new, (lines 2216-2927)
+### INFRASTRUCTURE, SERVICES AND THE LAND OFFICE (KP2): the three pages kept and built new, (lines 1064-1971)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2222 | 6 | `public static List<String> buildPages()` | The pages the Build tab has: the Overview, then the categories in the strip's order. |
-| 2230 | 4 | `public static boolean buildIsCity(String name)` | Whether a Build page is one of the city's five (rings, and a card on each), else the Overview or a market category. |
-| 2236 | 5 | `public static List<String> buildRings(String category)` | The rings a city category has, by their labels in the page's order (none for the Overview and the market's). |
-| 2250 | 3 | `public Page build(String name, String start, java.util.Map<String, Long> orders)` | The Build screen as BuildScreen has it: whichever page `buildCategory` names, the Overview or a category, set up as its show method sets it up and drawn by its draw; a page other than the one the pool last drew is the... |
-| 2255 | 17 | `public Page build(String name, String start, java.util.Map<String, Long> orders, java.util.Set<String> pins)` | ...with the stat cards of these buildings pinned open. |
-| 2274 | 3 | `public void buildOpen(String name)` | The Build screen on a page, as a tile or the strip's chip opens it (the next draw is the arrival). |
-| 2279 | 3 | `public String buildPage()` | The page the Build screen is on. |
-| 2284 | 3 | `public void buildRing(String category, int i)` | The ring at a place on a city category picked, as its card's click does (the click then draws the page again). |
-| 2289 | 3 | `public void buildAuto(boolean on)` | Automatic building turned on or off through the model, as its switch does. |
-| 2294 | 3 | `public boolean buildAuto()` | Whether automatic building is on. |
-| 2299 | 5 | `public List<String> buildCardNames()` | The names of the buildings with a card on the page as the last draw laid it, in the page's order (the keyboard's list). |
-| 2306 | 7 | `private List<javafx.scene.layout.StackPane> cardNodes()` | The card nodes on the page now, in the order the page laid them out. |
-| 2315 | 7 | `private static<T extends Node> T find(Node root, Class<T> type, java.util.function.Predicate<T> test)` | The first node of a class under a root that passes a test, or null. |
-| 2324 | 3 | `public int buildCards()` | How many cards the page now shows. |
-| 2329 | 3 | `public boolean buildShowsNew(BuildingsTemplate t)` | Whether the Build screen shows NEW on a template's card now (R5): its one rule, which the card, the category's dot and the strip all ask. |
-| 2334 | 3 | `public static boolean buildShowsNew(boolean modelNew, Integer firstDrawn, int month)` | The rule alone (R5): NEW while the model says so and the card was not first drawn in an earlier month than `month`. |
-| 2339 | 3 | `public Integer buildNewSeen(BuildingsTemplate t)` | The month a template's card was first drawn in while it was NEW (R5), or null for one the screen has not drawn. |
-| 2344 | 3 | `public List<BuildingsTemplate> buildShownNew()` | The templates that show NEW on the Build screen now (R5), in the templates' order. |
-| 2349 | 7 | `public int buildNewChips()` | How many NEW chips the Build page shows (R5): the cards that say NEW in their heads. |
-| 2358 | 4 | `public String buildNewStrip()` | The words of the strip under the Build page's head that says what is new on the page (R5), or null when there is none. |
-| 2364 | 10 | `public List<String> buildNewDots()` | The category chips on the Build page's strip that carry the discovery's dot (R5): the buttons whose graphic is the pair of dots, one of them the discovery's violet ringed, by their names. |
-| 2376 | 7 | `public int buildNewEdges()` | How many cards on the Build page have the discovery's violet for their edge (R5). |
-| 2385 | 10 | `public String buildStepLabel(int card, boolean large)` | The current label of a card's small or large positive step, rather than a fixed +10/+100 assumption. |
-| 2397 | 9 | `public boolean buildStep(int card, String glyph)` | A press by the card's current step label, or ↺, with its actual repricing and order-bar refill. |
-| 2408 | 3 | `public long buildOrdered(String building)` | The count a building has dialled up on its card. |
-| 2413 | 6 | `public String buildCount(int card)` | The count on the face of a card's stepper, as the page shows it now; null when the page has no such card. |
-| 2421 | 3 | `public boolean buildBarShows(String words)` | Whether the page shows a label with exactly these words (the order bar's line of the order, "3 × Walk-in Clinic"). |
-| 2426 | 8 | `public boolean buildPin(int card)` | A click on a card's (i), as the pointer's: its stat card pinned open, or let go. |
-| 2436 | 3 | `public int buildBarFills()` | How many times the order bar has been filled since the screen was made (BuildScreen.barFills). |
-| 2446 | 2 | **type** `public record BuildOrder(BuildingsTemplate template, Runnable reprice, Node button, javafx.scene.control.Bu...` | A Build card's order as the last draw laid it (QN1, NewUnitCheck 7): the building it orders, its reprice, its Build button and its small steps down and up (BuildScreen.orderControls(), Pieces.countSteps()). |
-| 2450 | 18 | `public BuildOrder buildOrder(String building)` | The order on the card of this building, as the last draw laid it; null when the page has no card of it. |
-| 2470 | 3 | `public static void press(javafx.scene.control.Button b)` | A press of a stepper, as the pointer's click fires it: its action, the one the last draw set (Pieces.stepper()). |
-| 2475 | 3 | `public static void click(Node n)` | A primary click on a node, as the pointer's: a Build button's press runs on the click (Pieces.ActionButton). |
-| 2480 | 3 | `public boolean buildBarSays(String part)` | Whether the page shows a label whose words contain these (the order bar's posts, "600 unskilled workers"). |
-| 2485 | 3 | `public long buildDialled(String building)` | What is dialled up on a building's card now (BuildScreen.orderQty). |
-| 2490 | 3 | `public String buildHeroDetail(ham.citybuildersim.BuildCard.Figures f)` | The words under a card's hero figure (BuildScreen.heroDetail()): a maker's other goods and what it is made from. |
-| 2495 | 3 | `public String buildGroupSubtitle(ham.citybuildersim.BuildCard.Group group)` | The words beside a market group's heading (BuildScreen.groupSubtitle()): what a maker group makes and what from. |
-| 2500 | 3 | `public List<String> buildWhatItDoes(ham.citybuildersim.BuildCard.Figures f)` | A card's sentences, as its stat cover lays them (BuildScreen.whatItDoes(t, unit)): of the card's new unit. |
-| 2505 | 3 | `public boolean buildPinned(String building)` | Whether the stat card of a building is pinned open. |
-| 2516 | 30 | `public String hoverCover(Runnable redraw) throws Exception` | The pointer over the first card's (i): its stat cover shown by the (i)'s own mouse-entered, the page drawn kept again (`redraw`) and the cover looked at; then the pointer gone with its mouse-exited run, the page drawn... |
-| 2548 | 8 | `public void showBuild()` | The Build screen shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 2560 | 12 | `private static Game.BuildResult refusalOf(String kind)` |  |
-| 2574 | 11 | `private boolean namesRefusal(String kind, BuildingsTemplate t)` | Whether a building is of the kind that can meet this refusal at all (it names the page): a mine for ore, a plant or terminal for the sea... |
-| 2592 | 13 | `public Object[] stoppedFor(String kind)` | A building and a count the model refuses for this reason (Game.buildRunStop(), the check an order passes before money), found by trying every building at a few counts: {the building, the count, true}. |
-| 2607 | 25 | `public Page buildStopped(String kind, BuildingsTemplate t, int quantity)` | The page a build is stopped on, for this kind (STOPPED), this building and count, as it is drawn when the order came from the building's own category. |
-| 2638 | 12 | `public Object[] fundingRun()` | A run the city cannot pay for, for the funding page: the first building and count (a few, the smallest first) such that the model lets some of it ahead and the part it funds costs more than the cash; {the building, th... |
-| 2659 | 24 | `public Object[] fundingRunShort(double shortBy)` | A run the market cannot lend for, for the funding page with its shortfall (FB6, KBF1): fundingRun()'s building first and then the others, each at ten times the count until the model lets none of it ahead, the first wh... |
-| 2692 | 58 | `public Object[] fundingRunCovered(double coverBy)` | The usual funding page's run, an offer covering the gap (REV-FB6-1): fundingRun()'s building first and then the others, each at ten times the count until the model lets none of it ahead, the first with a gap whose two... |
-| 2752 | 62 | `public Object[] causeFundingRunCovered(double coverBy, java.util.function.DoubleConsumer setOpeningCash)` | Opening inputs for a real eligible covered run; native quotes/caps/minimums are unchanged. |
-| 2815 | 1 | **type** `public record FundingCoverage(boolean okay, String detail)` |  |
-| 2818 | 3 | `public FundingCoverage fundingCoverage(BuildingsTemplate t, int q, double coverBy)` | Read current inputs/quotes only; never re-cause cash, rates, bids or an order after the watched month. |
-| 2823 | 3 | `public FundingCoverage fundingCoverageAfterMonth(BuildingsTemplate t, int q, double coverBy)` | After the real watched month, cash may cover the invoice; a borrowing shortfall need not persist. |
-| 2827 | 28 | `private FundingCoverage fundingCoverage(BuildingsTemplate t, int q, double coverBy, boolean allowPaidByCash)` |  |
-| 2857 | 5 | `private static double coveredGap(Game g, BuildingsTemplate t, int q)` | A run's funding gap as fundingRunCovered() reads it: the gap on the part the model lets ahead, or NaN when it lets none. |
-| 2864 | 12 | `private static boolean covers(Game g, double sum, Auction.Cap cap, List<String> rejected, int[] counts, String where)` | Whether both the funding page's offers, quoted at its cap as runOffers() quotes them, would raise this sum. |
-| 2877 | 9 | `private static String fundingQuoteOperands(Game g, ham.citybuildersim.DebtQuote q)` |  |
-| 2891 | 4 | `public List<String> fundingShortWords(BuildingsTemplate t, int quantity)` | The funding page's shortfall lines for a run, as its answers draw them (BuildScreen.shortWords() over runOffers()): none when both offers cover it. |
-| 2897 | 5 | `private static BuildScreen.RunFrom fundingFrom(BuildingsTemplate t)` | Where a run of one building is placed from, as buildFunding() draws it. |
-| 2904 | 11 | `public Page buildFunding(BuildingsTemplate t, int quantity)` | The build funding page for a run of one order (the run must have a gap: fundingRun() finds one). |
-| 2917 | 10 | `public Page buildFellShort(BuildingsTemplate built, int builtCount, BuildingsTemplate left, int leftCount, String paper)` | The page for when the loan went through and an order was still not built: `built` of one building and `left` of another, the loan `paper` ("20-year bond"). |
+| 1072 | 20 | **type** `public final class Page` | A screen, its retained pool, its drawing code and the hand that opens its home. |
+| 1078 | 8 | `private Page(String name, String screen, java.util.function.Supplier<Kept.Pool> pool, java.util.function.ToDoubleFunction<Kept....` _(in KeptBench.Page)_ |  |
+| 1088 | 3 | `public String name()` _(in KeptBench.Page)_ | What the harness's lines call the page. |
+| 1094 | 5 | `private double timed(Kept.Pool pool, Runnable page)` | The draw's own milliseconds, for a page's code run as a kept draw from this pool. |
+| 1101 | 12 | `public Page infrastructure()` | Infrastructure's tab: the page `infraPage` (and on Freight `freightDivision`) names, over its fold state. |
+| 1115 | 13 | `public Page services()` | Services' tab: the sub-page `serviceArea` and `servicePage` name, over its fold state. |
+| 1130 | 15 | `public Page land()` | The land office: its side and place, the best-N count and its fold as the screen has them; the map is the screen's own. |
+| 1147 | 7 | `public Page landFunding(List<Integer> ids)` | The land office's funding page for these plots (Game.landNeedsFunding() holds for them). |
+| 1156 | 7 | `public Page landFellShort(String paper, int bought, int asked)` | The page for when the city fell short: `bought` of `asked` plots, the loan `paper` taken (null: the vault's dollars). |
+| 1165 | 6 | `public double drawKept(Page p)` | A page drawn kept from its screen's own pool (an arrival from another screen forgets it first, as keepMenu does): the draw's own milliseconds. |
+| 1173 | 3 | `public void home(Page p)` | A page back on the page it opens on, nothing kept: the next draw makes every node. |
+| 1184 | 1 | **type** `public record Sets(int count, int ignored, List<String> first)` | What one kept draw set on the nodes it handed back (KP2b/KP2c): style, text, graphic, padding, preferred size, disabling, constraints, and size/margin layout requests, including requests made by an equal raw JavaFX se... |
+| 1196 | 3 | `public Sets redrawSets(Page p, java.util.Set<String> unmended)` | One more kept draw of a page, the city unchanged (no month between), with a listener on every node of the page before it: on its style; on a label's or a text's words and a label's graphic; on a region's padding and p... |
+| 1204 | 51 | `public Sets redrawSets(Node root, Runnable draw, java.util.Set<String> unmended)` | ...the same for any root and any draw (UP7): the listeners go on `root` and everything under it (a label, a box and its children), `draw` runs - a screen's refresh, the header's, the speed's repaint - and they come off. |
+| 1257 | 3 | `public Sets redrawSets(Page p)` | ...with nothing unmended. |
+| 1262 | 40 | `public boolean[] drawEndState() throws Exception` | KP2c's draw-end fixture: equal constraints and a greyed button stay put; omissions reset once. |
+| 1304 | 14 | `public boolean foreignVitalsCell()` | A non-limitCell maker reapplies its own style before vitalsBar on each draw (KP2b's review). |
+| 1320 | 40 | `public boolean[] keptPageInteractions() throws Exception` | Real pages twice kept: retold pictures and controls must give their own optional state each draw. |
+| 1361 | 4 | `private static boolean rowsHandlers(Node n)` |  |
+| 1367 | 18 | `public int[] sizeAndMarginSets() throws Exception` | Equal raw JavaFX setters cause layout, and the same redraw through the screens' helpers does not. |
+| 1387 | 9 | `public int comparisonRoots()` | Saved comparison roots must end with the restore; they otherwise hold whole retired pages. |
+| 1398 | 5 | `public java.lang.ref.WeakReference<Pane> retiredPicture()` | An unattached picture counted by the bench: only the diagnostic map could keep it alive. |
+| 1405 | 9 | `public java.lang.ref.WeakReference<Node> retiredChrome() throws Exception` | A rendered temporary header child retired by restore: a no-stage scene must drain its dirty list too. |
+| 1416 | 4 | `public static void releaseElsewhere(Node n)` | A physical release caught by the scene while a disabled slider cannot hear its own handler. |
+| 1424 | 11 | `private static void watchSets(Node n, String what, javafx.beans.value.ObservableValue<?> property, int[] count, java.util.Map<S...` |  |
+| 1436 | 7 | `private static void watchList(Node n, String what, javafx.collections.ObservableList<?> list, int[] count, java.util.Map<String...` |  |
+| 1444 | 12 | `private static void heardSet(Node n, String what, Object was, Object now, int[] count, java.util.Map<String, Object[]> sources,...` |  |
+| 1461 | 12 | `private static String[] whereSet()` | Where the write that is being counted comes from: {the two nearest lines of the game's own code on the stack that are not the bench's, "Pieces.java:132 < Kept.java:61"; the file of the nearest that is not Kept's, the ... |
+| 1475 | 12 | `private static String differ(Object was, Object now)` | What changed between two values, as the report writes it: from where they part, each cut. |
+| 1489 | 7 | `private static String describeSet(Node n)` | A node as the report of redrawSets names it: its class, its words (cut) and its first style class. |
+| 1503 | 19 | `public List<List<String>> berthRowGoesToNone() throws Exception` | A berth kind's row, as the Ports page draws it (SectorScreen.berthRow in the scope berthScope() names), drawn kept with two berths standing and then with none, and the same row built new with none (KP2b): the signatur... |
+| 1524 | 4 | `public int[] counts(Page p)` | The nodes the last kept draw of the page made new and handed back: {made, kept}. |
+| 1530 | 3 | `public List<Node> pageTop()` | The page's top nodes, kept or not: the same objects from one kept draw to the next. |
+| 1542 | 18 | `private void screenReferences(Object owner, boolean save) throws ReflectiveOperationException` | FS5: Bank and Government fresh draws overwrite their body/target owners. |
+| 1565 | 21 | `public double[] showFresh(Page p) throws Exception` | Draw with an empty pool, saving the kept boxes and proven screen owners for exact restore. |
+| 1588 | 18 | `public void restoreKeptPage() throws Exception` | The kept page and its captured owners back, without a redraw that could heal a faulty kept value. |
+| 1607 | 2 | **type** `public record ReleasedComparison(List<java.lang.ref.WeakReference<Node>> fresh, boolean signature, boolean ...` |  |
+| 1614 | 4 | `public void clearComparisonReleaseControl()` | Drop only the negative control's deliberately retained roots. |
+| 1620 | 3 | `public ReleasedComparison retiredGovernmentComparisons() throws Exception` | Eight comparisons of an already active Government page; the last deliberately aborts after making its fresh graph. |
+| 1625 | 4 | `public ReleasedComparison retiredGovernmentComparisons(boolean retain) throws Exception` | The same release fixture, optionally retaining its first actual fresh page as a leak control. |
+| 1631 | 4 | `public ReleasedComparison retiredBankComparisons(boolean retain) throws Exception` | The same ordinary/aborted/leaked-page fixture for the Bank's proven body and target owners. |
+| 1636 | 41 | `private ReleasedComparison retiredComparisons(Page page, boolean retain) throws Exception` |  |
+| 1684 | 3 | `public void release()` | KP5: one-pixel snapshots drain dirty-node lists on scenes that have no window to pulse them. |
+| 1688 | 4 | `private void release(Scene...scenes)` |  |
+| 1698 | 3 | `public long[] canvasTargets()` | FS5/GB5: {canvases, targets, heap targets, heap bytes} reachable from the UI and its scenes. |
+| 1703 | 5 | `public java.util.Set<Object> canvasTargetIdentities()` | Actual live Canvas textures: the cache purge must preserve these exact objects. |
+| 1709 | 41 | `private List<Node> retainedNodes()` |  |
+| 1752 | 3 | `public java.util.Set<Object> bitmapCaches() throws ReflectiveOperationException` | Reconstructible bitmap caches on the exact retained node graph, including skin viewport children. |
+| 1756 | 13 | `private static java.util.Set<Object> bitmapCaches(List<Node> nodes) throws ReflectiveOperationException` |  |
+| 1770 | 47 | `private long[] canvasTargetsProbe(java.util.Set<Object> identities)` |  |
+| 1819 | 8 | `public static String renderer()` | The renderer Prism draws with (its pipeline's class: SWPipeline in software, D3DPipeline on Direct3D, ES2Pipeline), or why it could not be asked. |
+| 1834 | 3 | `public static int[] releaseIdleEffectImages() throws Exception` | FS5: release only reusable, unlocked Decora images before weighing live UI ownership. |
+| 1839 | 3 | `public static int[] invalidateBitmapImages(java.util.Set<Object> caches) throws Exception` | Release only reconstructible node bitmaps, leaving their nodes, cached flags and Canvas drawing buffers intact. |
+| 1844 | 3 | `public static int[] releaseRendererImages(java.util.Set<Object> caches) throws Exception` | Normalize reconstructible node bitmaps and idle pool images before the fixed object budget. |
+| 1851 | 56 | `private static int[] releaseRendererImages(java.util.Set<Object> caches, boolean pruneIdle) throws Exception` |  |
+| 1909 | 4 | **type** `public record FixtureLifecycle(java.lang.ref.WeakReference<KeptBench> bench, java.lang.ref.WeakReference<?>...` | The actual fixture UI remains usable after its bench ends, then must release when its owner drops. |
+| 1911 | 1 | `public void drop()` _(in KeptBench.FixtureLifecycle)_ |  |
+| 1914 | 12 | `public static FixtureLifecycle retiredRendererFixture() throws Exception` |  |
+| 1928 | 6 | **type** `public record BitmapPicture(javafx.scene.layout.StackPane root, ScrollPane pane, Label label)` | A real skin viewport's reconstructible bitmap, containing a non-reconstructible Canvas drawing. |
+| 1929 | 1 | `public int[] pixels() throws Exception` _(in KeptBench.BitmapPicture)_ |  |
+| 1930 | 1 | `public Node viewport()` _(in KeptBench.BitmapPicture)_ |  |
+| 1931 | 1 | `public java.util.Set<Object> caches() throws ReflectiveOperationException` _(in KeptBench.BitmapPicture)_ |  |
+| 1932 | 1 | `public void state(String text)` _(in KeptBench.BitmapPicture)_ |  |
+| 1936 | 15 | `public BitmapPicture bitmapCachePicture() throws Exception` | ScrollPaneSkin itself enables the viewport bitmap cache; no production cache flag is changed. |
+| 1953 | 7 | `private static void boxesOf(Node n, java.util.Map<Pane, List<Node>> out)` | Every box (Pane) under a node and the children it holds now. |
+| 1962 | 3 | `public String spoilPage()` | One figure on the page made wrong (see spoil()). |
+| 1967 | 4 | `private static void fold(java.util.Set<String> open, String key, boolean on)` | A fold's key put in a set or taken out of it. |
 
-### the construction page (lines 2928-2989)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2931 | 3 | `public Page construction()` | The construction page, on the tab the screen is on; it opens on Sites with nothing picked and the find box empty. |
-| 2936 | 13 | `public Page construction(String opensOn)` | ...opening on a tab ("Sites", "Timeline" or "Demolish"), with nothing picked and the find box empty. |
-| 2951 | 4 | `public void constructionTab(String tab)` | The construction page on a tab ("Sites", "Timeline" or "Demolish"), as its tab chip opens it (the next draw is the page). |
-| 2957 | 6 | `public void constructionPick(String name, boolean shell, int count)` | A building on the Demolish tab picked, as its row's click picks it, and how many of it to bring down. |
-| 2965 | 3 | `public void constructionFilter(String filter)` | The screen's own find filter set, as a change that is not the player's typing (the box is then set by the next draw, never while it has the focus). |
-| 2970 | 8 | `public String constructionPickable(boolean buyOut)` | The first building the city may demolish (buyOut false) or must buy out first (buyOut true) and has standing, by name; null when it has none. |
-| 2980 | 4 | `public void showConstruction()` | The construction page shown through its real show method, on its tab (the chrome, then the page kept). |
-| 2986 | 3 | `public int sitesOn()` | How many sites the city has on (the rows of the Sites tab and the bars of the timeline). |
-
-### the first text field on a page: the yield box on the Overview, the find box on Demolish (lines 2990-3018)
+### the hands on what reshapes the pages (lines 1972-2093)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2993 | 3 | `public String fieldFocus(String text) throws ReflectiveOperationException` | Text typed into the page's first text field and the box given the focus (see historyFilterFocus()): how it got the focus. |
-| 2998 | 3 | `public void fieldBlur() throws ReflectiveOperationException` | The focus taken off the page's first text field. |
-| 3003 | 3 | `public Object[] fieldState()` | The page's first text field: the node, its text, its caret and whether it has the focus; null when it has none. |
-| 3008 | 5 | `public String fieldType(String text)` | Text typed into the page's first text field as keys would, its listener running (outside a draw); the text it holds after. |
-| 3015 | 3 | `public String fieldSet(String text)` | Kept.text on the page's first text field: the text it holds after. |
+| 1975 | 4 | `public void infraOpen(String page, String division)` | Infrastructure on one of its pages (and on Freight, a division), as its strip would (the show method normalises the two; the draw does not). |
+| 1981 | 3 | `public void infraFold(String name, boolean open)` | One of Infrastructure's folds ("roads", "transit", "railway", "freight") opened or closed. |
+| 1986 | 7 | `public static List<String[]> servicesPages()` | Every sub-page of Services as {system, page}, in the strips' order. |
+| 1995 | 4 | `public void servicesOpen(String area, String page)` | Services on one sub-page, as the two strips would. |
+| 2001 | 3 | `public void servicesFold(String key, boolean open)` | One of Services' folds ("health:sick", "books:safety"...) opened or closed. |
+| 2006 | 4 | `public void landSide(int side)` | The land office's side (0 north to 3 west) picked, as its chip or the map would: no place on it yet. |
+| 2012 | 3 | `public void landPlace(int place)` | The offer at a place (0 to 5) on the side shown picked, as its row would. |
+| 2017 | 3 | `public int landSide()` | The side the office shows. |
+| 2022 | 3 | `public void landCount(int n)` | How many offers "Buy the best N" is set to buy (the draw holds it inside what is listed). |
+| 2027 | 3 | `public void landDetails(boolean open)` | The office's "details" fold opened or closed. |
+| 2032 | 3 | `public void landPay(boolean fromVault)` | How the office pays: from the vault (true) or by converting cash (false), as its toggle sets it. |
+| 2037 | 3 | `public boolean landPaidFromVault()` | Whether the office pays from the vault. |
+| 2042 | 3 | `public int landListed()` | How many offers are listed. |
+| 2047 | 8 | `public List<Integer> landFundingIds()` | The first count of the best offers the city cannot pay for as it stands, or null when it can pay for the whole shelf. |
+| 2057 | 6 | `public String landBuy()` | The best offer bought through the model, as its row's Buy would (the receipt shows until the month turns); why not, or null when it was. |
+| 2068 | 9 | `public int landBuyUntilShort(int limit)` | Offers bought, the best first through the model (Game.buyLandParcels(), as a row's Buy), until the city cannot pay for the best one as it stands, so that the funding page exists: how many it took, or -1 when the limit... |
+| 2079 | 3 | `public int landWaiting()` | How many sectors wait on ground (the office's waiting card lists them). |
+| 2084 | 4 | `public boolean landReceipt()` | Whether the land office holds a receipt now. |
+| 2090 | 3 | `public boolean landLandmasses()` | Whether the city owns ground on a second landmass, so that the office lists its ground by landmass (a table kept since KP4: SectorScreen.oilTable, whose rows are scopes). |
 
-### the pointer over what a hover styles (lines 3019-3146)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3033 | 49 | `public Node hoverTarget(String kind)` | The first node of a kind on the page, or null: "rowGoes" (City History's row that moves the chart), "door" (Pieces.door: words and a "›"), "limitCell" (a vitals cell that is a door), "chartCardHead" (a chart card's na... |
-| 3089 | 20 | `public String hoverKept(String kind, Runnable redraw) throws Exception` | The pointer put over the first node of a kind, the page drawn kept again (`redraw`), and the node looked at; then the pointer taken off and the page drawn again. |
-| 3116 | 21 | `public String hoverCrumb(Runnable redraw) throws Exception` | The pointer put over the crumb on a business's page ("Sectors ›", whose hover is its tooltip), the page drawn kept again (`redraw`), and the crumb looked at; then the pointer taken off and the page drawn again. |
-| 3139 | 3 | `private Node crumb()` | The crumb on a business's page: the label that goes back to the list. |
-| 3143 | 3 | `private static String clip(String s)` |  |
-
-### THE BANK (KP5): the Overview and the six pages behind it, in both views, kept and built new, the hands on what (lines 3147-3253)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3153 | 3 | `public Page bank()` | The Bank tab on its Overview: nothing opened, the waterfall on this month, the Summary view. |
-| 3162 | 9 | `public Page bank(String name, String area, String page, boolean statement)` | The Bank tab as a Page, as the screen draws it from its pool (the Overview when `area` is null, else the page `page` names behind it, in the Summary or the Statement view - which only Profit and Balance sheet have): i... |
-| 3176 | 10 | `public Page central(String name, String page)` | The Bank tab on its other sides as a Page, as the screen draws it from its pool (CBK1): the choice of the two banks when `page` is null, else the central bank's page `page` names (one of centralPages()), with nothing ... |
-| 3188 | 3 | `public void centralPick(String page)` | A chip of the central bank picked, as a click on it would: the page at its top (BankScreen.openCentral). |
-| 3193 | 3 | `public void bankChoicePick()` | The Bank's choice of the two banks picked, as a click on "Bank" in a bank's head would: the choice at its top (BankScreen.openChoice). |
-| 3198 | 3 | `public static List<String> bankPages()` | The six pages behind the Overview, in the chip strip's order. |
-| 3203 | 3 | `public static List<String> bankFolds()` | The keys of the six pages' "details" folds, in the pages' order. |
-| 3208 | 7 | `public void bankOpen(String area, String page, boolean statement)` | The screen on its Overview (`area` null), or on a page behind it in a view, as a chip or the switch would put it (the next draw shows it). |
-| 3217 | 3 | `public void bankChoice()` | The Bank tab on its choice of the two banks, as the rail's icon would put it (the next draw shows it). |
-| 3222 | 5 | `public void centralOpen(String page)` | The Bank tab on one page of the central bank, as a chip would put it (the next draw shows it). |
-| 3229 | 3 | `public static List<String> centralPages()` | The central bank's pages, in the chip strip's order. |
-| 3234 | 3 | `public void bankLine(String key, boolean open)` | A fold ("details"), a statement line or a borrower's sectors opened or closed, by its key, as a click on it would. |
-| 3239 | 3 | `public void bankYear(boolean year)` | The Profit page's waterfall on the last twelve months or on this month, as its chip would put it. |
-| 3244 | 4 | `public void showBank()` | The Bank tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 3250 | 3 | `public void forgetBank()` | The Bank tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
-
-### FINANCES (KP5): the hub and the six areas' pages, kept and built new, the hands on what reshapes them (an area and a (lines 3254-3373)
+### the controls (the rule: a control keeps the player's hand) (lines 2094-2197)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3261 | 3 | `public Page finances()` | The Finances tab on its hub: nothing opened, nothing folded open. |
-| 3270 | 15 | `public Page finances(String name, String area, String page)` | The Finances tab as a Page, as the screen draws it from its pool (the hub when `area` is null, else the area and the page `page` names, or its first page when `page` is null): it opens with nothing folded open, no lin... |
-| 3287 | 3 | `public static List<String> financeAreas()` | The six areas, in the hub's order. |
-| 3292 | 3 | `public static List<String> financePages(String area)` | An area's pages, in its chip strip's order (the book's one page, Money's one, the fund's four). |
-| 3297 | 3 | `public static List<String> financeFolds()` | The keys of the "details" folds on the area's pages: the bond market's two (every bond as tables, a bond's bids and asks). |
-| 3305 | 6 | `public void financesOpen(String area, String page)` | The screen on its hub (`area` null), or on an area and a page as a chip or a door would put it (the next draw shows it): the fund on no security, no line's page and no Close it now open. |
-| 3313 | 3 | `public List<ham.citybuildersim.Debt> financesPieces()` | The pieces of paper on the city's books, as the book lists them (the desk sorts them by when they fall due). |
-| 3318 | 13 | `public void financesLine(ham.citybuildersim.Debt piece)` | A piece's own page opened under The book, as its desk row would (the next draw shows it); null puts the book back. |
-| 3336 | 10 | `public void financesClose(ham.citybuildersim.Debt piece)` | Close it now opened on a piece, as its Close it now button would (the next draw shows it): its two boxes empty, and the back door to the line's page when that was open on the same piece. |
-| 3348 | 4 | `public void financesTyped(int which, String text)` | What is typed in Close it now's two boxes (1 the face to buy back, 2 the most to pay), as the page keeps it: the next draw puts it in the box. |
-| 3354 | 3 | `public javafx.scene.control.TextField[] financesCloseBoxes()` | Close it now's two boxes as the last draw made them (null before one has drawn them). |
-| 3359 | 3 | `public void financesFold(String key, boolean open)` | A "details" fold on a Finances page opened or closed, by its key, as a click on it would. |
-| 3364 | 4 | `public void showFinances()` | The Finances tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
-| 3370 | 3 | `public void forgetFinances()` | The Finances tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+| 2097 | 4 | `public void showInfrastructure()` | Infrastructure shown, as the rail's tab or a month landing shows it: the real show method (the chrome, then the page kept). |
+| 2103 | 3 | `public javafx.scene.control.Slider slider()` | The first slider on the page - Transit's fare - or null. |
+| 2108 | 3 | `public static boolean held(Node n)` | Whether the player holds a node (Kept.held). |
+| 2113 | 4 | `public static Label readingOf(javafx.scene.control.Slider s)` | The reading beside a slider, as the latest draw made it (the label the slider's listener writes). |
+| 2119 | 4 | `public static double shownBy(javafx.scene.control.Slider s)` | What the dial's ladder says its thumb shows, as the latest draw built it (Ladder.shown()). |
+| 2125 | 3 | `public static void press(Node n)` | A primary press on a node, as the pointer's. |
+| 2130 | 3 | `public static void release(Node n)` | ...and the release (the node's own release handler runs: for the fare dial, it stages the thumb and redraws the screen). |
+| 2135 | 3 | `public double stagedFare()` | The staged fare, or NaN when none is. |
+| 2140 | 3 | `public void unstageFare()` | The fare put back as it is, as the card's "Leave it as it is" does (it drops the proposal). |
+| 2145 | 3 | `public void stageFare(double value)` | The fare staged at a value, as a release on the dial stages it. |
+| 2150 | 3 | `private javafx.scene.control.TextField filter()` | The filter box of City History as it is now, or null when the page has none. |
+| 2159 | 16 | `public String historyFilterFocus(String text) throws ReflectiveOperationException` | Words typed into City History's filter box and the box given the focus: how it got it - "requestFocus" when the scene took it, "setFocused by reflection" when this scene has no window to give it (a scene with no stage... |
+| 2177 | 7 | `public void historyFilterBlur() throws ReflectiveOperationException` | The focus taken off City History's filter box, as another click would. |
+| 2186 | 4 | `public Object[] historyFilterState()` | City History's filter box: the node, its text, its caret and whether it has the focus. |
+| 2192 | 5 | `public String historyFilterSet(String text)` | Kept.text on City History's filter box: the text it holds after. |
 
-### Borrow, the bond market's book, the city's fund (KP5, slice C) (lines 3374-3455)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3377 | 5 | `public static List<String> borrowKinds()` | The kinds of paper Borrow offers, by key, in its tiles' order. |
-| 3384 | 5 | `public static List<Integer> borrowTerms(String kind)` | The terms a kind is sold at (a bill's in months, a bond's in years). |
-| 3391 | 3 | `public static List<String> borrowMoneys()` | The eight moneys the paper abroad may be asked in, by code. |
-| 3400 | 11 | `public void financesBorrow(String kind, int term, String money, double ask, boolean callable, boolean hold)` | Borrow's choices as its tiles, columns, chips and switches would set them (the next draw shows them): the kind of paper, its term, the money it is asked in (abroad), the ask (0: none), whether a bond is asked callable... |
-| 3413 | 6 | `public void financesAskTyped(String typed, String refused)` | What is typed in Borrow's ask box and not yet set, over the ask as it stands (null: nothing typed), and what the box said of an entry it could not read. |
-| 3421 | 3 | `public javafx.scene.control.TextField financesAskBox()` | Borrow's ask box as the last draw made it (null before one has). |
-| 3426 | 3 | `public void financesCap(boolean fill, double value)` | The highest yield the sale will take, as its chips would set it. |
-| 3431 | 7 | `public List<Integer> bondIds()` | The numbers of the businesses' bonds outstanding, the largest first (the bond market's book names one). |
-| 3440 | 7 | `public void financesBondBook(int id)` | A bond's book opened, as a click on its issuer's card would (the next draw shows it). |
-| 3449 | 6 | `public List<String> fundSecurities()` | The securities the fund's Search lists with nothing typed, by lot key (the shares by value, then the bonds): the pages it may open. |
-
-### the fund's words, read without a window (LF1c): a harness reads them on a played city (lines 3456-3607)
+### BUILD AND THE CONSTRUCTION PAGE (KP3): the Build screen's pages and the construction page, kept and built new, (lines 2198-2909)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3459 | 8 | `public static List<String> fundActivityWords(Game g)` | What the fund's Activity page says on each line of its record, newest first, the rule's folded lines opened. |
+| 2204 | 6 | `public static List<String> buildPages()` | The pages the Build tab has: the Overview, then the categories in the strip's order. |
+| 2212 | 4 | `public static boolean buildIsCity(String name)` | Whether a Build page is one of the city's five (rings, and a card on each), else the Overview or a market category. |
+| 2218 | 5 | `public static List<String> buildRings(String category)` | The rings a city category has, by their labels in the page's order (none for the Overview and the market's). |
+| 2232 | 3 | `public Page build(String name, String start, java.util.Map<String, Long> orders)` | The Build screen as BuildScreen has it: whichever page `buildCategory` names, the Overview or a category, set up as its show method sets it up and drawn by its draw; a page other than the one the pool last drew is the... |
+| 2237 | 17 | `public Page build(String name, String start, java.util.Map<String, Long> orders, java.util.Set<String> pins)` | ...with the stat cards of these buildings pinned open. |
+| 2256 | 3 | `public void buildOpen(String name)` | The Build screen on a page, as a tile or the strip's chip opens it (the next draw is the arrival). |
+| 2261 | 3 | `public String buildPage()` | The page the Build screen is on. |
+| 2266 | 3 | `public void buildRing(String category, int i)` | The ring at a place on a city category picked, as its card's click does (the click then draws the page again). |
+| 2271 | 3 | `public void buildAuto(boolean on)` | Automatic building turned on or off through the model, as its switch does. |
+| 2276 | 3 | `public boolean buildAuto()` | Whether automatic building is on. |
+| 2281 | 5 | `public List<String> buildCardNames()` | The names of the buildings with a card on the page as the last draw laid it, in the page's order (the keyboard's list). |
+| 2288 | 7 | `private List<javafx.scene.layout.StackPane> cardNodes()` | The card nodes on the page now, in the order the page laid them out. |
+| 2297 | 7 | `private static<T extends Node> T find(Node root, Class<T> type, java.util.function.Predicate<T> test)` | The first node of a class under a root that passes a test, or null. |
+| 2306 | 3 | `public int buildCards()` | How many cards the page now shows. |
+| 2311 | 3 | `public boolean buildShowsNew(BuildingsTemplate t)` | Whether the Build screen shows NEW on a template's card now (R5): its one rule, which the card, the category's dot and the strip all ask. |
+| 2316 | 3 | `public static boolean buildShowsNew(boolean modelNew, Integer firstDrawn, int month)` | The rule alone (R5): NEW while the model says so and the card was not first drawn in an earlier month than `month`. |
+| 2321 | 3 | `public Integer buildNewSeen(BuildingsTemplate t)` | The month a template's card was first drawn in while it was NEW (R5), or null for one the screen has not drawn. |
+| 2326 | 3 | `public List<BuildingsTemplate> buildShownNew()` | The templates that show NEW on the Build screen now (R5), in the templates' order. |
+| 2331 | 7 | `public int buildNewChips()` | How many NEW chips the Build page shows (R5): the cards that say NEW in their heads. |
+| 2340 | 4 | `public String buildNewStrip()` | The words of the strip under the Build page's head that says what is new on the page (R5), or null when there is none. |
+| 2346 | 10 | `public List<String> buildNewDots()` | The category chips on the Build page's strip that carry the discovery's dot (R5): the buttons whose graphic is the pair of dots, one of them the discovery's violet ringed, by their names. |
+| 2358 | 7 | `public int buildNewEdges()` | How many cards on the Build page have the discovery's violet for their edge (R5). |
+| 2367 | 10 | `public String buildStepLabel(int card, boolean large)` | The current label of a card's small or large positive step, rather than a fixed +10/+100 assumption. |
+| 2379 | 9 | `public boolean buildStep(int card, String glyph)` | A press by the card's current step label, or ↺, with its actual repricing and order-bar refill. |
+| 2390 | 3 | `public long buildOrdered(String building)` | The count a building has dialled up on its card. |
+| 2395 | 6 | `public String buildCount(int card)` | The count on the face of a card's stepper, as the page shows it now; null when the page has no such card. |
+| 2403 | 3 | `public boolean buildBarShows(String words)` | Whether the page shows a label with exactly these words (the order bar's line of the order, "3 × Walk-in Clinic"). |
+| 2408 | 8 | `public boolean buildPin(int card)` | A click on a card's (i), as the pointer's: its stat card pinned open, or let go. |
+| 2418 | 3 | `public int buildBarFills()` | How many times the order bar has been filled since the screen was made (BuildScreen.barFills). |
+| 2428 | 2 | **type** `public record BuildOrder(BuildingsTemplate template, Runnable reprice, Node button, javafx.scene.control.Bu...` | A Build card's order as the last draw laid it (QN1, NewUnitCheck 7): the building it orders, its reprice, its Build button and its small steps down and up (BuildScreen.orderControls(), Pieces.countSteps()). |
+| 2432 | 18 | `public BuildOrder buildOrder(String building)` | The order on the card of this building, as the last draw laid it; null when the page has no card of it. |
+| 2452 | 3 | `public static void press(javafx.scene.control.Button b)` | A press of a stepper, as the pointer's click fires it: its action, the one the last draw set (Pieces.stepper()). |
+| 2457 | 3 | `public static void click(Node n)` | A primary click on a node, as the pointer's: a Build button's press runs on the click (Pieces.ActionButton). |
+| 2462 | 3 | `public boolean buildBarSays(String part)` | Whether the page shows a label whose words contain these (the order bar's posts, "600 unskilled workers"). |
+| 2467 | 3 | `public long buildDialled(String building)` | What is dialled up on a building's card now (BuildScreen.orderQty). |
+| 2472 | 3 | `public String buildHeroDetail(ham.citybuildersim.BuildCard.Figures f)` | The words under a card's hero figure (BuildScreen.heroDetail()): a maker's other goods and what it is made from. |
+| 2477 | 3 | `public String buildGroupSubtitle(ham.citybuildersim.BuildCard.Group group)` | The words beside a market group's heading (BuildScreen.groupSubtitle()): what a maker group makes and what from. |
+| 2482 | 3 | `public List<String> buildWhatItDoes(ham.citybuildersim.BuildCard.Figures f)` | A card's sentences, as its stat cover lays them (BuildScreen.whatItDoes(t, unit)): of the card's new unit. |
+| 2487 | 3 | `public boolean buildPinned(String building)` | Whether the stat card of a building is pinned open. |
+| 2498 | 30 | `public String hoverCover(Runnable redraw) throws Exception` | The pointer over the first card's (i): its stat cover shown by the (i)'s own mouse-entered, the page drawn kept again (`redraw`) and the cover looked at; then the pointer gone with its mouse-exited run, the page drawn... |
+| 2530 | 8 | `public void showBuild()` | The Build screen shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 2542 | 12 | `private static Game.BuildResult refusalOf(String kind)` |  |
+| 2556 | 11 | `private boolean namesRefusal(String kind, BuildingsTemplate t)` | Whether a building is of the kind that can meet this refusal at all (it names the page): a mine for ore, a plant or terminal for the sea... |
+| 2574 | 13 | `public Object[] stoppedFor(String kind)` | A building and a count the model refuses for this reason (Game.buildRunStop(), the check an order passes before money), found by trying every building at a few counts: {the building, the count, true}. |
+| 2589 | 25 | `public Page buildStopped(String kind, BuildingsTemplate t, int quantity)` | The page a build is stopped on, for this kind (STOPPED), this building and count, as it is drawn when the order came from the building's own category. |
+| 2620 | 12 | `public Object[] fundingRun()` | A run the city cannot pay for, for the funding page: the first building and count (a few, the smallest first) such that the model lets some of it ahead and the part it funds costs more than the cash; {the building, th... |
+| 2641 | 24 | `public Object[] fundingRunShort(double shortBy)` | A run the market cannot lend for, for the funding page with its shortfall (FB6, KBF1): fundingRun()'s building first and then the others, each at ten times the count until the model lets none of it ahead, the first wh... |
+| 2674 | 58 | `public Object[] fundingRunCovered(double coverBy)` | The usual funding page's run, an offer covering the gap (REV-FB6-1): fundingRun()'s building first and then the others, each at ten times the count until the model lets none of it ahead, the first with a gap whose two... |
+| 2734 | 62 | `public Object[] causeFundingRunCovered(double coverBy, java.util.function.DoubleConsumer setOpeningCash)` | Opening inputs for a real eligible covered run; native quotes/caps/minimums are unchanged. |
+| 2797 | 1 | **type** `public record FundingCoverage(boolean okay, String detail)` |  |
+| 2800 | 3 | `public FundingCoverage fundingCoverage(BuildingsTemplate t, int q, double coverBy)` | Read current inputs/quotes only; never re-cause cash, rates, bids or an order after the watched month. |
+| 2805 | 3 | `public FundingCoverage fundingCoverageAfterMonth(BuildingsTemplate t, int q, double coverBy)` | After the real watched month, cash may cover the invoice; a borrowing shortfall need not persist. |
+| 2809 | 28 | `private FundingCoverage fundingCoverage(BuildingsTemplate t, int q, double coverBy, boolean allowPaidByCash)` |  |
+| 2839 | 5 | `private static double coveredGap(Game g, BuildingsTemplate t, int q)` | A run's funding gap as fundingRunCovered() reads it: the gap on the part the model lets ahead, or NaN when it lets none. |
+| 2846 | 12 | `private static boolean covers(Game g, double sum, Auction.Cap cap, List<String> rejected, int[] counts, String where)` | Whether both the funding page's offers, quoted at its cap as runOffers() quotes them, would raise this sum. |
+| 2859 | 9 | `private static String fundingQuoteOperands(Game g, ham.citybuildersim.DebtQuote q)` |  |
+| 2873 | 4 | `public List<String> fundingShortWords(BuildingsTemplate t, int quantity)` | The funding page's shortfall lines for a run, as its answers draw them (BuildScreen.shortWords() over runOffers()): none when both offers cover it. |
+| 2879 | 5 | `private static BuildScreen.RunFrom fundingFrom(BuildingsTemplate t)` | Where a run of one building is placed from, as buildFunding() draws it. |
+| 2886 | 11 | `public Page buildFunding(BuildingsTemplate t, int quantity)` | The build funding page for a run of one order (the run must have a gap: fundingRun() finds one). |
+| 2899 | 10 | `public Page buildFellShort(BuildingsTemplate built, int builtCount, BuildingsTemplate left, int leftCount, String paper)` | The page for when the loan went through and an order was still not built: `built` of one building and `left` of another, the loan `paper` ("20-year bond"). |
+
+### the construction page (lines 2910-2971)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2913 | 3 | `public Page construction()` | The construction page, on the tab the screen is on; it opens on Sites with nothing picked and the find box empty. |
+| 2918 | 13 | `public Page construction(String opensOn)` | ...opening on a tab ("Sites", "Timeline" or "Demolish"), with nothing picked and the find box empty. |
+| 2933 | 4 | `public void constructionTab(String tab)` | The construction page on a tab ("Sites", "Timeline" or "Demolish"), as its tab chip opens it (the next draw is the page). |
+| 2939 | 6 | `public void constructionPick(String name, boolean shell, int count)` | A building on the Demolish tab picked, as its row's click picks it, and how many of it to bring down. |
+| 2947 | 3 | `public void constructionFilter(String filter)` | The screen's own find filter set, as a change that is not the player's typing (the box is then set by the next draw, never while it has the focus). |
+| 2952 | 8 | `public String constructionPickable(boolean buyOut)` | The first building the city may demolish (buyOut false) or must buy out first (buyOut true) and has standing, by name; null when it has none. |
+| 2962 | 4 | `public void showConstruction()` | The construction page shown through its real show method, on its tab (the chrome, then the page kept). |
+| 2968 | 3 | `public int sitesOn()` | How many sites the city has on (the rows of the Sites tab and the bars of the timeline). |
+
+### the first text field on a page: the yield box on the Overview, the find box on Demolish (lines 2972-3000)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 2975 | 3 | `public String fieldFocus(String text) throws ReflectiveOperationException` | Text typed into the page's first text field and the box given the focus (see historyFilterFocus()): how it got the focus. |
+| 2980 | 3 | `public void fieldBlur() throws ReflectiveOperationException` | The focus taken off the page's first text field. |
+| 2985 | 3 | `public Object[] fieldState()` | The page's first text field: the node, its text, its caret and whether it has the focus; null when it has none. |
+| 2990 | 5 | `public String fieldType(String text)` | Text typed into the page's first text field as keys would, its listener running (outside a draw); the text it holds after. |
+| 2997 | 3 | `public String fieldSet(String text)` | Kept.text on the page's first text field: the text it holds after. |
+
+### the pointer over what a hover styles (lines 3001-3128)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3015 | 49 | `public Node hoverTarget(String kind)` | The first node of a kind on the page, or null: "rowGoes" (City History's row that moves the chart), "door" (Pieces.door: words and a "›"), "limitCell" (a vitals cell that is a door), "chartCardHead" (a chart card's na... |
+| 3071 | 20 | `public String hoverKept(String kind, Runnable redraw) throws Exception` | The pointer put over the first node of a kind, the page drawn kept again (`redraw`), and the node looked at; then the pointer taken off and the page drawn again. |
+| 3098 | 21 | `public String hoverCrumb(Runnable redraw) throws Exception` | The pointer put over the crumb on a business's page ("Sectors ›", whose hover is its tooltip), the page drawn kept again (`redraw`), and the crumb looked at; then the pointer taken off and the page drawn again. |
+| 3121 | 3 | `private Node crumb()` | The crumb on a business's page: the label that goes back to the list. |
+| 3125 | 3 | `private static String clip(String s)` |  |
+
+### THE BANK (KP5): the Overview and the six pages behind it, in both views, kept and built new, the hands on what (lines 3129-3235)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3135 | 3 | `public Page bank()` | The Bank tab on its Overview: nothing opened, the waterfall on this month, the Summary view. |
+| 3144 | 9 | `public Page bank(String name, String area, String page, boolean statement)` | The Bank tab as a Page, as the screen draws it from its pool (the Overview when `area` is null, else the page `page` names behind it, in the Summary or the Statement view - which only Profit and Balance sheet have): i... |
+| 3158 | 10 | `public Page central(String name, String page)` | The Bank tab on its other sides as a Page, as the screen draws it from its pool (CBK1): the choice of the two banks when `page` is null, else the central bank's page `page` names (one of centralPages()), with nothing ... |
+| 3170 | 3 | `public void centralPick(String page)` | A chip of the central bank picked, as a click on it would: the page at its top (BankScreen.openCentral). |
+| 3175 | 3 | `public void bankChoicePick()` | The Bank's choice of the two banks picked, as a click on "Bank" in a bank's head would: the choice at its top (BankScreen.openChoice). |
+| 3180 | 3 | `public static List<String> bankPages()` | The six pages behind the Overview, in the chip strip's order. |
+| 3185 | 3 | `public static List<String> bankFolds()` | The keys of the six pages' "details" folds, in the pages' order. |
+| 3190 | 7 | `public void bankOpen(String area, String page, boolean statement)` | The screen on its Overview (`area` null), or on a page behind it in a view, as a chip or the switch would put it (the next draw shows it). |
+| 3199 | 3 | `public void bankChoice()` | The Bank tab on its choice of the two banks, as the rail's icon would put it (the next draw shows it). |
+| 3204 | 5 | `public void centralOpen(String page)` | The Bank tab on one page of the central bank, as a chip would put it (the next draw shows it). |
+| 3211 | 3 | `public static List<String> centralPages()` | The central bank's pages, in the chip strip's order. |
+| 3216 | 3 | `public void bankLine(String key, boolean open)` | A fold ("details"), a statement line or a borrower's sectors opened or closed, by its key, as a click on it would. |
+| 3221 | 3 | `public void bankYear(boolean year)` | The Profit page's waterfall on the last twelve months or on this month, as its chip would put it. |
+| 3226 | 4 | `public void showBank()` | The Bank tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 3232 | 3 | `public void forgetBank()` | The Bank tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+
+### FINANCES (KP5): the hub and the six areas' pages, kept and built new, the hands on what reshapes them (an area and a (lines 3236-3355)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3243 | 3 | `public Page finances()` | The Finances tab on its hub: nothing opened, nothing folded open. |
+| 3252 | 15 | `public Page finances(String name, String area, String page)` | The Finances tab as a Page, as the screen draws it from its pool (the hub when `area` is null, else the area and the page `page` names, or its first page when `page` is null): it opens with nothing folded open, no lin... |
+| 3269 | 3 | `public static List<String> financeAreas()` | The six areas, in the hub's order. |
+| 3274 | 3 | `public static List<String> financePages(String area)` | An area's pages, in its chip strip's order (the book's one page, Money's one, the fund's four). |
+| 3279 | 3 | `public static List<String> financeFolds()` | The keys of the "details" folds on the area's pages: the bond market's two (every bond as tables, a bond's bids and asks). |
+| 3287 | 6 | `public void financesOpen(String area, String page)` | The screen on its hub (`area` null), or on an area and a page as a chip or a door would put it (the next draw shows it): the fund on no security, no line's page and no Close it now open. |
+| 3295 | 3 | `public List<ham.citybuildersim.Debt> financesPieces()` | The pieces of paper on the city's books, as the book lists them (the desk sorts them by when they fall due). |
+| 3300 | 13 | `public void financesLine(ham.citybuildersim.Debt piece)` | A piece's own page opened under The book, as its desk row would (the next draw shows it); null puts the book back. |
+| 3318 | 10 | `public void financesClose(ham.citybuildersim.Debt piece)` | Close it now opened on a piece, as its Close it now button would (the next draw shows it): its two boxes empty, and the back door to the line's page when that was open on the same piece. |
+| 3330 | 4 | `public void financesTyped(int which, String text)` | What is typed in Close it now's two boxes (1 the face to buy back, 2 the most to pay), as the page keeps it: the next draw puts it in the box. |
+| 3336 | 3 | `public javafx.scene.control.TextField[] financesCloseBoxes()` | Close it now's two boxes as the last draw made them (null before one has drawn them). |
+| 3341 | 3 | `public void financesFold(String key, boolean open)` | A "details" fold on a Finances page opened or closed, by its key, as a click on it would. |
+| 3346 | 4 | `public void showFinances()` | The Finances tab shown through its real show method, as the rail's tab or a month landing shows it (the chrome, then the page kept). |
+| 3352 | 3 | `public void forgetFinances()` | The Finances tab forgotten, as another city opened would leave it: nothing kept, nothing just landed. |
+
+### Borrow, the bond market's book, the city's fund (KP5, slice C) (lines 3356-3437)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3359 | 5 | `public static List<String> borrowKinds()` | The kinds of paper Borrow offers, by key, in its tiles' order. |
+| 3366 | 5 | `public static List<Integer> borrowTerms(String kind)` | The terms a kind is sold at (a bill's in months, a bond's in years). |
+| 3373 | 3 | `public static List<String> borrowMoneys()` | The eight moneys the paper abroad may be asked in, by code. |
+| 3382 | 11 | `public void financesBorrow(String kind, int term, String money, double ask, boolean callable, boolean hold)` | Borrow's choices as its tiles, columns, chips and switches would set them (the next draw shows them): the kind of paper, its term, the money it is asked in (abroad), the ask (0: none), whether a bond is asked callable... |
+| 3395 | 6 | `public void financesAskTyped(String typed, String refused)` | What is typed in Borrow's ask box and not yet set, over the ask as it stands (null: nothing typed), and what the box said of an entry it could not read. |
+| 3403 | 3 | `public javafx.scene.control.TextField financesAskBox()` | Borrow's ask box as the last draw made it (null before one has). |
+| 3408 | 3 | `public void financesCap(boolean fill, double value)` | The highest yield the sale will take, as its chips would set it. |
+| 3413 | 7 | `public List<Integer> bondIds()` | The numbers of the businesses' bonds outstanding, the largest first (the bond market's book names one). |
+| 3422 | 7 | `public void financesBondBook(int id)` | A bond's book opened, as a click on its issuer's card would (the next draw shows it). |
+| 3431 | 6 | `public List<String> fundSecurities()` | The securities the fund's Search lists with nothing typed, by lot key (the shares by value, then the bonds): the pages it may open. |
+
+### the fund's words, read without a window (LF1c): a harness reads them on a played city (lines 3438-3607)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3441 | 8 | `public static List<String> fundActivityWords(Game g)` | What the fund's Activity page says on each line of its record, newest first, the rule's folded lines opened. |
+| 3451 | 1 | **type** `public record FundLine(int month, String what, String money, String realized, List<FundLine> inside)` | One line of the fund's record as its page draws it: the month, what it says, its money and realized figures, and the lines it opens to. |
+| 3454 | 3 | `public static List<FundLine> fundLines(Game g, String key)` | The lines of the fund's record, newest first, as Activity draws them (`key` null) or as the security under a lot key does (FAR1). |
+| 3458 | 3 | `private static FundLine fundLine(FundScreen.Act a)` |  |
+| 3463 | 1 | `public static String fundMoney(Game g, double thousands)` | An amount as the fund's pages write it. |
+| 3466 | 1 | `public javafx.scene.control.Label labelOf(String words)` | The first label on the page that says this, or null. |
 | 3469 | 5 | `public static List<String[]> fundPositionLines(Game g, String key)` | The label and the figure on each line of a security's YOUR POSITION, by its lot key. |
 | 3476 | 1 | `public static String fundHeroIncomeNote(Game g)` | What the INCOME LAST MONTH card says under its figure on this city's fund. |
 | 3479 | 1 | `public static String fundIncomeNote(double transferLastMonth, double incomeLastMonth)` | ...and the note itself, by the transfer last month and the income: how much it covered, or with no transfer to cover what the income is made of. |

@@ -3465,6 +3465,24 @@ public final class KeptBench {
         return out;
     }
 
+    /** One line of the fund's record as its page draws it: the month, what it says, its money and realized figures, and the lines it opens to. */
+    public record FundLine(int month, String what, String money, String realized, List<FundLine> inside) { }
+
+    /** The lines of the fund's record, newest first, as Activity draws them (`key` null) or as the security under a lot key does (FAR1). */
+    public static List<FundLine> fundLines(Game g, String key) {
+        return FundScreen.acts(g, "All", key, 0).stream().map(KeptBench::fundLine).toList();
+    }
+
+    private static FundLine fundLine(FundScreen.Act a) {
+        return new FundLine(a.month(), a.what(), a.money(), a.realized() == null ? "" : a.realized().text(), a.inside().stream().map(KeptBench::fundLine).toList());
+    }
+
+    /** An amount as the fund's pages write it. */
+    public static String fundMoney(Game g, double thousands) { return FundScreen.d(g, thousands); }
+
+    /** The first label on the page that says this, or null. */
+    public javafx.scene.control.Label labelOf(String words) { return find(column, javafx.scene.control.Label.class, l -> words.equals(l.getText())); }
+
     /** The label and the figure on each line of a security's YOUR POSITION, by its lot key. */
     public static List<String[]> fundPositionLines(Game g, String key) {
         List<String[]> out = new ArrayList<>();
