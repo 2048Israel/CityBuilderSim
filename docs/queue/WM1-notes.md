@@ -112,7 +112,7 @@ following month's end), and no settle of the three runs raised a finding, so eac
 
 - The known-reds row `LongPlaytest | the window lent beyond eligible collateral after haircuts | WM1` is retired by WM1's own id at the gate.
 - `docs/ensemble/0.9.227.md`'s F1 rows read 1/16 in AUTO2, ZERO_SLACK, SHOCK and HIGH (seed 4) and 2/16 in ZERO_HOT (seeds 3 and 15).
-  WM1 makes each 0/16. The scorer's F1 is "at most the baseline's count", so until a batch records its own baseline a new finding in one
+  WM1 makes each 0/16 where replayed (seeds 3 and 4); seed 15's peg break was not replayed and should go with them. The scorer's F1 is "at most the baseline's count", so until a batch records its own baseline a new finding in one
   run would pass by the count: read F1's lines, not its verdict, in the next ensemble scored against 0.9.227.
 
 ## 8. The same-month call, queued as WM2
