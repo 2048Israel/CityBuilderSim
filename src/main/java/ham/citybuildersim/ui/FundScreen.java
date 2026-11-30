@@ -508,9 +508,7 @@ final class FundScreen {
         for (FundView.Position p : FundView.positions(g)) {
             rows.merge(FundView.BOND.equals(p.kind()) ? "issuer:" + p.issuer() : p.key(), p.value(), Double::sum);
         }
-        double most = 0;
-        for (double v : rows.values()) most = Math.max(most, Math.abs(v));
-        return Formats.Unit.ofColumn(most * 1000);
+        return Formats.Unit.ofRows(rows.values().stream().mapToDouble(v -> v).toArray());
     }
 
     /** ...and SINCE IT BEGAN, BY KIND's four money columns': what the largest of them needs. */
@@ -520,7 +518,7 @@ final class FundScreen {
         for (FundView.Kind k : p.kinds()) {
             for (double v : new double[] {k.putIn(), k.gotBack(), k.worth(), k.income()}) most = Math.max(most, Math.abs(v));
         }
-        return Formats.Unit.ofColumn(most * 1000);
+        return Formats.Unit.ofRows(most);
     }
 
     /** "bought 26% below value": a lot whose buys paid FundLedger.BARGAIN or more under what they bought was worth at the step's value (the spec's 5); null otherwise. */
@@ -1190,7 +1188,7 @@ final class FundScreen {
 
     VBox holdingsCard(Game g) {
         List<Holding> all = holdings(g);
-        VBox card = card(caption("HOLDINGS", HOLDINGS_INFO, hint(all.isEmpty() ? "none" : all.size() + (all.size() == 1 ? " lot" : " lots"))));
+        VBox card = card(caption("HOLDINGS", HOLDINGS_INFO, hint(all.isEmpty() ? "none" : all.size() + (all.size() == 1 ? " lot" : " lots") + " · worth rounded")));
         // Kept (KP5): a row is a scope keyed by the lot it shows, a group's head by the group, and what a card has only sometimes is
         // a scope of its own - so a lot that comes or goes takes its own nodes with it.
         if (all.isEmpty()) {
@@ -1425,7 +1423,7 @@ final class FundScreen {
             + "was before cost tracking began.";
 
     VBox kindsCard(Game g) {
-        VBox card = card(caption("SINCE IT BEGAN, BY KIND", KINDS_INFO, hint("in " + kindsUnit(g).header())));
+        VBox card = card(caption("SINCE IT BEGAN, BY KIND", KINDS_INFO, hint(kindsUnit(g).rounded())));
         GridPane t = Kept.grid();
         t.setHgap(8);
         t.setVgap(3);

@@ -44,10 +44,12 @@ public final class Formats {
            unit they need, k, M, B or T ("$98.4k", "$948M", "$1.02T"), and
            past a thousand trillion still T, grouped ("$1,320T"). Two names
            for it, by what is counted: sum() is a total, whole dollars down
-           to "$0"; amount() is a price, whose cents are read under a hundred
-           dollars and whose three figures are read under one.
+           to "$0"; amount() is a price, whose cents are read under ten
+           thousand dollars and whose three figures are read under one.
          - IN A COLUMN, cell(): the column's one Unit, said once in its header,
-           with separators and a tenth of the unit, so its figures line up.
+           with separators and a tenth of the unit, so its figures line up;
+           an entry under that is "<0.1", and a table with a sum says it is
+           rounded (Unit.rounded()).
          - ON AN AXIS, tick(): the unit its largest tick needs.
          - A FACTOR, factor(): three figures, "×30.7k".
 
@@ -58,8 +60,11 @@ public final class Formats {
     /** The whole dollars a figure in text is written with before it takes a unit: under ten thousand, "$8,736" is as short as "$8.74k" and says more. */
     public static final double WHOLE_UNTIL = 10_000;
 
-    /** A price at this many dollars or more is written in whole dollars; under it, with its cents. */
-    public static final double CENTS_UNTIL = 100;
+    /** A price under this many dollars is written to the cent, which tells two bids or two goods apart ("$100.04", "$100.05"); they stop where the whole dollars do, as a price there is three figures in k ("$11.5k") and the cents would follow a figure that is not the dollar's. */
+    public static final double CENTS_UNTIL = WHOLE_UNTIL;
+
+    /** Money under this many dollars is none: half a cent, the arithmetic's dust and not an entry. */
+    public static final double HALF_A_CENT = .005;
 
     /** The most of its unit a column's largest figure may be, so that it and its tenth fit eight characters: "99,999.9". */
     public static final double COLUMN_MOST = 100_000;
@@ -91,11 +96,27 @@ public final class Formats {
             return TRILLION;
         }
 
+        /** ...whose rows are these, in thousands as the model counts. EVERY row of it and not its totals alone: a total nets what its rows do not. */
+        public static Unit ofRows(double... thousands) {
+            double most = 0;
+            for (double t : thousands) if (Double.isFinite(t)) most = Math.max(most, Math.abs(t));
+            return ofColumn(most * 1000);
+        }
+
         /** A column's header in the city's money: "$", "$ millions". */
         public String header() { return header(Currency.writing().symbol()); }
 
         /** ...in a money with another mark: "US$ millions". */
         public String header(String mark) { return this == ONE ? mark.trim() : mark.trim() + " " + words; }
+
+        /**
+         * What a table with a sum in it says once, at its head: "in $ millions, rounded". Each entry is rounded by itself, as in any
+         * published statement, so the last digit of a sum may be off by the rounding: 100.0 and 100.0 under a total of 200.1.
+         */
+        public String rounded() { return "in " + roundedHeader(); }
+
+        /** ...as a column's head: "$ millions, rounded". */
+        public String roundedHeader() { return header() + ", rounded"; }
     }
 
     /** A positive number to three significant figures. */
@@ -120,7 +141,7 @@ public final class Formats {
         return u == Unit.ONE ? String.format(Locale.ROOT, "%,d", Math.round(a)) : three(threeFigures(a) / u.size) + u.letter;
     }
 
-    /** A price's figure, with no sign: figure() from CENTS_UNTIL, under it the cents ("41.20"), and under one dollar three figures, down to the cent at least ("0.75", "0.0238"). */
+    /** A price's figure, with no sign: figure() from CENTS_UNTIL, under it the cents ("41.20", "297.45"), and under one dollar three figures, down to the cent at least ("0.75", "0.0238"). */
     public static String priceFigure(double dollars) {
         double a = Math.abs(dollars);
         if (Math.round(a * 100) >= CENTS_UNTIL * 100) return figure(a);
@@ -134,8 +155,10 @@ public final class Formats {
     private static boolean says(String figure) { return figure.codePoints().anyMatch(c -> c >= '1' && c <= '9'); }
 
     /** A figure with the city's sign around it and a minus before both, for one under nothing; a figure that reads nothing has no minus. */
-    private static String signed(double value, String figure) {
-        return (value < 0 && says(figure) ? "−" : "") + Currency.writing().write(figure);
+    private static String signed(double value, String figure) { return signed(value, figure, Currency.writing()); }
+
+    private static String signed(double value, String figure, Currency own) {
+        return (value < 0 && says(figure) ? "−" : "") + own.write(figure);
     }
 
     /** A sum of money, in thousands as the model counts: "$412", "$8,736", "−$98.4k", "$1.02T"; "—" for one that is not a number. The sign is the city's, where the city puts it (Currency.writing()). */
@@ -147,26 +170,52 @@ public final class Formats {
     }
 
     /**
-     * A price, in thousands: a sum()'s shape whose cents are read under a
-     * hundred dollars, "$41.20", and whose three figures are read under one,
+     * A price, in thousands: a sum()'s shape whose cents are read under
+     * CENTS_UNTIL, "$41.20", and whose three figures are read under a dollar,
      * "$0.0238" (a pump price of 1900). Every sector page's lines since 0.7.21
      * and the decision log's, which may be either.
      */
-    public String amount(double thousands) {
-        return Double.isFinite(thousands) ? signed(thousands, priceFigure(thousands * 1000)) : "—";
-    }
+    public String amount(double thousands) { return amount(thousands, Currency.writing()); }
 
     /** A sum in the world's money: "US$12.1M", "−US$5.0M" (Currency.marked()). */
-    public String usd(double thousands) {
-        return Double.isFinite(thousands) ? Currency.marked(Currency.FOREIGN_SYMBOL, sum(thousands)) : "—";
+    public String usd(double thousands) { return usd(thousands, Currency.writing()); }
+
+    /* ---------------- in a city's own money, for what is kept ----------------
+       A sentence a city KEEPS - a decision, a land receipt, its journal's line -
+       is written in that city's money and not in the one the window shows: two
+       cities can be in one program, and a recorded line outlives the drawing. */
+
+    /** sum() in this money. */
+    public String sum(double thousands, Currency own) {
+        return Double.isFinite(thousands) ? signed(thousands, figure(thousands * 1000), own) : "—";
     }
 
-    /** A column's figure in the column's unit, with no sign of a money (its header has it): "16,765.3", "−52.0", "94,855" in the dollar itself. */
+    /** amount() in this money. */
+    public String amount(double thousands, Currency own) {
+        return Double.isFinite(thousands) ? signed(thousands, priceFigure(thousands * 1000), own) : "—";
+    }
+
+    /** usd() as a city of this money writes it: the mark takes the place of the city's sign. */
+    public String usd(double thousands, Currency own) {
+        return Double.isFinite(thousands) ? own.markedIn(Currency.FOREIGN_SYMBOL, sum(thousands, own)) : "—";
+    }
+
+    /**
+     * A column's figure in the column's unit, with no sign of a money (its
+     * header has it): "16,765.3", "−52.0", "94,855" in the dollar itself. An
+     * entry too small for the unit says so and is not a nothing: "<0.1", "<1"
+     * in the dollar; nothing, and dust under HALF_A_CENT, is "0.0".
+     */
     public static String cell(double thousands, Unit u) {
         if (!Double.isFinite(thousands)) return "—";
-        String s = String.format(Locale.ROOT, u == Unit.ONE ? "%,.0f" : "%,.1f", Math.abs(thousands) * 1000 / u.size);
+        double dollars = Math.abs(thousands) * 1000;
+        String s = String.format(Locale.ROOT, u == Unit.ONE ? "%,.0f" : "%,.1f", dollars / u.size);
+        if (!says(s) && dollars >= HALF_A_CENT) s = u == Unit.ONE ? "<1" : "<0.1";
         return (thousands < 0 && says(s) ? "−" : "") + s;
     }
+
+    /** The most decimals a gridline prints: a dollar on an axis of trillions needs twelve. */
+    private static final int MOST_PLACES = 15;
 
     /**
      * A gridline's figure, with no sign: in the unit `top`, the axis's largest
@@ -179,12 +228,12 @@ public final class Formats {
         // A gridline the arithmetic left a hair off zero is zero, and zero has no unit (0.7.20).
         if (a <= Math.abs(step) * 1e-6) return "0";
         double of = Math.abs(step) / u.size;
-        int places = of > 0 && of < 1 ? (int) Math.min(8, Math.ceil(-Math.log10(of) - 1e-9)) : 0;
+        int places = of > 0 && of < 1 ? (int) Math.min(MOST_PLACES, Math.ceil(-Math.log10(of) - 1e-9)) : 0;
         String s = String.format(Locale.ROOT, "%,." + places + "f", a / u.size);
         return (s.indexOf('.') < 0 ? s : s.replaceAll("\\.?0+$", "")) + u.letter;
     }
 
-    /** A factor to three significant figures: "×0.025", "×1.25", "×36.5", "×341k"; "—" for one that is not a number. */
+    /** A factor to three significant figures: "×0.0004", "×0.025", "×1.25", "×36.5", "×341k"; "—" for one that is not a number. */
     public static String factor(double ratio) {
         return Double.isFinite(ratio) ? "×" + ratio(ratio) : "—";
     }
@@ -198,7 +247,8 @@ public final class Formats {
         double a = threeFigures(Math.abs(ratio));
         String shown = a >= 1000 ? figure(a) : a >= 100 ? String.format(Locale.ROOT, "%.0f", a)
                 : a >= 10 ? String.format(Locale.ROOT, "%.1f", a)
-                : String.format(Locale.ROOT, a > 0 && a < .1 ? "%.3f" : "%.2f", a);
+                : a >= .1 || a == 0 ? String.format(Locale.ROOT, "%.2f", a)
+                : new java.math.BigDecimal(String.valueOf(a)).stripTrailingZeros().toPlainString();   // a is three figures already: 0.0004 is not "0.000"
         return (ratio < 0 && says(shown) ? "−" : "") + shown;
     }
 

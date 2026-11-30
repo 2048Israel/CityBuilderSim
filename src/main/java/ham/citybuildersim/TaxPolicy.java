@@ -78,6 +78,9 @@ public class TaxPolicy {
         if (decisions != null) decisions.record(kind, label);
     }
 
+    /** An amount as this city's decisions write it; as the page does where there is no log. */
+    private String money(double thousands) { return decisions == null ? DecisionLog.money(thousands) : decisions.amount(thousands); }
+
     /* =====================================================================
        EVERY LEVER OPEN FROM THE FOUNDING (OP1, 2026-11-19)
 
@@ -653,7 +656,7 @@ public class TaxPolicy {
     private void grantDecided(GrantBasis wasBasis, double wasAmount) {
         if (wasBasis == grantBasis && !DecisionLog.moved(wasAmount, grantAmount)) return;
         String amount = switch (grantBasis) {
-            case FIXED         -> DecisionLog.money(grantAmount) + " a month at founding prices";
+            case FIXED         -> money(grantAmount) + " a month at founding prices";
             case SURPLUS_SHARE -> DecisionLog.pct(grantAmount) + " of the surplus";
             case TUITION_SHARE -> DecisionLog.pct(grantAmount) + " of tuition";
             default            -> DecisionLog.pct(grantAmount) + " of a wage";
@@ -1052,7 +1055,7 @@ public class TaxPolicy {
         double was = transitFare;
         this.transitFare = Math.max(0, Math.min(maxTransitFare(), fare));
         if (DecisionLog.moved(was, transitFare)) {
-            decided(DecisionLog.PROMISE, "Transit fare to " + DecisionLog.money(transitFare) + " at founding prices");
+            decided(DecisionLog.PROMISE, "Transit fare to " + money(transitFare) + " at founding prices");
         }
     }
 
@@ -1114,7 +1117,7 @@ public class TaxPolicy {
         fuelDuty = Double.isFinite(dutyALitre) ? Math.max(0, Math.min(maxFuelDuty(), dutyALitre)) : 0;
         if (DecisionLog.moved(was, fuelDuty)) {
             decided(DecisionLog.TAX, String.format(java.util.Locale.ROOT, "Fuel duty to %s a litre at founding prices",
-                    Currency.writing().write(String.format(java.util.Locale.ROOT, "%.2f", fuelDuty * 1000))));
+                    (decisions == null ? Currency.writing() : decisions.ours()).write(String.format(java.util.Locale.ROOT, "%.2f", fuelDuty * 1000))));
         }
     }
 

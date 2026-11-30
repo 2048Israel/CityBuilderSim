@@ -513,7 +513,7 @@ final class CentralBankScreen {
     private VBox ladderCard(DebtManager ledger) {
         List<CentralBankStatements.Rung> rungs = CentralBankStatements.ladder(ledger);
         boolean holds = something(rungs.get(rungs.size() - 1).face());
-        Formats.Unit unit = Formats.Unit.ofColumn(Math.max(rungs.get(rungs.size() - 1).face(), rungs.get(rungs.size() - 1).market()) * 1000);
+        Formats.Unit unit = Formats.Unit.ofRows(rungs.stream().flatMapToDouble(r -> java.util.stream.DoubleStream.of(r.face(), r.market(), r.gain())).toArray());
         Node body = holds ? Kept.scope("table", () -> ladderTable(rungs, unit))
                 : Kept.scope("nothing", () -> muted("It holds none of the city's paper, so there is nothing to put on a ladder."));
         return card(cardHead(Icons.SAFE, Palette.MONEY, "ITS PAPER, BY WHEN IT MATURES",
@@ -521,7 +521,7 @@ final class CentralBankScreen {
                         + "at market is what the market would pay for its share today, on the curve as it stands, so a piece "
                         + "that pays less than today's rates is worth less than face. The gain or loss is the one less the "
                         + "other, below nothing in red. Nothing here is booked: the central bank carries its paper at face.",
-                holds ? BankScreen.quiet("in " + unit.header()) : null), body);
+                holds ? BankScreen.quiet(unit.rounded()) : null), body);
     }
 
     /** The ladder: a row to a rung, the last "Every piece", in the table pieces the commercial bank's lending tables use. */

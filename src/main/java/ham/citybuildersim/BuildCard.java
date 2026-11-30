@@ -1708,7 +1708,7 @@ public final class BuildCard {
             lines.add(Sector.Line.head("Its own power, a month"));
             lines.add(Sector.Line.of("Its works make", f.count(made) + " kW"));
             lines.add(Sector.Line.of("Sold to the grid, past their draw", f.count(Math.max(0, sector.getPowerSurplus())) + " kW · "
-                    + f.amount(sector.getPowerSoldValue()), sector.getPowerSurplus() > 0 ? Sector.Line.Tone.GOOD : Sector.Line.Tone.NONE));
+                    + f.sum(sector.getPowerSoldValue()), sector.getPowerSurplus() > 0 ? Sector.Line.Tone.GOOD : Sector.Line.Tone.NONE));
         }
         lines.add(Sector.Line.head("Who buys it here, at nameplate"));
         for (Good g : sector.goodsMade()) {

@@ -2983,7 +2983,7 @@ public final class AutoBuilder {
     private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions) {
         asks.remove(a);
         String line = String.format("Automatic building withdrew its ask for %s (%s): %s. %s", a.building(), a.measure(), why,
-                a.raised > 0 ? money(a.raised) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
+                a.raised > 0 ? (decisions == null ? money(a.raised) : decisions.amount(a.raised)) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
                         : "Nothing had been raised, so nothing was borrowed for it.");
         asked.add(line);
         GameLog.note(line);

@@ -122,10 +122,15 @@ final class StatementView {
     static String figure(double thousands, Formats.Unit unit) {
         if (Double.isNaN(thousands)) return "—";
         if (Double.isInfinite(thousands)) return "n/m";
-        double v = Math.abs(thousands) * 1000 / unit.size;
-        if (v < (unit == Formats.Unit.ONE ? .5 : .05)) return "–";
+        if (Math.abs(thousands) * 1000 < Formats.HALF_A_CENT) return "–";
         String s = Formats.cell(Math.abs(thousands), unit);
         return thousands < 0 ? "(" + s + ")" : s;
+    }
+
+    /** Whether a figure is under what its unit's one decimal can say: "<0.1" where its line is on the statement, and no reason to keep a line on it. */
+    private static boolean under(double thousands, Formats.Unit unit) {
+        if (Double.isInfinite(thousands)) return false;
+        return Double.isNaN(thousands) || Math.abs(thousands) * 1000 / unit.size < (unit == Formats.Unit.ONE ? .5 : .05);
     }
 
     /** A part of a base as the common-size column prints it: a tenth of a per cent, in parentheses below nothing; blank on no base, "n/m" past SHARE_MOST. */
@@ -138,9 +143,9 @@ final class StatementView {
         return r < 0 ? "(" + s + ")" : s;
     }
 
-    /** The units line: "in $ thousands" (D2: SectorStatements.unit()). */
+    /** The units line: "in $ thousands, rounded" (D2: SectorStatements.unit()). */
     static String units(Formats.Unit unit) {
-        return "in " + unit.header();
+        return unit.rounded();
     }
 
     /* --------------------------------------------------------------- the title block */
@@ -289,10 +294,8 @@ final class StatementView {
     static boolean nil(SectorStatements.Row r, SectorStatements.Table t, Columns c, Formats.Unit unit) {
         if (r.kind() != SectorStatements.Kind.LINE && r.kind() != SectorStatements.Kind.MEMO) return false;
         if (r.showFrom() > 0) return false;
-        return blank(figure(r.now(), unit)) && (!c.then() || !t.thenKnown() || blank(figure(r.then(), unit)));
+        return under(r.now(), unit) && (!c.then() || !t.thenKnown() || under(r.then(), unit));
     }
-
-    private static boolean blank(String figure) { return "–".equals(figure) || "—".equals(figure); }
 
     /** The column heads. */
     static HBox heads(String nowWord, String thenWord, Columns c) {
@@ -454,8 +457,8 @@ final class StatementView {
     static boolean nilColumns(SectorStatements.Row r, Formats.Unit unit) {
         if (r.kind() != SectorStatements.Kind.LINE && r.kind() != SectorStatements.Kind.MEMO) return false;
         if (r.showFrom() > 0) return false;
-        if (!blank(figure(r.now(), unit))) return false;
-        if (r.parts() != null) for (double p : r.parts()) if (!blank(figure(p, unit))) return false;
+        if (!under(r.now(), unit)) return false;
+        if (r.parts() != null) for (double p : r.parts()) if (!under(p, unit)) return false;
         return true;
     }
 
@@ -601,10 +604,11 @@ final class StatementView {
     private static VBox inShortOf(String[] labels, double[] now, double[] then, boolean known, String info) {
         VBox c = Kept.column(4, SectorScreen.head("IN SHORT", info, null));
         double most = 0;
-        for (double v : now) if (Double.isFinite(v)) most = Math.max(most, Math.abs(v));
-        if (known) for (double v : then) if (Double.isFinite(v)) most = Math.max(most, Math.abs(v));
-        Formats.Unit unit = Formats.Unit.ofColumn(most * 1000);
-        HBox heads = Kept.scope("heads", () -> Kept.row(GAP, cell(unit.header(), SHORT_LABEL, headStyle(), Pos.CENTER_LEFT),
+        for (int i = 0; i < now.length; i++) {
+            for (double v : known ? new double[] {now[i], then[i], now[i] - then[i]} : new double[] {now[i]}) if (Double.isFinite(v)) most = Math.max(most, Math.abs(v));
+        }
+        Formats.Unit unit = Formats.Unit.ofRows(most);
+        HBox heads = Kept.scope("heads", () -> Kept.row(GAP, cell(unit.roundedHeader(), SHORT_LABEL, headStyle(), Pos.CENTER_LEFT),
                 cell("this month", SHORT_FIGURE, headStyle(), Pos.CENTER_RIGHT),
                 cell("last month", SHORT_FIGURE, headStyle(), Pos.CENTER_RIGHT),
                 cell("change", SHORT_FIGURE, headStyle(), Pos.CENTER_RIGHT)));

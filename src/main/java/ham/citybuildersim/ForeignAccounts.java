@@ -2202,8 +2202,11 @@ public class ForeignAccounts {
      * very sign the city writes its own money with (a Guilder signed "€"), when it
      * is the money's code ("EUR 2.6M"), and its name where the sign is the code.
      */
-    public static String markOf(int k) {
-        String mark = MONEY_MARK[k], own = Currency.writing().symbol();
+    public static String markOf(int k) { return markOf(k, Currency.writing()); }
+
+    /** ...as a city of this money writes it: what a line the city keeps is marked with, whichever city the window shows. */
+    public static String markOf(int k, Currency ours) {
+        String mark = MONEY_MARK[k], own = ours.symbol();
         if (!mark.trim().equals(own)) return mark;
         return codeOf(k).equals(own) ? MONEY_NAME[k].replaceFirst("^the ", "") + " " : codeOf(k) + " ";
     }

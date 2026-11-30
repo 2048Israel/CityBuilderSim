@@ -156,23 +156,36 @@ public final class Currency {
      * place - and never the name, so the leak this class warns of above costs a
      * harness that sets a sign at most its sign: everything that names the money
      * is still read through the game.
+     *
+     * WHAT A CITY KEEPS IS NOT THE WINDOW'S (UX8). A month is the city's own,
+     * whichever city the window shows, and its planners' words, its log's lines
+     * and the decisions made in it are kept: so a city's month runs inside
+     * using() its own money (Game.ourMonth()), which holds on the thread that
+     * runs it and nowhere else, and the window's static is not touched.
      */
     private static volatile Currency writing = DANZIK;
 
-    /** The money the static formatters are writing now: "$" before until a city says otherwise. */
-    public static Currency writing() { return writing; }
+    /** The money this thread is writing while it is inside using(), over the window's; null when it is not. */
+    private static final ThreadLocal<Currency> HERE = new ThreadLocal<>();
+
+    /** The money the static formatters are writing now: this thread's inside using(), else the window's city's, "$" before until a city says otherwise. */
+    public static Currency writing() {
+        Currency here = HERE.get();
+        return here == null ? writing : here;
+    }
 
     /** The city whose money the static formatters write from here (null: the Danzik dollar). */
     public static void use(Currency c) { writing = c == null ? DANZIK : c; }
 
-    /** Runs a drawing with the static formatters writing c's money, and puts back the money they were writing, also when the drawing throws. */
+    /** Runs a drawing with the static formatters writing c's money on this thread, and puts back the money they were writing, also when the drawing throws. */
     public static <T> T using(Currency c, java.util.function.Supplier<T> draw) {
-        Currency was = writing;
-        use(c);
+        Currency was = HERE.get();
+        HERE.set(c == null ? DANZIK : c);
         try {
             return draw.get();
         } finally {
-            writing = was;
+            if (was == null) HERE.remove();
+            else HERE.set(was);
         }
     }
 
@@ -249,10 +262,11 @@ public final class Currency {
      * sign as the mark is the figure as written.
      */
     public static String marked(String mark, String written) {
-        return writing.markedIn(mark, written);
+        return writing().markedIn(mark, written);
     }
 
-    private String markedIn(String mark, String written) {
+    /** marked() of a figure written in this money (UX8: a sentence a city keeps is in that city's, whichever the window shows). */
+    public String markedIn(String mark, String written) {
         String bare = symbol.isEmpty() ? "" : signAfter ? gap(symbol) + symbol : symbol + gap(symbol);
         int at = bare.isEmpty() ? -1 : written.indexOf(bare);
         if (at >= 0 && mark != null && mark.trim().equals(symbol)) return written;

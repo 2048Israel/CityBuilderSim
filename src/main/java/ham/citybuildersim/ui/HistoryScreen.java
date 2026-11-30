@@ -2795,16 +2795,17 @@ final class HistoryScreen {
             // every other price in the game. Multiplied out for the same reason
             // rent is: printed raw it reads as cents.
             case "unitprice": return unitPrice(v);
-            case "ratio":     return Math.abs(v) >= 1000 ? Formats.figure(v) + "x" : String.format("%.2fx", unsigned0(v, 2));
+            // A ratio, a rate and an index keep their decimals at any size (REV-UX8): two months' readings are told apart by them, and the axis is where they are scaled.
+            case "ratio":     return String.format("%.2fx", unsigned0(v, 2));
             // Four places, because the whole point of watching a currency is
             // the small moves - a rate that reads 1.20 for thirty months is a
             // rate nobody can see drifting.
-            case "rate":      return Math.abs(v) >= 1000 ? fxRate(v) : String.format("%.4f", unsigned0(v, 4));
+            case "rate":      return String.format("%.4f", unsigned0(v, 4));
             // Somebody else's money, and it says so. A dollar figure printed
             // with the same $ as the local one is the single most confusing
             // thing this screen could do.
             case "usd":       return Money.marked(Currency.FOREIGN_SYMBOL, tightMoney(v * 1000));
-            case "index":     return Math.abs(v) >= 1000 ? Formats.figure(v) : String.format("%.3f", unsigned0(v, 3));
+            case "index":     return String.format("%.3f", unsigned0(v, 3));
             /*
              * Rent is a price per person of housing capacity, kept in thousands
              * like every other price in the game - about 0.08 of them. Printed
@@ -3226,7 +3227,7 @@ final class HistoryScreen {
         return null;
     }
 
-    /** A good's price, as every page writes one (unitPrice()): "$297", "$41.20", "$11.5k", "$0.0238". */
+    /** A good's price, as every page writes one (unitPrice()): "$297.45", "$41.20", "$11.5k", "$0.0238". */
     static String goodPrice(double thousands) { return unitPrice(thousands); }
 
     /** "imported 54,201", "exported 87,294", both, or null when nothing crossed; a fraction of a unit is "under 1" (a wagon set's worth read "imported 0"). */

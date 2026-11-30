@@ -1532,13 +1532,13 @@ public final class YearBook {
     public static String worstWords(String kind, double worst) {
         if (Double.isNaN(worst)) return "not recorded";
         return switch (kind == null ? "" : kind) {
-            case "financial"               -> "the bank's equity at " + Formats.INSTANCE.amount(worst);
+            case "financial"               -> "the bank's equity at " + Formats.INSTANCE.sum(worst);
             case "recession", "depression" -> "real output " + DecisionLog.pct(-worst) + " below the year before";
             case "currency"                -> "the rate at " + compact(worst) + " times its level a year before";
             case "inflation"               -> "inflation at " + DecisionLog.pct(worst) + " a year";
             case "deflation"               -> "prices falling " + DecisionLog.pct(-worst) + " a year";
             case "epidemic"                -> "an outbreak kept " + DecisionLog.pct(worst) + " more of the workforce off sick";
-            case "treasury"                -> "the treasury's cash at " + Formats.INSTANCE.amount(worst);
+            case "treasury"                -> "the treasury's cash at " + Formats.INSTANCE.sum(worst);
             case "slump"                   -> DecisionLog.pct(worst) + " out of work";
             default                        -> compact(worst);
         };

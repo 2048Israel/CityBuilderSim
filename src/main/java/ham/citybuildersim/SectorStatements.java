@@ -164,8 +164,14 @@ public final class SectorStatements {
             return l == null ? List.of() : l;
         }
 
-        /** The largest figure the statement shows, either month or any column: what its units are chosen by (D2). */
+        /** The largest figure the statement shows, either month, any column or a note that opens under it: what its units are chosen by (D2). */
         public double largest() {
+            double most = largest(rows);
+            for (List<Row> note : notes.values()) most = Math.max(most, largest(note));
+            return most;
+        }
+
+        private static double largest(List<Row> rows) {
             double most = 0;
             for (Row r : rows) {
                 if (!r.shown() || r.kind() == Kind.HEAD) continue;
@@ -184,7 +190,7 @@ public final class SectorStatements {
      * clinic does not read 0.0.
      */
     public static Formats.Unit unit(Table t) {
-        return Formats.Unit.ofColumn(t.largest() * 1000);
+        return Formats.Unit.ofRows(t.largest());
     }
 
     /**

@@ -63,7 +63,7 @@ public class Game {
      * constructor, newGame() and loadGameSave() each release it at their end,
      * and loadGame() holds it for itself.
      */
-    private DecisionLog decisions = new DecisionLog(() -> month);
+    private DecisionLog decisions = new DecisionLog(() -> month, this::getCurrency);
 
     /** The player's decisions, oldest first (0.7.23): what the chart's flags are drawn from. */
     public DecisionLog getDecisions() { return decisions; }
@@ -281,7 +281,7 @@ public class Game {
 
         // A new city's decisions start empty, and nothing is one until the
         // door into the city is through (0.7.23; see the field).
-        decisions = new DecisionLog(() -> month);
+        decisions = new DecisionLog(() -> month, this::getCurrency);
         decisions.hold();
 
         /*
@@ -1224,7 +1224,15 @@ public class Game {
     }
     
     public void toggleNextMonth(){
-        nextMonth();
+        ourMonth();
+    }
+
+    /** A month, whatever it keeps in words written in this city's money and not in the one the window shows (Currency.using(), UX8). */
+    private void ourMonth() {
+        Currency.using(getCurrency(), () -> {
+            nextMonth();
+            return null;
+        });
     }
 
     /** The month's spine, for CalendarCheck: it must not move the calendar itself - the press does. */
@@ -1694,8 +1702,8 @@ public class Game {
         double short_ = quoted - payer.getCash();
         if (short_ > SHORTFALL_DUST * Math.max(1, quoted) && !payer.canBorrow(short_)) {
             return payer == government
-                    ? "the treasury holds " + DecisionLog.money(payer.getCash()) + " and the fitting costs " + DecisionLog.money(quoted)
-                    : payer.getName() + " could not borrow the " + DecisionLog.money(short_) + " it is short";
+                    ? "the treasury holds " + decisions.amount(payer.getCash()) + " and the fitting costs " + decisions.amount(quoted)
+                    : payer.getName() + " could not borrow the " + decisions.amount(short_) + " it is short";
         }
 
         double goods = 0;
@@ -3601,15 +3609,15 @@ public class Game {
         double rate = code == null || moneys == null ? Double.NaN : moneys.rate(code);
         if (code == null || !(rate > 0) || !Double.isFinite(rate)) return usdWords(s.usd());
         int k = ForeignAccounts.moneyIndex(code);
-        String mark = k >= 0 ? ForeignAccounts.markOf(k) : code + " ";
-        return Currency.marked(mark, Formats.INSTANCE.sum(s.usd() * rate));
+        String mark = k >= 0 ? ForeignAccounts.markOf(k, getCurrency()) : code + " ";
+        return getCurrency().markedIn(mark, localWords(s.usd() * rate));
     }
 
-    /** Thousands of US dollars as the screens write them: "US$102M". */
-    private static String usdWords(double thousands) { return Formats.INSTANCE.usd(thousands); }
+    /** Thousands of US dollars as the screens of this city write them, for what it keeps: "US$102M". */
+    private String usdWords(double thousands) { return Formats.INSTANCE.usd(thousands, getCurrency()); }
 
-    /** ...and thousands of local money: "$72.0M". */
-    private static String localWords(double thousands) { return Formats.INSTANCE.sum(thousands); }
+    /** ...and thousands of its own money: "$72.0M". */
+    private String localWords(double thousands) { return Formats.INSTANCE.sum(thousands, getCurrency()); }
 
     /* ----- AN ORDER PAID FROM ITS OWN BOND'S PROCEEDS (OA1, 2026-11-25) -----
        A bond the city sold for a works is the works's: its proceeds are
@@ -4267,7 +4275,7 @@ public class Game {
         }
         if (till.getCash() < cost) {
             return String.format("Holding: the owners put up %s of the %s %s needs",
-                    DecisionLog.money(Math.max(0, raised)), DecisionLog.money(need), lab.getName());
+                    decisions.amount(Math.max(0, raised)), decisions.amount(need), lab.getName());
         }
         if (buildFor(owners, lab, 1)) {
             return String.format("Built %s - the purse pays for %s", lab.getName(), target.name());
@@ -4275,7 +4283,7 @@ public class Game {
         // The order was refused with the till covering its cost (getCostOf()): the price moved between the reckoning and the quote, or the ground went, as consider() says it.
         if (landManager.canAllocate(lab.getLandSqFt(), lab.getSector(), groundUse(lab))) {
             return String.format("Holding: the owners put up %s of the %s %s needs",
-                    DecisionLog.money(Math.max(0, raised)), DecisionLog.money(need), lab.getName());
+                    decisions.amount(Math.max(0, raised)), decisions.amount(need), lab.getName());
         }
         double others = landManager.heldByZones() - landManager.heldBy(lab.getSector());
         String needs = String.format("needs %s, %s free%s%s",
@@ -5652,7 +5660,7 @@ public class Game {
         if (cancelled[1] > 0) fund.getLedger().warrants("cancelled", 0, cancelled[1], month);
 
         // A press of the Bank tab's button, or the automatic setting's month - the player's setting either way.
-        decisions.record(DecisionLog.BANK, "Bank rescued for its shares: " + DecisionLog.money(amount)
+        decisions.record(DecisionLog.BANK, "Bank rescued for its shares: " + decisions.amount(amount)
                 + (fund.getRescueMode() == TreasuryFund.RescueMode.AUTOMATIC ? " (automatic)" : ""));
 
         GameLog.note(String.format("The bank failed. The city took all its shares; the old owners lost everything"
@@ -5733,7 +5741,7 @@ public class Game {
         double warrants = bank.issuePreferred(size, price, capPerShare);
         fund.noteAccepted(month, size);
         fund.getLedger().preferred("bought", size, 0, month);
-        decisions.record(DecisionLog.BANK, "Bought " + DecisionLog.money(size) + " of the bank's preferred shares");
+        decisions.record(DecisionLog.BANK, "Bought " + decisions.amount(size) + " of the bank's preferred shares");
         GameLog.note(String.format("The city bought %s of the bank's preferred shares, %.0f%% a year for five"
                         + " years then %.0f%%, with warrants on %,.0f of its shares at %s.",
                 cityK("%,.0fk", size), Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100, warrants, cityK("%,.3fk", price)));
@@ -6056,7 +6064,7 @@ public class Game {
         fund.notePaidInByHand(moved);
         fund.getLedger().flow(FundLedger.PAY_IN, moved, true, month);
         treasuryJournal.record("Paid into the fund", -moved);
-        decisions.record(DecisionLog.FUND, "Paid " + DecisionLog.money(moved) + " into the fund");
+        decisions.record(DecisionLog.FUND, "Paid " + decisions.amount(moved) + " into the fund");
         GameLog.note(String.format("The city paid %s into its fund.", cityK("%,.0fk", moved)));
         return moved;
     }
@@ -6069,7 +6077,7 @@ public class Game {
         fund.noteDrawnOutByHand(moved);
         fund.getLedger().flow(FundLedger.DRAW_OUT, moved, true, month);
         treasuryJournal.record("Drawn from the fund", moved);
-        decisions.record(DecisionLog.FUND, "Drew " + DecisionLog.money(moved) + " from the fund");
+        decisions.record(DecisionLog.FUND, "Drew " + decisions.amount(moved) + " from the fund");
         GameLog.note(String.format("The city drew %s from its fund.", cityK("%,.0fk", moved)));
         return moved;
     }
@@ -6086,7 +6094,7 @@ public class Game {
         double spend = Math.min(money, fundCashFree());
         fund.queue(new TreasuryFund.HandOrder(false, company, -1, true, spend, month, limit));
         if (spend > 0) {
-            decisions.record(DecisionLog.FUND, "Order: buy " + DecisionLog.money(spend) + " of "
+            decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of "
                     + Equity.COMPANIES[company] + " shares" + atLimit(limit, false));
         }
     }
@@ -6111,7 +6119,7 @@ public class Game {
     public void fundBuyBond(int bondId, double money, double limit) {
         double spend = Math.min(money, fundCashFree());
         fund.queue(new TreasuryFund.HandOrder(true, -1, bondId, true, spend, month, limit));
-        if (spend > 0) decisions.record(DecisionLog.FUND, "Order: buy " + DecisionLog.money(spend) + " of bond #" + bondId
+        if (spend > 0) decisions.record(DecisionLog.FUND, "Order: buy " + decisions.amount(spend) + " of bond #" + bondId
                 + atLimit(limit, true));
     }
 
@@ -6123,7 +6131,7 @@ public class Game {
         CorporateBond b = bondMarket.bond(bondId);
         double selling = b == null ? 0 : Math.min(face, b.city());
         fund.queue(new TreasuryFund.HandOrder(true, -1, bondId, false, selling, month, limit));
-        if (selling > 0) decisions.record(DecisionLog.FUND, "Order: sell " + DecisionLog.money(selling) + " of bond #" + bondId
+        if (selling > 0) decisions.record(DecisionLog.FUND, "Order: sell " + decisions.amount(selling) + " of bond #" + bondId
                 + atLimit(limit, true));
     }
 
@@ -6142,7 +6150,7 @@ public class Game {
     private String atLimit(double limit, boolean bond) {
         if (!(limit > 0)) return "";
         return bond ? String.format(java.util.Locale.ROOT, " at %.2f per 100", limit * 100)
-                : " at " + DecisionLog.money(limit);
+                : " at " + decisions.price(limit);
     }
 
     /**
@@ -6158,7 +6166,7 @@ public class Game {
         if (o == null) return false;
         String what = o.bond() ? "bond #" + o.bondId()
                 : (o.company() >= 0 && o.company() < Equity.COMPANIES.length ? Equity.COMPANIES[o.company()] : "?") + " shares";
-        String size = o.buy() || o.bond() ? DecisionLog.money(o.amount()) : shareCount(o.amount());
+        String size = o.buy() || o.bond() ? decisions.amount(o.amount()) : shareCount(o.amount());
         decisions.record(DecisionLog.FUND, "Cancelled: " + (o.buy() ? "buy " : "sell ") + size + " of " + what);
         return true;
     }
@@ -6258,8 +6266,8 @@ public class Game {
         foreign.buyReserves(spend, code);
         int k = ForeignAccounts.moneyIndex(code);
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
-        decisions.record(DecisionLog.CURRENCY, what != null ? "Bought " + what + " for " + DecisionLog.money(spend)
-                : "Bought reserves for " + DecisionLog.money(spend) + foreign.getReserveMix().inWords);
+        decisions.record(DecisionLog.CURRENCY, what != null ? "Bought " + what + " for " + decisions.amount(spend)
+                : "Bought reserves for " + decisions.amount(spend) + foreign.getReserveMix().inWords);
         GameLog.note(String.format("The city bought %s of %s.", cityK("%,.0fk", spend), what != null ? what : "foreign currency"));
         return spend;
     }
@@ -6288,7 +6296,7 @@ public class Game {
         treasuryJournal.record("Sold reserves", sold);
         int k = ForeignAccounts.moneyIndex(code);
         String what = k < 0 ? null : ForeignAccounts.MONEY_PLURAL[k];
-        decisions.record(DecisionLog.CURRENCY, (what != null ? "Sold " + what : "Sold reserves") + " for " + DecisionLog.money(sold));
+        decisions.record(DecisionLog.CURRENCY, (what != null ? "Sold " + what : "Sold reserves") + " for " + decisions.amount(sold));
         GameLog.note(String.format("The city sold %s of its %s.", cityK("%,.0fk", sold), what != null ? what : "reserves"));
         return sold;
     }
@@ -6384,7 +6392,7 @@ public class Game {
     /** The mark the peg's anchor is written with in a decision's line: "US$" for the US$, the money's own mark ("€") for another (WN4b). */
     private String anchorMark() {
         int k = foreign.getPegAnchor();
-        return ForeignAccounts.markOf(k).trim();
+        return ForeignAccounts.markOf(k, getCurrency()).trim();
     }
 
     /**
@@ -8903,11 +8911,11 @@ public class Game {
         builders.sellPointsAbroad(spare, spare * offer.exportPricePerPoint());
         if (built > 0) {
             System.out.println(String.format("Foreign crews built %,.0f points for the builders at +%.0f%%, billed %s; %,.0f points left on their book.",
-                    built, offer.excessShare() * 100, DecisionLog.money(bill), builders.getForeignBook()));
+                    built, offer.excessShare() * 100, decisions.amount(bill), builders.getForeignBook()));
         }
         if (builders.getExportPointsThisMonth() > 0) {
             System.out.println(String.format("The builders sold %,.0f spare points abroad for %s.",
-                    builders.getExportPointsThisMonth(), DecisionLog.money(builders.getExportReceiptsThisMonth())));
+                    builders.getExportPointsThisMonth(), decisions.amount(builders.getExportReceiptsThisMonth())));
         }
     }
 
@@ -8971,8 +8979,8 @@ public class Game {
                 buildingManager.handSiteAbroad(terms, month, gross, interestSaved, Double.isFinite(saving) ? saving - interestSaved : 0);
                 System.out.println(String.format("%s handed its %s %s to the foreign crews: %,.0f points at %,.0f/month, %s against %s, paid %s over the home price; worth %s to it.",
                         payer, abroadCount(terms.buildings()), terms.building(), terms.points(), terms.pace(),
-                        abroadMonths(terms.monthsAbroad()), abroadMonths(terms.monthsHome()), DecisionLog.money(gross),
-                        Double.isFinite(saving) ? DecisionLog.money(saving) : "all it earns"));
+                        abroadMonths(terms.monthsAbroad()), abroadMonths(terms.monthsHome()), decisions.amount(gross),
+                        Double.isFinite(saving) ? decisions.amount(saving) : "all it earns"));
                 break;
             }
         }
@@ -9045,7 +9053,7 @@ public class Game {
         double short_ = card.extra() - government.getCash();
         boolean borrows = short_ > SHORTFALL_DUST * Math.max(1, card.extra());
         if (borrows && !government.canBorrow(short_)) {
-            return "the treasury holds " + DecisionLog.money(government.getCash()) + " and the crews' extra costs " + DecisionLog.money(card.extra());
+            return "the treasury holds " + decisions.amount(government.getCash()) + " and the crews' extra costs " + decisions.amount(card.extra());
         }
         if (buildingManager.getControl().rushOf(key) != null) {
             rushSite(key, false);
@@ -9065,7 +9073,7 @@ public class Game {
         buildingManager.handSiteAbroad(terms, month, paid, card.interestSaved(), 0);
         System.out.println(String.format("The city handed its %s %s to the foreign crews: %,.0f points at %,.0f/month, %s against %s, paid %s over the home price; saves %s of interest.",
                 abroadCount(terms.buildings()), terms.building(), terms.points(), terms.pace(), abroadMonths(terms.monthsAbroad()),
-                abroadMonths(terms.monthsHome()), DecisionLog.money(paid), DecisionLog.money(card.interestSaved())));
+                abroadMonths(terms.monthsHome()), decisions.amount(paid), decisions.amount(card.interestSaved())));
         return null;
     }
 
@@ -9080,7 +9088,7 @@ public class Game {
         getSectors().construction().payCrewsOnSites(points, bill);
         if (points > 0) {
             System.out.println(String.format("Foreign crews built %,.0f points on the sites handed to them, billed %s.",
-                    points, DecisionLog.money(bill)));
+                    points, decisions.amount(bill)));
         }
     }
 
@@ -9322,7 +9330,7 @@ public class Game {
             // The recording waits for its writer inside a skip, and records nothing it cannot keep up with on the clock (TR1; recordForReplay()).
             skipping = true;
             for (int i = 0; i < months; i++) {
-                nextMonth();
+                ourMonth();
                 completed++;
 
                 // Sampled here rather than inferred from the endpoints, because
@@ -10650,7 +10658,7 @@ public class Game {
         if (q.price().total > cash) { lastHandRefusal = "the treasury is short of the quote"; return false; }
         placeDemolition(q, "City", 0);
         decisions.record(DecisionLog.CONSTRUCTION, "Demolished " + n + " " + t.getName()
-                + " for " + DecisionLog.money(q.price().total));
+                + " for " + decisions.amount(q.price().total));
         GameLog.note(String.format("The city ordered %d %s demolished, for %s.", n, t.getName(),
                 cityK("%,.0fk", q.price().total)));
         return true;
@@ -10688,7 +10696,7 @@ public class Game {
                 n, t.getName(), getCurrency().write(formatter.format(q.compensation()))));
         placeDemolition(q.demolition(), q.sector(), q.ground());
         decisions.record(DecisionLog.CONSTRUCTION, "Bought out " + n + " " + t.getName() + " from " + q.sector()
-                + " for " + DecisionLog.money(q.compensation()) + ", to demolish");
+                + " for " + decisions.amount(q.compensation()) + ", to demolish");
         GameLog.note(String.format("The city bought %d %s from %s for %s and ordered them demolished.",
                 n, t.getName(), q.sector(), cityK("%,.0fk", q.compensation())));
         return true;
@@ -10812,7 +10820,7 @@ public class Game {
             landManager.portsChanged();
         }
         decisions.record(DecisionLog.CONSTRUCTION, "Demolished the " + q.template().getName() + " shell for "
-                + DecisionLog.money(paid));
+                + decisions.amount(paid));
         return true;
     }
 
@@ -10905,7 +10913,7 @@ public class Game {
         buildingManager.noteContractPoints(t, "City", pointsLeft);
         cityCapitalSpending += paid;
         getSectors().construction().bill(paid, pointsLeft);
-        decisions.record(DecisionLog.CONSTRUCTION, "Restarted " + t.getName() + " for " + DecisionLog.money(q.total));
+        decisions.record(DecisionLog.CONSTRUCTION, "Restarted " + t.getName() + " for " + decisions.amount(q.total));
         GameLog.note(String.format("The city restarted %d %s, for %s.", shell.buildings, t.getName(),
                 cityK("%,.0fk", q.total)));
         return true;
@@ -11005,7 +11013,7 @@ public class Game {
         getSectors().construction().bill(paid, to.getConstructionPoints() * (double) n);
         buildingManager.getControl().addPaving(n, ahead, month);
         decisions.record(DecisionLog.CONSTRUCTION, "Paved " + n + " " + from.getName()
-                + (n == 1 ? "" : "s") + " for " + DecisionLog.money(q.total));
+                + (n == 1 ? "" : "s") + " for " + decisions.amount(q.total));
         GameLog.note(String.format("The city ordered %d %s paved, for %s.", n, from.getName(), cityK("%,.0fk", q.total)));
         return true;
     }
@@ -12939,7 +12947,7 @@ public class Game {
         Debt bill = debtManager.addShortTermTBill(quote.faceValue(), quote.duration(), month);
         bookNewPiece(bill, quote);
         debtManager.updateInterest();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + DecisionLog.money(quote.faceValue())
+        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + quote.duration() + "-month note");
         return "Note issued.\n" + quote.summary();
     }
@@ -13031,7 +13039,7 @@ public class Game {
         Debt bond = debtManager.addMediumTermBond(quote.faceValue(), quote.duration() * 12, month, quote.couponRate());
         bookNewPiece(bond, quote);
         debtManager.updateInterest();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + DecisionLog.money(quote.faceValue())
+        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + quote.duration() + "-year serial bond");
         return "Serial bond issued.\n" + quote.summary();
     }
@@ -13172,7 +13180,7 @@ public class Game {
         }
 
         debtManager.updateInterest();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + DecisionLog.money(quote.faceValue())
+        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + years + "-year " + (quote.callable() ? "callable " : "") + "term bond");
         return "Term bond issued.\n" + quote.summary();
     }
@@ -13303,7 +13311,7 @@ public class Game {
         bookNewPiece(debtManager.addFloatingRateNote(quote.faceValue(), years * 12, month, quote.coupon(),
                 debtManager.getPolicyRate()), quote);
         debtManager.updateInterest();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + DecisionLog.money(quote.faceValue())
+        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + years + "-year floating-rate note");
         return "Floating-rate note issued.\n" + quote.summary();
     }
@@ -13373,7 +13381,7 @@ public class Game {
         bookNewPiece(debtManager.addLinkedBond(quote.faceValue(), years * 12, month, quote.coupon(),
                 debtManager.priceIndexLevel()), quote);
         debtManager.updateInterest();
-        decisions.record(DecisionLog.BORROWING, "Borrowed " + DecisionLog.money(quote.faceValue())
+        decisions.record(DecisionLog.BORROWING, "Borrowed " + decisions.amount(quote.faceValue())
                 + ": " + years + "-year inflation-linked bond");
         return "Inflation-linked bond issued.\n" + quote.summary();
     }
@@ -13443,7 +13451,7 @@ public class Game {
         double written = debtManager.repudiateForeignDebt();
         if (written <= 0) return 0;
         // The player's choice; the forced default holds the log (checkForeignSolvency()).
-        decisions.record(DecisionLog.BORROWING, "Defaulted on " + "US" + DecisionLog.money(written) + " of foreign debt");
+        decisions.record(DecisionLog.BORROWING, "Defaulted on " + "US" + decisions.amount(written) + " of foreign debt");
         foreign.forgiveDebt(written);
         foreign.takeForeignDebt(0, foreign.getRate());
         debtManager.markForeignDefault();
@@ -13777,9 +13785,9 @@ public class Game {
         foreign.takeForeignDebt(debtManager.getForeignPrincipalUsd(), foreign.getRate());
 
         debtManager.updateInterest();
-        // The US$'s words as they were; another money's named with its mark ("€1.2M"), in place of the city's sign DecisionLog.money() writes (Currency.marked()).
-        String face = DecisionLog.money(quote.faceValue());
-        String written = Currency.marked(ForeignAccounts.markOf(k), face);
+        // The US$'s words as they were; another money's named with its mark ("€1.2M"), in place of the city's sign DecisionLog.amount() writes (Currency.markedIn()).
+        String face = decisions.amount(quote.faceValue());
+        String written = getCurrency().markedIn(ForeignAccounts.markOf(k, getCurrency()), face);
         decisions.record(DecisionLog.BORROWING, "Borrowed " + written + " abroad: "
                 + ("Note".equals(type) ? duration + "-month note" : duration + "-year term bond")
                 + (holdAsReserves ? ", held as reserves" : ""));
@@ -21523,8 +21531,8 @@ public class Game {
         // The gain on the books (CD3): what the face taken was carried at, less what it cost to clear. Not cash:
         // the price is what the cash paid. The next strike moves it into the month (strikeGovernmentBooks()).
         retiredGainSoFar += deal.gainOnCarrying();
-        decisions.record(DecisionLog.BORROWING, "Bought back " + DecisionLog.money(deal.takenFace()) + " of "
-                + debt.getType() + " paper for " + DecisionLog.money(price)
+        decisions.record(DecisionLog.BORROWING, "Bought back " + decisions.amount(deal.takenFace()) + " of "
+                + debt.getType() + " paper for " + decisions.amount(price)
                 + String.format(" (%.2f per 100 on average, stop %.2f)", deal.averagePer100(), deal.stopPer100()));
         // Not a repayment - retire() takes it off the books without touching
         // cityPrincipalRepaidThisMonth - so the bridge names it here.
@@ -21712,7 +21720,7 @@ public class Game {
         treasuryPays(TreasuryLine.BUYBACKS, price);
         // The gain on the books (CD3): what the line was carried at, less what the call cost. Not cash.
         retiredGainSoFar += carried - price;
-        decisions.record(DecisionLog.BORROWING, "Called " + DecisionLog.money(principal) + " of "
+        decisions.record(DecisionLog.BORROWING, "Called " + decisions.amount(principal) + " of "
                 + debt.getType() + " paper at " + String.format("%.0f", CallTree.CALL_PRICE));
         treasuryJournal.record("Called a bond", -price);
 

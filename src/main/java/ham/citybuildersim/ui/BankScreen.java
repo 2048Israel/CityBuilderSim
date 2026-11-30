@@ -2053,7 +2053,7 @@ final class BankScreen {
 
         column.getChildren().add(statementHead("Its income statement"));
         Formats.Unit unit = profitUnit(bank);
-        column.getChildren().add(bookHead(CityCalendar.format(ui.game.getMonth()) + " · in " + unit.header()));
+        column.getChildren().add(bookHead(CityCalendar.format(ui.game.getMonth()) + " · " + unit.rounded()));
 
         VBox byWho = Kept.column(0);
         byWho.getChildren().addAll(
@@ -2195,21 +2195,36 @@ final class BankScreen {
         return bookTotal(label, now, bank.lastMonth(which), known, now < 0 ? Palette.BAD : null, unit);
     }
 
-    /** The one unit the income statement's two columns take (UX8): what the largest of the lines of either month needs. */
+    /** The lines the bank's books keep that the income statement has no row for: its book and its equity are what it has and not what a month brought, and would choose a unit its income is nothing in. */
+    static final java.util.Set<Bank.Line> OFF_THE_STATEMENT = java.util.EnumSet.of(Bank.Line.BOOK, Bank.Line.EQUITY,
+            Bank.Line.REVENUE, Bank.Line.WRITE_OFFS, Bank.Line.ISSUED);
+
+    /** The one unit the income statement's two columns take (UX8): what the largest of its rows in either month needs. */
     static Formats.Unit profitUnit(Bank bank) {
         double most = 0;
         for (Bank.Line l : Bank.Line.values()) {
+            if (OFF_THE_STATEMENT.contains(l)) continue;
             most = Math.max(most, Math.abs(bank.thisMonth(l)));
             if (bank.knowsLastMonth()) most = Math.max(most, Math.abs(bank.lastMonth(l)));
         }
-        return Formats.Unit.ofColumn(most * 1000);
+        return Formats.Unit.ofRows(most);
     }
 
-    /** The one unit the balance sheet's columns take (UX8), its key's and the statement's: what the larger of its totals needs, now or a year ago. */
+    /** The one unit the balance sheet's columns take (UX8), its key's and the statement's: what the largest of its rows needs, now or a year ago. A failed bank's liabilities are past its total, its equity below nothing taking them back. */
     static Formats.Unit sheetUnit(Bank bank) {
-        double most = Math.max(Math.abs(bank.sheet(Bank.Sheet.ASSETS)), Math.abs(bank.liabilitiesAndEquity()));
-        if (bank.knowsYearAgo()) most = Math.max(most, Math.max(Math.abs(bank.yearAgo(Bank.Sheet.ASSETS)), Math.abs(bank.yearAgoLiabilitiesAndEquity())));
-        return Formats.Unit.ofColumn(most * 1000);
+        double[] now = new double[Bank.Sheet.values().length], then = new double[now.length];
+        for (Bank.Sheet s : Bank.Sheet.values()) {
+            now[s.ordinal()] = bank.sheet(s);
+            then[s.ordinal()] = bank.knowsYearAgo() ? bank.yearAgo(s) : 0;
+        }
+        return sheetUnit(now, then, bank.liabilitiesAndEquity(), bank.knowsYearAgo() ? bank.yearAgoLiabilitiesAndEquity() : 0);
+    }
+
+    /** ...of these rows, in Bank.Sheet's order, and these totals, in thousands. */
+    static Formats.Unit sheetUnit(double[] now, double[] then, double total, double totalThen) {
+        double most = Math.max(Math.abs(total), Math.abs(totalThen));
+        for (double[] rows : new double[][] {now, then}) for (double v : rows) if (Double.isFinite(v)) most = Math.max(most, Math.abs(v));
+        return Formats.Unit.ofRows(most);
     }
 
     /** One line of the year, negated for money going out. */
@@ -2502,7 +2517,7 @@ final class BankScreen {
         key.add(owns, 0, 0);
         key.add(owes, 1, 0);
         return card(cardHead(Icons.FINANCES, Palette.MONEY, "WHAT IT OWNS · WHAT IT OWES, AND WHAT IS ITS OWNERS'",
-                        sheetInfo(bank), quiet("as at " + CityCalendar.format(ui.game.getMonth()) + " · in " + unit.header())),
+                        sheetInfo(bank), quiet("as at " + CityCalendar.format(ui.game.getMonth()) + " · " + unit.rounded())),
                 bars, key);
     }
 
@@ -2722,11 +2737,11 @@ final class BankScreen {
             }
         }
         final double posMax = pos, negMax = neg;
-        Formats.Unit unit = Formats.Unit.ofColumn(Math.max(pos, neg) * 1000);
+        Formats.Unit unit = Formats.Unit.ofRows(pos, neg);
         VBox c = card(cardHead(Icons.STAFF, Palette.MONEY, "ITS EQUITY IN PARTS",
                 "Its equity in two parts since 0.7.13's round 2 - what was paid in and what it kept - and since 0.7.14 a "
                 + "third, the city's preferred, ahead of the common. " + sheetSaid(bank, Bank.Sheet.PAID_IN) + " "
-                + sheetSaid(bank, Bank.Sheet.RETAINED), bank.knowsEquitySplit() ? quiet("in " + unit.header()) : null),
+                + sheetSaid(bank, Bank.Sheet.RETAINED), bank.knowsEquitySplit() ? quiet(unit.rounded()) : null),
                 big(m(bank.sheet(Bank.Sheet.EQUITY)), bank.sheet(Bank.Sheet.EQUITY) < 0 ? Palette.BAD : Palette.TEXT_HEAD));
         if (!bank.knowsEquitySplit()) {
             c.getChildren().add(Kept.scope("no split", () -> line("This city was saved before the bank kept its equity in two parts, and they cannot be "
@@ -2786,7 +2801,7 @@ final class BankScreen {
 
         column.getChildren().add(statementHead("Its balance sheet"));
         Formats.Unit unit = sheetUnit(bank);
-        column.getChildren().add(bookHead("as at " + CityCalendar.format(ui.game.getMonth()) + " · in " + unit.header(),
+        column.getChildren().add(bookHead("as at " + CityCalendar.format(ui.game.getMonth()) + " · " + unit.rounded(),
                 "this month", "a year ago"));
 
         /* ------------------------------ what it owns ------------------------------ */

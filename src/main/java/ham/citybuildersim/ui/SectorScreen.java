@@ -3293,8 +3293,8 @@ final class SectorScreen {
             return StatementView.card(StatementView.titleBlock(sector.label(), t.title(), period(now), unit),
                     toolbar(t, CASH, c, open, null), table);
         }));
-        page.getChildren().add(Kept.scope("schedule", () -> scheduleCard(sector, unit)));
-        page.getChildren().add(Kept.scope("debt", () -> debtCard(sector, unit)));
+        page.getChildren().add(Kept.scope("schedule", () -> scheduleCard(sector)));
+        page.getChildren().add(Kept.scope("debt", () -> debtCard(sector)));
     }
 
     /** The debt schedule's columns (R7): the kind (DEBT_KIND), five figures (DEBT_FIGURE), the rate and when the last of it falls due. */
@@ -3317,7 +3317,7 @@ final class SectorScreen {
      * on a city played since; kept for the rule it states. Not counted until
      * two months have run after a load: one for each sheet.
      */
-    VBox scheduleCard(Sector sector, Formats.Unit unit) {
+    VBox scheduleCard(Sector sector) {
         SectorBooks books = ui.game.getSectorBooks();
         SectorBooks.Debt now = books.debt(sector.key()), before = books.debtBefore(sector.key());
         SectorStatements.Schedule s = SectorStatements.schedule(now, before);
@@ -3326,8 +3326,10 @@ final class SectorScreen {
             c.getChildren().add(Kept.scope("not counted", () -> caption(
                     "Not counted yet: after a load, two months have to run - one for each sheet.", Palette.TEXT_MUTED)));
         } else {
+            SectorBooks.SectorMonth m = books.get(sector), p = books.previous(sector);
+            Formats.Unit unit = scheduleUnit(s, m, p);
             String head = Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            c.getChildren().add(scheduleRow(new String[] { StatementView.units(unit), "at the start", "borrowed",
+            c.getChildren().add(scheduleRow(new String[] { unit.roundedHeader(), "at the start", "borrowed",
                     "repaid", "written off", "at the end", "rate", "runs to" }, head, head));
             double[] total = new double[5];
             int n = SectorBooks.Debt.KINDS.length;
@@ -3339,7 +3341,6 @@ final class SectorScreen {
                 for (int i = 0; i < 5; i++) total[i] += v[i];
                 c.getChildren().add(scheduleRow(SectorBooks.Debt.KINDS[k], v, s.rate()[k], s.runsTo()[k], unit, false));
             }
-            SectorBooks.SectorMonth m = books.get(sector), p = books.previous(sector);
             if (m.tradePayables() != 0 || p.tradePayables() != 0) {
                 c.getChildren().add(scheduleRow("Its suppliers", new double[] { p.tradePayables(), Double.NaN, Double.NaN,
                         Double.NaN, m.tradePayables() }, Double.NaN, 0, unit, false));
@@ -3363,6 +3364,20 @@ final class SectorScreen {
         c.setStyle("-fx-padding: 14 16 14 16; -fx-background-color: " + Palette.RAISED + ";"
                 + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
         return c;
+    }
+
+    /** The one unit the schedule takes (UX8): what the largest of its rows needs, its total's among them. What it owes is not its month's cash, so the cash statement's unit is not it. */
+    static Formats.Unit scheduleUnit(SectorStatements.Schedule s, SectorBooks.SectorMonth now, SectorBooks.SectorMonth before) {
+        double most = Math.max(Math.abs(now.tradePayables()), Math.abs(before.tradePayables()));
+        for (double[] column : new double[][] {s.start(), s.borrowed(), s.repaid(), s.writtenOff(), s.end()}) {
+            double sum = 0;
+            for (double v : column) {
+                sum += v;
+                most = Math.max(most, Math.abs(v));
+            }
+            most = Math.max(most, Math.abs(sum));
+        }
+        return Formats.Unit.ofRows(most);
     }
 
     /** One kind's row of the schedule: its five figures, its rate and when the last of it falls due. */
@@ -3428,7 +3443,7 @@ final class SectorScreen {
      * and the city debt's ladder under it. The month after a load: not
      * counted yet.
      */
-    VBox debtCard(Sector sector, Formats.Unit unit) {
+    VBox debtCard(Sector sector) {
         SectorBooks.Debt d = ui.game.getSectorBooks().debt(sector.key());
         SectorBooks.SectorMonth now = ui.game.getSectorBooks().get(sector);
         VBox c = Kept.column(4, head("ITS DEBT, BY KIND AND BY WHEN IT FALLS DUE", DUE_WORDS, null));
@@ -3436,8 +3451,14 @@ final class SectorScreen {
             c.getChildren().add(Kept.scope("not counted", () -> caption("Not counted yet: a month has to run after a load. It owes "
                     + m(now.bondsPayable()) + " in all.", Palette.TEXT_MUTED)));
         } else {
+            double most = Math.abs(now.tradePayables()), sum = now.tradePayables();
+            for (double owed : d.owed()) {
+                most = Math.max(most, Math.abs(owed));
+                sum += owed;
+            }
+            Formats.Unit unit = Formats.Unit.ofRows(most, sum);   // its largest row, All it owes (UX8): every other figure is a part of one of them
             String head = Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            c.getChildren().add(debtRow(new String[] { StatementView.units(unit), "owed", "within a year",
+            c.getChildren().add(debtRow(new String[] { unit.roundedHeader(), "owed", "within a year",
                     "in one to five", "after five", "interest" }, head, head));
             double[] total = new double[5];
             for (int k = 0; k < SectorBooks.Debt.KINDS.length; k++) {

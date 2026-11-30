@@ -1425,7 +1425,7 @@ public final class RefineryView {
             s.append("\nOne more, ").append(c.template().getName()).append(": ");
             if (c.passes()) {
                 s.append(String.format("passes every gate - it would earn %s a month on %s, %.2f%% a month.",
-                        Formats.INSTANCE.amount(c.earns()), Formats.INSTANCE.amount(c.cost()), 100 * c.score()));
+                        Formats.INSTANCE.sum(c.earns()), Formats.INSTANCE.sum(c.cost()), 100 * c.score()));
             } else {
                 s.append(gateName(c.failed())).append(": ").append(Formats.INSTANCE.read(c.why())).append('.');
             }

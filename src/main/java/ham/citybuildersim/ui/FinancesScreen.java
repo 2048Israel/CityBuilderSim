@@ -3364,15 +3364,18 @@ final class FinancesScreen {
         Node holdersKey = keyRow(muted("Holders:"), swatch(Palette.PEOPLE, "households", false), swatch(Palette.MONEY, "the bank", false),
                 swatch(Palette.MONEY_DARK, "the central bank", false), swatch(Palette.BUSINESS_DARK, "the businesses", false),
                 swatch(Palette.BUILDING_DARK, "the world", false));
-        return card(caption("EVERY LINE", deskInfo(), hint("by when it falls due · in " + unit.header() + " · click a line for its page")), acrossWhenNarrow(t),
+        return card(caption("EVERY LINE", deskInfo(), hint("by when it falls due · " + unit.rounded() + " · click a line for its page")), acrossWhenNarrow(t),
                 holdersKey, muted("If closed now: the carrying value less the worth, in " + Money.ours() + " and as a share of the carrying value. "
                         + "Green is a gain the statement would book buying the line back at today's fair price, red a loss; the reverse "
                         + "auction pays holders who ask more than fair, so a line's page shows what the auction itself would book."));
     }
 
-    /** The one unit the desk's face, worth, carried and vs face columns take (UX8): what the larger of the book's totals needs. */
+    /** The one unit the desk's face, worth, carried and vs face columns take (UX8): what the largest of its lines and the book's totals needs. */
     static Formats.Unit deskUnit(BookDesk desk) {
-        return Formats.Unit.ofColumn(Math.max(Math.abs(desk.face()), Math.max(Math.abs(desk.worth()), Math.abs(desk.carried()))) * 1000);
+        java.util.stream.DoubleStream.Builder rows = java.util.stream.DoubleStream.builder();
+        rows.add(desk.face()).add(desk.worth()).add(desk.carried()).add(desk.vsFace());
+        for (BookDesk.Line l : desk.lines()) rows.add(l.face()).add(l.worth()).add(l.carried()).add(l.vsFace());
+        return Formats.Unit.ofRows(rows.build().toArray());
     }
 
     /** The width of the desk's If closed now column (CD6): the gain or loss, and the Close it now button beside it. */
@@ -3886,7 +3889,7 @@ final class FinancesScreen {
         boolean linker = debt instanceof InflationLinkedBond;
         List<Debt.BooksMonth> ahead = debt.booksAhead(6);
         Formats.Unit unit = booksUnit(ahead);
-        VBox card = card(caption("THE NEXT SIX MONTHS ON THE BOOKS", LINE_BOOKS_INFO, ahead.isEmpty() ? null : hint("in " + unit.header())),
+        VBox card = card(caption("THE NEXT SIX MONTHS ON THE BOOKS", LINE_BOOKS_INFO, ahead.isEmpty() ? null : hint(unit.rounded())),
                 muted("effective interest at " + pct2(debt.getEffectiveRate()) + (linker ? " real" : "")
                         + (debt instanceof FloatingRateNote || linker ? " · today's " + (linker ? "index" : "dial") + " held flat" : "")));
         // Kept (KP5): the words are an alternative to the table, a scope of their own; and the table of seven columns is another of six.
@@ -3903,11 +3906,8 @@ final class FinancesScreen {
 
     /** The one unit the books' table takes (UX8): what its largest figure needs. */
     static Formats.Unit booksUnit(List<Debt.BooksMonth> ahead) {
-        double most = 0;
-        for (Debt.BooksMonth b : ahead) {
-            for (double v : new double[] {b.opening(), b.interest(), b.coupon(), b.amortised(), b.repaid(), b.closing()}) most = Math.max(most, Math.abs(v));
-        }
-        return Formats.Unit.ofColumn(most * 1000);
+        return Formats.Unit.ofRows(ahead.stream().flatMapToDouble(b -> java.util.stream.DoubleStream.of(b.opening(), b.interest(), b.coupon(),
+                b.amortised(), b.repaid(), b.closing())).toArray());
     }
 
     /** The books' table: a row a month, in six columns, or seven where any of the months repays principal. */
@@ -5582,13 +5582,22 @@ final class FinancesScreen {
     }
 
     /**
-     * A typed amount: an optional mark (D$, US$, $, or one of the eight's - €, ¥, £, CN¥, C$, A$, CHF), digits (grouped by commas or not), an optional fraction, an optional unit.
-     * The city's own sign is a mark too (FM1), in front or after the unit ("2.6M kr"), built for each reading, as the sign is the city's to choose.
+     * A typed amount: an optional mark (D$, US$, $, or one of the eight's - €, ¥, £, CN¥, C$, A$, CHF - or what the page writes it with
+     * where that is the city's own sign, "EUR" or "euro"), digits (grouped by commas or not), an optional fraction, an optional unit. The
+     * city's own sign is a mark too (FM1), in front or after the unit ("2.6M kr"), built for each reading, as the sign is the city's to choose.
      */
     private static java.util.regex.Pattern askWords() {
         String own = java.util.regex.Pattern.quote(Money.sign());
+        java.util.Set<String> marks = new java.util.LinkedHashSet<>(List.of(Money.sign(), Currency.FOREIGN_SYMBOL));
+        for (int k = 0; k < ForeignAccounts.MONEY_MARK.length; k++) {
+            marks.add(ForeignAccounts.MONEY_MARK[k].trim());
+            marks.add(ForeignAccounts.codeOf(k));
+            marks.add(ForeignAccounts.markOf(k).trim());
+        }
+        StringBuilder mark = new StringBuilder("[A-Za-z]{0,3}[$€¥£]");
+        for (String m : marks) if (m != null && !m.isEmpty()) mark.append("|(?i:").append(java.util.regex.Pattern.quote(m)).append(')');
         return java.util.regex.Pattern.compile(
-            "(?:[A-Za-z]{0,3}[$€¥£]|(?i:chf)|" + own + ")?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?|\\.\\d+)\\s*([kKmMbBtT])?(?:\\s*" + own + ")?");
+            "(?:" + mark + ")?\\s*((?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?|\\.\\d+)\\s*([kKmMbBtT])?(?:\\s*" + own + ")?");
     }
 
     /** The ask a typed amount sets, in the model's thousands (Money.toDollars()'s unit), by askTypedInfo()'s rules; NaN when it is not an amount. Pure. */
@@ -6913,13 +6922,12 @@ final class FinancesScreen {
         int month = ui.game.getMonth();
         List<CorporateBond> bonds = new ArrayList<>(market.getBonds());
         bonds.sort(java.util.Comparator.comparingInt(CorporateBond::maturityMonth));
-        double most = 0;
-        for (CorporateBond b : bonds) most = Math.max(most, b.face());
-        Formats.Unit unit = Formats.Unit.ofColumn(most * 1000);   // what every figure of the two tables takes (UX8)
+        Formats.Unit unit = Formats.Unit.ofRows(bonds.stream().flatMapToDouble(b -> java.util.stream.DoubleStream.of(b.face(), b.households(), b.bank(),
+                b.companiesTotal(), b.world())).toArray());   // what every figure of the two tables takes (UX8)
         // Kept (KP5): the two tables are scopes of their own, and a row of each is a scope keyed by its bond.
         GridPane t = Kept.scope("prices", () -> {
             GridPane tab = grid(new double[] {130, 96, 64, 84, 70, 70}, rightAfterFirst(6));
-            gridHead(tab, "in " + unit.header(), "owed", "coupon", "matures", "price", "yield");
+            gridHead(tab, unit.roundedHeader(), "owed", "coupon", "matures", "price", "yield");
             int line = 1;
             for (CorporateBond b : bonds) {
                 final int at = line;

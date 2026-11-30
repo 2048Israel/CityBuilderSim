@@ -985,17 +985,51 @@ final class TimeChart extends VBox {
             g.setTextAlign(side == 0 ? TextAlignment.RIGHT : TextAlignment.LEFT);
             g.setTextBaseline(VPos.CENTER);
             double x = side == 0 ? plotLeft - 7 : plotRight + 7;
-            double top = 0;
-            for (double t : s.ticks()) top = Math.max(top, Math.abs(t));
-            for (double t : s.ticks()) {
-                String text = squashed ? String.format("%.0f", t)
-                        : a == null ? trim(t)
-                        : log ? a.tick().says(Math.pow(10, t), Math.pow(10, t), Math.pow(10, t)) : a.tick().says(t, s.step(), top);
-                g.fillText(text, x, s.y(t, bottom, plotH));
+            List<Double> ticks = s.ticks();
+            List<String> words = squashed || a == null ? null : log ? logTicks(a.tick(), ticks) : ticks(a.tick(), ticks, s.step());
+            for (int i = 0; i < ticks.size(); i++) {
+                double t = ticks.get(i);
+                g.fillText(words != null ? words.get(i) : squashed ? String.format("%.0f", t) : trim(t), x, s.y(t, bottom, plotH));
             }
         }
         g.setTextBaseline(VPos.BASELINE);
         g.setTextAlign(TextAlignment.LEFT);
+    }
+
+    /** An axis's gridlines as it says them, each in the unit its largest takes (UX8). */
+    static List<String> ticks(Tick says, List<Double> ticks, double step) {
+        double top = 0;
+        for (double t : ticks) top = Math.max(top, Math.abs(t));
+        List<String> out = new ArrayList<>();
+        for (double t : ticks) out.add(says.says(t, step, top));
+        return out;
+    }
+
+    /** The most characters a gridline's words have beside the plot: AXIS_W less its gap, at the axis's face. */
+    static final int TICK_CHARS = 9;
+
+    /**
+     * ...a log axis's, given the powers of ten its gridlines are: all in one
+     * unit too, the largest's ("$0.001T · $0.01T · $0.1T · $1T"), or where a
+     * city's whole rise is on the axis and the smallest would not fit beside
+     * the plot, the largest unit under it in which every one does.
+     */
+    static List<String> logTicks(Tick says, List<Double> powers) {
+        double top = 0;
+        for (double t : powers) top = Math.max(top, Math.pow(10, t));
+        List<String> largest = null;
+        for (double unit = top; unit >= 1 || largest == null; unit /= 1000) {
+            List<String> out = new ArrayList<>();
+            boolean fit = true;
+            for (double t : powers) {
+                String text = says.says(Math.pow(10, t), Math.pow(10, t), unit);
+                fit &= text.length() <= TICK_CHARS;
+                out.add(text);
+            }
+            if (fit) return out;
+            if (largest == null) largest = out;
+        }
+        return largest;
     }
 
     private void drawTime(GraphicsContext g, List<ChartModel.Tick> ticks, double bottom) {
