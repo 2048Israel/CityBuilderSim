@@ -397,12 +397,16 @@ public final class CreditCrunchCheck {
         singleDoorRoom = roomAtStart > withoutIt ? roomAtStart - withoutIt : Double.POSITIVE_INFINITY;
         java.util.List<BuildingsTemplate> homes = new java.util.ArrayList<>(bm.getTemplatesBySector(g.getSectors().realEstate().key()));
         homes.sort(java.util.Comparator.comparingInt(BuildingsTemplate::getDwellings).reversed());
+        // ...the landlords' own (HO1), and the room a dwelling takes with it the most any has taken so far: the families who own
+        // theirs stay, so a retired block's tenants press on fewer homes and take more than two households of room a dwelling.
+        double perDwelling = 2;
         for (BuildingsTemplate t : homes) {
-            while (bm.getQuantity(t.getId()) > 0 && room(g) - 2 * t.getDwellings() >= MARGIN) {
+            while (bm.removable(t) > 0 && room(g) - perDwelling * t.getDwellings() >= MARGIN) {
                 double before = room(g);
                 if (bm.retire(t, 1) < 1) break;
                 cutHomes += t.getDwellings();
                 double removedRoom = before - room(g);
+                perDwelling = Math.max(perDwelling, removedRoom / t.getDwellings());
                 if (t.getDwellings() == 1 && removedRoom > 0) singleDoorRoom = Math.min(singleDoorRoom, removedRoom);
             }
         }
@@ -940,7 +944,7 @@ public final class CreditCrunchCheck {
             }
             if (stop % 19 == 0) {
                 BuildingsTemplate house = LongPlaytest.template(g, "House");
-                if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60) {
+                if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60 && g.getBuildingManager().removable(house) >= 10) {
                     g.getBuildingManager().retire(house, 10);
                 }
             }
