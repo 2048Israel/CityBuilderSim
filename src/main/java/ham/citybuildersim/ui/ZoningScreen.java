@@ -440,7 +440,7 @@ final class ZoningScreen {
         HBox.setHgrow(used, Priority.ALWAYS);
 
         VBox price = Kept.column(0, PolicyScreen.figure(pct0(r.priceShare()) + " of the price", Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD),
-                PolicyScreen.muted(money(LandManager.perM2(r.pricePerSqFt())) + "/m²"));
+                PolicyScreen.muted(groundPrice(r.pricePerSqFt()) + "/m²"));
         price.setMinWidth(110);
         price.setPrefWidth(120);
         price.setMaxWidth(120);
@@ -781,7 +781,7 @@ final class ZoningScreen {
         Zoning.Zone z = g.getZoning().zone(s);
         LandManager land = g.getLandManager();
         boolean on = z != null && z.farmland();
-        String farm = money(LandManager.perM2(land.getFarmlandPricePerSqFt())), going = money(LandManager.perM2(land.getPricePerSqFt()));
+        String farm = groundPrice(land.getFarmlandPricePerSqFt()), going = groundPrice(land.getPricePerSqFt());
         String says = on ? "A farmland reserve: what the zone holds goes to every farm - the fields, the Wind and Solar Farms - at the "
                 + "farmland price, " + farm + " a m², against the going " + going + ". Its price dial waits for the reserve to be lifted."
                 : "Not a farmland reserve: the zone sells at its dial's share of the going price, " + going + " a m². The farmland "
@@ -882,7 +882,7 @@ final class ZoningScreen {
                 PRICE_STEP, PolicyScreen::pct0, v -> applyZone(s));
         Ladder ladder = policy.ladderOf(lever);
         double going = ui.game.getLandManager().getPricePerSqFt();
-        String status = "The going business price is " + money(LandManager.perM2(going)) + " a m².";
+        String status = "The going business price is " + groundPrice(going) + " a m².";
         ZoningView.Page now = ZoningView.page(ui.game, ui.game.getZoning(), s);
         return dialCard(new DialCard(Icons.COIN, Palette.MONEY, "ITS PRICE", PRICE_INFO, null, status, null, ladder,
                 policy.staged(lever.key(), current), priceEffects(s, now), PolicyScreen.CAVEAT_LINE, PolicyScreen.CAVEAT, null),

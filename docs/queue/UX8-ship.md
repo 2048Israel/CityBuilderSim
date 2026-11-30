@@ -8,8 +8,8 @@ cells bare figures to one decimal, an entry under that "<0.1": a sector's statem
 bank's sheets, the fund's portfolio, the debt desk and the bonds. A chart's axis reads in its largest tick's unit
 ("$4T", not "$4000B"). The city's sign is one sign on every page ("D$" is gone), the minus stands before it, and "US$"
 or another money's mark stands only where two moneys meet; a foreign mark that is the city's own sign gives way to its
-code. A factor prints at most three significant figures ("×30.7k", "×0.0004"), a price keeps its cents to $10,000,
-what a city keeps is written in its own money, and Zoning's pages read in km² throughout. Formats is the model's one
-place and ui/Money the interface's; the planners' sentences keep their bytes and are read at the page
-(Formats.read()), so an old save's read the new way too. FormatsCheck, MoneySignCheck, MoneyWordsCheck and
-CurrencyCheck hold it.
+code. A factor prints at most three significant figures ("×30.7k", "×0.0004"). The price of one share, bond, unit or
+building keeps its cents to $10,000 and its dollars to $1M ("$10,049"); only totals and axes scale under that. What a
+city keeps is written in its own money, and Zoning's pages read in km² throughout. Formats is the model's one place
+and ui/Money the interface's; the planners' sentences keep their bytes and are read at the page (Formats.read()), so
+an old save's read the new way too. FormatsCheck, MoneySignCheck, MoneyWordsCheck and CurrencyCheck hold it.

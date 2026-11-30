@@ -2264,7 +2264,7 @@ public final class AutoBuilder {
         steps.add(new Step(m, Outcome.ORDERED, name, wanted, n, cut, cost, bondMoney, landShort, List.copyOf(got), landCost,
                 weighed));
         GameLog.note(String.format("Automatic building: %d %s for %s, %s%s. %s", n, name,
-                m.label().toLowerCase(), money(cost), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
+                m.label().toLowerCase(), Formats.INSTANCE.paid(cost, n), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
                         money(bondMoney), Game.BUILD_BOND_YEARS) : "", why));
         return true;
     }
@@ -2403,7 +2403,7 @@ public final class AutoBuilder {
             return;
         }
         String crossing = l.kind() == BuildAdvice.LinkKind.BRIDGE ? " (" + BridgeView.lengthWords(l.survey().lengthM()) + ")" : "";
-        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing, money(cost),
+        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing, Formats.INSTANCE.amount(cost),
                 raised > 0 ? String.format(" (%s of it on a %d-year bond)", money(raised), Game.BUILD_BOND_YEARS) : "", why);
         linkSteps.add(new LinkStep(game.getMonth(), l.landmass(), l.kind(), Outcome.ORDERED, building, cost, line));
         GameLog.note(line);

@@ -116,10 +116,10 @@ public class FormatsCheck {
     }
 
     static void prices(Formats f) {
-        System.out.println("--- 5. a price keeps its cents while a cent tells two prices apart, and three figures under $1 ---");
+        System.out.println("--- 5. a price keeps its cents to $10,000 and its dollars to $1M, and three figures under $1 ---");
         check("\"$41.20\", \"$0.75\", \"$0.0238\", \"$0.000123\"",
                 f.amount(.0412).equals("$41.20") && f.amount(.00075).equals("$0.75") && f.amount(.0000238).equals("$0.0238") && f.amount(.000000123).equals("$0.000123"));
-        // REV-UX8: a bid of $100.04 and an ask of $100.05 both read "$100". The cents stop where the whole dollars do, and a price is three figures in k.
+        // REV-UX8: a bid of $100.04 and an ask of $100.05 both read "$100".
         check("two prices a cent apart read apart: \"$100.04\" and \"$100.05\", \"$9,999.98\" and \"$9,999.99\"",
                 f.amount(.10004).equals("$100.04") && f.amount(.10005).equals("$100.05") && f.amount(9.99998).equals("$9,999.98") && f.amount(9.99999).equals("$9,999.99"));
         StringBuilder alike = new StringBuilder();
@@ -132,10 +132,22 @@ public class FormatsCheck {
             if (one.equals(next)) alike.append(' ').append(one);
         }
         check("...and so does every pair of neighbouring cents from $1 to $10,000, " + pairs + " tried" + alike, pairs > 15 && alike.length() == 0);
-        check("from ten thousand dollars it is a sum: \"$296.70\" under it, \"$10.0k\" and \"$11.5k\" over", f.amount(.2967).equals("$296.70")
-                && f.amount(10).equals("$10.0k") && f.amount(11.45416).equals("$11.5k") && Formats.CENTS_UNTIL == Formats.WHOLE_UNTIL);
-        check("99.996 is \"$100.00\", 9,999.996 is \"$10.0k\" and 0.9996 is \"$1.00\": rounded before the shape is chosen",
-                f.amount(.099996).equals("$100.00") && f.amount(9.999996).equals("$10.0k") && f.amount(.0009996).equals("$1.00"));
+        // REV-UX8 again: a share's limit of $10,001 and one of $10,049 both read "$10.0k". A price of one thing takes no unit under a million; totals and axes alone do.
+        check("a price of one is never in a unit under $1M: \"$10,001\" and \"$10,049\", \"−$10,049\", \"$948,454\", \"$999,999\"; from there it is a sum, \"$1.0M\" and \"$1.23M\"",
+                f.amount(10.001).equals("$10,001") && f.amount(10.049).equals("$10,049") && f.amount(-10.049).equals("−$10,049") && f.amount(948.454).equals("$948,454")
+                && f.amount(999.999).equals("$999,999") && f.amount(1000).equals("$1.0M") && f.amount(1234.567).equals("$1.23M") && Formats.CENTS_UNTIL == Formats.WHOLE_UNTIL);
+        StringBuilder same = new StringBuilder();
+        int dollars = 0;
+        for (int d = 10_000; d < 999_999; d += 997) {
+            dollars++;
+            String one = f.amount(d / 1000.0), next = f.amount((d + 1) / 1000.0);
+            if (one.equals(next) || one.endsWith("k")) same.append(' ').append(one);
+        }
+        check("...and every pair of neighbouring dollars from there to $1M reads apart, " + dollars + " tried" + (same.length() > 60 ? same.substring(0, 60) : same), dollars > 900 && same.length() == 0);
+        check("what was paid for one is its price, and for several a total: \"$10,049\" and \"$10.0k\"; a sum of $10,049 scales as ever",
+                f.paid(10.049, 1).equals("$10,049") && f.paid(10.049, 2).equals("$10.0k") && f.sum(10.049).equals("$10.0k"));
+        check("99.996 is \"$100.00\", 9,999.996 is \"$10,000\", 999,999.6 is \"$1.0M\" and 0.9996 is \"$1.00\": rounded before the shape is chosen",
+                f.amount(.099996).equals("$100.00") && f.amount(9.999996).equals("$10,000") && f.amount(999.9996).equals("$1.0M") && f.amount(.0009996).equals("$1.00"));
         check("a share of $9.4382 reads \"$9.44\", where a sum reads \"$9\"", f.amount(.0094382).equals("$9.44") && f.sum(.0094382).equals("$9"));
     }
 

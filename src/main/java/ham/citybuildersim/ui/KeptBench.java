@@ -73,6 +73,9 @@ public final class KeptBench {
     /** What the debt desk's typed amount comes to, in thousands; NaN for words it does not read. */
     public static double typedAsk(String typed) { return FinancesScreen.askFromWords(typed); }
 
+    /** The player's order at this place in the fund's list, as its row words it. */
+    public static String orderWords(ham.citybuildersim.Game game, int i) { return FundScreen.orderWords(game, game.getFund().getHandOrders().get(i), false); }
+
     /** The unit a bank's balance sheet is drawn in. */
     public static ham.citybuildersim.Formats.Unit bankSheetUnit(ham.citybuildersim.Bank bank) { return BankScreen.sheetUnit(bank); }
 

@@ -78,8 +78,8 @@ public class LabourMarket {
         if (decisions != null) decisions.record(kind, label);
     }
 
-    /** An amount as this city's decisions write it; as the page does where there is no log. */
-    private String money(double thousands) { return decisions == null ? DecisionLog.money(thousands) : decisions.amount(thousands); }
+    /** A price as this city's decisions write it (a wage is one); as the page does where there is no log. */
+    private String price(double thousands) { return decisions == null ? Formats.INSTANCE.amount(thousands) : decisions.price(thousands); }
 
     /* ===================================================================
        THE DIAL
@@ -865,7 +865,7 @@ public class LabourMarket {
             tieShare = clamp(cashAt(minimumWage) / lastAverageWage, MIN_TIE_SHARE, MAX_TIE_SHARE);
         }
         if (DecisionLog.moved(was, minimumWage)) {
-            decided(DecisionLog.PROMISE, "Wage floor to " + money(minimumWage) + " a month");
+            decided(DecisionLog.PROMISE, "Wage floor to " + price(minimumWage) + " a month");
         }
     }
 

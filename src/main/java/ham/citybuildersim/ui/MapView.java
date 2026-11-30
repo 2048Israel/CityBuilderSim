@@ -3382,7 +3382,7 @@ final class MapView {
         }
         if (!picks.pickable(g, key)) return null;
         quoteUsed = true;
-        return hoverQuotes.words(key, ui.landScreen::inToggle);
+        return hoverQuotes.words(key, ui.landScreen::priceInToggle);
     }
 
     /* ----- the hover's quote lifecycle (WN5d) ----- */

@@ -258,7 +258,7 @@ final class FundScreen {
         return Double.isFinite(thousands) ? Money.signed(thousands, false) : "—";
     }
 
-    /** A price a unit: a share's money ("$101k", "$0.942"), or a bond's per 100 ("102.80 per 100"). */
+    /** A price a unit: a share's money ("$101,771", "$0.942"), or a bond's per 100 ("102.80 per 100"). */
     static String price(Game g, boolean bond, double p) {
         if (!Double.isFinite(p) || !(p > 0)) return "—";
         return bond ? per100(p) + " per 100" : unitPrice(p);

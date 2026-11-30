@@ -128,8 +128,11 @@ public final class DecisionLog {
     /** Money in the model's thousands as this city's decisions write it, in the city's own money and not the one on show: "$58.7M", "$1,850", "$2.75". */
     public String amount(double thousands) { return amount(thousands, ours.get()); }
 
-    /** ...a price, to the cent as a page writes one. */
+    /** ...a price, as a page writes one: every dollar under a million, so two prices somebody set are two labels ("$10,001", "$10,049"). */
     public String price(double thousands) { return Formats.INSTANCE.amount(thousands, ours.get()); }
+
+    /** ...what was paid for this many of a thing: one's is a price, several's a total. */
+    public String paid(double thousands, long n) { return n == 1 ? price(thousands) : amount(thousands); }
 
     /** ...and the money itself, for a figure of another shape. */
     public Currency ours() { return ours.get(); }

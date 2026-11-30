@@ -243,10 +243,17 @@ public final class Money {
     /** ...the same since UX8, as moneyFull() is. */
     public static String usdFull(double thousands) { return usd(thousands); }
 
+    /** A price in foreign money, every dollar of it under a million (Formats.PRICE_WHOLE_UNTIL): what one plot is asked for. */
+    public static String usdPrice(double thousands) { return marked(Currency.FOREIGN_SYMBOL, unitPrice(thousands)); }
+
+    /** What this many of a thing cost (Formats.paid()): one's is a price, unitPrice(); several's a total, money(). */
+    public static String paid(double thousands, long n) { return Formats.INSTANCE.paid(thousands, n); }
+
     /**
-     * A price small enough that the cents matter - a unit on the shelf, an
-     * hourly rate, a share, anything a lopped currency has just made tiny:
-     * Formats.amount()'s shape, "$41.20", "$0.0238".
+     * A price: what one of a thing is asked or sold for - a unit on the shelf,
+     * a wage, a share, a building - with every dollar of it under a million and
+     * its cents under ten thousand, down to anything a lopped currency has just
+     * made tiny: Formats.amount()'s shape, "$948,454", "$41.20", "$0.0238".
      *
      * money() rounds to the dollar, which is right for a treasury and useless
      * for a loaf: the redenomination preview exists to show a $20 unit

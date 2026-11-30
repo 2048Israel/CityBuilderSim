@@ -3227,7 +3227,7 @@ final class HistoryScreen {
         return null;
     }
 
-    /** A good's price, as every page writes one (unitPrice()): "$297.45", "$41.20", "$11.5k", "$0.0238". */
+    /** A good's price, as every page writes one (unitPrice()): "$297.45", "$41.20", "$11,454", "$0.0238". */
     static String goodPrice(double thousands) { return unitPrice(thousands); }
 
     /** "imported 54,201", "exported 87,294", both, or null when nothing crossed; a fraction of a unit is "under 1" (a wagon set's worth read "imported 0"). */

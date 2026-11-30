@@ -78,8 +78,8 @@ public class TaxPolicy {
         if (decisions != null) decisions.record(kind, label);
     }
 
-    /** An amount as this city's decisions write it; as the page does where there is no log. */
-    private String money(double thousands) { return decisions == null ? DecisionLog.money(thousands) : decisions.amount(thousands); }
+    /** A price as this city's decisions write it (a fare is one); as the page does where there is no log. */
+    private String price(double thousands) { return decisions == null ? Formats.INSTANCE.amount(thousands) : decisions.price(thousands); }
 
     /* =====================================================================
        EVERY LEVER OPEN FROM THE FOUNDING (OP1, 2026-11-19)
@@ -656,7 +656,7 @@ public class TaxPolicy {
     private void grantDecided(GrantBasis wasBasis, double wasAmount) {
         if (wasBasis == grantBasis && !DecisionLog.moved(wasAmount, grantAmount)) return;
         String amount = switch (grantBasis) {
-            case FIXED         -> money(grantAmount) + " a month at founding prices";
+            case FIXED         -> price(grantAmount) + " a month at founding prices";
             case SURPLUS_SHARE -> DecisionLog.pct(grantAmount) + " of the surplus";
             case TUITION_SHARE -> DecisionLog.pct(grantAmount) + " of tuition";
             default            -> DecisionLog.pct(grantAmount) + " of a wage";
@@ -1055,7 +1055,7 @@ public class TaxPolicy {
         double was = transitFare;
         this.transitFare = Math.max(0, Math.min(maxTransitFare(), fare));
         if (DecisionLog.moved(was, transitFare)) {
-            decided(DecisionLog.PROMISE, "Transit fare to " + money(transitFare) + " at founding prices");
+            decided(DecisionLog.PROMISE, "Transit fare to " + price(transitFare) + " at founding prices");
         }
     }
 

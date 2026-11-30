@@ -773,7 +773,7 @@ public final class BuildScreen {
 
     /** The shortcut's words: "Buy the best: North 3 · 0.0288 km² · US$12.1M ›" - the offer's place (0.7.69, spec-grid 2.5), its size and its listed price. */
     static String bestLandWords(LandParcel p) {
-        return "Buy the best: " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usd(p.getPriceUsd()) + " ›";
+        return "Buy the best: " + p.where() + " · " + LandMap.area(p.getKm2()) + " · " + usdPrice(p.getPriceUsd()) + " ›";
     }
 
     /** ...and its tooltip: which offer, why it is the best, and what a short city's click opens. */
@@ -1215,7 +1215,7 @@ public final class BuildScreen {
      */
     String[] pavingWords(BuildCard.Paving p, long n) {
         String does = "Each adds " + formatter.format(Math.round(p.unit())) + " trips off the road and frees "
-                + LandManager.areaWords(p.frees()) + " · " + money(p.one().total) + " a road.";
+                + LandManager.areaWords(p.frees()) + " · " + unitPrice(p.one().total) + " a road.";
         String against = "Over its life " + money(p.perTrip()) + " a trip, against " + money(p.pavedPerTrip())
                 + " for a new Paved Road.";
         String quoted;
@@ -1223,7 +1223,7 @@ public final class BuildScreen {
             quoted = p.paving() > 0 ? formatter.format(p.paving()) + " being paved." : " ";
         } else {
             Game.BuildQuote q = ui.game.quotePave(n);
-            quoted = money(q.total) + " with " + money(q.salesTax) + " sales tax  ·  " + atTodaysQueue(q.months)
+            quoted = paid(q.total, n) + " with " + paid(q.salesTax, n) + " sales tax  ·  " + atTodaysQueue(q.months)
                     + (p.paving() > 0 ? "  ·  " + formatter.format(p.paving()) + " being paved" : "");
         }
         String of = "of " + formatter.format(p.paveable()) + " to pave";
@@ -1241,7 +1241,7 @@ public final class BuildScreen {
                 p.paving() > 0 ? "every gravel road is being paved" : "no gravel road standing");
         if (n <= 0) return new Pieces.Press(Pieces.Look.CHOOSE, "Pave", "choose how many");
         Game.BuildQuote q = ui.game.quotePave(n);
-        String words = "Pave " + formatter.format(n) + " · " + money(q.total);
+        String words = "Pave " + formatter.format(n) + " · " + paid(q.total, n);
         if (q.total > ui.game.getCash()) return new Pieces.Press(Pieces.Look.HELD, words,
                 "short " + money(q.total - ui.game.getCash()) + ": paving is paid from the treasury");
         return new Pieces.Press(Pieces.Look.GO, words, null);
@@ -1545,7 +1545,7 @@ public final class BuildScreen {
 
     /** The price all in, green when the cash covers it and red when it does not, with the sticker smaller. */
     HBox priceRow(BuildCard.Figures f, boolean afford) {
-        Label price = Kept.label(money(f.price()));
+        Label price = Kept.label(unitPrice(f.price()));
         price.setStyle(Palette.figure(Palette.SIZE_SECTION, afford ? Palette.GOOD : Palette.BAD));
         price.setMinWidth(Region.USE_PREF_SIZE);
         Label allIn = Kept.label(" all in · sticker " + money(f.sticker()));
@@ -1796,7 +1796,7 @@ public final class BuildScreen {
                 + " force, on the %s it would carry of the %s with no berth, against a price of %s%s. The advice orders it at %s"
                 + " with no berth (Policy > Taxes > Port dues sets the dial).",
                 p.terminal().getName(), money(p.duesRate()), tonnesAYear(p.carriedAYear()), tonnesAYear(p.uncovered() * 12),
-                money(p.price()), p.upkeep() > 0 ? " and " + money(p.upkeep()) + " a month to keep" : "",
+                unitPrice(p.price()), p.upkeep() > 0 ? " and " + money(p.upkeep()) + " a month to keep" : "",
                 Double.isFinite(p.needed()) ? tonnesAYear(p.needed() * 12) : "never"), 300);
         tip.setWrapText(true);
         tip.setMaxWidth(420);
@@ -2166,7 +2166,7 @@ public final class BuildScreen {
 
     /** How its sector weighs one: "its whole cost $268.6M, its ground and 2,538 lorries ($173.0M) with it · it would earn $1.2M a month on it, 0.45% a month · the money gate asks $1.5M". */
     static String weighedWords(BuildCard.Weighed w) {
-        StringBuilder s = new StringBuilder("its whole cost ").append(money(w.cost()));
+        StringBuilder s = new StringBuilder("its whole cost ").append(unitPrice(w.cost()));
         if (w.vans() > 0) {
             s.append(", its ground and ").append(formatter.format(Math.round(w.vans())))
                     .append(Math.round(w.vans()) == 1 ? " lorry (" : " lorries (").append(money(w.fleet())).append(") with it");
@@ -2443,7 +2443,7 @@ public final class BuildScreen {
     /** ...for the building ordered (ET5): once the city owns ground on more than one landmass a sea terminal's NO_COAST names the landmass it was asked for ("No shore on Island 2"), a plant's the linked ground; `t` null, or a city on one landmass, is the old words. */
     Pieces.Press orderPress(BuildCard.Verdict v, long n, BuildingsTemplate t) {
         if (n <= 0 || v == null) return new Pieces.Press(Pieces.Look.CHOOSE, "Build", "choose how many");
-        String count = formatter.format(n), total = money(v.quote().total);
+        String count = formatter.format(n), total = paid(v.quote().total, n);
         switch (v.kind()) {
             case NO_DEPOSIT: return new Pieces.Press(Pieces.Look.HELD, "No " + BuildCard.depositWord(v.site()) + " deposit",
                     "whole fields of " + (v.site() == Resource.OIL ? "oil" : "ore") + " come with land: the Land office ›");
@@ -3331,7 +3331,7 @@ public final class BuildScreen {
         HBox middle = Kept.row(10, iconSquare(Icons.ofCategory(s.measure().category()), CITY_DOT, 34, 18), words);
         middle.setAlignment(Pos.TOP_LEFT);
 
-        Label price = Kept.label(money(s.price()));
+        Label price = Kept.label(paid(s.price(), s.count()));
         price.setStyle(Palette.figure(Palette.SIZE_SECTION, s.needsCredit() ? Palette.WARN : Palette.TEXT_HEAD));
         Label allIn = Kept.label(" all in");
         allIn.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
@@ -3405,7 +3405,7 @@ public final class BuildScreen {
                 + " of them in the lowest net cost plan" + (s.closes() ? " that keeps it ahead." : " available.");
         String next = s.runnerUpValue() == null ? "" : " Next, " + s.runnerUp().getName()
                 + ": net plan value " + money(s.runnerUpValue().net()) + ".";
-        String tip = s.value() == null ? "Order invoice " + money(s.price()) + "."
+        String tip = s.value() == null ? "Order invoice " + paid(s.price(), s.count()) + "."
                 : s.value().words() + "\nRanked by the whole plan's net value. Reserve sizes the order; it is not lost output." + next;
         return new CardWords(does, sized, land, tip, ui.game.getAutoBuilder().heldBackWords(s));
     }
@@ -3435,7 +3435,7 @@ public final class BuildScreen {
         Pieces.Press p = orderPress(v, s.count(), s.template());
         if (s.needsCredit() && p.look() == Pieces.Look.GO) {
             return new Pieces.Press(Pieces.Look.CREDIT, "Build " + formatter.format(s.count()) + " on credit · "
-                    + money(v.quote().total), null);
+                    + paid(v.quote().total, s.count()), null);
         }
         return p;
     }
@@ -3559,7 +3559,7 @@ public final class BuildScreen {
         for (AutoBuilder.Entry e : ab.latest(3)) {
             int ago = Math.max(0, month - e.month());
             String when = ago == 0 ? "This month" : ago == 1 ? "Last month" : ago + " months ago";
-            w.add(when + ": " + formatter.format(e.count()) + " × " + e.building() + ", " + money(e.cost())
+            w.add(when + ": " + formatter.format(e.count()) + " × " + e.building() + ", " + paid(e.cost(), e.count())
                     + (e.landCost() > 0 ? " + " + money(e.landCost()) + " of land" : "")
                     + (e.borrowed() > 0 ? " (" + money(e.borrowed()) + " borrowed)" : ""));
             w.add(e.why());
@@ -3678,7 +3678,7 @@ public final class BuildScreen {
         return new String[] {
             formatter.format(Math.max(1, a.count())) + " × " + a.building(),
             a.measure(),
-            money(a.cost()),
+            paid(a.cost(), Math.max(1, a.count())),
             money(a.raised()),
             money(a.toRaise()),
             open == 0 ? "opened this month" : "open " + open + (open == 1 ? " month" : " months") };
@@ -3768,7 +3768,7 @@ public final class BuildScreen {
         HBox row = Kept.row(16, name);
         if (card.door() != null) {
             // ...the wait only where the quote has one (NaN: a site with no output to build from, which monthsWait() would call stalled).
-            HBox figures = Kept.row(18, askFigure("Price", money(card.price()), Palette.TEXT_BODY));
+            HBox figures = Kept.row(18, askFigure("Price", unitPrice(card.price()), Palette.TEXT_BODY));
             if (!Double.isNaN(card.months())) figures.getChildren().add(askFigure("Opens in", monthsWait(card.months()), Palette.TEXT_BODY));
             figures.setAlignment(Pos.CENTER_LEFT);
             HBox door = doorPill(card.label(), Icons.BUILD, Palette.BUILDING, () -> openLinkDoor(card));
@@ -4543,7 +4543,7 @@ public final class BuildScreen {
 
     /** The order bar's Build (0.7.34): "Build 5 · $X" with the order's total, or "Build 5 on credit · $X" past the cash. */
     Pieces.Press orderBarPress(int units, double total, double cash) {
-        String words = "Build " + formatter.format(units) + (total > cash ? " on credit · " : " · ") + money(total);
+        String words = "Build " + formatter.format(units) + (total > cash ? " on credit · " : " · ") + paid(total, units);
         return new Pieces.Press(total > cash ? Pieces.Look.CREDIT : Pieces.Look.GO, words, null);
     }
 
@@ -5498,7 +5498,7 @@ public final class BuildScreen {
             card.getChildren().add(Kept.scope(r.serial(), () -> {
                 Label what = Kept.label(formatter.format(r.quantity()) + " \u00d7  " + r.name());
                 what.setStyle("-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: " + Palette.GOOD + ";");
-                Label paid = receiptLine(money(r.total()) + "  with " + money(r.salesTax()) + " sales tax",
+                Label paid = receiptLine(paid(r.total(), r.quantity()) + "  with " + paid(r.salesTax(), r.quantity()) + " sales tax",
                         CityCalendar.format(r.month()));
                 return Kept.column(0, what, paid);
             }));
@@ -5758,7 +5758,7 @@ public final class BuildScreen {
         int sites = p.getSites(r);
         String word = BuildCard.depositWord(r);
         return "Buy the cheapest: " + p.where() + " · " + sites + " " + word + (sites == 1 ? " site, " : " sites, ")
-                + LandMap.tonnes(p.getAmount(r)) + " for " + usd(p.getPriceUsd());
+                + LandMap.tonnes(p.getAmount(r)) + " for " + usdPrice(p.getPriceUsd());
     }
 
     /**
@@ -5802,7 +5802,7 @@ public final class BuildScreen {
                     ? "No offer standing reaches the sea."
                     : String.format("Cheapest with sea: %s, %s of sea for %s",
                             coast.where(), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA))),
-                            usd(coast.getPriceUsd())));
+                            usdPrice(coast.getPriceUsd())));
             cheapest.setStyle("-fx-font-family: " + Palette.mono() + "; -fx-padding: 6 0 0 0;");
 
             HBox toLand = doorPill("Go to the Land Office", Icons.LAND, Palette.BUILDING, () -> ui.landScreen.showLandMenu());
@@ -5823,7 +5823,7 @@ public final class BuildScreen {
             // The Build shortcut (0.7.61, star 14): the cheapest offer with sea, then back to the order.
             if (coast != null) {
                 shown.add(Kept.scope("buy", () -> bestLandButton(coast, "Buy the cheapest with sea: " + coast.where() + " for "
-                                + usd(coast.getPriceUsd()), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA)))
+                                + usdPrice(coast.getPriceUsd()), LandManager.areaWords(LandManager.sqFt(coast.getKm2(CityLand.SEA)))
                                 + (port ? " of sea for the quay" : " of sea for the plant to draw"),
                         () -> handleAllBuildingMenus(menuTitle, categories))));
             }
@@ -6117,7 +6117,7 @@ public final class BuildScreen {
 
     /** The no-land page's Buy: "Buy the best: 3.4 km² for US$12.1M" (spec-land 2.8). */
     static String noLandWords(LandParcel p) {
-        return "Buy the best: " + LandMap.area(p.getKm2()) + " for " + usd(p.getPriceUsd());
+        return "Buy the best: " + LandMap.area(p.getKm2()) + " for " + usdPrice(p.getPriceUsd());
     }
 
     /** ...and what it is: bare ground that covers the shortfall, the ore left to the deposit's own page (batch J1c) - or, with no bare offer big enough, the best value, and buy again. */

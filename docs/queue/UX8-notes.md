@@ -8,7 +8,8 @@ Jerus is marked ★.
 
 1. **One money formatter.** `Formats` (the model's) has the rule and `ui/Money` (the interface's) reads
    it. A figure in text is whole dollars under $10,000, then three significant figures in k, M, B or T
-   (`Formats.figure`): "$948k", "$14.2M", "$2.26T". Nothing goes past T: 1,320 trillion is "$1,320T".
+   (`Formats.figure`): "$948k", "$14.2M", "$2.26T"; the price of one thing is whole to $1M (3b, 1). Nothing
+   goes past T: 1,320 trillion is "$1,320T".
    The private `money()` copies (AutoBuilder, DecisionLog's readers, Inbox, IndustryView, OilView,
    LandMap, NationsMap, RefineryView, LandClassView, CityNeeds) go through it.
 2. **A column in one unit.** `Formats.Unit.ofColumn(largest)` is the unit a table's largest figure takes
@@ -101,13 +102,22 @@ a case that is red there: 0469def4b's source with the cases, and four doors in K
 code, was compiled apart and the cases run on it (FormatsCheck 19 red, CurrencyCheck's 7 and 8 nine,
 MoneyWordsCheck two).
 
-1. **A price keeps its cents** (FormatsCheck 5; red there: "$100.04" and "$100.05" read "$100"). ★ They
-   stop at $10,000 (`CENTS_UNTIL`), where whole dollars stop and a price is three figures in k ("$11.5k"):
-   under it a cent tells two prices apart whatever the price is, and over it the cents would follow a
-   figure that is not the dollar's. Main's own places stopped at different sizes (a quote never, the rest
-   at $1,000). Grouped: "$9,999.99". What is clearly a sum and was printed with the price's name (a card's
-   cost, YearBook's, Freight's, Retail's, Oil's, the refinery's, the crews') is `sum()` now, so it did not
-   grow cents; a decision's amounts keep cents under $1,000 as on main, a limit order's price to $10,000.
+1. **A price keeps its cents** (FormatsCheck 5; red there: "$100.04" and "$100.05" read "$100"). They stop
+   at $10,000 (`CENTS_UNTIL`): under it a cent tells two prices apart whatever the price is. ★★ From there a
+   price is whole to the dollar, with commas, up to $1,000,000 (`PRICE_WHOLE_UNTIL`), and only then takes a
+   unit: the orchestrator's call of 2026-11-30 on REV-UX8's second look, which found two share limits of
+   $10,001 and $10,049 both kept as "$10.0k" in the decision log at 5de20a62b. A price is what somebody sets
+   or pays for one share, bond, unit or building; totals and axes alone scale under a million. So `amount()`
+   (a page's `unitPrice()`) is that for every price it already wrote (a quote, a limit, a wage, a fee, a
+   fare, a m²), and these are prices now: a building's price on its card, its button and its receipt where
+   one is ordered (`paid()`: several are a total), an auto-built one's, the pieces' and the link's, a plot's
+   (the land office's, Build's "Buy the best", the map's, the receipt, what a seller is paid), a km², a trip;
+   in the decision log a limit, the wage floor, the fare, a fixed grant, and one building demolished, bought
+   out, restarted or paved. Grouped: "$9,999.99", "$948,454". What is clearly a sum and was printed with the
+   price's name (a sector's lines, YearBook's, Freight's, Retail's, Oil's, the crews') is `sum()`, so it did
+   not grow cents; a decision's totals keep cents under $1,000 as on main. FormatsCheck 5 holds the pair and
+   every pair of neighbouring dollars to $1M, CurrencyCheck 8 the two decisions and the two order rows; both
+   red on 5de20a62b.
 2. **"<0.1", and "rounded"** (FormatsCheck 6; red there: 510 entries of every size read back, $1 beside
    $1B "0.0"). An entry that is not nothing and rounds to nothing is "<0.1" ("<1" in the dollar; "−<0.1");
    ★ under half a cent is dust and "0.0". The entries of a column are each asserted to half their last

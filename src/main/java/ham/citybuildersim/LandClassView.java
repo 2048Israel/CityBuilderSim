@@ -18,8 +18,8 @@ import java.util.List;
  * flat, every method here answers nothing - the screens draw exactly what they drew before ET3.
  *
  * THE MONEY WORDS are the screens' (ui.Money): a ground price is a square metre's, to the cent from a dollar up and
- * to the ten-thousandth under one (unitPrice()), a sum compact (money()), the city's mark ahead of the figure and
- * the world's "US$". They are copied here, since the model never imports the interface, and LandClassCheck 7 holds
+ * three figures under one (unitPrice()), a sum compact (money()), the city's mark ahead of the figure and the
+ * world's "US$". They are copied here, since the model never imports the interface, and LandClassCheck 7 holds
  * the copy against ui.Money on a spread of figures so the two cannot drift.
  */
 public final class LandClassView {
@@ -130,8 +130,8 @@ public final class LandClassView {
     /** ...in the world's: "US$3.10". */
     public static String usd(double thousandsPerSqFt) { return marked(Currency.FOREIGN_SYMBOL, groundPrice(thousandsPerSqFt)); }
 
-    /** A sum in thousands of US dollars: "US$1.2M" (Money.usd()). */
-    public static String usd0(double thousands) { return marked(Currency.FOREIGN_SYMBOL, money(thousands)); }
+    /** An offer's price in thousands of US dollars: "US$1.2M", "US$948,454" (Money.usdPrice()). */
+    public static String usd0(double thousands) { return marked(Currency.FOREIGN_SYMBOL, Formats.INSTANCE.amount(thousands)); }
 
     /** Money.groundPrice(): a square metre of what the model keeps a square foot, as Formats.amount() writes it, no mark. */
     static String groundPrice(double thousandsPerSqFt) { return Formats.INSTANCE.amount(LandManager.perM2(thousandsPerSqFt)); }

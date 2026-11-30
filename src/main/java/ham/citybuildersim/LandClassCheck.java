@@ -1172,13 +1172,13 @@ public class LandClassCheck {
         for (double x : prices) {
             if (!LandClassView.groundPrice(x).equals(ham.citybuildersim.ui.Money.groundPrice(x))) { ground = false; bad.append(" groundPrice(").append(x).append(")"); }
             if (!LandClassView.money(x).equals(ham.citybuildersim.ui.Money.money(x))) { sums = false; bad.append(" money(").append(x).append(")"); }
-            if (!LandClassView.usd0(x).equals(ham.citybuildersim.ui.Money.usd(x))) { marked = false; bad.append(" usd(").append(x).append(")"); }
+            if (!LandClassView.usd0(x).equals(ham.citybuildersim.ui.Money.usdPrice(x))) { marked = false; bad.append(" usd(").append(x).append(")"); }
         }
         for (double x : new double[] { 9.99, 10, 123.4, 999.6, 12345, 999_600, 1e6, 2.5e9, 3e12, 4.2e15, -17 }) {
             if (!LandClassView.money(x).equals(ham.citybuildersim.ui.Money.money(x))) { sums = false; bad.append(" money(").append(x).append(")"); }
         }
         report("the view's ground prices a square metre are ui.Money's, to the digit: three figures under a dollar, the cents under a hundred, whole past it", ground, bad.toString());
-        report("...its sums are ui.Money.money()'s (k from ten thousand, M, B, T), and its US$ marks ui.Money.usd()'s", sums && marked, bad.toString());
+        report("...its sums are ui.Money.money()'s (k from ten thousand, M, B, T), and an offer's US$ price ui.Money.usdPrice()'s", sums && marked, bad.toString());
         check("...and the mark replaces the dollar sign as ui.Money.marked() does it", LandClassView.marked("D$", "$41.20").equals(ham.citybuildersim.ui.Money.marked("D$", "$41.20"))
                 && LandClassView.marked("D$", "−$5").equals(ham.citybuildersim.ui.Money.marked("D$", "−$5")));
     }
@@ -1250,7 +1250,7 @@ public class LandClassCheck {
         double whole = LandManager.sqFt(DRY);
         java.util.function.DoubleFunction<String> part = km2 -> LandManager.partFigure(LandManager.sqFt(km2), whole);
         String want = "Flat " + part.apply(0.5 * DRY) + " km² · foothill " + part.apply(0.3 * DRY) + " · steep " + part.apply(0.2 * DRY)
-                + " · buildable " + part.apply(0.8 * DRY) + " km², " + ham.citybuildersim.ui.Money.usd(m.priceWithPrepUsd(mix)) + " with its foothill prepared";
+                + " · buildable " + part.apply(0.8 * DRY) + " km², " + ham.citybuildersim.ui.Money.usdPrice(m.priceWithPrepUsd(mix)) + " with its foothill prepared";
         report("a mixed offer (50% flat, 30% foothill, 10% steep, 10% very steep) says each class in the dry ground's unit, the steep and very steep as one, what a building can stand on, and its price with the foothill prepared",
                 LandClassView.offerLine(mix, m).equals(want), LandClassView.offerLine(mix, m));
         check("...the buildable ground is the flat and foothill (LandMarket.buildableSqFt()) and the price the market's priceWithPrepUsd(), over the listed price by the foothill's preparation",

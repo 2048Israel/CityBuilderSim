@@ -44,8 +44,11 @@ public final class Formats {
            unit they need, k, M, B or T ("$98.4k", "$948M", "$1.02T"), and
            past a thousand trillion still T, grouped ("$1,320T"). Two names
            for it, by what is counted: sum() is a total, whole dollars down
-           to "$0"; amount() is a price, whose cents are read under ten
-           thousand dollars and whose three figures are read under one.
+           to "$0"; amount() is a price, what somebody sets or pays for one
+           of a thing, and what tells two of them apart is kept: the cents
+           under ten thousand dollars, every dollar under a million
+           ("$10,049"), three figures under one ("$0.0238"). paid() is what
+           was paid for so many: one's is a price, several's a total.
          - IN A COLUMN, cell(): the column's one Unit, said once in its header,
            with separators and a tenth of the unit, so its figures line up;
            an entry under that is "<0.1", and a table with a sum says it is
@@ -60,8 +63,11 @@ public final class Formats {
     /** The whole dollars a figure in text is written with before it takes a unit: under ten thousand, "$8,736" is as short as "$8.74k" and says more. */
     public static final double WHOLE_UNTIL = 10_000;
 
-    /** A price under this many dollars is written to the cent, which tells two bids or two goods apart ("$100.04", "$100.05"); they stop where the whole dollars do, as a price there is three figures in k ("$11.5k") and the cents would follow a figure that is not the dollar's. */
+    /** A price under this many dollars is written to the cent, which tells two bids or two goods apart ("$100.04", "$100.05"); from here to PRICE_WHOLE_UNTIL it is written to the dollar. */
     public static final double CENTS_UNTIL = WHOLE_UNTIL;
+
+    /** A price takes a unit from this many dollars and never under it: one share, bond, unit or building is sold for "$10,001" or "$10,049", and "$10.0k" would be both. Totals and axes alone scale under it. */
+    public static final double PRICE_WHOLE_UNTIL = 1_000_000;
 
     /** Money under this many dollars is none: half a cent, the arithmetic's dust and not an entry. */
     public static final double HALF_A_CENT = .005;
@@ -141,10 +147,11 @@ public final class Formats {
         return u == Unit.ONE ? String.format(Locale.ROOT, "%,d", Math.round(a)) : three(threeFigures(a) / u.size) + u.letter;
     }
 
-    /** A price's figure, with no sign: figure() from CENTS_UNTIL, under it the cents ("41.20", "297.45"), and under one dollar three figures, down to the cent at least ("0.75", "0.0238"). */
+    /** A price's figure, with no sign: figure() from PRICE_WHOLE_UNTIL, under it the dollars ("10,049"), under CENTS_UNTIL the cents ("41.20", "297.45"), and under one dollar three figures, down to the cent at least ("0.75", "0.0238"). */
     public static String priceFigure(double dollars) {
         double a = Math.abs(dollars);
-        if (Math.round(a * 100) >= CENTS_UNTIL * 100) return figure(a);
+        if (Math.round(a) >= PRICE_WHOLE_UNTIL) return figure(a);
+        if (Math.round(a * 100) >= CENTS_UNTIL * 100) return String.format(Locale.ROOT, "%,d", Math.round(a));
         if (Math.round(a * 1000) >= 1000) return String.format(Locale.ROOT, "%,.2f", a);
         if (a == 0) return "0";
         java.math.BigDecimal shown = new java.math.BigDecimal(a).round(new java.math.MathContext(3, java.math.RoundingMode.HALF_UP)).stripTrailingZeros();
@@ -170,12 +177,14 @@ public final class Formats {
     }
 
     /**
-     * A price, in thousands: a sum()'s shape whose cents are read under
-     * CENTS_UNTIL, "$41.20", and whose three figures are read under a dollar,
-     * "$0.0238" (a pump price of 1900). Every sector page's lines since 0.7.21
-     * and the decision log's, which may be either.
+     * A price, in thousands: a sum()'s shape from PRICE_WHOLE_UNTIL, under it
+     * every dollar, "$10,049", its cents under CENTS_UNTIL, "$41.20", and its
+     * three figures under a dollar, "$0.0238" (a pump price of 1900).
      */
     public String amount(double thousands) { return amount(thousands, Currency.writing()); }
+
+    /** What this many of a thing cost, in thousands: one's is its price, several's a total. */
+    public String paid(double thousands, long n) { return n == 1 ? amount(thousands) : sum(thousands); }
 
     /** A sum in the world's money: "US$12.1M", "−US$5.0M" (Currency.marked()). */
     public String usd(double thousands) { return usd(thousands, Currency.writing()); }
@@ -193,6 +202,14 @@ public final class Formats {
     /** amount() in this money. */
     public String amount(double thousands, Currency own) {
         return Double.isFinite(thousands) ? signed(thousands, priceFigure(thousands * 1000), own) : "—";
+    }
+
+    /** paid() in this money. */
+    public String paid(double thousands, long n, Currency own) { return n == 1 ? amount(thousands, own) : sum(thousands, own); }
+
+    /** A price in the world's money as a city of this money writes it: "US$948,454". */
+    public String usdPrice(double thousands, Currency own) {
+        return Double.isFinite(thousands) ? own.markedIn(Currency.FOREIGN_SYMBOL, amount(thousands, own)) : "—";
     }
 
     /** usd() as a city of this money writes it: the mark takes the place of the city's sign. */

@@ -1707,7 +1707,7 @@ public class Game {
         double short_ = quoted - payer.getCash();
         if (short_ > SHORTFALL_DUST * Math.max(1, quoted) && !payer.canBorrow(short_)) {
             return payer == government
-                    ? "the treasury holds " + decisions.amount(payer.getCash()) + " and the fitting costs " + decisions.amount(quoted)
+                    ? "the treasury holds " + decisions.amount(payer.getCash()) + " and the fitting costs " + decisions.price(quoted)
                     : payer.getName() + " could not borrow the " + decisions.amount(short_) + " it is short";
         }
 
@@ -3405,28 +3405,28 @@ public class Game {
         }
         if (paidFromVault > 0) {
             treasuryJournal.record(String.format("Bought land with %s of reserves",
-                    usdWords(paidFromVault)), paidFromVault * rate);
+                    usdPaid(paidFromVault)), paidFromVault * rate);
         }
         // The plot's size in square kilometres since 0.7.13, as the office shows it (under a hundredth of one in square metres since 0.7.68).
         String area = LandManager.areaWords(parcel.getSizeSqFt());
         /*
-         * IN THE SCREENS' MONEY SINCE 0.7.26 (Formats.amount(), rate()): it
+         * IN THE SCREENS' MONEY SINCE 0.7.26 (Formats.usdPrice(), rate()): it
          * printed the model's thousands with a "k" stuck on and every digit
          * kept - "for US$101,800k, converting D$72,000k" - beside an office
          * whose cards said "US$101.8M" and "$72.0M" for the same plot.
          */
         if (paidFromVault <= 0) {
             lastLandReceipt = String.format("Bought %s for %s, converting %s of cash at %s"
-                    + " to the dollar.", area, usdWords(usd), localWords(convertedLocal),
+                    + " to the dollar.", area, usdPaid(usd), localPaid(convertedLocal),
                     getCurrency().write(Formats.INSTANCE.rate(rate)));
         } else if (converted <= 0) {
             lastLandReceipt = String.format("Bought %s for %s out of the vault, which holds"
-                    + " %s now. No cash moved.", area, usdWords(usd), usdWords(foreign.getReservesUsd()));
+                    + " %s now. No cash moved.", area, usdPaid(usd), usdWords(foreign.getReservesUsd()));
         } else {
             lastLandReceipt = String.format("Bought %s for %s. The vault held only %s,"
                     + " so that went and the other %s was converted from %s of cash.",
-                    area, usdWords(usd), usdWords(paidFromVault), usdWords(converted),
-                    localWords(convertedLocal));
+                    area, usdPaid(usd), usdPaid(paidFromVault), usdPaid(converted),
+                    localPaid(convertedLocal));
         }
         // ...and (WN5) who it was bought from where it was not the host's alone: "Sold by United States (62%, US$1.3M) and Canada (38%, C$1.1M)."
         String by = soldByWords(sold);
@@ -3620,17 +3620,20 @@ public class Game {
         String code = moneyOf(s.seller());
         WorldMoneys moneys = worldMoneys;
         double rate = code == null || moneys == null ? Double.NaN : moneys.rate(code);
-        if (code == null || !(rate > 0) || !Double.isFinite(rate)) return usdWords(s.usd());
+        if (code == null || !(rate > 0) || !Double.isFinite(rate)) return usdPaid(s.usd());
         int k = ForeignAccounts.moneyIndex(code);
         String mark = k >= 0 ? ForeignAccounts.markOf(k, getCurrency()) : code + " ";
-        return getCurrency().markedIn(mark, localWords(s.usd() * rate));
+        return getCurrency().markedIn(mark, localPaid(s.usd() * rate));
     }
 
     /** Thousands of US dollars as the screens of this city write them, for what it keeps: "US$102M". */
     private String usdWords(double thousands) { return Formats.INSTANCE.usd(thousands, getCurrency()); }
 
-    /** ...and thousands of its own money: "$72.0M". */
-    private String localWords(double thousands) { return Formats.INSTANCE.sum(thousands, getCurrency()); }
+    /** ...what one plot was paid for with, a price (Formats.usdPrice()): "US$948,454". */
+    private String usdPaid(double thousands) { return Formats.INSTANCE.usdPrice(thousands, getCurrency()); }
+
+    /** ...and what went for it in thousands of its own money, a price too: "$72.0M", "$948,454". */
+    private String localPaid(double thousands) { return Formats.INSTANCE.amount(thousands, getCurrency()); }
 
     /* ----- AN ORDER PAID FROM ITS OWN BOND'S PROCEEDS (OA1, 2026-11-25) -----
        A bond the city sold for a works is the works's: its proceeds are
@@ -6165,7 +6168,7 @@ public class Game {
         return String.format(java.util.Locale.ROOT, n >= 1 ? "%,.2f" : "%.4f", n);
     }
 
-    /** A decision's words for a named price: " at D$101.35k", " at 102.80 per 100"; nothing at fair value. */
+    /** A decision's words for a named price: " at $101,350", " at 102.80 per 100"; nothing at fair value. */
     private String atLimit(double limit, boolean bond) {
         if (!(limit > 0)) return "";
         return bond ? String.format(java.util.Locale.ROOT, " at %.2f per 100", limit * 100)
@@ -10677,7 +10680,7 @@ public class Game {
         if (q.price().total > cash) { lastHandRefusal = "the treasury is short of the quote"; return false; }
         placeDemolition(q, "City", 0);
         decisions.record(DecisionLog.CONSTRUCTION, "Demolished " + n + " " + t.getName()
-                + " for " + decisions.amount(q.price().total));
+                + " for " + decisions.paid(q.price().total, n));
         GameLog.note(String.format("The city ordered %d %s demolished, for %s.", n, t.getName(),
                 cityK("%,.0fk", q.price().total)));
         return true;
@@ -10715,7 +10718,7 @@ public class Game {
                 n, t.getName(), getCurrency().write(formatter.format(q.compensation()))));
         placeDemolition(q.demolition(), q.sector(), q.ground());
         decisions.record(DecisionLog.CONSTRUCTION, "Bought out " + n + " " + t.getName() + " from " + q.sector()
-                + " for " + decisions.amount(q.compensation()) + ", to demolish");
+                + " for " + decisions.paid(q.compensation(), n) + ", to demolish");
         GameLog.note(String.format("The city bought %d %s from %s for %s and ordered them demolished.",
                 n, t.getName(), q.sector(), cityK("%,.0fk", q.compensation())));
         return true;
@@ -10839,7 +10842,7 @@ public class Game {
             landManager.portsChanged();
         }
         decisions.record(DecisionLog.CONSTRUCTION, "Demolished the " + q.template().getName() + " shell for "
-                + decisions.amount(paid));
+                + decisions.price(paid));
         return true;
     }
 
@@ -10932,7 +10935,7 @@ public class Game {
         buildingManager.noteContractPoints(t, "City", pointsLeft);
         cityCapitalSpending += paid;
         getSectors().construction().bill(paid, pointsLeft);
-        decisions.record(DecisionLog.CONSTRUCTION, "Restarted " + t.getName() + " for " + decisions.amount(q.total));
+        decisions.record(DecisionLog.CONSTRUCTION, "Restarted " + t.getName() + " for " + decisions.paid(q.total, shell.buildings));
         GameLog.note(String.format("The city restarted %d %s, for %s.", shell.buildings, t.getName(),
                 cityK("%,.0fk", q.total)));
         return true;
@@ -11032,7 +11035,7 @@ public class Game {
         getSectors().construction().bill(paid, to.getConstructionPoints() * (double) n);
         buildingManager.getControl().addPaving(n, ahead, month);
         decisions.record(DecisionLog.CONSTRUCTION, "Paved " + n + " " + from.getName()
-                + (n == 1 ? "" : "s") + " for " + decisions.amount(q.total));
+                + (n == 1 ? "" : "s") + " for " + decisions.paid(q.total, n));
         GameLog.note(String.format("The city ordered %d %s paved, for %s.", n, from.getName(), cityK("%,.0fk", q.total)));
         return true;
     }

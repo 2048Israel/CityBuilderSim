@@ -1987,9 +1987,9 @@ public class LandCheck {
         String receipt = buyer.getLastLandReceipt();
         System.out.println("   " + receipt);
         assertTrue("the receipt prices the plot as the screens do",
-                receipt.contains(" for " + Formats.INSTANCE.usd(plot.getPriceUsd()) + ","));
+                receipt.contains(" for " + Formats.INSTANCE.usdPrice(plot.getPriceUsd(), buyer.getCurrency()) + ","));
         assertTrue("...and the cash it converted",
-                receipt.contains(Formats.INSTANCE.sum(plot.localPrice(rate)) + " of cash"));
+                receipt.contains(Formats.INSTANCE.amount(plot.localPrice(rate)) + " of cash"));
         assertTrue("...at the rate as the screens write it",
                 receipt.contains(buyer.getCurrency().write(Formats.INSTANCE.rate(rate)) + " to the dollar"));
         assertTrue("...and no thousands with a k stuck on", !receipt.matches(".*[0-9]k[ ,.].*"));

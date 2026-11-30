@@ -1247,6 +1247,35 @@ public class CurrencyCheck {
             assertTrue("...and its receipt says what it cost in its own: \"" + landN + "\" and \"" + landS + "\"",
                     landN.matches("(?s).*converting [0-9,.]+[kMBT]? kr of cash at [0-9,.]+ kr to the dollar.*") && landN.contains("US$")
                     && landS.matches("(?s).*converting €[0-9,.]+[kMBT]? of cash at €[0-9,.]+ to the dollar.*") && landS.contains("US$"));
+            // REV-UX8: two limits a dollar apart are two labels and two rows, where both read "10.0k kr".
+            Currency.use(euro);
+            System.setOut(quiet);
+            try {
+                north.fundPayIn(100);
+                for (double limit : new double[] {10.001, 10.049}) north.fundBuyShares(0, 5, limit);
+            } finally {
+                System.setOut(out);
+            }
+            StringBuilder placed = new StringBuilder();
+            int[] at = new int[2];
+            for (DecisionLog.Entry e : north.getDecisions().entries()) {
+                if (!DecisionLog.FUND.equals(e.kind()) || !e.label().contains("Order: buy")) continue;
+                placed.append(" | ").append(e.label());
+                if (e.label().endsWith(" shares at 10,001 kr")) at[0]++;
+                if (e.label().endsWith(" shares at 10,049 kr")) at[1]++;
+            }
+            assertTrue("a limit of 10,001 kr a share and one of 10,049 are kept as two decisions, every krone of each" + placed, at[0] == 1 && at[1] == 1);
+            Currency.use(kr);
+            StringBuilder rows = new StringBuilder();
+            at = new int[2];
+            for (int i = 0; i < north.getFund().getHandOrders().size(); i++) {
+                String row = ham.citybuildersim.ui.KeptBench.orderWords(north, i);
+                rows.append(" | ").append(row);
+                if (row.contains(" at 10,001 kr ")) at[0]++;
+                if (row.contains(" at 10,049 kr ")) at[1]++;
+            }
+            assertTrue("...and as two rows of the fund's orders" + rows, at[0] == 1 && at[1] == 1);
+            while (!north.getFund().getHandOrders().isEmpty()) north.fundCancelOrder(0);
             // ...and the months: the planners' words and the treasury's lines, kept as the month runs.
             System.setOut(quiet);
             try {
