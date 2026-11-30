@@ -21880,7 +21880,9 @@ public class Game {
        if (pendingWorkforce >= 0) populationManager.restoreWorkforce(pendingWorkforce);
        pendingWorkforce = -1;
        // ...the wage table the founding struck, off the ladder the load has laid: the market's own are taken at the first press (layTheLadder()).
+       // That table is in founding money: a city reformed before its first press has it in its own unit, as the reform divided the live city's.
        populationManager.setWagesPerType();
+       if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
        families.adoptCarriedUnplaced();
        families.adoptCarriedDoubling();
        // ...a game's Motoring outlives buildWorld(): the save's month of fuel, which at a founding is none, over another city's.

@@ -3945,6 +3945,10 @@ public class SaveFileCheck {
             order(g, "Gravel Road", 1, false);
             takeBack(g, "House");
         }, 2);   // a cancel comes off at the month's end (Game.cancelSite())
+        // ...and reformed (the harness's button: the player's needs a price index of Denomination.UNLOCK_AT): what the load founds is in the saved unit.
+        handCity(root, "reformed", plain, g -> { order(g, "House", 1, false); reformed(g); }, 1);
+        handCity(root, "reformed-1900", plain.withUnfitted(true), g -> { reformed(g); order(g, "House", 1, false); }, 1);
+        handCity(root, "reformed-1900-gold", plain.withUnfitted(true).withGold(true), SaveFileCheck::reformed, 0);
         handCity(root, "mid-construction", plain, g -> {
             order(g, "House", 30, false);
             order(g, "Elementary School", 1, false);
@@ -4006,6 +4010,11 @@ public class SaveFileCheck {
     static void order(Game g, String name, long n, boolean standing) {
         Game.BuildResult r = g.buildStack(template(g, name), n, standing);
         if (r != Game.BuildResult.SUCCESS) throw new IllegalStateException("the order of " + name + " was " + r);
+    }
+
+    static void reformed(Game g) {
+        if (g.canReformCurrency()) throw new IllegalStateException("a player can reform before the first press");
+        if (!g.reformCurrencyForTest(100)) throw new IllegalStateException("not reformed");
     }
 
     static void takeBack(Game g, String name) {
@@ -4102,7 +4111,7 @@ public class SaveFileCheck {
             named("the last order's receipt, shown once and saved by nothing", "hasNewReceipt", "lastBuildQuantity", "lastBuildingName", "receiptMaterials",
                     "receiptSerial", "totalBuildingCost", "economyManager.sectors.construction.billedPoints");
             named("a cache, filled at its first reading", "consumptionLoaded", "consumption.*", "economyManager.sectors.retail.basket",
-                    "economyManager.sectors.restaurants.basket", "landManager.land.centreEdits", "landManager.land.centreStampKept",
+                    "economyManager.sectors.restaurants.basket", "estateCustody.ledger.index", "fund.ledger.index", "landManager.land.centreEdits", "landManager.land.centreStampKept",
                     "economyManager.sectors.oil.vintagesStamp", "economyManager.sectors.oil.offshoreStamp", "buildingManager.monthPosts",
                     "buildingManager.templates[].foundingCashCost", "buildingManager.templates[].foundingUpkeep", "world.head", "world.levels[]",
                     "worldMoneys.cacheYear", "goldPrice", "debtManager.curveCache", "debtManager.pathCache");
@@ -4131,7 +4140,12 @@ public class SaveFileCheck {
                 "lastHouseholdsAudit.*", "lastMoneyAudit.*", "lastWriteOff", "luxuryCounter.*", "motoring.ownershipCeiling", "nations", "outward.recalled", "projectFinancing",
                 "recipes.datedHomes", "researchFill", "sectorInvested", "siteDrawBillable", "unemployment.retiringShare", "wantedPosts.unpaidHolds", "worldRiskOffMoves[]");
 
+        /** The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. */
+        static final java.util.Set<String> RESEEDED = java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "buildingManager.templates[].upkeep",
+                "education.tuition[]", "foreign.minTrade", "servicesManager.utilitiesHandler.transmission");
+
         static java.util.List<String> off(Game live, Game twin, boolean played) {
+            boolean reformed = live.getDenomination().getUnit() != 1;
             record Pair(String path, Object a, Object b) { }
             java.util.List<String> off = new java.util.ArrayList<>();
             java.util.Set<String> told = new java.util.HashSet<>();
@@ -4147,7 +4161,8 @@ public class SaveFileCheck {
                     was = String.valueOf(a);
                     is = String.valueOf(b);
                 } else if (a instanceof Number || a instanceof Boolean || a instanceof Character || a instanceof CharSequence || a instanceof Enum) {
-                    if (!a.toString().equals(b.toString())) { was = a.toString(); is = b.toString(); }
+                    if (!a.toString().equals(b.toString()) && !(reformed && RESEEDED.contains(n.path) && a instanceof Double x && b instanceof Double y
+                            && Math.abs(x - y) <= 1e-15 * Math.max(Math.abs(x), Math.abs(y)))) { was = a.toString(); is = b.toString(); }
                 } else if (seen.put(a, b) != null) {
                     continue;
                 } else if (a.getClass().isArray()) {
