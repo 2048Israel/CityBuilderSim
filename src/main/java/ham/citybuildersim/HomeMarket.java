@@ -1327,8 +1327,6 @@ public final class HomeMarket {
 
     private record OfferingKey(Key key, double price, boolean occupied) { }
 
-    private record Bought(int listing, String cell, int tier) { }
-
     /* The largest figures a search has met, for the harnesses to print (not saved, not part of the model): the requests of one search, and of one group the regions, the offers kept and the offers that were suitable. */
     int mostRequests, mostRegions, mostOffers, mostSuitable;
 
@@ -1454,8 +1452,11 @@ public final class HomeMarket {
         List<HomeLoan.Request> requests = new ArrayList<>();
         List<Plan> plans = new ArrayList<>();
         List<Integer> region = new ArrayList<>();
-        List<String> cells = new ArrayList<>();
+        List<Integer> cells = new ArrayList<>();
+        Map<String, Integer> cellIds = new HashMap<>();                       // a cell's place among the searches', and its name
+        List<String> names = new ArrayList<>();
         for (Search s : searches) {
+            int cell = cellIds.computeIfAbsent(s.cell(), k -> { names.add(k); return names.size() - 1; });
             // groups with the same own listing weigh the same homes: their seekers are one request per region
             Map<Integer, Double> seekers = new LinkedHashMap<>();
             for (Group g : s.groups()) {
@@ -1468,13 +1469,16 @@ public final class HomeMarket {
                 Plan p = plan(s, e.getKey(), offs, infos, live, parking, rate);
                 for (int mi = 0; mi < p.mass.size(); mi++) {
                     requests.add(new HomeLoan.Request(e.getValue() * p.mass.get(mi), p.choices.get(mi)));
-                    plans.add(p); region.add(mi); cells.add(s.cell());
+                    plans.add(p); region.add(mi); cells.add(cell);
                 }
             }
         }
         mostRequests = Math.max(mostRequests, requests.size());
         double[][] got = HomeLoan.allocate(requests, supply);
-        Map<Bought, Double> bought = new LinkedHashMap<>();
+        // what each cell buys of each listing at each tier, a listing's table opened at its first sale and read out in the order the sales came
+        int steps = HomeLoan.DOWN_TIERS.length;
+        double[][] bought = new double[n][];
+        List<int[]> sales = new ArrayList<>();
         for (int r = 0; r < requests.size(); r++) {
             int[] choice = plans.get(r).choices.get(region.get(r)), tier = plans.get(r).tiers.get(region.get(r));
             double filled = 0;
@@ -1483,8 +1487,12 @@ public final class HomeMarket {
                 filled += q;
                 if (!(q > 1e-12 * supply[choice[j]])) continue;
                 Offering o = offs[choice[j]];
-                if (o.listings.size() == 1) bought.merge(new Bought(o.listings.get(0), cells.get(r), tier[j]), q, Double::sum);
-                else for (int li : o.listings) bought.merge(new Bought(li, cells.get(r), tier[j]), q * listings.get(li).left / o.supply, Double::sum);
+                int at = cells.get(r) * steps + tier[j];
+                for (int li : o.listings) {
+                    if (bought[li] == null) bought[li] = new double[names.size() * steps];
+                    if (bought[li][at] == 0) sales.add(new int[] { li, at });
+                    bought[li][at] += o.listings.size() == 1 ? q : q * listings.get(li).left / o.supply;
+                }
             }
             // funded households that every home they would take ran out of: demand the quote leans on (strikeTrades), told to the class of their first choice
             double unmet = requests.get(r).quantity() - filled;
@@ -1494,7 +1502,7 @@ public final class HomeMarket {
             }
         }
         List<Purchase> out = new ArrayList<>();
-        for (Map.Entry<Bought, Double> e : bought.entrySet()) out.add(new Purchase(e.getKey().listing(), e.getKey().cell(), e.getKey().tier(), e.getValue()));
+        for (int[] x : sales) out.add(new Purchase(x[0], names.get(x[1] / steps), x[1] % steps, bought[x[0]][x[1]]));
         return out;
     }
 

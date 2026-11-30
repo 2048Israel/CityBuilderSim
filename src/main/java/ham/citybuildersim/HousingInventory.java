@@ -62,9 +62,14 @@ public final class HousingInventory {
         return List.copyOf(result);
     }
 
+    /** One class of stock(), the first of its key, without the list of the others. */
     private Stock stock(Key key) {
-        return stock().stream().filter(s -> s.key().equals(key)).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Unknown housing class " + key));
+        if (key != null) for (BuildingsStacks s : stacks.get()) if (s.getBuilding().getId() == key.recipe()) {
+            HousingRecipe r = s.getBuilding().getHousingRecipe();
+            if (r != null) for (HousingRecipe.Dwelling d : r.mix()) if (d.id().equals(key.dwelling()))
+                return new Stock(key, r, d, s.getQuantity(), s.getUnderConstruction());
+        }
+        throw new IllegalArgumentException("Unknown housing class " + key);
     }
     private Holding held(Key key, Owner owner) {
         Map<Owner, Holding> row = holdings.get(key);

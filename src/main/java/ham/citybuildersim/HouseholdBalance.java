@@ -7154,7 +7154,31 @@ public class HouseholdBalance {
         public double homes, basis, behind, owedLoan, owedFee, owedTax, owedCost, latePrincipal, lateRate, lostHomes;
         /** The dollars first lent on the kind's contracts from `from` on (DataSave's homeContracts are the contracts); none without a loan. */
         public int from;
-        public double[] lent;
+        @com.google.gson.annotations.JsonAdapter(Packed.class) public double[] lent;
+    }
+
+    /**
+     * A row's contracts as one Base64 string of their doubles' bits, in order (HO1): a city of owners holds up to 360 in each of some thousands of
+     * rows, and the save wrote each on its own line (24 MB of a 35 MB save at month 913; packed, less than half).
+     */
+    static final class Packed extends com.google.gson.TypeAdapter<double[]> {
+        @Override public void write(com.google.gson.stream.JsonWriter out, double[] v) throws java.io.IOException {
+            if (v == null) { out.nullValue(); return; }
+            java.nio.ByteBuffer bytes = java.nio.ByteBuffer.allocate(v.length * Double.BYTES);
+            for (double d : v) bytes.putDouble(d);
+            out.value(java.util.Base64.getEncoder().encodeToString(bytes.array()));
+        }
+        @Override public double[] read(com.google.gson.stream.JsonReader in) throws java.io.IOException {
+            if (in.peek() == com.google.gson.stream.JsonToken.NULL) { in.nextNull(); return null; }
+            try {
+                byte[] bytes = java.util.Base64.getDecoder().decode(in.nextString());
+                if (bytes.length % Double.BYTES != 0) throw new com.google.gson.JsonParseException("A home row's loans are cut short");
+                java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(bytes);
+                double[] v = new double[bytes.length / Double.BYTES];
+                for (int i = 0; i < v.length; i++) v[i] = b.getDouble();
+                return v;
+            } catch (IllegalArgumentException e) { throw new com.google.gson.JsonParseException("A home row's loans cannot be read", e); }
+        }
     }
 
     /** Every position in the cells, per household, cell by cell and kind by kind, for the save. */

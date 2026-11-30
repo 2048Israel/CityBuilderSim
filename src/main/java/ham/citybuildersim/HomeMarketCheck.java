@@ -877,6 +877,13 @@ public class HomeMarketCheck {
         back.restoreHomePositions(gson.fromJson(gson.toJson(rows), new com.google.gson.reflect.TypeToken<List<HomeRow>>() { }.getType()),
                 gson.fromJson(gson.toJson(saved), new com.google.gson.reflect.TypeToken<List<HomeContracts.Contract>>() { }.getType()));
         check("the loans and their contracts are saved and read back, to the last bit", rows.size() == 2 && sameRows(rows, back.homePositionsForSave()) && sameContracts(saved, back.homeContracts().forSave()));
+        com.google.gson.JsonObject written = gson.toJsonTree(rows.get(0)).getAsJsonObject();
+        check("...a row's loans as one string of eight bytes a contract, however many there are", written.get("lent").isJsonPrimitive() && written.get("lent").getAsString().length() == 4 * ((rows.get(0).lent.length * Double.BYTES + 2) / 3));
+        written.addProperty("lent", "AAAA");
+        boolean cut = false;
+        try { gson.fromJson(written, HomeRow.class); } catch (com.google.gson.JsonParseException e) { cut = true; }
+        written.add("lent", com.google.gson.JsonNull.INSTANCE);
+        check("...refused when it is cut short, and none when there is none", cut && gson.fromJson(written, HomeRow.class).lent == null);
         boolean onward = true;
         for (int m = 1200; m < 1200 + 100; m++) {
             at[0] = m;

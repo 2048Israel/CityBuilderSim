@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 
 /**
  * The underwriting of a household mortgage, as pure arithmetic: what a cell's
@@ -251,34 +250,37 @@ public final class HomeLoan {
         int n = offers.size();
         if (n == 0 || !(b.savingsMean() > 0)) return out;
         Tier[][] t = new Tier[n][];
-        TreeSet<Double> savingsCuts = new TreeSet<>();
+        double[] needs = new double[n * DOWN_TIERS.length], means = new double[n * DOWN_TIERS.length + 1];
+        int c = 0, e = 1;                                                     // means[0] is the cell's poorest, 0
         for (int k = 0; k < n; k++) {
             t[k] = tiers(b, offers.get(k), rate);
-            for (Tier x : t[k]) savingsCuts.add(x.savings());
+            for (Tier x : t[k]) {
+                needs[c++] = x.savings();
+                if (x.income() < Double.POSITIVE_INFINITY) means[e++] = x.income();
+            }
         }
-        double[] s = toArray(savingsCuts);
+        Cuts savings = new Cuts(needs, c, b.savingsMean(), b.savingsSigma()), incomes = new Cuts(means, e, 1, b.incomeSigma());
         Map<Region, Double> merged = new LinkedHashMap<>();
-        for (int i = 0; i < s.length; i++) {
-            double sLo = s[i];
-            double sHi = i + 1 < s.length ? s[i + 1] : Double.POSITIVE_INFINITY;
-            double sMass = slice(sLo, sHi, b.savingsMean(), b.savingsSigma());
+        for (int i = 0; i < savings.at.length; i++) {
+            double sLo = savings.at[i];
+            double sMass = savings.slice(i, i + 1);
             if (!(sMass > 0)) continue;
             int[] band = new int[n];
-            TreeSet<Double> incomeCuts = new TreeSet<>();
-            incomeCuts.add(0.0);
+            boolean[] cut = new boolean[incomes.at.length];                   // the incomes this band is cut at
+            cut[incomes.of(0)] = true;
             for (int k = 0; k < n; k++) {
                 band[k] = -1;
                 for (int j = 0; j < t[k].length; j++) {
                     if (t[k][j].savings() <= sLo) band[k] = j;
                 }
                 if (band[k] >= 0 && t[k][band[k]].income() < Double.POSITIVE_INFINITY) {
-                    incomeCuts.add(t[k][band[k]].income());
+                    cut[incomes.of(t[k][band[k]].income())] = true;
                 }
             }
-            double[] u = toArray(incomeCuts);
-            for (int m = 0; m < u.length; m++) {
-                double uLo = u[m];
-                double uHi = m + 1 < u.length ? u[m + 1] : Double.POSITIVE_INFINITY;
+            for (int m = 0, next; m < cut.length; m = next) {
+                for (next = m + 1; next < cut.length && !cut[next]; ) next++;
+                if (!cut[m]) continue;
+                double uLo = incomes.at[m];
                 int[] vec = new int[n];
                 boolean any = false;
                 for (int k = 0; k < n; k++) {
@@ -287,29 +289,49 @@ public final class HomeLoan {
                     any |= can;
                 }
                 if (!any) continue;
-                double mass = sMass * slice(uLo, uHi, 1, b.incomeSigma());
+                double mass = sMass * incomes.slice(m, next);
                 if (!(mass > 0)) continue;
                 merged.merge(new Region(mass, vec), mass, Double::sum);
             }
         }
-        for (Map.Entry<Region, Double> e : merged.entrySet()) {
-            out.add(new Region(e.getValue(), e.getKey().tier));
+        for (Map.Entry<Region, Double> x : merged.entrySet()) {
+            out.add(new Region(x.getValue(), x.getKey().tier));
         }
         return out;
     }
 
-    private static double[] toArray(TreeSet<Double> set) {
-        double[] a = new double[set.size()];
-        int i = 0;
-        for (double d : set) a[i++] = d;
-        return a;
-    }
+    /** The distinct cuts of one lognormal margin in order, and the share between two of them; each cut's share is worked out once, when first asked for. */
+    private static final class Cuts {
+        final double[] at;
+        private final double mean, sigma;
+        private final double[] above, below;
 
-    /** The lognormal share in [lo, hi), from whichever tail keeps its digits (CellSpread's closed forms). */
-    private static double slice(double lo, double hi, double mean, double sigma) {
-        if (hi == Double.POSITIVE_INFINITY) return CellSpread.above(lo, mean, sigma);
-        if (lo >= mean) return Math.max(0, CellSpread.above(lo, mean, sigma) - CellSpread.above(hi, mean, sigma));
-        return Math.max(0, CellSpread.below(hi, mean, sigma) - CellSpread.below(lo, mean, sigma));
+        Cuts(double[] values, int count, double mean, double sigma) {
+            double[] a = Arrays.copyOf(values, count);
+            Arrays.sort(a);
+            int n = 0;
+            for (int i = 0; i < count; i++) if (n == 0 || Double.compare(a[i], a[n - 1]) != 0) a[n++] = a[i];
+            at = Arrays.copyOf(a, n);
+            this.mean = mean;
+            this.sigma = sigma;
+            above = new double[n];
+            below = new double[n];
+            Arrays.fill(above, Double.NaN);
+            Arrays.fill(below, Double.NaN);
+        }
+
+        /** Where a value that is one of the cuts stands. */
+        int of(double value) { return Arrays.binarySearch(at, value); }
+
+        private double above(int i) { return above[i] == above[i] ? above[i] : (above[i] = CellSpread.above(at[i], mean, sigma)); }
+        private double below(int i) { return below[i] == below[i] ? below[i] : (below[i] = CellSpread.below(at[i], mean, sigma)); }
+
+        /** The lognormal share from one cut to the next given (past the last: to no end), from whichever tail keeps its digits (CellSpread's closed forms). */
+        double slice(int lo, int hi) {
+            if (hi >= at.length || at[hi] == Double.POSITIVE_INFINITY) return above(lo);
+            if (at[lo] >= mean) return Math.max(0, above(lo) - above(hi));
+            return Math.max(0, below(hi) - below(lo));
+        }
     }
 
     /* ===================== sharing the homes ===================== */
