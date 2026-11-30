@@ -2910,7 +2910,7 @@ final class BankScreen {
     String stanceInfo(Bank bank) {
         return String.format("At or over its own target (%s) it lends freely. Between the %s minimum and the target a "
                 + "borrower's new lending - a building, a new mortgage - may grow its debt a little each month, more the "
-                + "nearer the target; under the minimum, none. Whatever its capital, while it stands it honours a "
+                + "nearer the target; under the minimum or on a restoration plan, none. Whatever its capital, while it stands it honours a "
                 + "business's working-capital line: the cover of a short month, up to %.0f%% of what the business owns.",
                 share1(bank.capitalTarget()), share1(bank.capitalMinimum()), bank.businessLoanToAssets() * 100);
     }
@@ -4175,11 +4175,12 @@ final class BankScreen {
 
     /** The payout rule (Capital 1948). */
     static String payoutInfo() {
-        return String.format("Under its target it keeps everything. Inside its band it pays out %.0f%% of its profit after "
+        return String.format("On a capital restoration plan it keeps its profit until %d consecutive adequate monthly closes. "
+                + "Under its target it keeps everything. Inside its band it pays out %.0f%% of its profit after "
                 + "tax, never so much that it would fall under the target; over the top it also returns a twelfth of the "
                 + "excess a month. Its desk buys its own shares back only with what it holds over its target, never taking "
                 + "it under, and issues new ones only while it is under it; it buys other companies' shares only while its "
-                + "capital carries them at the desk's weight.", Bank.PAYOUT_IN_BAND * 100);
+                + "capital carries them at the desk's weight.", Bank.RESTORATION_MONTHS, Bank.PAYOUT_IN_BAND * 100);
     }
 
     /** PAYOUT: its decision; last month's profit after tax with what it paid and bought back on it; what it held over its target and the top; the year's. */
@@ -4307,7 +4308,8 @@ final class BankScreen {
         return String.format("Each block is repaid whole at its %d-month anniversary, at par with its unpaid dividends: from "
                 + "what the bank holds over its target first, and the rest by selling new shares to the public - the "
                 + "households, then the world - which dilutes the city's own. Once none is left it buys the city's warrants "
-                + "back at their value, the same way. No common dividend is paid while any preferred dividend is owed.",
+                  + "back at their value, the same way. A capital restoration plan holds cash dividends and redemption "
+                  + "until release; the preferred still accrues. No common dividend is paid while any preferred dividend is owed.",
                 Bank.PREFERRED_REDEEM_MONTHS);
     }
 
@@ -4538,8 +4540,8 @@ final class BankScreen {
        the treasury (Game.acceptPreferredOffer()); a treasury short of it is
        offered two loans first, as the land office's cards side by side
        (Pieces.offerCard(), since 0.7.33; Build's statement page's until
-       then), then buys. Decline, and the bank asks again in
-       a quarter while it is still under its minimum.
+       then), then buys. The held restoration spell makes one offer; an
+       unanswered offer ends when the plan is released (BKH1).
        ===================================================================== */
 
     VBox preferredOffer() {

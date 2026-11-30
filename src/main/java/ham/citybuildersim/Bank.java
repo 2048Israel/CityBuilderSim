@@ -5367,7 +5367,7 @@ public class Bank {
         return RATIONED_GROWTH * x / (1 - x);
     }
 
-    /** True when it lends only what keeps its existing borrowers going: under the minimum, or failed. */
+    /** True while its restoration plan holds new lending, while raw capital is below minimum, or while failed. */
     public boolean lendsOnlyToKeepBorrowersGoing() {
         if (branches <= 0) return false;
         if (isInsolvent()) return true;
@@ -5880,7 +5880,7 @@ public class Bank {
     public String branchHoldReason() { return branchHoldReason(branches); }
     public String branchHoldReason(double standing) {
         if (inResolution) return "the bank has failed - it needs capital, not counters";
-        if (lendsOnlyToKeepBorrowersGoing()) return "the bank is restoring capital - it needs capital, not counters";
+        if (lendsOnlyToKeepBorrowersGoing()) return "capital restoration comes before new counters";
         if (standing <= 0) return getWeightedBook() > 0 ? null : "nobody is borrowing yet";
         if (!customersForAnother(standing)) {
             return String.format("%,.0f customers at %,.0f branch%s - a branch serves %,.0f, so there are none for another",
