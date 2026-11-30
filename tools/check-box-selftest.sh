@@ -92,6 +92,8 @@ LABEL='...the harnesses the edits picked, and no other'; ok sh -c "grep -q -- ' 
 set_ CcCheck 'FAILS: a fault of a file not added'; same 'an untracked harness' 4 CcCheck; rm "w1/$J/CcCheck.java"
 same 'the suite' 4
 LABEL='...the gate tier, the nightly one picked out'; ok sh -c "grep -q -- ' -f --gate JDK' '$TA/runs.log' && grep -q 'suite.*NEW\|NEW red' '$TA/out.box'"
+set_ NnCheck 'FAILS: a night fault'; same 'the suite with a nightly harness that changed' 4
+LABEL='...which runs on the box too'; ok grep -q 'NnCheck' out.box
 git -C w1 checkout -q -- "$J"; git -C w1 commit -q --allow-empty -m 'a commit not pushed'; same 'a commit not pushed, the tree clean' 0 AaCheck
 ran w1 --fast; B=$RC; LABEL='--fast goes nowhere: exit 0, no suite'; ok sh -c "[ '$B' = 0 ] && [ -z '$WHERE' ]"
 ran w1 --bogus; LABEL='a usage error is told before the box is asked: exit 2'; ok sh -c "[ $RC = 2 ] && ! grep -q '^box' '$TA/out.txt'"
