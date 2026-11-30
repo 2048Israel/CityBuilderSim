@@ -167,7 +167,8 @@ gives back what Windows holds.
   (GB7) uses the box only while it is free, and a gate, dry run, night or
   ensemble that comes stops it: start yours without asking. For one due in the
   next 10 minutes, `bash tools/check-box.sh --reserve ID [MINUTES]` keeps new
-  checks off; it ends by itself, or at `--release ID`.
+  checks off but ID's own (`now` after the minutes stops those that run: a quiet
+  slot for timing readings); it ends by itself, or at `--release ID`.
 - Before removing a worktree, check its session is done and its work is on
   origin, and grep `docs/queue` for references to its `target/` (2026-11-18:
   HN1's probe was lost to a `git worktree remove`).

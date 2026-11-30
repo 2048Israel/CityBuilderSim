@@ -13,8 +13,9 @@ set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 # Checks at once on the box (docs/queue/GB7-notes.md: measured).
 SLOTS=3
-# A run whose harnesses take less than this many of the box's seconds stays here: the trip costs more (measured there too).
-SHORT=12
+# A run whose harnesses take less than this many of the box's seconds stays here: the trip takes 15 s, and the laptop takes
+# three to four times the box's seconds, which meets it at 5 (measured there too).
+SHORT=5
 # The laptop takes a check the box does not while less than this percentage of its commit is taken (Jerus's 85% rule).
 ROOM=85
 # A caller the box has not heard for this many seconds is gone, and its run with it.

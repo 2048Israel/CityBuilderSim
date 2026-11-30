@@ -112,13 +112,19 @@ the compile, the pick, the maps, Stale and the tree stay on the laptop, as do `-
   looked into on the box.
 - **Free means nothing of the box's own there**: no gate, dry run, night or ensemble
   runs, waits or is reserved. `bash tools/check-box.sh --reserve ID [MINUTES]` (10)
-  reserves it for one that is due, `--release ID` ends that, and it ends by itself.
+  reserves it for one that is due, batch ID's own checks excepted; `--release ID` ends
+  that, and it ends by itself. With `now` after the minutes (a quiet slot for timing
+  readings) it stops the checks that run, too.
   One that comes anyway stops the check within seconds and waits for nothing: the
   check runs again, whole, on the laptop under 85% committed, else on whichever frees
   first. SLOTS_LINE
 - **A harness gets an hour there** (two on the laptop) instead of the gate's 1,740 s,
   so KeptCheck, LongPlaytest and CentralBankCheck are named like any other.
-- **A run too short for the trip stays.** SHORT_LINE
+- **A run too short for the trip stays.** The trip is 15 s (the clone, a compile, the
+  logs home) and the laptop takes three to four times the box's seconds, so under 5 of
+  the box's (`SHORT`) the laptop is sooner: BuildingDataCheck took 3 s against 15,
+  KnownRedsCheck 21-24 s against 19. What the box took last time is in
+  `~/.cbs-check-times.tsv`; a harness it has not timed goes there.
 - **A stopped caller or a dropped connection stops the run**, and its folder goes,
   scratch and all. A box that does not answer: the laptop, said, and one mail to
   `jerus` an outage.
