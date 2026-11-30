@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**274 harness files, 32,097 labelled assertions.** AllChecks runs 274 of them.
+**274 harness files, 32,101 labelled assertions.** AllChecks runs 274 of them.
 
 ## Which harnesses read which class
 
@@ -22150,7 +22150,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L464 ...and a materials industry with works standing (
   - L591 the fund's heaviest page is Search or Activity, the two costed (
 
-## KnownRedsCheck.java - 60 labelled assertions
+## KnownRedsCheck.java - 64 labelled assertions
 
 > The harness for AllChecks' known reds, time limit and resource admission.
 > 
@@ -22212,24 +22212,28 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L187 the full CPU window keeps the ceiling
   - L189 a new CPU sample replaces the oldest
   - L191 an unavailable CPU sample holds until it ages out
-- **L213 6. a harness and its descendants have a limit**
-  - L214 the fixture exercises the wait with a shorter limit than production
-  - L229 the fixture really started its never-ending descendant
-  - L234 a harness over its limit is counted failed
-  - L235 its failing line names the time limit
-  - L237 the never-ending descendant was ended with its parent
-  - L239 a harness that finishes in time keeps its own exit and output
-- **L249 8. a harness's own \"<Name>: N FAILED of TOTAL\" tally follows its assertions, live and in a kept run**
-  - L253 fixture: the tally headed by the harness's name is one of its three red lines
-  - L254 live: a covered assertion covers its exit and its own tally
-  - L256 live: the runner tags the tally known with the assertion
-  - L258 live: the tally without its total, as YoungBankCheck prints it, follows too
-  - L261 live: an uncovered assertion keeps itself, the exit and the tally NEW
-  - L265 a tally headed by another name is an assertion and stays NEW
-  - L266 counts and tallies alone never cover a red
-  - L274 kept: the shell and the common judge read fixture
-  - L277 kept: an untagged log of the tally is known red only
-  - L283 kept: a run the unmended runner tagged NEW is rejudged known red only
+- **L219 6. a harness and its descendants have a limit**
+  - L220 the fixture exercises the wait with a shorter limit than production
+  - L223 a builder's longer limit is taken
+  - L225 a shorter one never is
+  - L227 with none named, the gate's
+  - L237 asked whether a start is taken, answered
+  - L254 the fixture really started its never-ending descendant
+  - L259 a harness over its limit is counted failed
+  - L260 its failing line names the time limit
+  - L262 the never-ending descendant was ended with its parent
+  - L264 a harness that finishes in time keeps its own exit and output
+- **L274 8. a harness's own \"<Name>: N FAILED of TOTAL\" tally follows its assertions, live and in a kept run**
+  - L278 fixture: the tally headed by the harness's name is one of its three red lines
+  - L279 live: a covered assertion covers its exit and its own tally
+  - L281 live: the runner tags the tally known with the assertion
+  - L283 live: the tally without its total, as YoungBankCheck prints it, follows too
+  - L286 live: an uncovered assertion keeps itself, the exit and the tally NEW
+  - L290 a tally headed by another name is an assertion and stays NEW
+  - L291 counts and tallies alone never cover a red
+  - L299 kept: the shell and the common judge read fixture
+  - L302 kept: an untagged log of the tally is known red only
+  - L308 kept: a run the unmended runner tagged NEW is rejudged known red only
 
 ## LabourCheck.java - 288 labelled assertions
 
