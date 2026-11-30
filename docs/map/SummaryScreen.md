@@ -1,4 +1,4 @@
-# SummaryScreen.java - 1,560 lines · 33 methods · 8 constants · interface
+# SummaryScreen.java - 1,561 lines · 33 methods · 8 constants · interface
 
 `ham/citybuildersim/ui/SummaryScreen.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -23,7 +23,7 @@
 > model, CityNeeds - the list, its lines and SEATS AGAINST WHO WOULD COME
 > moved there whole - so the Build tab and the chip read the same verdicts.
 
-**Uses:** [CityNeeds](CityNeeds.md) (50), [Kept](Kept.md) (48), [Palette](Palette.md) (30), [CareType](CareType.md) (14), [BuildScreen](BuildScreen.md) (7), [BuildAdvice](BuildAdvice.md) (7), [ForeignAccounts](ForeignAccounts.md) (7), [PolicyScreen](PolicyScreen.md) (5), [Health](Health.md) (5), [LandManager](LandManager.md) (5), [Crime](Crime.md) (5), [UserInterface](UserInterface.md) (3), [Money](Money.md) (3), [PopulationManager](PopulationManager.md) (3), [PopulationCohorts](PopulationCohorts.md) (3), [PeopleScreen](PeopleScreen.md) (3), [Healthcare](Healthcare.md) (3), [WageBand](WageBand.md) (3), [EducationType](EducationType.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [EconomyManager](EconomyManager.md) (2), [BuildingManager](BuildingManager.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [LabourMarket](LabourMarket.md) (2), [Currency](Currency.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Pieces](Pieces.md) (1), [FinancesScreen](FinancesScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [Bank](Bank.md) (1)... and 7 more
+**Uses:** [CityNeeds](CityNeeds.md) (51), [Kept](Kept.md) (48), [Palette](Palette.md) (30), [CareType](CareType.md) (14), [BuildScreen](BuildScreen.md) (7), [BuildAdvice](BuildAdvice.md) (7), [ForeignAccounts](ForeignAccounts.md) (7), [PolicyScreen](PolicyScreen.md) (5), [Health](Health.md) (5), [LandManager](LandManager.md) (5), [Crime](Crime.md) (5), [UserInterface](UserInterface.md) (3), [Money](Money.md) (3), [PopulationManager](PopulationManager.md) (3), [PopulationCohorts](PopulationCohorts.md) (3), [PeopleScreen](PeopleScreen.md) (3), [Healthcare](Healthcare.md) (3), [WageBand](WageBand.md) (3), [EducationType](EducationType.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [EconomyManager](EconomyManager.md) (2), [BuildingManager](BuildingManager.md) (2), [UtilitiesHandler](UtilitiesHandler.md) (2), [LabourMarket](LabourMarket.md) (2), [Currency](Currency.md) (2), [CapitalFlows](CapitalFlows.md) (2), [Pieces](Pieces.md) (1), [FinancesScreen](FinancesScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [Bank](Bank.md) (1)... and 7 more
 
 **Used by (10):** [BankScreen](BankScreen.md), [BuildScreen](BuildScreen.md), [FinancesScreen](FinancesScreen.md), [GovernmentScreen](GovernmentScreen.md), [InfrastructureScreen](InfrastructureScreen.md), [KeptBench](KeptBench.md), [LandScreen](LandScreen.md), [PeopleScreen](PeopleScreen.md), [ServicesScreen](ServicesScreen.md), [UserInterface](UserInterface.md)
 
@@ -36,24 +36,24 @@
 | 139 | THE LEFT PANEL |
 | 277 | SUMMARY, OR DASHBOARD |
 | 448 | THE SUMMARY IS A PROBLEM LIST NOW. |
-| 733 | · · what needs you |
-| 771 | · · the symptoms |
-| 836 | · ECONOMY |
-| 867 | · BANK |
-| 903 | · TRADE - the city's edge, in one line. |
-| 938 | · THE TWO POCKETS, AND WHICH MONEY EACH IS IN. |
-| 1043 | · TAX |
-| 1065 | · LABOUR - and this is the one Jerus asked for by name. |
-| 1158 | · SCHOOLS |
-| 1196 | · PEOPLE |
-| 1214 | · HEALTH |
-| 1243 | · SAFETY (2026-09-11) |
-| 1273 | · RESOURCES |
-| 1304 | · LAND |
-| 1343 | · SECTOR CASH |
-| 1355 | · BUILDINGS, and this is where the folding pays for itself. |
-| 1433 | · THE VITALS, which are never folded away. |
-| 1465 | · AND WHATEVER IS ACTUALLY WRONG. |
+| 734 | · · what needs you |
+| 772 | · · the symptoms |
+| 837 | · ECONOMY |
+| 868 | · BANK |
+| 904 | · TRADE - the city's edge, in one line. |
+| 939 | · THE TWO POCKETS, AND WHICH MONEY EACH IS IN. |
+| 1044 | · TAX |
+| 1066 | · LABOUR - and this is the one Jerus asked for by name. |
+| 1159 | · SCHOOLS |
+| 1197 | · PEOPLE |
+| 1215 | · HEALTH |
+| 1244 | · SAFETY (2026-09-11) |
+| 1274 | · RESOURCES |
+| 1305 | · LAND |
+| 1344 | · SECTOR CASH |
+| 1356 | · BUILDINGS, and this is where the folding pays for itself. |
+| 1434 | · THE VITALS, which are never folded away. |
+| 1466 | · AND WHATEVER IS ACTUALLY WRONG. |
 
 ## Constants
 
@@ -80,7 +80,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 40 | 1521 | **type** `final class SummaryScreen` | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen folded sections - and the problem list that decides what goes red, dr... |
+| 40 | 1522 | **type** `final class SummaryScreen` | The left panel's content: the summary and the dashboard - the vitals, the alert block, the six lines that are always worth a glance or the thirteen folded sections - and the problem list that decides what goes red, dr... |
 | 45 | 1 | `SummaryScreen(UserInterface ui)` |  |
 
 ### HEADROOM, NOT SATISFACTION (lines 47-126)
@@ -115,7 +115,7 @@
 | 423 | 7 | `Label foldLink(String text, Runnable act)` |  |
 | 438 | 9 | `Label panelNote(String text)` | A caption inside an open section - a sub-heading, or a note. |
 
-### THE SUMMARY IS A PROBLEM LIST NOW. (lines 448-1560)
+### THE SUMMARY IS A PROBLEM LIST NOW. (lines 448-1561)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -127,14 +127,14 @@
 | 542 | 10 | `java.util.List<Watch> watchAll()` | Everything with a lever, measured against its own line: CityNeeds' list (0.7.24; it was measured here), each need with the door to the screen that answers it. |
 | 559 | 7 | `Runnable financesDoor(CityNeeds.Kind kind)` | Where a Finances row goes (0.7.32, the Finances spec's D17), through FinancesScreen.open() so it lands where it says rather than on the last page the tab had open (its B8): TREASURY on the hub, FALLS DUE on the hub's ... |
 | 573 | 47 | `Runnable goTo(CityNeeds.Go go)` | Where a need's row goes: the Build category that answers it, the land office, the builders' books, Finances, the bank, or the Policy page of the promise, the wage floor or the taxes - the doors watchAll() opened befor... |
-| 629 | 94 | `java.util.List<Watch> citySymptoms()` | The readings with no dial of their own. |
-| 724 | 3 | `void panelSummaryRows(VBox body)` |  |
-| 728 | 55 | `private void summaryRows(VBox body)` |  |
-| 785 | 18 | `VBox panelHeading(String text)` | A rule and a caption, dividing the panel's two halves. |
-| 812 | 3 | `void panelDashboardSections(VBox body)` | The thirteen sections, folded the way the player left them. |
-| 816 | 575 | `private void dashboardSections(VBox body)` |  |
-| 1397 | 4 | `void refreshCityPanel()` | The city panel, drawn kept (UP2): the nodes the last draw made, this month's figures set on them (ui.cityPool). |
-| 1402 | 128 | `private void drawCityPanel()` |  |
-| 1543 | 12 | `HBox careLine(String label, CareType care, double needed, double[] staffing)` | One coverage row: the percentage, and the two numbers behind it. |
-| 1557 | 3 | `String shorten(String name)` | Keeps building names inside the panel's fixed-width column. |
+| 629 | 95 | `java.util.List<Watch> citySymptoms()` | The readings with no dial of their own. |
+| 725 | 3 | `void panelSummaryRows(VBox body)` |  |
+| 729 | 55 | `private void summaryRows(VBox body)` |  |
+| 786 | 18 | `VBox panelHeading(String text)` | A rule and a caption, dividing the panel's two halves. |
+| 813 | 3 | `void panelDashboardSections(VBox body)` | The thirteen sections, folded the way the player left them. |
+| 817 | 575 | `private void dashboardSections(VBox body)` |  |
+| 1398 | 4 | `void refreshCityPanel()` | The city panel, drawn kept (UP2): the nodes the last draw made, this month's figures set on them (ui.cityPool). |
+| 1403 | 128 | `private void drawCityPanel()` |  |
+| 1544 | 12 | `HBox careLine(String label, CareType care, double needed, double[] staffing)` | One coverage row: the percentage, and the two numbers behind it. |
+| 1558 | 3 | `String shorten(String name)` | Keeps building names inside the panel's fixed-width column. |
 
