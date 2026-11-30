@@ -206,6 +206,22 @@ there is no pending offer immediately after that adequate load.
   `currency-compile.txt`, `viewport-currency.txt`, corresponding `.err` files,
   and `viewport-currency.exit` (0). All owned jobs ended before the next helper
   request.
+- Final native baseline on `21f902507`: BankStanceCheck, ReadPathCheck and
+  PolicyPreviewCheck pass. FundCheck's BKH1 offer assertions pass; section 10
+  has the already recorded HT1-H `a limit posts at its limit` red. SaveFileCheck
+  finds 18 pre-press every-field mismatches, all exactly
+  `economyManager.businessDebtManager.projectBank`: a bank reference after
+  loading versus the untouched founding city's null. Every saved JSON/byte
+  comparison and the new hold/legacy/continuation proofs pass. No mutant was
+  applied before this baseline diagnosis.
+
+★ `refreshCapitalDecision` now preserves an unopened project budget. It updates
+the stance scalars, then rebinds and refreshes the project allowance only when
+`projectBank` already exists. `setProjectBudget(Bank)` owns opening that desk;
+`restoreMoved` restores flow evidence and never opens it. The previous refresh
+unconditionally created a bank reference on load, explaining all 18 mismatches.
+This mends the lifecycle rather than excluding a field from the save law. The
+full save and native-credit checks must be rerun on the merged model.
 
 ★ The duration proof also holds equity strictly between minimum and target:
 eleven adequate closes retain the plan; the twelfth releases to REBUILDING,
