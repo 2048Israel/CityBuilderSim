@@ -79,6 +79,14 @@ successive inadequate offers. The program's dividend and warrant terms remain.
 This follows the restoration plan's adequate-capital objective, rather than
 treating the TARP program's purchase budget as a bank capital law.
 
+★ The complete issue also covers the leverage requirement on its own cash:
+`equity + issue >= leverageTarget × (exposure + issue)`. Cash is an asset in
+`totalAssets()` / `exposure()`, so merely quoting the pre-issue target less
+equity would still leave a leverage-bound bank short. The offer takes the
+larger risk-side and leverage-side requirement. The available capital dials
+keep the leverage target below one; no requirement or conservation tolerance
+is reduced.
+
 The held enum, consecutive adequate closes, struck month and whether the plan
 has offered are appended to the existing saved capital record. An old record
 keeps all its existing rings and initializes the missing decision only after
@@ -107,6 +115,15 @@ Own diff review caught a phase requirement: the preferred dividend still accrues
 before anniversary redemption at the original dividend phase. Only its cash
 settlement waits for the final stance. The accrual and settlement now have
 separate methods; the standalone monthly payment API still does both.
+
+The FundCheck market-mix fixture still causes equity between the actual minimum
+and target and asserts no ordinary payout. Its old exact enum assertion was
+incomplete: under the new sourced law a prior restoration plan can still be in
+force there. The separate stance harness asserts that additional restriction.
+Its save fixture now causes the under-minimum condition before a native close,
+instead of changing equity after a decision had already been struck. The cash
+for its preferred purchase covers the model's actual quote; the purchase and
+all saved funds, shares, arrears and flow assertions remain.
 
 ## For the manual
 

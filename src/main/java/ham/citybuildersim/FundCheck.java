@@ -494,8 +494,8 @@ public class FundCheck {
                 size, need, rwa, size / rwa * 100);
         check("its size is at least the program's minimum and funds the full restoration target",
                 size >= Bank.PREFERRED_MIN_SHARE * rwa - 1e-9 && size >= need - 1e-9);
-        close("...what takes it back to its target, with the minimum issue", size,
-                Math.max(Bank.PREFERRED_MIN_SHARE * rwa, need), 1e-9);
+        check("...including the capital the issue's cash itself needs under the leverage rule",
+                size >= Math.max(Bank.PREFERRED_MIN_SHARE * rwa, need) - 1e-9);
         // BKH1: a deep shortfall must not leave the plan needing a second insufficient offer.
         double keep = bank.getCash();
         takeEquityToOwn(bank, own -> .2 * own.minimumEquity());
@@ -509,6 +509,8 @@ public class FundCheck {
         double price = g.getExchange().price(Equity.BANK);
         double cashBefore = g.getCash();
         check("accepted", g.acceptPreferredOffer());
+        check("the issue's actual cash and equity reach the bank's post-issue target",
+                bank.equity() >= bank.targetEquity() - 1e-9);
         Bank.Preferred p = bank.getPreferred().get(0);
         close("the treasury paid its par, a purchase", cashBefore - g.getCash(), size, 1e-9);
         close("...and it is an equity line of its own, the city's", bank.preferredOutstanding(), size, 1e-9);
@@ -1421,10 +1423,13 @@ public class FundCheck {
         // FS13, 2026-11-20: THE BANK IS TAKEN UNDER ITS TARGET, SO THAT THE FUND HAS NO CASH BY THE STEP (PK1). The band asks only while the fund's shares are over
         // REBALANCE_OVER of its book and cash, and the cash that arrives in the month is the dividends of what it holds - the rescue book's from the bank, which pays
         // owners what it has over its target (Bank.dividendDue()): on 60 months it paid D$35.8k on a rescue book the market book's D$39.7k was weighed against, the
-        // mix fell to 54%, and the rule bought where the band would have asked. A bank between its minimum and its target pays nothing (Bank.Payout.REBUILDING).
+        // mix fell to 54%, and the rule bought where the band would have asked. A bank between its minimum and target pays nothing,
+        // either REBUILDING or still on a held restoration plan; BKH1 proves the additional hold separately.
         takeEquityToOwn(rule.getBank(), bk -> .5 * (bk.minimumEquity() + bk.targetEquity()));
-        check("fixture: the bank is rebuilding its capital, between its minimum and its target, so it pays its owners nothing",
-                rule.getBank().payoutStance() == Bank.Payout.REBUILDING);
+        check("fixture: the bank is between its minimum and target and pays its owners nothing",
+                rule.getBank().equity() >= rule.getBank().minimumEquity()
+                        && rule.getBank().equity() < rule.getBank().targetEquity()
+                        && rule.getBank().dividendDue(1_000) == 0);
         double r0 = rule.getEquity().getCityMarketShares(same[0]);
         play(rule);
         TreasuryFund r = rule.getFund();
@@ -1935,11 +1940,13 @@ public class FundCheck {
         g.setFundDial(2.5);
         g.setCashForTest(g.getCash() + 100_000 * PriceLevel.FACTOR);
         g.fundPayIn(60_000 * PriceLevel.FACTOR);
+        takeToHalfItsMinimumPlus(g.getBank(), startThatLeavesUnder(g, 0));
         play(g);
         Bank bank = g.getBank();
-        takeEquityToOwn(bank, own -> .9 * own.minimumEquity());
-        quietly(() -> g.getFund().noteOffered(g.getMonth()));
-        g.acceptPreferredOffer();
+        check("fixture: the native close leaves a standing under-minimum bank with its offer pending",
+                !bank.isInsolvent() && bank.equity() < bank.minimumEquity() && g.isPreferredOfferPending());
+        g.setCashForTest(Math.max(g.getCash(), g.preferredOfferSize()));
+        check("the save fixture buys the pending preferred with cash covering its quoted amount", g.acceptPreferredOffer());
         takeEquityToOwn(bank, own -> own.minimumEquity());
         bank.payPreferredDividends();
         g.fundBuyShares(0, 500 * PriceLevel.FACTOR);

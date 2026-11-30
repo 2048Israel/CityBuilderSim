@@ -2463,7 +2463,14 @@ public class Bank {
     }
 
     /** The plan's current room to its target; a temporary adequate month does not cancel its offer. */
-    private double preferredNeed() { return wantsPreferred() ? Math.max(0, targetEquity() - equity()) : 0; }
+    private double preferredNeed() {
+        if (!wantsPreferred()) return 0;
+        double need = Math.max(0, targetEquity() - equity());
+        // Preferred adds cash as well as equity. The leverage target applies to that new asset too:
+        // E + issue >= leverageTarget * (exposure + issue). Available capital dials keep the target below one.
+        double leverage = leverageTarget();
+        return Math.max(need, Math.max(0, leverage * exposure() - equity()) / (1 - leverage));
+    }
 
     /**
      * WHAT IT ASKS THE CITY FOR: the full amount to its target, at least
