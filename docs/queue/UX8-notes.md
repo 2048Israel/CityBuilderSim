@@ -136,8 +136,23 @@ code, was compiled apart and the cases run on it (FormatsCheck 19 red, CurrencyC
    tick's, "$0.001T · $0.01T · $0.1T · $1T"; ★ where the smallest would be over the nine characters the
    gutter has, the largest unit under it in which they all fit.
 
-Restated pins: MoneySignCheck (four rows: a price's cents at $400, $1,000, $5,000, $9,500), FormatsCheck's
-and the checks listed below.
+Restated pins: MoneySignCheck (four rows: a price's cents at $400, $1,000, $5,000 and $9,500) and
+FormatsCheck's own. Merging UX3 (0.9.233): the alerts' money is sums, their "times" a factor ("1.60×",
+where 30,698 of them read "30,698x"), and their chart's money axis is in one unit; AlertsCheck 0 fails.
+
+**The checks after the mends**, on main merged at 0.9.233 to 0.9.235: FormatsCheck, MoneySignCheck,
+MoneyWordsCheck, CurrencyCheck, AlertsCheck, FrameCheck, SectorStatementCheck, AutoBuildCheck, StaleCheck:
+0 fails; UiSteadyCheck and KeptCheck main's one red each (`-government-revenue`, UX10; the Profit page's
+policyRow, HT1-H). At 0.9.231: BankCheck, HistoryCheck, ChartCheck, PegAnchorCheck, DebtMoneysCheck,
+CentralBankStatementCheck, BuildCardCheck, ScaleCheck, LandCheck, LandClassCheck, ReadPathCheck,
+AgricultureCheck, AuctionCheck, BondCheck, BondPremiumCheck, BuildAdviceCheck, CallCheck,
+ConstructionControlCheck, CreditCheck, CurrencyRegimeCheck, DebtExchangeCheck, EducationCheck,
+FloatLinkCheck, FoodProcessingCheck, FundLedgerCheck, GoldMiningCheck, LandmassCheck, MortgageCheck,
+OilCheck, PolicyPreviewCheck, SaveFileCheck, TradeBandCheck, TradeCostCheck, TreasuryCheck, WellCheck,
+WorksFinanceCheck, WorldCheck, ZoningCheck: 0 fails; FundCheck, PriceLevelCheck and SectorFlowCheck main's
+lines; GlobeCheck's BUILD_MS (737 ms) and MapCheck's 80 ms screens red by this PC's load alone (the wall
+clock with other builders' JVMs on it). **The trace again**: the default LongPlaytest traced on the tree
+merged at 0.9.234: "All checks passed" and the eight md5s of section 3.
 
 ## 4. The pictures
 
@@ -169,6 +184,13 @@ market, Trade's month and currency, Build's farms, the sector's investors. No fi
 ("WORTH, $ BILLIONS", "in $ thousands") is cut, no column runs into the next; the top strip at 1,536 drops
 its short lines into their tooltips, as UX2 built it. The share's chart on a sector's Investors page reads
 "$466B" beside a quote of "$3.53M": main's, per founding share, and its (i) says so.
+
+**After REV-UX8's eight** (0.9.234 merged, the young town again at 1,536 by 864, 124 pictures): opened the
+bank's balance sheet ("in $ thousands, rounded" in both heads, "▲ <0.1" beside the set-aside), a sector's
+balance sheet and cash and debt ("$ thousands, rounded" heads its first column, nothing cut), the fund's
+portfolio, the bond market and the central bank's holdings. No head is cut, no row is taller. A probe of
+every page's words for a figure with cents from $100 to $10,000 found prices alone (the freight bands, a
+tonne's, a car's, a seat-month's, a rent).
 
 ## 5. For the manual
 
