@@ -198,6 +198,14 @@ there is no pending offer immediately after that adequate load.
   maps regenerated, zero firm Stale findings. This verifies the fixture cleanup
   compiles and the javadoc finding is mended. PID 35552 ended. Memory prevented
   starts at 86.72%, 87.89%, 85.48% and 86.53%; the run began at 84.24%.
+- The helper's cleanup verification subsequently finishes: guarded javac PID
+  30732 exits 0 (84.488% committed), and focused probe PID 34340 exits 0
+  (83.218%). The probe deliberately installs a distinct prior currency, runs
+  the actual native viewport fixture, and asserts that exact formatter object
+  is restored. All four crossings remain green. Logs in the helper's target:
+  `currency-compile.txt`, `viewport-currency.txt`, corresponding `.err` files,
+  and `viewport-currency.exit` (0). All owned jobs ended before the next helper
+  request.
 
 ★ The duration proof also holds equity strictly between minimum and target:
 eleven adequate closes retain the plan; the twelfth releases to REBUILDING,
