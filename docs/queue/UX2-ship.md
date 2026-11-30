@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX2-Ykco5ox9 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX2, the frame: the map as the ground — 2026-11-29, ready, see docs/queue/UX2-notes.md
 The first of the UI lane's builds, from UX1's four picks (all A). The city opens on its map, and every page lies over it:
