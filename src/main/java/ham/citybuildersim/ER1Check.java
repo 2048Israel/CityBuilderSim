@@ -428,6 +428,10 @@ public class ER1Check {
             every &= right;
         }
         check("every kind of paper the city can sell is counted once, whole", every && debt.getDebt().size() == kinds.length);
+        // ...none of the month's revenue moved between the two asks, so only the book did.
+        check("...and the bond that was lent with nothing owed is refused with the book owed, the quarter being the same",
+                g.getEconomyManager().getTaxIncome() * LongPlaytest.SERVICE_YEAR == revenue
+                && LongPlaytest.yearOfService(g) + LongPlaytest.yearOfServiceOn(g, lent) > quarter && !LongPlaytest.canService(g, lent));
 
         out.println("--- the book's coupons are its own: the market's rate does not move them ---");
         double book = LongPlaytest.yearOfService(g), quoteBefore = debt.quoteRate(0), dial = debt.getPolicyRate();

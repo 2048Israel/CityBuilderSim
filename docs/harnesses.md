@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**276 harness files, 32,314 labelled assertions.** AllChecks runs 276 of them.
+**276 harness files, 32,315 labelled assertions.** AllChecks runs 276 of them.
 
 ## Which harnesses read which class
 
@@ -10278,7 +10278,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L412 section 3's verdict was PAYS: the city fits the kit, so the driven share was below 1 in
   - L413 ...and the share it fell to is the share of the depots still lacking it (
 
-## ER1Check.java - 50 labelled assertions
+## ER1Check.java - 51 labelled assertions
 
 > The growth hold when a full city's treasury cannot buy a whole land offer, and its repair: the offer funded on the
 > land office's bond while a sector waits on ground (FB11).
@@ -10351,9 +10351,10 @@ _(this harness does not label its checks through a helper - it prints its findin
 - **L405 a year of service is each piece's own average year, coupons and principal, off its own schedule**
   - L427 ...
   - L430 every kind of paper the city can sell is counted once, whole
-- **L432 the book's coupons are its own: the market's rate does not move them**
-  - L443 premise: five points on the dial moved the rate the next bond is quoted
-  - L444 ...and a year of the book's service, its floating coupons apart, is what it was
+  - L432 ...and the bond that was lent with nothing owed is refused with the book owed, the quarter being the same
+- **L436 the book's coupons are its own: the market's rate does not move them**
+  - L447 premise: five points on the dial moved the rate the next bond is quoted
+  - L448 ...and a year of the book's service, its floating coupons apart, is what it was
 
 ## EarthCheck.java - 80 labelled assertions
 

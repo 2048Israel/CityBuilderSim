@@ -1,4 +1,4 @@
-# ER1Check.java - 454 lines · 16 methods · 2 constants · harnesses
+# ER1Check.java - 458 lines · 16 methods · 2 constants · harnesses
 
 `ham/citybuildersim/ER1Check.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -27,7 +27,7 @@
 > lent nothing. The long replays'
 > measurements belong in docs/queue/ER1-notes.md, docs/queue/FB11-notes.md and docs/queue/ARL1-notes.md.
 
-**Uses:** [LongPlaytest](LongPlaytest.md) (90), [Game](Game.md) (32), [Debt](Debt.md) (10), [LandParcel](LandParcel.md) (7), [LandManager](LandManager.md) (6), [LandMarket](LandMarket.md) (5), [GameFiles](GameFiles.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (4), [DebtManager](DebtManager.md) (4), [BuildingManager](BuildingManager.md) (3), [JobType](JobType.md) (3), [Investor](Investor.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [BuildAdvice](BuildAdvice.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [FloatingRateNote](FloatingRateNote.md) (2), [MoneyAudit](MoneyAudit.md) (1)
+**Uses:** [LongPlaytest](LongPlaytest.md) (94), [Game](Game.md) (32), [Debt](Debt.md) (10), [LandParcel](LandParcel.md) (7), [LandManager](LandManager.md) (6), [LandMarket](LandMarket.md) (5), [GameFiles](GameFiles.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (4), [DebtManager](DebtManager.md) (4), [BuildingManager](BuildingManager.md) (3), [JobType](JobType.md) (3), [Investor](Investor.md) (3), [BusinessInvestment](BusinessInvestment.md) (3), [BuildAdvice](BuildAdvice.md) (2), [ForeignAccounts](ForeignAccounts.md) (2), [FloatingRateNote](FloatingRateNote.md) (2), [MoneyAudit](MoneyAudit.md) (1)
 
 ## Constants
 
@@ -47,7 +47,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 423 | **type** `public class ER1Check` | The growth hold when a full city's treasury cannot buy a whole land offer, and its repair: the offer funded on the land office's bond while a sector waits on ground (FB11). |
+| 32 | 427 | **type** `public class ER1Check` | The growth hold when a full city's treasury cannot buy a whole land offer, and its repair: the offer funded on the land office's bond while a sector waits on ground (FB11). |
 | 38 | 4 | `static void check(String label, boolean ok)` |  |
 | 43 | 5 | `static void quietly(Runnable action)` |  |
 | 49 | 4 | `static long posts(BuildingManager buildings)` |  |
@@ -62,6 +62,6 @@
 | 308 | 42 | `static void overdrawn()` | An overdrawn treasury (REV-FB11): the funded look's bond covers the overdraft with the offer, as buyWhole()'s Game.landCashGap() counts it, and buys the offer. |
 | 352 | 5 | `static Debt sold(Game g, java.util.Set<Debt> before)` | A new piece of the city's paper, or the line a sale reopened: what the last sale left whose year of service is asked. |
 | 359 | 5 | `static double averageYear(Debt d)` | The average year of a piece's own schedule: everything it still pays over the years it was sold for, none less than one. |
-| 366 | 80 | `static void servicing()` | The test player's own test for borrowing (ARL1): principal and interest at the book's own coupons, from both sides of the quarter. |
-| 448 | 6 | `static double firstYear(Debt d)` | The first twelve payments of a piece, coupons and principal: a serial bond's average year, its slice and a year of its coupon. |
+| 366 | 84 | `static void servicing()` | The test player's own test for borrowing (ARL1): principal and interest at the book's own coupons, from both sides of the quarter. |
+| 452 | 6 | `static double firstYear(Debt d)` | The first twelve payments of a piece, coupons and principal: a serial bond's average year, its slice and a year of its coupon. |
 
