@@ -16,7 +16,8 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
 - **`AllChecks`**: `-Dcbs.harness.seconds` lengthens a harness's limit, never shortens it. Only a builder's run sets it: 3,600 s
   on the box, 7,200 s here. A gate's harness keeps GF1's 1,740 s (`KnownRedsCheck`, section 6, three assertions).
 - **`tools/gate-box.sh --heavy`**: one line, its own `heavy()` printed, for a check to give way to. Nothing else of it changed.
-- **`tools/check-box-selftest.sh`**: the whole of it on a faked box, 50 cases on the laptop and 70 on the box.
+- **`tools/check-box-selftest.sh`**: the whole of it on a faked box, 59 cases on the laptop and 79 on the box (the flock and
+  `/proc` ones).
 
 ## 2. The calls, and why (a star is one Jerus might make otherwise)
 
@@ -31,7 +32,10 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
 4. ★ **The order, (a): a reservation is a file a job's starter sets ahead.** `bash tools/check-box.sh --reserve ID [MINUTES]`
    (10 unless said) and `--release ID`; it ends by itself. While one stands no new check starts; a running one goes on until
    the job comes, which stops it anyway. One ID, one file, so two lanes' reservations do not undo each other. A job already
-   there or waiting there needs none: the check sees it.
+   there or waiting there needs none: the check sees it. A reservation lets its own batch's checks in, and with `now` after the
+   minutes it stops those that run: the orchestrator's case of 2026-11-30 01:12, when a check of mine landed in KT2's quiet slot
+   for timing readings, which no gate on the box spoke for. Without `now` a running check goes on (it loses nothing to a gate
+   that has not come).
 5. ★ **The order, (b): not taken.** A check does not start because its length would fit before a reserved start. His words are
    "if something going in next 5-10 minutes then no", and a job that comes early costs the check its work, so a fit saves
    little and adds a guess.
@@ -55,3 +59,13 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
 13. **Three goes with no verdict end the check red** (exit 1) instead of waiting for ever.
 14. **JVM options** beyond main's data files: plain `-Dx=y` ones go along, anything else keeps the run here and says which.
 
+## Where this stands (2026-11-30 03:25, before the laptop's restart at 05:00; taken out when the rest is written)
+
+- The code, its self-test (59 of 59 here, 79 of 79 on the box) and the docs are in; main 0.9.229 (UX2) is merged.
+- Left: `SLOTS` (measured by `target/measure.sh slots`: 1 to 5 checks of nine middle harnesses at once), the pick of 26 and the
+  three long harnesses on the box (`pick`, `long`), then the table, `docs/gatebox.md`'s SLOTS_LINE, the ship file, the named
+  harnesses (KnownRedsCheck, TimingCheck, StaleCheck), "mends at".
+- Measured: the trip 15 s (BuildingDataCheck 15 s against 3.0 here; KnownRedsCheck 19 s twice against 21.4 and 24.3), so SHORT 5.
+  The laptop's pick of 26 (27 harnesses with CardCheck's BuildCardCheck): 3,135 s at 79-85% committed, two reds of the laptop
+  alone, KeptCheck 3,133 s (a policyRow not found under the pointer) and CopperRefiningCheck 2,045 s (a 28-minute limit of its
+  own). To see: both green on the box.
