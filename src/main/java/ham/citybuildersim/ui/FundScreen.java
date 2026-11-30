@@ -890,11 +890,28 @@ final class FundScreen {
 
     /* ------------------------------ the record ------------------------------ */
 
-    /** One line of Activity: its month, what happened, who, the units, the money, what it realized, the lot to open, and lines it holds (a month's rule trades together). */
+    /**
+     * One line of Activity: its month, what happened, who, the units, the money, what it realized, the lot to open, and lines it holds (a month's
+     * rule trades together; a month's write-downs of the bonds of one sector, `down`).
+     */
     record Act(int month, String what, String by, String units, String money, Pnl realized, String key, boolean fromLog,
-               List<Act> inside) { }
+               List<Act> inside, String down) {
 
-    /** The record's lines, newest first, grouped: a month's rule trades on one side of one market are one line with the lots inside. */
+        Act(int month, String what, String by, String units, String money, Pnl realized, String key, boolean fromLog, List<Act> inside) {
+            this(month, what, by, units, money, realized, key, fromLog, inside, null);
+        }
+
+        /** What the line is kept and opened under: its month and its words, or the sector a line of write-downs holds (its words are figures). */
+        String fold() {
+            return "fund:act:" + month + ":" + (down == null ? what : "down:" + down);
+        }
+    }
+
+    /**
+     * The record's lines, newest first, grouped: a month's rule trades on one side of one market are one line with the lots inside, and so are a
+     * month's write-downs of one sector's bonds. WHY (FAR1, 2026-11-30): a default writes down every bond of its sector, so each lot of a sector in
+     * trouble has a row every month it has one; they were drawn a row a lot, 321 of 394 rows and 3,974 nodes of a played city's last 12 months.
+     */
     static List<Act> acts(Game g, String group, String key, int months) {
         List<FundView.Line> lines = FundView.activity(g, group, key);
         if (months > 0) lines = lines.stream().filter(l -> g.getMonth() - l.month() < months).toList();
@@ -904,10 +921,28 @@ final class FundScreen {
     /** The visible part of the record, with the same grouping on every page. */
     static List<Act> acts(Game g, List<FundView.Line> lines, String key) {
         List<Act> out = new ArrayList<>();
+        boolean[] inAnother = new boolean[lines.size()];
         int i = 0;
         while (i < lines.size()) {
+            if (inAnother[i]) {
+                i++;
+                continue;
+            }
             FundView.Line l = lines.get(i);
             FundLedger.Activity a = l.row();
+            String sector = key == null ? FundView.writtenDownSector(g, l) : null;
+            if (sector != null) {
+                // The month's write-downs of this sector, wherever the month's other rows stand between them: one line, at the newest of them.
+                List<FundView.Line> down = new ArrayList<>();
+                for (int j = i; j < lines.size() && lines.get(j).month() == l.month(); j++) {
+                    if (!sector.equals(FundView.writtenDownSector(g, lines.get(j)))) continue;
+                    inAnother[j] = true;
+                    down.add(lines.get(j));
+                }
+                out.add(down.size() == 1 ? act(g, l) : writtenDown(g, sector, down));
+                i++;
+                continue;
+            }
             if (a != null && !a.hand() && (FundLedger.BUY.equals(a.kind()) || FundLedger.SELL.equals(a.kind())) && key == null) {
                 // The rule's same-month, same-side trades in one market: one line.
                 boolean bondRow = a.key() != null && a.key().startsWith("B:");
@@ -925,7 +960,7 @@ final class FundScreen {
                 else {
                     String verb = FundLedger.BUY.equals(a.kind()) ? "bought" : "sold";
                     FundView.ActivityTotals totals = FundView.activityTotals(lines.subList(i, j));
-                    out.add(new Act(a.month(), "The rule " + verb + " " + totals.trades() + (bondRow ? " bonds" : " companies' shares"),
+                    out.add(new Act(a.month(), "The rule " + verb + " " + totals.lines() + (bondRow ? " bonds" : " companies' shares"),
                             "the rule", "", d(g, totals.money()), FundLedger.SELL.equals(a.kind()) ? pnl(sym(g), totals.realized(), Double.NaN) : null,
                             null, false, inside));
                 }
@@ -936,6 +971,22 @@ final class FundScreen {
             i++;
         }
         return out;
+    }
+
+    /** A month's write-downs of one sector's bonds as one line, every figure its lots' sum, the lots inside. */
+    static Act writtenDown(Game g, String sector, List<FundView.Line> down) {
+        FundView.ActivityTotals totals = FundView.activityTotals(down);
+        int off = 0;
+        List<Act> inside = new ArrayList<>();
+        for (FundView.Line l : down) {
+            if ("gone".equals(l.row().note())) off++;
+            inside.add(act(g, l));
+        }
+        String what = off == totals.lines() ? "Written off: " + off + " " + sector + " bonds, their face gone"
+                : "Written down: " + totals.lines() + " " + sector + " bonds, " + d(g, totals.units()) + " of their face"
+                + (off > 0 ? ", " + off + " of them written off" : "");
+        return new Act(down.get(0).month(), what, "the model", "", totals.money() > 0 ? d(g, totals.money()) : "",
+                totals.realized() != 0 ? pnl(sym(g), totals.realized(), Double.NaN) : null, null, false, inside, sector);
     }
 
     /** One line, in words. */
@@ -2259,8 +2310,9 @@ final class FundScreen {
             FlowPane chips = chipStrip(GROUPS, group, Palette.SIZE_LABEL, pick -> { group = pick; activityMonths = ACTIVITY_MONTHS; redraw(); });
             return sectionHead("WHAT IT DID", "Every trade the rule and your orders made, what the fund was paid, "
                     + "what went in and out of it, and what happened to it, newest first. A month's trades by the rule in "
-                    + "one market are one line: open it for the lots. Before this build kept a record, the rescues and the "
-                    + "fund's and the bank's decisions fill in, from the decision log.", chips);
+                    + "one market are one line, and so are a month's write-downs of one sector's bonds: open it for the lots. "
+                    + "Before this build kept a record, the rescues and the fund's and the bank's decisions fill in, from the "
+                    + "decision log.", chips);
         }));
         FundView.ActivityRecord record = FundView.activityRecord(g, group, activityMonths);
         page.getChildren().add(Kept.scope("recent", () -> {
@@ -2294,7 +2346,7 @@ final class FundScreen {
         }
     }
 
-    /** The months on show, with the rule's trades still opening to their lots. */
+    /** The months on show, the grouped lines (the rule's trades, a sector's write-downs) opening to their lots. */
     VBox activityRows(Game g, List<Act> rows) {
         VBox column = Kept.column(0);
         int lastMonth = Integer.MIN_VALUE;
@@ -2308,7 +2360,7 @@ final class FundScreen {
                     return m;
                 }));
             }
-            String k = "fund:act:" + a.month() + ":" + a.what();
+            String k = a.fold();
             column.getChildren().add(Kept.scope("act:" + k, () -> actRow(g, a, true, "")));
             if (!a.inside().isEmpty() && open.contains(k)) {
                 for (Act inner : a.inside()) {
@@ -2324,7 +2376,7 @@ final class FundScreen {
     HBox actRow(Game g, Act a, boolean dated, String extra) {
         // Kept (KP5, KP2b): a grouped line is made with its caret and its hand, once, not made plain and then given them.
         boolean opens = !a.inside().isEmpty();
-        String k = "fund:act:" + a.month() + ":" + a.what();
+        String k = a.fold();
         Label what = words((opens ? (open.contains(k) ? "▾ " : "▸ ") : "") + a.what(), Palette.SIZE_LABEL + 1, Palette.TEXT_BODY, opens);
         HBox.setHgrow(what, Priority.ALWAYS);
         what.setMaxWidth(Double.MAX_VALUE);
