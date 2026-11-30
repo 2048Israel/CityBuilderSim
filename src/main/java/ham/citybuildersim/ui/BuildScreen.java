@@ -879,15 +879,16 @@ public final class BuildScreen {
      * @param group what it is compared within: its bars' scale and its tags
      * @param c     the category whose page it is on
      * @param m     the picked ring on a city page; null on a market page
+     * @param homes the housing forecast the page's homes are weighed on, one to a draw (BuildCard.homes(), KT3); null on a page with none
      */
-    StackPane card(BuildCard.Figures f, BuildCard.Group group, BuildAdvice.Category c, BuildAdvice.Measure m) {
+    StackPane card(BuildCard.Figures f, BuildCard.Group group, BuildAdvice.Category c, BuildAdvice.Measure m, HousingMarket.Forecast homes) {
         // Kept (KP3): a card is a scope keyed by its building, so a card that appears on a page does not shift its
         // neighbours onto each other's nodes; each part that comes and goes inside it is a scope of its own.
-        return Kept.scope("card:" + f.template().getName(), () -> cardOf(f, group, c, m));
+        return Kept.scope("card:" + f.template().getName(), () -> cardOf(f, group, c, m, homes));
     }
 
     /** ...the card's body, drawn inside its scope. */
-    private StackPane cardOf(BuildCard.Figures f, BuildCard.Group group, BuildAdvice.Category c, BuildAdvice.Measure m) {
+    private StackPane cardOf(BuildCard.Figures f, BuildCard.Group group, BuildAdvice.Category c, BuildAdvice.Measure m, HousingMarket.Forecast homes) {
         BuildingsTemplate template = f.template();
         String key = template.getName();
         boolean afford = f.price() <= ui.game.getCash();
@@ -920,7 +921,9 @@ public final class BuildScreen {
             VBox where = Kept.scope("port", () -> portChooser(template, () -> { if (repriced[0] != null) repriced[0].run(); }));
             if (where != null) face.getChildren().add(where);
         }
-        if (f.market()) face.getChildren().add(Kept.scope("investors", () -> investorsLine(template)));
+        // ...weighed once (KT3), for its line here and for the estimate on its stat card.
+        BuildCard.Investors inv = f.market() ? BuildCard.investors(ui.game, template, homes) : null;
+        if (inv != null) face.getChildren().add(Kept.scope("investors", () -> investorsLine(template, inv)));
         // ...and a materials building's own lines (0.7.142, batch I13): where it stands, how its sector weighs it, its power,
         // its old metal and who buys what it makes (THE MATERIALS' LINES).
         if (BuildCard.materials(ui.game, template)) face.getChildren().add(Kept.scope("materials", () -> materialsBlock(template)));
@@ -958,7 +961,7 @@ public final class BuildScreen {
             if (pave != null) face.getChildren().add(pave);
         }
 
-        VBox cover = Kept.scope("cover", () -> statCover(template, f));
+        VBox cover = Kept.scope("cover", () -> statCover(template, f, inv));
         Label info = Kept.scope("info", () -> infoDot(key, cover));
         // A pointer left over the (i) across a redraw has kept the cover open, but sends no mouse-entered to a kept node.
         Kept.give(cover.visibleProperty(), pinnedStats.contains(key) || info.isHover());
@@ -1685,8 +1688,7 @@ public final class BuildScreen {
      * the owner's Investors page, which keeps the rules it builds by;
      * the tooltip carries the whole word and the investors' estimate.
      */
-    HBox investorsLine(BuildingsTemplate t) {
-        BuildCard.Investors inv = BuildCard.investors(ui.game, t);
+    HBox investorsLine(BuildingsTemplate t, BuildCard.Investors inv) {
         String word = inv.word();
         String[] said = investorsWords(inv);
         // ...the Truck Depot's line is Freight's own (FR4): "Freight would build one: 18 trucks over its depots' room".
@@ -2539,7 +2541,7 @@ public final class BuildScreen {
      * the cover asks for no height of its own and the card's stack stretches
      * it over the face.
      */
-    VBox statCover(BuildingsTemplate t, BuildCard.Figures f) {
+    VBox statCover(BuildingsTemplate t, BuildCard.Figures f, BuildCard.Investors inv) {
 
         // Kept (KP3): the sentences, the figures, the wages and the investors' estimate are a scope each (the sentences
         // vary in number, the wages and the estimate come and go), and a figure is a scope keyed by its label.
@@ -2605,9 +2607,9 @@ public final class BuildScreen {
         // ...and on a market card, what the investors reckon one would make
         // its owner a month (BusinessInvestment.estimatedMonthlyProfit()):
         // after its wages, so it can be a loss where the value added is not.
-        if (f.market()) {
+        if (inv != null) {
             body.getChildren().addAll(Kept.scope("estimate", () -> {
-                Label est = Kept.label("Investors' estimate: " + money(BuildCard.investors(ui.game, t).estimate())
+                Label est = Kept.label("Investors' estimate: " + money(inv.estimate())
                         + " a month to its owner.");
                 est.setWrapText(true);
                 est.setMaxWidth(NEED_CARD - 28);
@@ -4035,7 +4037,7 @@ public final class BuildScreen {
             orderBar = Kept.scope("order bar", () -> Kept.column(0));
             javafx.scene.layout.FlowPane cards = Kept.scope("cards", () -> {
                 javafx.scene.layout.FlowPane flow = cardsFlow();
-                for (BuildCard.Figures f : group.cards()) flow.getChildren().add(card(f, group, c, on));
+                for (BuildCard.Figures f : group.cards()) flow.getChildren().add(card(f, group, c, on, null));
                 return flow;
             });
 
@@ -4045,7 +4047,7 @@ public final class BuildScreen {
             for (BuildCard.Group extra : groups.subList(1, groups.size())) {
                 beyond.addAll(Kept.scope("group:" + extra.title(), () -> {
                     javafx.scene.layout.FlowPane more = cardsFlow();
-                    for (BuildCard.Figures f : extra.cards()) more.getChildren().add(card(f, extra, c, null));
+                    for (BuildCard.Figures f : extra.cards()) more.getChildren().add(card(f, extra, c, null, null));
                     return List.<javafx.scene.Node>of(groupHead(extra), more);
                 }));
             }
@@ -4618,10 +4620,12 @@ public final class BuildScreen {
 
             // The order bar first: each card reprices into it as it is drawn.
             orderBar = Kept.scope("order bar", () -> Kept.column(0));
-            for (BuildCard.Group group : BuildCard.groups(ui.game, c.name(), null)) {
+            List<BuildCard.Group> groups = BuildCard.groups(ui.game, c.name(), null);
+            HousingMarket.Forecast homes = BuildCard.homes(ui.game, groups);
+            for (BuildCard.Group group : groups) {
                 page.getChildren().addAll(Kept.scope("group:" + group.title(), () -> {
                     javafx.scene.layout.FlowPane cards = cardsFlow();
-                    for (BuildCard.Figures f : group.cards()) cards.getChildren().add(card(f, group, c, null));
+                    for (BuildCard.Figures f : group.cards()) cards.getChildren().add(card(f, group, c, null, homes));
                     return List.<javafx.scene.Node>of(groupHead(group), cards);
                 }));
             }
