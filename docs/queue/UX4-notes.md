@@ -216,7 +216,9 @@ UiSteadyCheck's known 055; KeptCheck: to its section 103, red on the known polic
 UX8's own two (the loss word, `scheduleRow`'s reflective signature), which its dry run met and UX8 mends. KT3's, UX8's, FAR1's
 and KT4's changelog blocks are under this batch's in the ship file (the orchestrator, 17:14: they ship inside it); none queues.
 
-Main 0.9.237 (FC3, 0f89da9c0) merged: the generated docs alone conflicted, `--fast` clean; @@FC3@@
+Main 0.9.237 (FC3, 0f89da9c0) merged: the generated docs alone conflicted, `--fast` clean; BuildCardCheck, NeedsBarCheck,
+BuildAdviceCheck, ForeignCrewsCheck, AlertsCheck and FormatsCheck green on it. UX8's mend (e892e4c0c: KeptCheck whole on its
+tree, main's policyRow alone red) and main's records (5514bd914) merged after it; `--fast` clean.
 
 ## 8. For the manual
 
