@@ -84,7 +84,7 @@ import ham.citybuildersim.ui.ReplayMoveProbe;
  *      back on fires it, a key still down when Follow stops is released once, and the game menus are the model's own list;
  *  11. replay's copy leaves the player's prefs alone (TR2-G): a copy of the prefs holds the player's values, changes to it leave
  *      his in memory as they were, and its save writes to no folder and says no; in the real window (skipped where JavaFX cannot
- *      start) a click on the drawer's pin and on the construction tab outside the copy changes the player's prefs and saves them,
+ *      start) a click on the construction tab outside the copy changes the player's prefs and saves them,
  *      in the copy changes the copy's only (his prefs in memory and his file unchanged after a prefs save too, and no prefs file
  *      in the copy's folder), and after leaving the replay the first prefs save is his own values and his clicks save again.
  */
@@ -1786,7 +1786,7 @@ public class ReplayCheck {
         GameFiles files = GameFiles.scratch("replayprefs");
         GamePrefs mine = new GamePrefs();
         mine.setFullScreen(false);
-        mine.setDrawerPinned(true);
+        mine.setPanelDashboard(true);
         mine.setPinnedLeft("population");
         mine.setTrucksOnMap(false);
         helper("the player's prefs are saved to the scratch folder first", mine.save(files));
@@ -1795,12 +1795,12 @@ public class ReplayCheck {
         GamePrefs copy = mine.copyForReplay();
         helper("a replay's copy of the prefs holds the player's values and is marked a copy, which his are not",
                 gson.toJson(copy).equals(gson.toJson(mine)) && copy.isDetached() && !mine.isDetached() && !gson.toJson(copy).contains("detached"));
-        copy.setDrawerPinned(false);
+        copy.setPanelDashboard(false);
         copy.setConstructionOpen(true);
         copy.setPinnedLeft("realGdp");
         copy.setTrucksOnMap(true);
         helper("changing the copy leaves the player's prefs in memory as they were",
-                mine.isDrawerPinned() && !mine.isConstructionOpen() && "population".equals(mine.getPinnedLeft()) && !mine.isTrucksOnMap());
+                mine.isPanelDashboard() && !mine.isConstructionOpen() && "population".equals(mine.getPinnedLeft()) && !mine.isTrucksOnMap());
         GameFiles other = GameFiles.scratch("replayprefs-other");
         helper("the copy's save says no and writes nothing, to the player's folder or to any other",
                 !copy.save(files) && !copy.save(other) && Arrays.equals(disk, bytesOrNull(file)) && !Files.exists(other.getDirectory().resolve(GamePrefs.FILE)));

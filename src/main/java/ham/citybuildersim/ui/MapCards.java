@@ -25,7 +25,7 @@ import java.util.function.Supplier;
 
 /**
  * What stands over the map on the ground (UX5): the small card of the building clicked, beside it, and the legend of the
- * buildings a page has lit, at the map's top left.
+ * buildings a page has lit, at the map's top left under the alert row.
  *
  * <p>WHY. UX1's study (docs/queue/UX1-notes.md, mockups 2, 5 and 9): the map is the ground of every screen, so a click on it
  * should say what was clicked, and a page about some of the city's buildings should show where they are. Frame lays the pages;
@@ -47,6 +47,9 @@ final class MapCards {
 
     /** How far off its building the card stands, and how near the view's edge it comes. */
     static final double CARD_GAP = 12, EDGE = 8;
+
+    /** How far down the ground both boxes keep clear: the alert row's band (AlertRow), held with no alert up too, so one that comes or goes moves neither. */
+    static final double TOP = AlertRow.TOP + AlertRow.MARK + AlertRow.GAP;
 
     /** The most kinds the lit legend names: the rest are counted on a line. */
     static final int LEGEND_ROWS = 6;
@@ -282,15 +285,15 @@ final class MapCards {
         follow();
     }
 
-    /** Both boxes where they stand in the frame drawn last: the card beside its building, the legend at the map's top left. */
+    /** Both boxes where they stand in the frame drawn last: the card beside its building, the legend at the map's top left under the alert row. */
     private void follow() {
         MapView map = hooked;
         if (map == null) return;
         boolean clear = !filming();
         legend.setVisible(clear && lit != null);      // never managed: it is laid by hand
         if (lit != null) {
-            legend.setTranslateX(left + EDGE + Frame.GUTTER / 4);
-            legend.setTranslateY(EDGE + 4);
+            legend.setTranslateX(left + AlertRow.LEFT);
+            legend.setTranslateY(TOP);
         }
         MapFrame f = open == null || !clear ? null : map.planeFrame();
         double[] b = f == null ? null : MapLit.screenBox(f, open);
@@ -303,7 +306,7 @@ final class MapCards {
         if (x + cw > vw - EDGE) x = b[0] - CARD_GAP - cw;
         double y = (b[1] + b[3]) / 2 - ch / 2;
         x = Math.max(left + EDGE, Math.min(x, vw - cw - EDGE));
-        y = Math.max(EDGE, Math.min(y, vh - ch - EDGE));
+        y = Math.max(TOP, Math.min(y, vh - ch - EDGE));
         card.setTranslateX(Math.rint(x));
         card.setTranslateY(Math.rint(y));
     }

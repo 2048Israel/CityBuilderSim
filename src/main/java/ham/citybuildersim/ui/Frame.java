@@ -64,8 +64,8 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel. None yet: every page opens wide and unchanged in UX2, and each page row adds its screens. */
-    static final Set<String> NARROW = Set.of();
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN);
 
     private final UserInterface ui;
 
@@ -83,6 +83,9 @@ final class Frame {
 
     /** The zoom and the legend's door, at the gutter's foot. */
     final VBox zoom = new VBox(6);
+
+    /** The alert row (UX3), laid with the rest of the frame at every draw. */
+    final AlertRow alerts;
 
     final Kept.Pool pathPool = new Kept.Pool();
     private final Kept.Pool groundPool = new Kept.Pool();
@@ -119,6 +122,7 @@ final class Frame {
 
     Frame(UserInterface ui, ScrollPane page) {
         this.ui = ui;
+        this.alerts = new AlertRow(ui);
         this.cards = new MapCards(ui);
         // The map never pushes the window: whatever its canvas measures, the ground takes the stage's size and clips to it.
         ground.setMinSize(0, 0);
@@ -237,8 +241,12 @@ final class Frame {
         String shown = key(path());
         if (!shown.equals(shownKey)) restoreTicket++;
         shownKey = shown;
-        cards.place(modeName());
         Kept.draw(pathPool, this::drawPath);
+        // The alert row (UX3): under the strip, past the panel where it is out and under the land office's map head where that is; in the
+        // path line over the wide sheet.
+        alerts.place(!menu && !cinematic, now == WIDE, now == PANEL ? PANEL_WIDTH : tools ? map.sideRoom() : 0, tools ? map.headRoom() : 0,
+                AlertRow.CLOSE_ROOM + (narrow.contains(screen) ? AlertRow.FOLD_ROOM : 0));
+        cards.place(modeName());
     }
 
     /** The sheet laid for a mode, when the mode changes. */
@@ -384,6 +392,7 @@ final class Frame {
         shownKey = null;
         restoreTicket++;
         wide = false;
+        alerts.unpoint();
         cards.forget();
     }
 
@@ -574,6 +583,17 @@ final class Frame {
                     }
                 }
             }
+            case "alerts" -> {
+                AlertsScreen s = ui.alertsScreen;
+                p.add(new Crumb("Alerts", "alerts|" + AlertsScreen.ALL, s::openList));
+                if (s.kind() != null) {
+                    ham.citybuildersim.Alerts.Kind k = s.kind();
+                    p.add(new Crumb(s.words(), "alerts|" + k, () -> s.open(k)));
+                } else if (!AlertsScreen.ALL.equals(s.tab())) {
+                    String tab = s.tab();
+                    p.add(new Crumb(tab, "alerts|" + tab, () -> s.openTab(tab)));
+                }
+            }
             case "reports" -> p.add(new Crumb("History", "reports", ui.historyScreen::showHistoryMenu));
             case "rankings" -> p.add(new Crumb("Rankings", "rankings", ui.rankingsScreen::showRankingsMenu));
             default -> { }
@@ -602,17 +622,18 @@ final class Frame {
             kids.add(Kept.scope("crumb" + at, () -> crumb(c, at > 0, last, link)));
         }
 
+        // (UX5) A page over the map with buildings of its own: the map comes forward with them lit. In the panel they light beside it.
+        // It stands with the path, clear of the alert row at the line's right.
+        if (!panel && cards.pageLights()) {
+            kids.add(Kept.scope("lights", () -> button(Icons.MAP, "On the map", "The map with this page's buildings lit",
+                    () -> cards.showPage(path.isEmpty() ? null : path.get(path.size() - 1)))));
+        }
         Region gap = Kept.scope("gap", () -> {
             Region g = Kept.region();
             HBox.setHgrow(g, Priority.ALWAYS);
             return g;
         });
         kids.add(gap);
-        // (UX5) A page over the map with buildings of its own: the map comes forward with them lit. In the panel they light beside it.
-        if (!panel && cards.pageLights()) {
-            kids.add(Kept.scope("lights", () -> button(Icons.MAP, "On the map", "The map with this page's buildings lit",
-                    () -> cards.showPage(path.isEmpty() ? null : path.get(path.size() - 1)))));
-        }
         if (panel) {
             kids.add(Kept.scope("wide", () -> button(Icons.EXPAND, "Wide", "The page over the whole map", () -> {
                 wide = true;
