@@ -5134,12 +5134,47 @@ final class SectorScreen {
     static javafx.scene.paint.ImagePattern hatch(String colour, double opacity) {
         return HATCHES.computeIfAbsent(colour + "@" + opacity, k -> {
             int n = 8;
-            javafx.scene.image.WritableImage tile = new javafx.scene.image.WritableImage(n, n);
             javafx.scene.paint.Color on = javafx.scene.paint.Color.web(colour, .85 * opacity),
                     off = javafx.scene.paint.Color.web(colour, .14 * opacity);
-            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) tile.getPixelWriter().setColor(x, y, (x + y) % n < 3 ? on : off);
-            return new javafx.scene.paint.ImagePattern(tile, 0, 0, n, n, false);
+            return new javafx.scene.paint.ImagePattern(stillImage(n, (x, y) -> (x + y) % n < 3 ? on : off), 0, 0, n, n, false);
         });
+    }
+
+    /**
+     * A square image of these colours that never changes, read from a PNG made here. WHY not a WritableImage (FAR1): a shape filled with a pattern over an
+     * image that can change listens to that image for as long as the image lives, and HATCHES' live as long as the game, so every hatched bar and stripe ever
+     * drawn was held, and through its parents the whole page it stood on - each Operations page built new, 34 of 34 (KeptTimingCheck).
+     */
+    static javafx.scene.image.Image stillImage(int n, java.util.function.BiFunction<Integer, Integer, javafx.scene.paint.Color> colour) {
+        java.nio.ByteBuffer rows = java.nio.ByteBuffer.allocate(n * (1 + 4 * n));
+        for (int y = 0; y < n; y++) {
+            rows.put((byte) 0); // the row as it is, no filter
+            for (int x = 0; x < n; x++) {
+                javafx.scene.paint.Color c = colour.apply(x, y);
+                for (double part : new double[] { c.getRed(), c.getGreen(), c.getBlue(), c.getOpacity() }) rows.put((byte) Math.round(part * 255));
+            }
+        }
+        java.util.zip.Deflater deflater = new java.util.zip.Deflater();
+        deflater.setInput(rows.array());
+        deflater.finish();
+        byte[] packed = new byte[rows.capacity() + 64];
+        int length = deflater.deflate(packed);
+        deflater.end();
+        java.nio.ByteBuffer png = java.nio.ByteBuffer.allocate(8 + 3 * 12 + 13 + length);
+        png.putLong(0x89504e470d0a1a0aL);
+        chunk(png, "IHDR", java.nio.ByteBuffer.allocate(13).putInt(n).putInt(n).put(new byte[] { 8, 6, 0, 0, 0 }).array(), 13); // eight bits a part, red green blue alpha
+        chunk(png, "IDAT", packed, length);
+        chunk(png, "IEND", new byte[0], 0);
+        return new javafx.scene.image.Image(new java.io.ByteArrayInputStream(png.array()));
+    }
+
+    /** One chunk of a PNG: its length, its name, its bytes and their CRC. */
+    private static void chunk(java.nio.ByteBuffer png, String name, byte[] bytes, int length) {
+        int from = png.putInt(length).position();
+        png.put(name.getBytes(java.nio.charset.StandardCharsets.US_ASCII)).put(bytes, 0, length);
+        java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+        crc.update(png.array(), from, 4 + length);
+        png.putInt((int) crc.getValue());
     }
 
     /** The hatchings made so far, by colour and opacity (hatch()'s cache). */

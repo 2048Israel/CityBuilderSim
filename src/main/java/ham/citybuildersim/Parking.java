@@ -528,7 +528,7 @@ public final class Parking {
      *
      * Read from the cells' sums, struck once a list of leases (KT4, 2026-11-30): the list is never changed, only put in another's place, so the sums
      * are its own for as long as it is the list in force. WHY: every call scanned every lease, and a household statement calls it for each cell of its
-     * row: Household money draws several hundred statements, 10 ms of its redraw and more.
+     * row: Household money draws several hundred statements, and at month 2,229 the scans were 37 of its redraw's 39 ms.
      */
     public double billFor(String cell, double count) {
         if (!(count > 0)) return 0;
