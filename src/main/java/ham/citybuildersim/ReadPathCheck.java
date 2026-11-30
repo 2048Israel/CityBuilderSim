@@ -1242,6 +1242,7 @@ public class ReadPathCheck {
             SectorFlow.plant(sec);
             BuildCard.SectorInvestors si = BuildCard.sectorInvestors(g, sec);
             BuildCard.wordKind(si.word(), si.theirs(), si.landBlocked());
+            BuildCard.sectorBuildings(g, sec);
             BuildCard.groupOf(g, sec);
             BuildCard.categoryOf(g, sec);
             BuildCard.noteOf(g, sec);

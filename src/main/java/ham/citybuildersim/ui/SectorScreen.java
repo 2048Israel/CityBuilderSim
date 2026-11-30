@@ -292,7 +292,8 @@ final class SectorScreen {
      */
     static boolean noWordYet(Game game, List<Sector> order) {
         for (Sector s : order) {
-            if (!BuildCard.sectorInvestors(game, s).word().isEmpty()) return false;
+            String word = game.getLastInvestment(s.key());
+            if (word != null && !word.isEmpty()) return false;
         }
         return true;
     }
@@ -3932,7 +3933,7 @@ final class SectorScreen {
                         + "investors' estimate is what one would make its owner a month, after wages, at the sector's "
                         + "operating rate.",
                 hint("a row opens it on Build"))));
-        page.getChildren().add(Kept.scope("buildings", () -> buildingsList(si)));
+        page.getChildren().add(Kept.scope("buildings", () -> buildingsList(BuildCard.sectorBuildings(ui.game, sector))));
 
         /* ------------------------- its equipment (R5) ------------------------- */
         // Only where the model has a piece to show (a city founded the 1900 way, with a stack that has one known): a played city's page is as it was.
@@ -4120,12 +4121,12 @@ final class SectorScreen {
     }
 
     /** Each building it can put up: its icon and name, how many stand and are on site, its value added, the investors' estimate, and its first gate. */
-    VBox buildingsList(BuildCard.SectorInvestors si) {
+    VBox buildingsList(List<BuildCard.Investors> weighed) {
         BuildingManager bm = ui.game.getBuildingManager();
         // The buildings the investors list that the Build menu has a template for, in their order.
         List<BuildCard.Investors> shown = new ArrayList<>();
         List<BuildingsTemplate> templates = new ArrayList<>();
-        for (BuildCard.Investors inv : si.buildings()) {
+        for (BuildCard.Investors inv : weighed) {
             BuildingsTemplate t = null;
             for (BuildingsTemplate x : bm.getTemplates()) if (x.getName().equals(inv.building())) { t = x; break; }
             if (t == null) continue;

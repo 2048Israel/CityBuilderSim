@@ -378,7 +378,7 @@ public class MoneyWordsCheck {
      * published statement: a page with such a head ("$ millions") says "rounded" beside one.
      */
     static void rounded(String whose, Map<String, Set<String>> pages) {
-        java.util.regex.Pattern head = java.util.regex.Pattern.compile("(?i)(\$|\bkr) (thousands|millions|billions|trillions)\b"),
+        java.util.regex.Pattern head = java.util.regex.Pattern.compile("(?i)([$]|\\bkr) (thousands|millions|billions|trillions)\\b"),
                 says = java.util.regex.Pattern.compile("(?i)(thousands|millions|billions|trillions), rounded|worth rounded");
         List<String> silent = new ArrayList<>();
         int heads = 0;
