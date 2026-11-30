@@ -177,11 +177,23 @@ there is no pending offer immediately after that adequate load.
   actual offer title/card, content and scroller above that boundary. The
   full named `BankStanceCheck` passes on `130bf2b4a` plus the helper's proof
   patch. Section 106 also passes in the full `KeptCheck`, including the
-  existing page navigation, scroll and reshape laws. That longer run is still
-  in progress; its later Finances fixture has sold 0 of its six paper types.
+  existing page navigation, scroll and reshape laws. The full `KeptCheck`
+  finishes with one failed assertion: its later Finances fixture has sold 0
+  of its six paper types.
   The exact assertion is already recorded under HT1-H in
   `docs/notes/known-reds.txt`: the native default-cap and Fill-it attempts issue
   nothing in a moved played city. No paper premise or sale check is changed.
+  Logs: `../codex-BKH1-late-ui/target/late-KeptCheck.log`,
+  `late-BankStanceCheck.log`, `late-final.txt` and `late-final.exit`.
+  The wrapper exits 1 because Stale also finds an orphaned `refreshBank`
+  javadoc on that older checkpoint; `47eefad9f` already places the new method
+  above the original method's complete javadoc. The final `--fast` will verify
+  that correction on the integrated source.
+- The UI fixture now restores `Currency.writing()` in its final cleanup, even
+  when bench release fails. The paper fixture's direct double-valued native
+  Fill-it calls bypass that formatter, so this is proper fixture isolation,
+  not a claimed paper-sale mend. The helper correctly started no cleanup JVM
+  at 85.25% or 86.01% committed memory; the integrated compile must verify it.
 
 ★ The duration proof also holds equity strictly between minimum and target:
 eleven adequate closes retain the plan; the twelfth releases to REBUILDING,
@@ -217,8 +229,12 @@ all saved funds, shares, arrears and flow assertions remain.
 ## For the manual
 
 The bank's capital restoration status is a monthly decision. A temporary rise
-above minimum does not end its plan; sustained adequate capital does. The bank's
-actual equity and minimum remain visible separately.
+above minimum does not end its plan; twelve consecutive adequate monthly closes
+do. The bank's actual equity and minimum remain visible separately. The plan
+makes one capital offer, sufficient for the bank's target including the added
+cash exposure. Accepting or declining it makes no second offer in that spell;
+release ends any unanswered offer. Preferred dividends still accrue during the
+hold, while cash dividends and redemption wait for release.
 
 ## Left for Jerus
 

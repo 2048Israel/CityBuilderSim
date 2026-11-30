@@ -4270,6 +4270,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
     /** Section 106, BKH1: alternating native closes keep the actual offer card above a derived viewport boundary. */
     static void bankOfferViewportProof() throws Exception {
+        Currency writing = Currency.writing();
         System.out.println("\n--- 106: the held capital offer keeps a bank page across alternate raw minimum crossings ---");
         int fixtureFails = BankStanceCheck.fails;
         Game waiting = fx(() -> BankStanceCheck.nativeCity("kept-offer"));
@@ -4337,7 +4338,11 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                     heights[0], heights[1], boundary);
             check("106 native fixture retained every early healthy-capital and actual-writer premise", BankStanceCheck.fails == fixtureFails);
         } finally {
-            fx(() -> { on.release(); off.release(); return null; });
+            try {
+                fx(() -> { on.release(); off.release(); return null; });
+            } finally {
+                Currency.use(writing);
+            }
         }
     }
 
