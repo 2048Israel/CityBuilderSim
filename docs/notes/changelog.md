@@ -18,6 +18,30 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.229 — UX2, the frame: the map as the ground — 2026-11-29, ready, see docs/queue/UX2-notes.md
+The first of the UI lane's builds, from UX1's four picks (all A). The city opens on its map, and every page lies over it:
+the rail's minimap is gone, and the map's key folds behind a door under the zoom, bottom right. The 84 px header is one
+52 px strip: the clock and speed, then the treasury, population, GDP, inflation, out of work and the rate, each a label
+in its area's colour over its figure and short line (which yields to its tooltip in a 1,536 window), then Needs you,
+the building chip (the construction strip's tab until now), the rating, the inbox and Menu, moved from the rail's foot.
+ui/Frame holds the 560 px panel beside the rail and the wide sheet over the dimmed map to a 44 px gutter, each under a
+path line (Back, the crumbs, Wide, close): Back and Esc step up a level, a crumb's page keeps its scroll, and the same
+rail button again closes it. No page has its narrow form yet (UX9-UX13), so every page opens wide, unchanged. The keys
+1-9 and 0 press the first ten rail buttons, Esc folds the sheet, then the panel, and Space pauses. A month keeps every
+scroller on a page at its pixel, on every page, and a toast coming or going keeps the page's (UX1's F3, Kept.Places).
+FrameCheck proves the frame in the real window;
+the model is untouched (the trace's eight md5s are main's).
+
+### 0.9.228 — MKR1, Markets' clearing takes the whole bid when covered — 2026-11-29, ready, see docs/queue/MKR1-notes.md
+Main's latent rounding, found at R1g's second dry run. A market gave each buyer bid x fill / bid of the local fill,
+and each seller its piece take x offer / offered; with the offers covering the bids these round a step either way in
+about one bid in twelve, and a step low was bought from the world. On R1g's path RefineryCheck's 600-house town met it
+at m18: 9.09e-13 barrels (2^-40) of crude imported against "imported == 0"; BA1 had dodged it by holding 1900's deaths
+off. Now a covered buyer takes its whole bid and imports nothing (Markets.share()), and the pieces the sellers give add
+up to the take (handOver(): each its pro rata piece, the one with most on offer the rest). MarketClearCheck proves it and
+goes red on the old lines; RefineryCheck runs 1900's deaths again. Every clearing's last digits move: the 80-run ensemble
+on 0.9.227 passes (M1 0; F1 two ZERO_HOT runs, seed 3 from m204 and seed 15 at m82, both WM1's line, for the baseline's six).
+
 ### 0.9.227 — BPM1, the bank's purchased bond premiums carried — 2026-11-29, ready, see docs/queue/BPM1-notes.md
 The bank now carries a premium it pays for the city's paper at cost and earns it off over the paper's life by the interest method,
 to the first call on a callable line, as a real bank's book at amortised cost does (the OCC's Bank Accounting Advisory Series, 1A
