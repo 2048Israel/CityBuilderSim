@@ -1,3 +1,4 @@
+<!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX2-Ykco5ox9 -->
 <!-- readiness: provisional -->
 ## changelog
 ### {next} — UX2, the frame: the map as the ground — 2026-11-29, ready, see docs/queue/UX2-notes.md
@@ -15,3 +16,4 @@ FrameCheck proves the frame in the real window;
 the model is untouched (the trace's eight md5s are main's).
 ## known-reds
 UiSteadyCheck | -build-industry | UX2 | 2026-11-29 | F3 mended by UX2: a kept draw holds every scroller on the page in pixels (Kept.Places, FrameCheck 13), and section 4 is green on all 123 pages, under Monocle as on the box (UX2-notes 9 and 10)
+KeptCheck | Profit page: a policyRow was found on the page of this city, to put the pointer on | HT1-H | 2026-11-30 | Red on plain main ddbe3a946 (0.9.228) on this PC as on the box's UX2 dry run 3, the same line at the same month (Taxes' Profit page at 3681): section 80 wants a policyRow (a row with a click) on that month's page and main's played city has none to put the pointer on. A fixture that finds its condition in main's played city instead of causing it; KeptCheck is nightly, so MKR1's gate, whose model move it follows, did not run it. UX2 touches no model and not PolicyScreen; docs/queue/UX2-notes.md 14

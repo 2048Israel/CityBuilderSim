@@ -465,3 +465,17 @@ a month lands, Space pauses it. No mouse event comes between. The place, 240 px 
 The scene-wide filter and the scroller leaving its scene have no case of their own: one case was asked for, and the focus
 is the one it takes. FrameCheck all OK in both displays; UiSteadyCheck under Monocle "lose their place 0, of 123", F2 (054)
 its one red. KeptCheck was last run in full before this (section 12).
+
+## 14. Dry run 3 (2026-11-30)
+
+`cbs-gate-UX2-Ykco5ox9`, on `f05d35bbd` (main `ddbe3a946`, 0.9.228, merged). FrameCheck all OK and UiSteadyCheck "lose their
+place 0, of 123" on the box: F3's red is gone there. It stopped on one new red, KeptCheck's section 80: "Policy's Taxes ›
+Profit page: a policyRow was found on the page of this city, to put the pointer on".
+
+**The cause is main's.** KeptCheck run on plain `ddbe3a946`, on the PC, is red on the same line, with the page at the same
+month (3681): section 80 wants a row with a click on that month's Profit page, and main's played city has none.
+0.9.226 and 0.9.227 had one (dry run 2, BPM1's gate). KeptCheck is nightly, so MKR1's gate (0.9.228) did not run it. The
+same red is in ASH4-A's dry run, whose own model change moved the city. UX2 touches no model and not PolicyScreen.
+
+It is named in the ship file under HT1-H (a fixture that finds its condition in main's played city instead of causing it).
+The kept run judged again with that row: exit 3, known reds only.
