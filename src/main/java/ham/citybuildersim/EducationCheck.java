@@ -61,8 +61,8 @@ import java.nio.file.Path;
  * their students seeded part way through a course (finishing()); the sections on a lived city (a licence belongs to a person, through a save, the
  * city's books) are identities whose breadth is the played state. The price, the wait, the report card, the grant, the loan and the price of a place do the same: one
  * town fed the one lever (subsidy, a pool set wide, students seeded with seeded(), the basket based and the level set, a hand-fed poor town)
- * and the month or the course stepped by hand, where they were cities played hundreds of months. The one section still reading a condition off a played city is
- * "the queue for a job includes the overqualified", which builds the city it reads.
+ * and the month or the course stepped by hand, where they were cities played hundreds of months. HT1-H causes the qualification queue on
+ * two hand-fed markets with the same posts and college holders, moving only the surplus workers from below college to above it.
  */
 public class EducationCheck {
 
@@ -990,96 +990,8 @@ public class EducationCheck {
            filed one band up. The price said full and the opportunity said
            empty, out of the same city in the same month.
 
-           The schooled fixture is exactly that city, so it can say so.
-
-           ONE BAND UP SINCE 0.7.18 (re-caused). Workers take the best-paid job
-           they qualify for now (PopulationManager, fillByBand()), and this
-           city's unskilled posts - its schools make diploma-holders of nearly
-           everyone - are short of hands and pay more than its diploma posts.
-           So the graduates who come down pass through the diploma jobs into
-           the unskilled ones, and the diploma queue is only the workers who
-           would still take a diploma post at that wage: 4,634 for 4,467 posts
-           against 6,430 for 4,848 on 0.7.17. Read against its own 2,744
-           holders or against that queue, the chance is 1.00 or 0.97, not the
-           .15 apart the premise asks for (0.7.17: 1.00 or 0.79). The flood
-           this section is about is still in the city, one band up: its
-           university graduates, 7,143 of them for 680 university posts, queue
-           for the college jobs, 7,923 for 5,113 posts against 2,009
-           college-holders of their own. So the section reads the college band.
-           Every assertion and every factor is the one it had.
            ==================================================================== */
-        System.out.println("\n--- the queue for a job includes the overqualified ---");
-
-        /*
-         * THIS SECTION'S OWN CITY (FS16). The schooled city section 11 read until it was caused: the ladder, the unskilled arrivals held, played
-         * 300 months, so that the graduates have come down into the college work above them. This section is not caused yet (it reads a
-         * played city's queue and is not in the sweep's rows); the city it read is made here, as it was.
-         */
-        Game schooled = city(GameFiles.scratch("educheck-none-b"));
-        quietly(() -> {
-            schooled.getMigration().holdArrivals(WageBand.NONE);
-            schools(schooled);
-            schooled.simulateMonths(300);
-        });
-
-        double[] queue = schooled.getPopulationManager().supplyByBand();
-        double[] ownHeads = schooled.getPopulationManager().workforceByBand();
-        double[] open = schooled.getPopulationManager().staffablePostsByBand();
-        double[] chance = schooled.getMigration().getLastOpportunity();
-        int dip = WageBand.COLLEGE.ordinal();   // the band the graduates flood (see above)
-
-        System.out.printf("   at m%d college jobs %,.0f - %,.0f college-holders, but %,.0f in the queue"
-                + " once the graduates come down.  opportunity %.2f%n",
-                schooled.getMonth(), open[dip], ownHeads[dip], queue[dip], chance[dip]);
-
-        assertTrue("fixture: graduates really have come down into college work",
-                queue[dip] > ownHeads[dip] * 1.2);
-
-        /* -------------------------------------------------------------------
-           THIS PREMISE USED TO READ `open[dip] > ownHeads[dip]` - "on its own
-           workers alone the market would look open" - and it was literally true
-           of the fixture until 2026-09-07, when rent became a market.
-
-           What happened to it is worth writing down, because it is a fixture
-           changing under a mechanic rather than a mechanic breaking. Scarcity
-           pricing made housing profitable to supply for the first time, so this
-           city built 67% more homes (4,529 -> 7,560) and grew 28% (14,676 ->
-           18,921). A bigger city with the same forty-seven schools makes more
-           graduates than its shops make jobs: diploma-holders went 1,801 ->
-           3,126 while diploma POSTS went 2,242 -> 2,685, and the inequality
-           flipped.
-
-           It cannot be bought back. Adding five Food Processing Plants - six
-           hundred diploma posts on paper - moved staffable diploma posts by
-           eighty-two, because BusinessInvestment simply built fewer shops with
-           the land and the money. The post count is an equilibrium of this
-           city, not a dial.
-
-           So the premise is now stated as the thing it was always protecting:
-           that the two readings of the same market DIFFER, materially, which is
-           what makes the next assertion mean anything. That is a weaker
-           sentence and a stronger test - the old one could have passed on a
-           city where the gap was a rounding error.
-           ------------------------------------------------------------------- */
-        assertTrue("fixture: the two readings of this market really do differ",
-                queue[dip] > ownHeads[dip] * 1.5
-                        && Migration.opportunity(open[dip], ownHeads[dip])
-                           > Migration.opportunity(open[dip], queue[dip]) + .15);
-        assertTrue("...and it is not: the queue is what counts",
-                chance[dip] < Migration.opportunity(open[dip], ownHeads[dip]) - .05);
-        /*
-         * Compared by which of the two it is NEARER, not by equality. The
-         * opportunity was struck mid-month, before this month's arrivals and
-         * job update landed, so the end-of-month arrays cannot reproduce it
-         * exactly - a flow cannot be read off the state a month ended in, and
-         * an equality here would be asserting that it can.
-         */
-        double fromQueue = Migration.opportunity(open[dip], queue[dip]);
-        double fromOwn   = Migration.opportunity(open[dip], ownHeads[dip]);
-        assertTrue("the opportunity read is the queue's, not the band's own",
-                Math.abs(chance[dip] - fromQueue) < Math.abs(chance[dip] - fromOwn));
-        assertTrue("nobody is ever written off entirely - the floor holds",
-                Migration.opportunity(0, 1_000_000) == Migration.OPPORTUNITY_FLOOR);
+        qualificationQueue();
 
         /* ============ 13. THE GRANT IS A MENU ============
 
@@ -1797,6 +1709,66 @@ public class EducationCheck {
         cleanUp(root);
         System.out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
+    }
+
+    /** The workforce of the qualification-queue markets (HT1-H), held fixed while surplus unskilled workers become university graduates. */
+    static final long QUEUE_WORKFORCE = 4_000;
+
+    /** The college holders in both qualification-queue markets (HT1-H), fewer than the college posts so their own-band reading is open. */
+    static final double QUEUE_COLLEGE_HEADS = 500;
+
+    /** The ungated college posts in both qualification-queue markets (HT1-H), well below the queue once surplus graduates compete for them. */
+    static final long QUEUE_COLLEGE_POSTS = 1_000;
+
+    /** The ungated university posts in both qualification-queue markets (HT1-H), few enough to leave most of the surplus graduates competing below. */
+    static final long QUEUE_UNIVERSITY_POSTS = 100;
+
+    /** The university graduates in the surplus qualification market (HT1-H), leaving enough below their level to separate the two readings by over .15. */
+    static final double QUEUE_UNIVERSITY_HEADS = 2_000;
+
+    /** HT1-H: a queue caused by qualified surplus workers, with the less-qualified surplus beside it as a control. */
+    static void qualificationQueue() {
+        System.out.println("\n--- the queue for a job includes the overqualified ---");
+        double[] controlHeads = new double[WageBand.values().length];
+        controlHeads[WageBand.COLLEGE.ordinal()] = QUEUE_COLLEGE_HEADS;
+        double[] graduateHeads = controlHeads.clone();
+        graduateHeads[WageBand.UNIVERSITY.ordinal()] = QUEUE_UNIVERSITY_HEADS;
+        long[] posts = new long[JobType.values().length];
+        posts[JobType.COLLEGE_BUSINESS.ordinal()] = QUEUE_COLLEGE_POSTS;
+        posts[JobType.UNIV_SCIENCE.ordinal()] = QUEUE_UNIVERSITY_POSTS;
+        PopulationManager control = LabourCheck.handFed(QUEUE_WORKFORCE, controlHeads, posts, new double[JobType.values().length]);
+        PopulationManager graduates = LabourCheck.handFed(QUEUE_WORKFORCE, graduateHeads, posts, new double[JobType.values().length]);
+        Migration controlArrivals = LabourCheck.arrivalsOnce(LabourCheck.pricedOn(control), control);
+        Migration graduateArrivals = LabourCheck.arrivalsOnce(LabourCheck.pricedOn(graduates), graduates);
+
+        // No arrivals are applied to either population manager: these arrays and the actual draw read the same native fill.
+        // Ungated posts preserve the real qualification ladder; surplus unskilled workers cannot take college work.
+        double[] queue = graduates.supplyByBand();
+        double[] ownHeads = graduates.workforceByBand();
+        double[] open = graduates.staffablePostsByBand();
+        double[] chance = graduateArrivals.getLastOpportunity();
+        int dip = WageBand.COLLEGE.ordinal();
+        System.out.printf("   college jobs %,.0f - %,.0f college-holders; queue %,.0f with surplus below, %,.0f with surplus above. opportunity %.6f / %.6f%n",
+                open[dip], ownHeads[dip], control.supplyByBand()[dip], queue[dip],
+                controlArrivals.getLastOpportunity()[dip], chance[dip]);
+        assertTrue("a surplus below college does not join its qualification queue",
+                control.supplyByBand()[dip] == control.workforceByBand()[dip]
+                        && controlArrivals.getLastOpportunity()[dip] == Migration.opportunity(open[dip], ownHeads[dip]));
+        assertTrue("fixture: graduates really have come down into college work",
+                queue[dip] > ownHeads[dip] * 1.2);
+        assertTrue("fixture: the two readings of this market really do differ",
+                queue[dip] > ownHeads[dip] * 1.5
+                        && Migration.opportunity(open[dip], ownHeads[dip])
+                           > Migration.opportunity(open[dip], queue[dip]) + .15);
+        assertTrue("...and it is not: the queue is what counts",
+                chance[dip] < Migration.opportunity(open[dip], ownHeads[dip]) - .05);
+        // Keep the original nearer-of-two law; its former city read these arrays after the mid-month draw.
+        double fromQueue = Migration.opportunity(open[dip], queue[dip]);
+        double fromOwn   = Migration.opportunity(open[dip], ownHeads[dip]);
+        assertTrue("the opportunity read is the queue's, not the band's own",
+                Math.abs(chance[dip] - fromQueue) < Math.abs(chance[dip] - fromOwn));
+        assertTrue("nobody is ever written off entirely - the floor holds",
+                Migration.opportunity(0, 1_000_000) == Migration.OPPORTUNITY_FLOOR);
     }
 
     /** WG3: fee and stage changes must reach actual intake through the original curve. */

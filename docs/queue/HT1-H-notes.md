@@ -149,6 +149,50 @@ Stale 0 firm. All owned jobs ended. Evidence:
 baseline and late-window archives above. The three HT1-H CurrencyCheck rows
 are mended and retire through the ship file; no other rows retire here.
 
+### EducationCheck — complete
+
+Original section 12's m301 baseline **passes** on FC3 main `0f89da9c0`:
+2901 college posts, 2812.578868006472 own holders, qualification queue
+5977.737418198163, actual opportunity 0.563310274432 versus queue reading
+0.562505573178 and own-band reading 1; gap 0.437494426822. The original
+labels all pass (exit 0), so this is a preventive repair. HC1's earlier report had 7717 college jobs, 1258
+own diploma workers and a qualification queue of 8767, leaving only about
+0.10 between the two readings versus the fixture's required 0.15.
+★ Cause that contrast through native hand-fed workforce, posts and actual
+qualification filling, not another played city's equilibrium. Keep all
+existing labels, the >0.15 contrast, the >1.5 queue premise and actual
+queue-read law. Shared Education city builders and all other sections stay.
+★ Extract section 12 into harness-only `qualificationQueue()`, called
+unconditionally by main, so native and model-mutant drivers execute the
+same assertion method. This adds no model test hook or skipped section.
+Native fixed inputs: workforce 4000, college heads 500, college posts 1000,
+university posts 100. Moving university heads from 0 to 2000 moves only
+the surplus from below qualification to above it; the real queue changes
+500→2400 and actual opportunity 1→0.504166666667. The contrast is
+0.495833333333, with the original >0.15 and >1.5 premises kept. The exact
+extracted method's focused real-model proof passes all six labels (exit 0).
+★ The low-qualified control has no university graduate: its other 3500
+workers cannot take college work even when a wage changes. An initial
+100-graduate control could redirect those graduates when college wages
+rose in the collapse probe, so it did not isolate qualification alone.
+A target-only copy changing only the college-post input to 3000 keeps
+queue 2400 > 1.5×500 but makes both readings 1. The unchanged contrast and
+both actual queue-read laws then fail (expected exit 1), while the control,
+graduate-cascade and floor laws stay green. No permanent overload is needed.
+Final model mutants: `PopulationManager.supplyByBand→workforceByBand`
+fails the graduate-cascade, mended contrast and both actual queue-read laws
+(exit 1). A separate own-band shortcut in `Migration.composeArrivals`
+leaves the contrast green but fails only the two actual queue-read laws
+(exit 1). The native exact-method focus is exit 0.
+Final full named EducationCheck exits 0 locally, 222.8 seconds, with a
+fresh harness-specific log ending “All checks passed”; compile 119 seconds,
+maps regenerated, Stale 0 firm / 218 soft. Its archived log SHA matches the
+live result. An interim generic suite line belonged to the previous run and
+was discarded; it was never used as this verdict. Evidence and all isolated
+proof sources/classes: `target/ht1-h/education/`, full archive `full-checks/`.
+All owned jobs ended. The one HT1-H EducationCheck row is mended and retires
+through the ship file; no other registry row retires here.
+
 ## Checks and integration
 
 ### FC3 integration — 0.9.237

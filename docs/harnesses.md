@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**277 harness files, 32,512 labelled assertions.** AllChecks runs 277 of them.
+**277 harness files, 32,513 labelled assertions.** AllChecks runs 277 of them.
 
 ## Which harnesses read which class
 
@@ -10730,7 +10730,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2492 the picture's camera (a band of 10 degrees at 4'): the cover is the same byte for byte, the relief is none on water, and the band's relief costs a first sigh...
   - L2632 ...its edge frayed both ways about the bit's half-contour, and never past the cells that agree
 
-## EducationCheck.java - 198 labelled assertions
+## EducationCheck.java - 199 labelled assertions
 
 > Verifies the schools: who gets taught, who is allowed to practise, and what
 > it costs. Not part of the game.
@@ -10842,146 +10842,146 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L978 nobody arrives unskilled into a city paying the going rate
   - L979 ...and a city paying over it for them buys some
 - **L981 12. THE QUEUE FOR A JOB INCLUDES THE OVERQUALIFIED**
-- **L1011 the queue for a job includes the overqualified**
-  - L1035 fixture: graduates really have come down into college work
-- **L1038 THIS PREMISE USED TO READ `open[dip] > ownHeads[dip]` - "on its own**
-  - L1064 fixture: the two readings of this market really do differ
-  - L1068 ...and it is not: the queue is what counts
-  - L1079 the opportunity read is the queue's, not the band's own
-  - L1081 nobody is ever written off entirely - the floor holds
-- **L1084 13. THE GRANT IS A MENU**
-- **L1108 the grant, on four bases**
-  - L1126 fixture: the students are in the books, the basket is based and the level is the one set
-  - L1138 fixture: somebody is studying, and the wage is a wage
-  - L1144 a new city grants a fixed real amount, the grant that follows prices (0.7.19)
-  - L1148 ...and the bill is the students, the amount and the expected price level, bit for bit
-  - L1150 fixture: prices here are expected off founding, so the level is a factor and not a one
-  - L1161 fixture: a young city with students, its prices still at founding (an index of one)
-  - L1167 ...where the fixed grant's bill is the old wage-share default's at the founding wage, to a part in a billion
-  - L1169 ...which is the bill the month struck and the treasury carries
-  - L1171 ...and what the students' row was handed, the same month (0.7.1: it was the
-  - L1183 a fixed grant pays the amount at the expected price level per student
-  - L1188 ...and it reaches the students as their income
-  - L1197 ...and a currency reform scales it, because it is money
-  - L1199 ...while the loan rate and the tuition scale, being ratios, stay
-  - L1204 ...and a share of tuition does not move either
-  - L1206 the fixed ceiling is an unskilled wage at founding prices
-  - L1230 fixture: last month ran a surplus, on the bridge
-  - L1236 a surplus share pays a tenth of the surplus the bridge showed, as one pool
-  - L1238 ...split evenly over this month's students
-  - L1241 a deficit month pays nothing
-  - L1243 ...and so does a surplus with nobody to split it over
-  - L1251 a tuition share is half of what the student body is charged
-  - L1257 ...each student at their own course's fee
-  - L1264 ...and it follows the tuition scale: at x2 the body's tuition is double
-  - L1277 fixture: the expected level stood a step past the table's, so the press re-struck it
-  - L1280 ...so the bill the month struck was half of the scaled tuition, re-struck at the month's level
-  - L1284 the wage share puts the old founding basis back
-- **L1288 14. THE LOAN'S RATE**
-- **L1298 the loan, at a rate**
-  - L1326 fixture: the students borrowed, and were charged nothing for it while they studied - at any rate
-  - L1328 a balance never told a rate is interest free, as it always was
-  - L1331 at 0% the repayment, the balance and the month are bit for bit what they were
-  - L1337 at 5% a graduate is charged the month's interest on the balance
-  - L1339 ...on top of the same principal as before
-  - L1341 ...so the balance falls exactly as it did
-  - L1343 ...and the month is poorer by exactly the interest
-  - L1345 the city's interest is every graduate's, summed
-  - L1348 ...and the principal repaid is what it was
-  - L1350 a screen asking what 5% would bring in gets the graduates' balances at the rate over twelve
-  - L1367 fixture: five graduates went to prison and their loans went with them
-  - L1369 a prisoner's student loan is frozen: nothing comes off it inside
-  - L1371 ...and nothing is charged on it, whatever the rate
-  - L1375 ...so a month later they owe exactly what they came in with
-  - L1377 ...while the graduates still outside kept paying, interest and all
-  - L1409 fixture: at a $50 grant the students borrowed, and the graduates owe the treasury
-  - L1419 the graduates paid interest this month
-  - L1420 ...which is the treasury's, to the penny
-  - L1422 ...as its own revenue line on the national accounts
-  - L1423 ...counted in the revenue total
-  - L1440 ...while the journal's line is principal, net of what was lent
-  - L1444 ...and the month passed the audit with the interest in it
-  - L1447 ...and the ledger was told the city's rate
-- **L1449 15. THE PRICE OF A PLACE**
-- **L1459 the price of a place**
-  - L1470 at x3 every fee is three times the founding table, and the table itself has not moved
-  - L1471 ...and so is what a household pays out of pocket
-  - L1472 at x1 the fee is the founding fee, bit for bit
-  - L1475 the schools clamp the scale to the policy's ceiling
-  - L1536 fixture: the same pool of diploma-holders stands in all three, and it is somebody
-  - L1538 the schools charge at the city's scale
-  - L1539 fixture: the price is what decides here - x3 cuts the willing share, not the seats
-  - L1541 fixture: at x1 and x3 no university filled in the month, so the willing, not the seats, set every intake
-  - L1543 fixture: the month's intake at x1 is somebody
-  - L1544 a poor city at x3 enrols fewer than at x1: the trap is back
-  - L1549 at x0 everybody who would go can afford to
-  - L1550 ...so everybody the cap lets go, goes
-  - L1552 ...and more than at x3
-  - L1553 a free place bills nothing and forgoes nothing
-  - L1589 fixture: the same pool stands in all three towns of the game, and the month enrolled somebody in each
-  - L1593 ...and the town's schools charge at its policy's scale
-  - L1595 ...so a free place in the game bills nothing and forgoes nothing
-  - L1596 the treasury's fee revenue is the scaled fees households paid
-  - L1608 ...and it collects more at the door at x3, from the students it kept
-- **L1611 16. ALL THREE SURVIVE A SAVE**
-  - L1624 fixture: a tuition-share grant was struck and interest was charged
-  - L1626 the city saved
-  - L1629 ...and loaded
-  - L1631 the grant's basis and amount came back
-  - L1633 ...and the loan rate
-  - L1634 ...and the tuition scale
-  - L1635 ...and the schools charge at it from the first read
-  - L1637 ...and the ledger knows the rate
-  - L1638 fixture: the rule re-struck from the reloaded city would not reproduce it - the body moved on
-  - L1640 the bill the month struck came back as the save struck it, not re-derived
-  - L1642 ...and so did the interest line
-  - L1646 a policy array from before the dials is still read
-  - L1647 ...as the old founding basis at the share its own slot carried, no interest, the founding price
-  - L1657 ...and an old save's own wage share is the grant it had
-  - L1659 a wrong shape is still refused whole
-  - L1668 an array from before the real grant is still read
-  - L1670 ...and its fixed grant, nominal then, pays at the load month's index what it paid
-  - L1674 ...once
-  - L1678 ...while a save from 0.7.19 on carries a real amount, and it is left alone
-- **L1681 17. A PRICE PER SCHOOL (0.7.6)**
-- **L1690 a price per school**
-  - L1703 raising the university's price moves its fee and no other kind's
-  - L1704 ...so the nine have parted
-  - L1705 ...and the every-school reading is the first kind's, unmoved
-  - L1709 one kind is held to the policy's ceiling
-  - L1716 the every-school setter moves all nine
-  - L1724 the array carries the nine on the end
-  - L1730 ...and each kind's scale comes back as it went
-  - L1733 an array of the old length is still read
-  - L1739 ...as nine equal scales, the one its slot carried
-  - L1755 fixture: the schools cost something and collected something
-  - L1756 the kinds' costs add up to the staff and buildings the page shows, to the cent
-  - L1758 ...and their fees to the tuition households paid, to the cent
-  - L1760 a kind with no school costs nothing and collects nothing
-  - L1762 ...and the university, standing, costs something
-  - L1764 the month re-struck at today's scales is what was billed
-  - L1776 the month charges the university at its own price and the college at the city's
-  - L1780 the city saved again
-  - L1783 ...and loaded
-  - L1785 the nine came back parted
-  - L1788 ...and the load path told the schools the nine, not the one
-  - L1793 ...and the month by kind came back with the save, not zero
-- **L1804 after-cost returns cause adult intake, high school unchanged**
-  - L1818 each stage uses after-cost(next)/after-cost(current)-1 through the original curve
-  - L1821 fixture: both adult stages want this course, with less return when established
-  - L1823 the mixed pool averages stage decisions through the same curve
-  - L1827 no young adults means the established decision alone
-  - L1830 no eligible adult stage means no willingness
-  - L1852 fixture: fees alone cross after-cost parity at this gross wage
-  - L1861 the costly course actually admits nobody
-  - L1865 the subsidized course actually admits the curve's flow
-  - L1872 live policy and loan changes each lower the return
-  - L1875 gross parity is now a loss after time out of work
-  - L1877 the original curve still caps at one
-  - L1888 high school still graduates from coverage and affordability, at either rate
-- **L1894 live school finance and stages survive the Game paths**
-  - L1909 the binding fixture saves only to its scratch folder
-  - L1912 the binding fixture loads
+- **L996 13. THE GRANT IS A MENU**
+- **L1020 the grant, on four bases**
+  - L1038 fixture: the students are in the books, the basket is based and the level is the one set
+  - L1050 fixture: somebody is studying, and the wage is a wage
+  - L1056 a new city grants a fixed real amount, the grant that follows prices (0.7.19)
+  - L1060 ...and the bill is the students, the amount and the expected price level, bit for bit
+  - L1062 fixture: prices here are expected off founding, so the level is a factor and not a one
+  - L1073 fixture: a young city with students, its prices still at founding (an index of one)
+  - L1079 ...where the fixed grant's bill is the old wage-share default's at the founding wage, to a part in a billion
+  - L1081 ...which is the bill the month struck and the treasury carries
+  - L1083 ...and what the students' row was handed, the same month (0.7.1: it was the
+  - L1095 a fixed grant pays the amount at the expected price level per student
+  - L1100 ...and it reaches the students as their income
+  - L1109 ...and a currency reform scales it, because it is money
+  - L1111 ...while the loan rate and the tuition scale, being ratios, stay
+  - L1116 ...and a share of tuition does not move either
+  - L1118 the fixed ceiling is an unskilled wage at founding prices
+  - L1142 fixture: last month ran a surplus, on the bridge
+  - L1148 a surplus share pays a tenth of the surplus the bridge showed, as one pool
+  - L1150 ...split evenly over this month's students
+  - L1153 a deficit month pays nothing
+  - L1155 ...and so does a surplus with nobody to split it over
+  - L1163 a tuition share is half of what the student body is charged
+  - L1169 ...each student at their own course's fee
+  - L1176 ...and it follows the tuition scale: at x2 the body's tuition is double
+  - L1189 fixture: the expected level stood a step past the table's, so the press re-struck it
+  - L1192 ...so the bill the month struck was half of the scaled tuition, re-struck at the month's level
+  - L1196 the wage share puts the old founding basis back
+- **L1200 14. THE LOAN'S RATE**
+- **L1210 the loan, at a rate**
+  - L1238 fixture: the students borrowed, and were charged nothing for it while they studied - at any rate
+  - L1240 a balance never told a rate is interest free, as it always was
+  - L1243 at 0% the repayment, the balance and the month are bit for bit what they were
+  - L1249 at 5% a graduate is charged the month's interest on the balance
+  - L1251 ...on top of the same principal as before
+  - L1253 ...so the balance falls exactly as it did
+  - L1255 ...and the month is poorer by exactly the interest
+  - L1257 the city's interest is every graduate's, summed
+  - L1260 ...and the principal repaid is what it was
+  - L1262 a screen asking what 5% would bring in gets the graduates' balances at the rate over twelve
+  - L1279 fixture: five graduates went to prison and their loans went with them
+  - L1281 a prisoner's student loan is frozen: nothing comes off it inside
+  - L1283 ...and nothing is charged on it, whatever the rate
+  - L1287 ...so a month later they owe exactly what they came in with
+  - L1289 ...while the graduates still outside kept paying, interest and all
+  - L1321 fixture: at a $50 grant the students borrowed, and the graduates owe the treasury
+  - L1331 the graduates paid interest this month
+  - L1332 ...which is the treasury's, to the penny
+  - L1334 ...as its own revenue line on the national accounts
+  - L1335 ...counted in the revenue total
+  - L1352 ...while the journal's line is principal, net of what was lent
+  - L1356 ...and the month passed the audit with the interest in it
+  - L1359 ...and the ledger was told the city's rate
+- **L1361 15. THE PRICE OF A PLACE**
+- **L1371 the price of a place**
+  - L1382 at x3 every fee is three times the founding table, and the table itself has not moved
+  - L1383 ...and so is what a household pays out of pocket
+  - L1384 at x1 the fee is the founding fee, bit for bit
+  - L1387 the schools clamp the scale to the policy's ceiling
+  - L1448 fixture: the same pool of diploma-holders stands in all three, and it is somebody
+  - L1450 the schools charge at the city's scale
+  - L1451 fixture: the price is what decides here - x3 cuts the willing share, not the seats
+  - L1453 fixture: at x1 and x3 no university filled in the month, so the willing, not the seats, set every intake
+  - L1455 fixture: the month's intake at x1 is somebody
+  - L1456 a poor city at x3 enrols fewer than at x1: the trap is back
+  - L1461 at x0 everybody who would go can afford to
+  - L1462 ...so everybody the cap lets go, goes
+  - L1464 ...and more than at x3
+  - L1465 a free place bills nothing and forgoes nothing
+  - L1501 fixture: the same pool stands in all three towns of the game, and the month enrolled somebody in each
+  - L1505 ...and the town's schools charge at its policy's scale
+  - L1507 ...so a free place in the game bills nothing and forgoes nothing
+  - L1508 the treasury's fee revenue is the scaled fees households paid
+  - L1520 ...and it collects more at the door at x3, from the students it kept
+- **L1523 16. ALL THREE SURVIVE A SAVE**
+  - L1536 fixture: a tuition-share grant was struck and interest was charged
+  - L1538 the city saved
+  - L1541 ...and loaded
+  - L1543 the grant's basis and amount came back
+  - L1545 ...and the loan rate
+  - L1546 ...and the tuition scale
+  - L1547 ...and the schools charge at it from the first read
+  - L1549 ...and the ledger knows the rate
+  - L1550 fixture: the rule re-struck from the reloaded city would not reproduce it - the body moved on
+  - L1552 the bill the month struck came back as the save struck it, not re-derived
+  - L1554 ...and so did the interest line
+  - L1558 a policy array from before the dials is still read
+  - L1559 ...as the old founding basis at the share its own slot carried, no interest, the founding price
+  - L1569 ...and an old save's own wage share is the grant it had
+  - L1571 a wrong shape is still refused whole
+  - L1580 an array from before the real grant is still read
+  - L1582 ...and its fixed grant, nominal then, pays at the load month's index what it paid
+  - L1586 ...once
+  - L1590 ...while a save from 0.7.19 on carries a real amount, and it is left alone
+- **L1593 17. A PRICE PER SCHOOL (0.7.6)**
+- **L1602 a price per school**
+  - L1615 raising the university's price moves its fee and no other kind's
+  - L1616 ...so the nine have parted
+  - L1617 ...and the every-school reading is the first kind's, unmoved
+  - L1621 one kind is held to the policy's ceiling
+  - L1628 the every-school setter moves all nine
+  - L1636 the array carries the nine on the end
+  - L1642 ...and each kind's scale comes back as it went
+  - L1645 an array of the old length is still read
+  - L1651 ...as nine equal scales, the one its slot carried
+  - L1667 fixture: the schools cost something and collected something
+  - L1668 the kinds' costs add up to the staff and buildings the page shows, to the cent
+  - L1670 ...and their fees to the tuition households paid, to the cent
+  - L1672 a kind with no school costs nothing and collects nothing
+  - L1674 ...and the university, standing, costs something
+  - L1676 the month re-struck at today's scales is what was billed
+  - L1688 the month charges the university at its own price and the college at the city's
+  - L1692 the city saved again
+  - L1695 ...and loaded
+  - L1697 the nine came back parted
+  - L1700 ...and the load path told the schools the nine, not the one
+  - L1705 ...and the month by kind came back with the save, not zero
+- **L1731 the queue for a job includes the overqualified**
+  - L1754 a surplus below college does not join its qualification queue
+  - L1757 fixture: graduates really have come down into college work
+  - L1759 fixture: the two readings of this market really do differ
+  - L1763 ...and it is not: the queue is what counts
+  - L1768 the opportunity read is the queue's, not the band's own
+  - L1770 nobody is ever written off entirely - the floor holds
+- **L1776 after-cost returns cause adult intake, high school unchanged**
+  - L1790 each stage uses after-cost(next)/after-cost(current)-1 through the original curve
+  - L1793 fixture: both adult stages want this course, with less return when established
+  - L1795 the mixed pool averages stage decisions through the same curve
+  - L1799 no young adults means the established decision alone
+  - L1802 no eligible adult stage means no willingness
+  - L1824 fixture: fees alone cross after-cost parity at this gross wage
+  - L1833 the costly course actually admits nobody
+  - L1837 the subsidized course actually admits the curve's flow
+  - L1844 live policy and loan changes each lower the return
+  - L1847 gross parity is now a loss after time out of work
+  - L1849 the original curve still caps at one
+  - L1860 high school still graduates from coverage and affordability, at either rate
+- **L1866 live school finance and stages survive the Game paths**
+  - L1881 the binding fixture saves only to its scratch folder
+  - L1884 the binding fixture loads
 
 ## ElectrolyserCheck.java - 72 labelled assertions
 
