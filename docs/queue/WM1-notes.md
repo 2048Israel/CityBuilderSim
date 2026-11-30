@@ -1,7 +1,7 @@
 # WM1 - the window's margin call is judged when it can be made: notes
 
 Built by Claude (WM1, headless, started by the orchestrator) on `batch/WM1`, cut from origin/main `ede9a6184` (0.9.226), origin/main
-`4bda8ecc3` (0.9.227), `ddbe3a946` (0.9.228), `ca3527fc8` (0.9.229) and `126953b8a` (0.9.230) merged. The brief is `docs/queue/WM1.md` and the orchestrator's widening (2026-11-29): every cause of a
+`4bda8ecc3` (0.9.227), `ddbe3a946` (0.9.228), `ca3527fc8` (0.9.229), `126953b8a` (0.9.230) and `29afb5583` (0.9.232) merged. The brief is `docs/queue/WM1.md` and the orchestrator's widening (2026-11-29): every cause of a
 reprice after the month's last settle, not the peg's break alone. Line numbers are 0.9.227's.
 
 ## 1. What can move the cap after the last settle, and why the rule covers each

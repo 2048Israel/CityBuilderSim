@@ -11,4 +11,4 @@ are each a finding; main's reading missed most of these. BankRulesCheck 3f to 3h
 rate rise and reserves short, and twenty-four mutations are red. The trace does not move: the 80-run ensemble passes hard 10 of 10 with F1 at 0 of 80
 (0.9.228's 2 were this line), and its CSVs equal 0.9.228's in every column but the findings'. The same-month call is queued (WM2).
 ## queued
-| WM2 | The same-month margin call: a third settle after the month's last reprice (Game.java 15312) and the audit struck again, so the call is made the month the collateral falls; moves the trace | docs/queue/WM1-notes.md |
+| WM2 | The same-month margin call: a third settle after the month's last reprice (`checkForeignSolvency()` in `Game.nextMonth`) and the audit struck again, so the call is made the month the collateral falls; moves the trace | docs/queue/WM1-notes.md |

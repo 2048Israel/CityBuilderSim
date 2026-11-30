@@ -1,4 +1,4 @@
-# Freight.java - 2,239 lines · 112 methods · 13 constants · sectors
+# Freight.java - 2,244 lines · 113 methods · 13 constants · sectors
 
 `ham/citybuildersim/sectors/Freight.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -136,7 +136,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 145 | 2095 | **type** `public final class Freight extends Sector` | The Freight sector: the city's carrier, in the railway's slot (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 3.1, D1). |
+| 145 | 2100 | **type** `public final class Freight extends Sector` | The Freight sector: the city's carrier, in the railway's slot (FR2, 2026-10-18; docs/studies/spec-freight-and-infrastructure.md 3.1, D1). |
 | 460 | 20 | `public Freight()` |  |
 
 ### THE MONTH (lines 481-924)
@@ -292,12 +292,13 @@
 | 1991 | 1 | `public boolean hasPlantBlock()` |  |
 | 1994 | 89 | `public List<Sector.Line> ownLines(Game game)` |  |
 
-### save/load (lines 2084-2239)
+### save/load (lines 2084-2244)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 2087 | 47 | `protected void saveExtras(Map<String, Double> extras)` |  |
 | 2136 | 49 | `protected void restoreExtras(Map<String, Double> extras)` |  |
-| 2187 | 25 | `protected void resetExtras()` |  |
-| 2222 | 17 | `protected void redenominateExtras(double scale)` | THE QUOTE IS NOT MONEY AND DOES NOT MOVE, which is the whole reason it was written as a share of the lorry rate. |
+| 2187 | 4 | `public void forgetRailService()` | No month has been hauled: no fleet frozen for an invoice (a founding's, HBS1). |
+| 2193 | 24 | `protected void resetExtras()` |  |
+| 2227 | 17 | `protected void redenominateExtras(double scale)` | THE QUOTE IS NOT MONEY AND DOES NOT MOVE, which is the whole reason it was written as a share of the lorry rate. |
 
