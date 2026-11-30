@@ -56,8 +56,13 @@ ovens generated at. They are one number in a month the power was whole.
 | `ServicesManager.electrolyserSaving/Planned` | `EquipmentForms.tellTheGrid`, `HeavyIndustry.settleActivity()` | not told at the settle: 12 red |
 | the activities in the save | `SectorState` out and in | each of four lines removed: 19, 8, 19, 8 red |
 | `Sector.powerRun` | `settleActivity()`; emptied with the activity | not kept 6 red, kept past its month 5, left out of the save 7, not read back 7 |
-| `Sector.wholeShares` (the order as planned with the power whole) | `planOrders()`; emptied by it and `endOrders()` | not planned 3 red, not read at the settle 3, kept past its month 1 |
+| `Sector.wholeShares` (the order as planned with the power whole) | `planOrders()`; emptied by it and `endOrders()` | not planned 9 red, not read at the settle 7, kept past its month 3 |
 | `Sector.flowShares` (a flow good's shortfall, the month's) | `produceFlow()`; emptied by `planOrders()` | left out of the limit: 3 red |
+| `Sector.wholeFlowShares` (...and what of the whole power's ask the feed there was would have filled) | `produceFlow()`, before it takes any, in a month the power is short; emptied by `planOrders()` | not struck 24 red, not read 12, struck off the cut reading 20, the yard's feed left out of it 4, kept past its month 2 |
+| `ExtractionSector.wholeDugShares` (...a kind of dig's) | `noteDug()` of that reading; emptied by `planOrders()` | not read 6 red, the reading digging the ground itself 12; kept past its month, none: every short month writes it again |
+| `ExtractionSector.beyond` (what the whole dig would have taken past the dig) | `digFor()`; emptied by `planOrders()` | left out 8 red, not less what was dug 8, kept past its month 1 |
+| `CopperRefining.wholeOldCopper` | `planOrders()` | not read 1 red, kept past its month 4 |
+| `Refining.wholeCrudeFill` | `afterClearing()`, in a month the power is short | not read 1 red, its purse left out 2, kept past its month 2 |
 
 The activity's parts likewise: the ground left out 10 red, the order's cut left out 14, the limit left out 16, the power's
 own ratio put in 18, the refinery's units' cut left out 2. `CoalMining.runCut` is the one mutation that stays green:
@@ -102,9 +107,14 @@ dial's sentence in `PowerDraw.java` gives its figure and how much the survey lef
 2. ★ The power's own ratio is not in what a works asks for: in it, a brownout would lower the load that caused it and
    hide itself, and the bill, already cut by the ratio, would be cut twice. Nor through its order or its feed: a works that
    makes for a demand under its rate made the same at half its power, and the share of the cut rate that was would read as
-   a greater request the less power came. In a brownout both are read with the power whole (the order planned a second
-   time at it; a feed that fell short is the same units over the whole ask). Where a brownout left feed over, what more
-   there was is not known and the request is the whole ask: an error toward asking, in deep shortages only.
+   a greater request the less power came. In a brownout both are read with the power whole: the order planned a second
+   time at it, and the feed and the ground as they stood before the month took any (the scrap's old steel, the refinery's
+   old copper, a dig's ore by its type, the quarries' rock, the crude a farm's order would have come to), in units, against
+   the ask of the whole power, so a cut ask that was filled whole says nothing. Where two goods are of one ground, the
+   second's reading is of what the first's whole dig would have left. The request is that reading alone: a block quarry the
+   cut quarry leaves more rock makes more of its month than it would whole, and asks for what it would whole. The one
+   estimate: with a farm standing and a purse too short for its orders, what the whole month's purse would have bought of
+   crude, since the vans it also buys follow the crude they haul (.5281 of nameplate against .5278).
 3. ★ A building that makes a traded good follows its run (staffing, water, roads, health and freight, its ground or feed,
    its month's order); one that makes none its staffing; one with no posts draws whole.
 4. ★ A works' own plant follows its run, what it made with the power's ratio in it: a blast furnace not blown makes no
@@ -125,7 +135,7 @@ dial's sentence in `PowerDraw.java` gives its figure and how much the survey lef
 
 ## 6. The checks
 
-`PowerDrawCheck` (new, 339 assertions, in AllChecks): the brief's check on an Iron Mine staffed, then with no hands, then
+`PowerDrawCheck` (new, 417 assertions, in AllChecks): the brief's check on an Iron Mine staffed, then with no hands, then
 with no ground (draw to the standing share, the load down by the difference, the bill with it, all to 1e-9; full, its
 nameplate to the bit); a copper refinery with no inputs; the refinery's units and the coal plant; what works sell; shops,
 homes; a brownout; the forecast; the electrolysers; six played months of held figures against bare readings with the money
@@ -160,6 +170,11 @@ Mining, UndemandedFeed, Quarrying, GroundInput, PowerDispatch, PowerPrice, Power
 Books, BuildAdvice, FoodProcessing, Haulage, Equipment, Fitting, Manufacturing, CementConcrete, Scale, Water, PowerPlants,
 Ashbourne, History, NewGame, Oil, RefineryView.
 
+After the second look's, one at a time, all exit 0 but the founding's five lines, HBS1's: PowerDraw, PowerWires, Electrolyser,
+HydrogenSteel, Materials, CopperBuffer, CopperMining, SulphideLeach, Quarrying, Mining, GroundInput, UndemandedFeed, CoalMining,
+GoldMining, Refinery, RefineryView, Oil, SaveFile, Reload, WoodProducts, Forestry, IndustryView, SectorStatement, ReadPath,
+WaterPower, PowerPlan, EssentialWorks, Substation, BuildAdvice.
+
 Before them (at 562a49a4e; exit 0 unless said): PowerDraw, PowerPlan, EssentialWorks, Substation,
 PowerDispatch, Electrolyser, HydrogenSteel, Forms1900, Materials, ModernRows, BuildingData, Scale, WaterPower, Water,
 WoodProducts, PowerView, PowerWires, TownGrid, PowerPrice, PowerPlants, Ashbourne, BuildCard, BuildAdvice, Equipment,
@@ -184,16 +199,29 @@ lines in gate.txt): InvestCheck (the rebate line), RoadCheck (2), CopperRefining
 3. The shares: section 4.
 4. PowerWiresCheck 2: section 6.
 5. PowerDrawCheck 9: the founding month, the mid-month save, the old save's first billed month. A founding load on main
-   strikes the nameplates where the live city has struck nothing (HBS1's fix, not yet in main): the check holds both ways,
-   to the bit once HBS1 is in (tried at 91b104eaa merged into this branch: PowerDrawCheck and SaveFileCheck 0). And a save made
+   strikes the nameplates where the live city has struck nothing: HBS1's fix, which ships before this one (second look,
+   below). And a save made
    by main's own classes (ddbe3a946, a steel town at month 6), loaded by main and by this branch: the bills as it loads,
    its load and its first month's five bills (Heavy Industry 509.7204204010721) the same to the bit.
 
 Each mend undone, PowerDrawCheck's reds: 1, the saving at the works' factor 6; 2, the run not kept 6 (562a49a4e's figure:
 83,700 kW made where the gas of what was made is 41,850), generation at the request in what is made 3, in what is bought 2,
 in what is sold 4, the grid's ratio for the whole power's where part is on steam 1, the power's ratio back in the request 18,
-the order not read whole 3, not planned whole 3, the limit not read whole 2, a feed's or a dig's share not turned to the whole
-ask 2 and 1; 5, the run out of the save 7, not restored 7.
+the order not read whole 3, not planned whole 3, the limit not read whole 2; 5, the run out of the save 7, not restored 7.
+
+REV-PL1's second look (at 468c8a4b7): 1, 3 and 4 closed, and two more mended.
+
+1. A request that could still grow in a brownout: a feed over the cut ask read 1. The units there were, now, against the
+   whole ask (call 2). 5c: the scrap yard and the iron mine on a quarter of a month, at half their power and at a tenth, ask
+   for the quarter, and in a second month for what there is then; so do a copper mill on a third of its ore, a heap leach on
+   what the mill leaves, a quarry on a quarter of its rock, a block quarry on what it leaves, a scrap refinery on a quarter of
+   its old copper, and two crude units on what a farm keeps. The clamp that held the request over the run went with it (the
+   leach at half its power asked for .5 against .2 whole). Reds: the table in section 3; the clamp back 4; the mends of the
+   first look run again: the limit not read whole 22, the order's cut 7, not planned whole 9, the run not kept 6.
+2. The founding's twins, every comparison to the bit and none skipped: draws and bills, the load, the planned load, the draw
+   invoiced, the next month's bills. On this branch without HBS1 five are red (the load 2,525 kW against 0, Mining's first
+   bill .155 against 0); with batch/HBS1 (882897dfb) merged into it in a scratch tree PowerDrawCheck is 417 ok and
+   SaveFileCheck 0. HBS1 ships first; nothing is named.
 
 ## 7. For the manual
 
