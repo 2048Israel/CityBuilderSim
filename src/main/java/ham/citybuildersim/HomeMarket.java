@@ -56,6 +56,8 @@ public final class HomeMarket {
     public static final double SPARE_MONTHS = 3;
     /** The share of the homes in arrears that default in a month: a ninth, three months to the lender's sale (estimated). */
     public static final double DEFAULT_RATE = 1.0 / 9;
+    /** The share of each amount an owner owes on a home (the loan's arrears, fees, tax and upkeep) that the next month's bill adds to be paid down: 8% a month (estimated). */
+    public static final double CURE = .08;
     /** The share of a young working cell's households (18 to 34) that want to own their home, the brief's figure (estimated). */
     public static final double WANT_YOUNG = .36;
     /** The share of an established working cell's households (35 to 69) that want to own their home (estimated). */
@@ -229,6 +231,16 @@ public final class HomeMarket {
     /** What left the city with an outbound or abroad-defaulted seller. */
     public double leftTheCity() { return flow(NET_OUTBOUND); }
 
+    /**
+     * What the bank paid the common accounts on their deposits this month (HO1, as Parking.creditInterest() does the parking pools'): shared
+     * pro rata to their cash, into their cash. Nothing for no interest or no cash; the caller's base includes the accounts' cash.
+     */
+    public void creditInterest(double interest) {
+        double total = accountCash();
+        if (!(interest > 0) || !(total > 0) || !Double.isFinite(interest)) return;
+        for (Account a : accounts.values()) a.cash += interest * a.cash / total;
+    }
+
     private void add(String name, double amount) {
         if (amount != 0) flows.merge(name, amount, Double::sum);
     }
@@ -319,6 +331,28 @@ public final class HomeMarket {
             common = s.recipe().mix().stream().mapToInt(HousingRecipe.Dwelling::count).sum() > 1;
         }
         return common && structures > 0 ? Math.min(1, ownersWeight(inv, recipe) / structures) : 0;
+    }
+
+    /**
+     * The share of a residential template's finished homes (their whole capital, structure and land) that Real Estate no longer owns:
+     * (1 - phi) x the non-Real-Estate titles' weight over the structures' whole weight, read live off the inventory (the spec's "homes
+     * held elsewhere"; EconomyManager.setHomesHeldElsewhere). The parking facility stays on Real Estate's roll, so phi stays with it.
+     * 0 for a template that is no home, has no structure, or has no other owner.
+     */
+    public double heldElsewhere(Game game, BuildingsTemplate t) {
+        if (t == null || t.getHousingRecipe() == null) return 0;
+        BuildingManager bm = game.getBuildingManager();
+        HousingInventory inv = bm.getHousingInventory();
+        double structures = 0;
+        for (HousingInventory.Stock s : inv.stock()) if (s.key().recipe() == t.getId()) { structures = s.structures(); break; }
+        if (!(structures > 0)) return 0;
+        double weight = ownersWeight(inv, t.getId());
+        if (!(weight > 0)) return 0;
+        EconomyManager em = game.getEconomyManager();
+        double structure = Math.max(0, em.housingStructureValue(t)), land = Math.max(0, em.housingLandValue(t));
+        HousingForms.Form f = HousingForms.of(t.getId());
+        double phi = f == null ? 0 : Parking.capital(f, structure, land).phi();
+        return Math.max(0, Math.min(1, (1 - phi) * weight / structures));
     }
 
     /** What the owners of a recipe owe the common account this month for the homes' common budget: s x the budget. */
@@ -532,6 +566,10 @@ public final class HomeMarket {
             double share = homes / p.homes;
             Owner to = kind == Kind.ESTATE ? Owner.ESTATE : Owner.OUTBOUND;
             inv.occupy(key, Owner.HOUSEHOLD, Math.max(0, inv.occupied(key, Owner.HOUSEHOLD) - homes));
+            // ...and what the holding can give up vacant: a title is never moved past its own rounding (the transfer refuses it, and a month that threw here was lost whole)
+            homes = Math.min(homes, inv.vacant(key, Owner.HOUSEHOLD));
+            if (!(homes > 0)) continue;
+            share = homes / p.homes;
             inv.transfer(key, Owner.HOUSEHOLD, to, homes, 0);
             String cell = kind == Kind.OUTBOUND ? null : f.cell();
             Cohort c = cohorts.computeIfAbsent(new CohortKey(kind, cell, key.recipe(), key.dwelling(), f.key().insured()), k -> {
@@ -673,7 +711,7 @@ public final class HomeMarket {
         game.receiveHomeMarketCash("Property tax on forced sales", payTax);
         bank.takeHomeMortgage(payPrincipal, payInterest);
         if (payFees > 0) account(c.recipe, true).cash += payFees;
-        if (payCosts > 0) em.setSectorCash(re.key(), em.getSectorCash(re.key()) + payCosts);
+        re.homeCostsRecovered(payCosts);                   // booked as upkeep sold, as the owners' own costs are (the audit counts it in transit)
         add(CLAIM_TAX, payTax); add(CLAIM_INTEREST, payInterest); add(CLAIM_PRINCIPAL, payPrincipal);
         add(CLAIM_FEES, payFees); add(CLAIM_COSTS, payCosts);
         double short1 = principal - payPrincipal;

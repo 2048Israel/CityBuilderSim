@@ -640,7 +640,9 @@ public final class MoneyAudit {
             pools[i++] = s.getCash() + s.pending().upkeepSold
                     // RES4 (spec section 9): the parking pools' common accounts, counted with the manager that holds them
                     // in trust - no new pool, the pool layout is asserted by sector checks.
-                    + (s == sectors.realEstate() ? sectors.realEstate().parking().commonCash() : 0);
+                    + (s == sectors.realEstate() ? sectors.realEstate().parking().commonCash() : 0)
+                    // HO1: ...and the common accounts of the homes' owners, held the same way (HomeMarket.accountCash())
+                    + (s == sectors.realEstate() ? sectors.realEstate().homeMarket().accountCash() : 0);
         }
         pools[i++] = sectors.construction().getOrderBookForAudit();
         /*
@@ -868,6 +870,23 @@ public final class MoneyAudit {
         // RES4: ...and what households paid into the parking pools' common accounts at the settlement (held in Real Estate's
         // pool as trustee, pools() above): the share of the bays let that is not Real Estate's revenue.
         in += credit.apply("+ " + sectors.realEstate().key() + " ParkingCommon", g.getLastParkingCommonReceived(), Scope.DOMESTIC);
+        /*
+         * HO1: WHAT THE OWNERS OF HOMES PAID (HouseholdBalance's owner bills, the paid part only: what a cell could not fund is arrears, taken
+         * off the Unfunded line, and no recipient was paid it): the mortgage's principal to the bank (its interest is in InterestEarned
+         * below, with the cards'), the property tax to the treasury, the common fees into the accounts (held in Real Estate's pool, pools()
+         * above) and the private costs to Real Estate (upkeep sold, in transit like the parking's recovery).
+         */
+        in += credit.apply("+ bank HomeMortgagePrincipal", g.getHouseholdBalance().homeBillsPrincipal(), Scope.DOMESTIC);
+        in += credit.apply("+ treasury HomePropertyTax", g.getHouseholdBalance().homeBillsTax(), Scope.DOMESTIC);
+        in += credit.apply("+ " + sectors.realEstate().key() + " HomeFees", g.getHouseholdBalance().homeBillsFeesTotal(), Scope.DOMESTIC);
+        in += credit.apply("+ " + sectors.realEstate().key() + " HomeCosts", g.getHouseholdBalance().homeBillsCosts(), Scope.DOMESTIC);
+        /*
+         * ...AND WHAT THE BUYERS PAID AT THE CLOSINGS (HO1): the down payments and the land transfer tax, from their savings. The loan the bank
+         * advances (homeLent: no part of LentToHouseholds), the premium it passes to the treasury, the proceeds a seller is paid and what Real Estate
+         * prepays on its mortgages, and a forced sale's claims on the proceeds, are pool to pool: no line.
+         */
+        in += credit.apply("+ households HomeDownPayments", g.getSectors().realEstate().homeMarket().flow(HomeMarket.DOWN_PAYMENTS), Scope.DOMESTIC);
+        in += credit.apply("+ treasury HomeClosingTax", g.getSectors().realEstate().homeMarket().flow(HomeMarket.CLOSING_TAX_PAID), Scope.DOMESTIC);
         in += credit.apply("+ e WageTax", e.getWageTax(), Scope.DOMESTIC);
         in += credit.apply("+ e Contributions", e.getContributions(), Scope.DOMESTIC);
         // The EI premium, off the same payslips, and the student loans the
@@ -1366,6 +1385,16 @@ public final class MoneyAudit {
         // Lending to a family crosses the city's edge; lending to a sector or
         // to the treasury no longer does - see the pools above.
         out += debit.apply("- bank LentToHouseholds", g.getBank().getLentToHouseholds(), Scope.DOMESTIC);
+        /*
+         * HO1: WHAT A FORCED SALE LEAVES THE SELLER, after the claims on the proceeds: to an estate's heirs and to a defaulted cell (into
+         * their savings), and what an outbound owner's leaves the city. The claims themselves are pool to pool, except the interest: the bank
+         * books it through takeHomeMortgage() as it books a card's, so InterestEarned above counts it as the households' payment, and it was paid
+         * out of the proceeds: taken back here, on both identities (the households' too: it is in neither's payment).
+         */
+        HomeMarket homeMarket = g.getSectors().realEstate().homeMarket();
+        out += debit.apply("- households HomeSaleProceeds", homeMarket.flow(HomeMarket.NET_HEIRS) + homeMarket.flow(HomeMarket.NET_DEFAULTED), Scope.DOMESTIC);
+        out += debit.apply("- households HomeProceedsLeft", homeMarket.leftTheCity(), Scope.FINANCIAL);
+        out += debit.apply("- bank HomeSaleInterest (paid out of the proceeds)", homeMarket.flow(HomeMarket.CLAIM_INTEREST), Scope.DOMESTIC);
         /*
          * WHAT THE HOUSEHOLDS WERE PAID FOR AND ON THE CITY'S PAPER (0.7.1).
          * Every one of these leaves the pools for a household: the desk

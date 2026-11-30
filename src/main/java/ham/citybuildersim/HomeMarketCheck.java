@@ -609,6 +609,7 @@ public class HomeMarketCheck {
         thresholds();
         marketMoves();
         equivalence();
+        liveMonths();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -1980,7 +1981,7 @@ public class HomeMarketCheck {
         idle.homesSold(0, D, D / 2);
         close("no places sold, no change", idle.strandedDebtShare(), stranded0, 1e-12);
 
-        /* ---- no home is retired for money ---- */
+        /* ---- no home is retired for money: HO1's law, no switch (4c1 restated this block: before it, an unwired landlord could still sell one) ---- */
         // the fixture CAUSES the condition that sells one today: doors to spare, the losing months run, a lot more room than the people need
         re.setSegments(1_000_000, 1_000_000, 0, 0, 0, 0);
         BusinessInvestment plans = g.getBusinessInvestment();
@@ -1989,16 +1990,10 @@ public class HomeMarketCheck {
         double demand = 100, capacity = 1e9;
         var spare = plans.planRetirement(re, demand, capacity, 0);
         var distress = plans.planDistressRetirement(re, -1_000_000, 0);
-        check("fixture: with nothing wired, the landlord's spare-capacity rule would sell a home (" + spare.reason + ")",
-                spare.build && spare.template != null && spare.template.getHousingRecipe() != null && spare.quantity > 0);
-        check("...and its distress rule would too (" + distress.reason + ")",
-                distress.build && distress.template != null && distress.template.getHousingRecipe() != null && distress.quantity > 0);
-        boolean anyMay = false, allMayMoney = true;
-        for (BuildingsTemplate t : homes) {
-            anyMay |= re.mayRetire(t);
-            allMayMoney &= em.mayRetireForMoney(t);
-        }
-        check("...every gate says so: a landlord may retire one, and the funnel lets a home be retired for money", anyMay && allMayMoney);
+        check("HO1 changed this: the fixture that made the landlord's spare-capacity rule sell a home plans none (" + spare.reason + ")", !spare.build);
+        check("...nor its distress rule (" + distress.reason + ")", !distress.build);
+        BuildingsTemplate someHome = homes.get(0);
+        check("...at once, unwired: no gate lets a home go (the landlord's rule, and the funnel Game.retire() asks)", !re.mayRetire(someHome) && !em.mayRetireForMoney(someHome));
         em.setHomesHeldElsewhere(t -> 0);
         boolean noneMay = true, noneLimit = true, noneForMoney = true;
         for (BuildingsTemplate t : homes) {
@@ -2011,13 +2006,13 @@ public class HomeMarketCheck {
         check("...and the funnel every rule's decision goes through (Game.retire()) refuses every one", noneForMoney);
         var spareAfter = plans.planRetirement(re, demand, capacity, 0);
         var distressAfter = plans.planDistressRetirement(re, -1_000_000, 0);
-        check("...so the spare-capacity rule plans none (" + spareAfter.reason + ")", !spareAfter.build);
+        check("...so the spare-capacity rule plans none still (" + spareAfter.reason + ")", !spareAfter.build);
         check("...and the distress rule plans none (" + distressAfter.reason + ")", !distressAfter.build);
         BuildingsTemplate shopTemplate = null;
         for (BuildingsTemplate t : bm.getTemplates()) if (t.getHousingRecipe() == null && shop.key().equals(t.getSector())) { shopTemplate = t; break; }
         check("...while a building that is not a home is as retirable as it was", shopTemplate != null && em.mayRetireForMoney(shopTemplate));
         em.setHomesHeldElsewhere(null);
-        check("unwired again, the landlord may sell as before", re.mayRetire(spare.template) && em.mayRetireForMoney(spare.template));
+        check("unwired again, the law holds: the landlord may sell no home", !re.mayRetire(someHome) && !em.mayRetireForMoney(someHome));
     }
 
     /* ======= 15 to 20: the market for the homes households own (slice 4b1) ======= */
@@ -2189,7 +2184,8 @@ public class HomeMarketCheck {
 
     static Cash cashOf(Game g) {
         EconomyManager em = g.getEconomyManager();
-        return new Cash(citySavings(g), em.getSectorCash(g.getSectors().realEstate().key()), g.getBank().getCash(),
+        // Real Estate's money: its cash and the upkeep sold that awaits its strike (4c1: the costs a cohort's sale pays it are booked so, and the audit counts them with its pool)
+        return new Cash(citySavings(g), em.getSectorCash(g.getSectors().realEstate().key()) + g.getSectors().realEstate().pending().upkeepSold, g.getBank().getCash(),
                 em.getBusinessDebtManager().getRepaidThisMonth(), g.getCash());
     }
 
@@ -2626,13 +2622,13 @@ public class HomeMarketCheck {
         double net = gross - cTax - cInt - cPri - cCost;
         check("fixture: the proceeds cover every claim (net " + net + ")", net > 0);
         Cash before = cashOf(g);
-        double reCash = em.getSectorCash(RE);
+        double reCash = before.realEstate();
         HomeMarket.Closed closed = hm.close(g, lst, q, buyer.key(), 0);
         Cash after = cashOf(g);
         check("the estate's homes sold to the buyers' cell", closed.homes() == q);
         close("the treasury was paid the property tax owed, the closing tax and the premium", after.treasury() - before.treasury(), cTax + tax + premium, 1e-9);
         close("the bank was lent the loan and repaid the principal and the interest owed", before.bank() - after.bank(), loan - cPri - cInt, 1e-9);
-        close("Real Estate was paid the costs owed, and no more", em.getSectorCash(RE) - reCash, cCost, 1e-9);
+        close("Real Estate was paid the costs owed, and no more (booked as upkeep sold: 4c1)", after.realEstate() - reCash, cCost, 1e-9);
         close("the heirs were paid what was left", hm.flow(HomeMarket.NET_HEIRS), net, 1e-9);
         close("...the claims and the net add to the price", hm.flow(HomeMarket.CLAIM_TAX) + hm.flow(HomeMarket.CLAIM_INTEREST) + hm.flow(HomeMarket.CLAIM_PRINCIPAL)
                 + hm.flow(HomeMarket.CLAIM_FEES) + hm.flow(HomeMarket.CLAIM_COSTS) + hm.flow(HomeMarket.NET_HEIRS), gross, 1e-9);
@@ -3584,5 +3580,162 @@ public class HomeMarketCheck {
     static List<HomeMarket.Listing> listingsOf(Game g, List<Key> keys, double scale) {
         double pa = classCapital(g, keys.get(0)), pb = classCapital(g, keys.get(1)), pc = classCapital(g, keys.get(2));
         return List.of(vacantListing(keys.get(0), 20 * scale, pa), vacantListing(keys.get(1), 15 * scale, 1.1 * pb), tenantsListing(keys.get(2), 25 * scale, pc));
+    }
+
+    /* ======= 26: the month, live (slice 4c1) ======= */
+
+    /** The pools' and the households' residuals of the month just played, within the audit's own tolerance (to the cent). */
+    static void audited(Game g, String when) {
+        var a = g.getLastMoneyAudit();
+        var h = g.getLastHouseholdsAudit();
+        check(when + ": the pools conserve money (residual " + a.residual + ")",
+                Math.abs(a.residual) <= MoneyAudit.tolerance(Math.abs(a.before) + Math.abs(a.after) + a.inflows + a.outflows));
+        check(when + ": the households conserve money (residual " + h.residual + ")",
+                Math.abs(h.residual) <= MoneyAudit.tolerance(h.moved() + Math.abs(h.before) + Math.abs(h.after)));
+    }
+
+    /** The homes the households hold in the cells' positions (a position per household times the cell's households), of a class or of every class (null). */
+    static double positionHomes(Game g, Key k) {
+        double t = 0;
+        for (Household c : g.getHouseholdBalance().cells())
+            for (Map.Entry<HomeKey, HomePosition> e : c.homePositions().entrySet())
+                if (k == null || (e.getKey().recipe() == k.recipe() && e.getKey().dwelling().equals(k.dwelling()))) t += e.getValue().homes * c.households();
+        return t;
+    }
+
+    /** The cell whose households own the most homes. */
+    static Household biggestOwners(Game g) {
+        Household best = null;
+        for (Household c : g.getHouseholdBalance().cells()) if (best == null || c.owners() * c.households() > best.owners() * best.households()) best = c;
+        return best;
+    }
+
+    static void liveMonths() {
+        section("26. the month, live: owners pay their bills, the books balance every month, and a starved cell defaults");
+        Game g = ParkingCheck.city("ho1-live");
+        g.getCohorts().migrate(450);
+        HomeMarket hm = marketOf(g);
+        HouseholdBalance hb = g.getHouseholdBalance();
+        HousingInventory inv = invOf(g);
+        Bank bank = g.getBank();
+        var re = g.getSectors().realEstate();
+        double gap0 = 0;
+        for (int w = 0; w < 2; w++) {
+            ParkingCheck.play(g, 0);
+            double off = 0;
+            for (HousingInventory.Stock st : inv.stock()) off = Math.max(off, Math.abs(inv.owned(st.key(), HH_OWNER) - positionHomes(g, st.key())));
+            gap0 = Math.max(gap0, off);
+            double estate = 0, outbound = 0;
+            for (HomeMarket.Cohort c : hm.cohorts()) { if (c.kind == HomeMarket.Kind.ESTATE) estate += c.homes; else outbound += c.homes; }
+            System.out.printf("   warm-up month %d: titles off by %.3g, %.6g homes owned, cohorts hold %.3g (estate) %.3g (the rest), RE bought %.3g%n", g.getMonth(), off, positionHomes(g, null), estate, outbound, hm.flow(HomeMarket.BOUGHT_HOMES));
+        }
+        // the fixture CAUSES the condition that lists homes (the quote above the lender's value) and the one that lets a cell buy (its savings)
+        HomeMarket.Snapshot s = hm.snapshot();
+        double cheapest = Double.MAX_VALUE;
+        for (HomeMarket.ClassRow r : s.classes) if (r.quote > 0) { cheapest = Math.min(cheapest, r.quote); r.quote *= 1.3; }
+        check("fixture: the market has struck its quotes by the second month (" + s.classes.size() + " classes, cheapest " + cheapest + ")", s.classes.size() > 0 && cheapest < Double.MAX_VALUE);
+        hm.restore(s);
+        Household buyer = null;
+        for (Household c : hb.cells()) if (c instanceof WorkingHousehold && c.households() > (buyer == null ? 0 : buyer.households())) buyer = c;
+        check("fixture: a working cell has households to buy", buyer != null && buyer.households() > 0);
+        final String buyerKey = buyer.key();
+        hb.receiveCash(buyerKey, buyer.households() * 6 * cheapest);
+        System.out.printf("   buyer cell %s: %.2f households, take-home %.4g each, savings %.4g each, cheapest home %.4g%n",
+                buyerKey, buyer.households(), buyer.disposable(), buyer.savings(), cheapest);
+
+        double everOwned = 0, everBilled = 0, everPaid = 0, everLent = 0, everClosed = 0;
+        boolean titles = true, conservedBills = true, recipients = true, cells = true, accounts = true;
+        for (int m = 1; m <= 12; m++) {
+            ParkingCheck.play(g, 0);
+            String when = "month " + g.getMonth();
+            audited(g, when);
+            double owned = positionHomes(g, null);
+            double billed = hb.homeBillsBilled(), paid = hb.homeBillsPaid(), unpaid = hb.homeBillsUnpaid();
+            double closed = hm.closedHomes(0) + hm.closedHomes(1) + hm.closedHomes(2) + hm.closedHomes(3);
+            everOwned = Math.max(everOwned, owned);
+            everBilled += billed; everPaid += paid; everLent += hm.flow(HomeMarket.LOANS_ADVANCED); everClosed += closed;
+            double worst = 0;
+            Key worstKey = null;
+            for (HousingInventory.Stock st : inv.stock()) {
+                double off = Math.abs(inv.owned(st.key(), HH_OWNER) - positionHomes(g, st.key()));
+                if (off > worst) { worst = off; worstKey = st.key(); }
+            }
+            if (worst > 1e-9 * Math.max(1, owned)) System.out.printf("      class %s: title %.9g, positions %.9g%n", worstKey, inv.owned(worstKey, HH_OWNER), positionHomes(g, worstKey));
+            titles &= worst <= gap0 + 1e-9 * Math.max(1, owned);
+            conservedBills &= near(billed, paid + unpaid);
+            double fees = 0, accountPaid = 0;
+            for (HomeMarket.Account a : hm.accounts()) { fees += a.received; accountPaid += a.paid; }
+            recipients &= near(bank.getHomeRepaid(), hb.homeBillsPrincipal() + hm.flow(HomeMarket.CLAIM_PRINCIPAL))
+                    && near(bank.getHomeInterest(), hb.homeBillsInterest() + hm.flow(HomeMarket.CLAIM_INTEREST))
+                    && near(bank.getHomeLent(), hm.flow(HomeMarket.LOANS_ADVANCED));
+            double upkeep = re.pending().upkeepSold, expectUpkeep = hb.homeBillsCosts() + accountPaid + hm.flow(HomeMarket.CLAIM_COSTS);
+            accounts &= near(fees, hb.homeBillsFeesTotal()) && upkeep + 1e-9 >= expectUpkeep;
+            System.out.printf("      titles off by %.3g; fees received %.6g of %.6g paid; upkeep sold %.6g, at least %.6g%n", worst, fees, hb.homeBillsFeesTotal(), upkeep, expectUpkeep);
+            for (Household c : hb.cells()) cells &= c.owners() <= 1 + 1e-9 && c.households() >= 0 && Double.isFinite(c.savings());
+            System.out.printf("   %s: owned %.4f homes, bought %.4f (%.4f by RE), billed %.4g paid %.4g unpaid %.4g, bank lent %.4g repaid %.4g, tax %.4g%n",
+                    when, owned, closed, hm.closedHomes(0), billed, paid, unpaid, hm.flow(HomeMarket.LOANS_ADVANCED), bank.getHomeRepaid(), hb.homeBillsTax());
+        }
+        check("purchases happened: households came to own homes (" + everOwned + ") with loans advanced (" + everLent + ")", everOwned > 0 && everLent > 0 && everClosed > 0);
+        check("...the bills were billed and paid (" + everBilled + " billed, " + everPaid + " paid)", everBilled > 0 && everPaid > 0);
+        // FINDING for 4c2: the titles stand a hair above the positions before the fixture begins (the live village's own months, 1.3e-5 homes of a class at month 20, constant since): the live months make no drift of their own
+        check("the titles households hold equal the cells' positions' homes times their households, in every class, every month, to the gap the village's own earlier months left (" + gap0 + " homes)", titles && gap0 < 1e-3);
+        check("every month the owners' bills were paid or unpaid, nothing else (billed = paid + unpaid)", conservedBills);
+        check("...the bank received exactly the principal and interest the households paid and a sale's claims, and lent what was advanced", recipients);
+        check("...the common accounts received exactly the fees paid, and Real Estate booked at least the costs (and the accounts' payments) as upkeep sold", accounts);
+        check("...no cell has more owners than households, or a saving that is not finite", cells);
+        System.out.printf("   after 12 months: %.4f homes owned, %.4g billed, %.4g paid%n", positionHomes(g, null), everBilled, everPaid);
+
+        /* ---- the starved owner cell ---- */
+        Household owner = biggestOwners(g);
+        check("fixture: a cell owns homes to starve (" + owner.key() + " owns " + owner.owners() + " of its households)", owner.owners() > 0);
+        final String ownerKey = owner.key();
+        double households0 = owner.households();
+        // the fixture CAUSES the condition: the owners' charges a hundred thousand times what they were (struck again before each month: the market strikes them anew at its end), and no cash
+        // (no money is made: the bills are paid to who is owed them, or not paid at all)
+        owner.savings = 0;
+        double behind0 = 0, defaultedHomes = 0, unpaidMost = 0, unpaidTotal = 0;
+        boolean sawArrears = false, exactBills = true, unfundedOk = true, agree = true;
+        double defaultHomes = 0;
+        for (int m = 1; m <= 12; m++) {
+            HomeMarket.Snapshot dear = hm.snapshot();
+            for (HomeMarket.ClassRow r : dear.classes) { r.tax *= 100_000; r.fee *= 100_000; r.ownerCost *= 100_000; }
+            hm.restore(dear);
+            ParkingCheck.play(g, 0);
+            String when = "month " + g.getMonth() + " (starved)";
+            audited(g, when);
+            double unpaid = hb.homeBillsUnpaid();
+            unpaidTotal += unpaid; unpaidMost = Math.max(unpaidMost, unpaid);
+            exactBills &= near(hb.homeBillsBilled(), hb.homeBillsPaid() + unpaid);
+            unfundedOk &= hb.getUnfunded() >= 0;
+            double behind = 0, owedLoan = 0;
+            Household now = hb.cellByKey(ownerKey);
+            for (HomePosition p : now.homePositions().values()) { behind += p.behind * now.households(); owedLoan += p.owedLoan * now.households(); }
+            sawArrears |= behind > behind0 && owedLoan > 0;
+            double standing = 0;
+            for (HomeMarket.Cohort c : hm.cohorts()) if (c.kind == HomeMarket.Kind.DEFAULT) standing += c.homes;
+            defaultHomes = Math.max(defaultHomes, standing);
+            defaultedHomes += hm.closedHomes(3);
+            double worst = 0;
+            for (HousingInventory.Stock st : inv.stock()) worst = Math.max(worst, Math.abs(inv.owned(st.key(), HH_OWNER) - positionHomes(g, st.key())));
+            agree &= worst <= gap0 + 1e-9 * Math.max(1, positionHomes(g, null));
+            System.out.printf("      titles off by %.3g%n", worst);
+            for (Household c : hb.cells()) agree &= c.owners() <= 1 + 1e-9;
+            System.out.printf("   %s: unpaid %.4g of %.4g billed, behind %.5f homes, owed loan %.4g, unfunded line %.4g, shut out %.3f, default cohorts %d, defaults sold %.5f%n",
+                    when, unpaid, hb.homeBillsBilled(), behind, owedLoan, hb.getUnfunded(), now.shutOut(),
+                    (int) hm.cohorts().stream().filter(c -> c.kind == HomeMarket.Kind.DEFAULT).count(), hm.closedHomes(3));
+            behind0 = behind;
+        }
+        MoneyAudit.Result last = g.getLastMoneyAudit();
+        check("the starved cell's unpaid bills were real (" + unpaidTotal + " over 12 months, most in a month " + unpaidMost + "): arrears, not payments",
+                unpaidTotal > 0 && unpaidMost > 100 * MoneyAudit.CENT);
+        check("...so the cell fell behind on its homes and owed on its loan", sawArrears);
+        check("...every month paid + unpaid was the whole bill, and the unfunded line never went below nothing", exactBills && unfundedOk);
+        check("...and its homes defaulted into a DEFAULT cohort, then sold or held (a cohort of " + defaultHomes + " homes stood, " + defaultedHomes + " homes sold)", defaultHomes + defaultedHomes > 1e-6);
+        check("...the titles and the positions still agree (to that gap), and no cell owns more than its households", agree);
+        check("...the people are conserved: the cell kept its households through the defaults (" + households0 + " then, " + hb.cellByKey(ownerKey).households()
+                + " now) and those who defaulted rent, shut out of credit (" + hb.cellByKey(ownerKey).shutOut() + ")",
+                hb.cellByKey(ownerKey).households() > 0 && hb.cellByKey(ownerKey).shutOut() > 0);
+        check("...and the last month's audit was exact (residual " + last.residual + ")",
+                Math.abs(last.residual) <= MoneyAudit.tolerance(Math.abs(last.before) + Math.abs(last.after) + last.inflows + last.outflows));
     }
 }

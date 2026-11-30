@@ -934,18 +934,17 @@ public class EconomyManager {
 
     /**
      * Wires the share of each residential template's finished homes that Real Estate no longer owns, 0 to 1 of their whole
-     * capital (null: none, the default). Also the switch that stops Real Estate retiring a home for money: a home is held, not
-     * demolished, from the day a household can own one (spec-real-estate 10; RealEstate.mayRetire(), Game.retire()). Nothing is
-     * pushed here: the sheets read it at their next push, the roll at the next bill.
+     * capital (null: none). Game wires it once when it builds the world, a live read of the housing inventory. Nothing is pushed here:
+     * the sheets read it at their next push, the roll at the next bill. (It is no longer the switch that stops Real Estate retiring a home
+     * for money: that is the law of the city now, mayRetireForMoney() and RealEstate.mayRetire().)
      */
     public void setHomesHeldElsewhere(java.util.function.ToDoubleFunction<BuildingsTemplate> share) {
         this.homesHeldElsewhere = share;
-        sectors.realEstate().setHomesNeverRetiredForMoney(share != null);
     }
 
-    /** Whether a building of this template may be retired for money: not a home, once homes can be held elsewhere (the one test Game.retire() and Real Estate's rules ask). */
+    /** Whether a building of this template may be retired for money: never a home, held with its carrying bills (HO1; the one test Game.retire() and Real Estate's rules ask). */
     public boolean mayRetireForMoney(BuildingsTemplate t) {
-        return homesHeldElsewhere == null || t == null || t.getHousingRecipe() == null;
+        return t == null || t.getHousingRecipe() == null;
     }
 
     /** What Real Estate no longer owns, summed over its residential templates: their book value (finished, at today's materials), the materials in it and its ground. */

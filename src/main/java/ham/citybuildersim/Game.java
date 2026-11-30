@@ -338,6 +338,9 @@ public class Game {
         servicesManager = new ServicesManager(buildingManager);
         // ...a Gravel Road's repairs rise with the traffic on the streets (FR7 2.2): read live off the road network, never kept.
         economyManager.setStreetUtilisation(() -> getInfrastructureManager().getUtilisation());
+        // ...and the homes Real Estate no longer owns (HO1): the share of each residential template that households, estates and leavers hold,
+        // read live off the housing inventory every time it is asked (nothing is kept, so a new city, a load and a rebuilt world all read the inventory they hold).
+        economyManager.setHomesHeldElsewhere(t -> getSectors().realEstate().homeMarket().heldElsewhere(this, t));
         dataSave = new DataSave();
         historySave = new HistorySave();
         // Rebuilt here rather than reset, for the reason buildWorld exists: a
@@ -4700,6 +4703,10 @@ public class Game {
                 careFull[r] = households.getRowCareFull(r);
             }
             householdBalance.setCareBills(careBilled, careFull);
+            // HO1: the owners' bills: the unit charges the home market struck at the end of last month, and the rate a renewing loan reprices to today.
+            var homeCharges = getSectors().realEstate().homeMarket();
+            householdBalance.setHomeTerms(k -> homeCharges.charge(new HousingInventory.Key(k.recipe(), k.dwelling())),
+                    insured -> bank.homeMortgageRate(debtManager.getPolicyRate(), insured));
             householdBalance.advanceMonth(families, disposable,
                     households.rentPerHousehold(), fees, actualShopping,
                     // The bank's household rate, which each household's own
@@ -4717,6 +4724,14 @@ public class Game {
             // its manager at cost (spec section 9); the live settlement only, a load restrike settles nothing.
             var parkingSettled = getSectors().realEstate().parking().settleCommon();
             getSectors().realEstate().parkingRecovered(parkingSettled.recovered());
+            // HO1: ...and the owners' bills they paid, to who is owed them: the bank its principal and interest, the treasury the property tax,
+            // the common accounts the fees (the accounts pay Real Estate its cost, right after the parking's) and Real Estate the private costs,
+            // booked as upkeep sold as the parking's recovery is. What an owner cell could not fund was never paid to anybody (HouseholdBalance).
+            var homes = getSectors().realEstate();
+            bank.takeHomeMortgage(householdBalance.homeBillsPrincipal(), householdBalance.homeBillsInterest());
+            receiveHomeMarketCash("Property tax on owned homes", householdBalance.homeBillsTax());
+            homes.homeMarket().settleCommon(this, householdBalance.homeBillsFees());
+            homes.homeCostsRecovered(householdBalance.homeBillsCosts());
         } else {
             /*
              * The plan only. The savings and the debt came out of the save;
@@ -15024,12 +15039,14 @@ public class Game {
          * the last one's figure.
          */
         Parking trust = getSectors().realEstate().parking();
-        double totalSectorCash = 0, trustCash = trust.commonCash();
+        // HO1: ...and the homes' common accounts, the same kind of depositor (HomeMarket.creditInterest()).
+        double totalSectorCash = 0, trustCash = trust.commonCash(), homeAccountCash = getSectors().realEstate().homeMarket().accountCash();
         for (String s : Sectors.KEYS) {
             totalSectorCash += Math.max(0, economyManager.getSectorCash(s));
         }
-        double depositBase = totalSectorCash + trustCash;
+        double depositBase = totalSectorCash + trustCash + homeAccountCash;
         trust.creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * trustCash / depositBase : 0);
+        getSectors().realEstate().homeMarket().creditInterest(sectorInterest > 0 && depositBase > 0 ? sectorInterest * homeAccountCash / depositBase : 0);
         if (sectorInterest > 0 && totalSectorCash > 0) {
             for (String s : Sectors.KEYS) {
                 double held = Math.max(0, economyManager.getSectorCash(s));
@@ -15768,6 +15785,13 @@ public class Game {
          * should be able to see. See Motoring.month().
          */
         motoring.month(this);
+
+        /*
+         * ...AND THE HOMES CHANGE HANDS (HO1): what the month's estates, leavers and defaulters must sell, what Real Estate lists, who buys
+         * with what savings and a loan, and the charges struck for the next settlement. After the cars, which take the savings first, and
+         * before the luxuries the buyers' savings would otherwise be spent on. See HomeMarket.month().
+         */
+        getSectors().realEstate().homeMarket().month(this);
 
         /*
          * ...AND THEY SPEND THE REST OF IT ON SOMETHING THEY DO NOT NEED.
@@ -17983,7 +18007,7 @@ public class Game {
     public double getSectorDeposits() {
         double held = 0;
         for (String s : Sectors.KEYS) held += Math.max(0, economyManager.getSectorCash(s));
-        return held + getSectors().realEstate().parking().commonCash();
+        return held + getSectors().realEstate().parking().commonCash() + getSectors().realEstate().homeMarket().accountCash();
     }
 
     /** For tests and for the graph screen. */

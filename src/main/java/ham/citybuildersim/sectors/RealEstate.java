@@ -134,6 +134,11 @@ public final class RealEstate extends Sector {
      * pool, MoneyAudit.pools()) and reaches the till at bank().
      */
     public void parkingRecovered(double amount) { bookUpkeepSold(amount); }
+    /**
+     * HO1: what the owners pay it for their homes' private costs (HouseholdBalance's owner bills) and what a forced sale's proceeds pay of a
+     * seller's cost claims: reimbursement at cost (markup 0), booked as upkeep sold like the parking's, so the audit stays whole between the presses.
+     */
+    public void homeCostsRecovered(double amount) { bookUpkeepSold(amount); }
 
     /** What share of a working household's income rent should take. The affordability yardstick. */
     public static final double TARGET_RENT_BURDEN = .30;
@@ -376,16 +381,11 @@ public final class RealEstate extends Sector {
         ownedCapacity = after;
     }
 
-    /**
-     * Whether Real Estate holds every home it has and never retires one for money (HO1; spec-real-estate 10: "stop residential
-     * financial demolition immediately when HO1 ships... hold unsold structures and their carrying bills"). Off by default, as a city
-     * that has sold no home plays on; EconomyManager.setHomesHeldElsewhere() turns it on with the wiring of the homes held by
-     * households. Not saved: the wiring sets it with the rest. See mayRetire() and limitSpareRetirement().
+    /*
+     * Real Estate holds every home it has and never retires one for money (HO1; the brief, item 10: "stop residential financial
+     * demolition immediately"; spec-real-estate 10: "hold unsold structures and their carrying bills"). There is no switch: the rule
+     * is the law of the city, in mayRetire(), limitSpareRetirement() and noRetirementReason(), and in EconomyManager.mayRetireForMoney().
      */
-    private boolean homesNeverRetiredForMoney;
-
-    public void setHomesNeverRetiredForMoney(boolean on) { this.homesNeverRetiredForMoney = on; }
-    public boolean homesNeverRetiredForMoney() { return homesNeverRetiredForMoney; }
 
     public void setSegments(long studioHomes, long familyHomes,
                             double studioSeekers, double familySeekers,
@@ -1018,8 +1018,8 @@ public final class RealEstate extends Sector {
      */
     @Override
     public boolean mayRetire(BuildingsTemplate t) {
-        // ...never a home, once the homes can be held elsewhere (HO1): held with their carrying bills, not demolished for money.
-        if(homesNeverRetiredForMoney&&t!=null&&t.getHousingRecipe()!=null)return false;
+        // ...never a home (HO1): held with their carrying bills, not demolished for money.
+        if(t!=null&&t.getHousingRecipe()!=null)return false;
         if(housingMarket.active()&&t!=null&&t.getHousingRecipe()!=null){
             var standing=buildings.getStack(t);
             if(standing==null||standing.getQuantity()==0)return false;
@@ -1039,7 +1039,7 @@ public final class RealEstate extends Sector {
 
     /** Every class of a retired structure must come from actual vacant RE titles. */
     @Override public long limitSpareRetirement(BuildingsTemplate t,long quantity,double keepAtLeast){
-        if(homesNeverRetiredForMoney&&t!=null&&t.getHousingRecipe()!=null)return 0;
+        if(t!=null&&t.getHousingRecipe()!=null)return 0;
         if(!housingMarket.active()||t==null||t.getHousingRecipe()==null)return quantity;
         var inventory=buildings.getHousingInventory();long allowed=quantity;
         for(var d:t.getHousingRecipe().mix()){
@@ -1051,9 +1051,8 @@ public final class RealEstate extends Sector {
 
     @Override
     public String noRetirementReason(boolean distress) {
-        if (homesNeverRetiredForMoney) return "its homes are held, not demolished for money";
-        return distress ? "overdrawn, but every door it owns is wanted"
-                        : "losing money, but every door it owns is wanted";
+        // HO1: every home it has is held (the law, not a switch), so no rule's reason for refusing a retirement is any other.
+        return "its homes are held, not demolished for money";
     }
 
     /** People, not doors: the measure the spare-capacity rule counts in. */

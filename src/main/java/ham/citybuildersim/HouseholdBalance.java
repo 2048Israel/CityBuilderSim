@@ -707,7 +707,7 @@ public class HouseholdBalance {
         double typed=rentBills.applyAsDouble(c);
         return Double.isFinite(typed)?Math.max(0,typed):pooled*Math.max(0,rentShares.applyAsDouble(c));
     }
-    /** The households a cell holds in the staged census, the housing budget of each, and (HO1) how many of those households own their home: the projected owners() x the projected households. */
+    /** The RENTING households a cell holds in the staged census (HO1: the cell's less its owners), the housing budget of each, and how many households of the cell own their home: the projected owners() x the projected households. */
     public record HousingResources(double count,double budget,double owners) {
         public HousingResources(double count,double budget) { this(count,budget,0); }
     }
@@ -771,7 +771,8 @@ public class HouseholdBalance {
             double paidIncome=sourceWeight[c.row()]>0?income[c.row()]*c.earningWeight()
                     /Math.max(sourceWeight[c.row()],freshWeight[c.row()]):0;
             double recurringIncome=Double.isFinite(scheduled)?Math.max(0,scheduled):paidIncome;
-            double actualFixed=Math.max(0,live.disposable()-live.afterFixed()-liveRent);
+            // HO1: the renters' fixed bills leave out the owners' (the settlement billed them with the fees): the budget is a renting household's.
+            double actualFixed=Math.max(0,live.disposable()-live.afterFixed()-liveRent-ownerBill.getOrDefault(live.key(),0.0));
             double cardService=Double.isFinite(cardFundingRate)?c.cardMinimumAt(cardFundingRate,recurringIncome):c.interest()+c.minimumPrincipal();
             // Recurring service fees keep the billed source's per-head rate through a census change.
             double sourceHeads=accounts.getRowPeople(c.row());
@@ -784,7 +785,9 @@ public class HouseholdBalance {
             // The existing student facility funds housing shortfalls too, while open.
             // It is settled as treasury lending in the normal household strike.
             if(c instanceof StudentHousehold)budget+=Math.max(0,cells[i].planningRoom());
-            result.put(c.key(),new HousingResources(fresh[i],budget,c.owners()*c.households()));
+            // ...and the households that rent are the cell's less its owners (HO1: the projected owners times the projected households).
+            double owners=c.owners()*c.households();
+            result.put(c.key(),new HousingResources(Math.max(0,fresh[i]-owners),budget,owners));
         }
         return result;
     }
@@ -1446,6 +1449,7 @@ public class HouseholdBalance {
         lastParkingBilled = 0;
         lastCensusStranded = 0;
         lastCensusCreated = 0;
+        clearOwnerMonth();
         // The month's flows and the estates (HS1), struck again by followThePeople().
         java.util.Arrays.fill(lastFlowHouseholds, 0);
         java.util.Arrays.fill(lastFlowSavings, 0);
@@ -1626,11 +1630,18 @@ public class HouseholdBalance {
             double accountDue = accountFeeFor(c, c.households);
             // RES4: the bays its households lease, a fixed bill the next housing budget sees as it sees fuel.
             double parkingDue = parkingBill(c);
-            double feesDue = feesPer[i] + accountDue + parkingDue;
+            // HO1: the owners' bills of the opening positions, fixed bills with the others: the mortgage, and per home the tax, the fee and the costs.
+            java.util.List<OwnerLine> ownerLines = ownerLinesOf(c);
+            double ownerDue = 0;
+            for (OwnerLine l : ownerLines) ownerDue += l.total();
+            if (ownerDue > 0) ownerBill.put(c.key(), ownerDue);
+            double feesDue = feesPer[i] + accountDue + parkingDue + ownerDue;
             lastParkingBilled += parkingDue * c.households;
             // ...a host's board, its boarders' rent lines, credited in full as the month's income, as a landlord books a rent (RES3).
             c.settle(disposablePer[i] + boarded.in(c), rentDue, feesDue, spentPer,
                     foodPricePerHead, riskFreeAnnual, liquidity, localPerUsd);
+            // HO1: what an owner cell could not fund of its bills is arrears on its homes, never a bill paid to anyone: off its unfunded line.
+            if (ownerDue > 0) payOwnerBills(c, ownerLines, ownerDue);
             c.accountFee = accountDue;
             // HL1 (2026-11-11): the bills a household could not fund (the sellers booked them in full), and what this cell was handed of the rows' totals.
             lastUnfunded += c.unfunded * c.households;
@@ -1657,7 +1668,7 @@ public class HouseholdBalance {
              * test alone strikes it, and Unemployment moves it as main's.
              */
             if (c.canBeEvicted() && c.unfunded > 0 && (rentDue > 0 || Double.isFinite(rentBills.applyAsDouble(c)))) {
-                double bills = rentDue + feesDue + c.interest;
+                double bills = rentDue + feesDue - ownerDue + c.interest;      // HO1: an owner's arrears are not an eviction
                 c.evicted = c.households * Math.min(1, c.unfunded / bills);
                 lastEvicted += c.evicted;
             }
@@ -6730,6 +6741,7 @@ public class HouseholdBalance {
         lastParkingBilled = 0;
         lastCensusStranded = 0;
         lastCensusCreated = 0;
+        clearOwnerMonth();
         // ...and the month's flows waiting, and their record (HS1).
         java.util.Arrays.fill(flows, 0);
         java.util.Arrays.fill(lastFlowHouseholds, 0);
@@ -6785,6 +6797,7 @@ public class HouseholdBalance {
         lastParkingBilled *= scale;
         lastCensusStranded *= scale;
         lastCensusCreated *= scale;
+        scaleOwnerMonth(scale);
         // The flows' record and the estates are money; the households they counted are not (HS1).
         for (int k = 0; k < FLOW_KINDS; k++) lastFlowSavings[k] *= scale;
         lastEstateRepaid *= scale;
@@ -7023,6 +7036,150 @@ public class HouseholdBalance {
                 if (!k.getValue().isEmpty()) c.homes.put(k.getKey(), k.getValue());
         }
     }
+
+    /* ----- the owners' bills (HO1) -----
+       Each month's settlement bills every position of the cell as it opens: the mortgage's annuity at the position's average rate and months
+       left, and per home the unit charges Game struck last month (tax to the treasury, the common fee to the recipe's account, the
+       private costs to Real Estate), and a share (HomeMarket.CURE) of everything already owed. They are fixed bills with the fees. What the
+       cell's owners could not fund (their share of its unfunded hole, capped at the bill) is not paid to anybody: it becomes arrears on the
+       positions (the interest and the charges owed, the scheduled principal staying in the balance, homes behind) and leaves the unfunded
+       line, since no recipient booked it. The rest is paid in the same proportion by every part, and recorded by recipient for Game to post. */
+
+    /** The charge per home of a kind that the owners are billed this month (HomeMarket's unit charges struck last month): none for a kind the market has no row for. */
+    private java.util.function.Function<Household.HomeKey, HomeMarket.Charge> homeCharges = k -> null;
+    /** ...and the rate a renewing loan reprices to today, insured or not (Bank.homeMortgageRate at the policy rate): none keeps each position's own average. */
+    private java.util.function.ToDoubleFunction<Boolean> homeRate = null;
+
+    /** Sets where the owners' unit charges and the day's mortgage rate come from: Game sets both before each settlement. Null charges are none. */
+    public void setHomeTerms(java.util.function.Function<Household.HomeKey, HomeMarket.Charge> charges, java.util.function.ToDoubleFunction<Boolean> rate) {
+        this.homeCharges = charges == null ? k -> null : charges;
+        this.homeRate = rate;
+    }
+
+    /** One position's bill for the month, per household of its cell: the loan's payment split into interest and principal, the unit charges on its homes, and the cure of what is owed. */
+    private static final class OwnerLine {
+        final Household.HomeKey key;
+        final Household.HomePosition p;
+        final double rbar, nbar, interest, principal, tax, fee, cost, cureLoan, cureTax, cureFee, cureCost;
+        OwnerLine(Household.HomeKey key, Household.HomePosition p, HomeMarket.Charge ch) {
+            this.key = key; this.p = p;
+            double bal = Math.max(0, p.balance);
+            rbar = bal > 0 ? Math.max(0, p.rateWeight / bal) : 0;
+            nbar = bal > 0 ? Math.max(0, p.monthsWeight / bal) : 0;
+            double pay = HomeLoan.payment(bal, rbar, nbar);
+            interest = bal * rbar / 12;
+            principal = Math.max(0, Math.min(bal, pay - interest));
+            tax = ch == null ? 0 : p.homes * ch.tax();
+            fee = ch == null ? 0 : p.homes * ch.fee();
+            cost = ch == null ? 0 : p.homes * ch.ownerCost();
+            cureLoan = HomeMarket.CURE * p.owedLoan; cureTax = HomeMarket.CURE * p.owedTax;
+            cureFee = HomeMarket.CURE * p.owedFee; cureCost = HomeMarket.CURE * p.owedCost;
+        }
+        double total() { return interest + principal + tax + fee + cost + cureLoan + cureTax + cureFee + cureCost; }
+    }
+
+    private java.util.List<OwnerLine> ownerLinesOf(Household c) {
+        java.util.List<OwnerLine> out = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
+            Household.HomePosition p = e.getValue();
+            if (!(p.homes > 0) && !(p.balance > 0) && p.owedLoan + p.owedFee + p.owedTax + p.owedCost <= 0) continue;
+            OwnerLine l = new OwnerLine(e.getKey(), p, homeCharges.apply(e.getKey()));
+            if (l.total() > 0) out.add(l);
+        }
+        return out;
+    }
+
+    /** What a cell's owners were billed this month per household of the cell, by cell: the housing quote leaves it out of the renters' fixed bills. */
+    private final java.util.Map<String, Double> ownerBill = new java.util.HashMap<>();
+    /** The month's owner bills paid, totals over the households: the bank's principal and interest by whether the loan is insured, the treasury's tax, the common accounts' fees by recipe, Real Estate's costs. */
+    private final double[] ownerPrincipalPaid = new double[2], ownerInterestPaid = new double[2];
+    private double ownerTaxPaid, ownerCostsPaid, ownerBilled;
+    private final java.util.TreeMap<Integer, Double> ownerFeesPaid = new java.util.TreeMap<>();
+    /** ...and not paid (arrears, never booked by a recipient): the interest, the principal that stays in the balance, the tax, the fees and the costs, totals. */
+    private double unpaidInterest, unpaidPrincipal, unpaidTax, unpaidFees, unpaidCosts;
+
+    private void clearOwnerMonth() {
+        ownerBill.clear();
+        java.util.Arrays.fill(ownerPrincipalPaid, 0);
+        java.util.Arrays.fill(ownerInterestPaid, 0);
+        ownerTaxPaid = ownerCostsPaid = ownerBilled = 0;
+        ownerFeesPaid.clear();
+        unpaidInterest = unpaidPrincipal = unpaidTax = unpaidFees = unpaidCosts = 0;
+    }
+
+    private void scaleOwnerMonth(double scale) {
+        for (java.util.Map.Entry<String, Double> e : ownerBill.entrySet()) e.setValue(e.getValue() * scale);
+        for (int k = 0; k < 2; k++) { ownerPrincipalPaid[k] *= scale; ownerInterestPaid[k] *= scale; }
+        ownerTaxPaid *= scale; ownerCostsPaid *= scale; ownerBilled *= scale;
+        for (java.util.Map.Entry<Integer, Double> e : ownerFeesPaid.entrySet()) e.setValue(e.getValue() * scale);
+        unpaidInterest *= scale; unpaidPrincipal *= scale; unpaidTax *= scale; unpaidFees *= scale; unpaidCosts *= scale;
+    }
+
+    /**
+     * Pays a cell's owner bills after its settlement: the unpaid part is the lesser of the bill and the cell's unfunded hole times its
+     * owners' share (the hole is spread over its households), the paid fraction f of every part is recorded for its recipient, and the rest
+     * is arrears (the interest, tax, fee and cost owed; the scheduled principal stays in the balance; homes behind rise with the share
+     * unpaid and fall as the owed is cured). The loans then amortize by what was paid and a sixtieth of each renews at today's rate.
+     */
+    private void payOwnerBills(Household c, java.util.List<OwnerLine> lines, double bill) {
+        double unpaid = Math.min(bill, Math.max(0, c.unfunded) * c.owners());
+        double f = bill > 0 ? Math.max(0, Math.min(1, 1 - unpaid / bill)) : 1;
+        double hh = c.households, renew = 1.0 / HomeLoan.TERM_MONTHS;
+        for (OwnerLine l : lines) {
+            Household.HomePosition p = l.p;
+            int ins = l.key.insured() ? 1 : 0;
+            ownerPrincipalPaid[ins] += hh * f * l.principal;
+            ownerInterestPaid[ins] += hh * f * (l.interest + l.cureLoan);
+            ownerTaxPaid += hh * f * (l.tax + l.cureTax);
+            ownerCostsPaid += hh * f * (l.cost + l.cureCost);
+            ownerFeesPaid.merge(l.key.recipe(), hh * f * (l.fee + l.cureFee), Double::sum);
+            ownerBilled += hh * l.total();
+            unpaidInterest += hh * (1 - f) * (l.interest + l.cureLoan);
+            unpaidPrincipal += hh * (1 - f) * l.principal;
+            unpaidTax += hh * (1 - f) * (l.tax + l.cureTax);
+            unpaidFees += hh * (1 - f) * (l.fee + l.cureFee);
+            unpaidCosts += hh * (1 - f) * (l.cost + l.cureCost);
+            // the arrears: what was not paid of this month's interest and charges joins what is owed, and the cure takes its share off
+            p.owedLoan = Math.max(0, p.owedLoan + (1 - f) * l.interest - f * l.cureLoan);
+            p.owedTax = Math.max(0, p.owedTax + (1 - f) * l.tax - f * l.cureTax);
+            p.owedFee = Math.max(0, p.owedFee + (1 - f) * l.fee - f * l.cureFee);
+            p.owedCost = Math.max(0, p.owedCost + (1 - f) * l.cost - f * l.cureCost);
+            p.behind = Math.min(p.homes, Math.max(0, p.behind * (1 - f * HomeMarket.CURE)) + (l.total() > 0 ? p.homes * (1 - f) : 0));
+            // the loan: the scheduled principal paid comes off, a sixtieth renews at the day's rate, and a month of the term has gone
+            double balance = Math.max(0, p.balance - f * l.principal);
+            double now = homeRate == null ? l.rbar : homeRate.applyAsDouble(l.key.insured());
+            p.balance = balance;
+            p.rateWeight = balance * ((1 - renew) * l.rbar + renew * (Double.isFinite(now) ? Math.max(0, now) : l.rbar));
+            p.monthsWeight = balance * Math.max(0, l.nbar - 1);
+        }
+        c.unfunded = Math.max(0, c.unfunded - unpaid);
+    }
+
+    /** The month's owner bills PAID, totals over the households (HO1): the principal the bank was paid, of insured loans or all of them. */
+    public double homeBillsPrincipal(boolean insured) { return ownerPrincipalPaid[insured ? 1 : 0]; }
+    public double homeBillsPrincipal() { return ownerPrincipalPaid[0] + ownerPrincipalPaid[1]; }
+    /** ...the interest, of insured loans or all of them (the cure of what was owed on a loan is interest). */
+    public double homeBillsInterest(boolean insured) { return ownerInterestPaid[insured ? 1 : 0]; }
+    public double homeBillsInterest() { return ownerInterestPaid[0] + ownerInterestPaid[1]; }
+    /** ...the property tax, for the treasury. */
+    public double homeBillsTax() { return ownerTaxPaid; }
+    /** ...the common fees by recipe, for the common accounts (a copy), and their sum. */
+    public java.util.Map<Integer, Double> homeBillsFees() { return new java.util.TreeMap<>(ownerFeesPaid); }
+    public double homeBillsFeesTotal() { double s = 0; for (double v : ownerFeesPaid.values()) s += v; return s; }
+    /** ...the private costs, for Real Estate. */
+    public double homeBillsCosts() { return ownerCostsPaid; }
+    /** Everything the month's owners were billed, and what they paid; the difference is the unpaid. */
+    public double homeBillsBilled() { return ownerBilled; }
+    public double homeBillsPaid() { return homeBillsPrincipal() + homeBillsInterest() + ownerTaxPaid + homeBillsFeesTotal() + ownerCostsPaid; }
+    /** The month's owner bills NOT paid, by part: arrears on the positions, no recipient's income (the interest and the cure of the loan, the principal that stays in the balance, tax, fees, costs), and their sum. */
+    public double homeBillsUnpaidInterest() { return unpaidInterest; }
+    public double homeBillsUnpaidPrincipal() { return unpaidPrincipal; }
+    public double homeBillsUnpaidTax() { return unpaidTax; }
+    public double homeBillsUnpaidFees() { return unpaidFees; }
+    public double homeBillsUnpaidCosts() { return unpaidCosts; }
+    public double homeBillsUnpaid() { return unpaidInterest + unpaidPrincipal + unpaidTax + unpaidFees + unpaidCosts; }
+    /** What a cell's owners were billed this month per household of the cell (0 for a cell with none, or one skipped by the settlement). */
+    public double ownerBillOf(String cell) { return ownerBill.getOrDefault(cell, 0.0); }
 
     /** The share of one cell's households that own their home, per household of the cell. */
     public double owners(String cell) { return homeCell(cell).owners(); }
