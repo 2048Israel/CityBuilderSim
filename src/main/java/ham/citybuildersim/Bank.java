@@ -2990,14 +2990,16 @@ public class Bank {
     public double getInternalInterest() { return internalInterest; }
 
     /**
-     * Paper bought below par: income the bank earns without any cash moving.
+     * Paper bought below par: income the bank earns without any cash moving - and since BPM1 paper bought above it, signed: the
+     * month's premium amortised comes off the interest it earned, a yield adjustment over the paper's life by the interest method
+     * (Debt.bankStep(); the OCC's Bank Accounting Advisory Series, 1A question 16), not a loss the month it bought.
      *
      * The book already carries the bond at face value, so this is the other side
      * of that entry rather than a second one. Counted as internal, because the
      * city is the one paying it and the city is inside the audit.
      */
     public void takeDiscount(double amount) {
-        if (amount <= 0) return;
+        if (!Double.isFinite(amount) || amount == 0) return;
         interestEarned += amount;
         internalInterest += amount;
         discountAccreted += amount;
@@ -3035,7 +3037,7 @@ public class Bank {
     public double sellPaperBack(double price, double principal, double unearned) {
         double before = cityBook;
         double off = Math.min(Math.max(0, principal), before);
-        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double u = unearnedLeaving(unearned);
         double gain = paperSaleGain(price, principal, unearned);
         cash += Math.max(0, price);
         cityBook = before - off;
@@ -3049,13 +3051,24 @@ public class Bank {
     /**
      * What this sale would book, struck before it happens (ASH3, Jerus's Ashbourne finding 13: the player cannot see what a buyback or the
      * holdings dial costs the bank): the price less what the book carries the paper at - the face less the discount not yet earned on it,
-     * each as sellPaperBack() takes it (the face no more than the book, the discount no more than the book's own). Negative: the loss.
+     * each as sellPaperBack() takes it (the face no more than the book, the slice's own discount signed). Negative: the loss.
      * Held to maturity as ever: nothing here marks the rest of the book to the market.
      */
     public double paperSaleGain(double price, double face, double unearned) {
         double off = Math.min(Math.max(0, face), cityBook);
-        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double u = unearnedLeaving(unearned);
         return Math.max(0, price) - (off - u);
+    }
+
+    /**
+     * BPM1: the unearned discount a sale of this paper takes off the book with its face: the slice's own, signed, so a premium the book
+     * carries leaves with it, and a discount whole. Not capped at the book's own, as main's was: with a premium on one line and a
+     * discount on another the book's figure is their net, and a cap there took off only the net (REV-BPM1, 2026-11-29: lines of +100 and
+     * -80, the +100 line sold, 20 taken off, the gain short by 80 and the next refresh's re-derivation adding 80 that nothing explained).
+     * The carried figure is the lines' sum at every writer (BondPremiumCheck section 10), so the slice's own is what the book holds of it.
+     */
+    private double unearnedLeaving(double unearned) {
+        return Double.isFinite(unearned) ? unearned : 0;
     }
 
     /** What a face of the city's paper weighs against capital with this long left: the weight the refresh gives it (Game.refreshBank()), and so the weight that leaves the book with it. */
@@ -3074,17 +3087,18 @@ public class Bank {
         // This piece's own weight, as the refresh gives it; with no piece to name, the share of the city's weight the sale itself takes.
         double weight = d != null ? cityPaperWeight(Math.min(off, d.bankPrincipalPaid()), d.getRemainingMonths())
                 : cityBook > 0 ? cityWeighted * off / cityBook : 0;
-        return ratioAfterPaperTrade(Math.max(0, price), -off, -Math.max(0, unearned), -weight);
+        return ratioAfterPaperTrade(Math.max(0, price), -off, -unearnedLeaving(unearned), -weight);
     }
 
     /**
      * ...and as it would stand after a trade of the city's paper of any direction (the holdings dial's): the cash, the face on the book, the
      * unearned discount and the weight each change by what is given, signed - a sale's cash positive and its face, discount and weight negative;
-     * a purchase's the other way round. The book and the discount do not go under nothing, as the trade's own clamps keep them.
+     * a purchase's the other way round. The book does not go under nothing, as the trade's own clamp keeps it; the discount is signed
+     * since BPM1 (a premium carried).
      */
     public double ratioAfterPaperTrade(double cashChange, double faceChange, double unearnedChange, double weightChange) {
         double bookAfter = Math.max(0, cityBook + faceChange);
-        double unearnedAfter = Math.max(0, unearnedDiscount + unearnedChange);
+        double unearnedAfter = unearnedDiscount + unearnedChange;
         double weightAfter = getWeightedBook() + Math.max(weightChange, -cityWeighted);
         double cashAfter = cash + cashChange;
         double assetsAfter = Math.max(0, cashAfter) + (getBook() + (bookAfter - cityBook)) - getAllowance() + Math.max(0, securities);
@@ -3143,7 +3157,7 @@ public class Bank {
      */
     private double unearnedDiscount;
 
-    public void setUnearnedDiscount(double amount) { unearnedDiscount = Math.max(0, amount); }
+    public void setUnearnedDiscount(double amount) { unearnedDiscount = Double.isFinite(amount) ? amount : 0; }   // BPM1: signed, a premium carried
     public double getUnearnedDiscount()            { return unearnedDiscount; }
     public double getPaperGains()                  { return paperGains; }
     public double getPaperBoughtFromHouseholds()   { return paperBoughtFromHouseholds; }
@@ -3189,12 +3203,17 @@ public class Bank {
         return takePaperOntoTheBook(price, face, unearned);
     }
 
-    /** The desk pays this price and the face joins its book with the unearned discount riding on it: the month's gain or loss is the difference. */
+    /**
+     * The desk pays this price and the face joins its book with the unearned discount riding on it: the month's gain or loss is the
+     * difference. Since BPM1 the caller hands in the bank's own discount at cost (Debt.sell(): face less what it paid, line by line,
+     * signed), so a purchase books nothing beyond the rounding of the lines' sum: a premium is carried and amortised, a bargain earned
+     * over the life, neither a gain or a loss the day it buys (the OCC's Bank Accounting Advisory Series, 1A question 16).
+     */
     private double takePaperOntoTheBook(double price, double face, double unearned) {
         cash -= price;
         addToCityBook(face);
-        unearnedDiscount += Math.max(0, unearned);
-        double gain = (face - Math.max(0, unearned)) - price;
+        unearnedDiscount += unearned;
+        double gain = (face - unearned) - price;
         paperGains += gain;
         return gain;
     }
@@ -3202,7 +3221,7 @@ public class Bank {
     /** The central bank buys this face from the bank's book, in money it made. */
     public double sellPaperToCentralBank(double price, double face, double unearned) {
         if (!(price > 0) || !(face > 0)) return 0;
-        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double u = unearnedLeaving(unearned);
         double gain = paperSaleToCentralBankGain(price, face, unearned);
         cash += price;
         paperSoldToCentralBank += price;
@@ -3214,13 +3233,13 @@ public class Bank {
 
     /** What selling the central bank this face at this price would book, struck before it happens (ASH3): the price less the face less the discount not yet earned on it. */
     public double paperSaleToCentralBankGain(double price, double face, double unearned) {
-        double u = Math.min(Math.max(0, unearned), unearnedDiscount);
+        double u = unearnedLeaving(unearned);
         return price - (face - u);
     }
 
-    /** ...and what buying it back from the central bank would book: the face less its discount, less the price (negative where the bank pays over what it carries it at). */
+    /** ...and what buying it back from the central bank would book: the face less its discount, less the price; nothing since BPM1, the discount handed in being the purchase's own (face less the price: Game.holdingsPlan()). */
     public double paperPurchaseFromCentralBankGain(double price, double face, double unearned) {
-        return (face - Math.max(0, unearned)) - price;
+        return (face - unearned) - price;
     }
 
     /** ...and sells it back: the bank pays, and the face returns to its book. */
@@ -3229,7 +3248,7 @@ public class Bank {
         cash -= price;
         paperBoughtFromCentralBank += price;
         addToCityBook(face);
-        unearnedDiscount += Math.max(0, unearned);
+        unearnedDiscount += unearned;
         double gain = paperPurchaseFromCentralBankGain(price, face, unearned);
         paperGains += gain;
         return gain;
@@ -3707,7 +3726,8 @@ public class Bank {
     public double windowCollateral() {
         double businesses = Math.max(0, sectorBook - Math.max(0, getAllowance() - householdAllowance));
         double families = Math.max(0, householdBook - householdAllowance);
-        double government = governmentCollateral == null ? Math.max(0, cityBook - unearnedDiscount)
+        // BPM1: the fallback (no market wired) at most at face, as the floored discount always held it: no collateral from a premium.
+        double government = governmentCollateral == null ? Math.max(0, cityBook - Math.max(0, unearnedDiscount))
                 : Math.max(0, governmentCollateral.getAsDouble());
         return businesses * (1 - BUSINESS_COLLATERAL_HAIRCUT)
                 + families * (1 - HOUSEHOLD_COLLATERAL_HAIRCUT)

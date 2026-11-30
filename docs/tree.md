@@ -43,6 +43,9 @@ adds its line here, not in `CLAUDE.md`.
         GroundInputCheck.java      NG1: a works the ground limits buys the inputs of what its ground
                                    gives - iron diesel, coal diesel, leach acid, a gold mill's acid and
                                    diesel - none on worked-out ground, ample ground kept to the bit, held vans in HELD
+        MarketClearCheck.java      MKR1: a market whose offers cover the bids fills each whole and imports
+                                   nothing to the bit - a bid whose old share x * fill / bid is a step low, the
+                                   city's, a sector's, the lone seller's, two sellers'; the short fill pro rata
         HousingDoorCheck.java      HN1's landlords at the lender's door: the ensemble's AUTO2 seed 12
                                    played to m500, no landlord whose till buys one of the homes the
                                    plan passed held with none, and LongPlaytest's homeless watch
@@ -1043,6 +1046,11 @@ adds its line here, not in `CLAUDE.md`.
                                    value times the D$'s move from the rate it was last valued at, booked at the reprice below the
                                    operating lines, taken out of the bridge as not cash and out of the cash rules, saved and
                                    reloaded; the D$ made to fall and rise 10% by ForeignAccounts.pinRate() before the press
+        BondPremiumCheck.java      the bank's purchased bond premiums carried (BPM1): a line reopened at a premium past the
+                                   bank's own discount carried at cost, no capital loss, the yield lot by lot by the interest
+                                   method, maturity, the call (to the first call, whole when callable), the buyback and the
+                                   central bank's sale, the four desks at cost, the bridge and audit to the cent, a save, the
+                                   held pair, and CBK3's ZERO_HOT seed 4 replayed on the ensemble's founding
         DebtMoneysCheck.java       the city's paper in any of the eight moneys (batch CD8): a euro bond and a yen bill each priced
                                    on its money's curve (its bank's policy rate, the country premium, the term premium), kept in
                                    its own money and read in D$ at the month's rate, its coupons paid, revalued, bought back,

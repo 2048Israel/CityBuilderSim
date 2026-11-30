@@ -1,6 +1,6 @@
 # AshbourneCheck.java - 747 lines · 24 methods · 13 constants · harnesses
 
-`ham/citybuildersim/AshbourneCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/AshbourneCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > Four findings from Jerus's Ashbourne (slot 2, months 193-241), each caused on a fixture of this harness's own (ASH4;
 > docs/queue/ASH-findings.md, docs/queue/ASH4-notes.md).

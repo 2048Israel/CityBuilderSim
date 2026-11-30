@@ -1,6 +1,6 @@
 # TownGridCheck.java - 643 lines · 24 methods · 6 constants · harnesses
 
-`ham/citybuildersim/TownGridCheck.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TownGridCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > Power for a small town (batch ASH1).
 > 
