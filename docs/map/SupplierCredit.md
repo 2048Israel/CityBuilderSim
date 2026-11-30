@@ -66,7 +66,7 @@
 
 **Uses:** [Good](Good.md) (5)
 
-**Used by (8):** [BondCheck](BondCheck.md), [EconomyManager](EconomyManager.md), [Markets](Markets.md), [MoneyAudit](MoneyAudit.md), [Retail](Retail.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SupplierCreditCheck](SupplierCreditCheck.md)
+**Used by (9):** [BondCheck](BondCheck.md), [EconomyManager](EconomyManager.md), [Markets](Markets.md), [MoneyAudit](MoneyAudit.md), [PowerDrawCheck](PowerDrawCheck.md), [Retail](Retail.md), [Sector](Sector.md), [SectorScreen](SectorScreen.md), [SupplierCreditCheck](SupplierCreditCheck.md)
 
 ## Sections
 
