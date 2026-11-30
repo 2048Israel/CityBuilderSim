@@ -7,11 +7,15 @@ A building's power draw follows what it does. Brief: `docs/queue/PL1.md`. Branch
 
 A building drew its template's `powerBought()` whatever it did: staffed or not, ordered or not, in ore or out of it.
 Now its draw is `PowerDraw.factor(t, a) * t.getElectricityConsumption()`: a standing share that no output moves, and
-the rest in proportion to the activity `a` its sector settled, less what its own plant makes at that activity. A full
+the rest in proportion to the activity `a` its sector settled, less what its own plant made at its run. A full
 works draws what it drew, to the bit (`factor` returns exactly 1 at an activity of 1 or more).
 
-- `PowerDraw.java`: the standing shares, the formula. `BuildingsTemplate.drawAt/genAt/powerBought(a)/powerSold(a)`.
-- `Sector`, THE POWER IT DRAWS FOLLOWS WHAT IT DOES: `settleActivity()` strikes one activity and one planned activity a
+Two activities, since REV-PL1 (section 6b): what it ASKS the grid for (`powerActivity`, the power's ratio nowhere in it),
+and the RUN it had (`powerRun`, what the month made of its nameplate, the ratio in it), which is what its own furnaces and
+ovens generated at. They are one number in a month the power was whole.
+
+- `PowerDraw.java`: the standing shares, the formula. `BuildingsTemplate.drawAt/genAt`, `powerBought/powerSold(asked, run)`.
+- `Sector`, THE POWER IT DRAWS FOLLOWS WHAT IT DOES: `settleActivity()` strikes one activity, one run and one planned activity a
   template a month, in `Markets.clearMonth()` after every good is made and before the orders end. Saved (`SectorState`).
 - The readers below read that one figure, so the load, the water works, the bill and the utility's invoice are one draw.
 
@@ -20,11 +24,11 @@ works draws what it drew, to the bit (`factor` returns exactly 1 at an activity 
 | reader | figure | verdict |
 |---|---|---|
 | `ServicesManager.gridDraw` (the load, the water works' draw, the billed draw) | settled activity | moves |
-| `ServicesManager.worksPower` (what the works sell the grid) | settled activity | moves |
+| `ServicesManager.worksPower` (what the works sell the grid) | the run made, past the request | moves |
 | `EconomyManager.setElectricityConsumption` (a sector's draw, its surplus, its high voltage share) | settled activity | moves |
-| `Sector.getPowerMade/getPowerDrawn/getGridDraw`, read by `IndustryView`, `SectorStatements` | settled activity | moves |
+| `Sector.getPowerMade` (the run), `getPowerDrawn` and `getGridDraw` (the request), read by `IndustryView`, `SectorStatements` | settled | moves |
 | `Freight`/`Haulage.haulageShareOf` (the yard's power among its costs) | settled activity | moves |
-| `HeavyIndustry`'s electrolyser saving, `ServicesManager.electrolyserSaving` | the works' factor | moves |
+| `HeavyIndustry`'s electrolyser saving, `ServicesManager.electrolyserSaving` | the works' activity (a kilogram made) | moves |
 | `UtilitiesHandler.getPlannedConsumption`: `BuildAdvice` (need, card and warrant), `WorksValue`, `AdviceValueOracle` | planned activity | moves |
 | `Sector.getElectricityCostAtRun` in `getCostPerUnit`, `getMarginalCostPerUnit`; `EconomyManager.purchaseBudget` | planned activity | moves |
 | `SpreadPlanner.ownCosts` | the rate it weighs the unit at | moves |
@@ -51,6 +55,8 @@ works draws what it drew, to the bit (`factor` returns exactly 1 at an activity 
 | `Sector.highVoltageShare` | the same | at nameplate: 1 red (a fixture's mixed sector: no sector of the catalogue holds both) |
 | `ServicesManager.electrolyserSaving/Planned` | `EquipmentForms.tellTheGrid`, `HeavyIndustry.settleActivity()` | not told at the settle: 4 red |
 | the activities in the save | `SectorState` out and in | each of four lines removed: 5, 2, 5, 2 red |
+| `Sector.powerRun` | `settleActivity()`; emptied with the activity | not kept, kept past its month, left out of the save: RUNRED |
+| `Sector.wholeShares` (the order as planned with the power whole) | `planOrders()`; emptied by it and `endOrders()` | not planned, kept past its month: WHOLERED |
 | `Sector.flowShares` (a flow good's shortfall, the month's) | `produceFlow()`; emptied by `planOrders()` | left out of the limit: 2 red |
 
 The activity's parts likewise: the ground left out 9 red, the order's cut left out 7, the limit left out 10, the power's
@@ -64,21 +70,28 @@ running and standing) hold nameplate figures of new units, or the load inside on
 
 ## 4. The standing shares and their sources
 
-The share of a plant's electricity that does not follow its output, from surveys of real end uses; each dial's sentence
-in `PowerDraw.java` gives its figure.
+The share of a plant's ELECTRICITY that does not follow its output, over the part of it the survey put to a use; each
+dial's sentence in `PowerDraw.java` gives its figure and how much the survey left in no use.
 
-- **Manufacturing**: EIA, MECS 2022, Table 5.4 (end uses of electricity by industry, TBtu): the nonprocess uses
-  (facility HVAC, lighting, other facility support, other nonprocess) less onsite transport, over the named end uses.
-  Food 49/291, wood and paper 55/404, cement 2/44, building materials 34/211, iron and steel 22/200, copper works 4/34,
-  metal goods 67/211, vehicles 58/157. https://www.eia.gov/consumption/manufacturing/data/2022/xls/Table5_4.xlsx
-- **Refineries**: 5.4 %, the same table's NAICS 324110.
-- **Commercial**: EIA, CBECS 2018, Table E5: heating, cooling, ventilation, lighting and refrigeration over all but
-  "other". Offices 143/175, shops 129/146, kitchens 38/51, yards (warehouses) 30/32.
+- **Manufacturing**: EIA, MECS 2022, Table 5.4 (net demand for electricity by end use, TBtu): the nonprocess uses (facility
+  HVAC, lighting, other facility support, other nonprocess) less onsite transport, over all whose use was reported
+  (boilers, process, nonprocess), which is 93 % or more of each industry's. Food 49/291 (of 296), wood and paper 55/404
+  (406), refineries 12/224 (all), cement 2/44 (all), building materials 34/211 (213), iron and steel 22/200 (all), copper
+  works 4/34 (all), metal goods 67/211 (221), vehicles 58/157 (162).
+  https://www.eia.gov/consumption/manufacturing/data/2022/xls/Table5_4.xlsx
+- **Commercial**: EIA, CBECS 2018, Table E5 (electricity by end use, billion kWh): heating, cooling, ventilation, lighting
+  and refrigeration, over the uses it names; its "other" class, 13 to 29 %, in neither. Offices 143/175 (of 227), shops
+  129/146 (180), kitchens 38/51 (61), yards (service buildings) 30/32 (45).
   https://www.eia.gov/consumption/commercial/data/2018/ce/xls/e5.xlsx
-- **Mining**: DOE ITP, Mining Industry Energy Bandwidth Study, June 2007, Exhibit 26 (ventilation and dewatering over
-  the whole): coal 97.3/360.8, metal 27.4/355.5, quarries 24.6/73.5.
+- **Mining**: DOE ITP, Mining Industry Energy Bandwidth Study, June 2007, Exhibit 26: ventilation and dewatering over the
+  lines the study runs on electricity alone (those two, electric haulage, crushing, grinding, separations): coal
+  97.3/360.8, metal 27.4/355.5, quarries 24.6/73.5 TBtu, its generation losses in every line alike. Drilling, blasting,
+  digging (part diesel) and the ancillary lines, whose fuel it does not give, are in neither.
   https://www.energy.gov/sites/prod/files/2013/11/f4/mining_bandwidth.pdf
-- **Farms**: ACEEE IE052, March 2005, Table A-1 (lighting): 3/12. https://www.aceee.org/sites/default/files/pdfs/ie052.pdf
+- **Farms**: an ESTIMATE, and the dial says so. No survey found puts a nation's farm electricity to its uses (ACEEE IE052
+  leaves 136 of 153 TBtu in no class). It is NYSERDA's Dairy Farm Energy Audit Summary (DLtech, July 2003) Table 2, 32 New
+  York dairy farms, every kWh put to a use: lighting 794,607 and ventilation 729,011 of 3,361,255 kWh (.453, was .25),
+  stood for every farm: a livestock barn's is like it, a greenhouse's is more, a grain farm's drying and handling less.
 - **Whole** (★ 5): homes, the city's own buildings, the Commercial Bank, rail, oil wells, forestry. No survey splits
   these, and the brief keeps homes and services.
 
@@ -86,15 +99,23 @@ in `PowerDraw.java` gives its figure.
 
 1. ★ Settled once a month, at the end of `Markets.clearMonth()`'s making and before the orders end: one figure read by
    all, so the load of a month is the month's activity as the bill reads it.
-2. ★ The power's own ratio is not in the activity: in it, a brownout would lower the load that caused it and hide
-   itself, and the bill, already cut by the ratio, would be cut twice.
+2. ★ The power's own ratio is not in what a works asks for: in it, a brownout would lower the load that caused it and
+   hide itself, and the bill, already cut by the ratio, would be cut twice. Nor through its order or its feed: a works that
+   makes for a demand under its rate made the same at half its power, and the share of the cut rate that was would read as
+   a greater request the less power came. In a brownout both are read with the power whole (the order planned a second
+   time at it; a feed that fell short is the same units over the whole ask). Where a brownout left feed over, what more
+   there was is not known and the request is the whole ask: an error toward asking, in deep shortages only.
 3. ★ A building that makes a traded good follows its run (staffing, water, roads, health and freight, its ground or feed,
    its month's order); one that makes none its staffing; one with no posts draws whole.
-4. ★ A works' own plant follows its run: a blast furnace not blown makes no gas.
+4. ★ A works' own plant follows its run, what it made with the power's ratio in it: a blast furnace not blown makes no
+   gas. A brownout so lowers what a works makes itself and not what it asks for, and it buys `max(0, asked - made)`: its own
+   sets' loss is asked of the grid. What it sells less what it buys is what it made less what it drew, as before.
+   Forecasts keep one planned activity for both, and the planned load the greater of the two loads.
 5. ★ Homes, the city's own, the bank, rail, oil and forestry draw whole (section 4).
 6. ★ Forecasts plan at the activity with no order's cut in it, never under the load: a works whose month ordered nothing
    is expected to run when the plant opens. Units pending or weighed are at nameplate, so nothing is built undersized.
-7. ★ The electrolysers' saving falls with the works that has them.
+7. ★ The electrolysers' saving is so much a kilogram of hydrogen made (the DOE's targets), so the works' full saving in
+   proportion to its activity, and none of an idle works' lights and fans.
 8. ★ `SpreadPlanner` weighs its unit's power at the rate it weighs it at; the other choosers (recipes, equipment, the
    start-up bill) compare forms of the same unit at nameplate and keep it.
 9. ★ Steam coal as before: the order already cuts it; its engines' standing share is not burnt. Small.
@@ -104,11 +125,12 @@ in `PowerDraw.java` gives its figure.
 
 ## 6. The checks
 
-`PowerDrawCheck` (new, 200 assertions, in AllChecks): the brief's check on an Iron Mine staffed, then with no hands, then
+`PowerDrawCheck` (new, COUNT assertions, in AllChecks): the brief's check on an Iron Mine staffed, then with no hands, then
 with no ground (draw to the standing share, the load down by the difference, the bill with it, all to 1e-9; full, its
 nameplate to the bit); a copper refinery with no inputs; the refinery's units and the coal plant; what works sell; shops,
 homes; a brownout; the forecast; the electrolysers; six played months of held figures against bare readings with the money
-audit; a save and a reload to the bit and a save from before.
+audit; a save and a reload to the bit - after played months, in the founding month, in mid-month with a works ordered, one
+bought out to be pulled down and one being fitted - and a save from before, its first month billed main's nameplate.
 
 Existing harnesses judged by reality, each a law about a fixed draw or a fixture the old draw held still; none a
 conservation line:
@@ -124,8 +146,9 @@ conservation line:
   power at the rate weighed, at the owner's price (was: the whole set's).
 - `MaterialsCheck` 20 (CY1's cycle): a mill run part of its month loses less in a trough, so at a peak of 2 the cycle's
   year pays and is no cycle whose year does not; its peak is 1.6 (`CYCLE_PEAK`).
-- `PowerWiresCheck` 2: law on and off keep the same plants and grid every month exactly; kWh served to 1e-4 (1.1e-5 at
-  the most), since the draw reads prices and cash, and the two laws pay for the same orders in another order.
+- `PowerWiresCheck` 2: unchanged, its tolerances main's, but run with every building's draw whole (`PowerDraw.wholeForTest`,
+  false in every game): its law is the wires' order's, that where nothing holds the wires nothing it does moves the city.
+  A draw that follows output reads the month's prices and cash, and the two laws pay for the same orders in another order.
 - `TownGridCheck` 4: the fixture's contractor had his month from orders the town happened to place; under PL1 it places
   none. The crews are held (`holdSector`) and the city pays for four schools past the threshold, so his month is caused.
 
@@ -140,20 +163,23 @@ ReadPath, History, NewGame, BankFailure, BasketYear, Hunger, Household, HousingM
 lines in gate.txt): InvestCheck (the rebate line), RoadCheck (2), CopperRefiningCheck (the order rule's line; its section
 11 was ended at 28 minutes by the laptop's load, FS8's line).
 
-## 6b. REV-PL1's five points, the mends decided (2026-11-30 04:30, in progress)
+## 6b. REV-PL1's five points (2026-11-30), mended
 
-1. The electrolysers' saving = the fitted works' full saving x the requested activity (a kilogram made), not x
-   PowerDraw.factor: none at no activity. PowerDrawCheck 7's idle saving becomes its absence.
-2. Two activities held: the requested (no power ratio; the draw) and the run (requested x the energy ratio: what it made),
-   a third saved map; generation is genAt(run): bought = max(0, drawAt(asked) - genAt(run)), sold the other way, made =
-   genAt(run), so made - drawn = sold - bought still holds. Forecasts keep one planned activity for both; the planned load
-   keeps max(load, planned). Fixture: a rationed cogeneration works, red on 562a49a4e.
-3. FARM: find a source of the whole of farm electricity (EIA's NEMS industrial module, USDA, state audits), or say the dial is
-   an estimate; re-read every dial's figures as shares of ELECTRICITY and of the part classified (the DOE mining
-   exhibit especially: is 360.8 TBtu electricity?).
-4. PowerWiresCheck 2: the feedback held off by a test switch (PowerDraw.wholeForTest), the served comparison back at 1e-9.
-5. PowerDrawCheck 9: the founding month; a mid-month save after building, closing and refitting; an old save's first billed
-   month at main's nameplate bill.
+1. The electrolysers: `HeavyIndustry.unitsSaved` is the fitted works' saving x the activity. PowerDrawCheck 7: at four tenths
+   four tenths of it, idle none, and the idle works draws the whole standing share.
+2. The request and the run, above. PowerDrawCheck 5b: coke ovens, a blast furnace and a steel shop at half their power ask
+   for what they ask whole, and make their gas at the coke, iron and steel they made; part on steam (R1d), the same; a bakery
+   whose plant makes half its draw buys its request past what its plant made. 5c: a works on part of its demand, a yard on
+   part of its feed, a mine on a quarter of a month's ore, a coal plant, a refinery ask at half their power (.4, .1) for what
+   they ask whole. The rest of the same fault REV-PL1 named, found here: the order's share of a cut rate (the copper refinery
+   on a home demand of a quarter asked for half at half its power, and for all of it at a tenth).
+3. The shares: section 4.
+4. PowerWiresCheck 2: section 6.
+5. PowerDrawCheck 9: the founding month, the mid-month save, the old save's first billed month. A founding load on main
+   strikes the nameplates where the live city has struck nothing (HBS1's fix, not yet in main): the check holds both ways,
+   to the bit once HBS1 is in.
+
+MUTREDS
 
 ## 7. For the manual
 

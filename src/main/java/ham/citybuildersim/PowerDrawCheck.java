@@ -520,6 +520,13 @@ public class PowerDrawCheck {
                 heavy.getPowerMade() - heavy.getPowerDrawn());
         held(g, "the ovens' brownout");
 
+        // ...and the power back: nothing of the cut month is kept.
+        staff(g, heavy, .9);
+        month(g);
+        check("premise: the power back, the furnace ran its whole month again", made(heavy, Good.PIG_IRON) > 1.5 * iron);
+        near("the power back, what the plant made is its gas at that month's run", heavy.getPowerMade(),
+                oven.getGen() * made(heavy, Good.MET_COKE) + furnace.getGen() * made(heavy, Good.PIG_IRON) + shop.getGen() * made(heavy, Good.STEEL));
+
         // ...with part of the plant on its own steam, which no brownout reaches (R1d): the run is the power's whole ratio, not the grid's.
         Game st = ovens("powerdraw-ovens-steam", 1);
         HeavyIndustry steamed = st.getSectors().heavyIndustry();
