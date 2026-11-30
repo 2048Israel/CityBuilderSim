@@ -1230,6 +1230,53 @@ public class KeptCheck {
         }
     }
 
+    /**
+     * The same rule by what persists (REV-OX2): of the roles both draws have - the same scopes' keys, class and place - the share whose
+     * node is the one the last draw had. WHY: Redraws reads the smaller of two draws, so eight rows that left and eight others that came
+     * read as fifty-six nodes lost (the fund's Portfolio, 9,934 of 11,239): a row with another key is another row, the page's content.
+     */
+    static final class Persistent {
+        long kept, again;
+        int redraws;
+
+        void add(java.util.Map<List<Object>, javafx.scene.Node> before, java.util.Map<List<Object>, javafx.scene.Node> after) {
+            redraws++;
+            for (java.util.Map.Entry<List<Object>, javafx.scene.Node> e : after.entrySet()) {
+                javafx.scene.Node was = before.get(e.getKey());
+                if (was == null) continue;
+                again++;
+                if (was == e.getValue()) kept++;
+            }
+        }
+
+        boolean holds(double share) {
+            return again > 0 && kept >= share * again;
+        }
+
+        String counts() {
+            return String.format("%,d of %,d over %d redraws", kept, again, redraws);
+        }
+    }
+
+    /** Persistent proved both ways: rows replaced one for one pass it, where Redraws fails them, and a pool let go fails it. */
+    static void persistentBothWays() throws Exception {
+        System.out.println("\n--- what persists: a turnover of rows passes, a pool let go fails ---");
+        List<java.util.Map<List<Object>, javafx.scene.Node>> r = fx(KeptBench::rolesOfATurnover);
+        Persistent still = new Persistent(), turned = new Persistent(), dropped = new Persistent();
+        still.add(r.get(0), r.get(1));
+        turned.add(r.get(1), r.get(2));
+        dropped.add(r.get(2), r.get(3));
+        long stayed = r.get(2).values().stream().filter(r.get(1)::containsValue).count();
+        Redraws bySize = new Redraws(r.get(1).size());
+        bySize.add((int) (r.get(2).size() - stayed), (int) stayed);
+        System.out.println("  the page again " + still.counts() + "; its rows replaced one for one " + turned.counts() + " (" + bySize.counts()
+                + " by the draws' size); its pool let go " + dropped.counts());
+        check("the page drawn again keeps every role", still.kept == still.again && still.again == r.get(0).size());
+        check("fixture: the rows replaced are more than a tenth of the page, so the share by size fails it", !bySize.holds(HANDED_BACK));
+        check("rows replaced one for one pass: every role that persists keeps its node", turned.holds(HANDED_BACK) && turned.kept == turned.again);
+        check("a pool let go fails: no role that persists keeps its node", !dropped.holds(HANDED_BACK) && dropped.kept == 0 && dropped.again == r.get(2).size());
+    }
+
     /** How many times a difference is looked at again with the model and the clock held still before it is a kept fault (KRT1). */
     static final int HELD_STILL = 2;
 
@@ -1480,6 +1527,14 @@ public class KeptCheck {
         return again > 0;
     }
 
+    /** A block's scopes in words: the keys only the new draw has, and the keys only the last one had (REV-OX2). */
+    static void scopesTurned(java.util.Map<List<Object>, javafx.scene.Node> before, java.util.Map<List<Object>, javafx.scene.Node> after) {
+        java.util.Set<String> came = new java.util.TreeSet<>(), went = new java.util.TreeSet<>();
+        for (List<Object> k : after.keySet()) if (!before.containsKey(k)) came.add(k.get(0).toString());
+        for (List<Object> k : before.keySet()) if (!after.containsKey(k)) went.add(k.get(0).toString());
+        System.out.println("    scopes that came: " + came.stream().limit(16).toList() + "\n    scopes that went: " + went.stream().limit(16).toList());
+    }
+
     /**
      * The common kept law: same top nodes, no unchanged allocation, HANDED_BACK of what each month draws again.
      * Keep every month in Redraws; trace any newly made block through blockHeldStill.
@@ -1496,15 +1551,20 @@ public class KeptCheck {
         System.out.printf("  the first draw made %d nodes through Kept%n", first[0]);
         int sameTop = 0, repeated = 0;
         Redraws redraws = new Redraws(first[0] + first[1]);
+        Persistent persistent = new Persistent();
         for (int m = 1; m <= MONTHS; m++) {
             final long last = redraws.last;
             Object[] r = fx(() -> {
                 List<javafx.scene.Node> before = bench.pageTop();
                 java.util.Set<javafx.scene.Node> nodesBefore = bench.nodesOnPage();
+                java.util.Map<List<Object>, javafx.scene.Node> rolesBefore = bench.roles(page);
                 month(g);
                 bench.drawKept(page);
                 bench.passes();
                 int[] c = bench.counts(page);
+                java.util.Map<List<Object>, javafx.scene.Node> rolesAfter = bench.roles(page);
+                persistent.add(rolesBefore, rolesAfter);
+                if (c[0] * 10L > Math.min(last, c[0] + (long) c[1]) && sectionBlocks < BLOCKS_TRACED) scopesTurned(rolesBefore, rolesAfter);
                 long drawnAgain = Math.min(last, c[0] + (long) c[1]);
                 boolean block = c[0] * 10L > drawnAgain && blockHeldStill(bench, page, nodesBefore, c[0], drawnAgain);
                 bench.drawKept(page);
@@ -1518,8 +1578,9 @@ public class KeptCheck {
         }
         System.out.println("  " + redraws.quietLine());
         check("each month's redraw keeps the page it drew (the same top nodes, " + sameTop + " of " + MONTHS + ")", sameTop == MONTHS);
-        check(page.name() + ": each month hands back nine in ten of the nodes it draws again, or more (" + redraws.counts() + ")",
-                redraws.holds(HANDED_BACK));
+        System.out.println("  by the draws' size, the turnover of rows counted as loss: " + redraws.counts());
+        check(page.name() + ": each month hands back nine in ten of the nodes it draws again, or more (" + persistent.counts() + ")",
+                persistent.holds(HANDED_BACK));
         check(page.name() + ": no block a month made new repeats drawn again held still (KBP1: " + repeated + " did)", repeated == 0);
     }
 
@@ -10274,6 +10335,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
     /** Every section, in order, on the played city. */
     static void mainSections(Game g, KeptBench bench) throws Exception {
+        persistentBothWays();
         System.out.println("\n--- 1 and 2: the kept page, month after month, against a page built new ---");
         // The first draw makes the page; it is laid out before the months start.
         int firstMade = fx(() -> {

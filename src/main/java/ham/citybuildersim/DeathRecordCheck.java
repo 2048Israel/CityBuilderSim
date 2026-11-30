@@ -305,11 +305,10 @@ public class DeathRecordCheck {
         /*
          * ...AND IN A MONTH THE KEPT HOUSEHOLDS ARE SHORT OF ADULTS (REV-OX2): the newcomers are placed before them, whole; the
          * households of adults alone keep every adult the families with children left them, up to what they need, none let go so
-         * that another household can form; and every band is still somewhere. The out of work move in with others (SIPP) and movers
-         * join households already there (the Census); neither reports one let go to make another (OX2's notes, "Reality"). Both
-         * months' kept households use every adult, so the children still waiting are the orphans, and the arrivals' month has more of
-         * them. That is measured, its cause band by band is not: the effect is asserted as there, and under the children who came, not
-         * held under one (1.14 on this model).
+         * that another household can form; and every band is still somewhere. Both months' kept households use every adult, so the
+         * children still waiting are the orphans, and the arrivals' month has more of them: +1.14, AN UNEXPLAINED RESIDUAL OF THE MODEL.
+         * That it is positive, and under the children who came, are PINS on this fixture, so a change to it is seen: no demographic law,
+         * and no proof of a cause (no source gives one; OX2's notes, "Reality").
          */
         PopulationCohorts arrive = sectionFourCity(), stay = sectionFourCity();
         FamilyModel laidOff = settled(arrive, jobs, 0), alone = settled(stay, jobs, 0);
@@ -333,7 +332,7 @@ public class DeathRecordCheck {
                 laidOff.getLastArrivedChildren(), 1e-9);
         check("...the households of adults alone keep every adult the families left them, up to what they need", aloneShort, 0, 1e-9);
         check("...so no adult is left over in either month while a child waits: each is in a household or outside the families", adultsOver, 0, 1e-6);
-        assertTrue("...and the children waiting when the adults ran out are more with the arrivals, fewer than the children who came",
+        assertTrue("pinned, unexplained: the children waiting when the adults ran out are more with the arrivals, fewer than the children who came",
                 excess > 0 && excess < laidOff.getLastArrivedChildren());
         check("...and every person is still somewhere, band by band", Math.max(peopleGap(laidOff, arrive), peopleGap(alone, stay)), 0, 1e-6);
     }
@@ -381,54 +380,70 @@ public class DeathRecordCheck {
     }
 
     /*
-     * 7. THE LATER STARTS: THE CLOSED TOWN'S ORPHANS STAY WITH ITS TWIN'S (OX2, REV-OX2, 2026-11-29). Section 3's pair closed at later
-     * months, the town grown. The orphan section is about one orphan now and moves in steps of about one in a month in both towns, the
-     * layoff shifting its phase by about a month, so a same-month excess near one is a phase and no law at every start. The law is the
-     * mean: over the two years the closed town's orphans stay with its twin's, above or below, as a closing neither fills the section nor
-     * empties it. One town is played to each start, saved, and loaded twice, so each pair is one city to the month; the premises are
-     * section 3's, the mill closed and nothing else. A share-alike cap on the couples (REV-OX2's P1) parted them: on 0.9.224's town the
-     * closed town's means stood 0.26 to 0.40 above its twin's from start 68 (a probe), and OX2's notes give this section's run on it.
+     * 7. THE LATER STARTS: THE FAMILIES' LAWS HOLD IN EVERY MONTH OF THEM (OX2, REV-OX2, 2026-11-29). Section 3's pair closed at each start
+     * of 44 to 84 the probe read, the town grown, its premises unmoved: one town is played to each start, saved, and loaded twice, so a pair
+     * is one city to the month, the mill closed and nothing else. Every month of two years, in the closed town and its twin: each child who
+     * arrived is placed with the adults who came; the households of adults alone keep every adult the families left them, up to what they
+     * need; and every band is somewhere. The orphans' two-year means are PRINTED, not asserted: a layoff does not imply equal
+     * counterfactual means, and a bound between two models' readings is fitted to them (the review's second look).
      */
-    static final int[] LATER_STARTS = { 44, 56, 68, 76, 84 };
-    /**
-     * How far apart the closed town's mean orphans over two years and its twin's may stand, from any later start: set from the evidence,
-     * between this model's widest and the capped model's (OX2's notes); one month's phase on a step of one orphan moves such a mean 1/24.
-     */
-    static final double MEANS_APART = 0.15;
+    static final int[] LATER_STARTS = { 44, 48, 50, 54, 56, 60, 62, 66, 68, 72, 76, 80, 84 };
     /** The scratch slot the later starts' town is saved into and loaded from twice. */
     static final int LATER_SLOT = 7;
 
     static void laterStarts(java.nio.file.Path root) throws java.io.IOException {
-        System.out.println("\n--- the later starts: the closed town's orphans stay with its twin's ---");
+        System.out.println("\n--- the later starts: the families' laws in every month of them ---");
         Game base = town(root, "later-data", "later-no-legacy", LATER_STARTS[0]);
-        double widest = -1;
-        int widestAt = 0;
-        boolean everyClosingLaidOff = true;
-        StringBuilder trace = new StringBuilder("   mean orphans over the two years, the closed town / its twin (most out of work at home over the twin), by start:");
+        boolean everyClosingLaidOff = true, everyStartArrivals = true;
+        double worstHome = 0, worstAlone = 0, worstGap = 0, widest = 0;
+        int months = 0, arrivalMonths = 0, shortMonths = 0;
         for (int start : LATER_STARTS) {
             quietly(() -> base.simulateMonths(start - base.getMonth()));
             Game closed = copyOf(base, root, "later-closed-" + start), open = copyOf(base, root, "later-open-" + start);
-            double[] sums = new double[2], mostAtHome = { 0 };
+            double[] sums = new double[2], most = { 0 }, worst = new double[3];
+            int[] seen = new int[3];
             quietly(() -> {
                 BuildingsTemplate mill = closed.getBuildingManager().getTemplateByName("Industrial Bakery");
                 closed.getBuildingManager().retire(mill, closed.getBuildingManager().getQuantity(mill.getId()));
                 for (int m = 0; m < 24; m++) {
                     closed.simulateMonths(1);
                     open.simulateMonths(1);
-                    sums[0] += closed.getFamilies().getOrphansTotal();
-                    sums[1] += open.getFamilies().getOrphansTotal();
-                    mostAtHome[0] = Math.max(mostAtHome[0], closed.getFamilies().getAtHomeAdults() - open.getFamilies().getAtHomeAdults());
+                    most[0] = Math.max(most[0], closed.getFamilies().getAtHomeAdults() - open.getFamilies().getAtHomeAdults());
+                    for (int t = 0; t < 2; t++) {
+                        Game g = t == 0 ? closed : open;
+                        FamilyModel f = g.getFamilies();
+                        sums[t] += f.getOrphansTotal();
+                        worst[0] = Math.max(worst[0], Math.abs(f.getLastArrivedChildren() - f.getLastArrivedChildrenHome()));
+                        worst[1] = Math.max(worst[1], Math.abs(f.getLastAloneAdultsKept() - Math.min(f.getLastAloneAdultsNeeded(), f.getLastAloneAdultsLeft())));
+                        worst[2] = Math.max(worst[2], peopleGap(f, g.getCohorts()));
+                        seen[0]++;
+                        if (f.getLastArrivedChildren() > 0) seen[1]++;
+                        if (f.getLastAloneAdultsLeft() < f.getLastAloneAdultsNeeded()) seen[2]++;
+                    }
                 }
             });
             double apart = (sums[0] - sums[1]) / 24;
-            if (Math.abs(apart) > widest) { widest = Math.abs(apart); widestAt = start; }
-            if (mostAtHome[0] <= 0) everyClosingLaidOff = false;
-            trace.append(String.format(" m%d %.2f/%.2f (%.0f)", start, sums[0] / 24, sums[1] / 24, mostAtHome[0]));
+            widest = Math.max(widest, Math.abs(apart));
+            System.out.printf("   start %d: mean orphans %.2f closed, %.2f open (%.3f apart); most out of work at home over the twin %.0f; of %d town-months, %d with"
+                            + " children arriving, %d with the households of adults alone short; unplaced %.2e, adults let go %.2e, people's gap %.2e%n",
+                    start, sums[0] / 24, sums[1] / 24, apart, most[0], seen[0], seen[1], seen[2], worst[0], worst[1], worst[2]);
+            months += seen[0];
+            arrivalMonths += seen[1];
+            shortMonths += seen[2];
+            worstHome = Math.max(worstHome, worst[0]);
+            worstAlone = Math.max(worstAlone, worst[1]);
+            worstGap = Math.max(worstGap, worst[2]);
+            if (most[0] <= 0) everyClosingLaidOff = false;
+            if (seen[1] == 0) everyStartArrivals = false;
         }
-        System.out.println(trace);
-        System.out.printf("   the closed town's mean and its twin's stand %.3f apart at most (start %d), against %.2f%n", widest, widestAt, MEANS_APART);
+        System.out.printf("   the means stand %.3f apart at most, printed and not asserted; %d town-months, %d with children arriving, %d short of adults alone%n",
+                widest, months, arrivalMonths, shortMonths);
         assertTrue("fixture: every closing put adults out of work: more at home than the twin in some month", everyClosingLaidOff);
-        assertTrue("from every later start, the closed town's mean orphans over two years stay with its twin's", widest <= MEANS_APART);
+        assertTrue("fixture: children arrived, at every start", everyStartArrivals);
+        assertTrue("fixture: the households of adults alone were short of adults in some months of the starts together", shortMonths > 0);
+        check("from every later start, every month, each child who arrived is placed with the adults who came", worstHome, 0, 1e-9);
+        check("...the households of adults alone keep every adult the families left them, up to what they need", worstAlone, 0, 1e-9);
+        check("...and every person is somewhere, band by band", worstGap, 0, 1e-6);
     }
 
     /** The city to the month in its own folders: g saved into LATER_SLOT, its saves copied, and loaded from the copy. */
