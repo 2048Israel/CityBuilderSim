@@ -70,7 +70,8 @@ of the pair back alone and the other is wrong; they are no defect.)
 - **SaveFileCheck, HBS1's section** (270 checks, about 50 s here, scratch folders, slot 10): the founding, the 1900-gold
   founding, a plant ordered and one standing, a house, a road, a zone with its tax, a school, a clinic, two orders, two
   with one cancelled, a city mid-construction with a further order and with a cancel, and four loads into a game that has
-  played a year of another city (today's into 1900's and 1900-gold's, and 1900-gold's into today's; its drivers or homes burning fuel). Each saved, loaded and, BEFORE any
+  played a year of another city (today's city in the game and today's, 1900's and 1900-gold's loaded, and a 1900-gold city in the game and today's loaded; its
+  drivers or homes burning fuel). Each saved, loaded and, BEFORE any
   press: every job's wage, the month's fuel, every field of the two games (`WholeState`, by reflection, the named
   exceptions with their reasons), the two cities' own saves leaf for leaf and byte for byte. Then pressed twice beside the live city;
   the cash and every pool of the money audit to the bit, the people, and the two saves after each month leaf for leaf.
@@ -168,13 +169,17 @@ homes' sale's put-backs turn none red, a founding having 0 of each.
 - **Wider, by scratch tool, on the branch:** eight foundings (default, lean, insane, the Historical path, 1900, gold,
   1900 and gold, an Earth city) each with eight acts before the first press (nothing, a house, a road, an instant
   house, land, a bond, taxes, the auto-builder on), each with a load into a game that has played another city and a load of a
-  load: 0 off everywhere but the land purchase (below), pools, people and save leaves, three months on.
+  load: 0 off everywhere but the land purchase (below), pools, people and save leaves, three months on; again after the mends on 0.9.228
+  (the land purchase's 4 leaves the only ones off, in seven foundings).
 - **The default trace** does not move for a city never saved: six cities (default, 1900 on gold and the Historical path, bare
   and as a town) played 60 months under main's classes and the branch's give the same digest of the whole save
   (`target/hbs1/trace-main.txt`, `trace-hbs1.txt`). The code a never-saved city runs is the founding month's name for the
-  literal 1 and a `carryBook = 0` that a fresh `Bank` already holds. No ensemble.
-- After the merge of main 0.9.228 (MKR1, the clearing): the section 154 of 154 again, SaveFileCheck green, `--fast` exit 0 (0 firm).
-- The harnesses run one at a time: SaveFileCheck, ReloadCheck, SaveSlotCheck, ReadPathCheck, FarmlandReserveCheck, BankCheck,
+  literal 1 and a `carryBook = 0` that a fresh `Bank` already holds. No ensemble. The mends are in the load's path and in `Freight.resetExtras()`
+  (same assignments, moved into a method): the six digests equal again on 0.9.228.
+- After the mends, on main 0.9.229: `--fast` exit 0 (0 firm), and one at a time, green: SaveFileCheck (the section 270 of 270), ReloadCheck,
+  SaveSlotCheck, ReadPathCheck, EarthFoundingCheck, MoneyDatesCheck, LicenceFeesCheck, HistoricalLicenceCheck, FarmlandReserveCheck,
+  ZoningCheck, CarryTradeCheck, YoungBankCheck, FitoutCheck, LandNationsCheck.
+- Before the mends, one at a time: SaveFileCheck, ReloadCheck, SaveSlotCheck, ReadPathCheck, FarmlandReserveCheck, BankCheck,
   EarthFoundingCheck, CarryTradeCheck, ZoningCheck, MoneyDatesCheck, YoungBankCheck: green on 0.9.227. CentralBankCheck (drawn in by BankCheck's name) was ended by the laptop's 1,740 s limit at its section 21 with no other FAIL; the dry run runs it.
 
 ## 4. Found unsaved or unreset that is not a hand build's (queued)
