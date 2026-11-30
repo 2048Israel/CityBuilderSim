@@ -517,7 +517,8 @@ public final class HomeMarket {
             }
             double fee = baseFee(i), w = weight.get(i.key.recipe());
             if (w > 0) fee += (billed(game, i.key.recipe(), due.get(i.key.recipe())) - due.get(i.key.recipe())) * i.w / w;
-            out.put(i.key, new Charge(tax, fee, (1 - i.phi) * i.w * (1 - COMMON_REPAIR) * i.p.repairs(), 0));
+            // never less than nothing: where the parking's surplus pays the whole budget the fees' sum is nothing to the last bit but not its terms
+            out.put(i.key, new Charge(tax, Math.max(0, fee), (1 - i.phi) * i.w * (1 - COMMON_REPAIR) * i.p.repairs(), 0));
         }
         return out;
     }
@@ -1669,8 +1670,9 @@ public final class HomeMarket {
         return s;
     }
 
+    /** ...a figure of the save: a number, and not less than nothing past what a subtraction of two equal sums leaves (DUST), which is no reason to lose a city. */
     private static void finite(double v, String what) {
-        if (!Double.isFinite(v) || v < 0) throw new IllegalArgumentException("Invalid home market figure: " + what + " " + v);
+        if (!Double.isFinite(v) || v < -DUST) throw new IllegalArgumentException("Invalid home market figure: " + what + " " + v);
     }
 
     /** Validates the whole snapshot before replacing anything: a figure not finite or negative, a repeated key, a share past 1 or a row of nothing is refused. Null is an empty market. */

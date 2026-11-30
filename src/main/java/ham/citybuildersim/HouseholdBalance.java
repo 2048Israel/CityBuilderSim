@@ -7016,10 +7016,13 @@ public class HouseholdBalance {
         return c;
     }
 
-    private static void checkHomeAmounts(Household.HomePosition p, String what) {
+    private static void checkHomeAmounts(Household.HomePosition p, String what) { checkHomeAmounts(p, what, 0); }
+
+    /** ...and less than nothing only by `slack`, what a subtraction of two equal sums leaves in a saved row (HOME_DUST). */
+    private static void checkHomeAmounts(Household.HomePosition p, String what, double slack) {
         for (int k = 0; k < Household.HomePosition.FIELDS; k++) {
             double v = p.field(k);
-            if (!Double.isFinite(v) || v < 0) throw new IllegalArgumentException(what + " field " + k + " is " + v);
+            if (!Double.isFinite(v) || v < -slack) throw new IllegalArgumentException(what + " field " + k + " is " + v);
         }
     }
 
@@ -7167,7 +7170,7 @@ public class HouseholdBalance {
             Household.HomePosition p = new Household.HomePosition();
             p.homes = r.homes; p.basis = r.basis; p.balance = r.balance; p.rateWeight = r.rateWeight; p.monthsWeight = r.monthsWeight;
             p.behind = r.behind; p.owedLoan = r.owedLoan; p.owedFee = r.owedFee; p.owedTax = r.owedTax; p.owedCost = r.owedCost;
-            checkHomeAmounts(p, "A home row of " + r.cell);
+            checkHomeAmounts(p, "A home row of " + r.cell, HOME_DUST);
             loaded.computeIfAbsent(c.key(), k -> new java.util.TreeMap<>())
                     .computeIfAbsent(new Household.HomeKey(r.recipe, r.dwelling, r.insured), k -> new Household.HomePosition()).addScaled(p, 1);
         }
