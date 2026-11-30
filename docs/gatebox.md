@@ -117,7 +117,12 @@ the compile, the pick, the maps, Stale and the tree stay on the laptop, as do `-
   readings) it stops the checks that run, too.
   One that comes anyway stops the check within seconds and waits for nothing: the
   check runs again, whole, on the laptop under 85% committed, else on whichever frees
-  first. SLOTS_LINE
+  first.
+- **Three run at once** (`SLOTS`), each a pool of three like a gate's. Nine middle
+  harnesses (266 s of them in a gate) took 152 s alone, 199 s each for two checks at once, 256 for
+  three, 346 for four and 407 for five: 152, 99, 85, 86 and 81 s a check, so past three
+  each only waits longer. Five left 8 GB of memory free with 24.3 GB committed, of the
+  box's 24.
 - **A harness gets an hour there** (two on the laptop) instead of the gate's 1,740 s,
   so KeptCheck, LongPlaytest and CentralBankCheck are named like any other.
 - **A run too short for the trip stays.** The trip is 15 s (the clone, a compile, the
