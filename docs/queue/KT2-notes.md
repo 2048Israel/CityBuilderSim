@@ -74,7 +74,8 @@ and the catalogue 14 forms for 3.
   (605 to 626) of one played city, drawn kept, the animations finished, held still:
   the node signature and the pixels of 308 drawings, main (ca3527fc8) against the
   merge: **all 308 equal, signature and pixels**. UiSteadyCheck's 18 Sectors lines on
-  the PC: identical, none red. `PagePictures`' md5s, which the brief asks for, are
+  the PC: identical on 0.9.228 with and without the mend; 18 of 18 OK on the merge of
+  0.9.229, its one red main's (government-revenue, UX10, an exact line of gate.txt). `PagePictures`' md5s, which the brief asks for, are
   no verdict either way: main against main differ (the money figures counting up are
   caught mid-count, 99 to 37,000 pixels by the page, and its Monocle framebuffer
   overflows), on the box and the PC; the Investors pages, the only ones whose
@@ -129,6 +130,6 @@ Nothing a player reads changes. Not this batch's: `docs/manual.*` is untouched.
 
 ## Where things are
 
-`~/cbs/kt2-work` on the gate box is removed at the end; the probe, its scripts, the
-profiles and the pictures are in this worktree's `target/kt2/`, untracked, and end
-with it.
+`~/cbs/kt2-work` on the gate box is removed; the probe and the scripts are in this
+worktree's `target/kt2/`, and its readings, profiles and run logs in `target/kt2/box/`,
+untracked: they end with the worktree.
