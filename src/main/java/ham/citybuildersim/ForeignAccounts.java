@@ -3238,6 +3238,9 @@ public class ForeignAccounts {
     /** True once the month's flows are the month's - a month taken since the founding, or a load of a save that carried them - and not nothing. */
     public boolean isMonthCounted() { return monthCounted; }
 
+    /** No month has been counted: a city still in its founding month (HBS1), whatever flows its save wrote. */
+    void forgetMonth() { monthCounted = false; }
+
     /** Exports less imports since founding: the record on trade alone, without the income or the capital. */
     public double getLifetimeTradeBalance() { return lifetimeExports - lifetimeImports; }
 

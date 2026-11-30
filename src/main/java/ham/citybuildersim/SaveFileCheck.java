@@ -3509,6 +3509,7 @@ public class SaveFileCheck {
         allocatedLandCrossesASave();
         landPlotsCrossASave();
         constructionContinuesAfterALoad(root);
+        handBuildsCrossASave(root);
         brakeThresholdCrossesASave(root);
 
         cleanUp(root);
@@ -3905,6 +3906,345 @@ public class SaveFileCheck {
                     allocated + (now - footprint));
             same("changed plots retain the source city's unallocated gap", now - loaded.getLandManager().getAllocatedSqFt(),
                     footprint - allocated);
+        }
+    }
+
+    /* =====================================================================
+       HBS1 (2026-11-29): A SAVE RIGHT AFTER A HAND BUILD, OR THE FOUNDING
+       ---------------------------------------------------------------------
+       A city saved before its first press came back as one whose first month
+       had been half struck (Game, THE FOUNDING MONTH), whatever the player had
+       built: 1.17 off the live city's cash a month on at the bare founding,
+       8.54 with a school ordered, its people 14 against 12. Every kind of
+       build the player orders, the orders taken back, two of them together, a
+       zone and the foundings themselves, each saved, loaded and played two
+       months beside the live city; then the same orders over a city with sites
+       part done, at a month the loader has always struck. Equal to the bit, in
+       every pool of the money audit, the households and the goods: the two
+       cities' own saves after each month, leaf for leaf. Scratch folders,
+       slot 10.
+       ===================================================================== */
+    static final int HAND_SLOT = 10;
+
+    static void handBuildsCrossASave(Path root) throws IOException {
+        System.out.println("\n--- a save right after a hand build, or the founding, plays on as the live city (HBS1) ---");
+        Founding plain = Founding.defaults();
+        handCity(root, "founding", plain, g -> { }, 0);
+        handCity(root, "founding-1900-gold", plain.withUnfitted(true).withGold(true), g -> { }, 0);
+        handCity(root, "plant", plain, g -> { groundForAPlant(g); order(g, "Wind Farm", 1, false); }, 1);
+        handCity(root, "plant-standing", plain, g -> { groundForAPlant(g); order(g, "Wind Farm", 1, true); }, 0);
+        handCity(root, "house", plain, g -> order(g, "House", 1, false), 1);
+        handCity(root, "road", plain, g -> order(g, "Gravel Road", 1, false), 1);
+        handCity(root, "zone", plain, g -> {
+            g.setZone(Sectors.RETAIL, Zoning.Size.KM2, .5, .5);
+            g.setZoneTax(Sectors.RETAIL, Zoning.Tax.SALES, -.02);
+        }, 0);
+        handCity(root, "school", plain, g -> order(g, "Elementary School", 1, false), 1);
+        handCity(root, "clinic", plain, g -> order(g, "Walk-in Clinic", 1, false), 1);
+        handCity(root, "two", plain, g -> { order(g, "House", 3, false); order(g, "Gravel Road", 1, false); }, 2);
+        handCity(root, "cancelled", plain, g -> {
+            order(g, "House", 3, false);
+            order(g, "Gravel Road", 1, false);
+            takeBack(g, "House");
+        }, 2);   // a cancel comes off at the month's end (Game.cancelSite())
+        // ...and reformed (the harness's button: the player's needs a price index of Denomination.UNLOCK_AT): what the load founds is in the saved unit.
+        handCity(root, "reformed", plain, g -> { order(g, "House", 1, false); reformed(g); }, 1);
+        handCity(root, "reformed-1900", plain.withUnfitted(true), g -> { reformed(g); order(g, "House", 1, false); }, 1);
+        handCity(root, "reformed-1900-gold", plain.withUnfitted(true).withGold(true), SaveFileCheck::reformed, 0);
+        handCity(root, "mid-construction", plain, g -> {
+            order(g, "House", 30, false);
+            order(g, "Elementary School", 1, false);
+            g.toggleNextMonth();
+            order(g, "House", 2, false);
+        }, 2);
+        handCity(root, "mid-construction-cancelled", plain, g -> {
+            order(g, "House", 30, false);
+            order(g, "Elementary School", 1, false);
+            g.toggleNextMonth();
+            order(g, "Gravel Road", 1, false);
+            takeBack(g, "Elementary School");
+        }, 3);
+
+        // ...and into a game that has played another city: what a load does not strike is buildWorld()'s, so nothing of the other may stand.
+        Founding in1900 = plain.withUnfitted(true);
+        usedCity(root, "used", plain, plain, g -> order(g, "House", 1, false));
+        usedCity(root, "used-1900", in1900, plain, g -> order(g, "House", 1, false));
+        usedCity(root, "used-1900-gold", in1900.withGold(true), plain, g -> { });
+        usedCity(root, "used-by-1900", plain, in1900.withGold(true), g -> { });
+    }
+
+    /** A city founded and ordered, loaded into a game whose own city has played a year: today's, its drivers burning fuel, or 1900's, its homes lamp oil. */
+    static void usedCity(Path root, String kind, Founding founding, Founding played, java.util.function.Consumer<Game> orders) throws IOException {
+        Game live = quietlyGet(() -> {
+            Game g = handFounded(root, kind + "-live", founding);
+            orders.accept(g);
+            return g;
+        });
+        Game other = quietlyGet(() -> {
+            Game g = handFounded(root, kind + "-other", played);
+            groundForAPlant(g);
+            order(g, "House", 300, true);
+            order(g, "Convenience Store", 8, true);
+            order(g, "Bakery", 3, true);
+            order(g, "Coal Power Plant", 2, true);
+            order(g, "Water Treatment Plant", 1, true);
+            g.simulateMonths(12);
+            return g;
+        });
+        assertTrue("fixture (" + kind + "): the other city's " + (played.isUnfitted() ? "homes burnt fuel" : "drivers burnt fuel and its bank carries the world's lending") + ", the loaded one's neither",
+                (played.isUnfitted() ? other.getHomeFuel().getBill() > 0 : other.getMotoring().getFuelBill() > 0 && other.getBank().getCarryBook() > 0)
+                        && live.getMotoring().getFuelBill() == 0 && live.getHomeFuel().getBill() == 0 && live.getBank().getCarryBook() == 0);
+        handPlaysOn(kind, live, other, true);
+    }
+
+    static Game handFounded(Path root, String name, Founding founding) {
+        Game g = new Game(new GameFiles(root.resolve("hand-" + name), root.resolve("no-legacy")));
+        g.newGame(founding);
+        return g;
+    }
+
+    static void groundForAPlant(Game g) {
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 100_000_000L);
+        EssentialWorksCheck.knowWind(g);
+    }
+
+    static void order(Game g, String name, long n, boolean standing) {
+        Game.BuildResult r = g.buildStack(template(g, name), n, standing);
+        if (r != Game.BuildResult.SUCCESS) throw new IllegalStateException("the order of " + name + " was " + r);
+    }
+
+    static void reformed(Game g) {
+        if (g.canReformCurrency()) throw new IllegalStateException("a player can reform before the first press");
+        if (!g.reformCurrencyForTest(100)) throw new IllegalStateException("not reformed");
+    }
+
+    static void takeBack(Game g, String name) {
+        String key = ConstructionControl.keyOf(template(g, name));
+        if (!g.cancelSite(key, true) || !g.getBuildingManager().getControl().isCancelling(key)) throw new IllegalStateException("the site of " + name + " was not cancelled");
+    }
+
+    /** One city: founded, its orders given and counted, saved, loaded and played on beside itself. */
+    static void handCity(Path root, String kind, Founding founding, java.util.function.Consumer<Game> orders, int sites) throws IOException {
+        Game live = quietlyGet(() -> {
+            Game g = handFounded(root, kind, founding);
+            orders.accept(g);
+            return g;
+        });
+        assertEquals("fixture (" + kind + "): the sites standing at month " + live.getMonth(),
+                live.getBuildingManager().getStacksUnderConstruction().size(), sites);
+        handPlaysOn(kind, live, new Game(new GameFiles(root.resolve("hand-" + kind + "-twin"), root.resolve("no-legacy"))), false);
+    }
+
+    /** Saves the live city, loads a copy of the save into the other game, and presses both twice. */
+    static void handPlaysOn(String kind, Game live, Game twin, boolean played) throws IOException {
+        assertTrue("saved (" + kind + ")", quietlyGet(() -> live.saveGame(HAND_SLOT, "hand")).ok);
+        live.awaitSaves();
+        Path from = live.getGameFiles().saveFile(HAND_SLOT).getParent(), to = twin.getGameFiles().saveFile(HAND_SLOT).getParent();
+        Files.createDirectories(to);
+        try (var held = Files.list(from)) {
+            for (Path p : held.filter(Files::isRegularFile).toList())
+                Files.copy(p, to.resolve(p.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        }
+        quietly(() -> twin.loadGameSave(HAND_SLOT));
+        assertEquals("loaded (" + kind + ") at the live city's month", twin.getLoadFailure() + " " + twin.getMonth(), "null " + live.getMonth());
+        handStandsAs(kind, live, twin, played);
+        for (int m = 1; m <= 2; m++) {
+            quietly(live::toggleNextMonth);
+            quietly(twin::toggleNextMonth);
+            String at = " (" + kind + ", " + m + " on)";
+            bits("the cash, to the bit" + at, twin.getCash(), live.getCash());
+            assertEquals("the people" + at, twin.getPopulationManager().getPopulation(), live.getPopulationManager().getPopulation());
+            double[] a = MoneyAudit.pools(live), b = MoneyAudit.pools(twin);
+            java.util.List<String> pools = new java.util.ArrayList<>();
+            for (int i = 0; i < a.length; i++) if (Double.compare(a[i], b[i]) != 0) pools.add(MoneyAudit.POOL_NAMES[i] + " " + b[i] + " for " + a[i]);
+            assertEquals("every pool of money, to the bit" + at, firstOff(pools), firstOff(java.util.List.of()));
+            java.util.List<String> leaves = new java.util.ArrayList<>();
+            leavesOff("", handSave(live), handSave(twin), leaves);
+            assertEquals("the households, the goods and every other saved figure" + at, firstOff(leaves), firstOff(java.util.List.of()));
+        }
+        live.awaitSaves();
+        twin.awaitSaves();
+    }
+
+    /**
+     * The loaded city beside the live one BEFORE any press (REV-HBS1): the wages the household tables read, the month's fuel, every field of the
+     * two games in the founding month (where the load strikes nothing), and the two cities' own saves byte for byte. Comparing only after a
+     * press hid two: the press takes the wages and burns the fuel again.
+     */
+    static void handStandsAs(String kind, Game live, Game twin, boolean played) throws IOException {
+        String at = " (" + kind + ", before any press)";
+        assertEquals("every job's wage, to the bit" + at, java.util.Arrays.toString(twin.getPopulationManager().getWagesPerType()),
+                java.util.Arrays.toString(live.getPopulationManager().getWagesPerType()));
+        assertEquals("the month's fuel: the bill, the imports, the litres" + at, fuelOf(twin), fuelOf(live));
+        if (live.getMonth() == Game.FOUNDING_MONTH) {
+            java.util.List<String> off = WholeState.off(live, twin, played);
+            assertEquals("every field of the two games but the named" + at, firstOff(off), firstOff(java.util.List.of()));
+        }
+        java.util.List<String> leaves = new java.util.ArrayList<>();
+        leavesOff("", handSave(live), handSave(twin), leaves);
+        assertEquals("every figure of the two cities' own saves" + at, firstOff(leaves), firstOff(java.util.List.of()));
+        assertTrue("...and the saves byte for byte, but for when each was written" + at, handBytes(live).equals(handBytes(twin)));
+    }
+
+    static String fuelOf(Game g) {
+        return g.getMotoring().getFuelBill() + " " + g.getMotoring().getFuelImports() + " " + g.getMotoring().getFuelLitres();
+    }
+
+    static String handBytes(Game g) throws IOException {
+        return Files.readString(g.getGameFiles().saveFile(HAND_SLOT)).replaceAll("\"savedAt\": ?[^,}]*", "");
+    }
+
+    /**
+     * Every field of two games side by side (REV-HBS1): objects of the game's own classes field by field, collections and maps by their parts, the
+     * numbers to the bit. A field that differs is told by its path, the list positions and map keys left out of it. The named ones are left out,
+     * each with its reason: what the first month strikes before anything reads it, a cache, or, in a game that has played, what stands there (NGR1).
+     * A field a load leaves otherwise than a founding does is a finding first, and a name here only with a reason of its own.
+     */
+    static final class WholeState {
+        /** What may differ at a founding's load, each with its reason; a name ending in a star covers all that starts with it. */
+        static final java.util.Map<String, String> NAMED = new java.util.LinkedHashMap<>();
+
+        static void named(String reason, String... paths) { for (String p : paths) NAMED.put(p, reason); }
+
+        static {
+            named("files, writers and what a screen counts: not the city", "gameFiles", "dataSave", "historySave", "saveWriter", "playerSavesInWriter",
+                    "recordingTimeline", "lastSaveResult", "autosavedYet", "lastAutosaveAt", "mapAtSeaStale", "mapGeneration");
+            named("the last order's receipt, shown once and saved by nothing", "hasNewReceipt", "lastBuildQuantity", "lastBuildingName", "receiptMaterials",
+                    "receiptSerial", "totalBuildingCost", "economyManager.sectors.construction.billedPoints");
+            named("a cache, filled at its first reading", "consumptionLoaded", "consumption.*", "economyManager.sectors.retail.basket",
+                    "economyManager.sectors.restaurants.basket", "estateCustody.ledger.index", "fund.ledger.index", "landManager.land.centreEdits", "landManager.land.centreStampKept",
+                    "economyManager.sectors.oil.vintagesStamp", "economyManager.sectors.oil.offshoreStamp", "buildingManager.monthPosts",
+                    "buildingManager.templates[].foundingCashCost", "buildingManager.templates[].foundingUpkeep", "world.head", "world.levels[]",
+                    "worldMoneys.cacheYear", "goldPrice", "debtManager.curveCache", "debtManager.pathCache");
+            named("what the load read off the save, for the first month to adopt", "carriedOccupiedHomes", "families.carriedUnplaced",
+                    "families.carriedDoubledUp", "families.carriedSeekersDoubled");
+            named("none at a founding, and restored as none", "populationManager.studying", "households.carePaid", "unemployment.lastFilled",
+                    "unemployment.lastPosts", "economyManager.propertyTaxBySector", "economyManager.maintenanceBySector",
+                    "economyManager.businessDebtManager.moved", "economyManager.taxPolicy.profitOffset", "economyManager.taxPolicy.propertyOffset");
+            named("struck by the load, and by the first month before anything reads it", "economyManager.debtByKind", "economyManager.debtMovedAtSheet",
+                    "economyManager.valuedAt", "economyManager.businessDebtManager.primeRate", "economyManager.businessDebtManager.insuredMortgageRate",
+                    "servicesManager.utilitiesHandler.billedByStatement", "householdBalance.satiationPrice", "householdBalance.spendFactor",
+                    "households.pensionPerSenior", "sickness.staysFactor", "sickness.longRecovery", "sickness.deathLift", "exchange.month", "bank.month");
+            named("read at the founding alone: the standard is the saved regime", "founding.onGold");
+            named("the month the land office lists in, set as it lists", "landManager.market.month");
+            named("the reserve's price, struck again as a reserve is set (Game.setFarmlandReserve())", "economyManager.zoning.farmlandShare");
+        }
+
+        /** ...and what stands besides in a game that has played another city, at a founding as at a load (NGR1, queued): the next month strikes each. */
+        static final java.util.Set<String> PLAYED = java.util.Set.of("bank.allowanceReadings", "bank.monthsPayoutHeld", "bank.newBranchExtra", "bondMarket.postingBudget",
+                "bondMarket.raised", "bondMarket.settledBondRecounts", "bondMarket.settledBondWrites", "equity.ordinaryPaidAtClose", "exchange.buyingBudget",
+                "exchange.raised", "householdBalance.carsToReplace[]", "householdBalance.cellIndex", "householdBalance.cells[].rentShare", "householdBalance.housingRoute.*",
+                "householdBalance.lastCarsBought", "householdBalance.lastCarsTakenAway", "householdBalance.lastLuxuriesBought",
+                "householdBalance.lastLuxurySpend", "householdBalance.lastMealSpend", "householdBalance.lastMealsBought",
+                "householdBalance.lastMealsEaten", "householdBalance.lastUsedNewPrice", "householdBalance.lastUsedOffered",
+                "householdBalance.lastUsedPrice", "householdBalance.lastUsedSpend", "householdBalance.lastUsedTraded", "lastAdultMortality",
+                "lastHouseholdsAudit.*", "lastMoneyAudit.*", "lastWriteOff", "luxuryCounter.*", "motoring.ownershipCeiling", "nations", "outward.recalled", "projectFinancing",
+                "recipes.datedHomes", "researchFill", "sectorInvested", "siteDrawBillable", "unemployment.retiringShare", "wantedPosts.unpaidHolds", "worldRiskOffMoves[]");
+
+        /** The founding constants a load divides by the unit (seedConstants()) where the reform multiplied the live city's by its scale: a rounding step apart in a reformed city, at any month. */
+        static final java.util.Set<String> RESEEDED = java.util.Set.of("bank.paidInPerBranch", "buildingManager.templates[].cashCost", "buildingManager.templates[].upkeep",
+                "education.tuition[]", "foreign.minTrade", "servicesManager.utilitiesHandler.transmission");
+
+        static java.util.List<String> off(Game live, Game twin, boolean played) {
+            boolean reformed = live.getDenomination().getUnit() != 1;
+            record Pair(String path, Object a, Object b) { }
+            java.util.List<String> off = new java.util.ArrayList<>();
+            java.util.Set<String> told = new java.util.HashSet<>();
+            java.util.IdentityHashMap<Object, Object> seen = new java.util.IdentityHashMap<>();
+            java.util.ArrayDeque<Pair> todo = new java.util.ArrayDeque<>();
+            todo.add(new Pair("", live, twin));
+            while (!todo.isEmpty()) {
+                Pair n = todo.poll();
+                Object a = n.a, b = n.b;
+                if (a == b || isNamed(n.path, NAMED.keySet()) || played && isNamed(n.path, PLAYED)) continue;
+                String was = null, is = null;
+                if (a == null || b == null) {
+                    was = String.valueOf(a);
+                    is = String.valueOf(b);
+                } else if (a instanceof Number || a instanceof Boolean || a instanceof Character || a instanceof CharSequence || a instanceof Enum) {
+                    if (!a.toString().equals(b.toString()) && !(reformed && RESEEDED.contains(n.path) && a instanceof Double x && b instanceof Double y
+                            && Math.abs(x - y) <= 1e-15 * Math.max(Math.abs(x), Math.abs(y)))) { was = a.toString(); is = b.toString(); }
+                } else if (seen.put(a, b) != null) {
+                    continue;
+                } else if (a.getClass().isArray()) {
+                    int la = java.lang.reflect.Array.getLength(a), lb = java.lang.reflect.Array.getLength(b);
+                    if (la != lb) { was = la + " long"; is = lb + " long"; }
+                    else for (int i = 0; i < la; i++) todo.add(new Pair(n.path + "[]", java.lang.reflect.Array.get(a, i), java.lang.reflect.Array.get(b, i)));
+                } else if (a instanceof java.util.Map<?, ?> ma && b instanceof java.util.Map<?, ?> mb) {
+                    if (!names(ma.keySet()).equals(names(mb.keySet()))) { was = names(ma.keySet()); is = names(mb.keySet()); }
+                    else {
+                        java.util.Iterator<Object> i = inOrder(ma).iterator(), j = inOrder(mb).iterator();
+                        while (i.hasNext()) todo.add(new Pair(n.path + "{}", i.next(), j.next()));
+                    }
+                } else if (a instanceof java.util.Set<?> sa && b instanceof java.util.Set<?> sb) {
+                    if (!names(sa).equals(names(sb))) { was = names(sa); is = names(sb); }
+                } else if (a instanceof java.util.Collection<?> ca && b instanceof java.util.Collection<?> cb) {
+                    if (ca.size() != cb.size()) { was = ca.size() + " of them"; is = cb.size() + " of them"; }
+                    else {
+                        java.util.Iterator<?> i = ca.iterator(), j = cb.iterator();
+                        while (i.hasNext()) todo.add(new Pair(n.path + "[]", i.next(), j.next()));
+                    }
+                } else if (a.getClass() != b.getClass()) {
+                    if (!a.getClass().isHidden()) { was = a.getClass().getName(); is = b.getClass().getName(); }
+                } else if (a.getClass().getName().startsWith("ham.") && !a.getClass().isHidden()) {
+                    for (Class<?> k = a.getClass(); k != null && k != Object.class; k = k.getSuperclass())
+                        for (java.lang.reflect.Field f : k.getDeclaredFields()) {
+                            if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                            f.setAccessible(true);
+                            try {
+                                todo.add(new Pair(n.path.isEmpty() ? f.getName() : n.path + "." + f.getName(), f.get(a), f.get(b)));
+                            } catch (IllegalAccessException no) {
+                                throw new IllegalStateException(no);
+                            }
+                        }
+                }
+                if (was != null && told.add(n.path)) off.add(n.path + " " + cut(is) + " for " + cut(was));
+            }
+            return off;
+        }
+
+        private static boolean isNamed(String path, java.util.Set<String> names) {
+            if (names.contains(path)) return true;
+            for (String n : names) if (n.endsWith("*") && path.startsWith(n.substring(0, n.length() - 1))) return true;
+            return false;
+        }
+
+        private static String cut(String s) { return s.length() > 60 ? s.substring(0, 60) + "..." : s; }
+
+        private static String name(Object key) { return key instanceof BuildingsTemplate t ? t.getName() : String.valueOf(key).replaceAll("@[0-9a-f]+$", ""); }
+
+        private static String names(java.util.Collection<?> keys) { return keys.stream().map(WholeState::name).sorted().toList().toString(); }
+
+        private static java.util.List<Object> inOrder(java.util.Map<?, ?> m) {
+            java.util.List<Object> out = new java.util.ArrayList<>();
+            m.entrySet().stream().sorted(java.util.Comparator.comparing(e -> name(e.getKey()))).forEach(e -> out.add(e.getValue()));
+            return out;
+        }
+    }
+
+    static String firstOff(java.util.List<String> off) {
+        return off.size() + " off" + (off.isEmpty() ? "" : ", first " + off.subList(0, Math.min(3, off.size())));
+    }
+
+    static com.google.gson.JsonElement handSave(Game g) throws IOException {
+        quietly(() -> g.saveGame(HAND_SLOT, "hand"));
+        g.awaitSaves();
+        return com.google.gson.JsonParser.parseString(Files.readString(g.getGameFiles().saveFile(HAND_SLOT)));
+    }
+
+    /** Every leaf of two saves that is not the same, but for when each was written. */
+    static void leavesOff(String at, com.google.gson.JsonElement a, com.google.gson.JsonElement b, java.util.List<String> off) {
+        if (at.equals(".savedAt")) return;
+        if (a != null && b != null && a.isJsonObject() && b.isJsonObject()) {
+            java.util.Set<String> keys = new java.util.TreeSet<>(a.getAsJsonObject().keySet());
+            keys.addAll(b.getAsJsonObject().keySet());
+            for (String k : keys) leavesOff(at + "." + k, a.getAsJsonObject().get(k), b.getAsJsonObject().get(k), off);
+        } else if (a != null && b != null && a.isJsonArray() && b.isJsonArray() && a.getAsJsonArray().size() == b.getAsJsonArray().size()) {
+            for (int i = 0; i < a.getAsJsonArray().size(); i++) leavesOff(at + "[" + i + "]", a.getAsJsonArray().get(i), b.getAsJsonArray().get(i), off);
+        } else if (a == null || !a.equals(b)) {
+            String was = String.valueOf(a), is = String.valueOf(b);
+            off.add(at + " " + is.substring(0, Math.min(40, is.length())) + " for " + was.substring(0, Math.min(40, was.length())));
         }
     }
 

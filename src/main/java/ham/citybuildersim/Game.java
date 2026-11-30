@@ -622,7 +622,7 @@ public class Game {
         monthRun = false;
 
         this.isRunning = true;
-        this.month = 1;
+        this.month = FOUNDING_MONTH;
         /*
          * THE FOUNDING ENDOWMENT: 300,000 to 500,000, on 2026-09-09.
          *
@@ -1420,7 +1420,7 @@ public class Game {
             getSectors().realEstate().foundOn(ladder.anchor());
             populationManager.setWagesPerType();
         } else {
-            // ...and not the wages: the load takes them from the restored market (takeWagesFrom()), after this.
+            // ...and not the wages: the load takes them from the restored market (takeWagesFrom()) after this, or in the founding month strikes the founding's (HBS1).
             labourMarket.setLadder(ladder);
             tax.setLadder(ladder);
             getSectors().realEstate().setWageAnchor(ladder.anchor());
@@ -2142,6 +2142,14 @@ public class Game {
      * the literals, whatever the save carried.
      */
     private void restoreWorldMarket(DataSave loaded) {
+        // HBS1: a city in its founding month has no market until the first month builds it, unless its founding built one (foundOnGold()),
+        // which was not solved: built here only where the save says so, and left for the first month to solve.
+        if (inFoundingMonth() && loaded.getWorldYear() == null) {
+            if (loaded.getWorldMoneys() == null || ensureWorldMarket() == null) return;
+            restoreWorldMoneys(loaded);
+            restorePolicyRates(loaded);
+            return;
+        }
         WorldMarket market = ensureWorldMarket();
         if (market == null) {
             getMarkets().clearWorldPricesExcept(Good.GOLD);
@@ -3972,6 +3980,12 @@ public class Game {
      * saves the word, this says it. Not saved: a load is what it marks.
      */
     private boolean monthRun;
+
+    /** The month a city is founded in, which its first press runs. */
+    static final int FOUNDING_MONTH = 1;
+
+    /** Whether the city is still in the month it was founded in, no month run in any session of it: a load's question, where monthRun is the session's (HBS1). */
+    private boolean inFoundingMonth() { return month <= FOUNDING_MONTH; }
 
     /** True once a month has run since the city was founded or loaded; false until then (0.7.102). */
     public boolean hasMonthRun() { return monthRun; }
@@ -21852,6 +21866,47 @@ public class Game {
        return cheapest;
    }
 
+   /* =====================================================================
+      THE FOUNDING MONTH (HBS1, 2026-11-29)
+      ---------------------------------------------------------------------
+      A month strikes the figures the next one opens on - the posts and their
+      fill, the utility's dispatch and prices, the households' count, the wage
+      rates, the branches the bank counts, the drift the shelves hear - and a
+      load strikes them again below (rebuildSimulationState()), because the
+      save does not carry them. In the month a city is founded in, before its
+      first press, none has been struck: the live city's are the founding's,
+      whatever the player has built by hand, and the first month opens on
+      those. The rebuild struck them all from what stood, the yard's 49 posts
+      and the founding grid among them, so a save made between the founding
+      and the first press - with a building ordered or not - came back as a
+      city whose first month had already been half struck: its cash 1.17 off
+      the live city's a month on and its people 14 against 12 (REV-RG1 item 3,
+      where it was found; docs/queue/HBS1-notes.md has every field).
+
+      So such a load strikes nothing: buildWorld() has founded this Game's
+      figures, as it founded the live city's. What waits for the rebuild and
+      is the save's own is put back here.
+      ===================================================================== */
+   private void keepTheFoundingState() {
+       if (pendingWorkforce >= 0) populationManager.restoreWorkforce(pendingWorkforce);
+       pendingWorkforce = -1;
+       // ...the wage table the founding struck, off the ladder the load has laid: the market's own are taken at the first press (layTheLadder()).
+       // That table is in founding money: a city reformed before its first press has it in its own unit, as the reform divided the live city's.
+       populationManager.setWagesPerType();
+       if (denomination.getUnit() != 1) populationManager.redenominate(1.0 / denomination.getUnit());
+       families.adoptCarriedUnplaced();
+       families.adoptCarriedDoubling();
+       // ...a game's Motoring outlives buildWorld(): the save's month of fuel, which at a founding is none, over another city's.
+       double[] fuel = carriedFuelMonth != null && carriedFuelMonth.length >= 3 ? carriedFuelMonth : new double[3];
+       motoring.restoreFuel(fuel[0], fuel[1], fuel[2]);
+       homeFuel.restoreSale(carriedHomeFuelSale);
+       getSectors().freight().forgetRailService();
+       foreign.forgetMonth();
+       getSectors().realEstate().restoreLoadedCapacity();
+       getSectors().construction().restoreLoadedWorkFill();
+       servicesManager.getUtilitiesHandler().restorePendingPower();
+   }
+
    private void rebuildSimulationState() {
 
     // rebuild jobs from buildings
@@ -22749,7 +22804,7 @@ public class Game {
             moneyHearsTheMonth();   // R0f: after foreign accounts and the saved policy rate, so a load keeps an exhausted gold episode.
             hotMoney.restore(loaded.getCapitalFlows());
             hotMoney.restoreStopReason(loaded.getCapitalFlowsStopReason());   // an older save has none: blank, as it was (FW6)
-            hotMoney.setMonth(month);
+            if (!inFoundingMonth()) hotMoney.setMonth(month);
             bank.setForeignDeposits(hotMoney.getStock());
             // Absent from an older save: a city that never invested abroad.
             outward.restore(loaded.getOutwardInvestment());
@@ -22806,7 +22861,7 @@ public class Game {
             // month struck them at as well as the unit (0.7.42) - every month
             // does the same at its top - and what the anchor hands on.
             restrikeMoneyConstants();
-            handOnExpectations();
+            if (!inFoundingMonth()) handOnExpectations();   // HBS1: a month hands them on, and none has run (THE FOUNDING MONTH, beside rebuildSimulationState())
             carriedRentWeight = loaded.getRentWeight();
             carriedStudioWeight = loaded.getRentWeightStudio();
             carriedFamilyWeight = getSectors().realEstate().getFamilyRentWeight();
@@ -23426,8 +23481,10 @@ public class Game {
          * Before the rebuild because the rebuild recomputes every sector
          * report, and those reports have to see the expense.
          */
-        economyManager.setLandPricePerSqFt(landManager.getPricePerSqFt());
-        pushLandByRelief();
+        if (!inFoundingMonth()) {
+            economyManager.setLandPricePerSqFt(landManager.getPricePerSqFt());
+            pushLandByRelief();
+        }
         // (An older save's contracts are read as their owners' at the end of the load, FB3.)
 
         /*
@@ -23558,7 +23615,8 @@ public class Game {
             materialsConsumed = restoredFlows.getMaterialsConsumed();
         }
 
-        rebuildSimulationState();
+        if (inFoundingMonth()) keepTheFoundingState();
+        else rebuildSimulationState();
 
         /*
          * The seam between the saved month and the next one, put back last.
@@ -23898,7 +23956,7 @@ public class Game {
         carriedHomeFuelSale = null;
 
         priceTheDebtMarket();
-        refreshBank();
+        if (!inFoundingMonth()) refreshBank();   // HBS1: the bank is read by a month, and none has run
         /*
          * ...ITS DEPOSIT BOOK AS THE MONTH LAST SET IT (FW2, 2026-10-24;
          * F-S1-1). refreshBank() reads the families' savings and the
@@ -23958,8 +24016,10 @@ public class Game {
          * the month's top makes, after the bank's book and its concentration
          * are back (refreshBank() above); that top pushes its own over them.
          */
-        economyManager.getBusinessDebtManager().setConcentrationCharges(concentrationCharges());
-        economyManager.getBusinessDebtManager().updateRates();
+        if (!inFoundingMonth()) {
+            economyManager.getBusinessDebtManager().setConcentrationCharges(concentrationCharges());
+            economyManager.getBusinessDebtManager().updateRates();
+        }
         /*
          * ...AND THE CITY'S OWN RATE AS THE MONTH LAST STRUCK IT (0.7.14). The
          * lines above re-strike it from the cash the save holds, and the
