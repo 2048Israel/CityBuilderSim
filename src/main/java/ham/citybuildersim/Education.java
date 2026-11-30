@@ -278,6 +278,100 @@ public class Education {
     public static final double MAX_BURDEN = .60;
 
     /* ===================================================================
+       THE FOUNDING SCHOOLS (EDU2; FoundingSchools, the endowment)
+
+       The places a city has before it builds a school, sized as the founding
+       doctor is: what a town of Healthcare.FOUNDING_CITY people uses, so they
+       stay right if the age bands or the endowment ever move. One dial a
+       level for a town of today's and one for a town of 1900's, each a share
+       read off the year's own figures (docs/queue/EDU2-notes.md has the
+       sources). Jerus's "say 50 seats at each step" is about what today's
+       come to.
+
+       A LEVEL A TOWN OF THE YEAR HAD NO SCHOOL FOR HAS NO PLACE. A common
+       school was one for 306 people, a high school one for 9,500 and a
+       college one for 78,000. The few of its young who went on to a high
+       school went elsewhere, and the rest learned their trade at work, which
+       is what ArrivalMix.tradeShareAt()'s apprentices are. A handful of
+       seats here would not be the handful who went: the model fills a basic
+       stage's seats with whoever is the age (cover()), so eight of them would
+       give a diploma to every teen of a village of two hundred.
+
+       NO PROFESSIONAL SCHOOL: a town of twelve hundred has none in either
+       year; a doctor there arrived with the licence (worldLicenceShare()).
+       =================================================================== */
+
+    /** Of today's elementary children, the share at school: all of them. */
+    public static final double FOUNDING_ELEMENTARY = 1;
+
+    /** Of today's middle-school children, the share at school: all of them. */
+    public static final double FOUNDING_MIDDLE = 1;
+
+    /** Of today's teens, the share at high school: 95.8%, 16.7 million of the 17.4 million aged 14-17 (NCES Digest 2022, table 201.20, fall 2021). */
+    public static final double FOUNDING_HIGH = .958;
+
+    /** Of today's people, the share at a two-year college: 1.41%, 4,682,596 of 331.9 million (NCES Digest 2022, table 303.25, fall 2021). */
+    public static final double FOUNDING_COLLEGE = .0141;
+
+    /** Of today's people, the share at a four-year institution: 4.21%, 13,977,255 of 331.9 million (NCES Digest 2022, table 303.25, fall 2021). */
+    public static final double FOUNDING_UNIVERSITY = .0421;
+
+    /** Of 1900's elementary children, the share at school: 71.9% of those aged 5-17 were enrolled in 1899-1900 (NCES Digest 2007, table 32), at 248,279 common schools (table 83). */
+    public static final double FOUNDING_ELEMENTARY_1900 = .719;
+
+    /** Of 1900's children of the middle grades, the share at school: the same 71.9%, the common school's upper grades teaching them (a junior high of its own came in 1909). */
+    public static final double FOUNDING_MIDDLE_1900 = .719;
+
+    /** Of 1900's teens, the share with a high school place in their town: none; the country's 7,983 high schools, public and private, were one for 9,500 people. */
+    public static final double FOUNDING_HIGH_1900 = 0;
+
+    /** Of 1900's people, the share with a college place in their town: none; the country's 977 colleges were one for 78,000 people (NCES Digest 2007, table 178). */
+    public static final double FOUNDING_COLLEGE_1900 = 0;
+
+    /** Of 1900's people, the share with a university place in their town: none, as for a college. */
+    public static final double FOUNDING_UNIVERSITY_1900 = 0;
+
+    /** The scientists (UNIV_SCIENCE: engineering and medicine, a half each) of today's founding faculty: two, so that each field has one (a University's 44 for 2,000 places would give the founding's places one). */
+    public static final double FOUNDING_SCIENCE = 2;
+
+    /** The policy staff (UNIV_POLICY: business and law, a half each) of today's founding faculty: two, so that each field has one. */
+    public static final double FOUNDING_POLICY = 2;
+
+    /** The scientists of a 1900 town's faculty: two, an experimental farm's (the Dominion's at Indian Head stood by a town of 768 in 1901 under one superintendent; the second est.). */
+    public static final double FOUNDING_SCIENCE_1900 = 2;
+
+    /** The policy staff of a 1900 town's faculty: none; no small town then had a school of business or of law. */
+    public static final double FOUNDING_POLICY_1900 = 0;
+
+    /** One endowment's founding places at a level; BuildingManager reads it times the endowments the city holds (FW9). */
+    static double foundingPlaces(FoundingSchools schools, EducationType type) {
+        if (schools == null || type == null || schools == FoundingSchools.NONE) return 0;
+        boolean now = schools == FoundingSchools.TODAY;
+        double town = Healthcare.FOUNDING_CITY;
+        switch (type) {
+            case ELEMENTARY: return town * PopulationCohorts.equilibriumShare(AgeBand.CHILD) * ELEMENTARY_SHARE
+                                  * (now ? FOUNDING_ELEMENTARY : FOUNDING_ELEMENTARY_1900);
+            case MIDDLE:     return town * PopulationCohorts.equilibriumShare(AgeBand.CHILD) * (1 - ELEMENTARY_SHARE)
+                                  * (now ? FOUNDING_MIDDLE : FOUNDING_MIDDLE_1900);
+            case HIGH:       return town * PopulationCohorts.equilibriumShare(AgeBand.TEEN) * (now ? FOUNDING_HIGH : FOUNDING_HIGH_1900);
+            case COLLEGE:    return town * (now ? FOUNDING_COLLEGE : FOUNDING_COLLEGE_1900);
+            case UNIVERSITY: return town * (now ? FOUNDING_UNIVERSITY : FOUNDING_UNIVERSITY_1900);
+            default:         return 0;   // no town of this size has a professional school
+        }
+    }
+
+    /** One endowment's founding faculty of a university-band kind. */
+    static double foundingStaff(FoundingSchools schools, JobType type) {
+        if (schools == null || type == null || schools == FoundingSchools.NONE) return 0;
+        boolean now = schools == FoundingSchools.TODAY;
+        switch (type) {
+            case UNIV_SCIENCE: return now ? FOUNDING_SCIENCE : FOUNDING_SCIENCE_1900;
+            case UNIV_POLICY:  return now ? FOUNDING_POLICY : FOUNDING_POLICY_1900;
+            default:           return 0;
+        }
+    }
+
+    /* ===================================================================
        THE CURVE
        =================================================================== */
 

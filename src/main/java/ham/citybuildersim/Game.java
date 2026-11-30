@@ -307,6 +307,8 @@ public class Game {
         }
 
         buildingManager = new BuildingManager();
+        // ...with the schools and the faculty a town of its year has (EDU2); a load says its save's instead.
+        buildingManager.setFoundingSchools(FoundingSchools.of(founding));
         // ...a city founded the default way knows every building but the near future's (R6b's call 1: ResearchCatalog.NEAR_FUTURE), and since
         // PW2 every power plant from the year it was first built, in every city (spec-electricity 2.9, Jerus's Q2, 2026-11-02: "the rec, later
         // research will change this"): a 1900 city builds coal and hydro, as 1900 did.
@@ -1502,7 +1504,8 @@ public class Game {
     /**
      * The university-band staff of the standing schools by field (R3): each school's UNIV_* jobs times the stack's standing quantity, split over
      * the fields as Research.staffByField() says. `fill` is the job fill by JobType ordinal for the STAFFED staff, who are the faculty (Research.faculty());
-     * null for the NOMINAL staff, which are the room for posts (Research.room()). Empty in a city with no school that hosts research.
+     * null for the NOMINAL staff, which are the room for posts (Research.room()). The founding faculty with them (foundingFaculty(), EDU2). Empty in a city
+     * with neither a school that hosts research nor a founding faculty.
      */
     java.util.EnumMap<ResearchCatalog.Field, Double> researchStaff(double[] fill) {
         java.util.EnumMap<ResearchCatalog.Field, Double> out = new java.util.EnumMap<>(ResearchCatalog.Field.class);
@@ -1519,6 +1522,21 @@ public class Game {
                 out.merge(share.getKey(), share.getValue(), Double::sum);
             }
         }
+        for (java.util.Map.Entry<ResearchCatalog.Field, Double> share : foundingFaculty().entrySet()) {
+            out.merge(share.getKey(), share.getValue(), Double::sum);
+        }
+        return out;
+    }
+
+    /**
+     * The founding faculty by field (EDU2; FoundingSchools): split as a University's staff are, and whole whatever the fill, for nobody is on the
+     * payroll for it. Only the fields it has anybody in; empty in a city founded without one.
+     */
+    java.util.EnumMap<ResearchCatalog.Field, Double> foundingFaculty() {
+        double[] staff = new double[JobType.values().length];
+        for (JobType type : JobType.values()) staff[type.ordinal()] = buildingManager.foundingStaff(type);
+        java.util.EnumMap<ResearchCatalog.Field, Double> out = Research.staffByField(EducationType.UNIVERSITY, staff);
+        out.values().removeIf(people -> !(people > 0));
         return out;
     }
 
@@ -18555,6 +18573,8 @@ public class Game {
         dataSave.setResearch(research, economyManager.getResearchPayroll(), economyManager.getResearchCosts(), prizePaid);
         // ...and how many founding endowments of household places, care and police it holds (FW9).
         dataSave.setFoundingEndowments(buildingManager.getFoundingEndowments());
+        // ...and the schools and the faculty it was founded with (EDU2).
+        dataSave.setFoundingSchools(buildingManager.getFoundingSchools());
         // ...and the order the stacks stand in (0.7.43; DataSave.getStackOrder()).
         dataSave.setStackOrder(buildingManager.stackOrder());
         // ...and the player's hand on the queue (0.7.22): the order, the
@@ -22967,6 +22987,8 @@ public class Game {
             // The founding endowments the city holds (FW9), always set, so a save without the figure resets the
             // manager to one; before the buildings, whose capacities it adds to.
             buildingManager.setFoundingEndowments(loaded.getFoundingEndowments());
+            // ...and the founding schools (EDU2), always set: an older save has none, whatever the world it loads into was founded with.
+            buildingManager.setFoundingSchools(loaded.getFoundingSchools());
 
             for (int id = 0; id < highestId; id++) {
 

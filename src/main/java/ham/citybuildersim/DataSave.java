@@ -168,6 +168,11 @@ public class DataSave implements Cloneable {
      */
     private Long foundingEndowments;
     /**
+     * The schools and the faculty the city was founded with (EDU2; FoundingSchools), by name, written only for a city that has them. A save
+     * without it, from before EDU2, reads NONE and plays as it did; no format bump, Gson leaving a missing key alone.
+     */
+    private String foundingSchools;
+    /**
      * The player's hand on the queue (0.7.22; ConstructionControl): the
      * city's order of its own sites, the rushes and their months on
      * overtime, the cancels waiting for the month's end, the stopped
@@ -1446,6 +1451,12 @@ public class DataSave implements Cloneable {
     public void setFoundingEndowments(long endowments) { this.foundingEndowments = endowments; }
     /** The founding endowments as saved, or 1 on a save without the figure (FW9). */
     public long getFoundingEndowments() { return foundingEndowments != null ? foundingEndowments : 1L; }
+
+    public void setFoundingSchools(FoundingSchools schools) {
+        this.foundingSchools = schools == null || schools == FoundingSchools.NONE ? null : schools.name();
+    }
+    /** The founding schools as saved, or NONE on a save without them (EDU2). */
+    public FoundingSchools getFoundingSchools() { return FoundingSchools.read(foundingSchools); }
 
     // UP1: a copy - toState() is the control's own live state.
     public void setConstructionControl(ConstructionControl.State state) { this.constructionControl = state == null ? null : state.copy(); }

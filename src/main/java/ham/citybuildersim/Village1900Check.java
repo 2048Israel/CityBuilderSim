@@ -15,8 +15,8 @@ import java.io.PrintStream;
  *      way LongPlaytest.main() does it (its switches, the village by hand, the advisor at the run's stops, the automatic works)
  *   2. THE RENT: 1901's wages pay for today's homes, so the 1900 village's homes ask a household alone well over TARGET_RENT_BURDEN of
  *      its households' take-home in rent (HousingMarket.aloneBurden(); RES3: on the typed market doubled-up households pay little or
- *      nothing, so the paid burden is not what a mover reads), and today's twin's ask under DEAR_RENT times the target, the line the
- *      village is over (0.331 at month 60 on 0.9.174, 0.232 on 0.9.159). So the village doubles up as 1900's households did, two
+ *      nothing, so the paid burden is not what a mover reads), today's twin's ask a household alone DEAR_RENT times less of theirs (EDU2)
+ *      and, as it lives, under the line the village is over, DEAR_RENT times the target (0.277 at month 60 on EDU2). So the village doubles up as 1900's households did, two
  *      households to a door on paid half shares, a larger share of them than today's twin's, and a mover there weighs a half share's
  *      ask (HousingMarket.askedBurden(), the orchestrator's call of 2026-11-25), under a household alone's. The affordability pull still
  *      cuts its draw below today's twin's, and the rent is what binds: the pull strikes more off the city the village's jobs and homes
@@ -40,7 +40,8 @@ import java.io.PrintStream;
  *      moved), its households are asked under the stalled village's rent, at most DEAR_RENT times the target, and it draws more of
  *      the arrivals at the end of the five years than the stalled village does (with the home off the two are one village)
  *   6. THE APPRENTICES (PopulationManager.APPRENTICES_1900): the five years' apprentices are the teens who came of age times the year's
- *      trade share (ArrivalMix.tradeShareAt()), there being no school, and the village holds more diploma workers than the stalled one
+ *      trade share (ArrivalMix.tradeShareAt()), there being no high school, and the village holds more diploma workers than the stalled
+ *      one
  *   7. TODAY'S CITY DOES NOT MOVE: today's twin played with both switches on is today's twin played with both off, to the bit
  *   8. THE WALK (Recipes.HOME_WALK; Jerus, 2026-11-20: the home's "cost moves with WAGES"): each month of the 1900 home's village takes the
  *      households' pay once (Recipes.homeScaleOfPay() as the month before ended), the window holding the last Recipes.PAY_MONTHS, and its
@@ -176,8 +177,10 @@ public class Village1900Check {
                 alone1900, aloneToday, shared1900[0], shared1900[1], sharedToday[0], sharedToday[1]);
         check("the 1900 village's homes ask a household alone over " + DEAR_RENT + " times TARGET_RENT_BURDEN of its households' take-home in rent",
                 alone1900 > DEAR_RENT * target, String.format("%.3f", alone1900));
-        check("today's twin's homes ask a household alone under " + DEAR_RENT + " times TARGET_RENT_BURDEN, the line the 1900 village's are over",
-                aloneToday < DEAR_RENT * target, String.format("%.3f", aloneToday));
+        // Against the 1900 village's own and not the line (EDU2): since a city is founded with a college's and a university's places, a tenth of
+        // the twin's workers study and earn nothing, and its homes ask a household alone .52 of the take-home that is left (.43 without them).
+        check("today's twin's homes ask a household alone " + DEAR_RENT + " times less of its take-home than the 1900 village's do",
+                aloneToday * DEAR_RENT < alone1900, String.format("%.3f against %.3f", aloneToday, alone1900));
         check("today's twin's homes ask under " + DEAR_RENT + " times TARGET_RENT_BURDEN, the line the 1900 village's are over",
                 bToday < DEAR_RENT * target, String.format("%.3f", bToday));
         check("so the 1900 village doubles up: a larger share of its households pay half shares, two households to a door, than today's twin's",
@@ -311,7 +314,7 @@ public class Village1900Check {
         out.printf("   five years' apprentices %.2f (the coming of age at the trade share %.2f, the share %.5f); diploma workers at month %d: %.1f (stalled %.1f)%n",
                 taught.apprentices, taught.apprenticesExpected, ArrivalMix.tradeShareAt(MONTHS), MONTHS, wTaught, wStalled);
         check("the young learn trades in the 1900 village", taught.apprentices > 0, String.format("%.3f", taught.apprentices));
-        check("as many as came of age times the year's trade share, there being no school",
+        check("as many as came of age times the year's trade share, there being no high school",
                 Math.abs(taught.apprentices - taught.apprenticesExpected) <= 1e-9 * Math.max(1, taught.apprenticesExpected),
                 String.format("%.9f against %.9f", taught.apprentices, taught.apprenticesExpected));
         check("so the village holds more diploma workers than the stalled one", wTaught > wStalled,

@@ -1790,7 +1790,10 @@ final class ServicesScreen {
     boolean educationNotRunYet() {
         double[] places = ui.game.getBuildingManager()
                 .getStaffedEducationPlaces(ui.game.getPopulationManager().getJobFillRate());
-        return sum(places) > 0 && ui.game.getEducation().getGrossCost() <= 0;
+        // ...a school the city built: the founding schools' places (EDU2) cost it nothing in any month.
+        double founded = 0;
+        for (EducationType t : EducationType.values()) founded += ui.game.getBuildingManager().foundingPlaces(t);
+        return sum(places) > founded && ui.game.getEducation().getGrossCost() <= 0;
     }
 
     void educationPage(VBox page, List<CityNeeds.Need> all, List<Event> events) {
@@ -2019,7 +2022,9 @@ final class ServicesScreen {
             "The ladder serves the minimum of its three stages, not the average — the narrowest is the one "
             + "holding the rest up, and spare places anywhere else cannot make up for it.%n%n"
             + "Elementary and middle both teach the child band, so it is split %.0f/%.0f between them — the "
-            + "real four years then three.",
+            + "real four years then three.%n%n"
+            + "The first places are the founding schools': they were there before the city, cost it nothing and never "
+            + "close. The schools built add to them.",
             Education.ELEMENTARY_SHARE * 100, (1 - Education.ELEMENTARY_SHARE) * 100);
 
     /** The professions page's sentence. */
