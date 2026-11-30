@@ -5,6 +5,7 @@ import ham.citybuildersim.BuildAdvice;
 import ham.citybuildersim.BuildingType;
 import ham.citybuildersim.BuildingsTemplate;
 import ham.citybuildersim.ClockPace;
+import ham.citybuildersim.Formats;
 import ham.citybuildersim.FreightView;
 import ham.citybuildersim.Game;
 import javafx.css.CssMetaData;
@@ -60,6 +61,24 @@ public final class KeptBench {
 
     /** The width the page is laid out at: the menu column's in a 1600-pixel window (the study's renders). */
     public static final double WIDTH = 1456;
+
+    /** A gridline of money as City History's charts write it (UX8): its value, the step between two, its axis's largest (FormatsCheck, 7). */
+    public static String moneyTick(double v, double step, double top) { return HistoryScreen.axisTick("money", v, step, top); }
+
+    /** ...and a log axis of them, given the powers of ten its gridlines are. */
+    public static List<String> logMoneyTicks(List<Double> powers) { return TimeChart.logTicks((v, step, top) -> HistoryScreen.axisTick("money", v, step, top), powers); }
+
+    /** A reading of a City History series as its card and its pin write it: "rate", 1.2345. */
+    public static String historyFigure(String unit, double v) { return HistoryScreen.fmtUnit(unit, v); }
+
+    /** What the debt desk's typed amount comes to, in thousands; NaN for words it does not read. */
+    public static double typedAsk(String typed) { return FinancesScreen.askFromWords(typed); }
+
+    /** The player's order at this place in the fund's list, as its row words it. */
+    public static String orderWords(ham.citybuildersim.Game game, int i) { return FundScreen.orderWords(game, game.getFund().getHandOrders().get(i), false); }
+
+    /** The unit a bank's balance sheet is drawn in. */
+    public static ham.citybuildersim.Formats.Unit bankSheetUnit(ham.citybuildersim.Bank bank) { return BankScreen.sheetUnit(bank); }
 
     private final UserInterface ui;
     private final VBox column;
@@ -3447,6 +3466,24 @@ public final class KeptBench {
         return out;
     }
 
+    /** One line of the fund's record as its page draws it: the month, what it says, its money and realized figures, and the lines it opens to. */
+    public record FundLine(int month, String what, String money, String realized, List<FundLine> inside) { }
+
+    /** The lines of the fund's record, newest first, as Activity draws them (`key` null) or as the security under a lot key does (FAR1). */
+    public static List<FundLine> fundLines(Game g, String key) {
+        return FundScreen.acts(g, "All", key, 0).stream().map(KeptBench::fundLine).toList();
+    }
+
+    private static FundLine fundLine(FundScreen.Act a) {
+        return new FundLine(a.month(), a.what(), a.money(), a.realized() == null ? "" : a.realized().text(), a.inside().stream().map(KeptBench::fundLine).toList());
+    }
+
+    /** An amount as the fund's pages write it. */
+    public static String fundMoney(Game g, double thousands) { return FundScreen.d(g, thousands); }
+
+    /** The first label on the page that says this, or null. */
+    public javafx.scene.control.Label labelOf(String words) { return find(column, javafx.scene.control.Label.class, l -> words.equals(l.getText())); }
+
     /** The label and the figure on each line of a security's YOUR POSITION, by its lot key. */
     public static List<String[]> fundPositionLines(Game g, String key) {
         List<String[]> out = new ArrayList<>();
@@ -4083,11 +4120,11 @@ public final class KeptBench {
         ham.citybuildersim.Sector s = ui.game.getSectors().byKey(key);
         ham.citybuildersim.SectorBooks books = ui.game.getSectorBooks();
         ham.citybuildersim.SectorStatements.Table t = ui.sectorScreen.incomeTable(s, books.get(s), books.previous(s));
-        boolean millions = ham.citybuildersim.SectorStatements.inMillions(t);
+        ham.citybuildersim.Formats.Unit unit = ham.citybuildersim.SectorStatements.unit(t);
         StatementView.Columns c = ui.sectorScreen.columns("of revenue");
-        java.util.function.IntFunction<Node> notes = ui.sectorScreen.incomeNotes(s, t, millions);
+        java.util.function.IntFunction<Node> notes = ui.sectorScreen.incomeNotes(s, t, unit);
         for (ham.citybuildersim.SectorStatements.Row r : t.rows()) {
-            if (r.note() <= 0 || !r.shown() || StatementView.nil(r, t, c, millions)) continue;
+            if (r.note() <= 0 || !r.shown() || StatementView.nil(r, t, c, unit)) continue;
             Node detail = notes.apply(r.note());
             if (detail == null || detail instanceof Pane p && p.getChildren().isEmpty()) continue;
             return r.note();
@@ -5893,7 +5930,7 @@ public final class KeptBench {
 
     public List<BlankLabels> blankLabelsProbe() throws Exception {
         var schedule = SectorScreen.class.getDeclaredMethod("scheduleRow", String.class, double[].class,
-                double.class, double.class, boolean.class, boolean.class);
+                double.class, double.class, Formats.Unit.class, boolean.class);
         schedule.setAccessible(true);
         List<BlankLabels> out = new ArrayList<>();
         for (int kind = 0; kind < 3; kind++) for (boolean scroll : kind == 2 ? new boolean[]{false} : new boolean[]{false, true}) {
@@ -5959,7 +5996,7 @@ public final class KeptBench {
         }
         try {
             return (Node) schedule.invoke(null, "Its suppliers", new double[]{123, blank ? Double.NaN : 456, 789, 0, 0},
-                    Double.NaN, 0d, false, false);
+                    Double.NaN, 0d, Formats.Unit.THOUSAND, false);
         } catch (ReflectiveOperationException failure) { throw new IllegalStateException(failure); }
     }
 

@@ -778,7 +778,7 @@ public final class RealEstate extends Sector {
                     : String.format("housing ahead of jobs (%,d now, %,d coming)", totalJobs, jobsComing));
         }
 
-        var typedForecast=housingMarket.active()?housingMarket.forecast(game):null;
+        var typedForecast=forecast();
         BuildingsTemplate best = null;
         double bestScore = 0, bestDoors = 0;
         String blocked = null;
@@ -966,6 +966,11 @@ public final class RealEstate extends Sector {
         return Math.max(0, here + coming);
     }
 
+    /** The housing forecast the landlords weigh a home on now (KT3), built at this call: what one reading of the city hands every home it weighs; null off the typed market, where a weighing reads none. */
+    public ham.citybuildersim.HousingMarket.Forecast forecast() {
+        return housingMarket.active() ? housingMarket.forecast(game) : null;
+    }
+
     /** The price the segment this template belongs to is charging. */
     public double priceForSegment(BuildingsTemplate t) {
         if(housingMarket.active())return housingMarket.meanPerCapacity(t);
@@ -981,8 +986,19 @@ public final class RealEstate extends Sector {
      */
     @Override
     public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans) {
+        return estimatedMonthlyProfit(u, plans, null);
+    }
+
+    /**
+     * ...on a housing forecast in hand (KT3), or on one of its own with none given. WHY: a forecast is the planner's read of
+     * every household, vacant door and funded site (HousingMarket.forecast()), some 2 ms at 30,000 people, and one home's
+     * income on it a tenth of that; a page that weighs all fourteen homes built 42 to 84 of them, one to each question.
+     * Whoever weighs several in one reading of the city builds one (forecast()) and hands it to each. It is nobody's to
+     * keep: the next draw, or the next line of the month, builds its own.
+     */
+    public double estimatedMonthlyProfit(NewUnit u, BusinessInvestment plans, ham.citybuildersim.HousingMarket.Forecast forecast) {
         BuildingsTemplate t = u == null ? null : u.template();
-        if(t!=null&&housingMarket.active())return housingMarket.candidateIncome(game,t,1);
+        if(t!=null&&housingMarket.active())return forecast!=null?forecast.income(t,1):housingMarket.candidateIncome(game,t,1);
         int units = t.getDwellings() > 0 ? t.getDwellings() : Math.max(1, t.getCapacity() / 4);
         FamilyModel families = plans.families();
         if (families == null) return t.getCapacity() * rentPrice;

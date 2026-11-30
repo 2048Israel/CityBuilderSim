@@ -1,4 +1,4 @@
-# HousingInventory.java - 337 lines · 36 methods · 1 constants · model
+# HousingInventory.java - 304 lines · 34 methods · 1 constants · model
 
 `ham/citybuildersim/HousingInventory.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -7,9 +7,9 @@
 > structures. One equivalent service cohort per recipe is sufficient until
 > HO1 introduces differing obligations. No row depends on represented count.
 
-**Uses:** [HousingRecipe](HousingRecipe.md) (15), [BuildingsStacks](BuildingsStacks.md) (9), [BuildingsTemplate](BuildingsTemplate.md) (1)
+**Uses:** [HousingRecipe](HousingRecipe.md) (11), [BuildingsStacks](BuildingsStacks.md) (7), [BuildingsTemplate](BuildingsTemplate.md) (1)
 
-**Used by (20):** [BuildingManager](BuildingManager.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [FamilyModel](FamilyModel.md), [Game](Game.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdBalance](HouseholdBalance.md), [HousingChoice](HousingChoice.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md), [SaveFileCheck](SaveFileCheck.md)
+**Used by (16):** [BuildCardCheck](BuildCardCheck.md), [BuildingManager](BuildingManager.md), [DataSave](DataSave.md), [EconomyManager](EconomyManager.md), [FamilyModel](FamilyModel.md), [HousingChoice](HousingChoice.md), [HousingChoiceCheck](HousingChoiceCheck.md), [HousingInventoryCheck](HousingInventoryCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [MonetaryCheck](MonetaryCheck.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [ReadPathCheck](ReadPathCheck.md), [RealEstate](RealEstate.md)
 
 ## Enum constants
 
@@ -42,7 +42,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 16 | 322 | **type** `public final class HousingInventory` | Aggregate housing titles, occupants and listings over the physical stacks. |
+| 16 | 289 | **type** `public final class HousingInventory` | Aggregate housing titles, occupants and listings over the physical stacks. |
 | 19 | 1 | **type** `public enum Owner` |  |
 | 20 | 1 | **type** `public record Key(int recipe, String dwelling)` |  |
 | 21 | 5 | **type** `public record Stock(Key key, HousingRecipe recipe, HousingRecipe.Dwelling dwelling, long structures, long p...` |  |
@@ -77,11 +77,9 @@
 | 198 | 25 | `public void match(double[] occupiedBySize)` | Legacy match input by size, distributed evenly across equivalent class doors. |
 | 225 | 14 | `public void matchClasses(Map<Key, Double> occupied)` | Typed version of the monthly match, preserving conveyed occupants and listing subsets. |
 | 241 | 9 | `boolean mayRemove(BuildingsStacks stack, long amount)` | Physical removal cannot destroy a title already conveyed to another owner. |
-| 251 | 8 | `long removable(BuildingsStacks stack)` | How many of a stack's structures may physically go: those Real Estate's own titles still make whole, all of them where it holds no homes. |
-| 264 | 19 | `void destroy(BuildingsStacks stack, long structures, long exposed)` | The titles of structures about to be lost, whoever holds them (HO1; Game.homesDestroyed()): every holder's homes of the template fall in the share that goes of the `exposed` structures (those no demolition is ordered ... |
-| 283 | 13 | `void physicalChanged(BuildingsStacks stack)` |  |
-| 297 | 5 | `private void coalesce()` |  |
-| 303 | 1 | `void clear()` | A new city clears assignments together with the physical stacks. |
-| 304 | 5 | `public List<Holding> forSave()` |  |
-| 310 | 27 | `public void restore(List<Holding> saved)` | Validates the whole saved matrix before replacing it; no reconstruction of economic flows. |
+| 250 | 13 | `void physicalChanged(BuildingsStacks stack)` |  |
+| 264 | 5 | `private void coalesce()` |  |
+| 270 | 1 | `void clear()` | A new city clears assignments together with the physical stacks. |
+| 271 | 5 | `public List<Holding> forSave()` |  |
+| 277 | 27 | `public void restore(List<Holding> saved)` | Validates the whole saved matrix before replacing it; no reconstruction of economic flows. |
 

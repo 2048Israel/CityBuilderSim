@@ -69,6 +69,9 @@ import java.util.function.ToDoubleFunction;
  *  21. THE SAVE SCALES (ScaleCheck.scale(), the study's copy at K times): the copy loads with its parking accepted, the pools' bays, bills, cash
  *      and cars, the leases, the cars counted by reason and the month's parking billed are K times, the asks, shares and the next car's fee are
  *      the city's own, and each pool's receipts are still exactly its scaled leases' bills.
+ *  22. A CELL'S BILL IS ITS LEASES' BILLS, READ BARE (KT4): billFor() reads sums struck once a list of leases, and after everything that puts
+ *      another list in force - a month's allocation, a snapshot, none, a reset, a redenomination - every cell reads, to the bit, what a scan of
+ *      the leases in force adds up to. A played city's every household cell does too, each month (section 10).
  *
  * Every fixture CAUSES its condition: the cars come from the probability handed to door(), the full pool from needs that pass
  * its lettable bays, the shortage from a pool with nothing to let.
@@ -233,6 +236,7 @@ public class ParkingCheck {
         section("19. the common accounts earn the bank's interest pro rata to their cash, and a month that pays none leaves none", ParkingCheck::trustInterest);
         section("20. a trust account is a bank deposit: in the sector deposits, M2 and the bank's base, its interest conserved", ParkingCheck::trustDeposits);
         section("21. a city with parking, its save scaled K times by the study's method: the copy loads and its pools, leases and bills are K times", ParkingCheck::scaled);
+        section("22. a cell's bill is what a bare scan of the leases in force adds up to, to the bit, whatever put them in force", ParkingCheck::bareBills);
         System.out.println();
         if (fails == 0) {
             System.out.println("A bay is let to who needs it, billed at the pool's ask, and counted wherever it goes.");
@@ -900,6 +904,74 @@ public class ParkingCheck {
                 scaledReceiptsAreBills && !refused(() -> reread.restore(now)));
     }
 
+    // ---------------------------------------------------------------- 22
+
+    /** What a cell's leases bill over its doors, read bare: every lease in force scanned, as billFor() did before KT4. */
+    static double bareBill(Parking par, String cell, double count) {
+        if (!(count > 0)) return 0;
+        double sum = 0;
+        for (Parking.Lease l : par.leases()) if (l.cell().equals(cell) || l.cell().startsWith(cell + "#")) sum += l.bill();
+        return sum / count;
+    }
+
+    static boolean sameBill(Parking par, String cell, double count) {
+        return Double.compare(par.billFor(cell, count), bareBill(par, cell, count)) == 0;
+    }
+
+    /** The cells section 22 reads: one with leases of two homes, one whose name only opens with another's, a sharing cell and its owner, a name of two '#', its owners, and cells with none. */
+    static final String[] BILLED = {"B", "B2", "D", "D#sharing", "D#sharing#b", "E", "E#x", "E#x#y", "X", "", null};
+
+    /** Every cell of BILLED reads its leases bare; says how many of them bill anything. */
+    static int bareBillsOf(String when, Parking par) {
+        int billed = 0;
+        String wrong = "";
+        for (String cell : BILLED) {
+            for (double count : new double[] {1, 3, .25, 0}) {
+                if (!sameBill(par, cell, count)) wrong += " " + cell + " over " + count + ": " + par.billFor(cell, count) + " against " + bareBill(par, cell, count);
+            }
+            if (par.billFor(cell, 1) > 0) billed++;
+        }
+        check(when + ": every cell's bill is its leases' bills, read bare, to the bit" + wrong, wrong.isEmpty());
+        return billed;
+    }
+
+    /**
+     * Held figures are proved by what can change them: the sums are warmed on the leases in force, each act puts other leases in force, and the same
+     * cells are read again. Each act has to change a bill, or reading the old sums would pass.
+     */
+    static void bareBills() {
+        Parking par = new Parking();
+        List<HousingInventory.Stock> st = stock(10, "C07");
+        check("no lease yet: no cell bills anything", bareBillsOf("a new model", par) == 0);
+        List<Parking.Need> needs = List.of(need("B", "C07", "S", 20, 20, 1, RICH), need("B", "C07", "F", 10, 10, 1, RICH), need("B2", "C07", "S", 5, 5, 1, RICH),
+                need("D", "C07", "L", 10, 20, 1, RICH), need("D#sharing", "C07", "F", 2, 10, 1, RICH), need("E#x#y", "C07", "F", 3, 6, 1, RICH));
+        alloc(par, st, needs, List.of(), 1);
+        int billed = bareBillsOf("a first allocation", par);
+        check("fixture: of the cells read, B, B2, D and its sharing cell, and E with the two names before its leases' bill (" + billed + ")", billed == 7);
+        check("...and D's bill is more than its sharing cell's own, E's what E#x#y pays", par.billFor("D", 1) > par.billFor("D#sharing", 1)
+                && par.billFor("E", 1) == par.billFor("E#x#y", 1) && par.billFor("E#x", 1) == par.billFor("E", 1));
+        Parking.State first = par.forSave();
+
+        double before = par.billFor("B", 1);
+        alloc(par, st, List.of(need("B", "C07", "S", 8, 8, 1, RICH), need("X", "C07", "F", 4, 4, 1, RICH)), List.of(), 2);
+        check("fixture: the next allocation changed B's bill and gave X one", par.billFor("B", 1) != before && bareBillsOf("the next allocation", par) == 2 && par.billFor("X", 1) > 0);
+
+        before = par.billFor("B", 1);
+        par.restore(first);
+        check("fixture: a snapshot restored put B's first bill back", bareBillsOf("a snapshot restored", par) == 7 && par.billFor("B", 1) > before);
+
+        before = par.billFor("B", 1);
+        par.redenominate(100);
+        check("fixture: a redenomination scaled it", bareBillsOf("a redenomination", par) == 7 && near(par.billFor("B", 1), before * 100));
+
+        par.restore(null);
+        check("fixture: an older save with no parking leaves no bill", bareBillsOf("a null snapshot", par) == 0);
+        par.restore(first);
+        check("fixture: ...the snapshot again, read", par.billFor("D", 1) > 0);
+        par.reset();
+        check("fixture: a reset leaves no bill", bareBillsOf("a reset", par) == 0);
+    }
+
     // ================================================================ the city sections, 10 to 17
 
     /** Two billion present-day dollars of fixture equity: HousingMarketCheck's endowment for a city, given before its first audit opens. */
@@ -1063,6 +1135,9 @@ public class ParkingCheck {
             check(m + ": the households were billed no more than was struck (" + billed + " of " + struck + ")", billed <= struck + 1e-9 * Math.max(1, struck));
             check(m + ": ...and what they were not billed went unsettled (" + unsettled + " of the unsettled rent line "
                     + g.getHouseholdBalance().getUnsettledRent() + ")", unsettled <= g.getHouseholdBalance().getUnsettledRent() + 1e-9 * Math.max(1, struck));
+            boolean bare = true;
+            for (Household h : g.getHouseholdBalance().cells()) bare &= sameBill(par, h.key(), 1) && sameBill(par, h.key(), h.households);
+            check(m + ": every household cell's bill is its leases' bills, read bare, to the bit (KT4)", bare);
             if (!par.leases().isEmpty()) leasing++;
             receipts += par.receipts();
             let += parkingLet(g);
