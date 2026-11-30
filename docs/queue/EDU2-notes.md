@@ -173,6 +173,11 @@ proves). Restated, each for a reason of the model and not to hide a red:
   a town with fifty university places is not asked for a university of
   2,000 for its fifty-first student.
 
+- `DeathCareFirstCheck.city()` (the construction harnesses' town, sized by the
+  builders' month it was built for): founded NONE, as `ChildcareCheck.town()`;
+  `ConstructionControlCheck` 8: the restart is priced at home's multiple, as
+  REV-FC2 has the model (`Game.quoteRestart()`). The two multiples were equal
+  on every path the harness had played.
 - `AshbourneMendsCheck` 3: the roads of its fixture are given the cash for
   them (its town's year now has a surplus of 545 thousand where the roads'
   cost needed funding).
@@ -213,6 +218,8 @@ ends with "the founding faculty".
 - EDU3 (a Queued row): attendance by year. A high school a 1900 city BUILDS
   teaches every teen it can seat, where one in ten went; the same of its
   college. Recommend it after RW1; not needed for this one.
+- My `--pick` on the box was stopped twice by a `gate --status` there: main's
+  GB8 row (5514bd914), so none of mine.
 - HTI1 (a Queued row): two classes of home near a tie flip whole household
   cells between them, 5e-7 of rent apart (`ScaleCheck` 10, above); main's too.
   Recommend a smooth share over the tie.
