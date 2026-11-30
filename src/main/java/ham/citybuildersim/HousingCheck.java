@@ -681,6 +681,7 @@ public class HousingCheck {
         staffed.run();
         legacyHousingMenu(staffed);
         ham.citybuildersim.sectors.RealEstate landlords = staffed.getSectors().realEstate();
+        landlords.homeMarket().setHouseholdBuying(false);   // the subject is the landlords' staffing and payroll, not homes: with owners (HO1) Real Estate's own homes, and so its rent floor, are fewer than the homes its payroll and upkeep serve
         staffed.getGovernmentInvestor().spend(-4_000_000);
         staffed.getLandManager().setOwnedSqFt(staffed.getLandManager().getOwnedSqFt() + 200_000_000L);
         staffed.getBusinessInvestment().holdSector(landlords.key());

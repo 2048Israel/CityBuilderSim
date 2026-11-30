@@ -58,6 +58,10 @@ public final class HomeMarket {
     public static final double DEFAULT_RATE = 1.0 / 9;
     /** The share of each amount an owner owes on a home (the loan's arrears, fees, tax and upkeep) that the next month's bill adds to be paid down: 8% a month (estimated). */
     public static final double CURE = .08;
+    /** The months the homes behind take to reach the share of the homes whose bill went unpaid: arrears are three consecutive months unpaid (the lender's definition, estimated). */
+    public static final double ARREARS_MONTHS = 3;
+    /** The most offers a group of buyers weighs in a month: a household looks at about a dozen homes (estimated). */
+    public static final int MAX_CONSIDERED = 12;
     /** The share of a young working cell's households (18 to 34) that want to own their home, the brief's figure (estimated). */
     public static final double WANT_YOUNG = .36;
     /** The share of an established working cell's households (35 to 69) that want to own their home (estimated). */
@@ -207,6 +211,13 @@ public final class HomeMarket {
     private final Map<Integer, Account> accounts = new TreeMap<>();
     private Map<String, Double> flows = new TreeMap<>();
     private boolean struck;
+    /** Whether the households buy: off, the market still strikes its charges and runs its cohorts but no household closes (a fixture about something else, as ParkingCheck's; not saved). */
+    private boolean householdBuying = startsBuying;
+    /** Whether a market made now starts with the households buying: a harness whose village must see no owner in its first months sets it false while the village is built and restores it (the game never does; not saved). */
+    static boolean startsBuying = true;
+
+    /** Sets whether the households buy homes (default true). */
+    void setHouseholdBuying(boolean on) { householdBuying = on; }
 
     /* ===================== the reads ===================== */
 
@@ -822,39 +833,70 @@ public final class HomeMarket {
         return c != null ? c : charge(key);
     }
 
-    /** What a group can buy: per region of its cell, its share of the group and the listings it would take, best first, with the down payment tier each is bought at. */
+    /** What a group can buy: per region of its cell, its share of the group and the offers it would take, best first, with the down payment tier each is bought at. */
     private static final class Plan {
         final List<Double> mass = new ArrayList<>();
         final List<int[]> choices = new ArrayList<>(), tiers = new ArrayList<>();
     }
 
+    /**
+     * What the kernel sees of the month's listings: listings of one class at one price and one occupancy are ONE offering (their carry is
+     * the class's one), its supply their sum, so a month of many cohorts' listings is as few offers as it has prices. The allocation of an
+     * offering is spread back over its listings pro rata (search()).
+     */
+    private static final class Offering {
+        final Key key;
+        final double price;
+        final boolean occupied;
+        boolean ownable;
+        double supply;
+        final List<Integer> listings = new ArrayList<>();
+        HousingChoice.Offer door;
+        Offering(Key key, double price, boolean occupied) { this.key = key; this.price = price; this.occupied = occupied; }
+    }
+
+    private record OfferingKey(Key key, double price, boolean occupied) { }
+
     private record Bought(int listing, String cell, int tier) { }
 
-    private Plan plan(Search s, int own, List<Listing> listings, HousingChoice.Offer[] doors, Map<Key, Info> infos, Map<Key, Charge> live,
-                      Parking parking, double rate) {
+    /* The largest figures a search has met, for the harnesses to print (not saved, not part of the model): the requests of one search, and of one group the regions, the offers kept and the offers that were suitable. */
+    int mostRequests, mostRegions, mostOffers, mostSuitable;
+
+    /** The offers a group of a cell weighs: the suitable offerings it could ever afford, the best scored MAX_CONSIDERED of them and always the cheapest, each at its price and carry, and the regions of the cell's households that can afford them. */
+    private Plan plan(Search s, int own, Offering[] offs, Map<Key, Info> infos, Map<Key, Charge> live, Parking parking, double rate) {
         List<Integer> eligible = new ArrayList<>();
-        double[] score = new double[doors.length];
-        for (int li = 0; li < doors.length; li++) {
-            if (doors[li] == null) continue;
-            if (listings.get(li).occupied && li != own) continue;             // a tenant's home is for its own tenants
-            if (!HousingChoice.suitable(s.demand(), doors[li], false)) continue;
-            score[li] = HousingChoice.score(s.demand(), doors[li]);
-            eligible.add(li);
+        double[] score = new double[offs.length];
+        HomeLoan.Offer[] priced = new HomeLoan.Offer[offs.length];
+        int suitable = 0;
+        for (int oi = 0; oi < offs.length; oi++) {
+            Offering o = offs[oi];
+            if (o.occupied && oi != own) continue;                            // a tenant's home is for its own tenants
+            if (!HousingChoice.suitable(s.demand(), o.door, false)) continue;
+            suitable++;
+            Charge ch = chargeOf(o.key, live);
+            double bays = parking.quote(o.key, infos.get(o.key).stock.dwelling(), s.cars(), 1);
+            priced[oi] = new HomeLoan.Offer(o.price, new HomeLoan.Carry(ch.tax(), ch.fee(), ch.ownerCost(), ch.heat(), bays));
+            if (!HomeLoan.reachable(s.buyer(), priced[oi], rate)) continue;   // no household of the group can afford it at any tier
+            score[oi] = HousingChoice.score(s.demand(), o.door);
+            eligible.add(oi);
         }
-        // best score first; the same score (one class listed by Real Estate and by a cohort): the cheaper, then the tenant's own home
+        // best score first; the same score (one class at two prices, or listed and tenanted): the cheaper, then the tenant's own home
         eligible.sort((a, b) -> {
             int c = Double.compare(score[b], score[a]);
-            if (c == 0) c = Double.compare(listings.get(a).price, listings.get(b).price);
-            if (c == 0) c = Boolean.compare(listings.get(b).occupied, listings.get(a).occupied);
+            if (c == 0) c = Double.compare(offs[a].price, offs[b].price);
+            if (c == 0) c = Boolean.compare(offs[b].occupied, offs[a].occupied);
             return c != 0 ? c : Integer.compare(a, b);
         });
-        List<HomeLoan.Offer> offers = new ArrayList<>();
-        for (int li : eligible) {
-            Listing l = listings.get(li);
-            Charge ch = chargeOf(l.key, live);
-            double bays = parking.quote(l.key, infos.get(l.key).stock.dwelling(), s.cars(), 1);
-            offers.add(new HomeLoan.Offer(l.price, new HomeLoan.Carry(ch.tax(), ch.fee(), ch.ownerCost(), ch.heat(), bays)));
+        if (eligible.size() > MAX_CONSIDERED) {
+            // the top MAX_CONSIDERED, the cheapest of all always among them: a household that refuses refuses because of its means, not because of the cap
+            int cheapest = 0;
+            for (int j = 1; j < eligible.size(); j++) if (offs[eligible.get(j)].price < offs[eligible.get(cheapest)].price) cheapest = j;
+            List<Integer> kept = new ArrayList<>(eligible.subList(0, MAX_CONSIDERED));
+            if (cheapest >= MAX_CONSIDERED) kept.set(MAX_CONSIDERED - 1, eligible.get(cheapest));
+            eligible = kept;
         }
+        List<HomeLoan.Offer> offers = new ArrayList<>();
+        for (int oi : eligible) offers.add(priced[oi]);
         Plan plan = new Plan();
         for (HomeLoan.Region reg : HomeLoan.regions(s.buyer(), offers, rate)) {
             int k = 0;
@@ -864,18 +906,24 @@ public final class HomeMarket {
             for (int j = 0; j < eligible.size(); j++) if (reg.tier[j] >= 0) { choice[m] = eligible.get(j); tier[m++] = reg.tier[j]; }
             plan.mass.add(reg.mass); plan.choices.add(choice); plan.tiers.add(tier);
         }
+        mostSuitable = Math.max(mostSuitable, suitable);
+        mostOffers = Math.max(mostOffers, eligible.size());
+        mostRegions = Math.max(mostRegions, plan.mass.size());
         return plan;
     }
 
     /**
-     * The households' asks for the month's listings, from the searches given: per group of a cell, HomeLoan.regions (the savings
-     * and income thresholds of every suitable listing at its price and carry, struck at the uninsured contract rate: the kernel takes
-     * one rate, and a household that qualifies at the dearer one qualifies at the insured rate its smaller down payment gets) cuts it
-     * into regions, each a request of the group's seekers x its mass for its eligible listings in HousingChoice.score order, shared
-     * among every cell's requests by HomeLoan.allocate over what each listing has left. A region buys a listing at the down payment tier
-     * its savings reach. Rows are merged by listing, cell and tier, so the rows are the same for any number of households. What a
-     * request wanted and every listing it would take ran out of is added to its first choice's class (ClassRow.wanted), so the quote can
-     * rise on funded demand that found no home; what it got is added by closePurchases, as asked.
+     * The households' asks for the month's listings, from the searches given: listings of one class, price and occupancy are one offer
+     * (Offering); per group of a cell (the groups that look at the same homes are one: a tenant group only differs by its own occupied
+     * listing), the offers it weighs (plan(): at most MAX_CONSIDERED, none that no household of it can afford, always its cheapest) go to
+     * HomeLoan.regions (the savings and income thresholds of every offer at its price and carry, struck at the uninsured contract rate:
+     * the kernel takes one rate, and a household that qualifies at the dearer one qualifies at the insured rate its smaller down payment
+     * gets) which cuts it into regions, each a request of the group's seekers x its mass for its offers in HousingChoice.score order,
+     * shared among every cell's requests by HomeLoan.allocate over what each offer has left. A region buys an offer at the down payment
+     * tier its savings reach, and what an offer gives is spread back over its listings by what each has left. Rows are merged by
+     * listing, cell and tier, so the rows are the same for any number of households. What a request wanted and every offer it would take
+     * ran out of is added to its first choice's class (ClassRow.wanted), so the quote can rise on funded demand that found no home; what
+     * it got is added by closePurchases, as asked.
      */
     List<Purchase> search(Game game, List<Listing> listings, List<Search> searches) {
         int n = listings.size();
@@ -884,48 +932,66 @@ public final class HomeMarket {
         Map<Key, Charge> live = struck ? Map.of() : unitCharges(game);
         double rate = rate(game, false);
         Parking parking = game.getSectors().realEstate().parking();
-        HousingChoice.Offer[] doors = new HousingChoice.Offer[n];
-        double[] supply = new double[n];
+        List<Offering> offered = new ArrayList<>();
+        Map<OfferingKey, Offering> byKey = new HashMap<>();
         for (int li = 0; li < n; li++) {
             Listing l = listings.get(li);
             Info i = infos.get(l.key);
-            if (i != null && l.left > DUST && l.price > 0) { doors[li] = doorOf(i, l.left); supply[li] = l.left; }
+            if (i == null || !(l.left > DUST) || !(l.price > 0)) continue;
+            Offering o = byKey.computeIfAbsent(new OfferingKey(l.key, l.price, l.occupied), k -> {
+                Offering made = new Offering(l.key, l.price, l.occupied);
+                offered.add(made);
+                return made;
+            });
+            o.listings.add(li);
+            o.supply += l.left;
+            o.ownable |= l.cohort == null && l.occupied;
+        }
+        Offering[] offs = offered.toArray(new Offering[0]);
+        double[] supply = new double[offs.length];
+        for (int oi = 0; oi < offs.length; oi++) {
+            offs[oi].door = doorOf(infos.get(offs[oi].key), offs[oi].supply);
+            supply[oi] = offs[oi].supply;
         }
         List<HomeLoan.Request> requests = new ArrayList<>();
         List<Plan> plans = new ArrayList<>();
         List<Integer> region = new ArrayList<>();
         List<String> cells = new ArrayList<>();
         for (Search s : searches) {
-            Map<Integer, Plan> byOwn = new HashMap<>();
+            // groups with the same own listing weigh the same homes: their seekers are one request per region
+            Map<Integer, Double> seekers = new LinkedHashMap<>();
             for (Group g : s.groups()) {
                 if (!(g.seekers() > 0)) continue;
                 int own = -1;
-                if (g.tenancy() != null) for (int li = 0; li < n; li++) {
-                    Listing l = listings.get(li);
-                    if (doors[li] != null && l.cohort == null && l.occupied && l.key.equals(g.tenancy())) own = li;
-                }
-                Plan p = byOwn.get(own);
-                if (p == null) { p = plan(s, own, listings, doors, infos, live, parking, rate); byOwn.put(own, p); }
+                if (g.tenancy() != null) for (int oi = 0; oi < offs.length; oi++) if (offs[oi].ownable && offs[oi].key.equals(g.tenancy())) own = oi;
+                seekers.merge(own, g.seekers(), Double::sum);
+            }
+            for (Map.Entry<Integer, Double> e : seekers.entrySet()) {
+                Plan p = plan(s, e.getKey(), offs, infos, live, parking, rate);
                 for (int m = 0; m < p.mass.size(); m++) {
-                    requests.add(new HomeLoan.Request(g.seekers() * p.mass.get(m), p.choices.get(m)));
+                    requests.add(new HomeLoan.Request(e.getValue() * p.mass.get(m), p.choices.get(m)));
                     plans.add(p); region.add(m); cells.add(s.cell());
                 }
             }
         }
+        mostRequests = Math.max(mostRequests, requests.size());
         double[][] got = HomeLoan.allocate(requests, supply);
         Map<Bought, Double> bought = new LinkedHashMap<>();
         for (int r = 0; r < requests.size(); r++) {
             int[] choice = plans.get(r).choices.get(region.get(r)), tier = plans.get(r).tiers.get(region.get(r));
             double filled = 0;
             for (int j = 0; j < choice.length; j++) {
-                double q = got[r][choice[j]];
+                double q = got[r][j];
                 filled += q;
-                if (q > 1e-12 * supply[choice[j]]) bought.merge(new Bought(choice[j], cells.get(r), tier[j]), q, Double::sum);
+                if (!(q > 1e-12 * supply[choice[j]])) continue;
+                Offering o = offs[choice[j]];
+                if (o.listings.size() == 1) bought.merge(new Bought(o.listings.get(0), cells.get(r), tier[j]), q, Double::sum);
+                else for (int li : o.listings) bought.merge(new Bought(li, cells.get(r), tier[j]), q * listings.get(li).left / o.supply, Double::sum);
             }
             // funded households that every home they would take ran out of: demand the quote leans on (strikeTrades), told to the class of their first choice
             double unmet = requests.get(r).quantity() - filled;
             if (choice.length > 0 && unmet > 1e-12 * requests.get(r).quantity()) {
-                Info first = infos.get(listings.get(choice[0]).key);
+                Info first = infos.get(offs[choice[0]].key);
                 if (first != null) row(first).wanted += unmet;
             }
         }
@@ -948,7 +1014,7 @@ public final class HomeMarket {
      * pro rata over the cell's classes): then the demand of a household that bought is gone, and the doors it left are let again.
      */
     List<Purchase> householdBuyers(Game game, List<Listing> listings) {
-        return search(game, listings, searches(game));
+        return householdBuying ? search(game, listings, searches(game)) : List.of();
     }
 
     /** One month of the market, steps a to h of the notes' "The month" 2 in order. Not called from Game's month yet: slice 4c wires it. */

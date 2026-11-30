@@ -176,6 +176,24 @@ public final class HomeLoan {
         return t;
     }
 
+    /** The share of a cell's households under which an offer is not worth weighing: those above the 99.9th percentile of savings or of income (game policy, a rounding of who can ever afford it). */
+    public static final double TAIL = .001;
+
+    /**
+     * Whether any household of the cell can buy the offer at any down tier: at some tier both the savings it needs and the
+     * income it needs (as a multiple of the cell's mean) are under the 99.9th percentile (TAIL, CellSpread's closed forms), so
+     * the households that could buy it at all are under a thousandth of the cell. An offer that fails is left out of a search.
+     */
+    public static boolean reachable(Buyer b, Offer o, double rate) {
+        if (!(b.savingsMean() > 0)) return false;
+        for (Tier t : tiers(b, o, rate)) {
+            if (t.income() < Double.POSITIVE_INFINITY
+                    && CellSpread.above(t.savings(), b.savingsMean(), b.savingsSigma()) >= TAIL
+                    && CellSpread.above(t.income(), 1, b.incomeSigma()) >= TAIL) return true;
+        }
+        return false;
+    }
+
     /* ===================== the regions of a cell ===================== */
 
     /**
@@ -308,49 +326,53 @@ public final class HomeLoan {
      * gone. A request whose choice ran out moves on to its next choice the
      * next round. The rounds stop when no request can progress: each round
      * exhausts a listing or fills every ask, so there are at most
-     * supply.length + 1. Returns, per request, the quantity taken from each
-     * listing; never more than a listing's supply or a request's quantity.
+     * supply.length + 1. Returns, per request, an array ALIGNED WITH ITS OWN
+     * CHOICES (entry j is the quantity taken from listing choices[j]), so the
+     * memory is the choices asked for and not requests x listings; never more
+     * than a listing's supply or a request's quantity.
      */
     public static double[][] allocate(List<Request> requests, double[] supply) {
         int r = requests.size();
         int m = supply.length;
-        double[][] got = new double[r][m];
+        double[][] got = new double[r][];
+        int[][] choices = new int[r][];
         double[] left = new double[m];
         for (int l = 0; l < m; l++) left[l] = supply[l] > 0 ? supply[l] : 0;
         double[] need = new double[r];
         for (int i = 0; i < r; i++) {
-            double q = requests.get(i).quantity();
-            need[i] = q > 0 ? q : 0;
+            Request q = requests.get(i);
+            choices[i] = q.choices();
+            got[i] = new double[choices[i].length];
+            need[i] = q.quantity() > 0 ? q.quantity() : 0;
         }
         int[] pick = new int[r];
+        int[] at = new int[r];   // a request's first choice that may still have supply: a listing gone is gone for good
         double[] ask = new double[m];
+        double[] share = new double[m];
         for (int round = 0; round <= m + 1; round++) {
             Arrays.fill(ask, 0);
             boolean any = false;
             for (int i = 0; i < r; i++) {
                 pick[i] = -1;
                 if (!(need[i] > 0)) continue;
-                for (int c : requests.get(i).choices()) {
-                    if (c >= 0 && c < m && left[c] > 0) {
-                        pick[i] = c;
-                        break;
-                    }
-                }
-                if (pick[i] >= 0) {
-                    ask[pick[i]] += need[i];
+                int[] ch = choices[i];
+                int j = at[i];
+                while (j < ch.length && !(ch[j] >= 0 && ch[j] < m && left[ch[j]] > 0)) j++;
+                at[i] = j;
+                if (j < ch.length) {
+                    pick[i] = j;
+                    ask[ch[j]] += need[i];
                     any = true;
                 }
             }
             if (!any) break;
-            double[] share = new double[m];
-            for (int l = 0; l < m; l++) {
-                if (ask[l] > 0) share[l] = ask[l] <= left[l] ? 1 : left[l] / ask[l];
-            }
+            for (int l = 0; l < m; l++) share[l] = ask[l] > 0 ? (ask[l] <= left[l] ? 1 : left[l] / ask[l]) : 0;
             for (int i = 0; i < r; i++) {
-                int l = pick[i];
-                if (l < 0) continue;
+                int j = pick[i];
+                if (j < 0) continue;
+                int l = choices[i][j];
                 double take = Math.min(share[l] == 1 ? need[i] : need[i] * share[l], left[l]);
-                got[i][l] += take;
+                got[i][j] += take;
                 need[i] = share[l] == 1 ? 0 : need[i] - take;
                 left[l] -= take;
             }
@@ -359,5 +381,19 @@ public final class HomeLoan {
             }
         }
         return got;
+    }
+
+    /**
+     * allocate() as one row per request and one column per listing (a listing a request names twice is summed): the whole
+     * matrix of a few requests over a few listings. Its memory is requests x listings, so a market reads allocate()'s rows.
+     */
+    public static double[][] allocateDense(List<Request> requests, double[] supply) {
+        double[][] sparse = allocate(requests, supply);
+        double[][] dense = new double[sparse.length][supply.length];
+        for (int i = 0; i < sparse.length; i++) {
+            int[] ch = requests.get(i).choices();
+            for (int j = 0; j < ch.length; j++) if (ch[j] >= 0 && ch[j] < supply.length) dense[i][ch[j]] += sparse[i][j];
+        }
+        return dense;
     }
 }

@@ -270,3 +270,8 @@ has more than one home per structure ★; else freehold.
 - Mend (after 4c1): allocate made sparse and the consideration set capped (it ran out of memory on the
   catalogue city: requests x listings dense); behind ramps toward homes x unpaid share over ARREARS_MONTHS 3
   (the additive form defaulted most of a one-month miss); ParkingCheck's fixtures take an owner-free market.
+- Mend (4c1-mend) done: allocate sparse (bit-identical to dense, asserted in section 7), MAX_CONSIDERED 12
+  (top by score, the cheapest affordable always in), TAIL .001 drops offers no household could ever afford,
+  listings of one class and price are one offer; behind ramps (ARREARS_MONTHS 3). Measured live: 10,383
+  requests, at most 175 regions and 10 offers per group. HomeMarket.startsBuying (static, test fixtures only:
+  ParkingCheck's, HousingCheck's landlords fixture) keeps a fixture owner-free; live default true.

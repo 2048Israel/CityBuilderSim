@@ -934,6 +934,25 @@ public class ParkingCheck {
         g.getAutoBuilder().setOn(false, null);
     }
 
+    /**
+     * The probe village as RES4 asserts it: no household buys a home from its first month (HomeMarket.startsBuying off while the
+     * village is built, HomeMarket.setHouseholdBuying(false) after). With owners the market sets a recipe's common share from the
+     * titles, so a fixture that strikes a share by the facility's own transfer would see it reset, and a form with a household title
+     * cannot be retired. The market still strikes its charges and runs its cohorts. A section about homes (HomeMarketCheck,
+     * SaveFileCheck) uses city(), where they buy.
+     */
+    static Game ownerFreeCity(String label) {
+        HomeMarket.startsBuying = false;
+        try { return ownerFree(city(label)); }
+        finally { HomeMarket.startsBuying = true; }
+    }
+
+    /** A loaded or rebuilt city's market, which starts buying again (nothing of it is saved): off, for a fixture that plays months as RES4's. */
+    static Game ownerFree(Game g) {
+        g.getSectors().realEstate().homeMarket().setHouseholdBuying(false);
+        return g;
+    }
+
     /** Today's city: the probe village with its depot and market, held, with the cash, the ground and Real Estate's equity a fixture builds on. */
     static Game city(String label) {
         Game g = LongPlaytest.probeTodayCity(GameFiles.scratch(label), null);
@@ -1009,7 +1028,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 10
 
     static void played() {
-        Game g = city("res4-played");
+        Game g = ownerFreeCity("res4-played");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var bm = g.getBuildingManager();
         var re = g.getSectors().realEstate();
         Parking par = re.parking();
@@ -1062,7 +1081,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 11
 
     static void commonPool() {
-        Game g = city("res4-common");
+        Game g = ownerFreeCity("res4-common");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var re = g.getSectors().realEstate();
         Parking par = re.parking();
         check("fixture: 6 C08 and 3 C07 stand", build(g, "C08", 6, true) && build(g, "C07", 3, true));
@@ -1120,7 +1139,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 12
 
     static void construction() {
-        Game g = city("res4-construction");
+        Game g = ownerFreeCity("res4-construction");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var bm = g.getBuildingManager();
         Parking par = g.getSectors().realEstate().parking();
         keepOnly(g, "C08");
@@ -1177,7 +1196,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 13
 
     static void shortage() {
-        Game g = city("res4-shortage");
+        Game g = ownerFreeCity("res4-shortage");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         Parking par = g.getSectors().realEstate().parking();
         keepOnly(g, "C08");
         check("fixture: 4 C08 stand and no other housing does", build(g, "C08", 4, true));
@@ -1213,7 +1232,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 14
 
     static void titles() {
-        Game g = city("res4-titles");
+        Game g = ownerFreeCity("res4-titles");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var inv = g.getBuildingManager().getHousingInventory();
         Parking par = g.getSectors().realEstate().parking();
         check("fixture: 8 C07 stand", build(g, "C07", 8, true));
@@ -1303,7 +1322,7 @@ public class ParkingCheck {
     // ---------------------------------------------------------------- 16
 
     static void reload() throws Exception {
-        Game g = city("res4-reload");
+        Game g = ownerFreeCity("res4-reload");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         Parking par = g.getSectors().realEstate().parking();
         check("fixture: 5 C08 and 4 C07 stand", build(g, "C08", 5, true) && build(g, "C07", 4, true));
         g.getCohorts().migrate(450);
@@ -1325,6 +1344,7 @@ public class ParkingCheck {
         Game back = new Game(g.getGameFiles());
         back.loadGameSave(10);
         hold(back);
+        ownerFree(back);   // RES4's facility alone: a loaded city's market buys for households again, and no title may move a recipe's common share
         Parking loaded = back.getSectors().realEstate().parking();
         check("the loaded city's parking is the saved city's, every figure", gson.toJson(par.forSave()).equals(gson.toJson(loaded.forSave())) && sameBits(par.forSave(), loaded.forSave()));
         check("...and its lease cohorts, bills and common account read the same", loaded.leases().equals(par.leases()) && loaded.receipts() == par.receipts()
@@ -1347,6 +1367,7 @@ public class ParkingCheck {
         Game old = new Game(g.getGameFiles());
         old.loadGameSave(11);
         hold(old);
+        ownerFree(old);   // RES4's facility alone, as for `back`
         Parking none = old.getSectors().realEstate().parking();
         boolean noBills = true;
         for (Household h : old.getHouseholdBalance().cells()) noBills &= none.billFor(h.key(), 1) == 0 && none.billFor(h.key(), h.households) == 0;
@@ -1384,7 +1405,7 @@ public class ParkingCheck {
      * audit is out by exactly that rent (the settlement's zero branch had added the per-household rent times none, which is none).
      */
     static void emptyCell() throws Exception {
-        Game g = city("res4-empty-cell");
+        Game g = ownerFreeCity("res4-empty-cell");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         HouseholdBalance hb = g.getHouseholdBalance();
         Parking par = g.getSectors().realEstate().parking();
         check("fixture: 3 C08 and 4 C07 stand at once", build(g, "C08", 3, true) && build(g, "C07", 4, true));
@@ -1508,7 +1529,7 @@ public class ParkingCheck {
      * pro rata to their cash, and Real Estate's till is credited its own share and no more.
      */
     static void trustDeposits() {
-        Game g = city("res4-trust");
+        Game g = ownerFreeCity("res4-trust");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         var re = g.getSectors().realEstate();
         Parking par = re.parking();
         var bank = g.getBank();
@@ -1585,7 +1606,7 @@ public class ParkingCheck {
      * so the scaling of those figures is exercised, and a pool figure the scaler has not classed fails here.
      */
     static void scaled() throws Exception {
-        Game g = city("res4-scaled");
+        Game g = ownerFreeCity("res4-scaled");   // RES4's facility alone: no household buys a home (HO1), from the first month of the village (a title would move a recipe's common share and bar a retirement)
         Parking par = g.getSectors().realEstate().parking();
         check("fixture: 5 C08 and 4 C07 stand", build(g, "C08", 5, true) && build(g, "C07", 4, true));
         g.getCohorts().migrate(450);
@@ -1611,6 +1632,7 @@ public class ParkingCheck {
         System.setOut(QUIET);
         try { big.loadGameSave(10); }
         finally { System.setOut(was); }
+        ownerFree(big);   // RES4's facility alone, as for `back`: the scaled copy plays a month against the original's
         Parking bigPar = big.getSectors().realEstate().parking();
         check("the copy at K = " + k + " loads with its parking accepted (load failure " + big.getLoadFailure() + ", " + bigPar.pools().size() + " pools)",
                 big.getLoadFailure() == null && bigPar.pools().size() == par.pools().size() && !bigPar.pools().isEmpty());
@@ -1667,7 +1689,11 @@ public class ParkingCheck {
      * a growing city has: 4 C08 and 6 C07 standing at the start, and the households 450 more.
      */
     static Game grow(String label, double cars, int[] marks, StringBuilder md, String title) {
-        Game g = LongPlaytest.probeTodayCity(GameFiles.scratch(label), null);
+        HomeMarket.startsBuying = false;   // RES4's facility alone: the measurement is of the bays' own demand, and a household that buys a home leaves the renters' leases (HO1)
+        Game g;
+        try { g = LongPlaytest.probeTodayCity(GameFiles.scratch(label), null); }
+        finally { HomeMarket.startsBuying = true; }
+        ownerFree(g);
         g.setCashForTest(2 * ENDOWMENT);
         g.getSectors().realEstate().setCash(ENDOWMENT);
         g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 20_000_000);

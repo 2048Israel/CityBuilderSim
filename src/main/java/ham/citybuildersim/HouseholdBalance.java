@@ -7144,7 +7144,11 @@ public class HouseholdBalance {
             p.owedTax = Math.max(0, p.owedTax + (1 - f) * l.tax - f * l.cureTax);
             p.owedFee = Math.max(0, p.owedFee + (1 - f) * l.fee - f * l.cureFee);
             p.owedCost = Math.max(0, p.owedCost + (1 - f) * l.cost - f * l.cureCost);
-            p.behind = Math.min(p.homes, Math.max(0, p.behind * (1 - f * HomeMarket.CURE)) + (l.total() > 0 ? p.homes * (1 - f) : 0));
+            // the homes behind ramp toward the share of the homes whose bill went unpaid, over ARREARS_MONTHS (one missed month is not a default of most homes), and cure with what is paid
+            double target = l.total() > 0 ? p.homes * (1 - f) : 0;
+            double behind = Math.max(0, p.behind);
+            behind = target >= behind ? behind + (target - behind) / HomeMarket.ARREARS_MONTHS : Math.max(target, behind * (1 - HomeMarket.CURE * f));
+            p.behind = Math.min(p.homes, behind);
             // the loan: the scheduled principal paid comes off, a sixtieth renews at the day's rate, and a month of the term has gone
             double balance = Math.max(0, p.balance - f * l.principal);
             double now = homeRate == null ? l.rbar : homeRate.applyAsDouble(l.key.insured());

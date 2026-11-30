@@ -491,7 +491,7 @@ public class HomeMarketCheck {
         close("offer B seems to have one qualified buyer", countB, 1, 1e-9);
         double[] oneEach = {1, 1};
         double independent = Math.min(countA, oneEach[0]) + Math.min(countB, oneEach[1]);
-        double[][] shared = HomeLoan.allocate(requestsOf(tailRegions, households), oneEach);
+        double[][] shared = HomeLoan.allocateDense(requestsOf(tailRegions, households), oneEach);
         double sold = sum(listingTotals(shared, 2));
         check("independent per-offer caps sell two homes to the one household", independent > 1.99);
         close("sharing the regions sells ONE home", sold, 1, 1e-9);
@@ -528,7 +528,7 @@ public class HomeMarketCheck {
         double demandA = marginal(cell, 0) * N;
         double demandB = marginal(cell, 1) * N;
         double[] supply = {.3 * demandA, .4 * demandB};
-        double[][] one = HomeLoan.allocate(base, supply);
+        double[][] one = HomeLoan.allocateDense(base, supply);
         double[] oneTotals = listingTotals(one, 2);
         check("both listings are short of buyers, so the shares are pro rata and a request moves on",
                 supply[0] < demandA && supply[1] < demandB && oneTotals[0] > 0 && oneTotals[1] > 0);
@@ -536,12 +536,12 @@ public class HomeMarketCheck {
         List<Request> halves = new ArrayList<>();
         for (Request r : base) halves.add(new Request(r.quantity() / 2, r.choices()));
         for (Request r : base) halves.add(new Request(r.quantity() / 2, r.choices()));
-        double[] splitTotals = listingTotals(HomeLoan.allocate(halves, supply), 2);
+        double[] splitTotals = listingTotals(HomeLoan.allocateDense(halves, supply), 2);
         close("one cell cut in two half-quantity requests sells the same of the first listing", splitTotals[0], oneTotals[0], 1e-9);
         close("...and of the second", splitTotals[1], oneTotals[1], 1e-9);
         List<Request> reversed = new ArrayList<>(base);
         Collections.reverse(reversed);
-        double[][] back = HomeLoan.allocate(reversed, supply);
+        double[][] back = HomeLoan.allocateDense(reversed, supply);
         double[] backTotals = listingTotals(back, 2);
         close("the order of the requests changes no listing's sales (first)", backTotals[0], oneTotals[0], 1e-9);
         close("...nor the second's", backTotals[1], oneTotals[1], 1e-9);
@@ -557,7 +557,7 @@ public class HomeMarketCheck {
         List<Region> bigRegions = HomeLoan.regions(CELL, List.of(a, b), RATE);
         List<Request> big = requestsOf(bigRegions, N * scale);
         double[] bigSupply = {supply[0] * scale, supply[1] * scale};
-        double[][] bigGot = HomeLoan.allocate(big, bigSupply);
+        double[][] bigGot = HomeLoan.allocateDense(big, bigSupply);
         check("a thousand times the households makes no more regions and no more requests",
                 bigRegions.size() == cell.size() && big.size() == base.size());
         boolean scaled = true;
@@ -570,26 +570,33 @@ public class HomeMarketCheck {
         close("...(second)", bigTotals[1], scale * oneTotals[1], 1e-9);
 
         /* hand-checked cases of the rounds */
-        double[][] pro = HomeLoan.allocate(List.of(new Request(6, new int[]{0}), new Request(2, new int[]{0})), new double[]{4});
+        double[][] pro = HomeLoan.allocateDense(List.of(new Request(6, new int[]{0}), new Request(2, new int[]{0})), new double[]{4});
         close("two asks of 6 and 2 for 4 get 3 and 1: pro rata (first)", pro[0][0], 3, 1e-12);
         close("...(second)", pro[1][0], 1, 1e-12);
-        double[][] fill = HomeLoan.allocate(List.of(new Request(6, new int[]{0}), new Request(2, new int[]{0})), new double[]{8});
+        double[][] fill = HomeLoan.allocateDense(List.of(new Request(6, new int[]{0}), new Request(2, new int[]{0})), new double[]{8});
         check("asks of 6 and 2 for 8 are both filled", fill[0][0] == 6 && fill[1][0] == 2);
-        double[][] move = HomeLoan.allocate(List.of(new Request(10, new int[]{0, 1})), new double[]{4, 100});
+        double[][] move = HomeLoan.allocateDense(List.of(new Request(10, new int[]{0, 1})), new double[]{4, 100});
         check("a request whose first choice ran out moves on to its next", move[0][0] == 4 && move[0][1] == 6);
-        double[][] bare = HomeLoan.allocate(List.of(new Request(10, new int[]{0})), new double[]{4});
+        double[][] bare = HomeLoan.allocateDense(List.of(new Request(10, new int[]{0})), new double[]{4});
         check("a request with nothing left to choose takes only what there was", bare[0][0] == 4);
-        double[][] small = HomeLoan.allocate(List.of(new Request(3, new int[]{0})), new double[]{100});
+        double[][] small = HomeLoan.allocateDense(List.of(new Request(3, new int[]{0})), new double[]{100});
         check("a request never takes more than it asked", small[0][0] == 3);
         List<Request> five = new ArrayList<>();
         for (int i = 0; i < 5; i++) five.add(new Request(1, new int[]{0, 1, 2, 3, 4}));
-        double[][] chain = HomeLoan.allocate(five, new double[]{1, 1, 1, 1, 1});
+        double[][] chain = HomeLoan.allocateDense(five, new double[]{1, 1, 1, 1, 1});
         boolean evenly = true;
         for (double[] row : chain) evenly &= Math.abs(sum(row) - 1) <= 1e-9;
         check("five asks for five homes in five rounds sell every home, one to each", evenly
                 && Math.abs(sum(listingTotals(chain, 5)) - 5) <= 1e-9 && withinSupply(chain, new double[]{1, 1, 1, 1, 1}));
-        double[][] nothing = HomeLoan.allocate(List.of(new Request(5, new int[]{7, -1})), new double[]{3});
+        double[][] nothing = HomeLoan.allocateDense(List.of(new Request(5, new int[]{7, -1})), new double[]{3});
         check("a choice that is no listing is skipped", nothing[0][0] == 0);
+        double[][] sparse = HomeLoan.allocate(base, supply);
+        boolean aligned = sparse.length == base.size(), sameFigures = true;
+        for (int i = 0; aligned && i < sparse.length; i++) {
+            aligned &= sparse[i].length == base.get(i).choices().length;
+            for (int j = 0; aligned && j < sparse[i].length; j++) sameFigures &= sparse[i][j] == one[i][base.get(i).choices()[j]];
+        }
+        check("allocate gives each request one figure per choice of its own (not a requests x listings matrix), the same to the bit as the matrix it is read into", aligned && sameFigures);
 
         positionsFollowHouseholds();
         death();
@@ -3574,6 +3581,37 @@ public class HomeMarketCheck {
         for (int i = 0; rows && i < two.size(); i++)
             rows &= big.get(i).listing() == two.get(i).listing() && big.get(i).tier() == two.get(i).tier() && big.get(i).cell().equals(two.get(i).cell());
         check("...in the same rows (" + two.size() + "), the same listings, cells and tiers", rows);
+        System.out.printf("   the most a search here meets: %d requests, and of one group %d regions and %d offers (of %d suitable), the cap %d (section 26 prints a live city's month)%n", hm.mostRequests, hm.mostRegions, hm.mostOffers, hm.mostSuitable, HomeMarket.MAX_CONSIDERED);
+        considered(g, hm, keys, b);
+    }
+
+    /**
+     * A group weighs at most MAX_CONSIDERED offers and its cheapest is always one of them: nineteen offers, three classes at six
+     * prices each (a tenth of the class's capital apart) and one more at half the cheapest class's capital, that one a different
+     * class's each time, so once it is the lowest-scored class's, and the households whose savings reach only it still buy it
+     * though twelve better-scored offers outrank it.
+     */
+    static void considered(Game g, HomeMarket hm, List<Key> keys, Buyer rich) {
+        double least = Double.MAX_VALUE;
+        for (Key k : keys) least = Math.min(least, classCapital(g, k));
+        // savings so that a good share of the cell can afford the cheapest offer and nothing else
+        Buyer b = new Buyer(rich.gross(), rich.takeHome(), rich.essentials(), rich.otherDebt(), .2 * least, rich.savingsSigma(), rich.incomeSigma());
+        boolean bought = true, capped = true;
+        double[] cheapestBought = new double[keys.size()];
+        for (int v = 0; v < keys.size(); v++) {
+            List<HomeMarket.Listing> ls = new ArrayList<>();
+            for (int k = 0; k < keys.size(); k++) for (int i = 0; i < 6; i++) ls.add(vacantListing(keys.get(k), 20, classCapital(g, keys.get(k)) * (1 + .1 * i)));
+            int cheapest = ls.size();
+            ls.add(vacantListing(keys.get(v), 20, .5 * least));
+            hm.mostRequests = hm.mostRegions = hm.mostOffers = hm.mostSuitable = 0;
+            List<HomeMarket.Purchase> ps = hm.search(g, ls, List.of(new HomeMarket.Search("cell-cap", anyone("cell-cap"), b, 0, List.of(new HomeMarket.Group(null, 100)))));
+            for (HomeMarket.Purchase p : ps) if (p.listing() == cheapest) cheapestBought[v] += p.quantity();
+            bought &= cheapestBought[v] > 0;
+            capped &= hm.mostSuitable == ls.size() && hm.mostOffers == HomeMarket.MAX_CONSIDERED;
+        }
+        System.out.printf("   19 offers, the cap %d: the cheapest, of class 0, 1, 2, bought %.4g, %.4g, %.4g of 20%n", HomeMarket.MAX_CONSIDERED, cheapestBought[0], cheapestBought[1], cheapestBought[2]);
+        check("with nineteen suitable offers a group weighs MAX_CONSIDERED of them (the most it weighed: " + hm.mostOffers + " of " + hm.mostSuitable + ")", capped);
+        check("...and its cheapest offer is always one of them: households that can afford only it buy it, whichever class it is of", bought);
     }
 
     /** Three listings of the classes: two vacant (the second a tenth dearer) and the third class's tenants' homes, scarce enough to be rationed, `scale` times as many. */
@@ -3615,6 +3653,7 @@ public class HomeMarketCheck {
         Game g = ParkingCheck.city("ho1-live");
         g.getCohorts().migrate(450);
         HomeMarket hm = marketOf(g);
+        hm.mostRequests = hm.mostRegions = hm.mostOffers = hm.mostSuitable = 0;
         HouseholdBalance hb = g.getHouseholdBalance();
         HousingInventory inv = invOf(g);
         Bank bank = g.getBank();
@@ -3684,6 +3723,8 @@ public class HomeMarketCheck {
         check("...the common accounts received exactly the fees paid, and Real Estate booked at least the costs (and the accounts' payments) as upkeep sold", accounts);
         check("...no cell has more owners than households, or a saving that is not finite", cells);
         System.out.printf("   after 12 months: %.4f homes owned, %.4g billed, %.4g paid%n", positionHomes(g, null), everBilled, everPaid);
+        System.out.printf("   the most a live month of this city met: %d requests, and of one group %d regions and %d offers (of %d suitable) with the cap at %d%n", hm.mostRequests, hm.mostRegions, hm.mostOffers, hm.mostSuitable, HomeMarket.MAX_CONSIDERED);
+        check("a group weighs at most MAX_CONSIDERED offers in every month of the live city (the most it met: " + hm.mostOffers + " of " + hm.mostSuitable + " suitable)", hm.mostOffers <= HomeMarket.MAX_CONSIDERED && hm.mostOffers > 0);
 
         /* ---- the starved owner cell ---- */
         Household owner = biggestOwners(g);
