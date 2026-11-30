@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-ASH4-A-vgqHmopg -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — ASH4-A, one issue takes at most a quarter of a household's spare — 2026-11-29, ready, see docs/queue/ASH4-A-notes.md
 From Jerus's answer of 2026-11-29 ("Yes cap for now"): one issue of the city's paper takes at most a quarter of the
