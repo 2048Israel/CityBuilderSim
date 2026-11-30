@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**276 harness files, 32,257 labelled assertions.** AllChecks runs 276 of them.
+**276 harness files, 32,258 labelled assertions.** AllChecks runs 276 of them.
 
 ## Which harnesses read which class
 
@@ -493,7 +493,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L435 ...so, losing money RETIREMENT_LOSS_MONTHS months with nothing used, the rule sells the most-held kind of farm
   - L439 ...at the founding's price level, where a money-per-tonne quotient sold nothing (PriceLevel.FACTOR below 1)
 
-## AlertsCheck.java - 85 labelled assertions
+## AlertsCheck.java - 86 labelled assertions
 
 > The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind.
 > 
@@ -576,36 +576,37 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L463 the loaded city's month takes the standings on
   - L467 a new city starts with none
 - **L528 9. every one of today's warnings has its kind**
-  - L531 the list's
-  - L534 the notice \"
-  - L538 \"
-  - L544 a city that has just been founded has no alert
-  - L561 its title and line say something, its step is at least one, its page has a name
-  - L569 its steps worsen one after the other, and the figure is past the first
-  - L574 every kind was caused
-  - L591 every row the list shows in a town of homes alone is an alert
-  - L599 money leaving and hot money barely backed are one mark, counted two
-  - L605 a letter is in the envelope and on no row
-  - L608 a condition's notice is on the row and not in the envelope
-  - L610 it stops the clock until it is seen
-  - L612 and not after its mark was opened
-- **L663 10. a currency reform divides its figures in money, and only those**
-  - L665 fixture: the city has tax, its treasury is overdrawn and put away past two steps, and it reforms
-  - L668 the treasury's months are in the new money, the dismissal and its step where they were
-  - L673 its last month is the figure the reading gives now, at the same step against the reading's own lines
-  - L675 a reform brings no dismissed alert back and tells no story
-  - L683 a treasury with no tax behind it stands at the same step before a reform and after
-  - L691 the kinds it divides are the ones whose figure is in money
-- **L716 11. a month with no figure is a gap in its line**
-  - L726 a month the city has no such figure, and one it has and cannot read, each keep their place in the line
-  - L729 a month taken twice, figure or not, stays one point
-  - L731 ...and the second with none takes the point back
-  - L735 months it was not told of are gaps too
-  - L738 a kind that has never had a figure keeps no months
-  - L742 a line is never longer than two years
-- **L763 12. what to do is Build's suggestion for the same measure, not one like it**
-  - L780 fixture: three kinds of care and at least two schools share a kind
-  - L797 a reading with no need, or with one the city builds nothing for, has none
+  - L532 the sidebar's
+  - L533 the list's
+  - L536 the notice \"
+  - L540 \"
+  - L546 a city that has just been founded has no alert
+  - L563 its title and line say something, its step is at least one, its page has a name
+  - L571 its steps worsen one after the other, and the figure is past the first
+  - L576 every kind was caused
+  - L593 every row the list shows in a town of homes alone is an alert
+  - L601 money leaving and hot money barely backed are one mark, counted two
+  - L607 a letter is in the envelope and on no row
+  - L610 a condition's notice is on the row and not in the envelope
+  - L612 it stops the clock until it is seen
+  - L614 and not after its mark was opened
+- **L665 10. a currency reform divides its figures in money, and only those**
+  - L667 fixture: the city has tax, its treasury is overdrawn and put away past two steps, and it reforms
+  - L670 the treasury's months are in the new money, the dismissal and its step where they were
+  - L675 its last month is the figure the reading gives now, at the same step against the reading's own lines
+  - L677 a reform brings no dismissed alert back and tells no story
+  - L685 a treasury with no tax behind it stands at the same step before a reform and after
+  - L693 the kinds it divides are the ones whose figure is in money
+- **L718 11. a month with no figure is a gap in its line**
+  - L728 a month the city has no such figure, and one it has and cannot read, each keep their place in the line
+  - L731 a month taken twice, figure or not, stays one point
+  - L733 ...and the second with none takes the point back
+  - L737 months it was not told of are gaps too
+  - L740 a kind that has never had a figure keeps no months
+  - L744 a line is never longer than two years
+- **L765 12. what to do is Build's suggestion for the same measure, not one like it**
+  - L782 fixture: three kinds of care and at least two schools share a kind
+  - L799 a reading with no need, or with one the city builds nothing for, has none
 
 ## ArrivalMixCheck.java - 47 labelled assertions
 
@@ -27215,40 +27216,40 @@ _(no printed sections or labelled assertions found)_
 - **L365 4. the town's eleven circles**
   - L384 eleven circles in their order, the people's, the services' and the ground's together
   - L385 each the least met of its own rows, with that row's verdict
-  - L391 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
-  - L394 the homes' row on its own is NEEDS YOU's
-  - L409 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
-- **L423 5. the bar at the window's right edge**
-  - L429 over the map:
-  - L451 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
-  - L452 ...inside the bar, one under the other
-  - L454 ...no word or figure cut, and room for a figure of
-  - L459 ...the map's key, out, is clear of it
-  - L470 ...the hover's card beside the bar stands clear of it, all down the picture
-  - L483 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
-  - L490 with the construction panel out the bar stands beside it
-  - L494 cinematic mode takes it away
-  - L496 ...and gives it back
-  - L498 the game menu has none of it
-  - L500 ...and the map has it again
-- **L506 6. a click opens the need's page**
-  - L507 on the map no circle is lit
-  - L520 ...closed onto the map, where none is
-  - L524 Services ›
-  - L527 Government lights none
-  - L531 over the land office's map it stands under the head, on the pane
-  - L536 ...the buying card is clear of it
-  - L540 from the land office's map a circle opens its page, and the map's head goes
-- **L548 7. one reading: the sidebar, Build's rings and Services'**
-  - L576 month
-  - L580 Services'
-  - L582 Services' death care
-  - L587 Services'
-  - L596 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
-  - L608 ...the sidebar's circle, Services' system and Build's tile name the same need
-- **L619 8. a redraw and a month move no circle**
-  - L625 an unchanged redraw on
-  - L627 a month on
+  - L388 NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone
+  - L391 the homes' row on its own is NEEDS YOU's
+  - L406 the land caused none free, some and plenty: its circle red and empty, then open, then whole (
+- **L420 5. the bar at the window's right edge**
+  - L426 over the map:
+  - L448 ...its eleven rows as CityNeeds says them: the ring's arc and colour, the word, the figure and the hover
+  - L449 ...inside the bar, one under the other
+  - L451 ...no word or figure cut, and room for a figure of
+  - L456 ...the map's key, out, is clear of it
+  - L467 ...the hover's card beside the bar stands clear of it, all down the picture
+  - L480 under the wide sheet the circles alone stand in the gutter, at the same heights, over no page
+  - L487 with the construction panel out the bar stands beside it
+  - L491 cinematic mode takes it away
+  - L493 ...and gives it back
+  - L495 the game menu has none of it
+  - L497 ...and the map has it again
+- **L503 6. a click opens the need's page**
+  - L504 on the map no circle is lit
+  - L517 ...closed onto the map, where none is
+  - L521 Services ›
+  - L524 Government lights none
+  - L528 over the land office's map it stands under the head, on the pane
+  - L533 ...the buying card is clear of it
+  - L537 from the land office's map a circle opens its page, and the map's head goes
+- **L545 7. one reading: the sidebar, Build's rings and Services'**
+  - L573 month
+  - L577 Services'
+  - L579 Services' death care
+  - L584 Services'
+  - L593 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
+  - L605 ...the sidebar's circle, Services' system and Build's tile name the same need
+- **L616 8. a redraw and a month move no circle**
+  - L622 an unchanged redraw on
+  - L624 a month on
 
 ## NewGameCheck.java - 173 labelled assertions
 

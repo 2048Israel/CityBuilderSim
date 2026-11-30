@@ -384,10 +384,7 @@ public class NeedsBarCheck {
             check("eleven circles in their order, the people's, the services' and the ground's together", order);
             check("each the least met of its own rows, with that row's verdict", least);
             boolean out11 = true;
-            for (CityNeeds.Need n : all) {
-                boolean jobsOrFreight = n.kind() == CityNeeds.Kind.JOBS || n.kind() == CityNeeds.Kind.FREIGHT;
-                out11 &= !jobsOrFreight;
-            }
+            for (CityNeeds.Need n : all) out11 &= n.kind().listed();
             check("NEEDS YOU's own list is what it was: the jobs and the freight are the sidebar's alone", out11);
             CityNeeds.Need listed = null;
             for (CityNeeds.Need n : all) if (n.kind() == CityNeeds.Kind.HOMES) listed = n;

@@ -1,0 +1,149 @@
+# UX4 - the needs sidebar: the notes
+
+Brief: `docs/queue/UX4.md` (UX1's P2, mockup 1). Built on 0.9.230, merged up to 0.9.233 (KT2, HBS1, UX3).
+
+## 1. What was built
+
+- **`ui/NeedsBar`** (new): the city's eleven needs as small circles at the window's right edge, 112 px wide over the
+  map, under three headings: PEOPLE (Homes, Jobs, Food), SERVICES (Power, Water, Health, Schools, Safety), GROUND
+  (Streets, Freight, Land). A circle is 24 px: its ring is how far the need is met, coloured good, warning or bad, its
+  mark inside (UX6's `Icons`), its word and a short figure beside it. Pointing tells the figure and its line
+  ("Streets: 48% served · 4.6k trips on 2.2k of road") and what a click opens. A click opens the page `CityNeeds`' `Go`
+  names. The circle whose page is open is lit. Drawn through `Kept`, keyed by circle: a month sets the rings, the words
+  and the hovers on the nodes on show, and makes none.
+- **`CityNeeds`**: one verdict for every kind. `Need.met()` is a need's share, colour and word, for the flags and the
+  stocks too (homes, cells, dead, food, crime, plots, land); `Served` has its `words()`, `opens()`, `figure()` and
+  `arc()`; `homes()`, `jobs()` and `freight()` are rows of their own; `least()` is the need that speaks for a group;
+  `rings()` is the sidebar's eleven. `BuildAdvice.shown()` hands Build's and Services' rings the same verdict. The
+  list (`measure()`, `biting()`, NEEDS YOU's order) and every line on it are as they were.
+- **The screens** read it: Build's tiles and rings, the Services dots, rings and KPIs, the People page's homes and
+  hunger, the (undrawn) dashboard's. Section 3 has each place whose word or colour changed.
+- **`MapView`**: `headRoom()`/`sideRoom()` (UX3's, shared now) and `besideRight` with `cardsWidth()`: the hover's, the
+  buying and a nation's card stand clear of the bar. `Frame` builds the bar and places it, one line each;
+  `UserInterface` adds one child to the stage.
+- **`NeedsBarCheck`** (new, on `NeedsBench` over `FrameBench`): eight sections, in `AllChecks`.
+
+The model is the model's still: nothing that moves the city reads any of it. `CityNeeds`, `BuildAdvice` and one
+constant of `Alerts` are model classes (screen advice), `UserInterface` is UI-wide: the review is asked for.
+
+## 2. Calls
+
+Each ★ is a design choice of mine, the brief silent on it.
+
+- ★ **Where the bar stands.** Whole on the ground and beside a panel; on a wide page only its circles, in the map's
+  44 px gutter; none on the game menus or in cinematic mode. Left of the construction panel when that is out; under the
+  land office's map head, on its pane, when that is out.
+- ★ **Never red from 100%.** The road's red line is 111% served, so a red ring read "104%". From 100% the worst a gauge
+  says is "tight", amber. NEEDS YOU's own level on the row is untouched.
+- ★ **The words**: "served, enough", "served, tight", "short". Where no line judges a share under 100% (a port's berths)
+  the line says nothing.
+- ★ **A ring is full exactly when the need is met**; a short one draws its share, at most 95%, so 99.8% shows a gap.
+- ★ **`met()` for every kind**: the share is on the row's own line, so a ring is full while the row is off NEEDS YOU's
+  list. Homes: the households with the home they want, of all. Cells: the caught who were held, of the caught. Dead: a
+  month's deaths, of them and the waiting. Food: the fed over the share fed at the line. Jobs: the employed over the
+  share in work at the line. Crime: the line over the rate. Plots and land: what is left over the line.
+- ★ **Jobs and Freight are not rows of NEEDS YOU**, so nothing is added to its list, to the alerts or to the advice.
+  Jobs' lines are the People page's (3% and 7%, red at the share where nobody moves here for work), now `CityNeeds`'
+  own `JOBLESS_*`, which Alerts' `OUT_OF_WORK` reads too. Freight is the city's own trucks over its own tonnes, red
+  at half or under (`FREIGHT_RED`, the one new line).
+- ★ **One need speaks for a group** (`least()`): the worst verdict, of equals the least met. The sidebar's circle,
+  Build's tile, the ring Build's page opens on and the Services system's dot are all it, so "Streets" is the highways in
+  a city whose streets are 72% and whose highways 39%.
+- ★ **The figures** are at most twelve characters, the state beside the share when it is not enough: "48% · short",
+  "104% · tight", "none" at nothing. The dot, because "90% short" reads as lacking 90%. The counts have their own:
+  "2.4× Canada", "8 mo plots", "12 bodies", "5 unheld", "10.0% idle", "89% hungry".
+- ★ **Food is green below 4%** hungry and red at 20%: NEEDS YOU's own FOOD lines. The People page's GOING SHORT (and the
+  dashboard's HUNGRY) struck 1% and 10%, so a page was red over a need that was off the list.
+- ★ **Power is one thing**: the lesser of the plants and the wires at the peak hour, `CityNeeds`' row. Services read the
+  month's average.
+- ★ **The People page's homes card is the HOMES row's**: its colour is who has no home or an overcrowded one, its chip
+  "short of doors", "overcrowded", "everybody housed", "a door each"; sharing and doubling up stay in its line.
+- ★ **Which circle a page lights**: the Build categories, Services' Health/Education/Safety, Infrastructure's Roads and
+  Freight, the People page (Jobs), the land office (Land), the food policy (Food). Build › Utilities lights Power or
+  Water by the ring it is on. Services › Utilities lights none: it is both.
+- ★ **The lit row** is a raised ground and a 2 px accent bar at its left, the rail's own mark; in the gutter too.
+- ★ **Cards clear of the bar** (`MapView`, outside the brief's files): the bar stands over the map, and the hover's card
+  went under it at the picture's right. One width, read by the three placements.
+- ★ **The ring's line says "short" once**: "short by 1.2k seats", where it was "served, short · short by 1.2k seats".
+- ★ **A school the city does not need yet** has a dash and no arc: "not needed yet · 47 would come and be hired". It was
+  "0%", an empty ring, over "served".
+
+**Left, with the reason.** Alerts' red still comes from the list's level (`Need.level()`), so the road alert at 104–111%
+served is red beside an amber "tight" circle: the alerts' steps are UX3's. Infrastructure's curves keep their bands
+(UX9 is that page's). UX5's `ui/MapCards` takes `f.width()` for its card's room; whichever of the two ships second makes
+that `cardsWidth()`.
+
+## 3. Each place whose word or colour changed, from what to what
+
+| place | was | is |
+|---|---|---|
+| Build's rings, all | "served, short · short by 7 children" | "short by 7 children" |
+| Build › Utilities | "served, short · 3.2 MW short" | "short by 3.2 MW" |
+| the same, the wires' ring | no colour (unjudged) | the power's lines |
+| Build and Services, a ring at 100–111% of the road's need | red, "served, tight" | amber, "served, tight" |
+| the same at 95–99.9% | an arc that looks whole | at most 95% of it drawn |
+| Build › Infrastructure, highways | its share held to 100%, "served" | "—" while none is wanted, else its share |
+| Build › Education, a school off the list | "0%", "served · 47 would come" | "—", "not needed yet · 47 would come and be hired" |
+| Services › Health, death care | the ring of the dead in the plots' colour | the ring and the colour of one need, the dead's or the plots' |
+| Build › Safety, police | full green ring, "71 officers short of full cover" | full green ring, "in hand · 71 more officers for full cover" |
+| Build › Safety, cells | the cells over the caught at full sentences | the caught who were held, of the caught |
+| Build's overview, a tile | the first row on NEEDS YOU | the least met of the worst verdict (its page opens there) |
+| Services' dots | the worst by colour, first of equals | the same need the tile and the circle show |
+| Services › Health, LEAST SERVED and the care rings | the month's coverage, held to 100%; "served, short · …" | the row's own share (388%); "short · …" |
+| Services › Education, the stage rings | 100%, clamped | 229%, 235%, 303%, as Build's |
+| Services › Education, a school off the list | "0%" | "—" |
+| Services › Utilities, POWER | the month's average: "320% served, enough · a brownout", green | "5%", "short at the peak hour by the wires · a brownout", red |
+| the same, its line | "spare 338 MW now" | "short 202 MW at the peak hour by the wires" |
+| the same, WATER and ROADS | read again from the utilities | the rows' (same figures; the water's tick names the water's line, it named the power's) |
+| Infrastructure, SERVED | "served, short: …" | "short: …" |
+| People, the homes card | red "short of doors"/"doubled up", amber "flatsharing" | the HOMES row's colour; "short of doors", "overcrowded", "everybody housed", "a door each" |
+| the same, its strip | HOMES SHORT, red, where everybody is housed by sharing | DOORS SHARED, the people's light blue |
+| People, GOING SHORT | amber over 1%, red over 10% | 4% and 20%, the FOOD row's |
+| the dashboard (drawn in no window since UX3) | OUT OF WORK 12%/20%; power, water, care on the old lines | the People page's lines; the rows' |
+
+## 4. What the checks showed
+
+`./batch-check.sh --fast` on the pushed commit: see the ship file. Each harness alone on this PC, on the merge of 0.9.233:
+
+- NeedsBarCheck: green. FrameCheck: green, 170 lines (one run red on "W held on the map pans it" while another
+  window held the focus; green on the rerun, and main's is green).
+- UiSteadyCheck: @@UISTEADY@@
+- KeptCheck: @@KEPT@@
+- AlertsCheck: @@ALERTS@@
+- BuildCardCheck (section 10 restated: red only under 100%, "served" never under it), ReadPathCheck, BuildAdviceCheck,
+  BuildMenuCheck, HungerCheck, PowerWiresCheck: green.
+- **Mutations** (scratch classes, each alone): @@MUT@@
+
+## 5. The figures' trace
+
+LongPlaytest, 2,405 months, `-Dplaytest.trace`, this branch's classes: @@TRACE@@
+
+## 6. The pictures
+
+`ui.PagePictures`, the old city (slot 1, a scratch copy), main 0.9.233 against this branch at 1,920 × 1,040, and main
+0.9.231 against it at 1,536 × 864; the playtest city of month 2,406, main 0.9.230 against it.
+
+- **Every wide page** (103 pictures) moves in the 44 px gutter at the window's right alone, where the circles stand;
+  left of it 0 pixels differ.
+- **Moved left of the gutter, each with its reason**: the city, the city with an alert and with the alerts' list, the
+  map (the bar itself, over the map); Build's overview (tiles), Utilities, Infrastructure, Healthcare, Education,
+  Safety (the rings' lines; Healthcare opens on Senior care 90%, the least met, not General care 388%); People (the care
+  rings' words, the homes card, GOING SHORT); Services › Health's six, Education's overview, Utilities' two;
+  Infrastructure's four (SERVED). Section 3 says what each reads now.
+- **Not this branch's**: the sector pages and Rankings differ between two runs of main; the finance, bank, trade and
+  policy pages that differ in the playtest set are the real pointer's hover (seen on 063).
+- **Seen at both widths**: the bar is clear of the zoom buttons, the alert row, the map's key and the land office's
+  head; with the alerts' panel open the whole bar stands at the right; at 1,536 the eleven rows end well above the
+  clock. In the playtest city (187,045 people): Schools "none", red, where it was one red dot; Health "1% · short";
+  Safety "2.4× Canada"; Streets "39% · short", the highways; Freight "0% · short"; Food "89% hungry"; Jobs "10.0% idle",
+  amber; Power "5% · short" beside Services › Utilities' 5%. That page's POWER card takes two lines for its words there,
+  and the page sits 13 px lower.
+
+## 7. For the manual
+
+- A sidebar at the right of the map holds the city's eleven needs; a circle's ring is how far the need is met, a full
+  ring is met. Point for the figure, click for the page. On a wide page only the circles stay.
+- Build, Services and the sidebar read one verdict. "Served" is said only of a need wholly met; "tight" is met with
+  little to spare, amber; red only under 100%.
+- Power's figure everywhere is the peak hour's, the lesser of the plants and the wires.
+- People: GOING SHORT is amber from 4% and red from 20%; the homes card follows NEEDS YOU (sharing is housed).

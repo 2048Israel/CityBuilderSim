@@ -61,7 +61,10 @@ public final class CityNeeds {
         /** The people out of work (UX4): the sidebar's Jobs circle, never a NEEDS YOU row (jobs()). */
         JOBS,
         /** The city's own haulage (UX4): the sidebar's Freight circle, never a NEEDS YOU row (freight()). */
-        FREIGHT
+        FREIGHT;
+
+        /** Whether it is a kind of the list's (measure()): all but the sidebar's own two. */
+        public boolean listed() { return this != JOBS && this != FREIGHT; }
     }
 
     /** Where a need's fix is: the screen its row opens. */
