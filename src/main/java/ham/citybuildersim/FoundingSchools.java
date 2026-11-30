@@ -5,9 +5,10 @@ package ham.citybuildersim;
  *
  * WHY (Jerus, 2026-11-22: "city with nothing starts with some space, aka say 50 seats at each step, including college or something ... perhaps
  * give the starting base a few high level posts as well? like only a few?"). A founded city held a doctor, a nursery, an almshouse, a churchyard
- * and a constabulary (Healthcare.foundingCapacity(), SafetyType.foundingCapacity()) and no place at any school, and none for decades: the
- * smallest school of a stage is warranted only by a town of thousands (BuildAdvice.warranted()), so nobody born there before it finished any
- * school, and with no school there was no staff to research and no room for a research post.
+ * and a constabulary (Healthcare.foundingCapacity(), SafetyType.foundingCapacity()) and no place at any school. Measured on today's founding at
+ * two seeds, the first elementary, middle and high school came after 144 to 163 months, the first college after 17 and 37 years and the first
+ * university after 90 and more than 100 (docs/queue/EDU2-notes.md). Nobody who came of age there before them had finished a school, and with
+ * no University there was no staff to research and no room for a research post.
  *
  * It is an endowment as those are: what was already there. Nobody is on the payroll for it and it takes no worker, no plot and no upkeep, so it
  * is not discounted by the fill; it never closes; and the city holds one for each founding endowment (BuildingManager.getFoundingEndowments(),
