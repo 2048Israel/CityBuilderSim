@@ -173,9 +173,29 @@ proves). Restated, each for a reason of the model and not to hide a red:
   a town with fifty university places is not asked for a university of
   2,000 for its fifty-first student.
 
-`FoundingSchoolsCheck` red on main by mutation: PENDING.
+- `AshbourneMendsCheck` 3: the roads of its fixture are given the cash for
+  them (its town's year now has a surplus of 545 thousand where the roads'
+  cost needed funding).
+- `ScaleCheck`: section 10's 1900 town is founded NONE. With the schools two
+  of its classes of home are within a hair of a tie at month 122, so the small
+  copy's whole cells and the K-times copy's take different ones (a 5e-7
+  difference of rent, 1,159 of one class wanted against 2,009) and the 1900
+  TRACK laws compare two homes markets. On main's path the same parting comes
+  at month 124 to 126 and stays inside the laws. The schools' own scaling is
+  `FoundingSchoolsCheck` 2 and section 9. And the bank's equity identity reads
+  a floor at the size of the sheet as well as of the equity: on this path the
+  K = 479,754 copy's equity is 1.2e8 in one month, under the 2.6e8 where the
+  relative tolerance starts, and the 5.4e-6 it missed is one or two steps of
+  a sheet of 2.1e10. On main's path the same copy misses 5.9e-5, ten times
+  that, and passes, its equity being past 2.6e8. Nothing else of the identity
+  moved; its floor stays under what it was at 2.6e8.
 
-Figures of the run: PENDING.
+`FoundingSchoolsCheck` (124 assertions, green) is red on main: with the line
+`setFoundingSchools` removed from `Game.buildWorld()` 65 of them fail
+(`target/edu2/mut`, out of the tree).
+
+Runs, by `batch-check`, on the laptop one at a time (the box was busy):
+PENDING.
 
 ## For the manual
 
@@ -190,9 +210,12 @@ ends with "the founding faculty".
 - RW1 (the world's delay): the founding faculty now researches from month 1
   in every founded city, so RW1's question of whether it waits on the
   faculty is answered: it need not.
-- Attendance by year (a Queued row): a high school a 1900 city BUILDS teaches
-  every teen it can seat, where one in ten went. Recommend a batch; not
-  needed for this one.
+- EDU3 (a Queued row): attendance by year. A high school a 1900 city BUILDS
+  teaches every teen it can seat, where one in ten went; the same of its
+  college. Recommend it after RW1; not needed for this one.
+- HTI1 (a Queued row): two classes of home near a tie flip whole household
+  cells between them, 5e-7 of rent apart (`ScaleCheck` 10, above); main's too.
+  Recommend a smooth share over the tie.
 - Children of a village of 124 have 61 elementary places for 6 of the age:
   the spare is real (a town's school serves the country about it too) and
   costs nothing.
