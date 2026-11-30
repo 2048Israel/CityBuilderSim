@@ -1,4 +1,4 @@
-# BusinessDebtManager.java - 3,866 lines · 256 methods · 29 constants · model
+# BusinessDebtManager.java - 3,869 lines · 256 methods · 29 constants · model
 
 `ham/citybuildersim/BusinessDebtManager.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -69,20 +69,20 @@
 | 1960 | ...AND WHAT THE NEXT SETTLE WOULD DO, ASKED AHEAD (0.7.12, round 6) |
 | 2081 | THE LANDLORDS' MORTGAGES (0.7.11) |
 | 2511 | ...AND WHAT THE BANK'S CAPITAL LETS IT LEND (0.7.8) |
-| 2734 | THE BANK READS A BORROWER FROM ITS LAST QUARTER (0.7.8, round 3) |
-| 2937 | · insolvency |
-| 3216 | CAN'T PAY MEANS DEFAULT (0.7.12, round 4) |
-| 3314 | INTERIM FINANCING (0.7.12, round 5) |
+| 2737 | THE BANK READS A BORROWER FROM ITS LAST QUARTER (0.7.8, round 3) |
+| 2940 | · insolvency |
+| 3219 | CAN'T PAY MEANS DEFAULT (0.7.12, round 4) |
+| 3317 | INTERIM FINANCING (0.7.12, round 5) |
 
 ## Enum constants
 
 | line | constant | says |
 |---:|---|---|
-| 3274 | `BusinessDebtManager.ShortReason.PAST_DEFAULT_POINT` |  |
-| 3274 | `BusinessDebtManager.ShortReason.BANNED` |  |
-| 3274 | `BusinessDebtManager.ShortReason.BANK_SHUT` |  |
-| 3274 | `BusinessDebtManager.ShortReason.CEILING` |  |
-| 3274 | `BusinessDebtManager.ShortReason.AFTER_SETTLE` |  |
+| 3277 | `BusinessDebtManager.ShortReason.PAST_DEFAULT_POINT` |  |
+| 3277 | `BusinessDebtManager.ShortReason.BANNED` |  |
+| 3277 | `BusinessDebtManager.ShortReason.BANK_SHUT` |  |
+| 3277 | `BusinessDebtManager.ShortReason.CEILING` |  |
+| 3277 | `BusinessDebtManager.ShortReason.AFTER_SETTLE` |  |
 
 ## Constants
 
@@ -113,10 +113,10 @@
 | 2174 | `BusinessDebtManager.MORTGAGE_PAST_DEFAULT_POINT` | `"past the default point"` | ...when the deal would leave the borrower owing past INSOLVENCY_TRIGGER times what it owns. |
 | 2176 | `BusinessDebtManager.MORTGAGE_CAPITAL` | `"the bank's capital"` | ...when the bank's capital rule has no room for it: only while the leverage requirement binds (round 2; setCapitalRule()). |
 | 2178 | `BusinessDebtManager.MORTGAGE_NOTHING` | `"nothing to borrow"` | ...when there is nothing to borrow. |
-| 2787 | `BusinessDebtManager.STATEMENT_MONTHS` | `3` | How many month-end readings the bank averages a borrower over: a quarter, as a real lender reads its statements. |
-| 3381 | `BusinessDebtManager.INTERIM_PAST_LINE` | `"past the default point after the write-down"` | Why the interim lender would not lend: the sector still past the default point after the write-down. |
-| 3383 | `BusinessDebtManager.INTERIM_BANK_SHUT` | `"the bank is shut"` | ...or the bank that would lend it has failed or is frozen in resolution. |
-| 3816 | `BusinessDebtManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
+| 2790 | `BusinessDebtManager.STATEMENT_MONTHS` | `3` | How many month-end readings the bank averages a borrower over: a quarter, as a real lender reads its statements. |
+| 3384 | `BusinessDebtManager.INTERIM_PAST_LINE` | `"past the default point after the write-down"` | Why the interim lender would not lend: the sector still past the default point after the write-down. |
+| 3386 | `BusinessDebtManager.INTERIM_BANK_SHUT` | `"the bank is shut"` | ...or the bank that would lend it has failed or is frozen in resolution. |
+| 3819 | `BusinessDebtManager.formatter` | `NumberFormat.getNumberInstance(Locale.CANADA)` |  |
 
 ## Fields (state)
 
@@ -179,35 +179,35 @@
 | 2629 | `private final java.util.Set<String> refusedForCapital` | Sectors whose project the capital rule refused this month, so the investor can say so. |
 | 2631 | `private final java.util.Set<String> refusedProjectForCapital` | ...by door (round 5): a building's loan, and a new mortgage - the two GROWTH doors. |
 | 2632 | `private final java.util.Set<String> refusedMortgageForCapital` |  |
-| 2680 | `private boolean insuredRationed` | True this month when the capital rule rations the insured mortgages too - the bank's leverage requirement binding. |
-| 2790 | `private final Map<String, double[]> statements` | Each sector's last month-end readings, oldest first: {owed, owned, owed, owned, ...}, at most STATEMENT_MONTHS pairs. |
-| 2909 | `private final List<Written> writtenThisMonth` |  |
-| 3277 | `private final Map<String, ShortReason> shortReason` | Why the shortfall desk left each sector short this month, and what the month asked each to pay - both from the credit settle, read at the month's defaults; the month's, not saved. |
-| 3278 | `private final Map<String, Double> monthObligations` |  |
-| 3290 | `private final Map<String, Double> cannotPayShort` | The month's cash-flow defaults, per sector: what was still unpaid, the share of the sector that could not pay, and why nobody lent. |
-| 3291 | `private final Map<String, Double> cannotPayShareThisMonth` |  |
-| 3292 | `private final Map<String, ShortReason> cannotPayReason` |  |
-| 3386 | `private final Map<String, Double> interimLentThisMonth` | The month's interim financing, per sector: lent (at face), handed to the till (the overdraft it closed), refused and why, fallen due, and written off in a backstop. |
-| 3387 | `private final Map<String, Double> interimHanded` |  |
-| 3388 | `private final Map<String, String> interimRefused` |  |
-| 3389 | `private final Map<String, Double> interimMaturedThisMonth` |  |
-| 3390 | `private final Map<String, Double> interimWrittenOffThisMonth` |  |
-| 3392 | `private int monthNow` | The month an interim loan is written in: the credit settle's (coverShortfall()). |
-| 3404 | `private final Map<String, Double> backstopInBanThisMonth` | The overdraft the backstop closed this month in a sector already inside its ban, which nobody would make an interim loan to: forgiven, nothing new written off (restructure(sector, true)). |
-| 3623 | `private final Map<String, Double> loansDefaultedThisMonth` | What defaulted this month in each class, per sector (0.7.12): the loans' and the bonds' share of the slice, or all of both in the backstop - before what was recovered, so recovered over defaulted is each class's recov... |
-| 3624 | `private final Map<String, Double> bondsDefaultedThisMonth` |  |
-| 3631 | `private final Map<String, Double> bondWrittenOffThisMonth` | The bondholders' side of the month's defaults (0.7.12), per sector: the face written off its bonds, every holder together. |
-| 3632 | `private final Map<String, Double> bondWrittenOffTotal` |  |
-| 3672 | `private final Map<String, Double> defaultedThisMonth` | The month's defaults, per sector, for the notice and the playtest - struck by restructureInsolventSectors() and read in the same month (Inbox.takeMonth()), so not saved: the bank's own record of the month's write-off ... |
-| 3673 | `private final Map<String, Double> defaultShareThisMonth` |  |
-| 3674 | `private final java.util.Set<String> restructuredThisMonth` |  |
-| 3720 | `private final Map<String, Double> principalJudged` | What each sector owed when the month's insolvency check judged it, against the assets it judged it on (getAssets(), struck at the same check). |
+| 2683 | `private boolean insuredRationed` | True this month when the capital rule rations the insured mortgages too - the bank's leverage requirement binding. |
+| 2793 | `private final Map<String, double[]> statements` | Each sector's last month-end readings, oldest first: {owed, owned, owed, owned, ...}, at most STATEMENT_MONTHS pairs. |
+| 2912 | `private final List<Written> writtenThisMonth` |  |
+| 3280 | `private final Map<String, ShortReason> shortReason` | Why the shortfall desk left each sector short this month, and what the month asked each to pay - both from the credit settle, read at the month's defaults; the month's, not saved. |
+| 3281 | `private final Map<String, Double> monthObligations` |  |
+| 3293 | `private final Map<String, Double> cannotPayShort` | The month's cash-flow defaults, per sector: what was still unpaid, the share of the sector that could not pay, and why nobody lent. |
+| 3294 | `private final Map<String, Double> cannotPayShareThisMonth` |  |
+| 3295 | `private final Map<String, ShortReason> cannotPayReason` |  |
+| 3389 | `private final Map<String, Double> interimLentThisMonth` | The month's interim financing, per sector: lent (at face), handed to the till (the overdraft it closed), refused and why, fallen due, and written off in a backstop. |
+| 3390 | `private final Map<String, Double> interimHanded` |  |
+| 3391 | `private final Map<String, String> interimRefused` |  |
+| 3392 | `private final Map<String, Double> interimMaturedThisMonth` |  |
+| 3393 | `private final Map<String, Double> interimWrittenOffThisMonth` |  |
+| 3395 | `private int monthNow` | The month an interim loan is written in: the credit settle's (coverShortfall()). |
+| 3407 | `private final Map<String, Double> backstopInBanThisMonth` | The overdraft the backstop closed this month in a sector already inside its ban, which nobody would make an interim loan to: forgiven, nothing new written off (restructure(sector, true)). |
+| 3626 | `private final Map<String, Double> loansDefaultedThisMonth` | What defaulted this month in each class, per sector (0.7.12): the loans' and the bonds' share of the slice, or all of both in the backstop - before what was recovered, so recovered over defaulted is each class's recov... |
+| 3627 | `private final Map<String, Double> bondsDefaultedThisMonth` |  |
+| 3634 | `private final Map<String, Double> bondWrittenOffThisMonth` | The bondholders' side of the month's defaults (0.7.12), per sector: the face written off its bonds, every holder together. |
+| 3635 | `private final Map<String, Double> bondWrittenOffTotal` |  |
+| 3675 | `private final Map<String, Double> defaultedThisMonth` | The month's defaults, per sector, for the notice and the playtest - struck by restructureInsolventSectors() and read in the same month (Inbox.takeMonth()), so not saved: the bank's own record of the month's write-off ... |
+| 3676 | `private final Map<String, Double> defaultShareThisMonth` |  |
+| 3677 | `private final java.util.Set<String> restructuredThisMonth` |  |
+| 3723 | `private final Map<String, Double> principalJudged` | What each sector owed when the month's insolvency check judged it, against the assets it judged it on (getAssets(), struck at the same check). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 3808 | **type** `public class BusinessDebtManager` | Private-sector credit. |
+| 59 | 3811 | **type** `public class BusinessDebtManager` | Private-sector credit. |
 | 73 | 9 | `public void setSectors(String[] keys)` | The registry's names, in its order. |
 | 83 | 1 | `public String[] sectors()` |  |
 
@@ -429,7 +429,7 @@
 | 2484 | 8 | `private void writeDownInterim(String sector, double scale)` | One sector's interim loans alone, to this share of what they were. |
 | 2494 | 16 | `private double writeDownSector(String sector, double scale, boolean interimToo)` | ...its interim loans with the rest, or (false) every loan but them - they rank first (INTERIM FINANCING). |
 
-### ...AND WHAT THE BANK'S CAPITAL LETS IT LEND (0.7.8) (lines 2511-2733)
+### ...AND WHAT THE BANK'S CAPITAL LETS IT LEND (0.7.8) (lines 2511-2736)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -441,108 +441,108 @@
 | 2621 | 5 | `public void projectLoansSettled()` | The bank has refreshed its loan book: these claims are now counted there, not pending too. |
 | 2640 | 3 | `public void setCapitalRule(double monthlyGrowth, boolean keepGoingOnly)` | The bank's capital rule for the month, from Bank.lendingGrowthLimit() and lendsOnlyToKeepBorrowersGoing(). |
 | 2650 | 14 | `public void setCapitalRule(double monthlyGrowth, boolean keepGoingOnly, boolean insuredToo)` | ...and whether it rations the insured mortgages too: true when the bank's leverage requirement is the larger (Bank.leverageBinds(), 0.7.11 round 2), because a mortgage then uses the capital the bank is short of. |
-| 2666 | 12 | `public void refreshCapitalDecision(Bank bank)` | BKH1: publish the closed month's bank decision without reopening its lending ledger. |
-| 2682 | 1 | `public boolean isInsuredRationed()` |  |
-| 2685 | 3 | `private double rationedPrincipal(String sector)` | The debt the capital rule reads: what the sector owes the bank, uninsured, or all of it while insuredRationed. |
-| 2695 | 6 | `public double capitalRoom(String sector)` | What the bank's capital lets this sector borrow this month, over what it owes now: its debt when the rule was set, grown by the month's limit (none under the minimum), less what it owes - so what matured is room to re... |
-| 2703 | 1 | `public double getCapitalGrowth()` | The month's limit on a borrower's growth, a share a month: infinite with none. |
-| 2706 | 1 | `public boolean isKeepGoingOnly()` | True when the bank lends only to keep its borrowers going this month. |
-| 2709 | 1 | `public boolean wasRefusedForCapital(String sector)` | True when the capital rule refused this sector a project this month. |
-| 2712 | 1 | `public boolean wasProjectRefusedForCapital(String sector)` | ...a building's loan, this month (round 5, the growth doors counted apart). |
-| 2714 | 1 | `public boolean wasMortgageRefusedForCapital(String sector)` | ...a new mortgage, this month. |
-| 2722 | 4 | `public void takeBackCapitalRefusal(String sector, boolean refusedBefore, boolean mortgageRefusedBefore)` | ...and a capital no taken back (HN1, REV-HN1-1): a smaller order then got past the door, so the sector was trimmed, not held. |
-| 2728 | 5 | `public void takeBackCapitalRefusal(String sector, boolean refusedBefore, boolean mortgageRefusedBefore, boolean projectRefusedB...` | ...and a project's order trimmed at the door the same way (FB15, HN1-B): its project mark too, which the playtest counts. |
+| 2666 | 15 | `public void refreshCapitalDecision(Bank bank)` | BKH1: publish the closed month's bank decision without reopening its lending ledger. |
+| 2685 | 1 | `public boolean isInsuredRationed()` |  |
+| 2688 | 3 | `private double rationedPrincipal(String sector)` | The debt the capital rule reads: what the sector owes the bank, uninsured, or all of it while insuredRationed. |
+| 2698 | 6 | `public double capitalRoom(String sector)` | What the bank's capital lets this sector borrow this month, over what it owes now: its debt when the rule was set, grown by the month's limit (none under the minimum), less what it owes - so what matured is room to re... |
+| 2706 | 1 | `public double getCapitalGrowth()` | The month's limit on a borrower's growth, a share a month: infinite with none. |
+| 2709 | 1 | `public boolean isKeepGoingOnly()` | True when the bank lends only to keep its borrowers going this month. |
+| 2712 | 1 | `public boolean wasRefusedForCapital(String sector)` | True when the capital rule refused this sector a project this month. |
+| 2715 | 1 | `public boolean wasProjectRefusedForCapital(String sector)` | ...a building's loan, this month (round 5, the growth doors counted apart). |
+| 2717 | 1 | `public boolean wasMortgageRefusedForCapital(String sector)` | ...a new mortgage, this month. |
+| 2725 | 4 | `public void takeBackCapitalRefusal(String sector, boolean refusedBefore, boolean mortgageRefusedBefore)` | ...and a capital no taken back (HN1, REV-HN1-1): a smaller order then got past the door, so the sector was trimmed, not held. |
+| 2731 | 5 | `public void takeBackCapitalRefusal(String sector, boolean refusedBefore, boolean mortgageRefusedBefore, boolean projectRefusedB...` | ...and a project's order trimmed at the door the same way (FB15, HN1-B): its project mark too, which the playtest counts. |
 
-### THE BANK READS A BORROWER FROM ITS LAST QUARTER (0.7.8, round 3) (lines 2734-2936)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 2810 | 11 | `public void recordStatement(String sector, double owed, double owned)` | One month-end reading of a sector: what it owed and what it owned, as the bank read them (Game.sectorPositions()). |
-| 2823 | 7 | `public double quarterPrincipal(String sector)` | What the sector owed, averaged over its last quarter of readings - what it owes now, with none. |
-| 2832 | 7 | `public double quarterAssets(String sector)` | ...and what it owned. |
-| 2841 | 4 | `public double getQuarterLeverage(String sector)` | The leverage the bank reads the sector at: its quarter's average debt over its average assets, 0 with no assets. |
-| 2847 | 3 | `public double getQuarterDefaultRate(String sector)` | The sector's default rate a year at the leverage its last quarter reads (getQuarterLeverage()) - the reading its price is struck on (getRiskSpread()), which the screens print beside that price. |
-| 2852 | 4 | `public int getStatementCount(String sector)` | How many readings a sector has, up to STATEMENT_MONTHS. |
-| 2858 | 5 | `public Map<String, double[]> getStatementsToSave()` | The readings, for the save: a copy, by sector name. |
-| 2865 | 10 | `public void restoreStatements(Map<String, double[]> saved)` | ...and back on load. |
-| 2877 | 3 | `public void setLendingOpen(boolean open)` | Game tells the lender each month whether the bank behind it is standing. |
-| 2881 | 3 | `public boolean isLendingOpen()` |  |
-| 2891 | 3 | `public BusinessLoan issueLoan(String sector, double faceValue, int month)` | Writes a loan of this principal - a shortfall loan, priced at what the sector will owe over the assets it has. |
-| 2896 | 3 | `public BusinessLoan issueProjectLoan(String sector, double faceValue, int month)` | ...a project's: priced with the building it buys counted in the assets, at the loan's value (projectRate()). |
-| 2907 | 1 | **type** `public record Written(String sector, double amount, double leverage, double rate, boolean project)` | One loan written this month: to whom, how much, the leverage it left the borrower at, the rate it was written at, and whether it bought a building (0.7.8, for the playtest's count of loans written past the watch line ... |
-| 2912 | 1 | `public List<Written> getWrittenThisMonth()` | Every loan written this month, in the order written. |
-| 2914 | 22 | `private BusinessLoan write(String sector, double faceValue, int month, double extraAssets, boolean project)` |  |
-
-### insolvency (lines 2937-3215)
+### THE BANK READS A BORROWER FROM ITS LAST QUARTER (0.7.8, round 3) (lines 2737-2939)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 2939 | 3 | `public boolean isBorrowingBlocked(String sector)` |  |
-| 2943 | 3 | `public int getBlockedMonths(String sector)` |  |
-| 2947 | 3 | `public double getWrittenOffThisMonth(String sector)` |  |
-| 2951 | 3 | `public double getWrittenOffTotal(String sector)` |  |
-| 2955 | 3 | `public int getRestructureCount(String sector)` |  |
-| 2967 | 9 | `public void restoreWriteOffs(java.util.Map<String, Double> totals)` | Puts the write-off history back on load. |
-| 2977 | 3 | `public java.util.Map<String, Double> getWriteOffTotals()` |  |
-| 3004 | 3 | `public java.util.Map<String, Integer> getRestructureCounts()` | THE BORROWER'S RECORD IS STATE, AND IT WAS NOT CARRIED. |
-| 3008 | 3 | `public java.util.Map<String, Integer> getBlockedMonthsAll()` |  |
-| 3012 | 19 | `public void restoreCreditRecord(java.util.Map<String, Integer> counts, java.util.Map<String, Integer> blocked)` |  |
-| 3032 | 7 | `public double getTotalWrittenOff()` |  |
-| 3056 | 4 | `public boolean isInsolvent(String sector)` | Is every firm in this sector under water at once - the backstop's case? |
-| 3076 | 3 | `public double restructure(String sector)` | THE BACKSTOP: writes a sector with nothing left down to what its assets can support - RESTRUCTURE_TARGET of nothing - forgives its overdraft, counts the default on its record and shuts it out for exclusionFor(). |
-| 3089 | 126 | `public double restructure(String sector, boolean forced)` | ...or, `forced`, a sector nobody would make an interim loan to - still past the default point after the month's write-down, or its bank shut - whatever its assets read (INTERIM FINANCING, round 5): the whole sector to... |
+| 2813 | 11 | `public void recordStatement(String sector, double owed, double owned)` | One month-end reading of a sector: what it owed and what it owned, as the bank read them (Game.sectorPositions()). |
+| 2826 | 7 | `public double quarterPrincipal(String sector)` | What the sector owed, averaged over its last quarter of readings - what it owes now, with none. |
+| 2835 | 7 | `public double quarterAssets(String sector)` | ...and what it owned. |
+| 2844 | 4 | `public double getQuarterLeverage(String sector)` | The leverage the bank reads the sector at: its quarter's average debt over its average assets, 0 with no assets. |
+| 2850 | 3 | `public double getQuarterDefaultRate(String sector)` | The sector's default rate a year at the leverage its last quarter reads (getQuarterLeverage()) - the reading its price is struck on (getRiskSpread()), which the screens print beside that price. |
+| 2855 | 4 | `public int getStatementCount(String sector)` | How many readings a sector has, up to STATEMENT_MONTHS. |
+| 2861 | 5 | `public Map<String, double[]> getStatementsToSave()` | The readings, for the save: a copy, by sector name. |
+| 2868 | 10 | `public void restoreStatements(Map<String, double[]> saved)` | ...and back on load. |
+| 2880 | 3 | `public void setLendingOpen(boolean open)` | Game tells the lender each month whether the bank behind it is standing. |
+| 2884 | 3 | `public boolean isLendingOpen()` |  |
+| 2894 | 3 | `public BusinessLoan issueLoan(String sector, double faceValue, int month)` | Writes a loan of this principal - a shortfall loan, priced at what the sector will owe over the assets it has. |
+| 2899 | 3 | `public BusinessLoan issueProjectLoan(String sector, double faceValue, int month)` | ...a project's: priced with the building it buys counted in the assets, at the loan's value (projectRate()). |
+| 2910 | 1 | **type** `public record Written(String sector, double amount, double leverage, double rate, boolean project)` | One loan written this month: to whom, how much, the leverage it left the borrower at, the rate it was written at, and whether it bought a building (0.7.8, for the playtest's count of loans written past the watch line ... |
+| 2915 | 1 | `public List<Written> getWrittenThisMonth()` | Every loan written this month, in the order written. |
+| 2917 | 22 | `private BusinessLoan write(String sector, double faceValue, int month, double extraAssets, boolean project)` |  |
 
-### CAN'T PAY MEANS DEFAULT (0.7.12, round 4) (lines 3216-3313)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 3274 | 1 | **type** `public enum ShortReason` | Why the shortfall desk left a sector short (round 4). |
-| 3281 | 1 | `public ShortReason getShortReason(String sector)` | Why the shortfall desk left this sector short this month - the tighter of its limits, or its reason to refuse - or null if it was not asked. |
-| 3284 | 3 | `public void setMonthObligations(String sector, double amount)` | What the month asked this sector to pay: its costs, interest and taxes on this month's statement and the principal that fell due (EconomyManager.settleBusinessCredit()). |
-| 3287 | 1 | `public double getMonthObligations(String sector)` |  |
-| 3295 | 1 | `public double getCannotPayShort(String sector)` | What the month's bills still left unpaid in one sector when the cash-flow test struck (round 4) - lent as interim financing since round 5, or the backstop's; 0 if it did not default for want of cash. |
-| 3297 | 1 | `public double getCannotPayShare(String sector)` | ...the share of it that could not pay, h. |
-| 3299 | 1 | `public ShortReason getCannotPayReason(String sector)` | ...and why no lender stood behind it, or null. |
-| 3307 | 6 | `double cannotPayShare(String sector)` | THE CASH-FLOW TEST'S SHARE: the part of a sector whose till is short that cannot pay - its shortfall over what the month asked it to pay, all of it when that is more than the month's bills. |
-
-### INTERIM FINANCING (0.7.12, round 5) (lines 3314-3866)
+### insolvency (lines 2940-3218)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 3395 | 1 | `public double getInterimLentThisMonth(String sector)` | What the interim lender lent this sector this month, at face (round 5). |
-| 3397 | 1 | `public String getInterimRefusal(String sector)` | Why the interim lender would not lend to this sector this month, or null. |
-| 3399 | 1 | `public double getInterimMaturedThisMonth(String sector)` | The interim principal that fell due this month in this sector: repaid, or rolled by the shortfall desk. |
-| 3401 | 1 | `public double getInterimWrittenOffThisMonth(String sector)` | The interim principal a backstop wrote off this month in this sector. |
-| 3406 | 1 | `public double getBackstopInBanThisMonth(String sector)` | ...one sector's. |
-| 3409 | 4 | `public double takeInterimHanded(String sector)` | The interim loan's cash this sector's till is owed from the month's defaults, handed over once (EconomyManager.settleInsolvency()). |
-| 3415 | 5 | `public double getInterimPrincipal(String sector)` | What one sector owes on interim financing. |
-| 3422 | 5 | `public double getInterimPrincipal()` | ...every sector's. |
-| 3429 | 5 | `public int getInterimCount(String sector)` | How many interim loans one sector has outstanding. |
-| 3436 | 5 | `public int getInterimCount()` | ...every sector's. |
-| 3449 | 10 | `String interimRefusal(String sector, double cash, double loan, double handed, double writtenDown)` | THE INTERIM LENDER'S TEST: null to lend, or why not. |
-| 3461 | 7 | `double priceInterim(String sector, double faceValue)` | What an interim loan of this face would be written at: prime, the curve at the leverage its rank sees, the record and the concentration (INTERIM FINANCING). |
-| 3470 | 16 | `private InterimLoan writeInterim(String sector, double faceValue)` | Writes an interim loan: counted in the month's lending and fees like any loan, the bank paying it out at the settle. |
-| 3498 | 62 | `public double restructureInsolventSectors()` | THE MONTH'S DEFAULTS, every sector: the backstop for a sector with nothing left (restructure()), and for every other the slice of its debt whose firms fell through the default point (defaultSlice()) - or, since round ... |
-| 3576 | 3 | `public double defaultSlice(String sector)` | THE SLICE: the share of this sector's debt whose firms fell through the default point this month, monthlyDefaultShare() of it at the leverage the month's check reads (principal over getAssets(), struck after the balan... |
-| 3581 | 40 | `public double defaultSlice(String sector, double atLeast)` | ...or, if more, this share: the part of it that cannot pay this month (round 4, CAN'T PAY MEANS DEFAULT). |
-| 3627 | 1 | `public double getLoansDefaultedThisMonth(String sector)` | The loans and the bonds that defaulted this month in one sector, before recovery (0.7.12). |
-| 3628 | 1 | `public double getBondsDefaultedThisMonth(String sector)` |  |
-| 3634 | 6 | `private void recordBondWriteOff(String sector, double face)` |  |
-| 3642 | 1 | `public double getBondWrittenOffThisMonth(String sector)` | What this month's defaults took off one sector's bonds, every holder together (0.7.12). |
-| 3645 | 1 | `public double getBondWrittenOffTotal(String sector)` | ...over the city's life. |
-| 3648 | 5 | `public double getBondWrittenOffTotal()` | ...every sector's, over the city's life. |
-| 3655 | 1 | `public Map<String, Double> getBondWrittenOffTotals()` | The bondholders' losses over the city's life, by sector, for the save. |
-| 3658 | 7 | `public void restoreBondWrittenOff(Map<String, Double> totals)` | ...and back on load; an older save has none. |
-| 3677 | 1 | `public double getDefaultedThisMonth(String sector)` | The debt whose firms defaulted this month in the slice, before what its creditors recover - each instrument's write-off is its own loss given default of its part (getLoansDefaultedThisMonth(), getBondsDefaultedThisMon... |
-| 3680 | 1 | `public double getDefaultShareThisMonth(String sector)` | The share of the sector's debt that defaulted this month in the slice, h. |
-| 3683 | 1 | `public boolean wasRestructuredThisMonth(String sector)` | True when the backstop wrote this sector down whole this month. |
-| 3686 | 3 | `public double getDefaultRate(String sector)` | The sector's default rate a year at its leverage now, PD(L) - what the Bank tab shows beside its leverage. |
-| 3706 | 4 | `public boolean defaultsAreNews(String sector)` | WHETHER THIS MONTH'S DEFAULTS ARE NEWS: the backstop, or a slice at least the share that defaults a month at the default point itself - monthlyDefaultShare(INSOLVENCY_TRIGGER), 5.6% of its debt, where half the sector'... |
-| 3722 | 4 | `public double getPrincipalJudged(String sector)` |  |
-| 3728 | 8 | `public void advanceBlocks()` | Counts down the borrowing bans. |
-| 3738 | 3 | `public void setLoans(List<BusinessDebt> loans)` | save / load |
-| 3742 | 42 | `public void clearLoans()` |  |
-| 3786 | 29 | `public void printBusinessDebtInfo(int currentMonth)` | printers |
-| 3818 | 4 | `static { ... }` |  |
-| 3824 | 41 | `public void redenominate(double scale)` | Every business loan and this month's lending, in the new unit. |
+| 2942 | 3 | `public boolean isBorrowingBlocked(String sector)` |  |
+| 2946 | 3 | `public int getBlockedMonths(String sector)` |  |
+| 2950 | 3 | `public double getWrittenOffThisMonth(String sector)` |  |
+| 2954 | 3 | `public double getWrittenOffTotal(String sector)` |  |
+| 2958 | 3 | `public int getRestructureCount(String sector)` |  |
+| 2970 | 9 | `public void restoreWriteOffs(java.util.Map<String, Double> totals)` | Puts the write-off history back on load. |
+| 2980 | 3 | `public java.util.Map<String, Double> getWriteOffTotals()` |  |
+| 3007 | 3 | `public java.util.Map<String, Integer> getRestructureCounts()` | THE BORROWER'S RECORD IS STATE, AND IT WAS NOT CARRIED. |
+| 3011 | 3 | `public java.util.Map<String, Integer> getBlockedMonthsAll()` |  |
+| 3015 | 19 | `public void restoreCreditRecord(java.util.Map<String, Integer> counts, java.util.Map<String, Integer> blocked)` |  |
+| 3035 | 7 | `public double getTotalWrittenOff()` |  |
+| 3059 | 4 | `public boolean isInsolvent(String sector)` | Is every firm in this sector under water at once - the backstop's case? |
+| 3079 | 3 | `public double restructure(String sector)` | THE BACKSTOP: writes a sector with nothing left down to what its assets can support - RESTRUCTURE_TARGET of nothing - forgives its overdraft, counts the default on its record and shuts it out for exclusionFor(). |
+| 3092 | 126 | `public double restructure(String sector, boolean forced)` | ...or, `forced`, a sector nobody would make an interim loan to - still past the default point after the month's write-down, or its bank shut - whatever its assets read (INTERIM FINANCING, round 5): the whole sector to... |
+
+### CAN'T PAY MEANS DEFAULT (0.7.12, round 4) (lines 3219-3316)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3277 | 1 | **type** `public enum ShortReason` | Why the shortfall desk left a sector short (round 4). |
+| 3284 | 1 | `public ShortReason getShortReason(String sector)` | Why the shortfall desk left this sector short this month - the tighter of its limits, or its reason to refuse - or null if it was not asked. |
+| 3287 | 3 | `public void setMonthObligations(String sector, double amount)` | What the month asked this sector to pay: its costs, interest and taxes on this month's statement and the principal that fell due (EconomyManager.settleBusinessCredit()). |
+| 3290 | 1 | `public double getMonthObligations(String sector)` |  |
+| 3298 | 1 | `public double getCannotPayShort(String sector)` | What the month's bills still left unpaid in one sector when the cash-flow test struck (round 4) - lent as interim financing since round 5, or the backstop's; 0 if it did not default for want of cash. |
+| 3300 | 1 | `public double getCannotPayShare(String sector)` | ...the share of it that could not pay, h. |
+| 3302 | 1 | `public ShortReason getCannotPayReason(String sector)` | ...and why no lender stood behind it, or null. |
+| 3310 | 6 | `double cannotPayShare(String sector)` | THE CASH-FLOW TEST'S SHARE: the part of a sector whose till is short that cannot pay - its shortfall over what the month asked it to pay, all of it when that is more than the month's bills. |
+
+### INTERIM FINANCING (0.7.12, round 5) (lines 3317-3869)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 3398 | 1 | `public double getInterimLentThisMonth(String sector)` | What the interim lender lent this sector this month, at face (round 5). |
+| 3400 | 1 | `public String getInterimRefusal(String sector)` | Why the interim lender would not lend to this sector this month, or null. |
+| 3402 | 1 | `public double getInterimMaturedThisMonth(String sector)` | The interim principal that fell due this month in this sector: repaid, or rolled by the shortfall desk. |
+| 3404 | 1 | `public double getInterimWrittenOffThisMonth(String sector)` | The interim principal a backstop wrote off this month in this sector. |
+| 3409 | 1 | `public double getBackstopInBanThisMonth(String sector)` | ...one sector's. |
+| 3412 | 4 | `public double takeInterimHanded(String sector)` | The interim loan's cash this sector's till is owed from the month's defaults, handed over once (EconomyManager.settleInsolvency()). |
+| 3418 | 5 | `public double getInterimPrincipal(String sector)` | What one sector owes on interim financing. |
+| 3425 | 5 | `public double getInterimPrincipal()` | ...every sector's. |
+| 3432 | 5 | `public int getInterimCount(String sector)` | How many interim loans one sector has outstanding. |
+| 3439 | 5 | `public int getInterimCount()` | ...every sector's. |
+| 3452 | 10 | `String interimRefusal(String sector, double cash, double loan, double handed, double writtenDown)` | THE INTERIM LENDER'S TEST: null to lend, or why not. |
+| 3464 | 7 | `double priceInterim(String sector, double faceValue)` | What an interim loan of this face would be written at: prime, the curve at the leverage its rank sees, the record and the concentration (INTERIM FINANCING). |
+| 3473 | 16 | `private InterimLoan writeInterim(String sector, double faceValue)` | Writes an interim loan: counted in the month's lending and fees like any loan, the bank paying it out at the settle. |
+| 3501 | 62 | `public double restructureInsolventSectors()` | THE MONTH'S DEFAULTS, every sector: the backstop for a sector with nothing left (restructure()), and for every other the slice of its debt whose firms fell through the default point (defaultSlice()) - or, since round ... |
+| 3579 | 3 | `public double defaultSlice(String sector)` | THE SLICE: the share of this sector's debt whose firms fell through the default point this month, monthlyDefaultShare() of it at the leverage the month's check reads (principal over getAssets(), struck after the balan... |
+| 3584 | 40 | `public double defaultSlice(String sector, double atLeast)` | ...or, if more, this share: the part of it that cannot pay this month (round 4, CAN'T PAY MEANS DEFAULT). |
+| 3630 | 1 | `public double getLoansDefaultedThisMonth(String sector)` | The loans and the bonds that defaulted this month in one sector, before recovery (0.7.12). |
+| 3631 | 1 | `public double getBondsDefaultedThisMonth(String sector)` |  |
+| 3637 | 6 | `private void recordBondWriteOff(String sector, double face)` |  |
+| 3645 | 1 | `public double getBondWrittenOffThisMonth(String sector)` | What this month's defaults took off one sector's bonds, every holder together (0.7.12). |
+| 3648 | 1 | `public double getBondWrittenOffTotal(String sector)` | ...over the city's life. |
+| 3651 | 5 | `public double getBondWrittenOffTotal()` | ...every sector's, over the city's life. |
+| 3658 | 1 | `public Map<String, Double> getBondWrittenOffTotals()` | The bondholders' losses over the city's life, by sector, for the save. |
+| 3661 | 7 | `public void restoreBondWrittenOff(Map<String, Double> totals)` | ...and back on load; an older save has none. |
+| 3680 | 1 | `public double getDefaultedThisMonth(String sector)` | The debt whose firms defaulted this month in the slice, before what its creditors recover - each instrument's write-off is its own loss given default of its part (getLoansDefaultedThisMonth(), getBondsDefaultedThisMon... |
+| 3683 | 1 | `public double getDefaultShareThisMonth(String sector)` | The share of the sector's debt that defaulted this month in the slice, h. |
+| 3686 | 1 | `public boolean wasRestructuredThisMonth(String sector)` | True when the backstop wrote this sector down whole this month. |
+| 3689 | 3 | `public double getDefaultRate(String sector)` | The sector's default rate a year at its leverage now, PD(L) - what the Bank tab shows beside its leverage. |
+| 3709 | 4 | `public boolean defaultsAreNews(String sector)` | WHETHER THIS MONTH'S DEFAULTS ARE NEWS: the backstop, or a slice at least the share that defaults a month at the default point itself - monthlyDefaultShare(INSOLVENCY_TRIGGER), 5.6% of its debt, where half the sector'... |
+| 3725 | 4 | `public double getPrincipalJudged(String sector)` |  |
+| 3731 | 8 | `public void advanceBlocks()` | Counts down the borrowing bans. |
+| 3741 | 3 | `public void setLoans(List<BusinessDebt> loans)` | save / load |
+| 3745 | 42 | `public void clearLoans()` |  |
+| 3789 | 29 | `public void printBusinessDebtInfo(int currentMonth)` | printers |
+| 3821 | 4 | `static { ... }` |  |
+| 3827 | 41 | `public void redenominate(double scale)` | Every business loan and this month's lending, in the new unit. |
 

@@ -223,6 +223,15 @@ unconditionally created a bank reference on load, explaining all 18 mismatches.
 This mends the lifecycle rather than excluding a field from the save law. The
 full save and native-credit checks must be rerun on the merged model.
 
+`BKH1-merged-fast` on `a169d2102` exits 0: compile 135 seconds, merged indexes
+regenerated, zero firm Stale findings (218 soft). PID 23752 ended. It began at
+83.892% committed memory; local `java`, `javac` and `mvn` wrappers read committed
+memory immediately before each JVM, wait at 85%, and fail on a counter error.
+These are scratch-only guards, with no shared tool change. The diagnostic
+helper's clean handoff retains the baseline and method extracts at
+`../codex-BKH1-mutations/target/bkh1-mutations/`; its baseline command took 878
+seconds and started no mutant. PIDs 34392, 37148, 12340 and 35156 all ended.
+
 ★ The duration proof also holds equity strictly between minimum and target:
 eleven adequate closes retain the plan; the twelfth releases to REBUILDING,
 with no dividend. This distinguishes the chosen adequate-capital duration
