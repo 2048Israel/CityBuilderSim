@@ -18,6 +18,29 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.233 — UX3, the alert row — 2026-11-30, ready, see docs/queue/UX3-notes.md
+Every condition the game warns of is one mark under the top strip, beside the panel (UX1, mockup 7; Jerus: "appear on the
+top and you can click to open or right click to make disappear"). A new model, Alerts, holds 38 kinds, one mark each, read
+from the getters the old warnings read: the kind's icon on red or amber, a count where it stands for several, bad first, the
+newest first, eight and then "+N". Pointing tells what it is; a left click opens it in the 560 px panel (its figures, its
+last two years against the steps it worsens by, what to do, "Dismiss until it worsens"), the first page in UX2's panel; a
+right click puts it away, with an Undo. A dismissed alert is back when it worsens a step, turns bad, or still holds twelve
+months on; it leaves by itself when its condition clears. The dismissed are saved, no format bump. The inbox keeps letters
+and each alert's story. Gone: the Needs you chip, its drawer and pin, the toasts' [!] cards, the bank's card on its 16 pages,
+Trade's four. A month makes no node of the row and moves no page; AlertsCheck (new) and FrameCheck 14 hold the rules.
+
+### 0.9.232 — HBS1, a save right after a hand build reloads exactly — 2026-11-30, ready, see docs/queue/HBS1-notes.md
+A city saved before its first press reloads as the live city, to the bit: whatever was ordered, its state before the press and
+its first two months, in cash, every pool of money, the people and the goods. The state was the founding's, not the build's: the live city has struck
+none of the figures a month strikes (posts, fills, wage bills, utility prices and dispatch, the bank's branches, the world market), and a load
+struck them all, so such a save came back as a city whose first month was half struck, 1.17 in cash off at a bare founding and
+8.54 with a school ordered. A save in the founding month now strikes nothing as it loads but what the founding struck,
+its wage table (Game, THE FOUNDING MONTH). No saved
+field and no format bump; older saves in that month read right too. Bank.reset() empties the carry book it left. SaveFileCheck proves
+the kinds of build, the orders taken back, the foundings, a city mid-construction and loads into a played game, every field of the two
+games before a press among them: 197 of its 318 new checks red on main. The trace of a
+city never saved does not move. Land bought between presses (LPM1) and a new city founded in a used game (NGR1) are queued.
+
 ### 0.9.231 — KT2, the Sectors list's kept month — 2026-11-30, ready, see docs/queue/KT2-notes.md
 The nightly of 2026-11-29 read the Sectors list's kept month at 47.1 ms against KEPT_SECTORS_MS 18, from 6.16 on 0.9.215.
 On the quiet gate box 0.9.215 reads 5.3 to 5.7 ms, RES3 (0.9.216, the next merge) 46.0, main 65.9 to 71.6. Each card shows

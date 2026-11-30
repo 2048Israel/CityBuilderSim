@@ -2183,10 +2183,15 @@ public final class Freight extends Sector {
         portDivision.restore(extras);
     }
 
-    @Override
-    protected void resetExtras() {
+    /** No month has been hauled: no fleet frozen for an invoice (a founding's, HBS1). */
+    public void forgetRailService() {
         railSteamForInvoice = Double.NaN;
         railPatentForInvoice = null;
+    }
+
+    @Override
+    protected void resetExtras() {
+        forgetRailService();
         quote = OPENING_QUOTE;
         fleetKnown = false;
         java.util.Arrays.fill(carried, 0);
