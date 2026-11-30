@@ -485,6 +485,53 @@ then never opens the fund). Read now on copies whose every entry is one, by Hist
     is sold (pastEveryBid()); section 6's new lines are asked at it too (392 sales over par where the share in face costs more, where 9 were). No
     assertion changed. Reds: the cap read in face 8, the cap off 9.
 
+## REV-HO1's second look (2026-11-30; read at 72976b1d1, the four reproduced and mended)
+
+Findings 2, 3, 5, 6 and 7 of the first look stood mended. Each mutation below is the mend undone (or its part), the section run, the source put back.
+
+1. **The cohort is the contract** (HomeContracts; HomeMarketCheck 39 rewritten, 41 checks; SaveFileCheck). The loans of one month, kind (insured or not),
+   posted rate and amortization are one contract; nothing else is merged. A contract holds what a dollar first lent on it owes and pays, its rate in this
+   term, the payments left of the term and of its life; a position holds the dollars first lent on each (`lent[]` by contract id), and its balance,
+   interest and payment are their sums, restated whenever a contract moves. Every contract pays at once in advance(): principal off, one payment less;
+   at month 60 of its term it meets the day's rate and its payment is struck once over the months it has left; its last payment is what it owes and that
+   month's interest; the front of the list nobody carries is freed (free()). What an owner did not pay stands beside the contract (latePrincipal at the
+   rate it was due at, owedLoan for the interest), so the contract's own schedule is never bent by it. Gone: the vintages, HomeLoan.months(), the
+   sixtieth renewed a month, 758's 1% and 781's 18 months. Asserted: one loan alone to its 360th payment and no 361st; sixty loans of as many months and
+   rates held together against each alone, the bill, the debt and the rate to 1e-12 every month and each contract to the bit; each repaid by the payment
+   of its last month, not one before or after; a payment its own for all 60 months of a term, whatever the day's rate, and renewed at the 61st over the
+   300 left; the bound (a century of monthly loans: 360 of a kind); save and restore, the refusals, a reform's unit. Reds (of 41): months merged 5 and a
+   crash; posted rates merged 1; renewal a month early 5; renewal over the whole life 4; repaid a month early 8; the payment struck from averages: the
+   section throws; contracts not freed 2; overdue principal forgiven 3; overdue interest's rate lost 2; ids not checked on a load 2 (0 until its line also
+   swapped two); loans left behind by movers 9 of 37 (8 and 10). Equivalent: a level last payment in place of "what is owed" (the two agree to 1e-12).
+2. **The shares follow the structures** (HousingInventory.onPhysicalChange(), HomeMarket.physicalChanged(); HomeMarketCheck 41, 35 checks). The common
+   share was struck before a fire's structures were removed, and a completion or a demolition struck none. Now the inventory calls the market at the end
+   of every physical change it records (a structure stands, is finished, retired, closed or lost: they all meet there), and a remnant's title moves it
+   too. There is no conversion path (increaseQuantity() has no callers). Asserted on the account's share and the facility's, at once, at the next bill,
+   the bays' receipts paid at it, and to the bit in the city that loads and its next bill, buying off: built standing, through the gates, demolished,
+   burnt by half, a remnant. Reds (of 35): the hook off 10 (0.0228 against 0.0182 after one build); a remnant refreshes nothing 2.
+3. **A borrower still owes after a fire** (HomeMarketCheck 40 restated, 96 checks; 8 to 10's LOST kind; SaveFileCheck burns a third of the owned houses).
+   The lot and the owner's own savings pay a sale's order of claims; what they do not reach stays the owner's debt on no home: the same contracts, rates,
+   months and payments, and what was behind (HomeKey.lost, HouseholdBalance.oweOnLost()). It is billed with the cell's other fixed bills, moves with its
+   people, and leaves the city's books three ways only: paid; defaulted on through takeDefaults() at the game's own DEFAULT_RATE of those behind, the bank's
+   loss that month and the shut-out the default's (no claim on the default insurer: there is no home to sell, CMHC's cover excludes the damage, and the
+   insured's is against the borrower's default on the property); or its debtor left or died, an estate paying what its savings reach (ESTATES_PAID_ON_LOST)
+   before the heirs. The fire itself shuts nobody out and writes nothing off but what a seller's row owes (its borrower is already gone). Reality: CMHC's
+   FAQ, a borrower is "responsible for the payment of the shortfall"
+   (https://www.cmhc-schl.gc.ca/consumers/home-buying/mortgage-loan-insurance-for-consumers/faqs-mortgage-loan-insurance); after a wildfire the borrower
+   goes on owing (Fort McMurray: https://ratehub.ca/blog/the-impact-of-the-fort-mcmurray-fires-for-homeowners), a lender's relief is up to six months' deferral
+   or capitalization, not forgiveness (Sagen, May 2025, https://www.sagen.ca/wp-content/uploads/2025/05/SGN-Natural-Disaster-Lender-Update_May-2025.ENG_.BDL_-1.pdf;
+   the reviewer's: https://www.ibc.ca/stay-protected/severe-weather-centre/wildfire-season). Reds (of 96 unless
+   said): the residual forgiven 1 of 16 and the rest never reached; shut out by the fire 1; the residual at its whole balance 7; savings not reached 11; a
+   lost debt never defaults 6; an insured claim on it 2; the estate's cash not paid 1; the hole on owners only 3 and a crash; what is behind cured slowly
+   for ever 2; the estate leaves nothing for it 4 of 37; the heirs paid as well 2 of 37.
+4. **CreditCrunchCheck's order is caused** (fundTheTenants(); the known-reds row is out). The lender's own test passes it and the bank lacks the capital: the
+   fixture watches for that order from the crunch's first month and, until it has been met, gives every household a month's take-home before each month
+   (TENANT_MONTHS, 24, at most: HousingMarket funds a year's housing out of savings, so the bids, the planner's rent and the lender's rise with it). Main's
+   line stays to the letter and a stricter one follows: what the lender passed of the order, the bank had no capital for. In f8714faa4's town (the one that
+   was red: room for 466.7 households, no rent that paid a block) two months' take-home cause it at m153 (14 asked, the bank short, 7 built outright); in
+   today's the first month asks and nothing is given. Reds: nothing given, in that town, 2 (the two lines alone); the bank never short of capital 11, both
+   lines among them (after all 24 months); a lender that passes nothing 3: the stricter line and not main's.
+
 ## Where I am (2026-11-30, 16:30)
 
 Done and pushed: the mends of REV-HO1's eight, 0.9.231 to 0.9.236 merged (KT2, HBS1, UX3, KTO1, WM1, GB7, ASH4-A), HomeMarketCheck 1-40 (1,159 checks).
