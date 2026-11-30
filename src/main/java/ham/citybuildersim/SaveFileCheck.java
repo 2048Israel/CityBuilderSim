@@ -4766,7 +4766,7 @@ public class SaveFileCheck {
         assertTrue("(b) ...and loads at its month", back.getLoadFailure() == null && back.getMonth() == live.getMonth());
         HomeMarket.Snapshot ls = hm.snapshot(), bs = bm.snapshot();
         assertTrue("(b) the titles: every holder's homes, occupied and listed, exactly", HomeMarketCheck.jsonOf(inv.forSave()).equals(HomeMarketCheck.jsonOf(HomeMarketCheck.invOf(back).forSave())));
-        assertTrue("(b) the positions: every cell's and kind's homes, basis, balance, rate and months weights, behind and owed, exactly",
+        assertTrue("(b) the positions: every cell's and kind's homes, basis, balance, rate weight, payment, vintage, behind and owed, exactly",
                 HomeMarketCheck.jsonOf(live.getHouseholdBalance().homePositionsForSave()).equals(HomeMarketCheck.jsonOf(back.getHouseholdBalance().homePositionsForSave()))
                         && !live.getHouseholdBalance().homePositionsForSave().isEmpty());
         assertTrue("(b) the quotes, last trades, staleness, listings and the struck charges of every class, exactly",
@@ -4774,6 +4774,14 @@ public class SaveFileCheck {
         assertTrue("(b) the seller cohorts, exactly", HomeMarketCheck.jsonOf(ls.cohorts).equals(HomeMarketCheck.jsonOf(bs.cohorts)) && !ls.cohorts.isEmpty());
         assertTrue("(b) the common accounts, exactly", HomeMarketCheck.jsonOf(ls.accounts).equals(HomeMarketCheck.jsonOf(bs.accounts)) && !ls.accounts.isEmpty());
         assertTrue("(b) the month's flows, exactly", HomeMarketCheck.jsonOf(ls.flows).equals(HomeMarketCheck.jsonOf(bs.flows)) && !ls.flows.isEmpty());
+        boolean facility = false;
+        for (Parking.PoolState ps : live.getSectors().realEstate().parking().forSave().pools) facility |= ps.commonCarry > 0 && ps.service > 0;
+        assertTrue("(b) the facilities the owners share: what one costs its owners, its manager's service and the calls, exactly", facility
+                && HomeMarketCheck.jsonOf(live.getSectors().realEstate().parking().forSave()).equals(HomeMarketCheck.jsonOf(back.getSectors().realEstate().parking().forSave())));
+        Sector.Ledger lp = live.getSectors().realEstate().pending(), bp = back.getSectors().realEstate().pending();
+        assertTrue("(b) what Real Estate paid on as the owners' agent, in its open ledger and its statement, exactly (" + lp.upkeepAsAgent + ", " + live.getSectors().realEstate().statement().upkeepAsAgent + ")",
+                lp.upkeepAsAgent == bp.upkeepAsAgent && lp.upkeepSold == bp.upkeepSold && live.getSectors().realEstate().statement().upkeepAsAgent > 0
+                        && live.getSectors().realEstate().statement().upkeepAsAgent == back.getSectors().realEstate().statement().upkeepAsAgent);
         assertTrue("(b) the bank's home book", Double.compare(live.getBank().getHomeMortgageBook(), back.getBank().getHomeMortgageBook()) == 0 && live.getBank().getHomeMortgageBook() > 0);
         assertTrue("(b) a load trades nothing: no closing in the loaded month's flows beyond the saved ones", bm.closedHomes(0) + bm.closedHomes(1) + bm.closedHomes(2) + bm.closedHomes(3)
                 == hm.closedHomes(0) + hm.closedHomes(1) + hm.closedHomes(2) + hm.closedHomes(3));

@@ -4706,7 +4706,7 @@ public class Game {
             // HO1: the owners' bills: the unit charges the home market struck at the end of last month, and the rate a renewing loan reprices to today.
             var homeCharges = getSectors().realEstate().homeMarket();
             householdBalance.setHomeTerms(k -> homeCharges.charge(new HousingInventory.Key(k.recipe(), k.dwelling())),
-                    insured -> bank.homeMortgageRate(debtManager.getPolicyRate(), insured));
+                    insured -> bank.homeMortgageRate(debtManager.getPolicyRate(), insured), getMonth());
             householdBalance.advanceMonth(families, disposable,
                     households.rentPerHousehold(), fees, actualShopping,
                     // The bank's household rate, which each household's own

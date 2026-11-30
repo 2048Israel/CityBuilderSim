@@ -133,7 +133,7 @@ public final class HomeMarket {
         public int recipe;
         public String dwelling;
         public boolean insured;
-        public double homes, basis, balance, rateWeight, monthsWeight, owedLoan, owedFee, owedTax, owedCost;
+        public double homes, basis, balance, rateWeight, owedLoan, owedFee, owedTax, owedCost;
         public int age;
         public Cohort() { }
         Key key() { return new Key(recipe, dwelling); }
@@ -141,17 +141,17 @@ public final class HomeMarket {
         Cohort copy() {
             Cohort c = new Cohort();
             c.kind = kind; c.cell = cell; c.recipe = recipe; c.dwelling = dwelling; c.insured = insured; c.age = age;
-            c.homes = homes; c.basis = basis; c.balance = balance; c.rateWeight = rateWeight; c.monthsWeight = monthsWeight;
+            c.homes = homes; c.basis = basis; c.balance = balance; c.rateWeight = rateWeight;
             c.owedLoan = owedLoan; c.owedFee = owedFee; c.owedTax = owedTax; c.owedCost = owedCost;
             return c;
         }
         /** Every total times f: the share of the row that a sale takes is f, what stays is 1 - f. */
         void scale(double f) {
-            homes *= f; basis *= f; balance *= f; rateWeight *= f; monthsWeight *= f;
+            homes *= f; basis *= f; balance *= f; rateWeight *= f;
             owedLoan *= f; owedFee *= f; owedTax *= f; owedCost *= f;
         }
         void money(double s) {
-            basis *= s; balance *= s; rateWeight *= s; monthsWeight *= s; owedLoan *= s; owedFee *= s; owedTax *= s; owedCost *= s;
+            basis *= s; balance *= s; rateWeight *= s; owedLoan *= s; owedFee *= s; owedTax *= s; owedCost *= s;
         }
     }
 
@@ -855,7 +855,7 @@ public final class HomeMarket {
                 return n;
             });
             c.homes += homes; c.basis += p.basis * share; c.balance += p.balance * share; c.rateWeight += p.rateWeight * share;
-            c.monthsWeight += p.monthsWeight * share; c.owedLoan += p.owedLoan * share; c.owedFee += p.owedFee * share;
+            c.owedLoan += p.owedLoan * share; c.owedFee += p.owedFee * share;
             c.owedTax += p.owedTax * share; c.owedCost += p.owedCost * share;
             recipes.add(key.recipe());
         }
@@ -933,9 +933,9 @@ public final class HomeMarket {
         if (!reBuys) {
             HomePosition pos = new HomePosition();
             pos.homes = q; pos.basis = gross; pos.balance = loan; pos.rateWeight = rate * loan;
-            pos.monthsWeight = HomeLoan.AMORTIZATION_MONTHS * loan;
+            pos.payment = HomeLoan.payment(loan, rate, HomeLoan.AMORTIZATION_MONTHS);
             try {
-                balance.addHomes(buyerCell, new HomeKey(l.key.recipe(), l.key.dwelling(), insured), pos, cash);
+                balance.addHomes(buyerCell, new HomeKey(l.key.recipe(), l.key.dwelling(), insured, loan > 0 ? HomeLoan.vintage(game.getMonth()) : HomeLoan.PAID), pos, cash);
             } catch (IllegalArgumentException refused) {
                 return Closed.NONE;
             }
@@ -1661,15 +1661,16 @@ public final class HomeMarket {
             double[] v = groups.computeIfAbsent(gk, x -> new double[6]);
             members.computeIfAbsent(gk, x -> new ArrayList<>()).add(k);
             v[0] += done[k]; v[1] += t.gross(); v[2] += t.loan(); v[3] += m.rate(t.insured()) * t.loan();
-            v[4] += HomeLoan.AMORTIZATION_MONTHS * t.loan(); v[5] += t.cash();
+            v[4] += HomeLoan.payment(t.loan(), m.rate(t.insured()), HomeLoan.AMORTIZATION_MONTHS); v[5] += t.cash();
         }
+        int vintage = HomeLoan.vintage(game.getMonth());
         for (Map.Entry<GroupKey, double[]> e : groups.entrySet()) {
             GroupKey gk = e.getKey();
             double[] v = e.getValue();
             HomePosition pos = new HomePosition();
-            pos.homes = v[0]; pos.basis = v[1]; pos.balance = v[2]; pos.rateWeight = v[3]; pos.monthsWeight = v[4];
+            pos.homes = v[0]; pos.basis = v[1]; pos.balance = v[2]; pos.rateWeight = v[3]; pos.payment = v[4];
             try {
-                balance.addHomes(gk.cell(), new HomeKey(gk.key().recipe(), gk.key().dwelling(), gk.insured()), pos, v[5]);
+                balance.addHomes(gk.cell(), new HomeKey(gk.key().recipe(), gk.key().dwelling(), gk.insured(), v[2] > 0 ? vintage : HomeLoan.PAID), pos, v[5]);
             } catch (IllegalArgumentException refused) {
                 for (int k : members.get(gk)) done[k] = 0;
             }
@@ -1812,7 +1813,7 @@ public final class HomeMarket {
             for (Cohort c : s.cohorts == null ? List.<Cohort>of() : s.cohorts) {
                 if (c == null || c.kind == null || c.dwelling == null || c.age < 0) throw new IllegalArgumentException("Invalid home market cohort");
                 finite(c.homes, "homes"); finite(c.basis, "basis"); finite(c.balance, "balance"); finite(c.rateWeight, "rate weight");
-                finite(c.monthsWeight, "months weight"); finite(c.owedLoan, "owed loan"); finite(c.owedFee, "owed fee");
+                finite(c.owedLoan, "owed loan"); finite(c.owedFee, "owed fee");
                 finite(c.owedTax, "owed tax"); finite(c.owedCost, "owed cost");
                 if (!(c.homes > 0) || (c.kind == Kind.OUTBOUND) != (c.cell == null)) throw new IllegalArgumentException("Invalid home market cohort");
                 if (held.put(new CohortKey(c.kind, c.cell, c.recipe, c.dwelling, c.insured), c.copy()) != null)

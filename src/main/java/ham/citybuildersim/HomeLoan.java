@@ -85,6 +85,31 @@ public final class HomeLoan {
         return balance * r / -Math.expm1(-months * Math.log1p(r));
     }
 
+    /**
+     * The months a level payment takes to repay a balance at the annual rate: payment()'s inverse, no less than one and no more than
+     * AMORTIZATION_MONTHS (a payment that would take longer, or never, is struck again over it when it renews).
+     */
+    public static double months(double balance, double annualRate, double payment) {
+        if (!(balance > 0)) return 1;
+        if (!(payment > 0)) return AMORTIZATION_MONTHS;
+        double r = Math.max(0, annualRate) / 12, n;
+        if (r <= 0) n = balance / payment;
+        else {
+            double x = balance * r / payment;
+            n = x < 1 ? -Math.log1p(-x) / Math.log1p(r) : AMORTIZATION_MONTHS;
+        }
+        return Math.max(1, Math.min(AMORTIZATION_MONTHS, n));
+    }
+
+    /** The five-year term a loan closed in a month belongs to (HO1, REV-HO1 1): loans of one vintage have within a term of each other left to run. */
+    public static int vintage(int month) { return Math.floorDiv(month, TERM_MONTHS); }
+
+    /** The vintage of a home with nothing left to pay on it: every loan's, once it is repaid. */
+    public static final int PAID = Integer.MIN_VALUE;
+
+    /** The most vintages a kind of loan is kept in: an amortization's six and two terms of arrears; what is left of an older one is the oldest's. */
+    public static final int VINTAGES = 8;
+
     /** Whether a down payment (a share of the price) is under the line below which the loan must be insured. */
     public static boolean insured(double down) {
         return down < INSURED_BELOW - TOLERANCE;

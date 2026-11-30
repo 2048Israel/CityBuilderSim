@@ -6945,7 +6945,7 @@ public class HouseholdBalance {
     }
 
     private static void scaleHomeMoney(Household.HomePosition p, double scale) {
-        p.basis *= scale;  p.balance *= scale;  p.rateWeight *= scale;  p.monthsWeight *= scale;
+        p.basis *= scale;  p.balance *= scale;  p.rateWeight *= scale;  p.payment *= scale;
         p.owedLoan *= scale;  p.owedFee *= scale;  p.owedTax *= scale;  p.owedCost *= scale;
     }
 
@@ -7140,7 +7140,8 @@ public class HouseholdBalance {
         public int recipe;
         public String dwelling;
         public boolean insured;
-        public double homes, basis, balance, rateWeight, monthsWeight, behind, owedLoan, owedFee, owedTax, owedCost;
+        public int vintage;
+        public double homes, basis, balance, rateWeight, payment, behind, owedLoan, owedFee, owedTax, owedCost;
     }
 
     /** Every position in the cells, per household, cell by cell and kind by kind, for the save. */
@@ -7148,9 +7149,9 @@ public class HouseholdBalance {
         java.util.List<HomeRow> rows = new java.util.ArrayList<>();
         for (Household c : cells) for (java.util.Map.Entry<Household.HomeKey, Household.HomePosition> e : c.homes.entrySet()) {
             HomeRow r = new HomeRow();
-            r.cell = c.key(); r.recipe = e.getKey().recipe(); r.dwelling = e.getKey().dwelling(); r.insured = e.getKey().insured();
+            r.cell = c.key(); r.recipe = e.getKey().recipe(); r.dwelling = e.getKey().dwelling(); r.insured = e.getKey().insured(); r.vintage = e.getKey().vintage();
             Household.HomePosition p = e.getValue();
-            r.homes = p.homes; r.basis = p.basis; r.balance = p.balance; r.rateWeight = p.rateWeight; r.monthsWeight = p.monthsWeight;
+            r.homes = p.homes; r.basis = p.basis; r.balance = p.balance; r.rateWeight = p.rateWeight; r.payment = p.payment;
             r.behind = p.behind; r.owedLoan = p.owedLoan; r.owedFee = p.owedFee; r.owedTax = p.owedTax; r.owedCost = p.owedCost;
             rows.add(r);
         }
@@ -7169,11 +7170,11 @@ public class HouseholdBalance {
             Household c = homeCell(r.cell);
             if (r.dwelling == null) throw new IllegalArgumentException("A home row of " + r.cell + " has no dwelling");
             Household.HomePosition p = new Household.HomePosition();
-            p.homes = r.homes; p.basis = r.basis; p.balance = r.balance; p.rateWeight = r.rateWeight; p.monthsWeight = r.monthsWeight;
+            p.homes = r.homes; p.basis = r.basis; p.balance = r.balance; p.rateWeight = r.rateWeight; p.payment = r.payment;
             p.behind = r.behind; p.owedLoan = r.owedLoan; p.owedFee = r.owedFee; p.owedTax = r.owedTax; p.owedCost = r.owedCost;
             checkHomeAmounts(p, "A home row of " + r.cell, HOME_DUST);
             loaded.computeIfAbsent(c.key(), k -> new java.util.TreeMap<>())
-                    .computeIfAbsent(new Household.HomeKey(r.recipe, r.dwelling, r.insured), k -> new Household.HomePosition()).addScaled(p, 1);
+                    .computeIfAbsent(new Household.HomeKey(r.recipe, r.dwelling, r.insured, r.vintage), k -> new Household.HomePosition()).addScaled(p, 1);
         }
         for (java.util.Map.Entry<String, java.util.TreeMap<Household.HomeKey, Household.HomePosition>> e : loaded.entrySet()) {
             double owners = 0;
@@ -7189,8 +7190,8 @@ public class HouseholdBalance {
     }
 
     /* ----- the owners' bills (HO1) -----
-       Each month's settlement bills every position of the cell as it opens: the mortgage's annuity at the position's average rate and months
-       left, and per home the unit charges Game struck last month (tax to the treasury, the common fee to the recipe's account, the
+       Each month's settlement bills every position of the cell as it opens: the mortgages' own level payments (the position's payment sum,
+       the interest on the balance first and the rest of it principal), and per home the unit charges Game struck last month (tax to the treasury, the common fee to the recipe's account, the
        private costs to Real Estate), and a share (HomeMarket.CURE) of everything already owed. They are fixed bills with the fees. What the
        cell's owners could not fund (their share of its unfunded hole, capped at the bill) is not paid to anybody: it becomes arrears on the
        positions (the interest and the charges owed, the scheduled principal staying in the balance, homes behind) and leaves the unfunded
@@ -7201,25 +7202,27 @@ public class HouseholdBalance {
     /** ...and the rate a renewing loan reprices to today, insured or not (Bank.homeMortgageRate at the policy rate): none keeps each position's own average. */
     private java.util.function.ToDoubleFunction<Boolean> homeRate = null;
 
-    /** Sets where the owners' unit charges and the day's mortgage rate come from: Game sets both before each settlement. Null charges are none. */
-    public void setHomeTerms(java.util.function.Function<Household.HomeKey, HomeMarket.Charge> charges, java.util.function.ToDoubleFunction<Boolean> rate) {
+    /** The month the settlement bills, which says which vintages are old (HomeLoan.VINTAGES). */
+    private int homeMonth;
+
+    /** Sets where the owners' unit charges and the day's mortgage rate come from, and the month: Game sets them before each settlement. Null charges are none. */
+    public void setHomeTerms(java.util.function.Function<Household.HomeKey, HomeMarket.Charge> charges, java.util.function.ToDoubleFunction<Boolean> rate, int month) {
         this.homeCharges = charges == null ? k -> null : charges;
         this.homeRate = rate;
+        this.homeMonth = month;
     }
 
     /** One position's bill for the month, per household of its cell: the loan's payment split into interest and principal, the unit charges on its homes, and the cure of what is owed. */
     private static final class OwnerLine {
         final Household.HomeKey key;
         final Household.HomePosition p;
-        final double rbar, nbar, interest, principal, tax, fee, cost, cureLoan, cureTax, cureFee, cureCost;
+        final double rbar, interest, principal, tax, fee, cost, cureLoan, cureTax, cureFee, cureCost;
         OwnerLine(Household.HomeKey key, Household.HomePosition p, HomeMarket.Charge ch) {
             this.key = key; this.p = p;
             double bal = Math.max(0, p.balance);
             rbar = bal > 0 ? Math.max(0, p.rateWeight / bal) : 0;
-            nbar = bal > 0 ? Math.max(0, p.monthsWeight / bal) : 0;
-            double pay = HomeLoan.payment(bal, rbar, nbar);
             interest = bal * rbar / 12;
-            principal = Math.max(0, Math.min(bal, pay - interest));
+            principal = Math.max(0, Math.min(bal, p.payment - interest));
             tax = ch == null ? 0 : p.homes * ch.tax();
             fee = ch == null ? 0 : p.homes * ch.fee();
             cost = ch == null ? 0 : p.homes * ch.ownerCost();
@@ -7272,7 +7275,9 @@ public class HouseholdBalance {
      * Pays a cell's owner bills after its settlement: the unpaid part is the lesser of the bill and the cell's unfunded hole times its
      * owners' share (the hole is spread over its households), the paid fraction f of every part is recorded for its recipient, and the rest
      * is arrears (the interest, tax, fee and cost owed; the scheduled principal stays in the balance; homes behind rise with the share
-     * unpaid and fall as the owed is cured). The loans then amortize by what was paid and a sixtieth of each renews at today's rate.
+     * unpaid and fall as the owed is cured). The loans then amortize by what was paid, and a sixtieth of each renews: its balance at
+     * today's rate, its payment struck again over the months it has left (HomeLoan.months()), so a renewal at the rate it had changes
+     * nothing. A loan repaid leaves its vintage for PAID, and what is left of a vintage past the last kept joins the oldest.
      */
     private void payOwnerBills(Household c, java.util.List<OwnerLine> lines, double bill) {
         double unpaid = Math.min(bill, Math.max(0, c.unfunded) * c.owners());
@@ -7305,11 +7310,37 @@ public class HouseholdBalance {
             // the loan: the scheduled principal paid comes off, a sixtieth renews at the day's rate, and a month of the term has gone
             double balance = Math.max(0, p.balance - f * l.principal);
             double now = homeRate == null ? l.rbar : homeRate.applyAsDouble(l.key.insured());
+            if (!Double.isFinite(now)) now = l.rbar;
+            now = Math.max(0, now);
             p.balance = balance;
-            p.rateWeight = balance * ((1 - renew) * l.rbar + renew * (Double.isFinite(now) ? Math.max(0, now) : l.rbar));
-            p.monthsWeight = balance * Math.max(0, l.nbar - 1);
+            p.rateWeight = balance * ((1 - renew) * l.rbar + renew * now);
+            if (!(balance > 0)) p.payment = 0;
+            else if (now != l.rbar) p.payment = (1 - renew) * p.payment + renew * HomeLoan.payment(balance, now, HomeLoan.months(balance, l.rbar, p.payment));
         }
         c.unfunded = Math.max(0, c.unfunded - unpaid);
+        keepVintages(c);
+    }
+
+    /** One cell's owner bills alone, with `hole` a household it could not fund, settled as advanceMonth() settles them, and what they came to a household: the harness's month. */
+    double settleOwners(Household c, double hole) {
+        java.util.List<OwnerLine> lines = ownerLinesOf(c);
+        double bill = 0;
+        for (OwnerLine l : lines) bill += l.total();
+        c.unfunded = hole;
+        if (bill > 0) payOwnerBills(c, lines, bill);
+        return bill;
+    }
+
+    /** Moves what a cell has repaid to PAID, and what it has left of a vintage past the last kept to the oldest (HomeLoan.VINTAGES). */
+    private void keepVintages(Household c) {
+        int oldest = HomeLoan.vintage(homeMonth) - HomeLoan.VINTAGES + 1;
+        for (Household.HomeKey k : new java.util.ArrayList<>(c.homes.keySet())) {
+            Household.HomePosition p = c.homes.get(k);
+            int to = !(p.balance > 0) && p.payment == 0 && p.rateWeight == 0 ? HomeLoan.PAID : k.vintage() != HomeLoan.PAID && k.vintage() < oldest ? oldest : k.vintage();
+            if (to == k.vintage()) continue;
+            c.homes.remove(k);
+            c.homes.computeIfAbsent(k.of(to), x -> new Household.HomePosition()).addScaled(p, 1);
+        }
     }
 
     /** The month's owner bills PAID, totals over the households (HO1): the principal the bank was paid, of insured loans or all of them. */

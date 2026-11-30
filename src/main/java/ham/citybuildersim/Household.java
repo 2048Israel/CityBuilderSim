@@ -378,10 +378,16 @@ public abstract class Household {
     }
 
     /**
-     * WHAT KIND OF HOME A POSITION IS (HO1): the recipe it was built from, the dwelling's type and whether it is insured.
-     * Ordered by recipe, then dwelling, then insured, so every walk over the positions is the same walk.
+     * WHAT KIND OF HOME A POSITION IS (HO1): the recipe it was built from, the dwelling's type, whether its loan is insured and the
+     * five-year term the loan was made in (HomeLoan.vintage(); PAID when nothing is owed). Loans of two vintages are two positions
+     * (REV-HO1 1): pooled, the one's payments would go on into what is left of the other. Ordered by recipe, then dwelling, then
+     * insured, then vintage, so every walk over the positions is the same walk.
      */
-    public record HomeKey(int recipe, String dwelling, boolean insured) implements Comparable<HomeKey> {
+    public record HomeKey(int recipe, String dwelling, boolean insured, int vintage) implements Comparable<HomeKey> {
+        /** A city's first vintage. */
+        public HomeKey(int recipe, String dwelling, boolean insured) { this(recipe, dwelling, insured, 0); }
+        /** The same kind of home, its loan another vintage's. */
+        public HomeKey of(int vintage) { return new HomeKey(recipe, dwelling, insured, vintage); }
         @Override public int compareTo(HomeKey o) {
             int c = Integer.compare(recipe, o.recipe);
             if (c != 0) return c;
@@ -391,7 +397,8 @@ public abstract class Household {
                 c = dwelling.compareTo(o.dwelling);
                 if (c != 0) return c;
             }
-            return Boolean.compare(insured, o.insured);
+            c = Boolean.compare(insured, o.insured);
+            return c != 0 ? c : Integer.compare(vintage, o.vintage);
         }
     }
 
@@ -400,14 +407,15 @@ public abstract class Household {
      * home in one cell. In a cell's own ledger every figure is PER HOUSEHOLD of the cell (the class header's rule), so
      * the homes are the share of households owning that kind (the cell's owners() sum these, and are at most 1); the
      * same class holds a TOTAL when a caller carries one (HouseholdBalance.HomeFlow, addHomes()), and says which.
-     * `behind` is a count of homes, like `homes`; the weights are a rate or the months left times the balance, so an
-     * average is a weight over the balance.
+     * `behind` is a count of homes, like `homes`; the rate weight is the rate times the balance, so the average rate is it
+     * over the balance. `payment` is the sum of the loans' own level payments a month, a contract's and not an average's: another
+     * loan joining adds its own to it and changes no other's (REV-HO1 1).
      */
     public static final class HomePosition {
         /** The fields in the order a stock list walks them: the six that describe the homes, then the four arrears. */
         public static final int FIELDS = 10;
-        /** Homes owned (a count); what they cost (basis); the mortgage balance; rate x balance; months left x balance; homes in arrears (a count). */
-        public double homes, basis, balance, rateWeight, monthsWeight, behind;
+        /** Homes owned (a count); what they cost (basis); the mortgage balance; rate x balance; the loans' level payments a month; homes in arrears (a count). */
+        public double homes, basis, balance, rateWeight, payment, behind;
         /** The arrears owed on the homes behind: the loan's payments, the lender's fees, the property tax and the upkeep. */
         public double owedLoan, owedFee, owedTax, owedCost;
 
@@ -418,7 +426,7 @@ public abstract class Household {
                 case 1: return basis;
                 case 2: return balance;
                 case 3: return rateWeight;
-                case 4: return monthsWeight;
+                case 4: return payment;
                 case 5: return behind;
                 case 6: return owedLoan;
                 case 7: return owedFee;
@@ -435,7 +443,7 @@ public abstract class Household {
                 case 1: basis = v; break;
                 case 2: balance = v; break;
                 case 3: rateWeight = v; break;
-                case 4: monthsWeight = v; break;
+                case 4: payment = v; break;
                 case 5: behind = v; break;
                 case 6: owedLoan = v; break;
                 case 7: owedFee = v; break;
@@ -1671,7 +1679,7 @@ public abstract class Household {
         recountBonds();
         // ...and the homes' money (HO1): the cost, the mortgage and what is owed; the homes and the homes behind are counts, and the rate and months are in their weights.
         for (HomePosition p : homes.values()) {
-            p.basis *= scale;  p.balance *= scale;  p.rateWeight *= scale;  p.monthsWeight *= scale;
+            p.basis *= scale;  p.balance *= scale;  p.rateWeight *= scale;  p.payment *= scale;
             p.owedLoan *= scale;  p.owedFee *= scale;  p.owedTax *= scale;  p.owedCost *= scale;
         }
         /*

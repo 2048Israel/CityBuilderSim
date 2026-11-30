@@ -1863,7 +1863,7 @@ public class ScaleCheck {
         if (d.has("homeMarket") && !d.get("homeMarket").isJsonNull()) {
             JsonObject homes = d.getAsJsonObject("homeMarket");
             named(homes.get("classes"), k, "tradeQuantity", "tradeValue", "listedVacant", "listedOccupied");
-            named(homes.get("cohorts"), k, "homes", "basis", "balance", "rateWeight", "monthsWeight", "owedLoan", "owedFee", "owedTax", "owedCost");
+            named(homes.get("cohorts"), k, "homes", "basis", "balance", "rateWeight", "owedLoan", "owedFee", "owedTax", "owedCost");
             named(homes.get("accounts"), k, "cash", "callDue", "callService", "due", "received", "paid", "facility", "drawn");
             whole(homes, "flows", k);
         }
