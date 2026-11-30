@@ -34,12 +34,13 @@ figure by district, which is a model batch.
 
 | file | what |
 |---|---|
-| `MapBuildings` (new, 214) | the pure model the screens draw: whose, the card, the lit sets |
-| `CityMap` (+111), `LandMap` (+8), `BuildCard` (+7) | read-only: what stands where, the building of a painted plot, one that stands' figure |
-| `ui/MapCards` (new, 515), `ui/MapLit` (new, 240) | the card, the legend, the lit set |
-| `ui/MapView` (+142), `ui/Frame` (+26) | the hooks: a click reported, a set lit, what follows a frame drawn, Esc |
+| `MapBuildings` (new, 232) | the pure model the screens draw: whose, the card, the lit sets |
+| `CityMap` (+251), `LandMap` (+8), `BuildCard` (+16, BMD1's lines in it) | read-only: what stands where, the building of a painted plot, one that stands' figure |
+| `ui/MapCards` (new, 523), `ui/MapLit` (new, 338) | the card, the legend, the lit set |
+| `ui/MapView` (+160), `ui/Frame` (+37) | the hooks: a click reported, a set lit, what follows a frame drawn, Esc |
+| `InputLog`, `InputTimeline`, `ui/InputRecorder`, `ui/ReplayMode`, `ui/FollowRules`, `ui/UserInterface` | REV-UX5 1: the plain ground's view and its card in a recording |
 | `GamePrefs` (-6) | the key's saved fold |
-| `MapHooksCheck` (new, 725), `ui/MapBench` (new, 437), `UiSteadyCheck`, `ui/SteadyBench`, `ui/PagePictures` | the checks and the pictures |
+| `MapHooksCheck` (new, 1,127), `ui/MapBench` (new, 554), `ReplayCheck`, `UiSteadyCheck`, `ui/SteadyBench`, `ui/PagePictures` | the checks and the pictures |
 
 `ui/MiniMapFrame.java` is in the brief's list and is untouched: the hooks are the big map's, and the small one's
 clicks move it. How the map draws its ground is untouched: one line of `MapView`'s draw calls `lit.draw()` after it.
@@ -56,8 +57,8 @@ clicks move it. How the map draws its ground is untouched: one line of `MapView`
 3. ★ **On-site buildings have no place on the map**, so mockup 2's "its sites dashed" cannot be drawn: the legend and
    the card give how many are on site.
 4. ★ **The card and the lit set are the plain ground's.** With the land office's tools a click is its offers' and
-   nothing is lit. A click reads a building at the two nearest scales, where the map draws them one by one; further
-   out it opens nothing. A quay is its terminal's and is not clicked.
+   nothing is lit. A click reads a building at the nearest scale (L0, 3.2 px a plot and closer), where the map draws
+   them one by one; further out it opens nothing (REV-UX5 5: the next scale paints blocks, and was read too). A quay is its terminal's and is not clicked.
 5. ★ **The card stays under a wide page** and is there when the map comes back; the land office's tools, the menu,
    another city and its building pulled down put it away. Its link closes it.
 6. ★ **Esc closes the card first**, then a set lit by hand, then what Esc did before (Frame's, the menu's).
@@ -77,7 +78,7 @@ clicks move it. How the map draws its ground is untouched: one line of `MapView`
 
 ## 3. The checks
 
-- **MapHooksCheck** (new, 10 sections, about 60 s): all OK. 174 kinds' owners (the city's, the sectors', the bank's);
+- **MapHooksCheck** (new, 13 sections since REV-UX5, section 9 below): all OK. 174 kinds' owners (the city's, the sectors', the bank's);
   every kind's card figure against its getter; what stands where against the painter's plots on the coast fixture,
   plot for plot (166 kinds painted); a click on each of the 149 kinds the young town draws (52 the city's, 96 the
   market's, 1 the bank's); closing, Esc, ×, pulled down, a month; the lit set pixel for pixel (the canvas differs
@@ -157,7 +158,7 @@ New pages, the branch's alone: `124-map-card`, `125-map-lit`, `126-map-panel`. L
 - The card beside a school: "The city's" in pink, "seats 300 children", Staff 24 of 48 and its bar, $2,618 a month, "The only
   one", "Education › Basic ladder ›". Beside a Community Health Centre: serves 6,230 people, 36 of 69, $507k, "One of 11".
 - A sector's works lit: the outlines stand clear of the neighbours, the legend under the alert marks at the left, the
-  count of each kind, "Click one for its card", the link back.
+  count of each kind, "Up close, click one for its card" (its words since REV-UX5 5), the link back.
 - The panel: the legend beside the panel's edge, the page and the map in one picture.
 - The button beside the path: clear of the alert marks on a wide page, and of the path's last word.
 - At 1,536 nothing overlaps: the card, the legend, the marks, the key's button and the zoom.
@@ -192,3 +193,85 @@ thread waiting on `EarthData`'s lock; its holder a `globe-picture` thread inside
 for it and `city-map` run at `Thread.MIN_PRIORITY`. Java's priorities are Windows' own, so a low thread beside a full set of
 normal ones is starved, and the window waits on it. `-XX:-UseThreadPriorities` cleared it, and every picture here was run
 with it. A player with a busy PC can meet it. Queued as **EDL1** (the ship file); not this batch's, which draws no terrain.
+
+## 9. REV-UX5's findings
+
+The review of a9f9c0343 (eight findings). Each was checked against the source and **all eight stand**; seven are mended
+here and the eighth is the merge's one step.
+
+1. **A recorded click had no view (P1).** The log kept the land office's map alone. Now the plain ground's view is logged too
+   (`UserInterface.loggedMapView()`), as a MAP_VIEW with a bit of its own (`InputLog.PLAIN` beside `GLOBE`; a land office's
+   view still writes 0 or 1 and reads as it did, so old logs play as before and no format moved), polled a frame as the land
+   office's is and **logged again before a press or a release when it moved since**, to the last digit. Follow puts it on
+   before the click it is for, also while catching up, and takes a page over the ground away when the log is on it.
+   ★ The building opened is logged as well (a new kind, CARD, at the end of `InputLog.Kind`): a click is read off the painted
+   tiles, and a month just loaded in Follow may have none under the point yet, so the card shown is the one the sitting had
+   whatever the copy has painted. ★ A month loaded whole in Follow keeps the plain ground's view, card and lit set, as the
+   land office's map was kept; before, every month of a sitting put them away.
+2. **The lit frame and the pointer cost the city (P1).** Now by the tile: a district's plan is handed out as it stands
+   (`CityMap.standOf()`, the same object until the plan or its packing is redrawn), a frame counts the lit on each tile in
+   view once a plan and decides on the 4,000 **before one building is made**; the yards and the shore's works are indexed by
+   tile once a change of the map (`changes()`), with their types; a pointer reads its own tile's boxes; the far districts are
+   kept in rows. Measured on a copy of slot 7 (Rome, month 1,693, 280,783 buildings, 47 districts; the probe in front of the
+   same classes, the branch before and after, 1,920x1,080, medians of 12 on the laptop beside other sessions):
+
+   | Rome, Real Estate lit (250,283 standing) | before: first, again, panned (ms) | after |
+   |---|---|---|
+   | 8 px a plot, tiles tinted | 2.02, 1.99, 1.96 | 0.50, 0.13, 0.11 |
+   | 3.2 px | 4.56, 2.91, 2.82 | 0.38, 0.06, 0.03 |
+   | 1.6 px | 11.64, 9.32, 9.26 | 0.67, 0.11, 0.10 |
+   | 0.8 px and out, districts | 0.20, 0.03, 0.02 | 0.20, 0.01, 0.01 |
+   | Manufacturing (1,185), 1.6 px, 337 outlined | 0.86, 0.26, 0.38 | 0.60, 0.28, 0.30 |
+   | the pointer on a building, 2,000 asked | median 204 us, mean 295, 95% 877 | median 4.1 us, mean 6.8, 95% 9.2 |
+
+3. **Fractional layoffs (P2).** A card's posts are now its building's part of the whole posts its employer offers, job type by
+   job type (`MapBuildings.offered()`, from `BuildingManager.getPostsOfferedBySector()` and the grid's own), so staff and pay
+   add up to the books.
+4. **A lab "exports 0 a month" (P2).** Not a third set of words: BMD1's own change to `BuildCard.figures()` (928338e59: a lab
+   "holds 100 research posts", and a planted stand "grows" its wood, with `BuildCardCheck`'s lines) is applied here word for
+   word, so the two branches merge as one change. `ResearchView.isLab()` is what the check asks by.
+5. **L1 was clickable (P2).** `buildingAt()` reads L0 alone (call 4).
+6. **The globe left the card up (P2).** `MapView.draw()` runs the hook whatever it drew (the globe's frame and a loading map's
+   returned before it); `planeFrame()` is null in both, which hides the card; it is not closed.
+7. **Later sites (P2).** A district with a works' later sites and none counted is tinted, in its sites' owner's colour.
+8. **Where UX4 meets (P1 at integration).** UX4 (90a16d680) is not on main at this commit, so `MapCards.follow()`'s right
+   boundary is still the view's width. **The merge's one step:** in `MapCards.follow()`, `double vw = f.width()` becomes
+   `map.cardsWidth()` (UX4's, after `NeedsBar.place()` has reserved its width). `Frame.forget()` takes a boolean now
+   (`forget(keepsCards)`, true for a replay's other month): keep it where UX4 touches that call.
+
+**The checks, and what each mend's mutation turns red** (compiled in front of the classes, the tree never edited for it):
+
+| mutation | what turned red |
+|---|---|
+| the plain ground's view not logged | 12: "the plain ground's view is logged before the press made in it..." (2 presses, 0 plain views) and what Follow opens |
+| a view that moved not logged again before a press | 12: the same line (2 presses, 4 plain views, not the last digit) |
+| the logged view not put on in Follow | 12: "each is the building under the recorded click in the copy's own view"; the cards' turn |
+| a month loaded in Follow forgets the ground's card | 12: "followed, the same two cards open in their turn, and a month loaded closes none"; the building under the click |
+| the card opened not logged | 12: "...and the cards as they opened" ([]) |
+| the buildings made before they are counted | 11: "...not one building is made" (40,982 made); "each box of the tiles in view looked at, twice at most" (122,946 for 40,986) |
+| the tiles' rows thrown away each frame | 11: "the same frame drawn again looks at no box" (81,964), the pan, the panned frame again, a building more elsewhere |
+| the yards and the shore's works indexed at each call | 11: the same frame again ("indexes nothing"), a building more elsewhere (indexed 2, not 1), the pointer's "indexes nothing" |
+| the pointer reads the whole district | 11: "the pointer on a building looks at its own tile's boxes alone" (400 of 400 past their tile's) |
+| posts x share, unrounded | 2: the cards' posts job type by job type (NO_DIPLOMA 67.2980 for 67), their staff, their pay |
+| a lab's card as an office's | 2: "a Research Lab's card says the research posts it holds", "no kind's card says it exports nothing" |
+| a click read at L1 | 5: "at 2.0 px a plot, where the map draws blocks or less and no building, a click on one opens none" |
+| the globe's frame without the hook | 13: "on the globe, which draws no building, the card is not shown, and not closed" |
+| a district of later sites alone left out | 11: "far out every district with a site of theirs is tinted" (3 of 4; 5 of 8) |
+
+`ReplayCheck` has the plain view and the card in its round trip of every kind, the codes 0 and 1, and the timeline's state on
+the ground, under the land office's map and back; 13 sections of `MapHooksCheck`: 2 gained the lab and the layoffs, 5 the
+blocks' scales, 6 its far districts without the skip that hid finding 7, and 11 to 13 are new (a grown city, a sitting
+recorded and followed, the globe over a city on Earth).
+
+Run on 670a471b8 (the mends, on 0.9.236): `MapHooksCheck` all OK on the gate box (122 s); `ReplayCheck FrameCheck BuildCardCheck
+UiSteadyCheck KeptCheck MapCheck ToastCheck AlertsCheck BridgeMapCheck LabourCheck` on the box, exit 3: the only reds are main's
+(KeptCheck's policy row, UiSteadyCheck's government-revenue), and MapCheck's two timings soft. `tools/pick.sh` says ALL
+(`AllChecks` gained a row) and asks for a threading review of `ui/UserInterface.java`: every line added there runs on the window's
+thread, in a frame's poll or a replay's event, and starts no thread.
+
+Run again merged with origin/main (0.9.237, FC3; the box had an ensemble, so the laptop, one at a time): `MapHooksCheck ReplayCheck
+BuildCardCheck UiSteadyCheck ForeignChoiceCheck`, exit 3, the one red UiSteadyCheck's government-revenue (main's). Stale 0 firm.
+
+**The pictures.** The legend's hint changed (finding 5), so the study's three with a legend are drawn again (the same cities, the
+classes of 670a471b8, the land office's page walked before as in the first set): **no pixel outside the legend's box moved** in
+any of the three; inside it the hint's line alone.
