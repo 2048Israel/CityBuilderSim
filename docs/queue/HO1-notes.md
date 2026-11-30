@@ -396,3 +396,12 @@ title, a loan, an owner's bill or a home's quote. Its market posts savings, till
 - **SectorStatementCheck's "its buildings and land what it holds"** reads the physical stock by sector, and Real Estate's sheet is the homes it
   owns: restated to the stock less EconomyManager.homesHeldElsewhereValue() (HO1's one figure for what left the sheet).
 - InvestCheck's fixture red ("the builders' wages have moved since founding...") and CarCheck's ("one household's money buys a car...") are main's (gate.txt).
+
+## Where I am (2026-11-30, 04:30, before the laptop's restart)
+
+Done and pushed: measurements, notes, HomeMarketCheck 32, the bank's book, the sales tax, the tiny-negative load fix. Green after them: HomeMarket, Mortgage,
+SectorStatement, Equity, HousingInventory, HousingChoice, BuildingData, Parking, HousingMarket, Housing, HouseholdFlow, HouseholdMemory,
+HouseholdStage, LandlordPort, BankRules, BusinessServices, Crime. Main's own reds: InvestCheck (1), CarCheck (1). Open: BankCheck and the
+restore fix to re-run (BankCheck found that a saved fee of -4.3e-19 refused the load), BondPremiumCheck's two assertions
+(45, 158: green on main, dust on HO1's town - to diagnose), SaveSlotCheck's 25 ms line (laptop load; compare with main), ReloadCheck over 600 s
+(re-run longer, after the restart), a played reload sweep (probe Ho1Reload, scratch), then maps, "mends at", ensemble, dry run.
