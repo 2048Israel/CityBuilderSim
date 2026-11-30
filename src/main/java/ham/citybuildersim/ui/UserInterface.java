@@ -3057,8 +3057,9 @@ public class UserInterface extends Application {
 
        ONE LAYER, TWO SCREENS. The layer (titleLayer) sits in windowStack over
        the whole window - the rail, the panels and the header under it - and
-       clearMenu() shows it for this screen and the founding screen
-       (FoundingScreen, dimmed) and takes it away for every other - but for
+       clearMenu() shows it for this screen, the founding screen
+       (FoundingScreen, dimmed) and the opening policies over the same dimmed
+       backdrop (OpeningPolicies, FO2) and takes it away for every other - but for
        the menu's own Load, Save and Settings only in a city: with no city
        open they draw on it too since 0.7.22, a panel over the dimmed
        backdrop (COLD-START SETTINGS, LOAD AND SAVE GO OVER THE BACKDROP).
