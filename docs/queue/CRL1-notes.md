@@ -15,8 +15,9 @@ that their copyright line and permission notice be in every copy.
 **Which version's outlines `Icons` carries.** Every constant of `ui/Icons.java` (198, the sizes UX6 makes by
 `placed` left out) was measured against the SVGs of nineteen releases of lucide-static (0.263.0 to 1.84.0, from
 npm) and feather-icons 4.29.2, by the geometry drawn, not by the string (the concatenated subpaths and the circles
-written as arcs never match as text). 89 match one to within a quarter of a unit all along both outlines; the other
-109 match none and are drawn here (BANK is Lucide's "landmark" with the base changed, as its comment says).
+written as arcs never match as text). 89 match one to within a quarter of a unit all along both outlines. Of the 109
+that match none, BANK is an adaptation of Lucide's, its "landmark" with the base changed (REV-CRL1's P1: an earlier
+line here counted it among the drawings), and 108 are drawn here.
 
 - UX6's 58: all in 1.84.0, which is the release UX6 fetched (its scratch folder's package record says 1.84.0).
   Three of them are in no release before 1.50 (leaf, bridge) or 1.67 (barrel).
