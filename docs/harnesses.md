@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**274 harness files, 32,093 labelled assertions.** AllChecks runs 274 of them.
+**274 harness files, 32,110 labelled assertions.** AllChecks runs 274 of them.
 
 ## Which harnesses read which class
 
@@ -33,13 +33,14 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [BridgeView](map/BridgeView.md) | BridgeCheck, EarthFoundingCheck, FB13Check, IslandLinkCheck, ReadPathCheck |
 | [BridgeWorks](map/BridgeWorks.md) | BridgeCheck, BuildCardCheck, FB13Check, PriceLevelCheck, SaveSlotCheck |
 | [Bridges](map/Bridges.md) | BridgeCheck, FB13Check, IslandLinkCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck |
-| [BuildAdvice](map/BuildAdvice.md) | AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HistoricalLicenceCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WorksFinanceCheck |
-| [BuildCard](map/BuildCard.md) | BridgeCheck, BuildCardCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HistoricalRecipeCheck, HousingCheck, HydroCheck, LandmassCheck, LongPlaytest, NewUnitCheck, OilCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
+| [BuildAdvice](map/BuildAdvice.md) | AshbourneMendsCheck, AskProceedsCheck, AuctionCheck, AutoBuildCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, ChildcareCheck, ER1Check, EquipmentCheck, EssentialWorksCheck, FB13Check, FarmlandReserveCheck, ForeignChoiceCheck, GroundSkipCheck, HistoricalLicenceCheck, HydroCheck, InvestCheck, IslandLinkCheck, KeptCheck, KeptTimingCheck, LandCheck, LandmassCheck, LongPlaytest, NewUnitCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PublicLicenceCheck, ReadPathCheck, ResearchCheck, RoadCheck, SectorFlowCheck, StepsCheck, SubstationCheck, TownGridCheck, WaterCheck, WorksFinanceCheck |
+| [BuildCard](map/BuildCard.md) | BridgeCheck, BuildCardCheck, BuildingDataCheck, BuildingStackCheck, ChildcareCheck, ConstructionControlCheck, EssentialWorksCheck, HistoricalRecipeCheck, HousingCheck, HydroCheck, LandmassCheck, LongPlaytest, NewUnitCheck, OilCheck, PortCheck, PowerPlantsCheck, ReadPathCheck, RoadCheck, RunWorksCheck, SectorFlowCheck, SectorStatementCheck, StaffingDrawCheck, SubstationCheck, TownGridCheck, WaterCheck, WellCheck, WorksFinanceCheck, ZoningViewCheck |
 | [BuildLog](map/BuildLog.md) | CalendarCheck, SaveSlotCheck |
 | [BuildScreen](map/BuildScreen.md) | MoneyWordsCheck |
 | [BuildersShort](map/BuildersShort.md) | ConstructionTrapCheck, FitoutCheck, ForeignChoiceCheck, ForeignCrewsCheck, GapOrderCheck, InvestCheck, SaveFileCheck |
 | [BuildingCatalog](map/BuildingCatalog.md) | BridgeMapCheck, BuildingDataCheck, CrossingCheck, DiscoveryCheck, EarthTerrainCheck, EquipmentCheck, GatewayCheck, IslandNetCheck, JunctionCheck, MainLineCheck, MapCheck, PlanCheck, PortCheck, PowerDispatchCheck, PowerViewCheck, PriceLevelCheck, PrizeCheck, RailDrawCheck, RecipeCheck, ResearchCheck, SlopeCheck, WellCheck, WorldMarketCheck |
 | [BuildingInstance](map/BuildingInstance.md) | **none** |
+| [BuildingLook](map/BuildingLook.md) | BuildingDataCheck |
 | [BuildingManager](map/BuildingManager.md) | AgricultureCheck, AshbourneCheck, AuctionCheck, AutoBuildCheck, BankFailureCheck, BasketYearCheck, BondCheck, BondPremiumCheck, BooksCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildersFirstCheck, BuildingDataCheck, BuildingStackCheck, BusinessServicesCheck, BuybackCheck, CalendarCheck, CarCheck, CausesOfDeathCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, ConstructionControlCheck, ConstructionTrapCheck, CopperBufferCheck, CopperMiningCheck, CopperRefiningCheck, CreditCheck, CreditCrunchCheck, CrimeCheck, DeathCareFirstCheck, DeathRecordCheck, DiscoveryCheck, DistressBleedCheck, ER1Check, EarthFoundingCheck, ElectrolyserCheck, EquipmentCheck, EssentialWorksCheck, ExpectationsCheck, FieldOperatorsCheck, FitoutCheck, FittingCheck, FoodIndustryCheck, FoodProcessingCheck, ForeignCheck, ForeignChoiceCheck, ForeignCrewsCheck, ForestryCheck, Forms1900Check, FoundingYardCheck, FreightViewCheck, GapOrderCheck, GdpCheck, GoldMiningCheck, GroundInputCheck, HaulageCheck, HealthCheck, HoldersCheck, HomeRailCheck, HouseholdCheck, HouseholdMemoryCheck, HousingCheck, HousingInventoryCheck, HungerCheck, HydroCheck, HydrogenSteelCheck, IndustryViewCheck, InvestCheck, KeptCheck, LabourCheck, LandCheck, LandClassCheck, LandlordPortCheck, LandmassCheck, LicenceFeesCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MedicineCheck, MiningCheck, ModernEngineeringCheck, ModernRowsCheck, MonetaryCheck, NewGameCheck, NewUnitCheck, OilCheck, OilViewCheck, PolicyPreviewCheck, PopulationCheck, PortCheck, PostwarRecipeCheck, PowerPlanCheck, PowerPlantsCheck, PowerPriceCheck, PowerWiresCheck, PriceLevelCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailCheck, RailDepotCheck, ReadPathCheck, RefineryCheck, RefineryViewCheck, ResearchCheck, ResearchViewCheck, RestructureCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SicknessCheck, StaffingDrawCheck, SubstationCheck, SulphideLeachCheck, SupplierCreditCheck, TownGridCheck, TradeCostCheck, UndemandedFeedCheck, VanCheck, WantedPostsCheck, WaterCheck, WellCheck, WoodProductsCheck, WorksFinanceCheck, YoungBankCheck, ZoningCheck, ZoningViewCheck |
 | [BuildingType](map/BuildingType.md) | AuctionCheck, BooksCheck, BridgeCheck, BuildAdviceCheck, BuildCardCheck, BuildMenuCheck, BuildingDataCheck, CementConcreteCheck, ChildcareCheck, CoalMiningCheck, CopperMiningCheck, CopperRefiningCheck, CrimeCheck, DiscoveryCheck, EssentialWorksCheck, ForestryCheck, HaulageCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HouseholdCheck, HousingCheck, HousingInventoryCheck, HydroCheck, InfrastructureCheck, InvestCheck, IslandLinkCheck, JunctionCheck, LabourCheck, LandClassCheck, LandlordPortCheck, LongPlaytest, ManufacturingCheck, MapCheck, MaterialsCheck, MiningCheck, NewUnitCheck, OilCheck, PlanCheck, PolicyPreviewCheck, PortCheck, PowerDispatchCheck, PowerPlanCheck, PowerPlantsCheck, PowerViewCheck, PowerWiresCheck, PrizeCheck, PublicLicenceCheck, QuarryingCheck, RailDepotCheck, RailDrawCheck, RecipeCheck, ResearchCheck, ResearchViewCheck, RoadCheck, RunWorksCheck, SaveFileCheck, ScaleCheck, SubstationCheck, TownGridCheck, TruckRouteCheck, WaterPowerCheck, WoodProductsCheck, WorksFinanceCheck |
 | [BuildingVisual](map/BuildingVisual.md) | BridgeMapCheck, ChildcareCheck, CrossingCheck, EarthTerrainCheck, ForestryCheck, GatewayCheck, IslandNetCheck, IslandRailCheck, JunctionCheck, LongPlaytest, MainLineCheck, MapCheck, PlanCheck, PortCheck, RailDrawCheck, RunWorksCheck, SlopeCheck, TruckRouteCheck |
@@ -190,7 +191,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [HousingMarket](map/HousingMarket.md) | HousingChoiceCheck, HousingMarketCheck, MonetaryCheck, ParkingCheck, PopulationCheck, Village1900Check |
 | [HousingRecipe](map/HousingRecipe.md) | BuildingDataCheck, HousingInventoryCheck, HousingMarketCheck, ParkingCheck |
 | [HydroSites](map/HydroSites.md) | ElectrolyserCheck, EquipmentCheck, Forms1900Check, HydroCheck, HydrogenSteelCheck, ModernRowsCheck |
-| [Icons](map/Icons.md) | **none** |
+| [Icons](map/Icons.md) | BuildingDataCheck |
 | [Inbox](map/Inbox.md) | DiscoveryCheck, InboxCheck, LandmassCheck, PlaytestFixCheck, PrizeCheck |
 | [IndustryPicture](map/IndustryPicture.md) | IndustryViewCheck |
 | [IndustryView](map/IndustryView.md) | IndustryViewCheck, KeptCheck, OilCheck, SubstationCheck |
@@ -270,7 +271,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [OwnerHousehold](map/OwnerHousehold.md) | AshbourneCheck, OwnerCheck, SaveFileCheck, ShortSellingCheck |
 | [Packaging](map/Packaging.md) | CreditsCheck, PackagingCheck |
 | [PagePictures](map/PagePictures.md) | **none** |
-| [Palette](map/Palette.md) | KeptCheck |
+| [Palette](map/Palette.md) | BuildingDataCheck, KeptCheck |
 | [Parking](map/Parking.md) | HousingMarketCheck, ParkingCheck, SaveFileCheck |
 | [PartnerTrade](map/PartnerTrade.md) | DenominationCheck, PartnerCallsCheck, PartnersCheck, ReadPathCheck, RealDollarCheck, ReplayCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [PartnersPage](map/PartnersPage.md) | **none** |
@@ -3728,7 +3729,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L702 the money audit's worst month is within 0.01% of what moved
   - L703 ...and nothing moved a pool after it
 
-## BuildingDataCheck.java - 55 labelled assertions
+## BuildingDataCheck.java - 72 labelled assertions
 
 > The migration's safety net: buildings.json must produce exactly the templates
 > the hardcoded definitions did.
@@ -3738,96 +3739,119 @@ _(this harness does not label its checks through a helper - it prints its findin
 > zero, an id that lands on the wrong building, a job tier that never loads.
 > Field-by-field equality against the built-ins is the only check that catches
 > that.
+> 
+> Since UX6 it holds the catalogue's look as well (look()): a building added to
+> the file is a building a screen draws, so its icon and its colour are read
+> here, beside its numbers.
 
-- **L50 what the code says**
-- **L55 what the file says**
-- **L59 source**
-  - L60 buildings.json loaded at all
-- **L67 coverage**
-  - L68 same number of buildings (
-  - L70 PW5 appends Substation, a city utility carrying the study's peak MW, without generation
-  - L77 ASH1 appends the Distribution Substation, a few MW of wires at the Substation's price, land, roads and crew per MW (1924 Portland and Midwest stations: no ec...
-  - L86 PW9 appends the period's 850 kW Small Steam Station, coal-fired from 1900 with a 15-month lead
-- **L93 every field of every building**
-- **L268 care types line up with the category**
-- **L275 care types**
-  - L286 healthcare declares a care type, nothing else does
-  - L300 education declares what it teaches, nothing else does
-  - L317 safety declares police or prison, nothing else does
-  - L319 two police buildings and two prisons
-- **L321 the sea is drawn by water works, and one of them (0.7.59)**
-- **L328 water sources**
-  - L339 only a water works draws the sea
-  - L340 one water plant on fresh water and one on the sea (
-  - L345 id 73 is the Desalination Plant
-- **L348 fuel (0.7.62, batch K; spec-land 2.7)**
-- **L361 fuel**
-  - L367 id 74 is the Oil Well: MINING, the Oil sector's, 415 t of crude a month and nothing else
-  - L371 id 75 is the Oil Refinery: HEAVY_INDUSTRY, Refining's, a crude unit taking 8,300 t of crude and making
-  - L379 ...holding more than the months of its run a maker keeps (STOCK_MONTHS) in its tanks
-- **L382 the refinery's units (0.7.80, batch O4; spec-oil 2.3)**
-- **L391 the refinery's units**
-  - L394 id 76 is the Crude Unit: HEAVY_INDUSTRY, Refining's, a crude unit of 50 Oil Refineries' crude, road load and tanks
-  - L427 ids 77 to 90 are the conversion units, a small and a large of each kind in RefineryFlow.Kind's order:
-  - L429 ...each pair named for its kind, the small taking less feed for less money and more money a litre
-- **L431 the phase-1 buyers and the forecourt (0.7.83, batch O6)**
-- **L442 the phase-1 buyers and the forecourt**
-  - L459 lubricants on every car, van, truck, machinery and fabrication plant at the spec's rate a unit made, and on
-  - L463 id 91 is the Filling Station: COMMERCIAL, Retail's, 350,000 L a month at the pump, buying and making
-  - L469 ...US$0.5M all in at founding prices (cash and 18 a unit of material), three posts, an acre's 4,000 m2
-  - L474 ...the only building with a pump
-  - L478 the three roads each have their own repairs a year - the Gravel Road 3%, the Paved Road 2%, the Elevated
-- **L483 the oil storage (0.7.85, batch O8; spec-oil 2.8)**
-- **L489 the oil storage**
-  - L495 id 92 is the Tank Farm, the refiners': 500,000 m3 of tanks, refining nothing, buying nothing
-  - L500 ...D$190M of capital (US$60 a barrel of room, star), material a sixtieth of it and points a half; ten
-  - L507 id 93 is the Strategic Reserve, the city's: the farm's tanks, ground and price, and no posts (star O8-2)
-- **L516 the ports (0.7.86, batch O9; spec-oil 2.9)**
-- **L521 the ports**
-  - L534 ids 94-97 are the Tanker, Bulk, Container and General Cargo Terminals: the city's, PORTS, a berth each of its
-  - L536 ...and the only buildings with a berth, bar FR3's Bulk Berth (id 142, a fifth)
-- **L538 the oil at sea (0.7.91, batch O10; spec-oil 2.7, 2.11)**
-- **L547 the oil at sea**
-  - L564 ids 98-100 are the oil at sea, the Oil sector's MINING, on no dry ground and with no power or water;
-  - L566 id 98 is the Offshore Platform: a jacket of 12 slots, D$18M, 12 posts 6/4/2, lifting nothing itself
-  - L572 id 99 is the Platform Well: D$14M, 415 t of crude a month, one diploma's post, on oil, and no land well
-  - L577 id 100 is the Crude Pipeline, a kilometre: D$4.5M at sea and D$3M on land, no posts, on no site
-  - L580 ...and the only buildings at sea
-- **L582 the site each stands on (0.7.110, batch I1)**
-- **L612 the site each building stands on (0.7.110; iron's by type and size, 0.7.124; coal's, 0.7.126; stone's, 0.7.131; copper's, 0.7.133)**
-  - L658 every building's site is the one the good rule gave it (Game.siteOf(), to 0.7.109) - but the Dimension Stone
-  - L661 ...eighteen stand on sites, including GD4 gold - iron's four mines, the Oil Well, the Offshore Platform, the Platform Well, coal's three
-  - L665 ...oil's on ANY, one site and a tonne of field a unit, but the jacket, which takes none
-  - L671 ...iron's on a type, its sites and its dig (0.7.124): the Iron Mine one hematite site and the open pit twenty, ore as
-  - L677 ...coal's on a type, its sites and its dig (0.7.126): the surface mines one and four thermal sites at 1/.95 t of
-  - L684 ...stone's, its sites and its dig (0.7.131): the Quarry one site and the Large Quarry three, on ANY, a tonne a tonne;
-  - L699 ...copper's, its sites and its dig (0.7.133): the Copper Mine & Mill one sulphide site and the Large Copper Mine
-- **L703 a works' own power and its consumables (0.7.112, batch I2)**
-- **L717 a works' own power and its consumables (0.7.112; the iron rows' consumables, 0.7.120; the gen, 0.7.123)**
-  - L729 four works make power, the study's 1.6: the Coke Ovens 8,000 kW, the Blast Furnace 60,000, the Oxygen Steel Shop
-  - L733 ...so the ovens sell the grid 5,800 kW and the furnace 8,600, buying none, and the shop buys 26,600 and sells none
-  - L738 ...and the pulp mill draws nothing from the grid - its boiler meets its own draw - and sells it all 13,500 kW (0.7.140)
-  - L740 ...and every other building buys its whole draw and sells the grid none, to the bit
-  - L754 forty-four buy consumables, including GD4 gold and R6b's Sulphide Leach & SX-EW Plant (153) and Hydrogen Steel Works (154), the materials chains' rows: the E...
-- **L762 the old steel a yard takes, and the year each row first existed (0.7.123, batch I4)**
-- **L774 the old steel a yard takes, and the year each new row first existed (0.7.123)**
-  - L784 one building takes the city's old steel, the Scrap Yard: 10,500 t a month into 10,000 t of scrap (the study's 2.4):
-  - L788 ...and one its old copper (0.7.133), the Scrap Copper Refinery: 4,400 t a month at nameplate, its whole feed - its
-  - L862 RES3's fourteen forms and the seven rows of batch I4 are dated, research-design.md's years - the Pelletising Plant 1955 (E4, Silver Bay), the
-- **L887 the raw coal a preparation plant washes (0.7.126, batch I6)**
-- **L894 the raw coal a preparation plant washes (0.7.126)**
-  - L898 one building washes raw coal, the Coal Preparation Plant: 500,000 t a month (the study's 3.3), buying and making no
-- **L904 and every profession has exactly one school**
-  - L921 every gated profession has exactly one school
-- **L923 every list of recipes is one the model can run (R1c)**
-- **L929 recipes**
-  - L954 every list of recipes (
-- **L957 ids are unique, which the saves depend on**
-  - L968 every id is unique
-- **L970 the manager actually uses the file**
-  - L974 initializeTemplates() produced the same count
-  - L976 lookup by id still works
-  - L979 lookup by name still works
+- **L65 what the code says**
+- **L70 what the file says**
+- **L74 source**
+  - L75 buildings.json loaded at all
+- **L82 coverage**
+  - L83 same number of buildings (
+  - L85 PW5 appends Substation, a city utility carrying the study's peak MW, without generation
+  - L92 ASH1 appends the Distribution Substation, a few MW of wires at the Substation's price, land, roads and crew per MW (1924 Portland and Midwest stations: no ec...
+  - L101 PW9 appends the period's 850 kW Small Steam Station, coal-fired from 1900 with a 15-month lead
+- **L108 every field of every building**
+- **L283 care types line up with the category**
+- **L290 care types**
+  - L301 healthcare declares a care type, nothing else does
+  - L315 education declares what it teaches, nothing else does
+  - L332 safety declares police or prison, nothing else does
+  - L334 two police buildings and two prisons
+- **L336 the sea is drawn by water works, and one of them (0.7.59)**
+- **L343 water sources**
+  - L354 only a water works draws the sea
+  - L355 one water plant on fresh water and one on the sea (
+  - L360 id 73 is the Desalination Plant
+- **L363 fuel (0.7.62, batch K; spec-land 2.7)**
+- **L376 fuel**
+  - L382 id 74 is the Oil Well: MINING, the Oil sector's, 415 t of crude a month and nothing else
+  - L386 id 75 is the Oil Refinery: HEAVY_INDUSTRY, Refining's, a crude unit taking 8,300 t of crude and making
+  - L394 ...holding more than the months of its run a maker keeps (STOCK_MONTHS) in its tanks
+- **L397 the refinery's units (0.7.80, batch O4; spec-oil 2.3)**
+- **L406 the refinery's units**
+  - L409 id 76 is the Crude Unit: HEAVY_INDUSTRY, Refining's, a crude unit of 50 Oil Refineries' crude, road load and tanks
+  - L442 ids 77 to 90 are the conversion units, a small and a large of each kind in RefineryFlow.Kind's order:
+  - L444 ...each pair named for its kind, the small taking less feed for less money and more money a litre
+- **L446 the phase-1 buyers and the forecourt (0.7.83, batch O6)**
+- **L457 the phase-1 buyers and the forecourt**
+  - L474 lubricants on every car, van, truck, machinery and fabrication plant at the spec's rate a unit made, and on
+  - L478 id 91 is the Filling Station: COMMERCIAL, Retail's, 350,000 L a month at the pump, buying and making
+  - L484 ...US$0.5M all in at founding prices (cash and 18 a unit of material), three posts, an acre's 4,000 m2
+  - L489 ...the only building with a pump
+  - L493 the three roads each have their own repairs a year - the Gravel Road 3%, the Paved Road 2%, the Elevated
+- **L498 the oil storage (0.7.85, batch O8; spec-oil 2.8)**
+- **L504 the oil storage**
+  - L510 id 92 is the Tank Farm, the refiners': 500,000 m3 of tanks, refining nothing, buying nothing
+  - L515 ...D$190M of capital (US$60 a barrel of room, star), material a sixtieth of it and points a half; ten
+  - L522 id 93 is the Strategic Reserve, the city's: the farm's tanks, ground and price, and no posts (star O8-2)
+- **L531 the ports (0.7.86, batch O9; spec-oil 2.9)**
+- **L536 the ports**
+  - L549 ids 94-97 are the Tanker, Bulk, Container and General Cargo Terminals: the city's, PORTS, a berth each of its
+  - L551 ...and the only buildings with a berth, bar FR3's Bulk Berth (id 142, a fifth)
+- **L553 the oil at sea (0.7.91, batch O10; spec-oil 2.7, 2.11)**
+- **L562 the oil at sea**
+  - L579 ids 98-100 are the oil at sea, the Oil sector's MINING, on no dry ground and with no power or water;
+  - L581 id 98 is the Offshore Platform: a jacket of 12 slots, D$18M, 12 posts 6/4/2, lifting nothing itself
+  - L587 id 99 is the Platform Well: D$14M, 415 t of crude a month, one diploma's post, on oil, and no land well
+  - L592 id 100 is the Crude Pipeline, a kilometre: D$4.5M at sea and D$3M on land, no posts, on no site
+  - L595 ...and the only buildings at sea
+- **L597 the site each stands on (0.7.110, batch I1)**
+- **L627 the site each building stands on (0.7.110; iron's by type and size, 0.7.124; coal's, 0.7.126; stone's, 0.7.131; copper's, 0.7.133)**
+  - L673 every building's site is the one the good rule gave it (Game.siteOf(), to 0.7.109) - but the Dimension Stone
+  - L676 ...eighteen stand on sites, including GD4 gold - iron's four mines, the Oil Well, the Offshore Platform, the Platform Well, coal's three
+  - L680 ...oil's on ANY, one site and a tonne of field a unit, but the jacket, which takes none
+  - L686 ...iron's on a type, its sites and its dig (0.7.124): the Iron Mine one hematite site and the open pit twenty, ore as
+  - L692 ...coal's on a type, its sites and its dig (0.7.126): the surface mines one and four thermal sites at 1/.95 t of
+  - L699 ...stone's, its sites and its dig (0.7.131): the Quarry one site and the Large Quarry three, on ANY, a tonne a tonne;
+  - L714 ...copper's, its sites and its dig (0.7.133): the Copper Mine & Mill one sulphide site and the Large Copper Mine
+- **L718 a works' own power and its consumables (0.7.112, batch I2)**
+- **L732 a works' own power and its consumables (0.7.112; the iron rows' consumables, 0.7.120; the gen, 0.7.123)**
+  - L744 four works make power, the study's 1.6: the Coke Ovens 8,000 kW, the Blast Furnace 60,000, the Oxygen Steel Shop
+  - L748 ...so the ovens sell the grid 5,800 kW and the furnace 8,600, buying none, and the shop buys 26,600 and sells none
+  - L753 ...and the pulp mill draws nothing from the grid - its boiler meets its own draw - and sells it all 13,500 kW (0.7.140)
+  - L755 ...and every other building buys its whole draw and sells the grid none, to the bit
+  - L769 forty-four buy consumables, including GD4 gold and R6b's Sulphide Leach & SX-EW Plant (153) and Hydrogen Steel Works (154), the materials chains' rows: the E...
+- **L777 the old steel a yard takes, and the year each row first existed (0.7.123, batch I4)**
+- **L789 the old steel a yard takes, and the year each new row first existed (0.7.123)**
+  - L799 one building takes the city's old steel, the Scrap Yard: 10,500 t a month into 10,000 t of scrap (the study's 2.4):
+  - L803 ...and one its old copper (0.7.133), the Scrap Copper Refinery: 4,400 t a month at nameplate, its whole feed - its
+  - L877 RES3's fourteen forms and the seven rows of batch I4 are dated, research-design.md's years - the Pelletising Plant 1955 (E4, Silver Bay), the
+- **L902 the raw coal a preparation plant washes (0.7.126, batch I6)**
+- **L909 the raw coal a preparation plant washes (0.7.126)**
+  - L913 one building washes raw coal, the Coal Preparation Plant: 500,000 t a month (the study's 3.3), buying and making no
+- **L919 and every profession has exactly one school**
+  - L936 every gated profession has exactly one school
+- **L938 every list of recipes is one the model can run (R1c)**
+- **L944 recipes**
+  - L969 every list of recipes (
+- **L972 ids are unique, which the saves depend on**
+  - L983 every id is unique
+- **L985 the manager actually uses the file**
+  - L989 initializeTemplates() produced the same count
+  - L991 lookup by id still works
+  - L994 lookup by name still works
+- **L997 what each looks like**
+- **L1032 the icon and the colour**
+  - L1045 every building in the file has an icon and a colour
+  - L1057 no two kinds of a group share both
+  - L1076 the table's
+  - L1086 no two kinds of the table wear one icon, whatever their groups
+  - L1093 Industry's
+  - L1101 ...and every other building is the city's or the market's, by who builds its category
+  - L1117 a building the table has no line for gets its group's base glyph and its family's colour
+  - L1121 every group has a base glyph (a school's is its category's)
+  - L1140 every path (
+  - L1141 ...and lies on the 24 by 24 grid with its stroke, filling half of it or more
+  - L1155 every outline made smaller and moved (Icons.placed) is the same outline, smaller and moved
+  - L1178 any two kinds of a group differ at 20 px by
+  - L1209 every colour is legible on the panel and on a raised block (
+  - L1210 ...none is near a verdict's
+  - L1211 ...each family's steps lighten one by one
+  - L1212 ...and the families' own colours tell apart
+  - L1215 every building's colour is one of its family's steps
 
 ## BuildingStackCheck.java - 133 labelled assertions
 
