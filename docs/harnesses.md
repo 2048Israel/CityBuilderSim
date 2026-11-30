@@ -2,7 +2,7 @@
 
 Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**274 harness files, 32,084 labelled assertions.** AllChecks runs 274 of them.
+**274 harness files, 32,145 labelled assertions.** AllChecks runs 274 of them.
 
 ## Which harnesses read which class
 
@@ -18259,7 +18259,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1794 the fares fall on the rows that ride and the fuel on the rows that drive
   - L1803 the commute is paid out of the waterfall like the clinic's fee
 
-## HouseholdFlowCheck.java - 120 labelled assertions
+## HouseholdFlowCheck.java - 139 labelled assertions
 
 > Money follows people: the households' balance carries each month's own flows
 > - the retiring, the ageing on, the dead and the leavers - with the stocks
@@ -18275,134 +18275,154 @@ _(this harness does not label its checks through a helper - it prints its findin
 > row, so a pool that read the net change alone would hand the money to the
 > ...
 
-- **L255 1. a quiet month moves nothing**
-  - L280 fixture: the balance holds savings, debt, shares, abroad, loans and cars
-  - L287 no flow, no change: the city's
-  - L289 ...and its paper
-  - L296 ...every cell with its households and its savings a household
-  - L301 ...and every flow record at nought
-  - L302 ...the estates' and the leavers' records at nought
-- **L307 2. a retirement and an ageing on carry the average**
-  - L329 the professionals' retirees are households of the senior couples' professional cell
-  - L331 ...holding ten times a professional couple's savings
-  - L333 ...ten times its debt
-  - L334 ...its shares
-  - L335 ...its dollars abroad
-  - L336 ...its student loans
-  - L337 ...its cars
-  - L338 ...and its paper
-  - L339 the skilled retirees are households of the skilled senior cell
-  - L341 ...holding ten times a skilled couple's savings
-  - L343 no other retired cell holds a household or a stock
-  - L348 the professional couples keep their households less the retirees
-  - L350 ...and their savings a household
-  - L351 ...their debt
-  - L352 ...their shares
-  - L353 ...and their cars
-  - L354 the claimant's row, grown by the households that came in, holds no savings
-  - L356 ...though it has its households
-  - L357 the retiring households, counted
-  - L359 ...and the savings they carried
-  - L361 ...the pool handed nobody any
-  - L376 the skilled seniors who age on are households of the skilled elder cell
-  - L377 ...holding a skilled senior's savings
-  - L378 ...its debt
-  - L379 ...its shares
-  - L380 ...and its car
-  - L381 the unskilled who age on are the unskilled elder cell's
-  - L382 ...holding an unskilled senior's savings
-  - L383 the seniors left keep their savings a household
-  - L385 ...the unskilled theirs
-  - L386 the seniors left are the ones who did not age on
-  - L387 the ageing households, counted
-  - L388 ...and the savings they carried
-- **L391 3. a partner's death leaves the survivor everything**
-  - L413 the senior survivors are households of the skilled senior alone cell
-  - L414 ...each with the couple's whole savings
-  - L415 ...its shares
-  - L416 ...its car
-  - L417 ...and its paper
-  - L418 the couples left keep 800 each too
-  - L419 ...on the households that did not lose a partner
-  - L421 a working couple with a child leaves a single parent, not a single adult
-  - L424 the working survivors are households of the single parents
-  - L425 ...each with the couple's whole savings
-  - L426 ...its debt
-  - L427 ...and its car
-  - L428 the working couples keep 300 each
-  - L429 nothing is written off
-  - L430 ...no estate passes
-  - L431 ...none repays the bank
-  - L432 the partners' deaths, counted in households
-  - L434 ...and the savings that moved with the survivors
-  - L436 ...the pool handed nobody any
-- **L438 4. an estate reaches the tier's working households**
-  - L465 the estates repay the bank out of the dead's savings
-  - L466 ...it is in the month's total repaid
-  - L467 the debt their savings did not cover is written off
-  - L468 ...and is in the written off
-  - L469 the savings passed to the heirs are what the debts left
-  - L470 ...each college couple's household gains its grown-ups' share
-  - L472 ...each college single adult's household gains its share
-  - L474 ...and the heirs hold exactly what was passed
-  - L476 the skilled couples, another tier, gain no savings
-  - L477 the student loans are written off with the leavers'
-  - L479 the elders left keep their savings a household
-  - L480 ...their debt
-  - L481 ...on the households that did not die
-  - L482 ...and the senior professionals theirs
-  - L483 the estates, counted in households
-  - L485 ...and the savings the dead held
-  - L487 the college estate's shares go to the college working households, by grown-ups
-  - L489 ...a single adult's household gains half a couple's
-  - L491 the senior professionals' estate has no heir of its tier: every working cell shares it, by grown-ups
-  - L493 the shares are conserved across the city
-  - L494 ...and none left it
-  - L495 the savings after, with what repaid the bank, are the savings before
-- **L498 5. a leaver takes the average out**
-  - L516 the savings that left the city are the leavers' averages
-  - L518 ...the debt, written off
-  - L519 ...the shares
-  - L520 ...the dollars abroad
-  - L521 ...the student loans
-  - L522 ...and the cars
-  - L523 the cells they left keep their averages: couples
-  - L524 ...the seniors
-  - L525 ...on the households that stayed
-  - L526 the newcomers hold their households but none of the leavers' savings
-  - L528 the leavers, counted in households
-  - L530 ...and the savings they took
-  - L541 the evicted who gave up leave: households out of the cell off benefits
-  - L543 ...taking the cell's savings with them
-  - L544 ...the cell keeps its average
-  - L545 ...on the households that stayed
-- **L547 6. every stock is conserved**
-  - L585 what is held of
-  - L592 fixture: every kind of flow moved households
-  - L593 ...money left the city and an estate repaid the bank
-  - L595 ...and the pool still had a reshuffle to net
-  - L596 no savings stranded by the census
-  - L597 ...and none made by it
-- **L599 7. the orphans weigh by their people**
-  - L612 the register is whole: the shares across the city are as they were
-  - L614 ...the shrinking orphans keep theirs, per household
-  - L615 ...and the households that grew hold the shares the orphans released
-  - L617 ...none left the city
-  - L618 the released savings reached them too
-  - L619 no savings are stranded in a pool nobody is handed
-  - L633 a growing orphan cell makes no savings
-  - L634 ...it claimed from the pool: the savings it gained are what the pool handed it
-  - L636 ...and it gained some
-  - L637 ...what it gained and what left the city are what the couples released
-  - L639 ...the shares likewise: the cell's gain and what left are what the couples released
-  - L642 the couples keep their savings a household
-  - L643 a growing orphan cell claims none of the couples' debt
-  - L644 ...none of their student loans
-  - L645 ...and none of their cars
-  - L646 ...the cars the couples released are kept or left the city, none made or lost
-- **L649 8. counted in a real run**
-  - L703 the retirements and the deaths moved households in the city's months
-  - L706 ...and moved savings with them
+- **L289 1. a quiet month moves nothing**
+  - L314 fixture: the balance holds savings, debt, shares, abroad, loans and cars
+  - L321 no flow, no change: the city's
+  - L323 ...and its paper
+  - L330 ...every cell with its households and its savings a household
+  - L335 ...and every flow record at nought
+  - L336 ...the estates' and the leavers' records at nought
+- **L341 2. a retirement and an ageing on carry the average**
+  - L363 the professionals' retirees are households of the senior couples' professional cell
+  - L365 ...holding ten times a professional couple's savings
+  - L367 ...ten times its debt
+  - L368 ...its shares
+  - L369 ...its dollars abroad
+  - L370 ...its student loans
+  - L371 ...its cars
+  - L372 ...and its paper
+  - L373 the skilled retirees are households of the skilled senior cell
+  - L375 ...holding ten times a skilled couple's savings
+  - L377 no other retired cell holds a household or a stock
+  - L382 the professional couples keep their households less the retirees
+  - L384 ...and their savings a household
+  - L385 ...their debt
+  - L386 ...their shares
+  - L387 ...and their cars
+  - L388 the claimant's row, grown by the households that came in, holds no savings
+  - L390 ...though it has its households
+  - L391 the retiring households, counted
+  - L393 ...and the savings they carried
+  - L395 ...the pool handed nobody any
+  - L410 the skilled seniors who age on are households of the skilled elder cell
+  - L411 ...holding a skilled senior's savings
+  - L412 ...its debt
+  - L413 ...its shares
+  - L414 ...and its car
+  - L415 the unskilled who age on are the unskilled elder cell's
+  - L416 ...holding an unskilled senior's savings
+  - L417 the seniors left keep their savings a household
+  - L419 ...the unskilled theirs
+  - L420 the seniors left are the ones who did not age on
+  - L421 the ageing households, counted
+  - L422 ...and the savings they carried
+- **L425 3. a partner's death leaves the survivor everything**
+  - L447 the senior survivors are households of the skilled senior alone cell
+  - L448 ...each with the couple's whole savings
+  - L449 ...its shares
+  - L450 ...its car
+  - L451 ...and its paper
+  - L452 the couples left keep 800 each too
+  - L453 ...on the households that did not lose a partner
+  - L455 a working couple with a child leaves a single parent, not a single adult
+  - L458 the working survivors are households of the single parents
+  - L459 ...each with the couple's whole savings
+  - L460 ...its debt
+  - L461 ...and its car
+  - L462 the working couples keep 300 each
+  - L463 nothing is written off
+  - L464 ...no estate passes
+  - L465 ...none repays the bank
+  - L466 the partners' deaths, counted in households
+  - L468 ...and the savings that moved with the survivors
+  - L470 ...the pool handed nobody any
+- **L472 4. an estate reaches the tier's working households**
+  - L499 the estates repay the bank out of the dead's savings
+  - L500 ...it is in the month's total repaid
+  - L501 the debt their savings did not cover is written off
+  - L502 ...and is in the written off
+  - L503 the savings passed to the heirs are what the debts left
+  - L504 ...each college couple's household gains its grown-ups' share
+  - L506 ...each college single adult's household gains its share
+  - L508 ...and the heirs hold exactly what was passed
+  - L510 the skilled couples, another tier, gain no savings
+  - L511 the student loans are written off with the leavers'
+  - L513 the elders left keep their savings a household
+  - L514 ...their debt
+  - L515 ...on the households that did not die
+  - L516 ...and the senior professionals theirs
+  - L517 the estates, counted in households
+  - L519 ...and the savings the dead held
+  - L521 the college estate's shares go to the college working households, by grown-ups
+  - L523 ...a single adult's household gains half a couple's
+  - L525 the senior professionals' estate has no heir of its tier: every working cell shares it, by grown-ups
+  - L527 the shares are conserved across the city
+  - L528 ...and none left it
+  - L529 the savings after, with what repaid the bank, are the savings before
+- **L532 5. a leaver takes the average out**
+  - L550 the savings that left the city are the leavers' averages
+  - L552 ...the debt, written off
+  - L553 ...the shares
+  - L554 ...the dollars abroad
+  - L555 ...the student loans
+  - L556 ...and the cars
+  - L557 the cells they left keep their averages: couples
+  - L558 ...the seniors
+  - L559 ...on the households that stayed
+  - L560 the newcomers hold their households but none of the leavers' savings
+  - L562 the leavers, counted in households
+  - L564 ...and the savings they took
+  - L575 the evicted who gave up leave: households out of the cell off benefits
+  - L577 ...taking the cell's savings with them
+  - L578 ...the cell keeps its average
+  - L579 ...on the households that stayed
+- **L581 6. every stock is conserved**
+  - L619 what is held of
+  - L626 fixture: every kind of flow moved households
+  - L627 ...money left the city and an estate repaid the bank
+  - L629 ...and the pool still had a reshuffle to net
+  - L630 no savings stranded by the census
+  - L631 ...and none made by it
+- **L633 7. the orphans weigh by their people**
+  - L646 the register is whole: the shares across the city are as they were
+  - L648 ...the shrinking orphans keep theirs, per household
+  - L649 ...and the households that grew hold the shares the orphans released
+  - L651 ...none left the city
+  - L652 the released savings reached them too
+  - L653 no savings are stranded in a pool nobody is handed
+  - L667 a growing orphan cell makes no savings
+  - L668 ...it claimed from the pool: the savings it gained are what the pool handed it
+  - L670 ...and it gained some
+  - L671 ...what it gained and what left the city are what the couples released
+  - L673 ...the shares likewise: the cell's gain and what left are what the couples released
+  - L676 the couples keep their savings a household
+  - L677 a growing orphan cell claims none of the couples' debt
+  - L678 ...none of their student loans
+  - L679 ...and none of their cars
+  - L680 ...the cars the couples released are kept or left the city, none made or lost
+- **L683 8. counted in a real run**
+  - L737 the retirements and the deaths moved households in the city's months
+  - L740 ...and moved savings with them
+- **L744 9. what a household remembers goes with it (PH1)**
+  - L756 fixture: the 103 are in the cell the dust went hungry in
+  - L757 ...fed at the last sale, they are not hungry
+  - L758 ...nor would they be at full shelves
+  - L767 households into a cell that went hungry: its own are the hungry
+  - L768 ...and at full shelves
+  - L776 households out of a cell that went hungry are hungry where they came to
+  - L777 ...and at full shelves
+  - L785 sixty couples new to the city bought nothing at its last sale
+  - L791 forty couples who left it are not hungry in it
+  - L800 fixture: twenty of the couples lost one
+  - L801 a widow is counted for herself, at the meal the two of them had
+  - L811 a quiet month counts every cell at its own outcome
+  - L812 ...and at full shelves
+  - L825 the year's investment income comes with the household
+  - L826 ...as its savings do
+  - L827 ...and what it leaves behind is its cell's as it was
+  - L828 the most it may owe comes with it too
+  - L829 ...and neither is made nor lost, and no ceiling is under the debt it is struck on
+  - L838 with the rule off no household has a ceiling, before or after
 
 ## HouseholdMemoryCheck.java - 29 labelled assertions
 
@@ -25659,9 +25679,9 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L611 ...Retail's spare money, in particular: times the scale
   - L612 ...and Materials' earnings and its money's income scale together, so its return at a scaled price is unmoved
 
-## MarketClearCheck.java - 57 labelled assertions
+## MarketClearCheck.java - 79 labelled assertions
 
-> A market that has offers enough gives every buyer its whole bid, and the buyer imports nothing (MKR1).
+> A market that has offers enough gives every buyer its whole bid, and the buyer imports nothing (MKR1); a draw hands over what it says it took (MKR2).
 > 
 > WHY. Markets.clear() took each buyer's share of the local fill as bid * fill / bid, and with the offers covering the bids (fill == bid)
 > that product rounds, and the quotient comes out a step low in about one bid in twelve. The step was bought from the world: RefineryCheck's
@@ -25675,73 +25695,96 @@ _(this harness does not label its checks through a helper - it prints its findin
 > 
 > ...
 
-- **L476 1. the city's whole bid, alone: its import line**
-  - L477 fixture: the search finds
-  - L480 fixture: the good is stockable and importable, and one sector makes it, with no shed of its own to hold stock
-  - L486 fixture: no sector bids for the good, so the city is the only bidder
-  - L487 fixture: the market's bid is the city's x, to the bit
-  - L488 fixture: the maker's offers cover it
-  - L490 fixture: the old share (x * x) / x is a step low
-  - L494 the city bought nothing from the world
-  - L495 ...and the market imported nothing, to the bit
-  - L496 ...the city's local fills sum to x exactly, with nothing from the world
-  - L511 fixture: each family bid is the market's whole bid, to the bit, and the old share of each is low
-  - L513 fixture: the maker's offers cover each
-  - L514 every one of the
-  - L515 ...and the city's trades sum to each of the
-- **L520 2. a sector's whole bid beside the city: its import line and the city's**
-  - L521 fixture: the town has a sector that bids for the good, and it buys no stock ahead
-  - L527 fixture: the sector is the only bidder here but the city
-  - L528 fixture: the sector's bid is b, to the bit
-  - L529 fixture: the city bids c = k ulps of b, k found within
-  - L530 fixture: the market's bid is B = b + c, to the bit
-  - L531 fixture: the maker's offers cover it
-  - L533 fixture: the old share (b * B) / B of the sector's bid is a step low
-  - L537 the sector imported nothing, to the bit
-  - L538 ...the market imported nothing, to the bit
-  - L539 ...the city bought nothing from the world
-  - L540 ...the sector's receipts at home are its bid b, exactly
-  - L541 ...and the city's receipts at home are its bid c, exactly
-- **L545 3. the lone seller offering twice the bid: the one trade is the bid**
-  - L552 fixture: a family bid x has both (x * x) / x and (x * 2x) / 2x a step low
-  - L554 fixture: x * (2x) / (2x) < x in doubles, as (x * x) / x < x is, for the bid x of
-  - L560 fixture: the city bids x alone, and the mine holds 2x and offers it, its one seller
-  - L562 the mine gave the city x, not a step less, in the one trade it made
-  - L564 ...and nothing was bought from the world: no import trade, to the bit
-- **L568 4. the mine and the city's release, the bid covered: the pieces add up to it**
-  - L569 fixture: the town has a sector that bids for the good
-  - L579 fixture: the sector alone bids, the city releases, and their old pieces miss the bid (
-  - L581 fixture: the offers are unequal, together cover the bid, and the one with more is
-  - L583 both sellers gave, and their units add up to the sector's bid, as its row sums them, to the bit
-  - L585 ...and nothing was imported, to the bit
-  - L611 fixture: in
-  - L612 ...and where the offers cover the bids nothing is left to import in any of them (
-  - L613 ...with no seller past its offer but by a rounding (
-- **L617 5. two offers that are the bid, exactly: both sold whole, nothing imported**
-  - L622 a bid of 1 on
-  - L626 fixture: the town has a sector that bids for the good
-  - L632 fixture: the two offers are the bid exactly, neither a whole number of its last digit (
-  - L635 both offers were sold whole, to the bit
-  - L636 ...and nothing was imported, to the bit
-- **L641 6. the short fill stays pro rata: the offers do not cover the bids**
-  - L642 fixture: the town has a sector that bids for the good
-  - L647 fixture: the same two bidders, the sector's b and the city's c
-  - L648 fixture: the maker's offers do not cover the bids
-  - L654 the sector's local share of its bid is offered / bid
-  - L655 ...and so is the city's of its bid
-  - L656 ...the sector's row at home is what its trades say
-  - L657 ...the sector's units at home and from the world add up to its bid b, as its row sums them, to the bit
-  - L658 ...and the city's to its bid c
-  - L659 ...and the market's imports are the sector's and the city's
-  - L668 fixture: the sector alone bids, the city releases, the offers do not cover the bid, and their old pieces miss the fill
-  - L671 the sector's units at home are its share of the bid, offered / bid of it, as its row sums them, to the bit
-  - L672 ...the world sold it the rest: home and abroad add up to its bid, to the bit
-  - L673 ...and each seller gave its share of the fill, in proportion to what it offered
-- **L679 7. the books of every clearing above**
-  - L680 fixture: sections 1 to 6 cleared
-- **L698 MarketClearCheck: a market with offers enough fills every bid whole, and the buyer imports nothing (MKR1)**
+- **L482 1. the city's whole bid, alone: its import line**
+  - L483 fixture: the search finds
+  - L486 fixture: the good is stockable and importable, and one sector makes it, with no shed of its own to hold stock
+  - L492 fixture: no sector bids for the good, so the city is the only bidder
+  - L493 fixture: the market's bid is the city's x, to the bit
+  - L494 fixture: the maker's offers cover it
+  - L496 fixture: the old share (x * x) / x is a step low
+  - L500 the city bought nothing from the world
+  - L501 ...and the market imported nothing, to the bit
+  - L502 ...the city's local fills sum to x exactly, with nothing from the world
+  - L517 fixture: each family bid is the market's whole bid, to the bit, and the old share of each is low
+  - L519 fixture: the maker's offers cover each
+  - L520 every one of the
+  - L521 ...and the city's trades sum to each of the
+- **L526 2. a sector's whole bid beside the city: its import line and the city's**
+  - L527 fixture: the town has a sector that bids for the good, and it buys no stock ahead
+  - L533 fixture: the sector is the only bidder here but the city
+  - L534 fixture: the sector's bid is b, to the bit
+  - L535 fixture: the city bids c = k ulps of b, k found within
+  - L536 fixture: the market's bid is B = b + c, to the bit
+  - L537 fixture: the maker's offers cover it
+  - L539 fixture: the old share (b * B) / B of the sector's bid is a step low
+  - L543 the sector imported nothing, to the bit
+  - L544 ...the market imported nothing, to the bit
+  - L545 ...the city bought nothing from the world
+  - L546 ...the sector's receipts at home are its bid b, exactly
+  - L547 ...and the city's receipts at home are its bid c, exactly
+- **L551 3. the lone seller offering twice the bid: the one trade is the bid**
+  - L558 fixture: a family bid x has both (x * x) / x and (x * 2x) / 2x a step low
+  - L560 fixture: x * (2x) / (2x) < x in doubles, as (x * x) / x < x is, for the bid x of
+  - L566 fixture: the city bids x alone, and the mine holds 2x and offers it, its one seller
+  - L568 the mine gave the city x, not a step less, in the one trade it made
+  - L570 ...and nothing was bought from the world: no import trade, to the bit
+- **L574 4. the mine and the city's release, the bid covered: the pieces add up to it**
+  - L575 fixture: the town has a sector that bids for the good
+  - L585 fixture: the sector alone bids, the city releases, and their old pieces miss the bid (
+  - L587 fixture: the offers are unequal, together cover the bid, and the one with more is
+  - L589 both sellers gave, and their units add up to the sector's bid, as its row sums them, to the bit
+  - L591 ...and nothing was imported, to the bit
+  - L617 fixture: in
+  - L618 ...and where the offers cover the bids nothing is left to import in any of them (
+  - L619 ...with no seller past its offer but by a rounding (
+- **L623 5. two offers that are the bid, exactly: both sold whole, nothing imported**
+  - L628 a bid of 1 on
+  - L632 fixture: the town has a sector that bids for the good
+  - L638 fixture: the two offers are the bid exactly, neither a whole number of its last digit (
+  - L641 both offers were sold whole, to the bit
+  - L642 ...and nothing was imported, to the bit
+- **L647 6. the short fill stays pro rata: the offers do not cover the bids**
+  - L648 fixture: the town has a sector that bids for the good
+  - L653 fixture: the same two bidders, the sector's b and the city's c
+  - L654 fixture: the maker's offers do not cover the bids
+  - L660 the sector's local share of its bid is offered / bid
+  - L661 ...and so is the city's of its bid
+  - L662 ...the sector's row at home is what its trades say
+  - L663 ...the sector's units at home and from the world add up to its bid b, as its row sums them, to the bit
+  - L664 ...and the city's to its bid c
+  - L665 ...and the market's imports are the sector's and the city's
+  - L674 fixture: the sector alone bids, the city releases, the offers do not cover the bid, and their old pieces miss the fill
+  - L677 the sector's units at home are its share of the bid, offered / bid of it, as its row sums them, to the bit
+  - L678 ...the world sold it the rest: home and abroad add up to its bid, to the bit
+  - L679 ...and each seller gave its share of the fill, in proportion to what it offered
+- **L685 7. the books of every clearing above**
+  - L686 fixture: sections 1 to 6 cleared
+- **L771 8. the draw hands over what it says it took, and the quote is the draw (MKR2)**
+  - L774 fixture: one sector makes the fixture's good and two make
+  - L780 fixture: the shed holds s =
+  - L782 the lone maker gave x in one trade, to the bit, as the draw says, and nothing was imported (a step
+  - L784 ...its shed fell by x, and it booked x at the price, as its buyer did
+  - L786 ...and the quote before it was the draw, to the bit
+  - L796 fixture: the two makers' old pieces do not add up to the draw (
+  - L798 both gave, and their units add up to the draw, as the model sums them, to the bit (
+  - L800 ...pro rata to what each held
+  - L802 ...the sheds fell by it, and the sales and the purchase were its value
+  - L804 ...and the quote before it was the draw, to the bit
+  - L814 fixture: the draw is past what the two hold, and the old piece of one shed's whole stock is a step low
+  - L815 each shed was sold whole, to the bit, and nothing is left in either
+  - L817 ...the draw says what they held, and the world sold the rest
+  - L819 ...and the quote before it was the draw, to the bit
+  - L824 fixture: an order a step low by the old piece drawn first, and one after it for more than it leaves
+  - L826 the quote of the second, the first's units ahead of it, was its draw, to the bit
+  - L828 ...and so from two makers
+  - L844 fixture: of
+  - L846 in every one the makers gave what the draw says it took, exactly, to half its last digit (
+  - L847 ...the quote before it was the draw, to the bit (
+  - L848 ...each shed fell by what it gave, and none below nothing (
+  - L849 ...and the world sold the rest of it (
+- **L853 MarketClearCheck: a market with offers enough fills every bid whole, and the buyer imports nothing (MKR1)**
 
-## MaterialsCheck.java - 188 labelled assertions
+## MaterialsCheck.java - 194 labelled assertions
 
 > The materials chains, checked: the shared machinery every chain stands on
 > (0.7.112, batch I2; docs/studies/spec-materials.md 2.1, 2.5-2.8 and 4), and
@@ -25923,51 +25966,57 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L1730 a figure that is not a number counts as a working month (it did) and is not kept in the year
   - L1754 a save carries each kind's year and what its last one earned, and the planner read back has the same means to the bit
   - L1758 ...and what it held before the restore is gone
-  - L1773 a key with an age that is no number, none or past the year, one with no kind or no age, a figure that is not finite and a key of
-  - L1780 a map without the keys (a save from before CY1), or none, reads no months and no mean
-- **L1831 19. a one-month spike orders no works (CY1): the month alone passes, its year does not, and the order waits for the year**
-  - L1855 fixture: rod's export price at half the literal for TRAILING_MONTHS - 1 (
-  - L1877 premise: in the spike month the month alone passes every gate - the planner's best is a Rod Mill - and the town on main's rule orders one
-  - L1880 CY1: its year's mean is under the hurdle, so the plan orders no Rod Mill
-  - L1888 ...and the Rod Mill's own refusal gives the year, not the month: asked on the lesser of the two it would lose its year's mean a month, though the month alone...
-  - L1893 ...and the city orders none that month, as it had none before
-  - L1925 fixture: Copper Refining is not barred from borrowing in the spike month or any paying month after it, in the city, its twin or the held town,
-  - L1928 the order waits for the year: with rod paying on, the city orders its first Rod Mill after the spike month and within TRAILING_MONTHS (
-  - L1931 ...and the plan's words for that order give the year: the Rod Mill earns its mean over its last
-  - L1936 ...and the held planner agrees: until the month it plans one, every paying month passes alone and its year's mean sits under the hurdle
-- **L1944 20. a three-month cycle whose year does not pay builds nothing at its peaks, so its troughs strand no works (CY1)**
-  - L1988 premise: at a peak the month alone passes every gate and clears the hurdle (the peaks do not all: the town's tallies move as the cycle runs), and at every pe...
-  - L1992 premise: on main's rule the town orders Rod Mills at the peaks, and they stand losing in a trough
-  - L1994 CY1: the plan builds nothing at any month of the cycle, at the peaks the month alone passes least of all
-  - L1996 ...so the city orders no Rod Mill over
-- **L2004 21. a feed-short works orders no mill (CY1): its works that would run under FEED_GATE of nameplate on last month's make are refused one more**
-  - L2020 fixture: three Rod Mills and a wire works, rod unpaid: the mills make some rod and idle most of their nameplate, under FEED_GATE (
-  - L2023 the run the sector reads is the Output row's own, made over made and idled times last month's capacity over today's, and it is under FEED_GATE
-  - L2027 ...so a Rod Mill's first gate is its feed, and its refusal says the works would run at that share of nameplate on last month's make
-  - L2032 a kind none of whose goods' works stand is not refused on it: a smelter's run reads nothing and its feed gate is open
-  - L2045 premise: the loaded town has read no month yet: its save loaded, no Output row for rod, and the Rod Mills as many as were saved
-  - L2048 CY1 (REV-CY1): the feed gate's run survives a save: before any month runs the loaded town reads the saved town's run, under FEED_GATE, and refuses a Rod Mill...
-  - L2063 rod paying, the same mills run at or above FEED_GATE of nameplate and their feed gate is open
-  - L2075 Rod Mills standing in a town with no month run since: no Output row, a run of nothing (NaN) and no refusal on the feed
-- **L2095 22. an idle works is shed over its year (CY1): a kind whose last one loses two months in three counts them all, and may be sold**
-  - L2128 premise: the last Rod Mill earns something in a peak month (a working month that starts main's count again) and loses in the two between; the count that a wo...
-  - L2131 CY1: the count rises every month of the cycle, the working months with it, and reaches IDLE_MONTHS (
-  - L2135 ...so the Rod Mill may be sold and the spare-capacity rule has a measure: nothing used against the idle kind's buildings
-  - L2158 premise: the sector's own losing streak is under RETIREMENT_LOSS_MONTHS (
-  - L2161 CY1: the rule sells the idle kind on its own year, and the city's month sells a Rod Mill
-  - L2164 CY1: the sale's reason names the idle kind and its months over its year, not the sector's own \"0 months of losses\"
-  - L2170 CY1: the sale started the last Rod Mill's year again: the month after it has that month's figure alone for its year, not the year's mean before it
-  - L2215 premise: a month in which the last Rod Mill earns something while its idle count is at IDLE_MONTHS (
-  - L2220 CY1 (REV-CY1): ...the kind may not be sold on that note, though its count is at IDLE_MONTHS: the last one paid, so the sector counts no idle works and offers
-  - L2230 CY1 (REV-CY1): the next month's retirement, run on that note, sells none: the Rod Mill count is unchanged across it
-  - L2241 ...and nothing else was braking it: the month after, the last one losing again in its month and over its year, the rule may shed it and the retirement sells ...
-- **L2249 23. the planner weighs a works' own power as it is paid (PW1-R): what replaces its draw at its class's price, the surplus at the works' p...**
-  - L2267 fixture: section 14's town, four months on: the Coke Ovens make more power than they draw, and the struck book pays
-  - L2275 its own costs are its consumables at the rate and the exchange factor, less its draw replaced at the industry price and its surplus
-  - L2290 the last one standing earns what its surplus gains at a works' price a tenth higher, and no more: lastEarns() rises by the surplus
-  - L2305 the industry price a tenth higher moves its own-power credit by its draw replaced times the rise alone (to 1e-12): the surplus is not paid the industry price
-  - L2322 a recipe of the ovens is weighed at the industry price for its draw and the works' for its surplus, and a shop's at the commerce price
-  - L2326 the month's money audit closes
+  - L1771 a reform divides a kind's year of margins, and what its last one earned, to the bit
+  - L1773 ...and moves no month of them, no count and no holding
+  - L1776 fixture: the month is over the year's mean, so the year decides
+  - L1778 ...and the same year decides in the new unit, not the month
+  - L1782 a month noted after it takes its place among them in the new unit
+  - L1786 ...and a holding as it was before it starts no year again
+  - L1801 a key with an age that is no number, none or past the year, one with no kind or no age, a figure that is not finite and a key of
+  - L1808 a map without the keys (a save from before CY1), or none, reads no months and no mean
+- **L1859 19. a one-month spike orders no works (CY1): the month alone passes, its year does not, and the order waits for the year**
+  - L1883 fixture: rod's export price at half the literal for TRAILING_MONTHS - 1 (
+  - L1905 premise: in the spike month the month alone passes every gate - the planner's best is a Rod Mill - and the town on main's rule orders one
+  - L1908 CY1: its year's mean is under the hurdle, so the plan orders no Rod Mill
+  - L1916 ...and the Rod Mill's own refusal gives the year, not the month: asked on the lesser of the two it would lose its year's mean a month, though the month alone...
+  - L1921 ...and the city orders none that month, as it had none before
+  - L1953 fixture: Copper Refining is not barred from borrowing in the spike month or any paying month after it, in the city, its twin or the held town,
+  - L1956 the order waits for the year: with rod paying on, the city orders its first Rod Mill after the spike month and within TRAILING_MONTHS (
+  - L1959 ...and the plan's words for that order give the year: the Rod Mill earns its mean over its last
+  - L1964 ...and the held planner agrees: until the month it plans one, every paying month passes alone and its year's mean sits under the hurdle
+- **L1972 20. a three-month cycle whose year does not pay builds nothing at its peaks, so its troughs strand no works (CY1)**
+  - L2016 premise: at a peak the month alone passes every gate and clears the hurdle (the peaks do not all: the town's tallies move as the cycle runs), and at every pe...
+  - L2020 premise: on main's rule the town orders Rod Mills at the peaks, and they stand losing in a trough
+  - L2022 CY1: the plan builds nothing at any month of the cycle, at the peaks the month alone passes least of all
+  - L2024 ...so the city orders no Rod Mill over
+- **L2032 21. a feed-short works orders no mill (CY1): its works that would run under FEED_GATE of nameplate on last month's make are refused one more**
+  - L2048 fixture: three Rod Mills and a wire works, rod unpaid: the mills make some rod and idle most of their nameplate, under FEED_GATE (
+  - L2051 the run the sector reads is the Output row's own, made over made and idled times last month's capacity over today's, and it is under FEED_GATE
+  - L2055 ...so a Rod Mill's first gate is its feed, and its refusal says the works would run at that share of nameplate on last month's make
+  - L2060 a kind none of whose goods' works stand is not refused on it: a smelter's run reads nothing and its feed gate is open
+  - L2073 premise: the loaded town has read no month yet: its save loaded, no Output row for rod, and the Rod Mills as many as were saved
+  - L2076 CY1 (REV-CY1): the feed gate's run survives a save: before any month runs the loaded town reads the saved town's run, under FEED_GATE, and refuses a Rod Mill...
+  - L2091 rod paying, the same mills run at or above FEED_GATE of nameplate and their feed gate is open
+  - L2103 Rod Mills standing in a town with no month run since: no Output row, a run of nothing (NaN) and no refusal on the feed
+- **L2123 22. an idle works is shed over its year (CY1): a kind whose last one loses two months in three counts them all, and may be sold**
+  - L2156 premise: the last Rod Mill earns something in a peak month (a working month that starts main's count again) and loses in the two between; the count that a wo...
+  - L2159 CY1: the count rises every month of the cycle, the working months with it, and reaches IDLE_MONTHS (
+  - L2163 ...so the Rod Mill may be sold and the spare-capacity rule has a measure: nothing used against the idle kind's buildings
+  - L2186 premise: the sector's own losing streak is under RETIREMENT_LOSS_MONTHS (
+  - L2189 CY1: the rule sells the idle kind on its own year, and the city's month sells a Rod Mill
+  - L2192 CY1: the sale's reason names the idle kind and its months over its year, not the sector's own \"0 months of losses\"
+  - L2198 CY1: the sale started the last Rod Mill's year again: the month after it has that month's figure alone for its year, not the year's mean before it
+  - L2243 premise: a month in which the last Rod Mill earns something while its idle count is at IDLE_MONTHS (
+  - L2248 CY1 (REV-CY1): ...the kind may not be sold on that note, though its count is at IDLE_MONTHS: the last one paid, so the sector counts no idle works and offers
+  - L2258 CY1 (REV-CY1): the next month's retirement, run on that note, sells none: the Rod Mill count is unchanged across it
+  - L2269 ...and nothing else was braking it: the month after, the last one losing again in its month and over its year, the rule may shed it and the retirement sells ...
+- **L2277 23. the planner weighs a works' own power as it is paid (PW1-R): what replaces its draw at its class's price, the surplus at the works' p...**
+  - L2295 fixture: section 14's town, four months on: the Coke Ovens make more power than they draw, and the struck book pays
+  - L2303 its own costs are its consumables at the rate and the exchange factor, less its draw replaced at the industry price and its surplus
+  - L2318 the last one standing earns what its surplus gains at a works' price a tenth higher, and no more: lastEarns() rises by the surplus
+  - L2333 the industry price a tenth higher moves its own-power credit by its draw replaced times the rise alone (to 1e-12): the surplus is not paid the industry price
+  - L2350 a recipe of the ovens is weighed at the industry price for its draw and the works' for its surplus, and a shop's at the commerce price
+  - L2354 the month's money audit closes
 
 ## MedicineCheck.java - 67 labelled assertions
 
@@ -27946,7 +27995,7 @@ _(no printed sections or labelled assertions found)_
   - L835 every mortgage in
   - L836 no order in
 
-## OutsideCheck.java - 109 labelled assertions
+## OutsideCheck.java - 123 labelled assertions
 
 > The people outside the families: the out of work, the students, the
 > unhoused and the orphans (2026-09-11).
@@ -27962,125 +28011,140 @@ _(no printed sections or labelled assertions found)_
 > them off a town played for sixty and a hundred and eighty months: the EI
 > ...
 
-- **L74 1. a student is not unemployed**
-  - L87 the labour force is the workforce less the students
-  - L88 ...and the unemployed are the labour force less the filled posts
-  - L90 ...at a rate over the labour force, not the workforce
-- **L94 2. the families are the people who work**
-  - L114 the families hold every adult but the ones outside them
-  - L116 ...and the builder records who it left out
-  - L123 the orphans are exactly the babies no family took
-  - L125 ...and the teens
-  - L126 in an equilibrium city at full employment, there are some (Jerus: \"they're the orphans\")
-  - L128 no adult is ever an orphan
-- **L131 3. the out of work share doors with their own kind**
-  - L161 fixture: two hundred could not be housed alone
-  - L164 the working singles share only for their own unplaced (a common valve would leave 150)
-  - L167 ...and the out of work share only for theirs
-  - L171 one of them pays less than a whole door
-  - L172 every household that wants a door is housed, doubled up, or outside
-- **L177 3b. the children go where their parent goes**
-- **L200 every child is in a household, or in the orphan section**
-  - L216 fixture: four hundred adults left work and none went away
-  - L218 ...so a fifth of the children went with them
-  - L225 the
-  - L229 one outside adult is one household, so this is what each of them holds
-  - L241 fixture: the same four hundred adults, in prison instead
-  - L243 a prisoner takes nobody with them
-  - L244 ...so their children are orphans, which is the honest answer for them
-  - L251 ...and the count still holds for
-  - L259 a city with nobody outside the families holds nobody's children either
-  - L261 ...and asks for none per household
-- **L264 4. EI, on the inflow**
-  - L278 a founding city with nobody out of work draws nothing
-  - L285 the posts that disappeared are the jobs lost
-  - L286 ...and every one of them is on EI
-  - L287 ...at 55% of the wage they lost
-  - L295 a post left empty by somebody leaving the city loses nobody a job
-  - L302 eleven months on, the claim is still being paid
-  - L305 ...and in the thirteenth month it drops off
-  - L306 ...into the off-EI group, whole
-  - L307 nobody past the twelfth month is paid
-  - L318 fifty openings go half to the pool...
-  - L319 ...and half to the arrivals
-  - L320 the arrivals who did not get one are on EI (Jerus: \"same as locals\")
-  - L322 ...at the unskilled rate
-  - L324 ...and nobody entered the pool by a door the flows do not name
-  - L332 an elite claim is capped at the maximum insurable earnings
-  - L339 fixture: the pool is off EI
-  - L342 a quarter of the evicted leave the city
-  - L343 ...and the rest have no home
-  - L344 ...and are no longer looking for a door
-- **L347 5. the books**
-  - L373 the EI bill goes to those on EI
-  - L374 ...and nobody past it shares it
-  - L375 an off-EI household that cannot pay its rent is evicted by the share unpaid
-  - L384 a student is paid the grant
-  - L385 ...cannot run out: nothing unfunded (Jerus: \"can't run out, for now\")
-  - L386 ...because the student loan covered what the savings could not
-  - L396 ...the bank lends only the unexpected bill, not the living gap
-  - L398 ...the savings draw is the living draw plus the shock's closed-form saving share
-  - L401 ...its card balance is that emergency draw and its fee
-  - L403 the treasury lent it
-  - L406 an orphan has no income
-  - L407 ...and goes without
-  - L418 fixture: the students owe something
-  - L426 the graduates repay a 114th of what they brought
-  - L427 ...and owe the rest
-  - L437 fixture: the students owe something
-  - L439 fixture: the workers owe nothing
-  - L442 five graduates leave a student body that did not change size
-  - L443 ...with their loans, to the working households
-  - L445 ...who start repaying them
-  - L446 the freshers in their places owe nothing yet: the students' loan is halved, plus this month's
-  - L448 nothing written off: a graduate is not a leaver
-  - L450 ...and it happens once
-  - L471 fixture: the household past EI owes no rent on the typed market and cannot pay its other bills
-  - L473 ...and is evicted all the same, every one of the forty (RES3)
-- **L476 6. health**
-  - L484 a tenth of the city unhoused adds their extra sickness over the baseline
-  - L493 a tenth of the adults unhoused die 3.7 times as fast
-  - L495 a fifth of the babies orphaned die at the rate of a baby nobody cares for
-  - L497 ...which is faster than any cared-for baby
-  - L498 a band with nobody outside is untouched
-- **L501 7. a real city: the treasury and the books agree**
-  - L544 the treasury pays the EI the ring struck on the pool the month opened with
-  - L546 the premium is the dial times the staffed wage bill
-  - L549 the pool is the labour market's
-  - L554 the families hold the adults who are not outside them
-  - L592 fixture: the city has more workers than posts
-  - L619 fixture: the closing cost filled posts
-  - L621 ...and put people on EI
-  - L634 the closing month pays the EI of the pool it opened with
-  - L636 ...and the out of work are credited that figure, the same month
-  - L639 fixture: the closing moved the bill, so a month's lag would show
-  - L641 fixture: there is EI to pay
-  - L644 the month after pays the bill the closing struck
-  - L646 ...and the out of work are credited it in the month it is paid
-  - L649 and both months pass the money audit
-- **L653 8. a city with a college: the students' money, and a save**
-  - L719 fixture: the stayers, the first finishers and the last finishers went into the university's courses
-  - L757 fixture: the college has students
-  - L765 fixture: the grant is on its default basis, a fixed amount at today's prices
-  - L768 the grant is the fixed amount at the month's expected price level, for every student
-  - L771 the students pay the tuition (Jerus: \"students pay it\")
-  - L773 ...and no family does
-  - L774 the treasury lent student loans
-  - L775 every month, the students the census saw finish left with their loans
-  - L777 fixture: people graduated
-  - L778 ...so the working families carry student loans
-  - L779 ...and graduates have repaid some of them
-  - L780 a student is never cut off
-  - L781 every month passed the money audit
-  - L787 the city saved
-  - L790 the student loans came back
-  - L791 ...and the pool
-  - L792 ...and who was on EI
-  - L793 ...and the EI dial
-  - L794 ...and the orphans
-  - L795 ...and who finished a course, which the families read next
-  - L797 fixture: somebody finished that month
-  - L799 a temporary directory for the save:
+- **L79 1. a student is not unemployed**
+  - L92 the labour force is the workforce less the students
+  - L93 ...and the unemployed are the labour force less the filled posts
+  - L95 ...at a rate over the labour force, not the workforce
+- **L99 2. the families are the people who work**
+  - L119 the families hold every adult but the ones outside them
+  - L121 ...and the builder records who it left out
+  - L128 the orphans are exactly the babies no family took
+  - L130 ...and the teens
+  - L131 in an equilibrium city at full employment, there are some (Jerus: \"they're the orphans\")
+  - L133 no adult is ever an orphan
+- **L136 3. the out of work share doors with their own kind**
+  - L166 fixture: two hundred could not be housed alone
+  - L169 the working singles share only for their own unplaced (a common valve would leave 150)
+  - L172 ...and the out of work share only for theirs
+  - L176 one of them pays less than a whole door
+  - L177 every household that wants a door is housed, doubled up, or outside
+- **L182 3b. the children go where their parent goes**
+- **L205 every child is in a household, or in the orphan section**
+  - L221 fixture: four hundred adults left work and none went away
+  - L223 ...so a fifth of the children went with them
+  - L230 the
+  - L234 one outside adult is one household, so this is what each of them holds
+  - L246 fixture: the same four hundred adults, in prison instead
+  - L248 a prisoner takes nobody with them
+  - L249 ...so their children are orphans, which is the honest answer for them
+  - L256 ...and the count still holds for
+  - L264 a city with nobody outside the families holds nobody's children either
+  - L266 ...and asks for none per household
+- **L269 4. EI, on the inflow**
+  - L283 a founding city with nobody out of work draws nothing
+  - L290 the posts that disappeared are the jobs lost
+  - L291 ...and every one of them is on EI
+  - L292 ...at 55% of the wage they lost
+  - L300 a post left empty by somebody leaving the city loses nobody a job
+  - L307 eleven months on, the claim is still being paid
+  - L310 ...and in the thirteenth month it drops off
+  - L311 ...into the off-EI group, whole
+  - L312 nobody past the twelfth month is paid
+  - L323 fifty openings go half to the pool...
+  - L324 ...and half to the arrivals
+  - L325 the arrivals who did not get one are on EI (Jerus: \"same as locals\")
+  - L327 ...at the unskilled rate
+  - L329 ...and nobody entered the pool by a door the flows do not name
+  - L337 an elite claim is capped at the maximum insurable earnings
+  - L344 fixture: the pool is off EI
+  - L347 a quarter of the evicted leave the city
+  - L348 ...and the rest have no home
+  - L349 ...and are no longer looking for a door
+- **L352 4b. a residue is nobody (PH1)**
+  - L370 fixture: the pool is a last digit over what the flows leave, and no door brought it
+  - L372 a pool one last digit up puts nobody off EI
+  - L373 ...and the groups are the pool
+  - L374 ...every one of them on EI
+  - L377 ...nor one last digit down
+  - L402 fixture: in
+  - L403 no group is made from one in any of them (
+  - L404 ...and the groups sum to the pool in all of them (
+  - L411 fixture: a save with PH1's 2^-43 of an adult off EI
+  - L413 ...holds nobody off EI a month later
+  - L421 a ten-thousandth of an adult off EI ages out as everybody does, and stays
+  - L427 seven who enter the pool are off EI, as they were
+  - L428 ...counted as entrants
+  - L432 ...and a pool that held nobody holds the three who came
+- **L435 5. the books**
+  - L461 the EI bill goes to those on EI
+  - L462 ...and nobody past it shares it
+  - L463 an off-EI household that cannot pay its rent is evicted by the share unpaid
+  - L472 a student is paid the grant
+  - L473 ...cannot run out: nothing unfunded (Jerus: \"can't run out, for now\")
+  - L474 ...because the student loan covered what the savings could not
+  - L484 ...the bank lends only the unexpected bill, not the living gap
+  - L486 ...the savings draw is the living draw plus the shock's closed-form saving share
+  - L489 ...its card balance is that emergency draw and its fee
+  - L491 the treasury lent it
+  - L494 an orphan has no income
+  - L495 ...and goes without
+  - L506 fixture: the students owe something
+  - L514 the graduates repay a 114th of what they brought
+  - L515 ...and owe the rest
+  - L525 fixture: the students owe something
+  - L527 fixture: the workers owe nothing
+  - L530 five graduates leave a student body that did not change size
+  - L531 ...with their loans, to the working households
+  - L533 ...who start repaying them
+  - L534 the freshers in their places owe nothing yet: the students' loan is halved, plus this month's
+  - L536 nothing written off: a graduate is not a leaver
+  - L538 ...and it happens once
+  - L559 fixture: the household past EI owes no rent on the typed market and cannot pay its other bills
+  - L561 ...and is evicted all the same, every one of the forty (RES3)
+- **L564 6. health**
+  - L572 a tenth of the city unhoused adds their extra sickness over the baseline
+  - L581 a tenth of the adults unhoused die 3.7 times as fast
+  - L583 a fifth of the babies orphaned die at the rate of a baby nobody cares for
+  - L585 ...which is faster than any cared-for baby
+  - L586 a band with nobody outside is untouched
+- **L589 7. a real city: the treasury and the books agree**
+  - L632 the treasury pays the EI the ring struck on the pool the month opened with
+  - L634 the premium is the dial times the staffed wage bill
+  - L637 the pool is the labour market's
+  - L642 the families hold the adults who are not outside them
+  - L680 fixture: the city has more workers than posts
+  - L707 fixture: the closing cost filled posts
+  - L709 ...and put people on EI
+  - L722 the closing month pays the EI of the pool it opened with
+  - L724 ...and the out of work are credited that figure, the same month
+  - L727 fixture: the closing moved the bill, so a month's lag would show
+  - L729 fixture: there is EI to pay
+  - L732 the month after pays the bill the closing struck
+  - L734 ...and the out of work are credited it in the month it is paid
+  - L737 and both months pass the money audit
+- **L741 8. a city with a college: the students' money, and a save**
+  - L807 fixture: the stayers, the first finishers and the last finishers went into the university's courses
+  - L845 fixture: the college has students
+  - L853 fixture: the grant is on its default basis, a fixed amount at today's prices
+  - L856 the grant is the fixed amount at the month's expected price level, for every student
+  - L859 the students pay the tuition (Jerus: \"students pay it\")
+  - L861 ...and no family does
+  - L862 the treasury lent student loans
+  - L863 every month, the students the census saw finish left with their loans
+  - L865 fixture: people graduated
+  - L866 ...so the working families carry student loans
+  - L867 ...and graduates have repaid some of them
+  - L868 a student is never cut off
+  - L869 every month passed the money audit
+  - L875 the city saved
+  - L878 the student loans came back
+  - L879 ...and the pool
+  - L880 ...and who was on EI
+  - L881 ...and the EI dial
+  - L882 ...and the orphans
+  - L883 ...and who finished a course, which the families read next
+  - L885 fixture: somebody finished that month
+  - L887 a temporary directory for the save:
 
 ## OwnerCheck.java - 147 labelled assertions
 
