@@ -364,6 +364,20 @@ public final class BuildAdvice {
         return found;
     }
 
+    /**
+     * The row a measure's ring shows (UX4): of those that judge it the one
+     * that speaks for them, as the sidebar's circle, the tile and the Services
+     * system read theirs (CityNeeds.least()) - for death care the plots' once
+     * a full cemetery leaves the dead waiting too, where needFor(), which the
+     * advice and the auto-builder order by, keeps the dead's.
+     */
+    public static CityNeeds.Need rowOf(List<CityNeeds.Need> all, Measure m) {
+        return CityNeeds.least(all, n -> {
+            Measure of = measureOf(n);
+            return of != null && (of.equals(m) || m.kind() == Kind.DEATH && of.kind() == Kind.PLOTS);
+        });
+    }
+
     /* =====================================================================
        STAFFED CAPACITY
 
@@ -963,6 +977,8 @@ public final class BuildAdvice {
     public static double served(Game game, Measure m, Map<BuildingsTemplate, Long> added) {
         if (!isServed(m)) return Double.NaN;
         double[] sd = supplyDemand(game, m, added);
+        // A care's places serve the people who can pay (UX4): the row's own rule, so a card's "now" and "after" are the ring's.
+        if (m.kind() == Kind.CARE) sd[0] = CityNeeds.treats(sd[0], sd[1], game.getHealthcare().getPricedOut(m.care()));
         return CityNeeds.servedShare(sd[0], sd[1]);
     }
 
@@ -978,7 +994,8 @@ public final class BuildAdvice {
         if (!isServed(m)) return null;
         double share = served(game, m, added);
         switch (m.kind()) {
-            case POWER:   return CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, share);
+            // The wires' ring on the power's own lines (UX4; unjudged until then): CityNeeds' POWER is the lesser of the two (powerPeak()).
+            case POWER: case GRID: return CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, share);
             case WATER:   return CityNeeds.verdict(CityNeeds.Kind.WATER, CareType.NONE, share);
             case ROADS:   return CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, share);
             case HIGHWAYS: return CityNeeds.highwayVerdict(share, figure(game, m, added));
@@ -990,6 +1007,25 @@ public final class BuildAdvice {
                 return CityNeeds.verdict(CityNeeds.Kind.HIGHER_SCHOOL, CareType.NONE, share);
             default:      return CityNeeds.unjudged(share);
         }
+    }
+
+    /**
+     * A measure's verdict as every ring shows it (UX4): the NEEDS YOU row's own
+     * (CityNeeds' Need.met()) where one watches the measure, so Build's ring,
+     * the Services ring and the sidebar's circle are one reading; else the
+     * lines on what it serves (verdict()), which is null for a measure that is
+     * neither (a port's berths). The basic ladder's bottleneck is read at the
+     * month's coverage, held to 100%: from there its figure is what the seats
+     * would take, as the other stages' is, in the row's verdict.
+     */
+    public static CityNeeds.Served shown(Game game, Measure m, List<CityNeeds.Need> all) {
+        CityNeeds.Need n = rowOf(all, m);
+        CityNeeds.Served met = n == null ? null : n.met();
+        if (met == null) return verdict(game, m, Map.of());
+        if (n.kind() == CityNeeds.Kind.BASIC_SCHOOLS && met.share() >= 1) {
+            return new CityNeeds.Served(Math.max(1, served(game, m, Map.of())), met.level(), met.word());
+        }
+        return met;
     }
 
     /** A served measure's two lines in served terms (0.7.41), {off NEEDS YOU's list past this, red at or under this}; null for transit, for the highways (their verdict is the row's own level: CityNeeds.highwayVerdict()) and a measure not served. */

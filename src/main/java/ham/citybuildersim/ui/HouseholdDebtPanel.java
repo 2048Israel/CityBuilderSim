@@ -97,8 +97,8 @@ final class HouseholdDebtPanel {
                 case CAR -> "Separate car loans";
                 case MORTGAGE -> "Mortgages";
             };
-            String[] values = {name, pct(m.shareHolding()), tightMoney(toDollars(m.medianAmongHolders()), false),
-                    tightMoney(toDollars(m.meanAmongHolders()), false), pct(m.lateShare()), pct(m.late60Share()),
+            String[] values = {name, pct(m.shareHolding()), tightMoney(toDollars(m.medianAmongHolders())),
+                    tightMoney(toDollars(m.meanAmongHolders())), pct(m.lateShare()), pct(m.late60Share()),
                     pct(m.delinquency()), pct(m.annualChargeOff())};
             for (int col = 0; col < values.length; col++) grid.add(heading(values[col]), col, row);
             row++;
