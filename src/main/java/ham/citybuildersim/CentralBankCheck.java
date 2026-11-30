@@ -957,6 +957,15 @@ public class CentralBankCheck {
         /* ================= 8. a currency reform ================= */
         out.println("\n--- 8. a reform scales the money and not the ratios ---");
 
+        /*
+         * Section 10's note, sold here in the old money (ASH4-A, 2026-11-29). It was sold after the reform, and under
+         * Auction.MAX_SPARE_IN_ONE_ISSUE that sale books nothing. The households bid a quarter of a spare of 1.20 (0.30),
+         * the firms 0.06, and the bank holds no room over Bank.RISK_CITY. That is short of the smallest issue worth
+         * selling, Game.minimumIssueSize(), whose floor MINIMUM_ISSUE_FLOOR a reform does not scale (1.29). With the cap
+         * at a share of one, the same sale books its note. Here they bid 31.0, 5.1 and the world 1.6, and the note sells
+         * 37.7 against 1.42. It runs BUILD_NOTE_MONTHS, so it is still on the books when section 10 saves.
+         */
+        quietly(() -> city.handleTBillLogic(20_000 * PriceLevel.FACTOR, Game.BUILD_NOTE_MONTHS, 1000.0 * PriceLevel.FACTOR));
         double m0 = cb.m0(), adv = cb.getAdvancesToTreasury(), window_ = cb.getAdvancesToBank();
         double loss = cb.getLossCarried(), ceil = cb.ceiling(), unpaid = city.getArrearsTotal();
         double printed = cb.getPrintedLifetime(), m2 = city.getM2(), rate = ledger.getPolicyRate();
@@ -981,8 +990,7 @@ public class CentralBankCheck {
         /* ================= 10. an old save ================= */
         out.println("\n--- 10. a save from before the central bank founds an empty one ---");
 
-        quietly(() -> city.handleTBillLogic(20_000 * PriceLevel.FACTOR, Game.BUILD_NOTE_MONTHS, 1000.0 * PriceLevel.FACTOR));
-        int notesBefore = 0;
+        int notesBefore = 0;   // the note sold before the reform (section 8)
         for (Debt d : ledger.getDebt()) if (d instanceof ShortTermTBill) notesBefore++;
         assertTrue("fixture: the city carries a note", notesBefore > 0);
         quietly(() -> city.saveGame(7, "before the central bank"));

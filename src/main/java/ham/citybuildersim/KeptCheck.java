@@ -7613,6 +7613,25 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
 
     /* ----- the hover (80) and the cost (81) ----- */
 
+    /** The column the bench lays its page in (the parent of KeptBench.top()), or the top itself, or null before a draw. */
+    private static javafx.scene.Node pageColumn(KeptBench b) {
+        javafx.scene.Node top = b.top();
+        return top == null || top.getParent() == null ? top : top.getParent();
+    }
+
+    /** The "N paid nothing" line of a Policy › Taxes page (PolicyScreen.payers()) under this node, or null: its click draws each payer that paid nothing as a row. */
+    private static javafx.scene.control.Label paidNothingFold(javafx.scene.Node n) {
+        if (n instanceof javafx.scene.control.Label l && l.getText() != null && l.getText().contains(" paid nothing: ") && l.getOnMouseClicked() != null) return l;
+        javafx.scene.control.Label f = null;
+        // A page scrolls, and a ScrollPane's content is not among its children until its skin is on (KeptBench.each() walks it the same way).
+        if (n instanceof javafx.scene.control.ScrollPane s && s.getContent() != null) f = paidNothingFold(s.getContent());
+        if (f == null && n instanceof javafx.scene.Parent p) for (javafx.scene.Node c : p.getChildrenUnmodifiable()) {
+            f = paidNothingFold(c);
+            if (f != null) break;
+        }
+        return f;
+    }
+
     /** The pointer put over a node of each kind on a page (its `setup` made first), hoverLine() saying what came of it; `found` notes where a node was found. */
     private static void hoverKP6(Game g, KeptBench bench, java.util.Map<String, Boolean> found, String where, KeptBench.Page page, Hand setup, String... kinds) throws Exception {
         for (String kind : kinds) {
@@ -7648,7 +7667,30 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         hoverKP6(g, bench, found, "the Trade Overview", tradeOverview, none, "doorCard", "mirrorGround", "limitCell");
         hoverKP6(g, bench, found, "the Trade tab's " + trade.get(2) + " page", tradeGoods, none, "mirrorGround");
         hoverKP6(g, bench, found, "the Policy hub", hub, none, "doorCard", "limitCell");
-        hoverKP6(g, bench, found, "Policy's Taxes › Profit page", profit, none, "policyRow");
+        // ASH4-A (2026-11-29): the Profit page's rows are the sectors that paid profit tax this month. A sector that paid none folds
+        // into the page's "N paid nothing" line (PolicyScreen.payers()), and on ASH4-A's played city no row stood to hover. The row is
+        // caused as FS5's zone is below: the fold opened by its own click, which draws each payer that paid nothing as a row, and shut after.
+        String[] fold = {null};
+        Hand payerRows = b -> {
+            b.drawKept(profit);
+            if (b.hoverTarget("policyRow") != null) return null;
+            javafx.scene.control.Label line = paidNothingFold(pageColumn(b));
+            if (line == null) return null;
+            fold[0] = line.getText();
+            KeptBench.click(line);
+            return null;
+        };
+        hoverKP6(g, bench, found, "Policy's Taxes › Profit page", profit, payerRows, "policyRow");
+        if (fold[0] != null) {
+            System.out.println("  no sector's row stood on the Profit page this month (\"" + fold[0] + "\"): its fold opened for the rows, and shut after");
+            fx(() -> {
+                bench.home(profit);
+                bench.drawKept(profit);
+                javafx.scene.control.Label line = paidNothingFold(pageColumn(bench));
+                if (line != null) KeptBench.click(line);
+                return null;
+            });
+        }
         hoverKP6(g, bench, found, "Policy's Promises › Schools page", schools, none, "policyRow");
         // FS5: the zone the ground's rows list, caused (made through the model, as 75 to 77 make theirs) when none stands.
         if (fx(bench::policyZoned).isEmpty()) {

@@ -261,6 +261,33 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
   fixture restated on the merge: section 6 matches the reopened line's coupon to the 1e-12 `Game.issueLongBond`
   matches a line at, since `LongTermBond` keeps the coupon a month at a time and 5.375% (the coupon on ASH2's town)
   reads back an ulp off; 5.5%, the coupon before, reads back exactly.
+- **The first dry run** (the gate box, on 48402e33e, pick ALL): exit 1 on lines of four harnesses, green on main 0.9.226.
+  An A/B by scratch classes, one cap off at a time: `BondMarket` as on main, or the city's dial at 1.
+  - **CreditCrunchCheck 4**, mended. Seed 13's m270 bank is short of cash: -147.86 before the offer, -128.20 after, 19.66
+    paid in. The line read `cashReserves()`, `max(0, cash)`, so it stayed 0; it now reads `getCash()`, which
+    `injectCapital()` credits. The business-bond cap moves the path: with it off the town parts at m150. All green.
+  - **CentralBankCheck 10**, mended. Its note sold after section 8's reform by a hundred; now that sale books nothing.
+    The households bid 0.30 (a quarter of 1.20), the firms 0.06, the bank none (`bankRoomFace` 0), against a least issue
+    of 1.29, whose floor a reform does not scale. The city's cap is the cause: at a dial of 1 it books. The note is sold
+    before the reform (37.7 against 1.42). Sections 1 to 10 green here in a copy that stops there; 11 on not rerun here.
+  - **KeptCheck 80**, mended. A sector that paid no profit tax folds into the Profit page's "N paid nothing" line, and
+    that month all 25 had, so no row stood. The setup opens that fold by its own click, as FS5 makes its zone, and
+    shuts it. Which cap moved this city was not isolated (a run is 30 minutes), nor why all 25 paid nothing. Run in
+    full by hand it has one red, the soft-reference flag `AllChecks.java:551` passes and the hand run did not. Through
+    `batch-check.sh` the version before the last edit timed out at 1,740 s here, with probes of mine running beside it.
+  - **Village1900Check, two lines, NOT mended and NOT named: a ruling is asked.** The business-bond cap causes both. With
+    it off, main's figures return and the harness is green: 8.0 and 85.7 arrivals in months 56-60, 2 Manufacturing
+    plants, the twin's cash 960.3. With it on: 27.3 and 34.4, 1 plant, 698.2; the draw is 0.795 of the twin's against a
+    pull of 0.693 (main 0.093, so no knife edge). Its section 2 line (today's twin asks a lone household 0.506 against
+    0.45) is also red by this batch; the gate passed it under HG1's row, written for 0.451, whose cause is another.
+  - **What the A/B shows of the model (★1).** In small young towns the households' spare is up to 34 and a firm's bond took
+    all it would, so the cap slows building. Today's twin has 1,072 people at m60 against 1,178. Seed 13's town (its
+    bank held at half its leverage band) has 771 homes at m270 against 1,423, and 1,088 households against 1,313. The
+    1900 village grew, 549 against 498, which was not traced. The ensemble's final populations do not fall (AUTO2 7.36M
+    against 6.77M). The brief asked for the city's paper; ★1 came from REV-ASH4-A P1 2.
+  - **Slips of mine in this diagnosis.** Several `javac`, `Where` and harness starts had no memory reading just before them
+    (the readings around them were 76 to 84%). Probes ran beside a named KeptCheck. A run of mine was ended by a PID
+    found afterwards in a listing of `java.exe`, matched by its three harness names, not captured when it started.
 
 ## 5. For Jerus
 
@@ -279,6 +306,10 @@ Brief: docs/queue/ASH4-A.md (Jerus, 2026-11-29, "Yes cap for now"). Cut from ori
   against collateral a fast rate rise repriced (section 4). It passes by name as WM1's (the orchestrator,
   2026-11-29 17:15). Bank
   failures fall in every policy (74 against 102 in AUTO2).
+
+- **The business half slows small young towns** (section 4, the first dry run): the cap on a business's bond at issue, which
+  the review added to your answer, leaves seed 13's town 771 homes at m270 against 1,423, and today's twin 1,072 people
+  at m60 against 1,178. Long runs do not end smaller. Whether the cap should reach a business's bond is the open question.
 
 ## 6. For the manual
 
