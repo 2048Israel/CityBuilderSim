@@ -730,11 +730,11 @@ public class IndustryViewCheck {
         Game w = works.game();
         BuildingsTemplate ovens = w.getBuildingManager().getTemplate(HeavyIndustry.COKE_OVENS);
         IndustryView.Power steel = IndustryView.of(w, w.getSectors().heavyIndustry()).power();
-        // ...at the activity the month settled (PL1; Sector.powerActivity()).
+        // ...at the run the month settled (PL1; Sector.powerRun()).
         HeavyIndustry iron = w.getSectors().heavyIndustry();
         report("fixture: the works town's Coke Ovens make 8,000 kW of their gas at a full run: Iron & Steel makes their run's part of it, and sells"
                         + " its surplus past their own draw at that run",
-                ovens.getGen() == 8_000 && steel.made() == ovens.genAt(iron.powerActivity(ovens)) && steel.sold() == iron.powerSold(ovens) && steel.sold() > 0
+                ovens.getGen() == 8_000 && steel.made() == ovens.genAt(iron.powerRun(ovens)) && steel.sold() == iron.powerSold(ovens) && steel.sold() > 0
                         && steel.soldValue() > 0,
                 IndustryView.powerWords(steel));
         Game wd = wood.game();
@@ -742,7 +742,7 @@ public class IndustryViewCheck {
         IndustryView.Power mills = IndustryView.of(wd, wd.getSectors().woodProducts()).power();
         Sector woods = wd.getSectors().woodProducts();
         report("...and the wood town's Pulp Mill its run's part of 13,500 kW past its own draw, all of it sold, the sawmill's and the pellet mill's draws bought",
-                mills.made() == pulp.genAt(woods.powerActivity(pulp)) && pulp.powerSold() == 13_500 && mills.sold() == woods.powerSold(pulp) && mills.sold() > 0 && mills.bought() > 0,
+                mills.made() == pulp.genAt(woods.powerRun(pulp)) && pulp.powerSold() == 13_500 && mills.sold() == woods.powerSold(pulp) && mills.sold() > 0 && mills.bought() > 0,
                 IndustryView.powerWords(mills));
     }
 

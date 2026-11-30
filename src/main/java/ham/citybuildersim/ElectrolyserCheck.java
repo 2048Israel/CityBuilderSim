@@ -280,8 +280,8 @@ public class ElectrolyserCheck {
                 stack.getQuantity() + " works, " + heavy.getElectrolyserWorks() + " counted, " + stack.getUnfitted(PIECE) + " lacking");
         long fitted = WORKS - stack.getUnfitted(PIECE);
         near("two months played, the draw is still the buildings' sum less the fitted works' saving (the month's own setting of the draw kept it)", draw(g), raw(g) - g.getSectors().heavyIndustry().getElectrolyserUnitsSaved(), 1e-6);
-        near("...each fitted works' saving the share of it the month's activity draws (PL1; PowerDraw.factor())", g.getSectors().heavyIndustry().getElectrolyserUnitsSaved(),
-                fitted * saved * PowerDraw.factor(works(g).getBuilding(), g.getSectors().heavyIndustry().powerActivity(works(g).getBuilding())), 1e-6);
+        near("...each fitted works' saving the run's part of it, so much a kilogram of hydrogen made (PL1; the month's activity)", g.getSectors().heavyIndustry().getElectrolyserUnitsSaved(),
+                fitted * saved * g.getSectors().heavyIndustry().powerActivity(works(g).getBuilding()), 1e-6);
     }
 
     /* ============================ 5. the saving against the model's own constants ============================ */

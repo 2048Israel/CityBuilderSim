@@ -489,9 +489,9 @@ public class WoodProductsCheck {
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
         double worksPrice = struckAt[0];
         report("fixture: a town with a pulp mill standing, four months on: whole it draws nothing from the grid and sells 13,500 kW,"
-                        + " and it sells what it makes past its draw at the activity the month settled (PL1)",
+                        + " and it sells what its run made past its draw at the activity the month settled (PL1)",
                 b.getQuantity(WoodProducts.PULP_MILL) == 1 && mill.powerBought() == 0 && mill.powerSold() == PULP_GEN
-                        && wp.getPowerSurplus() == mill.powerSold(wp.powerActivity(mill)) && wp.getPowerSurplus() > 0 && wp.getGridDraw() == 0,
+                        && wp.getPowerSurplus() == wp.powerSold(mill) && wp.getPowerSurplus() > 0 && wp.getGridDraw() == 0,
                 String.format("Wood Products sells %,.0f kW, buys %,.0f", wp.getPowerSurplus(), mill.powerBought()));
         Sector.Statement st = wp.statement();
         assertTrue("its statement's powerSold is the surplus of the month before at the works' price (the struck book's), in its revenue past its sales; its electricity bill nothing",
