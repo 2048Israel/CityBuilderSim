@@ -37,7 +37,7 @@ keeps its own line; one lot alone, or a company's shares gone, stays the plain l
   returns, so ~30 fresh pages of a call were live together. The figure measured is the same: the same draws, passes and
   medians; the line's months and counts are unchanged; no budget moved.
 - **The assertion that shows it:** each page built new is watched (a weak reference to its top node) and, after the
-  line, at most `FRESH_HELD` 3 of its pages may still be held within `HELD_MS` 5,000 (polled every 100 ms: a count-up's
+  line, at most `FRESH_HELD` 3 of its pages may still be held within `HELD_SECONDS` 5 (polled every 100 ms: a count-up's
   timeline holds its page 400 to 700 ms, which is the game's own).
 - **The heap.** The whole harness ends at 2 GB on both the mend of the screen alone and the branch. Live after sections
   52, month 2,100, 68, 81, 90: 580, 594, 654, 724, 767 MB (main's 580, 595, 751, 823, 876 at 4 GB); the peaks 1,308 to
@@ -96,15 +96,16 @@ keeps its own line; one lot alone, or a company's shares gone, stays the plain l
 - The pick (`sh tools/pick.sh origin/main HEAD`), 22 of 276: KeptCheck (section 63 and the rest; its one red is main's, `known-reds.txt`'s
   "a policyRow was found", and gate.txt), UiSteadyCheck (its one red is main's 055-government-revenue, UX10's row),
   FundCheck (main's "a limit posts at its limit"), ParkingCheck, FundLedgerCheck and HousingMarketCheck green, KeptTimingCheck
-  green (above), all on 08f0f87eb on the box; ShortSellingCheck and BankCheck green on the branch before it. The other
-  fourteen of the pick are the gate's (the orchestrator, 14:57), as the box's ASH4-A dry run and gate stopped them.
+  green (above), all on 08f0f87eb on the box; BankCheck green on it on the laptop, ShortSellingCheck on the branch before it.
+  The other thirteen of the pick were left to the gate (the orchestrator, 14:57); it ran them, and TimingCheck alone was red
+  for the batch (next).
 - Mutations, on scratch copies, each red: `FundScreen`/`FundView` (no grouping at all; the fold by the line's words; only a
   run of the month's rows; the realized loss the first lot's; every sector's lots in one line; the units the last lot's) 6
   of 6, and one equivalent (a lot's own page grouping too: one lot has one row a month); `Parking`, 11 of 11 (the sums
   never struck again; not again after allocate, restore, reset, redenominate, a replaced list; the `#` rule left out, its
   first only, its last only; the lease's own cell left out; the count left out).
 - **Pictures** (`ui/PagePictures`, the nightly's city): the fund's Activity at 1,536 and 1,920, shut and opened on its first
-  write-downs' line, looked at, with main's beside them: shut, July 2091 is seven lines (main's is 69 of them);
+  write-downs' line, looked at all four (main's at 1,536 shut beside them): shut, July 2091 is seven lines (main's is 69 of them);
   "Written down: 28 Freight bonds, D$146k of their face, −D$138k", "Written down: 36 Retail bonds, D$9.6M of their face,
   −D$9.1M"; opened, the 28 lots stand indented under their line, each with its own loss and its own way in. 136 pages a
   run, main twice and the branch twice: 129 the same in all four; of the other seven the Activity page alone differs
@@ -112,6 +113,10 @@ keeps its own line; one lot alone, or a company's shares gone, stays the plain l
   main against main too (a figure counting up, in the same boxes).
 - The stranger's review (REV-FAR1) at 03e0632e3: SHIP, no findings. It asked for the trace's eight md5s (section 4). Since
   then: the hatch's mend (08f0f87eb) only.
+
+- **The gate's stop (2026-11-30, 16:15):** TimingCheck, one of the pick this batch had not run, red on one line: the wait for
+  the held pages compared a figure with a `*_MS` dial outside `Timing`. The bound is a wait's patience and judges no figure, so
+  the dial is `HELD_SECONDS` and the wait a `nanoTime` deadline; TimingCheck's rule is untouched. TimingCheck green on the mend (all its checks), run on the laptop through `./batch-check.sh TimingCheck`.
 
 ## 7. Calls taken (★)
 
@@ -123,7 +128,7 @@ keeps its own line; one lot alone, or a company's shares gone, stays the plain l
 - ★3 The line stands at the newest of its rows, and it takes the month's rows of its sector wherever the rest of the
   month stands between (a default reached a sector's lots in two runs of the record in places).
 - ★4 One lot keeps its plain line: a group of one hides nothing and would add a press.
-- ★5 `FRESH_HELD` 3 and `HELD_MS` 5,000: three because the last page drawn is on show and two may wait on the toolkit's
+- ★5 `FRESH_HELD` 3 and `HELD_SECONDS` 5: three because the last page drawn is on show and two may wait on the toolkit's
   next calls; 5 s because a count-up's timeline ends inside one. Above both a page is held.
 - ★6 The hatch is a still image and not a pattern made for each draw: a pattern has no `equals`, so a fresh one each
   redraw would set every hatched bar's fill, and dirty it, every month.

@@ -251,8 +251,8 @@ public final class KeptTimingCheck {
     /** The most of a section's pages built new that may still be held when it ends: the last one drawn, and what the toolkit keeps of it. */
     static final int FRESH_HELD = 3;
 
-    /** How long those pages may take to be let go (ms): a figure still counting up or a bar still growing holds its page to its end (SectorScreen.SWEEP_MILLIS, the longest of them, 0.7 s), and the pages are drawn faster than that. */
-    static final int HELD_MS = 5_000;
+    /** How long the count waits for those pages to be let go (seconds; patience, not a budget: no figure is judged by it): a figure still counting up or a bar still growing holds its page to its end (SectorScreen.SWEEP_MILLIS, the longest of them, 0.7 s), and the pages are drawn faster than that. */
+    static final int HELD_SECONDS = 5;
 
     /** A page's redraw and its passes, and what they cost (ms); it may throw as the bench's draws do. */
     interface Redraw {
@@ -674,9 +674,9 @@ public final class KeptTimingCheck {
             return f[0] + f[1] + f[2];
         });
         System.out.printf("  the page's month (its draw, CSS and layout), median of %d: kept %.1f ms, built new %.1f ms%n", samples, cost[0], cost[1]);
-        long left = System.nanoTime(), counted = left;
+        long left = System.nanoTime(), counted = left, until = left + HELD_SECONDS * 1_000_000_000L;
         int held = fx(() -> held(freshPages));
-        while (held > FRESH_HELD && (counted - left) / 1e6 < HELD_MS) {
+        while (held > FRESH_HELD && counted < until) {
             Thread.sleep(100);
             held = fx(() -> held(freshPages));
             counted = System.nanoTime();

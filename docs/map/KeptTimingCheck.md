@@ -66,7 +66,7 @@
 | 246 | `KeptTimingCheck.WARM_MONTHS` | `KeptCheck.MONTHS` | The months a page is drawn, untimed, before its rounds are timed: KeptCheck's MONTHS, the months its correctness section drew the page across, kept and then built new to compare, before the cost was taken there. |
 | 249 | `KeptTimingCheck.SAMPLES` | `9, FUND_SAMPLES = 5` | The months timed, kept and then built new, whose medians are a line's figures; the fund's two list pages', FUND_SAMPLES. |
 | 252 | `KeptTimingCheck.FRESH_HELD` | `3` | The most of a section's pages built new that may still be held when it ends: the last one drawn, and what the toolkit keeps of it. |
-| 255 | `KeptTimingCheck.HELD_MS` | `5_000` | How long those pages may take to be let go (ms): a figure still counting up or a bar still growing holds its page to its end (SectorScreen.SWEEP_MILLIS, the longest of them, 0.7 s), and the pages are drawn faster than... |
+| 255 | `KeptTimingCheck.HELD_SECONDS` | `5` | How long the count waits for those pages to be let go (seconds; patience, not a budget: no figure is judged by it): a figure still counting up or a bar still growing holds its page to its end (SectorScreen.SWEEP_MILLI... |
 
 ## Fields (state)
 
