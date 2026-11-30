@@ -259,6 +259,13 @@ with `ensemble.sh --stop BPM1`, which finds a run's processes by the run's folde
 run's, nothing left) and not by captured process ids, as the brief asks. Its partial runs were never scored. The second, queued on
 the box on c152b68d6, was ended by its own caller's three process ids when ASH4-A was to be merged first (8 partial runs).
 
+**The dry run** (the orchestrator's go, 2026-11-29; cbs-gate-BPM1-ROFVrqxv on the gate box, aa472a7f1 on main ede9a6184): gate exit 0.
+The pick is ALL, 272 harnesses, in 1526 s; `unnamed.txt` is empty and every red is main's known one (CarCheck, DeathRecordCheck,
+DenominationCheck, FundCheck, GroundSkipCheck, HoldersCheck, HousingDoorCheck, InvestCheck, OrderDoorCheck, PlanCheck,
+PriceLevelCheck, RailDrawCheck, RoadCheck, SectorFlowCheck, UiSteadyCheck). CentralBankCheck, not run on this head before, 482 OK;
+BondPremiumCheck 188, BankCheck 637, LongPlaytest 79, BankRulesCheck 187. Three timing assertions were soft and six path ones observed,
+as the gate counts them. After it only this file and the ship file change.
+
 ## 9. REV-BPM1 (Codex, on ce3e5a208): three findings, all mended
 
 1. **P1, a disposal capped at the book's net** (`Bank.unearnedLeaving()`, was `Bank.java:2993`). With a premium on one line and a
