@@ -1,6 +1,6 @@
 # Game.java - 24,343 lines · 1095 methods · 34 constants · model
 
-`ham/citybuildersim/Game.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Game.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
 > (no class header - the file explains itself in its section banners)
 

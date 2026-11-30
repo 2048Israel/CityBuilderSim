@@ -1,6 +1,6 @@
 # BusinessInvestment.java - 1,893 lines · 112 methods · 13 constants · model
 
-`ham/citybuildersim/BusinessInvestment.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BusinessInvestment.java` - generated 2026-11-29 by CodeMap; line numbers are as of that run.
 
 > Capacity planning for the private sector.
 > 
