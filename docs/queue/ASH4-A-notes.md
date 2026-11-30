@@ -140,14 +140,14 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   ceiling. With the cap it sells 2,186k where main's rule sells 6,015k. Nothing more falls to anyone: the sale is short
   by the households' difference, by the auction's own rule (short at the ceiling, it sells what was bid). With the room
   the issue needs (section 2, at the auction), it clears at 4.7017% on both rules, and the bank takes exactly what the
-  households gave up. In section 5's played city, 5 of 116 sales cleared at a higher stop than on main's rule, and 15
+  households gave up. In section 5's played city, 5 of 115 sales cleared at a higher stop than on main's rule, and 15
   sold less (15 were short).
 - ★8 **Section 5 borrows for the city.** The playtest's city (`LongPlaytest.probeTodayCity`) sells no paper at home by
   itself in 240 months. The harness asks for 0.25, 1, 4 and 16 times the spare in turn, every 12 months, and the
-  city's rollover then sells the paper again as it falls due. That made 116 sales, 14 by hand and 102 by the rollover.
-  The cap bound 53 of them, and 133 of 313 quotes. 35 sold over par, the dearest at 1.0000 a unit to four places, and
+  city's rollover then sells the paper again as it falls due. That made 115 sales, 14 by hand and 101 by the rollover.
+  The cap bound 53 of them, and 133 of 310 quotes. 42 sold over par, the dearest at 1.0000 a unit to four places, and
   the 53 the cap bound each cost the households at most their share in money (the least 99.9% of it, ★11).
-- ★9 **The town is the merged head's.** Every figure here is ASH4's town at m61 on the narrowed model (main 0.9.226
+- ★9 **The town is the merged head's.** Every figure here is ASH4's town at m61 on the narrowed model (main 0.9.227
   merged): the households' spare is 5,094k, the owners' 4,834k of it (94.9%). With the business half in it read 4,731k.
 - ★10 **The chart draws the default cap's bid.** The chart calls `bidsAt(y, bidders, ask)`, which reads the dearest a
   unit may cost up to the default cap's ceiling. For a sale at the default cap that is the sale's own bid, exactly. For
@@ -164,7 +164,7 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
 
 ## 4. The checks
 
-- **IssueCapCheck, 123 OK** (about 70 s on the laptop), on ASH4's town (★9), on the narrowed model with main 0.9.226
+- **IssueCapCheck, 123 OK** (about 70 s on the laptop), on ASH4's town (★9), on the narrowed model with main 0.9.227
   merged.
   1. ASH4's town at m61. The households' spare is 5,094k, of which the owner families hold 4,834k (94.9%). A 30-year
      ask of four times the spare sells 2,186k at 5.4517% and fills the households 1,265k: the quarter of the spare at
@@ -186,7 +186,7 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   4. As in ★6. The spare reads 3,835k after the sale and 2,897k after the settle, the bare reading both times. It fell
      2,198k against 2,218k paid, because a cell's spare is its savings past the cushion times its debt-free share.
   5. As in ★8. Every booked sale has the households' fill within the cap, and within the share in money to the cent.
-     Against main's rule on the same bidders, 422,859k sold against 442,444k.
+     Against main's rule on the same bidders, 421,065k sold against 440,650k.
   6. The premium reopening. A new 30-year line sold 2,186k at 5.4517% (fair 4.4517%), at a coupon of 5.375%, and
      settled. Reopened at fair, 4.4177%, it sells at 1.1626 a unit. The households' fill is 827k of face, the share of
      their spare over the price, and they were allotted 961.41k, the fill at what a unit of face raised, to the cent.
@@ -222,6 +222,9 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   FundLedgerCheck, LandCheck, MapCheck, MortgageCheck, ReadPathCheck, SaveFileCheck, SaveSlotCheck, StepsCheck,
   BuybackCheck, FloatLinkCheck, CallCheck, AskProceedsCheck, DebtMoneysCheck, DeskCheck, WorksFinanceCheck,
   NewGameCheck and AshbourneCheck.
+- **On the merged head** (d9503d622, main 0.9.227 with BPM1): IssueCapCheck 123 OK, HoldersCheck (its four known), AuctionCheck,
+  BondCheck, BondPremiumCheck, BankCheck, YoungBankCheck, CreditCrunchCheck and Village1900Check green. CentralBankCheck
+  was matched by name and timed out at 1,740 s (about 70 min on the laptop): no FAIL before the timeout, which came in 21.
 - **Village1900Check is main's reading again** (ruling (a) 2): 498 and 1,178 people at m60, 8.0 and 85.7 arrivals in
   months 56-60, 2 Manufacturing plants, the twin's cash 960.3, and section 2's lone household at 0.428 (the 0.506 and
   HG1's 0.451 are gone). Run under main's own model classes (`Auction`, `BondMarket`, `Game` and `HouseholdBalance` of
@@ -230,7 +233,7 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
   main's own file. The first dry run's red at section 80 was the business half's, so the mend went out.
 - **CentralBankCheck** 1 to 10, in a copy that stops there (about 12 s): green with the mended fixture. With main's own
   fixture on the narrowed model it is red (2 lines: "fixture: the city carries a note", "...and runs its note off"), so
-  the city's cap is the cause and the mend stays. Sections 11 on play fresh Games and were not run here; the dry run's.
+  the city's cap is the cause and the mend stays. Sections 11 on play fresh Games; the merged head's run reached section 21 with no FAIL, and the dry run owes the rest.
 - **LongPlaytest** is the dry run's, on the gate box.
 - The pick is ALL (`HouseholdBalance` has 53 readers, and `AllChecks` changed), so a dry run is owed.
 - **The ensembles so far do not stand.** ASH4-A (6f6bfdaa8, against 0.9.225's: 80 of 80, PASS, hard 10 of 10) and ASH4-A-2
@@ -255,7 +258,7 @@ The orchestrator's ruling (a) of 2026-11-29: **the cap is on the city's paper al
 
 - **The cap is yours "for now"** (`Auction.MAX_SPARE_IN_ONE_ISSUE`), on the city's paper at its auction. Where it binds
   often, D32's appetite is what is large. Real households hold 1-4% of their financial assets in bonds, and individuals
-  take a few percent of a Treasury auction. In section 5's played city, borrowing large, the cap bound 53 of 116 sales.
+  take a few percent of a Treasury auction. In section 5's played city, borrowing large, the cap bound 53 of 115 sales.
   D32, a fifth of the issue per point of spread, is yours; it is not changed.
 - **It is read in money.** A reopening priced over par fills the households with less face, so they pay a quarter of
   their spare, not a quarter in face (29.1% on the town at 1.16 a unit). On a new line, whose coupon the sale sets,
