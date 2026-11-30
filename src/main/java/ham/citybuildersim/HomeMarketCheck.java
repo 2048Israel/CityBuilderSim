@@ -5150,8 +5150,10 @@ public class HomeMarketCheck {
         double theirs = conveyed(inv, t);
         ParkingCheck.play(g, 0);
         check("the month starts and the buildings close: " + may + " of " + standing + " gone", bm.getQuantity(t.getId()) == standing - may);
-        check("...and every home the families and their estates hold still stands, the titles as they were (" + theirs + ")",
-                theirs > 0 && Math.abs(conveyed(inv, t) - theirs) <= 1e-9 * theirs && bm.removable(t) == 0 && g.demolishable(t) == 0);
+        // ...but for the market's own business: what a row had left too little of to sell (DUST), bought by Real Estate in the same month
+        double swept = hm.flow(HomeMarket.BOUGHT_HOMES);
+        check("...and every home the families and their estates hold still stands, the titles as they were (" + theirs + ") but what the market bought of every class (" + swept + ")",
+                theirs > 0 && swept <= 1e-7 && conveyed(inv, t) <= theirs * (1 + 1e-9) && conveyed(inv, t) + swept >= theirs * (1 - 1e-9) && bm.removable(t) == 0 && g.demolishable(t) == 0);
         audited(g, "the month the city's buy-out closed");
     }
 
