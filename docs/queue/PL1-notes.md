@@ -119,6 +119,9 @@ conservation line:
   draw, the saving and the surplus at the activity the model settled; a statement's power sold is the month before's
   surplus, as it is paid.
 - `Forms1900Check`: coal at nameplate is for the whole draw.
+- `IndustryViewCheck` 6: the coke ovens' and the pulp mill's power at the activity their month settled.
+- `LicenceFeesCheck` 8: the generating set handed to the mine runs as the mine does, so its licence gain takes the set's
+  power at the rate weighed, at the owner's price (was: the whole set's).
 - `MaterialsCheck` 20 (CY1's cycle): a mill run part of its month loses less in a trough, so at a peak of 2 the cycle's
   year pays and is no cycle whose year does not; its peak is 1.6 (`CYCLE_PEAK`).
 - `PowerWiresCheck` 2: law on and off keep the same plants and grid every month exactly; kWh served to 1e-4 (1.1e-5 at
@@ -126,7 +129,16 @@ conservation line:
 - `TownGridCheck` 4: the fixture's contractor had his month from orders the town happened to place; under PL1 it places
   none. The crews are held (`holdSector`) and the city pays for four schools past the threshold, so his month is caused.
 
-Harnesses run on the branch, one at a time: PLACEHOLDER_RUNS
+Harnesses run on the branch, one at a time (exit 0 unless said): PowerDraw, PowerPlan, EssentialWorks, Substation,
+PowerDispatch, Electrolyser, HydrogenSteel, Forms1900, Materials, ModernRows, BuildingData, Scale, WaterPower, Water,
+WoodProducts, PowerView, PowerWires, TownGrid, PowerPrice, PowerPlants, Ashbourne, BuildCard, BuildAdvice, Equipment,
+SaveFile, Reload, CoalMining, CopperMining, CopperBuffer, GroundInput, UndemandedFeed, Mining, GoldMining, SulphideLeach,
+Quarrying, CementConcrete, Manufacturing, Forestry, FoodProcessing, Agriculture, BusinessServices, Oil, Refinery,
+RefineryView, Recipe, NewUnit, WorksFinance, Haulage, RailDepot, Van, Port, IndustryView, SectorStatement, Books, Gdp,
+Hydro, Infrastructure, Bridge, Slope, HistoricalRecipe, HistoricalLicence, LicenceFees, ModernEngineering, PublicLicence,
+ReadPath, History, NewGame, BankFailure, BasketYear, Hunger, Household, HousingMarket, Foreign, Prize. Red as main is (its
+lines in gate.txt): InvestCheck (the rebate line), RoadCheck (2), CopperRefiningCheck (the order rule's line; its section
+11 was ended at 28 minutes by the laptop's load, FS8's line).
 
 ## 7. For the manual
 

@@ -69,7 +69,7 @@ import java.util.Set;
  *      goods sold at home across industries (ore, coal, limestone, acid,
  *      sawlogs), limestone no buyer took carried into aggregate.
  *   6. THE POWER: made less drawn is sold less bought, every industry; the
- *      coke ovens sell their surplus and the pulp mill its 13,500 kW.
+ *      coke ovens sell their surplus and the pulp mill its run's part of 13,500 kW.
  *   7. THE FOREST: a forest with a crew - each figure the forest's and
  *      Forestry's own; it settles where Forestry.settlesAt() says with the
  *      law and at the regrowth rule's depletion without; with 40% protected,
@@ -730,15 +730,19 @@ public class IndustryViewCheck {
         Game w = works.game();
         BuildingsTemplate ovens = w.getBuildingManager().getTemplate(HeavyIndustry.COKE_OVENS);
         IndustryView.Power steel = IndustryView.of(w, w.getSectors().heavyIndustry()).power();
-        report("fixture: the works town's Coke Ovens make 8,000 kW of their gas: Iron & Steel makes them, and sells their surplus"
-                        + " past their own draw",
-                steel.made() == ovens.getGen() && steel.sold() == ovens.powerSold() && steel.sold() > 0 && steel.soldValue() > 0,
+        // ...at the activity the month settled (PL1; Sector.powerActivity()).
+        HeavyIndustry iron = w.getSectors().heavyIndustry();
+        report("fixture: the works town's Coke Ovens make 8,000 kW of their gas at a full run: Iron & Steel makes their run's part of it, and sells"
+                        + " its surplus past their own draw at that run",
+                ovens.getGen() == 8_000 && steel.made() == ovens.genAt(iron.powerActivity(ovens)) && steel.sold() == iron.powerSold(ovens) && steel.sold() > 0
+                        && steel.soldValue() > 0,
                 IndustryView.powerWords(steel));
         Game wd = wood.game();
         BuildingsTemplate pulp = wd.getBuildingManager().getTemplate(WoodProducts.PULP_MILL);
         IndustryView.Power mills = IndustryView.of(wd, wd.getSectors().woodProducts()).power();
-        report("...and the wood town's Pulp Mill its 13,500 kW, all of it sold, the sawmill's and the pellet mill's draws bought",
-                mills.made() == pulp.getGen() && mills.sold() == pulp.powerSold() && mills.sold() == 13_500 && mills.bought() > 0,
+        Sector woods = wd.getSectors().woodProducts();
+        report("...and the wood town's Pulp Mill its run's part of 13,500 kW past its own draw, all of it sold, the sawmill's and the pellet mill's draws bought",
+                mills.made() == pulp.genAt(woods.powerActivity(pulp)) && pulp.powerSold() == 13_500 && mills.sold() == woods.powerSold(pulp) && mills.sold() > 0 && mills.bought() > 0,
                 IndustryView.powerWords(mills));
     }
 
