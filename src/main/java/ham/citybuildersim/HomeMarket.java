@@ -993,6 +993,8 @@ public final class HomeMarket {
         final Set<Cohort> settled = Collections.newSetFromMap(new IdentityHashMap<>());
         /** The titles of what was too little to sell, settled with the sale that left it: Real Estate's, so no title is without its row. */
         final Map<TitleKey, Double> dust = new LinkedHashMap<>();
+        /** What Real Estate pays for them. */
+        double dustCash;
         int calls;
     }
 
@@ -1009,11 +1011,16 @@ public final class HomeMarket {
     /** A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary (posted by post()). */
     private void settle(HouseholdBalance balance, Cohort c, double q, double gross, Posting p) {
         // What a sale leaves of a row is settled with it when it is less than a listing holds (DUST): no later sale could reach it, and a row
-        // dropped with a loan still on it would leave the bank's book short of what it lent by a loan nobody repaid or wrote off.
+        // dropped with a loan still on it would leave the bank's book short of what it lent by a loan nobody repaid or wrote off. Real Estate
+        // takes it at the sale's own price, so the row's claims are paid by every home of the row and not by the last buyer's share alone.
         double rest = c.homes - q;
         boolean whole = !(rest > DUST);
         double f = whole ? 1 : q / c.homes;
-        if (whole && rest > 0) p.dust.merge(new TitleKey(c.key(), c.owner(), false), rest, Double::sum);
+        if (whole && rest > 0) {
+            p.dust.merge(new TitleKey(c.key(), c.owner(), false), rest, Double::sum);
+            double bought = q > 0 ? gross / q * rest : 0;
+            gross += bought; p.dustCash += bought;
+        }
         double tax = c.owedTax * f, interest = c.owedLoan * f, principal = c.balance * f, fees = c.owedFee * f, costs = c.owedCost * f;
         double left = gross;
         double payTax = Math.min(left, tax); left -= payTax;
@@ -1067,9 +1074,15 @@ public final class HomeMarket {
         for (Map.Entry<String, Double> e : p.defaulted.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_DEFAULTED, e.getValue()); }
         add(NET_OUTBOUND, p.outbound);
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
+        double dust = 0;
         for (Map.Entry<TitleKey, Double> e : p.dust.entrySet()) {
             double q = Math.min(e.getValue(), inv.vacant(e.getKey().key(), e.getKey().from()));
-            if (q > 0) inv.transfer(e.getKey().key(), e.getKey().from(), Owner.REAL_ESTATE, q, 0);
+            if (q > 0) { inv.transfer(e.getKey().key(), e.getKey().from(), Owner.REAL_ESTATE, q, 0); dust += q; }
+        }
+        if (p.dustCash > 0) {
+            game.getEconomyManager().setSectorCash(re.key(), game.getEconomyManager().getSectorCash(re.key()) - p.dustCash);
+            add(BOUGHT_VALUE, p.dustCash);
+            add(BOUGHT_HOMES, dust);
         }
         cohorts.values().removeIf(x -> p.settled.contains(x) && !(x.homes > 0));
     }

@@ -355,7 +355,7 @@ unlisted class may not crowd a real home out. Persisted: none of it.
 - **ASH4** and **ASH4-A** (HouseholdBalance.cushion): an owner's bill is a fixed bill with the fees of settle()
   (HO1's ownerDue inside feesDue), so Household.bills() and what the cushion reads (disposable, everyday) include
   it and leave the rent out: three months of an owner's cushion are struck on what it pays now.
-- **BPM1, MKR1, UX2** are merged (0.9.227, 0.9.228, 0.9.229); Bank.monthLines is intact with HO1's home lines.
+- **BPM1, MKR1, UX2, KT2, HBS1, UX3** are merged (0.9.227 to 0.9.229, 0.9.231 to 0.9.233); Bank.monthLines is intact with HO1's home lines.
 
 ## Saves
 
@@ -474,6 +474,18 @@ Also **PriceLevelCheck**'s kinds: a history series' kind (nominal or real) was r
 all zeros, was "real" at one level and nominal at the other (--twin-played: the cities part at month 15 by rounding, as on main, and one of the eight
 then never opens the fund). Read now on copies whose every entry is one, by HistorySave.redenominate() itself: stricter, and no value's.
 
+**What the battery on the mends found besides** (5b52b755f, d47834b76):
+
+9. **A row's remnant** (HomeMarketCheck 18, 5 more checks). A row left with less than DUST homes was dropped with its titles and its loan, which the bank
+   still booked: its equity's parts parted from its equity by 1e-5 k$ by month 360 (SectorStatementCheck's two reds). A sale that leaves less than DUST
+   settles the whole row, and the remnant's title goes to Real Estate with it; money comes whole into a row and a loan whose home has no title is written
+   off as the bank's loss (nobody is left to owe it). The drift is -9.7e-11 now. Reds: the remnant dropped with its loan (as before) 2 of 54; its title
+   stays the seller's 1; a loan whose home has no title is nobody's 1; a title short by a rounding takes its share of the loan 1.
+10. **HBS1's whole state** (0.9.232's SaveFileCheck, 4 reds): a used game that founds another city kept the home's charges, rate and month of the last;
+    HouseholdBalance.reset() clears them. A founding month has no lender's terms.
+11. **CreditCrunchCheck**'s fixture (red in the battery, its room not the single door's): the cut to the doubling valve ends on single doors, each step the
+    last door's own room, where it had stepped by the most any dwelling had taken and the check then measured by the least.
+
 ## Where I am (2026-11-30, 06:00)
 
 Done and pushed: measurements, notes, HomeMarketCheck 1-33 (983 checks), the bank's book, the sales tax, the tiny-negative load fix, BondPremiumCheck's two
@@ -488,6 +500,5 @@ nothing). HousingDoorCheck: its one red is the known FS11 line. Main's own reds,
   would have thrown as the month closed it (closeDemolished). Game.demolishable() is now capped at BuildingManager.removable(): the structures Real Estate's
   own titles still make whole, less those closing; past it the order is refused, "families own homes in them" (Game.HOMES_FAMILIES_OWN). No expropriation of
   a family's home: it would need the owner's compensation, its loan paid first and a new home, HO2/HO4's ground (reported, not built). HomeMarketCheck 33.
-  Harness fixtures that pulled down Houses by hand now take the landlords' own (LongPlaytest, MapCheck, OrderDoorCheck, HousingDoorCheck's fire); the fire
-  still causes its condition (six months of payers with no door, at most 2,167.858 boarding).
+  Harness fixtures that pulled down Houses by hand took the landlords' own here; REV-HO1 8 superseded it: they take Game.homesDestroyed(), whoever owns them.
 - **BondPremiumCheck** on HO1's town: restated twice; see REV-HO1 7 below (the first restatement was wrong about its cause).

@@ -3150,6 +3150,21 @@ public class HomeMarketCheck {
         close("...and reaches no household's savings but the buyers' payment's: the city's savings fell by the buyers' cash", city0 - citySavings(g),
                 HomeLoan.DOWN_TIERS[0] * ol2.price * o2.homes + HomeLoan.CLOSING_TAX * ol2.price * o2.homes, 1e-9);
 
+        // a remnant again: where the price pays the claims the remnant's are paid too: Real Estate takes it at the sale's price, the last buyer's share bears none of it
+        hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(2, price, .5 * price, rate, .05 * price, 0, 0, 0))), HomeMarket.Kind.DEFAULT);
+        HomeMarket.Cohort dr = cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key);
+        HomeMarket.Listing drl = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.DEFAULT, key);
+        hm.close(g, drl, dr.homes - 1e-6, buyer.key(), 0);
+        HomeMarket.Cohort few = cohortOf(hm, HomeMarket.Kind.DEFAULT, source.key(), key);
+        HomeMarket.Listing fewL = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.DEFAULT, key);
+        double fewLoan = few.balance, writtenR = bank.getHomeWrittenOff(), repaidR = bank.getHomeRepaid(), boughtR = hm.flow(HomeMarket.BOUGHT_VALUE), titlesR = hm.flow(HomeMarket.BOUGHT_HOMES),
+                cashR = g.getEconomyManager().getSectorCash(g.getSectors().realEstate().key());
+        hm.close(g, fewL, few.homes - 9.9e-10, buyer.key(), 0);
+        close("a millionth of a home sold but for less than a listing holds: Real Estate pays that remnant's price", hm.flow(HomeMarket.BOUGHT_VALUE) - boughtR, fewL.price * 9.9e-10, 1e-4);
+        check("...out of its own cash, the title with it", Math.abs(cashR - g.getEconomyManager().getSectorCash(g.getSectors().realEstate().key()) - fewL.price * 9.9e-10) <= 1e-10
+                && Math.abs(hm.flow(HomeMarket.BOUGHT_HOMES) - titlesR - 9.9e-10) <= 1e-13);
+        check("...the loan of the whole row is repaid and nothing written off", bank.getHomeWrittenOff() == writtenR && Math.abs(bank.getHomeRepaid() - repaidR - fewLoan) <= 1e-12 && hm.cohorts().stream().noneMatch(c -> c == few));
+
         // ---- Real Estate buys what is listed below V_L, with spare cash only, and never its own
         hm.takeIn(g, List.of(new HomeFlow(source.key(), insuredKey, totalPosition(6, price, .5 * price, rate, 0, 0, 0, 0))), HomeMarket.Kind.ESTATE);
         HomeMarket.Snapshot sn = hm.snapshot();
