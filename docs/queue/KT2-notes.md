@@ -80,7 +80,13 @@ and the catalogue 14 forms for 3.
   overflows), on the box and the PC; the Investors pages, the only ones whose
   code changed by more than a word, read equal whole in all the pairs.
 - **The trace** (LongPlaytest, 2,400 months): TRACE
-- **KeptCheck** on the merge, on the box: KEPT
+- **KeptCheck** on the merge (laptop): green but two reds that are not this batch's: "a policyRow was found on the
+  page of this city" (main's, HT1-H, on the list), and "soft-only renderer images have
+  zero GC retention age", a JVM flag AllChecks gives it and my direct run did not.
+  Section 47: folded 0, opened 0, Operations 0, Investors 14 of 14. Its first
+  version played a month per reading, and section 49's note then read red (main's HT1-H
+  row); it plays none now, so the sections after it see main's months.
+
 - `BuildCardCheck` section 8 (laptop, green): the word's site figures equal what the
   buildings' lines add up to, to the bit; `sectorInvestors()` weighs none, and
   `sectorBuildings()` each once. Six mutations, each red (scratch): weighing in the
