@@ -442,3 +442,26 @@ which is all that moves a place the player has.
 The checks on the mend, on the PC: **FrameCheck** and **ToastCheck** all OK in their own window and under Monocle;
 **UiSteadyCheck** "lose their place 0, of 123" in both, F2 (054) the one red; **ReplayCheck** green under Monocle;
 **KeptCheck** in full, ALL OK in 2,389 s.
+
+## 13. A press whose release is lost (REV-UX2 on 7e3b14d81, 2026-11-29)
+
+`GRIPPED` was cleared only by a no-button event through the same scroller, so a press whose release never came (the focus
+taken mid-press, a scene replaced) left a live scroller marked, and its holds refused, until the pointer moved over it.
+
+**The mend**, in `Kept.Places` alone: the press that takes hold of a scroller hears what ends it (`heed()`). `GRIPPED` is
+cleared by any mouse event in the scene with no button down (`LOOSE`, a scene-wide filter), by the window losing its focus
+and by the scroller leaving its scene (`GONE`). The scroller's own filter hears presses alone now.
+
+**FrameCheck 13**: the thumb pressed with the second button, the window's focus taken before the release
+(`WindowHelper.setFocused`, as its peer tells it), then Space: the clock starts, its redraw finds the window 30 px shorter,
+a month lands, Space pauses it. No mouse event comes between. The place, 240 px down:
+
+| | own window | Monocle |
+|---|---|---|
+| 7e3b14d81's `Kept.java` | 240.0 to 247.5 px FAIL | |
+| the focus and scene clears taken out | 240.0 to 247.5 px FAIL | |
+| mended | 240.0, 240.0 px | 240.0, 240.0 px |
+
+The scene-wide filter and the scroller leaving its scene have no case of their own: one case was asked for, and the focus
+is the one it takes. FrameCheck all OK in both displays; UiSteadyCheck under Monocle "lose their place 0, of 123", F2 (054)
+its one red. KeptCheck was last run in full before this (section 12).
