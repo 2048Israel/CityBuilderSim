@@ -80,6 +80,13 @@ import java.nio.file.Path;
  *      the unit - and the reformed currency moves exactly as the unreformed
  *      one would.
  *
+ *   7. THE SIGN (UX8). The city's money is written with its one sign, and a
+ *      foreign money with a mark that is never that sign nor another money's,
+ *      whatever sign the city chose: where two moneys meet - a rate, the vault,
+ *      the paper abroad - the two can be told apart. Until UX8 the city's own
+ *      was marked there instead ("D$"), so one sum read "$5.3T" on a page and
+ *      "D$5.3T" on the next.
+ *
  * Numbering is the running order. Money is in thousands, as everywhere.
  *
  * @author Jerus
@@ -154,6 +161,7 @@ public class CurrencyCheck {
         capital();
         uncapped();
         unguarded();
+        theSign();
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -1098,5 +1106,44 @@ public class CurrencyCheck {
         seeded.seedConstants(1_000);
         close("a city founded in the new unit carries the guards in it", seeded.getMaxRate(),
                 ForeignAccounts.MAX_RATE / 1_000, 1e-3);
+    }
+
+    /* ================= 7. the city's one sign, and a foreign mark that is never it ================= */
+    static void theSign() {
+        out.println("--- 7. the city's money has one sign, and a foreign money a mark that is never it ---");
+        Currency was = Currency.writing();
+        try {
+            StringBuilder own = new StringBuilder(), same = new StringBuilder(), twice = new StringBuilder(), lost = new StringBuilder();
+            int cities = 0, moneys = ForeignAccounts.MONEYS;
+            for (String sign : new String[] {"$", "€", "¥", "£", "CN¥", "C$", "A$", "CHF", "XAU", "kr", "R$", "US$"}) {
+                for (boolean after : new boolean[] {false, true}) {
+                    Currency city = Currency.typed("Florin", "FLO", sign, after);
+                    if (city == null) continue;   // a sign the founding refuses
+                    cities++;
+                    Currency.use(city);
+                    String sum = Formats.INSTANCE.sum(2_600);
+                    if (!sum.equals(city.write("2.6M")) || !sum.contains(sign)) own.append(' ').append(sum);
+                    if (!Formats.INSTANCE.sum(-2_600).equals("−" + sum)) own.append(' ').append(Formats.INSTANCE.sum(-2_600));
+                    java.util.Set<String> marks = new java.util.HashSet<>();
+                    for (int k = 0; k < moneys; k++) {
+                        String mark = ForeignAccounts.markOf(k);
+                        if (mark.trim().equals(sign)) same.append(' ').append(sign).append(" in ").append(mark);
+                        if (!marks.add(mark.trim())) twice.append(' ').append(sign).append(' ').append(mark);
+                        String foreign = Currency.marked(mark, sum);
+                        if (foreign.equals(sum) || !foreign.startsWith(mark.trim()) || !foreign.contains("2.6M")) lost.append(' ').append(sign).append(" -> ").append(foreign);
+                    }
+                }
+            }
+            assertTrue("fixture: cities of at least eight signs, before and after the figure: " + cities, cities >= 16);
+            assertTrue("every one writes its sum with its one sign, the minus before it" + own, own.length() == 0);
+            assertTrue("no foreign money's mark is the city's sign" + same, same.length() == 0);
+            assertTrue("...nor another foreign money's" + twice, twice.length() == 0);
+            assertTrue("...and a foreign sum carries its mark in front and its figure" + lost, lost.length() == 0);
+            Currency.use(Currency.DANZIK);
+            assertTrue("in a \"$\" city the dollar is \"US$\" and its own \"$\"", Currency.marked(Currency.FOREIGN_SYMBOL, Formats.INSTANCE.sum(2_600)).equals("US$2.6M")
+                    && Formats.INSTANCE.usd(2_600).equals("US$2.6M") && Formats.INSTANCE.sum(2_600).equals("$2.6M"));
+        } finally {
+            Currency.use(was);
+        }
     }
 }

@@ -365,7 +365,7 @@ final class SectorScreen {
         boolean compared = books.hasComparatives();
         String moved = !compared ? "after tax"
                 : Math.abs(toDollars(move)) < .5 ? "no change on last month"
-                : (move > 0 ? "+" : "-") + m(Math.abs(move)) + " on last month";
+                : (move > 0 ? "+" : "−") + m(Math.abs(move)) + " on last month";
         String moveTone = !compared || Math.abs(toDollars(move)) < .5 ? Palette.TEXT_MUTED : move > 0 ? Palette.GOOD : Palette.BAD;
         String keptInfo = compared ? String.format("Last month %s. Business tax is charged on each company's own profit and "
                 + "never refunded on a loss, so a city where half the sectors lose money still collects "
@@ -458,7 +458,7 @@ final class SectorScreen {
         double move = now.netIncome() - then.netIncome();
         Label change = Kept.label(then.isEmpty() ? "no month to compare"
                 : Math.abs(toDollars(move)) < .5 ? "no change"
-                : (move >= 0 ? "+" : "-") + m(Math.abs(move)));
+                : (move >= 0 ? "+" : "−") + m(Math.abs(move)));
         // No move is no news (0.7.21): "+$0" read green.
         change.setStyle(Palette.words(Palette.SIZE_CAPTION,
                 then.isEmpty() || Math.abs(toDollars(move)) < .5 ? Palette.TEXT_SPENT
@@ -1039,7 +1039,7 @@ final class SectorScreen {
         VBox kept = kpi("KEPT", m(now.netIncome()),
                 then.isEmpty() ? "after tax"
                         : Math.abs(toDollars(move)) < .5 ? "no change on last month"
-                        : String.format("%s%s on last month", move >= 0 ? "+" : "-", m(Math.abs(move))),
+                        : String.format("%s%s on last month", move >= 0 ? "+" : "−", m(Math.abs(move))),
                 now.netIncome() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
                 then.isEmpty() || Math.abs(toDollars(move)) < .5 ? Palette.TEXT_MUTED : move > 0 ? Palette.GOOD : Palette.BAD, null,
                 "Income: what it kept, and where the rest went", () -> open("Income"));

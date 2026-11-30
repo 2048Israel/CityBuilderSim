@@ -49,6 +49,10 @@ import javafx.scene.text.Text;
  *   3. HS3's household page names both adult stages and their own ledgers, two former tiers and an owner family; caused estates,
  *      actual profitable fills and dividends show the public model's figures, kept equal to built new and through a real redraw.
  *
+ *   5. One way on every page (UX8): the city's sign is the one its figures carry, never the qualified one ("D$"); the minus is
+ *      before the sign; no figure is longer than its unit needs ("$14,155,161.0k") nor in a unit past T; and the dollar's sign,
+ *      "US$", is on the pages where two moneys meet (MEETS) and on no other.
+ *
  * The city is the playtest's village founded by hand with the money (LongPlaytest.founding() and its first builds) and played
  * MONTHS months, no more: the pages need figures, not a history.
  */
@@ -328,6 +332,57 @@ public class MoneyWordsCheck {
         else check("no string of any page holds a \"$\" that is not a foreign mark's", true);
         fx(() -> { householdMoney(); return null; });
         buildersShortTyped();
+        oneWay(dollars, dollarPages, krona, kronaPages);
+    }
+
+    /**
+     * The pages on which a foreign sign may stand, by how their names start: what the city sells and buys abroad and for how
+     * much, the rate, the reserves, what it owes abroad, the ground bought with it (Build's "Buy the best" among them), and the
+     * header's output in real US$, to compare with the nations. Everywhere else the only money is the city's.
+     */
+    static final String[] MEETS = {"Trade, ", "the land office", "Build, ", "Finances, ", "Policy, Money", "the header and the rail"};
+
+    /** 5. One way on every page, in each city. */
+    static void oneWay(Game dollars, Map<String, Set<String>> dollarPages, Game krona, Map<String, Set<String>> kronaPages) {
+        System.out.println("\n--- 5. one way on every page: the city's one sign, the minus before it, its unit, and a foreign sign only where two moneys meet ---");
+        String qualified = dollars.getCurrency().qualifiedSymbol();
+        check("fixture: the \"$\" city's money has a qualified sign of its own, \"" + qualified + "\"", !qualified.equals("$"));
+        none("the \"$\" city writes its money \"$\" on every page, never \"" + qualified + "\"", dollarPages, java.util.regex.Pattern.compile("(?<![A-Za-z])" + java.util.regex.Pattern.quote(qualified)));
+        none("the minus is before the sign, and a true one: no \"$-5\", no \"$−5\", no \"-$5\"", dollarPages,
+                java.util.regex.Pattern.compile("\\$ ?[-−][0-9]|(?<![0-9A-Za-z)])-(US)?\\$[0-9]"));
+        none("...on the Krona's: no \"-5 kr\" with a hyphen for a minus", kronaPages, java.util.regex.Pattern.compile("(?<![0-9A-Za-z),.])-[0-9][0-9,.]*[kMBT]? kr(?![a-z])"));
+        none("no figure is in a unit past T, nor four digits of a unit under it: no \"$2.2Q\", \"$14,155,161.0k\", \"$4000B\"", dollarPages,
+                java.util.regex.Pattern.compile("\\$[0-9,.]+Q|\\$[0-9]{1,3}(,[0-9]{3})+(\\.[0-9]+)?[kMB]|\\$[0-9]{4,}(\\.[0-9]+)?[kMBT]"));
+        none("...nor a figure in text of ten thousand dollars with every digit: no \"$948,454\"", dollarPages,
+                java.util.regex.Pattern.compile("(?<!US)\\$[0-9]{2,3}(,[0-9]{3})+(?![0-9,.]*[kMBT])"));
+        java.util.TreeMap<String, String> stray = new java.util.TreeMap<>();
+        int meets = 0;
+        for (Map.Entry<String, Set<String>> page : dollarPages.entrySet()) {
+            boolean may = false;
+            for (String m : MEETS) may |= page.getKey().startsWith(m);
+            for (String s : page.getValue()) {
+                if (!s.contains(Currency.FOREIGN_SYMBOL)) continue;
+                if (may) meets++;
+                else stray.putIfAbsent(page.getKey(), showing(s, s.indexOf(Currency.FOREIGN_SYMBOL)));
+            }
+        }
+        check("fixture: the pages where two moneys meet show \"" + Currency.FOREIGN_SYMBOL + "\"", meets >= 40, String.valueOf(meets));
+        for (Map.Entry<String, String> e : stray.entrySet()) System.out.println("        " + e.getKey() + ": \"" + e.getValue() + "\"");
+        check("...and no other page does", stray.isEmpty(), stray.isEmpty() ? null : stray.size() + " pages");
+    }
+
+    /** Whether no string of any page holds the pattern; the first few that do are printed. */
+    static void none(String label, Map<String, Set<String>> pages, java.util.regex.Pattern p) {
+        Set<String> found = new LinkedHashSet<>();
+        for (Map.Entry<String, Set<String>> page : pages.entrySet()) {
+            for (String s : page.getValue()) {
+                java.util.regex.Matcher m = p.matcher(s);
+                if (m.find()) found.add(page.getKey() + ": \"" + showing(s, m.start()) + "\"");
+            }
+        }
+        int n = 0;
+        for (String f : found) if (n++ < PRINTED) System.out.println("        " + f);
+        check(label, found.isEmpty(), found.isEmpty() ? null : found.size() + " strings");
     }
 
     /**

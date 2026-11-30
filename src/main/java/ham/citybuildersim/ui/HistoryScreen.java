@@ -2302,7 +2302,7 @@ final class HistoryScreen {
      */
     String moveWords(String unit, double first, double last) {
         String said = changeText(unit, first, last);
-        if (said.startsWith("+") || said.startsWith("-")) said = said.substring(1);
+        if (said.startsWith("+") || said.startsWith("-") || said.startsWith("−")) said = said.substring(1);
         said = said.replace('-', '−');
         if (last == first || said.matches("0(\\.0+)?( pts|%)?") || said.equals("no change")) return said;
         return (last > first ? "▲ " : "▼ ") + said;
@@ -2448,7 +2448,7 @@ final class HistoryScreen {
                 // A line that crossed zero - a surplus turned deficit - moved by
                 // neither a share nor a multiple of where it began: by its own
                 // amount, in its own unit (0.7.37: it read "×-7").
-                if ((first < 0) != (last < 0) && last != 0) return (delta > 0 ? "+" : "-") + fmtUnit(unit, Math.abs(delta));
+                if ((first < 0) != (last < 0) && last != 0) return (delta > 0 ? "+" : "−") + fmtUnit(unit, Math.abs(delta));
                 double share = delta / Math.abs(first);
                 return Formats.INSTANCE.change(share, 0, "%+.1f%%");
         }

@@ -61,6 +61,9 @@ public final class KeptBench {
     /** The width the page is laid out at: the menu column's in a 1600-pixel window (the study's renders). */
     public static final double WIDTH = 1456;
 
+    /** A gridline of money as City History's charts write it (UX8): its value, the step between two, its axis's largest (FormatsCheck, 7). */
+    public static String moneyTick(double v, double step, double top) { return HistoryScreen.axisTick("money", v, step, top); }
+
     private final UserInterface ui;
     private final VBox column;
     private final Scene scene;
