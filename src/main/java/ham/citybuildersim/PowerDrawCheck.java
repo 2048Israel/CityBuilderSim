@@ -611,19 +611,19 @@ public class PowerDrawCheck {
                 && near(made(fed, Good.SCRAP), made(less, Good.SCRAP)));
         near("a yard short of old steel asks for what it would with the power whole", less.powerActivity(yard), fed.powerActivity(yard));
 
-        // ...a second month of the demand, halved, the plan made afresh.
+        // ...a second month, on more demand, the plan made afresh.
         Game one = partMonth("powerdraw-again-whole", 1), two = partMonth("powerdraw-again-cut", .5);
         double[] again = new double[2];
         int i = 0;
         for (Game h : new Game[] { one, two }) {
             CopperRefining part = h.getSectors().copperRefining();
-            h.getMarkets().get(Good.COPPER).strike(0, 0, part.madeAtRate(Good.COPPER) / (h == one ? 8 : 4) / Sector.STOCK_MONTHS);
+            h.getMarkets().get(Good.COPPER).strike(0, 0, part.madeAtRate(Good.COPPER) / (h == one ? 1.5 : .75) / Sector.STOCK_MONTHS);
             staff(h, part, 1);
             if (h == two) part.setEnergyRatio(.5);
             month(h);
             again[i++] = part.powerActivity(t);
         }
-        out.printf("a second month on half the demand: whole it asks for %.6f, cut %.6f (the month before, %.6f)%n", again[0], again[1], want);
+        out.printf("a second month on more demand: whole it asks for %.6f, cut %.6f (the month before, %.6f)%n", again[0], again[1], want);
         check("premise: the second month's demand asks for another run than the first's", again[0] > 0 && !near(again[0], want));
         near("in a second month it asks for that month's", again[1], again[0]);
 
@@ -998,42 +998,70 @@ public class PowerDrawCheck {
         held(back, "the founding's first month, loaded");
     }
 
-    /** A city saved in mid-month with a works ordered, one the city closes and one being fitted. */
+    /** Cities saved in mid-month with a works ordered and one being fitted, and in the second one the city has bought out to pull down. */
     static void midMonth() throws Exception {
         Game g = ElectrolyserCheck.city("powerdraw-midmonth", ElectrolyserCheck.WORKS);
         ElectrolyserCheck.at(g, ElectrolyserCheck.fe10());
         BuildingsStacks works = ElectrolyserCheck.works(g);
         HeavyIndustry heavy = g.getSectors().heavyIndustry();
-        BuildingsTemplate t = works.getBuilding();
         quietly(() -> {
-            // ...a yard, whose crews pull a works down.
-            g.getBuildingManager().addStack(template(g, "Construction Depot"), 10, true);
             works.setUnfitted(ElectrolyserCheck.PIECE, 2);
             g.getEquipmentForms().apply(g);
         });
         MaterialsCheck.handWorkers(g);
         PublicLicenceCheck.months(g, 2);
         heavy.setCash(1e9);
-        boolean[] done = new boolean[2];
         String[] why = new String[1];
         quietly(() -> {
             g.buildStack(g.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD), 1, false);
-            done[0] = g.buyOutAndDemolish(t, 1);
             why[0] = g.fit(g.getSectorInvestor(heavy.key()), works, ElectrolyserCheck.piece(g));
         });
-        check("fixture: in mid-month a works is ordered, one bought out to be pulled down and one's electrolysers being fitted",
-                done[0] && why[0] == null && g.getBuildingManager().getControl().closingOf(t.getId()) == 1, g.getLastHandRefusal() + "; " + why[0]);
+        out.printf("the hydrogen works: activity %.6f, the saving %,.1f kW, load %,.1f%n", heavy.powerActivity(works.getBuilding()),
+                g.getServicesManager().getElectrolyserSaving(), grid(g).getConsumption());
+        check("fixture: in mid-month a works is ordered and one's electrolysers are being fitted, the rest saving", why[0] == null
+                && heavy.getElectrolyserUnitsSaved() > 0 && heavy.powerActivity(works.getBuilding()) < 1, why[0]);
+        reload(g, "in mid-month, the hydrogen works");
+
+        // ...FittingCheck's village, on the world's prices as a saved city plays, its builders standing and two of its bakeries lacking the drive.
+        FittingCheck.quiet = quiet;
+        Game b = FittingCheck.village("powerdraw-midmonth-bakeries", Founding.defaults(), false, false);
+        quietly(() -> b.buildStack(template(b, "Construction Depot"), 4, true));
+        PublicLicenceCheck.months(b, 4);
+        BuildingsStacks bakeries = b.getBuildingManager().getStack(template(b, "Bakery"));
+        quietly(() -> {
+            bakeries.setUnfitted(FittingCheck.DRIVE, bakeries.getQuantity());
+            b.getEquipmentForms().apply(b);
+        });
+        PublicLicenceCheck.months(b, 1);
+        Sector makers = b.getSectors().byKey(Sectors.INDUSTRY);
+        b.setCashForTest(Founding.WEALTHY_CASH);
+        b.getEconomyManager().setSectorCash(makers.key(), 1e6);
+        boolean[] taken = new boolean[1];
+        quietly(() -> {
+            b.buildStack(b.getBuildingManager().getTemplate(HeavyIndustry.SCRAP_YARD), 1, false);
+            taken[0] = b.buyOutAndDemolish(bakeries.getBuilding(), 1);
+            why[0] = b.fit(b.getSectorInvestor(makers.key()), bakeries, bakeries.getBuilding().getEquipment(FittingCheck.DRIVE));
+        });
+        out.printf("the bakeries: activity %.6f of %d, %d closing%n", makers.powerActivity(bakeries.getBuilding()), bakeries.getQuantity(),
+                b.getBuildingManager().getControl().closingOf(bakeries.getBuilding().getId()));
+        check("fixture: in mid-month a works is ordered, a bakery bought out to be pulled down and another being fitted", taken[0] && why[0] == null
+                && b.getBuildingManager().getControl().closingOf(bakeries.getBuilding().getId()) == 1 && bakeries.getQuantity() > 1,
+                b.getLastHandRefusal() + "; " + why[0]);
+        reload(b, "in mid-month, the bakeries");
+    }
+
+    /** A city saved as it stands and loaded: its draw, its load and its next two months' bills are the unsaved one's, to the bit. */
+    static void reload(Game g, String when) {
         GameFiles files = g.getGameFiles();
         boolean written = g.saveGame(SLOT, "mid-month").ok;
         Game back = new Game(files);
         quietly(() -> back.loadGameSave(SLOT));
-        out.printf("mid-month: activity %.6f, the saving %,.1f kW, load %,.1f%n", heavy.powerActivity(t), g.getServicesManager().getElectrolyserSaving(), grid(g).getConsumption());
-        check("fixture: saved", written && heavy.powerActivity(t) < 1);
-        asLoaded(g, back, "in mid-month");
-        loadAsLoaded(g, back, "in mid-month");
-        nextMonth(g, back, "in mid-month");
-        held(back, "the month after the mid-month save");
-        nextMonth(g, back, "in mid-month, two months on");
+        check(when + ": saved", written);
+        asLoaded(g, back, when);
+        loadAsLoaded(g, back, when);
+        nextMonth(g, back, when);
+        held(back, when + ", a month on");
+        nextMonth(g, back, when + ", a month on");
     }
 
     /** Every powerActivity, powerPlanned and powerRun taken out of a save. */
