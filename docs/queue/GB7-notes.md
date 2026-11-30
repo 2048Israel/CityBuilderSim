@@ -59,13 +59,108 @@ no player sees it. Jerus's two rules, which came while it was built, are copied 
 13. **Three goes with no verdict end the check red** (exit 1) instead of waiting for ever.
 14. **JVM options** beyond main's data files: plain `-Dx=y` ones go along, anything else keeps the run here and says which.
 
-## Where this stands (2026-11-30 03:25, before the laptop's restart at 05:00; taken out when the rest is written)
+## 3. What each check showed
 
-- The code, its self-test (59 of 59 here, 79 of 79 on the box) and the docs are in; main 0.9.229 (UX2) is merged.
-- Left: `SLOTS` (measured by `target/measure.sh slots`: 1 to 5 checks of nine middle harnesses at once), the pick of 26 and the
-  three long harnesses on the box (`pick`, `long`), then the table, `docs/gatebox.md`'s SLOTS_LINE, the ship file, the named
-  harnesses (KnownRedsCheck, TimingCheck, StaleCheck), "mends at".
-- Measured: the trip 15 s (BuildingDataCheck 15 s against 3.0 here; KnownRedsCheck 19 s twice against 21.4 and 24.3), so SHORT 5.
-  The laptop's pick of 26 (27 harnesses with CardCheck's BuildCardCheck): 3,135 s at 79-85% committed, two reds of the laptop
-  alone, KeptCheck 3,133 s (a policyRow not found under the pointer) and CopperRefiningCheck 2,045 s (a 28-minute limit of its
-  own). To see: both green on the box.
+- **`tools/check-box-selftest.sh`: 59 of 59 on the laptop, 79 of 79 on the box.** Every way in is run on a faked box and with
+  `--here` and compared, verdict and exit code: a named harness green (0), a known red (3), a NEW red from an uncommitted edit
+  (4), a record the caller names, a pick, an untracked harness, the suite, the suite with a nightly harness that changed, a
+  commit not pushed, a build failure here (1, nothing sent) and on the box alone (1), `--fast`, a usage error (2). Then the
+  break-even, the box that does not answer, the 85% rule, the reservations (set, expired, one's own, another's, `now`), two
+  checks from two worktrees, a killed caller, a dropped connection, a silent one. On the box also: a gate, dry run, night and
+  ensemble there or coming, a real `gate-box.sh --serve` that starts within 3 s beside a running check and has the box to itself
+  within 5 s, the slots, a serve killed outright.
+- **Mutations of `check-box.sh`, each red in it:** the admission, the poll, the verdict's code, the end of the connection, the
+  silence, the beat, the guard, the untracked files, the record, the nightly picks, the JVM options, the slots, a reservation's
+  `now`, and one that stopped every check. The first round left three green (the connection's end, the record, the nightly
+  picks); each got a case.
+- **`tools/ship-selftest.sh`: 212 of 212 on the box.** Five cases were red before, on main 4bda8ecc3 too: its throwaway ids BX1
+  and BX2 have been used by real batches since, so `batch-id.sh` refused them. They are BXTEST1 to 5 now. (On the laptop, before
+  that, 197 of 202, the same five; not run there since, 43 minutes.)
+- **Real runs through the real box:** every exit code in the table below. Checks were turned away by name by the ensembles MKR1,
+  ASH4-A-3 and WM1, the dry runs of MKR1 and UX2 and the nightly, waited for either with the laptop called full, and took the box
+  within 30 s of its freeing. A killed caller left nothing there (2026-11-30 01:13, looked at 4 s later). A reservation for KT2
+  turned a check away ("the gate box has KT2 (reserved, 24 min more); this check runs on the laptop (82% committed)").
+- **`./batch-check.sh --fast`** exit 0; KnownRedsCheck, TimingCheck and StaleCheck green.
+
+## 4. The timing table
+
+Seconds. The trip is from the call to the logs home, "harness" the harness's own time. The committed share is the whole laptop's,
+other lanes with it: before, the mean (and the most) during, after. The laptop's own runs are `--here` in a scratch worktree.
+
+| run | box: trip (harness) | laptop: harness | laptop's committed %, run on the box | run on the laptop |
+|---|---|---|---|---|
+| BuildingDataCheck | 15 (0.2) | 0.5, suite step 3 | 79, 84 (88), 85 | - |
+| KnownRedsCheck | 19 (4.9), 19 (4.9) | 19, 21; suite step 21, 24 | 81, 84 (86), 80; 80, 82 (83), 79 | - |
+| KeptCheck | 352 (338) | 2,123 | 35, 38 (44), 41 | 30, 41 (47), 40 |
+| LongPlaytest | 421 (407) | 2,135 | 41, 42 (47), 39 | 38, 40 (47), 35 |
+| CentralBankCheck | 576 (563) | CBCLAP | 41, 42 (44), 41 | CBCPCT |
+| a pick of 26 (27 run: CardCheck names BuildCardCheck too) | 574 | 3,135 | 42, 42 (47), 35 | 79 to 85, other lanes' JVMs beside it |
+
+The pick is the first 26 of MR1's 29. A whole `batch-check.sh` call adds 45 to 55 s of compile, maps and Stale on the laptop,
+wherever the suite runs.
+
+- **The verdicts differ, and the box's is main's.** The pick: exit 3 on the box; exit 4 on the laptop, KeptCheck's page row not
+  found under the pointer and CopperRefiningCheck's own 28-minute limit, both the loaded machine's (KeptCheck alone on the quiet
+  laptop: known red only). LongPlaytest: exit 3 on the box, main's recorded "industry stands farther out" at m2400; green on the
+  laptop, the CPUs' last digits (`docs/gatebox.md`).
+- **What a check costs the laptop now:** an ssh and two shells, with the compile, maps and Stale around it. KeptCheck there held
+  2.9 GB of commit (its JVM 2,765 MB, the runner 170) for 35 minutes, 5.6 points of the laptop's 52.6 GB; a pick held three JVMs.
+- **The break-even.** The trip for a harness of no length is 15 s; the same step here is about 3 s, and a harness takes the
+  laptop three to four times the box's seconds (KnownRedsCheck 19 and 21 against 4.9; the longer ones 5 to 6 times). 15 + t =
+  3 + r t gives t = 5.7 s at r = 3.1 and 4 s at r = 4: `SHORT = 5`.
+- **How many at once** (SaveFile, Landmass, Replay, SaveSlot, EarthTerrain, CapitalGains, Bridge, Materials and GdpCheck, 266 s
+  of them in a gate, from 1 to 5 worktrees; each check a pool of three JVMs under AllChecks' own CPU and memory guard):
+
+| checks | each | a check of the lot | mean load (most) | least memory free | most committed (limit 24 GB) |
+|---|---|---|---|---|---|
+| 1 | 152 | 152 | 6.7 (8.7) | 23.3 GB | 7.2 GB |
+| 2 | 191 to 199 | 99 | 11.4 (18.2) | 18.7 GB | 12.1 GB |
+| 3 | 240 to 256 | 85 | 18.5 (25.6) | 13.8 GB | 18.1 GB |
+| 4 | 316 to 346 | 86 | 29.2 (39.4) | 14.1 GB | 18.1 GB |
+| 5 | 391 to 407 | 81 | 36.6 (55.5) | 8.4 GB | 24.3 GB |
+
+`SLOTS = 3`: past three each check only waits longer, the 16 threads are full, and five reach the box's commit limit. Beside two
+others a harness takes 1.4 to 2 times its lone time, still well under the laptop's. `~/.cbs-check-times.tsv` then holds that
+time, so only a harness near 5 s can be misjudged by it, and its next run mends it.
+
+## 5. What differs, and the limits
+
+- A run stopped by what comes has its work to do again, from the start. `--here` is for a check that must not be stopped.
+- A harness on the box for a builder has 3,600 s, where a gate's has 1,740: a builder's green there is not yet the gate's.
+- The laptop's fallback does not look for a gate on the laptop itself (the box down); `docs/contract.md` keeps FB8's rule in
+  words, as before.
+- A run's folder is `~/cbs/runs/check-ID.XXXXXX`: whoever lists `~/cbs/runs` for gates (MemWatch) sees it while it lasts.
+- A name is a substring, as it always was: `BankCheck` takes CentralBankCheck with it.
+- `~/.cbs-gate-times.tsv` on the laptop is one line from a self-test: `ship-selftest.sh`'s gates write the real HOME's. Not this
+  batch's, and no reader of it was misled here.
+
+## 6. One in, one out
+
+`git diff --numstat origin/main`, without the generated maps, the notes, the brief and the ship file: +481 -48.
+
+- The scripts: `check-box.sh` +160, `batch-check.sh` +21 -6, `gate-box.sh` +1; `AllChecks` +7 -1, `KnownRedsCheck` +8.
+- The self-tests: `check-box-selftest.sh` +190, `ship-selftest.sh` +23 -23 (its ids).
+- The rules a session reads: `contract.md` +14 -9, `CLAUDE.md` +2 -1, `slice.md` +2 -2, `orchestrator.md` +6 -2, `gatebox.md`
+  +42 -4, `tree.md` +5.
+- It is a new mechanism, as GB1 (+150 -13) and GB3 (+342 -89) were, and the laptop keeps its whole path: it is the fallback.
+
+## 7. What the orchestrator's builder prompts should read
+
+- For the lines on the laptop's JVMs and one harness a call: "`./batch-check.sh NAME...` and `./batch-check.sh --pick` run on the
+  gate box while it is free, your uncommitted tree with them, and on the laptop under 85% committed when it is not; the script
+  decides and says so on its `box` line. On the box a call may name many harnesses; one that will run on the laptop names one
+  (`--here` forces it). Long harnesses (KeptCheck, LongPlaytest, CentralBankCheck) are named like any other, never started with
+  `java` by hand. Start the call in the background with timeout 7200000: a call that is killed stops its run on the box. 'waits
+  for either' is not a hang: the box is taken and the laptop is at 85%."
+- "Start no JVM on the laptop above 85%" still holds for probes and mutations started by hand; `batch-check.sh` keeps it itself.
+- Its own work: before the go for a gate, dry run or ensemble due within 10 minutes, `bash tools/check-box.sh --reserve ID`
+  (`--release ID` if it falls through). For a lane's quiet slot, `bash tools/check-box.sh --reserve ID MINUTES now`: it stops
+  other checks, keeps new ones off, lets ID's own in, and the builders turned away are told whose it is. A gate or an ensemble
+  is not kept off by it. KT2's slot can be made with it once this is in.
+- The lane cap is the orchestrator's to raise: a lane's checks held 3 to 9 GB of the laptop each while they ran.
+
+## 8. Records
+
+- No dry run yet. The pick is ALL (`batch-check.sh`, `AllChecks`), so `--dry-run --branch-gate --no-tag`.
+- Main taken: 0.9.227 (BPM1), 0.9.228 (MKR1), 0.9.229 (UX2) and the records after it; conflicts in generated docs only,
+  regenerated.
