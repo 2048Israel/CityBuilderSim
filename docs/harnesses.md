@@ -27097,15 +27097,15 @@ _(no printed sections or labelled assertions found)_
   - L536 ...the buying card is clear of it
   - L540 from the land office's map a circle opens its page, and the map's head goes
 - **L548 7. one reading: the sidebar, Build's rings and Services'**
-  - L574 month
-  - L578 Services'
-  - L580 Services' death care
-  - L585 Services'
-  - L594 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
-  - L606 ...the sidebar's circle, Services' system and Build's tile name the same need
-- **L617 8. a redraw and a month move no circle**
-  - L623 an unchanged redraw on
-  - L625 a month on
+  - L576 month
+  - L580 Services'
+  - L582 Services' death care
+  - L587 Services'
+  - L596 ...Services' rings are Build's, and its power and water the rows' figure, colour and word
+  - L608 ...the sidebar's circle, Services' system and Build's tile name the same need
+- **L619 8. a redraw and a month move no circle**
+  - L625 an unchanged redraw on
+  - L627 a month on
 
 ## NewGameCheck.java - 173 labelled assertions
 

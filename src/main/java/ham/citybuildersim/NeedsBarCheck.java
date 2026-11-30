@@ -514,10 +514,10 @@ public class NeedsBarCheck {
             BuildAdvice.Measure on = b.measure();
             boolean measured = m == null || m.kind() == BuildAdvice.Kind.PLOTS ? true : m.equals(on);
             String page = b.page();
-            check(c.word() + " opens " + door + ", and is lit", page.equals(door) && b.lit() == c && "wide".equals(f.mode()) && measured,
+            check(c.word() + " opens " + door + ", and is lit", page.equals(door) && b.lit() == c && b.drawnLit().equals(List.of(c)) && "wide".equals(f.mode()) && measured,
                     page + " lit " + b.lit() + " on " + on);
             f.close();
-            check("...closed onto the map, where none is", b.lit() == null && "ground".equals(f.mode()));
+            check("...closed onto the map, where none is", b.lit() == null && b.drawnLit().isEmpty() && "ground".equals(f.mode()));
         }
         for (String[] s : new String[][] {{"Health", "HEALTH"}, {"Education", "SCHOOLS"}, {"Safety", "SAFETY"}}) {
             f.open("services", s[0], FrameBench.servicesHome());
@@ -563,6 +563,8 @@ public class NeedsBarCheck {
                         }
                     }
                     if (r.words() != null && r.words().contains(CityNeeds.SERVED) && r.arc() < 1) bad += m.label() + " says " + r.words() + " at " + r.arc() + "; ";
+                    if (r.words() != null && (r.words().contains(CityNeeds.SHORT) && r.arc() == 1
+                            || r.words().indexOf(CityNeeds.SHORT) != r.words().lastIndexOf(CityNeeds.SHORT))) bad += m.label() + " says " + r.words() + " at " + r.arc() + "; ";
                     if (r.colour().equals(NeedsBench.colour(2)) && percent(r.figure()) >= 1) bad += m.label() + " is red and reads " + r.figure() + "; ";
                 }
                 CityNeeds.Need tile = b.tile(category);

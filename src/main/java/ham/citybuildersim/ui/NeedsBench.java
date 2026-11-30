@@ -46,6 +46,17 @@ public final class NeedsBench {
     /** The circle lit, or null. */
     public CityNeeds.Circle lit() throws Exception { return f.read(() -> f.ui.frame.needs.lit()); }
 
+    /** The circles drawn lit: their row's ground and the bar at its edge. */
+    public List<CityNeeds.Circle> drawnLit() throws Exception {
+        return f.read(() -> {
+            List<CityNeeds.Circle> out = new ArrayList<>();
+            f.ui.frame.needs.rows.forEach((c, row) -> {
+                if (row.getStyle().contains(Palette.CONTROL) && row.getStyle().contains(Palette.ACCENT)) out.add(c);
+            });
+            return out;
+        });
+    }
+
     /** The rows as drawn, in the bar's order. */
     public List<Drawn> drawn() throws Exception {
         return f.read(() -> {

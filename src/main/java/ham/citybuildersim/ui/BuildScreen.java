@@ -4158,6 +4158,9 @@ public final class BuildScreen {
         }
     }
 
+    /** A gap in a ring's line: the verdict's word and how much, once (UX4). */
+    private static String shortBy(String amount) { return CityNeeds.SHORT + " by " + amount; }
+
     /** What a measure is counted in, for a ring's "short by N ..." - only care reaches it since 0.7.25, when the cards' "serves N ..." moved to BuildCard.doesWords(). */
     static String unitWords(BuildAdvice.Measure m) {
         switch (m.kind()) {
@@ -4202,13 +4205,18 @@ public final class BuildScreen {
         // the road it was the load, a ring full when it was over. UX4: the verdict is the NEEDS YOU
         // row's own where one watches the measure (BuildAdvice.shown()), for the dead, the police and the cells too.
         String says = served == null ? null : served.opens();
+        // The line says short where the verdict does, and how much: the measure's gap, or what the row's share leaves (a month's
+        // coverage under the whole of it, with the room there now).
+        boolean under = served != null && served.share() < 1;
+        double lacks = gap > 0 ? gap : under ? (1 - served.share()) * sd[1] : 0;
         switch (m.kind()) {
             case POWER: case WATER: case GRID: {
                 figure = CityNeeds.servedPct(served.share());
                 arc = arc(served);
-                shortLine = says + (m.kind() == BuildAdvice.Kind.POWER || m.kind() == BuildAdvice.Kind.GRID
-                        ? (gap > 0 ? power(gap) + " short" : power(-gap) + " spare")
-                        : gap > 0 ? shortNumber(gap) + " units short" : shortNumber(-gap) + " units spare");
+                // "short by 3.2 MW" since UX4: the verdict's word and the gap's are the same word, said once ("served, short · 3.2 MW short").
+                boolean mw = m.kind() != BuildAdvice.Kind.WATER;
+                shortLine = under ? shortBy(mw ? power(lacks) : shortNumber(lacks) + " units")
+                        : says + (mw ? power(Math.max(0, -gap)) : shortNumber(Math.max(0, -gap)) + " units") + " spare";
                 break;
             }
             case ROADS: {
@@ -4261,9 +4269,9 @@ public final class BuildScreen {
                 }
                 arc = arc(served);
                 figure = CityNeeds.servedPct(served.share());
-                shortLine = says + (m.school().isBasic()
-                        ? (gap >= .5 ? "short " + people(gap) + " places" : "a place for every child")
-                        : sd[1] < CityNeeds.SEATS_FLOOR ? people(sd[1]) + " would come and be hired"
+                shortLine = m.school().isBasic()
+                        ? (under ? shortBy(people(Math.max(1, lacks)) + " places") : says + "a place for every child")
+                        : says + (sd[1] < CityNeeds.SEATS_FLOOR ? people(sd[1]) + " would come and be hired"
                         : people(sd[0]) + " seats · " + people(sd[1]) + " would come and be hired");
                 break;
             case POLICE: {
@@ -4292,7 +4300,7 @@ public final class BuildScreen {
             default: {
                 arc = arc(served);
                 figure = CityNeeds.servedPct(served.share());
-                shortLine = says + (gap >= .5 ? "short by " + people(gap) + " " + unitWords(m) : "everyone has a place");
+                shortLine = under ? shortBy(people(Math.max(1, lacks)) + " " + unitWords(m)) : says + "everyone has a place";
             }
         }
         java.util.Map<BuildingsTemplate, Long> site = BuildAdvice.onSite(game, m);

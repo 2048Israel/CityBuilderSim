@@ -1,4 +1,4 @@
-# NeedsBarCheck.java - 646 lines · 31 methods · 3 constants · harnesses
+# NeedsBarCheck.java - 648 lines · 31 methods · 3 constants · harnesses
 
 `ham/citybuildersim/NeedsBarCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -39,7 +39,7 @@
 > 
 >   8. A REDRAW AND A MONTH MOVE NO CIRCLE: the same nodes, in the same places.
 
-**Uses:** [CityNeeds](CityNeeds.md) (221), [NeedsBench](NeedsBench.md) (34), [CareType](CareType.md) (33), [BuildAdvice](BuildAdvice.md) (26), [EducationType](EducationType.md) (21), [FrameBench](FrameBench.md) (11), [Game](Game.md) (4), [FollowBench](FollowBench.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [LongPlaytest](LongPlaytest.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (224), [NeedsBench](NeedsBench.md) (34), [CareType](CareType.md) (33), [BuildAdvice](BuildAdvice.md) (26), [EducationType](EducationType.md) (21), [FrameBench](FrameBench.md) (11), [Game](Game.md) (4), [FollowBench](FollowBench.md) (3), [InfrastructureManager](InfrastructureManager.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [LandManager](LandManager.md) (2), [LongPlaytest](LongPlaytest.md) (1)
 
 ## Sections
 
@@ -54,7 +54,7 @@
 | 420 | · 5. the bar |
 | 503 | · 6. the pages |
 | 545 | · 7. one reading |
-| 614 | · 8. still |
+| 616 | · 8. still |
 
 ## Constants
 
@@ -75,7 +75,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 595 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
+| 52 | 597 | **type** `public class NeedsBarCheck` | The needs sidebar says what the city's needs are: every need's ring, colour, word and figure agree with how much of it is met, and the sidebar, Build's rings and the Services rings say the same (UX4). |
 | 57 | 1 | `static void check(String label, boolean ok)` |  |
 | 59 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 73 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -144,18 +144,18 @@
 |---:|---:|---|---|
 | 505 | 39 | `static void thePages(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
 
-### 7. one reading (lines 545-613)
+### 7. one reading (lines 545-615)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 547 | 62 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
-| 610 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
+| 547 | 64 | `static void theOneReading(Game g, FrameBench f, NeedsBench b) throws Exception` |  |
+| 612 | 3 | `static String same(String what, NeedsBench.Seen a, NeedsBench.Seen b)` |  |
 
-### 8. still (lines 614-646)
+### 8. still (lines 616-648)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 616 | 13 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
-| 631 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
-| 641 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
+| 618 | 13 | `static void theStill(FrameBench f, NeedsBench b) throws Exception` |  |
+| 633 | 9 | `static boolean alike(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` | Drawn the same: the arcs, the colours and the words. |
+| 643 | 5 | `static boolean still(List<NeedsBench.Drawn> a, List<NeedsBench.Drawn> b)` |  |
 

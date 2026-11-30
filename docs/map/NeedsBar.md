@@ -1,4 +1,4 @@
-# NeedsBar.java - 308 lines · 14 methods · 7 constants · interface
+# NeedsBar.java - 307 lines · 14 methods · 7 constants · interface
 
 `ham/citybuildersim/ui/NeedsBar.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -12,7 +12,7 @@
 > rings, the Services rings). Nothing is worked out here: the circles are CityNeeds.rings(), the verdict every other ring
 > reads, and this draws them.
 
-**Uses:** [CityNeeds](CityNeeds.md) (26), [BuildAdvice](BuildAdvice.md) (20), [Kept](Kept.md) (17), [Icons](Icons.md) (11), [Palette](Palette.md) (10), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [SummaryScreen](SummaryScreen.md) (2), [Frame](Frame.md) (2), [MapView](MapView.md) (1), [BuildScreen](BuildScreen.md) (1)
+**Uses:** [CityNeeds](CityNeeds.md) (26), [BuildAdvice](BuildAdvice.md) (20), [Kept](Kept.md) (17), [Icons](Icons.md) (11), [Palette](Palette.md) (9), [Pieces](Pieces.md) (3), [UserInterface](UserInterface.md) (2), [SummaryScreen](SummaryScreen.md) (2), [Frame](Frame.md) (2), [MapView](MapView.md) (1), [BuildScreen](BuildScreen.md) (1)
 
 **Used by (2):** [Frame](Frame.md), [NeedsBench](NeedsBench.md)
 
@@ -20,7 +20,7 @@
 
 | line | section |
 |---:|---|
-| 209 | · the pages |
+| 208 | · the pages |
 
 ## Constants
 
@@ -49,24 +49,24 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 34 | 275 | **type** `final class NeedsBar` | The needs sidebar (UX4, 2026-11-30): the city's eleven needs as small circles and words at the window's right edge, {@link #WIDTH} px wide over the map - People, Services and the ground, each need a ring that is how f... |
+| 34 | 274 | **type** `final class NeedsBar` | The needs sidebar (UX4, 2026-11-30): the city's eleven needs as small circles and words at the window's right edge, {@link #WIDTH} px wide over the map - People, Services and the ground, each need a ring that is how f... |
 | 73 | 8 | `NeedsBar(UserInterface ui)` |  |
 | 89 | 18 | `void place(MapView map, boolean shown, boolean folded)` | The bar for the frame as it is laid now, with every redraw: read and drawn while it is shown, and set where it stands. |
 | 108 | 25 | `private void draw(boolean folded)` |  |
 | 135 | 11 | `private static Region line(boolean folded)` | The hairline between two areas. |
-| 148 | 40 | `private HBox row(CityNeeds.Ring r, boolean folded)` | One need: its circle and, with the bar whole, its word over its figure. |
-| 190 | 1 | `static String tone(CityNeeds.Ring r)` | A circle's colour: its verdict's, as every ring of it. |
-| 193 | 15 | `static String mark(Circle c)` | A circle's mark: UX6's icons. |
+| 148 | 39 | `private HBox row(CityNeeds.Ring r, boolean folded)` | One need: its circle and, with the bar whole, its word over its figure. |
+| 189 | 1 | `static String tone(CityNeeds.Ring r)` | A circle's colour: its verdict's, as every ring of it. |
+| 192 | 15 | `static String mark(Circle c)` | A circle's mark: UX6's icons. |
 
-### the pages (lines 209-308)
+### the pages (lines 208-307)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 212 | 15 | `static CityNeeds.Go door(CityNeeds.Ring r)` | Where a circle goes: its need's own door (CityNeeds' Go), or with nothing asked of it yet the first of its kind's. |
-| 229 | 16 | `static String pageWords(CityNeeds.Ring r)` | ...and the page's name, for the hover. |
-| 247 | 10 | `void open(Circle c)` | A circle's page opened: Build's on the ring its need is, else its door's as NEEDS YOU opens it. |
-| 259 | 1 | `List<CityNeeds.Ring> rings()` | The circles as they were last read, for the checks. |
-| 262 | 1 | `Circle lit()` | The circle lit, or null, for the checks. |
-| 265 | 30 | `private Circle litNow(List<CityNeeds.Need> all)` | The circle whose page is open: the page its click opens, or the Services pages of its system. |
-| 297 | 11 | `private static String category(CityNeeds.Go go)` | The Build category a door opens, or null. |
+| 211 | 15 | `static CityNeeds.Go door(CityNeeds.Ring r)` | Where a circle goes: its need's own door (CityNeeds' Go), or with nothing asked of it yet the first of its kind's. |
+| 228 | 16 | `static String pageWords(CityNeeds.Ring r)` | ...and the page's name, for the hover. |
+| 246 | 10 | `void open(Circle c)` | A circle's page opened: Build's on the ring its need is, else its door's as NEEDS YOU opens it. |
+| 258 | 1 | `List<CityNeeds.Ring> rings()` | The circles as they were last read, for the checks. |
+| 261 | 1 | `Circle lit()` | The circle lit, or null, for the checks. |
+| 264 | 30 | `private Circle litNow(List<CityNeeds.Need> all)` | The circle whose page is open: the page its click opens, or the Services pages of its system. |
+| 296 | 11 | `private static String category(CityNeeds.Go go)` | The Build category a door opens, or null. |
 
