@@ -35,15 +35,16 @@ public final class ForeignCouponView {
     }
 
     /**
-     * The row's note: "in D$, at the month's rates · paper held now in US dollars, euros and yen" - the figure's own money first, then the moneys the
+     * The row's note: "in $, at the month's rates · paper held now in US dollars, euros and yen" - the figure's own money first, then the moneys the
      * paper on the books is written in now (not the month's coupons: no split by money is kept). With no foreign paper on the books (the month's last
-     * piece fell due after its coupon was paid) the moneys are not named: "in D$, at the month's rates".
+     * piece fell due after its coupon was paid) the moneys are not named: "in $, at the month's rates".
      */
     public static String note(DebtManager ledger) {
         List<String> moneys = moneys(ledger);
-        if (moneys.isEmpty()) return "in D$, at the month's rates";
+        String ours = "in " + Currency.writing().symbol() + ", at the month's rates";
+        if (moneys.isEmpty()) return ours;
         String names = moneys.size() == 1 ? moneys.get(0)
                 : String.join(", ", moneys.subList(0, moneys.size() - 1)) + " and " + moneys.get(moneys.size() - 1);
-        return "in D$, at the month's rates · paper held now in " + names;
+        return ours + " · paper held now in " + names;
     }
 }

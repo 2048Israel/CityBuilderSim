@@ -2486,7 +2486,7 @@ public class GlobeCheck {
     /** The year the nations' figures are read for: 2020, a published one (the marks are read at 2000, 2025 and 2030 too). */
     static final int YEAR = 2020;
 
-    /** The game dollar's price in US$ the cards are given: D$1.16 a US$ (a figure to carry through, not a dial). */
+    /** The game dollar's price in US$ the cards are given: $1.16 a US$ (a figure to carry through, not a dial). */
     static final double D_PER_USD = 1.16;
 
     /** The views of 9 and 10, {lat, lon, km a pixel} (0: the whole planet facing the city), and their names: the planet, the North Atlantic, Europe and the GROUND tier at the city. */
@@ -2883,10 +2883,10 @@ public class GlobeCheck {
 
     /** ...and (WN4) the rate it shows is the one the card was handed: this month's from the world's moneys where there is one (NationsMap.card()'s last argument), else the year's from the file - the same source the card reads, printed as the card prints it. */
     static boolean moneyRowOk(String row, Nations.Year y, double rateShown) {
-        if (Nations.DOLLAR.equals(y.money())) return row.equals("the US dollar · US$1 = D$1.16");
-        if (!row.startsWith(y.money() + " ") || !row.contains(" a US$ · " + y.money() + " 1 = D$")) return false;
+        if (Nations.DOLLAR.equals(y.money())) return row.equals("the US dollar · US$1 = $1.16");
+        if (!row.startsWith(y.money() + " ") || !row.contains(" a US$ · " + y.money() + " 1 = $")) return false;
         String printed = row.substring(y.money().length() + 1, row.indexOf(" a US$"));
-        double rate = Double.parseDouble(printed.replace(",", "")), worth = Double.parseDouble(row.substring(row.lastIndexOf("D$") + 2).replace(",", ""));
+        double rate = Double.parseDouble(printed.replace(",", "")), worth = Double.parseDouble(row.substring(row.lastIndexOf("$") + 1).replace(",", ""));
         return printed.equals(NationsMap.sig3(rateShown)) && Math.abs(worth * rate / D_PER_USD - 1) <= 0.012;
     }
 
@@ -2961,12 +2961,12 @@ public class GlobeCheck {
         for (int k : new int[] { 1, 2, 3, 4, 11, 12, 13, 21, 22, 101, 111, 112 }) ordinals.add(NationsMap.ordinal(k));
         check("the ordinal words are 1st 2nd 3rd 4th 11th 12th 13th 21st 22nd 101st 111th 112th (" + String.join(" ", ordinals) + ")",
                 ordinals.equals(List.of("1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "101st", "111th", "112th")));
-        boolean usd = NationsMap.usd(2.24e12).equals("US$2.24T") && NationsMap.usd(1e12).equals("US$1.00T") && NationsMap.usd(999.6e9).equals("US$1.00T") && NationsMap.usd(999.4e9).equals("US$999B")
-                && NationsMap.usd(580e9).equals("US$580B") && NationsMap.usd(58.1e9).equals("US$58.1B") && NationsMap.usd(5.81e9).equals("US$5.81B") && NationsMap.usd(1e9).equals("US$1.00B")
-                && NationsMap.usd(57.04e9).equals("US$57B") && NationsMap.usd(999.6e6).equals("US$1.00B") && NationsMap.usd(580e6).equals("US$580M") && NationsMap.usd(58.1e6).equals("US$58.1M")
-                && NationsMap.usd(5.81e6).equals("US$5.81M") && NationsMap.usd(1e6).equals("US$1.00M") && NationsMap.usd(999_999.4).equals("US$999,999") && NationsMap.usd(999_999.6).equals("US$1.00M")
-                && NationsMap.usd(54_321).equals("US$54,321") && NationsMap.usd(999).equals("US$999") && NationsMap.usd(0).equals("US$0") && NationsMap.usd(Double.NaN).equals("-");
-        check("usd() writes US$2.24T, US$580B, US$58.1B, US$5.81B, the same in M, a whole number with thousands separated below, and steps up where a rounding reaches the next unit", usd);
+        boolean usd = NationsMap.usd(2.24e12).equals("US$2.24T") && NationsMap.usd(1e12).equals("US$1.0T") && NationsMap.usd(999.6e9).equals("US$1.0T") && NationsMap.usd(999.4e9).equals("US$999B")
+                && NationsMap.usd(580e9).equals("US$580B") && NationsMap.usd(58.1e9).equals("US$58.1B") && NationsMap.usd(5.81e9).equals("US$5.81B") && NationsMap.usd(1e9).equals("US$1.0B")
+                && NationsMap.usd(57.04e9).equals("US$57.0B") && NationsMap.usd(999.6e6).equals("US$1.0B") && NationsMap.usd(580e6).equals("US$580M") && NationsMap.usd(58.1e6).equals("US$58.1M")
+                && NationsMap.usd(5.81e6).equals("US$5.81M") && NationsMap.usd(1e6).equals("US$1.0M") && NationsMap.usd(999_400).equals("US$999k") && NationsMap.usd(999_600).equals("US$1.0M")
+                && NationsMap.usd(54_321).equals("US$54.3k") && NationsMap.usd(5_432).equals("US$5,432") && NationsMap.usd(999).equals("US$999") && NationsMap.usd(0).equals("US$0") && NationsMap.usd(Double.NaN).equals("-");
+        check("usd() writes US$2.24T, US$580B, US$58.1B, US$5.81B, the same in M and k, whole dollars under ten thousand, as every page writes a sum (UX8), and steps up where a rounding reaches the next unit", usd);
         boolean people = NationsMap.people(1.43e9).equals("1.43B") && NationsMap.people(999.6e6).equals("1.00B") && NationsMap.people(41.5e6).equals("41.5M") && NationsMap.people(1e6).equals("1.00M")
                 && NationsMap.people(999.6e3).equals("1.00M") && NationsMap.people(390_000).equals("390k") && NationsMap.people(57_000).equals("57k") && NationsMap.people(57_049).equals("57k")
                 && NationsMap.people(5_810).equals("5.81k") && NationsMap.people(1_000).equals("1.00k") && NationsMap.people(999.6).equals("1.00k") && NationsMap.people(999).equals("999")
@@ -3483,17 +3483,17 @@ public class GlobeCheck {
         boolean shape = rows.size() == 8 && rows.subList(0, 5).equals(plain.rows()) && rows.get(5).label().equals(NationsMap.BUYS_WORDS) && rows.get(6).label().equals(NationsMap.SELLS_WORDS)
                 && rows.get(7).label().equals(NationsMap.HAUL_WORDS) && rows.get(5).rank().isEmpty() && rows.get(6).rank().isEmpty() && rows.get(7).rank().isEmpty();
         check(scope + ": a card given the year's trade has three rows more - \"" + NationsMap.BUYS_WORDS + "\", \"" + NationsMap.SELLS_WORDS + "\" and \"" + NationsMap.HAUL_WORDS + "\" - after the five, which are the same, with no rank beside them", shape);
-        check(scope + ": the rows read " + rows.get(5).value() + ", " + rows.get(6).value() + " and " + rows.get(7).value() + " - the city's money as D$ (25,000 thousand is D$25M), the tonnes out and in as people() writes a count",
-                rows.get(5).value().equals("D$25M") && rows.get(6).value().equals("D$41M") && rows.get(7).value().equals(NationsMap.people(41_500) + " t out · " + NationsMap.people(3_100) + " t in"));
+        check(scope + ": the rows read " + rows.get(5).value() + ", " + rows.get(6).value() + " and " + rows.get(7).value() + " - the city's money in its one sign (25,000 thousand is $25.0M), the tonnes out and in as people() writes a count",
+                rows.get(5).value().equals("$25.0M") && rows.get(6).value().equals("$41.0M") && rows.get(7).value().equals(NationsMap.people(41_500) + " t out · " + NationsMap.people(3_100) + " t in"));
         NationsMap.Card sold = map.card(nations, bel, YEAR, 51.44, 4.93, D_PER_USD, new TradeLanes.YearToDate(580, 0, 12, 0));
         NationsMap.Card nothing = map.card(nations, bel, YEAR, 51.44, 4.93, D_PER_USD, new TradeLanes.YearToDate(0, 0, 5, 5));
         boolean words = true;
         for (NationsMap.Row r : plain.rows()) words &= !r.label().toLowerCase(Locale.US).contains("coming") && !r.value().toLowerCase(Locale.US).contains("coming");
         check(scope + ": no trade given, or none in the money, is the five rows alone and no \"coming\" word; one direction of trade writes the other as nothing (" + sold.rows().get(5).value() + ", " + sold.rows().get(6).value() + ", " + sold.rows().get(7).value() + ")",
-                plain.equals(nullTrade) && plain.rows().size() == 5 && nothing.rows().size() == 5 && words && sold.rows().size() == 8 && sold.rows().get(5).value().equals("D$580,000") && sold.rows().get(6).value().equals("D$0")
+                plain.equals(nullTrade) && plain.rows().size() == 5 && nothing.rows().size() == 5 && words && sold.rows().size() == 8 && sold.rows().get(5).value().equals("$580k") && sold.rows().get(6).value().equals("$0")
                         && sold.rows().get(7).value().equals(NationsMap.people(12) + " t out"));
-        check(scope + ": city() writes D$25M, D$580,000, D$1.50B and \"-\" for NaN, haulWords() a dash for no tonnes, and usd() is as it was",
-                NationsMap.city(25_000).equals("D$25M") && NationsMap.city(580).equals("D$580,000") && NationsMap.city(1_500_000).equals("D$1.50B") && NationsMap.city(Double.NaN).equals("-") && NationsMap.haulWords(0, 0).equals("-")
+        check(scope + ": city() writes $25.0M, $580k, $1.5B and \"-\" for NaN, haulWords() a dash for no tonnes, and usd() is as it was",
+                NationsMap.city(25_000).equals("$25.0M") && NationsMap.city(580).equals("$580k") && NationsMap.city(1_500_000).equals("$1.5B") && NationsMap.city(Double.NaN).equals("-") && NationsMap.haulWords(0, 0).equals("-")
                         && NationsMap.usd(2.24e12).equals("US$2.24T"));
     }
 }

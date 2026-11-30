@@ -1126,10 +1126,11 @@ public final class BuildCard {
      * (Game.considerOnMortgage(), THE LANDLORDS' MORTGAGES), and the card asks that, through the model's own door -
      * Game.lenderTest(), the call the order makes for one. With its figures {the cover the rent gives the payment, what
      * the lender asks of it} - or, short of the down payment, {the funds it would put down, the down payment}; null
-     * where the lender writes it or the building is not a landlord's home.
+     * where the lender writes it or the building is not a landlord's home. The estimate and the forecast it was read on are
+     * the weighing's own (KT3): the lender's rent for one is the estimate.
      */
-    static Gate lenderGate(Game game, BuildingsTemplate t, Sector owner) {
-        Game.LenderTest test = game.lenderTest(owner.key(), t);
+    static Gate lenderGate(Game game, BuildingsTemplate t, Sector owner, double estimate, HousingMarket.Forecast homes) {
+        Game.LenderTest test = game.lenderTest(owner.key(), t, estimate, homes);
         if (test == null || test.passes()) return null;
         return test.shortOfDown() ? new Gate(GateKind.LENDER, test.cash(), test.down(), null, null, null, test)
                 : new Gate(GateKind.LENDER, test.coverage(), test.asks(), null, null, null, test);
@@ -1218,26 +1219,62 @@ public final class BuildCard {
     /** How many times a building has been weighed (KT2): a harness's count, so that a page which shows no building's estimate can be shown to ask for none. */
     static long weighings;
 
+    /*
+     * ONE HOUSING FORECAST A DRAW (KT3, 2026-11-30). What a landlord's home would let for is read on the housing forecast
+     * (HousingMarket.forecast()), and since RES3 each weighing built up to three of its own: for the estimate, for the
+     * lender's rent, and for the lender's roll of the order. A home's card was weighed twice as well, for its investors'
+     * line and for the estimate on its stat card. So the landlords' Investors page built 42 forecasts a draw, its statement
+     * 42, and the Build tab's Homes cards 84. A draw now builds one (homes()) and hands it to each home it weighs. It is
+     * passed, not held: nothing outlives the draw, so nothing has to drop it.
+     */
+
+    /** The housing forecast a sector's homes are weighed on in one draw (RealEstate.forecast()), built at this call; null for a sector that lets none. */
+    public static HousingMarket.Forecast homes(Game game, Sector sector) {
+        return sector == game.getSectors().realEstate() ? game.getSectors().realEstate().forecast() : null;
+    }
+
+    /** ...for the cards a page is about to draw: null when no landlord's home is among them. */
+    public static HousingMarket.Forecast homes(Game game, List<Group> groups) {
+        Sector landlords = game.getSectors().realEstate();
+        for (Group group : groups) {
+            for (Figures f : group.cards()) if (f.market() && ownerOf(game, f.template()) == landlords) return homes(game, landlords);
+        }
+        return null;
+    }
+
+    /** What investors reckon one would make its owner a month: a landlord's home's on the forecast in hand, when there is one. */
+    private static double estimate(Game game, BuildingsTemplate t, NewUnit nu, Sector owner, HousingMarket.Forecast homes) {
+        return homes != null && owner == game.getSectors().realEstate()
+                ? game.getSectors().realEstate().estimatedMonthlyProfit(nu, game.getBusinessInvestment(), homes)
+                : game.getBusinessInvestment().estimatedMonthlyProfit(owner.key(), t);
+    }
+
     public static Investors investors(Game game, BuildingsTemplate t) {
+        return investors(game, t, null);
+    }
+
+    /** ...on the housing forecast in hand (homes()), which a landlord's home is weighed on and no other building reads: one of its own with none given. */
+    public static Investors investors(Game game, BuildingsTemplate t, HousingMarket.Forecast inHand) {
         weighings++;
         NewUnit nu = NewUnit.of(game, t);   // one new building as it would open (QN1): the gate and the planner read the same one
         String slot = slot(t);
         Sector owner = ownerOf(game, t);
+        HousingMarket.Forecast homes = inHand != null ? inHand : homes(game, owner);
         Site site = site(game, t);
-        String word = game.getLastInvestment(slot);
-        double estimate = game.getBusinessInvestment().estimatedMonthlyProfit(owner.key(), t);
+        String word = Formats.INSTANCE.read(game.getLastInvestment(slot));
+        double estimate = estimate(game, t, nu, owner, homes);
         return new Investors(t.getName(), slot, owner, site.theirs(), site.yoursToo(), site.onSite(),
-                site.onSite() > 0 ? game.onSitePaceMonths(t) : 0, word == null ? "" : word, gate(game, nu, owner, estimate), estimate,
+                site.onSite() > 0 ? game.onSitePaceMonths(t) : 0, word == null ? "" : word, gate(game, nu, owner, estimate, homes), estimate,
                 weighed(game, nu));
     }
 
     /** The first gate investors would stop this building at now, in buildStack()'s order and then the planners': null when it passes them all. */
     static Gate gate(Game game, BuildingsTemplate t, Sector owner, double estimate) {
-        return gate(game, NewUnit.of(game, t), owner, estimate);
+        return gate(game, NewUnit.of(game, t), owner, estimate, homes(game, owner));
     }
 
-    /** ...for one new building already resolved (QN1): its own licensed posts and staffing. */
-    static Gate gate(Game game, NewUnit nu, Sector owner, double estimate) {
+    /** ...for one new building already resolved (QN1): its own licensed posts and staffing; on the housing forecast its estimate was read on (KT3). */
+    static Gate gate(Game game, NewUnit nu, Sector owner, double estimate, HousingMarket.Forecast homes) {
         BuildingsTemplate t = nu.template();
         LandManager ground = game.getLandManager();
         if (!game.hasDepositFor(t, 1)) {
@@ -1260,7 +1297,7 @@ public final class BuildCard {
         if (estimate <= 0) return lossGate(game, t, estimate);
         // ...and consider()'s brake, the interest on its whole cost (0.7.122) - a landlord's home's the lender's test (I13-L).
         Gate interest = interestGate(game, t, owner, estimate);
-        return interest != null ? interest : lenderGate(game, t, owner);
+        return interest != null ? interest : lenderGate(game, t, owner, estimate, homes);
     }
 
     /* =====================================================================
@@ -1326,9 +1363,15 @@ public final class BuildCard {
 
     /** Every gate investors would ask this building at now, and what one would earn, cost and be paid for with. */
     public static Appraisal appraise(Game game, BuildingsTemplate t) {
+        return appraise(game, t, null);
+    }
+
+    /** ...on the housing forecast in hand (homes()), or on one of its own with none given. */
+    static Appraisal appraise(Game game, BuildingsTemplate t, HousingMarket.Forecast inHand) {
         NewUnit nu = NewUnit.of(game, t);   // one new building as it would open (QN1), read at every gate
         Sector owner = ownerOf(game, t);
-        double estimate = game.getBusinessInvestment().estimatedMonthlyProfit(owner.key(), t);
+        HousingMarket.Forecast homes = inHand != null ? inHand : homes(game, owner);
+        double estimate = estimate(game, t, nu, owner, homes);
         LandManager ground = game.getLandManager();
         List<GateMark> gates = new ArrayList<>();
         // The ore: a mine's own resource's sites.
@@ -1367,7 +1410,7 @@ public final class BuildCard {
                 : interest == null ? new GateMark(GateKind.INTEREST, Mark.PASS, null)
                 : new GateMark(GateKind.INTEREST, Mark.FAIL, interest));
         // ...and, in its place for a landlord's home, the mortgage lender's test (I13-L).
-        Gate lender = asked ? null : lenderGate(game, t, owner);
+        Gate lender = asked ? null : lenderGate(game, t, owner, estimate, homes);
         gates.add(asked ? new GateMark(GateKind.LENDER, Mark.NONE, null)
                 : lender == null ? new GateMark(GateKind.LENDER, Mark.PASS, null)
                 : new GateMark(GateKind.LENDER, Mark.FAIL, lender));
@@ -1379,9 +1422,10 @@ public final class BuildCard {
     /** Every market building one sector owns, appraised at every gate, in the catalogue's order: the investor report's (R4). */
     public static List<Appraisal> appraiseAll(Game game, Sector sector) {
         List<Appraisal> out = new ArrayList<>();
+        HousingMarket.Forecast homes = homes(game, sector);   // the landlords' homes on one forecast (KT3)
         for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
             if (citys(t) || ownerOf(game, t) != sector) continue;
-            out.add(appraise(game, t));
+            out.add(appraise(game, t, homes));
         }
         return out;
     }
@@ -1558,7 +1602,7 @@ public final class BuildCard {
             ham.citybuildersim.sectors.SpreadPlanner.Candidate c = p.appraise(nu, plans);
             double fleet = ham.citybuildersim.sectors.ProcessingSector.fleetCapital(nu,
                     ham.citybuildersim.sectors.SpreadPlanner.values(game.getMarkets()));
-            return new Weighed(c.earns(), c.cost(), vans, fleet, p.planner().hurdle(p, plans, game, c.cost()), c.failed(), c.why());
+            return new Weighed(c.earns(), c.cost(), vans, fleet, p.planner().hurdle(p, plans, game, c.cost()), c.failed(), Formats.INSTANCE.read(c.why()));
         }
         if (!(owner instanceof ham.citybuildersim.sectors.ExtractionSector e)) return null;
         String feed;
@@ -1578,7 +1622,7 @@ public final class BuildCard {
         double earns = e.estimatedMonthlyProfit(nu, plans);
         ham.citybuildersim.sectors.SpreadPlanner.Candidate c = ham.citybuildersim.sectors.SpreadPlanner.judge(t, earns, cost,
                 feed, e.planner().city(e, plans, game), null);
-        return new Weighed(earns, cost, vans, fleet, e.planner().hurdle(e, plans, game, cost), c.failed(), c.why());
+        return new Weighed(earns, cost, vans, fleet, e.planner().hurdle(e, plans, game, cost), c.failed(), Formats.INSTANCE.read(c.why()));
     }
 
     /**
@@ -1720,7 +1764,7 @@ public final class BuildCard {
             lines.add(Sector.Line.head("Its own power, a month"));
             lines.add(Sector.Line.of("Its works make", f.count(made) + " kW"));
             lines.add(Sector.Line.of("Sold to the grid, past their draw", f.count(Math.max(0, sector.getPowerSurplus())) + " kW · "
-                    + f.amount(sector.getPowerSoldValue()), sector.getPowerSurplus() > 0 ? Sector.Line.Tone.GOOD : Sector.Line.Tone.NONE));
+                    + f.sum(sector.getPowerSoldValue()), sector.getPowerSurplus() > 0 ? Sector.Line.Tone.GOOD : Sector.Line.Tone.NONE));
         }
         lines.add(Sector.Line.head("Who buys it here, at nameplate"));
         for (Good g : sector.goodsMade()) {
@@ -1914,7 +1958,7 @@ public final class BuildCard {
     /**
      * One sector's investors, nothing weighed: what it filed, and what is on its sites.
      *
-     * @param word        the word it filed for the month (Game.getLastInvestment()); "" until a month has run
+     * @param word        the word it filed for the month (Game.getLastInvestment()), its money as a page prints it (Formats.read()); "" until a month has run
      * @param kind        the word's kind, investors on site and the land-blocked list counted (wordKind())
      * @param theirs      investors have an order with value on the site of one of the market buildings it owns
      *                    (sectorBuildings())
@@ -1940,8 +1984,9 @@ public final class BuildCard {
     /** Each market building a sector's investors put up, weighed, with its own line (investors()), in the catalogue's order: its Investors page's list. */
     public static List<Investors> sectorBuildings(Game game, Sector sector) {
         List<Investors> all = new ArrayList<>();
+        HousingMarket.Forecast homes = homes(game, sector);   // the landlords' homes on one forecast (KT3)
         for (BuildingsTemplate t : game.getBuildingManager().getTemplates()) {
-            if (investedBy(game, sector, t)) all.add(investors(game, t));
+            if (investedBy(game, sector, t)) all.add(investors(game, t, homes));
         }
         return all;
     }
@@ -1961,7 +2006,7 @@ public final class BuildCard {
             onSite += site.onSite();
             months = Math.max(months, game.onSitePaceMonths(t, plan));
         }
-        String word = game.getLastInvestment(sector.key());
+        String word = Formats.INSTANCE.read(game.getLastInvestment(sector.key()));
         if (word == null) word = "";
         boolean blocked = game.getLandBlockedSectors().contains(sector.key());
         return new SectorInvestors(sector, word, wordKind(word, theirs, blocked), theirs, yours, onSite, months, blocked);

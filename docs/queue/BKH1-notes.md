@@ -217,6 +217,16 @@ construction sources, harness, generated indexes and publisher records came
 in. Final integration checks and the ensemble must use this newer baseline
 (or a newer main if one ships).
 
+Main `883902655`, 0.9.238 (UX4, UX8, FAR1, KT4, KT3), is merged next on the
+orchestrator's instruction. Source conflicts retain the held restoration rule
+and adopt UX8's `cityK` log door and `ui/Money` page formatters. The old issue-cap
+paragraph stays removed; the restoration-duration alert remains. No incoming
+dividend-transfer change conflicts with the extracted holder transfer. Generated
+index conflicts temporarily retain this branch's copies; they must be regenerated
+from the merged source at the next guarded `--fast`. The active mutation helper
+continues its controlled experiment on `21f902507` (0.9.237); final integration
+checks and paired traces use the newer main.
+
 The helper's first native under-minimum fixture did not cause its premise:
 ordinary running costs exceeded half the young bank's small minimum. The final
 fixture bounds pre-close cash on fresh copies of one snapshot, using only raw

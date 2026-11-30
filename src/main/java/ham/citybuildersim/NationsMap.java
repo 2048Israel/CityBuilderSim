@@ -911,15 +911,15 @@ public final class NationsMap {
     }
 
     /**
-     * "CAD 1.37 a US$ . CAD 1 = D$0.86", the second part only if the game dollar's price is known; for the dollar itself "the US dollar . US$1 = D$1.16".
+     * "CAD 1.37 a US$ . CAD 1 = $0.86", the second part only if the game dollar's price is known; for the dollar itself "the US dollar . US$1 = $1.16".
      * The rate is monthRate (this month's, WN4) where that is a number above 0, else the year's from the file.
      */
     static String moneyWords(Nations.Year y, double dollarsAUsd, double monthRate) {
         boolean known = dollarsAUsd > 0 && !Double.isInfinite(dollarsAUsd);
-        if (Nations.DOLLAR.equals(y.money())) return "the US dollar" + (known ? " · US$1 = " + Currency.writing().writeQualified(sig3(dollarsAUsd)) : "");
+        if (Nations.DOLLAR.equals(y.money())) return "the US dollar" + (known ? " · US$1 = " + Currency.writing().write(sig3(dollarsAUsd)) : "");
         double rate = monthRate > 0 && !Double.isInfinite(monthRate) ? monthRate : y.rateToUsd();
         if (!(rate > 0) || Double.isInfinite(rate)) return y.money() == null ? "-" : y.money();
-        return y.money() + " " + sig3(rate) + " a US$" + (known ? " · " + y.money() + " 1 = " + Currency.writing().writeQualified(sig3(dollarsAUsd / rate)) : "");
+        return y.money() + " " + sig3(rate) + " a US$" + (known ? " · " + y.money() + " 1 = " + Currency.writing().write(sig3(dollarsAUsd / rate)) : "");
     }
 
     static String markWords(int mark) {
@@ -936,31 +936,17 @@ public final class NationsMap {
        THE WORDS
        ===================================================================== */
 
-    /**
-     * US$ as words: "US$2.24T" from a trillion (two decimals), "US$580B", "US$58.1B" and "US$5.81B" from a billion (three significant figures, a
-     * trailing ".0" dropped), the same in M from a million, and below that "US$" and a whole number with its thousands separated. "-" for NaN.
-     */
+    /** US$ as words, the figure as every page writes a sum (Formats.figure(), UX8): "US$2.24T", "US$580B", "US$5.81B", "US$580k". "-" for NaN. */
     public static String usd(double v) { return money("US$", v); }
 
-    /** Money as words in any sign, as usd() writes the US dollar's: "US$25M", and below a million the whole number, "US$580,000"; "-" for NaN. The sign goes before. */
+    /** Money as words in any sign, as usd() writes the US dollar's: "US$25.0M"; "-" for NaN. The sign goes before. */
     static String money(String sign, double v) {
-        return Double.isNaN(v) ? "-" : sign + figure(v);
+        return Double.isNaN(v) ? "-" : sign + Formats.figure(v);
     }
 
-    /** The figure of money(): "25M", "580,000", "2.24T", the unit but no sign. */
-    private static String figure(double v) {
-        if (v >= 1e12) return String.format(Locale.US, "%.2f", v / 1e12) + "T";
-        String s;
-        if (v >= 1e9) return (s = three(v / 1e9)) != null ? s + "B" : "1.00T";
-        if (v >= 1e6) return (s = three(v / 1e6)) != null ? s + "M" : "1.00B";
-        long whole = Math.round(v);
-        return whole >= 1_000_000 ? "1.00M" : String.format(Locale.US, "%,d", whole);
-    }
-
-    /** The city's money, given in thousands (the trade's unit), as words: 25,000 is "D$25M" (the qualified sign, put where the city puts it: "25M kr"); "-" for NaN. */
+    /** The city's money, given in thousands (the trade's unit), as words: 25,000 is "$25.0M" (the sign put where the city puts it: "25.0M kr"); "-" for NaN. */
     public static String city(double thousands) {
-        double v = thousands * 1000;
-        return Double.isNaN(v) ? "-" : Currency.writing().writeQualified(figure(v));
+        return Double.isNaN(thousands) ? "-" : Currency.writing().write(Formats.figure(thousands * 1000));
     }
 
     /** The haul as words: the tonnes sold and the tonnes bought, each as people() writes a count, " t out" and " t in", only those that are more than none; "-" for neither. */

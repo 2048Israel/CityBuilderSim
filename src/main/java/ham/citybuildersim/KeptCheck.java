@@ -3318,35 +3318,65 @@ public class KeptCheck {
      * Section 47: a draw weighs only the buildings it shows weighed (KT2): the list none, opened to its second row or not, and a
      * landlord's Operations page none, where its Investors page weighs each of the landlords' buildings once. WHY: a card shows its
      * sector's word, and the one record held the word with every building weighed; since RES3 weighing a home is the housing forecast.
+     * And the homes a draw weighs it weighs on one housing forecast (KT3): the Investors page, its statement's every gate, and the
+     * Build tab's Homes cards, each weighed once, a stat card pinned or not. WHY: each weighing built up to three of its own, and a
+     * card was weighed for its investors' line and again for its stat card: 42 a draw of the page and 84 of the cards.
      */
     static void sectorsWeigh(Game g, KeptBench bench, KeptBench.Page list, String ops) throws Exception {
         KeptBench.Page let = fx(() -> bench.sectors("the landlords' Operations page", Sectors.REAL_ESTATE, ops, false));
         KeptBench.Page invest = fx(() -> bench.sectors("the landlords' Investors page", Sectors.REAL_ESTATE, "Investors", false));
-        long folded = weighedBy(bench, list, null), opened = weighedBy(bench, list, b -> {
+        KeptBench.Page gates = fx(() -> bench.sectors("the landlords' Investors page as a statement", Sectors.REAL_ESTATE, "Investors", true));
+        List<String> homeCards = fx(() -> {
+            List<String> named = new ArrayList<>();
+            for (BuildCard.Group group : BuildCard.groups(g, BuildAdvice.HOMES, null)) {
+                for (BuildCard.Figures f : group.cards()) {
+                    if (f.market() && BuildCard.ownerOf(g, f.template()) == g.getSectors().realEstate()) named.add(f.template().getName());
+                }
+            }
+            return named;
+        });
+        KeptBench.Page cards = fx(() -> bench.build("Build, " + BuildAdvice.HOMES, BuildAdvice.HOMES, java.util.Map.of()));
+        String first = homeCards.isEmpty() ? "House" : homeCards.get(0);
+        KeptBench.Page pinned = fx(() -> bench.build("Build, " + BuildAdvice.HOMES + ", an order dialled up, a card pinned", BuildAdvice.HOMES,
+                java.util.Map.of(first, 3L), java.util.Set.of(first)));
+        Weighed folded = weighedBy(bench, list, null), opened = weighedBy(bench, list, b -> {
             b.sectorsMore(true);
             return null;
         });
-        long operations = weighedBy(bench, let, null), investors = weighedBy(bench, invest, null);
+        Weighed operations = weighedBy(bench, let, null), investors = weighedBy(bench, invest, null), everyGate = weighedBy(bench, gates, null);
         int homes = fx(() -> BuildCard.sectorBuildings(g, g.getSectors().realEstate()).size());
-        check("a draw of the list weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded == 0 && opened == 0);
+        check("a draw of the list weighs no building, folded (" + folded + ") or opened (" + opened + ")", folded.weighings() == 0 && opened.weighings() == 0);
         check("...nor does the landlords' Operations page (" + operations + "), where their Investors page weighs each of theirs once ("
-                + investors + " of " + homes + ")", operations == 0 && homes > 0 && investors == homes);
+                + investors + " of " + homes + ")", operations.weighings() == 0 && homes > 0 && investors.weighings() == homes);
+        check("a draw of the list or the landlords' Operations page builds no housing forecast, their Investors page one, and its statement's every gate one ("
+                + everyGate + ")", folded.forecasts() == 0 && opened.forecasts() == 0 && operations.forecasts() == 0 && homes > 1
+                && investors.forecasts() == 1 && everyGate.forecasts() == 1);
+        Weighed plainCards = weighedBy(bench, cards, null), pinnedCards = weighedBy(bench, pinned, null);
+        check("the Build tab's " + homeCards.size() + " homes' cards are each weighed once a draw, on one housing forecast (" + plainCards
+                + "), with an order dialled up and a stat card pinned too (" + pinnedCards + ")", homeCards.size() > 1
+                && plainCards.weighings() == homeCards.size() && plainCards.forecasts() == 1
+                && pinnedCards.weighings() == homeCards.size() && pinnedCards.forecasts() == 1);
         fx(() -> {
             bench.home(list);
             return null;
         });
     }
 
-    /** The buildings one kept draw of a page weighs, the hand given put on it first. No month is played: the sections after it see main's. */
-    static long weighedBy(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception {
+    /** The buildings a draw weighs (BuildCard.weighings), and the housing forecasts it builds (HousingMarket.forecasts). */
+    record Weighed(long weighings, long forecasts) {
+        @Override public String toString() { return weighings + " weighed on " + forecasts; }
+    }
+
+    /** What one kept draw of a page weighs, the hand given put on it first. No month is played: the sections after it see main's. */
+    static Weighed weighedBy(KeptBench bench, KeptBench.Page page, Hand hand) throws Exception {
         return fx(() -> {
             bench.home(page);
             if (hand != null) hand.on(bench);
             bench.drawKept(page);
             bench.passes();
-            long before = BuildCard.weighings;
+            long before = BuildCard.weighings, forecasts = HousingMarket.forecasts;
             bench.drawKept(page);
-            long weighed = BuildCard.weighings - before;
+            Weighed weighed = new Weighed(BuildCard.weighings - before, HousingMarket.forecasts - forecasts);
             bench.passes();
             return weighed;
         });
@@ -4931,6 +4961,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         pageReshapedCaused(g, bench, tab, 63, search);
         fundLists(g, bench, tab);
         fundWarrantRow();
+        fundWriteDowns();
         t = took("Search and Activity", t);
 
         // A security's page, from Portfolio and from Search, with the ticket's choices.
@@ -5421,7 +5452,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 String closed = "▸ " + year.year() + " · " + year.months() + (year.months() == 1 ? " month" : " months");
                 check("year " + year.year() + " starts shut with its recorded month count", bench.chipWith(closed::equals) != null);
                 check("year " + year.year() + " shows FundView's net in its fold line", has(bench.signature(), label("Net realized + income "
-                        + ham.citybuildersim.ui.Pieces.pnl(g.getCurrency().qualifiedSymbol(), year.net(), Double.NaN).text())));
+                        + ham.citybuildersim.ui.Pieces.pnl(g.getCurrency().symbol(), year.net(), Double.NaN).text())));
                 check("year " + year.year() + " has its months hidden while shut", year.lines().stream().map(FundView.Line::month).distinct()
                         .noneMatch(m -> has(bench.signature(), label(CityCalendar.format(m)))));
                 int before = bench.signature().size();
@@ -5446,6 +5477,120 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         }
         folds.add(acting("Activity's years shut again", b -> { b.fundFoldsClosed(); return null; }));
         pageReshapedCaused(g, bench, tab, 63, folds);
+    }
+
+    /** The lots of the sector in default section 63 writes down in a month: more than the fund's page shows at once, as the nightly's city had (31 to 70 a month). */
+    static final int DOWN_LOTS = 40;
+
+    /**
+     * Section 63 (FAR1): a month's write-downs of one sector's bonds are one line of Activity, every figure its lots' sum, that opens to its lots; the
+     * record keeps its row a lot, and so does each security's own page. WHY: a default writes down every bond of its sector, so each lot the fund holds of
+     * a sector in trouble has a row every month it has one; on 0.9.228's city the page drew 321 of them in its last 12 months, 3,974 nodes.
+     * The rows are the ledger's own (FundLedger.writtenDown(), gone(), sharesGone()), of lots a fund was recorded buying, in a town of their own.
+     */
+    static void fundWriteDowns() throws Exception {
+        System.out.println("\n--- 63: a month's write-downs of one sector are one line that opens to its lots (FAR1) ---");
+        fx(() -> {
+            Game town = new Game(GameFiles.scratch("kept-fund-write-downs"));
+            town.newGame();
+            for (int i = 0; i < 3; i++) month(town);
+            FundLedger ledger = town.getFund().getLedger();
+            String down = Sectors.RETAIL, other = Sectors.CONSTRUCTION, alone = Sectors.AUTOMOTIVE;
+            int now = town.getMonth(), id = 1;
+            List<CorporateBond> first = new ArrayList<>(), late = new ArrayList<>(), off = new ArrayList<>(), others = new ArrayList<>();
+            for (int i = 0; i < DOWN_LOTS - 4; i++) first.add(new CorporateBond(id++, down, 1_000 + i, .05, now, CorporateBond.TERM_MONTHS));
+            for (int i = 0; i < 4; i++) late.add(new CorporateBond(id++, down, 700 + i, .04, now, CorporateBond.TERM_MONTHS));
+            for (int i = 0; i < 2; i++) off.add(new CorporateBond(id++, down, 300 + i, .04, now, CorporateBond.TERM_MONTHS));
+            for (int i = 0; i < 3; i++) others.add(new CorporateBond(id++, other, 500 + i, .06, now, CorporateBond.TERM_MONTHS));
+            CorporateBond single = new CorporateBond(id++, alone, 900, .06, now, CorporateBond.TERM_MONTHS);
+            for (List<CorporateBond> some : List.of(first, late, off, others, List.of(single))) {
+                for (CorporateBond b : some) ledger.boughtBond(b, true, b.face(), .9, 1, now);
+            }
+            String company = Equity.COMPANIES[0];
+            ledger.boughtShare(company, true, 100, 2, 2, now);
+            month(town);
+            int in = town.getMonth();
+            // The default of `down` in two runs of the record, another sector's and a company's loss between them; a bond a backstop took whole; one lot alone.
+            for (CorporateBond b : first) ledger.writtenDown(b, b.face(), b.face() * .75, in);
+            ledger.sharesGone(company, in);
+            for (CorporateBond b : others) ledger.writtenDown(b, b.face(), b.face() * .5, in);
+            for (CorporateBond b : late) ledger.writtenDown(b, b.face(), b.face() * .6, in);
+            ledger.gone(off.get(0), in);
+            ledger.writtenDown(single, single.face(), single.face() * .9, in);
+            List<FundLedger.Activity> rows = ledger.getActivity().stream().filter(r -> r.month() == in && FundLedger.WRITTEN_DOWN.equals(r.kind())).toList();
+            List<FundLedger.Activity> ofDown = rows.stream().filter(r -> r.key().startsWith("B:") && down.equals(ledger.lot(r.key()).issuer())).toList();
+            check("fixture: the record has a write-down's row a lot, " + rows.size() + " of them, " + ofDown.size() + " of " + down + " in two runs with another sector's between",
+                    ofDown.size() == DOWN_LOTS + 1 && rows.size() == ofDown.size() + others.size() + 2);
+
+            String sym = town.getCurrency().symbol();
+            double face = ofDown.stream().mapToDouble(FundLedger.Activity::units).sum(), realized = ofDown.stream().mapToDouble(FundLedger.Activity::realized).sum();
+            String said = "Written down: " + ofDown.size() + " " + down + " bonds, " + KeptBench.fundMoney(town, face) + " of their face, 1 of them written off";
+            List<KeptBench.FundLine> lines = KeptBench.fundLines(town, null).stream().filter(l -> l.month() == in && l.what().startsWith("Written ")).toList();
+            for (KeptBench.FundLine l : lines) System.out.println("  " + l.what() + " | " + l.realized() + " | " + l.inside().size() + " inside");
+            KeptBench.FundLine one = lines.stream().filter(l -> l.what().equals(said)).findFirst().orElse(null);
+            check("the month's write-downs of " + down + " are one line, and it says how many lots, their face taken in all and the lots written off", one != null);
+            if (one == null) return null;
+            check("...its realized figure is its lots' sum, a loss (" + one.realized() + ")", realized < 0
+                    && one.realized().equals(ham.citybuildersim.ui.Pieces.pnl(sym, realized, Double.NaN).text()));
+            List<String> lots = new ArrayList<>();
+            for (FundLedger.Activity r : ofDown) {
+                for (KeptBench.FundLine l : KeptBench.fundLines(town, r.key())) if (l.month() == in && l.what().startsWith("Written ")) lots.add(l.what());
+            }
+            check("...each lot's own page keeps its own line (" + lots.size() + ")", lots.size() == ofDown.size());
+            check("...and the line opens to those, each once, and to no other sector's", one.inside().stream().map(KeptBench.FundLine::what).sorted().toList().equals(lots.stream().sorted().toList())
+                    && one.inside().stream().allMatch(l -> l.inside().isEmpty()));
+            check("the other sector's month is a line of its own", lines.stream().filter(l -> l.what().startsWith("Written down: " + others.size() + " " + other + " bonds, ")
+                    && l.inside().size() == others.size()).count() == 1);
+            check("a sector's one lot and a company's shares gone stay plain lines (" + lines.size() + " lines in all)", lines.size() == 4
+                    && lines.stream().filter(l -> l.inside().isEmpty()).count() == 2);
+            check("the record keeps its rows, and every one of the month's is on a line or inside one", FundView.activity(town, "All", null).size() == ledger.getActivity().size()
+                    && lines.stream().mapToInt(l -> Math.max(1, l.inside().size())).sum() == rows.size());
+
+            // The page: shut as it opens, opened by a press, open and unmoved over a month.
+            KeptBench bench = new KeptBench(town);
+            bench.clock(false, null);
+            KeptBench.Page page = bench.finances("Activity's write-downs", "The city's fund", "Activity");
+            bench.home(page);
+            bench.fundFoldsClosed();
+            bench.drawKept(page);
+            bench.settle();
+            List<String> shut = bench.signature();
+            check("shut, the page shows the line and none of its lots", has(shut, label("▸ " + said)) && lots.stream().noneMatch(w -> has(shut, label(w))));
+            check("a press opens it to every lot", bench.pressChip("▸ " + said) && has(bench.signature(), label("▾ " + said))
+                    && lots.stream().allMatch(w -> has(bench.signature(), label(w))));
+            check("...and the opened page equals a page built new", againstNew(bench, page, true) == null);
+            bench.drawKept(page);
+            bench.passes();
+            javafx.scene.control.Label line = bench.labelOf("▾ " + said), lot = bench.labelOf(lots.get(0));
+            javafx.scene.control.ScrollPane scroller = bench.pageScroller();
+            double room = scroller == null ? 0 : scrollRoom(scroller);
+            check("fixture: the opened page is longer than its window (" + Math.round(room) + " px to scroll)", room > 0);
+            if (room > 0) scroller.setVvalue(.6);
+            bench.passes();
+            double at = scroller == null ? 0 : scroller.getVvalue() * room;
+            month(town);
+            bench.drawKept(page);
+            bench.settle();
+            double after = scroller == null ? 0 : scroller.getVvalue() * scrollRoom(scroller);
+            check("a month later it is open still, its line and its lots the same nodes", line != null && lot != null
+                    && bench.labelOf("▾ " + said) == line && bench.labelOf(lots.get(0)) == lot && lots.stream().allMatch(w -> has(bench.signature(), label(w))));
+            check(String.format("...the page at the pixel it was scrolled to (%.1f, then %.1f)", at, after), bench.pageScroller() == scroller && Math.abs(after - at) <= 1);
+            check("...and it equals a page built new", againstNew(bench, page, true) == null);
+            // A later row of the same month and sector changes the line's words, not whether it is open.
+            bench.drawKept(page);
+            ledger.gone(off.get(1), in);
+            bench.drawKept(page);
+            bench.settle();
+            String more = bench.chipWith(w -> w.startsWith("▾ Written down: " + (ofDown.size() + 1) + " " + down + " bonds, ") && w.endsWith(", 2 of them written off"));
+            check("a lot more written off in that month leaves the line open, with its new count", more != null);
+            check("a press shuts it again", more != null && bench.pressChip(more) && lots.stream().noneMatch(w -> has(bench.signature(), label(w))));
+            return null;
+        });
+    }
+
+    /** How far a scroller's content can travel (px), as laid out now. */
+    private static double scrollRoom(javafx.scene.control.ScrollPane scroller) {
+        return scroller.getContent().getLayoutBounds().getHeight() - scroller.getViewportBounds().getHeight();
     }
 
     /** A loaded preferred block's warrants give a reused Search row an empty move after a wrapped value. */

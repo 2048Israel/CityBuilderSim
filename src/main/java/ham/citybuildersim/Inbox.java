@@ -314,11 +314,11 @@ public class Inbox {
         List<String> lines = wrapped(did, BODY_COLUMNS);
         Currency c = game.getCurrency();
         lines.addAll(wrapped(String.format("The %s stands on gold at %s an ounce, so its centre is %s to the US$ and the rate %s.",
-                c.qualifiedSymbol(), c.writeQualified(String.format("%.4f", fx.getMintPrice())),
-                c.writeQualified(String.format("%.4f", fx.goldCentre())), c.writeQualified(String.format("%.4f", fx.getRate()))), BODY_COLUMNS));
+                c.symbol(), c.write(String.format("%.4f", fx.getMintPrice())),
+                c.write(String.format("%.4f", fx.goldCentre())), c.write(String.format("%.4f", fx.getRate()))), BODY_COLUMNS));
         lines.addAll(wrapped(String.format("Answer on Policy › The currency: \"%s\", \"%s\" or \"%s\". Until you do, the %s stays at its mint price.",
                 ForeignAccounts.GoldChoice.STAY.words, ForeignAccounts.GoldChoice.FOLLOW.words, ForeignAccounts.GoldChoice.LEAVE.words,
-                c.qualifiedSymbol()), BODY_COLUMNS));
+                c.symbol()), BODY_COLUMNS));
         return lines;
     }
 
@@ -866,12 +866,8 @@ public class Inbox {
         lines.add("has stopped building. It carries its hole at the central");
         lines.add("bank's window meanwhile, at the window's rate.");
         lines.add("");
-        // TIMES A THOUSAND: the model counts in thousands and this was the one
-        // place in the inbox that printed the raw figure with a dollar sign.
-        Currency w = game.getCurrency();
-        lines.add(String.format("To resolve it:      %s",
-                w.write(String.format("%,.0f", bank.recapitalisationNeeded() * 1000))));
-        lines.add(String.format("The treasury holds: %s", w.write(String.format("%,.0f", game.getCash() * 1000))));
+        lines.add(String.format("To resolve it:      %s", money(bank.recapitalisationNeeded())));
+        lines.add(String.format("The treasury holds: %s", money(game.getCash())));
         lines.add("");
         lines.add("Resolving it pays the hole and the capital to reopen, from");
         lines.add("the treasury's cash and the rest advanced by the central");
@@ -965,16 +961,8 @@ public class Inbox {
         return lines;
     }
 
-    /** Thousands - the unit the model counts in - as a player reads money: $1.3M, $450k. */
-    private static String money(double thousands) {
-        double d = thousands * 1000, a = Math.abs(d);
-        Currency w = Currency.writing();
-        String sign = d < 0 ? "-" : "";
-        if (a >= 1e9) return sign + w.write(String.format("%.1fB", a / 1e9));
-        if (a >= 1e6) return sign + w.write(String.format("%.1fM", a / 1e6));
-        if (a >= 1e4) return sign + w.write(String.format("%.0fk", a / 1e3));
-        return sign + w.write(String.format("%,.0f", a));
-    }
+    /** Thousands - the unit the model counts in - as every page writes a sum (Formats.sum()): "$1.3M", "$450k". */
+    private static String money(double thousands) { return Formats.INSTANCE.sum(thousands); }
 
     /**
      * Crime at one and a half times Canada's rate or worse, or people the
@@ -1005,7 +993,7 @@ public class Inbox {
                     crime.getCoverage() * 100));
             lines.add("the rest - never all of it. Only work, homes and money remove the reasons.");
             lines.add(String.format("%.1f people were killed last month; %s was stolen.",
-                    crime.getKilled(), game.getCurrency().write(String.format("%,.0f", crime.getStolen() * 1000))));
+                    crime.getKilled(), money(crime.getStolen())));
             lines.add("");
         }
         if (unheld) {

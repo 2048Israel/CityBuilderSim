@@ -528,7 +528,9 @@ public class AlertsCheck {
         out.println("\n--- 9. every one of today's warnings has its kind ---");
 
         for (CityNeeds.Kind k : CityNeeds.Kind.values()) {
-            assertTrue("the list's " + k + " row has a kind", NEEDS_YOU.containsKey(k) && !NEEDS_YOU.get(k).isEmpty());
+            // The sidebar's own two (UX4) are on no list: NeedsBarCheck holds measure() to it.
+            if (!k.listed()) assertTrue("the sidebar's " + k + " is no row of the list's, and has none", !NEEDS_YOU.containsKey(k));
+            else assertTrue("the list's " + k + " row has a kind", NEEDS_YOU.containsKey(k) && !NEEDS_YOU.get(k).isEmpty());
         }
         for (Map.Entry<String, List<Alerts.Kind>> e : NOTICES.entrySet()) {
             report("the notice \"" + e.getKey() + "\" is told by its kinds", Alerts.kindsOf(e.getKey()).equals(e.getValue())

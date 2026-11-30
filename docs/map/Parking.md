@@ -1,4 +1,4 @@
-# Parking.java - 841 lines · 66 methods · 2 constants · model
+# Parking.java - 862 lines · 67 methods · 2 constants · model
 
 `ham/citybuildersim/Parking.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -45,18 +45,19 @@
 | 127 | `private int month` | ---------------------------------------------------------------- state |
 | 128 | `private final Map<Integer, PoolState> pools` |  |
 | 129 | `private List<Lease> leases` |  |
-| 130 | `private Map<String, Double> unservedByCell` |  |
-| 131 | `private double noSupply, fullPool, pricedOut, noHome, outside, newCarParking, newCarWeight` |  |
-| 133 | `private List<Need> lastNeeds` | The needs the last month() struck from the game, for a measurement (ParkingCheck's fee sensitivity): not saved, empty after a load. |
-| 296 | `final String cell` |  |
-| 297 | `final HousingInventory.Key home` |  |
-| 298 | `double fundedOptional, fundedExtra, noSupply, priced, privateUsed, includedUsed, retained, leased` |  |
+| 133 | `private Bills bills` |  |
+| 134 | `private Map<String, Double> unservedByCell` |  |
+| 135 | `private double noSupply, fullPool, pricedOut, noHome, outside, newCarParking, newCarWeight` |  |
+| 137 | `private List<Need> lastNeeds` | The needs the last month() struck from the game, for a measurement (ParkingCheck's fee sensitivity): not saved, empty after a load. |
+| 300 | `final String cell` |  |
+| 301 | `final HousingInventory.Key home` |  |
+| 302 | `double fundedOptional, fundedExtra, noSupply, priced, privateUsed, includedUsed, retained, leased` |  |
 
 ## Methods, in file order
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 29 | 813 | **type** `public final class Parking` | Aggregate shared parking pools, rights and leases over the housing stock. |
+| 29 | 834 | **type** `public final class Parking` | Aggregate shared parking pools, rights and leases over the housing stock. |
 | 38 | 12 | **type** `public record Lease(String cell, HousingInventory.Key home, double optional, double extra, double bill)` | The bays a (cell, home) cohort has let from its pool: the optional and the extra ones, and what it is billed. |
 | 39 | 4 | `{ ... }` _(in Parking.Lease)_ |  |
 | 43 | 1 | `public double bays()` _(in Parking.Lease)_ |  |
@@ -73,65 +74,67 @@
 | 114 | 5 | **type** `public record Pool(int recipe, double structures, double supply, double included, double privateBays, doubl...` | A read-only view of one pool: every PoolState figure, the bays let (leased), the vacant (supply - included - leased) and the common share the month's bills were struck at. |
 | 121 | 1 | **type** `public record Settlement(double received, double recovered)` | What one month's common settlement moved: the receipts the common account took in and the carry it paid out. |
 | 123 | 1 | `private static boolean quantity(double n)` |  |
-| 136 | 1 | `List<Need> lastNeeds()` | The needs the last month() struck: what the households on each lease brought, with their slack. |
-| 141 | 4 | `static String owner(String cell)` | The household cell a lease's cell belongs to: a sharing key carries its cell's before the '#', as rentFor() reads. |
-| 147 | 11 | `private static double[] weights(int k, double p)` | The binomial weights of x cars on a door of k households of car probability p (exact at 0 and 1). |
-| 159 | 1 | `private static double clamp01(double p)` |  |
-| 161 | 3 | `private static void checkRights(double ePrivate, double eIncluded)` |  |
-| 166 | 10 | `private static double[] doorExact(int k, double p, double ePrivate, double eIncluded)` | The expectations at a whole number k of households on the door. |
-| 184 | 12 | `static double[] door(double m, double p, double ePrivate, double eIncluded)` | What one door's households do with its bays, per door: X ~ Binomial(k, p) cars on a door of k households; privateUsed(x) = min(x, ePrivate); includedUsed(x) = min(max(x - ePrivate, 0), eIncluded); need(x) = max(x - eP... |
-| 202 | 10 | `static double addedCarNeed(double m, double p, double e)` | The probability a car added to a door of m households needs a pool bay: E[need(X + 1)] - E[need(X)], X the cars of the door's OTHER m - 1 households (the same fractional mixing, on m - 1), e = ePrivate + eIncluded the... |
-| 213 | 6 | `private static double addedExact(int k, double p, double e)` |  |
-| 221 | 4 | `public static double includedRights(HousingInventory inv, HousingInventory.Key key, HousingInventory.Owner owner, HousingRecipe...` | The included rights a title carries: the homes held times each home's included bays, so a partial transfer moves them atomically. |
-| 231 | 19 | `public static Capital capital(HousingForms.Form f, double structure, double land)` | The capital of ONE structure of form f: its homes' shares of the structure and the land, and the optional rest, the capital of the bays RES3's shares leave out. |
-| 256 | 4 | `static Need needOf(String cell, HousingInventory.Key home, HousingRecipe.Dwelling d, double count, double households, double p,...` | What the households on one lease bring: count doors of the dwelling d hold households between them, each with a car at probability p. |
-| 266 | 9 | `static Need needOf(String cell, HousingInventory.Key home, HousingRecipe.Dwelling d, double count, double households, double pe...` | ...where a door of the lease holds at most perDoor of its households. |
-| 277 | 4 | `static double riding(double count, double households, double perDoor)` | The households of a lease past perDoor to each of its count doors: the guests riding on their hosts' doors. |
-| 285 | 8 | **type** `private record SlotKey(String cell, int recipe, String dwelling) implements Comparable<SlotKey>` | A (cell, home) cohort in sorted order: the order every sum runs in, so no input order is a priority. |
-| 286 | 5 | `public int compareTo(SlotKey o)` _(in Parking.SlotKey)_ |  |
-| 291 | 1 | `static SlotKey of(String cell, HousingInventory.Key home)` _(in Parking.SlotKey)_ |  |
-| 295 | 7 | **type** `private static final class Slot` | One cohort's working figures inside allocate(). |
-| 299 | 1 | `Slot(String cell, HousingInventory.Key home)` _(in Parking.Slot)_ |  |
-| 300 | 1 | `double funded()` _(in Parking.Slot)_ |  |
-| 304 | 44 | `private Map<Integer, PoolState> strike(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals, IntToDoubleFunction c...` | What strike() hands allocate(): the pools as the stock stands. |
-| 358 | 95 | `public void allocate(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals, IntToDoubleFunction carryPerStructure, ...` | THE CORE. |
-| 455 | 5 | `private static Map<Integer, Double> billedByPool(List<Lease> leases)` | Each pool's bills, summed over the leases in their order: the one sum allocate(), redenominate() and validate() strike. |
-| 461 | 7 | `private static List<Lease> coalesce(List<Lease> in)` |  |
-| 473 | 18 | `public static List<Lease> carry(List<Lease> leases, HouseholdBalance.HousingRoute route)` | Who changes cell this month takes its bays and bill along, by HousingMarket.carry()'s own formula: each cell sends the share of its households the route moves to each cell, and the unmoved stay. |
-| 498 | 13 | `public void reprice(double expectedMonthly)` | The housing rule, with its constants: a pool's ask walks (Retail.stickyPrice, at a lease's speed) toward its anchor scaled by the pressure of the funded demand on its lettable bays (RealEstate.SCARCITY_ELASTICITY), an... |
-| 513 | 6 | `private double newCarQuote()` | The ask the next car would pay: each pool's added need at its ask (a pool with nothing to let asks nothing), over the weight. |
-| 523 | 6 | `public double billFor(String cell, double count)` | What a household cell pays a month per door: the bills of its leases (a '#sharing' cell's too) over its doors. |
-| 531 | 5 | `public double receipts()` | Every bill of the month. |
-| 538 | 4 | `public double receipts(int recipe)` | One pool's bills of the month. |
-| 544 | 5 | `public double realEstateReceipts()` | What Real Estate books: each pool's receipts less the share of the facility its common account holds. |
-| 555 | 16 | `public Settlement settleCommon()` | Once a month, at the household settlement: each pool's common account takes its share of the receipts and pays its share of the facility's carry as far as its cash goes, and what it cannot pay it owes (callDue). |
-| 573 | 7 | `public void transferToCommon(int recipe, double fraction)` | Moves a fraction of the WHOLE facility to its common account: 0 <= fraction <= 1 - commonShare, else refused with no change. |
-| 585 | 6 | `public double quote(HousingInventory.Key home, HousingRecipe.Dwelling d, double carsPerHousehold, double householdsPerDoor)` | The expected monthly parking bill per household of a class at its pool's ask: the bays its doors need from the pool (door()) over its households, times the ask; 0 where the pool has nothing to let. |
-| 594 | 5 | `private double leasedBays(int recipe)` | ---------------------------------------------------------------- reads |
-| 600 | 7 | `private Pool view(PoolState s)` |  |
-| 608 | 5 | `public List<Pool> pools()` |  |
-| 613 | 1 | `public Pool pool(int recipe)` |  |
-| 614 | 1 | `public List<Lease> leases()` |  |
-| 615 | 1 | `public Map<String, Double> unservedByCell()` |  |
-| 616 | 1 | `public double noSupply()` |  |
-| 617 | 1 | `public double fullPool()` |  |
-| 618 | 1 | `public double pricedOut()` |  |
-| 619 | 1 | `public double noHome()` |  |
-| 620 | 1 | `public double outside()` |  |
-| 621 | 1 | `public int month()` |  |
-| 623 | 1 | `public double newCarParking()` | The cars-with-nowhere-to-park cost a new car would add: set by the adapter, saved. |
-| 624 | 4 | `public void setNewCarParking(double v)` |  |
-| 628 | 4 | `public void setNoHome(double v)` |  |
-| 632 | 4 | `public void setOutside(double v)` |  |
-| 637 | 5 | `public double commonCash()` | What the common accounts hold, all of it on deposit with the bank: a trust account is a deposit, counted in M2 and in the bank's funding (Game.getSectorDeposits()), though it is not Real Estate's cash to spend. |
-| 648 | 10 | `public double creditInterest(double interest)` | The bank's interest on the common accounts' deposits (REV-RES4 4): credited to each pool in proportion to its cash, never to Real Estate's, and recorded per pool as the month's commonInterest. |
-| 660 | 5 | `public double commonInterest()` | The interest the common accounts were credited this month. |
-| 665 | 5 | `public double callDue()` |  |
-| 673 | 10 | `public State forSave()` | ---------------------------------------------------------------- save |
-| 684 | 4 | `private static boolean finiteQuantities(double...v)` |  |
-| 690 | 37 | `private static void validate(State s)` | Refuses the whole snapshot on the first thing wrong with it: a load never half-applies. |
-| 729 | 12 | `public void restore(State s)` | Replaces the state with a snapshot, validated whole first; null resets. |
-| 742 | 8 | `public void reset()` |  |
-| 752 | 14 | `public void redenominate(double scale)` | A redenomination: every money figure moves by the scale and no quantity does. |
-| 776 | 65 | `public void month(Game game, HouseholdBalance.HousingRoute route)` | Strikes the month from the game: every housing lease's households bring cars (door()), the pool lets them bays (allocate()), and the cars no bay and no home holds are counted: noHome (cars of cells with no lease to pa... |
+| 132 | 1 | **type** `private record Bills(List<Lease> of, Map<String, Double> byCell)` | Each cell's bills in one list of leases, a '#sharing' cell's on its owner's too: what billFor() reads. |
+| 140 | 1 | `List<Need> lastNeeds()` | The needs the last month() struck: what the households on each lease brought, with their slack. |
+| 145 | 4 | `static String owner(String cell)` | The household cell a lease's cell belongs to: a sharing key carries its cell's before the '#', as rentFor() reads. |
+| 151 | 11 | `private static double[] weights(int k, double p)` | The binomial weights of x cars on a door of k households of car probability p (exact at 0 and 1). |
+| 163 | 1 | `private static double clamp01(double p)` |  |
+| 165 | 3 | `private static void checkRights(double ePrivate, double eIncluded)` |  |
+| 170 | 10 | `private static double[] doorExact(int k, double p, double ePrivate, double eIncluded)` | The expectations at a whole number k of households on the door. |
+| 188 | 12 | `static double[] door(double m, double p, double ePrivate, double eIncluded)` | What one door's households do with its bays, per door: X ~ Binomial(k, p) cars on a door of k households; privateUsed(x) = min(x, ePrivate); includedUsed(x) = min(max(x - ePrivate, 0), eIncluded); need(x) = max(x - eP... |
+| 206 | 10 | `static double addedCarNeed(double m, double p, double e)` | The probability a car added to a door of m households needs a pool bay: E[need(X + 1)] - E[need(X)], X the cars of the door's OTHER m - 1 households (the same fractional mixing, on m - 1), e = ePrivate + eIncluded the... |
+| 217 | 6 | `private static double addedExact(int k, double p, double e)` |  |
+| 225 | 4 | `public static double includedRights(HousingInventory inv, HousingInventory.Key key, HousingInventory.Owner owner, HousingRecipe...` | The included rights a title carries: the homes held times each home's included bays, so a partial transfer moves them atomically. |
+| 235 | 19 | `public static Capital capital(HousingForms.Form f, double structure, double land)` | The capital of ONE structure of form f: its homes' shares of the structure and the land, and the optional rest, the capital of the bays RES3's shares leave out. |
+| 260 | 4 | `static Need needOf(String cell, HousingInventory.Key home, HousingRecipe.Dwelling d, double count, double households, double p,...` | What the households on one lease bring: count doors of the dwelling d hold households between them, each with a car at probability p. |
+| 270 | 9 | `static Need needOf(String cell, HousingInventory.Key home, HousingRecipe.Dwelling d, double count, double households, double pe...` | ...where a door of the lease holds at most perDoor of its households. |
+| 281 | 4 | `static double riding(double count, double households, double perDoor)` | The households of a lease past perDoor to each of its count doors: the guests riding on their hosts' doors. |
+| 289 | 8 | **type** `private record SlotKey(String cell, int recipe, String dwelling) implements Comparable<SlotKey>` | A (cell, home) cohort in sorted order: the order every sum runs in, so no input order is a priority. |
+| 290 | 5 | `public int compareTo(SlotKey o)` _(in Parking.SlotKey)_ |  |
+| 295 | 1 | `static SlotKey of(String cell, HousingInventory.Key home)` _(in Parking.SlotKey)_ |  |
+| 299 | 7 | **type** `private static final class Slot` | One cohort's working figures inside allocate(). |
+| 303 | 1 | `Slot(String cell, HousingInventory.Key home)` _(in Parking.Slot)_ |  |
+| 304 | 1 | `double funded()` _(in Parking.Slot)_ |  |
+| 308 | 44 | `private Map<Integer, PoolState> strike(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals, IntToDoubleFunction c...` | What strike() hands allocate(): the pools as the stock stands. |
+| 362 | 95 | `public void allocate(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals, IntToDoubleFunction carryPerStructure, ...` | THE CORE. |
+| 459 | 5 | `private static Map<Integer, Double> billedByPool(List<Lease> leases)` | Each pool's bills, summed over the leases in their order: the one sum allocate(), redenominate() and validate() strike. |
+| 465 | 7 | `private static List<Lease> coalesce(List<Lease> in)` |  |
+| 477 | 18 | `public static List<Lease> carry(List<Lease> leases, HouseholdBalance.HousingRoute route)` | Who changes cell this month takes its bays and bill along, by HousingMarket.carry()'s own formula: each cell sends the share of its households the route moves to each cell, and the unmoved stay. |
+| 502 | 13 | `public void reprice(double expectedMonthly)` | The housing rule, with its constants: a pool's ask walks (Retail.stickyPrice, at a lease's speed) toward its anchor scaled by the pressure of the funded demand on its lettable bays (RealEstate.SCARCITY_ELASTICITY), an... |
+| 517 | 6 | `private double newCarQuote()` | The ask the next car would pay: each pool's added need at its ask (a pool with nothing to let asks nothing), over the weight. |
+| 533 | 6 | `public double billFor(String cell, double count)` | What a household cell pays a month per door: the bills of its leases (a '#sharing' cell's too) over its doors. |
+| 541 | 9 | `private static Map<String, Double> billsByCell(List<Lease> leases)` | Each cell's bills, summed over the leases in their order: a lease is billed to its own cell and, as "A#sharing" is to "A", to every cell its name opens with before a '#'. |
+| 552 | 5 | `public double receipts()` | Every bill of the month. |
+| 559 | 4 | `public double receipts(int recipe)` | One pool's bills of the month. |
+| 565 | 5 | `public double realEstateReceipts()` | What Real Estate books: each pool's receipts less the share of the facility its common account holds. |
+| 576 | 16 | `public Settlement settleCommon()` | Once a month, at the household settlement: each pool's common account takes its share of the receipts and pays its share of the facility's carry as far as its cash goes, and what it cannot pay it owes (callDue). |
+| 594 | 7 | `public void transferToCommon(int recipe, double fraction)` | Moves a fraction of the WHOLE facility to its common account: 0 <= fraction <= 1 - commonShare, else refused with no change. |
+| 606 | 6 | `public double quote(HousingInventory.Key home, HousingRecipe.Dwelling d, double carsPerHousehold, double householdsPerDoor)` | The expected monthly parking bill per household of a class at its pool's ask: the bays its doors need from the pool (door()) over its households, times the ask; 0 where the pool has nothing to let. |
+| 615 | 5 | `private double leasedBays(int recipe)` | ---------------------------------------------------------------- reads |
+| 621 | 7 | `private Pool view(PoolState s)` |  |
+| 629 | 5 | `public List<Pool> pools()` |  |
+| 634 | 1 | `public Pool pool(int recipe)` |  |
+| 635 | 1 | `public List<Lease> leases()` |  |
+| 636 | 1 | `public Map<String, Double> unservedByCell()` |  |
+| 637 | 1 | `public double noSupply()` |  |
+| 638 | 1 | `public double fullPool()` |  |
+| 639 | 1 | `public double pricedOut()` |  |
+| 640 | 1 | `public double noHome()` |  |
+| 641 | 1 | `public double outside()` |  |
+| 642 | 1 | `public int month()` |  |
+| 644 | 1 | `public double newCarParking()` | The cars-with-nowhere-to-park cost a new car would add: set by the adapter, saved. |
+| 645 | 4 | `public void setNewCarParking(double v)` |  |
+| 649 | 4 | `public void setNoHome(double v)` |  |
+| 653 | 4 | `public void setOutside(double v)` |  |
+| 658 | 5 | `public double commonCash()` | What the common accounts hold, all of it on deposit with the bank: a trust account is a deposit, counted in M2 and in the bank's funding (Game.getSectorDeposits()), though it is not Real Estate's cash to spend. |
+| 669 | 10 | `public double creditInterest(double interest)` | The bank's interest on the common accounts' deposits (REV-RES4 4): credited to each pool in proportion to its cash, never to Real Estate's, and recorded per pool as the month's commonInterest. |
+| 681 | 5 | `public double commonInterest()` | The interest the common accounts were credited this month. |
+| 686 | 5 | `public double callDue()` |  |
+| 694 | 10 | `public State forSave()` | ---------------------------------------------------------------- save |
+| 705 | 4 | `private static boolean finiteQuantities(double...v)` |  |
+| 711 | 37 | `private static void validate(State s)` | Refuses the whole snapshot on the first thing wrong with it: a load never half-applies. |
+| 750 | 12 | `public void restore(State s)` | Replaces the state with a snapshot, validated whole first; null resets. |
+| 763 | 8 | `public void reset()` |  |
+| 773 | 14 | `public void redenominate(double scale)` | A redenomination: every money figure moves by the scale and no quantity does. |
+| 797 | 65 | `public void month(Game game, HouseholdBalance.HousingRoute route)` | Strikes the month from the game: every housing lease's households bring cars (door()), the pool lets them bays (allocate()), and the cars no bay and no home holds are counted: noHome (cars of cells with no lease to pa... |
 
