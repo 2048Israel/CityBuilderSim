@@ -1358,31 +1358,39 @@ public class LongPlaytest {
        months and stay under a bound set on the total. The mean weighs every month alike.
 
        The rule for the bounds: three times the larger of the mean monthly shares the gate's run (2,400 months) and the nightly's
-       (4,000) measured on 2026-11-11, rounded UP to one significant figure; a line that did not fire in either run is held to
-       OWN_BOUND_UNFIRED. A bound is never set from a guess: it is the run's own figure with room for the months the run did not play.
+       (4,000) measured on the city they play, rounded UP to one significant figure, and never past the bound that stood; a line
+       that fired in neither run is held to OWN_BOUND_UNFIRED, or to its own bound where that is the lower. A bound is never set
+       from a guess: it is the run's own figure with room for the months the run did not play.
+
+       SET AGAIN ON THE 1900 CITY (ARL1 for PB1, 2026-11-30; docs/queue/ARL1-notes.md). Until then they were today's city's of
+       2026-11-11, while the gate has played the 1900 city since R1g. There the fees a cell under half a household was billed ran
+       at 524 and 239 parts in a million of what moved in months 1-240 and 241-480, against 96 and 37 on today's: on a settlement
+       code that skipped the cells under HouseholdBalance.EMPTY_CELL. RES3 (0.9.216) settles every cell that holds anybody, so the
+       fees, the incomes and the rents the cells took with them, and the census's two, read nought in the 2,400 months and the
+       4,000 (both below a cent in every month). The measurements below are ARL1's own runs of the 1900 city on 0.9.235.
 
        HL2 takes the lines to nought and deletes all of this.
        ================================================================== */
 
     /** The part in ten million the identity itself allows (audit()'s 1e-7 of what moved), the bound of a line that fired in neither run it was set from. */
     static final double OWN_BOUND_UNFIRED = 1e-7;
-    /** Unfunded: a mean monthly share of 2.77e-3 of what moved in the gate's run (2,400 months; 1.66e-3 in the nightly's 4,000), three times the larger rounded up. */
+    /** Unfunded: a mean monthly share of 4.49e-3 of what moved in the gate's run of the 1900 city (2,400 months; 4.07e-3 in the nightly's 4,000); three times the larger rounded up is 2e-2, so the bound that stood is kept. */
     static final double OWN_BOUND_UNFUNDED = 9e-3;
-    /** UnsettledIncome: a mean monthly share of 1.53e-3 of what moved in the gate's run (2,400 months; 9.19e-4 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_UNSETTLED_INCOME = 5e-3;
-    /** UnsettledRent: a mean monthly share of 1.45e-4 of what moved in the gate's run (2,400 months; 8.69e-5 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_UNSETTLED_RENT = 5e-4;
-    /** UnsettledFees: a mean monthly share of 7.77e-6 of what moved in the gate's run (2,400 months; 4.67e-6 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_UNSETTLED_FEES = 3e-5;
-    /** UnsettledShopping: a mean monthly share of 2.06e-5 of what moved in the gate's run (2,400 months; 1.24e-5 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_UNSETTLED_SHOPPING = 7e-5;
-    /** CensusStranded: a mean monthly share of 6.21e-8 of what moved in the gate's run (2,400 months; 3.73e-8 in the nightly's 4,000), three times the larger rounded up. */
-    static final double OWN_BOUND_CENSUS_STRANDED = 2e-7;
-    /** CensusCreated: a mean monthly share of 2.16e-8 of what moved in the gate's run (2,400 months; 1.29e-8 in the nightly's 4,000), three times the larger rounded up. */
+    /** UnsettledIncome: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 3.6e-17 of what moved in the gate's run of the 1900 city (2,400 months; 3.4e-17 in the nightly's 4,000). */
+    static final double OWN_BOUND_UNSETTLED_INCOME = OWN_BOUND_UNFIRED;
+    /** UnsettledRent: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
+    static final double OWN_BOUND_UNSETTLED_RENT = OWN_BOUND_UNFIRED;
+    /** UnsettledFees: fired in neither run (RES3), so held to OWN_BOUND_UNFIRED: a mean monthly share of 4.9e-18 of what moved in the gate's run of the 1900 city (2,400 months; 5.2e-18 in the nightly's 4,000). */
+    static final double OWN_BOUND_UNSETTLED_FEES = OWN_BOUND_UNFIRED;
+    /** UnsettledShopping: a mean monthly share of 1.75e-5 of what moved in the gate's run of the 1900 city (2,400 months; 1.08e-5 in the nightly's 4,000), three times the larger rounded up (it was 7e-5). */
+    static final double OWN_BOUND_UNSETTLED_SHOPPING = 6e-5;
+    /** CensusStranded: fired in neither run, so held to OWN_BOUND_UNFIRED: nought of what moved in the gate's run of the 1900 city (2,400 months) and in the nightly's 4,000. */
+    static final double OWN_BOUND_CENSUS_STRANDED = OWN_BOUND_UNFIRED;
+    /** CensusCreated: fired in neither run (nought of what moved in the gate's run of the 1900 city, 2,400 months, and in the nightly's 4,000); its bound was already below OWN_BOUND_UNFIRED and is kept. */
     static final double OWN_BOUND_CENSUS_CREATED = 7e-8;
-    /** BondFaceOrphaned: fired in neither run (no month over a cent in the gate's 2,400 months or the nightly's 4,000; the mean monthly share 1.4e-17 and 8.4e-18), so held to OWN_BOUND_UNFIRED. */
+    /** BondFaceOrphaned: fired in neither run (no month over a cent in the gate's 2,400 months of the 1900 city or the nightly's 4,000; the mean monthly share 4.0e-17 and 4.3e-17), so held to OWN_BOUND_UNFIRED. */
     static final double OWN_BOUND_BOND_FACE_ORPHANED = OWN_BOUND_UNFIRED;
-    /** PublicWagesRestruck: a mean monthly share of 1.32e-4 of what moved in the gate's run (2,400 months; 7.95e-5 in the nightly's 4,000), three times the larger rounded up. */
+    /** PublicWagesRestruck: a mean monthly share of 1.22e-4 of what moved in the gate's run of the 1900 city (2,400 months; 7.63e-5 in the nightly's 4,000), three times the larger rounded up. */
     static final double OWN_BOUND_PUBLIC_WAGES_RESTRUCK = 4e-4;
     /** The nine bounds on the mean monthly share, in the order of MoneyAudit.OWN_LINES. */
     static final double[] OWN_BOUNDS = {
