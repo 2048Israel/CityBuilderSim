@@ -361,6 +361,7 @@ public final class CentralBank {
         advancesToBank += x;
         advancedToBank += x;
         issue(x);
+        if (windowProbeForTest != null) windowProbeForTest.advanced(x);
         return x;
     }
 
@@ -386,7 +387,7 @@ public final class CentralBank {
      * side has always shed its wholesale tranche before its deposit one.
      */
     public void settleWindow(double owed) {
-        if (windowProbeForTest != null) windowProbeForTest.accept(false);
+        if (windowProbeForTest != null) windowProbeForTest.settle(false);
         double target = Math.max(0, owed);
         if (target > 0) target = Math.min(target, Math.max(0, getWindowCapacity() - windowInterestDue));
         windowDeferred = 0;
@@ -395,14 +396,17 @@ public final class CentralBank {
             double asked = advancesToBank - target;
             windowDeferred = asked - repayFromBank(asked);
         }
-        if (windowProbeForTest != null) windowProbeForTest.accept(true);
+        if (windowProbeForTest != null) windowProbeForTest.settle(true);
     }
 
-    /**
-     * Told of each settle of the window, false as it opens and true once it has closed: where the playtest's audit reads what the
-     * settle was struck under (LongPlaytest.WindowWatch, WM1). Null outside a harness, where a settle reads nothing for it.
-     */
-    java.util.function.Consumer<Boolean> windowProbeForTest;
+    /** Told of each settle of the window, false as it opens and true once it has closed, and of each advance as it is posted (WM1). */
+    interface WindowProbe {
+        void settle(boolean closed);
+        void advanced(double x);
+    }
+
+    /** Where the playtest's audit reads what the window was struck under (LongPlaytest.WindowWatch). Null outside a harness, where nothing is read for it. */
+    WindowProbe windowProbeForTest;
 
     /** What the last settle left owed past the bank's funding, the reserves short of it: the next month's charge prices what the tranche has not grown back into. */
     public double getWindowDeferred() { return windowDeferred; }

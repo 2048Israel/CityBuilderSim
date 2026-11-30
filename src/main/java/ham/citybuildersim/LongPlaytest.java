@@ -1559,19 +1559,20 @@ public class LongPlaytest {
      * under a loan already made, and the audit said the window had lent past a cap that nothing had been lent past: ASH4's peg
      * break at m148 ($9,888.30 struck under $19,610.98, $8,974.84 after it), ASH4-A's m2366, BPM1's m286 and m213. A lender marks
      * its collateral to market and calls the margin, and the game's call is the next month's first settle. So the window is
-     * judged against the cap of the settle that struck it (and what is lent after that settle against the collateral as it stands:
-     * REV-WM1), and a margin call at the settle that makes it: what that leaves lent fits the cap it read; what it asked and could not take is owed (windowDeferred), and only with the reserves spent; and the
-     * principal comes down by money retired, in the settle and since the one before it, never by a figure written off.
+     * judged against the cap of the settle that struck it; what is lent outside a settle, against the cap read as it is lent, so a
+     * fall after it is no breach and a fall before it is no cover (REV-WM1); and a margin call at the settle that makes it: what that
+     * leaves lent fits the cap it read; what it asked and could not take is owed (windowDeferred), and only with the reserves spent;
+     * and the principal comes down by money retired, in the settle and since the one before it, never by a figure written off.
      */
-    static class WindowWatch implements java.util.function.Consumer<Boolean> {
+    static class WindowWatch implements CentralBank.WindowProbe {
 
         /**
          * One settle: the month, what stood as it opened, the cap it was struck under, what it left lent and of that what it left
-         * owed past its call, the reserves left; and, since it was last read (the settle before it, or the audit between), what had
-         * been advanced as it opened, and the principal that moved with no advance and no repayment to show for it, there and in it.
+         * owed past its call, the reserves left; and the principal that moved with no advance and no repayment to show for it, since
+         * it was last read (the settle before it, or the audit between) and in it.
          */
         record Settle(int month, double opened, double cap, double closed, double deferred, double reservesLeft,
-                      double lentSince, double driftSince, double driftIn) {
+                      double driftSince, double driftIn) {
             /** The margin call: what stood past the collateral. */
             double shortfall() { return Math.max(0, opened - cap); }
             /** What the settle took back. */
@@ -1582,10 +1583,18 @@ public class LongPlaytest {
             double cent() { return MoneyAudit.tolerance(Math.max(opened, closed)); }
         }
 
+        /** One advance outside a settle, read as it was posted: the month, what it lent, the principal it left and the cap it was lent under. */
+        record Advance(int month, double lent, double held, double cap) { }
+
         final Game city;
         /** The settles since the last audit, in order. */
         final List<Settle> settles = new ArrayList<>();
-        private double opened, cap, openedFlow, lentSince, since, lastHeld, lastAdvanced, lastFlow;
+        /** ...and the advances outside one: the model's own lender makes none. */
+        final List<Advance> advances = new ArrayList<>();
+        /** The tranche the last settle or advance left, and the cap it was struck under. */
+        private double struck, struckCap;
+        private boolean settling;
+        private double opened, cap, openedFlow, since, lastHeld, lastFlow;
         private int lastMonth;
 
         WindowWatch(Game city) {
@@ -1601,33 +1610,60 @@ public class LongPlaytest {
             return city.getCentralBank().getAdvancesToBank() - lastHeld - (flow() - (city.getMonth() == lastMonth ? lastFlow : 0));
         }
 
-        /** What has been advanced since it was last read, repaid since or not. */
-        double lent() {
-            return city.getCentralBank().getAdvancedToBank() - (city.getMonth() == lastMonth ? lastAdvanced : 0);
-        }
-
         /** Reads the principal and its lines as they stand. */
         void reread() {
             lastHeld = city.getCentralBank().getAdvancesToBank();
-            lastAdvanced = city.getCentralBank().getAdvancedToBank();
             lastFlow = flow();
             lastMonth = city.getMonth();
         }
 
-        @Override public void accept(Boolean closed) {
+        /** What was read has been judged, or is left unjudged: the next audit's begins here. */
+        void forget() {
+            settles.clear();
+            advances.clear();
+            reread();
+        }
+
+        @Override public void settle(boolean closed) {
             CentralBank cb = city.getCentralBank();
-            if (!closed) {
+            settling = !closed;
+            if (settling) {
                 opened = cb.getAdvancesToBank();
                 cap = cap(city.getBank());
                 openedFlow = flow();
-                lentSince = lent();
                 since = drift();
                 return;
             }
             double held = cb.getAdvancesToBank();
             settles.add(new Settle(city.getMonth(), opened, cap, held, cb.getWindowDeferred(), cb.getReserves(),
-                    lentSince, since, held - opened - (flow() - openedFlow)));
+                    since, held - opened - (flow() - openedFlow)));
+            strike(cap);
             reread();
+        }
+
+        /** A settle's own advance is judged with its settle, on the cap that read as it opened. */
+        @Override public void advanced(double x) {
+            if (settling) return;
+            double under = cap(city.getBank());
+            advances.add(new Advance(city.getMonth(), x, city.getCentralBank().getAdvancesToBank(), under));
+            strike(under);
+        }
+
+        private void strike(double under) {
+            struck = city.getCentralBank().getAdvancesToBank() - city.getCentralBank().getWindowDeferred();
+            struckCap = under;
+        }
+
+        /** Whether the last settle or advance was itself past its cap, which its own judgement has said. */
+        boolean struckPast() { return struck > struckCap + MoneyAudit.CENT; }
+
+        /**
+         * The cap the window answers to: the one it was last struck under while it stands as that left it, and the collateral as it
+         * stands too once it has grown with no advance to show for it, by a cent whatever its size (REV-WM1).
+         */
+        double answersTo(double window, double repriced) {
+            boolean grown = window > struck + MoneyAudit.CENT, writtenUp = drift() > MoneyAudit.CENT;
+            return grown || writtenUp ? Math.min(struckCap, repriced) : struckCap;
         }
 
         /** The most the window may lend this bank as it stands: its collateral after haircuts, times its own rule. */
@@ -1650,18 +1686,12 @@ public class LongPlaytest {
     }
 
     /**
-     * One settle of the window as it was struck (WM1): lent inside its own cap, what was advanced since it was last read inside the
-     * collateral it opened on, its margin call met or owed to the cent, the principal moved by money made or retired alone. Returns
-     * whether it left the window over its cap.
+     * One settle of the window as it was struck (WM1): lent inside its own cap, its margin call met or owed to the cent, the principal
+     * moved by money made or retired alone.
      */
-    static boolean auditWindowSettle(WindowWatch.Settle s) {
+    static void auditWindowSettle(WindowWatch.Settle s) {
         finite(s.month(), "window collateral at a settle", s.cap());
         boolean over = s.window() > s.cap() + MoneyAudit.CENT;
-        // A call is what a fall left; what was lent past the collateral since it was last read is lending, though the settle takes it back.
-        if (s.lentSince() > s.cent() && s.opened() > s.cap() + MoneyAudit.CENT) {
-            flag(s.month(), WINDOW_LENT_PAST, String.format("lent $%,.9f since it was last read, opened on $%,.9f, collateral $%,.9f",
-                    s.lentSince(), s.opened(), s.cap()));
-        }
         // Over on what already stood is a call not made in full; over on anything it lent is lending.
         if (over && s.shortfall() > s.cent() && s.closed() <= s.opened() + s.cent()) {
             flag(s.month(), WINDOW_CALL_MISSED, String.format("opened on $%,.9f, collateral $%,.9f, repaid $%,.9f, owed $%,.9f",
@@ -1684,7 +1714,15 @@ public class LongPlaytest {
             windowCallsLeft += left;
             if (left > s.cent()) windowCallsOwed++;
         }
-        return over;
+    }
+
+    /** One advance outside a settle, judged on the cap it was lent under (REV-WM1): the settle that takes it back is no cover for it. */
+    static void auditWindowAdvance(WindowWatch.Advance a) {
+        finite(a.month(), "window collateral at an advance", a.cap());
+        if (a.held() > a.cap() + MoneyAudit.CENT) {
+            flag(a.month(), WINDOW_LENT_PAST, String.format("lent $%,.9f outside a settle, to $%,.9f, collateral $%,.9f",
+                    a.lent(), a.held(), a.cap()));
+        }
     }
 
     /**
@@ -1693,9 +1731,9 @@ public class LongPlaytest {
      * it does not cancel an actual advance already owed to maturity. Keep
      * the broad money and late-write audit below after those actions.
      *
-     * The window is judged against the cap of the month's last settle, and each settle's margin call where it was made (WM1,
-     * WindowWatch); lent since that settle, or grown on it, against its collateral as it stands too. A city whose window nobody
-     * watched, or that settled none, is judged against its collateral as it stands.
+     * The window is judged against the cap it was last struck under, the month's last settle's or a later advance's own, and each
+     * settle's margin call where it was made (WM1, WindowWatch); grown since with no advance to show for it, against its collateral
+     * as it stands too. A city whose window nobody watched, or that settled none, is judged against its collateral as it stands.
      */
     static void auditBankFunding(Game g) {
         int month = g.getMonth();
@@ -1708,23 +1746,20 @@ public class LongPlaytest {
         // That debt is neither forgiven nor a new loan; the current funded tranche must still fit both limits.
         double window = Math.max(0, held - deferred);
         double repriced = WindowWatch.cap(bank), collateral = repriced;
-        boolean said = false, lentSince = false;
+        boolean said = false;
         WindowWatch watch = WindowWatch.of(g);
         if (watch != null) {
-            lentSince = watch.lent() > MoneyAudit.tolerance(held)
-                    || watch.last() != null && window > watch.last().window() + MoneyAudit.tolerance(held);
             if (Math.abs(watch.drift()) > MoneyAudit.tolerance(held)) {
                 flag(month, WINDOW_WRITTEN_OFF, String.format("$%,.9f since the last settle; held $%,.9f", watch.drift(), held));
             }
-            watch.reread();
-        }
-        if (watch != null && !watch.settles.isEmpty()) {
-            for (WindowWatch.Settle s : watch.settles) said = auditWindowSettle(s);
-            collateral = watch.last().cap();
-            watch.settles.clear();
-            if (window > repriced + MoneyAudit.CENT) windowRepricedMonths++;
-            // Its settle's cap is no cover for what was lent since: the collateral as it stands is (REV-WM1).
-            if (lentSince) collateral = Math.min(collateral, repriced);
+            for (WindowWatch.Advance a : watch.advances) auditWindowAdvance(a);
+            for (WindowWatch.Settle s : watch.settles) auditWindowSettle(s);
+            if (!watch.settles.isEmpty()) {
+                said = watch.struckPast();
+                collateral = watch.answersTo(window, repriced);
+                if (window > repriced + MoneyAudit.CENT) windowRepricedMonths++;
+            }
+            watch.forget();
         }
         double nonDeskFunding = Math.max(0, bank.wholesaleFunding() - Math.max(0, bank.getSecurities()));
         finite(month, "window collateral", repriced);
@@ -1735,7 +1770,7 @@ public class LongPlaytest {
             flag(month, "deferred window principal exceeds the debt still owed",
                     String.format("held $%,.9f, deferred $%,.9f", held, deferred));
         }
-        // Lent since its last settle, or past one nobody watched: the settle's own breach is said above, once.
+        // Grown since its last settle, or past one nobody watched: the settle's own breach, or an advance's, is said above, once.
         if (!said && window > collateral + MoneyAudit.CENT) {
             flag(month, WINDOW_LENT_PAST,
                     String.format("window $%,.9f, collateral $%,.9f", window, collateral));

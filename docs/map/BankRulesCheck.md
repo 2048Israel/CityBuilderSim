@@ -1,4 +1,4 @@
-# BankRulesCheck.java - 1,331 lines · 40 methods · 8 constants · harnesses
+# BankRulesCheck.java - 1,416 lines · 41 methods · 9 constants · harnesses
 
 `ham/citybuildersim/BankRulesCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -9,7 +9,7 @@
 > Sections 3f to 3h (WM1): a collateral repriced after the month's last settle
 > is no loan past it, and the next settle proves the call was met or owed.
 
-**Uses:** [LongPlaytest](LongPlaytest.md) (65), [CentralBank](CentralBank.md) (47), [MoneyAudit](MoneyAudit.md) (46), [BankRules](BankRules.md) (40), [Bank](Bank.md) (38), [Game](Game.md) (36), [LongTermBond](LongTermBond.md) (26), [GameFiles](GameFiles.md) (18), [DebtManager](DebtManager.md) (17), [CallTree](CallTree.md) (8), [ForeignAccounts](ForeignAccounts.md) (8), [YieldCurve](YieldCurve.md) (7), [SectorStatements](SectorStatements.md) (6), [ForeignCheck](ForeignCheck.md) (6), [Mortgage](Mortgage.md) (6), [Exchange](Exchange.md) (5), [TempDirs](TempDirs.md) (4), [Sectors](Sectors.md) (4), [CentralBankCheck](CentralBankCheck.md) (4), [Debt](Debt.md) (3), [ShortTermTBill](ShortTermTBill.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [GameVersion](GameVersion.md) (1), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (1), [Founding](Founding.md) (1)
+**Uses:** [LongPlaytest](LongPlaytest.md) (70), [MoneyAudit](MoneyAudit.md) (52), [CentralBank](CentralBank.md) (51), [BankRules](BankRules.md) (42), [Bank](Bank.md) (39), [Game](Game.md) (37), [LongTermBond](LongTermBond.md) (26), [GameFiles](GameFiles.md) (18), [DebtManager](DebtManager.md) (17), [CallTree](CallTree.md) (8), [ForeignAccounts](ForeignAccounts.md) (8), [YieldCurve](YieldCurve.md) (7), [SectorStatements](SectorStatements.md) (6), [ForeignCheck](ForeignCheck.md) (6), [Mortgage](Mortgage.md) (6), [Exchange](Exchange.md) (5), [TempDirs](TempDirs.md) (4), [Sectors](Sectors.md) (4), [CentralBankCheck](CentralBankCheck.md) (4), [Debt](Debt.md) (3), [ShortTermTBill](ShortTermTBill.md) (2), [BusinessDebtManager](BusinessDebtManager.md) (2), [GameVersion](GameVersion.md) (1), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (1), [Founding](Founding.md) (1)
 
 **Used by (3):** [CentralBankCheck](CentralBankCheck.md), [GoldStandardCheck](GoldStandardCheck.md), [SaveFileCheck](SaveFileCheck.md)
 
@@ -27,25 +27,26 @@
 | 19 | `BankRulesCheck.quiet` | `new PrintStream(OutputStream.nullOutputStream())` |  |
 | 710 | `BankRulesCheck.HALF_THE_COLLATERAL` | `.5` | The share of the collateral the player's dial lets the window lend in these cities, so that the cap and not the request strikes the window. |
 | 712 | `BankRulesCheck.SETTLE_LENDS` | `.5, CAP_FALLS_UNDER_THE_LOAN =.4, CAP_FALLS_TO_JUST_OVER_IT =.52, LENT_AFTER ...` | Of a cap: what a settle lends under it, where the cap falls to (under that loan, or just over it), and what is lent after the fall. |
-| 714 | `BankRulesCheck.OWN_SHARE` | `.05` | The bank's own funds against the bond it holds: the rest of the price is borrowed. |
-| 716 | `BankRulesCheck.BOND_OUTPUT_MONTHS` | `24, BOND_OVER_DEPOSITS = 3, BOND_COUPON =.05` | The bond the bank holds: its face in months of the city's output and in times its depositors could fund, so it is the window that funds it; and its coupon. |
-| 718 | `BankRulesCheck.BOND_MONTHS` | `240` | ...its months, long, so a point on the curve is worth something. |
-| 720 | `BankRulesCheck.DOLLAR_SHARE` | `.25` | The dollar debt beside it, a share of it: enough to move the spread, and short of where the spread stops rising. |
+| 714 | `BankRulesCheck.GREAT_PAPER` | `4e12, LATE_LOAN =.25` | The city's paper in the bank's hands at a size where the tolerance hides dollars, and the loan made late there. |
+| 716 | `BankRulesCheck.OWN_SHARE` | `.05` | The bank's own funds against the bond it holds: the rest of the price is borrowed. |
+| 718 | `BankRulesCheck.BOND_OUTPUT_MONTHS` | `24, BOND_OVER_DEPOSITS = 3, BOND_COUPON =.05` | The bond the bank holds: its face in months of the city's output and in times its depositors could fund, so it is the window that funds it; and its coupon. |
+| 720 | `BankRulesCheck.BOND_MONTHS` | `240` | ...its months, long, so a point on the curve is worth something. |
+| 722 | `BankRulesCheck.DOLLAR_SHARE` | `.25` | The dollar debt beside it, a share of it: enough to move the spread, and short of where the spread stops rising. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 17 | `static int fails` |  |
-| 913 | `private final int settle` |  |
-| 914 | `private final Runnable breaks` |  |
-| 915 | `private int closes` |  |
+| 918 | `private final int settle` |  |
+| 919 | `private final Runnable breaks` |  |
+| 920 | `private int closes` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 16 | 1316 | **type** `public final class BankRulesCheck` | The window against collateral and the bank's rules as the player's dials. |
+| 16 | 1401 | **type** `public final class BankRulesCheck` | The window against collateral and the bank's rules as the player's dials. |
 | 21 | 4 | `static void check(String label, boolean ok)` |  |
 | 26 | 5 | `static void silently(Runnable action)` |  |
 | 33 | 15 | `static boolean dueLiabilityRowsFoot(Bank bank)` | Add the displayed liability rows themselves; the model's enum list cannot stand in for a missing visible row. |
@@ -67,31 +68,32 @@
 | 550 | 34 | `static void coldCallableTreePrefixes()` |  |
 | 586 | 113 | `static void rolloverLaw() throws Exception` | Actual capital actions do not forgive debt; new credit and the next rollover use the live cap. |
 
-### THE MARGIN CALL (WM1, 2026-11-29) (lines 700-1331)
+### THE MARGIN CALL (WM1, 2026-11-29) (lines 700-1416)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 723 | 19 | `static Game windowTown(String label, int months)` | A small town with a branch standing and the market quiet, played this many months. |
-| 744 | 5 | `static void month(Game g)` | A month, its settles alone left on the watch. |
-| 751 | 7 | `static void bankHolds(Game g, LongTermBond bond)` | The bond stood in the bank's hands between two presses, bought with borrowed money but for OWN_SHARE of it, and the player's window limit at half the collateral. |
-| 759 | 3 | `static double bondFace(Game g)` |  |
-| 764 | 14 | `static java.util.Set<String> auditOf(Game g)` | The findings this month's funding audit raises, read apart from any other run's, whose own are put back. |
-| 780 | 5 | `static java.util.Set<String> auditUntilWm1(Game g)` | ...and what the audit said of the same month until WM1: the window against its collateral as the month's end left it, nobody having watched a settle. |
-| 786 | 4 | `static boolean moneyExact(Game g)` |  |
-| 791 | 1 | `static boolean sameBits(double a, double b)` |  |
-| 794 | 1 | **type** `record Repricing(String name, Game city, Runnable cause, java.util.function.BooleanSupplier happened, Runna...` | A city about to reprice: what makes it happen before the press, whether it did, and the cause alone undone and put back for the cap to be read between. |
-| 797 | 16 | `static Repricing pegBreak(String label)` | The peg that breaks by its vault, with inflation struck: the curve leaves the tied dial for the rule's path (ASH4's m148). |
-| 815 | 17 | `static Repricing dollarsRevalued(String label)` | The dollar debt told a weaker D$ after the settle: what the city owes, and so its spread and its curve (BPM1's m286 and m213). |
-| 834 | 13 | `static Repricing rateRise(String label)` | A rate raised at a stroke: the month's point enters the rate's own history at its end, and a callable bond is worth what that history's volatility leaves it. |
-| 849 | 53 | `static void repricedThenCalled(Repricing r, double reservesLeft)` | The month of the reprice and the month that calls it, judged; drained, the central bank's reserves are spent before the call but for this share of it. |
-| 903 | 7 | `static void repricedWindowLaw()` |  |
-| 912 | 18 | **type** `static final class BrokenLender extends LongPlaytest.WindowWatch` | A lender that breaks its own rule: the settle closes as the model has it, and this lands before the watch reads what it closed on. |
-| 918 | 6 | `BrokenLender(Game g, int settle, Runnable breaks)` _(in BankRulesCheck.BrokenLender)_ | Breaks at the close of this settle of the month, counted from nothing. |
-| 925 | 4 | `public void accept(Boolean closed)` _(in BankRulesCheck.BrokenLender)_ |  |
-| 932 | 6 | `static void lendPast(Game g, double x)` | Lends at the window past every limit: the capacity callback broken, then put back. |
-| 940 | 6 | `static void settlePast(Game g, double owed)` | ...and settles past them. |
-| 947 | 34 | `static void lentPastLaw() throws ReflectiveOperationException` |  |
-| 986 | 73 | `static void lentIntoAFall(Game g) throws ReflectiveOperationException` | REV-WM1: a settle that leaves headroom under its own cap is no cover for what is lent after the collateral has fallen. |
-| 1060 | 54 | `static void callMissedLaw() throws ReflectiveOperationException` |  |
-| 1115 | 216 | `public static void main(String[] args) throws Exception` |  |
+| 725 | 19 | `static Game windowTown(String label, int months)` | A small town with a branch standing and the market quiet, played this many months. |
+| 746 | 8 | `static void month(Game g)` | A month, its settles alone left on the watch. |
+| 756 | 7 | `static void bankHolds(Game g, LongTermBond bond)` | The bond stood in the bank's hands between two presses, bought with borrowed money but for OWN_SHARE of it, and the player's window limit at half the collateral. |
+| 764 | 3 | `static double bondFace(Game g)` |  |
+| 769 | 14 | `static java.util.Set<String> auditOf(Game g)` | The findings this month's funding audit raises, read apart from any other run's, whose own are put back. |
+| 785 | 5 | `static java.util.Set<String> auditUntilWm1(Game g)` | ...and what the audit said of the same month until WM1: the window against its collateral as the month's end left it, nobody having watched a settle. |
+| 791 | 4 | `static boolean moneyExact(Game g)` |  |
+| 796 | 1 | `static boolean sameBits(double a, double b)` |  |
+| 799 | 1 | **type** `record Repricing(String name, Game city, Runnable cause, java.util.function.BooleanSupplier happened, Runna...` | A city about to reprice: what makes it happen before the press, whether it did, and the cause alone undone and put back for the cap to be read between. |
+| 802 | 16 | `static Repricing pegBreak(String label)` | The peg that breaks by its vault, with inflation struck: the curve leaves the tied dial for the rule's path (ASH4's m148). |
+| 820 | 17 | `static Repricing dollarsRevalued(String label)` | The dollar debt told a weaker D$ after the settle: what the city owes, and so its spread and its curve (BPM1's m286 and m213). |
+| 839 | 13 | `static Repricing rateRise(String label)` | A rate raised at a stroke: the month's point enters the rate's own history at its end, and a callable bond is worth what that history's volatility leaves it. |
+| 854 | 53 | `static void repricedThenCalled(Repricing r, double reservesLeft)` | The month of the reprice and the month that calls it, judged; drained, the central bank's reserves are spent before the call but for this share of it. |
+| 908 | 7 | `static void repricedWindowLaw()` |  |
+| 917 | 18 | **type** `static final class BrokenLender extends LongPlaytest.WindowWatch` | A lender that breaks its own rule: the settle closes as the model has it, and this lands before the watch reads what it closed on. |
+| 923 | 6 | `BrokenLender(Game g, int settle, Runnable breaks)` _(in BankRulesCheck.BrokenLender)_ | Breaks at the close of this settle of the month, counted from nothing. |
+| 930 | 4 | `public void settle(boolean closed)` _(in BankRulesCheck.BrokenLender)_ |  |
+| 937 | 6 | `static void lendPast(Game g, double x)` | Lends at the window past every limit: the capacity callback broken, then put back. |
+| 945 | 6 | `static void settlePast(Game g, double owed)` | ...and settles past them. |
+| 952 | 35 | `static void lentPastLaw() throws ReflectiveOperationException` |  |
+| 992 | 102 | `static void lentIntoAFall(Game g) throws ReflectiveOperationException` | REV-WM1: a settle that leaves headroom under its own cap is no cover for what is lent after the collateral has fallen. |
+| 1099 | 45 | `static void lentAtScale(Game g) throws ReflectiveOperationException` | REV-WM1: in a city so large that MoneyAudit.tolerance() hides dollars, a loan of LATE_LOAN past a fallen cap is still lending past it: posted as an advance, counted as funded out of what was owed, or written up with n... |
+| 1145 | 54 | `static void callMissedLaw() throws ReflectiveOperationException` |  |
+| 1200 | 216 | `public static void main(String[] args) throws Exception` |  |
 
