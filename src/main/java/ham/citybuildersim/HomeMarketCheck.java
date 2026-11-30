@@ -1192,13 +1192,17 @@ public class HomeMarketCheck {
         HomeRow unknown = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
         unknown.cell = "no such cell";
         HomeRow negative = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
-        negative.balance = -1e-9;
+        negative.balance = -1e-6;
+        HomeRow hair = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
+        hair.owedFee = -4e-19;
         HomeRow notFinite = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
         notFinite.basis = Double.NaN;
         HomeRow crowded = gson.fromJson(gson.toJson(rows.get(0)), HomeRow.class);
         crowded.homes = 1 + 2e-9;
         check("a restore refuses an unknown cell", refusedIAE(() -> bal.restoreHomePositions(List.of(unknown))));
         check("...a negative field", refusedIAE(() -> bal.restoreHomePositions(List.of(negative))));
+        check("...but not a hair under nothing, what a subtraction of two equal sums leaves: a city is not lost to a rounding (BankCheck found -4e-19 a fee)",
+                !refusedIAE(() -> new HouseholdBalance().restoreHomePositions(List.of(hair))));
         check("...a field that is not finite", refusedIAE(() -> bal.restoreHomePositions(List.of(notFinite))));
         check("...more homes in a cell than households", refusedIAE(() -> bal.restoreHomePositions(List.of(crowded))));
         check("...a bad row among good ones, and then nothing changed",
@@ -2901,8 +2905,19 @@ public class HomeMarketCheck {
         check("restoring nothing is an empty market", empty.cohorts().isEmpty() && empty.accounts().isEmpty() && empty.flows().isEmpty()
                 && empty.snapshot().classes.isEmpty() && !empty.snapshot().struck);
 
+        HomeMarket.Snapshot hairs = copyOf(sn);
+        hairs.classes.get(0).fee = -4e-19;
+        hairs.cohorts.get(0).owedFee = -4e-19;
+        HomeMarket viaHairs = new HomeMarket();
+        viaHairs.restore(hairs);
+        check("a saved fee or claim a hair under nothing (what a subtraction of two equal sums leaves) loads, and stays as it was saved",
+                GSON.toJson(hairs).equals(GSON.toJson(viaHairs.snapshot())));
+
         // ---- refusals, each leaving the market as it was
         HomeMarket.Snapshot bad = copyOf(sn);
+        bad.classes.get(0).fee = -1e-6;
+        check("refused: a fee under nothing", refusedRestore(fresh, bad));
+        bad = copyOf(sn);
         bad.classes.get(0).quote = Double.NaN;
         check("refused: a quote that is not a number", refusedRestore(fresh, bad));
         bad = copyOf(sn);
