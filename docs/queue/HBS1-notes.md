@@ -61,16 +61,19 @@ of the pair back alone and the other is wrong; they are no defect.)
   as it loads. `handOnExpectations()`, the rebuild and `refreshBank()` are not run; a world market is built only where
   the save says the founding built one (the gold's), and not solved. `keepTheFoundingState()` puts back what waits for
   the rebuild and is the save's own (the workforce, the households' unplaced and doubled, the landlord's and the
-  builders' counts, the power book, the homes' sale). `buildWorld()` has founded the Game's figures, as it founded the
-  live city's.
+  builders' counts, the power book, the homes' sale, the month's fuel) and what the founding strikes and the load had only in
+  the rebuild (the wage table, off the founding's ladder). `buildWorld()` has founded the Game's other figures, as it
+  founded the live city's. Section 2a has every statement skipped.
 - **Bank.reset()** empties `carryBook`. It was the one derived figure of the bank the reset left; `refreshBank()` hid it
   at a load. Without the line a founding loaded into a game that has played another city opened its bank on that city's
   lending abroad (162.42 in the first month's lines).
-- **SaveFileCheck, HBS1's section** (154 checks, about 20 s, scratch folders, slot 10): the founding, the 1900-gold
+- **SaveFileCheck, HBS1's section** (270 checks, about 50 s here, scratch folders, slot 10): the founding, the 1900-gold
   founding, a plant ordered and one standing, a house, a road, a zone with its tax, a school, a clinic, two orders, two
-  with one cancelled, a city mid-construction with a further order and with a cancel, and a load into a used game.
-  Each saved, loaded, pressed twice beside the live city; the cash and every pool of the money audit to the bit, the
-  people, and the two cities' own saves after each month leaf for leaf (the households, the goods and the rest).
+  with one cancelled, a city mid-construction with a further order and with a cancel, and four loads into a game that has
+  played a year of another city (today's into 1900's and 1900-gold's, and 1900-gold's into today's; its drivers or homes burning fuel). Each saved, loaded and, BEFORE any
+  press: every job's wage, the month's fuel, every field of the two games (`WholeState`, by reflection, the named
+  exceptions with their reasons), the two cities' own saves leaf for leaf and byte for byte. Then pressed twice beside the live city;
+  the cash and every pool of the money audit to the bit, the people, and the two saves after each month leaf for leaf.
 - No saved field and no format bump: a month-1 save from before reads right now, as every other save reads as it did.
   The pick is ALL (`Bank.java`, 52 readers).
 
@@ -85,11 +88,83 @@ are the last month's strike, and the rebuild reads the new building. A Wind Farm
 pools; on a month-13 town with five kinds, 0.0007 and 2 pools. Withholding the placed units around the rebuild would cost a saved key and a
 second path in `BuildingManager` for a state no player reaches: queued as INP1.
 
+## 2a. What the load skips in the founding month, statement by statement (REV-HBS1)
+
+The two P1s were one class: a thing the skipped code put back or struck that a founding does have. Every statement of the
+three, marked **strikes** (the founding does; the load puts it back), **keeps** (the save's own, waiting in a pending field;
+the load puts it back) or **none** (the founding month has struck none, so the live city's is what `buildWorld()` left, and so
+is the loaded one's).
+
+| `rebuildSimulationState()`, in order | founding |
+|---|---|
+| `jobs[]` off the buildings, `addResearchPosts()` | none (0 posts) |
+| `restoreWorkforce(pendingWorkforce)`, or `recomputeWorkforce()` | **keeps**: put back |
+| `updateJobs(jobs)` | none |
+| `takeWagesFrom(labourMarket)` | **strikes**: the ladder's table (`initialize()`, `layTheLadder(true)`); `setWagesPerType()` at the load. **Mended (P1 2).** ★ The founding's statement, not the rebuild's: the market's figure is an ulp off it in today's, and a minimum wage set before the first press is in the market's table and not yet in the live city's |
+| `UpdateTotalWagePerType()`; the services' `updateServiceWages()`, `updateJobFillRate()`, `setPopulation()`, `updateServices()` (twice) | none |
+| the economy's `setPopulation()`, `setHouseholds()`, `setOccupiedHomes()`, `setHouseholdCount()`, `setHousingSeekers()`, `setMarginalHousingCost()` | none |
+| `acceptTypedHousing()` or `noteUnplaced(house())`; `restoreRentWeight()` or `setRentWeight()`, the landlord's | none (no market has cleared, no rent weight) |
+| `adoptCarriedUnplaced()`, `adoptCarriedDoubling()` | **keeps**: put back |
+| `businessInvestment.setFamilies()`, `.setBank()` | none (the first press hands them) |
+| `setSeniors()`, `setOutsidePayments()`, `setTotalJobs()`, `setTotalWage()`, `setWageDetail()` | none |
+| `seedLoadedRatio()`, `setEnergyRatio()`, `setWaterRatio()` | none |
+| `setRailShare()`, `setSeaShare()`, `freight.reapplyBand()` | none |
+| `setCarOwnership()`, `setCommute()`, `updateTransitFare()` | none |
+| `motoring.restoreFuel()`, or `setFuelBill()` | **keeps**, and 0 where the save has none: `Motoring` outlives `buildWorld()`, so the other city's stood. **Mended (P1 1)** |
+| `homeFuel.restoreSale()` | **keeps**: put back |
+| `setRoadRatio()`, `setHealthRatio()`, `setHealthcare()`, `setEducation()`, `setSafety()`, `setTransit()`, `setTransitUpkeep()` | none |
+| the economy's `updateJobFillRate()`, `updateWages()`, `updateEcon()` | none (fills 0, rates 0) |
+| `restoreLoadedCapacity()`, `restoreLoadedWorkFill()`, `restorePendingPower()` | **keeps**: put back |
+| `setPowerPrices()`, `setPowerSeason()`, `setPricePerWaterUnit()`, `refreshEconPrices()` | none (0) |
+| `updateBusinessCredit()`, `priceTheDebtMarket()`, `updateInterest()` | none of the rebuild's: the load prices the debt market again at its end, with the save's own market over it |
+| `setBilledRevenue()`, `setUtilityIncome()`, `refreshHouseholdAccounts()` | none; the load runs them again over the saved statements, and the first month strikes them anew |
+| `refreshGovernmentAccounts()` | none; the saved month is put over it |
+
+| `handOnExpectations()` | founding |
+|---|---|
+| `businessInvestment.setExpectedInflation()` | none (0 until the basket is based) |
+| `retail.setExpected()`, `realEstate.setExpectedMonthly()` | none (0 until a month hands them on) |
+
+| `refreshBank()` | founding |
+|---|---|
+| `bank.refresh()` (branches, deposits, loans, paper) | none; the saved deposit book and held books are put back after it, as at every load |
+| `setUnearnedDiscount()`, `setWeightedBook()`, `setMortgageBook()`, `setSectorLoans()` | none (0: paper sold between presses is on no book until the settle) |
+| `strikeBankBonds()` (`setBondBook()`, `setConcentration()`) | none |
+| `setCarryBook()` | none; `Bank.reset()` empties it |
+
+Found by the comparison before a press, and mended with them: four lines of the load that struck what the founding month has
+not, seen in the resave or a figure (`hotMoney.setMonth()`, the land price pushed to the economy and its relief, the
+concentration charges with `updateRates()`), and two objects whose month flags the load set (`foreign.forgetMonth()`,
+`freight.forgetRailService()`: the rail's steam and patent for an invoice, saved as 0 for "no month hauled").
+
+**The comparison** (scratch tool, reflection, live beside loaded before any press; 12 acts x today, 1900 and 1900-gold x a fresh game and
+used games: today's of 12 and 60 months, with 0.0107 and 0.3285 of fuel, and 1900-gold's): the resave is byte for byte equal in every
+case; no field differs that does not differ on main's load too, but one cache (`monthPosts`). Into a fresh game 38 to 53 groups of
+fields differ against main's 148 to 157; every one is in `WholeState`'s list in the check, with its reason:
+
+- files, writers, what a screen counts; the last order's receipt; caches filled at their first reading;
+- what the load read off the save for the first month to adopt; none at a founding and restored as none (an empty table for null);
+- struck by the load and again by the first month before anything reads it: the sheet's dated tables, `primeRate` and
+  `insuredMortgageRate`, the utility's "billed by the statement", the households' `spendFactor` and satiation price, 1900's sickness
+  factors (R6f), the `month` stamps. ★ Not gated: a press strikes each before a reader, and 88 + 80 acts made AFTER the load, then 3
+  presses, are exact into fresh and used games of today, 1900 and gold (`target/hbs1/after*.txt`);
+- `founding.onGold` (read at the founding alone), the land market's month, the reserve's price (struck as a reserve is set).
+
+Into a game that has played another city the list gains about 50 fields (`PLAYED`): NGR1's, main's as much as this branch's (its load leaves
+`luxuryCounter`, the last audits, the households' last purchases, `lastAdultMortality`); each month strikes them, and the pressed months are exact.
+
+**Each line is needed** (one removed at a time, the section of 254 run): the wage table out, 6 red; the fuel 18; `forgetRailService()` 20; `forgetMonth()` 14; the landlord's
+count 14; the builders' 14; the power book 14; `hotMoney.setMonth()` ungated 42; `handOnExpectations()` 43; `refreshBank()` 28. The workforce's and the
+homes' sale's put-backs turn none red, a founding having 0 of each.
+
+
 ## 3. The checks
 
-- **The fixture on main** (main's `Game` and `Bank` under the branch's `SaveFileCheck`): 82 of its 154 red, 24 of its 28 readings of the
-  cash (the table above), 24 of the pools, 24 of the saves' leaves (588 to 1,709 off) and 10 of the people. On the branch 0 of 154.
-  The two mid-construction cases (four readings) are green on both, as they should be: a month had been pressed.
+- **The fixture on main** (main's `Game` and `Bank` under the branch's `SaveFileCheck`): 163 of its 270 red: 30 of 34 readings of the
+  cash, 30 of the pools, 30 of the saves' leaves and 16 of the people after a press, and before it 12 of 17 wage tables, 15 of 15
+  whole states (212 to 221 fields off), 15 of 17 saves. On the branch as reviewed (7e89aba83): 57 of 270 red, every one before a press but
+  six (fuel carried into the pressed months, 0.0000454 in the households' savings), the two P1s among them. On the branch now 0 of 270.
+  The mid-construction cases are green on main too, as they should be: a month had been pressed.
 - **Wider, by scratch tool, on the branch:** eight foundings (default, lean, insane, the Historical path, 1900, gold,
   1900 and gold, an Earth city) each with eight acts before the first press (nothing, a house, a road, an instant
   house, land, a bond, taxes, the auto-builder on), each with a load into a game that has played another city and a load of a

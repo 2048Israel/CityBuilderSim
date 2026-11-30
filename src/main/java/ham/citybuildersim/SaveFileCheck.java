@@ -3960,20 +3960,22 @@ public class SaveFileCheck {
         }, 3);
 
         // ...and into a game that has played another city: what a load does not strike is buildWorld()'s, so nothing of the other may stand.
-        usedCity(root, "used", plain, g -> order(g, "House", 1, false));
-        usedCity(root, "used-1900", plain.withUnfitted(true), g -> order(g, "House", 1, false));
-        usedCity(root, "used-1900-gold", plain.withUnfitted(true).withGold(true), g -> { });
+        Founding in1900 = plain.withUnfitted(true);
+        usedCity(root, "used", plain, plain, g -> order(g, "House", 1, false));
+        usedCity(root, "used-1900", in1900, plain, g -> order(g, "House", 1, false));
+        usedCity(root, "used-1900-gold", in1900.withGold(true), plain, g -> { });
+        usedCity(root, "used-by-1900", plain, in1900.withGold(true), g -> { });
     }
 
-    /** A city founded and ordered, loaded into a game whose own city has played a year: today's, with drivers and the world's lending. */
-    static void usedCity(Path root, String kind, Founding founding, java.util.function.Consumer<Game> orders) throws IOException {
+    /** A city founded and ordered, loaded into a game whose own city has played a year: today's, its drivers burning fuel, or 1900's, its homes lamp oil. */
+    static void usedCity(Path root, String kind, Founding founding, Founding played, java.util.function.Consumer<Game> orders) throws IOException {
         Game live = quietlyGet(() -> {
             Game g = handFounded(root, kind + "-live", founding);
             orders.accept(g);
             return g;
         });
         Game other = quietlyGet(() -> {
-            Game g = handFounded(root, kind + "-other", Founding.defaults());
+            Game g = handFounded(root, kind + "-other", played);
             groundForAPlant(g);
             order(g, "House", 300, true);
             order(g, "Convenience Store", 8, true);
@@ -3983,9 +3985,9 @@ public class SaveFileCheck {
             g.simulateMonths(12);
             return g;
         });
-        assertTrue("fixture (" + kind + "): the other city's bank carries the world's lending and its drivers burnt fuel; the loaded one's neither",
-                other.getBank().getCarryBook() > 0 && live.getBank().getCarryBook() == 0
-                        && other.getMotoring().getFuelBill() > 0 && other.getMotoring().getFuelLitres() > 0 && live.getMotoring().getFuelBill() == 0);
+        assertTrue("fixture (" + kind + "): the other city's " + (played.isUnfitted() ? "homes burnt fuel" : "drivers burnt fuel and its bank carries the world's lending") + ", the loaded one's neither",
+                (played.isUnfitted() ? other.getHomeFuel().getBill() > 0 : other.getMotoring().getFuelBill() > 0 && other.getBank().getCarryBook() > 0)
+                        && live.getMotoring().getFuelBill() == 0 && live.getHomeFuel().getBill() == 0 && live.getBank().getCarryBook() == 0);
         handPlaysOn(kind, live, other, true);
     }
 
@@ -4126,7 +4128,7 @@ public class SaveFileCheck {
                 "householdBalance.lastLuxurySpend", "householdBalance.lastMealSpend", "householdBalance.lastMealsBought",
                 "householdBalance.lastMealsEaten", "householdBalance.lastUsedNewPrice", "householdBalance.lastUsedOffered",
                 "householdBalance.lastUsedPrice", "householdBalance.lastUsedSpend", "householdBalance.lastUsedTraded", "lastAdultMortality",
-                "lastHouseholdsAudit.*", "lastMoneyAudit.*", "lastWriteOff", "luxuryCounter.*", "nations", "outward.recalled", "projectFinancing",
+                "lastHouseholdsAudit.*", "lastMoneyAudit.*", "lastWriteOff", "luxuryCounter.*", "motoring.ownershipCeiling", "nations", "outward.recalled", "projectFinancing",
                 "recipes.datedHomes", "researchFill", "sectorInvested", "siteDrawBillable", "unemployment.retiringShare", "wantedPosts.unpaidHolds", "worldRiskOffMoves[]");
 
         static java.util.List<String> off(Game live, Game twin, boolean played) {

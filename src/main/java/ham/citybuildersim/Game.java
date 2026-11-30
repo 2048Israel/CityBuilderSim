@@ -1415,7 +1415,7 @@ public class Game {
             getSectors().realEstate().foundOn(ladder.anchor());
             populationManager.setWagesPerType();
         } else {
-            // ...and not the wages: the load takes them from the restored market (takeWagesFrom()), after this.
+            // ...and not the wages: the load takes them from the restored market (takeWagesFrom()) after this, or in the founding month strikes the founding's (HBS1).
             labourMarket.setLadder(ladder);
             tax.setLadder(ladder);
             getSectors().realEstate().setWageAnchor(ladder.anchor());
