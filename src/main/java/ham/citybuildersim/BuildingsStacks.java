@@ -244,21 +244,20 @@ public class BuildingsStacks {
      * and points alike - from the contracts the city's crews' rule earns to the ones the foreign crews' part does, merged into
      * the payer's contract there when it has one, the share recovered averaged by value as bookContract() does. The rest stays
      * at home, for the work that does: all of it moves for all its points (a hair under is rounding), and nothing for no
-     * points, or a payer with no home contract.
+     * points, or a payer with no home contract. Returns the units moved: what the record of the handover draws (the part
+     * abroad is a payer's, and the yard's deliveries make one payer's units a point another's: REV-FC3).
      *
      * WHY (FC3, 2026-11-30). It moved whole, whatever was handed: the work on FC2's pooled book stays at home (abroadTermsOf()
      * leaves the claim out), and the home crews built it, drawing its material, with no contract left to earn. ASH4c's ZERO_HOT
      * seed 3 handed 5,336 of a Pulp Mill's 90,400 points, earned all of its contract with them by m269, and drew 221 to 270
      * units a month against nothing until m276: GDP fell from 1,100 to -85 at m275. Over the site's life the sum was right.
      */
-    void handAbroad(String payer, double points) {
+    double handAbroad(String payer, double points) {
         Contract c = contracts.get(payer);
-        if (c == null || !(points > 0)) return;
-        double own = homePointsShare(payer) * owedPoints();
-        boolean whole = !(own > 0) || points >= own * (1 - 1e-9);
-        double f = whole ? 1 : points / own;
+        if (c == null || !(points > 0)) return 0;
+        double f = handedShare(payer, points);
         double v = c.value * f, u = c.units * f, al = c.allowance * f, p = c.points * f;
-        if (whole) contracts.remove(payer);
+        if (f >= 1) contracts.remove(payer);
         Contract a = abroadContracts.get(payer);
         if (a == null) {
             a = new Contract(payer, c.recovered);
@@ -275,6 +274,19 @@ public class BuildingsStacks {
         c.units -= u;
         c.allowance -= al;
         c.points -= p;
+        return u;
+    }
+
+    /** The share of the payer's home contract that {@code points} of its work take abroad: what they are of its own points of the site, one for all of them (to rounding) or for a payer whose own points come to nothing. */
+    private double handedShare(String payer, double points) {
+        double own = homePointsShare(payer) * owedPoints();
+        return !(own > 0) || points >= own * (1 - 1e-9) ? 1 : points / own;
+    }
+
+    /** The units of material handAbroad() would move with {@code points} of the payer's work, none moved: what the part abroad is to draw. */
+    double handedUnits(String payer, double points) {
+        Contract c = contracts.get(payer);
+        return c == null || !(points > 0) ? 0 : c.units * handedShare(payer, points);
     }
 
     /**

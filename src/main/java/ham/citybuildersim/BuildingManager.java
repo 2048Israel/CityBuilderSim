@@ -6958,7 +6958,7 @@ public class BuildingManager {
         double homeOwed = Math.max(0, owedAll - abroadOwedOf(t)); // ...FC2's pooled claim stays on his book
         double points = share * homeOwed;
         if (!(points > 0) || !Double.isFinite(points) || !(owedAll > 0)) return null;
-        double materials = stack.getMaterialsOwed() * points / owedAll;
+        double materials = stack.handedUnits(payer, points);    // ...the payer's own: the units the points take with them (FC3)
         // ...the buildings its points finish sooner: the site's by the points owed, so FC2's pooled claim, which stays on his book, is not counted.
         double buildings = stack.getUnderConstruction() * points / owedAll;
         double pace = BuildersShort.sitePace(points, thresholdMonths(), largestDepotPoints(), monthCap(t, stack.pointsOnSite()));
@@ -6979,8 +6979,8 @@ public class BuildingManager {
      * The books' half of a handover (FC2b): the part of the payer's home contract the points handed are of its own points of
      * the site moves to the foreign crews' part (BuildingsStacks.handAbroad(); FC3: the rest stays at home, with FC2's pooled
      * claim), what it paid over is booked to it (bookAbroad()), and the site's record is made and
-     * kept (ConstructionControl.addAbroad()), owing the points and the units the terms give, at the pace and price they
-     * struck; returned. The payer's payment and the builders' bill are Game's. Null for a site that is not there. Every
+     * kept (ConstructionControl.addAbroad()), owing the points the terms give and the units its contract moved, at the pace and
+     * price they struck; returned. The payer's payment and the builders' bill are Game's. Null for a site that is not there. Every
      * figure it keeps is finite (REV-FC2b-1): the record is saved, and the save's Gson refuses an infinity.
      */
     public ConstructionControl.Abroad handSiteAbroad(AbroadTerms a, int month, double paid, double interestSaved,
@@ -6988,7 +6988,7 @@ public class BuildingManager {
         if (a == null) return null;
         BuildingsStacks stack = stackOfKey(a.key());
         if (stack == null) return null;
-        stack.handAbroad(a.payer(), a.points());
+        double units = stack.handAbroad(a.payer(), a.points());
         stack.bookAbroad(a.payer(), paid);
         ConstructionControl.Abroad r = new ConstructionControl.Abroad();
         r.key = a.key();
@@ -6998,7 +6998,7 @@ public class BuildingManager {
         r.month = month;
         r.points = finiteOr0(a.points());
         r.owed = r.points;
-        r.materials = finiteOr0(a.materials());
+        r.materials = finiteOr0(units);     // ...what its contract moved (REV-FC3): the draws and the payer's dues are one figure
         r.pace = finiteOr0(a.pace());
         r.pricePerPoint = finiteOr0(a.pricePerPoint());
         r.paid = finiteOr0(paid);
