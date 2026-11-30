@@ -60,7 +60,8 @@ import java.util.Locale;
  *   2. the fixture: a played city whose bank's leverage requirement is the
  *      larger and its ratio held in its band before every month of the crunch
  *      (so the rule the month strikes is the band's), its landlords asking for homes the
- *      bank has no capital to lend on, ground for GROUND_BLOCKS of their blocks
+ *      lender's own test passes and the bank has no capital to lend on (the tenants
+ *      given the means until they have: HO1, fundTheTenants()), ground for GROUND_BLOCKS of their blocks
  *      stood before every month (FS9: HT1's path left them none for 25 months),
  *      its households doubled up to within a few of the valve's ceiling;
  *   3. through the crunch the owners put in what the till lacked, homes are
@@ -246,7 +247,7 @@ public final class CreditCrunchCheck {
 
     /** One crunch month as it ended. */
     record Month(int month, double unplaced, double seekersUnhoused, double doubled, double households, long homes, int written,
-                 boolean refusedForCapital, long asked, boolean shortOfCapital, double raised, boolean rationed,
+                 boolean refusedForCapital, long asked, boolean shortOfCapital, boolean qualified, double raised, boolean rationed,
                  double growth, boolean keepGoing, double ratio, double target, String line) { }
 
     static final List<Month> months = new ArrayList<>();
@@ -415,6 +416,27 @@ public final class CreditCrunchCheck {
         roomAfterCut = room(g);
     }
 
+    /** ★ The most months' take-home the tenants are given for the landlords to be asked for homes the lender passes: HousingMarket funds a year's housing out of savings. */
+    static final int TENANT_MONTHS = 2 * HousingMarket.SAVINGS_MONTHS;
+    /** The months' take-home given so far; whether a qualified order has met the bank's want of capital, in the month and yet. */
+    static int tenantMonths;
+    static boolean qualifiedThisMonth, qualifiedYet;
+
+    /**
+     * The order caused: until the landlords have asked for homes the lender's own test passes and the bank has no capital to lend on, every household is
+     * given a month's take-home before each crunch month, TENANT_MONTHS times at most. A home's would-be tenants bid what their income leaves and a year's
+     * part of what they have saved (HousingMarket.SAVINGS_MONTHS), so the rent a block would let for, which the planner and the lender read, rises with it.
+     * WHY (HO1, REV-HO1's second look, 4): the fixture found its landlords asking in the town main's seed 13 happened to be. Of two builds of HO1 that
+     * differ by what becomes of 1e-9 of a home, one's town at m150 had room for 312.4 households and asked in 23 crunch months with the bank short, the
+     * other's for 466.7, and after the homes cut its rent paid no block: one month asked, none short. The bank's capital was not what held that town.
+     */
+    static void fundTheTenants(Game g) {
+        if (qualifiedYet || g.getMonth() <= FROM || tenantMonths >= TENANT_MONTHS) return;
+        tenantMonths++;
+        for (Household c : g.getHouseholdBalance().cells())
+            if (c.households() > 0 && c.disposable() > 0) g.getHouseholdBalance().receiveCash(c.key(), c.households() * c.disposable());
+    }
+
     static void thePlayedCrunch() throws Exception {
         PrintStream quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         System.setProperty("playtest.seed", Integer.toString(SEED));
@@ -437,6 +459,10 @@ public final class CreditCrunchCheck {
                     lenderNoi = noiPerUnit;
                     lenderRate = annualRate;
                     if (desk.mortgageShortOfCapital(RE, cost - Math.max(cash, Mortgage.ownFundsFor(cost)))) shortThisMonth = true;
+                    if (lenderPassed > 0) {
+                        double passed = costOf.applyAsDouble(lenderPassed);
+                        if (desk.mortgageShortOfCapital(RE, passed - Math.max(cash, Mortgage.ownFundsFor(passed)))) qualifiedThisMonth = true;
+                    }
                 }
             });
             foundAndPlay(g, () -> {
@@ -448,16 +474,19 @@ public final class CreditCrunchCheck {
                     months.add(new Month(m, fm.getStillUnplaced(), seekersUnhoused(fm), fm.getDoubledUpHouseholds(), fm.totalHouseholds(),
                             g.getBuildingManager().getTotalHomes(), desk.getMortgagesWrittenThisMonth(),
                             desk.wasMortgageRefusedForCapital(RE), askedThisMonth, shortThisMonth,
-                            g.getEconomyManager().getEquityRaised(RE), desk.isInsuredRationed(),
+                            qualifiedThisMonth, g.getEconomyManager().getEquityRaised(RE), desk.isInsuredRationed(),
                             desk.getCapitalGrowth(), desk.isKeepGoingOnly(), heldRatio, bank.leverageTarget(),
                             g.getLastInvestment(RE)));
                 }
                 askedThisMonth = 0;
                 shortThisMonth = false;
+                if (qualifiedThisMonth) qualifiedYet = true;
+                qualifiedThisMonth = false;
             }, () -> {
                 if (g.getMonth() == FROM) cutToTheValve(g);
                 if (g.getMonth() >= FROM) {
                     standGround(g);
+                    fundTheTenants(g);
                     heldRatio = holdInBand(g);
                 }
             });
@@ -479,7 +508,7 @@ public final class CreditCrunchCheck {
         }
 
         out.println("\n--- 2. the fixture: leverage binding, the bank in its band, the landlords asking, households waiting ---");
-        int rationed = 0, inBand = 0, asking = 0, shortMonths = 0;
+        int rationed = 0, inBand = 0, asking = 0, shortMonths = 0, qualified = 0;
         for (Month r : months) {
             if (r.rationed) rationed++;
             if (!r.keepGoing && r.growth > 0 && !Double.isInfinite(r.growth)) inBand++;
@@ -487,10 +516,11 @@ public final class CreditCrunchCheck {
                     r.month, r.growth, r.keepGoing, r.ratio, r.target);
             if (r.asked > 0) asking++;
             if (r.shortOfCapital) shortMonths++;
+            if (r.qualified) qualified++;
         }
         out.printf("   %d crunch months: %d rationed on the leverage ratio, %d in the band, %d with the landlords asking,"
-                + " %d of them with the bank short of capital for the order%n", months.size(), rationed, inBand, asking,
-                shortMonths);
+                + " %d of them with the bank short of capital for the order (in %d for what the lender passed of it); the tenants given %d month(s)' take-home%n",
+                months.size(), rationed, inBand, asking, shortMonths, qualified, tenantMonths);
         check("fixture: the city played every month of the crunch", months.size() == TO - FROM);
         check("fixture: every month the bank's leverage ratio bound, so the rule rationed the insured mortgages",
                 rationed == months.size());
@@ -498,6 +528,7 @@ public final class CreditCrunchCheck {
                 inBand == months.size());
         check("fixture: the landlords asked for homes the bank had no capital to lend on",
                 shortMonths > 0 && asking > 0);
+        check("...a qualified order: what the lender's own test passed of it, the bank had no capital to lend on", qualified > 0);
         out.printf("   %d of %d crunch months began with ground for %d blocks; %d plots bought for it%n",
                 groundMonths, TO - FROM, GROUND_BLOCKS, groundPlots);
         check("fixture: every month of the crunch began with ground for GROUND_BLOCKS blocks of Low-Rise Apartments",

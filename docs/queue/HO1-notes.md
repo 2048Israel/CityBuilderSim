@@ -17,15 +17,15 @@ Ensemble baseline: docs/ensemble/0.9.228.md (MKR1; UX2's 0.9.229 is ui/ only). M
   TDS and the full-cash test) cut the cell's lognormal savings x lognormal income into disjoint temporary
   regions; masses are closed-form marginal CDF differences (independence, recorded as the approximation);
   regions with identical eligible masks merge. Nothing about a region is saved.
-- **Owner positions are household stocks** ★. Each `Household` cell carries, per household, a sparse map of
-  positions keyed (recipe, dwelling, insured): homes, basis, balance, rateWeight (rate x balance),
-  payment (the sum of the loans' own monthly payments; REV-HO1 1, it was months left x balance), behind (homes in
-  arrears), owedLoan, owedFee, owedTax, owedCost. The key carries a fourth part since REV-HO1 1, the vintage.
-  All additive, so HouseholdBalance.followThePeople moves them like every other stock (one Stock per field
-  per key present). Death alone sends them to an ESTATE seller cohort (not passOn); leavers, bankrupt
-  leavers and the pool's unclaimed remainder send them to OUTBOUND; folding never clears them. WHY: the
-  brief's "carry aggregate ownership/loans with existing household flows"; a parallel ledger would need the
-  private Move records and would drift from the cells' own averaging.
+- **Owner positions travel with the households** ★. Each `Household` cell carries, per household, a sparse map of positions keyed
+  (recipe, dwelling, insured, lost): homes, basis, what is behind, owed (loan interest, fee, tax, costs), the overdue principal and its
+  rate, and `lent[]`: the dollars first lent on each contract. Its balance, interest and payment are the sums of its contracts'
+  (HomeContracts), restated, never averaged. Movers carry their part of every field (HouseholdBalance.carryHomes, beside
+  followThePeople's stocks); death sends them to an ESTATE seller cohort, leavers to OUTBOUND; folding never clears them. WHY: the
+  brief's "carry aggregate ownership/loans with existing household flows"; a parallel ledger would need the private Move records.
+- **HomeContracts** (new, saved; REV-HO1's second look, 1): the loans of one month, kind, posted rate and amortization are one contract,
+  and nothing else is merged: what a dollar first lent on it owes, pays, its rate, its term and the payments left. At most 360 of a kind
+  (one a month of an amortization), whatever the counts are; freed when its last payment is made or nobody carries it.
 - **HomeMarket** (new, saved): per-class sale state (ordinary quote, V_L, last trade, trade quantity/value,
   staleness, listings), seller cohorts keyed (kind ESTATE/OUTBOUND/DEFAULT, source cell, class, insured)
   with homes, basis, loan sums, owed carrying costs, age; the unit owner charges struck for the next
@@ -218,7 +218,7 @@ has more than one home per structure ★; else freehold.
 - Closing (once per match): inventory transfer to HOUSEHOLD, occupied; the buyers' leases released (the
   renters' clearing rebuilds leases next); cash = down + CLOSING_TAX x price from savings (addHomes); loan =
   base + premium: bank.lendHomeMortgage(loan), the premium to the treasury, base + down to the seller; the
-  position: homes q, basis q x price, balance loan, rateWeight rate x loan, payment the loan's annuity, its vintage the month's. RE as
+  position: homes q, basis q x price, balance loan, rateWeight rate x loan, the loan on the month's contract (HomeContracts.open()). RE as
   seller: receives the price, prepays the sold homes' share of its housing mortgages first
   (prepayMortgagesFromCash), homesSold(...), gain = price - the sold share's book value (a recorded figure, not
   revenue: retirement proceeds set the precedent). Trades: lastTrade, tradeQuantity, tradeValue, stale = 0;
@@ -407,18 +407,9 @@ title, a loan, an owner's bill or a home's quote. Its market posts savings, till
 
 Each mutation is the mend undone (or its part) in the source, the section run, the source put back.
 
-1. **What each loan pays** (480fa7089; HomeMarketCheck 39, 22 checks; 31's extra line; SaveFileCheck). A position's payment was struck again every
-   month from its average rate and average term, and a payment is not linear in either, so a loan that joined changed what the others owed. A position
-   now carries `payment`, the sum of its loans' own level payments (it took monthsWeight's place, HomePosition field 4), and HomeKey a fourth part,
-   the vintage: the five-year term a loan closed in (HomeLoan.vintage(); eight kept, PAID once repaid, an older remainder folds into the oldest). The
-   bill is payment, interest = balance x rbar / 12, principal the rest, at most the balance. ★ A month's renewal (1/60 of a position's loan meets the
-   day's rate) strikes the renewed sixtieth's payment only, over the months its own loan has left (HomeLoan.months(balance, rbar, payment)); the other
-   59 sixtieths are not touched. What stays an approximation, measured: two loans of ONE vintage at 3% and 9%, three years apart, are billed exactly
-   the two payments for 60 months and the pooled balance is 0.594% off after the term (the interest on an average rate, which is linear in the
-   balance only while the shares hold); a loan through 2 to 8% rates is repaid in 347 of its 360 months (convexity of the renewals). Reds: a joining
-   loan strikes the pool's payment from averages (as reviewed) 5 of 22 (1,664.147 against 2,466.540); every loan one vintage 3; vintages never
-   folded 1; a renewal strikes the whole payment 2 (2,200.12 against 1,620.29); a repaid loan keeps its vintage 3; the save forgets the vintage 1;
-   closings all key one vintage 1 of 7 (64,863 positions).
+1. **What each loan pays** (480fa7089). A position's payment was struck again every month from its average rate and average term, so a loan that joined
+   changed what the others owed. Mended first by a payment of its own and a five-year vintage in the key, which still pooled the rates and the lives
+   inside a vintage; the second look's item 1 replaced it (HomeContracts).
 2. **The bank's room is one pool** (09ef2370e; section oneRoom). Insured and uninsured buyers were each rationed against the whole opening room,
    and closeBatch's cached room was never consumed. Bank.homeRoom() reads the limits once for a month's closings: funding is one pool both kinds draw
    on, the leverage requirement counts both alike, capital and the growth cap weigh the uninsured alone; the kinds are rationed together and what
@@ -456,24 +447,20 @@ Each mutation is the mend undone (or its part) in the source, the section run, t
    ratios, 11.4k) and asserts it: two months have legs at two ratios and the month's ratio alone is 0.00326 astray. `gains, 0, 0` is main's again
    (exactly 0). Reds: the spread's leg booked midway to the day's ratio 1 (the reviewed range passed it); a business's leg 2e-5 a face off 1; no
    early sale 1 (the fixture); main's one-ratio line 1.
-8. **A fire spares no house for its title** (dd4e0e127, and 3e219fb3b; section homesBurn, 53 checks; HousingDoorCheck's fire is main's three in four
-   of every class again). Game.homesDestroyed() -> HomeMarket.destroyed(): every holder's titles of the form fall in the share that burns; the city
-   buys the plots at what it pays for ground handed back (retire()'s price), as far as its cash goes, each owner its title's share; the money pays a
-   sale's order of claims; what is still owed the owner pays out of its savings; what neither reaches is the bank's loss, the insured loan's too; an
-   owner not paid in full is shut out of credit as a defaulter; an estate's or a leaver's net goes where its sale's does; Real Estate's part settles
-   its loans as a retirement does. ★ What I took and why: the city has no fire insurer and an owner's costs carry no premium, so no one could pay a
-   claim and the owner bears the structure (a lender here requires insurance: "lenders are required to ensure standard all-risk insurance is in
-   place", CMHC, after Fort McMurray; the game has no such line yet, and HO1 invents neither the premium nor the insurer). The mortgage does not burn
-   with its security: CMHC's FAQ, a sale that does not satisfy the debt leaves the borrower "responsible for the payment of the shortfall"
-   (https://www.cmhc-schl.gc.ca/consumers/home-buying/mortgage-loan-insurance-for-consumers/faqs-mortgage-loan-insurance). Default insurance does not
+8. **A fire spares no house for its title** (dd4e0e127, 3e219fb3b; section homesBurn; HousingDoorCheck's fire is main's three in four of every class
+   again). Game.homesDestroyed() -> HomeMarket.destroyed(): every holder's titles of the form fall in the share that burns; the city buys the plots at
+   what it pays for ground handed back (retire()'s price), as far as its cash goes, each owner its title's share; the money pays a sale's order of
+   claims; what is still owed the owner pays out of its savings. What neither reaches was the bank's loss and the owner was shut out of credit: the
+   second look's item 3 replaced that. ★ What I took and why: the city has no fire insurer and an owner's costs carry no premium, so no one could pay
+   a claim and the owner bears the structure (a lender here requires insurance: "lenders are required to ensure standard all-risk insurance is in
+   place", CMHC, after Fort McMurray; the game has no such line yet, and HO1 invents neither the premium nor the insurer). Default insurance does not
    pay for the damage: CMHC's "does not provide coverage for force majeure events such as the wildfires"
    (https://beta.theglobeandmail.com/report-on-business/cmhc-doesnt-expect-to-backstop-major-losses-from-fort-mcmurray-blaze/article30048212/); a
    mortgagee's own claim on a policy is for its shortfall (Gowling WLG on Equitable Trust v. Portage La Prairie). Conserved: the audit and the
-   people's books to the cent through a live village's fire and three months after. The harnesses' "ten houses go" (LongPlaytest, HousingDoorCheck,
-   BondPremiumCheck, OrderDoorCheck, CreditCrunchCheck, MapCheck, PriceLevelCheck) take the same path, main's condition and main's number, where my
-   first version took the landlords' own alone. Reds: titles stay: the month throws (retire refused); the lots' money all Real Estate's 10 of 53; the
-   loan burns with the house 2 (0 against 189.94 written off); the default insurer pays 3; savings out of reach 6; the positions keep the homes 9;
-   the owner's credit kept 2; the fire takes what a demolition is ordered for 1; the fire spares owned homes (as reviewed) 21.
+   people's books to the cent through a live village's fire. The harnesses' "ten houses go" (LongPlaytest, HousingDoorCheck, BondPremiumCheck,
+   OrderDoorCheck, CreditCrunchCheck, MapCheck, PriceLevelCheck) take the same path, main's condition and main's number, where my first version took
+   the landlords' own alone. Reds still of today's source: titles stay: the month throws (retire refused); the lots' money all Real Estate's 10;
+   savings out of reach 11 (below); the fire takes what a demolition is ordered for 1; the fire spares owned homes (as reviewed) 21.
 
 Also **PriceLevelCheck**'s kinds: a history series' kind (nominal or real) was read off its own values, halved or not, so a fund a city never opened,
 all zeros, was "real" at one level and nominal at the other (--twin-played: the cities part at month 15 by rounding, as on main, and one of the eight
@@ -491,10 +478,7 @@ then never opens the fund). Read now on copies whose every entry is one, by Hist
 10. **HBS1's whole state** (0.9.232's SaveFileCheck, 4 reds): a used game that founds another city kept the home's charges, rate and month of the last;
     HouseholdBalance.reset() clears them. A founding month has no lender's terms.
 11. **CreditCrunchCheck** (a played city, seed 13). Its cut to the doubling valve ends on single doors, each step the last door's own room, where it had
-    stepped by the most any dwelling had taken and the check then measured by the least. Its other fixture, "the landlords asked for homes the bank had
-    no capital to lend on", is found in the played town, not caused: two builds of mine that differ by what becomes of 1e-9 of a home reach m150 with
-    room for 312.4 and 466.7 households; in the first 23 crunch months have the landlords asking and the bank short, in the second none. A known-reds
-    row names HT1-H (harness fixtures that find their condition in a played city).
+    stepped by the most any dwelling had taken and the check then measured by the least. Its other fixture: the second look's item 4.
 12. **IssueCapCheck** (ASH4-A's, 0.9.236; 11 reds on the merge). Its sections 2 and 6 found the short sale in Ashbourne: four times the households' spare
     was more than every bid. Where families buy homes the landlords owe the bank less, and the bank's room for the city's paper (24,952k) is over that
     issue (20,083k): it clears at fair. The sale is now caused: an issue of four times the spare, the bank's room and the firms' idle cash, read before it

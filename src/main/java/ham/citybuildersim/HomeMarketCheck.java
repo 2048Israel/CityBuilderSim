@@ -116,10 +116,12 @@ import java.util.Map;
  *  37. A TITLE IS ITS HOME AND ITS WEIGHT OF THE FACILITY: the titles of a project are its whole capital, a project sold out leaves Real Estate
  *      nothing of it, and the mortgages its titles secured are repaid with it.
  *  38. WHAT A MANAGER DOES IS ITS SALE, WHAT IT PAYS ON FOR AN OWNER IS NOT: the sales tax on the one, none on the other.
- *  39. WHAT EACH LOAN PAYS: a position carries its loans' own payments, which another loan joining changes by nothing; loans made in different terms are
- *      kept apart, so one repaid stops paying; a renewal strikes again only what renews.
- *  40. A HOME DESTROYED: the titles of a structure lost go with it, whoever held them; the lot is its owner's money, the loan is paid out of it, then
- *      out of what the owner has saved, and what neither reaches is the bank's loss; every dollar is somebody's, and the city plays on.
+ *  39. WHAT EACH LOAN PAYS: the loans of one month, kind, posted rate and amortization are one contract and no others are merged; held with any others
+ *      each keeps its own schedule, renewal and last payment to the bit, and the sum of them is the exact debt; what is unpaid stands beside it, at its rate.
+ *  40. A HOME DESTROYED: the titles of a structure lost go with it, whoever held them; the lot and what the owner has saved pay the loan, and it owes the
+ *      rest as it did, on no home: the same contract, paid, left behind, or defaulted on as the loan of a home is, the bank's loss only then.
+ *  41. WHAT IS COMMON IS SHARED OVER WHAT STANDS: a project's account and its facility hold the titles' share the moment a structure is completed, taken
+ *      down or lost or a remnant changes hands; the bill, and the city that loads, have it with nobody buying.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -890,7 +892,7 @@ public class HomeMarketCheck {
             change.accept(bad);
             return refusedIAE(() -> back.restoreHomePositions(mark, bad));
         };
-        check("a restore refuses a contract out of its order", refuses.apply(l -> l.remove(3)));
+        check("a restore refuses a contract out of its order", refuses.apply(l -> l.remove(3)) && refuses.apply(l -> java.util.Collections.swap(l, 3, 4)));
         check("...one that owes less than nothing or no number", refuses.apply(l -> l.get(3).owes = -1) && refuses.apply(l -> l.get(3).rate = Double.NaN) && refuses.apply(l -> l.get(3).pays = Double.POSITIVE_INFINITY));
         check("...one with more payments left than its life, or with none of it", refuses.apply(l -> l.get(3).left = AM + 1) && refuses.apply(l -> l.get(3).amortization = 0));
         check("...a loan on a contract it has not", refuses.apply(l -> l.remove(l.size() - 1)));

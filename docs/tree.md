@@ -74,7 +74,9 @@ adds its line here, not in `CLAUDE.md`.
         HomeMarket.java            HO1's one month of buying and selling homes: charges, quotes and V_L, seller
                                    cohorts (estate, outbound, default) in lots, the closing in aggregate, the common
                                    accounts' ownership shares, and what is saved; no person, home or loan has a record
-        HomeMarketCheck.java       HO1: sections 1-31, from the annuity to sixty-six months of a trading city's books
+        HomeContracts.java         the owners' loans by contract: one month's loans of a kind, rate and amortization, what a
+                                   dollar first lent on each owes and pays; held by every position that carries it, saved
+        HomeMarketCheck.java       HO1: sections 1-41, from the annuity to sixty-six months of a trading city's books
         HousingChoiceCheck.java, HousingMarketCheck.java
                                    caused choice, rent, budget, construction and native continuation proofs;
                                    actual historical/present-day catalogue report and integrated profiles
