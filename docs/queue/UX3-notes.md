@@ -112,7 +112,7 @@ pixel for pixel:
 |---|---|---|---|
 | slot 1, month 115 | 123 / 124 | 118 (10 the same whole) | city, map (the row); city-inbox (the drawer's bar gone, letters, then alerts); the six Trade pages (the cards gone); four Sectors pages, see below |
 | young town, month 36 | 132 / 135 | 114 (10 whole) | city, map, city-inbox; four Sectors pages, see below |
-| big city, month 2,406 | BIG | BIG | BIG |
+| big city, month 2,406 | 134 / 136 | 90 (11 whole) | city (the row; main's two [!] toasts are gone from its corner, the same toasts as a sliver of the gutter on Build's overview), map, city-inbox; the bank's 17 pages and Trade's six (the cards gone, the page moved up: `bank` looked at); four Sectors pages, see below |
 
 Branch only: `city-alert`, `city-alerts` (and the young town's `city-inbox-whole`, its list now longer than the window);
 main only: `city-drawer`.
