@@ -1,4 +1,4 @@
-# AlertsCheck.java - 996 lines · 40 methods · 6 constants · harnesses
+# AlertsCheck.java - 997 lines · 40 methods · 6 constants · harnesses
 
 `ham/citybuildersim/AlertsCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -85,7 +85,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 944 | **type** `public class AlertsCheck` | The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind. |
+| 53 | 945 | **type** `public class AlertsCheck` | The alert row's model: one mark a kind, in order, put away and back by the rules, and every warning of the game a kind. |
 | 59 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 64 | 4 | `static void report(String label, boolean ok, String detail)` |  |
 | 69 | 5 | `static void quietly(Runnable r)` |  |
@@ -183,7 +183,7 @@
 | 758 | 3 | `static Alerts.Reading reads(CityNeeds.Need need)` |  |
 | 762 | 38 | `static void theAdviceIsTheNeeds()` |  |
 
-### THE CITIES, AND WHAT CAUSES EACH KIND (lines 801-996)
+### THE CITIES, AND WHAT CAUSES EACH KIND (lines 801-997)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -195,6 +195,6 @@
 | 844 | 12 | `static Field field(Class<?> type, String name)` |  |
 | 857 | 7 | `static void set(Object of, String name, Object value)` |  |
 | 866 | 7 | `static<T> T get(Object of, String name)` |  |
-| 879 | 98 | `static Alerts.Reading cause(Game g, Alerts.Kind kind)` | One kind's condition caused on a city, and its reading after: the figure itself where a month would overwrite the cause. |
-| 979 | 17 | `static void year(Game g, String series, Number was, Number is)` | Three years of the record as a city keeps it, the last of them down from `was` to `is`, prices level. |
+| 879 | 99 | `static Alerts.Reading cause(Game g, Alerts.Kind kind)` | One kind's condition caused on a city, and its reading after: the figure itself where a month would overwrite the cause. |
+| 980 | 17 | `static void year(Game g, String series, Number was, Number is)` | Three years of the record as a city keeps it, the last of them down from `was` to `is`, prices level. |
 

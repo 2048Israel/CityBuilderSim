@@ -1,8 +1,9 @@
 # MKR2 — the draw hands over what it says it took, and a residue is no household (PH1): notes
 
 Built by Claude (MKR2, headless, started by the orchestrator) on batch/MKR2, cut
-from origin/main 6a6fedd37 (0.9.229, UX2) and merged to 0.9.233 (UX3). Reviewed
-at 6f3a08694 (REV-MKR2, six P1s, all mended: A2, B2, B4, D). Two briefs, kept apart here and in the commits: MKR2's row of `QUEUE.md`,
+from origin/main 6a6fedd37 (0.9.229, UX2) and merged to 0.9.234 (KTO1). Reviewed
+at 6f3a08694 (REV-MKR2, six P1s: A2, B2, B4, D) and at 648d7d38c (two left: the words
+of a city measured in part, and the saved slot; both B2). Two briefs, kept apart here and in the commits: MKR2's row of `QUEUE.md`,
 and PH1's, `docs/queue/PH1.md` (ASH4-A's helper, 2026-11-23). The manual is not
 this batch's.
 
@@ -152,9 +153,21 @@ Calls:
 - ★ `capitalCeiling` moves as the debt it is struck on: an orphan never claims it, a
   charged-off household leaves without it. It is not carried when the rule is off
   (every cell's is infinite). `meansIncome` goes to the heirs with the holdings.
+- ★ **A measure of some is not a word about all** (REV-MKR2 at 648d7d38c, 1): ten fed
+  couples and a thousand newcomers read measured at hunger 0, and the words said
+  everybody. `getUnmeasuredPeople()` is who is here, buys their own food and was not
+  at the sale (the prison feeds its own), and every word says it is of the people
+  measured and how many are not (`CityNeeds.unmeasured()`, shown from half a person).
+  A growing city has some every month; its share was always of the rest.
+- ★ **The slot keeps its meaning** (REV-MKR2 at 648d7d38c, 2; the orchestrator's call: no
+  floor bump). `totalPeople`, the third from last of the row array and the last of the
+  cells', is everybody here at the strike, as a save of format 67 always held it, struck
+  by main's own line. The people measured are a value of their own,
+  `DataSave.hungerMeasured`, null on a save from before it. Such a save reads as it read
+  itself: measured on everybody it counted in a city that has made a sale (a cell with
+  a basket asked for), on nobody in one that has made none. One month later it is struck.
 - Nothing is made and nothing lost by the carry, and it touches no money: the money
-  audit is untouched. No save field, no format change: `totalPeople` is saved as it
-  was and is now the people measured.
+  audit is untouched. One new saved value, no format change.
 - Looked at and left: `strikeHousingBudgets` reads the cell's last figures for
   what a household can pay. It is HO1's; nothing of it was seen to part the twins.
 
@@ -165,10 +178,10 @@ all came since the sale):
 |---|---|
 | `getHungerRate()`, `getHungerPricedOut()`, `getHungerShortOfStock()` | 0, as a figure for the model |
 | `Health` (by `Game`), `CausesOfDeath` | no sickness and no death from it: nobody is sick of a hunger nobody measured |
-| `CityNeeds.food()` | level 0, not listed, "nobody measured yet" |
-| `Pieces.hunger()` (WHO GOES WITHOUT) | "no sale measured yet", "Nobody here was in the city at the last sale." |
-| `PeopleScreen` GOING SHORT | "—" and the same sentence, in the quiet tone |
-| `SummaryScreen` HUNGRY watch | not raised |
+| `CityNeeds.food()` | level 0, not listed, "nobody measured yet"; measured in part, "everybody measured fed · 1,000 not measured yet", and the same tail on a share |
+| `Pieces.hunger()` (WHO GOES WITHOUT) | "no sale measured yet", "Nobody here was in the city at the last sale."; in part, "nobody measured ate less than a basket" and "Of the people here, 1,000 not measured yet." |
+| `PeopleScreen` GOING SHORT | "—" and the same sentence, in the quiet tone; in part, "everybody measured can eat · 1,000 not measured yet" |
+| `SummaryScreen` HUNGRY watch | "nobody measured yet"; in part, "nobody measured", the tooltip with the rest |
 | `HistorySave` series | nought, as a month before any sale always was |
 | `ServicesScreen` "Hunger: none" | left: it is the points hunger adds to the sick rate, truthfully nought |
 
@@ -177,25 +190,26 @@ all came since the sale):
 | Harness | Section | On main's lines |
 |---|---|---|
 | `OutsideCheck` | 4b, 14 assertions: a pool one digit up, one down, 40 seeded towns over a year, a 2^-43 a save holds, a ten-thousandth of a person kept, seven entrants off EI | 4 red: 410 of 440 months made a group from a residue |
-| `HouseholdFlowCheck` | 9, 44 assertions: dust (2^-43) into a hungry cell, a real hungry cell joined, the hungry leaving, leavers, a quiet month, meansIncome, capitalCeiling; and REV-MKR2's: hungry widows among fed singles and the reverse (by the flow, asserted: the first fixture's slot was the adults' deaths, and went through the pool), a pool into smaller homes, newcomers outside the share, an influx with no food for it, a town of newcomers alone | 11 red on main; 11 red on 6f3a08694 (186.2 for 180, 93.1 for 90, .854 for .826, 11.79 for 18, 288 for 280, .333 for .5, two without a reading...) |
+| `HouseholdFlowCheck` | 9, 52 assertions: dust (2^-43) into a hungry cell, a real hungry cell joined, the hungry leaving, leavers, a quiet month, meansIncome, capitalCeiling; and REV-MKR2's: hungry widows among fed singles and the reverse (by the flow, asserted: the first fixture's slot was the adults' deaths, and went through the pool), a pool into smaller homes, newcomers outside the share, an influx with no food for it (its words before its first sale, at it and after), a town of newcomers alone | 4 red with the words of everybody; 11 red on main; 11 red on 6f3a08694 (186.2 for 180, 93.1 for 90, .854 for .826, 11.79 for 18, 288 for 280, .333 for .5, two without a reading...) |
 | `HungerCheck` | 3, 6 assertions: a founded city's FOOD, WHO GOES WITHOUT, GOING SHORT and sickness without a reading, and the measured share shown | 4 red with `isHungerMeasured()` always true (and 2 of HouseholdFlowCheck's) |
+| `SaveFileCheck` | MKR2, 13 assertions: the slot, the value, a reload to the bit, a save without it of a city that has sold, its next month, a founding city's, one of people nobody sold to | red one at a time: not read back 1, the slot reinterpreted 2, old saves measured on nobody 2, on everybody 1 |
 | `MaterialsCheck` | 18, 7 assertions: the year, its last one and the holding after a reform | 3 red |
 | `DenominationCheck` | the twins, a month, a year, a decade; each line now opens with when it was read | 16 red; on the branch see D |
 
 Each section is red by its own mutation (that mend's lines alone put back).
 
-### B4. The checks, one harness at a time (main 0.9.233 merged in; memory read before each)
+### B4. The checks, one harness at a time (main 0.9.234 merged in; memory read before each)
 
 | Harness | Result |
 |---|---|
 | MarketClearCheck | 108 OK |
 | OutsideCheck | 125 OK |
-| HouseholdFlowCheck | 174 OK |
+| HouseholdFlowCheck | 182 OK |
 | HouseholdCheck, HouseholdMemoryCheck, HouseholdStageCheck | 307, 40, 92 OK |
 | GroceryCheck, RestaurantsCheck, OwnerCheck | 57, 41, 148 OK |
 | HungerCheck, HealthCheck, CausesOfDeathCheck, DeathCareFirstCheck | 112, 262, 219, 82 OK |
-| ReadPathCheck, AlertsCheck | 92, 251 OK |
-| SaveFileCheck, ReloadCheck | 1,648, 134 OK (a save and a reload equal to the bit) |
+| ReadPathCheck, AlertsCheck, GapOrderCheck | 92, 251, 34 OK (AlertsCheck causes FOOD by the measured people too) |
+| SaveFileCheck, ReloadCheck | 1,661, 134 OK (a save and a reload equal to the bit) |
 | MaterialsCheck | 234 OK |
 | DenominationCheck | 1,139 OK, 8 red: the decade (D); the year and the month after the reform are green |
 | BuildingStackCheck, FittingCheck, CardCheck, CreditCheck, EquityCheck, RefineryCheck | green |
@@ -319,5 +333,6 @@ of `carryTheFlows()`, and in the generated maps. HO1 keeps:
 Not this batch's; for the next edition. GOING SHORT on the People screen is the share
 of the people the last month's sale measured: a household that came since is in
 neither half of it, and a city nobody has shopped in yet shows "—" there, "no sale
-measured yet" on WHO GOES WITHOUT, and no FOOD row. A reform of the currency changes
+measured yet" on WHO GOES WITHOUT, and no FOOD row. Where some came since, the words are
+of "the people measured" and end in how many are not. A reform of the currency changes
 what the mills' planners remember with everything else.

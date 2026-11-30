@@ -920,6 +920,7 @@ public class AlertsCheck {
                 case HOMES -> set(g.getFamilies(), "stillUnplaced", 60.0);
                 case FOOD -> {
                     set(g.getHouseholdBalance(), "totalPeople", 1_000.0);
+                    set(g.getHouseholdBalance(), "measuredPeople", 1_000.0);
                     set(g.getHouseholdBalance(), "hungryPeople", 150.0);
                 }
                 case LAND -> g.getLandManager().setOwnedSqFt(g.getLandManager().getAllocatedSqFt());

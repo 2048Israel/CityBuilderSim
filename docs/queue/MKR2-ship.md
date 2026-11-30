@@ -7,8 +7,8 @@ step more or less than the draw said (one draw in eleven); it and `quote()` now 
 own sum to the bit. `Unemployment.reconcile()` put a pool's last digit in the off-EI group, a cell of 2^-43 households
 whose last hunger, means income and debt ceiling were the next arrivals'; the groups are scaled alike, a residue is
 nobody, and the year's investment income, the ceiling and the last sale go with the people who move. The share of hunger
-is of the people the last sale measured: a newcomer is in neither half of it, and a city nobody has shopped in reads no
-hunger and nowhere says everybody eats. DenominationCheck's year-later red was neither fault: `SpreadPlanner`'s year of
+is of the people the last sale measured, which a save now keeps beside everybody here (no floor move): a newcomer is in
+neither half of it, the screens say how many are not measured, and a city nobody has shopped in nowhere says everybody eats. DenominationCheck's year-later red was neither fault: `SpreadPlanner`'s year of
 margins (CY1) was money no reform divided, so a reformed city's Coke Ovens were asked for by a year in old money; it is
 divided. Its lines now open with when they were read, its month and year are green, and its decade parts where a
 budget's last digit regroups `HousingChoice`'s demands (HCT1). The trace moves. Waits on nothing.
