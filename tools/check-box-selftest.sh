@@ -49,7 +49,7 @@ cat > bin/fake-ssh <<'STUB'
 while [ "$#" -gt 0 ]; do case "$1" in -o) shift 2 ;; -n) shift; exec < /dev/null ;; *) break ;; esac; done
 [ "$1" = box ] && [ ! -e "$TA/boxdown" ] || exit 255
 [ "$2" != true ] || exit 0
-sh -c 'echo $$ > "$TA/ssh.pid"; exec cat' | HOME="$TA/boxhome" sh -c "$2"   # ssh.pid killed is the connection dropped
+sh -c 'echo $$ > "$TA/ssh.pid"; exec cat' | env -u CBS_KNOWN_REDS -u CBS_GATE_NIGHTLY -u JDK_JAVA_OPTIONS HOME="$TA/boxhome" sh -c "$2"   # ssh.pid killed is the connection dropped
 STUB
 printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "$TA/bus.log"\n' > bin/bus
 chmod +x bin/*; echo 50 > pct
