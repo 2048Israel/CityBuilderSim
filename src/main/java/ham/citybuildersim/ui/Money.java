@@ -197,8 +197,8 @@ public final class Money {
      * past a reviewer and never past a player.
      *
      * So the mark REPLACES the sign rather than sitting in front of it, and
-     * a negative keeps its minus outside: "-$5" becomes "-US$5" rather than
-     * "US$-5". SIGN-AWARE since FM1 (Currency.marked()): the city's sign may be
+     * a negative keeps its minus outside: "−$5" becomes "−US$5" rather than
+     * "US$−5". SIGN-AWARE since FM1 (Currency.marked()): the city's sign may be
      * after the figure ("2.6M kr"), and the foreign mark is always before it -
      * "US$2.6M" whatever the city's sign is. With the "$" before, the text is
      * what this always wrote.
@@ -225,7 +225,7 @@ public final class Money {
     /**
      * A movement, signed - and a zero movement is written without one.
      *
-     * "-$0" reads as a direction, and there was not one. Same rule as the
+     * "−$0" reads as a direction, and there was not one. Same rule as the
      * treasury bridge, which learned it first.
      * A figure that rounds to no dollars prints "$0", and only that one (EP2).
      */

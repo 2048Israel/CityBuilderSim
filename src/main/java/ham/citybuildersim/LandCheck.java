@@ -1983,7 +1983,7 @@ public class LandCheck {
         Game buyer = dollarCity("landcheck-receipt");
         LandParcel plot = buyer.landShelf().get(0);
         double rate = buyer.getForeignAccounts().getRate();
-        String here = buyer.getCurrency().qualifiedSymbol();
+        String here = buyer.getCurrency().symbol();
         assertTrue("fixture: the plot is bought", buyer.buyLandParcel(plot.getId()));
         String receipt = buyer.getLastLandReceipt();
         System.out.println("   " + receipt);

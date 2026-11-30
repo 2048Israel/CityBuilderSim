@@ -45,8 +45,8 @@ import static ham.citybuildersim.ui.Pieces.*;
  * the rollover's cash Rollover.Plan's, the bond market's sums BondMarket's.
  * One verdict each: TREASURY in NEEDS YOU's colour, OWED red only when the
  * market has priced the city out, NEXT DUE by FALLS DUE's line, the service
- * bands CityNeeds' constants. Local money is written D$ throughout, because
- * the tab shows dollars too.
+ * bands CityNeeds' constants. Local money is written in the city's one sign
+ * (UX8), and dollars "US$".
  *
  * The shell sets the area and page back to the hub (financeArea,
  * financePage; its resetSection()) before the rail and the header's money

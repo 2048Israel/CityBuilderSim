@@ -5305,7 +5305,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 String closed = "▸ " + year.year() + " · " + year.months() + (year.months() == 1 ? " month" : " months");
                 check("year " + year.year() + " starts shut with its recorded month count", bench.chipWith(closed::equals) != null);
                 check("year " + year.year() + " shows FundView's net in its fold line", has(bench.signature(), label("Net realized + income "
-                        + ham.citybuildersim.ui.Pieces.pnl(g.getCurrency().qualifiedSymbol(), year.net(), Double.NaN).text())));
+                        + ham.citybuildersim.ui.Pieces.pnl(g.getCurrency().symbol(), year.net(), Double.NaN).text())));
                 check("year " + year.year() + " has its months hidden while shut", year.lines().stream().map(FundView.Line::month).distinct()
                         .noneMatch(m -> has(bench.signature(), label(CityCalendar.format(m)))));
                 int before = bench.signature().size();
