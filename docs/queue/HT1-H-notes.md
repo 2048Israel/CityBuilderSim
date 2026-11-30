@@ -18,8 +18,9 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
   as the launch brief permits. The builder keeps decisions, diff review,
   records and commits. Helpers cannot commit or weaken assertions.
 - ★ Real model defects are queued separately, without a model mend here.
-  FC3's TownGridCheck, HO1's CreditCrunchCheck, and MKR2/DK1's old-label
-  rows remain with their builders and are not repaired by this batch.
+  While in flight, FC3's TownGridCheck, HO1's CreditCrunchCheck, and
+  MKR2/DK1's old-label rows stay with their builders. Later starter
+  assignments after a ship are recorded in integration notes below.
 - ★ Stop taking new harnesses at 2026-12-01 09:00 local machine time.
   Any unfinished rows transfer by the ship file to a checked-unused HT1-H2
   queue row before the UI queue section. Never edit QUEUE.md directly.
@@ -149,6 +150,28 @@ baseline and late-window archives above. The three HT1-H CurrencyCheck rows
 are mended and retire through the ship file; no other rows retire here.
 
 ## Checks and integration
+
+### FC3 integration — 0.9.237
+
+Merged origin/main `0f89da9c0` after FC3 shipped, at a safe boundary with
+EducationCheck held and no helper job active. Only generated harness/map
+indexes conflicted; they are regenerated after compiling the merged source.
+The inherited model/record changes are main's, not an owned model delta.
+The registry now has 62 HT1-H rows: FC3 adds TownGridCheck's section-4
+no-new-order premise (16 Duplexes ordered between read and advance,
+41→57 on site; Substation 1143.05 versus 1163.14 planned points), BondCheck
+section 2's uncovered 5000k book (both clearing readings NaN at m25), and
+PriceLevelCheck's h.capitalTaxWrittenOff horizon mismatch (all zeros through
+m14, prefix classified across 120 months; factor write-off at m109).
+Starter mail `20261130-175410-769-orchestrator-9e7d` explicitly assigns all
+three after FC3's ship; TownGridCheck is now in scope because FC3 is no
+longer in flight. The mail was read/done. No routine progress mail sent.
+Merged-source `--fast` exits 0: compile 156 seconds, maps regenerated,
+Stale 0 firm / 218 soft, tree checks passed. The parent-owned job
+(Bash PID 335182, session 20196, timeout 7200 seconds) is terminal.
+Log: `target/ht1-h/merge237-fast.log`, of `c08a22fc7` plus main
+`0f89da9c0`. Source diff against new main contains only FundCheck,
+PlanCheck and CurrencyCheck; there is no owned model delta.
 
 Initial tree clean; branch and origin/main both at the launch commit above.
 `tools/batch-id.sh HT1-H` accepts the unmerged batch.
