@@ -1508,6 +1508,14 @@ public final class LandMap {
         return null;
     }
 
+    /** The type id of the building a painted plot holds (UX5, the map's card), as plotWords() names it; -1 for a plot with none. */
+    public static int buildingAt(TilePainter.Input in, TilePainter.Painted p, int plot) {
+        if (plot < 0 || plot >= TilePainter.PLOTS || p.use[plot] != TilePainter.BUILDING) return -1;
+        int b = p.bld[plot] - 1;
+        if (b < 0 || b >= p.buildings || p.btype[b] < 0 || p.btype[b] >= in.types.length || in.types[p.btype[b]] == null) return -1;
+        return in.types[p.btype[b]].id();
+    }
+
     /** A terminal's quay in the hover (0.7.97): where its ships come alongside. */
     public static final String QUAY_WORDS = "Quay: a terminal's berth, where its ships come alongside";
 

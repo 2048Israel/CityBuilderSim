@@ -9488,6 +9488,117 @@ public final class CityMap {
         if (pk != null && pk[k] != null) for (int b : pk[k]) if (b >>> BOX_TYPE_SHIFT < out.length) out[b >>> BOX_TYPE_SHIFT]++;
     }
 
+    /* =====================================================================
+       WHAT STANDS WHERE (UX5, 2026-11-30; docs/queue/UX5.md)
+
+       The map's card and its lit sets ask which buildings the map draws and
+       where. Each is read off what the painter draws from - the district's
+       plan and its band's packing, the yards, the works on the shore, the
+       mines and wells on their sites - and nothing is planned for it: a
+       district whose plan is not drawn answers that it is not, and the asker
+       reads it again once its tiles are. MapHooksCheck holds it against the
+       painter's own buildings, plot for plot.
+       ===================================================================== */
+
+    /** A building as the map draws it: its type's id and its box in plots, w x h from (x, y); one on a deposit's sites is a box a site, the site's square. */
+    public record Standing(int type, long x, long y, int w, int h) {
+        /** Whether a plot is in its box. */
+        public boolean holds(long px, long py) { return px >= x && py >= y && px < x + w && py < y + h; }
+    }
+
+    /** A district's square's first plot. */
+    public long[] originOf(District d) { return new long[] { (baseDX + d.dx) * DISTRICT, (baseDY + d.dy) * DISTRICT }; }
+
+    /** The districts that count any building of the types wanted, or have sites worked by one, in the map's order: the ones a lit set is looked for in. The screen's thread. */
+    public List<District> districtsWith(boolean[] wanted) {
+        if (!sitedPlaced) placeSited(totals());
+        List<District> out = new ArrayList<>();
+        for (District d : districts) if (countOf(d, wanted) > 0 || sitesWith(d, wanted)) out.add(d);
+        return out;
+    }
+
+    /** How many buildings of the types wanted a district counts (a works on several sites once, in its first site's district). */
+    public static long countOf(District d, boolean[] wanted) {
+        long n = 0;
+        for (int t = Math.min(wanted.length, d.counts.length) - 1; t >= 0; t--) if (wanted[t]) n += d.counts[t];
+        return n;
+    }
+
+    /** Whether any of a district's sites is worked by a type wanted. */
+    private static boolean sitesWith(District d, boolean[] wanted) {
+        for (int[] run : d.siteRuns) {
+            if (run == null) continue;
+            for (int a = 1; a < run.length; a += 3) if (run[a] >= 0 && run[a] < wanted.length && wanted[run[a]]) return true;
+        }
+        return false;
+    }
+
+    /** District d's buildings of the types wanted as the map draws them, into out: its plan's boxes, its band's packing and the sites of its ground. False, and nothing added, while its plan is not drawn. The screen's thread. */
+    public boolean standingIn(District d, boolean[] wanted, List<Standing> out) {
+        if (!planned(d)) return false;
+        Drawn plan = drawnOf(d);
+        long[] from = originOf(d);
+        if (plan != null) standingIn(plan.boxes, from, wanted, out);
+        int[][] packed = packedIn(d);
+        if (packed != null) standingIn(packed, from, wanted, out);
+        for (DrawnSite s : siteList(d.dx, d.dy)) {
+            if (s.mine >= 0 && s.mine < wanted.length && wanted[s.mine]) {
+                out.add(new Standing(s.mine, s.x0, s.y0, (int) (s.x1 - s.x0 + 1), (int) (s.y1 - s.y0 + 1)));
+            }
+        }
+        return true;
+    }
+
+    private static void standingIn(int[][] boxes, long[] from, boolean[] wanted, List<Standing> out) {
+        for (int k = 0; k < boxes.length; k++) {
+            if (boxes[k] == null) continue;
+            long tx = from[0] + (k % TILES_A_SIDE) * World.TILE, ty = from[1] + (k / TILES_A_SIDE) * World.TILE;
+            for (int b : boxes[k]) {
+                int type = b >>> BOX_TYPE_SHIFT;
+                if (type < wanted.length && wanted[type]) {
+                    out.add(new Standing(type, tx + (b & 31), ty + ((b >> 5) & 31), ((b >> 10) & 31) + 1, ((b >> 15) & 31) + 1));
+                }
+            }
+        }
+    }
+
+    /** ...and those no district's plan holds: the railway's yards and the works on the shore. */
+    public void standingApart(boolean[] wanted, List<Standing> out) {
+        List<long[]> yards = runs.yards();
+        for (int i = 0; i < yards.size(); i++) {
+            int type = yardTypeOf(i);
+            long[] y = yards.get(i);
+            if (type >= 0 && type < wanted.length && wanted[type]) out.add(new Standing(type, y[0], y[1], (int) y[2], (int) y[3]));
+        }
+        for (CityShore.Work w : shore.works()) {
+            if (w.type() >= 0 && w.type() < wanted.length && wanted[w.type()]) out.add(new Standing(w.type(), w.x0(), w.y0(), w.w(), w.h()));
+        }
+    }
+
+    /** The building of a type that stands on a plot, as the map draws it, or null: no such building there, or the plans about it not drawn. The screen's thread. */
+    public Standing standingAt(int type, long x, long y) {
+        if (type < 0) return null;
+        boolean[] wanted = new boolean[Math.max(types.length, type + 1)];
+        wanted[type] = true;
+        List<Standing> found = new ArrayList<>();
+        standingApart(wanted, found);
+        District d = districtOfTile(Math.floorDiv(x, World.TILE), Math.floorDiv(y, World.TILE));
+        if (d != null) {
+            standingIn(d, wanted, found);
+            // A site's square is listed with the district its middle lies in, and may reach over its edge.
+            for (int b = -1; b <= 1; b++) {
+                for (int a = -1; a <= 1; a++) {
+                    if (a == 0 && b == 0) continue;
+                    for (DrawnSite s : siteList(d.dx + a, d.dy + b)) {
+                        if (s.mine == type) found.add(new Standing(type, s.x0, s.y0, (int) (s.x1 - s.x0 + 1), (int) (s.y1 - s.y0 + 1)));
+                    }
+                }
+            }
+        }
+        for (Standing s : found) if (s.holds(x, y)) return s;
+        return null;
+    }
+
     /** Which of a tile's plots the city owns: a tile owned wholly or not at all in one test (the grid's cover at level 5), the rest from the grid's leaves under it (spec-grid 2.4). */
     public void tileOwnership(long tx, long ty, boolean[] out) {
         int own = cover(land.grid().cover(5, tx, ty));

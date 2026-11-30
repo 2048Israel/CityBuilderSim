@@ -896,7 +896,6 @@ public final class FollowBench {
         ui.prefs.setResourcesOnMap(!ui.prefs.isResourcesOnMap());
         ui.prefs.setBordersOnMap(!ui.prefs.isBordersOnMap());
         ui.prefs.setTradeRoutesOnMap(!ui.prefs.isTradeRoutesOnMap());
-        ui.prefs.setMapLegendFolded(!ui.prefs.isMapLegendFolded());
         ui.prefs.save(ui.game.getGameFiles());
         add(out, "in the copy, the prefs in memory that the clicks changed are the copy's: the player's are as they were, every value",
                 gson.toJson(player).equals(values) && !player.isDrawerPinned() && !player.isConstructionOpen());

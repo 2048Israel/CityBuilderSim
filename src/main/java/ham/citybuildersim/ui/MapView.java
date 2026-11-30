@@ -1246,13 +1246,99 @@ final class MapView {
         planeBorders(gc, f);
         worldLines(gc, f);
         overlays(gc, f);
+        if (expanded && !landTools) lit.draw(gc, f, shownMap);      // (UX5) what a page lit, over the map's own picture
         tradeArrows(gc);
         drawRings(gc);
         partnerLabel(gc, f);
         drawBox(gc);
         placeBuyCard();
         placeNationCard();
+        if (onDrawn != null) onDrawn.run();
         drawReady();
+    }
+
+    /* =====================================================================
+       THE BUILDINGS (UX5, 2026-11-30; docs/queue/UX5.md)
+
+       The plain ground's two hooks for the pages: a click on it reports the
+       building under it (cardsOn()), and a page lights a set of them
+       (light(), drawn by MapLit). Both are the plain ground's: the land
+       office's clicks are its offers', and its map lights nothing. How the
+       map draws its ground is not touched by either.
+       ===================================================================== */
+
+    private final MapLit lit = new MapLit();
+
+    /** Told the building a click on the plain ground found, null for none (MapCards). */
+    private java.util.function.Consumer<CityMap.Standing> onBuilding;
+
+    /** Run when a frame has been drawn: what stands beside a building follows it (MapCards). */
+    private Runnable onDrawn;
+
+    /** Takes Esc on the plain ground before the frame does, true when it had something to close (MapCards). */
+    private java.util.function.BooleanSupplier onEscape;
+
+    /** The map's cards (MapCards): what a click reports to, what a frame drawn runs, and what Esc closes first. */
+    void cardsOn(java.util.function.Consumer<CityMap.Standing> clicked, Runnable drawn, java.util.function.BooleanSupplier escape) {
+        onBuilding = clicked;
+        onDrawn = drawn;
+        onEscape = escape;
+    }
+
+    /** Lights a set of buildings on the plain ground, or none (null). */
+    void light(MapBuildings.Lit set) {
+        if (lit.set(set)) requestDraw();
+    }
+
+    /** The building whose card is open, outlined; null for none. */
+    void markBuilding(CityMap.Standing s) {
+        if (lit.mark(s)) requestDraw();
+    }
+
+    /** What is lit and what the last frame drew of it (MapCards, the checks). */
+    MapLit lit() { return lit; }
+
+    /** The view's frame where the plane is drawn - where a building has a place on the screen - or null on the globe. */
+    MapFrame planeFrame() { return onGlobe() ? null : frame(); }
+
+    /**
+     * The building under a point of the plain ground as the map draws it - off the painter's own plots, so it is the one the
+     * hover names - or null: none there, a scale its buildings are not drawn one by one at, or its tile not painted yet.
+     */
+    CityMap.Standing buildingAt(double sx, double sy) {
+        if (!expanded || tiles == null || shownMap == null || onGlobe()) return null;
+        MapFrame f = frame();
+        if (f.level() != MapFrame.L0 && f.level() != MapFrame.L1) return null;
+        long x = (long) Math.floor(f.plotX(sx)), y = (long) Math.floor(f.plotY(sy));
+        long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
+        if (!tiles.ready(tx, ty)) return null;
+        long stamp = tiles.input(tx, ty, in);
+        TilePainter.Painted painted = tiles.painted(tx, ty, in, stamp);
+        TilePainter.Input pin = tiles.paintedInput(tx, ty);
+        int plot = (int) ((y - ty * World.TILE) * World.TILE + (x - tx * World.TILE));
+        int type = LandMap.buildingAt(pin == null ? in : pin, painted, plot);
+        if (type < 0) type = atSeaAt(painted.sea[plot] & TilePainter.SEA_WORK);
+        if (type < 0) return null;
+        CityMap.Standing s = shownMap.standingAt(type, x, y);
+        return s != null ? s : new CityMap.Standing(type, x, y, 1, 1);
+    }
+
+    /** The kind that a plot's work at sea is: a platform's jacket, or one of its wells; -1 for the rest. */
+    private int atSeaAt(int work) {
+        if (work != TilePainter.JACKET && work != TilePainter.WELL) return -1;
+        for (BuildingsTemplate t : ui.game.getBuildingManager().getTemplates()) {
+            if (work == TilePainter.JACKET ? t.isPlatform() : t.isPlatformWell()) return t.getId();
+        }
+        return -1;
+    }
+
+    /** Whether a building the map drew still stands where it was: true while the plans about it are being drawn. */
+    boolean stillStands(CityMap.Standing s) {
+        if (shownMap == null || tiles == null) return false;
+        if (!tiles.ready(Math.floorDiv(s.x(), World.TILE), Math.floorDiv(s.y(), World.TILE))) return true;
+        BuildingVisual.Type[] types = shownMap.types();
+        if (s.type() >= types.length || types[s.type()] == null || !types[s.type()].drawn()) return ui.game.getBuildingManager().getQuantity(s.type()) > 0;
+        return shownMap.standingAt(s.type(), s.x(), s.y()) != null;
     }
 
     /* =====================================================================
@@ -3649,7 +3735,11 @@ final class MapView {
      */
     private void click(double sx, double sy, boolean shift) {
         // (UX2) The plain ground picks nothing: its click is not the land office's, whose picks, cards and side the click would move.
-        if (expanded && !landTools) return;
+        // (UX5) It reports the building clicked, or none.
+        if (expanded && !landTools) {
+            if (onBuilding != null) onBuilding.accept(buildingAt(sx, sy));
+            return;
+        }
         // A nation's dot, or its land where the city's plane is not drawn (WN2): its card, and nothing else.
         if (!shift && nationClick(sx, sy)) return;
         Game g = ui.game;
@@ -3765,6 +3855,8 @@ final class MapView {
         List<String> lines = new ArrayList<>();
         if (what != null) lines.add(what);
         lines.addAll(LandMap.hoverWords(land, market, ui.game.getLandManager().getLandmasses(), x, y, CARD_FIELDS));
+        // (UX5) ...and over a building on the plain ground, what a click does.
+        if (!landTools && what != null && buildingAt(sx, sy) != null) lines.add(NationsMap.CLICK_FOR_CARD);
         // ...and over an offer, how to buy it (0.7.137, board 4); over ground that is no offer's but may be picked, or is, the
         // ground's own words (BL1).
         if (os >= 0 && canPick()) lines.add(CLICK_TO_BUY);
@@ -4250,7 +4342,8 @@ final class MapView {
      * offer (B7). True when it took the key.
      */
     boolean cardKey(javafx.scene.input.KeyEvent e) {
-        if (!landTools) return false;
+        // (UX5) The plain ground's: the building's card, or a set lit by hand, closes before the frame's own Esc.
+        if (!landTools) return e.getCode() == KeyCode.ESCAPE && onEscape != null && onEscape.getAsBoolean();
         KeyCode k = e.getCode();
         // A nation's card first (WN2): there is only ever one card, so this and the buying card's rule never both apply.
         if (k == KeyCode.ESCAPE && nationBox != null && nationBox.isVisible()) {
@@ -5428,7 +5521,9 @@ final class MapView {
         nationBox = new VBox(NATION_CARD_GAP);
         Kept.give(nationBox.managedProperty(), false);
         Kept.give(nationBox.visibleProperty(), false);
-        bigBox = new StackPane(legend, buyBox, nationBox, card);
+        bigBox = new StackPane(legend, ui.frame.cards.legend, buyBox, nationBox, ui.frame.cards.card, card);
+        StackPane.setAlignment(ui.frame.cards.legend, Pos.TOP_LEFT);
+        StackPane.setAlignment(ui.frame.cards.card, Pos.TOP_LEFT);
         StackPane.setAlignment(card, Pos.TOP_LEFT);
         StackPane.setAlignment(buyBox, Pos.TOP_LEFT);
         StackPane.setAlignment(nationBox, Pos.TOP_LEFT);
@@ -5567,8 +5662,8 @@ final class MapView {
         showIf(trucksLine, false);
         // The legend folds (WN2; Jerus: "legend should be collapsable"): its head line takes the click, and the body - the entries, the
         // ships' and trucks' lines and the note - stays mouse-transparent as the whole box was, so a drag or a click on the map under
-        // them goes through. The box itself has no background and picks only through its head (setPickOnBounds(false)); the dark ground
-        // is the head's and the body's, so the folded head is a small rounded box of its own.
+        // them goes through. The box itself has no background and picks only through its head (setPickOnBounds(false)). Since UX5 it folds
+        // whole, to the frame's button by the zoom.
         legendBody = new VBox(6, legendGrid, shipsLine, trucksLine, legendNote);
         Kept.give(legendBody.mouseTransparentProperty(), true);
         legendChevron.setMinWidth(Region.USE_PREF_SIZE);
@@ -5579,37 +5674,26 @@ final class MapView {
         legendHead = new HBox(6, legendChevron, legendWord, legendFoldHint);
         legendHead.setAlignment(Pos.CENTER_LEFT);
         Kept.give(legendHead.cursorProperty(), javafx.scene.Cursor.HAND);
+        // (UX5) The head folds it to the frame's button by the zoom, which opens it again: one fold, where UX2 left two.
         Kept.give(legendHead.onMouseClickedProperty(), e -> {
-            ui.prefs.setMapLegendFolded(!ui.prefs.isMapLegendFolded());
-            ui.prefs.save(ui.game.getGameFiles());
-            foldLegend();
+            ui.frame.keyShown(false);
             e.consume();
         });
+        legendHead.setStyle("-fx-background-color: #0b1118d9; -fx-background-radius: 6 6 0 0; -fx-padding: 7 10 0 10;");
+        legendBody.setStyle("-fx-background-color: #0b1118d9; -fx-background-radius: 0 0 6 6; -fx-padding: 7 10 8 10;");
         VBox box = new VBox(legendHead, legendBody);
         box.setMaxSize(Region.USE_PREF_SIZE, Region.USE_PREF_SIZE);
         box.setPickOnBounds(false);
-        foldLegend();
         return box;
     }
 
     /** The legend's head line, its chevron and its "click to fold" (WN2), and its body. */
     private HBox legendHead;
     private VBox legendBody;
-    private final Label legendChevron = new Label(), legendFoldHint = new Label(LEGEND_FOLD_WORDS);
+    private final Label legendChevron = new Label("▾"), legendFoldHint = new Label(LEGEND_FOLD_WORDS);
 
-    /** The head line's words when the legend is open, after its chevron and "Legend" (the board's .lh). */
+    /** The head line's words after its chevron and "Legend" (the board's .lh). */
     static final String LEGEND_FOLD_WORDS = "· click to fold";
-
-    /** The legend folded or open, as the player left it (GamePrefs.isMapLegendFolded()): the body shown or not, the chevron pointing down or right, and the head's ground rounded all round when it stands alone. */
-    private void foldLegend() {
-        boolean folded = ui.prefs.isMapLegendFolded();
-        legendChevron.setText(folded ? "▸" : "▾");
-        showIf(legendFoldHint, !folded);
-        showIf(legendBody, !folded);
-        legendHead.setStyle("-fx-background-color: #0b1118d9; -fx-background-radius: " + (folded ? "6" : "6 6 0 0") + "; -fx-padding: 7 10 "
-                + (folded ? "8" : "0") + " 10;");
-        legendBody.setStyle("-fx-background-color: #0b1118d9; -fx-background-radius: 0 0 6 6; -fx-padding: 7 10 8 10;");
-    }
 
     /** The legend laid out for a tier (0.7.135, spec-globe 3.7): its entries (legendEntries()), and the ships' line on the plane alone. */
     private void legendFor(int tier) {

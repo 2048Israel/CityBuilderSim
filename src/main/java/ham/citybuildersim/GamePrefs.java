@@ -210,12 +210,6 @@ public final class GamePrefs {
     public boolean isTradeRoutesOnMap()            { return tradeRoutesOnMap; }
     public void setTradeRoutesOnMap(boolean value) { this.tradeRoutesOnMap = value; }
 
-    /** Whether the expanded map's legend is folded to its head line (WN2; Jerus: "legend should be collapsable"). Open by default, and kept here so it stays as the player left it. */
-    private boolean mapLegendFolded = false;
-
-    public boolean isMapLegendFolded()            { return mapLegendFolded; }
-    public void setMapLegendFolded(boolean value) { this.mapLegendFolded = value; }
-
     /* ===================================================================
        THE FILE
        =================================================================== */
