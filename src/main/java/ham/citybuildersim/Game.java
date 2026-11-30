@@ -21879,9 +21879,16 @@ public class Game {
    private void keepTheFoundingState() {
        if (pendingWorkforce >= 0) populationManager.restoreWorkforce(pendingWorkforce);
        pendingWorkforce = -1;
+       // ...the wage table the founding struck, off the ladder the load has laid: the market's own are taken at the first press (layTheLadder()).
+       populationManager.setWagesPerType();
        families.adoptCarriedUnplaced();
        families.adoptCarriedDoubling();
+       // ...a game's Motoring outlives buildWorld(): the save's month of fuel, which at a founding is none, over another city's.
+       double[] fuel = carriedFuelMonth != null && carriedFuelMonth.length >= 3 ? carriedFuelMonth : new double[3];
+       motoring.restoreFuel(fuel[0], fuel[1], fuel[2]);
        homeFuel.restoreSale(carriedHomeFuelSale);
+       getSectors().freight().forgetRailService();
+       foreign.forgetMonth();
        getSectors().realEstate().restoreLoadedCapacity();
        getSectors().construction().restoreLoadedWorkFill();
        servicesManager.getUtilitiesHandler().restorePendingPower();
@@ -22784,7 +22791,7 @@ public class Game {
             moneyHearsTheMonth();   // R0f: after foreign accounts and the saved policy rate, so a load keeps an exhausted gold episode.
             hotMoney.restore(loaded.getCapitalFlows());
             hotMoney.restoreStopReason(loaded.getCapitalFlowsStopReason());   // an older save has none: blank, as it was (FW6)
-            hotMoney.setMonth(month);
+            if (!inFoundingMonth()) hotMoney.setMonth(month);
             bank.setForeignDeposits(hotMoney.getStock());
             // Absent from an older save: a city that never invested abroad.
             outward.restore(loaded.getOutwardInvestment());
@@ -23458,8 +23465,10 @@ public class Game {
          * Before the rebuild because the rebuild recomputes every sector
          * report, and those reports have to see the expense.
          */
-        economyManager.setLandPricePerSqFt(landManager.getPricePerSqFt());
-        pushLandByRelief();
+        if (!inFoundingMonth()) {
+            economyManager.setLandPricePerSqFt(landManager.getPricePerSqFt());
+            pushLandByRelief();
+        }
         // (An older save's contracts are read as their owners' at the end of the load, FB3.)
 
         /*
@@ -23991,8 +24000,10 @@ public class Game {
          * the month's top makes, after the bank's book and its concentration
          * are back (refreshBank() above); that top pushes its own over them.
          */
-        economyManager.getBusinessDebtManager().setConcentrationCharges(concentrationCharges());
-        economyManager.getBusinessDebtManager().updateRates();
+        if (!inFoundingMonth()) {
+            economyManager.getBusinessDebtManager().setConcentrationCharges(concentrationCharges());
+            economyManager.getBusinessDebtManager().updateRates();
+        }
         /*
          * ...AND THE CITY'S OWN RATE AS THE MONTH LAST STRUCK IT (0.7.14). The
          * lines above re-strike it from the cash the save holds, and the
