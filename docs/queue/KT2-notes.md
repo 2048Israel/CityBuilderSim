@@ -116,9 +116,10 @@ and the catalogue 14 forms for 3.
 - **KT3** (queued): the pages that do show weighings still pay a forecast a home,
   30 ms for Real Estate's Investors page. Not built: it is a getter of its own, in
   the model.
-- The gate box's `KeptTimingCheck` at `-Xmx2g` ends with a Java heap error at the
-  fund's Activity page (section 68): my queue's heap, not the nightly's; the tables
-  above stop at section 52.
+- `KeptTimingCheck` at the suite's 2 GB runs out of memory on the fund's Activity page
+  (section 68: 3,974 nodes) and hangs, on plain main 0.9.228 too: KTO1 and OX2 have it,
+  and the nightly of 2026-11-30 met it. So the tables above come from a scratch `main`
+  that runs its own sections to 52 and stops; nothing in section 52 reads what comes after.
 
 ## 5. For the manual
 
