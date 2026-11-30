@@ -45,7 +45,7 @@
 
 **Uses:** [ForeignAccounts](ForeignAccounts.md) (55), [DebtManager](DebtManager.md) (24), [CurrencyRegimeCheck](CurrencyRegimeCheck.md) (17), [DecisionLog](DecisionLog.md) (6), [InterestAbroadCheck](InterestAbroadCheck.md) (6), [WorldData](WorldData.md) (3), [Game](Game.md) (2), [GoldPrice](GoldPrice.md) (1), [Construction](Construction.md) (1)
 
-**Used by (1):** [GoldStandardCheck](GoldStandardCheck.md)
+**Used by (2):** [CurrencyCheck](CurrencyCheck.md), [GoldStandardCheck](GoldStandardCheck.md)
 
 ## Sections
 

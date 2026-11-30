@@ -2197,6 +2197,20 @@ public class ForeignAccounts {
     /** ...and the mark a figure in it is written with ("€"), in the vault's order: the same marks the trade screen prints (CD8: the decision log names the money a piece is sold in by it); gold's is ISO's code with a space, as the franc's. */
     public static final String[] MONEY_MARK = {"US$", "€", "¥", "£", "CN¥", "C$", "A$", "CHF ", "XAU "};
 
+    /**
+     * The mark a page writes money k with (UX8): MONEY_MARK's, unless that is the
+     * very sign the city writes its own money with (a Guilder signed "€"), when it
+     * is the money's code ("EUR 2.6M"), and its name where the sign is the code.
+     */
+    public static String markOf(int k) { return markOf(k, Currency.writing()); }
+
+    /** ...as a city of this money writes it: what a line the city keeps is marked with, whichever city the window shows. */
+    public static String markOf(int k, Currency ours) {
+        String mark = MONEY_MARK[k], own = ours.symbol();
+        if (!mark.trim().equals(own)) return mark;
+        return codeOf(k).equals(own) ? MONEY_NAME[k].replaceFirst("^the ", "") + " " : codeOf(k) + " ";
+    }
+
     /** Which of the vault's moneys a code is (the eight, "XAU" the ninth), or -1 for a code that is none of them (or null). */
     public static int moneyIndex(String code) { return code == null ? -1 : CODES.indexOf(code); }
 

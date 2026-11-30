@@ -660,12 +660,12 @@ final class RankingsScreen {
        is shown in: Row.shown is in WHOLE units of the money picked (the model's
        thousands are converted inside Rankings), so a money figure goes to
        Money.tightMoney as it is and takes the money's own mark, "US$" for the
-       two dollars and the city's qualified symbol for its own (Money.marked).
+       two dollars and the city's sign for its own (Money.marked).
        A figure that is not money is written by its unit.
        ===================================================================== */
 
     private String symbol() {
-        return settings.money() == Rankings.Money.CITY ? ui.game.getCurrency().qualifiedSymbol() : Currency.FOREIGN_SYMBOL;
+        return settings.money() == Rankings.Money.CITY ? ui.game.getCurrency().symbol() : Currency.FOREIGN_SYMBOL;
     }
 
     /** A measure's figure as the screen writes it; "—" where there is none. */
@@ -673,9 +673,8 @@ final class RankingsScreen {
         if (!Double.isFinite(v)) return "—";
         if (m.money()) {
             // FM1: the city's own money is written by the city's sign, where it placed it; the world's two dollars take "US$" before the figure.
-            String tight = Money.tightMoney(v, false);
-            return (settings.money() == Rankings.Money.CITY ? ui.game.getCurrency().qualify(tight)
-                    : Money.marked(Currency.FOREIGN_SYMBOL, tight)).replace('-', '−');
+            String tight = Money.tightMoney(v);
+            return settings.money() == Rankings.Money.CITY ? tight : Money.marked(Currency.FOREIGN_SYMBOL, tight);
         }
         return plain(m.unit(), v);
     }
@@ -688,12 +687,8 @@ final class RankingsScreen {
             text = String.format(Locale.CANADA, "%." + (a > 0 && a < 0.1 ? 2 : 1) + "f%%", Money.unsigned0(v, a > 0 && a < 0.1 ? 2 : 1));
         } else if (unit.equals("ratio")) {
             text = String.format(Locale.CANADA, "%.2f", Money.unsigned0(v, 2));
-        } else if (a >= 1e12) {
-            text = String.format(Locale.CANADA, "%.1fT", v / 1e12);
-        } else if (a >= 1e9) {
-            text = String.format(Locale.CANADA, "%.1fB", v / 1e9);
         } else if (a >= 1e6) {
-            text = String.format(Locale.CANADA, "%.1fM", v / 1e6);
+            text = (v < 0 ? "−" : "") + Formats.figure(v);
         } else if (a >= 1e3) {
             text = String.format(Locale.CANADA, "%,.0f", v);
         } else if (a >= 100) {

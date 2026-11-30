@@ -331,14 +331,9 @@ final class ServicesScreen {
         }
     }
 
-    /** A system's verdict: the worst of the rows it answers - by each row's colour since 0.7.41 (Need.verdictLevel(): a served row short of 100% is amber though not listed) - and that row (null when none is near its line). */
+    /** A system's verdict: the worst of the rows it answers, of equals the least met since UX4 (CityNeeds.least(), the sidebar's circle and Build's tile) - by each row's colour since 0.7.41 (Need.verdictLevel(): a served row short of 100% is amber though not listed) - and that row (null when none is near its line). */
     static CityNeeds.Need areaWorst(String area, List<CityNeeds.Need> all) {
-        CityNeeds.Need worst = null;
-        for (CityNeeds.Need n : all) {
-            if (!answers(area, n.go())) continue;
-            if (worst == null || n.verdictLevel() > worst.verdictLevel()) worst = n;
-        }
-        return worst;
+        return CityNeeds.least(all, n -> answers(area, n.go()));
     }
 
     /**
@@ -793,12 +788,11 @@ final class ServicesScreen {
          * coverages and left the comparison to the player; the useful output of
          * three coverages is the smallest of them, because that is the one that
          * names a building. */
-        CareType worst = thinnest();
-        double cover = service.getCoverage(worst);
-        // SERVED (0.7.41): the month's coverage is the share of the need it met, so it reads as served, in
-        // the one verdict on that figure - "everything covered" read at 99.5% until then.
-        CityNeeds.Served least = CityNeeds.verdict(CityNeeds.Kind.CARE, worst, cover);
-        out.add(new Kpi("LEAST SERVED", CityNeeds.servedPct(cover),
+        CareType worst = thinnest(all);
+        // SERVED (0.7.41), in the one verdict - "everything covered" read at 99.5% until then. UX4: NEEDS YOU's
+        // own row, as Build's ring and the sidebar read it; it was the coverage the month applied, held to 100%.
+        CityNeeds.Served least = careMet(worst, all);
+        out.add(new Kpi("LEAST SERVED", least.figure(),
                 // Nothing to build next when every kind is served (0.7.20); it read
                 // "100% general care - build that next".
                 least.enough() ? "every kind served, enough"
@@ -823,15 +817,15 @@ final class ServicesScreen {
         return out;
     }
 
-    /** The living care with the least coverage the month applied: general care first of equals. */
-    CareType thinnest() {
-        CareType worst = CareType.GENERAL;
-        double worstCover = 2;
-        for (CareType care : new CareType[]{CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
-            double cover = ui.game.getHealthcare().getCoverage(care);
-            if (cover < worstCover) { worstCover = cover; worst = care; }
-        }
-        return worst;
+    /** The living care least served (UX4: the least met of NEEDS YOU's three rows, CityNeeds.least(); the least coverage the month applied until then): general care first of equals. */
+    static CareType thinnest(List<CityNeeds.Need> all) {
+        CityNeeds.Need least = CityNeeds.least(all, n -> n.kind() == CityNeeds.Kind.CARE);
+        return least == null ? CareType.GENERAL : least.care();
+    }
+
+    /** A care's verdict as every ring shows it (UX4): its NEEDS YOU row's, as Build's ring. */
+    CityNeeds.Served careMet(CareType care, List<CityNeeds.Need> all) {
+        return BuildAdvice.shown(ui.game, BuildAdvice.Measure.care(care), all);
     }
 
     /**
@@ -1160,8 +1154,9 @@ final class ServicesScreen {
 
     /**
      * What one care card says, worked out without drawing it (a probe reads
-     * it): its ring - the coverage the month applied, Healthcare.getCoverage(),
-     * in its NEEDS YOU row's colour - the one thing it buys and that
+     * it): its ring - its NEEDS YOU row's share and verdict, as Build's ring
+     * since UX4 (careMet(); the coverage the month applied,
+     * Healthcare.getCoverage(), until then) - the one thing it buys and that
      * figure's range, its places (to serve, built, staffed) and the line
      * under them, its (i), the ring Build opens on, and its page.
      */
@@ -1177,11 +1172,11 @@ final class ServicesScreen {
         double built = bm.getCareCapacity(care);
         double staffed = bm.getStaffedCareCapacity(care, fill);
         double cover = service.getCoverage(care);
-        // SERVED (0.7.41): the ring is the month's coverage read as served, in the one verdict on it.
-        CityNeeds.Served v = CityNeeds.verdict(CityNeeds.Kind.CARE, care, cover);
+        // SERVED (0.7.41), in the one verdict; UX4: the row's own share, as every other ring of it.
+        CityNeeds.Served v = careMet(care, all);
         String tone = BuildScreen.servedTone(v);
         String toServe = care.countsPlaces() ? " places needed" : " to serve";
-        String caption = BuildScreen.servedWords(v) + " · " + people(staffed) + " staffed of " + people(built) + " built · "
+        String caption = v.opens() + people(staffed) + " staffed of " + people(built) + " built · "
                 + people(served) + toServe;
         String buys, buysWords, range, icon, page;
         switch (care) {
@@ -1211,24 +1206,22 @@ final class ServicesScreen {
                 page = "General care";
             }
         }
-        return new CareWords(care.getLabel(), icon, CityNeeds.servedPct(cover), cover, tone, buys, buysWords, range,
-                served, built, staffed, caption, careInfo(care, cover), BuildAdvice.Measure.care(care), page);
+        return new CareWords(care.getLabel(), icon, v.figure(), v.arc(), tone, buys, buysWords, range,
+                served, built, staffed, caption, careInfo(care, v), BuildAdvice.Measure.care(care), page);
     }
 
     /** A factor, as the care pages write one: "×36.5", "×0.025". */
     static String times(double factor) {
-        if (!Double.isFinite(factor)) return "—";
-        double a = Math.abs(factor);
-        return "×" + (a >= 10 ? String.format("%.1f", factor) : a >= .1 ? String.format("%.2f", factor) : String.format("%.3f", factor));
+        return Formats.factor(factor);
     }
 
-    /** Who a kind of care serves, and what its ring is (the old page's three notes, and the month's coverage). */
-    String careInfo(CareType care, double cover) {
+    /** Who a kind of care serves, and what its ring is (the old page's three notes, and what it serves). */
+    String careInfo(CareType care, CityNeeds.Served met) {
         String who = care == CareType.CHILDCARE ? childNeedWords()
                 : care == CareType.SENIOR ? seniorNeedWords()
                 : "Everybody in the city. General care is not means-tested or age-banded.";
-        return who + "\n\nThe ring is what it served the month it applied, " + CityNeeds.servedPct(cover) + ": the staffed "
-                + "places less anybody the fee turned away, over who needs one. A place with no staff treats nobody — "
+        return who + "\n\nThe ring is what it serves, " + met.figure() + ": the staffed "
+                + "places, but nobody the fee turned away, over who needs one. A place with no staff treats nobody — "
                 + "check the professions table on the People screen.";
     }
 
@@ -1270,10 +1263,12 @@ final class ServicesScreen {
         double free = Healthcare.plotsRemaining(plots, used);
         double ratio = service.getDeathCareRatio();
         BuildAdvice.Measure m = BuildAdvice.Measure.of(BuildAdvice.Kind.DEATH);
-        CityNeeds.Need n = BuildAdvice.needFor(all, m);
+        // UX4: the ring is Build's - the dead dealt with, or the plots left once they are what is short - in one verdict; its
+        // colour was the plots' over a ring of the dead.
+        BuildScreen.RingWords ring = ui.buildScreen.ringWords(m, all);
         String g = groundWords();
         String buys = g.endsWith(" mo") ? g.substring(0, g.length() - 3) + " months" : g;
-        return new CareWords("Death care", Icons.DEATH, pct(ratio), ratio, tone(n), buys,
+        return new CareWords("Death care", Icons.DEATH, ring.figure(), ring.arc(), ring.tone(), buys,
                 g.endsWith(" mo") || g.equals("100+ years") ? " of ground" : "",
                 flowText(service.getDeaths()) + " died · " + pct(ratio) + " dealt with",
                 0, plots, used, people(used) + " used of " + people(plots) + " plots · " + people(free) + " free",
@@ -1284,7 +1279,8 @@ final class ServicesScreen {
     static final String BURIAL_INFO = "A household that can save a plot's price over ten years chooses burial; "
             + "the ones that cannot are cremated. Which is to say the split is set by how much your households "
             + "have left over, not by anything on this screen.\n\nThe ring is how much of this month's dead "
-            + "the city dealt with; the bar is the burial ground, the plots used inside the plots built.";
+            + "the city dealt with; the bar is the burial ground, the plots used inside the plots built. Once the ground is what is "
+            + "short, the ring is the months of it left.";
 
     /** One care card: head, ring and what it buys, its places as a supply bar, and its two doors. */
     VBox careCard(CareWords w) {
@@ -1371,7 +1367,7 @@ final class ServicesScreen {
                 words("of the sick get better each month: " + pct(Sickness.RECOVERY_UNTREATED)
                         + " with nobody served, " + pct(sickness.servedRecovery()) + " with everybody.",
                         Palette.SIZE_CAPTION, Palette.TEXT_MUTED))), 0, 0);
-        two.add(Kept.scope("doctor", () -> card(cardHead(Icons.STAFF, "Who gets a doctor", careInfo(CareType.GENERAL, cover), null),
+        two.add(Kept.scope("doctor", () -> card(cardHead(Icons.STAFF, "Who gets a doctor", careInfo(CareType.GENERAL, careMet(CareType.GENERAL, all)), null),
                 careFunnel(CareType.GENERAL))), 1, 0);
         page.getChildren().add(two);
 
@@ -1516,7 +1512,7 @@ final class ServicesScreen {
     void livingCarePage(VBox page, CareType care, List<CityNeeds.Need> all) {
         double c = ui.game.getHealthcare().getCoverage(care);
         page.getChildren().add(Kept.scope("buys head", () -> sectionHead("WHAT " + care.getLabel().toUpperCase() + " BUYS", null,
-                hint(CityNeeds.servedPct(c) + " " + CityNeeds.SERVED + ": the dot is today, the ends nobody served and everybody"))));
+                hint(careMet(care, all).figure() + " " + CityNeeds.SERVED + ": the dot is today, the ends nobody served and everybody"))));
         page.getChildren().add(Kept.scope("buys", () -> {
             VBox scales = Kept.column(10);
             if (care == CareType.CHILDCARE) {
@@ -1554,7 +1550,7 @@ final class ServicesScreen {
 
         javafx.scene.layout.GridPane two = equalColumns(2, TILE_GAP);
         two.add(Kept.scope("reaches", () -> card(cardHead(care == CareType.CHILDCARE ? Icons.CHILD : Icons.CANE, "Who it reaches",
-                careInfo(care, c), null), careFunnel(care))), 0, 0);
+                careInfo(care, careMet(care, all)), null), careFunnel(care))), 0, 0);
         page.getChildren().add(two);
         page.getChildren().add(Kept.scope("fee", () -> feeLine(care, "a month")));
         page.getChildren().add(details("health:" + care.name(), "the places, as a statement", () -> new Node[] {careStatement(care)}));
@@ -1644,7 +1640,7 @@ final class ServicesScreen {
 
         page.getChildren().add(Kept.scope("fee", () -> priceLine("a burial " + cash(service.feeNow(CareType.BURIAL)) + " · a cremation "
                         + cash(service.feeNow(CareType.CREMATION)) + " · funeral fees "
-                        + tightMoney(toDollars(service.getFuneralFees()), false) + " this month",
+                        + tightMoney(toDollars(service.getFuneralFees())) + " this month",
                 "The funeral fees are not on the dial: the Policy tab's Health page scales the three care fees, and the "
                 + "cemetery against the crematorium is its own design.",
                 "Set the fee", "Health")));
@@ -1750,7 +1746,7 @@ final class ServicesScreen {
         List<Kpi> out = new ArrayList<>();
         CityNeeds.Served ladder = CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE, basic);
         out.add(new Kpi("BASIC LADDER", CityNeeds.servedPct(basic),
-                BuildScreen.servedWords(ladder) + " · held up by " + schools.basicBottleneck().getLabel().toLowerCase(),
+                ladder.opens() + "held up by " + schools.basicBottleneck().getLabel().toLowerCase(),
                 BuildScreen.servedTone(ladder),
                 "Education's Overview: the pipeline", () -> open("Education", OVERVIEW),
                 "schoolCoverage", ServicesScreen::points));
@@ -1840,12 +1836,11 @@ final class ServicesScreen {
         String page = t.isBasic() ? "Basic ladder" : t == EducationType.COLLEGE ? "College"
                 : t == EducationType.UNIVERSITY ? "University" : "Professions";
         if (t.isBasic()) {
-            double cover = schools.getCoverage(t);
-            // Served (0.7.41), in the one verdict on the stage's own coverage.
-            CityNeeds.Served v = CityNeeds.verdict(CityNeeds.Kind.BASIC_SCHOOLS, CareType.NONE, cover);
+            // Served (0.7.41), in the one verdict - the stage's as Build's ring and the sidebar's circle show it (UX4).
+            CityNeeds.Served v = BuildAdvice.shown(ui.game, BuildAdvice.Measure.school(t), all);
             double[] sd = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.school(t), java.util.Map.of());
             boolean narrowest = t == schools.basicBottleneck();
-            return new SchoolNode(t, CityNeeds.servedPct(cover), cover, BuildScreen.servedTone(v),
+            return new SchoolNode(t, v.figure(), v.arc(), BuildScreen.servedTone(v),
                     "taught " + people(schools.getEnrolled(t)), "of " + people(sd[1]) + " to teach",
                     narrowest ? "the narrowest stage" : null,
                     narrowest ? BuildScreen.servedTone(v) : Palette.TEXT_LABEL, page);
@@ -1854,12 +1849,14 @@ final class ServicesScreen {
         double inFlight = schools.getEnrolled(t);
         double[] queue = schools.cohortsInFlight(t);
         // SEATS OVER WHO WOULD COME, served (0.7.41): it was the seats in use, in the people teal, a load.
-        CityNeeds.Served v = BuildAdvice.verdict(ui.game, BuildAdvice.Measure.school(t), java.util.Map.of());
-        String ring = CityNeeds.servedPct(v.share());
+        CityNeeds.Served v = BuildAdvice.shown(ui.game, BuildAdvice.Measure.school(t), all);
+        // ...and one NEEDS YOU would not list, short of who would come, is not needed yet: no figure and no arc (UX4; it read "0%").
+        boolean notYet = v.level() < 0 && v.share() < 1;
+        String ring = notYet ? "—" : v.figure();
         CityNeeds.Need row = need(all, CityNeeds.Kind.HIGHER_SCHOOL, null, t);
         String gateTone = g.binding().equals("seats") && row != null && row.level() > 0
                 ? BuildScreen.verdict(row.verdictLevel()) : Palette.TEXT_LABEL;
-        return new SchoolNode(t, ring, BuildScreen.arc(v), BuildScreen.servedTone(v),
+        return new SchoolNode(t, ring, notYet ? 0 : v.arc(), BuildScreen.servedTone(v),
                 seats <= 0 && inFlight <= 0 ? (built > 0 ? people(built) + " seats, none staffed" : "not built")
                         : "in class " + people(inFlight) + " of " + people(seats),
                 queue.length > 0 && queue[0] > 0 ? flowText(queue[0]) + " finish next month" : "nobody finishes next month",
@@ -2462,21 +2459,23 @@ final class ServicesScreen {
         ServicesManager services = ui.game.getServicesManager();
         UtilitiesHandler uh = services.getUtilitiesHandler();
         InfrastructureManager road = services.getInfrastructureManager();
-        CityNeeds.Served power = CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, uh.getPowerServed());
-        CityNeeds.Served water = CityNeeds.verdict(CityNeeds.Kind.WATER, CareType.NONE, uh.getWaterServed());
-        CityNeeds.Served roads = CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, road.getServed());
+        // UX4: NEEDS YOU's own rows, as Build's rings and the sidebar's circles. POWER is the lesser of the plants and the wires
+        // at the peak hour (CityNeeds.powerPeak()); it was the month's average, which read 362% over hours nobody was served.
+        CityNeeds.Served power = met(need(all, CityNeeds.Kind.POWER, null, null));
+        CityNeeds.Served water = met(need(all, CityNeeds.Kind.WATER, null, null));
+        CityNeeds.Served roads = met(need(all, CityNeeds.Kind.ROADS, null, null));
         double net = services.getServiceNetIncome();
         List<Kpi> out = new ArrayList<>();
-        out.add(new Kpi("POWER", CityNeeds.servedPct(power.share()),
-                BuildScreen.servedWords(power) + (services.getEnergyRatio() < 1 ? " · a brownout" : ""),
+        out.add(new Kpi("POWER", power.figure(),
+                powerWords(power, all) + (services.getEnergyRatio() < 1 ? " · a brownout" : ""),
                 BuildScreen.servedTone(power), "The utilities: power, water and the road",
                 () -> open("Utilities", OVERVIEW), null, null));
-        out.add(new Kpi("WATER", CityNeeds.servedPct(water.share()),
+        out.add(new Kpi("WATER", water.figure(),
                 BuildScreen.servedWords(water) + (services.getWaterRatio() < 1 ? " · rationing" : ""),
                 BuildScreen.servedTone(water), "The utilities: power, water and the road",
                 () -> open("Utilities", OVERVIEW), null, null));
-        out.add(new Kpi("ROADS", CityNeeds.servedPct(roads.share()),
-                BuildScreen.servedWords(roads) + " · " + pct(road.getThroughputRatio()) + " flow, "
+        out.add(new Kpi("ROADS", roads.figure(),
+                roads.opens() + pct(road.getThroughputRatio()) + " flow, "
                         + road.getStatus().toLowerCase(),
                 BuildScreen.servedTone(roads), "Infrastructure › Roads",
                 () -> ui.infrastructureScreen.open("Roads"), null, null));
@@ -2625,7 +2624,7 @@ final class ServicesScreen {
      */
     VBox roadCard(List<CityNeeds.Need> all) {
         InfrastructureManager roads = ui.game.getServicesManager().getInfrastructureManager();
-        CityNeeds.Served served = CityNeeds.verdict(CityNeeds.Kind.ROADS, CareType.NONE, roads.getServed());
+        CityNeeds.Served served = met(need(all, CityNeeds.Kind.ROADS, null, null));
         String tone = BuildScreen.servedTone(served);
         Label name = Kept.label("The road");
         name.setStyle(Palette.strong(Palette.SIZE_HEADING + 1, Palette.TEXT_HEAD));
@@ -2647,6 +2646,19 @@ final class ServicesScreen {
         Label go = door("Infrastructure › Roads", Palette.PEOPLE, () -> ui.infrastructureScreen.open("Roads"));
         return card(() -> ui.infrastructureScreen.open("Roads"), "Infrastructure › Roads",
                 utilityColumns(left, says, go, 220, Region.USE_COMPUTED_SIZE));
+    }
+
+    /** A row's verdict; with no row - nothing built and nothing asked - all of it met. */
+    static CityNeeds.Served met(CityNeeds.Need n) {
+        CityNeeds.Served s = n == null ? null : n.met();
+        return s != null ? s : new CityNeeds.Served(Double.POSITIVE_INFINITY, 0, CityNeeds.ENOUGH);
+    }
+
+    /** The power's words (UX4): the verdict's, and what it is read at - the peak hour, by the wires when they serve the less of it. */
+    static String powerWords(CityNeeds.Served power, List<CityNeeds.Need> all) {
+        if (!Double.isFinite(power.share())) return power.words();
+        CityNeeds.Need n = need(all, CityNeeds.Kind.POWER, null, null);
+        return power.words() + CityNeeds.AT_THE_PEAK_HOUR + (n != null && n.wires() ? CityNeeds.BY_THE_WIRES : "");
     }
 
     /**
@@ -2671,25 +2683,29 @@ final class ServicesScreen {
 
         double asked = uh.getConsumption(), now = uh.getProduction(), could = uh.getBaseProduction();
         double billed = uh.getBilledElectricityDraw(), homes = uh.getHomesElectricityDraw();
-        CityNeeds.Served power = CityNeeds.verdict(CityNeeds.Kind.POWER, CareType.NONE, uh.getPowerServed());
-        double[] lines = CityNeeds.servedLines(CityNeeds.Kind.POWER, CareType.NONE);
-        out.add(new UtilityRow("Power", Icons.UTILITIES, CityNeeds.servedPct(power.share()), BuildScreen.servedWords(power),
+        // UX4: NEEDS YOU's row - the peak hour's, the lesser of the plants and the wires - over the bar of the month's average, and
+        // how short or spare is the peak's. The bar's tick is gone: it marked NEEDS YOU's line on the average, and the row is not read there.
+        CityNeeds.Need powerRow = need(all, CityNeeds.Kind.POWER, null, null);
+        CityNeeds.Served power = met(powerRow);
+        double peakGap = powerRow == null ? 0 : powerRow.b() - powerRow.a();
+        boolean wires = powerRow != null && powerRow.wires();
+        out.add(new UtilityRow("Power", Icons.UTILITIES, power.figure(), powerWords(power, all),
                 BuildScreen.servedTone(power), could, now, asked,
-                List.of(new Tick(CityNeeds.POWER_YELLOW * now, Palette.TEXT_MUTED, 1, null,
-                        "NEEDS YOU lists the grid once the city asks past here: then it serves "
-                                + CityNeeds.servedPct(lines[0]) + " or less of what it asks")),
+                List.of(),
                 List.of(Part.of("business, billed", billed, Palette.BUSINESS),
                         Part.of("homes", homes, Palette.PEOPLE),
                         Part.of("the city's own", Math.max(0, asked - billed - homes), Palette.MONEY)),
-                shortWords(asked, now, could, Money::power), POWER_INFO,
-                () -> ui.buildScreen.openOn(BuildAdvice.Measure.of(BuildAdvice.Kind.POWER)), "Build for it",
+                (peakGap > 0 ? "short " : "spare ") + Money.power(Math.abs(peakGap)) + CityNeeds.AT_THE_PEAK_HOUR
+                        + (wires ? CityNeeds.BY_THE_WIRES : ""), POWER_INFO,
+                () -> ui.buildScreen.openOn(BuildAdvice.Measure.of(wires ? BuildAdvice.Kind.GRID : BuildAdvice.Kind.POWER)), "Build for it",
                 Money::power, "power", null));
 
         // "At full staff" is held to the fresh water limit (0.7.59): a plant the lakes cannot feed adds nothing.
         double wAsked = uh.getWaterConsumption(), wNow = uh.getWaterProduction(), wCould = uh.getWaterAtFullStaff();
         double wBilled = uh.getBilledWaterDraw(), wHomes = uh.getHomesWaterDraw();
-        CityNeeds.Served water = CityNeeds.verdict(CityNeeds.Kind.WATER, CareType.NONE, uh.getWaterServed());
-        out.add(new UtilityRow("Water", Icons.DROP, CityNeeds.servedPct(water.share()), BuildScreen.servedWords(water),
+        CityNeeds.Served water = met(need(all, CityNeeds.Kind.WATER, null, null));
+        double[] lines = CityNeeds.servedLines(CityNeeds.Kind.WATER, CareType.NONE);   // the water's own (UX4): it named the power's line
+        out.add(new UtilityRow("Water", Icons.DROP, water.figure(), water.words(),
                 BuildScreen.servedTone(water), wCould, wNow, wAsked,
                 List.of(new Tick(CityNeeds.NETWORK_YELLOW * wNow, Palette.TEXT_MUTED, 1, null,
                         "NEEDS YOU lists the water once the city asks past here: then it serves "
@@ -3171,7 +3187,7 @@ final class ServicesScreen {
 
     /** One line of a set of books: label, figure, and a colour when it matters. */
     HBox bookRow(String label, double thousands, String tone) {
-        return statementLine(label, tightMoney(toDollars(thousands), false), tone);
+        return statementLine(label, tightMoney(toDollars(thousands)), tone);
     }
 
     /* --------------------------------- HEALTH --------------------------------- */
@@ -3259,16 +3275,16 @@ final class ServicesScreen {
 
         column.getChildren().add(bookRow("Treatment fees", service.getTreatmentFees(), null));
         column.getChildren().add(bookRow("Funeral fees", service.getFuneralFees(), null));
-        column.getChildren().add(statementTotal("Fees collected", tightMoney(toDollars(service.getFees()), false), null));
+        column.getChildren().add(statementTotal("Fees collected", tightMoney(toDollars(service.getFees())), null));
         column.getChildren().add(statementNote(pricedOutWords()));
 
         /* ------------------------------ what it costs ------------------------------ */
         column.getChildren().add(statementHead("What it costs"));
         column.getChildren().add(bookRow("Wages", -service.getPayroll(), null));
         column.getChildren().add(bookRow("Buildings", -service.getUpkeep(), null));
-        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-service.getGrossCost()), false), null));
+        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-service.getGrossCost())), null));
         column.getChildren().add(bookRow("Fees back", service.getFees(), null));
-        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-service.getNetCost()), false), null));
+        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-service.getNetCost())), null));
         column.getChildren().add(statementNote(String.format(
                 "Fees cover %.0f%% of it. A hospital is not trying to make money — what "
                 + "the rest buys is on the four pages behind this one, in deaths avoided "
@@ -3316,7 +3332,7 @@ final class ServicesScreen {
          */
         double gap = service.getGrossCost() - namedCost;
         if (Math.abs(toDollars(gap)) > 1) {
-            column.getChildren().add(Kept.scope("gap", () -> statementLine("Not in the table above", tightMoney(toDollars(gap), false), Palette.TEXT_MUTED)));
+            column.getChildren().add(Kept.scope("gap", () -> statementLine("Not in the table above", tightMoney(toDollars(gap)), Palette.TEXT_MUTED)));
             column.getChildren().add(Kept.scope("gap note", () -> statementNote(
                     "Healthcare buildings that provide no care type of their own, and the "
                     + "doctor, nursery, almshouse and churchyard the city was founded with "
@@ -3402,9 +3418,9 @@ final class ServicesScreen {
         column.getChildren().add(statementHead("What it costs"));
         column.getChildren().add(bookRow("Teachers", -schools.getPayroll(), null));
         column.getChildren().add(bookRow("Buildings", -schools.getUpkeep(), null));
-        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-schools.getGrossCost()), false), null));
+        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-schools.getGrossCost())), null));
         column.getChildren().add(bookRow("Tuition collected", schools.getFees(), null));
-        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-schools.getNetCost()), false), null));
+        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-schools.getNetCost())), null));
         column.getChildren().add(statementNote(String.format("Tuition covers %.0f%% of it.", schools.getCostRecovery() * 100)));
 
         /* --------------------------- where the money goes --------------------------- */
@@ -3529,7 +3545,7 @@ final class ServicesScreen {
                 fuelHome != 0 ? Kept.scope("fuel home", () -> bookRow("Fuel, bought in the city", -fuelHome, null)) : null,
                 fuelAbroad != 0 ? Kept.scope("fuel abroad", () -> bookRow("Fuel, imported", -fuelAbroad, null)) : null,
                 upkeepAbroad != 0 ? Kept.scope("upkeep abroad", () -> bookRow("Plant upkeep, paid abroad", -upkeepAbroad, null)) : null,
-                statementTotal("Net income", tightMoney(toDollars(uh.getElectricityIncome()), false), null),
+                statementTotal("Net income", tightMoney(toDollars(uh.getElectricityIncome())), null),
                 statementNote(String.format("%s billed at the month's market price, %s a kW for shops and offices, "
                         + "%s for heavy industry. The other %s is the homes and the "
                         + "city's own buildings, which is real load and no revenue.",
@@ -3539,7 +3555,7 @@ final class ServicesScreen {
                 bookRow("Sales", waterSales, null),
                 bookRow("Wages", -waterPay, null),
                 waterPower != 0 ? Kept.scope("water works power", () -> bookRow("The works' power, at the market's price", -waterPower, null)) : null,
-                statementTotal("Net income", tightMoney(toDollars(uh.getWaterIncome()), false), null),
+                statementTotal("Net income", tightMoney(toDollars(uh.getWaterIncome())), null),
                 statementNote(String.format("%s of %s units billed, %s of it. Households are not billed for "
                         + "power or water, so the rest is supplied and never paid for.",
                         people(uh.getBilledWaterDraw()), people(uh.getWaterConsumption()),
@@ -3550,13 +3566,13 @@ final class ServicesScreen {
                 // ...so the lines still add up to the net when the power plants bought something.
                 powerBought != 0 ? Kept.scope("both power bought", () -> bookRow("Power bought from the works", -powerBought, null)) : null,
                 fuelBill != 0 ? Kept.scope("both fuel bill", () -> bookRow("Fuel and upkeep", -fuelBill, null)) : null,
-                statementTotal("Net income", tightMoney(toDollars(net), false), null),
+                statementTotal("Net income", tightMoney(toDollars(net)), null),
                 statementLine("Staff turnout", pct(uh.getAverageUtilityFill())),
                 statementNote("One workforce runs both, so they cannot be short-staffed independently."),
                 statementHead("Roads"),
                 bookRow("Revenue", 0, Palette.TEXT_SPENT),
                 bookRow("Upkeep", -roadUpkeep, null),
-                statementTotal("Net cost to the city", tightMoney(toDollars(-roadUpkeep), false), null),
+                statementTotal("Net cost to the city", tightMoney(toDollars(-roadUpkeep)), null),
                 statementNote(roadUpkeep > 0
                         ? "Nobody is tolled. Roads are the one utility with nothing to sell, so "
                           + "the only one that can never pay for itself — what it buys is on "
@@ -3603,7 +3619,7 @@ final class ServicesScreen {
                 bookRow("Police buildings", -policeKeep, null),
                 bookRow("Prison wages", -prisonPay, null),
                 bookRow("Prison upkeep, food included", -prisonKeep, null),
-                statementTotal("Cost to the city", tightMoney(toDollars(-crime.getGrossCost()), false), null),
+                statementTotal("Cost to the city", tightMoney(toDollars(-crime.getGrossCost())), null),
                 crime.getOfficers() > 0 ? Kept.scope("per head", () -> statementNote(perHead(crime, policePay + policeKeep, prisonPay + prisonKeep) + ".")) : null,
                 statementHead("What crime cost the city's people"),
                 bookRow("Stolen from households", -crime.getStolenFromHouseholds(), null),
@@ -3617,7 +3633,7 @@ final class ServicesScreen {
     static String perHead(Crime crime, double police, double prisons) {
         if (crime.getOfficers() <= 0) return null;
         return String.format("%s an officer on shift a year, and %s a prisoner a year",
-                tightMoney(toDollars(police * 12 / Math.max(1, crime.getOfficers() - SafetyType.POLICE.foundingCapacity())), false),
-                crime.prisoners() >= .5 ? tightMoney(toDollars(prisons * 12 / crime.prisoners()), false) : "nothing");
+                tightMoney(toDollars(police * 12 / Math.max(1, crime.getOfficers() - SafetyType.POLICE.foundingCapacity()))),
+                crime.prisoners() >= .5 ? tightMoney(toDollars(prisons * 12 / crime.prisoners())) : "nothing");
     }
 }

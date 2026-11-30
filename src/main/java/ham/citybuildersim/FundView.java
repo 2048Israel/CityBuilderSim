@@ -871,18 +871,27 @@ public final class FundView {
     /** Activity's latest months and older calendar years, newest first, with each line in exactly one period. */
     public record ActivityRecord(List<Line> recent, List<ActivityYear> years) { }
 
-    /** The ledger's money and realized result for a group of trades on one side of one market. */
-    public record ActivityTotals(int trades, double money, double realized) { }
+    /** How many lines one Activity line opens to - the rule's trades on one side of one market, a sector's write-downs - and the ledger's units, money and realized result over them. */
+    public record ActivityTotals(int lines, double units, double money, double realized) { }
 
     /** The figures on a grouped Activity row, read from its own ledger rows. */
     public static ActivityTotals activityTotals(List<Line> lines) {
-        double money = 0, realized = 0;
+        double units = 0, money = 0, realized = 0;
         for (Line line : lines) {
             if (line.row() == null) continue;
+            units += line.row().units();
             money += line.row().money();
             realized += line.row().realized();
         }
-        return new ActivityTotals(lines.size(), money, realized);
+        return new ActivityTotals(lines.size(), units, money, realized);
+    }
+
+    /** The sector whose bond a write-down's row took face from, by the lot's own record (a closed lot still says it); null for any other line, a company's shares gone with it among them. */
+    public static String writtenDownSector(Game g, Line line) {
+        FundLedger.Activity a = line.row();
+        if (a == null || !FundLedger.WRITTEN_DOWN.equals(a.kind())) return null;
+        FundLedger.Lot lot = g.getFund().getLedger().lot(a.key());
+        return lot != null && lot.isBond() ? lot.issuer() : null;
     }
 
     /** The periods Activity draws, with counts and net figures worked out here before any screen is drawn. */
