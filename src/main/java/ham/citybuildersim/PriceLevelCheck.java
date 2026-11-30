@@ -1328,7 +1328,7 @@ public class PriceLevelCheck {
             }
             if (m == PLAYED_DEMOLITION) {
                 BuildingsTemplate house = g.getBuildingManager().getTemplateByName("House");
-                if (house != null) g.getBuildingManager().retire(house, Math.min(10, g.getBuildingManager().removable(house)));
+                if (house != null) g.homesDestroyed(house, 10);   // ten lost, whoever owned them (HO1)
             }
             if (m == PLAYED_IRON && g.getLandManager().getIronDeposits() == 0) {
                 MiningCheck.makeRoom(g, 0, true);

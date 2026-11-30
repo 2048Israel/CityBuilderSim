@@ -26,7 +26,7 @@
 > named in TreasuryJournal's list), which reads these two flags and nothing
 > else. A constant's sentence says why it sits on its side.
 
-**Used by (11):** [BankCheck](BankCheck.md), [CentralBankCheck](CentralBankCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [GroceryCheck](GroceryCheck.md), [HomeMarket](HomeMarket.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PrizeCheck](PrizeCheck.md)
+**Used by (10):** [BankCheck](BankCheck.md), [CentralBankCheck](CentralBankCheck.md), [DiscoveryCheck](DiscoveryCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [GroceryCheck](GroceryCheck.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [PrizeCheck](PrizeCheck.md)
 
 ## Enum constants
 

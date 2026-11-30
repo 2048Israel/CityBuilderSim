@@ -6207,6 +6207,7 @@ public class Bank {
         homeLentInsured = homeLentUninsured = 0;
         insuranceClaims = 0;
         bondBook = bondWeighted = bondFace = 0;
+        carryBook = 0;   // HBS1: the last city's carry lending stood in the new one's opening capital, till its first month re-read the book
         exposures.clear();
         concentrationMarginal.clear();
         concentrationHerfindahl = concentrationAddOn = concentrationExposure = 0;

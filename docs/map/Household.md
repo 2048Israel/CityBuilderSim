@@ -1,4 +1,4 @@
-# Household.java - 1,732 lines · 149 methods · 13 constants · model
+# Household.java - 1,618 lines · 140 methods · 12 constants · model
 
 `ham/citybuildersim/Household.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -59,7 +59,7 @@
 
 **Uses:** [Bank](Bank.md) (25), [CellSpread](CellSpread.md) (20), [HouseholdBalance](HouseholdBalance.md) (13), [Equity](Equity.md) (4), [PayTier](PayTier.md) (3), [FamilyStructure](FamilyStructure.md) (3), [Currency](Currency.md) (2)
 
-**Used by (69):** [AshbourneCheck](AshbourneCheck.md), [AuctionCheck](AuctionCheck.md), [BankCheck](BankCheck.md), [BasketYearCheck](BasketYearCheck.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BusinessServicesCheck](BusinessServicesCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CarCheck](CarCheck.md), [CardCheck](CardCheck.md), [CentralBankCheck](CentralBankCheck.md), [CityBasket](CityBasket.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [DenominationCheck](DenominationCheck.md), [EducationCheck](EducationCheck.md), [EquityCheck](EquityCheck.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [FamilyModel](FamilyModel.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [FloatLinkCheck](FloatLinkCheck.md), [Forms1900Check](Forms1900Check.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [GroceryCheck](GroceryCheck.md), [HealthCheck](HealthCheck.md), [HistoryCheck](HistoryCheck.md), [HoldersCheck](HoldersCheck.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [Offending](Offending.md), [OrderDoorCheck](OrderDoorCheck.md), [OrphanHousehold](OrphanHousehold.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [OwnerHousehold](OwnerHousehold.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PeopleScreen](PeopleScreen.md), [PrisonerHousehold](PrisonerHousehold.md), [PrizeCheck](PrizeCheck.md), [ReadPathCheck](ReadPathCheck.md), [RestaurantsCheck](RestaurantsCheck.md), [RetiredHousehold](RetiredHousehold.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [ShadowBasket](ShadowBasket.md), [ShortSellingCheck](ShortSellingCheck.md), [StudentHousehold](StudentHousehold.md), [UnemployedHousehold](UnemployedHousehold.md), [WorkingHousehold](WorkingHousehold.md)
+**Used by (67):** [AshbourneCheck](AshbourneCheck.md), [AuctionCheck](AuctionCheck.md), [BankCheck](BankCheck.md), [BasketYearCheck](BasketYearCheck.md), [BondCheck](BondCheck.md), [BondMarket](BondMarket.md), [BusinessServicesCheck](BusinessServicesCheck.md), [CapitalGainsCheck](CapitalGainsCheck.md), [CarCheck](CarCheck.md), [CardCheck](CardCheck.md), [CentralBankCheck](CentralBankCheck.md), [CityBasket](CityBasket.md), [CpiCoverageFinding](CpiCoverageFinding.md), [CpiReferenceFinding](CpiReferenceFinding.md), [DebtStatistics](DebtStatistics.md), [DebtStatisticsCheck](DebtStatisticsCheck.md), [DenominationCheck](DenominationCheck.md), [EducationCheck](EducationCheck.md), [EquityCheck](EquityCheck.md), [Exchange](Exchange.md), [ExchangeCheck](ExchangeCheck.md), [FamilyModel](FamilyModel.md), [FinancialOwnerFinding](FinancialOwnerFinding.md), [FloatLinkCheck](FloatLinkCheck.md), [Forms1900Check](Forms1900Check.md), [FundCheck](FundCheck.md), [FundLedgerCheck](FundLedgerCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [GroceryCheck](GroceryCheck.md), [HealthCheck](HealthCheck.md), [HistoryCheck](HistoryCheck.md), [HoldersCheck](HoldersCheck.md), [HouseholdAccounts](HouseholdAccounts.md), [HouseholdBalance](HouseholdBalance.md), [HouseholdCheck](HouseholdCheck.md), [HouseholdFlowCheck](HouseholdFlowCheck.md), [HouseholdStageCheck](HouseholdStageCheck.md), [HousingMarket](HousingMarket.md), [HousingMarketCheck](HousingMarketCheck.md), [InvestCheck](InvestCheck.md), [KeptBench](KeptBench.md), [KeptCheck](KeptCheck.md), [LongPlaytest](LongPlaytest.md), [MarketCheck](MarketCheck.md), [MoneyWordsCheck](MoneyWordsCheck.md), [Offending](Offending.md), [OrderDoorCheck](OrderDoorCheck.md), [OrphanHousehold](OrphanHousehold.md), [OutsideCheck](OutsideCheck.md), [OwnerCheck](OwnerCheck.md), [OwnerHousehold](OwnerHousehold.md), [Parking](Parking.md), [ParkingCheck](ParkingCheck.md), [PeopleScreen](PeopleScreen.md), [PrisonerHousehold](PrisonerHousehold.md), [PrizeCheck](PrizeCheck.md), [ReadPathCheck](ReadPathCheck.md), [RestaurantsCheck](RestaurantsCheck.md), [RetiredHousehold](RetiredHousehold.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [ShadowBasket](ShadowBasket.md), [ShortSellingCheck](ShortSellingCheck.md), [StudentHousehold](StudentHousehold.md), [UnemployedHousehold](UnemployedHousehold.md), [WorkingHousehold](WorkingHousehold.md)
 
 ## Sections
 
@@ -67,19 +67,19 @@
 |---:|---|
 | 110 | THE LOAN'S RATE (2026-09-21) |
 | 147 | · the position |
-| 554 | WHO CAN AFFORD THE CLINIC (2026-09-19) |
-| 596 | GROCERIES AT A PRICE (0.7.43; the project's spec-inflation.md 2.6) |
-| 694 | · last month's working, per household |
-| 799 | · what differs |
-| 865 | · reading |
-| 872 | A SHAPE IS NOT ALWAYS THE CENSUS (2026-09-15) |
-| 1048 | · the month |
-| 1083 | · · what the lender charges this one |
-| 1094 | · · the bills, in order |
-| 1104 | · · settle what they actually spent |
-| 1335 | · AND WHAT IT SPENDS ANSWERS THE REAL RATE (0.7.3) |
-| 1363 | · AND THE FORTUNE ALSO ASKS FOR WATCHES (2026-09-17) |
-| 1398 | · AND WHAT IT WOULD SPEND EATING OUT (2026-09-18) |
+| 446 | WHO CAN AFFORD THE CLINIC (2026-09-19) |
+| 488 | GROCERIES AT A PRICE (0.7.43; the project's spec-inflation.md 2.6) |
+| 586 | · last month's working, per household |
+| 691 | · what differs |
+| 757 | · reading |
+| 764 | A SHAPE IS NOT ALWAYS THE CENSUS (2026-09-15) |
+| 940 | · the month |
+| 975 | · · what the lender charges this one |
+| 986 | · · the bills, in order |
+| 996 | · · settle what they actually spent |
+| 1227 | · AND WHAT IT SPENDS ANSWERS THE REAL RATE (0.7.3) |
+| 1255 | · AND THE FORTUNE ALSO ASKS FOR WATCHES (2026-09-17) |
+| 1290 | · AND WHAT IT WOULD SPEND EATING OUT (2026-09-18) |
 
 ## Constants
 
@@ -96,8 +96,7 @@
 | 97 | `Household.ROWS_BEFORE_PRISON` | `RETIRED_ROW + 4` | The rows a save from before the prisons carries (pinned: ROWS has moved on). |
 | 99 | `Household.ROWS_BEFORE_OWNER` | `RETIRED_ROW + 5` | The rows a save from before the owner families carries. |
 | 108 | `Household.STUDENT_LOAN_MONTHS` | `114` | How long a graduate takes to repay a student loan, in months: nine and a half years, the Canada Student Loan standard term (Alberta Student Aid's repayment page; the six-month grace is not modelled). |
-| 408 | `Household.HomePosition.FIELDS` | `10` | The fields in the order a stock list walks them: the six that describe the homes, then the four arrears. |
-| 1471 | `Household.SHORT_ROUNDING` | `1e-12` | The share of a month's gap under which what is still short after savings, the paper, the money abroad, the bonds and the shares is the subtractions' rounding, and nothing is borrowed for it (settle(), A HAIR STILL SHO... |
+| 1363 | `Household.SHORT_ROUNDING` | `1e-12` | The share of a month's gap under which what is still short after savings, the paper, the money abroad, the bonds and the shares is the subtractions' rounding, and nothing is borrowed for it (settle(), A HAIR STILL SHO... |
 
 ## Fields (state)
 
@@ -125,63 +124,60 @@
 | 328 | `double paper` | THE CITY'S OWN PAPER, AT HOME (0.7.1): face held, per household of the cell, in local money - the fourth asset beside the bank balance, the shares and the dollars abroad. |
 | 348 | `double bonds` | CORPORATE BONDS (0.7.12): the face this cell holds, per household of it, in the businesses' bonds, all together - the fifth asset, beside the bank balance, the shares, the dollars abroad and the city's paper. |
 | 351 | `final java.util.TreeMap<Integer, Double> bondFace` | ...bond by bond: the face per household of the cell, by the bond's id (CorporateBond.id()). |
-| 410 | `public double homes, basis, balance, rateWeight, monthsWeight, behind` | Homes owned (a count); what they cost (basis); the mortgage balance; rate x balance; months left x balance; homes in arrears (a count). |
-| 412 | `public double owedLoan, owedFee, owedTax, owedCost` | The arrears owed on the homes behind: the loan's payments, the lender's fees, the property tax and the upkeep. |
-| 476 | `final java.util.TreeMap<HomeKey, HomePosition> homes` | ...the homes this cell's households own, by kind, PER HOUSEHOLD of the cell: a STOCK on the class header's terms, carried, saved by the cell's name (HouseholdBalance.homePositionsForSave()) and moved with the people (... |
-| 511 | `double cars` | CARS THIS HOUSEHOLD OWNS, per household of the cell, 0 to 1 (2026-09-16). |
-| 517 | `double luxuryWant` | What this household would spend on luxuries this month, per household. |
-| 523 | `double mealWant` | ...and what it would spend eating out, per household. |
-| 550 | `double mealsEaten` | MEALS this household ate out last month, per household. |
-| 591 | `double carePaid` | Of this household's people, the share who paid for care at the last strike: 1 for all of them. |
-| 594 | `double spendable` | What one of these households could fund next month: the plan's own figure, kept for the care test. |
-| 617 | `double need` | Baskets one of these households needs a month: baskets(), struck by plan(). |
-| 620 | `double foodMoney` | The money one of these households could put to food at the till: the plan's spendable and its food assistance voucher. |
-| 623 | `double voucher` | The food assistance voucher one of these households holds this month, in money: HouseholdBalance.foodAssistanceFor(), set before plan(). |
-| 626 | `double groceriesGot` | Baskets one of these households got at the last sale - a position, read at the next month's top. |
-| 629 | `double groceriesAsked` | ...the baskets it asked for at the price the shelf charged, which it would have had at full shelves - the money half of the hunger. |
-| 632 | `double groceriesNeed` | ...the baskets it needed at that sale: `need`, or nothing for a cell too empty to be struck - what the hunger is measured against. |
-| 635 | `double assistance` | ...and what the treasury paid toward them, per household: the voucher, up to the baskets got at the price. |
-| 646 | `double careSkipped` | The care bill this household skipped at the last strike, per household - what it ate instead. |
-| 682 | `double carsSold` | ...and the ones this cell sold into the second-hand market this month, in total rather than per household. |
-| 685 | `double sentAbroad, broughtHome, foreignInterest` | This month's, per household, in local money: sent abroad, brought home, and earned there (rolled, not paid home). |
-| 692 | `double households` | Households this cell was last struck for - the multiplier on every per-household figure, and the count the next month's census is compared against to see who moved. |
-| 704 | `double disposable` | Take-home this month: wages or pension, after tax and contributions. |
-| 705 | `double afterFixed` |  |
-| 706 | `double interest` |  |
-| 707 | `double drawn` |  |
-| 708 | `double unfunded` |  |
-| 709 | `double borrowed` |  |
-| 710 | `double repaid` |  |
-| 711 | `double banked` |  |
-| 712 | `double want` |  |
-| 713 | `double planned` |  |
-| 723 | `double everyday` | The month's outgoings, per household: its recurring bills (bills()) and its everyday spending - the basket and what income adds to it, without the wealth term `want` carries for the grocer (a want the shops cannot fil... |
-| 724 | `double rate` |  |
-| 725 | `double subsistence` |  |
-| 728 | `double bankrupt` | Households of this cell discharged this month - a count, not money. |
-| 731 | `double seizedSavings` | Savings the month's bankrupt share repaid the bank with, per household of the cell (HL1): part of `repaid`, nothing in a month nobody discharges. |
-| 734 | `double sold` | Shares sold this month to cover the shop, per household, in cash. |
-| 737 | `double paperSold, paperIncome` | The city's paper sold this month - to cover the shop or because the spread went - and its coupons and principal received, per household, in cash (0.7.1). |
-| 740 | `double bondsSold, bondIncome` | Its bonds sold this month - in the waterfall or at the market's step - and their coupons and principal received, per household, in cash (0.7.12). |
-| 743 | `double studentBorrowed, studentRepaid` | Student loan drawn this month, and repaid (principal), per household. |
-| 746 | `double studentInterest` | Interest charged on the student loan this month, per household: paid with the instalment, and the treasury's. |
-| 749 | `double studentLoanRate` | The annual rate the treasury charges a graduate on the loan: the city's one policy, told to every cell by HouseholdBalance before it settles. |
-| 755 | `boolean studentLoansOpen` | Whether the treasury makes student loans yet (R0): told to every cell with the rate, true for a cell no city holds. |
-| 758 | `double evicted` | Households of this cell that lost their home this month - a count, not money. |
-| 761 | `double accountFee` | The bank's account fee this household paid this month, with its other fixed bills (0.7.7); nothing without a home. |
-| 764 | `double loanFee` | The bank's fee on what it borrowed this month, added to what it owes rather than paid (0.7.7): Bank.LOAN_FEE of the credit drawn and the cars financed. |
-| 767 | `double rentShare` | What one of these households paid of a door's rent this month: 1 alone, a fifth sharing, 0 with no door. |
-| 898 | `double dependants` | Dependants who live in one of these households but are not its shape. |
+| 403 | `double cars` | CARS THIS HOUSEHOLD OWNS, per household of the cell, 0 to 1 (2026-09-16). |
+| 409 | `double luxuryWant` | What this household would spend on luxuries this month, per household. |
+| 415 | `double mealWant` | ...and what it would spend eating out, per household. |
+| 442 | `double mealsEaten` | MEALS this household ate out last month, per household. |
+| 483 | `double carePaid` | Of this household's people, the share who paid for care at the last strike: 1 for all of them. |
+| 486 | `double spendable` | What one of these households could fund next month: the plan's own figure, kept for the care test. |
+| 509 | `double need` | Baskets one of these households needs a month: baskets(), struck by plan(). |
+| 512 | `double foodMoney` | The money one of these households could put to food at the till: the plan's spendable and its food assistance voucher. |
+| 515 | `double voucher` | The food assistance voucher one of these households holds this month, in money: HouseholdBalance.foodAssistanceFor(), set before plan(). |
+| 518 | `double groceriesGot` | Baskets one of these households got at the last sale - a position, read at the next month's top. |
+| 521 | `double groceriesAsked` | ...the baskets it asked for at the price the shelf charged, which it would have had at full shelves - the money half of the hunger. |
+| 524 | `double groceriesNeed` | ...the baskets it needed at that sale: `need`, or nothing for a cell too empty to be struck - what the hunger is measured against. |
+| 527 | `double assistance` | ...and what the treasury paid toward them, per household: the voucher, up to the baskets got at the price. |
+| 538 | `double careSkipped` | The care bill this household skipped at the last strike, per household - what it ate instead. |
+| 574 | `double carsSold` | ...and the ones this cell sold into the second-hand market this month, in total rather than per household. |
+| 577 | `double sentAbroad, broughtHome, foreignInterest` | This month's, per household, in local money: sent abroad, brought home, and earned there (rolled, not paid home). |
+| 584 | `double households` | Households this cell was last struck for - the multiplier on every per-household figure, and the count the next month's census is compared against to see who moved. |
+| 596 | `double disposable` | Take-home this month: wages or pension, after tax and contributions. |
+| 597 | `double afterFixed` |  |
+| 598 | `double interest` |  |
+| 599 | `double drawn` |  |
+| 600 | `double unfunded` |  |
+| 601 | `double borrowed` |  |
+| 602 | `double repaid` |  |
+| 603 | `double banked` |  |
+| 604 | `double want` |  |
+| 605 | `double planned` |  |
+| 615 | `double everyday` | The month's outgoings, per household: its recurring bills (bills()) and its everyday spending - the basket and what income adds to it, without the wealth term `want` carries for the grocer (a want the shops cannot fil... |
+| 616 | `double rate` |  |
+| 617 | `double subsistence` |  |
+| 620 | `double bankrupt` | Households of this cell discharged this month - a count, not money. |
+| 623 | `double seizedSavings` | Savings the month's bankrupt share repaid the bank with, per household of the cell (HL1): part of `repaid`, nothing in a month nobody discharges. |
+| 626 | `double sold` | Shares sold this month to cover the shop, per household, in cash. |
+| 629 | `double paperSold, paperIncome` | The city's paper sold this month - to cover the shop or because the spread went - and its coupons and principal received, per household, in cash (0.7.1). |
+| 632 | `double bondsSold, bondIncome` | Its bonds sold this month - in the waterfall or at the market's step - and their coupons and principal received, per household, in cash (0.7.12). |
+| 635 | `double studentBorrowed, studentRepaid` | Student loan drawn this month, and repaid (principal), per household. |
+| 638 | `double studentInterest` | Interest charged on the student loan this month, per household: paid with the instalment, and the treasury's. |
+| 641 | `double studentLoanRate` | The annual rate the treasury charges a graduate on the loan: the city's one policy, told to every cell by HouseholdBalance before it settles. |
+| 647 | `boolean studentLoansOpen` | Whether the treasury makes student loans yet (R0): told to every cell with the rate, true for a cell no city holds. |
+| 650 | `double evicted` | Households of this cell that lost their home this month - a count, not money. |
+| 653 | `double accountFee` | The bank's account fee this household paid this month, with its other fixed bills (0.7.7); nothing without a home. |
+| 656 | `double loanFee` | The bank's fee on what it borrowed this month, added to what it owes rather than paid (0.7.7): Bank.LOAN_FEE of the credit drawn and the cars financed. |
+| 659 | `double rentShare` | What one of these households paid of a door's rent this month: 1 alone, a fifth sharing, 0 with no door. |
+| 790 | `double dependants` | Dependants who live in one of these households but are not its shape. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 59 | 1674 | **type** `public abstract class Household` | Every household of one shape at one pay tier, as one ledger. |
+| 59 | 1560 | **type** `public abstract class Household` | Every household of one shape at one pay tier, as one ledger. |
 
 ### THE LOAN'S RATE (2026-09-21) (lines 110-146)
 
-### the position (lines 147-553)
+### the position (lines 147-445)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -203,170 +199,159 @@
 | 363 | 4 | `void setBondFace(int id, double perHousehold)` | ...set, per household, and the total with it; nothing held is not kept. |
 | 369 | 3 | `void putBondFace(int id, double perHousehold)` | ...without the total, for a caller that sets many and recounts once (HouseholdBalance's coupons, principal and write-downs): the same sum, not the square of the bonds held. |
 | 374 | 5 | `void recountBonds()` | The total, from the bonds themselves: after anything that moved many at once. |
-| 384 | 13 | **type** `public record HomeKey(int recipe, String dwelling, boolean insured) implements Comparable<HomeKey>` | WHAT KIND OF HOME A POSITION IS (HO1): the recipe it was built from, the dwelling's type and whether it is insured. |
-| 385 | 11 | `public int compareTo(HomeKey o)` _(in Household.HomeKey)_ |  |
-| 406 | 63 | **type** `public static final class HomePosition` | HOMES OWNED, AS ONE POSITION (HO1): no home and no mortgage has an identity here, only the sums of one kind of home in one cell. |
-| 415 | 15 | `public double field(int k)` _(in Household.HomePosition)_ | Field k of FIELDS, in the order above. |
-| 432 | 15 | `public void field(int k, double v)` _(in Household.HomePosition)_ | Sets field k of FIELDS. |
-| 448 | 1 | `public HomePosition copy()` _(in Household.HomePosition)_ |  |
-| 451 | 4 | `public boolean isEmpty()` _(in Household.HomePosition)_ | True when every field is zero: a position nobody holds is not kept. |
-| 457 | 5 | `public HomePosition scaled(double f)` _(in Household.HomePosition)_ | A new position, every field times f (a per-household position times its households is the total, and back). |
-| 464 | 4 | `public HomePosition addScaled(HomePosition o, double f)` _(in Household.HomePosition)_ | This position plus o times f, field by field; this one, for a chain. |
-| 479 | 5 | `public double owners()` | The share of this cell's households that own their home (the homes of every kind, per household): 0 to 1. |
-| 486 | 1 | `public java.util.Map<HomeKey, HomePosition> homePositions()` | The cell's positions, by kind, per household: read only. |
-| 552 | 1 | `public double mealsEaten()` |  |
+| 444 | 1 | `public double mealsEaten()` |  |
 
-### WHO CAN AFFORD THE CLINIC (2026-09-19) (lines 554-595)
+### WHO CAN AFFORD THE CLINIC (2026-09-19) (lines 446-487)
 
-### GROCERIES AT A PRICE (0.7.43; the project's spec-inflation.md 2.6) (lines 596-693)
+### GROCERIES AT A PRICE (0.7.43; the project's spec-inflation.md 2.6) (lines 488-585)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 637 | 1 | `public double need()` |  |
-| 638 | 1 | `public double foodMoney()` |  |
-| 639 | 1 | `public double voucher()` |  |
-| 640 | 1 | `public double groceriesGot()` |  |
-| 641 | 1 | `public double groceriesAsked()` |  |
-| 642 | 1 | `public double groceriesNeed()` |  |
-| 643 | 1 | `public double assistance()` |  |
-| 648 | 1 | `public double carePaid()` |  |
-| 649 | 1 | `public double spendable()` |  |
-| 650 | 1 | `public double careSkipped()` |  |
-| 664 | 11 | `double affordCare(double fullBill, double paidBill)` | Decides how much of its care bill this household pays, after the month is settled and the plan is struck - the rule in the banner above. |
+| 529 | 1 | `public double need()` |  |
+| 530 | 1 | `public double foodMoney()` |  |
+| 531 | 1 | `public double voucher()` |  |
+| 532 | 1 | `public double groceriesGot()` |  |
+| 533 | 1 | `public double groceriesAsked()` |  |
+| 534 | 1 | `public double groceriesNeed()` |  |
+| 535 | 1 | `public double assistance()` |  |
+| 540 | 1 | `public double carePaid()` |  |
+| 541 | 1 | `public double spendable()` |  |
+| 542 | 1 | `public double careSkipped()` |  |
+| 556 | 11 | `double affordCare(double fullBill, double paidBill)` | Decides how much of its care bill this household pays, after the month is settled and the plan is struck - the rule in the banner above. |
 
-### last month's working, per household (lines 694-798)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 770 | 24 | **type** `interface Liquidity` | Somewhere a household short of money can sell shares before it borrows. |
-| 772 | 1 | `double sell(Household cell, double needPer)` _(in Household.Liquidity)_ |  |
-| 781 | 1 | `default double sellPaper(Household cell, double needPer)` _(in Household.Liquidity)_ | ...and the city's paper, first (0.7.1): sold to the bank's desk at the households' book ratio for exactly what is short, or everything held if that is less. |
-| 792 | 1 | `default double sellBonds(Household cell, double needPer)` _(in Household.Liquidity)_ | ...and the bonds (0.7.12), after the paper and the dollars abroad: asked on each bond's order book at the price that makes the buyer's yield this household's borrowing rate, and filled only by what rests there at that... |
-| 795 | 3 | `protected Household(FamilyStructure shape)` |  |
-
-### what differs (lines 799-864)
+### last month's working, per household (lines 586-690)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 802 | 1 | `public abstract PayTier tier()` | The pay tier, or null for a household with no earner. |
-| 805 | 1 | `public abstract int row()` | The row this cell sums into: the tier's index, or RETIRED_ROW. |
-| 807 | 1 | `public abstract boolean isRetired()` |  |
-| 819 | 1 | `public abstract int grownUps()` | Who in the household carries the money: the earners, or the pensioners. |
-| 826 | 1 | `public double earningWeight()` | Who in the household the row's INCOME is split by. |
-| 829 | 1 | `public boolean canBeEvicted()` | True for a cell whose households lose their home when they cannot pay for it. |
-| 836 | 1 | `public int stockGroup()` | The row whose people this cell's people most often ARE, for the money to follow them: its own row, for everybody but the out of work. |
-| 843 | 1 | `protected double baskets()` | Baskets of food one of these households has to buy: one a head, for everybody but a prisoner, whom the city feeds (the prisons' upkeep). |
-| 849 | 1 | `protected boolean debtFrozen()` | True when the debt is frozen: no interest charged, nothing discharged, nothing borrowed. |
-| 856 | 1 | `public boolean canInvest()` | True when the household decides what to do with its savings - shares, paper abroad, an offering. |
-| 863 | 1 | `public boolean tradesShares()` | True when the household buys and sells shares by the households' rules: at an offering and on the exchange. |
+| 662 | 24 | **type** `interface Liquidity` | Somewhere a household short of money can sell shares before it borrows. |
+| 664 | 1 | `double sell(Household cell, double needPer)` _(in Household.Liquidity)_ |  |
+| 673 | 1 | `default double sellPaper(Household cell, double needPer)` _(in Household.Liquidity)_ | ...and the city's paper, first (0.7.1): sold to the bank's desk at the households' book ratio for exactly what is short, or everything held if that is less. |
+| 684 | 1 | `default double sellBonds(Household cell, double needPer)` _(in Household.Liquidity)_ | ...and the bonds (0.7.12), after the paper and the dollars abroad: asked on each bond's order book at the price that makes the buyer's yield this household's borrowing rate, and filled only by what rests there at that... |
+| 687 | 3 | `protected Household(FamilyStructure shape)` |  |
 
-### reading (lines 865-871)
+### what differs (lines 691-756)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 867 | 1 | `public FamilyStructure shape()` |  |
-| 870 | 1 | `public int size()` | People in one of these households, as its SHAPE declares them. |
+| 694 | 1 | `public abstract PayTier tier()` | The pay tier, or null for a household with no earner. |
+| 697 | 1 | `public abstract int row()` | The row this cell sums into: the tier's index, or RETIRED_ROW. |
+| 699 | 1 | `public abstract boolean isRetired()` |  |
+| 711 | 1 | `public abstract int grownUps()` | Who in the household carries the money: the earners, or the pensioners. |
+| 718 | 1 | `public double earningWeight()` | Who in the household the row's INCOME is split by. |
+| 721 | 1 | `public boolean canBeEvicted()` | True for a cell whose households lose their home when they cannot pay for it. |
+| 728 | 1 | `public int stockGroup()` | The row whose people this cell's people most often ARE, for the money to follow them: its own row, for everybody but the out of work. |
+| 735 | 1 | `protected double baskets()` | Baskets of food one of these households has to buy: one a head, for everybody but a prisoner, whom the city feeds (the prisons' upkeep). |
+| 741 | 1 | `protected boolean debtFrozen()` | True when the debt is frozen: no interest charged, nothing discharged, nothing borrowed. |
+| 748 | 1 | `public boolean canInvest()` | True when the household decides what to do with its savings - shares, paper abroad, an offering. |
+| 755 | 1 | `public boolean tradesShares()` | True when the household buys and sells shares by the households' rules: at an offering and on the exchange. |
 
-### A SHAPE IS NOT ALWAYS THE CENSUS (2026-09-15) (lines 872-1047)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 901 | 1 | `public double headcount()` | People in one of these households, counting anybody who came with them. |
-| 904 | 1 | `public double getDependants()` | ...of whom this many live here without being its shape's own. |
-| 906 | 4 | `public String label()` |  |
-| 912 | 3 | `public String key()` | "COUPLE_TEEN:SKILLED", or the shape alone for the retired. |
-| 916 | 1 | `public double households()` |  |
-| 918 | 1 | `public boolean isEmpty()` | Under HouseholdBalance.EMPTY_CELL households: too few to strike, to hold anything or to be paid. |
-| 920 | 1 | `public double people()` | People in the whole cell - its households times what each of them holds. |
-| 922 | 1 | `public double studentDebt()` |  |
-| 923 | 1 | `public double studentBorrowed()` |  |
-| 924 | 1 | `public double studentRepaid()` |  |
-| 926 | 1 | `public double studentInterest()` | The month's interest on the student loan, per household - paid on top of studentRepaid(). |
-| 927 | 1 | `public double totalStudentDebt()` |  |
-| 928 | 1 | `public double evicted()` |  |
-| 929 | 1 | `public double rentShare()` |  |
-| 932 | 1 | `public double savings()` | Per household. |
-| 933 | 1 | `public double debt()` |  |
-| 934 | 1 | `public int lockout()` |  |
-| 937 | 1 | `public double shares(int company)` | Shares held in this company, per household. |
-| 938 | 1 | `public double totalShares(int company)` |  |
-| 941 | 1 | `public double dividends()` | This month's dividends, per household. |
-| 944 | 1 | `public double abroad()` | Dollars held abroad, per household. |
-| 946 | 1 | `public double paper()` | The city's paper held, per household, at face (0.7.1). |
-| 948 | 1 | `public double paperSold()` | ...sold this month, and its coupons and principal received, per household, in cash. |
-| 949 | 1 | `public double paperIncome()` |  |
-| 951 | 1 | `public double bonds()` | Its bonds, per household, at face, all together (0.7.12; the cell's own since round 2 - see bonds). |
-| 952 | 1 | `public double bondsSold()` |  |
-| 953 | 1 | `public double bondIncome()` |  |
-| 954 | 1 | `public double cars()` |  |
-| 956 | 1 | `public double totalCars()` | Every car this cell's households own between them. |
-| 958 | 1 | `public double abroadValue(double localPerUsd)` | ...worth this much at home, per household, at a rate. |
-| 959 | 1 | `public double sentAbroad()` |  |
-| 960 | 1 | `public double broughtHome()` |  |
-| 961 | 1 | `public double foreignInterest()` |  |
-| 964 | 1 | `public double sold()` | Shares sold this month to cover the shop, per household, in cash. |
-| 965 | 1 | `public boolean isLockedOut()` |  |
-| 966 | 1 | `public double disposable()` |  |
-| 967 | 1 | `public double afterFixed()` |  |
-| 973 | 1 | `public double bills()` | The month's recurring bills, per household: what settle() (or restrike()) took off its take-home before anything was spent - the rent, the fees, the card's interest and the minimum paid on it, the student loan's inter... |
-| 974 | 1 | `public double interest()` |  |
-| 975 | 1 | `public double drawn()` |  |
-| 976 | 1 | `public double unfunded()` |  |
-| 977 | 1 | `public double borrowed()` |  |
-| 979 | 1 | `public double loanFee()` | The bank's fee on this month's borrowing, added to the debt (0.7.7). |
-| 981 | 1 | `public double accountFee()` | The bank's account fee this month (0.7.7). |
-| 982 | 1 | `public double repaid()` |  |
-| 983 | 1 | `public double banked()` |  |
-| 984 | 1 | `public double want()` |  |
-| 985 | 1 | `public double planned()` |  |
-| 986 | 1 | `public double rate()` |  |
-| 987 | 1 | `public double subsistence()` |  |
-| 990 | 1 | `public double luxuryWant()` | What this household would put over a luxury counter this month. |
-| 993 | 1 | `public double carsSold()` | Cars this cell sold second-hand this month, in total. |
-| 994 | 1 | `public double bankrupt()` |  |
-| 995 | 1 | `public double seizedSavings()` |  |
-| 998 | 1 | `public boolean isCutOff()` | True when the bank has stopped lending to this cell - ceiling or lockout. |
-| 1026 | 1 | `public boolean isGoingShort()` | Whether this household planned to spend less than it wanted to. |
-| 1029 | 1 | `public double totalSavings()` | The cell's totals: the per-household figure times the households. |
-| 1030 | 1 | `public double totalAbroad()` |  |
-| 1031 | 1 | `public double totalPaper()` |  |
-| 1032 | 1 | `public double totalBonds()` |  |
-| 1033 | 1 | `public double totalDebt()` |  |
-| 1034 | 1 | `public double totalInterest()` |  |
-| 1035 | 1 | `public double totalBorrowed()` |  |
-| 1036 | 1 | `public double totalAccountFees()` |  |
-| 1037 | 1 | `public double totalLoanFees()` |  |
-| 1038 | 1 | `public double totalRepaid()` |  |
-| 1039 | 1 | `public double totalPlanned()` |  |
-| 1040 | 1 | `public double totalWant()` |  |
-| 1046 | 1 | `public double netWorth()` | Net worth of one of these households: what it has less what it owes. |
-
-### the month (lines 1048-1732)
+### reading (lines 757-763)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1067 | 4 | `void settle(double disposablePer, double rentPerHome, double feesPer, double spentPer, double foodPricePerHead, double riskFree...` | Settles a month: the bills in order, the shop against what was actually spent, and savings, then credit, then going without. |
-| 1076 | 186 | `void settle(double disposablePer, double rentPerHome, double feesPer, double spentPer, double foodPricePerHead, double riskFree...` |  |
-| 1268 | 3 | `double plan(double localPerUsd)` | Plans the next month, without settling one. |
-| 1276 | 3 | `double plan(double localPerUsd, double paperRatio)` | (0.7.1): the households' book at the curve over its face |
-| 1287 | 3 | `double plan(double localPerUsd, double paperRatio, double spendFactor)` | household plans (0.7.3): HouseholdBalance .spendFactor() on the month's real deposit rate, 1 at no real return - see AND WHAT IT SPENDS ANSWERS THE REAL RATE below |
-| 1298 | 158 | `double plan(double localPerUsd, double paperRatio, double spendFactor, double bondRatio)` | this month (0.7.12): every cell's holdings together at the bonds' value over their face - in the net worth the wealth term reads, and not in what can be spent, because a bond sells only when somebody buys it |
-| 1458 | 11 | `void restrike(double disposablePer, double rentPerHome, double feesPer, double foodPricePerHead, double riskFreeAnnual)` | Re-strikes the fixed part of the month for the plan alone: the load path. |
-| 1481 | 6 | `protected double fundShortfall(double still, double disposablePer)` | What is still short after savings, the city's paper, the paper abroad and the shares: the revolving credit line, up to its ceiling. |
-| 1489 | 47 | `private double fundCardShortfall(double still, double disposablePer)` | The bank's card draw, distinct from the student's tuition/living loan. |
-| 1544 | 1 | `protected double planningRoom()` | What the plan may count on borrowing: the credit room, less the fee drawing it would add (0.7.7), for everyone but a student. |
-| 1547 | 4 | `public double capitalRoom()` | What the bank's capital lets this cell draw this month, per household: up to its capitalCeiling. |
-| 1553 | 3 | `public double lendableRoom(double disposablePer)` | What the bank will actually lend one of these this month: its credit room, and no more than its capital allows (0.7.8). |
-| 1558 | 3 | `public double monthsOwed()` | Months of income this household owes - and with a debt and no income at all, past any credit ceiling. |
-| 1563 | 4 | `public double lossAllowance()` | What the bank sets aside against this cell's debt, in total (0.7.8): Bank.cardAllowance() on its late balances - a year's loss on a frozen debt, which nothing discharges while it is frozen. |
-| 1569 | 1 | `public double debtInTrouble()` | This cell's debt, in total, behind on its card minimums; nothing when it is not. |
-| 1572 | 1 | `protected double studentRepayment()` | The month's student-loan instalment (principal), per household. |
-| 1575 | 1 | `protected double studentInterestDue()` | The month's interest on the student loan at the city's rate, per household. |
-| 1582 | 1 | `public double studentInterestAt(double annualRate)` | What a month's interest on the loan would be at an annual rate - the same figure studentInterestDue() charges, for a screen previewing a rate the city has not set. |
-| 1585 | 6 | `public double creditRoom(double disposablePer)` | What the bank will still lend one of these: the ceiling less what is owed, or nothing. |
-| 1599 | 23 | `double chargeOff()` | A share of late balances charges off after allowing for monthly cures. |
-| 1624 | 13 | `void clearWorking()` | Nothing to strike: the working is blank, the position stands. |
-| 1639 | 15 | `void clearAll()` | The cell is empty: no position either. |
-| 1656 | 69 | `void redenominate(double scale)` | Everything in money, in the new unit. |
-| 1727 | 5 | `public String toString()` |  |
+| 759 | 1 | `public FamilyStructure shape()` |  |
+| 762 | 1 | `public int size()` | People in one of these households, as its SHAPE declares them. |
+
+### A SHAPE IS NOT ALWAYS THE CENSUS (2026-09-15) (lines 764-939)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 793 | 1 | `public double headcount()` | People in one of these households, counting anybody who came with them. |
+| 796 | 1 | `public double getDependants()` | ...of whom this many live here without being its shape's own. |
+| 798 | 4 | `public String label()` |  |
+| 804 | 3 | `public String key()` | "COUPLE_TEEN:SKILLED", or the shape alone for the retired. |
+| 808 | 1 | `public double households()` |  |
+| 810 | 1 | `public boolean isEmpty()` | Under HouseholdBalance.EMPTY_CELL households: too few to strike, to hold anything or to be paid. |
+| 812 | 1 | `public double people()` | People in the whole cell - its households times what each of them holds. |
+| 814 | 1 | `public double studentDebt()` |  |
+| 815 | 1 | `public double studentBorrowed()` |  |
+| 816 | 1 | `public double studentRepaid()` |  |
+| 818 | 1 | `public double studentInterest()` | The month's interest on the student loan, per household - paid on top of studentRepaid(). |
+| 819 | 1 | `public double totalStudentDebt()` |  |
+| 820 | 1 | `public double evicted()` |  |
+| 821 | 1 | `public double rentShare()` |  |
+| 824 | 1 | `public double savings()` | Per household. |
+| 825 | 1 | `public double debt()` |  |
+| 826 | 1 | `public int lockout()` |  |
+| 829 | 1 | `public double shares(int company)` | Shares held in this company, per household. |
+| 830 | 1 | `public double totalShares(int company)` |  |
+| 833 | 1 | `public double dividends()` | This month's dividends, per household. |
+| 836 | 1 | `public double abroad()` | Dollars held abroad, per household. |
+| 838 | 1 | `public double paper()` | The city's paper held, per household, at face (0.7.1). |
+| 840 | 1 | `public double paperSold()` | ...sold this month, and its coupons and principal received, per household, in cash. |
+| 841 | 1 | `public double paperIncome()` |  |
+| 843 | 1 | `public double bonds()` | Its bonds, per household, at face, all together (0.7.12; the cell's own since round 2 - see bonds). |
+| 844 | 1 | `public double bondsSold()` |  |
+| 845 | 1 | `public double bondIncome()` |  |
+| 846 | 1 | `public double cars()` |  |
+| 848 | 1 | `public double totalCars()` | Every car this cell's households own between them. |
+| 850 | 1 | `public double abroadValue(double localPerUsd)` | ...worth this much at home, per household, at a rate. |
+| 851 | 1 | `public double sentAbroad()` |  |
+| 852 | 1 | `public double broughtHome()` |  |
+| 853 | 1 | `public double foreignInterest()` |  |
+| 856 | 1 | `public double sold()` | Shares sold this month to cover the shop, per household, in cash. |
+| 857 | 1 | `public boolean isLockedOut()` |  |
+| 858 | 1 | `public double disposable()` |  |
+| 859 | 1 | `public double afterFixed()` |  |
+| 865 | 1 | `public double bills()` | The month's recurring bills, per household: what settle() (or restrike()) took off its take-home before anything was spent - the rent, the fees, the card's interest and the minimum paid on it, the student loan's inter... |
+| 866 | 1 | `public double interest()` |  |
+| 867 | 1 | `public double drawn()` |  |
+| 868 | 1 | `public double unfunded()` |  |
+| 869 | 1 | `public double borrowed()` |  |
+| 871 | 1 | `public double loanFee()` | The bank's fee on this month's borrowing, added to the debt (0.7.7). |
+| 873 | 1 | `public double accountFee()` | The bank's account fee this month (0.7.7). |
+| 874 | 1 | `public double repaid()` |  |
+| 875 | 1 | `public double banked()` |  |
+| 876 | 1 | `public double want()` |  |
+| 877 | 1 | `public double planned()` |  |
+| 878 | 1 | `public double rate()` |  |
+| 879 | 1 | `public double subsistence()` |  |
+| 882 | 1 | `public double luxuryWant()` | What this household would put over a luxury counter this month. |
+| 885 | 1 | `public double carsSold()` | Cars this cell sold second-hand this month, in total. |
+| 886 | 1 | `public double bankrupt()` |  |
+| 887 | 1 | `public double seizedSavings()` |  |
+| 890 | 1 | `public boolean isCutOff()` | True when the bank has stopped lending to this cell - ceiling or lockout. |
+| 918 | 1 | `public boolean isGoingShort()` | Whether this household planned to spend less than it wanted to. |
+| 921 | 1 | `public double totalSavings()` | The cell's totals: the per-household figure times the households. |
+| 922 | 1 | `public double totalAbroad()` |  |
+| 923 | 1 | `public double totalPaper()` |  |
+| 924 | 1 | `public double totalBonds()` |  |
+| 925 | 1 | `public double totalDebt()` |  |
+| 926 | 1 | `public double totalInterest()` |  |
+| 927 | 1 | `public double totalBorrowed()` |  |
+| 928 | 1 | `public double totalAccountFees()` |  |
+| 929 | 1 | `public double totalLoanFees()` |  |
+| 930 | 1 | `public double totalRepaid()` |  |
+| 931 | 1 | `public double totalPlanned()` |  |
+| 932 | 1 | `public double totalWant()` |  |
+| 938 | 1 | `public double netWorth()` | Net worth of one of these households: what it has less what it owes. |
+
+### the month (lines 940-1618)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 959 | 4 | `void settle(double disposablePer, double rentPerHome, double feesPer, double spentPer, double foodPricePerHead, double riskFree...` | Settles a month: the bills in order, the shop against what was actually spent, and savings, then credit, then going without. |
+| 968 | 186 | `void settle(double disposablePer, double rentPerHome, double feesPer, double spentPer, double foodPricePerHead, double riskFree...` |  |
+| 1160 | 3 | `double plan(double localPerUsd)` | Plans the next month, without settling one. |
+| 1168 | 3 | `double plan(double localPerUsd, double paperRatio)` | (0.7.1): the households' book at the curve over its face |
+| 1179 | 3 | `double plan(double localPerUsd, double paperRatio, double spendFactor)` | household plans (0.7.3): HouseholdBalance .spendFactor() on the month's real deposit rate, 1 at no real return - see AND WHAT IT SPENDS ANSWERS THE REAL RATE below |
+| 1190 | 158 | `double plan(double localPerUsd, double paperRatio, double spendFactor, double bondRatio)` | this month (0.7.12): every cell's holdings together at the bonds' value over their face - in the net worth the wealth term reads, and not in what can be spent, because a bond sells only when somebody buys it |
+| 1350 | 11 | `void restrike(double disposablePer, double rentPerHome, double feesPer, double foodPricePerHead, double riskFreeAnnual)` | Re-strikes the fixed part of the month for the plan alone: the load path. |
+| 1373 | 6 | `protected double fundShortfall(double still, double disposablePer)` | What is still short after savings, the city's paper, the paper abroad and the shares: the revolving credit line, up to its ceiling. |
+| 1381 | 47 | `private double fundCardShortfall(double still, double disposablePer)` | The bank's card draw, distinct from the student's tuition/living loan. |
+| 1436 | 1 | `protected double planningRoom()` | What the plan may count on borrowing: the credit room, less the fee drawing it would add (0.7.7), for everyone but a student. |
+| 1439 | 4 | `public double capitalRoom()` | What the bank's capital lets this cell draw this month, per household: up to its capitalCeiling. |
+| 1445 | 3 | `public double lendableRoom(double disposablePer)` | What the bank will actually lend one of these this month: its credit room, and no more than its capital allows (0.7.8). |
+| 1450 | 3 | `public double monthsOwed()` | Months of income this household owes - and with a debt and no income at all, past any credit ceiling. |
+| 1455 | 4 | `public double lossAllowance()` | What the bank sets aside against this cell's debt, in total (0.7.8): Bank.cardAllowance() on its late balances - a year's loss on a frozen debt, which nothing discharges while it is frozen. |
+| 1461 | 1 | `public double debtInTrouble()` | This cell's debt, in total, behind on its card minimums; nothing when it is not. |
+| 1464 | 1 | `protected double studentRepayment()` | The month's student-loan instalment (principal), per household. |
+| 1467 | 1 | `protected double studentInterestDue()` | The month's interest on the student loan at the city's rate, per household. |
+| 1474 | 1 | `public double studentInterestAt(double annualRate)` | What a month's interest on the loan would be at an annual rate - the same figure studentInterestDue() charges, for a screen previewing a rate the city has not set. |
+| 1477 | 6 | `public double creditRoom(double disposablePer)` | What the bank will still lend one of these: the ceiling less what is owed, or nothing. |
+| 1491 | 23 | `double chargeOff()` | A share of late balances charges off after allowing for monthly cures. |
+| 1516 | 13 | `void clearWorking()` | Nothing to strike: the working is blank, the position stands. |
+| 1531 | 14 | `void clearAll()` | The cell is empty: no position either. |
+| 1547 | 64 | `void redenominate(double scale)` | Everything in money, in the new unit. |
+| 1613 | 5 | `public String toString()` |  |
 

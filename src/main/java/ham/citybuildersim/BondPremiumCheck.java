@@ -1345,8 +1345,8 @@ public class BondPremiumCheck {
             }
             if (stop % 19 == 0) {
                 BuildingsTemplate house = LongPlaytest.template(g, "House");
-                if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60 && g.getBuildingManager().removable(house) >= 10) {
-                    g.getBuildingManager().retire(house, 10);
+                if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60) {
+                    g.homesDestroyed(house, 10);   // as LongPlaytest's (HO1)
                 }
             }
         }
