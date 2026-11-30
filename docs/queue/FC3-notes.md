@@ -1,0 +1,120 @@
+# FC3 - the foreign crews take their share of a contract, not the whole of it: notes
+
+Built 2026-11-30 on `batch/FC3` from 0.9.228 (ddbe3a946). The brief: `docs/queue/FC3.md`; the traces it came from:
+`docs/queue/ASH4-notes.md`, section 5.
+
+## 1. What was found
+
+The brief's account holds. Two methods, both in `BuildingsStacks`:
+
+- `handAbroad(payer)` moved the payer's **whole** home contract to the abroad part, while `abroadTermsOf()` hands only the
+  points that are not on the pooled foreign book (FC2's claim). On a site mostly claimed, the crews abroad earned the whole
+  contract with a few per cent of the points, and the home crews drew the rest's material with nothing to earn for it.
+- `earnAhead()` (R1g: his premium earned the month his points go in) could take the allowance for the material still to be
+  drawn, so a drained contract earned nothing while its material went on.
+
+Reproduced on main's classes, the played city of ForeignChoiceCheck 11 (calm city, sites' month 245, threshold 21 months, 48
+Middle Schools, 100,800 points, the pooled book claiming 95,655 = 94.9%, the other 5,145 handed at 400 a month; the contract
+71,828.68 with 33,901 units and an allowance of 24,356.03):
+
+| | main (0.9.228) | FC3 |
+|---|---|---|
+| home contract after the handover | 0.00 | 68,162.43 |
+| earned a month | 5,584.35, months 1-12 | 2,132.06 (m13), 1,782.18 (m14) |
+| contract value 0 with points owed | from month 13 (the part abroad built) to the end | never |
+| material drawn with no revenue | month 14 on, 841.1 units a month | never |
+| least month's GDP | **-1,201.83 (month 15)**, negative m15 to m41 | 395 to 710, never negative |
+| over the site's life | the sums right | the sums right |
+
+With 7,665 points handed and the sites advanced alone at 4,500 a month the first unpaid draw is month 21. The brief's bound was
+14 months; the size of the sites' month decides when the part abroad is built.
+
+`earnAhead()` on the same site, the sites' month 4,500 points of which 4,250 are his at four times the site's own rate (2.8491
+against 0.7123), main's method: the ceiling is the whole contract, so the contract is empty at month 6 and from month 7 the site
+draws 24,820 units over 17 months with no revenue. With FC3 the ceiling is what is past the allowance (47,440.81 of 71,796.84):
+met in month 4, and every month still earns at least the allowance for what it drew.
+
+The two mutations of the finished code, one at a time: `handAbroad` whole = 14 of the 74 assertions of sections 11 to 15 red (45
+months of unpaid draws from month 15, 15,339 units, 26 negative months, least -1,123.76, on section 11's site; 2 months on the
+failing payer's); main's `earnAhead()` = 9 of section 17's 19 red.
+
+## 2. What changed
+
+- `BuildingsStacks.handAbroad(payer, points)` moves the share `f` of value, units, allowance and points alike and leaves the rest
+  in the home contract, merging into the payer's abroad contract when it has one, the share recovered averaged by value as
+  before. The WHY has the figures. Its caller `BuildingManager.handSiteAbroad()` passes the points handed.
+- `BuildingsStacks.getHomeSpare()` (new, in place of `getHomeContractValue()`, which nothing else read): what the home contracts
+  hold past the allowance still in them, never more than the site's value. `earnAhead()` and `BuildingManager.earnAtHisPrice()`'s
+  ceilings read it.
+- `PowerWiresCheck`: its direct call passes the record's points.
+- `ForeignChoiceCheck` sections 11 to 17 (section 4).
+
+No format bump: the two contracts are `Contract`s as before and the saved fields are the same.
+
+### The calls taken
+
+- ★ `f` is the points handed over the payer's **own** points of the site (`homePointsShare(payer) x owedPoints()`): the brief's
+  `points / c.points` where the contract's points are kept, and the same share as the record's own material
+  (`materialsOwed x points / owedAll`). Where a contract's points are short, as in a city saved by main in the middle of a
+  handover, `points / c.points` could pass one and the units would part from the record; the own-points form cannot. All of a
+  payer's points (to 1e-9 of them) moves the whole contract, as on main.
+- ★ The allowance is a **floor** under `earnAhead()`: a dear premium's bill past it stands, R1g's rule that what the contracts
+  cannot hold is not earned, now at a lower ceiling. The alternative, letting the allowance be spent and billing the material,
+  moves the whole bill to the last month and is the fault the brief names.
+- ★ A save made in the middle of a handover on main reads as it was saved (no conversion code): that one site keeps main's timing
+  to its end, its totals right to the cent (section 16, `loaded-before`, whose least GDP is the same -1,123.76). The next handover
+  in it is FC3's.
+
+## 3. What must hold, and where it is held
+
+| the list | where |
+|---|---|
+| the recognised total over a site's life, to the cent, both books | every section's `holds` |
+| material drawn = material owed | every section's `holds` |
+| the money audit exact | `month()` is audited, every played month |
+| the year's construction output and GDP add up | `Life.played()`: the accounts' construction is the builders' work of the month before, GDP the sum of its sides, the year the sum of its months |
+| a second handover | 12 (by the city's card, an order placed between) |
+| a cancel; a demolition | 13 (and 12: refused while a record stands) |
+| completion by either crew | 11 and 12 (home last), 14 (abroad last) |
+| a site whose payer fails | 15 (the landlords default and bills are written off in the middle) |
+| a load in the middle | 16 (to the bit, played on to the end), and 16's main-shaped save |
+| a save mid-handover from main | 16 `loaded-before`; SaveFileCheck green |
+
+## 4. ForeignChoiceCheck, 11 to 17
+
+11 the claimed site, the home crews last; 12 a second handover; 13 demolished and cancelled; 14 the crews abroad last; 15 a failing
+payer; 16 the loads; 17 the premium's allowance. Each opens with `handShare()`: the payer's home contract keeps `1 - handed/owed` of
+value, units, allowance and points, and the moved part is the rest; nothing is made or lost; the share of tax recovered is the same
+on both; the record draws its own share of the site's material. `earnsAsItDraws` is the brief's (b) and (c): no month draws material
+with no revenue against it, and the contract holds something while points are owed. 51 s for the whole harness.
+
+## 5. Checks
+
+`./batch-check.sh --fast` exit 0 (compile, maps, stale, tree). Harnesses on the laptop, one at a time: ForeignChoiceCheck,
+ForeignCrewsCheck, ConstructionControlCheck, ConstructionTrapCheck, PowerWiresCheck, SaveFileCheck, FitoutCheck, GapOrderCheck,
+NewUnitCheck, WorldMoneysCheck: green. InvestCheck: main's known red alone (the builders' wages since founding; gate.txt).
+TownGridCheck: one red, named here and in the ship file:
+
+- "the month then advances the site by exactly the points the plan gave it" (section 4, contractor off). Section 2's town moves with
+  the handovers (from its month 12), so section 4's is another: 39 small sites, and 41 landlord Duplexes of 3,492 points on site in
+  the plan, where the landlords order 16 more in that same month (57 at its end), so the Substation gets 1,143.05 points and the plan
+  read before it said 1,163.14. The plan is right; the fixture assumes no business orders a site between the reading and the
+  advance, and main's town is one where none did (its plan equals the advance to the bit; the contractor-on case passes on mine too).
+  A fixture that finds its condition in a played town instead of causing it: HT1-H's class.
+
+`sh tools/pick.sh origin/main HEAD`: ALL 273 harnesses (BuildingManager, 130 readers).
+
+## 6. Negative monthly GDP left
+
+The claimed site on main-shaped saves (section 2's third call) is the one left that FC3 knows of, and it ends with the site. The
+ensemble and the suite name any other; the 80 runs' figures are in section 7.
+
+## 7. The ensemble and the dry run
+
+To follow the review.
+
+## For the manual
+
+A site handed to the foreign crews takes with it only its share of what the payer has paid for: the rest of the contract stays with
+the crews at home, who earn it as they build. A month's GDP no longer drops when the foreign crews finish their part of a large site
+early.
