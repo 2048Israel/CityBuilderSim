@@ -99,6 +99,55 @@ at 51 versus 25. Full logs are preserved in
 All owned jobs ended. The one HT1-H PlanCheck row retires at ship; PW2-B,
 PX2 and every other PlanCheck exemption remain untouched.
 
+### CurrencyCheck — complete
+
+Source confirms HC1's missing-window class: the original local m41 scenario
+edits one ring entry, while PriceIndex requires `monthsSeen > WINDOW` before
+reporting inflation. The untouched named baseline **passes on current main**:
+month 41 has 15 indexed months, zero months until a rate and `hasRate=true`;
+the 45% headline and 67.5% dial assertions pass. HC1's older m41/13/no-rate
+result does not reproduce on this played path. Admission had waited while
+committed memory reached 90.75%, then ran locally at 81%.
+★ Treat this as a preventive fixture mend, like the brief's passing-but-found
+HomeRail case; do not report a false current-main red. A separate target-only
+late-start fixture feeds only WINDOW native indexed observations into
+the unchanged old scenario and reproduces its missing-year class on the
+unchanged model: m41, 13 headline/core readings, both rate-ready flags false,
+one month until a rate, headline/core/rule inflation 0 and policy 0.03.
+All three HT1-H labels fail (expected autopilot 0 versus actual 0.03; old
+25% stop not crossed), with existing core/ruled-dial follow-ons also red.
+This exit-1 reproduction is separate from the ordinary exit-0 baseline and
+model mutations. Evidence: `target/ht1-h/currency/baseline/` and
+`target/ht1-h/currency/late-window-observer.log`.
+★ Supply a complete index using native `takeMonth` inputs through the
+settling period plus the model's window, with a 45% price step in its final
+indexed month, then native restore into only this local policy city.
+Pin its native FLOAT regime, INFLATION aim, STANDARD strictness and default
+target: this rule has no unemployment/output-gap input, so those inputs
+cause a 67.5% policy rate independently of a played city's path. Preserve
+all inflation, rule, old-stop, core, flow and save assertions and labels.
+Diff review removed an unrelated Unicode-comment encoding change.
+★ Keep the city's calendar consistent with its restored historical inputs:
+play the empty city a fixed `yearEnd` months before restore (not a search),
+so the policy month is past the price index's settling period. An earlier
+m1 focus is diagnostic only; final native and mutation proofs must use this
+calendar-consistent source.
+Final-source native focus: opening city m38, 14 headline/core observations,
+both annual windows ready, zero months until a rate, headline/core/rule
+inflation 0.44999999999999996 and policy 67.5%. A target-only window-guard
+mutation demanding one more month fails all three HT1-H labels (exit 1).
+A separate target-only 25% cap in `DebtManager.onTheGrid` fails the existing
+autopilot-rate and past-stop labels (exit 1): actual 25%, independent oracle
+67.5%. The oracle uses `ruleRate` and `RULE_STEP`, not the mutated quantizer.
+Every original assertion and tolerance remains. Neither mutation changes
+tracked model source or normal compiled model classes.
+Final full named CurrencyCheck exits 0 on the gate box (one harness,
+26-second return after 117-second laptop compile), maps regenerated,
+Stale 0 firm. All owned jobs ended. Evidence:
+`target/ht1-h/currency/{native,window,capped}.log` and `final/` alongside the
+baseline and late-window archives above. The three HT1-H CurrencyCheck rows
+are mended and retire through the ship file; no other rows retire here.
+
 ## Checks and integration
 
 Initial tree clean; branch and origin/main both at the launch commit above.

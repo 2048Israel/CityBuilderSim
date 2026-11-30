@@ -8353,45 +8353,45 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L809 the dial takes 60%
   - L811 ...and stops at MAX_POLICY_RATE, where a typo would have taken it
   - L813 the rule is advised unclamped past the old stop
-  - L854 fixture: the city reads a year of 45% inflation
-  - L855 fixture: ...and so does the rule (ruleInflation(), the core's year or, before the core has one, the headline's)
-  - L867 the autopilot sets the rule's rate
-  - L869 ...as ruledDial() said before the month: the rule's month on the shadow at the rule's rate, the quarter point nearest it
-  - L870 ...past the old stop of the dial
-  - L880 the appetite at twenty points is larger than at six: it no longer stops there
-  - L882 ...it is twenty points' worth
-  - L883 ...and it stops at MAX_SPREAD
-  - L886 a month at twenty points is pulled by all twenty
-  - L887 ...toward the stock twenty points want
-- **L975 6. the rate goes where parity's trend takes it: the guards are a billion either way**
-  - L992 fixture: past settling, trade in balance, the vault empty, the whole economy trading
-  - L995 fixture: the market is quiet
-  - L1009 a month's trend past the old guard of 100 takes the rate beyond it, not held at 100: the trend arrived
-  - L1013 ...a rate under the old guard crosses it
-  - L1014 ...and every month is the trend and the levels, never the guard
-  - L1015 ...and the dollar debt is worth the dollars at it
-  - L1023 fixture: the real city owes dollars, on one piece
-  - L1027 fixture: the city's debt was valued at a rate past the old guard of 100, as the load path leaves it
-  - L1028 fixture: the month moved the rate, so there is a revaluation to book
-  - L1029 ...the month's revaluation the whole of the move: the booked line is the dollars carried times the rate it left
-  - L1031 ...and it is a gain, the D$ having risen from the extreme (the debt costs fewer of it)
-  - L1032 ...the pieces were told the rate the month ended on
-  - L1033 ...and the dollar debt is worth the dollars at it, in the city's books
-  - L1035 ...the history's series holds that month's line (to its two decimals), the only one the city has booked
-  - L1054 a month's trend past the old floor of .01 takes the rate under it, not held at .01: the trend arrived
-  - L1056 a rate over the old floor crosses it
-  - L1057 ...and the dollar debt is worth the dollars at it
-  - L1061 fixture: the city's debt was valued at a rate under the old floor of .01, as the load path leaves it
-  - L1062 fixture: the month moved the rate, so there is a revaluation to book
-  - L1063 ...the month's revaluation the whole of the move, the mirror: the booked line is the dollars carried times the rate it left
-  - L1065 ...and it is a loss, the D$ having fallen from the extreme (the debt costs more of it)
-  - L1066 ...the pieces were told the rate the month ended on
-  - L1067 ...and since founding the city has booked both months' lines (to the history's two decimals)
-  - L1080 three zeros off: the rate a thousandth
-  - L1081 ...the guard above it a thousandth of MAX_RATE
-  - L1083 ...and the one below a thousandth of MIN_RATE
-  - L1095 ...and the push moves it as it moves the unreformed one, a thousandth the size
-  - L1099 a city founded in the new unit carries the guards in it
+  - L842 fixture: the city reads a year of 45% inflation
+  - L843 fixture: ...and so does the rule (ruleInflation(), the core's year or, before the core has one, the headline's)
+  - L859 the autopilot sets the rule's rate
+  - L861 ...as ruledDial() said before the month: the rule's month on the shadow at the rule's rate, the quarter point nearest it
+  - L862 ...past the old stop of the dial
+  - L872 the appetite at twenty points is larger than at six: it no longer stops there
+  - L874 ...it is twenty points' worth
+  - L875 ...and it stops at MAX_SPREAD
+  - L878 a month at twenty points is pulled by all twenty
+  - L879 ...toward the stock twenty points want
+- **L967 6. the rate goes where parity's trend takes it: the guards are a billion either way**
+  - L984 fixture: past settling, trade in balance, the vault empty, the whole economy trading
+  - L987 fixture: the market is quiet
+  - L1001 a month's trend past the old guard of 100 takes the rate beyond it, not held at 100: the trend arrived
+  - L1005 ...a rate under the old guard crosses it
+  - L1006 ...and every month is the trend and the levels, never the guard
+  - L1007 ...and the dollar debt is worth the dollars at it
+  - L1015 fixture: the real city owes dollars, on one piece
+  - L1019 fixture: the city's debt was valued at a rate past the old guard of 100, as the load path leaves it
+  - L1020 fixture: the month moved the rate, so there is a revaluation to book
+  - L1021 ...the month's revaluation the whole of the move: the booked line is the dollars carried times the rate it left
+  - L1023 ...and it is a gain, the D$ having risen from the extreme (the debt costs fewer of it)
+  - L1024 ...the pieces were told the rate the month ended on
+  - L1025 ...and the dollar debt is worth the dollars at it, in the city's books
+  - L1027 ...the history's series holds that month's line (to its two decimals), the only one the city has booked
+  - L1046 a month's trend past the old floor of .01 takes the rate under it, not held at .01: the trend arrived
+  - L1048 a rate over the old floor crosses it
+  - L1049 ...and the dollar debt is worth the dollars at it
+  - L1053 fixture: the city's debt was valued at a rate under the old floor of .01, as the load path leaves it
+  - L1054 fixture: the month moved the rate, so there is a revaluation to book
+  - L1055 ...the month's revaluation the whole of the move, the mirror: the booked line is the dollars carried times the rate it left
+  - L1057 ...and it is a loss, the D$ having fallen from the extreme (the debt costs more of it)
+  - L1058 ...the pieces were told the rate the month ended on
+  - L1059 ...and since founding the city has booked both months' lines (to the history's two decimals)
+  - L1072 three zeros off: the rate a thousandth
+  - L1073 ...the guard above it a thousandth of MAX_RATE
+  - L1075 ...and the one below a thousandth of MIN_RATE
+  - L1087 ...and the push moves it as it moves the unreformed one, a thousandth the size
+  - L1091 a city founded in the new unit carries the guards in it
 
 ## CurrencyRegimeCheck.java - 356 labelled assertions
 
