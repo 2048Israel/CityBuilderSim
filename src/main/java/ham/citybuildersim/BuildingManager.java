@@ -6027,7 +6027,8 @@ public class BuildingManager {
      * payers paid - is earned now out of the home contracts of the sites that claimed his book, by claim, and those
      * contracts owe it less after (BuildingsStacks.earnAhead()): earned sooner, never more. No claim on any site, and it
      * is earned by the points the month built on each. A site's contracts are the ceiling, the material allowance still in
-     * them apart (FC3: it pays for the material still to be drawn): what none has left is not earned, and the bill stands. A month that earned more than his bill gives nothing back.
+     * them apart (FC3: it pays for the material still to be drawn): what none has left is not earned, and the bill stands. A
+     * month that earned more than his bill gives nothing back.
      */
 
     /** R1g's switch (on unless -Dr1g.hisprice=off; ForeignCrewsCheck section 9 plays a twin with it off): the sites earn the contractor's points at his price. */

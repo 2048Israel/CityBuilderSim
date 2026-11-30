@@ -395,17 +395,10 @@ public class BuildingsStacks {
 
     public double getLastHomeAllowance() { return lastHomeAllowance; }
 
-    /** What the home contracts still hold: what their payers have paid for work not yet earned, the ones handed abroad (FC2b) apart. */
-    public double getHomeContractValue() {
-        double v = 0;
-        for (Contract c : contracts.values()) v += c.value;
-        return Math.min(v, Math.max(0, contractValue));
-    }
-
     /** What a contract holds past the material allowance still in it: what earnAhead() may take. */
     private static double spare(Contract c) { return Math.max(0, c.value - c.allowance); }
 
-    /** What the home contracts hold past the material allowances in them: what earnAhead() may still take of the site (FC3). */
+    /** What the home contracts hold past the material allowances in them, never more than the site's value, the ones handed abroad (FC2b) apart: what earnAhead() may still take of the site (FC3). */
     public double getHomeSpare() {
         double v = 0;
         for (Contract c : contracts.values()) v += spare(c);
