@@ -159,6 +159,7 @@ public class SaveFileCheck {
 
     public static void main(String[] args) throws Exception {
         outgoingsChecks();
+        hungerMeasuredChecks();
         parkingCrossesASave();
         assertTrue("CBK3 rules, funding and the stable desk count survive both save paths; old prefixes read defaults", BankRulesCheck.saveChecks());
         assertTrue("CBK3 unpaid window interest and its current/last flows survive the real save; compatible old fields default", BankRulesCheck.windowInterestSaveChecks());
@@ -4893,6 +4894,92 @@ public class SaveFileCheck {
         boolean whole = back.getMarket().getListing().size() == from.getListing().size() && !from.getListing().isEmpty();
         for (LandParcel p : back.getMarket().getListing()) whole &= p.getSellers().isEmpty();
         return whole && back.getMarket().getOffersSellersState() == null;
+    }
+
+    /* ============ MKR2: the people the hunger was measured on cross a save (REV-MKR2) ============
+
+       The share of hunger is of the people the last sale measured (HouseholdBalance.getMeasuredPeople()), saved as a
+       value of its own (DataSave.getHungerMeasured()). The slot for the people in the two household arrays stays what
+       a save of this format always held, everybody here. A save without the value reads as it read itself: everybody
+       counted, in a city that has made a sale; nobody, in one that has made none.
+       ======================================================================== */
+    static void hungerMeasuredChecks() throws Exception {
+        System.out.println("--- MKR2: the people the hunger was measured on cross a save, and a save from before them reads as it did ---");
+        Game live = quietlyGet(() -> {
+            Game g = new Game(GameFiles.scratch("savefile-hunger"));
+            g.newGame(Founding.defaults());
+            g.simulateMonths(12);
+            return g;
+        });
+        GameFiles files = live.getGameFiles();
+        HouseholdBalance hb = live.getHouseholdBalance();
+        double measured = hb.getMeasuredPeople(), since = hb.getUnmeasuredPeople();
+        assertTrue("fixture: a young city where some went hungry and some came since the sale",
+                measured > 1 && since > 1 && hb.getHungryPeople() > .1);
+        assertTrue("saved", quietlyGet(() -> live.saveGame(4, "hunger")).ok);
+        com.google.gson.JsonObject json = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(4))).getAsJsonObject();
+        com.google.gson.JsonArray rows = json.getAsJsonArray("householdBalance"), slots = json.getAsJsonArray("householdCells");
+        double here = slots.get(slots.size() - 1).getAsDouble(), count = 0;
+        for (Household c : hb.cells()) count += c.households * c.headcount();
+        // The cells' count now is the census's to a part in a thousand: who lives with whom moves after the strike.
+        assertTrue("the slot for the people holds everybody here, as a save of this format always did",
+                Math.abs(here - count) < .001 * count && here > measured + .5
+                        && rows.get(rows.size() - 3).getAsDouble() == here);
+        assertTrue("...and the measured have their own value beside it",
+                json.get("hungerMeasured").getAsDouble() == measured);
+        Game back = new Game(files);
+        quietly(() -> back.loadGameSave(4));
+        HouseholdBalance again = back.getHouseholdBalance();
+        assertTrue("a save and a reload: the measured, the rest, the share and its money half are equal to the bit",
+                back.getLoadFailure() == null && Double.compare(again.getMeasuredPeople(), measured) == 0
+                        && Double.compare(again.getUnmeasuredPeople(), since) == 0
+                        && Double.compare(again.getHungerRate(), hb.getHungerRate()) == 0
+                        && Double.compare(again.getHungerPricedOut(), hb.getHungerPricedOut()) == 0);
+
+        // The same save as main wrote it: no value beside the arrays.
+        json.remove("hungerMeasured");
+        Game sold = loadWithout(files, 4, json);
+        HouseholdBalance old = sold.getHouseholdBalance();
+        assertTrue("a save from before the value, of a city that has made a sale, loads",
+                sold.getLoadFailure() == null && sold.getMonth() == live.getMonth());
+        assertTrue("...measured on everybody it counted, so its share is the one it read itself, to the bit",
+                old.isHungerMeasured() && Double.compare(old.getMeasuredPeople(), here) == 0
+                        && Double.compare(old.getHungerRate(), hb.getHungryPeople() / here) == 0);
+        assertTrue("...and nobody of them is missing from it", old.getUnmeasuredPeople() == 0);
+        quietly(() -> { sold.simulateMonths(1); live.simulateMonths(1); });
+        assertTrue("...until its next month, which strikes what the live city's does, to the bit",
+                Double.compare(old.getMeasuredPeople(), hb.getMeasuredPeople()) == 0 && old.getUnmeasuredPeople() > 0);
+
+        // A city that has made no sale: the founding month's, and one of people nobody has sold a basket to yet.
+        Game founded = quietlyGet(() -> {
+            Game g = new Game(GameFiles.scratch("savefile-hunger-founded"));
+            g.newGame(Founding.defaults());
+            return g;
+        });
+        assertTrue("a founding city saved", quietlyGet(() -> founded.saveGame(4, "founded")).ok);
+        com.google.gson.JsonObject first = com.google.gson.JsonParser.parseString(
+                Files.readString(founded.getGameFiles().saveFile(4))).getAsJsonObject();
+        first.remove("hungerMeasured");
+        Game unsold = loadWithout(founded.getGameFiles(), 4, first);
+        assertTrue("its save from before the value has no reading", unsold.getLoadFailure() == null
+                && !unsold.getHouseholdBalance().isHungerMeasured() && unsold.getHouseholdBalance().getHungerRate() == 0);
+        for (Household c : again.cells()) c.groceriesGot = c.groceriesAsked = c.groceriesNeed = 0;
+        assertTrue("fixture: the town of people no shop has asked yet, saved", quietlyGet(() -> back.saveGame(6, "unsold")).ok);
+        com.google.gson.JsonObject none = com.google.gson.JsonParser.parseString(Files.readString(files.saveFile(6))).getAsJsonObject();
+        none.remove("hungerMeasured");
+        Game nobody = loadWithout(files, 6, none);
+        assertTrue("...nor has theirs, whatever the count of them says", nobody.getLoadFailure() == null
+                && !nobody.getHouseholdBalance().isHungerMeasured() && nobody.getHouseholdBalance().getHungerRate() == 0
+                && Math.abs(nobody.getHouseholdBalance().getUnmeasuredPeople() - here) < 1e-6);
+    }
+
+    /** A save's JSON written over slot 5 and loaded: the history is the slot's it came from. */
+    private static Game loadWithout(GameFiles files, int from, com.google.gson.JsonObject json) throws Exception {
+        Files.writeString(files.saveFile(5), new com.google.gson.GsonBuilder().serializeSpecialFloatingPointValues().create().toJson(json));
+        Files.copy(files.historyFile(from), files.historyFile(5), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        Game loaded = new Game(files);
+        quietly(() -> loaded.loadGameSave(5));
+        return loaded;
     }
 
     /* ============ ASH4: each cell's outgoings cross a save (REV-ASH4's fourth look) ============

@@ -18624,6 +18624,8 @@ public class Game {
         dataSave.setHouseholdBalance(householdBalance.toSaveArray());
         dataSave.setHouseholdCells(householdBalance.cellKeys(),
                 householdBalance.toCellSaveArray());
+        // ...and the people the hunger was measured on (REV-MKR2).
+        dataSave.setHungerMeasured(householdBalance.hungerMeasuredToSave());
         // ...and the owner line: which companies have a family, and its months at the floor (BO1).
         dataSave.setOwnerFamilies(householdBalance.ownerLineForSave());
         // ...and the graduates the next census carries the loans of (0.7.63).
@@ -22600,6 +22602,7 @@ public class Game {
             householdBalance.restore(loaded.getHouseholdBalance());
             householdBalance.restoreCells(loaded.getHouseholdCellKeys(),
                     loaded.getHouseholdCells(), loaded.getEquityKeys());
+            householdBalance.restoreHungerMeasured(loaded.getHungerMeasured());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(loaded.getHouseholdInvestmentTaxes());
@@ -23868,6 +23871,7 @@ public class Game {
             householdBalance.restore(restoredFlows.getHouseholdBalance(), families);
             householdBalance.restoreCells(restoredFlows.getHouseholdCellKeys(),
                     restoredFlows.getHouseholdCells(), restoredFlows.getEquityKeys());
+            householdBalance.restoreHungerMeasured(restoredFlows.getHungerMeasured());
             householdBalance.restoreOwnerLine(restoredFlows.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(restoredFlows.getHouseholdInvestmentTaxes());
             householdBalance.restoreSecuredTaxes(restoredFlows.getSecuredHouseholdTaxes());

@@ -782,17 +782,26 @@ public final class CityNeeds {
      * WHY: Jerus's 1900 city went 97.5% hungry for want of a shop, and the header said "Nothing needs you": no row
      * read the hunger, and Build's Shops card took the HOMES need (BuildScreen.goOf()).
      */
-    public static Need food(Game game) {
-        HouseholdBalance households = game.getHouseholdBalance();
+    public static Need food(Game game) { return food(game.getHouseholdBalance()); }
+
+    /** The people here the last sale measured nothing of (REV-MKR2), in words, or no words where it is nobody. */
+    public static String unmeasured(HouseholdBalance households) {
+        double people = households.getUnmeasuredPeople();
+        return people < .5 ? "" : String.format("%,.0f not measured yet", people);
+    }
+
+    /** FOOD off the households alone. A share is of the people the last sale measured, and says how many it did not (REV-MKR2). */
+    static Need food(HouseholdBalance households) {
         double hungry = households == null ? 0 : households.getHungerRate();
         double priced = households == null ? 0 : households.getHungerPricedOut();
         double shelves = households == null ? 0 : households.getHungerShortOfStock();
         boolean shops = shelves >= priced;
-        // Nobody measured (a city's first month): not listed, and not called fed (REV-MKR2).
+        // Nobody measured (a city's first month): not listed, and not called fed (REV-MKR2). Nor is who came since the sale.
+        String rest = households == null ? "" : unmeasured(households);
         String reading = households == null || !households.isHungerMeasured() ? "nobody measured yet"
-                : hungry < .005 ? "everybody fed"
+                : (hungry < .005 ? (rest.isEmpty() ? "everybody fed" : "everybody measured fed")
                 : String.format("%.0f%% go hungry, ", hungry * 100)
-                  + (shops ? "the shops cannot serve them" : "they cannot pay for a basket");
+                  + (shops ? "the shops cannot serve them" : "they cannot pay for a basket")) + (rest.isEmpty() ? "" : " · " + rest);
         List<Need> one = new ArrayList<>(1);
         over(one, "FOOD", reading, hungry, HUNGER_YELLOW, HUNGER_RED,
                 Kind.FOOD, shops ? Go.SHOPS : Go.FOOD_PROMISE, CareType.NONE, EducationType.NONE, 0, 0);

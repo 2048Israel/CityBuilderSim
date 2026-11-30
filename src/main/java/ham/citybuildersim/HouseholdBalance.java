@@ -1092,8 +1092,10 @@ public class HouseholdBalance {
     private double lastDelivered = 1;
     private double plannedSpend;
     private double hungryPeople;
-    /** The people the hunger was measured on (PH1): nobody is no reading. */
+    /** Everybody here at the census the hunger was struck on, whether the last sale measured them or not. */
     private double totalPeople;
+    /** The people the hunger was measured on (PH1): nobody is no reading. Saved on its own (hungerMeasuredToSave()). */
+    private double measuredPeople;
     /** ...of whom hungry even had the shops handed over all that was planned: the money half (0.7.27). */
     private double hungryAtFullShelves;
 
@@ -1422,6 +1424,7 @@ public class HouseholdBalance {
          */
         hungryPeople = 0;
         totalPeople = 0;
+        measuredPeople = 0;
         hungryAtFullShelves = 0;
         lastWrittenOff = 0;
         lastSeized = 0;
@@ -1510,6 +1513,7 @@ public class HouseholdBalance {
         lastMealsEaten = 0;
         for (int i = 0; i < cells.length; i++) {
             Household c = cells[i];
+            totalPeople += fresh[i] * c.headcount();
             lastMealsEaten += c.mealsEaten * c.households;
             double ate = c.groceriesGot + c.mealsEaten * basketsPerMeal;
             // Struck per household of the cell the sale fed, carried with them through the census, and counted there (PH1;
@@ -5700,7 +5704,7 @@ public class HouseholdBalance {
     private void countHunger() {
         for (Household c : cells) {
             if (c.households > 0) {
-                totalPeople += c.households * c.fedPeople;
+                measuredPeople += c.households * c.fedPeople;
                 hungryPeople += c.households * c.wentShort;
                 hungryAtFullShelves += c.households * c.shortAtFullShelves;
             }
@@ -5713,7 +5717,17 @@ public class HouseholdBalance {
      * hunger has no reading (a city's first month, or a city of newcomers
      * alone), and no screen may say that everybody eats.
      */
-    public boolean isHungerMeasured() { return totalPeople > 0; }
+    public boolean isHungerMeasured() { return measuredPeople > 0; }
+
+    /** The people here the last sale measured: what the hunger is a share of. */
+    public double getMeasuredPeople() { return measuredPeople; }
+
+    /** The people here it did not, who buy their own food: who came since. No reader may say they eat. The prison feeds its own. */
+    public double getUnmeasuredPeople() {
+        double fedInside = 0;
+        for (Household c : cells) if (c.baskets() <= 0) fedInside += c.households * c.headcount();
+        return Math.max(0, totalPeople - fedInside - measuredPeople);
+    }
 
     /**
      * Share of the people the last sale measured who went short of food, 0-1.
@@ -5722,7 +5736,7 @@ public class HouseholdBalance {
      * measured; a reader with words for it asks first.
      */
     public double getHungerRate() {
-        return isHungerMeasured() ? Math.min(1, hungryPeople / totalPeople) : 0;
+        return isHungerMeasured() ? Math.min(1, hungryPeople / measuredPeople) : 0;
     }
 
     public double getHungryPeople()          { return hungryPeople; }
@@ -5734,7 +5748,7 @@ public class HouseholdBalance {
      * where the rate is, at the top of the month on the last sale.
      */
     public double getHungerPricedOut() {
-        return isHungerMeasured() ? Math.min(getHungerRate(), Math.min(hungryAtFullShelves, hungryPeople) / totalPeople) : 0;
+        return isHungerMeasured() ? Math.min(getHungerRate(), Math.min(hungryAtFullShelves, hungryPeople) / measuredPeople) : 0;
     }
 
     /** ...and the rest of it: the shelves ran short. */
@@ -6658,7 +6672,26 @@ public class HouseholdBalance {
         plannedSpend = saved[i++];
         hungryPeople = saved[i++];
         totalPeople  = saved[i];
+        measuredPeople = measuredAsItWas();
         return true;
+    }
+
+    /** The measured people to a save (REV-MKR2, 2026-11-30): beside the two arrays, whose slot for the people stays everybody here. */
+    public double hungerMeasuredToSave() { return measuredPeople; }
+
+    /** ...and back, after the cells: null on a save from before it, which keeps measuredAsItWas(). */
+    public void restoreHungerMeasured(Double saved) {
+        if (saved != null) measuredPeople = saved > 0 ? saved : 0;
+    }
+
+    /**
+     * The measured people of a save that does not say: everybody it counted,
+     * as it read its own hunger, in a city that has made a sale; nobody in one
+     * that has made none, which read as fed and had fed nobody.
+     */
+    private double measuredAsItWas() {
+        for (Household c : cells) if (c.households > 0 && c.groceriesNeed > 0) return totalPeople;
+        return 0;
     }
 
     /**
@@ -6736,6 +6769,7 @@ public class HouseholdBalance {
         // The last sale's baskets, from the measure this save's hunger was
         // struck on; restoreCells() overrides them where the save has them.
         for (Household c : cells) seedGroceries(c);
+        measuredPeople = measuredAsItWas();
     }
 
     /**
@@ -6802,6 +6836,7 @@ public class HouseholdBalance {
         plannedSpend = 0;
         hungryPeople = 0;
         totalPeople = 0;
+        measuredPeople = 0;
         hungryAtFullShelves = 0;
         satiationPrice = 0;
         foodAssistance = 0;

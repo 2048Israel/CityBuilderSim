@@ -1,5 +1,7 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.Pieces;
+
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Path;
@@ -843,12 +845,32 @@ public class HouseholdFlowCheck {
         check("fixture: a thousand came into a cell that had nobody in it", came.households(), 1000);
         assertTrue("an influx there is no food for yet: the ten who were here are fed, and that is the reading",
                 influx.bal.isHungerMeasured() && influx.bal.getHungerRate() == 0);
+        check("...of their own number, and the thousand are the ones it has none of", influx.bal.getMeasuredPeople(), 10 * here.headcount());
+        check("......by name", influx.bal.getUnmeasuredPeople(), 1000 * came.headcount());
+        String food = CityNeeds.food(influx.bal).reading(), note = Pieces.goingShortNote(influx.bal);
+        Pieces.Hunger card = Pieces.hunger(influx.bal);
+        String missing = String.format("%,.0f not measured yet", 1000 * came.headcount());
+        out.println("   " + food + " | " + note + " | " + card.figure() + " | " + card.sentence());
+        assertTrue("FOOD calls only the ones measured fed, and shows how many are not", food.equals("everybody measured fed · " + missing));
+        assertTrue("GOING SHORT says it of them, and shows the rest", note.equals("everybody measured can eat · " + missing));
+        assertTrue("WHO GOES WITHOUT the same, the figure and the sentence", card.figure().equals("nobody measured ate less than a basket")
+                && card.sentence().startsWith("Everybody measured") && card.sentence().contains(missing));
+        assertTrue("...and no word says it of everybody here", !food.contains("everybody fed") && !note.contains("everybody can eat")
+                && !card.sentence().contains("Everybody was"));
         ate(here, 0, 0);
         ate(came, 1, 0);
         influx.settle();
         check("...and after their first sale, which had nothing for them, the thousand are hungry", influx.bal.getHungryPeople(), 1000 * came.headcount());
         check("......of everybody the sale measured", influx.bal.getHungerRate(), 1000 * came.headcount() / (1000 * came.headcount() + 10 * here.headcount()));
         check("......for want of stock: at full shelves they would have eaten", influx.bal.getHungerPricedOut(), 0);
+        assertTrue("...everybody here is measured now, and the words show nobody missing", influx.bal.getUnmeasuredPeople() < 1e-9
+                && CityNeeds.unmeasured(influx.bal).isEmpty() && !CityNeeds.food(influx.bal).reading().contains("measured"));
+        ate(here, 0, 0);
+        ate(came, 0, 0);
+        influx.settle();
+        assertTrue("...and once a sale fed them all, everybody is fed, with nobody left out of it", CityNeeds.food(influx.bal).reading().equals("everybody fed")
+                && Pieces.goingShortNote(influx.bal).equals("everybody can eat")
+                && Pieces.hunger(influx.bal).sentence().equals("Everybody was handed a basket a head or ate out."));
         Town founded = new Town();
         founded.expect(FamilyStructure.COUPLE, PayTier.SKILLED, 100);
         founded.settle();
