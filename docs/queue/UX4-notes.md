@@ -212,7 +212,11 @@ of this batch's words writes money: the sidebar's figures are shares, people, mo
 Build's ring's own. Slot 1 again at 1,920: the city with the bar, Build's overview and Utilities, People, Services'
 utilities: the figures are UX8's, the bar and every ring as before. On the merge, `--fast` clean; NeedsBarCheck, BuildCardCheck, BuildAdviceCheck,
 AlertsCheck, FrameCheck, ReadPathCheck, FormatsCheck, MoneyWordsCheck, MoneySignCheck, CurrencyCheck, UiSteadyCheck: green but
-UiSteadyCheck's known 055; KeptCheck: see below. KT3's changelog block is under this batch's in the ship file; it queues nothing.
+UiSteadyCheck's known 055; KeptCheck: to its section 103, red on the known policyRow and on
+UX8's own two (the loss word, `scheduleRow`'s reflective signature), which its dry run met and UX8 mends. KT3's, UX8's, FAR1's
+and KT4's changelog blocks are under this batch's in the ship file (the orchestrator, 17:14: they ship inside it); none queues.
+
+Main 0.9.237 (FC3, 0f89da9c0) merged: the generated docs alone conflicted, `--fast` clean; @@FC3@@
 
 ## 8. For the manual
 
