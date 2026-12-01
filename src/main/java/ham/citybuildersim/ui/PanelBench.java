@@ -430,4 +430,114 @@ public final class PanelBench {
     public static String noTerminal() { return InfrastructureScreen.NO_TERMINAL; }
     public static String fullWord() { return InfrastructureScreen.FULL; }
     public static String bandHead() { return InfrastructureScreen.BAND_HEAD; }
+
+    /* =====================================================================
+       PEOPLE (batch UX9, slice C1a)
+       ===================================================================== */
+
+    /** One of People's seven figures as the screen works it out: label, figure, note, tone and tooltip. */
+    public record Vital(String label, String value, String note, String tone, String tip) { }
+
+    /** People's figures now, from the cells both forms draw (PeopleScreen.peopleCells()). */
+    public List<Vital> vitals() throws Exception {
+        return frame.read(() -> {
+            List<Vital> out = new ArrayList<>();
+            for (PeopleScreen.Cell c : frame.ui.peopleScreen.peopleCells()) out.add(new Vital(c.label(), c.value(), c.note(), c.tone(), c.where()));
+            return out;
+        });
+    }
+
+    /** The orphans' row of Household money's "who goes short" as the screen reads it: {what they got in words, the food voucher chip}, or null. */
+    public String[] orphansRow() throws Exception {
+        return frame.read(() -> {
+            PeopleScreen.ShortRow r = frame.ui.peopleScreen.orphansRow();
+            return r == null ? null : new String[] {r.gotWords(), r.chip()};
+        });
+    }
+
+    /** The orphans' tooltip in full, and the unhoused's, as the screen words them. */
+    public String orphansTip() throws Exception { return frame.read(() -> frame.ui.peopleScreen.orphansWords(frame.ui.peopleScreen.orphansRow())); }
+
+    public String unhousedTip() throws Exception { return frame.read(() -> frame.ui.peopleScreen.unhousedWords()); }
+
+    /** GOING SHORT's verdict on a share, as the page reads it, and the whole of its words for the tooltip. */
+    public static String goingShortTone(double hunger) { return PeopleScreen.goingShortTone(hunger); }
+
+    public String goingShortWords() throws Exception { return frame.read(() -> frame.ui.peopleScreen.goingShortWords()); }
+
+    /** The figure a count is written as on the page (Money.people). */
+    public static String people(double v) { return Money.people(v); }
+
+    /** The unhoused by age, summed: the people with no door (the page's NO HOME). */
+    public double unhoused() throws Exception {
+        return frame.read(() -> { double s = 0; for (double v : frame.ui.peopleScreen.unhousedByBand()) s += v; return s; });
+    }
+
+    /** The served rings of the four cares as Services draws them: the figure each says, and the tone. */
+    public List<String[]> careRings() throws Exception {
+        return frame.read(() -> {
+            List<ham.citybuildersim.CityNeeds.Need> all = ham.citybuildersim.CityNeeds.measure(g, SummaryScreen.WORDS);
+            List<String[]> out = new ArrayList<>();
+            ServicesScreen s = frame.ui.servicesScreen;
+            for (ham.citybuildersim.CareType care : new ham.citybuildersim.CareType[] {ham.citybuildersim.CareType.GENERAL,
+                    ham.citybuildersim.CareType.CHILDCARE, ham.citybuildersim.CareType.SENIOR}) {
+                ServicesScreen.CareWords w = s.careWords(care, all);
+                out.add(new String[] {w.name(), w.ring(), w.tone()});
+            }
+            ServicesScreen.CareWords d = s.deathWords(all);
+            out.add(new String[] {d.name(), d.ring(), d.tone()});
+            return out;
+        });
+    }
+
+    /** The styles of every shown label that reads exactly this, in drawing order: a ring's figure carries its tone. */
+    public List<String> stylesOf(String text) throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n instanceof Labeled l && text.equals(l.getText())) out.add(l.getStyle());
+            });
+            return out;
+        });
+    }
+
+    /** The style of the figure of the cell of the figures row that has this label (its colour is in it), or null. */
+    public String valueStyle(String cell) throws Exception {
+        return frame.read(() -> {
+            String[] style = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !Boolean.TRUE.equals(n.getProperties().get(PanelPieces.FIGURES_ROW))) return;
+                FrameBench.walk(n, k -> {
+                    if (style[0] == null && k instanceof javafx.scene.layout.VBox v && v.getChildren().size() >= 2 && v.getChildren().get(0) instanceof Labeled l
+                            && cell.equals(l.getText()) && v.getChildren().get(1) instanceof Labeled f) style[0] = f.getStyle();
+                });
+            });
+            return style[0];
+        });
+    }
+
+    /** The smallest type (px) of the shown labels whose words start with this, or -1 where there is none. */
+    public double leastType(String start) throws Exception {
+        return frame.read(() -> {
+            double[] least = {-1};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !(n instanceof Labeled l) || l.getText() == null || !l.getText().startsWith(start)) return;
+                double size = l.getFont().getSize();
+                if (least[0] < 0 || size < least[0]) least[0] = size;
+            });
+            return least[0];
+        });
+    }
+
+    /** Whether the month's draw has been struck (the bridge has figures to show). */
+    public boolean drawStruck() throws Exception { return frame.read(() -> frame.ui.peopleScreen.drawStruck()); }
+
+    /** The figures WHY PEOPLE COME shows, as the screen writes them: the jobs' draw, the homes' draw, the city's draw, the four pulls. */
+    public List<String> bridgeFigures() throws Exception {
+        return frame.read(() -> {
+            PeopleScreen.Bridge br = frame.ui.peopleScreen.bridge();
+            return List.of(Money.people(br.jobDraw()), Money.people(br.homeDraw()), Money.people(br.draws()), PeopleScreen.times(br.jobsPull()),
+                    PeopleScreen.times(br.senior()), PeopleScreen.times(br.rent()), PeopleScreen.times(br.crime()));
+        });
+    }
 }

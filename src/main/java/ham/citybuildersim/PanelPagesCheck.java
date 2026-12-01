@@ -68,6 +68,13 @@ import java.util.List;
  *      word "full" are the warning's tone in both forms; a kind with no berth and no tonne is not listed; handling billed and dues are two
  *      figures with a label each.
  *
+ *  11. PEOPLE (slice C1a): the figures are seven, with going short, orphans and no home beside the five, each the model's figure and its verdict
+ *      (living here never red; going short's note short and its split in its tooltip; orphans' note the words of Household money's own row, its
+ *      tooltip the voucher and the two constants the unhoused's sickness and mortality are; no home the unhoused sum), in both forms; no
+ *      "Nobody feeds" anywhere; WHY PEOPLE COME says every figure of the model's bridge, the formula's chips 10 px or more wide; the four care rings are
+ *      Services' own (the model's served figures) with one build button each; a full cemetery is the ground's warning tone with its alert; the
+ *      panel's order is the figures, who lives here, this month, why people come, care, then the rest.
+ *
  * {@code -Dpanel.tabs=services,land} runs the named tabs alone (a slice's own run; the suite runs all four).
  */
 public class PanelPagesCheck {
@@ -149,6 +156,10 @@ public class PanelPagesCheck {
             fresh();
             freightAndPorts();
         }
+        if (holds("people")) {
+            fresh();
+            people();
+        }
     }
 
     /** The playtest's young town in a window of its own: each part of the check has its fixtures on a city no other part has moved. */
@@ -169,8 +180,12 @@ public class PanelPagesCheck {
         }
     }
 
+    /** The pages whose slice is not done, which open wide and have no panel form yet (Frame.NARROW): the walk leaves them out until it is. */
+    static final java.util.Set<String> NOT_YET = java.util.Set.of("people-household");
+
     /** A page this run walks: all of a tab's, or those whose name starts with a -Dpanel.pages prefix (a slice's own run). */
     static boolean wanted(String page) {
+        if (NOT_YET.contains(page)) return false;
         String only = System.getProperty("panel.pages", "");
         if (only.isEmpty()) return true;
         for (String p : only.split(",")) if (page.startsWith(p)) return true;
@@ -1025,6 +1040,134 @@ public class PanelPagesCheck {
                 build(form);
                 if (wide) b.frame.key(KeyCode.ESCAPE);
             }
+        }
+    }
+
+    /* ===== 11. People ===== */
+
+    /** The cells of People's figures row, by label: the page's seven. */
+    static PanelBench.Vital vital(List<PanelBench.Vital> all, String label) {
+        for (PanelBench.Vital v : all) if (v.label().equals(label)) return v;
+        return null;
+    }
+
+    /** Death care's card as Services works it out says full, in the ground's warning tone, with an empty ring. */
+    static boolean deathRingFull(PanelBench.Card card) {
+        return card.ring().equals("full") && card.arc() == 0 && card.tone().equals(PanelBench.groundFullTone()) && card.warns();
+    }
+
+    static void people() throws Exception {
+        out.println("--- 11. People ---");
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+        String bad = Palette.BAD;
+        HouseholdBalance bal = g.getHouseholdBalance();
+        double orphans = g.getFamilies().getOrphansTotal();
+        check("fixture: the town has an orphan, and Household money has their row", orphans >= .5 && b.orphansRow() != null, String.valueOf(orphans));
+        String[] fed = b.orphansRow();
+        double unhoused = b.unhoused();
+
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? "people wide" : "people";
+            b.open("people");
+            if (wide) b.wide();
+            List<PanelBench.Vital> vitals = b.vitals();
+            check(form + ": seven figures, the five of today's and orphans and no home", vitals.size() == 7
+                    && vitals.get(5).label().equals("ORPHANS") && vitals.get(6).label().equals("NO HOME"), vitals.toString());
+            List<String> words = wide ? b.words() : b.figureWords();
+            boolean every = true;
+            for (PanelBench.Vital v : vitals) every &= words.stream().anyMatch(w -> w.startsWith(v.label())) && words.contains(v.value());
+            check(form + ": each figure is on the page with its label and the model's figure", every, words.toString());
+
+            // GOING SHORT: the model's figure and verdict, a note that fits its cell, the split in its tooltip.
+            PanelBench.Vital hungry = vital(vitals, "GOING SHORT");
+            check(form + ": going short is the model's hunger rate (" + hungry.value() + ") in the model's verdict", hungry.value().equals(String.format("%.1f%%", bal.getHungerRate() * 100))
+                    && hungry.tone().equals(PanelBench.goingShortTone(bal.getHungerRate())), hungry.toString());
+            check(form + ": ...its note is short and its tooltip has the split in full", hungry.note().length() <= 36 && !hungry.note().contains("of what was asked")
+                    && hungry.tip().contains(b.goingShortWords()) && words.contains(hungry.note()), hungry.note() + " | " + hungry.tip());
+
+            // LIVING HERE is a head count: never red.
+            PanelBench.Vital here = vital(vitals, "LIVING HERE");
+            check(form + ": living here is in the head's colour, never red", here.tone().equals(Palette.TEXT_HEAD) && !here.tone().equals(bad)
+                    && (wide || (b.valueStyle("LIVING HERE") != null && b.valueStyle("LIVING HERE").contains(Palette.TEXT_HEAD))), here.toString());
+
+            // ORPHANS: the count, bad from half a person, and what they ate at the sale, the row Household money shows.
+            PanelBench.Vital orph = vital(vitals, "ORPHANS");
+            check(form + ": orphans is the model's count in the bad tone, and its note is the Household money row's words (" + fed[0] + ")",
+                    orph.value().equals(PanelBench.people(orphans)) && orph.tone().equals(orphans >= .5 ? bad : Palette.TEXT_HEAD) && orph.note().equals(fed[0])
+                    && words.contains(fed[0]), orph.toString());
+            check(form + ": ...its tooltip says what is true: the voucher feeds them, and they get sick and die as the unhoused do (the model's two constants)",
+                    orph.tip().equals(b.orphansTip()) && orph.tip().contains(fed[1]) && orph.tip().contains(String.format("%.1f", Unemployment.UNHOUSED_SICKNESS))
+                    && orph.tip().contains(String.format("%.1f", Unemployment.UNHOUSED_MORTALITY)) && !orph.tip().contains("Nobody feeds"), orph.tip());
+            PanelBench.Vital homeless = vital(vitals, "NO HOME");
+            check(form + ": no home is the model's unhoused, bad from half a person, and its tooltip has the two constants", homeless.value().equals(PanelBench.people(unhoused))
+                    && homeless.tone().equals(unhoused >= .5 ? bad : Palette.TEXT_HEAD) && homeless.tip().equals(b.unhousedTip())
+                    && homeless.tip().contains(String.format("%.1f", Unemployment.UNHOUSED_MORTALITY)), homeless.toString());
+
+            // The red box that said nobody feeds the orphans is gone, and no word of it is left.
+            check(form + ": no \"Nobody feeds\" and no alert that the orphans go hungry", !b.says("Nobody feeds") && !b.says("go hungry, get sick and die"), b.words().toString());
+            check(form + ": the sentence about the care rings' build action is gone", !b.says("click one to build for it"));
+
+            // WHY PEOPLE COME: every figure the bridge holds, and the bar against the draw.
+            check("fixture: the month's draw has been struck", b.drawStruck());
+            List<String> figures = b.bridgeFigures();
+            boolean all = true;
+            for (String f : figures) all &= b.says(f);
+            check(form + ": why people come says each figure of the model's bridge " + figures, all && b.says(" living here against the draw · ") && b.says("a city this good draws"), b.words().toString());
+            if (wide) {
+                for (String chip : List.of("rent and crime ×", "senior care ×", "rent ×", "crime ×", "jobs ", "room for ")) {
+                    check(form + ": the formula \"" + chip + "...\" is " + Palette.SIZE_LABEL + " px or more", b.leastType(chip) >= Palette.SIZE_LABEL, String.valueOf(b.leastType(chip)));
+                }
+            } else {
+                check(form + ": the formula stands as lines: jobs, rent and crime, room for, senior care, rent, crime, the draw", b.says("people each × ¾") && b.says("rent and crime")
+                        && b.says("room for ") && b.says("senior care") && b.says("= a city this good draws"), b.words().toString());
+            }
+
+            // The care: Services' own rings, the model's figures, the one build action.
+            for (String[] ring : b.careRings()) {
+                check(form + ": " + ring[0] + " says the ring Services says (" + ring[1] + ")", b.says(ring[0]) && b.words().contains(ring[1]), b.words().toString());
+            }
+            for (CareType care : new CareType[] {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
+                String ring = CityNeeds.least(needs(), n -> n.kind() == CityNeeds.Kind.CARE && n.care() == care).met().figure();
+                check(form + ": " + care.getLabel() + "'s ring is the model's served figure (" + ring + ")", b.words().contains(ring));
+            }
+            check(form + ": the care's build buttons all say \"" + PanelBench.buildFor() + "\", one to a ring and one for the homes", b.buildButtons().size() >= 5, b.buildButtons().toString());
+            build(form);
+            held(form);
+            if (!wide) {
+                // The order: who lives here, this month, why people come, the care, then the rest.
+                double[] at = {b.downPage("LIVING HERE"), b.downPage("WHO LIVES HERE"), b.downPage("THIS MONTH"), b.downPage("WHY PEOPLE COME"),
+                        b.downPage("CARE"), b.downPage("HOMES AND HOUSEHOLDS"), b.downPage("OUTSIDE THE FAMILIES"), b.downPage("is there work, and who can do it")};
+                boolean ordered = at[0] >= 0;
+                for (int i = 1; i < at.length; i++) ordered &= at[i] > at[i - 1];
+                check(form + ": figures, who lives here, this month, why people come, care, homes, outside, work, in that order", ordered, java.util.Arrays.toString(at));
+                check(form + ": the head is the two tabs", b.says("People") && b.says("Household money"));
+            }
+            if (wide) b.frame.key(KeyCode.ESCAPE);
+        }
+
+        // The words about the orphans are the same on Household money: the row it ranks them by.
+        b.open("people-household");
+        check("household money: says what the orphans got at the sale, in the page's words (" + fed[0] + ") and the voucher (" + fed[1] + "), as People's figure does", b.says("Orphans") && b.says(fed[0]) && b.says(fed[1]), b.words().toString());
+        b.open("people");
+
+        // A full cemetery is a warning here too: the ring in the ground's tone, said so, an alert of its own.
+        Healthcare hc = g.getHealthcare();
+        int cares = CareType.values().length;
+        double[] none = new double[cares];
+        double plots = g.getBuildingManager().getCareCapacity(CareType.BURIAL);
+        double left = Healthcare.plotsRemaining(plots, hc.getPlotsUsed());
+        careMonth(hc, hc.getPayroll(), hc.getUpkeep(), none, null, left);
+        careMonth(hc, hc.getPayroll(), hc.getUpkeep(), none, null, 0);
+        check("fixture: every plot is taken", plots > 0 && Healthcare.plotsRemaining(plots, hc.getPlotsUsed()) < .5 && b.groundFull());
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? "people wide" : "people";
+            b.open("people");
+            if (wide) b.wide();
+            check(form + ": a full cemetery is the ground's warning tone in the ring, and says every plot is taken, and the alert says the ground is full",
+                    deathRingFull(b.deathCard()) && java.util.Collections.frequency(b.words(), "full") >= 2 && b.says(PanelBench.groundFullWords())
+                    && b.words().stream().anyMatch(w -> w.toLowerCase().contains("the ground is full")) && !b.says("every funeral has a place"), b.words().toString());
+            held(form + " with a full ground");
+            if (wide) b.frame.key(KeyCode.ESCAPE);
         }
     }
 
