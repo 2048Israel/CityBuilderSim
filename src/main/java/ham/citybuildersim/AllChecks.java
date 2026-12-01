@@ -57,7 +57,7 @@ public class AllChecks {
         "SchoolingLadderCheck", "SchoolingPageCheck", "CentralBankStatementCheck",
         "UiSteadyCheck", "NeedsBarCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
         "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "MapHooksCheck",
-        "HeldQuotesCheck"
+        "HeldQuotesCheck", "BooksPanelCheck", "PanelPagesCheck"
     };
 
     /** How many harnesses a soft, logged run runs at once (SP1); memory, not the cores, bounds it. */
@@ -100,7 +100,7 @@ public class AllChecks {
     static final int CPU_SAMPLES = 3;
 
     /** GB5: the harnesses that start the JavaFX toolkit (ui.FollowBench.startJavaFx; TimingCheck 10 keeps the list whole). */
-    static final List<String> DISPLAY = List.of("BorrowScreenCheck", "ChartFitCheck", "FrameCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "ReplayCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
+    static final List<String> DISPLAY = List.of("BooksPanelCheck", "BorrowScreenCheck", "ChartFitCheck", "FrameCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "PanelPagesCheck", "ReplayCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
 
     /** Longest first when no previous run's seconds can be read (HA1, 2026-11-12 medians). */
     static final List<String> LONGEST_FIRST = List.of("KeptCheck", "KeptTimingCheck", "CentralBankCheck", "MapCheck", "GlobeCheck", "ShortSellingCheck", "LandmassCheck", "LongPlaytest", "CopperRefiningCheck", "EarthTerrainCheck");
