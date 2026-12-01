@@ -1718,8 +1718,9 @@ final class PeopleScreen {
             // A full ground is a warning on its own, as the death care ring says and Services' page notices (UX9).
             out.add(Kept.scope("ground full", () -> alert("Every burial plot is taken: the ground is full",
                     "The land never comes back and a cemetery cannot be un-filled. Whoever dies now is cremated, or is left "
-                    + "where they fell until there is a crematorium or another cemetery.")));
-        } else if (service.isStrained()) {
+                    + "where they fell until there is a crematorium or another cemetery.", ui.servicesScreen.groundFullTone())));
+        }
+        if (ui.servicesScreen.deathCareFilling()) {
             out.add(Kept.scope("strained", () -> alert("Death care is filling up",
                     (service.getCremationUtilisation() >= Healthcare.STRAINED
                         ? String.format("The crematoria are at %.0f%% of what they can handle. ",
@@ -3346,8 +3347,10 @@ final class PeopleScreen {
                     "an average filled job pays " + tightMoney(toDollars(hh.getAverageWage())),
                     Palette.TEXT_HEAD, null),
             // The verdict's own count as a figure (UX9): bad when any kind ends the month short, good when none does.
-            new Cell("WITHOUT ENOUGH", v.shortKinds() + " of " + v.kinds(), "kinds of working household",
-                    v.shortKinds() > 0 ? Palette.BAD : Palette.GOOD, WITHOUT_ENOUGH),
+            // ...and no colour of its own while there is no working household to count.
+            new Cell("WITHOUT ENOUGH", v.kinds() == 0 ? "—" : v.shortKinds() + " of " + v.kinds(),
+                    v.kinds() == 0 ? "no working household yet" : "kinds of working household",
+                    v.kinds() == 0 ? Palette.TEXT_HEAD : v.shortKinds() > 0 ? Palette.BAD : Palette.GOOD, WITHOUT_ENOUGH),
         };
     }
 
@@ -3790,7 +3793,7 @@ final class PeopleScreen {
     /** One pay tier with earners as the panel's row: its wage, how many of its kinds end the month short, and what its households keep. */
     record TierLine(int tier, String name, double wage, int kinds, int shortKinds, double homes, double keeps, boolean goingShort) {
         /** "8 of 16 kinds short". */
-        String kindsWords() { return shortKinds + " of " + kinds + (kinds == 1 ? " kind short" : " kinds short"); }
+        String kindsWords() { return kinds == 0 ? "no working household" : shortKinds + " of " + kinds + (kinds == 1 ? " kind short" : " kinds short"); }
     }
 
     /** Every pay tier with earners, as the grid's columns have them: the model's figures of the tier, one line each. */
@@ -3816,6 +3819,9 @@ final class PeopleScreen {
     /** What the tier row's figure is: one household's or the whole tier's. */
     private String keepsWords() { return householdPerFamily ? "a household keeps" : "the tier keeps"; }
 
+    /** ...and the section's hint over them, in the view it is in. */
+    private String tierHint() { return householdPerFamily ? "what a household keeps in a month" : "what each tier keeps in a month"; }
+
     /** One pay tier as a row: "Unskilled · $23 a wage" and its kinds short at the left, what every household of the tier keeps at the right. */
     private HBox tierRow(TierLine t) {
         Label name = Kept.label(t.name() + " · " + tightMoney(toDollars(t.wage())) + " a wage");
@@ -3823,7 +3829,7 @@ final class PeopleScreen {
         name.setWrapText(true);
         name.setMinWidth(0);
         Label kinds = Kept.label(t.kindsWords());
-        kinds.setStyle(Palette.words(Palette.SIZE_LABEL, t.shortKinds() > 0 ? Palette.BAD_SOFT : Palette.GOOD));
+        kinds.setStyle(Palette.words(Palette.SIZE_LABEL, t.kinds() == 0 ? Palette.TEXT_MUTED : t.shortKinds() > 0 ? Palette.BAD_SOFT : Palette.GOOD));
         VBox left = Kept.column(2, name, kinds);
         left.setMinWidth(0);
         HBox.setHgrow(left, Priority.ALWAYS);
@@ -3883,7 +3889,7 @@ final class PeopleScreen {
             column.getChildren().add(Kept.scope("quiet books", () -> PanelPieces.note("Click a household below to open its books here", Palette.TEXT_MUTED)));
         }
 
-        column.getChildren().add(Kept.scope("tiers head", () -> PanelPieces.heading("BY PAY TIER", IN_DOLLARS, "what a household keeps in a month")));
+        column.getChildren().add(Kept.scope("tiers head", () -> PanelPieces.heading("BY PAY TIER", IN_DOLLARS, tierHint())));
         for (TierLine t : tierLines(hh, bal, families)) column.getChildren().add(Kept.scope("tier:" + t.tier(), () -> tierRow(t)));
         String missing = noEarnersWords(hh, earningTiers(hh, families));
         if (missing != null) column.getChildren().add(Kept.scope("no earners", () -> PanelPieces.note(missing, Palette.TEXT_MUTED)));

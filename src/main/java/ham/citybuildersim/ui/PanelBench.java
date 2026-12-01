@@ -285,14 +285,52 @@ public final class PanelBench {
     /** Whether the city's ground has no plot free (the screen's own reading), and the colour the screen gives a full one. */
     public boolean groundFull() throws Exception { return frame.read(() -> frame.ui.servicesScreen.groundFull()); }
 
-    public static String groundFullTone() { return ServicesScreen.groundFullTone(); }
+    public String groundFullTone() throws Exception { return frame.read(() -> frame.ui.servicesScreen.groundFullTone()); }
 
     /** The screen's own words for a ground with no plot free, a cause table with no cause, and a books page with nothing in it. */
     public static String groundFullWords() { return ServicesScreen.GROUND_FULL_WORDS; }
 
     public static String diseasesGone() { return ServicesScreen.DISEASES_GONE; }
 
-    public static String nothingSpent() { return ServicesScreen.HEALTH_BOOKS_NOTHING; }
+    public static String nothingSpent() { return ServicesScreen.HEALTH_BOOKS_NOT_RUN; }
+
+    public static String noCareBooks() { return ServicesScreen.HEALTH_BOOKS_NOTHING; }
+
+    /** A ring as it is drawn or worked out: its figure, how much of it is drawn and its colour ("#rrggbb"). */
+    public record Ring(String figure, double arc, String tone) { }
+
+    /** The ring Build draws of a measure (BuildScreen.ringWords(), UX4's one reading). */
+    public Ring buildRing(ham.citybuildersim.BuildAdvice.Measure m) throws Exception {
+        return frame.read(() -> {
+            BuildScreen.RingWords w = frame.ui.buildScreen.ringWords(m, ham.citybuildersim.CityNeeds.measure(g, ham.citybuildersim.CityNeeds.PLAIN));
+            return new Ring(w.figure(), w.arc(), w.tone());
+        });
+    }
+
+    /** The ring drawn in the row whose name is this, on the page on show: the nearest one round the name; null with none. */
+    public Ring ringOf(String name) throws Exception {
+        return frame.read(() -> {
+            Ring[] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (at[0] != null || !(n instanceof Labeled l) || !name.equals(l.getText()) || !PagePictures.shown(n)) return;
+                for (Node up = n.getParent(); up != null && at[0] == null && up != frame.ui.frame.sheet; up = up.getParent()) at[0] = ringIn(up);
+            });
+            return at[0];
+        });
+    }
+
+    private static Ring ringIn(Node in) {
+        javafx.scene.shape.Arc[] arc = {null};
+        FrameBench.walk(in, k -> { if (arc[0] == null && k instanceof javafx.scene.shape.Arc a && PagePictures.shown(k)) arc[0] = a; });
+        if (arc[0] == null) return null;
+        String[] figure = {""};
+        FrameBench.walk(arc[0].getParent().getParent(), k -> { if (k instanceof Labeled l && l.getText() != null) figure[0] = l.getText(); });
+        javafx.scene.paint.Color c = (javafx.scene.paint.Color) arc[0].getStroke();
+        return new Ring(figure[0], -arc[0].getLength() / 360, String.format("#%02x%02x%02x", Math.round(c.getRed() * 255), Math.round(c.getGreen() * 255), Math.round(c.getBlue() * 255)));
+    }
+
+    /** The colour an alert's head on the page on show is drawn in, the head saying this in capitals; null with none. */
+    public String alertStyle(String heading) throws Exception { return styleOf(heading.toUpperCase()); }
 
     /** The screen's own words for a city with no school (a figure's note), its books with nothing in them, and its ladder with no seat. */
     public static String noSchool() { return ServicesScreen.NO_SCHOOL; }
@@ -346,7 +384,12 @@ public final class PanelBench {
 
     public boolean noPrison() throws Exception { return frame.read(() -> frame.ui.servicesScreen.noPrison()); }
 
+    /** A month's energy as the Utilities page writes it. */
+    public static String energy(double kwh) { return ServicesScreen.energy(kwh); }
+
     public static String utilityBooksNothing() { return ServicesScreen.UTILITY_BOOKS_NOTHING; }
+
+    public static String safetyBooksNotRun() { return ServicesScreen.SAFETY_BOOKS_NOT_RUN; }
 
     public static String safetyBooksNothing() { return ServicesScreen.SAFETY_BOOKS_NOTHING; }
 
@@ -403,6 +446,10 @@ public final class PanelBench {
     }
 
     /** The screen's own words: Infrastructure's books with nothing in them, a transit line with none standing, a net's label. */
+    public static String roadsUpkeep() { return InfrastructureScreen.ROADS_UPKEEP; }
+
+    public static String linesRepairs() { return InfrastructureScreen.LINES_REPAIRS; }
+
     public static String infraBooksNothing() { return InfrastructureScreen.BOOKS_NOTHING; }
     public static String noTransit() { return InfrastructureScreen.NO_TRANSIT; }
     public static String netLabel() { return InfrastructureScreen.NET_TO_THE_CITY; }
@@ -1207,6 +1254,24 @@ public final class PanelBench {
 
     /** The words the Pick on the map button, the map door, says. */
     public static String mapDoor() { return LandScreen.PICK_ON_MAP; }
+
+    /** The pointer put on the row that says this: its own hand on entering (an offer's lights it on the map). */
+    public void enterRow(String says) throws Exception {
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (at[0] != null || !(n instanceof Labeled l) || !says.equals(l.getText()) || !PagePictures.shown(n)) return;
+                Node c = n;
+                while (c != null && c.getOnMouseEntered() == null) c = c.getParent();
+                if (c != null) at[0] = c;
+            });
+            if (at[0] == null) throw new IllegalArgumentException("no row " + says);
+            at[0].getOnMouseEntered().handle(FrameBench.mouse(at[0], javafx.scene.input.MouseEvent.MOUSE_ENTERED, false));
+        });
+    }
+
+    /** The offer the map draws lit for a row, {side, place}; -1 and -1 with none. */
+    public int[] litOffer() throws Exception { return frame.read(() -> frame.ui.landScreen.mapView().litOffer()); }
 
     /** The words of the one pill when the money is short. */
     public static String fundIt() { return LandScreen.FUND_IT; }

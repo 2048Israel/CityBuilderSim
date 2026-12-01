@@ -921,7 +921,7 @@ final class ServicesScreen {
                     () -> open("Health", "Death care"), "unburied", Money::people));
         } else {
             CityNeeds.Need plots = need(all, CityNeeds.Kind.PLOTS, null, null);
-            // UX9: a full ground is red here too, whether or not NEEDS YOU lists a plots row (it lists none while nobody is buried).
+            // UX9: a full ground is never a calm figure, whether or not NEEDS YOU lists a plots row (it lists none while nobody is buried).
             out.add(new Kpi("GROUND LEFT", groundWords(), groundNote(),
                     groundFull() ? groundFullTone() : tone(plots), "Death care", () -> open("Health", "Death care"), null, null));
         }
@@ -1399,12 +1399,12 @@ final class ServicesScreen {
         BuildScreen.RingWords ring = ui.buildScreen.ringWords(m, all);
         String g = groundWords();
         String buys = g.endsWith(" mo") ? g.substring(0, g.length() - 3) + " months" : g;
-        // UX9: a full ground is one story in the ring, the figure and the bar: red, the ground's, and said so. Where NEEDS
-        // YOU lists no plots row (nobody was buried this month, so it counted no months left) the ring says "full" in the
-        // plots' own colour at no months left; where it does, the ring is already that.
+        // UX9: a full ground is one story in the ring, the figure and the bar, and said so: the ring's own arc (the dead dealt
+        // with) saying "full" in the ground's own colour. Where NEEDS YOU lists a plots row, or somebody is lying unburied, the
+        // ring is already that, and Build's.
         boolean full = groundFull();
-        boolean said = full && need(all, CityNeeds.Kind.PLOTS, null, null) == null;
-        return new CareWords("Death care", Icons.DEATH, said ? "full" : ring.figure(), said ? 0 : ring.arc(),
+        boolean said = full && !(ratio < 1) && need(all, CityNeeds.Kind.PLOTS, null, null) == null;
+        return new CareWords("Death care", Icons.DEATH, said ? "full" : ring.figure(), ring.arc(),
                 said ? groundFullTone() : ring.tone(), buys,
                 full ? " " + GROUND_FULL_WORDS : g.endsWith(" mo") || g.equals("100+ years") ? " of ground" : "",
                 flowText(service.getDeaths()) + " died · " + pct(ratio) + " dealt with",
@@ -1591,7 +1591,9 @@ final class ServicesScreen {
         // UX9: who is short is the ring's own figure (careMet()): the share it serves, of those who need it - not the places
         // staffed against them, which leave out whom the fee turned away and said "enough" under a ring that said "short".
         double gap = shortBy(care, all);
-        box.getChildren().add(words(gap >= .5 ? "short by " + people(gap) + (care.countsPlaces() ? " places" : " people")
+        double fee = Math.min(gap, ui.game.getHealthcare().getPricedOut(care));
+        box.getChildren().add(words(gap >= .5 ? "short by " + people(gap) + (care.countsPlaces() && fee < .5 ? " places" : " people")
+                + (fee >= .5 ? ", " + people(fee) + " of them priced out" : "")
                 : "enough places for everyone", Palette.SIZE_LABEL, gap >= .5 ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
         return box;
     }
@@ -1770,7 +1772,7 @@ final class ServicesScreen {
 
         javafx.scene.layout.GridPane two = equalColumns(2, TILE_GAP);
         String g = groundWords();
-        // UX9: a full ground is red in its figure and its bar, as in the card's ring.
+        // UX9: a full ground is its own colour in its figure and its bar, as in the card's ring.
         String groundTone = groundFull() ? groundFullTone() : null;
         two.add(Kept.scope("ground", () -> card(cardHead(Icons.DEATH, "The ground", PLOTS_INFO, null),
                 Kept.row(8, figure(g.endsWith(" mo") ? g.replace(" mo", " months") : g, 22, groundTone == null ? Palette.TEXT_HEAD : groundTone),
@@ -1850,7 +1852,8 @@ final class ServicesScreen {
             page.getChildren().add(Kept.scope("ground full", () -> eventLine("Every burial plot is taken: the ground is full.",
                     "The land never comes back and a cemetery cannot be un-filled. Whoever dies now is cremated, or "
                     + "is left where they fell until there is a crematorium or another cemetery.", groundFullTone())));
-        } else if (service.isStrained()) {
+        }
+        if (deathCareFilling()) {
             page.getChildren().add(Kept.scope("filling up", () -> eventLine("Death care is filling up.",
                     service.getCremationUtilisation() >= Healthcare.STRAINED
                         ? String.format("The crematoria are at %.0f%% of what they can handle. "
@@ -2119,9 +2122,21 @@ final class ServicesScreen {
         return plots > 0 && Healthcare.plotsRemaining(plots, ui.game.getHealthcare().getPlotsUsed()) < .5;
     }
 
-    /** A full ground's colour: NEEDS YOU's own step for the plots at no months left (CityNeeds.PLOTS_YELLOW, PLOTS_RED), red. */
-    static String groundFullTone() {
-        return BuildScreen.verdict(CityNeeds.level(0, CityNeeds.PLOTS_YELLOW, CityNeeds.PLOTS_RED, false));
+    /**
+     * A full ground's colour: a warning while the city deals with all of its dead (the ovens take them), NEEDS YOU's own step
+     * in the month it counts the plots' months left (the last plot's), and red while somebody is lying unburied.
+     */
+    String groundFullTone() {
+        Healthcare service = ui.game.getHealthcare();
+        double plots = ui.game.getBuildingManager().getCareCapacity(CareType.BURIAL);
+        return BuildScreen.verdict(service.getDeathCareRatio() < 1 ? 2
+                : Math.max(1, CityNeeds.level(service.monthsOfPlotsLeft(plots), CityNeeds.PLOTS_YELLOW, CityNeeds.PLOTS_RED, false)));
+    }
+
+    /** Death care is filling up: the ovens near full, whatever the ground, or the ground running out while a plot is free (with none, the full ground's own notice says it). */
+    boolean deathCareFilling() {
+        Healthcare service = ui.game.getHealthcare();
+        return service.isStrained() && (service.getCremationUtilisation() >= Healthcare.STRAINED || !groundFull());
     }
 
     /** What a ground with no plot free says under its figure and beside its ring. */
@@ -2139,8 +2154,22 @@ final class ServicesScreen {
         return service.getGrossCost() <= 0 && service.getFees() <= 0;
     }
 
-    /** ...and the one line it is. */
-    static final String HEALTH_BOOKS_NOTHING = "No hospital stands; nothing is spent.";
+    /** ...and the one line it is: that nothing stands, or, where something does, that its month cost nothing. */
+    String healthBooksNothing() { return noCareStands() ? HEALTH_BOOKS_NOTHING : HEALTH_BOOKS_NOT_RUN; }
+
+    /** No care building of any kind stands (the founding's own plots are no building). */
+    boolean noCareStands() { return noneStands(t -> t.getCare() != CareType.NONE); }
+
+    /** No building of these stands. */
+    private boolean noneStands(java.util.function.Predicate<BuildingsTemplate> which) {
+        for (BuildingsStacks stack : ui.game.getBuildingManager().getStacksView()) {
+            if (stack.getQuantity() > 0 && which.test(stack.getBuilding())) return false;
+        }
+        return true;
+    }
+
+    static final String HEALTH_BOOKS_NOTHING = "No care building stands; nothing is spent.",
+            HEALTH_BOOKS_NOT_RUN = "Nothing was spent on care this month, and no fee came back.";
 
     /* =====================================================================
        EDUCATION IN THE PANEL (UX9, 2026-12-01)
@@ -2761,7 +2790,7 @@ final class ServicesScreen {
         // of each field it hosts, struck by field and not by school); a kind that hosts none, or of which none stands, says nothing.
         String research = ResearchScreen.postsWords(ResearchView.schoolPosts(ui.game, n.type()));
         if (research != null) {
-            c.getChildren().add(Kept.scope("research", () -> words("Research posts · " + research, Palette.SIZE_CAPTION, Palette.TEXT_MUTED)));
+            c.getChildren().add(Kept.scope("research", () -> words("Research posts · " + research, Palette.SIZE_BODY, Palette.TEXT_MUTED)));
         }
         if (n.gate() != null) {
             // Since 0.7.51 a school not built says the posts for its graduates too, past the node's
@@ -3226,15 +3255,15 @@ final class ServicesScreen {
                 BuildScreen.servedTone(water), "The utilities: power and water",
                 () -> open("Utilities", OVERVIEW), null, null));
         out.add(new Kpi("UNSERVED", energy(grid.unservedKwh()), grid.cleared() ? "of " + energy(grid.askedKwh()) + " asked at the grid" : "no month has cleared yet",
-                grid.unservedKwh() > 0 ? Palette.BAD : Palette.TEXT_HEAD, "How the power ran",
+                grid.unservedKwh() >= .5 ? Palette.BAD : Palette.TEXT_HEAD, "How the power ran",
                 () -> open("Utilities", OVERVIEW), null, null));
         out.add(new Kpi("THEY EARN", tightMoney(toDollars(net)) + "/mo", "the city's own, after wages",
                 Palette.TEXT_HEAD, "The utilities' books", () -> open("Utilities", BOOKS), null, null));
         return out;
     }
 
-    /** A month's energy in MWh, whole, for a figure (the dispatch's own lines keep their tenths). */
-    static String energy(double kwh) { return people(kwh / 1000) + " MWh"; }
+    /** A month's energy in MWh, whole, for a figure (the dispatch's own lines keep their tenths): under half a MWh, its kWh. */
+    static String energy(double kwh) { return kwh >= .5 && kwh < 500 ? people(kwh) + " kWh" : people(kwh / 1000) + " MWh"; }
 
     /**
      * The power as the page tells it, once (UX9): `served` is the ring and the figure - the peak hour's share, or the share of
@@ -3363,7 +3392,7 @@ final class ServicesScreen {
     /** The dispatch's head (UX9): how much of the load asked at the grid was delivered and how much was left unserved - the card's own story, from the same dispatch. */
     String dispatchWords(PowerView.View v) {
         double delivered = ui.game.getServicesManager().getEnergyRatio();
-        return v.unservedKwh() > 0
+        return v.unservedKwh() >= .5
                 ? CityNeeds.servedPct(delivered) + " of the load asked at the grid was delivered: " + energy(v.unservedKwh()) + " of " + energy(v.askedKwh()) + " went unserved"
                 : "All of the " + energy(v.askedKwh()) + " asked at the grid was served";
     }
@@ -4133,7 +4162,7 @@ final class ServicesScreen {
     void healthBooksPage(VBox page) {
         Healthcare service = ui.game.getHealthcare();
         if (healthBooksEmpty()) {
-            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(HEALTH_BOOKS_NOTHING)));
+            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(healthBooksNothing())));
             return;
         }
         String recovery = "fees cover " + pct(service.getCostRecovery()) + " of it";
@@ -4587,7 +4616,7 @@ final class ServicesScreen {
         String founding = foundingWords();
 
         if (crime.getGrossCost() <= 0) {
-            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(SAFETY_BOOKS_NOTHING + (founding == null ? "" : " " + capital(founding) + "."))));
+            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(safetyBooksNothing() + (founding == null ? "" : " " + capital(founding) + "."))));
         } else {
             final String nofees = "no fees: the city pays all of it";
             page.getChildren().add(Kept.scope("cost head", () -> narrow() ? PanelPieces.heading("WHAT SAFETY COSTS", null, nofees)
@@ -4610,8 +4639,11 @@ final class ServicesScreen {
         page.getChildren().add(Kept.scope("statement", () -> safetyBooksStatement(policePay, policeKeep, prisonPay, prisonKeep)));
     }
 
-    /** What the safety books say with nothing spent on a station or a cell: one line. */
-    static final String SAFETY_BOOKS_NOTHING = "No police station or prison stands; nothing is spent.";
+    /** What the safety books say with nothing spent on a station or a cell, one line: that none stands, or, where one does, that its month cost nothing. */
+    String safetyBooksNothing() { return noneStands(t -> t.getSafety() != SafetyType.NONE) ? SAFETY_BOOKS_NOTHING : SAFETY_BOOKS_NOT_RUN; }
+
+    static final String SAFETY_BOOKS_NOTHING = "No police station or prison stands; nothing is spent.",
+            SAFETY_BOOKS_NOT_RUN = "Nothing was spent on the police or the prisons this month.";
 
     private static String capital(String words) { return words.substring(0, 1).toUpperCase() + words.substring(1); }
 
@@ -4729,7 +4761,9 @@ final class ServicesScreen {
             double without = crime.crimesWithoutPolice();
             String founding = foundingWords();
             double[] police = policeFigures();
-            return PanelPieces.ringRow(PanelPieces.ring(Math.min(1, crime.getCoverage()), tone, pct(crime.getCoverage())), Icons.SAFETY, Palette.PEOPLE,
+            // The ring is Build's (UX4): the crime row's verdict, its arc, its figure and its colour one reading; the cover is the bar's.
+            BuildScreen.RingWords ring = ui.buildScreen.ringWords(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE), all);
+            return PanelPieces.ringRow(PanelPieces.ring(ring.arc(), ring.tone(), ring.figure()), Icons.SAFETY, Palette.PEOPLE,
                     "Police", OFFICERS_INFO.apply(crime), buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE)), () -> open("Safety", "Police"),
                     "The police: click for their page.",
                     PanelPieces.sentence((without > 0 ? pct(1 - crime.getCrimes() / without) : "—") + " of the crime taken off", Palette.TEXT_HEAD),

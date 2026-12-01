@@ -35,7 +35,7 @@ import java.util.List;
  *
  *   5. SERVICES > HEALTH (slice A1): the figures row holds the served share of the least served care, a care at 1% is in it
  *      in the bad tone and again in its page's first card; a full cemetery is a warning in the card, the figure and the
- *      page's words; the causes table lists exactly the causes the model says belong to the era (a death of one that does
+ *      page's words, red only while somebody lies unburied, and with the ovens near full both notices are said; the causes table lists exactly the causes the model says belong to the era (a death of one that does
  *      not belong brings it in); the books page shows its statement's lines with no click, the chart above them; and a
  *      system with nothing spent shows one line and no picture.
  *
@@ -58,13 +58,14 @@ import java.util.List;
  *      nothing in them are one line; the works on site are the body's size; with no transit built the page is exactly one line and the one
  *      build button, no dial and no zeros, and the fare is there once a line is on site or stands; the net has one label with its sign in
  *      the figure, the statement's figures stand at the card's right, and no multiplier is drawn whatever the price level has drifted to; the
- *      Books page says the roads' upkeep (the model's), transit's costs and fares, the ports' dues and upkeep and their sum, every line on
- *      the page, and Services' books do not say the roads' upkeep.
+ *      Books page says the upkeep of the roads and the lines (the model's one bill, and under transit's net that its repairs are there), transit's
+ *      costs and fares, the ports' dues and upkeep and their sum, every line on the page, and Services' books do not say the roads' upkeep.
  *
  *  10. INFRASTRUCTURE > FREIGHT, PORTS (slice B2): Freight's table lists the goods the city can move in its era (FreightView.inPlay: the
  *      town's jet fuel is not there), its heading clear above the first row, in both forms, with no word over word; the division strip is
  *      All, Haulage, Rail and the Ports page has none; no depot and no track are one line and the one build button, no chart of zeros; no sea
- *      terminal is one line, no bars, no berth rows, no table; a terminal standing is calm with room, and at its room its kind's name and the
+ *      terminal is one line, no bars, no berth rows, no table; a first terminal on site is listed with what is on site and no table, and a month's
+ *      tonnes with no berth (the last one gone) are its kind's row and the table's; a terminal standing is calm with room, and at its room its kind's name and the
  *      word "full" are the warning's tone in both forms; a kind with no berth and no tonne is not listed; handling billed and dues are two
  *      figures with a label each.
  *
@@ -105,7 +106,11 @@ import java.util.List;
  *      one line, a side with no dry ground says so in words and no cell is a dash; an offer the city cannot pay says "short" by the funding page's figure, and a price is red only
  *      with that said; a click on an offer on the map picks it in the panel (its side, its row), a click on the city's own ground picks none; Wide has the hero and Esc folds
  *      it back; "Pick on the map" lays the map's tools, whose Esc comes back to the panel; and with no ground free the alarm is the sentence above everything, naming who
- *      waits when the model says any does.
+ *      waits when the model says any does. The offer under the pointer's row is lit on the map and no offer is once the office is off the
+ *      screen; the wide table's price column holds its longest "short" under the vault's toggle.
+ *
+ *  14. OTHER CITIES: every page of the four tabs, in the panel and wide, in the 1900 city and in a city of millions (the young town's
+ *      buildings and people TIMES over): section 2's fit and section 3's one build wording, where the words are another era's and the figures long.
  *
  * {@code -Dpanel.tabs=services,land} runs the named tabs alone (a slice's own run; the suite runs all four).
  */
@@ -198,10 +203,14 @@ public class PanelPagesCheck {
             fresh();
             land();
         }
+        otherCities();
     }
 
     /** The playtest's young town in a window of its own: each part of the check has its fixtures on a city no other part has moved. */
-    static void fresh() throws Exception {
+    static void fresh() throws Exception { fresh(files -> LongPlaytest.probeTodayCity(files, null)); }
+
+    /** ...or another city, founded on the scratch folder it is given. */
+    static void fresh(java.util.function.Function<GameFiles, Game> founded) throws Exception {
         if (b != null) b.frame.shut();
         GameFiles files = GameFiles.scratch("panelpagescheck");
         GamePrefs prefs = GamePrefs.load(files);
@@ -211,7 +220,7 @@ public class PanelPagesCheck {
         PrintStream real = System.out;
         System.setOut(new PrintStream(OutputStream.nullOutputStream()));
         try {
-            g = ham.citybuildersim.ui.FollowBench.fx(() -> LongPlaytest.probeTodayCity(files, null));
+            g = ham.citybuildersim.ui.FollowBench.fx(() -> founded.apply(files));
             b = new PanelBench(g);
         } finally {
             System.setOut(real);
@@ -275,6 +284,60 @@ public class PanelPagesCheck {
         check(page + ": Esc folds it back to the panel", "panel".equals(b.frame.mode()), b.frame.mode());
     }
 
+    /* ===== 14. the same pages in other cities ===== */
+
+    /** The people a city of millions has at the least. */
+    static final double MILLIONS = 1e6;
+
+    /** The multiple of the young town the big one is: its people in the millions and its money with them. */
+    static final int TIMES = 10_000;
+
+    /** How many of each of the city's own buildings it has besides. */
+    static final int EACH = 400;
+
+    /** Every page of the tabs, in the panel and wide: its words whole, inside it and readable, its build buttons one wording. */
+    static void fits(String city) throws Exception {
+        b.frame.size(WINDOWS[1][0], WINDOWS[1][1]);
+        for (String tab : tabs()) {
+            out.println("--- 14. " + tab + " in " + city + " ---");
+            for (String page : b.pages(tab)) {
+                if (!wanted(page)) continue;
+                b.open(page);
+                held(city + ", " + page);
+                build(city + ", " + page);
+                b.wide();
+                held(city + ", " + page + " wide");
+                b.frame.key(KeyCode.ESCAPE);
+            }
+        }
+        b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
+    }
+
+    /** The 1900 city, with its era's causes and goods; and a city of millions, the young town's buildings and people TIMES over and EACH of every building of care, school, safety, road, line and port, with the long figures of one. */
+    static void otherCities() throws Exception {
+        fresh(files -> LongPlaytest.probeCity(files, null));
+        check("fixture: the city is founded the 1900 way", g.foundedUnfitted());
+        fits("the 1900 city");
+        fresh();
+        FollowBench.fx(() -> {
+            BuildingManager bm = g.getBuildingManager();
+            for (BuildingsStacks stack : List.copyOf(bm.getStacksView())) bm.addStack(stack.getBuilding(), stack.getQuantity() * (TIMES - 1), true);
+            for (BuildingsTemplate t : bm.getTemplates()) {
+                if (t.getCare() != CareType.NONE || t.getTeaches() != EducationType.NONE || t.getSafety() != SafetyType.NONE
+                        || t.getCategory() == BuildingType.INFRASTRUCTURE || t.getCategory() == BuildingType.PORTS) bm.addStack(t, EACH, true);
+            }
+            PopulationCohorts people = g.getCohorts();
+            double[] saved = people.toSaveArray();
+            for (int i = 0; i < saved.length; i++) saved[i] *= TIMES;
+            people.restore(PopulationCohorts.saveBands(), saved);
+            return null;
+        });
+        month();
+        month();
+        check("fixture: the city has millions of people (" + Money.people(g.getCohorts().total()) + ") and its treasury " + Money.money(g.getCash()), g.getCohorts().total() >= MILLIONS);
+        fits("a city of millions");
+    }
+
     /** Section 2 on the page on show. */
     static void held(String what) throws Exception {
         List<String> faults = b.faults();
@@ -307,6 +370,37 @@ public class PanelPagesCheck {
         b.frame.redraw();
     }
 
+    /** A building of these stands in the town. */
+    static boolean standing(java.util.function.Predicate<BuildingsTemplate> which) {
+        for (BuildingsStacks stack : g.getBuildingManager().getStacksView()) if (stack.getQuantity() > 0 && which.test(stack.getBuilding())) return true;
+        return false;
+    }
+
+    /** The page on show says this in some words, whatever their case (an alert's head is in capitals). */
+    static boolean saysAny(String part) throws Exception {
+        for (String w : b.words()) if (w.toLowerCase().contains(part)) return true;
+        return false;
+    }
+
+    /** The dead of the fixtures' months under a full ground. */
+    static final double DEAD = 9;
+
+    /** A month's dead under a ground with no plot free, with ovens this share of whose room they are (2: half of them have none). */
+    static void ovens(Healthcare hc, double share) throws Exception {
+        double plots = g.getBuildingManager().getCareCapacity(CareType.BURIAL);
+        FollowBench.fx(() -> {
+            hc.advanceMonth(hc.getPayroll(), hc.getUpkeep(), new double[CareType.values().length], null, DEAD, 1, plots, DEAD / share);
+            return null;
+        });
+        b.frame.redraw();
+    }
+
+    /** The unburied taken by ovens enough for all of them, then a month with nobody dead: the ground full and quiet. */
+    static void quietGround(Healthcare hc) throws Exception {
+        for (int m = 0; m < 12 && hc.getUnburied() > 0; m++) ovens(hc, .1);
+        careMonth(hc, hc.getPayroll(), hc.getUpkeep(), new double[CareType.values().length], null, 0);
+    }
+
     static void health() throws Exception {
         out.println("--- 5. Services > Health ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
@@ -315,7 +409,7 @@ public class PanelPagesCheck {
         int cares = CareType.values().length;
         double[] none = new double[cares], able = new double[cares];
         java.util.Arrays.fill(able, 1);
-        String bad = Palette.BAD;
+        String bad = Palette.BAD, warn = Palette.WARN;
 
         // The figures row holds the served share of the least served care, before the page's sections.
         b.open(OVERVIEW);
@@ -345,6 +439,9 @@ public class PanelPagesCheck {
         check("childcare: its " + one + " is in the figures row, in the bad tone", b.figureWords().contains(one) && style != null && style.contains(bad), String.valueOf(style));
         check("...and the page's first card says it again", java.util.Collections.frequency(b.words(), one) >= 2, b.words().toString());
         check("...and no page line says there are enough places while the ring is short", !b.says("enough places for everyone"));
+        String turned = Money.people(hc.getPricedOut(CareType.CHILDCARE)) + " of them priced out";
+        check("...and the funnel's short line says how many the fee turned away (" + turned + "), not that many places", saying(turned) == 1
+                && b.words().stream().noneMatch(w -> w.startsWith("short by ") && w.endsWith(" places")), b.words().toString());
         b.open(OVERVIEW);
         check("overview: the thinnest care is in the figures row in the bad tone too", b.figureStyle(one) != null && b.figureStyle(one).contains(bad));
 
@@ -395,31 +492,62 @@ public class PanelPagesCheck {
         for (CityNeeds.Need n : needs()) if (n.kind() == CityNeeds.Kind.PLOTS) row = true;
         check("fixture: every plot is taken and nobody was buried this month, so NEEDS YOU counts no months of ground and lists no plots row",
                 plots > 0 && Healthcare.plotsRemaining(plots, hc.getPlotsUsed()) < .5 && hc.getBurials() == 0 && !row);
-        check("...the model's own step for no months of ground is red", CityNeeds.level(0, CityNeeds.PLOTS_YELLOW, CityNeeds.PLOTS_RED, false) == 2
-                && PanelBench.groundFullTone().equals(bad));
+        check("...and all of the dead are dealt with, so the ground's colour is the warning's, not red", hc.getDeathCareRatio() == 1 && b.groundFullTone().equals(warn), b.groundFullTone());
         PanelBench.Card card = b.deathCard();
-        check("the card: its ring is the ground's, empty, in the warning tone, and says the plots are full", b.groundFull() && card.ring().equals("full")
-                && card.arc() == 0 && card.tone().equals(bad) && card.warns() && card.buys().equals("full")
-                && card.buysWords().contains(PanelBench.groundFullWords()), card.toString());
+        check("the card: its ring is the dead dealt with, whole, says full in the warning tone, and the words say every plot is taken", b.groundFull() && deathRingFull(card)
+                && card.tone().equals(warn) && card.buys().equals("full") && card.buysWords().contains(PanelBench.groundFullWords()), card.toString());
         b.open(OVERVIEW);
         check("overview: the death care card says full in its ring, its words and the figures row, not the dead dealt with", java.util.Collections.frequency(b.words(), "full") >= 3 && b.says(PanelBench.groundFullWords()), String.valueOf(java.util.Collections.frequency(b.words(), "full")));
-        check("...and the figures row's GROUND LEFT is full, in the warning tone", b.figureWords().contains("full") && b.figureStyle("full") != null && b.figureStyle("full").contains(bad));
+        check("...and the figures row's GROUND LEFT is full, in the warning tone", b.figureWords().contains("full") && b.figureStyle("full") != null && b.figureStyle("full").contains(warn));
         b.open(DEATH);
         check("death care: the ring, the figure and the notice say the ground is full", java.util.Collections.frequency(b.words(), "full") >= 3 && b.says(PanelBench.groundFullWords())
-                && b.says("the ground is full") && b.figureStyle("full") != null && b.figureStyle("full").contains(bad));
+                && b.says("the ground is full") && b.figureStyle("full") != null && b.figureStyle("full").contains(warn));
         b.wide();
         check("death care wide: the ground's figure and notice say it too", b.words().contains("full") && b.says("the ground is full"));
         b.frame.key(KeyCode.ESCAPE);
+
+        // ...and the ovens near full under it: both words, the ground's and the ovens', on every page that has the notices.
+        ovens(hc, Healthcare.STRAINED);
+        check("fixture: the ground is full and the ovens take all of the dead at " + Math.round(hc.getCremationUtilisation() * 100) + "%", b.groundFull() && hc.isStrained() && hc.getDeathCareRatio() == 1);
+        for (String page : List.of(OVERVIEW, DEATH, "people")) {
+            b.open(page);
+            for (boolean wide : new boolean[] {false, true}) {
+                if (wide) b.wide();
+                check(page + (wide ? " wide" : "") + ": a full ground with the ovens at 90% says both, the ground is full and death care is filling up",
+                        saysAny("the ground is full") && saysAny("death care is filling up"), b.words().toString());
+                held(page + (wide ? " wide" : "") + " with a full ground and the ovens near full");
+                if (wide) b.frame.key(KeyCode.ESCAPE);
+            }
+        }
+        // ...and past full: somebody lies unburied, and the same ground is red.
+        ovens(hc, 2);
+        check("fixture: half of the dead have no oven and no plot", b.groundFull() && hc.getDeathCareRatio() < 1 && hc.getUnburied() > 0, String.valueOf(hc.getDeathCareRatio()));
+        card = b.deathCard();
+        check("...the ground's colour is red while not all of the dead are dealt with, and so is the card's ring, the share dealt with", b.groundFullTone().equals(bad) && card.tone().equals(bad)
+                && Math.abs(card.arc() - hc.getDeathCareRatio()) < 1e-9 && !card.ring().equals("full") && card.warns(), card.toString());
+        quietGround(hc);
 
         // Nothing spent and nothing back: one line, no chart.
         careMonth(hc, 0, 0, none, null, 0);
         check("fixture: Health spends nothing and takes nothing", hc.getGrossCost() <= 0 && hc.getFees() <= 0);
         b.open(BOOKS);
-        check("books: nothing spent is ONE line, and no picture", java.util.Collections.frequency(b.words(), PanelBench.nothingSpent()) == 1
-                && b.pictures() == 0 && !b.says("Gross cost") && !b.says("it costs"), b.words().toString());
-        b.wide();
-        check("books wide: the same one line, and no chart of costs", java.util.Collections.frequency(b.words(), PanelBench.nothingSpent()) == 1 && !b.says("it costs"));
-        b.frame.key(KeyCode.ESCAPE);
+        // ...said as it is: that no care building stands while none does, and that the month cost nothing once one does.
+        for (boolean built : new boolean[] {false, true}) {
+            if (built) {
+                for (BuildingsTemplate t : g.getBuildingManager().getTemplates()) {
+                    if (t.getCare() == CareType.GENERAL) { stand(t, 1); break; }
+                }
+                careMonth(hc, 0, 0, none, null, 0);
+            }
+            check("fixture: " + (built ? "a care building stands" : "no care building stands") + " and nothing is spent", standing(t -> t.getCare() != CareType.NONE) == built && hc.getGrossCost() <= 0);
+            String line = built ? PanelBench.nothingSpent() : PanelBench.noCareBooks(), other = built ? PanelBench.noCareBooks() : PanelBench.nothingSpent();
+            b.open(BOOKS);
+            check("books: nothing spent is ONE line (\"" + line + "\"), and no picture", java.util.Collections.frequency(b.words(), line) == 1 && !b.says(other)
+                    && b.pictures() == 0 && !b.says("Gross cost") && !b.says("it costs"), b.words().toString());
+            b.wide();
+            check("books wide: the same one line, and no chart of costs", java.util.Collections.frequency(b.words(), line) == 1 && !b.says("it costs"));
+            b.frame.key(KeyCode.ESCAPE);
+        }
     }
 
     /* ===== 6. Services > Education ===== */
@@ -636,6 +764,8 @@ public class PanelPagesCheck {
         for (CityNeeds.Need n : needs()) if (n.kind() == CityNeeds.Kind.ROADS && n.verdictLevel() > 0) streets = n;
         CityNeeds.Need own = CityNeeds.least(needs(), n -> n.go() == CityNeeds.Go.UTILITIES);
         int ownLevel = own == null ? 0 : own.verdictLevel();
+        check("a month's unserved energy is never a red 0: under half a MWh it is its kWh", PanelBench.energy(320).equals("320 kWh") && PanelBench.energy(0).equals("0 MWh")
+                && PanelBench.energy(1_600).equals("2 MWh"), PanelBench.energy(320) + " " + PanelBench.energy(0) + " " + PanelBench.energy(1_600));
         check("fixture: NEEDS YOU lists the streets short, a need that is not the utilities' own", streets != null && streets.go() == CityNeeds.Go.ROADS, String.valueOf(streets));
         check("the Utilities dot is its power's and water's own level (" + ownLevel + "), whatever the streets read (" + (streets == null ? "-" : streets.verdictLevel()) + ")",
                 b.areaLevel("Utilities") == ownLevel, String.valueOf(b.areaLevel("Utilities")));
@@ -722,6 +852,9 @@ public class PanelPagesCheck {
         check("caught and not held is the warning tone, and the Safety dot is not green for it", prison.tone().equals(held >= 2 ? bad : warn)
                 && b.areaLevel("Safety") >= Math.max(held, CityNeeds.crimeLevel(vs)), prison.toString());
         b.open(S_OVERVIEW);
+        PanelBench.Ring ours = b.buildRing(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE)), drawn = b.ringOf("Police");
+        check("overview: the Police ring is one reading, Build's own: its figure, its arc and its colour (" + ours + ")", drawn != null && drawn.figure().equals(ours.figure())
+                && Math.abs(drawn.arc() - ours.arc()) < 1e-6 && drawn.tone().equalsIgnoreCase(ours.tone()), drawn + " for " + ours);
         check("overview: the figure on the page is in that tone", b.figureStyle(crimeFigure.value()) != null && b.figureStyle(crimeFigure.value()).contains(warn), String.valueOf(b.figureStyle(crimeFigure.value())));
         boolean zero = false;
         for (Crime.Cause c : Crime.Cause.values()) if (crime.getCrimes(c) <= 0) zero = true;
@@ -756,6 +889,7 @@ public class PanelPagesCheck {
         check("the founding constabulary's words stand while the police cost 0 and officers are on shift, in the first row", words != null && words.contains("of the founding constabulary, not on the city's payroll")
                 && b.kpis("Safety").get(3).note().equals(b.foundingShort()) && b.figureWords().contains(b.foundingShort())
                 && b.foundingShort().contains("not on the payroll"), String.valueOf(words));
+        check("fixture: no police station and no prison stands", !standing(t -> t.getSafety() != SafetyType.NONE));
         b.open(S_BOOKS);
         check("books: no police station and no prison is ONE line, with the constabulary said in it, and no chart", saying(PanelBench.safetyBooksNothing()) == 1 && saying("founding constabulary") >= 1
                 && b.pictures() == 0 && !b.says("Police wages") && !b.says("it costs"), b.words().toString());
@@ -914,12 +1048,15 @@ public class PanelPagesCheck {
 
         // ...and Books with nothing built is one line; with a street, no line and no port, one line each, nothing of zeros.
         b.open(I_BOOKS);
-        check("books: nothing built is one line and no chart", econ.getRoadUpkeep() > 0 || once("No road is kept") && b.pictures() == 0, b.words().toString());
+        boolean kept = econ.getRoadUpkeep() > 0;
+        check("books: " + (kept ? "a road is kept, so no line says none is" : "nothing built is one line and no chart"), kept ? !b.says("No road is kept") && b.says(PanelBench.roadsUpkeep())
+                : once("No road is kept") && b.pictures() == 0, b.words().toString());
         stand(street, 1);
         b.open(I_BOOKS);
         double upkeep = econ.getRoadUpkeep();
         check("fixture: the roads cost an upkeep (" + upkeep + ")", upkeep > 0);
-        check("books: the roads' upkeep line is the model's (" + Money.signedTight(upkeep, true) + ") and the chart is above it", b.says("Roads' upkeep")
+        check("books: a town with a road kept never says none is", !b.says("No road is kept") && !b.says("No road or line is built"), b.words().toString());
+        check("books: the roads' upkeep line is the model's (" + Money.signedTight(upkeep, true) + ") and the chart is above it", b.says(PanelBench.roadsUpkeep())
                 && b.words().contains(Money.signedTight(upkeep, true)) && b.pictures() > 0 && !b.says("details"), b.words().toString());
         check("...no transit line and no port are one line each, not lines of zeros", once(PanelBench.noTransit()) && once("No port stands; nothing is spent.")
                 && !b.says("Drivers and crews") && !b.says("ALL TOGETHER"), b.words().toString());
@@ -971,8 +1108,9 @@ public class PanelPagesCheck {
             String form = wide ? "books wide" : "books";
             b.open(I_BOOKS);
             if (wide) b.wide();
-            check(form + ": the roads' upkeep, " + Money.signedTight(roadUp, true) + ", and the chart", b.says("Roads' upkeep") && b.words().contains(Money.signedTight(roadUp, true)) && b.pictures() > 0, b.words().toString());
-            check(form + ": transit's costs and fares, with the sign in the net (" + Money.signedTight(fares, false) + " fares)", b.says("Drivers and crews") && b.says("Upkeep of the lines and terminals")
+            check(form + ": the roads' upkeep, " + Money.signedTight(roadUp, true) + ", and the chart", b.says(PanelBench.roadsUpkeep()) && b.words().contains(Money.signedTight(roadUp, true)) && b.pictures() > 0, b.words().toString());
+            check(form + ": transit's costs and fares, with the sign in the net (" + Money.signedTight(fares, false) + " fares)", b.says("Drivers and crews") && once(PanelBench.linesRepairs())
+                    && b.says("Services bought for the lines and terminals") == econ.getTransitUpkeep() > 0
                     && b.words().contains(Money.signedTight(fares, false)) && b.words().contains(Money.signedTight(econ.getTransitWages(), true)) && !b.says(PanelBench.noTransit()), b.words().toString());
             check(form + ": the ports' dues and upkeep (" + Money.signedTight(portUp, true) + ")", b.says("Dues paid to the city") && b.says("Ports' upkeep") && b.words().contains(Money.signedTight(portUp, true))
                     && b.words().contains(Money.signedTight(dues, false)) && !b.says("No port stands"), b.words().toString());
@@ -984,9 +1122,9 @@ public class PanelPagesCheck {
         // Services' books no longer say the roads' upkeep.
         for (String page : List.of(U_BOOKS, "services-health-books")) {
             b.open(page);
-            check(page + ": the roads' upkeep is not said here, in the panel", !b.says("Roads' upkeep") && !b.words().contains(Money.signedTight(roadUp, true)), b.words().toString());
+            check(page + ": the roads' upkeep is not said here, in the panel", !b.says(PanelBench.roadsUpkeep()) && !b.words().contains(Money.signedTight(roadUp, true)), b.words().toString());
             b.wide();
-            check(page + " wide: nor on the wide page", !b.says("Roads' upkeep") && !b.words().contains(Money.signedTight(roadUp, true)));
+            check(page + " wide: nor on the wide page", !b.says(PanelBench.roadsUpkeep()) && !b.words().contains(Money.signedTight(roadUp, true)));
             b.frame.key(KeyCode.ESCAPE);
         }
     }
@@ -1079,8 +1217,40 @@ public class PanelPagesCheck {
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
 
+        // A first terminal on site: its kind is listed with no berth and what is on site, nothing billed is drawn; and a month's tonnes with no berth (the last one gone) have the page.
+        BuildingsTemplate quay = bm.getTemplateByName("Bulk Terminal");
+        FollowBench.fx(() -> { bm.addStack(quay, 1, false); return null; });
+        b.frame.redraw();
+        FreightView.PortsPage site = FreightView.of(g).ports();
+        check("fixture: a terminal is on site and none stands", site.berths() <= 0 && site.onSite() > 0 && site.tonnes() <= 0, String.valueOf(site.onSite()));
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = "ports with a first terminal on site" + (wide ? " wide" : "");
+            b.open(I_PORTS);
+            if (wide) b.wide();
+            String on = String.format("no berth · %,.0f t more on site", site.onSite());
+            check(form + ": the kind says \"" + on + "\", the page's line says it too, and no line says every tonne goes by lorry", saying(on) == 1
+                    && b.says(String.format("%,.0f t a month on site", site.onSite())) && !b.says(PanelBench.noTerminal()), b.words().toString());
+            check(form + ": no table of what was never billed", !b.says("Handling and dues") && !b.says("The ships that called"), b.words().toString());
+            held(form);
+            build(form);
+            if (wide) b.frame.key(KeyCode.ESCAPE);
+        }
+        Ports.Cargo gone = null;
+        for (FreightView.Berth berth : site.kinds()) if (gone == null && berth.onSite() <= 0) gone = berth.kind();
+        berthTonnes(gone, 5_000);
+        check("fixture: 5,000 t of " + gone.label() + " were handled in the month billed and no berth of it stands", FreightView.of(g).ports().of(gone).tonnes() == 5_000 && FreightView.of(g).ports().of(gone).berths() <= 0);
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = "ports with the last month's tonnes and no berth" + (wide ? " wide" : "");
+            b.open(I_PORTS);
+            if (wide) b.wide();
+            check(form + ": the kind's row and the table say the 5,000 t", b.words().contains(gone.label()) && saying("5,000 t handled") == 1 && b.says("Handling and dues") && !b.says(PanelBench.noTerminal()), b.words().toString());
+            held(form);
+            if (wide) b.frame.key(KeyCode.ESCAPE);
+        }
+        berthTonnes(gone, 0);
+
         // PORTS with a terminal: with room the kind in use is calm; at its room it is the warning's tone and says full.
-        stand(bm.getTemplateByName("Bulk Terminal"), 1);
+        stand(quay, 1);
         FreightView.PortsPage p0 = FreightView.of(g).ports();
         Ports.Cargo kind = null;
         for (FreightView.Berth berth : p0.kinds()) if (kind == null && berth.capacity() > 0) kind = berth.kind();
@@ -1104,7 +1274,7 @@ public class PanelPagesCheck {
                 String tonnes = String.format("%,.0f t", berth.tonnes());
                 check(form + ": the tonnes, " + tonnes + ", are said in the bar's words and the table", words.stream().filter(w -> w.contains(tonnes)).count() >= 2, words.toString());
                 boolean others = false;
-                for (FreightView.Berth other : p.kinds()) if (!other.inUse() && words.contains(other.kind().label())) others = true;
+                for (FreightView.Berth other : p.kinds()) if (!other.listed() && words.contains(other.kind().label())) others = true;
                 check(form + ": a kind with no berth and no tonne is not listed", !others && !b.says("no berth"), words.toString());
                 check(form + ": handling billed and dues to the city are two figures with a label each", words.contains(wide ? "handling billed" : "HANDLING BILLED")
                         && words.contains(wide ? "dues to the city" : "DUES TO THE CITY")
@@ -1124,9 +1294,9 @@ public class PanelPagesCheck {
         return null;
     }
 
-    /** Death care's card as Services works it out says full, in the ground's warning tone, with an empty ring. */
-    static boolean deathRingFull(PanelBench.Card card) {
-        return card.ring().equals("full") && card.arc() == 0 && card.tone().equals(PanelBench.groundFullTone()) && card.warns();
+    /** Death care's card as Services works it out says full, in the ground's own colour, its ring the dead dealt with. */
+    static boolean deathRingFull(PanelBench.Card card) throws Exception {
+        return card.ring().equals("full") && card.arc() == g.getHealthcare().getDeathCareRatio() && card.tone().equals(b.groundFullTone()) && card.warns();
     }
 
     /** Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. */
@@ -1141,6 +1311,9 @@ public class PanelPagesCheck {
         month();
         month();
     }
+
+    /** The head of People's alert on a full ground. */
+    static final String GROUND_ALERT = "Every burial plot is taken: the ground is full";
 
     static void people() throws Exception {
         out.println("--- 11. People ---");
@@ -1254,6 +1427,9 @@ public class PanelPagesCheck {
             check(form + ": a full cemetery is the ground's warning tone in the ring, and says every plot is taken, and the alert says the ground is full",
                     deathRingFull(b.deathCard()) && java.util.Collections.frequency(b.words(), "full") >= 2 && b.says(PanelBench.groundFullWords())
                     && b.words().stream().anyMatch(w -> w.toLowerCase().contains("the ground is full")) && !b.says("every funeral has a place"), b.words().toString());
+            String alert = b.alertStyle(GROUND_ALERT);
+            check(form + ": ...the alert is the warning's colour, as the ring is, while all of the dead are dealt with", hc.getDeathCareRatio() == 1 && alert != null
+                    && alert.contains(Palette.WARN) && !alert.contains(Palette.BAD), String.valueOf(alert));
             held(form + " with a full ground");
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
@@ -1347,6 +1523,7 @@ public class PanelPagesCheck {
             check(form + ": the strip says One household and All of them", b.says("One household") && b.says("All of them"));
             b.chip("All of them");
             check(form + ": All of them is the view, as the grid counts it", b.perFamily() == false);
+            if (!wide) check(form + ": ...and BY PAY TIER says what each tier keeps, no household's", b.says("what each tier keeps") && !b.says("a household keeps"), b.words().toString());
             b.chip("One household");
             check(form + ": One household is the view again", b.perFamily());
 
@@ -1789,6 +1966,9 @@ public class PanelPagesCheck {
         return all;
     }
 
+    /** "short US$98.4k": the longest a row's gap is, in characters. */
+    static final int GAP_CHARACTERS = 14;
+
     static void land() throws Exception {
         out.println("--- 13. the Land office ---");
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
@@ -1898,6 +2078,17 @@ public class PanelPagesCheck {
             check("land: a click on offer " + number + " on the map picks it: its side and place are the office's", took && now[0] == target[0] && now[1] == target[1], now[0] + "," + now[1]);
             check("...its row is lit (its number in the building pink)", b.stylesOf(number).stream().anyMatch(st -> st.contains(Palette.BUILDING)), b.stylesOf(number).toString());
             check("...and the panel is still the panel, the map on the ground", "panel".equals(b.frame.mode()) && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.mode());
+            // The offer under the pointer's row is lit on the map, and on no other page: the page torn down under the pointer hears no exit.
+            b.enterRow(number);
+            int[] lit = b.litOffer();
+            check("land: the pointer on offer " + number + "'s row lights it on the map", lit[0] == target[0] && lit[1] == target[1], lit[0] + "," + lit[1]);
+            b.frame.rail("population");
+            lit = b.litOffer();
+            check("land: ...and the next page has no offer lit", lit[0] == -1 && lit[1] == -1, lit[0] + "," + lit[1]);
+            b.open("land");
+            lit = b.litOffer();
+            check("land: ...nor the office opened again, the pointer on no row", lit[0] == -1 && lit[1] == -1, lit[0] + "," + lit[1]);
+            b.pressRow(number);
             check("land: a click on the city's own ground picks no offer", !b.clickCity() && b.picked()[0] == now[0] && b.picked()[1] == now[1]);
         }
 
@@ -1921,6 +2112,13 @@ public class PanelPagesCheck {
             String vault = "short " + b.gapWords(dear);
             check("land: from the vault the figure is the vault's, in dollars (" + vault + "), and the figures row says VAULT", g.isLandPaidFromVault()
                     && b.words().contains(vault) && b.figureWords().contains("VAULT") && !b.figureWords().contains("TREASURY"), b.words().toString());
+            // ...and the wide table's own column holds it: the widest the gap is (a sign of three characters or a two-letter dollar's, 14 of the mono).
+            b.wide();
+            String widest = "";
+            for (String w : b.words()) if (w.startsWith("short ") && w.length() > widest.length()) widest = w;
+            check("fixture: a row of the wide table is short of the vault by a figure as long as they are (" + widest + ")", widest.length() >= GAP_CHARACTERS, b.words().toString());
+            held("land wide, from the vault");
+            b.frame.key(KeyCode.ESCAPE);
             b.frame.change(() -> g.setLandPaidFromVault(false));
         }
 
@@ -1935,7 +2133,8 @@ public class PanelPagesCheck {
             StringBuilder missing = new StringBuilder();
             for (String name : facts.subList(1, facts.size())) if (!fw.contains(name)) missing.append(name).append("; ");
             check("land funding: every offer's name is on it (" + (facts.size() - 1) + "): " + facts.subList(1, facts.size()), facts.size() > 1 && missing.length() == 0, missing + fw.toString());
-            check("land funding: no title head in the panel (the path line has the way back) and Cancel", !fw.contains("Funding") || b.frame.pathWords().contains("Funding"), fw.toString());
+            check("land funding: no title head in the panel (the path line has the page's name and the way back) and Cancel", !fw.contains("Funding") && fw.contains("Cancel")
+                    && b.frame.pathWords().contains("Funding"), b.frame.pathWords() + " " + fw);
             held("land funding");
             b.chip("Cancel");
             check("land funding: Cancel goes back to the office in the panel, the map on the ground", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())

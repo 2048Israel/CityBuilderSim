@@ -206,8 +206,11 @@ public final class FreightView {
         /** Whether the kind's berths are full (UX9): the month's tonnes are at or over the room they have, so a ship waits; false with no berth. */
         public boolean full() { return capacity > 0 && tonnes >= capacity; }
 
-        /** Whether the kind has a berth or a tonne handled: a kind with neither has nothing to say on the Ports page. */
-        public boolean inUse() { return berths > 0 || tonnes > 0; }
+        /** Whether the kind has a berth, or a tonne or a bill in the month (the month the last one went is billed still): a row of the month's table. */
+        public boolean inUse() { return berths > 0 || tonnes > 0 || handlingBilled > 0 || dues > 0; }
+
+        /** ...or a berth on site: a kind with none of these has nothing to say on the Ports page. */
+        public boolean listed() { return inUse() || onSite > 0; }
     }
 
     /** The Ports page: berths by kind, the month's handling billed and dues paid, the dial and the calls. */
@@ -222,6 +225,15 @@ public final class FreightView {
             int calls) {          // the month's ship calls, all kinds
         /** The row of one kind. */
         public Berth of(Ports.Cargo kind) { return kinds.get(kind.ordinal()); }
+
+        /** Whether any kind is listed: a terminal standing or on site, or a tonne or a bill in the month. */
+        public boolean listed() { return kinds.stream().anyMatch(Berth::listed); }
+
+        /** ...and whether any has a row of the month's table. */
+        public boolean inUse() { return kinds.stream().anyMatch(Berth::inUse); }
+
+        /** The tonnes a month on site, all kinds. */
+        public double onSite() { return kinds.stream().mapToDouble(Berth::onSite).sum(); }
     }
 
     /** A shipper billed in the month: what each division charged it (Haulage's, the railway's, the quay's handling) and the sum. */

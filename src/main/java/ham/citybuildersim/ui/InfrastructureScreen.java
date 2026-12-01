@@ -2572,7 +2572,8 @@ final class InfrastructureScreen {
         FreightView.PortsPage p = FreightView.of(ui.game).ports();
 
         // Kept (KP2): the hero, each card and the doors a scope of their own; a berth's row is keyed by its kind.
-        if (p.berths() <= 0) {
+        // Nothing standing, nothing on site and nothing billed: a first terminal on site, or the last one's month, has the page.
+        if (!p.listed()) {
             page.getChildren().add(Kept.scope("none", () -> ServicesScreen.card(
                     infoLine(NO_TERMINAL, PORTS_INFO, true, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow() ? PanelPieces.CARD_WIDE - 30 : 700),
                     PanelPieces.buildFor(this::buildPorts))));
@@ -2585,8 +2586,10 @@ final class InfrastructureScreen {
     /** Build opened on the category the berths are built in: Infrastructure's (BuildingType.PORTS is among its types). */
     void buildPorts() { ui.buildScreen.openCategory(BuildAdvice.ROADS); }
 
-    /** The month's line under the figures: the berths, the room they are and the dues' dial. */
+    /** The month's line under the figures: the berths, the room they are and the dues' dial; with none, what is on site, or that the month billed was its last. */
     static String roomLine(FreightView.PortsPage p) {
+        if (p.berths() <= 0) return p.onSite() > 0 ? String.format("No sea terminal stands yet · %,.0f t a month on site", p.onSite())
+                : "No sea terminal stands now; the figures are the last month billed";
         return String.format("%,d berths · %,.0f t a month of room · dues at %.2f× the default", p.berths(), p.capacity(), p.dial());
     }
 
@@ -2599,18 +2602,18 @@ final class InfrastructureScreen {
                 PanelPieces.Figure.of("TONNES", String.format("%,.0f t", p.tonnes()), Palette.TEXT_HEAD, "put across the berths"),
                 PanelPieces.Figure.of("SHIP CALLS", String.format("%,d", p.calls()), Palette.TEXT_HEAD, "in the month"),
                 PanelPieces.Figure.of("BERTHS", String.format("%,d", p.berths()), full ? Palette.WARN : Palette.TEXT_HEAD,
-                        full ? fullKinds(p) + " full" : "none full")))));
+                        full ? fullKinds(p) + " full" : p.berths() <= 0 ? "none stands" : "none full")))));
         page.getChildren().add(Kept.scope("room", () -> PanelPieces.note(roomLine(p), Palette.TEXT_LABEL)));
         if (full) page.getChildren().add(Kept.scope("full", () -> PanelPieces.sentence(fullLine(p), Palette.WARN)));
 
         page.getChildren().add(Kept.scope("berths head", () -> PanelPieces.heading("THE BERTHS, BY KIND", BERTHS_INFO, null)));
         page.getChildren().add(Kept.scope("berths", () -> {
             VBox rows = Kept.column(10);
-            for (FreightView.Berth b : p.kinds()) if (b.inUse()) rows.getChildren().add(Kept.scope(b.kind(), () -> berthRow(b)));
+            for (FreightView.Berth b : p.kinds()) if (b.listed()) rows.getChildren().add(Kept.scope(b.kind(), () -> berthRow(b)));
             return ServicesScreen.card(rows, PanelPieces.buildFor(this::buildPorts));
         }));
-        page.getChildren().add(Kept.scope("bill", () -> portBillCard(p)));
-        page.getChildren().add(Kept.scope("ships", () -> shipsCard(p)));
+        if (p.inUse()) page.getChildren().add(Kept.scope("bill", () -> portBillCard(p)));
+        if (p.inUse()) page.getChildren().add(Kept.scope("ships", () -> shipsCard(p)));
         page.getChildren().add(Kept.scope("doors", () -> portDoors(freight)));
     }
 
@@ -2626,15 +2629,17 @@ final class InfrastructureScreen {
             if (!fullKinds(p).isEmpty()) left.getChildren().add(Kept.scope("full", () -> words(fullLine(p), Palette.SIZE_BODY, Palette.WARN)));
 
             VBox right = Kept.column(10, caption("THE BERTHS, BY KIND", BERTHS_INFO));
-            for (FreightView.Berth b : p.kinds()) if (b.inUse()) right.getChildren().add(Kept.scope(b.kind(), () -> berthRow(b)));
+            for (FreightView.Berth b : p.kinds()) if (b.listed()) right.getChildren().add(Kept.scope(b.kind(), () -> berthRow(b)));
             right.getChildren().add(PanelPieces.buildFor(this::buildPorts));
             return heroCard(left, 300, right);
         }));
 
-        javafx.scene.layout.GridPane cards = equalColumns(2, TILE_GAP);
-        cards.add(Kept.scope("bill", () -> portBillCard(p)), 0, 0);
-        cards.add(Kept.scope("ships", () -> shipsCard(p)), 1, 0);
-        page.getChildren().add(cards);
+        if (p.inUse()) page.getChildren().add(Kept.scope("cards", () -> {
+            javafx.scene.layout.GridPane cards = equalColumns(2, TILE_GAP);
+            cards.add(Kept.scope("bill", () -> portBillCard(p)), 0, 0);
+            cards.add(Kept.scope("ships", () -> shipsCard(p)), 1, 0);
+            return cards;
+        }));
         page.getChildren().add(Kept.scope("doors", () -> portDoors(freight)));
     }
 
@@ -2784,7 +2789,9 @@ final class InfrastructureScreen {
        under it the books themselves, every line with its amount - not behind
        "details". The roads' upkeep was Services > Utilities' books until the
        road became Infrastructure's; it is EconomyManager.getRoadUpkeep(), the
-       repair bill of the INFRASTRUCTURE category. A part with nothing built is
+       repair bill of the INFRASTRUCTURE category, so the transit lines'
+       repairs are in it with the roads' and not in Transit's net, and the
+       page says so of both (ROADS_UPKEEP, LINES_REPAIRS). A part with nothing built is
        one line, not lines of zeros; a city with none of the three is one line
        and no chart.
        ===================================================================== */
@@ -2793,7 +2800,13 @@ final class InfrastructureScreen {
     static final String BOOKS_NOTHING = "No road is kept, no transit line runs and no port stands; nothing is spent.";
 
     /** ...and a part with nothing in it. */
-    static final String ROADS_BOOKS_NOTHING = "No road is built, so nothing is kept up.";
+    static final String ROADS_BOOKS_NOTHING = "No road or line is built, so nothing is kept up.";
+
+    /** The first part's line: the roads' repairs and the transit lines', which are one bill (EconomyManager.getRoadUpkeep(), the INFRASTRUCTURE category's). */
+    static final String ROADS_UPKEEP = "Upkeep of the roads and the transit lines";
+
+    /** ...and why Transit's own net has no repair in it. */
+    static final String LINES_REPAIRS = "The lines' repairs are in the upkeep above, one bill with the roads'.";
     static final String PORTS_BOOKS_NOTHING = "No port stands; nothing is spent.";
 
     /** Whether Infrastructure's books hold nothing: no upkeep, no bill, no fares, no dues. */
@@ -2821,8 +2834,8 @@ final class InfrastructureScreen {
                 ? PanelPieces.heading("WHAT INFRASTRUCTURE COSTS, AND WHAT COMES BACK", null, about)
                 : sectionHead("WHAT INFRASTRUCTURE COSTS, AND WHAT COMES BACK", null, hint(about))));
         List<Pieces.Slice> costs = new ArrayList<>(), back = new ArrayList<>();
-        if (roads > 0) costs.add(new Pieces.Slice("roads' upkeep", roads, Palette.MONEY));
-        if (bill > 0) costs.add(new Pieces.Slice("transit", bill, Palette.MONEY_LIGHT));
+        if (roads > 0) costs.add(new Pieces.Slice("roads' and lines' upkeep", roads, Palette.MONEY));
+        if (bill > 0) costs.add(new Pieces.Slice("transit's crews", bill, Palette.MONEY_LIGHT));
         if (ports > 0) costs.add(new Pieces.Slice("ports' upkeep", ports, Palette.MONEY_DARK));
         if (fares > 0) back.add(new Pieces.Slice("fares", fares, Palette.PEOPLE));
         if (dues > 0) back.add(new Pieces.Slice("port dues", dues, Palette.PEOPLE_LIGHT));
@@ -2833,24 +2846,29 @@ final class InfrastructureScreen {
         page.getChildren().add(Kept.scope("statement", () -> booksStatement(services, econ)));
     }
 
-    /** The books' lines (UX9): the roads' upkeep, transit's costs and fares, the ports' dues and upkeep, and the net of all three. */
+    /** The books' lines (UX9): the roads' and lines' upkeep, transit's crews and fares, the ports' dues and upkeep, and the net of all three. */
     VBox booksStatement(ServicesScreen s, EconomyManager econ) {
         double roads = econ.getRoadUpkeep(), bill = econ.getTransitBill(), fares = econ.getTransitFares();
         double dues = econ.getPortDues(), ports = econ.getPortUpkeep();
         double transitNet = fares - bill, portsNet = dues - ports;
         List<Node> rows = new ArrayList<>();
-        rows.add(s.sHead("The roads"));
-        if (roads > 0) rows.add(Kept.scope("roads", () -> s.sLine("Roads' upkeep", signedTight(roads, true))));
+        rows.add(s.sHead("The roads and the lines"));
+        if (roads > 0) rows.add(Kept.scope("roads", () -> s.sLine(ROADS_UPKEEP, signedTight(roads, true))));
         else rows.add(Kept.scope("no roads", () -> s.sNote(ROADS_BOOKS_NOTHING)));
         rows.add(s.sHead("Transit"));
         if (bill <= 0 && fares <= 0) {
             rows.add(Kept.scope("no transit", () -> s.sNote(NO_TRANSIT)));
         } else {
-            rows.add(Kept.scope("transit", () -> s.sColumn(
-                    s.sLine("Drivers and crews", signedTight(econ.getTransitWages(), true)),
-                    s.sLine("Upkeep of the lines and terminals", signedTight(econ.getTransitUpkeep(), true)),
-                    s.sLine("Fares collected", signedTight(fares, false)),
-                    s.sTotal(NET_TO_THE_CITY, netFigure(transitNet), Palette.TEXT_HEAD))));
+            rows.add(Kept.scope("transit", () -> {
+                List<Node> lines = new ArrayList<>();
+                lines.add(s.sLine("Drivers and crews", signedTight(econ.getTransitWages(), true)));
+                // Bought of Business Services (EconomyManager.getTransitUpkeep()): no building of today's balance file asks any.
+                if (econ.getTransitUpkeep() > 0) lines.add(Kept.scope("services", () -> s.sLine("Services bought for the lines and terminals", signedTight(econ.getTransitUpkeep(), true))));
+                lines.add(s.sLine("Fares collected", signedTight(fares, false)));
+                lines.add(s.sTotal(NET_TO_THE_CITY, netFigure(transitNet), Palette.TEXT_HEAD));
+                lines.add(s.sNote(LINES_REPAIRS));
+                return s.sColumn(lines.toArray(new Node[0]));
+            }));
         }
         rows.add(s.sHead("The ports"));
         if (dues <= 0 && ports <= 0) {
@@ -2867,8 +2885,8 @@ final class InfrastructureScreen {
             rows.add(s.sHead("All together"));
             rows.add(Kept.scope("sum", () -> {
                 List<Node> sum = new ArrayList<>();
-                if (roads > 0) sum.add(Kept.scope("roads", () -> s.sLine("The roads", signedTight(roads, true))));
-                if (hasTransit) sum.add(Kept.scope("transit", () -> s.sLine("Transit", netFigure(transitNet))));
+                if (roads > 0) sum.add(Kept.scope("roads", () -> s.sLine(ROADS_UPKEEP, signedTight(roads, true))));
+                if (hasTransit) sum.add(Kept.scope("transit", () -> s.sLine("Transit's crews and fares", netFigure(transitNet))));
                 if (hasPorts) sum.add(Kept.scope("ports", () -> s.sLine("The ports", netFigure(portsNet))));
                 sum.add(s.sTotal(NET_TO_THE_CITY, netFigure(econ.getInfrastructureNet()), Palette.TEXT_HEAD));
                 return s.sColumn(sum.toArray(new Node[0]));

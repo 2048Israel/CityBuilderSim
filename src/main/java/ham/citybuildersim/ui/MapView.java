@@ -724,6 +724,9 @@ final class MapView {
         requestDraw();
     }
 
+    /** The offer lit from its row as it is drawn now, {side, place}; -1 and -1 with none, and wherever the office is not on show. */
+    int[] litOffer() { return landTools || officeShown() ? new int[] { litSide, litPlace } : new int[] { -1, -1 }; }
+
     /** An offer lit from its row in the office (-1 for none). */
     void light(int side, int place) {
         if (side == litSide && place == litPlace) return;
@@ -2135,6 +2138,7 @@ final class MapView {
         ImagePattern pattern = new ImagePattern(hatch.getImage(), ax, ay, 8, 8, false);
         List<Integer> chosen = landTools ? picks.live(g) : List.of();      // (UX2) the card's picks: with the land office's tools only
         boolean officePick = landTools || officeShown();
+        int[] row = litOffer();
         // Where a block is under BLOCK_LINES_FROM px the far views draw an offer's outline and its flat tint and no hatch (BL1),
         // which would only smear over blocks that small.
         boolean flatOnly = f.scale() * (1L << market.getLevel()) < MapFrame.BLOCK_LINES_FROM;
@@ -2143,7 +2147,7 @@ final class MapView {
             double[] box = f.onScreen(p.getX0(), p.getY0(), p.getX1(), p.getY1());
             if (box == null) continue;
             boolean mine = p.getSide() == side;
-            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == litSide && p.getPlace() == litPlace);
+            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == row[0] && p.getPlace() == row[1]);
             // The office's pick, and on the expanded map the card's (0.7.137): edged solid.
             boolean picked = (officePick && p.getSide() == side && p.getPlace() == place) || chosen.contains(p.getId());
             // Its free ground: the box, less the city's own ground in it, filled even-odd.
@@ -3274,6 +3278,7 @@ final class MapView {
         gc.setFillRule(FillRule.NON_ZERO);
         List<Integer> chosen = landTools ? picks.live(ui.game) : List.of();
         boolean officePick = landTools || officeShown();
+        int[] row = litOffer();
         if (globeLabelsFor != shapesFor) {
             globeLabelsFor = shapesFor;
             globeLabelAt.clear();
@@ -3286,7 +3291,7 @@ final class MapView {
             double by0 = Math.min(Math.min(q[1][0], q[1][1]), Math.min(q[1][2], q[1][3])), by1 = Math.max(Math.max(q[1][0], q[1][1]), Math.max(q[1][2], q[1][3]));
             if (bx1 < 0 || by1 < 0 || bx0 > globe.width() || by0 > globe.height()) continue;
             boolean mine = p.getSide() == side;
-            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == litSide && p.getPlace() == litPlace);
+            boolean lit = (p.getSide() == overSide && p.getPlace() == overPlace) || (p.getSide() == row[0] && p.getPlace() == row[1]);
             boolean picked = (officePick && p.getSide() == side && p.getPlace() == place) || chosen.contains(p.getId());
             double plotPx = plotPx(p.getX0(), p.getY0(), blockPlots);
             // Its free ground, every cell of it through the camera as one shape; where a block is under BLOCK_LINES_FROM px, no hatch.
@@ -3846,7 +3851,7 @@ final class MapView {
         // (UX5) It reports the building clicked, or none.
         if (expanded && !landTools) {
             // (UX9) With the office drawn in the panel beside it, a click on an offer picks it there: its row lights and its side shows.
-            if (officeShown() && pickOffer(plotAt(sx, sy))) return;
+            if (officeShown() && offersDrawn() && pickOffer(plotAt(sx, sy))) return;
             if (onBuilding != null) onBuilding.accept(buildingAt(sx, sy));
             return;
         }
@@ -4078,9 +4083,10 @@ final class MapView {
     static final double BOX_FILL_ALPHA = 0.12;
 
     /** Whether the offers are drawn to be picked where the expanded map looks (star M6; with the land office's tools only, UX2: the plain ground picks nothing): on the plane at every scale, and on Earth in the globe's GROUND tier, where globeOffers() draws them - not its PICTURE tier, which draws none. */
-    private boolean canPick() {
-        return expanded && landTools && (globe == null || globe.tier() != GlobeFrame.PICTURE);
-    }
+    private boolean canPick() { return expanded && landTools && offersDrawn(); }
+
+    /** Whether the offers are drawn where the map is now: not on the globe's picture, whose plots are under a pixel. */
+    private boolean offersDrawn() { return globe == null || globe.tier() != GlobeFrame.PICTURE; }
 
     /** A plot of the city's plane on the screen, as the expanded map draws it now: through the globe's camera, or the plane's frame. */
     private LandMap.ToScreen toScreen() {
@@ -4398,7 +4404,7 @@ final class MapView {
 
     /** A click on a plot as the plain ground takes it beside the panel's office (PanelPagesCheck: the screen point of a plot is the map's own): true when it picked an offer. */
     boolean clickOnPlot(long x, long y) {
-        return expanded && !landTools && officeShown() && pickOffer(new long[] { x, y });
+        return expanded && !landTools && officeShown() && offersDrawn() && pickOffer(new long[] { x, y });
     }
 
     /** Whether the land office's own page is on show - under the map's tools, which the office is drawn again beneath when something is bought; the funding page and what it falls short with are the sheet's. */

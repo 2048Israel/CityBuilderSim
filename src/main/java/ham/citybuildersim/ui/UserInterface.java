@@ -1314,6 +1314,7 @@ public class UserInterface extends Application {
          */
         if (!sameScreen) inboxOpen = false;
         currentScreen = screen;
+        if (!sameScreen) landScreen.officeLeft();
 
         /*
          * HOW TO DRAW THIS SCREEN AGAIN.

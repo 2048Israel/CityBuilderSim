@@ -17,7 +17,7 @@ and UX10's are one; UX10's ship file is folded in and gone). The interface, and 
 - **Education**: the stages as rows, the gauges share bars, the four professions, the books whole.
 - **Utilities and Safety**: POWER, WATER, UNSERVED and what the plants earn in the first row (the Roads dot is gone from
   Services; Streets is Infrastructure's); the power's month; crime, police, prisons; the books whole, a $0 bill explained.
-- **Infrastructure**: Roads, Transit, Freight, Ports and a fifth page, **Books**, with the roads' upkeep in it.
+- **Infrastructure**: Roads, Transit, Freight, Ports and a fifth page, **Books**, with the upkeep of the roads and the lines in it.
 - **People**: seven figures (ORPHANS and NO HOME among them, GOING SHORT with the hunger in its note), the pyramid, the month,
   why people come, the care rings (Services' own), the households a row a shape, the jobs.
 - **Household money**: five figures (WITHOUT ENOUGH new), the verdict in one sentence, the tiers, the retired and the others as
@@ -27,12 +27,12 @@ and UX10's are one; UX10's ship file is folded in and gone). The interface, and 
   cards (near-empty ones a line), the landmasses, the details. No map of its own in the panel: the real one stands beside it, a
   click on an offer on it picks the row, the row under the pointer lights the offer, "Pick on the map ›" lays the buying tools
   out (Expand). The funding page and the fell-short page have panel forms.
-- **`PanelPagesCheck`** (new, 13 sections, in `AllChecks`) on **`ui/PanelBench`** (new).
+- **`PanelPagesCheck`** (new, 14 sections, in `AllChecks`) on **`ui/PanelBench`** (new).
 
 Getters added to the model, each with its sentence: `CausesOfDeath` (`KILLED`, `canKill`, `hasKilled`, `belonging`, `killers`),
 `CityNeeds` (`CRIME_BENCHMARK`, `crimeLevel`, `notHeldLevel`, `powerDelivered`), `BuildingManager.getFoundingOfficers()`,
-`EconomyManager` (`getRoadUpkeep`, `getPortUpkeep`, `getInfrastructureNet`), `FreightView.Berth` (`full`, `inUse`) and
-`FreightView.inPlay(Game)`.
+`EconomyManager` (`getRoadUpkeep`, `getPortUpkeep`, `getInfrastructureNet`), `FreightView.Berth` (`full`, `inUse`,
+`listed`), `FreightView.PortsPage` (`listed`, `inUse`, `onSite`) and `FreightView.inPlay(Game)`.
 
 ## 2. The brief's items, as main had them (0.9.239; the pictures "before")
 
@@ -92,8 +92,8 @@ turn limit (A3, B1, C1a, C2a and D2) and were finished here.
 
 ## 5. Checks
 
-`PanelPagesCheck` (13 sections, every page of the four tabs, young town and the stock city): all OK. What each section proves is
-in its header; the orphans' section causes them (teens past what the town's families hold), the prison, the full cemetery and the
+`PanelPagesCheck` (14 sections: every page of the four tabs, panel and wide, in the young town in both windows, and for the fit in
+the 1900 city and in a city of millions): all OK. What each section proves is in its header; the orphans' section causes them (teens past what the town's families hold), the prison, the full cemetery and the
 short treasury are caused too.
 
 FrameCheck: sections 3, 6 and 13 take People's or the Land office's narrow form away for what is the wide sheet's and give it
@@ -138,7 +138,24 @@ was drawn and looked at (scratch, named in the README). What the last look found
 - The Land office in the panel: the sides are tabs, the offers rows; a click on an offer on the map picks its row; "Pick on the map"
   lays the buying tools out; an offer the treasury cannot pay says "short $x" and "Fund it".
 
-## 8. Left, and to know
+## 8. What the strangers' review changed (REV-UX9A, REV-UX9B on 01a6de97c: SHIP after one P1 each)
+
+| finding | what it became | red by mutation in PanelPagesCheck |
+|---|---|---|
+| A1 (P1) the "filling up" notice never said once the ground is full | its own `if` on both screens (`ServicesScreen.deathCareFilling()`: strained, and the ovens near full or a plot free; with no plot free and idle ovens the full ground's own notice says it) | MUT_A1 |
+| A2 a full ground red for good | `groundFullTone()`: a warning while all of the dead are dealt with, NEEDS YOU's own step in the month it counts the plots' months, red while somebody lies unburied; the ring keeps its own arc; with somebody unburied the card's ring is Build's; People's alert in its tone (`Pieces.alert(…, tone)`) | MUT_A2 |
+| A3 the Police ring's arc the cover, its colour the crime's | `BuildScreen.ringWords(POLICE)`: figure, arc and colour one reading; the cover is the bar's and the words' | MUT_A3 |
+| A4 "No hospital stands" keyed on the money | what stands decides: "No care building stands; nothing is spent." or "Nothing was spent on care this month, and no fee came back."; Safety's line the same; both cases caused in the check | MUT_A4 |
+| A5 | stands, as the review had it | |
+| A6 | WITHOUT ENOUGH is "—" with no working household (and a tier's "0 of 0 kinds short" is "no working household"); UNSERVED under half a MWh is its kWh; the funnel's short line says how many the fee turned away ("short by 52 people, 12 of them priced out"); BY PAY TIER's hint follows the view | MUT_A6 |
+| B1 (P1) "short US$98.4k" cut in the wide row under the vault's toggle | the price column 82 to 90 px (14 characters of the 10 px mono are 84), the dry km² 78 to 80, the ground bar's 64 to 56; `held("land wide, from the vault")` with a row of 14 characters asked for | MUT_B1 |
+| B2 the hovered row's light left under other pages | the draw reads `MapView.litOffer()` (none where the office is not on show), and the page leaving clears it (`LandScreen.officeLeft()`) | MUT_B2 |
+| B3 a first terminal on site, a month's tonnes after the last | `Berth.listed()`, `PortsPage.listed()`: the rows; the table only of what has a berth, a tonne or a bill; both caused in the check | MUT_B3 |
+| B4 the Books' split | the sum was right: the words are "Upkeep of the roads and the transit lines", "Transit's crews and fares", and under Transit's net that its repairs are in the upkeep above; the row always $0 is drawn only when it is not ("Services bought for the lines and terminals") | MUT_B4 |
+| B5 "the stock city" in these notes | section 14 walks every page, panel and wide, in the 1900 city and in a city of millions (the young town's buildings and people 10,000 times over, 400 of every building of care, school, safety, road, line and port). It found one: Education's wide "Research posts" ran to five lines of 9 px (now the body's) | MUT_B5 |
+| B6 | "No road is kept" is asked against in a town with a road; the funding page's head is asked to be absent and its name to be the path's; a berth on site is in the check; a click on the plain ground picks no offer on the globe's picture, which draws none (`offersDrawn()`, not under a check: the bench has no globe there); "no dry ground" has 2 px to spare | MUT_B6 |
+
+## 9. Left, and to know
 
 - `docs/notes/known-reds.txt`: the rows `-services-` and `-infrastructure-` (UX9) retire with this ship. UX10's row
   (`UiSteadyCheck | -government-revenue | UX10`) is not retired by a gate of UX9's: it goes out with the bundle's records.

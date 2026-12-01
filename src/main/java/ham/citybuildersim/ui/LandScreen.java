@@ -2005,8 +2005,12 @@ final class LandScreen {
     /** A row's height: 32 px (28 in spec-land 2.8 until a short row had a second line under its price, UX9), six of them, their heads and THE CITY's inside HERO_H. */
     static final double ROW_H = 32;
 
-    /** The rows' columns, in pixels: the place (#), size, ground and water, deposits, price, a dry km2, tag, button - with the gaps, CITY_PANEL. */
-    static final double[] ROW_COLUMNS = { 24, 74, 64, 158, 82, 78, 76, 58 };
+    /**
+     * The rows' columns, in pixels: the place (#), size, ground and water, deposits, price, a dry km2, tag, button - with the gaps,
+     * CITY_PANEL. The price's holds "short " and the dearest figure under it (a sign of Currency.MAX_SIGN_LENGTH, 14 characters of
+     * the 10 px mono, 84 px) and the dry km2's NO_DRY (78 px): the ground bar's column paid for both (UX9's review).
+     */
+    static final double[] ROW_COLUMNS = { 24, 74, 56, 158, 90, 80, 76, 58 };
 
     /** The gap between a row's columns. */
     static final double ROW_GAP = 4;
@@ -2041,6 +2045,11 @@ final class LandScreen {
     MapView mapView() {
         ensureMap();
         return map;
+    }
+
+    /** The office is off the screen (UserInterface.clearMenu()): no offer stays lit for a row the pointer was on as its page was torn down, whose exit nobody hears. */
+    void officeLeft() {
+        if (map != null) map.light(-1, -1);
     }
 
     /** The map over the window on a box of plots (0.7.134: the minimap's click, UserInterface.openMapOn()), once the office is drawn. */
