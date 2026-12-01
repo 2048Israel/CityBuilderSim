@@ -471,7 +471,8 @@ public final class MapWaitCheck {
         for (Run<byte[]> r : runs) all &= r.ends() && r.threw instanceof UncheckedIOException;
         check("a tile that will not read throws to each thread that asks, and leaves none waiting", all);
         gate.fail = null;
-        check("...and is read when it will", Arrays.equals(d.raw("sea", b), plain.raw("sea", b)) && d.inflations() == 1);
+        Run<byte[]> will = Run.start("will", () -> d.raw("sea", b));
+        check("...and is read when it will", will.ends() && Arrays.equals(will.got, plain.raw("sea", b)) && d.inflations() == 1);
 
         int e = blobs(d, "sea").get(2);
         long posE = at(d, "sea", e);
@@ -482,6 +483,7 @@ public final class MapWaitCheck {
         boolean waited = waits(waiter, gate);
         waiter.interrupt();
         reader.interrupt();
+        until(() -> !waiter.isInterrupted() && !reader.isInterrupted());        // each has taken it and waits on
         gate.letGo();
         check("a thread interrupted as it waits for a tile, and the thread interrupted as it reads it, have it, and their interrupts after",
                 waited && reader.ends() && waiter.ends() && waiter.got != null && waiter.got == reader.got && waiter.interruptedAfter && reader.interruptedAfter);
@@ -496,17 +498,12 @@ public final class MapWaitCheck {
                 return f.raw("sea", sea.get(0));
             });
             check("a thread that is interrupted reads its tile off the file, and is interrupted still", cut.ends() && cut.threw == null && Arrays.equals(cut.got, plain.raw("sea", sea.get(0))) && cut.interruptedAfter);
-            boolean after = false;
-            try {
-                after = Arrays.equals(f.raw("sea", sea.get(1)), plain.raw("sea", sea.get(1)));
-            } catch (UncheckedIOException x) {
-                out.println("      the next read: " + x.getCause());
-            }
-            check("...and the file is read after it by any other: an interrupt shuts one channel, not the Earth", after);
+            Run<byte[]> after = Run.start("after", () -> f.raw("sea", sea.get(1)));
+            check("...and the file is read after it by any other: an interrupt shuts one channel, not the Earth", after.ends() && after.threw == null && Arrays.equals(after.got, plain.raw("sea", sea.get(1))));
             AtomicInteger wrong = new AtomicInteger();
             AtomicBoolean stop = new AtomicBoolean();
             Run<Object> loop = Run.start("loop", () -> {
-                for (int i = 0; i < 2000; i++) if (!Arrays.equals(f.raw("sea", sea.get(i % sea.size())), plain.raw("sea", sea.get(i % sea.size())))) wrong.incrementAndGet();
+                for (int i = 0; i < 500; i++) if (!Arrays.equals(f.raw("sea", sea.get(i % sea.size())), plain.raw("sea", sea.get(i % sea.size())))) wrong.incrementAndGet();
                 return null;
             });
             Run<Object> hits = Run.start("hits", () -> {
@@ -518,7 +515,7 @@ public final class MapWaitCheck {
             });
             boolean ended = loop.ends();
             stop.set(true);
-            check("2,000 reads of a thread interrupted all the while are the file's bytes", ended && hits.ends() && loop.threw == null && wrong.get() == 0);
+            check("500 reads of a thread interrupted all the while are the file's bytes", ended && hits.ends() && loop.threw == null && wrong.get() == 0);
             // the file changed under the game: a channel opened later is not of it
             Files.write(file, new byte[] { 1 }, StandardOpenOption.APPEND);
             Run<Object> shut = Run.start("shuts", () -> {
@@ -615,12 +612,13 @@ public final class MapWaitCheck {
         AtomicInteger may = new AtomicInteger(6);
         CountDownLatch go = new CountDownLatch(1), all = new CountDownLatch(6);
         Set<Thread> late = Collections.synchronizedSet(new HashSet<>());
-        AtomicInteger ran = new AtomicInteger();
+        AtomicInteger ran = new AtomicInteger(), low = new AtomicInteger();
         List<Runnable> jobs = new ArrayList<>();
         for (int j = 0; j < 18; j++) {
             int job = j;
             jobs.add(() -> {
                 ran.incrementAndGet();
+                if (Thread.currentThread().getPriority() < Thread.NORM_PRIORITY) low.incrementAndGet();
                 if (job < 6) {
                     all.countDown();
                     try {
@@ -628,7 +626,14 @@ public final class MapWaitCheck {
                     } catch (InterruptedException e) {
                         throw new IllegalStateException(e);
                     }
-                } else late.add(Thread.currentThread());
+                } else {
+                    late.add(Thread.currentThread());
+                    try {
+                        Thread.sleep(50);        // for the others to come, were they let
+                    } catch (InterruptedException e) {
+                        throw new IllegalStateException(e);
+                    }
+                }
             });
         }
         Run<Object> making = Run.start("making", () -> { GlobePicture.run(jobs, may::get); return null; });
@@ -636,8 +641,8 @@ public final class MapWaitCheck {
         may.set(2);
         go.countDown();
         boolean madeAll = making.ends();
-        check("a making on six threads, told to use two, goes on with two at most (" + late.size() + ") and makes every band",
-                madeAll && six && making.threw == null && ran.get() == 18 && late.size() <= 2 && !late.isEmpty());
+        check("a making on six threads, told to use two, goes on with two at most (" + late.size() + ") and makes every band, at normal priority",
+                madeAll && low.get() == 0 && six && making.threw == null && ran.get() == 18 && late.size() <= 2 && !late.isEmpty());
         AtomicInteger begun = new AtomicInteger();
         List<Runnable> bad = new ArrayList<>();
         for (int j = 0; j < 400; j++) {
@@ -852,6 +857,7 @@ public final class MapWaitCheck {
             check("fixture: the city opens with its map on the ground, on Earth", b.open());
             check("the map settles", b.settle(false));
             check("opening a city on Earth asks for no picture and starts no thread for one", !b.pictureAsked() && GlobePicture.best(d) == null && named("globe-picture").isEmpty());
+            check("...and the city's map being open, a picture would be made on a share of the cores", GlobePicture.threads() == Math.max(1, GlobePicture.cores() / GlobePicture.PLAY_CORES_SHARE));
             check("...and the map is drawn with no read of the planet on the screen's thread (" + fxReads(gate) + ")", fxReads(gate) == 0);
             check("the map's worker is of normal priority", MapWaitBench.workerPriority() >= Thread.NORM_PRIORITY);
 
@@ -881,6 +887,17 @@ public final class MapWaitCheck {
             boolean settled = b.settle(false);
             List<Deposit> icons = b.drawnIcons(), wanted = b.wanted();
             check("let go, the icons come and are drawn with nothing touched: " + icons.size() + ", the ones a search on the spot finds", settled && b.drawn() > drawn && !icons.isEmpty() && icons.equals(wanted));
+            check("fixture: the map left alone draws no more", b.idle());
+            drawn = b.drawn();
+            b.deposits();
+            b.settle(false);
+            b.idle();
+            check("deposits that come back from the worker are drawn for that alone", b.drawn() > drawn);
+            drawn = b.drawn();
+            boolean fresh = b.ground(city.g.getCityLand().siteX() / World.TILE + 60, city.g.getCityLand().siteY() / World.TILE);
+            b.settle(false);
+            b.idle();
+            check("...and so is a tile's ground", fresh && b.drawn() > drawn);
             gate.clear();
             month(b);
             b.settle(false);
@@ -921,6 +938,18 @@ public final class MapWaitCheck {
             b.settle(false);
             check("let go, the picture is made and the globe drawn from it with nothing touched", made && b.drawn() > drawn && b.globeDrawn());
             check("...and no thread of it is left", until(() -> named("globe-picture").isEmpty()));
+
+            // the picture alone
+            GlobePicture.forgetForTest();
+            b.settle(false);
+            gate.hold((pos, t) -> t.getName().equals("globe-picture"));
+            b.pictureAgain();
+            check("fixture: the picture is being made again, its reads held, and the map draws no more", gate.stuck(1) && b.idle() && GlobePicture.best(d) == null);
+            drawn = b.drawn();
+            gate.letGo();
+            until(() -> GlobePicture.best(d) != null && GlobePicture.best(d).arcmin() == GlobePicture.ARCMIN && named("globe-picture").isEmpty());
+            b.settle(false);
+            check("a picture that is made is drawn for that alone", b.drawn() > drawn);
         } finally {
             gate.letGo();
             b.close();

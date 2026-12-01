@@ -415,9 +415,10 @@ public final class GlobePicture {
         }
     }
 
-    /** The pictures kept let go, as at the game's start: a check's, to see one made again. */
+    /** As at the game's start - no picture kept, no city's map opened: a check's, to see one made again. */
     static void forgetForTest() {
         synchronized (KEPT) { KEPT.clear(); }
+        played = false;
     }
 
     /** The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw best() meanwhile. */

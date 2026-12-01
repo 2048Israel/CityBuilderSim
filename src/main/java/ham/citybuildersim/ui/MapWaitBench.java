@@ -5,6 +5,7 @@ import ham.citybuildersim.DepositMarks;
 import ham.citybuildersim.Game;
 import ham.citybuildersim.GlobeFrame;
 import ham.citybuildersim.MapFrame;
+import ham.citybuildersim.MapTiles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -106,6 +107,47 @@ public final class MapWaitBench {
             if (System.nanoTime() > until) return false;
         }
         return true;
+    }
+
+    /** Left alone until it draws no more - no frame in fifteen of the screen's turns running: false where it was drawing still after ANSWERS_S. */
+    public boolean idle() throws Exception {
+        long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(ANSWERS_S), was = -1;
+        for (int still = 0; still < 15; ) {
+            Thread.sleep(30);
+            long now = drawn();
+            still = now == was ? still + 1 : 0;
+            was = now;
+            if (System.nanoTime() > until) return false;
+        }
+        return true;
+    }
+
+    private Object call(String method, Class<?>[] kinds, Object... with) throws Exception {
+        var m = MapView.class.getDeclaredMethod(method, kinds);
+        m.setAccessible(true);
+        return m.invoke(map(), with);
+    }
+
+    /** Nothing read for the deposits on the worker, and come back: what the map does for what it read, and no more. */
+    public void deposits() throws Exception { fx(() -> call("readAway", new Class<?>[] { Runnable.class, Runnable.class }, (Runnable) () -> { }, (Runnable) () -> { })); }
+
+    /** A tile's ground out of view asked of the worker: whether it was not in hand. */
+    public boolean ground(long tx, long ty) throws Exception {
+        return fx(() -> {
+            boolean away = ((MapTiles) get(map(), "tiles")).groundAway(tx, ty);
+            call("askGround", new Class<?>[] { long.class, long.class }, tx, ty);
+            return away;
+        });
+    }
+
+    /** The picture to be asked for again by the next frame. */
+    public void pictureAgain() throws Exception {
+        fx(() -> {
+            var f = MapView.class.getDeclaredField("pictureAsked");
+            f.setAccessible(true);
+            f.set(map(), false);
+            return call("requestDraw", new Class<?>[0]);
+        });
     }
 
     /** The map zoomed a notch out, about its middle. */
