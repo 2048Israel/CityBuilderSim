@@ -318,7 +318,7 @@ final class BorrowScreen {
                 return two;
             }));
             if (!at.shut()) p.getChildren().add(Kept.scope("more", () -> more(at, narrow)));
-            if (ui.frame != null) p.getChildren().add(Kept.scope("ticket", () -> door("Quick borrow: the ticket over the map ›", Palette.ACCENT, ui::openBorrowTicket)));
+            if (ui.frame != null) p.getChildren().add(Kept.scope("ticket", () -> door("Quick borrow: the ticket over the map", Palette.ACCENT, ui::openBorrowTicket)));
             return p;
         });
         VBox frame = Kept.column(Palette.GAP, Kept.scope("strip", this::strip));
@@ -594,8 +594,7 @@ final class BorrowScreen {
 
     /** What the figures on the terms are: "each term's fair yield, with this ask on the books". */
     String termsSay(Borrowing.Ask ask) {
-        if (ask.abroad()) return "each term's rate in " + FinancesScreen.moneyWords(ask.money());
-        String what = Borrowing.margin(ask) ? "fair margin" : Borrowing.real(ask) ? "fair real coupon" : "fair yield";
+        String what = ask.abroad() ? "rate in " + FinancesScreen.moneyWords(ask.money()) : Borrowing.margin(ask) ? "fair margin" : Borrowing.real(ask) ? "fair real coupon" : "fair yield";
         return "each term's " + what + (ask.amount() > 0 ? ", with this ask on the books" : ", today");
     }
 

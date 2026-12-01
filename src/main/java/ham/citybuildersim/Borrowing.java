@@ -100,7 +100,7 @@ public final class Borrowing {
     /** One choice of the screen: its key, whether the market has it for this ask, and why not (null when it has). */
     public record Choice(String key, boolean offered, String why) { }
 
-    /** One money abroad: its code, whether a lender has a rate for it, its fair yield at the ask's term (NaN without one) and why not. */
+    /** One money abroad: its code, whether a lender has a rate for it, the rate it is lent at for this ask (NaN without one) and why not. */
     public record MoneyChoice(String code, boolean offered, double rate, String why) { }
 
     /**
@@ -201,7 +201,10 @@ public final class Borrowing {
         return new Choice("abroad", open, open ? null : game.getDebtManager().foreignWindowReason());
     }
 
-    /** The moneys the ask may be owed in abroad, each with its fair yield at the term asked: the US$ alone in a city with no world. */
+    /**
+     * The moneys the ask may be owed in abroad, each with the rate the world lends it at the term asked: this ask's own, carried to that
+     * money and priced with it on the books, or that money's curve where nothing is asked. The US$ alone in a city with no world.
+     */
     public static List<MoneyChoice> moneys(Game game, Ask ask) {
         DebtManager ledger = game.getDebtManager();
         boolean world = game.getWorldMoneys() != null;
@@ -210,10 +213,17 @@ public final class Borrowing {
             int k = ForeignAccounts.moneyIndex(code);
             if (!world && k != 0) continue;
             boolean offered = ledger.offers(code);
-            out.add(new MoneyChoice(code, offered, offered ? ledger.foreignCurveRate(code, ask.months()) : Double.NaN, offered ? null
+            out.add(new MoneyChoice(code, offered, offered ? worldRate(game, code.equals(ask.money()) ? ask
+                    : fitted(game, new Ask(ask.kind(), code, ask.term(), carried(game, ask, code), ask.cap(), false, ask.hold()))) : Double.NaN, offered ? null
                     : "The world has no rate for " + ForeignAccounts.MONEY_NAME[Math.max(0, k)] + " this month."));
         }
         return out;
+    }
+
+    /** What the world lends an ask abroad at: its quote's rate, with it on the books; that money's curve at the term where there is no quote. */
+    private static double worldRate(Game game, Ask there) {
+        DebtQuote quote = quote(game, there);
+        return sells(quote) ? quote.marketRate() : game.getDebtManager().foreignCurveRate(there.money(), there.months());
     }
 
     /** True where the term's figure is a margin over the policy rate, not a yield. */
@@ -225,7 +235,7 @@ public final class Borrowing {
     /**
      * The terms on offer, each with what prices the paper at it today, for the amount asked: at home the fair yield (a floater's margin, a
      * linker's real coupon), the term asked the sale's own where there is one - except a callable bond's, whose own fair carries the
-     * option; abroad the money's curve.
+     * option; abroad the rate the world lends that amount at for that term, the money's curve where nothing is asked.
      */
     public static List<TermChoice> terms(Game game, Ask ask, DebtQuote quote) {
         DebtManager ledger = game.getDebtManager();
@@ -235,8 +245,8 @@ public final class Borrowing {
         List<TermChoice> out = new ArrayList<>();
         for (int t : terms(ask.kind())) {
             if (ask.abroad()) {
-                int m = months(ask.kind(), t);
-                out.add(new TermChoice(t, m, ledger.foreignCurveRate(ask.money(), m), Double.NaN, null));
+                out.add(new TermChoice(t, months(ask.kind(), t), t == ask.term() && sells(quote) ? quote.marketRate()
+                        : worldRate(game, new Ask(ask.kind(), ask.money(), t, ask.amount(), ask.cap(), false, ask.hold())), Double.NaN, null));
                 continue;
             }
             boolean option = ask.callable() && "Term".equals(ask.kind()) && CallTree.canBeCallable(t);

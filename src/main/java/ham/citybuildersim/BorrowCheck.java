@@ -275,7 +275,7 @@ public final class BorrowCheck {
             DebtQuote q = Borrowing.quote(g, a);
             for (Borrowing.TermChoice t : Borrowing.terms(g, a, q)) {
                 boolean own = t.term() == a.term() && q.auction() != null;
-                if (a.abroad()) worlds &= t.fair() == ledger.foreignCurveRate(a.money(), t.months());
+                if (a.abroad()) worlds &= t.fair() == g.quoteForeign(a.kind(), a.money(), a.amount(), t.term(), Borrowing.lot(g, a)).marketRate();
                 else if (Borrowing.margin(a)) margins &= t.fair() == (own ? q.auction().ask().fairCoupon() : ledger.fairMargin(t.months(), a.amount()));
                 else if (Borrowing.real(a)) reals &= t.fair() == (own ? q.auction().ask().fairCoupon() : ledger.fairRealCoupon(t.months(), a.amount()))
                         && t.inflation() == ledger.breakevenInflation(t.months(), own ? q.auction().ask().face() : a.amount());
@@ -284,7 +284,24 @@ public final class BorrowCheck {
             }
         }
         check("each term's figure is the ledger's fair yield for the amount, the chosen one the sale's own", fairs);
-        check("...a floater's the margin, a linker's the real coupon and the inflation it prices, abroad the money's curve", margins && reals && worlds);
+        check("...a floater's the margin, a linker's the real coupon and the inflation it prices, abroad the quote for that term", margins && reals && worlds);
+        boolean lent = true, curves = true;
+        for (Borrowing.Ask a : all) {
+            if (a.cap() != Auction.Cap.DEFAULT) continue;
+            for (Borrowing.MoneyChoice m : Borrowing.moneys(g, a)) {
+                Borrowing.Ask there = Borrowing.fitted(g, new Borrowing.Ask(a.kind(), m.code(), a.term(), 0, a.cap(), false, false));
+                double amount = m.code().equals(a.money()) ? a.amount() : Borrowing.carried(g, a, m.code());
+                lent &= m.rate() == g.quoteForeign(there.kind(), m.code(), amount, there.term(), Borrowing.lot(g, there)).marketRate();
+            }
+            for (Borrowing.MoneyChoice m : Borrowing.moneys(g, a.with(0))) {
+                curves &= m.rate() == ledger.foreignCurveRate(m.code(), Borrowing.fitted(g, new Borrowing.Ask(a.kind(), m.code(), a.term(), 0, a.cap(), false, false)).months());
+            }
+        }
+        check("each money's figure is what the world lends this ask at in it, carried over, and with nothing asked its curve", lent && curves);
+        Borrowing.Ask none0 = all.get(all.size() - 1).with(0);
+        boolean plain = none0.abroad();
+        for (Borrowing.TermChoice t : Borrowing.terms(g, none0, null)) plain &= t.fair() == ledger.foreignCurveRate(none0.money(), t.months());
+        check("...and so are the terms abroad", plain);
 
         /* ============ 2. every option issued ============ */
         out.println("--- every option can be issued, and books what its quote said ---");
