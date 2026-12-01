@@ -31,11 +31,8 @@ import java.util.List;
  */
 final class GovernmentPanel {
 
-    /** A list's row's inside width: the page's less the row's own padding. */
-    static final double ROW_WIDE = PanelPieces.WIDE - 12;
-
-    /** How wide a list row's bar is. */
-    static final double ROW_BAR = 150;
+    /** How wide a list row's two shares are, and its door: the bar is what they leave, the same length in every row, so the bars compare. */
+    private static final double ROW_SHARES = 218, ROW_DOOR = 84;
 
     /** How many steps a column of the bridge shows before the rest fold: the wide page's. */
     private static final int BRIDGE_FOLD = 5;
@@ -175,11 +172,19 @@ final class GovernmentPanel {
         if (r.tip() != null) Kept.tip(bar, r.tip(), 200);
         HBox under = Kept.row(10, bar, Kept.scope("shares", () -> {
             Label l = Kept.label(r.figures().get(1) + " of the budget · " + r.figures().get(2) + " of GDP");
-            l.setMinWidth(Region.USE_PREF_SIZE);
+            l.setMinWidth(ROW_SHARES);
+            l.setPrefWidth(ROW_SHARES);
+            l.setAlignment(Pos.CENTER_RIGHT);
             l.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
             return l;
+        }), Kept.scope("doors", () -> {
+            HBox doors = Kept.row(0);
+            if (r.door() != null) doors.getChildren().add(Kept.scope("door", () -> Pieces.door(r.doorWords(), Palette.ACCENT, r.door())));
+            doors.setAlignment(Pos.CENTER_RIGHT);
+            doors.setMinWidth(ROW_DOOR);
+            doors.setPrefWidth(ROW_DOOR);
+            return doors;
         }));
-        if (r.door() != null) under.getChildren().add(Kept.scope("door", () -> Pieces.door(r.doorWords(), Palette.ACCENT, r.door())));
         under.setAlignment(Pos.CENTER_LEFT);
 
         VBox line = Kept.column(2, top, under);
