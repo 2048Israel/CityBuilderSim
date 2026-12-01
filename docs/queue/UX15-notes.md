@@ -1,6 +1,6 @@
 # UX15 - the new borrow screen: notes
 
-Built 2026-11-30 and 12-01 on `batch/UX15`, main merged at 0.9.240 (MWT1). The brief is `docs/queue/UX15.md`, the mockups and Jerus's
+Built 2026-11-30 and 12-01 on `batch/UX15`, main merged at 0.9.240 (MWT1) and 0.9.241 (Bundle B). The brief is `docs/queue/UX15.md`, the mockups and Jerus's
 pick `docs/studies/ux15/README.md`: **B, the ticket**, for quick borrowing ("i love ticket.png image for its wuick borrow") and **A ★**
 as the whole page. No month moves: everything added to the model is read by the screens or run by the player's own press, so no ensemble
 is owed (section 5, the trace).
@@ -33,7 +33,9 @@ is owed (section 5, the trace).
   `floorRate` are the same arithmetic through them, unchanged in value. **`NationalAccounts`**: `getAnnualisedGdp()`, which
   `Pieces.annualGdp` hands on.
 - **`ui/BorrowScreen`** (new): the page and every piece the ticket shares. **`ui/BorrowTicket`** (new): the strip over the map.
-  `FinancesScreen`'s old Borrow page is cut (about 900 lines); its `borrow*` fields stay as the one ask both doors share.
+  `FinancesScreen`'s old Borrow page is cut (about 900 lines); its `borrow*` fields stay as the one ask both doors share. Another city puts
+  them back through NGR1's `leaveCity()` (`BorrowScreen.leaveCity()`); a replay's other month keeps the ask and the ticket; whether More is open is
+  the player's and named so (`NewGameCheck` 19, `MapHooksCheck` 10).
 - **`ui/Frame`**: the quote's dock at the panel's right, the ticket's layer, Borrow as the one page of Finances with a narrow form, Esc.
   **`UserInterface`**: `openBorrowTicket()`, the toasts lifted over the ticket, the ask forgotten with another city.
 - **`ui/Icons`**: bill, bond, amortizing, floating, linked, callable, home, abroad and a ticket, in the outline style.

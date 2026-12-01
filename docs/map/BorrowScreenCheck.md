@@ -1,4 +1,4 @@
-# BorrowScreenCheck.java - 512 lines · 22 methods · 2 constants · harnesses
+# BorrowScreenCheck.java - 530 lines · 22 methods · 2 constants · harnesses
 
 `ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -36,77 +36,81 @@
 >      the ticket is inside the stage, clear of the needs bar and of the construction panel, at that size, 1536x864 and 1280x720, with no word
 >      cut short, and the toasts over it. Esc, its mark and a page close it; the menu only hides it.
 > 
->   8. ANOTHER CITY starts with nothing asked, the ticket closed and More folded.
+>   8. A DRAW IN THE SAME MONTH sets no style, text, graphic, padding or width again, on the docked quote (the page in the window is
+>      KeptCheck 92's) or on the ticket.
+> 
+>   9. ANOTHER CITY starts with nothing asked and the ticket closed, More as the player left it; a replay's other month of the city keeps
+>      the ask and the ticket.
 
-**Uses:** [Borrowing](Borrowing.md) (47), [BorrowBench](BorrowBench.md) (33), [BorrowCheck](BorrowCheck.md) (28), [DebtQuote](DebtQuote.md) (6), [Auction](Auction.md) (3), [FrameBench](FrameBench.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [FollowBench](FollowBench.md) (1), [Founding](Founding.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (49), [BorrowBench](BorrowBench.md) (33), [BorrowCheck](BorrowCheck.md) (29), [DebtQuote](DebtQuote.md) (6), [Auction](Auction.md) (3), [FrameBench](FrameBench.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [FollowBench](FollowBench.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 121 | · 1. every option pressed and quoted |
-| 204 | · 2. the button books what is shown |
-| 264 | · what stands where |
+| 125 | · 1. every option pressed and quoted |
+| 208 | · 2. the button books what is shown |
+| 268 | · what stands where |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 56 | `BorrowScreenCheck.FLOOD` | `100_000` | An ask this many times the one that sells whole is past every bid. |
-| 59 | `BorrowScreenCheck.out` | `System.out` |  |
+| 60 | `BorrowScreenCheck.FLOOD` | `100_000` | An ask this many times the one that sells whole is past every bid. |
+| 63 | `BorrowScreenCheck.out` | `System.out` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 58 | `static int fails` |  |
-| 95 | `static Game g` |  |
-| 96 | `static BorrowBench b` |  |
-| 125 | `int options` |  |
-| 126 | `final List<String> wrong` |  |
+| 62 | `static int fails` |  |
+| 99 | `static Game g` |  |
+| 100 | `static BorrowBench b` |  |
+| 129 | `int options` |  |
+| 130 | `final List<String> wrong` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 460 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
-| 61 | 4 | `static void check(String label, boolean ok)` |  |
-| 66 | 4 | `static void check(String label, boolean ok, String said)` |  |
-| 71 | 15 | `public static void main(String[] args) throws Exception` |  |
-| 88 | 1 | **type** `interface Work` | What the model prints while a month is played or a sale booked is kept out of the check's. |
-| 88 | 1 | `void run() throws Exception` _(in BorrowScreenCheck.Work)_ |  |
-| 90 | 4 | `static void quietly(Work work) throws Exception` |  |
-| 99 | 4 | `static void ready()` | The bidders handed what fills a sale, and the window abroad open. |
-| 105 | 9 | `static List<List<String>> missing(On on, Borrowing.Ask a, DebtQuote q) throws Exception` | Each surface's lines of one quote that are not on it, as the harness struck the quote: none where it writes the model's figures. |
-| 116 | 4 | `static boolean now(Borrowing.Effect e)` | The effect's before is the city's own getters now. |
+| 57 | 474 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 65 | 4 | `static void check(String label, boolean ok)` |  |
+| 70 | 4 | `static void check(String label, boolean ok, String said)` |  |
+| 75 | 15 | `public static void main(String[] args) throws Exception` |  |
+| 92 | 1 | **type** `interface Work` | What the model prints while a month is played or a sale booked is kept out of the check's. |
+| 92 | 1 | `void run() throws Exception` _(in BorrowScreenCheck.Work)_ |  |
+| 94 | 4 | `static void quietly(Work work) throws Exception` |  |
+| 103 | 4 | `static void ready()` | The bidders handed what fills a sale, and the window abroad open. |
+| 109 | 9 | `static List<List<String>> missing(On on, Borrowing.Ask a, DebtQuote q) throws Exception` | Each surface's lines of one quote that are not on it, as the harness struck the quote: none where it writes the model's figures. |
+| 120 | 4 | `static boolean now(Borrowing.Effect e)` | The effect's before is the city's own getters now. |
 
-### 1. every option pressed and quoted (lines 121-203)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 124 | 6 | **type** `static class Tally` | What went wrong with the options pressed on one surface, the first few. |
-| 127 | 1 | `void note(String what)` _(in BorrowScreenCheck.Tally)_ |  |
-| 128 | 1 | `String first()` _(in BorrowScreenCheck.Tally)_ |  |
-| 132 | 30 | `static void option(On on, Tally t, String kind, String money, int term, boolean callable) throws Exception` | The option on show is the one pressed for, and is written as Game quotes it. |
-| 164 | 39 | `static Tally options(On on) throws Exception` | Every option on one surface: the kinds, their terms and the call at home, then every money's bills and bonds. |
-
-### 2. the button books what is shown (lines 204-263)
+### 1. every option pressed and quoted (lines 125-207)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 206 | 1 | `static Borrowing.Ask home(String kind, int term, boolean callable)` |  |
-| 207 | 1 | `static Borrowing.Ask abroad(String kind, String money, int term, boolean hold)` |  |
-| 210 | 32 | `static String press(On on, Borrowing.Ask a) throws Exception` | The ask set, read and Borrow pressed: null where the books are what the quote on show said, else what is not. |
-| 243 | 12 | `static void books(On on) throws Exception` |  |
-| 256 | 7 | `static void month() throws Exception` |  |
+| 128 | 6 | **type** `static class Tally` | What went wrong with the options pressed on one surface, the first few. |
+| 131 | 1 | `void note(String what)` _(in BorrowScreenCheck.Tally)_ |  |
+| 132 | 1 | `String first()` _(in BorrowScreenCheck.Tally)_ |  |
+| 136 | 30 | `static void option(On on, Tally t, String kind, String money, int term, boolean callable) throws Exception` | The option on show is the one pressed for, and is written as Game quotes it. |
+| 168 | 39 | `static Tally options(On on) throws Exception` | Every option on one surface: the kinds, their terms and the call at home, then every money's bills and bonds. |
 
-### what stands where (lines 264-512)
+### 2. the button books what is shown (lines 208-267)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 266 | 3 | `static boolean inside(double[] box, double[] in)` |  |
-| 270 | 3 | `static boolean apart(double[] a, double[] c)` |  |
-| 274 | 1 | `static String box(double[] d)` |  |
-| 276 | 33 | `static void stands(String at) throws Exception` |  |
-| 311 | 201 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+| 210 | 1 | `static Borrowing.Ask home(String kind, int term, boolean callable)` |  |
+| 211 | 1 | `static Borrowing.Ask abroad(String kind, String money, int term, boolean hold)` |  |
+| 214 | 32 | `static String press(On on, Borrowing.Ask a) throws Exception` | The ask set, read and Borrow pressed: null where the books are what the quote on show said, else what is not. |
+| 247 | 12 | `static void books(On on) throws Exception` |  |
+| 260 | 7 | `static void month() throws Exception` |  |
+
+### what stands where (lines 268-530)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 270 | 3 | `static boolean inside(double[] box, double[] in)` |  |
+| 274 | 3 | `static boolean apart(double[] a, double[] c)` |  |
+| 278 | 1 | `static String box(double[] d)` |  |
+| 280 | 33 | `static void stands(String at) throws Exception` |  |
+| 315 | 215 | `static void run() throws Exception` | Every check, in the order the header lists them. |
 

@@ -1221,7 +1221,7 @@ public final class KeptBench {
      * ...the same for any root and any draw (UP7): the listeners go on `root` and everything under it (a label, a box and its children), `draw`
      * runs - a screen's refresh, the header's, the speed's repaint - and they come off. redrawSets(Page, ...) is this over the page's column.
      */
-    public Sets redrawSets(Node root, Runnable draw, java.util.Set<String> unmended) {
+    public static Sets redrawSets(Node root, Runnable draw, java.util.Set<String> unmended) {
         int[] count = {0, 0};
         java.util.Map<String, Object[]> sources = new java.util.LinkedHashMap<>();
         List<Runnable> off = new ArrayList<>();

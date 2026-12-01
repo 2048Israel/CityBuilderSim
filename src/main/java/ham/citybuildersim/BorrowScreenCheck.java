@@ -48,7 +48,11 @@ import java.util.List;
  *      the ticket is inside the stage, clear of the needs bar and of the construction panel, at that size, 1536x864 and 1280x720, with no word
  *      cut short, and the toasts over it. Esc, its mark and a page close it; the menu only hides it.
  *
- *   8. ANOTHER CITY starts with nothing asked, the ticket closed and More folded.
+ *   8. A DRAW IN THE SAME MONTH sets no style, text, graphic, padding or width again, on the docked quote (the page in the window is
+ *      KeptCheck 92's) or on the ticket.
+ *
+ *   9. ANOTHER CITY starts with nothing asked and the ticket closed, More as the player left it; a replay's other month of the city keeps
+ *      the ask and the ticket.
  */
 public class BorrowScreenCheck {
 
@@ -493,7 +497,20 @@ public class BorrowScreenCheck {
         }
         b.frame.size(win[0], win[1]);
 
-        out.println("--- 8. another city starts with nothing asked ---");
+        out.println("--- 8. a draw in the same month sets nothing again ---");
+        for (On on : List.of(On.PANEL, On.TICKET)) {
+            ready();
+            b.open(on);
+            Borrowing.Ask flood = home("Term", 10, false);
+            for (Borrowing.Ask a : List.of(home("Term", 10, true), home("Float", 5, false), abroad("Term", "USD", 10, true), flood.with(flood.amount() * FLOOD), flood.with(0))) {
+                b.set(a);
+                List<String> again = b.setsAgain(on);
+                check(on + ": " + (a.amount() > 0 ? BorrowCheck.name(a) : "nothing asked") + (a.amount() > flood.amount() ? " past every bid" : "")
+                        + ", drawn again, sets no style, text, graphic, padding or width", again.isEmpty(), String.join("\n    ", again));
+            }
+        }
+
+        out.println("--- 9. another city starts with nothing asked ---");
         b.open(On.TICKET);
         b.set(abroad("Note", "EUR", 12, true));
         check("fixture: a bill is asked for abroad, on the ticket", b.ask().abroad() && b.ask().amount() > 0 && b.ticketOut());

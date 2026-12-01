@@ -6818,8 +6818,8 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.Dials` - every `static final` 
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 56 | `BorrowScreenCheck.FLOOD` | `100_000` | An ask this many times the one that sells whole is past every bid. |
-| 59 | `BorrowScreenCheck.out` | `System.out` |  |
+| 60 | `BorrowScreenCheck.FLOOD` | `100_000` | An ask this many times the one that sells whole is past every bid. |
+| 63 | `BorrowScreenCheck.out` | `System.out` |  |
 
 ### BridgeCheck.java ([map](map/BridgeCheck.md))
 

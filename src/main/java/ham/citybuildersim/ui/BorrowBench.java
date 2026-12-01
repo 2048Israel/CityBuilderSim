@@ -13,6 +13,7 @@ import javafx.scene.control.TextField;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 
 /**
@@ -244,6 +245,11 @@ public final class BorrowBench {
 
     /** The city changed by the model's own hand, and the window drawn: a month, a window shut. */
     public void change(Runnable r) throws Exception { act(() -> { r.run(); ui.redraw(); }); }
+
+    /** What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. */
+    public List<String> setsAgain(On on) throws Exception {
+        return fx(() -> KeptBench.redrawSets(on == On.TICKET ? ui.frame.ticket.box : ui.frame.borrowDock, ui::redraw, Set.of()).first());
+    }
 
     /** The close mark at the ticket's head pressed. */
     public void closeTicket() throws Exception {

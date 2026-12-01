@@ -433,7 +433,7 @@ final class BorrowScreen {
     private Node stepButton(String svg, String words, Runnable go) {
         StackPane b = Kept.stack(icon(svg, Palette.TEXT_BODY, 16));
         b.setMinSize(40, 52);
-        b.setPrefSize(40, 52);
+        prefSize(b, 40, 52);
         b.setMaxSize(40, 52);
         press(b, "-fx-background-color: " + Palette.CONTROL + "; -fx-background-radius: 8; -fx-border-radius: 8;", Palette.EDGE, Palette.TEXT_LABEL, go);
         tip(b, words);
@@ -724,12 +724,12 @@ final class BorrowScreen {
         boolean on = ask.callable() && c.offered();
         StackPane knob = Kept.stack();
         knob.setMinSize(14, 14);
-        knob.setPrefSize(14, 14);
+        prefSize(knob, 14, 14);
         knob.setMaxSize(14, 14);
         knob.setStyle("-fx-background-color: " + (on ? Palette.TEXT_HEAD : c.offered() ? Palette.TEXT_LABEL : Palette.TEXT_SPENT) + "; -fx-background-radius: 7;");
         StackPane track = Kept.stack(knob);
         track.setMinSize(32, 18);
-        track.setPrefSize(32, 18);
+        prefSize(track, 32, 18);
         track.setMaxSize(32, 18);
         track.setAlignment(on ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT);
         track.setStyle("-fx-padding: 0 2 0 2; -fx-background-radius: 9; -fx-background-color: " + (on ? Palette.ACCENT_FILL : Palette.CONTROL) + ";");
@@ -1077,11 +1077,8 @@ final class BorrowScreen {
         year.setStyle(Palette.words(Palette.SIZE_SECTION, Palette.TEXT_LABEL));
         HBox top = Kept.row(6, rate, year);
         top.setAlignment(Pos.BASELINE_LEFT);
-        b.getChildren().addAll(top, Kept.scope("how", () -> {
-            Label l = FinancesScreen.words(howWords(at), Palette.SIZE_BODY, Palette.TEXT_LABEL);
-            l.setStyle(BuildScreen.wordsAt(Palette.SIZE_BODY, Palette.TEXT_LABEL) + " -fx-padding: 0 0 8 0;");
-            return l;
-        }));
+        b.getChildren().addAll(top, Kept.scope("how", () -> FinancesScreen.wordsStyled(howWords(at),
+                BuildScreen.wordsAt(Palette.SIZE_BODY, Palette.TEXT_LABEL) + " -fx-padding: 0 0 8 0;")));
         String warn = warning(at);
         if (warn != null) b.getChildren().add(Kept.scope("short", () -> {
             Label l = Kept.label(warn);
@@ -1340,7 +1337,7 @@ final class BorrowScreen {
     private static Region dot(String tone) {
         Region d = Kept.region();
         d.setMinSize(8, 8);
-        d.setPrefSize(8, 8);
+        prefSize(d, 8, 8);
         d.setMaxSize(8, 8);
         d.setStyle("-fx-background-color: " + tone + "; -fx-background-radius: 4;");
         return d;

@@ -278,7 +278,7 @@ public final class BorrowTicket {
         VBox tile = Kept.column(5, icon(svg, on ? Palette.MONEY : offered ? Palette.TEXT_LABEL : Palette.TEXT_SPENT, 20), l);
         tile.setAlignment(Pos.CENTER);
         tile.setMinSize(TILE, TILE);
-        tile.setPrefSize(TILE, TILE);
+        prefSize(tile, TILE, TILE);
         tile.setMaxHeight(TILE);
         if (offered) BorrowScreen.choice(tile, "-fx-padding: 4 2 4 2;", on, go);
         else {

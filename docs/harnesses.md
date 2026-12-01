@@ -3148,37 +3148,38 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >      pressed ask for what they say; the quote on show is written from Game's own quote for those terms - the rate, what is received,
 > ...
 
-  - L137 pressed for
-  - L200 At home pressed, still asked abroad
-  - L253 ...and the month after closes in the money audit
-- **L327 1. every option is pressed, and quoted as Game quotes it**
-- **L333 2. the button books what is shown**
-- **L336 3. one screen, two doors**
-  - L342 the ticket's link opens the page on the same ask, and the ticket is closed
-  - L344 ...the same quote on it
-  - L345 ...the same amount in its box
-  - L349 the page's door opens the ticket over the map on what the page was asking
-  - L354 asked abroad on the ticket, the page opens abroad
-  - L357 Finances' own page has the ticket's door
-  - L358 ...where the ticket keeps its money chips
-- **L360 4. a quote that moved is not booked**
-- **L384 5. the amount**
-  - L416 ...and the page says what to do
-- **L418 6. what is not to be had**
-- **L466 7. where they stand**
-  - L468 the ticket is out: Esc closes it, and the map is as it was
-  - L470 ...closed, the toasts back down
-  - L473 its mark closes it
-  - L476 the menu hides it
-  - L478 ...and back on the map it is there again
-  - L480 a page opened over the map closes it
-  - L482 ...for good
-  - L486 the construction panel open, the ticket stands clear of it and in the stage
-- **L496 8. another city starts with nothing asked**
-  - L499 fixture: a bill is asked for abroad, on the ticket
-  - L503 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
-  - L507 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
-  - L509 ...and More as the player left it
+  - L141 pressed for
+  - L204 At home pressed, still asked abroad
+  - L257 ...and the month after closes in the money audit
+- **L331 1. every option is pressed, and quoted as Game quotes it**
+- **L337 2. the button books what is shown**
+- **L340 3. one screen, two doors**
+  - L346 the ticket's link opens the page on the same ask, and the ticket is closed
+  - L348 ...the same quote on it
+  - L349 ...the same amount in its box
+  - L353 the page's door opens the ticket over the map on what the page was asking
+  - L358 asked abroad on the ticket, the page opens abroad
+  - L361 Finances' own page has the ticket's door
+  - L362 ...where the ticket keeps its money chips
+- **L364 4. a quote that moved is not booked**
+- **L388 5. the amount**
+  - L420 ...and the page says what to do
+- **L422 6. what is not to be had**
+- **L470 7. where they stand**
+  - L472 the ticket is out: Esc closes it, and the map is as it was
+  - L474 ...closed, the toasts back down
+  - L477 its mark closes it
+  - L480 the menu hides it
+  - L482 ...and back on the map it is there again
+  - L484 a page opened over the map closes it
+  - L486 ...for good
+  - L490 the construction panel open, the ticket stands clear of it and in the stage
+- **L500 8. a draw in the same month sets nothing again**
+- **L514 9. another city starts with nothing asked**
+  - L517 fixture: a bill is asked for abroad, on the ticket
+  - L521 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
+  - L525 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
+  - L527 ...and More as the player left it
 
 ## BrandingCheck.java - 13 labelled assertions
 
