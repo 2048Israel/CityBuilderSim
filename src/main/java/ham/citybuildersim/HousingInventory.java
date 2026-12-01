@@ -64,13 +64,27 @@ public final class HousingInventory {
 
     /** One class of stock(), the first of its key, without the list of the others. */
     private Stock stock(Key key) {
-        if (key != null) for (BuildingsStacks s : stacks.get()) if (s.getBuilding().getId() == key.recipe()) {
-            HousingRecipe r = s.getBuilding().getHousingRecipe();
+        if (key != null) {
+            // where the building last stood in the list is looked at first, and the list is searched only if it is another there now
+            List<BuildingsStacks> all = stacks.get();
+            int id = key.recipe(), at = id >= 0 && id < place.length ? place[id] : -1;
+            if (at < 0 || at >= all.size() || all.get(at).getBuilding().getId() != id) {
+                at = -1;
+                for (int i = 0; i < all.size() && at < 0; i++) if (all.get(i).getBuilding().getId() == id) at = i;
+                if (at >= 0 && id >= 0 && id < PLACES) {
+                    if (id >= place.length) place = java.util.Arrays.copyOf(place, id + 1);
+                    place[id] = at;
+                }
+            }
+            HousingRecipe r = at < 0 ? null : all.get(at).getBuilding().getHousingRecipe();
             if (r != null) for (HousingRecipe.Dwelling d : r.mix()) if (d.id().equals(key.dwelling()))
-                return new Stock(key, r, d, s.getQuantity(), s.getUnderConstruction());
+                return new Stock(key, r, d, all.get(at).getQuantity(), all.get(at).getUnderConstruction());
         }
         throw new IllegalArgumentException("Unknown housing class " + key);
     }
+    /** Where each building stood in the list of stacks when it was last looked for (0 until then: checked at every use), for ids under PLACES. */
+    private int[] place = new int[0];
+    private static final int PLACES = 1 << 16;
     private Holding held(Key key, Owner owner) {
         Map<Owner, Holding> row = holdings.get(key);
         return row == null ? null : row.get(owner);
@@ -86,11 +100,12 @@ public final class HousingInventory {
 
     public double owned(Key key, Owner owner) {
         if (owner == null) throw new IllegalArgumentException("Missing owner");
-        double homes = stock(key).homes();
         if (owner != Owner.REAL_ESTATE) {
             Holding h = held(key, owner);
+            if (h == null) stock(key);                                        // ...which refuses a class that is none
             return h == null ? 0 : h.owned;
         }
+        double homes = stock(key).homes();
         for (Owner o : Owner.values()) if (o != Owner.REAL_ESTATE) {
             Holding h = held(key, o);
             if (h != null) homes -= h.owned;
@@ -157,7 +172,7 @@ public final class HousingInventory {
         if (amount > own || (h != null && (h.listedOccupied > amount || h.listedVacant > own - amount)))
             throw new IllegalArgumentException("Occupancy conflicts with stock/listings");
         writable(key, owner).occupied = amount;
-        coalesce();
+        coalesce(key);
     }
     public void list(Key key, Owner owner, double vacant, double occupied) {
         quantity(vacant); quantity(occupied);
@@ -165,7 +180,7 @@ public final class HousingInventory {
             throw new IllegalArgumentException("Listing exceeds existing stock");
         Holding h = writable(key, owner);
         h.listedVacant = vacant; h.listedOccupied = occupied;
-        coalesce();
+        coalesce(key);
     }
 
     /** Atomic title transfer, retaining the stated occupied quantity; no money or physical work. */
@@ -183,7 +198,7 @@ public final class HousingInventory {
         // Accepted quantities leave the seller's offered subset; a buyer does not inherit an offer.
         a.listedOccupied = Math.max(0, a.listedOccupied - occupied);
         a.listedVacant = Math.max(0, a.listedVacant - (amount - occupied));
-        coalesce();
+        coalesce(key);
     }
 
     /** Fixed title weights partition actual project books/collateral for a later funded sale. */
@@ -304,10 +319,17 @@ public final class HousingInventory {
     private java.util.function.IntConsumer onPhysicalChange = recipe -> { };
     void onPhysicalChange(java.util.function.IntConsumer told) { onPhysicalChange = told == null ? recipe -> { } : told; }
 
+    private static boolean nothing(Holding h) { return h.owned == 0 && h.occupied == 0 && h.listedVacant == 0 && h.listedOccupied == 0; }
     private void coalesce() {
-        for (Map<Owner, Holding> row : holdings.values()) row.values().removeIf(h ->
-                h.owned == 0 && h.occupied == 0 && h.listedVacant == 0 && h.listedOccupied == 0);
+        for (Map<Owner, Holding> row : holdings.values()) row.values().removeIf(HousingInventory::nothing);
         holdings.values().removeIf(Map::isEmpty);
+    }
+    /** ...the class that was written: every other is as its own last write left it. */
+    private void coalesce(Key key) {
+        Map<Owner, Holding> row = holdings.get(key);
+        if (row == null) return;
+        row.values().removeIf(HousingInventory::nothing);
+        if (row.isEmpty()) holdings.remove(key);
     }
     /** A new city clears assignments together with the physical stacks. */
     void clear() { holdings.clear(); }

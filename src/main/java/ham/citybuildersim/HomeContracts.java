@@ -51,6 +51,24 @@ public final class HomeContracts {
     @SuppressWarnings("unchecked")
     private final List<Contract>[] live = new List[] {new ArrayList<Contract>(), new ArrayList<Contract>()};
     private final int[] first = new int[2];
+    /** What a dollar first lent on each of a kind's contracts owes, bears and pays, in their order: struck by whatever changes a contract (strike()), so a pass over every cell's loans reads three arrays (AP11). */
+    private final double[][] owes = {new double[0], new double[0]}, rates = {new double[0], new double[0]}, pays = {new double[0], new double[0]};
+
+    private void strike(int k) {
+        int n = live[k].size();
+        if (owes[k].length != n) { owes[k] = new double[n]; rates[k] = new double[n]; pays[k] = new double[n]; }
+        for (int i = 0; i < n; i++) {
+            Contract c = live[k].get(i);
+            owes[k][i] = c.owes; rates[k][i] = c.rate; pays[k][i] = c.pays;
+        }
+    }
+
+    /** What a dollar first lent on the kind's contracts owes, from the first(): read only. */
+    double[] owes(boolean insured) { return owes[kind(insured)]; }
+    /** ...the rate it bears. */
+    double[] rates(boolean insured) { return rates[kind(insured)]; }
+    /** ...and the payment on it. */
+    double[] pays(boolean insured) { return pays[kind(insured)]; }
 
     private static int kind(boolean insured) { return insured ? 1 : 0; }
 
@@ -89,6 +107,7 @@ public final class HomeContracts {
         c.pays = HomeLoan.payment(1, posted, amortization);
         c.lastIsWhole();
         of.add(c);
+        strike(kind(insured));
         return c.id;
     }
 
@@ -114,14 +133,17 @@ public final class HomeContracts {
             }
             while (!of.isEmpty() && of.get(0).left <= 0) { of.remove(0); first[k]++; }
             if (of.isEmpty()) first[k] = 0;              // nobody owes on one: the ids begin again, as they do on a load of none
+            strike(k);
         }
     }
 
     /** Frees the kind's contracts below an id that nobody owes on (all of them, when nobody carries a loan of the kind): the lowest a position carries. */
     void free(boolean insured, int lowest) {
         int k = kind(insured);
+        if (live[k].isEmpty() || first[k] >= lowest) return;
         while (!live[k].isEmpty() && first[k] < lowest) { live[k].remove(0); first[k]++; }
         if (live[k].isEmpty()) first[k] = 0;
+        strike(k);
     }
 
     /** Every contract still owing, for the save: the uninsured then the insured, each oldest first. */
@@ -152,5 +174,6 @@ public final class HomeContracts {
         }
         for (int k = 0; k < 2; k++) { live[k].clear(); first[k] = from[k]; }
         for (Contract c : none) live[kind(c.insured)].add(c.copy());
+        for (int k = 0; k < 2; k++) strike(k);
     }
 }

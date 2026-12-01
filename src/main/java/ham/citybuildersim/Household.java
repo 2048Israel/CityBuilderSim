@@ -516,18 +516,73 @@ public abstract class Household {
         void restate(HomeContracts contracts, boolean insured) {
             double b = 0, w = 0, p = 0;
             int lo = -1, hi = -1;
-            if (lent != null) for (int i = 0; i < lent.length; i++) {
-                if (!(lent[i] > 0)) { lent[i] = 0; continue; }
-                HomeContracts.Contract c = contracts.get(insured, from + i);
-                if (c == null || !(c.owes > 0)) { lent[i] = 0; continue; }
-                double o = lent[i] * c.owes;
-                b += o; w += o * c.rate; p += lent[i] * c.pays;
-                if (lo < 0) lo = i;
-                hi = i + 1;
+            if (lent != null) {
+                double[] owes = contracts.owes(insured), rates = contracts.rates(insured), pays = contracts.pays(insured);
+                for (int i = 0, at = from - contracts.first(insured); i < lent.length; i++, at++) {
+                    double v = lent[i];
+                    if (!(v > 0) || at < 0 || at >= owes.length || !(owes[at] > 0)) { lent[i] = 0; continue; }
+                    double o = v * owes[at];
+                    b += o; w += o * rates[at]; p += v * pays[at];
+                    if (lo < 0) lo = i;
+                    hi = i + 1;
+                }
             }
+            trim(lo, hi);
+            balance = b + latePrincipal; rateWeight = w + lateRate; payment = p;
+        }
+
+        /** Keeps the contracts from place lo to before hi: the rest of the list is nothing. */
+        private void trim(int lo, int hi) {
             if (lo < 0) { lent = null; from = 0; }
             else if (lo > 0 || hi < lent.length) { lent = java.util.Arrays.copyOfRange(lent, lo, hi); from += lo; }
+        }
+
+        /**
+         * Takes out the homes behind that default, `g` of them in the share given of the position, with the share `rate` of its arrears;
+         * returns what went, its sums alone (its loans are not a cell's any more), and leaves this one restated. Every figure is what
+         * scaled(), addScaled(-1), floor() and the two restate()s come to, in one pass over the loans (AP11).
+         */
+        HomePosition takeDefault(double g, double share, double rate, boolean lostKind, HomeContracts contracts, boolean insured) {
+            HomePosition gone = new HomePosition().addSums(this, share);
+            if (lostKind) gone.lost = g; else gone.homes = g;
+            gone.behind = g;
+            for (int k = 0; k < FIELDS; k++) if (arrears(k)) gone.field(k, field(k) * rate);
+            addSums(gone, -1);
+            for (int k = 0; k < FIELDS; k++) if (field(k) < 0) field(k, 0);
+            double b = 0, w = 0, p = 0, gb = 0, gw = 0, gp = 0;
+            int lo = -1, hi = -1;
+            if (lent != null) {
+                double[] owes = contracts.owes(insured), rates = contracts.rates(insured), pays = contracts.pays(insured);
+                for (int i = 0, at = from - contracts.first(insured); i < lent.length; i++, at++) {
+                    if (at < 0 || at >= owes.length || !(owes[at] > 0)) { lent[i] = 0; continue; }
+                    double went = lent[i] * share, v = lent[i] - went, owed = owes[at], rateNow = rates[at], pay = pays[at];
+                    if (went > 0) {
+                        double o = went * owed;
+                        gb += o; gw += o * rateNow; gp += went * pay;
+                    }
+                    if (!(v > 0)) { lent[i] = 0; continue; }
+                    lent[i] = v;
+                    double o = v * owed;
+                    b += o; w += o * rateNow; p += v * pay;
+                    if (lo < 0) lo = i;
+                    hi = i + 1;
+                }
+            }
+            trim(lo, hi);
+            gone.balance = gb + gone.latePrincipal; gone.rateWeight = gw + gone.lateRate; gone.payment = gp;
             balance = b + latePrincipal; rateWeight = w + lateRate; payment = p;
+            return gone;
+        }
+
+        /** This position times f and another times g, in place: what addScaled() of the two into a new one comes to (g 0 or no other: this one alone). */
+        HomePosition blend(double f, HomePosition o, double g) {
+            for (int k = 0; k < FIELDS; k++) field(k, field(k) * f);
+            if (lent != null) {
+                if (f != 0) for (int i = 0; i < lent.length; i++) lent[i] *= f;
+                else lent = null;
+            }
+            if (lent == null) from = 0;
+            return o == null ? this : addScaled(o, g);
         }
 
         /** Rate x principal of the month's payment, over its loans: what the principal it leaves unpaid bears. */

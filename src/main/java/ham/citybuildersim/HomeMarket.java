@@ -1305,8 +1305,9 @@ public final class HomeMarket {
 
     /** What a group can buy: per region of its cell, its share of the group and the offers it would take, best first, with the down payment tier each is bought at. */
     private static final class Plan {
-        final List<Double> mass = new ArrayList<>();
-        final List<int[]> choices = new ArrayList<>(), tiers = new ArrayList<>();
+        final double[] mass;
+        final int[][] choices, tiers;
+        Plan(int regions) { mass = new double[regions]; choices = new int[regions][]; tiers = new int[regions][]; }
     }
 
     /**
@@ -1321,11 +1322,22 @@ public final class HomeMarket {
         boolean ownable;
         double supply;
         final List<Integer> listings = new ArrayList<>();
-        HousingChoice.Offer door;
+        Door door;
+        HomeLoan.Terms terms;
         Offering(Key key, double price, boolean occupied) { this.key = key; this.price = price; this.occupied = occupied; }
     }
 
     private record OfferingKey(Key key, double price, boolean occupied) { }
+
+    /** A class as the month's buyers weigh it, whatever its price: its door, what it costs its owner and its dwelling (struck once for every cell). */
+    private static final class Door {
+        final Key key;
+        final HousingChoice.Offer offer;
+        final Charge charge;
+        final HousingRecipe.Dwelling dwelling;
+        final int at;
+        Door(Info i, Charge charge, int at) { key = i.key; offer = doorOf(i, 0); this.charge = charge; dwelling = i.stock.dwelling(); this.at = at; }
+    }
 
     /* The largest figures a search has met, for the harnesses to print (not saved, not part of the model): the requests of one search, and of one group the regions, the offers kept and the offers that were suitable. */
     int mostRequests, mostRegions, mostOffers, mostSuitable;
@@ -1333,64 +1345,129 @@ public final class HomeMarket {
     /* What the last aggregate closing did, for the harnesses to count (not saved, not part of the model): the cohort settlements it made, the cohorts they were of, the title moves, the positions added and the asks it closed. */
     int lastSettlements, lastCohortsSettled, lastTitleMoves, lastPositions, lastClosed;
 
-    /** The offers a group of a cell weighs: the suitable offerings it could ever afford, the best scored MAX_CONSIDERED of them and always the cheapest, each at its price and carry, and the regions of the cell's households that can afford them. */
-    private Plan plan(Search s, int own, Offering[] offs, Map<Key, Info> infos, Map<Key, Charge> live, Parking parking, double rate) {
-        List<Integer> eligible = new ArrayList<>();
-        double[] score = new double[offs.length];
-        HomeLoan.Offer[] priced = new HomeLoan.Offer[offs.length];
-        int suitable = 0;
-        for (int oi = 0; oi < offs.length; oi++) {
-            Offering o = offs[oi];
-            if (o.occupied && oi != own) continue;                            // a tenant's home is for its own tenants
-            if (!HousingChoice.suitable(s.demand(), o.door, false)) continue;
-            suitable++;
-            Charge ch = chargeOf(o.key, live);
-            double bays = parking.quote(o.key, infos.get(o.key).stock.dwelling(), s.cars(), 1);
-            priced[oi] = new HomeLoan.Offer(o.price, new HomeLoan.Carry(ch.tax(), ch.fee(), ch.ownerCost(), ch.heat(), bays));
-            if (!HomeLoan.reachable(s.buyer(), priced[oi], rate)) continue;   // no household of the group can afford it at any tier
-            score[oi] = HousingChoice.score(s.demand(), o.door);
-            eligible.add(oi);
+    /**
+     * A cell at the month's offerings: what it can ever afford of them, and the plans of its groups. Every group of the cell weighs the
+     * same homes but for its own tenancy's listing, so they are weighed once for the cell (AP11), and a group whose own home is not one of
+     * those it would take has the cell's own plan.
+     */
+    private final class Shopper {
+        final Search s;
+        final Offering[] offs;
+        final int classes;
+        final Parking parking;
+        final HomeLoan.Reach reach;
+        final double[] score;
+        final HomeLoan.Needs[] needs;
+        private final boolean[] weighed, suits;
+        private final double[] scoreOf;
+        private final HomeLoan.Carry[] carryOf;
+        private final List<Integer> real = new ArrayList<>(), shadows = new ArrayList<>();
+        private final java.util.Comparator<Integer> better;
+        private int suitable;
+        private Plan plain;
+
+        Shopper(Search s, Offering[] offs, int classes, Parking parking) {
+            this.s = s; this.offs = offs; this.classes = classes; this.parking = parking;
+            reach = new HomeLoan.Reach(s.buyer());
+            score = new double[offs.length];
+            needs = new HomeLoan.Needs[offs.length];
+            weighed = new boolean[classes]; suits = new boolean[classes];
+            scoreOf = new double[classes];
+            carryOf = new HomeLoan.Carry[classes];
+            // best score first; the same score (one class at two prices, or listed and tenanted): the cheaper, then the tenant's own home
+            better = (a, b) -> {
+                int c = Double.compare(score[b], score[a]);
+                if (c == 0) c = Double.compare(offs[a].price, offs[b].price);
+                if (c == 0) c = Boolean.compare(offs[b].occupied, offs[a].occupied);
+                return c != 0 ? c : Integer.compare(a, b);
+            };
+            List<Integer> eligible = new ArrayList<>();
+            for (int oi = 0; oi < offs.length; oi++) {
+                if (offs[oi].occupied || !suits(offs[oi].door)) continue;     // a tenant's home is for its own tenants
+                suitable++;
+                if (affords(oi)) eligible.add(oi);
+            }
+            eligible.sort(better);
+            // a class's lots are one home at several prices: the cheapest few of them, so the rest of the list is other classes
+            int[] lots = new int[classes];
+            for (int oi : eligible) {
+                if (++lots[offs[oi].door.at] > MAX_LOTS) continue;
+                // a class nobody lists (a shadow) is a home with nothing to sell: the best few, and none of them takes the place of a home that is for sale
+                if (!offs[oi].listings.isEmpty()) real.add(oi);
+                else if (shadows.size() < MAX_SHADOWS) shadows.add(oi);
+            }
         }
-        // best score first; the same score (one class at two prices, or listed and tenanted): the cheaper, then the tenant's own home
-        java.util.Comparator<Integer> better = (a, b) -> {
-            int c = Double.compare(score[b], score[a]);
-            if (c == 0) c = Double.compare(offs[a].price, offs[b].price);
-            if (c == 0) c = Boolean.compare(offs[b].occupied, offs[a].occupied);
-            return c != 0 ? c : Integer.compare(a, b);
-        };
-        eligible.sort(better);
-        // a class's lots are one home at several prices: the cheapest few of them, so the rest of the list is other classes
-        Map<Key, Integer> lots = new HashMap<>();
-        eligible.removeIf(oi -> !offs[oi].occupied && lots.merge(offs[oi].key, 1, Integer::sum) > MAX_LOTS);
-        // a class nobody lists (a shadow) is a home with nothing to sell: the best few, and none of them takes the place of a home that is for sale
-        List<Integer> shadows = new ArrayList<>(), real = new ArrayList<>();
-        for (int oi : eligible) (offs[oi].listings.isEmpty() ? shadows : real).add(oi);
-        if (real.size() > MAX_CONSIDERED) {
-            // the top MAX_CONSIDERED, the cheapest of all always among them: a household that refuses refuses because of its means, not because of the cap
-            int cheapest = 0;
-            for (int x = 1; x < real.size(); x++) if (offs[real.get(x)].price < offs[real.get(cheapest)].price) cheapest = x;
-            List<Integer> kept = new ArrayList<>(real.subList(0, MAX_CONSIDERED));
-            if (cheapest >= MAX_CONSIDERED) kept.set(MAX_CONSIDERED - 1, real.get(cheapest));
-            real = kept;
+
+        private boolean suits(Door d) {
+            if (!weighed[d.at]) {
+                weighed[d.at] = true;
+                suits[d.at] = HousingChoice.suitable(s.demand(), d.offer, false);
+            }
+            return suits[d.at];
         }
-        eligible = new ArrayList<>(real);
-        eligible.addAll(shadows.size() > MAX_SHADOWS ? shadows.subList(0, MAX_SHADOWS) : shadows);
-        eligible.sort(better);
-        List<HomeLoan.Offer> offers = new ArrayList<>();
-        for (int oi : eligible) offers.add(priced[oi]);
-        Plan plan = new Plan();
-        for (HomeLoan.Region reg : HomeLoan.regions(s.buyer(), offers, rate)) {
-            int k = 0;
-            for (int t : reg.tier) if (t >= 0) k++;
-            int[] choice = new int[k], tier = new int[k];
-            int m = 0;
-            for (int j = 0; j < eligible.size(); j++) if (reg.tier[j] >= 0) { choice[m] = eligible.get(j); tier[m++] = reg.tier[j]; }
-            plan.mass.add(reg.mass); plan.choices.add(choice); plan.tiers.add(tier);
+
+        /** Whether any household of the cell can afford the offering at any tier; what it needs and its score are kept if so. */
+        private boolean affords(int oi) {
+            Door d = offs[oi].door;
+            if (carryOf[d.at] == null) {
+                carryOf[d.at] = new HomeLoan.Carry(d.charge.tax(), d.charge.fee(), d.charge.ownerCost(), d.charge.heat(), parking.quote(d.key, d.dwelling, s.cars(), 1));
+                scoreOf[d.at] = HousingChoice.score(s.demand(), d.offer);
+            }
+            HomeLoan.Needs n = new HomeLoan.Needs(s.buyer(), carryOf[d.at], offs[oi].terms);
+            if (!reach.any(n)) return false;
+            needs[oi] = n;
+            score[oi] = scoreOf[d.at];
+            return true;
         }
-        mostSuitable = Math.max(mostSuitable, suitable);
-        mostOffers = Math.max(mostOffers, eligible.size());
-        mostRegions = Math.max(mostRegions, plan.mass.size());
-        return plan;
+
+        /** The offers a group of the cell weighs, its own tenancy's listing (-1: none) among them: the suitable offerings it could ever afford, the best scored MAX_CONSIDERED of them and always the cheapest, and the regions of the cell's households that can afford them. */
+        Plan plan(int own) {
+            List<Integer> mine = real;
+            int suited = suitable;
+            if (own >= 0 && suits(offs[own].door)) {
+                suited++;
+                if (needs[own] != null || affords(own)) {
+                    mine = new ArrayList<>(real);
+                    int at = java.util.Collections.binarySearch(mine, own, better);
+                    mine.add(-at - 1, own);
+                }
+            }
+            mostSuitable = Math.max(mostSuitable, suited);
+            if (mine.size() > MAX_CONSIDERED) {
+                // the top MAX_CONSIDERED, the cheapest of all always among them: a household that refuses refuses because of its means, not because of the cap
+                int cheapest = 0;
+                for (int x = 1; x < mine.size(); x++) if (offs[mine.get(x)].price < offs[mine.get(cheapest)].price) cheapest = x;
+                List<Integer> kept = new ArrayList<>(mine.subList(0, MAX_CONSIDERED));
+                if (cheapest >= MAX_CONSIDERED) kept.set(MAX_CONSIDERED - 1, mine.get(cheapest));
+                mine = kept;
+            }
+            if (mine.contains(own)) return regions(mine);
+            return plain == null ? plain = regions(mine) : plain;
+        }
+
+        private Plan regions(List<Integer> mine) {
+            int[] kept = new int[mine.size() + shadows.size()];
+            int n = 0;
+            List<Integer> both = new ArrayList<>(mine);
+            both.addAll(shadows);
+            both.sort(better);
+            for (int oi : both) kept[n++] = oi;
+            HomeLoan.Needs[] of = new HomeLoan.Needs[n];
+            for (int j = 0; j < n; j++) of[j] = needs[kept[j]];
+            HomeLoan.Partition p = new HomeLoan.Partition(s.buyer(), of);
+            Plan plan = new Plan(p.size());
+            for (int r = 0; r < p.size(); r++) {
+                int k = 0;
+                for (int j = 0; j < n; j++) if (p.tier(r, j) >= 0) k++;
+                int[] choice = new int[k], tier = new int[k];
+                int m = 0;
+                for (int j = 0; j < n; j++) if (p.tier(r, j) >= 0) { choice[m] = kept[j]; tier[m++] = p.tier(r, j); }
+                plan.mass[r] = p.mass(r); plan.choices[r] = choice; plan.tiers[r] = tier;
+            }
+            mostOffers = Math.max(mostOffers, n);
+            mostRegions = Math.max(mostRegions, p.size());
+            return plan;
+        }
     }
 
     /**
@@ -1445,13 +1522,17 @@ public final class HomeMarket {
         }
         Offering[] offs = offered.toArray(new Offering[0]);
         double[] supply = new double[offs.length];
+        Map<Key, Door> doors = new HashMap<>();
+        Map<Key, Integer> ownable = new HashMap<>();                          // a class's listing with its tenants in it
         for (int oi = 0; oi < offs.length; oi++) {
-            offs[oi].door = doorOf(infos.get(offs[oi].key), offs[oi].supply);
-            supply[oi] = offs[oi].supply;
+            Offering o = offs[oi];
+            o.door = doors.computeIfAbsent(o.key, k -> new Door(infos.get(k), chargeOf(k, live), doors.size()));
+            o.terms = new HomeLoan.Terms(o.price, rate);
+            supply[oi] = o.supply;
+            if (o.ownable) ownable.put(o.key, oi);
         }
         List<HomeLoan.Request> requests = new ArrayList<>();
-        List<Plan> plans = new ArrayList<>();
-        List<Integer> region = new ArrayList<>();
+        List<int[]> tiers = new ArrayList<>();
         List<Integer> cells = new ArrayList<>();
         Map<String, Integer> cellIds = new HashMap<>();                       // a cell's place among the searches', and its name
         List<String> names = new ArrayList<>();
@@ -1459,17 +1540,15 @@ public final class HomeMarket {
             int cell = cellIds.computeIfAbsent(s.cell(), k -> { names.add(k); return names.size() - 1; });
             // groups with the same own listing weigh the same homes: their seekers are one request per region
             Map<Integer, Double> seekers = new LinkedHashMap<>();
-            for (Group g : s.groups()) {
-                if (!(g.seekers() > 0)) continue;
-                int own = -1;
-                if (g.tenancy() != null) for (int oi = 0; oi < offs.length; oi++) if (offs[oi].ownable && offs[oi].key.equals(g.tenancy())) own = oi;
-                seekers.merge(own, g.seekers(), Double::sum);
-            }
+            for (Group g : s.groups()) if (g.seekers() > 0) seekers.merge(g.tenancy() == null ? -1 : ownable.getOrDefault(g.tenancy(), -1), g.seekers(), Double::sum);
+            if (seekers.isEmpty()) continue;
+            Shopper shopper = new Shopper(s, offs, doors.size(), parking);
             for (Map.Entry<Integer, Double> e : seekers.entrySet()) {
-                Plan p = plan(s, e.getKey(), offs, infos, live, parking, rate);
-                for (int mi = 0; mi < p.mass.size(); mi++) {
-                    requests.add(new HomeLoan.Request(e.getValue() * p.mass.get(mi), p.choices.get(mi)));
-                    plans.add(p); region.add(mi); cells.add(cell);
+                Plan p = shopper.plan(e.getKey());
+                for (int mi = 0; mi < p.mass.length; mi++) {
+                    requests.add(new HomeLoan.Request(e.getValue() * p.mass[mi], p.choices[mi]));
+                    tiers.add(p.tiers[mi]);
+                    cells.add(cell);
                 }
             }
         }
@@ -1480,7 +1559,7 @@ public final class HomeMarket {
         double[][] bought = new double[n][];
         List<int[]> sales = new ArrayList<>();
         for (int r = 0; r < requests.size(); r++) {
-            int[] choice = plans.get(r).choices.get(region.get(r)), tier = plans.get(r).tiers.get(region.get(r));
+            int[] choice = requests.get(r).choices(), tier = tiers.get(r);
             double filled = 0;
             for (int j = 0; j < choice.length; j++) {
                 double q = got[r][j];

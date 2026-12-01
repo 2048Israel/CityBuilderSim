@@ -2996,10 +2996,9 @@ public class HouseholdBalance {
             java.util.TreeSet<Household.HomeKey> kinds = new java.util.TreeSet<>(c.homes.keySet());
             if (inHomes[i] != null) kinds.addAll(inHomes[i].keySet());
             for (Household.HomeKey key : kinds) {
-                Household.HomePosition had = c.homes.get(key), brought = inHomes[i] == null ? null : inHomes[i].get(key), p = new Household.HomePosition();
-                if (had != null) p.addScaled(had, b[i] / now);
-                if (brought != null) p.addScaled(brought, 1 / now);
-                if (p.isEmpty()) c.homes.remove(key); else c.homes.put(key, p);
+                Household.HomePosition had = c.homes.get(key), brought = inHomes[i] == null ? null : inHomes[i].get(key);
+                Household.HomePosition p = had == null ? new Household.HomePosition().addScaled(brought, 1 / now) : had.blend(b[i] / now, brought, 1 / now);
+                if (p.isEmpty()) c.homes.remove(key); else if (had == null) c.homes.put(key, p);
             }
             b[i] = now;
         }
@@ -3354,11 +3353,10 @@ public class HouseholdBalance {
                 double rest = Math.max(0, weight[i] - fromRow), fromCity = Math.min(rest, rest * cityShare);
                 double ofRow = pool[r] != null && moved[r] > 0 ? kept[r] * (fromRow / moved[r]) : 0, ofCity = cityMoved > 0 ? cityKept * (fromCity / cityMoved) : 0;
                 if (had == null && !(ofRow > 0) && !(ofCity > 0)) continue;
-                Household.HomePosition p = new Household.HomePosition();
-                if (had != null) p.addScaled(had, before[i] / fresh[i]);
+                Household.HomePosition p = had == null ? new Household.HomePosition() : had.blend(before[i] / fresh[i], null, 0);
                 if (ofRow > 0) p.addScaled(pool[r], ofRow / fresh[i]);
                 if (ofCity > 0) p.addScaled(city, ofCity / fresh[i]);
-                if (p.isEmpty()) c.homes.remove(key); else c.homes.put(key, p);
+                if (p.isEmpty()) c.homes.remove(key); else if (had == null) c.homes.put(key, p);
             }
         }
         if (!quote) restateHomes();
@@ -7039,13 +7037,7 @@ public class HouseholdBalance {
                 double held = e.getKey().lost() ? p.lost : p.homes;
                 if (!(p.behind > 0) || !(held > 0)) continue;
                 double g = rate * p.behind, share = Math.min(1, g / held);
-                Household.HomePosition gone = p.scaled(share);
-                if (e.getKey().lost()) gone.lost = g; else gone.homes = g;
-                gone.behind = g;
-                for (int k = 0; k < Household.HomePosition.FIELDS; k++) if (Household.HomePosition.arrears(k)) gone.field(k, p.field(k) * rate);
-                p.addScaled(gone, -1).floor();
-                gone.restate(homeContracts, e.getKey().insured());
-                p.restate(homeContracts, e.getKey().insured());
+                Household.HomePosition gone = p.takeDefault(g, share, rate, e.getKey().lost(), homeContracts, e.getKey().insured());
                 if (p.isEmpty()) it.remove();
                 defaulted += g;
                 out.add(new HomeFlow(c.key(), e.getKey(), gone.scaled(c.households)));
@@ -7303,7 +7295,27 @@ public class HouseholdBalance {
     /** The month's owner bills paid, totals over the households: the bank's principal and interest by whether the loan is insured, the treasury's tax, the common accounts' fees by recipe, Real Estate's costs. */
     private final double[] ownerPrincipalPaid = new double[2], ownerInterestPaid = new double[2];
     private double ownerTaxPaid, ownerBilled;
-    private final java.util.TreeMap<Integer, Double> ownerFeesPaid = new java.util.TreeMap<>(), ownerCostsPaid = new java.util.TreeMap<>();
+    private final ByRecipe ownerFeesPaid = new ByRecipe(), ownerCostsPaid = new ByRecipe();
+
+    /** A sum of money a recipe, by its id. */
+    private static final class ByRecipe {
+        private double[] sum = new double[0];
+        private boolean[] has = new boolean[0];
+        void add(int recipe, double v) {
+            if (recipe >= sum.length) { sum = java.util.Arrays.copyOf(sum, recipe + 1); has = java.util.Arrays.copyOf(has, recipe + 1); }
+            sum[recipe] += v;
+            has[recipe] = true;
+        }
+        void clear() { java.util.Arrays.fill(sum, 0); java.util.Arrays.fill(has, false); }
+        void scale(double f) { for (int i = 0; i < sum.length; i++) sum[i] *= f; }
+        double total() { double t = 0; for (int i = 0; i < sum.length; i++) if (has[i]) t += sum[i]; return t; }
+        java.util.TreeMap<Integer, Double> map() {
+            java.util.TreeMap<Integer, Double> m = new java.util.TreeMap<>();
+            for (int i = 0; i < sum.length; i++) if (has[i]) m.put(i, sum[i]);
+            return m;
+        }
+    }
+
     /** ...and not paid (arrears, never booked by a recipient): the interest, the principal that stays in the balance, the tax, the fees and the costs, totals. */
     private double unpaidInterest, unpaidPrincipal, unpaidTax, unpaidFees, unpaidCosts;
 
@@ -7321,8 +7333,8 @@ public class HouseholdBalance {
         for (java.util.Map.Entry<String, Double> e : ownerBill.entrySet()) e.setValue(e.getValue() * scale);
         for (int k = 0; k < 2; k++) { ownerPrincipalPaid[k] *= scale; ownerInterestPaid[k] *= scale; }
         ownerTaxPaid *= scale; ownerBilled *= scale;
-        for (java.util.Map.Entry<Integer, Double> e : ownerFeesPaid.entrySet()) e.setValue(e.getValue() * scale);
-        for (java.util.Map.Entry<Integer, Double> e : ownerCostsPaid.entrySet()) e.setValue(e.getValue() * scale);
+        ownerFeesPaid.scale(scale);
+        ownerCostsPaid.scale(scale);
         unpaidInterest *= scale; unpaidPrincipal *= scale; unpaidTax *= scale; unpaidFees *= scale; unpaidCosts *= scale;
     }
 
@@ -7342,8 +7354,8 @@ public class HouseholdBalance {
             ownerPrincipalPaid[ins] += hh * f * (l.principal + l.cureLate);
             ownerInterestPaid[ins] += hh * f * (l.interest + l.cureLoan);
             ownerTaxPaid += hh * f * (l.tax + l.cureTax);
-            ownerCostsPaid.merge(l.key.recipe(), hh * f * (l.cost + l.cureCost), Double::sum);
-            ownerFeesPaid.merge(l.key.recipe(), hh * f * (l.fee + l.cureFee), Double::sum);
+            ownerCostsPaid.add(l.key.recipe(), hh * f * (l.cost + l.cureCost));
+            ownerFeesPaid.add(l.key.recipe(), hh * f * (l.fee + l.cureFee));
             ownerBilled += hh * l.total();
             unpaidInterest += hh * (1 - f) * (l.interest + l.cureLoan);
             unpaidPrincipal += hh * (1 - f) * (l.principal + l.cureLate);
@@ -7402,12 +7414,12 @@ public class HouseholdBalance {
     /** ...the property tax, for the treasury. */
     public double homeBillsTax() { return ownerTaxPaid; }
     /** ...the common fees by recipe, for the common accounts (a copy), and their sum. */
-    public java.util.Map<Integer, Double> homeBillsFees() { return new java.util.TreeMap<>(ownerFeesPaid); }
-    public double homeBillsFeesTotal() { double s = 0; for (double v : ownerFeesPaid.values()) s += v; return s; }
+    public java.util.Map<Integer, Double> homeBillsFees() { return ownerFeesPaid.map(); }
+    public double homeBillsFeesTotal() { return ownerFeesPaid.total(); }
     /** ...the private costs, for Real Estate. */
-    public double homeBillsCosts() { double s = 0; for (double v : ownerCostsPaid.values()) s += v; return s; }
+    public double homeBillsCosts() { return ownerCostsPaid.total(); }
     /** ...by the building they are for (HomeMarket.serviceOf() tells the manager's own work in them from what it paid on). */
-    public java.util.Map<Integer, Double> homeBillsCostsByRecipe() { return new java.util.TreeMap<>(ownerCostsPaid); }
+    public java.util.Map<Integer, Double> homeBillsCostsByRecipe() { return ownerCostsPaid.map(); }
     /** Everything the month's owners were billed, and what they paid; the difference is the unpaid. */
     public double homeBillsBilled() { return ownerBilled; }
     public double homeBillsPaid() { return homeBillsPrincipal() + homeBillsInterest() + ownerTaxPaid + homeBillsFeesTotal() + homeBillsCosts(); }

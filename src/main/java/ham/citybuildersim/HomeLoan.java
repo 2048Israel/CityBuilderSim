@@ -2,9 +2,7 @@ package ham.citybuildersim;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * The underwriting of a household mortgage, as pure arithmetic: what a cell's
@@ -158,14 +156,25 @@ public final class HomeLoan {
         double loan = base + premium;
         double contract = payment(loan, rate, AMORTIZATION_MONTHS);
         double stress = payment(loan, rate + STRESS_ADD, AMORTIZATION_MONTHS);
-        double counted = stress + c.tax() + c.heat() + FEE_IN_GDS * c.fee();
-        double gds = b.gross() > 0 ? counted / (GDS * b.gross()) : Double.POSITIVE_INFINITY;
-        double tds = b.gross() > 0 ? (counted + b.otherDebt()) / (TDS * b.gross()) : Double.POSITIVE_INFINITY;
-        double cashNeed = b.essentials() + contract + c.tax() + c.fee() + c.ownerCost() + c.parking();
-        double cash = b.takeHome() > 0 ? cashNeed / b.takeHome() : Double.POSITIVE_INFINITY;
+        double gds = gds(b, c, stress), tds = tds(b, c, stress), cash = cash(b, c, contract);
         double income = Math.max(gds, Math.max(tds, cash));
         return new Tier(down, (down + CLOSING_TAX) * price, loan, premium, insured(down),
                 contract, stress, gds, tds, cash, income);
+    }
+
+    /** The multiple of the cell's mean gross income at which the stressed payment and the counted carry are just the GDS share. */
+    private static double gds(Buyer b, Carry c, double stress) {
+        return b.gross() > 0 ? (stress + c.tax() + c.heat() + FEE_IN_GDS * c.fee()) / (GDS * b.gross()) : Double.POSITIVE_INFINITY;
+    }
+
+    /** ...and, with the buyer's other debt payments, just the TDS share. */
+    private static double tds(Buyer b, Carry c, double stress) {
+        return b.gross() > 0 ? (stress + c.tax() + c.heat() + FEE_IN_GDS * c.fee() + b.otherDebt()) / (TDS * b.gross()) : Double.POSITIVE_INFINITY;
+    }
+
+    /** The multiple of the cell's mean take-home at which everything that must be paid in a month is just paid. */
+    private static double cash(Buyer b, Carry c, double contract) {
+        return b.takeHome() > 0 ? (b.essentials() + contract + c.tax() + c.fee() + c.ownerCost() + c.parking()) / b.takeHome() : Double.POSITIVE_INFINITY;
     }
 
     /** One tier per DOWN_TIERS step, in that order. */
@@ -175,8 +184,60 @@ public final class HomeLoan {
         return t;
     }
 
+    /** What one price asks at one rate at each down payment step, the part of a tier no buyer changes: struck once a month for every cell that looks at it (AP11). */
+    static final class Terms {
+        private static final double[] PREMIUM = new double[DOWN_TIERS.length];
+        static { for (int j = 0; j < PREMIUM.length; j++) PREMIUM[j] = premiumRate(DOWN_TIERS[j], AMORTIZATION_MONTHS); }
+        final double[] savings = new double[DOWN_TIERS.length], contract = new double[DOWN_TIERS.length], stress = new double[DOWN_TIERS.length];
+
+        Terms(double price, double rate) {
+            for (int j = 0; j < DOWN_TIERS.length; j++) {
+                double base = price * (1 - DOWN_TIERS[j]), loan = base + PREMIUM[j] * base;
+                savings[j] = (DOWN_TIERS[j] + CLOSING_TAX) * price;
+                contract[j] = payment(loan, rate, AMORTIZATION_MONTHS);
+                stress[j] = payment(loan, rate + STRESS_ADD, AMORTIZATION_MONTHS);
+            }
+        }
+    }
+
+    /**
+     * What one cell needs to buy one offer at each down payment step: the savings, and the multiple of its mean income; with the
+     * shares of the cell either side of each, worked out once, when first asked for.
+     */
+    static final class Needs {
+        final double[] savings, income = new double[DOWN_TIERS.length];
+        private final Buyer b;
+        private double[] shares;                                              // savings above, savings below, income above, income below: each tier's
+
+        Needs(Buyer b, Carry c, Terms t) {
+            this.b = b;
+            savings = t.savings;
+            for (int j = 0; j < income.length; j++)
+                income[j] = Math.max(gds(b, c, t.stress[j]), Math.max(tds(b, c, t.stress[j]), cash(b, c, t.contract[j])));
+        }
+
+        private double share(int which, int j) {
+            if (shares == null) {
+                shares = new double[4 * DOWN_TIERS.length];
+                Arrays.fill(shares, Double.NaN);
+            }
+            int at = which * income.length + j;
+            double s = shares[at];
+            if (s == s) return s;
+            return shares[at] = switch (which) {
+                case 0 -> CellSpread.above(savings[j], b.savingsMean(), b.savingsSigma());
+                case 1 -> CellSpread.below(savings[j], b.savingsMean(), b.savingsSigma());
+                case 2 -> CellSpread.above(income[j], 1, b.incomeSigma());
+                default -> CellSpread.below(income[j], 1, b.incomeSigma());
+            };
+        }
+    }
+
     /** The share of a cell's households under which an offer is not worth weighing: those above the 99.9th percentile of savings or of income (game policy, a rounding of who can ever afford it). */
     public static final double TAIL = .001;
+
+    /** The standard normal's 99.9th percentile: a lognormal's is exp(Z_TAIL sigma - sigma^2 / 2) times its mean. */
+    private static final double Z_TAIL = 3.090232306167813;
 
     /**
      * Whether any household of the cell can buy the offer at any down tier: at some tier both the savings it needs and the
@@ -184,13 +245,31 @@ public final class HomeLoan {
      * the households that could buy it at all are under a thousandth of the cell. An offer that fails is left out of a search.
      */
     public static boolean reachable(Buyer b, Offer o, double rate) {
-        if (!(b.savingsMean() > 0)) return false;
-        for (Tier t : tiers(b, o, rate)) {
-            if (t.income() < Double.POSITIVE_INFINITY
-                    && CellSpread.above(t.savings(), b.savingsMean(), b.savingsSigma()) >= TAIL
-                    && CellSpread.above(t.income(), 1, b.incomeSigma()) >= TAIL) return true;
+        return new Reach(b).any(new Needs(b, o.carry(), new Terms(o.price(), rate)));
+    }
+
+    /** A cell's reach: its 99.9th percentiles of savings and of income, struck once, so an offer is judged from them alone (a closed form is read only within a billionth of them). */
+    static final class Reach {
+        private final Buyer b;
+        private final double savings, income;
+
+        Reach(Buyer b) {
+            this.b = b;
+            savings = b.savingsMean() * Math.exp(Z_TAIL * b.savingsSigma() - b.savingsSigma() * b.savingsSigma() / 2);
+            income = Math.exp(Z_TAIL * b.incomeSigma() - b.incomeSigma() * b.incomeSigma() / 2);
         }
-        return false;
+
+        boolean any(Needs n) {
+            if (!(b.savingsMean() > 0)) return false;
+            for (int j = 0; j < n.income.length; j++)
+                if (under(n.savings[j], savings, n, 0, j) && under(n.income[j], income, n, 2, j)) return true;
+            return false;
+        }
+
+        private static boolean under(double x, double cut, Needs n, int which, int j) {
+            if (!(x < Double.POSITIVE_INFINITY)) return false;
+            return x < cut * (1 - 1e-9) || x <= cut * (1 + 1e-9) && n.share(which, j) >= TAIL;
+        }
     }
 
     /* ===================== the regions of a cell ===================== */
@@ -246,92 +325,111 @@ public final class HomeLoan {
      * share of the cell that can afford at least one offer, to rounding.
      */
     public static List<Region> regions(Buyer b, List<Offer> offers, double rate) {
+        Needs[] needs = new Needs[offers.size()];
+        for (int k = 0; k < needs.length; k++) needs[k] = new Needs(b, offers.get(k).carry(), new Terms(offers.get(k).price(), rate));
+        Partition p = new Partition(b, needs);
         List<Region> out = new ArrayList<>();
-        int n = offers.size();
-        if (n == 0 || !(b.savingsMean() > 0)) return out;
-        Tier[][] t = new Tier[n][];
-        double[] needs = new double[n * DOWN_TIERS.length], means = new double[n * DOWN_TIERS.length + 1];
-        int c = 0, e = 1;                                                     // means[0] is the cell's poorest, 0
-        for (int k = 0; k < n; k++) {
-            t[k] = tiers(b, offers.get(k), rate);
-            for (Tier x : t[k]) {
-                needs[c++] = x.savings();
-                if (x.income() < Double.POSITIVE_INFINITY) means[e++] = x.income();
-            }
-        }
-        Cuts savings = new Cuts(needs, c, b.savingsMean(), b.savingsSigma()), incomes = new Cuts(means, e, 1, b.incomeSigma());
-        Map<Region, Double> merged = new LinkedHashMap<>();
-        for (int i = 0; i < savings.at.length; i++) {
-            double sLo = savings.at[i];
-            double sMass = savings.slice(i, i + 1);
-            if (!(sMass > 0)) continue;
-            int[] band = new int[n];
-            boolean[] cut = new boolean[incomes.at.length];                   // the incomes this band is cut at
-            cut[incomes.of(0)] = true;
-            for (int k = 0; k < n; k++) {
-                band[k] = -1;
-                for (int j = 0; j < t[k].length; j++) {
-                    if (t[k][j].savings() <= sLo) band[k] = j;
-                }
-                if (band[k] >= 0 && t[k][band[k]].income() < Double.POSITIVE_INFINITY) {
-                    cut[incomes.of(t[k][band[k]].income())] = true;
-                }
-            }
-            for (int m = 0, next; m < cut.length; m = next) {
-                for (next = m + 1; next < cut.length && !cut[next]; ) next++;
-                if (!cut[m]) continue;
-                double uLo = incomes.at[m];
-                int[] vec = new int[n];
-                boolean any = false;
-                for (int k = 0; k < n; k++) {
-                    boolean can = band[k] >= 0 && t[k][band[k]].income() <= uLo;
-                    vec[k] = can ? band[k] : -1;
-                    any |= can;
-                }
-                if (!any) continue;
-                double mass = sMass * incomes.slice(m, next);
-                if (!(mass > 0)) continue;
-                merged.merge(new Region(mass, vec), mass, Double::sum);
-            }
-        }
-        for (Map.Entry<Region, Double> x : merged.entrySet()) {
-            out.add(new Region(x.getValue(), x.getKey().tier));
+        for (int i = 0; i < p.size(); i++) {
+            int[] tier = new int[needs.length];
+            for (int k = 0; k < tier.length; k++) tier[k] = p.tier(i, k);
+            out.add(new Region(p.mass(i), tier));
         }
         return out;
     }
 
-    /** The distinct cuts of one lognormal margin in order, and the share between two of them; each cut's share is worked out once, when first asked for. */
-    private static final class Cuts {
-        final double[] at;
-        private final double mean, sigma;
-        private final double[] above, below;
+    /**
+     * The partition itself: a band of savings at a time, and in a band the offers in the order of the income they need, so a region
+     * is the one before it with an offer more. A region's tiers are three bits an offer of one long (the tier and one; 0 when it
+     * cannot), so a region met again in another band is one number (AP11: it was an array of every offer, for every cut of every
+     * income in every band, in a map of arrays).
+     */
+    static final class Partition {
+        /** The most offers one long holds. */
+        static final int MOST = Long.SIZE / 3;
 
-        Cuts(double[] values, int count, double mean, double sigma) {
-            double[] a = Arrays.copyOf(values, count);
-            Arrays.sort(a);
-            int n = 0;
-            for (int i = 0; i < count; i++) if (n == 0 || Double.compare(a[i], a[n - 1]) != 0) a[n++] = a[i];
-            at = Arrays.copyOf(a, n);
-            this.mean = mean;
-            this.sigma = sigma;
-            above = new double[n];
-            below = new double[n];
-            Arrays.fill(above, Double.NaN);
-            Arrays.fill(below, Double.NaN);
+        private double[] mass = new double[16];
+        private long[] tiers = new long[16];
+        private int count;
+        private int[] slots = new int[64];                                    // open addressing over tiers: a region's place and one
+
+        /** The regions, in the order they were met. */
+        int size() { return count; }
+        double mass(int region) { return mass[region]; }
+        /** The DOWN_TIERS index a region buys the offer at, or -1. */
+        int tier(int region, int offer) { return (int) (tiers[region] >>> 3 * offer & 7) - 1; }
+
+        Partition(Buyer b, Needs[] needs) {
+            int n = needs.length, steps = DOWN_TIERS.length, cuts = 0;
+            if (n > MOST) throw new IllegalArgumentException("A cell weighs at most " + MOST + " offers at once, not " + n);
+            if (n == 0 || !(b.savingsMean() > 0)) return;
+            // the savings' cuts: what every offer needs at every tier, in order, with whose it is
+            double[] at = new double[n * steps];
+            int[] whose = new int[n * steps];
+            for (int k = 0; k < n; k++) for (int j = 0; j < steps; j++) {
+                double x = needs[k].savings[j];
+                int i = cuts++;
+                for (; i > 0 && at[i - 1] > x; i--) { at[i] = at[i - 1]; whose[i] = whose[i - 1]; }
+                at[i] = x;
+                whose[i] = k * steps + j;
+            }
+            int[] band = new int[n], byIncome = new int[n];                   // an offer's tier in the band and one; the offers the band reaches, in the order of the income they need
+            double[] income = new double[n];
+            int held = 0;
+            for (int i = 0, next; i < cuts; i = next) {
+                for (next = i; next < cuts && at[next] == at[i]; next++) {
+                    int k = whose[next] / steps, j = whose[next] % steps;
+                    if (band[k] == 0) byIncome[held++] = k;
+                    if (j + 1 > band[k]) { band[k] = j + 1; income[k] = needs[k].income[j]; }
+                }
+                Needs lower = needs[whose[i] / steps];
+                int lowerTier = whose[i] % steps;
+                double share;
+                if (next >= cuts || at[next] == Double.POSITIVE_INFINITY) share = lower.share(0, lowerTier);
+                else {
+                    Needs upper = needs[whose[next] / steps];
+                    int upperTier = whose[next] % steps;
+                    share = Math.max(0, at[i] >= b.savingsMean() ? lower.share(0, lowerTier) - upper.share(0, upperTier) : upper.share(1, upperTier) - lower.share(1, lowerTier));
+                }
+                if (!(share > 0)) continue;
+                for (int x = 1; x < held; x++) {
+                    int k = byIncome[x], y = x;
+                    for (; y > 0 && income[byIncome[y - 1]] > income[k]; y--) byIncome[y] = byIncome[y - 1];
+                    byIncome[y] = k;
+                }
+                long now = 0;
+                for (int x = 0, then; x < held && income[byIncome[x]] < Double.POSITIVE_INFINITY; x = then) {
+                    int lo = byIncome[x];
+                    double u = Math.max(0, income[lo]);
+                    for (then = x; then < held && Math.max(0, income[byIncome[then]]) == u; then++) now |= (long) band[byIncome[then]] << 3 * byIncome[then];
+                    double slice = u > 0 ? needs[lo].share(2, band[lo] - 1) : 1;
+                    if (then < held && income[byIncome[then]] < Double.POSITIVE_INFINITY) {
+                        int hi = byIncome[then];
+                        slice = Math.max(0, u >= 1 ? slice - needs[hi].share(2, band[hi] - 1)
+                                : needs[hi].share(3, band[hi] - 1) - (u > 0 ? needs[lo].share(3, band[lo] - 1) : 0));
+                    }
+                    double m = share * slice;
+                    if (m > 0) add(now, m);
+                }
+            }
         }
 
-        /** Where a value that is one of the cuts stands. */
-        int of(double value) { return Arrays.binarySearch(at, value); }
-
-        private double above(int i) { return above[i] == above[i] ? above[i] : (above[i] = CellSpread.above(at[i], mean, sigma)); }
-        private double below(int i) { return below[i] == below[i] ? below[i] : (below[i] = CellSpread.below(at[i], mean, sigma)); }
-
-        /** The lognormal share from one cut to the next given (past the last: to no end), from whichever tail keeps its digits (CellSpread's closed forms). */
-        double slice(int lo, int hi) {
-            if (hi >= at.length || at[hi] == Double.POSITIVE_INFINITY) return above(lo);
-            if (at[lo] >= mean) return Math.max(0, above(lo) - above(hi));
-            return Math.max(0, below(hi) - below(lo));
+        private void add(long key, double m) {
+            int mask = slots.length - 1, h = slot(key, mask);
+            for (; slots[h] != 0; h = h + 1 & mask) if (tiers[slots[h] - 1] == key) { mass[slots[h] - 1] += m; return; }
+            if (count == mass.length) { mass = Arrays.copyOf(mass, count * 2); tiers = Arrays.copyOf(tiers, count * 2); }
+            mass[count] = m;
+            tiers[count] = key;
+            slots[h] = ++count;
+            if (count * 2 <= slots.length) return;
+            slots = new int[slots.length * 2];
+            mask = slots.length - 1;
+            for (int i = 0; i < count; i++) {
+                for (h = slot(tiers[i], mask); slots[h] != 0; ) h = h + 1 & mask;
+                slots[h] = i + 1;
+            }
         }
+
+        private static int slot(long key, int mask) { return (int) (key * 0x9E3779B97F4A7C15L >>> 32) & mask; }
     }
 
     /* ===================== sharing the homes ===================== */
