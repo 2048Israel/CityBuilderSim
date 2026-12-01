@@ -47,7 +47,7 @@ public class AllChecks {
         "DenominationCheck", "PriceLevelCheck", "DeterminismCheck", "StepsCheck",
             "HouseholdCheck", "CardCheck", "DebtStatisticsCheck", "HouseholdFlowCheck", "CapitalGainsCheck", "HouseholdStageCheck", "PopulationCheck", "LabourCheck", "MonthPostsCheck", "EducationCheck", "HealthCheck",
         "InfrastructureCheck", "ReadPathCheck", "RobustnessCheck", "SaveFileCheck", "ReloadCheck",
-        "SaveSlotCheck", "ScaleCheck", "BuildingStackCheck", "MapCheck", "GatewayCheck", "MainLineCheck", "RailDrawCheck", "JunctionCheck", "PlanCheck", "OrderSearchCheck", "SkipReportCheck", "InboxCheck", "AlertsCheck", "PlaytestFixCheck", "BuildMenuCheck", "KeptCheck", "KeptTimingCheck", "ChartFitCheck", "ToastCheck", "MoneyWordsCheck", "ClockCheck",
+        "SaveSlotCheck", "ScaleCheck", "BuildingStackCheck", "MapCheck", "MapWaitCheck", "GatewayCheck", "MainLineCheck", "RailDrawCheck", "JunctionCheck", "PlanCheck", "OrderSearchCheck", "SkipReportCheck", "InboxCheck", "AlertsCheck", "PlaytestFixCheck", "BuildMenuCheck", "KeptCheck", "KeptTimingCheck", "ChartFitCheck", "ToastCheck", "MoneyWordsCheck", "ClockCheck",
         "ConsumptionCheck", "SectorStatementCheck", "TreasuryCheck", "HousingCheck", "OutsideCheck", "SicknessCheck", "CausesOfDeathCheck", "MedicineCheck", "HouseholdMemoryCheck", "DeathRecordCheck", "CrimeCheck", "BusinessServicesCheck", "DistressBleedCheck", "ManufacturingCheck", "AgricultureCheck", "FoodIndustryCheck", "FoodProcessingCheck", "TradeCostCheck", "RailCheck", "RailDepotCheck", "HaulageCheck", "CarCheck", "VanCheck", "RestaurantsCheck", "LuxuryRetailCheck", "OilCheck", "RefineryCheck", "RefineryViewCheck", "OilViewCheck", "WellCheck", "PortCheck", "QuayRailCheck", "QuayCraneCheck", "LandlordPortCheck", "HomeRailCheck", "FreightViewCheck", "TradeBandCheck", "MaterialsCheck", "HydrogenSteelCheck", "CoalMiningCheck", "QuarryingCheck", "CementConcreteCheck", "CopperMiningCheck", "SulphideLeachCheck", "GoldMiningCheck", "CopperRefiningCheck", "ForestryCheck", "WoodProductsCheck", "IndustryViewCheck", "YearBookCheck", "ChartCheck", "TimingCheck", "ObservationCheck", "StaleCheck", "KnownRedsCheck", "EnsembleCheck", "TruckRouteCheck", "AuctionCheck", "LongPlaytest",
         "IslandNetCheck", "IslandRailCheck", "CrossingCheck", "BridgeMapCheck", "WantedPostsCheck", "PartnerCallsCheck", "Forms1900Check", "EquipmentCheck", "FittingCheck", "DriverlessTruckCheck", "FieldOperatorsCheck", "ElectrolyserCheck", "RecipeCheck", "HistoricalRecipeCheck", "HistoricalLicenceCheck", "LicenceFeesCheck", "PublicLicenceCheck", "ResearchCheck", "DiscoveryCheck", "PrizeCheck", "ResearchPreviewCheck", "ResearchViewCheck", "WageLadderCheck", "ArrivalMixCheck", "BasketYearCheck", "Village1900Check",
         "ReplayCheck", "StaffingDrawCheck", "StaffingTieCheck", "OwnerCheck",
@@ -56,7 +56,7 @@ public class AllChecks {
         "ForeignChoiceCheck",
         "SchoolingLadderCheck", "SchoolingPageCheck", "CentralBankStatementCheck",
         "UiSteadyCheck", "NeedsBarCheck", "TownGridCheck", "PowerWiresCheck", "CentralBankPaceCheck", "HungerCheck", "AshbourneCheck",
-        "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck"
+        "RateRuleCheck", "AshbourneMendsCheck", "FrameCheck", "IssueCapCheck", "OpeningPoliciesCheck", "MapHooksCheck"
     };
 
     /** How many harnesses a soft, logged run runs at once (SP1); memory, not the cores, bounds it. */
@@ -99,7 +99,7 @@ public class AllChecks {
     static final int CPU_SAMPLES = 3;
 
     /** GB5: the harnesses that start the JavaFX toolkit (ui.FollowBench.startJavaFx; TimingCheck 10 keeps the list whole). */
-    static final List<String> DISPLAY = List.of("ChartFitCheck", "FrameCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "ReplayCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
+    static final List<String> DISPLAY = List.of("ChartFitCheck", "FrameCheck", "KeptCheck", "KeptTimingCheck", "MapCheck", "MapHooksCheck", "MapWaitCheck", "MoneyWordsCheck", "NeedsBarCheck", "NewUnitCheck", "OpeningPoliciesCheck", "ReplayCheck", "StepsCheck", "ToastCheck", "UiSteadyCheck");
 
     /** Longest first when no previous run's seconds can be read (HA1, 2026-11-12 medians). */
     static final List<String> LONGEST_FIRST = List.of("KeptCheck", "KeptTimingCheck", "CentralBankCheck", "MapCheck", "GlobeCheck", "ShortSellingCheck", "LandmassCheck", "LongPlaytest", "CopperRefiningCheck", "EarthTerrainCheck");

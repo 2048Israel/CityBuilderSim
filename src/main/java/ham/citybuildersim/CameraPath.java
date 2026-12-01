@@ -195,6 +195,12 @@ public final class CameraPath {
             driftVx = driftVy = driftZoom = 0;
         }
 
+        /** A view was put on that is whole as it is (UX5, Follow's logged one): what was still to be eased into it is let go - the zoom to do and the velocity - the drift and the keys' ask kept. */
+        public void settle() {
+            pending = 0;
+            vx = vy = 0;
+        }
+
         /** The drift now: {px a second across, px a second down, ln of the zoom a second}. */
         public double[] driftNow() { return new double[] { driftVx, driftVy, driftZoom }; }
 

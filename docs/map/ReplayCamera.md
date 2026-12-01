@@ -1,4 +1,4 @@
-# ReplayCamera.java - 396 lines · 47 methods · 5 constants · interface
+# ReplayCamera.java - 399 lines · 48 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/ReplayCamera.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -37,7 +37,7 @@
 | line | section |
 |---:|---|
 | 167 | · the keys and the buttons |
-| 354 | · the frame |
+| 357 | · the frame |
 
 ## Enum constants
 
@@ -81,7 +81,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 365 | **type** `final class ReplayCamera` | The replay's camera (TR1, 2026-10-31): the two marked views and the glide between them, the fly out to the whole Earth and back, the load of a move before it runs (CM1), and the smooth hand with its drift - the state ... |
+| 32 | 368 | **type** `final class ReplayCamera` | The replay's camera (TR1, 2026-10-31): the two marked views and the glide between them, the fly out to the whole Earth and back, the load of a move before it runs (CM1), and the smooth hand with its drift - the state ... |
 | 44 | 3 | **type** `record Shot(CameraPath.View view, CameraPath.Move move, boolean more)` | What a frame of the camera asks of the view: a view to take whole, or a move to ease on, or neither; and whether the frames must go on. |
 | 48 | 1 | **type** `private enum Phase` |  |
 | 71 | 4 | `ReplayCamera(ReplayMode mode, UserInterface ui)` |  |
@@ -112,7 +112,7 @@
 | 156 | 6 | `static String words(CameraPath.View v)` | The marks as the bar's tooltip says them: "month 123, ..." or "not marked". |
 | 163 | 3 | `private static String shortScale(double s)` |  |
 
-### the keys and the buttons (lines 167-353)
+### the keys and the buttons (lines 167-356)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -130,15 +130,16 @@
 | 306 | 3 | `void hand()` | A hand on the mouse, the wheel or W A S D takes the camera from a move: it stops where it is. |
 | 311 | 7 | `void mapGone()` | The map closed (or another screen is up) while a move was loading, waiting or in flight. |
 | 320 | 6 | `void stillAll()` | X: every drift and move stopped, a loading or loaded move, a glide or fly with them. |
-| 327 | 4 | `private void stopMove()` |  |
-| 333 | 5 | `void driftBy(double across, double down, double zoom)` | Adds to the drift: px a second across and down (the ground's, as W A S D move it) and ln of the zoom a second. |
-| 339 | 1 | `private static double clean(double v)` |  |
-| 342 | 11 | `String driftReading()` | The drift as the bar reads it ("drift up 24 · left 48 px a second · in 6% a second"), or null when there is none. |
+| 328 | 1 | `void settle()` | A view was put on whole from the log: nothing still easing carries it on from there (REV-UX5 1). |
+| 330 | 4 | `private void stopMove()` |  |
+| 336 | 5 | `void driftBy(double across, double down, double zoom)` | Adds to the drift: px a second across and down (the ground's, as W A S D move it) and ln of the zoom a second. |
+| 342 | 1 | `private static double clean(double v)` |  |
+| 345 | 11 | `String driftReading()` | The drift as the bar reads it ("drift up 24 · left 48 px a second · in 6% a second"), or null when there is none. |
 
-### the frame (lines 354-396)
+### the frame (lines 357-399)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 361 | 15 | `Shot frame(double dt)` | One frame (MapView.replayCamera()): {@code dt} seconds since the last. |
-| 377 | 19 | `private Shot advance(double dt)` |  |
+| 364 | 15 | `Shot frame(double dt)` | One frame (MapView.replayCamera()): {@code dt} seconds since the last. |
+| 380 | 19 | `private Shot advance(double dt)` |  |
 

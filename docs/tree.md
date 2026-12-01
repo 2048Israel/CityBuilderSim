@@ -13,6 +13,9 @@ adds its line here, not in `CLAUDE.md`.
         AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
         NeedsBarCheck.java         the needs sidebar (UX4): every kind's verdict from nothing met to three times over (its ring, colour and word agreeing, never "served" under a short ring nor red from 100%), the eleven circles on a town and on caused needs, and in the real window at 1,920 and 1,536 the bar's rows, hovers, clicks and lit circle, clear of the zoom, the map's key and its cards, the same need on Build and Services, and still through a month
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
+        MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
+        MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
+        OpeningPoliciesCheck.java  the opening policies (FO2): the popup on a founding by Found and by Enter, its cards the PROMISES pages' word for word, promises set and started against the same set on the pages, a skip against newGame() save for save, nothing of the last city, a save before the first press, still at 1,536 and 1,920, in the real window (ui.OpeningBench)
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
         TownGridCheck.java         power for a small town: the POWER row at the lesser of plants and wires, the 5 MW unit ordered as a town grows past 10 MW, the grid units' posts at the load, the months on the way at the site's pace, and the money audit over them (ASH1)
@@ -38,6 +41,9 @@ adds its line here, not in `CLAUDE.md`.
                                    Copper Refining's Scrap Copper Refineries buy the same way at 70% of
                                    COPPER_SCRAP's export price before they bid for scrap -
                                    CopperRefiningCheck and LongPlaytest hold it
+        OutlivesTheCity.java       the annotation a field of Game carries when the next city finds it (NGR1, 2026-11-30):
+                                   every other field is put back by Game.forgetTheCity() as a city is founded or loaded, and
+                                   NewGameCheck 17-18 hold it
         SimulationEngine.java      the order the month runs in (200 lines - read it whole)
         Sector.java / Sectors.java the template every business extends, and the registry
         CopperBufferCheck.java     CPB1's empty-yard refinery regression: no feed for an undemanded
@@ -865,7 +871,13 @@ adds its line here, not in `CLAUDE.md`.
                                    mark, the deposits found for a box twice the view and kept until it
                                    leaves it, thinned to the one with most sites in each ICON_PX square,
                                    none past ICON_CELLS_MOST cells across; pure - ui/MapView draws the
-                                   icons, MapCheck LM1 holds it
+                                   icons, MapCheck LM1 holds it; since MWT1 (2026-11-30) the world's part
+                                   is read by the map's worker and drawn when it is there (Away, Near)
+        EarthMemory.java           what the Earth's data and worlds keep in memory, looked up with no lock,
+                                   and the ceiling that none of their locks is held under (MWT1)
+        MapWaitCheck.java, ui/MapWaitBench.java
+                                   the map never waits for the Earth's picture (MWT1): reads held as
+                                   long as the check needs, the order of events judged and no time
         CityRuns.java              the city's highways and railway (0.7.89): laid city-wide, month by
                                    month, on corridors from the founding site's lines - straight by
                                    preference, never moved, the newest end taken first - with the
@@ -982,7 +994,10 @@ adds its line here, not in `CLAUDE.md`.
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,
-                                   GlobePicture); the record it fills is Founding.java), and ConstructionScreen.java (the Build
+                                   GlobePicture); the record it fills is Founding.java), and OpeningPolicies.java
+                                   (FO2: the popup after it, the PROMISES pages' own cards staged before the
+                                   first month, Start or Skip) with OpeningBench.java (the real window from its
+                                   main menu for OpeningPoliciesCheck), and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the
                                    decision flags, full screen), and FundScreen.java (the city's fund as a
@@ -1012,7 +1027,10 @@ adds its line here, not in `CLAUDE.md`.
                                    line on top, Esc and the number keys, the zoom in the map's gutter; the rail's minimap,
                                    0.7.134 to UX2, went with it, MiniMapFrame's arithmetic staying for the map) with
                                    FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
-                                   from outside), and NeedsBar.java (UX4, 2026-11-30: the needs sidebar at the window's right
+                                   from outside), and MapCards.java (UX5: the clicked building's card and the lit set's legend over
+                                   the ground, the pages' sets, "On the map") with MapLit.java (the set drawn over the map's own
+                                   picture: outlines, tiles past 4,000 boxes, districts far out) and MapBench.java (the map clicked
+                                   and read in FrameBench's window for MapHooksCheck, UiSteadyCheck and the pictures), and NeedsBar.java (UX4, 2026-11-30: the needs sidebar at the window's right
                                    edge - eleven circles, words and figures, CityNeeds.rings(), each need's one verdict as
                                    Build's and the Services rings read it - the circles alone in the gutter under the wide
                                    sheet) with NeedsBench.java (its handles, and the other screens' rings, for

@@ -48,7 +48,7 @@ import java.util.Set;
  *      research, or an empty one, every reading is history's; the planners' pure cores (canRun, best, judge) and the game layer agree.
  *  10. REPRODUCIBLE. The same months, researchers and seed find the same codes in the same months; another seed does not; a run saved, restored
  *      and continued finds what the uninterrupted one does; a malformed save entry is skipped.
- *  11. A NEW GAME CLEARS IT. Grants, posts, piles and finds are gone after newGame().
+ *  11. A NEW GAME CLEARS IT. Grants, posts, piles and finds are gone after newGame(), the research the new city's own.
  *
  * Slice B, the research in the city's month (Game.nextMonth() strikes the posts, getJobs() counts them, advanceDemographics() pays and works them,
  * finalUpdateEconomy() settles the treasury's line; DataSave, Inbox; TaxPolicy.bringForward() until OP1); each section plays a village with a University:
@@ -860,9 +860,10 @@ public class DiscoveryCheck {
         check("...and the template's own reading, history's, is unchanged", !brick.knownAt(month) && brick.knownAt(month, research));
 
         quietly(g::newGame);
-        check("after a new game the same research object has no grant, no post, no work piled and nothing found",
-                g.getResearch() == research && research.isEmpty() && research.grant(Field.ENGINEERING) == 0 && research.grant(Field.LAW) == 0
-                        && research.posts(Field.ENGINEERING) == 0 && research.piles().isEmpty() && research.foundHere().isEmpty());
+        Research again = g.getResearch();
+        check("after a new game the game's research is the new city's own (NGR1) and has no grant, no post, no work piled and nothing found",
+                again != research && again.isEmpty() && again.grant(Field.ENGINEERING) == 0 && again.grant(Field.LAW) == 0
+                        && again.posts(Field.ENGINEERING) == 0 && again.piles().isEmpty() && again.foundHere().isEmpty());
         BuildingsTemplate brickAgain = g.getBuildingManager().getTemplate(79), grainAgain = g.getBuildingManager().getTemplateByName("Grain Farm");
         check("...and the city is back to history's reading: the Small Cracking Unit is unknown and the tractor NOT_KNOWN again",
                 !g.knows(brickAgain) && EquipmentFit.verdictForNew(g, grainAgain, grainAgain.getEquipment("tractor")).kind() == EquipmentFit.Kind.NOT_KNOWN);

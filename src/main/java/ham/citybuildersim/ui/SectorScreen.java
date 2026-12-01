@@ -55,9 +55,17 @@ final class SectorScreen {
     /** The nodes this screen made at its last draw, handed back to it at the next (KP4; study UP4, docs/studies/spec-screens-in-place.md). */
     final Kept.Pool pool = new Kept.Pool();
 
-    /** Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). */
+    /** Every node is made new at the next draw: another city opened (UserInterface.anotherCity()). The business open is the new city's of the same trade: the last city's was drawn on (NGR1). */
     void forget() {
         pool.forget();
+        if (openSector != null) openSector = ui.game.getSectors().byKey(openSector.key());
+    }
+
+    /** Another city opened (UserInterface.leaveTheLastCity()): no Fit was refused in it, and no month of it has been drawn. */
+    void leaveCity() {
+        fitRefusedKey = fitRefused = null;
+        fitRefusedMonth = -1;
+        drawnAt.clear();
     }
 
     /* =====================================================================

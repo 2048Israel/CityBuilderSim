@@ -75,6 +75,11 @@ final class PartnersPage {
     /** The nation shown: its number from 1, or 0 for the table. */
     int nation = 0;
 
+    /** Another city opened (TradeScreen.leaveCity()): the table. */
+    void leaveCity() {
+        nation = 0;
+    }
+
     /** The span the table is of, and the good the board is of (null: the largest sold). Not private (KP6): KeptBench puts them where a chip would. */
     PartnersView.Span span = PartnersView.Span.MONTH;
     Good good;
