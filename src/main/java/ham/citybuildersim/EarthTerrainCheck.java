@@ -2468,9 +2468,9 @@ public class EarthTerrainCheck {
         EarthData again = EarthData.open(EarthData.locate());
         String againId = EarthTerrain.use(again);
         EarthTerrain pe = new EarthTerrain(World.Key.earth(0, 0, 0, againId));
-        int perDeg = 60 / GlobePicture.ARCMIN, bandRows = GlobePicture.BAND_DEG * perDeg, cols = 360 * perDeg;
+        int bandDeg = 10, perDeg = 60 / GlobePicture.ARCMIN, bandRows = bandDeg * perDeg, cols = 360 * perDeg;
         byte[] bandPlain = new byte[cols * bandRows], bandWith = new byte[bandPlain.length], bandRelief = new byte[bandPlain.length];
-        int row0 = (90 - 50) / GlobePicture.BAND_DEG * bandRows;   // the band 50 N to 40 N: the Alps, the Pyrenees, the Pamirs' foot
+        int row0 = (90 - 50) / bandDeg * bandRows;   // the band 50 N to 40 N: the Alps, the Pyrenees, the Pamirs' foot
         long t0 = System.nanoTime();
         pe.farTerrain(pe.grid(GlobePicture.ARCMIN, row0, bandRows), bandPlain);
         double plainBand = (System.nanoTime() - t0) / 1e6;
