@@ -636,8 +636,10 @@ owner's row, an empty lease kept), BondMarket 4 (a sale's seller not folded, no 
 ## Where I am (2026-12-01)
 
 0.9.241 merged; AP11 in, read by REV-HO1-C (third look: SHIP, no P1; its four P2s mended: the fourth contracts' array asked, the placeholders filled, the
-sentence on a saved sum, a whole row's title gone whole). HomeMarketCheck 1-42 (1,322 checks). Left: the named harnesses on the box as it frees, MKR2, SW2,
-EDU2 and BKH1 ahead of this batch's 80, then the 80, the dry run.
+sentence on a saved sum, a whole row's title gone whole). HomeMarketCheck 1-42 (1,322 checks). Green on 0.9.241, on the laptop (the box was taken): HomeMarket,
+SaveFile, NewGame, Parking, BankRules, PowerDraw, PowerWires, Substation, TownGrid, HouseholdFlow, Reload, IssueCap, BondPremium, LongPlaytest (2,405 months, 714 s),
+Denomination known reds only; before that merge Bond, HousingMarket, HousingDoor and CreditCrunch known reds only. Left: one merge when MKR2, SW2, EDU2 and BKH1 have
+shipped (MKR2's is rehearsed: HouseholdBalance's three hunks and Game's two keep both sides, BondPremiumCheck and IssueCapCheck take MKR2's lines), the 80, pick ALL, the dry run.
 
 - **A demolition over a family's home** (HousingDoorCheck's fire crashed: "Housing titles prevent removal"; play reached the same throw). The city's
   buy-out (Game.buyOutAndDemolish) pays the sector for a building it owns; with families' titles in the class, an order for more than Real Estate holds whole
