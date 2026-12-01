@@ -9443,6 +9443,9 @@ public class BuildingManager {
         return total;
     }
 
+    /** The officers of the founding constabulary (UX9): not a building, on nobody's payroll (SafetyType.foundingCapacity()), one endowment's for each founding the city holds (FW9). */
+    public double getFoundingOfficers() { return SafetyType.POLICE.foundingCapacity() * foundingEndowments; }
+
     /** The wage bill of just the police, or just the prisons. */
     public double getSafetyPayroll(SafetyType safety, double[] wagePerType, double[] jobFillRate) {
         if (safety == null || safety == SafetyType.NONE || wagePerType == null) return 0;
