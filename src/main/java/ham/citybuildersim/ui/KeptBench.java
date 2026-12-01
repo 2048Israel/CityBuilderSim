@@ -3672,7 +3672,7 @@ public final class KeptBench {
     public Page debtResult() {
         FinancesScreen s = ui.financesScreen;
         return new Page("the debt result menu", "showDebtResultMenu", () -> s.pool,
-                pool -> timed(pool, () -> s.drawDebtResult(bookedQuote, bookedForeign, bookedMoney, bookedSummary)), s::forget);
+                pool -> timed(pool, () -> s.drawDebtResult(bookedQuote, bookedForeign, bookedMoney, bookedSummary, null)), s::forget);
     }
 
     /* =====================================================================

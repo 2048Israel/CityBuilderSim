@@ -17,7 +17,8 @@ import java.util.List;
  *
  * WHAT IS QUOTED IS WHAT IS BOOKED. Every booking door of Game strikes its quote again on the city as it is, so a price read before a
  * month turned and pressed after it would book another one. issue() is handed the quote the player saw: it strikes the sale again, books
- * it only when it is that quote to the last bit, and otherwise books nothing and hands back today's.
+ * it when it is that quote, or books today's where a month turned under the press and today's is no worse for the city than the one shown,
+ * within PRESS_TOLERANCE; past that it books nothing and hands back today's.
  *
  * Nothing here is saved and nothing here moves a month: the figures are read, and the handlers are the ones every other borrower uses.
  */
@@ -36,6 +37,13 @@ public final class Borrowing {
 
     /** What issue() says when the quote pressed is no longer the quote. */
     public static final String STALE = "The quote moved: nothing was borrowed. This is today's.";
+
+    /**
+     * How far the rate may have moved against the city between the quote shown and the press for today's to be booked all the same: a
+     * quarter of a point. Jerus plays at speed, where a month turns under the screen: on the playtest's city the quote a month later is within
+     * a hundredth of a point of the last in about four months of ten, and within this in about nine (UX15, 440 months, ten kinds of ask).
+     */
+    public static final double PRESS_TOLERANCE = 0.0025;
 
     /** ...and what it says of a sale that does not cover its own fixed cost. */
     public static final String NOTHING_RAISED = "Nothing is raised after the fixed cost: nothing was borrowed.";
@@ -377,17 +385,38 @@ public final class Borrowing {
 
     /* ============================ the one door ============================ */
 
+    /** What PRESS_TOLERANCE of rate is worth of a price: on a par bond of this rate and these years, as a share of it. */
+    static double toleranceInPrice(double rate, double years) {
+        return PRESS_TOLERANCE * (Math.abs(rate) < 1e-9 ? years : (1 - Math.pow(1 + rate, -years)) / rate);
+    }
+
     /**
-     * Books the ask at the quote the player was shown, and nothing else: the sale is struck again on the city as it is, and where it is not
-     * that quote to the last bit - a month turned under it, or the city moved - nothing is booked and today's quote is handed back. Booked,
-     * the market is handed the city's books again, so the rate, the rating and the debt the screens read next are the ones the quote named.
+     * Whether a press on the quote shown may book today's: the same paper, and no figure the player read worse for the city than it was shown
+     * by more than PRESS_TOLERANCE of rate - the rate, what reaches the treasury, the face owed and each month's cost. Better is always taken.
+     */
+    public static boolean within(Ask ask, DebtQuote now, DebtQuote shown) {
+        if (!raises(now) || !raises(shown)) return false;
+        double price = toleranceInPrice(shown.marketRate(), ask.months() / 12.0);
+        return now.instrument().equals(shown.instrument()) && now.duration() == shown.duration() && now.callable() == shown.callable()
+                && now.marketRate() <= shown.marketRate() + PRESS_TOLERANCE
+                && now.cashReceived() >= shown.cashReceived() * (1 - price)
+                && now.faceValue() <= shown.faceValue() * (1 + price)
+                && now.monthlyInterest() <= shown.monthlyInterest() + PRESS_TOLERANCE * shown.faceValue() / 12;
+    }
+
+    /**
+     * Books the ask as the player was shown it: the sale is struck again on the city as it is, and where it is not that quote to the last bit
+     * - a month turned under it, or the city moved - today's is booked if it is within() the one shown, as a desk fills a limit, and otherwise
+     * nothing is and today's is handed back. Booked, the market is handed the city's books again, so the rate, the rating and the debt the
+     * screens read next are the ones the quote booked named.
      */
     public static Booked issue(Game game, Ask ask, DebtQuote shown) {
         if (ask.abroad() && !game.getDebtManager().foreignWindowOpen()) {
             return new Booked(false, false, null, "No lender abroad will take this paper: " + game.getDebtManager().foreignWindowReason() + ".");
         }
         DebtQuote now = quote(game, ask);
-        if (!same(now, shown)) return new Booked(false, true, now, STALE);
+        boolean moved = !same(now, shown);
+        if (moved && !within(ask, now, shown)) return new Booked(false, true, now, STALE);
         if (!sells(now)) return new Booked(false, false, now, "Nothing issued.");
         if (!raises(now)) return new Booked(false, false, now, NOTHING_RAISED);
         double lot = lot(game, ask);
@@ -403,6 +432,6 @@ public final class Borrowing {
                 };
         game.priceTheDebtMarket();
         game.getDebtManager().updateInterest();
-        return new Booked(words != null && words.endsWith(now.summary()), false, now, words);
+        return new Booked(words != null && words.endsWith(now.summary()), moved, now, words);
     }
 }

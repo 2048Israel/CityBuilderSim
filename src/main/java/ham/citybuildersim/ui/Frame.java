@@ -281,7 +281,7 @@ final class Frame {
                 AlertRow.CLOSE_ROOM + (narrowPage() ? AlertRow.FOLD_ROOM : 0));
         needs.place(map, !menu && map != null && !cinematic, now == WIDE);
         Pieces.showIf(borrowDock, now == PANEL && borrowing() && !cinematic);
-        ticket.place(now == ON_GROUND && GROUND.equals(screen) && !tools && !cinematic);
+        ticket.place(now == ON_GROUND && GROUND.equals(screen) && !tools && !cinematic, now == PANEL || now == WIDE);
         cards.place(modeName());
     }
 

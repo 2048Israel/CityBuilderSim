@@ -1567,7 +1567,8 @@ public class NationalAccounts {
         return (annual > 0) ? (getTotalRevenue() * 12) / annual : 0;
     }
 
-    public double getDebtToGdp(double debt) {
+    /** A debt over the output recorded in the last twelve months, unscaled: a first year's is over the months it has. The city's debt to GDP is Game.getDebtToGdp(), over getAnnualisedGdp(); they are one from the twelfth month on. */
+    public double debtToRecordedYear(double debt) {
         double annual = getAnnualGdp();
         return (annual > 0) ? debt / annual : 0;
     }

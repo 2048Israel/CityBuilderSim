@@ -217,6 +217,40 @@ public final class BorrowCheck {
         return b[0];
     }
 
+    /** What a point of rate is worth of a par bond's price at this rate over these years: the annuity, year by year. */
+    static double par(double rate, double years) {
+        double sum = 0;
+        int whole = (int) Math.floor(years);
+        for (int y = 1; y <= whole; y++) sum += Math.pow(1 + rate, -y);
+        // The part of a year over, as the closed form has it.
+        double part = years - whole;
+        return part < 1e-9 ? sum : (1 - Math.pow(1 + rate, -years)) / rate;
+    }
+
+    /** Today's quote against the one shown, worked out here: the same paper and no figure worse for the city by more than the tolerance of rate. */
+    static boolean stands(Borrowing.Ask a, DebtQuote now, DebtQuote shown) {
+        double tol = Borrowing.PRESS_TOLERANCE, price = tol * par(shown.marketRate(), a.months() / 12.0);
+        return Borrowing.raises(now) && now.instrument().equals(shown.instrument()) && now.duration() == shown.duration() && now.callable() == shown.callable()
+                && now.marketRate() - shown.marketRate() <= tol && 1 - now.cashReceived() / shown.cashReceived() <= price
+                && now.faceValue() / shown.faceValue() - 1 <= price && now.monthlyInterest() - shown.monthlyInterest() <= tol * shown.faceValue() / 12;
+    }
+
+    /** Today's quote as it would have been shown with its rate, its cash and face scaled, and its month moved. */
+    static DebtQuote shown(DebtQuote q, double rate, double cash, double face, double month) {
+        return new DebtQuote(q.instrument(), q.duration(), q.requested(), rate, q.rateBefore(), q.faceValue() * face, q.cashReceived() * cash, q.monthlyInterest() + month, q.totalCost(),
+                q.auction(), q.coupon(), q.callable(), q.firstCallMonth());
+    }
+
+    /** A press on a quote shown, made from today's: today's is booked, or nothing moves. */
+    static void pressed(Game g, Borrowing.Ask a, String label, boolean books, java.util.function.UnaryOperator<DebtQuote> shown) {
+        rich(g);
+        DebtQuote now = Borrowing.quote(g, a);
+        double cash = g.getCash(), debt = g.getCityDebt();
+        Borrowing.Booked b = booked(g, a, shown.apply(now));
+        boolean none = !b.issued() && b.stale() && g.getCash() == cash && g.getCityDebt() == debt && Borrowing.STALE.equals(b.words());
+        check(label, books ? b.issued() && b.stale() && Borrowing.same(b.quote(), now) : none);
+    }
+
     /** Every one of these sold, the ones that went wrong named. */
     static void allSell(String label, Game g, List<Borrowing.Ask> asks) {
         int wrong = 0;
@@ -398,21 +432,45 @@ public final class BorrowCheck {
             rich(t);
             DebtQuote fresh = Borrowing.quote(t, first);
             check("fixture: the month moved the quote: " + name(first), Borrowing.sells(old) && !Borrowing.same(old, fresh));
+            // A press a month turned under: today's if no figure is worse by more than the tolerance, as this file works it out.
             double before = t.getCash(), debt = t.getCityDebt();
             int pieces = t.getDebtManager().getDebt().size();
+            boolean stands = stands(first, fresh, old);
             Borrowing.Booked b = booked(t, first, old);
-            check("...pressed after it, the old quote books nothing: the cash, the debt and the pieces are where they were",
-                    !b.issued() && b.stale() && t.getCash() == before && t.getCityDebt() == debt && t.getDebtManager().getDebt().size() == pieces);
-            check("...and today's is handed back, which is a fresh one", Borrowing.same(b.quote(), fresh) && Borrowing.STALE.equals(b.words()));
-            String said = sale(t, first);
-            check("...and pressing that books it" + (said == null ? "" : " - " + said), said == null);
+            if (stands) {
+                check("...pressed after it, today's is no worse within the tolerance and is what is booked, to the cent", b.issued() && b.stale() && Borrowing.same(b.quote(), fresh)
+                        && (first.abroad() || Math.abs(t.getCash() - before - fresh.cashReceived()) < CENT));
+            } else {
+                check("...pressed after it, the old quote books nothing: the cash, the debt and the pieces are where they were",
+                        !b.issued() && b.stale() && t.getCash() == before && t.getCityDebt() == debt && t.getDebtManager().getDebt().size() == pieces);
+                check("...and today's is handed back, which is a fresh one", Borrowing.same(b.quote(), fresh) && Borrowing.STALE.equals(b.words()));
+                String said = sale(t, first);
+                check("...and pressing that books it" + (said == null ? "" : " - " + said), said == null);
+            }
+            // Each figure the player read, at the tolerance's two sides: what was shown set that far from today's.
+            double tol = Borrowing.PRESS_TOLERANCE, years = first.months() / 12.0;
+            for (double side : new double[] {.98, 1.02}) {
+                boolean books = side < 1;
+                String how = books ? ", shown just inside the tolerance, is booked: " : ", shown just past it, is not: ";
+                pressed(t, first, "the rate" + how + name(first), books, q -> shown(q, q.marketRate() - side * tol, 1, 1, 0));
+                pressed(t, first, "the cash" + how + name(first), books, q -> shown(q, q.marketRate(), 1 / (1 - side * tol * par(q.marketRate(), years)), 1, 0));
+                pressed(t, first, "the face" + how + name(first), books, q -> shown(q, q.marketRate(), 1, 1 / (1 + side * tol * par(q.marketRate(), years)), 0));
+                pressed(t, first, "the month's cost" + how + name(first), books, q -> shown(q, q.marketRate(), 1, 1, -side * tol * q.faceValue() / 12));
+            }
+            pressed(t, first, "a quote better in every figure is booked: " + name(first), true, q -> shown(q, q.marketRate() + 10 * tol, .5, 2, q.faceValue()));
+            pressed(t, first, "another paper's quote is not: " + name(first), false, q -> new DebtQuote("Term".equals(q.instrument()) ? "Serial" : "Term", q.duration(), q.requested(),
+                    q.marketRate(), q.rateBefore(), q.faceValue(), q.cashReceived(), q.monthlyInterest(), q.totalCost(), q.auction(), q.coupon(), q.callable(), q.firstCallMonth()));
+            pressed(t, first, "nor another term's: " + name(first), false, q -> new DebtQuote(q.instrument(), q.duration() + 1, q.requested(),
+                    q.marketRate(), q.rateBefore(), q.faceValue(), q.cashReceived(), q.monthlyInterest(), q.totalCost(), q.auction(), q.coupon(), q.callable(), q.firstCallMonth()));
+            pressed(t, first, "nor one that could be called where this cannot: " + name(first), false, q -> new DebtQuote(q.instrument(), q.duration(), q.requested(),
+                    q.marketRate(), q.rateBefore(), q.faceValue(), q.cashReceived(), q.monthlyInterest(), q.totalCost(), q.auction(), q.coupon(), !q.callable(), q.firstCallMonth()));
         }
         rich(t);
         Borrowing.Ask one = home(t, "Term", 20, fill, false), other = home(t, "Serial", 10, fill, false);
         DebtQuote seen = Borrowing.quote(t, one);
         check("fixture: another sale is made under the quote", booked(t, other, Borrowing.quote(t, other)).issued());
         Borrowing.Booked moved = booked(t, one, seen);
-        check("a sale that moved the city's price under the quote stops it too", !moved.issued() && moved.stale() && Borrowing.same(moved.quote(), Borrowing.quote(t, one)));
+        check("a sale that moved the city's price under the quote is the same: past the tolerance it stops it, within it today's is booked", moved.stale() && moved.issued() == stands(one, moved.quote(), seen));
         check("nothing asked, no quote and nothing booked", Borrowing.quote(t, one.with(0)) == null && !booked(t, one.with(0), null).issued());
         Borrowing.Ask away = abroad(t, "Term", "USD", 10, false);
         DebtQuote awayQuote = Borrowing.quote(t, away);

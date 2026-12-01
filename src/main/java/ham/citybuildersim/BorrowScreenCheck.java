@@ -36,10 +36,12 @@ import java.util.List;
  *   3. ONE SCREEN, TWO DOORS. The ask on the ticket is the page's and the page's the ticket's, through the ticket's link, the page's
  *      door, Finances' hub's and the method a console calls.
  *
- *   4. A QUOTE THAT MOVED IS NOT BOOKED. A month between the draw and the press books nothing, says so, and shows today's, which books.
+ *   4. A QUOTE THAT MOVED UNDER THE PRESS is booked at today's where that is no worse within Borrowing.PRESS_TOLERANCE, and says so. Past it
+ *      nothing is booked: it says so until the next press, a month or not, shows today's, and the button is off for a beat, so a hand's
+ *      second click books no quote unread; the press after it books.
  *
  *   5. THE AMOUNT: every preset sets the model's figure, what is typed is asked for, what cannot be read is refused and leaves the ask,
- *      and emptied nothing is asked.
+ *      and emptied nothing is asked. Typed and not entered when Borrow is pressed, it is asked for and its quote shown, and nothing is booked.
  *
  *   6. WHAT IS NOT TO BE HAD has no press and says why: the home kinds abroad, the call on a bond too short for one, the window shut, an
  *      ask past every bid, which offers what they cover, and a sale that raises nothing.
@@ -49,10 +51,13 @@ import java.util.List;
  *      cut short, and the toasts over it. Esc, its mark and a page close it; the menu only hides it.
  *
  *   8. A DRAW IN THE SAME MONTH sets no style, text, graphic, padding or width again, on the docked quote (the page in the window is
- *      KeptCheck 92's) or on the ticket.
+ *      KeptCheck 92's) or on the ticket; and the months the clock lands keep every node of either.
  *
  *   9. ANOTHER CITY starts with nothing asked and the ticket closed, More as the player left it; a replay's other month of the city keeps
  *      the ask and the ticket.
+ *
+ *  10. THE PRESS AT SPEED. The window's own clock at 10x, 20x and 50x, the mouse down on Borrow and up again: no month lands between them,
+ *      a press books nothing only where today's quote is past the tolerance of the one drawn, and most book.
  */
 public class BorrowScreenCheck {
 
@@ -244,6 +249,13 @@ public class BorrowScreenCheck {
         return wrong.isEmpty() ? null : wrong.toString();
     }
 
+    /** Whether Borrow pressed brings in what that quote says. */
+    static boolean pressBooks(On on, DebtQuote q) throws Exception {
+        double cash = g.getCash();
+        quietly(() -> b.borrow(on));
+        return Math.abs(g.getCash() - cash - q.cashReceived()) < Math.max(BorrowCheck.CENT, 1e-11 * Math.abs(cash));
+    }
+
     static void books(On on) throws Exception {
         List<Borrowing.Ask> asks = List.of(home("Note", 6, false), home("Term", 10, false), home("Term", 20, true), home("Serial", 10, false),
                 home("Float", 5, false), home("Linked", 10, false), abroad("Term", "EUR", 10, false), abroad("Note", "JPY", 12, true));
@@ -257,12 +269,105 @@ public class BorrowScreenCheck {
         check("...and the month after closes in the money audit", BorrowCheck.closes(g));
     }
 
+    /** Whether the page's strip writes the city as the quote's effect has it before the sale, says which debt that is, and what it pays already. */
+    static boolean strip(On on, Borrowing.Effect e) throws Exception {
+        List<String> says = b.says(on);
+        int owed = Collections.indexOfSubList(says, List.of("OWED", BorrowBench.money(e.debtBefore())));
+        int rate = Collections.indexOfSubList(says, List.of("THE RATE", BorrowBench.percent(e.rateBefore())));
+        return owed >= 0 && says.get(owed + 2).startsWith(BorrowBench.owedWords()) && rate >= 0 && says.get(rate + 2).startsWith("rated " + e.ratingBefore() + "\n")
+                && Collections.indexOfSubList(says, List.of("COUPON", BorrowBench.money(g.getDebtManager().getMonthlyCoupon()))) >= 0;
+    }
+
+    /** A line reopened is quoted for the months it has left, by name on each surface. */
+    static void reopened() throws Exception {
+        month();
+        ready();
+        for (On on : On.values()) {
+            b.open(on);
+            b.set(home("Term", 10, false));
+            Borrowing.Ask a = b.ask();
+            DebtQuote q = BorrowCheck.games(g, a);
+            Debt line = null;
+            for (Borrowing.TermChoice c : Borrowing.terms(g, a, q)) if (c.term() == a.term()) line = c.reopens();
+            int left = line == null ? -1 : line.getMaturityMonth() - g.getMonth();
+            check(on + ": fixture: a ten-year bond sold now reopens a line with less than its ten years left", left > 108 && left < a.months(), String.valueOf(left));
+            String runs = "9 years " + (left - 108) + (left == 109 ? " month" : " months");
+            List<String> says = b.quoteSays(on);
+            check(on + ": ...and its interest in all and its button say how long that is", says.stream().anyMatch(w -> w.startsWith("over the " + runs) || w.equals("over " + runs))
+                    && says.contains("Borrow " + BorrowBench.in(a, q.cashReceived()) + " for " + runs) && says.stream().noneMatch(w -> w.contains("10 years") && !w.contains("year 10")), runs + " " + says);
+        }
+    }
+
     static void month() throws Exception {
         quietly(() -> b.change(() -> {
             BorrowCheck.open(g);
             g.toggleNextMonth();
             BorrowCheck.open(g);
         }));
+    }
+
+    /** A press the city moved under: the ask, the quote pressed and today's, the books at the press, and whether the button was off for the click after it. */
+    record Moved(Borrowing.Ask ask, DebtQuote old, DebtQuote now, double cash, double debt, int pieces, boolean off) { }
+
+    /** A floating-rate note asked for on a surface - its rate follows the dial - the dial moved under the press of it, and the press. */
+    static Moved moved(On on, double dial) throws Exception {
+        ready();
+        b.open(on);
+        b.set(home("Float", 5, false));
+        Borrowing.Ask a = b.ask();
+        DebtQuote old = b.shown();
+        DebtQuote[] now = {null};
+        double[] books = new double[2];
+        int pieces = g.getDebtManager().getDebt().size();
+        boolean[] off = {false};
+        quietly(() -> off[0] = b.borrowAfter(on, () -> {
+            g.getDebtManager().setPolicyRate(dial);
+            now[0] = BorrowCheck.games(g, a);
+            books[0] = g.getCash();
+            books[1] = g.getCityDebt();
+        }));
+        return new Moved(a, old, now[0], books[0], books[1], pieces, off[0]);
+    }
+
+    /* ----- the press at speed ----- */
+
+    /** Presses a speed is tried with on each surface, and how long the mouse is down for one (ms): longer than a month at the top speed. */
+    static final int PRESSES = 6;
+    static final long HELD_MS = 150;
+
+    /** Presses at a speed: at least `book` of them must book, and one that does not must have been past the tolerance, as BorrowCheck works it out. */
+    static void atSpeed(On on, double speed, int book) throws Exception {
+        int booked = 0, under = 0, moved = 0;
+        List<String> wrong = new ArrayList<>();
+        for (int i = 0; i < PRESSES; i++) {
+            ready();
+            b.open(on);
+            b.waitForButton(on, 2_000);
+            b.set(home("Term", 10, false));
+            int from = g.getMonth();
+            b.clock(speed);
+            // Pressed while the clock runs, a month landed and at no month's beat.
+            for (int k = 0; k < 200 && FollowBench.fx(() -> g.getMonth()) == from; k++) Thread.sleep(25);
+            Thread.sleep(20 + 37 * i);
+            DebtQuote pressed = b.handDown(on);
+            int down = FollowBench.fx(() -> g.getMonth());
+            double cash = FollowBench.fx(() -> g.getCash());
+            Thread.sleep(HELD_MS);
+            int up = FollowBench.fx(() -> g.getMonth());
+            Borrowing.Ask ask = b.ask();
+            DebtQuote today = FollowBench.fx(() -> BorrowCheck.games(g, ask));
+            boolean[] did = {false};
+            did[0] = b.handUp();
+            b.clock(0);
+            if (up != down) under++;
+            if (down > from) moved++;
+            if (did[0]) booked++;
+            else if (pressed == null || BorrowCheck.stands(ask, today, pressed)) wrong.add("nothing booked at month " + down + ": " + b.quoteSays(on));
+        }
+        check(on + " at " + BorrowBench.speed(speed) + ": fixture: the clock was running: months landed before " + moved + " of " + PRESSES + " presses", moved >= PRESSES / 2);
+        check(on + " at " + BorrowBench.speed(speed) + ": no month lands while Borrow is held down", under == 0, under + " of " + PRESSES);
+        check(on + " at " + BorrowBench.speed(speed) + ": " + booked + " of " + PRESSES + " presses book, and one that does not was past the tolerance", booked >= book && wrong.isEmpty(),
+                String.join("\n    ", wrong));
     }
 
     /* ----- what stands where ----- */
@@ -334,8 +439,22 @@ public class BorrowScreenCheck {
             check(on + ": " + t.options + " options asked for by their tiles, each quote on show Game's own for those terms, line for line", t.options > (on == On.PANEL ? 100 : 40) && t.wrong.isEmpty(), t.first());
         }
 
+        for (On on : List.of(On.PANEL, On.WIDE)) {
+            b.open(on);
+            b.set(home("Term", 10, false));
+            double wealth = g.getCash();
+            b.change(() -> g.setCashForTest(-.4 * g.getEconomyManager().getNationalAccounts().getAnnualisedGdp()));
+            Borrowing.Effect e = Borrowing.effect(g, b.ask(), b.shown());
+            check(on + ": fixture: overdrawn, the rate the books are priced at is not the standing one", !BorrowBench.percent(e.rateBefore()).equals(BorrowBench.percent(g.getInterestRate())));
+            check(on + ": ...and the strip's debt, rate and rating are the quote's before", strip(on, e) && missing(on, b.ask(), b.shown()).isEmpty(), b.says(on).toString());
+            b.set(b.ask().with(0));
+            check(on + ": ...and with nothing asked", strip(on, Borrowing.effect(g, b.ask(), null)), b.says(on).toString());
+            b.change(() -> g.setCashForTest(wealth));
+        }
+
         out.println("--- 2. the button books what is shown ---");
         for (On on : On.values()) books(on);
+        reopened();
 
         out.println("--- 3. one screen, two doors ---");
         ready();
@@ -357,32 +476,45 @@ public class BorrowScreenCheck {
         b.press(On.TICKET, "the whole page ›");
         check("asked abroad on the ticket, the page opens abroad", away.abroad() && b.ask().equals(away) && missing(On.PANEL, away, BorrowCheck.games(g, away)).isEmpty(), b.ask().toString());
         b.hub();
+        check("Finances' own OWED says it is the paper alone, where Borrow's is all that is owed", b.says(On.WIDE).stream().anyMatch(w -> w.startsWith("the paper at face, ")), b.says(On.WIDE).toString());
         b.press(On.PANEL, "Quick borrow ›");
         check("Finances' own page has the ticket's door", b.ticketOut() && b.ask().equals(away));
         check("...where the ticket keeps its money chips", b.pressable(On.TICKET, BorrowBench.moneyChip("CHF")));
 
-        out.println("--- 4. a quote that moved is not booked ---");
+        out.println("--- 4. a quote that moved under the press ---");
         for (On on : List.of(On.PANEL, On.TICKET)) {
+            double dial = g.getDebtManager().getPolicyRate();
+            // Past the tolerance.
+            Moved up = moved(on, dial + .01);
+            check(on + ": fixture: the dial a point up moves the quote past the tolerance: the month's cost", !BorrowCheck.stands(up.ask, up.now, up.old)
+                    && up.now.monthlyInterest() > up.old.monthlyInterest() + Borrowing.PRESS_TOLERANCE * up.old.faceValue() / 12);
+            check(on + ": ...and the press books nothing, nor the second click on its heels: the button is off", up.off && g.getCash() == up.cash && g.getCityDebt() == up.debt
+                    && g.getDebtManager().getDebt().size() == up.pieces);
+            check(on + ": ...it says so, and shows today's", b.quoteSays(on).contains(Borrowing.STALE) && missing(on, up.ask, up.now).isEmpty(), b.quoteSays(on).toString());
+            month();
             ready();
-            b.open(on);
-            b.set(home("Term", 10, false));
-            Borrowing.Ask a = b.ask();
-            DebtQuote old = b.shown();
-            int pieces = g.getDebtManager().getDebt().size();
-            double[] was = new double[2];
-            quietly(() -> b.borrowAfter(on, () -> {
-                BorrowCheck.open(g);
-                g.toggleNextMonth();
-                ready();
-                was[0] = g.getCash();
-                was[1] = g.getCityDebt();
-            }));
-            check(on + ": a month between the draw and the press moves the quote, and books nothing", !Borrowing.same(old, BorrowCheck.games(g, a))
-                    && g.getDebtManager().getDebt().size() <= pieces && g.getCash() == was[0] && g.getCityDebt() == was[1]);
-            check(on + ": ...says so, and shows today's", b.quoteSays(on).contains(Borrowing.STALE) && missing(on, a, BorrowCheck.games(g, a)).isEmpty(), b.quoteSays(on).toString());
-            DebtQuote fresh = BorrowCheck.games(g, a);
+            b.change(() -> { });
+            check(on + ": ...still, a month later", b.quoteSays(on).contains(Borrowing.STALE), b.quoteSays(on).toString());
+            long waited = b.waitForButton(on, 10_000);
+            check(on + ": ...the button comes back by itself", waited >= 0);
+            DebtQuote fresh = BorrowCheck.games(g, up.ask);
+            double cash = g.getCash();
             quietly(() -> b.borrow(on));
-            check(on + ": ...which the next press books", Math.abs(g.getCash() - was[0] - fresh.cashReceived()) < BorrowCheck.CENT);
+            check(on + ": ...and the next press books the quote then on show", Math.abs(g.getCash() - cash - fresh.cashReceived()) < BorrowCheck.CENT);
+            check(on + ": ...and the words are gone", !b.says(on == On.PANEL ? On.WIDE : on).contains(Borrowing.STALE));
+            // Within it, and better.
+            for (double by : new double[] {.0005, -.01}) {
+                double from = g.getDebtManager().getPolicyRate();
+                Moved m = moved(on, from + by);
+                String what = on + ": the dial " + (by > 0 ? "five hundredths of a point up" : "a point down");
+                check(what + ", fixture: the quote moved, " + (by > 0 ? "the rate up within the tolerance" : "the rate down"), !Borrowing.same(m.old, m.now)
+                        && (by > 0 ? m.now.marketRate() > m.old.marketRate() && m.now.marketRate() <= m.old.marketRate() + Borrowing.PRESS_TOLERANCE : m.now.marketRate() < m.old.marketRate()));
+                check(what + ": today's is booked, to the cent", Math.abs(g.getCash() - m.cash - m.now.cashReceived()) < BorrowCheck.CENT && g.getDebtManager().getDebt().size() >= m.pieces,
+                        (g.getCash() - m.cash) + " not " + m.now.cashReceived() + " " + b.quoteSays(on));
+                String words = BorrowBench.movedWords(m.old, m.now);
+                check(what + ": ...and it says so", b.says(on == On.PANEL ? On.WIDE : on).stream().anyMatch(w -> w.endsWith(words)), b.says(on == On.PANEL ? On.WIDE : on).toString());
+            }
+            g.getDebtManager().setPolicyRate(dial);
         }
 
         out.println("--- 5. the amount ---");
@@ -411,6 +543,25 @@ public class BorrowScreenCheck {
             check(on + ": what is typed is asked for", b.ask().amount() == 2_500 && "2.5M".equals(b.amount(on)), b.ask().amount() + " " + b.amount(on));
             b.type(on, "a lot");
             check(on + ": what cannot be read is refused, and leaves the ask", b.ask().amount() == 2_500 && b.says(on).contains(BorrowBench.refusal("a lot")), b.says(on).toString());
+            // Typed, not entered, and Borrow pressed: asked for, quoted, not booked.
+            Borrowing.Ask whole = home("Term", 10, false);
+            ready();
+            b.set(whole);
+            double cash = g.getCash();
+            b.typeOnly(on, BorrowBench.amountText(2 * whole.amount()));
+            quietly(() -> b.borrow(on));
+            check(on + ": an amount typed and not entered when Borrow is pressed is asked for, and quoted, and nothing is booked", g.getCash() == cash
+                    && Math.abs(b.ask().amount() - 2 * whole.amount()) < .01 * whole.amount() && b.quoteSays(on).contains(BorrowBench.typedWords())
+                    && missing(on, b.ask(), BorrowCheck.games(g, b.ask())).isEmpty(), b.ask() + " " + b.quoteSays(on));
+            check(on + ": ...and the press after it books that", b.waitForButton(on, 10_000) >= 0 && pressBooks(on, BorrowCheck.games(g, b.ask())));
+            b.open(on);
+            b.set(whole);
+            cash = g.getCash();
+            b.typeOnly(on, "a lot");
+            quietly(() -> b.borrow(on));
+            check(on + ": ...typed and not to be read, it is refused and nothing is booked", g.getCash() == cash && b.ask().equals(whole)
+                    && b.says(on).contains(BorrowBench.refusal("a lot")), b.says(on).toString());
+            b.waitForButton(on, 10_000);
             b.type(on, "");
             check(on + ": emptied, nothing is asked and there is no quote", b.ask().amount() == 0 && b.shown() == null && !b.borrow(on));
             b.change(() -> g.setCashForTest(Founding.WEALTHY_CASH));
@@ -480,6 +631,10 @@ public class BorrowScreenCheck {
         check("the menu hides it", b.ticketBox() == null);
         b.frame.open("ground", null, null);
         check("...and back on the map it is there again", b.ticketOut() && b.ticketBox() != null, b.frame.mode() + " " + b.frame.screen());
+        b.frame.cinematic(true);
+        check("the bare map (Cinematic) hides it", b.ticketBox() == null);
+        b.frame.cinematic(false);
+        check("...and it is there again after", b.ticketOut() && b.ticketBox() != null);
         b.frame.open("finances", null, null);
         check("a page opened over the map closes it", b.ticketBox() == null);
         b.frame.close();
@@ -510,7 +665,27 @@ public class BorrowScreenCheck {
             }
         }
 
+        for (On on : List.of(On.PANEL, On.TICKET)) {
+            ready();
+            b.open(on);
+            b.set(home("Term", 10, false));
+            List<javafx.scene.Node> was = b.nodes(on);
+            int from = g.getMonth();
+            quietly(() -> {
+                b.clock(20);
+                for (int i = 0; i < 400 && FollowBench.fx(() -> g.getMonth()) < from + 2; i++) Thread.sleep(25);
+                b.clock(0);
+            });
+            java.util.Set<javafx.scene.Node> now = Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+            now.addAll(b.nodes(on));
+            List<String> gone = new ArrayList<>();
+            for (javafx.scene.Node n : was) if (!now.contains(n)) gone.add(BorrowBench.name(n));
+            check(on + ": the clock landed " + (g.getMonth() - from) + " months and the " + was.size() + " nodes of it are the nodes they were", g.getMonth() >= from + 2 && was.size() > 40
+                    && gone.isEmpty(), gone.toString());
+        }
+
         out.println("--- 9. another city starts with nothing asked ---");
+        ready();
         b.open(On.TICKET);
         b.set(abroad("Note", "EUR", 12, true));
         check("fixture: a bill is asked for abroad, on the ticket", b.ask().abroad() && b.ask().amount() > 0 && b.ticketOut());
@@ -524,6 +699,12 @@ public class BorrowScreenCheck {
         check("another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed",
                 b.ask().equals(new Borrowing.Ask("Term", null, 10, 0, Auction.Cap.DEFAULT, false, false)) && !b.ticketOut(), b.ask().toString());
         check("...and More as the player left it", b.more() == more);
+
+        out.println("--- 10. the press at speed ---");
+        for (On on : List.of(On.PANEL, On.TICKET)) for (double[] at : new double[][] {{10, 5}, {20, 4}, {BorrowBench.topSpeed(), 3}}) {
+            System.setOut(new PrintStream(OutputStream.nullOutputStream()));
+            try { atSpeed(on, at[0], (int) at[1]); } finally { System.setOut(out); }
+        }
         b.shut();
     }
 }

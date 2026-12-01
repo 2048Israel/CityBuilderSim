@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**285 harness files, 33,431 labelled assertions.** AllChecks runs 285 of them.
+**285 harness files, 33,435 labelled assertions.** AllChecks runs 285 of them.
 
 ## Which harnesses read which class
 
@@ -100,7 +100,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Crime](map/Crime.md) | BuildAdviceCheck, CrimeCheck, EssentialWorksCheck, LongPlaytest, ScaleCheck |
 | [Currency](map/Currency.md) | CurrencyCheck, DenominationCheck, FittingCheck, FormatsCheck, HistoryCheck, KeptCheck, LandClassCheck, LongPlaytest, MaterialsCheck, MoneySignCheck, MoneyWordsCheck, NewGameCheck, ReadPathCheck, SaveFileCheck, YearBookCheck |
 | [DataSave](map/DataSave.md) | CurrencyRegimeCheck, EarthTerrainCheck, FittingCheck, GoldMiningCheck, HistoricalLicenceCheck, HistoricalRecipeCheck, HousingInventoryCheck, LandmassCheck, LicenceFeesCheck, MapCheck, ModernEngineeringCheck, MoneyDatesCheck, MoneySignCheck, PolicyOpenCheck, PopulationCheck, PostwarRecipeCheck, PublicLicenceCheck, RateRuleCheck, ReplayCheck, SaveFileCheck, SaveSlotCheck |
-| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
+| [Debt](map/Debt.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CapitalGainsCheck, CentralBankCheck, CentralBankPaceCheck, ChartCheck, CreditCheck, CurrencyCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, GdpCheck, GovernmentViewCheck, HoldersCheck, IssueCapCheck, KeptCheck, LongPlaytest, NewGameCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, ScaleCheck, SectorStatementCheck, TreasuryCheck, WorksFinanceCheck |
 | [DebtManager](map/DebtManager.md) | AshbourneCheck, AshbourneMendsCheck, AuctionCheck, BankCheck, BankRulesCheck, BondCheck, BondPremiumCheck, BorrowCheck, BuybackCheck, CallCheck, CapitalFlowCheck, CapitalGainsCheck, CardCheck, CarryTradeCheck, CentralBankCheck, CentralBankPaceCheck, CentralBankStatementCheck, CreditCheck, CreditCrunchCheck, CurrencyCheck, CurrencyRegimeCheck, CurveCheck, DebtExchangeCheck, DebtMoneysCheck, DeskCheck, ER1Check, EquityCheck, ExchangeCheck, ExpectationsCheck, FB13Check, FloatLinkCheck, ForeignDebtCheck, GoldStandardCheck, GovernmentViewCheck, GroundSkipCheck, HeldQuotesCheck, HoldersCheck, HousingCheck, HousingDoorCheck, InterestAbroadCheck, IssueCapCheck, KeptCheck, LongPlaytest, MonetaryCheck, MoneyDatesCheck, MoneyWordsCheck, MortgageCheck, OrderDoorCheck, OwnerCheck, PartnersCheck, PegAnchorCheck, PolicyOpenCheck, PolicyPreviewCheck, RateRuleCheck, ReadPathCheck, RestructureCheck, SaveFileCheck, TreasuryCheck |
 | [DebtQuote](map/DebtQuote.md) | AskProceedsCheck, AuctionCheck, AutoBuildCheck, BondPremiumCheck, BorrowCheck, BorrowScreenCheck, BuybackCheck, CallCheck, CreditCheck, CurveCheck, DebtMoneysCheck, FloatLinkCheck, ForeignDebtCheck, FundCheck, HeldQuotesCheck, HoldersCheck, KeptCheck, LandCheck, LongPlaytest, MapCheck, NewGameCheck, PriceLevelCheck, StepsCheck, WorksFinanceCheck |
 | [DebtStatistics](map/DebtStatistics.md) | CardCheck, DebtStatisticsCheck, MoneyWordsCheck, ReadPathCheck |
@@ -3036,7 +3036,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L291 ...nor expensed again the month after
   - L294 ...and the reloaded one expenses the same next month
 
-## BorrowCheck.java - 70 labelled assertions
+## BorrowCheck.java - 71 labelled assertions
 
 > The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one
 > door that books it.
@@ -3052,86 +3052,87 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >      bills and bonds abroad, at the three highest yields - and its quote is Game's own for the same terms, figure for figure; a quote is a
 > ...
 
-- **L239 1. every option's quote**
-  - L241 fixture: the world's moneys are on and the window abroad is open
-  - L247 the old page's options: 20 terms of five kinds at home and 4 of them callable, at three caps; 8 moneys' 10 terms abroad
-  - L265 each is on offer as it is asked: its kind, its term, its call, its money
-  - L266 each quote sells something
-  - L267 each quote is Game's for the same terms, figure for figure, its schedule too
-  - L268 each quote struck twice is the same to the bit
-  - L269 quoting them all moved nothing: the cash, the paper, the month
-  - L286 each term's figure is the ledger's fair yield for the amount, the chosen one the sale's own
-  - L287 ...a floater's the margin, a linker's the real coupon and the inflation it prices, abroad the quote for that term
-  - L300 each money's figure is what the world lends this ask at in it, carried over, and with nothing asked its curve
-  - L304 ...and so are the terms abroad
-- **L306 2. every option issued**
-  - L308 at home, every kind and term, callable and not: the cash, the face, the coupon, the cost, the debt, the ratio, the rate, the rating
-  - L310 ...again, the bonds reopening the lines just sold, with no highest yield
-  - L311 abroad, every money's bills and bonds, the money spent
-  - L312 abroad, every money's bills and bonds, held as reserves
-  - L318 fixture: a sale
-  - L321 ...and its books are the effect's
-  - L323 the month after closes in the money audit
-- **L325 3. the treasury overdrawn, the central bank on the books**
-  - L332 fixture: the treasury is overdrawn, and the debt counts it
-  - L338 a sale under the overdraft leaves what its cash does not clear:
-  - L349 a sale over the overdraft clears it:
-  - L360 owing the central bank, the advances are still owed the moment after:
-  - L377 fixture: the floor is over the dial, so the central bank's share is in it
-  - L384 its share of the paper falls by what is sold at home, and the rate and the rating read it:
-  - L388 the month after closes in the money audit
-- **L390 4. the quote under a month that turns**
-  - L400 fixture: the month moved the quote:
-  - L404 ...pressed after it, the old quote books nothing: the cash, the debt and the pieces are where they were
-  - L406 ...and today's is handed back, which is a fresh one
-  - L408 ...and pressing that books it
-  - L413 fixture: another sale is made under the quote
-  - L415 a sale that moved the city's price under the quote stops it too
-  - L416 nothing asked, no quote and nothing booked
-  - L421 the window shut under it, nothing is booked and the reason is said
-- **L425 5. the presets**
-  - L431 the gap is nothing while the treasury is in hand, and says so
-  - L432 ...a preset at nothing is not offered and says why
-  - L435 abroad, what falls due is what falls due abroad: nothing yet
-  - L439 ...and a euro bill due within the year is its face in euros
-  - L444 overdrawn, the gap is the overdraft
-  - L458 ...in euros too, at the month's rate
-  - L459 the ask of \"
-- **L461 6. what is not on offer**
-  - L465 abroad the amortizing bond, the floater and the linker are there, not on offer, with why
-  - L466 ...and the model sells none: the ask becomes a ten-year bond in that money
-  - L469 a call is offered on a bond at home of ten years or more, and not on a bill, a short bond or paper abroad, with why
-  - L473 ...and an ask that cannot carry one is quoted without it
-  - L475 a term the kind is not sold at becomes the nearest that it is
-  - L478 the window shut says the market's own reason
-  - L488 fixture: a lot of a bill abroad costs more to arrange than it fetches
-  - L492 a sale that does not cover its own fixed cost is not issued: nothing is booked, and it says why
-  - L496 ...and at home the same lot quotes nothing at all
-  - L500 an ask carried to another money is worth what it was, to a lot of it, and carried back too
-  - L506 a city with no world has the US$ alone
-  - L507 ...and an ask in another money becomes one in US$
-- **L509 7. debt to GDP**
-  - L514 fixture: the town is under a year old, its recorded output scaled to a year
-  - L515 a year of its output is the recorded months' to a year
-  - L516 the debt is everything it owes, as the market prices it
-  - L517 debt to GDP is the one over the other
-  - L518 ...and the effect of no quote is the city as it is
-  - L519 the rate at today's debt is today's
-  - L520 ...and the rating
-  - L521 the floor with nothing sold is the floor
-  - L524 a city of a year or more reads its last twelve months
-  - L525 a city with none recorded has none
-- **L527 8. the months after**
-  - L534 three months of each city above
-  - L562 the gap is the treasury's shortfall
-  - L563 a year of the deficit is the last year's operating deficit
-  - L564 ...which is the operating surplus under nothing
-  - L565 a month's spending is the treasury's
-  - L566 what falls due is the ladder's next year
-  - L567 a year of tax is what the market prices the city on
-  - L568 the minimum is the least the market arranges, at least a lot
+- **L273 1. every option's quote**
+  - L275 fixture: the world's moneys are on and the window abroad is open
+  - L281 the old page's options: 20 terms of five kinds at home and 4 of them callable, at three caps; 8 moneys' 10 terms abroad
+  - L299 each is on offer as it is asked: its kind, its term, its call, its money
+  - L300 each quote sells something
+  - L301 each quote is Game's for the same terms, figure for figure, its schedule too
+  - L302 each quote struck twice is the same to the bit
+  - L303 quoting them all moved nothing: the cash, the paper, the month
+  - L320 each term's figure is the ledger's fair yield for the amount, the chosen one the sale's own
+  - L321 ...a floater's the margin, a linker's the real coupon and the inflation it prices, abroad the quote for that term
+  - L334 each money's figure is what the world lends this ask at in it, carried over, and with nothing asked its curve
+  - L338 ...and so are the terms abroad
+- **L340 2. every option issued**
+  - L342 at home, every kind and term, callable and not: the cash, the face, the coupon, the cost, the debt, the ratio, the rate, the rating
+  - L344 ...again, the bonds reopening the lines just sold, with no highest yield
+  - L345 abroad, every money's bills and bonds, the money spent
+  - L346 abroad, every money's bills and bonds, held as reserves
+  - L352 fixture: a sale
+  - L355 ...and its books are the effect's
+  - L357 the month after closes in the money audit
+- **L359 3. the treasury overdrawn, the central bank on the books**
+  - L366 fixture: the treasury is overdrawn, and the debt counts it
+  - L372 a sale under the overdraft leaves what its cash does not clear:
+  - L383 a sale over the overdraft clears it:
+  - L394 owing the central bank, the advances are still owed the moment after:
+  - L411 fixture: the floor is over the dial, so the central bank's share is in it
+  - L418 its share of the paper falls by what is sold at home, and the rate and the rating read it:
+  - L422 the month after closes in the money audit
+- **L424 4. the quote under a month that turns**
+  - L434 fixture: the month moved the quote:
+  - L441 ...pressed after it, today's is no worse within the tolerance and is what is booked, to the cent
+  - L444 ...pressed after it, the old quote books nothing: the cash, the debt and the pieces are where they were
+  - L446 ...and today's is handed back, which is a fresh one
+  - L448 ...and pressing that books it
+  - L471 fixture: another sale is made under the quote
+  - L473 a sale that moved the city's price under the quote is the same: past the tolerance it stops it, within it today's is booked
+  - L474 nothing asked, no quote and nothing booked
+  - L479 the window shut under it, nothing is booked and the reason is said
+- **L483 5. the presets**
+  - L489 the gap is nothing while the treasury is in hand, and says so
+  - L490 ...a preset at nothing is not offered and says why
+  - L493 abroad, what falls due is what falls due abroad: nothing yet
+  - L497 ...and a euro bill due within the year is its face in euros
+  - L502 overdrawn, the gap is the overdraft
+  - L516 ...in euros too, at the month's rate
+  - L517 the ask of \"
+- **L519 6. what is not on offer**
+  - L523 abroad the amortizing bond, the floater and the linker are there, not on offer, with why
+  - L524 ...and the model sells none: the ask becomes a ten-year bond in that money
+  - L527 a call is offered on a bond at home of ten years or more, and not on a bill, a short bond or paper abroad, with why
+  - L531 ...and an ask that cannot carry one is quoted without it
+  - L533 a term the kind is not sold at becomes the nearest that it is
+  - L536 the window shut says the market's own reason
+  - L546 fixture: a lot of a bill abroad costs more to arrange than it fetches
+  - L550 a sale that does not cover its own fixed cost is not issued: nothing is booked, and it says why
+  - L554 ...and at home the same lot quotes nothing at all
+  - L558 an ask carried to another money is worth what it was, to a lot of it, and carried back too
+  - L564 a city with no world has the US$ alone
+  - L565 ...and an ask in another money becomes one in US$
+- **L567 7. debt to GDP**
+  - L572 fixture: the town is under a year old, its recorded output scaled to a year
+  - L573 a year of its output is the recorded months' to a year
+  - L574 the debt is everything it owes, as the market prices it
+  - L575 debt to GDP is the one over the other
+  - L576 ...and the effect of no quote is the city as it is
+  - L577 the rate at today's debt is today's
+  - L578 ...and the rating
+  - L579 the floor with nothing sold is the floor
+  - L582 a city of a year or more reads its last twelve months
+  - L583 a city with none recorded has none
+- **L585 8. the months after**
+  - L592 three months of each city above
+  - L620 the gap is the treasury's shortfall
+  - L621 a year of the deficit is the last year's operating deficit
+  - L622 ...which is the operating surplus under nothing
+  - L623 a month's spending is the treasury's
+  - L624 what falls due is the ladder's next year
+  - L625 a year of tax is what the market prices the city on
+  - L626 the minimum is the least the market arranges, at least a lot
 
-## BorrowScreenCheck.java - 23 labelled assertions
+## BorrowScreenCheck.java - 26 labelled assertions
 
 > The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the
 > game's own window (ui/BorrowScreen, ui/BorrowTicket).
@@ -3147,38 +3148,42 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >      pressed ask for what they say; the quote on show is written from Game's own quote for those terms - the rate, what is received,
 > ...
 
-  - L141 pressed for
-  - L204 At home pressed, still asked abroad
-  - L257 ...and the month after closes in the money audit
-- **L331 1. every option is pressed, and quoted as Game quotes it**
-- **L337 2. the button books what is shown**
-- **L340 3. one screen, two doors**
-  - L346 the ticket's link opens the page on the same ask, and the ticket is closed
-  - L348 ...the same quote on it
-  - L349 ...the same amount in its box
-  - L353 the page's door opens the ticket over the map on what the page was asking
-  - L358 asked abroad on the ticket, the page opens abroad
-  - L361 Finances' own page has the ticket's door
-  - L362 ...where the ticket keeps its money chips
-- **L364 4. a quote that moved is not booked**
-- **L388 5. the amount**
-  - L420 ...and the page says what to do
-- **L422 6. what is not to be had**
-- **L470 7. where they stand**
-  - L472 the ticket is out: Esc closes it, and the map is as it was
-  - L474 ...closed, the toasts back down
-  - L477 its mark closes it
-  - L480 the menu hides it
-  - L482 ...and back on the map it is there again
-  - L484 a page opened over the map closes it
-  - L486 ...for good
-  - L490 the construction panel open, the ticket stands clear of it and in the stage
-- **L500 8. a draw in the same month sets nothing again**
-- **L513 9. another city starts with nothing asked**
-  - L516 fixture: a bill is asked for abroad, on the ticket
-  - L520 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
-  - L524 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
-  - L526 ...and More as the player left it
+  - L146 pressed for
+  - L209 At home pressed, still asked abroad
+  - L269 ...and the month after closes in the money audit
+- **L436 1. every option is pressed, and quoted as Game quotes it**
+- **L455 2. the button books what is shown**
+- **L459 3. one screen, two doors**
+  - L465 the ticket's link opens the page on the same ask, and the ticket is closed
+  - L467 ...the same quote on it
+  - L468 ...the same amount in its box
+  - L472 the page's door opens the ticket over the map on what the page was asking
+  - L477 asked abroad on the ticket, the page opens abroad
+  - L479 Finances' own OWED says it is the paper alone, where Borrow's is all that is owed
+  - L481 Finances' own page has the ticket's door
+  - L482 ...where the ticket keeps its money chips
+- **L484 4. a quote that moved under the press**
+- **L520 5. the amount**
+  - L571 ...and the page says what to do
+- **L573 6. what is not to be had**
+- **L621 7. where they stand**
+  - L623 the ticket is out: Esc closes it, and the map is as it was
+  - L625 ...closed, the toasts back down
+  - L628 its mark closes it
+  - L631 the menu hides it
+  - L633 ...and back on the map it is there again
+  - L635 the bare map (Cinematic) hides it
+  - L637 ...and it is there again after
+  - L639 a page opened over the map closes it
+  - L641 ...for good
+  - L645 the construction panel open, the ticket stands clear of it and in the stage
+- **L655 8. a draw in the same month sets nothing again**
+- **L687 9. another city starts with nothing asked**
+  - L691 fixture: a bill is asked for abroad, on the ticket
+  - L695 a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own
+  - L699 another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed
+  - L701 ...and More as the player left it
+- **L703 10. the press at speed**
 
 ## BrandingCheck.java - 13 labelled assertions
 

@@ -678,6 +678,19 @@ final class FinancesScreen {
     /** One of the five figures, worked out without drawing it: its label, its figure, its note, its colour, where its click goes, and the red line under it (null: none). */
     record Kpi(String label, String value, String note, String tone, String where, String alarm) { }
 
+    /**
+     * What is said of the coupon, here and on Borrow's strip. It is the cash the paper pays NEXT month, not the interest the budget charged
+     * last month (CD6): the note says so, and this screen's tooltip puts the budget's line beside it.
+     */
+    String couponNote() {
+        DebtManager ledger = ui.game.getDebtManager();
+        double coupon = ledger.getMonthlyCoupon(), notes = ledger.getNotePrincipal();
+        double revenue = ui.game.getEconomyManager().getNationalAccounts().getTotalRevenue();
+        return "in cash next month · " + (revenue > 0
+                ? String.format("%.1f%% of a month's take", coupon / revenue * 100) : "nothing came in")
+                + (notes > 0 ? " · " + d(notes) + " more pays at maturity" : "");
+    }
+
     /** The five figures (pure: the probe reads them as the strip shows them). */
     List<Kpi> kpis(List<CityNeeds.Need> all) {
         Game g = ui.game;
@@ -688,7 +701,6 @@ final class FinancesScreen {
         double annual = annualGdp(na);
         double revenue = na.getTotalRevenue();
         double coupon = ledger.getMonthlyCoupon();
-        double notes = ledger.getNotePrincipal();
         double overdraft = ledger.getOverdraft();
         double advanced = g.getCentralBank().getAdvancesToTreasury();
 
@@ -699,16 +711,13 @@ final class FinancesScreen {
                   + (advanced > 0 ? d(advanced) + " advanced" : "")
                 : null;
 
-        String owedNote = principal < Money.NOTHING ? "nothing owed"
-                : annual > 0 ? String.format("%.0f%% %s", principal / annual * 100, ofAnnualGdp(na))
-                : "no output to compare";
+        // The paper alone; Borrow's strip counts all that is owed, and each line says which (UX15).
+        String owedNote = principal < Money.NOTHING ? "no paper owed"
+                : "the paper at face, " + (annual > 0 ? String.format("%.0f%% %s", principal / annual * 100, ofAnnualGdp(na))
+                : "no output to compare");
 
         int band = revenue > 0 ? CityNeeds.serviceLevel(coupon / revenue) : 0;
-        // The coupon is the cash the paper pays NEXT month, not the interest the budget charged last month (CD6): the
-        // note says so, and the tooltip puts the budget's line beside it.
-        String couponNote = "in cash next month · " + (revenue > 0
-                ? String.format("%.1f%% of a month's take", coupon / revenue * 100) : "nothing came in")
-                + (notes > 0 ? " · " + d(notes) + " more pays at maturity" : "");
+        String couponNote = couponNote();
 
         Debt soonest = soonest();
         String dueValue, dueNote, dueTone;
@@ -6375,15 +6384,15 @@ final class FinancesScreen {
        ===================================================================== */
 
     /** Shows the terms the player just agreed to: the quote booked as a receipt, and the ladder with it on the books; or what the booking said when nothing was booked. */
-    void showDebtResultMenu(DebtQuote quote, boolean foreign, String money, String summary) {
+    void showDebtResultMenu(DebtQuote quote, boolean foreign, String money, String summary, String moved) {
         // Kept (KP5): its own screen name over the screen's pool, so it arrives afresh and a month that lands while it is open
         // redraws it over its own nodes.
-        ui.keepMenu("showDebtResultMenu", () -> showDebtResultMenu(quote, foreign, money, summary), pool,
-                () -> drawDebtResult(quote, foreign, money, summary));
+        ui.keepMenu("showDebtResultMenu", () -> showDebtResultMenu(quote, foreign, money, summary, moved), pool,
+                () -> drawDebtResult(quote, foreign, money, summary, moved));
     }
 
     /** The receipt itself, put in the window through setPage(): what keepMenu runs as a kept draw, and what KeptBench runs kept and built new. */
-    void drawDebtResult(DebtQuote quote, boolean foreign, String money, String summary) {
+    void drawDebtResult(DebtQuote quote, boolean foreign, String money, String summary, String moved) {
         Game g = ui.game;
         DebtManager ledger = g.getDebtManager();
         VBox page = Kept.scope("page", () -> {
@@ -6412,8 +6421,10 @@ final class FinancesScreen {
                             ? cardLine("Falls due, the indexed principal", CityCalendar.format(month + months) + " · never under the face", null)
                             : cardLine("Falls due, the whole face", CityCalendar.format(month + months), null));
                     Label inMoney = Kept.scope("money", () -> foreign ? line(upFirst("in " + moneyWords(money)) + ", at " + perMoney(money, ledger.rateOf(money)) + ".") : null);
+                    // A press a month turned under is booked at that month's quote (UX15): it says so first.
+                    Label turned = Kept.scope("moved", () -> moved == null ? null : line(moved));
                     return card(caption(first.isEmpty() ? "ISSUED" : first.toUpperCase(), null),
-                            sold, unsold,
+                            turned, sold, unsold,
                             cardLine("Face - what the city owes", w.apply(quote.faceValue()), null),
                             cardLine("Cash received", w.apply(quote.cashReceived()), null),
                             cardLine("Issued at", String.format("%.2f of par", quote.pricePerPar()), null),

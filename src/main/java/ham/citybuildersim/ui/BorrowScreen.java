@@ -41,7 +41,7 @@ import static ham.citybuildersim.ui.Pieces.*;
  * Jerus, 2026-11-29: "a new much better borrow screen, that shows the info, but is also very intuitive and easy to borrow fast, yet all
  * availbe options iwth icons and stuff"; he picked two of the mockups in docs/studies/ux15: ★A, the page - this class's page() - and B,
  * the ticket (BorrowTicket), "i love ticket.png image for its wuick borrow". Both are drawn from the pieces here and both stand on
- * {@link Borrowing}: one ask (the fields FinancesScreen keeps of it), one quote, one door that books it and only it.
+ * {@link Borrowing}: one ask (the fields FinancesScreen keeps of it), one quote, one door that books it (at speed, today's, within a tolerance).
  *
  * Every figure is the model's: the quote DebtManager's and Game's through Borrowing.quote(), what it does to the city
  * Borrowing.effect(), the presets Borrowing.presets(), the terms Borrowing.terms(). Nothing is worked out here but how it is written.
@@ -78,13 +78,17 @@ final class BorrowScreen {
     private record Picked(String preset, double figure, double ask) { }
     private Picked picked;
 
-    /** What the last press of Borrow said, under the button until the ask or the month next moves; null for nothing. */
+    /** What the last press of Borrow said, under the button until the next press or the next ask; null for nothing. A month leaves it: at speed one lands before it is read. */
     String said;
     /** Whether that was a refusal: the quote had moved, or nothing was raised. */
     private boolean refused;
-    /** The ask and the month it was said of. */
+    /** The ask it was said of. */
     private Borrowing.Ask saidOf;
-    private int saidIn;
+    /** The button is off until then (System.nanoTime()): a press that booked nothing has just put another quote under the pointer. 0 for never. */
+    private long idleUntil;
+
+    /** How long the button is off after a press that booked nothing (ms): the second press of a hand already on its way books no quote unread. */
+    static final double IDLE_MS = 800;
 
     /** The ask as it stands, as the market can take it (Borrowing.fitted()): what both surfaces show, quote and book. */
     Borrowing.Ask ask() {
@@ -92,10 +96,13 @@ final class BorrowScreen {
                 fin.borrowAsk, fin.borrowCap, fin.borrowCallable, fin.borrowHold));
     }
 
-    /** One look at the ask: its kind, whether the window abroad is shut to it, its quote (null: nothing asked), the sale at auction (null abroad) and what it does to the city (null with no quote that sells). */
+    /** One look at the ask: its kind, whether the window abroad is shut to it, its quote (null: nothing asked), the sale at auction (null abroad) and what it does to the city (with no quote that sells, the city as it is: what the strip reads, so its figures are the quote's before). */
     record Look(Borrowing.Ask ask, FinancesScreen.Instrument kit, boolean shut, DebtQuote quote, Auction.Result sale, Borrowing.Effect effect) {
         boolean sells()  { return Borrowing.sells(quote); }
         boolean raises() { return Borrowing.raises(quote); }
+
+        /** The months the paper runs: a line reopened, the months it has left. */
+        int months() { return sale != null && !sale.isEmpty() ? sale.ask().months() : ask.months(); }
     }
 
     /** The look the last draw was made from, for the checks: what is on the screen. */
@@ -104,12 +111,11 @@ final class BorrowScreen {
     Look look() {
         Game g = ui.game;
         Borrowing.Ask ask = ask();
-        if (said != null && (!ask.equals(saidOf) || saidIn != g.getMonth())) said = null;
+        if (said != null && !ask.equals(saidOf)) said = null;
         boolean shut = ask.abroad() && !Borrowing.abroad(g).offered();
         DebtQuote quote = shut ? null : Borrowing.quote(g, ask);
         Auction.Result sale = ask.abroad() || quote == null ? null : quote.auction();
-        shown = new Look(ask, FinancesScreen.instrument(ask.kind()), shut, quote, sale,
-                Borrowing.sells(quote) ? Borrowing.effect(g, ask, quote) : null);
+        shown = new Look(ask, FinancesScreen.instrument(ask.kind()), shut, quote, sale, Borrowing.effect(g, ask, quote));
         return shown;
     }
 
@@ -165,7 +171,6 @@ final class BorrowScreen {
         said = words;
         refused = refusal;
         saidOf = ask();
-        saidIn = ui.game.getMonth();
     }
 
     /** The surface on show drawn again: the ticket over the map, or the page. */
@@ -261,33 +266,62 @@ final class BorrowScreen {
         shown = null;
         refused = false;
         saidOf = null;
-        saidIn = 0;
+        idleUntil = 0;
         // The page's own name follows the ask, as in take().
         if ("Borrow".equals(fin.financeArea)) fin.financePage = "At home";
         unsay();
     }
 
+    /** Whether the button is off for the beat after a press that booked nothing. */
+    private boolean idle() { return idleUntil != 0 && System.nanoTime() < idleUntil; }
+
+    /** A press that booked nothing: what it says, and the button off for a beat, then drawn on again. */
+    private void refuse(String words) {
+        say(words, true);
+        idleUntil = System.nanoTime() + (long) (IDLE_MS * 1e6);
+        javafx.animation.PauseTransition beat = new javafx.animation.PauseTransition(javafx.util.Duration.millis(IDLE_MS + 20));
+        beat.setOnFinished(e -> ui.redrawSoon());
+        beat.play();
+        redraw();
+    }
+
     /**
-     * Borrow pressed: the quote on show booked, and nothing else (Borrowing.issue()). Issued, the page goes to the receipt and the
-     * ticket says what came in; a quote that moved under the press books nothing, and today's is on show with the words.
+     * Borrow pressed: the quote on show booked - or, where a month turned under the press, today's, when it is no worse for the city within
+     * a tolerance (Borrowing.issue()), and it says so. Issued, the page goes to the receipt and the ticket says what came in. Past the
+     * tolerance nothing is booked and today's is on show with the words. An amount typed and not yet set is taken first: its quote is drawn,
+     * and the next press borrows it.
      */
     void book(Look at) {
+        if (idle()) return;
+        if (fin.askTyped != null && fin.askTypedOver == fin.borrowAsk && !fin.askTyped.trim().equals(amountText(fin.borrowAsk))) {
+            takeTyped(fin.askTyped.trim());
+            refuse(fin.askRefused != null ? fin.askRefused : fin.borrowAsk > 0 ? TYPED : "Nothing is asked: nothing was borrowed.");
+            return;
+        }
         Borrowing.Booked b = Borrowing.issue(ui.game, at.ask(), at.quote());
         boolean ticket = onTicket();
         if (!b.issued()) {
-            say(b.words() == null ? "Nothing issued." : b.words().trim(), true);
-            redraw();
+            refuse(b.words() == null ? "Nothing issued." : b.words().trim());
             return;
         }
+        String moved = b.stale() ? movedWords(at.quote(), b.quote()) : null;
         fin.borrowAsk = 0;
         picked = null;
         unsay();
         if (ticket) {
-            say("Borrowed: " + in(at.ask(), b.quote().cashReceived()) + " received, " + in(at.ask(), b.quote().faceValue()) + " owed.", false);
+            say("Borrowed: " + in(at.ask(), b.quote().cashReceived()) + " received, " + in(at.ask(), b.quote().faceValue()) + " owed." + (moved == null ? "" : " " + moved), false);
             ui.redraw();
         } else {
-            fin.showDebtResultMenu(b.quote(), at.ask().abroad(), at.ask().money(), b.words());
+            fin.showDebtResultMenu(b.quote(), at.ask().abroad(), at.ask().money(), b.words(), moved);
         }
+    }
+
+    /** What a press says that took an amount typed and not yet set. */
+    static final String TYPED = "What you typed is asked for now, and this is its quote: press again to borrow it.";
+
+    /** What is said of a sale booked at today's quote and not the one pressed. */
+    static String movedWords(DebtQuote shown, DebtQuote now) {
+        return "The quote moved as you pressed: booked at " + FinancesScreen.pct3(now.marketRate()) + " a year, where the button's was " + FinancesScreen.pct3(shown.marketRate()) + ".";
     }
 
     /* =====================================================================
@@ -325,7 +359,7 @@ final class BorrowScreen {
             if (ui.frame != null) p.getChildren().add(Kept.scope("ticket", () -> door("Quick borrow: the ticket over the map", Palette.ACCENT, ui::openBorrowTicket)));
             return p;
         });
-        VBox frame = Kept.column(Palette.GAP, Kept.scope("strip", this::strip));
+        VBox frame = Kept.column(Palette.GAP, Kept.scope("strip", () -> strip(at)));
         frame.getChildren().addAll(fin.alertBands());
         fin.frameOver(frame, page);
         if (narrow) {
@@ -358,30 +392,55 @@ final class BorrowScreen {
 
     /* ----- the strip: what the city has and owes ----- */
 
-    /** CASH, OWED, THE RATE and NEXT DUE, each with a line under it; the last three open their pages. */
-    private Node strip() {
+    /**
+     * CASH, OWED, THE RATE and NEXT DUE, each with a line under it, and the coupon under the four; all but the cash open their pages. What is
+     * owed, its share of a year's output, the rate and the rating are the look's own, struck with the quote, so the strip and the quote's
+     * "before" are one figure (an overdraft moves them between the months' ends).
+     */
+    private Node strip(Look at) {
         Game g = ui.game;
         DebtManager ledger = g.getDebtManager();
+        Borrowing.Effect now = at.effect();
         GridPane grid = equalColumns(4, 0);
-        double owed = g.getCityDebt();
-        double gdp = g.getEconomyManager().getNationalAccounts().getAnnualisedGdp();
         Debt soonest = fin.soonest();
         grid.add(cell("CASH", Money.money(g.getCash()), g.getCash() < 0 ? Palette.BAD : Palette.TEXT_HEAD,
                 g.hasTreasuryMonth() ? "banked " + Money.signed(g.getTreasuryChange(), false) + " last month" : "no month closed yet",
                 false, null, null), 0, 0);
-        grid.add(cell("OWED", Money.money(owed), Palette.TEXT_HEAD,
-                owed < Money.NOTHING ? "nothing owed" : gdp > 0 ? FinancesScreen.pc1(g.getDebtToGdp()) + " of a year's output" : "no output to compare",
+        grid.add(cell("OWED", Money.money(now.debtBefore()), Palette.TEXT_HEAD,
+                now.debtBefore() < Money.NOTHING ? "nothing owed" : OWED + (now.measured() ? ", " + FinancesScreen.pc1(now.ratioBefore()) + " of a year's output" : ", no output to compare"),
                 true, "The book: every piece of paper, and what each would cost to retire", () -> fin.open("The book", null, null)), 1, 0);
-        grid.add(cell("THE RATE", pct2(g.getInterestRate()), ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD,
-                "rated " + g.getCreditRating() + "\nfloor " + pct2(ledger.floorRate()),
+        grid.add(cell("THE RATE", pct2(now.rateBefore()), ledger.atCeiling() ? Palette.BAD : Palette.TEXT_HEAD,
+                "rated " + now.ratingBefore() + "\nfloor " + pct2(ledger.floorRate()),
                 true, "Your rate: what it is made of", () -> fin.open("The position", "Your rate", null)), 2, 0);
         grid.add(cell("NEXT DUE", soonest == null ? "nothing" : Money.money(soonest.getOustandingPrincipal()),
                 soonest == null ? Palette.TEXT_SPENT : fin.urgency(soonest.getMaturityMonth() - g.getMonth()),
                 soonest == null ? "no city debt" : CityCalendar.formatShort(soonest.getMaturityMonth()) + "\n" + CityCalendar.until(g.getMonth(), soonest.getMaturityMonth()),
                 true, "The ladder: every payment the city's paper still asks", () -> fin.open(null, null, FinancesScreen.LADDER)), 3, 0);
-        grid.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
-        grid.setMaxWidth(Double.MAX_VALUE);
-        return grid;
+        VBox box = Kept.column(0, grid, Kept.scope("coupon", this::coupon));
+        box.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: " + Palette.EDGE + ";");
+        box.setMaxWidth(Double.MAX_VALUE);
+        return box;
+    }
+
+    /** Which debt the strip's OWED is, and the quote's: all of it, where Finances' own OWED is the paper at face. */
+    static final String OWED = "all that is owed";
+
+    /** The coupon the city pays already, under the four: in cash next month, its share of a month's take, and what pays at maturity instead. */
+    private Node coupon() {
+        Label name = Kept.label("COUPON");
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        name.setStyle(Palette.strong(Palette.SIZE_CAPTION, Palette.MONEY));
+        Label figure = Kept.label(Money.money(ui.game.getDebtManager().getMonthlyCoupon()));
+        figure.setMinWidth(Region.USE_PREF_SIZE);
+        figure.setStyle(BuildScreen.figureAt(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+        Label note = FinancesScreen.words(fin.couponNote(), Palette.SIZE_LABEL, Palette.TEXT_LABEL);
+        HBox.setHgrow(note, Priority.ALWAYS);
+        HBox row = Kept.row(8, name, figure, note);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 5 10 6 10; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 1 0 0 0; -fx-cursor: hand;");
+        Kept.give(row.onMouseClickedProperty(), e -> fin.open("The position", "Debt service", null));
+        tip(row, "Debt service: what the paper costs against what the city takes in");
+        return row;
     }
 
     private Node cell(String name, String figure, String tone, String note, boolean edge, String tip, Runnable go) {
@@ -511,36 +570,37 @@ final class BorrowScreen {
     /**
      * What is in the field, set as the ask - or, when it cannot be read, said under it with the ask left as it was; emptied, nothing is
      * asked. Enter draws at once; leaving the field asks the window for a redraw, which waits for the mouse button to come up
-     * (UserInterface.redrawSoon()), so the press that took the focus away still lands on what it was aimed at.
+     * (UserInterface.redrawSoon()), so the press that took the focus away still lands on what it was aimed at. A press of Borrow takes it
+     * too (book()).
      */
     private void commit(TextField field, boolean enter) {
-        String typed = field.getText() == null ? "" : field.getText().trim();
-        boolean changed;
-        if (fin.askTyped == null || typed.equals(amountText(fin.borrowAsk))) {
-            changed = fin.askTyped != null || fin.askRefused != null;
-            fin.askTyped = null;
-            fin.askRefused = null;
-        } else if (typed.isEmpty()) {
-            changed = true;
-            fin.borrowAsk = 0;
-            unsay();
-        } else {
-            double amount = FinancesScreen.askFromWords(typed);
-            if (Double.isNaN(amount)) {
-                changed = !FinancesScreen.askRefusal(typed).equals(fin.askRefused);
-                fin.askRefused = FinancesScreen.askRefusal(typed);
-                fin.askTyped = typed;
-                fin.askTypedOver = fin.borrowAsk;
-            } else {
-                changed = true;
-                fin.borrowAsk = amount;
-                unsay();
-            }
-        }
+        boolean changed = takeTyped(field.getText() == null ? "" : field.getText().trim());
         // Set: a page built anew under it takes no focus back (FinancesScreen.showFinanceMenu()).
         if (fin.askField == field) fin.askField = null;
         if (enter) redraw();
         else if (changed) ui.redrawSoon();
+    }
+
+    /** What is typed taken as the ask, or refused; true when the ask or what the box says moved. */
+    private boolean takeTyped(String typed) {
+        if (fin.askTyped == null || typed.equals(amountText(fin.borrowAsk))) {
+            boolean changed = fin.askTyped != null || fin.askRefused != null;
+            fin.askTyped = null;
+            fin.askRefused = null;
+            return changed;
+        }
+        double amount = typed.isEmpty() ? 0 : FinancesScreen.askFromWords(typed);
+        if (Double.isNaN(amount)) {
+            String words = FinancesScreen.askRefusal(typed);
+            boolean changed = !words.equals(fin.askRefused);
+            fin.askRefused = words;
+            fin.askTyped = typed;
+            fin.askTypedOver = fin.borrowAsk;
+            return changed;
+        }
+        fin.borrowAsk = amount;
+        unsay();
+        return true;
     }
 
     /** The amounts worth asking for, each with its figure; one that is nothing today dashed, with why. */
@@ -972,9 +1032,21 @@ final class BorrowScreen {
         return "for " + span(ask);
     }
 
-    /** "10 years", "1 month". */
+    /** "10 years", "1 month": the term asked. */
     static String span(Borrowing.Ask ask) {
-        return ask.term() + ("Note".equals(ask.kind()) ? ask.term() == 1 ? " month" : " months" : " years");
+        return span(ask, ask.months());
+    }
+
+    /** ...and what the paper quoted runs: a line reopened has its own months left, "9 years 4 months". */
+    static String span(Look at) {
+        return span(at.ask(), at.months());
+    }
+
+    /** A bill's months are months, a bond's years and the months over them. */
+    static String span(Borrowing.Ask ask, int months) {
+        int years = "Note".equals(ask.kind()) ? 0 : months / 12, over = months - 12 * years;
+        String m = over + (over == 1 ? " month" : " months");
+        return years == 0 ? m : years + (years == 1 ? " year" : " years") + (over == 0 ? "" : " " + m);
     }
 
     /** The quote's colour: how the sale went - good at fair, amber with a tail, red short or at the highest yield; the world's price is good. */
@@ -1138,7 +1210,7 @@ final class BorrowScreen {
     private String receiveWords(Look at) {
         Borrowing.Ask ask = at.ask();
         DebtQuote q = at.quote();
-        int due = ui.game.getMonth() + (at.sale() != null ? at.sale().ask().months() : ask.months());
+        int due = ui.game.getMonth() + at.months();
         boolean rounded = !"Note".equals(ask.kind()) && (at.sale() == null || !at.sale().shortSale()) && Math.abs(q.faceValue() - ask.amount()) > ask.amount() * .0005;
         boolean off = "Note".equals(ask.kind()) && (at.sale() == null || !at.sale().shortSale()) && Math.abs(q.cashReceived() - ask.amount()) > ask.amount() * .005;
         String when = CityCalendar.formatShort(due);
@@ -1166,7 +1238,7 @@ final class BorrowScreen {
 
     private static String allWords(Look at) {
         Borrowing.Ask ask = at.ask();
-        String over = "over the " + span(ask);
+        String over = "over the " + span(at);
         return switch (ask.kind()) {
             case "Note"   -> over + ": the discount and the fixed cost";
             case "Float"  -> over + ", at today's dial: every coupon and the fixed cost";
@@ -1204,22 +1276,27 @@ final class BorrowScreen {
         boolean raises = at.raises();
         boolean partial = at.sale() != null && at.sale().shortSale();
         Button go = Kept.of(Button.class, Button::new);
-        go.setText(!raises ? "Nothing is raised" : (partial ? "Sell what the bids cover: " : "Borrow ") + in(at.ask(), at.quote().cashReceived()) + (partial ? "" : " " + termWords(at.ask())));
+        go.setText(!raises ? "Nothing is raised" : (partial ? "Sell what the bids cover: " : "Borrow ") + in(at.ask(), at.quote().cashReceived()) + (partial ? "" : " for " + span(at)));
         if (raises) Kept.give(go.graphicProperty(), Kept.scope("note", () -> icon(Icons.BANKNOTE, Palette.TEXT_HEAD, 16)));
         go.setGraphicTextGap(10);
-        Kept.give(go.disableProperty(), !raises);
+        Kept.give(go.disableProperty(), !raises || idle());
         go.setWrapText(true);
         go.setMinHeight(44);
         go.setMaxWidth(Double.MAX_VALUE);
         go.setFocusTraversable(false);
+        // No month lands while it is held down: what is booked is what was on it.
+        if (Kept.isNew(go)) go.getProperties().put(UserInterface.HOLDS_CLOCK, true);
         go.setStyle(Palette.strong(Palette.SIZE_SECTION, Palette.TEXT_HEAD) + " -fx-background-color: " + Palette.ACCENT_FILL + "; -fx-background-radius: 8; -fx-cursor: hand;");
         Kept.give(go.onActionProperty(), e -> book(at));
         return go;
     }
 
+    /** Under the button at rest: what it commits, and how far the quote may move under the press. */
+    static final String REST = String.format("What is quoted is what is booked. If it moves as you press, today's is, at no more than %.2f points a year worse.", 100 * Borrowing.PRESS_TOLERANCE);
+
     /** Under the button: what the last press said, or what the button does. */
     private Label footWords(Look at) {
-        Label l = Kept.label(said != null ? said : "What is quoted is what is booked. Nothing is committed until you press it.");
+        Label l = Kept.label(said != null ? said : REST);
         l.setWrapText(true);
         l.setMinWidth(0);
         l.setAlignment(Pos.CENTER);
@@ -1257,7 +1334,7 @@ final class BorrowScreen {
         box.getChildren().add(top);
         VBox lines = Kept.column(2,
                 pairs(q.monthlyInterest() > 0 ? new String[] { "each month", in(ask, q.monthlyInterest()), shortMonth(ask) } : new String[] { "no coupon: the cost is the discount" }),
-                pairs("interest in all", in(ask, q.totalCost()), "over " + span(ask)),
+                pairs("interest in all", in(ask, q.totalCost()), "over " + span(at)),
                 pairs("debt to GDP", ratio(e, e.ratioBefore()) + " → " + ratio(e, e.ratioAfter())),
                 Kept.scope("rating", () -> {
                     HBox row = Kept.row(5, quiet("rating"), strongFigure(e.ratingBefore() + " → " + e.ratingAfter(), UserInterface.ratingColour(e.ratingAfter())));

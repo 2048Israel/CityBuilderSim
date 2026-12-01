@@ -202,14 +202,113 @@ public final class BorrowBench {
         return at[0];
     }
 
-    /** Borrow pressed as it was drawn, after `between` has run and before any draw: the button's hand on a city that moved under it. */
-    public void borrowAfter(On on, Runnable between) throws Exception {
+    /** Whether a surface's button can be pressed now; false with none. */
+    public boolean canBorrow(On on) throws Exception { return fx(() -> { Button b = button(on); return b != null && !b.isDisabled(); }); }
+
+    /** A surface's button waited for until it can be pressed, its beat over: how long that took (ms), or -1 past `most`. */
+    public long waitForButton(On on, long most) throws Exception {
+        long from = System.nanoTime();
+        while ((System.nanoTime() - from) / 1_000_000 < most) {
+            if (canBorrow(on)) return (System.nanoTime() - from) / 1_000_000;
+            Thread.sleep(20);
+        }
+        return -1;
+    }
+
+    /** What a press that booked nothing says, when it took an amount typed; how long the button is off after one (ms). */
+    public static String typedWords() { return BorrowScreen.TYPED; }
+    public static double idleMs() { return BorrowScreen.IDLE_MS; }
+
+    /** What a surface says of a sale booked at another quote than the one pressed. */
+    public static String movedWords(DebtQuote shown, DebtQuote booked) { return BorrowScreen.movedWords(shown, booked); }
+
+    /** The clock run at a speed of the ladder, or stopped at 0. */
+    public void clock(double speed) throws Exception {
+        fx(() -> {
+            for (int i = 0; i < UserInterface.SPEEDS.length; i++) if (UserInterface.SPEEDS[i] == speed) ui.speedIndex = i;
+            ui.clockRunning = speed > 0;
+            return null;
+        });
+        if (speed == 0) settle();
+    }
+
+    /** The clock's fastest rung. */
+    public static double topSpeed() { return UserInterface.SPEED_TOP; }
+
+    private Button held;
+
+    /** The mouse put down on a surface's button, as it is drawn: what the press will book, or null where it is off. */
+    public DebtQuote handDown(On on) throws Exception {
+        return fx(() -> {
+            held = button(on);
+            if (held == null || held.isDisabled()) return null;
+            javafx.event.Event.fireEvent(held, hand(held, javafx.scene.input.MouseEvent.MOUSE_PRESSED, true));
+            return ui.financesScreen.borrowScreen.shown.quote();
+        });
+    }
+
+    /** ...and let go, on the same button: whether it booked - the amount asked is spent. */
+    public boolean handUp() throws Exception {
+        boolean did = fx(() -> {
+            if (held == null || !(ui.financesScreen.borrowAsk > 0)) return false;
+            javafx.event.Event.fireEvent(held, hand(held, javafx.scene.input.MouseEvent.MOUSE_RELEASED, false));
+            return ui.financesScreen.borrowAsk == 0;
+        });
+        fx(() -> null);
+        return did;
+    }
+
+    public static String money(double thousands) { return Money.money(thousands); }
+
+    /** What the strip says of the debt it names. */
+    public static String owedWords() { return BorrowScreen.OWED; }
+
+    /** A speed as the harness writes it, "50x". */
+    public static String speed(double speed) { return (int) speed + "x"; }
+
+    private static javafx.scene.input.MouseEvent hand(Node n, javafx.event.EventType<javafx.scene.input.MouseEvent> type, boolean down) {
+        javafx.geometry.Bounds b = n.getLayoutBounds();
+        return new javafx.scene.input.MouseEvent(type, b.getCenterX(), b.getCenterY(), 0, 0, javafx.scene.input.MouseButton.PRIMARY, 1,
+                false, false, false, false, down, false, false, true, false, true, null);
+    }
+
+    /** Every node a surface's quote - and the ticket whole - is drawn on, as they stand. */
+    public List<Node> nodes(On on) throws Exception {
+        return fx(() -> {
+            List<Node> out = new ArrayList<>();
+            FrameBench.walk(quoteRoot(on), out::add);
+            return out;
+        });
+    }
+
+    /** A node's kind and what it says, for a check's words. */
+    public static String name(Node n) { return n.getClass().getSimpleName() + (n instanceof Labeled l ? " " + l.getText() : ""); }
+
+    /** An amount typed in a surface's box, and left there: no Enter. */
+    public void typeOnly(On on, String words) throws Exception {
+        act(() -> {
+            TextField f = field(on);
+            f.requestFocus();
+            f.setText(words);
+        });
+    }
+
+    /**
+     * Borrow pressed as it was drawn, after `between` has run and before any draw - the button's hand on a city that moved under it -, and
+     * again at once, as a hand's second click lands. Whether the button was off for that one.
+     */
+    public boolean borrowAfter(On on, Runnable between) throws Exception {
+        boolean[] off = {false};
         act(() -> {
             Button b = button(on);
             javafx.event.EventHandler<ActionEvent> was = b.getOnAction();
             between.run();
             was.handle(new ActionEvent(b, b));
+            Button again = button(on);
+            off[0] = again != null && again.isDisabled();
+            if (again != null) again.fire();
         });
+        return off[0];
     }
 
     /** An amount typed in a surface's box and Enter pressed. */
@@ -294,6 +393,14 @@ public final class BorrowBench {
     public static String noAsk() { return FinancesScreen.NO_ASK; }
     public static String refusal(String typed) { return FinancesScreen.askRefusal(typed); }
 
+    /** What the paper of a quote runs, in words: the months its sale says - a line reopened, those it has left -, a bill's in months. */
+    public static String runs(Borrowing.Ask a, DebtQuote q) {
+        int months = q.auction() == null || q.auction().isEmpty() ? a.months() : q.auction().ask().months();
+        String over = months % 12 == 0 ? "" : " " + (months % 12) + (months % 12 == 1 ? " month" : " months");
+        if ("Note".equals(a.kind()) || months < 12) return months + (months == 1 ? " month" : " months");
+        return months / 12 + (months < 24 ? " year" : " years") + over;
+    }
+
     /** The quote's lines on the page, each its name and what stands beside it, from a quote and what it does to the city as the harness struck them. */
     public static List<List<String>> pageLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e) {
         return List.of(
@@ -305,7 +412,7 @@ public final class BorrowBench {
                 List.of("Debt to GDP", BorrowScreen.ratio(e, e.ratioBefore()) + " →", BorrowScreen.ratio(e, e.ratioAfter())),
                 List.of("The rate", Money.pct2(e.rateBefore()) + " →", Money.pct2(e.rateAfter())),
                 List.of("Rating", e.ratingBefore() + " →", e.ratingAfter()),
-                List.of("Borrow " + BorrowScreen.in(a, q.cashReceived()) + " " + BorrowScreen.termWords(a)));
+                List.of("Borrow " + BorrowScreen.in(a, q.cashReceived()) + " for " + runs(a, q)));
     }
 
     /** ...and on the ticket. */
@@ -316,7 +423,7 @@ public final class BorrowBench {
                 List.of("interest in all", BorrowScreen.in(a, q.totalCost())),
                 List.of("debt to GDP", BorrowScreen.ratio(e, e.ratioBefore()) + " → " + BorrowScreen.ratio(e, e.ratioAfter())),
                 List.of("rating", e.ratingBefore() + " → " + e.ratingAfter()),
-                List.of("Borrow " + BorrowScreen.in(a, q.cashReceived()) + " " + BorrowScreen.termWords(a)));
+                List.of("Borrow " + BorrowScreen.in(a, q.cashReceived()) + " for " + runs(a, q)));
     }
 
     /** The stage put away. */

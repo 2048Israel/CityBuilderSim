@@ -1,4 +1,4 @@
-# NationalAccounts.java - 1,656 lines · 139 methods · 6 constants · model
+# NationalAccounts.java - 1,657 lines · 139 methods · 6 constants · model
 
 `ham/citybuildersim/NationalAccounts.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -170,7 +170,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 80 | 1577 | **type** `public class NationalAccounts` | The city's GDP, measured properly, plus the government's own books. |
+| 80 | 1578 | **type** `public class NationalAccounts` | The city's GDP, measured properly, plus the government's own books. |
 
 ### GDP components (lines 85-118)
 
@@ -335,7 +335,7 @@
 | 1445 | 1 | `public List<Double> getHistory()` |  |
 | 1469 | 9 | `public void seedHistory(List<Double> monthly)` | The rolling history put back after a load (0.7.31, the Government spec's B1): the last HISTORY_MONTHS of the graph history's GDP series (HistorySave.getGdp(), a month's GDP kept every month and saved), in place of the... |
 
-### government (lines 1479-1656)
+### government (lines 1479-1657)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -354,7 +354,7 @@
 | 1527 | 22 | `public double getTotalExpenses()` |  |
 | 1559 | 4 | `public double getBalance()` | Surplus or deficit - the month's result. |
 | 1565 | 4 | `public double getRevenueToGdp()` | Revenue as a share of output. |
-| 1570 | 4 | `public double getDebtToGdp(double debt)` |  |
-| 1575 | 14 | `public void reset()` |  |
-| 1610 | 45 | `public void redenominate(double scale)` | The month's national accounts, in the new unit. |
+| 1571 | 4 | `public double debtToRecordedYear(double debt)` | A debt over the output recorded in the last twelve months, unscaled: a first year's is over the months it has. |
+| 1576 | 14 | `public void reset()` |  |
+| 1611 | 45 | `public void redenominate(double scale)` | The month's national accounts, in the new unit. |
 

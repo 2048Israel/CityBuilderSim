@@ -77,6 +77,8 @@ public final class BorrowTicket {
     public void open() {
         if (ui.game == null || ui.currentScreen == null || UserInterface.isGameMenu(ui.currentScreen)) return;
         frame.leaveMapTools();
+        // Opened anew, what a press said before is spent; opened again while it is out, it stands.
+        if (!open) ui.financesScreen.borrowScreen.said = null;
         open = true;
         // The map alone drawn, which lays the ticket over it (place()); the page that was open is put away.
         frame.showGround();
@@ -86,7 +88,7 @@ public final class BorrowTicket {
     public void close() {
         if (!open) return;
         open = false;
-        place(onMap);
+        place(onMap, false);
     }
 
     /** Open and on show over the map. */
@@ -126,10 +128,13 @@ public final class BorrowTicket {
     /** The toasts stand over it while it is out. */
     private void toasts() { ui.toastsOver(showing() ? box.getHeight() + FOOT + over - SIDE : 0); }
 
-    /** Laid with the rest of the frame at every draw (Frame.place()): `map` is whether the plain map is on show. A page opened over the map closes it; the menu only hides it. */
-    void place(boolean map) {
+    /**
+     * Laid with the rest of the frame at every draw (Frame.place()): `map` is whether the plain map is on show, `page` whether a page is over
+     * it. A page closes it; the menu, the land office's tools on the map and the bare map (Cinematic) only hide it.
+     */
+    void place(boolean map, boolean page) {
         onMap = map;
-        if (open && !map && !UserInterface.isGameMenu(ui.currentScreen)) open = false;
+        if (page) open = false;
         Pieces.showIf(box, showing());
         if (showing()) {
             stand();

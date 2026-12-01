@@ -1,4 +1,4 @@
-# BorrowTicket.java - 307 lines · 19 methods · 3 constants · interface
+# BorrowTicket.java - 312 lines · 19 methods · 3 constants · interface
 
 `ham/citybuildersim/ui/BorrowTicket.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -14,7 +14,7 @@
 > map only: a page opened over the map puts it away, Esc and its close button close it. standOver() lifts it clear of a console's
 > crown at the stage's foot (UX14); until there is one it stands FOOT off the edge.
 
-**Uses:** [Kept](Kept.md) (40), [Palette](Palette.md) (35), [BorrowScreen](BorrowScreen.md) (23), [Borrowing](Borrowing.md) (15), [FinancesScreen](FinancesScreen.md) (10), [UserInterface](UserInterface.md) (4), [Icons](Icons.md) (4), [Pieces](Pieces.md) (3), [Frame](Frame.md) (2), [NeedsBar](NeedsBar.md) (2), [Money](Money.md) (1), [BuildScreen](BuildScreen.md) (1)
+**Uses:** [Kept](Kept.md) (40), [Palette](Palette.md) (35), [BorrowScreen](BorrowScreen.md) (23), [Borrowing](Borrowing.md) (15), [FinancesScreen](FinancesScreen.md) (10), [Icons](Icons.md) (4), [UserInterface](UserInterface.md) (3), [Pieces](Pieces.md) (3), [Frame](Frame.md) (2), [NeedsBar](NeedsBar.md) (2), [Money](Money.md) (1), [BuildScreen](BuildScreen.md) (1)
 
 **Used by (1):** [Frame](Frame.md)
 
@@ -23,9 +23,9 @@
 | line | section |
 |---:|---|
 | 74 | · the way in and out |
-| 117 | · laid and drawn |
-| 162 | · the amount |
-| 199 | · what kind, where and for how long |
+| 119 | · laid and drawn |
+| 167 | · the amount |
+| 204 | · what kind, where and for how long |
 
 ## Constants
 
@@ -50,44 +50,44 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 31 | 277 | **type** `public final class BorrowTicket` | The borrow ticket (UX15): one strip over the map - the amount and its presets, the kind as icons, at home or abroad, the term, the quote and the button - that the console's Borrow opens. |
+| 31 | 282 | **type** `public final class BorrowTicket` | The borrow ticket (UX15): one strip over the map - the amount and its presets, the kind as icons, at home or abroad, the term, the quote and the button - that the console's Borrow opens. |
 | 56 | 17 | `BorrowTicket(UserInterface ui, Frame frame)` |  |
 
-### the way in and out (lines 74-116)
+### the way in and out (lines 74-118)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 77 | 7 | `public void open()` | The ticket opened over the map: what the console's Borrow runs (UserInterface.openBorrowTicket()). |
-| 86 | 5 | `public void close()` | ...and closed: the map is as it was, and what was chosen is kept. |
-| 93 | 1 | `public boolean showing()` | Open and on show over the map. |
-| 96 | 6 | `public void standOver(double tall)` | Lifts it over what stands at the stage's foot, `tall` pixels of it (UX14's console); nothing for none. |
-| 104 | 4 | `void forget()` | Another city: closed, and nothing kept. |
-| 110 | 6 | `void redrawn()` | A replay's other month of the same city (Frame.forget()): open as it stands, its nodes made new at the next draw. |
+| 77 | 9 | `public void open()` | The ticket opened over the map: what the console's Borrow runs (UserInterface.openBorrowTicket()). |
+| 88 | 5 | `public void close()` | ...and closed: the map is as it was, and what was chosen is kept. |
+| 95 | 1 | `public boolean showing()` | Open and on show over the map. |
+| 98 | 6 | `public void standOver(double tall)` | Lifts it over what stands at the stage's foot, `tall` pixels of it (UX14's console); nothing for none. |
+| 106 | 4 | `void forget()` | Another city: closed, and nothing kept. |
+| 112 | 6 | `void redrawn()` | A replay's other month of the same city (Frame.forget()): open as it stands, its nodes made new at the next draw. |
 
-### laid and drawn (lines 117-161)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 120 | 5 | `private void stand()` | Clear of the needs bar, and of the construction panel it stands beside where that is open; over what stands at the foot. |
-| 127 | 1 | `private void toasts()` | The toasts stand over it while it is out. |
-| 130 | 10 | `void place(boolean map)` | Laid with the rest of the frame at every draw (Frame.place()): `map` is whether the plain map is on show. |
-| 142 | 19 | `void draw()` | Drawn on the ask as it stands, kept: a month that lands sets the figures on the nodes on show. |
-
-### the amount (lines 162-198)
+### laid and drawn (lines 119-166)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 164 | 28 | `private Node much(BorrowScreen s, BorrowScreen.Look at)` |  |
-| 194 | 4 | `void wholePage()` | The whole page, on the ask as it stands. |
+| 122 | 5 | `private void stand()` | Clear of the needs bar, and of the construction panel it stands beside where that is open; over what stands at the foot. |
+| 129 | 1 | `private void toasts()` | The toasts stand over it while it is out. |
+| 135 | 10 | `void place(boolean map, boolean page)` | Laid with the rest of the frame at every draw (Frame.place()): `map` is whether the plain map is on show, `page` whether a page is over it. |
+| 147 | 19 | `void draw()` | Drawn on the ask as it stands, kept: a month that lands sets the figures on the nodes on show. |
 
-### what kind, where and for how long (lines 199-307)
+### the amount (lines 167-203)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 201 | 39 | `private Node what(BorrowScreen s, BorrowScreen.Look at)` |  |
-| 242 | 7 | `private String meaning(BorrowScreen s, BorrowScreen.Look at)` | What the kind is, in a sentence, and what the call is or why it is not to be had; abroad, whose money it is owed in. |
-| 250 | 11 | `private static Node title(String words, String says)` |  |
-| 262 | 10 | `private static Region rule()` |  |
-| 274 | 17 | `private static Node tile(String svg, String name, boolean on, boolean offered, Runnable go, String tip)` | A choice as its icon over its name. |
-| 292 | 15 | `private Node term(BorrowScreen s, Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
+| 169 | 28 | `private Node much(BorrowScreen s, BorrowScreen.Look at)` |  |
+| 199 | 4 | `void wholePage()` | The whole page, on the ask as it stands. |
+
+### what kind, where and for how long (lines 204-312)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 206 | 39 | `private Node what(BorrowScreen s, BorrowScreen.Look at)` |  |
+| 247 | 7 | `private String meaning(BorrowScreen s, BorrowScreen.Look at)` | What the kind is, in a sentence, and what the call is or why it is not to be had; abroad, whose money it is owed in. |
+| 255 | 11 | `private static Node title(String words, String says)` |  |
+| 267 | 10 | `private static Region rule()` |  |
+| 279 | 17 | `private static Node tile(String svg, String name, boolean on, boolean offered, Runnable go, String tip)` | A choice as its icon over its name. |
+| 297 | 15 | `private Node term(BorrowScreen s, Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
 

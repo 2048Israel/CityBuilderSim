@@ -1,4 +1,4 @@
-# BorrowBench.java - 324 lines · 52 methods · 0 constants · interface
+# BorrowBench.java - 431 lines · 69 methods · 0 constants · interface
 
 `ham/citybuildersim/ui/BorrowBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > that finds a word and clicks what it stands on, and the words a quote must be written with, made from a quote the harness strikes
 > itself.
 
-**Uses:** [BorrowScreen](BorrowScreen.md) (20), [FrameBench](FrameBench.md) (16), [Borrowing](Borrowing.md) (10), [PagePictures](PagePictures.md) (8), [Money](Money.md) (7), [FinancesScreen](FinancesScreen.md) (5), [DebtQuote](DebtQuote.md) (3), [UserInterface](UserInterface.md) (1), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [Auction](Auction.md) (1), [KeptBench](KeptBench.md) (1)
+**Uses:** [BorrowScreen](BorrowScreen.md) (22), [FrameBench](FrameBench.md) (17), [Borrowing](Borrowing.md) (11), [PagePictures](PagePictures.md) (8), [Money](Money.md) (8), [DebtQuote](DebtQuote.md) (7), [FinancesScreen](FinancesScreen.md) (5), [UserInterface](UserInterface.md) (4), [Game](Game.md) (1), [FollowBench](FollowBench.md) (1), [Auction](Auction.md) (1), [KeptBench](KeptBench.md) (1)
 
 **Used by (1):** [BorrowScreenCheck](BorrowScreenCheck.md)
 
@@ -21,7 +21,7 @@
 | 62 | · the ways in |
 | 86 | · what is on show |
 | 160 | · the hand |
-| 283 | · what a choice is called, and what a quote must be written with |
+| 382 | · what a choice is called, and what a quote must be written with |
 
 ## Enum constants
 
@@ -37,12 +37,13 @@
 |---:|---|---|
 | 34 | `public final FrameBench frame` | The window the surfaces stand in. |
 | 35 | `private final UserInterface ui` |  |
+| 238 | `private Button held` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 28 | 297 | **type** `public final class BorrowBench` | The borrow screen in the game's own window, for BorrowScreenCheck (UX15): its page in the panel and wide, the ticket over the map, read as the player reads them - the words on show - and pressed as the player presses ... |
+| 28 | 404 | **type** `public final class BorrowBench` | The borrow screen in the game's own window, for BorrowScreenCheck (UX15): its page in the panel and wide, the ticket over the map, read as the player reads them - the words on show - and pressed as the player presses ... |
 | 31 | 1 | **type** `public enum On` | Where a quote is read and a choice pressed: the page in the panel (its quote docked over the map), the page wide, the ticket. |
 | 37 | 4 | `public BorrowBench(Game g) throws Exception` |  |
 | 42 | 1 | `private static<T> T fx(Callable<T> c) throws Exception` |  |
@@ -78,7 +79,7 @@
 | 155 | 1 | `public boolean ticketOut() throws Exception` | Whether the ticket is out over the map. |
 | 158 | 1 | `public double toastsLifted() throws Exception` | How far the toasts stand lifted over the stage's foot. |
 
-### the hand (lines 160-282)
+### the hand (lines 160-381)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -87,33 +88,50 @@
 | 174 | 10 | `private static List<Node> hands(Node root, String says)` |  |
 | 186 | 9 | `public boolean borrow(On on) throws Exception` | Borrow pressed on a surface: its button, as a click fires it. |
 | 196 | 8 | `private Button button(On on)` |  |
-| 206 | 8 | `public void borrowAfter(On on, Runnable between) throws Exception` | Borrow pressed as it was drawn, after `between` has run and before any draw: the button's hand on a city that moved under it. |
-| 216 | 8 | `public void type(On on, String words) throws Exception` | An amount typed in a surface's box and Enter pressed. |
-| 226 | 13 | `public void set(Borrowing.Ask ask) throws Exception` | The ask set to the last bit by the screen's own picks, and the surface on show drawn. |
-| 241 | 1 | `public void amount(double thousands) throws Exception` | The amount set to the last bit, the choices as they stand: no box can write it. |
-| 244 | 1 | `public void cap(Auction.Cap cap) throws Exception` | The highest yield the player takes, set as the cap's chips set it. |
-| 247 | 1 | `public void change(Runnable r) throws Exception` | The city changed by the model's own hand, and the window drawn: a month, a window shut. |
-| 250 | 3 | `public List<String> setsAgain(On on) throws Exception` | What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. |
-| 255 | 9 | `public void closeTicket() throws Exception` | The close mark at the ticket's head pressed. |
-| 266 | 8 | `public void anotherCity() throws Exception` | The window on another city, as a load lands: what the screens keep of the last one put back. |
-| 276 | 6 | `public void replayMonth() throws Exception` | A replay's other month of the city on show (UserInterface.replayAnotherMonth()): the frame's nodes let go, and the window drawn. |
+| 206 | 1 | `public boolean canBorrow(On on) throws Exception` | Whether a surface's button can be pressed now; false with none. |
+| 209 | 8 | `public long waitForButton(On on, long most) throws Exception` | A surface's button waited for until it can be pressed, its beat over: how long that took (ms), or -1 past `most`. |
+| 219 | 1 | `public static String typedWords()` | What a press that booked nothing says, when it took an amount typed; how long the button is off after one (ms). |
+| 220 | 1 | `public static double idleMs()` |  |
+| 223 | 1 | `public static String movedWords(DebtQuote shown, DebtQuote booked)` | What a surface says of a sale booked at another quote than the one pressed. |
+| 226 | 8 | `public void clock(double speed) throws Exception` | The clock run at a speed of the ladder, or stopped at 0. |
+| 236 | 1 | `public static double topSpeed()` | The clock's fastest rung. |
+| 241 | 8 | `public DebtQuote handDown(On on) throws Exception` | The mouse put down on a surface's button, as it is drawn: what the press will book, or null where it is off. |
+| 251 | 9 | `public boolean handUp() throws Exception` | ...and let go, on the same button: whether it booked - the amount asked is spent. |
+| 261 | 1 | `public static String money(double thousands)` |  |
+| 264 | 1 | `public static String owedWords()` | What the strip says of the debt it names. |
+| 267 | 1 | `public static String speed(double speed)` | A speed as the harness writes it, "50x". |
+| 269 | 5 | `private static javafx.scene.input.MouseEvent hand(Node n, javafx.event.EventType<javafx.scene.input.MouseEvent> type, boolean d...` |  |
+| 276 | 7 | `public List<Node> nodes(On on) throws Exception` | Every node a surface's quote - and the ticket whole - is drawn on, as they stand. |
+| 285 | 1 | `public static String name(Node n)` | A node's kind and what it says, for a check's words. |
+| 288 | 7 | `public void typeOnly(On on, String words) throws Exception` | An amount typed in a surface's box, and left there: no Enter. |
+| 300 | 13 | `public boolean borrowAfter(On on, Runnable between) throws Exception` | Borrow pressed as it was drawn, after `between` has run and before any draw - the button's hand on a city that moved under it -, and again at once, as a hand's second click lands. |
+| 315 | 8 | `public void type(On on, String words) throws Exception` | An amount typed in a surface's box and Enter pressed. |
+| 325 | 13 | `public void set(Borrowing.Ask ask) throws Exception` | The ask set to the last bit by the screen's own picks, and the surface on show drawn. |
+| 340 | 1 | `public void amount(double thousands) throws Exception` | The amount set to the last bit, the choices as they stand: no box can write it. |
+| 343 | 1 | `public void cap(Auction.Cap cap) throws Exception` | The highest yield the player takes, set as the cap's chips set it. |
+| 346 | 1 | `public void change(Runnable r) throws Exception` | The city changed by the model's own hand, and the window drawn: a month, a window shut. |
+| 349 | 3 | `public List<String> setsAgain(On on) throws Exception` | What one more draw in the same month sets again on the docked quote, or on the ticket (KeptBench.redrawSets()): a line each, none where it sets nothing. |
+| 354 | 9 | `public void closeTicket() throws Exception` | The close mark at the ticket's head pressed. |
+| 365 | 8 | `public void anotherCity() throws Exception` | The window on another city, as a load lands: what the screens keep of the last one put back. |
+| 375 | 6 | `public void replayMonth() throws Exception` | A replay's other month of the city on show (UserInterface.replayAnotherMonth()): the frame's nodes let go, and the window drawn. |
 
-### what a choice is called, and what a quote must be written with (lines 283-324)
+### what a choice is called, and what a quote must be written with (lines 382-431)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 285 | 1 | `public static String kindTile(String kind)` |  |
-| 286 | 1 | `public static String termTile(Borrowing.Ask ask, int term)` |  |
-| 287 | 1 | `public static String termFigure(Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
-| 288 | 1 | `public static String moneyChip(String code)` |  |
-| 289 | 1 | `public static String homeSegment()` |  |
-| 290 | 1 | `public static String homeTile()` |  |
-| 291 | 1 | `public static String percent(double rate)` |  |
-| 292 | 1 | `public static String in(Borrowing.Ask ask, double thousands)` |  |
-| 293 | 1 | `public static String amountText(double amount)` |  |
-| 294 | 1 | `public static String noAsk()` |  |
-| 295 | 1 | `public static String refusal(String typed)` |  |
-| 298 | 12 | `public static List<List<String>> pageLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | The quote's lines on the page, each its name and what stands beside it, from a quote and what it does to the city as the harness struck them. |
-| 312 | 9 | `public static List<List<String>> ticketLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | ...and on the ticket. |
-| 323 | 1 | `public void shut() throws Exception` | The stage put away. |
+| 384 | 1 | `public static String kindTile(String kind)` |  |
+| 385 | 1 | `public static String termTile(Borrowing.Ask ask, int term)` |  |
+| 386 | 1 | `public static String termFigure(Borrowing.TermChoice t, Borrowing.Ask ask)` |  |
+| 387 | 1 | `public static String moneyChip(String code)` |  |
+| 388 | 1 | `public static String homeSegment()` |  |
+| 389 | 1 | `public static String homeTile()` |  |
+| 390 | 1 | `public static String percent(double rate)` |  |
+| 391 | 1 | `public static String in(Borrowing.Ask ask, double thousands)` |  |
+| 392 | 1 | `public static String amountText(double amount)` |  |
+| 393 | 1 | `public static String noAsk()` |  |
+| 394 | 1 | `public static String refusal(String typed)` |  |
+| 397 | 6 | `public static String runs(Borrowing.Ask a, DebtQuote q)` | What the paper of a quote runs, in words: the months its sale says - a line reopened, those it has left -, a bill's in months. |
+| 405 | 12 | `public static List<List<String>> pageLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | The quote's lines on the page, each its name and what stands beside it, from a quote and what it does to the city as the harness struck them. |
+| 419 | 9 | `public static List<List<String>> ticketLines(Borrowing.Ask a, DebtQuote q, Borrowing.Effect e)` | ...and on the ticket. |
+| 430 | 1 | `public void shut() throws Exception` | The stage put away. |
 

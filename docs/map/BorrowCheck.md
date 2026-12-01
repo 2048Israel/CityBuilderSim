@@ -1,4 +1,4 @@
-# BorrowCheck.java - 571 lines · 24 methods · 6 constants · harnesses
+# BorrowCheck.java - 629 lines · 28 methods · 6 constants · harnesses
 
 `ham/citybuildersim/BorrowCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -27,7 +27,7 @@
 >   7. Debt to GDP is the debt over a year's output, a young city's scaled to a year, and the rate and the rating at today's debt are today's.
 >   8. The months after close in the money audit, to its tolerance, with everything above on the books.
 
-**Uses:** [Borrowing](Borrowing.md) (184), [Game](Game.md) (24), [Auction](Auction.md) (23), [DebtQuote](DebtQuote.md) (13), [NationalAccounts](NationalAccounts.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (3), [DebtManager](DebtManager.md) (3), [FloatLinkCheck](FloatLinkCheck.md) (2), [MoneyAudit](MoneyAudit.md) (2), [BondMarket](BondMarket.md) (2), [Debt](Debt.md) (2), [Rollover](Rollover.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Founding](Founding.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (192), [Game](Game.md) (25), [Auction](Auction.md) (23), [DebtQuote](DebtQuote.md) (23), [NationalAccounts](NationalAccounts.md) (4), [DebtMoneysCheck](DebtMoneysCheck.md) (3), [DebtManager](DebtManager.md) (3), [FloatLinkCheck](FloatLinkCheck.md) (2), [MoneyAudit](MoneyAudit.md) (2), [BondMarket](BondMarket.md) (2), [Debt](Debt.md) (2), [Rollover](Rollover.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [Founding](Founding.md) (1)
 
 **Used by (1):** [BorrowScreenCheck](BorrowScreenCheck.md)
 
@@ -35,14 +35,14 @@
 
 | line | section |
 |---:|---|
-| 239 | · 1. every option's quote |
-| 306 | · 2. every option issued |
-| 325 | · 3. the treasury overdrawn, the central bank on the books |
-| 390 | · 4. the quote under a month that turns |
-| 425 | · 5. the presets |
-| 461 | · 6. what is not on offer |
-| 509 | · 7. debt to GDP |
-| 527 | · 8. the months after |
+| 273 | · 1. every option's quote |
+| 340 | · 2. every option issued |
+| 359 | · 3. the treasury overdrawn, the central bank on the books |
+| 424 | · 4. the quote under a month that turns |
+| 483 | · 5. the presets |
+| 519 | · 6. what is not on offer |
+| 567 | · 7. debt to GDP |
+| 585 | · 8. the months after |
 
 ## Constants
 
@@ -68,7 +68,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 535 | **type** `public final class BorrowCheck` | The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one door that books it. |
+| 37 | 593 | **type** `public final class BorrowCheck` | The model behind the borrow screen (Borrowing): what it offers, what it quotes, what it says the quote does to the city, and the one door that books it. |
 | 62 | 5 | `static void check(String label, boolean ok)` |  |
 | 69 | 6 | `static void cent(String label, double actual, double expected)` | Equal to the cent, the figures printed where they are not. |
 | 77 | 6 | `static void bit(String label, double actual, double expected)` | Equal to the last bit. |
@@ -88,10 +88,14 @@
 | 175 | 34 | `static String sale(Game g, Borrowing.Ask a)` | One sale through the one door, every figure the screens show held to the books after it. |
 | 210 | 3 | `static void is(Consumer<String> bad, String what, double actual, double expected)` |  |
 | 214 | 5 | `static Borrowing.Booked booked(Game g, Borrowing.Ask a, DebtQuote q)` |  |
-| 221 | 9 | `static void allSell(String label, Game g, List<Borrowing.Ask> asks)` | Every one of these sold, the ones that went wrong named. |
-| 231 | 310 | `public static void main(String[] args)` |  |
-| 542 | 3 | `static boolean why(Borrowing.Choice c)` |  |
-| 547 | 3 | `static double ledgerFace(Game g, String money)` | What is owed in a money, in its own units. |
-| 551 | 4 | `static Borrowing.Preset preset(Game g, Borrowing.Ask a, String key)` |  |
-| 557 | 14 | `static void presets(Game g, Borrowing.Ask a)` | Each preset against the getter it is, in the ask's money. |
+| 221 | 8 | `static double par(double rate, double years)` | What a point of rate is worth of a par bond's price at this rate over these years: the annuity, year by year. |
+| 231 | 6 | `static boolean stands(Borrowing.Ask a, DebtQuote now, DebtQuote shown)` | Today's quote against the one shown, worked out here: the same paper and no figure worse for the city by more than the tolerance of rate. |
+| 239 | 4 | `static DebtQuote shown(DebtQuote q, double rate, double cash, double face, double month)` | Today's quote as it would have been shown with its rate, its cash and face scaled, and its month moved. |
+| 245 | 8 | `static void pressed(Game g, Borrowing.Ask a, String label, boolean books, java.util.function.UnaryOperator<DebtQuote> shown)` | A press on a quote shown, made from today's: today's is booked, or nothing moves. |
+| 255 | 9 | `static void allSell(String label, Game g, List<Borrowing.Ask> asks)` | Every one of these sold, the ones that went wrong named. |
+| 265 | 334 | `public static void main(String[] args)` |  |
+| 600 | 3 | `static boolean why(Borrowing.Choice c)` |  |
+| 605 | 3 | `static double ledgerFace(Game g, String money)` | What is owed in a money, in its own units. |
+| 609 | 4 | `static Borrowing.Preset preset(Game g, Borrowing.Ask a, String key)` |  |
+| 615 | 14 | `static void presets(Game g, Borrowing.Ask a)` | Each preset against the getter it is, in the ask's money. |
 
