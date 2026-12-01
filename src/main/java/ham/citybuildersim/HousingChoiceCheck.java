@@ -205,13 +205,7 @@ public final class HousingChoiceCheck {
                         d("poor",1,1,0,0,0),d("funded",1,1,0,0,10));
                 var leases=List.of(new HousingChoice.Lease("host",host.key(),1,10),
                         new HousingChoice.Lease("resident",full.key(),occupied,10*occupied));
-                var market=new HousingMarket();
-                for(var entry:Map.<String,Object>of("demand",demands,"offers",List.of(host,full),
-                        "result",new HousingChoice.Result(leases,0,1+occupied,0,0,0,2)).entrySet()) {
-                    var field=HousingMarket.class.getDeclaredField(entry.getKey());field.setAccessible(true);field.set(market,entry.getValue());
-                }
-                var method=HousingMarket.class.getDeclaredMethod("emergencyDoubling",Game.class);method.setAccessible(true);method.invoke(market,game);
-                var placed=market.result();
+                var placed=doubleGuests(game,demands,List.of(host,full),leases,3+occupied);
                 if(1-occupied<=FamilyModel.packingRounding(1)) {
                     gap=Math.max(gap,Math.abs(count(placed,"poor",null)-.25));
                     gap=Math.max(gap,Math.abs(count(placed,"funded",null)-.25));
@@ -225,7 +219,38 @@ public final class HousingChoiceCheck {
                 near("every guest is placed or remains counted",placed.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+placed.unplaced(),3+occupied);
             }
             near("one ULP of a paid door cannot change either free guest's share",gap,0);
+            var host=o("host",1,2,40,1,0,false,10);
+            var lease=List.of(new HousingChoice.Lease("host",host.key(),1,10));
+            var original=List.of(d("host",1,1,0,0,10),d("family",1,1,0,0,0),d("rival",1,1,0,1,0));
+            var before=doubleGuests(game,original,List.of(host),lease,3);
+            double dust=FamilyModel.packingRounding(3)/4,real=4*FamilyModel.packingRounding(3);
+            double guestGap=0;boolean realGuest=false;
+            for(int i=0;i<48;i++) {
+                String key="a-dust-"+i;
+                for(double n:new double[]{dust,real}) {
+                    var guests=new ArrayList<>(original);guests.add(d(key,n,1,0,0,0));
+                    var after=doubleGuests(game,guests,List.of(host),lease,3+n);
+                    if(n==dust) {
+                        guestGap=Math.max(guestGap,Math.abs(count(after,"family",null)-count(before,"family",null)));
+                        check("a census residue is no new guest in a later doubling",count(after,key,null)==0);
+                    } else realGuest|=count(after,key,null)>0;
+                }
+            }
+            near("a residual guest's key cannot reorder the real waiting cells",guestGap,0);
+            check("a guest beyond the original census's packing bound is retained",realGuest);
         } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+
+    static HousingChoice.Result doubleGuests(Game game,List<HousingChoice.Demand> demands,List<HousingChoice.Offer> offers,
+                                             List<HousingChoice.Lease> leases,double source) throws ReflectiveOperationException {
+        var market=new HousingMarket();
+        for(var entry:Map.<String,Object>of("demand",demands,"offers",offers,
+                "result",new HousingChoice.Result(leases,0,0,0,0,0,0)).entrySet()) {
+            var field=HousingMarket.class.getDeclaredField(entry.getKey());field.setAccessible(true);field.set(market,entry.getValue());
+        }
+        var method=HousingMarket.class.getDeclaredMethod("emergencyDoubling",Game.class,double.class);
+        method.setAccessible(true);method.invoke(market,game,source);
+        return market.result();
     }
 
     static void groupingBoundaries() {

@@ -28,6 +28,16 @@ an entire group. The emergency doubling still includes a vacant paid half where
   graph node can change everybody else's served order.
 - Keep every conservation, money and save guard, including HO1's `stillCrowded`,
   unchanged. No saved field changes and no save format change are needed.
+- ★ Retained/completed free-offer subsets resolve their subtraction against the
+  original class stock before rebasing `Offer.count`. Host places and `giveUp`
+  use the same eligible room, measured against the original lease's doors and
+  households. A discarded host residue cannot dilute real hosts' share.
+- ★ As the queue row directs, DenominationCheck measures an emptied shop till's
+  difference against the larger of its closing balance and that month's sales
+  takings, in the reformed unit, with the same relative band. A last subtraction
+  from takings is not an economically different cash holding because its tiny
+  residue is large relative to itself (MKR2 D2). All other money comparisons,
+  model affordability, money audit, stock and save checks remain unchanged.
 - Delegate main's reproduction and mechanism diagnosis to `HCT1-trace` in its
   own detached worktree through MemWatch; its report is limited to 15 lines.
   The builder keeps the decisions, diff review, records and commits.
@@ -42,6 +52,35 @@ an entire group. The emergency doubling still includes a vacant paid half where
   `one ULP of a paid door cannot change either free guest's share` reads .25
   against 0. Its zero-vacancy, real-vacancy, exact resident/rent and conservation
   assertions pass. This is the required old-`n > 0` mutation before the mend.
+- The new DenominationCheck section, called against the still-compiled original
+  model before compiling the mend, is red on all three grouping assertions:
+  normal equal-budget shares differ by 1 home, completion shares by .5 home,
+  and equal offered costs by 1 home. Actual rental bills pass. This is the old
+  exact-key mutation; scratch launcher `target/Hct1Keys.java`, PID 27044.
+
+The baseline sizes (main `3f045f47b`, the harness's own fixtures):
+
+| When | Relative gaps before |
+|---|---|
+| World city, a year turned on | Card YTD money 5.4e-10; tonnes 1.1e-9; lanes money 5.4e-10 |
+| With its second year turned | Output 3.68e-7; annual output 8.88e-8; rent 3.89e-6; currency 4.25e-9; bank 1.27e-6 |
+| With prices moved | Card YTD money 5.2e-7; tonnes 7.6e-7; lanes money 6.2e-8; plain-times-scale cross-check 2.3e-5 |
+| A decade on | Output 5.89e-6; annual output 2.35e-6; rent 4.97e-6; price level 9.47e-6; currency 5.73e-6; treasury 2.20e-7; bank 1.38e-7 |
+
+Main HousingChoiceCheck is green (0.4 s harness time). Main has no monthly
+clearing timing hook; a separate read-only helper captures actual monthly
+inputs for a paired measurement of the same clearing inputs before and after.
+The prior trace's first splits are MKR2's month 137 (+16), emergency splits at
++14 and +57, and HO1's world fixture at +2 after July's reform. The baseline
+named run reproduces the exact nineteen recorded red sizes; it does not enable
+the optional per-month trace and does not claim a newly measured first split.
+
+First mend run: the four new bare grouping assertions pass and all twelve HO1
+world rows pass. The seven decade rows remain red: output 1.34e-7; annual output
+2.89e-8; rent 8.75e-9; price level 4.47e-7; currency 3.15e-7; treasury 1.57e-9;
+bank 5.17e-8. This is intermediate evidence, not a ship verdict. `HCT1-perf`
+also traces the first remaining split after saving its unchanged-main timing
+inputs. No outstanding HCT1 row is excused as a known red for shipping.
 - New DenominationCheck section causes rationed normal and residual emergency
   allocations with equal budgets reached one ULP apart, and equivalent offers
   with one-ULP rent/recurring differences, over 24 rotations and five money units.

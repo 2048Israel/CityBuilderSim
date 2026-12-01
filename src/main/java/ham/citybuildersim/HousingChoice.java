@@ -40,6 +40,8 @@ public final class HousingChoice {
     public static final double QUALITY_PER_TIER = .20;
     /** Outdoor square metres at which the family garden term saturates. */
     public static final double GARDEN_AREA = 100;
+    /** Money grouping resolves a billionth of the clearing's widest nominal amount, independently of its unit. */
+    static final long MONEY_GROUP_STEPS = 1_000_000_000L;
     public record Demand(String key, double count, int size, int children, boolean retired,
                          int tier, boolean young, double budget) {
         public Demand { quantity(count); quantity(budget); if (size<1 || children<0 || tier<0 || key==null || key.isBlank()) throw new IllegalArgumentException(); }
@@ -197,7 +199,7 @@ public final class HousingChoice {
         }
         List<Demand> rest=new ArrayList<>();for(var d:demands){double n=Math.max(0,d.count()-placed.getOrDefault(d.key(),0.0));
             if(n>FamilyModel.packingRounding(d.count()))rest.add(new Demand(d.key(),n,d.size(),d.children(),d.retired(),d.tier(),d.young(),d.budget()));}
-        List<Offer> free=new ArrayList<>();for(var o:offers)free.add(new Offer(o.key(),Math.max(0,o.count()-used.getOrDefault(o.key(),0.0)),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));
+        List<Offer> free=new ArrayList<>();for(var o:offers)free.add(new Offer(o.key(),residual(o.count()-used.getOrDefault(o.key(),0.0),o.count()),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));
         var next=clear(rest,free,List.of(),month,emergency);
         var down=moveDown(cells,homes,offers,kept,next.leases(),sitting,month);
         List<Lease> all=new ArrayList<>(down.kept());all.addAll(next.leases());
@@ -268,7 +270,7 @@ public final class HousingChoice {
         return new Down(out,vacated,vacatedExtra,doors,extra);
     }
 
-    private record DemandSignature(int size,int children,boolean retired,int tier,boolean young,double budget) { }
+    private record DemandSignature(int size,int children,boolean retired,int tier,boolean young,long budget,int affordable) { }
     record Completion(List<Lease> leases,double moved) { }
     private record ContractKey(String cell,HousingInventory.Key home) { }
     static List<Lease> coalesce(List<Lease> leases){
@@ -294,7 +296,7 @@ public final class HousingChoice {
             double resources=Math.max(0,d.budget()*d.count()-costs.getOrDefault(d.key(),0.0));
             extra.add(new Demand(d.key(),e.getValue(),d.size(),d.children(),d.retired(),d.tier(),d.young(),Math.min(d.budget(),resources/e.getValue())));
         }
-        List<Offer> free=new ArrayList<>();for(var o:offers)free.add(new Offer(o.key(),Math.max(0,o.count()-used.getOrDefault(o.key(),0.0)),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));
+        List<Offer> free=new ArrayList<>();for(var o:offers)free.add(new Offer(o.key(),residual(o.count()-used.getOrDefault(o.key(),0.0),o.count()),o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring()));
         var placed=clear(extra,free,List.of(),month,false);
         // Only NEW additions round down against the running old+new book. Old claims
         // are never scaled to make an allocation fit; larger excess remains an error.
@@ -351,14 +353,35 @@ public final class HousingChoice {
         if(left<=FamilyModel.packingRounding(source))left=poor=shortage=0;
         return new Result(List.copyOf(leases),kept,normal,crowded,poor,shortage,left);
     }
-    private record OfferSignature(int capacity,int bedrooms,double area,double quality,double garden,boolean stepFree,double rent,double recurring,int people) { }
+    private record OfferSignature(int capacity,int bedrooms,double area,double quality,double garden,boolean stepFree,long rent,long recurring,int people,int funded) { }
+    /** Only the keys are rounded, never a budget or bill. The ranks keep exact hard affordability boundaries separate. */
+    private record Grouping(double widest,double[] budgets,double[] costs) {
+        long money(double value){return widest==0?0:Math.round(value/widest*MONEY_GROUP_STEPS);}
+        DemandSignature demand(Demand d,boolean free){return new DemandSignature(d.size(),d.children(),d.retired(),d.tier(),d.young(),free?0:money(d.budget()),free?0:rank(costs,d.budget(),true));}
+        OfferSignature offer(Offer o){return new OfferSignature(o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),money(o.rent()),money(o.recurring()),o.people(),rank(budgets,o.rent()+o.recurring(),false));}
+    }
+    /** The same scale in allocation and completion; only live opposite nodes supply the hard boundaries. */
+    private static Grouping grouping(List<Demand> ds,List<Offer> os,double[] demand,double[] supply){
+        double widest=0;double[] budgets=new double[ds.size()],costs=new double[os.size()];int h=0,t=0;
+        for(int i=0;i<ds.size();i++){double b=ds.get(i).budget();widest=Math.max(widest,b);if(demand[i]>0)budgets[h++]=b;}
+        for(int j=0;j<os.size();j++){Offer o=os.get(j);widest=Math.max(widest,Math.max(o.rent(),o.recurring()));if(supply[j]>0)costs[t++]=o.rent()+o.recurring();}
+        budgets=Arrays.copyOf(budgets,h);costs=Arrays.copyOf(costs,t);Arrays.sort(budgets);Arrays.sort(costs);
+        return new Grouping(widest,budgets,costs);
+    }
+    /** Number of sorted amounts below a boundary, including equality only on a household's paying side. */
+    private static int rank(double[] sorted,double value,boolean inclusive){
+        int low=0,high=sorted.length;
+        while(low<high){int mid=(low+high)>>>1;if(sorted[mid]<value||(inclusive&&sorted[mid]==value))low=mid+1;else high=mid;}
+        return low;
+    }
     /** A subtraction residue is measured against its original source, before it can create a graph node. */
     private static double residual(double left,double source){return left<=FamilyModel.packingRounding(source)?0:Math.max(0,left);}
     private static double allocate(List<Demand> ds,List<Offer> os,double[] need,double[] free,double[][] x,int month,boolean emergency){
         Map<DemandSignature,List<Integer>> dg=new LinkedHashMap<>(); Map<OfferSignature,List<Integer>> og=new LinkedHashMap<>();
+        var grouping=grouping(ds,os,need,free);
         boolean freeOffers=true;for(int j=0;j<os.size();j++)if(free[j]>0&&os.get(j).rent()+os.get(j).recurring()>0)freeOffers=false;
-        for(int i=0;i<ds.size();i++)if(need[i]>0){Demand d=ds.get(i);dg.computeIfAbsent(new DemandSignature(d.size(),d.children(),d.retired(),d.tier(),d.young(),freeOffers?0:d.budget()),k->new ArrayList<>()).add(i);}
-        for(int j=0;j<os.size();j++)if(free[j]>0){Offer o=os.get(j);og.computeIfAbsent(new OfferSignature(o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring(),o.people()),k->new ArrayList<>()).add(j);}
+        for(int i=0;i<ds.size();i++)if(need[i]>0){Demand d=ds.get(i);dg.computeIfAbsent(grouping.demand(d,freeOffers),k->new ArrayList<>()).add(i);}
+        for(int j=0;j<os.size();j++)if(free[j]>0){Offer o=os.get(j);og.computeIfAbsent(grouping.offer(o),k->new ArrayList<>()).add(j);}
         List<List<Integer>> hs=new ArrayList<>(dg.values()),ts=new ArrayList<>(og.values());
         // Stable keys, rotated monthly, decide only incomparable residual ties.
         hs.sort(Comparator.comparingLong(g->rotatedKey(ds.get(g.getFirst()).key(),month)));
@@ -405,8 +428,9 @@ public final class HousingChoice {
             if(originalT[j]>0&&os.get(j).rent()+os.get(j).recurring()>0)freeOffers=false;
         }
         Map<DemandSignature,List<Integer>> dg=new LinkedHashMap<>();Map<OfferSignature,List<Integer>> og=new LinkedHashMap<>();
-        for(int i=0;i<ds.size();i++)if(originalH[i]>0){Demand d=ds.get(i);dg.computeIfAbsent(new DemandSignature(d.size(),d.children(),d.retired(),d.tier(),d.young(),freeOffers?0:d.budget()),k->new ArrayList<>()).add(i);}
-        for(int j=0;j<os.size();j++)if(originalT[j]>0){Offer o=os.get(j);og.computeIfAbsent(new OfferSignature(o.capacity(),o.bedrooms(),o.area(),o.quality(),o.garden(),o.stepFree(),o.rent(),o.recurring(),o.people()),k->new ArrayList<>()).add(j);}
+        var grouping=grouping(ds,os,originalH,originalT);
+        for(int i=0;i<ds.size();i++)if(originalH[i]>0){Demand d=ds.get(i);dg.computeIfAbsent(grouping.demand(d,freeOffers),k->new ArrayList<>()).add(i);}
+        for(int j=0;j<os.size();j++)if(originalT[j]>0){Offer o=os.get(j);og.computeIfAbsent(grouping.offer(o),k->new ArrayList<>()).add(j);}
         List<List<Integer>> hs=new ArrayList<>(dg.values()),ts=new ArrayList<>(og.values());
         hs.sort(Comparator.comparingLong(g->rotatedKey(ds.get(g.getFirst()).key(),month)));
         int hn=hs.size(),tn=ts.size(),sink=hn+tn+1;List<List<Edge>> graph=new ArrayList<>();for(int n=0;n<=sink;n++)graph.add(new ArrayList<>());

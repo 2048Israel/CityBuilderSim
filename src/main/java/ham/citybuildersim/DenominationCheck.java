@@ -125,10 +125,12 @@ public class DenominationCheck {
         relative(when + ", the currency is the same", lopped.getForeignAccounts().getRate(),
                 plain.getForeignAccounts().getRate() / factor, band);
         relative(when + ", the treasury is the same", lopped.getCash(), plain.getCash() / factor, band);
+        var sales=plain.getSectors().retail().statement();
+        double takings=Math.abs(sales.localSales)+Math.abs(sales.exports)+Math.abs(sales.otherRevenue);
         relative(when + ", the shops' till is the same",
                 lopped.getSectors().retail().getCash(),
                 plain.getSectors().retail().getCash() / factor,
-                band);
+                band,Math.max(1e-12,Math.max(Math.abs(plain.getSectors().retail().getCash()),takings)/factor));
         relative(when + ", the city's debt is the same", lopped.getDebtManager().getAllPrincipal(),
                 plain.getDebtManager().getAllPrincipal() / factor, band);
         relative(when + ", the bank is the same", lopped.getBank().getDeposits(),
@@ -137,7 +139,11 @@ public class DenominationCheck {
 
     /** Equal to within a RELATIVE band, so one helper works at any scale. */
     static void relative(String label, double actual, double expected, double band) {
-        double scale = Math.max(1e-12, Math.abs(expected));
+        relative(label,actual,expected,band,Math.max(1e-12,Math.abs(expected)));
+    }
+
+    /** An emptied till's subtraction error belongs against the month's takings, in the same money unit. */
+    static void relative(String label, double actual, double expected, double band, double scale) {
         double off = Math.abs(actual - expected) / scale;
         if (off > band) {
             fails++;
