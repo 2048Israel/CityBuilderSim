@@ -104,6 +104,9 @@ MUTS- **KeptCheck** 104-106, restated, not weakened: `CENTRAL_LONG` was two of t
 - ★ Trade's five figures are not repeated on its Overview in the panel; each force on the rate is one row.
 - ★ REV-UX12A 1: the inflation at the top of the central bank's pages has the header's colour, not trust's line: one figure, one colour, on the
   screen at once. It is called Inflation on every page, as the header calls it (the dials' page said "Deflation -3.5%").
+- HO1's home book (0.9.247) is in the families' book, and main's bank pages had no line of it and called the whole of it credit lines: the sheet's line
+  is "Lent to the families" and says the two parts, Lending's card has what is owed on credit lines and on homes, what is insured, lent, repaid and
+  lost, and "What it lent this month" the homes. The claims line is the landlords' alone, as main's. Every sum is the model's getter's.
 - ★ The panel's "Open wide" opens the fold its table is under on the wide page (REV-UX12B 4), and leaves it open: the player asked for it.
 - A nation's figures: "This year" is the file's "real" and "prices"; a fall is a figure (REV-UX12B 1), no figure is the file's "-" alone.
 - A borrower's leverage under .01 reads "under 0.01×" in its row (a ratio of 0.00855× was cut).

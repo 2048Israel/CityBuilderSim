@@ -2555,7 +2555,7 @@ final class BankScreen {
             new SheetPart(Bank.Sheet.BUSINESS_LOANS, "Loans to the businesses", Palette.BUSINESS, false),
             new SheetPart(Bank.Sheet.INTERIM, "Interim financing", Palette.BUSINESS_DARK, false),
             new SheetPart(Bank.Sheet.MORTGAGES, "The landlords' insured mortgages", Palette.BUILDING, false),
-            new SheetPart(Bank.Sheet.FAMILIES, "The families' credit lines", Palette.PEOPLE, false),
+            new SheetPart(Bank.Sheet.FAMILIES, "Lent to the families", Palette.PEOPLE, false),
             new SheetPart(Bank.Sheet.CARRY, "Lent to the carry trade", Palette.RAMP_REST, false),
             new SheetPart(Bank.Sheet.CITY_PAPER, "The city's paper", Palette.MONEY, false),
             new SheetPart(Bank.Sheet.BONDS, "The businesses' bonds it holds", Palette.BUSINESS_LIGHT, false),
@@ -2856,7 +2856,10 @@ final class BankScreen {
                     + "ahead of the rest of its debt.";
             case MORTGAGES -> "Lent to the landlords for new housing, and insured by the city: what a default would cost "
                     + "the bank on them, the insurance pays.";
-            case FAMILIES -> "What the households owe on their credit lines.";
+            // HO1: their homes' mortgages are in the book beside their credit lines.
+            case FAMILIES -> bank.getHomeMortgageBook() > 0 ? String.format("What the households owe: %s on their credit lines and %s on their homes, %s of "
+                    + "that insured by the city.", moneyFull(bank.getCardBook()), moneyFull(bank.getHomeMortgageBook()),
+                    moneyFull(bank.getInsuredHomeMortgageBook())) : "What the households owe on their credit lines.";
             case CARRY -> "Lent to foreigners who took it abroad for the spread; they owe it back.";
             case CITY_PAPER -> "Its share of the city's own paper, at face - the households and the central bank hold the "
                     + "rest. The discount it paid under face and has not yet earned is owed below.";
@@ -3037,7 +3040,7 @@ final class BankScreen {
                 bySector(bank, Bank.Sheet.INTERIM, known, unit), "by sector", unit));
         column.getChildren().add(sheetLine(bank, "The landlords' insured mortgages", Bank.Sheet.MORTGAGES, known,
                 said(sheetSaid(bank, Bank.Sheet.MORTGAGES)), unit));
-        column.getChildren().add(sheetLine(bank, "The families' credit lines", Bank.Sheet.FAMILIES, known,
+        column.getChildren().add(sheetLine(bank, "Lent to the families", Bank.Sheet.FAMILIES, known,
                 said(sheetSaid(bank, Bank.Sheet.FAMILIES)), unit));
         column.getChildren().add(sheetLine(bank, "Lent to the carry trade", Bank.Sheet.CARRY, known,
                 said(sheetSaid(bank, Bank.Sheet.CARRY)), unit));
@@ -3251,7 +3254,7 @@ final class BankScreen {
     /** Who-owes-it note (Lending 1225), behind THE BOOK's (i). */
     static final String BOOK_INFO = "Everything it has lent, by who owes it: the businesses' loans and the bonds of theirs "
             + "it holds, at what they cost it; the interim financing lent after a default, ranked ahead of their other "
-            + "debt; the landlords' insured mortgages; the families' credit lines; the carry trade; and the city's paper, "
+            + "debt; the landlords' insured mortgages; the families' credit lines and mortgages; the carry trade; and the city's paper, "
             + "its bonds, which the bank buys. The carry trade is foreigners borrowing here to hold the money abroad while "
             + "the bank lends cheaper than the world pays.";
 
@@ -3617,15 +3620,18 @@ final class BankScreen {
         else c.getChildren().add(cardLine(label, mFull(amount), tone));
     }
 
-    /** THE FAMILIES: their credit lines (Lending 1347-1369), shown while they owe or something is set aside. */
+    /** THE FAMILIES: their credit lines (Lending 1347-1369) and, since HO1, their homes' mortgages, shown while they owe or something is set aside. */
     VBox familiesCard(Bank bank) {
         HouseholdBalance homes = ui.game.getHouseholdBalance();
         boolean narrow = ui.narrowNow();
         VBox c = card(cardHead(Icons.HOMES, Palette.PEOPLE, "THE FAMILIES",
                         "A family's credit line is revolving: it draws on it when it cannot meet its bills, and one that "
-                        + "never catches up is discharged - the bank loses all of it.", null),
+                        + "never catches up is discharged - the bank loses all of it. A mortgage is on the home it bought, and paid down each month.", null),
                 big(m(bank.getHouseholdBook()), Palette.TEXT_HEAD),
-                line("owed on their credit lines"));
+                line(bank.getHomeMortgageBook() > 0 ? "owed on their credit lines and their homes" : "owed on their credit lines"));
+        if (bank.getHomeMortgageBook() > 0) deskLine(c, "...on their credit lines", bank.getCardBook(), mFull(bank.getCardBook()), null);
+        deskLine(c, "...on their homes", bank.getHomeMortgageBook(), mFull(bank.getHomeMortgageBook()), null);
+        deskLine(c, "...insured by the city", bank.getInsuredHomeMortgageBook(), mFull(bank.getInsuredHomeMortgageBook()), null);
         moneyLine(narrow, c, "...by families late on their card minimums", bank.getHouseholdWatchedDebt(),
                 bank.getHouseholdWatchedDebt() > 0 ? Palette.WARN : null);
         c.getChildren().add(cardLine("Stage", bank.getHouseholdStage() == 2 ? "2 - some are in trouble" : "1 - every family sound",
@@ -3633,6 +3639,9 @@ final class BankScreen {
         moneyLine(narrow, c, "Set aside against it", bank.getHouseholdAllowance(), null);
         moneyLine(narrow, c, "Drawn this month", bank.getLentToHouseholds(), null);
         moneyLine(narrow, c, "Repaid this month", bank.getRepaidByHouseholds(), null);
+        deskLine(c, "Lent on homes this month", bank.getHomeLent(), mFull(bank.getHomeLent()), null);
+        deskLine(c, "Repaid on homes this month", bank.getHomeRepaid(), mFull(bank.getHomeRepaid()), null);
+        deskLine(c, "Lost on homes not insured", bank.getHomeWrittenOff(), mFull(bank.getHomeWrittenOff()), Palette.BAD);
         if (homes != null && homes.getWrittenOff() > 0) {
             c.getChildren().add(Kept.scope("discharged", () ->
                     cardLine("Discharged in bankruptcy this month", mFull(homes.getWrittenOff()), Palette.BAD)));
@@ -3880,6 +3889,7 @@ final class BankScreen {
         column.getChildren().add(statementHead("What it lent this month"));
         column.getChildren().add(statementLine("To the businesses", moneyFull(credit.getLentThisMonth())));
         column.getChildren().add(statementLine("Drawn by the families", moneyFull(bank.getLentToHouseholds())));
+        column.getChildren().add(statementLine("...and on their homes", moneyFull(bank.getHomeLent())));
         column.getChildren().add(statementLine("To the carry trade", moneyFull(bank.getCarryLent())));
         String stance = bank.lendingStance();
         column.getChildren().add(subHead("What its capital lets it lend"));

@@ -55,6 +55,8 @@ import java.util.List;
  *      partner's row, the gauges, "Buy reserves", the alerts' links and the map's "Its trade with us" are, and lands with the card it names
  *      in view. "Open wide" opens the wide page with the table it names on show. A nation's figures say a fall in prices and leave out what
  *      the world file does not have.
+ *   9. THE HOME BOOK (HO1) HAS ITS LINES: Lending's card of the families has what they owe on credit lines and on homes, and the two are the
+ *      book the balance sheet's line has; without a home loan it has the book alone.
  *
  * {@code -Dmoney.only=3,5} runs the named sections alone.
  */
@@ -116,6 +118,7 @@ public class MoneyPagesCheck {
         if (runs(4)) doors();
         if (runs(5)) danger();
         if (runs(6)) onceOnly();
+        if (runs(9)) homes();
         if (runs(8)) {
             trade();
             found(MONTHS);
@@ -883,6 +886,40 @@ public class MoneyPagesCheck {
                     && p.years().stream().allMatch(y -> y.valueOut() + y.valueIn() == 0)) return n;
         }
         return 0;
+    }
+
+    /* ===== 9. what the bank lent on the families' homes (HO1) ===== */
+
+    static void homes() throws Exception {
+        out.println("--- 9. the families' homes are on the pages of the bank ---");
+        Bank bank = g.getBank();
+        double insured = bank.getInsuredHomeMortgageBook(), all = bank.getHomeMortgageBook(), book = bank.getHouseholdBook();
+        check("fixture: the families owe the bank something", book > 0, String.valueOf(book));
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            change(() -> bank.setHomeMortgageBook(book * .5, book * .2));
+            b.open("bank/Lending");
+            if (wide) b.wide();
+            check("fixture: half their book is insured mortgages and a fifth is not" + form, Math.abs(bank.getCardBook() + bank.getHomeMortgageBook() - book) < 1e-6 * book
+                    && bank.getHomeMortgageBook() > bank.getInsuredHomeMortgageBook() && bank.getCardBook() > 0);
+            check("Lending says what is owed on credit lines" + form, MoneyBench.full(bank.getCardBook()).equals(after("...on their credit lines")), after("...on their credit lines"));
+            check("...on homes", MoneyBench.full(bank.getHomeMortgageBook()).equals(after("...on their homes")), after("...on their homes"));
+            check("...and what of it is insured", MoneyBench.full(bank.getInsuredHomeMortgageBook()).equals(after("...insured by the city")), after("...insured by the city"));
+            check("...and the card is not of credit lines alone", b.words().contains("owed on their credit lines and their homes"));
+            change(() -> bank.setHomeMortgageBook(0, 0));
+            b.open("bank/Lending");
+            check("with no home loan it is of credit lines alone, and has no line of them" + form, b.words().contains("owed on their credit lines")
+                    && b.words().stream().noneMatch(w -> w.startsWith("...on their") || w.equals("...insured by the city")));
+            if (wide) b.panel();
+        }
+        change(() -> bank.setHomeMortgageBook(insured, all - insured));
+    }
+
+    /** The word after this one on the page. */
+    static String after(String word) throws Exception {
+        List<String> words = b.words();
+        int at = words.indexOf(word);
+        return at < 0 || at + 1 >= words.size() ? "" : words.get(at + 1);
     }
 
     /* ===== 8. Trade's figures and its doors ===== */

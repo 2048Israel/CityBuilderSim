@@ -614,6 +614,7 @@ public final class MoneyBench {
     public static String anchorKey() { return PolicyScreen.XR_ANCHOR; }
     public static String rate(double v) { return Money.ratePct(v); }
     public static String money(double thousands) { return BankScreen.m(thousands); }
+    public static String full(double thousands) { return BankScreen.mFull(thousands); }
     public static double quiet() { return UserInterface.STRIP_INFLATION_QUIET; }
     public static double over() { return UserInterface.STRIP_INFLATION_OVER_TARGET; }
     public static double falling() { return UserInterface.STRIP_DEFLATION_ALARM; }
