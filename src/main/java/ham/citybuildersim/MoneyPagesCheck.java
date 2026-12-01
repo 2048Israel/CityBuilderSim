@@ -736,13 +736,16 @@ public class MoneyPagesCheck {
                 bench.drawKept(p);
                 bench.passes();
                 int[] month = bench.counts(p);
+                java.util.Set<javafx.scene.Node> before = bench.nodesOnPage();
                 bench.drawKept(p);
                 bench.passes();
                 int again = bench.counts(p)[0];
-                return new Object[] {again, month[0], month[1], KeptCheck.againstNew(bench, p)};
+                java.util.Set<javafx.scene.Node> after = new java.util.HashSet<>(bench.nodesOnPage());
+                after.removeAll(before);
+                return new Object[] {again, month[0], month[1], KeptCheck.againstNew(bench, p), after.size()};
             });
-            check(p.name() + ": a redraw of the same month makes no node, a month hands back nine in ten (" + r[2] + " of " + ((int) r[1] + (int) r[2]) + ")",
-                    (int) r[0] == 0 && (int) r[1] * 10L <= (int) r[1] + (int) r[2], r[0] + " made again, " + r[1] + " made by the month");
+            check(p.name() + ": a redraw of the same month leaves every node of it, a month hands back nine in ten (" + r[2] + " of " + ((int) r[1] + (int) r[2]) + ")",
+                    (int) r[0] == 0 && (int) r[4] == 0 && (int) r[1] * 10L <= (int) r[1] + (int) r[2], r[0] + " made again, " + r[4] + " other, " + r[1] + " made by the month");
             check("...and it is equal to the page built new", r[3] == null, String.valueOf(r[3]));
         }
         // The panel and the wide page share no node: there and back, equal to one built new.
