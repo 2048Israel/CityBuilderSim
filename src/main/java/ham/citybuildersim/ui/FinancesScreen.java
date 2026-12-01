@@ -100,6 +100,7 @@ final class FinancesScreen {
         lineOpen = null;
         closeFromLine = false;
         bookBondId = -1;
+        bondAsked = "";
         fundAsk = 0;
         fundScreen.leaveCity();
     }
@@ -577,6 +578,11 @@ final class FinancesScreen {
             case "The book"        -> closeOpen() ? FinanceFigures.line(g, g.bookLine(closing))
                     : lineOpenNow() ? FinanceFigures.line(g, g.bookLine(lineOpen)) : FinanceFigures.book(g, g.bookDesk());
             case "Money"           -> FinanceFigures.moneyPage(g);
+            case "The bond market" -> {
+                CorporateBond book = "A bond's book".equals(financePage) ? openBond() : null;
+                yield book != null ? FinanceFigures.bond(g, book) : FinanceFigures.bonds(g);
+            }
+            case FundScreen.AREA   -> fundScreen.security != null ? FinanceFigures.security(g, fundScreen.security) : FinanceFigures.fund(g);
             default -> switch (financePage) {
                 case "Debt service"  -> FinanceFigures.service(g);
                 case "Home & abroad" -> FinanceFigures.holders(g);
@@ -733,7 +739,6 @@ final class FinancesScreen {
      */
     HBox head() {
         Label history = door("Over the years", Palette.ACCENT, this::overTheYears);
-        if (FundScreen.AREA.equals(financeArea) && fundScreen.security != null) return fundScreen.head(history);
         return pageHead(financeArea == null ? "Finances" : financeArea, Palette.MONEY, null, null, pageInfo(), history);
     }
 
@@ -6133,67 +6138,115 @@ final class FinancesScreen {
     void bondMarketPage(VBox page) {
         Game g = ui.game;
         BondMarket market = g.getBondMarket();
-        double face = market.totalFace();
-        double business = g.getEconomyManager().getBusinessDebtManager().getEverythingOwed();
-        List<BondMarket.Issuer> issuers = market.byIssuer();
-        // Kept (KP5): each part of the page is a scope of its own.
-        page.getChildren().add(Kept.scope("figures", () -> vitalsBar(
-                limitCell("OUTSTANDING", d(face), market.getBonds().size() + " bonds", Palette.TEXT_HEAD),
-                limitCell("OF BUSINESS DEBT", business > 0 ? pc1(face / business) : "—",
-                        "bank loans and bonds together, " + d(business), Palette.TEXT_HEAD),
-                limitCell("COUPONS", face > 0 ? pct2(market.averageCoupon()) : "—", "weighted by face", Palette.TEXT_HEAD),
-                limitCell("ISSUERS", String.valueOf(issuers.size()), "businesses with a bond out", Palette.TEXT_HEAD))));
+        // Kept (KP5): each part of the page is a scope of its own. The four figures of the market are the page's head's (UX11).
         if (market.getBonds().isEmpty()) {
             page.getChildren().add(Kept.scope("none", () -> card(caption("EVERY ISSUE", null), line(NO_BONDS))));
-        } else {
-            page.getChildren().add(Kept.scope("holders", () -> card(caption("WHO HOLDS THEM", PRICES_INFO), holdersBar(new double[] {
-                    market.faceHeldByHouseholds(), market.faceHeldByBank(), market.faceHeldByCompanies(),
-                    market.faceHeldByWorld(), market.faceHeldByCity()}, 16, true))));
-            page.getChildren().add(Kept.scope("issuersHead", () -> sectionHead("EVERY ISSUER", hint("tap one for its largest bond's book"))));
-            page.getChildren().add(Kept.scope("issuers", () -> {
-                GridPane cards = equalColumns(4, TILE_GAP);
-                for (int i = 0; i < issuers.size(); i++) {
-                    BondMarket.Issuer is = issuers.get(i);
-                    VBox c = Kept.scope("issuer:" + is.issuer(), () -> issuerCard(is));
-                    GridPane.setFillHeight(c, true);
-                    cards.add(c, i % 4, i / 4);
-                }
-                return cards;
-            }));
+            if (!narrow()) {
+                Node month = Kept.scope("month", () -> bondMonthCard(market)), books = Kept.scope("books", () -> orderBooksCard(market));
+                page.getChildren().add(Kept.scope("pair", () -> pair(month, books)));
+            }
+            return;
         }
+        page.getChildren().add(Kept.scope("holders", () -> card(caption("WHO HOLDS THEM", PRICES_INFO), holdersBar(new double[] {
+                market.faceHeldByHouseholds(), market.faceHeldByBank(), market.faceHeldByCompanies(),
+                market.faceHeldByWorld(), market.faceHeldByCity()}, 16, true))));
+        if (narrow()) {
+            page.getChildren().add(Kept.scope("issuers", () -> issuersCard(g, market)));
+            page.getChildren().add(Kept.scope("month", () -> bondMonthCard(market)));
+            return;
+        }
+        page.getChildren().add(Kept.scope("table", () -> issuesCard(g)));
         Node month = Kept.scope("month", () -> bondMonthCard(market));
         Node books = Kept.scope("books", () -> orderBooksCard(market));
         page.getChildren().add(Kept.scope("pair", () -> pair(month, books)));
-        if (!market.getBonds().isEmpty()) {
-            page.getChildren().add(fold("bonds:grids", "every bond, and who holds each, as tables", () -> bondGrids(market)));
-        }
     }
 
-    /** One issuer as a card: its sector's icon, its face, its bonds and their coupons, its nearest maturity, its holders; a click opens its largest bond's book. */
-    VBox issuerCard(BondMarket.Issuer is) {
-        Sector sector = ui.game.getSectors().byKey(is.issuer());
-        HBox head = Kept.row(6, iconSquare(Icons.ofSector(sector), Palette.BUSINESS, 24, 13),
-                words(is.issuer(), Palette.SIZE_HEADING, Palette.TEXT_HEAD));
-        head.setAlignment(Pos.CENTER_LEFT);
-        String coupons = Math.abs(is.highCoupon() - is.lowCoupon()) < 5e-5 ? pct2(is.lowCoupon())
-                : pct2(is.lowCoupon()) + "–" + pct2(is.highCoupon());
-        VBox c = Kept.column(5, head, figure(d(is.face()), 17, Palette.TEXT_HEAD),
-                words(is.bonds() + (is.bonds() == 1 ? " bond" : " bonds") + " · " + coupons + " · next due "
-                        + CityCalendar.formatShort(is.nearestMaturity()), Palette.SIZE_LABEL, Palette.TEXT_LABEL),
-                holdersBar(new double[] {is.households(), is.bank(), is.companies(), is.world(), is.city()}, 6, false));
-        c.setMaxWidth(Double.MAX_VALUE);
-        c.setMaxHeight(Double.MAX_VALUE);
-        String rest = "-fx-padding: 10 12 12 12; -fx-background-color: " + Palette.RAISED + ";"
-                + " -fx-background-radius: 8; -fx-border-radius: 8; -fx-cursor: hand; -fx-border-color: ";
-        // Kept (KP5): the look the pointer calls for is chosen from isHover() where it is set (a kept card is not entered afresh).
-        c.setStyle(rest + (c.isHover() ? Palette.BUSINESS : Palette.EDGE) + ";");
-        Kept.give(c.onMouseEnteredProperty(), e -> c.setStyle(rest + Palette.BUSINESS + ";"));
-        Kept.give(c.onMouseExitedProperty(), e -> c.setStyle(rest + Palette.EDGE + ";"));
-        Kept.give(c.onMouseClickedProperty(), e -> {
-            bookBondId = is.largestId();
-            open("The bond market", "A bond's book", null);
+    /** The words the bond market's boxes were asked for: a bond by its issuer, its number, its year (UX11). */
+    String bondAsked = "";
+
+    /** The key under which every bond is a row of its own, by when it falls due. */
+    static final String EVERY_BOND = "bonds:each";
+
+    /** How the issues are laid, as the switch has them. */
+    static final String[] ISSUES_BY = {"By business", "By due date"};
+
+    /** The box a bond is found with. */
+    private javafx.scene.control.TextField bondBox(double wide) {
+        return searchBox(bondAsked, "Find a bond: a business, its number, a year", wide, typed -> {
+            bondAsked = typed;
+            showFinanceMenu();
+        }, () -> { if (ui.rootMenu != null) ui.rootMenu.requestFocus(); });
+    }
+
+    /** EVERY ISSUE as a table (UX11, mockup 3): a business a row that opens to its bonds, or every bond by its date, found by a word, the market's totals under them. */
+    private VBox issuesCard(Game g) {
+        boolean flat = open.contains(EVERY_BOND);
+        HBox by = Settings.cells(ISSUES_BY, ISSUES_BY[flat ? 1 : 0], pick -> {
+            if (ISSUES_BY[1].equals(pick)) open.add(EVERY_BOND);
+            else open.remove(EVERY_BOND);
+            showFinanceMenu();
         });
-        return c;
+        HBox top = Kept.row(14, Kept.scope("find", () -> bondBox(360)), by);
+        top.setAlignment(Pos.CENTER_LEFT);
+        SheetTable.Sheet sheet = FinanceSheets.issues(g, bondAsked, flat, open, this::foldRow, this::openBondBook);
+        VBox card = card(caption("EVERY ISSUE", PRICES_INFO, hint("a click on a business opens its bonds · a click on a bond opens its book")), top);
+        card.getChildren().add(Kept.scope("sheet", () -> SheetTable.of(sheet, open.contains("bonds:all"), () -> foldRow("bonds:all"))));
+        if (sheet.lines() == 0) card.getChildren().add(Kept.scope("nothing", () -> line("No bond has \"" + bondAsked.trim() + "\" in its name.")));
+        return card;
+    }
+
+    /** A row that opens pressed: open, or shut again. */
+    private void foldRow(String key) {
+        if (!open.remove(key)) open.add(key);
+        showFinanceMenu();
+    }
+
+    /** A bond's book opened from a table. */
+    void openBondBook(int id) {
+        bookBondId = id;
+        bondAsked = "";
+        open("The bond market", "A bond's book", null);
+    }
+
+    /** How many of the market's businesses the panel names. */
+    static final int ISSUERS_NAMED = 6;
+
+    /** THE LARGEST ISSUERS in the panel, and the way to the whole table. */
+    private VBox issuersCard(Game g, BondMarket market) {
+        List<BondMarket.Issuer> issuers = market.byIssuer();
+        VBox card = card(caption("THE LARGEST ISSUERS", "The businesses that owe most on their bonds, by face. A click on one opens its largest bond's book."));
+        for (int i = 0; i < Math.min(ISSUERS_NAMED, issuers.size()); i++) {
+            BondMarket.Issuer is = issuers.get(i);
+            card.getChildren().add(Kept.scope("issuer:" + is.issuer(), () -> issuerRow(is)));
+        }
+        card.getChildren().add(Kept.scope("total", () -> PanelPieces.line("The bond market", d(market.totalFace()), null, true)));
+        int n = market.getBonds().size();
+        card.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, n == 1 ? "The one bond, its price and who holds it" : "All " + n + " bonds, each with its price and who holds it",
+                "By business or by due date, with a box to find one; and what the order books did.")));
+        return card;
+    }
+
+    private HBox issuerRow(BondMarket.Issuer is) {
+        Sector sector = ui.game.getSectors().byKey(is.issuer());
+        Label name = words(is.issuer(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        Label sub = words(is.bonds() + (is.bonds() == 1 ? " bond" : " bonds") + " · next due " + CityCalendar.formatShort(is.nearestMaturity()), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        VBox said = Kept.column(0, name, sub);
+        said.setMinWidth(0);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        Label coupons = Kept.label(Math.abs(is.highCoupon() - is.lowCoupon()) < 5e-5 ? pct2(is.lowCoupon()) : pct2(is.lowCoupon()) + "–" + pct2(is.highCoupon()));
+        coupons.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        coupons.setMinWidth(Region.USE_PREF_SIZE);
+        VBox right = Kept.column(0, figure(d(is.face()), Palette.SIZE_HEADING, Palette.TEXT_HEAD), coupons);
+        right.setAlignment(Pos.CENTER_RIGHT);
+        right.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(8, iconSquare(Icons.ofSector(sector), Palette.BUSINESS, 24, 13), said, right);
+        row.setAlignment(Pos.CENTER_LEFT);
+        String rest = "-fx-padding: 3 4 3 4; -fx-background-radius: 4; -fx-cursor: hand;";
+        row.setStyle(row.isHover() ? rest + " -fx-background-color: " + Palette.CONTROL + ";" : rest);
+        Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(rest + " -fx-background-color: " + Palette.CONTROL + ";"));
+        Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest));
+        Kept.give(row.onMouseClickedProperty(), e -> openBondBook(is.largestId()));
+        return row;
     }
 
     /** THIS MONTH on the bond market: sold, coupons, repaid, written off, and the last issue. */
@@ -6241,54 +6294,6 @@ final class FinancesScreen {
         return card;
     }
 
-    /** The old page's two tables, in the fold: every bond with its price and yield, and who holds each. */
-    Node bondGrids(BondMarket market) {
-        int month = ui.game.getMonth();
-        List<CorporateBond> bonds = new ArrayList<>(market.getBonds());
-        bonds.sort(java.util.Comparator.comparingInt(CorporateBond::maturityMonth));
-        Formats.Unit unit = Formats.Unit.ofRows(bonds.stream().flatMapToDouble(b -> java.util.stream.DoubleStream.of(b.face(), b.households(), b.bank(),
-                b.companiesTotal(), b.world())).toArray());   // what every figure of the two tables takes (UX8)
-        // Kept (KP5): the two tables are scopes of their own, and a row of each is a scope keyed by its bond.
-        GridPane t = Kept.scope("prices", () -> {
-            GridPane tab = grid(new double[] {130, 96, 64, 84, 70, 70}, rightAfterFirst(6));
-            gridHead(tab, unit.roundedHeader(), "owed", "coupon", "matures", "price", "yield");
-            int line = 1;
-            for (CorporateBond b : bonds) {
-                final int at = line;
-                Kept.scope("bond:" + b.id(), () -> {
-                    double last = market.lastPrice(b);
-                    tab.add(gridCell(b.issuer(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
-                    tab.add(gridCell(Formats.cell(b.face(), unit), Palette.TEXT_HEAD, Palette.SIZE_CAPTION, true), 1, at);
-                    tab.add(gridCell(pct2(b.coupon()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
-                    tab.add(gridCell(CityCalendar.formatShort(b.maturityMonth()), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, at);
-                    tab.add(gridCell(Double.isNaN(last) ? per100(market.modelPrice(b, month)) + "*" : per100(last),
-                            Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 4, at);
-                    tab.add(gridCell(pct2(market.lastYield(b, month)), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 5, at);
-                });
-                line++;
-            }
-            return tab;
-        });
-        GridPane h = Kept.scope("holders", () -> {
-            GridPane tab = grid(new double[] {130, 100, 90, 100, 100}, rightAfterFirst(5));
-            gridHead(tab, "held by, " + unit.header(), "households", "the bank", "companies", "the world");
-            int line = 1;
-            for (CorporateBond b : bonds) {
-                final int at = line;
-                Kept.scope("bond:" + b.id(), () -> {
-                    tab.add(gridCell(b.issuer(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
-                    tab.add(gridCell(Formats.cell(b.households(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 1, at);
-                    tab.add(gridCell(Formats.cell(b.bank(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
-                    tab.add(gridCell(Formats.cell(b.companiesTotal(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, at);
-                    tab.add(gridCell(Formats.cell(b.world(), unit), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 4, at);
-                });
-                line++;
-            }
-            return tab;
-        });
-        return column(t, statementNote(PRICES_INFO), subHead("...and who holds each"), h);
-    }
-
     /** The bond whose book is open, by its number; the largest one when it has gone. */
     int bookBondId = -1;
 
@@ -6308,44 +6313,59 @@ final class FinancesScreen {
             page.getChildren().add(Kept.scope("none", () -> card(caption("A BOND'S BOOK", null), line("No bond outstanding, so no book."))));
             return;
         }
-        bonds.sort((a, b) -> Double.compare(b.face(), a.face()));
-        CorporateBond open = market.bond(bookBondId);
-        if (open == null) open = bonds.get(0);
-
-        // The twelve largest as chips, and the open one among them.
-        java.util.Map<String, Integer> byName = new java.util.LinkedHashMap<>();
-        for (CorporateBond b : bonds) {
-            if (byName.size() >= 12 && b != open) continue;
-            byName.put(b.issuer() + " " + b.id(), b.id());
-        }
-        final CorporateBond opened = open;
-        javafx.scene.layout.FlowPane chips = Kept.scope("chips", () -> chipStrip(byName.keySet().toArray(new String[0]), opened.issuer() + " " + opened.id(),
-                Palette.SIZE_CAPTION, name -> {
-                    bookBondId = byName.get(name);
-                    showFinanceMenu();
-                }));
-        chips.setAlignment(Pos.CENTER_LEFT);
-        page.getChildren().add(chips);
-
-        CorporateBond b = open;
+        CorporateBond b = openBond();
         OrderBook book = market.bookOf(b);
-        double last = market.lastPrice(b);
-        VBox facts = Kept.scope("facts", () -> card(caption(b.issuer().toUpperCase() + "'S BOND " + b.id(), String.format(
+        Node pick = Kept.scope("pick", () -> pickCard(g, b));
+        VBox facts = Kept.scope("facts", () -> card(caption(FinanceSheets.bondName(b).toUpperCase(), String.format(
                         "Its issuer's firms default at %s a year at its leverage, and a holder of its bonds loses %.0f%% of "
                                 + "what defaults, where the bank's loans lose %.0f%% - what bonds and loans have given back "
                                 + "on average, 1987-2024.", BankScreen.defaultShare(market.defaultRate(b.issuer(), 0, 0)),
                         BusinessDebtManager.BOND_LOSS_GIVEN_DEFAULT * 100, BusinessDebtManager.LOAN_LOSS_GIVEN_DEFAULT * 100)),
-                cardLine("Owed", d(b.face()), null),
-                cardLine("Coupon", pct2(b.coupon()) + " a year, paid monthly", null),
                 cardLine("Sold", CityCalendar.format(b.issueMonth()), null),
                 cardLine("Matures", CityCalendar.format(b.maturityMonth()) + " (" + CityCalendar.until(month, b.maturityMonth()) + ")", null),
-                cardLine("Worth, at the curve and its issuer's risk", per100(market.modelPrice(b, month)) + " per 100, "
-                        + pct2(market.modelYield(b, month)), null),
-                cardLine("Last traded", Double.isNaN(last) ? "not yet"
-                        : per100(last) + " per 100, in " + CityCalendar.format(book.lastTradeMonth()), null)));
+                // Its worth, its yield and its last trade are the page's head's (UX11).
+                holdersBar(new double[] {b.households(), b.bank(), b.companiesTotal(), b.world(), b.city()}, 10, true)));
         Node depth = Kept.scope("depth", () -> card(caption("DEPTH", DEPTH_INFO), depthChart(book, b, month)));
-        page.getChildren().add(Kept.scope("pair", () -> pair(facts, depth)));
+        if (narrow()) {
+            page.getChildren().addAll(pick, depth, facts);
+            page.getChildren().add(Kept.scope("wide", () -> card(PanelPieces.openWide(ui, "Every bond to pick from, and the bids and asks as tables", "The largest first; a box finds one by its business, its number or its year."))));
+            return;
+        }
+        VBox right = Kept.scope("right", () -> Kept.column(Palette.GAP, depth, facts));
+        page.getChildren().add(Kept.scope("pair", () -> pair(pick, right)));
         page.getChildren().add(fold("bond:levels", "the bids and asks, as tables", () -> levelGrids(book, b, month)));
+    }
+
+    /** The bond whose book is open: the one picked, or the largest when it has gone; null with none out. */
+    CorporateBond openBond() {
+        BondMarket market = ui.game.getBondMarket();
+        CorporateBond picked = market.bond(bookBondId);
+        if (picked != null) return picked;
+        CorporateBond most = null;
+        for (CorporateBond b : market.getBonds()) if (most == null || b.face() > most.face()) most = b;
+        return most;
+    }
+
+    /** How many bonds the picker lists before a word is typed, and how many the panel lists of those a word finds. */
+    static final int PICKS = 10, PICKS_NARROW = 6;
+
+    /** THE BOND: the one on show, and a box and a table to pick another from (UX11; twelve chips of 173 until then). */
+    private VBox pickCard(Game g, CorporateBond b) {
+        boolean asked = !bondAsked.isBlank();
+        VBox card = card(caption("WHICH BOND", "Every bond the businesses have out, the largest first. Type a business, a number (\"#142\"), a coupon's line or the year it falls due."));
+        if (narrow()) {
+            card.getChildren().add(Kept.scope("now", () -> PanelPieces.line(FinanceSheets.bondName(b), "due " + CityCalendar.formatShort(b.maturityMonth()), null, false)));
+        }
+        card.getChildren().add(Kept.scope("find", () -> bondBox(narrow() ? PanelPieces.CARD_WIDE : 420)));
+        if (narrow() && !asked) return card;
+        SheetTable.Sheet sheet = FinanceSheets.bondPicker(g, bondAsked, b.id(), this::openBondBook);
+        if (sheet.lines() == 0) {
+            card.getChildren().add(Kept.scope("nothing", () -> line("No bond has \"" + bondAsked.trim() + "\" in its name.")));
+            return card;
+        }
+        int shown = open.contains("bonds:picks") ? 0 : narrow() ? PICKS_NARROW : PICKS;
+        card.getChildren().add(Kept.scope("picks", () -> SheetTable.of(sheet, shown, () -> foldRow("bonds:picks"))));
+        return card;
     }
 
     /** The book's depth: a row a price level, the asks over the bids, best nearest the middle; bids drawn leftward, asks rightward, face as length. */
@@ -6379,7 +6399,7 @@ final class FinancesScreen {
 
     /** One price level of the depth chart. */
     Node depthRow(OrderBook.Level l, boolean bid, double most, CorporateBond b, int month) {
-        double side = 200;
+        double side = narrow() ? 180 : 200;
         double w = most > 0 ? Math.max(2, l.quantity() / most * side) : 2;
         Region bar = Kept.region();
         bar.setMinSize(w, 12);

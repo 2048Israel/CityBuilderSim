@@ -77,18 +77,24 @@ final class SheetTable {
         Cell over(String under, String tip) { return new Cell(text, raw, tone, under, tip, drawn); }
     }
 
-    /** One row: what it is kept under, its name, the line under the name, its tag and the tag's colour, its cells in the columns' order, what hovering its name says, and where a click goes; a null is none. */
-    record Row(Object id, String name, String sub, String tag, String tagTone, List<Cell> cells, String tip, Runnable open, boolean section) {
+    /**
+     * One row: what it is kept under, its name, the line under the name, its tag and the tag's colour, its cells in the columns' order, what hovering
+     * its name says, and where a click goes; a null is none. A row `inside` another is one of those its figures are the sum of: it is drawn in from
+     * the edge, and a column's sum leaves it out.
+     */
+    record Row(Object id, String name, String sub, String tag, String tagTone, List<Cell> cells, String tip, Runnable open, boolean section, boolean inside) {
         static Row of(Object id, String name, String sub, List<Cell> cells, Runnable open) {
-            return new Row(id, name, sub, null, null, cells, null, open, false);
+            return new Row(id, name, sub, null, null, cells, null, open, false, false);
         }
 
         /** A heading between rows: its words, and no cells. */
-        static Row section(String name) { return new Row("section:" + name, name, null, null, null, List.of(), null, null, true); }
+        static Row section(String name) { return new Row("section:" + name, name, null, null, null, List.of(), null, null, true, false); }
 
-        Row tagged(String tag, String tone) { return new Row(id, name, sub, tag, tone, cells, tip, open, section); }
+        Row tagged(String tag, String tone) { return new Row(id, name, sub, tag, tone, cells, tip, open, section, inside); }
 
-        Row tipped(String tip) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section); }
+        Row tipped(String tip) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside); }
+
+        Row within() { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, true); }
 
         double high() { return section ? SECTION : two() ? ROW_OF_TWO : ROW; }
 
@@ -127,15 +133,15 @@ final class SheetTable {
             double sum = 0;
             for (Row r : rows) {
                 double v = raw(r, id);
-                if (!r.section() && Double.isFinite(v)) sum += v;
+                if (!r.section() && !r.inside() && Double.isFinite(v)) sum += v;
             }
             return sum;
         }
 
-        /** How many rows it has, its headings left out. */
+        /** How many rows it has, its headings and the rows inside another left out. */
         int lines() {
             int n = 0;
-            for (Row r : rows) if (!r.section()) n++;
+            for (Row r : rows) if (!r.section() && !r.inside()) n++;
             return n;
         }
 
@@ -167,6 +173,9 @@ final class SheetTable {
     /** The key in a drawn table's properties for its {@link Sheet}, for a bench to read what is on the screen. */
     static final String SHEET = "sheet.table";
 
+    /** The property both halves of a row that opens something carry: its id. */
+    static final String DOOR = "sheet row";
+
     /** The table, every row of it. */
     static Region of(Sheet s) { return of(s, true, null, null); }
 
@@ -176,16 +185,23 @@ final class SheetTable {
     /** The table: `all` its rows, or the first {@link #SHOWN} and a line that shows the rest (`more`). */
     static Region of(Sheet s, boolean all, Runnable more) { return of(s, all, more, null); }
 
-    private static Region of(Sheet s, boolean all, Runnable more, BiConsumer<Object, Node> seen) {
-        boolean cut = !all && s.rows().size() > SHOWN;
-        List<Row> rows = cut ? s.rows().subList(0, SHOWN) : s.rows();
+    /** ...or so many of them (0: every one), and the line that shows the rest. */
+    static Region of(Sheet s, int shown, Runnable more) { return of(s, shown, more, null); }
+
+    private static Region of(Sheet s, boolean all, Runnable more, BiConsumer<Object, Node> seen) { return of(s, all ? 0 : SHOWN, more, seen); }
+
+    private static Region of(Sheet s, int shown, Runnable more, BiConsumer<Object, Node> seen) {
+        boolean cut = shown > 0 && s.rows().size() > shown;
+        List<Row> rows = cut ? s.rows().subList(0, shown) : s.rows();
         VBox first = Kept.column(0), rest = Kept.column(0);
         List<Node> firsts = new ArrayList<>(), rests = new ArrayList<>();
         double wide = 0;
         for (Column c : s.columns()) wide += c.wide();
-        firsts.add(Kept.scope("first head", () -> firstHead(s.first())));
-        rests.add(Kept.scope("heads", () -> heads(s.groups())));
-        double high = GROUPS + HEADS;
+        // A table of one nameless group has no row of groups' headings.
+        double groups = s.groups().stream().allMatch(g -> g.name() == null || g.name().isEmpty()) ? 0 : GROUPS;
+        firsts.add(Kept.scope("first head", () -> firstHead(s.first(), groups)));
+        rests.add(Kept.scope("heads", () -> heads(s.groups(), groups)));
+        double high = groups + HEADS;
         int shade = 0;
         for (Row r : rows) {
             boolean shaded = !r.section() && shade++ % 2 == 1;
@@ -195,7 +211,7 @@ final class SheetTable {
             if (seen != null && !r.section()) seen.accept(r.id(), firsts.get(firsts.size() - 1));
         }
         if (cut) {
-            firsts.add(Kept.scope("more", () -> more(s.rows().size() - SHOWN, more)));
+            firsts.add(Kept.scope("more", () -> more(s.rows().size() - shown, more)));
             rests.add(Kept.scope("more room", () -> {
                 Region room = Kept.region();
                 fix(room, -1, ROW);
@@ -237,6 +253,9 @@ final class SheetTable {
         return table;
     }
 
+    /** How far in a row inside another stands. */
+    private static final double IN = 20;
+
     /** What the scroller's own edge takes of its width. */
     private static final double FRAME = 3;
 
@@ -272,7 +291,7 @@ final class SheetTable {
     private static final String EDGE_LEFT = "-fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 0 1;", NO_EDGE = "-fx-border-width: 0;";
 
     /** The first column's heading, at the foot of the two rows of headings. */
-    private static Region firstHead(String words) {
+    private static Region firstHead(String words, double groups) {
         Label l = Kept.label(words);
         l.setStyle(Palette.strong(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
         HBox head = Kept.row(0, l);
@@ -281,16 +300,16 @@ final class SheetTable {
         fix(head, -1, HEADS);
         head.setStyle(PADDED);
         Region over = Kept.region();
-        fix(over, -1, GROUPS);
+        fix(over, -1, groups);
         over.setStyle("-fx-background-color: " + Palette.PANEL + ";");
         VBox both = Kept.column(0, over, head);
         both.setStyle("-fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 1 0;");
-        fix(both, -1, GROUPS + HEADS);
+        fix(both, -1, groups + HEADS);
         return both;
     }
 
     /** The groups' headings over the columns' with their units. */
-    private static Region heads(List<Group> groups) {
+    private static Region heads(List<Group> groups, double named) {
         HBox row = Kept.row(0);
         for (int i = 0; i < groups.size(); i++) {
             Group g = groups.get(i);
@@ -308,16 +327,16 @@ final class SheetTable {
                 name.setMinWidth(0);
                 HBox over = Kept.row(0, name);
                 over.setAlignment(Pos.CENTER_LEFT);
-                fix(over, -1, GROUPS);
+                fix(over, -1, named);
                 over.setStyle(PADDED + " -fx-background-color: " + Palette.PANEL + ";");
                 VBox group = Kept.column(0, over, cols);
                 group.setStyle(edge ? EDGE_LEFT : NO_EDGE);
-                fix(group, wide, GROUPS + HEADS);
+                fix(group, wide, named + HEADS);
                 return group;
             }));
         }
         row.setStyle("-fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 1 0;");
-        fix(row, -1, GROUPS + HEADS);
+        fix(row, -1, named + HEADS);
         return row;
     }
 
@@ -376,6 +395,8 @@ final class SheetTable {
             Kept.give(half.onMouseEnteredProperty(), door ? e -> over.run() : null);
             Kept.give(half.onMouseExitedProperty(), door ? e -> rested.run() : null);
             Kept.give(half.onMouseClickedProperty(), door ? e -> r.open().run() : null);
+            if (door) half.getProperties().put(DOOR, String.valueOf(r.id()));
+            else half.getProperties().remove(DOOR);
         }
         firsts.add(name);
         rests.add(cells);
@@ -401,7 +422,15 @@ final class SheetTable {
             }));
         }
         said.setAlignment(Pos.CENTER_LEFT);
-        HBox box = Kept.row(0, said);
+        HBox box = Kept.row(0);
+        if (r.inside()) {
+            box.getChildren().add(Kept.scope("in", () -> {
+                Region in = Kept.region();
+                fix(in, IN, -1);
+                return in;
+            }));
+        }
+        box.getChildren().add(said);
         box.setAlignment(Pos.CENTER_LEFT);
         if (r.tip() != null) Kept.tip(box, r.tip(), 400);
         return box;
