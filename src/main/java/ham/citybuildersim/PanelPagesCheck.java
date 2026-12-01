@@ -727,6 +727,17 @@ public class PanelPagesCheck {
         for (Crime.Cause c : Crime.Cause.values()) if (crime.getCrimes(c) <= 0) zero = true;
         check("...no fraction of a person on the page, and the reasons at nothing (" + zero + ") are said in one line, not greyed in the key",
                 !fractions() && b.says("none: ") == zero, b.words().toString());
+        // One reading of the officers: the month's, which the cover is of, not today's staffing beside last month's cover.
+        double staffed = bm.getStaffedSafetyCapacity(SafetyType.POLICE, g.getPopulationManager().getJobFillRate());
+        String shift = Money.people(crime.getOfficers());
+        check("fixture: the officers of the month's crime (" + shift + ") are not today's staffing (" + Money.people(staffed) + ")", !shift.equals(Money.people(staffed)));
+        for (String where : List.of(S_OVERVIEW, S_POLICE)) {
+            b.open(where);
+            check("the officers on shift are the month's " + shift + " in the figures and on " + where + ", nowhere another number",
+                    b.figureWords().contains(shift + " officers on shift") && saying(shift + " on shift") >= 1
+                    && b.words().stream().filter(w -> w.contains(" on shift")).allMatch(w -> w.contains(shift + " on shift") || w.contains(shift + " officers on shift")
+                            || w.contains("founding")), b.words().stream().filter(w -> w.contains("on shift")).toList().toString());
+        }
         crimeMonth(20_000, -1);   // the officers the buildings give, as they are: the town's own constabulary
 
         // No prison stands: one line, no empty track, no chart; and the police cost nothing while the founding constabulary is on shift.
@@ -855,6 +866,30 @@ public class PanelPagesCheck {
         check("roads wide: the one build button says \"" + PanelBench.buildFor() + "\" and the history link is a door", b.buildButtons().equals(List.of(PanelBench.buildFor()))
                 && b.says("The road over the years"), b.buildButtons().toString());
         b.frame.key(KeyCode.ESCAPE);
+
+        // A highway: the curve and SERVED are the streets', FLOW is every trip's average, and the page says so where the two figures differ.
+        double hw = roads.getHighwayCapacity(), km2 = roads.getBuiltUpKm2(), gate = roads.getGateLoad();
+        check("no highway: the page does not speak of two flows", hw <= 0 && !b.says("the curve is the streets'"), String.valueOf(hw));
+        FollowBench.fx(() -> {
+            roads.setThrough(roads.getCapacity() * .05, km2 * LandManager.SQ_FT_PER_KM2, roads.getEffectiveLoad() * .4);
+            return null;
+        });
+        b.frame.redraw();
+        double all = roads.getThroughputRatio();
+        String onStreets = percent(InfrastructureManager.throughputAtServed(roads.getServed()));
+        check("fixture: with a highway the streets' flow (" + onStreets + ") and every trip's (" + percent(all) + ") read differently", !onStreets.equals(percent(all)), all + " / " + roads.getServed());
+        for (int form = 0; form < 2; form++) {
+            if (form == 1) b.wide();
+            check((form == 0 ? "roads" : "roads wide") + ", a highway: the page says once which flow the curve is (" + onStreets + ") and which FLOW is (" + percent(all) + ")",
+                    saying("the curve is the streets', " + onStreets + " there") == 1 && saying(percent(all) + " over every trip") == 1
+                    && (form == 0 ? b.figureWords() : b.words()).contains("every business at " + percent(all)), b.words().stream().filter(w -> w.contains("flow") || w.contains("curve")).toList().toString());
+        }
+        b.frame.key(KeyCode.ESCAPE);
+        FollowBench.fx(() -> {
+            roads.setThrough(hw, km2 * LandManager.SQ_FT_PER_KM2, gate);
+            return null;
+        });
+        b.frame.redraw();
 
         // Road works on site: their words are the body's size, not a 10 px line.
         BuildAdvice.Measure roadMeasure = BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS);

@@ -1,0 +1,102 @@
+# UX9 - People, Services, Infrastructure and the Land office in the panel: the notes
+
+Brief: `docs/queue/UX9.md` (UX1's audit 2, its five worst problems; mockup 1). Built on 0.9.239 and merged up to 0.9.242
+(MWT1; bundle B; MKR2, PH1, OX2, AP10) and to `batch/UX10` 3441d8d01, with which it ships (bundle D: this block and UX10's are
+one). The interface, and getters on the model; nothing that moves the city moves (no ensemble).
+
+## 1. What was built
+
+- **`Frame.NARROW`** gains `showPopulationInfoMenu`, `showHouseholdMenu`, `showServicesStatsMenu`, `showInfrastructureMenu`,
+  `showLandMenu`, `showLandFunding` and `showLandFellShort`: the four tabs open in the 560 px panel beside the map. Each page
+  has its two forms in two `Kept` scopes ("panel", "wide") from the same view of the model; the wide form is today's page with
+  the brief's items 2 to 6 applied.
+- **`ui/PanelPieces`** (new): the one drawing of a panel page: the tabs, the figures in one row, a card as a row (ring, line,
+  bar, "Build for it ›"), a table as a line and "Open wide", one line for a page with nothing built, the widths.
+- **Health**: the care cards as rows with UX4's ring; the sick rate's walk; **the causes of death are those of the era**
+  (`CausesOfDeath.canKill(month)`, `belonging()`); the books whole.
+- **Education**: the stages as rows, the gauges share bars, the four professions, the books whole.
+- **Utilities and Safety**: POWER, WATER, UNSERVED and what the plants earn in the first row (the Roads dot is gone from
+  Services; Streets is Infrastructure's); the power's month; crime, police, prisons; the books whole, a $0 bill explained.
+- **Infrastructure**: Roads, Transit, Freight, Ports and a fifth page, **Books**, with the roads' upkeep in it.
+- **People**: seven figures (ORPHANS and NO HOME among them, GOING SHORT with the hunger in its note), the pyramid, the month,
+  why people come, the care rings (Services' own), the households a row a shape, the jobs.
+- **Household money**: five figures (WITHOUT ENOUGH new), the verdict in one sentence, the tiers, the retired and the others as
+  rows, a household's books as a card, the city's month as a statement, put by, debt.
+- **The Land office**: the figures, the pay toggle with its line, the four sides as tabs, the offers as rows with one pill (Buy,
+  or "Fund it ›" outlined with "short $x"), the best N with a real stepper, the ground bar, the strip's other figures, the worth
+  cards (near-empty ones a line), the landmasses, the details. No map of its own in the panel: the real one stands beside it, a
+  click on an offer on it picks the row, the row under the pointer lights the offer, "Pick on the map ›" lays the buying tools
+  out (Expand). The funding page and the fell-short page have panel forms.
+- **`PanelPagesCheck`** (new, 13 sections, in `AllChecks`) on **`ui/PanelBench`** (new).
+
+Getters added to the model, each with its sentence: `CausesOfDeath` (`KILLED`, `canKill`, `hasKilled`, `belonging`, `killers`),
+`CityNeeds` (`CRIME_BENCHMARK`, `crimeLevel`, `notHeldLevel`, `powerDelivered`), `BuildingManager.getFoundingOfficers()`,
+`EconomyManager` (`getRoadUpkeep`, `getPortUpkeep`, `getInfrastructureNet`), `FreightView.Berth` (`full`, `inUse`) and
+`FreightView.inPlay(Game)`.
+
+## 2. The brief's items, as main had them (0.9.239; the pictures "before")
+
+| item | on main | now |
+|---|---|---|
+| 1 | every page 1,040 to 1,700 px wide over a dimmed map | the panel, the map beside it |
+| 2 | "Nobody feeds the orphans" a red box 1,470 px down; "87.9% ate less than a basket" in body text; "no school stands" under three empty tracks | ORPHANS and GOING SHORT in People's first row (the food alert is Alerts' own); the sentence is Household money's first line; Education's first line and figure |
+| 3 | Health's, Education's, Utilities' and Safety's books one chart and "details"; Prisons, Transit, Ports charts of zeros | the statements open; one line |
+| 4 | "Build for it", "Build", "Build more" and unlabelled pills; five ring drawings; Roads a Utilities dot; the roads' upkeep in no book of Infrastructure's | `buildFor`; UX4's ring; `getRoadUpkeep()` in Books |
+| 5 | Health's "served" beside "short by" of another figure; Death care's full ground green; berths full in body ink; "$0" police and power with staff on shift | one figure each (the ring's share), `groundFull()` red, full berths WARN, both explained in a line |
+| 6 | 8 px cells (Freight's 30 rows, Household money's grid), causes of death of 2000 in 1900, the pyramid's and the mosaic's cut labels | 10 px and over on every panel page, Freight's table with its heading, the era's causes |
+| F1 | UiSteadyCheck `-services-`, `-infrastructure-` listed red | mended by **UX2** already (the frame's own, `UX2-notes`); both green here, the rows retire with this batch |
+
+## 3. Calls (★ a design choice of mine, the brief silent on it)
+
+- ★ **No new alert kind for the orphans**: the alert row is UX3's, nothing the city can build answers them (a voucher does: the
+  tooltip says so), and FOOD already alerts. Orphans and hunger stand in People's first row.
+- ★ **LIVING HERE is never red**; a falling city is the note's business.
+- ★ **A cause of death shows** if it killed in the last twelve months or can kill now. Crematoria with no staffed oven: one line.
+- ★ **"No school stands"** is no seat for any course; a course nobody would come to says so first and has no build button.
+- ★ **With no cell open the wide Household money shows the most common household's books** (`commonCell`); the panel's card has
+  "× close".
+- ★ **The verdict's** `left()` is after the baskets they could get, so it is worded "have money left after shopping; N other
+  kinds go hungry, M live on savings".
+- ★ **A $0 step** of the wide waterfall is dropped (`|dollars| < .5`); the panel names the zero lines once.
+- ★ **`TILE_MIN` 56 to 64, `TILE_TALL` 62 to 66**: no wide mosaic label is cut.
+- ★ **No depot**: a one-line card on Freight. ★ **Debt filters** are two toggles and two captioned chip strips.
+- ★ **The cheapest dry ground** of a side (and of the first row) is by the price of a dry km², the figure beside it; main chose it
+  by the price of the whole ground and then showed the dry price.
+- ★ **The land office's best N**: one bordered stepper in both forms, with ±10 from ten on. Its bar is numbered only when every
+  number fits; the shares in words add to 100% (largest remainder).
+- ★ **The wide land rows** are 32 px (28) with "short $x" under a price the city cannot pay; `ROW_DEPOSIT_CHARS` 20 to 17.
+- ★ **A pick's tint** is drawn on the ground while the office is shown or its tools are out, and no longer under other pages.
+- ★ **The panel gives no foot to the toasts** (`ToastRoom.beside()`): they stand over the map, and the page shrank by 49 px and
+  moved up to 5 px as one came. UX10's pages have it too.
+
+Left: the wide pages' shared `limitCell` and `statementNote` type (9 px) is the Statements' own (UX6/7's); the power card of
+Utilities › Books is two bars of zero while the founding grid runs free, with the line that says why.
+
+## 4. The slices, and what the review changed
+
+Ten slices, one at a time, each reviewed by its diff, its harness run again by me and its pictures looked at; four hit their
+turn limit (A3, B1, C1a, C2a, and D2) and were finished here.
+
+- **A0** (mine): `PanelPieces`, `PanelBench`, `PanelPagesCheck` 1 to 4, the frame.
+- **A1 Health**: "short by N" came from another figure than the ring; now the ring's. **A2 Education**. **A3 Utilities, Safety**:
+  finished here. **B1 Infrastructure**: finished; **B2 Freight, Ports**: `inPlay`'s javadoc.
+- **C1a People**: GOING SHORT's two figures merged with main's `goingShortFigure` at the 0.9.241 merge. **C1b**: grammar ("1
+  flatshare"), a door drawn twice. **C2a, C2b Household money**.
+- **D1 Land office**: an inner block left in the wide form, an indent, shares of 101% (D2). **D2**: the stepper over nothing
+  listed is one line now; FrameCheck's fixtures (mine); the toast's foot (mine).
+
+## 5. Checks
+
+`PanelPagesCheck` (13 sections, every page of the four tabs, young town and the stock city): all OK. What each section proves is
+in its header; the orphans' section causes them (teens past what the town's families hold), the prison, the full cemetery and the
+short treasury are caused too.
+
+FrameCheck: sections 3, 6 and 13 take People's or the Land office's narrow form away for what is the wide sheet's and give it
+back; section 8 drives Services' own panel; section 6 also asks Esc from the map's tools back to the office in the panel, the map on
+the ground; section 13 ends with a toast beside the panel, which leaves its page, place and window as they were.
+
+KeptCheck: sections 25 to 27's folds of the books pages are gone with the folds; a page with nothing built (the ladder with no seat,
+prisons with none) has no fold, by the model's own word; `cityInThePanel` (new) draws the seven pages in the panel month after month,
+reshaped, wide and back, each redraw equal to a page built new.
+
+(results below)

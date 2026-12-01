@@ -3655,7 +3655,7 @@ final class ServicesScreen {
                 BuildScreen.verdict(CityNeeds.crimeLevel(vs)), "Where the crime comes from",
                 () -> open("Safety", OVERVIEW), "crimeRate", Money::people));
         out.add(new Kpi("POLICE COVER", pct(crime.getCoverage()),
-                people(crime.getOfficers()) + " officers on shift", Palette.TEXT_HEAD, "The police",
+                people(policeFigures()[0]) + " officers on shift", Palette.TEXT_HEAD, "The police",
                 () -> open("Safety", "Police"), "policeCoverage", ServicesScreen::points));
         out.add(new Kpi("IN PRISON", people(crime.prisoners()),
                 notHeld > 0 ? people(crime.getNotHeld()) + " caught and not held" : "every one caught was held",
@@ -3669,7 +3669,7 @@ final class ServicesScreen {
 
     /** ...in the few words a figure's cell holds (two lines at the label's size): "4 founding officers, not on the payroll". */
     String foundingShort() {
-        double officers = ui.game.getCrime().getOfficers();
+        double officers = policeFigures()[0];
         return people(officers) + (Math.round(officers) == 1 ? " founding officer" : " founding officers") + ", not on the payroll";
     }
 
@@ -3679,14 +3679,32 @@ final class ServicesScreen {
      * and null once a station is staffed or none is on shift.
      */
     String foundingWords() {
-        Crime crime = ui.game.getCrime();
+        double officers = policeFigures()[0];
         BuildingManager bm = ui.game.getBuildingManager();
         double[] wages = ui.game.getPopulationManager().getWagesPerType();
         double[] staffing = ui.game.getPopulationManager().getJobFillRate();
         double cost = bm.getSafetyPayroll(SafetyType.POLICE, wages, staffing) + bm.getSafetyUpkeep(SafetyType.POLICE);
-        if (!(crime.getOfficers() > 0) || cost > 0) return null;
-        return people(crime.getOfficers()) + (Math.round(crime.getOfficers()) == 1 ? " officer" : " officers")
+        if (!(officers > 0) || cost > 0) return null;
+        return people(officers) + (Math.round(officers) == 1 ? " officer" : " officers")
                 + " of the founding constabulary, not on the city's payroll";
+    }
+
+    /**
+     * The officers on shift and the officers full cover takes (UX9), both of the month the crime was struck on, as
+     * Crime.getCoverage() - the one over the other - is: the figures row, the ring, the bar and the words are one reading, where
+     * the words read today's staffing beside last month's cover. Before the first month's crime, today's (BuildAdvice).
+     */
+    double[] policeFigures() {
+        double[] today = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE), java.util.Map.of());
+        Crime crime = ui.game.getCrime();
+        return crime.getPopulation() > 0 ? new double[] {crime.getOfficers(), today[1]} : today;
+    }
+
+    /** ...and the staffed cells with the cells the month's caught need, the same month's: the prisoners beside them were put in these. */
+    double[] cellFigures() {
+        double[] today = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS), java.util.Map.of());
+        Crime crime = ui.game.getCrime();
+        return crime.getPopulation() > 0 ? new double[] {crime.getCells(), today[1]} : today;
     }
 
     void safetyPage(VBox page, List<CityNeeds.Need> all, List<Event> events) {
@@ -3757,7 +3775,7 @@ final class ServicesScreen {
         page.getChildren().add(Kept.scope("cards head", () -> sectionHead("THE POLICE, THE CELLS, AND WHAT IT DID", null, null)));
         javafx.scene.layout.GridPane three = equalColumns(3, TILE_GAP);
         three.add(Kept.scope("police", () -> {
-            double[] police = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE), java.util.Map.of());
+            double[] police = policeFigures();
             double without = crime.crimesWithoutPolice();
             VBox p = card(() -> open("Safety", "Police"), "The police: click for their page.", cardHead(Icons.SAFETY, "Police", OFFICERS_INFO.apply(crime), null),
                     Kept.row(8, figure(without > 0 ? pct(1 - crime.getCrimes() / without) : "—", 22, Palette.TEXT_HEAD),
@@ -3771,7 +3789,7 @@ final class ServicesScreen {
             return p;
         }), 0, 0);
         three.add(Kept.scope("cells", () -> {
-            double[] cells = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS), java.util.Map.of());
+            double[] cells = cellFigures();
             // UX9: caught and not held is a warning from one person; with no prison standing there is no bar and one line.
             int held = CityNeeds.notHeldLevel(crime.getNotHeld());
             VBox c = card(() -> open("Safety", "Prisons"), "The prisons: click for their page.", cardHead(Icons.CELL, "Cells", CAUGHT_INFO, null),
@@ -3888,7 +3906,7 @@ final class ServicesScreen {
     void policePage(VBox page) {
         Crime crime = ui.game.getCrime();
         double without = crime.crimesWithoutPolice();
-        double[] police = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE), java.util.Map.of());
+        double[] police = policeFigures();
 
         final String taken = without > 0 ? pct(1 - crime.getCrimes() / without) + " of the crime the reasons make" : "";
         page.getChildren().add(Kept.scope("take off head", () -> narrow() ? PanelPieces.heading("WHAT THE POLICE TAKE OFF", null, taken)
@@ -3947,7 +3965,7 @@ final class ServicesScreen {
         double without = crime.crimesWithoutPolice();
         return sColumn(
                 sLine("Officers the buildings hold", people(bm.getSafetyCapacity(SafetyType.POLICE))),
-                sLine("...on shift, with the staff the city has", people(crime.getOfficers())),
+                sLine("...on shift, with the staff the city has", people(police[0])),
                 sLine("Full coverage for this city", people(police[1])),
                 sTotal("Coverage", pct(crime.getCoverage()), null),
                 sLine("Crimes with no police at all", String.format("%,.1f", without)),
@@ -3986,7 +4004,7 @@ final class ServicesScreen {
     void prisonsPage(VBox page) {
         Crime crime = ui.game.getCrime();
         BuildingManager bm = ui.game.getBuildingManager();
-        double[] cells = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS), java.util.Map.of());
+        double[] cells = cellFigures();
         if (noPrison()) {
             boolean door = crime.getNotHeld() >= .5;
             page.getChildren().add(Kept.scope("nothing", () -> card(PanelPieces.sentence(noPrisonWords(), Palette.TEXT_LABEL),
@@ -4710,7 +4728,7 @@ final class ServicesScreen {
         page.getChildren().add(Kept.scope("police", () -> {
             double without = crime.crimesWithoutPolice();
             String founding = foundingWords();
-            double[] police = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE), java.util.Map.of());
+            double[] police = policeFigures();
             return PanelPieces.ringRow(PanelPieces.ring(Math.min(1, crime.getCoverage()), tone, pct(crime.getCoverage())), Icons.SAFETY, Palette.PEOPLE,
                     "Police", OFFICERS_INFO.apply(crime), buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.POLICE)), () -> open("Safety", "Police"),
                     "The police: click for their page.",
@@ -4723,7 +4741,7 @@ final class ServicesScreen {
             if (noPrison()) return PanelPieces.level(PanelPieces.ringRow(null, Icons.CELL, Palette.PEOPLE, "Cells", CAUGHT_INFO,
                     crime.getNotHeld() >= .5 ? buildFor(BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS)) : null, () -> open("Safety", "Prisons"),
                     "The prisons: click for their page.", PanelPieces.note(noPrisonWords(), Palette.TEXT_LABEL)));
-            double[] cells = BuildAdvice.supplyDemand(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS), java.util.Map.of());
+            double[] cells = cellFigures();
             CityNeeds.Served v = BuildAdvice.shown(ui.game, BuildAdvice.Measure.of(BuildAdvice.Kind.CELLS), all);
             int level = CityNeeds.notHeldLevel(crime.getNotHeld());
             return PanelPieces.ringRow(PanelPieces.ring(v.arc(), BuildScreen.servedTone(v), CityNeeds.servedPct(v.share())), Icons.CELL, Palette.PEOPLE,

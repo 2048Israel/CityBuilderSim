@@ -391,7 +391,7 @@ final class InfrastructureScreen {
                         roads.getTransitCapacity() <= 0 ? Palette.TEXT_MUTED : Palette.TEXT_HEAD,
                         "Transit: who rides, and the fare", () -> open("Transit")),
                 new Reading("cars", "CARS", pct(owned),
-                        owned <= 0 ? "nobody drives" : String.format("per household · %.2f× on the commute", roads.carRoadFactor()),
+                        owned <= 0 ? "nobody drives" : String.format("a household · the commute ×%.2f", roads.carRoadFactor()),
                         Palette.TEXT_HEAD, "The road: what the cars add to it", () -> open("Roads")),
                 new Reading("by rail", "BY RAIL", pct(roads.getRailShare(Traffic.BULK)),
                         rail.trackTonnes() <= 0 ? "no track"
@@ -685,7 +685,15 @@ final class InfrastructureScreen {
         BuildAdvice.Measure m = BuildAdvice.Measure.of(BuildAdvice.Kind.ROADS);
         BuildScreen.RingWords ring = ui.buildScreen.ringWords(m, all);
         double then = ring.units() > 0 ? BuildAdvice.served(ui.game, m, BuildAdvice.onSite(ui.game, m)) : Double.NaN;
-        left.getChildren().add(flowCurve(served.share(), then, tone, plot));
+        boolean highways = roads.getHighwayCapacity() > 0;
+        left.getChildren().add(flowCurve(served.share(), then, tone, plot, highways));
+        // UX9: with a highway the curve and SERVED are the streets', and the flow every trip's average, the highways' trips free
+        // (InfrastructureManager.getThroughputRatio()): the two figures stood side by side unexplained.
+        String streets = pct(InfrastructureManager.throughputAtServed(served.share()));
+        if (highways && !streets.equals(pct(flow))) {
+            left.getChildren().add(Kept.scope("streets", () -> words("the curve is the streets', " + streets
+                    + " there; the trips on the highways run free: " + pct(flow) + " over every trip", Palette.SIZE_BODY, Palette.TEXT_LABEL)));
+        }
         if (ring.units() > 0) {
             left.getChildren().add(Kept.scope("site", () -> {
                 HBox site = Kept.row(6, icon(Icons.CRANE, Palette.BUILDING, 13),
@@ -701,10 +709,10 @@ final class InfrastructureScreen {
         return left;
     }
 
-    /** The flow curve, made once and told its figures (Kept; a curve outside a draw is a new one): `plot` px across, the wide page's or the card's. */
-    static FlowCurve flowCurve(double served, double then, String tone, double plot) {
+    /** The flow curve, made once and told its figures (Kept; a curve outside a draw is a new one): `plot` px across, the wide page's or the card's; the `streets`' own where a highway stands. */
+    static FlowCurve flowCurve(double served, double then, String tone, double plot, boolean streets) {
         FlowCurve curve = Kept.of(FlowCurve.class, () -> new FlowCurve(plot));
-        curve.set(served, then, tone);
+        curve.set(served, then, tone, streets);
         return curve;
     }
 
@@ -1010,7 +1018,7 @@ final class InfrastructureScreen {
          * would leave it at (NaN with none), and the colour of the verdict on the dot. Laid out again
          * only when the served share moved, since only that moves the dot and its figures.
          */
-        void set(double served, double then, String tone) {
+        void set(double served, double then, String tone, boolean streets) {
             double u = Double.isNaN(served) ? 0 : Math.max(0, served);
             double f = InfrastructureManager.throughputAtServed(u);
             double span = 1 - InfrastructureManager.MIN_THROUGHPUT;
@@ -1070,7 +1078,7 @@ final class InfrastructureScreen {
                 hollow.setCenterX(x(Math.min(t, CURVE_MAX)));
                 hollow.setCenterY(y(InfrastructureManager.throughputAtServed(t), span));
                 hollowTip.setText("With the road sites on site finished: " + CityNeeds.servedPct(t) + " "
-                        + CityNeeds.SERVED + " · " + pct(InfrastructureManager.throughputAtServed(t)) + " flow");
+                        + CityNeeds.SERVED + " · " + pct(InfrastructureManager.throughputAtServed(t)) + " flow" + (streets ? " on the streets" : ""));
             }
 
             dot.setCenterX(dx);
@@ -1080,7 +1088,7 @@ final class InfrastructureScreen {
                 this.tone = tone;
                 dot.setStroke(javafx.scene.paint.Color.web(tone));
             }
-            dotTip.setText("Today: " + CityNeeds.servedPct(u) + " " + CityNeeds.SERVED + " · " + pct(f) + " flow");
+            dotTip.setText("Today: " + CityNeeds.servedPct(u) + " " + CityNeeds.SERVED + " · " + pct(f) + " flow" + (streets ? " on the streets" : ""));
 
             useLabel.setText(CityNeeds.servedPct(u));
             flowLabel.setText(pct(f));

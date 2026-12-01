@@ -13,6 +13,7 @@ adds its line here, not in `CLAUDE.md`.
         AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
         NeedsBarCheck.java         the needs sidebar (UX4): every kind's verdict from nothing met to three times over (its ring, colour and word agreeing, never "served" under a short ring nor red from 100%), the eleven circles on a town and on caused needs, and in the real window at 1,920 and 1,536 the bar's rows, hovers, clicks and lit circle, clear of the zoom, the map's key and its cards, the same need on Build and Services, and still through a month
         BooksPanelCheck.java       Sectors and Government in the panel (UX10): the list's order, red and fold, every Government headline the sum of the rows under it, a deficit never green, the strip's GDP to Output, one banner and one way to Investors, and nothing past its card, cut or over another on any page of either, folds open, in the real window (ui.BooksBench)
+        PanelPagesCheck.java       People, Household money, Services, Infrastructure and the land office in the panel (UX9): every page of the four tabs in the real window, nothing past its side, cut or under its size, then each page's figures against the model's, the books whole, a page with nothing built one line, one build action, the alarms in the first row, and a click on an offer on the map (ui.PanelBench)
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
         MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
         MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
@@ -1036,7 +1037,10 @@ adds its line here, not in `CLAUDE.md`.
                                    AlertsScreen.java (the panel a mark opens: one alert with its figure, its two years
                                    against its steps, what to do and "Dismiss until it worsens"; the open, the dismissed
                                    and the history lists), and PanelPieces.java (UX9: a panel page's tabs, figures, rows and
-                                   "open wide" line, one drawing of each), and SectorPanel.java and GovernmentPanel.java
+                                   "open wide" line, one drawing of each; the pages of People, Household money, Services,
+                                   Infrastructure, Freight and the land office have a form each for the panel in their own
+                                   screens' classes, beside the wide one) with PanelBench.java (the four tabs in the real window
+                                   for PanelPagesCheck), and SectorPanel.java and GovernmentPanel.java
                                    (UX10, 2026-12-01: the Sectors tab's list and a business's head and balance sheet, and the
                                    Government tab's figures, walk and lists, in the panel; every card else is SectorScreen's
                                    and GovernmentScreen's own at the panel's width, StatementView.narrow() and narrowNow()
