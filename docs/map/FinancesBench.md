@@ -1,4 +1,4 @@
-# FinancesBench.java - 535 lines · 48 methods · 5 constants · interface
+# FinancesBench.java - 551 lines · 50 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/FinancesBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -10,7 +10,7 @@
 > neither throws. The readings are the window's own after its layout, so a page added to Finances is read the day it is
 > added, with no list to keep.
 
-**Uses:** [SheetTable](SheetTable.md) (32), [PagePictures](PagePictures.md) (21), [FrameBench](FrameBench.md) (20), [FinancesScreen](FinancesScreen.md) (6), [Settings](Settings.md) (4), [Palette](Palette.md) (3), [CityNeeds](CityNeeds.md) (3), [SummaryScreen](SummaryScreen.md) (3), [FundView](FundView.md) (3), [Game](Game.md) (2), [FinanceFigures](FinanceFigures.md) (2), [Pieces](Pieces.md) (2), [Kept](Kept.md) (1), [Debt](Debt.md) (1), [TimeChart](TimeChart.md) (1), [PanelPieces](PanelPieces.md) (1)
+**Uses:** [SheetTable](SheetTable.md) (32), [PagePictures](PagePictures.md) (22), [FrameBench](FrameBench.md) (21), [FinancesScreen](FinancesScreen.md) (6), [Settings](Settings.md) (4), [Palette](Palette.md) (3), [CityNeeds](CityNeeds.md) (3), [SummaryScreen](SummaryScreen.md) (3), [Pieces](Pieces.md) (3), [FundView](FundView.md) (3), [Game](Game.md) (2), [FinanceFigures](FinanceFigures.md) (2), [Kept](Kept.md) (1), [Debt](Debt.md) (1), [TimeChart](TimeChart.md) (1), [PanelPieces](PanelPieces.md) (1)
 
 **Used by (1):** [FinancesPanelCheck](FinancesPanelCheck.md)
 
@@ -21,10 +21,10 @@
 | 78 | WHAT A PAGE MUST NOT DO |
 | 184 | WHAT A PAGE SAYS |
 | 222 | · the head's figures |
-| 314 | · the tables |
-| 349 | · the settings, the doors and the boxes |
-| 483 | · the fund's chart |
-| 506 | · a table not written for |
+| 327 | · the tables |
+| 362 | · the settings, the doors and the boxes |
+| 499 | · the fund's chart |
+| 522 | · a table not written for |
 
 ## Constants
 
@@ -48,7 +48,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 24 | 512 | **type** `public final class FinancesBench` | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nod... |
+| 24 | 528 | **type** `public final class FinancesBench` | Finances' pages in the real window, in the panel and wide, read from outside for FinancesPanelCheck (UX11): every page of the walk (PagePictures) opened as the player opens it, what a page must not do read off its nod... |
 | 44 | 5 | `public FinancesBench(Game g) throws Exception` |  |
 | 51 | 1 | `public void again() throws Exception` | The walk's pages listed again: the book and the fund's holdings moved. |
 | 54 | 8 | `public List<String> pages()` | The walk's names of Finances' pages ("finances-the-book-every-piece"), the wide forms and Borrow's own left out. |
@@ -78,7 +78,7 @@
 | 202 | 4 | `public boolean says(String part) throws Exception` | Whether the page on show says this anywhere. |
 | 208 | 13 | `public double downPage(String part) throws Exception` | How far down the sheet the first words holding this part stand (px from the sheet's top), or -1. |
 
-### the head's figures (lines 222-313)
+### the head's figures (lines 222-326)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -88,51 +88,53 @@
 | 262 | 8 | `private String tipOver(String label)` | What hovering says over the figure of this label on the page on show: the tip of the cell it stands in; null for none. |
 | 271 | 7 | `private Node labelled(String label)` |  |
 | 280 | 10 | `public boolean pressFigure(String label) throws Exception` | A figure of the head pressed; false when it is no door. |
-| 292 | 9 | `public void column(int place) throws Exception` | The ladder's column of this place pressed ("later" is after the years'). |
-| 303 | 1 | `public static String lineName(ham.citybuildersim.Debt d)` | A line of the book as its rows name it, and one of its lines' page open. |
-| 306 | 1 | `public int headsGiven() throws Exception` | How many figures the page on show has for its head, drawn or not. |
-| 309 | 4 | `public Head head(String id) throws Exception` | A figure of the head by its name; null for one that is not drawn. |
+| 292 | 10 | `public void column(int place) throws Exception` | The ladder's column of this place pressed ("later" is after the years'). |
+| 304 | 10 | `public List<String> listed() throws Exception` | The words of the panel's book's rows: what each line listed says of itself (its curve names lines of its own). |
+| 316 | 1 | `public static String lineName(ham.citybuildersim.Debt d)` | A line of the book as its rows name it. |
+| 319 | 1 | `public int headsGiven() throws Exception` | How many figures the page on show has for its head, drawn or not. |
+| 322 | 4 | `public Head head(String id) throws Exception` | A figure of the head by its name; null for one that is not drawn. |
 
-### the tables (lines 314-348)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 317 | 1 | **type** `public record Line(String id, String name, boolean section, boolean inside, java.util.Map<String, Double> raw)` | A row of a drawn table: its name, whether it is a heading or a row inside another, and the figure in each column. |
-| 320 | 1 | **type** `public record Table(List<String> columns, List<String> groups, List<Line> lines, Line total, java.util.Map<...` | A drawn table: its columns, its groups of columns, its rows, its totals row (null for none), and the sums of its rows. |
-| 323 | 19 | `public List<Table> tables() throws Exception` | The wide tables on the page, in drawing order. |
-| 343 | 5 | `private static Line line(SheetTable.Sheet s, SheetTable.Row r)` |  |
-
-### the settings, the doors and the boxes (lines 349-482)
+### the tables (lines 327-361)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 352 | 9 | `public List<String> settings() throws Exception` | The options the page's settings offer, in drawing order. |
-| 363 | 8 | `public void press(String option) throws Exception` | An option of a setting pressed. |
-| 373 | 10 | `public boolean pressRow(String id) throws Exception` | The row of a table that opens something, pressed; false when no row on show carries the id. |
-| 385 | 9 | `public List<String> rowOptions() throws Exception` | The options that are rows on the page on show, in drawing order. |
-| 396 | 1 | `public boolean enter(String option) throws Exception` | An option of a setting reached and pressed by the keyboard: false when Tab does not stop at it. |
-| 399 | 1 | `public boolean enterRow(String id) throws Exception` | ...and a row of a table. |
-| 401 | 11 | `private boolean entered(String key, String value) throws Exception` |  |
-| 414 | 8 | `public void enterBox() throws Exception` | Enter pressed in the page's box. |
-| 424 | 1 | `public void fundRange(int months) throws Exception` | The fund's chart over the last months (a range chip pressed), and the page drawn. |
-| 427 | 8 | `public void type(String words) throws Exception` | Words typed in the page's box. |
-| 437 | 9 | `public List<String> doors() throws Exception` | The hub's doors, in drawing order. |
-| 448 | 12 | `public double[] doorsAndRest(String heading) throws Exception` | How far down the sheet the hub's last door ends, and how far down its first other heading starts (px from the sheet's top); -1 for none. |
-| 462 | 8 | `public void door(String name) throws Exception` | A door of the hub pressed. |
-| 472 | 10 | `public boolean consoleSays(String words) throws Exception` | Whether the console over the page has these words. |
+| 330 | 1 | **type** `public record Line(String id, String name, boolean section, boolean inside, java.util.Map<String, Double> raw)` | A row of a drawn table: its name, whether it is a heading or a row inside another, and the figure in each column. |
+| 333 | 1 | **type** `public record Table(List<String> columns, List<String> groups, List<Line> lines, Line total, java.util.Map<...` | A drawn table: its columns, its groups of columns, its rows, its totals row (null for none), and the sums of its rows. |
+| 336 | 19 | `public List<Table> tables() throws Exception` | The wide tables on the page, in drawing order. |
+| 356 | 5 | `private static Line line(SheetTable.Sheet s, SheetTable.Row r)` |  |
 
-### the fund's chart (lines 483-505)
+### the settings, the doors and the boxes (lines 362-498)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 486 | 7 | `public ham.citybuildersim.FundView.RangeWalk fundWalk() throws Exception` | The walk between the ends of the fund's chart as the page has it; null with none. |
-| 495 | 7 | `public List<String> fundChartLines() throws Exception` | The lines the fund's chart draws: those it has, less those hidden. |
-| 504 | 1 | `public static String percent(double share)` | A share as the pages write one ("39.2%"). |
+| 365 | 9 | `public List<String> settings() throws Exception` | The options the page's settings offer, in drawing order. |
+| 376 | 8 | `public void press(String option) throws Exception` | An option of a setting pressed. |
+| 386 | 10 | `public boolean pressRow(String id) throws Exception` | The row of a table that opens something, pressed; false when no row on show carries the id. |
+| 398 | 9 | `public List<String> rowOptions() throws Exception` | The options that are rows on the page on show, in drawing order. |
+| 409 | 1 | `public boolean enter(String option) throws Exception` | An option of a setting reached and pressed by the keyboard: false when Tab does not stop at it. |
+| 412 | 1 | `public boolean enterRow(String id) throws Exception` | ...and a row of a table. |
+| 414 | 11 | `private boolean entered(String key, String value) throws Exception` |  |
+| 427 | 8 | `public void enterBox() throws Exception` | Enter pressed in the page's box. |
+| 437 | 1 | `public void fundRange(int months) throws Exception` | The fund's chart over the last months (a range chip pressed), and the page drawn. |
+| 440 | 1 | `public int fundFrom() throws Exception` | The first month the fund's chart shows. |
+| 443 | 8 | `public void type(String words) throws Exception` | Words typed in the page's box. |
+| 453 | 9 | `public List<String> doors() throws Exception` | The hub's doors, in drawing order. |
+| 464 | 12 | `public double[] doorsAndRest(String heading) throws Exception` | How far down the sheet the hub's last door ends, and how far down its first other heading starts (px from the sheet's top); -1 for none. |
+| 478 | 8 | `public void door(String name) throws Exception` | A door of the hub pressed. |
+| 488 | 10 | `public boolean consoleSays(String words) throws Exception` | Whether the console over the page has these words. |
 
-### a table not written for (lines 506-535)
+### the fund's chart (lines 499-521)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 509 | 17 | `public Table strange() throws Exception` | A table of a group, a column and rows no page has, drawn on the page on show in place of it: one row with every figure, one with fewer, one with more and a name longer than its column. |
-| 527 | 8 | `private static void click(Node n)` |  |
+| 502 | 7 | `public ham.citybuildersim.FundView.RangeWalk fundWalk() throws Exception` | The walk between the ends of the fund's chart as the page has it; null with none. |
+| 511 | 7 | `public List<String> fundChartLines() throws Exception` | The lines the fund's chart draws: those it has, less those hidden. |
+| 520 | 1 | `public static String percent(double share)` | A share as the pages write one ("39.2%"). |
+
+### a table not written for (lines 522-551)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 525 | 17 | `public Table strange() throws Exception` | A table of a group, a column and rows no page has, drawn on the page on show in place of it: one row with every figure, one with fewer, one with more and a name longer than its column. |
+| 543 | 8 | `private static void click(Node n)` |  |
 

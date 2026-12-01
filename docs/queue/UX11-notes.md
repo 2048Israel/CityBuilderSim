@@ -141,7 +141,7 @@ and two securities, each in the panel, wide and back. It holds nothing on main, 
 **REV-UX11's nine** (its first pass, on 7b25baee2), each shown red on the branch by undoing the mend in one scratch copy
 of the classes: FinancesPanelCheck 51 red
 (2, 3, 4, 5, 6, 8) and BorrowScreenCheck's OWED line (7). 1: a kept fault put in the panel's book alone (words appended to
-a row in place of set) is three red choices of KeptCheck's panel section, and green to every section before it. 9 is this
+a row in place of set) is three red choices of KeptCheck's panel section; the sections before it draw Finances wide. 9 is this
 section's FrameCheck sentence. Sections 11 and 12 of the check are new, and its figures' notes are walked on every page
 in both forms.
 

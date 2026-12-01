@@ -37,8 +37,9 @@ final class FinancesPanel {
     void draw(String[] pages, String current, List<CityNeeds.Need> all, Consumer<VBox> drawn) {
         VBox column = Kept.scope("page", () -> {
             VBox c = PanelPieces.column();
-            c.getChildren().addAll(fin.alertBands());
             drawn.accept(c);
+            // The bands stand first and are asked last, as the wide sheet's are: a page's quote reprices the market, and "pinned" is read off that price.
+            c.getChildren().addAll(0, fin.alertBands());
             c.getChildren().add(Kept.scope("foot", this::foot));
             return c;
         });
