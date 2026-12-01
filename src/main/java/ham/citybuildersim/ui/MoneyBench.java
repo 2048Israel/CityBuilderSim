@@ -337,11 +337,16 @@ public final class MoneyBench {
     }
 
     /** A button of a card pressed (its Apply, its "Leave it as it is"): the first whose words start so; false with none there. */
-    public boolean press(String card, String starts) throws Exception {
+    public boolean press(String card, String starts) throws Exception { return pressIn(() -> frame.ui.bankScreen.targets.get(card), starts); }
+
+    /** The first of the page's own words that start so, pressed. */
+    public boolean press(String starts) throws Exception { return pressIn(() -> frame.ui.frame.sheet, starts); }
+
+    private boolean pressIn(java.util.function.Supplier<Node> where, String starts) throws Exception {
         boolean[] done = {false};
         act(() -> {
             Node[] at = {null};
-            every(frame.ui.bankScreen.targets.get(card), n -> { if (at[0] == null && n instanceof Labeled l && l.getText() != null && l.getText().startsWith(starts)) at[0] = l; });
+            every(where.get(), n -> { if (at[0] == null && n instanceof Labeled l && l.getText() != null && l.getText().startsWith(starts)) at[0] = l; });
             Node n = at[0];
             while (n != null && n.getOnMouseClicked() == null && !(n instanceof Pieces.ActionButton)) n = n.getParent();
             if (n == null) return;

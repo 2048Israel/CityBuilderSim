@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Supplier;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -135,10 +136,10 @@ final class BankScreen {
        adding one is a game change rather than a screen change. Since 0.7.14
        the rescue is a resolution for the bank's shares (bankRescue()), and
        a standing bank under its minimum asks the city to buy preferred
-       (preferredOffer()) - both at the top of every page while they wait,
-       as cards, with the other states a player must act on or know of first
-       (no bank, under the minimum, money from abroad on Funding, a sheet
-       that does not foot).
+       (preferredOffer()) - both cards at the top of the choice, the Overview and
+       Capital & owners while they wait, and a line on the other pages (UX12),
+       with the other states a player must act on or know of first (no bank,
+       a sheet that does not foot).
 
        THE TAB OPENS ON A CHOICE (CBK1, 2026-11-26). Jerus: "when you click
        bank you have two options, the commercial bank, and the central bank
@@ -166,15 +167,18 @@ final class BankScreen {
     static final String BANK_HOME  = "Profit";
     String bankPage = BANK_HOME;
 
+    /** The page of its capital and its owners, where the gauge of its minimum is. */
+    static final String CAPITAL = "Capital & owners";
+
     /** The six pages behind the Overview, in the chip strip's order: the balance sheet beside the income statement since 0.7.13. */
     static final String[] BANK_PAGE_NAMES =
-            {"Profit", "Balance sheet", "Lending", "Funding", "Capital & owners", "History"};
+            {"Profit", "Balance sheet", "Lending", "Funding", CAPITAL, "History"};
 
     /** The strip (0.7.33): the Overview first - it was the landing, with a button back to it at the foot of every page - then the six. */
     static final String OVERVIEW = "Overview";
     /** ...the strip's seven chips: the Overview, then BANK_PAGE_NAMES in their order. */
     static final String[] CHIPS =
-            {OVERVIEW, "Profit", "Balance sheet", "Lending", "Funding", "Capital & owners", "History"};
+            {OVERVIEW, "Profit", "Balance sheet", "Lending", "Funding", CAPITAL, "History"};
     /** ...and each chip's icon. */
     static final String[] CHIP_ICONS =
             {Icons.OVERVIEW, Icons.COIN, Icons.FINANCES, Icons.SECTOR, Icons.BANK, Icons.STAFF, Icons.REPORTS};
@@ -337,7 +341,7 @@ final class BankScreen {
                 case "Balance sheet"    -> { if (formal) sheetStatementView(p); else sheetPage(p); }
                 case "Lending"          -> lendingPage(p);
                 case "Funding"          -> fundingPage(p);
-                case "Capital & owners" -> capitalPage(p);
+                case CAPITAL -> capitalPage(p);
                 case "History"          -> historyPage(p);
                 default                 -> { if (formal) profitStatementView(p); else profitPage(p); }
             }
@@ -787,7 +791,7 @@ final class BankScreen {
     Runnable[] stripDoors() {
         return new Runnable[] {
                 () -> openPage("Profit"),
-                () -> openPage("Capital & owners"),
+                () -> openPage(CAPITAL),
                 () -> open("Lending", PRICING),
                 () -> openPage("Lending")};
     }
@@ -840,11 +844,12 @@ final class BankScreen {
     /* ------------------------------ the action cards ------------------------------ */
 
     /**
-     * What the player must act on or know of first, at the top of every page:
-     * no bank, or one that has not opened yet; a failed bank and its rescue (one under its minimum is a mark of the alert row since UX3, and
-     * the gauge on its capital page); the bank asking the city for preferred; money from abroad (on Funding); a
-     * sheet that does not foot. Each a card on the raised ground with a 3 px
-     * edge at its top in its verdict's colour (the spec's section 3).
+     * What the player must act on or know of first, at the top of the pages a notice or an alert opens on (the choice, the Overview,
+     * Capital & owners); on the bank's other pages one line each and the door to its card (UX12: one alert, once). No bank, or one that
+     * has not opened yet; a failed bank and its rescue (one under its minimum is a mark of the alert row since UX3, and the gauge on its
+     * capital page); the bank asking the city for preferred; a sheet that does not foot. The money from abroad is a line of Funding's own
+     * (foreignLine), in the model's tone. Each a card on the raised ground with a 3 px edge at its top in its verdict's colour (the
+     * spec's section 3).
      */
     List<Node> actionCards() {
         Bank bank = ui.game.getBank();
@@ -852,52 +857,64 @@ final class BankScreen {
         // Kept (KP5): each card is a scope of its own, since they come and go with the bank's state.
         if (bank.getBranches() <= 0 && ui.game.getBankBranchesStanding() > 0) {
             // PT1: a founded city's bank stands before its first month opens it; nothing to build.
-            out.add(Kept.scope("not open", () -> actionCard(Icons.BANK, Palette.TEXT_MUTED, "The bank opens with the first month",
+            act(out, "not open", Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN, this::openOverview, () -> actionCard(Icons.BANK, Palette.TEXT_MUTED, NOT_OPEN,
                     "A Commercial Bank is standing; its owners' capital arrives when the month opens it.",
                     "A Commercial Bank is standing. Until the first month runs it has not opened, so every borrower "
                             + "is lent money from the central bank, priced as a bank would price it. Its owners' capital "
                             + "arrives and its savers' deposits start funding the city's loans when the month opens it.",
-                    null)));
+                    null));
         } else if (bank.getBranches() <= 0) {
-            out.add(Kept.scope("no bank", () -> {
+            act(out, "no bank", Icons.BANK, Palette.BAD, NO_BANK, this::openOverview, () -> {
                 HBox build = doorPill("Build a Commercial Bank", Icons.BUILD, Palette.BUILDING,
                         () -> ui.buildScreen.openOnBuilding(BuildAdvice.SHOPS, "Commercial Bank"));
-                return actionCard(Icons.BANK, Palette.BAD, "There is no bank in this city",
+                return actionCard(Icons.BANK, Palette.BAD, NO_BANK,
                         "Every borrower is lent money from the central bank, priced as a bank would price it.",
                         "Every borrower is lent money from the central bank, priced as a bank would price it. Build a "
                                 + "Commercial Bank: one branch is its owners' capital as well as a building, and its savers' "
                                 + "deposits start funding the city's loans.", build);
-            }));
+            });
         }
-        if (bank.isInsolvent()) out.add(Kept.scope("rescue", this::bankRescue));
-        if (ui.game.isPreferredOfferPending()) out.add(Kept.scope("offer", this::preferredOffer));
-        if (bankArea != null && "Funding".equals(bankPage) && bank.getForeignDeposits() > 0) {
-            out.add(Kept.scope("foreign", () -> {
-                double hot = bank.hotFundingShare();
-                String title = hot > .25 ? "A quarter of its funding can leave tomorrow" : "Some of its funding is foreign";
-                return actionCard(Icons.TRADE, Palette.WARN, title,
-                        String.format("%s of what it lends against is money from abroad - %.0f%% of it.",
-                                m(bank.getForeignDeposits()), hot * 100),
-                        String.format("%s of what it lends against is money from abroad - %.0f%% of it - here because the "
-                                + "rate is good. It leaves on no notice, and the bank must find the cash when it does. The "
-                                + "Trade tab is where that is priced.", m(bank.getForeignDeposits()), hot * 100), null);
-            }));
-        }
+        if (bank.isInsolvent()) act(out, "rescue", Icons.ALERT, Palette.BAD, FAILED, () -> openPage(CAPITAL), this::bankRescue);
+        if (ui.game.isPreferredOfferPending()) act(out, "offer", Icons.BANK, Palette.WARN, ASKS, () -> openPage(CAPITAL), this::preferredOffer);
         // BI1: the model's verdict (MoneyAudit.tolerance of the book's size), not an absolute $5 that float dust passes on a big city's books.
         if (!bank.equitySplitAddsUp()) {
-            out.add(Kept.scope("split", () -> actionCard(Icons.ALERT, Palette.BAD, "Its two parts do not add up to its equity",
+            act(out, "split", Icons.ALERT, Palette.BAD, SPLIT, () -> openPage(CAPITAL), () -> actionCard(Icons.ALERT, Palette.BAD, SPLIT,
                     String.format("%s of its equity is neither paid in nor retained.", m(Math.abs(bank.equitySplitResidual()))),
                     String.format("%s of its equity is neither paid in nor retained. That should be impossible - worth "
-                            + "reporting.", m(Math.abs(bank.equitySplitResidual()))), null)));
+                            + "reporting.", m(Math.abs(bank.equitySplitResidual()))), null));
         }
         double off = bank.sheetResidual(), offThen = bank.yearAgoResidual();
         if (!bank.sheetAddsUp() || !bank.yearAgoSheetAddsUp()) {
-            out.add(Kept.scope("residual", () -> actionCard(Icons.ALERT, Palette.BAD, "Its lines do not add up",
+            act(out, "residual", Icons.ALERT, Palette.BAD, RESIDUAL, this::openOverview, () -> actionCard(Icons.ALERT, Palette.BAD, RESIDUAL,
                     String.format("Not accounted for: %s now, %s a year ago.", mFull(off), mFull(offThen)),
                     "Something on its books is not on this page, or is on it twice. That should be impossible - worth "
-                            + "reporting.", null)));
+                            + "reporting.", null));
         }
         return out;
+    }
+
+    /** The action cards' titles: the card's own, and what its one line says on the pages it is not drawn on. */
+    static final String NOT_OPEN = "The bank opens with the first month", NO_BANK = "There is no bank in this city", FAILED = "The bank has failed",
+            ASKS = "The bank asks the city for capital", SPLIT = "Its two parts do not add up to its equity", RESIDUAL = "Its lines do not add up";
+
+    /** Whether the page open draws the action cards whole: the choice and the Overview, where a notice and an alert land, and Capital & owners, which measures them. */
+    boolean actsWhole() { return side == null || bankArea == null || CAPITAL.equals(bankPage); }
+
+    /** One of the action cards: whole where the page open draws them, a line with its door everywhere else (UX12). */
+    private void act(List<Node> out, String key, String svg, String tone, String title, Runnable go, Supplier<VBox> card) {
+        out.add(actsWhole() ? Kept.scope(key, card) : Kept.scope(key + " line", () -> actionLine(svg, tone, title, go)));
+    }
+
+    /** An action card's line: its icon square, its title in its verdict's colour and the chevron; the whole of it the door to the card. */
+    static HBox actionLine(String svg, String tone, String title, Runnable go) {
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP, iconSquare(svg, tone, 22, 12), words(title, Palette.SIZE_BODY, tone, true), gap,
+                figure("›", Palette.SIZE_BODY, Palette.TEXT_LABEL));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-cursor: hand;");
+        Kept.give(row.onMouseClickedProperty(), e -> go.run());
+        return row;
     }
 
     /** One action card: its icon square, its title, one line with the whole behind an (i), and what to press (null: nothing), on the raised ground with a 3 px top edge in `tone`. */
@@ -1277,7 +1294,7 @@ final class BankScreen {
             if (Double.isFinite(before)) bar.animateFirst(Math.min(before, g.top() * BAND_SCALE), 600);
         }
         Node head = !ui.narrowNow() ? cap : cardHead(Icons.BANK, Palette.MONEY, g.caption().toUpperCase(), statusNow(bank), chip(stanceNow(bank), stanceTone(bank)));
-        VBox c = doorCard(() -> openPage("Capital & owners"), head, fig, line(g.line()), bar, muted(g.key()), muted(g.other()));
+        VBox c = doorCard(() -> openPage(CAPITAL), head, fig, line(g.line()), bar, muted(g.key()), muted(g.other()));
         Kept.tip(c, "Capital & owners: both ratios on their bands", 300);
         return c;
     }
@@ -1730,7 +1747,7 @@ final class BankScreen {
                         bank.wholesaleFunding() > 0 ? m(bank.wholesaleFunding()) + " of wholesale funding (window and abroad)"
                                 : "nothing borrowed from the central bank",
                         bank.wholesaleFunding() > 0 ? Palette.WARN : Palette.TEXT_HEAD, "bankDeposits"),
-                new PageCard("Capital & owners", Icons.STAFF, "its capital against its target, its payout, its shares",
+                new PageCard(CAPITAL, Icons.STAFF, "its capital against its target, its payout, its shares",
                         bank.isInsolvent() ? "failed"
                                 : bank.leverageBinds() ? share1(bank.leverageRatio()) + " leverage"
                                 : bank.getWeightedBook() > 0 ? share1(bank.capitalRatio()) + " capital" : "nothing lent",
@@ -1888,10 +1905,10 @@ final class BankScreen {
         total(steps, "What it kept", v.applyAsDouble(Bank.Line.NET));
         step(steps, nothing, "Dividends", -v.applyAsDouble(Bank.Line.DIVIDENDS), Icons.STAFF, null,
                 "Its owners are paid on last month's profit, by its capital - " + bank.payoutDecision()
-                        + ". A click opens Capital & owners, which has the rule.", () -> openPage("Capital & owners"));
+                        + ". A click opens Capital & owners, which has the rule.", () -> openPage(CAPITAL));
         step(steps, nothing, "Buybacks", -v.applyAsDouble(Bank.Line.BUYBACKS), Icons.STAFF, null,
                 "Its own shares, bought back with what it holds over its target. A click opens Capital & owners.",
-                () -> openPage("Capital & owners"));
+                () -> openPage(CAPITAL));
         total(steps, "Kept in the bank", v.applyAsDouble(Bank.Line.RETAINED));
         return new Walk(steps, nothing);
     }
@@ -2490,8 +2507,7 @@ final class BankScreen {
        0.7.14 - ("—" for both on a save from before the bank kept them); and,
        beside the sheet, the city's own deposits, the memorandum the model
        keeps them as (Bank, THE THREE STATEMENTS). It foots in both columns,
-       and "Not accounted for" is a red card at the top of every page when it
-       does not.
+       and "Not accounted for" is a red card of actionCards() when it does not.
 
        DRAWN SINCE 0.7.33 (the spec's D6): what it owns and what it owes and
        its owners' as TWO BARS ON ONE SCALE, the allowance a tick at the net
@@ -5156,8 +5172,8 @@ final class BankScreen {
        bank section its on the top, not all the way hidden in the balance
        sheet."
 
-       ONE CARD, at the top of every page of the tab since 0.7.33 (the
-       landing and the Capital page until then), where a failed bank is the
+       ONE CARD, at the top of the choice, the Overview and Capital & owners
+       (every page of the tab from 0.7.33 to UX12, a line on the others since), where a failed bank is the
        only thing worth reading. Since 0.7.14 the button is the whole rescue,
        nothing to choose: the resolution (Game.resolveBank()) the treasury's
        automatic setting runs the month the bank fails. Shown only while the
@@ -5197,7 +5213,7 @@ final class BankScreen {
             ui.innerScrollAt.remove("showBankMenu:body");
             showBankMenu();
         });
-        VBox c = actionCard(Icons.ALERT, Palette.BAD, "The bank has failed",
+        VBox c = actionCard(Icons.ALERT, Palette.BAD, FAILED,
                 "It lost more than it owned, and lends nothing new until the city resolves it.",
                 "It lost more than it owned. Frozen, it lends nothing new and carries its hole until the city resolves "
                         + "it - here, or the month it fails when the treasury's setting is automatic - or until it earns "
@@ -5218,7 +5234,8 @@ final class BankScreen {
        Jerus: "its a popup message saying bank wants to issue you shares or
        something". The game asks its questions through the inbox: the
        notice's button opens the Bank tab, and this card is the answer - at
-       the top of every page while the offer waits. Accept buys it through
+       the top of the choice, the Overview and Capital & owners while the
+       offer waits (a line elsewhere since UX12). Accept buys it through
        the treasury (Game.acceptPreferredOffer()); a treasury short of it is
        offered two loans first, as the land office's cards side by side
        (Pieces.offerCard(), since 0.7.33; Build's statement page's until
@@ -5239,7 +5256,7 @@ final class BankScreen {
                         + "after three years; with warrants on %s of its shares at %s.", money(size),
                 Bank.PREFERRED_RATE * 100, Bank.PREFERRED_STEP_RATE * 100,
                 money(game.preferredOfferWarrantValue()), unitPrice(game.preferredOfferStrike()));
-        VBox c = actionCard(Icons.BANK, Palette.WARN, "The bank asks the city for capital",
+        VBox c = actionCard(Icons.BANK, Palette.WARN, ASKS,
                 asks ? "It fell under its minimum capital and asks the city to buy " + terms
                         : "Its capital is back at its target and it asks for nothing this month. The offer stands until its capital plan ends: "
                                 + bank.adequateCapitalMonths() + " of " + Bank.RESTORATION_MONTHS + " months in a row over its minimum so far.",

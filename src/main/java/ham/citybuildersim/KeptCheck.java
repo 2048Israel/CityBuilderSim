@@ -89,7 +89,7 @@ import java.util.concurrent.TimeUnit;
  *      with software canvas render targets measured separately, without moving the heap dial.
  * 103. Caused FB2 regressions: buyback resolution, header geometry, bar labels, Partners and Search,
  *      and Government's recurring lines retained after one-off lines fill a parked scope.
- * 104-106. Bank's choice and the central bank's nine pages: kept pages, equality, pictures and reshaping (CBK1).
+ * 104-106. Bank's choice and the central bank's pages: kept pages, equality, pictures and reshaping (CBK1).
  *
  * WHY (FS5): the old header repeated several hundred lines of these methods' premises and labels;
  * this section map keeps the assertions discoverable while paying for the new checks machinery.
@@ -4135,9 +4135,6 @@ public class KeptCheck {
 
     /* ----- The Bank's choice and the central bank (CBK1) ----- */
 
-    /** The central bank's pages that are longer than the bench's window in this city, so that a player can scroll them (the others fit it). */
-static final List<String> CENTRAL_LONG = List.of("History", "Policy");
-
 /** What the harness calls one of the central bank's pages: its Overview, or "the central bank's Income statement page". */
     static String centralName(String page) {
         return page.equals(KeptBench.centralPages().get(0)) ? "the central bank's " + page : "the central bank's " + page + " page";
@@ -4159,7 +4156,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         };
     }
 
-    /** Sections 104 to 106: the Bank tab's choice of its two banks, and the central bank's nine pages, kept (CBK1). */
+    /** Sections 104 to 106: the Bank tab's choice of its two banks, and the central bank's pages, kept (CBK1). */
     static void central(Game g, KeptBench bench) throws Exception {
         System.out.println("\n=== The Bank's choice and the central bank (CBK1) ===");
         // The clock paused, as the Bank's sections have it: a month stepped by hand counts up at any speed, the harder case for a page kept.
@@ -4175,7 +4172,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         pageKeptCaused(g, bench, choicePage, 104);
         pageKeptCaused(g, bench, overview, 104);
 
-        // 105: the choice and each of the nine pages, the kept page against a page built new, and its pixels.
+        // 105: the choice and each of its pages, the kept page against a page built new, and its pixels.
         List<KeptBench.Page> pages = new ArrayList<>();
         pages.add(choicePage);
         for (String chip : chips) pages.add(chip.equals(home) ? overview : fx(() -> bench.central(centralName(chip), chip)));
@@ -4204,6 +4201,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         System.out.println("\n--- 106: a chip of the central bank picked lands at the top of its page ---");
         bankOfferViewportProof();
         List<String> chips = KeptBench.centralPages();
+        // The pages longer than the bench's window in this city, as measured (UX12: a list typed here was of the nine pages as they were laid out).
+        List<String> longer = new ArrayList<>();
         for (String chip : chips) {
             KeptBench.Page page = fx(() -> bench.central(centralName(chip), chip));
             Object[] r = fx(() -> {
@@ -4223,7 +4222,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
                 bench.passes();
                 // (The scroller keeps the pixel it is at when the content grows or shrinks by a card, so its fraction moves: a reset would be 0.
                 // ASH2: a page that fit its window has no pixel but its top, so when a card lands at its head, as the bank's call for capital
-                // does on every central bank page in the month the bank falls under its minimum, and the page grows past the window, the kept
+                // did on every central bank page until UX12 in the month the bank fell under its minimum, and the page grows past the window, the kept
                 // pixel 0 reads as a fraction of 0. The mirror too: when the cards leave in the month the bank is back over its minimum, a
                 // page that had room comes to fit, and its scroller can stand only at the top (Danzik's bank swings UNDER_MINIMUM <->
                 // REBUILDING m2255-m2260, and the Income statement page goes from 1096 to 469 px; BKH1). Where the page crosses its window's
@@ -4246,9 +4245,10 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             }
             System.out.printf("  %s: %.0f px to scroll; scrolled to %.6f; a month later it stayed: %s (at %.6f, %.0f px to scroll); its own chip: %.2f (the same scroller: %s)%n",
                     page.name(), r[0], r[1], r[2], r[6], r[7], r[4], r[3]);
-            if (CENTRAL_LONG.contains(chip)) {
+            if ((double) r[0] > 0) {
+                longer.add(chip);
                 check(page.name() + " is longer than its window (" + String.format("%.0f", (double) r[0]) + " px to scroll), and its scroller took the player's value (" + r[1] + ")",
-                        (double) r[0] > 0 && (double) r[1] > 0);
+                        (double) r[1] > 0);
             } else {
                 // (The page fits its window: there is no pixel to scroll, but the scroller keeps the value put on it by hand, so the landing is still read on its value.)
                 check(page.name() + " fits its window (" + String.format("%.0f", -(double) r[0]) + " px to spare), and its scroller took the value put on it (" + r[1] + ")", (double) r[1] > 0);
@@ -4260,7 +4260,9 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         }
         // Another page's chip from a scrolled page, the way back to the page left scrolled, the choice and the way in from it: each another scope,
         // on two pages that are longer than their window.
-        final String first = CENTRAL_LONG.get(0), second = CENTRAL_LONG.get(1);
+        check("106 fixture: two of the central bank's pages at least are longer than their window " + longer, longer.size() >= 2);
+        if (longer.size() < 2) return;
+        final String first = longer.get(0), second = longer.get(1);
         KeptBench.Page start = fx(() -> bench.central(centralName(first), first));
         Object[] s = fx(() -> {
             bench.home(start);
@@ -4314,7 +4316,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
         try {
             fx(() -> {
                 for (KeptBench b : List.of(on, off)) {
-                    KeptBench.Page page = b.central("held offer income statement", "Income statement");
+                    // UX12: the page that measures the bank's capital, since the central bank's pages carry no card of the commercial bank's.
+                    KeptBench.Page page = b.bank("held offer capital", "page", "Capital & owners", false);
                     b.home(page); b.clock(false, null); b.speed(0); b.showBank(); b.settle();
                 }
                 return null;

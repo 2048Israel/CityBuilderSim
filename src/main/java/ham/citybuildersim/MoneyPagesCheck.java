@@ -42,8 +42,9 @@ import java.util.List;
  *   5. DANGER, from both sides of each of the model's lines (Danger), and on the pages: the central bank's equity, its loss, inflation
  *      off its target, trust, the advances at their ceiling, the two ratios, the bank's profit and the money from abroad.
  *
- *   6. ONE ALERT, ONCE: with the bank under its minimum no page of the central bank says it in a card, and the page that measures it says
- *      it beside its gauge.
+ *   6. ONE ALERT, ONCE: with the bank under its minimum no page of the central bank or of Trade says it in a card, and the page that
+ *      measures it says it beside its gauge; with it failed, its rescue is a card on the choice, the Overview and Capital & owners, and
+ *      one line with a door to it on the bank's other pages.
  *
  *   7. KEPT: a redraw of the same month makes no node of a page in the panel, a month keeps nine in ten, and the page is equal to one
  *      built new.
@@ -676,8 +677,32 @@ public class MoneyPagesCheck {
         }
         b.open("bank/Capital & owners");
         check("Capital & owners says it beside its gauge", b.words().contains("UNDER ITS MINIMUM"), b.words().toString());
+        out.println("--- 6. the bank failed: its rescue is whole where a door lands, and one line everywhere else ---");
+        change(() -> bank.setCash(cash - 1.1 * equityAt(bank, cash)));
+        check("fixture: the bank has failed", bank.isInsolvent() && bank.getBranches() > 0, String.valueOf(bank.equity()));
+        for (String page : b.pages()) {
+            if (!page.startsWith("bank")) continue;
+            b.open(page);
+            List<String> says = b.words();
+            int cards = count(says, RESCUE), times = count(says, FAILED);
+            check(page + (WHOLE.contains(page) ? " has the rescue's card, once" : " has the failure's line once and no card"),
+                    times == 1 && cards == (WHOLE.contains(page) ? 1 : 0), times + " and " + cards + " of " + says);
+            if (WHOLE.contains(page)) continue;
+            check("...and the line is the door to the page with the card", b.press(FAILED) && "bank/Capital & owners".equals(b.bankAt()) && count(b.words(), RESCUE) == 1, b.bankAt());
+        }
+        for (String page : b.pages()) {
+            if (!page.startsWith("central/") && !page.startsWith("trade/")) continue;
+            b.open(page);
+            check(page + " has neither", count(b.words(), RESCUE) + count(b.words(), FAILED) == 0, b.words().toString());
+        }
         change(() -> bank.setCash(cash));
     }
+
+    /** The pages that draw the bank's action cards whole, a word of the rescue's card alone, and the failure's title. */
+    static final List<String> WHOLE = List.of("bank", "bank/Overview", "bank/Capital & owners");
+    static final String RESCUE = "OF IT, THE CAPITAL TO REOPEN", FAILED = "The bank has failed";
+
+    static int count(List<String> words, String said) { return java.util.Collections.frequency(words, said); }
 
     /* ===== 7. kept ===== */
 
