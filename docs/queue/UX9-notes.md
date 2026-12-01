@@ -110,6 +110,9 @@ bottom line) and, with nothing billed yet, "Nothing is spent on the schools yet:
 one sum `educationNotRunYet()` and they read. PanelPagesCheck 6 asks the founding schools alone first, then takes them and whoever is in
 class away (the save from before both) for the city with no school: its fixture, where retiring the city's own schools was enough before EDU2.
 
+**The dry run of 978c966ea** on 0.9.245's main (0b0ed123e): the whole suite in 2539 s on the gate box, known reds only, exit 0
+(`cbs-gate-UX9-uVp57cC5`).
+
 **The first dry run** (on the merge with 0.9.245, the whole suite) had one red, KeptCheck 84, and it was this batch's: the rows of WHO GOES SHORT in
 the panel are a line each while every kind got one share and a bar each when the shares part, and both shapes were drawn under one kept key, so
 a month that changed the shape left the row the other's alignment. A key a shape now, and the same for the schools' rows (built, not built) and
