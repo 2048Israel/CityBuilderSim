@@ -294,9 +294,10 @@ id) and the ALL pick, both the box dry run's.
 - **BMV1 queued** ([brief](BMV1.md)): LongPlaytest with `-Dplaytest.founded=today` is red
   on main too, "a building on the map moved", m1204-1206. Met by the second trace; the
   gate's default founding passes, so it stops nothing here.
-- Finding 10 is dropped. NGR1 (bundle B) had not merged when this was written; when it
-  does, `restoring`, `adequateCapitalMonths` and `payoutStanceMonth` go in
-  `NewGameCheck`'s list: `Bank.reset()` clears all three, and section 6 asserts it.
+- Finding 10 is dropped. NGR1 (0.9.241, bundle B) is merged: a founding puts every field
+  back but those that say they outlive the city, so `NewGameCheck` has no list for
+  `restoring`, `adequateCapitalMonths` and `payoutStanceMonth` to be named in; it is green
+  with them (17-19), `Bank.reset()` clears all three, and `BankStanceCheck` 6 asserts it.
 
 ## For the manual
 
