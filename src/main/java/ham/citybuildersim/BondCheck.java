@@ -1928,7 +1928,7 @@ public class BondCheck {
         recountTwins(label + " manual", a, b);
 
         // A fresh low bid rests under the surviving asks; the waterfall's dear
-        // borrowing rate crosses it, exercising both household sides eagerly.
+        // borrowing rate crosses it, exercising both household sides.
         double bid = Math.min(.5, a.bm.bookOf(x).bestAsk() / 2);
         String buyer = BondMarket.CELL + a.cells[3].key();
         List<OrderBook.Fill> bidA = a.bm.tradeForCheck(x, buyer, OrderBook.Side.BUY, bid, 1);
@@ -1937,12 +1937,29 @@ public class BondCheck {
                 bidA.isEmpty() && bidB.isEmpty()
                     && a.bm.bookOf(x).resting(buyer, OrderBook.Side.BUY) > 0
                     && b.bm.bookOf(y).resting(buyer, OrderBook.Side.BUY) > 0);
+        // ...of two ids the seller holds (AP11): the waterfall folds each side once when it returns, its eager twin at every write.
+        CorporateBond x2 = a.bm.getBonds().get(1), y2 = b.bm.bond(x2.id());
+        double bid2 = Math.min(.5, a.bm.bookOf(x2).bestAsk() / 2);
+        a.bm.tradeForCheck(x2, buyer, OrderBook.Side.BUY, bid2, 1);
+        b.bm.tradeForCheck(y2, buyer, OrderBook.Side.BUY, bid2, 1);
         writes = b.bm.bondWritesForCheck(); folds = b.bm.bondRecountsForCheck();
-        double raisedA = a.bm.sellForCell(a.cells[0], .001, 1), raisedB = b.bm.sellForCell(b.cells[0], .001, 1);
-        assertTrue(label + ": waterfall fills and both sides recount eagerly", raisedA > 0 && rawSame(raisedA, raisedB)
-                && b.bm.bondWritesForCheck() > writes
-                && b.bm.bondRecountsForCheck() - folds == b.bm.bondWritesForCheck() - writes);
+        long writesA = a.bm.bondWritesForCheck(), foldsA = a.bm.bondRecountsForCheck();
+        double[] faceBefore = {b.cells[0].bondFace(y.id()), b.cells[0].bondFace(y2.id()), b.cells[0].bonds()};
+        double raisedA = a.bm.sellForCell(a.cells[0], .006, 1), raisedB = b.bm.sellForCell(b.cells[0], .006, 1);
+        assertTrue(label + ": the waterfall sold of two ids, the same on both twins", raisedA > 0 && rawSame(raisedA, raisedB)
+                && b.cells[0].bondFace(y.id()) < faceBefore[0] && b.cells[0].bondFace(y2.id()) < faceBefore[1]);
+        assertTrue(label + ": the eager twin folds at every write, the waterfall each of its two cells once",
+                b.bm.bondWritesForCheck() - writes >= 4 && a.bm.bondWritesForCheck() - writesA == b.bm.bondWritesForCheck() - writes
+                && a.bm.bondRecountsForCheck() - foldsA == a.bm.bondWritesForCheck() - writesA && b.bm.bondRecountsForCheck() - folds == 2);
+        assertTrue(label + ": ...and the seller's total is its faces' when the waterfall returns", b.cells[0].bonds() < faceBefore[2] && rawSame(b.cells[0].bonds(), foldOf(b.cells[0])));
         recountTwins(label + " waterfall", a, b);
+    }
+
+    /** A cell's total bonds, folded here in id order. */
+    static double foldOf(Household c) {
+        double t = 0;
+        for (int id : c.bondFace.keySet()) t += c.bondFace(id);
+        return t;
     }
 
     static boolean rawFills(List<OrderBook.Fill> a, List<OrderBook.Fill> b) {
@@ -1960,7 +1977,9 @@ public class BondCheck {
      * fail; omit the seller's touched identity and the two seller totals fail;
      * omit the buyer's identity and the two buyer totals fail. Leave the scope
      * non-null and eagerOutside's fold counts and aggregates fail immediately,
-     * including after the thrown settle. These mutations need no fixture change.
+     * including after the thrown settle. The waterfall's own sale (sellForCell,
+     * AP11) defers the same way: drop its fold and its totals fail. These
+     * mutations need no fixture change.
      * Both Settle writers must keep putBondFace's original value/arithmetic;
      * neither primary/coupon/default/census writers nor Household are changed.
      */

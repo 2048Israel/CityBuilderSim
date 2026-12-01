@@ -12,6 +12,8 @@ adds its line here, not in `CLAUDE.md`.
         Alerts.java                every open condition the game warns of, one entry a kind (38), its state, figure and steps, the page that mends it, and what the player has put away: measure() reads the city, takeMonth() moves the standings, view() is the row (UX3)
         AlertsCheck.java           one mark a kind, bad before warnings, eight then +N, a dismissed alert out while its figure holds and back a step worse or twelve months on, gone when its condition clears, the dismissed set through a save, and each kind caused on a founded city (UX3)
         NeedsBarCheck.java         the needs sidebar (UX4): every kind's verdict from nothing met to three times over (its ring, colour and word agreeing, never "served" under a short ring nor red from 100%), the eleven circles on a town and on caused needs, and in the real window at 1,920 and 1,536 the bar's rows, hovers, clicks and lit circle, clear of the zoom, the map's key and its cards, the same need on Build and Services, and still through a month
+        BooksPanelCheck.java       Sectors and Government in the panel (UX10): the list's order, red and fold, every Government headline the sum of the rows under it, a deficit never green, the strip's GDP to Output, one banner and one way to Investors, and nothing past its card, cut or over another on any page of either, folds open, in the real window (ui.BooksBench)
+        PanelPagesCheck.java       People, Household money, Services, Infrastructure and the land office in the panel (UX9): every page of the four tabs in the real window, nothing past its side, cut or under its size, then each page's figures against the model's, the books whole, a page with nothing built one line, one build action, the alarms in the first row, and a click on an offer on the map (ui.PanelBench)
         FrameCheck.java            the frame (UX2): the city opens on its map, the 52 px strip and its six figures, a rail button's page wide at today's width over the dimmed map, the map's place kept, the path line's crumbs and Back, Esc, the number keys, the panel on a fixture page, the zoom, in the real window (ui.FrameBench)
         Borrowing.java             the model behind the borrow screen (UX15): the ask, what is on offer and why not, the presets, the terms and moneys with their rates, the one quote (Game's), what it does to the city (its debt, debt to GDP, rate, rating and cash the moment after), and the one door that books the quote shown and nothing else
         BorrowCheck.java           that model: every option's quote Game's own, what it says the quote does what the books say after, every option issued to the cent, a stale quote booking nothing, each preset its getter's, what is not on offer saying why, the months after closing in the money audit
@@ -80,6 +82,15 @@ adds its line here, not in `CLAUDE.md`.
                                    placements before soft preferences, equivalent ties split pro rata
         HousingMarket.java         one monthly quote and clearing, explicit emergency sharing, class asks
                                    and actual trades, saved flows, and one-count attainable builder income
+        HomeLoan.java              HO1's mortgage policy and the region kernel: down payments, the financed premium,
+                                   GDS/TDS/stress and the full cash test, and the closed-form shares of a cell each
+                                   home's thresholds admit (income and savings independent, the approximation)
+        HomeMarket.java            HO1's one month of buying and selling homes: charges, quotes and V_L, seller
+                                   cohorts (estate, outbound, default) in lots, the closing in aggregate, the common
+                                   accounts' ownership shares, and what is saved; no person, home or loan has a record
+        HomeContracts.java         the owners' loans by contract: one month's loans of a kind, rate and amortization, what a
+                                   dollar first lent on each owes and pays; held by every position that carries it, saved
+        HomeMarketCheck.java       HO1: sections 1-42, from the annuity to sixty-six months of a trading city's books
         HousingChoiceCheck.java, HousingMarketCheck.java
                                    caused choice, rent, budget, construction and native continuation proofs;
                                    actual historical/present-day catalogue report and integrated profiles
@@ -1051,7 +1062,16 @@ adds its line here, not in `CLAUDE.md`.
                                    card under the pointer; beside the panel, or in the wide sheet's path line) with
                                    AlertsScreen.java (the panel a mark opens: one alert with its figure, its two years
                                    against its steps, what to do and "Dismiss until it worsens"; the open, the dismissed
-                                   and the history lists), and
+                                   and the history lists), and PanelPieces.java (UX9: a panel page's tabs, figures, rows and
+                                   "open wide" line, one drawing of each; the pages of People, Household money, Services,
+                                   Infrastructure, Freight and the land office have a form each for the panel in their own
+                                   screens' classes, beside the wide one) with PanelBench.java (the four tabs in the real window
+                                   for PanelPagesCheck), and SectorPanel.java and GovernmentPanel.java
+                                   (UX10, 2026-12-01: the Sectors tab's list and a business's head and balance sheet, and the
+                                   Government tab's figures, walk and lists, in the panel; every card else is SectorScreen's
+                                   and GovernmentScreen's own at the panel's width, StatementView.narrow() and narrowNow()
+                                   saying which) with BooksBench.java (the two tabs in the real window for BooksPanelCheck:
+                                   their words, doors, and what runs out, is cut or is written over), and
                                    BorrowScreen.java (UX15: Finances > Borrow, one amount, one term, one click - the
                                    presets, the terms as bars, every kind by its icon, home or abroad and the money,
                                    the rarer settings under More; its quote docked over the map beside the panel, or the

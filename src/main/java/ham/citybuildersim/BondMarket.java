@@ -1566,14 +1566,20 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
                 }
             }
         } finally {
-            try {
-                if (touched != null) for (Household c : touched) {
-                    c.recountBonds();
-                    settledBondRecounts++;
-                }
-            } finally {
-                deferredBondRecounts = null;
+            foldTouched(touched);
+        }
+    }
+
+    /** The end of a deferral: each cell it touched, folded once (null: nothing was deferred). */
+    private void foldTouched(Set<Household> touched) {
+        if (touched == null) return;
+        try {
+            for (Household c : touched) {
+                c.recountBonds();
+                settledBondRecounts++;
             }
+        } finally {
+            deferredBondRecounts = null;
         }
     }
 
@@ -1581,7 +1587,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
     private Household posting;
     private double postingBudget;
 
-    /** Only postHouseholds defers Settle's folds; every other settlement stays eager. */
+    /** Only postHouseholds and sellForCell (AP11: a fold a fill was a tenth of a late month) defer Settle's folds; every other settlement stays eager. */
     private transient Set<Household> deferredBondRecounts;
     private transient boolean eagerBondRecounts;
     private transient long settledBondWrites, settledBondRecounts;
@@ -1716,6 +1722,9 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
         double need = needPer * cell.households();
         selling = cell;
         raised = 0;
+        // As in postHouseholds: what a sale reads is the live faces, savings and budgets, and no cell's total until it returns.
+        Set<Household> touched = eagerBondRecounts || deferredBondRecounts != null ? null : Collections.newSetFromMap(new IdentityHashMap<>());
+        if (touched != null) deferredBondRecounts = touched;
         try {
             for (CorporateBond b : new ArrayList<>(bonds)) {
                 if (need - raised <= 0) break;
@@ -1730,6 +1739,7 @@ public class BondMarket implements BusinessDebtManager.BondBook, BusinessDebtMan
             }
         } finally {
             selling = null;
+            foldTouched(touched);
         }
         /*
          * Sized at its own ask, filled at the bids' prices, which are higher:

@@ -45,7 +45,7 @@ import static ham.citybuildersim.ui.Levers.*;
 final class GovernmentScreen {
 
     /** The window this screen draws into: its game, its root, its clearMenu(). */
-    private final UserInterface ui;
+    final UserInterface ui;
 
     GovernmentScreen(UserInterface ui) { this.ui = ui; }
 
@@ -115,10 +115,13 @@ final class GovernmentScreen {
     private String scrollTarget;
 
     /** The nodes a door on this tab can scroll to, by the same keys, as the page draws them. */
-    private final java.util.Map<String, Node> targets = new java.util.HashMap<>();
+    final java.util.Map<String, Node> targets = new java.util.HashMap<>();
 
-    /** The page's scroller. */
-    private javafx.scene.control.ScrollPane body;
+    /** The page's scroller: the wide page's, or the panel's (GovernmentPanel). */
+    javafx.scene.control.ScrollPane body;
+
+    /** The tab as the panel draws it (UX10). */
+    private final GovernmentPanel panel = new GovernmentPanel(this);
 
     /** How much of the stage the fixed frame takes above the page's scroller - the head, the five figures with SURPLUS's change, the pages, and their gaps - until the frame is laid out and its own height is read (0.7.31). */
     static final double FRAME_CHROME = 232;
@@ -182,6 +185,12 @@ final class GovernmentScreen {
         NationalAccounts na = em.getNationalAccounts();
         List<CityNeeds.Need> all = CityNeeds.measure(ui.game, SummaryScreen.WORDS);
         targets.clear();
+
+        // In the panel (UX10) the same four pages in a form of their own, from the same figures; a scope of its own, so neither form takes the other's nodes.
+        if (ui.narrowNow()) {
+            Kept.scope("panel/" + govPage, () -> panel.draw(em, na, all));
+            return;
+        }
 
         // Kept (KP6): the whole page - its frame, its scroller and its page - is a scope keyed by the page, so another page shares
         // no node with the last, and opens at its top; a month's redraw of the same page keeps every node and the scroll.
@@ -292,50 +301,59 @@ final class GovernmentScreen {
        Revenue.
        --------------------------------------------------------------------- */
 
-    /** One of the five figures, worked out without drawing it: its label, its figure, its note, its colour and where its click goes. */
-    record Kpi(String label, String value, String note, String tone, String where) { }
+    /** One of the five figures, worked out without drawing it: its label, its figure, its note, its colour, where its click goes, and its note in the panel. */
+    record Kpi(String label, String value, String note, String tone, String where, String brief) { }
 
     /** The five figures (pure: the probe reads them as the strip shows them). */
     List<Kpi> kpis(NationalAccounts na, List<CityNeeds.Need> all) {
+        Budget b = budget(na);
         double income = ui.game.getIncome();
-        double revenue = na.getTotalRevenue();
-        double balance = na.getBalance();
-        double annual = annualGdp(na);
+        double revenue = b.revenue();
+        double balance = b.balance();
+        double annual = b.annual();
         double owed = ui.game.getDebtManager().getAllPrincipal();
         boolean banked = ui.game.hasTreasuryMonth();
         String rated = "rated " + ui.game.getCreditRating();
         return List.of(
                 new Kpi("EARNED", s(income), "the header's figure · running lines", Palette.TEXT_HEAD,
-                        "From EARNED to BANKED, step by step"),
+                        "From EARNED to BANKED, step by step", "running lines"),
                 new Kpi(balance >= 0 ? "SURPLUS" : "DEFICIT", s(balance),
-                        revenue > 0 ? String.format("%.0f%% of what it took in", Math.abs(balance) / revenue * 100)
-                                    : "nothing came in",
-                        needTone(all, CityNeeds.Kind.BUDGET, Palette.TEXT_HEAD),
-                        "The budget: what it took in against what it paid out"),
+                        (revenue > 0 ? String.format("%.0f%% of what it took in", Math.abs(balance) / revenue * 100)
+                                    : "nothing came in") + (b.disagree() ? " · the year " + s(b.yearBalance()) : ""),
+                        balanceTone(b, all),
+                        "The budget: what it took in against what it paid out",
+                        b.yearKnown() ? "the year " + s(b.yearBalance()) : "this month"),
                 new Kpi("BANKED", banked ? s(ui.game.getTreasuryChange()) : "—",
                         banked ? m(ui.game.getTreasuryOpening()) + " → " + m(ui.game.getTreasuryClosing())
                                : "no month closed yet",
-                        Palette.TEXT_HEAD, "What the cash did, press to press"),
+                        Palette.TEXT_HEAD, "What the cash did, press to press",
+                        banked ? m(ui.game.getTreasuryOpening()) + " → " + m(ui.game.getTreasuryClosing()) : "no month closed yet"),
                 new Kpi("OWED", m(owed),
                         owed < Money.NOTHING ? "nothing owed · " + rated
                                 : annual > 0 ? String.format("%.0f%% %s · %s", owed / annual * 100, ofAnnualGdp(na), rated)
                                 : rated,
                         needLevel(all, CityNeeds.Kind.BORROWING) >= 2 ? Palette.BAD : Palette.TEXT_HEAD,
-                        "Finances: the debt, and what it costs"),
+                        "Finances: the debt, and what it costs",
+                        owed < Money.NOTHING ? "nothing owed" : annual > 0 ? String.format("%.0f%% of GDP", owed / annual * 100) : rated),
                 new Kpi("TAX TAKE", annual > 0 ? String.format("%.1f%%", yearOf(revenue, REVENUE_KEYS) / annual * 100) : "—",
                         annual > 0 ? ofAnnualGdp(na) + (trailing(REVENUE_KEYS) ? ", the last twelve months" : "")
                                 : "no output to compare yet", Palette.TEXT_HEAD,
-                        "Revenue: who pays it, line by line"));
+                        "Revenue: who pays it, line by line", annual > 0 ? trailing(REVENUE_KEYS) ? "of GDP, the year" : "of GDP, this month" : "no output yet"));
     }
 
-    HBox vitals(EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all) {
-        List<Kpi> k = kpis(na, all);
-        Runnable[] go = {
+    /** Where each of the five figures goes. */
+    Runnable[] kpiDoors() {
+        return new Runnable[] {
                 () -> showOnOverview(BRIDGE),
                 () -> showOnOverview(BALANCE),
                 () -> showOnOverview(BRIDGE),
                 () -> openFinances(null, FinancesScreen.FINANCE_HOME),
                 () -> open("Revenue", null)};
+    }
+
+    HBox vitals(EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all) {
+        List<Kpi> k = kpis(na, all);
+        Runnable[] go = kpiDoors();
         VBox[] cells = new VBox[k.size()];
         for (int i = 0; i < cells.length; i++) {
             Kpi c = k.get(i);
@@ -423,11 +441,11 @@ final class GovernmentScreen {
     static String s(double thousands) { return signedTight(thousands, false); }
 
     /**
-     * Every "of GDP" on this tab reads the trailing year of its line where
-     * History records it (B7, 0.7.47): the last TRAILING_MONTHS months, once
-     * the line has that many. Until then, and for a line History does not
-     * record, the month × 12 - which read a month that bought a lot of
-     * buildings as a year of them, and still does for those lines.
+     * A year on this tab is the trailing year of its line where History
+     * records it (B7, 0.7.47): the last TRAILING_MONTHS months, once the line
+     * has that many; until then, and for a line History does not record, the
+     * month × 12. A share of GDP beside a month's figure is the month's
+     * (UX10): a page whose rows mixed the two added to nothing (Budget).
      */
     static final int TRAILING_MONTHS = 12;
 
@@ -449,6 +467,67 @@ final class GovernmentScreen {
             java.util.Map.entry("Student grants", List.of("studentGrants")),
             java.util.Map.entry("Police and prisons", List.of("safetyBill")),
             java.util.Map.entry("Food assistance", List.of("foodAssistance")));
+
+    /* ----- the month and the year, said once (UX10) ----- */
+
+    /**
+     * The budget as every headline of the tab reads it: a month's figures, the last twelve months', and the year of
+     * output they are shares of.
+     *
+     * WHY. Until UX10 a headline put the trailing year over a year of output while the rows under it put a month times
+     * twelve over the same year (and a few rows their own trailing year): Spending said "92.5% of annual GDP" over rows
+     * that added to 21%, and the Overview wrote SURPLUS in green over "a year's deficit". Now a share beside a month's
+     * figure is the month's at a year's rate - so a page's rows add to its headline, and the headline is its total - and
+     * a year stands on a line of its own that says it is one.
+     */
+    record Budget(double revenue, double spending, double balance, double retiredGain, double exchangeGain,
+                  double annual, boolean estimated, boolean yearKnown, double yearRevenue, double yearSpending, double yearBalance) {
+        /** What the two bars leave: what came in less what was paid out, before the gains the balance carries. */
+        double kept() { return revenue - spending; }
+        /** A month's amount as a share of a year's output, at the month's own rate; not a number with no output. */
+        double ofGdp(double month) { return annual > 0 ? month * 12 / annual : Double.NaN; }
+        /** A year's amount as a share of it. */
+        double yearOfGdp(double year) { return annual > 0 ? year / annual : Double.NaN; }
+        /** Whether the month ran one way and the last twelve months the other. */
+        boolean disagree() { return yearKnown && (balance >= 0) != (yearBalance >= 0); }
+    }
+
+    /** This month's budget, and the last twelve months' once History has them. */
+    Budget budget(NationalAccounts na) {
+        boolean year = trailing(REVENUE_KEYS) && trailing(SURPLUS_KEYS);
+        double revenue = na.getTotalRevenue(), spending = na.getTotalExpenses(), balance = na.getBalance();
+        return new Budget(revenue, spending, balance, na.getRetiredGain(), na.getDebtExchangeGain(), annualGdp(na), gdpEstimated(na), year,
+                year ? yearOf(revenue, REVENUE_KEYS) : Double.NaN, year ? spendingYear(spending) : Double.NaN,
+                year ? yearOf(balance, SURPLUS_KEYS) : Double.NaN);
+    }
+
+    /**
+     * The balance's colour: NEEDS YOU's THE BUDGET row's where it warns; green only for a surplus in a year that was not
+     * a deficit; else the headings' ink. A deficit is never green (UX10): the row is green at nothing owed, or at a
+     * deficit small against the take, and "DEFICIT" was written in it.
+     */
+    static String balanceTone(Budget b, List<CityNeeds.Need> all) {
+        int level = needLevel(all, CityNeeds.Kind.BUDGET);
+        if (level >= 1) return BuildScreen.verdict(level);
+        return level == 0 && b.balance() >= 0 && !b.disagree() ? Palette.GOOD : Palette.TEXT_HEAD;
+    }
+
+    /** A share of a year's output, to two decimals: "4.61%", or a dash with no year to compare. */
+    static String share(double of) { return Double.isFinite(of) ? minus(String.format("%.2f%%", of * 100)) : "—"; }
+
+    /** ...and to one, as a headline writes it. */
+    static String shareShort(double of) { return Double.isFinite(of) ? minus(String.format("%.1f%%", of * 100)) : "—"; }
+
+    /** The last twelve months of a figure as the headlines' second line says them, or null before History has them. */
+    static String yearLine(Budget b, NationalAccounts na, double year) {
+        if (!b.yearKnown()) return null;
+        return "the last twelve months " + m(year) + (b.annual() > 0 ? " · " + shareShort(b.yearOfGdp(year)) + " " + ofAnnualGdp(na) : "");
+    }
+
+    /** A month's share in a headline: "21.6% of annual GDP at this month's rate". */
+    static String monthShare(Budget b, NationalAccounts na, double month) {
+        return b.annual() > 0 ? shareShort(b.ofGdp(month)) + " " + ofAnnualGdp(na) + " at this month's rate" : "";
+    }
 
     /** What was taken in: History's revenue. */
     static final List<String> REVENUE_KEYS = List.of("revenue");
@@ -478,6 +557,9 @@ final class GovernmentScreen {
     /** ...and the exchange gain (loss) on the city's foreign-currency paper, which the balance carries and spending does not (CD7). */
     static final String DEBT_EXCHANGE_KEY = "debtExchange";
 
+    /** ...and the gain (loss) on the city's own paper come to it unclaimed, the third of them (HT1's series; UX10). */
+    static final String CUSTODY_GAIN_KEY = "custodyDebtGain";
+
     /**
      * ...what was paid out: what came in less the balance, plus the gain on debt retired that the
      * balance carries (NationalAccounts.getBalance() is revenue less expenses plus that gain) - their
@@ -485,19 +567,16 @@ final class GovernmentScreen {
      * a year while the month's "Paid out" left it out (CD3's ★5). A month before the gain was
      * recorded counts as none (recentTotal() skips it). CD7: the balance carries the exchange gain
      * (loss) on the foreign paper too, so the year adds that series as well - without it a year of the
-     * D$ falling read as less spending while the month's "Paid out" left it out.
+     * D$ falling read as less spending while the month's "Paid out" left it out. UX10: and the gain on the city's own
+     * paper come to it, the balance's third.
      */
     double spendingYear(double monthly) {
         return trailing(REVENUE_KEYS) && trailing(SURPLUS_KEYS)
                 ? yearOf(0, REVENUE_KEYS) - yearOf(0, SURPLUS_KEYS)
                         + ui.game.getHistorySave().recentTotal(RETIRED_GAIN_KEY, TRAILING_MONTHS)
                         + ui.game.getHistorySave().recentTotal(DEBT_EXCHANGE_KEY, TRAILING_MONTHS)
+                        + ui.game.getHistorySave().recentTotal(CUSTODY_GAIN_KEY, TRAILING_MONTHS)
                 : monthly * 12;
-    }
-
-    /** A line's share of a year's output, as every "of GDP" on this tab writes it - its trailing year where History records it - or a dash with no year to compare. */
-    String ofGdpYear(List<String> keys, double monthly, double annual) {
-        return annual > 0 ? minus(String.format("%.2f%%", yearOf(monthly, keys) / annual * 100)) : "—";
     }
 
     /** A formatted figure's hyphen as a minus (B15). */
@@ -740,7 +819,7 @@ final class GovernmentScreen {
 
         VBox economy = Kept.scope("economy", () -> economyCard(na));
         CentralBank cb = ui.game.getCentralBank();
-        if (cb.getAdvancesToTreasury() > 0 || cb.getPrintedLifetime() > 0 || ui.game.hasArrears()) {
+        if (showsCentralBank()) {
             // ...and the pair side by side, for the month the central bank's card comes or goes.
             page.getChildren().add(Kept.parkedScope("beside", () -> {
                 javafx.scene.layout.GridPane two = equalColumns(2, TILE_GAP);
@@ -756,6 +835,12 @@ final class GovernmentScreen {
         }
     }
 
+    /** Whether the Overview has a central bank's card: the city owes it, has ever been advanced anything by it, or has arrears. */
+    boolean showsCentralBank() {
+        CentralBank cb = ui.game.getCentralBank();
+        return cb.getAdvancesToTreasury() > 0 || cb.getPrintedLifetime() > 0 || ui.game.hasArrears();
+    }
+
     /* ----------------------------- government wealth (GV1) ----------------------------- */
 
     /** The government's net financial wealth and three existing doors for returning it; every amount comes from the pure view. */
@@ -768,13 +853,26 @@ final class GovernmentScreen {
                 + "\nVault: " + m(view.vault()) + "\nDebt: " + m(view.debt())
                 + "\nNet wealth: " + m(view.netWealth()) + "\nRevenue, last twelve months: "
                 + (Double.isFinite(view.annualRevenue()) ? m(view.annualRevenue()) : "not yet a full year");
+        boolean narrow = ui.narrowNow();
         VBox card = card(cardHead(Icons.SAFE, Palette.MONEY, "GOVERNMENT WEALTH", info, null),
-                words(wealthWords(view), Palette.SIZE_HEADING + 3, wealthColour(view.band())),
-                caption("THREE WAYS BACK", "These open the existing controls. The tax and transfer amounts are "
+                words(wealthWords(view), narrow ? Palette.SIZE_SECTION : Palette.SIZE_HEADING + 3, wealthColour(view.band())));
+        // Three ways to give back what a government has not (UX10): a broke one, and a thin one, has nothing to give, and its three lines are a fold.
+        if (view.band() == GovernmentView.Band.BROKE || view.band() == GovernmentView.Band.THIN) {
+            card.getChildren().add(Kept.scope("nothing to return", () ->
+                    details("ways back", "nothing to give back now: what three ways of it would cost", open, ui::redraw, () -> waysBack(view, narrow))));
+        } else {
+            card.getChildren().add(Kept.scope("ways back", () -> waysBack(view, narrow)));
+        }
+        return card;
+    }
+
+    /** The three doors that return wealth, each with what it would return a month. */
+    VBox waysBack(GovernmentView view, boolean narrow) {
+        VBox card = Kept.column(8, caption("THREE WAYS BACK", "These open the existing controls. The tax and transfer amounts are "
                         + "illustrations at today's tax base and recipients, before wider economic changes."));
 
         boolean buyback = view.buybackAvailable() && view.buybackDebt() != null;
-        card.getChildren().add(wealthAdvice("buyback", "Buy back the paper you owe",
+        card.getChildren().add(wealthAdvice("buyback", narrow, "Buy back the paper you owe",
                 m(view.buybackMonthlySaving()) + " a month in coupons", buyback ? "Open buyback" : null,
                 buyback ? () -> ui.financesScreen.openClose(view.buybackDebt()) : null,
                 buyback ? "The coupon stopped by the quoted buyback. A discount bill has no coupon; its saving is the price below its maturity payment. Open the ticket and ladder to review the price."
@@ -784,7 +882,7 @@ final class GovernmentScreen {
         String tax = view.largestTaxName();
         Door taxDoor = tax == null ? null : doorOf(tax);
         boolean cut = taxDoor != null && view.taxCutMonthly() > 0;
-        card.getChildren().add(wealthAdvice("tax", tax == null ? "Cut the tax that raises most" : "Cut " + tax + " by 1 point",
+        card.getChildren().add(wealthAdvice("tax", narrow, tax == null ? "Cut the tax that raises most" : "Cut " + tax + " by 1 point",
                 m(view.taxCutMonthly()) + " a month back", cut ? "Set the tax" : null,
                 cut ? taxDoor.go() : null, tax == null ? "No tax currently raises revenue."
                         : tax + " raises " + m(view.largestTaxMonthly()) + " a month. This illustrates a one-percentage-point cut."));
@@ -792,11 +890,20 @@ final class GovernmentScreen {
         String transfer = view.transferName();
         Door transferDoor = transfer == null ? null : doorOf(transfer);
         boolean raise = transferDoor != null && view.transferRaiseMonthly() > 0;
-        card.getChildren().add(wealthAdvice("transfer", transfer == null ? "Raise a transfer" : "Raise " + transfer + " by 5 points",
+        card.getChildren().add(wealthAdvice("transfer", narrow, transfer == null ? "Raise a transfer" : "Raise " + transfer + " by 5 points",
                 m(view.transferRaiseMonthly()) + " a month back", raise ? "Set the transfer" : null,
                 raise ? transferDoor.go() : null, transfer == null ? "No transfer can currently be raised for existing recipients."
                         : transfer + " pays " + m(view.transferMonthly()) + " a month. This illustrates a five-percentage-point rise in replacement."));
         return card;
+    }
+
+    /** A gap that takes the room left in a row. */
+    static Region spring() {
+        return Kept.scope("spring", () -> {
+            Region gap = Kept.region();
+            HBox.setHgrow(gap, Priority.ALWAYS);
+            return gap;
+        });
     }
 
     /** A full year's comparable wealth, or the reason the ratio cannot yet be measured. */
@@ -818,13 +925,24 @@ final class GovernmentScreen {
     }
 
     /** One kept advice row, with an illustrative monthly amount and a door only while that action is available. */
-    HBox wealthAdvice(String key, String text, String monthly, String action, Runnable go, String info) {
+    Region wealthAdvice(String key, boolean narrow, String text, String monthly, String action, Runnable go, String info) {
         return Kept.scope(key, () -> {
             Label what = words(text, Palette.SIZE_LABEL + 1, Palette.TEXT_BODY);
             what.setMaxWidth(Double.MAX_VALUE);
             HBox.setHgrow(what, Priority.ALWAYS);
-            HBox row = Kept.row(TILE_GAP, what, figure(monthly, Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD));
-            if (go != null) row.getChildren().add(door(action, Palette.ACCENT, go));
+            Label amount = figure(monthly, Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD);
+            Node door = go == null ? null : Kept.scope("door", () -> door(action, Palette.ACCENT, go));
+            if (narrow) {
+                // In the panel the action over its figure and its door.
+                HBox under = Kept.row(TILE_GAP, amount, spring());
+                if (door != null) under.getChildren().add(door);
+                under.setAlignment(Pos.CENTER_LEFT);
+                VBox two = Kept.column(0, what, under);
+                Kept.tip(two, info, 300);
+                return two;
+            }
+            HBox row = Kept.row(TILE_GAP, what, amount);
+            if (door != null) row.getChildren().add(door);
             row.setAlignment(Pos.CENTER_LEFT);
             Kept.tip(row, info, 300);
             return row;
@@ -839,9 +957,10 @@ final class GovernmentScreen {
      * and between them the balance. A slice or a key row opens its line on
      * Revenue or Spending; "Everything else" opens the page.
      */
-    HBox budgetCard(EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all) {
+    Region budgetCard(EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all) {
         double revenue = na.getTotalRevenue();
         double spending = na.getTotalExpenses();
+        boolean narrow = ui.narrowNow();
         List<String> inNames = revenueNames(), outNames = spendingNames();
         List<Double> inAmounts = drawn(revenueAmounts(na)), outAmounts = drawn(spendingAmounts(na));
 
@@ -859,6 +978,11 @@ final class GovernmentScreen {
         VBox centre = Kept.scope("balance", () -> balanceBlock(na, all));
         targets.put(BALANCE, centre);
 
+        // In the panel (UX10) three cards, the balance first.
+        if (narrow) {
+            return Kept.column(PanelPieces.GAP, Kept.scope("balance card", () -> card(centre)), Kept.scope("in card", () -> card(left)),
+                    Kept.scope("out card", () -> card(right)));
+        }
         HBox.setHgrow(left, Priority.ALWAYS);
         HBox.setHgrow(right, Priority.ALWAYS);
         HBox card = Kept.row(16, left, centre, right);
@@ -873,9 +997,11 @@ final class GovernmentScreen {
     VBox ringBlock(String title, List<Slice> slices, String top, String total, List<Node> foot, String page) {
         java.util.function.Consumer<Slice> pick = sl ->
                 open(page, EVERYTHING_ELSE.equals(sl.name()) ? null : sl.name());
-        VBox key = ringKey(slices, 260, pick);
+        boolean narrow = ui.narrowNow();
+        double ring = narrow ? 132 : 180;
+        VBox key = ringKey(slices, narrow ? PanelPieces.CARD_WIDE - ring - 16 : 260, pick);
         HBox.setHgrow(key, Priority.ALWAYS);
-        HBox ringAndKey = Kept.row(16, splitRing(slices, top, total, Palette.TEXT_HEAD, 180, pick), key);
+        HBox ringAndKey = Kept.row(16, splitRing(slices, top, total, Palette.TEXT_HEAD, ring, pick), key);
         ringAndKey.setAlignment(Pos.CENTER_LEFT);
         VBox block = Kept.column(8, caption(title, null), ringAndKey);
         // Words present one month and absent the next, and the netted lines, are scopes of their own (an emptied label keeps the height it had).
@@ -890,8 +1016,9 @@ final class GovernmentScreen {
                 return under;
             }));
         }
-        block.setMinWidth(380);
-        block.setPrefWidth(460);
+        block.setMinWidth(narrow ? 0 : 380);
+        block.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 460);
+        block.setId("gov.ring." + page);
         return block;
     }
 
@@ -932,60 +1059,70 @@ final class GovernmentScreen {
      * the verdict's colour and named: kept, or short.
      */
     VBox balanceBlock(NationalAccounts na, List<CityNeeds.Need> all) {
-        double revenue = na.getTotalRevenue();
-        double spending = na.getTotalExpenses();
-        double balance = na.getBalance();
-        double annual = annualGdp(na);
-        String tone = needTone(all, CityNeeds.Kind.BUDGET, Palette.TEXT_HEAD);
+        Budget b = budget(na);
+        double revenue = b.revenue(), spending = b.spending(), balance = b.balance(), kept = b.kept();
+        boolean narrow = ui.narrowNow();
+        double wide = narrow ? PanelPieces.CARD_WIDE : 230;
+        String tone = balanceTone(b, all);
+        // What the two bars leave is coloured by the balance's verdict, and a shortfall never green though the gains made a surplus of it.
+        String past = kept < 0 && tone.equals(Palette.GOOD) ? Palette.TEXT_HEAD : tone;
 
         Label verdict = Kept.label(balance >= 0 ? "SURPLUS" : "DEFICIT");
         verdict.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, tone));
-        VBox block = Kept.column(4, caption("THE BALANCE", null), verdict, figure(s(balance), 28, Palette.TEXT_HEAD),
+        verdict.setId("gov.verdict");
+        VBox block = Kept.column(4, caption("THE BALANCE, THIS MONTH", null), verdict, figure(s(balance), narrow ? Palette.SIZE_TITLE + 2 : 28, Palette.TEXT_HEAD),
                 infoLine(revenue > 0
                                 ? String.format("%.0f%% of what it took in", Math.abs(balance) / revenue * 100)
                                 : "nothing came in",
-                        balance >= 0 ? SURPLUS_INFO : DEFICIT_INFO, true, Palette.SIZE_LABEL, Palette.TEXT_LABEL, 230));
+                        balance >= 0 ? SURPLUS_INFO : DEFICIT_INFO, true, Palette.SIZE_LABEL, Palette.TEXT_LABEL, wide));
 
         double scale = Math.max(revenue, spending);
         // Kept (KP6): what is drawn only sometimes is a scope of its own, and each bar one keyed by its name.
         block.getChildren().add(Kept.scope("Taken in", () ->
-                balanceBar("Taken in", revenue, spending, scale, Palette.MONEY, tone, true)));
+                balanceBar("Taken in", revenue, spending, scale, Palette.MONEY, past, true, wide)));
         block.getChildren().add(Kept.scope("Paid out", () ->
-                balanceBar("Paid out", spending, revenue, scale, Palette.MONEY_DARK, tone, false)));
-        if (Money.something(balance)) {
+                balanceBar("Paid out", spending, revenue, scale, Palette.MONEY_DARK, past, false, wide)));
+        if (Money.something(kept)) {
             block.getChildren().add(Kept.scope("kept", () -> {
                 Region swatch = Kept.region();
                 swatch.setMinSize(12, 8);
                 Pieces.prefSize(swatch, 12, 8);
                 swatch.setMaxSize(12, 8);
-                swatch.setStyle("-fx-border-color: " + tone + "; -fx-border-width: 1.5; -fx-border-radius: 2;");
-                Label kept = words((balance >= 0 ? "kept " : "short ") + m(Math.abs(balance)), Palette.SIZE_LABEL, tone);
-                HBox line = Kept.row(6, swatch, kept);
+                swatch.setStyle("-fx-border-color: " + past + "; -fx-border-width: 1.5; -fx-border-radius: 2;");
+                // What the bars leave, which is the bars' own difference (UX10): the balance's figure, gains and all, stood here until then.
+                Label left = words((kept >= 0 ? "kept " : "short ") + m(Math.abs(kept)), Palette.SIZE_LABEL, past);
+                HBox line = Kept.row(6, swatch, left);
                 line.setAlignment(Pos.CENTER_LEFT);
                 return line;
             }));
         }
         // The books (CD3): the balance takes the gain on paper retired, which is below the two bars' lines.
-        Node gainLine = Kept.scope("retired gain", () -> retiredGainLine(na, 230));
+        Node gainLine = Kept.scope("retired gain", () -> retiredGainLine(na, wide));
         if (gainLine != null) block.getChildren().add(gainLine);
         // ...and the exchange gain (loss) on the foreign paper (CD7), in the balance the same way.
-        Node exchangeLine = Kept.scope("exchange gain", () -> debtExchangeLine(na, 230));
+        Node exchangeLine = Kept.scope("exchange gain", () -> debtExchangeLine(na, wide));
         if (exchangeLine != null) block.getChildren().add(exchangeLine);
-        if (annual > 0) {
+        // ...and the gain on the city's own paper that came to it unclaimed (BM2), which the balance takes and no line said (UX10).
+        Node custodyLine = Kept.scope("custody gain", () -> custodyGainLine(na, wide));
+        if (custodyLine != null) block.getChildren().add(custodyLine);
+        // The last twelve months, a figure of their own with their own verdict (UX10: "a year's deficit" stood under a green SURPLUS).
+        if (b.yearKnown()) {
             block.getChildren().add(Kept.scope("year", () -> {
-                // The last twelve months' balance where History has them (B7): a busy month is not a year.
-                double year = yearOf(balance, SURPLUS_KEYS);
-                return words(trailing(SURPLUS_KEYS)
-                                ? String.format("a year's %s, %.1f%% %s", year >= 0 ? "surplus" : "deficit",
-                                        Math.abs(year) / annual * 100, ofAnnualGdp(na))
-                                : String.format("%.1f%% %s", Math.abs(balance) * 12 / annual * 100, ofAnnualGdp(na)),
-                        Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+                VBox year = Kept.column(1, caption("THE LAST TWELVE MONTHS", null),
+                        figure((b.yearBalance() >= 0 ? "SURPLUS " : "DEFICIT ") + s(b.yearBalance()), Palette.SIZE_SECTION, Palette.TEXT_HEAD));
+                if (b.annual() > 0) year.getChildren().add(Kept.scope("of gdp", () ->
+                        words(shareShort(Math.abs(b.yearOfGdp(b.yearBalance()))) + " " + ofAnnualGdp(na), Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+                year.setStyle("-fx-padding: 6 0 0 0;");
+                return year;
             }));
+        } else if (b.annual() > 0) {
+            block.getChildren().add(Kept.scope("rate", () ->
+                    words(monthShare(b, na, Math.abs(balance)), Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
         }
         block.getChildren().add(words("tap a slice or a line for who pays", Palette.SIZE_LABEL, Palette.TEXT_SPENT));
-        block.setMinWidth(254);
-        block.setPrefWidth(254);
-        block.setMaxWidth(254);
+        block.setMinWidth(narrow ? 0 : 254);
+        block.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : 254);
+        block.setMaxWidth(narrow ? Double.MAX_VALUE : 254);
         return block;
     }
 
@@ -1012,6 +1149,14 @@ final class GovernmentScreen {
         double gain = na.getDebtExchangeGain();
         if (Money.nothing(gain)) return null;
         return infoLine("Exchange gain (loss) on foreign debt " + s(gain) + ", in the balance", debtExchangeInfo(), true,
+                Palette.SIZE_LABEL, Palette.TEXT_MUTED, wide);
+    }
+
+    /** UX10: the gain (loss) on the city's own paper among what came to it unclaimed, as a muted line with its (i), or null at nothing: the third of the gains in the balance and not in the two bars. */
+    static Node custodyGainLine(NationalAccounts na, double wide) {
+        double gain = na.getCustodyDebtGain();
+        if (Money.nothing(gain)) return null;
+        return infoLine("Gain (loss) on its own paper come to it " + s(gain) + ", in the balance", CUSTODY_GAIN_INFO, true,
                 Palette.SIZE_LABEL, Palette.TEXT_MUTED, wide);
     }
 
@@ -1043,14 +1188,28 @@ final class GovernmentScreen {
         return row;
     }
 
+    /** UX10: ...and the gain (loss) on the city's own paper come to it, the third such row. Null at nothing. */
+    static Node custodyGainRow(NationalAccounts na) {
+        double gain = na.getCustodyDebtGain();
+        if (Money.nothing(gain)) return null;
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox row = Kept.row(Palette.GAP,
+                infoLine("Gain (loss) on its own paper come to it", CUSTODY_GAIN_INFO, true, Palette.SIZE_BODY, Palette.TEXT_BODY, 300),
+                gap, figure(s(gain), Palette.SIZE_BODY + 1, Palette.TEXT_BODY));
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 4 6 0 6;");
+        return row;
+    }
+
     /**
-     * One balance bar: its name and figure over a bar of 230 x 12 on the
+     * One balance bar: its name and figure over a bar of `w` x 12 on the
      * scale both share, filled in its colour to the shorter of the two
      * figures and - when it is the longer - outlined in `tone` past that.
      */
     static VBox balanceBar(String name, double value, double other, double scale, String colour, String tone,
-                           boolean first) {
-        double w = 230, h = 12;
+                           boolean first, double w) {
+        double h = 12;
         double unit = scale > 0 ? w / scale : 0;
         double filled = Math.min(Math.max(0, value), Math.max(0, other)) * unit;
         double over = Math.max(0, value - Math.max(0, other)) * unit;
@@ -1134,6 +1293,15 @@ final class GovernmentScreen {
             + "more a loss. No cash came in for it: the price the city paid is in the buyback line below. So the "
             + "budget is higher than the cash by a gain, and this step takes it off.";
 
+    /** The gain (loss) on the city's own paper come to it unclaimed (UX10): what its line and its row say of it. */
+    static final String CUSTODY_GAIN_INFO = "The city's own paper in an estate nobody came for comes to the city, and what it owes "
+            + "itself is no debt: it is taken off the books. The gain is what the paper was carried at here less what its holder had it at, "
+            + "a loss when that was more. It is below the lines above and in the balance, not in what was paid out, and it moves no cash.";
+
+    /** ...and the bridge's step for it. */
+    static final String NOT_CASH_CUSTODY_INFO = "The city's own paper that came to it unclaimed is taken off what it owes, and the balance has "
+            + "the gain (or the loss) of it. No cash moved, so the budget is higher than the cash by a gain, and this step takes it off; a loss it puts back.";
+
     /** The not-cash uplift step's tooltip (CD5): the indexation of the linked bonds, charged to the budget and paid in the bond's last month. */
     static final String NOT_CASH_UPLIFT_INFO = "A linked bond's principal follows the price index, and the budget "
             + "charges what the index added every month as an inflation uplift - but the city pays it in the bond's "
@@ -1181,8 +1349,9 @@ final class GovernmentScreen {
         if (banked) {
             BridgeStep most = mostly(balance);
             // Kept (KP6): a chip that comes or goes is a scope of its own.
+            // Words that wrap in the tile's width (UX10: a chip is never cut, and this one ran out past its card).
             if (most != null) chips.add(Kept.parkedScope("mostly", () ->
-                    chip("mostly: " + most.label() + " " + s(most.amount()), Palette.TEXT_LABEL)));
+                    words("mostly: " + most.label() + " " + s(most.amount()), Palette.SIZE_LABEL, Palette.TEXT_LABEL)));
             double printed = ui.game.getCentralBank().getAdvancedToTreasury();
             if (printed > 0) {
                 chips.add(Kept.parkedScope("printed", () -> {
@@ -1206,9 +1375,8 @@ final class GovernmentScreen {
                 hint(banked ? "last month, press to press" : "the cash after the first month closes"));
         head.setAlignment(Pos.CENTER_LEFT);
 
-        VBox card = card(head,
-                bridge(anchors, steps, GovernmentScreen::s, Palette.MONEY, Palette.MONEY_DARK, 5, open, "bridge",
-                        ui::redraw));
+        VBox card = card(head, ui.narrowNow() ? panel.bridge(anchors, steps)
+                : bridge(anchors, steps, GovernmentScreen::s, Palette.MONEY, Palette.MONEY_DARK, 5, open, "bridge", ui::redraw));
         if (banked) {
             card.getChildren().add(Kept.scope("fold treasury", () -> details("treasury", "the treasury's month, line by line", open, ui::redraw,
                     this::treasuryStatement)));
@@ -1221,7 +1389,8 @@ final class GovernmentScreen {
         List<BridgeStep> out = new ArrayList<>();
         for (TreasuryJournal.Entry e : ui.game.getEarnedToBudget()) {
             Door d = doorOf(e.label());
-            BridgeStep step = BridgeStep.of(e.label(), e.amount(), iconOf(e.label()));
+            // In the player's words (UX10): the journal's own for it are "Own estate paper consolidation, noncash".
+            BridgeStep step = BridgeStep.of(e.label().startsWith("Own estate paper") ? "Its own paper come to it, no cash" : e.label(), e.amount(), iconOf(e.label()));
             if (d != null) step = step.go(d.go());
             out.add(step);
         }
@@ -1251,9 +1420,12 @@ final class GovernmentScreen {
         out.add(BridgeStep.of("Inflation uplift not yet paid", na.getUpliftNotCash(), Icons.FINANCES)
                 .tip(NOT_CASH_UPLIFT_INFO).go(() -> openFinances("The position", "Debt service")));
         // ...and the D$'s move on the dollar paper (CD7): booked in the budget every month and paid by nobody, so a gain
-        // comes off and a loss goes back. The four steps sum to Game.getTreasuryNotCash() (interest + uplift - gain - exchange).
-        out.add(BridgeStep.of("Exchange gain (loss) on foreign debt", -na.getDebtExchangeGain(), Icons.FINANCES)
+        // comes off and a loss goes back.
+        out.add(BridgeStep.of("Exchange gain (loss) that was no cash", -na.getDebtExchangeGain(), Icons.FINANCES)
                 .tip(notCashExchangeInfo()).go(() -> openFinances("The book", "Every piece")));
+        // ...and the gain on the city's own paper come to it unclaimed (UX10: the balance's third, and on no step until then).
+        // The five steps sum to Game.getTreasuryNotCash() (interest + uplift - the three gains).
+        out.add(BridgeStep.of("Gain (loss) on its own paper come to it", -na.getCustodyDebtGain(), Icons.FINANCES).tip(NOT_CASH_CUSTODY_INFO));
         for (TreasuryJournal.Entry e : ui.game.getTreasuryJournal()) {
             BridgeStep step = BridgeStep.of(e.label(), e.amount(), journalIcon(e.label()));
             Runnable go = journalDoor(e.label());
@@ -1321,7 +1493,7 @@ final class GovernmentScreen {
                 statementLine("Closed the month with", moneyFull(closing)),
                 statementTotal(change >= 0 ? "The balance GREW by" : "The balance FELL by",
                         moneyFull(Math.abs(change)), null));
-        javafx.scene.layout.GridPane grid = grid(new double[] {380, 160}, rightAfterFirst(2));
+        javafx.scene.layout.GridPane grid = grid(ui.narrowNow() ? new double[] {350, 110} : new double[] {380, 160}, rightAfterFirst(2));
         gridHead(grid, "", "moved the balance");
         int row = 1;
         row = moved(grid, row, booked >= 0 ? "Surplus on the budget" : "Deficit on the budget", booked, false);
@@ -1341,6 +1513,9 @@ final class GovernmentScreen {
             row = moved(grid, row, "Exchange gain (loss) on foreign debt (no cash: the " + Money.ours() + "'s move on the dollar paper)",
                     -na.getDebtExchangeGain(), false);
         }
+        if (Money.something(na.getCustodyDebtGain())) {
+            row = moved(grid, row, "Gain (loss) on its own paper come to it unclaimed (no cash)", -na.getCustodyDebtGain(), false);
+        }
         if (Money.something(na.getUpliftNotCash())) {
             row = moved(grid, row, "Inflation uplift not yet paid (the linked bonds' indexation, no cash until they fall due)",
                     na.getUpliftNotCash(), false);
@@ -1353,13 +1528,16 @@ final class GovernmentScreen {
         return c;
     }
 
-    /** CD7: the rows under the Spending page's total that the balance carries and the total does not: the retired gain's and the exchange gain's, one or both, or null at neither. */
+    /** CD7: the rows under the Spending page's total that the balance carries and the total does not: the retired gain's, the exchange gain's and, since UX10, the one on its own paper come to it; null at none. */
     static Node outsideRows(NationalAccounts na) {
         // Kept (KP6): a row that comes or goes is a scope of its own.
         Node gain = Kept.scope("gain", () -> retiredGainRow(na));
         Node exchange = Kept.scope("exchange", () -> debtExchangeRow(na));
-        if (gain == null || exchange == null) return gain != null ? gain : exchange;
-        return Kept.column(0, gain, exchange);
+        Node custody = Kept.scope("custody", () -> custodyGainRow(na));
+        List<Node> rows = new ArrayList<>();
+        for (Node n : new Node[] {gain, exchange, custody}) if (n != null) rows.add(n);
+        if (rows.size() < 2) return rows.isEmpty() ? null : rows.get(0);
+        return Kept.column(0, rows.toArray(new Node[0]));
     }
 
     /**
@@ -1473,6 +1651,7 @@ final class GovernmentScreen {
         double annual = annualGdp(na);
         VBox card = card(cardHead(Icons.REPORTS, Palette.MONEY, "AGAINST THE ECONOMY", ECONOMY_INFO,
                 door("Output", Palette.ACCENT, () -> open("Output", null))));
+        card.setId("gov.economy");
         if (annual <= 0) {
             card.getChildren().add(Kept.scope("no year", () -> words(NO_YEAR, Palette.SIZE_LABEL + 1, Palette.TEXT_MUTED)));
             return card;
@@ -1497,7 +1676,7 @@ final class GovernmentScreen {
                             ? m(yearly[i]) + " over the last twelve months · " + month + " this month"
                             : month + " a month · " + m(yearly[i]) + " a year")))));
         }
-        card.getChildren().add(scaleRows(rows, Math.max(top, 1e-9), List.of(), 150, 64, 10));
+        card.getChildren().add(scaleRows(rows, Math.max(top, 1e-9), List.of(), ui.narrowNow() ? 130 : 150, 64, 10));
         long heads = ui.game.getPopulationManager().getPopulation();
         String line = (gdpEstimated(na) ? "GDP, annualised " : "annual GDP ") + m(annual)
                 + (heads > 0 ? " · " + moneyFull(annual / heads) + " a head" : "");
@@ -1505,7 +1684,7 @@ final class GovernmentScreen {
         card.getChildren().add(Kept.scope(gdpEstimated(na) ? "estimated" : "measured", () -> gdpEstimated(na)
                 ? noteLine(line, String.format("This city has only %d months of output recorded, so the year is "
                         + "scaled up from those rather than measured. It settles as the twelfth month goes by.",
-                        na.getMonthsRecorded()), 560)
+                        na.getMonthsRecorded()), ui.narrowNow() ? PanelPieces.CARD_WIDE - 24 : 560)
                 : words(line, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
         return card;
     }
@@ -1661,16 +1840,20 @@ final class GovernmentScreen {
     void listPage(VBox page, String pageName, String verb, List<String> names, List<Double> amounts,
                   double total, NationalAccounts na, java.util.function.Function<String, java.util.function.Supplier<Node>> opens,
                   java.util.function.Function<String, String> word, String totalWords, Node outside) {
-        double annual = annualGdp(na);
-        // The list's year (B7): what came in, or what went out, over the last twelve months once History has them.
-        double totalYear = "Spending".equals(pageName) ? spendingYear(total) : yearOf(total, REVENUE_KEYS);
+        Budget b = budget(na);
+        double annual = b.annual();
+        boolean narrow = ui.narrowNow();
 
         javafx.scene.layout.FlowPane lead = Kept.flow(8, 0);
         lead.setRowValignment(javafx.geometry.VPos.BASELINE);
+        String at = monthShare(b, na, total);
         lead.getChildren().addAll(figure(m(total), 22, Palette.TEXT_HEAD),
-                words(verb + (annual > 0 ? String.format(" · %.1f%% %s", totalYear / annual * 100, ofAnnualGdp(na)) : "")
-                        + " · " + CityCalendar.format(ui.game.getMonth()), Palette.SIZE_BODY + 1, Palette.TEXT_LABEL));
+                words(verb + (at.isEmpty() ? "" : " · " + at) + " · " + CityCalendar.format(ui.game.getMonth()), Palette.SIZE_BODY + 1, Palette.TEXT_LABEL));
+        lead.setId("gov.lead");
         page.getChildren().add(lead);
+        // The last twelve months on a line of their own (UX10): the headline's share and the rows' are the month's.
+        String year = yearLine(b, na, "Spending".equals(pageName) ? b.yearSpending() : b.yearRevenue());
+        if (year != null) page.getChildren().add(Kept.scope("year line", () -> words(year, Palette.SIZE_LABEL + 1, Palette.TEXT_MUTED)));
 
         // Coloured to match the ring on the overview, so a line a player picked
         // out of the picture is the same colour when they come here for the
@@ -1684,7 +1867,7 @@ final class GovernmentScreen {
             if (Money.nothing(amounts.get(i))) nothing.add(names.get(i));
             else order.add(i);
         }
-        order.sort((a, b) -> Double.compare(amounts.get(b), amounts.get(a)));
+        order.sort((x, y) -> Double.compare(amounts.get(y), amounts.get(x)));
 
         List<RankRow> rows = new ArrayList<>();
         for (int i : order) {
@@ -1694,14 +1877,15 @@ final class GovernmentScreen {
             List<String> keys = LINE_KEYS.getOrDefault(name, List.of());
             rows.add(new RankRow(lineKey(pageName, name), iconOf(name), name, amount,
                     colours.getOrDefault(name, Palette.RAMP_REST),
-                    List.of(m(amount), minus(String.format("%.1f%%", total != 0 ? amount / total * 100 : 0)), ofGdpYear(keys, amount, annual)),
-                    name + "\n" + m(amount) + " a month · " + m(yearOf(amount, keys))
-                            + (trailing(keys) ? " over the last twelve months" : " a year"),
+                    List.of(m(amount), minus(String.format("%.1f%%", total != 0 ? amount / total * 100 : 0)), share(b.ofGdp(amount))),
+                    name + "\n" + m(amount) + " a month · " + (trailing(keys) ? m(yearOf(amount, keys)) + " over the last twelve months"
+                            + (annual > 0 ? ", " + share(b.yearOfGdp(yearOf(amount, keys))) + " " + ofAnnualGdp(na) : "")
+                            : m(amount * 12) + " a year at this month's rate"),
                     opens.apply(name), word.apply(name), d == null ? null : d.words(), d == null ? null : d.go()));
         }
 
-        page.getChildren().add(Kept.scope("head", () -> listHead(na)));
-        VBox list = rankBars(rows, total, LIST_COLUMNS, LIST_DOOR, open, ui::redraw);
+        if (!narrow) page.getChildren().add(Kept.scope("head", () -> listHead(na)));
+        VBox list = narrow ? Kept.scope("rows", () -> panel.list(rows, total)) : rankBars(rows, total, LIST_COLUMNS, LIST_DOOR, open, ui::redraw);
         for (Node n : list.getChildren()) {
             Object key = n.getProperties().get(RANK_KEY);
             if (key != null) targets.put(key.toString(), n);
@@ -1720,11 +1904,29 @@ final class GovernmentScreen {
         t.setStyle(Palette.strong(Palette.SIZE_BODY + 1, Palette.TEXT_HEAD));
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
-        HBox totalRow = Kept.row(Palette.GAP, t, gap, figure(m(total), Palette.SIZE_BODY + 3, Palette.TEXT_HEAD));
+        HBox totalRow = Kept.row(narrow ? Palette.GAP : 10, t, gap, totalCell(m(total), 0, narrow), totalCell(total != 0 ? "100.0%" : "—", 1, narrow),
+                totalCell(share(b.ofGdp(total)), 2, narrow));
+        if (!narrow) totalRow.getChildren().add(Kept.scope("door room", () -> {
+            Region room = Kept.region();
+            room.setMinWidth(LIST_DOOR);
+            room.setPrefWidth(LIST_DOOR);
+            return room;
+        }));
+        totalRow.setId("gov.total");
         totalRow.setAlignment(Pos.CENTER_LEFT);
         totalRow.setStyle("-fx-padding: 4 6 0 6; -fx-border-color: " + Palette.EDGE + "; -fx-border-width: 1 0 0 0;");
         page.getChildren().add(totalRow);
         if (outside != null) page.getChildren().add(outside);
+    }
+
+    /** One of the total row's three figures, in the list's own column (UX10: its shares were on no row): the amount, all of the budget, and its share of GDP - what the headline says. */
+    static Label totalCell(String text, int column, boolean narrow) {
+        return Kept.scope("total " + column, () -> {
+            Label f = figure(text, column == 0 ? Palette.SIZE_BODY + 3 : Palette.SIZE_LABEL, column == 0 ? Palette.TEXT_HEAD : Palette.TEXT_MUTED);
+            f.setPrefWidth(narrow ? Region.USE_COMPUTED_SIZE : LIST_COLUMNS[column]);
+            f.setAlignment(Pos.CENTER_RIGHT);
+            return f;
+        });
     }
 
     /** The column heads over a list, in the rows' own columns; the "of GDP" head carries P19 while the year is scaled. */
@@ -1771,6 +1973,9 @@ final class GovernmentScreen {
 
     /* ----------------------------- who pays what ----------------------------- */
 
+    /** How wide an opened line's panel is: a statement's width, or what the panel leaves it. */
+    double statementWide() { return ui.narrowNow() ? PanelPieces.WIDE - 16 : STATEMENT; }
+
     /** One payer inside an opened line. */
     record Payer(String who, double amount, String rate) { }
 
@@ -1781,15 +1986,16 @@ final class GovernmentScreen {
      */
     VBox payers(String caption, String note, List<Payer> who, double total, String colour) {
         VBox box = Kept.column(2);
-        box.setMaxWidth(STATEMENT);
-        box.getChildren().add(noteLine(caption, note, STATEMENT - 22));
+        double wide = statementWide();
+        box.setMaxWidth(wide);
+        box.getChildren().add(noteLine(caption, note, wide - 22));
         List<Slice> parts = new ArrayList<>();
         int k = 0;
         for (Payer p : who) {
             if (p.amount() <= 0) continue;
             parts.add(new Slice(p.who(), p.amount(), k++ % 2 == 0 ? colour : tint(colour, .55)));
         }
-        if (!parts.isEmpty()) box.getChildren().add(stackedBar(parts, STATEMENT - 22, v -> m(v)));
+        if (!parts.isEmpty()) box.getChildren().add(stackedBar(parts, wide - 22, v -> m(v)));
         // Kept (KP6): a payer's row a scope keyed by who (a course with no students leaves the list).
         for (Payer p : who) {
             box.getChildren().add(Kept.scope(p.who(), () -> payerRow(p.who(), p.amount(), total, p.rate())));
@@ -1874,9 +2080,15 @@ final class GovernmentScreen {
             who.add(new Payer(sector.label(), em.getPropertyTaxFor(sector),
                     String.format("%.2f%%", policy.effectivePropertyRate(sector) * 100)));
         }
-        return payers("by the sector it is assessed on, at its rate",
+        NationalAccounts na = em.getNationalAccounts();
+        who.add(new Payer("Owners of homes", na.getHomePropertyTax(),
+                String.format("%.2f%%", policy.effectivePropertyRate(ui.game.getSectors().realEstate()) * 100)));
+        who.add(new Payer("Buyers of homes, at the closing", na.getHomeClosingTax(), String.format("%.2f%%", HomeLoan.CLOSING_TAX * 100)));
+        return payers("by the sector it is assessed on, at its rate, and by the owners and buyers of homes",
                 "Assessed on land plus buildings at what that sector's own balance sheet "
-                + "claims they are worth - a business is taxed on the value it books. The "
+                + "claims they are worth - a business is taxed on the value it books. The owners of "
+                + "homes are taxed on theirs at Real Estate's rate, as they pay it, and their buyers on "
+                + "the price, once. The "
                 + "city's own buildings are exempt: taxing them would move money from one "
                 + "pocket to the other and make the utilities look worse for nothing.", who, total, colour);
     }
@@ -1944,9 +2156,10 @@ final class GovernmentScreen {
     /** P21: the mortgage insurance. */
     static String insuranceInfo() {
         return String.format("The landlords pay the city %.2f%% of every mortgage it insures - CMHC's premium on "
-                + "rental housing, added to the loan - and when a landlord's debt is written down the city "
-                + "pays the bank what came off its mortgages, whatever the treasury holds: a guarantee is "
-                + "a promise. A premium is booked the month it is paid, where CMHC would earn it over "
+                + "rental housing, added to the loan - and the buyers of homes who put less than a fifth down "
+                + "CMHC's premium on theirs. When a landlord's debt is written down, or an insured home sells for less "
+                + "than its defaulted loan, the city pays the bank what came off the mortgages, whatever the treasury "
+                + "holds: a guarantee is a promise. A premium is booked the month it is paid, where CMHC would earn it over "
                 + "the life of the loan.", Mortgage.premiumRate() * 100);
     }
 
@@ -1963,14 +2176,16 @@ final class GovernmentScreen {
         NationalAccounts na = ui.game.getEconomyManager().getNationalAccounts();
         double net = credit.getPremiumsTotal() - credit.getInsuredWrittenOffTotal();
         return column(noteLine("this month and since founding", insuranceInfo(), STATEMENT - 22),
-                statementLine("Mortgages written this month", String.valueOf(credit.getMortgagesWrittenThisMonth())),
+                statementLine("Landlords' mortgages written this month", String.valueOf(credit.getMortgagesWrittenThisMonth())),
                 statementLine("Premiums taken", moneyFull(na.getMortgagePremiums())),
+                statementLine("...of them the home buyers'", moneyFull(na.getHomePremiums())),
                 statementLine("Claims paid the bank", moneyFull(na.getMortgageClaims())),
-                statementLine("Premiums since founding", moneyFull(credit.getPremiumsTotal())),
-                statementLine("Claims since founding", moneyFull(credit.getInsuredWrittenOffTotal())),
-                statementLine(net >= 0 ? "The insurance is ahead by" : "The insurance is behind by",
+                statementLine("...of them on owners' loans", moneyFull(na.getHomeClaims())),
+                statementLine("Landlords' premiums since founding", moneyFull(credit.getPremiumsTotal())),
+                statementLine("Landlords' claims since founding", moneyFull(credit.getInsuredWrittenOffTotal())),
+                statementLine(net >= 0 ? "On the landlords the insurance is ahead by" : "On the landlords the insurance is behind by",
                         moneyFull(Math.abs(net)), net >= 0 ? Palette.GOOD : Palette.BAD),
-                statementLine("Insured mortgages outstanding", moneyFull(credit.getInsuredPrincipal())));
+                statementLine("Landlords' insured mortgages outstanding", moneyFull(credit.getInsuredPrincipal())));
     }
 
     /* ------------------------------ what it spends ------------------------------ */
@@ -2259,18 +2474,45 @@ final class GovernmentScreen {
                         default                      -> null;
                     };
                 },
-                name -> "who", "Taken in altogether", Kept.scope("capital-tax-claims", () -> {
-                    javafx.scene.control.Label claims = new javafx.scene.control.Label("Capital gains: assessed " + money(na.getCapitalTaxAssessed())
-                            + "; cash collected " + money(na.getCapitalGainsTax()) + "; secured unpaid " + money(na.getCapitalTaxOutstanding())
-                            + "; noncash claim losses " + money(na.getCapitalTaxWrittenOff())
-                            + "; noncash consolidations " + money(na.getCapitalTaxConsolidated()) + ". Only cash collected is revenue.");
-                    double[] held = na.getCustodyDisclosures();
-                    claims.setText(claims.getText() + " Unclaimed property: noncash local book received " + money(held[1])
-                            + "; asset losses " + money(held[2]) + "; own-paper noncash result " + money(held[3])
-                            + "; local book held " + money(held[6]) + "; reserved own-paper face " + money(held[7])
-                            + "; USD held " + held[4] + "; idle cars " + held[5] + ". These stocks are not cash revenue.");
-                    claims.setWrapText(true); return claims;
-                }));
+                name -> "who", "Taken in altogether", claimsFold(na));
+    }
+
+    /** What the claims fold says of itself. */
+    static final String CLAIMS_INFO = "A gains tax is struck when paper is sold and paid when the cash is there: what is assessed and not yet paid is "
+            + "owed to the city and is not revenue, and what can never be paid is written off. Unclaimed property is an estate or a receipt nobody "
+            + "has come for: the city holds it, and only what it finally takes as cash is revenue (the list's own line).";
+
+    /** One line of the claims fold: its words and its figure. */
+    private record Claim(String words, double amount) { }
+
+    /**
+     * The gains tax and the unclaimed property the city is owed or holds, as a fold with a row a figure (UX10), or null with nothing owed or held.
+     *
+     * WHY. They were one line of eleven figures in a developer's words ("noncash claim losses"), and a label made new at every draw: the page's one
+     * flicker (UiSteadyCheck, F2). The figures are the accounts' own (BM2, TX3); only what is something is a row.
+     */
+    Node claimsFold(NationalAccounts na) {
+        double[] held = na.getCustodyDisclosures();
+        List<Claim> claims = List.of(new Claim("Gains tax struck this month", na.getCapitalTaxAssessed()),
+                new Claim("...collected in cash: the list's own line", na.getCapitalGainsTax()),
+                new Claim("Struck and not yet paid, secured", na.getCapitalTaxOutstanding()),
+                new Claim("Written off, never to be paid", na.getCapitalTaxWrittenOff()),
+                new Claim("Set off against what the city itself owed", na.getCapitalTaxConsolidated()),
+                new Claim("Unclaimed paper and shares that came to the city, at book", held[1]),
+                new Claim("Lost on what it held", held[2]),
+                new Claim("Gain (loss) on the city's own paper among them", held[3]),
+                new Claim("Held now, at book", held[6]),
+                new Claim("The city's own paper set aside, at face", held[7]));
+        boolean any = held[4] != 0 || held[5] != 0;
+        for (Claim c : claims) any |= Money.something(c.amount());
+        if (!any) return null;
+        return Kept.scope("claims", () -> details("claims", "gains tax and unclaimed property: owed and held, not revenue", open, ui::redraw, () -> {
+            VBox rows = column(noteLine("what the city is owed or holds", CLAIMS_INFO, statementWide() - 22));
+            for (Claim c : claims) if (Money.something(c.amount())) rows.getChildren().add(cardLine(c.words(), m(c.amount()), null));
+            if (held[4] != 0) rows.getChildren().add(cardLine("Foreign money held", "US$" + people(Math.round(held[4])), null));
+            if (held[5] != 0) rows.getChildren().add(cardLine("Cars standing idle", people(Math.round(held[5])), null));
+            return rows;
+        }));
     }
 
     void spendingPage(VBox page, EconomyManager em, NationalAccounts na, List<CityNeeds.Need> all) {
@@ -2299,10 +2541,14 @@ final class GovernmentScreen {
                 },
                 name -> "Interest on the city's paper".equals(name) ? "on what" : "who", "Paid out altogether", outside);
 
-        javafx.scene.layout.GridPane three = equalColumns(3, TILE_GAP);
         // Kept (KP6): each card is a scope of its own, keyed by what it is.
         VBox debt = Kept.scope("debt", () -> debtCard(na, total)), services = Kept.scope("services", () -> servicesCard(em)),
                 pensions = Kept.scope("pensions", () -> pensionsCard(em, all));
+        if (ui.narrowNow()) {
+            page.getChildren().addAll(debt, services, pensions);
+            return;
+        }
+        javafx.scene.layout.GridPane three = equalColumns(3, TILE_GAP);
         for (VBox c : new VBox[] {debt, services, pensions}) javafx.scene.layout.GridPane.setFillHeight(c, true);
         three.add(debt, 0, 0);
         three.add(services, 1, 0);
@@ -2363,6 +2609,7 @@ final class GovernmentScreen {
     VBox debtCard(NationalAccounts na, double spending) {
         VBox card = card(cardHead(Icons.FINANCES, Palette.MONEY, "THE DEBT", null,
                 door("Finances", Palette.ACCENT, () -> openFinances("The book", "Every piece"))));
+        card.setId("gov.debt");
         PaperKind notes = paperKind("Notes"), serial = paperKind("Serial bonds"), term = paperKind("Term loans"),
                 floating = paperKind("Floating-rate notes"), linked = paperKind("Inflation-linked bonds");
         if (notes.count() + serial.count() + term.count() + floating.count() + linked.count() == 0) {
@@ -2462,7 +2709,7 @@ final class GovernmentScreen {
      * booked its interest (CD6), and the foot row, "all paper", is the budget's line the rows add up to.
      */
     Node debtGrid(double spending) {
-        javafx.scene.layout.GridPane table = grid(new double[] {120, 50, 90, 90, 90, 80}, rightAfterFirst(6));
+        javafx.scene.layout.GridPane table = grid(ui.narrowNow() ? new double[] {112, 40, 74, 74, 74, 62} : new double[] {120, 50, 90, 90, 90, 80}, rightAfterFirst(6));
         gridHead(table, "", "pieces", "owed", "carried", "interest /mo", "of spending");
         int line = 1;
         for (PaperKind k : paperKinds()) {
@@ -2592,43 +2839,62 @@ final class GovernmentScreen {
         // Kept (KP6): each section is a scope of its own, keyed by what it is.
         page.getChildren().add(Kept.scope("hero", () -> outputHero(na)));
 
-        javafx.scene.layout.GridPane four = equalColumns(4, TILE_GAP);
+        boolean narrow = ui.narrowNow();
+        int across = narrow ? 2 : 4;
+        javafx.scene.layout.GridPane four = equalColumns(across, TILE_GAP);
         VBox[] cards = {Kept.scope("consumption", () -> consumptionCard(na)), Kept.scope("investment", () -> investmentCard(na)),
                 Kept.scope("government", () -> governmentCard(na)), Kept.scope("trade", () -> tradeCard(na))};
         for (int i = 0; i < cards.length; i++) {
             javafx.scene.layout.GridPane.setFillHeight(cards[i], true);
-            four.add(cards[i], i, 0);
+            four.add(cards[i], i % across, i / across);
         }
         page.getChildren().add(four);
 
         /*
          * A STACKED BAR, NOT A RING, and the reason is arithmetic rather than
          * taste: net exports can be negative, and a ring cannot draw a wedge
-         * that subtracts. A bar draws each part at its size - a negative one
-         * too, its sign in the key and the tooltip - and the parts still read
-         * as one. Net exports in the muted ink, not green or red (B4).
+         * that subtracts. The parts that add stand end to end, the mark is
+         * where GDP ends, and a part below nothing is what lies past the mark
+         * (UX10: it was drawn as one more part that added, so the bar's length
+         * was more than the GDP over it). Net exports in the muted ink, not
+         * green or red (B4).
          */
-        String[] names = {"Consumption", "Investment", "Government", "Net exports"};
-        double[] values = {na.getConsumption(), na.getInvestment(), na.getGovernment(), na.getNetExports()};
-        String[] colours = {Palette.GDP_LAYERS[0], Palette.GDP_LAYERS[1], Palette.GDP_LAYERS[2], Palette.TEXT_MUTED};
+        OutputBar whole = OutputBar.of(na);
         List<Segment> parts = new ArrayList<>();
-        for (int i = 0; i < names.length; i++) {
-            parts.add(new Segment(Math.abs(values[i]), colours[i], false, null, null,
-                    names[i] + "\n" + s(values[i]), null));
+        for (int i = 0; i < whole.names().length; i++) {
+            double v = whole.values()[i];
+            parts.add(new Segment(Math.max(0, v), whole.colours()[i], false, null, null, whole.names()[i] + "\n" + s(v), null));
         }
+        List<Tick> mark = whole.less() > 0 ? List.of(new Tick(whole.gdp(), Palette.TEXT_HEAD, 2, null, "GDP\n" + m(whole.gdp()))) : List.of();
         page.getChildren().add(Kept.scope("one bar", () -> {
             javafx.scene.layout.FlowPane key = Kept.flow(14, 2);
-            for (int i = 0; i < names.length; i++) key.getChildren().add(keySwatch(colours[i], names[i] + " " + s(values[i])));
-            return Kept.column(4, caption("THIS MONTH, AS ONE BAR", null), segmentBar(parts, 0, List.of(), 0, 14), key);
+            for (int i = 0; i < whole.names().length; i++) key.getChildren().add(keySwatch(whole.colours()[i], whole.names()[i] + " " + s(whole.values()[i])));
+            VBox bar = Kept.column(4, caption("THIS MONTH, AS ONE BAR", null), segmentBar(parts, 0, mark, 0, 14), key);
+            bar.setId("gov.bar");
+            if (whole.less() > 0) bar.getChildren().add(Kept.scope("less", () ->
+                    words("GDP " + m(whole.gdp()) + " ends at the mark: " + m(whole.less()) + " past it came from abroad or out of stock",
+                            Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            return bar;
         }));
 
-        page.getChildren().add(Kept.scope("growth", () -> growthStrip(na)));
+        page.getChildren().add(Kept.scope("growth", () -> narrow ? panel.growth(na) : growthStrip(na)));
         page.getChildren().add(Kept.scope("fold output", () -> details("output", "how many months are recorded", open, ui::redraw,
                 () -> column(statementLine("Months recorded", people(na.getMonthsRecorded())),
                         statementNote(na.getMonthsRecorded() >= 12
                                 ? "A year or more, so the annual figures are measured."
                                 : String.format("Fewer than twelve, so the annual figure is %d months scaled up "
                                         + "rather than a year measured.", na.getMonthsRecorded()))))));
+    }
+
+    /** The month's output as one bar: its four parts, what the parts that add come to, what the ones below nothing take off, and GDP, which is the one less the other. */
+    record OutputBar(String[] names, double[] values, String[] colours, double adds, double less, double gdp) {
+        static OutputBar of(NationalAccounts na) {
+            double[] v = {na.getConsumption(), na.getInvestment(), na.getGovernment(), na.getNetExports()};
+            double adds = 0, less = 0;
+            for (double x : v) if (x >= 0) adds += x; else less -= x;
+            return new OutputBar(new String[] {"Consumption", "Investment", "Government", "Net exports"}, v,
+                    new String[] {Palette.GDP_LAYERS[0], Palette.GDP_LAYERS[1], Palette.GDP_LAYERS[2], Palette.TEXT_MUTED}, adds, less, na.getGdp());
+        }
     }
 
     /** The layers' caption's (i). */
@@ -2638,7 +2904,9 @@ final class GovernmentScreen {
             + "under it are this month's, in today's money.";
 
     /** WHAT THE CITY MAKES: History's layers chart at the left, this month's GDP, the year, a head and the real growth at the right. */
-    HBox outputHero(NationalAccounts na) {
+    Region outputHero(NationalAccounts na) {
+        boolean narrow = ui.narrowNow();
+        double chartWide = narrow ? PanelPieces.CARD_WIDE : 880;
         HistorySave h = ui.game.getHistorySave();
         HistoryScreen.Trace trace = ui.historyScreen.traceFor(HistoryScreen.LAYERED);
         String unit = trace.unit();
@@ -2651,9 +2919,9 @@ final class GovernmentScreen {
                         v -> HistoryScreen.plotScale(unit, v), v -> ui.historyScreen.fmtUnit(unit, v), "")),
                 HistoryScreen.axisFor(unit), null, false, false, stack, List.of(), List.of(), List.of(),
                 "from the end of the first year");
-        chart.setSize(880, 220);
+        chart.setSize(chartWide, narrow ? 190 : 220);
         VBox left = Kept.column(4, caption("WHAT THE CITY MAKES · a rolling year, in founding money", LAYERS_INFO), chart,
-                Kept.scope("layers key", () -> ui.historyScreen.layersKey(stack.layers(), 880)));
+                Kept.scope("layers key", () -> ui.historyScreen.layersKey(stack.layers(), chartWide)));
         left.setMinWidth(0);
         HBox.setHgrow(left, Priority.ALWAYS);
 
@@ -2669,6 +2937,9 @@ final class GovernmentScreen {
                         Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
                 words(realGrowthWords(na.getMonthsRecorded(), grew), Palette.SIZE_BODY + 1, Palette.TEXT_LABEL),
                 door("Over the years", Palette.ACCENT, () -> ui.historyScreen.openOn(HistoryScreen.LAYERED)));
+        right.setId("gov.gdp");
+        // In the panel (UX10) the figures stand over the picture, the tab's answer first.
+        if (narrow) return Kept.scope("stacked", () -> card(right, left));
         right.setMinWidth(240);
         right.setPrefWidth(280);
         right.setMaxWidth(280);
@@ -2699,6 +2970,7 @@ final class GovernmentScreen {
         HBox head = Kept.row(6, swatch, caption(name, info));
         head.setAlignment(Pos.CENTER_LEFT);
         VBox card = card(head, figure(amount, 22, Palette.TEXT_HEAD));
+        card.setId("gov.part." + name);
         for (Node n : lines) if (n != null) card.getChildren().add(n);
         return card;
     }

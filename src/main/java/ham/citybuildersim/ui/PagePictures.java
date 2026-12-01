@@ -111,6 +111,9 @@ public final class PagePictures {
             out.add(new Page("construction-" + slug(t), () -> { ui.pressRail("build"); ui.constructionScreen.showTab(t); }));
         }
         out.add(new Page("land", () -> ui.pressRail("land")));
+        // The funding page for the best five (the office itself where the city can pay them) and the page for when the city fell short (UX9).
+        out.add(new Page("land-funding", () -> { ui.pressRail("land"); ui.landScreen.showLandFunding(g.nextLandParcels(5)); }));
+        out.add(new Page("land-short", () -> { ui.pressRail("land"); ui.landScreen.showFellShort("bond", 2, 5); }));
         out.add(new Page("people", () -> ui.pressRail("population")));
         out.add(new Page("people-household", () -> { ui.pressRail("population"); ui.peopleScreen.showHouseholdMenu(); }));
         for (String[] sp : KeptBench.servicesPages()) {
@@ -166,6 +169,12 @@ public final class PagePictures {
         }
         out.add(new Page("history", () -> ui.pressRail("reports")));
         out.add(new Page("rankings", () -> ui.pressRail("rankings")));
+        // (UX10) The pages drawn in the panel, again with Wide pressed: both forms are the window's. They stand here so no other page's number moves.
+        for (Page p : List.copyOf(out)) {
+            if (PANEL_PAGES.stream().anyMatch(t -> p.name().equals(t) || p.name().startsWith(t + "-"))) {
+                out.add(new Page(p.name() + "-wide", () -> { p.open().run(); ui.frame.widen(true); }));
+            }
+        }
         // The map alone, the whole window, as Follow's cinematic mode draws it (no header, rail or legend): the ground the mockups are drawn on.
         out.add(new Page("map-ground", () -> { ui.openMapOn(MiniMapFrame.frame(g.getCityMap())); ui.replayCinematic(true); }));
         // (UX5) The map's hooks: a building's card open on the ground, a business's works lit from its books, and lit beside them in the panel.
@@ -192,6 +201,9 @@ public final class PagePictures {
         }
         return out;
     }
+
+    /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
+    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government");
 
     /** The borrow screen at its opening choices, nothing asked and More folded. */
     private static void borrowNothing(FinancesScreen fin) {

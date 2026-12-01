@@ -1,4 +1,4 @@
-# TownGridCheck.java - 688 lines · 25 methods · 8 constants · harnesses
+# TownGridCheck.java - 691 lines · 25 methods · 8 constants · harnesses
 
 `ham/citybuildersim/TownGridCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -39,7 +39,7 @@
 | 190 | 2 |
 | 283 | 3 |
 | 338 | 4 |
-| 670 | 5 |
+| 673 | 5 |
 
 ## Constants
 
@@ -52,7 +52,7 @@
 | 341 | `TownGridCheck.NEARLY_DONE` | `.99` | The share of its points a small site has built when the big one is ordered: it owes the least of its month, however large its weight on the crews (BuildingManager.siteShares()). |
 | 344 | `TownGridCheck.CONTRACTOR_MONTHS` | `6` | The months section 4's site may wait for the foreign contractor's first month of work after it is ordered. |
 | 347 | `TownGridCheck.PACE_WARM_MONTHS` | `36, PACE_CREWS = 30_000, SMALL_SITES = 36` | The months the town lives before section 4's site is ordered, and the output its crews are raised to at founding: a town whose labour, builders and population hold the figures a month keeps. |
-| 571 | `TownGridCheck.HIS_SCHOOLS` | `40` | The schools the city pays for in section 4's town with the contractor on, so some of their points are past the threshold and his. |
+| 574 | `TownGridCheck.HIS_SCHOOLS` | `40` | The schools the city pays for in section 4's town with the contractor on, so some of their points are past the threshold and his. |
 
 ## Fields (state)
 
@@ -66,7 +66,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 37 | 652 | **type** `public final class TownGridCheck` | Power for a small town (batch ASH1). |
+| 37 | 655 | **type** `public final class TownGridCheck` | Power for a small town (batch ASH1). |
 | 41 | 1 | `static void check(String label, boolean ok)` |  |
 | 42 | 1 | `static boolean near(double a, double b, double relative)` |  |
 | 43 | 1 | `static void quietly(Runnable work)` |  |
@@ -99,7 +99,7 @@
 |---:|---:|---|---|
 | 285 | 52 | `static void posts()` |  |
 
-### 4 (lines 338-669)
+### 4 (lines 338-672)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -107,15 +107,15 @@
 | 376 | 13 | `static void trap(Game g)` | Standing Paved Roads as ConstructionTrapCheck lays them, as the player lays them between the presses, until their repairs take the builders' whole month: the roads raise the road ratio and with it the builders' month ... |
 | 391 | 6 | `static boolean sameOnEveryScreen(Game g, BuildingsTemplate t, Game.SiteLeft left, CityNeeds.Need row)` | The site's months left on every other screen equal the right panel's line's, to the bit: the overview's row (null where it shows none), the build card's and the construction page's. |
 | 404 | 30 | `static void queued(Game g)` | REV-ASH1 4, the queue's wait and no work at all, on the town the contractor is off in (section 4's first). |
-| 443 | 58 | `static void handedAbroad()` | REV-ASH1 4, the foreign crews' work on a site handed to them (FC2b, ForeignChoiceCheck's section 5): a town of its own, warmed as section 4's with the contractor on (a handover needs the foreign trade, BuildingManager... |
-| 509 | 51 | `static void noHomeOutput()` | REV-ASH1 3: a town whose own crews give the sites nothing, standing roads' repairs taking every point of the builders' month (the trap, ConstructionTrapCheck), while the foreign contractor's crews build: the right pan... |
-| 562 | 8 | `static java.util.Map<Integer, Long> siteBook(BuildingManager bm)` | Orders and standing buildings by template: finishing a building changes neither their sum nor its key. |
-| 573 | 96 | `static void pace(Game g, boolean contractorOn)` |  |
+| 443 | 61 | `static void handedAbroad()` | REV-ASH1 4, the foreign crews' work on a site handed to them (FC2b, ForeignChoiceCheck's section 5): a town of its own, warmed as section 4's with the contractor on (a handover needs the foreign trade, BuildingManager... |
+| 512 | 51 | `static void noHomeOutput()` | REV-ASH1 3: a town whose own crews give the sites nothing, standing roads' repairs taking every point of the builders' month (the trap, ConstructionTrapCheck), while the foreign contractor's crews build: the right pan... |
+| 565 | 8 | `static java.util.Map<Integer, Long> siteBook(BuildingManager bm)` | Orders and standing buildings by template: finishing a building changes neither their sum nor its key. |
+| 576 | 96 | `static void pace(Game g, boolean contractorOn)` |  |
 
-### 5 (lines 670-688)
+### 5 (lines 673-691)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 672 | 6 | `static void money()` |  |
-| 679 | 9 | `public static void main(String[] args)` |  |
+| 675 | 6 | `static void money()` |  |
+| 682 | 9 | `public static void main(String[] args)` |  |
 

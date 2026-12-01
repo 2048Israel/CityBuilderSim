@@ -32,9 +32,10 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
 
-### What is next — successor checkpoint, Currency/Scale complete, 2026-12-01
+### What is next — successor checkpoint, integrated 0.9.247, 2026-12-01
 
-Successor source integration is `67858c6ca`, model main `0b0ed123e` (0.9.245).
+Current integrated model main is `3f045f47b` (0.9.247, HO1); the earlier
+successor integration `67858c6ca` was `0b0ed123e` (0.9.245).
 The first retirement checkpoint was pushed at `587005e56`; latest notes
 and retirement commits are in the branch log (Float pushed `dc137eb5f`).
 The seven original harness repairs (nine keys) remain; Car's OE1 repair
@@ -93,8 +94,8 @@ tracked edit was made for that proposal. Helper brief is
 `target/ht1-h/mid-baselines-brief.md`,
 all fresh receipts under `resume-baselines/`. Source base `eb88d2d6c`,
 model `0b0ed123e`, origin ref `47a920150` (unmerged interface update).
-No owned check/helper is active. Next: record these two retirements, merge
-current main, regenerate indexes/fast check, then dispatch grouped
+No owned check/helper is active. The two retirements are committed and
+0.9.247 integration/fast check is complete; dispatch grouped
 PassThrough/HomeRail/Reload baselines under
 `target/ht1-h/load-trade-baselines-brief.md`. The fourth PassThrough row
 is box-only; laptop green3 is not its retirement proof.
@@ -113,6 +114,8 @@ provisional ship file are still owed; no final suite, ship, ensemble or dry
 run is claimed. Stop taking new work at December 2 noon, transferring any
 unfinished rows by a checked-unused HT1-H2 in the ship file before UI.
 No ensemble, no version, `--no-tag`; stranger's review at the mends handoff.
+All eight repaired harnesses still require final picked validation on the
+new trace-moving model; earlier native proofs are historical, not that verdict.
 
 ### Allowance checkpoint — 2026-11-30 20:20 (historical)
 
@@ -784,6 +787,39 @@ Archives: `target/ht1-h/resume-baselines/{BankCheck,CentralBankCheck,YoungBankCh
 All their former PIDs are ended; none is a process to stop.
 
 ## Checks and integration
+
+### HO1 / interface main integration — 0.9.247
+
+After CurrencyRegime/Scale proof, fetched main `3f045f47b`, including
+interface-only 0.9.246 (`aeda3d8aa`, records `47a920150`) and HO1's new
+homeownership model. Mail `20261201-180707-945-orchestrator-0ee5` is read/done:
+HO1 moves the trace, format remains 67. Its publisher-renamed ensemble
+baseline is `docs/ensemble/0.9.247.md`, snapshot `eaf48f388`, label HO1;
+read the requested "Reading a lag" guidance, but no ensemble is run here
+under the resume brief's explicit harness-only/no-ensemble instruction.
+The default playtest still differs from new main by no production code.
+
+Only nine generated indexes conflict; take their main side and regenerate.
+BondCheck, FundCheck and TownGridCheck source auto-merges retain both our
+native fixtures and main's additions. Scoped helper review of all eight
+owned harness diffs finds no lost old label/bound, cash identity, save law
+or obvious invalidated API; no owned production delta. Registry stays
+69 HT1-H keys, none added/removed/reassigned. Refresh the target ledger's
+raw rows from new main, preserving statuses, not provider metadata.
+
+Retired-key audit reads latest HO1 publisher gate
+`/home/jerus/cbs/runs/cbs-gate-HO1-z5ynTIX6`, branch `7ba618105`, published
+head `3f045f47b`, recorded exit 0: its actual `checks/reds.txt` (73 lines)
+matches NONE of our 17 retired fragments; the 10 mended keys are excluded
+from that audit because our changes are not on main yet. Also none match
+new main's `docs/notes/gate.txt`. No evidence here requires reopening a
+retired key; this is not a claim that old absent predicates execute.
+
+Merged `batch-check.sh --fast` terminal exit 0: compile 216 seconds, Maps
+regenerated, Stale 0 firm / 219 soft, expected merge tree. Admission waits
+are preserved; parent Bash 1037988, owned timeout 1038000, session 14599
+all ended. Receipt `target/ht1-h/merge247-fast.log` and `.exit`, source
+`3e7827429` plus `3f045f47b`. No final picked suite is claimed yet.
 
 ### Successor / 0.9.245 integration — 2026-12-01
 
