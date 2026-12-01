@@ -220,7 +220,7 @@ public class FrameCheck {
         check("the strip is one band of " + (int) FrameBench.strip() + " px across the window (" + box(strip) + ")",
                 strip != null && near(strip[3], FrameBench.strip(), PX) && near(strip[2], win[0], PX) && near(strip[1], 0, PX));
         List<String[]> figures = b.figures();
-        String[] want = {"TREASURY", "POPULATION", "GDP", "INFLATION", "OUT OF WORK", "RATE"};
+        String[] want = {"TREASURY", "POPULATION", "GDP", "INFLATION", "OUT OF WORK", "POLICY RATE"};
         boolean named = figures.size() == want.length;
         for (int i = 0; named && i < want.length; i++) named = figures.get(i)[0].startsWith(want[i]);
         check("six figures in the strip, in order: " + String.join(", ", want), named,

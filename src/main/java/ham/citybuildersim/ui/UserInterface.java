@@ -2375,7 +2375,7 @@ public class UserInterface extends Application {
         double rate = fx.getRate();
         String here = game.getCurrency().symbol();
         String perDollar = game.getCurrency().write(rate < .1 ? fxRate(rate) : String.format("%,.2f", rate));
-        out.add(new Headline("RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
+        out.add(new Headline("POLICY RATE · " + here, Palette.MONEY, pct2(market.getPolicyRate()), Palette.TEXT_HEAD,
                 words(perDollar + " per " + Currency.FOREIGN_SYMBOL, perDollar + "/" + Currency.FOREIGN_SYMBOL),
                 rateColour(fx),
                 String.format("The central bank's policy rate - your dial on the Policy tab - and what a"
@@ -5046,6 +5046,12 @@ public class UserInterface extends Application {
         // ...and the frame for the screen on show (UX2): the sheet as the panel, wide, or away, the map under it, the alert row over it.
         frame.place();
     }
+
+    /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.narrowNow()); a window with no frame, a bench's, draws the form its bench asks for. */
+    boolean narrowNow() { return frame == null ? benchNarrow : frame.narrowNow(); }
+
+    /** The form a window with no frame draws its pages in (KeptBench). */
+    boolean benchNarrow;
 
     /**
      * The building chip, empty: the construction panel's door in the strip (UX2; the panel's fold on the stage's right

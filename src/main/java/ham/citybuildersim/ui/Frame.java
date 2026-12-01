@@ -64,8 +64,8 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
-    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN);
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3) and Finances (UX11); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, "showFinanceMenu");
 
     private final UserInterface ui;
 
@@ -103,7 +103,7 @@ final class Frame {
     /** The screens drawn in the panel: {@link #NARROW}, and any a check adds for its fixture. */
     final Set<String> narrow = new HashSet<>(NARROW);
 
-    /** Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15), the one page of that tab that has. */
+    /** Whether the page on show has a narrow form: its screen is one of {@link #narrow}, or it is Finances on Borrow (UX15). */
     boolean narrowPage() { return narrow.contains(ui.currentScreen) || borrowing(); }
 
     /** Whether the page on show is the borrow screen. */
@@ -402,6 +402,12 @@ final class Frame {
         ui.redraw();
     }
 
+    /** Whether the page on show is drawn in the panel, so in its narrow form (UX10): the sheet is laid before the page is drawn. A screen asks through UserInterface.narrowNow(). */
+    boolean narrowNow() { return mode == PANEL; }
+
+    /** The page on show in the panel opened wide (the path line's Wide, and a page's own "Open wide"). */
+    void openWide() { widen(true); }
+
     /** Back: the level above the page on show, or the map when the page is at its top. */
     void up() {
         List<Crumb> path = path();
@@ -601,7 +607,11 @@ final class Frame {
                 else if ("Borrow".equals(area)) p.add(new Crumb(area, "finances|Borrow", () -> s.open(area, page, null)));
                 else if (area != null) {
                     p.add(new Crumb(area, "finances|" + area, () -> s.open(area, null, null)));
-                    if (page != null && !FinancesScreen.FINANCE_HOME.equals(page)) {
+                    String[] under = s.openCrumb();
+                    // The path carries the depth (UX11): a line's page, what closing it is, a security of the fund; an area of one page has no level of its own.
+                    if (under != null) for (int i = 0; i < under.length; i++) p.add(new Crumb(under[i], "finances|" + area + "|" + under[i], s.crumbDoor(i)));
+                    else if (page != null && !FinancesScreen.FINANCE_HOME.equals(page) && FinancesScreen.pagesOf(area).length > 1
+                            && !page.equals(FinancesScreen.pagesOf(area)[0])) {
                         p.add(new Crumb(page, "finances|" + area + "|" + page, () -> s.open(area, page, null)));
                     }
                 }
