@@ -145,6 +145,12 @@ a row in place of set) is three red choices of KeptCheck's panel section; the se
 section's FrameCheck sentence. Sections 11 and 12 of the check are new, and its figures' notes are walked on every page
 in both forms.
 
+**What the panel's Kept section found on its first whole run** (the suite's city at month 5,600): Close it now on a
+callable line, drawn kept without the band "Your rate is pinned" and new with it. The panel asked its bands before its
+page; a page's quote reprices the market, so the band was one draw late. The bands are asked after the page now, as the
+wide sheet's always were. (Two choices of that run asserted that a fold adds to the panel where the fold is the wide
+sheet's: mended in the check.)
+
 ## 6. Checks
 
 - Before the merge of 0.9.245, on the laptop: NewGameCheck, BorrowScreenCheck and FinancesPanelCheck all OK; KeptCheck
@@ -155,7 +161,11 @@ in both forms.
   (055-government-revenue's "Capital gains: assessed", UX9's row), so none of 057 to 071 is new. FinancesPanelCheck: one
   red, its own fixture ("the fund has cash"): with the founded schools the town's fund had bought with all it
   had. The fixture now causes it (a little more paid in at the end), and the check is all OK.
-- `./batch-check.sh --fast` on the merged tree: compile OK, 0 firm findings.
+- The mends, on bundle D (978c966ea), twelve named harnesses, the laptop (the box had UX9's dry run): BooksPanelCheck,
+  BorrowScreenCheck, ChartFitCheck, FinancesPanelCheck, FrameCheck, KeptCheck (the panel's section in it), MapHooksCheck,
+  MoneyWordsCheck, NewGameCheck, PanelPagesCheck, StaleCheck and UiSteadyCheck all OK, with no known red left in
+  UiSteadyCheck. 0.9.246, merged after it, changes one source line of that tree: the version.
+- `./batch-check.sh --fast` on the merge of 0.9.246: compile OK, 0 firm findings.
 - The pick is ALL (AllChecks.java is the suite), so the suite itself is the dry run's.
 
 ## 7. Slices
