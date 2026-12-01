@@ -1,4 +1,4 @@
-# FinancesPanel.java - 111 lines · 6 methods · 1 constants · interface
+# FinancesPanel.java - 112 lines · 6 methods · 1 constants · interface
 
 `ham/citybuildersim/ui/FinancesPanel.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -18,7 +18,7 @@
 
 | line | section |
 |---:|---|
-| 75 | · the hub's doors |
+| 76 | · the hub's doors |
 
 ## Constants
 
@@ -36,16 +36,16 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 25 | 87 | **type** `final class FinancesPanel` | Finances in the panel (batch UX11): the page's figures in a row and its tabs, which stay, and under them the page in one column, a card's width. |
+| 25 | 88 | **type** `final class FinancesPanel` | Finances in the panel (batch UX11): the page's figures in a row and its tabs, which stay, and under them the page in one column, a card's width. |
 | 32 | 3 | `FinancesPanel(FinancesScreen fin)` |  |
-| 37 | 15 | `void draw(String[] pages, String current, List<CityNeeds.Need> all, Consumer<VBox> drawn)` | The page on show: its figures and its tabs, which stay, and the page under them in its scroller. |
-| 54 | 9 | `List<PanelPieces.Figure> cells(List<FinanceFigures.Fig> figs)` | The page's figures as the panel's cells, a click on one opening the page it names. |
-| 65 | 9 | `private HBox foot()` | What the page is, behind its (i), and the debt and the rate over the years. |
+| 37 | 16 | `void draw(String[] pages, String current, List<CityNeeds.Need> all, Consumer<VBox> drawn)` | The page on show: its figures and its tabs, which stay, and the page under them in its scroller. |
+| 55 | 9 | `List<PanelPieces.Figure> cells(List<FinanceFigures.Fig> figs)` | The page's figures as the panel's cells, a click on one opening the page it names. |
+| 66 | 9 | `private HBox foot()` | What the page is, behind its (i), and the debt and the rate over the years. |
 
-### the hub's doors (lines 75-111)
+### the hub's doors (lines 76-112)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 78 | 14 | `GridPane doors()` | The seven, at the top of the hub: a tile each, its figure and its line, four in a row and three. |
-| 93 | 17 | `private VBox tile(FinancesScreen.Door d, FinancesScreen.AreaCard w)` |  |
+| 79 | 14 | `GridPane doors()` | The seven, at the top of the hub: a tile each, its figure and its line, four in a row and three. |
+| 94 | 17 | `private VBox tile(FinancesScreen.Door d, FinancesScreen.AreaCard w)` |  |
 

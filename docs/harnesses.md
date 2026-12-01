@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**291 harness files, 34,149 labelled assertions.** AllChecks runs 291 of them.
+**291 harness files, 34,150 labelled assertions.** AllChecks runs 291 of them.
 
 ## Which harnesses read which class
 
@@ -22711,7 +22711,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L2543 26e. ...joined to the plan's streets: one join listed, no longer than RAMP_JOIN_REACH, and from the ramp the streets run on past it to the grid
   - L2546 26f. ...where the same plan not given it, as before RR1, leaves the ramp with no street beneath and lists no join
 
-## KeptCheck.java - 622 labelled assertions
+## KeptCheck.java - 623 labelled assertions
 
 > The People page kept between redraws (study UP4, docs/studies/spec-screens-in-place.md): each
 > month's redraw run over last month's nodes ends exactly where a page built new would, and costs
@@ -23282,155 +23282,156 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L9231 ...and the redraw ran over the screen's own nodes (
 - **L9250 Household money (KP7)**
   - L9267 the grid has cells to open, family cells and rows below the rule (
-  - L9299 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
-- **L9309 The Rankings tab (KP7)**
-  - L9360 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
-  - L9382 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
-- **L9471 89: the hover is kept (Household money, the Rankings tab)**
-  - L9491 Household money: a limitCell was found on the page of this city, to put the pointer on
-  - L9492 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
-  - L9493 the Rankings tab: a table row was found on the page of this city, to put the pointer on
-- **L9498 89: the tooltips are kept (Household money, the Rankings tab)**
-  - L9524 fixture:
-  - L9534 the pages of
-- **L9568 91: a slider greyed while held lets go**
-  - L9615 a slider
-  - L9618 a slider
-  - L9619 ...released elsewhere while greyed it lets go (held
-  - L9620 ...ungreyed, a draw with another value staged puts the thumb on it (
-  - L9622 ...and the page is equal to a page built new
-  - L9624 ...the staged value dropped, the thumb is back at the city's (
-  - L9658 ...a draw with nothing changed sets no door card's style (
-  - L9660 ...and the counter hears a style set by hand (
-  - L9698 a second kept draw of
-- **L9738 92: a redraw with nothing new sets nothing**
-  - L9762 a style set to what it is moves no listener, and set to another and back moves it twice (
-  - L9770 a berth kind that goes to none is drawn as a row built new with none, bounds and all
-  - L9775 the city has a plain business and a materials industry with works to draw (
-  - L9789 the first note on
-  - L9835 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
-  - L9842 the fund lists a security (the fixture's premise for a security's page:
-  - L9848 the city trades with a nation (the fixture's premise for a nation's page:
-  - L9856 the window abroad is shut (the fixture's premise):
-  - L9872 the grid has a cell to open (the fixture's premise for Household money's open cells:
-- **L9945 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
-  - L9954 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
-  - L9962 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
-  - L9976 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
-- **L10053 The construction tab and the speed's reading (UP7)**
-  - L10059 the city has stacks enough to put three on site (
-  - L10069 the first draw made the tab's nodes (
-  - L10117 after the first, each of
-  - L10119 ...and the nodes are the same objects in the same box (
-  - L10120 the tab's count is the number of sites the city has, in every state (
-  - L10121 the kept tab's signature equals the new one's in every state (
-  - L10123 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
-  - L10143 the tab's count made wrong by hand (\"
-  - L10144 ...and its picture
-  - L10145 ...and the next kept draw sets it right again
-  - L10170 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
-  - L10171 ...and a draw after the count of sites moved does set the tab's count (
-  - L10194 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
-  - L10196 ...and drawn with the panel open it has that look with the pointer away
-  - L10213 the tab's tooltip is the same object across draws
-  - L10214 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
-  - L10217 ...and the delay is the tab's own 300 ms (
-  - L10237 the tab has its click handler after a kept draw, after one built new and after the kept draw again
-  - L10240 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
-- **L10276 98: the speed's reading is the speed reached, alone and in amber, in one width**
-  - L10308 the reading's one width is the widest text it can show, and never under 34 (
-  - L10344 at pace, at every rung, the reading is the rung's words in the header's colour (
-  - L10346 ...laid out at the one width (
-  - L10347 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
-  - L10349 ...and no reading's words are clipped (
-  - L10380 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
-  - L10382 ...in amber (WARN) and nothing else changed in its style (
-  - L10383 ...at the one width (
-  - L10384 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
-  - L10394 with the clock stopped the reading is the rung in the header's colour, though the pace was short
-  - L10421 the kept header's signature equals a header built new, at pace and short, at every rung (
-  - L10443 a second header draw at pace writes nothing on the reading (
-  - L10444 paintSpeed() with the reading unchanged writes nothing, at pace and short (
-  - L10446 a flip from pace to short sets the words once and the style once (
-  - L10447 ...and back sets them once each (
-  - L10448 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
-- **L10472 103: the geometry and retention repairs of FB2, each caused on its own**
-  - L10476 fixture:
-  - L10501 fixture: one holder's face moves its bar by
-  - L10503 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
-  - L10505 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
-  - L10515 fixture: the header tile shows its longest wording at some widths and hides it at others (
-  - L10526 the header tile told the same words at each width equals a tile built new at that width (
-  - L10536 fixture: the bar's dial tick is named in some states and not in others (
-  - L10547 the bar whose dial tick comes and goes equals a bar built new in each state (
-  - L10559 fixture: Partners' chart is drawn at the one size in every telling (
-  - L10560 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
-  - L10565 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
-  - L10576 Search's rows whose price, move and held words come and go equal rows built new in each state (
-  - L10582 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
-  - L10584 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
-  - L10586 ...and the lines away made none either (
-  - L10591 fixture: more one-off lines are parked than a scope can hold (
-  - L10592 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
-  - L10602 the page of lines that come and go equals a page built new in each state (
-  - L10616 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
-  - L10621 a held fixture UI releases its completed bench
-  - L10626 nothing in the rail retains a dropped fixture UI
-  - L10631 the cache release refuses the FX thread
-  - L10635 fixture: the real ScrollPane skin caches its viewport
-  - L10645 the real viewport owns a bitmap, and invalidate releases that bitmap
-  - L10649 fixture: invalidating the real viewport returned an image to the idle pool
-  - L10650 idle effect images release without changing the locked-image count
-  - L10655 the retained node graph has reconstructible bitmaps, and invalidation clears them
-  - L10656 a renderer-cache purge preserves the kept page's signature and every node identity
-  - L10658 bitmap invalidation changes no retained node's cached flag or hint
-  - L10660 a renderer-cache purge preserves the exact Canvas render targets
-  - L10661 a renderer-cache purge changes no Policy draw counter
-  - L10662 the kept page's exact picture survives bitmap invalidation
-  - L10663 the real viewport and its Canvas picture survive invalidation
-  - L10666 the viewport fixture really changes its picture
-  - L10668 the viewport's original state redraws the exact original pixels
-  - L10670 normal rendering recreates the viewport bitmap, which releases again
-  - L10672 the final heap sample starts with reconstructible bitmap and idle caches empty
-- **L10677 102: unchanged state stays put, a press survives greying, retired pages are released**
-  - L10688 restored comparisons keep no saved page, boxes or pools (
-  - L10690 an unchanged greyed button and grid change no property or constraint identity
-  - L10691 the draw that omits optional state and constraints resets all of them
-  - L10692 the following draw resets nothing again
-  - L10693 a kept vitals cell from another maker receives the last cell's look on every draw
-  - L10695 the Rankings page starts with its four row handlers and hand cursor
-  - L10696 ...two kept redraws preserve all four handlers and the same row picture's hand
-  - L10697 History starts with its action button's hand cursor
-  - L10698 ...two kept redraws preserve that same action button's hand
-  - L10700 the strip starts with no sparkline in its figures (UX2)
-  - L10701 ...and two kept redraws make none
-  - L10702 Pieces.sparkline starts mouse-transparent when pooled directly
-  - L10703 ...two kept redraws preserve that same directly pooled sparkline's transparency
-  - L10705 an unchanged icon and HBox margin request no layout (
-  - L10706 the sweep counts an equal raw Region.setPrefSize (
-  - L10707 the sweep counts an equal raw HBox.setMargin (
-  - L10736 a real policy thumb holds through a greyed draw during its drag
-  - L10737 ...and through un-greying and a further draw in the same drag
-  - L10738 ...release commits the held value and ends the hold
-  - L10739 ...dropping the staged choice follows the city again
-  - L10745 fixture: soft-only renderer images have zero GC retention age
-  - L10754 the repaint counter does not keep a retired picture alive
-  - L10755 a no-stage chrome scene releases the fresh header after restore
-  - L10765 fixture: the canvases the kept screens hold are found and their render targets read (
-  - L10767 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
-- **L10772 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
-- **L10815 1 and 2: the kept page, month after month, against a page built new**
-  - L10840 an unchanged People draw creates no node
-  - L10875 each month's redraw keeps the page it drew (the same top node,
-  - L10877 each month hands back nine in ten of the nodes it draws again, or more (
-  - L10888 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
-  - L10891 the kept page's signature equals the new page's at every month (
-- **L10893 3: and its pixels**
-  - L10895 the kept page and the new page are the same picture at
-  - L10915 one figure made wrong on the kept page (\"
-  - L10917 ...and its picture
-  - L10918 ...and the next kept draw sets it right again
-- **L10920 4: what reshapes the page**
+  - L9286 who goes short in the panel, every kind at one share and the kinds parted: each drawn over the other is the rows built new
+  - L9304 the open cell's books sit beside the grid at the full width and under it at 1000 wide (beside:
+- **L9314 The Rankings tab (KP7)**
+  - L9365 the city is saved into slot 10 of the harness's scratch folder (the player's own folder is refused)
+  - L9387 the read of the saved cities landed, its worker's own answer waited on, with the saved city on the board (
+- **L9476 89: the hover is kept (Household money, the Rankings tab)**
+  - L9496 Household money: a limitCell was found on the page of this city, to put the pointer on
+  - L9497 the Rankings tab: a measure line was found on the page of this city, to put the pointer on
+  - L9498 the Rankings tab: a table row was found on the page of this city, to put the pointer on
+- **L9503 89: the tooltips are kept (Household money, the Rankings tab)**
+  - L9529 fixture:
+  - L9539 the pages of
+- **L9573 91: a slider greyed while held lets go**
+  - L9620 a slider
+  - L9623 a slider
+  - L9624 ...released elsewhere while greyed it lets go (held
+  - L9625 ...ungreyed, a draw with another value staged puts the thumb on it (
+  - L9627 ...and the page is equal to a page built new
+  - L9629 ...the staged value dropped, the thumb is back at the city's (
+  - L9663 ...a draw with nothing changed sets no door card's style (
+  - L9665 ...and the counter hears a style set by hand (
+  - L9703 a second kept draw of
+- **L9743 92: a redraw with nothing new sets nothing**
+  - L9767 a style set to what it is moves no listener, and set to another and back moves it twice (
+  - L9775 a berth kind that goes to none is drawn as a row built new with none, bounds and all
+  - L9780 the city has a plain business and a materials industry with works to draw (
+  - L9794 the first note on
+  - L9840 the city's books hold a piece of paper (the fixture's premise for a line's page and Close it now:
+  - L9847 the fund lists a security (the fixture's premise for a security's page:
+  - L9853 the city trades with a nation (the fixture's premise for a nation's page:
+  - L9861 the window abroad is shut (the fixture's premise):
+  - L9877 the grid has a cell to open (the fixture's premise for Household money's open cells:
+- **L9950 93: the Rankings table keeps its hand, and its band follows a pointer a wheel leaves still**
+  - L9959 the Rankings table's picture has the hand, and a kept draw of the page writes its cursor none
+  - L9967 the Rankings table: after a wheel scrolls the page under a still pointer, and after a month lands, the band is on the row the pointer is over now
+  - L9981 the Rankings tab has a saved city on its board (the fixture's premise for Your cities:
+- **L10058 The construction tab and the speed's reading (UP7)**
+  - L10064 the city has stacks enough to put three on site (
+  - L10074 the first draw made the tab's nodes (
+  - L10122 after the first, each of
+  - L10124 ...and the nodes are the same objects in the same box (
+  - L10125 the tab's count is the number of sites the city has, in every state (
+  - L10126 the kept tab's signature equals the new one's in every state (
+  - L10128 the kept tab is the same picture as the new one at three states, to SHADE_LEVELS (
+  - L10148 the tab's count made wrong by hand (\"
+  - L10149 ...and its picture
+  - L10150 ...and the next kept draw sets it right again
+  - L10175 a second kept draw of the tab in the same state sets no style, text, graphic, padding or width (
+  - L10176 ...and a draw after the count of sites moved does set the tab's count (
+  - L10199 the tab drawn again under a still pointer keeps its hover look, and loses it when the pointer goes
+  - L10201 ...and drawn with the panel open it has that look with the pointer away
+  - L10218 the tab's tooltip is the same object across draws
+  - L10219 ...the tab's words follow the count (nothing on site, 1 site, 3 sites) and the panel (open, then fold)
+  - L10222 ...and the delay is the tab's own 300 ms (
+  - L10242 the tab has its click handler after a kept draw, after one built new and after the kept draw again
+  - L10245 ...fired, the tab opens and folds the panel (prefs saved in the scratch city)
+- **L10281 98: the speed's reading is the speed reached, alone and in amber, in one width**
+  - L10313 the reading's one width is the widest text it can show, and never under 34 (
+  - L10349 at pace, at every rung, the reading is the rung's words in the header's colour (
+  - L10351 ...laid out at the one width (
+  - L10352 ...and exactly as a label made the old way is (min width 34, the old style, the same words): the same width and height (
+  - L10354 ...and no reading's words are clipped (
+  - L10385 short of the rung, at every rung, the reading is pace.reached() alone, with no rung beside it (
+  - L10387 ...in amber (WARN) and nothing else changed in its style (
+  - L10388 ...at the one width (
+  - L10389 ...and the clock block's width and the money block's, the tiles' and the rating's x are the same as at pace (
+  - L10399 with the clock stopped the reading is the rung in the header's colour, though the pace was short
+  - L10426 the kept header's signature equals a header built new, at pace and short, at every rung (
+  - L10448 a second header draw at pace writes nothing on the reading (
+  - L10449 paintSpeed() with the reading unchanged writes nothing, at pace and short (
+  - L10451 a flip from pace to short sets the words once and the style once (
+  - L10452 ...and back sets them once each (
+  - L10453 ...and a header draw that finds the pace short sets them once each, the next draw nothing (
+- **L10477 103: the geometry and retention repairs of FB2, each caused on its own**
+  - L10481 fixture:
+  - L10506 fixture: one holder's face moves its bar by
+  - L10508 the buyback ladder whose one bar moved by a hundredth of a pixel stays the nodes it was, and shows what a ladder built new and told it shows
+  - L10510 ...and when that bar moved by half a pixel it is drawn again, and shows what a ladder built new and told it shows
+  - L10520 fixture: the header tile shows its longest wording at some widths and hides it at others (
+  - L10531 the header tile told the same words at each width equals a tile built new at that width (
+  - L10541 fixture: the bar's dial tick is named in some states and not in others (
+  - L10552 the bar whose dial tick comes and goes equals a bar built new in each state (
+  - L10564 fixture: Partners' chart is drawn at the one size in every telling (
+  - L10565 Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ:
+  - L10570 fixture: Search's rows are told words that come and go (the kept page reads differently in the second state than the first)
+  - L10581 Search's rows whose price, move and held words come and go equal rows built new in each state (
+  - L10587 fixture: the lines made their nodes when they first came, and the lines never seen before made theirs (made, a state each:
+  - L10589 the lines that came back made no node, the ring's slices, the key's rows, the bridge's steps and the statement's rows among them (
+  - L10591 ...and the lines away made none either (
+  - L10596 fixture: more one-off lines are parked than a scope can hold (
+  - L10597 the recurring lines asked again after the one-offs filled the scope were kept, not let go with them (
+  - L10607 the page of lines that come and go equals a page built new in each state (
+  - L10621 fixture: the actual rail attaches with every button and no timer of its own (UX2: the minimap and its pump went)
+  - L10626 a held fixture UI releases its completed bench
+  - L10631 nothing in the rail retains a dropped fixture UI
+  - L10636 the cache release refuses the FX thread
+  - L10640 fixture: the real ScrollPane skin caches its viewport
+  - L10650 the real viewport owns a bitmap, and invalidate releases that bitmap
+  - L10654 fixture: invalidating the real viewport returned an image to the idle pool
+  - L10655 idle effect images release without changing the locked-image count
+  - L10660 the retained node graph has reconstructible bitmaps, and invalidation clears them
+  - L10661 a renderer-cache purge preserves the kept page's signature and every node identity
+  - L10663 bitmap invalidation changes no retained node's cached flag or hint
+  - L10665 a renderer-cache purge preserves the exact Canvas render targets
+  - L10666 a renderer-cache purge changes no Policy draw counter
+  - L10667 the kept page's exact picture survives bitmap invalidation
+  - L10668 the real viewport and its Canvas picture survive invalidation
+  - L10671 the viewport fixture really changes its picture
+  - L10673 the viewport's original state redraws the exact original pixels
+  - L10675 normal rendering recreates the viewport bitmap, which releases again
+  - L10677 the final heap sample starts with reconstructible bitmap and idle caches empty
+- **L10682 102: unchanged state stays put, a press survives greying, retired pages are released**
+  - L10693 restored comparisons keep no saved page, boxes or pools (
+  - L10695 an unchanged greyed button and grid change no property or constraint identity
+  - L10696 the draw that omits optional state and constraints resets all of them
+  - L10697 the following draw resets nothing again
+  - L10698 a kept vitals cell from another maker receives the last cell's look on every draw
+  - L10700 the Rankings page starts with its four row handlers and hand cursor
+  - L10701 ...two kept redraws preserve all four handlers and the same row picture's hand
+  - L10702 History starts with its action button's hand cursor
+  - L10703 ...two kept redraws preserve that same action button's hand
+  - L10705 the strip starts with no sparkline in its figures (UX2)
+  - L10706 ...and two kept redraws make none
+  - L10707 Pieces.sparkline starts mouse-transparent when pooled directly
+  - L10708 ...two kept redraws preserve that same directly pooled sparkline's transparency
+  - L10710 an unchanged icon and HBox margin request no layout (
+  - L10711 the sweep counts an equal raw Region.setPrefSize (
+  - L10712 the sweep counts an equal raw HBox.setMargin (
+  - L10741 a real policy thumb holds through a greyed draw during its drag
+  - L10742 ...and through un-greying and a further draw in the same drag
+  - L10743 ...release commits the held value and ends the hold
+  - L10744 ...dropping the staged choice follows the city again
+  - L10750 fixture: soft-only renderer images have zero GC retention age
+  - L10759 the repaint counter does not keep a retired picture alive
+  - L10760 a no-stage chrome scene releases the fresh header after restore
+  - L10770 fixture: the canvases the kept screens hold are found and their render targets read (
+  - L10772 the full kept check's objects leave a quarter of AllChecks.HEAP_MB free (the live heap, less the render targets a software renderer keeps on it)
+- **L10777 KeptCheck: the People page, the chrome, City History, Infrastructure, Services, the land office, Build, the construction page, the Sector...**
+- **L10820 1 and 2: the kept page, month after month, against a page built new**
+  - L10845 an unchanged People draw creates no node
+  - L10880 each month's redraw keeps the page it drew (the same top node,
+  - L10882 each month hands back nine in ten of the nodes it draws again, or more (
+  - L10893 the rule fails on People drawn from a pool let go (forgetPeople), a page thrown away (
+  - L10896 the kept page's signature equals the new page's at every month (
+- **L10898 3: and its pixels**
+  - L10900 the kept page and the new page are the same picture at
+  - L10920 one figure made wrong on the kept page (\"
+  - L10922 ...and its picture
+  - L10923 ...and the next kept draw sets it right again
+- **L10925 4: what reshapes the page**
 
 ## KeptTimingCheck.java - 5 labelled assertions
 
