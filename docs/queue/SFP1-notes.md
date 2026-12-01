@@ -208,10 +208,10 @@ recorded below when complete. The frozen source blobs are
 adopted copies match both. Focus, fast and frozen-source evidence is retained
 in the chart helper's `target/SFP1-chart-phase2-{focus,fast,frozen}/`.
 
-## PJC1: independent controlled Partners finding
+## PJC1: historical controlled Partners finding (retired)
 
-Queued separately in [PJC1](PJC1.md), ID checked unused by
-`tools/batch-id.sh`. The strict section 103 BF1-K Partners probe changes only
+A separate unshipped PJC1 draft, ID checked unused by
+`tools/batch-id.sh`, recorded the strict section 103 BF1-K Partners probe. It changes only
 three `Join.share` values; both chart dimensions match, and state 1 differs
 by three pixels while the other four states match. It calls no game, month,
 save or load method. PartnersPage, KeptBench and committed KeptCheck are
@@ -225,6 +225,15 @@ The former FB2 direct-triangle-points remedy is already present. The brief
 gives the five input triples, fixed 877.3×250 chart, source methods and next
 diagnostics. Source-only classification and baseline evidence are retained in
 `target/SFP1-evidence/auction-main/`.
+
+Current disposition, 2026-12-01: the final 0.9.238 KeptCheck passed, and the
+fresh native gatebox KeptCheck on merged 0.9.246 also passes. The controlled
+Partners case has exactly `0 0 0 0 0` differing pixels with its size and exact
+comparison laws intact. PJC1 is not a current reproduced red; its unshipped
+brief is retired from the branch and archived as
+`target/SFP1-evidence/auction-main/PJC1-unshipped-draft.md`. No queued or
+known-red PJC1 row is carried in the ship file. This records the measured
+current result, not an invented mechanism or a Partners code mend.
 
 ## Decisions and validation
 
@@ -403,7 +412,8 @@ no other session's process was ended. This incomplete caller is not a
 passing suite or a named native CentralBankCheck finding. Its full frozen
 logs and wrapper are retained under
 `target/SFP1-evidence/integrated-0245/old-pick/`. Required coverage is still
-completed by the subsequent checked calls, never waived because of time.
+pending and must be completed by subsequent checked calls, never waived
+because of time.
 
 Parent `./batch-check.sh --fast` on final source `c67348019`: exit 0,
 compile 136 seconds, indexes regenerated and Stale zero firm findings
@@ -413,6 +423,42 @@ as produced. Main remains `0b0ed123e` after the fresh fetch. Further named
 calls use at least a 14,400-second whole-call budget; the first minimum
 budget was insufficient for these native substring-selected nightlies on
 the loaded laptop. No game code, fixture law or check bound is relaxed.
+
+### Main 0.9.246 integration and current coverage
+
+Merged main `47a920150` (UX9/UX10, 0.9.246) at `178dd2e13` and pushed.
+Only six generated index files conflicted; no source conflict. The two power
+caption changes remain in outputRow/outputWords. The integration helper read
+their new panel route: pageOf -> operationsPage -> flowCard -> outputsColumn
+-> the same outputRow/outputWords, the same columns stacked in the narrow
+form. SFP1's row probe and AU1's moneyPictures calls remain, and the main
+Kept additions do not overlap AU1's body. The five changed model-file diffs
+add view/read helpers; no existing month method changes. A fresh same-host
+0/1,200 trace matrix is in progress against this new main (the zero pair is
+already exact); the preceding measured matrix remains labelled 0.9.245.
+
+The fresh pick is still 52 literal names, now of 290 registered harnesses.
+Native substring selection expands them to 56: BuildCardCheck,
+CentralBankCheck, BridgeMapCheck and YoungBankCheck are the four extras.
+★ Split the fresh picked coverage into 51 nonbank queries (53 native) and
+BankCheck (three native), keeping the long bank loop from holding the FRW1
+and AU1 verdicts behind it. All selected native harnesses remain required;
+no selector or script is changed. The bank group has a separately compiled
+identical-model worktree and waits for a free native check slot.
+
+The nonbank call ran on gatebox, returned in 1,169 seconds, and exited 4:
+53 native, 49 passed, three main-known harnesses (FundCheck, OilCheck and
+LongPlaytest), and one new SaveFileCheck fixture premise. At m21 the new
+household-formation path's native total is 907.42929340628970, studio
+29.458443628383280, family 877.97084977790640: family equals total minus
+studio exactly, so the old 450-migrant setup no longer causes dust. All its
+file, reader and continuation bit laws and audits pass. The fix is to cause
+the required native dust with a fixed input, preserving every strict law;
+this is delegated to a fresh bounded fixture helper, not approved away.
+KeptCheck passed, including AU1/SFP1 and the exact Partners case above.
+Full nonbank logs, commands and requested names are copied to
+`target/SFP1-evidence/merged-0246/nonbank/`. The current bank verdict,
+repaired rent proof and final-source fast check remain pending.
 
 ### Predecessor checkpoint (historical)
 
