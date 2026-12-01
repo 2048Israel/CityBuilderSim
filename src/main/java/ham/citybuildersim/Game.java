@@ -522,6 +522,8 @@ public class Game {
             Sector sector = economyManager.getSectors().byKey(key);
             return sector == null ? 0 : sector.getSteamShare();
         });
+        // ...and each building's draw is at the activity its sector settled (PL1; ServicesManager.setOwnerSource()).
+        servicesManager.setOwnerSource(key -> economyManager.getSectors().byKey(key));
         // ...and the city map waits to be asked for (0.7.60): THE CITY MAP.
         cityMap = null;
         mapFailures = 0;
@@ -5119,6 +5121,11 @@ public class Game {
      */
     public double purchaseBudget(Sector s) {
         return economyManager.purchaseBudget(s, dividendDueFor(s.key()), month);
+    }
+
+    /** ...as a reading, which opens no supplier's credit (EconomyManager.readPurchaseBudget()): what it could pay for with its power whole (Markets.clearMonth(), PL1). */
+    public double readPurchaseBudget(Sector s) {
+        return economyManager.readPurchaseBudget(s, dividendDueFor(s.key()), month);
     }
 
     /**

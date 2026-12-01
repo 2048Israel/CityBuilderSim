@@ -265,7 +265,7 @@ public final class Quarrying extends ExtractionSector {
         Deposit.FieldType type = g == Good.LIMESTONE ? Deposit.FieldType.LIMESTONE : Deposit.FieldType.HARD_ROCK;
         double dig = digOf(g);
         if (!(dig > 0)) return asked;
-        return land.extract(Resource.STONE, type, asked * dig) / dig;
+        return digFor(land, type, asked * dig, false) / dig;
     }
 
     /** The tonnes of field a tonne of a good takes: its quarries' dig, weighted by their nameplate of it (a tonne a tonne for limestone and aggregate, three for blocks); 1 with none standing. */
