@@ -5036,8 +5036,13 @@ public class Bank {
      * restoration plan and works to it (12 USC 1831o(e)(2)), and the plan is
      * kept to, guaranteed by the bank's owners, until it has been adequately
      * capitalized "on average during each of 4 consecutive calendar quarters"
-     * ((e)(2)(C)); while a supervisor's order on its capital stands it declares
-     * no dividend and repays no capital. The four quarters are the year here.
+     * ((e)(2)(C)): the four quarters are the year here. While a supervisor's
+     * enforcement order on its capital stands (12 USC 1818(b)) it declares no
+     * dividend and repays no capital without leave. The plan here gives no leave,
+     * and starts its year again at one close under, which is stricter than the law:
+     * a regulator may permit a payment by a bank well over its minimum, or a
+     * redemption matched by a new issue (1831o(d)(1)(B)), main's "Sell new shares
+     * to repay". Both are kept choices: one rule, read one way.
      *
      * ONE WAY. The hold only keeps a bank on its plan: a fall is read at once,
      * wherever it is read, and no bank and a failed one always read as they are.

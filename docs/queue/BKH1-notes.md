@@ -35,12 +35,28 @@ dividends' place are main's whole again.
 undercapitalized bank files a capital restoration plan and works to it; the owners'
 guarantee of it stands until the bank "has been adequately capitalized on average
 during each of 4 consecutive calendar quarters" ((e)(2)(C), and 12 CFR 324.404(h)).
-While a capital order stands a bank declares no dividend and repays no capital
-(1831o(d)(1), (f)). The growth limit ((e)(3)) binds an undercapitalized bank, and even
+While an enforcement order on its capital stands
+([12 U.S.C. 1818(b)](https://www.law.cornell.edu/uscode/text/12/1818)) a bank declares
+no dividend and repays no capital without its supervisor's leave. The growth limit ((e)(3)) binds an undercapitalized bank, and even
 lets that one grow under an accepted plan: so the plan is not a limit on lending, and
 the live curve (Jerus's 0 to 1% a month between minimum and target, 0.7.14) carries it.
 The four quarters are the game's year of months. The published capital category itself
 is not frozen: equity and both minimums are unsmoothed.
+
+**Stricter than the law allows, both kept choices** (REV-BKH1's second look). The plan
+and the order hold for four quarters; the prompt-corrective-action category and the
+conservation buffer do not (1831o(d)(1) bars only a distribution that leaves the bank
+undercapitalized; [12 CFR 324.11](https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-324/subpart-B/section-324.11)'s
+buffer is graduated and is lifted when the ratio is back). So twelve closes is fair, and
+these two are stricter:
+- **The full hold**: nothing is paid at any equity, at 2.5 times the target too, where a
+  supervisor could approve a payment; and the year starts again at one month's close
+  under, where the law averages a quarter.
+- **The blocked "Sell new shares to repay"**: 1831o(d)(1)(B) lets a regulator permit a
+  redemption matched by an issue of at least as much. On the plan no such offering is made.
+
+Kept, because the alternative is a supervisor's discretion the game has no one to hold,
+and one rule read one way is what the batch is for.
 
 ## The calls
 
@@ -164,6 +180,36 @@ keep-going months, new building loans, mortgages and homes, dividends against bu
 equity over target, failures and their cost, offers made, accepted and size over RWA,
 preferred arrears, sector defaults, the city's share of bank and fund income.
 
+## Reading the 80 (REV-BKH1's list, for whoever reads the ensemble)
+
+**What the two traces say.** The failures the traced runs show more of (today 9 v 0,
+1900 3 v 2) are a path, not the hold acting. In today's founding the hold can withhold a
+payout (the plan on, the equity over its target) only in m1475-1479 and m2189-2195, and
+the first failure is m1793: the branch's bank equity over main's is 1.095 at m1480, 1.006
+at m1520, 0.998 at m1580 and 0.65 at m1760, so it met the boom with less capital than
+main's, not more. At the failures the equity was under target, where main too pays
+nothing, buys nothing back and accrues the preferred (m1793 and m1795 one close into a
+plan, m1796-1799 none in force, m1880 22 months in, m2182-2183 two). 1900 alike: withheld
+m290-298 (equity +3% at m296, +1% at m320), its extra failures m1848 and m1856. Held
+capital cannot add growth: the curve is unlimited at the target already, and the surplus
+is returned a twelfth a month. Main's own 0.9.239 ensemble has 139 failures in 57 of 80
+runs, the worst run 9; 0.9.237's had 160 in 63, the worst 12; a seed's count moved by up
+to 7 across that ship (standard deviation 1.9 a run).
+
+**Read in pairs by seed, this branch against the newest baseline:**
+
+| figure | how it is read |
+|---|---|
+| bank failures, total | a finding over about **175** in the 80 (main's 139 + 2 x 17) |
+| runs with a failure | a finding over about **65** of 80 |
+| failures within 24 months after a withheld month | none wanted; from the traces of the worst three seeds |
+| the stance | **not comparable**: `UNDER_MINIMUM` now counts the plan's months. Read instead, from traces of the worst three seeds (the ensemble's CSV holds neither), the months with equity under the minimum (today 9 v 3; 1900 53 v 6, 41 of them one real spell, m487-527) and the plan's months with equity over the target |
+| preferred | arrears, blocks past the third anniversary, the city's preferred bought (today it rose to $492bn against $4bn) |
+| the bank | share price; dividends against buybacks; equity over target; offers made, accepted, size over RWA |
+| lending | keep-going months, new building loans, mortgages and homes; sector defaults |
+| the city | its share of bank and fund income |
+| **M1 and F1** | either stops a ship |
+
 ## Checks
 
 Control and mutations (each model mutated in a scratch copy of one file, compiled over
@@ -243,8 +289,11 @@ id) and the ALL pick, both the box dry run's.
 
 - `docs/tree.md` has no entry for `BankStanceCheck`: it has none for `BankCheck` or
   `FundCheck` either; `docs/harnesses.md` and `docs/map/BankStanceCheck.md` carry it.
-- No row queued and no known-reds row: the ship file's two rows already stand on main
-  (`docs/notes/known-reds.txt` 45 and 86).
+- No known-reds row: the two reds met already stand on main (`docs/notes/known-reds.txt`
+  45 and 86).
+- **BMV1 queued** ([brief](BMV1.md)): LongPlaytest with `-Dplaytest.founded=today` is red
+  on main too, "a building on the map moved", m1204-1206. Met by the second trace; the
+  gate's default founding passes, so it stops nothing here.
 - Finding 10 is dropped. NGR1 (bundle B) had not merged when this was written; when it
   does, `restoring`, `adequateCapitalMonths` and `payoutStanceMonth` go in
   `NewGameCheck`'s list: `Bank.reset()` clears all three, and section 6 asserts it.
