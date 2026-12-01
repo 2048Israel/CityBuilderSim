@@ -813,9 +813,12 @@ public class FamilyModel implements HouseholdBalance.Census {
          * (offerChildren()), with the unplaced of a stage with no adults.
          */
         for (double[] r : rem) {
-            orphans[AgeBand.BABY.ordinal()]  += Math.max(0, r[AgeBand.BABY.ordinal()]);
-            orphans[AgeBand.CHILD.ordinal()] += Math.max(0, r[AgeBand.CHILD.ordinal()]);
-            orphans[AgeBand.TEEN.ordinal()]  += Math.max(0, r[AgeBand.TEEN.ordinal()]);
+            for (AgeBand band : new AgeBand[] { AgeBand.BABY, AgeBand.CHILD, AgeBand.TEEN }) {
+                // What the subtractions leave of a band placed whole is no child (PH1; packingRounding()): it was a cell
+                // of 2^-47 households, which a month's dividends paid made one of 1e10 a household (docs/queue/MKR2-notes.md E).
+                double left = r[band.ordinal()];
+                if (left > packingRounding(cohorts.get(band))) orphans[band.ordinal()] += left;
+            }
         }
 
         recordFormed();

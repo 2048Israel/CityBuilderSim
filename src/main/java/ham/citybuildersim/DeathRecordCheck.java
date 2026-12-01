@@ -337,6 +337,47 @@ public class DeathRecordCheck {
         check("...and every person is still somewhere, band by band", Math.max(peopleGap(laidOff, arrive), peopleGap(alone, stay)), 0, 1e-6);
     }
 
+    /** The seeded towns section 5b reads the orphan section in, and its seed. */
+    static final int RESIDUE_TOWNS = 60;
+    static final long RESIDUE_SEED = 11;
+
+    /*
+     * 5b. WHAT THE PLACING'S ROUNDING LEAVES OF A BAND IT PLACED WHOLE IS NO ORPHAN (PH1, MKR2, 2026-11-30). With the arrivals' children
+     * placed (OX2) the builder takes every child of a band in many months, and the subtractions leave a last digit or two: a cell of
+     * 2^-47 orphan households, which the month's dividends made one of 1e10 a household, and the next month's half a household was means
+     * tested at them, with no voucher (docs/queue/MKR2-notes.md, E). Seeded towns, two years of arrivals and births.
+     */
+    static void roundingIsNoOrphan() {
+        System.out.println("\n--- a band placed whole leaves nobody in the orphan section (PH1) ---");
+        double[] jobs = sectionFourJobs();
+        java.util.Random random = new java.util.Random(RESIDUE_SEED);
+        int months = 0, whole = 0, dust = 0, kept = 0;
+        double gap = 0, smallest = Double.MAX_VALUE;
+        for (int town = 0; town < RESIDUE_TOWNS; town++) {
+            PopulationCohorts city = new PopulationCohorts();
+            city.restore(new double[] { 800 * (1 + random.nextDouble()), 900 * (1 + random.nextDouble()), 650 * (1 + random.nextDouble()),
+                    6000 * (1 + random.nextDouble()), 1700 * (1 + random.nextDouble()), 0, 0, 0 });
+            FamilyModel f = settled(city, jobs, 0);
+            for (int m = 0; m < 24; m++) {
+                city.migrate((.02 - .03 * random.nextDouble()) * city.total());
+                f.rebuild(city, jobs, 0, random.nextDouble() * 300);
+                months++;
+                for (AgeBand band : new AgeBand[] { AgeBand.BABY, AgeBand.CHILD, AgeBand.TEEN }) {
+                    double o = f.getOrphans(band);
+                    if (o == 0) whole++;
+                    else if (o <= 1e-9) dust++;
+                    else { kept++; smallest = Math.min(smallest, o); }
+                }
+                gap = Math.max(gap, peopleGap(f, city));
+            }
+        }
+        System.out.printf("   %d towns, %d months: %d bands placed whole, %d with orphans (the fewest %.2g), %d of rounding%n",
+                RESIDUE_TOWNS, months, whole, kept, smallest, dust);
+        assertTrue("fixture: bands the builder placed whole, and bands it left children of", whole > 0 && kept > 0);
+        check("no band holds an orphan under a billionth of a child", dust, 0, 0);
+        check("...and every person is somewhere, each month", gap, 0, 1e-6);
+    }
+
     /*
      * 6. A MONTH SHORT OF ADULTS KEEPS THE FAMILIES WITH CHILDREN (OX2, 2026-11-29). Every kept household used to shrink alike by its
      * bands' shortfall, and a layoff takes the families' adults faster than their children whenever adults stand outside the families with
@@ -675,6 +716,7 @@ public class DeathRecordCheck {
         waveEndsAtOnce();
         nobodyComesHome();
         arrivalsComeAsFamilies();
+        roundingIsNoOrphan();
         familiesKeptFirst();
         laterStarts(root);
 
