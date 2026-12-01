@@ -911,27 +911,8 @@ public final class BuildCard {
         List<BuildingsTemplate> all = BuildAdvice.templatesOf(c, game.getBuildingManager());
         if (c.cityBuilds()) {
             BuildAdvice.Measure on = m != null ? m : BuildAdvice.measuresOf(c.name()).get(0);
-            List<Figures> cards = new ArrayList<>();
-            for (BuildingsTemplate t : all) if (on.serves(t)) cards.add(of(game, t, on));
-            out.add(new Group(on.label(), cards, new Note(NoteKind.NONE, 0, 0, null)));
-            // ...and Infrastructure's ports and reserve (FR4): the city's alone, measured in berths and in tank room, in no ring.
-            List<BuildingsTemplate> berths = new ArrayList<>();
-            List<Figures> reserve = new ArrayList<>();
-            for (BuildingsTemplate t : all) {
-                if (Ports.isPort(t)) berths.add(t);
-                else if (StrategicReserve.isReserve(t)) reserve.add(of(game, t, null));
-            }
-            // By kind of cargo, then by size: the Tanker Terminal, the Bulk Berth and the Bulk Terminal, the Container and the General Cargo Terminal.
-            berths.sort(java.util.Comparator.comparingInt((BuildingsTemplate t) -> t.berthCargo().ordinal())
-                    .thenComparingDouble(BuildingsTemplate::berthTonnesAYear));
-            List<Figures> ports = new ArrayList<>();
-            for (BuildingsTemplate t : berths) ports.add(of(game, t, null));
-            if (!ports.isEmpty()) out.add(new Group("Ports", ports, new Note(NoteKind.NONE, 0, 0, null)));
-            if (!reserve.isEmpty()) out.add(new Group("Reserve", reserve, new Note(NoteKind.NONE, 0, 0, null)));
-            // ...and its long bridges (ET6), after them: in no ring either, a Highway, a Rail and a Road Bridge.
-            List<Figures> bridges = new ArrayList<>();
-            for (BuildingsTemplate t : all) if (t.isBridge()) bridges.add(of(game, t, null));
-            if (!bridges.isEmpty()) out.add(new Group("Bridges", bridges, new Note(NoteKind.NONE, 0, 0, null)));
+            out.add(measureGroup(game, all, on));
+            out.addAll(noRing(game, all));
             return out;
         }
         Map<String, List<Figures>> by = new LinkedHashMap<>();
@@ -942,6 +923,178 @@ public final class BuildCard {
             out.add(new Group(e.getKey(), e.getValue(), note(game, e.getValue())));
         }
         return out;
+    }
+
+    /** A city category's buildings that serve a measure, as its group. */
+    private static Group measureGroup(Game game, List<BuildingsTemplate> all, BuildAdvice.Measure on) {
+        List<Figures> cards = new ArrayList<>();
+        for (BuildingsTemplate t : all) if (on.serves(t)) cards.add(of(game, t, on));
+        return new Group(on.label(), cards, new Note(NoteKind.NONE, 0, 0, null));
+    }
+
+    /** ...and Infrastructure's that serve none: the ports and the reserve (FR4), the city's alone, measured in berths and in tank room, and its long bridges (ET6). */
+    private static List<Group> noRing(Game game, List<BuildingsTemplate> all) {
+        List<Group> out = new ArrayList<>();
+        List<BuildingsTemplate> berths = new ArrayList<>();
+        List<Figures> reserve = new ArrayList<>();
+        for (BuildingsTemplate t : all) {
+            if (Ports.isPort(t)) berths.add(t);
+            else if (StrategicReserve.isReserve(t)) reserve.add(of(game, t, null));
+        }
+        // By kind of cargo, then by size: the Tanker Terminal, the Bulk Berth and the Bulk Terminal, the Container and the General Cargo Terminal.
+        berths.sort(java.util.Comparator.comparingInt((BuildingsTemplate t) -> t.berthCargo().ordinal())
+                .thenComparingDouble(BuildingsTemplate::berthTonnesAYear));
+        List<Figures> ports = new ArrayList<>();
+        for (BuildingsTemplate t : berths) ports.add(of(game, t, null));
+        if (!ports.isEmpty()) out.add(new Group("Ports", ports, new Note(NoteKind.NONE, 0, 0, null)));
+        if (!reserve.isEmpty()) out.add(new Group("Reserve", reserve, new Note(NoteKind.NONE, 0, 0, null)));
+        // ...and its long bridges (ET6), after them: in no ring either, a Highway, a Rail and a Road Bridge.
+        List<Figures> bridges = new ArrayList<>();
+        for (BuildingsTemplate t : all) if (t.isBridge()) bridges.add(of(game, t, null));
+        if (!bridges.isEmpty()) out.add(new Group("Bridges", bridges, new Note(NoteKind.NONE, 0, 0, null)));
+        return out;
+    }
+
+    /** A city category's groups at once (UX7), one a measure, in the order of its rings: what its page lays out, each kind figured once. */
+    public static Map<BuildAdvice.Measure, Group> cityGroups(Game game, BuildAdvice.Category c) {
+        Map<BuildAdvice.Measure, Group> out = new LinkedHashMap<>();
+        List<BuildingsTemplate> all = BuildAdvice.templatesOf(c, game.getBuildingManager());
+        for (BuildAdvice.Measure m : BuildAdvice.measuresOf(c.name())) out.put(m, measureGroup(game, all, m));
+        return out;
+    }
+
+    /** ...and its groups in no ring: Infrastructure's Ports, Reserve and Bridges; none on the others. */
+    public static List<Group> ringless(Game game, BuildAdvice.Category c) {
+        return noRing(game, BuildAdvice.templatesOf(c, game.getBuildingManager()));
+    }
+
+    /**
+     * What the city used this month of what a group makes, and what is made of it here (UX7): the group's supply line and its
+     * bar. The note's own two figures where it has them; a mine's ore, which has no note, by the same two getters (the good's
+     * demand, its sector's nameplate). Null where there is no such pair: homes' doors by the segment, the branches, the builders, the
+     * oil at sea's platforms and pipes, the tanks, the offices, and a month's flow not counted yet since the load.
+     */
+    public record Supply(double used, double made, Good good) {
+
+        /** The share of what was used that is made here, 0 to 1; 1 with nothing used. */
+        public double share() { return used > 0 ? Math.max(0, Math.min(1, made / used)) : 1; }
+
+        /** Whether the city used more than is made here. */
+        public boolean isShort() { return made < used; }
+
+        /** The share of what was used that is not made here. */
+        public double lack() { return 1 - share(); }
+    }
+
+    /** A group's supply (Supply); null where it has none. */
+    public static Supply supply(Game game, Group group) {
+        Note n = group.note();
+        switch (n.kind()) {
+            case MADE: case PUMP: return new Supply(n.a(), n.b(), n.good());
+            case RAIL:            return new Supply(n.a(), n.b(), null);
+            case SHOPS:           return new Supply(n.b(), n.a(), null);
+            case LUXURY: case MEALS:
+                return Double.isNaN(n.a()) ? null : new Supply(n.a(), n.b(), null);
+            case NONE: {
+                Figures f = group.cards().get(0);
+                Depot d = depot(game, f.template());
+                return d != null ? new Supply(d.trucks(), d.room(), null) : supplyOf(game, f);
+            }
+            default:              return null;
+        }
+    }
+
+    /**
+     * Whether the city is short of what a kind makes (UX7's "Needed now"): a city building by its ring's verdict (near its line or past
+     * it); a maker by its own good's supply; a home by the doors its households lack, a branch by the bank's own test, a depot by
+     * Freight's, the builders by their NEEDS YOU row; every other by its group's supply, and not where it has none.
+     *
+     * @param level  the ring's verdict, for a city building; -1 for none
+     * @param supply the group's
+     * @param all    the month's needs
+     */
+    public static boolean needed(Game game, Figures f, Group group, int level, Supply supply, List<CityNeeds.Need> all) {
+        switch (f.kind()) {
+            case CITY:   return level >= 1;
+            case HOMES:  return group.note().a() >= .5 || group.note().b() >= .5;
+            case BRANCH: return game.getBank().wantsBranch();
+            case DEPOT:  return depot(game, f.template()).wouldBuild();
+            case POINTS:
+                for (CityNeeds.Need n : all) if (n.kind() == CityNeeds.Kind.BUILDERS) return n.level() >= 1;
+                return false;
+            case MAKER: {
+                Supply own = supplyOf(game, f);
+                return own != null && own.isShort();
+            }
+            case OFFICE: return false;
+            default:     return supply != null && supply.isShort();
+        }
+    }
+
+    /** Whether the city can staff one, with the arrivals the owner's own gate counts: a kind with no posts, a city building whose posts all fill at today's rates, and a market one whose staffing is whole. */
+    public static boolean staffed(Figures f) {
+        if (f.kind() == Kind.CITY) return !(f.built() > 0) || f.unit() >= f.built() * STAFFED;
+        return Double.isNaN(f.staffableWithArrivals()) || f.staffableWithArrivals() >= STAFFED;
+    }
+
+    /** The share of its posts filled that counts as all of them, where a card says a building can be staffed. */
+    public static final double STAFFED = .995;
+
+    /** Whether its owner would lose on it: the investors' estimate nothing or less, the LOSS gate's own test, whatever gate it fails before that. */
+    public static boolean loses(Investors inv) { return inv != null && !(inv.estimate() > 0); }
+
+    /**
+     * The most per dollar of those that pay (UX7; ★ on Build): the least of the group's first bar among the kinds whose owner would not
+     * lose on them, where the group has another to compare with - the one that pays, or strictly under the dearest of them. It
+     * was "adds the most per $" on the least of them all: the Bakery wore it while it would lose $576.9M a month.
+     *
+     * @param losing whose owner would lose, by the group's order of cards
+     */
+    public static int bestThatPays(Group group, boolean[] losing) {
+        int best = -1, paying = 0;
+        double least = Double.NaN, most = Double.NaN;
+        for (int i = 0; i < group.cards().size(); i++) {
+            double v = group.cards().get(i).bar1();
+            if (losing[i] || !Double.isFinite(v)) continue;
+            paying++;
+            if (best < 0 || v < least) { best = i; least = v; }
+            if (Double.isNaN(most) || v > most) most = v;
+        }
+        return group.cards().size() < 2 || best < 0 || paying > 1 && !(least < most) ? -1 : best;
+    }
+
+    /** A maker's own good, as its group's supply reads the group's (UX7): what the city used of it and what its owner's plants make; null for a kind that makes no traded good of its own. */
+    public static Supply supplyOf(Game game, Figures f) {
+        if (f.kind() != Kind.MAKER) return null;
+        Good g = firstGood(f.newUnit());
+        Sector owner = game.getSectors().ownerOf(f.template());
+        return g == null || owner == null || !g.traded() ? null : new Supply(game.getMarkets().get(g).getDemand(), owner.getCapacity(g), g);
+    }
+
+    /** What is on site of a kind by who ordered it (UX7): the city's and the market's. */
+    public record OnSite(long citys, long markets) {
+        public long all() { return citys + markets; }
+    }
+
+    /**
+     * What is on site of a kind, told apart by who pays: the units of the city's contracts on it against everyone's, the rest the
+     * market's. A kind only the city builds is the city's whatever its contracts say; a site with no contract left to bill is its owner's.
+     */
+    public static OnSite onSite(Game game, BuildingsTemplate t) {
+        BuildingsStacks stack = game.getBuildingManager().getStack(t);
+        long n = stack == null ? 0 : stack.getUnderConstruction();
+        if (n <= 0) return new OnSite(0, 0);
+        if (citys(t)) return new OnSite(n, 0);
+        double ours = 0, all = 0;
+        for (java.util.Collection<BuildingsStacks.Contract> side : List.of(stack.getContracts(), stack.getAbroadContracts())) {
+            for (BuildingsStacks.Contract c : side) {
+                all += c.getUnits();
+                if ("City".equals(c.payer)) ours += c.getUnits();
+            }
+        }
+        // ...the city's part of a site it shares is one at least, and the market's too: both have an order on it.
+        long citys = !(ours > 0) ? 0 : ours >= all ? n : Math.max(1, Math.min(n - 1, Math.round(n * ours / all)));
+        return new OnSite(citys, n - citys);
     }
 
     /** The note under a market group's heading (see NoteKind). */
