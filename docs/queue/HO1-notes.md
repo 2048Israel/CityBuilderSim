@@ -256,7 +256,7 @@ has more than one home per structure ★; else freehold.
   rate (it takes one rate; qualifying at the dearer one qualifies at the insured one) ★; offers are the suitable
   listings at their price, the class's struck charges and Parking.quote(cars, 1 household a door), the class's
   rental ask the offer's rent in the score ★; choices in score order, ties the cheaper then the tenant's own;
-  one allocate over every cell's requests; rows merged by (listing, cell, tier). Funded demand that every
+  (since AP11 one request a set of homes a cell can afford, its tenancies' own beside the twelve: below) one allocate over every cell's requests; rows merged by (listing, cell, tier). Funded demand that every
   choice ran out of is added to the first choice's class (ClassRow.wanted) so the quote can rise ★.
 - 4c must exclude (the renters' clearing, Game.clearTypedHousing): a closing releases no lease, so the owners of
   a cell (owners() x households(), HousingResources.owners()) must come off its demand count and budgets and its
@@ -411,6 +411,9 @@ waits at the lender's value, then moves with what buyers ask and sellers hold.
 HO1 writes none of what is held and reads none through a holder: the posts held for a pass (stacks, templates,
 the sector groupings) and the labour figures, warranted(), abroad-of-order terms and the order books' known order do not read a
 title, a loan, an owner's bill or a home's quote. Its market posts savings, tills, the bank's books and titles only.
+What HO1 holds itself (AP11): HomeContracts' arrays of what a dollar stands at on each contract, struck by open(), advance(), free() and restore() (section 42 asks them
+against a bare count after each); and a position's balance, rateWeight and payment, moved with its loans and struck every month: section 42 compares them with the loans'
+after a purchase, a default, a move, a lent loan on a position with a unit and a strike. Each raise is red by mutation.
 
 ## The affected harnesses found two faults (2026-11-30, mended)
 
@@ -559,7 +562,7 @@ Findings 2, 3, 5, 6 and 7 of the first look stood mended. Each mutation below is
 **The third look** (at 5a1a5b8bd: SHIP, no P1; two P2 mended). What is owed on a home that is gone, an insured loan's too, weighs RISK_HOUSEHOLD in the
 bank's book and not a mortgage's 35%: no property secures it (Game.refreshBank(), HouseholdBalance.lostHomeBalance(); section 40, 98 checks; at 35% 1
 red, 110.4 against 225.8). A save whose contract owes with no payment left, or has payments left and owes nothing, is refused (HomeContracts.restore();
-section 39, 44 checks; let in 2 red). Queued AP11: the home search's cost.
+section 39, 44 checks; let in 2 red). The home search's cost is AP11, in this batch since (below).
 
 Found while measuring item 1 (the figures are under "The first played figures"): **the save** held each loan on its own line, 24 MB of a 35 MB save at m913;
 packed (Packed; HomeMarketCheck 39's two lines; mutated to a float a loan and no length read: 11 red). **BondPremiumCheck** met one red on 0.9.237's town:
@@ -567,7 +570,66 @@ the desk's purchase from the households "booked nothing" to exactly 0, where Ban
 (a face less its discount less its price, over several lines here): held to 1e-12 of what they raised; the premium booked as a loss, as before BPM1, is red
 at -0.0917 of it and 27 other lines.
 
-## Where I am (2026-11-30, 21:00)
+## The homes' part of a month made cheap (AP11; the orchestrator's mail of 2026-11-30, built 2026-12-01)
+
+The bar: the homes' part at most 15% of a month at m362, m1205 and m2405 of the probe city (it was 41, 49 and 51%), and an AUTO2 run within 1.3 times main's.
+
+**What it costs** (Ho1Full, thread CPU of a month, laptop; the whole probe city):
+
+| month | before (ms, homes) | now (ms, homes) | rows, kinds | requests, sets |
+|---|---|---|---|---|
+| 362 (1.04 M households) | 202, 41% | 73, 14.1% | 1,648, 16 | 1,465, 64 (was 10,000 and more) |
+| 1,205 (3.16 M) | 776, 49% | 151, 14.7% | 3,904, 32 | 3,911, 143 |
+| 2,405 (54.7 M) | 2,043, 51% | 262, 11.2% | 6,812, 56 | 4,366, 143 (was 349,000) |
+
+By the clock (System.nanoTime round the outermost homes' method) 11.0-11.8, 10.5-12.1 and 9.0-10.9%. 2,400 months of it: 342 s. The search is no longer
+the largest part of the homes' part: accrual, the moves, the closings and the sums are about a quarter each.
+
+**Who searches.** 0.8-0.95% of households in a month (BUY_PACE 1/3 a year of the gap to the wanted share). In fact about 4% of homes change hands a year and
+a buyer looks about ten weeks, at a median seven homes (National Association of Realtors, Profile of Home Buyers and Sellers; cited as facts): so about 1% of
+households look in a month, and the law needs no stagger. None was built: a cell looks every month, MAX_CONSIDERED 12, MAX_SHADOWS 3, MAX_LOTS 4 and BUY_PACE as they were.
+
+**Bit for bit** (167fd7ac4 against 175a1dcd4: digest 553f9cbaaa7a5d60 at m439 from the m363 state, both): the cell weighs the month's offers once for all its
+groups (Door, Terms); a price's terms struck once; a region told by the offer it adds (Walk); a default one pass over its loans; what a dollar stands at on a
+contract in arrays struck by whatever changes a contract (HomeContracts); an inventory write clears the class it wrote. Then, after the rest, digest
+56dfd3e200af2a1c (m1240-1269 from the m1200 state) with and without: Parking's Grid, its carry and the owner's row worked out once a cell, and
+HouseholdBalance.ownerCohorts() a running merge (Parking 5.7% of a month to 2.2%; main's 2.3%); and digest 16bb996e6d2213d8 (m1250-1285) with and without:
+BondMarket.sellForCell folds each cell it touched once when it returns, as postHouseholds does (a fold a fill was 10% of a late HO1 month: the down payments
+took the savings, so the owners' cells sell bonds in more months).
+
+**What moves the trace** (REV-HO1-C's delta; the rest of the diff is the list above):
+1. One request a SET of homes a cell can afford (HomeLoan.Reached), not one a tenancy and region: the tenancies' own homes are weighed beside the twelve
+   (they could crowd a home anyone may take out of the twelve before) and shared as theirs alone (HomeLoan.share, Shared.own); those who found none are told
+   to their first choice that is theirs to take. A cell's requests merged are its tenancies' apart (HomeMarketCheck 42, by listing and tier).
+2. A position's balance, rate weight and payment are struck from its loans once a month (homeMonth, restateHomes) and moved in the loans' own shares between
+   (moves, defaults, purchases). unit, balance, rateWeight and payment are saved, so a loaded city plays to the bit; a saved sum that is not its loans' is
+   refused as before.
+3. HomeMarket settles a purchase to a relative 1e-12 (ROUNDING; it was to the last bit of an order of sums).
+4. takeIn and settleRemnants move a class's titles once, the rows of a kind together; closePurchases closes by place (listing, cell, tier) with the bank's
+   room asked once a group of purchases.
+5. The census quote sums two figures a cell for its owners' move and not a table of kinds (a quote reads no kind and bills no loan).
+6. A default of less than HOME_DUST (1e-9 of a home) in a cell waits: 1,765 of 6,026 default flows a month at m1207 were under it, each a foreclosure and a sale.
+7. Reached's sums run by set and not by region.
+
+**AUTO2 beside main** (Ensemble AUTO2, seed k, both JVMs at once on the same loaded laptop; the box was never free): @@PAIR@@ Most of what is left is not the
+homes': the homes' part of an AUTO2 city is 7.8% of it (6-12% by window). On one saved city (m1200, main's code beside HO1's, CPU ms a month over three
+windows) 447/253/263 against 533/309/338: 1.19-1.28. The bond ledger is larger in HO1's city (bonds 104/127/143 against 111/140/167, held rows 12.3-19.3
+thousand against 12.5-21.6: its households hold less cash and the city issues more), and the rows a month reads them by (Household.bondFace's TreeMap, the
+housing census) are main's own cost, 14% and 11% of a late month.
+
+**What proves it** (HomeMarketCheck 42, {CHECKS} checks in all): every cut of savings by every cut of income against the slow sum (240 cells), the sets' masses and their
+down payments, a set far up the tail keeps its digits, the requests merged are the tenancies' apart by listing and tier, what nobody sold is told to the same
+classes (both ways round: a home that is its tenants' alone and one they would all take first), a loaded city plays to the bit, the sums against the loans
+(loans, a default, a move, two lives in one list), the contracts' arrays after everything that changes a contract, the sharing is the sharing (own homes),
+the month by place is the month listing by listing, and a default under HOME_DUST waits and is taken when it adds up. ParkingCheck 7: the leases carried are
+the rule's lease by lease (4,261 rows, 2,176 of owners); BondCheck: the waterfall's twins.
+Mutations, {MUTS}. Not red, and why: quote-captures (the quote's ledger is detached and dropped), cohorts-counted-twice (no cohort settles twice), work-not-copied
+(the month's holdings are restruck by what closes), refused-closes and refused-all (a guard no ask reaches: the asks are capped at the same savings and owners).
+
+**Parking and bonds' own mutations red:** Parking 10 (cell-stuck, cells or homes unsorted, held not merged, the carry's cell, names, sent, suffix and rest, the
+owner's row, an empty lease kept), BondMarket 4 (a sale's seller not folded, no fold, a deferral left on, none), ownerCohorts 2.
+
+## Where I am (2026-12-01)
 
 Done and pushed: the second look's four, 0.9.237 (FC3) and 0.9.238 (UX4, UX8, FAR1, KT4, KT3) merged (maps conflicted alone), HomeMarketCheck 1-41 (1,272
 checks). Green on the merged tree, on the box: HomeMarket, SaveFile, HousingMarket, HousingInventory, Parking, BondPremium, CreditCrunch, IssueCap, Reload,
