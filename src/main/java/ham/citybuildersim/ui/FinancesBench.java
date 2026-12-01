@@ -295,11 +295,24 @@ public final class FinancesBench {
             FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof Pieces.Columns c) at[0] = c; });
             List<Node> hits = new ArrayList<>();
             for (Node k : at[0].getChildren()) if (k.getOnMouseClicked() != null) hits.add(k);
+            hits.sort(java.util.Comparator.comparingDouble(Node::getLayoutX));
             click(hits.get(place));
         });
     }
 
-    /** A line of the book as its rows name it, and one of its lines' page open. */
+    /** The words of the panel's book's rows: what each line listed says of itself (its curve names lines of its own). */
+    public List<String> listed() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !(n instanceof Labeled l) || l.getText() == null) return;
+                for (Node up = n.getParent(); up != null; up = up.getParent()) if (up.getProperties().containsKey(Pieces.KEYED)) { out.add(l.getText()); return; }
+            });
+            return out;
+        });
+    }
+
+    /** A line of the book as its rows name it. */
     public static String lineName(ham.citybuildersim.Debt d) { return FinancesScreen.pieceName(d); }
 
     /** How many figures the page on show has for its head, drawn or not. */
@@ -422,6 +435,9 @@ public final class FinancesBench {
 
     /** The fund's chart over the last months (a range chip pressed), and the page drawn. */
     public void fundRange(int months) throws Exception { frame.act(() -> { frame.ui.financesScreen.fundScreen.worthWindow.showRange(months); frame.ui.redraw(); }); }
+
+    /** The first month the fund's chart shows. */
+    public int fundFrom() throws Exception { return frame.read(() -> frame.ui.financesScreen.fundScreen.worthWindow.firstMonthShown()); }
 
     /** Words typed in the page's box. */
     public void type(String words) throws Exception {

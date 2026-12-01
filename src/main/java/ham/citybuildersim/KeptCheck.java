@@ -4713,7 +4713,7 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             check("fixture: there are bonds to open in the panel (" + bonds.size() + ")", !bonds.isEmpty());
             List<Choice> market = new ArrayList<>();
             market.add(choice("every issue", financesOn("The bond market", "Every issue")));
-            market.add(new Choice("every bond a row, by due date", b -> { b.financesFold("bonds:each", true); return null; }, true));
+            market.add(choice("every bond a row, by due date", b -> { b.financesFold("bonds:each", true); return null; }));
             market.add(choice("...and by business again", b -> { b.financesFold("bonds:each", false); return null; }));
             if (!bonds.isEmpty()) bothForms(market, "a bond asked of the issues", b -> { b.financesBondAsked("#" + bonds.get(0)); return null; }, false);
             market.add(choice("...one no bond answers", b -> { b.financesBondAsked("zzzzqq"); return null; }));
@@ -4721,7 +4721,8 @@ static final List<String> CENTRAL_LONG = List.of("History", "Policy");
             for (int i = 0; i < Math.min(IN_THE_PANEL, bonds.size()); i++) {
                 final int id = bonds.get(i);
                 bothForms(market, "bond " + id + "'s book", b -> { b.financesBondBook(id); return null; }, false);
-                market.add(new Choice("...its levels opened", b -> { b.financesFold("bond:levels", true); return null; }, true));
+                // (The levels are the wide sheet's: the panel has the depth chart.)
+                bothForms(market, "...its levels opened", b -> { b.financesFold("bond:levels", true); return null; }, false);
                 market.add(choice("...and closed", b -> { b.financesFold("bond:levels", false); return null; }));
                 market.add(choice("...another asked of its picker", b -> { b.financesBondAsked("#" + id); return null; }));
                 market.add(choice("...and nothing asked", b -> { b.financesBondAsked(""); return null; }));

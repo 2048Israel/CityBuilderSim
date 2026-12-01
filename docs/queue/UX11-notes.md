@@ -89,8 +89,8 @@ Asserted by `FinancesPanelCheck` 2 (the getter, in the panel and wide, and its w
 
 - ★ Each page's head shows that page's figures. The hub's five stood over all fourteen pages; the treasury and the
   rate are in the strip at the top of every page anyway.
-- ★ The panel's OWED says "at face, 25% of GDP": UX15 asked that Finances' OWED be told from Borrow's, which counts
-  all that is owed. Laid wide it keeps its whole note.
+- ★ The panel's OWED says "the paper at face, 25% of GDP", as the wide strip's: UX15 asked that Finances' OWED be told
+  from Borrow's, which counts all that is owed. (It had been shortened to "at face"; REV-UX11's seventh.)
 - ★ The fund's chart opens on one line. The net put in is a press on its legend away, and the walk says it in figures.
 - ★ "A default abroad is still charged for: 0.0 points" was drawn on every Finances page of a city whose charge had
   faded to nothing but not to zero. The warning now ends when what is left rounds to nothing.
@@ -98,14 +98,21 @@ Asserted by `FinancesPanelCheck` 2 (the getter, in the panel and wide, and its w
 - ★ A line longer than the curve (a 100-year bond) stands at the curve's end instead of past the card.
 - ★ A holding's payment ("paid +$26k this month") keeps its blue line and its pop as the month lands, now in the
   table's first column.
-- ★ `ui/PanelPieces` is UX9's, copied byte for byte so the two merge as one; `UserInterface.benchNarrow` and its
-  line in NewGameCheck 19 likewise.
+- `ui/PanelPieces`, `Frame.inPanel()`, `KeptBench.narrow()` and `UserInterface.benchNarrow` are UX9's, from bundle D's
+  merge; this batch's copies and its `Frame.narrowNow()`/`openWide()` are gone. The one piece added beside the shared ones
+  is `Pieces.keyed`: a row that Tab stops at and Enter opens, with the ring the buttons have.
+- ★ A row answers Enter and not Space: Space is the clock's on every screen, taken before the page sees it.
+- ★ The panel's book lists the year a column of the ladder named, every line of it ("later": every line from it on), and a
+  door back to the nearest; a year the city only pays coupons in says so and lists the next after it.
+- ★ A bond is found by its business, its number, its coupon and the year it falls due, on both tables. The year it was sold
+  is drawn and not asked: one box cannot mean two years.
+- ★ What a security's price is stays under its name, whole, on both forms; the strip's cell says it on hovering.
 - ★ THE WITHDRAWAL, THE YEARLY SHARE and PAY IN keep their own controls: a rate on a slider, a share in steps, an
   amount in a box. The audit's "three controls on one page" is three kinds of number.
 - ★ A gain of ten times the cost or more is written as a multiple ("×14"), not as four figures of per cent.
 - ★ A note too long for a fifth of the panel is shortened there, with the whole in its tip ("dividends, coupons").
 
-## 5. The check: `FinancesPanelCheck` (new, ten sections)
+## 5. The check: `FinancesPanelCheck` (new, twelve sections)
 
 In the real window, on a town of today with paper, two businesses' bonds and a fund with shares, bonds and cash;
 section 6 also on a city just founded (nothing taken in) and a town with little paper. **Its first run was 55 red of
@@ -121,14 +128,28 @@ every row (9); a long name that does not wrap (1, 10).
 
 KeptBench: "financeCard" is found by the door's own mark, `sheetRow` replaces the old holding row, and a press on a
 table's words is the row's (the words have no handler of their own). KeptCheck 59, 65 and 67 read the new rows; what
-they assert is unchanged. BorrowScreenCheck: Finances' OWED note reads "at face, ...", and THE RATE is YOUR RATE.
-NewGameCheck 19 names `UserInterface.benchNarrow` (UX9's same line). FrameCheck's wide page is Finances laid wide: it
-presses Wide on the path first, since Finances opens in the panel now; what it asserts of a wide page is unchanged.
+they assert is unchanged. BorrowScreenCheck: THE RATE is YOUR RATE; its OWED line is main's own. FrameCheck's wide
+page is Finances laid wide: it presses Wide on the path first, since Finances opens in the panel now, and the strip's
+"RATE" there is "POLICY RATE" (the strip's own name since UX2; Finances' figure beside it is YOUR RATE); what it asserts
+of a wide page is unchanged.
+
+**KeptCheck, "Finances in the panel" (the last section, on UX9's `KeptBench.narrow()`):** the hub and the book in their
+panel form kept and shown against new month after month; every area's page, the issues by due date and asked, two bonds'
+books, the book on a year, from a year and on one with none, two kinds of line with Close it now, the fund's four pages
+and two securities, each in the panel, wide and back. It holds nothing on main, where Finances has no panel form.
+
+**REV-UX11's nine** (its first pass, on 7b25baee2), each shown red on the branch by undoing the mend in one scratch copy
+of the classes: FinancesPanelCheck 51 red
+(2, 3, 4, 5, 6, 8) and BorrowScreenCheck's OWED line (7). 1: a kept fault put in the panel's book alone (words appended to
+a row in place of set) is three red choices of KeptCheck's panel section, and green to every section before it. 9 is this
+section's FrameCheck sentence. Sections 11 and 12 of the check are new, and its figures' notes are walked on every page
+in both forms.
 
 ## 6. Checks
 
 - Before the merge of 0.9.245, on the laptop: NewGameCheck, BorrowScreenCheck and FinancesPanelCheck all OK; KeptCheck
-  ALL OK (the kept drawing against a new one, every page in both forms).
+  ALL OK. (It drew Finances and the fund wide only then; these notes said both forms. The panel's section came with the
+  mends.)
 - On the merged tree, on the gate box (ten named harnesses): BorrowScreenCheck, ChartFitCheck, FrameCheck, KeptCheck,
   MapHooksCheck, MoneyWordsCheck, NewGameCheck and StaleCheck OK; UiSteadyCheck its known red alone
   (055-government-revenue's "Capital gains: assessed", UX9's row), so none of 057 to 071 is new. FinancesPanelCheck: one

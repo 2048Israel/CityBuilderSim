@@ -279,7 +279,8 @@ final class FinanceFigures {
             all += p.totalReturn();
         }
         List<Fig> out = new ArrayList<>();
-        out.add(new Fig("sec.price", "PRICE", s.raw(), s.price(), null, Palette.TEXT_HEAD, null, null, null).inFull(s.priceNote()));
+        // What the price is stands whole under the name on both forms; the cell says it on hovering.
+        out.add(new Fig("sec.price", "PRICE", s.raw(), s.price(), null, Palette.TEXT_HEAD, s.priceNote() == null ? null : FinancesScreen.upFirst(s.priceNote()) + ".", null, null));
         out.add(money("sec.worth", "YOU HOLD", worth, held ? "at cost " + Money.money(cost) : "none of it"));
         out.add(new Fig("sec.unrealized", "UNREALIZED", unrealized, Money.signed(unrealized, false), held && cost > 0 ? FinanceSheets.ofCarried(unrealized / cost) : "", FinanceSheets.gainTone(unrealized), null, null, null));
         out.add(new Fig("sec.all", "MADE IN ALL", all, Money.signed(all, false), "with what it paid", FinanceSheets.gainTone(all), null, null, null));

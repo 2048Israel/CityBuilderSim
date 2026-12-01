@@ -6745,7 +6745,7 @@ public final class Pieces {
     }
 
     /** The key in a row's properties for its focus ring's listener being on it, and the ring. */
-    private static final String KEYED = "pieces.keyed";
+    static final String KEYED = "pieces.keyed";
     private static final javafx.scene.layout.Border FOCUS_RING = new javafx.scene.layout.Border(new javafx.scene.layout.BorderStroke(javafx.scene.paint.Color.web(Palette.ACCENT),
             javafx.scene.layout.BorderStrokeStyle.SOLID, new javafx.scene.layout.CornerRadii(6), new javafx.scene.layout.BorderWidths(1), new javafx.geometry.Insets(-1)));
 

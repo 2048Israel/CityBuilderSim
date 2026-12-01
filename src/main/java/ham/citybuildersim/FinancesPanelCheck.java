@@ -613,6 +613,7 @@ public class FinancesPanelCheck {
             on("finances-the-city-s-fund-portfolio", wide);
             check("fixture: a town whose fund never had anything, and it says so" + (wide ? ", wide" : ", in the panel"), !Money.something(g.getFund().getPutIn()) && b.says(never));
         }
+        int at = g.getMonth();
         quietly(() -> {
             FollowBench.fx(() -> {
                 g.fundPayIn(Math.max(0, g.getCash()) * .1);
@@ -628,8 +629,8 @@ public class FinancesPanelCheck {
             String form = wide ? ", wide" : ", in the panel";
             on("finances-the-city-s-fund-portfolio", wide);
             b.fundRange(SHOWN);
-            FundView.RangeWalk w = b.fundWalk();
-            check("fixture: the chart's window starts after it" + form, w != null && !Money.something(w.putIn()) && !Money.something(w.takenOut()), String.valueOf(w));
+            int from = b.fundFrom();
+            check("fixture: the chart's window starts after it" + form, from > at + 1 && g.getMonth() - from <= SHOWN, "month " + from + " on, emptied at " + at);
             check("it is not told that nothing was paid in" + form, !b.says(never));
             check("...and its chart is there, with its older months" + form, b.fundChartLines().contains("fundValue"), b.fundChartLines().toString());
             fits("a fund emptied" + form);
@@ -726,7 +727,8 @@ public class FinancesPanelCheck {
             int same = 0;
             for (CorporateBond c : market.getBonds()) if (Money.pct2(c.coupon()).contains(coupon)) same++;
             b.type(coupon);
-            check("\"" + coupon + "\" finds the bonds of that coupon, " + page, table().rows() == same, table().rows() + " of " + same);
+            int found = b.tables().isEmpty() ? 0 : table().rows();
+            check("\"" + coupon + "\" finds the bonds of that coupon, " + page, found == same, found + " of " + same);
             b.type("");
         }
         on("finances-the-bond-market-every-issue", true);
@@ -770,8 +772,15 @@ public class FinancesPanelCheck {
        11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED
        ===================================================================== */
 
+    /** The terms in months of the lines section 11 adds, a year apart: more than the six nearest, inside the ladder's twelve years. */
+    static final int[] YEARLY = {42, 54, 66, 78, 90, 102, 114};
+
     static void doors() throws Exception {
         out.println("\n--- 11: a door's page has what the door named, in the panel ---");
+        FollowBench.fx(() -> {
+            for (int term : YEARLY) g.getDebtManager().getDebt().add(new LongTermBond(Math.max(g.minimumIssueSize(), 1), term, g.getMonth(), .05));
+            return null;
+        });
         DebtManager.Ladder ladder = g.getDebtManager().ladder(g.getMonth());
         List<BookDesk.Line> lines = g.bookDesk().lines();
         int withLines = 0, without = 0, beyond = 0;
@@ -791,7 +800,7 @@ public class FinancesPanelCheck {
             b.column(i);
             String what = later ? "later, from " + year : String.valueOf(year);
             check("the column of " + what + " opens the book", b.at().startsWith("The book"), b.at());
-            List<String> words = b.words();
+            List<String> listed = b.listed();
             if (due.isEmpty()) {
                 without++;
                 check("...which says no line falls due in it", b.says("No line falls due in " + year));
@@ -799,10 +808,10 @@ public class FinancesPanelCheck {
                 withLines++;
                 if (first >= 6) beyond++;
                 List<String> missing = new ArrayList<>();
-                for (Debt d : due) if (!words.contains(FinancesBench.lineName(d))) missing.add(FinancesBench.lineName(d));
+                for (Debt d : due) if (!listed.contains(FinancesBench.lineName(d))) missing.add(FinancesBench.lineName(d));
                 check("...which names every line that falls due in it (" + due.size() + ")", missing.isEmpty(), missing.toString());
                 check("...and none that does not", lines.stream().map(BookDesk.Line::debt).filter(d -> !due.contains(d)).map(FinancesBench::lineName)
-                        .filter(n -> due.stream().map(FinancesBench::lineName).noneMatch(n::equals)).noneMatch(words::contains));
+                        .filter(n -> due.stream().map(FinancesBench::lineName).noneMatch(n::equals)).noneMatch(listed::contains), listed.toString());
             }
             fits("the book opened on " + what + ", in the panel");
         }
@@ -848,11 +857,11 @@ public class FinancesPanelCheck {
         for (boolean wide : new boolean[] {false, true}) {
             String form = wide ? ", wide" : ", in the panel";
             on("finances-the-bond-market-a-bond", wide);
-            b.type("#" + largest().id());
-            b.enterBox();
-            check("Enter in the picker's box opens the first bond found" + form, b.head("bond.face") != null && same(b.head("bond.face").raw(), largest().face()));
             b.type("#" + small.id());
-            check("a found bond's row opens its book on Enter" + form, b.enterRow("bond:" + small.id()) && same(b.head("bond.face").raw(), small.face()));
+            b.enterBox();
+            check("Enter in the picker's box opens the first bond found" + form, b.head("bond.face") != null && same(b.head("bond.face").raw(), small.face()));
+            b.type("#" + largest().id());
+            check("a found bond's row opens its book on Enter" + form, b.enterRow("bond:" + largest().id()) && same(b.head("bond.face").raw(), largest().face()));
         }
         on("finances-the-city-s-fund-portfolio", true);
         FundView.Position p = FundView.positions(g).get(0);
