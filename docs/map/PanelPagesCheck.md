@@ -1,4 +1,4 @@
-# PanelPagesCheck.java - 2,196 lines · 56 methods · 17 constants · harnesses
+# PanelPagesCheck.java - 2,205 lines · 56 methods · 17 constants · harnesses
 
 `ham/citybuildersim/PanelPagesCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 >      "Nobody feeds" anywhere; WHY PEOPLE COME says every figure of the model's bridge, the formula's chips 10 px or more wide; the four care rings are
 > ... (40 more lines in the source)
 
-**Uses:** [PanelBench](PanelBench.md) (131), [Money](Money.md) (48), [CityNeeds](CityNeeds.md) (45), [Palette](Palette.md) (37), [EducationType](EducationType.md) (31), [CareType](CareType.md) (26), [FollowBench](FollowBench.md) (20), [BuildingsTemplate](BuildingsTemplate.md) (18), [BuildAdvice](BuildAdvice.md) (17), [CausesOfDeath](CausesOfDeath.md) (16), [FreightView](FreightView.md) (16), [SafetyType](SafetyType.md) (11), [LandParcel](LandParcel.md) (11), [Healthcare](Healthcare.md) (10), [BuildingManager](BuildingManager.md) (6), [AgeBand](AgeBand.md) (6), [Crime](Crime.md) (6), [LandManager](LandManager.md) (6), [CityLand](CityLand.md) (6), [Alerts](Alerts.md) (5), [TaxPolicy](TaxPolicy.md) (5), [FrameBench](FrameBench.md) (4), [PopulationCohorts](PopulationCohorts.md) (4), [Ports](Ports.md) (4), [Good](Good.md) (4), [HouseholdAccounts](HouseholdAccounts.md) (4), [PayTier](PayTier.md) (4), [GameFiles](GameFiles.md) (3), [BuildingType](BuildingType.md) (3), [Traffic](Traffic.md) (3)... and 19 more
+**Uses:** [PanelBench](PanelBench.md) (133), [Money](Money.md) (48), [CityNeeds](CityNeeds.md) (45), [Palette](Palette.md) (37), [EducationType](EducationType.md) (31), [CareType](CareType.md) (26), [FollowBench](FollowBench.md) (20), [BuildingsTemplate](BuildingsTemplate.md) (18), [BuildAdvice](BuildAdvice.md) (17), [CausesOfDeath](CausesOfDeath.md) (16), [FreightView](FreightView.md) (16), [SafetyType](SafetyType.md) (11), [LandParcel](LandParcel.md) (11), [Healthcare](Healthcare.md) (10), [BuildingManager](BuildingManager.md) (6), [AgeBand](AgeBand.md) (6), [Crime](Crime.md) (6), [LandManager](LandManager.md) (6), [CityLand](CityLand.md) (6), [Alerts](Alerts.md) (5), [TaxPolicy](TaxPolicy.md) (5), [FrameBench](FrameBench.md) (4), [PopulationCohorts](PopulationCohorts.md) (4), [Ports](Ports.md) (4), [Good](Good.md) (4), [HouseholdAccounts](HouseholdAccounts.md) (4), [PayTier](PayTier.md) (4), [GameFiles](GameFiles.md) (3), [BuildingType](BuildingType.md) (3), [Traffic](Traffic.md) (3)... and 19 more
 
 ## Sections
 
@@ -80,7 +80,7 @@
 | 1135 | 10. Infrastructure > Freight, Ports (slice B2) |
 | 1292 | 11. People |
 | 1441 | 12. People > Household money |
-| 1963 | 13. The Land office |
+| 1972 | 13. The Land office |
 
 ## Constants
 
@@ -102,7 +102,7 @@
 | 1137 | `PanelPagesCheck.I_FREIGHT` | `"infrastructure-freight", I_PORTS = "infrastructure-ports"` |  |
 | 1306 | `PanelPagesCheck.TEENS_AN_ADULT` | `2` | Teens to each adult of the town the orphan fixture puts in it: more than its families' shapes hold. |
 | 1319 | `PanelPagesCheck.GROUND_ALERT` | `"Every burial plot is taken: the ground is full"` | The head of People's alert on a full ground. |
-| 1973 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
+| 1982 | `PanelPagesCheck.GAP_CHARACTERS` | `14` | "short US$98.4k": the longest a row's gap is, in characters. |
 
 ## Fields (state)
 
@@ -117,7 +117,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 117 | 2080 | **type** `public class PanelPagesCheck` | People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at the panel's width, keeps every word inside it and readable, and says the same of the city as the m... |
+| 117 | 2089 | **type** `public class PanelPagesCheck` | People, Services, Infrastructure and the Land office hold in the panel: every page of the four opens beside the map at the panel's width, keeps every word inside it and readable, and says the same of the city as the m... |
 | 122 | 1 | `static void check(String label, boolean ok)` |  |
 | 124 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 138 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -210,23 +210,23 @@
 | 1309 | 8 | `static void orphan() throws Exception` | Puts more teens in the town than its families hold, and lets a sale measure them: the children no family takes are the orphans. |
 | 1321 | 119 | `static void people() throws Exception` |  |
 
-### 12. People > Household money (lines 1441-1962)
+### 12. People > Household money (lines 1441-1971)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1444 | 13 | `static int[] workingKinds()` | What the model says of the kinds of working household: how many have households, and how many end the month short of nothing. |
-| 1458 | 203 | `static void household() throws Exception` |  |
-| 1666 | 193 | `static void householdLower(boolean wide) throws Exception` | Section 12, slice C2b: Household money's lower half in one form (the page is opened here): who goes short and why, the city's month, what they have put by, and the household debt with its filters. |
-| 1861 | 5 | `static List<String[]> concat(List<String[]> a, List<String[]> c)` |  |
-| 1868 | 94 | `static void peopleBelow(boolean wide) throws Exception` | Section 11, slice C1b: People's households, outside, pool and work in one form, on the page on show. |
+| 1458 | 212 | `static void household() throws Exception` |  |
+| 1675 | 193 | `static void householdLower(boolean wide) throws Exception` | Section 12, slice C2b: Household money's lower half in one form (the page is opened here): who goes short and why, the city's month, what they have put by, and the household debt with its filters. |
+| 1870 | 5 | `static List<String[]> concat(List<String[]> a, List<String[]> c)` |  |
+| 1877 | 94 | `static void peopleBelow(boolean wide) throws Exception` | Section 11, slice C1b: People's households, outside, pool and work in one form, on the page on show. |
 
-### 13. The Land office (lines 1963-2196)
+### 13. The Land office (lines 1972-2205)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1966 | 5 | `static List<LandParcel> offers()` | The offers of every side, as the market lists them. |
-| 1975 | 199 | `static void land() throws Exception` |  |
-| 2176 | 8 | `static int heads(String page) throws Exception` | How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. |
-| 2186 | 6 | `static boolean alertHolds(Alerts.Kind kind) throws Exception` | Whether the Alerts model holds this kind of alert now. |
-| 2193 | 3 | `static String first(List<String> lines, int n)` |  |
+| 1975 | 5 | `static List<LandParcel> offers()` | The offers of every side, as the market lists them. |
+| 1984 | 199 | `static void land() throws Exception` |  |
+| 2185 | 8 | `static int heads(String page) throws Exception` | How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. |
+| 2195 | 6 | `static boolean alertHolds(Alerts.Kind kind) throws Exception` | Whether the Alerts model holds this kind of alert now. |
+| 2202 | 3 | `static String first(List<String> lines, int n)` |  |
 

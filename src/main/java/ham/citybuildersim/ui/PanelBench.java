@@ -822,6 +822,31 @@ public final class PanelBench {
         });
     }
 
+    /** Keys of cells with no household in them: a family's cell nobody is in, a row below the rule nobody is in (or that is none), and no cell at all. */
+    public List<String> emptyCells() throws Exception {
+        List<String> standing = familyCells();
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            for (ham.citybuildersim.FamilyStructure shape : ham.citybuildersim.FamilyStructure.values()) {
+                if (shape.isRetired() || !out.isEmpty()) continue;
+                for (int t = 0; t < ham.citybuildersim.HouseholdAccounts.RETIRED && out.isEmpty(); t++) {
+                    String key = t + ":" + shape.name();
+                    if (standing.stream().noneMatch(k -> k.equals(key) || k.startsWith(key + ":"))) out.add(key);
+                }
+            }
+            for (ham.citybuildersim.Household c : g.getHouseholdBalance().cells()) if (out.size() < 2 && c.key().contains(":") && c.households() < .5) out.add("OUT:" + c.key());
+            out.add("OUT:NOBODY");
+            out.add("9:NOBODY");
+            return out;
+        });
+    }
+
+    /** The page on show drawn again, as a month's redraw does. */
+    public void redraw() throws Exception { frame.act(() -> frame.ui.redraw()); }
+
+    /** What the wide page says where no cell is open and no books are shown. */
+    public static String quietBooks() { return PeopleScreen.QUIET_BOOKS; }
+
     /** The rows below the rule as the model has them, retired first: {label, "N of them", the month as a row says it, key, section}. */
     public List<String[]> others() throws Exception {
         return frame.read(() -> {

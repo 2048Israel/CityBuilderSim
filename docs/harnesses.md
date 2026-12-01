@@ -30075,66 +30075,66 @@ _(no printed sections or labelled assertions found)_
 - **L1459 12. Household money**
   - L1467 fixture: the town has working households, retired rows and rows outside the families
   - L1470 fixture: some kind outside the families goes hungry or lives on savings, and a pay tier has no earners
-  - L1646 fixture: taxes at their highest leave a kind of working household in the red
-  - L1884 fixture: the town has people outside the families
-  - L1941 fixture: the town has households of several shapes
-- **L1976 13. the Land office**
-  - L1982 fixture: the town has offers on the market to read
-  - L1985 land: in the panel the map is on the ground and no canvas is in the page
-  - L1992 land: the figures row holds the city's size (
-  - L1997 land: four sides, a tab each
-  - L2005 land
-  - L2008 land
-  - L2010 land
-  - L2011 land
+  - L1655 fixture: taxes at their highest leave a kind of working household in the red
+  - L1893 fixture: the town has people outside the families
+  - L1950 fixture: the town has households of several shapes
+- **L1985 13. the Land office**
+  - L1991 fixture: the town has offers on the market to read
+  - L1994 land: in the panel the map is on the ground and no canvas is in the page
+  - L2001 land: the figures row holds the city's size (
+  - L2006 land: four sides, a tab each
+  - L2014 land
   - L2017 land
   - L2019 land
-  - L2025 land: THE BEST OFFERS is a heading, the count (
-  - L2027 ...and the button says
-  - L2029 land: the stepper's buttons are bordered buttons 26 px or more each way
-  - L2034 land: + moves the best N to
-  - L2038 land: − brings it back to
-  - L2043 land: the ground says
-  - L2046 land: the strip's other figures are a second row:
-  - L2049 land: the worth cards' figures are on the page:
-  - L2051 land:
-  - L2053 land:
-  - L2055 land: Margin and On top of the build are cards of the page
-  - L2065 land: the shares in words of a row add to 100%
-  - L2066 land (the best offers, the ground, what it is worth)
-  - L2076 fixture: an offer to click
-  - L2081 land: a click on offer
-  - L2082 ...its row is lit (its number in the building pink)
-  - L2083 ...and the panel is still the panel, the map on the ground
-  - L2087 land: the pointer on offer
-  - L2090 land: ...and the next page has no offer lit
-  - L2093 land: ...nor the office opened again, the pointer on no row
-  - L2095 land: a click on the city's own ground picks no offer
-  - L2103 fixture: the treasury is empty and an offer needs funding
-  - L2108 land: an offer the city cannot pay says
-  - L2109 land: its price is red and says why, the money held being
-  - L2113 fixture: the vault is empty and the offer needs funding from it
-  - L2116 land: from the vault the figure is the vault's, in dollars (
-  - L2122 fixture: a row of the wide table is short of the vault by a figure as long as they are (
-  - L2123 land wide, from the vault
-  - L2130 fixture: the best five need funding
-  - L2133 land funding: the page is drawn in the panel, the map on the ground
-  - L2135 land funding: it says the gap,
-  - L2138 land funding: every offer's name is on it (
-  - L2139 land funding: no title head in the panel (the path line has the page's name and the way back) and Cancel
-  - L2141 land funding
-  - L2143 land funding: Cancel goes back to the office in the panel, the map on the ground
-  - L2149 land wide: the hero holds the map and nothing is on the ground
-  - L2150 land wide
-  - L2152 land: Esc folds it to the panel, the map on the ground again
-  - L2156 land: Pick on the map lays the map's buying tools over the ground
-  - L2158 land: Esc takes the tools away, to the office in the panel with the map on the ground
-  - L2161 land: the next page has the map on the ground
-  - L2165 fixture: no ground is free
-  - L2167 land: with no ground free the figure is bad and the alarm is a sentence
-  - L2169 ...and it stands above the pay toggle
-  - L2171 land:
-  - L2172 land: nobody waits, and the alarm names nobody
+  - L2020 land
+  - L2026 land
+  - L2028 land
+  - L2034 land: THE BEST OFFERS is a heading, the count (
+  - L2036 ...and the button says
+  - L2038 land: the stepper's buttons are bordered buttons 26 px or more each way
+  - L2043 land: + moves the best N to
+  - L2047 land: − brings it back to
+  - L2052 land: the ground says
+  - L2055 land: the strip's other figures are a second row:
+  - L2058 land: the worth cards' figures are on the page:
+  - L2060 land:
+  - L2062 land:
+  - L2064 land: Margin and On top of the build are cards of the page
+  - L2074 land: the shares in words of a row add to 100%
+  - L2075 land (the best offers, the ground, what it is worth)
+  - L2085 fixture: an offer to click
+  - L2090 land: a click on offer
+  - L2091 ...its row is lit (its number in the building pink)
+  - L2092 ...and the panel is still the panel, the map on the ground
+  - L2096 land: the pointer on offer
+  - L2099 land: ...and the next page has no offer lit
+  - L2102 land: ...nor the office opened again, the pointer on no row
+  - L2104 land: a click on the city's own ground picks no offer
+  - L2112 fixture: the treasury is empty and an offer needs funding
+  - L2117 land: an offer the city cannot pay says
+  - L2118 land: its price is red and says why, the money held being
+  - L2122 fixture: the vault is empty and the offer needs funding from it
+  - L2125 land: from the vault the figure is the vault's, in dollars (
+  - L2131 fixture: a row of the wide table is short of the vault by a figure as long as they are (
+  - L2132 land wide, from the vault
+  - L2139 fixture: the best five need funding
+  - L2142 land funding: the page is drawn in the panel, the map on the ground
+  - L2144 land funding: it says the gap,
+  - L2147 land funding: every offer's name is on it (
+  - L2148 land funding: no title head in the panel (the path line has the page's name and the way back) and Cancel
+  - L2150 land funding
+  - L2152 land funding: Cancel goes back to the office in the panel, the map on the ground
+  - L2158 land wide: the hero holds the map and nothing is on the ground
+  - L2159 land wide
+  - L2161 land: Esc folds it to the panel, the map on the ground again
+  - L2165 land: Pick on the map lays the map's buying tools over the ground
+  - L2167 land: Esc takes the tools away, to the office in the panel with the map on the ground
+  - L2170 land: the next page has the map on the ground
+  - L2174 fixture: no ground is free
+  - L2176 land: with no ground free the figure is bad and the alarm is a sentence
+  - L2178 ...and it stands above the pay toggle
+  - L2180 land:
+  - L2181 land: nobody waits, and the alarm names nobody
 
 ## ParkingCheck.java - 258 labelled assertions
 

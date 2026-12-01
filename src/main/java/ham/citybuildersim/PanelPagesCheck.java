@@ -90,7 +90,7 @@ import java.util.List;
  *      tier with earners is a row in the panel with the model's wage, kinds short and what its households keep; the retired and the outside are rows each with their count and
  *      month, clickable to their books; a cell opened (a family's, the common one, a retired and two outside) draws its books in both forms with the statement's lines from the
  *      model and nothing out of the panel, the grid's cells and the panel's rows 10 px or more; with none open the panel says where the books will stand and Wide shows
- *      the most common household's, said so, with openCell empty; the head is People then Household money with no arrows; and at the highest taxes the figure turns bad and
+ *      the most common household's, said so, with openCell empty, and a cell whose households have gone is none open in the first draw as in the next; the head is People then Household money with no arrows; and at the highest taxes the figure turns bad and
  *      the verdict says how many kinds are in the red.
  *
  *      HOUSEHOLD MONEY, the lower half (slice C2b): every kind in WHO GOES SHORT is a row with its name, the baskets it got and its voucher, a line
@@ -1630,6 +1630,15 @@ public class PanelPagesCheck {
             }
             b.frame.pageButton(wide ? b.others().get(0)[1] : "× close");
             if (!wide) check(form + ": \"× close\" clears the open cell", b.openKey().isEmpty() && !b.says("× close"), b.openKey());
+            // A cell open whose households have gone (and a key that is no cell) is no cell open, in the draw that finds it and the next one.
+            for (String key : b.emptyCells()) {
+                b.openCell(key);
+                List<String> at = b.words();
+                boolean open = b.openKey().isEmpty(), shut = wide ? b.says(PanelBench.commonHousehold()) && !b.says(PanelBench.quietBooks()) : b.says("Click a household below") && !b.says("× close");
+                b.redraw();
+                check(form + ": the cell " + key + ", with no household in it, is no cell open, and the page is the one with none, the same drawn again", open && shut && b.words().equals(at),
+                        "open \"" + b.openKey() + "\" " + at);
+            }
             b.openCell("");
             held(form);
             if (wide) b.frame.key(KeyCode.ESCAPE);

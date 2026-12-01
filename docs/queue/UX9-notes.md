@@ -104,6 +104,12 @@ KeptCheck: sections 25 to 27's folds of the books pages are gone with the folds;
 prisons with none) has no fold, by the model's own word; `cityInThePanel` (new) draws the seven pages in the panel month after month,
 reshaped, wide and back, each redraw equal to a page built new.
 
+**On the merge with 0.9.244** (UX15): `--fast` (Stale 0 firm) and 38 harnesses of UX9, UX10 and UX15 on the box, all green but KeptCheck 84,
+which found a fault of this batch: an open household whose cell empties put itself away in the middle of Household money's draw, after the
+page had chosen what to show, so that month drew the quiet card and the next draw the most common household's books. It is put away before
+the draw now (`PeopleScreen.closeGone()`, `stands()`); PanelPagesCheck 9 opens four cells with nobody in them in each form (8 red with the put-away
+out), and KeptCheck 82 to 84 on the same city are green with it (one red before).
+
 **After the review (60fce1081)**, on the box: 23 harnesses, all green: PanelPagesCheck, KeptCheck, UiSteadyCheck, FrameCheck,
 MapHooksCheck, NeedsBarCheck, MoneyWordsCheck, NewGameCheck, BooksPanelCheck, CausesOfDeathCheck, FreightViewCheck,
 InfrastructureCheck, HealthCheck, CrimeCheck, LandCheck, MapCheck, AlertsCheck, ChartFitCheck, HungerCheck, HouseholdFlowCheck,

@@ -3626,6 +3626,7 @@ final class PeopleScreen {
         HouseholdAccounts hh = ui.game.getHouseholds();
         HouseholdBalance bal = ui.game.getHouseholdBalance();
         FamilyModel families = ui.game.getFamilies();
+        closeGone(hh, bal, families);
         // With no cell open the books are the most common household's, said so: the half of the page they stand in is not left empty.
         boolean byDefault = openCell.isEmpty();
         shownCell = byDefault ? commonCell(hh, bal, families) : openCell;
@@ -3871,6 +3872,7 @@ final class PeopleScreen {
         HouseholdAccounts hh = ui.game.getHouseholds();
         HouseholdBalance bal = ui.game.getHouseholdBalance();
         FamilyModel families = ui.game.getFamilies();
+        closeGone(hh, bal, families);
         shownCell = openCell;
 
         VBox column = PanelPieces.column();
@@ -4097,10 +4099,13 @@ final class PeopleScreen {
         return c;
     }
 
+    /** The quiet card's first line. */
+    static final String QUIET_BOOKS = "Click a cell to open its books";
+
     /** With no cell open, the books' place says what goes there. */
     VBox quietBooks() {
         VBox c = card(4);
-        c.getChildren().addAll(words("Click a cell to open its books", Palette.SIZE_BODY, Palette.TEXT_LABEL),
+        c.getChildren().addAll(words(QUIET_BOOKS, Palette.SIZE_BODY, Palette.TEXT_LABEL),
                 words("What one household of that kind earned, paid and kept this month, what it has put by and "
                         + "owes, and where its money goes.", Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         return c;
@@ -5511,7 +5516,7 @@ final class PeopleScreen {
         String want = cellKey.substring(4);
         Household cell = null;
         for (Household c : bal.cells()) if (c.key().equals(want)) { cell = c; break; }
-        if (cell == null || cell.households() < .5) { closeCell(cellKey); return null; }
+        if (cell == null || cell.households() < .5) return null;
 
         VBox panel = Kept.column(0);
         panel.setMaxWidth(booksWidth());
@@ -5547,23 +5552,53 @@ final class PeopleScreen {
     }
 
     /**
-     * The month of whichever cell is open, in full.
+     * The open cell's key put away where its households have gone, before a page is drawn: the page is then the one with no cell open, at
+     * once. WHY: statementOf() put it away in the middle of the draw, after the page had chosen what to show, so the month the households
+     * left drew the quiet card and the next draw the most common household's books (KeptCheck 84, on the merge with UX15).
+     */
+    private void closeGone(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
+        if (!openCell.isEmpty() && !stands(openCell, hh, bal, families)) openCell = "";
+    }
+
+    /** Whether the cell under `cellKey` has households now, so books to show: statementOf() draws them where this says so. */
+    private static boolean stands(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
+        if (cellKey.startsWith("OUT:")) {
+            if (bal == null) return false;
+            for (Household c : bal.cells()) if (c.key().equals(cellKey.substring(4))) return c.households() >= .5;
+            return false;
+        }
+        FamilyCell at = FamilyCell.of(cellKey);
+        return at != null && families != null && bal.cell(at.shape(), at.tier(), at.stage()) != null
+                && hh.statementFor(families, at.shape(), at.tier(), at.stage()).households() >= .5;
+    }
+
+    /** A cell of the grid as its key names it ("tier:SHAPE" or "tier:SHAPE:STAGE"). */
+    private record FamilyCell(int row, FamilyStructure shape, AdultStage stage) {
+
+        PayTier tier() { return PayTier.values()[row]; }
+
+        /** ...null for a key that names none. */
+        static FamilyCell of(String cellKey) {
+            String[] parts = cellKey.split(":");
+            try {
+                int row = Integer.parseInt(parts[0]);
+                FamilyStructure shape = FamilyStructure.valueOf(parts[1]);
+                AdultStage stage = parts.length == 3 ? AdultStage.valueOf(parts[2]) : AdultStage.ESTABLISHED;
+                return row < 0 || row >= HouseholdAccounts.RETIRED ? null : new FamilyCell(row, shape, stage);
+            } catch (RuntimeException bad) {
+                return null;
+            }
+        }
+    }
+
+    /**
+     * The month of the cell under `cellKey` (the one open, or the default the page shows with none open), in full; null where it has no households.
      *
      * The detail is one click from anywhere on the grid rather than seven
      * disclosures deep, and it is one panel rather than eleven rows - so the
      * figures behind a cell can be read without losing the grid that made you
      * curious about it.
      */
-    VBox openStatement(HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
-        return statementOf(openCell, hh, bal, families);
-    }
-
-    /** A cell's key put away when its households have gone, if it is the one open: the page then shows the default books. */
-    private void closeCell(String cellKey) {
-        if (cellKey.equals(openCell)) openCell = "";
-    }
-
-    /** ...the books of the cell under `cellKey` (the one open, or the default the page shows with none open), or null. */
     VBox statementOf(String cellKey, HouseholdAccounts hh, HouseholdBalance bal, FamilyModel families) {
         if (cellKey.isEmpty()) return null;
 
@@ -5575,29 +5610,15 @@ final class PeopleScreen {
          */
         if (cellKey.startsWith("OUT:")) return outsideStatement(bal, cellKey);
 
-        if (families == null) return null;
-
-        String[] parts = cellKey.split(":");
-        int tierIndex;
-        FamilyStructure shape;
-        AdultStage stage;
-        try {
-            tierIndex = Integer.parseInt(parts[0]);
-            shape = FamilyStructure.valueOf(parts[1]);
-            stage = parts.length == 3 ? AdultStage.valueOf(parts[2]) : AdultStage.ESTABLISHED;
-        } catch (RuntimeException bad) {
-            closeCell(cellKey);
-            return null;
-        }
-        if (tierIndex < 0 || tierIndex >= HouseholdAccounts.RETIRED) {
-            closeCell(cellKey);
-            return null;
-        }
-
-        PayTier tier = PayTier.values()[tierIndex];
+        FamilyCell at = FamilyCell.of(cellKey);
+        if (at == null || families == null) return null;
+        int tierIndex = at.row();
+        FamilyStructure shape = at.shape();
+        AdultStage stage = at.stage();
+        PayTier tier = at.tier();
         HouseholdAccounts.Statement s = hh.statementFor(families, shape, tier, stage);
         Household own = bal.cell(shape, tier, stage);
-        if (own == null || s.households() < .5) { closeCell(cellKey); return null; }
+        if (own == null || s.households() < .5) return null;
         double left = toDollars(s.left());
 
         VBox panel = Kept.column(0);
