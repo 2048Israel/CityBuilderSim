@@ -20,6 +20,7 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import static ham.citybuildersim.ui.Money.*;
 import static ham.citybuildersim.ui.Statement.*;
@@ -2706,19 +2707,26 @@ final class TradeScreen {
        ===================================================================== */
 
     void currencyPage(VBox page) {
+        boolean narrow = ui.narrowNow();
         ForeignAccounts fx = ui.game.getForeignAccounts();
         HistorySave h = ui.game.getHistorySave();
         // Kept (KP6): each section a scope of its own.
         VBox rate = Kept.scope("rate", this::rateCard);
-        rate.setMinWidth(360);
-        rate.setPrefWidth(400);
-        rate.setMaxWidth(400);
-        HBox hero = Kept.row(TILE_GAP, rate);
-        hero.setAlignment(Pos.TOP_LEFT);
-        if (h.months() >= 2) {
-            hero.getChildren().add(Kept.scope("over time", () -> overTime(h, fx)));
+        if (narrow) {
+            // UX12: in the panel THE RATE has the page's width and the rate over time is a card of its own under it.
+            page.getChildren().add(rate);
+            if (h.months() >= 2) page.getChildren().add(Kept.scope("over time", () -> overTime(h, fx)));
+        } else {
+            rate.setMinWidth(360);
+            rate.setPrefWidth(400);
+            rate.setMaxWidth(400);
+            HBox hero = Kept.row(TILE_GAP, rate);
+            hero.setAlignment(Pos.TOP_LEFT);
+            if (h.months() >= 2) {
+                hero.getChildren().add(Kept.scope("over time", () -> overTime(h, fx)));
+            }
+            page.getChildren().add(hero);
         }
-        page.getChildren().add(hero);
         VBox forces = Kept.scope("forces", this::forcesCard);
         targets.put(FORCES, forces);
         page.getChildren().add(forces);
@@ -2726,19 +2734,23 @@ final class TradeScreen {
         page.getChildren().add(Kept.scope("doing head", () -> sectionHead("WHAT THE RATE IS DOING TO THE CITY", null, null)));
         VBox debt = Kept.scope("debt", this::dollarDebtCard);
         targets.put(DEBT, debt);
-        page.getChildren().add(row(debt, Kept.scope("vault", this::vaultCard)));
-        page.getChildren().add(fold("currency:rule", "the rule the rate follows",
+        VBox held = Kept.scope("vault", this::vaultCard);
+        page.getChildren().add(narrow ? PanelPieces.cards(true, 1, List.of(debt, held)) : row(debt, held));
+        if (narrow) page.getChildren().add(Kept.scope("rule wide", () -> PanelPieces.openWide(ui, "The rule the rate follows.", null)));
+        else page.getChildren().add(fold("currency:rule", "the rule the rate follows",
                 () -> words(RULE, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL)));
     }
 
     /** The rate over time, beside THE RATE: the big chart on the tab's own window, with the notes on what History recorded since which build. */
     private VBox overTime(HistorySave h, ForeignAccounts fx) {
-        TimeChart chart = rateChart(h, rateWindow, true, 794, 230);
+        boolean narrow = ui.narrowNow();
+        TimeChart chart = rateChart(h, rateWindow, true, narrow ? PanelPieces.CARD_WIDE : 794, narrow ? PANEL_RATE_TALL : 230);
         Label title = Kept.label("THE RATE OVER TIME");
         title.setStyle(Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
         title.setMinWidth(Region.USE_PREF_SIZE);
         // Set where it differs: the chart is kept, and its lead already holds this month's title.
         Kept.set(chart.lead().getChildren(), List.of(title));
+        if (narrow) panelToolbar(chart);
         VBox right = Kept.column(6, chart);
         int parity = h.monthsRecorded("fxParity");
         if (parity < h.months()) {
@@ -2748,7 +2760,7 @@ final class TradeScreen {
                             : "Parity is recorded from 0.7.35 on: " + parity + " month" + (parity == 1 ? "" : "s") + " so far.",
                     "Parity is where a basket costs the same here and abroad. History kept the rate from the "
                             + "founding and parity only since 0.7.35, so an older city's parity line starts the "
-                            + "month it was first played in this build.", 790)));
+                            + "month it was first played in this build.", narrow ? PanelPieces.CARD_WIDE : 790)));
         }
         int fair = h.monthsRecorded("fxFair");
         if (fair < h.months()) {
@@ -2759,9 +2771,31 @@ final class TradeScreen {
                     "The fair level is where the fundamentals alone put the currency: parity's trend, the real rate, the "
                             + "vault's cover and the balance, with nothing for the market's swing or any dealing. History "
                             + "kept the rate from the founding and the fair level only from the float on, so an older city's "
-                            + "fair line starts the month it was first played in this build.", 790)));
+                            + "fair line starts the month it was first played in this build.", narrow ? PanelPieces.CARD_WIDE : 790)));
         }
         return right;
+    }
+
+    /** How high the rate's plot is in the panel, under the title, the span chips and the legend. */
+    private static final double PANEL_RATE_TALL = 200;
+
+    /**
+     * UX12: the big chart's toolbar is one row of the title, the legend and the span chips, which crushes the three in the panel's
+     * width. Here it is three lines (the title, the span chips, the legend wrapped) and the foot's hint wraps under the span's
+     * dates. The chart's own nodes are moved, not copied, into parts of the chart's own (made with new, as its own are); once done the toolbar is no longer an HBox and this leaves it alone.
+     */
+    private static void panelToolbar(TimeChart chart) {
+        if (!(chart.getChildren().get(0) instanceof HBox)) return;
+        chart.legend.setPrefWrapLength(PanelPieces.CARD_WIDE);
+        chart.ranges.setAlignment(Pos.CENTER_LEFT);
+        chart.getChildren().set(0, new VBox(6, chart.lead(), chart.ranges, chart.legend));
+        if (chart.getChildren().get(3) instanceof HBox caption && caption.getChildren().size() == 3
+                && caption.getChildren().get(0) instanceof Label hint && caption.getChildren().get(2) instanceof Label span) {
+            hint.setWrapText(true);
+            hint.setMinWidth(0);
+            hint.setMaxWidth(Double.MAX_VALUE);
+            chart.getChildren().set(3, new VBox(2, span, hint));
+        }
     }
 
     /**
@@ -2779,10 +2813,13 @@ final class TradeScreen {
         Label per = words("per " + Currency.FOREIGN_SYMBOL, 13, Palette.TEXT_LABEL);
         HBox big = Kept.row(6, rate, per);
         big.setAlignment(Pos.BASELINE_LEFT);
-        VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "THE RATE", RATE_INFO, null), big, muted(oneOfOurs()));
-        // Kept (KP6): what is drawn only sometimes is a scope of its own, so it shifts no node after it.
+        boolean narrow = ui.narrowNow();
+        // UX12: in the panel the one line says the month's move too, and the key to reading it is the (i)'s.
         String moved = rateMove();
-        if (moved != null) c.getChildren().add(Kept.scope("moved", () -> muted(moved)));
+        VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "THE RATE", RATE_INFO, null), big,
+                muted(narrow && moved != null ? oneOfOurs() + " · " + moved : oneOfOurs()));
+        // Kept (KP6): what is drawn only sometimes is a scope of its own, so it shifts no node after it.
+        if (moved != null && !narrow) c.getChildren().add(Kept.scope("moved", () -> muted(moved)));
         // AN2: the D$ the traded goods are struck at (AN1), and how far it trails the rate - a scope of its own, drawn once something is struck.
         double struck = ui.game.getEconomyManager().getStruckRate(), gap = ui.game.struckFromRate();
         if (struck > 0) {
@@ -2792,8 +2829,11 @@ final class TradeScreen {
                         : farFrom(gap, "the rate") + ", closing " + String.format("1/%.0f", 1 / EconomyManager.PASS_THROUGH) + " of the gap a month"));
             });
         }
-        addRegimeLine(c);
-        c.getChildren().add(Kept.scope("rising", () -> muted("A rising figure is a cheaper " + sym() + ": " + Currency.FOREIGN_SYMBOL + "1 costs more of it.")));
+        if (narrow) addRegimeRow(c);
+        else {
+            addRegimeLine(c);
+            c.getChildren().add(Kept.scope("rising", () -> muted("A rising figure is a cheaper " + sym() + ": " + Currency.FOREIGN_SYMBOL + "1 costs more of it.")));
+        }
         // D29 (WN6): the other US dollar, the real 2015 one the nations' output is counted in, and the D$'s real effective rate against the partners'.
         double real = ui.game.dollarsPer2015Usd(), effective = ui.game.realEffectiveRate();
         if (Double.isFinite(real)) {
@@ -2814,23 +2854,54 @@ final class TradeScreen {
         double[] edges = {(s - f) / (2 * s), (s - w) / (2 * s), (s + w) / (2 * s), (s + f) / (2 * s), 1};
         String[] tones = {Palette.BAD, Palette.WARN, Palette.TEXT_SPENT, Palette.WARN, Palette.BAD};
         // ...the two gauges, each a scope of its own: their lines say nothing ("") where the card line elsewhere says a figure.
+        // UX12: in the panel the verdict is at the right of the gauge's name, and the mark says its own figure.
         Kept.scope("against parity", () -> {
-            c.getChildren().add(cardLine("Against parity (rent held to a third)", "", null, parityLineInfo(fx)));
+            if (narrow) c.getChildren().add(gaugeLine("Against parity (rent held to a third)", parityLineInfo(fx),
+                    chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level))));
+            else c.getChildren().add(cardLine("Against parity (rent held to a third)", "", null, parityLineInfo(fx)));
             c.getChildren().add(bandTrack(gaugeAt(dev), edges, tones,
-                    List.of(new Tick(.5, Palette.TEXT_LABEL, 1, "parity", "parity " + perUsd(fx.getParity()))), 0, 12, false));
+                    List.of(new Tick(.5, Palette.TEXT_LABEL, 1, narrow ? "parity " + Money.write(fxRate(fx.getParity())) : "parity",
+                            "parity " + perUsd(fx.getParity()))), 0, 12, false));
             c.getChildren().add(gaugeEnds());
-            c.getChildren().add(chips(chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level))));
+            if (!narrow) c.getChildren().add(chips(chip(parityWords(fx), level == 0 ? Palette.TEXT_MUTED : parityTone(level))));
         });
         double off = fx.deviationFromFair();
         Kept.scope("against fair", () -> {
-            c.getChildren().add(cardLine("Against the fair level", "", null, FAIR_INFO));
+            if (narrow) c.getChildren().add(gaugeLine("Against the fair level", FAIR_INFO, chip(farFrom(off, "the fair level"), Palette.TEXT_MUTED)));
+            else c.getChildren().add(cardLine("Against the fair level", "", null, FAIR_INFO));
             c.getChildren().add(bandTrack(gaugeAt(off), new double[] {1}, new String[] {Palette.TEXT_SPENT},
-                    List.of(new Tick(.5, Palette.TEXT_LABEL, 1, "fair level", "the fair level " + perUsd(fx.getFairLevel()))),
+                    List.of(new Tick(.5, Palette.TEXT_LABEL, 1, narrow ? "the fair level " + Money.write(fxRate(fx.getFairLevel())) : "fair level",
+                            "the fair level " + perUsd(fx.getFairLevel()))),
                     0, 12, false));
             c.getChildren().add(gaugeEnds());
-            c.getChildren().add(chips(chip(farFrom(off, "the fair level"), Palette.TEXT_MUTED)));
+            if (!narrow) c.getChildren().add(chips(chip(farFrom(off, "the fair level"), Palette.TEXT_MUTED)));
         });
         return c;
+    }
+
+    /** A gauge's name with its (i) and its verdict chip at the right of them, in the panel (UX12). */
+    private static HBox gaugeLine(String name, String info, Node verdict) {
+        Label what = words(name, Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
+        HBox.setHgrow(what, Priority.ALWAYS);
+        what.setMaxWidth(Double.MAX_VALUE);
+        HBox row = Kept.row(Palette.GAP, what, infoButton(info, true), verdict);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /** The regime's line with its door to Policy at its right, in the panel (UX12); nothing under Lean. */
+    private void addRegimeRow(VBox card) {
+        String regime = regimeLine();
+        if (regime == null) return;
+        card.getChildren().add(Kept.scope("regime row", () -> {
+            Label l = muted(regime);
+            l.setMaxWidth(Double.MAX_VALUE);
+            HBox.setHgrow(l, Priority.ALWAYS);
+            HBox both = Kept.row(Palette.GAP, l, doorPill("Policy › The currency", Icons.POLICY, Palette.MONEY,
+                    () -> ui.policyScreen.open(PolicyScreen.MONEY, PolicyScreen.CURRENCY_PAGE)));
+            both.setAlignment(Pos.CENTER_LEFT);
+            return both;
+        }));
     }
 
     /** Where a deviation sits on the two gauges, 0 to 1 across: the centre at nothing, PARITY_SCALE either side at the ends. */
@@ -2907,10 +2978,12 @@ final class TradeScreen {
      */
     VBox forcesCard() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "WHAT MOVED IT THIS MONTH", FORCES_INFO,
-                quiet("percentage points of the rate")));
+        boolean narrow = ui.narrowNow();
+        // UX12: in the panel the title has its line and the quiet words are under it.
+        VBox c = narrow ? card(cardHead(Icons.EXCHANGE, Palette.MONEY, "WHAT MOVED IT THIS MONTH", FORCES_INFO, null), quiet("percentage points of the rate"))
+                : card(cardHead(Icons.EXCHANGE, Palette.MONEY, "WHAT MOVED IT THIS MONTH", FORCES_INFO, quiet("percentage points of the rate")));
         if (fx.isPinned()) {
-            c.getChildren().add(Kept.scope("pinned", () -> line("The rate is pinned: nothing moved it.", "Nothing moved it, because the treasury has "
+            c.getChildren().add(Kept.scope("pinned", () -> said("The rate is pinned: nothing moved it.", "Nothing moved it, because the treasury has "
                     + "promised it will not move. While the pin holds there is no market, no dealing and no trend to feel.")));
             return c;
         }
@@ -2918,10 +2991,89 @@ final class TradeScreen {
         double scale = .005;
         for (Force f : rows) if (Double.isFinite(f.value())) scale = Math.max(scale, Math.abs(f.value()));
         final double barScale = scale;
-        c.getChildren().add(Kept.scope("bars", () -> divergingBars(rows, barScale * 1.05, 420, 96, Palette.MONEY_LIGHT, Palette.MONEY,
-                "‹ the " + sym() + " stronger", "the " + sym() + " weaker ›", TradeScreen::pointsOfRate)));
+        if (narrow) {
+            VBox forces = Kept.column(7);
+            forces.getChildren().add(Kept.scope("heads", TradeScreen::forceHeads));
+            for (Force f : rows) forces.getChildren().add(Kept.scope("force:" + f.name(), () -> forceRow(f, barScale * 1.05)));
+            c.getChildren().add(forces);
+        } else {
+            c.getChildren().add(Kept.scope("bars", () -> divergingBars(rows, barScale * 1.05, 420, 96, Palette.MONEY_LIGHT, Palette.MONEY,
+                    "‹ the " + sym() + " stronger", "the " + sym() + " weaker ›", TradeScreen::pointsOfRate)));
+        }
         c.getChildren().add(Kept.scope("gate", () -> chips(chipInfo(gateWords(fx), Palette.TEXT_LABEL, GATE_INFO))));
         return c;
+    }
+
+    /** The width of a force's bar in the panel, its centre line in the middle, and of its figure. */
+    private static final double FORCE_LANE = 104, FORCE_FIGURE = 64;
+
+    /** The words over the bars' lane in the panel: which way each side of the centre line is (UX12). */
+    private static HBox forceHeads() {
+        Label stronger = words("‹ stronger", Palette.SIZE_CAPTION, Palette.TEXT_MUTED), weaker = words("weaker ›", Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+        stronger.setMinWidth(Region.USE_PREF_SIZE);
+        weaker.setMinWidth(Region.USE_PREF_SIZE);
+        Region gap = Kept.region(), middle = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox.setHgrow(middle, Priority.ALWAYS);
+        HBox lane = Kept.row(0, stronger, middle, weaker);
+        lane.setMinWidth(FORCE_LANE);
+        lane.setPrefWidth(FORCE_LANE);
+        lane.setMaxWidth(FORCE_LANE);
+        Region figure = Kept.region();
+        figure.setMinWidth(FORCE_FIGURE);
+        figure.setPrefWidth(FORCE_FIGURE);
+        figure.setMaxWidth(FORCE_FIGURE);
+        HBox row = Kept.row(Palette.GAP, gap, lane, figure);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
+    }
+
+    /**
+     * One force in the panel (UX12): its name with its (i), which holds the month's sentence and what the force is, and at the right a
+     * small bar about a centre line, to the left where it made the {@code D$} stronger, and its points of the rate.
+     */
+    private static HBox forceRow(Force f, double scale) {
+        Label name = f.total() ? wordsIn(f.name(), Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD))
+                : words(f.name(), Palette.SIZE_LABEL + 1, Palette.TEXT_BODY);
+        HBox.setHgrow(name, Priority.ALWAYS);
+        name.setMaxWidth(Double.MAX_VALUE);
+        String whole = f.line() == null ? f.info() : f.info() == null ? f.line() : f.line() + "\n\n" + f.info();
+        double half = FORCE_LANE / 2, v = Double.isFinite(f.value()) ? f.value() : 0;
+        double len = Math.min(half - 1, Math.round(Math.abs(v) / scale * half));
+        Region track = Kept.region();
+        track.setStyle("-fx-background-color: " + Palette.CONTROL + "; -fx-background-radius: 3;");
+        track.setMinSize(FORCE_LANE, 14);
+        track.setPrefSize(FORCE_LANE, 14);
+        track.setMaxSize(FORCE_LANE, 14);
+        Region bar = Kept.region();
+        bar.setStyle("-fx-background-color: " + (f.total() ? Palette.MONEY : Palette.MONEY_LIGHT) + "; -fx-background-radius: 2;");
+        bar.setMinSize(len, 10);
+        bar.setPrefSize(len, 10);
+        bar.setMaxSize(len, 10);
+        bar.setVisible(len >= .5);
+        Region axis = Kept.region();
+        axis.setStyle("-fx-background-color: " + Palette.TEXT_SPENT + ";");
+        axis.setMinSize(2, 14);
+        axis.setPrefSize(2, 14);
+        axis.setMaxSize(2, 14);
+        StackPane lane = Kept.stack(track, axis, bar);
+        lane.setAlignment(Pos.CENTER_LEFT);
+        axis.setTranslateX(half - 1);
+        bar.setTranslateX(v < 0 ? half - 1 - len : half + 1);
+        lane.setMinWidth(FORCE_LANE);
+        lane.setPrefWidth(FORCE_LANE);
+        lane.setMaxWidth(FORCE_LANE);
+        Label figure = Kept.label(pointsOfRate(f.value()));
+        figure.setStyle(Palette.figure(Palette.SIZE_LABEL, f.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
+        figure.setMinWidth(FORCE_FIGURE);
+        figure.setPrefWidth(FORCE_FIGURE);
+        figure.setMaxWidth(FORCE_FIGURE);
+        figure.setAlignment(Pos.CENTER_RIGHT);
+        HBox row = Kept.row(Palette.GAP, name);
+        if (whole != null) row.getChildren().add(Kept.scope("info", () -> infoButton(whole, true)));
+        row.getChildren().addAll(lane, figure);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /**
@@ -3251,21 +3403,55 @@ final class TradeScreen {
      */
     VBox fundamentalsCard() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
-        VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "WHERE THE FUNDAMENTALS HOLD IT", FUNDAMENTALS_INFO,
-                quiet(Currency.FOREIGN_SYMBOL + "1 in " + sym() + ", built up step by step")));
-        if (fx.isPinned()) {
-            c.getChildren().add(Kept.scope("pinned", () -> line("The rate is pinned: these steps are not driving it. Left to the fundamentals the "
+        boolean narrow = ui.narrowNow();
+        List<FairStep> steps = fx.isPinned() ? null : fairSteps();
+        double base = steps == null ? 1 : fairBase(steps);
+        String hint = Currency.FOREIGN_SYMBOL + "1 in " + sym() + ", built up step by step";
+        String barsStart = "Bars start at " + Money.write(fxRate(base)) + ", on a log scale: a cheaper " + sym() + " is a longer bar.";
+        // UX12: in the panel the title has its line, the quiet words are under it and the note on the bars is behind the (i).
+        VBox c = narrow ? card(cardHead(Icons.EXCHANGE, Palette.MONEY, "WHERE THE FUNDAMENTALS HOLD IT",
+                        steps == null ? FUNDAMENTALS_INFO : FUNDAMENTALS_INFO + "\n\n" + barsStart, null), quiet(hint))
+                : card(cardHead(Icons.EXCHANGE, Palette.MONEY, "WHERE THE FUNDAMENTALS HOLD IT", FUNDAMENTALS_INFO, quiet(hint)));
+        if (steps == null) {
+            c.getChildren().add(Kept.scope("pinned", () -> said("The rate is pinned: these steps are not driving it. Left to the fundamentals the "
                     + sym() + " would stand at " + Money.write(fxRate(fx.getFairLevel())) + " per " + Currency.FOREIGN_SYMBOL + ".",
                     null)));
             return c;
         }
-        List<FairStep> steps = fairSteps();
-        double base = fairBase(steps);
-        c.getChildren().add(Kept.scope("table", () -> fairTable(steps, base)));
-        c.getChildren().add(Kept.scope("bars start", () -> muted("Bars start at " + Money.write(fxRate(base)) + ", on a log scale: a cheaper " + sym()
-                + " is a longer bar.")));
+        c.getChildren().add(Kept.scope("table", () -> narrow ? fairRows(steps, base) : fairTable(steps, base)));
+        if (!narrow) c.getChildren().add(Kept.scope("bars start", () -> muted(barsStart)));
         c.getChildren().add(Kept.scope("fade", () -> line(fadeSentence(), null)));
         return c;
+    }
+
+    /**
+     * The steps in the panel (UX12): a step a row - its name, its (i) holding what it does, the rate after it at the right - and under it
+     * its thin bar on the same log scale across the card. The steps are a table of rates, not a waterfall of amounts, so WalkRows is not it.
+     */
+    Node fairRows(List<FairStep> steps, double base) {
+        double hi = base;
+        for (FairStep r : steps) if (r.after() > 0) hi = Math.max(hi, r.after());
+        double span = Math.log(hi / base);
+        VBox rows = Kept.column(7);
+        int at = 0;
+        for (FairStep r : steps) {
+            int place = at++;
+            rows.getChildren().add(Kept.scope("step:" + place + (r.what() == null ? "/plain" : ""), () -> {
+                Label name = r.total() ? wordsIn(r.name(), Palette.strong(Palette.SIZE_LABEL + 1, Palette.TEXT_HEAD))
+                        : words(r.name(), Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL);
+                HBox.setHgrow(name, Priority.ALWAYS);
+                name.setMaxWidth(Double.MAX_VALUE);
+                Label after = figure(Money.write(fxRate(r.after())), Palette.SIZE_LABEL + 1, r.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL);
+                HBox head = Kept.row(Palette.GAP, name);
+                if (r.what() != null) head.getChildren().add(Kept.scope("info", () -> infoButton(r.what(), true)));
+                head.getChildren().add(after);
+                head.setAlignment(Pos.CENTER_LEFT);
+                double len = r.after() > 0 && span > 0 ? Math.max(0, Math.log(r.after() / base)) : 0;
+                return Kept.column(3, head, segmentBar(List.of(Segment.of(len, r.total() ? Palette.MONEY : Palette.MONEY_LIGHT)),
+                        span > 0 ? span : 1, null, 0, 8));
+            }));
+        }
+        return rows;
     }
 
     /**
@@ -3426,6 +3612,12 @@ final class TradeScreen {
     /** THE DOLLAR DEBT (the spec's Q4): owed abroad in US$, what that is at this rate, and what the currency did to it - or one line when nothing is owed. */
     VBox dollarDebtCard() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
+        // UX12: in the panel a debt that is nothing is one line, with no head over it.
+        if (ui.narrowNow() && !(fx.getForeignDebt() > 0)) {
+            return Kept.scope("one line", () -> card(said("Nothing is owed abroad, so the rate cannot make the city's debt bigger.",
+                    "Nothing is owed abroad, so the rate cannot make the city's debt bigger. It still decides what imports "
+                            + "cost and what exports earn.")));
+        }
         VBox c = card(cardHead(Icons.PAPER, Palette.MONEY, "THE DOLLAR DEBT", null, null));
         if (!(fx.getForeignDebt() > 0)) {
             c.getChildren().add(Kept.scope("nothing owed", () -> line("Nothing is owed abroad, so the rate cannot make the city's debt bigger.",
@@ -3458,6 +3650,11 @@ final class TradeScreen {
     /** THE VAULT (E2): its dollars, what they are worth at this rate, and what the currency did to them - a door to The reserves. */
     VBox vaultCard() {
         ForeignAccounts fx = ui.game.getForeignAccounts();
+        // UX12: in the panel a vault with no dollars in it is one line, not two of nothing.
+        if (ui.narrowNow() && !(fx.getReservesUsd() > 0)) {
+            return Kept.scope("one line", () -> card(cardHead(Icons.SAFE, Palette.MONEY, "THE VAULT", VAULT_MOVED_INFO, null),
+                    muted("The vault holds no dollars."), doorPill("The reserves", Icons.SAFE, Palette.MONEY, () -> open(RESERVES))));
+        }
         VBox c = card(cardHead(Icons.SAFE, Palette.MONEY, "THE VAULT", VAULT_MOVED_INFO, null),
                 cardLine("in the vault", usdFull(fx.getReservesUsd()), null),
                 cardLine("worth at home, at this rate", dFull(fx.getReserves()), null));

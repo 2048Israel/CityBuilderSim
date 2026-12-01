@@ -137,6 +137,10 @@ final class PartnersPage {
     private void tablePage(VBox page) {
         PartnersView.Table table = PartnersView.table(game(), span);
         page.getChildren().add(Kept.scope("who", () -> whoCard(table)));
+        // UX12: the columns the panel leaves out are the wide page's, one door under the table.
+        if (ui.narrowNow() && !table.rows().isEmpty()) {
+            page.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, "Each nation's money, its rate, the haul and the distance.", null)));
+        }
         Kept.scope("next", () -> nextSection(page));
     }
 
@@ -154,11 +158,15 @@ final class PartnersPage {
             span = "Month".equals(name) ? PartnersView.Span.MONTH : PartnersView.Span.YEAR;
             trade.showForeignMenu();
         }));
-        pick.setAlignment(Pos.CENTER_RIGHT);
+        boolean narrow = ui.narrowNow();
+        pick.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
         pick.setPrefWrapLength(180);
-        HBox right = Kept.row(Palette.GAP, quiet(month ? "the month last counted" : "the year so far, " + table.year()), pick);
-        right.setAlignment(Pos.CENTER_RIGHT);
-        VBox c = card(cardHead(Icons.FLAG, Palette.BUSINESS, "WHO WE TRADE WITH", whoInfo(), right));
+        Label when = quiet(month ? "the month last counted" : "the year so far, " + table.year());
+        // UX12: in the panel the title has its line and the toggle is under it.
+        HBox right = narrow ? Kept.row(Palette.GAP, pick, when) : Kept.row(Palette.GAP, when, pick);
+        right.setAlignment(narrow ? Pos.CENTER_LEFT : Pos.CENTER_RIGHT);
+        VBox c = narrow ? card(cardHead(Icons.FLAG, Palette.BUSINESS, "WHO WE TRADE WITH", whoInfo(), null), right)
+                : card(cardHead(Icons.FLAG, Palette.BUSINESS, "WHO WE TRADE WITH", whoInfo(), right));
         List<PartnersView.Row> rows = table.rows();
         if (rows.isEmpty()) {
             c.getChildren().add(Kept.scope("nothing crossed", () -> line(month ? "Nothing crossed the city's edge to a nation in the month last counted."
@@ -170,7 +178,7 @@ final class PartnersPage {
         boolean land = false;
         for (PartnersView.Row r : rows) land |= Double.isFinite(r.landFactor());
         final boolean withLand = land;
-        c.getChildren().add(Kept.scope("rows", () -> table(shown, withLand)));
+        c.getChildren().add(Kept.scope("rows", () -> narrow ? panelTable(shown) : table(shown, withLand)));
         if (shown.size() < rows.size()) {
             c.getChildren().add(Kept.scope("more", () -> door("+ " + (rows.size() - shown.size()) + " more nations", Palette.ACCENT, () -> {
                 trade.openLines.add("partners:all");
@@ -230,6 +238,47 @@ final class PartnersPage {
         return table;
     }
 
+    /** The width of the panel's table's three figure columns. */
+    private static final double PANEL_FIGURE = 76;
+
+    /** The table in the panel (UX12): the nation (a door), what we sold it, what we bought, and the balance of the two. */
+    private GridPane panelTable(List<PartnersView.Row> rows) {
+        GridPane table = Kept.grid();
+        table.setHgap(8);
+        table.setVgap(6);
+        javafx.scene.layout.ColumnConstraints name = new javafx.scene.layout.ColumnConstraints();
+        name.setHgrow(Priority.ALWAYS);
+        name.setMinWidth(0);
+        Kept.columns(table).add(name);
+        for (int i = 0; i < 3; i++) Kept.columns(table).add(new javafx.scene.layout.ColumnConstraints(PANEL_FIGURE, PANEL_FIGURE, PANEL_FIGURE));
+        String[] heads = {"nation", "we sold it", "we bought", "balance"};
+        for (int i = 0; i < heads.length; i++) {
+            Label head = Kept.label(heads[i]);
+            head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            GridPane.setHalignment(head, i == 0 ? javafx.geometry.HPos.LEFT : javafx.geometry.HPos.RIGHT);
+            table.add(head, i, 0);
+        }
+        int at = 1;
+        for (PartnersView.Row r : rows) {
+            final int line = at++;
+            Kept.scope("nation:" + r.nation(), () -> {
+                table.add(nationLink(r.name(), r.nation()), 0, line);
+                table.add(figureCell(r.sold() > 0 ? trade.d(r.sold()) : "–", r.sold() > 0), 1, line);
+                table.add(figureCell(r.bought() > 0 ? trade.d(r.bought()) : "–", r.bought() > 0), 2, line);
+                table.add(figureCell(trade.signedD(r.sold() - r.bought()), true), 3, line);
+            });
+        }
+        return table;
+    }
+
+    private static Label figureCell(String words, boolean there) {
+        Label l = Kept.label(words);
+        l.setStyle(Palette.figure(Palette.SIZE_LABEL, there ? Palette.TEXT_HEAD : Palette.TEXT_MUTED));
+        l.setMinWidth(Region.USE_PREF_SIZE);
+        GridPane.setHalignment(l, javafx.geometry.HPos.RIGHT);
+        return l;
+    }
+
     /** The line under the table: how many nations, the sums, and the trade that no partner took. */
     private String totals(PartnersView.Table table, boolean month) {
         PartnersView.Totals t = table.totals();
@@ -254,6 +303,7 @@ final class PartnersPage {
         l.setStyle(l.isHover() ? over : rest);
         l.setMinWidth(0);
         l.setMaxWidth(Double.MAX_VALUE);
+        l.setWrapText(ui.narrowNow());
         Kept.give(l.onMouseEnteredProperty(), e -> l.setStyle(over));
         Kept.give(l.onMouseExitedProperty(), e -> l.setStyle(rest));
         Kept.give(l.onMouseClickedProperty(), e -> {
@@ -330,16 +380,20 @@ final class PartnersPage {
         // buyer's, a chart or none) - and each card a scope of its own within it.
         Kept.scope("good:" + good.name(), () -> {
             page.getChildren().add(Kept.scope("next", () -> nextCard(goods, board)));
-            page.getChildren().add(row(Kept.scope("sell now", () -> sellNowCard(board)), Kept.scope("band", () -> bandCard(board)),
-                    Kept.scope("moves", () -> movesCard(board))));
+            VBox sell = Kept.scope("sell now", () -> sellNowCard(board)), band = Kept.scope("band", () -> bandCard(board)),
+                    moves = Kept.scope("moves", () -> movesCard(board));
+            page.getChildren().add(ui.narrowNow() ? PanelPieces.cards(true, 1, List.of(sell, band, moves)) : row(sell, band, moves));
         });
     }
 
     /** WHERE THE NEXT UNIT GOES: the good's chips, the chart, its key. */
     private VBox nextCard(PartnersView.Goods goods, PartnersView.GoodBoard board) {
         Good g = board.good();
-        VBox c = card(cardHead(Icons.ofGood(g), Palette.BUSINESS, "WHERE THE NEXT " + g.unit().toUpperCase() + " GOES", NEXT_INFO,
-                quiet(g.label() + " · what the next one nets here, by how much we sell")));
+        boolean narrow = ui.narrowNow();
+        // UX12: in the panel the title has its line, and the good is said by its chips and the chart's caption.
+        String title = "WHERE THE NEXT " + g.unit().toUpperCase() + " GOES";
+        VBox c = narrow ? card(cardHead(Icons.ofGood(g), Palette.BUSINESS, title, NEXT_INFO, null))
+                : card(cardHead(Icons.ofGood(g), Palette.BUSINESS, title, NEXT_INFO, quiet(g.label() + " · what the next one nets here, by how much we sell")));
         c.getChildren().add(Kept.scope("chips", () -> goodChips(goods, g)));
         WorldMarket.Curve curve = board.curve();
         List<WorldMarket.Curve.Point> pts = curve.points();
@@ -366,10 +420,42 @@ final class PartnersPage {
         for (WorldMarket.Curve.Sink s : curve.nextBuyers(sold, 12)) joins.add(new CurveChart.Join(s.joinsAtShare(), nations.name(s.buyer())));
         // Kept (KP6): the chart is made once in its scope and told its figures at every draw (set()), laid out again only where one moved.
         CurveChart chart = Kept.of(CurveChart.class, CurveChart::new);
+        chart.plain(narrow);
         chart.set(xs, net, world, city, joins, trade::unitD, PartnersPage::tickWords);
         c.getChildren().add(chart);
-        c.getChildren().add(Kept.scope("key", this::chartKey));
+        if (narrow) {
+            // UX12: the words the chart would hang over the line are the key's: where we sold, and the buyers that join, by their place.
+            StringBuilder next = new StringBuilder();
+            for (int i = 0; i < Math.min(3, joins.size()); i++) {
+                next.append(i > 0 ? ", " : "").append(joins.get(i).name()).append(" at ").append(shareWords(joins.get(i).share()));
+            }
+            String sells = city == null ? null : city.words().replaceFirst("^we sold ", ""), buyers = joins.isEmpty() ? null : next.toString();
+            c.getChildren().add(Kept.scope("key", () -> panelKey(sells, buyers)));
+        } else {
+            c.getChildren().add(Kept.scope("key", this::chartKey));
+        }
         return c;
+    }
+
+    /** The chart's key in the panel (UX12): one entry a line, the words of the dot and of the ticks in theirs, each wrapping at the card's width. */
+    private Node panelKey(String sold, String joins) {
+        VBox key = Kept.column(4, lineKey(Palette.BUSINESS, false, "what the next one nets, as we sell more"),
+                lineKey(Palette.BUSINESS_LIGHT, true, "the same once the world's prices have answered"));
+        key.getChildren().add(Kept.scope("dot", () -> keyWords(Palette.TEXT_HEAD, sold == null ? "where we sold last month" : "where we sold last month: " + sold)));
+        key.getChildren().add(Kept.scope("ticks", () -> keyWords(Palette.TEXT_MUTED, joins == null ? "where the next buyers join"
+                : "where the next buyers join: " + joins + " of the world's use")));
+        return key;
+    }
+
+    private static HBox keyWords(String colour, String words) {
+        HBox entry = Pieces.keySwatch(colour, words, false, Palette.SIZE_LABEL);
+        for (Node n : entry.getChildren()) {
+            if (n instanceof Label l) {
+                l.setWrapText(true);
+                l.setMinWidth(0);
+            }
+        }
+        return entry;
     }
 
     /** The chips: the goods the city sold abroad (the first few), the good chosen, and "every good" to open the rest. */
@@ -437,6 +523,11 @@ final class PartnersPage {
         });
     }
 
+    /** A card whose head has `right` at its right on the wide page; in the panel the title has its line and `right` is under it (UX12). */
+    private VBox headed(String svg, String colour, String title, String info, Node right) {
+        return ui.narrowNow() && right != null ? card(cardHead(svg, colour, title, info, null), right) : card(cardHead(svg, colour, title, info, right));
+    }
+
     /* ----- AT WHAT WE SELL NOW ----- */
 
     /** AT WHAT WE SELL NOW (or, for a good the city only buys, WHO SELLS IT TO US). */
@@ -453,8 +544,8 @@ final class PartnersPage {
         WorldMarket.Curve curve = b.curve();
         Nations nations = game().getNations();
         Good g = b.good();
-        VBox c = card(cardHead(Icons.ofGood(g), Palette.BUSINESS, "AT WHAT WE SELL NOW", SELL_INFO,
-                quiet(b.exportUnits() > 0 ? volume(b.exportUnits(), g) + " a month" : "nothing sold last month")));
+        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "AT WHAT WE SELL NOW", SELL_INFO,
+                quiet(b.exportUnits() > 0 ? volume(b.exportUnits(), g) + " a month" : "nothing sold last month"));
         double x = b.exportUnits();
         if (!(x > 0)) {
             WorldMarket.Curve.Sink first = curve.sinks().get(0);
@@ -479,9 +570,10 @@ final class PartnersPage {
             final double restShare = rest;
             c.getChildren().add(Kept.scope("more buyers", () -> muted("+ " + (taking.size() - shown) + " more buyers, " + shareOfSale(restShare) + " between them, netting the same.")));
         }
-        c.getChildren().add(Kept.scope("same", () -> line("Every buyer nets the same: we sell to each until the next unit would net more somewhere else.", null)));
+        // UX12: in the panel what the (i) says, and the next buyers the chart's key names, are not said again here.
+        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("Every buyer nets the same: we sell to each until the next unit would net more somewhere else.", null)));
         List<WorldMarket.Curve.Sink> next = curve.nextBuyers(x, 3);
-        if (!next.isEmpty()) {
+        if (!next.isEmpty() && !ui.narrowNow()) {
             StringBuilder s = new StringBuilder("Next to buy: ");
             for (int i = 0; i < next.size(); i++) {
                 if (i > 0) s.append(", ");
@@ -540,8 +632,8 @@ final class PartnersPage {
         WorldMarket.Curve curve = b.curve();
         Nations nations = game().getNations();
         Good g = b.good();
-        VBox c = card(cardHead(Icons.ofGood(g), Palette.BUSINESS_DARK, "WHO SELLS IT TO US", BUY_INFO,
-                quiet(b.importUnits() > 0 ? volume(b.importUnits(), g) + " a month" : "nothing bought last month")));
+        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS_DARK, "WHO SELLS IT TO US", BUY_INFO,
+                quiet(b.importUnits() > 0 ? volume(b.importUnits(), g) + " a month" : "nothing bought last month"));
         if (curve.sellers().isEmpty()) {
             c.getChildren().add(Kept.scope("nobody", () -> line("Nobody abroad sells it to this city, and the city sells none abroad.", null)));
             return c;
@@ -564,9 +656,9 @@ final class PartnersPage {
             c.getChildren().add(Kept.scope("seller:" + p.nation(), () -> cardLine(nations.name(p.nation()) + " · " + shareOfSale(p.share()), "lands at " + cost, null)));
         }
         if (from.size() > shown) c.getChildren().add(Kept.scope("more sellers", () -> muted("+ " + (from.size() - shown) + " more sellers at the same landed cost.")));
-        c.getChildren().add(Kept.scope("same", () -> line("Every seller asks the same landed: we buy from each until the next unit would cost less somewhere else.", null)));
+        if (!ui.narrowNow()) c.getChildren().add(Kept.scope("same", () -> line("Every seller asks the same landed: we buy from each until the next unit would cost less somewhere else.", null)));
         int taking = level.taking();
-        if (taking < curve.sellers().size()) {
+        if (taking < curve.sellers().size() && !ui.narrowNow()) {
             StringBuilder s = new StringBuilder("Next to sell: ");
             List<WorldMarket.Curve.Seller> next = curve.sellers().subList(taking, Math.min(curve.sellers().size(), taking + 3));
             for (int i = 0; i < next.size(); i++) {
@@ -584,7 +676,7 @@ final class PartnersPage {
     private VBox bandCard(PartnersView.GoodBoard b) {
         Nations nations = game().getNations();
         Good g = b.good();
-        VBox c = card(cardHead(Icons.ofGood(g), Palette.ORE, "THE BAND THIS MONTH", BAND_INFO, quiet(Money.ours() + " a " + g.unit())));
+        VBox c = headed(Icons.ofGood(g), Palette.ORE, "THE BAND THIS MONTH", BAND_INFO, quiet(Money.ours() + " a " + g.unit()));
         boolean any = false;
         // Kept (KP6): a row a figure the market has, a scope keyed by its name, which the rows that come and go leave alone.
         if (Double.isFinite(b.floor())) {
@@ -611,8 +703,10 @@ final class PartnersPage {
         return c;
     }
 
-    private static VBox bandRow(String name, String figure, String reason) {
-        return Kept.scope("band:" + name, () -> {
+    /** A figure of the band with where it comes from: under it on the wide page, behind its (i) in the panel (UX12). */
+    private Node bandRow(String name, String figure, String reason) {
+        return Kept.<Node>scope("band:" + name, () -> {
+            if (ui.narrowNow()) return cardLine(name, figure, null, reason);
             HBox top = cardLine(name, figure, null);
             return Kept.column(1, top, muted(reason));
         });
@@ -623,7 +717,7 @@ final class PartnersPage {
     /** WHAT MOVES IT: our own selling, the world's answer, the freight to the first buyer, each a small diverging line in D$ a unit. */
     private VBox movesCard(PartnersView.GoodBoard b) {
         Good g = b.good();
-        VBox c = card(cardHead(Icons.ofGood(g), Palette.BUSINESS, "WHAT MOVES IT", MOVES_INFO, quiet(Money.ours() + " a " + g.unit() + " off what the next one nets")));
+        VBox c = headed(Icons.ofGood(g), Palette.BUSINESS, "WHAT MOVES IT", MOVES_INFO, quiet(Money.ours() + " a " + g.unit() + " off what the next one nets"));
         PartnersView.Moves m = b.moves();
         List<Pieces.Force> rows = new ArrayList<>();
         double scale = 0;
@@ -644,9 +738,11 @@ final class PartnersPage {
         return b.curve().sinks().isEmpty() ? "the first buyer" : game().getNations().name(b.curve().sinks().get(0).buyer());
     }
 
-    private static double add(List<Pieces.Force> rows, double scale, String name, double value, String sentence) {
+    private double add(List<Pieces.Force> rows, double scale, String name, double value, String sentence) {
         if (!Double.isFinite(value)) return scale;
-        rows.add(new Pieces.Force(name, value, false, false, null, sentence));
+        // UX12: in the panel the sentence is behind the row's (i), not under its name.
+        boolean narrow = ui.narrowNow();
+        rows.add(new Pieces.Force(name, value, false, false, narrow ? sentence : null, narrow ? null : sentence));
         return Math.max(scale, Math.abs(value));
     }
 
@@ -775,6 +871,10 @@ final class PartnersPage {
             + "set beside the nation's. Nothing in the city's economy reads it.";
 
     private void nationPage(VBox page, PartnersView.Page p) {
+        if (ui.narrowNow()) {
+            nationRows(page, p);
+            return;
+        }
         // Kept (KP6): each card a scope of its own.
         page.getChildren().add(Kept.scope("head", () -> nationHead(p)));
         // the nation's own figures, money, land and the city beside it down the left; our trade with it, which is long, on the right
@@ -790,6 +890,115 @@ final class PartnersPage {
                 }));
         doors.setAlignment(Pos.CENTER_LEFT);
         page.getChildren().add(doors);
+    }
+
+    /** A nation's page in the panel (UX12): the way back, its figures, our trade with it, then its other cards one under another. */
+    private void nationRows(VBox page, PartnersView.Page p) {
+        page.getChildren().add(Kept.scope("head", () -> nationHead(p)));
+        page.getChildren().add(Kept.scope("figures", () -> figureStrip(p)));
+        page.getChildren().add(Kept.scope("ours", () -> oursRows(p)));
+        List<Node> others = new ArrayList<>();
+        others.add(Kept.scope("money", () -> moneyCard(p)));
+        if (Double.isFinite(p.landFactor())) others.add(Kept.scope("land", () -> landCard(p)));
+        others.add(Kept.scope("beside", () -> besideCard(p)));
+        page.getChildren().add(PanelPieces.cards(true, 1, others));
+        HBox doors = Kept.row(Palette.GAP_LOOSE, door("All its measures", Palette.MONEY, () -> ui.rankingsScreen.openOn(p.iso3())),
+                door("All partners", Palette.ACCENT, () -> {
+                    nation = 0;
+                    ui.innerScrollAt.remove("showForeignMenu:body");
+                    trade.showForeignMenu();
+                }));
+        doors.setAlignment(Pos.CENTER_LEFT);
+        page.getChildren().add(doors);
+    }
+
+    /** The nation's figures in one strip (UX12): the map card's rows that are one figure each, the year's growth and prices two; its money is the money card's. */
+    private Node figureStrip(PartnersView.Page p) {
+        List<PanelPieces.Figure> out = new ArrayList<>();
+        for (NationsMap.Row r : p.figureRows()) {
+            String v = r.value();
+            if (v == null || v.isEmpty() || "-".equals(v) || "Its money".equals(r.label()) || r.label().startsWith("Policy")) continue;
+            if ("This year".equals(r.label())) {
+                String[] two = v.split(" · ", 2);
+                out.add(PanelPieces.Figure.of("Real growth", two[0].replace(" real", ""), Palette.TEXT_HEAD, "this year"));
+                if (two.length == 2 && !two[1].startsWith("-")) out.add(PanelPieces.Figure.of("Prices", two[1].replace(" prices", ""), Palette.TEXT_HEAD, "this year"));
+                continue;
+            }
+            out.add(PanelPieces.Figure.of(r.label(), v, Palette.TEXT_HEAD, r.rank()));
+        }
+        if (out.isEmpty()) return PanelPieces.nothing("The world file has no figures for " + p.name() + ".");
+        VBox box = Kept.column(Palette.GAP, PanelPieces.heading("ITS FIGURES", FIGURES_INFO, String.valueOf(p.year())),
+                PanelPieces.figures(out.subList(0, Math.min(8, out.size()))));
+        if (Double.isFinite(p.distanceKm())) box.getChildren().add(Kept.scope("distance", () -> muted(String.format("%,.0f km from the city.", p.distanceKm()))));
+        return box;
+    }
+
+    /** OUR TRADE WITH IT in the panel (UX12): the lines that are something, the goods as sold and bought, the finished years; nothing is one line. */
+    private Node oursRows(PartnersView.Page p) {
+        boolean years = p.years().stream().anyMatch(y -> y.valueOut() > 0 || y.valueIn() > 0);
+        if (!(p.monthSold() > 0 || p.monthBought() > 0 || p.yearSold() > 0 || p.yearBought() > 0) && p.goods().isEmpty() && !years) {
+            return PanelPieces.nothing("Nothing has been sold to " + p.name() + " or bought from it yet.");
+        }
+        VBox c = card(cardHead(Icons.LORRY, Palette.BUSINESS, "OUR TRADE WITH IT", oursInfo(), null));
+        if (p.monthSold() > 0 || p.monthBought() > 0) {
+            c.getChildren().add(Kept.scope("month", () -> cardLine("this month", "sold " + trade.d(p.monthSold()) + " · bought " + trade.d(p.monthBought()), null)));
+        }
+        if (p.yearSold() > 0 || p.yearBought() > 0) {
+            c.getChildren().add(Kept.scope("year", () -> cardLine("this year so far", "sold " + trade.d(p.yearSold()) + " · bought " + trade.d(p.yearBought()), null)));
+        }
+        if (p.yearTonnesOut() > 0 || p.yearTonnesIn() > 0) {
+            c.getChildren().add(Kept.scope("haul", () -> cardLine("the haul this year", tonnes(p.yearTonnesOut()) + " out · " + tonnes(p.yearTonnesIn()) + " in", null)));
+        }
+        if (!p.goods().isEmpty()) {
+            Kept.scope("by good", () -> {
+                c.getChildren().add(words("THIS YEAR, BY GOOD", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+                List<PartnerTrade.Cell> top = p.goods().subList(0, Math.min(GOODS_SHOWN, p.goods().size()));
+                c.getChildren().add(Kept.scope("top", () -> goodsTable(top)));
+                if (p.goods().size() > top.size()) {
+                    c.getChildren().add(Kept.scope("rest", () -> PanelPieces.openWide(ui, (p.goods().size() - top.size()) + " more goods, and each good's bars.", null)));
+                }
+            });
+        }
+        if (years) {
+            Kept.scope("years", () -> {
+                c.getChildren().add(words("ITS FINISHED YEARS", Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+                c.getChildren().add(yearBars(p.years()));
+            });
+        }
+        return c;
+    }
+
+    /** The goods as a table in the panel (UX12): the good, what we sold it, what we bought. */
+    private GridPane goodsTable(List<PartnerTrade.Cell> cells) {
+        GridPane table = Kept.grid();
+        table.setHgap(8);
+        table.setVgap(6);
+        javafx.scene.layout.ColumnConstraints name = new javafx.scene.layout.ColumnConstraints();
+        name.setHgrow(Priority.ALWAYS);
+        name.setMinWidth(0);
+        Kept.columns(table).add(name);
+        for (int i = 0; i < 2; i++) Kept.columns(table).add(new javafx.scene.layout.ColumnConstraints(PANEL_FIGURE + 10, PANEL_FIGURE + 10, PANEL_FIGURE + 10));
+        String[] heads = {"good", "we sold it", "we bought"};
+        for (int i = 0; i < heads.length; i++) {
+            Label head = Kept.label(heads[i]);
+            head.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
+            GridPane.setHalignment(head, i == 0 ? javafx.geometry.HPos.LEFT : javafx.geometry.HPos.RIGHT);
+            table.add(head, i, 0);
+        }
+        int at = 1;
+        for (PartnerTrade.Cell cell : cells) {
+            final int line = at++;
+            Kept.scope("good:" + cell.good().name(), () -> {
+                Label good = Kept.label(cell.good().label());
+                good.setStyle(Palette.words(Palette.SIZE_LABEL + 1, Palette.TEXT_LABEL));
+                good.setWrapText(true);
+                good.setMinWidth(0);
+                table.add(good, 0, line);
+                table.add(figureCell(cell.valueOut() > 0 ? trade.d(cell.valueOut()) : "–", cell.valueOut() > 0), 1, line);
+                table.add(figureCell(cell.valueIn() > 0 ? trade.d(cell.valueIn()) : "–", cell.valueIn() > 0), 2, line);
+            });
+        }
+        return table;
     }
 
     /** The head: a way back, the nation's name, and its money. */
@@ -810,6 +1019,15 @@ final class PartnersPage {
         Label name = Kept.label(p.name());
         name.setStyle(Palette.strong(Palette.SIZE_TITLE, Palette.TEXT_HEAD));
         name.setMinWidth(Region.USE_PREF_SIZE);
+        if (ui.narrowNow()) {
+            // UX12: in the panel the way back has its line, and the name wraps at the card's width beside its money.
+            name.setWrapText(true);
+            name.setMinWidth(0);
+            HBox who = Kept.row(Palette.GAP_LOOSE, name);
+            who.setAlignment(Pos.BASELINE_LEFT);
+            if (p.money() != null) who.getChildren().add(Kept.scope("money", () -> chip(p.money() + (p.mark().equals(p.money()) ? "" : " · " + p.mark().trim()), Palette.BUSINESS)));
+            return Kept.column(4, back, who);
+        }
         HBox head = Kept.row(Palette.GAP_LOOSE, back, name);
         head.setAlignment(Pos.BASELINE_LEFT);
         if (p.money() != null) head.getChildren().add(Kept.scope("money", () -> chip(p.money() + (p.mark().equals(p.money()) ? "" : " · " + p.mark().trim()), Palette.BUSINESS)));
@@ -818,7 +1036,7 @@ final class PartnersPage {
 
     /** ITS FIGURES: label · value · rank, the map card's rows. */
     private VBox figuresCard(PartnersView.Page p) {
-        VBox c = card(cardHead(Icons.FLAG, Palette.BUSINESS, "ITS FIGURES", FIGURES_INFO, quiet(String.valueOf(p.year()))));
+        VBox c = headed(Icons.FLAG, Palette.BUSINESS, "ITS FIGURES", FIGURES_INFO, quiet(String.valueOf(p.year())));
         GridPane g = Kept.grid();
         g.setHgap(Palette.GAP + 6);
         g.setVgap(5);
@@ -909,7 +1127,8 @@ final class PartnersPage {
 
     /** ITS MONEY: the rate, what one is worth in D$, the policy rate, the vault's holding and what the city owes in it. */
     private VBox moneyCard(PartnersView.Page p) {
-        VBox c = card(cardHead(Icons.EXCHANGE, Palette.MONEY, "ITS MONEY", moneyInfo(), quiet(p.money() == null ? "" : p.money())));
+        VBox c = p.money() == null ? card(cardHead(Icons.EXCHANGE, Palette.MONEY, "ITS MONEY", moneyInfo(), quiet("")))
+                : headed(Icons.EXCHANGE, Palette.MONEY, "ITS MONEY", moneyInfo(), quiet(p.money()));
         if (p.money() == null) {
             c.getChildren().add(Kept.scope("no money", () -> line("The file names no money for this nation this year.", null)));
             return c;
@@ -926,8 +1145,9 @@ final class PartnersPage {
             c.getChildren().add(cardLine("its policy rate", ratePct(p.policyRate()) + " a year", null));
         }
         if (p.vaultIndex() >= 0) {
-            c.getChildren().add(cardLine("the vault holds", p.vaultHeld() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.vaultHeld()) + " · ") + usd(p.vaultHeldUsd()) : "none", null));
-            c.getChildren().add(cardLine("the city owes in it", p.owedOwn() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.owedOwn()) + " · ") + usd(p.owedUsd()) : "nothing", null));
+            // UX12: in the panel a line that is nothing is left out.
+            if (p.vaultHeld() > 0 || !ui.narrowNow()) c.getChildren().add(cardLine("the vault holds", p.vaultHeld() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.vaultHeld()) + " · ") + usd(p.vaultHeldUsd()) : "none", null));
+            if (p.owedOwn() > 0 || !ui.narrowNow()) c.getChildren().add(cardLine("the city owes in it", p.owedOwn() > 0 ? (p.vaultIndex() == 0 ? "" : TradeScreen.ownMoney(p.vaultIndex(), p.owedOwn()) + " · ") + usd(p.owedUsd()) : "nothing", null));
         } else {
             c.getChildren().add(Kept.scope("not held", () -> muted("Not one of the eight moneys the vault can hold.")));
         }
@@ -947,7 +1167,7 @@ final class PartnersPage {
 
     /** THE CITY BESIDE IT: the city's GDP in real 2015 US$ a year beside its output, and the share. */
     private VBox besideCard(PartnersView.Page p) {
-        VBox c = card(cardHead(Icons.POPULATION, Palette.PEOPLE, "THE CITY BESIDE IT", BESIDE_INFO, quiet("real 2015 US$, a year")));
+        VBox c = headed(Icons.POPULATION, Palette.PEOPLE, "THE CITY BESIDE IT", BESIDE_INFO, quiet("real 2015 US$, a year"));
         c.getChildren().add(cardLine("the city's GDP", NationsMap.usd(p.cityGdpUsd()), null));
         c.getChildren().add(cardLine("its output", NationsMap.usd(p.output()) + markWords(p.outputMark()), null));
         if (Double.isFinite(p.gdpShare())) {
@@ -1004,6 +1224,8 @@ final class PartnersPage {
         private final Label dotLabel = new Label(), xCaption = new Label("share of the world's use a year · a log scale"), yCaption = new Label();
         /** What the parts were made for at the last set() (see shapeOf()), and what the layout read (see layoutKey()): null before the first. */
         private String shape, laidOut;
+        /** Whether the dot and the joins go unnamed over the plot (UX12: in the panel their words run into the line, and the key under the chart says them). */
+        private boolean plain;
 
         /** The lines, the dot and the captions, made once in its life; the gridlines, ticks and joins come with set(). */
         CurveChart() {
@@ -1031,6 +1253,9 @@ final class PartnersPage {
             yCaption.setText("what the next one nets, " + Money.ours() + " a unit");
             yCaption.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         }
+
+        /** The dot and the joins are named in the key under the chart, not over the plot; told before set(). */
+        void plain(boolean plain) { this.plain = plain; }
 
         /** What the chart draws now: the line's points, the dot (null: none), the buyers that join, and how its two axes write their ticks. */
         void set(double[] xs, double[] net, double[] world, Dot dot, List<Join> joins, DoubleFunction<String> money, DoubleFunction<String> share) {
@@ -1070,7 +1295,7 @@ final class PartnersPage {
 
         /** What the parts depend on: how many gridlines, ticks and joins there are, and whether there is a dot. */
         private String shapeOf() {
-            return yTicks.size() + "," + xTicks.size() + "," + joins.size() + "," + (dot != null);
+            return yTicks.size() + "," + xTicks.size() + "," + joins.size() + "," + (dot != null) + "," + plain;
         }
 
         /** Every figure and word the layout reads, in one string: laid out again only when it differs. */
@@ -1115,7 +1340,7 @@ final class PartnersPage {
                 Polygon tri = new Polygon();
                 tri.setFill(text);
                 joinMarks.add(tri);
-                if (joinLabels.size() < 3) joinLabels.add(small());
+                if (!plain && joinLabels.size() < 3) joinLabels.add(small());
             }
             List<Node> all = new ArrayList<>();
             all.addAll(yGrid);
@@ -1127,7 +1352,7 @@ final class PartnersPage {
             all.addAll(xLabels);
             all.addAll(joinLabels);
             all.addAll(List.of(xCaption, yCaption));
-            if (dot != null) all.addAll(List.of(drop, mark, dotLabel));
+            if (dot != null) all.addAll(plain ? List.of(drop, mark) : List.of(drop, mark, dotLabel));
             getChildren().setAll(all);
         }
 
@@ -1234,6 +1459,7 @@ final class PartnersPage {
                 drop.setEndX(x);
                 drop.setStartY(y);
                 drop.setEndY(plotB);
+                if (plain) return;
                 double lw = dotLabel.prefWidth(-1), lh = dotLabel.prefHeight(-1);
                 double at = x - 10 - lw >= plotL ? x - 10 - lw : x + 10;
                 dotLabel.resizeRelocate(at, Math.min(plotB - lh - 4, y + 8), lw, lh);
