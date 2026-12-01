@@ -207,9 +207,9 @@ final class Frame {
         // The land office's map with its own head (what Expand opened over the window until UX2) holds only on its office's pages.
         if (map != null && map.landTools() && !"land".equals(tab)) map.plainGround();
         boolean tools = map != null && map.landTools();
-        // The office's page draws the map in its hero; every other screen leaves it on the ground, where it was left.
+        // The office's page drawn wide has the map in its hero; every other screen, and the office in the panel (UX9), leaves it on the ground.
         if (map != null && !tools) {
-            if ("showLandMenu".equals(screen)) {
+            if ("showLandMenu".equals(screen) && !(narrow.contains(screen) && !wide)) {
                 if (map.grounded()) map.collapse(false);
             } else if (!map.grounded()) {
                 map.ground();

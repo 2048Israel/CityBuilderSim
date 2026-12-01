@@ -1,0 +1,263 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.Game;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Label;
+import javafx.scene.control.Labeled;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.shape.Shape;
+import javafx.scene.text.Text;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The pages of a tab in the real window, in the panel and wide, read from outside for PanelPagesCheck (UX9): every
+ * page the walk draws (PagePictures), opened as the player opens it, and what a page must not do read off its nodes -
+ * a thing past the panel's side, words cut to "…", words over words, type too small to read.
+ *
+ * <p>WHY. A page drawn in 560 px fails by being clipped, not by throwing, and a picture looked at once does not hold it
+ * so. The readings are the layout's own (each node's box in the scene after its pulses), so a page added to a tab is
+ * read the day it is added, with no list to keep.
+ */
+public final class PanelBench {
+
+    /** How far past the sheet's side a node may lie (px): the layout's rounding. */
+    public static final double SIDE_PX = 1.0;
+
+    /** How far two words' boxes may share each way (px): a line's leading and the rounding. */
+    public static final double OVERLAP_PX = 3.0;
+
+    /** The least type on a panel page (px): the palette's caption. */
+    public static final double LEAST_TYPE = Palette.SIZE_CAPTION;
+
+    /** The least type in a table's cells, and in a paragraph of three lines or more (px): the palette's label and its body. */
+    public static final double LEAST_CELL = Palette.SIZE_LABEL, LEAST_PARAGRAPH = Palette.SIZE_BODY;
+
+    /** The lines that make words a paragraph. */
+    public static final int PARAGRAPH_LINES = 3;
+
+    /** The columns that make a grid of words a table. */
+    private static final int TABLE_COLUMNS = 4;
+
+    /** The window the pages are in, and its presses. */
+    public final FrameBench frame;
+    private final Game g;
+    private List<PagePictures.Page> pages;
+
+    public PanelBench(Game g) throws Exception {
+        this.g = g;
+        this.frame = new FrameBench(g);
+        this.pages = frame.read(() -> PagePictures.pages(frame.ui, g));
+    }
+
+    /** The screens drawn in the panel (Frame.NARROW). */
+    public static java.util.Set<String> panelScreens() { return Frame.NARROW; }
+
+    /** The build button's words, and "Open wide"'s. */
+    public static String buildFor() { return PanelPieces.BUILD_FOR; }
+    public static String openWide() { return PanelPieces.OPEN_WIDE; }
+
+    /** The walk's names of a tab's pages ("services-health-overview"), the wide forms left out. */
+    public List<String> pages(String tab) {
+        List<String> out = new ArrayList<>();
+        for (PagePictures.Page p : pages) {
+            String name = p.name().substring(4);
+            if ((name.equals(tab) || name.startsWith(tab + "-")) && !name.endsWith("-wide")) out.add(name);
+        }
+        return out;
+    }
+
+    /** A page of the walk opened, as the player's press opens it. */
+    public void open(String name) throws Exception {
+        Runnable go = null;
+        for (PagePictures.Page p : pages) if (p.name().substring(4).equals(name)) go = p.open();
+        if (go == null) throw new IllegalArgumentException("no page " + name);
+        Runnable r = go;
+        frame.act(() -> { frame.ui.frame.showGround(); r.run(); });
+    }
+
+    /** The page on show laid wide (Wide pressed). */
+    public void wide() throws Exception { frame.act(() -> frame.ui.frame.openWide()); }
+
+    /* =====================================================================
+       WHAT A PAGE MUST NOT DO
+       ===================================================================== */
+
+    /** The faults of the page on show, each a line: past the sheet's side, words cut, words over words, type too small. */
+    public List<String> faults() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            Node sheet = frame.ui.frame.sheet;
+            Bounds box = sheet.localToScene(sheet.getLayoutBounds());
+            List<Node> words = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n)) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) {
+                    Text t = inner(l);
+                    if (t == null) return;
+                    words.add(t);
+                    if (!t.getText().equals(l.getText()) && t.getText().endsWith("…")) out.add("cut: \"" + t.getText() + "\" for \"" + l.getText() + "\"");
+                } else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) {
+                    words.add(t);
+                }
+                if ((n instanceof Text || n instanceof Shape || n instanceof Labeled) && !(n.getParent() instanceof ScrollPane)) side(n, box, out);
+            });
+            for (Node n : words) {
+                Text t = (Text) n;
+                double size = t.getFont().getSize();
+                int lines = (int) Math.max(1, Math.round(t.getLayoutBounds().getHeight() / (size * 1.25)));
+                if (size < LEAST_TYPE - 0.01) out.add(String.format("%.0f px type: \"%s\"", size, brief(t)));
+                else if (size < LEAST_CELL - 0.01 && inTable(t)) out.add(String.format("%.0f px in a table: \"%s\"", size, brief(t)));
+                else if (size < LEAST_PARAGRAPH - 0.01 && lines >= PARAGRAPH_LINES) out.add(String.format("%.0f px paragraph of %d lines: \"%s\"", size, lines, brief(t)));
+            }
+            overlaps(words, out);
+            return out;
+        });
+    }
+
+    /** A control's drawn text (its skin's), or null before its skin. */
+    private static Text inner(Labeled l) {
+        for (Node k : l.getChildrenUnmodifiable()) if (k instanceof Text t) return t;
+        return null;
+    }
+
+    private static void side(Node n, Bounds sheet, List<String> out) {
+        Bounds b = n.localToScene(n.getLayoutBounds());
+        if (b.getWidth() <= 0 || b.getHeight() <= 0) return;
+        if (b.getMaxX() > sheet.getMaxX() + SIDE_PX || b.getMinX() < sheet.getMinX() - SIDE_PX) {
+            out.add(String.format("past the side: %s from %.0f to %.0f in a sheet %.0f to %.0f", name(n), b.getMinX(), b.getMaxX(), sheet.getMinX(), sheet.getMaxX()));
+        }
+    }
+
+    private static void overlaps(List<Node> words, List<String> out) {
+        for (int i = 0; i < words.size(); i++) {
+            Bounds a = seen(words.get(i));
+            if (a == null) continue;
+            for (int j = i + 1; j < words.size(); j++) {
+                Bounds b = seen(words.get(j));
+                if (b == null) continue;
+                double wide = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
+                double tall = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
+                if (wide > OVERLAP_PX && tall > OVERLAP_PX) out.add("words over words: \"" + brief((Text) words.get(i)) + "\" and \"" + brief((Text) words.get(j)) + "\"");
+            }
+        }
+    }
+
+    /** A text's box in the scene; null where it is under a head that scrolled over it, which the scroller clips. */
+    private static Bounds seen(Node n) {
+        ScrollPane in = null;
+        for (Node at = n; at != null && in == null; at = at.getParent()) if (at instanceof ScrollPane sp) in = sp;
+        Bounds b = n.localToScene(n.getLayoutBounds());
+        if (in == null) return b;
+        Bounds view = in.localToScene(in.getLayoutBounds());
+        return b.getMaxY() < view.getMinY() || b.getMinY() > view.getMaxY() ? null : b;
+    }
+
+    /** Whether a text is a cell of a grid of at least TABLE_COLUMNS columns. */
+    private static boolean inTable(Node n) {
+        for (Node at = n; at != null && at.getParent() != null; at = at.getParent()) {
+            if (at.getParent() instanceof GridPane grid) {
+                int across = 0;
+                for (Node k : grid.getChildren()) across = Math.max(across, GridPane.getColumnIndex(k) == null ? 1 : GridPane.getColumnIndex(k) + 1);
+                return across >= TABLE_COLUMNS && grid.getChildren().size() > 2 * across;
+            }
+        }
+        return false;
+    }
+
+    private static String brief(Text t) {
+        String s = t.getText().replace('\n', ' ');
+        return s.length() > 48 ? s.substring(0, 47) + "…" : s;
+    }
+
+    private static String name(Node n) {
+        if (n instanceof Text t) return "\"" + brief(t) + "\"";
+        if (n instanceof Labeled l) return "\"" + (l.getText() == null ? "" : l.getText()) + "\"";
+        return n.getClass().getSimpleName();
+    }
+
+    /* =====================================================================
+       WHAT A PAGE SAYS
+       ===================================================================== */
+
+    /** Every word on the page on show, in drawing order. */
+    public List<String> words() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n)) return;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText());
+                else if (n instanceof Text t && !t.getText().isEmpty() && !(t.getParent() instanceof Labeled)) out.add(t.getText());
+            });
+            return out;
+        });
+    }
+
+    /** Whether the page on show says this anywhere. */
+    public boolean says(String part) throws Exception {
+        for (String w : words()) if (w.contains(part)) return true;
+        return false;
+    }
+
+    /** How far down the sheet the first words holding this part stand (px from the sheet's top), or -1. */
+    public double downPage(String part) throws Exception {
+        return frame.read(() -> {
+            double[] at = {-1};
+            Node sheet = frame.ui.frame.sheet;
+            double top = sheet.localToScene(sheet.getLayoutBounds()).getMinY();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (at[0] >= 0 || !PagePictures.shown(n)) return;
+                String s = n instanceof Labeled l ? l.getText() : n instanceof Text t && !(t.getParent() instanceof Labeled) ? t.getText() : null;
+                if (s != null && s.contains(part)) at[0] = n.localToScene(n.getLayoutBounds()).getMinY() - top;
+            });
+            return at[0];
+        });
+    }
+
+    /** The words of every pill in the building pink on the page on show: the build buttons. */
+    public List<String> buildButtons() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!(n instanceof HBox pill) || !PagePictures.shown(n) || !Palette.BUILDING.equals(pill.getProperties().get("pieces.doorAccent"))) return;
+                for (Node k : pill.getChildren()) if (k instanceof Label l && !"›".equals(l.getText())) { out.add(l.getText()); return; }
+            });
+            return out;
+        });
+    }
+
+    /** The "Open wide" button of the page on show clicked (its first). */
+    public void pressOpenWide() throws Exception { frame.pageButton(PanelPieces.OPEN_WIDE); }
+
+    /** How many charts, rings and bars the page on show draws: canvases, and the game's own picture classes. */
+    public int pictures() throws Exception {
+        return frame.read(() -> {
+            int[] n = {0};
+            FrameBench.walk(frame.ui.rootMenu, k -> {
+                if (!PagePictures.shown(k)) return;
+                String c = k.getClass().getSimpleName();
+                if (k instanceof javafx.scene.canvas.Canvas || k instanceof TimeChart || c.equals("SegmentBar") || c.equals("CauseBar") || c.equals("Sparkline")) n[0]++;
+            });
+            return n[0];
+        });
+    }
+
+    /** How far the page's outer scroller can travel (px): 0 while the body scrolls under a head that stays. */
+    public double outerTravel() throws Exception {
+        return frame.read(() -> Kept.Places.run(frame.ui.menuScroller));
+    }
+
+    /** Every scroller of the page on show that can travel up or down: its travel (px). */
+    public List<Double> travels() throws Exception {
+        return frame.read(() -> {
+            List<Double> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (n instanceof ScrollPane sp && PagePictures.shown(n) && Kept.Places.run(sp) > 1) out.add(Kept.Places.run(sp)); });
+            return out;
+        });
+    }
+}

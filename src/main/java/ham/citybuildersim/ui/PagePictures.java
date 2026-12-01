@@ -169,7 +169,7 @@ public final class PagePictures {
     }
 
     /** The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. */
-    static final List<String> PANEL_PAGES = List.of("sectors", "government");
+    static final List<String> PANEL_PAGES = List.of("people", "services", "infrastructure", "land", "sectors", "government");
 
     /** A Policy area's pages, in its chip strip's order. */
     static String[] policyPages(String area) {
