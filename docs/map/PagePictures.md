@@ -28,7 +28,7 @@
 
 **Uses:** [PolicyScreen](PolicyScreen.md) (12), [UserInterface](UserInterface.md) (8), [GameFiles](GameFiles.md) (7), [Game](Game.md) (5), [KeptBench](KeptBench.md) (4), [Sector](Sector.md) (4), [FinancesScreen](FinancesScreen.md) (3), [MapBench](MapBench.md) (3), [MiniMapFrame](MiniMapFrame.md) (2), [SocialSecurity](SocialSecurity.md) (2), [Unemployment](Unemployment.md) (2), [Borrowing](Borrowing.md) (2), [FollowBench](FollowBench.md) (2), [LongPlaytest](LongPlaytest.md) (2), [GamePrefs](GamePrefs.md) (2), [MapView](MapView.md) (2), [InfrastructureScreen](InfrastructureScreen.md) (1), [SectorScreen](SectorScreen.md) (1), [GovernmentScreen](GovernmentScreen.md) (1), [CentralBankScreen](CentralBankScreen.md) (1), [TradeScreen](TradeScreen.md) (1), [OpeningPolicies](OpeningPolicies.md) (1), [ZoningScreen](ZoningScreen.md) (1), [ResearchScreen](ResearchScreen.md) (1), [Founding](Founding.md) (1)
 
-**Used by (8):** [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [FrameBench](FrameBench.md), [MapBench](MapBench.md), [MapWaitBench](MapWaitBench.md), [OpeningBench](OpeningBench.md), [PanelBench](PanelBench.md), [SteadyBench](SteadyBench.md)
+**Used by (9):** [BooksBench](BooksBench.md), [BorrowBench](BorrowBench.md), [FrameBench](FrameBench.md), [MapBench](MapBench.md), [MapWaitBench](MapWaitBench.md), [MoneyBench](MoneyBench.md), [OpeningBench](OpeningBench.md), [PanelBench](PanelBench.md), [SteadyBench](SteadyBench.md)
 
 ## Sections
 
@@ -46,7 +46,7 @@
 | 78 | `PagePictures.MAP_WAIT_MS` | `180_000` | ...and then, at most, until the map's work is done (ms): its one worker idle and no frame drawn, MAP_STILL_POLLS looks running. |
 | 81 | `PagePictures.MAP_POLL_MS` | `250` | How often the map's work is looked at while a picture waits for it (ms). |
 | 84 | `PagePictures.MAP_STILL_POLLS` | `4` | The looks in a row that find the map's worker idle and its frames unmoved before its picture is drawn. |
-| 206 | `PagePictures.PANEL_PAGES` | `List.of("people", "services", "infrastructure", "land", "sectors", "government")` | The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. |
+| 206 | `PagePictures.PANEL_PAGES` | `List.of("people", "services", "infrastructure", "land", "sectors", "governmen...` | The walk's tabs whose pages have a narrow form for the panel (Frame.NARROW's screens), by the names' first words. |
 
 ## Fields (state)
 

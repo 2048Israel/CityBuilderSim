@@ -1,6 +1,6 @@
 # UX12 - the Bank, the central bank and Trade in the panel: notes
 
-Built 2026-12-01 on `batch/UX12`, cut from 0.9.244 (f8cbfa658), main merged at 0.9.245 (EDU2 with BKH1). The brief is
+Built 2026-12-01 on `batch/UX12`, cut from 0.9.244 (f8cbfa658), main merged at 0.9.245 (EDU2 with BKH1) and 0.9.246 (UX9 with UX10). The brief is
 `docs/queue/UX12.md`; the account it answers is `docs/studies/ux1/audit-4-bank-trade.md`. No month moves: nothing in the model is
 changed, the screens read its getters and press its own setters, so no ensemble is owed. `★` is a design choice Jerus may overturn.
 
@@ -37,7 +37,7 @@ The account was checked first on main 0.9.244 with `ui.PagePictures`, on the big
 - **`ui/WalkRows`** (new): the profit's waterfall as rows with bars, at the page's top.
 - **`BankScreen.actionCards()`**: whole on the choice, the Overview and Capital & owners; one line with the door to it on the bank's other
   pages; none on the central bank's. BKH1's rule is kept as it shipped: the offer's card stands with the plan, its words are BKH1's.
-- **`MoneyPagesCheck`** (new, 797 assertions) with **`ui/MoneyBench`**; **`KeptCheck`** 104-106 restated (section 5).
+- **`MoneyPagesCheck`** (new, 792 assertions) with **`ui/MoneyBench`**; **`KeptCheck`** 104-106 restated (section 5).
 
 ## 3. The dials: setter, step, bounds, and what is refused
 
@@ -76,7 +76,18 @@ otherwise whatever its share. `MoneyPagesCheck` 5 asserts both sides of each lin
 - **KeptCheck** 104-106, restated, not weakened: `CENTRAL_LONG` was two of the nine old pages typed in; the pages longer than the bench's
   window are measured now and two at least are asked for. BKH1's held offer was driven on the central bank's income statement, which
   carries no card of the commercial bank's since this batch: it is driven on Capital & owners, the page that measures it, same assertions.
-CHECKS_PENDING
+- **KeptCheck 78**, restated once: main's harness held the profit tax's thumb through one month and asked that its card show a moved row. The
+  central bank has eight pages to keep, not nine, so KeptCheck plays 27 months fewer before Policy's, and on this PC it landed on a month in
+  which the whole city pays $0.19 of profit tax: at 15% and at 15.5% the card reads the same, rightly (3 rows moved while dragged, 0 after).
+  The thumb is held until a month lands in which the two rates' takes are a dollar apart (twelve at most, and that is asserted), then the same
+  assertions. Red before: `...the card's effects drawn at the thumb (0 moved rows, 3 while dragged)`. On the box's path the first month is one.
+- **Named, on the merge with 0.9.246, on the gate box (1,492 s): 27 harnesses OK**, none red: MoneyPagesCheck, KeptCheck, UiSteadyCheck,
+  PanelPagesCheck, BooksPanelCheck, FrameCheck, NewGameCheck, MoneyWordsCheck, CentralBankStatementCheck, PolicyPreviewCheck,
+  PolicyOpenCheck, MapHooksCheck, AlertsCheck, InboxCheck, OpeningPoliciesCheck, StepsCheck, TimingCheck, ChartFitCheck, BorrowScreenCheck,
+  StaleCheck, CentralBankCheck, BankCheck, BankStanceCheck, YoungBankCheck, CurrencyCheck, PartnersCheck, KeptTimingCheck. Before the merge, on the
+  laptop, also ReplayCheck, NeedsBarCheck and BuildMenuCheck OK. NewGameCheck 19 asked for `UserInterface.benchNarrow`, named as UX10 does.
+- **The merge with 0.9.246**: `Frame.NARROW` and `PagePictures.PANEL_PAGES` are the union, and the shared pieces are main's byte for byte (this
+  branch adds nothing to them); `MoneyBench` opens wide by `Frame.widen(true)`.
 
 ## 6. Calls
 
@@ -94,7 +105,7 @@ CHECKS_PENDING
 
 ## 7. Shared pieces
 
-- **Bundle D's, byte for byte** (taken from `batch/UX9` / `batch/UX10`, theirs on any conflict): `PanelPieces`, `Frame`, `StatementView`,
+- **Bundle D's, byte for byte** (main's since 0.9.246): `PanelPieces`, `Frame`, `StatementView`,
   `ToastRoom`, the pieces in `Pieces`, `KeptBench.narrow()`.
 - **Mine, beside what was there:** `Frame.NARROW` gains the two tabs; `PolicyScreen.dropForOther()`; `VaultTable`'s panel rows;
   `MoneyBench.press`. No shared method's behaviour is changed for these pages alone.
