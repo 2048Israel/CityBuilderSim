@@ -416,4 +416,27 @@ would move. SW3's measurement should read this rule with its own.
 
 ## 8. The dry run
 
-(to be written)
+At 491e7e611 on d30eb32ed (0.9.242), ALL, on the box, 2003 s:
+/home/jerus/cbs/runs/cbs-gate-SW2-TReb3Lcj, exit 1. 277 harnesses, 262 pass; the 15 red
+are main's known reds but one new set, PriceLevelCheck's three lines, "h.fundValue /
+h.fundPutIn / h.fundTakenOut is N at the factor and R at today's prices" (section 8, the
+played city). No rerun: the child alone was run at both price levels, on this branch's
+classes and on main d30eb32ed's built in scratch, on the laptop.
+
+- The fund is zero in every month through m27 in both cities. The harness compares the
+  twins through m27 and no further: seven same-level pairs of its nudged cities part at
+  m28, and in MKR2's green 0.9.242 run the same seven part there (read off its log).
+- The factor's city starts a fund at m85 (35 months of it); today's never does. Main's
+  two cities have none in 120 months. So the kind of the series, read over the whole 120
+  months, is N in one and R in the other: the premise of row `h.capitalTaxWrittenOff`
+  (HT1-H, RES3-notes 960, `Child.prefix`). Not a threshold or invariant.
+- Whose: SW2 moves this played city from m42, the first month its path differs from main
+  (homes 247 against 243; the works opened sooner). The two cities of one branch part
+  first at m42 too on main, in the price index by 1e-6 (0.988178 against 0.988179), and
+  main's drift stays small in 120 months where mine does not. So the parting is rounding
+  and older than SW2; the fund is what my path made of it. The rule is no nearer to a
+  tie: both pairs' first differing live series, month and size are alike.
+- The rows: three `## known-reds` lines on HT1-H, dated 2026-12-01, in the ship file. The
+  kept run judged again with them (`batch-check.sh --judge`, its copy in target/sw2/judge):
+  known red only, 15 harnesses, exit 3.
+
