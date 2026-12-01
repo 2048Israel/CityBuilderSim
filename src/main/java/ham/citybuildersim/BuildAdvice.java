@@ -1691,10 +1691,13 @@ public final class BuildAdvice {
     public static Suggestion suggestFor(Game game, CityNeeds.Need need, Measure m, double cashLeft, double landLeft,
                                         double slack, java.util.Set<BuildingsTemplate> skip, boolean noPaving, boolean maintain,
                                         Ahead atLeast) {
+        // ...and its auctions, bidders and orders quoted once each and held to its end (AP10; WorksValue.quotesHeldWhile()).
         if (m.kind() != Kind.POWER)
-            return NewUnit.heldWhile(game, () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, atLeast));
+            return WorksValue.quotesHeldWhile(game, () -> NewUnit.heldWhile(game,
+                    () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, atLeast)));
         try (WorksValue.Scope held = WorksValue.hold(game)) {
-            return NewUnit.heldWhile(game, () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, null));
+            return WorksValue.quotesHeldWhile(game, () -> NewUnit.heldWhile(game,
+                    () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, null)));
         }
     }
 

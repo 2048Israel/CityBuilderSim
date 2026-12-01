@@ -281,6 +281,21 @@ public final class YieldCurve {
         return total;
     }
 
+    /** The least zero rate of the first `months` months: the lowest rate pvAtSpread() discounts any of them at with no spread (AP10). */
+    public double leastZero(int months) {
+        double least = Double.POSITIVE_INFINITY;
+        for (int m = 1; m <= Math.min(months, HORIZON); m++) least = Math.min(least, zero[m]);
+        return least;
+    }
+
+    /** This curve as an auction prices paper on it: pvAtSpread(), and the least rate it discounts at (AP10). */
+    public Auction.Pricer pricer() {
+        return new Auction.Pricer() {
+            @Override public double per100(double[] flowsPer100, double tail) { return pvAtSpread(flowsPer100, tail); }
+            @Override public double leastRate(int months) { return leastZero(months); }
+        };
+    }
+
     /**
      * The factor a payment m months away is discounted by with a spread added
      * to its zero rate: (1 + (zero(m) + spread)/12)^(-m); 1 now. At a spread
