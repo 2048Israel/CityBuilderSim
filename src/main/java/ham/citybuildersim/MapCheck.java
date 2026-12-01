@@ -2476,7 +2476,6 @@ public class MapCheck {
                 && sameSourcePlans(map, back) && Arrays.equals(side, back.writeSidecar(month)));
     }
 
-    /** Actual mines, yards and shore works record their source flows during reconcile, before the first plan or view (DM2, MF2-S). */
     /** The snapshot `now` with one 1 x 1 box of type t more, in a district that lost boxes of it since `before`, on a free plot of a resource's field or on one that is none. */
     static java.util.Map<Long, LongPlaytest.LayoutSnap> boxAdded(CityMap m, java.util.Map<Long, LongPlaytest.LayoutSnap> before, java.util.Map<Long, LongPlaytest.LayoutSnap> now, int t, boolean onField) {
         java.util.Map<Long, LongPlaytest.LayoutSnap> out = new java.util.HashMap<>(now);
@@ -2508,6 +2507,7 @@ public class MapCheck {
         return out;
     }
 
+    /** Actual mines, yards and shore works record their source flows during reconcile, before the first plan or view (DM2, MF2-S). */
     static void shoreUnitsDated(Game g) {
         g = fixtureTown("site-events", true);
         out.println("\n--- 2h-c. actual site, yard and shore transitions displace only intersected boxes and keep their source dates while unseen (DM2, MF2-S) ---");
