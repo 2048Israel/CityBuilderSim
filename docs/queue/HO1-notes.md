@@ -876,6 +876,8 @@ places in the order move. That is the second mechanism of HCT1's row to the lett
 HO1 wrote none of the emergency passes' code. The card's four gaps printed one label in four sections, and a known-reds row is matched by its words alone: the rows excused the same gap right after the reform, where 1e-12 is the redenomination's
 law (REV-HO1-C's fifth look, P1). The four now say `when`, and the rows name "a year turned on" (three) and "with prices moved" (four); right after the reform every gap is 0.0, and a red there is nobody's. The twelve rows carry the sizes
 the dry run read (4.25e-09 to 2.3e-05), so a growth shows.
+The counterfactual (REV-HO1-C's fifth look, 3; a scratch tree of 65af2f252 with that one line asking `n > FamilyModel.packingRounding(2 * o.count())`, DenominationCheck alone on the box): all twelve lines green, the worst
+7.2e-16 on the card and 4e-14 in the second year, and main's eight "a decade on" lines fall from 1.4e-07 to 9.5e-06 to six of 1.4e-09 to 5.6e-09. One cause, and HCT1's; the line is not mended here (the row is HCT1's, and it moves the trace).
 
 **KeptCheck's throw, "Paid excess erases emergency provenance" (RES3's `HousingMarket.completePaidExcess()`, HO1 wrote none of it).** The last pass of the month's clearing moves the second
 of two households that pay half a door each to a door of its own where one stands free and it can pay it. The clearing keeps two totals of those it
@@ -888,6 +890,8 @@ same shares in two orders, so where every paid half finds a door the one can sta
 after it; neither is the totals' own size (.02 hosted in a crowd of 500 leaves 1e-13, over the 2e-14 allowed). Both passes now ask `stillCrowded()`: a rounding
 of the crowded total is nobody (`packingRounding`, 64 steps or 1e-12 of it), what is crowded still is never under the hosted, and past a rounding it stops as before (three faults caused).
 Wherever the old passes did not throw it returns what they did, to the bit (the difference floored at 0), so no month of the 80 moves: no run of it stopped.
+The first dry run's throw was read on the box alone, without its figures (the laptop runs KeptCheck on 5a6479111 to the end, green), so that it was a rounding is inferred from the mechanism and the 12 books, not read. What says it is mended is the box's
+KeptCheck to the end, the pass's own message armed: in the second dry run, on eaddbcbf7, section 41 (where it threw) and every section after it pass and it prints "ALL OK": no FAIL (section 26's two lines of the Services page green too) and no "erases" line.
 
 **The Services page after 1980 (KeptCheck 26, two lines, with 0.9.246 merged).** Not HO1's: UX9 gives the causes' table no row once the last cause of the era has gone, and the words
 under it then took over the node the table's first head label had, as wide as its column (-fx-max-width), in the kept page and not in a new one. HO1's city has no
@@ -895,9 +899,10 @@ cause left at months 941 to 965; main's, green at its gate, has not met it. One 
 
 ## Where I am (2026-12-01)
 
-0.9.245 merged (eaf48f388); bundle C's faults and REV-HO1-C's four looks mended (the fourth: SHIP at 78a225cf9, no P1; its P2s and P3s mended, written here or in HO1-S). HomeMarketCheck 1-43
-(1,454 checks). The 80 of eaf48f388 (baseline 0.9.245, EDU2's) is PASS, hard 10/10 (docs/ensemble/HO1.md); b4e216db2 after it makes a reading make no row and adds one assertion: no trace moves.
-Left: merge 0.9.246 when it ships, the dry run.
+0.9.246 merged (5472704cf). Bundle C's faults and REV-HO1-C's five looks mended (the fifth: NOT YET on one P1 of labels, else SHIP, mended at 65af2f252; its P2s and P3s mended, written here or in DRC1, HO1-S and ORB1). HomeMarketCheck 1-43
+(1,454 checks). The 80 of eaf48f388 (baseline 0.9.245, EDU2's) is PASS, hard 10/10 (docs/ensemble/HO1.md); what came after it is b4e216db2 (a reading makes no row), stillCrowded (to the bit wherever it did not throw), harness
+words and one line of ServicesScreen: no trace moves. The second dry run, eaddbcbf7 on 47a920150 (cbs-gate-HO1-lJg2byqO): exit 0, 16 harnesses known red only, no unnamed line; HO1's own twelve rows read the sizes of the first run to the digit.
+Left: the orchestrator's gate, 0.9.247.
 
 - **A demolition over a family's home** (HousingDoorCheck's fire crashed: "Housing titles prevent removal"; play reached the same throw). The city's
   buy-out (Game.buyOutAndDemolish) pays the sector for a building it owns; with families' titles in the class, an order for more than Real Estate holds whole
