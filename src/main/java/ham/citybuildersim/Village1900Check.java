@@ -178,9 +178,9 @@ public class Village1900Check {
                 alone1900, aloneToday, shared1900[0], shared1900[1], sharedToday[0], sharedToday[1]);
         check("the 1900 village's homes ask a household alone over " + DEAR_RENT + " times TARGET_RENT_BURDEN of its households' take-home in rent",
                 alone1900 > DEAR_RENT * target, String.format("%.3f", alone1900));
-        // The line is the village's it was drawn for, without the founding schools (EDU2; REV-EDU2 P1-4). Their full-time students earn nothing
-        // and are housed, so the homes ask more of the take-home that is left, as today's do: of renter households whose head is a full-time
-        // student about two thirds pay over 30% of their income in rent, and half or more over half of it.
+        // The line is the one drawn for a town without the founding schools (EDU2; REV-EDU2 P1-4). Their full-time students earn nothing and are
+        // housed, so the homes ask more of the take-home that is left, as today's do: 59% of college-student renters were cost-burdened in
+        // 2017, 13 points over the other renters (Harvard's JCHS on the ACS, "Are Cost Burdens High in Small, University-Dominated Metros?").
         double aloneSchoolless = schoolless.g.getSectors().realEstate().housingMarket().aloneBurden(schoolless.g, schoolless.g.getHouseholds().getDisposableIncome());
         check("a twin of today's without the founding schools: its homes ask a household alone under " + DEAR_RENT + " times TARGET_RENT_BURDEN, the line the 1900 village's are over",
                 aloneSchoolless < DEAR_RENT * target, String.format("%.3f", aloneSchoolless));
