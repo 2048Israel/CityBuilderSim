@@ -362,6 +362,16 @@ times were 386 seconds main and 344 final. The latest 1,200-month pair is
 now running locally; all current files are retained in the helper's
 `target/matrix-0247/` pending the complete report and archive.
 
+At 19:06 the helper verified the fresh parent SectorFlowCheck log ends
+`All checks passed.` on the merged HO1 model. Its staffed physical-grid
+premise passes, Iron & Steel and Wood Products both have positive paid
+power with exactly one named row on reload, unpaid reloads have neither
+sales nor a row, and every output-to-statement and SectorBooks law passes.
+No fixture or model change was needed after HO1. The read-only snapshot is
+in `target/SFP1-evidence/merged-0247/component-progress/`; this is the
+completed native component log, while the full picked call remains active.
+The first 1,200-month trace side was writing m926 at that observation.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
