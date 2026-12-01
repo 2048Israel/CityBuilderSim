@@ -247,7 +247,7 @@ public final class AutoBuilder {
         this.on = on;
         if (!on) {
             // Off, it orders nothing: its open asks are withdrawn, and what they raised stays (D30).
-            for (OpenAsk a : new ArrayList<>(asks)) withdrawAsk(a, "automatic building was turned off", null);
+            for (OpenAsk a : new ArrayList<>(asks)) withdrawAsk(a, "automatic building was turned off", decisions, false);
             held.clear();
             paybackHolds.clear();
             fundingHolds.clear();
@@ -2263,10 +2263,9 @@ public final class AutoBuilder {
         double bondMoney = from == null ? raised : raised + from.raised;
         steps.add(new Step(m, Outcome.ORDERED, name, wanted, n, cut, cost, bondMoney, landShort, List.copyOf(got), landCost,
                 weighed));
-        Currency w = Currency.writing();
         GameLog.note(String.format("Automatic building: %d %s for %s, %s%s. %s", n, name,
-                m.label().toLowerCase(), w.write(String.format("%,.0fk", cost)), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
-                        w.write(String.format("%,.0fk", bondMoney)), Game.BUILD_BOND_YEARS) : "", why));
+                m.label().toLowerCase(), Formats.INSTANCE.paid(cost, n), bondMoney > 0 ? String.format(" (%s of it on a %d-year bond)",
+                        money(bondMoney), Game.BUILD_BOND_YEARS) : "", why));
         return true;
     }
 
@@ -2404,10 +2403,8 @@ public final class AutoBuilder {
             return;
         }
         String crossing = l.kind() == BuildAdvice.LinkKind.BRIDGE ? " (" + BridgeView.lengthWords(l.survey().lengthM()) + ")" : "";
-        Currency w = Currency.writing();
-        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing,
-                w.write(String.format("%,.0fk", cost)),
-                raised > 0 ? String.format(" (%s of it on a %d-year bond)", w.write(String.format("%,.0fk", raised)), Game.BUILD_BOND_YEARS) : "", why);
+        String line = String.format("Automatic building: %s to link %s%s, %s%s. %s", building, l.name(), crossing, Formats.INSTANCE.amount(cost),
+                raised > 0 ? String.format(" (%s of it on a %d-year bond)", money(raised), Game.BUILD_BOND_YEARS) : "", why);
         linkSteps.add(new LinkStep(game.getMonth(), l.landmass(), l.kind(), Outcome.ORDERED, building, cost, line));
         GameLog.note(line);
     }
@@ -2739,7 +2736,7 @@ public final class AutoBuilder {
         if (!Double.isFinite(after)) return "the cash over a month's tax is short of " + one + " and the city has no GDP"
                 + " recorded to borrow against.";
         return String.format("borrowing %s for %s would take the city's debt to %s of a year's GDP, past your"
-                + " limit of %s.", Currency.writing().write(String.format("%,.0fk", gap)), one, gdpShare(after), gdpShare(debtLimit));
+                + " limit of %s.", money(gap), one, gdpShare(after), gdpShare(debtLimit));
     }
 
     /** Why the cash pays for no first of a kind (0.7.101): built from the cash alone, and the cash over a month's tax short of one and its ground. */
@@ -3063,14 +3060,17 @@ public final class AutoBuilder {
     }
 
     /** Takes an ask off the books and says why; what it raised is the treasury's. */
-    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions) {
+    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions) { withdrawAsk(a, why, decisions, decisions != null); }
+
+    /** ...its money written in the city's own by the log that is the city's (DecisionLog.amount()), and the withdrawal a decision of its own where it is one. */
+    private void withdrawAsk(OpenAsk a, String why, DecisionLog decisions, boolean decided) {
         asks.remove(a);
         String line = String.format("Automatic building withdrew its ask for %s (%s): %s. %s", a.building(), a.measure(), why,
-                a.raised > 0 ? money(a.raised) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
+                a.raised > 0 ? (decisions == null ? money(a.raised) : decisions.amount(a.raised)) + " it raised stays in the treasury: the paper is sold and cannot be unsold."
                         : "Nothing had been raised, so nothing was borrowed for it.");
         asked.add(line);
         GameLog.note(line);
-        if (decisions != null) decisions.record(DecisionLog.CONSTRUCTION,
+        if (decided) decisions.record(DecisionLog.CONSTRUCTION,
                 "Withdrew automatic building's ask for " + a.building() + " (" + a.measure() + ")");
     }
 

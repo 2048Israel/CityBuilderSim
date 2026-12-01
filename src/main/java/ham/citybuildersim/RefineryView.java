@@ -1320,18 +1320,10 @@ public final class RefineryView {
         return Double.isFinite(g.litresPerTonne()) ? litres(units) : tonnes(units);
     }
 
-    /** A price a litre or a tonne, as the screens write one (ui/Money.unitPrice()): "$0.5620", "$642.50". */
-    public static String price(double thousands) {
-        if (!Double.isFinite(thousands)) return "—";
-        double d = thousands * 1000, a = Math.abs(d);
-        Currency w = Currency.writing();
-        if (a >= 1_000) return w.write(String.format("%,.0f", d));
-        if (a >= 1) return w.write(String.format("%,.2f", d));
-        if (a > 0) return w.write(String.format("%.4f", d));
-        return w.write("0");
-    }
+    /** A price a litre or a tonne, as every page writes one (Formats.amount()): "$0.562", "$642". */
+    public static String price(double thousands) { return Formats.INSTANCE.amount(thousands); }
 
-    /** A spread a litre, signed: "+$0.0840", "−$0.0310". */
+    /** A spread a litre, signed: "+$0.084", "−$0.031". */
     public static String spreadWords(double thousands) {
         if (!Double.isFinite(thousands)) return "—";
         String p = price(Math.abs(thousands));
@@ -1433,9 +1425,9 @@ public final class RefineryView {
             s.append("\nOne more, ").append(c.template().getName()).append(": ");
             if (c.passes()) {
                 s.append(String.format("passes every gate - it would earn %s a month on %s, %.2f%% a month.",
-                        Formats.INSTANCE.amount(c.earns()), Formats.INSTANCE.amount(c.cost()), 100 * c.score()));
+                        Formats.INSTANCE.sum(c.earns()), Formats.INSTANCE.sum(c.cost()), 100 * c.score()));
             } else {
-                s.append(gateName(c.failed())).append(": ").append(c.why()).append('.');
+                s.append(gateName(c.failed())).append(": ").append(Formats.INSTANCE.read(c.why())).append('.');
             }
         }
         return s.toString();
