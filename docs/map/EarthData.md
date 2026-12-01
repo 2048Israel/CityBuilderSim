@@ -1,4 +1,4 @@
-# EarthData.java - 1,338 lines · 114 methods · 37 constants · model
+# EarthData.java - 1,365 lines · 116 methods · 37 constants · model
 
 `ham/citybuildersim/EarthData.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > 
 > ... (5 more lines in the source)
 
-**Uses:** [Palette](Palette.md) (9), [EarthMemory](EarthMemory.md) (8)
+**Uses:** [EarthMemory](EarthMemory.md) (13), [Palette](Palette.md) (9)
 
 **Used by (45):** [BridgeCheck](BridgeCheck.md), [BridgeView](BridgeView.md), [EarthCheck](EarthCheck.md), [EarthDepositsCheck](EarthDepositsCheck.md), [EarthFoundingCheck](EarthFoundingCheck.md), [EarthSite](EarthSite.md), [EarthTerrain](EarthTerrain.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FB13Check](FB13Check.md), [Founding](Founding.md), [FoundingScreen](FoundingScreen.md), [Game](Game.md), [GatewayCheck](GatewayCheck.md), [Gateways](Gateways.md), [Geology](Geology.md), [GlobeCheck](GlobeCheck.md), [GlobePicture](GlobePicture.md), [HarbourRenders](HarbourRenders.md), [HydroCheck](HydroCheck.md), [HydroSites](HydroSites.md), [IslandLinkCheck](IslandLinkCheck.md), [IslandRailCheck](IslandRailCheck.md), [KeptCheck](KeptCheck.md), [LandCheck](LandCheck.md), [LandClassRenders](LandClassRenders.md), [LandMap](LandMap.md), [LandNationsCheck](LandNationsCheck.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [NewGameCheck](NewGameCheck.md), [PartnerCallsCheck](PartnerCallsCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReliefRenders](ReliefRenders.md), [ReloadCheck](ReloadCheck.md), [RunRenders](RunRenders.md), [SaveFileCheck](SaveFileCheck.md), [SlopeCheck](SlopeCheck.md), [SlopeRenders](SlopeRenders.md), [WorldData](WorldData.md), [WorldDataCheck](WorldDataCheck.md)
 
@@ -75,10 +75,10 @@
 | 205 | THE FILE - where the bytes come from, the header and the layer table |
 | 553 | TILES AND THE LRU |
 | 651 | THREADS - a read outside the lock, one reader a tile (MWT1, 2026-11-30) |
-| 801 | THE LISTS - rivers and small lakes |
-| 976 | GEOLOGY, PROVINCES, PLACES AND THE META |
-| 1038 | EARTH-2'S LAYERS - slope, shallow sea, depth and landmasses (ET1) |
-| 1160 | · the landmass layer a tile at a time, lock-free (ET5, 2026-10-25) |
+| 828 | THE LISTS - rivers and small lakes |
+| 1003 | GEOLOGY, PROVINCES, PLACES AND THE META |
+| 1065 | EARTH-2'S LAYERS - slope, shallow sea, depth and landmasses (ET1) |
+| 1187 | · the landmass layer a tile at a time, lock-free (ET5, 2026-10-25) |
 
 ## Constants
 
@@ -118,9 +118,9 @@
 | 185 | `EarthData.CANAL` | `3` | GRWL's flag for a canal. |
 | 195 | `EarthData.EIGHTH_OCTAVES` | `{ 0x1.0p0, 0x1.172b83c7d517bp0, 0x1.306fe0a31b715p0, 0x1.4bfdad5362a27p0, 0x1...` | 2^(k/8) for k = 0 to 7, each the double nearest the true value (worked to 60 digits): a small lake's area is SMALL_LAKE_KM2 x 2^(code/8), and StrictMath.pow misses the nearest double by one unit at 63 of the 256 codes... |
 | 199 | `EarthData.LAKE_AREA` | `new double [ 256 ]` | The area a small lake's code stands for, km2, code by code. |
-| 1069 | `EarthData.HAND_NAMES` | `{ { "1", "Mumbai", "Afro-Eurasia" }, { "2", "New York", "North and South Amer...` | The six biggest landmasses of earth-2, named by hand (MT1; ET1-C 2): {id, the data's most populous place on it, the name}. |
-| 1125 | `EarthData.SHALLOW_M` | `30` | The depth, in metres, the shallow layer's share counts the sea to: 30 (FORMAT-2's depth.SHALLOW_M; the study's D11, ET1): the sea World.SHALLOW is drawn of. |
-| 1194 | `EarthData.LANDMASS_GRIDS_KEPT` | `16` | How many landmass tiles landmassGrid() keeps read out: 16, about a megabyte (a 15" tile is 57,600 cells, a byte each). |
+| 1096 | `EarthData.HAND_NAMES` | `{ { "1", "Mumbai", "Afro-Eurasia" }, { "2", "New York", "North and South Amer...` | The six biggest landmasses of earth-2, named by hand (MT1; ET1-C 2): {id, the data's most populous place on it, the name}. |
+| 1152 | `EarthData.SHALLOW_M` | `30` | The depth, in metres, the shallow layer's share counts the sea to: 30 (FORMAT-2's depth.SHALLOW_M; the study's D11, ET1): the sea World.SHALLOW is drawn of. |
+| 1221 | `EarthData.LANDMASS_GRIDS_KEPT` | `16` | How many landmass tiles landmassGrid() keeps read out: 16, about a megabyte (a 15" tile is 57,600 cells, a byte each). |
 
 ## Fields (state)
 
@@ -155,30 +155,32 @@
 | 294 | `private final FileTime modified` |  |
 | 295 | `private final ConcurrentLinkedDeque<FileChannel> idle` |  |
 | 296 | `private volatile boolean closed` |  |
-| 685 | `private byte[] bytes` |  |
-| 686 | `private boolean over` |  |
-| 807 | `final int[] lat, lon, width, flag` |  |
-| 831 | `final int[] lat, lon, code` |  |
-| 858 | `final byte[] b` |  |
-| 859 | `int pos` |  |
-| 1087 | `final int[] ids` |  |
-| 1088 | `final int start` |  |
-| 1089 | `final boolean wide` |  |
-| 1096 | `private volatile List<Landmass> landmasses` |  |
-| 1098 | `private volatile PaletteOf paletteRead` | The palette read of the landmass tile last asked for, with the inflated bytes it was read from (the LRU's own array: a palette of a few ints kept beside it, not the cells widened). |
-| 1169 | `private final int cells` |  |
-| 1170 | `private final int uniform` |  |
-| 1171 | `private final int[] ids` |  |
-| 1172 | `private final byte[] narrow` |  |
-| 1173 | `private final char[] wide` |  |
-| 1196 | `private final EarthMemory<Integer, LandmassGrid> landmassGrids` |  |
-| 1198 | `private volatile GridOf lastGrid` | The grid landmassGrid() last answered and its tile, read with no lock: the next plot asked is nearly always on it. |
+| 687 | `private final Thread by` |  |
+| 688 | `private byte[] bytes` |  |
+| 689 | `private boolean over` |  |
+| 691 | `private volatile boolean waited` | Whether one that is not at the least priority waits. |
+| 834 | `final int[] lat, lon, width, flag` |  |
+| 858 | `final int[] lat, lon, code` |  |
+| 885 | `final byte[] b` |  |
+| 886 | `int pos` |  |
+| 1114 | `final int[] ids` |  |
+| 1115 | `final int start` |  |
+| 1116 | `final boolean wide` |  |
+| 1123 | `private volatile List<Landmass> landmasses` |  |
+| 1125 | `private volatile PaletteOf paletteRead` | The palette read of the landmass tile last asked for, with the inflated bytes it was read from (the LRU's own array: a palette of a few ints kept beside it, not the cells widened). |
+| 1196 | `private final int cells` |  |
+| 1197 | `private final int uniform` |  |
+| 1198 | `private final int[] ids` |  |
+| 1199 | `private final byte[] narrow` |  |
+| 1200 | `private final char[] wide` |  |
+| 1223 | `private final EarthMemory<Integer, LandmassGrid> landmassGrids` |  |
+| 1225 | `private volatile GridOf lastGrid` | The grid landmassGrid() last answered and its tile, read with no lock: the next plot asked is nearly always on it. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 99 | 1240 | **type** `public final class EarthData implements AutoCloseable` | The reader of earth-2.bin (and of earth-1.bin, whose layers it holds), the real Earth's ground as data: its layers' 1-degree tiles inflated into an LRU, the sea, lake, land-cover and far-view shares, rivers and small ... |
+| 99 | 1267 | **type** `public final class EarthData implements AutoCloseable` | The reader of earth-2.bin (and of earth-1.bin, whose layers it holds), the real Earth's ground as data: its layers' 1-degree tiles inflated into an LRU, the sea, lake, land-cover and far-view shares, rivers and small ... |
 | 200 | 4 | `static { ... }` |  |
 
 ### THE FILE - where the bytes come from, the header and the layer table (lines 205-552)
@@ -240,108 +242,110 @@
 | 642 | 3 | `public int inflations()` | How many blobs this reader has inflated (an LRU hit inflates none, and neither does a thread that waits for another's read). |
 | 647 | 3 | `public long cachedBytes()` | The inflated bytes the LRU holds now. |
 
-### THREADS - a read outside the lock, one reader a tile (MWT1, 2026-11-30) (lines 651-800)
+### THREADS - a read outside the lock, one reader a tile (MWT1, 2026-11-30) (lines 651-827)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 684 | 24 | **type** `private static final class Reading` | One blob being read by one thread; the threads that want it wait here for its bytes, or for the mark given up. |
-| 689 | 12 | `synchronized byte[] await()` _(in EarthData.Reading)_ | The bytes once they are in, null when the read failed. |
-| 702 | 5 | `synchronized void end(byte[] got)` _(in EarthData.Reading)_ |  |
-| 710 | 23 | `private byte[] blob(Layer l, int i, long pos, int len, int expect)` | A blob: from the LRU, from the thread that is reading it, or from the file. |
-| 735 | 16 | `private byte[] readBlob(Layer l, int i, long pos, int len, int expect, long key, Reading r)` | A blob read and inflated on this thread with no lock held, kept, and handed to the threads that waited; its mark is given up whatever happens. |
-| 752 | 14 | `private byte[] inflated(Layer l, int i, long pos, int len, int expect)` |  |
-| 768 | 12 | `private void keep(long key, byte[] out)` | A blob just read into the LRU, the least recently used let go past the bound; under `cache`'s lock. |
-| 782 | 18 | `public static byte[] inflate(byte[] z, int expect) throws DataFormatException` | A zlib stream inflated (java.util.zip's default, as the file's blobs are written); expect is its length if known, else 0. |
+| 686 | 37 | **type** `private static final class Reading` | One blob being read by one thread; the threads that want it wait here for its bytes, or for the mark given up. |
+| 694 | 4 | `void begin(int own)` _(in EarthData.Reading)_ | The reader, at its own priority for the read - but where one waits already: that one's lift may have come before this. |
+| 700 | 16 | `synchronized byte[] await(int own)` _(in EarthData.Reading)_ | The bytes once they are in, null when the read failed; the reader is lifted for a waiter whose own priority is normal or over. |
+| 717 | 5 | `synchronized void end(byte[] got)` _(in EarthData.Reading)_ |  |
+| 725 | 23 | `private byte[] blob(Layer l, int i, long pos, int len, int expect)` | A blob: from the LRU, from the thread that is reading it, or from the file. |
+| 750 | 8 | `private void publish(Runnable list)` | A list read out of the data published under the cache's lock, the first made kept. |
+| 760 | 18 | `private byte[] readBlob(Layer l, int i, long pos, int len, int expect, long key, Reading r, int own)` | A blob read and inflated on this thread with no lock held, at its own priority until one waits (Reading), kept, and handed to the threads that waited; its mark is given up whatever happens. |
+| 779 | 14 | `private byte[] inflated(Layer l, int i, long pos, int len, int expect)` |  |
+| 795 | 12 | `private void keep(long key, byte[] out)` | A blob just read into the LRU, the least recently used let go past the bound; under `cache`'s lock. |
+| 809 | 18 | `public static byte[] inflate(byte[] z, int expect) throws DataFormatException` | A zlib stream inflated (java.util.zip's default, as the file's blobs are written); expect is its length if known, else 0. |
 
-### THE LISTS - rivers and small lakes (lines 801-975)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 806 | 22 | **type** `public static final class Run` | One river run: its vertices, each a position in RIVER_UNITS a degree, a width in metres and GRWL's flag (RIVER, TIDAL, CANAL). |
-| 809 | 3 | `Run(int[] lat, int[] lon, int[] width, int[] flag)` _(in EarthData.Run)_ |  |
-| 814 | 1 | `public int size()` _(in EarthData.Run)_ | Its vertices. |
-| 816 | 1 | `public int latUnits(int k)` _(in EarthData.Run)_ | Vertex k's latitude in RIVER_UNITS a degree, as stored. |
-| 818 | 1 | `public int lonUnits(int k)` _(in EarthData.Run)_ | Vertex k's longitude in RIVER_UNITS a degree, as stored. |
-| 820 | 1 | `public double lat(int k)` _(in EarthData.Run)_ | Vertex k's latitude, degrees. |
-| 822 | 1 | `public double lon(int k)` _(in EarthData.Run)_ | Vertex k's longitude, degrees. |
-| 824 | 1 | `public int width(int k)` _(in EarthData.Run)_ | The river's width at vertex k, metres. |
-| 826 | 1 | `public int flag(int k)` _(in EarthData.Run)_ | GRWL's flag at vertex k: RIVER, TIDAL or CANAL. |
-| 830 | 22 | **type** `public static final class SmallLakes` | A tile's small lakes (under 10 km2): each a point in LAKE_UNITS a degree and an area code. |
-| 833 | 3 | `SmallLakes(int[] lat, int[] lon, int[] code)` _(in EarthData.SmallLakes)_ |  |
-| 838 | 1 | `public int size()` _(in EarthData.SmallLakes)_ | How many. |
-| 840 | 1 | `public int latUnits(int k)` _(in EarthData.SmallLakes)_ | Lake k's latitude in LAKE_UNITS a degree, as stored. |
-| 842 | 1 | `public int lonUnits(int k)` _(in EarthData.SmallLakes)_ | Lake k's longitude in LAKE_UNITS a degree, as stored. |
-| 844 | 1 | `public double lat(int k)` _(in EarthData.SmallLakes)_ | Lake k's latitude, degrees: its polygon's area centroid. |
-| 846 | 1 | `public double lon(int k)` _(in EarthData.SmallLakes)_ | Lake k's longitude, degrees. |
-| 848 | 1 | `public int code(int k)` _(in EarthData.SmallLakes)_ | Lake k's area code, 0 to 255. |
-| 850 | 1 | `public double areaKm2(int k)` _(in EarthData.SmallLakes)_ | Lake k's area, km2. |
-| 854 | 1 | `public static double areaOfCode(int code)` | The area a small lake's code stands for, km2: SMALL_LAKE_KM2 x 2^(code / LAKE_CODES_AN_OCTAVE). |
-| 857 | 25 | **type** `private static final class Varints` | A cursor over a list blob's varints (FORMAT.txt: LEB128, signed ones zigzagged). |
-| 861 | 1 | `Varints(byte[] b)` _(in EarthData.Varints)_ |  |
-| 863 | 11 | `long u()` _(in EarthData.Varints)_ |  |
-| 875 | 4 | `long z()` _(in EarthData.Varints)_ |  |
-| 880 | 1 | `int byteAt()` _(in EarthData.Varints)_ |  |
-| 884 | 25 | `public List<Run> rivers(int tile)` | A tile's river runs as stored: a segment crossing the tile's edge is in it whole, both ends, as it is in every tile its box touches. |
-| 915 | 35 | `public List<Run> riversIn(int...tiles)` | The river runs of several tiles, each segment once: read in tile order, a segment already read in an earlier tile is dropped from a later one, splitting its run there (see A RIVER CROSSING A TILE'S EDGE). |
-| 952 | 4 | `private static Run part(Run r, int from, int to)` | Vertices from..to of a run, as a run. |
-| 958 | 17 | `public SmallLakes smallLakes(int tile)` | A tile's small lakes, sorted by latitude then longitude as stored. |
-
-### GEOLOGY, PROVINCES, PLACES AND THE META (lines 976-1037)
+### THE LISTS - rivers and small lakes (lines 828-1002)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 981 | 1 | **type** `public record Province(int row, String code, String name, String kind, double knownMmboe)` | One USGS geologic province (WEP_PRVG): its row in the table, its code, name and class by the name rules (ocean, shield, fold belt, rift, shelf, basin, other - the game reads Geology's class, its hand-checked table ove... |
-| 984 | 1 | **type** `public record Place(String name, String ascii, String country, double lat, double lon, long population)` | One of Natural Earth's places, for search: its name, its ASCII name (the name when they are the same), country, position and population (Natural Earth's pop_max). |
-| 987 | 9 | `public int provinceAt(double lat, double lon)` | The province at a point in the raw grid: its row in provinces(), 0 for none. |
-| 998 | 12 | `public List<Province> provinces()` | The provinces, in their rows' order (row 1 first). |
-| 1012 | 6 | `public Province province(int row)` | A province by its row, null for 0 or a row the table does not hold. |
-| 1020 | 12 | `public List<Place> places()` | The places, most populous first. |
-| 1034 | 3 | `public String meta()` | The meta layer: the build's date, sources, credits, fallbacks and counts, JSON. |
+| 833 | 22 | **type** `public static final class Run` | One river run: its vertices, each a position in RIVER_UNITS a degree, a width in metres and GRWL's flag (RIVER, TIDAL, CANAL). |
+| 836 | 3 | `Run(int[] lat, int[] lon, int[] width, int[] flag)` _(in EarthData.Run)_ |  |
+| 841 | 1 | `public int size()` _(in EarthData.Run)_ | Its vertices. |
+| 843 | 1 | `public int latUnits(int k)` _(in EarthData.Run)_ | Vertex k's latitude in RIVER_UNITS a degree, as stored. |
+| 845 | 1 | `public int lonUnits(int k)` _(in EarthData.Run)_ | Vertex k's longitude in RIVER_UNITS a degree, as stored. |
+| 847 | 1 | `public double lat(int k)` _(in EarthData.Run)_ | Vertex k's latitude, degrees. |
+| 849 | 1 | `public double lon(int k)` _(in EarthData.Run)_ | Vertex k's longitude, degrees. |
+| 851 | 1 | `public int width(int k)` _(in EarthData.Run)_ | The river's width at vertex k, metres. |
+| 853 | 1 | `public int flag(int k)` _(in EarthData.Run)_ | GRWL's flag at vertex k: RIVER, TIDAL or CANAL. |
+| 857 | 22 | **type** `public static final class SmallLakes` | A tile's small lakes (under 10 km2): each a point in LAKE_UNITS a degree and an area code. |
+| 860 | 3 | `SmallLakes(int[] lat, int[] lon, int[] code)` _(in EarthData.SmallLakes)_ |  |
+| 865 | 1 | `public int size()` _(in EarthData.SmallLakes)_ | How many. |
+| 867 | 1 | `public int latUnits(int k)` _(in EarthData.SmallLakes)_ | Lake k's latitude in LAKE_UNITS a degree, as stored. |
+| 869 | 1 | `public int lonUnits(int k)` _(in EarthData.SmallLakes)_ | Lake k's longitude in LAKE_UNITS a degree, as stored. |
+| 871 | 1 | `public double lat(int k)` _(in EarthData.SmallLakes)_ | Lake k's latitude, degrees: its polygon's area centroid. |
+| 873 | 1 | `public double lon(int k)` _(in EarthData.SmallLakes)_ | Lake k's longitude, degrees. |
+| 875 | 1 | `public int code(int k)` _(in EarthData.SmallLakes)_ | Lake k's area code, 0 to 255. |
+| 877 | 1 | `public double areaKm2(int k)` _(in EarthData.SmallLakes)_ | Lake k's area, km2. |
+| 881 | 1 | `public static double areaOfCode(int code)` | The area a small lake's code stands for, km2: SMALL_LAKE_KM2 x 2^(code / LAKE_CODES_AN_OCTAVE). |
+| 884 | 25 | **type** `private static final class Varints` | A cursor over a list blob's varints (FORMAT.txt: LEB128, signed ones zigzagged). |
+| 888 | 1 | `Varints(byte[] b)` _(in EarthData.Varints)_ |  |
+| 890 | 11 | `long u()` _(in EarthData.Varints)_ |  |
+| 902 | 4 | `long z()` _(in EarthData.Varints)_ |  |
+| 907 | 1 | `int byteAt()` _(in EarthData.Varints)_ |  |
+| 911 | 25 | `public List<Run> rivers(int tile)` | A tile's river runs as stored: a segment crossing the tile's edge is in it whole, both ends, as it is in every tile its box touches. |
+| 942 | 35 | `public List<Run> riversIn(int...tiles)` | The river runs of several tiles, each segment once: read in tile order, a segment already read in an earlier tile is dropped from a later one, splitting its run there (see A RIVER CROSSING A TILE'S EDGE). |
+| 979 | 4 | `private static Run part(Run r, int from, int to)` | Vertices from..to of a run, as a run. |
+| 985 | 17 | `public SmallLakes smallLakes(int tile)` | A tile's small lakes, sorted by latitude then longitude as stored. |
 
-### EARTH-2'S LAYERS - slope, shallow sea, depth and landmasses (ET1) (lines 1038-1159)
+### GEOLOGY, PROVINCES, PLACES AND THE META (lines 1003-1064)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1043 | 16 | **type** `public record Landmass(int id, double areaKm2, long cells, String name)` | One landmass: its id (1 is Afro-Eurasia, ids by area, largest first), its area in km2, its count of 15" cells and the name of the most populous Natural Earth place on it (empty when none). |
-| 1052 | 6 | `public String words()` _(in EarthData.Landmass)_ | The landmass as a sentence names it (MT1, ET1-C): the six biggest by hand (HAND_NAMES: "Afro-Eurasia", "North and South America"), else the data's place as a possessive ("Charlottetown's"), else "" where the data name... |
-| 1079 | 5 | `private static String handName(int id, String place)` | The hand name of landmass `id` whose data place is `place`, or null where it has none. |
-| 1086 | 9 | **type** `private static final class Palette` | A landmass tile's palette read: the ids the tile holds, ascending, and where its indexes begin in the inflated blob (a byte each, or a big-endian short each when the palette passes 256). |
-| 1091 | 3 | `Palette(int[] ids, int start, boolean wide)` _(in EarthData.Palette)_ |  |
-| 1101 | 1 | `public boolean hasRelief()` | Whether the file has earth-2's ground layers (the slope and, with it, the shallow sea, the depth and the landmasses): earth-2.bin does, earth-1.bin does not. |
-| 1104 | 1 | `public int slope(double lat, double lon)` | The slope layer's byte at a point, the land's shares by slope packed (slopeFoothill(), slopeSteep(), slopeVerySteep() unpack it): 0 where the cell holds no land. |
-| 1107 | 1 | `public static double slopeFoothill(int b)` | The share of a slope byte's land at or above foothill (a 10% grade): bits 0 to 2 over SLOPE_LEVELS. |
-| 1110 | 1 | `public static double slopeSteep(int b)` | The share of a slope byte's land at or above steep (a 30% grade, never more than the foothill share): bits 3 to 5 over SLOPE_LEVELS. |
-| 1113 | 1 | `public static double slopeVerySteep(int b)` | The share of a slope byte's land at or above very steep (a 60% grade): the steep share times bits 6 and 7 over VERY_STEEP_LEVELS. |
-| 1116 | 4 | `public boolean slopeEstimated(int tile)` | Whether a 1-degree tile's slope shares are an estimate from GEBCO (north of 61 N, south of 56 S, and where NASADEM has no heights), not a measure. |
-| 1122 | 1 | `public boolean slopeEstimatedAt(double lat, double lon)` | Whether the slope shares at a point are an estimate (slopeEstimated() of its tile). |
-| 1128 | 1 | `public double shallowShare(double lat, double lon)` | The share of the cell's sea no deeper than SHALLOW_M (30 m), 0 to 1: the shallow layer's level over SHARE_LEVELS, 0 where the cell has no sea. |
-| 1131 | 6 | `public static double depthOfCode(int code)` | The metres a depth code stands for: 0 for none, 1 to DEPTH_METRE_CODES that many, above that DEPTH_STEP_M more a code, and the deepest code, DEPTH_DEEPEST_CODE, DEPTH_DEEPEST_M (750 m or deeper: the layer does not say... |
-| 1139 | 1 | `public double depthM(double lat, double lon)` | The mean depth of the sea in the 1' cell at a point, metres: 0 where there is no sea (or under half a metre), DEPTH_DEEPEST_M for 750 m or deeper. |
-| 1142 | 9 | `public int landmassCell(int tile, int r, int c)` | The id of the landmass a tile's cell r (from the north), c (from the west) is land of, 0 for no land. |
-| 1153 | 6 | `public int landmassAt(double lat, double lon)` | The id of the landmass at a point, the cell holding its north and west edges (WHERE A POINT FALLS), 0 for no land. |
+| 1008 | 1 | **type** `public record Province(int row, String code, String name, String kind, double knownMmboe)` | One USGS geologic province (WEP_PRVG): its row in the table, its code, name and class by the name rules (ocean, shield, fold belt, rift, shelf, basin, other - the game reads Geology's class, its hand-checked table ove... |
+| 1011 | 1 | **type** `public record Place(String name, String ascii, String country, double lat, double lon, long population)` | One of Natural Earth's places, for search: its name, its ASCII name (the name when they are the same), country, position and population (Natural Earth's pop_max). |
+| 1014 | 9 | `public int provinceAt(double lat, double lon)` | The province at a point in the raw grid: its row in provinces(), 0 for none. |
+| 1025 | 12 | `public List<Province> provinces()` | The provinces, in their rows' order (row 1 first). |
+| 1039 | 6 | `public Province province(int row)` | A province by its row, null for 0 or a row the table does not hold. |
+| 1047 | 12 | `public List<Place> places()` | The places, most populous first. |
+| 1061 | 3 | `public String meta()` | The meta layer: the build's date, sources, credits, fallbacks and counts, JSON. |
 
-### the landmass layer a tile at a time, lock-free (ET5, 2026-10-25) (lines 1160-1338)
+### EARTH-2'S LAYERS - slope, shallow sea, depth and landmasses (ET1) (lines 1065-1186)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1168 | 24 | **type** `public static final class LandmassGrid` | One landmass tile read out of its blob into arrays of its own (ET5): the ids it holds and an index a cell, copied, so a read takes no lock and shares nothing with the blob LRU or with paletteOf()'s one-slot memory. |
-| 1175 | 3 | `private LandmassGrid(int cells, int uniform, int[] ids, byte[] narrow, char[] wide)` _(in EarthData.LandmassGrid)_ |  |
-| 1180 | 5 | `public int id(int r, int c)` _(in EarthData.LandmassGrid)_ | The id of the cell at row r from the north, column c from the west of the tile (0 for no land); no bounds check beyond the arrays'. |
-| 1187 | 1 | `public boolean isUniform()` _(in EarthData.LandmassGrid)_ | Whether every cell of the tile holds the one id (a uniform tile: no blob), which then is id(0, 0). |
-| 1190 | 1 | `public int[] ids()` _(in EarthData.LandmassGrid)_ | The ids the tile holds, ascending, 0 among them where a cell has no land: a copy. |
-| 1201 | 1 | **type** `private record GridOf(int tile, LandmassGrid grid)` | A landmass tile and what was read out of it, together. |
-| 1207 | 33 | `public LandmassGrid landmassGrid(int tile)` | A 1-degree tile of the landmass layer read out for lock-free reads (ET5): decoded once and kept (LANDMASS_GRIDS_KEPT). |
-| 1242 | 1 | `public int landmassCellsPerDegree()` | The landmass layer's cells a degree (240, 15"): the grid landmassRow() and landmassCol() number in. |
-| 1245 | 4 | `public long landmassRow(double lat)` | The row, counted in 15" cells from the north pole, of the cell holding a latitude: landmassAt()'s arithmetic, clamped to the planet. |
-| 1251 | 4 | `public long landmassCol(double lon)` | The column, counted in 15" cells east from the 180th meridian, of the cell holding a longitude: landmassAt()'s arithmetic. |
-| 1257 | 5 | `public int landmassTileOf(long g, long c)` | The 1-degree tile that holds the cell at row g, column c (as landmassRow() and landmassCol() number them; the column wraps round the planet). |
-| 1267 | 6 | `public int landmassOfCell(long g, long c)` | The id of the landmass at the cell in row g, column c (landmassRow(), landmassCol()), read through the kept grids without a lock: 0 for no land, and for a row off the planet's north or south. |
-| 1275 | 6 | `public int[] landmassIds(int tile)` | The ids a landmass tile holds, ascending, 0 (no land) among them where it has a cell without land: a uniform tile holds just its one. |
-| 1283 | 1 | **type** `private record PaletteOf(byte[] blob, Palette palette)` | A landmass tile's blob and its palette, together: what paletteOf() keeps. |
-| 1286 | 5 | `private Palette paletteOf(byte[] blob, int cells)` | The palette read of an inflated landmass tile, the last one kept so that a scan of a tile reads it once. |
-| 1293 | 14 | `private static Palette palette(byte[] b, int cells)` | An inflated landmass tile's palette (uvarint n, then n uvarints, the ids ascending as deltas from 0) and where its cells' indexes begin; the indexes must fill the rest of the blob. |
-| 1309 | 5 | `private static int idAt(Palette p, byte[] b, int index)` | The id of the cell numbered index (row x cells a row + column) in a palette's tile. |
-| 1316 | 1 | `static int landmassCellOf(byte[] blob, int cells, int index)` | The id of cell number index in an inflated landmass tile of that many cells, read without the LRU (EarthCheck holds the short-index form to it, which no tile of the file needs). |
-| 1319 | 13 | `public List<Landmass> landmasses()` | The landmasses, in id order (id 1 first): from the landmasses layer's text, a line each, read once. |
-| 1334 | 4 | `public Landmass landmass(int id)` | A landmass by its id (1 and up), null for 0 (no land) or an id the layer does not hold. |
+| 1070 | 16 | **type** `public record Landmass(int id, double areaKm2, long cells, String name)` | One landmass: its id (1 is Afro-Eurasia, ids by area, largest first), its area in km2, its count of 15" cells and the name of the most populous Natural Earth place on it (empty when none). |
+| 1079 | 6 | `public String words()` _(in EarthData.Landmass)_ | The landmass as a sentence names it (MT1, ET1-C): the six biggest by hand (HAND_NAMES: "Afro-Eurasia", "North and South America"), else the data's place as a possessive ("Charlottetown's"), else "" where the data name... |
+| 1106 | 5 | `private static String handName(int id, String place)` | The hand name of landmass `id` whose data place is `place`, or null where it has none. |
+| 1113 | 9 | **type** `private static final class Palette` | A landmass tile's palette read: the ids the tile holds, ascending, and where its indexes begin in the inflated blob (a byte each, or a big-endian short each when the palette passes 256). |
+| 1118 | 3 | `Palette(int[] ids, int start, boolean wide)` _(in EarthData.Palette)_ |  |
+| 1128 | 1 | `public boolean hasRelief()` | Whether the file has earth-2's ground layers (the slope and, with it, the shallow sea, the depth and the landmasses): earth-2.bin does, earth-1.bin does not. |
+| 1131 | 1 | `public int slope(double lat, double lon)` | The slope layer's byte at a point, the land's shares by slope packed (slopeFoothill(), slopeSteep(), slopeVerySteep() unpack it): 0 where the cell holds no land. |
+| 1134 | 1 | `public static double slopeFoothill(int b)` | The share of a slope byte's land at or above foothill (a 10% grade): bits 0 to 2 over SLOPE_LEVELS. |
+| 1137 | 1 | `public static double slopeSteep(int b)` | The share of a slope byte's land at or above steep (a 30% grade, never more than the foothill share): bits 3 to 5 over SLOPE_LEVELS. |
+| 1140 | 1 | `public static double slopeVerySteep(int b)` | The share of a slope byte's land at or above very steep (a 60% grade): the steep share times bits 6 and 7 over VERY_STEEP_LEVELS. |
+| 1143 | 4 | `public boolean slopeEstimated(int tile)` | Whether a 1-degree tile's slope shares are an estimate from GEBCO (north of 61 N, south of 56 S, and where NASADEM has no heights), not a measure. |
+| 1149 | 1 | `public boolean slopeEstimatedAt(double lat, double lon)` | Whether the slope shares at a point are an estimate (slopeEstimated() of its tile). |
+| 1155 | 1 | `public double shallowShare(double lat, double lon)` | The share of the cell's sea no deeper than SHALLOW_M (30 m), 0 to 1: the shallow layer's level over SHARE_LEVELS, 0 where the cell has no sea. |
+| 1158 | 6 | `public static double depthOfCode(int code)` | The metres a depth code stands for: 0 for none, 1 to DEPTH_METRE_CODES that many, above that DEPTH_STEP_M more a code, and the deepest code, DEPTH_DEEPEST_CODE, DEPTH_DEEPEST_M (750 m or deeper: the layer does not say... |
+| 1166 | 1 | `public double depthM(double lat, double lon)` | The mean depth of the sea in the 1' cell at a point, metres: 0 where there is no sea (or under half a metre), DEPTH_DEEPEST_M for 750 m or deeper. |
+| 1169 | 9 | `public int landmassCell(int tile, int r, int c)` | The id of the landmass a tile's cell r (from the north), c (from the west) is land of, 0 for no land. |
+| 1180 | 6 | `public int landmassAt(double lat, double lon)` | The id of the landmass at a point, the cell holding its north and west edges (WHERE A POINT FALLS), 0 for no land. |
+
+### the landmass layer a tile at a time, lock-free (ET5, 2026-10-25) (lines 1187-1365)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1195 | 24 | **type** `public static final class LandmassGrid` | One landmass tile read out of its blob into arrays of its own (ET5): the ids it holds and an index a cell, copied, so a read takes no lock and shares nothing with the blob LRU or with paletteOf()'s one-slot memory. |
+| 1202 | 3 | `private LandmassGrid(int cells, int uniform, int[] ids, byte[] narrow, char[] wide)` _(in EarthData.LandmassGrid)_ |  |
+| 1207 | 5 | `public int id(int r, int c)` _(in EarthData.LandmassGrid)_ | The id of the cell at row r from the north, column c from the west of the tile (0 for no land); no bounds check beyond the arrays'. |
+| 1214 | 1 | `public boolean isUniform()` _(in EarthData.LandmassGrid)_ | Whether every cell of the tile holds the one id (a uniform tile: no blob), which then is id(0, 0). |
+| 1217 | 1 | `public int[] ids()` _(in EarthData.LandmassGrid)_ | The ids the tile holds, ascending, 0 among them where a cell has no land: a copy. |
+| 1228 | 1 | **type** `private record GridOf(int tile, LandmassGrid grid)` | A landmass tile and what was read out of it, together. |
+| 1234 | 33 | `public LandmassGrid landmassGrid(int tile)` | A 1-degree tile of the landmass layer read out for lock-free reads (ET5): decoded once and kept (LANDMASS_GRIDS_KEPT). |
+| 1269 | 1 | `public int landmassCellsPerDegree()` | The landmass layer's cells a degree (240, 15"): the grid landmassRow() and landmassCol() number in. |
+| 1272 | 4 | `public long landmassRow(double lat)` | The row, counted in 15" cells from the north pole, of the cell holding a latitude: landmassAt()'s arithmetic, clamped to the planet. |
+| 1278 | 4 | `public long landmassCol(double lon)` | The column, counted in 15" cells east from the 180th meridian, of the cell holding a longitude: landmassAt()'s arithmetic. |
+| 1284 | 5 | `public int landmassTileOf(long g, long c)` | The 1-degree tile that holds the cell at row g, column c (as landmassRow() and landmassCol() number them; the column wraps round the planet). |
+| 1294 | 6 | `public int landmassOfCell(long g, long c)` | The id of the landmass at the cell in row g, column c (landmassRow(), landmassCol()), read through the kept grids without a lock: 0 for no land, and for a row off the planet's north or south. |
+| 1302 | 6 | `public int[] landmassIds(int tile)` | The ids a landmass tile holds, ascending, 0 (no land) among them where it has a cell without land: a uniform tile holds just its one. |
+| 1310 | 1 | **type** `private record PaletteOf(byte[] blob, Palette palette)` | A landmass tile's blob and its palette, together: what paletteOf() keeps. |
+| 1313 | 5 | `private Palette paletteOf(byte[] blob, int cells)` | The palette read of an inflated landmass tile, the last one kept so that a scan of a tile reads it once. |
+| 1320 | 14 | `private static Palette palette(byte[] b, int cells)` | An inflated landmass tile's palette (uvarint n, then n uvarints, the ids ascending as deltas from 0) and where its cells' indexes begin; the indexes must fill the rest of the blob. |
+| 1336 | 5 | `private static int idAt(Palette p, byte[] b, int index)` | The id of the cell numbered index (row x cells a row + column) in a palette's tile. |
+| 1343 | 1 | `static int landmassCellOf(byte[] blob, int cells, int index)` | The id of cell number index in an inflated landmass tile of that many cells, read without the LRU (EarthCheck holds the short-index form to it, which no tile of the file needs). |
+| 1346 | 13 | `public List<Landmass> landmasses()` | The landmasses, in id order (id 1 first): from the landmasses layer's text, a line each, read once. |
+| 1361 | 4 | `public Landmass landmass(int id)` | A landmass by its id (1 and up), null for 0 (no land) or an id the layer does not hold. |
 

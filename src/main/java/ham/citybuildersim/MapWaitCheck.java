@@ -800,7 +800,8 @@ public final class MapWaitCheck {
         check("a view that leaves the box draws what was found last while it asks", s.forView(land, 2, g, away).equals(want) && away.asked == 2);
         check("...and one that leaves it again before that is read asks again", s.forView(land, 2, h, away).equals(want) && away.asked == 3);
         away.one();
-        check("the read it no longer wants changes nothing when it comes", s.forView(land, 2, h, away).equals(want) && away.asked == 3);
+        check("the read it no longer wants changes nothing when it comes: what was in hand is, for the view it was found for", s.forView(land, 2, h, away).equals(want)
+                && s.forView(land, 2, f, away).equals(want) && s.forView(land, 2, h, away).equals(want) && away.asked == 3);
         check("...and the one it does is what it draws", away.one() && s.forView(land, 2, h, away).equals(new DepositMarks.Search().forView(land, 2, h)) && away.asked == 3);
 
         // a move that loads before it runs (CM1): every view's cells in hand before it, and none asked for while it runs

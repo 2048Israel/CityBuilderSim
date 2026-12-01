@@ -1,4 +1,4 @@
-# GlobePicture.java - 456 lines · 38 methods · 10 constants · model
+# GlobePicture.java - 461 lines · 39 methods · 10 constants · model
 
 `ham/citybuildersim/GlobePicture.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -51,7 +51,7 @@
 > texel(), at() and the class counts read the class alone, as they did. An
 > earth-1 file or a generated world has all FLAT: its codes are its classes.
 
-**Uses:** [World](World.md) (8), [EarthData](EarthData.md) (7), [TileRaster](TileRaster.md) (5), [EarthTerrain](EarthTerrain.md) (4), [GlobeFrame](GlobeFrame.md) (4), [EarthProj](EarthProj.md) (2)
+**Uses:** [World](World.md) (8), [EarthData](EarthData.md) (8), [TileRaster](TileRaster.md) (5), [EarthTerrain](EarthTerrain.md) (4), [GlobeFrame](GlobeFrame.md) (4), [EarthProj](EarthProj.md) (2)
 
 **Used by (9):** [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [LandMap](LandMap.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [ReliefRenders](ReliefRenders.md)
 
@@ -96,7 +96,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 63 | 394 | **type** `public final class GlobePicture` | The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the fores... |
+| 63 | 399 | **type** `public final class GlobePicture` | The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the fores... |
 | 75 | 1 | `public static double texelKm(int arcmin)` | A texel's height on the ground, km: its arc on the sphere (EarthTerrain.M_A_DEGREE). |
 | 86 | 3 | `static { ... }` |  |
 | 91 | 1 | `public static byte code(int cover, int relief)` | The code of a texel of World class `cover` and relief `relief`: relief x World.CLASSES + class (the class alone at FLAT). |
@@ -152,7 +152,7 @@
 | 347 | 5 | `public static int[] colours(boolean dimmed)` | The ground's colours as the globe draws them, by code (CODES of them: a class and its relief, TileRaster.codeColours(), whose FLAT row is TileRaster.GROUND), or (`dimmed`) the world off the city's land as the expanded... |
 | 365 | 17 | `public void view(GlobeFrame f, World.Key key, int[] colours, int space, int[] out)` | A view of the globe in its own tier, into out (a pixel an int, the view's width a row), on the calling thread and the pool - the founding screen's globe (0.7.135, spec-globe 3.8): in the PICTURE tier this picture's fr... |
 
-### made away from the screen (lines 383-456)
+### made away from the screen (lines 383-461)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -160,6 +160,7 @@
 | 397 | 3 | `public static void inPlay()` | A city's map is open, so its clock may run: from now on a picture, the one being made too, is made on a share of the cores (threads()). |
 | 405 | 4 | `public static EarthData dataOf(World.Key key)` | The Earth's data an Earth world is drawn from (the screen's way to its picture); null for a generated world. |
 | 411 | 6 | `public static GlobePicture best(EarthData d)` | The finest picture kept of the data: ARCMIN's once it is made, FIRST_ARCMIN's before, null before either. |
-| 419 | 4 | `static void forgetForTest()` | As at the game's start - no picture kept, no city's map opened: a check's, to see one made again. |
-| 425 | 31 | `public static void prepare(EarthData d, Runnable kept)` | The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw be... |
+| 419 | 3 | `public static boolean making(EarthData d)` | Whether the data's pictures are being made (prepare()). |
+| 424 | 4 | `static void forgetForTest()` | As at the game's start - no picture kept, no city's map opened: a check's, to see one made again. |
+| 430 | 31 | `public static void prepare(EarthData d, Runnable kept)` | The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw be... |
 

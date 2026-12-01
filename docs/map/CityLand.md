@@ -1,4 +1,4 @@
-# CityLand.java - 1,430 lines · 102 methods · 32 constants · model
+# CityLand.java - 1,433 lines · 103 methods · 32 constants · model
 
 `ham/citybuildersim/CityLand.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > depletion). Only a restatement (LandDrawing.restate()) - a harness's
 > ... (1 more lines in the source)
 
-**Uses:** [World](World.md) (105), [Resource](Resource.md) (34), [Deposit](Deposit.md) (33), [LandGrid](LandGrid.md) (19), [LandParcel](LandParcel.md) (14), [LandDrawing](LandDrawing.md) (13), [EarthMemory](EarthMemory.md) (4)
+**Uses:** [World](World.md) (106), [Resource](Resource.md) (34), [Deposit](Deposit.md) (33), [LandGrid](LandGrid.md) (19), [LandParcel](LandParcel.md) (14), [LandDrawing](LandDrawing.md) (13), [EarthMemory](EarthMemory.md) (4)
 
 **Used by (69):** [AdviceValueOracle](AdviceValueOracle.md), [AutoBuildCheck](AutoBuildCheck.md), [BridgeGround](BridgeGround.md), [BridgeMapCheck](BridgeMapCheck.md), [BuildAdvice](BuildAdvice.md), [BuildCardCheck](BuildCardCheck.md), [BuildScreen](BuildScreen.md), [CityMap](CityMap.md), [CoalMiningCheck](CoalMiningCheck.md), [CopperMiningCheck](CopperMiningCheck.md), [DepositMarks](DepositMarks.md), [EarthFoundingCheck](EarthFoundingCheck.md), [EarthTerrainCheck](EarthTerrainCheck.md), [ForeignCrewsCheck](ForeignCrewsCheck.md), [ForestryCheck](ForestryCheck.md), [Founding](Founding.md), [FundCheck](FundCheck.md), [Game](Game.md), [GlobeFrame](GlobeFrame.md), [GoldMiningCheck](GoldMiningCheck.md), [GridCheck](GridCheck.md), [GridOffers](GridOffers.md), [GroundSkipCheck](GroundSkipCheck.md), [HarbourRenders](HarbourRenders.md), [HydroCheck](HydroCheck.md), [HydroSites](HydroSites.md), [IslandNetCheck](IslandNetCheck.md), [IslandRailCheck](IslandRailCheck.md), [LandCheck](LandCheck.md), [LandClassCheck](LandClassCheck.md), [LandClassView](LandClassView.md), [LandDrawing](LandDrawing.md), [LandManager](LandManager.md), [LandMap](LandMap.md), [LandMarket](LandMarket.md), [LandNationsCheck](LandNationsCheck.md), [LandParcel](LandParcel.md), [LandScreen](LandScreen.md), [LandSellers](LandSellers.md), [LandmassCheck](LandmassCheck.md), [Landmasses](Landmasses.md), [LongPlaytest](LongPlaytest.md), [MapCheck](MapCheck.md), [MapTiles](MapTiles.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [MaterialsCheck](MaterialsCheck.md), [MiniMapFrame](MiniMapFrame.md), [MiningCheck](MiningCheck.md), [NewGameCheck](NewGameCheck.md), [OilCheck](OilCheck.md), [OilView](OilView.md), [PortCheck](PortCheck.md), [PowerPlantsCheck](PowerPlantsCheck.md), [QuarryingCheck](QuarryingCheck.md), [ReadPathCheck](ReadPathCheck.md), [ReplayCheck](ReplayCheck.md), [RunRenders](RunRenders.md), [RunWorksCheck](RunWorksCheck.md), [SaveFileCheck](SaveFileCheck.md), [ScaleCheck](ScaleCheck.md), [SlopeCheck](SlopeCheck.md), [SlopeRenders](SlopeRenders.md), [SulphideLeachCheck](SulphideLeachCheck.md), [WaterCheck](WaterCheck.md), [WorksFinanceCheck](WorksFinanceCheck.md), [WorksValue](WorksValue.md), [World](World.md), [WorldCheck](WorldCheck.md)
 
@@ -79,7 +79,7 @@
 | 716 | THE FIELDS ON A PIECE OF GROUND (spec-land star 12; spec-grid 2.6) |
 | 936 | · the ground by type (0.7.110, batch I1; docs/studies/spec-materials.md 2.4) |
 | 1071 | THE GROUND AN OFFER HOLDS: EXACT AT EVERY SIZE (spec-grid star 8) |
-| 1255 | SAVE AND RESTORE (DataSave's landCentre, landCentreRects, landHoldings, |
+| 1258 | SAVE AND RESTORE (DataSave's landCentre, landCentreRects, landHoldings, |
 
 ## Constants
 
@@ -113,10 +113,10 @@
 | 1092 | `CityLand.PARALLEL_TILES` | `2_048` | A rectangle of this many tiles or more is counted over the machine's cores: 2,048 (about an eighth of a second's reading on one core). |
 | 1095 | `CityLand.QUOTE_COUNT_WORKERS` | `2` | Low-priority ground counts use two workers, preserving room for FX and the month (WN5d). |
 | 1097 | `CityLand.QUOTE_COUNTS` | `new java.util.concurrent.ForkJoinPool(QUOTE_COUNT_WORKERS, pool -> { java.uti...` |  |
-| 1112 | `CityLand.TILE_COUNTS` | `new EarthMemory<>(1024, TILE_COUNTS_KEPT)` |  |
-| 1118 | `CityLand.WIDE` | `World.CLASSES + RELIEF_AREAS` | How wide a count of plots is (ET1): World.CLASSES plots by class, then RELIEF_AREAS more - the dry plots by relief (World.dry() classes, FLAT to VERY_STEEP) and the shallow sea's (SHALLOW), counted in the same pass. |
-| 1277 | `CityLand.CENTRE_FIELDS` | `AREAS + 2 * KINDS + 3 + 2` | How wide the centre's record is: 24 (spec-grid 3, M3; 25 with a half-side before, format 31). |
-| 1280 | `CityLand.RECT_FIELDS` | `4` | How wide a centre rectangle's record is: x0, y0, x1, y1 - its plots, half-open. |
+| 1115 | `CityLand.TILE_COUNTS` | `new EarthMemory<>(1024, TILE_COUNTS_KEPT)` |  |
+| 1121 | `CityLand.WIDE` | `World.CLASSES + RELIEF_AREAS` | How wide a count of plots is (ET1): World.CLASSES plots by class, then RELIEF_AREAS more - the dry plots by relief (World.dry() classes, FLAT to VERY_STEEP) and the shallow sea's (SHALLOW), counted in the same pass. |
+| 1280 | `CityLand.CENTRE_FIELDS` | `AREAS + 2 * KINDS + 3 + 2` | How wide the centre's record is: 24 (spec-grid 3, M3; 25 with a half-side before, format 31). |
+| 1283 | `CityLand.RECT_FIELDS` | `4` | How wide a centre rectangle's record is: x0, y0, x1, y1 - its plots, half-open. |
 
 ## Fields (state)
 
@@ -149,7 +149,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 73 | 1358 | **type** `public final class CityLand` | The city's land on the world: whole blocks of a grid lined up with the world - the centre it was founded or converted with, and every purchase since, each a rectangle of blocks - and what all of it holds: its area dry... |
+| 73 | 1361 | **type** `public final class CityLand` | The city's land on the world: whole blocks of a grid lined up with the world - the centre it was founded or converted with, and every purchase since, each a rectangle of blocks - and what all of it holds: its area dry... |
 
 ### THE STATE (lines 126-178)
 
@@ -269,38 +269,39 @@
 | 1064 | 1 | **type** `record CellFields(List<Deposit> now, List<Deposit> legacy)` | The world's part of a cell's fields of a resource: its fields, and the old world's where they were asked for (null where not). |
 | 1067 | 3 | `static CellFields worldFields(World world, int cell, Resource r, boolean old)` | ...read from the world, which reads the Earth's data: on any thread, for it asks nothing of a city. |
 
-### THE GROUND AN OFFER HOLDS: EXACT AT EVERY SIZE (spec-grid star 8) (lines 1071-1254)
+### THE GROUND AN OFFER HOLDS: EXACT AT EVERY SIZE (spec-grid star 8) (lines 1071-1257)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 1106 | 3 | `static void checkInterrupted()` | A superseded background measurement stops between tiles or seller rows. |
-| 1110 | 1 | **type** `private record TileKey(World.Key world, long tx, long ty)` |  |
-| 1125 | 6 | `static void tally(byte[] t, byte[] r, int at, long[] cls, long[] relief, int from)` | Counts one plot: its class into `cls`, then - on dry ground - its relief into relief[from + relief], or - on the shallow sea - into relief[from + RELIEF_SHALLOW]. |
-| 1133 | 13 | `static long[] tileCounts(World world, long tx, long ty)` | A whole tile's plots by World's classes, and its dry ground by relief and shallow sea after them (WIDE), kept. |
-| 1148 | 3 | `public double[] groundOf(long x0, long y0, long x1, long y1)` | The five areas, in square kilometres, of the plots of [x0, x1) x [y0, y1) no holding owns, each counted by its class. |
-| 1153 | 1 | **type** `public record Ground(double[] km2, double[] relief)` | What a rectangle's unowned plots hold: the five areas (groundOf()) and the dry ground by relief with the shallow sea (RELIEF_FLAT to RELIEF_SHALLOW), in square kilometres, counted plot by plot in one pass. |
-| 1156 | 4 | `public Ground groundWithRelief(long x0, long y0, long x1, long y1)` | The five areas and the relief of the plots of [x0, x1) x [y0, y1) no holding owns (ET1, spec-earth2-terrain 3.3): groundOf() and what it splits, from the same plots. |
-| 1162 | 5 | `static double[] reliefKm2(long[] counts, int from)` | A count's relief plots from index `from` on (RELIEF_AREAS of them), in square kilometres. |
-| 1169 | 3 | `long[] unownedClasses(long x0, long y0, long x1, long y1)` | ...as plots by World's classes (GRASS, FOREST, FRESH, SALT, SAND, and on Earth since 0.7.127 ICE and DESERT and since ET1 SHALLOW), World.CLASSES of them. |
-| 1174 | 40 | `long[] unownedCounts(long x0, long y0, long x1, long y1)` | ...and the same count with the dry ground's relief and the shallow sea after the classes (WIDE of them, ET1). |
-| 1216 | 38 | `private long[] rowClasses(World world, long ty, long tx0, long tx1, long x0, long y0, long x1, long y1, java.util.concurrent.at...` | One row of tiles' unowned plots of the rectangle, by class and by relief (WIDE). |
+| 1110 | 4 | **type** `private record TileKey(World.Key world, long tx, long ty)` |  |
+| 1112 | 1 | `public int hashCode()` _(in CityLand.TileKey)_ | Every tile of a block on a hash of its own (a record's, 31 times one and the other, gives eight of a block's the same). |
+| 1128 | 6 | `static void tally(byte[] t, byte[] r, int at, long[] cls, long[] relief, int from)` | Counts one plot: its class into `cls`, then - on dry ground - its relief into relief[from + relief], or - on the shallow sea - into relief[from + RELIEF_SHALLOW]. |
+| 1136 | 13 | `static long[] tileCounts(World world, long tx, long ty)` | A whole tile's plots by World's classes, and its dry ground by relief and shallow sea after them (WIDE), kept. |
+| 1151 | 3 | `public double[] groundOf(long x0, long y0, long x1, long y1)` | The five areas, in square kilometres, of the plots of [x0, x1) x [y0, y1) no holding owns, each counted by its class. |
+| 1156 | 1 | **type** `public record Ground(double[] km2, double[] relief)` | What a rectangle's unowned plots hold: the five areas (groundOf()) and the dry ground by relief with the shallow sea (RELIEF_FLAT to RELIEF_SHALLOW), in square kilometres, counted plot by plot in one pass. |
+| 1159 | 4 | `public Ground groundWithRelief(long x0, long y0, long x1, long y1)` | The five areas and the relief of the plots of [x0, x1) x [y0, y1) no holding owns (ET1, spec-earth2-terrain 3.3): groundOf() and what it splits, from the same plots. |
+| 1165 | 5 | `static double[] reliefKm2(long[] counts, int from)` | A count's relief plots from index `from` on (RELIEF_AREAS of them), in square kilometres. |
+| 1172 | 3 | `long[] unownedClasses(long x0, long y0, long x1, long y1)` | ...as plots by World's classes (GRASS, FOREST, FRESH, SALT, SAND, and on Earth since 0.7.127 ICE and DESERT and since ET1 SHALLOW), World.CLASSES of them. |
+| 1177 | 40 | `long[] unownedCounts(long x0, long y0, long x1, long y1)` | ...and the same count with the dry ground's relief and the shallow sea after the classes (WIDE of them, ET1). |
+| 1219 | 38 | `private long[] rowClasses(World world, long ty, long tx0, long tx1, long x0, long y0, long x1, long y1, java.util.concurrent.at...` | One row of tiles' unowned plots of the rectangle, by class and by relief (WIDE). |
 
-### SAVE AND RESTORE (DataSave's landCentre, landCentreRects, landHoldings, (lines 1255-1430)
+### SAVE AND RESTORE (DataSave's landCentre, landCentreRects, landHoldings, (lines 1258-1433)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1262 | 13 | `public double[] centreState()` | The centre's record: its five areas, its sites and amounts, the legacy field's plot and sites, and the site's plot - CENTRE_FIELDS doubles. |
-| 1283 | 8 | `public double[][] centreRectsState()` | The centre's blocks, a record each: {x0, y0, x1, y1}. |
-| 1293 | 8 | `public double[][] holdingsState()` | The purchases, one record each in the order they were made (LandParcel.purchaseRow(), 31 wide). |
-| 1307 | 1 | `public double[] centreReliefState()` | The centre's dry ground by relief and its shallow sea (ET1, spec-earth2-terrain 3.3), RELIEF_AREAS km2 in the order RELIEF_FLAT to RELIEF_SHALLOW: DataSave's landCentreRelief, a key of its own beside landCentre (a wid... |
-| 1310 | 5 | `public double[][] holdingsReliefState()` | The purchases' relief, a record each in the order they were made (LandParcel.reliefRow(), RELIEF_AREAS wide): landHoldingsRelief, parallel to holdingsState(). |
-| 1317 | 13 | `public double[][] partFieldsState()` | The fields held in part, a record each: {kind, cell, index, then each owned site's index}. |
-| 1332 | 1 | `public double[][] convertedState()` | A converted city's purchase history (convertedHistory()), or null. |
-| 1342 | 4 | `public static CityLand restore(long seed, double[] centre, double[][] rects, double[][] holdings, double[][] partRows, double[]...` | A city's land as saved (format 32): its centre's record (CENTRE_FIELDS wide), its blocks, its holdings, its part fields and its history. |
-| 1348 | 3 | `static boolean hasSavedCentre(double[] centre)` | Whether the saved centre has the shape restore() can read (HA1). |
-| 1353 | 4 | `public static CityLand restore(World.Key key, double[] centre, double[][] rects, double[][] holdings, double[][] partRows, doub...` | ...on the world a key names (0.7.115): since 0.7.121 an Earth city's, its save's kind, spot and data (Founding.getWorldKey()). |
-| 1364 | 43 | `public static CityLand restore(World.Key key, double[] centre, double[][] rects, double[][] holdings, double[][] partRows, doub...` | ...with the ground by relief a save kept beside them (ET1, spec-earth2-terrain 3.3; DataSave's landCentreRelief and landHoldingsRelief): the centre's RELIEF_AREAS figures, and a row of them for each row of `holdings`,... |
-| 1409 | 6 | `public CityLand copy()` | A copy, field for field: restore() of its own records and its old world's holdings - what the map's draft is drawn on (Game.MapDraft). |
-| 1417 | 7 | `public boolean same(CityLand o)` | Whether two cities' land is the same, field for field. |
-| 1425 | 5 | `private static double[][] deepCopy(double[][] rows)` |  |
+| 1265 | 13 | `public double[] centreState()` | The centre's record: its five areas, its sites and amounts, the legacy field's plot and sites, and the site's plot - CENTRE_FIELDS doubles. |
+| 1286 | 8 | `public double[][] centreRectsState()` | The centre's blocks, a record each: {x0, y0, x1, y1}. |
+| 1296 | 8 | `public double[][] holdingsState()` | The purchases, one record each in the order they were made (LandParcel.purchaseRow(), 31 wide). |
+| 1310 | 1 | `public double[] centreReliefState()` | The centre's dry ground by relief and its shallow sea (ET1, spec-earth2-terrain 3.3), RELIEF_AREAS km2 in the order RELIEF_FLAT to RELIEF_SHALLOW: DataSave's landCentreRelief, a key of its own beside landCentre (a wid... |
+| 1313 | 5 | `public double[][] holdingsReliefState()` | The purchases' relief, a record each in the order they were made (LandParcel.reliefRow(), RELIEF_AREAS wide): landHoldingsRelief, parallel to holdingsState(). |
+| 1320 | 13 | `public double[][] partFieldsState()` | The fields held in part, a record each: {kind, cell, index, then each owned site's index}. |
+| 1335 | 1 | `public double[][] convertedState()` | A converted city's purchase history (convertedHistory()), or null. |
+| 1345 | 4 | `public static CityLand restore(long seed, double[] centre, double[][] rects, double[][] holdings, double[][] partRows, double[]...` | A city's land as saved (format 32): its centre's record (CENTRE_FIELDS wide), its blocks, its holdings, its part fields and its history. |
+| 1351 | 3 | `static boolean hasSavedCentre(double[] centre)` | Whether the saved centre has the shape restore() can read (HA1). |
+| 1356 | 4 | `public static CityLand restore(World.Key key, double[] centre, double[][] rects, double[][] holdings, double[][] partRows, doub...` | ...on the world a key names (0.7.115): since 0.7.121 an Earth city's, its save's kind, spot and data (Founding.getWorldKey()). |
+| 1367 | 43 | `public static CityLand restore(World.Key key, double[] centre, double[][] rects, double[][] holdings, double[][] partRows, doub...` | ...with the ground by relief a save kept beside them (ET1, spec-earth2-terrain 3.3; DataSave's landCentreRelief and landHoldingsRelief): the centre's RELIEF_AREAS figures, and a row of them for each row of `holdings`,... |
+| 1412 | 6 | `public CityLand copy()` | A copy, field for field: restore() of its own records and its old world's holdings - what the map's draft is drawn on (Game.MapDraft). |
+| 1420 | 7 | `public boolean same(CityLand o)` | Whether two cities' land is the same, field for field. |
+| 1428 | 5 | `private static double[][] deepCopy(double[][] rows)` |  |
 
