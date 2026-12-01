@@ -49,7 +49,7 @@ final class BankPanel {
     private VBox head() {
         if (bank.side == null) return PanelPieces.head();
         if (BankScreen.CENTRAL.equals(bank.side)) {
-            return PanelPieces.head(Kept.scope("figures", () -> PanelPieces.figures(bank.central.figures())),
+            return PanelPieces.head(Kept.scope("figures", () -> PanelPieces.figures(CentralBankScreen.capitals(bank.central.figures()))),
                     Kept.scope("strip", bank.central::strip), bank.central.bookTabs());
         }
         return PanelPieces.head(Kept.scope("figures", () -> PanelPieces.figures(figures())),

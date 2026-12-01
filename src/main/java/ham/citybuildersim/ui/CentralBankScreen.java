@@ -213,6 +213,13 @@ final class CentralBankScreen {
                         .to("How far people trust it to hold its target, and the inflation they expect.", () -> bank.openCentral(INFLATION)));
     }
 
+    /** Figures with their labels in capitals, as every strip of the panel's has them. */
+    static List<PanelPieces.Figure> capitals(List<PanelPieces.Figure> figures) {
+        List<PanelPieces.Figure> out = new ArrayList<>();
+        for (PanelPieces.Figure f : figures) out.add(new PanelPieces.Figure(f.label().toUpperCase(), f.value(), f.tone(), f.note(), f.change(), f.tip(), f.go()));
+        return out;
+    }
+
     /** ...as the wide page's strip of cells, in one row. */
     HBox figuresWide() {
         List<PanelPieces.Figure> six = figures();
@@ -612,12 +619,12 @@ final class CentralBankScreen {
 
     /** What it holds at face and of the city's paper, and where its dial aims: the Holdings page's four. */
     private List<PanelPieces.Figure> holdingsFigures(CentralBank cb, DebtManager ledger) {
-        return List.of(
+        return capitals(List.of(
                 PanelPieces.Figure.of("It holds", m(cb.getPaperHeld()), Danger.NONE, "at face"),
                 PanelPieces.Figure.of("Of the term paper", share1(ledger.centralBankShareOfTerm()), Danger.NONE, null),
                 PanelPieces.Figure.of("Of all of it", share1(ledger.centralBankShareOfPaper()), Danger.NONE, null),
                 PanelPieces.Figure.of("It aims at", CentralDials.exactShare(cb.getTargetShare()), Danger.NONE, "of the term paper")
-                        .to("Its share of the term paper, on its dials.", () -> bank.openCentral(DIALS, CentralDials.HOLDINGS)));
+                        .to("Its share of the term paper, on its dials.", () -> bank.openCentral(DIALS, CentralDials.HOLDINGS))));
     }
 
     /** ITS PAPER, BY WHEN IT MATURES: the ladder as a table. */

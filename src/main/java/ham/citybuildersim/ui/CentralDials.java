@@ -122,7 +122,7 @@ final class CentralDials {
                 !known || Math.abs(rate - advised) < RATE_STEP / 2 ? known ? "as the rule says" : "a year" : points(rate - advised) + (past ? " from there" : " from it")));
         out.add(PanelPieces.Figure.of(known && px.inflation() < 0 ? "Deflation" : "Inflation", known ? ratePct(px.inflation()) : "—",
                 Danger.inflation(px, target), "aims at " + DebtManager.targetWords(target)));
-        return out;
+        return CentralBankScreen.capitals(out);
     }
 
     /** Who holds the rate, over the rate: "You hold", "The rule holds", "The peg holds", "Gold holds". */
