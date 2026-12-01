@@ -60,7 +60,7 @@ chmod +x bin/*; echo 50 > pct
 export GIT_CONFIG_GLOBAL="$TA/gitconfig"; git config --global user.name selftest; git config --global user.email selftest@example.invalid; git config --global core.autocrlf false
 git init -q --bare origin.git; git -C origin.git symbolic-ref HEAD refs/heads/main; git init -q w1; git -C w1 symbolic-ref HEAD refs/heads/main
 J=src/main/java/ham/citybuildersim; mkdir -p "w1/$J" w1/tools w1/docs/notes
-cp "$SRC/batch-check.sh" w1/; for f in check-box gate-box gate bus pick known-reds check-data; do cp "$SRC/tools/$f.sh" w1/tools/; done; cp "$SRC/$J/KnownReds.java" "w1/$J/"
+cp "$SRC/batch-check.sh" w1/; for f in check-box gate-box gate gate-id bus pick known-reds check-data; do cp "$SRC/tools/$f.sh" w1/tools/; done; cp "$SRC/$J/KnownReds.java" "w1/$J/"
 for h in Aa Bb Nn; do echo "// ${h}Check" > "w1/$J/${h}Check.java"; done
 printf '    static final String[] HARNESSES = { "AaCheck", "BbCheck", "NnCheck", "CcCheck" };\n    static final List<String> NIGHTLY = List.of(\n            "NnCheck");\n' > "w1/$J/AllChecks.java"
 printf '## Which harnesses read which class\n\n| [Aa](x) | AaCheck |\n' > w1/docs/harnesses.md; echo '# gate' > w1/docs/notes/gate.txt
@@ -129,7 +129,7 @@ check w1 AaCheck; LABEL='...once an outage, not once a check'; ok test "$(wc -l 
 echo 90 > pct; : > runs.log; OUTF=wait.txt check w1 AaCheck & WP=$!; upto "grep -q 'waits for either' '$TA/wait.txt'"
 LABEL='...and over 85% it waits, said'; ok sh -c "grep -q 'the laptop is at 90% committed (it takes one under 85%), so this check waits for either' '$TA/wait.txt' && [ ! -s '$TA/runs.log' ]"
 rm -f boxdown; wait "$WP"; LABEL='...and takes the box when it answers again'; ok grep -q '^box ' runs.log; ok test ! -e home/.cbs-gate-box-down
-echo 50 > pct; gate() { mkdir -p proc/7; printf "${1:-sh\\0/tmp/cbs-gate-XX-12345678/ship.sh\\0batch/XX\\0}" > proc/7/cmdline; }   # a gate on the laptop, as its /proc shows it
+echo 50 > pct; gate() { rm -rf proc/.7; mkdir -p proc/.7; printf "${1:-sh\\0/tmp/cbs-gate-XX-12345678/ship.sh\\0batch/XX\\0}" > proc/.7/cmdline; rm -rf proc/7; mv proc/.7 proc/7; }   # a gate on the laptop, as its /proc shows it: whole when it appears (GB8: an ask between mkdir and printf saw none)
 admit() { CBS_PROC="$TA/proc" PATH="$TA/bin:$PATH" bash w1/tools/check-box.sh --admit > out.txt; R1=$?; }
 for c in 'sh\0tools/gate.sh\0XX\0--dry-run\0' '/usr/bin/sh\0/c/a b/tools/gate.sh\0XX\0' 'sh\0/tmp/cbs-gate-XX-12345678/ship.sh\0batch/XX\0'; do
     gate "$c"; admit; LABEL="a gate on the laptop is seen: $(printf "$c" | tr "\000" " ")"; ok sh -c "[ $R1 = 1 ] && grep -q -x 'a gate or dry run is on the laptop' '$TA/out.txt'"; done
@@ -143,8 +143,10 @@ LABEL='a run that falls back is one harness at a time, each asked for'; ok grep 
 ran w1 --here AaCheck; LABEL='...one that was sent with --here is not'; ok sh -c "[ '$WHERE' = 'here ' ] && ! grep -q 'cbs.admit' '$TA/runs.log'"
 set_ AaCheck HOLDS; : > hold; rm -f here.held ask.txt w1/target/checks/BbCheck.log; OUTF=wait.txt check w1 AaCheck BbCheck & WP=$!; upto "test -e '$TA/here.held'"
 echo 88 > pct; rm -f hold; upto "grep -q 88 '$TA/ask.txt'"; LABEL='...and its next one waits while the laptop is over its commit'; ok sh -c "grep -q -x 'the laptop is at 88% committed (it takes one under 85%)' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
-gate; echo 50 > pct; upto "grep -q gate '$TA/ask.txt'"; LABEL='...and while a gate is there'; ok sh -c "grep -q -x 'a gate or dry run is on the laptop' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
+gate; upto "grep -q gate '$TA/ask.txt'"; echo 50 > pct; : > ask.txt; upto "grep -q gate '$TA/ask.txt'"   # 88 stands until an ask has seen the gate (admits() reads /proc, then the percentage), and one more is made at 50
+LABEL='...and while a gate is there'; ok sh -c "grep -q -x 'a gate or dry run is on the laptop' '$TA/ask.txt' && [ ! -e w1/target/checks/BbCheck.log ]"
 rm -r proc/7; wait "$WP"; LABEL='...and then runs'; ok grep -q -x 'here ran BbCheck' w1/target/checks/BbCheck.log; git -C w1 checkout -q -- "$J"; rm -f boxdown
+git -C origin.git update-ref refs/heads/batch/XX "$(git -C origin.git rev-parse refs/heads/main)"   # GB8: gate.sh takes a word for a batch only when its branch is on origin
 : > hang; rm -f clone.tick; ( cd w1 && CBS_GATE_HOST= TMP="$TA" PATH="$TA/bin:$PATH" exec sh tools/gate.sh XX --dry-run ) > gate.txt 2>&1 & GP=$!; upto "test -e '$TA/clone.tick'"
 LABEL='gate.sh itself, at its clone, is seen in the real /proc'; PATH="$TA/bin:$PATH" bash w1/tools/check-box.sh --admit > out.txt; R1=$?; ok sh -c "[ $R1 = 1 ] && grep -q -x 'a gate or dry run is on the laptop' '$TA/out.txt'"
 : > boxdown; : > runs.log; OUTF=wait.txt CBS_PROC=/proc check w1 AaCheck & WP=$!; upto "grep -q 'waits for either' '$TA/wait.txt'"; LABEL='...and no harness starts beside it'
@@ -204,6 +206,37 @@ BOX_ --release W1 > out.txt; ran w2 AaCheck; LABEL='--release opens it'; ok test
 BOX_ --reserve GA 0 > out.txt; sleep 1; ran w1 AaCheck; LABEL='an expired reservation does not keep one off, and goes'; ok sh -c "[ '$WHERE' = 'box ' ] && [ ! -e '$TA/boxhome/cbs/reserved/GA' ]"
 BOX_ --reserve > out.txt 2>&1; R1=$?; BOX_ --reserve GA soon > out.txt 2>&1; R2=$?; BOX_ --reserve GA 5 then > out.txt 2>&1; R3=$?; LABEL='--reserve asks for an id, whole minutes and now or nothing'; ok test "$R1$R2$R3" = 222
 
+echo '--- a look at the box (--status) opens nothing, and says in eight lines what runs there (GB8) ---'
+mkdir -p psbin boxproc; printf '#!/bin/sh\ncat "$TA/ps.txt"\n' > psbin/ps; chmod +x psbin/ps   # the box'"'"'s ps, canned, and its /proc of the environments
+look() { ( HOME="$TA/home" PATH="$TA/psbin:$PATH" CBS_PROC="$TA/boxproc" CBS_GATE_SSH="$TA/bin/fake-ssh" CBS_GATE_HOST="${BOXNAME-box}" bash "$TA/w1/tools/check-box.sh" "$@" ) > out.txt 2>&1; R1=$?; }
+procs() { rm -rf boxproc/*; : > ps.txt; for r in "$@"; do pid=${r%% *}; printf '%s\n' "$r" >> ps.txt; mkdir -p "boxproc/$pid"; printf 'HOME=%s\0PATH=x\0' "$TA/boxhome" > "boxproc/$pid/environ"; done; }
+OWN="bash -c $(sed -n "/^    read -r -d '' THERE/,/^EOS/{//!p}" "$SRC/tools/check-box.sh" | tr '\n' ' ')"   # the look's own command line, as ps shows it: the script itself
+procs '4001 1 1380 sh /home/jerus/cbs/tools/c1/tools/gate-box.sh --serve gate GA' '4002 4001 1380 sh /home/jerus/cbs/tools/c1/tools/gate-box.sh --serve gate GA' \
+    '4003 1 300 bash tools/check-box.sh --serve W1' '4004 1 9000 sh /home/jerus/cbs/tools/c1/tools/gate-box.sh --serve ensemble EN1' '4005 1 100 sh /home/jerus/cbs/tools/c1/tools/gate-box.sh --serve stop' \
+    '4006 1 60 '"$OWN"     '4008 1 7 bash -c set -e; mkdir -p ~/cbs/tools; cd ~/cbs/main; exec 9> ../tools.lock; flock 9; git fetch -q origin; T=$HOME/cbs/tools/c1; git worktree prune; [ -d $T ] || git worktree add -q --detach $T c1; touch $T; exec 9>&-; exec sh $T/tools/gate-box.sh --serve gate GC'
+mkdir -p boxproc/4007; printf 'HOME=/elsewhere\0' > boxproc/4007/environ; echo '4007 1 500 sh /home/other/cbs/tools/c1/tools/gate-box.sh --serve gate OTHER' >> ps.txt
+mkdir -p boxhome/cbs/reserved; echo "$(( $(date +%s) + 540 )) " > boxhome/cbs/reserved/KT; echo "$(( $(date +%s) - 5 )) " > boxhome/cbs/reserved/OLD
+names() { ( cd "$TA/boxhome" && find . -path ./cbs/main/.git -prune -o -not -name '*.lock' -print | sort ); }; same() { names | cmp -s - "$TA/names.before"; }   # folders too, which snap leaves out
+snap > snap.before; names > names.before; look --status; LABEL='--status: a gate (its fork counted once), one that is only opening (its shell fetching), an ensemble, a check, a reservation, and no word of a stop, of another home'"'"'s serve or of its own command line'
+ok sh -c "[ $R1 = 0 ] && grep -q '^box  *box answers, [0-9:]* there$' out.txt && grep -q '^box  *ensemble EN1 since [0-9:]* (2 h 30 min)' out.txt && grep -q '^box  *gate GA since [0-9:]* (23 min)' out.txt && grep -q '^box  *gate GC (opening) since [0-9:]* (0 min)' out.txt && ! grep -q 'OTHER\|stop\|K=' out.txt"
+LABEL='...the check with its slot count, the reservation with its minutes (an expired one not), and why no new check starts'
+ok sh -c "grep -q '^box  *checks: 1 of 3: W1 since [0-9:]* (5 min)' out.txt && grep -q '^box  *reserved: KT (9 min more)$' out.txt && ! grep -q OLD out.txt && grep -q '^box  *a new check starts there: no, ensemble EN1, gate GA, gate GC (opening); reserved KT (9 min more)$' out.txt"
+LABEL='...in eight lines at most'; ok test "$(wc -l < out.txt | tr -d ' ')" -le 8
+LABEL='...and it touched nothing there: no file or folder made, changed or removed'; ok kept; ok same
+LABEL='...the expired reservation stays too, for the box'"'"'s own checks to sweep'; ok test -e boxhome/cbs/reserved/OLD
+procs '5001 1 70 sh /x/gate-box.sh --serve gate GA' '5002 1 70 sh /x/gate-box.sh --serve dry-run GB' '5003 1 70 sh /x/gate-box.sh --serve nightly' '5004 1 70 sh /x/gate-box.sh --serve ensemble EN1' '5005 1 70 sh /x/gate-box.sh --serve ensemble EN2' \
+    '5006 1 70 bash tools/check-box.sh --serve W1' '5007 1 70 bash tools/check-box.sh --serve W2' '5008 1 70 bash tools/check-box.sh --serve W3'
+look --status; LABEL='five jobs, three checks and a reservation: the jobs give way to "and 2 more there", and it is still eight lines'
+ok sh -c "grep -q '^box  *dry run GB since' out.txt && grep -q '^box  *ensemble EN2 since' out.txt && grep -q '^box  *and 2 more there$' out.txt && grep -q 'checks: 3 of 3: W1 since .*, W2 since .*, W3 since' out.txt && grep -q 'a new check starts there: no, dry run GB, ensemble EN1, ensemble EN2, gate GA, night; reserved KT (9 min more)$' out.txt && [ \$(wc -l < out.txt) -le 8 ]"
+procs '6001 1 60 bash tools/check-box.sh --serve W1' '6002 1 60 bash tools/check-box.sh --serve W2' '6003 1 60 bash tools/check-box.sh --serve W3'; rm -f boxhome/cbs/reserved/*
+look --status; LABEL='three checks and nothing of the box'"'"'s own: no new check, said so'; ok sh -c "grep -q 'no gate, dry run, night or ensemble runs or waits there' out.txt && grep -q 'a new check starts there: no, 3 checks run$' out.txt"
+procs; look --status; LABEL='an idle box: yes, a new check starts there'; ok sh -c "[ $R1 = 0 ] && grep -q 'checks: none' out.txt && grep -q 'reserved: none' out.txt && grep -q 'a new check starts there: yes$' out.txt"
+: > boxdown; BOXNAME=box look --status; LABEL='a box that does not answer: said, exit 1'; ok sh -c "[ $R1 = 1 ] && grep -q '^box  *no gate box answers (box): nothing to look at' out.txt"; rm -f boxdown
+snap > snap.before; names > names.before; rm -f ssh.pid; look --help; LABEL='--help: the usage, exit 0, the box not asked'; ok sh -c "[ $R1 = 0 ] && grep -q 'check-box.sh --status' out.txt && [ ! -e ssh.pid ]"
+look --bogus; LABEL='an option it has not (batch-check.sh passes names): refused, exit 2, nothing started or asked'; ok sh -c "[ $R1 = 2 ] && grep -q \"'--bogus' is no option of it\" out.txt && grep -q 'usage:' out.txt && [ ! -e ssh.pid ]"
+LABEL='...and nothing there changed, no check folder made'; ok kept; ok same; ok left
+rm -f boxhome/cbs/reserved/OLD
+
 echo '--- two checks at once; a caller that stops; a connection that drops ---'
 set_ AaCheck HOLDS; cp "w1/$J/AaCheck.java" "w2/$J/AaCheck.java"; : > runs.log
 start() { : > "$TA/hold"; rm -f "$TA/box.held" "$TA/here.held" "$TA"/*.tick; OUTF=$1 check "$2" AaCheck & CP=$!; upto "test -e '$TA/box.held'"; }
@@ -230,6 +263,15 @@ if command -v flock > /dev/null && [ -d /proc/self ]; then
     for k in 'gate GA' 'dry-run GA' nightly 'ensemble GA'; do
         rm -f fakes.done; fake $k; F1=$!; sleep 1; ran w1 AaCheck; : > fakes.done; wait "$F1"
         LABEL="with a $k there, a check runs here and says so"; ok sh -c "[ '$WHERE' = 'here ' ] && grep -q '^box  *the gate box has $k; this check runs on the laptop' '$TA/out.txt'"
+    done
+    # GB8: --status through the box's real ps and /proc, a serve as ps shows one (the shell, the script, --serve, the job): one job each, as --heavy has it
+    mkdir -p fakeserve/tools; printf '#!/bin/sh\nwhile [ ! -f "$TA/fakes.done" ]; do sleep 1; done\n' > fakeserve/tools/gate-box.sh
+    for k in 'gate GA|gate GA' 'dry-run GA|dry run GA' 'nightly|night' 'ensemble GA|ensemble GA'; do
+        rm -f fakes.done; HOME="$TA/boxhome" sh "$TA/fakeserve/tools/gate-box.sh" --serve ${k%|*} & F1=$!; sleep 1
+        ( HOME="$TA/home" CBS_GATE_SSH="$TA/bin/fake-ssh" CBS_GATE_HOST=box bash "$TA/w1/tools/check-box.sh" --status ) > out.txt 2>&1; R1=$?
+        LABEL="--status sees a ${k%|*} that runs, once, as --heavy does, and not the look's own command line"
+        ok sh -c "[ $R1 = 0 ] && grep -q '^box  *${k#*|} since' out.txt && [ \"\$(grep -c ' since ' out.txt)\" = 1 ] && [ \"\$(HOME='$TA/boxhome' sh '$SRC/tools/gate-box.sh' --heavy)\" = '${k%|*}' ]"
+        : > fakes.done; wait "$F1"
     done
     set_ AaCheck HOLDS
     for k in 'gate GA' nightly 'ensemble GA'; do
