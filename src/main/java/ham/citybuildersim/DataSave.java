@@ -465,6 +465,11 @@ public class DataSave implements Cloneable {
      */
     private Double freshRights;
     /**
+     * The city's water as its last month settled it (SW2; WaterSettled.toState()): what was short, the share served, the fresh
+     * water left, and what one more works of each kind would treat. Null on a save from before SW2, whose load strikes it.
+     */
+    private double[] waterSettled;
+    /**
      * The stamp of the city map's sidecar written with this save (0.7.60,
      * batch J3; CityMap.writeSidecar()): a load reads slot-NN-map.bin only
      * when its stamp is this one. Boxed: null when the city had no map.
@@ -1674,6 +1679,10 @@ public class DataSave implements Cloneable {
     /** The water rights as saved, or null on a save from before 0.7.59. */
     public Double getFreshRights()          { return freshRights; }
 
+    public void setWaterSettled(double[] state) { this.waterSettled = state; }
+    /** The city's water as its last month settled it, or null on a save from before SW2. */
+    public double[] getWaterSettled()       { return waterSettled; }
+
     public void setMapStamp(Long stamp)     { this.mapStamp = stamp; }
     /** The city map's sidecar stamp, or null when the city had no map (or the save is from before 0.7.60). */
     public Long getMapStamp()               { return mapStamp; }
@@ -1725,6 +1734,9 @@ public class DataSave implements Cloneable {
      */
     private String[] householdCellKeys;
     private double[] householdCells;
+
+    /** The people the hunger was measured on (REV-MKR2): null on a save from before it, which HouseholdBalance.restoreCells() reads as it read itself. */
+    private Double hungerMeasured;
 
     /**
      * The owner line (BO1): the companies that have an owner family, each with
@@ -1810,6 +1822,9 @@ public class DataSave implements Cloneable {
     }
     public String[] getHouseholdCellKeys() { return householdCellKeys; }
     public double[] getHouseholdCells()    { return householdCells; }
+
+    public void setHungerMeasured(Double people) { this.hungerMeasured = people; }
+    public Double getHungerMeasured()            { return hungerMeasured; }
 
     public void setOwnerFamilies(java.util.Map<String, Integer> line) { this.ownerFamilies = line; }
     public java.util.Map<String, Integer> getOwnerFamilies()          { return ownerFamilies; }

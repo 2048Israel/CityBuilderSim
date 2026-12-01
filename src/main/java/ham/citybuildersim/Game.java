@@ -446,6 +446,9 @@ public class Game {
         // served first (0.7.129; BuildingManager, DEATH CARE FIRST WHILE THE
         // DEAD WAIT) - read off the healthcare a load or a new city puts here.
         buildingManager.setUnburied(() -> healthcare.getUnburied());
+        // ...and the city's water as its last month settled it: what is asked and not served, and what one more works would treat,
+        // which put its works first while the player has set no order (SW2; BuildingManager, THE WATER WORKS FIRST WHILE WATER IS SHORT).
+        buildingManager.setWater(() -> waterSettled);
         // ...and whether the city could staff the builders' depots, by their own
         // plan's test, which a depot on site must pass to be built first (0.7.130;
         // BuildingManager, THE BUILDERS' OWN DEPOTS FIRST).
@@ -8705,6 +8708,14 @@ public class Game {
 
     /** ...and what that leaves for the sites after repairs with every post offered; fittings add a finite priority delay to the wait, not a permanent capacity loss (R1d). */
     public int getBuildingOutputAtEveryPost() {
+        // AP10: inside one reading of the advice, the one it has found already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? buildingOutputAtEveryPostNow()
+                : (int) held.figure(WorksValue.Figure.OUTPUT_AT_EVERY_POST, this::buildingOutputAtEveryPostNow);
+    }
+
+    /** getBuildingOutputAtEveryPost()'s figure, found as the city stands. */
+    private int buildingOutputAtEveryPostNow() {
         return (int) Math.max(0,
                 Math.round(getConstructionOutputAtEveryPost() - getMaintenancePoints()));
     }
@@ -9813,7 +9824,10 @@ public class Game {
      * the sales tax the builders pass on. See THE BUILDERS' PRICE.
      */
     public BuildQuote quoteBuild(BuildingsTemplate selected, long quantity) {
-        return quoteBuild(selected, quantity, buildingManager.getConstructionMaterials());
+        // AP10: inside one reading of the advice, the order it has priced already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? quoteBuild(selected, quantity, buildingManager.getConstructionMaterials())
+                : held.order(selected, quantity, () -> quoteBuild(selected, quantity, buildingManager.getConstructionMaterials()));
     }
 
     /** ...against a yard holding `yardHolds` units (0.7.40): an order in a run, priced on the yard the orders before it leave (buildRunInvoice()). */
@@ -11741,6 +11755,15 @@ public class Game {
         return freshRights;
     }
 
+    /** The city's water as its last month settled it (SW2): what its crews' order reads, and nothing but a month's settlement moves. */
+    private WaterSettled waterSettled = WaterSettled.NONE;
+
+    /** The city's water as its last month settled it. */
+    public WaterSettled getWaterSettled() { return waterSettled; }
+
+    /** Strikes it of the services as they stand: the month, once they have settled, and an older save's load; harnesses that strike the services by hand. */
+    void settleWater() { waterSettled = WaterSettled.of(this); }
+
     /** Harnesses and the load only: sets the rights, never below nothing. */
     void setFreshRights(double units) {
         this.freshRights = Math.max(0, units);
@@ -12665,6 +12688,14 @@ public class Game {
      * bids - passes none, and such a bank reads as having no room.
      */
     public Auction.Bidders auctionBidders(int months, double face) {
+        // AP10: inside one reading of the advice, the bidders it has read already; a bank with no equity alone reads the face.
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? biddersNow(months, face)
+                : held.bidders(months, bank.equity() <= 0 ? face : 0, () -> biddersNow(months, face));
+    }
+
+    /** auctionBidders()'s reading, as the city stands. */
+    private Auction.Bidders biddersNow(int months, double face) {
         double pendingHouseholds = 0, pendingBank = 0, pendingFirmsCash = 0, pendingFirmsFace = 0, pendingWorldFace = 0;
         for (Debt d : debtManager.getDebt()) {
             if (d.isForeign() || !(d.getSettleDue() > 0)) continue;
@@ -12725,6 +12756,16 @@ public class Game {
      */
     private Auction.Result runAuction(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap,
                                       int firstCallAhead) {
+        // AP10: inside one reading of the advice, the auction it has run already for this paper (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(this);
+        return held == null ? auctionNow(kind, months, face, lineCoupon, cap, firstCallAhead)
+                : held.auction(kind, months, face, lineCoupon, cap, firstCallAhead,
+                        () -> auctionNow(kind, months, face, lineCoupon, cap, firstCallAhead));
+    }
+
+    /** runAuction()'s auction, run as the city stands. */
+    private Auction.Result auctionNow(Auction.Kind kind, int months, double face, double lineCoupon, Auction.Cap cap,
+                                      int firstCallAhead) {
         /*
          * PRICED ON THE CURVE THE ISSUE STANDS ON (CD2, slice 3's finding): the
          * same curve fair is read off, with the issue priced in, and the tail
@@ -12736,7 +12777,7 @@ public class Game {
          */
         YieldCurve curve = debtManager.quoteCurve(Math.max(0, face));
         double fair = DebtManager.fairYieldOn(curve, kind, months);
-        Auction.Pricer pricer = curve::pvAtSpread;
+        Auction.Pricer pricer = curve.pricer();
         if (firstCallAhead >= 0 && kind == Auction.Kind.BOND) {
             final double sigma = rateVolatility();
             fair += CallTree.optionSpread(curve, sigma, months, firstCallAhead);
@@ -16175,6 +16216,8 @@ public class Game {
                 householdBalance.getFoodAssistancePaid()));
 
         servicesManager.updateServices();
+        // ...which settles the month's water: what the crews' order reads until the next does (SW2).
+        settleWater();
         economyManager.setPowerPrices(servicesManager.getUtilitiesHandler().getPricePerWatt(),
                 servicesManager.getUtilitiesHandler().getIndustryPricePerWatt(), servicesManager.getUtilitiesHandler().getWorksPricePerWatt());
         economyManager.setPowerSeason(servicesManager.getUtilitiesHandler().getPowerSeason());
@@ -16998,7 +17041,8 @@ public class Game {
         health.advanceMonth(generalCapacity, servedThisMonth, month,
                 healthcare.getUnburied(),
                 // The last step of the household waterfall, arriving as a health
-                // problem: savings gone, credit gone, so they eat less.
+                // problem: savings gone, credit gone, so they eat less
+                // (nobody measured at the last sale: no sickness from it).
                 householdBalance.getHungerRate(),
                 // ...and the people with no home, who get sick faster.
                 unhousedShareOfCity(),
@@ -18610,6 +18654,8 @@ public class Game {
         dataSave.setHouseholdBalance(householdBalance.toSaveArray());
         dataSave.setHouseholdCells(householdBalance.cellKeys(),
                 householdBalance.toCellSaveArray());
+        // ...and the people the hunger was measured on (REV-MKR2).
+        dataSave.setHungerMeasured(householdBalance.hungerMeasuredToSave());
         // ...and the owner line: which companies have a family, and its months at the floor (BO1).
         dataSave.setOwnerFamilies(householdBalance.ownerLineForSave());
         // ...and the graduates the next census carries the loans of (0.7.63).
@@ -18768,6 +18814,8 @@ public class Game {
         dataSave.setLandMarketPrices(landManager.getMarket().getPriceState());
         // ...and the city's water rights (0.7.59): THE FRESH WATER LIMIT AND THE COAST.
         dataSave.setFreshRights(freshRights);
+        // ...and its water as the last month settled it (SW2).
+        dataSave.setWaterSettled(waterSettled.toState());
         // ...and its zones, the forest law and the forest cleared for building (0.7.107, batch Z1).
         dataSave.setZoning(landManager.zoningState());
         // ...and where its sea terminals stand, when one stands off its home landmass (ET5; absent otherwise).
@@ -22597,6 +22645,7 @@ public class Game {
             householdBalance.restore(loaded.getHouseholdBalance());
             householdBalance.restoreCells(loaded.getHouseholdCellKeys(),
                     loaded.getHouseholdCells(), loaded.getEquityKeys());
+            householdBalance.restoreHungerMeasured(loaded.getHungerMeasured());
             // The owner line (BO1): which companies have a family, and their months at the floor; null on an older save.
             householdBalance.restoreOwnerLine(loaded.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(loaded.getHouseholdInvestmentTaxes());
@@ -23187,6 +23236,9 @@ public class Game {
             reserve.restore(loaded.getReserve());
             // The merit order's struck book and the fuel it paid (PW1): a save from before it has none, and loads the founding book.
             servicesManager.getUtilitiesHandler().restorePowerState(loaded.getPowerBooks());
+            // The water as the last month settled it (SW2): a save from before it has none, or a damaged one not the whole; struck below, off the rebuilt services.
+            WaterSettled settled = WaterSettled.fromState(loaded.getWaterSettled());
+            waterSettled = settled == null ? WaterSettled.NONE : settled;
             // The old steel (0.7.123): a save from before it has none, and loads with nothing thrown out.
             oldMetal.restore(loaded.getOldMetal());
             // The ports (0.7.86): a save from before them has none, and loads with nothing at sea.
@@ -23619,6 +23671,8 @@ public class Game {
 
         if (inFoundingMonth()) keepTheFoundingState();
         else rebuildSimulationState();
+        // A save from before SW2 carries no settled water, and a damaged one not the whole of it: the last month's is what the services rebuilt above say.
+        if (restoredFlows != null && WaterSettled.fromState(restoredFlows.getWaterSettled()) == null) settleWater();
 
         /*
          * The seam between the saved month and the next one, put back last.
@@ -23869,6 +23923,7 @@ public class Game {
             householdBalance.restore(restoredFlows.getHouseholdBalance(), families);
             householdBalance.restoreCells(restoredFlows.getHouseholdCellKeys(),
                     restoredFlows.getHouseholdCells(), restoredFlows.getEquityKeys());
+            householdBalance.restoreHungerMeasured(restoredFlows.getHungerMeasured());
             householdBalance.restoreOwnerLine(restoredFlows.getOwnerFamilies());
             householdBalance.restoreInvestmentTaxes(restoredFlows.getHouseholdInvestmentTaxes());
             householdBalance.restoreSecuredTaxes(restoredFlows.getSecuredHouseholdTaxes());

@@ -83,6 +83,9 @@ public class AshbourneMendsCheck {
     /** The note section 3's city falls due on, as a share of its operating surplus when issued. */
     static final double NOTE_OF_SURPLUS = .5;
 
+    /** Section 3's search for the fewest roads that cost more than its year's surplus stops here. */
+    static final long MANY_ROADS = 1_000;
+
     static final String CONVENIENCE = "Convenience Store", SMALL_GROCERY = "Small Grocery Store";
 
     static final HungerCheck.Audit audit = new HungerCheck.Audit();
@@ -404,12 +407,19 @@ public class AshbourneMendsCheck {
         if (note == null) return;
         // The roads: more than the year's whole surplus, so the budget's year is a deficit by them alone.
         BuildingsTemplate road = template(g, "Paved Road");
-        double each = g.quoteBuild(road, 1).total;
-        long roads = (long) Math.ceil(2 * Math.max(surplus, g.surplusOverLastYear()) / each) + 1;
+        double each = g.quoteBuild(road, 1).total, cashBefore = g.getCash();
+        // ...the fewest that cost more than twice the surplus, at their own quote (a road's price rises with the order), so a road more or a
+        // price the town could not meet is no part of it. Until MKR2 the count was struck from one road's price and a road added on top:
+        // three for this town's 455k at 901k each, 3,485k against 3,274k of cash (NEEDS_FUNDING), where two on the town it was written on.
+        double twice = 2 * Math.max(surplus, g.surplusOverLastYear());
+        long roads = (long) Math.max(1, Math.ceil(twice / each));
+        while (g.quoteBuild(road, roads).total <= twice && roads < MANY_ROADS) roads++;
+        while (roads > 1 && g.quoteBuild(road, roads - 1).total > twice) roads--;
         g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + road.getLandSqFt() * (double) roads);
-        // ...and the cash for them, for its year's surplus moves with what it starts with (EDU2's founding schools' fees): the treasury's, whatever it has saved.
-        g.setCashForTest(Math.max(g.getCash(), 2 * roads * each));
-        check("fixture: it builds roads costing more than its year's surplus", g.buildStack(road, roads, false) == Game.BuildResult.SUCCESS);
+        double roadsCost = g.quoteBuild(road, roads).total;
+        Game.BuildResult placed = g.buildStack(road, roads, false);
+        check(String.format("fixture: it builds roads costing more than its year's surplus (%,d at %,.2fk for %,.2fk of cash, the surplus %,.2fk: %s)",
+                roads, roadsCost, cashBefore, surplus, placed), placed == Game.BuildResult.SUCCESS);
         g.setRolloverMode(Rollover.Mode.SAME_STRUCTURE);
         for (int waited = 0; !(note.principalDueNextMonth() > 0) && waited < 3; waited++) play(g);
         check("fixture: the note falls due next month", note.principalDueNextMonth() > 0);

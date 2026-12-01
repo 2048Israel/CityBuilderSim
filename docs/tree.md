@@ -160,6 +160,7 @@ adds its line here, not in `CLAUDE.md`.
                                    clearing yield, capped or Fill it; the tally of the sales booked (D33);
                                    a cap as the save keeps it (docs/studies/spec-city-debt.md 4; AuctionCheck)
         IssueCapCheck.java         ASH4-A: one issue of the city's paper takes at most a quarter of the households' spare (Auction.MAX_SPARE_IN_ONE_ISSUE) - each cell's payment through the production sale and settle, the rest to the other bidders and the short sale as before, a small issue to the bit as on main, the bidders read bare after every writer, and the cap counted in a played city
+        HeldQuotesCheck.java       AP10: the auctions, bidders and orders one reading of the advice holds (WorksValue, THE QUOTES HELD FOR ONE READING) are the bare ones to the bit and go at its end; a households' cap that cannot bind reads no table (Auction.Dearest)
         YieldCurve.java            the city's curve (0.8.15, batch CD1; docs/studies/spec-city-debt.md 3): a
                                    discount factor for every month to fifty years, the forward the dial the
                                    market expects plus the credit spreads, compounded, with the term
@@ -195,7 +196,13 @@ adds its line here, not in `CLAUDE.md`.
                                    the builders expand at, and the city could staff, is built off the top
                                    of the builders' whole month, with that death care beside it at one
                                    priority (BuildingManager, THE BUILDERS' OWN DEPOTS FIRST;
-                                   BuildersFirstCheck holds it on a fixture that causes the stall)
+                                   BuildersFirstCheck holds it on a fixture that causes the stall); and
+                                   since SW2 (2026-11-30), while water is short and the player has set no
+                                   order, the city's water works that would cover it come next, out of the
+                                   city's share (BuildingManager, THE WATER WORKS FIRST WHILE WATER IS
+                                   SHORT; WaterFirstCheck holds it on a town it keeps short)
+        WaterSettled.java          the city's water as its last month settled it (SW2): what that rule reads, struck
+                                   once the month's services settle, saved, and moved by nothing else
         BuildersShort.java         the builders short (FC1, 2026-11-02): the premium every order's work pays as the
                                    queue outgrows what the repairs leave the sites, and the foreign contractor that
                                    takes the orders at twice the price once they leave none, builds the builders'

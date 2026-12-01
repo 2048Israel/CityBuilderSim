@@ -654,12 +654,15 @@ final class SummaryScreen {
          * points are in its tooltip.
          */
         double hungry = ui.game.getHouseholdBalance().getHungerRate();
-        over(out, "HUNGRY", hungry > 0 ? String.format("%.1f%% of people", hungry * 100) : "nobody",
+        boolean measured = ui.game.getHouseholdBalance().isHungerMeasured();
+        String rest = CityNeeds.unmeasured(ui.game.getHouseholdBalance());
+        over(out, "HUNGRY", !measured ? "nobody measured yet" : hungry > 0 ? String.format("%.1f%% of people", hungry * 100) : rest.isEmpty() ? "nobody" : "nobody measured",
                 hungry, CityNeeds.HUNGER_YELLOW, CityNeeds.HUNGER_RED, ui.peopleScreen::showHouseholdMenu);
         Watch last = out.remove(out.size() - 1);
-        out.add(new Watch(last.label(), last.reading(), last.level(), last.near(), last.go(), String.format(
-                "%.1f%% of the city ate less than a basket this month.%nHunger adds %.1f points to the sick rate.",
-                hungry * 100, health.getHungerRate() * 100)));
+        out.add(new Watch(last.label(), last.reading(), last.level(), last.near(), last.go(), !measured
+                ? "Nobody here was in the city at the last sale: the hunger has no reading, and adds nothing to the sick rate."
+                : String.format("%.1f%% of the people measured ate less than a basket this month%s.%nHunger adds %.1f points to the sick rate.",
+                hungry * 100, rest.isEmpty() ? "" : "; " + rest, health.getHungerRate() * 100)));
 
         double net = ui.game.getMigration().getLastNet()
                 + pyramid.getLastBirths() - pyramid.getLastDeaths();

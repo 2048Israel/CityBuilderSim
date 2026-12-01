@@ -478,9 +478,8 @@ public final class BuildAdvice {
                  * offered desalination; a desalination plant adds its own
                  * where the city owns sea, and nothing where it cannot stand.
                  */
-                double treats = u.getProduction1() * staffing(u, fill);
-                if (t.isSeaWater()) return game.hasCoastFor(t, 1) ? treats : 0;
-                return Math.min(treats, game.getServicesManager().getUtilitiesHandler().getFreshHeadroom());
+                double treats = treats(game, u);
+                return t.isSeaWater() ? treats : Math.min(treats, game.getServicesManager().getUtilitiesHandler().getFreshHeadroom());
             }
             case ROADS: {
                 Map<BuildingsTemplate, Long> base = onSite(game, m);
@@ -501,6 +500,12 @@ public final class BuildAdvice {
             default:
                 return t.getCapacity() * staffing(u, fill);
         }
+    }
+
+    /** What one new water works treats at today's staffing before the fresh water's limit: nothing for a desalination plant where the city owns no coast. */
+    static double treats(Game game, NewUnit u) {
+        if (u.template().isSeaWater() && !game.hasCoastFor(u.template(), 1)) return 0;
+        return u.getProduction1() * staffing(u, game.getPopulationManager().getJobFillRate());
     }
 
     /** The same, fully staffed: what the building is built for. */
@@ -721,18 +726,26 @@ public final class BuildAdvice {
         UtilitiesHandler u = game.getServicesManager().getUtilitiesHandler();
         double draw = u.getPlannedConsumption();
         if (!(draw > 0)) return 0;
-        BuildingManager bm = game.getBuildingManager();
-        double sun = PowerDispatch.solarYear(u.latitude(), u.trackers()), kw = 0;
-        // ...the standing stacks, not the catalogue: a plant off the menu still stands and still generates.
-        for (BuildingsStacks stack : bm.getStacksView()) {
-            BuildingsTemplate t = stack.getBuilding();
-            if (t.isWind() || t.isSolar()) kw += stack.getQuantity() * t.getProduction1() * (t.isSolar() ? sun : 1);
-        }
+        double sun = PowerDispatch.solarYear(u.latitude(), u.trackers());
+        // AP10: inside one reading of the advice, the standing ones it has summed already (WorksValue, THE QUOTES HELD FOR ONE READING).
+        WorksValue.Reading held = WorksValue.readingOf(game);
+        double kw = held == null ? standingVariableKw(game, sun)
+                : held.figure(WorksValue.Figure.STANDING_VARIABLE_KW, () -> standingVariableKw(game, sun));
         for (Map.Entry<BuildingsTemplate, Long> e : added.entrySet()) {
             BuildingsTemplate t = e.getKey();
             if (t.isWind() || t.isSolar()) kw += e.getValue() * adding(game, t, e.getValue()).getProduction1() * (t.isSolar() ? sun : 1);
         }
         return Math.max(0, kw) / draw;
+    }
+
+    /** The variable supply that stands, an hour's kW (the sun's by its year): the standing stacks, not the catalogue, since a plant off the menu still stands and still generates. */
+    private static double standingVariableKw(Game game, double sun) {
+        double kw = 0;
+        for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
+            BuildingsTemplate t = stack.getBuilding();
+            if (t.isWind() || t.isSolar()) kw += stack.getQuantity() * t.getProduction1() * (t.isSolar() ? sun : 1);
+        }
+        return kw;
     }
 
     /** A plant's firm kW over its production1 at this share of the city's energy from the variable rows: a wind farm's and a solar farm's credit at the city's place and rack (PowerDispatch), every other row's 1. */
@@ -1691,10 +1704,13 @@ public final class BuildAdvice {
     public static Suggestion suggestFor(Game game, CityNeeds.Need need, Measure m, double cashLeft, double landLeft,
                                         double slack, java.util.Set<BuildingsTemplate> skip, boolean noPaving, boolean maintain,
                                         Ahead atLeast) {
+        // ...and its auctions, bidders and orders quoted once each and held to its end (AP10; WorksValue.quotesHeldWhile()).
         if (m.kind() != Kind.POWER)
-            return NewUnit.heldWhile(game, () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, atLeast));
+            return WorksValue.quotesHeldWhile(game, () -> NewUnit.heldWhile(game,
+                    () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, atLeast)));
         try (WorksValue.Scope held = WorksValue.hold(game)) {
-            return NewUnit.heldWhile(game, () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, null));
+            return WorksValue.quotesHeldWhile(game, () -> NewUnit.heldWhile(game,
+                    () -> suggestionFor(game, need, m, cashLeft, landLeft, slack, skip, noPaving, maintain, null)));
         }
     }
 

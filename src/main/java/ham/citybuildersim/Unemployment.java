@@ -387,16 +387,30 @@ public class Unemployment {
         strikeBenefits(benefitRate);
     }
 
-    /** The groups sum to the pool, whatever rounding or a clamped exit did. */
+    /** The share of the pool under which a group is nobody (PH1): what the flows' rounding leaves where people were, some thousands of last digits. */
+    static final double RESIDUE = 0x1p-40;
+
+    /**
+     * The groups sum to the pool, whatever rounding or a clamped exit did:
+     * each scaled alike, so a group with nobody in it still has nobody.
+     * WHY (PH1, 2026-11-30): a pool a last digit over its groups' sum put the
+     * digit in the off-EI group - 2^-43 adults in one of DenominationCheck's
+     * twins and none in the other - and the census made a cell of it, whose
+     * hunger the next month's 103 arrivals were counted at.
+     */
     private void reconcile(double pool) {
+        double nobody = pool * RESIDUE;
+        for (int m = 0; m < EI_MONTHS; m++) if (cohortPeople[m] < nobody) cohortPeople[m] = 0;
+        if (offEi < nobody) offEi = 0;
+        if (unhoused < nobody) unhoused = 0;
         double total = getPool();
-        if (total > pool && total > 0) {
+        if (total > 0) {
             double k = pool / total;
             for (int m = 0; m < EI_MONTHS; m++) cohortPeople[m] *= k;
             offEi *= k;
             unhoused *= k;
-        } else if (total < pool) {
-            offEi += pool - total;
+        } else {
+            offEi = pool;       // a pool no group holds anybody of: nobody's claim is known
         }
     }
 

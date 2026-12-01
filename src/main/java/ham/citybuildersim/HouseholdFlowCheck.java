@@ -1,5 +1,7 @@
 package ham.citybuildersim;
 
+import ham.citybuildersim.ui.Pieces;
+
 import java.io.OutputStream;
 import java.io.PrintStream;
 import java.nio.file.Path;
@@ -61,6 +63,18 @@ import java.util.function.ToDoubleFunction;
  *
  *   8. COUNTED IN A REAL RUN: the flows move savings in a city's months, and
  *      the pool is left what no flow explains.
+ *
+ *   9. WHAT A HOUSEHOLD REMEMBERS GOES WITH IT (PH1). The last sale as it
+ *      lived it, the year's investment income its food assistance is judged
+ *      on and the most it may owe were its cell's, so a household was counted
+ *      hungry, means-tested and rationed at the figures of whoever stood in
+ *      its cell before it: 103 people off EI came into a cell of 2^-43
+ *      households whose last month was hungry, and were. The fixtures move
+ *      households into that dust, into a real cell that went hungry, and out
+ *      of one; people who came from outside the city bought nothing at its
+ *      last sale; a widow's meal is for one; and a quiet month counts what it
+ *      counted. The month is settled whole (HouseholdBalance.advanceMonth())
+ *      with nothing in it but the census.
  */
 public class HouseholdFlowCheck {
 
@@ -235,12 +249,34 @@ public class HouseholdFlowCheck {
         /** The month's census alone, as the balance reads it. */
         void run() {
             bal.setOutsideCensus(c -> outside.getOrDefault(c, c.households()));
+            bal.censusOnly(census());
+        }
+
+        /** The month settled with nothing in it but the census: what counts the hungry (PH1). */
+        void settle() {
+            bal.setOutsideCensus(c -> outside.getOrDefault(c, c.households()));
+            double[] none = new double[HouseholdBalance.ROWS];
+            bal.advanceMonth(census(), none, 0, none, none, 0, 0, 1);
+        }
+
+        private HouseholdBalance.Census census() {
             // By adult stage since HS2: the young's cells their own census, the rest the census above.
-            bal.censusOnly((HouseholdBalance.Census) (shape, tier, stage) -> stage == AdultStage.YOUNG && !shape.isRetired()
+            return (shape, tier, stage) -> stage == AdultStage.YOUNG && !shape.isRetired()
                     ? youngCensus[shape.ordinal()][tier.ordinal()]
-                    : stage == AdultStage.YOUNG ? 0 : census[shape.ordinal()][tier.ordinal()]);
+                    : stage == AdultStage.YOUNG ? 0 : census[shape.ordinal()][tier.ordinal()];
         }
     }
+
+    /** A cell whose last sale left `shortBy` of its baskets unbought, and `shortAtFull` of them with the shelves full. */
+    static Household ate(Household c, double shortBy, double shortAtFull) {
+        c.groceriesNeed = c.headcount();
+        c.groceriesGot = c.headcount() * (1 - shortBy);
+        c.groceriesAsked = c.headcount() * (1 - shortAtFull);
+        return c;
+    }
+
+    /** The households PH1's dust cell held: what a pool's last digit made of nobody. */
+    static final double DUST = 0x1p-43;
 
     /** True for a figure that is nought to the tolerance. */
     static boolean isZero(double x) {
@@ -706,6 +742,186 @@ public class HouseholdFlowCheck {
         assertTrue("...and moved savings with them",
                 movedSavings[HouseholdBalance.RETIRING] + movedSavings[HouseholdBalance.PARTNER_DIES]
                         + movedSavings[HouseholdBalance.DYING_ALONE] > 0);
+
+        /* ======= 9. what a household remembers goes with it (PH1) ======= */
+        out.println("\n--- what a household remembers goes with it ---");
+
+        final double SHORT = .5, AT_FULL = .25;
+        final double LOOKING = 200, MOVED = 103, STOOD = 10;
+
+        // PH1's own month: nobody off EI but the dust, which went hungry, and 103 of those on EI past their claims.
+        Town dust = new Town();
+        Household fed = ate(dust.outsideCell(dust.bal.unemployed(UnemployedHousehold.Status.ON_EI), LOOKING), 0, 0);
+        Household hungry = ate(dust.outsideCell(dust.bal.unemployed(UnemployedHousehold.Status.OFF_EI), DUST), SHORT, AT_FULL);
+        dust.expectOutside(fed, LOOKING - MOVED).expectOutside(hungry, MOVED);
+        dust.settle();
+        check("fixture: the 103 are in the cell the dust went hungry in", hungry.households(), MOVED);
+        check("...fed at the last sale, they are not hungry", dust.bal.getHungryPeople(), 0);
+        check("...nor would they be at full shelves", dust.bal.getHungryAtFullShelves(), 0);
+
+        // A real cell that went hungry: its own people are counted, and nobody who came into it.
+        Town joined = new Town();
+        Household stayFed = ate(joined.outsideCell(joined.bal.unemployed(UnemployedHousehold.Status.ON_EI), LOOKING), 0, 0);
+        Household went = ate(joined.outsideCell(joined.bal.unemployed(UnemployedHousehold.Status.OFF_EI), STOOD), SHORT, AT_FULL);
+        double heads = went.headcount();
+        joined.expectOutside(stayFed, LOOKING - MOVED).expectOutside(went, STOOD + MOVED);
+        joined.settle();
+        check("households into a cell that went hungry: its own are the hungry", joined.bal.getHungryPeople(), STOOD * heads * SHORT);
+        check("...and at full shelves", joined.bal.getHungryAtFullShelves(), STOOD * heads * AT_FULL);
+
+        // ...and the other way: the hungry who change cell are still hungry.
+        Town left = new Town();
+        Household wentShort = ate(left.outsideCell(left.bal.unemployed(UnemployedHousehold.Status.ON_EI), LOOKING), SHORT, AT_FULL);
+        Household full = ate(left.outsideCell(left.bal.unemployed(UnemployedHousehold.Status.OFF_EI), STOOD), 0, 0);
+        left.expectOutside(wentShort, LOOKING - MOVED).expectOutside(full, STOOD + MOVED);
+        left.settle();
+        check("households out of a cell that went hungry are hungry where they came to", left.bal.getHungryPeople(), LOOKING * heads * SHORT);
+        check("...and at full shelves", left.bal.getHungryAtFullShelves(), LOOKING * heads * AT_FULL);
+
+        // Nobody the city lost is hungry in it, and nobody it gained was at its last sale.
+        Town grown = new Town();
+        Household more = ate(grown.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 100), SHORT, AT_FULL);
+        Household fewer = ate(grown.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 40), SHORT, AT_FULL);
+        grown.expect(FamilyStructure.COUPLE, PayTier.SKILLED, 160);
+        grown.settle();
+        check("sixty couples new to the city bought nothing at its last sale",
+                grown.bal.getHungryPeople(), (100 * more.headcount() + 40 * fewer.headcount()) * SHORT);
+        Town away = new Town();
+        ate(away.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 100), SHORT, AT_FULL);
+        away.expect(FamilyStructure.COUPLE, PayTier.SKILLED, 60);
+        away.settle();
+        check("forty couples who left it are not hungry in it", away.bal.getHungryPeople(), 60 * more.headcount() * SHORT);
+
+        // A widow's meal is for one; the couple's dead is not hungry.
+        Town widow = new Town();
+        Household pairs = ate(widow.cell(FamilyStructure.SENIOR_COUPLE, PayTier.SKILLED, 100), SHORT, AT_FULL);
+        double bereaved = .1 * 200;
+        widow.expectRetired(FamilyStructure.SENIOR_COUPLE, 100 - bereaved).expectRetired(FamilyStructure.SENIOR_ALONE, bereaved);
+        widow.bal.setFlows(0, 0, 0, .1, 0, 0, 0);
+        widow.settle();
+        check("fixture: twenty of the couples lost one", pairs.households(), 100 - bereaved);
+        check("...by the flow, and not the pool", widow.bal.getFlowHouseholds(HouseholdBalance.PARTNER_DIES), bereaved);
+        check("a widow is counted for herself, at the meal the two of them had",
+                widow.bal.getHungryPeople(), ((100 - bereaved) * 2 + bereaved) * SHORT);
+
+        // ...and into a cell with people of its own (REV-MKR2): twenty wholly hungry widows among the fed are twenty hungry.
+        double lived = 20, died = .1 * lived;
+        for (boolean hungryPairs : new boolean[] { true, false }) {
+            Town among = new Town();
+            ate(among.cell(FamilyStructure.SENIOR_COUPLE, PayTier.SKILLED, 100), hungryPairs ? 1 : 0, hungryPairs ? .5 : 0);
+            Household alone = ate(among.cell(FamilyStructure.SENIOR_ALONE, PayTier.SKILLED, lived), hungryPairs ? 0 : 1, hungryPairs ? 0 : .5);
+            Household heirs = ate(among.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 10), 0, 0);
+            among.expectRetired(FamilyStructure.SENIOR_COUPLE, 100 - bereaved).expectRetired(FamilyStructure.SENIOR_ALONE, lived - died + bereaved);
+            among.bal.setFlows(0, 0, 0, .1, 0, 0, 0);
+            among.settle();
+            double pairsLeft = (100 - bereaved) * 2, ownLeft = lived - died, all = pairsLeft + bereaved + ownLeft + 10 * heirs.headcount();
+            double hungryNow = hungryPairs ? pairsLeft + bereaved : ownLeft;
+            String who = hungryPairs ? " (the widows went hungry)" : " (the others did)";
+            check("fixture: twenty widows joined the " + ownLeft + " left of twenty who lived alone" + who, alone.households(), ownLeft + bereaved);
+            check("...by the flow, and not the pool" + who, among.bal.getFlowHouseholds(HouseholdBalance.PARTNER_DIES), bereaved);
+            check("the hungry are the hungry, and nobody beside them" + who, among.bal.getHungryPeople(), hungryNow);
+            check("...and at full shelves" + who, among.bal.getHungryAtFullShelves(), hungryNow * .5);
+            check("...of everybody left, whom the sale measured" + who, among.bal.getHungerRate(), hungryNow / all);
+        }
+
+        // The pool the same: a household that comes out of it into a smaller home brings the people who live there.
+        Town reshuffled = new Town();
+        Household parents = ate(reshuffled.cell(FamilyStructure.COUPLE_CHILD, PayTier.SKILLED, 100), 1, 1);
+        Household flats = ate(reshuffled.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 40), 0, 0);
+        reshuffled.expect(FamilyStructure.COUPLE_CHILD, PayTier.SKILLED, 80).expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 80);
+        reshuffled.settle();
+        check("fixture: twenty hungry couples with a child are forty singles among forty fed", flats.households(), 80);
+        assertTrue("...and there were more at their table than the forty", 20 * parents.headcount() > 40);
+        check("the forty are hungry, and the forty they joined are not", reshuffled.bal.getHungryPeople(), 80 * parents.headcount() + 40);
+
+        // No history is not "fed" (REV-MKR2): who came since is in neither half of the share.
+        check("sixty couples nobody fed yet do not water the share down", grown.bal.getHungerRate(), SHORT);
+        check("...nor is it struck on them", grown.bal.getHungerPricedOut(), AT_FULL);
+        Town influx = new Town();
+        Household here = ate(influx.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 10), 0, 0);
+        Household came = influx.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 0);
+        influx.expect(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 1000);
+        influx.settle();
+        check("fixture: a thousand came into a cell that had nobody in it", came.households(), 1000);
+        assertTrue("an influx there is no food for yet: the ten who were here are fed, and that is the reading",
+                influx.bal.isHungerMeasured() && influx.bal.getHungerRate() == 0);
+        check("...of their own number, and the thousand are the ones it has none of", influx.bal.getMeasuredPeople(), 10 * here.headcount());
+        check("......by name", influx.bal.getUnmeasuredPeople(), 1000 * came.headcount());
+        String food = CityNeeds.food(influx.bal).reading(), note = Pieces.goingShortNote(influx.bal);
+        Pieces.Hunger card = Pieces.hunger(influx.bal);
+        String missing = String.format("%,.0f not measured yet", 1000 * came.headcount());
+        out.println("   " + food + " | " + note + " | " + card.figure() + " | " + card.sentence());
+        assertTrue("FOOD calls only the ones measured fed, and shows how many are not", food.equals("everybody measured fed · " + missing));
+        assertTrue("...nor does the sidebar's circle call the city fed", CityNeeds.figure(CityNeeds.food(influx.bal), null).equals("measured fed"));
+        assertTrue("GOING SHORT says it of them, and shows the rest", note.equals("everybody measured can eat · " + missing));
+        assertTrue("WHO GOES WITHOUT the same, the figure and the sentence", card.figure().equals("nobody measured ate less than a basket")
+                && card.sentence().startsWith("Everybody measured") && card.sentence().contains(missing));
+        assertTrue("...and no word says it of everybody here", !food.contains("everybody fed") && !note.contains("everybody can eat")
+                && !card.sentence().contains("Everybody was"));
+        ate(here, 0, 0);
+        ate(came, 1, 0);
+        influx.settle();
+        check("...and after their first sale, which had nothing for them, the thousand are hungry", influx.bal.getHungryPeople(), 1000 * came.headcount());
+        check("......of everybody the sale measured", influx.bal.getHungerRate(), 1000 * came.headcount() / (1000 * came.headcount() + 10 * here.headcount()));
+        check("......for want of stock: at full shelves they would have eaten", influx.bal.getHungerPricedOut(), 0);
+        assertTrue("...everybody here is measured now, and the words show nobody missing", influx.bal.getUnmeasuredPeople() < 1e-9
+                && CityNeeds.unmeasured(influx.bal).isEmpty() && !CityNeeds.food(influx.bal).reading().contains("measured"));
+        ate(here, 0, 0);
+        ate(came, 0, 0);
+        influx.settle();
+        assertTrue("...and once a sale fed them all, everybody is fed, with nobody left out of it", CityNeeds.food(influx.bal).reading().equals("everybody fed")
+                && CityNeeds.figure(CityNeeds.food(influx.bal), null).equals("all fed")
+                && Pieces.goingShortNote(influx.bal).equals("everybody can eat")
+                && Pieces.hunger(influx.bal).sentence().equals("Everybody was handed a basket a head or ate out."));
+        Town founded = new Town();
+        founded.expect(FamilyStructure.COUPLE, PayTier.SKILLED, 100);
+        founded.settle();
+        check("fixture: a hundred couples came to an empty town", founded.bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED).households(), 100);
+        assertTrue("a town of newcomers alone has no reading: no share, no hungry, and not a fed city",
+                !founded.bal.isHungerMeasured() && founded.bal.getHungerRate() == 0 && founded.bal.getHungryPeople() == 0
+                        && founded.bal.getHungerPricedOut() == 0 && founded.bal.getHungerShortOfStock() == 0);
+        founded.settle();
+        assertTrue("...nor after a month with no sale in it", !founded.bal.isHungerMeasured());
+        ate(founded.bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED), SHORT, AT_FULL);
+        founded.settle();
+        assertTrue("...and has one from its first sale", founded.bal.isHungerMeasured() && Math.abs(founded.bal.getHungerRate() - SHORT) < TOLERANCE);
+
+        Town still = new Town();
+        Household a = ate(still.cell(FamilyStructure.COUPLE, PayTier.SKILLED, 100), SHORT, AT_FULL);
+        Household b = ate(still.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 40), .2, .1);
+        Household o = ate(still.outsideCell(still.bal.unemployed(UnemployedHousehold.Status.OFF_EI), STOOD), .9, .8);
+        double atHunger = 100 * a.headcount() * SHORT + 40 * b.headcount() * .2 + STOOD * o.headcount() * .9;
+        double atFull = 100 * a.headcount() * AT_FULL + 40 * b.headcount() * .1 + STOOD * o.headcount() * .8;
+        still.settle();
+        check("a quiet month counts every cell at its own outcome", still.bal.getHungryPeople(), atHunger);
+        check("...and at full shelves", still.bal.getHungryAtFullShelves(), atFull);
+
+        // The year's income and the ceiling on debt, in the same move, with the stocks they move as.
+        Town kept = new Town();
+        Household rich = holds(kept.outsideCell(kept.bal.unemployed(UnemployedHousehold.Status.ON_EI), LOOKING), 100, 40, 0, 0, 0, 0, 0);
+        Household poor = holds(kept.outsideCell(kept.bal.unemployed(UnemployedHousehold.Status.OFF_EI), STOOD), 5, 4, 0, 0, 0, 0, 0);
+        for (Household c : kept.bal.cells()) c.capitalCeiling = 0;
+        rich.meansIncome = 7;
+        poor.meansIncome = 1;
+        rich.capitalCeiling = 50;
+        poor.capitalCeiling = 5;
+        kept.expectOutside(rich, LOOKING - MOVED).expectOutside(poor, STOOD + MOVED);
+        kept.run();
+        check("the year's investment income comes with the household", poor.meansIncome, (STOOD * 1 + MOVED * 7) / (STOOD + MOVED));
+        check("...as its savings do", poor.savings, (STOOD * 5 + MOVED * 100) / (STOOD + MOVED));
+        check("...and what it leaves behind is its cell's as it was", rich.meansIncome, 7);
+        check("the most it may owe comes with it too", poor.capitalCeiling, (STOOD * 5 + MOVED * 50) / (STOOD + MOVED));
+        assertTrue("...and neither is made nor lost, and no ceiling is under the debt it is struck on",
+                Math.abs(across(kept.bal, c -> c.meansIncome) - (LOOKING * 7 + STOOD)) < 1e-9
+                        && Math.abs(across(kept.bal, c -> c.capitalCeiling) - (LOOKING * 50 + STOOD * 5)) < 1e-9
+                        && poor.capitalCeiling >= poor.debt && rich.capitalCeiling >= rich.debt);
+        Town free = new Town();
+        Household any = holds(free.outsideCell(free.bal.unemployed(UnemployedHousehold.Status.ON_EI), LOOKING), 1, 1, 0, 0, 0, 0, 0);
+        Household to = free.outsideCell(free.bal.unemployed(UnemployedHousehold.Status.OFF_EI), STOOD);
+        free.expectOutside(any, LOOKING - MOVED).expectOutside(to, STOOD + MOVED);
+        free.run();
+        assertTrue("with the rule off no household has a ceiling, before or after",
+                Double.isInfinite(any.capitalCeiling) && Double.isInfinite(to.capitalCeiling));
 
         out.println();
         if (fails == 0) {
