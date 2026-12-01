@@ -281,6 +281,15 @@ final class Frame {
         };
     }
 
+    /** Whether the page on show is drawn in the panel, so in its narrow form (UX10): the sheet is laid before the page is drawn. A screen asks through UserInterface.narrowNow(). */
+    boolean narrowNow() { return mode == PANEL; }
+
+    /** The page on show in the panel opened wide (the path line's Wide, and a page's own "Open wide"). */
+    void openWide() {
+        wide = true;
+        ui.redraw();
+    }
+
     /** Cinematic mode on or off (UserInterface.replayCinematic()): the zoom goes with the chrome. */
     void cinematic(boolean on) {
         cinematic = on;
@@ -619,10 +628,7 @@ final class Frame {
         });
         kids.add(gap);
         if (panel) {
-            kids.add(Kept.scope("wide", () -> button(Icons.EXPAND, "Wide", "The page over the whole map", () -> {
-                wide = true;
-                ui.redraw();
-            })));
+            kids.add(Kept.scope("wide", () -> button(Icons.EXPAND, "Wide", "The page over the whole map", this::openWide)));
         } else if (narrowPage) {
             kids.add(Kept.scope("fold", () -> button(Icons.BACK, "Back to the panel", "The page beside the map again  (Esc)", () -> {
                 wide = false;
