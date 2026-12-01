@@ -97,6 +97,17 @@ to remain placeable. Source keys, not a fixed enum position, cause the condition
   guests' shares, real paid vacancy, exact resident household/rent retention,
   physical doors, household accounting and rental bills.
 
+Monthly clearing timing before (read-only `HCT1-perf`, main `3f045f47b`):
+24 exact post-month inputs from DenominationCheck's city, months 121–144
+(its 120-month warmup begins at month 1), including original leases and sitting
+cells. Dataset SHA-256 `5934c8f53288b3dc86b53e4802004f6186c10eb77b4aa8a632ce46be24ada6ca`;
+3,116 demand, 768 offer and 10,121 retained rows. After 240 warmup clears, nine
+rounds/216 measured clears take 212.378401 ms total; median 24-clear round
+20.476400 ms, **0.853183 ms per clear** (round range 17.843700–43.294901 ms).
+Only `HousingChoice.clear` is timed, using `-Xms32m -Xmx512m`. Saved input,
+probe, full instructions and original model bytecode are in helper worktree
+`hct1-trace/target/HCT1-perf-*`; final model must replay that exact input.
+
 ## For the manual
 
 A reform changes the money unit only. Households keep the same priority for
