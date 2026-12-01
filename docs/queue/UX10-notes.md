@@ -1,7 +1,7 @@
 # UX10 - Sectors and Government in the panel: the notes
 
 Brief: `docs/queue/UX10.md` (UX1's audit 3, worst problems 2 and 5; mockups 2 and 4). Built on 0.9.239, merged up to
-0.9.240 (MWT1). The interface alone: no model class is edited and no getter added, so nothing that moves the city moves.
+0.9.241 (MWT1; bundle B: NGR1, LPM1, FO2, BMD1, UX5). The interface alone: no model class is edited and no getter added, so nothing that moves the city moves.
 
 ## 1. What was built
 
@@ -93,6 +93,10 @@ Sectors page": the wide Operations page's only door was the one to Investors. Th
 now; the section green run alone, the harness whole on the final code in the line below. `--fast` clean, Stale 0 firm (CLAUDE.md's
 count of interface files 67 to 71). The pick is ALL (AllChecks.java); the review line names UserInterface.java.
 
+**On bundle B**: a business's page in the panel lights its works by UX5's hook (the legend beside the panel); MapHooksCheck 7
+asked for "On the map" over a business's wide page, so it takes Sectors' narrow form away for that and now presses Wide and
+Esc in the panel too. NewGameCheck 19 found one new field, `UserInterface.benchNarrow`, a bench's alone: named. @@M3@@
+
 KeptCheck draws both tabs in the panel (`booksInThePanel`): the list with its fold closed and opened, a business's five pages
 in both views, Freight's divisions, Government's four pages with its folds, months stepped, wide and back, each redraw equal
 to a page built new.
@@ -120,8 +124,6 @@ anything of a city that `leaveCity()` does not already put back (the list's fold
 
 ## 8. Left
 
-- **The map lights a business's works by UX5's hook**, which reads the page the panel shows: nothing of it is here. Whichever
-  of the two merges second looks at one business's page on the map.
 - **UX9's `PanelPagesCheck.TABS`** takes `sectors` and `government` when the two meet.
 - A figure strip's cells size each figure by its own length (PanelPieces, UX9's), so "+$14.1k" stands smaller than "$6.57M"
   in one strip. Left to UX9's piece.

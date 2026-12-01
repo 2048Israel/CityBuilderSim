@@ -396,6 +396,8 @@ final class SectorPanel {
             track.setStyle("-fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 3;");
             axis.setStyle("-fx-background-color: " + Palette.TEXT_MUTED + ";");
             setMinWidth(60);
+            // ...its own width, and not where layout put its parts: a row sharing out the room by that moved a pixel at the next redraw.
+            setPrefWidth(60);
             setMinHeight(10);
             setPrefHeight(10);
         }
