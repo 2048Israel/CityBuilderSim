@@ -1,4 +1,4 @@
-# Rollover.java - 385 lines · 34 methods · 2 constants · model
+# Rollover.java - 377 lines · 33 methods · 2 constants · model
 
 `ham/citybuildersim/Rollover.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -64,7 +64,7 @@
 > discount, a bond by its coupon (since CD2 the clearing yield rounded down
 > ... (28 more lines in the source)
 
-**Uses:** [Auction](Auction.md) (6), [ForeignAccounts](ForeignAccounts.md) (2)
+**Uses:** [Auction](Auction.md) (5), [ForeignAccounts](ForeignAccounts.md) (2)
 
 **Used by (23):** [AshbourneMendsCheck](AshbourneMendsCheck.md), [AuctionCheck](AuctionCheck.md), [BankScreen](BankScreen.md), [BuildScreen](BuildScreen.md), [BuybackCheck](BuybackCheck.md), [CentralBankCheck](CentralBankCheck.md), [CentralBankPaceCheck](CentralBankPaceCheck.md), [ChartCheck](ChartCheck.md), [CityNeeds](CityNeeds.md), [DataSave](DataSave.md), [DebtExchangeCheck](DebtExchangeCheck.md), [DebtMoneysCheck](DebtMoneysCheck.md), [DeskCheck](DeskCheck.md), [FinancesScreen](FinancesScreen.md), [FloatLinkCheck](FloatLinkCheck.md), [ForeignDebtCheck](ForeignDebtCheck.md), [Game](Game.md), [LandScreen](LandScreen.md), [LongPlaytest](LongPlaytest.md), [NewGameCheck](NewGameCheck.md), [SaveFileCheck](SaveFileCheck.md), [StepsCheck](StepsCheck.md), [TreasuryCheck](TreasuryCheck.md)
 
@@ -99,7 +99,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 98 | 288 | **type** `public final class Rollover` | What falls due next month, refinanced: the treasury's rollover setting and the ledger of the surplus it has netted (0.7.13). |
+| 98 | 280 | **type** `public final class Rollover` | What falls due next month, refinanced: the treasury's rollover setting and the ledger of the surplus it has netted (0.7.13). |
 | 101 | 8 | **type** `public enum Mode` | The three settings, saved by name. |
 | 128 | 26 | **type** `public record Issue(String type, int term, boolean foreign, String money, double cash, double face, int pie...` | One issue the rollover makes: the instrument by the quote functions' names ("Note", "Serial", "Term": the bill, the amortizing bond and the bond since CD2; "Float" and "Linked": the floating-rate note and the inflatio... |
 | 132 | 11 | `public String paper()` _(in Rollover.Issue)_ | The paper, in words: "a 20-year bond in dollars", "a 20-year bond in euros", "a 12-month bill". |
@@ -135,6 +135,5 @@
 | 338 | 4 | `public double[] recordToSave()` | The last rollover and the run's, for the save. |
 | 344 | 14 | `public void restoreRecord(double[] saved)` | ...and back. |
 | 359 | 6 | `private void clearRecord()` |  |
-| 367 | 6 | `public void reset()` | A city founded from nothing: nothing automatic, nothing netted. |
-| 375 | 10 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM). |
+| 367 | 10 | `public void redenominate(double scale)` | Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM). |
 

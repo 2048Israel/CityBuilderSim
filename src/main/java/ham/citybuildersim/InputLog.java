@@ -62,14 +62,18 @@ public final class InputLog {
     public static final int SHIFT = 1, CTRL = 2, ALT = 4, META = 8;
 
     /** What an event is. The order is the file's: a new kind goes at the end. */
-    public enum Kind { MOVE, DRAG, PRESS, RELEASE, WHEEL, KEY_DOWN, KEY_UP, WINDOW, SCREEN, MAP_VIEW, CLOCK, MONTH }
+    public enum Kind { MOVE, DRAG, PRESS, RELEASE, WHEEL, KEY_DOWN, KEY_UP, WINDOW, SCREEN, MAP_VIEW, CLOCK, MONTH, CARD }
+
+    /** A MAP_VIEW's code, by its bits: the globe's view and not the plane's, and (UX5) the plain ground's and not the land office's map's. A log from before UX5 holds the land office's alone, 0 or 1, and reads as it did. */
+    public static final int GLOBE = 1, PLAIN = 2;
 
     /**
      * One thing the player did or the game marked. Which fields a kind uses: MOVE x y; DRAG x y, code the button; PRESS x y, code
      * the button, a the click count, mods; RELEASE x y, code, mods; WHEEL x y, a dx, b dy, mods; KEY_DOWN and KEY_UP code
      * ({@link #keyCode}), mods, words the typed text or null; WINDOW a width, b height; SCREEN words the screen's name;
-     * MAP_VIEW code 1 for the globe and 0 for the plane, a b the centre (latitude and longitude on the globe, plot x and y on
-     * the plane), c the scale, d the roll; CLOCK code the speed's index, a 1 while running; MONTH code the month. Unused fields are 0.
+     * MAP_VIEW code its bits ({@link #GLOBE}, {@link #PLAIN}), a b the centre (latitude and longitude on the globe, plot x and y on
+     * the plane), c the scale, d the roll; CLOCK code the speed's index, a 1 while running; MONTH code the month; CARD code the type of
+     * the building whose card is open on the plain ground or -1 for none, a b its first plot, c d its plots across and down. Unused fields are 0.
      */
     public record Event(long ms, Kind kind, double x, double y, int code, int mods, double a, double b, double c, double d, String words) {
 
@@ -106,9 +110,25 @@ public final class InputLog {
             return new Event(ms, Kind.SCREEN, 0, 0, 0, 0, 0, 0, 0, 0, name);
         }
 
-        /** The expanded map's view: {@code a} and {@code b} are the centre (latitude, longitude on the globe; plot x, y on the plane). */
+        /** The land office's map's view: {@code a} and {@code b} are the centre (latitude, longitude on the globe; plot x, y on the plane). */
         public static Event mapView(long ms, boolean globe, double a, double b, double scale, double roll) {
-            return new Event(ms, Kind.MAP_VIEW, 0, 0, globe ? 1 : 0, 0, a, b, scale, roll, null);
+            return mapView(ms, globe, false, a, b, scale, roll);
+        }
+
+        /** ...or, {@code plain}, the plain ground's (UX5). */
+        public static Event mapView(long ms, boolean globe, boolean plain, double a, double b, double scale, double roll) {
+            return new Event(ms, Kind.MAP_VIEW, 0, 0, (globe ? GLOBE : 0) | (plain ? PLAIN : 0), 0, a, b, scale, roll, null);
+        }
+
+        /** The building whose card is open on the plain ground, or null for none (UX5): a click says where it was, this says what it opened. */
+        public static Event card(long ms, CityMap.Standing s) {
+            return s == null ? new Event(ms, Kind.CARD, 0, 0, -1, 0, 0, 0, 0, 0, null)
+                    : new Event(ms, Kind.CARD, 0, 0, s.type(), 0, s.x(), s.y(), s.w(), s.h(), null);
+        }
+
+        /** The building a CARD says, or null. */
+        public CityMap.Standing standing() {
+            return kind != Kind.CARD || code < 0 ? null : new CityMap.Standing(code, (long) a, (long) b, (int) c, (int) d);
         }
 
         public static Event clock(long ms, int speedIndex, boolean running) {
@@ -160,6 +180,10 @@ public final class InputLog {
             }
             case CLOCK -> { out.writeByte(e.code()); out.writeByte((int) e.a()); }
             case MONTH -> out.writeInt(e.code());
+            case CARD -> {
+                out.writeInt(e.code());
+                out.writeDouble(e.a()); out.writeDouble(e.b()); out.writeShort((int) e.c()); out.writeShort((int) e.d());
+            }
         }
     }
 
@@ -190,15 +214,20 @@ public final class InputLog {
             case WINDOW: return new Event(ms, kind, 0, 0, 0, 0, in.readFloat(), in.readFloat(), 0, 0, null);
             case SCREEN: return new Event(ms, kind, 0, 0, 0, 0, 0, 0, 0, 0, readText(in));
             case MAP_VIEW: {
-                int globe = in.readUnsignedByte();
+                int code = in.readUnsignedByte();
                 double a = in.readDouble(), b = in.readDouble(), c = in.readDouble(), d = in.readDouble();
-                return new Event(ms, kind, 0, 0, globe, 0, a, b, c, d, null);
+                return new Event(ms, kind, 0, 0, code, 0, a, b, c, d, null);
             }
             case CLOCK: {
                 int speed = in.readUnsignedByte(), running = in.readUnsignedByte();
                 return new Event(ms, kind, 0, 0, speed, 0, running, 0, 0, 0, null);
             }
             case MONTH: return new Event(ms, kind, 0, 0, in.readInt(), 0, 0, 0, 0, 0, null);
+            case CARD: {
+                int type = in.readInt();
+                double a = in.readDouble(), b = in.readDouble();
+                return new Event(ms, kind, 0, 0, type, 0, a, b, in.readUnsignedShort(), in.readUnsignedShort(), null);
+            }
             default: throw new IOException("a kind this reader does not know: " + kind);
         }
     }

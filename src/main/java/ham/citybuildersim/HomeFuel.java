@@ -127,15 +127,6 @@ public final class HomeFuel {
     public double getImported() { return imported; }
 
     /**
-     * Both shares and the held sale back to 0, as a new city has them (Game.buildWorld()): this object outlives the city, and a share the last city
-     * (founded the 1900 way, R0e) set must not burn lamp oil in the next, nor its sale be charged to the households of one that struck none.
-     */
-    void reset() {
-        lampShare = coalShare = 0;
-        homes = litres = tonnes = bill = cost = imported = 0;
-    }
-
-    /**
      * The held sale as six numbers {homes, litres, tonnes, bill, cost, imported}, a fresh array, for the save: null when no sale is held
      * (hasSale() false), so a month that struck nothing writes nothing. WHY (R0e): the sale struck at 6d is charged to the households next
      * month, and a save between the two has to carry it or the load loses a month's bill.

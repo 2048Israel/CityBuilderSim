@@ -83,6 +83,20 @@ public class BondPremiumCheck {
         out.printf("%-72s %s  %,.9f against %,.9f%n", label, ok ? "OK" : "FAIL", actual, expected);
     }
 
+    /** A purchase that books its price and its cost over this many lines: nothing, to an ulp of the money a line and two for the differences it is struck by. */
+    static void bookedNothing(String label, double booked, double money, int lines) {
+        double band = (lines + 2) * Math.ulp(money);
+        out.printf("   booked $%.3gk, the band %.3gk (%d lines, an ulp of $%,.3fk each)%n", booked, band, lines, money);
+        close(label, booked, 0, band);
+    }
+
+    /** The city's term paper, in pieces: the lines a desk's purchase can run over. */
+    static int termPaper(Game city) {
+        int n = 0;
+        for (Debt d : city.getDebtManager().getDebt()) if (DebtManager.isTermPaper(d)) n++;
+        return n;
+    }
+
     /** Two of the model's figures agree to this much of the larger of them (or of one, for figures near nothing). */
     static void closeRel(String label, double actual, double expected, double rel) {
         close(label, actual, expected, rel * Math.max(1, Math.max(Math.abs(actual), Math.abs(expected))));
@@ -828,7 +842,10 @@ public class BondPremiumCheck {
         out.printf("   they sold $%,.6fk of face for $%,.6fk%n", sold, raised);
         if (!fixture("fixture: they sold the desk some, over its face", sold > 0 && raised > sold)) return;
         closeRel("the bank paid them what they raised", cash - bank.getCash(), raised, 1e-9);
-        close("...and booked nothing the day it bought (until BPM1 a loss of the premium)", bank.getPaperGains() - gains, 0, 0);
+        // The desk hands the bank the lines' discounts, face less paid line by line (Debt.sell()), and books (face less discount) less
+        // price: nothing, but for the rounding of a sum over the lines, an ulp of the money each and two for the differences.
+        bookedNothing("...and booked nothing the day it bought (until BPM1 a loss of the premium)", bank.getPaperGains() - gains,
+                Math.max(raised, sold), termPaper(city));
         closeRel("...its unearned discount fell by the premium it paid: carried, to be amortised", bank.getUnearnedDiscount() - unearned,
                 sold - raised, 1e-9);
         close("...the book's figure moved with it, so nothing was re-struck", bank.getDiscountRestruck() - restruck, 0, 0);

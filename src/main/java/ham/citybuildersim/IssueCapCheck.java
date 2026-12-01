@@ -119,6 +119,25 @@ public class IssueCapCheck {
         return sell(g, ask, Auction.Cap.DEFAULT);
     }
 
+    /**
+     * The ask the town's own bids cannot cover: four times the households' spare, doubled until a new 30-year issue of it, on the bidders the
+     * game would show the auction, is short at the default ceiling on the capped rule and on main's. Until MKR2 the sale was four times the
+     * spare whatever the bank could take: at m61 of this town the bank stood at its 8% minimum (equity 567k on a weighted book of 6,899k) and
+     * had 920k of room for city paper; on OX2's arrivals its equity is 900k on 5,634k, 28,085k of room, over four times the spare.
+     */
+    static double shortAsk(Game g, double spare) {
+        for (double ask = 4 * spare, doublings = 0; doublings < 20; ask *= 2, doublings++) {
+            double face = Math.ceil(ask / GRANULE) * GRANULE;
+            YieldCurve curve = g.getDebtManager().quoteCurve(face);
+            Auction.Ask a = new Auction.Ask(Auction.Kind.BOND, 360, face, DebtManager.fairYieldOn(curve, Auction.Kind.BOND, 360), Double.NaN, 0,
+                    curve::pvAtSpread);
+            Auction.Bidders b = g.auctionBidders(360, face);
+            if (Auction.run(a, b, Auction.Cap.DEFAULT).shortSale()
+                    && Auction.runInFace(a, b.withSpareInOneIssue(1), Auction.Cap.DEFAULT).shortSale()) return ask;
+        }
+        throw new IllegalStateException("no ask of this town's is short at the default ceiling");
+    }
+
     /** ...at this cap on the yield (section 6 sells at fair: Cap.at(0), which is never under fair). */
     static Sold sell(Game g, double ask, Auction.Cap cap) {
         double face = Math.ceil(ask / GRANULE) * GRANULE;
@@ -318,7 +337,7 @@ public class IssueCapCheck {
         assertTrue("fixture: nothing is allotted to the households and waiting to settle", !anyPending(g));
 
         double spareAll = hb.spareForPaper();
-        Sold s = sell(g, 4 * spareAll);
+        Sold s = sell(g, shortAsk(g, spareAll));
         Auction.Bidders b = s.bidders();
         Auction.Result r = s.result();
         Auction.Result r0 = Auction.runInFace(r.ask(), b.withSpareInOneIssue(1), r.cap());
@@ -328,9 +347,8 @@ public class IssueCapCheck {
         assertTrue("fixture: the cap bound the households' fill: main's rule fills them with more", r0.fills().households() > r.fills().households());
         assertTrue("the stop with the cap is no lower than on main's rule", r.stop() >= r0.stop());
 
-        /* ON THIS TOWN THE ASK IS SHORT, ON BOTH RULES: four times the spare is more than every bid together at the default ceiling (the bank's
-           room, the one large bid, is a fraction of it). The sale sells what was bid at the ceiling; the cap takes from what the households bid,
-           and nothing falls to the others, who bid what they bid and are filled in full. */
+        /* THE ASK IS SHORT, ON BOTH RULES (shortAsk()): more than every bid together at the default ceiling. The sale sells what was bid at
+           the ceiling; the cap takes from what the households bid, and nothing falls to the others, who bid what they bid and are filled in full. */
         Auction.Fill top = Auction.bidsAt(r.ceiling(), b, r.ask(), r.cap());
         out.printf("   at the ceiling %.4f%% the bids are households %,.0fk, firms %,.0fk, world %,.0fk, bank %,.0fk: %,.0fk against the face %,.0fk; sold %,.0fk, on main's rule %,.0fk%n",
                 100 * r.ceiling(), top.households(), top.firms(), top.world(), top.bank(), top.total(), r.ask().face(), r.sold(), r0.sold());
@@ -712,7 +730,7 @@ public class IssueCapCheck {
         assertTrue("fixture: the town has no 30-year line to reopen", g.getDebtManager().benchmarkLine(30) == null);
 
         /* The line: a large issue, short at the default ceiling, so its coupon is fair and the tail, rounded down to the step. */
-        Sold first = sell(g, 4 * hb.spareForPaper());
+        Sold first = sell(g, shortAsk(g, hb.spareForPaper()));
         Auction.Result r1 = first.result();
         out.printf("   the line: a new 30-year issue sold %,.0fk at %.4f%% (fair %.4f%%), its coupon %.4f%%, at %.4f a unit of face%n",
                 r1.sold(), 100 * r1.stop(), 100 * r1.ask().fair(), 100 * r1.coupon(), r1.pricePer100() / 100);

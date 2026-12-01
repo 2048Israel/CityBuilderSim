@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -1010,11 +1009,13 @@ public final class CityLand {
     /** How many cells' fields are kept: 256 - the nine round a site for every resource, and the cells a large holding reaches. */
     static final int CELLS_KEPT = 256;
 
-    private static final Map<CellKey, List<Deposit>> CELLS = new LinkedHashMap<>(64, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<CellKey, List<Deposit>> eldest) {
-            return size() > CELLS_KEPT;
-        }
-    };
+    private static final EarthMemory<CellKey, List<Deposit>> CELLS = new EarthMemory<>(64, CELLS_KEPT);
+
+    /** What is kept of the worlds' cells and tiles let go, as at the game's start: a check's. */
+    static void forgetForTest() {
+        CELLS.forgetForTest();
+        TILE_COUNTS.forgetForTest();
+    }
 
     /** A cell's fields of a resource (World.fieldsInCell()), kept: drawing them places every field again, and the offers of one city ask for the same few cells. */
     static List<Deposit> fields(World world, int cell, Resource r) {
@@ -1028,11 +1029,10 @@ public final class CityLand {
 
     private static List<Deposit> kept(World world, int cell, Resource r, boolean legacy) {
         CellKey key = new CellKey(world.key(), cell, r, legacy);
-        List<Deposit> got;
-        synchronized (CELLS) { got = CELLS.get(key); }
+        List<Deposit> got = CELLS.get(key);
         if (got == null) {
             got = Collections.unmodifiableList(new ArrayList<>(legacy ? world.legacyFieldsInCell(cell, r) : world.fieldsInCell(cell, r)));
-            synchronized (CELLS) { CELLS.put(key, got); }
+            CELLS.put(key, got);
         }
         return got;
     }
@@ -1048,13 +1048,24 @@ public final class CityLand {
      * world's alone.
      */
     public List<Deposit> fieldsIn(int cell, Resource r) {
-        World world = World.of(key);
-        List<Deposit> now = fields(world, cell, r);
-        if (oldWorldHoldings <= 0 || !r.inFields()) return now;
+        return fieldsIn(worldFields(World.of(key), cell, r, oldWorldHoldings > 0), r);
+    }
+
+    /** ...from the world's part in hand (worldFields(), its old world's where oldWorldHoldings() is over nought): this reads the city's ground alone, so on the screen's thread it waits for nothing (MWT1). */
+    List<Deposit> fieldsIn(CellFields w, Resource r) {
+        if (oldWorldHoldings <= 0 || !r.inFields()) return w.now();
         List<Deposit> out = new ArrayList<>();
-        for (Deposit d : legacyFields(world, cell, r)) if (onOldWorld(grid.owner(d.x(), d.y()))) out.add(d);
-        for (Deposit d : now) if (!onOldWorld(grid.owner(d.x(), d.y()))) out.add(d);
+        for (Deposit d : w.legacy()) if (onOldWorld(grid.owner(d.x(), d.y()))) out.add(d);
+        for (Deposit d : w.now()) if (!onOldWorld(grid.owner(d.x(), d.y()))) out.add(d);
         return out;
+    }
+
+    /** The world's part of a cell's fields of a resource: its fields, and the old world's where they were asked for (null where not). */
+    record CellFields(List<Deposit> now, List<Deposit> legacy) { }
+
+    /** ...read from the world, which reads the Earth's data: on any thread, for it asks nothing of a city. `old` for the old world's too. */
+    static CellFields worldFields(World world, int cell, Resource r, boolean old) {
+        return new CellFields(fields(world, cell, r), old && r.inFields() ? legacyFields(world, cell, r) : null);
     }
 
     /* =====================================================================
@@ -1096,13 +1107,12 @@ public final class CityLand {
         if (Thread.currentThread().isInterrupted()) throw new java.util.concurrent.CancellationException();
     }
 
-    private record TileKey(World.Key world, long tx, long ty) { }
+    private record TileKey(World.Key world, long tx, long ty) {
+        /** Every tile of a block on a hash of its own (a record's, 31 times one and the other, gives eight of a block's the same). */
+        @Override public int hashCode() { return world.hashCode() ^ (int) World.mix(tx << 32 ^ ty); }
+    }
 
-    private static final Map<TileKey, long[]> TILE_COUNTS = new LinkedHashMap<>(1024, 0.75f, true) {
-        @Override protected boolean removeEldestEntry(Map.Entry<TileKey, long[]> eldest) {
-            return size() > TILE_COUNTS_KEPT;
-        }
-    };
+    private static final EarthMemory<TileKey, long[]> TILE_COUNTS = new EarthMemory<>(1024, TILE_COUNTS_KEPT);
 
     /**
      * How wide a count of plots is (ET1): World.CLASSES plots by class, then RELIEF_AREAS more - the dry plots by
@@ -1125,8 +1135,7 @@ public final class CityLand {
     /** A whole tile's plots by World's classes, and its dry ground by relief and shallow sea after them (WIDE), kept. */
     static long[] tileCounts(World world, long tx, long ty) {
         TileKey key = new TileKey(world.key(), tx, ty);
-        long[] got;
-        synchronized (TILE_COUNTS) { got = TILE_COUNTS.get(key); }
+        long[] got = TILE_COUNTS.get(key);
         if (got != null) return got;
         byte[] t = new byte[World.TILE * World.TILE];
         byte[] r = new byte[World.TILE * World.TILE];
@@ -1134,7 +1143,7 @@ public final class CityLand {
         world.tileRelief(tx, ty, r);
         long[] c = new long[WIDE];
         for (int at = 0; at < t.length; at++) tally(t, r, at, c, c, World.CLASSES);
-        synchronized (TILE_COUNTS) { TILE_COUNTS.put(key, c); }
+        TILE_COUNTS.put(key, c);
         return c;
     }
 

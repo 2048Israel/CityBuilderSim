@@ -1,4 +1,4 @@
-# NewGameCheck.java - 1,477 lines · 18 methods · 5 constants · harnesses
+# NewGameCheck.java - 1,854 lines · 33 methods · 10 constants · harnesses
 
 `ham/citybuildersim/NewGameCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -52,113 +52,158 @@
 > name field opens blank, a place searched fills it unless the player has
 > typed a name, and a blank name is the model's refusal.
 > 
+> AND EVERY FIELD OF THE GAME (NGR1, 2026-11-30), sections 17-19: section 3
+> reads what its snapshot names, and 104 fields it does not name stood in the
+> next city. A founding after each kind of life - a press, five years, a load,
+> a failed bank, a month that threw, a reform, another standard, another money
+> and world - has every field of a fresh game's, its objects' too, and is it
+> for two months to the bit (17); a field new to the game is put back unless it
+> says it outlives the city, with its reason (18); and the window keeps of a
+> city what is named as the window's own (19).
+> 
 > FS17 (the flaky-suite sweep): section 2's used city is made used by hand
-> where it used to be found used. Its landlords' insured mortgage and the
-> premium on it are written by BusinessDebtManager.issueMortgage rather than
-> read off whatever the 120 played months let them borrow, and the vault is
-> sold and spent on a parcel by hand; the 120 months stay, the identity's
-> breadth, and section 3's comparison of the reset against a fresh Game is
-> untouched.
+> ... (6 more lines in the source)
 
-**Uses:** [Game](Game.md) (156), [Founding](Founding.md) (149), [Currency](Currency.md) (41), [WorldEconomy](WorldEconomy.md) (27), [World](World.md) (13), [FoundingName](FoundingName.md) (10), [GameFiles](GameFiles.md) (8), [Nations](Nations.md) (7), [Rollover](Rollover.md) (7), [EarthData](EarthData.md) (6), [ForeignAccounts](ForeignAccounts.md) (5), [DebtQuote](DebtQuote.md) (5), [EarthCheck](EarthCheck.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [LongTermBond](LongTermBond.md) (3), [MoneyAudit](MoneyAudit.md) (3), [EarthSite](EarthSite.md) (3), [Sector](Sector.md) (2), [Good](Good.md) (2), [Denomination](Denomination.md) (2), [EconomyManager](EconomyManager.md) (1), [PopulationManager](PopulationManager.md) (1), [Retail](Retail.md) (1), [RealEstate](RealEstate.md) (1), [ServicesManager](ServicesManager.md) (1), [Construction](Construction.md) (1), [BuildingManager](BuildingManager.md) (1), [NationalAccounts](NationalAccounts.md) (1), [Statement](Statement.md) (1), [GoodsMarket](GoodsMarket.md) (1)... and 10 more
+**Uses:** [Game](Game.md) (178), [Founding](Founding.md) (162), [Currency](Currency.md) (42), [WorldEconomy](WorldEconomy.md) (27), [SaveFileCheck](SaveFileCheck.md) (16), [World](World.md) (13), [FoundingName](FoundingName.md) (10), [GameFiles](GameFiles.md) (8), [Nations](Nations.md) (8), [Rollover](Rollover.md) (7), [MoneyAudit](MoneyAudit.md) (6), [EarthData](EarthData.md) (6), [ForeignAccounts](ForeignAccounts.md) (5), [DebtQuote](DebtQuote.md) (5), [Auction](Auction.md) (4), [EarthCheck](EarthCheck.md) (4), [Denomination](Denomination.md) (4), [BuildingsTemplate](BuildingsTemplate.md) (3), [Sector](Sector.md) (3), [LongTermBond](LongTermBond.md) (3), [EarthSite](EarthSite.md) (3), [UserInterface](UserInterface.md) (3), [Good](Good.md) (2), [ClockPace](ClockPace.md) (2), [EconomyManager](EconomyManager.md) (1), [PopulationManager](PopulationManager.md) (1), [Retail](Retail.md) (1), [RealEstate](RealEstate.md) (1), [ServicesManager](ServicesManager.md) (1), [Construction](Construction.md) (1)... and 13 more
 
-**Used by (4):** [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md)
+**Used by (5):** [HistoricalLicenceCheck](HistoricalLicenceCheck.md), [LicenceFeesCheck](LicenceFeesCheck.md), [MapHooksCheck](MapHooksCheck.md), [PublicLicenceCheck](PublicLicenceCheck.md), [ReadPathCheck](ReadPathCheck.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 282 | · 1. what a city that never existed looks like |
-| 299 | · 2. live in one, hard |
-| 400 | · 3. start a new one |
-| 421 | · 4. and it is actually playable |
-| 447 | · 5. a new game after a LOAD, too |
-| 492 | · 6-11. FOUNDING A CITY (0.7.10) |
-| 495 | · 12. THE DIAL AND THE ROLLOVER A PLAYER FOUNDS WITH (0.7.13) |
-| 498 | · 13. THE GROUND IT STANDS ON (0.7.56) |
-| 501 | · 14. THE REAL EARTH (0.7.121) |
-| 504 | · 15. A NEW CITY AFTER A REFORMED ONE (FX4) |
-| 507 | · 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1) |
-| 516 | 6-11. FOUNDING A CITY (0.7.10) |
-| 552 | · · 6 |
-| 695 | · · 7 |
-| 748 | · · 8 |
-| 803 | · · 9 |
-| 820 | · · 10 |
-| 851 | · · 11 |
-| 1064 | 12. THE DIAL AND THE ROLLOVER A PLAYER FOUNDS WITH (0.7.13) |
-| 1154 | 13. THE GROUND IT STANDS ON (0.7.56, batch J1a) |
-| 1254 | 14. THE REAL EARTH (0.7.121, batch E4; the project's spec-earth.md 2 |
-| 1354 | 15. A NEW CITY AFTER A REFORMED ONE (FX4, 2026-10-19) |
-| 1392 | 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1, 2026-10-30). Jerus: "remove |
+| 291 | · 1. what a city that never existed looks like |
+| 308 | · 2. live in one, hard |
+| 409 | · 3. start a new one |
+| 430 | · 4. and it is actually playable |
+| 456 | · 5. a new game after a LOAD, too |
+| 501 | · 6-11. FOUNDING A CITY (0.7.10) |
+| 504 | · 12. THE DIAL AND THE ROLLOVER A PLAYER FOUNDS WITH (0.7.13) |
+| 507 | · 13. THE GROUND IT STANDS ON (0.7.56) |
+| 510 | · 14. THE REAL EARTH (0.7.121) |
+| 513 | · 15. A NEW CITY AFTER A REFORMED ONE (FX4) |
+| 516 | · 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1) |
+| 519 | · 17-19. A FOUNDING FINDS NO OTHER CITY (NGR1) |
+| 530 | 6-11. FOUNDING A CITY (0.7.10) |
+| 566 | · · 6 |
+| 709 | · · 7 |
+| 762 | · · 8 |
+| 817 | · · 9 |
+| 834 | · · 10 |
+| 865 | · · 11 |
+| 1078 | 12. THE DIAL AND THE ROLLOVER A PLAYER FOUNDS WITH (0.7.13) |
+| 1168 | 13. THE GROUND IT STANDS ON (0.7.56, batch J1a) |
+| 1268 | 14. THE REAL EARTH (0.7.121, batch E4; the project's spec-earth.md 2 |
+| 1368 | 15. A NEW CITY AFTER A REFORMED ONE (FX4, 2026-10-19) |
+| 1406 | 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1, 2026-10-30). Jerus: "remove |
+| 1484 | 17. A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30) |
+| 1652 | 18. A FIELD THAT DOES NOT SAY IT OUTLIVES THE CITY IS PUT BACK (NGR1) |
+| 1713 | 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 275 | `NewGameCheck.USED_HOUSES` | `120` | The Houses the used city is founded with (0.7.113; 200 until then): fewer than its people need, so its landlords build and borrow. |
-| 1340 | `NewGameCheck.REAL_OUT` | `System.out` |  |
-| 1341 | `NewGameCheck.QUIET` | `new java.io.PrintStream(java.io.OutputStream.nullOutputStream())` |  |
-| 1367 | `NewGameCheck.AFTER_REFORM_MONTHS` | `24` |  |
-| 1369 | `NewGameCheck.AFTER_REFORM_BAND` | `0.05` | How far apart, as a ratio, the two cities' parity and rate may sit: the runaway put them a hundredfold apart. |
+| 284 | `NewGameCheck.USED_HOUSES` | `120` | The Houses the used city is founded with (0.7.113; 200 until then): fewer than its people need, so its landlords build and borrow. |
+| 1354 | `NewGameCheck.REAL_OUT` | `System.out` |  |
+| 1355 | `NewGameCheck.QUIET` | `new java.io.PrintStream(java.io.OutputStream.nullOutputStream())` |  |
+| 1381 | `NewGameCheck.AFTER_REFORM_MONTHS` | `24` |  |
+| 1383 | `NewGameCheck.AFTER_REFORM_BAND` | `0.05` | How far apart, as a ratio, the two cities' parity and rate may sit: the runaway put them a hundredfold apart. |
+| 1501 | `NewGameCheck.USED_SLOT` | `10` |  |
+| 1503 | `NewGameCheck.FIVE_YEARS` | `60, A_YEAR_ON = 13` | How long section 17's longest life is, months; and the short ones, which is past a year's close. |
+| 1697 | `NewGameCheck.POISON` | `77` |  |
+| 1725 | `NewGameCheck.WINDOWS` | `new LinkedHashMap<>()` | The window's own, each by who holds it and its name; the first word says which kind. |
+| 1755 | `NewGameCheck.SHOWN` | `new LinkedHashMap<>()` | The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 69 | `static int fails` |  |
+| 78 | `static int fails` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 67 | 1411 | **type** `public class NewGameCheck` | Does "Start New Game" actually start a new game? |
-| 71 | 4 | `static void assertTrue(String label, boolean ok)` |  |
-| 76 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
-| 84 | 189 | `static Map<String, Double> snapshot(Game g)` | Everything a previous city could possibly leave behind. |
-| 277 | 238 | `public static void main(String[] args) throws Exception` |  |
+| 76 | 1779 | **type** `public class NewGameCheck` | Does "Start New Game" actually start a new game? |
+| 80 | 4 | `static void assertTrue(String label, boolean ok)` |  |
+| 85 | 6 | `static BuildingsTemplate template(Game game, String name)` |  |
+| 93 | 189 | `static Map<String, Double> snapshot(Game g)` | Everything a previous city could possibly leave behind. |
+| 286 | 243 | `public static void main(String[] args) throws Exception` |  |
 
-### 6-11. FOUNDING A CITY (0.7.10) (lines 516-1063)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 550 | 347 | `static void founding(GameFiles files) throws Exception` |  |
-| 902 | 138 | `static void endowmentBuysAndBorrows(GameFiles files, Founding.Buys buys, Nations.Path path) throws Exception` | Section 11's village and (c), the water plant's bond, on one path of the founding (EP2: Random and Historical, both at Nations.DEFAULT_SEED). |
-| 1042 | 4 | `static double cost(Founding.Buys buys, String name)` | A first work's invoice, by name. |
-| 1048 | 8 | `static boolean isDefault(Game g)` | Everything a founding on the defaults is, and nothing a previous city was. |
-| 1058 | 5 | `static boolean audited(Game g)` | The month's money audit closed, and nothing moved after it struck - LongPlaytest's two tests. |
-
-### 12. THE DIAL AND THE ROLLOVER A PLAYER FOUNDS WITH (0.7.13) (lines 1064-1153)
+### 6-11. FOUNDING A CITY (0.7.10) (lines 530-1077)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1087 | 66 | `static void theDialAndTheRollover(GameFiles files) throws Exception` |  |
+| 564 | 347 | `static void founding(GameFiles files) throws Exception` |  |
+| 916 | 138 | `static void endowmentBuysAndBorrows(GameFiles files, Founding.Buys buys, Nations.Path path) throws Exception` | Section 11's village and (c), the water plant's bond, on one path of the founding (EP2: Random and Historical, both at Nations.DEFAULT_SEED). |
+| 1056 | 4 | `static double cost(Founding.Buys buys, String name)` | A first work's invoice, by name. |
+| 1062 | 8 | `static boolean isDefault(Game g)` | Everything a founding on the defaults is, and nothing a previous city was. |
+| 1072 | 5 | `static boolean audited(Game g)` | The month's money audit closed, and nothing moved after it struck - LongPlaytest's two tests. |
 
-### 13. THE GROUND IT STANDS ON (0.7.56, batch J1a) (lines 1154-1253)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1171 | 82 | `static void theWorldsSeed(GameFiles files) throws Exception` |  |
-
-### 14. THE REAL EARTH (0.7.121, batch E4; the project's spec-earth.md 2 (lines 1254-1353)
+### 12. THE DIAL AND THE ROLLOVER A PLAYER FOUNDS WITH (0.7.13) (lines 1078-1167)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1273 | 59 | `static void theRealEarth(GameFiles files) throws Exception` |  |
-| 1333 | 6 | `static void close(String label, double actual, double expected, double tol)` |  |
-| 1344 | 4 | `static<T> T quietly(java.util.function.Supplier<T> work)` | Runs a piece of the city with the game's own narration off. |
-| 1349 | 4 | `static void quietly(Runnable work)` |  |
+| 1101 | 66 | `static void theDialAndTheRollover(GameFiles files) throws Exception` |  |
 
-### 15. A NEW CITY AFTER A REFORMED ONE (FX4, 2026-10-19) (lines 1354-1391)
+### 13. THE GROUND IT STANDS ON (0.7.56, batch J1a) (lines 1168-1267)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1371 | 20 | `static void aNewCityAfterAReform(GameFiles files)` |  |
+| 1185 | 82 | `static void theWorldsSeed(GameFiles files) throws Exception` |  |
 
-### 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1, 2026-10-30). Jerus: "remove (lines 1392-1477)
+### 14. THE REAL EARTH (0.7.121, batch E4; the project's spec-earth.md 2 (lines 1268-1367)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1400 | 69 | `static void theNameOnThePage() throws Exception` |  |
-| 1470 | 7 | `static void cleanUp(Path root)` |  |
+| 1287 | 59 | `static void theRealEarth(GameFiles files) throws Exception` |  |
+| 1347 | 6 | `static void close(String label, double actual, double expected, double tol)` |  |
+| 1358 | 4 | `static<T> T quietly(java.util.function.Supplier<T> work)` | Runs a piece of the city with the game's own narration off. |
+| 1363 | 4 | `static void quietly(Runnable work)` |  |
+
+### 15. A NEW CITY AFTER A REFORMED ONE (FX4, 2026-10-19) (lines 1368-1405)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1385 | 20 | `static void aNewCityAfterAReform(GameFiles files)` |  |
+
+### 16. THE NAME ON THE FOUND-A-CITY PAGE (FN1, 2026-10-30). Jerus: "remove (lines 1406-1483)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1414 | 69 | `static void theNameOnThePage() throws Exception` |  |
+
+### 17. A FOUNDING FINDS NO OTHER CITY (NGR1, 2026-11-30) (lines 1484-1651)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1506 | 6 | `static java.util.Set<String> kept()` | The fields a founding leaves standing, whole: each says why at its declaration. |
+| 1514 | 8 | `static void town(Game g)` | A town of three hundred homes: its shops sell, its plants burn, its bank lends. |
+| 1523 | 60 | `static void aFoundingFindsNoOtherCity(Path root) throws Exception` |  |
+| 1585 | 13 | `static void after(Path root, String said, Founding lived, Founding next, java.util.function.Consumer<Game> life, java.util.func...` | One life lived in a game, and the founding after it beside the same founding in a game of its own. |
+| 1600 | 19 | `static void standsAsFresh(String said, Game fresh, Game used) throws Exception` | Every field of the two games but the kept, then two months of each. |
+| 1621 | 5 | `static com.google.gson.JsonElement saveOf(Game g) throws Exception` | The city's own save, as it is written. |
+| 1627 | 4 | `static void none(String label, java.util.List<String> off)` |  |
+| 1632 | 9 | `static Object read(Object o, String field)` |  |
+| 1642 | 9 | `static void put(Object o, String field, Object value)` |  |
+
+### 18. A FIELD THAT DOES NOT SAY IT OUTLIVES THE CITY IS PUT BACK (NGR1) (lines 1652-1712)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1661 | 35 | `static void everyFieldIsPutBack(Path root) throws Exception` |  |
+| 1700 | 12 | `static Object poison(Class<?> type, Object was)` | A value no city has, for a number, a flag, a word or a choice; null for an object. |
+
+### 19. WHAT THE WINDOW KEEPS OF A CITY (NGR1) (lines 1713-1854)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1726 | 1 | `static void windows(String kind, String...names)` |  |
+| 1727 | 26 | `static { ... }` |  |
+| 1756 | 1 | `static void shown(String kind, String...names)` |  |
+| 1757 | 16 | `static { ... }` |  |
+| 1774 | 64 | `static void theWindowKeepsItsOwn(Path root) throws Exception` |  |
+| 1840 | 6 | `static boolean aScreens(Object o)` | A part of the window that holds something of its own: a tab, a page of one, its chips, the clock's pace. |
+| 1847 | 7 | `static void cleanUp(Path root)` |  |
 
