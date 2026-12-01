@@ -1,4 +1,4 @@
-# SectorFlowCheck.java - 419 lines · 14 methods · 3 constants · harnesses
+# SectorFlowCheck.java - 498 lines · 18 methods · 4 constants · harnesses
 
 `ham/citybuildersim/SectorFlowCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -39,7 +39,7 @@
 > 
 > Every fixture causes its condition.
 
-**Uses:** [SectorFlow](SectorFlow.md) (32), [Sector](Sector.md) (21), [Game](Game.md) (19), [GameFiles](GameFiles.md) (6), [BuildingsTemplate](BuildingsTemplate.md) (6), [Good](Good.md) (5), [Sectors](Sectors.md) (3), [Formats](Formats.md) (3), [BuildCard](BuildCard.md) (3), [LongPlaytest](LongPlaytest.md) (2), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [TempDirs](TempDirs.md) (1), [SectorBooks](SectorBooks.md) (1), [BuildAdvice](BuildAdvice.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [SectorFlow](SectorFlow.md) (32), [Game](Game.md) (23), [Sector](Sector.md) (23), [BuildingsTemplate](BuildingsTemplate.md) (8), [GameFiles](GameFiles.md) (6), [Good](Good.md) (5), [Sectors](Sectors.md) (3), [Formats](Formats.md) (3), [BuildCard](BuildCard.md) (3), [UtilitiesHandler](UtilitiesHandler.md) (3), [LongPlaytest](LongPlaytest.md) (2), [BuildingManager](BuildingManager.md) (2), [PowerDispatch](PowerDispatch.md) (2), [PowerDrawCheck](PowerDrawCheck.md) (2), [Founding](Founding.md) (1), [PriceLevel](PriceLevel.md) (1), [HeavyIndustry](HeavyIndustry.md) (1), [TempDirs](TempDirs.md) (1), [SectorBooks](SectorBooks.md) (1), [BuildAdvice](BuildAdvice.md) (1), [MaterialsCheck](MaterialsCheck.md) (1), [HydroCheck](HydroCheck.md) (1), [SubstationCheck](SubstationCheck.md) (1), [JobType](JobType.md) (1)
 
 ## Sections
 
@@ -60,6 +60,7 @@
 | 64 | `SectorFlowCheck.CENT` | `1e-5` | Money is in thousands, so this is a cent. |
 | 106 | `SectorFlowCheck.ORDERS` | `{ { "House", "400" }, { "Convenience Store", "12" }, { "Diner", "2" }, { "Con...` | The fixture's orders, and whether each went on site. |
 | 112 | `SectorFlowCheck.built` | `new java.util.LinkedHashMap<>()` | ...whether each went on site, as city() found it. |
+| 319 | `SectorFlowCheck.POWER_FILL` | `1` | Full staffed inputs through PL1's native market fixture operations (PowerDrawCheck.staff()). |
 
 ## Fields (state)
 
@@ -73,7 +74,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 52 | 368 | **type** `public class SectorFlowCheck` | The flow (0.7.30): SectorFlow's figures - what went into each business, what its plant made of it and what held it back, and what came out - held to the model's own reads in a played city. |
+| 52 | 447 | **type** `public class SectorFlowCheck` | The flow (0.7.30): SectorFlow's figures - what went into each business, what its plant made of it and what held it back, and what came out - held to the model's own reads in a played city. |
 | 58 | 4 | `static void assertTrue(String label, boolean ok)` |  |
 | 66 | 5 | `static void quietly(Runnable r)` |  |
 | 80 | 24 | `static Game city(Path root)` | A played city with a bit of every chain in it - homes, shops and a diner; bakeries; a mine, a foundry and a fabrication shop; builders; power, water, roads and a rail spur, so the shippers pay a railway for haulage, a... |
@@ -116,11 +117,15 @@
 |---:|---:|---|---|
 | 301 | 14 | `static void thePage(Game g)` |  |
 
-### 7. POWER SOLD (lines 316-419)
+### 7. POWER SOLD (lines 316-498)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 319 | 57 | `static void powerSales(Path root)` | Finished generating works and enough demand to pay them, independent of the investors' building decisions. |
-| 378 | 27 | `static void powerRows(Game g, Map<String, Double> surplus, String phase, boolean paid)` | Check the row contract and the two revenue totals the Operations and Income pages read. |
-| 407 | 11 | `static void reloadPower(Game g, GameFiles files, Map<String, Double> surplus, boolean paid)` | Statement power sales survive a load even though the production rows and live surplus do not. |
+| 322 | 75 | `static void powerSales(Path root)` | Finished generating works and enough demand to pay them, independent of the investors' building decisions. |
+| 399 | 19 | `static void powerCapacity(Game g, BuildingsTemplate plant)` | Physical supply and wires cover the standing draw even at the worst season; hydro has water as well as a cap. |
+| 420 | 14 | `static void settlePowerWorks(Game g, Map<String, Double> catalogue)` | PL1's actual production pass, then the native dispatch and book, with explicit staffed fixture inputs. |
+| 436 | 5 | `static void handPowerBook(Game g)` | The same struck-book hand-off as SimulationEngine.updateEconomy(), never a substituted price. |
+| 442 | 13 | `static Map<String, Double> powerSnapshot(Game g, Map<String, Double> catalogue, String phase)` |  |
+| 457 | 27 | `static void powerRows(Game g, Map<String, Double> surplus, String phase, boolean paid)` | Check the row contract and the two revenue totals the Operations and Income pages read. |
+| 486 | 11 | `static void reloadPower(Game g, GameFiles files, Map<String, Double> surplus, boolean paid)` | Statement power sales survive a load even though the production rows and live surplus do not. |
 

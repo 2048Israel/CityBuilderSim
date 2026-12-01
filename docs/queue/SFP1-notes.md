@@ -395,6 +395,25 @@ filter (parent AllChecks 42528, child 24976, verified owned at 15:40).
 SaveFileCheck/FRW1 and KeptCheck/Partners have not yet run on this main in
 that call. Their verdicts and final `--fast` remain required.
 
+The original picked call reached its whole-call 7,200-second limit at
+16:02:45 and exited 124, still in the extra CentralBankCheck. The native
+process was actively using CPU (about 2,803 CPU seconds at 15:50), not
+waiting for input. AllChecks 42528 and child 24976 were gone at 16:02:52;
+no other session's process was ended. This incomplete caller is not a
+passing suite or a named native CentralBankCheck finding. Its full frozen
+logs and wrapper are retained under
+`target/SFP1-evidence/integrated-0245/old-pick/`. Required coverage is still
+completed by the subsequent checked calls, never waived because of time.
+
+Parent `./batch-check.sh --fast` on final source `c67348019`: exit 0,
+compile 136 seconds, indexes regenerated and Stale zero firm findings
+(218 soft). Evidence: `target/SFP1-evidence/integrated-0245/fast/`, owned
+guard PID 8168, finished. The fifteen generated index changes are retained
+as produced. Main remains `0b0ed123e` after the fresh fetch. Further named
+calls use at least a 14,400-second whole-call budget; the first minimum
+budget was insufficient for these native substring-selected nightlies on
+the loaded laptop. No game code, fixture law or check bound is relaxed.
+
 ### Predecessor checkpoint (historical)
 
 Successor recovery of the completed jobs: the predecessor's other-picks
