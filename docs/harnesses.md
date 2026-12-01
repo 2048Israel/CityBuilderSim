@@ -277,6 +277,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Packaging](map/Packaging.md) | CreditsCheck, PackagingCheck |
 | [PagePictures](map/PagePictures.md) | **none** |
 | [Palette](map/Palette.md) | BuildingDataCheck, KeptCheck |
+| [PanelBench](map/PanelBench.md) | **none** |
 | [Parking](map/Parking.md) | HousingMarketCheck, ParkingCheck, SaveFileCheck |
 | [PartnerTrade](map/PartnerTrade.md) | DenominationCheck, PartnerCallsCheck, PartnersCheck, ReadPathCheck, RealDollarCheck, ReplayCheck, SaveFileCheck, VaultMoneysCheck, WorldMoneysCheck |
 | [PartnersPage](map/PartnersPage.md) | **none** |

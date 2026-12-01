@@ -1,0 +1,324 @@
+package ham.citybuildersim.ui;
+
+import ham.citybuildersim.Game;
+import javafx.geometry.Bounds;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.layout.Region;
+import javafx.scene.text.Text;
+import javafx.stage.Stage;
+import javafx.stage.StageStyle;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * The real window with a page in its panel, measured for BooksPanelCheck (UX10): what of the page lies past the panel, what
+ * words are cut short, and what words lie over others.
+ *
+ * <p>WHY. UX1's audit of the Sectors and Government tabs found the same faults on page after page: a figure past its
+ * card's edge, the leverage gauge's two labels printed one over the other, a pill over the column beside it, a name cut to
+ * "Petrochemi…". A picture shows one page in one city, and these pages have many: each industry's Operations page is
+ * drawn by a hand of its own. This measures every one of them, so the panel's width is held by a harness, not by whoever
+ * looks at the pictures.
+ *
+ * <p>The window is SteadyBench's: the game's own, at 1920x1080, transparent and off the screen.
+ */
+public final class BooksBench {
+
+    /** Words may lie over others by this much before it is a fault (px): a line's own leading, which holds no ink. */
+    static final double OVER_WIDE = 2, OVER_TALL = 4;
+
+    /** A node past an edge by less than this is on it (px): a layout's rounding. */
+    static final double EDGE = 1;
+
+    private final Game g;
+    private UserInterface ui;
+    private Stage stage;
+
+    /** Why JavaFX cannot start here, or null when it is up. */
+    public static String startJavaFx() {
+        return FollowBench.startJavaFx();
+    }
+
+    /** The game's window on this city, as it lands after a load. */
+    public BooksBench(Game g) throws Exception {
+        this.g = g;
+        FollowBench.fx(() -> {
+            ui = new UserInterface(g);
+            stage = new Stage();
+            stage.initStyle(StageStyle.UNDECORATED);
+            stage.setOpacity(0);
+            ui.start(stage);
+            stage.setFullScreen(false);
+            stage.setMaximized(false);
+            stage.setX(-5000);
+            stage.setY(0);
+            stage.setWidth(PagePictures.WIDTH);
+            stage.setHeight(PagePictures.HEIGHT);
+            PagePictures.call(ui, "anotherCity");
+            PagePictures.call(ui, "openCity");
+            return null;
+        });
+        settle();
+    }
+
+    /** The Sectors list, opened as its rail button opens it. */
+    public void sectors() throws Exception {
+        act(() -> { ui.pressRail("sector"); ui.sectorScreen.backToList(); });
+    }
+
+    /** One business's page, as a click on its row and a chip would open it, in a view. */
+    public void sector(String key, String page, boolean statement) throws Exception {
+        act(() -> {
+            ui.pressRail("sector");
+            ui.sectorScreen.statementView = statement;
+            ui.sectorScreen.openSectorBooks(ui.game.getSectors().byKey(key), page);
+        });
+    }
+
+    /** The Sectors list's "with nothing built" line opened or folded. */
+    public void sectorsMore(boolean more) throws Exception {
+        act(() -> { ui.sectorScreen.sectorsExpanded = more; ui.redraw(); });
+    }
+
+    /** Freight's Operations page on one of its divisions, by the words on its chip. */
+    public void division(String label) throws Exception {
+        act(() -> {
+            for (ham.citybuildersim.FreightView.Division d : ham.citybuildersim.FreightView.Division.values()) {
+                if (d.label().equals(label)) ui.sectorScreen.freightDivision = d;
+            }
+            ui.redraw();
+        });
+    }
+
+    /** A Government page, as its chip opens it. */
+    public void government(String page) throws Exception {
+        act(() -> { ui.pressRail("government"); ui.governmentScreen.open(page, null); });
+    }
+
+    /** The page on show opened wide: the path line's Wide. */
+    public void wide() throws Exception { act(() -> ui.frame.openWide()); }
+
+    /** A month played and the page drawn again, as the clock does. */
+    public void month() throws Exception { act(() -> { g.toggleNextMonth(); ui.redraw(); }); }
+
+    /** The page on show drawn again, after a check changed the city under it. */
+    public void redraw() throws Exception { act(() -> ui.redraw()); }
+
+    /** Whether the page on show is drawn in the panel. */
+    public boolean inPanel() throws Exception { return FollowBench.fx(() -> ui.narrowNow()); }
+
+    /** The screen on show, and the page of it: "showGovernmentMenu|Output". */
+    public String showing() throws Exception {
+        return FollowBench.fx(() -> ui.currentScreen + "|" + ("showGovernmentMenu".equals(ui.currentScreen) ? ui.governmentScreen.govPage
+                : "showSectorMenu".equals(ui.currentScreen) && ui.sectorScreen.openSector != null ? ui.sectorScreen.sectorPage : ""));
+    }
+
+    private void act(Runnable r) throws Exception {
+        FollowBench.fx(() -> { r.run(); return null; });
+        settle();
+    }
+
+    /** Two pulses and their layout. */
+    private void settle() throws Exception {
+        for (int i = 0; i < 2; i++) {
+            Thread.sleep(25);
+            FollowBench.fx(() -> {
+                Scene sc = stage.getScene();
+                if (sc != null) {
+                    sc.getRoot().applyCss();
+                    sc.getRoot().layout();
+                }
+                return null;
+            });
+        }
+    }
+
+    /* ----- what is on the page ----- */
+
+    /** Every line of words on the page, in the order drawn. */
+    public List<String> words() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            for (Text t : texts(sheet())) out.add(t.getText());
+            return out;
+        });
+    }
+
+    /** The words of the node with an id on the page ("label | figure | note"), or null when the page has none. */
+    public String at(String id) throws Exception {
+        return FollowBench.fx(() -> {
+            Node n = find(sheet(), id);
+            return n == null ? null : said(n);
+        });
+    }
+
+    /** The words of every node whose id starts so, each after its id, in the order drawn. */
+    public List<String> all(String prefix) throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            every(sheet(), n -> { if (n.getId() != null && n.getId().startsWith(prefix)) out.add(n.getId() + " | " + said(n)); });
+            return out;
+        });
+    }
+
+    /** The style of the first words reading so under the node with an id, or null: what colour they are in. */
+    public String styleOf(String id, String words) throws Exception {
+        return FollowBench.fx(() -> {
+            Node at = find(sheet(), id);
+            String[] found = new String[1];
+            if (at != null) every(at, n -> {
+                if (found[0] == null && n instanceof Label l && words.equals(l.getText())) found[0] = l.getStyle();
+            });
+            return found[0];
+        });
+    }
+
+    /** A click on the node with an id, or (its hand being on a node in it) the first node in it that takes one. */
+    public void click(String id) throws Exception {
+        act(() -> {
+            Node[] hand = new Node[1];
+            every(find(sheet(), id), n -> { if (hand[0] == null && n.getOnMouseClicked() != null) hand[0] = n; });
+            FrameBench.click(hand[0]);
+        });
+    }
+
+    /** The top strip's tile under a label ("GDP") clicked: the node over its words that takes the click. */
+    public void tile(String label) throws Exception {
+        act(() -> {
+            Node[] hand = new Node[1];
+            every(ui.header, n -> {
+                if (hand[0] != null || !(n instanceof Label l) || !label.equals(l.getText())) return;
+                for (Node p = l; p != null; p = p.getParent()) if (p.getOnMouseClicked() != null) { hand[0] = p; return; }
+            });
+            FrameBench.click(hand[0]);
+        });
+    }
+
+    /** What is wrong with the page in the width it has: every node past the page's edge or its card's, every text cut short, every two texts one over the other. */
+    public List<String> faults() throws Exception {
+        return FollowBench.fx(() -> {
+            List<String> out = new ArrayList<>();
+            ScrollPane sp = PagePictures.pageScroller(stage.getScene().getRoot());
+            if (sp == null) { out.add("no page scroller"); return out; }
+            Node root = sheet();
+            Bounds view = sp.localToScene(sp.getBoundsInLocal());
+            double left = view.getMinX(), right = left + sp.getViewportBounds().getWidth();
+            every(root, n -> {
+                if (n == sp || n == root || !drawn(n) || clipped(n)) return;
+                Bounds b = n.localToScene(n.getLayoutBounds());
+                if (b.getWidth() <= 0 || b.getHeight() <= 0) return;
+                if (b.getMaxX() > right + EDGE || b.getMinX() < left - EDGE) {
+                    out.add("past the page by " + Math.round(Math.max(b.getMaxX() - right, left - b.getMinX())) + ": " + name(n));
+                }
+                Region card = cardOf(n, root);
+                if (card == null) return;
+                Bounds c = card.localToScene(card.getLayoutBounds());
+                double over = Math.max(Math.max(b.getMaxX() - c.getMaxX(), c.getMinX() - b.getMinX()),
+                        Math.max(b.getMaxY() - c.getMaxY(), c.getMinY() - b.getMinY()));
+                if (over > EDGE) out.add("past its card by " + Math.round(over) + ": " + name(n));
+            });
+            every(root, n -> {
+                if (!(n instanceof Label l) || l.getText() == null || l.getText().isBlank()) return;
+                for (Node c : l.getChildrenUnmodifiable()) {
+                    if (c instanceof Text t && !flat(t.getText()).equals(flat(l.getText()))) out.add("cut short: \"" + t.getText() + "\" of \"" + l.getText() + "\"");
+                }
+            });
+            List<Text> texts = texts(root);
+            List<Bounds> at = new ArrayList<>();
+            for (Text t : texts) at.add(t.localToScene(t.getLayoutBounds()));
+            for (int i = 0; i < texts.size(); i++) {
+                for (int j = i + 1; j < texts.size(); j++) {
+                    Bounds a = at.get(i), b = at.get(j);
+                    double w = Math.min(a.getMaxX(), b.getMaxX()) - Math.max(a.getMinX(), b.getMinX());
+                    double h = Math.min(a.getMaxY(), b.getMaxY()) - Math.max(a.getMinY(), b.getMinY());
+                    if (w > OVER_WIDE && h > OVER_TALL) {
+                        out.add("one over the other by " + Math.round(w) + "x" + Math.round(h) + ": \"" + texts.get(i).getText() + "\" and \"" + texts.get(j).getText() + "\"");
+                    }
+                }
+            }
+            return out;
+        });
+    }
+
+    /* ----- the walk ----- */
+
+    /** The page with its frame over it: the column the page's scroller stands in, under the sheet, so the head, the figures and the chips over it are read with it. */
+    private Node sheet() {
+        Node n = PagePictures.pageScroller(stage.getScene().getRoot());
+        while (n.getParent() != null && n.getParent() != ui.frame.sheet) n = n.getParent();
+        return n;
+    }
+
+    private static Node find(Node n, String id) {
+        Node[] found = new Node[1];
+        every(n, c -> { if (found[0] == null && id.equals(c.getId())) found[0] = c; });
+        return found[0];
+    }
+
+    /** Every node shown under one, itself first. */
+    private static void every(Node n, java.util.function.Consumer<Node> see) {
+        if (!n.isVisible()) return;
+        see.accept(n);
+        if (n instanceof javafx.scene.control.ScrollBar) return;
+        if (n instanceof Parent p) for (Node c : p.getChildrenUnmodifiable()) every(c, see);
+    }
+
+    private static List<Text> texts(Node n) {
+        List<Text> out = new ArrayList<>();
+        every(n, c -> { if (c instanceof Text t && t.getText() != null && !t.getText().isBlank()) out.add(t); });
+        return out;
+    }
+
+    private static String said(Node n) {
+        StringBuilder b = new StringBuilder();
+        for (Text t : texts(n)) b.append(b.isEmpty() ? "" : " | ").append(t.getText());
+        return b.toString();
+    }
+
+    private static String flat(String s) { return s == null ? "" : s.replace("\n", " "); }
+
+    /** Whether a node puts ink on the screen: words, a shape with a paint, a canvas, or a region with a ground or an edge. */
+    private static boolean drawn(Node n) {
+        if (n instanceof Text t) return t.getText() != null && !t.getText().isBlank();
+        if (n instanceof javafx.scene.shape.Shape s) return s.getFill() != null && s.getFill() != javafx.scene.paint.Color.TRANSPARENT || s.getStroke() != null;
+        if (n instanceof javafx.scene.canvas.Canvas) return true;
+        return n instanceof Region r && ground(r);
+    }
+
+    private static boolean ground(Region r) {
+        boolean filled = r.getBackground() != null && r.getBackground().getFills().stream()
+                .anyMatch(f -> !(f.getFill() instanceof javafx.scene.paint.Color c) || c.getOpacity() > 0);
+        boolean edged = r.getBorder() != null && r.getBorder().getStrokes().stream()
+                .anyMatch(b -> b.getTopStroke() instanceof javafx.scene.paint.Color c && c.getOpacity() > 0);
+        return filled || edged;
+    }
+
+    /** The nearest card a node stands in: a region with a ground or an edge of its own, big enough to be one. */
+    private static Region cardOf(Node n, Node root) {
+        for (Parent p = n.getParent(); p != null && p != root; p = p.getParent()) {
+            if (p instanceof ScrollPane) return null;
+            if (p instanceof Region r && ground(r) && r.getWidth() >= 120 && r.getHeight() >= 20) return r;
+        }
+        return null;
+    }
+
+    /** Whether something over a node clips it (a chart's window). */
+    private static boolean clipped(Node n) {
+        for (Node p = n; p != null; p = p.getParent()) {
+            if (p instanceof ScrollPane || p.getStyleClass().contains("viewport")) return false;
+            if (p.getClip() != null) return true;
+        }
+        return false;
+    }
+
+    private static String name(Node n) {
+        if (n instanceof Text t) return "\"" + t.getText() + "\"";
+        String in = said(n);
+        return n.getClass().getSimpleName() + (n.getId() == null ? "" : "#" + n.getId()) + (in.isEmpty() ? "" : " of \"" + (in.length() > 60 ? in.substring(0, 60) : in) + "\"");
+    }
+}

@@ -6412,7 +6412,7 @@ public final class KeptBench {
      * recurring lines made anew when the scope let go the wrong ones, then the one-offs parked in all and the most a scope parks.
      */
     private static final String[] RECURRING_LINES = {"Raised by issuing paper", "Principal repaid", "Interest that was no cash",
-            "Gain (loss) on paper bought back", "Inflation uplift not yet paid", "Exchange gain (loss) on foreign debt", "Arrears paid down",
+            "Gain (loss) on paper bought back", "Inflation uplift not yet paid", "Exchange gain (loss) that was no cash", "Arrears paid down",
             "Not accounted for", "Sales tax", "Business tax", "Income tax", "Property tax", "Central bank remittance", "Land sold"};
 
     public int[] parkedCullProbe() {
