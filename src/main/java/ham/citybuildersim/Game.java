@@ -12578,6 +12578,31 @@ public class Game {
         return Math.max(0, -cash);
     }
 
+    /** What the last twelve months' operations cost over what they brought in, nothing in a year that paid its way (UX15): operatingSurplusOverLastYear() under nothing. */
+    public double deficitOverLastYear() {
+        return Math.max(0, -operatingSurplusOverLastYear());
+    }
+
+    /**
+     * Everything the city owes, live (UX15): its paper at face, what the treasury is overdrawn, its central bank's advances and the linked
+     * bonds' indexation past their face - what the market prices it on (DebtManager.getPricedDebt()), read on today's cash.
+     */
+    public double getCityDebt() {
+        return debtManager.getAllPrincipal() + cashShortfall() + centralBank.getAdvancesToTreasury()
+                + Math.max(0, debtManager.getIndexationOwed());
+    }
+
+    /** The city's debt to GDP (UX15): getCityDebt() over a year's output as the strip reads it (NationalAccounts.getAnnualisedGdp()), as a fraction; 0 with no output recorded. */
+    public double getDebtToGdp() {
+        return debtToGdp(getCityDebt());
+    }
+
+    /** ...at any other debt: what a quote reads for the debt it leads to. */
+    public double debtToGdp(double debt) {
+        double annual = economyManager.getNationalAccounts().getAnnualisedGdp();
+        return annual > 0 ? debt / annual : 0;
+    }
+
     /** Units of material the last order will draw, for the receipt (the build screen's showed it until 0.7.20; NewGameCheck reads it). */
     public double getMaterialsUsed(){
         return receiptMaterials;
@@ -15994,12 +16019,15 @@ public class Game {
        ===================================================================== */
 
     public String getCreditRating() {
+        return ratingOf(debtManager.getRate(), debtManager.floorRate(), debtManager.ceilingRate());
+    }
 
-        double floor = debtManager.floorRate();
-        double ceiling = debtManager.ceilingRate();
+    /** The rating of a rate between this floor and this ceiling: getCreditRating()'s bands, which a quote reads for the rate it leads to (UX15). */
+    public static String ratingOf(double rate, double floor, double ceiling) {
+
         if (ceiling <= floor) return "AAA";
 
-        double position = (debtManager.getRate() - floor) / (ceiling - floor);
+        double position = (rate - floor) / (ceiling - floor);
 
         if (position < .05) return "AAA";
         if (position < .15) return "AA";

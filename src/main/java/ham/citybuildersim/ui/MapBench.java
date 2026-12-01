@@ -105,7 +105,7 @@ public final class MapBench {
 
     /** The window, and its parts that stand only where it is shown: the frame, the alerts' row, the needs' bar, the cards, the lit set and the map. */
     public UserInterface window() { return ui; }
-    public List<Object> shownParts() { return List.of(ui.frame, ui.frame.alerts, ui.frame.needs, ui.frame.cards, map().lit(), map()); }
+    public List<Object> shownParts() { return List.of(ui.frame, ui.frame.alerts, ui.frame.needs, ui.frame.cards, ui.frame.ticket, map().lit(), map()); }
 
     /* ----- the map ----- */
 
