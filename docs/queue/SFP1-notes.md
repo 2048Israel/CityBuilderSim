@@ -310,6 +310,21 @@ edit is delegated. Final latest-main trace, named harness verdicts, fast
 and provisional ship file are pending. Earlier proofs below are retained
 as evidence for their recorded models; no ensemble is authorized or started.
 
+The bounded HO1 shared-path review completed at 18:25 with no SFP defect.
+`strikeHousingBudgets` removes owners from the renter census;
+`clearTypedHousing` accepts the native result and passes studio/family
+weights to Real Estate. Both typed load readers still restore independent
+saved total/studio/family weights, the existing family extra is unchanged,
+and format 67 is unchanged. ★ Keep that one saved truth, with no new rent
+field or format. `Sector.strike` still adds the saved `powerSold` to revenue
+once, the books read that revenue, and HO1's homes bought/sold are investing
+cash. SectorFlow, both caption edits, AuctionChart and the Kept controls are
+unchanged by main's merge. The helper also compared each complete save-test
+method to its own merge parent: FRW1 and HO1 are both retained exactly, with
+both main calls. The fresh matrix is now running after guarded lookups.
+The full native pick is 54 of 291 and runs on gatebox (local compile 169
+seconds, box compile 15); do not carry the old 52-name count forward.
+
 Previous successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
