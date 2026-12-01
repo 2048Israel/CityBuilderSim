@@ -3,15 +3,12 @@ package ham.citybuildersim;
 import java.io.ByteArrayInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.io.RandomAccessFile;
 import java.io.UncheckedIOException;
 import java.nio.ByteBuffer;
-import java.nio.channels.ClosedByInterruptException;
-import java.nio.channels.ClosedChannelException;
-import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.nio.file.attribute.FileTime;
 import java.security.MessageDigest;
@@ -26,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentLinkedDeque;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.zip.DataFormatException;
 import java.util.zip.Inflater;
 
@@ -210,6 +208,8 @@ public final class EarthData implements AutoCloseable {
     private interface Source extends AutoCloseable {
         long size();
         void read(long pos, byte[] into, int off, int len) throws IOException;
+        /** The handles of the file opened so far: none for one held in memory. */
+        default int opened() { return 0; }
         @Override void close() throws IOException;
     }
 
@@ -270,7 +270,12 @@ public final class EarthData implements AutoCloseable {
 
     /** Opens an earth file with an LRU of the given bytes. */
     public static EarthData open(Path file, long cacheBytes) throws IOException {
-        FileSource s = new FileSource(file);
+        return open(file, cacheBytes, null);
+    }
+
+    /** Opens an earth file with an LRU of the given bytes and each read told to `tap` first, on the thread reading it with the file's handle in hand: a harness's (MapWaitCheck). */
+    static EarthData open(Path file, long cacheBytes, Tap tap) throws IOException {
+        FileSource s = new FileSource(file, tap);
         try {
             return new EarthData(s, cacheBytes);
         } catch (IOException | RuntimeException e) {
@@ -280,26 +285,30 @@ public final class EarthData implements AutoCloseable {
     }
 
     /**
-     * The file, read by as many threads at once as ask (MWT1): a read borrows a channel and gives it back, and one is opened
-     * when none is idle. WHY more than one: on Windows a FileChannel's read at a position takes the channel's own position
-     * lock, so through one channel every thread's read waits for every other's. And an interrupt closes the channel its
-     * thread is in (ClosedByInterruptException): the hover's superseded quote is interrupted (LandMap.Quotes), which on the
-     * one channel there was shut the Earth's file for the rest of the run. Here it shuts the channel that thread had; the
-     * thread reads again on another and keeps its interrupt. A channel opened later must be of the file first opened - the
-     * same size and time - or the read is refused: a file swapped under a running game is not read half of each.
+     * The file, read by as many threads at once as ask (MWT1): a read borrows a handle and gives it back, and one is opened
+     * when none is idle. WHY more than one: a handle has one position, so through one every thread's read waits for every
+     * other's (a FileChannel's read at a position does too, on Windows). WHY a RandomAccessFile: a FileChannel is
+     * interruptible, so the hover's superseded quote, which the screen's thread interrupts (LandMap.Quotes), shut the channel
+     * it was in - the Earth's file, for the rest of the run, when there was one - and on Windows the thread that interrupts
+     * waits for that read to come back from the disk first. A read through this knows nothing of interrupts: whoever cancels
+     * waits for nothing, and the thread keeps its interrupt. A handle opened later must be of the file first opened - the same
+     * size and time - or the read is refused: a file swapped under a running game is not read half of each.
      */
     private static final class FileSource implements Source {
         private final Path file;
+        private final Tap tap;
         private final long size;
         private final FileTime modified;
-        private final ConcurrentLinkedDeque<FileChannel> idle = new ConcurrentLinkedDeque<>();
+        private final ConcurrentLinkedDeque<RandomAccessFile> idle = new ConcurrentLinkedDeque<>();
+        private final AtomicInteger opened = new AtomicInteger();
         private volatile boolean closed;
 
-        FileSource(Path file) throws IOException {
+        FileSource(Path file, Tap tap) throws IOException {
             this.file = file;
-            FileChannel first = FileChannel.open(file, StandardOpenOption.READ);
+            this.tap = tap;
+            RandomAccessFile first = handle();
             try {
-                size = first.size();
+                size = first.length();
                 modified = Files.getLastModifiedTime(file);
             } catch (IOException | RuntimeException e) {
                 first.close();
@@ -310,58 +319,57 @@ public final class EarthData implements AutoCloseable {
 
         public long size() { return size; }
 
+        public int opened() { return opened.get(); }
+
         public void read(long pos, byte[] into, int off, int len) throws IOException {
-            boolean interrupted = false;
+            RandomAccessFile f = take();
+            boolean whole = false;
             try {
-                while (true) {
-                    FileChannel ch = take();
-                    boolean whole = false;
-                    try {
-                        ByteBuffer b = ByteBuffer.wrap(into, off, len);
-                        while (b.hasRemaining()) {
-                            int n = ch.read(b, pos + (b.position() - off));
-                            if (n < 0) throw new IOException("earth data: the file ends at " + (pos + b.position() - off));
-                        }
-                        whole = true;
-                        return;
-                    } catch (ClosedByInterruptException e) {
-                        interrupted = true;
-                        Thread.interrupted();        // cleared for the read again, put back below
-                    } finally {
-                        if (whole) give(ch);
-                        else ch.close();
-                    }
+                if (tap != null) tap.reading(pos, len);
+                f.seek(pos);
+                for (int done = 0; done < len; ) {
+                    int n = f.read(into, off + done, len - done);
+                    if (n < 0) throw new IOException("earth data: the file ends at " + (pos + done));
+                    done += n;
                 }
+                whole = true;
             } finally {
-                if (interrupted) Thread.currentThread().interrupt();
+                if (whole) give(f);
+                else f.close();
             }
         }
 
-        /** A channel for this thread alone until give(): an idle one, or one opened. */
-        private FileChannel take() throws IOException {
-            if (closed) throw new ClosedChannelException();
-            FileChannel ch = idle.poll();
-            if (ch != null) return ch;
-            ch = FileChannel.open(file, StandardOpenOption.READ);
+        private RandomAccessFile handle() throws IOException {
+            RandomAccessFile f = new RandomAccessFile(file.toFile(), "r");
+            opened.incrementAndGet();
+            return f;
+        }
+
+        /** A handle for this thread alone until give(): an idle one, or one opened. */
+        private RandomAccessFile take() throws IOException {
+            if (closed) throw new IOException("earth data: " + file + " is closed");
+            RandomAccessFile f = idle.poll();
+            if (f != null) return f;
+            f = handle();
             try {
                 BasicFileAttributes now = Files.readAttributes(file, BasicFileAttributes.class);
                 if (now.size() != size || !now.lastModifiedTime().equals(modified)) throw new IOException("earth data: " + file + " is not the file that was opened ("
                         + size + " bytes, " + modified + "; now " + now.size() + ", " + now.lastModifiedTime() + ")");
             } catch (IOException | RuntimeException e) {
-                ch.close();
+                f.close();
                 throw e;
             }
-            return ch;
+            return f;
         }
 
-        private void give(FileChannel ch) throws IOException {
-            idle.push(ch);
-            if (closed) close();        // closed while this read was out: its channel goes too
+        private void give(RandomAccessFile f) throws IOException {
+            idle.push(f);
+            if (closed) close();        // closed while this read was out: its handle goes too
         }
 
         public void close() throws IOException {
             closed = true;
-            for (FileChannel ch; (ch = idle.poll()) != null; ) ch.close();
+            for (RandomAccessFile f; (f = idle.poll()) != null; ) f.close();
         }
     }
 
@@ -375,7 +383,7 @@ public final class EarthData implements AutoCloseable {
         return of(bytes, cacheBytes, null);
     }
 
-    /** Told of each read of a file held in memory, on the thread reading it and before its bytes are copied: how a harness makes a read slow, or fail (MapWaitCheck). */
+    /** Told of each read, on the thread reading it and before its bytes are: how a harness makes a read slow, or fail (MapWaitCheck). */
     interface Tap { void reading(long pos, int len) throws IOException; }
 
     /** ...and with each read told to `tap` first; null for none. */
@@ -391,6 +399,9 @@ public final class EarthData implements AutoCloseable {
         };
         return new EarthData(s, cacheBytes);
     }
+
+    /** The handles of the file opened so far: a harness's (MapWaitCheck). */
+    int openedForTest() { return source.opened(); }
 
     /** Where the game (EarthSite.gameData()), EarthTerrain and the harnesses find the file: the PROPERTY if it is set, else DATA_FILE if it is there; null if neither. */
     public static Path locate() {
@@ -688,12 +699,11 @@ public final class EarthData implements AutoCloseable {
         private byte[] bytes;
         private boolean over;
         /** Whether one that is not at the least priority waits. */
-        private volatile boolean waited;
+        private boolean waited;
 
-        /** The reader, at its own priority for the read - but where one waits already: that one's lift may have come before this. */
-        void begin(int own) {
-            EarthMemory.backTo(own);
-            if (waited) EarthMemory.ceiling();
+        /** The reader, at its own priority for the read - unless one waits already. In the monitor, as await()'s lift is: setting a priority is two steps, and two threads setting one thread's at once can leave it at the lesser. */
+        synchronized void begin(int own) {
+            if (!waited) EarthMemory.backTo(own);
         }
 
         /** The bytes once they are in, null when the read failed; the reader is lifted for a waiter whose own priority is normal or over. An interrupt is kept for after. */

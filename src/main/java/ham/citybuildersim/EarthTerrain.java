@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicReferenceArray;
 
 /**
  * The real Earth's ground on the world's plots: a tile, a plot, a line or a region at a time, each world cell's land and forest (the cells pass), the founding site snapped to dry ground, and a point's sea - spec-earth 3's detail below the data, drawn from earth-1 through EarthData and EarthProj.
@@ -304,7 +305,12 @@ public final class EarthTerrain {
     /** Makes a reader of Earth's data available to the worlds whose keys name it: returns its identity, the key's `data`. A harness's fixture, or the game's file. */
     public static String use(EarthData data) {
         String id = data.identity();
-        synchronized (SOURCES) { SOURCES.put(id, data); }
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (SOURCES) { SOURCES.put(id, data); }
+        } finally {
+            EarthMemory.backTo(was);
+        }
         return id;
     }
 
@@ -1351,8 +1357,7 @@ public final class EarthTerrain {
                 }
             }
         }
-        if (resolved.size() >= RESOLVED_KEPT) resolved.clear();
-        resolved.put(key, best);
+        keep(resolved, key, best, RESOLVED_KEPT);
         return best;
     }
 
@@ -1448,9 +1453,19 @@ public final class EarthTerrain {
         int[] hit = idsKept.get(key);
         if (hit != null) return hit;
         int[] out = idsNearDrawn(tx, ty);
-        if (idsKept.size() >= IDS_KEPT) idsKept.clear();
-        idsKept.put(key, out);
+        keep(idsKept, key, out, IDS_KEPT);
         return out;
+    }
+
+    /** A thing kept in a memory that is cleared at its most, at normal priority for as long: a map keeps it under a lock of its own (EarthMemory). */
+    private static <V> void keep(Map<Long, V> memory, long key, V thing, int most) {
+        int was = EarthMemory.ceiling();
+        try {
+            if (memory.size() >= most) memory.clear();
+            memory.put(key, thing);
+        } finally {
+            EarthMemory.backTo(was);
+        }
     }
 
     /** Tiles whose landmass ids (idsNear()) are kept before the memory is cleared: 100,000 (about 8 MB), Landmasses.NEAR_KEPT's size. */
@@ -1646,22 +1661,23 @@ public final class EarthTerrain {
         private static final Map<EarthData, FarShares> OF = new WeakHashMap<>();
         /** A tile built and found flat or without land, kept in place of an array. */
         private static final byte[] NONE = new byte[0];
-        private final byte[][] tiles = new byte[EarthData.TILES][];
+        private final AtomicReferenceArray<byte[]> tiles = new AtomicReferenceArray<>(EarthData.TILES);
 
         static FarShares of(EarthData d) {
-            synchronized (OF) { return OF.computeIfAbsent(d, k -> new FarShares()); }
+            int was = EarthMemory.ceiling();
+            try {
+                synchronized (OF) { return OF.computeIfAbsent(d, k -> new FarShares()); }
+            } finally {
+                EarthMemory.backTo(was);
+            }
         }
 
         /** Tile t's blocks, three planes of (cpd / FAR_BLOCK)^2; null where the tile has no slope to speak of. */
         byte[] blocks(EarthData d, int t) {
-            synchronized (this) {
-                byte[] b = tiles[t];
-                if (b != null) return b == NONE ? null : b;
-            }
-            byte[] b = build(d, t);
-            synchronized (this) {
-                if (tiles[t] == null) tiles[t] = b == null ? NONE : b;
-            }
+            byte[] b = tiles.get(t);
+            if (b != null) return b == NONE ? null : b;
+            b = build(d, t);
+            tiles.compareAndSet(t, null, b == null ? NONE : b);
             return b;
         }
 

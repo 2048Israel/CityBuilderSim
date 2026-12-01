@@ -1007,13 +1007,15 @@ final class MapView {
             MapTiles.Ground ground = null;
             try {
                 ground = MapTiles.ground(world, tx, ty);
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | Error e) {        // an Error too: the tile would be asked for, and come back, never
                 System.out.println("A tile's ground could not be read: " + e);
             }
             final MapTiles.Ground got = ground;
             Platform.runLater(() -> {
                 if (got == null && moveSerial != 0 && move != null && move.serial == moveSerial) move.stuckTiles.add(slot);
-                askedFor.keepGround(tx, ty, got);
+                // A replay's step has swapped the map for another of the same world, whose ground is the same.
+                MapTiles now = tiles != null && shownMap.worldKey().equals(world) ? tiles : askedFor;
+                now.keepGround(tx, ty, got);
                 requestDraw();
             });
         });
@@ -2466,7 +2468,7 @@ final class MapView {
         WORKER.submit(() -> {
             try {
                 world.run();
-            } catch (RuntimeException e) {
+            } catch (RuntimeException | Error e) {        // an Error too: the cells are in hand, or given up
                 System.out.println("The deposits could not be read: " + e);
             }
             Platform.runLater(() -> {
@@ -3826,8 +3828,8 @@ final class MapView {
         // The crosshair where a press would box (LandMap.pressBoxes(): an offer's free ground, a block picked or one that may be).
         cursorFor(canPick() && picks.pressBoxes(g, x, y, false));
         String what = null;
-        if (tiles != null && f.level() == MapFrame.L0 && tiles.ready(Math.floorDiv(x, World.TILE), Math.floorDiv(y, World.TILE))) {
-            long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
+        long tx = Math.floorDiv(x, World.TILE), ty = Math.floorDiv(y, World.TILE);
+        if (tiles != null && f.level() == MapFrame.L0 && tiles.ready(tx, ty) && !tiles.groundAway(tx, ty)) {
             long stamp = tiles.input(tx, ty, in);
             TilePainter.Painted painted = tiles.painted(tx, ty, in, stamp);
             TilePainter.Input pin = tiles.paintedInput(tx, ty);

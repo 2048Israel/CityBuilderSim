@@ -9,6 +9,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntSupplier;
+import java.util.function.Supplier;
 
 /**
  * The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the forest dithered, the rivers wide enough for a texel - and a frame of the globe drawn from it, each pixel's orthographic inverse then its texel.
@@ -68,8 +69,8 @@ public final class GlobePicture {
     /** The picture made first, in minutes of arc: 12, three far cells a side, a ninth of the texels (spec-globe 3.6's est., ★E8) - the founding globe's own picture's texel until 0.7.135, when it came to draw this one. */
     public static final int FIRST_ARCMIN = 12;
 
-    /** The picture is made a band of this many degrees of latitude at a time, one camera each: 10 (★E8) - each band reads the 1-degree tiles' rivers within WATER_PAD_DEG of it once, and the bands go one a core. */
-    public static final int BAND_DEG = 10;
+    /** The picture is made a band of this many degrees of latitude at a time, one camera each, a thread a band: 1 (10 until MWT1, ★E8), since a thread told to go (run()) goes at its band's end - 18 bands were all begun at once on 18 threads and more, so none was given back; of 180, a band is 0.15 s of one core and the picture costs what it did. A whole degree, so that a 1-degree tile's slope is one band's. */
+    public static final int BAND_DEG = 1;
 
     /** A texel's height on the ground, km: its arc on the sphere (EarthTerrain.M_A_DEGREE). */
     public static double texelKm(int arcmin) { return arcmin / 60.0 * EarthTerrain.M_A_DEGREE / 1000; }
@@ -170,8 +171,14 @@ public final class GlobePicture {
         long t0 = System.nanoTime();
         String id = EarthTerrain.use(d);
         EarthTerrain e = new EarthTerrain(World.Key.earth(0, 0, 0, id));
-        int perDeg = 60 / arcmin, cols = 360 * perDeg, bandRows = BAND_DEG * perDeg, bands = 180 / BAND_DEG;
-        byte[] texels = new byte[cols * 180 * perDeg];
+        byte[] texels = new byte[360 * (60 / arcmin) * 180 * (60 / arcmin)];
+        run(jobs(e, arcmin, BAND_DEG, texels), threads);
+        return new GlobePicture(arcmin, texels, id, (System.nanoTime() - t0) / 1e6);
+    }
+
+    /** The jobs a picture is made by, into `texels`: a band of `deg` degrees of latitude each, from the north (make()'s: BAND_DEG). */
+    static List<Runnable> jobs(EarthTerrain e, int arcmin, int deg, byte[] texels) {
+        int perDeg = 60 / arcmin, cols = 360 * perDeg, bandRows = deg * perDeg, bands = 180 / deg;
         List<Runnable> jobs = new ArrayList<>();
         for (int b = 0; b < bands; b++) {
             int row0 = b * bandRows;
@@ -182,8 +189,7 @@ public final class GlobePicture {
                 System.arraycopy(band, 0, texels, row0 * cols, band.length);
             });
         }
-        run(jobs, threads);
-        return new GlobePicture(arcmin, texels, id, (System.nanoTime() - t0) / 1e6);
+        return jobs;
     }
 
     /** Jobs run in their order on `threads` threads (on this one alone at one), waited for: asked again before each job, so a making told to use fewer (inPlay()) lets threads go as they finish one. */
@@ -196,7 +202,7 @@ public final class GlobePicture {
         ExecutorService pool = Executors.newFixedThreadPool(n, r -> {
             Thread t = new Thread(r, "globe-picture");
             t.setDaemon(true);
-            t.setPriority(Thread.NORM_PRIORITY);        // never under it: the screen and the month read the same data (EarthMemory)
+            t.setPriority(Thread.MIN_PRIORITY);        // beside the clock and the screen: what they wait for of it lifts it (EarthMemory)
             return t;
         });
         AtomicInteger next = new AtomicInteger();
@@ -234,14 +240,22 @@ public final class GlobePicture {
 
     private static GlobePicture of(EarthData d, int arcmin, IntSupplier threads) {
         String key = d.identity() + "@" + arcmin;
-        synchronized (KEPT) {
-            GlobePicture p = KEPT.get(key);
-            if (p != null) return p;
-        }
+        GlobePicture kept = locked(() -> KEPT.get(key));
+        if (kept != null) return kept;
         GlobePicture p = make(d, arcmin, threads);
-        synchronized (KEPT) {
+        return locked(() -> {
             GlobePicture q = KEPT.putIfAbsent(key, p);
             return q != null ? q : p;
+        });
+    }
+
+    /** Something done under the pictures' one lock, KEPT's and MAKING's, which the screen takes every frame: at normal priority for as long, whoever does it. */
+    static <T> T locked(Supplier<T> what) {
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (KEPT) { return what.get(); }
+        } finally {
+            EarthMemory.backTo(was);
         }
     }
 
@@ -409,53 +423,61 @@ public final class GlobePicture {
 
     /** The finest picture kept of the data: ARCMIN's once it is made, FIRST_ARCMIN's before, null before either. */
     public static GlobePicture best(EarthData d) {
-        synchronized (KEPT) {
-            GlobePicture p = KEPT.get(d.identity() + "@" + ARCMIN);
-            return p != null ? p : KEPT.get(d.identity() + "@" + FIRST_ARCMIN);
-        }
+        String id = d.identity();
+        return locked(() -> {
+            GlobePicture p = KEPT.get(id + "@" + ARCMIN);
+            return p != null ? p : KEPT.get(id + "@" + FIRST_ARCMIN);
+        });
     }
 
     /** Whether the data's pictures are being made (prepare()). */
     public static boolean making(EarthData d) {
-        synchronized (KEPT) { return MAKING.containsKey(d.identity()); }
+        String id = d.identity();
+        return locked(() -> MAKING.containsKey(id));
     }
 
     /** As at the game's start - no picture kept, no city's map opened: a check's, to see one made again. */
     static void forgetForTest() {
-        synchronized (KEPT) { KEPT.clear(); }
+        locked(() -> { KEPT.clear(); return null; });
         played = false;
     }
 
     /** The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw best() meanwhile. */
     public static void prepare(EarthData d, Runnable kept) {
         String id = d.identity();
-        synchronized (KEPT) {
-            if (KEPT.containsKey(id + "@" + ARCMIN)) return;
+        boolean ours = locked(() -> {
+            if (KEPT.containsKey(id + "@" + ARCMIN)) return false;
             List<Runnable> told = MAKING.get(id);
-            if (told != null) {
-                if (kept != null) told.add(kept);
-                return;
-            }
-            told = new ArrayList<>();
+            boolean none = told == null;
+            if (none) MAKING.put(id, told = new ArrayList<>());
             if (kept != null) told.add(kept);
-            MAKING.put(id, told);
-        }
+            return none;
+        });
+        if (!ours) return;
         Thread t = new Thread(() -> {
             try {
                 for (int arcmin : new int[] { FIRST_ARCMIN, ARCMIN }) {
                     of(d, arcmin, GlobePicture::threads);
-                    List<Runnable> tell;
-                    synchronized (KEPT) { tell = new ArrayList<>(MAKING.get(id)); }
-                    for (Runnable r : tell) r.run();
+                    tell(locked(() -> new ArrayList<>(MAKING.get(id))));
                 }
             } catch (RuntimeException e) {
                 System.out.println("The planet's picture could not be made: " + e);
             } finally {
-                synchronized (KEPT) { MAKING.remove(id); }
+                locked(() -> MAKING.remove(id));
             }
         }, "globe-picture");
         t.setDaemon(true);
-        t.setPriority(Thread.NORM_PRIORITY);        // MIN_PRIORITY until MWT1: what it held, the screen and the month waited for (EarthMemory)
+        t.setPriority(Thread.MIN_PRIORITY);
         t.start();
+    }
+
+    /** Those who asked told, at normal priority: what they do may be behind a lock of the screen's. */
+    private static void tell(List<Runnable> told) {
+        int was = EarthMemory.ceiling();
+        try {
+            for (Runnable r : told) r.run();
+        } finally {
+            EarthMemory.backTo(was);
+        }
     }
 }

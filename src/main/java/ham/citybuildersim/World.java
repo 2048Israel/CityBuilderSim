@@ -666,8 +666,13 @@ public final class World {
 
     /** The world a seed makes, shared: the same object for the same seed while it is among the last WORLDS_KEPT asked for. */
     public static World of(long seed) {
-        synchronized (KEPT) {
-            return KEPT.computeIfAbsent(seed, World::new);
+        int was = EarthMemory.ceiling();
+        try {
+            synchronized (KEPT) {
+                return KEPT.computeIfAbsent(seed, World::new);
+            }
+        } finally {
+            EarthMemory.backTo(was);
         }
     }
 

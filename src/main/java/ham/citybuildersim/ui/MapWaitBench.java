@@ -6,6 +6,7 @@ import ham.citybuildersim.Game;
 import ham.citybuildersim.GlobeFrame;
 import ham.citybuildersim.MapFrame;
 import ham.citybuildersim.MapTiles;
+import ham.citybuildersim.World;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -138,6 +139,45 @@ public final class MapWaitBench {
             call("askGround", new Class<?>[] { long.class, long.class }, tx, ty);
             return away;
         });
+    }
+
+    /** Whether a tile's ground is in hand. */
+    public boolean inHand(long tx, long ty) throws Exception { return fx(() -> !((MapTiles) get(map(), "tiles")).groundAway(tx, ty)); }
+
+    /** Whether a tile's ground came back unread. */
+    public boolean givenUp(long tx, long ty) throws Exception { return fx(() -> ((java.util.Set<?>) get(get(map(), "tiles"), "groundUnread")).contains(MapTiles.key(tx, ty))); }
+
+    /** The view's version moved: what the map does about the ground that could not be read. */
+    public void groundAgain() throws Exception { fx(() -> { ((MapTiles) get(map(), "tiles")).groundAgain(); return null; }); }
+
+    /** The tiles a replay's quick step leaves: another map's of the same world, the ground in hand theirs (TR1). */
+    public void stepped() throws Exception {
+        fx(() -> {
+            var f = MapView.class.getDeclaredField("tiles");
+            f.setAccessible(true);
+            MapTiles was = (MapTiles) f.get(map());
+            f.set(map(), new MapTiles(was.map(), was));
+            return null;
+        });
+    }
+
+    /** The pointer over the middle of the view, every tile's ground let go first: whether the one under it is still not in hand. */
+    public boolean hoverAway() throws Exception {
+        return fx(() -> {
+            MapFrame f = (MapFrame) get(map(), "big");
+            MapTiles t = (MapTiles) get(map(), "tiles");
+            long tx = Math.floorDiv((long) Math.floor(f.plotX(f.width() / 2)), World.TILE), ty = Math.floorDiv((long) Math.floor(f.plotY(f.height() / 2)), World.TILE);
+            ((java.util.Map<?, ?>) get(t, "terrain")).clear();
+            call("hover", new Class<?>[] { double.class, double.class }, f.width() / 2, f.height() / 2);
+            return f.level() == MapFrame.L0 && t.ready(tx, ty) && t.groundAway(tx, ty);
+        });
+    }
+
+    /** Deposits asked of the worker whose reading throws an Error: whether they come back. */
+    public boolean depositsThrow() throws Exception {
+        java.util.concurrent.CountDownLatch back = new java.util.concurrent.CountDownLatch(1);
+        fx(() -> call("readAway", new Class<?>[] { Runnable.class, Runnable.class }, (Runnable) () -> { throw new StackOverflowError("a check's"); }, (Runnable) back::countDown));
+        return back.await(ANSWERS_S, TimeUnit.SECONDS);
     }
 
     /** The map opened at the view it has (MapView.globeOpens()), its picture not asked for, and a frame drawn. */
