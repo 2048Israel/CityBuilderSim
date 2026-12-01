@@ -1,6 +1,6 @@
 # AlertRow.java - 317 lines · 17 methods · 7 constants · interface
 
-`ham/citybuildersim/ui/AlertRow.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/AlertRow.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The alert row (UX3): a mark for every open condition the game warns of, under the strip beside the panel, bad before
 > warnings and the newest first, with the card the pointer brings up and the two hands a mark takes.

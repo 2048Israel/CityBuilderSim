@@ -1,6 +1,6 @@
 # MapTiles.java - 1,419 lines · 80 methods · 14 constants · model
 
-`ham/citybuildersim/MapTiles.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/MapTiles.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
 > The map view's tiles without the toolkit: each tile's ground kept so it is read from the world once, its inputs stamped so a tile is painted again only when what it is painted from has changed, a few painted tiles kept for the hover and a change of level, the per-tile path from inputs to pixels, and the far view's node pixels from the world's ground, the districts' pictures and shares, and the city's runs and edge.
 > 
@@ -28,7 +28,7 @@
 
 **Uses:** [World](World.md) (117), [MapFrame](MapFrame.md) (53), [TilePainter](TilePainter.md) (43), [CityMap](CityMap.md) (37), [TileRaster](TileRaster.md) (28), [LandGrid](LandGrid.md) (21), [DistrictPicture](DistrictPicture.md) (18), [CityRuns](CityRuns.md) (15), [BuildingVisual](BuildingVisual.md) (12), [EarthProj](EarthProj.md) (7), [Kept](Kept.md) (6), [CityLand](CityLand.md) (6), [CityShore](CityShore.md) (5), [GlobeFrame](GlobeFrame.md) (3), [EarthTerrain](EarthTerrain.md) (1), [Resource](Resource.md) (1)
 
-**Used by (12):** [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [GlobeCheck](GlobeCheck.md), [JunctionCheck](JunctionCheck.md), [MainLineCheck](MainLineCheck.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [MiniMapFrame](MiniMapFrame.md), [RailDrawCheck](RailDrawCheck.md), [ReliefRenders](ReliefRenders.md), [ReplayCheck](ReplayCheck.md)
+**Used by (13):** [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [GlobeCheck](GlobeCheck.md), [JunctionCheck](JunctionCheck.md), [MainLineCheck](MainLineCheck.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md), [MiniMapFrame](MiniMapFrame.md), [RailDrawCheck](RailDrawCheck.md), [ReliefRenders](ReliefRenders.md), [ReplayCheck](ReplayCheck.md)
 
 ## Sections
 
