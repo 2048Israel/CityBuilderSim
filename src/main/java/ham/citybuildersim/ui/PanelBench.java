@@ -540,4 +540,143 @@ public final class PanelBench {
                     PeopleScreen.times(br.senior()), PeopleScreen.times(br.rent()), PeopleScreen.times(br.crime()));
         });
     }
+
+    /* =====================================================================
+       PEOPLE'S SECOND HALF (slice C1b): the households, the outside, the pool, the work
+       ===================================================================== */
+
+    /** A household shape of the mosaic as the model counts it: its short name, its count as the page writes it, and whether it has a tier ramp. */
+    public record HouseholdShape(String name, String count, boolean ramp) { }
+
+    /** Every shape of mosaic()'s three strips, the retired, the families and the outside. */
+    public List<HouseholdShape> shapes() throws Exception {
+        return frame.read(() -> {
+            List<HouseholdShape> out = new ArrayList<>();
+            for (List<PeopleScreen.Piece> strip : frame.ui.peopleScreen.mosaic()) {
+                for (PeopleScreen.Piece p : strip) out.add(new HouseholdShape(p.name(), Money.people(p.count()), p.tiers() != null));
+            }
+            return out;
+        });
+    }
+
+    /** How many shown nodes hold, among their own children, a label reading exactly `name` and one reading exactly `count`: a shape's row or tile. */
+    public int rowsHolding(String name, String count) throws Exception {
+        return frame.read(() -> {
+            int[] n = {0};
+            FrameBench.walk(frame.ui.rootMenu, k -> {
+                if (!PagePictures.shown(k) || !(k instanceof Parent p)) return;
+                boolean hasName = false, hasCount = false;
+                for (Node c : p.getChildrenUnmodifiable()) {
+                    if (!(c instanceof Labeled l) || !PagePictures.shown(c)) continue;
+                    hasName |= name.equals(l.getText());
+                    hasCount |= count.equals(l.getText());
+                }
+                if (hasName && hasCount) n[0]++;
+            });
+            return n[0];
+        });
+    }
+
+    /** The words on the page on show, drawn or written, that end in an ellipsis. */
+    public List<String> ellipses() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n)) return;
+                String s = null;
+                if (n instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) {
+                    Text t = inner(l);
+                    s = t == null ? l.getText() : t.getText();
+                } else if (n instanceof Text t && !(t.getParent() instanceof Labeled)) {
+                    s = t.getText();
+                }
+                if (s != null && (s.endsWith("…") || s.endsWith("..."))) out.add(s);
+            });
+            return out;
+        });
+    }
+
+    /** How far down the sheet each shown label reading exactly this stands (px from the sheet's top), in drawing order. */
+    public List<Double> downPageAll(String exact) throws Exception {
+        return frame.read(() -> {
+            List<Double> out = new ArrayList<>();
+            Node sheet = frame.ui.frame.sheet;
+            double top = sheet.localToScene(sheet.getLayoutBounds()).getMinY();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n instanceof Labeled l && exact.equals(l.getText())) out.add(n.localToScene(n.getLayoutBounds()).getMinY() - top);
+            });
+            return out;
+        });
+    }
+
+    /** The ladder's rungs as the model has them: the band's name, its figures, its chance chip and its pay chip, as the page writes them. */
+    public List<String[]> rungs() throws Exception {
+        return frame.read(() -> {
+            List<String[]> out = new ArrayList<>();
+            for (PeopleScreen.Rung r : frame.ui.peopleScreen.ladder()) {
+                out.add(new String[] {r.band().label(), PeopleScreen.rungFigures(r), PeopleScreen.chanceChip(r), PeopleScreen.payChip(r)});
+            }
+            return out;
+        });
+    }
+
+    /** The type size (px) of the words `split` that stand in the same tile or row as the label `name`, or -1: the outside tile's own words, not the same words elsewhere. */
+    public double typeOfSplit(String name, String split) throws Exception {
+        return frame.read(() -> {
+            double[] least = {-1};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !(n instanceof Labeled l) || !split.equals(l.getText())) return;
+                Parent up = l.getParent();
+                for (int i = 0; i < 4 && up != null; i++, up = up.getParent()) {
+                    boolean[] holds = {false};
+                    FrameBench.walk(up, k -> holds[0] |= k instanceof Labeled m && name.equals(m.getText()));
+                    if (!holds[0]) continue;
+                    Text t = inner(l);
+                    double size = t == null ? l.getFont().getSize() : t.getFont().getSize();
+                    if (least[0] < 0 || size < least[0]) least[0] = size;
+                    return;
+                }
+            });
+            return least[0];
+        });
+    }
+
+    /** The pool's small lines as they start. */
+    public List<String> poolSmallWords() throws Exception { return frame.read(() -> frame.ui.peopleScreen.poolSmallWords()); }
+
+    /** The outside tiles as the model has them: name and split. */
+    public List<String[]> outsideTiles() throws Exception {
+        return frame.read(() -> {
+            List<String[]> out = new ArrayList<>();
+            for (PeopleScreen.Tile t : frame.ui.peopleScreen.outsideTiles()) out.add(new String[] {t.name(), t.split()});
+            return out;
+        });
+    }
+
+    /** "1 flatshare" and "5 flatshares", as the homes card and its line say them. */
+    public static String flatshares(double n) { return PeopleScreen.flatshares(n); }
+
+    /** The households card's one line for the tables behind Wide. */
+    public static String householdsWide() { return PeopleScreen.HOUSEHOLDS_WIDE; }
+
+    /** The work card's one line for the tables behind Wide. */
+    public static String workWide() { return PeopleScreen.WORK_WIDE; }
+
+    /** The short name of every shape a household tile or row can carry: the family shapes and the outside strip's. */
+    public static List<String> everyShapeName() {
+        List<String> out = new ArrayList<>();
+        for (ham.citybuildersim.FamilyStructure s : ham.citybuildersim.FamilyStructure.values()) out.add(PeopleScreen.shortShape(s));
+        for (ham.citybuildersim.AgeBand a : ham.citybuildersim.AgeBand.values()) out.add("orphans, " + a.getLabel().toLowerCase());
+        out.addAll(List.of("out of work", "students", "in prison", "owner families"));
+        return out;
+    }
+
+    /** How many rows a shape of this name takes, as TILE_MIN wide lets its label wrap: the lines its short name needs at the narrowest tile. */
+    public static int tileLines(String name) {
+        Text t = new Text(name), one = new Text("A");
+        t.setFont(javafx.scene.text.Font.font(Palette.Fonts.sans(), Palette.SIZE_LABEL));
+        one.setFont(t.getFont());
+        t.setWrappingWidth(PeopleScreen.TILE_TEXT);
+        return (int) Math.round(t.getLayoutBounds().getHeight() / one.getLayoutBounds().getHeight());
+    }
 }

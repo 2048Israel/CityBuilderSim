@@ -75,6 +75,13 @@ import java.util.List;
  *      Services' own (the model's served figures) with one build button each; a full cemetery is the ground's warning tone with its alert; the
  *      panel's order is the figures, who lives here, this month, why people come, care, then the rest.
  *
+ *      PEOPLE, the second half (slice C1b): every household shape of mosaic() is a row of the panel with its count and its whole short name, the
+ *      strips a line each, the households' one Open wide and no door to Household money in the card's head; no shown word of either form ends in an
+ *      ellipsis, and every shape's name fits two lines at the narrowest tile; "1 flatshare" is never "1 flatshares"; the five outside tiles are rows
+ *      whose words are body size; the pool's small lines and the minimum wage's are body size in the panel; the work's five figures are the page's
+ *      figures row, every rung of the skill ladder is in the panel with the model's open and queue figures and its chips on its line, and the
+ *      work's three tables are one Open wide; wide, the three "details" links stand on one line while all are shut.
+ *
  * {@code -Dpanel.tabs=services,land} runs the named tabs alone (a slice's own run; the suite runs all four).
  */
 public class PanelPagesCheck {
@@ -1133,6 +1140,7 @@ public class PanelPagesCheck {
             check(form + ": the care's build buttons all say \"" + PanelBench.buildFor() + "\", one to a ring and one for the homes", b.buildButtons().size() >= 5, b.buildButtons().toString());
             build(form);
             held(form);
+            peopleBelow(wide);
             if (!wide) {
                 // The order: who lives here, this month, why people come, the care, then the rest.
                 double[] at = {b.downPage("LIVING HERE"), b.downPage("WHO LIVES HERE"), b.downPage("THIS MONTH"), b.downPage("WHY PEOPLE COME"),
@@ -1169,6 +1177,102 @@ public class PanelPagesCheck {
             held(form + " with a full ground");
             if (wide) b.frame.key(KeyCode.ESCAPE);
         }
+    }
+
+    /** Section 11, slice C1b: People's households, outside, pool and work in one form, on the page on show. */
+    static void peopleBelow(boolean wide) throws Exception {
+        String form = wide ? "people wide" : "people";
+        int body = Palette.SIZE_BODY, label = Palette.SIZE_LABEL;
+
+        // No word ends in an ellipsis; every shape's short name fits the narrowest tile in two lines.
+        check(form + ": no shown word ends in an ellipsis", b.ellipses().isEmpty(), b.ellipses().toString());
+        StringBuilder tall = new StringBuilder();
+        for (String name : PanelBench.everyShapeName()) if (PanelBench.tileLines(name) > 2) tall.append(name).append(": ").append(PanelBench.tileLines(name)).append("; ");
+        check(form + ": every shape's name fits two lines at the narrowest tile", tall.length() == 0, tall.toString());
+        List<Double> doors = b.downPageAll("Household money ›"), card = b.downPageAll("HOUSEHOLDS");
+        check(form + ": no door to Household money inside the households card (the page's head has its own)", !card.isEmpty() && doors.stream().allMatch(y -> y < card.get(0)), doors + " " + card);
+        check(form + ": \"1 flatshare\" is not \"1 flatshares\", and 2 are flatshares", PanelBench.flatshares(1).equals("1 flatshare")
+                && PanelBench.flatshares(2).equals("2 flatshares") && !b.says("1 flatshares") && !b.says("1 households are flatshares"), b.words().toString());
+
+        // The outside tiles: the split in words of body size in the panel, a label's in Wide.
+        List<String[]> tiles = b.outsideTiles();
+        check("fixture: the town has people outside the families", tiles.size() >= 2, tiles.size() + " tiles");
+        boolean outsideType = true;
+        StringBuilder small = new StringBuilder();
+        for (String[] t : tiles) {
+            double size = b.typeOfSplit(t[0], t[1]);
+            if (size < (wide ? label : body)) { outsideType = false; small.append(t[0]).append(' ').append(size).append("; "); }
+        }
+        check(form + ": the outside tiles' words are " + (wide ? label : body) + " px or more", outsideType, small.toString());
+
+        // The pool and the minimum wage: body size in the panel and in Wide (the minimum wage a label's in Wide).
+        StringBuilder poolSmall = new StringBuilder();
+        for (String start : b.poolSmallWords()) {
+            if (start.isEmpty()) continue;
+            double size = b.leastType(start);
+            if (size < body) poolSmall.append('"').append(start).append("\" ").append(size).append("; ");
+        }
+        check(form + ": the pool's small lines are " + body + " px or more", poolSmall.length() == 0, poolSmall.toString());
+        double wage = b.leastType("Minimum wage ");
+        check(form + ": the minimum wage's words are " + (wide ? label : body) + " px or more", wage >= (wide ? label : body), String.valueOf(wage));
+
+        // The skill ladder: every rung with the model's open and queue figures, its chance and its pay.
+        boolean rungs = true;
+        StringBuilder lost = new StringBuilder();
+        List<String> words = b.words();
+        java.util.Map<String, Integer> figures = new java.util.HashMap<>();
+        for (String[] r : b.rungs()) {
+            figures.merge(r[1], 1, Integer::sum);
+            for (int i = 0; i < r.length; i++) if (i != 1 && !words.contains(r[i])) { rungs = false; lost.append(r[i]).append("; "); }
+        }
+        for (java.util.Map.Entry<String, Integer> e : figures.entrySet()) {
+            if (java.util.Collections.frequency(words, e.getKey()) < e.getValue()) { rungs = false; lost.append(e.getKey()).append("; "); }
+        }
+        check(form + ": every rung of the skill ladder is on the page with the model's open and queue figures, its chance and its pay", rungs && !figures.isEmpty(), lost.toString());
+
+        // Work's five figures.
+        PopulationManager pm = g.getPopulationManager();
+        long unfilled = 0;
+        for (long v : pm.getJobVacancy()) unfilled += v;
+        List<String> work = wide ? words : b.figureWords();
+        String[][] five = {{"WORKERS", PanelBench.people(pm.getWorkforce())}, {"POSTS", PanelBench.people(pm.getTotalJobs())},
+            {"UNFILLED", PanelBench.people(unfilled)}, {"IN A JOB", PanelBench.people(pm.getJobsFilled())}, {"LOOKING", PanelBench.people(pm.getUnemployed())}};
+        boolean fives = true;
+        for (String[] f : five) fives &= work.contains(f[0]) && work.contains(f[1]);
+        check(form + ": work's five figures are the model's" + (wide ? "" : ", in the page's figures row"), fives, work.toString());
+
+        if (wide) {
+            // The three details links stand on one line while all are shut.
+            List<Double> a = b.downPageAll("details ▸  the skill ladder as a table"), p = b.downPageAll("details ▸  the licensed professions"),
+                    c = b.downPageAll("details ▸  every post in the city");
+            check(form + ": the three tables' links stand on one line", a.size() == 1 && p.size() == 1 && c.size() == 1
+                    && Math.abs(a.get(0) - p.get(0)) <= 3 && Math.abs(a.get(0) - c.get(0)) <= 3, a + " " + p + " " + c);
+            return;
+        }
+
+        // Households in the panel: a row to a shape, a line to a strip, one Open wide.
+        StringBuilder missing = new StringBuilder();
+        List<PanelBench.HouseholdShape> shapes = b.shapes();
+        check("fixture: the town has households of several shapes", shapes.size() >= 3, shapes.toString());
+        for (PanelBench.HouseholdShape s : shapes) if (b.rowsHolding(s.name(), s.count()) < 1) missing.append(s).append("; ");
+        check(form + ": every household shape of the mosaic is a row with its count and its whole short name", missing.length() == 0, missing.toString());
+        check(form + ": the strips are a line each", b.says("Retired") && b.says("Families") && b.says("Outside") && b.says("click one for its books"), words.toString());
+        double households = b.downPageAll("HOUSEHOLDS").get(0), outside = b.downPage("OUTSIDE THE FAMILIES");
+        double workHead = b.downPage("is there work, and who can do it");
+        List<Double> wides = b.downPageAll(PanelBench.openWide());
+        long inHouseholds = wides.stream().filter(y -> y > households && y < outside).count();
+        long inWork = wides.stream().filter(y -> y > workHead).count();
+        check(form + ": the households have exactly one Open wide, worded \"" + PanelBench.householdsWide() + "\"", inHouseholds == 1 && b.says(PanelBench.householdsWide()), wides.toString());
+        check(form + ": the work has exactly one Open wide, for its three tables", inWork == 1 && b.says(PanelBench.workWide()) && !b.says("details ▸"), wides.toString());
+        // A rung is two lines: its figures and its chips on the one, and the ladder's key under the rungs.
+        boolean beside = true;
+        for (String[] r : b.rungs()) {
+            List<Double> ys = b.downPageAll(r[1]), cs = b.downPageAll(r[2]);
+            beside &= ys.stream().anyMatch(y -> cs.stream().anyMatch(c -> Math.abs(c - y) <= 6));
+        }
+        check(form + ": each rung's figures and its chips are on one line", beside);
+        List<String[]> ladder = b.rungs();
+        check(form + ": the ladder's key is under the rungs", b.downPage("open: posts this band can be put into") > b.downPageAll(ladder.get(ladder.size() - 1)[1]).get(0));
     }
 
     /** How many build buttons a page shows wide, in the head and in its cards; the page is left folded back to the panel. */

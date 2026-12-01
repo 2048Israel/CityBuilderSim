@@ -535,6 +535,15 @@ final class PeopleScreen {
         boolean isShort() { return spare <= -.5; }
     }
 
+    /** Whether a count of households reads "1": the one that takes the singular (UX9: "1 flatshares" was said). */
+    static boolean isOne(double n) { return people(n).equals("1"); }
+
+    /** "1 flatshare", "5 flatshares". */
+    static String flatshares(double n) { return people(n) + (isOne(n) ? " flatshare" : " flatshares"); }
+
+    /** "1 household", "5 households". */
+    static String households(double n) { return people(n) + (isOne(n) ? " household" : " households"); }
+
     Homes homes() {
         BuildingManager bm = ui.game.getBuildingManager();
         FamilyModel families = ui.game.getFamilies();
@@ -555,15 +564,14 @@ final class PeopleScreen {
             line = "Everyone who wants their own front door has one.";
             whole = line;
         } else if (doubled < .5) {
-            line = String.format("%s households are flatshares: five single adults to a home.", people(shares));
-            whole = String.format("%s households are flatshares — five single adults to a home, which is what "
-                    + "people do first when housing is tight. They would rather live alone.", people(shares));
+            line = String.format("%s %s a flatshare: five single adults to a home.", households(shares), isOne(shares) ? "is" : "are");
+            whole = String.format("%s %s a flatshare — five single adults to a home, which is what "
+                    + "people do first when housing is tight. They would rather live alone.", households(shares), isOne(shares) ? "is" : "are");
         } else {
-            line = String.format("%s flatshares, and %s households doubled up two to a home.",
-                    people(shares), people(doubled));
-            whole = String.format("%s flatshares, and %s households are doubled up two to a home. Doubling up is "
+            line = String.format("%s, and %s doubled up two to a home.", flatshares(shares), households(doubled));
+            whole = String.format("%s, and %s %s doubled up two to a home. Doubling up is "
                     + "the last resort — the city has run out of single adults to crowd and is now crowding "
-                    + "families.", people(shares), people(doubled));
+                    + "families.", flatshares(shares), households(doubled), isOne(doubled) ? "is" : "are");
         }
         if (spare <= -.5) {
             whole += String.format(" The city is short of %s homes for the households that want one.",
@@ -1786,7 +1794,7 @@ final class PeopleScreen {
         // Kept: the two chips come and go, each in a scope of its own.
         javafx.scene.layout.FlowPane chips = Kept.scope("chips", () -> {
             javafx.scene.layout.FlowPane f = Kept.flow(Palette.GAP_TIGHT, Palette.GAP_TIGHT);
-            if (h.shares() >= .5) f.getChildren().add(Kept.scope("flatshares", () -> chip(people(h.shares()) + " flatshares", Palette.TEXT_LABEL)));
+            if (h.shares() >= .5) f.getChildren().add(Kept.scope("flatshares", () -> chip(flatshares(h.shares()), Palette.TEXT_LABEL)));
             if (h.doubled() >= .5) f.getChildren().add(Kept.scope("doubled", () -> chip(people(h.doubled()) + " doubled up", Palette.TEXT_LABEL)));
             return f;
         });
@@ -1953,33 +1961,23 @@ final class PeopleScreen {
     }
 
     /** The narrowest a tile is drawn; anything smaller folds into "+n more". */
-    static final double TILE_MIN = 56;
+    static final double TILE_MIN = 64;
 
-    /** HOUSEHOLDS: the mosaic, the totals, the (i) and the matrix behind details. */
+    /** The room a tile has for words at its narrowest: TILE_MIN less its padding and the gap between tiles; a short name wraps to two lines in it. */
+    static final double TILE_TEXT = TILE_MIN - 13;
+
+    /** The mosaic's three strips' names, in the order mosaic() returns them. */
+    private static final String[] STRIPS = { "retired", "families", "outside" };
+
+    /** What the matrix's line says in the panel, where the treemap and the table are Wide's (UX9). */
+    static final String HOUSEHOLDS_WIDE = "The treemap and every household by shape and pay tier";
+
+    /** HOUSEHOLDS: the mosaic (the panel: a row to a shape), the totals, the (i) and the matrix behind details. */
     VBox householdsCard() {
         FamilyModel families = ui.game.getFamilies();
         List<List<Piece>> strips = mosaic();
-        String[] names = { "retired", "families", "outside" };
-        double widest = 0;
-        for (List<Piece> s : strips) {
-            double sum = 0;
-            for (Piece p : s) sum += p.count();
-            widest = Math.max(widest, sum);
-        }
-        VBox rows = Kept.column(6);
-        for (int i = 0; i < strips.size(); i++) {
-            double sum = 0;
-            for (Piece p : strips.get(i)) sum += p.count();
-            Label label = words(names[i] + "\n" + people(sum), Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            label.setMinWidth(64);
-            label.setPrefWidth(64);
-            Strip strip = Kept.of(Strip.class, Strip::new);
-            strip.set(strips.get(i), sum, widest, i == 1, this);
-            HBox.setHgrow(strip, Priority.ALWAYS);
-            HBox row = Kept.row(Palette.GAP, label, strip);
-            row.setAlignment(Pos.CENTER_LEFT);
-            rows.getChildren().add(row);
-        }
+        boolean narrow = narrow();
+        VBox rows = narrow ? Kept.scope("panel strips", () -> shapeRows(strips)) : Kept.scope("wide strips", () -> stripRows(strips));
 
         String kept = families.hasRecord()
                 ? String.format("Kept from last month, before flatmates pair up: %s. %s re-formed on their own "
@@ -1993,32 +1991,151 @@ final class PeopleScreen {
         HBox totals = infoLine(String.format("%s households · average %.2f people · %s adults unplaced",
                         people(families.totalHouseholds()), families.averageHouseholdSize(),
                         people(families.getUnhousedAdults())),
-                kept, false, Palette.SIZE_LABEL, Palette.TEXT_LABEL, narrow() ? PanelPieces.CARD_WIDE : 600);
+                kept, false, Palette.SIZE_LABEL, Palette.TEXT_LABEL, narrow ? PanelPieces.CARD_WIDE : 600);
         // The matrix is a table of many columns: Wide's, behind "details"; the panel says so in a line (UX9).
-        javafx.scene.Node matrix = narrow() ? PanelPieces.openWide(ui, "Every household by shape and pay tier is a table", null)
+        javafx.scene.Node matrix = narrow ? PanelPieces.openWide(ui, HOUSEHOLDS_WIDE, null)
                 : details("matrix", "every household by shape and pay tier", Kept.column(2, shapeMatrix(families), statementNote(
                         "Seniors carry no tier — they have no earner — so their row sits under the "
                         + "first column by convention rather than by wage. The pay row is what one earner "
                         + "of the tier was paid this month.")));
+        // The page's tabs (the panel) and its chips (Wide) go to Household money: no door inside the card's head (UX9).
         VBox c = card(8);
-        c.getChildren().addAll(
-                cardHead("HOUSEHOLDS", null, hint("click one for its books"),
-                        stepChip("Household money ›", this::showHouseholdMenu, true)),
-                rows,
-                rampKey(),
-                totals,
-                matrix);
+        c.getChildren().addAll(cardHead("HOUSEHOLDS", null, hint("click one for its books")), rows, rampKey(), totals, matrix);
         return c;
     }
 
-    /** The key to the ramp under a family's tile: a sample of the six steps and what they are. */
+    /** The wide mosaic: a strip to a line, its tiles as long as their households. */
+    private VBox stripRows(List<List<Piece>> strips) {
+        double widest = 0;
+        for (List<Piece> s : strips) widest = Math.max(widest, count(s));
+        VBox rows = Kept.column(6);
+        for (int i = 0; i < strips.size(); i++) {
+            double sum = count(strips.get(i));
+            Label label = words(STRIPS[i] + "\n" + people(sum), Palette.SIZE_LABEL, Palette.TEXT_LABEL);
+            label.setMinWidth(64);
+            label.setPrefWidth(64);
+            Strip strip = Kept.of(Strip.class, Strip::new);
+            strip.set(strips.get(i), sum, widest, i == 1, this);
+            HBox.setHgrow(strip, Priority.ALWAYS);
+            HBox row = Kept.row(Palette.GAP, label, strip);
+            row.setAlignment(Pos.CENTER_LEFT);
+            rows.getChildren().add(row);
+        }
+        return rows;
+    }
+
+    /** The households a strip holds. */
+    private static double count(List<Piece> strip) {
+        double sum = 0;
+        for (Piece p : strip) sum += p.count();
+        return sum;
+    }
+
+    /** The shape rows a panel strip has across. */
+    static final int SHAPES_ACROSS = 2;
+
+    /**
+     * The panel's households (UX9): a line to a strip with its count, and under it a row to a shape, two across and the
+     * biggest first: its members drawn, its short name whole, its count, and under a family its tier ramp. Each opens
+     * its books, as its tile does on the wide page.
+     */
+    private VBox shapeRows(List<List<Piece>> strips) {
+        VBox rows = Kept.column(8);
+        for (int i = 0; i < strips.size(); i++) {
+            List<Piece> pieces = strips.get(i);
+            String name = STRIPS[i];
+            rows.getChildren().add(Kept.scope(name, () -> {
+                VBox strip = Kept.column(4);
+                strip.getChildren().add(PanelPieces.line(capitalised(name), pieces.isEmpty() ? "nobody" : households(count(pieces)),
+                        Palette.TEXT_HEAD, false));
+                if (pieces.isEmpty()) return strip;
+                javafx.scene.layout.GridPane grid = Pieces.equalColumns(SHAPES_ACROSS, Palette.GAP_TIGHT);
+                for (int k = 0; k < pieces.size(); k++) {
+                    Piece p = pieces.get(k);
+                    grid.add(Kept.scope(p.name(), () -> shapeRow(p)), k % SHAPES_ACROSS, k / SHAPES_ACROSS);
+                }
+                strip.getChildren().add(grid);
+                return strip;
+            }));
+        }
+        return rows;
+    }
+
+    /** The width the members' dots are given in a panel row, so the names stand in a line: six dots and their gaps. */
+    private static final double DOTS_WIDE = 6 * 11;
+
+    /** One shape of household as a row of the panel: its members, its short name, its count, and its tier ramp under a family. */
+    private VBox shapeRow(Piece p) {
+        Dots dots = Kept.of(Dots.class, Dots::new);
+        dots.set(p.members());
+        Label name = words(p.name(), Palette.SIZE_BODY, Palette.TEXT_BODY);
+        name.setMinHeight(Region.USE_PREF_SIZE);
+        name.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(name, Priority.ALWAYS);
+        Label count = figure(people(p.count()), Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        HBox line = Kept.row(6, dots, name, count);
+        line.setAlignment(Pos.CENTER_LEFT);
+        VBox box = Kept.column(3, line);
+        if (p.tiers() != null) box.getChildren().add(Kept.scope("ramp", () -> Strip.ramp(p.tiers(), true)));
+        box.setMaxWidth(Double.MAX_VALUE);
+        String rest = "-fx-padding: 4 6 4 6; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 4;"
+                + " -fx-border-radius: 4; -fx-border-color: ";
+        String hand = p.cellKey() != null ? " -fx-cursor: hand;" : "";
+        box.setStyle(rest + (p.cellKey() != null && box.isHover() ? Palette.ACCENT : Palette.EDGE) + ";" + hand);
+        if (p.cellKey() != null) {
+            Kept.give(box.onMouseEnteredProperty(), e -> box.setStyle(rest + Palette.ACCENT + ";" + hand));
+            Kept.give(box.onMouseExitedProperty(), e -> box.setStyle(rest + Palette.EDGE + ";" + hand));
+            Kept.give(box.onMouseClickedProperty(), e -> toBooks(p.cellKey()));
+        }
+        Kept.tip(box, tileTip(p), 250);
+        return box;
+    }
+
+    /** A household's members, drawn in a row of a width of its own: a picture of the game's own, told who by set(). */
+    static final class Dots extends HBox {
+        private int[] shown;
+
+        /** Its width is made once in its life. */
+        Dots() {
+            super(2);
+            setAlignment(Pos.CENTER_LEFT);
+            setMinWidth(DOTS_WIDE);
+            setPrefWidth(DOTS_WIDE);
+            setMaxWidth(DOTS_WIDE);
+        }
+
+        /** Draws these members, only where they are not the ones drawn. */
+        void set(int[] byBand) {
+            if (java.util.Arrays.equals(shown, byBand)) return;
+            shown = byBand.clone();
+            getChildren().setAll(new ArrayList<>(members(byBand).getChildren()));
+        }
+    }
+
+    /** What hovering a shape's tile or row says: its full name, its households, its tiers, and where a click goes. */
+    static String tileTip(Piece p) {
+        StringBuilder text = new StringBuilder(p.full() + "\n" + people(p.count()) + " households");
+        if (p.tiers() != null) {
+            for (PayTier tier : PayTier.values()) {
+                double n = p.tiers()[tier.ordinal()];
+                if (n >= .5) text.append("\n  ").append(tier.getLabel()).append(": ").append(people(n));
+            }
+        }
+        if (p.cellKey() != null) text.append("\nclick for its books");
+        return text.toString();
+    }
+
+    /** The key to the ramp under a family's tile or row: a sample of the six steps and what they are. */
     static HBox rampKey() {
         HBox sample = Strip.ramp(new double[] {1, 1, 1, 1, 1, 1}, true);
         sample.setMinWidth(36);
         sample.setPrefWidth(36);
         sample.setMaxWidth(36);
-        HBox key = Kept.row(5, sample, words("along a family's foot: its households by pay tier, unskilled at the "
-                + "left to elite", Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        Label said = words("along a family's foot: its households by pay tier, unskilled at the left to elite",
+                Palette.SIZE_LABEL, Palette.TEXT_MUTED);
+        said.setMinHeight(Region.USE_PREF_SIZE);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        HBox key = Kept.row(5, sample, said);
         key.setAlignment(Pos.CENTER_LEFT);
         return key;
     }
@@ -2054,7 +2171,7 @@ final class PeopleScreen {
         /** The "+n more" tile and the strip's size, made once in its life (Kept: a kept Strip is told each month's households by set()). */
         Strip() {
             moreLabel.setWrapText(true);
-            moreLabel.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            moreLabel.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_MUTED));
             more = new VBox(moreLabel);
             more.setAlignment(Pos.CENTER);
             more.setStyle("-fx-padding: 4; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 4;");
@@ -2120,7 +2237,7 @@ final class PeopleScreen {
         }
 
         /** How tall a strip is. */
-        static final double TILE_TALL = 62;
+        static final double TILE_TALL = 66;
 
         @Override protected void layoutChildren() {
             double w = getWidth(), h = getHeight();
@@ -2207,8 +2324,10 @@ final class PeopleScreen {
             TileNodes(Piece p, boolean families, String shape) {
                 this.shape = shape;
                 name.setWrapText(true);
-                name.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL));
-                count.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_HEAD));
+                // The two lines of a name are its own: a tile that is a little short squeezes the gap, never the words to an ellipsis.
+                name.setMinHeight(Region.USE_PREF_SIZE);
+                name.setStyle(Palette.words(Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+                count.setStyle(Palette.figure(Palette.SIZE_LABEL, Palette.TEXT_HEAD));
                 Region push = new Region();
                 VBox.setVgrow(push, Priority.ALWAYS);
                 box = new VBox(1, members(p.members()), name, push, count);
@@ -2235,15 +2354,8 @@ final class PeopleScreen {
                     Kept.give(box.onMouseExitedProperty(), null);
                     Kept.give(box.onMouseClickedProperty(), null);
                 }
-                StringBuilder text = new StringBuilder(p.full() + "\n" + people(p.count()) + " households");
-                if (p.tiers() != null) {
-                    for (PayTier tier : PayTier.values()) {
-                        double n = p.tiers()[tier.ordinal()];
-                        if (n >= .5) text.append("\n  ").append(tier.getLabel()).append(": ").append(people(n));
-                    }
-                }
-                if (p.cellKey() != null) text.append("\nclick for its books");
-                if (!text.toString().equals(tip.getText())) tip.setText(text.toString());
+                String text = tileTip(p);
+                if (!text.equals(tip.getText())) tip.setText(text);
                 if (ramp != null) fillRamp(ramp, p.tiers());
             }
         }
@@ -2313,17 +2425,28 @@ final class PeopleScreen {
             + " get sick " + String.format("%.1f", Unemployment.UNHOUSED_SICKNESS) + "× as often and die "
             + String.format("%.1f", Unemployment.UNHOUSED_MORTALITY) + "× as often as people with a home; both are in the sick rate and the deaths.";
 
-    /** The five tiles, the pool's month and EI, and the table by age behind details (Wide's, in the panel). */
+    /** The five tiles (the panel: five rows in one card), the pool's month and EI, and the table by age behind details (Wide's, in the panel). */
     List<javafx.scene.Node> outsideRow() {
         List<javafx.scene.Node> out = new ArrayList<>();
         List<Tile> tiles = outsideTiles();
         // Kept: each tile in a scope of its own, by its name; the pool and the fold in theirs.
-        List<javafx.scene.Node> drawn = new ArrayList<>();
-        for (Tile tile : tiles) drawn.add(Kept.scope(tile.name(), () -> outsideTile(tile)));
-        // UX9: five across on the wide page, one under another in the panel.
-        out.add(Kept.scope("tiles", () -> PanelPieces.cards(narrow(), tiles.size(), drawn)));
+        // UX9: five across on the wide page; in the panel five rows, icon, name, count, split and the line, one under another in a card.
+        if (narrow()) {
+            out.add(Kept.scope("rows", () -> {
+                VBox card = card(0);
+                for (int i = 0; i < tiles.size(); i++) {
+                    Tile tile = tiles.get(i);
+                    boolean last = i == tiles.size() - 1;
+                    card.getChildren().add(Kept.scope(tile.name(), () -> outsideLine(tile, last)));
+                }
+                return card;
+            }));
+        } else {
+            List<javafx.scene.Node> drawn = new ArrayList<>();
+            for (Tile tile : tiles) drawn.add(Kept.scope(tile.name(), () -> outsideTile(tile)));
+            out.add(Kept.scope("tiles", () -> PanelPieces.cards(false, tiles.size(), drawn)));
+        }
         out.add(Kept.scope("pool", this::poolCard));
-
         FamilyModel families = ui.game.getFamilies();
         Unemployment u = ui.game.getUnemployment();
         // UX9: no red box here. What is true of the orphans and the unhoused is in the (i) above and the tiles' and cells' tips.
@@ -2343,17 +2466,51 @@ final class PeopleScreen {
         Label count = figure(people(t.count()), Palette.SIZE_SECTION, t.tone());
         HBox top = Kept.row(Palette.GAP, iconSquare(t.icon(), Palette.PEOPLE, 28, 15), Kept.column(0, name, count));
         top.setAlignment(Pos.CENTER_LEFT);
-        Label split = words(t.split(), Palette.SIZE_CAPTION, Palette.TEXT_MUTED);
+        Label split = words(t.split(), Palette.SIZE_LABEL, Palette.TEXT_MUTED);
         VBox c = Kept.column(4, top, split, spark(ui.game.getHistorySave().aligned(t.series()), 120, 24));
         c.setMaxWidth(Double.MAX_VALUE);
         String rest = CARD + " -fx-cursor: hand; -fx-border-color: ";
         c.setStyle(rest + Palette.EDGE + ";");
         Kept.give(c.onMouseEnteredProperty(), e -> c.setStyle(rest + Palette.ACCENT + ";"));
-        Kept.give(c.onMouseExitedProperty(), e -> c.setStyle(rest + Palette.EDGE + ";"));
         Kept.give(c.onMouseClickedProperty(), e -> openOutside(t.name()));
-        Kept.tip(c, t.name() + ": " + people(t.count()) + "\n" + t.split()
+        Kept.give(c.onMouseExitedProperty(), e -> c.setStyle(rest + Palette.EDGE + ";"));
+        Kept.tip(c, outsideTip(t), 250);
+        return c;
+    }
+
+    /** What hovering an outside tile or row says: its count, its split, the line, where a click goes, and what is true of the orphans and the unhoused. */
+    String outsideTip(Tile t) {
+        return t.name() + ": " + people(t.count()) + "\n" + t.split()
                 + "\nthe line: the last ten years\nClick: " + t.where()
-                + ("Orphans".equals(t.name()) ? "\n\n" + orphansWords(orphansRow()) : "No home".equals(t.name()) ? "\n\n" + unhousedWords() : ""), 250);
+                + ("Orphans".equals(t.name()) ? "\n\n" + orphansWords(orphansRow()) : "No home".equals(t.name()) ? "\n\n" + unhousedWords() : "");
+    }
+
+    /**
+     * One outside tile as a row of the panel (UX9): its icon, its name with the count, the split in words under them, and the last ten
+     * years' line at the right; a hairline under it but the last. The words are body size, the name a label's.
+     */
+    VBox outsideLine(Tile t, boolean last) {
+        Label name = words(t.name(), Palette.SIZE_LABEL, Palette.TEXT_LABEL);
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        Label count = figure(people(t.count()), Palette.SIZE_HEADING, t.tone());
+        HBox head = Kept.row(8, name, count);
+        head.setAlignment(Pos.BASELINE_LEFT);
+        Label split = words(t.split(), Palette.SIZE_BODY, Palette.TEXT_MUTED);
+        split.setMinHeight(Region.USE_PREF_SIZE);
+        VBox said = Kept.column(1, head, split);
+        said.setMinWidth(0);
+        HBox.setHgrow(said, Priority.ALWAYS);
+        HBox row = Kept.row(10, iconSquare(t.icon(), Palette.PEOPLE, 28, 15), said, spark(ui.game.getHistorySave().aligned(t.series()), 120, 24));
+        row.setAlignment(Pos.CENTER_LEFT);
+        VBox c = Kept.column(0, row);
+        c.setMaxWidth(Double.MAX_VALUE);
+        String rest = "-fx-padding: 7 4 7 4; -fx-cursor: hand; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 0 0 " + (last ? 0 : 1) + " 0;"
+                + " -fx-background-color: ";
+        c.setStyle(rest + (c.isHover() ? Palette.PINNED : "transparent") + ";");
+        Kept.give(c.onMouseEnteredProperty(), e -> c.setStyle(rest + Palette.PINNED + ";"));
+        Kept.give(c.onMouseExitedProperty(), e -> c.setStyle(rest + "transparent;"));
+        Kept.give(c.onMouseClickedProperty(), e -> openOutside(t.name()));
+        Kept.tip(c, outsideTip(t), 250);
         return c;
     }
 
@@ -2400,7 +2557,7 @@ final class PeopleScreen {
         // Kept: the two shapes of sparkline (a dash, a line) each in a scope of its own.
         if (points < 2) {
             return Kept.scope("none", () -> {
-                Label none = words("no history yet", Palette.SIZE_CAPTION, Palette.TEXT_SPENT);
+                Label none = words("no history yet", Palette.SIZE_LABEL, Palette.TEXT_SPENT);
                 none.setMinHeight(tall);
                 return none;
             });
@@ -2434,9 +2591,9 @@ final class PeopleScreen {
     /** The pool's month, in against out, and EI: what it paid against what the premiums raised. */
     VBox poolCard() {
         Pool p = pool();
-        // UX9: in the panel the two halves stand one under the other, and their small words are body size (a paragraph of three lines is never 9 px).
+        // UX9: in the panel the two halves stand one under the other; their small words are body size in both forms (a paragraph of three lines is never 9 px).
         boolean narrow = narrow();
-        int small = narrow ? Palette.SIZE_BODY : Palette.SIZE_CAPTION;
+        int small = Palette.SIZE_BODY;
         double scale = Math.max(p.inTotal(), p.outTotal());
         VBox flows = Kept.column(4,
                 poolBar("in " + flowText(p.inTotal()), p.in(), scale),
@@ -2479,44 +2636,68 @@ final class PeopleScreen {
             first = false;
         }
         SegmentBar bar = segmentBar(segs, scale > 0 ? scale : 1, null, 0, 10);
-        Label words = words(named.toString(), narrow() ? Palette.SIZE_BODY : Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
+        Label words = words(named.toString(), Palette.SIZE_BODY, Palette.TEXT_LABEL);
         return Kept.column(2, bar, words);
     }
 
     /* ---------------------------------- work ---------------------------------- */
 
-    /** WORK: five figures, the labour line, the ladder drawn, the professions, three tables behind details. */
+    /**
+     * WORK: its five figures, the labour line, the ladder drawn, the professions, three tables behind details (the panel: the
+     * figures as the page's row, each rung two lines, and one line for the three tables, which are Wide's).
+     */
     VBox workCard() {
         PopulationManager pm = ui.game.getPopulationManager();
         LabourMarket market = ui.game.getLabourMarket();
         long unfilled = 0;
         for (long v : pm.getJobVacancy()) unfilled += v;
-        HBox strip = Kept.row(Palette.GAP_SECTION,
-                mini("WORKERS", people(pm.getWorkforce()), Palette.TEXT_HEAD),
-                mini("POSTS", people(pm.getTotalJobs()), Palette.TEXT_HEAD),
-                mini("UNFILLED", people(unfilled), unfilled > 0 ? Palette.WARN : Palette.TEXT_HEAD),
-                mini("IN A JOB", people(pm.getJobsFilled()), Palette.TEXT_HEAD),
-                mini("LOOKING", people(pm.getUnemployed()), Palette.TEXT_HEAD));
-        strip.setAlignment(Pos.CENTER_LEFT);
-        String[] labour = labourWords();
         boolean narrow = narrow();
-        HBox labourLine = infoLine(labour[0], labour[1], false, narrow ? Palette.SIZE_BODY : Palette.SIZE_LABEL, labour[2],
-                narrow ? PanelPieces.CARD_WIDE : 700);
-
         VBox c = card(8);
-        c.getChildren().addAll(strip, labourLine);
-        if (!narrow) {
-            List<Rung> rungs = ladder();
-            double scale = 0;
-            for (Rung r : rungs) scale = Math.max(scale, Math.max(r.open(), r.queue()));
+        long open = unfilled;
+        if (narrow) {
+            c.getChildren().add(Kept.scope("figures", () -> PanelPieces.figures(List.of(
+                    PanelPieces.Figure.of("WORKERS", people(pm.getWorkforce()), Palette.TEXT_HEAD, null),
+                    PanelPieces.Figure.of("POSTS", people(pm.getTotalJobs()), Palette.TEXT_HEAD, null),
+                    PanelPieces.Figure.of("UNFILLED", people(open), open > 0 ? Palette.WARN : Palette.TEXT_HEAD, null),
+                    PanelPieces.Figure.of("IN A JOB", people(pm.getJobsFilled()), Palette.TEXT_HEAD, null),
+                    PanelPieces.Figure.of("LOOKING", people(pm.getUnemployed()), Palette.TEXT_HEAD, null)))));
+        } else {
+            c.getChildren().add(Kept.scope("strip", () -> {
+                HBox strip = Kept.row(Palette.GAP_SECTION,
+                        mini("WORKERS", people(pm.getWorkforce()), Palette.TEXT_HEAD),
+                        mini("POSTS", people(pm.getTotalJobs()), Palette.TEXT_HEAD),
+                        mini("UNFILLED", people(open), open > 0 ? Palette.WARN : Palette.TEXT_HEAD),
+                        mini("IN A JOB", people(pm.getJobsFilled()), Palette.TEXT_HEAD),
+                        mini("LOOKING", people(pm.getUnemployed()), Palette.TEXT_HEAD));
+                strip.setAlignment(Pos.CENTER_LEFT);
+                return strip;
+            }));
+        }
+        String[] labour = labourWords();
+        c.getChildren().add(infoLine(labour[0], labour[1], false, narrow ? Palette.SIZE_BODY : Palette.SIZE_LABEL, labour[2],
+                narrow ? PanelPieces.CARD_WIDE : 700));
+
+        List<Rung> rungs = ladder();
+        double scale = 0;
+        for (Rung r : rungs) scale = Math.max(scale, Math.max(r.open(), r.queue()));
+        double ladderScale = scale;
+        String pulled = pulledWords();
+        // Kept: a rung in a scope of its own, by its band, since the ladder's bands come and go.
+        if (narrow) {
+            // UX9: the ladder in the panel: its head with the (i), a rung to two lines over the bar, and the key under them.
+            c.getChildren().add(cardHead("THE SKILL LADDER", LADDER_INFO));
+            VBox ladder = Kept.column(6);
+            for (Rung r : rungs) ladder.getChildren().add(Kept.scope(r.band(), () -> rungLines(r, ladderScale, pulled)));
+            c.getChildren().add(ladder);
+            javafx.scene.layout.FlowPane key = Kept.flow(Palette.GAP_LOOSE, Palette.GAP_TIGHT);
+            key.getChildren().addAll(ladderKey());
+            c.getChildren().add(key);
+        } else {
             VBox ladder = Kept.column(4);
-            String pulled = pulledWords();
-            // Kept: a rung in a scope of its own, by its band, since the ladder's bands come and go.
-            double ladderScale = scale;
             for (Rung r : rungs) ladder.getChildren().add(Kept.scope(r.band(), () -> rung(r, ladderScale, pulled)));
-            HBox ladderKey = Kept.row(Palette.GAP_LOOSE, keySwatch(Palette.PEOPLE, "open: posts this band can be put into"),
-                    LandScreen.ghostSwatch(Palette.PEOPLE_LIGHT, "queue: everyone who can take them"));
-            c.getChildren().addAll(cardHead("THE SKILL LADDER", LADDER_INFO, ladderKey), ladder);
+            HBox key = Kept.row(Palette.GAP_LOOSE);
+            key.getChildren().addAll(ladderKey());
+            c.getChildren().addAll(cardHead("THE SKILL LADDER", LADDER_INFO, key), ladder);
         }
         String oneMarket = oneMarketNote(pm);
         if (oneMarket != null) c.getChildren().add(Kept.scope("one market", () -> words(oneMarket, Palette.SIZE_BODY, Palette.TEXT_LABEL)));
@@ -2531,13 +2712,16 @@ final class PeopleScreen {
                 if (posts <= 0 && held < .5) continue;
                 f.getChildren().add(Kept.scope(type, () -> chip(String.format("%s %s / %s · %s",
                         capitalised(ui.buildScreen.jobPlural(job)), people(held), people(posts),
-                        times(market.licencePremium(job))), held < posts ? Palette.BAD : Palette.TEXT_LABEL)));
+                        times(market.licencePremium(job))), held < posts ? Palette.BAD : Palette.TEXT_LABEL, Palette.SIZE_LABEL)));
             }
             return f;
         });
         if (!professions.getChildren().isEmpty()) {
             c.getChildren().add(Kept.scope("licensed", () -> {
-                HBox prof = Kept.row(Palette.GAP, words("Licensed:", Palette.SIZE_LABEL, Palette.TEXT_LABEL), professions);
+                Label said = words("Licensed:", Palette.SIZE_LABEL, Palette.TEXT_LABEL);
+                // The chips run on to another line in the panel, so they stand under their word; Wide has them beside it.
+                if (narrow) return Kept.column(Palette.GAP_TIGHT, said, professions);
+                HBox prof = Kept.row(Palette.GAP, said, professions);
                 prof.setAlignment(Pos.CENTER_LEFT);
                 HBox.setHgrow(professions, Priority.ALWAYS);
                 return prof;
@@ -2545,24 +2729,41 @@ final class PeopleScreen {
         }
 
         if (narrow) {
-            // The ladder's bands, the licensed professions and every post are tables of many columns: Wide's (UX9; this half of the page is the next slice's).
-            c.getChildren().add(PanelPieces.openWide(ui, "The skill ladder, the licensed professions and every post in the city are tables", null));
+            // The ladder's bands, the licensed professions and every post are tables of many columns: Wide's (UX9).
+            c.getChildren().add(PanelPieces.openWide(ui, WORK_WIDE, null));
         } else {
             // Kept: each table in a scope of its own, so a table that is not drawn (no licensed posts) shifts no other's cells.
             javafx.scene.layout.GridPane gated = Kept.scope("professions table", () -> professionTable(pm, market));
-            c.getChildren().addAll(
-                    details("ladder", "the skill ladder as a table",
-                            Kept.scope("ladder table", () -> ladderTable(pm, market, ui.game.getEducation().getStudying()))),
-                    details("professions", "the licensed professions",
-                            gated != null ? gated : Kept.scope("no licensed", () -> words("No licensed posts and nobody licensed.",
-                                    Palette.SIZE_LABEL, Palette.TEXT_MUTED))),
-                    details("posts", "every post in the city",
-                            Kept.scope("posts table", () -> jobTable(pm.getJobs(), pm.getJobVacancy(), pm.getJobFillRate(), pm.getWagesPerType()))));
+            VBox ladderFold = details("ladder", "the skill ladder as a table",
+                    Kept.scope("ladder table", () -> ladderTable(pm, market, ui.game.getEducation().getStudying())));
+            VBox professionFold = details("professions", "the licensed professions",
+                    gated != null ? gated : Kept.scope("no licensed", () -> words("No licensed posts and nobody licensed.",
+                            Palette.SIZE_LABEL, Palette.TEXT_MUTED)));
+            VBox postFold = details("posts", "every post in the city",
+                    Kept.scope("posts table", () -> jobTable(pm.getJobs(), pm.getJobVacancy(), pm.getJobFillRate(), pm.getWagesPerType())));
+            // The three links stand on one line while all three are shut, and one under another once a table is open under its own.
+            boolean allShut = !detailsOpen.contains("ladder") && !detailsOpen.contains("professions") && !detailsOpen.contains("posts");
+            c.getChildren().add(allShut
+                    ? Kept.scope("folds shut", () -> {
+                        HBox line = Kept.row(Palette.GAP_SECTION, ladderFold, professionFold, postFold);
+                        line.setAlignment(Pos.TOP_LEFT);
+                        return line;
+                    })
+                    : Kept.scope("folds", () -> Kept.column(4, ladderFold, professionFold, postFold)));
         }
         c.getChildren().add(words(String.format("Minimum wage %s a month; unskilled work goes for %s at the going rate.%s",
                 cash(market.cashMinimumWage()), cash(market.cashGoingRate()), wantedNote(ui.game.getWantedPosts())),
-                narrow ? Palette.SIZE_BODY : Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                narrow ? Palette.SIZE_BODY : Palette.SIZE_LABEL, Palette.TEXT_MUTED));
         return c;
+    }
+
+    /** What the panel's one line says for the work's three tables (UX9). */
+    static final String WORK_WIDE = "The skill ladder, the licensed professions and every post in the city are tables";
+
+    /** The ladder's key: what the filled bar is, and what the outlined one, in label size. */
+    private List<javafx.scene.Node> ladderKey() {
+        return List.of(Pieces.keySwatch(Palette.PEOPLE, "open: posts this band can be put into", false, Palette.SIZE_LABEL),
+                LandScreen.ghostSwatch(Palette.PEOPLE_LIGHT, "queue: everyone who can take them", Palette.SIZE_LABEL));
     }
 
     /**
@@ -2604,11 +2805,41 @@ final class PeopleScreen {
     static String capitalised(String s) {
         return s == null || s.isEmpty() ? "" : Character.toUpperCase(s.charAt(0)) + s.substring(1);
     }
-
     /** A small figure under a caption, for the Work card's strip. */
     static VBox mini(String caption, String value, String tone) {
-        return Kept.column(0, words(caption, Palette.SIZE_CAPTION, Palette.TEXT_LABEL),
+        return Kept.column(0, words(caption, Palette.SIZE_LABEL, Palette.TEXT_LABEL),
                 figure(value, Palette.SIZE_SECTION, tone));
+    }
+
+    /** What a rung says of its bar: "414 open · 689 queue". */
+    static String rungFigures(Rung r) {
+        return people(r.open()) + " open · " + people(r.queue()) + " queue";
+    }
+
+    /** A rung's chance chip's words. */
+    static String chanceChip(Rung r) { return String.format("chance %.0f%%", r.chance() * 100); }
+
+    /** A rung's pay chip's words. */
+    static String payChip(Rung r) { return String.format("pay %.2f×", r.premium()); }
+
+    /** The pool's small lines as they start, for the bench to read their type: the two bars' words, the end of EI, the cover. */
+    List<String> poolSmallWords() {
+        Pool p = pool();
+        return List.of("in " + flowText(p.inTotal()) + ": ", "out " + flowText(p.outTotal()) + ": ",
+                flowText(p.droppedOffEi()) + " reached the end of their EI", p.cover());
+    }
+
+    /** A rung's chips, chance, pay and reach, and the (i) after them: label size on both forms. */
+    private HBox rungChips(Rung r, String pulled) {
+        HBox chips = Kept.row(Palette.GAP_TIGHT, chip(chanceChip(r), Palette.TEXT_LABEL, Palette.SIZE_LABEL),
+                chip(payChip(r), payTone(r.premium()), Palette.SIZE_LABEL));
+        if (r.reach() > 0) {
+            chips.getChildren().add(Kept.scope("reach", () -> chip(String.format("reach %.0f%%", r.reach() * 100), Palette.TEXT_LABEL, Palette.SIZE_LABEL)));
+        }
+        chips.getChildren().add(infoButton(pulled, false));
+        chips.setAlignment(Pos.CENTER_LEFT);
+        chips.setMinWidth(Region.USE_PREF_SIZE);
+        return chips;
     }
 
     /** One rung: its name, the queue as an outline with the open posts filled over it, the figures, the chips. */
@@ -2619,22 +2850,29 @@ final class PeopleScreen {
         Pair pair = Kept.of(Pair.class, Pair::new);
         pair.set(r.open(), r.queue(), scale);
         HBox.setHgrow(pair, Priority.ALWAYS);
-        Label figures = words(people(r.open()) + " open · " + people(r.queue()) + " queue", Palette.SIZE_CAPTION,
-                Palette.TEXT_LABEL);
+        Label figures = words(rungFigures(r), Palette.SIZE_LABEL, Palette.TEXT_LABEL);
         figures.setMinWidth(150);
         figures.setPrefWidth(150);
-        HBox chips = Kept.row(Palette.GAP_TIGHT, chip(String.format("chance %.0f%%", r.chance() * 100), Palette.TEXT_LABEL),
-                chip(String.format("pay %.2f×", r.premium()), payTone(r.premium())));
-        if (r.reach() > 0) {
-            chips.getChildren().add(Kept.scope("reach", () -> chip(String.format("reach %.0f%%", r.reach() * 100), Palette.TEXT_LABEL)));
-        }
-        chips.getChildren().add(infoButton(pulled, false));
-        chips.setAlignment(Pos.CENTER_LEFT);
-        chips.setMinWidth(Region.USE_PREF_SIZE);
-        HBox row = Kept.row(Palette.GAP, name, pair, figures, chips);
+        HBox row = Kept.row(Palette.GAP, name, pair, figures, rungChips(r, pulled));
         row.setAlignment(Pos.CENTER_LEFT);
         row.setMinHeight(30);
         return row;
+    }
+
+    /** One rung in the panel (UX9): its name, its figures and its chips with the (i) on a line, and the bar under it at the card's width. */
+    VBox rungLines(Rung r, double scale, String pulled) {
+        Label name = words(r.band().label(), Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        name.setMinWidth(Region.USE_PREF_SIZE);
+        Label figures = words(rungFigures(r), Palette.SIZE_BODY, Palette.TEXT_LABEL);
+        figures.setMinHeight(Region.USE_PREF_SIZE);
+        HBox.setHgrow(figures, Priority.ALWAYS);
+        HBox line = Kept.row(Palette.GAP_LOOSE, name, figures, rungChips(r, pulled));
+        line.setAlignment(Pos.CENTER_LEFT);
+        Pair pair = Kept.of(Pair.class, Pair::new);
+        pair.set(r.open(), r.queue(), scale);
+        pair.setPrefWidth(PanelPieces.CARD_WIDE);
+        pair.setMaxWidth(PanelPieces.CARD_WIDE);
+        return Kept.column(2, line, pair);
     }
 
     /** The queue as a tinted outline and the open posts filled over it, on one scale. */

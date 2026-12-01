@@ -768,6 +768,11 @@ public final class Pieces {
 
     /** ...the swatch outlined when `ghost` (KP2b: set so where it is made, not made solid and set again). */
     public static HBox keySwatch(String colour, String name, boolean ghost) {
+        return keySwatch(colour, name, ghost, Palette.SIZE_CAPTION);
+    }
+
+    /** ...with its words in a size of the caller's (UX9: the panel's keys are label size). */
+    public static HBox keySwatch(String colour, String name, boolean ghost, int size) {
         Region dot = Kept.region();
         dot.setMinSize(10, 10);
         Pieces.prefSize(dot, 10, 10);
@@ -775,7 +780,7 @@ public final class Pieces {
         dot.setStyle(ghost ? "-fx-background-color: " + colour + "33; -fx-border-color: " + colour + "; -fx-border-width: 1;"
                 : "-fx-background-color: " + colour + "; -fx-background-radius: 2;");
         Label text = Kept.label(name);
-        text.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+        text.setStyle(Palette.words(size, Palette.TEXT_MUTED));
         HBox row = Kept.row(5, dot, text);
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
