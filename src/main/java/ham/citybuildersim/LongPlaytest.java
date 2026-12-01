@@ -7671,7 +7671,7 @@ public class LongPlaytest {
                 if (stop % 19 == 0) {
                     BuildingsTemplate house = template(g, "House");
                     if (house != null && g.getBuildingManager().getQuantity(house.getId()) > 60) {
-                        g.getBuildingManager().retire(house, 10);
+                        g.homesDestroyed(house, 10);   // HO1: lost where they stand, whoever owned them - a home with a family's title is nobody's to retire
                     }
                 }
 

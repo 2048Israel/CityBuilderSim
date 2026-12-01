@@ -85,6 +85,12 @@ public final class Parking {
         public double addedNeed;
         /** REV-RES4 4: what the bank paid this pool's common account on its deposit this month (Parking.creditInterest()): a flow, set every month, 0 when none was paid. */
         public double commonInterest;
+        /**
+         * HO1 (REV-HO1 4, 5, 6): what the WHOLE facility costs a month where its owners hold it in common: the carry without the property
+         * tax, which is assessed on their titles (HomeMarket.Charge), and with the sales tax on the manager's own service, which is
+         * `service` of it (the rest is paid to others on their account); and the service in what they still owe (callDue).
+         */
+        public double commonCarry, service, callService;
         public PoolState() { }
         public PoolState copy() {
             PoolState c = new PoolState();
@@ -94,6 +100,7 @@ public final class Parking {
             c.unserved = unserved; c.receipts = receipts; c.commonShare = commonShare; c.commonCash = commonCash;
             c.callDue = callDue; c.commonReceived = commonReceived; c.recovered = recovered; c.billedShare = billedShare;
             c.addedNeed = addedNeed; c.commonInterest = commonInterest;
+            c.commonCarry = commonCarry; c.service = service; c.callService = callService;
             return c;
         }
     }
@@ -115,10 +122,13 @@ public final class Parking {
                        double includedUsed, double lettable, double ask, double anchor, double carry, double demand,
                        double unserved, double receipts, double commonShare, double commonCash, double callDue,
                        double commonReceived, double recovered, double leased, double vacant, double billedShare,
-                       double commonInterest) { }
+                       double commonInterest, double commonCarry, double service, double callService) { }
 
-    /** What one month's common settlement moved: the receipts the common account took in and the carry it paid out. */
-    public record Settlement(double received, double recovered) { }
+    /** What one month's common settlement moved: the receipts the common account took in and the carry it paid out, `service` of it the manager's own (taxed), the rest paid to others for it. */
+    public record Settlement(double received, double recovered, double service) { }
+
+    /** What one structure's whole project costs a month where its owners hold it in common (PoolState.commonCarry): all of it, and the manager's own service in it. */
+    public record CommonCost(double carry, double service) { }
 
     private static boolean quantity(double n) { return Double.isFinite(n) && n >= 0; }
 
@@ -285,28 +295,83 @@ public final class Parking {
 
     // ---------------------------------------------------------------- the month
 
-    /** A (cell, home) cohort in sorted order: the order every sum runs in, so no input order is a priority. */
-    private record SlotKey(String cell, int recipe, String dwelling) implements Comparable<SlotKey> {
-        @Override public int compareTo(SlotKey o) {
-            int c = cell.compareTo(o.cell);
-            if (c == 0) c = Integer.compare(recipe, o.recipe);
-            return c != 0 ? c : dwelling.compareTo(o.dwelling);
+    /**
+     * Figures by (cell, home) cohort, given back in sorted order (the cell, then the recipe, then the dwelling): the order every sum runs
+     * in, so no input order is a priority. HO1 (AP11): the owners' rows are some thousands in a late city, each carried to every cell its
+     * own sends households to, and a sorted map compared their names a dozen times for each; here a name is found once and sorted once.
+     */
+    private static final class Grid<T> {
+        private final Map<String, Integer> cellAt = new HashMap<>();
+        private final Map<HousingInventory.Key, Integer> homeAt = new HashMap<>();
+        private final List<String> cells = new ArrayList<>();
+        private final List<HousingInventory.Key> homes = new ArrayList<>();
+        private final List<Object[]> rows = new ArrayList<>();
+        private final java.util.function.BiFunction<String, HousingInventory.Key, T> make;
+        private String lastCell;
+        private int last;
+
+        Grid(java.util.function.BiFunction<String, HousingInventory.Key, T> make) { this.make = make; }
+
+        /** The cohort's figures, or null where it has none. */
+        @SuppressWarnings("unchecked") T find(String cell, HousingInventory.Key home) {
+            Integer c = cellAt.get(cell), h = homeAt.get(home);
+            if (c == null || h == null) return null;
+            Object[] row = rows.get(c);
+            return h < row.length ? (T) row[h] : null;
         }
-        static SlotKey of(String cell, HousingInventory.Key home) { return new SlotKey(cell, home.recipe(), home.dwelling()); }
+
+        /** The cohort's figures, made where it has none yet. */
+        @SuppressWarnings("unchecked") T at(String cell, HousingInventory.Key home) {
+            if (lastCell == null || !lastCell.equals(cell)) {
+                Integer c = cellAt.get(cell);
+                if (c == null) { c = rows.size(); cellAt.put(cell, c); cells.add(cell); rows.add(new Object[8]); }
+                lastCell = cell; last = c;
+            }
+            Integer h = homeAt.get(home);
+            if (h == null) { h = homes.size(); homeAt.put(home, h); homes.add(home); }
+            Object[] row = rows.get(last);
+            if (h >= row.length) { row = java.util.Arrays.copyOf(row, Math.max(h + 1, 2 * row.length)); rows.set(last, row); }
+            if (row[h] == null) row[h] = make.apply(cell, home);
+            return (T) row[h];
+        }
+
+        /** Every cohort's figures, in sorted order. */
+        @SuppressWarnings("unchecked") List<T> sorted() {
+            Integer[] c = new Integer[cells.size()], h = new Integer[homes.size()];
+            java.util.Arrays.setAll(c, i -> i);
+            java.util.Arrays.setAll(h, i -> i);
+            java.util.Arrays.sort(c, java.util.Comparator.comparing(cells::get));
+            java.util.Arrays.sort(h, java.util.Comparator.comparingInt((Integer i) -> homes.get(i).recipe()).thenComparing(i -> homes.get(i).dwelling()));
+            List<T> out = new ArrayList<>();
+            for (int x : c) {
+                Object[] row = rows.get(x);
+                for (int y : h) if (y < row.length && row[y] != null) out.add((T) row[y]);
+            }
+            return out;
+        }
+    }
+
+    /** One cohort's bays while its parts are added up. */
+    private static final class Bays {
+        final String cell;
+        final HousingInventory.Key home;
+        double optional, extra, bill;
+        Bays(String cell, HousingInventory.Key home) { this.cell = cell; this.home = home; }
+        void add(double optional, double extra, double bill) { this.optional += optional; this.extra += extra; this.bill += bill; }
     }
 
     /** One cohort's working figures inside allocate(). */
     private static final class Slot {
         final String cell;
         final HousingInventory.Key home;
-        double fundedOptional, fundedExtra, noSupply, priced, privateUsed, includedUsed, retained, leased;
+        double fundedOptional, fundedExtra, noSupply, priced, privateUsed, includedUsed, held, retained, leased;
         Slot(String cell, HousingInventory.Key home) { this.cell = cell; this.home = home; }
         double funded() { return fundedOptional + fundedExtra; }
     }
 
     /** What strike() hands allocate(): the pools as the stock stands. */
     private Map<Integer, PoolState> strike(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals,
-                                           IntToDoubleFunction carryPerStructure) {
+                                           IntToDoubleFunction carryPerStructure, IntFunction<CommonCost> commonCost) {
         Map<HousingInventory.Key, Double> perKey = new HashMap<>();
         Map<Integer, HousingRecipe> recipes = new TreeMap<>();
         for (HousingInventory.Stock s : stock) {
@@ -338,6 +403,9 @@ public final class Parking {
             p.structures = n; p.supply = supply; p.included = included; p.privateBays = privateBays; p.lettable = lettable;
             p.anchor = cap == null ? 0 : cap.perBay() * RealEstate.LANDLORD_YIELD / 12;
             p.carry = cap == null ? 0 : carryPerStructure.applyAsDouble(id) * cap.phi() * n;
+            CommonCost common = cap == null || commonCost == null ? null : commonCost.apply(id);
+            p.commonCarry = common == null ? p.carry : common.carry() * cap.phi() * n;
+            p.service = common == null ? 0 : common.service() * cap.phi() * n;
             if (old == null) p.ask = p.anchor;
             next.put(id, p);
         }
@@ -345,6 +413,7 @@ public final class Parking {
         for (var e : pools.entrySet()) if (!next.containsKey(e.getKey())) {
             PoolState p = e.getValue().copy();
             p.structures = 0; p.supply = 0; p.included = 0; p.privateBays = 0; p.lettable = 0; p.anchor = 0; p.carry = 0;
+            p.commonCarry = 0; p.service = 0;
             next.put(e.getKey(), p);
         }
         return next;
@@ -361,11 +430,17 @@ public final class Parking {
      */
     public void allocate(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals,
                          IntToDoubleFunction carryPerStructure, List<Need> needs, List<Lease> incumbents, int month) {
-        Map<Integer, PoolState> next = strike(stock, capitals, carryPerStructure);
+        allocate(stock, capitals, carryPerStructure, null, needs, incumbents, month);
+    }
+
+    /** ...with what a whole project costs its owners in common (null: the same carry, all of it paid to others on their account). */
+    public void allocate(List<HousingInventory.Stock> stock, IntFunction<Capital> capitals, IntToDoubleFunction carryPerStructure,
+                         IntFunction<CommonCost> commonCost, List<Need> needs, List<Lease> incumbents, int month) {
+        Map<Integer, PoolState> next = strike(stock, capitals, carryPerStructure, commonCost);
         // 2. Funded: the pool lets, and the households' slack covers its ask.
-        Map<SlotKey, Slot> slots = new TreeMap<>();
+        Grid<Slot> slots = new Grid<>(Slot::new);
         for (Need n : needs) {
-            Slot s = slots.computeIfAbsent(SlotKey.of(n.cell(), n.home()), k -> new Slot(n.cell(), n.home()));
+            Slot s = slots.at(n.cell(), n.home());
             s.privateUsed += n.privateUsed();
             s.includedUsed += n.includedUsed();
             if (!(n.bays() > 0)) continue;
@@ -374,19 +449,21 @@ public final class Parking {
             else if (!(n.slack() >= p.ask)) s.priced += n.bays();
             else { s.fundedOptional += n.optional(); s.fundedExtra += n.extra(); }
         }
-        Map<SlotKey, Double> held = new HashMap<>();
-        for (Lease l : incumbents) held.merge(SlotKey.of(l.cell(), l.home()), l.bays(), Double::sum);
+        for (Lease l : incumbents) {
+            Slot s = slots.find(l.cell(), l.home());
+            if (s != null) s.held += l.bays();
+        }
         Map<Integer, List<Slot>> byPool = new TreeMap<>();
-        for (Slot s : slots.values()) byPool.computeIfAbsent(s.home.recipe(), k -> new ArrayList<>()).add(s);
+        for (Slot s : slots.sorted()) byPool.computeIfAbsent(s.home.recipe(), k -> new ArrayList<>()).add(s);
         double noSupply = 0, fullPool = 0, pricedOut = 0;
-        Map<String, Double> unserved = new TreeMap<>();
+        Map<String, Double> unserved = new HashMap<>();
         List<Lease> out = new ArrayList<>();
         for (var e : byPool.entrySet()) {
             PoolState p = next.get(e.getKey());
             List<Slot> list = e.getValue();
             double demand = 0, retained = 0, fresh = 0, privateUsed = 0, includedUsed = 0, poolUnserved = 0;
             for (Slot s : list) {
-                s.retained = Math.min(held.getOrDefault(SlotKey.of(s.cell, s.home), 0.0), s.funded());   // 3. incumbents first
+                s.retained = Math.min(s.held, s.funded());   // 3. incumbents first
                 retained += s.retained;
             }
             if (p != null && retained > p.lettable) {                      // the pool shrank under its incumbents: pro rata
@@ -449,7 +526,7 @@ public final class Parking {
         this.pools.clear();
         this.pools.putAll(next);
         this.leases = struck;
-        this.unservedByCell = unserved;
+        this.unservedByCell = new TreeMap<>(unserved);
         this.noSupply = noSupply; this.fullPool = fullPool; this.pricedOut = pricedOut;
         this.noHome = 0; this.outside = 0; this.newCarParking = 0; this.newCarWeight = 0;
         this.month = month;                                                // 7.
@@ -463,10 +540,14 @@ public final class Parking {
     }
 
     private static List<Lease> coalesce(List<Lease> in) {
-        Map<SlotKey, Lease> merged = new TreeMap<>();
-        for (Lease l : in) merged.merge(SlotKey.of(l.cell(), l.home()), l, Lease::plus);
+        Grid<Bays> merged = new Grid<>(Bays::new);
+        for (Lease l : in) merged.at(l.cell(), l.home()).add(l.optional(), l.extra(), l.bill());
+        return leasesOf(merged);
+    }
+
+    private static List<Lease> leasesOf(Grid<Bays> merged) {
         List<Lease> out = new ArrayList<>();
-        for (Lease l : merged.values()) if (l.bays() > 0) out.add(l);
+        for (Bays b : merged.sorted()) if (b.optional + b.extra > 0) out.add(new Lease(b.cell, b.home, b.optional, b.extra, b.bill));
         return out;
     }
 
@@ -475,22 +556,40 @@ public final class Parking {
      * the share of its households the route moves to each cell, and the unmoved stay. Totals are unchanged.
      */
     public static List<Lease> carry(List<Lease> leases, HouseholdBalance.HousingRoute route) {
-        List<Lease> out = new ArrayList<>();
+        Grid<Bays> out = new Grid<>(Bays::new);
+        // ...where a cell's go and what part of them: the same for every row of it, and its rows come together
+        String of = null;
+        List<String> names = new ArrayList<>();
+        double[] parts = new double[0];
+        double sent = 0;
+        boolean stays = true;
         for (Lease l : leases) {
-            var to = route.moved().get(l.cell());
-            double b = route.before().getOrDefault(l.cell(), 0.0);
-            if (to == null || !(b > 0)) { out.add(l); continue; }
-            double sent = 0;
-            for (var e : to.entrySet()) {
-                double f = Math.min(1 - sent, e.getValue() / b);
-                if (!(f > 0)) continue;
-                sent += f;
-                Lease q = l.scale(f);
-                out.add(new Lease(e.getKey(), q.home(), q.optional(), q.extra(), q.bill()));
+            if (!l.cell().equals(of)) {
+                of = l.cell();
+                // HO1: an owner cohort's row travels with its cell's households as a lease does, keeping its suffix.
+                String suffix = of.endsWith(OWNED) ? OWNED : "";
+                String base = suffix.isEmpty() ? of : of.substring(0, of.length() - OWNED.length());
+                var to = route.moved().get(base);
+                double b = route.before().getOrDefault(base, 0.0);
+                names.clear();
+                sent = 0;
+                stays = to == null || !(b > 0);
+                if (!stays) {
+                    if (parts.length < to.size()) parts = new double[to.size()];
+                    for (var e : to.entrySet()) {
+                        double f = Math.min(1 - sent, e.getValue() / b);
+                        if (!(f > 0)) continue;
+                        sent += f;
+                        parts[names.size()] = f;
+                        names.add(suffix.isEmpty() ? e.getKey() : e.getKey() + suffix);
+                    }
+                }
             }
-            if (sent < 1) out.add(l.scale(1 - sent));
+            if (stays) { out.at(of, l.home()).add(l.optional(), l.extra(), l.bill()); continue; }
+            for (int k = 0; k < names.size(); k++) out.at(names.get(k), l.home()).add(l.optional() * parts[k], l.extra() * parts[k], l.bill() * parts[k]);
+            if (sent < 1) { double f = 1 - sent; out.at(of, l.home()).add(l.optional() * f, l.extra() * f, l.bill() * f); }
         }
-        return coalesce(out);
+        return leasesOf(out);
     }
 
     /**
@@ -570,24 +669,36 @@ public final class Parking {
 
     /**
      * Once a month, at the household settlement: each pool's common account takes its share of the receipts and pays its
-     * share of the facility's carry as far as its cash goes, and what it cannot pay it owes (callDue). The caller pays the
-     * recovered total to Real Estate as upkeep sold.
+     * share of the facility's carry (commonCarry) as far as its cash goes, and what it cannot pay it owes (callDue), which the
+     * owners' fees pay with the homes' own (HomeMarket.settleCommon()). The caller pays the recovered total to Real Estate as
+     * upkeep sold, the service in it as its own sale.
      */
     public Settlement settleCommon() {
-        double received = 0, recovered = 0;
+        double received = 0, recovered = 0, service = 0;
         for (PoolState p : pools.values()) {
             p.commonReceived = 0; p.recovered = 0;
             if (!(p.billedShare > 0)) continue;
             double in = p.billedShare * p.receipts;
             p.commonCash += in;
-            double due = p.billedShare * p.carry;
-            double paid = Math.min(p.commonCash, due);
+            double due = p.billedShare * p.commonCarry, own = p.billedShare * p.service;
+            double paid = Math.min(p.commonCash, due), ownPaid = due > 0 ? own * (paid / due) : 0;
             p.commonCash -= paid;
             p.callDue += due - paid;
+            p.callService += own - ownPaid;
             p.commonReceived = in; p.recovered = paid;
-            received += in; recovered += paid;
+            received += in; recovered += paid; service += ownPaid;
         }
-        return new Settlement(received, recovered);
+        return new Settlement(received, recovered, service);
+    }
+
+    /** What a pool's common account still owes Real Estate, down by a payment its owners' account made (HO1: the facility's deficit is the owners' to pay); returns the service in what was paid. */
+    public double payCall(int recipe, double amount) {
+        PoolState p = pools.get(recipe);
+        if (p == null || !(amount > 0) || !Double.isFinite(amount) || !(p.callDue > 0)) return 0;
+        double share = Math.min(1, amount / p.callDue), service = p.callService * share;
+        p.callDue = share == 1 ? 0 : Math.max(0, p.callDue - amount);
+        p.callService = share == 1 ? 0 : p.callService - service;
+        return service;
     }
 
     /** Moves a fraction of the WHOLE facility to its common account: 0 <= fraction <= 1 - commonShare, else refused with no change. */
@@ -597,6 +708,29 @@ public final class Parking {
         if (!(fraction >= 0) || fraction > 1 - p.commonShare + FamilyModel.packingRounding(1))
             throw new IllegalArgumentException("Cannot transfer " + fraction + " of a facility held " + p.commonShare + " in common");
         p.commonShare = Math.min(1, p.commonShare + fraction);
+    }
+
+    /**
+     * Sets the share of the WHOLE facility its common account holds, up or down (HO1: the owners' weight share changes with every
+     * closing, in either direction): 0 to 1, else refused with no change. A recipe with no pool has no facility to share.
+     */
+    public void setCommonShare(int recipe, double share) {
+        PoolState p = pools.get(recipe);
+        if (p == null) throw new IllegalArgumentException("No parking pool " + recipe);
+        if (!(share >= 0) || share > 1 + FamilyModel.packingRounding(1)) throw new IllegalArgumentException("Cannot hold " + share + " of a facility in common");
+        p.commonShare = Math.min(1, share);
+    }
+
+    /**
+     * Draws cash out of a pool's common account, no more than it holds (HO1: the parking surplus that pays the homes' common bill
+     * before the owners are asked); returns what was drawn. The caller pays it on: the money stays counted, it only moves.
+     */
+    public double drawCommon(int recipe, double amount) {
+        PoolState p = pools.get(recipe);
+        if (p == null || !(amount > 0) || !Double.isFinite(amount)) return 0;
+        double drawn = Math.min(amount, p.commonCash);
+        p.commonCash -= drawn;
+        return drawn;
     }
 
     /**
@@ -623,7 +757,7 @@ public final class Parking {
         return new Pool(s.recipe, s.structures, s.supply, s.included, s.privateBays, s.privateUsed, s.includedUsed,
                 s.lettable, s.ask, s.anchor, s.carry, s.demand, s.unserved, s.receipts, s.commonShare, s.commonCash,
                 s.callDue, s.commonReceived, s.recovered, leased, Math.max(0, s.supply - s.included - leased), s.billedShare,
-                s.commonInterest);
+                s.commonInterest, s.commonCarry, s.service, s.callService);
     }
 
     public List<Pool> pools() {
@@ -713,7 +847,8 @@ public final class Parking {
         if (s.pools != null) for (PoolState p : s.pools) {
             if (p == null || seen.put(p.recipe, p) != null || !finiteQuantities(p.structures, p.supply, p.included,
                     p.privateBays, p.privateUsed, p.includedUsed, p.lettable, p.ask, p.anchor, p.carry, p.demand,
-                    p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered, p.addedNeed, p.commonInterest)
+                    p.unserved, p.receipts, p.commonShare, p.commonCash, p.callDue, p.commonReceived, p.recovered, p.addedNeed, p.commonInterest,
+                    p.commonCarry, p.service, p.callService)
                     || p.commonShare > 1 || !(p.billedShare >= 0) || p.billedShare > 1) throw new IllegalArgumentException("Invalid parking pool in snapshot");
             // REV-RES4 5: the bays let are the supply less the included rights, as allocate() strikes them (a form Parking has no
             // capital for lets none and asks nothing).
@@ -775,6 +910,7 @@ public final class Parking {
         for (PoolState p : pools.values()) {
             p.ask *= scale; p.anchor *= scale; p.carry *= scale; p.receipts *= scale; p.commonCash *= scale;
             p.callDue *= scale; p.commonReceived *= scale; p.recovered *= scale; p.commonInterest *= scale;
+            p.commonCarry *= scale; p.service *= scale; p.callService *= scale;
         }
         List<Lease> next = new ArrayList<>();
         for (Lease l : leases) next.add(new Lease(l.cell(), l.home(), l.optional(), l.extra(), l.bill() * scale));
@@ -795,6 +931,20 @@ public final class Parking {
      * key names per unit of five, else its owner cell's per household.
      */
     public void month(Game game, HouseholdBalance.HousingRoute route) {
+        month(game, route, Map.of());
+    }
+
+    /** The suffix of a cell's OWNER cohort in the leases: the households that live in the homes they own, whose cars lease bays as renters' do (HO1). */
+    public static final String OWNED = "#own";
+
+    /**
+     * ...with every household cell's housing budget (HouseholdBalance.strikeHousingBudgets(), per household before any housing cost), so that
+     * a cell whose households all own, which brings no renting demand, has a budget for its owners' rows. HO1: each owner cohort (a cell's
+     * households that own homes of one class, one household to a home) is a row of its own, "cell#own", with no rent: its cars use the
+     * home's private and included bays (door()) and lease the rest from the pool at the ask like a renter's, and its slack is the budget less
+     * what its home costs its owner a month (HouseholdBalance.ownerCohorts()). Owners hold the home's rights; they lease no door.
+     */
+    public void month(Game game, HouseholdBalance.HousingRoute route, Map<String, Double> housingBudgets) {
         var bm = game.getBuildingManager();
         var em = game.getEconomyManager();
         var market = game.getSectors().realEstate().housingMarket();
@@ -810,6 +960,12 @@ public final class Parking {
             return capital(f, Math.max(0, em.housingStructureValue(t)), Math.max(0, em.housingLandValue(t)));
         };
         IntToDoubleFunction carryPer = id -> templates.get(id) == null ? 0 : em.housingCarry(templates.get(id));
+        IntFunction<CommonCost> commonPer = id -> {
+            if (templates.get(id) == null) return null;
+            EconomyManager.CarryParts p = em.housingCarryParts(templates.get(id));
+            double service = em.managementBill(p.payroll());
+            return new CommonCost(p.repairs() + p.power() + p.water() + service, service);
+        };
         Map<String, Double> budgets = new HashMap<>();
         for (HousingChoice.Demand d : market.demands()) budgets.put(d.key(), d.budget());
         Map<HousingInventory.Key, HousingRecipe.Dwelling> dwellings = new HashMap<>();
@@ -836,7 +992,26 @@ public final class Parking {
             added.add(new double[] {households, p, m, d.privateParking() + d.includedParking(), riding / households});
             carsOn.merge(owner, households * p, Double::sum);
         }
-        allocate(stock, capitals, carryPer, needs, carry(leases, route), game.getMonth());
+        // HO1: the owners' rows, no rent and the home's own bays first, the budget what is left after the owner's bills.
+        String of = null, own = null;
+        double cars = 0;
+        Double budget = null;
+        for (HouseholdBalance.OwnerCohort o : balance.ownerCohorts()) {
+            HousingRecipe.Dwelling d = dwellings.get(o.home());
+            if (d == null) continue;
+            if (!o.cell().equals(of)) {                                // a cell's cohorts come together
+                of = o.cell(); own = of + OWNED;
+                Household h = balance.cellByKey(of);
+                cars = h == null ? 0 : clamp01(h.cars());
+                budget = housingBudgets.get(of);
+                if (budget == null) budget = budgets.get(of);
+            }
+            double slack = budget == null ? Double.NaN : budget - o.billPerHome();
+            needs.add(needOf(own, o.home(), d, o.homes(), o.homes(), 2.0, cars, slack));
+            added.add(new double[] {o.homes(), cars, 1, d.privateParking() + d.includedParking(), 0});
+            carsOn.merge(of, o.homes() * cars, Double::sum);
+        }
+        allocate(stock, capitals, carryPer, commonPer, needs, carry(leases, route), game.getMonth());
         lastNeeds = List.copyOf(needs);
 
         // REV-RES4 3: the next car's need is kept by pool (addedNeed) and priced at the asks in newCarQuote(), so reprice() can

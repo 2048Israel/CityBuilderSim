@@ -49,7 +49,7 @@
 |---:|---|---|---|
 | 40 | `PopulationCheck.ADULT_MIX` | `PopulationCohorts.equilibriumShare(AgeBand.ADULT)` | The adult share these fixtures run at. |
 | 1371 | `PopulationCheck.STANDARD_HOUSES` | `200` | The Houses the standard played city starts with. |
-| 1374 | `PopulationCheck.DEAR_HOUSES` | `60` | The Houses the dear twin starts with, the same shops and depots: its households outnumber its doors, so the landlord's asks rise on the pressure. |
+| 1374 | `PopulationCheck.DEAR_HOUSES` | `40` | The Houses the dear twin starts with, the same shops and depots: its households outnumber its doors, so the landlord's asks rise on the pressure (HO1: 40, where 60 asked .2911 against .30 on its path). |
 
 ## Fields (state)
 

@@ -1,4 +1,4 @@
-# TreasuryJournal.java - 286 lines · 17 methods · 0 constants · model
+# TreasuryJournal.java - 303 lines · 18 methods · 2 constants · model
 
 `ham/citybuildersim/TreasuryJournal.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -62,49 +62,57 @@
 >                                         the treasury and its fund, neither revenue nor
 >                                         spending; the fund's withdrawal to the budget IS
 >                                         a budget line (NationalAccounts.getFundTransfer())
-> ... (102 more lines in the source)
+> ... (107 more lines in the source)
 
-**Used by (15):** [CentralBankCheck](CentralBankCheck.md), [ConstructionControlCheck](ConstructionControlCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [EducationCheck](EducationCheck.md), [FloatLinkCheck](FloatLinkCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [LandCheck](LandCheck.md), [OilCheck](OilCheck.md), [SaveFileCheck](SaveFileCheck.md), [TreasuryCheck](TreasuryCheck.md), [UserInterface](UserInterface.md)
+**Used by (17):** [CentralBankCheck](CentralBankCheck.md), [ConstructionControlCheck](ConstructionControlCheck.md), [CurrencyCheck](CurrencyCheck.md), [CurrencyRegimeCheck](CurrencyRegimeCheck.md), [DebtExchangeCheck](DebtExchangeCheck.md), [EducationCheck](EducationCheck.md), [FloatLinkCheck](FloatLinkCheck.md), [FundCheck](FundCheck.md), [Game](Game.md), [GovernmentScreen](GovernmentScreen.md), [HomeMarket](HomeMarket.md), [HomeMarketCheck](HomeMarketCheck.md), [LandCheck](LandCheck.md), [OilCheck](OilCheck.md), [SaveFileCheck](SaveFileCheck.md), [TreasuryCheck](TreasuryCheck.md), [UserInterface](UserInterface.md)
 
 ## Sections
 
 | line | section |
 |---:|---|
-| 234 | · the save |
+| 251 | · the save |
+
+## Constants
+
+| line | constant | value | says |
+|---:|---|---|---|
+| 220 | `TreasuryJournal.HOME_PROPERTY_TAX` | `"Property tax on owned homes", FORCED_SALE_TAX = "Property tax on forced sale...` | What the owners of homes and their market pay the treasury, and what its insurance of their loans pays the bank (HO1): the entries the budget's lines are struck from. |
+| 222 | `TreasuryJournal.HOME_LINES` | `java.util.Set.of(HOME_PROPERTY_TAX, FORCED_SALE_TAX, HOME_CLOSING_TAX, HOME_P...` |  |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 180 | `private final List<Entry> pending` | The month in progress, in the order things happened. |
-| 183 | `private List<Entry> closed` | The month that has ended - what the bridge shows. |
+| 185 | `private final List<Entry> pending` | The month in progress, in the order things happened. |
+| 188 | `private List<Entry> closed` | The month that has ended - what the bridge shows. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 171 | 116 | **type** `public final class TreasuryJournal` | The treasury's journal: every movement of the city's cash that is neither a budget line nor paper raised or repaid, recorded by name as it happens, so the bridge on the Government tab can name them line by line. |
-| 177 | 1 | **type** `public record Entry(String label, double amount)` | One movement: the player's words for it, and the amount in thousands, signed as the treasury sees it. |
-| 190 | 10 | `void record(String label, double amount)` | Records a movement into the month in progress. |
-| 206 | 4 | `void close()` | Strikes the month: the month in progress becomes the month that has ended, and a new one opens empty. |
-| 212 | 1 | `public List<Entry> lastMonth()` | Last month's lines, in the order they happened. |
-| 215 | 3 | `private static boolean budgetRevenue(Entry e)` | HT1 receipts are in the budget already; kept in the journal, outside the cash bridge's adjustments. |
-| 219 | 1 | `public List<Entry> bridgeLines()` |  |
-| 222 | 5 | `public double lastMonthTotal()` | The sum of last month's lines - what the journal explains of the bridge's last row. |
-| 229 | 1 | `public boolean hasLines()` | True when the journal has something to show for last month. |
-| 232 | 1 | `public List<Entry> thisMonth()` | The month in progress, for a save and for the harnesses; nothing on a screen reads it. |
+| 176 | 128 | **type** `public final class TreasuryJournal` | The treasury's journal: every movement of the city's cash that is neither a budget line nor paper raised or repaid, recorded by name as it happens, so the bridge on the Government tab can name them line by line. |
+| 182 | 1 | **type** `public record Entry(String label, double amount)` | One movement: the player's words for it, and the amount in thousands, signed as the treasury sees it. |
+| 195 | 10 | `void record(String label, double amount)` | Records a movement into the month in progress. |
+| 211 | 4 | `void close()` | Strikes the month: the month in progress becomes the month that has ended, and a new one opens empty. |
+| 217 | 1 | `public List<Entry> lastMonth()` | Last month's lines, in the order they happened. |
+| 225 | 4 | `private static boolean budgetLine(Entry e)` | HT1's receipts and HO1's home lines are in the budget already; kept in the journal, outside the cash bridge's adjustments. |
+| 231 | 4 | `double pending(String label)` | What the month in progress has recorded under a label: the figure a budget line is struck from (HO1). |
+| 236 | 1 | `public List<Entry> bridgeLines()` |  |
+| 239 | 5 | `public double lastMonthTotal()` | The sum of last month's lines - what the journal explains of the bridge's last row. |
+| 246 | 1 | `public boolean hasLines()` | True when the journal has something to show for last month. |
+| 249 | 1 | `public List<Entry> thisMonth()` | The month in progress, for a save and for the harnesses; nothing on a screen reads it. |
 
-### the save (lines 234-286)
+### the save (lines 251-303)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 237 | 1 | `String[] closedLabels()` | Last month's labels, parallel to {@link #closedAmounts()}. |
-| 238 | 1 | `double[] closedAmounts()` |  |
-| 241 | 1 | `String[] pendingLabels()` | The month in progress, the same way. |
-| 242 | 1 | `double[] pendingAmounts()` |  |
-| 249 | 6 | `void restore(String[] closedLabels, double[] closedAmounts, String[] pendingLabels, double[] pendingAmounts)` | Puts both months back from a save. |
-| 257 | 8 | `void redenominate(double scale)` | The currency reform: every amount in both months, at the new unit. |
-| 266 | 5 | `private static String[] labels(List<Entry> list)` |  |
-| 272 | 5 | `private static double[] amounts(List<Entry> list)` |  |
-| 278 | 8 | `private static List<Entry> entries(String[] labels, double[] amounts)` |  |
+| 254 | 1 | `String[] closedLabels()` | Last month's labels, parallel to {@link #closedAmounts()}. |
+| 255 | 1 | `double[] closedAmounts()` |  |
+| 258 | 1 | `String[] pendingLabels()` | The month in progress, the same way. |
+| 259 | 1 | `double[] pendingAmounts()` |  |
+| 266 | 6 | `void restore(String[] closedLabels, double[] closedAmounts, String[] pendingLabels, double[] pendingAmounts)` | Puts both months back from a save. |
+| 274 | 8 | `void redenominate(double scale)` | The currency reform: every amount in both months, at the new unit. |
+| 283 | 5 | `private static String[] labels(List<Entry> list)` |  |
+| 289 | 5 | `private static double[] amounts(List<Entry> list)` |  |
+| 295 | 8 | `private static List<Entry> entries(String[] labels, double[] amounts)` |  |
 

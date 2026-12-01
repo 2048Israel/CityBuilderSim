@@ -645,7 +645,8 @@ public final class HousingMarketCheck {
         near("the existing crowding reader sees actual guest equivalents",g.getFamilies().getDoubledUpFamilies(),count/2);
         near("the existing unplaced reader sees the actual allocation",g.getFamilies().getStillUnplaced(),0);
         long spare=g.getSectors().realEstate().limitSpareRetirement(t,100,0);
-        check("a multi-structure retirement cannot cut into typed occupied doors",spare<=100-market.occupied()&&spare>0);
+        // HO1 changed this (4c1): a home is held, never retired for money, so no structure is left to a rule that asks (the limit was above nothing before)
+        check("a multi-structure retirement cannot cut into typed occupied doors: HO1 holds every home, so none is left to retire",spare<=100-market.occupied()&&spare==0);
         var copy=new HousingMarket();copy.restore(JSON.fromJson(JSON.toJson(market.forSave()),HousingMarket.State.class));
         check("doubled door and household quantities round-trip",JSON.toJson(copy.forSave()).equals(JSON.toJson(market.forSave())));
     }
@@ -785,7 +786,25 @@ public final class HousingMarketCheck {
                 market.roomLeft(g,new FamilyModel.Room(0,0,0,2,2,.5,4)).households(),2);
         check("the retirement room read does not strike a second quote or clearing",before.equals(JSON.toJson(market.forSave())));
     }
+    /**
+     * HO1 (4c1): a city played some months now has households that own homes (the market runs in the month), and a home with a household's title cannot be taken down. These
+     * fixtures are cities whose homes are all Real Estate's, as every city was before, so the titles, the positions and the market's sellers go back to it first.
+     */
+    static void takeTheTitlesBack(Game g){
+        var inv=g.getBuildingManager().getHousingInventory();
+        for(var st:inv.stock())for(var o:new HousingInventory.Owner[]{HousingInventory.Owner.HOUSEHOLD,HousingInventory.Owner.ESTATE,HousingInventory.Owner.OUTBOUND}){
+            double n=inv.owned(st.key(),o);
+            if(n>0)inv.transfer(st.key(),o,HousingInventory.Owner.REAL_ESTATE,n,inv.occupied(st.key(),o));
+        }
+        g.getHouseholdBalance().restoreHomePositions(null, null);
+        g.getSectors().realEstate().homeMarket().reset();
+    }
     static void holdHousingFixture(Game g){
+        takeTheTitlesBack(g);
+        holdLoadedFixture(g);
+    }
+    /** HO1 (4c2): a city loaded from a save keeps the households' homes the save held (they cross it now), so a reloaded twin is held but not made owner-free; its twin is the city that saved it. */
+    static void holdLoadedFixture(Game g){
         for(String sector:Sectors.KEYS)g.getBusinessInvestment().holdSector(sector);
         g.getBusinessInvestment().holdBranches();g.getAutoBuilder().setOn(false,null);
     }
@@ -823,7 +842,7 @@ public final class HousingMarketCheck {
         check("scarce-door fixture saves natively",g.saveGame(10,"RES3 family-door census").ok);
         var modes=g.getSectors().realEstate().housingMarket().leases();
         out.println("   native scarce-door saved contracts full="+modes.stream().mapToDouble(l->l.funding().full()).sum()+" half="+modes.stream().mapToDouble(l->l.funding().half()).sum()+" sponsored="+modes.stream().mapToDouble(l->l.funding().sponsored()).sum());
-        Game back=new Game(g.getGameFiles());back.loadGameSave(10);holdHousingFixture(back);
+        Game back=new Game(g.getGameFiles());back.loadGameSave(10);holdLoadedFixture(back);
         Game running=new Game(GameFiles.scratch("res3-old-door-census"));running.run();
         running.getBuildingManager().addStack(running.getBuildingManager().getTemplateByName("House"),1000,true);
         holdHousingFixture(running);running.toggleNextMonth();
@@ -831,7 +850,7 @@ public final class HousingMarketCheck {
         Files.createDirectories(running.getGameFiles().saveFile(10).getParent());
         Files.copy(g.getGameFiles().saveFile(10),running.getGameFiles().saveFile(10),StandardCopyOption.REPLACE_EXISTING);
         Files.copy(g.getGameFiles().historyFile(10),running.getGameFiles().historyFile(10),StandardCopyOption.REPLACE_EXISTING);
-        running.loadGameSave(10);holdHousingFixture(running);
+        running.loadGameSave(10);holdLoadedFixture(running);
         check("fresh native load rebuilds the scarce family-door floor",back.getFamilies().minimumHomesTolerable()==floor);
         check("running native load replaces the previous city's door census",running.getFamilies().minimumHomesTolerable()==floor);
         double crowding=g.getMigration().crowdingFactor(bm.getTotalHomes(),g.getFamilies());
@@ -990,9 +1009,13 @@ public final class HousingMarketCheck {
         var family=g.getFamilies();var heldMarket=re.housingMarket().forSave();
         boolean eligible=re.mayRetire(house);long vacantLimit=re.limitSpareRetirement(house,closed,0);
         out.printf(Locale.ROOT,"   normal retirement m%d: unplaced %a doubled %a studio/family shortfall %a/%a market unplaced/unaffordable/noSuitable/crowded %a/%a/%a/%a mayRetire %s vacantLimit %d requested %d%n",g.getMonth(),family.getStillUnplaced(),family.getDoubledUpHouseholds(),re.doorShortfall(false),re.doorShortfall(true),heldMarket.unplaced,heldMarket.unaffordable,heldMarket.noSuitable,heldMarket.crowded,eligible,vacantLimit,closed);
-        check("normal retirement eligibility permits this vacant form",eligible);
-        check("every class's actual vacant RE titles permit the whole closure",vacantLimit>=closed);
-        if(!eligible||vacantLimit<closed)throw new IllegalStateException("closed-debt normal retirement precondition failed; physical closure not attempted");
+        // HO1 changed this (4c1): a vacant residential form is held with its carrying bills, not retired for money, so the rules refuse it; the physical closure below
+        // goes through the capacity writer directly, as the loaded-door case does, and needs only that every class's vacant titles cover it.
+        var vacantTitles=bm.getHousingInventory();long physicallyVacant=Long.MAX_VALUE;
+        for(var d:house.getHousingRecipe().mix())physicallyVacant=Math.min(physicallyVacant,(long)Math.floor(vacantTitles.vacant(new ham.citybuildersim.HousingInventory.Key(house.getId(),d.id()),ham.citybuildersim.HousingInventory.Owner.REAL_ESTATE)/d.count()));
+        check("HO1 changed this: normal retirement eligibility REFUSES this vacant form - a vacant residential form is held, not retired for money",!eligible&&vacantLimit==0);
+        check("every class's actual vacant RE titles still permit the whole physical closure",physicallyVacant>=closed);
+        if(physicallyVacant<closed)throw new IllegalStateException("closed-debt physical closure precondition failed; physical closure not attempted");
         double capacityBefore=re.getOwnedHousingCapacity(),debtBefore=credit.getPrincipal(Sectors.REAL_ESTATE);
         String claimsBefore=JSON.toJson(credit.getLoans());double[] poolsBefore=MoneyAudit.pools(g);
         // Same physical vacant-retirement/land-release path as the existing loaded-door case.
@@ -1016,7 +1039,7 @@ public final class HousingMarketCheck {
         Path retained=Path.of("target","checks","closed-debt-native");Files.createDirectories(retained);
         Files.copy(g.getGameFiles().saveFile(10),retained.resolve("save10.json"),StandardCopyOption.REPLACE_EXISTING);
         Files.copy(g.getGameFiles().historyFile(10),retained.resolve("history10.json"),StandardCopyOption.REPLACE_EXISTING);
-        Game back=new Game(g.getGameFiles());back.loadGameSave(10);holdHousingFixture(back);
+        Game back=new Game(g.getGameFiles());back.loadGameSave(10);holdLoadedFixture(back);
         var loaded=back.getSectors().realEstate();var backCredit=back.getEconomyManager().getBusinessDebtManager();
         check("native reload preserves the exact held positive stranded share",Double.doubleToLongBits(share)==Double.doubleToLongBits(loaded.strandedDebtShare()));
         check("native reload preserves the exact capacity writer's base",Double.doubleToLongBits(capacity)==Double.doubleToLongBits(loaded.getOwnedHousingCapacity()));
@@ -1306,6 +1329,9 @@ public final class HousingMarketCheck {
         Game g=new Game(GameFiles.scratch(scratch),LongPlaytest.founding());
         try{g.run();g.simulateMonths(12);}finally{System.setOut(was);}
         var bm=g.getBuildingManager();
+        // HO1 (4c1): the town's households bought homes in its year now that the market runs in the month, and a home with a household's title cannot be taken down;
+        // the fixture is a town whose homes are all Real Estate's, so the titles and the positions go back to it first (the premise is unchanged: no owner)
+        takeTheTitlesBack(g);
         for(var t:bm.getTemplates())if(t.getHousingRecipe()!=null&&bm.getQuantity(t.getId())>0)bm.retire(t,bm.getQuantity(t.getId()));
         bm.addStack(bm.getTemplate(0),1,true);
         return g;

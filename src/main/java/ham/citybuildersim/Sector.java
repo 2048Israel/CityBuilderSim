@@ -2455,6 +2455,8 @@ public abstract class Sector {
          * its cash left the buyer's pool when it was booked and reaches this till at bank(), and MoneyAudit.pools() counts it in between.
          */
         public double upkeepSold;
+        /** ...and the part of it paid on as an agent for others (HO1; bookUpkeepSold()), no sale of its own. */
+        public double upkeepAsAgent;
         /** Household emergency-service receipts inside otherRevenue and salesToHouseholds (HC1). */
         public double householdServices;
         /** The bays Real Estate lets households, inside otherRevenue and salesToHouseholds (RES4; bookParkingLet()). */
@@ -2480,6 +2482,7 @@ public abstract class Sector {
             localSales = exports = otherRevenue = imports = salesToHouseholds = paidEarlier = 0;
             oldMetalSold = 0;
             upkeepSold = 0;
+            upkeepAsAgent = 0;
             householdServices = 0;
             parkingLet = 0;
             paidToCity = 0;
@@ -2504,6 +2507,7 @@ public abstract class Sector {
             paidEarlier *= s;
             oldMetalSold *= s;
             upkeepSold *= s;
+            upkeepAsAgent *= s;
             householdServices *= s;
             parkingLet *= s;
             paidToCity *= s;
@@ -2858,10 +2862,17 @@ public abstract class Sector {
      * cash has already left its pool; this till gets it at bank(), and the
      * audit counts it in between (MoneyAudit.pools()).
      */
-    protected final void bookUpkeepSold(double amount) {
+    protected final void bookUpkeepSold(double amount) { bookUpkeepSold(amount, 0); }
+
+    /**
+     * ...of which `asAgent` is a bill of somebody else's it paid on the buyer's account and is paid back, at cost (HO1; Real Estate for its
+     * owners): that supplier's sale, taxed where that supplier sold it, and no sale of this sector's (EconomyManager.settleSalesTax()).
+     */
+    protected final void bookUpkeepSold(double amount, double asAgent) {
         if (!(amount > 0) || !Double.isFinite(amount)) return;
         pending.otherRevenue += amount;
         pending.upkeepSold += amount;
+        pending.upkeepAsAgent += Math.max(0, Math.min(amount, asAgent));
     }
 
     /**
@@ -3022,6 +3033,8 @@ public abstract class Sector {
          * closed, not the one running. See Sector.nameOtherRevenue().
          */
         public Map<String, Double> otherParts = new LinkedHashMap<>();
+        /** The part of the upkeep sold it paid on as an agent (HO1; Ledger.upkeepAsAgent): no sale of its own, so no sales tax of its own. */
+        public double upkeepAsAgent;
         /**
          * ...and the parts of the INPUT line that are not a good: haulage on
          * the shippers' books, fuel on the railway's. Copied from the ledger
@@ -3072,6 +3085,7 @@ public abstract class Sector {
             for (Split x : sold.values())   { x.atHome *= s; x.abroad *= s; }
             for (Split x : bought.values()) { x.atHome *= s; x.abroad *= s; }
             otherParts.replaceAll((k, v) -> v * s);
+            upkeepAsAgent *= s;
             otherInputs.replaceAll((k, v) -> v * s);
             servicesSold.replaceAll((k, v) -> v * s);
         }
@@ -3124,6 +3138,7 @@ public abstract class Sector {
             s.otherRevenue = pending.otherRevenue;
             if (pending.oldMetalSold != 0) s.otherParts.merge(OldMetal.SOLD, pending.oldMetalSold, Double::sum);
             if (pending.upkeepSold != 0) s.otherParts.merge(UPKEEP_SOLD, pending.upkeepSold, Double::sum);
+            s.upkeepAsAgent = pending.upkeepAsAgent;
             if (pending.householdServices != 0) s.otherParts.merge(HOUSEHOLD_SERVICES, pending.householdServices, Double::sum);
             // RES4: the bays let, named apart as the household services are.
             if (pending.parkingLet != 0) s.otherParts.merge(PARKING_LET, pending.parkingLet, Double::sum);
@@ -3252,6 +3267,7 @@ public abstract class Sector {
         s.bought = copyOf(saved.bought);
         s.otherParts = saved.otherParts == null
                 ? new LinkedHashMap<>() : new LinkedHashMap<>(saved.otherParts);
+        s.upkeepAsAgent = saved.upkeepAsAgent;
         s.otherInputs = saved.otherInputs == null
                 ? new LinkedHashMap<>() : new LinkedHashMap<>(saved.otherInputs);
         // ...a statement saved before FC2 named none (null): it sold none.
