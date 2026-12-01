@@ -21,7 +21,8 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
   While in flight, FC3's TownGridCheck, HO1's CreditCrunchCheck, and
   MKR2/DK1's old-label rows stay with their builders. Later starter
   assignments after a ship are recorded in integration notes below.
-- ★ Stop taking new harnesses at 2026-12-01 09:00 local machine time.
+- ★ Resume instruction supersedes the old stop: stop taking new harnesses at
+  2026-12-02 12:00 local machine time (or earlier when all work is whole).
   Any unfinished rows transfer by the ship file to a checked-unused HT1-H2
   queue row before the UI queue section. Never edit QUEUE.md directly.
 - Memory is read immediately before every JVM, including Where. Above 85%
@@ -30,6 +31,28 @@ trace is unchanged by construction. Publication is untagged (`--no-tag`).
 
 The initial registry has 59 HT1-H rows. Retirement/reassignment happens through
 the ship file and `tools/known-reds.sh`, not a direct registry edit.
+
+### Allowance checkpoint — 2026-11-30 20:20
+
+Orchestrator mail `20261130-201827-662-orchestrator-35aa` directs an immediate
+commit/push of whole work before the weekly allowance runs out; it was read
+and done. Seven harness repairs are committed, covering nine exact current
+known-red keys; the registry itself remains untouched. Next: finish the paid
+FloatLink/Desk fixture and its mutation/full-section proofs (the unfinished
+source patch and probes are preserved under `target/ht1-h/float-desk/`), then
+take the remaining cheapest harnesses one at a time, including RailDepot,
+ForeignDebt, Auction, Denomination, Holders, Car, Bank, Reload, CurrencyRegime,
+HomeRail, Scale, Village1900, PriceLevel, CentralBank and Kept; leave the
+in-flight HO1 CreditCrunch line and MKR2/DK1 old-label rows as instructed.
+The current 63-row HT1-H registry has 54 unmended keys. At the original
+Tuesday 09:00 cutoff, transfer unfinished keys through the ship file to a
+checked-unused HT1-H2 (and any proven model defect to its own checked ID).
+Before a mends handoff, integrate any new main, run the required final named
+checks and fast stages, and write/validate the provisional ship file; do not
+run `--pick` when the pick is ALL. Current read-only pick is 52 of 278,
+review floor “not needed — no money, saves or threading in the diff”; the
+brief still requires the stranger's review. No final picked suite, ship file,
+ensemble or dry run has been claimed. This is a checkpoint, not readiness.
 
 ## Completed harnesses
 
@@ -320,6 +343,54 @@ contracts and save laws pass; all owned jobs ended. Complete figures,
 source hashes and mutant receipts: `target/ht1-h/invest/evidence.txt`;
 full named archive: `full-checks/`. The one HT1-H InvestCheck row is mended
 and retires through the ship file, no other row.
+
+### FloatLinkCheck / DeskCheck (in progress)
+
+Both shared-fixture rows are being checked on 0.9.238. Source review finds
+FC2 already added a second Coal Power Plant at m55 to generate construction
+tax, so PW2's earlier red may no longer reproduce; report the current
+baseline honestly. DebtManager's quote revenue is overwritten each press
+from actual EconomyManager tax, so a quote-only history override would
+not cause the multi-month Desk budget. ★ Cause persistent actual tax with
+native taxable assets, tax policy and funded payer counterparts before
+the interval, keeping every original sale cap, fee, rate allowance, cash,
+coupon, float/link and save law. All seven formerly null-returning Desk
+sections must execute their laws; model faults must expose that coverage.
+No shared-builder shortcut may erase holdings or fabricate funding.
+Untouched current FloatLink section 2 passes at m62: monthly tax
+186.205728566884; fixed fee 0.331641689015; fee-supported minimum
+663.283378029297; capped sale 744.822914267537; buyer spare
+14700.877087526029. Fee share 0.000222631234 is within the unchanged
+0.00025 allowance. The target wrapper had a wait-line typo (exit 1 despite
+the completed passing harness); fixed private script, preserved fresh native
+log/source hashes, no false native-red claim. The controlled missing-cause
+case and persistent actual-tax setup follow; all model tests keep their
+proper separate receipts.
+Native controlled zero-tax case at m64 (after two presses) has actual and
+DebtManager tax 1.177888245139, sale 100 versus minimum 666.239018524344;
+the exact shared fee label fails. Maximum property policy on existing paid
+holdings at m65 collects property 49.545493209813, total tax
+50.752756826306, sale 203.011027305225 versus minimum 667.720985509643;
+the RealEstate payer already has no till. Native probe exits 0 with its
+expected missing-cause failure recorded, so max dials alone are insufficient.
+★ Use an unstarted Refining issuer (native 0 records/shares/cash), real
+foreign paid-in/shares, full native `buildFor` private plot/work/material
+payment and bounded completion for a persistent taxable asset. Preserve
+other payers/dials/holdings. `buildStack(true)` was rejected here because its
+instant path charges cash cost but not the full material-assessment basis;
+cash reimbursement alone would not prove a fully paid asset.
+The target-only paid probe confirms the native path: four TankFarms cost
+48,411.486243784224 in full quotes. Foreign paid-in 387,291.8899502738
+creates 14,044,668.900444472 shares; payer cash after placement is
+338,880.4037064896. Three contracts finish by +24 months, all four by +60;
+at the probe's fixed +120 observation, no pending work or decline remains.
+Refining property tax 293.029661539811 alone supports about 1172 of sale,
+above the 851.415905472170 fee minimum. Across the following twelve native
+presses (m183–194), actual property collections remain 292.95–292.07,
+EconomyManager and DebtManager tax agree at 353.44–387.63, and payer cash
+stays positive (187,766 down to 129,181). Probe exit 0. The tracked fixture
+will stop on completion, with an asserted 120-month work bound, rather than
+wait the probe's extra months or search for a favourable fee quote.
 
 ## Checks and integration
 
