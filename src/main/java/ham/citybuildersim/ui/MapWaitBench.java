@@ -140,6 +140,12 @@ public final class MapWaitBench {
         });
     }
 
+    /** The map opened at the view it has (MapView.globeOpens()), its picture not asked for, and a frame drawn. */
+    public void opensHere() throws Exception {
+        fx(() -> call("globeOpens", new Class<?>[0]));
+        pictureAgain();
+    }
+
     /** The picture to be asked for again by the next frame. */
     public void pictureAgain() throws Exception {
         fx(() -> {

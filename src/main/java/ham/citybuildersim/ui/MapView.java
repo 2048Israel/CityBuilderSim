@@ -2598,6 +2598,7 @@ final class MapView {
         globeKey = null;
         globeData = null;
         pictureAsked = false;
+        openedKm = 0;
         reachFor = Long.MIN_VALUE;
         charts.clear();
         chartsAsked.clear();
@@ -2631,18 +2632,31 @@ final class MapView {
 
     /**
      * The planet's picture asked for, once a globe, when the view comes near needing it (MWT1): on the globe, or within PICTURE_NOTCHES
-     * notches of it. WHY NOT AS THE CITY OPENS, as globeUp() did: the map is the main view (UX2), so every city opened with the whole
-     * planet being read on every core for a picture most sessions never look at, and the clock running over it. A view that gets to
-     * the globe before the picture is made draws DRAWING_EARTH, as it always did.
+     * notches of it and further out than the map opened. WHY NOT AS THE CITY OPENS, as globeUp() did: the map is the main view (UX2), so
+     * every city opened with the whole planet being read on every core for a picture most sessions never look at, and the clock running
+     * over it - and a city that has grown large opens within the notches. A view that gets to the globe before the picture is made draws
+     * DRAWING_EARTH, as it always did.
      */
     private void pictureUp() {
         if (pictureAsked || globe == null || globeData == null || !expanded) return;
-        if (globe.tier() == GlobeFrame.PLANE && globe.kmPx() < PICTURE_KM) return;
+        if (globe.tier() == GlobeFrame.PLANE && globe.kmPx() < Math.max(PICTURE_KM, openedKm * ZOOMED_OUT)) return;
         pictureAsked = true;
         GlobePicture.prepare(globeData, () -> Platform.runLater(() -> {
             inputs++;
             requestDraw();
         }));
+    }
+
+    /** How much over the scale the map opened at is zoomed out (pictureUp()): 1.01, a rounding's worth and under the least notch. */
+    private static final double ZOOMED_OUT = 1.01;
+
+    /** Km a pixel where the plane's view was last opened (globeOpens()). */
+    private double openedKm;
+
+    /** The globe's view the plane's, as the map opens; where the player has not zoomed out from, the planet's picture is not asked for (pictureUp()). */
+    private void globeOpens() {
+        globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+        openedKm = globe.kmPx();
     }
 
     /** Whether this globe's picture has been asked for (pictureUp()). */
@@ -2662,7 +2676,7 @@ final class MapView {
             globe = new GlobeFrame(big.width(), big.height(), key.lat(), key.lon());
             globeKey = key;
             globeData = GlobePicture.dataOf(key);
-            globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+            globeOpens();
         }
         if (landKey != reachFor) {
             reachFor = landKey;
@@ -5402,7 +5416,7 @@ final class MapView {
         if (big != null && box != null) {
             MiniMapFrame.open(big, box);
             if (globe != null) {
-                globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+                globeOpens();
                 follow();
             }
             requestDraw();
@@ -5562,7 +5576,7 @@ final class MapView {
         LandMap.open(big, ui.game.getCityLand(), ui.game.getLandManager().getMarket());
         globeUp(ui.game.getCityLand(), ui.game.getLandManager().getMarket(), fittedFor);
         if (globe != null) {
-            globe.fromPlane(big.centreX(), big.centreY(), big.scale());
+            globeOpens();
             follow();
         }
         requestDraw();

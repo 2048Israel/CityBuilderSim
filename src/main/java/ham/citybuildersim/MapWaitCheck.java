@@ -925,6 +925,12 @@ public final class MapWaitCheck {
             check("the picture is asked for as the zoom comes near the globe and before it: at " + String.format("%.3f", askedAt) + " km a pixel, the hand-over at " + GlobeFrame.HANDOFF_KM,
                     b.pictureAsked() && askedAt < GlobeFrame.HANDOFF_KM && b.level() >= 0);
             check("fixture: its threads are in their reads, held", gate.stuck(1));
+            b.opensHere();
+            b.settle(true);
+            check("a map that opens as near the globe as that asks for none", !b.pictureAsked());
+            b.out();
+            b.settle(true);
+            check("...until it is zoomed out", b.pictureAsked() && b.kmPx() > askedAt);
             while (notches++ < 90 && b.tier() != GlobeFrame.PICTURE) {
                 b.out();
                 b.settle(true);
