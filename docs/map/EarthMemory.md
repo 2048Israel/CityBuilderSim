@@ -1,4 +1,4 @@
-# EarthMemory.java - 62 lines · 5 methods · 0 constants · model
+# EarthMemory.java - 67 lines · 6 methods · 0 constants · model
 
 `ham/citybuildersim/EarthMemory.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
 
@@ -24,10 +24,11 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 17 | 46 | **type** `final class EarthMemory<K, V>` | A memory of the Earth's that the threads reading it share: the last so many things made, by key, the least recently asked for let go past them - and the ceiling that its lock, and each of the Earth's locks, is held at. |
+| 17 | 51 | **type** `final class EarthMemory<K, V>` | A memory of the Earth's that the threads reading it share: the last so many things made, by key, the least recently asked for let go past them - and the ceiling that its lock, and each of the Earth's locks, is held at. |
 | 22 | 7 | `EarthMemory(int first, int most)` | A memory of the last `most` things asked for, its table sized for `first` of them. |
 | 31 | 8 | `V get(K key)` | What is kept under a key, null for nothing. |
 | 41 | 8 | `void put(K key, V value)` | Keeps a thing under a key, the least recently asked for let go past the most. |
-| 51 | 6 | `static int ceiling()` | Lifts this thread to NORM_PRIORITY if it is under it and returns what it was, for backTo(): while it reads the Earth's file, or holds one of the Earth's locks. |
-| 59 | 3 | `static void backTo(int was)` | This thread back at the priority ceiling() found it at. |
+| 51 | 3 | `void forgetForTest()` | Nothing kept, as at the game's start: a check's. |
+| 56 | 6 | `static int ceiling()` | Lifts this thread to NORM_PRIORITY if it is under it and returns what it was, for backTo(): while it reads the Earth's file, or holds one of the Earth's locks. |
+| 64 | 3 | `static void backTo(int was)` | This thread back at the priority ceiling() found it at. |
 
