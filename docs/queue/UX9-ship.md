@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-UX9-uVp57cC5 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — UX9, People, Services, Infrastructure and the Land office in the panel (with UX10) — 2026-12-01, ready, see docs/queue/UX9-notes.md
 
