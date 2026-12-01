@@ -50,6 +50,10 @@ public final class HomeMarket {
     public static final double SELL_PACE = .004;
     /** The quote's gap over the lender's value at which Real Estate lists at the full pace (estimated). */
     public static final double SELL_GAP = .1;
+    /** The share of a class's homes to let that stands empty in an ordinary year: the U.S. rental vacancy rate, 1956-2025, is 7.3% on average (Census HVS, table 1). */
+    public static final double NATURAL_VACANCY = .07;
+    /** The months the class's empty share is averaged over (its running mean): a home's lease, and a new building's letting up. */
+    public static final int VACANCY_LAG = 12;
     /** What a cohort's asking price falls by each month of the age its ask is struck at (askAge), of the quote (estimated). */
     public static final double COHORT_CUT = .01;
     /** The least a cohort asks, of the quote, however long it has waited (estimated). */
@@ -117,6 +121,8 @@ public final class HomeMarket {
         public double tax, fee, ownerCost, heat;
         /** The share of the owner's cost that is the manager's own people's work, its taxable sale; the rest is bills it pays on the owner's account (REV-HO1 6). */
         public double service;
+        /** The share of Real Estate's homes of the class that stood empty, its running mean over VACANCY_LAG months (what reserve() reads). */
+        public double empty;
         transient double monthHomes, monthValue, wanted, offered;
         public ClassRow() { }
         Key key() { return new Key(recipe, dwelling); }
@@ -124,7 +130,7 @@ public final class HomeMarket {
             ClassRow c = new ClassRow();
             c.recipe = recipe; c.dwelling = dwelling; c.quote = quote; c.lastTrade = lastTrade; c.tradeQuantity = tradeQuantity;
             c.tradeValue = tradeValue; c.stale = stale; c.listedVacant = listedVacant; c.listedOccupied = listedOccupied;
-            c.tax = tax; c.fee = fee; c.ownerCost = ownerCost; c.heat = heat; c.service = service;
+            c.tax = tax; c.fee = fee; c.ownerCost = ownerCost; c.heat = heat; c.service = service; c.empty = empty;
             c.wanted = wanted; c.monthHomes = monthHomes; c.monthValue = monthValue;
             return c;
         }
@@ -771,12 +777,36 @@ public final class HomeMarket {
         return base * (1 + EPS * x);
     }
 
-    /** The share of its stock of a class Real Estate lists in a month: nothing at or under V_L, the whole SELL_PACE at SELL_GAP over it. */
-    static double pace(double quote, double vL) {
-        if (!(quote > vL)) return 0;
-        if (!(vL > 0)) return 1;
-        return Math.min(1, (quote / vL - 1) / SELL_GAP);
+    /** The share of its stock of a class Real Estate lists in a month: nothing at or under its reserve, the whole SELL_PACE at SELL_GAP over it. */
+    static double pace(double quote, double reserve) {
+        if (!(quote > reserve)) return 0;
+        if (!(reserve > 0)) return 1;
+        return Math.min(1, (quote / reserve - 1) / SELL_GAP);
     }
+
+    /**
+     * RESERVE (HO1-G, 2026-12-01): what Real Estate asks a home of a class to fetch before it sells one. What the home is worth let
+     * (V_L), at the year's mean of the class's empty homes; or, while it would put another up, what that costs today (title()) if it
+     * is more: the whole difference while the class is no emptier than NATURAL_VACANCY over the year, none of it at twice that, the
+     * part between.
+     * WHY: this was the month's V_L alone, the month's ask at the month's occupancy, which sinks under cost with the rents in a slump:
+     * the company sold its homes at 47-92% of their cost (a loss of .1 to .4% of GDP a year in the early slumps) while it put new ones
+     * up at the whole of it. A builder in a slump cuts about 5-6% off a price with a fifth of margin in it (NAHB, 2025), and a seller
+     * facing a loss asks more and waits (Genesove and Mayer 2001): nobody sells under the cost of what they mean to build again. Where
+     * homes stand empty for good nobody would put another up, and there a home does fetch less than one costs to build (Glaeser and
+     * Gyourko 2005), so there the company sells at what it is worth let.
+     */
+    private double reserve(MonthContext m, Info i) {
+        double empty = row(i).empty, v = vL(i, 1 - empty, m.rateMove()), cost = i.title();
+        return cost > v ? v + (cost - v) * Math.max(0, Math.min(1, 2 - empty / NATURAL_VACANCY)) : v;
+    }
+
+    /** What Real Estate asks a home of the class to fetch before it sells one, this month (what list() lists against). */
+    public double reserve(Game game, Key key) {
+        Info i = infos(game).get(key);
+        return i == null ? 0 : reserve(new MonthContext(game, infos(game)), i);
+    }
+
 
     /** Real Estate's cash above SPARE_MONTHS of what its own homes cost to operate. */
     double spareCash(Game game, Map<Key, Info> infos) {
@@ -1574,8 +1604,8 @@ public final class HomeMarket {
      * what an offer gives is spread back over its listings by what each has left. Rows are merged by listing, cell and tier, so the rows
      * are the same for any number of households. What was wanted and every offer they would take ran out of is added to their first
      * choice's class (ClassRow.wanted), so the quote can rise on funded demand that found no home; what it got is added by closePurchases,
-     * as asked. A class Real Estate holds and does not list is weighed as well, at the least it would take (the quote, or V_L if that is
-     * more) with nothing to sell, so the demand for it is read and it comes to market.
+     * as asked. A class Real Estate holds and does not list is weighed as well, at the least it would take (the quote, or its reserve if that
+     * is more) with nothing to sell, so the demand for it is read and it comes to market.
      *
      * ONCE A CELL (AP11): every tenancy of a cell weighed the same homes by itself, every region asked apart, and a late city's month had
      * 349,000 requests for 130 cells' homes; it has five thousand.
@@ -1613,7 +1643,7 @@ public final class HomeMarket {
         for (Listing l : listings) if (l.cohort == null && l.left > DUST) asked.add(l.key);
         for (Info i : infos.values()) {
             if (asked.contains(i.key) || !(m.held.get(i.key).owned(Owner.REAL_ESTATE) > DUST)) continue;
-            double price = Math.max(row(i).quote, vL(m, i));
+            double price = Math.max(row(i).quote, reserve(m, i));
             if (price > 0) offered.add(new Offering(i.key, price, false));
         }
         Offering[] offs = offered.toArray(new Offering[0]);
@@ -1714,7 +1744,7 @@ public final class HomeMarket {
         strikeCharges(game, m.infos);                                              // h
     }
 
-    /** Step c: lists Real Estate's homes above V_L at the pace and every cohort's at its asking price. */
+    /** Step c: lists Real Estate's homes above its reserve at the pace and every cohort's at its asking price. */
     List<Listing> list(Game game, Map<Key, Info> infos) { return list(new MonthContext(game, infos)); }
 
     /** Sets what an owner lists of a class in the inventory, when it is not what the inventory already lists. */
@@ -1737,7 +1767,7 @@ public final class HomeMarket {
             r.monthHomes = 0; r.monthValue = 0;
             Held h = m.held.get(i.key);
             double owned = h.owned(Owner.REAL_ESTATE);
-            double f = i.stock.structures() > 0 ? pace(r.quote, vL(m, i)) : 0;
+            double f = i.stock.structures() > 0 ? pace(r.quote, reserve(m, i)) : 0;
             double lv = Math.min(h.vacant(Owner.REAL_ESTATE), SELL_PACE * owned * f);
             double lo = Math.min(h.occupied(Owner.REAL_ESTATE), SELL_PACE * owned * f);
             setListed(inv, i.key, Owner.REAL_ESTATE, lv, lo);
@@ -2113,6 +2143,7 @@ public final class HomeMarket {
             }
             Held h = m.held.get(r.key());
             Info i = m.infos.get(r.key());
+            if (h != null && h.owned(Owner.REAL_ESTATE) > 0) r.empty += (h.vacant(Owner.REAL_ESTATE) / h.owned(Owner.REAL_ESTATE) - r.empty) / VACANCY_LAG;
             double x = pressure(r.wanted, r.offered, h != null ? h.homes : 0);
             r.quote += (leans(r.quote, i == null ? 0 : vL(m, i), x) - r.quote) / QUOTE_LAG;
             r.monthHomes = 0; r.monthValue = 0;
@@ -2150,6 +2181,7 @@ public final class HomeMarket {
                 finite(r.tradeValue, "trade value"); finite(r.listedVacant, "listed vacant"); finite(r.listedOccupied, "listed occupied");
                 finite(r.tax, "tax"); finite(r.fee, "fee"); finite(r.ownerCost, "owner cost"); finite(r.heat, "heat");
                 finite(r.service, "service"); if (r.service > 1 + DUST) throw new IllegalArgumentException("A service is past its cost");
+                finite(r.empty, "empty share"); if (r.empty > 1 + DUST) throw new IllegalArgumentException("A class is more than empty");
                 if (r.stale < 0) throw new IllegalArgumentException("Invalid home market stale months");
                 rows.put(r.key(), r.copy());
             }

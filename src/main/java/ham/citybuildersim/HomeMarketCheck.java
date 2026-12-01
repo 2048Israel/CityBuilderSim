@@ -78,7 +78,8 @@ import java.util.Map;
  *  15. (slice 4b1) UNIT CHARGES: each part of a structure's carry (tax, repairs, staff, power, water) is charged once, to a home, a title,
  *      Real Estate or the facility; the tax is the per-home part of what Real Estate's roll no longer carries.
  *  16. V_L AND THE QUOTE: V_L is the capital at the anchor, full occupancy and the neutral rate and moves with the ask, the occupancy and
- *      the policy rate; the quote steps stickily; Real Estate lists only above V_L, at the pace, never past its stock.
+ *      the policy rate; the quote steps stickily; Real Estate lists only above its reserve (its value let, or what another costs while no more
+ *      than the natural share stands empty over the year: HO1-G), at the pace, never past its stock.
  *  17. ONE CLOSING: titles once, cash conserved to the cent, the premium financed and paid once, Real Estate's debt prepaid first, the
  *      position's fields; a partial sale, the last home of a class, a refusal that changes nothing, a seller that cannot fund its sale.
  *  18. COHORTS: an estate's, an outbound's and a default's intake, accrual, a sale with the claims in priority, the insured shortfall
@@ -3275,21 +3276,76 @@ public class HomeMarketCheck {
         check("...up, as the lender's rate falls", cheapMove < 0 && hm.vL(g, key) > capital);
         debt.setPolicyRate(neutral);
 
-        // ---- the listing pace: none at or under V_L, SELL_PACE x stock x the gap's share over it, never past what Real Estate holds
-        List<HomeMarket.Listing> atAnchor = hm.list(g, hm.infos(g));
+        // ---- the listing pace: none at or under the reserve, SELL_PACE x stock x the gap's share over it, never past what Real Estate holds
+        hm.list(g, hm.infos(g));
         HomeMarket.ClassRow row = hm.classRow(key);
         close("the quote opens at the class's capital", row.quote, capital, 1e-12);
-        check("at the anchor (quote = V_L) Real Estate lists nothing", row.listedVacant + row.listedOccupied < 1e-6 * owned);
-        market.setAsk(key, ask * .99);
-        double v1 = hm.vL(g, key), f1 = Math.min(1, (row.quote / v1 - 1) / HomeMarket.SELL_GAP);
-        check("fixture: a small gap (" + (row.quote / v1 - 1) + ") is under SELL_GAP, so the pace is part of the full one", row.quote > v1 && f1 > 0 && f1 < 1);
+        check("at the anchor (quote = V_L = cost) Real Estate lists nothing", row.listedVacant + row.listedOccupied < 1e-6 * owned);
+        close("...the reserve is the home's value let, which is its cost", hm.reserve(g, key), capital, 1e-9);
+        // a slump: the rents are at half, so the home is worth less let than another costs; the quote stands at the cost
+        market.setAsk(key, ask * .5);
+        double slump = hm.vL(g, key);
+        check("fixture: rents at half, the home is worth less let than it costs (" + slump + " of " + capital + "), and the quote is over V_L by more than SELL_GAP",
+                slump < .9 * capital && row.quote > slump * (1 + HomeMarket.SELL_GAP));
         hm.list(g, hm.infos(g));
         row = hm.classRow(key);
-        close("a gap under SELL_GAP: it lists SELL_PACE x its stock x the gap's share of SELL_GAP, tenants' homes", row.listedOccupied, HomeMarket.SELL_PACE * owned * f1, 1e-9);
+        close("a class with none empty over the year: the reserve is what another home costs", hm.reserve(g, key), capital, 1e-12);
+        check("...so at a quote over V_L and no more than its cost Real Estate lists nothing (it does not sell under the cost of the home it would put up after)",
+                row.quote > slump && row.listedVacant + row.listedOccupied == 0);
+        setQuote(hm, key, .9 * capital);
+        hm.list(g, hm.infos(g));
+        check("...nor at nine tenths of its cost", hm.classRow(key).listedVacant + hm.classRow(key).listedOccupied == 0 && .9 * capital > slump);
+        setQuote(hm, key, capital * (1 + .4 * HomeMarket.SELL_GAP));
+        hm.list(g, hm.infos(g));
+        row = hm.classRow(key);
+        close("over its cost by .4 of SELL_GAP: it lists SELL_PACE x its stock x .4, tenants' homes", row.listedOccupied, HomeMarket.SELL_PACE * owned * .4, 1e-9);
         check("...none vacant (every home is let)", row.listedVacant == 0);
-        market.setAsk(key, ask * .5);
-        double v2 = hm.vL(g, key);
-        check("fixture: a wide gap, over SELL_GAP", row.quote / v2 - 1 > HomeMarket.SELL_GAP || v2 <= 0);
+        // where the homes stand empty for good nobody would put another up: the reserve comes down to the home's value let at the year's mean
+        double natural = HomeMarket.NATURAL_VACANCY;
+        setEmpty(hm, key, natural);
+        close("a class as empty as NATURAL_VACANCY over the year: the reserve is still the cost", hm.reserve(g, key), capital, 1e-12);
+        for (double share : new double[] {.25, .5, .75}) {
+            double e = natural * (1 + share), let = lenderValue(ask * .5, 1 - e, op, capital, 0);
+            setEmpty(hm, key, e);
+            close("...emptier than that by " + share + " of it: that share of the difference less, to the value let at the year's mean", hm.reserve(g, key), capital - share * (capital - let), 1e-9);
+        }
+        for (double e : new double[] {2 * natural, .3}) {
+            setEmpty(hm, key, e);
+            close("...twice as empty and over (" + e + "): the value let at the year's mean, and no more", hm.reserve(g, key), lenderValue(ask * .5, 1 - e, op, capital, 0), 1e-9);
+        }
+        double letThird = hm.reserve(g, key);
+        check("fixture: nine tenths of the cost is over that by more than SELL_GAP (" + letThird + ")", .9 * capital > letThird * (1 + HomeMarket.SELL_GAP));
+        setQuote(hm, key, .9 * capital);
+        hm.list(g, hm.infos(g));
+        close("...so there, at nine tenths of its cost, it lists the full pace (a city with a lasting surplus sells under what a home costs to build)",
+                hm.classRow(key).listedOccupied, HomeMarket.SELL_PACE * owned, 1e-9);
+        // the year's mean: one month's empty homes are a twelfth of it, and it is the mean and not the month the reserve reads
+        setEmpty(hm, key, 0);
+        market.setAsk(key, ask);
+        inv.occupy(key, RE_OWNER, .5 * owned);
+        check("fixture: half the homes empty this month, V_L is under the cost (" + hm.vL(g, key) + ")", hm.vL(g, key) < .9 * capital);
+        close("half the homes empty this month and none before: the reserve has not moved", hm.reserve(g, key), capital, 1e-9);
+        hm.list(g, hm.infos(g));
+        hm.strikeTrades(g, hm.infos(g));
+        close("...the month's end puts a VACANCY_LAG-th of it in the year's mean", hm.classRow(key).empty, .5 / HomeMarket.VACANCY_LAG, 1e-12);
+        hm.list(g, hm.infos(g));
+        hm.strikeTrades(g, hm.infos(g));
+        close("...and the next month's end a VACANCY_LAG-th of what is left", hm.classRow(key).empty, .5 - .5 * Math.pow(1 - 1.0 / HomeMarket.VACANCY_LAG, 2), 1e-12);
+        fullOccupancy(inv, key);
+        setEmpty(hm, key, 0);
+        // a home worth more let than it costs: V_L is the reserve
+        market.setAsk(key, ask * 1.2);
+        double v1 = hm.vL(g, key);
+        check("fixture: rents up by a fifth, the home is worth more let than it costs (" + v1 + ")", v1 > 1.05 * capital);
+        close("...and its value let is the reserve", hm.reserve(g, key), v1, 1e-9);
+        setQuote(hm, key, (capital + v1) / 2);
+        hm.list(g, hm.infos(g));
+        check("a quote over its cost and under its value let: Real Estate lists nothing", hm.classRow(key).listedVacant + hm.classRow(key).listedOccupied == 0);
+        setQuote(hm, key, v1 * (1 + .25 * HomeMarket.SELL_GAP));
+        hm.list(g, hm.infos(g));
+        close("...over its value let by a quarter of SELL_GAP: a quarter of the pace", hm.classRow(key).listedOccupied, HomeMarket.SELL_PACE * owned * .25, 1e-9);
+        market.setAsk(key, ask);
+        setQuote(hm, key, capital * (1 + 2 * HomeMarket.SELL_GAP));
         hm.list(g, hm.infos(g));
         row = hm.classRow(key);
         close("a gap past SELL_GAP: the full pace", row.listedOccupied, HomeMarket.SELL_PACE * owned, 1e-9);
@@ -3852,6 +3908,7 @@ public class HomeMarketCheck {
         Game g = richMarket("home-market-save", 40, 1);
         HomeMarket hm = marketOf(g);
         HomeMarket.Snapshot sn = hm.snapshot();
+        sn.classes.get(0).empty = .125;
         boolean kinds = false;
         java.util.Set<HomeMarket.Kind> seen = new java.util.HashSet<>();
         for (HomeMarket.Cohort c : sn.cohorts) seen.add(c.kind);
@@ -3890,6 +3947,12 @@ public class HomeMarketCheck {
         bad = copyOf(sn);
         bad.classes.get(0).stale = -1;
         check("...a negative count of stale months", refusedRestore(fresh, bad));
+        bad = copyOf(sn);
+        bad.classes.get(0).empty = -1e-6;
+        check("...a share of empty homes under nothing", refusedRestore(fresh, bad));
+        bad = copyOf(sn);
+        bad.classes.get(0).empty = 1.001;
+        check("...or past the whole", refusedRestore(fresh, bad));
         bad = copyOf(sn);
         bad.classes.add(bad.classes.get(0));
         check("...a class repeated", refusedRestore(fresh, bad));
@@ -3932,7 +3995,8 @@ public class HomeMarketCheck {
             HomeMarket.ClassRow a = sn.classes.get(i), b = t.classes.get(i);
             rows &= near(b.quote, k * a.quote) && near(b.lastTrade, k * a.lastTrade) && near(b.tradeValue, k * a.tradeValue) && near(b.tax, k * a.tax)
                     && near(b.fee, k * a.fee) && near(b.ownerCost, k * a.ownerCost) && near(b.heat, k * a.heat)
-                    && b.tradeQuantity == a.tradeQuantity && b.stale == a.stale && b.listedVacant == a.listedVacant && b.listedOccupied == a.listedOccupied;
+                    && b.tradeQuantity == a.tradeQuantity && b.stale == a.stale && b.listedVacant == a.listedVacant && b.listedOccupied == a.listedOccupied
+                    && b.empty == a.empty;
         }
         for (int i = 0; i < sn.cohorts.size(); i++) {
             HomeMarket.Cohort a = sn.cohorts.get(i), b = t.cohorts.get(i);
@@ -4510,7 +4574,8 @@ public class HomeMarketCheck {
         qm.strikeCharges(q);
         roomy(q, 1e5 * ep);
         qem.setSectorCash(QRE, 1e10);
-        market.setAsk(ek, classAsk(q, ek) * .5);
+        qm.list(q, qm.infos(q));
+        setQuote(qm, ek, ep * (1 + 2 * HomeMarket.SELL_GAP));
         List<HomeMarket.Listing> month1 = qm.list(q, qm.infos(q));
         HomeMarket.Listing lv = realEstateListing(month1, ek, false);
         check("fixture: Real Estate lists the class's vacant homes (" + (lv == null ? 0 : lv.left) + ")", lv != null && lv.left > 0);
@@ -4524,9 +4589,9 @@ public class HomeMarketCheck {
         qm.strikeTrades(q, qm.infos(q));
         double homesOfClass = classHomes(q, ek);
         double x = pressure(1000, offered, homesOfClass);
-        check("fixture: the quote is over V_L, so it leans on the pressure alone", q0 >= qm.vL(q, ek));
+        check("fixture: the quote is over V_L, so it leans on the pressure alone", q0 > ep && q0 >= qm.vL(q, ek));
         close("unmet funded demand: the quote steps up by EPS / QUOTE_LAG of the pressure, (wanted - offered) over the most of wanted, offered and SELL_PACE of the class's homes (the demand sought, not the homes it got)", qm.classRow(ek).quote, q0 * (1 + HomeMarket.EPS * x / HomeMarket.QUOTE_LAG), 1e-9);
-        check("...and the month traded: the price is the quote it asked and the stale months none", Math.abs(qm.classRow(ek).lastTrade - ep) <= 1e-9 * ep && qm.classRow(ek).stale == 0
+        check("...and the month traded: the price is the quote it asked and the stale months none", Math.abs(qm.classRow(ek).lastTrade - q0) <= 1e-9 * q0 && qm.classRow(ek).stale == 0
                 && Math.abs(qm.classRow(ek).tradeQuantity - offered) <= 1e-9 * offered);
         double traded = qm.classRow(ek).lastTrade, q1 = qm.classRow(ek).quote;
         // a month with no household looking (no cell has an income): asks unsold, no trade
@@ -5515,6 +5580,13 @@ public class HomeMarketCheck {
         hm.restore(s);
     }
 
+    /** One class's year's mean of empty homes put (through the saved row, as a load puts it), the rest of the market as it was. */
+    static void setEmpty(HomeMarket hm, Key k, double empty) {
+        HomeMarket.Snapshot s = hm.snapshot();
+        for (HomeMarket.ClassRow r : s.classes) if (r.key().equals(k)) r.empty = empty;
+        hm.restore(s);
+    }
+
     /** Every class's quote put at `times` of its V_L (a class whose V_L is nothing is left). */
     static void setQuotes(Game g, HomeMarket hm, double times) {
         HomeMarket.Snapshot s = hm.snapshot();
@@ -5543,7 +5615,7 @@ public class HomeMarketCheck {
     }
 
     static void quoteWaits() {
-        section("30. the quote waits at the lender's value: a class nobody can afford does not decay to nothing, a class Real Estate does not list still registers funded demand and comes to market when its quote passes V_L");
+        section("30. the quote waits at the lender's value: a class nobody can afford does not decay to nothing, a class Real Estate does not list still registers funded demand and comes to market when its quote passes what Real Estate would take");
         double eps = HomeMarket.EPS, lag = HomeMarket.QUOTE_LAG, turnover = HomeMarket.SELL_PACE * 1000;   // a month's turnover of a class of a thousand homes
 
         // ---- pressure(): the funded matches sought less the homes offered, over the most of the two and a month's turnover of the class, within -1 and 1
@@ -5667,6 +5739,44 @@ public class HomeMarketCheck {
         check("a thousand funded households look for a class Real Estate does not list: nothing is listed, nothing is bought (a shadow offers no home)", noPurchase);
         check("...the demand is read: each month the quote steps up by EPS / QUOTE_LAG of the full pressure, more than the lean to V_L alone (" + dull + ") does", steps);
         check("...the class comes to market in the month after its quote passes V_L (" + expected + " months of demand, listed in month " + comes + "), and not before", comes == expected + 1 && listsWhenOver);
+
+        // ---- in a slump (the home worth less let than it costs, none empty over the year) the unlisted class is weighed at its cost: demand that could pay only less is not heard, and it comes to market over its cost and not over V_L
+        HousingMarket sRents = s.getSectors().realEstate().housingMarket();
+        double sAsk = classAsk(s, sk), cost = classCapital(s, sk);
+        sRents.setAsk(sk, sAsk * .5);
+        check("fixture: rents at half, the home is worth less let (" + sm.vL(s, sk) + ") than nine tenths of its cost (" + cost + ")", sm.vL(s, sk) < .9 * cost);
+        close("...and what Real Estate would take is its cost", sm.reserve(s, sk), cost, 1e-12);
+        setQuote(sm, sk, .9 * cost);
+        double lo = 0, hi = 2 * cost;
+        for (int b = 0; b < 60; b++) {
+            double mid = (lo + hi) / 2;
+            if (bought(sm.search(knowing(s, sm, List.of(sk)), List.of(vacantListing(sk, 20, .97 * cost)), List.of(lone("cell-short", fixed(1e12, 1e12, 0, 0, mid), null, 1000)))) > 0) hi = mid; else lo = mid;
+        }
+        Buyer tight = fixed(1e12, 1e12, 0, 0, hi);
+        check("fixture: households whose savings buy at .97 of the cost and not at the cost (" + hi + ")",
+                bought(sm.search(knowing(s, sm, List.of(sk)), List.of(vacantListing(sk, 20, .97 * cost)), List.of(lone("cell-short", tight, null, 1000)))) > 0
+                        && bought(sm.search(knowing(s, sm, List.of(sk)), List.of(vacantListing(sk, 20, cost)), List.of(lone("cell-short", tight, null, 1000)))) == 0);
+        HomeMarket.MonthContext slump = knowing(s, sm, List.of(sk));
+        sm.search(slump, sm.list(slump), List.of(lone("cell-short", tight, null, 1000)));
+        sm.strikeTrades(slump);
+        check("a thousand households that could pay the quote and not the cost: the quote holds, nothing listed (nobody would sell to them)",
+                sm.classRow(sk).quote == .9 * cost && sm.classRow(sk).listedVacant + sm.classRow(sk).listedOccupied == 0);
+        boolean onlyOver = true, rises = true;
+        int listedIn = -1;
+        for (int m = 1; m <= 40 && listedIn < 0; m++) {
+            HomeMarket.MonthContext c = knowing(s, sm, List.of(sk));
+            double before = sm.classRow(sk).quote;
+            List<HomeMarket.Listing> ls = sm.list(c);
+            boolean listed = sm.classRow(sk).listedVacant + sm.classRow(sk).listedOccupied > 0;
+            onlyOver &= listed == before > cost;
+            if (listed) { listedIn = m; break; }
+            sm.search(c, ls, List.of(lone("cell-shadow", rich, null, 1000)));
+            sm.strikeTrades(c);
+            rises &= sm.classRow(sk).quote > before;
+        }
+        check("...and a thousand that could pay the cost move it up, month by month, and the class comes to market once its quote is over its cost and not before (month " + listedIn + ")",
+                listedIn > 1 && onlyOver && rises);
+        sRents.setAsk(sk, sAsk);
 
         // ---- a shadow takes no supply and adds no Purchase: one class listed (20 homes), another held and not listed, a thousand funded households
         HousingInventory.Stock other = pickOwned(s, sp.key().recipe());
@@ -5876,6 +5986,7 @@ public class HomeMarketCheck {
         check("...and no second order in the month reaches a family's home: none is left to order", g.demolishable(t) == 0 && !again
                 && Game.HOMES_FAMILIES_OWN.equals(g.getLastHandRefusal()));
         double theirs = conveyed(inv, t);
+        g.getEconomyManager().setSectorCash(g.getSectors().realEstate().key(), 0);      // nothing spare: Real Estate buys no family's home back in the month
         ParkingCheck.play(g, 0);
         check("the month starts and the buildings close: " + may + " of " + standing + " gone", bm.getQuantity(t.getId()) == standing - may);
         // ...but for the market's own business: what a row had left too little of to sell (DUST), bought by Real Estate in the same month
