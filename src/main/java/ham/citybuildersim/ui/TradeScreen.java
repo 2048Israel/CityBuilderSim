@@ -97,6 +97,18 @@ final class TradeScreen {
         pool.forget();
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing is asked at the exchange, no nation is open - a number names another there - no month drawn, and the charts back on their range. */
+    void leaveCity() {
+        tradeBuying = true;
+        tradeExchange = 0;
+        tradeMoney = null;
+        popGood = null;
+        drawnMonth = Integer.MIN_VALUE;
+        rateWindow.reset();
+        partners.leaveCity();
+        vault.leaveCity();
+    }
+
     /* =====================================================================
        TRADE & THE WORLD (0.7.35): THE FRAME
 

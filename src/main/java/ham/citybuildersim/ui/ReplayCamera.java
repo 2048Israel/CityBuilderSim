@@ -324,6 +324,9 @@ final class ReplayCamera {
         mode.say("every drift and move stopped");
     }
 
+    /** A view was put on whole from the log: nothing still easing carries it on from there (REV-UX5 1). */
+    void settle() { smooth.settle(); }
+
     private void stopMove() {
         phase = Phase.IDLE;
         status = null;

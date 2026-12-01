@@ -80,6 +80,23 @@ final class FinancesScreen {
         pool.forget();
     }
 
+    /** Another city opened (UserInterface.leaveTheLastCity()): nothing is asked, typed or being closed, no line or book of the last city's is open, and the fund's page is its own. */
+    void leaveCity() {
+        borrowScreen.leaveCity();
+        borrowChips.leaveCity();
+        rolloverChips.leaveCity();
+        askTyping = false;
+        closing = null;
+        closeFaceText = "";
+        closeMaxText = "";
+        closeTyping = 0;
+        lineOpen = null;
+        closeFromLine = false;
+        bookBondId = -1;
+        fundAsk = 0;
+        fundScreen.leaveCity();
+    }
+
     /* =====================================================================
        FINANCES
 

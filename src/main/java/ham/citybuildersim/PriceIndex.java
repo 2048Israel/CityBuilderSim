@@ -897,19 +897,6 @@ public class PriceIndex {
         ringMonths = 0;
     }
 
-    public void reset() {
-        peak = trough = 1.0;
-        peakMonth = troughMonth = 0;
-        based = false;
-        baseFood = baseRent = 0;
-        foodWeight = rentWeight = .5;
-        index = 1.0;
-        monthsSeen = 0;
-        shoppingMonths = 0;
-        java.util.Arrays.fill(history, 0);
-        clearChain();
-    }
-
     /** The basket's base prices, in the new unit.
      *
      * THE INDEX ITSELF MUST NOT MOVE. It is a ratio of today's basket to the

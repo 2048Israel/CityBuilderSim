@@ -497,9 +497,16 @@ public class BorrowScreenCheck {
         b.open(On.TICKET);
         b.set(abroad("Note", "EUR", 12, true));
         check("fixture: a bill is asked for abroad, on the ticket", b.ask().abroad() && b.ask().amount() > 0 && b.ticketOut());
+        // A replay steps one city through its months: what was asked in one is what the next's presses are made on (NGR1).
+        Borrowing.Ask asked = b.ask();
+        b.replayMonth();
+        check("a replay's other month of it: the ask and the ticket stand, and the quote on it is Game's own", b.ask().equals(asked) && b.ticketOut()
+                && missing(On.TICKET, asked, Borrowing.quote(g, asked)).isEmpty(), b.ask() + " " + b.quoteSays(On.TICKET));
+        boolean more = b.more();
         quietly(() -> b.anotherCity());
         check("another city: nothing asked, at home, a ten-year bond, not callable, spent, at the tail's cap, and the ticket closed",
-                b.ask().equals(new Borrowing.Ask("Term", null, 10, 0, Auction.Cap.DEFAULT, false, false)) && !b.ticketOut() && !b.more(), b.ask().toString());
+                b.ask().equals(new Borrowing.Ask("Term", null, 10, 0, Auction.Cap.DEFAULT, false, false)) && !b.ticketOut(), b.ask().toString());
+        check("...and More as the player left it", b.more() == more);
         b.shut();
     }
 }

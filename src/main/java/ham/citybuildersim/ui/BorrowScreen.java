@@ -246,8 +246,8 @@ final class BorrowScreen {
         said = null;
     }
 
-    /** Another city: nothing asked, nothing typed, nothing said, the choices the screen opens with. */
-    void forget() {
+    /** Another city opened (FinancesScreen.leaveCity()), not a replay's other month of one: nothing asked, nothing typed, nothing said, the choices the screen opens with. Whether More is open is the player's, and stays. */
+    void leaveCity() {
         fin.borrowType = "Term";
         fin.borrowTerm = 10;
         fin.borrowAsk = 0;
@@ -256,10 +256,14 @@ final class BorrowScreen {
         fin.borrowMoney = Currency.FOREIGN_CODE;
         fin.borrowCallable = false;
         fin.borrowCap = Auction.Cap.DEFAULT;
-        fin.borrowMore = false;
         fin.askTypedOver = 0;
         picked = null;
         shown = null;
+        refused = false;
+        saidOf = null;
+        saidIn = 0;
+        // The page's own name follows the ask, as in take().
+        if ("Borrow".equals(fin.financeArea)) fin.financePage = "At home";
         unsay();
     }
 

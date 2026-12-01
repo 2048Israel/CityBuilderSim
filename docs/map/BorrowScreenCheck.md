@@ -1,4 +1,4 @@
-# BorrowScreenCheck.java - 505 lines · 22 methods · 2 constants · harnesses
+# BorrowScreenCheck.java - 512 lines · 22 methods · 2 constants · harnesses
 
 `ham/citybuildersim/BorrowScreenCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -38,7 +38,7 @@
 > 
 >   8. ANOTHER CITY starts with nothing asked, the ticket closed and More folded.
 
-**Uses:** [Borrowing](Borrowing.md) (45), [BorrowBench](BorrowBench.md) (33), [BorrowCheck](BorrowCheck.md) (28), [DebtQuote](DebtQuote.md) (6), [Auction](Auction.md) (3), [FrameBench](FrameBench.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [FollowBench](FollowBench.md) (1), [Founding](Founding.md) (1)
+**Uses:** [Borrowing](Borrowing.md) (47), [BorrowBench](BorrowBench.md) (33), [BorrowCheck](BorrowCheck.md) (28), [DebtQuote](DebtQuote.md) (6), [Auction](Auction.md) (3), [FrameBench](FrameBench.md) (2), [GameFiles](GameFiles.md) (2), [GamePrefs](GamePrefs.md) (2), [Game](Game.md) (1), [CallTree](CallTree.md) (1), [WorldMoneys](WorldMoneys.md) (1), [DebtMoneysCheck](DebtMoneysCheck.md) (1), [FollowBench](FollowBench.md) (1), [Founding](Founding.md) (1)
 
 ## Sections
 
@@ -69,7 +69,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 53 | 453 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
+| 53 | 460 | **type** `public class BorrowScreenCheck` | The borrow screen writes the model's figures and books them: its page (in the panel and wide) and the ticket over the map, in the game's own window (ui/BorrowScreen, ui/BorrowTicket). |
 | 61 | 4 | `static void check(String label, boolean ok)` |  |
 | 66 | 4 | `static void check(String label, boolean ok, String said)` |  |
 | 71 | 15 | `public static void main(String[] args) throws Exception` |  |
@@ -100,7 +100,7 @@
 | 243 | 12 | `static void books(On on) throws Exception` |  |
 | 256 | 7 | `static void month() throws Exception` |  |
 
-### what stands where (lines 264-505)
+### what stands where (lines 264-512)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -108,5 +108,5 @@
 | 270 | 3 | `static boolean apart(double[] a, double[] c)` |  |
 | 274 | 1 | `static String box(double[] d)` |  |
 | 276 | 33 | `static void stands(String at) throws Exception` |  |
-| 311 | 194 | `static void run() throws Exception` | Every check, in the order the header lists them. |
+| 311 | 201 | `static void run() throws Exception` | Every check, in the order the header lists them. |
 

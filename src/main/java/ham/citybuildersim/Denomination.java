@@ -191,9 +191,4 @@ public class Denomination {
         if (saved[0] > 0) unit = saved[0];
         reforms = (int) Math.round(saved[1]);
     }
-
-    public void reset() {
-        unit = 1;
-        reforms = 0;
-    }
 }

@@ -258,8 +258,20 @@ public final class BorrowBench {
 
     /** The window on another city, as a load lands: what the screens keep of the last one put back. */
     public void anotherCity() throws Exception {
-        frame.anotherCity();
+        fx(() -> {
+            PagePictures.call(ui, "leaveTheLastCity");
+            PagePictures.call(ui, "anotherCity");
+            return null;
+        });
         settle();
+    }
+
+    /** A replay's other month of the city on show (UserInterface.replayAnotherMonth()): the frame's nodes let go, and the window drawn. */
+    public void replayMonth() throws Exception {
+        act(() -> {
+            ui.frame.forget(true);
+            ui.redraw();
+        });
     }
 
     /* ----- what a choice is called, and what a quote must be written with ----- */

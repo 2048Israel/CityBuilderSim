@@ -105,8 +105,7 @@ public final class NeedsBench {
     /** The map's picture: the canvas, with its key and its three cards over it - the key (0), the buying card (1), a nation's (2) and the hover's (3) - in the scene; null where not shown. */
     public double[] over(int which) throws Exception {
         return f.read(() -> {
-            List<Node> kids = f.canvas().getParent().getChildrenUnmodifiable();
-            return FrameBench.box(kids.get(kids.size() - 4 + which));
+            return FrameBench.box(map().overCanvas().get(which));
         });
     }
 

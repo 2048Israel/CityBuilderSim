@@ -103,6 +103,11 @@ public final class BorrowTicket {
     /** Another city: closed, and nothing kept. */
     void forget() {
         open = false;
+        redrawn();
+    }
+
+    /** A replay's other month of the same city (Frame.forget()): open as it stands, its nodes made new at the next draw. */
+    void redrawn() {
         pool.forget();
         box.getChildren().clear();
         Pieces.showIf(box, false);

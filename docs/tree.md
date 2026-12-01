@@ -16,6 +16,9 @@ adds its line here, not in `CLAUDE.md`.
         Borrowing.java             the model behind the borrow screen (UX15): the ask, what is on offer and why not, the presets, the terms and moneys with their rates, the one quote (Game's), what it does to the city (its debt, debt to GDP, rate, rating and cash the moment after), and the one door that books the quote shown and nothing else
         BorrowCheck.java           that model: every option's quote Game's own, what it says the quote does what the books say after, every option issued to the cent, a stale quote booking nothing, each preset its getter's, what is not on offer saying why, the months after closing in the money audit
         BorrowScreenCheck.java     the borrow screen in the real window: every tile, term and money pressed on the page (panel and wide) and the ticket and quoted line for line as Game quotes it, the button booking what is shown, the doors between the two, a quote that moved refused, where each stands at three window sizes
+        MapBuildings.java          what the map says of a building and which buildings a page lights (UX5): whose a kind is, a card's figures, the sets - a sector's works, a system's kinds, a need's, one kind's - off the model's getters, read-only
+        MapHooksCheck.java         the map's hooks (UX5): whose each kind is, the card's figures against the getters, what stands where against the painter plot for plot, a click on every kind the window's map draws (ui.MapBench), the card's closing, a set lit and nothing else, the pages' and the needs' sets, the key's fold
+        OpeningPoliciesCheck.java  the opening policies (FO2): the popup on a founding by Found and by Enter, its cards the PROMISES pages' word for word, promises set and started against the same set on the pages, a skip against newGame() save for save, nothing of the last city, a save before the first press, still at 1,536 and 1,920, in the real window (ui.OpeningBench)
         Substations.java           the city's 100 MW district grids and their capital, repair and filled-post costs in the wires' tariff (PW5)
         SubstationCheck.java       both carry edges, grid shortages, peak-growth orders, cost-based bills and the saved closing costs (PW5)
         TownGridCheck.java         power for a small town: the POWER row at the lesser of plants and wires, the 5 MW unit ordered as a town grows past 10 MW, the grid units' posts at the load, the months on the way at the site's pace, and the money audit over them (ASH1)
@@ -41,6 +44,9 @@ adds its line here, not in `CLAUDE.md`.
                                    Copper Refining's Scrap Copper Refineries buy the same way at 70% of
                                    COPPER_SCRAP's export price before they bid for scrap -
                                    CopperRefiningCheck and LongPlaytest hold it
+        OutlivesTheCity.java       the annotation a field of Game carries when the next city finds it (NGR1, 2026-11-30):
+                                   every other field is put back by Game.forgetTheCity() as a city is founded or loaded, and
+                                   NewGameCheck 17-18 hold it
         SimulationEngine.java      the order the month runs in (200 lines - read it whole)
         Sector.java / Sectors.java the template every business extends, and the registry
         CopperBufferCheck.java     CPB1's empty-yard refinery regression: no feed for an undemanded
@@ -983,7 +989,10 @@ adds its line here, not in `CLAUDE.md`.
                                    FoundingScreen.java (New city's page, 0.7.10, one panel since 0.7.21, two
                                    columns on the real Earth since 0.7.121 - its globe and the founding card,
                                    EarthSite's, the globe the map's own since 0.7.135 (GlobeFrame,
-                                   GlobePicture); the record it fills is Founding.java), and ConstructionScreen.java (the Build
+                                   GlobePicture); the record it fills is Founding.java), and OpeningPolicies.java
+                                   (FO2: the popup after it, the PROMISES pages' own cards staged before the
+                                   first month, Start or Skip) with OpeningBench.java (the real window from its
+                                   main menu for OpeningPoliciesCheck), and ConstructionScreen.java (the Build
                                    tab's construction page, 0.7.22), and TimeChart.java (City History's
                                    charts, 0.7.23: pan, zoom, ranges, an overview, named crises, the
                                    decision flags, full screen), and FundScreen.java (the city's fund as a
@@ -1013,7 +1022,10 @@ adds its line here, not in `CLAUDE.md`.
                                    line on top, Esc and the number keys, the zoom in the map's gutter; the rail's minimap,
                                    0.7.134 to UX2, went with it, MiniMapFrame's arithmetic staying for the map) with
                                    FrameBench.java (the real window at 1920x1080 for FrameCheck, the frame read and pressed
-                                   from outside), and NeedsBar.java (UX4, 2026-11-30: the needs sidebar at the window's right
+                                   from outside), and MapCards.java (UX5: the clicked building's card and the lit set's legend over
+                                   the ground, the pages' sets, "On the map") with MapLit.java (the set drawn over the map's own
+                                   picture: outlines, tiles past 4,000 boxes, districts far out) and MapBench.java (the map clicked
+                                   and read in FrameBench's window for MapHooksCheck, UiSteadyCheck and the pictures), and NeedsBar.java (UX4, 2026-11-30: the needs sidebar at the window's right
                                    edge - eleven circles, words and figures, CityNeeds.rings(), each need's one verdict as
                                    Build's and the Services rings read it - the circles alone in the gutter under the wide
                                    sheet) with NeedsBench.java (its handles, and the other screens' rings, for
