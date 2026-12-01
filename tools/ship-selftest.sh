@@ -99,7 +99,7 @@ if [ "$MODE" != timing ] && [ -n "$STUB_TOUCHMAPS" ]; then echo "// regenerated"
 exit "$EXIT"
 EOF
 cp "$SRC/ship.sh" "$TA/main/ship.sh"; chmod +x "$TA/main/ship.sh" "$TA/main/batch-check.sh"
-mkdir -p "$TA/main/tools"; cp "$SRC/tools/gate-report.sh" "$SRC/tools/pick.sh" "$SRC/tools/gate-reuse.sh" "$SRC/tools/gate.sh" "$SRC/tools/gate-process.ps1" "$SRC/tools/bus.sh" "$TA/main/tools/"   # the gate's arithmetic (TM3): files under test
+mkdir -p "$TA/main/tools"; cp "$SRC/tools/gate-report.sh" "$SRC/tools/pick.sh" "$SRC/tools/gate-reuse.sh" "$SRC/tools/gate.sh" "$SRC/tools/gate-id.sh" "$SRC/tools/gate-process.ps1" "$SRC/tools/bus.sh" "$TA/main/tools/"   # the gate's arithmetic (TM3): files under test
 cp "$SRC/tools/gate-record.awk" "$TA/main/tools/"
 for helper in known-reds batch-id; do [ ! -f "$SRC/tools/$helper.sh" ] || cp "$SRC/tools/$helper.sh" "$TA/main/tools/"; done
 cp "$SRC/src/main/java/ham/citybuildersim/KnownReds.java" "$TA/main/src/main/java/ham/citybuildersim/"
@@ -552,7 +552,7 @@ LABEL="...a tag ships"; ok shipped BT1
 LABEL="...and ends in done, tagged and published"; ok last_gate BT1 "^gate BT1 done version=$TAGV outcome=tagged published=yes"
 LABEL="...the batch's own file gating, then shipped with its version"
 ok sh -c "grep '^state BT1 ' '$BUS_LOG' | tr '\n' ';' | grep -q -x 'state BT1 gating;state BT1 shipped version=$TAGV;'"
-LABEL="...and one message, info, to the batch"; ok one_send "send BT1 --kind info --body BT1 shipped as $TAGV"
+LABEL="GB8 ...and no message to the batch: its state says shipped, with the version, and a shipped builder is not woken"; ok sh -c "! grep -q '^send ' '$BUS_LOG'"
 REDS='ZzCheck | exit 1'; for n in $(seq 1 14); do REDS="$REDS;ZzCheck | bus line $n FAIL"; done
 STUB_EXIT=4 STUB_REDS="$REDS;ZzCheck | 14 FAILED" CBS_BUS="$TA/bus-stub" launch BT2
 LABEL="BW1 a stopped gate ends stopped, a new red, published=no"; ok last_gate BT2 '^gate BT2 stopped outcome=new red published=no'
@@ -616,6 +616,55 @@ CBS_BUS="$TA/bus-stub" boxlaunch nobox BXTEST3
 LABEL="GB1 with no gate box answering, the gate mails jerus and runs here"
 ok grep -q -x -F "send jerus --kind info --urgent --body The gate box cannot be reached (nobox): BXTEST3's gate runs on the laptop." "$BUS_LOG"
 LABEL="...and ships"; ok shipped BXTEST3
+# GB8: a first word that is no batch opens nothing, here or on the box: no ssh, no run folder either side, no lock, no bus line.
+printf '#!/bin/sh\necho "$*" >> "$TA/ssh.calls"\nexit 255\n' > "$TA/count-ssh"; chmod +x "$TA/count-ssh"
+snapbox() { { ls -A "$TA/boxhome" "$TA/boxhome/cbs" "$TA/boxhome/cbs/runs" "$TA/laptop" 2>&1; } | sort | cksum; }   # what either side holds, names only
+calls() {   # the call's words, run where the detectors write what this script reads (TA exported to the ssh stub, the bus stub for BUS_LOG)
+    : > "$TA/ssh.calls"; rm -f "$BUS_LOG"
+    TA="$TA" CBS_BUS="$TA/bus-stub" CBS_GATE_SSH="$TA/count-ssh" CBS_GATE_HOST="box nobox" TMP="$TA/laptop" CBS_GATE_MAIN="$TA/main" CBS_ME=builder sh "$@" > "$TA/refuse.out" 2>&1; RC=$?
+}
+refuse() {   # the exit wanted, then the call: that exit, and nothing asked of the box, made, locked or posted
+    W=$1; shift; B=$(snapbox); calls "$@"
+    [ "$RC" = "$W" ] && [ ! -s "$TA/ssh.calls" ] && [ "$(snapbox)" = "$B" ] && [ ! -s "$BUS_LOG" ]
+}
+mkdir -p "$TA/ctl/tools"; cp "$SRC/tools/gate-box.sh" "$SRC/tools/gate-id.sh" "$SRC/tools/bus.sh" "$TA/ctl/tools/"; printf '#!/bin/sh\necho "$*" > "$TA/ctl.ran"\n' > "$TA/ctl/tools/gate.sh"
+control() {   # a real id, through the same detectors, with a stub gate.sh: it asks the box (twice), mails jerus urgent and reaches gate.sh
+    rm -f "$TA/ctl.ran"; calls "$TA/ctl/tools/gate-box.sh" "$1"
+    [ "$(wc -l < "$TA/ssh.calls" | tr -d ' ')" = 2 ] && grep -q -x -F "send jerus --kind info --urgent --body The gate box cannot be reached (box nobox): $1's gate runs on the laptop." "$BUS_LOG" && [ "$(cat "$TA/ctl.ran")" = "$1" ]
+}
+LABEL="GB8 the detectors see what a real id does: BXTEST1 asks the box (two ssh calls), mails jerus urgent and reaches gate.sh"; ok control BXTEST1
+saw() { grep -q -F -- "$1" "$TA/refuse.out"; }
+nobatch() {   # SCRIPT WORD...: exit 2, the word named as no batch, the usage and the look under it
+    S=$1; shift; refuse 2 "$SRC/tools/$S.sh" "$@" && saw "'$1' is no batch" && saw "usage: sh tools/$S.sh ID" && saw 'bash tools/check-box.sh --status'
+}
+helped() { S=$1; shift; refuse 0 "$SRC/tools/$S.sh" "$@" && saw "usage: sh tools/$S.sh ID" && saw 'bash tools/check-box.sh --status' && ! saw 'no batch'; }
+noword() { refuse 2 "$SRC/tools/$1.sh" && saw "usage: sh tools/$1.sh ID"; }
+nothing() { refuse 2 "$SRC/tools/gate-box.sh" "$@" && saw 'nothing was opened'; }   # a word of --nightly or --ensemble that is none
+for s in gate gate-box; do
+    for w in status --status nosuchbatch BXTEST1x --; do
+        LABEL="GB8 $s.sh $w: refused, exit 2, the usage under it, nothing asked of the box, made there or here, locked or mailed"; ok nobatch $s $w
+    done
+    LABEL="GB8 $s.sh status --dry-run: the words after it change nothing"; ok nobatch $s status --dry-run
+    for w in --help -h; do LABEL="GB8 $s.sh $w: the usage and the look, exit 0, nothing opened"; ok helped $s $w; done
+    LABEL="GB8 $s.sh with no word: the usage, exit 2, nothing opened"; ok noword $s
+done
+for w in '--nightly x' '--ensemble' '--ensemble --help' '--ensemble a/b' '--ensemble -x'; do LABEL="GB8 gate-box.sh $w: refused, exit 2, nothing opened"; ok nothing $w; done
+LABEL="GB8 gate-box.sh --ensemble 'a b': a label is a plain name, as ensemble.sh has it"; ok nothing --ensemble 'a b'
+known() { ( HERE=${2:-$SRC/tools}; CBS_GATE_MAIN=${3:-$TA/main}; . "$SRC/tools/gate-id.sh"; gate_known "$1" ); }
+git -C "$TA/origin.git" update-ref refs/heads/batch/RN1-H-M "$(git -C "$TA/origin.git" rev-parse refs/heads/main)"
+LABEL="GB8 a batch is a word whose branch is on origin: BXTEST1, pushed"; ok known BXTEST1
+LABEL="...fetched here or not, and a suffixed id: RN1-H-M, made there just now"; ok known RN1-H-M
+mkdir -p "$TA/idroot/docs/queue" "$TA/idroot/tools"; : > "$TA/idroot/docs/queue/FILEONLY-ship.md"
+LABEL="...or whose ship file is here, branch or none"; ok known FILEONLY "$TA/idroot/tools"
+unknown() { ! known "$@"; }
+for w in status --status --help -x -BXTEST1 nosuchbatch BXTEST1x a.b ''; do
+    LABEL="...and no other word is one: '$w'"; ok unknown "$w"
+done
+LABEL="...and not by another case: bxtest1 and fileonly are none where a loose ref or a file would match them in any case (NTFS)"; ok unknown bxtest1; ok unknown fileonly "$TA/idroot/tools"
+git init -q "$TA/lonely"; git -C "$TA/lonely" remote add origin "$TA/nowhere.git"; git -C "$TA/lonely" -c user.name=t -c user.email=t@example.invalid commit -q --allow-empty -m a; git -C "$TA/lonely" branch batch/LOCALONE; git -C "$TA/lonely" branch batch/-dash
+LABEL="...nor one GitHub cannot be asked of, with no ref of it here: NOPE and --status"; ok unknown NOPE "$SRC/tools" "$TA/lonely"; ok unknown --status "$SRC/tools" "$TA/lonely"
+LABEL="...nor a word that starts with a dash, though a branch of that name is here: -dash"; ok unknown -dash "$SRC/tools" "$TA/lonely"
+LABEL="...but a batch built here is one with no network: its local ref (worktrees share them), in its own case alone"; ok known LOCALONE "$SRC/tools" "$TA/lonely"; ok unknown localone "$SRC/tools" "$TA/lonely"
 # GB2: the nightly through the box, faked: tools/nightly.sh here, and on the box gate-box.sh and bus.sh beside a stub night.
 NB=$TA/nbox/tools; mkdir -p "$NB" "$TA/nhome"; cp "$SRC/tools/gate-box.sh" "$SRC/tools/bus.sh" "$NB/"
 cat > "$NB/nightly.sh" <<'STUB'

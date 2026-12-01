@@ -1223,9 +1223,11 @@ adds its line here, not in `CLAUDE.md`.
                                          (BP1, 2026-10-24)
     tools/check-box.sh                   batch-check.sh's suite, pick or names on the gate box while it is free: the tree
                                          as it stands goes there, the verdict and logs come home; a job that comes stops
-                                         it; --reserve and --release keep new ones off (GB7, 2026-11-29)
+                                         it; --reserve and --release keep new ones off (GB7, 2026-11-29); --status says what runs there (GB8)
     tools/check-box-selftest.sh          every way in, on a faked box and here: one verdict; the box's order, its failures
                                          and what a stopped run leaves; run on both machines after a change (GB7)
+    tools/gate-id.sh                     the first word of a call to gate.sh or gate-box.sh: a batch's id (its branch on origin,
+                                         or its ship file) or the usage and no run opened here or there (GB8, 2026-11-30)
     tools/bus.sh                         the one way to MemWatch's bus: cbs-bus ($CBS_BUS, else MemWatch's own),
                                          nothing where there is none, exit 0 always (BW1, 2026-11-18)
     tools/ship-selftest.sh               ship.sh run against a throwaway local origin with a stub batch-check.sh, so
