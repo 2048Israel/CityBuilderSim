@@ -1,4 +1,4 @@
-# MapBench.java - 679 lines · 84 methods · 13 constants · interface
+# MapBench.java - 702 lines · 87 methods · 13 constants · interface
 
 `ham/citybuildersim/ui/MapBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -17,11 +17,11 @@
 |---:|---|
 | 75 | · the dials and the words a check asserts against |
 | 110 | · the map |
-| 339 | · the card |
-| 394 | · the lit set |
-| 443 | · a sitting recorded and followed (REV-UX5 1) |
-| 523 | · a set lit on a map with no window (REV-UX5 2) |
-| 569 | · the pictures (PagePictures) |
+| 342 | · the card |
+| 397 | · the lit set |
+| 446 | · a sitting recorded and followed (REV-UX5 1) |
+| 546 | · a set lit on a map with no window (REV-UX5 2) |
+| 592 | · the pictures (PagePictures) |
 
 ## Constants
 
@@ -34,12 +34,12 @@
 | 60 | `MapBench.LOOK_MS` | `40` | Between two looks at the map while it is waited for (ms). |
 | 63 | `MapBench.SETTLE_MS` | `120` | A press's frames and layout (ms). |
 | 113 | `MapBench.PLAN_PASSES` | `6` | How many times the districts are walked for a map's plans: a plan waits for its neighbours' and a band's packing for its plans. |
-| 288 | `MapBench.FIND_STEP` | `7` | How far apart the points find() looks at are (px), and how often it looks before it says there is none. |
-| 289 | `MapBench.FIND_TRIES` | `100` |  |
-| 334 | `MapBench.GLOBE_KM_PX` | `12` | Far enough out that the globe's own picture is drawn, in km a pixel. |
-| 515 | `MapBench.REJOIN_MS` | `400` | Between a sitting's stop and its being joined again (ms): the copy's month drawn. |
-| 518 | `MapBench.FOLLOW_LOOK_MS` | `8` | Between two looks at a sitting followed (ms): under the replay's frame. |
-| 614 | `MapBench.PLAN_TRIES` | `600, PLAN_LOOK_MS = 50` | How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. |
+| 291 | `MapBench.FIND_STEP` | `7` | How far apart the points find() looks at are (px), and how often it looks before it says there is none. |
+| 292 | `MapBench.FIND_TRIES` | `100` |  |
+| 337 | `MapBench.GLOBE_KM_PX` | `12` | Far enough out that the globe's own picture is drawn, in km a pixel. |
+| 538 | `MapBench.REJOIN_MS` | `400` | Between a sitting's stop and its being joined again (ms): the copy's month drawn. |
+| 541 | `MapBench.FOLLOW_LOOK_MS` | `8` | Between two looks at a sitting followed (ms): under the replay's frame. |
+| 637 | `MapBench.PLAN_TRIES` | `600, PLAN_LOOK_MS = 50` | How many times a picture looks whether the map's plans are drawn, PLAN_LOOK_MS apart, before it goes without. |
 
 ## Fields (state)
 
@@ -48,17 +48,17 @@
 | 65 | `public final FrameBench frame` |  |
 | 66 | `private final Game g` |  |
 | 67 | `private final UserInterface ui` |  |
-| 459 | `private List<double[]> views` |  |
-| 527 | `private final MapLit lit` |  |
-| 528 | `private final Canvas canvas` |  |
-| 529 | `private final MapFrame f` |  |
-| 530 | `private final CityMap map` |  |
+| 462 | `private List<double[]> views` |  |
+| 550 | `private final MapLit lit` |  |
+| 551 | `private final Canvas canvas` |  |
+| 552 | `private final MapFrame f` |  |
+| 553 | `private final CityMap map` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 42 | 638 | **type** `public final class MapBench` | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where it is drawn, and the card, the lit set and their words read as they stand. |
+| 42 | 661 | **type** `public final class MapBench` | The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the canvas clicked where it is drawn, and the card, the lit set and their words read as they stand. |
 | 69 | 5 | `public MapBench(Game g) throws Exception` |  |
 
 ### the dials and the words a check asserts against (lines 75-109)
@@ -78,7 +78,7 @@
 | 107 | 1 | `public UserInterface window()` | The window, and its parts that stand only where it is shown: the frame, the alerts' row, the needs' bar, the cards, the lit set and the map. |
 | 108 | 1 | `public List<Object> shownParts()` |  |
 
-### the map (lines 110-338)
+### the map (lines 110-341)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -96,89 +96,92 @@
 | 229 | 11 | `public void drag(double sx, double sy, double dx, double dy) throws Exception` | The ground dragged from a point by (dx, dy), as the mouse does: half of it and the whole in one frame - the log keeps the first alone - then, a frame later, a point where it already is, which the log keeps too. |
 | 241 | 1 | `private void dragging(EventType<MouseEvent> type, double sx, double sy) throws Exception` |  |
 | 243 | 5 | `private void fireDrag(EventType<MouseEvent> type, double sx, double sy)` |  |
-| 250 | 5 | `public void hold(javafx.scene.input.KeyCode key, long ms) throws Exception` | A key held for a time (ms), as the keyboard does. |
-| 256 | 3 | `private void key(EventType<javafx.scene.input.KeyEvent> type, javafx.scene.input.KeyCode key) throws Exception` |  |
-| 261 | 1 | **type** `public record Found(CityMap.Standing building, double[] at)` | A building the view draws and the point of the canvas it is at. |
-| 264 | 22 | `public Found find(Set<CityMap.Standing> not) throws Exception` | The smallest building of the view that is none of these and of a kind the city has, at a point where nothing lies over the canvas, its tile waited for; or null. |
-| 291 | 3 | `private static MouseEvent mouse(EventType<MouseEvent> type, double x, double y, boolean down)` |  |
-| 295 | 5 | `private Canvas canvas()` |  |
-| 302 | 9 | `public int[][] picture() throws Exception` | The canvas as drawn: {its width}, its pixels. |
-| 313 | 6 | `public double[] view() throws Exception` | The view's centre and scale: {x, y, scale}; null on the globe. |
-| 321 | 3 | `public double[] boxOf(CityMap.Standing s) throws Exception` | A building's box on the canvas, {left, top, right, bottom}, or null when it is off the view. |
-| 326 | 6 | `public void toGlobe() throws Exception` | The globe brought over the plane, its far tier (the city on Earth); lookAt() comes back from it. |
-| 337 | 1 | `public int level() throws Exception` | The level the view is drawn at (MapFrame.level()); -1 on the globe. |
+| 250 | 1 | `public void focus() throws Exception` | The window given the focus, as its peer tells it, whatever else the machine has in front: a window without it lets every key go (EDL1). |
+| 253 | 5 | `public void hold(javafx.scene.input.KeyCode key, long ms) throws Exception` | A key held for a time (ms), as the keyboard does. |
+| 259 | 3 | `private void key(EventType<javafx.scene.input.KeyEvent> type, javafx.scene.input.KeyCode key) throws Exception` |  |
+| 264 | 1 | **type** `public record Found(CityMap.Standing building, double[] at)` | A building the view draws and the point of the canvas it is at. |
+| 267 | 22 | `public Found find(Set<CityMap.Standing> not) throws Exception` | The smallest building of the view that is none of these and of a kind the city has, at a point where nothing lies over the canvas, its tile waited for; or null. |
+| 294 | 3 | `private static MouseEvent mouse(EventType<MouseEvent> type, double x, double y, boolean down)` |  |
+| 298 | 5 | `private Canvas canvas()` |  |
+| 305 | 9 | `public int[][] picture() throws Exception` | The canvas as drawn: {its width}, its pixels. |
+| 316 | 6 | `public double[] view() throws Exception` | The view's centre and scale: {x, y, scale}; null on the globe. |
+| 324 | 3 | `public double[] boxOf(CityMap.Standing s) throws Exception` | A building's box on the canvas, {left, top, right, bottom}, or null when it is off the view. |
+| 329 | 6 | `public void toGlobe() throws Exception` | The globe brought over the plane, its far tier (the city on Earth); lookAt() comes back from it. |
+| 340 | 1 | `public int level() throws Exception` | The level the view is drawn at (MapFrame.level()); -1 on the globe. |
 
-### the card (lines 339-393)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 342 | 1 | `public CityMap.Standing opened() throws Exception` | The building whose card is open, or null. |
-| 345 | 1 | `public CityMap.Standing marked() throws Exception` | The building outlined in white, or null. |
-| 348 | 1 | `public double[] cardBox() throws Exception` | The card's box on the canvas, {x, y, width, height}, or null while it is not shown. |
-| 351 | 1 | `public List<String> cardWords() throws Exception` | The card's words, in order. |
-| 354 | 7 | `public String cardIcon() throws Exception` | The card's icon, as its outline's path. |
-| 363 | 1 | `public double[] legendBox() throws Exception` | The lit legend's box on the canvas, {x, y, width, height}, or null while it is not shown. |
-| 366 | 1 | `public List<String> legendWords() throws Exception` | The lit legend's words, in order. |
-| 368 | 3 | `private static double[] placed(Region r)` |  |
-| 372 | 6 | `private static List<String> words(Node box)` |  |
-| 380 | 10 | `public void press(boolean legend, String words) throws Exception` | The card's, or the lit legend's, label that starts with these words clicked: "×", a link. |
-| 392 | 1 | `public String doorOf(BuildingsTemplate t) throws Exception` | The link a kind's card has: its words. |
-
-### the lit set (lines 394-442)
+### the card (lines 342-396)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 397 | 1 | `public MapBuildings.Lit lit() throws Exception` | What is lit, or null. |
-| 400 | 1 | `public List<CityMap.Standing> outlined() throws Exception` | The buildings the last frame outlined... |
-| 403 | 1 | `public int[] tinted() throws Exception` | ...and how many tiles and districts it tinted: {tiles, districts}. |
-| 406 | 1 | `public void light(MapBuildings.Lit set) throws Exception` | A set lit on the ground by hand, as a page's "On the map" does. |
-| 409 | 5 | `public boolean lightNeed(CityNeeds.Need need) throws Exception` | A need lit, as the sidebar's will be (UX4): whether any building answers it. |
-| 416 | 1 | `public void putOut() throws Exception` | ...and put out. |
-| 419 | 1 | `public MapBuildings.Lit pageSet() throws Exception` | What the page on show would light, or null. |
-| 422 | 1 | `public void openBooks(Sector s) throws Exception` | A business's books opened on their first page. |
-| 425 | 1 | `public void openInfrastructure(String page) throws Exception` | An infrastructure page opened. |
-| 428 | 6 | `public void order(String name, long n) throws Exception` | A kind's order on Build set to a number, the page drawn again. |
-| 436 | 1 | `public void keyHead() throws Exception` | The map's key's own head clicked, where it folds. |
-| 438 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
+| 345 | 1 | `public CityMap.Standing opened() throws Exception` | The building whose card is open, or null. |
+| 348 | 1 | `public CityMap.Standing marked() throws Exception` | The building outlined in white, or null. |
+| 351 | 1 | `public double[] cardBox() throws Exception` | The card's box on the canvas, {x, y, width, height}, or null while it is not shown. |
+| 354 | 1 | `public List<String> cardWords() throws Exception` | The card's words, in order. |
+| 357 | 7 | `public String cardIcon() throws Exception` | The card's icon, as its outline's path. |
+| 366 | 1 | `public double[] legendBox() throws Exception` | The lit legend's box on the canvas, {x, y, width, height}, or null while it is not shown. |
+| 369 | 1 | `public List<String> legendWords() throws Exception` | The lit legend's words, in order. |
+| 371 | 3 | `private static double[] placed(Region r)` |  |
+| 375 | 6 | `private static List<String> words(Node box)` |  |
+| 383 | 10 | `public void press(boolean legend, String words) throws Exception` | The card's, or the lit legend's, label that starts with these words clicked: "×", a link. |
+| 395 | 1 | `public String doorOf(BuildingsTemplate t) throws Exception` | The link a kind's card has: its words. |
 
-### a sitting recorded and followed (REV-UX5 1) (lines 443-522)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 446 | 6 | `public void recording(boolean on) throws Exception` | "Record this city" on or off, and the window's input log with it: open, or written and closed. |
-| 454 | 1 | **type** `public record Followed(CityMap.Standing card, double[] plot, double[] view)` | A card Follow had open, in turn (null for none), the plot under the logged point it was opened at as the copy's view stood then, {x, y}, and that view, {x, y, scale}. |
-| 457 | 1 | `public List<double[]> followedViews()` | Every view the ground had in the last sitting followed, in turn, {x, y, scale}. |
-| 462 | 25 | `public List<Followed> follow(Path folder, int month, List<double[]> points) throws Exception` | A recording entered in the window and followed from a month by the replay's own clock, until its log ends: each card it had open in turn, with the plot under the next of the points. |
-| 489 | 24 | `public CityMap.Standing[] rejoined(Path folder, int month, CityMap.Standing but) throws Exception` | A recording followed from a month until the copy has a card open that is neither none nor {@code but}, stopped there, mid-month, and joined again: the card at the stop and the one as it was joined. |
-| 521 | 1 | `public void leaveReplay() throws Exception` | The replay left. |
-
-### a set lit on a map with no window (REV-UX5 2) (lines 523-568)
+### the lit set (lines 397-445)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 526 | 39 | **type** `public static final class Sheet` | A lit set drawn over a map on a canvas of its own, as the window's frame draws it: what a frame costs and what it drew, with no window and no city's month. |
-| 532 | 4 | `public Sheet(CityMap map, MapBuildings.Lit set)` _(in MapBench.Sheet)_ |  |
-| 538 | 4 | `public Sheet(CityMap map, MapBuildings.Lit set, int most)` _(in MapBench.Sheet)_ | ...with its own line between the buildings outlined and their tiles tinted. |
-| 544 | 11 | `public double frame(double x, double y, double scale) throws Exception` _(in MapBench.Sheet)_ | One frame with the view on a plot at a scale: its time (ms). |
-| 556 | 1 | `public int level()` _(in MapBench.Sheet)_ |  |
-| 557 | 1 | `public List<CityMap.Standing> outlined()` _(in MapBench.Sheet)_ |  |
-| 558 | 1 | `public int tiles()` _(in MapBench.Sheet)_ |  |
-| 559 | 1 | `public int districts()` _(in MapBench.Sheet)_ |  |
-| 561 | 1 | `public double[] inView()` _(in MapBench.Sheet)_ | The plots in view: {left, top, right, bottom}. |
-| 563 | 1 | `public boolean sees(CityMap.Standing s)` _(in MapBench.Sheet)_ | Whether any of a box of plots is in view. |
-| 567 | 1 | `public static int mostBoxes()` | The most buildings outlined one by one in a view. |
+| 400 | 1 | `public MapBuildings.Lit lit() throws Exception` | What is lit, or null. |
+| 403 | 1 | `public List<CityMap.Standing> outlined() throws Exception` | The buildings the last frame outlined... |
+| 406 | 1 | `public int[] tinted() throws Exception` | ...and how many tiles and districts it tinted: {tiles, districts}. |
+| 409 | 1 | `public void light(MapBuildings.Lit set) throws Exception` | A set lit on the ground by hand, as a page's "On the map" does. |
+| 412 | 5 | `public boolean lightNeed(CityNeeds.Need need) throws Exception` | A need lit, as the sidebar's will be (UX4): whether any building answers it. |
+| 419 | 1 | `public void putOut() throws Exception` | ...and put out. |
+| 422 | 1 | `public MapBuildings.Lit pageSet() throws Exception` | What the page on show would light, or null. |
+| 425 | 1 | `public void openBooks(Sector s) throws Exception` | A business's books opened on their first page. |
+| 428 | 1 | `public void openInfrastructure(String page) throws Exception` | An infrastructure page opened. |
+| 431 | 6 | `public void order(String name, long n) throws Exception` | A kind's order on Build set to a number, the page drawn again. |
+| 439 | 1 | `public void keyHead() throws Exception` | The map's key's own head clicked, where it folds. |
+| 441 | 4 | `private static void walk(Node n, java.util.function.Consumer<Node> each)` |  |
 
-### the pictures (PagePictures) (lines 569-679)
+### a sitting recorded and followed (REV-UX5 1) (lines 446-545)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 572 | 4 | `static void pictureCard(UserInterface ui, Game g)` | The ground with a card open: the first elementary school the map draws, else its first building of the city's, else any. |
-| 577 | 15 | `private static void openCard(UserInterface ui, Game g)` |  |
-| 594 | 8 | `static void pictureLit(UserInterface ui, Game g)` | The ground with a business's works lit, as "On the map" on its books leaves it. |
-| 604 | 8 | `static void picturePanel(UserInterface ui, Game g)` | A business's books in the panel beside the map, its works lit (mockup 2): the books given a narrow form for the picture. |
-| 617 | 9 | `private static void whenPlanned(Game g, int tries, Runnable then)` | Run on the FX thread once the map's every plan is drawn: the window's worker may have one in hand. |
-| 628 | 10 | `private static void onWorks(UserInterface ui, Game g, Sector s)` | The view at the middle scale on the first of a business's works the map draws. |
-| 640 | 6 | `private static void clear(UserInterface ui)` | The window before one of these pictures: the replay's picture alone let go, no page narrow but the game's own, nothing open on the map. |
-| 648 | 15 | `private static Sector books(Game g)` | The business whose books are drawn: -Dpictures.sector=, else the one with the most buildings on the map, the landlords' homes aside. |
-| 665 | 14 | `private static CityMap.Standing middle(Game g, BuildingsTemplate t)` | A kind's building nearest the middle of what the city's map draws of it, or null. |
+| 449 | 6 | `public void recording(boolean on) throws Exception` | "Record this city" on or off, and the window's input log with it: open, or written and closed. |
+| 457 | 1 | **type** `public record Followed(CityMap.Standing card, double[] plot, double[] view)` | A card Follow had open, in turn (null for none), the plot under the logged point it was opened at as the copy's view stood then, {x, y}, and that view, {x, y, scale}. |
+| 460 | 1 | `public List<double[]> followedViews()` | Every view the ground had in the last sitting followed, in turn, {x, y, scale}. |
+| 465 | 25 | `public List<Followed> follow(Path folder, int month, List<double[]> points) throws Exception` | A recording entered in the window and followed from a month by the replay's own clock, until its log ends: each card it had open in turn, with the plot under the next of the points. |
+| 492 | 1 | `public double[] logged() throws Exception` | The ground's view as the log takes it: {1, latitude, longitude, km a pixel, roll} on the globe, {0, x, y, scale, 0} on the plane. |
+| 495 | 15 | `public List<double[]> followGround(Path folder, int month) throws Exception` | A recording entered in the window and followed from a month by the replay's own clock until its log ends: every view of logged() the ground had on the way, in turn. |
+| 512 | 24 | `public CityMap.Standing[] rejoined(Path folder, int month, CityMap.Standing but) throws Exception` | A recording followed from a month until the copy has a card open that is neither none nor {@code but}, stopped there, mid-month, and joined again: the card at the stop and the one as it was joined. |
+| 544 | 1 | `public void leaveReplay() throws Exception` | The replay left. |
+
+### a set lit on a map with no window (REV-UX5 2) (lines 546-591)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 549 | 39 | **type** `public static final class Sheet` | A lit set drawn over a map on a canvas of its own, as the window's frame draws it: what a frame costs and what it drew, with no window and no city's month. |
+| 555 | 4 | `public Sheet(CityMap map, MapBuildings.Lit set)` _(in MapBench.Sheet)_ |  |
+| 561 | 4 | `public Sheet(CityMap map, MapBuildings.Lit set, int most)` _(in MapBench.Sheet)_ | ...with its own line between the buildings outlined and their tiles tinted. |
+| 567 | 11 | `public double frame(double x, double y, double scale) throws Exception` _(in MapBench.Sheet)_ | One frame with the view on a plot at a scale: its time (ms). |
+| 579 | 1 | `public int level()` _(in MapBench.Sheet)_ |  |
+| 580 | 1 | `public List<CityMap.Standing> outlined()` _(in MapBench.Sheet)_ |  |
+| 581 | 1 | `public int tiles()` _(in MapBench.Sheet)_ |  |
+| 582 | 1 | `public int districts()` _(in MapBench.Sheet)_ |  |
+| 584 | 1 | `public double[] inView()` _(in MapBench.Sheet)_ | The plots in view: {left, top, right, bottom}. |
+| 586 | 1 | `public boolean sees(CityMap.Standing s)` _(in MapBench.Sheet)_ | Whether any of a box of plots is in view. |
+| 590 | 1 | `public static int mostBoxes()` | The most buildings outlined one by one in a view. |
+
+### the pictures (PagePictures) (lines 592-702)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 595 | 4 | `static void pictureCard(UserInterface ui, Game g)` | The ground with a card open: the first elementary school the map draws, else its first building of the city's, else any. |
+| 600 | 15 | `private static void openCard(UserInterface ui, Game g)` |  |
+| 617 | 8 | `static void pictureLit(UserInterface ui, Game g)` | The ground with a business's works lit, as "On the map" on its books leaves it. |
+| 627 | 8 | `static void picturePanel(UserInterface ui, Game g)` | A business's books in the panel beside the map, its works lit (mockup 2): the books given a narrow form for the picture. |
+| 640 | 9 | `private static void whenPlanned(Game g, int tries, Runnable then)` | Run on the FX thread once the map's every plan is drawn: the window's worker may have one in hand. |
+| 651 | 10 | `private static void onWorks(UserInterface ui, Game g, Sector s)` | The view at the middle scale on the first of a business's works the map draws. |
+| 663 | 6 | `private static void clear(UserInterface ui)` | The window before one of these pictures: the replay's picture alone let go, no page narrow but the game's own, nothing open on the map. |
+| 671 | 15 | `private static Sector books(Game g)` | The business whose books are drawn: -Dpictures.sector=, else the one with the most buildings on the map, the landlords' homes aside. |
+| 688 | 14 | `private static CityMap.Standing middle(Game g, BuildingsTemplate t)` | A kind's building nearest the middle of what the city's map draws of it, or null. |
 
