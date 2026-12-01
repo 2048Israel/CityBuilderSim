@@ -200,6 +200,25 @@ public final class NewUnit {
         return gen > 0 ? Math.max(0, gen - getElectricityConsumption()) : 0;
     }
 
+    /** kW it draws at an activity (PL1), as BuildingsTemplate.drawAt() reads it: its template's standing share of its own draw. */
+    private double drawAt(double activity) { return getElectricityConsumption() * PowerDraw.factor(template, activity); }
+
+    /** kW it buys from the grid at an activity, as BuildingsTemplate.powerBought(activity) reads it. */
+    public double powerBought(double activity) {
+        if (recipe == null) return template.powerBought(activity);
+        if (PowerDraw.activity(activity) >= 1) return powerBought();
+        double gen = getGen();
+        return gen > 0 ? Math.max(0, drawAt(activity) - gen * PowerDraw.activity(activity)) : drawAt(activity);
+    }
+
+    /** kW it sells the grid at an activity, as BuildingsTemplate.powerSold(activity) reads it. */
+    public double powerSold(double activity) {
+        if (recipe == null) return template.powerSold(activity);
+        if (PowerDraw.activity(activity) >= 1) return powerSold();
+        double gen = getGen();
+        return gen > 0 ? Math.max(0, gen * PowerDraw.activity(activity) - drawAt(activity)) : 0;
+    }
+
     public Map<Good, Double> goodsMade() { return recipe == null ? template.goodsMade() : made; }
 
     public Map<Good, Double> goodsUsed() { return recipe == null ? template.goodsUsed() : used; }

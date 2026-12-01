@@ -1,6 +1,6 @@
 # IndustryView.java - 883 lines · 64 methods · 6 constants · model
 
-`ham/citybuildersim/IndustryView.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/IndustryView.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Each materials industry's month as a picture (0.7.141, batch I11;
 > docs/studies/spec-materials.md 2.13): where what it worked came from - its
@@ -134,7 +134,7 @@
 | 295 | 1 | `public boolean weighed()` _(in IndustryView.Unit)_ | Whether the plan weighs one more of it. |
 | 297 | 1 | `public double earnsOnCost()` _(in IndustryView.Unit)_ | What one more would earn a month on its cost (the plan's score); NaN for one it does not weigh. |
 | 299 | 1 | `public SpreadPlanner.Gate gate()` _(in IndustryView.Unit)_ | The first gate one more fails; null when it passes them all, or is not weighed. |
-| 312 | 4 | **type** `public record Power(double made, double drawn, double bought, double sold, double soldValue)` | The power an industry's works make, draw and trade with the grid, kW at nameplate (Sector, THE POWER ITS WORKS MAKE THEMSELVES). |
+| 312 | 4 | **type** `public record Power(double made, double drawn, double bought, double sold, double soldValue)` | The power an industry's works make, draw and trade with the grid, kW at the activity the month settled (Sector, THE POWER ITS WORKS MAKE THEMSELVES; PL1). |
 | 314 | 1 | `public boolean makes()` _(in IndustryView.Power)_ | Whether its works make any power. |
 | 324 | 1 | **type** `public record Lorries(double vans, double needed, double diesel)` | The lorries an industry keeps for its tonnes (Sector, THE FLEET). |
 | 347 | 46 | **type** `public record View(Sector sector, Roof roof, boolean counted, double rate, long standing, long onSite, List...` | An industry's month. |
