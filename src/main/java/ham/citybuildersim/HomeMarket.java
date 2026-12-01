@@ -787,17 +787,18 @@ public final class HomeMarket {
     /**
      * RESERVE (HO1-G, 2026-12-01): what Real Estate asks a home of a class to fetch before it sells one. What the home is worth let
      * (V_L), at the year's mean of the class's empty homes; or, while it would put another up, what that costs today (title()) if it
-     * is more: the whole difference while the class is no emptier than NATURAL_VACANCY over the year, none of it at twice that, the
-     * part between.
+     * is more: the whole difference while the class is no emptier than NATURAL_VACANCY over the year, none of it at twice that
+     * (estimated), the part between.
      * WHY: this was the month's V_L alone, the month's ask at the month's occupancy, which sinks under cost with the rents in a slump:
-     * the company sold its homes at 47-92% of their cost (a loss of .1 to .4% of GDP a year in the early slumps) while it put new ones
-     * up at the whole of it. A builder in a slump cuts about 5-6% off a price with a fifth of margin in it (NAHB, 2025), and a seller
-     * facing a loss asks more and waits (Genesove and Mayer 2001): nobody sells under the cost of what they mean to build again. Where
-     * homes stand empty for good nobody would put another up, and there a home does fetch less than one costs to build (Glaeser and
-     * Gyourko 2005), so there the company sells at what it is worth let.
+     * the company sold its homes at 47-92% of their cost (a loss of .1 to .4% of GDP a year in two towns' early slumps: measured,
+     * docs/queue/HO1-notes.md, "HO1-G settled", 5) while it put new ones up at the whole of it. A builder in a slump cuts about 5-6% off
+     * a price with a fifth of margin in it (NAHB, 2025), and a seller facing a loss asks more and waits (Genesove and Mayer 2001):
+     * nobody sells under the cost of what they mean to build again. Where homes stand empty for good nobody would put another up, and
+     * there a home does fetch less than one costs to build (Glaeser and Gyourko 2005), so there the company sells at what it is worth let.
      */
     private double reserve(MonthContext m, Info i) {
-        double empty = row(i).empty, v = vL(i, 1 - empty, m.rateMove()), cost = i.title();
+        ClassRow r = classes.get(i.key);                    // (a reading makes no row)
+        double empty = r == null ? 0 : r.empty, v = vL(i, 1 - empty, m.rateMove()), cost = i.title();
         return cost > v ? v + (cost - v) * Math.max(0, Math.min(1, 2 - empty / NATURAL_VACANCY)) : v;
     }
 
@@ -806,7 +807,6 @@ public final class HomeMarket {
         Info i = infos(game).get(key);
         return i == null ? 0 : reserve(new MonthContext(game, infos(game)), i);
     }
-
 
     /** Real Estate's cash above SPARE_MONTHS of what its own homes cost to operate. */
     double spareCash(Game game, Map<Key, Info> infos) {

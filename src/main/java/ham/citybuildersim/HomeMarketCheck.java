@@ -5695,6 +5695,7 @@ public class HomeMarketCheck {
         double owned = inv.owned(k, RE_OWNER);
         inv.transfer(k, RE_OWNER, HH_OWNER, owned, owned);
         setQuote(hm, k, 1.5 * vL);
+        setEmpty(hm, k, .05);
         boolean holdsOver = true;
         for (int m = 1; m <= 12; m++) {
             hm.list(g, hm.infos(g));
@@ -5703,8 +5704,9 @@ public class HomeMarketCheck {
         }
         check("fixture: Real Estate holds none of the class (" + inv.owned(k, RE_OWNER) + ")", inv.owned(k, RE_OWNER) < 1e-9);
         check("a quote OVER V_L with no home of Real Estate's to list, nothing sought: it holds for a year", holdsOver);
+        check("...and where it holds none the year's mean of its empty homes stands as it was, a number (" + hm.classRow(k).empty + ")", hm.classRow(k).empty == .05);
 
-        // ---- a class Real Estate does not list (its quote under V_L) still registers the funded demand for it, and comes to market when the quote passes V_L
+        // ---- a class Real Estate does not list (its quote under V_L) still registers the funded demand for it, and comes to market when the quote passes what Real Estate would take
         Game s = leanCity("home-market-shadow");
         HomeMarket sm = marketOf(s);
         sm.strikeCharges(s);
@@ -5738,7 +5740,7 @@ public class HomeMarketCheck {
         while (climbing <= 1) { climbing *= 1 + eps / lag; expected++; }
         check("a thousand funded households look for a class Real Estate does not list: nothing is listed, nothing is bought (a shadow offers no home)", noPurchase);
         check("...the demand is read: each month the quote steps up by EPS / QUOTE_LAG of the full pressure, more than the lean to V_L alone (" + dull + ") does", steps);
-        check("...the class comes to market in the month after its quote passes V_L (" + expected + " months of demand, listed in month " + comes + "), and not before", comes == expected + 1 && listsWhenOver);
+        check("...the class comes to market in the month after its quote passes what Real Estate would take, V_L here (" + expected + " months of demand, listed in month " + comes + "), and not before", comes == expected + 1 && listsWhenOver);
 
         // ---- in a slump (the home worth less let than it costs, none empty over the year) the unlisted class is weighed at its cost: demand that could pay only less is not heard, and it comes to market over its cost and not over V_L
         HousingMarket sRents = s.getSectors().realEstate().housingMarket();
