@@ -409,6 +409,20 @@ hashes and both commits: `target/ht1-h/resume-baselines/RailDepotCheck/`
 `run-1`, `run-2`, `run-3` (each `exit` is 0). The registry stays untouched
 on this branch; both keys leave through the ship file's normal retirement.
 
+### ForeignDebtCheck — one row retired, no source mend
+
+The unchanged three-year serial schedule assertion executes green in three
+complete named harness runs on model `0b0ed123e`. Each wrapper is terminal
+exit 0, including Maps and Stale 0 firm. Branch commits are retained in
+each receipt (the only intervening change was RailDepot's retirement notes);
+the harness source hash is unchanged throughout. Calls used laptop
+admission while HO1 held the box, without forcing a JVM through a memory wait.
+★ Retire this current-main-green exemption under the resume instruction;
+do not apply the speculative bidder-backing mend proposed before running it.
+Evidence: `target/ht1-h/resume-baselines/ForeignDebtCheck/run-1`, `run-2`,
+`run-3`, each with `commits.txt`, `source-sha256.txt`, `exit`, `wrapper.log`
+and fresh complete `checks/`. No registry edit on this branch.
+
 ## Checks and integration
 
 ### Successor / 0.9.245 integration — 2026-12-01
