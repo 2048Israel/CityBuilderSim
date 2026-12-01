@@ -19,7 +19,9 @@ The brief's account holds, and four things beyond it:
   read of it, and `LandMap.Quotes` cancels a hover's quote with `cancel(true)`: one interrupted read closed the file for the rest of
   the run, every reader after it meeting `ClosedChannelException`. A latent bug on main (harness section 3, red there).
 - **On Windows a channel's positional read takes the channel's own position lock**, so one channel made one read wait for another
-  even with the `EarthData` lock gone. Reads have a small pool of channels, one a reading thread.
+  even with the `EarthData` lock gone; **and an interrupt of a thread in a channel's read waits there for the read to come back** (REV-MWT1:
+  `implCloseChannel`, `NativeThreadSet.signalAndWait`), so a pool of channels left the screen's thread waiting on the disk in a hover's
+  `cancel(true)`. Reads have a small pool of plain file handles, one a reading thread, which know nothing of interrupts.
 - **`EarthData.identity()` took the same lock**, so the globe's frame, which asks it every frame (`GlobePicture.best()`), waited too.
 - **The drawing read the ground as well as the fields.** A tile painted for the first time read its terrain and its relief (the
   planet's file) on the screen's thread. The harness's cold city found the relief's read after the terrain's had been moved.
@@ -33,17 +35,21 @@ The brief's account holds, and four things beyond it:
   landmass grids have their own small locks and are ready after the first asking. `EarthTerrain`'s, `CityLand`'s, `World`'s and
   `EarthData`'s other memories are `EarthMemory`, one small class: looked up with no lock, never held over a read, let go a sixteenth at a
   time past its most (the bound is the one that was; the order past it is the least recently asked for).
-- **`FileSource`**: a pool of channels, each thread alone on its own while it reads; a channel shut by an interrupt is replaced and the
-  read made again, the interrupt kept for after; a channel opened later has to be of the file's first size and time, else a plain error.
+- **`FileSource`**: a pool of `RandomAccessFile`s, each thread alone on its own while it reads; an interrupt shuts none and who interrupts
+  waits for nothing; a handle opened later has to be of the file's first size and time, else a plain error.
 - **Priorities.** No lock of the Earth's is held at the least priority: a thread that takes one - the cache's for a look-up, a world's
   build, the geology, the ranking, `KEPT_EARTH` - is lifted to normal while it has it (`EarthMemory.ceiling()`), whoever it is, and put
   back after. A tile's read is no lock: it is made at the reader's own priority, and **the first that waits for that tile and is not at the
   least itself lifts the reader until it is read** (`EarthData.Reading`, priority inheritance). So a land quote's rows stay at the least
-  priority (WN5d) but for a look-up's lift. The map's worker and the picture's threads are normal.
+  priority (WN5d) but for a look-up's lift. The picture's threads are at the least priority as main's were (its askers are told at normal);
+  the map's worker is normal.
 - **`GlobePicture`**: the picture is asked for when the view is on the globe, or within four notches of it **and further out than the map
   opened** (`MapView.pictureUp()`); not as the city opens. Once a city's map has been open in the run it is made on a quarter of the cores
-  (one at least), and a picture begun on the founding screen gives threads back when a city opens; on the founding screen, before any
-  city, on every core, as now. Section 4's star 3.
+  (one at least), and a picture begun on the founding screen gives its threads back when a city opens; on the founding screen, before any
+  city, on every core, as now. It is made in bands of one degree, 180 of them (ten degrees, 18, on main and at the first review: all 18 begun
+  at once on 18 threads and more, so a picture begun on the founding screen kept them). The texels are the same byte for byte at 10, 5, 2 and
+  1 degrees, and the cost is main's: on the box, one thread, 12' then 4', 6.7 and 7.5 s in tens against 6.4 and 8.2 in ones; eight threads, 1.5
+  and 1.6 s against 1.2 and 1.4; the longest band 1.2 s against 0.15. Section 4's star 3.
 - **The deposits** (`DepositMarks`): the world's part of a search, each cell's fields, is read by the map's worker and kept; the city's
   part is done in the drawing by the one method that always did it. Until the cells come back the deposits found last for this city are
   drawn; then the view is drawn for that alone. A deposits' search for the middle views is the same class (`Near`). A replay's move, which
@@ -54,10 +60,14 @@ The brief's account holds, and four things beyond it:
 
 ## 3. The checks
 
-`MapWaitCheck` (new; registered in `HARNESSES` and `DISPLAY`; 118 assertions, 13 s on the box, 35 s here with six builders): a read is
+`MapWaitCheck` (new; registered in `HARNESSES` and `DISPLAY`; 138 assertions, 20 s on the box): a read is
 held at a tap on the file (`EarthData.Tap`, package-private) for as long as the check needs, so every verdict is an order of events and no
 time. Sections 1 the reads, 2 the bytes, the bound and the counts, 3 failure and interrupt, 4 the priorities, 5 the picture, 6 the
 deposits, 7 the window (Monocle, off the screen: no window on the laptop's screen).
+
+After the review (section 6) section 5 has the picture's own job list on 20 threads, all in a band when the city opens, 5 at most going on;
+section 3 has the handles counted (one, through 500 reads of a thread interrupted all the while); section 4 holds each of the seven locks
+and reads the priority a thread of least priority waits at for it, and holds a world's build in a read (it sampled it before).
 
 **Two existing harnesses went red on the first building, and both were right** (their findings mended, no assertion loosened but as said):
 
@@ -73,15 +83,18 @@ Mutations, each red, run on the box over the branch's classes (the limits cut to
 
 | mutation | red |
 |---|---|
-| m01 the read and the inflate under the cache's lock (main's blob) | 7 |
+| m01 the read and the inflate under the cache's lock (main's blob) | 11 |
 | m02 no single flight | 11 |
-| m03 a failed read keeps its key; m04 a failed read leaves the waiters; m05 a waiter's interrupt lost | 6; 5; 1 |
-| m06 one channel (main's); m07 a file changed under the game read on | 4; 1 |
+| m03 a failed read keeps its key; m04 a failed read leaves the waiters; m05 a waiter's interrupt lost | 11; 5; 1 |
+| m06 interruptible handles (the first review's); m07 a file changed under the game read on; m10 one handle | 4; 1; 4 |
 | m08 the bound twice; m09 the inflations not all counted | 5; 2 |
-| m11 a waiter lifts nobody; m44 any waiter lifts; m42 every read lifted (the first building's, which the first `LandNationsCheck` line caught); m45 not put back after a lift | 1; 1; 3; 3 |
-| m12 a memory kept in at the least; m13 a world's build at the least; m14 not back to the least; m43 a memory looked up under a lock; m46 an asking that does not count | 1; 1; 8; 1; 1 |
-| m15 every core in play; m16 no easing; m17 the picture's threads at the least; m18 every core whatever; m39 the map does not say it is open; m40 the asking thread at the least | 3; 1; 3; 2; 1; 2 |
-| m38 asking for the picture waits for it | 2 |
+| m11 a waiter lifts nobody; m44 any waiter lifts; m42 every read lifted (the first building's, which the first `LandNationsCheck` line caught); m45 not put back after a lift | 1; 1; 4; 5 |
+| m12 a memory kept in at the least; m13 a world's build at the least; m14 not back to the least; m43 a memory looked up under a lock; m46 an asking that does not count | 1; 1; 12; 1; 1 |
+| m15 every core in play; m16 no easing; m17 the picture's threads at normal; m18 every core whatever; m39 the map does not say it is open; m40 the asking thread at normal | 3; 2; 2; 2; 1; 1 |
+| m51 bands of ten degrees (main's, and the first review's); m52 of five; m54 the askers told at the least | 2; 1; 1 |
+| at the least: m53 the pictures' lock, m55 the seeds' worlds', m57 the far slopes', m58 the files', m56 the landmass memories' | 1; 1; 1; 1; 1 |
+| m59 an Error of a tile's ground, m60 of the deposits' not caught; m61 the ground to the map stepped past; m62 the hover reads the tile | 2; 1; 1; 1 |
+| m38 asking for the picture waits for it | 3, and the run stops |
 | m19 asked every frame; m20 a read no longer wanted is kept (the check sharpened: it was green once the reads were reshaped); m21 another city's drawn; m22 another world's cells; m23 the old world forgotten | 17; 2; 3; 2 and the run stops; 1 and the run stops |
 | m24, m25 a failed read asked every frame, or never again; m26 the search's forgetting drops the cells | 1; 1; 1 |
 | m47 a move not pinned; m48 unpinned keeps all; m49 a view between two reads not served by both | 4; 1; 2 |
@@ -89,7 +102,8 @@ Mutations, each red, run on the box over the branch's classes (the limits cut to
 | m30 the icons' fields, m36 the dots', m31 the ground, m32 the relief not with it - on the screen's thread | 1; 1; 2; 1 |
 | m33 icons, m37 ground, m35 the picture, not drawn when they come; m34 the worker at the least | 1; 1; 1; 1 |
 
-No mutation is green (48 of 48; m10 was dropped, it made a lock the harness already has).
+No mutation is green (61 of 61, all run over the mended branch). A 62nd, `begin()` putting back a reader that one waits for already, was green and is
+dropped: no check can have a waiter come between the mark and the read to order.
 
 ## 4. The calls taken (★ for the reviewer and the orchestrator)
 
@@ -103,12 +117,14 @@ No mutation is green (48 of 48; m10 was dropped, it made a lock the harness alre
    the cores and never fewer than one once any city's map has been open in the run.
 4. ★ **A tile wanted by the month while a picture thread is in its read waits for that one read**, and for nothing else. That is the one
    reader a key of the brief's point 1; on a 1 MB cache with every read held it is the only wait the harness can still make.
-5. ★ **The quotes' threads (QUOTES, DRAFTS, QUOTE_COUNTS) stay at the least priority** and are lifted only for a lock of the Earth's, or
-   when one that matters waits for the tile they read. What is left held at the least by them: `ConcurrentHashMap` bin puts of two memories
-   (`resolved`, `idsKept`) and `LandMarket.Quoter`'s private copy lock, which the screen never waits on.
-6. ★ **The island hatch (`LandMap.unlinked`)** still reads on the screen's thread where a city has ground on an unlinked landmass, once a
-   purchase, of tiles the purchase just read. Not caused by the fixture; left (the brief's point 2 is the drawing's fields and ground).
-   Hover quotes are input-driven and unchanged.
+5. ★ **The quotes' threads (QUOTES, DRAFTS, QUOTE_COUNTS) and the picture's stay at the least priority** and are lifted only for a lock of the
+   Earth's, or when one that matters waits for the tile they read. What is left held at the least by them: `LandMarket.Quoter`'s private copy
+   lock, which the screen never waits on. `Reading.begin()` puts the reader back inside the Reading's monitor (the review's call), so a
+   few instructions are run at the least priority in it; outside it, two threads setting one thread's priority at once could leave it least.
+6. ★ **What still reads the Earth on the screen's thread is the pointer's** (the review's finding 3; queued as **MWT2**): the hover
+   (`LandMap.terrainAt`, the fields' cells in `LandMap.pick` and `plotGroundWords` behind `World.build`, `earthWords`, `islandWords`), the cards a click
+   opens (`LandMap` 2644), and the island hatch (`LandMap.unlinked`), each on an input and not in a frame's drawing. Guarded here: the hover's
+   words off a painted tile wait until its ground is in hand (`MapView.hoverHere`).
 7. ★ **The Earth's memories are not exactly LRU past their most** (a sixteenth let go at a time, the least recently asked for): a
    pure function's answers, so no figure moves and no read is made that was not; the traces agree.
 8. ★ **A move's load is held by the planet's first picture** up to its existing limit of 120 s, where main's picture was mostly made by then:
@@ -119,8 +135,8 @@ No mutation is green (48 of 48; m10 was dropped, it made a lock the harness alre
 
 **Traces**: `LongPlaytest -Dplaytest.trace`, 1,200 months, main's reading path (0.9.239's, unchanged since 0.9.238, with the check's hooks)
 under 0.9.239's model against the branch's, on the gate box, at the branch's last change: the eight CSVs byte for byte the same on
-Rotterdam (`-Dplaytest.earth=rotterdam`, 1,205 months) and on the default world (1,205), and the printed report the same but for its two
-lines of seconds. (The same at 0.9.238, before the last changes.) Nothing in the model was touched; the reads of the ground are the same
+Rotterdam (`-Dplaytest.earth=rotterdam`, 1,205 months) and on the default world (1,205), and the printed report the same but for its
+seconds and clock times. (The same at 0.9.238, at 7bc67ba84 and again over the review's mends.) Nothing in the model was touched; the reads of the ground are the same
 bytes in the same order.
 
 **The probe** (the night's `MapCost` on a copy of Ersia, slot 3, month 1234, on scratch; his saves never opened) on the gate box
@@ -149,7 +165,22 @@ hand-over): the picture was asked as the map opened. The rule in star 3 is for i
 
 ## 6. The stranger's review
 
-(filled at the mends.)
+REV-MWT1 at 7bc67ba84: one P1, one P2 to mend, then SHIP; everything else sound, the `LandNationsCheck` restatement and the traces included.
+Mended:
+
+1. (P1) A picture begun on the founding screen kept 18 threads after the city opened, at normal priority, worse than main's. Bands of a degree,
+   the least priority again, its own locks under the ceiling (star 5, sections 2 and 3).
+2. (P2) `cancel(true)` on the screen's thread waited for a channel's read on Windows. Plain handles.
+3. (P2) The pointer's reads named (star 6), the one a guard closes closed, the rest queued (MWT2).
+4. (P3) `World.of(seed)`, `resolved`, `idsKept`, and with the picture at the least again `EarthTerrain.use()` and the far slopes: under the ceiling.
+5. (P3) `Reading.begin()` in the monitor. It cannot be caused to order (the two setters' steps are the JDK's): no mutation.
+6. (P3) The world's build held, not sampled.
+7. (P3) An Error caught where the worker's two reads are, so the tile and the cells are given up; ground that comes back after a replay's step goes to
+   the tiles there are now.
+
+After them: `MapWaitCheck` 138 on the box and here, 61 mutations red; `batch-check` of 14 harnesses that read what changed (GlobeCheck, MapCheck,
+EarthCheck, EarthTerrainCheck, EarthDepositsCheck, LandNationsCheck, ReplayCheck, WorldCheck, WorldDataCheck, FrameCheck, LandmassCheck,
+GatewayCheck, StaleCheck) exit 0; `--fast` exit 0.
 
 ## 7. The dry run
 

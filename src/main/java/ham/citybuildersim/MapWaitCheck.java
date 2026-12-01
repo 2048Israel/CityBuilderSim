@@ -43,10 +43,11 @@ import java.util.function.BooleanSupplier;
  *   1. A tile that is kept is handed over, and another tile is read, while a thread is in a read; a thread that wants the tile being
  *      read waits for that reader, reads nothing itself, and has the same bytes.
  *   2. Every read's bytes are the file's, the LRU keeps its bound and its counts, and a tile is inflated once however many ask at once.
- *   3. A read that fails or is interrupted gives its tile up: the next that asks reads it, nobody is left waiting, and an interrupt does
- *      not shut the file.
+ *   3. A read that fails or is interrupted gives its tile up: the next that asks reads it, nobody is left waiting, and an interrupt
+ *      shuts no handle of the file.
  *   4. Nothing of the Earth's that another thread may wait for is held at the least priority.
- *   5. The picture is made on a share of the cores once a city's map is open, leaves no thread, and the month's ground is read past it.
+ *   5. The picture is made at the least priority, on a share of the cores once a city's map is open - one begun before gives its threads
+ *      back - leaves no thread, and the month's ground is read past it.
  *   6. The deposits come back from the worker the same list, late, once, and never in another city.
  *   7. In the window: opening a city on Earth starts no picture until the zoom asks for it; the screen's thread reads nothing of the
  *      planet to draw the map, and draws while the worker and the picture are held; what comes late is drawn untouched.
@@ -698,6 +699,7 @@ public final class MapWaitCheck {
         Gate in = new Gate();
         EarthData fresh = EarthData.of(fixture, 1, in);
         World w = World.of(World.Key.earth(LandmassCheck.SEED + 102, LandmassCheck.RLAT, LandmassCheck.RLON, EarthTerrain.use(fresh)));
+        Geology.of(fresh);        // made under a lock of its own: what is held below is the world's
         in.hold((pos, t) -> t.getName().equals("builds") && building(t));
         Run<Object> builds = Run.start("builds", Thread.MIN_PRIORITY, () -> w.fieldsInCell(0, Resource.IRON));
         check("fixture: a thread of least priority is building a world, held in a read under the world's lock", in.stuck(1) && building(builds));

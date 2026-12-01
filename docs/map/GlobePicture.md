@@ -1,6 +1,6 @@
-# GlobePicture.java - 461 lines · 39 methods · 10 constants · model
+# GlobePicture.java - 483 lines · 42 methods · 10 constants · model
 
-`ham/citybuildersim/GlobePicture.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GlobePicture.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the forest dithered, the rivers wide enough for a texel - and a frame of the globe drawn from it, each pixel's orthographic inverse then its texel.
 > 
@@ -51,7 +51,7 @@
 > texel(), at() and the class counts read the class alone, as they did. An
 > earth-1 file or a generated world has all FLAT: its codes are its classes.
 
-**Uses:** [World](World.md) (8), [EarthData](EarthData.md) (8), [TileRaster](TileRaster.md) (5), [EarthTerrain](EarthTerrain.md) (4), [GlobeFrame](GlobeFrame.md) (4), [EarthProj](EarthProj.md) (2)
+**Uses:** [World](World.md) (8), [EarthData](EarthData.md) (8), [EarthTerrain](EarthTerrain.md) (5), [TileRaster](TileRaster.md) (5), [EarthMemory](EarthMemory.md) (4), [GlobeFrame](GlobeFrame.md) (4), [EarthProj](EarthProj.md) (2)
 
 **Used by (9):** [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [GlobeCheck](GlobeCheck.md), [GlobeFrame](GlobeFrame.md), [LandMap](LandMap.md), [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitCheck](MapWaitCheck.md), [ReliefRenders](ReliefRenders.md)
 
@@ -59,108 +59,111 @@
 
 | line | section |
 |---:|---|
-| 161 | · making it |
-| 248 | · a frame |
-| 288 | THE FRAMES' POOL (0.7.135, batch E9; E8's notes 7: frame() made a pool |
-| 344 | · what both screens draw it with |
-| 383 | · made away from the screen |
+| 162 | · making it |
+| 262 | · a frame |
+| 302 | THE FRAMES' POOL (0.7.135, batch E9; E8's notes 7: frame() made a pool |
+| 358 | · what both screens draw it with |
+| 397 | · made away from the screen |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 66 | `GlobePicture.ARCMIN` | `4` | The picture's texel, in minutes of arc: 4, the far layers' own cell (spec-globe 3.6) - 5,400 x 2,700 texels, a byte each, 14.6 MB. |
-| 69 | `GlobePicture.FIRST_ARCMIN` | `12` | The picture made first, in minutes of arc: 12, three far cells a side, a ninth of the texels (spec-globe 3.6's est., ★E8) - the founding globe's own picture's texel until 0.7.135, when it came to draw this one. |
-| 72 | `GlobePicture.BAND_DEG` | `10` | The picture is made a band of this many degrees of latitude at a time, one camera each: 10 (★E8) - each band reads the 1-degree tiles' rivers within WATER_PAD_DEG of it once, and the bands go one a core. |
-| 78 | `GlobePicture.CLASS_BITS` | `3` | The bits of a texel's code that hold its World class: 3 (World.CLASSES is 8, 1 << CLASS_BITS - checked below); its relief is above them. |
-| 81 | `GlobePicture.CLASS_MASK` | `(1<<CLASS_BITS) - 1` | A code's class: its low CLASS_BITS bits. |
-| 84 | `GlobePicture.CODES` | `World.RELIEFS<<CLASS_BITS` | How many codes there are: World.RELIEFS x World.CLASSES, 32 - the length of a table of colours a texel indexes (TileRaster.codeColours()). |
-| 228 | `GlobePicture.KEPT` | `new HashMap<>()` | The pictures made, by the data's identity and texel: once for each Earth file, never saved. |
-| 354 | `GlobePicture.SPACE` | `TileRaster.VOID` | Space round the globe: the map's own void (TileRaster.VOID), as the plane draws past the planet's rim. |
-| 389 | `GlobePicture.PLAY_CORES_SHARE` | `4` | The share of the cores a picture is made on once a city's clock may run (MWT1): one in 4, one at least - the screen, the month and the month's own threads have the rest. |
-| 402 | `GlobePicture.MAKING` | `new HashMap<>()` | The identities whose pictures are being made, and who to tell as each is kept. |
+| 67 | `GlobePicture.ARCMIN` | `4` | The picture's texel, in minutes of arc: 4, the far layers' own cell (spec-globe 3.6) - 5,400 x 2,700 texels, a byte each, 14.6 MB. |
+| 70 | `GlobePicture.FIRST_ARCMIN` | `12` | The picture made first, in minutes of arc: 12, three far cells a side, a ninth of the texels (spec-globe 3.6's est., ★E8) - the founding globe's own picture's texel until 0.7.135, when it came to draw this one. |
+| 73 | `GlobePicture.BAND_DEG` | `1` | The picture is made a band of this many degrees of latitude at a time, one camera each, a thread a band: 1 (10 until MWT1, ★E8), since a thread told to go (run()) goes at its band's end - 18 bands were all begun at on... |
+| 79 | `GlobePicture.CLASS_BITS` | `3` | The bits of a texel's code that hold its World class: 3 (World.CLASSES is 8, 1 << CLASS_BITS - checked below); its relief is above them. |
+| 82 | `GlobePicture.CLASS_MASK` | `(1<<CLASS_BITS) - 1` | A code's class: its low CLASS_BITS bits. |
+| 85 | `GlobePicture.CODES` | `World.RELIEFS<<CLASS_BITS` | How many codes there are: World.RELIEFS x World.CLASSES, 32 - the length of a table of colours a texel indexes (TileRaster.codeColours()). |
+| 234 | `GlobePicture.KEPT` | `new HashMap<>()` | The pictures made, by the data's identity and texel: once for each Earth file, never saved. |
+| 368 | `GlobePicture.SPACE` | `TileRaster.VOID` | Space round the globe: the map's own void (TileRaster.VOID), as the plane draws past the planet's rim. |
+| 403 | `GlobePicture.PLAY_CORES_SHARE` | `4` | The share of the cores a picture is made on once a city's clock may run (MWT1): one in 4, one at least - the screen, the month and the month's own threads have the rest. |
+| 416 | `GlobePicture.MAKING` | `new HashMap<>()` | The identities whose pictures are being made, and who to tell as each is kept. |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
-| 99 | `private final int arcmin, cols, rows` |  |
-| 100 | `private final double perDeg` |  |
-| 101 | `private final byte[] texels` |  |
-| 102 | `private final String identity` |  |
-| 103 | `private final double madeMs` |  |
-| 298 | `private static volatile ExecutorService frames` |  |
-| 386 | `private static volatile boolean played` | Whether a city's map has been open in this run (inPlay()). |
+| 100 | `private final int arcmin, cols, rows` |  |
+| 101 | `private final double perDeg` |  |
+| 102 | `private final byte[] texels` |  |
+| 103 | `private final String identity` |  |
+| 104 | `private final double madeMs` |  |
+| 312 | `private static volatile ExecutorService frames` |  |
+| 400 | `private static volatile boolean played` | Whether a city's map has been open in this run (inPlay()). |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 63 | 399 | **type** `public final class GlobePicture` | The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the fores... |
-| 75 | 1 | `public static double texelKm(int arcmin)` | A texel's height on the ground, km: its arc on the sphere (EarthTerrain.M_A_DEGREE). |
-| 86 | 3 | `static { ... }` |  |
-| 91 | 1 | `public static byte code(int cover, int relief)` | The code of a texel of World class `cover` and relief `relief`: relief x World.CLASSES + class (the class alone at FLAT). |
-| 94 | 1 | `public static int classOf(int code)` | A code's World class. |
-| 97 | 1 | `public static int reliefOf(int code)` | A code's relief (World.FLAT to VERY_STEEP). |
-| 105 | 9 | `private GlobePicture(int arcmin, byte[] texels, String identity, double madeMs)` |  |
-| 116 | 1 | `public int arcmin()` | The picture's texel, minutes of arc. |
-| 118 | 1 | `public int cols()` | Its texels across (from 180 W) and down (from 90 N). |
-| 119 | 1 | `public int rows()` |  |
-| 121 | 1 | `public String identity()` | The data it was made from, by identity. |
-| 123 | 1 | `public double madeMs()` | How long it took to make, ms on the wall clock. |
-| 125 | 1 | `public long bytes()` | What it holds, bytes: a byte a texel. |
-| 128 | 1 | `public byte texel(int row, int col)` | Texel (row, col)'s World class (its code without the relief). |
-| 131 | 1 | `public byte texelCode(int row, int col)` | Texel (row, col)'s code: its class and relief (code()). |
-| 134 | 1 | `byte[] texels()` | Its texels' codes, row by row from the north: shared, do not write into it (GlobeCheck's); classOf() reads a code's class. |
-| 137 | 3 | `public byte at(double lat, double lon)` | The World class of the texel (lat, lon) lies in. |
-| 142 | 3 | `public byte codeAt(double lat, double lon)` | The code of the texel (lat, lon) lies in: its class and its relief. |
-| 147 | 3 | `public int reliefAt(double lat, double lon)` | The relief of the texel (lat, lon) lies in: World.FLAT to VERY_STEEP. |
-| 151 | 4 | `private int row(double lat)` |  |
-| 156 | 4 | `private int col(double lon)` |  |
+| 64 | 420 | **type** `public final class GlobePicture` | The planet's picture: a code a texel on a latitude-longitude grid at ARCMIN - a World class and, since ET1, its relief - made from the Earth's data by the far rule through the grid's camera - ice and desert, the fores... |
+| 76 | 1 | `public static double texelKm(int arcmin)` | A texel's height on the ground, km: its arc on the sphere (EarthTerrain.M_A_DEGREE). |
+| 87 | 3 | `static { ... }` |  |
+| 92 | 1 | `public static byte code(int cover, int relief)` | The code of a texel of World class `cover` and relief `relief`: relief x World.CLASSES + class (the class alone at FLAT). |
+| 95 | 1 | `public static int classOf(int code)` | A code's World class. |
+| 98 | 1 | `public static int reliefOf(int code)` | A code's relief (World.FLAT to VERY_STEEP). |
+| 106 | 9 | `private GlobePicture(int arcmin, byte[] texels, String identity, double madeMs)` |  |
+| 117 | 1 | `public int arcmin()` | The picture's texel, minutes of arc. |
+| 119 | 1 | `public int cols()` | Its texels across (from 180 W) and down (from 90 N). |
+| 120 | 1 | `public int rows()` |  |
+| 122 | 1 | `public String identity()` | The data it was made from, by identity. |
+| 124 | 1 | `public double madeMs()` | How long it took to make, ms on the wall clock. |
+| 126 | 1 | `public long bytes()` | What it holds, bytes: a byte a texel. |
+| 129 | 1 | `public byte texel(int row, int col)` | Texel (row, col)'s World class (its code without the relief). |
+| 132 | 1 | `public byte texelCode(int row, int col)` | Texel (row, col)'s code: its class and relief (code()). |
+| 135 | 1 | `byte[] texels()` | Its texels' codes, row by row from the north: shared, do not write into it (GlobeCheck's); classOf() reads a code's class. |
+| 138 | 3 | `public byte at(double lat, double lon)` | The World class of the texel (lat, lon) lies in. |
+| 143 | 3 | `public byte codeAt(double lat, double lon)` | The code of the texel (lat, lon) lies in: its class and its relief. |
+| 148 | 3 | `public int reliefAt(double lat, double lon)` | The relief of the texel (lat, lon) lies in: World.FLAT to VERY_STEEP. |
+| 152 | 4 | `private int row(double lat)` |  |
+| 157 | 4 | `private int col(double lon)` |  |
 
-### making it (lines 161-247)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 164 | 3 | `public static GlobePicture make(EarthData d, int arcmin, int threads)` | The data's picture at `arcmin` (a divisor of 60), made on `threads` threads a band each: the far rule through the grid's camera (EarthTerrain.grid()). |
-| 168 | 20 | `private static GlobePicture make(EarthData d, int arcmin, IntSupplier threads)` |  |
-| 190 | 36 | `static void run(List<Runnable> jobs, IntSupplier threads)` | Jobs run in their order on `threads` threads (on this one alone at one), waited for: asked again before each job, so a making told to use fewer (inPlay()) lets threads go as they finish one. |
-| 231 | 3 | `public static GlobePicture of(EarthData d, int arcmin)` | The data's picture at `arcmin`, made the first time it is asked for (on as many threads as there are cores) and kept - FIRST_ARCMIN then ARCMIN, as the globe asks. |
-| 235 | 12 | `private static GlobePicture of(EarthData d, int arcmin, IntSupplier threads)` |  |
-
-### a frame (lines 248-287)
+### making it (lines 162-261)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 259 | 18 | `public void frame(GlobeFrame f, int[] colours, int space, int[] out, int j0, int j1)` | Rows j0 to j1 - 1 of a frame of the view `f` into out (width x height, a pixel an int): each pixel's centre through the view's orthographic inverse to its texel, the texel's colour from `colours` - by its code from a ... |
-| 279 | 8 | `public void frame(GlobeFrame f, int[] colours, int space, int[] out, int threads)` | ...the whole frame, in bands of rows, one a thread (`threads`; this one alone at one) - on the one pool the globe's frames share (FRAMES, since 0.7.135). |
+| 165 | 3 | `public static GlobePicture make(EarthData d, int arcmin, int threads)` | The data's picture at `arcmin` (a divisor of 60), made on `threads` threads a band each: the far rule through the grid's camera (EarthTerrain.grid()). |
+| 169 | 9 | `private static GlobePicture make(EarthData d, int arcmin, IntSupplier threads)` |  |
+| 180 | 14 | `static List<Runnable> jobs(EarthTerrain e, int arcmin, int deg, byte[] texels)` | The jobs a picture is made by, into `texels`: a band of `deg` degrees of latitude each, from the north (make()'s: BAND_DEG). |
+| 196 | 36 | `static void run(List<Runnable> jobs, IntSupplier threads)` | Jobs run in their order on `threads` threads (on this one alone at one), waited for: asked again before each job, so a making told to use fewer (inPlay()) lets threads go as they finish one. |
+| 237 | 3 | `public static GlobePicture of(EarthData d, int arcmin)` | The data's picture at `arcmin`, made the first time it is asked for (on as many threads as there are cores) and kept - FIRST_ARCMIN then ARCMIN, as the globe asks. |
+| 241 | 10 | `private static GlobePicture of(EarthData d, int arcmin, IntSupplier threads)` |  |
+| 253 | 8 | `static<T> T locked(Supplier<T> what)` | Something done under the pictures' one lock, KEPT's and MAKING's, which the screen takes every frame: at normal priority for as long, whoever does it. |
 
-### THE FRAMES' POOL (0.7.135, batch E9; E8's notes 7: frame() made a pool (lines 288-343)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 296 | 1 | **type** `public interface Rows` | Rows j0 to j1 - 1 of a frame. |
-| 296 | 1 | `void run(int j0, int j1)` _(in GlobePicture.Rows)_ |  |
-| 301 | 15 | `static ExecutorService frames()` | The pool: as many threads as there are cores, daemons, made once. |
-| 318 | 1 | `public static int cores()` | The threads a frame is cut into bands for: one a core. |
-| 321 | 22 | `public static void bands(int rows, int threads, Rows job)` | A frame's `rows` rows cut into `threads` bands, run on the pool and waited for (on this thread alone at one). |
-
-### what both screens draw it with (lines 344-382)
+### a frame (lines 262-301)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 347 | 5 | `public static int[] colours(boolean dimmed)` | The ground's colours as the globe draws them, by code (CODES of them: a class and its relief, TileRaster.codeColours(), whose FLAT row is TileRaster.GROUND), or (`dimmed`) the world off the city's land as the expanded... |
-| 365 | 17 | `public void view(GlobeFrame f, World.Key key, int[] colours, int space, int[] out)` | A view of the globe in its own tier, into out (a pixel an int, the view's width a row), on the calling thread and the pool - the founding screen's globe (0.7.135, spec-globe 3.8): in the PICTURE tier this picture's fr... |
+| 273 | 18 | `public void frame(GlobeFrame f, int[] colours, int space, int[] out, int j0, int j1)` | Rows j0 to j1 - 1 of a frame of the view `f` into out (width x height, a pixel an int): each pixel's centre through the view's orthographic inverse to its texel, the texel's colour from `colours` - by its code from a ... |
+| 293 | 8 | `public void frame(GlobeFrame f, int[] colours, int space, int[] out, int threads)` | ...the whole frame, in bands of rows, one a thread (`threads`; this one alone at one) - on the one pool the globe's frames share (FRAMES, since 0.7.135). |
 
-### made away from the screen (lines 383-461)
+### THE FRAMES' POOL (0.7.135, batch E9; E8's notes 7: frame() made a pool (lines 302-357)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 392 | 3 | `static int threads()` | The threads a picture is made on, asked again as it goes: every core before any city's map has been open - the founding screen's, where no clock runs and the globe is what the player waits for - and a quarter of them ... |
-| 397 | 3 | `public static void inPlay()` | A city's map is open, so its clock may run: from now on a picture, the one being made too, is made on a share of the cores (threads()). |
-| 405 | 4 | `public static EarthData dataOf(World.Key key)` | The Earth's data an Earth world is drawn from (the screen's way to its picture); null for a generated world. |
-| 411 | 6 | `public static GlobePicture best(EarthData d)` | The finest picture kept of the data: ARCMIN's once it is made, FIRST_ARCMIN's before, null before either. |
-| 419 | 3 | `public static boolean making(EarthData d)` | Whether the data's pictures are being made (prepare()). |
-| 424 | 4 | `static void forgetForTest()` | As at the game's start - no picture kept, no city's map opened: a check's, to see one made again. |
-| 430 | 31 | `public static void prepare(EarthData d, Runnable kept)` | The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw be... |
+| 310 | 1 | **type** `public interface Rows` | Rows j0 to j1 - 1 of a frame. |
+| 310 | 1 | `void run(int j0, int j1)` _(in GlobePicture.Rows)_ |  |
+| 315 | 15 | `static ExecutorService frames()` | The pool: as many threads as there are cores, daemons, made once. |
+| 332 | 1 | `public static int cores()` | The threads a frame is cut into bands for: one a core. |
+| 335 | 22 | `public static void bands(int rows, int threads, Rows job)` | A frame's `rows` rows cut into `threads` bands, run on the pool and waited for (on this thread alone at one). |
+
+### what both screens draw it with (lines 358-396)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 361 | 5 | `public static int[] colours(boolean dimmed)` | The ground's colours as the globe draws them, by code (CODES of them: a class and its relief, TileRaster.codeColours(), whose FLAT row is TileRaster.GROUND), or (`dimmed`) the world off the city's land as the expanded... |
+| 379 | 17 | `public void view(GlobeFrame f, World.Key key, int[] colours, int space, int[] out)` | A view of the globe in its own tier, into out (a pixel an int, the view's width a row), on the calling thread and the pool - the founding screen's globe (0.7.135, spec-globe 3.8): in the PICTURE tier this picture's fr... |
+
+### made away from the screen (lines 397-483)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 406 | 3 | `static int threads()` | The threads a picture is made on, asked again as it goes: every core before any city's map has been open - the founding screen's, where no clock runs and the globe is what the player waits for - and a quarter of them ... |
+| 411 | 3 | `public static void inPlay()` | A city's map is open, so its clock may run: from now on a picture, the one being made too, is made on a share of the cores (threads()). |
+| 419 | 4 | `public static EarthData dataOf(World.Key key)` | The Earth's data an Earth world is drawn from (the screen's way to its picture); null for a generated world. |
+| 425 | 7 | `public static GlobePicture best(EarthData d)` | The finest picture kept of the data: ARCMIN's once it is made, FIRST_ARCMIN's before, null before either. |
+| 434 | 4 | `public static boolean making(EarthData d)` | Whether the data's pictures are being made (prepare()). |
+| 440 | 4 | `static void forgetForTest()` | As at the game's start - no picture kept, no city's map opened: a check's, to see one made again. |
+| 446 | 27 | `public static void prepare(EarthData d, Runnable kept)` | The data's pictures made on a thread of their own if they are not kept - FIRST_ARCMIN, then ARCMIN (spec-globe 3.6) - and `kept` run on that thread after each (every caller's, while they are made); the screens draw be... |
+| 475 | 8 | `private static void tell(List<Runnable> told)` | Those who asked told, at normal priority: what they do may be behind a lock of the screen's. |
 

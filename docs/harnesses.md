@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**280 harness files, 32,948 labelled assertions.** AllChecks runs 280 of them.
+**280 harness files, 32,968 labelled assertions.** AllChecks runs 280 of them.
 
 ## Which harnesses read which class
 
@@ -158,7 +158,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [GamePrefs](map/GamePrefs.md) | FrameCheck, MapCheck, NeedsBarCheck, ReplayCheck, TruckRouteCheck, UiSteadyCheck |
 | [GameVersion](map/GameVersion.md) | BankRulesCheck, BridgeCheck, CapitalGainsCheck, CardCheck, ChartCheck, ConstructionControlCheck, CreditsCheck, EarthDepositsCheck, EarthTerrainCheck, EnsembleCheck, GoldMiningCheck, KeptCheck, LandmassCheck, MaterialsCheck, ModernEngineeringCheck, RankingsCheck, ReplayCheck, RobustnessCheck, SaveFileCheck, SaveSlotCheck, SectorStatementCheck, WellCheck |
 | [Gateways](map/Gateways.md) | GatewayCheck |
-| [Geology](map/Geology.md) | CoalMiningCheck, EarthDepositsCheck, EarthTerrainCheck, GoldMiningCheck |
+| [Geology](map/Geology.md) | CoalMiningCheck, EarthDepositsCheck, EarthTerrainCheck, GoldMiningCheck, MapWaitCheck |
 | [GhostLayer](map/GhostLayer.md) | **none** |
 | [GlobeFrame](map/GlobeFrame.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapWaitCheck |
 | [GlobePicture](map/GlobePicture.md) | EarthTerrainCheck, GlobeCheck, MapCheck, MapWaitCheck |
@@ -26088,7 +26088,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L16797 ...two of one month, one sent on: the oldest one counted drawn (0), the oldest two hold it (1); both sent on, the oldest is (1)
   - L16800 ...and none sent on, or a count fallen to none, is no term (0)
 
-## MapWaitCheck.java - 112 labelled assertions
+## MapWaitCheck.java - 132 labelled assertions
 
 > Proves that the map never waits for the Earth's picture (MWT1): a tile of the Earth's data that is in memory is handed over, and another
 > is read, while a third is in its read; the planet's picture is made when the view is about to need it, on a share of the cores; nothing
@@ -26104,125 +26104,145 @@ _(this harness does not label its checks through a helper - it prints its findin
 > WHAT THIS HAS TO PROVE:
 > ...
 
-  - L71 the check runs to its end (
-  - L79 fixture: the Earth's data is beside the classes
-- **L272 1. a tile that is kept, and another that is not, are handed over while a third is in its read**
-  - L277 fixture: the data has four tiles of sea to read
-  - L287 fixture: a thread is in the read of tile b
-  - L289 a kept tile is handed over while that read runs, the bytes that were kept
-  - L291 another tile is read while that read runs, the file's bytes
-  - L293 the data's identity (the globe asks it every frame) is answered while that read runs
-  - L295 ...and its file's name
-  - L298 ...and what it has inflated and keeps: the one tile more, b not yet among them
-  - L302 two threads that want tile b itself wait for its reader and read nothing
-  - L304 the read let go, all three have the one array, the file's bytes
-  - L306 tile b was read once and inflated once
-  - L320 fixture: a thread is building another world of the same data, in a read
-  - L322 a built world's ground is read meanwhile, the same ground
-  - L324 the builder comes to its end
-- **L332 2. every read's bytes are the file's, the bound and the counts as they were**
-  - L338 fixture: there are
-  - L361 ...each tile inflated once:
-  - L381 ...and over a bound of three tiles, the file's bytes, the bound never passed (every blob is smaller than it)
-  - L407 one thread's 2,000 reads inflate and keep, read for read, what the LRU rule gives (
-  - L429 ...its identity the same as in memory
-  - L437 a closed file reads no more, and says so
-- **L452 3. a read that fails or is interrupted gives its tile up**
-  - L462 fixture: a thread is in the read
-  - L469 a read that ends in
-  - L470 ...and the two threads that waited for it have the tile, read once more between them
-  - L481 a tile that will not read throws to each thread that asks, and leaves none waiting
-  - L484 ...and is read when it will
-  - L490 fixture: a thread is in a read
-  - L497 a thread interrupted as it waits for a tile, and the thread interrupted as it reads it, have it, and their interrupts after
-  - L509 a thread that is interrupted reads its tile off the file, and is interrupted still
-  - L511 ...and the file is read after it by any other: an interrupt shuts one channel, not the Earth
-  - L527 500 reads of a thread interrupted all the while are the file's bytes
-  - L534 a file changed under the game is refused where it would be opened again, not read half of each
-- **L574 4. nothing of the Earth's is held at the least priority**
-  - L583 a thread of least priority that reads tiles nobody else wants reads them at its own (
-  - L585 ...and is of least priority after
-  - L591 what it reads under a lock of the Earth's it reads at normal priority
-  - L599 fixture: a thread of least priority is in a tile's read, held
-  - L601 another of least priority that waits for it leaves it where it is
-  - L603 one of normal priority that waits for it lifts it to its own
-  - L605 ...until the tile is read, and no longer
-  - L617 the Earth's memories are kept in at normal priority, whoever asks (
-  - L619 ...and looked up at the asker's own, for it takes no lock (
-  - L620 ...and keep the last four asked for
-  - L623 ...an asking being an asking
-  - L626 fixture: a thread is part-way through keeping a thing, held
-  - L628 ...and a look-up in the same place comes back
-  - L630 ...and then it has kept it
-  - L633 a thread over normal priority keeps its own
-  - L650 a world is built by a thread of least priority at normal priority:
-- **L664 5. the planet's picture: a share of the cores, no thread left, the month's ground read past it**
-  - L698 a making on six threads, told to use two, goes on with two at most (
-  - L715 a making whose band fails throws and leaves no thread of its own
-  - L717 before any city's map the picture has every core
-  - L720 with a city's map open it has a share of them:
-  - L734 fixture: the picture's threads are in their reads
-  - L735 ...and who asked for it waits for none of it
-  - L738 no more than a share of the cores are at it, and one that waits for them (
-  - L739 ...each of normal priority
-  - L742 the month's ground, its tiles let go by the LRU, is read while the picture's reads are held
-  - L744 ...and the globe's frame asks for the picture and has none yet
-  - L746 let go, the picture is made and its askers told of each
-  - L747 no thread of it is left
-  - L750 the picture made on five threads is the one made on one, texel for texel
-- **L779 6. the deposits from the worker: the same list, late, once, and never in another city**
-  - L788 fixture: the view holds deposits (
-  - L793 a search whose cells are not in hand answers at once with none, and asks for them once however often it is drawn
-  - L795 they come back and the view has what a search on the spot has, deposit for deposit
-  - L796 the land's key moving - a month, a purchase - asks the world for nothing, and finds them again
-  - L800 a view that leaves the box draws what was found last while it asks
-  - L801 ...and one that leaves it again before that is read asks again
-  - L803 the read it no longer wants changes nothing when it comes: what was in hand is, for the view it was found for
-  - L805 ...and the one it does is what it draws
-  - L815 a move's load asks for each view's cells once, the second's over the first's
-  - L816 ...and both come
-  - L819 ...and the move draws every view's deposits, one between the two with them, and asks for nothing
-  - L821 the move over, the cells last read alone are held
-  - L830 another city opened over a read in flight draws none of the first city's, then or when it comes
-  - L832 ...and its own when they come
-  - L833 back in the first city, found again and not the other's
-  - L834 a second city on the same world asks the world for nothing - its cells are the world's
-  - L836 a replay's step, which forgets the search, keeps the world's cells in hand
-  - L844 ...and a step while they are being read asks no more, and has them when they come
-  - L855 a city holding ground under the old world asks for that world's fields too, and sees what it saw (
-  - L866 a read that fails is not asked for every frame, and is asked again when the land's key moves
-  - L876 the middle views' dots come late and are the same, at most
-  - L878 ...found again for another key without the world, and none of them another city's
-- **L912 7. the window: no picture until the zoom asks, no read on the screen's thread, and what comes late is drawn**
-  - L929 fixture: the city opens with its map on the ground, on Earth
-  - L930 the map settles
-  - L931 opening a city on Earth asks for no picture and starts no thread for one
-  - L932 ...and the city's map being open, a picture would be made on a share of the cores
-  - L933 ...and the map is drawn with no read of the planet on the screen's thread (
-  - L934 the map's worker is of normal priority
-  - L953 fixture: the map's worker is in a read of the planet, held
-  - L954 zoomed out
-  - L955 ...no icon drawn yet
-  - L956 ...and the screen's thread has read nothing (
-  - L961 let go, the icons come and are drawn with nothing touched:
-  - L962 fixture: the map left alone draws no more
-  - L967 deposits that come back from the worker are drawn for that alone
-  - L972 ...and so is a tile's ground
-  - L976 a month later they are there still
-  - L977 no picture has been asked for at
-  - L988 the picture is asked for as the zoom comes near the globe and before it: at
-  - L990 fixture: its threads are in their reads, held
-  - L993 a map that opens as near the globe as that asks for none
-  - L996 ...until it is zoomed out
-  - L1005 on the globe before its picture is made the screen draws on (
-  - L1007 ...and a month runs with the picture's reads held
-  - L1008 ...its threads a share of the cores and of normal priority
-  - L1017 let go, the picture is made and the globe drawn from it with nothing touched
-  - L1018 ...and no thread of it is left
-  - L1025 fixture: the picture is being made again, its reads held, and the map draws no more
-  - L1026 a move's load waits for it at a view of the planet
-  - L1031 a picture that is made is drawn for that alone
-  - L1032 ...and the load waits no more
+  - L73 the check runs to its end (
+  - L81 fixture: the Earth's data is beside the classes
+- **L274 1. a tile that is kept, and another that is not, are handed over while a third is in its read**
+  - L279 fixture: the data has four tiles of sea to read
+  - L289 fixture: a thread is in the read of tile b
+  - L291 a kept tile is handed over while that read runs, the bytes that were kept
+  - L293 another tile is read while that read runs, the file's bytes
+  - L295 the data's identity (the globe asks it every frame) is answered while that read runs
+  - L297 ...and its file's name
+  - L300 ...and what it has inflated and keeps: the one tile more, b not yet among them
+  - L304 two threads that want tile b itself wait for its reader and read nothing
+  - L306 the read let go, all three have the one array, the file's bytes
+  - L308 tile b was read once and inflated once
+  - L322 fixture: a thread is building another world of the same data, in a read
+  - L324 a built world's ground is read meanwhile, the same ground
+  - L326 the builder comes to its end
+- **L334 2. every read's bytes are the file's, the bound and the counts as they were**
+  - L340 fixture: there are
+  - L363 ...each tile inflated once:
+  - L383 ...and over a bound of three tiles, the file's bytes, the bound never passed (every blob is smaller than it)
+  - L409 one thread's 2,000 reads inflate and keep, read for read, what the LRU rule gives (
+  - L431 ...its identity the same as in memory
+  - L439 a closed file reads no more, and says so
+- **L454 3. a read that fails or is interrupted gives its tile up**
+  - L464 fixture: a thread is in the read
+  - L471 a read that ends in
+  - L472 ...and the two threads that waited for it have the tile, read once more between them
+  - L483 a tile that will not read throws to each thread that asks, and leaves none waiting
+  - L486 ...and is read when it will
+  - L492 fixture: a thread is in a read
+  - L499 a thread interrupted as it waits for a tile, and the thread interrupted as it reads it, have it, and their interrupts after
+  - L512 a thread that is interrupted reads its tile off the file, and is interrupted still
+  - L514 ...and the file is read after it by any other: an interrupt does not shut the Earth
+  - L530 500 reads of a thread interrupted all the while are the file's bytes
+  - L531 ...off the one handle there was (
+  - L534 fixture: a thread is in a read of the file, held
+  - L536 another's read of the file goes by it, on a handle of its own
+  - L539 the one held, interrupted where it was, has its tile and its interrupt, and its handle is there for the next
+  - L544 fixture: both handles are in reads, held
+  - L547 a file changed under the game is refused where it would be opened again, not read half of each
+  - L550 ...and the handles that were open of it read on
+- **L606 4. nothing of the Earth's is held at the least priority**
+  - L615 a thread of least priority that reads tiles nobody else wants reads them at its own (
+  - L617 ...and is of least priority after
+  - L623 what it reads under a lock of the Earth's it reads at normal priority
+  - L631 fixture: a thread of least priority is in a tile's read, held
+  - L633 another of least priority that waits for it leaves it where it is
+  - L635 one of normal priority that waits for it lifts it to its own
+  - L637 ...until the tile is read, and no longer
+  - L649 the Earth's memories are kept in at normal priority, whoever asks (
+  - L651 ...and looked up at the asker's own, for it takes no lock (
+  - L652 ...and keep the last four asked for
+  - L655 ...an asking being an asking
+  - L658 fixture: a thread is part-way through keeping a thing, held
+  - L660 ...and a look-up in the same place comes back
+  - L662 ...and then it has kept it
+  - L665 a thread over normal priority keeps its own
+  - L681 a thread of least priority waits for each of the Earth's locks, and holds it, at normal priority:
+  - L696 its two memories of landmasses are kept in at normal priority (
+  - L705 fixture: a thread of least priority is building a world, held in a read under the world's lock
+  - L706 ...at normal priority
+  - L708 ...and of least priority after
+- **L734 5. the planet's picture: a share of the cores, no thread left, the month's ground read past it**
+  - L768 a making on six threads, told to use two, goes on with two at most (
+  - L794 fixture: a picture begun on
+  - L798 the city opened then, all but
+  - L802 ...and the picture is the one made in bands of ten degrees, texel for texel
+  - L819 a making whose band fails throws and leaves no thread of its own
+  - L821 before any city's map the picture has every core
+  - L824 with a city's map open it has a share of them:
+  - L844 fixture: the picture's threads are in their reads
+  - L845 ...and who asked for it waits for none of it
+  - L848 no more than a share of the cores are at it, and one that waits for them (
+  - L850 ...each in its read at the least priority, for none is waited for, and the one that waits for them too: beside the clock and the screen as it was
+  - L854 the month's ground, its tiles let go by the LRU, is read while the picture's reads are held
+  - L856 ...and the globe's frame asks for the picture and has none yet
+  - L858 let go, the picture is made and its askers told of each, at normal priority
+  - L859 no thread of it is left
+  - L862 the picture made on five threads is the one made on one, texel for texel
+- **L891 6. the deposits from the worker: the same list, late, once, and never in another city**
+  - L900 fixture: the view holds deposits (
+  - L905 a search whose cells are not in hand answers at once with none, and asks for them once however often it is drawn
+  - L907 they come back and the view has what a search on the spot has, deposit for deposit
+  - L908 the land's key moving - a month, a purchase - asks the world for nothing, and finds them again
+  - L912 a view that leaves the box draws what was found last while it asks
+  - L913 ...and one that leaves it again before that is read asks again
+  - L915 the read it no longer wants changes nothing when it comes: what was in hand is, for the view it was found for
+  - L917 ...and the one it does is what it draws
+  - L927 a move's load asks for each view's cells once, the second's over the first's
+  - L928 ...and both come
+  - L931 ...and the move draws every view's deposits, one between the two with them, and asks for nothing
+  - L933 the move over, the cells last read alone are held
+  - L942 another city opened over a read in flight draws none of the first city's, then or when it comes
+  - L944 ...and its own when they come
+  - L945 back in the first city, found again and not the other's
+  - L946 a second city on the same world asks the world for nothing - its cells are the world's
+  - L948 a replay's step, which forgets the search, keeps the world's cells in hand
+  - L956 ...and a step while they are being read asks no more, and has them when they come
+  - L967 a city holding ground under the old world asks for that world's fields too, and sees what it saw (
+  - L978 a read that fails is not asked for every frame, and is asked again when the land's key moves
+  - L988 the middle views' dots come late and are the same, at most
+  - L990 ...found again for another key without the world, and none of them another city's
+- **L1024 7. the window: no picture until the zoom asks, no read on the screen's thread, and what comes late is drawn**
+  - L1041 fixture: the city opens with its map on the ground, on Earth
+  - L1042 the map settles
+  - L1043 opening a city on Earth asks for no picture and starts no thread for one
+  - L1044 ...and the city's map being open, a picture would be made on a share of the cores
+  - L1045 ...and the map is drawn with no read of the planet on the screen's thread (
+  - L1046 the map's worker is of normal priority
+  - L1052 fixture: zoomed in to where the pointer's words are read off the painted tile
+  - L1053 the pointer over a tile whose ground is not in hand waits for none of it
+  - L1066 fixture: a tile's ground is in its read, held
+  - L1070 the map swapped for another of the same world meanwhile, the ground is the new one's
+  - L1078 a tile's ground whose read throws an Error is given up
+  - L1082 ...to be asked for again when the view's version moves
+  - L1083 deposits whose read throws an Error come back all the same
+  - L1102 fixture: the map's worker is in a read of the planet, held
+  - L1103 zoomed out
+  - L1104 ...no icon drawn yet
+  - L1105 ...and the screen's thread has read nothing (
+  - L1110 let go, the icons come and are drawn with nothing touched:
+  - L1111 fixture: the map left alone draws no more
+  - L1116 deposits that come back from the worker are drawn for that alone
+  - L1121 ...and so is a tile's ground
+  - L1125 a month later they are there still
+  - L1126 no picture has been asked for at
+  - L1137 the picture is asked for as the zoom comes near the globe and before it: at
+  - L1139 fixture: its threads are in their reads, held
+  - L1142 a map that opens as near the globe as that asks for none
+  - L1145 ...until it is zoomed out
+  - L1154 on the globe before its picture is made the screen draws on (
+  - L1156 ...and a month runs with the picture's reads held
+  - L1157 ...its threads a share of the cores
+  - L1166 let go, the picture is made and the globe drawn from it with nothing touched
+  - L1167 ...and no thread of it is left
+  - L1174 fixture: the picture is being made again, its reads held, and the map draws no more
+  - L1175 a move's load waits for it at a view of the planet
+  - L1180 a picture that is made is drawn for that alone
+  - L1181 ...and the load waits no more
 
 ## MarketCheck.java - 117 labelled assertions
 

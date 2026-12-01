@@ -1,6 +1,6 @@
 # Geology.java - 1,311 lines · 49 methods · 37 constants · model
 
-`ham/citybuildersim/Geology.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Geology.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The Earth's geology as its deposits read it: each USGS province's class - ocean, shield, fold belt, rift, shelf, basin or other - by the data's name rules and the hand-checked table, its known petroleum, and the weights, the Z that keeps the land's count of fields today's and the type odds an Earth world's fields are drawn with (spec-earth 4).
 > 
@@ -66,7 +66,7 @@
 
 **Uses:** [Resource](Resource.md) (19), [EarthData](EarthData.md) (17), [EarthProj](EarthProj.md) (5), [Deposit](Deposit.md) (2), [EarthMemory](EarthMemory.md) (2)
 
-**Used by (10):** [CoalMiningCheck](CoalMiningCheck.md), [Deposit](Deposit.md), [EarthDepositsCheck](EarthDepositsCheck.md), [EarthSite](EarthSite.md), [EarthTerrain](EarthTerrain.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [GoldMiningCheck](GoldMiningCheck.md), [LandMap](LandMap.md), [World](World.md)
+**Used by (11):** [CoalMiningCheck](CoalMiningCheck.md), [Deposit](Deposit.md), [EarthDepositsCheck](EarthDepositsCheck.md), [EarthSite](EarthSite.md), [EarthTerrain](EarthTerrain.md), [EarthTerrainCheck](EarthTerrainCheck.md), [FoundingScreen](FoundingScreen.md), [GoldMiningCheck](GoldMiningCheck.md), [LandMap](LandMap.md), [MapWaitCheck](MapWaitCheck.md), [World](World.md)
 
 ## Sections
 
