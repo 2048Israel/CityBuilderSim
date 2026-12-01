@@ -1,7 +1,7 @@
 # UX9 - People, Services, Infrastructure and the Land office in the panel: the notes
 
-Brief: `docs/queue/UX9.md` (UX1's audit 2, its five worst problems; mockup 1). Built on 0.9.239 and merged up to 0.9.243
-(MWT1; bundle B; MKR2, PH1, OX2, AP10; SW2, ARL1, PB1) and to `batch/UX10` 3441d8d01, with which it ships (bundle D: this block
+Brief: `docs/queue/UX9.md` (UX1's audit 2, its five worst problems; mockup 1). Built on 0.9.239 and merged up to 0.9.244
+(MWT1; bundle B; MKR2, PH1, OX2, AP10; SW2, ARL1, PB1; UX15) and to `batch/UX10` 3441d8d01, with which it ships (bundle D: this block
 and UX10's are one; UX10's ship file is folded in and gone). The interface, and getters on the model; nothing that moves the city moves (no ensemble).
 
 ## 1. What was built
@@ -164,5 +164,16 @@ was drawn and looked at (scratch, named in the README). What the last look found
 ## 9. Left, and to know
 
 - `docs/notes/known-reds.txt`: the rows `-services-` and `-infrastructure-` (UX9) retire with this ship. UX10's row
-  (`UiSteadyCheck | -government-revenue | UX10`) is not retired by a gate of UX9's: it goes out with the bundle's records.
+  (`UiSteadyCheck | -government-revenue | UX10`) is in UX9's ship file under UX9's id (`## known-reds`), so the same ship retires it
+  (`tools/known-reds.sh UX9` says the three). UX10's QUEUE row no ship file of UX9's can take out (`ship.sh` takes the row of its own
+  id): it goes out with the bundle's records.
+- **UX10's "`PanelPagesCheck.TABS` takes `sectors` and `government` when the two meet"** (its notes 8): tried on the merge
+  (`-Dpanel.tabs=sectors,government`) and not taken. Nothing is cut, past the side or overprinted in the panel (BooksPanelCheck's own
+  walk asks the same); what it finds there is this batch's type floor, which UX10's brief does not ask: Operations' throttle bars at 9 px,
+  Income's bridge names at 9 px over 3 to 5 lines, Output's imports line and TREND's note at 10 px over 4, the list's throttle line at 10 px
+  over 4 in a city of millions. In the wide forms, main's: Investors' 9 px table, "Build ▸ Industry", and the list's "money ... a Bottling
+  Plant would run at 8%" over its tag. UX10's pages stay as its review read them.
+- **UX15 where they meet**: `Frame.openWide()` is UX15's `widen(true)` and `Frame.narrowNow()` its `inPanel()` (one method each;
+  `UserInterface.narrowNow()` is still what a page asks); a page is the panel's by `narrowPage()`, so Finances' Borrow is too, and the toast
+  over it moves no page (ToastRoom asks the same). `PagePictures` has UX15's four asks and this batch's `-wide` pages.
 - The pictures of `docs/studies/ux9/` are of the branch before the last three words changed (README).
