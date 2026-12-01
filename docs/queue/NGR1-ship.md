@@ -1,5 +1,4 @@
 <!-- gate-run: /home/jerus/cbs/runs/cbs-gate-NGR1-dzO6i1y7 -->
-<!-- readiness: provisional -->
 ## changelog
 ### {next} — NGR1, a new city in a played game is the city founded in a fresh one (with LPM1, FO2, BMD1, UX5) — 2026-11-30, ready, see docs/queue/NGR1-notes.md
 A city founded, or a save loaded, in a game that had played another kept 104 fields of it after a year: the bank's customers and
