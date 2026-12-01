@@ -5047,6 +5047,12 @@ public class UserInterface extends Application {
         frame.place();
     }
 
+    /** Whether the page on show is drawn in its narrow form, in the panel beside the map (UX10; Frame.narrowNow()); a window with no frame, a bench's, draws the form its bench asks for. */
+    boolean narrowNow() { return frame == null ? benchNarrow : frame.narrowNow(); }
+
+    /** The form a window with no frame draws its pages in (KeptBench). */
+    boolean benchNarrow;
+
     /**
      * The building chip, empty: the construction panel's door in the strip (UX2; the panel's fold on the stage's right
      * edge, 44 wide, until then), its parts in a row (refreshConstructionTab()).

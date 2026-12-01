@@ -350,6 +350,9 @@ public final class KeptBench {
         ui.pausedBecause = pausedBecause;
     }
 
+    /** Whether the pages are drawn in their panel form (UX10): the bench has no frame to lay the panel, so it is told (UserInterface.narrowNow()). */
+    public void narrow(boolean panel) { ui.benchNarrow = panel; }
+
     /** The speed's rung (an index into the ladder, 0 to 8). */
     public void speed(int rung) {
         ui.speedIndex = rung;
@@ -2552,8 +2555,7 @@ public final class KeptBench {
         BuildScreen s = ui.buildScreen;
         BuildAdvice.Category c = BuildAdvice.category(s.buildCategory);
         if (c == null) s.showOverview();
-        else if (c.cityBuilds()) s.showCityCategory(c);
-        else s.showMarketCategory(c);
+        else s.showCityCategory(c);
     }
 
     /** The stopped pages' kinds, by the way the model refuses an order. */

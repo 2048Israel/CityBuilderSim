@@ -104,6 +104,15 @@ final class BuildPanel {
     /** The families folded. */
     final Set<BuildingLook.Family> folded = EnumSet.noneOf(BuildingLook.Family.class);
 
+    /** A building picked that must be on show: its family unfolded, and the filters put away if they hide it. */
+    void reveal(BuildingsTemplate t) {
+        picked = t.getName();
+        show = BuildTiles.Show.ALL;
+        mine = false;
+        find = "";
+        folded.remove(BuildingLook.family(t));
+    }
+
     /** Another city: nothing picked, nothing folded or filtered, the game's order. */
     void leaveCity() {
         picked = null;
@@ -201,6 +210,9 @@ final class BuildPanel {
         Label may = Kept.label("· you may add");
         may.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         may.setMinWidth(Region.USE_PREF_SIZE);
+        whose(job, "Nobody builds these but the city.");
+        whose(market, INVESTORS_BUILD);
+        whose(may, INVESTORS_BUILD);
         Region gap = Kept.region();
         HBox.setHgrow(gap, Priority.ALWAYS);
         HBox ways = Kept.scope("ways", () -> build.ways(current));
@@ -221,14 +233,24 @@ final class BuildPanel {
         });
     }
 
+    /** What building one of a market's kinds is, for the city: under its set's label. */
+    static final String INVESTORS_BUILD = "Investors put these up whenever they pay. Building one yourself spends the city's cash and land"
+            + " on a business someone else runs and keeps the earnings from. Worth it when investors are too broke, too cautious or short of land.";
+
+    private static void whose(Label set, String words) {
+        javafx.scene.control.Tooltip tip = Kept.tip(set, words, 300);
+        tip.setWrapText(true);
+        tip.setMaxWidth(360);
+    }
+
     /** A category's button: its icon, edged in its set's colour; on the city's, its need's state as a dot (UX4's reading, the Overview tile's). */
     private StackPane category(String name, boolean market, boolean on, List<CityNeeds.Need> needs, List<BuildingsTemplate> fresh) {
         String colour = market ? Palette.BUSINESS : Palette.BUILDING;
-        CityNeeds.Need worst = market ? null : build.worstNeed(name, needs);
+        CityNeeds.Need worst = market ? null : BuildScreen.tileNeed(name, needs);
         StackPane b = Kept.stack(icon(Icons.ofCategory(name), on ? Palette.TEXT_HEAD : Palette.TEXT_LABEL, 16));
         if (!market) {
             b.getChildren().add(Kept.scope("need", () -> {
-                Region dot = dot(BuildScreen.verdict(worst == null ? 0 : worst.level()), 8);
+                Region dot = dot(BuildScreen.verdict(worst == null ? 0 : worst.verdictLevel()), 8);
                 StackPane.setAlignment(dot, Pos.TOP_RIGHT);
                 StackPane.setMargin(dot, DOT);
                 return dot;
@@ -256,7 +278,7 @@ final class BuildPanel {
         Kept.tip(b, name + (market ? "\nInvestors build these themselves; you may add to them."
                 : worst == null ? "\nNobody builds these but the city. Nothing near its line."
                 : "\nNobody builds these but the city. " + worst.label() + ": " + worst.reading())
-                + (fresh.isEmpty() ? "" : "\n" + BuildScreen.newWords(fresh)), 250);
+                + (fresh.isEmpty() ? "" : BuildScreen.newWords(fresh)), 250);
         Kept.give(b.onMouseClickedProperty(), e -> build.openCategory(name));
         return b;
     }
@@ -306,7 +328,7 @@ final class BuildPanel {
             Region box = Kept.scope("find", () -> Pieces.searchBox(find, "Find a building", 210, words -> {
                 find = words;
                 build.again();
-            }, () -> { if (ui.scene != null) ui.scene.getRoot().requestFocus(); }));
+            }, () -> { if (ui.rootMenu != null) ui.rootMenu.requestFocus(); }));
             row.getChildren().addAll(box, Kept.scope("key", () -> legend(c)));
             return row;
         }
@@ -563,7 +585,7 @@ final class BuildPanel {
         String made = BuildScreen.shortOrWhole(s.made()), used = BuildScreen.shortOrWhole(s.used());
         if (s.good() != null) {
             String what = BuildCard.goodWords(s.good());
-            return s.used() < .5 ? made + " " + what + " made, none used" : made + " made of " + used + " " + what + " used";
+            return s.used() < .5 ? made + what + " made, none used" : made + " made of " + used + what + " used";
         }
         switch (n.kind()) {
             case RAIL:   return "carries " + made + " of " + used + " t traded";

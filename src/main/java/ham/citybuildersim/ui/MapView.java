@@ -1287,6 +1287,7 @@ final class MapView {
         worldLines(gc, f);
         overlays(gc, f);
         if (expanded && !landTools) lit.draw(gc, f, shownMap);      // (UX5) what a page lit, over the map's own picture
+        if (ghosting() && pointerAt != null) ghost.draw(gc, f, pointerAt[0], pointerAt[1]);      // (UX7) the kind being placed, at the pointer
         tradeArrows(gc);
         drawRings(gc);
         partnerLabel(gc, f);
@@ -1327,6 +1328,49 @@ final class MapView {
     /** Lights a set of buildings on the plain ground, or none (null). */
     void light(MapBuildings.Lit set) {
         if (lit.set(set)) requestDraw();
+    }
+
+    /** A kind being placed on the plain ground (PlaceGhost, UX7): drawn at the pointer over the map's picture, and told of a click in the map's cards' place. */
+    interface Ghost {
+        void draw(GraphicsContext gc, MapFrame f, double sx, double sy);
+        void click(double sx, double sy);
+    }
+
+    private Ghost ghost;
+
+    /** A kind being placed, or none (null). */
+    void ghost(Ghost g) {
+        if (ghost == g) return;
+        ghost = g;
+        if (g == null && expanded && !pressed) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.OPEN_HAND);
+        requestDraw();
+    }
+
+    /** Whether a kind is being placed: on the plain ground alone. */
+    private boolean ghosting() { return ghost != null && expanded && !landTools; }
+
+    /**
+     * What the map draws on the plots of a box - a building by its name, a street or a track - read at PlaceGhost.POINTS a side, or null where
+     * every one is bare ground or its tile is not painted yet. L0 alone draws plots one by one.
+     */
+    String standsUnder(long x0, long y0, long x1, long y1) {
+        if (!expanded || tiles == null || onGlobe() || frame().level() != MapFrame.L0) return null;
+        long[] xs = PlaceGhost.points(x0, x1), ys = PlaceGhost.points(y0, y1);
+        for (long ty = Math.floorDiv(y0, (long) World.TILE); ty <= Math.floorDiv(y1 - 1, (long) World.TILE); ty++) {
+            for (long tx = Math.floorDiv(x0, (long) World.TILE); tx <= Math.floorDiv(x1 - 1, (long) World.TILE); tx++) {
+                if (!tiles.ready(tx, ty) || tiles.groundAway(tx, ty)) continue;
+                long stamp = tiles.input(tx, ty, in);
+                TilePainter.Painted painted = tiles.painted(tx, ty, in, stamp);
+                TilePainter.Input pin = tiles.paintedInput(tx, ty);
+                for (long y : ys) for (long x : xs) {
+                    if (Math.floorDiv(x, (long) World.TILE) != tx || Math.floorDiv(y, (long) World.TILE) != ty) continue;
+                    String what = LandMap.plotWords(pin == null ? in : pin, painted, (int) ((y - ty * World.TILE) * World.TILE + (x - tx * World.TILE)), this::nameOf);
+                    // The kind alone: a street's width and role are its hover's.
+                    if (what != null) return what.contains(",") ? what.substring(0, what.indexOf(',')) : what.contains(" ·") ? what.substring(0, what.indexOf(" ·")) : what;
+                }
+            }
+        }
+        return null;
     }
 
     /** The view on a plot of the plane at a scale, on the globe too. */
@@ -3843,7 +3887,8 @@ final class MapView {
         // (UX2) The plain ground picks nothing: its click is not the land office's, whose picks, cards and side the click would move.
         // (UX5) It reports the building clicked, or none.
         if (expanded && !landTools) {
-            if (onBuilding != null) onBuilding.accept(buildingAt(sx, sy));
+            if (ghost != null) ghost.click(sx, sy);      // (UX7) a kind being placed takes it
+            else if (onBuilding != null) onBuilding.accept(buildingAt(sx, sy));
             return;
         }
         // A nation's dot, or its land where the city's plane is not drawn (WN2): its card, and nothing else.
@@ -3917,6 +3962,14 @@ final class MapView {
     /** What the pointer is over: the offer it lights, and the words - one line on the small map, a card on the expanded one. */
     private void hover(double sx, double sy) {
         quoteUsed = false;
+        // (UX7) A kind being placed has its own tag, which says what is under it: no hover card over it.
+        if (ghosting()) {
+            hoverQuotes.leave();
+            Kept.give(card.visibleProperty(), false);
+            if (!pressed) Kept.give(canvas.cursorProperty(), javafx.scene.Cursor.CROSSHAIR);
+            dirty = true;
+            return;
+        }
         try { hoverHere(sx, sy); }
         finally { if (!quoteUsed) hoverQuotes.leave(); }
     }

@@ -64,8 +64,8 @@ final class Frame {
     /** A zoom button's side: the gutter less 6 px either side. */
     static final double ZOOM_BUTTON = 32;
 
-    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
-    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN);
+    /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Build's Overview and categories (UX7); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
+    static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, BuildScreen.SCREEN);
 
     private final UserInterface ui;
 
@@ -113,6 +113,9 @@ final class Frame {
 
     /** Whether the page is in the panel now, for a page that has both forms. */
     boolean inPanel() { return mode == PANEL; }
+
+    /** Whether the page on show is drawn in the panel, so in its narrow form (UX10): the sheet is laid before the page is drawn. A screen asks through UserInterface.narrowNow(). */
+    boolean narrowNow() { return mode == PANEL; }
 
     /** A page with a narrow form shown wide (its Wide pressed); a page with none is always wide. */
     private boolean wide;

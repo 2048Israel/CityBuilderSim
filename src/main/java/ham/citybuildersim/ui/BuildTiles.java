@@ -186,7 +186,7 @@ public final class BuildTiles {
             return null;
         }
         public Cluster clusterOf(Tile tile) {
-            for (Fold f : folds) for (Cluster c : f.clusters()) if (c.tiles().contains(tile)) return c;
+            for (Fold f : folds) for (Cluster c : f.clusters()) for (Tile t : c.tiles()) if (t == tile) return c;
             return null;
         }
 
