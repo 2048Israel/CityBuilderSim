@@ -1,323 +1,265 @@
 # BKH1 — the bank's stance holds across its minimum
 
-Builder: Codex (GPT-6.1-Sol), bus BKH1, branch `batch/BKH1`, starting at
-`149f4ad1a` (main 0.9.236). Brief: `docs/queue/BKH1.md`.
+Builder: Codex (GPT-6.1-Sol) to `4ceb14a1b`; then BKH1-M (Claude), the mends after
+REV-BKH1 (6 P1) on the orchestrator's calls. Branch `batch/BKH1`, with main
+`db8e5f5d5` (0.9.239) merged. Brief: `docs/queue/BKH1.md`. Codex's own notes, with its
+larger design and its checks, are in this file's history at `4ceb14a1b`; nothing of
+that design stands here unless it is said below.
 
-## Reality and the proposed rule
+## What it is
 
-[12 U.S.C. 1831o(e)(2)](https://uscode.house.gov/us/usc/119-118/t12/s1831o/)
-requires an undercapitalized bank to submit a capital restoration plan.
-[12 CFR 324.404(a), (g), (h)(1)(ii)](https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-324/subpart-H/section-324.404)
-gives the plan a continuing life: revised capital calculations do not by themselves
-require another plan; the approved plan remains in force pending an approved
-amendment; its controlling companies' guarantee expires after the supervisor
-finds four consecutive calendar quarters of adequate capital.
-[12 CFR 324.405(a)(2)](https://www.ecfr.gov/current/title-12/chapter-III/subchapter-B/part-324/subpart-H/section-324.405)
-applies the undercapitalization restrictions immediately upon notice.
+**A capital plan.** A bank that closes a month under its minimum is on a capital
+plan until it has closed `Bank.RESTORATION_MONTHS` (12) months in a row at or over
+it. On the plan its stance stays `UNDER_MINIMUM`, it makes no distribution, and its
+offer to the city stands. Everything else about it is read live, as main reads it.
 
-★ The intended game counterpart is a restoration hold, entered on the first
-under-minimum close, released after twelve consecutive adequate monthly closes.
-This is an explicit monthly abstraction of the guarantee's four-quarter period,
-not a claim that the regulation freezes the published statutory capital category.
-Equity and both capital requirements remain unsmoothed. A renewed shortfall
-resets the adequate-month count; screen and preview reads never advance it.
+| | under its minimum now | over it, on the plan | over it, off the plan |
+|---|---|---|---|
+| the stance, the words | under its minimum | "on its capital plan", a warning, n of 12 | main's |
+| common dividend, buybacks | none, as main | **none** | main's |
+| a due block's redemption, warrants bought back | **none** (main pays both there out of a share offering) | **none**, and no offering made | main's |
+| the preferred's dividend | accrues, as main | **accrues** | main's |
+| lending: the curve, keep-going, project room, branches, mortgages | main's, live | main's, live | main's, live |
+| the offer's size | main's: the need between 1% and 3% of RWA | **the same rule on target − equity** | none |
+| the offer | stands; declined, again after a quarter | stands; declined, again after a quarter | none (it lapsed at the release) |
 
-## Source and reproduction
+Files: `Bank` (the plan, its gates, its words, its save), `Game` (the strike, the
+offer), `TreasuryFund`, `Alerts`, `Inbox`, `ui/BankScreen` (words, one tone, the card
+that asks for nothing), and the harnesses `BankStanceCheck` (new), `SaveFileCheck`,
+`KeptCheck`, `ReadPathCheck`. `BusinessDebtManager`, `Equity`, `FundCheck` and the
+dividends' place are main's whole again.
 
-The initial source matches the brief's cause: `payoutStance()` computes a fresh
-classification at every read, rather than being struck once per month.
-`wantsPreferred()` independently repeats the raw minimum comparison. The current
-source has no `payoutShareOfProfit()`; its payout reader is `dividendDue()`, which
-uses room over the live target directly. `PolicyPreview.realDepositAt()` reads
-the bank's pure deposit-rate preview and has no capital-stance write.
+## Reality
 
-The BKH1-trace helper reproduced main before any model edit: equity 79.2 / 80.8
-against minimum 80 and target 105 alternates `UNDER_MINIMUM` / `REBUILDING`,
-and `wantsPreferred()` true / false, on twelve closes. It gives twelve stance
-changes against the required one. The committed `BankStanceCheck` fixture uses
-the same relative crossings at a larger scale. Its initial run on the unchanged
-model fails both hold assertions, exit 4 from batch-check (harness exit 1,
-two failed assertions); preserved log `target/BKH1-red-main-suite.txt`.
+[12 U.S.C. 1831o(e)(2)](https://uscode.house.gov/us/usc/119-118/t12/s1831o/): an
+undercapitalized bank files a capital restoration plan and works to it; the owners'
+guarantee of it stands until the bank "has been adequately capitalized on average
+during each of 4 consecutive calendar quarters" ((e)(2)(C), and 12 CFR 324.404(h)).
+While a capital order stands a bank declares no dividend and repays no capital
+(1831o(d)(1), (f)). The growth limit ((e)(3)) binds an undercapitalized bank, and even
+lets that one grow under an accepted plan: so the plan is not a limit on lending, and
+the live curve (Jerus's 0 to 1% a month between minimum and target, 0.7.14) carries it.
+The four quarters are the game's year of months. The published capital category itself
+is not frozen: equity and both minimums are unsmoothed.
 
-The helper's source trace confirms that BPM1's later world-paper purchases
-are equity-neutral purchases at cost. Provisions, window costs, desk marks,
-preferred settlement and household-paper sales precede the existing late
-resolution boundary. The Danzik founding replay completed on starting main,
-through m2262:
+## The calls
 
-| month | equity | minimum | target | stance / pending |
-|---|---:|---:|---:|---|
-| 2255 | 397776.629466 | 231322.629152 | 477102.922627 | REBUILDING / false |
-| 2256 | 399203.168130 | 234656.785532 | 483979.620160 | REBUILDING / false |
-| 2259 | 403763.912827 | 232828.451881 | 480208.682005 | REBUILDING / false |
-| 2260 | 414515.757401 | 237617.988797 | 490087.101895 | REBUILDING / false |
+★ **The hold is one way and holds one thing.** Only `UNDER_MINIMUM` is held, by a
+saved flag, over whatever `capitalStanceNow()` (main's rule, kept whole) reads between
+it and the top. A fall is read at once wherever it is read, between two closes too;
+`NO_BANK` and `FAILED` always read live (call 4), and a failure ends the plan
+(`resolveIfFailed()`), so a resolved bank reads as its new capital is. This is the
+smaller of two shapes: holding the whole enum from close to close, as Codex built, also
+held a bank *over* its minimum through a press that put it under, which is what moved
+AlertsCheck 937, FundCheck's window and SaveFileCheck's fixture. With the one-way hold
+none of the harnesses that press equity under the minimum between closes needs its
+premise moved (call 5: AlertsCheck's `BANK_MINIMUM`, FundCheck, SaveFileCheck's fund
+city, BankCheck, BankRulesCheck, MortgageCheck, all as main has them, all run below).
+The price: a press that puts a bank off its plan under the minimum and back leaves no
+plan. Only a close starts one, which is the law's own quarterly reading.
 
-The exact historical months do not reproduce on this current main path. The
-probe uses `probeTodayCity`, going-rate minimum wage, `probePlay(CITY_MONTHS)`
-(which returns m605), then native presses. It does not replay KeptCheck's
-intervening mutations. The source cause and synthetic crossing do reproduce;
-the full KeptCheck run is still required. Since UX3, the under-minimum action
-card has already moved into Alerts, leaving the capital offer as the bank page's
-conditional card. BKH1 does not restore that removed card. Probe artifacts:
-`../codex-BKH1-trace/target/bkh1-trace/`, main `149f4ad1a`, exit 0.
+★ **The strike is the month's last reading of the bank**: after the late losses, the
+resolution, the hot money and the world's paper, straight before the audit
+(`strikePayoutStance()`), because hot deposits raise the minimum without moving the
+equity. `considerPreferredOffer()` moves there with it from beside the late resolution,
+so the offer and the plan are one reading. It moves no money. In a month off the plan
+this is the one place the branch can differ from main: an offer is posted on the
+month's final books instead of on those before the hot money. The trace below looks
+for exactly that.
 
-## What is being built and the calls taken
+★ **Distributions are every way capital leaves to holders**: common dividend,
+preferred dividend (it accrues, cumulative), buyback, redemption (its share offering
+is never asked), and the warrants' buyback too, which is capital repaid like the rest.
 
-★ The named strike is **FINAL BANK CAPITAL DECISION**, after the existing late
-resolution, hot-money flows, world-paper purchases and final funding settlement,
-immediately before the money audit. Only the bank's distributions move to that
-boundary; the other companies' dividends retain their phase. Its cash movement
-is settled again before the audit. This lets the bank's payout and the final
-screen read one decision which includes all losses and minimum changes. The
-bank's already filed dividend ring is amended in place, without adding a second
-month. Existing raw solvency/rescue and live capital headroom checks remain.
+★ **The offer's size is main's rule, at main's two ends** (call 3). The one reading
+added: over its minimum on the plan, the need is `targetEquity() - equity()`, where
+main's `recapitalisationNeeded()` reads none over the minimum. Without it the offer
+would be sized nothing in every month over the line, and its card, its inbox line and
+its accept button would come and go with the line: point 3 of the brief. It is the same
+target main's need is measured to, so the size is continuous across the line.
 
-★ Equity-neutral is not capital-neutral. The helper verified the final review's
-late threshold path: hot deposits add cash and a matching liability, increasing
-exposure; world-paper purchases can increase gross assets and capital required
-despite carrying the premium at cost since BPM1. Therefore the final strike
-must follow these flows, not merely follow the late resolution pair. Neither
-funding-settlement method changes the commercial bank's assets or equity;
-settling the bank payout afterward keeps all its funding inside the audit.
+★ **At or over its target on the plan it asks for nothing** (finding 7): the card
+stands and says so, the button reads "Nothing asked this month" and is disabled,
+`acceptPreferredOffer()` returns false and the offer stays (it lapsed there on main,
+where a size of nothing meant the bank was back over its minimum).
 
-★ The completed-month credit/advice caches must publish the same decision.
-`BusinessDebtManager.projectLoanRoom()` otherwise retains its opening
-`keepGoingOnly`, and a zero project allowance survives even when the held plan
-releases. A narrow final/load refresh updates growth, the held restriction and
-the remaining project allowance. It retains lending/refusal evidence, settled
-amounts, the spending baseline and `principalAtRule`; the opening insurance
-measure stays paired with that principal basis. The allowance includes already
-charged spending against its unchanged baseline, so no lending flow is erased
-or counted twice. Household capital ceilings receive the same closed decision.
-No preview or advice reader performs this refresh.
+★ **Declined, it comes back after Jerus's quarter while the plan holds; accepted, it
+does not ask again over its minimum.** Main's comment on an accepted offer: "the rest,
+past 3% of its risk-weighted assets, is left to its own share issues". On main the bank
+was asked again after a quarter only if still under its minimum; over it, the live
+stance asked for nothing. The hold would have made an accepted bank ask each quarter of
+its year of plan, at the 1% floor, for a need main never asked of the city: so a
+bought offer asks again only when the bank is under its minimum again
+(`!bought || bank.isUnderMinimum()`), after the quarter, as on main.
 
-★ One restoration spell makes one offer, including when declined or accepted.
-This brief's explicit requirement replaces the old quarterly retry. Its issue
-funds the full room to target, at least the existing minimum issue. The old TARP
-program's 3% ceiling is removed: retaining it would leave a deep shortfall needing
-successive inadequate offers. The program's dividend and warrant terms remain.
-This follows the restoration plan's adequate-capital objective, rather than
-treating the TARP program's purchase budget as a bank capital law.
+★ **Release counts closes at or over the minimum, not over the target.** A bank over
+its minimum for a year and still under its target leaves the plan to `REBUILDING`.
+A close under starts the year again.
 
-★ The complete issue also covers the leverage requirement on its own cash:
-`equity + issue >= leverageTarget × (exposure + issue)`. Cash is an asset in
-`totalAssets()` / `exposure()`, so merely quoting the pre-issue target less
-equity would still leave a leverage-bound bank short. The offer takes the
-larger risk-side and leverage-side requirement. The available capital dials
-keep the leverage target below one; no requirement or conservation tolerance
-is reduced.
+**The save.** Three values after the bank's capital record: on the plan or not, the
+adequate closes, the month last struck. A record of the old length starts from the
+save's own restored books at the end of the load (`initializePayoutStance()`): on a
+plan when they are under the minimum, its count at nothing; else off it. No format
+bump: an old save reads as it did. An offer pending in an old save whose bank is over
+its minimum ends at the first close, as it would have on main.
 
-The held enum, consecutive adequate closes, struck month and whether the plan
-has offered are appended to the existing saved capital record. An old record
-keeps all its existing rings and initializes the missing decision only after
-the load's final books/deposits restoration, including a warm load. No format
-bump: the old record is incomplete in these newly introduced fields, and none
-of its old fields changes meaning or offset.
+## The findings
 
-★ Legacy initialization also ends an inherited pending offer when the old
-save's own equity initializes a released stance. That keeps the loaded offer
-and stance coherent before any press. A new-format record is left untouched;
-the full save/byte law remains. The legacy full-loader proof now asserts that
-there is no pending offer immediately after that adequate load.
+1. Lending is main's: `creditStruckOn`, the desk refresh, the household ceiling refresh
+   and the growth gates are gone; `BusinessDebtManager` is main's file. Section 4 and
+   section 7's desk line pin it, mutations 14 and 15.
+2. The dividend is at main's place (`Equity` and `payDividends()` are main's files and
+   method), so `noteLateDividendPaid` and the second settles are gone, and the comment
+   on abroad, "with what the owners were just paid", is true again. Section 7: in the
+   month of the fall the dividend is paid, as main pays it, from the last strike.
+3. The quarter and the 3% are Jerus's again. See the calls.
+4. `NO_BANK` and `FAILED` are live; sections 2 and 7 (automatic and button), mutations 7, 8.
+5. No premise moved, as above; every one of those harnesses is run below.
+6. FundCheck is main's file: its equality on the size is main's. BankStanceCheck 5
+   asserts the exact size at the least, inside the band and at the most, and, inside
+   the band, that the equity after it is the target within a millionth.
+7. Size 0 with the card kept, above.
+8. The decline's note, the alert's title, its kind and its red (now `isUnderMinimum()`
+   live, a warning over it), the inbox's lines; the abroad comment is true again.
+9. Section 1 counts `capitalStanceNow()`'s changes beside the held ones on the same
+   closes: old 12, held 1. The mutations and the traces are below.
+10. Dropped by the orchestrator: the review corrected itself.
+
+## Which months of the default playtest move
+
+The paired traces, on main `db8e5f5d5` (0.9.239) and this branch merged onto it, every
+one of LongPlaytest's eight per-month CSVs (`-Dplaytest.trace`) compared line by line,
+2,405 months (scratch builds of both trees; the CSVs and the reports are in the
+builder's `%TEMP%/bkh1-trace/`):
+
+| run | against main | the plan |
+|---|---|---|
+| the default (1900), the hold switched off (`onCapitalPlan()` false, all else as built) | **every line of all eight CSVs the same, and the report but its clock** | none |
+| the default (1900), as built | the same to m280; the stance alone m281-290; money from m291 | m281-298, m528-538, m1845, m1855, m1861-1863, m1866-1877 |
+| today's founding, as built | the same to m339; the stance alone m340-351 and m1468-1474; money from m1475 | m340-351, m1468-1479, m1859-1861, m1863-1879, m2180, m2185-2195 |
+
+The first row is the proof that **nothing else does outside the plan**: the moved
+strike, the offer's rule, the words and the save change no digit of 2,405 months. So
+everything that differs in the second is the plan.
+
+In the second row the bank falls under at the close of m281, the playtest's player buys
+the offer (the bank is at its target the same month, on its plan), it is under again
+m282 to m287, over from m288, and released at m299's close. A row is the month after its press, so a month the player bought its
+offer in shows over the line and held. Held over the minimum:
+**m281, m288-298, m528-538, m1845, m1855, m1861-1863, m1866-1877**. The first money that
+differs is **m291's**: main's bank, over its target nine months early, pays the city
+the preferred's dividend ($19.6k) and the branch's accrues it. The path is another from
+there (at m2400 the two cities have 6.99M people and 6.97M, and GDP 4% apart; the stances in the later spells are the moved path's). In today's founding the spell
+at m340 is the brief's own case: twelve months held over the line, the stance the only
+figure in the eight CSVs that differs, and main's bank, rebuilding in all twelve, pays
+nothing in them either. The first money is m1475's, a dividend held; that plan is
+released at m1480's close.
+The branch's run of it has nine failures to main's none (six in one crash, m1793-1799,
+from a book grown to 22 times its m1500 size; main's run has the same kind of boom at
+m2100 and its bank survives it), which is one path in a chaotic model, to be judged by
+the ensemble and not from here. Because the default
+playtest moves, **the 80-run ensemble is owed**, after the second look's SHIP and the
+orchestrator's word, M1 and F1 stopping a ship; the review's watch-list is its scorer's:
+keep-going months, new building loans, mortgages and homes, dividends against buybacks,
+equity over target, failures and their cost, offers made, accepted and size over RWA,
+preferred arrears, sector defaults, the city's share of bank and fund income.
 
 ## Checks
 
-- Initial `./batch-check.sh --fast`: compile OK, maps regenerated with no diff,
-  Stale zero firm findings, tree zero changed. Log: `target/BKH1-fast-initial.txt`.
-- Every local JVM start, including Where lookups, is guarded by an immediately
-  preceding committed-memory reading below 85%; process IDs are captured.
-- The first model check names `BankStanceCheck FundCheck SaveFileCheck
-  ReadPathCheck PolicyPreviewCheck`: the new stance proof, read purity and policy
-  preview pass; FundCheck and SaveFileCheck expose fixtures which mutate capital
-  after their closed-month decision. SaveFileCheck also finds a real load defect:
-  a present new-format, unstruck null decision must not be initialized as if its
-  tail were missing. The helper diagnosed the exact field/JSON/byte mismatch;
-  the model now distinguishes an absent legacy tail with a transient load flag,
-  and preserves a new save's unstruck state. No save assertion is weakened.
-- `BKH1-current-fast`: exit 0, compiled checkpoint `8e6a260a4`, zero firm Stale
-  findings. Further persistence/native-close proofs and final checks follow.
-- BKH1-proof's `SaveFileCheck` passes on `458bc1231`, including a mid-hold full
-  Game save resumed cold and warm, full JSON/bytes, every capital bit and money
-  pool through release and the next native close, and the legacy-tail load's
-  own first month. Existing assertions remain. Logs in the proof worktree's
-  `target/proof-second-suite.txt` and `target/SaveFile-proof.log`.
-- The same helper's native `BankStanceCheck` proofs pass for late hard marks,
-  pending-offer release cancellation, accepted/declined no-repeat spells,
-  actual payouts, preferred accrual, preview/advice purity and automatic/button
-  failure handling. Its new leverage fixture initially failed its own premise
-  because domestic deposits are not a liability in the net cash/book model;
-  the final patch correctly uses matching foreign deposits and cash, preserving
-  its positive-under-minimum and post-issue-target assertions. That correction
-  still needs its named rerun on the final strike boundary.
-- Core rerun on `688e5d6dd`: FundCheck, SaveFileCheck, ReadPathCheck and
-  PolicyPreviewCheck pass. The only red is the corrected cash-only leverage
-  issue's actual post-issue target. BKH1-late-ui's target-only probe found:
-  equity 149.08875173555498, assets/cash 10088.338867439268, foreign liability
-  9939.250115703713, leverage target .039375, issue 258.310569858026. After the
-  issue, equity is 407.3993215935807 against target 407.39932159358096:
-  a real shortfall of 2.8421709430404007e-13 (five target ulps), after cash
-  addition and liability subtraction. The sizing equation is correct; the
-  monetary quote now rounds outward at cash/book precision, funding those
-  bits as actual capital. The target and all assertions remain strict.
-- The mended short leverage probe on `130bf2b4a` passes the strict target:
-  quote 258.31056985803355, actual equity 407.39932159358796 versus target
-  407.39932159358125. The harness now also requires the actual minimum with
-  no target tolerance.
-- BKH1-late-ui's native late-minimum fixture fires the actual hot-money writer:
-  arrival 4.58893306543, final equity .0511860951242, minimum without that
-  arrival .00339806890069, actual final minimum .139203574817. It enters
-  UNDER_MINIMUM and posts its offer with zero common payout in that close.
-  Three raw-equity bounds on copies caused the premise; no held-field reset
-  or held-enum stopping criterion. This directly covers hot deposits; no
-  separate world-paper purchase fixture is claimed.
-- The focused section 106 UI proof passes on `130bf2b4a`: the real waiting
-  bank page is 726 px and the same saved city's declined copy 543 px. A
-  viewport between them (634.5 px) demonstrably overflows with the offer and
-  fits without it. Four alternate native raw-minimum crossings retain the
-  actual offer title/card, content and scroller above that boundary. The
-  full named `BankStanceCheck` passes on `130bf2b4a` plus the helper's proof
-  patch. Section 106 also passes in the full `KeptCheck`, including the
-  existing page navigation, scroll and reshape laws. The full `KeptCheck`
-  finishes with one failed assertion: its later Finances fixture has sold 0
-  of its six paper types.
-  The exact assertion is already recorded under HT1-H in
-  `docs/notes/known-reds.txt`: the native default-cap and Fill-it attempts issue
-  nothing in a moved played city. No paper premise or sale check is changed.
-  Logs: `../codex-BKH1-late-ui/target/late-KeptCheck.log`,
-  `late-BankStanceCheck.log`, `late-final.txt` and `late-final.exit`.
-  The wrapper exits 1 because Stale also finds an orphaned `refreshBank`
-  javadoc on that older checkpoint; `47eefad9f` already places the new method
-  above the original method's complete javadoc. The final `--fast` will verify
-  that correction on the integrated source.
-- The UI fixture now restores `Currency.writing()` in its final cleanup, even
-  when bench release fails. The paper fixture's direct double-valued native
-  Fill-it calls bypass that formatter, so this is proper fixture isolation,
-  not a claimed paper-sale mend. The helper correctly started no cleanup JVM
-  at 85.25% or 86.01% committed memory; the integrated compile must verify it.
-- Integrated `BKH1-final-fast` on `86813d470`: exit 0, compile 106 seconds,
-  maps regenerated, zero firm Stale findings. This verifies the fixture cleanup
-  compiles and the javadoc finding is mended. PID 35552 ended. Memory prevented
-  starts at 86.72%, 87.89%, 85.48% and 86.53%; the run began at 84.24%.
-- The helper's cleanup verification subsequently finishes: guarded javac PID
-  30732 exits 0 (84.488% committed), and focused probe PID 34340 exits 0
-  (83.218%). The probe deliberately installs a distinct prior currency, runs
-  the actual native viewport fixture, and asserts that exact formatter object
-  is restored. All four crossings remain green. Logs in the helper's target:
-  `currency-compile.txt`, `viewport-currency.txt`, corresponding `.err` files,
-  and `viewport-currency.exit` (0). All owned jobs ended before the next helper
-  request.
-- Final native baseline on `21f902507`: BankStanceCheck, ReadPathCheck and
-  PolicyPreviewCheck pass. FundCheck's BKH1 offer assertions pass; section 10
-  has the already recorded HT1-H `a limit posts at its limit` red. SaveFileCheck
-  finds 18 pre-press every-field mismatches, all exactly
-  `economyManager.businessDebtManager.projectBank`: a bank reference after
-  loading versus the untouched founding city's null. Every saved JSON/byte
-  comparison and the new hold/legacy/continuation proofs pass. No mutant was
-  applied before this baseline diagnosis.
+Control and mutations (each model mutated in a scratch copy of one file, compiled over
+the branch's classes, and `BankStanceCheck` (BSC), or the BKH1 section of
+`SaveFileCheck` through a driver (SF), run): control green in both; **every mutation
+red**. "red" is the count of failing proofs; a fixture's own premise is not counted.
 
-★ `refreshCapitalDecision` now preserves an unopened project budget. It updates
-the stance scalars, then rebinds and refreshes the project allowance only when
-`projectBank` already exists. `setProjectBudget(Bank)` owns opening that desk;
-`restoreMoved` restores flow evidence and never opens it. The previous refresh
-unconditionally created a bank reference on load, explaining all 18 mismatches.
-This mends the lifecycle rather than excluding a field from the save law. The
-full save and native-credit checks must be rerun on the merged model.
+| mutation | harness | red | the first proof that says so |
+|---|---|---|---|
+| 00 no change (the control) | BSC | 0 | none |
+| 00 no change (the control) | SF | 0 | none |
+| 01 no hold at all | BSC | 54 | the first close under enters at once and every straddling close stays |
+| 02 released a month early | BSC | 3 | close 11 over its target keeps it |
+| 03 released a month late | BSC | 6 | close 12 over its target ends the plan |
+| 04 a new shortfall does not start the year again | BSC | 6 | a close under starts the year again |
+| 05 a fall between closes is not read | BSC | 1 | between two closes, a bank put under its minimum reads it at once |
+| 06 a month may be struck twice | BSC | 11 | ...and reads and a second strike move none of it |
+| 07 a failed bank and none keep the plan | BSC | 2 | broken between two closes, a bank on its plan reads failed at once |
+| 08 the resolution keeps the plan | BSC | 3 | ...and once resolved, reads as its new capital is, the plan gone with the failure |
+| 09 common dividends paid on the plan | BSC | 14 | no common dividend on the plan |
+| 10 shares bought back on the plan | BSC | 1 | no buyback on the plan |
+| 11 preferred dividends paid on the plan | BSC | 3 | the preferred's dividend accrues on the plan, unpaid (0.0000000000000000 against 4.1666666666666670) |
+| 12 blocks redeemed on the plan | BSC | 1 | no redemption on the plan, and no offering made for one |
+| 13 warrants bought back on the plan | BSC | 2 | no warrant bought back on the plan |
+| 14 the growth rule reads the plan | BSC | 5 | between the minimum and the target the month's growth is the curve's |
+| 15 the keep-going rule reads the plan | BSC | 5 | between the minimum and the target it lends only to keep borrowers going when a bank with no plan does |
+| 16 the offer is a quarter larger | BSC | 9 | 5000 short of its target it asks 10000 (12500.000000000000 against 10000.000000000000) |
+| 17 no 3% ceiling | BSC | 3 | 60000 short of its target it asks 30000 (60000.000000000015 against 30000.000000000000) |
+| 18 over the minimum on the plan it asks for nothing | BSC | 6 | 5000 short of its target it asks 10000 (0.0000000000000000 against 10000.000000000000) |
+| 19 the offer ends with the line, not the plan | BSC | 13 | over its target on the plan: the offer stands, asks for nothing, and pressed, stays |
+| 20 a declined offer never comes back | BSC | 2 | declined, 3 months on, over its minimum on the plan: it asks again |
+| 21 a declined offer comes back at once | BSC | 2 | declined, 1 month on, over its minimum on the plan: it does not ask |
+| 22 a bought offer asks again over the minimum | BSC | 1 | bought, past the quarter and over its minimum, it does not ask again on the plan |
+| 23 a bought offer never asks again | BSC | 1 | ...and under its minimum again, it does |
+| 24 accepted at nothing, the offer ends | BSC | 2 | over its target on the plan: the offer stands, asks for nothing, and pressed, stays |
+| 25 the close struck before the hot money | BSC | 1 | the close is on the plan and posts its offer, over the minimum before the arrival |
+| 26 the plan never struck | BSC | 25 | a late native loss is on the plan and posts its offer on that very close |
+| 27 the plan in the save not read back | BSC | 11 | the record mid-plan restores every saved bit |
+| 27 the plan in the save not read back | SF | 90 | cold/warm full Game load preserves every capital-record bit and the pending offer |
+| 28 the count in the save not read back | BSC | 2 | the record mid-plan restores every saved bit |
+| 28 the count in the save not read back | SF | 62 | cold/warm full Game load preserves every capital-record bit and the pending offer |
+| 29 an old save's books not read at load | SF | 4 | ...the plan's three written at the saved month |
+| 30 an old save keeps the played city's plan | BSC | 1 | an old record under its minimum starts a plan from its own equity |
+| 30 an old save keeps the played city's plan | SF | 4 | ...the plan's three written at the saved month |
+| 31 a new city keeps the last one's plan | BSC | 1 | a new city's bank carries none of it |
+| 32 the common dividend paid at the close, after the late losses | BSC | 1 | ...after the dividend of a month that began off it, paid where main pays it |
 
-`BKH1-merged-fast` on `a169d2102` exits 0: compile 135 seconds, merged indexes
-regenerated, zero firm Stale findings (218 soft). PID 23752 ended. It began at
-83.892% committed memory; local `java`, `javac` and `mvn` wrappers read committed
-memory immediately before each JVM, wait at 85%, and fail on a counter error.
-These are scratch-only guards, with no shared tool change. The diagnostic
-helper's clean handoff retains the baseline and method extracts at
-`../codex-BKH1-mutations/target/bkh1-mutations/`; its baseline command took 878
-seconds and started no mutant. PIDs 34392, 37148, 12340 and 35156 all ended.
+Harnesses, on the merged tree (`19c9dc499`, main `db8e5f5d5`): exit 3
+(`target/bkh1-n3.txt`), the only reds main's two (`FundCheck | a limit posts at its limit`,
+`BondCheck | ...and the plan says what the book would have cleared the whole at`, both HT1-H
+and both standing in `known-reds.txt`): BankStanceCheck, FundCheck, SaveFileCheck,
+ReadPathCheck, PolicyPreviewCheck, AlertsCheck, BankRulesCheck, BondCheck, MortgageCheck,
+InboxCheck, NewGameCheck, BankFailureCheck, YoungBankCheck and KeptCheck (whole, section 106
+in it, no red of any kind). `BankCheck` passed before the merge, on `5a970e28b` (0.9.238),
+and no line of it or of the bank came with PL1. The default LongPlaytest, traced, passes on
+the merged tree (exit 0). `--fast` on the merged tree: exit 0, 0 firm Stale findings,
+indexes regenerated.
 
-The mended five-check baseline on `d579452c3` exits 3: BankStanceCheck,
-SaveFileCheck, ReadPathCheck and PolicyPreviewCheck pass; FundCheck has only its
-existing HT1-H limit-order red (34.3 seconds on the box). All 18 pre-press
-reference comparisons are mended with the complete save law intact. The local
-compile took 247 seconds including memory holds; the gate box compiled in 16
-seconds and returned the suite in 117 seconds. Maps regenerate unchanged,
-Stale has zero firm findings, and PID 43508 ends. Logs are preserved at
-`target/BKH1-mended-baseline.txt` and `target/BKH1-mended-baseline-checks/`.
-The current pick is ALL, 279 harnesses against `883902655`; review names Bank,
-TreasuryFund and BankScreen, with the load/capital-record path also requiring
-the save review. While the fresh mutation helper is queued, the root runs this
-required pick; the helper's heavy JVM lane remains on hold until root sends go.
+With `-Dplaytest.founded=today` LongPlaytest ends in one red, "a building on the map moved",
+from m1204 - **main's as well** (main m1204-1206, 3 times; the branch, whose path is another
+after m1475, 12 times, m1204-2400), in a founding the gate does not play: not this batch's,
+left for the orchestrator.
 
-★ The duration proof also holds equity strictly between minimum and target:
-eleven adequate closes retain the plan; the twelfth releases to REBUILDING,
-with no dividend. This distinguishes the chosen adequate-capital duration
-from a hidden requirement to reach the bank's higher target.
+What the new harness proves, in its header's eight points; the fixture figures of
+section 1 are printed month by month in its log (old 12, held 1). Section 7's native
+city and section 8's late minimum use real writers (the desk's mark in
+`Exchange.takeMonth`, the hot money in `CapitalFlows`), bounded on copies of one
+snapshot: the only thing solved is the cash, never the plan. `KeptCheck` 106's proof
+(`bankOfferViewportProof`) is Codex's and stands: four alternate closes over and under
+the minimum, the card kept above a viewport it needs.
 
-Main's FC3, 0.9.237 (`0f89da9c0`), merged cleanly at `d660ae7d6`; only its
-construction sources, harness, generated indexes and publisher records came
-in. Final integration checks and the ensemble must use this newer baseline
-(or a newer main if one ships).
+Not run here: `CentralBankCheck` (70 minutes on the laptop, and the box was on PL1's
+gate and HO1's ensemble; I ended my own run of it at m600 of its own, by its process
+id) and the ALL pick, both the box dry run's.
 
-Main `883902655`, 0.9.238 (UX4, UX8, FAR1, KT4, KT3), is merged next on the
-orchestrator's instruction. Source conflicts retain the held restoration rule
-and adopt UX8's `cityK` log door and `ui/Money` page formatters. The old issue-cap
-paragraph stays removed; the restoration-duration alert remains. No incoming
-dividend-transfer change conflicts with the extracted holder transfer. Generated
-index conflicts temporarily retain this branch's copies; they must be regenerated
-from the merged source at the next guarded `--fast`. The active mutation helper
-continues its controlled experiment on `21f902507` (0.9.237); final integration
-checks and paired traces use the newer main.
+## Left out, with reason
 
-The helper's first native under-minimum fixture did not cause its premise:
-ordinary running costs exceeded half the young bank's small minimum. The final
-fixture bounds pre-close cash on fresh copies of one snapshot, using only raw
-positive-under-minimum equity as the stopping condition. The real late desk
-mark writer, early healthy-capital premise and every final assertion remain.
-This follows the existing FundCheck's `startThatLeavesUnder` fixture pattern.
-
-Own diff review caught a phase requirement: the preferred dividend still accrues
-before anniversary redemption at the original dividend phase. Only its cash
-settlement waits for the final stance. The accrual and settlement now have
-separate methods; the standalone monthly payment API still does both.
-
-The FundCheck market-mix fixture still causes equity between the actual minimum
-and target and asserts no ordinary payout. Its old exact enum assertion was
-incomplete: under the new sourced law a prior restoration plan can still be in
-force there. The separate stance harness asserts that additional restriction.
-Its save fixture now causes the under-minimum condition before a native close,
-instead of changing equity after a decision had already been struck. The cash
-for its preferred purchase covers the model's actual quote; the purchase and
-all saved funds, shares, arrears and flow assertions remain.
-
-## Immediate provisional handoff, 2026-11-30
-
-The orchestrator's urgent bus instruction `20261130-201827-341-orchestrator-918c`
-says that an ALL pick is checked by the box dry run, orders the waiting pick
-stopped, and requests `BKH1 mends at` now before the Codex week ends. This
-supersedes the earlier instruction to finish `--pick` before mends. The guarded
-ALL-279 run compiled successfully (257 seconds), then waited for either a box
-slot or laptop memory. It had just selected the laptop at 82% when the stop
-arrived. Its own captured PID 42288 and descendants 10100, 34424 and 31868 were
-ended by `/PID 42288 /T`; no other process tree was ended. This run is incomplete,
-not a passing full suite. Log: `target/BKH1-final-pick.txt`.
-
-The two guarded fast checks and the final five-check baseline above are the
-completed verification. **The independent mutation suite, paired default/1900
-stance-month traces, and current full KeptCheck/LongPlaytest remain unfinished.**
-The original synthetic main fixture is red and the earlier full section 106 is
-green; neither is claimed as the missing mutation evidence. The fresh helper
-never started before this handoff; stop requests were sent for the queued
-`BKH1-mutations2` and any residual diagnostic-helper resume. No owned JVM job
-remains. Review, the 80-run ensemble and the dry run have not run or received
-their go. The provisional ship marker remains until that process is complete.
+- `docs/tree.md` has no entry for `BankStanceCheck`: it has none for `BankCheck` or
+  `FundCheck` either; `docs/harnesses.md` and `docs/map/BankStanceCheck.md` carry it.
+- No row queued and no known-reds row: the ship file's two rows already stand on main
+  (`docs/notes/known-reds.txt` 45 and 86).
+- Finding 10 is dropped. NGR1 (bundle B) had not merged when this was written; when it
+  does, `restoring`, `adequateCapitalMonths` and `payoutStanceMonth` go in
+  `NewGameCheck`'s list: `Bank.reset()` clears all three, and section 6 asserts it.
 
 ## For the manual
 
-The bank's capital restoration status is a monthly decision. A temporary rise
-above minimum does not end its plan; twelve consecutive adequate monthly closes
-do. The bank's actual equity and minimum remain visible separately. The plan
-makes one capital offer, sufficient for the bank's target including the added
-cash exposure. Accepting or declining it makes no second offer in that spell;
-release ends any unanswered offer. Preferred dividends still accrue during the
-hold, while cash dividends and redemption wait for release.
+A bank that closes a month under its minimum capital goes on a capital plan and stays
+on it until it has closed twelve months in a row at or over the minimum. On it, it pays
+no dividend, buys nothing back and repays the city nothing; the preferred's dividends
+add up, owed. Its lending goes by its capital alone. Its offer to the city stands until
+the plan ends: it asks to the target, from 1% to 3% of its risk-weighted assets, and
+for nothing in a month it is at it. Declined, it asks again in three months while the
+plan holds; bought, it does not, until the bank is under its minimum again. The edition
+is written at a milestone or on Jerus's word.
 
 ## Left for Jerus
 
-Nothing so far. BKH1 builds no queued sibling or manual changes.
+Nothing.
