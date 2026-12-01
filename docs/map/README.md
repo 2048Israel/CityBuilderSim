@@ -4,7 +4,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 708 files, 758,744 lines, 33,808 methods, 7,613 constants. `GameVersion.VERSION` is "0.9.241", `SAVE_FORMAT` 67.
+**The tree:** 708 files, 758,923 lines, 33,816 methods, 7,617 constants. `GameVersion.VERSION` is "0.9.241", `SAVE_FORMAT` 67.
 
 ## model (295 files)
 
@@ -136,7 +136,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [Health.java](Health.md) | 450 | 27 | How much of the workforce is off sick this month. | 32 |
 | [Healthcare.java](Healthcare.md) | 997 | 57 | The city's healthcare service: what it costs, what it collects, and what it does with the dead. | 30 |
 | [HistoryGrapher.java](HistoryGrapher.md) | 115 | 1 |  | 1 |
-| [HistorySave.java](HistorySave.md) | 2,594 | 96 | Every month the city has ever lived, one number at a time. | 64 |
+| [HistorySave.java](HistorySave.md) | 2,594 | 96 | Every month the city has ever lived, one number at a time. | 65 |
 | [HoldingsRules.java](HoldingsRules.md) | 97 | 14 | The central bank's saved rules for its holdings of the city's paper: how fast the book moves toward the holdings dial, how it shrinks, its share of... | 7 |
 | [HomeFuel.java](HomeFuel.md) | 162 | 19 | The homes' lamp oil and coal: what the households that light with a lamp and heat with a stove ask of the shops each month, as two shares of the ho... | 4 |
 | [Household.java](Household.md) | 1,618 | 140 | Every household of one shape at one pay tier, as one ledger. | 68 |
@@ -350,7 +350,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [AlertsScreen.java](AlertsScreen.md) | 580 | 40 | The alerts' page (UX3): one alert in the panel - what is happening, its figures, its last two years against the steps it worsens by, what to do abo... | 2 |
 | [BankRulesPane.java](BankRulesPane.md) | 32 | 1 | The same saved banking dials on Policy and the central bank's page. | 2 |
 | [BankScreen.java](BankScreen.md) | 4,876 | 188 | The bank tab: whether the city's bank is healthy and what it charges, on an Overview - its state in a sentence, its capital in its band, eight figu... | 8 |
-| [BooksBench.java](BooksBench.md) | 468 | 49 | The real window with a page in its panel, measured for BooksPanelCheck (UX10): what of the page lies past the panel, what words are cut short, and ... | 1 |
+| [BooksBench.java](BooksBench.md) | 493 | 51 | The real window with a page in its panel, measured for BooksPanelCheck (UX10): what of the page lies past the panel, what words are cut short, and ... | 1 |
 | [Branding.java](Branding.md) | 124 | 4 | The game's identity on screen: its icon on the window (every size of resources/icons/ handed to the stage, so Windows takes the one it needs for th... | 3 |
 | [BuildScreen.java](BuildScreen.md) | 6,772 | 255 | The build tab: the Overview it opens on and the city's five categories opened on their needs (both 0.7.24), the market's nine in their groups (0.7.... | 21 |
 | [BuildingLook.java](BuildingLook.md) | 309 | 22 | What a building looks like wherever it is named: its icon and its colour, asked in one place. | 3 |
@@ -368,7 +368,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [FundScreen.java](FundScreen.md) | 2,779 | 114 | The city's fund on the Finances tab, as a brokerage (0.7.39): its Portfolio - what it is worth, what it has made and on what, every holding with it... | 4 |
 | [GhostLayer.java](GhostLayer.md) | 141 | 11 | The ghost cursor (TR2, 2026-11-09): a see-through pointer arrow drawn at a scene point over the replay's window, in {@link Palette#GHOST}, with a r... | 1 |
 | [GovernmentPanel.java](GovernmentPanel.md) | 240 | 10 | The Government tab drawn in the panel beside the map (UX10, mockup 4): the five figures, the four pages' chips, and the page in one column, each of... | 1 |
-| [GovernmentScreen.java](GovernmentScreen.md) | 3,037 | 138 | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, w... | 9 |
+| [GovernmentScreen.java](GovernmentScreen.md) | 3,074 | 139 | The government tab: where the city's money came from and went, the road from what it EARNED through the budget's SURPLUS to what the cash BANKED, w... | 9 |
 | [HeadlineRow.java](HeadlineRow.md) | 109 | 7 | The tiles, side by side: equal shares of the row, except that a tile never gets less than its least width - its figure until 0.7.24, the widest of ... | 1 |
 | [HeadlineTile.java](HeadlineTile.md) | 149 | 11 | One figure's inside in the strip (UX2; a tile of three rows with a sparkline from 0.7.24 until then): the label in its area's colour on the top row... | 4 |
 | [HistoryScreen.java](HistoryScreen.md) | 3,399 | 125 | City History: the city as a shape over time. | 16 |
@@ -408,8 +408,8 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [ReplayMoveProbe.java](ReplayMoveProbe.md) | 1,162 | 39 | What a replay's camera moves show unpainted, measured: it opens the real window full screen on a recorded city in replay mode, runs the seven moves... | 1 |
 | [ResearchScreen.java](ResearchScreen.md) | 1,197 | 73 | Policy › Research (R5, slice B1; R3b, slice B): the sixth Policy area, drawn in Policy's own style - three pages: the Overview (who is at research ... | 5 |
 | [SchoolingProbe.java](SchoolingProbe.md) | 59 | 2 | Reads the qualification page's actual drawing inputs without starting a JavaFX window. | 1 |
-| [SectorPanel.java](SectorPanel.md) | 419 | 27 | The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list a row a business, and a business's five pages under its five figures. | 3 |
-| [SectorScreen.java](SectorScreen.md) | 7,740 | 316 | The sector economy: every business in the city as a card, and each one's five pages - what goes in and what comes out, the income statement with la... | 15 |
+| [SectorPanel.java](SectorPanel.md) | 423 | 27 | The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list a row a business, and a business's five pages under its five figures. | 3 |
+| [SectorScreen.java](SectorScreen.md) | 7,743 | 317 | The sector economy: every business in the city as a card, and each one's five pages - what goes in and what comes out, the income statement with la... | 15 |
 | [ServicesScreen.java](ServicesScreen.md) | 3,639 | 145 | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one p... | 11 |
 | [SignFont.java](SignFont.md) | 71 | 4 | Which signs for the city's money the interface's own faces can draw. | 2 |
 | [Statement.java](Statement.md) | 540 | 29 | The rows a statement is built from: a head, a line, a note, a total, a disclosure that opens, and the two-column book the sector pages and the bank... | 42 |
@@ -444,7 +444,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [BondCheck.java](BondCheck.md) | 2,110 | 58 | Corporate bonds (0.7.12): the bond, how it is sold, when a sector takes it over the bank, who loses what in a default, what the bank charges for co... | 2 |
 | [BondPremiumCheck.java](BondPremiumCheck.md) | 1,306 | 51 | The bank's purchased bond premiums carried (BPM1): what the bank pays over face for the city's paper is its cost, carried and amortised over the pa... | 0 |
 | [BooksCheck.java](BooksCheck.md) | 299 | 3 | Verifies a sector's income statement and balance sheet, off the template. | 0 |
-| [BooksPanelCheck.java](BooksPanelCheck.md) | 611 | 29 | Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every headline is the sum of the r... | 0 |
+| [BooksPanelCheck.java](BooksPanelCheck.md) | 721 | 33 | Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every headline is the sum of the r... | 0 |
 | [BrandingCheck.java](BrandingCheck.md) | 219 | 5 | The game's icon is in the jar at every size it is given, the exe's .ico carries the sizes it should, the store's title art is drawn to the start sc... | 0 |
 | [BridgeCheck.java](BridgeCheck.md) | 977 | 39 | The long bridges checked (ET6, 2026-10-26; docs/queue/ET6-notes.md): the survey of a crossing on grids of its own making and on the Earth, what a s... | 3 |
 | [BridgeMapCheck.java](BridgeMapCheck.md) | 1,015 | 51 | A long bridge that stands is laid by the runs, kept clear by the plans and drawn with its deck (ET6; docs/studies/spec-earth2-terrain.md 6.5 and 6.6). | 1 |

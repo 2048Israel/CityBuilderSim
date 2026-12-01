@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**283 harness files, 33,209 labelled assertions.** AllChecks runs 283 of them.
+**283 harness files, 33,220 labelled assertions.** AllChecks runs 283 of them.
 
 ## Which harnesses read which class
 
@@ -182,7 +182,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 | [Healthcare](map/Healthcare.md) | AutoBuildCheck, BuildAdviceCheck, BuildCardCheck, CausesOfDeathCheck, ChildcareCheck, DeathCareFirstCheck, EssentialWorksCheck, ExpectationsCheck, HealthCheck, LongPlaytest, NeedsBarCheck, OutsideCheck, PopulationCheck, SaveFileCheck, SicknessCheck |
 | [HeavyIndustry](map/HeavyIndustry.md) | AgricultureCheck, BuildCardCheck, BuildingDataCheck, CementConcreteCheck, CopperRefiningCheck, DenominationCheck, ElectrolyserCheck, EssentialWorksCheck, FreightViewCheck, GdpCheck, HaulageCheck, HydrogenSteelCheck, IndustryViewCheck, LabourCheck, LongPlaytest, ManufacturingCheck, MaterialsCheck, MiningCheck, PolicyPreviewCheck, PortCheck, PowerDrawCheck, PowerPlanCheck, PriceLevelCheck, RailCheck, ReadPathCheck, SaveFileCheck, SectorFlowCheck, TradeCostCheck, VanCheck, WoodProductsCheck |
 | [HistoryGrapher](map/HistoryGrapher.md) | **none** |
-| [HistorySave](map/HistorySave.md) | AlertsCheck, BuybackCheck, ChartCheck, ChildcareCheck, ClockCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, GovernmentPlayerCheck, GovernmentViewCheck, HistoryCheck, HouseholdMemoryCheck, InboxCheck, InterestAbroadCheck, KeptCheck, LicenceFeesCheck, PartnersCheck, PowerViewCheck, PriceLevelCheck, PublicLicenceCheck, RankingsCheck, ReadPathCheck, ReplayCheck, ResearchViewCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
+| [HistorySave](map/HistorySave.md) | AlertsCheck, BooksPanelCheck, BuybackCheck, ChartCheck, ChildcareCheck, ClockCheck, DeathRecordCheck, DebtExchangeCheck, DenominationCheck, GovernmentPlayerCheck, GovernmentViewCheck, HistoryCheck, HouseholdMemoryCheck, InboxCheck, InterestAbroadCheck, KeptCheck, LicenceFeesCheck, PartnersCheck, PowerViewCheck, PriceLevelCheck, PublicLicenceCheck, RankingsCheck, ReadPathCheck, ReplayCheck, ResearchViewCheck, SaveFileCheck, SaveSlotCheck, ScaleCheck, WorldMoneysCheck, YearBookCheck |
 | [HistoryScreen](map/HistoryScreen.md) | **none** |
 | [HoldingsRules](map/HoldingsRules.md) | AshbourneMendsCheck, CentralBankPaceCheck, IssueCapCheck |
 | [HoldingsRulesPane](map/HoldingsRulesPane.md) | **none** |
@@ -3037,7 +3037,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L291 ...nor expensed again the month after
   - L294 ...and the reloaded one expenses the same next month
 
-## BooksPanelCheck.java - 53 labelled assertions
+## BooksPanelCheck.java - 64 labelled assertions
 
 > Sectors and Government hold in the panel: what a business keeps and what the government takes in are read there, every
 > headline is the sum of the rows under it, and nothing runs out, is cut or is written over.
@@ -3053,68 +3053,79 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >   1. THE LIST: a row a business, those losing money first and the worst of them at the top, in red; the rest in Build's
 > ...
 
-- **L157 1, the same town stocked: every business with a building has a row**
-  - L161 stocked: the line for those with nothing built is drawn only while there are some
-- **L171 1. the list: a row a business, the losing first and in red, nothing built on one line, the reason at reading size**
-  - L173 the list opens in the panel
-  - L175 fixture: businesses losing money, businesses that are not, and businesses with nothing built
-  - L182 no business with a building standing is folded
-  - L183 the businesses with nothing built are one line that counts them
-  - L185 ...and none of them is a row until it is opened
-  - L187 ...which a click on it opens, a line each
-  - L188 ...and the list with it open still fits
-  - L190 ...and a click folds it again
-  - L191 one business is \"1 sector\"
-  - L246 what a plant runs at, and what cuts it, are in the size a player reads (
-- **L267 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the output**
-  - L268 fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on
-  - L279 the balance is what came in less what was paid out and the gains the books carry
-  - L281 ...a gain on a line of its own under the bars
-  - L283 the strip's verdict is the balance's, figure and word
-  - L284 ...and the block's
-  - L287 what the two bars leave is their difference
-  - L290 the walk passes
-  - L296 EARNED and its steps come to the balance
-  - L298 the balance and its steps come to BANKED
-  - L300 EARNED is the header's figure, BANKED the cash's
-  - L305 TAX TAKE is the last twelve months' take over the year's output
-  - L307 ...which is AGAINST THE ECONOMY's Taken in
-  - L309 OWED is every piece of paper's principal
-  - L313 ...and Revenue's line for the year says it
-  - L318 THE DEBT on Spending is OWED
-  - L328 the output's
-  - L330 the four parts are GDP
-  - L331 the page's figure is GDP
-  - L340 the bar's key has the four parts
-- **L399 3. a deficit is never green, nor a month's surplus in a year that was a deficit**
-  - L413 of
-  - L427 fixture: the city runs a deficit
-  - L430 DEFICIT is drawn, and not in green
-  - L431 ...and the strip over the pages says DEFICIT
-  - L432 ...and Overview with it still fits
-- **L439 4. the top strip's GDP opens Government's Output**
-  - L442 a click on the top strip's GDP opens Government's Output
-  - L443 ...beside the map
-  - L444 ...which says the month's GDP
-  - L448 ...and from Government's own Overview
-- **L455 5. one business: its banner once, Investors by its tab, what it owns, no empty pill**
-  - L474 its investors' banner is drawn once on every page (
-  - L475 Investors is reached by its tab, and by no second door
-  - L476 no pill holds a dash and nothing else
-  - L477 what a business owns, line by line, is its total assets
-- **L484 6. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open**
-  - L487 Government's
-  - L489 Government's
-  - L492 the list
-  - L494 the list, Show more
-  - L517 Freight's
-- **L541 7. wide: Investors with a piece to fit, and Cash & debt's gauge, have no words over others**
-  - L568 fixture: pages with a piece to fit and its pill drawn (
-  - L569 no words over others, none cut and none past a card, on either page of any business, wide
-  - L576 ...nor in the panel with the pieces to fit
-- **L589 8. Revenue's assessed claims are a player's fold, and no line of the developer's**
-  - L595 ...and the fold says
-  - L596 ...and fits
+- **L160 1, the same town stocked: every business with a building has a row**
+  - L164 stocked: the line for those with nothing built is drawn only while there are some
+- **L174 1. the list: a row a business, the losing first and in red, nothing built on one line, the reason at reading size**
+  - L176 the list opens in the panel
+  - L178 fixture: businesses losing money, businesses that are not, and businesses with nothing built
+  - L185 no business with a building standing is folded
+  - L186 the businesses with nothing built are one line that counts them, and says what they kept
+  - L188 ...in no words at nothing
+  - L194 ...and a folded business that kept
+  - L200 ...and none of them is a row until it is opened
+  - L202 ...which a click on it opens, a line each
+  - L203 ...and the list with it open still fits
+  - L205 ...and a click folds it again
+  - L206 one business is \"1 sector\"
+  - L295 what a plant runs at, and what cuts it, are in the size a player reads (
+- **L316 2. the government's headlines are their rows': revenue, spending, the balance, the walk, the tax take, the debt, the output**
+  - L317 fixture: a year of the city's own to compare with, taxes taken in, money paid out and paper owed on
+  - L329 the balance is what came in less what was paid out and the gains the books carry
+  - L331 ...a gain on a line of its own under the bars
+  - L332 ...and the one on its own paper come to it
+  - L334 the strip's verdict is the balance's, figure and word
+  - L335 ...and the block's
+  - L338 what the two bars leave is their difference
+  - L341 the walk passes
+  - L345 EARNED and its steps come to the balance
+  - L347 the balance and its steps come to BANKED
+  - L349 ...the gain on its own paper a step of it
+  - L353 ...and a line of the treasury's month
+  - L355 EARNED is the header's figure, BANKED the cash's
+  - L360 Spending's gains stand under its total, the exchange's and its own paper's
+  - L371 the year's paid out is what came in less the balance and the gains the balance has, its own paper's with them
+  - L375 ...which is AGAINST THE ECONOMY's Paid out
+  - L381 TAX TAKE is the last twelve months' take over the year's output
+  - L383 ...which is AGAINST THE ECONOMY's Taken in
+  - L385 OWED is every piece of paper's principal
+  - L389 ...and Revenue's line for the year says it
+  - L394 THE DEBT on Spending is OWED
+  - L404 the output's
+  - L406 the four parts are GDP
+  - L407 the page's figure is GDP
+  - L416 the bar's key has the four parts
+- **L475 3. a deficit is never green, nor a month's surplus in a year that was a deficit**
+  - L489 of
+  - L503 fixture: the city runs a deficit
+  - L506 DEFICIT is drawn, and not in green
+  - L507 ...and the strip over the pages says DEFICIT
+  - L508 ...and Overview with it still fits
+- **L515 4. the top strip's GDP opens Government's Output**
+  - L518 a click on the top strip's GDP opens Government's Output
+  - L519 ...beside the map
+  - L520 ...which says the month's GDP
+  - L524 ...and from Government's own Overview
+- **L531 5. one business: its banner once, Investors by its tab, what it owns, no empty pill**
+  - L550 its investors' banner is drawn once on every page (
+  - L564 ...and on the statements, in the panel and wide (
+  - L569 Retail's bank branches are said on both of Investors' views, or on neither
+  - L584 a business with nothing recorded has its investors' banner on every page, in the panel and wide
+  - L585 Investors is reached by its tab, and by no second door
+  - L586 no pill holds a dash and nothing else
+  - L587 what a business owns, line by line, is its total assets
+- **L594 6. in the panel nothing past its page or its card, nothing cut, nothing over another, folded and open**
+  - L597 Government's
+  - L599 Government's
+  - L602 the list
+  - L604 the list, Show more
+  - L627 Freight's
+- **L651 7. wide: Investors with a piece to fit, and Cash & debt's gauge, have no words over others**
+  - L678 fixture: pages with a piece to fit and its pill drawn (
+  - L679 no words over others, none cut and none past a card, on either page of any business, wide
+  - L686 ...nor in the panel with the pieces to fit
+- **L699 8. Revenue's assessed claims are a player's fold, and no line of the developer's**
+  - L705 ...and the fold says
+  - L706 ...and fits
 
 ## BrandingCheck.java - 13 labelled assertions
 

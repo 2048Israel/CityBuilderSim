@@ -1,4 +1,4 @@
-# BooksBench.java - 468 lines · 49 methods · 5 constants · interface
+# BooksBench.java - 493 lines · 51 methods · 5 constants · interface
 
 `ham/citybuildersim/ui/BooksBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -13,7 +13,7 @@
 > 
 > <p>The window is SteadyBench's: the game's own, at 1920x1080, transparent and off the screen.
 
-**Uses:** [FollowBench](FollowBench.md) (15), [GovernmentScreen](GovernmentScreen.md) (8), [PagePictures](PagePictures.md) (7), [SectorPanel](SectorPanel.md) (5), [Palette](Palette.md) (4), [Sector](Sector.md) (4), [FrameBench](FrameBench.md) (3), [Pieces](Pieces.md) (3), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [FreightView](FreightView.md) (2), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [SectorScreen](SectorScreen.md) (1)
+**Uses:** [FollowBench](FollowBench.md) (16), [GovernmentScreen](GovernmentScreen.md) (13), [PagePictures](PagePictures.md) (7), [SectorPanel](SectorPanel.md) (5), [FrameBench](FrameBench.md) (4), [Palette](Palette.md) (4), [Sector](Sector.md) (4), [Pieces](Pieces.md) (3), [Game](Game.md) (2), [UserInterface](UserInterface.md) (2), [FreightView](FreightView.md) (2), [Money](Money.md) (2), [CityNeeds](CityNeeds.md) (2), [SectorScreen](SectorScreen.md) (1)
 
 **Used by (1):** [BooksPanelCheck](BooksPanelCheck.md)
 
@@ -23,7 +23,7 @@
 |---:|---|
 | 144 | · what is on the page |
 | 276 | · what the screens draw from, for a check to add up |
-| 392 | · the walk |
+| 417 | · the walk |
 
 ## Constants
 
@@ -47,7 +47,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 30 | 439 | **type** `public final class BooksBench` | The real window with a page in its panel, measured for BooksPanelCheck (UX10): what of the page lies past the panel, what words are cut short, and what words lie over others. |
+| 30 | 464 | **type** `public final class BooksBench` | The real window with a page in its panel, measured for BooksPanelCheck (UX10): what of the page lies past the panel, what words are cut short, and what words lie over others. |
 | 43 | 3 | `public static String startJavaFx()` | Why JavaFX cannot start here, or null when it is up. |
 | 48 | 20 | `public BooksBench(Game g) throws Exception` | The game's window on this city, as it lands after a load. |
 | 70 | 3 | `public void sectors() throws Exception` | The Sectors list, opened as its rail button opens it. |
@@ -77,7 +77,7 @@
 | 215 | 10 | `public void tile(String label) throws Exception` | The top strip's tile under a label ("GDP") clicked: the node over its words that takes the click. |
 | 227 | 48 | `public List<String> faults() throws Exception` | What is wrong with the page in the width it has: every node past the page's edge or its card's, every text cut short, every two texts one over the other. |
 
-### what the screens draw from, for a check to add up (lines 276-391)
+### what the screens draw from, for a check to add up (lines 276-416)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -90,26 +90,28 @@
 | 317 | 5 | `public double[] year()` | A year's output as the pages compare with it, and the last twelve months' revenue over it (0 to 1), or the month's at a year's rate before there are twelve. |
 | 324 | 6 | `public static boolean balanceGreen(double month, double year, int level)` | Whether the balance is written in green: a month's, the last twelve months' (not a number where there are not twelve), and NEEDS YOU's level for the budget. |
 | 332 | 5 | `public double owned(ham.citybuildersim.Sector s)` | What a business owns as its balance sheet lists it, summed. |
-| 339 | 5 | `public List<String> marketOrder()` | The order Build lays its market out in, which the list keeps its businesses in. |
-| 346 | 10 | `public List<List<String>> ranked()` | The businesses with a row of their own (losing first), and those folded: their keys. |
-| 358 | 1 | `public static String nothingWords(int count)` | What the list's fold line says of so many. |
-| 361 | 9 | `public int emptyPills() throws Exception` | How many pills on the page hold a dash and nothing else. |
-| 372 | 10 | `public List<String> doorsSaying(String word) throws Exception` | Every node on the page that takes a click and whose words say so, outside the row of pages at its top. |
-| 384 | 7 | `public double sizeOf(String words) throws Exception` | The largest type the words reading so on the page are in, or 0 when none read so (a line may be one run of several). |
+| 339 | 6 | `public double[] twelve()` | The last twelve months' revenue and balance, as History has them: what Spending's year is made of, before the gains the balance carries. |
+| 347 | 15 | `public boolean press(String part) throws Exception` | The first words on the page that have these in them pressed, at the node under them that takes a press; false with none. |
+| 364 | 5 | `public List<String> marketOrder()` | The order Build lays its market out in, which the list keeps its businesses in. |
+| 371 | 10 | `public List<List<String>> ranked()` | The businesses with a row of their own (losing first), and those folded: their keys. |
+| 383 | 1 | `public static String nothingWords(int count, double kept)` | What the list's fold line says of so many. |
+| 386 | 9 | `public int emptyPills() throws Exception` | How many pills on the page hold a dash and nothing else. |
+| 397 | 10 | `public List<String> doorsSaying(String word) throws Exception` | Every node on the page that takes a click and whose words say so, outside the row of pages at its top. |
+| 409 | 7 | `public double sizeOf(String words) throws Exception` | The largest type the words reading so on the page are in, or 0 when none read so (a line may be one run of several). |
 
-### the walk (lines 392-468)
+### the walk (lines 417-493)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 395 | 5 | `private Node sheet()` | The page with its frame over it: the column the page's scroller stands in, under the sheet, so the head, the figures and the chips over it are read with it. |
-| 401 | 5 | `private static Node find(Node n, String id)` |  |
-| 408 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
-| 415 | 5 | `private static List<Text> texts(Node n)` |  |
-| 421 | 5 | `private static String said(Node n)` |  |
-| 427 | 1 | `private static String flat(String s)` |  |
-| 430 | 6 | `private static boolean drawn(Node n)` | Whether a node puts ink on the screen: words, a shape with a paint, a canvas, or a region with a ground or an edge. |
-| 437 | 7 | `private static boolean ground(Region r)` |  |
-| 446 | 7 | `private static Region cardOf(Node n, Node root)` | The nearest card a node stands in: a region with a ground or an edge of its own, big enough to be one. |
-| 455 | 7 | `private static boolean clipped(Node n)` | Whether something over a node clips it (a chart's window). |
-| 463 | 5 | `private static String name(Node n)` |  |
+| 420 | 5 | `private Node sheet()` | The page with its frame over it: the column the page's scroller stands in, under the sheet, so the head, the figures and the chips over it are read with it. |
+| 426 | 5 | `private static Node find(Node n, String id)` |  |
+| 433 | 6 | `private static void every(Node n, java.util.function.Consumer<Node> see)` | Every node shown under one, itself first. |
+| 440 | 5 | `private static List<Text> texts(Node n)` |  |
+| 446 | 5 | `private static String said(Node n)` |  |
+| 452 | 1 | `private static String flat(String s)` |  |
+| 455 | 6 | `private static boolean drawn(Node n)` | Whether a node puts ink on the screen: words, a shape with a paint, a canvas, or a region with a ground or an edge. |
+| 462 | 7 | `private static boolean ground(Region r)` |  |
+| 471 | 7 | `private static Region cardOf(Node n, Node root)` | The nearest card a node stands in: a region with a ground or an edge of its own, big enough to be one. |
+| 480 | 7 | `private static boolean clipped(Node n)` | Whether something over a node clips it (a chart's window). |
+| 488 | 5 | `private static String name(Node n)` |  |
 
