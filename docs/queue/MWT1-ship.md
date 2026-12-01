@@ -1,5 +1,3 @@
-<!-- readiness: provisional -->
-
 ## changelog
 
 ### {next} — MWT1, The map never waits for the Earth's picture — 2026-11-30, ready, see docs/queue/MWT1-notes.md
