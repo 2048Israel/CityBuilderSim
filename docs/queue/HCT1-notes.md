@@ -108,6 +108,16 @@ comparison around 169–171 before any further model mend. Parent's named
 `--here DenominationCheck` began at 80.86% committed, PID 1053180 (Bash), with
 `-Ddenom.trace=true`; no standalone probe ran beside UX11's gate-box dry run.
 
+The hard-budget refinement's own counterexample is now caused: the new bare
+DenominationCheck cases both fail by .5 of a home on the first guard. An
+incompatible studio's ask straddles the child families' almost-equal budgets;
+an incompatible child family's budget straddles almost-equal studio asks.
+Neither is a real purchasing boundary, yet the original all-opposite rank key
+splits the group. ★ Refine only by actual `suitable && affordable` graph
+adjacency for the current pass (including emergency completion). This preserves
+every genuine exact budget boundary and prevents an impossible placement from
+creating a new priority class. Actual budgets and bills remain unchanged.
+
 Monthly clearing timing before (read-only `HCT1-perf`, main `3f045f47b`):
 24 exact post-month inputs from DenominationCheck's city, months 121–144
 (its 120-month warmup begins at month 1), including original leases and sitting

@@ -1287,7 +1287,7 @@ public class DenominationCheck {
     static void housingOrderUnits() {
         out.println("--- housing's served order is independent of its money unit (HCT1) ---");
         double budget = Double.valueOf("0x1.498ac9046ed03p-1");
-        double normalGap=0, emergencyGap=0, offerGap=0, billGap=0;
+        double normalGap=0, emergencyGap=0, offerGap=0, billGap=0, unfitDemandGap=0, unfitOfferGap=0;
         for (double factor : new double[]{1,10,100,1000,1e6}) for (int month=0;month<24;month++) {
             var demands = new java.util.ArrayList<HousingChoice.Demand>();
             for (int i=0;i<3;i++) demands.add(new HousingChoice.Demand("family-"+i,1,2,0,false,0,false,
@@ -1318,11 +1318,28 @@ public class DenominationCheck {
                     new HousingChoice.Offer(new HousingInventory.Key(900,"offer-b"),1,2,1,40,1,0,false,Math.nextUp(budget)/factor,Math.nextUp(budget/2)/factor)),java.util.List.of(),month,false);
             for (var l:offered.leases()) offerGap=Math.max(offerGap,Math.abs(l.count()-.5));
             if(offered.leases().size()!=2)offerGap=1;
+
+            var children = HousingChoice.clear(java.util.List.of(
+                    new HousingChoice.Demand("child-a",1,3,1,false,0,false,Math.nextDown(budget)/factor),
+                    new HousingChoice.Demand("child-b",1,3,1,false,0,false,Math.nextUp(budget)/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"family-room"),1,4,2,70,1,0,false,budget/2/factor,0),
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"unfit-studio"),1,1,0,20,1,0,false,budget/factor,0)),java.util.List.of(),month,false);
+            for(String cell:new String[]{"child-a","child-b"}) unfitDemandGap=Math.max(unfitDemandGap,Math.abs(
+                    children.leases().stream().filter(l->l.cell().equals(cell)).mapToDouble(HousingChoice.Lease::count).sum()-.5));
+            var studios = HousingChoice.clear(java.util.List.of(
+                    new HousingChoice.Demand("adult-buyer",1,1,0,false,0,false,2*budget/factor),
+                    new HousingChoice.Demand("unfit-family",1,3,1,false,0,false,budget/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"studio-a"),1,1,0,20,1,0,false,Math.nextDown(budget)/factor,0),
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"studio-b"),1,1,0,20,1,0,false,Math.nextUp(budget)/factor,0)),java.util.List.of(),month,false);
+            for(String homeKey:new String[]{"studio-a","studio-b"}) unfitOfferGap=Math.max(unfitOfferGap,Math.abs(
+                    studios.leases().stream().filter(l->l.home().dwelling().equals(homeKey)).mapToDouble(HousingChoice.Lease::count).sum()-.5));
         }
         close("equivalent budget sums share normal homes in every unit and month",normalGap,0,1e-12);
         close("the completion pass shares emergency homes in every unit and month",emergencyGap,0,1e-12);
         close("equivalent rents and recurring costs share offered homes in every unit",offerGap,0,1e-12);
         close("grouping retains every actual lease's rent in its original unit",billGap,0,1e-12);
+        close("an incompatible ask cannot split equivalent child families",unfitDemandGap,0,1e-12);
+        close("an incompatible family's budget cannot split equivalent studios",unfitOfferGap,0,1e-12);
     }
 
     static int looks = 0, looksWithEmpty = 0, cellsFolded = 0;
