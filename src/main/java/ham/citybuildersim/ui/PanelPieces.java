@@ -157,11 +157,15 @@ final class PanelPieces {
         Figure moved(String change) { return new Figure(label, value, tone, note, change, tip, go); }
     }
 
+    /** The key in a figures strip's properties that marks it, for the bench to read its words. */
+    static final String FIGURES_ROW = "panel.figures";
+
     /** The page's figures in one strip of equal cells: up to five in a row, six and more in two rows. */
     static GridPane figures(List<Figure> figures) {
         int count = Math.max(1, figures.size());
         int across = count <= FIGURES + 1 ? count : Math.min(FIGURES, (count + 1) / 2);
         GridPane grid = Pieces.equalColumns(across, 0);
+        grid.getProperties().put(FIGURES_ROW, Boolean.TRUE);
         grid.setStyle("-fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8; -fx-border-radius: 8;"
                 + " -fx-border-color: " + Palette.EDGE + ";");
         for (int i = 0; i < figures.size(); i++) {
@@ -306,6 +310,33 @@ final class PanelPieces {
     /** A page with nothing built, in one line and no chart (brief 3). */
     static VBox nothing(String line) {
         return ServicesScreen.card(sentence(line, Palette.TEXT_LABEL));
+    }
+
+    /** A section's heading in the panel: its title with its (i), and under it, quiet, what would not fit at its right. */
+    static VBox heading(String title, String info, String hint) {
+        VBox head = Kept.column(1, Pieces.sectionHead(title, info, null));
+        if (hint != null && !hint.isEmpty()) head.getChildren().add(Kept.scope("hint", () -> note(hint, Palette.TEXT_MUTED)));
+        return head;
+    }
+
+    /**
+     * One line of a statement in the panel: its name at the left and its figure at the right, as wide as the column; a
+     * total has a rule over it and its name in the head's colour.
+     */
+    static HBox line(String name, String figure, String tone, boolean total) {
+        Label n = Kept.label(name);
+        n.setStyle(Palette.words(Palette.SIZE_BODY, total ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
+        n.setWrapText(true);
+        n.setMinWidth(0);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label f = Kept.label(figure);
+        f.setStyle(Palette.figure(Palette.SIZE_BODY, tone == null ? Palette.TEXT_BODY : tone));
+        f.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(10, n, gap, f);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle(total ? "-fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: 1 0 0 0; -fx-padding: 4 0 0 0;" : "-fx-padding: 0;");
+        return row;
     }
 
     /** Cards in a grid of `across` on the wide page, and one under another in the panel. */

@@ -247,6 +247,53 @@ public final class PanelBench {
         });
     }
 
+    /** The labels of the page's figures row (PanelPieces.figures), in order: each cell's label, figure, note and change. */
+    public List<String> figureWords() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !Boolean.TRUE.equals(n.getProperties().get(PanelPieces.FIGURES_ROW))) return;
+                FrameBench.walk(n, k -> { if (k instanceof Labeled l && l.getText() != null && !l.getText().isEmpty()) out.add(l.getText()); });
+            });
+            return out;
+        });
+    }
+
+    /** The style of the label in the figures row that reads exactly this (its colour is in it), or null. */
+    public String figureStyle(String text) throws Exception {
+        return frame.read(() -> {
+            String[] style = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (!PagePictures.shown(n) || !Boolean.TRUE.equals(n.getProperties().get(PanelPieces.FIGURES_ROW))) return;
+                FrameBench.walk(n, k -> { if (style[0] == null && k instanceof Labeled l && text.equals(l.getText())) style[0] = l.getStyle(); });
+            });
+            return style[0];
+        });
+    }
+
+    /** What Death care's card says, as the screen works it out: the ring's figure and how much of it is drawn, its colour, what it buys. */
+    public record Card(String ring, double arc, String tone, String buys, String buysWords, boolean warns) { }
+
+    /** Death care's card now, from the same NEEDS YOU rows the screen reads. */
+    public Card deathCard() throws Exception {
+        return frame.read(() -> {
+            ServicesScreen.CareWords w = frame.ui.servicesScreen.deathWords(ham.citybuildersim.CityNeeds.measure(g, ham.citybuildersim.CityNeeds.PLAIN));
+            return new Card(w.ring(), w.arc(), w.tone(), w.buys(), w.buysWords(), w.warns());
+        });
+    }
+
+    /** Whether the city's ground has no plot free (the screen's own reading), and the colour the screen gives a full one. */
+    public boolean groundFull() throws Exception { return frame.read(() -> frame.ui.servicesScreen.groundFull()); }
+
+    public static String groundFullTone() { return ServicesScreen.groundFullTone(); }
+
+    /** The screen's own words for a ground with no plot free, a cause table with no cause, and a books page with nothing in it. */
+    public static String groundFullWords() { return ServicesScreen.GROUND_FULL_WORDS; }
+
+    public static String diseasesGone() { return ServicesScreen.DISEASES_GONE; }
+
+    public static String nothingSpent() { return ServicesScreen.HEALTH_BOOKS_NOTHING; }
+
     /** How far the page's outer scroller can travel (px): 0 while the body scrolls under a head that stays. */
     public double outerTravel() throws Exception {
         return frame.read(() -> Kept.Places.run(frame.ui.menuScroller));

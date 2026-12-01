@@ -183,7 +183,16 @@ final class ServicesScreen {
      */
     void drawPage(List<CityNeeds.Need> all, List<Event> events) {
         ServiceArea area = currentArea();
+        // UX9: the two forms each in a scope of their own, from the same view of the model (PanelPieces).
+        if (narrow()) Kept.scope("panel", () -> drawPanelPage(area, all, events));
+        else Kept.scope("wide", () -> drawWidePage(area, all, events));
+    }
 
+    /** Whether the page is drawn in the panel beside the map, so in its narrow form (UX9): the page methods ask this too. */
+    boolean narrow() { return ui.narrowNow(); }
+
+    /** The wide page: today's, the frame over the page's own scroller. */
+    private void drawWidePage(ServiceArea area, List<CityNeeds.Need> all, List<Event> events) {
         VBox page = widePage();
         // Kept (KP2): a system's sub-page is a scope keyed by both, so nothing of one is handed to another.
         Kept.scope(serviceArea + "/" + servicePage, () -> {
@@ -300,10 +309,21 @@ final class ServicesScreen {
         return serviceAreas()[0];
     }
 
-    /** The head: "Services › Health" with the people teal's swatch - the title a way back to the system's Overview - and Build's door at the right (a pill since 0.7.34). */
+    /** The head: "Services › Health" with the people teal's swatch - the title a way back to the system's Overview - and Build's door at the right (a pill since 0.7.34; UX9: the one "Build for it", on the open system's category). */
     HBox head() {
         return pageHead("Services", Palette.PEOPLE, () -> open(serviceArea, OVERVIEW), serviceArea, null,
-                doorPill("Build them on Build", Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openCategory(BuildAdvice.OVERVIEW)));
+                PanelPieces.buildFor(() -> ui.buildScreen.openCategory(buildCategory(serviceArea))));
+    }
+
+    /** The Build category a system is built in, or Build's Overview where it has none (UX9). */
+    static String buildCategory(String area) {
+        return switch (area) {
+            case "Education" -> BuildAdvice.EDUCATION;
+            case "Utilities" -> BuildAdvice.UTILITIES;
+            case "Safety"    -> BuildAdvice.SAFETY;
+            case "Health"    -> BuildAdvice.HEALTHCARE;
+            default          -> BuildAdvice.OVERVIEW;
+        };
     }
 
     /** A system's icon: the Build category's it is built in, Utilities the power's. */
@@ -341,10 +361,16 @@ final class ServicesScreen {
         javafx.scene.layout.FlowPane strip = Kept.flow(6, 6);
         strip.setAlignment(Pos.CENTER_LEFT);
         List<Node> chips = new ArrayList<>();
-        for (ServiceArea a : serviceAreas()) {
-            // Kept (KP2): a system's chip is a scope keyed by its name, so the "!" that comes and goes on one
-            // does not move another's labels.
-            chips.add(Kept.scope(a.name(), () -> {
+        for (ServiceArea a : serviceAreas()) chips.add(areaChip(a, all, events));
+        strip.getChildren().setAll(chips);
+        return strip;
+    }
+
+    /** One system's chip: icon, name, dot (UX9: the panel's row of four draws the same). */
+    HBox areaChip(ServiceArea a, List<CityNeeds.Need> all, List<Event> events) {
+        // Kept (KP2): a system's chip is a scope keyed by its name, so the "!" that comes and goes on one
+        // does not move another's labels.
+        return Kept.scope(a.name(), () -> {
                 boolean on = a.name().equals(serviceArea);
                 CityNeeds.Need worst = areaWorst(a.name(), all);
                 int level = worst == null ? 0 : worst.verdictLevel();
@@ -371,10 +397,58 @@ final class ServicesScreen {
                         + (news ? "\nSomething happened here this month." : ""), 300);
                 Kept.give(inside.onMouseClickedProperty(), e -> open(a.name(), OVERVIEW));
                 return inside;
-            }));
+        });
+    }
+
+    /* =====================================================================
+       THE PANEL'S FRAME (UX9, 2026-12-01)
+
+       Beside the map the page is a head that stays (the four systems as
+       chips on one line, the page's tabs) over a body that scrolls: the
+       events, the page's figures in one row, then the page. The path line
+       over it has the title, so there is none here.
+       ===================================================================== */
+
+    /** The page drawn in the panel (UX9): PanelPieces' head over its body, the system's page in its column. */
+    private void drawPanelPage(ServiceArea area, List<CityNeeds.Need> all, List<Event> events) {
+        VBox column = PanelPieces.column();
+        Kept.scope(serviceArea + "/" + servicePage, () -> {
+            // Another system's page is still its wide content, after its four figures, until it has a panel form.
+            switch (serviceArea) {
+                case "Education" -> { column.getChildren().add(Kept.scope("figures", () -> panelFigures(all))); educationPage(column, all, events); }
+                case "Utilities" -> { column.getChildren().add(Kept.scope("figures", () -> panelFigures(all))); utilityPage(column, all, events); }
+                case "Safety"    -> { column.getChildren().add(Kept.scope("figures", () -> panelFigures(all))); safetyPage(column, all, events); }
+                default          -> healthPanel(column, all, events);
+            }
+        });
+        javafx.scene.layout.HBox systems = Kept.scope("systems", () -> areaRow(all, events));
+        javafx.scene.layout.FlowPane tabs = Kept.scope("pages", () -> PanelPieces.tabs(area.pages(), servicePage, name -> {
+            servicePage = name;
+            openPage();
+        }));
+        javafx.scene.control.ScrollPane body = PanelPieces.body(ui, column);
+        scroller = body;
+        ui.setPage(PanelPieces.page(PanelPieces.head(systems, tabs), body));
+    }
+
+    /** The four systems as chips on one line, each its icon, its name and its dot (UX9): areaStrip()'s, in the panel's width. */
+    HBox areaRow(List<CityNeeds.Need> all, List<Event> events) {
+        HBox row = Kept.row(6);
+        row.setAlignment(Pos.CENTER_LEFT);
+        List<Node> chips = new ArrayList<>();
+        for (ServiceArea a : serviceAreas()) chips.add(areaChip(a, all, events));
+        row.getChildren().setAll(chips);
+        return row;
+    }
+
+    /** The system's four figures as the panel's one row: each Kpi's label, figure, note and change on last month, a door with its words for a tip (UX9). */
+    javafx.scene.layout.GridPane panelFigures(List<CityNeeds.Need> all) {
+        List<PanelPieces.Figure> figures = new ArrayList<>();
+        for (Kpi k : kpis(serviceArea, all)) {
+            figures.add(PanelPieces.Figure.of(k.label(), k.value(), k.tone() == null ? Palette.TEXT_HEAD : k.tone(), k.note())
+                    .moved(change(k.series(), k.change())).to(k.go() == null ? null : k.where(), k.go()));
         }
-        strip.getChildren().setAll(chips);
-        return strip;
+        return PanelPieces.figures(figures);
     }
 
     /* =====================================================================
@@ -676,7 +750,9 @@ final class ServicesScreen {
 
     /** "fee $10 a visit · Set the fee ›": a price, and the door to the dial on the Policy tab. */
     HBox priceLine(String text, String whole, String door, String policyPage) {
-        HBox line = Kept.row(Palette.GAP, infoLine(text, whole, false, Palette.SIZE_BODY, Palette.TEXT_LABEL, 700),
+        // UX9: in the panel the line wraps in the room the door leaves it.
+        HBox line = Kept.row(Palette.GAP, infoLine(text, whole, false, Palette.SIZE_BODY, Palette.TEXT_LABEL,
+                narrow() ? PanelPieces.WIDE - PRICE_DOOR : 700),
                 Pieces.door(door, Palette.MONEY, () -> {
                     ui.policyScreen.policyArea = "Promises";
                     ui.policyScreen.policyPage = policyPage;
@@ -698,7 +774,9 @@ final class ServicesScreen {
         for (Slice s : top) a += Math.max(0, s.amount());
         for (Slice s : bottom) b += Math.max(0, s.amount());
         double scale = Math.max(a, b);
-        VBox bars = Kept.column(6, moneyRow(topName, top, a, scale), moneyRow(bottomName, bottom, b, scale));
+        // UX9: in the panel the names are narrower, and the bottom line stands under the bars rather than beside them.
+        double nameWidth = narrow() ? MONEY_NAME_NARROW : MONEY_NAME;
+        VBox bars = Kept.column(6, moneyRow(topName, top, a, scale, nameWidth), moneyRow(bottomName, bottom, b, scale, nameWidth));
         javafx.scene.layout.FlowPane key = Kept.flow(Palette.GAP_LOOSE, 4);
         // Kept (KP2): each swatch a scope keyed by its part's name, as the parts come and go with the books.
         for (Slice s : top) key.getChildren().add(Kept.scope("key " + s.name(), () -> keySwatch(s.colour(), s.name())));
@@ -706,18 +784,31 @@ final class ServicesScreen {
         bars.getChildren().add(key);
         HBox.setHgrow(bars, Priority.ALWAYS);
         bars.setMaxWidth(Double.MAX_VALUE);
+        if (narrow()) {
+            VBox stack = Kept.column(10, bars);
+            if (right != null) stack.getChildren().add(right);
+            return card(stack);
+        }
         HBox row = Kept.row(24, bars);
         if (right != null) row.getChildren().add(right);
         row.setAlignment(Pos.CENTER_LEFT);
         return card(row);
     }
 
+    /** The width of a money row's name, wide and in the panel. */
+    private static final double MONEY_NAME = 130, MONEY_NAME_NARROW = 78;
+
     /** One of moneyBars()'s rows: its name, the bar of its parts, its total. */
     static HBox moneyRow(String name, List<Slice> parts, double total, double scale) {
+        return moneyRow(name, parts, total, scale, MONEY_NAME);
+    }
+
+    /** ...with its name `nameWidth` wide. */
+    static HBox moneyRow(String name, List<Slice> parts, double total, double scale, double nameWidth) {
         Label n = words(name, Palette.SIZE_LABEL, Palette.TEXT_LABEL);
-        n.setMinWidth(130);
-        n.setPrefWidth(130);
-        n.setMaxWidth(130);
+        n.setMinWidth(nameWidth);
+        n.setPrefWidth(nameWidth);
+        n.setMaxWidth(nameWidth);
         List<Segment> segs = new ArrayList<>();
         for (Slice s : parts) {
             segs.add(new Segment(Math.max(0, s.amount()), s.colour(), false, null, null,
@@ -742,7 +833,7 @@ final class ServicesScreen {
 
     /** "Build for it ›": Build's category opened on this ring, in the building pink - a pill since 0.7.34 (Pieces.doorPill()). */
     HBox buildFor(BuildAdvice.Measure m) {
-        return doorPill("Build for it", Icons.BUILD, Palette.BUILDING, () -> ui.buildScreen.openOn(m));
+        return PanelPieces.buildFor(() -> ui.buildScreen.openOn(m));
     }
 
     /** A double[] in one figure - the education arrays are per-type. */
@@ -802,8 +893,9 @@ final class ServicesScreen {
                     () -> open("Health", "Death care"), "unburied", Money::people));
         } else {
             CityNeeds.Need plots = need(all, CityNeeds.Kind.PLOTS, null, null);
+            // UX9: a full ground is red here too, whether or not NEEDS YOU lists a plots row (it lists none while nobody is buried).
             out.add(new Kpi("GROUND LEFT", groundWords(), groundNote(),
-                    tone(plots), "Death care", () -> open("Health", "Death care"), null, null));
+                    groundFull() ? groundFullTone() : tone(plots), "Death care", () -> open("Health", "Death care"), null, null));
         }
 
         out.add(new Kpi("THE BILL", tightMoney(toDollars(-service.getNetCost())) + "/mo",
@@ -847,7 +939,7 @@ final class ServicesScreen {
         String g = groundWords();
         switch (g) {
             case "no ground":  return "no burial ground built";
-            case "full":       return "every plot is taken";
+            case "full":       return GROUND_FULL_WORDS;
             case "not in use": return "nobody is being buried";
             default:           return "before the plots run out";
         }
@@ -1066,10 +1158,32 @@ final class ServicesScreen {
         CausesOfDeath causes = ui.game.getCausesOfDeath();
         double people = ui.game.getCohorts().total();
         double births = yearBirths();
-        javafx.scene.layout.GridPane table = grid(new double[] {300, 64, 150, 215}, rightAfterFirst(4));
-        gridHead(table, "cause, and what lowers it", "died", "a year", "then");
+        // UX9: only the causes of the era - killed in the last twelve months, or able to kill now (CausesOfDeath.belonging()).
+        List<CausesOfDeath.Cause> era = causes.belonging(ui.game.getMonth());
+        if (era.isEmpty()) return null;
+        javafx.scene.layout.GridPane table = grid(CAUSES_WIDTHS, rightAfterFirst(CAUSES_WIDTHS.length));
+        tableHead(table, Palette.SIZE_LABEL, "cause, and what lowers it", "died", "a year", "then");
         int row = 1;
-        for (CausesOfDeath.Cause cause : CausesOfDeath.Cause.values()) {
+        for (CausesOfDeath.Cause cause : era) {
+            final int at = row;
+            Kept.scope(cause, () -> causeRow(table, cause, at, causes, people, births));
+            row++;
+        }
+        return table;
+    }
+
+    /** A table's column names at `size`, aligned as their columns are (Pieces.gridHead's, which are 9 px: too small for a table's heads, UX9). */
+    static void tableHead(javafx.scene.layout.GridPane table, int size, String... names) {
+        for (int i = 0; i < names.length; i++) {
+            boolean right = Kept.columns(table).get(i).getHalignment() == javafx.geometry.HPos.RIGHT;
+            table.add(gridCell(names[i], Palette.TEXT_LABEL, size, right, false), i, 0);
+        }
+    }
+
+    /** One cause's row of the table (UX9: each in a scope of its own, as the causes come and go with the years). */
+    private void causeRow(javafx.scene.layout.GridPane table, CausesOfDeath.Cause cause, int row, CausesOfDeath causes,
+                          double people, double births) {
+        {
             double dead = causes.getYearDeaths(cause);
             String tone = dead >= .5 ? Palette.TEXT_BODY : Palette.TEXT_SPENT;
             String per100k = String.format("%,.1f per 100,000", people > 0 ? dead / people * 100_000 : 0);
@@ -1083,25 +1197,27 @@ final class ServicesScreen {
             } else {
                 then = String.format("1900: %,.1f", CausesOfDeath.RATE_1900[cause.ordinal()]);
             }
-            VBox name = Kept.column(0, gridCell(cause.label(), tone, Palette.SIZE_CAPTION, false),
-                    words(lowers(cause), Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+            VBox name = Kept.column(0, gridCell(cause.label(), tone, Palette.SIZE_LABEL, false),
+                    words(lowers(cause), Palette.SIZE_LABEL, Palette.TEXT_MUTED));
             table.add(name, 0, row);
-            table.add(gridCell(flowText(dead), tone, Palette.SIZE_CAPTION, true), 1, row);
-            table.add(gridCell(rate, tone, Palette.SIZE_CAPTION, true), 2, row);
-            table.add(gridCell(then, Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 3, row);
-            row++;
+            table.add(gridCell(flowText(dead), tone, Palette.SIZE_LABEL, true), 1, row);
+            table.add(gridCell(rate, tone, Palette.SIZE_LABEL, true), 2, row);
+            table.add(gridCell(then, Palette.TEXT_MUTED, Palette.SIZE_LABEL, true), 3, row);
         }
-        return table;
     }
 
     /** Under the table: the TB sick, and, when nobody died of any of them, that the diseases of 1900 are gone. */
     VBox causesOfDeathNotes() {
-        double tb = ui.game.getCausesOfDeath().getTbSick();
-        VBox notes = Kept.column(4, words("Sick of TB a year or more: " + people(tb)
-                + (Math.round(tb) == 1 ? " person." : " people."), Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+        CausesOfDeath causes = ui.game.getCausesOfDeath();
+        double tb = causes.getTbSick();
+        VBox notes = Kept.column(4);
+        // UX9: the TB sick are a figure of TB's, so they show while TB belongs to the era.
+        if (causes.belonging(ui.game.getMonth()).contains(CausesOfDeath.Cause.TB)) {
+            notes.getChildren().add(Kept.scope("tb", () -> words("Sick of TB a year or more: " + people(tb)
+                    + (Math.round(tb) == 1 ? " person." : " people."), Palette.SIZE_LABEL, Palette.TEXT_LABEL)));
+        }
         if (diseasesGone()) {
-            notes.getChildren().add(words("The diseases of 1900 are gone; people die of age, illness and violence.",
-                    Palette.SIZE_LABEL, Palette.TEXT_HEAD));
+            notes.getChildren().add(words(DISEASES_GONE, Palette.SIZE_LABEL, Palette.TEXT_HEAD));
         }
         return notes;
     }
@@ -1113,13 +1229,7 @@ final class ServicesScreen {
      * before 1980 (or a city in its first month) never says the diseases are gone.
      */
     boolean diseasesGone() {
-        CausesOfDeath causes = ui.game.getCausesOfDeath();
-        int month = ui.game.getMonth();
-        for (CausesOfDeath.Cause cause : CausesOfDeath.Cause.values()) {
-            if (causes.getYearDeaths(cause) >= .5) return false;
-            if (cause != CausesOfDeath.Cause.INFLUENZA && CausesOfDeath.history(cause, month) > 0) return false;
-        }
-        return true;
+        return ui.game.getCausesOfDeath().belonging(ui.game.getMonth()).isEmpty();
     }
 
     /** The births of the last twelve months, from the history's series; 0 when none are kept. */
@@ -1157,7 +1267,7 @@ final class ServicesScreen {
      */
     record CareWords(String name, String icon, String ring, double arc, String tone, String buys, String buysWords,
                      String range, double serve, double built, double staffed, String caption, String info,
-                     BuildAdvice.Measure measure, String page) { }
+                     BuildAdvice.Measure measure, String page, boolean warns) { }
 
     CareWords careWords(CareType care, List<CityNeeds.Need> all) {
         Healthcare service = ui.game.getHealthcare();
@@ -1202,7 +1312,7 @@ final class ServicesScreen {
             }
         }
         return new CareWords(care.getLabel(), icon, v.figure(), v.arc(), tone, buys, buysWords, range,
-                served, built, staffed, caption, careInfo(care, v), BuildAdvice.Measure.care(care), page);
+                served, built, staffed, caption, careInfo(care, v), BuildAdvice.Measure.care(care), page, false);
     }
 
     /** A factor, as the care pages write one: "×36.5", "×0.025". */
@@ -1263,11 +1373,17 @@ final class ServicesScreen {
         BuildScreen.RingWords ring = ui.buildScreen.ringWords(m, all);
         String g = groundWords();
         String buys = g.endsWith(" mo") ? g.substring(0, g.length() - 3) + " months" : g;
-        return new CareWords("Death care", Icons.DEATH, ring.figure(), ring.arc(), ring.tone(), buys,
-                g.endsWith(" mo") || g.equals("100+ years") ? " of ground" : "",
+        // UX9: a full ground is one story in the ring, the figure and the bar: red, the ground's, and said so. Where NEEDS
+        // YOU lists no plots row (nobody was buried this month, so it counted no months left) the ring says "full" in the
+        // plots' own colour at no months left; where it does, the ring is already that.
+        boolean full = groundFull();
+        boolean said = full && need(all, CityNeeds.Kind.PLOTS, null, null) == null;
+        return new CareWords("Death care", Icons.DEATH, said ? "full" : ring.figure(), said ? 0 : ring.arc(),
+                said ? groundFullTone() : ring.tone(), buys,
+                full ? " " + GROUND_FULL_WORDS : g.endsWith(" mo") || g.equals("100+ years") ? " of ground" : "",
                 flowText(service.getDeaths()) + " died · " + pct(ratio) + " dealt with",
                 0, plots, used, people(used) + " used of " + people(plots) + " plots · " + people(free) + " free",
-                BURIAL_INFO, m, "Death care");
+                BURIAL_INFO, m, "Death care", full);
     }
 
     /** The burial choice (the death care page's note). */
@@ -1281,7 +1397,7 @@ final class ServicesScreen {
     VBox careCard(CareWords w) {
         // Kept (KP2): a TextFlow is not one of Kept's boxes, so its runs are set where they differ (Kept.set).
         javafx.scene.text.TextFlow runs = Kept.of(javafx.scene.text.TextFlow.class, javafx.scene.text.TextFlow::new);
-        Kept.set(runs.getChildren(), List.of(textRun(w.buys(), 15, Palette.TEXT_HEAD, true),
+        Kept.set(runs.getChildren(), List.of(textRun(w.buys(), 15, w.warns() ? w.tone() : Palette.TEXT_HEAD, true),
                 textRun(w.buysWords(), Palette.SIZE_LABEL, Palette.TEXT_LABEL, false)));
         VBox body = Kept.column(1, runs, words(w.range(), Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
         body.setMinWidth(0);
@@ -1289,7 +1405,7 @@ final class ServicesScreen {
         HBox middle = Kept.row(10, ring(w.arc(), w.tone(), 64, 6, w.ring(), 13), body);
         middle.setAlignment(Pos.CENTER_LEFT);
 
-        SegmentBar bar = supplyBar(w.serve(), w.built(), w.staffed(), Palette.PEOPLE, null, null, w.caption(), 0, 8);
+        SegmentBar bar = supplyBar(w.serve(), w.built(), w.staffed(), w.warns() ? w.tone() : Palette.PEOPLE, null, null, w.caption(), 0, 8);
         Region push = Kept.region();
         HBox.setHgrow(push, Priority.ALWAYS);
         HBox foot = Kept.row(Palette.GAP, door("details", Palette.ACCENT, () -> open("Health", w.page())), push,
@@ -1325,11 +1441,7 @@ final class ServicesScreen {
         Healthcare service = ui.game.getHealthcare();
         Sickness sickness = ui.game.getSickness();
         PopulationCohorts cohorts = ui.game.getCohorts();
-        for (Event e : events) if (e.key().startsWith("outbreak:")) page.getChildren().add(eventScope(e));
-        if (ui.game.getHealth().isOutbreak() && events.stream().noneMatch(e -> e.key().startsWith("outbreak:"))) {
-            page.getChildren().add(Kept.scope("event running", () -> eventLine("An outbreak is running: "
-                    + points(ui.game.getHealth().getOutbreakSeverity()) + " on the sick rate.", outbreakWhole(), Palette.BAD)));
-        }
+        outbreakLines(page, events);
 
         page.getChildren().add(Kept.scope("long head", () -> sectionHead("THE SICK, BY HOW LONG THEY HAVE BEEN ILL", LONG_SICK_INFO,
                 hint("from two months on, they can die of it"))));
@@ -1358,20 +1470,29 @@ final class ServicesScreen {
         two.add(Kept.scope("cures", () -> card(cardHead(Icons.HEALTH, "What care cures", RECOVERY_INFO, null),
                 effectScale("", sickness.getLastRecovery(), Sickness.RECOVERY_UNTREATED, sickness.servedRecovery(),
                         false, ServicesScreen::pct, Palette.PEOPLE, 0,
-                        words(CityNeeds.servedPct(cover) + " " + CityNeeds.SERVED, Palette.SIZE_LABEL, Palette.TEXT_LABEL), 90),
+                        words(careMet(CareType.GENERAL, all).figure() + " " + CityNeeds.SERVED, Palette.SIZE_LABEL, Palette.TEXT_LABEL), 90),
                 words("of the sick get better each month: " + pct(Sickness.RECOVERY_UNTREATED)
                         + " with nobody served, " + pct(sickness.servedRecovery()) + " with everybody.",
                         Palette.SIZE_CAPTION, Palette.TEXT_MUTED))), 0, 0);
         two.add(Kept.scope("doctor", () -> card(cardHead(Icons.STAFF, "Who gets a doctor", careInfo(CareType.GENERAL, careMet(CareType.GENERAL, all)), null),
-                careFunnel(CareType.GENERAL))), 1, 0);
+                careFunnel(CareType.GENERAL, all, 560))), 1, 0);
         page.getChildren().add(two);
 
         page.getChildren().add(Kept.scope("fee", () -> feeLine(CareType.GENERAL, "a visit")));
         page.getChildren().add(details("health:general", "death chances by age, and the sick rate",
-                () -> new Node[] {deathChances(), column(statementLine("The sick rate",
+                () -> new Node[] {deathChances(Palette.SIZE_LABEL, new double[] {110, 80, 110, 110}), column(statementLine("The sick rate",
                         String.format("%.1f%%", ui.game.getHealth().getSickRate() * 100)),
                         statementNote(String.format("With nobody covered it is %.0f%%; fully covered it settles near %.0f%%.",
                                 Health.UNTREATED_RATE * 100, Health.WELL_SERVED_RATE * 100)))}));
+    }
+
+    /** The outbreak's events, or its running line where its news is already seen. */
+    void outbreakLines(VBox page, List<Event> events) {
+        for (Event e : events) if (e.key().startsWith("outbreak:")) page.getChildren().add(eventScope(e));
+        if (ui.game.getHealth().isOutbreak() && events.stream().noneMatch(e -> e.key().startsWith("outbreak:"))) {
+            page.getChildren().add(Kept.scope("event running", () -> eventLine("An outbreak is running: "
+                    + points(ui.game.getHealth().getOutbreakSeverity()) + " on the sick rate.", outbreakWhole(), Palette.BAD)));
+        }
     }
 
     /** The long sick, a bar a slot: everybody ill under a month to a year or more, in people (Sickness.peopleInSlot()). */
@@ -1400,16 +1521,16 @@ final class ServicesScreen {
             Sickness.RECOVERY_UNTREATED * 100, Sickness.RECOVERY_SERVED * 100);
 
     /** The death chances by age, with the share of each band past two months and its dead last month. */
-    javafx.scene.layout.GridPane deathChances() {
+    javafx.scene.layout.GridPane deathChances(int size, double[] widths) {
         Sickness sickness = ui.game.getSickness();
-        javafx.scene.layout.GridPane table = grid(new double[] {110, 80, 110, 110}, rightAfterFirst(4));
-        gridHead(table, "age", "chance", "past two months", "died last month");
+        javafx.scene.layout.GridPane table = grid(widths, rightAfterFirst(4));
+        tableHead(table, size, "age", "chance", "past two months", "died last month");
         int row = 1;
         for (AgeBand b : AgeBand.values()) {
-            table.add(gridCell(b.getLabel(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, row);
-            table.add(gridCell(String.format("%.0f%%", Sickness.deathChance(b) * 100), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 1, row);
-            table.add(gridCell(String.format("%.1f%%", sickness.pastTwoMonths(b) * 100), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, row);
-            table.add(gridCell(flowText(sickness.getLastDeaths(b)), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, row);
+            table.add(gridCell(b.getLabel(), Palette.TEXT_BODY, size, false), 0, row);
+            table.add(gridCell(String.format("%.0f%%", Sickness.deathChance(b) * 100), Palette.TEXT_MUTED, size, true), 1, row);
+            table.add(gridCell(String.format("%.1f%%", sickness.pastTwoMonths(b) * 100), Palette.TEXT_BODY, size, true), 2, row);
+            table.add(gridCell(flowText(sickness.getLastDeaths(b)), Palette.TEXT_BODY, size, true), 3, row);
             row++;
         }
         return table;
@@ -1423,7 +1544,7 @@ final class ServicesScreen {
      * by a save since 0.7.46 (A3): until a month runs after loading an older
      * save, the last step says so rather than nought.
      */
-    VBox careFunnel(CareType care) {
+    VBox careFunnel(CareType care, List<CityNeeds.Need> all, double wide) {
         BuildingManager bm = ui.game.getBuildingManager();
         double served = care.populationServed(ui.game.getCohorts());
         double staffed = bm.getStaffedCareCapacity(care, ui.game.getPopulationManager().getJobFillRate());
@@ -1439,12 +1560,20 @@ final class ServicesScreen {
         if (built - staffed > .5) {
             box.getChildren().add(Kept.scope("empty", () -> infoLine(people(built - staffed) + " places stand empty for want of staff",
                     "A ward with no doctors treats nobody — check the professions table on the People screen.",
-                    false, Palette.SIZE_LABEL, Palette.TEXT_HEAD, 560)));
+                    false, Palette.SIZE_LABEL, Palette.TEXT_HEAD, wide)));
         }
-        double gap = Math.max(0, served - staffed);
+        // UX9: who is short is the ring's own figure (careMet()): the share it serves, of those who need it - not the places
+        // staffed against them, which leave out whom the fee turned away and said "enough" under a ring that said "short".
+        double gap = shortBy(care, all);
         box.getChildren().add(words(gap >= .5 ? "short by " + people(gap) + (care.countsPlaces() ? " places" : " people")
                 : "enough places for everyone", Palette.SIZE_LABEL, gap >= .5 ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
         return box;
+    }
+
+    /** How many of those a kind of care serves it does not reach, from the ring's share (UX9): nobody while the ring is full. */
+    double shortBy(CareType care, List<CityNeeds.Need> all) {
+        CityNeeds.Served met = careMet(care, all);
+        return met.share() >= 1 ? 0 : Math.max(0, care.populationServed(ui.game.getCohorts()) * (1 - met.share()));
     }
 
     /** ...its steps, worked out without drawing them. */
@@ -1513,31 +1642,26 @@ final class ServicesScreen {
             if (care == CareType.CHILDCARE) {
                 scales.getChildren().add(scaleRow("Infant deaths", Healthcare.mortalityFactor(AgeBand.BABY, c, .5, 0),
                         Healthcare.mortalityFactor(AgeBand.BABY, 0, .5, 0), Healthcare.mortalityFactor(AgeBand.BABY, 1, .5, 0),
-                        true, "The largest single effect in the health model — an uncovered city loses babies at many "
-                        + "times the rate a covered one does."));
+                        true, INFANT_DEATHS_INFO));
                 scales.getChildren().add(scaleRow("How often babies fall ill", 1 + Sickness.EXTRA_SICKNESS * (1 - c),
                         1 + Sickness.EXTRA_SICKNESS, 1, false,
-                        "Babies get sick twice as often as everybody else with no childcare, and no more often with "
-                        + "enough of it — and a baby ill for more than two months can die of it."));
+                        BABIES_ILL_INFO));
                 scales.getChildren().add(scaleRow("Births", Healthcare.birthFactor(c), Healthcare.birthFactor(0),
-                        Healthcare.birthFactor(1), false, "Nurseries make a city somewhere people are willing to have children."));
+                        Healthcare.birthFactor(1), false, BIRTHS_INFO));
             } else {
                 scales.getChildren().add(scaleRow("Senior deaths", Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, c),
                         Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, 0), Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, 1),
-                        false, "The seniors' death rate (70-84), as a multiple of the band's own rate - what half covered gives it."));
+                        false, SENIOR_DEATHS_INFO));
                 scales.getChildren().add(scaleRow("Elder deaths", Healthcare.mortalityFactor(AgeBand.ELDER, 0, .5, c),
                         Healthcare.mortalityFactor(AgeBand.ELDER, 0, .5, 0), Healthcare.mortalityFactor(AgeBand.ELDER, 0, .5, 1),
-                        false, "The elders' death rate (85 and over), which senior care moves further than the seniors'."));
+                        false, ELDER_DEATHS_INFO));
                 scales.getChildren().add(scaleRow("How often seniors fall ill", 1 + Sickness.EXTRA_SICKNESS * (1 - c),
                         1 + Sickness.EXTRA_SICKNESS, 1, false,
-                        "Seniors and elders get sick twice as often as everybody else with no senior care, and no more "
-                        + "often with enough of it."));
+                        SENIORS_ILL_INFO));
                 HBox pull = effectScale("Lift on the homes' draw", Migration.seniorCarePull(c), Migration.seniorCarePull(0),
                         Migration.seniorCarePull(1), false, v -> String.format("%+.1f%%", (v - 1) * 100), Palette.PEOPLE, 220,
                         infoLine(String.format("%+.1f%% now", (Migration.seniorCarePull(c) - 1) * 100),
-                                "Somewhere to grow old is a reason to settle here. It lifts the homes' draw - a quarter "
-                                + "of what brings people - and not the jobs'; it is the only care type that pulls "
-                                + "people rather than just keeping them alive.", false, Palette.SIZE_BODY, Palette.TEXT_HEAD, 250), 250);
+                                PULL_INFO, false, Palette.SIZE_BODY, Palette.TEXT_HEAD, 250), 250);
                 scales.getChildren().add(pull);
             }
             return card(scales);
@@ -1545,11 +1669,25 @@ final class ServicesScreen {
 
         javafx.scene.layout.GridPane two = equalColumns(2, TILE_GAP);
         two.add(Kept.scope("reaches", () -> card(cardHead(care == CareType.CHILDCARE ? Icons.CHILD : Icons.CANE, "Who it reaches",
-                careInfo(care, careMet(care, all)), null), careFunnel(care))), 0, 0);
+                careInfo(care, careMet(care, all)), null), careFunnel(care, all, 560))), 0, 0);
         page.getChildren().add(two);
         page.getChildren().add(Kept.scope("fee", () -> feeLine(care, "a month")));
-        page.getChildren().add(details("health:" + care.name(), "the places, as a statement", () -> new Node[] {careStatement(care)}));
+        page.getChildren().add(details("health:" + care.name(), "the places, as a statement", () -> new Node[] {careStatement(care, all)}));
     }
+
+    /** What each effect of childcare and senior care says behind its (i), on the wide page and in the panel. */
+    static final String INFANT_DEATHS_INFO = "The largest single effect in the health model — an uncovered city loses babies at many "
+            + "times the rate a covered one does.",
+            BABIES_ILL_INFO = "Babies get sick twice as often as everybody else with no childcare, and no more often with "
+            + "enough of it — and a baby ill for more than two months can die of it.",
+            BIRTHS_INFO = "Nurseries make a city somewhere people are willing to have children.",
+            SENIOR_DEATHS_INFO = "The seniors' death rate (70-84), as a multiple of the band's own rate - what half covered gives it.",
+            ELDER_DEATHS_INFO = "The elders' death rate (85 and over), which senior care moves further than the seniors'.",
+            SENIORS_ILL_INFO = "Seniors and elders get sick twice as often as everybody else with no senior care, and no more "
+            + "often with enough of it.",
+            PULL_INFO = "Somewhere to grow old is a reason to settle here. It lifts the homes' draw - a quarter "
+            + "of what brings people - and not the jobs'; it is the only care type that pulls "
+            + "people rather than just keeping them alive.";
 
     /** One effect: its name, the scale, and today's figure with the old note behind its (i). */
     HBox scaleRow(String label, double now, double atNone, double atAll, boolean log, String whole) {
@@ -1558,7 +1696,7 @@ final class ServicesScreen {
     }
 
     /** The old page's first block - covers, the people or places it serves, built, staffed, short by - as it was. */
-    VBox careStatement(CareType care) {
+    VBox careStatement(CareType care, List<CityNeeds.Need> all) {
         Healthcare service = ui.game.getHealthcare();
         BuildingManager bm = ui.game.getBuildingManager();
         double[] staffing = ui.game.getPopulationManager().getJobFillRate();
@@ -1567,7 +1705,7 @@ final class ServicesScreen {
         double staffed = bm.getStaffedCareCapacity(care, staffing);
         double cover = service.getCoverage(care);
         VBox col = column(statementHead(care.getLabel()),
-                statementLine("Serves", CityNeeds.servedPct(cover)),
+                statementLine("Serves", careMet(care, all).figure()),
                 statementLine(care.countsPlaces() ? "Places needed" : "People to serve", people(served)),
                 statementLine("Places built", people(built)),
                 statementLine("Places staffed", people(staffed), staffed < built * .95 ? Palette.WARN : null));
@@ -1578,7 +1716,7 @@ final class ServicesScreen {
                     people(built - staffed)))));
         }
         col.getChildren().add(statementTotal("Short by",
-                served - staffed < .5 ? "nothing" : people(Math.max(0, served - staffed)), null));
+                shortBy(care, all) < .5 ? "nothing" : people(shortBy(care, all)), null));
         return col;
     }
 
@@ -1596,11 +1734,7 @@ final class ServicesScreen {
         Healthcare service = ui.game.getHealthcare();
         BuildingManager bm = ui.game.getBuildingManager();
         double[] staffing = ui.game.getPopulationManager().getJobFillRate();
-        for (Event e : events) {
-            if (e.key().startsWith("ground:") || e.key().startsWith("unburied:")) {
-                page.getChildren().add(eventScope(e));
-            }
-        }
+        groundLines(page, events);
         deathNotices(page);
 
         double plots = bm.getCareCapacity(CareType.BURIAL);
@@ -1610,11 +1744,13 @@ final class ServicesScreen {
 
         javafx.scene.layout.GridPane two = equalColumns(2, TILE_GAP);
         String g = groundWords();
+        // UX9: a full ground is red in its figure and its bar, as in the card's ring.
+        String groundTone = groundFull() ? groundFullTone() : null;
         two.add(Kept.scope("ground", () -> card(cardHead(Icons.DEATH, "The ground", PLOTS_INFO, null),
-                Kept.row(8, figure(g.endsWith(" mo") ? g.replace(" mo", " months") : g, 22, Palette.TEXT_HEAD),
+                Kept.row(8, figure(g.endsWith(" mo") ? g.replace(" mo", " months") : g, 22, groundTone == null ? Palette.TEXT_HEAD : groundTone),
                         words(g.endsWith(" mo") || g.equals("100+ years") ? "left at this rate" : groundNote(),
                                 Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
-                supplyBar(0, plots, used, Palette.PEOPLE, null, null,
+                supplyBar(0, plots, used, groundTone == null ? Palette.PEOPLE : groundTone, null, null,
                         people(used) + " plots used of " + people(plots), 0, 10),
                 words(people(left) + " plots free · " + flowText(service.getBurials()) + " buried a month · "
                         + pct(service.getPlotUtilisation()) + " full", Palette.SIZE_CAPTION, Palette.TEXT_MUTED))), 0, 0);
@@ -1633,13 +1769,28 @@ final class ServicesScreen {
         page.getChildren().add(Kept.scope("crematoria", () -> card(supplyBar(0, ovens, service.getCremations(), Palette.PEOPLE, null, null,
                 flowText(service.getCremations()) + " cremated of " + people(ovens) + " the staffed ovens take", 0, 8))));
 
-        page.getChildren().add(Kept.scope("fee", () -> priceLine("a burial " + cash(service.feeNow(CareType.BURIAL)) + " · a cremation "
+        page.getChildren().add(Kept.scope("fee", this::deathFeeLine));
+        page.getChildren().add(details("health:death", "the dead and the ground, as a statement", () -> new Node[] {deathStatement()}));
+    }
+
+    /** The funeral fees' line, with the door to the dial. */
+    HBox deathFeeLine() {
+        Healthcare service = ui.game.getHealthcare();
+        return priceLine("a burial " + cash(service.feeNow(CareType.BURIAL)) + " · a cremation "
                         + cash(service.feeNow(CareType.CREMATION)) + " · funeral fees "
                         + tightMoney(toDollars(service.getFuneralFees())) + " this month",
                 "The funeral fees are not on the dial: the Policy tab's Health page scales the three care fees, and the "
                 + "cemetery against the crematorium is its own design.",
-                "Set the fee", "Health")));
-        page.getChildren().add(details("health:death", "the dead and the ground, as a statement", () -> new Node[] {deathStatement()}));
+                "Set the fee", "Health");
+    }
+
+    /** The events of the ground: nowhere to put the dead, the plots running out. */
+    void groundLines(VBox page, List<Event> events) {
+        for (Event e : events) {
+            if (e.key().startsWith("ground:") || e.key().startsWith("unburied:")) {
+                page.getChildren().add(eventScope(e));
+            }
+        }
     }
 
     /** Plots are permanent (the ground's note). */
@@ -1668,6 +1819,11 @@ final class ServicesScreen {
                             ? "Every plot in the city is full, so a cemetery or a crematorium."
                             : "Build a cemetery or a crematorium.",
                     Healthcare.MAX_BACKLOG_MONTHS), Palette.BAD)));
+        } else if (groundFull()) {
+            // UX9: no plot free is a warning on its own, whether or not anybody was buried this month.
+            page.getChildren().add(Kept.scope("ground full", () -> eventLine("Every burial plot is taken: the ground is full.",
+                    "The land never comes back and a cemetery cannot be un-filled. Whoever dies now is cremated, or "
+                    + "is left where they fell until there is a crematorium or another cemetery.", groundFullTone())));
         } else if (service.isStrained()) {
             page.getChildren().add(Kept.scope("filling up", () -> eventLine("Death care is filling up.",
                     service.getCremationUtilisation() >= Healthcare.STRAINED
@@ -1713,6 +1869,252 @@ final class ServicesScreen {
                 statementLine("Capacity", people(ovens) + " a month"),
                 statementLine("Used", String.format("%.0f%%", service.getCremationUtilisation() * 100)));
     }
+
+    /* =====================================================================
+       HEALTH IN THE PANEL (UX9, 2026-12-01)
+
+       The six pages of Health as the panel beside the map draws them: the
+       events, the system's four figures in one row, then the page - every
+       figure of the wide page, its cards one to a row with the one served
+       ring, its bars and charts at the width of a card, and a table too long
+       for the panel as its line and "Open wide".
+       ===================================================================== */
+
+    /** One of Health's pages in the panel (UX9): its events, the four figures, the page. */
+    void healthPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        switch (servicePage) {
+            case "General care" -> generalCarePanel(page, all, events);
+            case "Childcare"    -> livingCarePanel(page, CareType.CHILDCARE, all);
+            case "Senior care"  -> livingCarePanel(page, CareType.SENIOR, all);
+            case "Death care"   -> deathCarePanel(page, all, events);
+            case BOOKS          -> { figuresRow(page, all); healthBooksPage(page); }
+            default             -> healthOverviewPanel(page, all, events);
+        }
+    }
+
+    /** The system's four figures, as the first thing after the events. */
+    private void figuresRow(VBox page, List<CityNeeds.Need> all) {
+        page.getChildren().add(Kept.scope("figures", () -> panelFigures(all)));
+    }
+
+    private void healthOverviewPanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        eventLines(page, "Health", events);
+        deathNotices(page);
+        figuresRow(page, all);
+
+        page.getChildren().add(Kept.scope("sick head", () -> PanelPieces.heading("WHERE THE SICK RATE COMES FROM", SICK_INFO,
+                "a part opens where it is fixed")));
+        page.getChildren().add(Kept.scope("sick", () -> {
+            VBox c = card(Kept.scope("bar", () -> causeBar(sickParts(), PanelPieces.CARD_WIDE, 24, ServicesScreen::points)));
+            double trimmed = sickTrimmed();
+            if (trimmed > 0) {
+                c.getChildren().add(Kept.scope("trimmed", () -> PanelPieces.note("The parts come to "
+                        + points(ui.game.getHealth().getSickRate() + trimmed) + "; the cap at " + pct(Health.MAX_SICK_RATE)
+                        + " trimmed " + points(trimmed) + ".", Palette.TEXT_MUTED)));
+            }
+            return c;
+        }));
+
+        page.getChildren().add(Kept.scope("care head", () -> PanelPieces.heading("THE CARE THE CITY RUNS", null, careScarceWords())));
+        for (CareType care : new CareType[]{CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR}) {
+            page.getChildren().add(Kept.scope(care, () -> careRow(careWords(care, all))));
+        }
+        page.getChildren().add(Kept.scope("death", () -> careRow(deathWords(all))));
+
+        page.getChildren().add(Kept.scope("causes head", () -> PanelPieces.heading("WHAT PEOPLE DIE OF", CAUSES_OF_DEATH_INFO,
+                "the last twelve months")));
+        page.getChildren().add(Kept.scope("causes", this::causesOfDeathLine));
+    }
+
+    /**
+     * A care card as a row (UX9): the served ring, the name with its (i) and "Build for it", the one thing it buys with
+     * its range, the places as a bar at the width beside the ring, and its caption; a click opens its page. `extra`
+     * is what a page adds under the caption.
+     */
+    VBox careRow(CareWords w, Node... extra) {
+        Node ring = ring(w.arc(), w.tone(), PanelPieces.RING, PanelPieces.RING_STROKE, w.ring(), 12);
+        javafx.scene.text.TextFlow runs = Kept.of(javafx.scene.text.TextFlow.class, javafx.scene.text.TextFlow::new);
+        Kept.set(runs.getChildren(), List.of(textRun(w.buys(), 14, w.warns() ? w.tone() : Palette.TEXT_HEAD, true),
+                textRun(w.buysWords() + "  ", Palette.SIZE_BODY, Palette.TEXT_LABEL, false),
+                textRun("(" + w.range() + ")", Palette.SIZE_LABEL, Palette.TEXT_MUTED, false)));
+        SegmentBar bar = supplyBar(w.serve(), w.built(), w.staffed(), w.warns() ? w.tone() : Palette.PEOPLE, null, null,
+                w.caption(), PanelPieces.BESIDE_RING, 8);
+        List<Node> under = new ArrayList<>(List.of(runs, bar, PanelPieces.note(w.caption(), Palette.TEXT_LABEL)));
+        under.addAll(List.of(extra));
+        return PanelPieces.ringRow(ring, w.icon(), Palette.PEOPLE, w.name(), w.info(), buildFor(w.measure()),
+                () -> open("Health", w.page()), w.name() + ": click for its page.", under.toArray(new Node[0]));
+    }
+
+    /**
+     * What people die of, in the panel (UX9): the causes with a death in the last twelve months and their counts, the
+     * largest first, and what the table is; the table itself is Wide's. With no cause of the era left, one line says so.
+     */
+    VBox causesOfDeathLine() {
+        CausesOfDeath causes = ui.game.getCausesOfDeath();
+        List<CausesOfDeath.Cause> era = causes.belonging(ui.game.getMonth());
+        if (era.isEmpty()) return PanelPieces.nothing(DISEASES_GONE);
+        StringBuilder said = new StringBuilder();
+        for (CausesOfDeath.Cause c : causes.killers()) {
+            if (said.length() > 0) said.append(" · ");
+            said.append(c.label()).append(' ').append(flowText(causes.getYearDeaths(c)));
+        }
+        String line = said.length() == 0 ? "Nobody died of them in the last twelve months." : said.toString();
+        String table = era.size() + (era.size() == 1 ? " cause" : " causes") + " in a table of " + CAUSES_WIDTHS.length + " columns"
+                + (era.contains(CausesOfDeath.Cause.TB) ? " · sick of TB a year or more: " + people(causes.getTbSick()) : "");
+        return card(PanelPieces.openWide(ui, line, table));
+    }
+
+    /** One of the long sick's three counts: its figure over its words. */
+    private static VBox countCell(String value, String words) {
+        return Kept.column(1, figure(value, 16, Palette.TEXT_HEAD), words(words, Palette.SIZE_LABEL, Palette.TEXT_LABEL));
+    }
+
+    private void generalCarePanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        Healthcare service = ui.game.getHealthcare();
+        Sickness sickness = ui.game.getSickness();
+        PopulationCohorts cohorts = ui.game.getCohorts();
+        outbreakLines(page, events);
+        figuresRow(page, all);
+        page.getChildren().add(Kept.scope("served", () -> careRow(careWords(CareType.GENERAL, all))));
+
+        page.getChildren().add(Kept.scope("long head", () -> PanelPieces.heading("THE SICK, BY HOW LONG THEY HAVE BEEN ILL",
+                LONG_SICK_INFO, "from two months on, they can die of it")));
+        page.getChildren().add(Kept.scope("long sick", () -> {
+            HBox counts = Kept.row(22, countCell(people(sickness.peopleSick(cohorts)), "sick this month"),
+                    countCell(people(sickness.peoplePastTwoMonths(cohorts)), "past two months"),
+                    countCell(flowText(sickness.getLastDeaths()), "died of it last month"));
+            CohortBars bars = cohortBars(longSick(), PanelPieces.CARD_WIDE, 100, Palette.PEOPLE, Sickness.DEADLY_FROM,
+                    Palette.PEOPLE_DARK, "can die from here", "under a month", "a year or more", Money::people,
+                    k -> k == Sickness.RING - 1 ? "ill a year or more" : k == 0 ? "ill under a month" : "ill " + k + (k == 1 ? " month" : " months"));
+            return card(counts, bars);
+        }));
+
+        double cover = service.getCoverage(CareType.GENERAL);
+        page.getChildren().add(Kept.scope("cures", () -> card(cardHead(Icons.HEALTH, "What care cures", RECOVERY_INFO, null),
+                effectScale("", sickness.getLastRecovery(), Sickness.RECOVERY_UNTREATED, sickness.servedRecovery(),
+                        false, ServicesScreen::pct, Palette.PEOPLE, 0, null, 0),
+                PanelPieces.note(careMet(CareType.GENERAL, all).figure() + " " + CityNeeds.SERVED + " · of the sick get better each month: "
+                        + pct(Sickness.RECOVERY_UNTREATED) + " with nobody served, " + pct(sickness.servedRecovery())
+                        + " with everybody.", Palette.TEXT_LABEL))));
+        page.getChildren().add(Kept.scope("doctor", () -> card(cardHead(Icons.STAFF, "Who gets a doctor",
+                careInfo(CareType.GENERAL, careMet(CareType.GENERAL, all)), null),
+                careFunnel(CareType.GENERAL, all, PanelPieces.CARD_WIDE))));
+        page.getChildren().add(Kept.scope("fee", () -> feeLine(CareType.GENERAL, "a visit")));
+        page.getChildren().add(Kept.scope("chances head", () -> PanelPieces.heading("DEATH CHANCES, BY AGE", null, null)));
+        page.getChildren().add(Kept.scope("chances", () -> card(deathChances(Palette.SIZE_BODY, new double[] {110, 90, 140, 130}),
+                PanelPieces.note(String.format("With nobody covered the sick rate is %.0f%%; fully covered it settles near %.0f%%.",
+                        Health.UNTREATED_RATE * 100, Health.WELL_SERVED_RATE * 100), Palette.TEXT_LABEL))));
+    }
+
+    /** One effect of childcare or senior care in the panel: its name and which way is better, today's figure, and the scale under them. */
+    private VBox effectPanel(String label, boolean lowerIsBetter, double now, double atNone, double atAll, boolean log,
+                             java.util.function.DoubleFunction<String> written, String whole) {
+        Region push = Kept.region();
+        HBox.setHgrow(push, Priority.ALWAYS);
+        HBox top = Kept.row(8, words(label, Palette.SIZE_BODY, Palette.TEXT_HEAD),
+                PanelPieces.note(lowerIsBetter ? "lower is better" : "higher is better", Palette.TEXT_MUTED), push,
+                infoLine(written.apply(now) + " now", whole, false, Palette.SIZE_BODY, Palette.TEXT_HEAD, 190));
+        top.setAlignment(Pos.CENTER_LEFT);
+        return Kept.column(0, top, effectScale("", now, atNone, atAll, log, written, Palette.PEOPLE, 0, null, 0));
+    }
+
+    private void livingCarePanel(VBox page, CareType care, List<CityNeeds.Need> all) {
+        double c = ui.game.getHealthcare().getCoverage(care);
+        figuresRow(page, all);
+        page.getChildren().add(Kept.scope("served", () -> careRow(careWords(care, all))));
+        page.getChildren().add(Kept.scope("buys head", () -> PanelPieces.heading("WHAT " + care.getLabel().toUpperCase() + " BUYS", null,
+                careMet(care, all).figure() + " " + CityNeeds.SERVED + ": the dot is today, the ends nobody served and everybody")));
+        page.getChildren().add(Kept.scope("buys", () -> {
+            VBox scales = Kept.column(10);
+            if (care == CareType.CHILDCARE) {
+                scales.getChildren().add(effectPanel("Infant deaths", true, Healthcare.mortalityFactor(AgeBand.BABY, c, .5, 0),
+                        Healthcare.mortalityFactor(AgeBand.BABY, 0, .5, 0), Healthcare.mortalityFactor(AgeBand.BABY, 1, .5, 0),
+                        true, ServicesScreen::times, INFANT_DEATHS_INFO));
+                scales.getChildren().add(effectPanel("How often babies fall ill", true, 1 + Sickness.EXTRA_SICKNESS * (1 - c),
+                        1 + Sickness.EXTRA_SICKNESS, 1, false, ServicesScreen::times, BABIES_ILL_INFO));
+                scales.getChildren().add(effectPanel("Births", false, Healthcare.birthFactor(c), Healthcare.birthFactor(0),
+                        Healthcare.birthFactor(1), false, ServicesScreen::times, BIRTHS_INFO));
+            } else {
+                scales.getChildren().add(effectPanel("Senior deaths", true, Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, c),
+                        Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, 0), Healthcare.mortalityFactor(AgeBand.SENIOR, 0, .5, 1),
+                        false, ServicesScreen::times, SENIOR_DEATHS_INFO));
+                scales.getChildren().add(effectPanel("Elder deaths", true, Healthcare.mortalityFactor(AgeBand.ELDER, 0, .5, c),
+                        Healthcare.mortalityFactor(AgeBand.ELDER, 0, .5, 0), Healthcare.mortalityFactor(AgeBand.ELDER, 0, .5, 1),
+                        false, ServicesScreen::times, ELDER_DEATHS_INFO));
+                scales.getChildren().add(effectPanel("How often seniors fall ill", true, 1 + Sickness.EXTRA_SICKNESS * (1 - c),
+                        1 + Sickness.EXTRA_SICKNESS, 1, false, ServicesScreen::times, SENIORS_ILL_INFO));
+                scales.getChildren().add(effectPanel("Lift on the homes' draw", false, Migration.seniorCarePull(c),
+                        Migration.seniorCarePull(0), Migration.seniorCarePull(1), false,
+                        v -> String.format("%+.1f%%", (v - 1) * 100), PULL_INFO));
+            }
+            return card(scales);
+        }));
+        page.getChildren().add(Kept.scope("reaches", () -> card(cardHead(care == CareType.CHILDCARE ? Icons.CHILD : Icons.CANE,
+                "Who it reaches", careInfo(care, careMet(care, all)), null), careFunnel(care, all, PanelPieces.CARD_WIDE))));
+        page.getChildren().add(Kept.scope("fee", () -> feeLine(care, "a month")));
+    }
+
+    private void deathCarePanel(VBox page, List<CityNeeds.Need> all, List<Event> events) {
+        Healthcare service = ui.game.getHealthcare();
+        double ovens = ui.game.getBuildingManager().getStaffedCareCapacity(CareType.CREMATION,
+                ui.game.getPopulationManager().getJobFillRate());
+        groundLines(page, events);
+        deathNotices(page);
+        figuresRow(page, all);
+        page.getChildren().add(Kept.scope("served", () -> careRow(deathWords(all), PanelPieces.note(flowText(service.getBurials())
+                + " buried a month · " + pct(service.getPlotUtilisation()) + " full", Palette.TEXT_LABEL))));
+        List<Part> dead = List.of(Part.of("buried", service.getBurials(), Palette.PEOPLE),
+                Part.of("cremated", service.getCremations(), Palette.PEOPLE_LIGHT),
+                Part.of("lying unburied", service.getUnburied(), Palette.BUILDING));
+        page.getChildren().add(Kept.scope("month", () -> card(cardHead(Icons.DEATH, "This month's dead", BURIAL_INFO, null),
+                Kept.row(8, figure(flowText(service.getDeaths()), 20, Palette.TEXT_HEAD),
+                        words("died · " + String.format("%.1f%%", service.getDeathCareRatio() * 100) + " dealt with",
+                                Palette.SIZE_LABEL, Palette.TEXT_LABEL)),
+                causeBar(dead, PanelPieces.CARD_WIDE, 14, Pieces::flowText))));
+        page.getChildren().add(Kept.scope("crematoria head", () -> PanelPieces.heading("THE CREMATORIA", CREMATORIA_INFO,
+                people(ovens) + " a month · " + pct(service.getCremationUtilisation()) + " used")));
+        // No staffed oven and nobody cremated is a line, not an empty track.
+        boolean none = ovens <= 0 && service.getCremations() <= 0;
+        String cremated = none ? "No crematorium is staffed, and nobody was cremated this month."
+                : flowText(service.getCremations()) + " cremated of " + people(ovens) + " the staffed ovens take";
+        page.getChildren().add(Kept.scope("crematoria", () -> none ? PanelPieces.nothing(cremated)
+                : card(supplyBar(0, ovens, service.getCremations(), Palette.PEOPLE, null, null, cremated, PanelPieces.CARD_WIDE, 8),
+                        PanelPieces.note(cremated, Palette.TEXT_LABEL))));
+        page.getChildren().add(Kept.scope("fee", this::deathFeeLine));
+    }
+
+    /* =====================================================================
+       THE BOOKS' LINES in the panel's width, and the one voice on a full cemetery
+       ===================================================================== */
+
+    /** The ground has no plot free: a burial ground stands and every plot in it is taken (groundWords()' "full"). */
+    boolean groundFull() {
+        double plots = ui.game.getBuildingManager().getCareCapacity(CareType.BURIAL);
+        return plots > 0 && Healthcare.plotsRemaining(plots, ui.game.getHealthcare().getPlotsUsed()) < .5;
+    }
+
+    /** A full ground's colour: NEEDS YOU's own step for the plots at no months left (CityNeeds.PLOTS_YELLOW, PLOTS_RED), red. */
+    static String groundFullTone() {
+        return BuildScreen.verdict(CityNeeds.level(0, CityNeeds.PLOTS_YELLOW, CityNeeds.PLOTS_RED, false));
+    }
+
+    /** What a ground with no plot free says under its figure and beside its ring. */
+    static final String GROUND_FULL_WORDS = "every plot is taken";
+
+    /** What the wide page says where the diseases of 1900 are gone, and the panel's one line. */
+    static final String DISEASES_GONE = "The diseases of 1900 are gone; people die of age, illness and violence.";
+
+    /** The columns of the causes' table: its widths. */
+    private static final double[] CAUSES_WIDTHS = {300, 64, 150, 215};
+
+    /** Health's books with nothing in them: nothing is spent and nothing comes back (UX9). */
+    boolean healthBooksEmpty() {
+        Healthcare service = ui.game.getHealthcare();
+        return service.getGrossCost() <= 0 && service.getFees() <= 0;
+    }
+
+    /** ...and the one line it is. */
+    static final String HEALTH_BOOKS_NOTHING = "No hospital stands; nothing is spent.";
 
     /* =====================================================================
        EDUCATION
@@ -3182,15 +3584,55 @@ final class ServicesScreen {
 
     /** One line of a set of books: label, figure, and a colour when it matters. */
     HBox bookRow(String label, double thousands, String tone) {
-        return statementLine(label, tightMoney(toDollars(thousands)), tone);
+        return sLine(label, tightMoney(toDollars(thousands)), tone);
+    }
+
+    /*
+     * A statement's pieces in the two forms (UX9): the wide page's are Statement's, 560 px wide with their 9 px notes; the
+     * panel's are PanelPieces', as wide as the column and at the body's size.
+     */
+
+    /** A statement's line: its name and its figure. */
+    HBox sLine(String label, String value, String tone) {
+        return narrow() ? PanelPieces.line(label, value, tone, false) : statementLine(label, value, tone);
+    }
+
+    /** A statement's total: a rule, then its figure in full. */
+    Node sTotal(String label, String value, String tone) {
+        return narrow() ? PanelPieces.line(label, value, tone, true) : statementTotal(label, value, tone);
+    }
+
+    /** A statement's block heading. */
+    Node sHead(String title) {
+        return narrow() ? PanelPieces.heading(title.toUpperCase(), null, null) : statementHead(title);
+    }
+
+    /** A statement's sub-heading. */
+    Node sSub(String title) {
+        return narrow() ? PanelPieces.heading(title.toUpperCase(), null, null) : subHead(title);
+    }
+
+    /** A note under a statement's lines. */
+    Node sNote(String text) {
+        return narrow() ? PanelPieces.sentence(text, Palette.TEXT_MUTED) : statementNote(text);
     }
 
     /* --------------------------------- HEALTH --------------------------------- */
 
+    /**
+     * Health's books, in both forms (UX9): what care costs against what comes back as a chart, and under it the
+     * statement, open, every line with its amount. With nothing spent and nothing back, one line and no chart.
+     */
     void healthBooksPage(VBox page) {
         Healthcare service = ui.game.getHealthcare();
-        page.getChildren().add(Kept.scope("cost head", () -> sectionHead("WHAT CARE COSTS, AND WHAT COMES BACK", null,
-                hint("fees cover " + pct(service.getCostRecovery()) + " of it"))));
+        if (healthBooksEmpty()) {
+            page.getChildren().add(Kept.scope("nothing", () -> PanelPieces.nothing(HEALTH_BOOKS_NOTHING)));
+            return;
+        }
+        String recovery = "fees cover " + pct(service.getCostRecovery()) + " of it";
+        page.getChildren().add(Kept.scope("cost head", () -> narrow()
+                ? PanelPieces.heading("WHAT CARE COSTS, AND WHAT COMES BACK", null, recovery)
+                : sectionHead("WHAT CARE COSTS, AND WHAT COMES BACK", null, hint(recovery))));
         page.getChildren().add(Kept.scope("cost", () -> moneyBars("it costs",
                 List.of(new Slice("wages", service.getPayroll(), Palette.MONEY),
                         new Slice("buildings", service.getUpkeep(), Palette.MONEY_LIGHT)),
@@ -3199,17 +3641,24 @@ final class ServicesScreen {
                         new Slice("funeral fees", service.getFuneralFees(), Palette.PEOPLE_LIGHT)),
                 bottomLine(tightMoney(toDollars(-service.getNetCost())), "net cost to the city a month",
                         pct(service.getCostRecovery()) + " comes back in fees", Palette.TEXT_HEAD))));
-        page.getChildren().add(Kept.scope("priced out", () -> infoLine(service.getPricedOutTotal() > 0
+        page.getChildren().add(Kept.scope("priced out", () -> infoLine(service.getPricedOutTotal() >= PRICED_OUT_SHOWN
                         ? people(service.getPricedOutTotal()) + " priced out of care this month"
                         : "nobody priced out of care this month", pricedOutWords(), false,
-                Palette.SIZE_BODY, Palette.TEXT_HEAD, 900)));
-        page.getChildren().add(details("books:health", "every line and table", () -> new Node[] {healthBooksStatement()}));
+                Palette.SIZE_BODY, Palette.TEXT_HEAD, narrow() ? PanelPieces.WIDE : 900)));
+        // UX9: the books themselves are on the page, not behind "details": every line, with its amount.
+        page.getChildren().add(Kept.scope("statement", this::healthBooksStatement));
     }
+
+    /** What a "Set the fee" door and its gap take of a price line's width in the panel. */
+    private static final double PRICE_DOOR = 120;
+
+    /** The fewest people priced out that the books say so of: half a person, which people() writes as one (a figure under it wrote "0 priced out"). */
+    private static final double PRICED_OUT_SHOWN = .5;
 
     /** ...and who the price turned away (2026-09-19): the dial is on the Policy tab's Health page; this line says what it did. */
     String pricedOutWords() {
         Healthcare service = ui.game.getHealthcare();
-        return service.getPricedOutTotal() > 0
+        return service.getPricedOutTotal() >= PRICED_OUT_SHOWN
                 ? String.format("Fees at x%.2f the founding fee. %s were priced out of care this month "
                         + "(childcare %s, general %s, senior %s): a household that cannot pay after its "
                         + "savings, its shares and its credit goes without care rather than without food.",
@@ -3234,61 +3683,62 @@ final class ServicesScreen {
         double[] wages = ui.game.getPopulationManager().getWagesPerType();
         double[] staffing = ui.game.getPopulationManager().getJobFillRate();
         boolean measured = !healthNotRunYet();
-        VBox column = column();
+        final int cell = narrow() ? Palette.SIZE_BODY : Palette.SIZE_LABEL;
+        VBox column = narrow() ? Kept.column(3) : column();
 
-        column.getChildren().add(statementHead("What care charges for"));
-        javafx.scene.layout.GridPane earns = grid(new double[] {124, 86, 82, 96}, rightAfterFirst(4));
-        gridHead(earns, "care", "seen", "fee each", "raised");
+        column.getChildren().add(sHead("What care charges for"));
+        javafx.scene.layout.GridPane earns = grid(narrow() ? new double[] {150, 90, 110, 110} : new double[] {124, 86, 82, 96}, rightAfterFirst(4));
+        tableHead(earns, cell, "care", "seen", "fee each", "raised");
         CareType[] living = {CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR};
         int line = 1;
         for (CareType care : living) {
-            earns.add(gridCell(care.getLabel(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, line);
+            earns.add(gridCell(care.getLabel(), Palette.TEXT_BODY, cell, false), 0, line);
             earns.add(gridCell(measured ? people(service.getServed(care)) : "—", Palette.TEXT_BODY,
-                    Palette.SIZE_CAPTION, true), 1, line);
-            earns.add(gridCell(cash(service.feeNow(care)), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, line);
+                    cell, true), 1, line);
+            earns.add(gridCell(cash(service.feeNow(care)), Palette.TEXT_MUTED, cell, true), 2, line);
             earns.add(gridCell(measured ? tightMoney(toDollars(service.feesFrom(care))) : "—",
-                    Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, line);
+                    Palette.TEXT_BODY, cell, true), 3, line);
             line++;
         }
-        earns.add(gridCell("burials", Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, line);
-        earns.add(gridCell(people(service.getBurials()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 1, line);
-        earns.add(gridCell(cash(service.feeNow(CareType.BURIAL)), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, line);
+        earns.add(gridCell("burials", Palette.TEXT_BODY, cell, false), 0, line);
+        earns.add(gridCell(people(service.getBurials()), Palette.TEXT_BODY, cell, true), 1, line);
+        earns.add(gridCell(cash(service.feeNow(CareType.BURIAL)), Palette.TEXT_MUTED, cell, true), 2, line);
         earns.add(gridCell(tightMoney(toDollars(service.getBurials() * service.feeNow(CareType.BURIAL))),
-                Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, line);
+                Palette.TEXT_BODY, cell, true), 3, line);
         line++;
-        earns.add(gridCell("cremations", Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, line);
-        earns.add(gridCell(people(service.getCremations()), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 1, line);
-        earns.add(gridCell(cash(service.feeNow(CareType.CREMATION)), Palette.TEXT_MUTED, Palette.SIZE_CAPTION, true), 2, line);
+        earns.add(gridCell("cremations", Palette.TEXT_BODY, cell, false), 0, line);
+        earns.add(gridCell(people(service.getCremations()), Palette.TEXT_BODY, cell, true), 1, line);
+        earns.add(gridCell(cash(service.feeNow(CareType.CREMATION)), Palette.TEXT_MUTED, cell, true), 2, line);
         earns.add(gridCell(tightMoney(toDollars(service.getCremations() * service.feeNow(CareType.CREMATION))),
-                Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, line);
+                Palette.TEXT_BODY, cell, true), 3, line);
         column.getChildren().add(earns);
         if (!measured) {
-            column.getChildren().add(Kept.scope("not measured", () -> statementNote("This city was loaded and no month has run since: who was "
+            column.getChildren().add(Kept.scope("not measured", () -> sNote("This city was loaded and no month has run since: who was "
                     + "treated is counted when a month runs, so \"seen\" and \"raised\" wait for it. The month's "
                     + "treatment fees below were kept by the save.")));
         }
 
         column.getChildren().add(bookRow("Treatment fees", service.getTreatmentFees(), null));
         column.getChildren().add(bookRow("Funeral fees", service.getFuneralFees(), null));
-        column.getChildren().add(statementTotal("Fees collected", tightMoney(toDollars(service.getFees())), null));
-        column.getChildren().add(statementNote(pricedOutWords()));
+        column.getChildren().add(sTotal("Fees collected", tightMoney(toDollars(service.getFees())), null));
+        column.getChildren().add(sNote(pricedOutWords()));
 
         /* ------------------------------ what it costs ------------------------------ */
-        column.getChildren().add(statementHead("What it costs"));
+        column.getChildren().add(sHead("What it costs"));
         column.getChildren().add(bookRow("Wages", -service.getPayroll(), null));
         column.getChildren().add(bookRow("Buildings", -service.getUpkeep(), null));
-        column.getChildren().add(statementTotal("Gross cost", tightMoney(toDollars(-service.getGrossCost())), null));
+        column.getChildren().add(sTotal("Gross cost", tightMoney(toDollars(-service.getGrossCost())), null));
         column.getChildren().add(bookRow("Fees back", service.getFees(), null));
-        column.getChildren().add(statementTotal("Net cost to the city", tightMoney(toDollars(-service.getNetCost())), null));
-        column.getChildren().add(statementNote(String.format(
+        column.getChildren().add(sTotal("Net cost to the city", tightMoney(toDollars(-service.getNetCost())), null));
+        column.getChildren().add(sNote(String.format(
                 "Fees cover %.0f%% of it. A hospital is not trying to make money — what "
                 + "the rest buys is on the four pages behind this one, in deaths avoided "
                 + "and work done.", service.getCostRecovery() * 100)));
 
         /* --------------------------- where the money goes --------------------------- */
-        column.getChildren().add(subHead("Which kind of care the money goes on"));
-        javafx.scene.layout.GridPane split = grid(new double[] {124, 78, 86, 82, 90}, rightAfterFirst(5));
-        gridHead(split, "care", "places", "wages", "buildings", "net");
+        column.getChildren().add(sSub("Which kind of care the money goes on"));
+        javafx.scene.layout.GridPane split = grid(narrow() ? new double[] {110, 76, 96, 96, 92} : new double[] {124, 78, 86, 82, 90}, rightAfterFirst(5));
+        tableHead(split, cell, "care", "places", "wages", "buildings", "net");
         line = 1;
         double namedCost = 0;
         for (CareType care : new CareType[]{CareType.GENERAL, CareType.CHILDCARE, CareType.SENIOR,
@@ -3304,17 +3754,17 @@ final class ServicesScreen {
             // Kept (KP2): a kind of care that drops out of the table takes its own cells with it.
             final int at = line;
             Kept.scope(care, () -> {
-                split.add(gridCell(care.getLabel(), Palette.TEXT_BODY, Palette.SIZE_CAPTION, false), 0, at);
-                split.add(gridCell(people(bm.getCareCapacity(care)), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 1, at);
-                split.add(gridCell(tightMoney(toDollars(pay)), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 2, at);
-                split.add(gridCell(tightMoney(toDollars(keep)), Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 3, at);
+                split.add(gridCell(care.getLabel(), Palette.TEXT_BODY, cell, false), 0, at);
+                split.add(gridCell(people(bm.getCareCapacity(care)), Palette.TEXT_BODY, cell, true), 1, at);
+                split.add(gridCell(tightMoney(toDollars(pay)), Palette.TEXT_BODY, cell, true), 2, at);
+                split.add(gridCell(tightMoney(toDollars(keep)), Palette.TEXT_BODY, cell, true), 3, at);
                 split.add(gridCell(measured || care == CareType.BURIAL || care == CareType.CREMATION
-                        ? tightMoney(toDollars(-net)) : "—", Palette.TEXT_BODY, Palette.SIZE_CAPTION, true), 4, at);
+                        ? tightMoney(toDollars(-net)) : "—", Palette.TEXT_BODY, cell, true), 4, at);
             });
             line++;
         }
         column.getChildren().add(split);
-        column.getChildren().add(statementNote(
+        column.getChildren().add(sNote(
                 "Wages here are the posts each building holds, discounted by how many of "
                 + "them are filled — the same figure the coverage pages are discounted by, "
                 + "so an understaffed ward is cheap and useless at the same time."));
@@ -3327,8 +3777,8 @@ final class ServicesScreen {
          */
         double gap = service.getGrossCost() - namedCost;
         if (Math.abs(toDollars(gap)) > 1) {
-            column.getChildren().add(Kept.scope("gap", () -> statementLine("Not in the table above", tightMoney(toDollars(gap)), Palette.TEXT_MUTED)));
-            column.getChildren().add(Kept.scope("gap note", () -> statementNote(
+            column.getChildren().add(Kept.scope("gap", () -> sLine("Not in the table above", tightMoney(toDollars(gap)), Palette.TEXT_MUTED)));
+            column.getChildren().add(Kept.scope("gap note", () -> sNote(
                     "Healthcare buildings that provide no care type of their own, and the "
                     + "doctor, nursery, almshouse and churchyard the city was founded with "
                     + "— those have capacity and no payroll, which is why the coverage "
