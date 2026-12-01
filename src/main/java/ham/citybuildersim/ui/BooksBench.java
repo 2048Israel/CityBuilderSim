@@ -220,7 +220,9 @@ public final class BooksBench {
                 Bounds c = card.localToScene(card.getLayoutBounds());
                 double over = Math.max(Math.max(b.getMaxX() - c.getMaxX(), c.getMinX() - b.getMinX()),
                         Math.max(b.getMaxY() - c.getMaxY(), c.getMinY() - b.getMinY()));
-                if (over > EDGE) out.add("past its card by " + Math.round(over) + ": " + name(n));
+                // ...a line drawn along a plot's edge has its stroke past it, with the corner a join makes: its points are within.
+                double stroke = n instanceof javafx.scene.shape.Polyline line ? line.getStrokeWidth() : 0;
+                if (over > EDGE + stroke) out.add("past its card by " + Math.round(over) + ": " + name(n));
             });
             every(root, n -> {
                 if (!(n instanceof Label l) || l.getText() == null || l.getText().isBlank()) return;

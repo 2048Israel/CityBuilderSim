@@ -552,7 +552,8 @@ public final class Pieces {
                                   java.util.function.DoubleFunction<String> figure) {
         return Kept.scope("trendChart", () -> {
 
-            final double WIDE = STATEMENT - 40;
+            // ...in the panel a card's room, less the stroke a line has past the plot's edge (UX10).
+            final double WIDE = StatementView.narrow() ? PanelPieces.CARD_WIDE - 6 : STATEMENT - 40;
             final double TALL = 130;
 
             /* --------------------- where the recording starts ---------------------

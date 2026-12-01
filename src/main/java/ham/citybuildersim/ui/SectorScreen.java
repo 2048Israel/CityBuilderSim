@@ -2530,7 +2530,7 @@ final class SectorScreen {
 
         Node chart = Kept.scope("chart", () -> sharePriceChart(company));
         Node body;
-        boolean beside = wide && chart != null;
+        boolean beside = wide && chart != null && !StatementView.narrow();
         // ...set on both sides (KP4): the column's room and grow are for the one beside the chart only.
         left.setMinWidth(beside ? 0 : Region.USE_COMPUTED_SIZE);
         HBox.setHgrow(left, beside ? Priority.ALWAYS : null);
@@ -2674,8 +2674,8 @@ final class SectorScreen {
                 new double[][] {price, worth},
                 new String[] {Palette.BUSINESS, Palette.RAMP_REST});
         VBox box = Kept.column(4, head("WHAT A SHARE HAS BEEN WORTH", note, null), chart);
-        box.setMinWidth(STATEMENT - 40);
-        box.setMaxWidth(STATEMENT);
+        box.setMinWidth(StatementView.narrow() ? 0 : STATEMENT - 40);
+        box.setMaxWidth(StatementView.narrow() ? PanelPieces.CARD_WIDE : STATEMENT);
         return box;
     }
 
@@ -3652,8 +3652,17 @@ final class SectorScreen {
         // Kept (KP4): each section of the page is a scope of its own, so what one makes shifts none of the next one's nodes.
         page.getChildren().add(Kept.scope("report", () -> shareReport(sector, now, then)));
         int company = Equity.indexOf(sector.key());
-        page.getChildren().add(Kept.scope("holds", () -> StatementView.beside(
-                Kept.scope("who", () -> whoHoldsIt(company)), Kept.scope("financed", () -> howFinanced(company, now)))));
+        // ...one under the other in the panel (UX10): a flow keeps its widest child's width, so a column there.
+        page.getChildren().add(StatementView.narrow()
+                ? Kept.scope("held", () -> {
+                    VBox under = Kept.column(Palette.GAP_LOOSE);
+                    VBox who = Kept.scope("who", () -> whoHoldsIt(company)), how = Kept.scope("financed", () -> howFinanced(company, now));
+                    if (who != null) under.getChildren().add(who);
+                    if (how != null) under.getChildren().add(how);
+                    return under;
+                })
+                : Kept.scope("holds", () -> StatementView.beside(
+                        Kept.scope("who", () -> whoHoldsIt(company)), Kept.scope("financed", () -> howFinanced(company, now)))));
         page.getChildren().add(Kept.scope("gates head", () -> sectionHead("EVERY BUILDING AT EVERY GATE", EVERY_GATE_INFO, hint("a row opens it on Build"))));
         page.getChildren().add(Kept.scope("gates", () -> everyGate(sector)));
     }
@@ -3680,7 +3689,57 @@ final class SectorScreen {
         List<BuildCard.Appraisal> all = BuildCard.appraiseAll(ui.game, sector);
         // Kept (KP4): the words of a sector with no building and the grid of one with buildings are each a scope of their own, since the grid's box carries a style the words' does not.
         if (all.isEmpty()) return Kept.scope("none", () -> Kept.column(0, caption("No building of its own on the Build menu.", Palette.TEXT_MUTED)));
-        return Kept.scope("grid", () -> everyGateOf(all));
+        return StatementView.narrow() ? Kept.scope("rows", () -> everyGateRows(all)) : Kept.scope("grid", () -> everyGateOf(all));
+    }
+
+    /** Every gate in the panel (UX10): a building a block - its gates by name with their marks, what one earns, costs and takes to pay back, how it would pay, and what it means. The wide grid's every figure. */
+    private VBox everyGateRows(List<BuildCard.Appraisal> all) {
+        VBox box = Kept.column(0);
+        for (int n = 0; n < all.size(); n++) {
+            final BuildCard.Appraisal a = all.get(n);
+            final BuildingsTemplate t = a.template();
+            final boolean first = n == 0;
+            box.getChildren().add(Kept.scope("building:" + t.getName(), () -> {
+                BuildAdvice.Category cat = BuildAdvice.categoryOf(t.getCategory());
+                Label name = Kept.label(t.getName());
+                name.setWrapText(true);
+                name.setMinWidth(0);
+                name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+                HBox top = Kept.row(8, icon(cat == null ? Icons.SECTOR : Icons.ofCategory(cat.name()), Palette.BUSINESS, 16), name);
+                top.setAlignment(Pos.CENTER_LEFT);
+                // ...a gate it has not is not named here: the grid's dash keeps its column, and a row has none to keep.
+                javafx.scene.layout.FlowPane gates = Kept.flow(14, 4);
+                for (BuildCard.GateMark g : a.gates()) {
+                    if (g.mark() == BuildCard.Mark.NONE) continue;
+                    gates.getChildren().add(Kept.scope("gate:" + g.kind(), () -> {
+                        HBox one = Kept.row(5, gateMark(g), caption(GATE_HEADS[g.kind().ordinal()], Palette.TEXT_LABEL));
+                        one.setAlignment(Pos.CENTER_LEFT);
+                        return one;
+                    }));
+                }
+                GridPane figures = equalColumns(3, Palette.GAP);
+                figures.add(gateFigure("a month", m(a.estimate()), a.estimate() <= 0 ? Palette.BAD : Palette.TEXT_HEAD), 0, 0);
+                figures.add(gateFigure("to build", m(a.cost()), Palette.TEXT_HEAD), 1, 0);
+                figures.add(gateFigure("pays back", paybackWords(a.payback()), Double.isFinite(a.payback()) ? Palette.TEXT_HEAD : Palette.TEXT_SPENT), 2, 0);
+                Label pays = caption("It would pay: " + paysWords(a), Palette.TEXT_BODY);
+                pays.setWrapText(true);
+                Label so = caption(soWords(a), a.failures().isEmpty() ? Palette.TEXT_MUTED : Palette.TEXT_LABEL);
+                so.setWrapText(true);
+                VBox row = Kept.column(4, top, gates, figures, pays, so);
+                row.setStyle("-fx-padding: 8 0 8 0; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: " + (first ? 0 : 1) + " 0 0 0; -fx-cursor: hand;");
+                Kept.give(row.onMouseClickedProperty(), e -> {
+                    if (cat != null) ui.buildScreen.openCategory(cat.name());
+                });
+                return row;
+            }));
+        }
+        box.setStyle("-fx-padding: 4 14 4 14; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;");
+        return box;
+    }
+
+    /** One of a building's figures in the panel, named over it. */
+    private static VBox gateFigure(String what, String figure, String tone) {
+        return Kept.scope("gateFigure:" + what, () -> Kept.column(0, caption(what, Palette.TEXT_LABEL), figure(figure, Palette.SIZE_BODY, tone)));
     }
 
     private VBox everyGateOf(List<BuildCard.Appraisal> all) {
@@ -3952,7 +4011,7 @@ final class SectorScreen {
                 miniFigure("PAID AT HOME", m(register.getLifetimeDividendsHome(company)), "since founding", Palette.TEXT_HEAD, null),
                 miniFigure("PAID ABROAD", m(register.getLifetimeDividendsAbroad(company)), "since founding", Palette.TEXT_HEAD, null));
         VBox c = card(head("WHO HOLDS IT", ownersPolicy(company), null), segmentBar(held, 1, List.of(), 0, 14), key(heldKey), since);
-        c.setMaxWidth(StatementView.TABLE / 2 + 80);
+        c.setMaxWidth(StatementView.narrow() ? PanelPieces.WIDE : StatementView.TABLE / 2 + 80);
         return c;
     }
 
@@ -3987,22 +4046,18 @@ final class SectorScreen {
         Equity register = ui.game.getEquity();
         double abroad = register.foreignShare(company), desk = register.deskShare(company);
         javafx.scene.layout.FlowPane strip = Kept.flow(18, 8);
+        // The quote, the fair value and the yield are ITS OWNERS' (UX10: they stood on both cards), and the Statement view's as the month closed.
         strip.getChildren().addAll(
-                miniFigure("QUOTE", shareWords(f[5], "$"), s.traded() ? "the middle of the book, as it closed" : "fair value: not traded yet",
-                        Palette.TEXT_HEAD, null),
-                miniFigure("FAIR VALUE", shareWords(f[6], "$"), "the register's", Palette.TEXT_HEAD, null),
                 miniFigure("EARNINGS A SHARE", shareWords(f[1], "$"), "the month", f[1] < 0 ? Palette.BAD : Palette.TEXT_HEAD, null),
                 miniFigure("DIVIDEND A SHARE", shareWords(f[2], "$"), "the month", Palette.TEXT_HEAD, null),
-                miniFigure("YIELD", shareWords(f[9], "%"), "on a year's dividend", Palette.TEXT_HEAD, null),
                 miniFigure("P/E", shareWords(f[7], "x"), "on a year at this month's", Palette.TEXT_HEAD, null),
                 miniFigure("P/B", shareWords(f[8], "x"), "on its book", Palette.TEXT_HEAD, null),
                 miniFigure("HELD", BuildScreen.pct(Math.max(0, 1 - abroad - desk)) + " here",
                         BuildScreen.pct(abroad) + " abroad" + (desk > 0 ? ", " + BuildScreen.pct(desk) + " on the desk" : ""),
                         Palette.TEXT_HEAD, null));
-        return card(head("FOR ITS SHAREHOLDERS", "A share as the month closed: the quote on the book (fair value until "
-                + "it trades) and the register's fair value, what it earned and paid a share this month, the yield on a "
-                + "year's dividend, price to a year's earnings at this month's and to its book, and who holds it. The "
-                + "Statement view has the investor report, against last month.", null), strip);
+        return card(head("FOR ITS SHAREHOLDERS", "A share as the month closed: what it earned and paid this month, price to a "
+                + "year's earnings at this month's and to its book, and who holds it. Its quote, its fair value and its yield are "
+                + "its owners' card's, under this one; the Statement view has the investor report, against last month.", null), strip);
     }
 
     /* =====================================================================
@@ -4074,7 +4129,8 @@ final class SectorScreen {
         boolean nothingToSell = sector.buildingsStanding() <= 0;
         page.getChildren().add(Kept.scope("stops head", () -> sectionHead("WHAT STOPS IT", null, null)));
         page.getChildren().add(Kept.scope("tiles", () -> {
-            GridPane tiles = equalColumns(3, Palette.GAP_LOOSE);
+            boolean narrow = StatementView.narrow();
+            GridPane tiles = equalColumns(narrow ? 2 : 3, Palette.GAP_LOOSE);
             tiles.add(tile("CASH IT CAN SPEND", figure(m(now.cash()), Palette.SIZE_LEAD, now.cash() < 0 ? Palette.BAD : Palette.TEXT_HEAD),
                     now.cash() < 0 ? "overdrawn" : "its own, before it borrows", null, null), 0, 0);
             boolean blocked = credit.isBorrowingBlocked(key);
@@ -4090,7 +4146,7 @@ final class SectorScreen {
                             lossMonths >= limit ? Palette.BAD : lossMonths > 0 ? Palette.WARN : Palette.TEXT_HEAD));
             pipRow.setAlignment(Pos.CENTER_LEFT);
             tiles.add(tile("MONTHS LOSING MONEY", pipRow, losingWords, lossMonths >= limit ? Palette.BAD : null,
-                    losingInfo(lossMonths, nothingToSell)), 2, 0);
+                    losingInfo(lossMonths, nothingToSell)), narrow ? 0 : 2, narrow ? 1 : 0);
             return tiles;
         }));
         if (lossMonths >= limit) {
@@ -4233,9 +4289,6 @@ final class SectorScreen {
      */
     VBox decisionCard(BuildCard.SectorInvestors si, boolean animate) {
         VBox card = investorsLine(si, animate, 30, "10 14 10 12");
-        // The decision card has no door to itself.
-        HBox first = (HBox) card.getChildren().get(0);
-        first.getChildren().remove(first.getChildren().size() - 1);
         card.setMinHeight(56);
         if (si.word().isEmpty()) {
             // Kept (KP4): a note that comes and goes is a scope of its own.
@@ -4261,6 +4314,7 @@ final class SectorScreen {
         // Kept (KP4): the words of a sector with nothing on the Build menu and the grid of one with buildings are each a scope of their own,
         // since the grid's box carries a style the words' does not.
         if (shown.isEmpty()) return Kept.scope("none", () -> Kept.column(0, caption("No building of its own on the Build menu.", Palette.TEXT_MUTED)));
+        if (StatementView.narrow()) return Kept.scope("stacked", () -> buildingRows(shown, templates));
         return Kept.scope("grid", () -> {
             GridPane grid = Kept.grid();
             grid.setHgap(14);
@@ -4302,29 +4356,18 @@ final class SectorScreen {
                         if (inv.onSite() > 0) {
                             h.getChildren().add(Kept.scope("on site", () -> caption(String.format("%,d on site", inv.onSite()), Palette.BUILDING)));
                         }
-                        // ...and the player's Fit, where a piece is known and a building is left to fit (R1b): a scope of its own (fitPill()).
-                        Node fit = fitPill(template);
-                        if (fit != null) h.getChildren().add(fit);
                         return h;
                     });
-                    BuildCard.Kind kind = BuildCard.kindOf(template);
-                    boolean measured = kind == BuildCard.Kind.MAKER || kind == BuildCard.Kind.OFFICE;
-                    double va = measured ? BuildCard.valueAdded(ui.game, template) : Double.NaN;
-                    Label value = figure(measured ? m(va) + "/mo" : "—", Palette.SIZE_BODY, measured ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
-                    Label estimate = figure(Double.isFinite(inv.estimate()) ? m(inv.estimate()) + "/mo" : "—", Palette.SIZE_BODY,
-                            inv.estimate() < 0 ? Palette.BAD : Palette.TEXT_HEAD);
-                    // ...a gate that passes and one that stops it are each a scope of their own.
-                    Node gate = Kept.scope(inv.own() == null ? "passes" : "fails", () -> {
-                        if (inv.own() == null) {
-                            HBox ok = Kept.row(6, icon(Icons.TICK, Palette.GOOD, 13), caption("passes every gate", Palette.TEXT_LABEL));
-                            ok.setAlignment(Pos.CENTER_LEFT);
-                            return ok;
-                        }
-                        Label why = caption(ui.buildScreen.gateWords(inv.own()), Palette.WARN);
-                        why.setMinWidth(0);
-                        HBox no = Kept.row(6, icon(gateIcon(inv.own().kind()), Palette.WARN, 13), why);
-                        no.setAlignment(Pos.CENTER_LEFT);
-                        return no;
+                    Label value = valueOf(template);
+                    Label estimate = estimateOf(inv);
+                    // ...the gate, and under it the player's Fit, where a piece is known and a building is left to fit (R1b): a scope of its own
+                    // (fitPill()). It stood in the standing column until UX10, over the value added beside it.
+                    Node gate = Kept.scope("gate", () -> {
+                        VBox g = Kept.column(4, gateOf(inv));
+                        Node fit = fitPill(template);
+                        if (fit != null) g.getChildren().add(fit);
+                        g.setAlignment(Pos.CENTER_LEFT);
+                        return g;
                     });
                     Node[] cells = { who, have, value, estimate, gate };
                     for (int i = 0; i < cells.length; i++) {
@@ -4346,6 +4389,73 @@ final class SectorScreen {
             box.setStyle("-fx-padding: 8 14 8 14; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;");
             return box;
         });
+    }
+
+    /** What one of a building adds a month, or a dash where the model measures none. */
+    private Label valueOf(BuildingsTemplate t) {
+        BuildCard.Kind kind = BuildCard.kindOf(t);
+        boolean measured = kind == BuildCard.Kind.MAKER || kind == BuildCard.Kind.OFFICE;
+        return figure(measured ? m(BuildCard.valueAdded(ui.game, t)) + "/mo" : "—", Palette.SIZE_BODY, measured ? Palette.TEXT_HEAD : Palette.TEXT_SPENT);
+    }
+
+    /** What the investors think one would make its owner a month. */
+    private static Label estimateOf(BuildCard.Investors inv) {
+        return figure(Double.isFinite(inv.estimate()) ? m(inv.estimate()) + "/mo" : "—", Palette.SIZE_BODY, inv.estimate() < 0 ? Palette.BAD : Palette.TEXT_HEAD);
+    }
+
+    /** The first gate a building fails, or that it passes every one: each a scope of its own. */
+    private Node gateOf(BuildCard.Investors inv) {
+        return Kept.scope(inv.own() == null ? "passes" : "fails", () -> {
+            if (inv.own() == null) {
+                HBox ok = Kept.row(6, icon(Icons.TICK, Palette.GOOD, 13), caption("passes every gate", Palette.TEXT_LABEL));
+                ok.setAlignment(Pos.CENTER_LEFT);
+                return ok;
+            }
+            Label why = caption(ui.buildScreen.gateWords(inv.own()), Palette.WARN);
+            why.setMinWidth(0);
+            HBox no = Kept.row(6, icon(gateIcon(inv.own().kind()), Palette.WARN, 13), why);
+            no.setAlignment(Pos.CENTER_LEFT);
+            return no;
+        });
+    }
+
+    /** The buildings in the panel (UX10): a building a few lines, its figures named, its gate and its Fit under them; a click opens it on Build. */
+    private VBox buildingRows(List<BuildCard.Investors> shown, List<BuildingsTemplate> templates) {
+        BuildingManager bm = ui.game.getBuildingManager();
+        VBox box = Kept.column(0);
+        for (int n = 0; n < shown.size(); n++) {
+            final BuildCard.Investors inv = shown.get(n);
+            final BuildingsTemplate t = templates.get(n);
+            final boolean first = n == 0;
+            box.getChildren().add(Kept.scope("building:" + t.getName(), () -> {
+                BuildAdvice.Category cat = BuildAdvice.categoryOf(t.getCategory());
+                Label name = Kept.label(t.getName());
+                name.setWrapText(true);
+                name.setMinWidth(0);
+                name.setStyle(Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD));
+                Label have = caption("you have " + String.format("%,d", bm.getQuantity(t.getId())), Palette.TEXT_BODY);
+                have.setMinWidth(Region.USE_PREF_SIZE);
+                HBox top = Kept.row(8, icon(cat == null ? Icons.SECTOR : Icons.ofCategory(cat.name()), Palette.BUSINESS, 16), name, spring(), have);
+                if (inv.onSite() > 0) top.getChildren().add(Kept.scope("on site", () -> {
+                    Label on = caption(String.format("%,d on site", inv.onSite()), Palette.BUILDING);
+                    on.setMinWidth(Region.USE_PREF_SIZE);
+                    return on;
+                }));
+                top.setAlignment(Pos.CENTER_LEFT);
+                HBox figures = Kept.row(6, caption("adds", Palette.TEXT_LABEL), valueOf(t), spring(), caption("investors' estimate", Palette.TEXT_LABEL), estimateOf(inv));
+                figures.setAlignment(Pos.CENTER_LEFT);
+                VBox row = Kept.column(3, top, figures, Kept.scope("gate", () -> gateOf(inv)));
+                Node fit = fitPill(t);
+                if (fit != null) row.getChildren().add(fit);
+                row.setStyle("-fx-padding: 7 0 7 0; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: " + (first ? 0 : 1) + " 0 0 0; -fx-cursor: hand;");
+                Kept.give(row.onMouseClickedProperty(), e -> {
+                    if (cat != null) ui.buildScreen.openCategory(cat.name());
+                });
+                return row;
+            }));
+        }
+        box.setStyle("-fx-padding: 4 14 4 14; -fx-background-color: " + Palette.RAISED + "; -fx-background-radius: 8;");
+        return box;
     }
 
     /** The player's Fit last refused (R1b): the building and piece it was asked of ("template id:piece id"), the words, and the month, shown under its pill in that month only. */
