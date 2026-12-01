@@ -374,7 +374,8 @@ gates and nights, beside ensembles (so no timing figure here is a verdict).
 
 REV-OX2's item look on 7321d20bd: SHIP (2026-11-30 03:39).
 
-Not yet run: it follows the review, by the brief's order, on the gate box (`tools/ensemble`), against `docs/ensemble/0.9.228.md`, the newest baseline.
+Run once, inside MKR2 (MKR2-notes.md E5, 2026-12-01, against `docs/ensemble/0.9.239.md`): the hard
+criteria 10 of 10. OX2 alone was not run.
 
 ## For the manual
 

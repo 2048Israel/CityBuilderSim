@@ -341,11 +341,9 @@ The mend is HousingChoice's, not built here: the queue row HCT1.
 
 ## C. Owed
 
-- Ensemble on the box against `docs/ensemble/0.9.228.md` (the newest 0.9.*), by
-  M1 and F1 (label `MKR2`), on the orchestrator's mail.
-- `tools/pick.sh` says ALL (HouseholdBalance has 55 readers), so a dry run is
-  owed. The diff moves Markets' draws and the households' census: a money review
-  was asked for by intent (REV-MKR2).
+- The ensemble is run (E5). Owed: the ALL dry run (`tools/pick.sh` says ALL:
+  HouseholdBalance has 55 readers), on the orchestrator's go. The money review asked for
+  by intent is REV-MKR2; the orchestrator read E2's and E4's code itself (11-30).
 
 ### What HO1 must keep when it merges (REV-MKR2 6)
 
@@ -424,6 +422,31 @@ Housing 68, StaffingDraw 165 OK: exit 3, the decade's rows alone.
 city's circle too. It shows a dash for a city nobody has shopped in and "measured fed"
 where some came since the sale (REV-MKR2's rule on every reader). HungerCheck and
 HouseholdFlowCheck assert both; `NeedsBarCheck` is green.
+
+### E5. The ensemble (2026-12-01, 80 runs on the gate box, docs/ensemble/MKR2.md, against docs/ensemble/0.9.239.md)
+
+Model ab921334d: main 0.9.239 (PL1), MKR2 and OX2. **Hard criteria 10/10: M1 0 failed months
+in all five policies, F1 0 runs with a finding.** 21 of 25 criteria pass. A2 (a spell over
+10%) and R2 (HIGH's unemployment) fail as in the baseline; the rest changed:
+
+- A1 (inflation m240-end in band): 11 of 16 seeds in, 12 asked; 2.88% [2.34 to 3.52] against
+  2.89% [2.14 to 3.44], the medians equal.
+- A3 (deflation from m240, under 12 months): the longest spell of the 16 seeds 13 against 9, 0
+  at the median in both; final over peak population 97.43% against 98.84%.
+- H2 is vacuous (ZERO_HOT's burst is not there to stop; the numbers alone would pass).
+
+Final population, median, against the baseline's: AUTO2 7.28m and 7.57m (T2 passes), ZERO_SLACK
+5.08m and 5.75m (its range 4.07m to 6.33m inside 3.40m to 12.86m), ZERO_HOT 14.7k and
+16.6k, SHOCK 185k and 198k, HIGH 82.1k and 75.1k. T1 16 of 16 seeds reach 40,000, at m590 (614).
+Bank failures over the 16 seeds: AUTO2 32 in 13 runs (42 in 12), ZERO_SLACK 25 (29), SHOCK and
+HIGH 20 (27 each), ZERO_HOT 15 (14).
+
+None of the three is hard. A1 is one seed short (11 of 16, 12 asked) with the median unmoved.
+A3 is one seed or more at 13 months where under 12 is asked, and it has crossed that line
+before: the baseline that 0.9.239 was itself scored against read [0 to 12], a FAIL. **What
+moved them is not traced.** Nor is the lower median population (AUTO2 down 3.8%, ZERO_SLACK
+11.6%, ZERO_HOT 11.6%, SHOCK 6.9%; HIGH up 9.4%): every one is inside T2's 75% and inside the
+baseline's own spread, and 16 seeds do not tell a model effect from a moved path.
 
 ## For the manual
 
