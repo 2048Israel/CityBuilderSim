@@ -168,6 +168,11 @@ public class DataSave implements Cloneable {
      */
     private Long foundingEndowments;
     /**
+     * The schools and the faculty the city was founded with (EDU2; FoundingSchools), by name, written only for a city that has them. A save
+     * without it, from before EDU2, reads NONE and plays as it did; no format bump, Gson leaving a missing key alone.
+     */
+    private String foundingSchools;
+    /**
      * The player's hand on the queue (0.7.22; ConstructionControl): the
      * city's order of its own sites, the rushes and their months on
      * overtime, the cancels waiting for the month's end, the stopped
@@ -459,6 +464,11 @@ public class DataSave implements Cloneable {
      * gives it what its fresh plants already pump.
      */
     private Double freshRights;
+    /**
+     * The city's water as its last month settled it (SW2; WaterSettled.toState()): what was short, the share served, the fresh
+     * water left, and what one more works of each kind would treat. Null on a save from before SW2, whose load strikes it.
+     */
+    private double[] waterSettled;
     /**
      * The stamp of the city map's sidecar written with this save (0.7.60,
      * batch J3; CityMap.writeSidecar()): a load reads slot-NN-map.bin only
@@ -1447,6 +1457,12 @@ public class DataSave implements Cloneable {
     /** The founding endowments as saved, or 1 on a save without the figure (FW9). */
     public long getFoundingEndowments() { return foundingEndowments != null ? foundingEndowments : 1L; }
 
+    public void setFoundingSchools(FoundingSchools schools) {
+        this.foundingSchools = schools == null || schools == FoundingSchools.NONE ? null : schools.name();
+    }
+    /** The founding schools as saved, or NONE on a save without them (EDU2). */
+    public FoundingSchools getFoundingSchools() { return FoundingSchools.read(foundingSchools); }
+
     // UP1: a copy - toState() is the control's own live state.
     public void setConstructionControl(ConstructionControl.State state) { this.constructionControl = state == null ? null : state.copy(); }
     /** Null on a save from before 0.7.22 (format 27 and older). */
@@ -1663,6 +1679,10 @@ public class DataSave implements Cloneable {
     /** The water rights as saved, or null on a save from before 0.7.59. */
     public Double getFreshRights()          { return freshRights; }
 
+    public void setWaterSettled(double[] state) { this.waterSettled = state; }
+    /** The city's water as its last month settled it, or null on a save from before SW2. */
+    public double[] getWaterSettled()       { return waterSettled; }
+
     public void setMapStamp(Long stamp)     { this.mapStamp = stamp; }
     /** The city map's sidecar stamp, or null when the city had no map (or the save is from before 0.7.60). */
     public Long getMapStamp()               { return mapStamp; }
@@ -1714,6 +1734,9 @@ public class DataSave implements Cloneable {
      */
     private String[] householdCellKeys;
     private double[] householdCells;
+
+    /** The people the hunger was measured on (REV-MKR2): null on a save from before it, which HouseholdBalance.restoreCells() reads as it read itself. */
+    private Double hungerMeasured;
 
     /**
      * The owner line (BO1): the companies that have an owner family, each with
@@ -1799,6 +1822,9 @@ public class DataSave implements Cloneable {
     }
     public String[] getHouseholdCellKeys() { return householdCellKeys; }
     public double[] getHouseholdCells()    { return householdCells; }
+
+    public void setHungerMeasured(Double people) { this.hungerMeasured = people; }
+    public Double getHungerMeasured()            { return hungerMeasured; }
 
     public void setOwnerFamilies(java.util.Map<String, Integer> line) { this.ownerFamilies = line; }
     public java.util.Map<String, Integer> getOwnerFamilies()          { return ownerFamilies; }
@@ -2374,6 +2400,24 @@ public class DataSave implements Cloneable {
 
     public void setLandPaidFromVault(boolean fromVault) { this.landPaidFromVault = fromVault; }
     public boolean getLandPaidFromVault()               { return landPaidFromVault != null && landPaidFromVault; }
+
+    /**
+     * The land bought since the last press, which the month to come books
+     * (LPM1, 2026-11-30): what the city paid for it
+     * (LandManager.getLandPurchasesThisMonth()), then the part bought abroad as
+     * ForeignAccounts.landMonthForSave() has it. One key, so the budget's land
+     * line and its dollars come back together. Null on an older save, which
+     * reads as none bought - what every load read until it.
+     */
+    private double[] landMonth;
+
+    public void setLandMonth(double paid, double[] abroad) {
+        landMonth = new double[1 + abroad.length];
+        landMonth[0] = paid;
+        System.arraycopy(abroad, 0, landMonth, 1, abroad.length);
+    }
+    public double getLandPaidSinceThePress()    { return landMonth == null || landMonth.length == 0 ? 0 : Math.max(0, landMonth[0]); }
+    public double[] getLandAbroadSinceThePress() { return landMonth == null || landMonth.length < 2 ? null : java.util.Arrays.copyOfRange(landMonth, 1, landMonth.length); }
 
     /**
      * The inflation target the rule aims at (0.7.4) - DebtManager

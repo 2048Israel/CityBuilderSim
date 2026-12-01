@@ -2,7 +2,9 @@ package ham.citybuildersim;
 
 import ham.citybuildersim.ui.UserInterface;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /**
  * Verifies that every building in the game can describe itself. Not part of the
@@ -27,6 +29,10 @@ import java.util.List;
  * that every JobType has a label. The last one is the trap with a fuse on it -
  * add a JobType and the card silently falls back to printing the enum constant
  * at a player.
+ *
+ * It exits 1 on any failure (BMD1): until 2026-11-30 it printed "4 check(s)
+ * failed" for the Research Labs' empty cards and ended 0, so the suite, the
+ * gate and the judge all read it green.
  */
 public class BuildMenuCheck {
 
@@ -37,6 +43,49 @@ public class BuildMenuCheck {
             System.out.println("  FAIL: " + what);
             failures++;
         }
+    }
+
+    /** A sentence whose first figure is nothing: "Carries 0 trips a month.", "Generates 0.0 kW of electricity." (BMD1: what the transit lines and the substations said). */
+    private static final Pattern NOTHING = Pattern.compile("^(?:Adds|Carries|Desalinates|Generates|Grows|Handles|Hauls|Holds|Keeps|Looks after|Makes|Sells|Treats|Washes)"
+            + "(?: up to)? 0(?:\\.0+)? .*");
+
+    /** A count of a thing of itself: "120 cars of cars a month" (BMD1). */
+    private static final Pattern OF_ITSELF = Pattern.compile(".*\\b(\\w+) of \\1\\b.*");
+
+    /**
+     * What is wrong with one building's sentences, empty for none.
+     *
+     * EVERY BUILDING, not most of them. A category with no branch in
+     * whatItDoes() falls through the switch and produces an empty card -
+     * which looks, on screen, exactly like a building that has nothing
+     * to say about itself. That is the failure this catches, and it is
+     * the one that arrives with the next new category.
+     */
+    static List<String> faults(BuildingsTemplate t, List<String> lines) {
+        List<String> out = new ArrayList<>();
+        if (lines.isEmpty()) out.add(t.getName() + " (" + t.getCategory() + ") describes itself as nothing");
+        for (String line : lines) {
+            if (line.contains("null")) out.add(t.getName() + ": a null reached the card");
+            if (line.contains("NaN")) out.add(t.getName() + ": a NaN reached the card");
+            if (line.contains("Infinity")) out.add(t.getName() + ": an infinity reached the card");
+            if (!line.endsWith(".") && !line.endsWith("\"")) out.add(t.getName() + ": a sentence that does not end");
+            if (NOTHING.matcher(line).matches()) out.add(t.getName() + ": says it does nothing: " + line);
+            if (OF_ITSELF.matcher(line).matches()) out.add(t.getName() + ": counts a thing of itself: " + line);
+        }
+        return out;
+    }
+
+    /** A Research Lab's card in one state of its field's prize: its posts, its field, its owner and the prize, and the state's own sentence. */
+    private static void lab(Game game, BuildingsTemplate t, String state, String says) {
+        List<String> lines = new UserInterface(game).whatItDoes(t);
+        String words = String.join(" ", lines);
+        for (String fault : faults(t, lines)) check(false, state + ": " + fault);
+        check(words.contains(Research.LAB_POSTS + " research posts in " + t.getResearches().name().toLowerCase(java.util.Locale.ROOT) + ":"),
+                state + ": " + t.getName() + " does not say its posts and its field: " + words);
+        check(words.contains("prize") && words.contains("labs' part to " + t.getSector()),
+                state + ": " + t.getName() + " does not say who a prize is paid to: " + words);
+        String last = lines.isEmpty() ? "" : lines.get(lines.size() - 1);
+        check(last.contains(says), state + ": " + t.getName() + " ends on \"" + last + "\", not \"" + says + "\"");
     }
 
     public static void main(String[] args) {
@@ -60,24 +109,7 @@ public class BuildMenuCheck {
             for (String line : lines) System.out.println("    " + line);
             System.out.println();
 
-            /*
-             * EVERY BUILDING, not most of them. A category with no branch in
-             * whatItDoes() falls through the switch and produces an empty card -
-             * which looks, on screen, exactly like a building that has nothing
-             * to say about itself. That is the failure this catches, and it is
-             * the one that arrives with the next new category.
-             */
-            check(!lines.isEmpty(),
-                    t.getName() + " (" + t.getCategory() + ") describes itself as nothing");
-
-            for (String line : lines) {
-                check(!line.contains("null"), t.getName() + ": a null reached the card");
-                check(!line.contains("NaN"),  t.getName() + ": a NaN reached the card");
-                check(!line.contains("Infinity"),
-                        t.getName() + ": an infinity reached the card");
-                check(line.endsWith(".") || line.endsWith("\""),
-                        t.getName() + ": a sentence that does not end");
-            }
+            for (String fault : faults(t, lines)) check(false, fault);
             if (!lines.isEmpty()) described++;
 
             // A healthcare building's card has to come from its CARE type, not
@@ -95,6 +127,56 @@ public class BuildMenuCheck {
 
         System.out.println("Buildings described: " + described
                 + " of " + bm.getTemplates().size());
+
+        /* -----------------------------------------------------------------
+           A BROKEN DESCRIPTION IS A FAULT (BMD1)
+
+           The laws above, each caused: a description broken one way is one
+           fault, and the same building's own is none.
+           ----------------------------------------------------------------- */
+        System.out.println("\n=== A BROKEN DESCRIPTION ===");
+        BuildingsTemplate any = bm.getTemplateByName("House");
+        check(faults(any, ui.whatItDoes(any)).isEmpty(), "the House's own description is at fault");
+        check(faults(any, List.of()).size() == 1, "an empty description is no fault");
+        for (String broken : new String[] {"Carries 0 trips a month.", "Generates 0.0 kW of electricity.", "Hauls up to 0 tonnes a month.",
+                "Makes 120 cars of cars a month.", "Makes 120 null a month.", "Makes NaN cars a month.", "Makes Infinity cars a month.", "Makes 120 cars"}) {
+            System.out.println("  " + broken);
+            check(faults(any, List.of(broken)).size() == 1, "\"" + broken + "\" is no fault");
+        }
+        check(faults(any, List.of("Carries 0.5 trips a month.", "Holds 120 cars of steel.")).isEmpty(), "a half and a good of another are faults");
+
+        /* -----------------------------------------------------------------
+           WHAT A LAB SAYS (BMD1)
+
+           A lab is posts of one field that work the problems the field's
+           prize pays for (Research, R4). So its card names its posts, its
+           field and who a purse goes to, and ends on what there is to work on
+           now: nothing in a city founded the default way; in one founded the
+           1900 way nothing without a prize, nothing a prize too small pays
+           for, and with one that pays the problem a new lab would take
+           (Research.labTarget()).
+           ----------------------------------------------------------------- */
+        System.out.println("\n=== THE LABS ===");
+        Game city1900 = new Game(GameFiles.scratch("buildmenucheck-1900"), Founding.defaults().withUnfitted(true));
+        if (city1900.getBuildingManager().getTemplates().isEmpty()) city1900.getBuildingManager().initializeTemplates();
+        // A month, so that there are wages to price a post at: a city that has played none has none, and no problem is worth a prize.
+        city1900.simulateMonths(1);
+        double[] wages = city1900.getPopulationManager().getWagesPerType();
+        int paying = 0;
+        for (ResearchCatalog.Field f : ResearchCatalog.Field.values()) {
+            BuildingsTemplate t = city1900.labTemplate(f);
+            lab(game, game.labTemplate(f), "the default city", "nothing is open to them");
+            lab(city1900, t, "no prize", "No prize is set for " + f.name().toLowerCase(java.util.Locale.ROOT));
+            city1900.getResearch().setPrize(f, Double.MIN_NORMAL);
+            check(city1900.getResearch().labTarget(f, city1900.getMonth(), wages) == null, "fixture: the smallest prize pays for a problem in " + f);
+            lab(city1900, t, "a prize too small", "no open problem is worth it");
+            city1900.getResearch().setPrize(f, 1e9);
+            ResearchCatalog.Entry target = city1900.getResearch().labTarget(f, city1900.getMonth(), wages);
+            lab(city1900, t, "a prize that pays", target == null ? "no open problem is worth it" : target.name());
+            if (target != null) paying++;
+            System.out.println("  " + t.getName() + ": " + new UserInterface(city1900).whatItDoes(t));
+        }
+        check(paying > 0, "fixture: no field has a problem a prize pays for");
 
         /* -----------------------------------------------------------------
            EVERY JOB TYPE HAS A NAME
@@ -284,5 +366,6 @@ public class BuildMenuCheck {
         } else {
             System.out.println(failures + " check(s) failed");
         }
+        System.exit(failures > 0 ? 1 : 0);
     }
 }

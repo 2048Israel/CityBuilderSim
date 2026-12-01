@@ -363,14 +363,6 @@ public final class Rollover {
         issuesLifetime = atHomeForDollarsLifetime = 0;
     }
 
-    /** A city founded from nothing: nothing automatic, nothing netted. Game.newGame() then turns it on. */
-    public void reset() {
-        mode = Mode.MANUAL;
-        cap = Auction.Cap.DEFAULT;
-        ledger.clear();
-        clearRecord();
-    }
-
     /** Every figure it keeps in money, in the new unit (Game, THE CURRENCY REFORM). */
     public void redenominate(double scale) {
         for (double[] entry : ledger) entry[1] *= scale;

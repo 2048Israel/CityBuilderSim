@@ -1138,7 +1138,8 @@ public class PopulationManager {
     /* ----- THE APPRENTICES (R1g, 2026-11-19; docs/queue/R1g-notes.md, the cause and the fix) -----
 
        WHY. A skill here comes from a school or in somebody's head (the rule above), and a city founded the 1900 way gets no school for
-       centuries (no posts in R1g's 2,400 months: AutoBuilder.kept() builds one only when warranted and with somebody to teach), so its
+       centuries (no posts in R1g's 2,400 months: AutoBuilder.kept() builds one only when warranted and with somebody to teach; EDU2's
+       founding schools give it a common school's places and, as a town then had none, no high school's, so no diploma), so its
        tradesmen died out: 59 diploma-holders at month 60, 6 at month 900, while its diploma posts stood empty and its labourers idle. In 1901
        the model's diploma band is a trade (ArrivalMix's 1913 knot: mechanics, clerks and traders), and a trade was learnt at work.
 

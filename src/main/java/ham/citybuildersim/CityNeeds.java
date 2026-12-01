@@ -952,15 +952,29 @@ public final class CityNeeds {
      * WHY: Jerus's 1900 city went 97.5% hungry for want of a shop, and the header said "Nothing needs you": no row
      * read the hunger, and Build's Shops card took the HOMES need (BuildScreen.goOf()).
      */
-    public static Need food(Game game) {
-        HouseholdBalance households = game.getHouseholdBalance();
+    public static Need food(Game game) { return food(game.getHouseholdBalance()); }
+
+    /** The people here the last sale measured nothing of (REV-MKR2), in words, or no words where it is nobody. */
+    public static String unmeasured(HouseholdBalance households) {
+        double people = households.getUnmeasuredPeople();
+        return people < .5 ? "" : String.format("%,.0f not measured yet", people);
+    }
+
+    /** FOOD's reading while no sale has measured anybody (REV-MKR2); and where it measured some, and all of those ate. */
+    static final String NOBODY_MEASURED = "nobody measured yet", MEASURED_FED = "everybody measured fed";
+
+    /** FOOD off the households alone. A share is of the people the last sale measured, and says how many it did not (REV-MKR2). */
+    static Need food(HouseholdBalance households) {
         double hungry = households == null ? 0 : households.getHungerRate();
         double priced = households == null ? 0 : households.getHungerPricedOut();
         double shelves = households == null ? 0 : households.getHungerShortOfStock();
         boolean shops = shelves >= priced;
-        String reading = hungry < .005 ? "everybody fed"
+        // Nobody measured (a city's first month): not listed, and not called fed (REV-MKR2). Nor is who came since the sale.
+        String rest = households == null ? "" : unmeasured(households);
+        String reading = households == null || !households.isHungerMeasured() ? NOBODY_MEASURED
+                : (hungry < .005 ? (rest.isEmpty() ? "everybody fed" : MEASURED_FED)
                 : String.format("%.0f%% go hungry, ", hungry * 100)
-                  + (shops ? "the shops cannot serve them" : "they cannot pay for a basket");
+                  + (shops ? "the shops cannot serve them" : "they cannot pay for a basket")) + (rest.isEmpty() ? "" : " · " + rest);
         List<Need> one = new ArrayList<>(1);
         over(one, "FOOD", reading, hungry, HUNGER_YELLOW, HUNGER_RED,
                 Kind.FOOD, shops ? Go.SHOPS : Go.FOOD_PROMISE, CareType.NONE, EducationType.NONE, 0, 0);
@@ -1153,7 +1167,9 @@ public final class CityNeeds {
         switch (n.kind()) {
             case HOMES:  return n.level() == 0 ? "all housed" : w.shortNumber(n.value()) + " short";
             case JOBS:   return String.format("%.1f%% idle", n.value() * 100);
-            case FOOD:   return n.value() < .005 ? "all fed" : String.format("%.0f%% hungry", n.value() * 100);
+            // A city nobody has shopped in yet is not "all fed", nor is one with newcomers since the sale (REV-MKR2).
+            case FOOD:   return n.reading().equals(NOBODY_MEASURED) ? "—" : n.value() >= .005 ? String.format("%.0f%% hungry", n.value() * 100)
+                    : n.reading().startsWith(MEASURED_FED) ? "measured fed" : "all fed";
             case DEAD:   return n.level() == 0 ? "in hand" : w.shortNumber(n.value()) + " bodies";
             case PLOTS:  return n.value() < 99.5 ? String.format("%.0f mo plots", n.value()) : String.format("%.0f y plots", n.value() / 12);
             case CRIME:  return n.level() == 0 ? "in hand" : String.format(n.value() < 9.95 ? "%.1f× Canada" : "%.0f× Canada", n.value());
@@ -1392,7 +1408,7 @@ public final class CityNeeds {
      * SEATS AGAINST WHO WOULD COME, for the schools above the basic ladder:
      * what the schools hold, and the student body this city would sustain -
      * so a bigger second number means another building fills. One row per
-     * school, and none below a class's worth (SEATS_FLOOR) or, with no seats
+     * school, and none below a class's worth (SEATS_FLOOR) or, with no school
      * of its kind yet, half the smallest school (below).
      *
      * ...AND BE HIRED (0.7.51). Jerus: "universities and education other
@@ -1430,10 +1446,14 @@ public final class CityNeeds {
     /** A first school above the ladder is listed once the students it would get and hire fill this share of the smallest that teaches it - the firms' first-plant share (Materials.FIRST_PLANT_UTILISATION, Agriculture.FIRST_FARM_UTILISATION). */
     public static final double FIRST_SCHOOL_SHARE = BuildAdvice.FIRST_WORK_SHARE;
 
-    /** Whether a school above the ladder is a row: a class's worth wanted (SEATS_FLOOR), and with no seats of its kind yet, FIRST_SCHOOL_SHARE of the smallest school's. */
+    /**
+     * Whether a school above the ladder is a row: a class's worth wanted (SEATS_FLOOR), and with no school of its kind yet, FIRST_SCHOOL_SHARE
+     * of the smallest school's. The founding schools' places (EDU2) are no school of its kind: a town with fifty of them does not need a
+     * university of two thousand for its fifty-first student.
+     */
     public static boolean listsSchool(Game game, EducationType type, double want, double seats) {
         if (!(want >= SEATS_FLOOR)) return false;
-        return seats > 0 || want >= FIRST_SCHOOL_SHARE * smallestSchool(game, type);
+        return seats > game.getBuildingManager().foundingPlaces(type) || want >= FIRST_SCHOOL_SHARE * smallestSchool(game, type);
     }
 
     /** The seats of the smallest building that teaches this; 0 when none does. */

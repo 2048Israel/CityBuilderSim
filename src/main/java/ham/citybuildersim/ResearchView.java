@@ -606,11 +606,16 @@ public final class ResearchView {
         return out;
     }
 
-    /** The words for the schools that host a field: "2 Institutes of Technology, 2 Universities", or "no school" where none stands. */
+    /** What the founding faculty are called among the schools (EDU2; FoundingSchools): no building of theirs stands to be named or counted. */
+    public static final String FOUNDING_FACULTY = "the founding faculty";
+
+    /** The words for the schools that host a field: "2 Institutes of Technology, 2 Universities", the founding faculty last, or "no school" where there is neither. */
     public static String schoolsWords(List<SchoolCount> schools) {
         if (schools == null || schools.isEmpty()) return "no school";
         List<String> parts = new ArrayList<>();
-        for (SchoolCount s : schools) parts.add(s.count() + " " + (s.count() == 1 ? s.name() : plural(s.name())));
+        for (SchoolCount s : schools) {
+            parts.add(FOUNDING_FACULTY.equals(s.name()) ? s.name() : s.count() + " " + (s.count() == 1 ? s.name() : plural(s.name())));
+        }
         return String.join(", ", parts);
     }
 
@@ -631,6 +636,8 @@ public final class ResearchView {
             (t.getTeaches() == EducationType.UNIVERSITY ? universities : own).add(new SchoolCount(t.getName(), stack.getQuantity()));
         }
         own.addAll(universities);
+        // ...and the founding faculty (EDU2), who are no building's.
+        if (game.foundingFaculty().containsKey(f)) own.add(new SchoolCount(FOUNDING_FACULTY, 1));
         return own;
     }
 
@@ -1095,9 +1102,13 @@ public final class ResearchView {
         return kind != null && !Research.staffByField(kind, null).isEmpty();
     }
 
-    /** The nominal university-band staff a kind of school stands up in each field, as Game.researchStaff(null) sums them over every kind. */
+    /** The nominal university-band staff a kind of school stands up in each field, as Game.researchStaff(null) sums them over every kind; NONE is the founding faculty (EDU2). */
     static EnumMap<Field, Double> staffOfKind(Game game, EducationType kind) {
         EnumMap<Field, Double> out = new EnumMap<>(Field.class);
+        if (kind == EducationType.NONE) {
+            out.putAll(game.foundingFaculty());
+            return out;
+        }
         for (BuildingsStacks stack : game.getBuildingManager().getStacksView()) {
             BuildingsTemplate t = stack.getBuilding();
             if (t.getTeaches() != kind || stack.getQuantity() <= 0) continue;
@@ -1114,11 +1125,12 @@ public final class ResearchView {
     /**
      * What a kind of school carries of the city's research posts: posts are struck by field and not by school, so a kind has its share of each field it
      * hosts - the posts struck there and the researchers they give, by the kind's share of the field's room - and the room it has itself. A field a
-     * kind hosts but has no staff in (none of it stands) is left out; a kind that hosts none, or of which none stands, has an empty list.
+     * kind hosts but has no staff in (none of it stands) is left out; a kind that hosts none, or of which none stands, has an empty list. NONE is the
+     * founding faculty's share (EDU2).
      */
     public static List<SchoolPosts> schoolPosts(Game game, EducationType kind) {
         List<SchoolPosts> out = new ArrayList<>();
-        if (!hostsResearch(kind)) return out;
+        if (!hostsResearch(kind) && kind != EducationType.NONE) return out;
         Pieces p = piecesOf(game);
         EnumMap<Field, Double> mine = staffOfKind(game, kind);
         for (Field f : Field.values()) {
@@ -1135,7 +1147,7 @@ public final class ResearchView {
     /** A hosting kind of school standing in the city, as the Overview lists it: its name, how many stand and what it carries. */
     public record SchoolRow(EducationType kind, String name, long count, List<SchoolPosts> posts) { }
 
-    /** The kinds of school that host research and stand in the city, in the education kinds' order. */
+    /** The kinds of school that host research and stand in the city, in the education kinds' order, and the founding faculty last (EDU2; its kind is NONE). */
     public static List<SchoolRow> schoolRows(Game game) {
         List<SchoolRow> out = new ArrayList<>();
         for (EducationType kind : EducationType.values()) {
@@ -1149,6 +1161,8 @@ public final class ResearchView {
             }
             if (count > 0) out.add(new SchoolRow(kind, name, count, schoolPosts(game, kind)));
         }
+        List<SchoolPosts> founding = schoolPosts(game, EducationType.NONE);
+        if (!founding.isEmpty()) out.add(new SchoolRow(EducationType.NONE, FOUNDING_FACULTY, 1, founding));
         return out;
     }
 }

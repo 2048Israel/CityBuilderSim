@@ -1,6 +1,6 @@
-# ResearchViewCheck.java - 1,757 lines · 48 methods · 4 constants · harnesses
+# ResearchViewCheck.java - 1,761 lines · 48 methods · 4 constants · harnesses
 
-`ham/citybuildersim/ResearchViewCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ResearchViewCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()).
 > 
@@ -64,7 +64,7 @@
 >  20. A DEFAULT CITY'S FACULTY (R3b's gate review). A city founded the default way with a University and no grant: its researchers are the faculty's
 > ... (1 more lines in the source)
 
-**Uses:** [ResearchView](ResearchView.md) (521), [Research](Research.md) (59), [HistorySave](HistorySave.md) (48), [ResearchPreview](ResearchPreview.md) (45), [Game](Game.md) (44), [DecisionLog](DecisionLog.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (20), [EducationType](EducationType.md) (18), [FittingCheck](FittingCheck.md) (13), [ChartModel](ChartModel.md) (11), [YearBook](YearBook.md) (10), [BuildingsStacks](BuildingsStacks.md) (9), [ResearchCatalog](ResearchCatalog.md) (8), [Founding](Founding.md) (6), [EquipmentFit](EquipmentFit.md) (6), [EquipmentCheck](EquipmentCheck.md) (5), [DiscoveryCheck](DiscoveryCheck.md) (5), [PrizeCheck](PrizeCheck.md) (4), [MaterialsCheck](MaterialsCheck.md) (4), [Pieces](Pieces.md) (3), [Equipment](Equipment.md) (2), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (2), [ResearchPreviewCheck](ResearchPreviewCheck.md) (2), [CityCalendar](CityCalendar.md) (1), [Recipe](Recipe.md) (1), [BuildingType](BuildingType.md) (1), [PolicyDates](PolicyDates.md) (1), [EconomyManager](EconomyManager.md) (1), [BuildingManager](BuildingManager.md) (1)... and 1 more
+**Uses:** [ResearchView](ResearchView.md) (525), [Research](Research.md) (59), [HistorySave](HistorySave.md) (48), [ResearchPreview](ResearchPreview.md) (45), [Game](Game.md) (44), [DecisionLog](DecisionLog.md) (24), [BuildingsTemplate](BuildingsTemplate.md) (20), [EducationType](EducationType.md) (19), [FittingCheck](FittingCheck.md) (13), [ChartModel](ChartModel.md) (11), [YearBook](YearBook.md) (10), [BuildingsStacks](BuildingsStacks.md) (9), [ResearchCatalog](ResearchCatalog.md) (8), [Founding](Founding.md) (6), [EquipmentFit](EquipmentFit.md) (6), [EquipmentCheck](EquipmentCheck.md) (5), [DiscoveryCheck](DiscoveryCheck.md) (5), [PrizeCheck](PrizeCheck.md) (4), [MaterialsCheck](MaterialsCheck.md) (4), [Pieces](Pieces.md) (3), [Equipment](Equipment.md) (2), [Sectors](Sectors.md) (2), [GameFiles](GameFiles.md) (2), [ResearchPreviewCheck](ResearchPreviewCheck.md) (2), [CityCalendar](CityCalendar.md) (1), [Recipe](Recipe.md) (1), [BuildingType](BuildingType.md) (1), [PolicyDates](PolicyDates.md) (1), [EconomyManager](EconomyManager.md) (1), [BuildingManager](BuildingManager.md) (1)... and 1 more
 
 **Used by (5):** [DriverlessTruckCheck](DriverlessTruckCheck.md), [ElectrolyserCheck](ElectrolyserCheck.md), [FB13Check](FB13Check.md), [FieldOperatorsCheck](FieldOperatorsCheck.md), [KeptCheck](KeptCheck.md)
 
@@ -86,16 +86,16 @@
 | 987 | 10. researchTown() |
 | 1033 | R3b: Policy > Research's Overview and Funding pages (sections 11 to 15) |
 | 1078 | 11. the Overview |
-| 1167 | 12. the Funding card |
-| 1281 | 13. the preview through the game |
-| 1351 | 14. R5's gate review |
-| 1410 | 15. a city founded the default way |
-| 1442 | R3b, slice B: the reads the Overview and Funding screens draw their figures, dials, rows and school lines from (secti... |
-| 1446 | 16. the Overview's figures and the dials' ranges |
-| 1549 | 17. the card's rows |
-| 1630 | 18. the schools' lines, and THE BUDGET |
-| 1692 | 20. a default city's faculty, through a save |
-| 1733 | 19. a lab standing |
+| 1169 | 12. the Funding card |
+| 1283 | 13. the preview through the game |
+| 1353 | 14. R5's gate review |
+| 1412 | 15. a city founded the default way |
+| 1444 | R3b, slice B: the reads the Overview and Funding screens draw their figures, dials, rows and school lines from (secti... |
+| 1448 | 16. the Overview's figures and the dials' ranges |
+| 1551 | 17. the card's rows |
+| 1632 | 18. the schools' lines, and THE BUDGET |
+| 1696 | 20. a default city's faculty, through a save |
+| 1737 | 19. a lab standing |
 
 ## Constants
 
@@ -118,7 +118,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 83 | 1675 | **type** `public class ResearchViewCheck` | What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()). |
+| 83 | 1679 | **type** `public class ResearchViewCheck` | What the research screens read (R5, slice A: ResearchView, three series in HistorySave, ChartModel.flags(log, more), Recipes.chosen()). |
 | 88 | 4 | `static void check(String label, boolean ok)` |  |
 | 94 | 4 | `static void check(String label, boolean ok, String found)` | The same, with what was found printed under a failure. |
 | 99 | 3 | `static void near(String label, double actual, double expected, double tolerance)` |  |
@@ -221,67 +221,67 @@
 | 1063 | 5 | `static List<String> touchedBy(List<Entry> open)` | The distinct things a list of open problems touch, in order, as the harness counts them (a set of the entries' own texts). |
 | 1070 | 7 | `static boolean sameResult(ResearchPreview.Result a, ResearchPreview.Result b)` | Whether two previews are exactly the same answer. |
 
-### 11. the Overview (lines 1078-1166)
+### 11. the Overview (lines 1078-1168)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1080 | 86 | `static void sectionEleven(Game g)` |  |
+| 1080 | 88 | `static void sectionEleven(Game g)` |  |
 
-### 12. the Funding card (lines 1167-1280)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1169 | 111 | `static void sectionTwelve(Game g)` |  |
-
-### 13. the preview through the game (lines 1281-1350)
+### 12. the Funding card (lines 1169-1282)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1284 | 11 | `static ResearchPreview.Result modelsPreview(Game g, Map<Field, Double> researchers, Map<Field, Double> prize)` | The preview the way the model is asked it for the city as it stands, with some dials replaced: the maps the harness builds from the model's own reads. |
-| 1296 | 54 | `static void sectionThirteen(Game g)` |  |
+| 1171 | 111 | `static void sectionTwelve(Game g)` |  |
 
-### 14. R5's gate review (lines 1351-1409)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1353 | 56 | `static void sectionFourteen(Game g)` |  |
-
-### 15. a city founded the default way (lines 1410-1441)
+### 13. the preview through the game (lines 1283-1352)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1412 | 29 | `static void sectionFifteen() throws Exception` |  |
+| 1286 | 11 | `static ResearchPreview.Result modelsPreview(Game g, Map<Field, Double> researchers, Map<Field, Double> prize)` | The preview the way the model is asked it for the city as it stands, with some dials replaced: the maps the harness builds from the model's own reads. |
+| 1298 | 54 | `static void sectionThirteen(Game g)` |  |
 
-### R3b, slice B: the reads the Overview and Funding screens draw their figures, dials, rows and school lines from (secti... (lines 1442-1445)
-
-### 16. the Overview's figures and the dials' ranges (lines 1446-1548)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1448 | 100 | `static void sectionSixteen(Game g)` |  |
-
-### 17. the card's rows (lines 1549-1629)
+### 14. R5's gate review (lines 1353-1411)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1551 | 78 | `static void sectionSeventeen(Game g)` |  |
+| 1355 | 56 | `static void sectionFourteen(Game g)` |  |
 
-### 18. the schools' lines, and THE BUDGET (lines 1630-1691)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1632 | 59 | `static void sectionEighteen(Game g)` |  |
-
-### 20. a default city's faculty, through a save (lines 1692-1732)
+### 15. a city founded the default way (lines 1412-1443)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1695 | 8 | `static String monthCounts(Research r)` | The month's five counts of a research, field by field, in words a harness can compare. |
-| 1704 | 28 | `static void sectionTwenty() throws Exception` |  |
+| 1414 | 29 | `static void sectionFifteen() throws Exception` |  |
 
-### 19. a lab standing (lines 1733-1757)
+### R3b, slice B: the reads the Overview and Funding screens draw their figures, dials, rows and school lines from (secti... (lines 1444-1447)
+
+### 16. the Overview's figures and the dials' ranges (lines 1448-1550)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1735 | 22 | `static void sectionNineteen(Game g)` |  |
+| 1450 | 100 | `static void sectionSixteen(Game g)` |  |
+
+### 17. the card's rows (lines 1551-1631)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1553 | 78 | `static void sectionSeventeen(Game g)` |  |
+
+### 18. the schools' lines, and THE BUDGET (lines 1632-1695)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1634 | 61 | `static void sectionEighteen(Game g)` |  |
+
+### 20. a default city's faculty, through a save (lines 1696-1736)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1699 | 8 | `static String monthCounts(Research r)` | The month's five counts of a research, field by field, in words a harness can compare. |
+| 1708 | 28 | `static void sectionTwenty() throws Exception` |  |
+
+### 19. a lab standing (lines 1737-1761)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1739 | 22 | `static void sectionNineteen(Game g)` |  |
 

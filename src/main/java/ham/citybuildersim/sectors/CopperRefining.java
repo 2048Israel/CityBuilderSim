@@ -133,17 +133,22 @@ public final class CopperRefining extends ProcessingSector {
     private double orderedOldCopper;
     private boolean orderingOldCopper;
 
+    /** ...and what it would be with the power whole (PL1): the same pool, before the month took any, at the whole rate. */
+    private double wholeOldCopper;
+
     @Override
     public void planOrders() {
         OldMetal.Pool pool = pool();
-        orderedOldCopper = pool == null ? 0 : Math.min(pool.available(), oldCopperIntake() * getOperatingRate());
+        java.util.function.DoubleSupplier take = () -> pool == null ? 0 : Math.min(pool.available(), oldCopperIntake() * getOperatingRate());
+        orderedOldCopper = take.getAsDouble();
+        wholeOldCopper = withWholePower(take);
         orderingOldCopper = true;
         super.planOrders();
     }
 
     @Override
     protected double committedInput(Good g) {
-        return g == Good.COPPER_SCRAP ? orderedOldCopper : 0;
+        return g != Good.COPPER_SCRAP ? 0 : readWhole() ? wholeOldCopper : orderedOldCopper;
     }
 
     @Override
@@ -200,7 +205,7 @@ public final class CopperRefining extends ProcessingSector {
     @Override
     protected double inputCostAtRate() {
         double total = super.inputCostAtRate();
-        double old = Math.min(orderingOldCopper ? orderedOldCopper : oldCopperTaken(),
+        double old = Math.min(orderingOldCopper ? committedInput(Good.COPPER_SCRAP) : oldCopperTaken(),
                 getInputAtCapacity(Good.COPPER_SCRAP) * getOperatingRate());
         if (old > 0) total -= old * (inputPrice(Good.COPPER_SCRAP) - oldCopperPrice());
         return total;

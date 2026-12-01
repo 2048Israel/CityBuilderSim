@@ -1,6 +1,6 @@
-# PriceIndex.java - 944 lines · 49 methods · 16 constants · model
+# PriceIndex.java - 931 lines · 48 methods · 16 constants · model
 
-`ham/citybuildersim/PriceIndex.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/PriceIndex.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > What a month costs a household, against what it cost at founding.
 > 
@@ -99,7 +99,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 33 | 912 | **type** `public class PriceIndex` | What a month costs a household, against what it cost at founding. |
+| 33 | 899 | **type** `public class PriceIndex` | What a month costs a household, against what it cost at founding. |
 
 ### WHAT IS IN THE BASKET (0.7.43; the project's spec-inflation.md 2.8) (lines 60-164)
 
@@ -161,7 +161,7 @@
 | 689 | 5 | `public double getCoreWeight()` | The core's share of the basket in force (ASH2): the weights of the components in it. |
 | 703 | 5 | `public int monthsUntilRate()` | How many more months before hasRate() (0.7.20): the settling months still to come, then the readings after the basket is fixed - for the header, which says when the first rate comes rather than printing a placeholder ... |
 
-### carrying (lines 709-944)
+### carrying (lines 709-931)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -169,6 +169,5 @@
 | 778 | 46 | `public void restore(double[] saved)` |  |
 | 826 | 50 | `private void restoreChain(double[] saved)` | The chained basket behind the marker, or a link pending on an older save; the array is read whole or not at all. |
 | 878 | 21 | `private void clearChain()` | Nothing linked, nothing spent: a basket still to be struck. |
-| 900 | 12 | `public void reset()` |  |
-| 926 | 17 | `public void redenominate(double scale)` | The basket's base prices, in the new unit. |
+| 913 | 17 | `public void redenominate(double scale)` | The basket's base prices, in the new unit. |
 

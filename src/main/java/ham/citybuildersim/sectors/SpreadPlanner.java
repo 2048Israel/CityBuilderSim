@@ -276,7 +276,7 @@ public final class SpreadPlanner {
         return ownCosts(t, rate, factor, tariff, tariff);
     }
 
-    /** A works' consumables at `factor` and `rate`, less its power as the bill pays it (PW1-R): what replaces its draw at its class's `tariff`, its surplus past the draw at `worksTariff`. */
+    /** A works' consumables at `factor` and `rate`, less its power as the bill pays it (PW1-R): what replaces its draw at its class's `tariff`, its surplus past the draw at `worksTariff`; and at a rate short of full, the part of its draw it does not draw (PL1). */
     public static double ownCosts(BuildingsTemplate t, double rate, double factor, double tariff, double worksTariff) {
         return ownCosts(NewUnit.standing(t), rate, factor, tariff, worksTariff);
     }
@@ -285,6 +285,11 @@ public final class SpreadPlanner {
     public static double ownCosts(NewUnit t, double rate, double factor, double tariff, double worksTariff) {
         if (t == null) return 0;
         double c = t.getConsumables() > 0 ? t.getConsumables() * rate * factor : 0;
+        // ...and short of full, what its power bill comes to under the whole draw its running cost is charged (PL1): it draws, and
+        // makes, what its rate has it do (BuildingsTemplate.powerBought(activity)). At full, the figures below, to the bit.
+        if (ham.citybuildersim.PowerDraw.activity(rate) < 1) {
+            return c - ((t.getElectricityConsumption() - t.powerBought(rate)) * tariff + t.powerSold(rate) * worksTariff);
+        }
         double gen = t.getGen();
         if (gen <= 0) return c;
         if (worksTariff == tariff) return c - gen * tariff; // one price: the flat frame, to the bit
@@ -763,6 +768,11 @@ public final class SpreadPlanner {
             while (figures.size() > TRAILING_MONTHS) figures.removeLast();
         }
 
+        /** Every figure times `k`, in its place. */
+        void scale(double k) {
+            for (int i = figures.size(); i > 0; i--) figures.addLast(figures.removeFirst() * k);
+        }
+
         /** Their mean; NaN with none. */
         double mean() {
             if (figures.isEmpty()) return Double.NaN;
@@ -804,6 +814,17 @@ public final class SpreadPlanner {
     public double lastOverYear(String kind) {
         Trail t = lasts.get(kind);
         return t == null ? Double.NaN : t.mean();
+    }
+
+    /**
+     * The years' figures in the new unit: money a month, all of them. A holding is a count, and moves in no reform.
+     * WHY (PH1, 2026-11-30): CY1 left them in the old one, so a reformed city's year read a hundred times its months
+     * and held no order back: a Coke Ovens its year refused in DenominationCheck's plain twin asked for its posts in
+     * the reformed one eight months on, and the wages of every band it wanted parted by 0.5%.
+     */
+    public void redenominate(double scale) {
+        for (Trail t : margins.values()) t.scale(scale);
+        for (Trail t : lasts.values()) t.scale(scale);
     }
 
     /** Into a client's extras: each kind's year, newest first (MARGIN_KEY and LAST_KEY + its name + "." + the figure's age). */

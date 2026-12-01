@@ -102,7 +102,7 @@ public final class EquipmentForms {
      */
     private static void tellTheGrid(Game game) {
         if (game.getSectors() == null || game.getServicesManager() == null) return;
-        game.getServicesManager().setElectrolyserSaving(game.getSectors().heavyIndustry().getGridUnitsSaved());
+        game.getServicesManager().setElectrolyserSaving(game.getSectors().heavyIndustry().getGridUnitsSaved(), game.getSectors().heavyIndustry().getGridUnitsPlanned());
     }
 
     /**
@@ -205,7 +205,7 @@ public final class EquipmentForms {
         return Math.min(n, stack.getQuantity());
     }
 
-    /** Forgets which shares were driven: Game.buildWorld() calls it, so that a city founded or loaded into a Game that played another city with counts sets nothing to 0 it never drove. */
+    /** Forgets which shares were driven: for a harness. A city founded or loaded has forms of its own (Game.forgetTheCity(), NGR1). */
     public void clear() {
         driven.clear();
     }

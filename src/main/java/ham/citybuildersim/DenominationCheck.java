@@ -106,28 +106,32 @@ public class DenominationCheck {
      * PartnerTrade's history grid in absolute money parted the twins by 5e-7
      * over fifty months and hid under the millionth the year and the decade
      * were allowed; mended, they hold to about 1e-14 a decade on.
+     *
+     * Each line opens with when it was read (REV-MKR2, 2026-11-30): a known
+     * red is matched on the line alone (KnownReds), and the same label at a
+     * month, a year and a decade let a decade's approval pass a month's red.
      */
-    static void sameCity(Game plain, Game lopped, double factor, double band) {
-        assertTrue("the same people live there, to the person",
+    static void sameCity(String when, Game plain, Game lopped, double factor, double band) {
+        assertTrue(when + ", as many people live there, to the person",
                 plain.getPopulationManager().getPopulation()
                         == lopped.getPopulationManager().getPopulation());
-        relative("the same output", lopped.getEconomyManager().getMonthGdp(),
+        relative(when + ", output is the same", lopped.getEconomyManager().getMonthGdp(),
                 plain.getEconomyManager().getMonthGdp() / factor, band);
-        relative("...and the same year of it", lopped.getEconomyManager().getYearGdp(),
+        relative(when + ", and so is its year's", lopped.getEconomyManager().getYearGdp(),
                 plain.getEconomyManager().getYearGdp() / factor, band);
-        relative("the same rent", rent(lopped), rent(plain) / factor, band);
-        relative("the same price level", lopped.getPriceIndex().getIndex(),
+        relative(when + ", rent is the same", rent(lopped), rent(plain) / factor, band);
+        relative(when + ", the price level is the same", lopped.getPriceIndex().getIndex(),
                 plain.getPriceIndex().getIndex(), band);
-        relative("the same currency", lopped.getForeignAccounts().getRate(),
+        relative(when + ", the currency is the same", lopped.getForeignAccounts().getRate(),
                 plain.getForeignAccounts().getRate() / factor, band);
-        relative("the same treasury", lopped.getCash(), plain.getCash() / factor, band);
-        relative("the same shops' till",
+        relative(when + ", the treasury is the same", lopped.getCash(), plain.getCash() / factor, band);
+        relative(when + ", the shops' till is the same",
                 lopped.getSectors().retail().getCash(),
                 plain.getSectors().retail().getCash() / factor,
                 band);
-        relative("the same city debt", lopped.getDebtManager().getAllPrincipal(),
+        relative(when + ", the city's debt is the same", lopped.getDebtManager().getAllPrincipal(),
                 plain.getDebtManager().getAllPrincipal() / factor, band);
-        relative("the same bank", lopped.getBank().getDeposits(),
+        relative(when + ", the bank is the same", lopped.getBank().getDeposits(),
                 plain.getBank().getDeposits() / factor, band);
     }
 
@@ -533,11 +537,11 @@ public class DenominationCheck {
         scanEmpty(lopped);
         emptyHeldAfterReform = emptyHolding;
         stepBoth(plain, lopped, 1);
-        sameCity(plain, lopped, factor, 1e-9);
+        sameCity("a month on", plain, lopped, factor, 1e-9);
 
         out.println("\n--- ...and the same city a year later ---");
         stepBoth(plain, lopped, 11);
-        sameCity(plain, lopped, factor, 1e-9);
+        sameCity("a year on", plain, lopped, factor, 1e-9);
 
         out.println("\n--- ...and the same city a decade later ---");
         /*
@@ -579,7 +583,7 @@ public class DenominationCheck {
                 lopped.getPopulationManager().getPopulation(),
                 lopped.getEconomyManager().getMonthGdp(), rent(lopped),
                 lopped.getPriceIndex().getIndex());
-        sameCity(plain, lopped, factor, 1e-9);
+        sameCity("a decade on", plain, lopped, factor, 1e-9);
 
         /* ============ 3a. POSITIONS HAVE FINANCIAL OWNERS ============
 
@@ -1140,7 +1144,7 @@ public class DenominationCheck {
         cardAndLanes("a year turned on", plain, lopped, 1 / factor, true);
 
         // 5. The city as a whole is still the same city.
-        sameCity(plain, lopped, factor, 1e-9);
+        sameCity("with its second year turned", plain, lopped, factor, 1e-9);
 
         // 6. On until prices have moved: the floor is the index's, in both money, and the reformed city still draws what the plain one does.
         for (int m = 0; m < 12 && tradeOf(plain).snapshot().minLane() <= TradeLanes.minLane(1, 1) * (1 + 1e-9); m++) {

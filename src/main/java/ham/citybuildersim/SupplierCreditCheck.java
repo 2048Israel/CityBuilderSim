@@ -167,23 +167,25 @@ public class SupplierCreditCheck {
      * two years, BondCheck's, without its second branch). Farms stand with it, so there is a supplier in the city to be owed.
      */
     static Game city(Path root, String name) {
-        GameFiles files = new GameFiles(root.resolve(name), root.resolve(name + "-no-legacy"));
-        Game g = new Game(files);
-        quietly(() -> {
-            g.run();
-            g.setCashForTest(Founding.WEALTHY_CASH);
-            BuildingManager b = g.getBuildingManager();
-            b.addStack(b.getTemplateByName("House"), 300, true);
-            b.addStack(b.getTemplateByName("Convenience Store"), 12, true);
-            b.addStack(b.getTemplateByName("Bakery"), 3, true);
-            b.addStack(b.getTemplateByName("Mixed Farm"), 3, true);
-            b.addStack(b.getTemplateByName("Construction Depot"), 3, true);
-            b.addStack(b.getTemplateByName("Coal Power Plant"), 2, true);
-            b.addStack(b.getTemplateByName("Water Treatment Plant"), 1, true);
-            g.setAutoSubsidised(Sectors.INDUSTRY, true);
-            g.getBusinessInvestment().holdSector(Sectors.RETAIL);
-        });
+        Game g = new Game(new GameFiles(root.resolve(name), root.resolve(name + "-no-legacy")));
+        quietly(() -> stand(g));
         return g;
+    }
+
+    /** ...the same town, in a city not founded yet (PowerDrawCheck's brownout of it). */
+    static void stand(Game g) {
+        g.run();
+        g.setCashForTest(Founding.WEALTHY_CASH);
+        BuildingManager b = g.getBuildingManager();
+        b.addStack(b.getTemplateByName("House"), 300, true);
+        b.addStack(b.getTemplateByName("Convenience Store"), 12, true);
+        b.addStack(b.getTemplateByName("Bakery"), 3, true);
+        b.addStack(b.getTemplateByName("Mixed Farm"), 3, true);
+        b.addStack(b.getTemplateByName("Construction Depot"), 3, true);
+        b.addStack(b.getTemplateByName("Coal Power Plant"), 2, true);
+        b.addStack(b.getTemplateByName("Water Treatment Plant"), 1, true);
+        g.setAutoSubsidised(Sectors.INDUSTRY, true);
+        g.getBusinessInvestment().holdSector(Sectors.RETAIL);
     }
 
     /** The most months the town is played for its shops to expect a sale: a bound, not a count - the fixture fails when it passes. */

@@ -1,6 +1,6 @@
-# EssentialWorksCheck.java - 1,525 lines · 40 methods · 9 constants · harnesses
+# EssentialWorksCheck.java - 1,533 lines · 40 methods · 10 constants · harnesses
 
-`ham/citybuildersim/EssentialWorksCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/EssentialWorksCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Essential works ordered for their unmet service, including their ground (HW1).
 > WHY. Highways waited behind street sites at the twelve-month cap; schools
@@ -31,7 +31,8 @@
 | 646 | `EssentialWorksCheck.INTERIM_GROWTH_CAP` | `1.198` | The growth cap interimPower()'s town is scaled to (RES3): main's 4,590 people under 5,500 beds, where one household to a door left 3,021 under them (1.82). |
 | 649 | `EssentialWorksCheck.EARLY_WIND_GROWTH_CAP` | `1.094` | The growth cap earlyWind()'s town is scaled to (RES3): main's town after its years to the Steam Station's retirement, where RES3's (1.60 at the wind's opening) let five Diesel Stations close the gap and five Wind Farm... |
 | 661 | `EssentialWorksCheck.SCHOOL_DEMAND_OVER_FIRST_WORK` | `1.36` | The elementary school's unmet demand over its first-work threshold (BuildAdvice.FIRST_WORK_SHARE of an Elementary School's places) that fundingPriority()'s ranked town is scaled to (RES3): main's town asked 245 places... |
-| 1279 | `EssentialWorksCheck.PENDING_DEPOTS` | `28` | The Construction Depots overduePending() stands (RES3): one household to a door left the town's builders 494 to 468 points a month where main's made 723 to 747, and once the repairs of the roads on site jumped (328 to... |
+| 932 | `EssentialWorksCheck.MANY_STATIONS` | `1_000` | interimPower()'s search for the fewest stations that close its gap stops here. |
+| 1287 | `EssentialWorksCheck.PENDING_DEPOTS` | `28` | The Construction Depots overduePending() stands (RES3): one household to a door left the town's builders 494 to 468 points a month where main's made 723 to 747, and once the repairs of the roads on site jumped (328 to... |
 
 ## Fields (state)
 
@@ -43,7 +44,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 23 | 1503 | **type** `public final class EssentialWorksCheck` | Essential works ordered for their unmet service, including their ground (HW1). |
+| 23 | 1511 | **type** `public final class EssentialWorksCheck` | Essential works ordered for their unmet service, including their ground (HW1). |
 | 29 | 4 | `static void check(String label, boolean ok)` |  |
 | 34 | 5 | `static void quietly(Runnable run)` |  |
 | 40 | 12 | `static Game town(Path root, String name)` |  |
@@ -75,13 +76,13 @@
 | 808 | 44 | `static void cappedCare(Path root)` |  |
 | 853 | 49 | `static void adviceParity(Path root)` |  |
 | 904 | 26 | `static double nativeUnserved(Game g, Map<BuildingsTemplate, Long> added, int months)` | Native unserved kWh at a forecast calendar month, then restore the town's current dispatch. |
-| 931 | 102 | `static void interimPower(Path root)` |  |
-| 1034 | 85 | `static void earlyWind(Path root)` |  |
-| 1120 | 35 | `static void waterAtCap(Path root)` |  |
-| 1156 | 38 | `static void queuedPower(Path root)` |  |
-| 1195 | 37 | `static void shortPowerBenefit(Path root)` |  |
-| 1233 | 40 | `static void pavingLead(Path root)` |  |
-| 1281 | 143 | `static void overduePending(Path root) throws Exception` |  |
-| 1425 | 60 | `static void installPendingProbe(Game g, BuildAdvice.Measure power, int began, double first, int oldCheckpoint, boolean postNeed...` |  |
-| 1486 | 39 | `public static void main(String[] args) throws Exception` |  |
+| 934 | 107 | `static void interimPower(Path root)` |  |
+| 1042 | 85 | `static void earlyWind(Path root)` |  |
+| 1128 | 35 | `static void waterAtCap(Path root)` |  |
+| 1164 | 38 | `static void queuedPower(Path root)` |  |
+| 1203 | 37 | `static void shortPowerBenefit(Path root)` |  |
+| 1241 | 40 | `static void pavingLead(Path root)` |  |
+| 1289 | 143 | `static void overduePending(Path root) throws Exception` |  |
+| 1433 | 60 | `static void installPendingProbe(Game g, BuildAdvice.Measure power, int began, double first, int oldCheckpoint, boolean postNeed...` |  |
+| 1494 | 39 | `public static void main(String[] args) throws Exception` |  |
 

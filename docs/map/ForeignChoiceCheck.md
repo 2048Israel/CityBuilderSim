@@ -1,6 +1,6 @@
-# ForeignChoiceCheck.java - 1,732 lines · 59 methods · 34 constants · harnesses
+# ForeignChoiceCheck.java - 1,735 lines · 59 methods · 35 constants · harnesses
 
-`ham/citybuildersim/ForeignChoiceCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ForeignChoiceCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The choices that use the foreign crews (FC2b): a payer - a business by its own sum, the city from its card - hands its
 > share of one site's remaining work to the foreign crews, who build it on that site at the pace and price struck then;
@@ -74,14 +74,14 @@
 | 323 | THE DECIDING QUANTITIES |
 | 404 | 2. MOVE OR STAY |
 | 476 | 3. A HALF-BUILT SITE |
-| 543 | 4. A SHARED STACK |
-| 641 | 5. THE CITY'S SITE |
-| 735 | 6. THE MONEY |
-| 820 | 7. THE SAVED CHOICE |
-| 915 | 8. A WAIT AT HOME THAT NEVER ENDS, SAVED |
-| 1043 | 9. A PAVING HANDED ABROAD |
-| 1131 | 10. THE PAYMENT'S TWO REFUSALS |
-| 1223 | 11 - 17. A SHARE OF A CONTRACT (FC3) |
+| 546 | 4. A SHARED STACK |
+| 644 | 5. THE CITY'S SITE |
+| 738 | 6. THE MONEY |
+| 823 | 7. THE SAVED CHOICE |
+| 918 | 8. A WAIT AT HOME THAT NEVER ENDS, SAVED |
+| 1046 | 9. A PAVING HANDED ABROAD |
+| 1134 | 10. THE PAYMENT'S TWO REFUSALS |
+| 1226 | 11 - 17. A SHARE OF A CONTRACT (FC3) |
 
 ## Constants
 
@@ -106,44 +106,45 @@
 | 151 | `ForeignChoiceCheck.TREASURY_OVER` | `2, TREASURY_UNDER = 0.5` | Section 10(b)'s treasury holds this many times the card's extra when it can pay and this many when it cannot (the city never borrows: Game's government). |
 | 154 | `ForeignChoiceCheck.SCRATCH_SLOT` | `ConstructionTrapCheck.SCRATCH_SLOT` | The slot the saved city is written to, in its own scratch folder. |
 | 220 | `ForeignChoiceCheck.INF` | `Double.POSITIVE_INFINITY` |  |
-| 918 | `ForeignChoiceCheck.RECORD_FIGURES` | `{ "points", "owed", "materials", "pace", "pricePerPoint", "paid", "monthsHome...` | The figures a record keeps as numbers: the ones differ() compares. |
-| 1226 | `ForeignChoiceCheck.CLAIMED_SITE_SCHOOLS` | `48` | Section 11's site: the city's Middle Schools, about 100,000 points, and the points of it the city's crews can be quoted: the rest is past the threshold, on FC2's pooled book. |
-| 1227 | `ForeignChoiceCheck.CLAIMED_HOME_POINTS` | `5300` |  |
-| 1230 | `ForeignChoiceCheck.CLAIMED_SHARE` | `0.94` | The least of the site's points his book claims there: the share the Pulp Mill of docs/queue/FC3.md had, 85,064 of 90,400. |
-| 1233 | `ForeignChoiceCheck.CLAIMED_MOST_MONTHS` | `120, CLAIMED_BEFORE_THE_SAVE = 5` | The most months such a site is played to its end, and the months played before a save in the middle of a handover. |
-| 1236 | `ForeignChoiceCheck.SECOND_SCHOOLS` | `2` | Section 12's schools ordered on the site when the first handover is built: with his book all the queue there is, they go on at home whole. |
-| 1239 | `ForeignChoiceCheck.FAST_HOME_MONTH` | `20_000` | Section 14's site output: enough that the city's crews build the home part while the crews abroad are still on theirs. |
-| 1242 | `ForeignChoiceCheck.FAILING_HOUSES` | `1500` | Section 15's landlords' Houses, past the threshold by most of them, and the hole their till is put in, in the cost of all of them. |
-| 1243 | `ForeignChoiceCheck.FAILING_SHORT_OF_COST` | `2` |  |
-| 1246 | `ForeignChoiceCheck.UNEQUAL_CITY_HOUSES` | `600` | Section 18's city Houses, and the part of their material its yard holds when they are ordered: the landlords', ordered with the yard empty, draw all of theirs. |
-| 1247 | `ForeignChoiceCheck.UNEQUAL_YARD` | `0.9` |  |
-| 1249 | `ForeignChoiceCheck.UNEQUAL_APART` | `0.1` | The least the two splits of the units part by, of the wider: a fixture whose payers were alike would not tell them. |
-| 1252 | `ForeignChoiceCheck.SITES_MONTH` | `4500, HIS_MONTH = 4250` | Section 17's contractor: the sites' month, the points of it that are his, and his price in the site's own rate. |
-| 1253 | `ForeignChoiceCheck.HIS_DEAR_PRICE` | `4` |  |
-| 1256 | `ForeignChoiceCheck.A_CENT` | `1e-5` | A cent, in the city's money (thousands). |
+| 479 | `ForeignChoiceCheck.A_POINT` | `1, HALF_TICK =.5` | A half-built site's figures differ by a point of work at the least (work is done in whole points); half a point is read as rounding, so 1,629 owed of 1,630 on site is told apart and a figure read off the site is not. |
+| 921 | `ForeignChoiceCheck.RECORD_FIGURES` | `{ "points", "owed", "materials", "pace", "pricePerPoint", "paid", "monthsHome...` | The figures a record keeps as numbers: the ones differ() compares. |
+| 1229 | `ForeignChoiceCheck.CLAIMED_SITE_SCHOOLS` | `48` | Section 11's site: the city's Middle Schools, about 100,000 points, and the points of it the city's crews can be quoted: the rest is past the threshold, on FC2's pooled book. |
+| 1230 | `ForeignChoiceCheck.CLAIMED_HOME_POINTS` | `5300` |  |
+| 1233 | `ForeignChoiceCheck.CLAIMED_SHARE` | `0.94` | The least of the site's points his book claims there: the share the Pulp Mill of docs/queue/FC3.md had, 85,064 of 90,400. |
+| 1236 | `ForeignChoiceCheck.CLAIMED_MOST_MONTHS` | `120, CLAIMED_BEFORE_THE_SAVE = 5` | The most months such a site is played to its end, and the months played before a save in the middle of a handover. |
+| 1239 | `ForeignChoiceCheck.SECOND_SCHOOLS` | `2` | Section 12's schools ordered on the site when the first handover is built: with his book all the queue there is, they go on at home whole. |
+| 1242 | `ForeignChoiceCheck.FAST_HOME_MONTH` | `20_000` | Section 14's site output: enough that the city's crews build the home part while the crews abroad are still on theirs. |
+| 1245 | `ForeignChoiceCheck.FAILING_HOUSES` | `1500` | Section 15's landlords' Houses, past the threshold by most of them, and the hole their till is put in, in the cost of all of them. |
+| 1246 | `ForeignChoiceCheck.FAILING_SHORT_OF_COST` | `2` |  |
+| 1249 | `ForeignChoiceCheck.UNEQUAL_CITY_HOUSES` | `600` | Section 18's city Houses, and the part of their material its yard holds when they are ordered: the landlords', ordered with the yard empty, draw all of theirs. |
+| 1250 | `ForeignChoiceCheck.UNEQUAL_YARD` | `0.9` |  |
+| 1252 | `ForeignChoiceCheck.UNEQUAL_APART` | `0.1` | The least the two splits of the units part by, of the wider: a fixture whose payers were alike would not tell them. |
+| 1255 | `ForeignChoiceCheck.SITES_MONTH` | `4500, HIS_MONTH = 4250` | Section 17's contractor: the sites' month, the points of it that are his, and his price in the site's own rate. |
+| 1256 | `ForeignChoiceCheck.HIS_DEAR_PRICE` | `4` |  |
+| 1259 | `ForeignChoiceCheck.A_CENT` | `1e-5` | A cent, in the city's money (thousands). |
 
 ## Fields (state)
 
 | line | field | says |
 |---:|---|---|
 | 157 | `static int checked` | The assertions made here. |
-| 1287 | `final Game g` |  |
-| 1288 | `final BuildingManager bm` |  |
-| 1289 | `final BuildingsStacks s` |  |
-| 1290 | `final String key` |  |
-| 1291 | `final Construction c` |  |
-| 1293 | `double paid, units` | What the site's payers have paid that was not earned, and the material owed, at the start and as more is ordered or paid. |
-| 1294 | `double revenue, drawn, dues, recognised, accounts, refunded` |  |
-| 1295 | `int months, played, unpaidDraws, emptyContracts, negativeGdp, firstUnpaid` |  |
-| 1296 | `double worstBooks, worstContracts, worstGdp, worstLedger, worstUnits, worstDraw, unpaidUnits, leastGdp` |  |
-| 1297 | `boolean annual` |  |
-| 1298 | `final List<Double> gdps` |  |
+| 1290 | `final Game g` |  |
+| 1291 | `final BuildingManager bm` |  |
+| 1292 | `final BuildingsStacks s` |  |
+| 1293 | `final String key` |  |
+| 1294 | `final Construction c` |  |
+| 1296 | `double paid, units` | What the site's payers have paid that was not earned, and the material owed, at the start and as more is ordered or paid. |
+| 1297 | `double revenue, drawn, dues, recognised, accounts, refunded` |  |
+| 1298 | `int months, played, unpaidDraws, emptyContracts, negativeGdp, firstUnpaid` |  |
+| 1299 | `double worstBooks, worstContracts, worstGdp, worstLedger, worstUnits, worstDraw, unpaidUnits, leastGdp` |  |
+| 1300 | `boolean annual` |  |
+| 1301 | `final List<Double> gdps` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 101 | 1632 | **type** `public class ForeignChoiceCheck` | The choices that use the foreign crews (FC2b): a payer - a business by its own sum, the city from its card - hands its share of one site's remaining work to the foreign crews, who build it on that site at the pace and... |
+| 101 | 1635 | **type** `public class ForeignChoiceCheck` | The choices that use the foreign crews (FC2b): a payer - a business by its own sum, the city from its card - hands its share of one site's remaining work to the foreign crews, who build it on that site at the pace and... |
 | 160 | 5 | `static void check(String label, boolean ok)` | One assertion: the label reads as a sentence; a failing one prints FAIL, and `fails` (ConstructionTrapCheck's) is the exit code. |
 | 167 | 5 | `static void check(String label, boolean ok, String shown)` | ...with what was read, printed whether or not it held. |
 | 174 | 4 | `static void near(String label, double actual, double expected, double tol)` | Two figures within `tol` of each other, absolutely or of the expected, whichever is the larger. |
@@ -176,94 +177,94 @@
 | 467 | 1 | `static double costOnSite(Game g, BuildingsTemplate t, Verdict v)` | The cost of the buildings a verdict's terms stand for, as the landlords' sum read it. |
 | 469 | 6 | `static void printVerdict(String who, Verdict v)` |  |
 
-### 3. A HALF-BUILT SITE (lines 476-542)
+### 3. A HALF-BUILT SITE (lines 476-545)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 482 | 40 | `static void halfBuilt(String who, Game g, BuildingsTemplate t, String payer, boolean claimed, Runnable hand)` | One half-built site handed over: the terms read before it (its payer's share of the points owed less FC2's pooled claim, not its points on site; the extra struck on them), the handover made by {@code hand}, and the st... |
-| 523 | 19 | `static void theHalfBuilt(Path root)` |  |
+| 485 | 40 | `static void halfBuilt(String who, Game g, BuildingsTemplate t, String payer, boolean claimed, Runnable hand)` | One half-built site handed over: the terms read before it (its payer's share of the points owed less FC2's pooled claim, not its points on site; the extra struck on them), the handover made by {@code hand}, and the st... |
+| 526 | 19 | `static void theHalfBuilt(Path root)` |  |
 
-### 4. A SHARED STACK (lines 543-640)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 546 | 7 | **type** `record Snap(double value, double units, double allowance, double points)` | One contract's figures. |
-| 547 | 1 | `static Snap of(BuildingsStacks.Contract c)` _(in ForeignChoiceCheck.Snap)_ |  |
-| 548 | 4 | `boolean same(Snap o)` _(in ForeignChoiceCheck.Snap)_ |  |
-| 554 | 4 | `static BuildingsStacks.Contract abroadContractOf(BuildingsStacks s, String payer)` |  |
-| 559 | 81 | `static void theSharedStack(Path root)` |  |
-
-### 5. THE CITY'S SITE (lines 641-734)
+### 4. A SHARED STACK (lines 546-643)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 647 | 12 | `static Game citySite(Path root, String name, long schools, int worked, double queueMonths)` | A calm city whose landlords' Houses are built (nothing else on site), the city's Middle Schools ordered, and the queue at home made long by standing roads to CITY_QUEUE_MONTHS; the city's cash given for the extra. |
-| 660 | 74 | `static void theCitysSite(Path root)` |  |
+| 549 | 7 | **type** `record Snap(double value, double units, double allowance, double points)` | One contract's figures. |
+| 550 | 1 | `static Snap of(BuildingsStacks.Contract c)` _(in ForeignChoiceCheck.Snap)_ |  |
+| 551 | 4 | `boolean same(Snap o)` _(in ForeignChoiceCheck.Snap)_ |  |
+| 557 | 4 | `static BuildingsStacks.Contract abroadContractOf(BuildingsStacks s, String payer)` |  |
+| 562 | 81 | `static void theSharedStack(Path root)` |  |
 
-### 6. THE MONEY (lines 735-819)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 741 | 46 | `static void followTheMoney(String who, Game g, String key, double unearnedBefore)` | The money of one handed site, followed from the handover to its end and two months more: the bills as the builders' imports the month after, in the audit's TRADE scope and the accounts; the payment earned as the abroa... |
-| 788 | 1 | `static boolean near2(double actual, double expected, double tol)` |  |
-| 790 | 29 | `static void theMoney(Path root)` |  |
-
-### 7. THE SAVED CHOICE (lines 820-914)
+### 5. THE CITY'S SITE (lines 644-737)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 823 | 17 | `static List<String> differ(ConstructionControl.Abroad a, ConstructionControl.Abroad b)` | The fields of a record that differ between two, by name; every one compared to the bit. |
-| 841 | 10 | `static boolean sameContracts(java.util.Collection<BuildingsStacks.Contract> a, java.util.Collection<BuildingsStacks.Contract> b)` |  |
-| 852 | 62 | `static void theSave(Path root)` |  |
+| 650 | 12 | `static Game citySite(Path root, String name, long schools, int worked, double queueMonths)` | A calm city whose landlords' Houses are built (nothing else on site), the city's Middle Schools ordered, and the queue at home made long by standing roads to CITY_QUEUE_MONTHS; the city's cash given for the extra. |
+| 663 | 74 | `static void theCitysSite(Path root)` |  |
 
-### 8. A WAIT AT HOME THAT NEVER ENDS, SAVED (lines 915-1042)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 921 | 10 | `static String notFinite(ConstructionControl.Abroad r)` | The first of a record's figures that is not finite, or null when every one is. |
-| 936 | 20 | `static Game savedAndLoaded(Path root, String name, Game live, String slotName, String[] why)` | The city saved to the scratch slot of its own folder and loaded into a fresh Game over that folder, held as the live one is (a hold is a harness lever a save does not carry). |
-| 957 | 85 | `static void theEndlessWait(Path root)` |  |
-
-### 9. A PAVING HANDED ABROAD (lines 1043-1130)
+### 6. THE MONEY (lines 738-822)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1049 | 17 | `static Game pavingCity(Path root, String name)` | A calm city whose landlords' Houses are built (nothing else on site), PAVINGS Gravel Roads standing and their paving ordered on the Paved Road's site, the queue at home made long by standing Paved Roads to CITY_QUEUE_... |
-| 1067 | 63 | `static void thePaving(Path root)` |  |
+| 744 | 46 | `static void followTheMoney(String who, Game g, String key, double unearnedBefore)` | The money of one handed site, followed from the handover to its end and two months more: the bills as the builders' imports the month after, in the audit's TRADE scope and the accounts; the payment earned as the abroa... |
+| 791 | 1 | `static boolean near2(double actual, double expected, double tol)` |  |
+| 793 | 29 | `static void theMoney(Path root)` |  |
 
-### 10. THE PAYMENT'S TWO REFUSALS (lines 1131-1222)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1134 | 4 | `static double savingBorrowing(Game g, Verdict v, double borrowed)` | The saving the landlords' months saved are worth at the rate of a loan for the shortfall (Game.judged(): the loan's rate; a bond's cheaper coupon can only raise it). |
-| 1140 | 8 | `static Game shortMover(Path root, String name)` | Section 2's mover at the strong D$, its landlords' cash cut to SHORT_CASH_SHARE of the gross extra they would pay: they must borrow the rest. |
-| 1149 | 73 | `static void thePayment(Path root)` |  |
-
-### 11 - 17. A SHARE OF A CONTRACT (FC3) (lines 1223-1732)
+### 7. THE SAVED CHOICE (lines 823-917)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1262 | 7 | `static Game claimedSite(Path root, String name)` | A calm city whose landlords' Houses are built, its sites' month cut by standing roads to CLAIMED_HOME_POINTS over the threshold's months, and the city's schools ordered: their points past the threshold are on FC2's po... |
-| 1271 | 7 | `static Game emptyOfHouses(Path root, String name)` | The calm city with the landlords' Houses built: nothing on site. |
-| 1280 | 4 | `static void leaveAtHome(Game g, double points)` | Standing roads until the sites' month is at most {@code points} over the threshold's months: the points an order is quoted at home. |
-| 1286 | 116 | **type** `static final class Life` | One site's life from the handover on, read after each month: what it drew and earned on both books, and what FC3's fault would show. |
-| 1300 | 9 | `Life(Game g, BuildingsTemplate t)` _(in ForeignChoiceCheck.Life)_ |  |
-| 1311 | 1 | `double apart()` _(in ForeignChoiceCheck.Life)_ | The builders' book against the sites': unearned revenue less what every site's contracts hold. |
-| 1314 | 21 | `void played()` _(in ForeignChoiceCheck.Life)_ | A month of the city's, audited, read. |
-| 1337 | 4 | `void advanced(int output)` _(in ForeignChoiceCheck.Life)_ | A month of the sites' alone, at this output: the manager's own advance, with no city's month round it. |
-| 1342 | 29 | `void read()` _(in ForeignChoiceCheck.Life)_ |  |
-| 1372 | 1 | `boolean done()` _(in ForeignChoiceCheck.Life)_ |  |
-| 1375 | 1 | `void more(double value, double material)` _(in ForeignChoiceCheck.Life)_ | More on the site since: an order's contract and material, or what a payer paid over. |
-| 1378 | 14 | `void holds(String who, boolean inTheCity)` _(in ForeignChoiceCheck.Life)_ | What holds of every site's life to its end, or to a cancel: the money and the material of it. |
-| 1394 | 7 | `void earnsAsItDraws(String who)` _(in ForeignChoiceCheck.Life)_ | FC3's two: no month draws material with nothing to earn, and the contract holds something while points are owed. |
-| 1404 | 46 | `static ConstructionControl.Abroad handShare(Life l, BuildingsTemplate t, String payer, boolean byCard)` | The handover of a payer's share of a claimed site, and what it must leave: the part of the contract the points handed are of its own, and the rest at home. |
-| 1451 | 24 | `static void theClaimedSite(Path root)` |  |
-| 1476 | 25 | `static void theSecondHandover(Path root)` |  |
-| 1502 | 37 | `static void theCancelled(Path root)` |  |
-| 1540 | 22 | `static void theCrewsAbroadLast(Path root)` |  |
-| 1563 | 33 | `static void theFailingPayer(Path root)` |  |
-| 1598 | 21 | `static void playOn(String who, Life live, Life back, double earnedBefore, double drawnBefore)` | The loaded city's site against the live one's, month by month to the end: what it drew, earned and holds, to the bit. |
-| 1620 | 34 | `static void theLoads(Path root)` |  |
-| 1655 | 40 | `static void theEarlyPremium(Path root)` |  |
-| 1696 | 36 | `static void theUnequalPayers(Path root)` |  |
+| 826 | 17 | `static List<String> differ(ConstructionControl.Abroad a, ConstructionControl.Abroad b)` | The fields of a record that differ between two, by name; every one compared to the bit. |
+| 844 | 10 | `static boolean sameContracts(java.util.Collection<BuildingsStacks.Contract> a, java.util.Collection<BuildingsStacks.Contract> b)` |  |
+| 855 | 62 | `static void theSave(Path root)` |  |
+
+### 8. A WAIT AT HOME THAT NEVER ENDS, SAVED (lines 918-1045)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 924 | 10 | `static String notFinite(ConstructionControl.Abroad r)` | The first of a record's figures that is not finite, or null when every one is. |
+| 939 | 20 | `static Game savedAndLoaded(Path root, String name, Game live, String slotName, String[] why)` | The city saved to the scratch slot of its own folder and loaded into a fresh Game over that folder, held as the live one is (a hold is a harness lever a save does not carry). |
+| 960 | 85 | `static void theEndlessWait(Path root)` |  |
+
+### 9. A PAVING HANDED ABROAD (lines 1046-1133)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1052 | 17 | `static Game pavingCity(Path root, String name)` | A calm city whose landlords' Houses are built (nothing else on site), PAVINGS Gravel Roads standing and their paving ordered on the Paved Road's site, the queue at home made long by standing Paved Roads to CITY_QUEUE_... |
+| 1070 | 63 | `static void thePaving(Path root)` |  |
+
+### 10. THE PAYMENT'S TWO REFUSALS (lines 1134-1225)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1137 | 4 | `static double savingBorrowing(Game g, Verdict v, double borrowed)` | The saving the landlords' months saved are worth at the rate of a loan for the shortfall (Game.judged(): the loan's rate; a bond's cheaper coupon can only raise it). |
+| 1143 | 8 | `static Game shortMover(Path root, String name)` | Section 2's mover at the strong D$, its landlords' cash cut to SHORT_CASH_SHARE of the gross extra they would pay: they must borrow the rest. |
+| 1152 | 73 | `static void thePayment(Path root)` |  |
+
+### 11 - 17. A SHARE OF A CONTRACT (FC3) (lines 1226-1735)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1265 | 7 | `static Game claimedSite(Path root, String name)` | A calm city whose landlords' Houses are built, its sites' month cut by standing roads to CLAIMED_HOME_POINTS over the threshold's months, and the city's schools ordered: their points past the threshold are on FC2's po... |
+| 1274 | 7 | `static Game emptyOfHouses(Path root, String name)` | The calm city with the landlords' Houses built: nothing on site. |
+| 1283 | 4 | `static void leaveAtHome(Game g, double points)` | Standing roads until the sites' month is at most {@code points} over the threshold's months: the points an order is quoted at home. |
+| 1289 | 116 | **type** `static final class Life` | One site's life from the handover on, read after each month: what it drew and earned on both books, and what FC3's fault would show. |
+| 1303 | 9 | `Life(Game g, BuildingsTemplate t)` _(in ForeignChoiceCheck.Life)_ |  |
+| 1314 | 1 | `double apart()` _(in ForeignChoiceCheck.Life)_ | The builders' book against the sites': unearned revenue less what every site's contracts hold. |
+| 1317 | 21 | `void played()` _(in ForeignChoiceCheck.Life)_ | A month of the city's, audited, read. |
+| 1340 | 4 | `void advanced(int output)` _(in ForeignChoiceCheck.Life)_ | A month of the sites' alone, at this output: the manager's own advance, with no city's month round it. |
+| 1345 | 29 | `void read()` _(in ForeignChoiceCheck.Life)_ |  |
+| 1375 | 1 | `boolean done()` _(in ForeignChoiceCheck.Life)_ |  |
+| 1378 | 1 | `void more(double value, double material)` _(in ForeignChoiceCheck.Life)_ | More on the site since: an order's contract and material, or what a payer paid over. |
+| 1381 | 14 | `void holds(String who, boolean inTheCity)` _(in ForeignChoiceCheck.Life)_ | What holds of every site's life to its end, or to a cancel: the money and the material of it. |
+| 1397 | 7 | `void earnsAsItDraws(String who)` _(in ForeignChoiceCheck.Life)_ | FC3's two: no month draws material with nothing to earn, and the contract holds something while points are owed. |
+| 1407 | 46 | `static ConstructionControl.Abroad handShare(Life l, BuildingsTemplate t, String payer, boolean byCard)` | The handover of a payer's share of a claimed site, and what it must leave: the part of the contract the points handed are of its own, and the rest at home. |
+| 1454 | 24 | `static void theClaimedSite(Path root)` |  |
+| 1479 | 25 | `static void theSecondHandover(Path root)` |  |
+| 1505 | 37 | `static void theCancelled(Path root)` |  |
+| 1543 | 22 | `static void theCrewsAbroadLast(Path root)` |  |
+| 1566 | 33 | `static void theFailingPayer(Path root)` |  |
+| 1601 | 21 | `static void playOn(String who, Life live, Life back, double earnedBefore, double drawnBefore)` | The loaded city's site against the live one's, month by month to the end: what it drew, earned and holds, to the bit. |
+| 1623 | 34 | `static void theLoads(Path root)` |  |
+| 1658 | 40 | `static void theEarlyPremium(Path root)` |  |
+| 1699 | 36 | `static void theUnequalPayers(Path root)` |  |
 

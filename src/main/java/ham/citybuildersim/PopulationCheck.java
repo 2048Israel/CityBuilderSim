@@ -1147,8 +1147,16 @@ public class PopulationCheck {
         assertTrue("the dear twin has both pre-pull draws", dear[12] > 0 && dear[13] > 0);
         assertTrue("the dear twin's own affordability pull is below one", dear[16] > 0 && dear[16] < 1);
         check("...and it is the pull its asked burden names (Migration.affordabilityPull)", dear[16], Migration.affordabilityPull(dear[17]), 1e-9);
-        assertTrue("...which cuts the jobs' draw (the rent's pull, never above 1) and the target stands under the draws before the pulls",
-                dear[14] < 1 && dear[11] < dear[12] + dear[13]);
+        // The rent's effect alone: each draw's pull against the same pull with no rent in it (the model's own jobsPull() and homesPull(), at the crime and the senior care
+        // this city's migration read, and 1 for the affordability). This read the target against the draws at no pull at all, where a senior care lift over the rent's
+        // cut hides it (EDU2, on 0.9.243: the twin's homes pull 1.157, its rent's .968 and senior care's 1.195).
+        double jobsUnrented = Migration.jobsPull(1, dear[21]), homesUnrented = Migration.homesPull(dear[20], 1, dear[21]);
+        double unrented = dear[12] * jobsUnrented + dear[13] * homesUnrented;
+        assertTrue(String.format("...which cuts the jobs' draw (the rent's pull, never above 1): the jobs' pull %.6f under its own with no rent in it %.6f", dear[14], jobsUnrented),
+                dear[14] < 1 && dear[14] < jobsUnrented);
+        assertTrue(String.format("...and the homes' draw: the homes' pull %.6f under its own with no rent in it %.6f (senior care's lift and the crime's)", dear[15], homesUnrented),
+                dear[15] < homesUnrented);
+        assertTrue(String.format("...and the target (%.1f) stands under the draws at their other pulls (%.1f)", dear[11], unrented), dear[11] < unrented);
         check("the dear twin's target is its own jobs and homes at their own pulls, the affordability effect among them",
                 dear[11], dear[12] * dear[14] + dear[13] * dear[15], 1e-9);
         System.out.printf("   dear twin's draws: jobs %.6f x %.9f; homes %.6f x %.9f; affordability %.9f (burden %.4f)%n",
@@ -1433,7 +1441,10 @@ public class PopulationCheck {
             // The rent burden the pull weighed (the asked burden on the typed market), and the doors and the households asking for them.
             g.getMigration().getRentBurden(),
             doors,
-            asking
+            asking,
+            // The other two pulls of the same call (EDU2): senior care's, on the homes' draw alone, and crime's, on both.
+            g.getMigration().getLastSeniorPull(),
+            g.getMigration().getLastCrimePull()
         };
     }
 

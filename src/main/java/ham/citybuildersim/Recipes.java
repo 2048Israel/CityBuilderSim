@@ -452,9 +452,8 @@ public final class Recipes {
     }
 
     /**
-     * Forgets the choices and the walk's months: Game.buildWorld() calls it, so that a Game that played a 1900 city starts the next city as a
-     * fresh process does. The dated homes are kept: a new city's templates are new objects, and a template dated twice would be built to a 1900
-     * standard of a 1900 home.
+     * Forgets the choices and the walk's months: for a harness. A city founded or loaded has recipes of its own (Game.forgetTheCity(), NGR1). The
+     * dated homes are kept: a template dated twice would be built to a 1900 standard of a 1900 home.
      */
     public void clear() {
         chosen.clear();

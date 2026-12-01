@@ -2,6 +2,7 @@ package ham.citybuildersim;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntFunction;
 
 /**
  * The city's land as the map view sees it: the outlines it draws - the centre's blocks, the city's edge as runs along block lines, an offer's rectangle - what lies under a plot (its ground, whose it is, the fields there), the box the land office opens on, and the hover card's words; pure, so MapCheck holds the hit-testing.
@@ -727,10 +728,15 @@ public final class LandMap {
 
     /** The fields of a resource whose centres lie in a box of plots - the deposits the far views mark - at most `most` of them: the world's as the city sees them (CityLand.fieldsIn(), 0.7.99). */
     public static List<Deposit> fieldsIn(CityLand land, Resource r, double x0, double y0, double x1, double y1, int most) {
+        return fieldsIn(land, r, x0, y0, x1, y1, most, cell -> land.fieldsIn(cell, r));
+    }
+
+    /** ...with each cell's fields as `cellFields` gives them: the world's read now (above), or those a search of the map's has in hand (DepositMarks, MWT1). */
+    static List<Deposit> fieldsIn(CityLand land, Resource r, double x0, double y0, double x1, double y1, int most, IntFunction<List<Deposit>> cellFields) {
         List<Deposit> out = new ArrayList<>();
         if (!r.inFields()) return out;
         for (int cell : CityLand.cellsUnder(x0, y0, x1, y1)) {
-            for (Deposit f : land.fieldsIn(cell, r)) {
+            for (Deposit f : cellFields.apply(cell)) {
                 if (f.x() < x0 || f.x() > x1 || f.y() < y0 || f.y() > y1) continue;
                 out.add(f);
                 if (out.size() >= most) return out;
@@ -1505,6 +1511,14 @@ public final class LandMap {
         if ((sea & TilePainter.SEA_PIPE) != 0) return PIPE_WORDS;
         if ((sea & TilePainter.SEA_RING) != 0) return RING_WORDS;
         return null;
+    }
+
+    /** The type id of the building a painted plot holds (UX5, the map's card), as plotWords() names it; -1 for a plot with none. */
+    public static int buildingAt(TilePainter.Input in, TilePainter.Painted p, int plot) {
+        if (plot < 0 || plot >= TilePainter.PLOTS || p.use[plot] != TilePainter.BUILDING) return -1;
+        int b = p.bld[plot] - 1;
+        if (b < 0 || b >= p.buildings || p.btype[b] < 0 || p.btype[b] >= in.types.length || in.types[p.btype[b]] == null) return -1;
+        return in.types[p.btype[b]].id();
     }
 
     /** A terminal's quay in the hover (0.7.97): where its ships come alongside. */

@@ -187,6 +187,8 @@ public class ChildcareCheck {
             // changes that draw again: main's 431 points / 344.05 repairs become 302 / 344.05 with the same standing stock.
             // Five is the starting stock, not a promise of staffed capacity; cause the positive site output below.
             g.getEconomyManager().getTaxPolicy().reset();
+            // THE SCHOOLS ARE THE ONES IT BUILDS (EDU2): its callers' shortages of places are of the buildings below, and one calls its school unserved.
+            g.getBuildingManager().setFoundingSchools(FoundingSchools.NONE);
             g.setCashForTest(Founding.WEALTHY_CASH);
             g.getLandManager().setOwnedSqFt(g.getLandManager().getOwnedSqFt() + 80_000_000L * k);
             for (Sector s : g.getSectors().all()) g.getBusinessInvestment().holdSector(s.key());

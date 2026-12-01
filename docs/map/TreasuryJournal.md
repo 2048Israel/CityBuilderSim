@@ -1,6 +1,6 @@
-# TreasuryJournal.java - 292 lines · 18 methods · 0 constants · model
+# TreasuryJournal.java - 286 lines · 17 methods · 0 constants · model
 
-`ham/citybuildersim/TreasuryJournal.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/TreasuryJournal.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The treasury's journal: every movement of the city's cash that is neither a
 > budget line nor paper raised or repaid, recorded by name as it happens, so
@@ -70,7 +70,7 @@
 
 | line | section |
 |---:|---|
-| 240 | · the save |
+| 234 | · the save |
 
 ## Fields (state)
 
@@ -83,29 +83,28 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 171 | 122 | **type** `public final class TreasuryJournal` | The treasury's journal: every movement of the city's cash that is neither a budget line nor paper raised or repaid, recorded by name as it happens, so the bridge on the Government tab can name them line by line. |
+| 171 | 116 | **type** `public final class TreasuryJournal` | The treasury's journal: every movement of the city's cash that is neither a budget line nor paper raised or repaid, recorded by name as it happens, so the bridge on the Government tab can name them line by line. |
 | 177 | 1 | **type** `public record Entry(String label, double amount)` | One movement: the player's words for it, and the amount in thousands, signed as the treasury sees it. |
 | 190 | 10 | `void record(String label, double amount)` | Records a movement into the month in progress. |
 | 206 | 4 | `void close()` | Strikes the month: the month in progress becomes the month that has ended, and a new one opens empty. |
-| 212 | 4 | `void reset()` | Both months emptied - a new city. |
-| 218 | 1 | `public List<Entry> lastMonth()` | Last month's lines, in the order they happened. |
-| 221 | 3 | `private static boolean budgetRevenue(Entry e)` | HT1 receipts are in the budget already; kept in the journal, outside the cash bridge's adjustments. |
-| 225 | 1 | `public List<Entry> bridgeLines()` |  |
-| 228 | 5 | `public double lastMonthTotal()` | The sum of last month's lines - what the journal explains of the bridge's last row. |
-| 235 | 1 | `public boolean hasLines()` | True when the journal has something to show for last month. |
-| 238 | 1 | `public List<Entry> thisMonth()` | The month in progress, for a save and for the harnesses; nothing on a screen reads it. |
+| 212 | 1 | `public List<Entry> lastMonth()` | Last month's lines, in the order they happened. |
+| 215 | 3 | `private static boolean budgetRevenue(Entry e)` | HT1 receipts are in the budget already; kept in the journal, outside the cash bridge's adjustments. |
+| 219 | 1 | `public List<Entry> bridgeLines()` |  |
+| 222 | 5 | `public double lastMonthTotal()` | The sum of last month's lines - what the journal explains of the bridge's last row. |
+| 229 | 1 | `public boolean hasLines()` | True when the journal has something to show for last month. |
+| 232 | 1 | `public List<Entry> thisMonth()` | The month in progress, for a save and for the harnesses; nothing on a screen reads it. |
 
-### the save (lines 240-292)
+### the save (lines 234-286)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 243 | 1 | `String[] closedLabels()` | Last month's labels, parallel to {@link #closedAmounts()}. |
-| 244 | 1 | `double[] closedAmounts()` |  |
-| 247 | 1 | `String[] pendingLabels()` | The month in progress, the same way. |
-| 248 | 1 | `double[] pendingAmounts()` |  |
-| 255 | 6 | `void restore(String[] closedLabels, double[] closedAmounts, String[] pendingLabels, double[] pendingAmounts)` | Puts both months back from a save. |
-| 263 | 8 | `void redenominate(double scale)` | The currency reform: every amount in both months, at the new unit. |
-| 272 | 5 | `private static String[] labels(List<Entry> list)` |  |
-| 278 | 5 | `private static double[] amounts(List<Entry> list)` |  |
-| 284 | 8 | `private static List<Entry> entries(String[] labels, double[] amounts)` |  |
+| 237 | 1 | `String[] closedLabels()` | Last month's labels, parallel to {@link #closedAmounts()}. |
+| 238 | 1 | `double[] closedAmounts()` |  |
+| 241 | 1 | `String[] pendingLabels()` | The month in progress, the same way. |
+| 242 | 1 | `double[] pendingAmounts()` |  |
+| 249 | 6 | `void restore(String[] closedLabels, double[] closedAmounts, String[] pendingLabels, double[] pendingAmounts)` | Puts both months back from a save. |
+| 257 | 8 | `void redenominate(double scale)` | The currency reform: every amount in both months, at the new unit. |
+| 266 | 5 | `private static String[] labels(List<Entry> list)` |  |
+| 272 | 5 | `private static double[] amounts(List<Entry> list)` |  |
+| 278 | 8 | `private static List<Entry> entries(String[] labels, double[] amounts)` |  |
 
