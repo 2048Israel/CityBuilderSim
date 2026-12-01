@@ -278,6 +278,42 @@ rebuild strikes the services on the land owned then); in the test's town its nex
 month settles 0.4% less short than the town not loaded. The rule no longer reads
 it.
 
+## 5d. The ensemble (80 runs, c5b1f84ab, with ARL1 and PB1)
+
+On the gate box, 16 seeds by 5 policies, 80 of 80 complete, none short or missing;
+scored against docs/ensemble/0.9.239.md (the orchestrator's: MWT1, 0.9.240, moves no trace).
+The table is docs/ensemble/SW2.md. Hard criteria 10/10: no month of any run failed
+the money audit (M1) and no run has a LongPlaytest finding (F1), under any policy; the
+runs equal their AUTO2 twin before the switch 64/64. It passes.
+
+| criterion (info but M1, F1) | 0.9.239 | SW2 with ARL1 | verdict |
+|---|---|---|---|
+| M1 the money audit, F1 a finding (all five) | 0, 0/16 | 0, 0/16 | pass (hard) |
+| A1 AUTO2 inflation m240-end | 2.89% | 3.04% (6 of 16 in the band) | PASS to FAIL |
+| A2 AUTO2 longest spell over 10% | 20 m | 24 m | FAIL both |
+| S1 ZERO_SLACK excess | 2.65% | 2.89% (16/16 within) | pass |
+| H2 ZERO_HOT after the autopilot is back | -1.48% | -1.13% (14/16 below) | pass |
+| K1, K2 SHOCK | 17.80%, 2.68% | 17.62%, 3.44% | K2 PASS to FAIL |
+| R1, R2, R3 HIGH | -2.63%, 0.46, -2.05% | -3.02%, 0.67, -2.47% | R2 FAIL to PASS |
+| T1 AUTO2 to 40,000 people | 16/16, m614 | 16/16, m614 | pass |
+| T2 final population: AUTO2 | 7,565,202 | 6,918,400 | pass |
+| ... ZERO_SLACK | 5,747,831 | 4,894,742 | pass |
+| ... ZERO_HOT | 16,621 | 11,468 (6,180 to 20,512) | PASS to FAIL |
+| ... SHOCK | 198,361 | 170,922 | pass |
+| ... HIGH | 75,056 | 61,681 | pass |
+
+**All four changed verdicts are info. The final populations are lower under all five
+policies, ZERO_HOT's by 31%, and I take that for ARL1's, by inference and not by an arm
+run for it.** ARL1 makes the test player's servicing test
+count principal, so the 1900 city has less room to borrow; its notes say so ("It slows
+the 1900 city", 480,000 people at m1200 become 108,000, ARL1 notes 4), and the ensemble
+plays that player. SW2's own effect on ZERO_HOT is nothing in the median: sixteen seeds
+at 0.9.238, main and strict, are both 15,124, thirteen of them byte the same (seeds 4, 5
+and 13 move). No arm splits the two on this commit: `-Dplaytest.servicing=interest`
+puts main's rule back on c5b1f84ab, and 16 ZERO_HOT seeds of it would say. A1 (AUTO2's
+inflation from m240, 2.89% to 3.04% against a band of 1% to 3%, and 6 of 16 seeds in
+it), K2 and R2 are not attributed to either.
+
 ## 6. For SW3 (next in the queue, not this batch's)
 
 HW1's threshold decides whether a works is ordered at all. Read at the works'
