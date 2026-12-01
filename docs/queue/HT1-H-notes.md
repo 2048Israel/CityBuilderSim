@@ -42,7 +42,7 @@ The seven original harness repairs (nine keys) remain; Car's OE1 repair
 is now the eighth complete source harness (one more mended key). Three unchanged
 full runs each retire RailDepot's two keys and ForeignDebt/Auction's one
 each. All nine calls in that first baseline group are terminal exit 0.
-The current disposition is ten mended, seventeen retired, 42 open of 69;
+The current disposition is ten mended, eighteen retired, 41 open of 69;
 `target/ht1-h/resume-dispositions.json` is the working key ledger, not a
 registry edit. Only CarCheck adds an owned source change since the main merge.
 
@@ -94,11 +94,17 @@ tracked edit was made for that proposal. Helper brief is
 `target/ht1-h/mid-baselines-brief.md`,
 all fresh receipts under `resume-baselines/`. Source base `eb88d2d6c`,
 model `0b0ed123e`, origin ref `47a920150` (unmerged interface update).
-No owned check/helper is active. The two retirements are committed and
-0.9.247 integration/fast check is complete; dispatch grouped
-PassThrough/HomeRail/Reload baselines under
-`target/ht1-h/load-trade-baselines-brief.md`. The fourth PassThrough row
-is box-only; laptop green3 is not its retirement proof.
+The trade/load/rail helper and all nine native children/three wrappers are
+TERMINAL exit 0 on model `3f045f47b`, source `82fc5e562`. Reload's one
+retirement is recorded below. Record HomeRail's main replacement/two current
+rows and PassThrough's first three green3 rows separately next. Its fourth
+floor row stays OPEN: one native box green, two laptop greens, not three box
+proofs. Complete receipts are under `resume-baselines/`, including the
+machine-specific proof matrix and preserved scratch autosave warning.
+No owned helper/check is active. Reload is the eighteenth harness step;
+push/fetch/merge moved main before dispatching the current HO1-model cheap
+CreditCrunch/OrderDoor/Holders baselines from
+`target/ht1-h/housing-current-baselines-brief.md`.
 After Float's twelfth harness commit, push/fetch still finds main
 `0b0ed123e`; no merge needed. Continue cheapest remaining harnesses;
 the FloatLink/Desk paid-tax patch stays unapplied until current-model
@@ -769,6 +775,31 @@ Models/commits/machines match the CurrencyRegime group above, all credited
 executions laptop, stopped box attempt unscored, all shared stages pass.
 Evidence: `target/ht1-h/resume-baselines/ScaleCheck/run-{1,2,3}/`,
 `mid-proof-matrix.tsv`, `mid-proof-lines.json`. All owned jobs terminal.
+
+### ReloadCheck — one row retired, no source mend
+
+The exact own-caused-material-draw line executes green in three complete
+unchanged named runs, source `82fc5e562`, main/model `3f045f47b` (0.9.247).
+The native five-House order is accepted and worked before the caused m1212
+save; that checkpoint's own draw count is 1 each time. All three construction
+figures and every history/save/continuation equality remain green. No other
+checkpoint supplies the premise. ★ Retire this already-green exemption under
+the resume instruction, without a fixture or assertion change.
+All three grouped wrappers and all nine selected native children exit 0;
+run 1 is on gatebox, runs 2 and 3 on admitted laptop, with Maps/Stale/tree
+passing. Reload's native durations are 87.2s, 575.3s and 501s. Evidence:
+`target/ht1-h/resume-baselines/ReloadCheck/run-{1,2,3}/`, plus sibling
+`load-trade-proof-matrix.tsv` and `load-trade-terminal-report.txt`.
+
+Run 2 retains an Earth scratch autosave .tmp-swap failure after the verdict.
+System.exit, asynchronous SaveWriter and TempDirs' shutdown cleanup support
+a teardown race as an inference; the exception subtype is not printed.
+The asserted Rotterdam m124 saves still compare 87342 and 86913 numbers,
+and Danzik's m1230 autosave is explicitly awaited/loaded/compared green.
+This is neither a successful-write claim for the trailing job nor a waived
+comparison. Source/receipt classification is preserved separately in
+`resume-baselines/load-trade-reload-autosave-warning.txt`; no model change,
+probe or repeat was made for it. All owned jobs are terminal.
 
 ### BankCheck / CentralBankCheck — first baseline only, confirmations pending
 
