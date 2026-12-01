@@ -802,9 +802,9 @@ its own); the laptop repeats the box's EDU2 bit for bit (seeds 13 and 14, 719 mo
    nothing to buy a family's home back with. *The mutants*, each red: listing at V_L; no clause; the month's empties; the mean not copied; not refused; the shadow at V_L; the month's V_L in the reserve; no
    lag; no guard where none is held (a NaN mean, which a load refuses).
    *In a played city* (the mended tree, seeds 14 and 4, by Real Estate's homes; the windows 61-120, 121-240, 241-360, 361-480, 481-600): the year's mean of empty homes .078/.141/.046/.002/.000 and
-   .073/.213/.154/.046/.018 (a class's 10th to 90th part .05-.11 and .04-.10 at 61-120, .09-.19 and .08-.27 at 121-240); the floor whole for .31/.10/.72/.53/.61 and .60/.16/.48/.53/.82 of the homes, faded for
-   .69/.84/.18/.00/.00 and .40/.84/.51/.21/.03 (the young town is overbuilt and over 7% for years, so it fades where it was meant to; V_L over cost for the rest, .85 at 601-720); it
-   holds back a listing the old law would have made (the quote between the month's V_L and the reserve) for .40/.19/.49/.38/.35 and .39/.23/.33/.39/.54. It sold 1.0/1.2/.6/.1/.3% and .7/.3/.5/.9/.2% of its homes a
+   .073/.213/.154/.046/.017 (a class's 10th to 90th part .05-.11 and .04-.10 at 61-120, .09-.19 and .08-.27 at 121-240); the floor whole for .31/.10/.72/.53/.61 and .60/.16/.48/.53/.70 of the homes, faded for
+   .69/.84/.18/.00/.00 and .40/.84/.51/.21/.02 (the young town is overbuilt and over 7% for years, so it fades where it was meant to; V_L over cost for the rest, .85 and .43 at 601-720); it
+   holds back a listing the old law would have made (the quote between the month's V_L and the reserve) for .40/.19/.49/.38/.35 and .39/.23/.33/.39/.44. It sold 1.0/1.2/.6/.1/.3% and .7/.3/.5/.9/.3% of its homes a
    year, at a loss of 8 and 44% of the proceeds at 61-120 and 121-240 in seed 14, of 16, 28 and (241-360, a town a fifth empty) 128% in seed 4, and at a gain of 2 to 27% after.
 
 ## A control for every batch's ensemble (the rule the orchestrator carries into docs/ensemble and the contract; REV-HO1-C's words)
