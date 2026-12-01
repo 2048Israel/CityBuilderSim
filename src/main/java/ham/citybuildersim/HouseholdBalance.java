@@ -778,7 +778,7 @@ public class HouseholdBalance {
             double budget=Math.max(0,recurringIncome-Math.max(actualFixed,projected)-c.baskets()*Math.max(0,foodPrice)
                     +c.savings()/HousingMarket.SAVINGS_MONTHS);
             budget=housingBid(budget,committedRent,plannedFactor);
-            // The existing student facility funds housing shortfalls too, while open.
+            // The student facility available from founding funds housing shortfalls too.
             // It is settled as treasury lending in the normal household strike.
             if(c instanceof StudentHousehold)budget+=Math.max(0,cells[i].planningRoom());
             result.put(c.key(),new HousingResources(fresh[i],budget));

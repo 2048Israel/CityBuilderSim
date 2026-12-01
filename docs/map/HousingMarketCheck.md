@@ -1,4 +1,4 @@
-# HousingMarketCheck.java - 2,090 lines · 68 methods · 2 constants · harnesses
+# HousingMarketCheck.java - 2,089 lines · 68 methods · 2 constants · harnesses
 
 `ham/citybuildersim/HousingMarketCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -26,7 +26,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 13 | 2078 | **type** `public final class HousingMarketCheck` | Integrated quotes, funded sites, rental receipts, budgets and reload evidence. |
+| 13 | 2077 | **type** `public final class HousingMarketCheck` | Integrated quotes, funded sites, rental receipts, budgets and reload evidence. |
 | 19 | 1 | `static void check(String label, boolean ok)` |  |
 | 20 | 1 | `static void near(String label, double a, double b)` |  |
 | 21 | 5 | `static void audits(Game g)` |  |
@@ -47,53 +47,53 @@
 | 576 | 44 | `static void sharingOrder()` |  |
 | 620 | 32 | `static void doubledDoors()` |  |
 | 652 | 23 | `static void doubledDemand()` |  |
-| 675 | 13 | `static void studentFacility()` |  |
-| 688 | 35 | `static void scarceFreeHost()` |  |
-| 723 | 45 | `static void fundedHost()` |  |
-| 768 | 5 | `static double[] cardPositions(HouseholdBalance balances)` |  |
-| 773 | 15 | `static void retiredRoom()` |  |
-| 788 | 4 | `static void holdHousingFixture(Game g)` |  |
-| 792 | 66 | `static void loadedDoorCensus() throws Exception` |  |
-| 859 | 175 | `static void causedStrandedDebtContinuation() throws Exception` | A paid Bank mortgage, vacant-title closure, then the real capacity/share writer and native twins. |
-| 1035 | 30 | `static void savingHousingBudget()` |  |
-| 1065 | 19 | `static void cardHousingBudget()` |  |
-| 1084 | 33 | `static void aggregatePackingRemainder()` |  |
-| 1117 | 36 | `static void familyHostReservation()` |  |
-| 1154 | 9 | `static boolean withinLine(HousingMarket market, HousingChoice.Result result)` | Every class's occupied doors hold at most their census line of people (HousingChoice.line, RES3c). |
-| 1163 | 32 | `static void writeReport(StringBuilder report, Game g, String label, Map<Integer, Long> starts, Map<Integer, Long> completions, ...` |  |
-| 1195 | 74 | `static void city(StringBuilder report, boolean historical) throws Exception` |  |
-| 1269 | 34 | `static void retainedFundedGuest()` |  |
-| 1304 | 9 | `static Game oneHouseTown(String scratch)` | A founded town a year on for its household cells, its homes taken down and one House left: the only door standing. |
-| 1313 | 1 | `static double held(Household c)` |  |
-| 1321 | 47 | `static void boardOwedAtTheClearing()` | REV-RES3b P1-1 and P1-4: a boarder owes its host board, half the door's ask, billed to no landlord, and the clearing moves no money (the next month's settlement bills it with the rents, boardWithTheRents()); and the c... |
-| 1369 | 4 | `static Game twin(Game g)` | A loaded twin of a game saved to slot 10 of its scratch folder. |
-| 1374 | 4 | `static void play(Game g, int months)` | The game's own months. |
-| 1378 | 4 | `static void saveTen(Game g)` |  |
-| 1382 | 1 | `static HousingMarket marketOf(Game g)` |  |
-| 1384 | 5 | `static boolean audited(Game g)` | The month's two audits closed, the pools' and the households' own, as HousingDoorCheck reads them. |
-| 1390 | 4 | `static double gap(Map<String, Double> a, Map<String, Double> b)` | The largest gap between two maps of money, key by key (a key one lacks reads zero). |
-| 1407 | 95 | `static void boardWithTheRents()` | REV-RES3b on 0925f4661: the board goes the rents' own way, through the game's own months. |
-| 1508 | 32 | `static void boardThroughAReform()` | REV-RES3b on 19fcb37f0, P1 2, played through (REV-RES3b on 0925f4661: its fixture settled the original city, not the loaded one). |
-| 1546 | 21 | `static void trimHeldToStock()` | REV-RES3b P1-3: the trim to the standing stock (HousingMarket.holdToStock(), overcrowding()'s) cannot throw. |
-| 1567 | 54 | `static void stagedHousingStocks()` |  |
-| 1623 | 8 | `static HouseholdAccounts paidHousingRow(int row, double people, double income, double fees)` | An actually paid non-wage row and its billed source population, before the next census. |
-| 1631 | 35 | `static void stagedHousingFlows()` |  |
-| 1666 | 34 | `static void carriedStudentService()` |  |
-| 1701 | 30 | `static void rentCommitmentBudgets()` |  |
-| 1733 | 48 | `static void independentDoorPressure()` |  |
-| 1782 | 39 | `static void committedDoorBoundaries()` |  |
-| 1822 | 1 | `static HousingInventory.Key lateHome()` |  |
-| 1823 | 1 | `static HousingChoice.Demand lateDemand(String key, double count, double budget)` |  |
-| 1824 | 20 | `static HousingMarket lateFixture(String label, int stock, List<HousingChoice.Demand> current, List<HousingChoice.Demand> previo...` |  |
-| 1844 | 43 | `static void latePaidFootprints()` |  |
-| 1889 | 1 | **type** `private record FundingFixture(Game game, HousingMarket market, BuildingsTemplate house, BuildingsTemplate s...` |  |
-| 1890 | 3 | `static HousingChoice.Demand fundingDemand(String key, double count, boolean retired, double budget)` |  |
-| 1893 | 24 | `static FundingFixture fundingFixture(String label, List<HousingChoice.Demand> demand, boolean pair, boolean cheap)` |  |
-| 1917 | 24 | `static void fundedPressureAndForecast()` |  |
-| 1942 | 29 | `static void coalescedSponsored()` |  |
-| 1971 | 43 | `static void sharingForecastSources()` |  |
-| 2014 | 22 | `static void crossClassPaidExcess()` |  |
-| 2036 | 35 | `static void savedContractModes() throws Exception` |  |
-| 2071 | 10 | `public static void main(String[] args) throws Exception` |  |
-| 2081 | 9 | `static void smallProfile(StringBuilder report)` |  |
+| 675 | 11 | `static void studentFacility()` |  |
+| 686 | 35 | `static void scarceFreeHost()` |  |
+| 721 | 45 | `static void fundedHost()` |  |
+| 766 | 5 | `static double[] cardPositions(HouseholdBalance balances)` |  |
+| 771 | 15 | `static void retiredRoom()` |  |
+| 786 | 4 | `static void holdHousingFixture(Game g)` |  |
+| 790 | 66 | `static void loadedDoorCensus() throws Exception` |  |
+| 857 | 175 | `static void causedStrandedDebtContinuation() throws Exception` | A paid Bank mortgage, vacant-title closure, then the real capacity/share writer and native twins. |
+| 1033 | 30 | `static void savingHousingBudget()` |  |
+| 1063 | 19 | `static void cardHousingBudget()` |  |
+| 1082 | 33 | `static void aggregatePackingRemainder()` |  |
+| 1115 | 36 | `static void familyHostReservation()` |  |
+| 1152 | 9 | `static boolean withinLine(HousingMarket market, HousingChoice.Result result)` | Every class's occupied doors hold at most their census line of people (HousingChoice.line, RES3c). |
+| 1161 | 32 | `static void writeReport(StringBuilder report, Game g, String label, Map<Integer, Long> starts, Map<Integer, Long> completions, ...` |  |
+| 1193 | 74 | `static void city(StringBuilder report, boolean historical) throws Exception` |  |
+| 1267 | 34 | `static void retainedFundedGuest()` |  |
+| 1302 | 9 | `static Game oneHouseTown(String scratch)` | A founded town a year on for its household cells, its homes taken down and one House left: the only door standing. |
+| 1311 | 1 | `static double held(Household c)` |  |
+| 1319 | 47 | `static void boardOwedAtTheClearing()` | REV-RES3b P1-1 and P1-4: a boarder owes its host board, half the door's ask, billed to no landlord, and the clearing moves no money (the next month's settlement bills it with the rents, boardWithTheRents()); and the c... |
+| 1367 | 4 | `static Game twin(Game g)` | A loaded twin of a game saved to slot 10 of its scratch folder. |
+| 1372 | 4 | `static void play(Game g, int months)` | The game's own months. |
+| 1376 | 4 | `static void saveTen(Game g)` |  |
+| 1380 | 1 | `static HousingMarket marketOf(Game g)` |  |
+| 1382 | 5 | `static boolean audited(Game g)` | The month's two audits closed, the pools' and the households' own, as HousingDoorCheck reads them. |
+| 1388 | 4 | `static double gap(Map<String, Double> a, Map<String, Double> b)` | The largest gap between two maps of money, key by key (a key one lacks reads zero). |
+| 1405 | 95 | `static void boardWithTheRents()` | REV-RES3b on 0925f4661: the board goes the rents' own way, through the game's own months. |
+| 1506 | 32 | `static void boardThroughAReform()` | REV-RES3b on 19fcb37f0, P1 2, played through (REV-RES3b on 0925f4661: its fixture settled the original city, not the loaded one). |
+| 1544 | 21 | `static void trimHeldToStock()` | REV-RES3b P1-3: the trim to the standing stock (HousingMarket.holdToStock(), overcrowding()'s) cannot throw. |
+| 1565 | 54 | `static void stagedHousingStocks()` |  |
+| 1621 | 8 | `static HouseholdAccounts paidHousingRow(int row, double people, double income, double fees)` | An actually paid non-wage row and its billed source population, before the next census. |
+| 1629 | 36 | `static void stagedHousingFlows()` |  |
+| 1665 | 34 | `static void carriedStudentService()` |  |
+| 1700 | 30 | `static void rentCommitmentBudgets()` |  |
+| 1732 | 48 | `static void independentDoorPressure()` |  |
+| 1781 | 39 | `static void committedDoorBoundaries()` |  |
+| 1821 | 1 | `static HousingInventory.Key lateHome()` |  |
+| 1822 | 1 | `static HousingChoice.Demand lateDemand(String key, double count, double budget)` |  |
+| 1823 | 20 | `static HousingMarket lateFixture(String label, int stock, List<HousingChoice.Demand> current, List<HousingChoice.Demand> previo...` |  |
+| 1843 | 43 | `static void latePaidFootprints()` |  |
+| 1888 | 1 | **type** `private record FundingFixture(Game game, HousingMarket market, BuildingsTemplate house, BuildingsTemplate s...` |  |
+| 1889 | 3 | `static HousingChoice.Demand fundingDemand(String key, double count, boolean retired, double budget)` |  |
+| 1892 | 24 | `static FundingFixture fundingFixture(String label, List<HousingChoice.Demand> demand, boolean pair, boolean cheap)` |  |
+| 1916 | 24 | `static void fundedPressureAndForecast()` |  |
+| 1941 | 29 | `static void coalescedSponsored()` |  |
+| 1970 | 43 | `static void sharingForecastSources()` |  |
+| 2013 | 22 | `static void crossClassPaidExcess()` |  |
+| 2035 | 35 | `static void savedContractModes() throws Exception` |  |
+| 2070 | 10 | `public static void main(String[] args) throws Exception` |  |
+| 2080 | 9 | `static void smallProfile(StringBuilder report)` |  |
 
