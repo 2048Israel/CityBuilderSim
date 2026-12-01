@@ -192,7 +192,58 @@ public final class HousingChoiceCheck {
         near("...nor does a sitter past the census line",HousingChoice.clear(List.of(seven),List.of(home),held,8,true,Set.of(grown)).kept(),0);
     }
 
+    /** A paid door's subtraction residue must not change the free host places' rationing. */
+    static void emergencyRounding() {
+        System.out.println("--- a rounding residue is nobody in an emergency (HCT1) ---");
+        try {
+            Game game=new Game(GameFiles.scratch("hct1-emergency-rounding"));
+            double gap=0;
+            for(double occupied:new double[]{1,Math.nextDown(1.0),1-4*FamilyModel.packingRounding(1)}) {
+                var host=o("host",1,2,40,1,0,false,10);
+                var full=new HousingChoice.Offer(new HousingInventory.Key(900,"full"),1,4,1,70,1,0,false,10,0);
+                var demands=List.of(d("host",1,1,0,0,10),d("resident",occupied,4,0,0,10),
+                        d("poor",1,1,0,0,0),d("funded",1,1,0,0,10));
+                var leases=List.of(new HousingChoice.Lease("host",host.key(),1,10),
+                        new HousingChoice.Lease("resident",full.key(),occupied,10*occupied));
+                var market=new HousingMarket();
+                for(var entry:Map.<String,Object>of("demand",demands,"offers",List.of(host,full),
+                        "result",new HousingChoice.Result(leases,0,1+occupied,0,0,0,2)).entrySet()) {
+                    var field=HousingMarket.class.getDeclaredField(entry.getKey());field.setAccessible(true);field.set(market,entry.getValue());
+                }
+                var method=HousingMarket.class.getDeclaredMethod("emergencyDoubling",Game.class);method.setAccessible(true);method.invoke(market,game);
+                var placed=market.result();
+                if(1-occupied<=FamilyModel.packingRounding(1)) {
+                    gap=Math.max(gap,Math.abs(count(placed,"poor",null)-.25));
+                    gap=Math.max(gap,Math.abs(count(placed,"funded",null)-.25));
+                    near("free guests retain one household between them",placed.leases().stream().filter(l->l.cell().equals("poor")||l.cell().equals("funded")).mapToDouble(HousingChoice.Lease::households).sum(),1);
+                    near("a paid residue creates no extra rent",placed.leases().stream().mapToDouble(HousingChoice.Lease::bill).sum(),10+10*occupied);
+                } else check("a vacant share beyond packing rounding remains a real paid offer",
+                        placed.leases().stream().filter(l->l.cell().equals("funded")).mapToDouble(HousingChoice.Lease::bill).sum()>0);
+                check("emergency rounding keeps the resident's household and rent to the bit",
+                        placed.leases().stream().filter(l->l.cell().equals("resident")).anyMatch(l->l.households()==occupied&&l.bill()==10*occupied));
+                check("emergency leases never consume more doors than stand",count(placed,null,null)<=2);
+                near("every guest is placed or remains counted",placed.leases().stream().mapToDouble(HousingChoice.Lease::households).sum()+placed.unplaced(),3+occupied);
+            }
+            near("one ULP of a paid door cannot change either free guest's share",gap,0);
+        } catch(ReflectiveOperationException e) {throw new AssertionError(e);}
+    }
+
+    static void groupingBoundaries() {
+        System.out.println("--- grouping money never crosses a hard budget boundary (HCT1) ---");
+        double budget=.64363697222816;
+        var good=o("within",1,2,40,1,0,false,Math.nextDown(budget));
+        var dear=o("beyond",1,2,40,1,0,false,Math.nextUp(budget));
+        var result=clear(List.of(d("buyer",1,1,0,0,budget)),List.of(good,dear));
+        near("an adjacent affordable ask keeps its full eligible demand",count(result,"buyer","within"),1);
+        check("an adjacent unaffordable ask is never funded",count(result,null,"beyond")==0);
+        result=clear(List.of(d("low",1,1,0,0,budget),d("high",1,1,0,0,Math.nextUp(budget))),List.of(dear));
+        check("an adjacent budget below the ask gets no lease",count(result,"low",null)==0);
+        near("the adjacent budget that can pay keeps the home",count(result,"high",null),1);
+    }
+
     public static void main(String[] args){
+        emergencyRounding();
+        groupingBoundaries();
         tenureFollowsThePeople();
         mixedContracts();
         paidExcessContracts();

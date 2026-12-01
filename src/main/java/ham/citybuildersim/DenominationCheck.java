@@ -263,6 +263,8 @@ public class DenominationCheck {
         quiet = new PrintStream(new OutputStream() { @Override public void write(int b) { } });
         Path root = TempDirs.create("denomcheck");
 
+        housingOrderUnits();
+
         /* ============ 1. THE UNIT ============ */
         out.println("--- what a reform does to the unit ---");
 
@@ -1275,6 +1277,48 @@ public class DenominationCheck {
     static int emptyHolding = 0;
     /** ...and the same, as it stood right after the reform. */
     static int emptyHeldAfterReform = -1;
+    /** HCT1: a last digit in nominal money cannot give a cell priority over its equivalent neighbours. */
+    static void housingOrderUnits() {
+        out.println("--- housing's served order is independent of its money unit (HCT1) ---");
+        double budget = Double.valueOf("0x1.498ac9046ed03p-1");
+        double normalGap=0, emergencyGap=0, offerGap=0, billGap=0;
+        for (double factor : new double[]{1,10,100,1000,1e6}) for (int month=0;month<24;month++) {
+            var demands = new java.util.ArrayList<HousingChoice.Demand>();
+            for (int i=0;i<3;i++) demands.add(new HousingChoice.Demand("family-"+i,1,2,0,false,0,false,
+                    (i==0?budget:Math.nextUp(budget))/factor));
+            demands.add(new HousingChoice.Demand("rival",3,2,0,false,1,false,2*budget/factor));
+            var home = new HousingChoice.Offer(new HousingInventory.Key(900,"normal"),3,2,1,40,1,0,false,budget/4/factor,0);
+            var normal = HousingChoice.clear(demands,java.util.List.of(home),java.util.List.of(),month,false);
+            double each = normal.leases().stream().filter(l->l.cell().equals("family-0")).mapToDouble(HousingChoice.Lease::count).sum();
+            for (int i=1;i<3;i++) {
+                String cell="family-"+i;
+                normalGap=Math.max(normalGap,Math.abs(each-normal.leases().stream().filter(l->l.cell().equals(cell)).mapToDouble(HousingChoice.Lease::count).sum()));
+            }
+            for (var l:normal.leases()) billGap=Math.max(billGap,Math.abs(l.bill()*factor-l.count()*budget/4));
+
+            // The adult first prefers the family door; the residual completion must move it to the compact door.
+            var emergency = HousingChoice.clear(java.util.List.of(
+                    new HousingChoice.Demand("adult",1,2,0,false,0,false,4*budget/factor),
+                    new HousingChoice.Demand("large-a",1,6,3,false,0,false,budget/factor),
+                    new HousingChoice.Demand("large-b",1,6,3,false,0,false,Math.nextUp(budget)/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"compact"),1,2,0,32,1,0,false,budget/4/factor,0),
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"family"),1,4,2,70,1,0,false,budget/4/factor,0)),java.util.List.of(),month);
+            double a=emergency.leases().stream().filter(l->l.cell().equals("large-a")).mapToDouble(HousingChoice.Lease::count).sum();
+            double b=emergency.leases().stream().filter(l->l.cell().equals("large-b")).mapToDouble(HousingChoice.Lease::count).sum();
+            emergencyGap=Math.max(emergencyGap,Math.max(Math.abs(a-.5),Math.abs(b-.5)));
+
+            var offered = HousingChoice.clear(java.util.List.of(new HousingChoice.Demand("buyer",1,2,0,false,0,false,4*budget/factor)),java.util.List.of(
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"offer-a"),1,2,1,40,1,0,false,budget/factor,budget/2/factor),
+                    new HousingChoice.Offer(new HousingInventory.Key(900,"offer-b"),1,2,1,40,1,0,false,Math.nextUp(budget)/factor,Math.nextUp(budget/2)/factor)),java.util.List.of(),month,false);
+            for (var l:offered.leases()) offerGap=Math.max(offerGap,Math.abs(l.count()-.5));
+            if(offered.leases().size()!=2)offerGap=1;
+        }
+        close("equivalent budget sums share normal homes in every unit and month",normalGap,0,1e-12);
+        close("the completion pass shares emergency homes in every unit and month",emergencyGap,0,1e-12);
+        close("equivalent rents and recurring costs share offered homes in every unit",offerGap,0,1e-12);
+        close("grouping retains every actual lease's rent in its original unit",billGap,0,1e-12);
+    }
+
     static int looks = 0, looksWithEmpty = 0, cellsFolded = 0;
 
     /** Both cities a month at a time, each scanned after every month. */
