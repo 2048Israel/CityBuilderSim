@@ -2,7 +2,7 @@
 
 Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**289 harness files, 35,027 labelled assertions.** AllChecks runs 289 of them.
+**289 harness files, 35,028 labelled assertions.** AllChecks runs 289 of them.
 
 ## Which harnesses read which class
 
@@ -18702,7 +18702,7 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L3068 fixture: with bonds laid on, a sector holds bonds beside its loans and one holds bonds alone
   - L3073 ...and every sector's figure, its bonds added, is getPrincipal() to the bit
 
-## HomeMarketCheck.java - 1244 labelled assertions
+## HomeMarketCheck.java - 1245 labelled assertions
 
 > Owning a home: the underwriting of a household mortgage, and the sharing of a
 > market's homes among the households that can afford more than one (HO1).
@@ -19764,211 +19764,212 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L5683 ...and it has come to V_L, from below, after 100 months (the gap shrinks by 1/QUOTE_LAG a month)
   - L5684 ...the gap left is (1 - 1/QUOTE_LAG)^100 of what it was
   - L5694 a quote AT V_L lists nothing, with nobody asking it holds, to the bit, for a year
-  - L5704 fixture: Real Estate holds none of the class (
-  - L5705 a quote OVER V_L with no home of Real Estate's to list, nothing sought: it holds for a year
-  - L5712 fixture: a freehold class of Real Estate's, standing
-  - L5717 fixture: its V_L is a price and the pressure of a thousand households is full (
-  - L5739 a thousand funded households look for a class Real Estate does not list: nothing is listed, nothing is bought (a shadow offers no home)
-  - L5740 ...the demand is read: each month the quote steps up by EPS / QUOTE_LAG of the full pressure, more than the lean to V_L alone (
-  - L5741 ...the class comes to market in the month after its quote passes V_L (
-  - L5747 fixture: rents at half, the home is worth less let (
-  - L5748 ...and what Real Estate would take is its cost
-  - L5756 fixture: households whose savings buy at .97 of the cost and not at the cost (
-  - L5762 a thousand households that could pay the quote and not the cost: the quote holds, nothing listed (nobody would sell to them)
-  - L5777 ...and a thousand that could pay the cost move it up, month by month, and the class comes to market once its quote is over its cost and not before (month
-  - L5783 fixture: a second class of Real Estate's, to hold and not list
-  - L5791 a listed class and an unlisted one beside it: the households buy exactly what is listed (20), nothing from the shadow
-  - L5792 ...every purchase is of a real listing (
-  - L5799 fixture: a freehold class
-  - L5815 fixture:
-  - L5816 a class is weighed at its MAX_LOTS cheapest lots (
-  - L5817 ...those are the cheapest ones, wherever they stand in the list: each sold out, the dearer ones not touched
-  - L5825 ...and households whose savings reach only the cheapest lot buy it, the last of
-  - L5838 31. Real Estate's cash flow statement explains the homes: what the households paid it and what it paid the sellers who must, over sixty-six months of a city ...
-  - L5884 fixture: the households bought from Real Estate in at least three of the months and Real Estate bought from the sellers who must in at least one
-  - L5885 every loan a closing made is on its month's contract: what each position owes and pays is the sum of its contracts', and a home that owes nothing is on none (
-  - L5886 every sector's cash flow statement explained its till in every month (the first that did not:
-  - L5887 ...the books carry the month's homes sold and bought as the market struck them (
-  - L5888 ...and without those two lines the months that traded are out of the books' reach (
-  - L5891 the statement's two lines are the books' (homes sold
-  - L5893 ...and the sections and the cash at the start are the cash at the end, with nothing not accounted for
-  - L5901 32. a home waiting for a buyer still owes its loan, and the bank's book carries it: forty-eight months of sellers no one pays, and no month of its equity une...
-  - L5935 fixture: the households' homes waited for a buyer with a loan owed on them in at least three months (
-  - L5936 the bank's home book is the owners' loans and the loans on homes waiting, every month (off in
-  - L5937 ...and its equity is its paid-in, retained and preferred parts in every month: no loan left it when a family died or left, and none came back unexplained (
-  - L5938 ...a book without the homes waiting would leave those months out by the loans on them (
-  - L5939 fixture: the owners reimbursed Real Estate's costs in at least a year of months (
-  - L5940 ...bills it had paid for them, in as many (
-  - L5941 ...and no sales tax is charged on the bills it paid for them, and it is on its own service and on what it lets and sells besides (off in
-  - L5947 33. a home a family owns is not the landlords' to sell to the city: a buy-out reaches the structures Real Estate still holds whole, is refused with its words...
-  - L5961 fixture: families own homes in a kind of building whose other structures are the landlords' whole (
-  - L5968 fixture: pulling down every one that stands would take a family's home (
-  - L5970 what may go is what Real Estate's titles still make whole, and one more would not be (
-  - L5972 ...a building with no homes in it may all go: nobody's title stands in the way
-  - L5974 ...and it is what the city may buy out
-  - L5978 a buy-out of one more is refused, in its words, and nothing is paid (
-  - L5982 ...and more than stand is refused as it was: not that many standing
-  - L5983 ...and the city buys out every one that is the landlords' (
-  - L5986 ...and no second order in the month reaches a family's home: none is left to order
-  - L5991 the month starts and the buildings close:
-  - L5994 ...and every home the families and their estates hold still stands, the titles as they were (
-  - L6002 34. a home newly in default was billed its month, and its sale claims it once; an opening cohort accrues a month, an owner gone before the bills in its cohort
-  - L6011 fixture: a freehold class stands
-  - L6028 fixture: the class charges a tax and an owner's cost (
-  - L6034 the opening cohort, the new default's and the leaver's are three rows
-  - L6036 the new default: a ninth of the homes behind
-  - L6037 ...claims the arrears it brought and not a cent of the month it was billed (interest
-  - L6039 the opening cohort: exactly a month's interest more
-  - L6040 ...a month's tax and costs on its homes
-  - L6041 the leaver's homes, whose owner nobody billed this month: a month's interest, in the cohort
-  - L6042 ...and a month's tax and costs
-  - L6047 the month after, the default is an opening cohort: one month of its own more
-  - L6048 ...its tax and costs too
-  - L6049 ...and the older one's, one month a month
-  - L6066 35. the bank's room for home loans is one for both kinds: rationed together, and consumed as they close
-  - L6071 fixture: the funding is what binds, a thousand for either kind (
-  - L6072 six hundred insured leaves four hundred uninsured
-  - L6073 ...and six hundred uninsured four hundred insured
-  - L6074 ...a loan of either past that is refused, one at it is not
-  - L6077 ...and the bank that lent it, its book not struck again, reads the same
-  - L6080 ...until the book is struck with it
-  - L6083 where the capital binds the uninsured, an insured loan, which ties up none, takes nothing from its room
-  - L6085 ...and an uninsured one takes its whole
-  - L6090 fixture: a bank whose leverage requirement binds
-  - L6091 the leverage room is one too: a loan of either kind leaves the other the rest
-  - L6092 ...uninsured as insured
-  - L6096 fixture: two cells ask for the same listing, at the 5% tier (insured) and the 20% tier (not)
-  - L6105 fixture: either kind's loans fit the room alone, the two together do not (
-  - L6108 fixture: the bank's room for either kind is it
-  - L6110 what it lent on the month's homes is its room, and no more
-  - L6111 ...each cell's asks cut alike (
-  - L6112 ...and the bank's room is spent
-  - L6118 the month's closing in aggregate lends the same to the cent
-  - L6127 asks past the room, unrationed: the first closes whole and the second, past what it left, not at all (
-  - L6128 ...and the bank lent no more than its room (
-  - L6130 ...nor does a closing on its own, the book not struck again, find the room a second time
-  - L6154 36. the facility's owners pay for it: the fees are the shared budget and the management less the bays' receipts, and no deficit gathers that nobody is billed...
-  - L6162 fixture: a common recipe with a facility stands with homes to sell
-  - L6172 the facility's carry its owners are billed on is its share of the repairs, the service, the power and the water, no property tax
-  - L6177 with no bay let, the fee a first buyer is underwritten at is its weight of the budget and the whole facility (
-  - L6181 ...so the income it must have is higher than the building's budget alone would ask, by the credit's half and the cash's whole of it
-  - L6184 five homes are sold
-  - L6188 the five owners are billed their weights of both
-  - L6191 the facility's account takes nothing and pays nothing: the owners' share of its carry is its call (
-  - L6195 the fees pay the budget and the call, to Real Estate, at cost
-  - L6196 ...which is booked to it
-  - L6197 ...nothing is left owed or held
-  - L6217 twenty-four months of receipts between nothing and twelve times the carry: the owners' fees and their share of the receipts are what they owed, plus what is ...
-  - L6219 ...a call never came to more than a month's due (
-  - L6228 receipts that stay: the owners' fees are the budget and the management less the parking's receipts
-  - L6230 ...with nothing owed and nothing held
-  - L6238 half the fees unpaid: both the homes' account and the facility's stay owed, in their shares
-  - L6240 ...and the next fees carry both
-  - L6244 ...paid, nothing is owed
-  - L6248 fixture: a month unpaid is owed
-  - L6252 fixture: Real Estate buys the five back, at its bid
-  - L6254 the call is Real Estate's to itself: nothing is owed
-  - L6260 37. a title is its home and its weight of the facility: a project's titles are its whole capital, and one sold out leaves Real Estate nothing of it
-  - L6287 fixture:
-  - L6288 the homes' own capital and their weights of the facility are the whole project's, structure and land
-  - L6289 ...and so is what the market counts a project's titles at, to the last cent of it
-  - L6290 a house's title is its whole project's
-  - L6291 a class's quote opens at its title's capital, the facility in it
-  - L6295 fixture: a common recipe with a facility to sell out of
-  - L6303 fixture: Real Estate's debt is secured on its titles, none under construction
-  - L6308 before a sale no home is held elsewhere
-  - L6316 fixture:
-  - L6320 half of a class sold: the titles' share of the projects is held elsewhere
-  - L6321 ...and the debt on that share of its collateral is repaid
-  - L6326 every home of the recipe sold: the whole of the projects is its owners', the facility's land and structure in it
-  - L6327 ...what they paid over what the projects cost is the gain, the facility's capital sold once
-  - L6328 ...the owners are assessed on all of it
-  - L6332 ...and billed it, title by title
-  - L6333 ...and the receipts and the costs of the facility are theirs, all of them
-  - L6334 ...and the mortgages are down by the projects' whole share of the collateral, the facility released with its titles
-  - L6335 ...with nothing of the debt that was paid counted against what is left
-  - L6343 fixture: it sold every other home it had (
-  - L6344 the last title released the last of the mortgages (
-  - L6347 ...and nothing of any project is on its roll (at most
-  - L6361 38. what a manager does is its sale, what it pays on for an owner is not: the sales tax on the one, none on the other
-  - L6369 fixture: a common recipe with a facility and a house stand with homes to sell
-  - L6376 fixture: the city taxes sales (
-  - L6377 the manager's bill for its people, less its sales tax, is what it pays them
-  - L6382 fixture: five homes are sold
-  - L6391 the owners' corporation pays its manager for everything
-  - L6392 ...of which its people's work, the homes' and the facility's, is its own sale
-  - L6393 ...that leaves it, after the sales tax, what it paid them
-  - L6394 ...and the rest is others' bills it paid for them and is paid back: the repairs, the power and the water, to the dollar
-  - L6401 half the fees paid: half of its service is paid
-  - L6402 ...the other half is in the calls
-  - L6408 ...and the next month pays it with its own: a month and a half's service
-  - L6409 ...nothing of it left in the calls
-  - L6416 what the bays' receipts pay for the facility is told apart alike
-  - L6422 a house has nobody to manage it: what its owner pays back is its builders' and utilities' bills, not Real Estate's sale
-  - L6428 the month's sales tax is struck on what Real Estate sold, and not on what it paid on
-  - L6429 ...which is some and not all of what it was paid (
-  - L6527 43. a household lives in one home: what a cell has over it once its people have moved is sold for it
-  - L6536 fixture: the couples' cell is
-  - L6537 it keeps a home a household, and no more (
-  - L6538 ...of each kind its share
-  - L6540 the rest is spare, the cell's, of each kind its share (
-  - L6542 a wedding
-  - L6543 ...nothing of it an estate's or out of the city, and what is owed on a home lost is the cell's still
-  - L6547 ...its loans are the loans of the homes it keeps
-  - L6548 taking the spare homes clears them
-  - L6552 a save of it is read back, home for home
-  - L6558 a thousand times the households, a thousand times the spare homes and no more rows; a hundredth of the money in a unit a hundred times it
-  - L6568 the census a quote reads has no more of them than that (
-  - L6576 a cell with a home for
-  - L6602 fixture: four flatshares were made of twenty singles
-  - L6603 ...nobody's home moves with them
-  - L6604 the singles who live alone hold every home there was, every figure of it, and what is owed on those lost; the flats none, and nothing is sold (
-  - L6608 ...their loans are those loans on their contracts
-  - L6611 ...and when the flats are given up each has what each had: no ratchet
-  - L6621 five of fifty single adults marry while the flats go from two to three: the wed bring a tenth of the homes, the singles keep the rest (
-  - L6623 ...and nothing is lost
-  - L6633 twenty owners, five of them alone and nine flats: a home each, and six sold for the flats (
-  - L6635 ...nothing of it lost
-  - L6638 ...and the flats' homes are the singles' again when they are given up
-  - L6644 nobody alone: the ten flats hold a home each and ten are sold
-  - L6646 ...nothing of it lost
-  - L6656 another tier's singles and flats are another's
-  - L6667 42. the cheap search is the search: the regions, the reach, the sharing, the tenancies, a default, a month's move and the contracts' arrays are what they say...
-  - L6720 the regions of 240 cells are those of every cut of savings by every cut of income (
-  - L6721 ...each with the mass the slow sum gives it
-  - L6722 the sets of homes a cell can afford are its regions with the down payments put together (
-  - L6723 ...and with the part of it that puts down each tier of each home
-  - L6724 an offer is in reach when the closed forms say so
-  - L6741 a set far up the tail keeps its digits (down to
-  - L6755 ...and at the line itself, within a billionth of a percent on both sides (
-  - L6804 a home that is its tenants' alone goes to them as if each tenancy asked by itself (
-  - L6805 ...and as many are left wanting
-  - L6812 fixture: four classes stand
-  - L6839 fixture: the cell buys some of what is listed, its tenants their own homes among it (
-  - L6840 a cell of five tenancies buys what five cells of one do, by listing and by tier
-  - L6852 ...and those who found none are told to the same classes (
-  - L6857 fixture: the home that is its tenants' alone is the one all would take first
-  - L6859 ...in fewer requests (
-  - L6869 what a dollar stands at on each contract is in the arrays when it is made
-  - L6871 ...after a month's payments
-  - L6874 ...in every month of a term, its renewals and the last payment of one
-  - L6876 ...when the repaid are freed
-  - L6879 ...when they are cleared
-  - L6881 ...and when a save's are put back
-  - L6916 the sums over a position's loans are each loan's on its contract added up, and one repaid is dropped
-  - L6917 a default without a pass over the loans is the share taken out, floored and struck again
-  - L6918 ...and a cell's average of what it had and what came is the same in place
-  - L6928 fixture: a position moved and defaulted on since its sums were struck, which a strike would move by a rounding
-  - L6932 a position that has come down to less than a billionth of what its list was is struck in the list itself
-  - L6940 a loan made to a position that has moved is what was lent, whatever its list is times (
-  - L6945 ...and what its month's principal would bear unpaid is its loans' (
-  - L6950 what a save read back holds is what stood, to the bit: the loans, what they are times (
-  - L6953 ...and is billed as what stood is, to the bit
-  - L6962 ...a row whose sums are none is struck from its loans
-  - L6963 ...and one whose sums are not its loans'
-  - L6965 ...a row of before the figure is times one
-  - L6974 a cell's homes behind of which less than a billionth of one would default are kept: nothing moves
-  - L6977 ...and of more they default
+  - L5705 fixture: Real Estate holds none of the class (
+  - L5706 a quote OVER V_L with no home of Real Estate's to list, nothing sought: it holds for a year
+  - L5707 ...and where it holds none the year's mean of its empty homes stands as it was, a number (
+  - L5714 fixture: a freehold class of Real Estate's, standing
+  - L5719 fixture: its V_L is a price and the pressure of a thousand households is full (
+  - L5741 a thousand funded households look for a class Real Estate does not list: nothing is listed, nothing is bought (a shadow offers no home)
+  - L5742 ...the demand is read: each month the quote steps up by EPS / QUOTE_LAG of the full pressure, more than the lean to V_L alone (
+  - L5743 ...the class comes to market in the month after its quote passes what Real Estate would take, V_L here (
+  - L5749 fixture: rents at half, the home is worth less let (
+  - L5750 ...and what Real Estate would take is its cost
+  - L5758 fixture: households whose savings buy at .97 of the cost and not at the cost (
+  - L5764 a thousand households that could pay the quote and not the cost: the quote holds, nothing listed (nobody would sell to them)
+  - L5779 ...and a thousand that could pay the cost move it up, month by month, and the class comes to market once its quote is over its cost and not before (month
+  - L5785 fixture: a second class of Real Estate's, to hold and not list
+  - L5793 a listed class and an unlisted one beside it: the households buy exactly what is listed (20), nothing from the shadow
+  - L5794 ...every purchase is of a real listing (
+  - L5801 fixture: a freehold class
+  - L5817 fixture:
+  - L5818 a class is weighed at its MAX_LOTS cheapest lots (
+  - L5819 ...those are the cheapest ones, wherever they stand in the list: each sold out, the dearer ones not touched
+  - L5827 ...and households whose savings reach only the cheapest lot buy it, the last of
+  - L5840 31. Real Estate's cash flow statement explains the homes: what the households paid it and what it paid the sellers who must, over sixty-six months of a city ...
+  - L5886 fixture: the households bought from Real Estate in at least three of the months and Real Estate bought from the sellers who must in at least one
+  - L5887 every loan a closing made is on its month's contract: what each position owes and pays is the sum of its contracts', and a home that owes nothing is on none (
+  - L5888 every sector's cash flow statement explained its till in every month (the first that did not:
+  - L5889 ...the books carry the month's homes sold and bought as the market struck them (
+  - L5890 ...and without those two lines the months that traded are out of the books' reach (
+  - L5893 the statement's two lines are the books' (homes sold
+  - L5895 ...and the sections and the cash at the start are the cash at the end, with nothing not accounted for
+  - L5903 32. a home waiting for a buyer still owes its loan, and the bank's book carries it: forty-eight months of sellers no one pays, and no month of its equity une...
+  - L5937 fixture: the households' homes waited for a buyer with a loan owed on them in at least three months (
+  - L5938 the bank's home book is the owners' loans and the loans on homes waiting, every month (off in
+  - L5939 ...and its equity is its paid-in, retained and preferred parts in every month: no loan left it when a family died or left, and none came back unexplained (
+  - L5940 ...a book without the homes waiting would leave those months out by the loans on them (
+  - L5941 fixture: the owners reimbursed Real Estate's costs in at least a year of months (
+  - L5942 ...bills it had paid for them, in as many (
+  - L5943 ...and no sales tax is charged on the bills it paid for them, and it is on its own service and on what it lets and sells besides (off in
+  - L5949 33. a home a family owns is not the landlords' to sell to the city: a buy-out reaches the structures Real Estate still holds whole, is refused with its words...
+  - L5963 fixture: families own homes in a kind of building whose other structures are the landlords' whole (
+  - L5970 fixture: pulling down every one that stands would take a family's home (
+  - L5972 what may go is what Real Estate's titles still make whole, and one more would not be (
+  - L5974 ...a building with no homes in it may all go: nobody's title stands in the way
+  - L5976 ...and it is what the city may buy out
+  - L5980 a buy-out of one more is refused, in its words, and nothing is paid (
+  - L5984 ...and more than stand is refused as it was: not that many standing
+  - L5985 ...and the city buys out every one that is the landlords' (
+  - L5988 ...and no second order in the month reaches a family's home: none is left to order
+  - L5993 the month starts and the buildings close:
+  - L5996 ...and every home the families and their estates hold still stands, the titles as they were (
+  - L6004 34. a home newly in default was billed its month, and its sale claims it once; an opening cohort accrues a month, an owner gone before the bills in its cohort
+  - L6013 fixture: a freehold class stands
+  - L6030 fixture: the class charges a tax and an owner's cost (
+  - L6036 the opening cohort, the new default's and the leaver's are three rows
+  - L6038 the new default: a ninth of the homes behind
+  - L6039 ...claims the arrears it brought and not a cent of the month it was billed (interest
+  - L6041 the opening cohort: exactly a month's interest more
+  - L6042 ...a month's tax and costs on its homes
+  - L6043 the leaver's homes, whose owner nobody billed this month: a month's interest, in the cohort
+  - L6044 ...and a month's tax and costs
+  - L6049 the month after, the default is an opening cohort: one month of its own more
+  - L6050 ...its tax and costs too
+  - L6051 ...and the older one's, one month a month
+  - L6068 35. the bank's room for home loans is one for both kinds: rationed together, and consumed as they close
+  - L6073 fixture: the funding is what binds, a thousand for either kind (
+  - L6074 six hundred insured leaves four hundred uninsured
+  - L6075 ...and six hundred uninsured four hundred insured
+  - L6076 ...a loan of either past that is refused, one at it is not
+  - L6079 ...and the bank that lent it, its book not struck again, reads the same
+  - L6082 ...until the book is struck with it
+  - L6085 where the capital binds the uninsured, an insured loan, which ties up none, takes nothing from its room
+  - L6087 ...and an uninsured one takes its whole
+  - L6092 fixture: a bank whose leverage requirement binds
+  - L6093 the leverage room is one too: a loan of either kind leaves the other the rest
+  - L6094 ...uninsured as insured
+  - L6098 fixture: two cells ask for the same listing, at the 5% tier (insured) and the 20% tier (not)
+  - L6107 fixture: either kind's loans fit the room alone, the two together do not (
+  - L6110 fixture: the bank's room for either kind is it
+  - L6112 what it lent on the month's homes is its room, and no more
+  - L6113 ...each cell's asks cut alike (
+  - L6114 ...and the bank's room is spent
+  - L6120 the month's closing in aggregate lends the same to the cent
+  - L6129 asks past the room, unrationed: the first closes whole and the second, past what it left, not at all (
+  - L6130 ...and the bank lent no more than its room (
+  - L6132 ...nor does a closing on its own, the book not struck again, find the room a second time
+  - L6156 36. the facility's owners pay for it: the fees are the shared budget and the management less the bays' receipts, and no deficit gathers that nobody is billed...
+  - L6164 fixture: a common recipe with a facility stands with homes to sell
+  - L6174 the facility's carry its owners are billed on is its share of the repairs, the service, the power and the water, no property tax
+  - L6179 with no bay let, the fee a first buyer is underwritten at is its weight of the budget and the whole facility (
+  - L6183 ...so the income it must have is higher than the building's budget alone would ask, by the credit's half and the cash's whole of it
+  - L6186 five homes are sold
+  - L6190 the five owners are billed their weights of both
+  - L6193 the facility's account takes nothing and pays nothing: the owners' share of its carry is its call (
+  - L6197 the fees pay the budget and the call, to Real Estate, at cost
+  - L6198 ...which is booked to it
+  - L6199 ...nothing is left owed or held
+  - L6219 twenty-four months of receipts between nothing and twelve times the carry: the owners' fees and their share of the receipts are what they owed, plus what is ...
+  - L6221 ...a call never came to more than a month's due (
+  - L6230 receipts that stay: the owners' fees are the budget and the management less the parking's receipts
+  - L6232 ...with nothing owed and nothing held
+  - L6240 half the fees unpaid: both the homes' account and the facility's stay owed, in their shares
+  - L6242 ...and the next fees carry both
+  - L6246 ...paid, nothing is owed
+  - L6250 fixture: a month unpaid is owed
+  - L6254 fixture: Real Estate buys the five back, at its bid
+  - L6256 the call is Real Estate's to itself: nothing is owed
+  - L6262 37. a title is its home and its weight of the facility: a project's titles are its whole capital, and one sold out leaves Real Estate nothing of it
+  - L6289 fixture:
+  - L6290 the homes' own capital and their weights of the facility are the whole project's, structure and land
+  - L6291 ...and so is what the market counts a project's titles at, to the last cent of it
+  - L6292 a house's title is its whole project's
+  - L6293 a class's quote opens at its title's capital, the facility in it
+  - L6297 fixture: a common recipe with a facility to sell out of
+  - L6305 fixture: Real Estate's debt is secured on its titles, none under construction
+  - L6310 before a sale no home is held elsewhere
+  - L6318 fixture:
+  - L6322 half of a class sold: the titles' share of the projects is held elsewhere
+  - L6323 ...and the debt on that share of its collateral is repaid
+  - L6328 every home of the recipe sold: the whole of the projects is its owners', the facility's land and structure in it
+  - L6329 ...what they paid over what the projects cost is the gain, the facility's capital sold once
+  - L6330 ...the owners are assessed on all of it
+  - L6334 ...and billed it, title by title
+  - L6335 ...and the receipts and the costs of the facility are theirs, all of them
+  - L6336 ...and the mortgages are down by the projects' whole share of the collateral, the facility released with its titles
+  - L6337 ...with nothing of the debt that was paid counted against what is left
+  - L6345 fixture: it sold every other home it had (
+  - L6346 the last title released the last of the mortgages (
+  - L6349 ...and nothing of any project is on its roll (at most
+  - L6363 38. what a manager does is its sale, what it pays on for an owner is not: the sales tax on the one, none on the other
+  - L6371 fixture: a common recipe with a facility and a house stand with homes to sell
+  - L6378 fixture: the city taxes sales (
+  - L6379 the manager's bill for its people, less its sales tax, is what it pays them
+  - L6384 fixture: five homes are sold
+  - L6393 the owners' corporation pays its manager for everything
+  - L6394 ...of which its people's work, the homes' and the facility's, is its own sale
+  - L6395 ...that leaves it, after the sales tax, what it paid them
+  - L6396 ...and the rest is others' bills it paid for them and is paid back: the repairs, the power and the water, to the dollar
+  - L6403 half the fees paid: half of its service is paid
+  - L6404 ...the other half is in the calls
+  - L6410 ...and the next month pays it with its own: a month and a half's service
+  - L6411 ...nothing of it left in the calls
+  - L6418 what the bays' receipts pay for the facility is told apart alike
+  - L6424 a house has nobody to manage it: what its owner pays back is its builders' and utilities' bills, not Real Estate's sale
+  - L6430 the month's sales tax is struck on what Real Estate sold, and not on what it paid on
+  - L6431 ...which is some and not all of what it was paid (
+  - L6529 43. a household lives in one home: what a cell has over it once its people have moved is sold for it
+  - L6538 fixture: the couples' cell is
+  - L6539 it keeps a home a household, and no more (
+  - L6540 ...of each kind its share
+  - L6542 the rest is spare, the cell's, of each kind its share (
+  - L6544 a wedding
+  - L6545 ...nothing of it an estate's or out of the city, and what is owed on a home lost is the cell's still
+  - L6549 ...its loans are the loans of the homes it keeps
+  - L6550 taking the spare homes clears them
+  - L6554 a save of it is read back, home for home
+  - L6560 a thousand times the households, a thousand times the spare homes and no more rows; a hundredth of the money in a unit a hundred times it
+  - L6570 the census a quote reads has no more of them than that (
+  - L6578 a cell with a home for
+  - L6604 fixture: four flatshares were made of twenty singles
+  - L6605 ...nobody's home moves with them
+  - L6606 the singles who live alone hold every home there was, every figure of it, and what is owed on those lost; the flats none, and nothing is sold (
+  - L6610 ...their loans are those loans on their contracts
+  - L6613 ...and when the flats are given up each has what each had: no ratchet
+  - L6623 five of fifty single adults marry while the flats go from two to three: the wed bring a tenth of the homes, the singles keep the rest (
+  - L6625 ...and nothing is lost
+  - L6635 twenty owners, five of them alone and nine flats: a home each, and six sold for the flats (
+  - L6637 ...nothing of it lost
+  - L6640 ...and the flats' homes are the singles' again when they are given up
+  - L6646 nobody alone: the ten flats hold a home each and ten are sold
+  - L6648 ...nothing of it lost
+  - L6658 another tier's singles and flats are another's
+  - L6669 42. the cheap search is the search: the regions, the reach, the sharing, the tenancies, a default, a month's move and the contracts' arrays are what they say...
+  - L6722 the regions of 240 cells are those of every cut of savings by every cut of income (
+  - L6723 ...each with the mass the slow sum gives it
+  - L6724 the sets of homes a cell can afford are its regions with the down payments put together (
+  - L6725 ...and with the part of it that puts down each tier of each home
+  - L6726 an offer is in reach when the closed forms say so
+  - L6743 a set far up the tail keeps its digits (down to
+  - L6757 ...and at the line itself, within a billionth of a percent on both sides (
+  - L6806 a home that is its tenants' alone goes to them as if each tenancy asked by itself (
+  - L6807 ...and as many are left wanting
+  - L6814 fixture: four classes stand
+  - L6841 fixture: the cell buys some of what is listed, its tenants their own homes among it (
+  - L6842 a cell of five tenancies buys what five cells of one do, by listing and by tier
+  - L6854 ...and those who found none are told to the same classes (
+  - L6859 fixture: the home that is its tenants' alone is the one all would take first
+  - L6861 ...in fewer requests (
+  - L6871 what a dollar stands at on each contract is in the arrays when it is made
+  - L6873 ...after a month's payments
+  - L6876 ...in every month of a term, its renewals and the last payment of one
+  - L6878 ...when the repaid are freed
+  - L6881 ...when they are cleared
+  - L6883 ...and when a save's are put back
+  - L6918 the sums over a position's loans are each loan's on its contract added up, and one repaid is dropped
+  - L6919 a default without a pass over the loans is the share taken out, floored and struck again
+  - L6920 ...and a cell's average of what it had and what came is the same in place
+  - L6930 fixture: a position moved and defaulted on since its sums were struck, which a strike would move by a rounding
+  - L6934 a position that has come down to less than a billionth of what its list was is struck in the list itself
+  - L6942 a loan made to a position that has moved is what was lent, whatever its list is times (
+  - L6947 ...and what its month's principal would bear unpaid is its loans' (
+  - L6952 what a save read back holds is what stood, to the bit: the loans, what they are times (
+  - L6955 ...and is billed as what stood is, to the bit
+  - L6964 ...a row whose sums are none is struck from its loans
+  - L6965 ...and one whose sums are not its loans'
+  - L6967 ...a row of before the figure is times one
+  - L6976 a cell's homes behind of which less than a billionth of one would default are kept: nothing moves
+  - L6979 ...and of more they default
 
 ## HomeRailCheck.java - 44 labelled assertions
 
