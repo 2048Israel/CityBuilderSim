@@ -18,6 +18,19 @@ never came, and were moved here on 2026-10-20.
 
 ---
 
+### 0.9.242 — MKR2, the draw hands over what it says it took, and a residue is no household (PH1) — 2026-11-30, ready, see docs/queue/MKR2-notes.md
+`Markets.draw()` split what it took by `local * stock / held` a maker, so a lone maker gave a step more or less than the draw said
+(one in eleven). It and `quote()` share one `split()`: a shed a draw empties is sold whole, a quote is its draw, and `local` is its
+trades' own sum to the bit. PH1: `Unemployment.reconcile()` put a pool's last digit in the off-EI group, 2^-43 households whose hunger,
+means income and debt ceiling were the next arrivals'; a residue is nobody now and the three go with the people who move. Hunger's share
+is of the people the last sale measured, saved beside everybody here (no floor move). `SpreadPlanner`'s year of margins (CY1) was money
+no reform divided; DenominationCheck's decade parts in `HousingChoice` still (HCT1). With it, OX2: the arrivals' children come with their
+adults (`FamilyModel.arrive`), a month short of adults keeps the established's families with children first: a layoff's greatest excess
+of orphans over its twin falls from 2.013 to 0.604, an arrivals wave's from 10.66 to 0.43. docs/queue/OX2-notes.md. And AP10, the
+auto-builder's share of Ersia's month, 44.4 to 20.6%: a reading of the advice reads the bidders, runs each auction and prices each order
+once (`WorksValue`) and lets them go at its end, and a sale its households can buy whole at the dearest reads no 170-band table. No figure
+moves; `HeldQuotesCheck` (36 mutations) compares every held quote with the bare one. docs/queue/AP10-notes.md.
+
 ### 0.9.241 — NGR1, a new city in a played game is the city founded in a fresh one (with LPM1, FO2, BMD1, UX5) — 2026-11-30, ready, see docs/queue/NGR1-notes.md
 A city founded, or a save loaded, in a game that had played another kept 104 fields of it after a year: the bank's customers and
 equity stood, so its founders' issue was not made, and the cash was 829.30 off at the second month, 9 people at the third.
