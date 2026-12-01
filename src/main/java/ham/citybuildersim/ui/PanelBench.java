@@ -304,7 +304,6 @@ public final class PanelBench {
     /** What the gauges are, said once on the Professions page. */
     public static String gaugesWords() { return ServicesScreen.GAUGES_WORDS; }
 
-    /** How far the page's outer scroller can travel (px): 0 while the body scrolls under a head that stays. */
     /* ===== Services > Utilities and Safety (UX9, slice A3) ===== */
 
     /** A figure of a system's row as the screen works it: its label, value, note and tone. */
@@ -351,6 +350,7 @@ public final class PanelBench {
 
     public static String safetyBooksNothing() { return ServicesScreen.SAFETY_BOOKS_NOTHING; }
 
+    /** How far the page's outer scroller can travel (px): 0 while the body scrolls under a head that stays. */
     public double outerTravel() throws Exception {
         return frame.read(() -> Kept.Places.run(frame.ui.menuScroller));
     }

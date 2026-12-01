@@ -1,8 +1,8 @@
 # UX9 - People, Services, Infrastructure and the Land office in the panel: the notes
 
-Brief: `docs/queue/UX9.md` (UX1's audit 2, its five worst problems; mockup 1). Built on 0.9.239 and merged up to 0.9.242
-(MWT1; bundle B; MKR2, PH1, OX2, AP10) and to `batch/UX10` 3441d8d01, with which it ships (bundle D: this block and UX10's are
-one). The interface, and getters on the model; nothing that moves the city moves (no ensemble).
+Brief: `docs/queue/UX9.md` (UX1's audit 2, its five worst problems; mockup 1). Built on 0.9.239 and merged up to 0.9.243
+(MWT1; bundle B; MKR2, PH1, OX2, AP10; SW2, ARL1, PB1) and to `batch/UX10` 3441d8d01, with which it ships (bundle D: this block
+and UX10's are one; UX10's ship file is folded in and gone). The interface, and getters on the model; nothing that moves the city moves (no ensemble).
 
 ## 1. What was built
 
@@ -42,7 +42,7 @@ Getters added to the model, each with its sentence: `CausesOfDeath` (`KILLED`, `
 | 2 | "Nobody feeds the orphans" a red box 1,470 px down; "87.9% ate less than a basket" in body text; "no school stands" under three empty tracks | ORPHANS and GOING SHORT in People's first row (the food alert is Alerts' own); the sentence is Household money's first line; Education's first line and figure |
 | 3 | Health's, Education's, Utilities' and Safety's books one chart and "details"; Prisons, Transit, Ports charts of zeros | the statements open; one line |
 | 4 | "Build for it", "Build", "Build more" and unlabelled pills; five ring drawings; Roads a Utilities dot; the roads' upkeep in no book of Infrastructure's | `buildFor`; UX4's ring; `getRoadUpkeep()` in Books |
-| 5 | Health's "served" beside "short by" of another figure; Death care's full ground green; berths full in body ink; "$0" police and power with staff on shift | one figure each (the ring's share), `groundFull()` red, full berths WARN, both explained in a line |
+| 5 | The officers on shift 437 (the month's) in the figures and 438 (today's staffing) on the card beside it; Roads' "61% flow" over a curve marked 59%, with highways standing and not a word why; Health's "served" beside "short by" of another figure; Death care's full ground green; berths full in body ink; "$0" police and power with staff on shift | one figure each (the ring's share), `groundFull()` red, full berths WARN, both explained in a line; the officers and the cells are the month's everywhere (`policeFigures`, `cellFigures`), as the cover and the prisoners are; with a highway the Roads page says the curve is the streets' and FLOW every trip's |
 | 6 | 8 px cells (Freight's 30 rows, Household money's grid), causes of death of 2000 in 1900, the pyramid's and the mosaic's cut labels | 10 px and over on every panel page, Freight's table with its heading, the era's causes |
 | F1 | UiSteadyCheck `-services-`, `-infrastructure-` listed red | mended by **UX2** already (the frame's own, `UX2-notes`); both green here, the rows retire with this batch |
 
@@ -66,6 +66,10 @@ Getters added to the model, each with its sentence: `CausesOfDeath` (`KILLED`, `
   number fits; the shares in words add to 100% (largest remainder).
 - ★ **The wide land rows** are 32 px (28) with "short $x" under a price the city cannot pay; `ROW_DEPOSIT_CHARS` 20 to 17.
 - ★ **A pick's tint** is drawn on the ground while the office is shown or its tools are out, and no longer under other pages.
+- ★ **The officers on shift are the month's** (`Crime.getOfficers()`, which the cover is struck on), today's staffing only before the
+  first month; the cells the same.
+- ★ **The Roads curve stays the streets'** with a highway standing, its point on its line (a dot at every trip's flow would hang off
+  the curve), and a line under it names both figures where they round apart.
 - ★ **The panel gives no foot to the toasts** (`ToastRoom.beside()`): they stand over the map, and the page shrank by 49 px and
   moved up to 5 px as one came. UX10's pages have it too.
 
@@ -74,8 +78,8 @@ Utilities › Books is two bars of zero while the founding grid runs free, with 
 
 ## 4. The slices, and what the review changed
 
-Ten slices, one at a time, each reviewed by its diff, its harness run again by me and its pictures looked at; four hit their
-turn limit (A3, B1, C1a, C2a, and D2) and were finished here.
+Ten slices, one at a time, each reviewed by its diff, its harness run again by me and its pictures looked at; five hit their
+turn limit (A3, B1, C1a, C2a and D2) and were finished here.
 
 - **A0** (mine): `PanelPieces`, `PanelBench`, `PanelPagesCheck` 1 to 4, the frame.
 - **A1 Health**: "short by N" came from another figure than the ring; now the ring's. **A2 Education**. **A3 Utilities, Safety**:
@@ -99,4 +103,28 @@ KeptCheck: sections 25 to 27's folds of the books pages are gone with the folds;
 prisons with none) has no fold, by the model's own word; `cityInThePanel` (new) draws the seven pages in the panel month after month,
 reshaped, wide and back, each redraw equal to a page built new.
 
-(results below)
+RESULTS
+
+## 6. Pictures
+
+Six pairs in `docs/studies/ux9/` (its README says what each shows): People, Household money and Health of the big city; the Land
+office, Safety's books and Freight of the young town. Every page of the four tabs, panel and wide, both cities, before and after,
+was drawn and looked at (scratch, named in the README). What the last look found: the two contradictions of item 5 above.
+
+## 7. For the manual
+
+- People, Services, Infrastructure and the Land office open in the panel beside the map; Wide lays a page over the map, Esc folds it.
+- People's first row has ORPHANS, NO HOME and GOING SHORT; the households' grid is behind Wide, a household's books open on its row.
+- Services: a system's card is a row with its served ring; "Build for it" is every page's one build action; the books stand open.
+- Health's causes of death are those that can kill in the year, or killed in the last twelve months.
+- Safety: $0 police with officers on shift is the founding constabulary, which is not on the payroll.
+- Infrastructure has five pages; Books has the roads' upkeep, transit and the ports. With a highway the Roads curve is the streets'
+  and FLOW every trip's, the highways' trips free.
+- The Land office in the panel: the sides are tabs, the offers rows; a click on an offer on the map picks its row; "Pick on the map"
+  lays the buying tools out; an offer the treasury cannot pay says "short $x" and "Fund it".
+
+## 8. Left, and to know
+
+- `docs/notes/known-reds.txt`: the rows `-services-` and `-infrastructure-` (UX9) retire with this ship. UX10's row
+  (`UiSteadyCheck | -government-revenue | UX10`) is not retired by a gate of UX9's: it goes out with the bundle's records.
+- The pictures of `docs/studies/ux9/` are of the branch before the last three words changed (README).
