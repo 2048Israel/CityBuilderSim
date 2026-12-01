@@ -4,7 +4,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 727 files, 779,160 lines, 35,129 methods, 7,869 constants. `GameVersion.VERSION` is "0.9.246", `SAVE_FORMAT` 67.
+**The tree:** 727 files, 779,209 lines, 35,131 methods, 7,870 constants. `GameVersion.VERSION` is "0.9.246", `SAVE_FORMAT` 67.
 
 ## model (298 files)
 
@@ -409,7 +409,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [PartnersPage.java](PartnersPage.md) | 1,189 | 60 | Trade &gt; Partners (WN6; docs/studies/spec-nations.md 8, board 2) and a nation's page behind it: who the city trades with, nation by nation; for a... | 2 |
 | [PeopleScreen.java](PeopleScreen.md) | 5,887 | 257 | The People tab and its second page, Household money. | 6 |
 | [Pieces.java](Pieces.md) | 6,884 | 316 | The small pieces of text and layout every screen is made from: a sentence, an alert, a sub-heading, a grid and its cells, a chip strip, a vitals ba... | 52 |
-| [PlaceBench.java](PlaceBench.md) | 376 | 45 | Placing on the map in the real window, for MapHooksCheck 14: a tile picked on Build's page and its card's button pressed, the pointer put on the ma... | 1 |
+| [PlaceBench.java](PlaceBench.md) | 398 | 47 | Placing on the map in the real window, for MapHooksCheck 14: a tile picked on Build's page and its card's button pressed, the pointer put on the ma... | 1 |
 | [PlaceGhost.java](PlaceGhost.md) | 281 | 20 | The kind being placed on the map: its footprint follows the cursor as a ghost, its tag says "fits" or why not, every one of its kind that stands is... | 3 |
 | [PolicyScreen.java](PolicyScreen.md) | 6,705 | 344 | The Policy tab: every number the city sets for itself - the taxes, the wage floor, the price of money and the promises - each a dial with what it w... | 23 |
 | [RankingsScreen.java](RankingsScreen.md) | 1,779 | 81 | The Rankings tab: the active city on a board of the real world's nations and city regions (or of the nations of its own world), measure by measure,... | 2 |
@@ -607,7 +607,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [MainLineCheck.java](MainLineCheck.md) | 2,032 | 67 | The main line is the railway's run from its gateway to the freight station, the yard nearest the gate arm's end, and it is drawn double where the c... | 2 |
 | [ManufacturingCheck.java](ManufacturingCheck.md) | 779 | 11 | The ninth sector: what the city makes out of its own steel, and ships. | 0 |
 | [MapCheck.java](MapCheck.md) | 16,807 | 460 | The city map's data and painter: the districts add up to the model's counts every month and nothing placed moves, the painter draws each district's... | 15 |
-| [MapHooksCheck.java](MapHooksCheck.md) | 1,887 | 53 | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildi... | 0 |
+| [MapHooksCheck.java](MapHooksCheck.md) | 1,914 | 53 | The map's hooks hold: a click on a building opens its card with its owner told right and the model's own figures, and a page that lights its buildi... | 0 |
 | [MapWaitCheck.java](MapWaitCheck.md) | 1,187 | 45 | Proves that the map never waits for the Earth's picture (MWT1): a tile of the Earth's data that is in memory is handed over, and another is read, w... | 0 |
 | [MarketCheck.java](MarketCheck.md) | 684 | 22 | Verifies the efficient market (EM1, 2026-10-29): one value for a share, every holder reading it, and a price that follows it - each claim on a fixt... | 1 |
 | [MarketClearCheck.java](MarketClearCheck.md) | 880 | 56 | A market that has offers enough gives every buyer its whole bid, and the buyer imports nothing (MKR1); a draw hands over what it says it took (MKR2). | 0 |

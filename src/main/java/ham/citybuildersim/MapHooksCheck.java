@@ -140,9 +140,9 @@ public class MapHooksCheck {
 
     /** How far from its centre the Earth city's steep ground is looked for (plots). */
     static final int STEEP_OUT = 1_000;
-
+    /** Frames drawn with nothing moved, the most months waited for a map whose plots have moved, and the houses opened in each for one whose tile has. */
     /** Frames drawn with nothing moved, and the most months waited for a map whose plots have moved. */
-    static final int STILL_FRAMES = 5, MONTHS_MOVED = 3;
+    static final int STILL_FRAMES = 5, MONTHS_MOVED = 3, MONTHS_BUILT = 6, HOMES_BUILT = 40;
 
     /** The share of the tag's middle that is another colour than the map's under it: its ground is all but opaque. */
     static final double TAG_SHARE = 0.9;
@@ -1169,11 +1169,32 @@ public class MapHooksCheck {
         }));
         check("fixture: every " + kind.getName() + " is being taken down", down, g.getLastHandRefusal());
         for (int i = 0; i < MONTHS_MOVED; i++) quiet(() -> { b.map.frame.month(); return null; });
+        quiet(() -> FollowBench.fx(() -> { g.setCashForTest(Founding.WEALTHY_CASH); return null; }));
         b.painted();
         String words = b.words(at[0], at[1]);
         b.forgetUnder();
-        check("A BUILDING TAKEN DOWN UNDER THE POINTER IS NO LONGER THERE, with the pointer not moved", !words.equals(kind.getName() + " is there") && words.equals(b.words(at[0], at[1])),
+        check("fixture: the order itself is not held, the tag's words the plots'", List.of(BuildCard.VerdictKind.MONTHS, BuildCard.VerdictKind.BILL).contains(BuildCard.verdict(g, kind(g, b.placing()), 1).kind()), words);
+        check("A BUILDING TAKEN DOWN UNDER THE POINTER IS NO LONGER THERE (\"" + words + "\"), with the pointer not moved", !words.equals(kind.getName() + " is there") && words.equals(b.words(at[0], at[1])),
                 words + " / " + b.words(at[0], at[1]));
+        // ...and on the map as it stands, with its tile's streets or buildings other than they were: homes opened until they are.
+        b.hover(bare[0], bare[1]);
+        boolean moved = false, read = true;
+        for (int i = 0; i < MONTHS_BUILT && !moved; i++) {
+            b.painted();
+            Object was = b.underRead();
+            quiet(() -> FollowBench.fx(() -> {
+                g.setCashForTest(Founding.WEALTHY_CASH);
+                g.getBuildingManager().addStack(kind(g, "House"), HOMES_BUILT, true);
+                return null;
+            }));
+            quiet(() -> { b.map.frame.month(); return null; });
+            b.painted();
+            boolean[] old = was == null ? new boolean[] { false, false } : b.underNow(was), now = b.underRead() == null ? new boolean[] { false, false } : b.underNow(b.underRead());
+            moved = old[0] && !old[1];
+            read &= now[0] && now[1];
+        }
+        check("fixture: with the pointer still, its tile's streets or buildings are other than they were on the map as it stands", moved);
+        check("ITS TILE DRAWN OTHERWISE IS READ AGAIN, with the pointer not moved", read);
     }
 
     /* ----- 14 in a replay ----- */

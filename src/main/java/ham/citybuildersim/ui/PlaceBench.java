@@ -327,6 +327,28 @@ public final class PlaceBench {
         });
     }
 
+    /** Whether a reading of underRead()'s is of the map's own tiles, {the map's tiles, as their inputs are now}. */
+    public boolean[] underNow(Object read) throws Exception {
+        return fx(() -> {
+            ham.citybuildersim.MapTiles tiles = (ham.citybuildersim.MapTiles) part(read, "tiles");
+            java.lang.reflect.Field f = MapView.class.getDeclaredField("tiles");
+            f.setAccessible(true);
+            long x0 = (long) part(read, "x0"), y0 = (long) part(read, "y0"), x1 = (long) part(read, "x1"), y1 = (long) part(read, "y1");
+            long side = ham.citybuildersim.World.TILE;
+            java.util.List<Long> now = new java.util.ArrayList<>(), then = new java.util.ArrayList<>();
+            for (long k : (long[]) part(read, "keys")) then.add(k);
+            for (long ty = Math.floorDiv(y0, side); ty <= Math.floorDiv(y1 - 1, side); ty++) {
+                for (long tx = Math.floorDiv(x0, side); tx <= Math.floorDiv(x1 - 1, side); tx++) now.add(tiles.tileKey(tx, ty));
+            }
+            return new boolean[] { f.get(ui.landScreen.mapView()) == tiles, now.equals(then) };
+        });
+    }
+    private static Object part(Object record, String name) throws Exception {
+        java.lang.reflect.Method m = record.getClass().getDeclaredMethod(name);
+        m.setAccessible(true);
+        return m.invoke(record);
+    }
+
     /** Frames drawn with nothing moved. */
     public void frames(int n) throws Exception {
         for (int i = 0; i < n; i++) {

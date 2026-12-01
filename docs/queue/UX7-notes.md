@@ -84,7 +84,7 @@ Measured on main's classes, on copies of the saves in scratch: the young town (m
 ## 5. The checks
 
 - **New:** `BuildCardCheck` 16 (the tiles: every kind once, in its family and group; the counts by owner; ★ never on a loser; the filters, the toggle, the
-  sorts, the fold's counts; 167 kinds in 53 groups, Industry's 18 in five families; 77 kinds would lose, 7 groups whose cheapest loses, 30 stars).
+  sorts, the fold's counts; 167 kinds in 53 groups, Industry's 18 in five families; 73 kinds would lose since the review (77 before), 7 groups whose cheapest loses, 30 stars).
   `MapHooksCheck` 14 (the ghost: the button starts it; "fits" on bare dry ground of the city's; why not over a building, by its name, over water and
   off the city's land; a click that fits orders one through the order's own road, and one that does not orders none; the card of a building does not
   open under the click; Esc, another category and another city stop it, another tile's goes on with that kind). `KeptCheck` 107 (the pages wide, every filter,
@@ -156,9 +156,14 @@ Each shown red on 3cd52f413's classes with the check that is now in the tree (th
 
 - **Not done.** `KeptBench`'s sort from the panel's menu still sets the field (the menu is a popover over the window, which the bench has none of). `NewGameCheck` 19 poisons no
   object, so `PlaceGhost.what` and `MapView.ghost` are section 14's: "another city opened stops it" goes by `leaveTheLastCity()` and `anotherCity()` now, the road a founding and a load take.
-- **Mutations** of the mended tree (the mechanism reverted, section 14 rerun): @@MUT@@
+- **Mutations** of the mended tree (the mechanism reverted, section 14 rerun): 13 of 13 red - nothing drawn 7, the map never draws it 7, a reading kept whatever its tiles'
+  keys 1, read at every frame 1, the tag under the needs 1, under the ticket 1, the edge of one colour 1, the last month's kind 1, a double click two 1, left where the pointer was 3,
+  the keys left in the field 2, a replay's month stops it 1, no tag 4. The third was green at first: a building taken down draws the whole map anew, so its check now opens houses until
+  the tile under a still pointer is other than it was on the same map.
 - **The ghost's cost** (big city, month 2,405, 1844x1028, a 2x3 footprint, the laptop under other builders): a point of new plots, all read, median 0.21 ms, p95 0.57, worst 1.02; the
   same plots again, 0.04 ms. A frame of the map with no ghost 0.39 to 0.66 ms (median), with it 0.54 to 0.74: about 0.15 ms. A click's order 30 to 73 ms, and the view has its plans
   again 10 to 22 ms after; at the point clicked the tag goes on saying what it said.
 - **The merge of 0.9.246** (UX9, UX10): `Frame.NARROW` the union; the ghost's click before the office's pick (the office stops a placing); `NeedsBarCheck`'s line kept as strengthened.
-@@RUN@@
+- **The checks on the merge of 0.9.246** (the gate box): the pick, 55 of 290, known reds only (main's: RoadCheck, SectorFlowCheck, OilCheck, LongPlaytest; `KeptCheck` all OK);
+  `PanelPagesCheck`, `BooksPanelCheck`, `MapWaitCheck`, `ReplayCheck`, `NewGameCheck` and `MapHooksCheck` by name, green. `BuildCardCheck` 16 now counts 73 kinds that would lose, 7 of them
+  the cheapest of their groups, and 30 stars.

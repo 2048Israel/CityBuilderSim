@@ -1,4 +1,4 @@
-# PlaceBench.java - 376 lines · 45 methods · 3 constants · interface
+# PlaceBench.java - 398 lines · 47 methods · 3 constants · interface
 
 `ham/citybuildersim/ui/PlaceBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -7,7 +7,7 @@
 > 
 > <p>WHY BESIDE MapBench. MapBench presses the map's own hooks; this presses Build's page and the kind being placed, on the same window.
 
-**Uses:** [MapView](MapView.md) (5), [PlaceGhost](PlaceGhost.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [MapFrame](MapFrame.md) (3), [MapTiles](MapTiles.md) (3), [MapBench](MapBench.md) (2), [Frame](Frame.md) (2), [Palette](Palette.md) (2), [BuildingVisual](BuildingVisual.md) (2), [PagePictures](PagePictures.md) (2), [World](World.md) (2), [UserInterface](UserInterface.md) (1), [FollowBench](FollowBench.md) (1), [BuildScreen](BuildScreen.md) (1), [BuildAdvice](BuildAdvice.md) (1), [BuildPanel](BuildPanel.md) (1), [Pieces](Pieces.md) (1)
+**Uses:** [MapView](MapView.md) (6), [MapTiles](MapTiles.md) (5), [PlaceGhost](PlaceGhost.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (3), [MapFrame](MapFrame.md) (3), [World](World.md) (3), [MapBench](MapBench.md) (2), [Frame](Frame.md) (2), [Palette](Palette.md) (2), [BuildingVisual](BuildingVisual.md) (2), [PagePictures](PagePictures.md) (2), [UserInterface](UserInterface.md) (1), [FollowBench](FollowBench.md) (1), [BuildScreen](BuildScreen.md) (1), [BuildAdvice](BuildAdvice.md) (1), [BuildPanel](BuildPanel.md) (1), [Pieces](Pieces.md) (1)
 
 **Used by (1):** [MapHooksCheck](MapHooksCheck.md)
 
@@ -30,7 +30,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 21 | 356 | **type** `public final class PlaceBench` | Placing on the map in the real window, for MapHooksCheck 14: a tile picked on Build's page and its card's button pressed, the pointer put on the map, and what the ghost says there (UX7). |
+| 21 | 378 | **type** `public final class PlaceBench` | Placing on the map in the real window, for MapHooksCheck 14: a tile picked on Build's page and its card's button pressed, the pointer put on the map, and what the ghost says there (UX7). |
 | 33 | 1 | **type** `public interface Want` | What a point of the view is looked for by: the tag's words, and whether it fits there. |
 | 33 | 1 | `boolean of(String words, boolean fits)` _(in PlaceBench.Want)_ |  |
 | 38 | 4 | `public PlaceBench(MapBench map)` |  |
@@ -72,9 +72,11 @@
 | 301 | 9 | `public boolean showMonth(int month) throws Exception` |  |
 | 312 | 7 | `public Object underRead() throws Exception` | What the map last read under the ghost, the thing itself: the same one from frame to frame while nothing it is read off has moved. |
 | 321 | 8 | `public void forgetUnder() throws Exception` | ...and let go, so the next look reads the plots themselves. |
-| 331 | 10 | `public void frames(int n) throws Exception` | Frames drawn with nothing moved. |
-| 343 | 6 | `public long[] plotAt(double sx, double sy) throws Exception` | The plot of the plane under a point of the canvas. |
-| 351 | 13 | `public boolean groundGone(double sx, double sy) throws Exception` | Every tile's ground let go, and the pointer at a point: whether it says that the map is being drawn, does not fit, and has the ground still not in hand (MWT1). |
-| 366 | 1 | `public String typed() throws Exception` | What the card's count has typed in it. |
-| 368 | 8 | `private static Canvas canvas(Node n)` |  |
+| 331 | 15 | `public boolean[] underNow(Object read) throws Exception` | Whether a reading of underRead()'s is of the map's own tiles, {the map's tiles, as their inputs are now}. |
+| 346 | 5 | `private static Object part(Object record, String name) throws Exception` |  |
+| 353 | 10 | `public void frames(int n) throws Exception` | Frames drawn with nothing moved. |
+| 365 | 6 | `public long[] plotAt(double sx, double sy) throws Exception` | The plot of the plane under a point of the canvas. |
+| 373 | 13 | `public boolean groundGone(double sx, double sy) throws Exception` | Every tile's ground let go, and the pointer at a point: whether it says that the map is being drawn, does not fit, and has the ground still not in hand (MWT1). |
+| 388 | 1 | `public String typed() throws Exception` | What the card's count has typed in it. |
+| 390 | 8 | `private static Canvas canvas(Node n)` |  |
 
