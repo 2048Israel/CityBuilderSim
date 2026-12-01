@@ -591,6 +591,19 @@ public class WaterFirstCheck {
                 before, after, after - before, early, due);
         close("another order cannot make a floor-bound plant open sooner (the slip)", after, before, 1e-12);
         assertTrue("WorksValue's prospective schedule opens none before the floor and one at it", early == 0 && due == 1);
+        order(g, () -> g.buildStack(farm, 2, false));
+        site = java.util.Map.of(farm, 3L);
+        double first = bm.siteUnitMonths(farm, 1, output), second = bm.siteUnitMonths(farm, 2, output), third = bm.siteUnitMonths(farm, 3, output);
+        assertTrue("fixture: three capped units have a nonlinear completion schedule", third > first + 2 * (second - first) + 1e-9);
+        long beforeThird = WorksValue.openBy(g, site, third - 1).getOrDefault(farm, 0L);
+        long atThird = WorksValue.openBy(g, site, third).getOrDefault(farm, 0L);
+        assertTrue("WorksValue's ordinary schedule reads the third unit's own clock", beforeThird == 2 && atThird == 3);
+        double thirdAfter = bm.siteUnitMonthsAfter(farm, 3, output, uni, 1, uni.getConstructionPoints());
+        long beforeAfter = WorksValue.openByAfter(g, site, thirdAfter - 1, uni, 1, uni.getConstructionPoints()).getOrDefault(farm, 0L);
+        long atAfter = WorksValue.openByAfter(g, site, thirdAfter, uni, 1, uni.getConstructionPoints()).getOrDefault(farm, 0L);
+        assertTrue("...and the prospective schedule does too", beforeAfter == 2 && atAfter == 3);
+        out.printf("  three-unit clock %.3f / %.3f / %.3f; ordinary %d then %d, prospective %d then %d%n",
+                first, second, third, beforeThird, atThird, beforeAfter, atAfter);
     }
 
     /* ============================ 4. THE WAIT ENDS ============================ */

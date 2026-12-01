@@ -5704,15 +5704,61 @@ public class BuildingManager {
         return owed <= cap * (1 + 1e-9) ? owed : cap;
     }
 
-    /** The months its build time holds an order's site to at the least (PW2): its months x the buildings' own points the site would owe with the order over their points with it, its preparation (and the order's, `extraPoints`) left to the crews' wait; 0 for a building with none. */
+    /** The order's own build-time floor (PW2), including the cap shrinking as units open; preparation stays in the crews' wait and negative extra points are equipment left off. */
     double floorWait(BuildingsTemplate t, long quantity, double extraPoints) {
         if (t == null || t.buildMonths() <= 0) return 0;
         BuildingsStacks s = getStack(t);
         boolean on = s != null && s.getUnderConstruction() > 0;
         double order = quantity > 0 ? quantity * (double) t.getConstructionPoints() : 0;
-        double points = (on ? s.pointsOnSite() : 0) + order;
-        double own = (on ? Math.max(0, s.pointsOnSite() - Math.max(0, s.getConstructionProgress())) : 0) + order;
-        return points > 0 ? t.buildMonths() * own / points : 0;
+        double added = Math.max(0, order + Math.min(0, extraPoints));
+        long count = (on ? s.getUnderConstruction() : 0) + Math.max(0, quantity);
+        return siteFloor(t, s, Math.max(0, quantity), added, on ? Math.max(0, s.getConstructionProgress()) : 0, count);
+    }
+
+    /**
+     * The site's own build-time clock, projecting the existing monthly cap as completed units leave it (SW4).
+     * Prefix points retain the lots' equipment; preparation is left to the crews' wait. No site or contract is advanced.
+     */
+    private static double siteFloor(BuildingsTemplate t, BuildingsStacks s, long more, double added,
+                                    double progress, long first) {
+        if (t == null || t.buildMonths() <= 0) return 0;
+        long on = s == null ? 0 : Math.max(0, s.getUnderConstruction()), count = on + more;
+        first = Math.min(first, count);
+        if (first <= 0) return 0;
+        double perNew = more > 0 ? added / more : 0;
+        java.util.function.LongToDoubleFunction prefix = n -> (on > 0 ? s.pointsOfFirst(Math.min(n, on)) : 0)
+                + Math.max(0, n - on) * perNew;
+        double total = prefix.applyAsDouble(count), target = prefix.applyAsDouble(first), elapsed = 0;
+        long opened = 0;
+        while (opened < first) {
+            double removed = prefix.applyAsDouble(opened), remaining = total - removed;
+            double need = target - removed - progress;
+            if (!(need > 0) || !(remaining > 0)) return elapsed;
+            // Once only one unit remains, its cap cannot shrink again. This also keeps a long single-unit quote constant-time.
+            if (count - opened == 1) return floorMonth(elapsed + t.buildMonths() * need / remaining);
+            double work = capped(Math.max(0, remaining - progress), monthCap(t, remaining));
+            if (!(work > 0)) return Double.MAX_VALUE;
+            if (progress + work >= target - removed)
+                // A positive hair left at the previous tick still opens on this tick, including readers using ceil(months - 1e-9).
+                return Math.max(Math.nextUp(elapsed + 1e-9), elapsed + Math.min(1, need / work));
+            progress += work;
+            long low = opened, high = count;
+            while (low < high) {
+                long span = high - low, middle = low + span / 2 + span % 2;
+                if (prefix.applyAsDouble(middle) - removed <= progress) low = middle;
+                else high = middle - 1;
+            }
+            progress -= prefix.applyAsDouble(low) - removed;
+            opened = low;
+            elapsed++;
+        }
+        return elapsed;
+    }
+
+    /** A clock's integer month kept whole past floating-point arithmetic, as the opening readers' ceil(months - 1e-9). */
+    private static double floorMonth(double months) {
+        double whole = Math.rint(months);
+        return Math.abs(months - whole) <= 1e-9 ? whole : months;
     }
 
     /** waitWith() before PW2: the crews' wait alone, no build time counted. */
@@ -7727,21 +7773,23 @@ public class BuildingManager {
         double wait;
         if (firstOn(null, 0)) wait = floored(firstWait(key, mine, false, false, siteOutput), unitFloor(s, units, 0));
         else if (handOn(key)) wait = floored(handWait(key, mine, false, siteOutput), unitFloor(s, units, 0));
-        else wait = waitWith(t, 0, 0, siteOutput) * points / owed;
+        else wait = floored(crewWait(t, 0, 0, siteOutput) * points / owed, unitFloor(s, units, 0));
         return wait == Double.MAX_VALUE ? Double.NaN : priorityWait(wait, siteOutput);
     }
 
     /**
-     * The months its build time holds the first `units` on a site to at the least (PW2), with `more` of it ordered: floorWait()'s of
-     * those alone - its months x their own points still owed over the site's points with the order, its preparation left to the
-     * crews' wait; 0 for a building with none (SW2, REV-SW2-C: the hand's and the first group's waits had no floor).
+     * The first `units` on a site's own build-time clock (PW2), with `more` ordered: floorWait()'s monthly cap, shrinking as
+     * completed units leave; preparation stays in the crews' wait. Zero for a building with no build time (SW2, SW4).
      */
     private static double unitFloor(BuildingsStacks s, long units, long more) {
+        return unitFloor(s, units, more, Math.max(0, more) * (double) s.getBuilding().getConstructionPoints());
+    }
+
+    /** The future lot's own points, with equipment left off counted once; preparation does not raise its cap. */
+    private static double unitFloor(BuildingsStacks s, long units, long more, double added) {
         BuildingsTemplate t = s.getBuilding();
-        if (t.buildMonths() <= 0) return 0;
-        double points = s.pointsOnSite() + Math.max(0, more) * (double) t.getConstructionPoints();
-        double own = Math.max(0, s.pointsOfFirst(Math.min(units, s.getUnderConstruction())) - Math.max(0, s.getConstructionProgress()));
-        return points > 0 ? t.buildMonths() * own / points : 0;
+        return siteFloor(t, s, Math.max(0, more), Math.max(0, added),
+                Math.max(0, s.getConstructionProgress()), Math.min(units, s.getUnderConstruction()));
     }
 
     /**
@@ -7800,7 +7848,8 @@ public class BuildingManager {
         String key = ConstructionControl.keyOf(t);
         double wait;
         java.util.Map<String, double[]> projected = quotedSites(additional, quantity, additionalPoints);
-        double floor = unitFloor(stack, units, additional == t ? quantity : 0);
+        double floor = additional == t ? unitFloor(stack, units, quantity,
+                Math.min(quantity * (double) t.getConstructionPoints(), Math.max(0, additionalPoints))) : unitFloor(stack, units, 0);
         if (!buildersFirstAfter(projected, additional, quantity).isEmpty())
             wait = floored(firstWait(key, mine, false, false, siteOutput, additional, quantity, additionalPoints), floor);
         else if (handOn(key) || unburiedNow() > 0 && servesTheDead(additional) || waterRuleOn() && treatsWater(additional))
@@ -7885,10 +7934,8 @@ public class BuildingManager {
         BuildingsStacks s = getStack(t);
         boolean on = s != null && s.getUnderConstruction() > 0;
         double added = n * (double) t.getConstructionPoints();
-        double points = (on ? s.pointsOnSite() : 0) + added;
-        double own = (on ? Math.max(0, s.pointsOnSite() - Math.max(0, s.getConstructionProgress())) : 0)
-                + Math.min(added, owedPoints);
-        return points > 0 ? t.buildMonths() * own / points : 0;
+        double progress = (on ? Math.max(0, s.getConstructionProgress()) : 0) + Math.max(0, added - owedPoints);
+        return siteFloor(t, s, n, added, progress, (on ? s.getUnderConstruction() : 0) + n);
     }
 
     /** A site with a shell's buildings on it, marked: the points built of them are its site's, off its front, where an order's left off are each building's (waterFirst()). */

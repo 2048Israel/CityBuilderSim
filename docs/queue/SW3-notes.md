@@ -88,6 +88,36 @@ in 60 months. On SW3 `WaterStaffCheck` passes whole (compile 128 s,
 laptop 82%): the card and automatic pass order and the works opens after
 17 played months. Detail: `target/sw3/WaterStaffCheck-sw3.log`.
 
+The frozen regression at `a5d7b7f9c` stopped at the extra actual-opening
+assertion: eight catalogue kinds' isolated two-unit sites did not finish
+in their quoted month. All earlier floor checks passed. This is being
+traced by the helper before changing the assertion or the model; its kept
+run is `target/sw3/final-ConstructionControlCheck/` (gate box, local compile
+130 s, box compile 13 s). No conservation or save assertion was changed.
+
+★ Keep the existing advance and project its cap in the quote. The helper's
+numeric diagnostic confirms the self-contained finding: two Coal plants
+quote 60 months but finish at 90; two Wind Farms quote 36 but first open at
+19 and last at 53; two Biomass plants quote 60 but first open at 31 and last
+at 89; two Small Steam Stations quote 15 but finish at 22. The first unit
+reduces the site's remaining points and therefore its PW2 cap. Floating
+accumulation matters too: Wind's first quoted 18 is actually 19, then the
+remaining work takes 34; the extra high-cap tick leaves progress. The
+scalar projection uses the same monthly addition, prefix completion and
+cap reduction, with the lots' own points; no live stack, crew share,
+contract or cash pool is advanced. A positive hair left at a tick stays
+in the next tick's quoted opening, including readers using
+`ceil(months - 1e-9)`. The rule's per-unit read takes its own floor instead
+of scaling the nonlinear whole-site floor. WorksValue uses its existing
+per-unit search for build-time kinds; first-plus-interval interpolation
+would place a third unit too soon. The catalogue check observes both the
+first and last actual opening, printing their quoted dates.
+
+Retained main traces also establish **no Water held line** in all 91 and
+7 short/no-site snapshots. Their step is AHEAD, no building, wanted 0,
+ordered 0, cut NONE: a recorded step, not an absent one. Evidence:
+`.claude/worktrees/SW3-verify/target/sw3-verify/baseline-water-held.json`.
+
 ## For the manual
 
 The first works' 30% threshold is evaluated at their quoted opening, using

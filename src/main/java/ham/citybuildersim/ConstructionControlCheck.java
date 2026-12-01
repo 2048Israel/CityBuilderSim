@@ -898,11 +898,15 @@ public class ConstructionControlCheck {
             close("...and its whole site's quote is the site's clock" + at,
                     bm.siteUnitMonths(kind, 2, output), bm.siteMonths(key, output), 1e-12);
             double quoted = bm.siteMonths(key, output);
-            int months = 0;
+            double firstQuoted = bm.siteUnitMonths(kind, 1, output);
+            int months = 0, firstOpened = 0;
             while (bm.getStack(kind).getUnderConstruction() > 0 && months <= Math.ceil(quoted)) {
                 bm.advanceConstruction((int) Math.min(Integer.MAX_VALUE, output));
                 months++;
+                if (firstOpened == 0 && bm.getStack(kind).getUnderConstruction() < 2) firstOpened = months;
             }
+            out.printf("  %s: first quoted %.12f / opened %d, whole site %.12f / opened %d%n", kind.getName(), firstQuoted, firstOpened, quoted, months);
+            assertTrue("...and its first unit actually opens in the quoted month" + at, firstOpened == (int) Math.ceil(firstQuoted - 1e-9));
             assertTrue("...and the isolated site actually opens in the quoted month" + at,
                     bm.getStack(kind).getUnderConstruction() == 0 && months == (int) Math.ceil(quoted));
         }
