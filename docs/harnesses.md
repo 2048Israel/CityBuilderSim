@@ -13216,30 +13216,30 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L211 the Bottling Plant is wages and water: its crop bill is a rounding error
   - L213 ...and its water bill is not - it is the heaviest per dollar in the game
 - **L217 4. the estimate: the price it leaves behind, and the tax**
-  - L289 the fixture is a city that has been lived in
-  - L299 ...and the sector still owns nothing in it, which is what these two rules are about
-  - L315 a first
-  - L337 twenty points on the sales tax moves what a plant is thought to earn
-  - L341 ...and putting the rate back puts the estimate back
-- **L345 5. the meat price is the bet, and it is real**
-  - L494 fixture: the goods' band is the world's literal, at par
-  - L497 fixture: the Works is paid the founding's ladder and runs at nameplate
-  - L500 fixture: the city takes none of what the plant makes
-  - L511 fixture: a Meat Works on a farm's floor is an ordinary business
-  - L514 meat at a farm's floor is worth more to a Meat Works than meat off a ship
-  - L530 ...and the difference is most of what a Meat Works is worth
-  - L544 nobody finances a Meat Works on meat nothing could pay for
-  - L554 and every decision comes with a reason
-- **L559 6. it survives a save, by name**
-  - L573 the save loaded at all
-  - L575 the sector's till survives the round trip
-  - L578 ...and it is still the eleventh name in the equity register
-- **L582 7. a plant is counted in the money the measure counts in (RT1)**
-  - L600 fixture: every good the plants make has an export floor above nothing, so each is in the measure
-  - L602 ...and the sector holds two kinds of plant, the Meat Works the more, so it is the one the rule would thin
-  - L613 a plant is counted in the measure's own unit: what the plants add up to is the capacity the measure reports
-  - L622 ...so, losing money RETIREMENT_LOSS_MONTHS months with nothing used, the rule sells the most-held kind of plant
-  - L626 ...at the founding's price level, where a money-per-kilogram quotient sold nothing (PriceLevel.FACTOR below 1)
+  - L291 the fixture is a city that has been lived in
+  - L301 ...and the sector still owns nothing in it, which is what these two rules are about
+  - L317 a first
+  - L339 twenty points on the sales tax moves what a plant is thought to earn
+  - L343 ...and putting the rate back puts the estimate back
+- **L347 5. the meat price is the bet, and it is real**
+  - L496 fixture: the goods' band is the world's literal, at par
+  - L499 fixture: the Works is paid the founding's ladder and runs at nameplate
+  - L502 fixture: the city takes none of what the plant makes
+  - L513 fixture: a Meat Works on a farm's floor is an ordinary business
+  - L516 meat at a farm's floor is worth more to a Meat Works than meat off a ship
+  - L532 ...and the difference is most of what a Meat Works is worth
+  - L546 nobody finances a Meat Works on meat nothing could pay for
+  - L556 and every decision comes with a reason
+- **L561 6. it survives a save, by name**
+  - L575 the save loaded at all
+  - L577 the sector's till survives the round trip
+  - L580 ...and it is still the eleventh name in the equity register
+- **L584 7. a plant is counted in the money the measure counts in (RT1)**
+  - L602 fixture: every good the plants make has an export floor above nothing, so each is in the measure
+  - L604 ...and the sector holds two kinds of plant, the Meat Works the more, so it is the one the rule would thin
+  - L615 a plant is counted in the measure's own unit: what the plants add up to is the capacity the measure reports
+  - L624 ...so, losing money RETIREMENT_LOSS_MONTHS months with nothing used, the rule sells the most-held kind of plant
+  - L628 ...at the founding's price level, where a money-per-kilogram quotient sold nothing (PriceLevel.FACTOR below 1)
 
 ## ForeignCheck.java - 194 labelled assertions
 
