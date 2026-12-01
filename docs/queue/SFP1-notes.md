@@ -293,7 +293,7 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
-Current successor state, 2026-12-01 17:45: the final source is committed at
+Current successor state, 2026-12-01 17:56: the final source is committed at
 `06d03170d`, containing main `47a920150` (0.9.246). Its final native
 `./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
 Stale zero firm findings and 219 soft. Evidence is in
@@ -302,8 +302,9 @@ the generator's empty-label trailing spaces; source whitespace checks pass.
 The 53-harness nonbank group is complete, with its one new dust-fixture
 premise repaired and the full SaveFileCheck green. The latest-main trace
 matrix is exact at zero and 1,200 months. Only the three native bank
-harnesses remain: their separate call waits for HO1's dry run to release
-the gate box. A read-only helper audits the accepted evidence; no ensemble
+harnesses remain: their separate native call is running on the laptop
+through the standard runner while HO1's dry run holds the gate box.
+The read-only helper's evidence audit is complete and sound; no ensemble
 or dry run is owed for this unchanged model and bounded pick. Finish the
 bank verdict and records, then push the provisional ship file last and
 mail mends for the stranger's review. Earlier pending statements below are
@@ -523,6 +524,36 @@ report are copied under `target/SFP1-evidence/rent-0246/`. No model or
 shared fixture method changes, so the completed native group and latest
 trace proof remain applicable. The separate bank group and final fast
 check are the remaining verification steps.
+
+### Accepted-evidence audit and bank admission, 2026-12-01 17:56
+
+The bounded read-only rent helper independently recomputed the selection:
+52 literal queries expand to 56 native names, split into 53 nonbank and
+three bank names. All 53 current nonbank logs share the fresh native JVM
+scratch prefix; old bank logs are excluded. Replacing only the dust-fixture
+premise result with the exact-source full SaveFileCheck green gives 50
+passes and three already-recorded main reds: FundCheck/HT1-H, OilCheck/FS8,
+LongPlaytest/DM5. Twelve display harnesses started; none skipped. Native
+KeptCheck has 122 AU1 and four SFP1 assertion lines green, and Partners
+`0 0 0 0 0`. The helper verified all 32 CSV byte sizes and SHA256s with no
+mismatch, the accepted rent source hash, and final fast evidence. Its
+15-line report and native PID proof are in `target/SFP1-evidence/final-audit/`.
+No model/source/JVM/check/process changes were made by that audit; all its
+owned work ended. The bank group's native result remains a real gap.
+
+★ End the artificial box-only admission wait and let the prescribed native
+runner choose its ordinary fallback while HO1 owns the dry-run slot.
+Before any bank JVM/check started, confirmed the bank run file was absent
+and the captured waiter PID 24060 was still the admission-only script, then
+ended only that owned process tree (its conhost 6624). The replacement
+guard PID 36128 admitted at 83.874% committed, compile passed in eight
+seconds, and `./batch-check.sh BankCheck` chose laptop at 84%, one harness
+at a time, with a 14,400-second timeout. BankCheck has passed; the native
+CentralBankCheck is still running. Native identities were verified through
+MSYS and Win32 ancestry: launcher 45996, AllChecks 34172, CentralBankCheck
+4488 created 17:49:27. The proof distinguishes unrelated builders' JVMs and
+corrects an intermediate shell mapping explicitly. No native run is killed
+or duplicated; wait for all three native verdicts before mends.
 
 ### Predecessor checkpoint (historical)
 
