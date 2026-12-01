@@ -135,12 +135,14 @@ public final class HeldQuotesCheck {
                 g.getBuildingOutputAtEveryPost(), BuildAdvice.variableShare(g, Map.of()));
     }
 
+    /** Whether every second asking in a reading() was handed the first's. */
+    static boolean handedBack = true;
+
     /** The figures of one reading, asked twice in it: the second time held. */
     static Figures reading(Game g) {
         return WorksValue.quotesHeldWhile(g, () -> {
             Figures first = read(g), again = read(g);
-            if (again.order() != first.order() || again.bidders() != first.bidders() || !same(first, again))
-                throw new IllegalStateException("the second asking was not the first's");
+            handedBack &= again.order() == first.order() && again.bidders() == first.bidders() && same(first, again);
             return first;
         });
     }
@@ -184,6 +186,7 @@ public final class HeldQuotesCheck {
         }
         check("each of the five was moved by one of them: the bidders, the bond, the order, the builders' output, the variable share",
                 moved[0] && moved[1] && moved[2] && moved[3] && moved[4]);
+        check("in each reading the second asking was handed the first's", handedBack);
         check("no reading is open after it", WorksValue.readingOf(g) == null);
     }
 
