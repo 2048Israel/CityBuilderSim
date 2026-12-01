@@ -1,6 +1,6 @@
 # GroundInputCheck.java - 371 lines · 17 methods · 2 constants · harnesses
 
-`ham/citybuildersim/GroundInputCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/GroundInputCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > A works the ground limits buys the inputs of what its ground gives it, not of its plant (NG1).
 > 
@@ -35,6 +35,8 @@
 >      term's goods, as the accounts count them.
 
 **Uses:** [Good](Good.md) (73), [Game](Game.md) (15), [Resource](Resource.md) (12), [Sector](Sector.md) (10), [BuildingsTemplate](BuildingsTemplate.md) (9), [Mining](Mining.md) (7), [LandManager](LandManager.md) (6), [Deposit](Deposit.md) (6), [CopperMining](CopperMining.md) (6), [NationalAccounts](NationalAccounts.md) (5), [BuildingManager](BuildingManager.md) (4), [CoalMining](CoalMining.md) (4), [GoldMining](GoldMining.md) (4), [CopperMiningCheck](CopperMiningCheck.md) (3), [CoalMiningCheck](CoalMiningCheck.md) (2), [GoldMiningCheck](GoldMiningCheck.md) (2), [EconomyManager](EconomyManager.md) (1), [GameFiles](GameFiles.md) (1), [Founding](Founding.md) (1), [MaterialsCheck](MaterialsCheck.md) (1)
+
+**Used by (1):** [PowerDrawCheck](PowerDrawCheck.md)
 
 ## Sections
 

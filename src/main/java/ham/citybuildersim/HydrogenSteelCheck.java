@@ -393,12 +393,13 @@ public class HydrogenSteelCheck {
         UtilitiesHandler u = g.getServicesManager().getUtilitiesHandler();
         // ...its tariff the industry price (PW1: Heavy Industry takes its power at high voltage, the energy and transmission; ProcessingSector.tariff()).
         double bill = heavy.getElectricityCost(), tariff = heavy.tariff();
-        double drawn = gb.totalBySector(Sectors.HEAVY_INDUSTRY, x -> x.powerBought());
+        // ...its draw at the activity the month settled (PL1), the templates' figure at full.
+        double drawn = gb.totalBySector(Sectors.HEAVY_INDUSTRY, heavy::powerBought), whole = gb.totalBySector(Sectors.HEAVY_INDUSTRY, x -> x.powerBought());
         out.printf("    the grid: %,.0f units drawn by the city, %,.0f made (utilities' fill %.3f), delivering %.3f of it; Iron & Steel draws %,.0f%n",
                 u.getConsumption(), u.getProduction(), u.getAverageUtilityFill(), heavy.getEnergyRatio(), drawn);
-        report("the works' power is drawn at the template's figure: Iron & Steel's draw is its buildings' net draw, the plants' and the works' own, and the works'"
+        report("the works' power is drawn at the template's figure: Iron & Steel's whole draw is its buildings' net draw, the plants' and the works' own, and the works'"
                         + " own is HYDROGEN_MWH_A_TONNE a tonne of its steel (HydroSites.KWH_PER_UNIT kWh a unit)",
-                drawn == PLANTS * gp.powerBought() + gw.powerBought()
+                whole == PLANTS * gp.powerBought() + gw.powerBought() && drawn > 0 && drawn <= whole && heavy.getGridDraw() == drawn
                         && Math.abs(gw.powerBought() * HydroSites.KWH_PER_UNIT / 1000 / gw.makes(Good.STEEL) - HeavyIndustry.HYDROGEN_MWH_A_TONNE) < 1e-3,
                 String.format("%,.0f units for the works, %,.0f for the plants", gw.powerBought(), PLANTS * gp.powerBought()));
         report("...billed at the ratio the grid delivered, the season its book was dispatched at and the tariff: the sector's electricity is the kWh served (PW1-R), its draw times all three",

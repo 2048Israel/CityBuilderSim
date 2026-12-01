@@ -122,10 +122,10 @@ public class ElectrolyserCheck {
 
     /** What the buildings' templates sum to for Heavy Industry, in units: every works it has standing at the draw its template bills (EconomyManager's own sum), whatever the played months have added. */
     static double raw(Game g) {
-        return g.getBuildingManager().totalBySector(g.getSectors().heavyIndustry().key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? t.powerBought() : 0);
+        return g.getBuildingManager().totalBySector(g.getSectors().heavyIndustry().key(), t -> BuildingsTemplate.isBilledForUtilities(t) ? g.getSectors().heavyIndustry().powerBought(t) : 0);
     }
 
-    /** Heavy Industry's draw at nameplate in units: its bill at one unit of power a unit and the grid's whole ratio and the mean season. */
+    /** Heavy Industry's draw in units: its bill at one unit of power a unit and the grid's whole ratio and the mean season. */
     static double draw(Game g) {
         billAtOne(g);
         return g.getSectors().heavyIndustry().getElectricityCost();
@@ -279,7 +279,9 @@ public class ElectrolyserCheck {
         check("fixture: two months played, the works stand and carry the count they were given", stack.getQuantity() == WORKS && heavy.getElectrolyserWorks() == WORKS - stack.getUnfitted(PIECE),
                 stack.getQuantity() + " works, " + heavy.getElectrolyserWorks() + " counted, " + stack.getUnfitted(PIECE) + " lacking");
         long fitted = WORKS - stack.getUnfitted(PIECE);
-        near("two months played, the draw is still the buildings' sum less the fitted works' saving (the month's own setting of the draw kept it)", draw(g), raw(g) - fitted * saved, 1e-6);
+        near("two months played, the draw is still the buildings' sum less the fitted works' saving (the month's own setting of the draw kept it)", draw(g), raw(g) - g.getSectors().heavyIndustry().getElectrolyserUnitsSaved(), 1e-6);
+        near("...each fitted works' saving the run's part of it, so much a kilogram of hydrogen made (PL1; the month's activity)", g.getSectors().heavyIndustry().getElectrolyserUnitsSaved(),
+                fitted * saved * g.getSectors().heavyIndustry().powerActivity(works(g).getBuilding()), 1e-6);
     }
 
     /* ============================ 5. the saving against the model's own constants ============================ */

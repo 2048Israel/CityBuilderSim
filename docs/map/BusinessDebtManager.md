@@ -1,6 +1,6 @@
 # BusinessDebtManager.java - 3,884 lines · 256 methods · 29 constants · model
 
-`ham/citybuildersim/BusinessDebtManager.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BusinessDebtManager.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > Private-sector credit. The counterpart to DebtManager, which handles the
 > city's own borrowing.
