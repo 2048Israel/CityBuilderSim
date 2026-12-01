@@ -3447,19 +3447,36 @@ public class HouseholdBalance {
      * stock (a kind the cell holds or the arrivals bring, at the cell's average of the two), then the census's, as moveStock() does, by the weights a stock
      * no orphan claims moves by - one route for every kind, struck once. What no cell claims leaves the city: the outbound capture has it (live only). The
      * sums over the loans move in the loans' own shares, and the contracts' month strikes them again (homeMonth()). A cell of nobody but orphans claims
-     * none; its own homes are spread over what it is now. No cell ends with more homes than households. WHY A KIND AT A TIME: a kind's loans in every cell fit a core's own cache and a city's do not, and
+     * none; its own homes are spread over what it is now. No cell ends with more homes than households.
+     *
+     * A FLATSHARE IS MADE OF RENTERS (HousingMarket.emergencySharing() pools the households with no home of their own), five of a stage's singles at their tier,
+     * and what it is again when it dissolves: so the two are one cell of single adults to the census's change, and what they hold is the singles' who live
+     * alone, a home each, and only what is over that the flats'. Nobody sells a home, or is given one, because strangers moved in together or apart.
+     *
+     * WHY A KIND AT A TIME: a kind's loans in every cell fit a core's own cache and a city's do not, and
      * the sums the moves are worked out in are the same few for every kind (AP11: they were made again for every move, 20 MB a month of them).
      */
     private void moveHomes(Plan plan, HomeCarry carried, double[] fresh, double[] before, boolean quote) {
         int n = cells.length, rows = Household.STOCK_GROUPS;
         HomeTable homes = new HomeTable();
         if (homes.kinds.length == 0) return;
+        // the single adults of a stage and a tier, those alone and those five to a flat, are counted as one where there are any of the flats
+        double[] was = before, now = fresh;
+        java.util.List<int[]> flats = new java.util.ArrayList<>();
+        for (int[] pair : flatshares()) {
+            int alone = pair[0], flat = pair[1];
+            if (!(before[flat] > 0 || fresh[flat] > 0)) continue;
+            if (flats.isEmpty()) { was = before.clone(); now = fresh.clone(); }
+            flats.add(pair);
+            was[alone] += before[flat] * cells[flat].grownUps(); now[alone] += fresh[flat] * cells[flat].grownUps();
+            was[flat] = now[flat] = 0;
+        }
         double[] delta = new double[n], weight = new double[n], rowLoss = new double[rows], rowGain = new double[rows], moved = new double[rows], kept = new double[rows];
         int[] group = new int[n];
         for (int i = 0; i < n; i++) {
             Household c = cells[i];
             group[i] = c.stockGroup();
-            delta[i] = fresh[i] - before[i];
+            delta[i] = now[i] - was[i];
             weight[i] = Math.abs(delta[i]) * c.grownUps();
             if (delta[i] < 0) rowLoss[group[i]] += weight[i];
             else if (delta[i] > 0) rowGain[group[i]] += weight[i];
@@ -3504,6 +3521,13 @@ public class HouseholdBalance {
                 if (!(carried.now[i] > 0) || had == null && !brought[i]) continue;
                 homes.put(i, k, (had == null ? new Household.HomePosition() : had).blend(carried.stay[i] / carried.now[i], brought[i] ? in[i] : null, 1 / carried.now[i]));
             }
+            // what the flats hold is the single adults'
+            for (int[] pair : flats) {
+                Household.HomePosition alone = homes.of[pair[0]][k], flat = homes.of[pair[1]][k];
+                if (alone == null && flat == null || !(was[pair[0]] > 0)) continue;
+                homes.put(pair[0], k, (alone == null ? new Household.HomePosition() : alone).blend(before[pair[0]] / was[pair[0]], flat, before[pair[1]] / was[pair[0]]));
+                if (flat != null) homes.put(pair[1], k, new Household.HomePosition());
+            }
             // the census's change
             java.util.Arrays.fill(lost, false);
             city.clear();
@@ -3521,12 +3545,13 @@ public class HouseholdBalance {
                 Household.HomePosition had = homes.of[i][k];
                 boolean row = lost[group[i]] && ofRow[i] > 0;
                 if (had == null && !row && !(ofCity[i] > 0)) continue;
-                Household.HomePosition p = had == null ? new Household.HomePosition() : had.blend(before[i] / fresh[i], null, 0);
-                if (row) p.addScaled(pool[group[i]], ofRow[i] / fresh[i]);
-                if (ofCity[i] > 0) p.addScaled(city, ofCity[i] / fresh[i]);
+                Household.HomePosition p = had == null ? new Household.HomePosition() : had.blend(was[i] / now[i], null, 0);
+                if (row) p.addScaled(pool[group[i]], ofRow[i] / now[i]);
+                if (ofCity[i] > 0) p.addScaled(city, ofCity[i] / now[i]);
                 homes.put(i, k, p);
             }
         }
+        for (int[] pair : flats) ownersAlone(homes, pair[0], pair[1], now[pair[0]], fresh);
         // Two households that own and become one live in one home: what a cell then has over a home a household is sold, the share of every
         // kind of it, and the proceeds are the cell's (HomeMarket.Kind.SPARE). A second home let is HO2's.
         for (int i = 0; i < n; i++) {
@@ -7078,6 +7103,33 @@ public class HouseholdBalance {
         forEach(c -> c.redenominate(scale));
     }
 
+    /** A stage's and a tier's single adults: the cell of those alone and the cell of their flatshares, for every pair of them (places in `cells`). */
+    private int[][] flatshares() {
+        if (flatshares == null) {
+            java.util.List<int[]> pairs = new java.util.ArrayList<>();
+            for (int i = 0; i < cells.length; i++) if (cells[i] instanceof WorkingHousehold w && w.shape() == FamilyStructure.SINGLE_ADULT)
+                for (int j = 0; j < cells.length; j++) if (cells[j] instanceof WorkingHousehold f && f.shape() == FamilyStructure.SHARED_ADULTS
+                        && f.tier() == w.tier() && f.stage() == w.stage()) pairs.add(new int[] {i, j});
+            flatshares = pairs.toArray(new int[0][]);
+        }
+        return flatshares;
+    }
+    private int[][] flatshares;
+
+    /** What the single adults of a pair hold, a position per adult of `adults`, is theirs who live alone, to a home each; the flats hold what is over that. */
+    private void ownersAlone(HomeTable homes, int alone, int flat, double adults, double[] fresh) {
+        double held = cells[alone].owners() * adults, room = fresh[alone], share = !(held > room * (1 + HOME_DUST)) ? 1 : room / held;
+        if (!(adults > 0)) return;
+        if (!(fresh[alone] > 0)) share = 0;
+        if (!(fresh[flat] > 0)) share = 1;
+        for (int k = 0; k < homes.kinds.length; k++) {
+            Household.HomePosition p = homes.of[alone][k];
+            if (p == null) continue;
+            if (share < 1) homes.put(flat, k, p.scaled(adults * (1 - share) / fresh[flat]));
+            homes.put(alone, k, share > 0 ? p.blend(adults * share / fresh[alone], null, 0) : new Household.HomePosition());
+        }
+    }
+
     /* =====================================================================
        HOMES OWNED (HO1)
 
@@ -7085,7 +7137,7 @@ public class HouseholdBalance {
        mortgage and its weights, and the arrears, each PER HOUSEHOLD of the cell like every other figure here. No home
        and no mortgage has an identity: a loan is dollars on its contract (HomeContracts), one for the loans of a month,
        a kind and a rate. A household that changes cell takes its homes and its loans on each contract at the cell's
-       average, by the flows and the pool every stock moves by (moveHomes()).
+       average, by the flows and the pool every stock moves by (moveHomes()); one that joins a flatshare had none.
 
        WHAT THE PEOPLE CANNOT TAKE WITH THEM IS CAPTURED, in totals, for the home market to settle the same month:
        an estate's homes (a household that dies alone: its mortgage is secured on the home and settled from its sale,
@@ -7139,6 +7191,25 @@ public class HouseholdBalance {
     private void captureSpareHomes(String cell, Household.HomeKey key, Household.HomePosition p, double households) {
         if (!(households > 0) || p.isEmpty()) return;
         homesSpare.computeIfAbsent(cell, k -> new java.util.TreeMap<>()).computeIfAbsent(key, k -> new Household.HomePosition()).addSums(p, households);
+    }
+
+    /**
+     * Where the people of a cell are, in shares that come to one: the cell, while it has any; else the cells of its row, by their grown-ups, as the
+     * census's change places them first; else the city's. Nothing when there is nobody. What an emptied cell is owed and owes goes by them (HomeMarket's
+     * spare homes, which a cell of two or three households may be empty of before they sell).
+     */
+    java.util.Map<String, Double> whereTheyAre(String cell) {
+        Household c = homeCell(cell);
+        if (c.households > 0) return java.util.Map.of(c.key(), 1.0);
+        for (boolean row : new boolean[] {true, false}) {
+            java.util.Map<String, Double> shares = new java.util.LinkedHashMap<>();
+            double all = 0;
+            for (Household h : cells) if (h.households > 0 && h.grownUps() > 0 && (!row || h.stockGroup() == c.stockGroup())) all += h.households * h.grownUps();
+            if (!(all > 0)) continue;
+            for (Household h : cells) if (h.households > 0 && h.grownUps() > 0 && (!row || h.stockGroup() == c.stockGroup())) shares.put(h.key(), h.households * h.grownUps() / all);
+            return shares;
+        }
+        return java.util.Map.of();
     }
 
     /** The homes a cell's households had over one each, in totals with their cell, and the capture cleared: the home market sells them for it. */

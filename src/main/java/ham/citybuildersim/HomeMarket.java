@@ -100,6 +100,7 @@ public final class HomeMarket {
             LOSS_OTHER = "loss other", NET_HEIRS = "net to heirs", NET_OUTBOUND = "net out of the city",
             NET_DEFAULTED = "net to the defaulted", NET_SPARE = "net for a spare home", HOMES_DESTROYED = "homes destroyed", LAND_OF_DESTROYED = "land of homes destroyed",
             PAID_FROM_SAVINGS = "owners' savings, for homes destroyed", OWED_ON_LOST = "owed still on homes destroyed",
+            SPARE_FROM_SAVINGS = "sellers' savings, for a spare home sold short", OWED_ON_SPARE = "owed still on spare homes sold short",
             ESTATES_PAID_ON_LOST = "estates' payments, on homes destroyed", BOUGHT_VALUE = "Real Estate's purchases", BOUGHT_HOMES = "homes bought";
     private static final String[] SELLERS = {"Real Estate", "estate", "outbound", "default", "spare"};
 
@@ -882,7 +883,7 @@ public final class HomeMarket {
             if (p == null) continue;
             if (f.key().lost()) {
                 Cohort c = owing(f, kind, p.lost);
-                settle(game.getHouseholdBalance(), c, c.homes, f.cash(), onLost);
+                settle(game, c, c.homes, f.cash(), onLost);
                 onLost.gain -= f.cash();
                 add(ESTATES_PAID_ON_LOST, f.cash());
                 continue;
@@ -1024,7 +1025,7 @@ public final class HomeMarket {
             add(PROCEEDS_REAL_ESTATE, gross); add(DEBT_PREPAID, prepaid); add(GAIN_REAL_ESTATE, gross - q * info.book());
         } else {
             Posting posting = new Posting();
-            sellLot(balance, l, q, gross, posting);
+            sellLot(game, l, q, gross, posting);
             post(game, posting);
         }
         int seller = sellerOf(l.cohort);
@@ -1046,7 +1047,7 @@ public final class HomeMarket {
     private static final class Posting {
         /** Whether what is being settled is a home destroyed (destroyed()): its loan's shortfall is no default insurer's to pay. */
         boolean physical;
-        double tax, interest, principal, costs, service, lossInsured, lossUninsured, lossOther, gain, outbound;
+        double tax, interest, principal, costs, service, lossInsured, lossUninsured, lossOther, gain, outbound, fromSavings, owedStill;
         final Map<Integer, Double> fees = new TreeMap<>();
         final Map<String, Double> heirs = new LinkedHashMap<>(), defaulted = new LinkedHashMap<>(), spare = new LinkedHashMap<>();
         /** What the sales of whole rows left of their titles, less than a rounding of each, by whose they are: Real Estate's, as what a remnant leaves is (settleRemnants()). */
@@ -1055,12 +1056,12 @@ public final class HomeMarket {
     }
 
     /** A lot's sale of q homes for gross: each of its cohorts sells its share (its homes over the lot's) and is settled with it. */
-    private void sellLot(HouseholdBalance balance, Listing l, double q, double gross, Posting p) {
+    private void sellLot(Game game, Listing l, double q, double gross, Posting p) {
         double total = l.homes();
         for (Cohort c : l.cohorts) {
             if (!(c.homes > 0)) continue;
             double w = c.homes / total;
-            settle(balance, c, q * w, gross * w, p);
+            settle(game, c, q * w, gross * w, p);
         }
     }
 
@@ -1083,18 +1084,52 @@ public final class HomeMarket {
     }
 
     /** A cohort's sale of q homes for gross: the claims on those homes' share of the row paid in priority from the proceeds, the shortfall on the loan, the net to its beneficiary (posted by post()). */
-    private void settle(HouseholdBalance balance, Cohort c, double q, double gross, Posting p) {
+    private void settle(Game game, Cohort c, double q, double gross, Posting p) {
         double f = c.homes > 0 && q < c.homes * (1 - ROUNDING) ? q / c.homes : 1;      // all of the row but a rounding is all of it: no remnant is left to settle
         if (f == 1 && q < c.homes) p.rest.merge(new TitleKey(c.key(), c.owner(), false), c.homes - q, Double::sum);      // ...and its whole title goes
-        Paid paid = pay(c, f, gross, p);
-        double short1 = c.balance * f - paid.principal();
-        if (short1 > 0) { if (c.insured && !p.physical) p.lossInsured += short1; else p.lossUninsured += short1; }
-        p.lossOther += (c.owedLoan * f - paid.interest()) + (c.owedTax * f - paid.tax()) + (c.owedFee * f - paid.fees()) + (c.owedCost * f - paid.costs());
-        p.gain += gross - c.basis * f;
-        net(balance, c, paid.left(), p);
+        if (c.kind != Kind.SPARE || !soldShort(game, c, f, q, gross, p)) {
+            Paid paid = pay(c, f, gross, p);
+            double short1 = c.balance * f - paid.principal();
+            if (short1 > 0) { if (c.insured && !p.physical) p.lossInsured += short1; else p.lossUninsured += short1; }
+            p.lossOther += (c.owedLoan * f - paid.interest()) + (c.owedTax * f - paid.tax()) + (c.owedFee * f - paid.fees()) + (c.owedCost * f - paid.costs());
+            p.gain += gross - c.basis * f;
+            net(game.getHouseholdBalance(), c, paid.left(), p);
+        }
         c.scale(1 - f);
         if (c.settled != p) { c.settled = p; p.cohorts++; }
         p.calls++;
+    }
+
+    /**
+     * A spare home that sells for less than is owed on it: its owners live on in the city and nobody has defaulted, so they pay what is short from their
+     * savings, theirs and no other household's of the cell, and the rest is owed still, on a home that is gone (HomeKey.lost), as after a fire
+     * (destroyed()): what is left of the loan is lent again at the day's rate, on the month's contract, which is what a lender makes of a shortfall its
+     * borrower carries. No insurer is called and nothing is written off. False when nothing is short, or there is nobody to owe it.
+     */
+    private boolean soldShort(Game game, Cohort c, double f, double q, double gross, Posting p) {
+        HouseholdBalance balance = game.getHouseholdBalance();
+        double owed = (c.balance + c.owedLoan + c.owedTax + c.owedFee + c.owedCost) * f, missing = owed - gross;
+        if (!(missing > owed * 1e-12)) return false;
+        Map<String, Double> owners = balance.whereTheyAre(c.cell);
+        if (owners.isEmpty()) return false;
+        double own = 0;
+        for (Map.Entry<String, Double> o : owners.entrySet())
+            own += balance.payFromSavings(o.getKey(), missing * o.getValue(), q * o.getValue() * Math.max(0, balance.cellByKey(o.getKey()).savings()));
+        Paid paid = pay(c, f, gross + own, p);
+        p.fromSavings += own;
+        p.gain += gross - c.basis * f;                                           // their own money is no price of the home's
+        if (missing - own > owed * 1e-12) {
+            HomePosition left = new HomePosition();
+            left.lost = q;
+            left.owedLoan = Math.max(0, c.owedLoan * f - paid.interest()); left.owedTax = Math.max(0, c.owedTax * f - paid.tax());
+            left.owedFee = Math.max(0, c.owedFee * f - paid.fees()); left.owedCost = Math.max(0, c.owedCost * f - paid.costs());
+            left.behind = left.owed() > 0 ? q : 0;
+            double principal = c.balance * f - paid.principal();
+            if (principal > 0) left.lend(contract(game, c.insured, rate(game, c.insured)), principal);
+            p.owedStill += left.owed();
+            for (Map.Entry<String, Double> o : owners.entrySet()) balance.oweOnLost(o.getKey(), new HomeKey(c.recipe, c.dwelling, c.insured, true), left.scaled(o.getValue()));
+        }
+        return true;
     }
 
     /** What is left to a row's beneficiary once its claims are paid: the heirs', the defaulted cell's, the cell's whose spare home it was, or out of the city's. */
@@ -1103,7 +1138,11 @@ public final class HomeMarket {
         Household cell = c.cell == null ? null : balance.cellByKey(c.cell);
         if (c.kind == Kind.ESTATE && cell != null) p.heirs.merge(c.cell, net, Double::sum);
         else if (c.kind == Kind.DEFAULT && cell != null && cell.households() > 0) p.defaulted.merge(c.cell, net, Double::sum);
-        else if (c.kind == Kind.SPARE && cell != null && cell.households() > 0) p.spare.merge(c.cell, net, Double::sum);
+        else if (c.kind == Kind.SPARE && c.cell != null) {                       // ...or where its people are, when it has emptied since
+            Map<String, Double> owners = balance.whereTheyAre(c.cell);
+            for (Map.Entry<String, Double> o : owners.entrySet()) p.spare.merge(o.getKey(), net * o.getValue(), Double::sum);
+            if (owners.isEmpty()) p.outbound += net;
+        }
         else p.outbound += net;
     }
 
@@ -1134,6 +1173,7 @@ public final class HomeMarket {
         for (Map.Entry<String, Double> e : p.defaulted.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_DEFAULTED, e.getValue()); }
         for (Map.Entry<String, Double> e : p.spare.entrySet()) { balance.receiveCash(e.getKey(), e.getValue()); add(NET_SPARE, e.getValue()); }
         add(NET_OUTBOUND, p.outbound);
+        add(SPARE_FROM_SAVINGS, p.fromSavings); add(OWED_ON_SPARE, p.owedStill);
         HousingInventory inv = game.getBuildingManager().getHousingInventory();
         for (Map.Entry<TitleKey, Double> e : p.rest.entrySet()) {
             double title = Math.min(e.getValue(), inv.vacant(e.getKey().key(), e.getKey().from()));
@@ -1160,7 +1200,7 @@ public final class HomeMarket {
             double gross = r == null ? 0 : c.homes * Math.max(0, r.quote) * askShare(c.age);
             if (c.homes > 0) titles.computeIfAbsent(new TitleKey(key, c.owner(), false), x -> new double[1])[0] += c.homes;
             cash += gross;
-            settle(m.game.getHouseholdBalance(), c, c.homes, gross, p);
+            settle(m.game, c, c.homes, gross, p);
         }
         if (p.calls == 0) return;
         for (Map.Entry<TitleKey, double[]> e : titles.entrySet()) {
@@ -1208,7 +1248,7 @@ public final class HomeMarket {
         for (Cohort c : new ArrayList<>(cohorts.values())) if (c.recipe == t.getId() && c.homes > 0) {
             double q = c.homes * x, plot = q * plotOf.getOrDefault(c.dwelling, 0.0);
             lost += q; owners += plot;
-            settle(balance, c, q, plot, p);
+            settle(game, c, q, plot, p);
         }
         List<HomeFlow> flowsOut = balance.loseHomes(t.getId(), x);
         Map<String, Double> saved = new TreeMap<>();
@@ -2028,7 +2068,7 @@ public final class HomeMarket {
             add(PROCEEDS_REAL_ESTATE, reGross); add(DEBT_PREPAID, prepaid); add(GAIN_REAL_ESTATE, reGain);
         }
         Posting posting = new Posting();
-        for (int li = 0; li < nl; li++) if (lotQ[li] > 0 && listings.get(li).cohort != null) sellLot(balance, listings.get(li), lotQ[li], lotGross[li], posting);
+        for (int li = 0; li < nl; li++) if (lotQ[li] > 0 && listings.get(li).cohort != null) sellLot(game, listings.get(li), lotQ[li], lotGross[li], posting);
         post(game, posting);
         lastSettlements = posting.calls; lastCohortsSettled = posting.cohorts; lastTitleMoves = titles.size(); lastPositions = groups.size();
         lastClosed = 0;

@@ -125,7 +125,8 @@ import java.util.Map;
  *  42. THE CHEAP SEARCH IS THE SEARCH (AP11): the regions, the reach, the sharing among tenancies, a default, a month's move and the contracts' arrays
  *      are what the slow forms give, on cells drawn at random; a cell asks once whatever the tenancies it lives in.
  *  43. A HOUSEHOLD LIVES IN ONE HOME: what a cell has over a home a household once its people have moved is sold for it, every kind in its share, and no
- *      cell the market or a save meets owns more. And the budget has what the owners pay: its lines are the journal's, each a month's cash and no other.
+ *      cell the market or a save meets owns more; a flatshare is made of renters, so nobody's home moves with it or is sold for it, and a spare home
+ *      sold for less than is owed is its sellers' to pay, then to owe. And the budget has what the owners pay: its lines are the journal's, each a month's cash and no other.
  *
  * Every fixture CAUSES its condition: a buyer is built so that its gross, take
  * home or savings sits a millionth under or over the line.
@@ -665,6 +666,7 @@ public class HomeMarketCheck {
         theSharesFollowTheStructures();
         theCheapSearch();
         oneHomeAHousehold();
+        flatshares();
 
         System.out.println();
         System.out.println(checks + " checks, " + fails + " failed.");
@@ -3616,7 +3618,8 @@ public class HomeMarketCheck {
                 HomeLoan.DOWN_TIERS[0] * ol2.price * o2.homes + HomeLoan.CLOSING_TAX * ol2.price * o2.homes, 1e-9);
         // ...and a spare home's to the cell whose households became one: an outbound title while it is for sale, a line of its own
         double spareTitles = inv.owned(key, HousingInventory.Owner.OUTBOUND), netD = hm.flow(HomeMarket.NET_DEFAULTED);
-        hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(2, price, .5 * price, rate, .05 * price, 0, .02 * price, 0))), HomeMarket.Kind.SPARE);
+        spareOf(g.getHouseholdBalance(), source, uninsuredKey, totalPosition(2, price, .5 * price, rate, .05 * price, 0, .02 * price, 0), 1);
+        hm.intakeFlows(g, g.getHouseholdBalance());
         HomeMarket.Cohort sp = cohortOf(hm, HomeMarket.Kind.SPARE, source.key(), key);
         HomeMarket.Listing spl = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.SPARE, key);
         close("a spare home is a row of its cell's own, on the outbound title", inv.owned(key, HousingInventory.Owner.OUTBOUND) - spareTitles, sp.homes, 1e-9);
@@ -3626,6 +3629,8 @@ public class HomeMarketCheck {
         close("...its sale pays what is left into that cell's savings", source.savings() * source.households() - savedSp, spNet, 1e-9);
         check("...on its own line, and no defaulter's (" + hm.flow(HomeMarket.NET_SPARE) + ")", near(hm.flow(HomeMarket.NET_SPARE), spNet) && hm.flow(HomeMarket.NET_DEFAULTED) == netD
                 && near(hm.closedHomes(4) - soldSp, sp.homes) && cohortOf(hm, HomeMarket.Kind.SPARE, source.key(), key) == null);
+
+        soldShort(g, hm, source, buyer, key, uninsuredKey, insuredKey, price);
 
         // a remnant again: where the price pays the claims the remnant's are paid too: Real Estate takes it at the sale's price, the last buyer's share bears none of it
         hm.takeIn(g, List.of(new HomeFlow(source.key(), uninsuredKey, totalPosition(2, price, .5 * price, rate, .05 * price, 0, 0, 0))), HomeMarket.Kind.DEFAULT);
@@ -4659,6 +4664,13 @@ public class HomeMarketCheck {
 
     /* ======= 26: the month, live (slice 4c1) ======= */
 
+    /** The bank's book of home mortgages less what the cells and the sellers' rows owe of them. */
+    static double bookGap(Game g) {
+        HomeMarket hm = g.getSectors().realEstate().homeMarket();
+        HouseholdBalance b = g.getHouseholdBalance();
+        return g.getBank().getHomeMortgageBook() - (hm.cohortLoans(true) + hm.cohortLoans(false) + b.homeMortgageBalance(true) + b.homeMortgageBalance(false));
+    }
+
     /** The pools' and the households' residuals of the month just played, within the audit's own tolerance (to the cent). */
     static void audited(Game g, String when) {
         var a = g.getLastMoneyAudit();
@@ -4670,7 +4682,7 @@ public class HomeMarketCheck {
     }
 
     /** What of the owners' money the budget's lines have not, over the months asked; and what they had. */
-    static double budgetGap, homeRevenue, homeClaimed;
+    static double budgetGap, homeRevenue, homeClaimed, billsTax, forcedTax, closingTax, homePremiums;
 
     /** The month's budget lines for the homes against what was paid (the bills, the closings, the sales' claims), and the bridges that must foot with them. */
     static void budgeted(Game g, HomeMarket hm) {
@@ -4681,6 +4693,7 @@ public class HomeMarketCheck {
         budgetGap = Math.max(budgetGap, Math.abs(na.getHomePropertyTax() - property) + Math.abs(na.getHomeClosingTax() - closing)
                 + Math.abs(na.getHomePremiums() - premiums) + Math.abs(na.getHomeClaims() - claims));
         homeRevenue += property + closing + premiums;
+        billsTax += hb.homeBillsTax(); forcedTax += hm.flow(HomeMarket.CLAIM_TAX); closingTax += closing; homePremiums += premiums;
         homeClaimed += claims;
         bridgeGap = Math.max(bridgeGap, Math.abs(g.getTreasuryResidual()));
         earnedGap = Math.max(earnedGap, Math.abs(g.getEarnedResidual()));
@@ -4696,6 +4709,108 @@ public class HomeMarketCheck {
             for (Map.Entry<HomeKey, HomePosition> e : c.homePositions().entrySet())
                 if (k == null || (e.getKey().recipe() == k.recipe() && e.getKey().dwelling().equals(k.dwelling()))) t += e.getValue().homes * c.households();
         return t;
+    }
+
+    /** Spare homes sold for less than is owed on them: their sellers' to pay, then to owe; no insurer's, no write-off. */
+    static void soldShort(Game g, HomeMarket hm, Household source, Household buyer, Key key, HomeKey uninsuredKey, HomeKey insuredKey, double price) {
+        HouseholdBalance b = g.getHouseholdBalance();
+        Bank bank = g.getBank();
+        String[] what = {"what they have saved covers it", "half of it", "nothing saved, and an insured loan", "nothing saved, and arrears"};
+        double held = source.savings();
+        for (int w = 0; w < 4; w++) {
+            HomeKey kind = w == 2 ? insuredKey : uninsuredKey;
+            double owedTax = w == 3 ? .02 * price : 0, owedFee = w == 3 ? .01 * price : 0, owedCost = w == 3 ? .005 * price : 0;
+            spareOf(b, source, kind, totalPosition(2, price, 3 * price, .04, w == 3 ? .03 * price : 0, owedFee, owedTax, owedCost), 1);
+            hm.intakeFlows(g, b);
+            HomeMarket.Cohort c = cohortOf(hm, HomeMarket.Kind.SPARE, source.key(), key);
+            HomeMarket.Listing l = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.SPARE, key);
+            double q = c.homes, gross = l.price * q, owed = c.balance + c.owedLoan + c.owedTax + c.owedFee + c.owedCost, missing = owed - gross, before = c.balance;
+            source.savings = w == 0 ? missing / q * 3 : w == 1 ? missing / q / 2 : 0;
+            double own = w == 0 ? missing : w == 1 ? missing / 2 : 0, saved = source.savings() * source.households();
+            HomeKey lost = kind.destroyed();
+            double debt0 = got(source, lost, 2) * source.households(), lost0 = got(source, lost, 12) * source.households(), due0 = got(source, lost, 6) + got(source, lost, 7) + got(source, lost, 8) + got(source, lost, 9);
+            double claims = bank.getInsuranceClaims(), written = bank.getHomeWrittenOff(), repaid = bank.getHomeRepaid(), other = hm.flow(HomeMarket.LOSS_OTHER), treasury = g.getCash(),
+                    paidOwn = hm.flow(HomeMarket.SPARE_FROM_SAVINGS), still = hm.flow(HomeMarket.OWED_ON_SPARE), net = hm.flow(HomeMarket.NET_SPARE), left = hm.leftTheCity(), taxPaid = hm.flow(HomeMarket.CLAIM_TAX);
+            check("fixture: spare homes sold short, " + what[w] + " (" + missing + " short of " + owed + ")", missing > 0 && hm.close(g, l, q, buyer.key(), 0).homes() == q);
+            double closing = (HomeLoan.CLOSING_TAX + HomeLoan.premiumRate(HomeLoan.DOWN_TIERS[0], AM) * (1 - HomeLoan.DOWN_TIERS[0])) * gross;
+            close("...their own savings pay what they reach, theirs and no other's of the cell", saved - source.savings() * source.households(), own, 1e-9);
+            check("...and the rest is owed still, all of it (" + (missing - own) + "), by as many as sold", near(hm.flow(HomeMarket.SPARE_FROM_SAVINGS) - paidOwn, own)
+                    && Math.abs(hm.flow(HomeMarket.OWED_ON_SPARE) - still - (missing - own)) <= 1e-9 * missing);
+            double debt = got(source, lost, 2) * source.households() - debt0;
+            check("...on a home that is gone, the loan's part on the month's contract", w == 0 ? got(source, lost, 12) * source.households() == lost0
+                    : near(got(source, lost, 12) * source.households() - lost0, q) && Math.abs(debt + bank.getHomeRepaid() - repaid - before) <= 1e-9 * before
+                    && b.homeContracts().of(kind.insured()).get(b.homeContracts().of(kind.insured()).size() - 1).month == g.getMonth());
+            check("...nobody's loss: no claim on the treasury, nothing written off, nothing of the rest forgiven", bank.getInsuranceClaims() == claims && bank.getHomeWrittenOff() == written
+                    && hm.flow(HomeMarket.LOSS_OTHER) == other && hm.flow(HomeMarket.NET_SPARE) == net && hm.leftTheCity() == left
+                    && Math.abs(g.getCash() - treasury - closing - (hm.flow(HomeMarket.CLAIM_TAX) - taxPaid)) <= 1e-9 * Math.max(1, closing));
+            if (w == 3) {
+                double due = (got(source, lost, 6) + got(source, lost, 7) + got(source, lost, 8) + got(source, lost, 9) - due0) * source.households();
+                close("...the arrears the price did not reach are arrears still, behind", due, owed - before - (gross - (bank.getHomeRepaid() - repaid)), 1e-9 * before);
+                check("...as many behind as sold", got(source, lost, 5) * source.households() >= q * (1 - 1e-9));
+            }
+            check("...the row is gone", cohortOf(hm, HomeMarket.Kind.SPARE, source.key(), key) == null);
+            for (HomePosition p : source.homePositions().values()) for (int k = 0; k < HomePosition.FIELDS; k++) if (!(p.field(k) >= 0)) check("...no figure below nothing", false);
+        }
+        // its cell emptied before the sale: what is left, and what is owed, goes where its people are: its row's other cells
+        source.savings = held;
+        Household neighbour = null;
+        for (Household h : b.cells()) if (neighbour == null && h != source && h != buyer && h.stockGroup() == source.stockGroup() && h.grownUps() > 0 && !(h.households() > 0)) neighbour = h;
+        source.households = -source.households;
+        java.util.Map<String, Double> city = b.whereTheyAre(source.key());
+        source.households = -source.households;
+        double inCity = 0;
+        for (double v : city.values()) inCity += v;
+        check("an emptied cell of a row nobody is in: its people are the city's; of a city nobody is in, nowhere", near(inCity, 1) && city.containsKey(buyer.key()) && !city.containsKey(source.key())
+                && new HouseholdBalance().whereTheyAre(source.key()).isEmpty() && b.whereTheyAre(source.key()).equals(java.util.Map.of(source.key(), 1.0)));
+        neighbour.households = 4;
+        neighbour.savings = price;
+        for (boolean shortSale : new boolean[] {false, true}) {
+            spareOf(b, source, uninsuredKey, totalPosition(2, price, (shortSale ? 3 : .5) * price, .04, 0, 0, 0, 0), 1);
+            hm.intakeFlows(g, b);
+            HomeMarket.Cohort c = cohortOf(hm, HomeMarket.Kind.SPARE, source.key(), key);
+            HomeMarket.Listing l = listingOf(hm.list(g, hm.infos(g)), HomeMarket.Kind.SPARE, key);
+            double households = source.households(), gross = l.price * c.homes, out = hm.leftTheCity(), net0 = hm.flow(HomeMarket.NET_SPARE), still = hm.flow(HomeMarket.OWED_ON_SPARE),
+                    own0 = hm.flow(HomeMarket.SPARE_FROM_SAVINGS), other = hm.flow(HomeMarket.LOSS_OTHER), written = bank.getHomeWrittenOff(), missing = c.balance - gross;
+            java.util.TreeMap<HomeKey, HomePosition> sourceHomes = new java.util.TreeMap<>(source.homes);
+            source.homes.clear();
+            source.households = 0;
+            java.util.Map<String, Double> where = b.whereTheyAre(source.key());
+            boolean row = !where.isEmpty();
+            double all = 0, rowPeople = 0, rowSaved = 0, rowOwed = 0;
+            for (Household h : b.cells()) if (h.households() > 0 && h.grownUps() > 0 && h.stockGroup() == source.stockGroup()) {
+                rowPeople += h.households() * h.grownUps(); rowSaved += h.savings() * h.households(); rowOwed += got(h, uninsuredKey.destroyed(), 2) * h.households();
+            }
+            for (java.util.Map.Entry<String, Double> e : where.entrySet()) {
+                all += e.getValue();
+                Household h = b.cellByKey(e.getKey());
+                row &= h.stockGroup() == source.stockGroup() && near(e.getValue(), h.households() * h.grownUps() / rowPeople);
+            }
+            check("fixture: the cell is empty and its row is not; its people are the row's, by the grown-ups", row && near(all, 1) && !where.containsKey(source.key()));
+            double buyerPaid = buyer.stockGroup() == source.stockGroup() ? (HomeLoan.DOWN_TIERS[0] + HomeLoan.CLOSING_TAX) * gross : 0;
+            hm.close(g, l, c.homes, buyer.key(), 0);
+            double nowSaved = 0, nowOwed = 0;
+            for (Household h : b.cells()) if (h.households() > 0 && h.grownUps() > 0 && h.stockGroup() == source.stockGroup()) {
+                nowSaved += h.savings() * h.households(); nowOwed += got(h, uninsuredKey.destroyed(), 2) * h.households();
+            }
+            double moved = nowSaved - rowSaved + buyerPaid, own = hm.flow(HomeMarket.SPARE_FROM_SAVINGS) - own0;
+            if (shortSale) check("what is short of an emptied cell's sale its row pays and owes (" + own + " and " + (nowOwed - rowOwed) + ")", own > 0 && Math.abs(moved + own) <= 1e-6 * gross
+                    && Math.abs(nowOwed - rowOwed + own - missing) <= 1e-6 * missing && near(hm.flow(HomeMarket.OWED_ON_SPARE) - still, nowOwed - rowOwed));
+            else check("what an emptied cell's sale leaves is its row's (" + moved + "), not out of the city", Math.abs(moved + missing) <= 1e-6 * gross && near(hm.flow(HomeMarket.NET_SPARE) - net0, -missing));
+            check("...and nothing is lost of it", hm.leftTheCity() == out && hm.flow(HomeMarket.LOSS_OTHER) == other && bank.getHomeWrittenOff() == written);
+            source.households = households;
+            source.homes.putAll(sourceHomes);
+        }
+        neighbour.homes.clear();
+        neighbour.households = neighbour.savings = 0;
+    }
+
+    /** What `households` of a cell hold is spare, as the month's moves say it (HouseholdBalance's capture, private to them). */
+    static void spareOf(HouseholdBalance b, Household cell, HomeKey key, HomePosition p, double households) {
+        try {
+            java.lang.reflect.Method capture = HouseholdBalance.class.getDeclaredMethod("captureSpareHomes", String.class, HomeKey.class, HomePosition.class, double.class);
+            capture.setAccessible(true);
+            capture.invoke(b, cell.key(), key, p, households);
+        } catch (ReflectiveOperationException e) { throw new IllegalStateException(e); }
     }
 
     /** The cell whose households own the most homes. */
@@ -4784,6 +4899,45 @@ public class HomeMarketCheck {
         System.out.printf("   the most a live month of this city met: %d requests, and of one cell %d sets of homes and %d offers (of %d suitable) with the cap at %d%n", hm.mostRequests, hm.mostSets, hm.mostOffers, hm.mostSuitable, HomeMarket.MAX_CONSIDERED);
         check("a group weighs at most MAX_CONSIDERED homes for sale and MAX_SHADOWS shadows in every month of the live city (the most it met: " + hm.mostOffers + " of " + hm.mostSuitable + " suitable)", hm.mostOffers <= HomeMarket.MAX_CONSIDERED + HomeMarket.MAX_SHADOWS && hm.mostOffers > 0);
 
+        /* ---- a spare home, live ---- */
+        Household joined = biggestOwners(g);
+        double spareHomes = 0, spareSold = 0, spareNet = 0;
+        for (java.util.Map.Entry<HomeKey, HomePosition> e : joined.homes.entrySet()) {       // a tenth of the homes of the cell that owns the most, taken out of what it holds
+            if (e.getKey().lost()) continue;
+            spareOf(hb, joined, e.getKey(), e.getValue(), .1 * joined.households());
+            spareHomes += e.getValue().homes * .1 * joined.households();
+            e.getValue().blend(.9, null, 0);
+        }
+        for (int m = 1; m <= 6; m++) {
+            ParkingCheck.play(g, 0);
+            audited(g, "month " + g.getMonth() + " (a spare home)");
+            budgeted(g, hm);
+            spareSold += hm.closedHomes(4); spareNet += hm.flow(HomeMarket.NET_SPARE);
+        }
+        check("a cell's spare homes (" + spareHomes + ") sell in the live months, what is left its own, and every month's money is whole (" + spareSold + " sold, " + spareNet + " left)",
+                spareHomes > 0 && spareSold > 0 && spareNet > 0);
+
+        /* ---- ...and one sold for less than is owed on it, live: lent a hundred times what it cost, the money in hand ---- */
+        Household deep = biggestOwners(g);
+        HomeKey deepKey = deep.homePositions().keySet().iterator().next();
+        HomePosition owing = deep.homes.get(deepKey).copy();
+        double part = .1 * deep.households(), more = 100 * owing.basis, shortSold = 0, ownPaid = 0, stillOwed = 0, bookGap0 = bookGap(g), worstBook = 0, shortOther = 0;
+        HomeContracts on = hb.homeContracts();
+        owing.lend(on.get(deepKey.insured(), on.open(g.getMonth(), deepKey.insured(), hm.rate(g, deepKey.insured()), AM)), more);
+        spareOf(hb, deep, deepKey, owing, part);
+        deep.homes.get(deepKey).blend(.9, null, 0);
+        bank.lendHomeMortgage(more * part, deepKey.insured());
+        deep.savings = deep.savings() + more * part / deep.households();
+        for (int m = 1; m <= 6; m++) {
+            ParkingCheck.play(g, 0);
+            audited(g, "month " + g.getMonth() + " (a spare home sold short)");
+            budgeted(g, hm);
+            shortSold += hm.closedHomes(4); ownPaid += hm.flow(HomeMarket.SPARE_FROM_SAVINGS); stillOwed += hm.flow(HomeMarket.OWED_ON_SPARE);
+            worstBook = Math.max(worstBook, Math.abs(bookGap(g) - bookGap0));
+        }
+        check("a spare home sold short in the live months (" + shortSold + " sold): its owners pay " + ownPaid + " and owe " + stillOwed + ", and every month's money is whole", shortSold > 0 && ownPaid > 0 && stillOwed > 0);
+        check("...and the bank's book is what the households and the sellers owe, as it was (" + worstBook + ")", worstBook <= 1e-6 * bank.getHomeMortgageBook());
+
         /* ---- the starved owner cell ---- */
         Household owner = biggestOwners(g);
         check("fixture: a cell owns homes to starve (" + owner.key() + " owns " + owner.owners() + " of its households)", owner.owners() > 0);
@@ -4839,8 +4993,30 @@ public class HomeMarketCheck {
                 Math.abs(last.residual) <= MoneyAudit.tolerance(Math.abs(last.before) + Math.abs(last.after) + last.inflows + last.outflows));
         check("the budget has what the owners paid, every month of it: the property tax, the closing tax, the premiums and the claims (" + homeRevenue + " in, " + homeClaimed
                 + " out, off by " + budgetGap + " at most)", homeRevenue > 0 && budgetGap <= 1e-9 * Math.max(1, homeRevenue));
+        check("...with something on each of them (bills " + billsTax + ", forced sales " + forcedTax + ", closings " + closingTax + ", premiums " + homePremiums + ", claims " + homeClaimed + ")",
+                billsTax > 0 && forcedTax > 0 && closingTax > 0 && homePremiums > 0 && homeClaimed > 0);
+        double bills = PolicyPreview.taxTake(g, g.getEconomyManager().getTaxPolicy()).owners(), sectors = 0;
+        for (Sector each : g.getSectors().all()) sectors += g.getEconomyManager().propertyTaxUnder(each, g.getEconomyManager().getTaxPolicy());
+        TaxPolicy doubled = g.getEconomyManager().getTaxPolicy().copy();
+        doubled.setPropertyTaxRate(doubled.getPropertyTaxRate() * 2);
+        check("the preview of the property tax has the owners' homes (" + bills + "), at the policy's own rate", bills > 0
+                && near(PolicyPreview.taxTake(g, g.getEconomyManager().getTaxPolicy()).propertyTotal(), sectors + bills) && near(PolicyPreview.taxTake(g, doubled).owners(), 2 * bills));
         check("...and foots: nothing between the budget and the cash but the journal's other lines (" + bridgeGap + "), and nothing between EARNED and the budget (" + earnedGap
                 + ")", bridgeGap <= MoneyAudit.CENT && earnedGap <= MoneyAudit.CENT && !homeLineOnBridge);
+        NationalAccounts lines = new NationalAccounts(), older = new NationalAccounts();
+        lines.setHomeLines(3, 5, 7, 11);
+        double[] saved = lines.governmentToSave();
+        older.setHomeLines(3, 5, 7, 11);
+        older.restoreGovernment(java.util.Arrays.copyOf(saved, saved.length - 4));
+        NationalAccounts again = new NationalAccounts();
+        again.restoreGovernment(saved);
+        check("the lines are saved and read back, and an older save's are nothing", again.getHomePropertyTax() == 3 && again.getHomeClosingTax() == 5 && again.getHomePremiums() == 7
+                && again.getHomeClaims() == 11 && again.getPropertyTax() == 8 && again.getMortgagePremiums() == 7 && again.getMortgageClaims() == 11
+                && older.getHomePropertyTax() + older.getHomeClosingTax() + older.getHomePremiums() + older.getHomeClaims() == 0);
+        again.redenominate(.5);
+        check("...and are money", again.getHomePropertyTax() == 1.5 && again.getHomeClosingTax() == 2.5 && again.getHomePremiums() == 3.5 && again.getHomeClaims() == 5.5);
+        again.reset();
+        check("...that a new city has none of", again.getTotalRevenue() == 0 && again.getHomeClaims() == 0);
     }
 
     /* ================ 27 and 28: the owners in the renters' clearing, and the city that crosses a save ================ */
@@ -6263,12 +6439,103 @@ public class HomeMarketCheck {
         check("a thousand times the households, a thousand times the spare homes and no more rows; a hundredth of the money in a unit a hundred times it",
                 many != null && near(many.total().homes, 1000 * h.total().homes) && near(many.total().balance, 10 * h.total().balance));
 
+        HouseholdBalance quoted = new HouseholdBalance();
+        Household alone = quoted.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED), pair = quoted.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        alone.households = 10;
+        alone.homes.put(HOUSE, holding(.9, 2));
+        double[] fresh = new double[quoted.cells().size()];
+        fresh[quoted.cells().indexOf(pair)] = 5;
+        Household[] projected = quoted.housingCensusCells(new FamilyModel(), fresh);
+        check("the census a quote reads has no more of them than that (" + projected[quoted.cells().indexOf(pair)].owners() + "), and sells nothing: the live cells hold what they held",
+                Math.abs(projected[quoted.cells().indexOf(pair)].owners() - 1) <= TOL && quoted.takeHomesSpare().isEmpty() && near(alone.owners(), .9) && pair.homePositions().isEmpty());
+
         Town few = homeTown();
         Household own = few.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, SINGLES), wed = few.cell(FamilyStructure.COUPLE, PayTier.SKILLED, COUPLES_);
         own.homes.put(HOUSE, holding(.6, 2));
         few.expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, SINGLES / 2).expect(FamilyStructure.COUPLE, PayTier.SKILLED, COUPLES_ + SINGLES / 4);
         few.run();
         check("a cell with a home for " + wed.owners() + " of its households sells none", few.bal.takeHomesSpare().isEmpty() && near(wed.owners(), SINGLES / 2 * .6 / now));
+    }
+
+    /** Singles of one stage and tier, two in five of them owners (and some who owe on a home lost), and the flatshares made of them; married couples beside. */
+    static Town flatTown(double singles, double flats, double couples) {
+        Town t = homeTown();
+        Household alone = t.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, singles);
+        alone.homes.put(HOUSE, holding(.3, 2));
+        alone.homes.put(CONDO, holding(.1, 3));
+        alone.homes.put(LOST, owing(.05, 2));
+        t.cell(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED, flats);
+        t.cell(FamilyStructure.COUPLE, PayTier.SKILLED, couples);
+        return t;
+    }
+
+    /* ---- 43, the flatshares ---- */
+    static void flatshares() {
+        // twenty of fifty move in together, and out again
+        Town t = flatTown(50, 0, 5);
+        Household alone = t.bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED), flat = t.bal.cell(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED),
+                couples = t.bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        double[][] before = snapshot(t.bal);
+        HomePosition house = copyOf(alone, HOUSE);
+        t.expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 30).expect(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED, 4).expect(FamilyStructure.COUPLE, PayTier.SKILLED, 5);
+        t.run();
+        List<HomeFlow> estate = t.bal.takeHomesToEstate(), outbound = t.bal.takeHomesOutbound(), spare = t.bal.takeHomesSpare();
+        check("fixture: four flatshares were made of twenty singles", near(flat.households(), 4) && near(alone.households(), 30));
+        conserved("...nobody's home moves with them", before, t.bal, estate, concat(outbound, spare));
+        check("the singles who live alone hold every home there was, every figure of it, and what is owed on those lost; the flats none, and nothing is sold (" + alone.owners() + " a single, "
+                + flat.owners() + " a flat)", estate.isEmpty() && outbound.isEmpty() && spare.isEmpty() && flat.homePositions().isEmpty() && positionIs(alone.homePositions().get(HOUSE), house, 50.0 / 30));
+        HomePosition struck = copyOf(alone, HOUSE);
+        struck.restate(FIX, true);
+        check("...their loans are those loans on their contracts", near(struck.balance, got(alone, HOUSE, 2)));
+        t.expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 50).expect(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED, 0).expect(FamilyStructure.COUPLE, PayTier.SKILLED, 5);
+        t.run();
+        check("...and when the flats are given up each has what each had: no ratchet", near(alone.households(), 50) && positionIs(alone.homePositions().get(HOUSE), house, 1)
+                && flat.homePositions().isEmpty() && t.bal.takeHomesSpare().isEmpty());
+
+        // a flat's people marry: a single adult who leaves brings what one has at the average of them all, whoever each lived with
+        Town w = flatTown(40, 2, 10);
+        Household one = w.bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED), shared = w.bal.cell(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED),
+                two = w.bal.cell(FamilyStructure.COUPLE, PayTier.SKILLED);
+        before = snapshot(w.bal);
+        w.expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 30).expect(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED, 3).expect(FamilyStructure.COUPLE, PayTier.SKILLED, 12.5);
+        w.run();
+        check("five of fifty single adults marry while the flats go from two to three: the wed bring a tenth of the homes, the singles keep the rest (" + two.owners() * two.households() + ", "
+                + one.owners() * one.households() + ")", near(two.owners() * two.households(), 16 * .1) && near(one.owners() * one.households(), 16 * .9) && shared.homePositions().isEmpty());
+        conserved("...and nothing is lost", before, w.bal, w.bal.takeHomesToEstate(), concat(w.bal.takeHomesOutbound(), w.bal.takeHomesSpare()));
+
+        // more owners than live alone: the flats hold what is over a home a single, and what is over a home a flat is sold
+        Town m = flatTown(50, 0, 5);
+        Household m1 = m.bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED), m5 = m.bal.cell(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED);
+        before = snapshot(m.bal);
+        m.expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 5).expect(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED, 9).expect(FamilyStructure.COUPLE, PayTier.SKILLED, 5);
+        m.run();
+        spare = m.bal.takeHomesSpare();
+        double over = flowOf(spare, HOUSE, 0) + flowOf(spare, CONDO, 0);
+        check("twenty owners, five of them alone and nine flats: a home each, and six sold for the flats (" + over + ")", near(m1.owners(), 1) && near(m5.owners(), 1) && near(over, 6)
+                && spare.stream().allMatch(f -> f.cell().equals(m5.key())));
+        conserved("...nothing of it lost", before, m.bal, m.bal.takeHomesToEstate(), concat(m.bal.takeHomesOutbound(), spare));
+        m.expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 50).expect(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED, 0).expect(FamilyStructure.COUPLE, PayTier.SKILLED, 5);
+        m.run();
+        check("...and the flats' homes are the singles' again when they are given up", near(m1.owners() * m1.households(), 14) && m5.homePositions().isEmpty());
+        Town all = flatTown(50, 0, 5);
+        all.expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 0).expect(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED, 10).expect(FamilyStructure.COUPLE, PayTier.SKILLED, 5);
+        before = snapshot(all.bal);
+        all.run();
+        spare = all.bal.takeHomesSpare();
+        check("nobody alone: the ten flats hold a home each and ten are sold", near(all.bal.cell(FamilyStructure.SHARED_ADULTS, PayTier.SKILLED).owners(), 1)
+                && near(flowOf(spare, HOUSE, 0) + flowOf(spare, CONDO, 0), 10) && all.bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED).homePositions().isEmpty());
+        conserved("...nothing of it lost", before, all.bal, all.bal.takeHomesToEstate(), concat(all.bal.takeHomesOutbound(), spare));
+
+        // another stage's or tier's flats are not theirs
+        Town n = flatTown(50, 0, 5);
+        Household other = n.cell(FamilyStructure.SHARED_ADULTS, PayTier.UNSKILLED, 4), theirs = n.cell(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 20);
+        theirs.homes.put(HOUSE, holding(.5, 5));
+        n.expect(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED, 50).expect(FamilyStructure.COUPLE, PayTier.SKILLED, 5)
+                .expect(FamilyStructure.SINGLE_ADULT, PayTier.UNSKILLED, 10).expect(FamilyStructure.SHARED_ADULTS, PayTier.UNSKILLED, 6);
+        HomePosition skilled = copyOf(n.bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED), HOUSE);
+        n.run();
+        check("another tier's singles and flats are another's", sameExactly(skilled, n.bal.cell(FamilyStructure.SINGLE_ADULT, PayTier.SKILLED).homePositions().get(HOUSE))
+                && near(theirs.owners(), 1) && other.homePositions().isEmpty() && n.bal.takeHomesSpare().isEmpty());
     }
 
     static List<HomeFlow> concat(List<HomeFlow> a, List<HomeFlow> b) {

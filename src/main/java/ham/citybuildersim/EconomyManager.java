@@ -992,9 +992,15 @@ public class EconomyManager {
     }
 
     /** One month's property tax on those homes at Real Estate's own rate: what it no longer pays, and the owners will pay the treasury themselves. */
-    public double propertyTaxOnHomesHeldElsewhere() {
+    public double propertyTaxOnHomesHeldElsewhere() { return propertyTaxOnHomesHeldElsewhere(taxPolicy); }
+
+    /** What their owners are assessed on for it: the roll that is not Real Estate's. */
+    public double assessedHomesHeldElsewhere() { return heldRoll(sectors.realEstate(), taxPolicy); }
+
+    /** ...and under a policy: the owners' line of the preview (PolicyPreview.taxTake()), as propertyTaxUnder() is each sector's. */
+    public double propertyTaxOnHomesHeldElsewhere(TaxPolicy p) {
         Sector re = sectors.realEstate();
-        return taxPolicy.propertyTaxOn(heldRoll(re, taxPolicy), re.key());
+        return p.propertyTaxOn(heldRoll(re, p), re.key());
     }
 
     /**
