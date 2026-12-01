@@ -798,10 +798,15 @@ public final class Pieces {
 
     /** ...with a graphic of the caller's own before the words, handed over where the chip is made (KP2b: Kept.label(text) clears one, and set after it is a second write). */
     public static Label stepChip(String text, Runnable act, boolean quiet, boolean picked, javafx.scene.Node graphic) {
+        return stepChip(text, act, quiet, picked, graphic, Palette.SIZE_CAPTION);
+    }
+
+    /** ...in a size of the caller's (UX9: Household money's chips are label size). */
+    public static Label stepChip(String text, Runnable act, boolean quiet, boolean picked, javafx.scene.Node graphic, int size) {
         Label chip = graphic == null ? Kept.label(text) : Kept.label(text, graphic);
         chip.setStyle("-fx-padding: 4 10 4 10; -fx-cursor: hand;"
                 + Palette.block(quiet ? Palette.PANEL : Palette.CONTROL)
-                + Palette.words(Palette.SIZE_CAPTION,
+                + Palette.words(size,
                         quiet ? Palette.TEXT_LABEL : Palette.TEXT_BODY)
                 + (picked ? " -fx-border-color: " + Palette.ACCENT + "; -fx-border-width: 0 0 2 0;" : ""));
         Kept.give(chip.onMouseClickedProperty(), e -> act.run());
@@ -2196,8 +2201,15 @@ public final class Pieces {
      */
     public static Waterfall waterfall(List<Step> steps, java.util.function.DoubleFunction<String> figure,
                                       double width, double height) {
+        return waterfall(steps, figure, width, height, Palette.SIZE_CAPTION);
+    }
+
+    /** ...with its figures and names at a size of the caller's (UX9: Household money's month is label size). */
+    public static Waterfall waterfall(List<Step> steps, java.util.function.DoubleFunction<String> figure,
+                                      double width, double height, int size) {
         // Kept: a waterfall on a kept page is told its steps by set(); anywhere else this is a new one, as it was.
         Waterfall fall = Kept.of(Waterfall.class, Waterfall::new);
+        fall.size = size;
         fall.set(steps, figure, width, height);
         return fall;
     }
@@ -2210,6 +2222,8 @@ public final class Pieces {
      */
     public static final class Waterfall extends javafx.scene.layout.Pane {
         private List<Step> steps = List.of();
+        /** The size of the figures and names, as waterfall() was told (the caption's unless a page asks for more). */
+        private int size = Palette.SIZE_CAPTION;
         private double[] from = new double[0], to = new double[0];
         private double low, high;
         private final List<StepColumn> columns = new java.util.ArrayList<>();
@@ -2252,7 +2266,7 @@ public final class Pieces {
             }
 
             /** The step's bars, words and click set again. */
-            void fill(Step s, List<Slice> slices, java.util.function.DoubleFunction<String> written) {
+            void fill(Step s, List<Slice> slices, java.util.function.DoubleFunction<String> written, int size) {
                 for (int k = 0; k < bars.size(); k++) {
                     Slice p = slices.get(k);
                     Region r = bars.get(k);
@@ -2271,11 +2285,14 @@ public final class Pieces {
                     }
                 }
                 figure.setText(written.apply(s.amount()));
-                figure.setStyle(Palette.figure(Palette.SIZE_CAPTION, s.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
+                figure.setStyle(Palette.figure(size, s.total() ? Palette.TEXT_HEAD : Palette.TEXT_LABEL));
                 name.setText(s.name());
-                name.setStyle(Palette.words(Palette.SIZE_CAPTION, s.total() ? Palette.TEXT_LABEL : Palette.TEXT_MUTED));
+                name.setStyle(Palette.words(size, s.total() ? Palette.TEXT_LABEL : Palette.TEXT_MUTED));
             }
         }
+
+        /** The steps it draws now: what a page's probe reads to see which columns stand. */
+        public List<Step> steps() { return steps; }
 
         /** Its zero line and its listener, made once in its life; the columns come with set(). */
         Waterfall() {
@@ -2324,7 +2341,7 @@ public final class Pieces {
                     columns.set(i, new StepColumn(shape, slices.size(), s.icon()));
                     built = true;
                 }
-                columns.get(i).fill(s, slices, written);
+                columns.get(i).fill(s, slices, written, size);
             }
             while (columns.size() > n) {
                 columns.remove(columns.size() - 1);
@@ -2354,6 +2371,7 @@ public final class Pieces {
             key.add((double) n);
             key.add(low);
             key.add(high);
+            key.add((double) size);
             StringBuilder text = new StringBuilder();
             for (int i = 0; i < n; i++) {
                 key.add(from[i]);
@@ -6742,7 +6760,8 @@ public final class Pieces {
                     new Segment(h.pricedOut(), Palette.PEOPLE, false, null, null, h.pricedOutWords(), null),
                     new Segment(h.shortOfStock(), Palette.PEOPLE_LIGHT, false, null, null, h.shortWords(), null));
             javafx.scene.layout.FlowPane key = PolicyScreen.flowOf(14, 4,
-                    keySwatch(Palette.PEOPLE, h.pricedOutWords()), keySwatch(Palette.PEOPLE_LIGHT, h.shortWords()));
+                    keySwatch(Palette.PEOPLE, h.pricedOutWords(), false, Palette.SIZE_LABEL),
+                    keySwatch(Palette.PEOPLE_LIGHT, h.shortWords(), false, Palette.SIZE_LABEL));
             VBox c = PolicyScreen.card(PolicyScreen.cardHead(Icons.FOOD, Palette.PEOPLE, "WHO GOES WITHOUT", h.info(), null),
                     PolicyScreen.figure(h.figure(), Palette.SIZE_LEAD, Palette.TEXT_HEAD),
                     segmentBar(halves, 1, List.of(), 0, 12), key,

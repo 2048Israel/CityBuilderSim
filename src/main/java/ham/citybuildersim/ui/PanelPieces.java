@@ -373,6 +373,23 @@ final class PanelPieces {
         return row;
     }
 
+    /** The first line of a statement in the panel, the one it comes to: the heading's size in the head's colour, with no rule over it. */
+    static HBox lead(String name, String figure, String tone) {
+        Label n = Kept.label(name);
+        n.setStyle(Palette.strong(Palette.SIZE_HEADING, Palette.TEXT_HEAD));
+        n.setWrapText(true);
+        n.setMinWidth(0);
+        Region gap = Kept.region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        Label f = Kept.label(figure);
+        f.setStyle(Palette.figure(Palette.SIZE_HEADING, tone == null ? Palette.TEXT_HEAD : tone));
+        f.setMinWidth(Region.USE_PREF_SIZE);
+        HBox row = Kept.row(10, n, gap, f);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.setStyle("-fx-padding: 0 0 3 0;");
+        return row;
+    }
+
     /** Cards in a grid of `across` on the wide page, and one under another in the panel. */
     static Region cards(boolean narrow, int across, List<? extends Node> cards) {
         if (narrow) {
