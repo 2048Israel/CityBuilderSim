@@ -440,4 +440,5 @@ classes and on main d30eb32ed's built in scratch, on the laptop.
 - The rows: three `## known-reds` lines on HT1-H, dated 2026-12-01, in the ship file. The
   kept run judged again with them (`batch-check.sh --judge`, its copy in target/sw2/judge):
   known red only, 15 harnesses, exit 3.
-
+- The orchestrator took the three by name (06:09, contract 5.3), with no rerun and no mend at
+  `Child.prefix`; the gate reuses the kept run.
