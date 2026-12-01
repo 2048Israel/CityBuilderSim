@@ -293,6 +293,22 @@ current result, not an invented mechanism or a Partners code mend.
 
 ## What is next
 
+Current successor state, 2026-12-01 17:45: the final source is committed at
+`06d03170d`, containing main `47a920150` (0.9.246). Its final native
+`./batch-check.sh --fast` exited 0: compile 121 seconds, indexes regenerated,
+Stale zero firm findings and 219 soft. Evidence is in
+`target/SFP1-evidence/merged-0246/fast/`. The generated harness index retains
+the generator's empty-label trailing spaces; source whitespace checks pass.
+The 53-harness nonbank group is complete, with its one new dust-fixture
+premise repaired and the full SaveFileCheck green. The latest-main trace
+matrix is exact at zero and 1,200 months. Only the three native bank
+harnesses remain: their separate call waits for HO1's dry run to release
+the gate box. A read-only helper audits the accepted evidence; no ensemble
+or dry run is owed for this unchanged model and bounded pick. Finish the
+bank verdict and records, then push the provisional ship file last and
+mail mends for the stranger's review. Earlier pending statements below are
+the historical checkpoints for their respective steps.
+
 ### Successor integration, 2026-12-01
 
 SFP1c2 preserved the predecessor's uncommitted checkpoint in `4088ecab7`,
