@@ -33,7 +33,7 @@
 
 **Uses:** [Kept](Kept.md) (241), [Palette](Palette.md) (204), [FundView](FundView.md) (131), [TreasuryFund](TreasuryFund.md) (68), [Game](Game.md) (67), [FundLedger](FundLedger.md) (62), [TimeChart](TimeChart.md) (22), [Equity](Equity.md) (19), [PanelPieces](PanelPieces.md) (19), [Formats](Formats.md) (18), [ChartModel](ChartModel.md) (16), [Icons](Icons.md) (15), [Money](Money.md) (12), [OrderBook](OrderBook.md) (12), [FinancesScreen](FinancesScreen.md) (8), [CityCalendar](CityCalendar.md) (8), [CorporateBond](CorporateBond.md) (7), [HistoryScreen](HistoryScreen.md) (7), [Pieces](Pieces.md) (7), [HistorySave](HistorySave.md) (5), [FinanceSheets](FinanceSheets.md) (5), [Settings](Settings.md) (5), [Bank](Bank.md) (4), [SheetTable](SheetTable.md) (4), [PolicyPreview](PolicyPreview.md) (4), [MagnitudeSteps](MagnitudeSteps.md) (3), [UserInterface](UserInterface.md) (2), [SectorScreen](SectorScreen.md) (2), [DecisionLog](DecisionLog.md) (2), [Levers](Levers.md) (2)... and 6 more
 
-**Used by (7):** [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [SectorScreen](SectorScreen.md)
+**Used by (8):** [FinanceFigures](FinanceFigures.md), [FinanceSheets](FinanceSheets.md), [FinancesScreen](FinancesScreen.md), [GovernmentScreen](GovernmentScreen.md), [KeptBench](KeptBench.md), [PagePictures](PagePictures.md), [SectorScreen](SectorScreen.md), [SheetTable](SheetTable.md)
 
 ## Sections
 

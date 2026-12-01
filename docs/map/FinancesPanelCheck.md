@@ -1,4 +1,4 @@
-# FinancesPanelCheck.java - 677 lines · 33 methods · 5 constants · harnesses
+# FinancesPanelCheck.java - 689 lines · 33 methods · 5 constants · harnesses
 
 `ham/citybuildersim/FinancesPanelCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -6,7 +6,7 @@
 > the model's and the row's it stands over, every table adds up to its totals row, and what the fund made is what its
 > chart shows.
 > 
-> WHY (UX11, 2026-12-01). Study UX1's audit of Finances (docs/studies/ux1/audit-3-government-finances.md): pages drawn for
+> WHY (UX11, 2026-12-01). Study UX1's audit of Finances (docs/studies/ux1/audit-3-sectors-government-finances.md): pages drawn for
 > 1,480 px, the six doors at the hub's foot, twelve chips for 173 bonds, settings drawn as tabs, "+5.9% over 10Y" beside a
 > line that fell, a debt service whose headline was one measure in one city and another in the next, and two rates called
 > THE RATE. A headline that contradicts its table throws nothing; it has to be read off the page and held to its row.
@@ -45,7 +45,7 @@
 >  10. A LINE AND A COLUMN NOT WRITTEN FOR: a table takes a row with more figures than it has columns, one with fewer, a
 >      name longer than its column and a group of columns of its own, and fits.
 
-**Uses:** [FundView](FundView.md) (18), [BondMarket](BondMarket.md) (11), [CorporateBond](CorporateBond.md) (11), [FinancesBench](FinancesBench.md) (6), [Money](Money.md) (6), [FollowBench](FollowBench.md) (5), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [FrameBench](FrameBench.md) (3), [LongTermBond](LongTermBond.md) (3), [Game](Game.md) (2), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [BookDesk](BookDesk.md) (2), [CityCalendar](CityCalendar.md) (2), [DebtManager](DebtManager.md) (1), [HistorySave](HistorySave.md) (1)
+**Uses:** [FundView](FundView.md) (18), [BondMarket](BondMarket.md) (11), [CorporateBond](CorporateBond.md) (11), [Money](Money.md) (10), [FinancesBench](FinancesBench.md) (7), [FollowBench](FollowBench.md) (6), [Game](Game.md) (4), [GameFiles](GameFiles.md) (4), [GamePrefs](GamePrefs.md) (4), [LongPlaytest](LongPlaytest.md) (4), [Sectors](Sectors.md) (4), [FrameBench](FrameBench.md) (3), [LongTermBond](LongTermBond.md) (3), [OrderBook](OrderBook.md) (2), [NationalAccounts](NationalAccounts.md) (2), [BookDesk](BookDesk.md) (2), [CityCalendar](CityCalendar.md) (2), [DebtManager](DebtManager.md) (1), [HistorySave](HistorySave.md) (1)
 
 ## Sections
 
@@ -57,11 +57,11 @@
 | 351 | 3: EACH TABLE ADDS UP |
 | 443 | 4: A HEADLINE EQUALS ITS ROW |
 | 489 | 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS |
-| 522 | 6: DEBT SERVICE, ONE MEASURE |
-| 564 | 7: TWO RATES, TWO NAMES |
-| 590 | 8: SETTINGS AND DOORS |
-| 623 | 9: FOUND |
-| 664 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
+| 525 | 6: DEBT SERVICE, ONE MEASURE |
+| 576 | 7: TWO RATES, TWO NAMES |
+| 602 | 8: SETTINGS AND DOORS |
+| 635 | 9: FOUND |
+| 676 | 10: A LINE AND A COLUMN NOT WRITTEN FOR |
 
 ## Constants
 
@@ -71,7 +71,7 @@
 | 80 | `FinancesPanelCheck.WINDOWS` | `{ { 1920, 1080 }, { 1536, 864 } }` | The study's window and the laptop's (1920 x 1080 at Windows' 125%), in the toolkit's pixels. |
 | 83 | `FinancesPanelCheck.PLAYED` | `72` | The month the town is played to before its fixtures. |
 | 86 | `FinancesPanelCheck.AFTER` | `15` | How many months it plays with them, so the fund has months of its own. |
-| 595 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
+| 607 | `FinancesPanelCheck.FIRST` | `900` | How far down a 1080 window the first screenful of a page runs (px from the sheet's top). |
 
 ## Fields (state)
 
@@ -86,7 +86,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 60 | 618 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
+| 60 | 630 | **type** `public class FinancesPanelCheck` | Finances holds in the panel and on the wide sheet: every page opens in both and fits, every figure at a page's head is the model's and the row's it stands over, every table adds up to its totals row, and what the fund... |
 | 65 | 1 | `static void check(String label, boolean ok)` |  |
 | 67 | 4 | `static void check(String label, boolean ok, String detail)` |  |
 | 75 | 1 | `static boolean same(double a, double b)` |  |
@@ -140,39 +140,39 @@
 |---:|---:|---|---|
 | 447 | 41 | `static void rows() throws Exception` |  |
 
-### 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS (lines 489-521)
+### 5: WHAT THE FUND MADE IS WHAT ITS CHART SHOWS (lines 489-524)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 493 | 28 | `static void made() throws Exception` |  |
+| 493 | 31 | `static void made() throws Exception` |  |
 
-### 6: DEBT SERVICE, ONE MEASURE (lines 522-563)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 526 | 37 | `static void service() throws Exception` |  |
-
-### 7: TWO RATES, TWO NAMES (lines 564-589)
+### 6: DEBT SERVICE, ONE MEASURE (lines 525-575)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 568 | 21 | `static void rates() throws Exception` |  |
+| 529 | 46 | `static void service() throws Exception` |  |
 
-### 8: SETTINGS AND DOORS (lines 590-622)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 597 | 25 | `static void settings() throws Exception` |  |
-
-### 9: FOUND (lines 623-663)
+### 7: TWO RATES, TWO NAMES (lines 576-601)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 627 | 36 | `static void found() throws Exception` |  |
+| 580 | 21 | `static void rates() throws Exception` |  |
 
-### 10: A LINE AND A COLUMN NOT WRITTEN FOR (lines 664-677)
+### 8: SETTINGS AND DOORS (lines 602-634)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 668 | 9 | `static void strange() throws Exception` |  |
+| 609 | 25 | `static void settings() throws Exception` |  |
+
+### 9: FOUND (lines 635-675)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 639 | 36 | `static void found() throws Exception` |  |
+
+### 10: A LINE AND A COLUMN NOT WRITTEN FOR (lines 676-689)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 680 | 9 | `static void strange() throws Exception` |  |
 

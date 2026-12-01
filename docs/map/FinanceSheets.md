@@ -17,19 +17,19 @@
 | line | section |
 |---:|---|
 | 28 | · the book |
-| 149 | · a line's months on the books |
-| 179 | · the bond market |
-| 271 | · the fund's holdings |
+| 150 | · a line's months on the books |
+| 180 | · the bond market |
+| 272 | · the fund's holdings |
 | 366 | · what the fund did |
 
 ## Constants
 
 | line | constant | value | says |
 |---:|---|---|---|
-| 112 | `FinanceSheets.FLOATER_YIELD` | `"A floater has no fixed yield: this is the return on the payments the market ...` |  |
-| 113 | `FinanceSheets.LINKED_YIELD` | `"A linked bond's real yield: the return over the price index.Its nominal yiel...` |  |
-| 233 | `FinanceSheets.NO_MARKET` | `List.of(Cell.words(""), Cell.words(""), Cell.words(""))` | A row of many bonds has no one price. |
-| 345 | `FinanceSheets.HOLDING_WIDE` | `320` |  |
+| 113 | `FinanceSheets.FLOATER_YIELD` | `"A floater has no fixed yield: this is the return on the payments the market ...` |  |
+| 114 | `FinanceSheets.LINKED_YIELD` | `"A linked bond's real yield: the return over the price index.Its nominal yiel...` |  |
+| 234 | `FinanceSheets.NO_MARKET` | `List.of(Cell.words(""), Cell.words(""), Cell.words(""))` | A row of many bonds has no one price. |
+| 346 | `FinanceSheets.HOLDING_WIDE` | `320` |  |
 | 394 | `FinanceSheets.ACTIVITY_WIDE` | `640` |  |
 
 ## Methods, in file order, under their sections
@@ -39,42 +39,42 @@
 | 24 | 385 | **type** `final class FinanceSheets` | The wide tables of Finances, made from the model's getters and drawn by {@link SheetTable} (batch UX11, mockup 3). |
 | 26 | 1 | `private FinanceSheets()` |  |
 
-### the book (lines 28-148)
+### the book (lines 28-149)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 31 | 1 | `static String header(Formats.Unit unit)` | The unit a table's money columns are in, for a heading: "$ millions". |
 | 34 | 3 | `static Cell gain(double v, Formats.Unit unit)` | A signed figure in a table, green for a gain and red for a loss; nothing at all is a dash. |
 | 39 | 3 | `static String gainTone(double v)` | A gain's colour, a loss's, and nothing's. |
-| 44 | 3 | `static String ofCarried(double share)` | A share of what a line is carried at, signed, for the quiet word under a gain. |
-| 49 | 6 | `static Formats.Unit bookUnit(BookDesk desk)` | The unit of the book's money columns: what the largest of its lines and its totals needs, closing it included. |
-| 60 | 51 | `static Sheet book(BookDesk desk, Consumer<Debt> open, Consumer<Debt> close)` | EVERY LINE of the city's paper, by when it falls due, and the book's own totals under them: the desk's, struck once (Game.bookDesk()), so every total is the sum of its column. |
-| 116 | 8 | `static String coupon(BookDesk.Line l)` | A line's coupon in the table: a bill "discount", a floater "policy + 18 bp", a linker "1.63% real", the rest in hundredths, so no coupon is a fraction's glyph the figures' face has not got. |
-| 126 | 8 | `static String lineSub(BookDesk.Line l)` | The line under a line's name: its term, when it was sold, what it has left, and whether it was reopened or can be called. |
-| 135 | 13 | `private static Button closeButton(BookDesk.Line l, Consumer<Debt> close)` |  |
+| 44 | 4 | `static String ofCarried(double share)` | A share of what a line is carried at, signed, for the quiet word under a gain; ten times it and over, how many times it is worth. |
+| 50 | 6 | `static Formats.Unit bookUnit(BookDesk desk)` | The unit of the book's money columns: what the largest of its lines and its totals needs, closing it included. |
+| 61 | 51 | `static Sheet book(BookDesk desk, Consumer<Debt> open, Consumer<Debt> close)` | EVERY LINE of the city's paper, by when it falls due, and the book's own totals under them: the desk's, struck once (Game.bookDesk()), so every total is the sum of its column. |
+| 117 | 8 | `static String coupon(BookDesk.Line l)` | A line's coupon in the table: a bill "discount", a floater "policy + 18 bp", a linker "1.63% real", the rest in hundredths, so no coupon is a fraction's glyph the figures' face has not got. |
+| 127 | 8 | `static String lineSub(BookDesk.Line l)` | The line under a line's name: its term, when it was sold, what it has left, and whether it was reopened or can be called. |
+| 136 | 13 | `private static Button closeButton(BookDesk.Line l, Consumer<Debt> close)` |  |
 
-### a line's months on the books (lines 149-178)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 152 | 26 | `static Sheet months(List<Debt.BooksMonth> ahead, int month, Formats.Unit unit)` | THE NEXT SIX MONTHS ON THE BOOKS: a row a month, what each opens and closes at and what moves it between; the months' own sums under them. |
-
-### the bond market (lines 179-270)
+### a line's months on the books (lines 150-179)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 182 | 1 | `static String bondName(CorporateBond b)` | How a bond is named in its tables and its picker: its issuer and its number. |
-| 188 | 43 | `static Sheet issues(Game g, String asked, boolean flat, java.util.Set<String> open, Consumer<String> fold, java.util.function.I...` | EVERY ISSUE on the bond market: a business a row that opens to its bonds (`open`'s "bonds:" and its name), or with `flat` every bond a row by when it falls due; asked for some (`asked`), those bonds and no totals. |
-| 235 | 11 | `private static Row bond(BondMarket market, CorporateBond b, int month, Formats.Unit unit, boolean kept, java.util.function.IntC...` |  |
-| 247 | 3 | `private static Cell held(double v, Formats.Unit unit)` |  |
-| 252 | 18 | `static Sheet bondPicker(Game g, String asked, int shown, java.util.function.IntConsumer book)` | The bonds to pick a book from, the largest first and the one on show marked: some of them when asked. |
+| 153 | 26 | `static Sheet months(List<Debt.BooksMonth> ahead, int month, Formats.Unit unit)` | THE NEXT SIX MONTHS ON THE BOOKS: a row a month, what each opens and closes at and what moves it between; the months' own sums under them. |
 
-### the fund's holdings (lines 271-365)
+### the bond market (lines 180-271)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 278 | 66 | `static Sheet holdings(Game g, String asked, java.util.Set<String> open, Consumer<String> fold, Consumer<String> security)` | EVERY HOLDING of the fund by its kind, a bond's issuer as one row that opens to its bonds and the shares too small to name as one that opens to them, its cash, and under them the fund's worth (Game.fundValue()): the w... |
-| 347 | 10 | `private static Row holding(FundScreen.Holding h, FundView.Position p, Formats.Unit unit, Consumer<String> security)` |  |
+| 183 | 1 | `static String bondName(CorporateBond b)` | How a bond is named in its tables and its picker: its issuer and its number. |
+| 189 | 43 | `static Sheet issues(Game g, String asked, boolean flat, java.util.Set<String> open, Consumer<String> fold, java.util.function.I...` | EVERY ISSUE on the bond market: a business a row that opens to its bonds (`open`'s "bonds:" and its name), or with `flat` every bond a row by when it falls due; asked for some (`asked`), those bonds and no totals. |
+| 236 | 11 | `private static Row bond(BondMarket market, CorporateBond b, int month, Formats.Unit unit, boolean kept, java.util.function.IntC...` |  |
+| 248 | 3 | `private static Cell held(double v, Formats.Unit unit)` |  |
+| 253 | 18 | `static Sheet bondPicker(Game g, String asked, int shown, java.util.function.IntConsumer book)` | The bonds to pick a book from, the largest first and the one on show marked: some of them when asked. |
+
+### the fund's holdings (lines 272-365)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 279 | 66 | `static Sheet holdings(Game g, String asked, boolean landed, java.util.Set<String> open, Consumer<String> fold, Consumer<String>...` | EVERY HOLDING of the fund by its kind, a bond's issuer as one row that opens to its bonds and the shares too small to name as one that opens to them, its cash, and under them the fund's worth (Game.fundValue()): the w... |
+| 348 | 9 | `private static Row holding(FundScreen.Holding h, FundView.Position p, Formats.Unit unit, boolean landed, Consumer<String> secur...` |  |
 | 358 | 1 | `private static Cell shareOf(double share)` |  |
 | 360 | 1 | `private static double cost(FundView.Position p)` |  |
 | 362 | 1 | `private static double gained(FundView.Position p)` |  |
