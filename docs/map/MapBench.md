@@ -1,6 +1,6 @@
 # MapBench.java - 679 lines · 84 methods · 13 constants · interface
 
-`ham/citybuildersim/ui/MapBench.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/MapBench.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The map's hooks in the real window, for MapHooksCheck, UiSteadyCheck and the pictures (UX5): the view put on a building, the
 > canvas clicked where it is drawn, and the card, the lit set and their words read as they stand.
@@ -75,8 +75,8 @@
 | 86 | 4 | `private void act(Runnable r) throws Exception` |  |
 | 91 | 12 | `private void settle() throws Exception` |  |
 | 104 | 1 | `private MapView map()` |  |
-| 107 | 1 | `public UserInterface window()` | The window, and its parts that stand over the map: the frame, the alerts' row, the needs' bar, the cards and the lit set. |
-| 108 | 1 | `public List<Object> overTheMap()` |  |
+| 107 | 1 | `public UserInterface window()` | The window, and its parts that stand only where it is shown: the frame, the alerts' row, the needs' bar, the cards, the lit set and the map. |
+| 108 | 1 | `public List<Object> shownParts()` |  |
 
 ### the map (lines 110-338)
 

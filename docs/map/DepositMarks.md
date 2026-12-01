@@ -21,7 +21,7 @@
 
 **Uses:** [CityLand](CityLand.md) (28), [Deposit](Deposit.md) (21), [Resource](Resource.md) (14), [World](World.md) (13), [MapFrame](MapFrame.md) (7), [LandMap](LandMap.md) (2)
 
-**Used by (4):** [MapCheck](MapCheck.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md)
+**Used by (5):** [MapCheck](MapCheck.md), [MapHooksCheck](MapHooksCheck.md), [MapView](MapView.md), [MapWaitBench](MapWaitBench.md), [MapWaitCheck](MapWaitCheck.md)
 
 ## Sections
 

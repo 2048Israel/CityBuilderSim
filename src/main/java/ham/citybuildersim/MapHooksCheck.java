@@ -60,7 +60,7 @@ import java.util.Set;
  *
  *   9. THE KEY FOLDS TO ITS DOOR by the zoom, from its own head too.
  *
- *  10. ANOTHER CITY FORGETS what was open and lit, and every figure, flag and word of the parts over the map (NGR1).
+ *  10. ANOTHER CITY FORGETS what was open and lit, and every figure, flag and word of the map and the parts over it (NGR1).
  *
  *  11. A GROWN CITY COSTS WHAT IS IN VIEW (REV-UX5): past the most outlined no building is made, a frame drawn again reads no box,
  *      a change elsewhere reads none but indexes the yards and the shore's works again once, and a pointer reads its own tile; and
@@ -206,10 +206,13 @@ public class MapHooksCheck {
         check("fixture: a set is lit", b.lit() != null && b.legendBox() != null);
         b.frame.anotherCity();
         check("another city forgets the card and the set", b.opened() == null && b.lit() == null && b.legendBox() == null && b.cardBox() == null);
+        // ...asked with the map on the ground, as a founding or a load finds it; another city truly opened after.
+        b.frame.open("ground", null, null);
         Set<String> names = new HashSet<>();
         List<String> still = quiet(() -> keeps(b, names));
+        b.frame.anotherCity();
         still.removeAll(NewGameCheck.SHOWN.keySet());
-        check("...and every figure, flag and word of the frame, the alerts' row, the needs, the card and the lit set (" + names.size() + "), or it is named as the window's", still.isEmpty() && names.size() > 10, still.toString());
+        check("...and every figure, flag and word of the frame, the alerts' row, the needs, the card, the lit set and the map (" + names.size() + "), or it is named as the window's", still.isEmpty() && names.size() > 100, still.toString());
         check("...and every one so named is there to be", names.containsAll(NewGameCheck.SHOWN.keySet()), NewGameCheck.SHOWN.keySet().stream().filter(n -> !names.contains(n)).toList().toString());
         grown();
         followed(g, b);
@@ -217,15 +220,19 @@ public class MapHooksCheck {
         onTheGlobe();
     }
 
-    /** What the parts over the map keep of a city (NewGameCheck 19's question, in a window shown): each number, flag, word and choice set to what it is not, another city opened as Found and Load open one, and what is still so, by name; put back after. */
+    /** What the map and the parts over it keep of a city (NewGameCheck 19's question, in a window shown): each number, flag, word and choice set to what it is not, another city opened as Found and Load open one, and what is still so, by name; put back after. */
     static List<String> keeps(MapBench b, Set<String> names) throws Exception {
         record Put(Object on, Field f, String name, Object was, Object put) { }
         return FollowBench.fx(() -> {
             List<Put> all = new ArrayList<>();
-            for (Object o : b.overTheMap()) for (Field f : o.getClass().getDeclaredFields()) {
-                if (Modifier.isStatic(f.getModifiers()) || Modifier.isFinal(f.getModifiers()) || f.isSynthetic()) continue;
+            List<Object> parts = new ArrayList<>(b.shownParts());
+            for (int i = 0; i < parts.size(); i++) for (Field f : parts.get(i).getClass().getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers()) || f.isSynthetic()) continue;
                 f.setAccessible(true);
-                Object was = f.get(o), put = NewGameCheck.poison(f.getType(), was);
+                Object o = parts.get(i), was = f.get(o);
+                if (was != null && !parts.contains(was) && (was instanceof MapTiles || was.getClass().getEnclosingClass() == DepositMarks.class && !was.getClass().isRecord())) parts.add(was);
+                if (Modifier.isFinal(f.getModifiers()) || f.getName().equals("expanded")) continue;     // where the canvas stands: the scene says so
+                Object put = NewGameCheck.poison(f.getType(), was);
                 if (put == null) continue;
                 String name = o.getClass().getSimpleName() + "." + f.getName();
                 names.add(name);

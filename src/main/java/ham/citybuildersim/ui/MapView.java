@@ -680,6 +680,9 @@ final class MapView {
         fittedFor = Long.MIN_VALUE;
         // The island hatch is keyed on the books' version, which restarts at every load (ET5): another city's key can equal this one's.
         islandFor = Long.MIN_VALUE;
+        // ...and so are the globe's numbers, the picked ground's shapes and the box's preview on the land's, which the same ground founded again reads (NGR1).
+        globeLabelsFor = groundShapesFor = Long.MIN_VALUE;
+        previewFor = "";
         draftsFailed = 0;
     }
 

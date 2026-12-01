@@ -1751,11 +1751,25 @@ public class NewGameCheck {
                 "RankingsScreen.onBoardMonth", "RankingsScreen.overKey", "RankingsScreen.readAgain", "RankingsScreen.reading", "RankingsScreen.savedReadable");
     }
 
-    /** The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map's card and lit set (UX2-UX5) - which MapHooksCheck 10 reads in one. */
-    static final Map<String, String> SHOWN = Map.of(
-            "Frame.mode", "how the sheet is laid, set at each redraw", "Frame.cinematic", "the window itself", "AlertRow.small", "laid again at each redraw",
-            "NeedsBar.lit", "read again at each redraw", "MapCards.left", "laid again at each frame", "MapLit.rowsAt", "read again at each frame",
-            "MapLit.districtsTinted", "counted again at each frame", "MapLit.tilesTinted", "counted again at each frame", "MapLit.most", "a check's hold");
+    /** The same of the parts only a window shown has - its frame, the alerts' row, the needs, the map, its card and lit set (UX2-UX5, MWT1) - which MapHooksCheck 10 reads in one. */
+    static final Map<String, String> SHOWN = new LinkedHashMap<>();
+    static void shown(String kind, String... names) { for (String n : names) SHOWN.put(n, kind); }
+    static {
+        shown("the window itself, its layers and how it is laid, set at each place or redraw", "Frame.mode", "Frame.cinematic", "AlertRow.small", "MapCards.left", "MapView.besideRight",
+                "MapView.cinematic", "MapView.covered", "MapView.groundWatched", "MapView.landTools", "MapView.legendOut", "MapView.paddedStyle", "MapView.plainStyle", "MapView.running");
+        shown("put back, to what the check sets it to", "MapView.bigOpen", "Near.have");
+        shown("the pointer, the press and the keys held", "MapView.boxX", "MapView.boxY", "MapView.boxing", "MapView.camNanos", "MapView.hitTol", "MapView.hitX", "MapView.hitY",
+                "MapView.hoverShift", "MapView.keyA", "MapView.keyD", "MapView.keyNanos", "MapView.keyS", "MapView.keyW", "MapView.lastX", "MapView.lastY", "MapView.moved",
+                "MapView.nationX", "MapView.nationY", "MapView.pressButton", "MapView.pressX", "MapView.pressY", "MapView.pressed", "MapView.quoteUsed");
+        shown("a stamp beside the city's own map, shore or book it is of, compared with it", "MapView.craneVersion", "MapView.marksYear", "MapView.tintsAt", "MapView.tintsKey",
+                "MapView.yardBerthsMonth", "MapView.yardBerthsVersion", "Near.key", "Search.key", "Search.scale", "Search.x0", "Search.x1", "Search.y0", "Search.y1", "MapLit.rowsAt");
+        shown("read, counted or drawn again at a frame or a redraw", "NeedsBar.lit", "MapLit.districtsTinted", "MapLit.tilesTinted", "MapView.chartWholeDisc", "MapView.chipsFor",
+                "MapView.dirty", "MapView.drawnClock", "MapView.farRecoloured", "MapView.framesDrawn", "MapView.globeInputs", "MapView.headFor", "MapView.inputs", "MapView.labelScore",
+                "MapView.labelX", "MapView.labelY", "MapView.labelsAtScale", "MapView.legendRelief", "MapView.legendTier", "MapView.legendZones", "MapView.nationsWaiting",
+                "MapView.tallyEvicted", "MapView.tallyTasks", "MapView.tallyThisFrame", "MapView.worldLabelBothW", "MapView.worldLabelH", "MapView.worldLabelW",
+                "MapTiles.paints", "MapTiles.stamps", "Search.searches");
+        shown("a replay's and a check's holds", "MapView.keepPictures", "Reads.pinned", "MapLit.most");
+    }
 
     static void theWindowKeepsItsOwn(Path root) throws Exception {
         System.out.println("\n--- 19. what the window keeps of a city (NGR1) ---");

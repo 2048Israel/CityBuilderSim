@@ -103,9 +103,9 @@ public final class MapBench {
 
     private MapView map() { return ui.landScreen.mapView(); }
 
-    /** The window, and its parts that stand over the map: the frame, the alerts' row, the needs' bar, the cards and the lit set. */
+    /** The window, and its parts that stand only where it is shown: the frame, the alerts' row, the needs' bar, the cards, the lit set and the map. */
     public UserInterface window() { return ui; }
-    public List<Object> overTheMap() { return List.of(ui.frame, ui.frame.alerts, ui.frame.needs, ui.frame.cards, map().lit()); }
+    public List<Object> shownParts() { return List.of(ui.frame, ui.frame.alerts, ui.frame.needs, ui.frame.cards, map().lit(), map()); }
 
     /* ----- the map ----- */
 
