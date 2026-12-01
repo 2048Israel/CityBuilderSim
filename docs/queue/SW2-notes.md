@@ -303,16 +303,51 @@ runs equal their AUTO2 twin before the switch 64/64. It passes.
 | ... HIGH | 75,056 | 61,681 | pass |
 
 **All four changed verdicts are info. The final populations are lower under all five
-policies, ZERO_HOT's by 31%, and I take that for ARL1's, by inference and not by an arm
-run for it.** ARL1 makes the test player's servicing test
-count principal, so the 1900 city has less room to borrow; its notes say so ("It slows
-the 1900 city", 480,000 people at m1200 become 108,000, ARL1 notes 4), and the ensemble
-plays that player. SW2's own effect on ZERO_HOT is nothing in the median: sixteen seeds
-at 0.9.238, main and strict, are both 15,124, thirteen of them byte the same (seeds 4, 5
-and 13 move). No arm splits the two on this commit: `-Dplaytest.servicing=interest`
-puts main's rule back on c5b1f84ab, and 16 ZERO_HOT seeds of it would say. A1 (AUTO2's
-inflation from m240, 2.89% to 3.04% against a band of 1% to 3%, and 6 of 16 seeds in
-it), K2 and R2 are not attributed to either.
+policies; in the two an arm was run for (ZERO_HOT, AUTO2) the cause is ARL1's, measured.
+ZERO_SLACK, SHOCK and HIGH are the same direction and were not armed.** The arm: c5b1f84ab's source with
+`-Dplaytest.servicing=interest`, which is main's borrowing rule (ARL1's own switch; PB1
+is bounds only), on the same box, 16 ZERO_HOT and 16 AUTO2 seeds. Each seed's population
+at the end, main 0.9.239 (PL1's runs, 58cf13ef4, kept on the box), SW2 with ARL1 (the 80)
+and the arm:
+
+| seed | ZERO_HOT main | both | interest | AUTO2 main | both | interest |
+|---|---|---|---|---|---|---|
+| 0 | 9,125 | 6,180 | 9,125 | 6,227,065 | 3,086,452 | 7,271,015 |
+| 1 | 12,221 | 7,029 | 12,221 | 6,242,286 | 8,855,102 | 13,011,351 |
+| 2 | 16,486 | 9,602 | 16,486 | 10,119,793 | 7,913,184 | 9,573,605 |
+| 3 | 10,492 | 10,443 | 10,946 | 7,497,005 | 7,866,099 | 6,820,493 |
+| 4 | 8,155 | 9,164 | 8,155 | 9,247,651 | 5,898,206 | 8,088,899 |
+| 5 | 18,886 | 12,494 | 18,484 | 8,537,002 | 10,604,784 | 7,016,022 |
+| 6 | 18,561 | 19,897 | 18,561 | 11,700,427 | 5,728,081 | 7,451,279 |
+| 7 | 19,226 | 19,226 | 19,226 | 7,162,270 | 6,824,954 | 7,846,197 |
+| 8 | 11,325 | 8,332 | 11,325 | 8,586,324 | 6,824,559 | 8,744,814 |
+| 9 | 21,372 | 14,449 | 21,372 | 6,041,669 | 8,602,516 | 7,740,255 |
+| 10 | 12,626 | 8,102 | 12,626 | 6,434,582 | 7,011,847 | 7,603,655 |
+| 11 | 17,215 | 19,746 | 17,215 | 7,284,775 | 5,894,362 | 8,615,696 |
+| 12 | 14,195 | 17,583 | 14,195 | 6,463,370 | 5,761,525 | 7,087,769 |
+| 13 | 18,157 | 18,126 | 17,363 | 8,021,500 | 4,802,977 | 7,321,997 |
+| 14 | 18,186 | 9,884 | 18,186 | 12,959,318 | 9,300,310 | 10,027,306 |
+| 15 | 16,756 | 20,512 | 16,756 | 7,633,400 | 11,646,871 | 11,778,712 |
+| median | 16,621 | 11,468 | 16,621 | 7,565,202 | 6,918,400 | 7,793,226 |
+
+| the change | ZERO_HOT median | paired ratio | AUTO2 median | paired ratio |
+|---|---|---|---|---|
+| SW2 (and PB1) alone, main to the arm | +0.0% | 1.000 (13 of 16 equal, 2 lower, 1 higher) | +3.0% | 1.057 (7 lower, 9 higher) |
+| ARL1 alone, the arm to both | -31.0% | 0.845 (1 equal, 9 lower, 6 higher) | -11.2% | 0.820 (13 lower, 3 higher) |
+| both, main to the 80 | -31.0% | 0.866 (10 lower, 5 higher) | -8.5% | 0.850 (10 lower, 6 higher) |
+
+SW2 alone leaves ZERO_HOT's median where main has it, and moves the three seeds it moves
+at 0.9.238 too (3, 5 and 13; at 0.9.238 they were 4, 5 and 13). Every AUTO2 seed differs from main under either arm, and for SW2 alone 7 are lower and
+9 higher: no direction in it. ARL1's
+notes foretold it (section 4): "It slows the 1900 city", 480,000 people at m1200 become
+108,000, 15% fewer at m2400, because the test player's servicing test refuses a village
+the principal of its bonds; but they say one pair is a reading and not an effect. The
+ensemble's AUTO2 and ZERO_HOT say the same direction over 16 seeds each.
+
+A1 (AUTO2's inflation from m240, 2.89% to 3.04% against a band of 1% to 3%, 6 of 16 in
+it) is **not ARL1's**: the arm without ARL1 fails it too (2.99%, 8 of 16 in it), and the
+arm also fails A3 on one seed's spell of 12 months against "< 12" (the 80 does not). K2
+and R2 are not attributed to either. None is a stop (info), and none was chased.
 
 ## 6. For SW3 (next in the queue, not this batch's)
 
