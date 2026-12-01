@@ -189,6 +189,7 @@ public class ConstructionControlCheck {
         conserved();
         saveAndLoad(root);
         oneWaitAndTheOrder(root);
+        siteClockFloor();
 
         out.println(fails == 0 ? "\nAll checks passed." : "\n" + fails + " FAILED");
         System.exit(fails == 0 ? 0 : 1);
@@ -865,6 +866,39 @@ public class ConstructionControlCheck {
         assertTrue("the notice says each one's sale, not the last one's twice", lines.size() == 2
                 && lines.get(0).contains(String.format("%,.0f units", first.unitsSold()))
                 && lines.get(1).contains(String.format("%,.0f units", second.unitsSold())));
+    }
+
+    /** Every catalogue kind with a build time keeps it in a restart and after another order (SW4). */
+    static void siteClockFloor() {
+        out.println("\n--- 11. every kind's site clock and the restarted shell's floor (SW4) ---");
+        BuildingManager catalogue = new BuildingManager();
+        catalogue.initializeTemplates();
+        int kinds = 0;
+        for (BuildingsTemplate t : catalogue.getTemplates()) {
+            if (t.buildMonths() <= 0) continue;
+            BuildingManager bm = new BuildingManager();
+            bm.initializeTemplates();
+            BuildingsTemplate kind = bm.getTemplate(t.getId());
+            double points = kind.getConstructionPoints(), output = points * 100;
+            if (!(points > 0)) continue;
+            kinds++;
+            String at = " (" + kind.getName() + ")", key = ConstructionControl.keyOf(kind);
+            double owed = points / 2, floor = kind.buildMonths() / 2.0;
+            close("a half-built shell keeps half its build time by the rule" + at,
+                    bm.siteMonthsWith(kind, 1, owed, output), floor, 1e-12);
+            close("...and in the restart quote" + at, bm.restartWait(kind, 1, owed, output), floor, 1e-12);
+            bm.getControl().setOrder(List.of(key));
+            close("...and with the player's order" + at, bm.restartWait(kind, 1, owed, output), floor, 1e-12);
+            bm.getControl().clearOrder();
+            bm.addStack(kind, 1, false);
+            double after = bm.siteUnitMonthsAfter(kind, 1, output, kind, 1, points);
+            bm.addStack(kind, 1, false);
+            close("a second order's first-unit quote is its wait once placed" + at,
+                    after, bm.siteUnitMonths(kind, 1, output), 1e-12);
+            close("...and its whole site's quote is the site's clock" + at,
+                    bm.siteUnitMonths(kind, 2, output), bm.siteMonths(key, output), 1e-12);
+        }
+        assertTrue("fixture: the catalogue has kinds with a build time", kinds > 0);
     }
 
     static String fmt(double thousands) {

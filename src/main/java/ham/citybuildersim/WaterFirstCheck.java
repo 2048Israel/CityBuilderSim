@@ -160,6 +160,7 @@ public class WaterFirstCheck {
         cancelled(root);
         prepared(root);
         theFloor(root);
+        cappedClock(root);
         waitEnds(without, with);
         playersOrder(root);
         onlyTheShortage(root);
@@ -485,13 +486,15 @@ public class WaterFirstCheck {
 
     /** A power plant's quote keeps its build time's floor (PW2) whoever times it: the works served first, the player's order, the dead, or a depot (REV-SW2-C, P1). */
     static void theFloor(Path root) {
-        String[] hands = { "beside the works", "in the player's order", "behind the dead", "behind a depot" };
+        out.println("\n--- 3b. the site clock keeps the build-time floor after an order (SW4) ---");
+        String[] hands = { "beside the works", "in the player's order", "behind the dead", "behind a depot", "by the crews' rule" };
         for (int hand = 0; hand < hands.length; hand++) {
             String at = " (" + hands[hand] + ")", cem = DeathCareFirstCheck.CEMETERY;
             Game g = town(root, "floor" + hand, hand == 0 || hand == 1 ? 1 : 0);
             BuildingManager bm = g.getBuildingManager();
             String plant = key(g, PLANT), q = key(g, FARM);
             BuildingsTemplate farm = template(g, FARM), uni = template(g, UNIVERSITY);
+            if (hand == 4) bm.setWater(null);
             if (hand == 1) g.moveSite(plant, 1);
             if (hand == 2) {
                 order(g, () -> g.buildStack(template(g, cem), 1, false));
@@ -508,7 +511,8 @@ public class WaterFirstCheck {
                 bm.setWater(null);
             }
             assertTrue("fixture: the city's sites timed by it" + at, hand == 0 ? bm.waterFirst().keySet().equals(java.util.Set.of(plant))
-                    : hand == 1 ? bm.getControl().isPrioritySet() : hand == 2 ? bm.deathCareFirst().equals(List.of(key(g, cem))) : bm.firstGroup().size() == 1);
+                    : hand == 1 ? bm.getControl().isPrioritySet() : hand == 2 ? bm.deathCareFirst().equals(List.of(key(g, cem)))
+                    : hand == 3 ? bm.firstGroup().size() == 1 : bm.waterFirst().isEmpty() && bm.firstGroup().isEmpty() && !bm.getControl().isPrioritySet());
             // A month of the crews large enough that they would stand one in under a third of its build time.
             int floor = farm.buildMonths();
             double output = crews(g), alone = Double.MAX_VALUE;
@@ -534,6 +538,34 @@ public class WaterFirstCheck {
             assertTrue("...a second one ordered, the first opens no sooner than half of it: the site's pace is both's" + at, second >= floor / 2.0);
             close("...which is what it then waits" + at, bm.siteUnitMonths(farm, 1, output), second, 1e-9);
             close("...the second the whole of it" + at, bm.siteUnitMonths(farm, 2, output), bm.siteMonths(q, output), 1e-12);
+        }
+    }
+
+    /** A capped plant leaves crews to the works: every quote reads the same cap as the rule (SW4). */
+    static void cappedClock(Path root) {
+        out.println("\n--- 3c. a capped site's crews are counted in the works' wait (SW4) ---");
+        for (boolean player : new boolean[] { false, true }) {
+            Game g = town(root, "cappedclock" + player, 1);
+            BuildingManager bm = g.getBuildingManager();
+            BuildingsTemplate farm = template(g, FARM), plant = template(g, PLANT), uni = template(g, UNIVERSITY);
+            order(g, () -> g.buildStack(farm, 1, false));
+            String water = key(g, PLANT), wind = key(g, FARM), at = player ? " (player's order)" : " (water first)";
+            if (player) bm.getControl().setOrder(List.of(water, wind));
+            double weights = 0;
+            for (BuildingsStacks s : bm.getStacksUnderConstruction())
+                weights += BuildingManager.weightOf(s.getBuilding(), s.getUnderConstruction());
+            double output = 1.1 * BuildingManager.siteCap(bm.getStack(farm), 0) * weights / BuildingManager.weightOf(farm, 1);
+            BuildingManager.Plan plan = bm.plan(output);
+            assertTrue("fixture: a Wind Farm is held to its build time" + at,
+                    plan.ruleOf(wind) <= BuildingManager.siteCap(bm.getStack(farm), 0)
+                    && output * BuildingManager.weightOf(farm, 1) / (BuildingManager.weightOf(farm, 1) + BuildingManager.weightOf(plant, 1)) > plan.ruleOf(wind));
+            // Water is first in either order and no other owner has this fixture's city share.
+            close("the works' clock counts the capped site's released crews" + at,
+                    bm.siteMonths(water, output), bm.getStack(plant).pointsOnSite() / plan.shareOf(water), 1e-10);
+            double quote = bm.siteUnitMonthsAfter(plant, 1, output, uni, 1, uni.getConstructionPoints());
+            order(g, () -> g.buildStack(uni, 1, false));
+            close("its quote after another order is its clock once placed" + at,
+                    quote, bm.siteUnitMonths(plant, 1, output), 1e-10);
         }
     }
 
