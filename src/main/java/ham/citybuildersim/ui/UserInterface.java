@@ -4966,6 +4966,12 @@ public class UserInterface extends Application {
         if (!m.equals(StackPane.getMargin(toastStack))) StackPane.setMargin(toastStack, m);
     }
 
+    /** How far over the stage's foot the toasts stand lifted (BorrowBench). */
+    double toastsLifted() {
+        javafx.geometry.Insets m = toastStack == null ? null : StackPane.getMargin(toastStack);
+        return m == null ? 0 : m.getBottom() - 16;
+    }
+
     private void placeFrame() {
         if (frame == null) return;
         boolean inCity = !isGameMenu(currentScreen);

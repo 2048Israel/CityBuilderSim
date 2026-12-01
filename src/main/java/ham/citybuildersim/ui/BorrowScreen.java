@@ -799,7 +799,6 @@ final class BorrowScreen {
         Borrowing.Ask ask = at.ask();
         boolean open = Borrowing.abroad(ui.game).offered();
         FlowPane flow = Kept.flow(6, 6);
-        // At home the rates are a bond's at the term asked where abroad sells the kind, else of the bond it would become there.
         for (Borrowing.MoneyChoice m : Borrowing.moneys(ui.game, ask)) flow.getChildren().add(Kept.scope("money:" + m.code(), () -> moneyChip(m, ask, open)));
         return flow;
     }
@@ -820,8 +819,11 @@ final class BorrowScreen {
         if (offered) {
             press(chip, shape + " -fx-background-color: " + (on ? Palette.PINNED : quiet ? "transparent" : Palette.PANEL) + ";", on ? Palette.ACCENT : Palette.EDGE,
                     on ? Palette.ACCENT : Palette.TEXT_LABEL, () -> { if (!on) pickMoney(m.code()); });
-            tip(chip, (quiet ? "Borrow abroad in " + money + ": " : FinancesScreen.upFirst(money) + ": ") + pct2(m.rate()) + " a year at "
-                    + termName(ask, ask.term()) + " - its central bank's rate, the city's country premium and the term premium.");
+            // A kind abroad has none of is a bond's there, at its own term (Borrowing.fitted()).
+            Borrowing.Ask there = Borrowing.fitted(ui.game, new Borrowing.Ask(ask.kind(), m.code(), ask.term(), 0, ask.cap(), false, ask.hold()));
+            tip(chip, (quiet ? "Borrow abroad in " + money + ": " : FinancesScreen.upFirst(money) + ": ") + pct2(m.rate()) + " a year, a "
+                    + kindName(there.kind()).toLowerCase(java.util.Locale.ROOT) + " " + termWords(there) + (ask.amount() > 0 ? " with this ask on the books" : "")
+                    + " - its central bank's rate, the city's country premium and the term premium.");
         } else {
             chip.setStyle(shape + " -fx-background-color: transparent; -fx-border-color: " + Palette.EDGE + "; -fx-border-style: segments(4, 3);");
             tip(chip, m.offered() ? Borrowing.abroad(ui.game).why() + "." : m.why());
@@ -1255,7 +1257,12 @@ final class BorrowScreen {
         VBox lines = Kept.column(2,
                 pairs(q.monthlyInterest() > 0 ? new String[] { "each month", in(ask, q.monthlyInterest()), shortMonth(ask) } : new String[] { "no coupon: the cost is the discount" }),
                 pairs("interest in all", in(ask, q.totalCost()), "over " + span(ask)),
-                effectLine(e));
+                pairs("debt to GDP", ratio(e, e.ratioBefore()) + " → " + ratio(e, e.ratioAfter())),
+                Kept.scope("rating", () -> {
+                    HBox row = Kept.row(5, quiet("rating"), strongFigure(e.ratingBefore() + " → " + e.ratingAfter(), UserInterface.ratingColour(e.ratingAfter())));
+                    row.setAlignment(Pos.BASELINE_LEFT);
+                    return row;
+                }));
         box.getChildren().add(lines);
         String warn = warning(at);
         if (warn != null) box.getChildren().add(Kept.scope("short", () -> FinancesScreen.words(warn, Palette.SIZE_LABEL, Palette.BAD_TEXT)));
@@ -1269,18 +1276,11 @@ final class BorrowScreen {
 
     private static String shortMonth(Borrowing.Ask ask) {
         return switch (ask.kind()) {
-            case "Serial" -> "at first, falling as the slices are repaid";
+            case "Serial" -> "at first, then falling";
             case "Float"  -> "at today's dial";
             case "Linked" -> "at today's index";
             default       -> "";
         };
-    }
-
-    private HBox effectLine(Borrowing.Effect e) {
-        HBox row = Kept.row(5, quiet("debt to GDP"), strongFigure(ratio(e, e.ratioBefore()) + " → " + ratio(e, e.ratioAfter()), Palette.TEXT_HEAD),
-                quiet("· rating"), strongFigure(e.ratingBefore() + " → " + e.ratingAfter(), UserInterface.ratingColour(e.ratingAfter())));
-        row.setAlignment(Pos.BASELINE_LEFT);
-        return row;
     }
 
     /** Words and figures in a line: the second part is a figure. */
