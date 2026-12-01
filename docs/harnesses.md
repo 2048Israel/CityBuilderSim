@@ -10074,109 +10074,109 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L856 fixture: the city's research has grants, posts, work piled and two finds
   - L858 the game asks the city's research: the Small Cracking Unit is known this month, and the tractor's verdict is no longer NOT_KNOWN
   - L860 ...and the template's own reading, history's, is unchanged
-  - L863 after a new game the same research object has no grant, no post, no work piled and nothing found
-  - L867 ...and the city is back to history's reading: the Small Cracking Unit is unknown and the tractor NOT_KNOWN again
-- **L952 12. a grant buys posts at the top of the month, and they are among the city's jobs**
-  - L955 fixture: a city founded the 1900 way with a University standing and no grant
-  - L958 with every grant at 0 a month adds no post: the labour market's jobs are the buildings' jobs, and the city's getJobs() too
-  - L964 fixture: the city's wages give an engineering post a cost, and the University gives room for more than five posts
-  - L966 a grant is refused if it is not an amount, and taken if it is
-  - L969 one month on, the engineering grant has bought the posts Research.posts() says at the strike's wages: five whole posts (
-  - L971 ...and no other field has any: no grant there
-  - L973 the labour market's jobs this month are the buildings' jobs plus the posts' (Research.jobs()):
-  - L976 ...the larger half of the researchers in the licence-holding band, the smaller in science, and the support in the college's engineers
-  - L981 the buildings' own figure is not written into: asking the city for its jobs leaves what the buildings count as it was
-  - L989 a grant far past the room buys the room and no more:
-  - L995 the grant put back to 0 buys no post the next month, and the jobs are the buildings' again
-- **L1002 13. the posts' bill is the pay of the filled posts and the labs' other costs, a promise the treasury pays and the audit counts**
-  - L1007 fixture: no grant, no post, no bill
-  - L1013 fixture: the grants bought posts in two fields
-  - L1015 fixture: some of the posts are filled, so the bill is above nothing
-  - L1016 the month's research payroll is the sum of Research.payroll() over the fields at the month's wages and fill
-  - L1017 ...its other costs the sum of Research.bill() less that pay
-  - L1018 ...and the bill is the two
-  - L1021 the bill is at most the bill of every post filled: a post nobody fills costs nothing
-  - L1023 the treasury's line is a promise, not a purchase, and named for the grants
-  - L1026 ...and the last of the lines but the prizes' (R4), so that no saved name moved: every other line is before it
-  - L1030 the month's money audit lists both research lines and closes: the treasury paid what the audit counted as leaving
-  - L1039 getExpenses() includes the bill: without it the city pays out exactly that much less
-  - L1041 the national accounts carry the bill as the government's spending (the month's books were struck from the bill)
-  - L1046 ...and in the government's total expenses: without the line the total is that much less
-  - L1050 a bill that is not a number or below nothing is none
-  - L1056 the next month's audit closes too, with the bill struck again at that month's wages
-- **L1063 14. a city founded the default way: no grant, no change; a grant buys posts that are paid and whose researchers have nothing to work on**
-  - L1067 fixture: a city founded the default way with a University and a Law School standing
-  - L1069 with no grant a month adds no job, no bill and no research notice, and the research stays empty
-  - L1072 ...and its faculty are recorded as researchers who are all idle, with no problem open and nothing found or arrived
-  - L1079 ...for every field the idle researchers are all the researchers, and no problem is open
-  - L1090 with a grant the posts are hired in a city founded the default way, as the model says:
-  - L1095 ...and they are paid: the bill is the model's, above nothing, and the audit closes
-  - L1104 every researcher is idle and no problem is open; the researchers are the faculty's 40% of the staffed staff and the filled posts', and nothing is found
-  - L1107 through to month
-- **L1114 15. the inbox tells what the city found and what reached it from abroad, once**
-  - L1119 fixture: engineering has problems open in the first month a press makes, which the University's faculty work on
-  - L1125 fixture: a discovery of the world's is dated within the next dozen months, and is not the one found
-  - L1126 fixture: neither is in the inbox yet
-  - L1129 fixture: the University's faculty were researchers in engineering that month, and the discovery was found in it
-  - L1131 a find raises one notice in its month, keyed by the code:
-  - L1136 ...titled for the discovery, and naming the school that researched it, how far ahead of the world to a tenth of a year, and what it touches
-  - L1139 ...and the lines of its body are no wider than the inbox's measure
-  - L1140 nothing from abroad yet: the world's date has not come
-  - L1143 the month after, the notice is settled and not raised again
-  - L1150 on history's date
-  - L1154 ...titled \"From abroad\" with the world's own words and what it touches
-  - L1157 ...settled the month after, and neither kind is raised twice: still one of each
-  - L1160 the month a city is founded raises none: no research notice dated month 1
-- **L1166 16. a law find opens no lever: every lever's key is a law row that says so**
-  - L1177 every lever's entry key is a law row of the catalogue, on Canada's month, that says its find opens nothing
-  - L1178 ...and the policy rate and the Bank of Canada carry no key, so no find is theirs
-- **L1185 17. the save: a city with research writes it, a load restores it whole and plays on as the city saved; a city with none writes no key**
-  - L1190 a city founded the default way, with a University and no grant, writes no research key: its researchers are idle and pile nothing
-  - L1194 ...a save with no key restores an empty research, even in a Game that held another city's
-  - L1200 ...and a Game that held a city's research and loads that save keeps none of it: no grant, no post, no pile, no find and no bill
-  - L1214 fixture: the city has grants, posts, work piled and a find, and a bill
-  - L1218 the city is saved
-  - L1220 ...with a research key, keyed by field name and by code
-  - L1224 loaded without a failure
-  - L1225 the grants, the posts, the piles and the finds (in their order) come back equal
-  - L1228 ...the loaded city's jobs include its posts, and equal the saved city's
-  - L1230 ...and the month's bill comes back: payroll and costs
-  - L1231 ...the costs too
-  - L1232 ...and the national accounts' spending on it
-  - L1233 a find known before the save is known after it: the discovery's code is among the finds and is known from its month
-  - L1236 one month played on the saved city and on the loaded one gives the same piles and the same finds
-  - L1240 ...to the piles' last digits, and the same posts
-  - L1241 ...and the same research bill
-  - L1242 ...and the same jobs
-- **L1248 18. a reform of the money scales the grants and the bill, and nothing else of the research**
-  - L1262 fixture: grants in two fields, posts, work piled, a find and a bill
-  - L1266 fixture: the reform went through and moved the money: the research bill is
-  - L1267 the grants are scaled as the bill is: the engineering grant
-  - L1268 ...and the medical grant
-  - L1269 ...the pay of the posts too
-  - L1270 ...and the national accounts' spending on them
-  - L1271 the posts, the piles and the finds are not money and are as they were
-  - L1272 a grant of 0 stays 0 and the other fields stay without one
-- **L1278 19. a school ordered demolished gives no posts the next month: the strike follows the demolitions that close**
-  - L1290 fixture: both villages, founded the 1900 way with one University, struck the engineering posts the grant buys (
-  - L1294 the University is ordered demolished, between the presses: the city's own to pull down, and the quote paid
-  - L1295 it still stands until the month starts, and so does its room and the grant's posts
-  - L1299 the month it closes the University is gone: no school stands, and its room with it
-  - L1300 ...so the grant buys no post that month, from a room that is not there: the strike followed the demolition (before it, a school ordered pulled down still gav...
-  - L1302 ...and the city's jobs are the buildings' alone, the posts' gone with the school
-  - L1303 the twin, with no order, struck its five posts again: the order moved nothing but the school's
-- **L1309 20. the city's own payroll at a new floor counts the research posts, and the landlords' credit check counts every post the city offers**
-  - L1319 fixture: a grant has bought posts that are filled and paid (
-  - L1330 fixture: the 1900 village's floor binds from the founding (OP1)
-  - L1332 ...and in a market with no floor, a floor raised past every job's target moves the city's own payroll by nothing, the posts' pay in it
-  - L1352 fixture: the floor raised is past the target of every job the research posts hold, so the posts' pay moves (by
-  - L1353 the city's own payroll at that floor is what it is today plus the move of its teachers', its doctors' and nurses' and its research posts' pay, job by job
-  - L1355 ...so it is that much above what it was when it left the posts out: the posts' share is their jobs times what the floor lifts each to
-  - L1357 at the floor in force it is the payroll the city pays today, the posts' pay in it
-  - L1358 ...and PolicyPreview.cityPayroll() is that figure, the one a screen sets the effect against
-  - L1366 fixture: the posts are
-  - L1377 the credit check counts each research job's 2.25 heads of demand plus TARGET_HEADROOM,
-  - L1379 ...and with the posts held again it is what it was
+  - L864 after a new game the game's research is the new city's own (NGR1) and has no grant, no post, no work piled and nothing found
+  - L868 ...and the city is back to history's reading: the Small Cracking Unit is unknown and the tractor NOT_KNOWN again
+- **L953 12. a grant buys posts at the top of the month, and they are among the city's jobs**
+  - L956 fixture: a city founded the 1900 way with a University standing and no grant
+  - L959 with every grant at 0 a month adds no post: the labour market's jobs are the buildings' jobs, and the city's getJobs() too
+  - L965 fixture: the city's wages give an engineering post a cost, and the University gives room for more than five posts
+  - L967 a grant is refused if it is not an amount, and taken if it is
+  - L970 one month on, the engineering grant has bought the posts Research.posts() says at the strike's wages: five whole posts (
+  - L972 ...and no other field has any: no grant there
+  - L974 the labour market's jobs this month are the buildings' jobs plus the posts' (Research.jobs()):
+  - L977 ...the larger half of the researchers in the licence-holding band, the smaller in science, and the support in the college's engineers
+  - L982 the buildings' own figure is not written into: asking the city for its jobs leaves what the buildings count as it was
+  - L990 a grant far past the room buys the room and no more:
+  - L996 the grant put back to 0 buys no post the next month, and the jobs are the buildings' again
+- **L1003 13. the posts' bill is the pay of the filled posts and the labs' other costs, a promise the treasury pays and the audit counts**
+  - L1008 fixture: no grant, no post, no bill
+  - L1014 fixture: the grants bought posts in two fields
+  - L1016 fixture: some of the posts are filled, so the bill is above nothing
+  - L1017 the month's research payroll is the sum of Research.payroll() over the fields at the month's wages and fill
+  - L1018 ...its other costs the sum of Research.bill() less that pay
+  - L1019 ...and the bill is the two
+  - L1022 the bill is at most the bill of every post filled: a post nobody fills costs nothing
+  - L1024 the treasury's line is a promise, not a purchase, and named for the grants
+  - L1027 ...and the last of the lines but the prizes' (R4), so that no saved name moved: every other line is before it
+  - L1031 the month's money audit lists both research lines and closes: the treasury paid what the audit counted as leaving
+  - L1040 getExpenses() includes the bill: without it the city pays out exactly that much less
+  - L1042 the national accounts carry the bill as the government's spending (the month's books were struck from the bill)
+  - L1047 ...and in the government's total expenses: without the line the total is that much less
+  - L1051 a bill that is not a number or below nothing is none
+  - L1057 the next month's audit closes too, with the bill struck again at that month's wages
+- **L1064 14. a city founded the default way: no grant, no change; a grant buys posts that are paid and whose researchers have nothing to work on**
+  - L1068 fixture: a city founded the default way with a University and a Law School standing
+  - L1070 with no grant a month adds no job, no bill and no research notice, and the research stays empty
+  - L1073 ...and its faculty are recorded as researchers who are all idle, with no problem open and nothing found or arrived
+  - L1080 ...for every field the idle researchers are all the researchers, and no problem is open
+  - L1091 with a grant the posts are hired in a city founded the default way, as the model says:
+  - L1096 ...and they are paid: the bill is the model's, above nothing, and the audit closes
+  - L1105 every researcher is idle and no problem is open; the researchers are the faculty's 40% of the staffed staff and the filled posts', and nothing is found
+  - L1108 through to month
+- **L1115 15. the inbox tells what the city found and what reached it from abroad, once**
+  - L1120 fixture: engineering has problems open in the first month a press makes, which the University's faculty work on
+  - L1126 fixture: a discovery of the world's is dated within the next dozen months, and is not the one found
+  - L1127 fixture: neither is in the inbox yet
+  - L1130 fixture: the University's faculty were researchers in engineering that month, and the discovery was found in it
+  - L1132 a find raises one notice in its month, keyed by the code:
+  - L1137 ...titled for the discovery, and naming the school that researched it, how far ahead of the world to a tenth of a year, and what it touches
+  - L1140 ...and the lines of its body are no wider than the inbox's measure
+  - L1141 nothing from abroad yet: the world's date has not come
+  - L1144 the month after, the notice is settled and not raised again
+  - L1151 on history's date
+  - L1155 ...titled \"From abroad\" with the world's own words and what it touches
+  - L1158 ...settled the month after, and neither kind is raised twice: still one of each
+  - L1161 the month a city is founded raises none: no research notice dated month 1
+- **L1167 16. a law find opens no lever: every lever's key is a law row that says so**
+  - L1178 every lever's entry key is a law row of the catalogue, on Canada's month, that says its find opens nothing
+  - L1179 ...and the policy rate and the Bank of Canada carry no key, so no find is theirs
+- **L1186 17. the save: a city with research writes it, a load restores it whole and plays on as the city saved; a city with none writes no key**
+  - L1191 a city founded the default way, with a University and no grant, writes no research key: its researchers are idle and pile nothing
+  - L1195 ...a save with no key restores an empty research, even in a Game that held another city's
+  - L1201 ...and a Game that held a city's research and loads that save keeps none of it: no grant, no post, no pile, no find and no bill
+  - L1215 fixture: the city has grants, posts, work piled and a find, and a bill
+  - L1219 the city is saved
+  - L1221 ...with a research key, keyed by field name and by code
+  - L1225 loaded without a failure
+  - L1226 the grants, the posts, the piles and the finds (in their order) come back equal
+  - L1229 ...the loaded city's jobs include its posts, and equal the saved city's
+  - L1231 ...and the month's bill comes back: payroll and costs
+  - L1232 ...the costs too
+  - L1233 ...and the national accounts' spending on it
+  - L1234 a find known before the save is known after it: the discovery's code is among the finds and is known from its month
+  - L1237 one month played on the saved city and on the loaded one gives the same piles and the same finds
+  - L1241 ...to the piles' last digits, and the same posts
+  - L1242 ...and the same research bill
+  - L1243 ...and the same jobs
+- **L1249 18. a reform of the money scales the grants and the bill, and nothing else of the research**
+  - L1263 fixture: grants in two fields, posts, work piled, a find and a bill
+  - L1267 fixture: the reform went through and moved the money: the research bill is
+  - L1268 the grants are scaled as the bill is: the engineering grant
+  - L1269 ...and the medical grant
+  - L1270 ...the pay of the posts too
+  - L1271 ...and the national accounts' spending on them
+  - L1272 the posts, the piles and the finds are not money and are as they were
+  - L1273 a grant of 0 stays 0 and the other fields stay without one
+- **L1279 19. a school ordered demolished gives no posts the next month: the strike follows the demolitions that close**
+  - L1291 fixture: both villages, founded the 1900 way with one University, struck the engineering posts the grant buys (
+  - L1295 the University is ordered demolished, between the presses: the city's own to pull down, and the quote paid
+  - L1296 it still stands until the month starts, and so does its room and the grant's posts
+  - L1300 the month it closes the University is gone: no school stands, and its room with it
+  - L1301 ...so the grant buys no post that month, from a room that is not there: the strike followed the demolition (before it, a school ordered pulled down still gav...
+  - L1303 ...and the city's jobs are the buildings' alone, the posts' gone with the school
+  - L1304 the twin, with no order, struck its five posts again: the order moved nothing but the school's
+- **L1310 20. the city's own payroll at a new floor counts the research posts, and the landlords' credit check counts every post the city offers**
+  - L1320 fixture: a grant has bought posts that are filled and paid (
+  - L1331 fixture: the 1900 village's floor binds from the founding (OP1)
+  - L1333 ...and in a market with no floor, a floor raised past every job's target moves the city's own payroll by nothing, the posts' pay in it
+  - L1353 fixture: the floor raised is past the target of every job the research posts hold, so the posts' pay moves (by
+  - L1354 the city's own payroll at that floor is what it is today plus the move of its teachers', its doctors' and nurses' and its research posts' pay, job by job
+  - L1356 ...so it is that much above what it was when it left the posts out: the posts' share is their jobs times what the floor lifts each to
+  - L1358 at the floor in force it is the payroll the city pays today, the posts' pay in it
+  - L1359 ...and PolicyPreview.cityPayroll() is that figure, the one a screen sets the effect against
+  - L1367 fixture: the posts are
+  - L1378 the credit check counts each research job's 2.25 heads of demand plus TARGET_HEADROOM,
+  - L1380 ...and with the posts held again it is what it was
 
 ## DistressBleedCheck.java - 44 labelled assertions
 
