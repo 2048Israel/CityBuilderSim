@@ -4953,7 +4953,6 @@ public class UserInterface extends Application {
        about 1,269 now, with the tab closed.
        ===================================================================== */
 
-    /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */
     /** The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". */
     public void openBorrowTicket() {
         if (frame != null) frame.ticket.open();
@@ -4972,6 +4971,7 @@ public class UserInterface extends Application {
         return m == null ? 0 : m.getBottom() - 16;
     }
 
+    /** The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. */
     private void placeFrame() {
         if (frame == null) return;
         boolean inCity = !isGameMenu(currentScreen);

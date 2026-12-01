@@ -481,10 +481,10 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 4958 | 3 | `public void openBorrowTicket()` | The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". |
-| 4963 | 5 | `void toastsOver(double tall)` | The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. |
-| 4970 | 4 | `double toastsLifted()` | How far over the stage's foot the toasts stand lifted (BorrowBench). |
-| 4975 | 9 | `private void placeFrame()` |  |
+| 4957 | 3 | `public void openBorrowTicket()` | The borrow ticket opened over the map (UX15; BorrowTicket): the one method a console's Borrow calls, and Finances' "Quick borrow". |
+| 4962 | 5 | `void toastsOver(double tall)` | The toasts stand over what lies at the stage's foot, `tall` pixels of it: the borrow ticket while it is out; nothing for none. |
+| 4969 | 4 | `double toastsLifted()` | How far over the stage's foot the toasts stand lifted (BorrowBench). |
+| 4975 | 9 | `private void placeFrame()` | The construction panel and its tab, shown as the player left them - and none of it on the menus - and the frame. |
 | 4993 | 6 | `static HBox constructionTabBox()` | The building chip, empty: the construction panel's door in the strip (UX2; the panel's fold on the stage's right edge, 44 wide, until then), its parts in a row (refreshConstructionTab()). |
 | 5010 | 4 | `void refreshConstructionTab(boolean inCity, boolean open)` | The tab the construction panel folds to, drawn kept (UP7; tabPool): a crane, how many sites, and the words down it. |
 | 5015 | 33 | `private void drawConstructionTab(boolean inCity, boolean open)` |  |
