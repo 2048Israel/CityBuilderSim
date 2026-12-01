@@ -1,6 +1,6 @@
 # Pieces.java - 6,798 lines · 309 methods · 35 constants · interface
 
-`ham/citybuildersim/ui/Pieces.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/ui/Pieces.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The small pieces of text and layout every screen is made from: a sentence,
 > an alert, a sub-heading, a grid and its cells, a chip strip, a vitals bar, a

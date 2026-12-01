@@ -1,8 +1,8 @@
 # The harnesses
 
-Generated 2026-11-30 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
+Generated 2026-12-01 by `ham.citybuildersim.tools.HarnessMap` - every labelled assertion in every harness, under the section it prints. Do not edit; regenerate with `Regenerate maps.bat`.
 
-**279 harness files, 32,980 labelled assertions.** AllChecks runs 279 of them.
+**279 harness files, 32,979 labelled assertions.** AllChecks runs 279 of them.
 
 ## Which harnesses read which class
 
@@ -780,7 +780,7 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
   - L743 ...in every month of the run (the worst, relative)
   - L744 ...and the adults outside the families rose by the laid-off at month 12: they left the families the month the jobs went
 
-## AshbourneMendsCheck.java - 90 labelled assertions
+## AshbourneMendsCheck.java - 89 labelled assertions
 
 > Four small mends from Ashbourne, and the founding year's hunger (ASH3; Jerus's Ashbourne findings 13, 15, 10 and 6,
 > docs/queue/ASH-findings.md, and HG2, HG1's left-over).
@@ -796,105 +796,104 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 >      grants them wanted: the need the advice quotes for it is the wait, where it read nothing before.
 > ...
 
-- **L101 6. the money audit is exact to the cent**
-  - L102 every month every city here played closed its audit to the cent
-- **L128 1. the buyback and the holdings dial show the commercial bank's loss and its capital after**
-  - L142 fixture: three lines sold and settled, the bank holding a part of each
-  - L146 the paper worth less than the bank carries it
-  - L147 the paper worth more than the bank carries it
-  - L154 no move: the dial at nothing and nothing held, the plan is empty and the getters say nothing of the bank
-  - L158 it buys, at the rates as they stand
-  - L168 fixture: the policy rate put up until the dial buys paper from the bank at a loss to it
-  - L170 it buys the bank's paper worth less than the bank carries it
-  - L174 it sells back at a pace, the bank taking the paper
-  - L213 fixture:
-  - L240 fixture:
-- **L306 2. a sector waiting on licences makes the school that grants them wanted**
-  - L318 fixture: the town holds no engineer, and the office the sector would open is refused for want of them
-  - L321 fixture: no post asks for an engineer, standing or on site, so the school was wanted for nothing before ASH3
-  - L324 the sector's wait is the office's bar: half its licensed posts, the engineers it would need
-  - L326 fixture: more would enrol in the school than the wait, so the posts bind and not the students
-  - L329 the school's need the advice quotes IS the licence wait (it read 0 on main: no post stood, so no vacancy)
-  - L330 ...and it is what the school would see hired (CityNeeds.hires)
-  - L335 NEEDS YOU reads that need by its own rule: a row exactly when listsSchool() says so
-  - L342 one engineer short of the bar, the wait is that one engineer
-  - L343 ...and so is the school's need
-  - L346 the bar held, the sector waits on nothing
-  - L347 ...and the school's need from this source is 0, as it read before
-  - L348 ...and the office opens
-  - L355 fixture: the office stands with its engineers' posts, more than the licences held for them
-  - L361 a second office waits on the bar again, its first's licences spoken for
-  - L362 the school hires the larger of the standing vacancy and the wait, plus those leaving
-  - L363 ...not their sum: the practices on site are in both, and a vacancy already counted is not counted twice
-  - L371 the held answer is warm: the vacancies were read once, and again at the same figures they are the same
-  - L381 fixture: the licences written fill posts of the standing office, so a vacancy held from before is stale
-  - L383 after the licences are written, the held school's need is the bare reading, to the bit
-  - L385 ...and the held wait is the bare wait, to the bit (the written engineers are at work, not spare)
-  - L387 ...the held vacancies were read afresh: the licences are in the stamp they were read at
-- **L394 3. a year in deficit by what the city built still nets a maturity against its operating surplus**
-  - L400 fixture: the town, taxed at the most the model lets it, runs an operating surplus over its year
-  - L403 fixture: it sells a 3-month note of a part of that surplus
-  - L410 fixture: it builds roads costing more than its year's surplus
-  - L413 fixture: the note falls due next month
-  - L423 fixture: the budget's year is a deficit
-  - L424 ...by what the city built: its operating year is a surplus
-  - L425 the operating year is the budget's with the year's capital spending added back
-  - L426 the rollover reads the operating year
-  - L427 it nets the operating surplus not used yet, capped by the cash and what falls due
-  - L429 ...which nets part of the note, or all of it
-  - L430 ...where the budget's year would have netted nothing (the reading before ASH3)
-  - L433 the press nets what the plan said
-  - L438 the operating year comes back from a save (the capital months are saved)
-- **L450 4a. every format is weighed on one shortage, and ordered with the headroom to spare**
-  - L452 a forecast the shops can hand over with less than the headroom to spare is short
-  - L454 ...and so is one they can hand over exactly (the reading before ASH3 waited for the headroom short)
-  - L456 ...but not one they can hand over with the headroom to spare
-  - L457 ...nor no forecast
-  - L496 fixture: the town has months when the Small Grocery Store's forecast is short and the Convenience Store's is not
-  - L498 fixture: ...in some of them the city could staff a Convenience Store
-  - L499 in every such month a shop is ordered
-  - L500 the Convenience Store is weighed on the town's shortage: it is ordered in a month its own shorter wait reads none
-  - L502 the planner reads the shops ahead exactly in the months no format's forecast is short
-  - L504 the headroom is kept: shops are ordered in months the shops would hand over within TARGET_HEADROOM of every
-- **L509 4b. a short shelf under a rising floor prices its shortage**
-  - L528 a short shelf under a floor its costs lift rises above the floor at its first reprice
-  - L530 ...and stays above it every month it is short
-  - L532 BOTH SIDES: a shelf with nothing short under its floor catches up FLOOR_CATCH_UP of the gap, as before
-- **L541 5. a default-founded town is fed from a shelf within FOUNDED_FED_BOUND months**
-  - L568 fixture: the founding's town goes hungry for want of a shelf
-  - L569 the gate passes the shop the town goes without while its job is less than its nameplate and the spare workers
-  - L571 the town is fed from a shelf within FOUNDED_FED_BOUND months of its founding
-  - L578 a town not short reads the share of the posts
-  - L585 fixture: a young town short of shops
-  - L588 a share of the posts whose nameplate just closes the gap does all of the job
-  - L589 ...half of it, half the job
-  - L590 ...and a fill past it no more than all of it
-  - L592 an order whose nameplate is no more than the gap's... (here a count past it) reads its job as its nameplate
-  - L679 fixture: the stall is gated the same, one failing and the pair passing
-  - L685 fixture: ground for the pair
-  - L699 under a borrowing ban the slice its till pays for is one stall, the gate's refusal: none is built
-  - L709 with the bank lending nothing more the door's halving holds the pair, not one stall the gate refused: none is built
-  - L726 BOTH SIDES: with workers enough that one stall passes on its own, the ban's slice of one is built
-  - L729 the order is put to Game.consider()
-- **L775 5c. a bond's window under the closing count: every count built passes every gate, each asked (REV-ASH3's third look)**
-  - L798 fixture: ground for the window's order
-  - L817 fixture: the money window - 1 to 4 and 11 to 12 fail their interest and 5 to 10 pass, each count asked
-  - L819 fixture: the order's staffing gate passes 1 to 4 and its closing count of 12, not 5 to 11
-  - L821 put to Game.consider(), none is built: 5 to 10 carry their interest and fail the staffing gate, 1 to 4 the reverse
-  - L841 fixture: the till pays for half the window's top at the door, and not its top
-  - L842 the door's halving holds the window's
-  - L855 BOTH SIDES: with the staffing gate passing to the window's top and a till for the order, the window's top is built
-  - L858 the window's order is put to Game.consider()
-- **L867 5b. the order that closes the gap is asked on its own: the pair passes where one store fails (REV-ASH3)**
-  - L874 fixture: a young town short of shops, its households' forecast read
-  - L882 fixture: the stall's nameplate is under the gap, and two close it
-  - L900 fixture: one stall fails the gate and the pair that closes the gap passes
-  - L911 the search finds the closing pair: for every order the largest count the gate passes, each count asked
-  - L913 ...an order of the pair is the pair, where halving from one store found none
-  - L917 the planner orders the format it could staff only as the order that closes the gap, at least that many
-  - L927 with a worker fewer the pair fails too, and the planner holds the stall
-  - L934 the planner's order carries its closing count, and no count under it the gate passes
-  - L946 a sector with no closing count asked of the same stall counts every order as each count asked says
+- **L104 6. the money audit is exact to the cent**
+  - L105 every month every city here played closed its audit to the cent
+- **L131 1. the buyback and the holdings dial show the commercial bank's loss and its capital after**
+  - L145 fixture: three lines sold and settled, the bank holding a part of each
+  - L149 the paper worth less than the bank carries it
+  - L150 the paper worth more than the bank carries it
+  - L157 no move: the dial at nothing and nothing held, the plan is empty and the getters say nothing of the bank
+  - L161 it buys, at the rates as they stand
+  - L171 fixture: the policy rate put up until the dial buys paper from the bank at a loss to it
+  - L173 it buys the bank's paper worth less than the bank carries it
+  - L177 it sells back at a pace, the bank taking the paper
+  - L216 fixture:
+  - L243 fixture:
+- **L309 2. a sector waiting on licences makes the school that grants them wanted**
+  - L321 fixture: the town holds no engineer, and the office the sector would open is refused for want of them
+  - L324 fixture: no post asks for an engineer, standing or on site, so the school was wanted for nothing before ASH3
+  - L327 the sector's wait is the office's bar: half its licensed posts, the engineers it would need
+  - L329 fixture: more would enrol in the school than the wait, so the posts bind and not the students
+  - L332 the school's need the advice quotes IS the licence wait (it read 0 on main: no post stood, so no vacancy)
+  - L333 ...and it is what the school would see hired (CityNeeds.hires)
+  - L338 NEEDS YOU reads that need by its own rule: a row exactly when listsSchool() says so
+  - L345 one engineer short of the bar, the wait is that one engineer
+  - L346 ...and so is the school's need
+  - L349 the bar held, the sector waits on nothing
+  - L350 ...and the school's need from this source is 0, as it read before
+  - L351 ...and the office opens
+  - L358 fixture: the office stands with its engineers' posts, more than the licences held for them
+  - L364 a second office waits on the bar again, its first's licences spoken for
+  - L365 the school hires the larger of the standing vacancy and the wait, plus those leaving
+  - L366 ...not their sum: the practices on site are in both, and a vacancy already counted is not counted twice
+  - L374 the held answer is warm: the vacancies were read once, and again at the same figures they are the same
+  - L384 fixture: the licences written fill posts of the standing office, so a vacancy held from before is stale
+  - L386 after the licences are written, the held school's need is the bare reading, to the bit
+  - L388 ...and the held wait is the bare wait, to the bit (the written engineers are at work, not spare)
+  - L390 ...the held vacancies were read afresh: the licences are in the stamp they were read at
+- **L397 3. a year in deficit by what the city built still nets a maturity against its operating surplus**
+  - L403 fixture: the town, taxed at the most the model lets it, runs an operating surplus over its year
+  - L406 fixture: it sells a 3-month note of a part of that surplus
+  - L425 fixture: the note falls due next month
+  - L435 fixture: the budget's year is a deficit
+  - L436 ...by what the city built: its operating year is a surplus
+  - L437 the operating year is the budget's with the year's capital spending added back
+  - L438 the rollover reads the operating year
+  - L439 it nets the operating surplus not used yet, capped by the cash and what falls due
+  - L441 ...which nets part of the note, or all of it
+  - L442 ...where the budget's year would have netted nothing (the reading before ASH3)
+  - L445 the press nets what the plan said
+  - L450 the operating year comes back from a save (the capital months are saved)
+- **L462 4a. every format is weighed on one shortage, and ordered with the headroom to spare**
+  - L464 a forecast the shops can hand over with less than the headroom to spare is short
+  - L466 ...and so is one they can hand over exactly (the reading before ASH3 waited for the headroom short)
+  - L468 ...but not one they can hand over with the headroom to spare
+  - L469 ...nor no forecast
+  - L508 fixture: the town has months when the Small Grocery Store's forecast is short and the Convenience Store's is not
+  - L510 fixture: ...in some of them the city could staff a Convenience Store
+  - L511 in every such month a shop is ordered
+  - L512 the Convenience Store is weighed on the town's shortage: it is ordered in a month its own shorter wait reads none
+  - L514 the planner reads the shops ahead exactly in the months no format's forecast is short
+  - L516 the headroom is kept: shops are ordered in months the shops would hand over within TARGET_HEADROOM of every
+- **L521 4b. a short shelf under a rising floor prices its shortage**
+  - L540 a short shelf under a floor its costs lift rises above the floor at its first reprice
+  - L542 ...and stays above it every month it is short
+  - L544 BOTH SIDES: a shelf with nothing short under its floor catches up FLOOR_CATCH_UP of the gap, as before
+- **L553 5. a default-founded town is fed from a shelf within FOUNDED_FED_BOUND months**
+  - L580 fixture: the founding's town goes hungry for want of a shelf
+  - L581 the gate passes the shop the town goes without while its job is less than its nameplate and the spare workers
+  - L583 the town is fed from a shelf within FOUNDED_FED_BOUND months of its founding
+  - L590 a town not short reads the share of the posts
+  - L597 fixture: a young town short of shops
+  - L600 a share of the posts whose nameplate just closes the gap does all of the job
+  - L601 ...half of it, half the job
+  - L602 ...and a fill past it no more than all of it
+  - L604 an order whose nameplate is no more than the gap's... (here a count past it) reads its job as its nameplate
+  - L691 fixture: the stall is gated the same, one failing and the pair passing
+  - L697 fixture: ground for the pair
+  - L711 under a borrowing ban the slice its till pays for is one stall, the gate's refusal: none is built
+  - L721 with the bank lending nothing more the door's halving holds the pair, not one stall the gate refused: none is built
+  - L738 BOTH SIDES: with workers enough that one stall passes on its own, the ban's slice of one is built
+  - L741 the order is put to Game.consider()
+- **L787 5c. a bond's window under the closing count: every count built passes every gate, each asked (REV-ASH3's third look)**
+  - L810 fixture: ground for the window's order
+  - L829 fixture: the money window - 1 to 4 and 11 to 12 fail their interest and 5 to 10 pass, each count asked
+  - L831 fixture: the order's staffing gate passes 1 to 4 and its closing count of 12, not 5 to 11
+  - L833 put to Game.consider(), none is built: 5 to 10 carry their interest and fail the staffing gate, 1 to 4 the reverse
+  - L853 fixture: the till pays for half the window's top at the door, and not its top
+  - L854 the door's halving holds the window's
+  - L867 BOTH SIDES: with the staffing gate passing to the window's top and a till for the order, the window's top is built
+  - L870 the window's order is put to Game.consider()
+- **L879 5b. the order that closes the gap is asked on its own: the pair passes where one store fails (REV-ASH3)**
+  - L886 fixture: a young town short of shops, its households' forecast read
+  - L894 fixture: the stall's nameplate is under the gap, and two close it
+  - L912 fixture: one stall fails the gate and the pair that closes the gap passes
+  - L923 the search finds the closing pair: for every order the largest count the gate passes, each count asked
+  - L925 ...an order of the pair is the pair, where halving from one store found none
+  - L929 the planner orders the format it could staff only as the order that closes the gap, at least that many
+  - L939 with a worker fewer the pair fails too, and the planner holds the stall
+  - L946 the planner's order carries its closing count, and no count under it the gate passes
+  - L958 a sector with no closing count asked of the same stall counts every order as each count asked says
 
 ## AskProceedsCheck.java - 39 labelled assertions
 
@@ -2785,159 +2784,159 @@ A class nobody reads is a class nothing checks. Mentions by name, so a harness t
 > 
 > ...
 
-  - L224 fixture:
-  - L225 fixture: ...the reopening raised more than its face: sold at a premium
-  - L226 fixture: ...and the bank took part of it, paying over face by more than its own discount on the line going in
-  - L277 a twenty-year line
-  - L292 its cash paid what the settle reports for the bank's part of the sale
-  - L293 what it carries the line at rose by exactly what it paid: the paper at its cost
-  - L294 ...so its own discount on the line fell by the premium, below nothing: the premium past its own discount carried
-  - L296 ...it carries the line over its face
-  - L297 the reopening was sold at the line's coupon, at a yield under it: the premium is the coupon over the market's yield
-  - L299 the bank's yield on what it carries is under the coupon, and over nothing: it earns the market's yield, not the coupon
-  - L301 nothing of its discount was re-struck at the settle
-  - L313 the city
-  - L313 its twin, the re-strike switched off
-  - L316 the settle's month re-struck nothing of the bank's discount
-  - L317 ...and the bank's equity movement names no re-strike
-  - L319 the month's net income, tax, dividends, gains on paper, treasury cash and bank equity are the twin's, bit for bit
-  - L321 ...its retained earnings the twin's too: neither lost the premium
-  - L322 the bank's equity movement closes with no premium loss in it
-  - L324 ...and its equity's parts add up
-  - L325 the premium stands in what it carries: its unearned discount is the book's, the premium in it
-- **L340 3. the later effective yield: the interest method lot by lot, under the coupon, each month's step struck apart**
-  - L342 a twenty-year line
-  - L373 fixture: every month was watched
-  - L392 every month, what the bank held a month before yields last month's rate at last month's carrying and step: the
-  - L394 ...and the whole carries at that plus the lot the desk added at its cost, the month's ratio a face
-  - L395 ...so its yield moves only toward the lot's: between last month's and the lot's own
-  - L396 ...under the coupon and over nothing every month: it earns what it paid for
-  - L397 each month's step is the interest method's, struck apart: what it carries at its yield less its coupon
-  - L398 ...a premium wearing off every month: each step takes from the coupon's income, none adds to it
-  - L400 ...and its first month's step is not straight-line's (the premium over the months left)
-- **L409 4. maturity: a two-year line bought at a premium wears it off to nothing, and the month it is paid books no loss**
-  - L411 a two-year line
-  - L415 fixture: ...the bank carries it over its face after the settle
-  - L442 fixture: the line matured and left the books within 30 months, watched to its last month
-  - L448 every month the bank carried a premium on the line, the month's step took from it: worn off by the interest method
-  - L449 at its last month the step takes all the bank's own discount that is left: carried to its face at maturity
-  - L450 the month it was paid booked no gain or loss on paper: paid its face for what it carried at its face
-  - L452 ...and re-struck nothing
-  - L453 ...the bank paid at least its face on the line that month
-  - L517 fixture: a callable ten-year sold mostly to the households, and a tenth of their book sold to the desk
-  - L522 fixture: ...its first call months away, and the bank carries it over its face
-  - L535 the bank's step is the interest method's to the first call, called at 100 there (the call exception)
-  - L536 ...which wears the premium off faster than to maturity would
-  - L543 fixture: the call is open
-  - L546 when the call opens no premium is left on the line: carried to the call
-  - L551 fixture: the city called the line at 100
-  - L552 the bank was paid its face
-  - L553 ...and booked no loss on the call: it carried the line at no more than its face
-  - L560 fixture: a second such line, the bank carrying it over its face
-  - L562 callable now, the step takes the whole premium the bank carries on it
-  - L567 fixture: the line was not called in the month, and its accretion was watched
-  - L570 ...the month's accretion took what the bank carried on it whole
-  - L571 ...no premium left on the line after it
-  - L572 ...through the month's income, not a re-strike to retained earnings
-  - L610 fixture: the review's case needs a yield under the treasury's floor
-  - L611 the bank's yield solver finds it, under its floor: the bounds widen until they hold the root
-  - L613 ...so the month's step takes the premium whole, to the call price at the call
-  - L617 fixture: a deep discount two months out needs a yield over the treasury's ceiling
-  - L618 ...and the solver finds that too, over its ceiling (
-  - L622 fixture: a callable ten-year, the households' book sold to the desk at
-  - L651 fixture: an accretion two months from the call, the bank carrying a premium at a yield under the treasury's floor
-  - L653 ...its step's yield prices the slice to the call at what the bank carries: the interest method's, under the floor
-  - L656 fixture: an accretion a month from the call, a premium carried
-  - L657 ...the month before the call takes the remainder whole
-  - L659 fixture: the call is open
-  - L660 when the call opens no premium is left on the line
-  - L664 fixture: the city called the line at 100
-  - L665 ...and the bank booked no loss on the call
-  - L689 a twenty-year line
-  - L711 fixture: a ten-year sold with the rates up and settled, the bank holding part of it at a discount
-  - L716 fixture: ...the twenty-year still over its face, so the book's net is over nothing and under the ten-year's own (a
-  - L724 fixture: the buyback retired the ten-year, the bank paid for its part
-  - L728 the buyback booked the price less what the bank carried the ten-year at, its own discount whole
-  - L730 ...as its card struck it before the buyback (Game.bankBuybackGain())
-  - L731 ...its equity moved by that
-  - L732 ...its unearned discount fell by the ten-year's own, whole
-  - L733 ...apart from any re-strike: none
-  - L744 a twenty-year line
-  - L754 fixture: the buyback retired the line, the bank paid for its part
-  - L755 its equity moved by the price against what it carried the line at: its own discount, the premium, in it
-  - L757 ...named as the buyback's gain or loss (Bank.sellPaperBack()), apart from the desks'
-  - L759 ...apart from any re-strike: none
-  - L764 a twenty-year line
-  - L786 fixture: the central bank bought part of the bank's paper at the top of the month
-  - L787 the bank booked the sale's result against what it carried the face at, the premium in it (the desks' lots at their
-  - L789 ...and re-struck nothing
-  - L820 fixture: the town sold its line
-  - L823 fixture: the households hold paper, and it stands over its face on the curve
-  - L829 fixture: they sold the desk some, over its face
-  - L830 the bank paid them what they raised
-  - L831 ...and booked nothing the day it bought (until BPM1 a loss of the premium)
-  - L832 ...its unearned discount fell by the premium it paid: carried, to be amortised
-  - L834 ...the book's figure moved with it, so nothing was re-struck
-  - L835 ...the carried figure the book's
-  - L864 fixture: the desk bought their paper over its face
-  - L865 the bank paid what their tills received
-  - L866 ...and booked nothing the day it bought
-  - L867 ...its own discount on the two pieces fell by the premium it paid, at one price a face
-  - L869 ...its unearned discount the same: carried
-  - L870 ...nothing re-struck
-  - L871 ...the carried figure the book's
-  - L887 fixture: the world took part of a line sold with the rates up
-  - L905 fixture: the world's paper left with the money, sold the desk over its face
-  - L906 the month's gains on paper: nothing booked for what the desk bought over face
-  - L908 ...nothing re-struck
-  - L909 ...the carried figure the book's
-  - L921 fixture: the central bank bought part of the line by its dial
-  - L942 fixture: the central bank sold the bank paper over its face at the top of the month
-  - L943 the bank booked nothing for what it bought
-  - L944 ...its unearned discount fell by the premium it paid: carried (the desks' lots at their cost taken out)
-  - L946 ...nothing re-struck
-- **L954 8. the equity bridge and the money audit to the cent, over the premium's settle and the month after**
-  - L958 fixture: the town sold its line
-  - L961 fixture: ...and reopened it at a premium
-- **L978 8 (continued). every month this harness played closed the audit and the bank's equity bridge, and re-struck nothing**
-  - L981 fixture: the harness played months
-  - L982 every month the money audit closed within its tolerance (a cent at the least)
-  - L983 every month the bank's equity movement left nothing unexplained
-  - L984 no month re-struck anything of the bank's discount: no premium was ever a capital loss
-- **L992 9. through a save: the signed discount crosses it to the bit, and the reloaded month is the live one's**
-  - L994 a twenty-year line
-  - L997 fixture: the bank carries the line over its face
-  - L1014 fixture: the reloaded city has the line
-  - L1015 the bank's own discount on the line, below nothing, is the saved one to the bit
-  - L1017 ...and the bank's unearned discount as it carries it
-  - L1018 ...so its next month's step is the live one's to the bit
-  - L1022 the month after, the reloaded city's figures are the live one's, bit for bit
-  - L1023 ...the line's discount still the live one's
-  - L1034 a twenty-year line
-  - L1042 fixture: the households hold paper over its face
-  - L1045 fixture: ...and sold the desk some
-  - L1059 ...and nothing was re-struck to make them
-  - L1118 a twenty-year line
-  - L1127 fixture: the bank carries a net premium on the city's paper, and carried one a year ago, its equity over nothing
-  - L1132 the owns bar, drawn whole, less what it has set aside, ends at the sheet's assets: the premium is not on it
-  - L1135 fixture: ...its net tick is drawn
-  - L1136 ...its net tick at the sheet's assets
-  - L1138 the owes bar, drawn whole, less the premium, ends at the sheet's liabilities and equity
-  - L1140 fixture: ...the premium is the tick at its net, named
-  - L1141 ...that tick at the sheet's liabilities and equity (the key's and the statement's total)
-  - L1142 ...which is the owns bar's net: the two bars meet at one figure
-  - L1143 ...named with the premium the sheet carries
-  - L1145 the owns words say the sheet's assets (the key's and the statement's Total assets)
-  - L1147 the owes words say the sheet's liabilities, net of the premium (the key's and the statement's Total liabilities)
-  - L1150 fixture: a year ago is a tick on each bar
-  - L1151 a year ago the owns tick is the sheet's assets then
-  - L1152 ...the owes tick its liabilities and equity then, the premium then netted the same way
-  - L1154 ...and the two meet
-  - L1198 fixture: the city was played past m
-  - L1199 fixture: ...and in some month its bank carried a premium on a line: the condition the finding was
-  - L1200 every month of it the money audit closed
-  - L1201 ...the bank's equity bridge left nothing unexplained
-  - L1202 ...and nothing of the bank's discount was re-struck: no premium it paid was a loss to its capital
+  - L238 fixture:
+  - L239 fixture: ...the reopening raised more than its face: sold at a premium
+  - L240 fixture: ...and the bank took part of it, paying over face by more than its own discount on the line going in
+  - L291 a twenty-year line
+  - L306 its cash paid what the settle reports for the bank's part of the sale
+  - L307 what it carries the line at rose by exactly what it paid: the paper at its cost
+  - L308 ...so its own discount on the line fell by the premium, below nothing: the premium past its own discount carried
+  - L310 ...it carries the line over its face
+  - L311 the reopening was sold at the line's coupon, at a yield under it: the premium is the coupon over the market's yield
+  - L313 the bank's yield on what it carries is under the coupon, and over nothing: it earns the market's yield, not the coupon
+  - L315 nothing of its discount was re-struck at the settle
+  - L327 the city
+  - L327 its twin, the re-strike switched off
+  - L330 the settle's month re-struck nothing of the bank's discount
+  - L331 ...and the bank's equity movement names no re-strike
+  - L333 the month's net income, tax, dividends, gains on paper, treasury cash and bank equity are the twin's, bit for bit
+  - L335 ...its retained earnings the twin's too: neither lost the premium
+  - L336 the bank's equity movement closes with no premium loss in it
+  - L338 ...and its equity's parts add up
+  - L339 the premium stands in what it carries: its unearned discount is the book's, the premium in it
+- **L354 3. the later effective yield: the interest method lot by lot, under the coupon, each month's step struck apart**
+  - L356 a twenty-year line
+  - L387 fixture: every month was watched
+  - L406 every month, what the bank held a month before yields last month's rate at last month's carrying and step: the
+  - L408 ...and the whole carries at that plus the lot the desk added at its cost, the month's ratio a face
+  - L409 ...so its yield moves only toward the lot's: between last month's and the lot's own
+  - L410 ...under the coupon and over nothing every month: it earns what it paid for
+  - L411 each month's step is the interest method's, struck apart: what it carries at its yield less its coupon
+  - L412 ...a premium wearing off every month: each step takes from the coupon's income, none adds to it
+  - L414 ...and its first month's step is not straight-line's (the premium over the months left)
+- **L423 4. maturity: a two-year line bought at a premium wears it off to nothing, and the month it is paid books no loss**
+  - L425 a two-year line
+  - L429 fixture: ...the bank carries it over its face after the settle
+  - L456 fixture: the line matured and left the books within 30 months, watched to its last month
+  - L462 every month the bank carried a premium on the line, the month's step took from it: worn off by the interest method
+  - L463 at its last month the step takes all the bank's own discount that is left: carried to its face at maturity
+  - L464 the month it was paid booked no gain or loss on paper: paid its face for what it carried at its face
+  - L466 ...and re-struck nothing
+  - L467 ...the bank paid at least its face on the line that month
+  - L531 fixture: a callable ten-year sold mostly to the households, and a tenth of their book sold to the desk
+  - L536 fixture: ...its first call months away, and the bank carries it over its face
+  - L549 the bank's step is the interest method's to the first call, called at 100 there (the call exception)
+  - L550 ...which wears the premium off faster than to maturity would
+  - L557 fixture: the call is open
+  - L560 when the call opens no premium is left on the line: carried to the call
+  - L565 fixture: the city called the line at 100
+  - L566 the bank was paid its face
+  - L567 ...and booked no loss on the call: it carried the line at no more than its face
+  - L574 fixture: a second such line, the bank carrying it over its face
+  - L576 callable now, the step takes the whole premium the bank carries on it
+  - L581 fixture: the line was not called in the month, and its accretion was watched
+  - L584 ...the month's accretion took what the bank carried on it whole
+  - L585 ...no premium left on the line after it
+  - L586 ...through the month's income, not a re-strike to retained earnings
+  - L624 fixture: the review's case needs a yield under the treasury's floor
+  - L625 the bank's yield solver finds it, under its floor: the bounds widen until they hold the root
+  - L627 ...so the month's step takes the premium whole, to the call price at the call
+  - L631 fixture: a deep discount two months out needs a yield over the treasury's ceiling
+  - L632 ...and the solver finds that too, over its ceiling (
+  - L636 fixture: a callable ten-year, the households' book sold to the desk at
+  - L665 fixture: an accretion two months from the call, the bank carrying a premium at a yield under the treasury's floor
+  - L667 ...its step's yield prices the slice to the call at what the bank carries: the interest method's, under the floor
+  - L670 fixture: an accretion a month from the call, a premium carried
+  - L671 ...the month before the call takes the remainder whole
+  - L673 fixture: the call is open
+  - L674 when the call opens no premium is left on the line
+  - L678 fixture: the city called the line at 100
+  - L679 ...and the bank booked no loss on the call
+  - L703 a twenty-year line
+  - L725 fixture: a ten-year sold with the rates up and settled, the bank holding part of it at a discount
+  - L730 fixture: ...the twenty-year still over its face, so the book's net is over nothing and under the ten-year's own (a
+  - L738 fixture: the buyback retired the ten-year, the bank paid for its part
+  - L742 the buyback booked the price less what the bank carried the ten-year at, its own discount whole
+  - L744 ...as its card struck it before the buyback (Game.bankBuybackGain())
+  - L745 ...its equity moved by that
+  - L746 ...its unearned discount fell by the ten-year's own, whole
+  - L747 ...apart from any re-strike: none
+  - L758 a twenty-year line
+  - L768 fixture: the buyback retired the line, the bank paid for its part
+  - L769 its equity moved by the price against what it carried the line at: its own discount, the premium, in it
+  - L771 ...named as the buyback's gain or loss (Bank.sellPaperBack()), apart from the desks'
+  - L773 ...apart from any re-strike: none
+  - L778 a twenty-year line
+  - L800 fixture: the central bank bought part of the bank's paper at the top of the month
+  - L801 the bank booked the sale's result against what it carried the face at, the premium in it (the desks' lots at their
+  - L803 ...and re-struck nothing
+  - L834 fixture: the town sold its line
+  - L837 fixture: the households hold paper, and it stands over its face on the curve
+  - L843 fixture: they sold the desk some, over its face
+  - L844 the bank paid them what they raised
+  - L847 ...and booked nothing the day it bought (until BPM1 a loss of the premium)
+  - L849 ...its unearned discount fell by the premium it paid: carried, to be amortised
+  - L851 ...the book's figure moved with it, so nothing was re-struck
+  - L852 ...the carried figure the book's
+  - L881 fixture: the desk bought their paper over its face
+  - L882 the bank paid what their tills received
+  - L883 ...and booked nothing the day it bought
+  - L884 ...its own discount on the two pieces fell by the premium it paid, at one price a face
+  - L886 ...its unearned discount the same: carried
+  - L887 ...nothing re-struck
+  - L888 ...the carried figure the book's
+  - L904 fixture: the world took part of a line sold with the rates up
+  - L922 fixture: the world's paper left with the money, sold the desk over its face
+  - L923 the month's gains on paper: nothing booked for what the desk bought over face
+  - L925 ...nothing re-struck
+  - L926 ...the carried figure the book's
+  - L938 fixture: the central bank bought part of the line by its dial
+  - L959 fixture: the central bank sold the bank paper over its face at the top of the month
+  - L960 the bank booked nothing for what it bought
+  - L961 ...its unearned discount fell by the premium it paid: carried (the desks' lots at their cost taken out)
+  - L963 ...nothing re-struck
+- **L971 8. the equity bridge and the money audit to the cent, over the premium's settle and the month after**
+  - L975 fixture: the town sold its line
+  - L978 fixture: ...and reopened it at a premium
+- **L995 8 (continued). every month this harness played closed the audit and the bank's equity bridge, and re-struck nothing**
+  - L998 fixture: the harness played months
+  - L999 every month the money audit closed within its tolerance (a cent at the least)
+  - L1000 every month the bank's equity movement left nothing unexplained
+  - L1001 no month re-struck anything of the bank's discount: no premium was ever a capital loss
+- **L1009 9. through a save: the signed discount crosses it to the bit, and the reloaded month is the live one's**
+  - L1011 a twenty-year line
+  - L1014 fixture: the bank carries the line over its face
+  - L1031 fixture: the reloaded city has the line
+  - L1032 the bank's own discount on the line, below nothing, is the saved one to the bit
+  - L1034 ...and the bank's unearned discount as it carries it
+  - L1035 ...so its next month's step is the live one's to the bit
+  - L1039 the month after, the reloaded city's figures are the live one's, bit for bit
+  - L1040 ...the line's discount still the live one's
+  - L1051 a twenty-year line
+  - L1059 fixture: the households hold paper over its face
+  - L1062 fixture: ...and sold the desk some
+  - L1076 ...and nothing was re-struck to make them
+  - L1135 a twenty-year line
+  - L1144 fixture: the bank carries a net premium on the city's paper, and carried one a year ago, its equity over nothing
+  - L1149 the owns bar, drawn whole, less what it has set aside, ends at the sheet's assets: the premium is not on it
+  - L1152 fixture: ...its net tick is drawn
+  - L1153 ...its net tick at the sheet's assets
+  - L1155 the owes bar, drawn whole, less the premium, ends at the sheet's liabilities and equity
+  - L1157 fixture: ...the premium is the tick at its net, named
+  - L1158 ...that tick at the sheet's liabilities and equity (the key's and the statement's total)
+  - L1159 ...which is the owns bar's net: the two bars meet at one figure
+  - L1160 ...named with the premium the sheet carries
+  - L1162 the owns words say the sheet's assets (the key's and the statement's Total assets)
+  - L1164 the owes words say the sheet's liabilities, net of the premium (the key's and the statement's Total liabilities)
+  - L1167 fixture: a year ago is a tick on each bar
+  - L1168 a year ago the owns tick is the sheet's assets then
+  - L1169 ...the owes tick its liabilities and equity then, the premium then netted the same way
+  - L1171 ...and the two meet
+  - L1215 fixture: the city was played past m
+  - L1216 fixture: ...and in some month its bank carried a premium on a line: the condition the finding was
+  - L1217 every month of it the money audit closed
+  - L1218 ...the bank's equity bridge left nothing unexplained
+  - L1219 ...and nothing of the bank's discount was re-struck: no premium it paid was a loss to its capital
 
 ## BooksCheck.java - 57 labelled assertions
 
@@ -4333,254 +4332,254 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L628 ...and the holders' books agree with the paper: none of its principal is left in the cells
   - L631 the last: the audit closes that month and the next
   - L632 (the three together took the whole line)
-  - L669 ...the face
-  - L670 ...the carrying value
-  - L671 ...the issue discount
-  - L672 ...and what is left of it
-  - L673 ...the coupon
-  - L674 ...but the effective rate is the same
-  - L678 ...and every payment of its schedule, the months it has left unchanged
-  - L679 the bank's principal fell by exactly what it sold
-  - L680 ...the households'
-  - L681 ...the businesses'
-  - L682 ...the world's
-  - L683 ...and the face sold is the face asked
-  - L684 the treasury's cash fell by what was paid
-  - L685 the bank was paid its own slices' prices
-  - L686 ...its book of the city's paper fell by the face it sold
-  - L687 the households' savings rose by their own slices' prices
-  - L688 the world's book of the paper fell by the face it sold
-  - L689 the businesses' tills rose by their own slices' prices, at once
-  - L690 ...and their paper fell by the face they sold
-  - L691 what the households and the world were paid is carried to the next month's window
-  - L693 the central bank was paid nothing
-  - L694 the two books of the households' paper agree, and of the world's
-  - L698 the gain on debt retired the month booked is the carrying value of the face taken less the price
-  - L700 the audit closes the month the payments are declared in
-  - L701 ...and the month after
-  - L702 the piece pays the smaller coupon, month on month
-- **L709 4. the central bank holds part of a line: it does not offer, it is not paid**
-  - L717 fixture: the treasury sold another line
-  - L724 fixture: the central bank, on its dial, holds part of the line
-  - L725 fixture: ...and no more than its dial of the term paper
-  - L727 fixture: ...and the bank, the households or the world hold the rest
-  - L734 asked for the whole principal, the quote takes the whole principal less the central bank's face
-  - L736 ...and asked is held to what can be offered
-  - L739 the buyback took the same
-  - L740 the piece stays on the books
-  - L741 the central bank's principal is unchanged
-  - L742 ...and what is left of the piece is exactly that
-  - L743 ...the bank holds nothing of it any more
-  - L744 the central bank's book of paper is unchanged
-  - L745 ...and it was paid nothing: no price is due to it
-  - L746 the cash fell by what was paid
-  - L747 the audit closes that month and the next
-  - L748 the central bank still holds what the paper says it does
-- **L754 5. can the city print money with this? A line sold and bought back**
-  - L774 fixture (the same month): a
-  - L781 the
-  - L786 a
-  - L787 the unpaid
-  - L788 ...and its whole face is cancelled
-  - L789 ...the bank offers only paid face, so it sold none
-  - L790 ...and received no buyback cash
-  - L791 ...the cancelled proceeds leave the next settle
-  - L792 the audit closes that month and the next
-  - L793 the bank's equity split holds over the month after the
-  - L812 fixture: a
-  - L819 fixture: the
-  - L827 a
-  - L828 ...and two of them do not either
-  - L830 the audit still closes after the round trips
-- **L835 5b. a typed face just short of a whole unpaid piece**
-  - L841 fixture: a fresh sale is wholly unpaid
-  - L847 fixture: the typed face is short and its pro-rata miss exceeds the audit's allowance
-  - L850 fixture: cancellation is the only offer
-  - L852 the unpaid face carries no paid bank discount
-  - L854 the typed face closes the piece
-  - L855 the whole cancellation pays its exact proceeds
-  - L856 the whole cancellation retires its exact face
-  - L857 the round trip conserves the money audit's pools
-  - L860 the following month's audit holds within its relative tolerance
-  - L867 fixture: the premium cancellation is the dearest offer
-  - L870 the typed reopening quote cancels the exact unpaid face
-  - L871 ...and pays the exact premium proceeds
-  - L873 a cap leaving the small cancellation behind refuses the whole buyback
-  - L876 a small central-bank holding refuses an unsettled whole-piece quote
-- **L883 5a. a reopened line closed before the settle**
-  - L888 fixture: the first sale made a line
-  - L890 the first sale's audit closes
-  - L893 fixture: the settled line has paid bank and household holdings
-  - L894 fixture: ...each a real part, at least A_PART of the line (
-  - L899 fixture: the second sale reopened the same line
-  - L903 a part of the reopened line is refused without moving its settlement
-  - L908 the quote offers the bank's paid face
-  - L909 ...and cancels exactly the reopened sale's face
-  - L910 ...at the original proceeds
-  - L911 ...and takes every paid household's face
-  - L914 the reopened piece is closed whole
-  - L915 the treasury pays the quoted total
-  - L916 the bank receives its paid holdings' price
-  - L917 the reopening's proceeds leave the settle
-  - L918 the cancellation's audit closes over two months
-  - L919 the bank's equity split holds after cancelling the reopening
-- **L925 6. dollar paper is the world's alone, bought back at fair**
-  - L934 fixture: the world's window is open: the city earns abroad and has not defaulted
-  - L938 fixture: the city owes a dollar bond
-  - L944 the quote takes the whole piece
-  - L945 ...all of it from the world
-  - L946 ...none from anyone else
-  - L949 every slice is at fair: the dollar curve's value
-  - L950 the stop is the average is fair
-  - L951 ...and what is paid is the dollar curve's value of the piece
-  - L952 ...the auction cost nothing over fair
-  - L957 a part of it is taken
-  - L958 the piece stays on the books
-  - L959 ...in dollars, down by the part taken
-  - L960 ...its carrying value, in dollars and in local money
-  - L961 ...and its effective rate unchanged
-  - L962 what the world is owed fell with it
-  - L963 the cash fell by what was paid
-  - L964 ...and it leaves the country, carried to the next month's window
-  - L965 the audit closes: the dollar holder's payment is a financial outflow
-  - L968 the rest is taken
-  - L969 the dollar bond is off the books
-  - L970 ...and the audit closes the month after
-- **L976 7. a buyback the city cannot pay for, or no offer will meet, or a sale not yet settled, changes nothing**
-  - L983 fixture: the treasury sold a five-year line
-  - L984 fixture: ...unsettled
-  - L989 a part of a sale not yet settled is refused: nothing is taken, nothing moves
-  - L994 fixture: the whole of an unsettled sale has one offer, its cancellation
-  - L996 ...and so is the whole of it under a highest price that leaves some behind
-  - L998 ...but the whole of it, at any price, is quoted: it costs what the thin quote says
-  - L1001 ...and it is worth something
-  - L1003 fixture: it is settled now
-  - L1008 the whole-piece quote is the same as the thin one
-  - L1009 ...and the gain the same
-  - L1010 ...which is never under what the piece is worth to somebody who does not care to hold it
-  - L1018 a city that cannot afford it is refused: nothing is taken
-  - L1019 ...and was not charged anyway
-  - L1020 ...and nothing else moved: the piece, its holders, the bank, the savings and the world's book
-  - L1022 the old button refuses the same
-  - L1029 fixture: at the cheapest offer's own price the quote takes from it
-  - L1031 a highest price under every offer buys nothing
-  - L1032 ...and moves nothing
-  - L1034 nothing is bought of a piece that is not there
-  - L1036 the audit closes after the refusals
-  - L1037 fixture: the books still hold the piece
-- **L1058 8. CD3's star 5: a gain on debt retired is not less spending, month by month and in the year**
-  - L1066 fixture: the treasury sold a line
-  - L1086 fixture: the line is worth less than the books carry it at
-  - L1087 fixture: ...and the city buys back at a gain on the carrying value
-  - L1092 fixture: it was bought, in part, no dearer than the highest price named
-  - L1107 fixture: History has the year of months
-  - L1117 History's revenue less surplus plus the gain on debt retired is the month's expenses, to the cent, every month of the year
-  - L1119 History records the gain in the month of the buyback
-  - L1122 ...and in no other month
-  - L1123 the treasury's month of spending is their average
-  - L1124 ...and so is the sum of what the history says it was
-  - L1125 without the gain the year is off by it: this is the bug
-  - L1126 ...by exactly the gain (revenue less surplus is expenses less the gain)
-- **L1146 9. a line callable now: no holder asks more than the call price (BB1, CD4-C ★6)**
-  - L1158 fixture: the coupon is over the yield the households ask for their first slice
-  - L1159 fixture: ...and the line's fair is under the call price, the market's yield being over the coupon
-  - L1160 fixture: a line with no call price, a NaN or a call price of nothing, is not callable now
-  - L1163 ...and one with the call price is
-  - L1169 premise: without the call price the dearest offer is over it
-  - L1170 premise: ...and the cheapest is under it, the bank's at fair
-  - L1171 a line with no call price offers what it did before the cap existed (the ten-figure line, NaN)
-  - L1179 with the call price every offer is at most it
-  - L1180 ...and the ladder is still the cheapest first
-  - L1181 ...with as many offers, the central bank's face still not among them
-  - L1200 premise: some offers were under the call price and some over it
-  - L1201 the offers that were under the call price are unchanged, holder by holder, slice by slice
-  - L1202 the ones that were over it are exactly the call price
-  - L1203 each holder's own slices still ascend
-  - L1209 a full buyback takes all that is offered
-  - L1210 its stop is at most the call price
-  - L1211 ...and what it paid is at most the face taken at the call price
-  - L1212 premise: without the call price the stop was over it and the city paid more than the face at the call price
-  - L1214 so the call price saves the city something
-  - L1215 ...and moves nothing else: the face taken and the piece's fair are the same
-  - L1220 fixture: a coupon so far over the market's yield that the line's fair is over the call price
-  - L1222 premise: without the call price every offer is at least fair, so over the call price
-  - L1225 with it every offer is exactly the call price: the cap wins over the floor at fair
-  - L1227 a full buyback of it pays the call price on average
-  - L1234 dollar paper with a call price is offered at it, never at the fair that is over it
-  - L1248 fixture: the treasury sold a callable ten-year line
-  - L1251 fixture: ...unsettled until the month turns, so it cannot be called
-  - L1256 fixture: it is settled, and the households, the bank and the world each hold part of it, the central bank none
-  - L1259 fixture: ...each a real part, at least A_PART of the line (
-  - L1260 fixture: its first call month is still ahead, so it cannot be called
-  - L1269 a line not yet callable is quoted as the holders ask: the ladder is Buyback.offers() with no call price
-  - L1275 premise: the dearest offer is over the call price (
-  - L1276 the quote takes it all
-  - L1282 at its first call month it can be called
-  - L1291 premise: the same line with no call price, at this month's fair, still has its dearest offer over the call price (
-  - L1297 callable now, every offer on the ladder is at most the call price
-  - L1298 ...each the least of what it would have been with no call price and the call price
-  - L1299 ...and the same face on offer
-  - L1300 its stop is at most the call price (
-  - L1301 the quote still takes it all
-  - L1302 what it asks is at most what calling the line costs, and less than the quote before the call month
-  - L1309 the buyback booked pays what the quote said
-  - L1310 ...its stop is the quote's
-  - L1311 ...it is within what calling the line would have cost, and the line leaves the books
-  - L1313 ...the cash fell by what was paid
-  - L1323 ...the gain at fair is the carrying value of the face taken less its worth at fair
-  - L1331 ...the holders' overFair add up to the auction's
-  - L1332 ...and no holder is paid under fair (every offer is at or over it)
-  - L1333 ...the bank is paid fair (D34): its overFair is nothing
-  - L1334 ...the share is the gain at fair over the carrying value of the face taken
-- **L1350 10. what the auction books and what fair would: they differ by what the holders ask over fair (BB1, CD6-C ★1)**
-  - L1371 premise: the quote takes offers from more than one holder
-  - L1372 premise: some holder is paid over fair (
-  - L1373 a quote of several holders
-  - L1374 ...the gain at fair, by hand: the face's carrying value less its worth at fair
-  - L1375 ...so the book's desk reads more than the auction books: the gain at fair is over the gain on the carrying value
-  - L1379 a quote of the bank's offers alone
-  - L1380 premise: it took the bank's face alone
-  - L1381 ...at fair the two agree: nothing is asked over fair
-  - L1382 ...and the gain at fair is the gain the auction books
-  - L1386 a quote that takes nothing has no gain at fair and no share of one
-  - L1393 premise: the households hold all of what was taken
-  - L1394 premise: they ask over fair (
-  - L1395 premise: the line is carried between its worth at fair and what the auction pays
-  - L1397 the households' line
-  - L1398 at fair the line reads a gain
-  - L1399 ...and the auction books a loss: the figures have opposite signs
-  - L1400 ...the households' overFair is the whole of what the auction asks over fair
-  - L1408 fixture: the treasury sold a ten-year line
-  - L1411 fixture: it is settled, and held by more than the bank
-  - L1413 fixture: ...the households, the bank and the world each a real part, at least A_PART of the line (
-  - L1416 fixture: the quote takes the line
-  - L1419 a played line, all of it
-  - L1421 ...and half of it
-  - L1422 a smaller face takes the cheaper offers first: each 100 of half costs no more over fair than each 100 of all
-- **L1450 5b. the serial bond, on its own terms**
-  - L1455 ten annual slices
-  - L1456 ...of a tenth each
-  - L1457 coupon starts on the whole balance
-  - L1461 one payment a month for ten years
-  - L1474 a serial pays materially less interest than a bullet
-  - L1476 ...but not zero
-  - L1479 at its own coupon it is worth par
-  - L1503 principal actually fell over the first year
-  - L1519 ...and the coupon fell with it
-- **L1522 5c. the bill knows its own term**
-  - L1541 three months is sold at its yield compounded monthly over three months
-  - L1543 twelve months, over twelve
-  - L1545 twenty-four months, over twenty-four
-  - L1548 a short bill costs less than a long one for the same cash
-  - L1552 ...which it did NOT before, when every term priced alike
-  - L1555 however high the yield and long the term, a bill's price stays above nothing and under par
-- **L1559 5d. yield to maturity**
-  - L1564 bought at par, the yield IS the coupon
-  - L1566 bought at a discount, the yield is higher
-  - L1568 bought at a premium, the yield is lower
-  - L1580 and it round-trips for an amortising schedule too
-  - L1583 par is quoted as 100
-  - L1584 a discount quotes below 100
+  - L675 ...the face
+  - L676 ...the carrying value
+  - L677 ...the issue discount
+  - L697 ...and what is left of it: each seller's own discount on the face it sold
+  - L698 ...the coupon
+  - L699 ...but the effective rate is the same
+  - L703 ...and every payment of its schedule, the months it has left unchanged
+  - L704 the bank's principal fell by exactly what it sold
+  - L705 ...the households'
+  - L706 ...the businesses'
+  - L707 ...the world's
+  - L708 ...and the face sold is the face asked
+  - L709 the treasury's cash fell by what was paid
+  - L710 the bank was paid its own slices' prices
+  - L711 ...its book of the city's paper fell by the face it sold
+  - L712 the households' savings rose by their own slices' prices
+  - L713 the world's book of the paper fell by the face it sold
+  - L714 the businesses' tills rose by their own slices' prices, at once
+  - L715 ...and their paper fell by the face they sold
+  - L716 what the households and the world were paid is carried to the next month's window
+  - L718 the central bank was paid nothing
+  - L719 the two books of the households' paper agree, and of the world's
+  - L723 the gain on debt retired the month booked is the carrying value of the face taken less the price
+  - L725 the audit closes the month the payments are declared in
+  - L726 ...and the month after
+  - L727 the piece pays the smaller coupon, month on month
+- **L734 4. the central bank holds part of a line: it does not offer, it is not paid**
+  - L742 fixture: the treasury sold another line
+  - L749 fixture: the central bank, on its dial, holds part of the line
+  - L750 fixture: ...and no more than its dial of the term paper
+  - L752 fixture: ...and the bank, the households or the world hold the rest
+  - L759 asked for the whole principal, the quote takes the whole principal less the central bank's face
+  - L761 ...and asked is held to what can be offered
+  - L764 the buyback took the same
+  - L765 the piece stays on the books
+  - L766 the central bank's principal is unchanged
+  - L767 ...and what is left of the piece is exactly that
+  - L768 ...the bank holds nothing of it any more
+  - L769 the central bank's book of paper is unchanged
+  - L770 ...and it was paid nothing: no price is due to it
+  - L771 the cash fell by what was paid
+  - L772 the audit closes that month and the next
+  - L773 the central bank still holds what the paper says it does
+- **L779 5. can the city print money with this? A line sold and bought back**
+  - L799 fixture (the same month): a
+  - L806 the
+  - L811 a
+  - L812 the unpaid
+  - L813 ...and its whole face is cancelled
+  - L814 ...the bank offers only paid face, so it sold none
+  - L815 ...and received no buyback cash
+  - L816 ...the cancelled proceeds leave the next settle
+  - L817 the audit closes that month and the next
+  - L818 the bank's equity split holds over the month after the
+  - L837 fixture: a
+  - L844 fixture: the
+  - L852 a
+  - L853 ...and two of them do not either
+  - L855 the audit still closes after the round trips
+- **L860 5b. a typed face just short of a whole unpaid piece**
+  - L866 fixture: a fresh sale is wholly unpaid
+  - L872 fixture: the typed face is short and its pro-rata miss exceeds the audit's allowance
+  - L875 fixture: cancellation is the only offer
+  - L877 the unpaid face carries no paid bank discount
+  - L879 the typed face closes the piece
+  - L880 the whole cancellation pays its exact proceeds
+  - L881 the whole cancellation retires its exact face
+  - L882 the round trip conserves the money audit's pools
+  - L885 the following month's audit holds within its relative tolerance
+  - L892 fixture: the premium cancellation is the dearest offer
+  - L895 the typed reopening quote cancels the exact unpaid face
+  - L896 ...and pays the exact premium proceeds
+  - L898 a cap leaving the small cancellation behind refuses the whole buyback
+  - L901 a small central-bank holding refuses an unsettled whole-piece quote
+- **L908 5a. a reopened line closed before the settle**
+  - L913 fixture: the first sale made a line
+  - L915 the first sale's audit closes
+  - L918 fixture: the settled line has paid bank and household holdings
+  - L919 fixture: ...each a real part, at least A_PART of the line (
+  - L924 fixture: the second sale reopened the same line
+  - L928 a part of the reopened line is refused without moving its settlement
+  - L933 the quote offers the bank's paid face
+  - L934 ...and cancels exactly the reopened sale's face
+  - L935 ...at the original proceeds
+  - L936 ...and takes every paid household's face
+  - L939 the reopened piece is closed whole
+  - L940 the treasury pays the quoted total
+  - L941 the bank receives its paid holdings' price
+  - L942 the reopening's proceeds leave the settle
+  - L943 the cancellation's audit closes over two months
+  - L944 the bank's equity split holds after cancelling the reopening
+- **L950 6. dollar paper is the world's alone, bought back at fair**
+  - L959 fixture: the world's window is open: the city earns abroad and has not defaulted
+  - L963 fixture: the city owes a dollar bond
+  - L969 the quote takes the whole piece
+  - L970 ...all of it from the world
+  - L971 ...none from anyone else
+  - L974 every slice is at fair: the dollar curve's value
+  - L975 the stop is the average is fair
+  - L976 ...and what is paid is the dollar curve's value of the piece
+  - L977 ...the auction cost nothing over fair
+  - L982 a part of it is taken
+  - L983 the piece stays on the books
+  - L984 ...in dollars, down by the part taken
+  - L985 ...its carrying value, in dollars and in local money
+  - L986 ...and its effective rate unchanged
+  - L987 what the world is owed fell with it
+  - L988 the cash fell by what was paid
+  - L989 ...and it leaves the country, carried to the next month's window
+  - L990 the audit closes: the dollar holder's payment is a financial outflow
+  - L993 the rest is taken
+  - L994 the dollar bond is off the books
+  - L995 ...and the audit closes the month after
+- **L1001 7. a buyback the city cannot pay for, or no offer will meet, or a sale not yet settled, changes nothing**
+  - L1008 fixture: the treasury sold a five-year line
+  - L1009 fixture: ...unsettled
+  - L1014 a part of a sale not yet settled is refused: nothing is taken, nothing moves
+  - L1019 fixture: the whole of an unsettled sale has one offer, its cancellation
+  - L1021 ...and so is the whole of it under a highest price that leaves some behind
+  - L1023 ...but the whole of it, at any price, is quoted: it costs what the thin quote says
+  - L1026 ...and it is worth something
+  - L1028 fixture: it is settled now
+  - L1033 the whole-piece quote is the same as the thin one
+  - L1034 ...and the gain the same
+  - L1035 ...which is never under what the piece is worth to somebody who does not care to hold it
+  - L1043 a city that cannot afford it is refused: nothing is taken
+  - L1044 ...and was not charged anyway
+  - L1045 ...and nothing else moved: the piece, its holders, the bank, the savings and the world's book
+  - L1047 the old button refuses the same
+  - L1054 fixture: at the cheapest offer's own price the quote takes from it
+  - L1056 a highest price under every offer buys nothing
+  - L1057 ...and moves nothing
+  - L1059 nothing is bought of a piece that is not there
+  - L1061 the audit closes after the refusals
+  - L1062 fixture: the books still hold the piece
+- **L1083 8. CD3's star 5: a gain on debt retired is not less spending, month by month and in the year**
+  - L1091 fixture: the treasury sold a line
+  - L1111 fixture: the line is worth less than the books carry it at
+  - L1112 fixture: ...and the city buys back at a gain on the carrying value
+  - L1117 fixture: it was bought, in part, no dearer than the highest price named
+  - L1132 fixture: History has the year of months
+  - L1142 History's revenue less surplus plus the gain on debt retired is the month's expenses, to the cent, every month of the year
+  - L1144 History records the gain in the month of the buyback
+  - L1147 ...and in no other month
+  - L1148 the treasury's month of spending is their average
+  - L1149 ...and so is the sum of what the history says it was
+  - L1150 without the gain the year is off by it: this is the bug
+  - L1151 ...by exactly the gain (revenue less surplus is expenses less the gain)
+- **L1171 9. a line callable now: no holder asks more than the call price (BB1, CD4-C ★6)**
+  - L1183 fixture: the coupon is over the yield the households ask for their first slice
+  - L1184 fixture: ...and the line's fair is under the call price, the market's yield being over the coupon
+  - L1185 fixture: a line with no call price, a NaN or a call price of nothing, is not callable now
+  - L1188 ...and one with the call price is
+  - L1194 premise: without the call price the dearest offer is over it
+  - L1195 premise: ...and the cheapest is under it, the bank's at fair
+  - L1196 a line with no call price offers what it did before the cap existed (the ten-figure line, NaN)
+  - L1204 with the call price every offer is at most it
+  - L1205 ...and the ladder is still the cheapest first
+  - L1206 ...with as many offers, the central bank's face still not among them
+  - L1225 premise: some offers were under the call price and some over it
+  - L1226 the offers that were under the call price are unchanged, holder by holder, slice by slice
+  - L1227 the ones that were over it are exactly the call price
+  - L1228 each holder's own slices still ascend
+  - L1234 a full buyback takes all that is offered
+  - L1235 its stop is at most the call price
+  - L1236 ...and what it paid is at most the face taken at the call price
+  - L1237 premise: without the call price the stop was over it and the city paid more than the face at the call price
+  - L1239 so the call price saves the city something
+  - L1240 ...and moves nothing else: the face taken and the piece's fair are the same
+  - L1245 fixture: a coupon so far over the market's yield that the line's fair is over the call price
+  - L1247 premise: without the call price every offer is at least fair, so over the call price
+  - L1250 with it every offer is exactly the call price: the cap wins over the floor at fair
+  - L1252 a full buyback of it pays the call price on average
+  - L1259 dollar paper with a call price is offered at it, never at the fair that is over it
+  - L1273 fixture: the treasury sold a callable ten-year line
+  - L1276 fixture: ...unsettled until the month turns, so it cannot be called
+  - L1281 fixture: it is settled, and the households, the bank and the world each hold part of it, the central bank none
+  - L1284 fixture: ...each a real part, at least A_PART of the line (
+  - L1285 fixture: its first call month is still ahead, so it cannot be called
+  - L1294 a line not yet callable is quoted as the holders ask: the ladder is Buyback.offers() with no call price
+  - L1300 premise: the dearest offer is over the call price (
+  - L1301 the quote takes it all
+  - L1307 at its first call month it can be called
+  - L1316 premise: the same line with no call price, at this month's fair, still has its dearest offer over the call price (
+  - L1322 callable now, every offer on the ladder is at most the call price
+  - L1323 ...each the least of what it would have been with no call price and the call price
+  - L1324 ...and the same face on offer
+  - L1325 its stop is at most the call price (
+  - L1326 the quote still takes it all
+  - L1327 what it asks is at most what calling the line costs, and less than the quote before the call month
+  - L1334 the buyback booked pays what the quote said
+  - L1335 ...its stop is the quote's
+  - L1336 ...it is within what calling the line would have cost, and the line leaves the books
+  - L1338 ...the cash fell by what was paid
+  - L1348 ...the gain at fair is the carrying value of the face taken less its worth at fair
+  - L1356 ...the holders' overFair add up to the auction's
+  - L1357 ...and no holder is paid under fair (every offer is at or over it)
+  - L1358 ...the bank is paid fair (D34): its overFair is nothing
+  - L1359 ...the share is the gain at fair over the carrying value of the face taken
+- **L1375 10. what the auction books and what fair would: they differ by what the holders ask over fair (BB1, CD6-C ★1)**
+  - L1396 premise: the quote takes offers from more than one holder
+  - L1397 premise: some holder is paid over fair (
+  - L1398 a quote of several holders
+  - L1399 ...the gain at fair, by hand: the face's carrying value less its worth at fair
+  - L1400 ...so the book's desk reads more than the auction books: the gain at fair is over the gain on the carrying value
+  - L1404 a quote of the bank's offers alone
+  - L1405 premise: it took the bank's face alone
+  - L1406 ...at fair the two agree: nothing is asked over fair
+  - L1407 ...and the gain at fair is the gain the auction books
+  - L1411 a quote that takes nothing has no gain at fair and no share of one
+  - L1418 premise: the households hold all of what was taken
+  - L1419 premise: they ask over fair (
+  - L1420 premise: the line is carried between its worth at fair and what the auction pays
+  - L1422 the households' line
+  - L1423 at fair the line reads a gain
+  - L1424 ...and the auction books a loss: the figures have opposite signs
+  - L1425 ...the households' overFair is the whole of what the auction asks over fair
+  - L1433 fixture: the treasury sold a ten-year line
+  - L1436 fixture: it is settled, and held by more than the bank
+  - L1438 fixture: ...the households, the bank and the world each a real part, at least A_PART of the line (
+  - L1441 fixture: the quote takes the line
+  - L1444 a played line, all of it
+  - L1446 ...and half of it
+  - L1447 a smaller face takes the cheaper offers first: each 100 of half costs no more over fair than each 100 of all
+- **L1475 5b. the serial bond, on its own terms**
+  - L1480 ten annual slices
+  - L1481 ...of a tenth each
+  - L1482 coupon starts on the whole balance
+  - L1486 one payment a month for ten years
+  - L1499 a serial pays materially less interest than a bullet
+  - L1501 ...but not zero
+  - L1504 at its own coupon it is worth par
+  - L1528 principal actually fell over the first year
+  - L1544 ...and the coupon fell with it
+- **L1547 5c. the bill knows its own term**
+  - L1566 three months is sold at its yield compounded monthly over three months
+  - L1568 twelve months, over twelve
+  - L1570 twenty-four months, over twenty-four
+  - L1573 a short bill costs less than a long one for the same cash
+  - L1577 ...which it did NOT before, when every term priced alike
+  - L1580 however high the yield and long the term, a bill's price stays above nothing and under par
+- **L1584 5d. yield to maturity**
+  - L1589 bought at par, the yield IS the coupon
+  - L1591 bought at a discount, the yield is higher
+  - L1593 bought at a premium, the yield is lower
+  - L1605 and it round-trips for an amortising schedule too
+  - L1608 par is quoted as 100
+  - L1609 a discount quotes below 100
 
 ## CalendarCheck.java - 68 labelled assertions
 
@@ -11596,45 +11595,45 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L894 the card uses the player's automatic reserve and full-service target
   - L896 the automatic path orders the card's exact building and count
   - L898 the automatic path records the exact whole-plan valuation displayed by the card
-- **L932 pending coal does not hide an earlier forecast power loss**
-  - L967 fixture: unrelated essential services already have their operating capacity
-  - L979 fixture: constant physical power is short and pending coal covers the entire horizon, opening after wind
-  - L984 wind prevents positive physical output loss before the pending coal opens
-  - L999 fixture: power is covered now, its forecast is short before coal opens, and wind can open sooner
-  - L1021 the original seasonal reserve gap orders ordinary Steam which closes, ahead of the nonclosing wind (
-  - L1030 the faster Steam brings the saved first-completion deadline forward from the coal quote
-- **L1035 native wind bridges a physical month before coal, with its next seasonal peak covered**
-  - L1048 new control reaches the native offered year after Steam retires; all ordinary eligible plants remain on the menu
-  - L1056 new wind control has unrelated essential services in operation
-  - L1112 the automatic path orders the closing wind before the forecast shortage becomes physical (
-  - L1116 the earlier wind's native opening advances the saved pending deadline ahead of coal
-- **L1121 pending fresh water at its cap cannot be called a closing plan**
-  - L1141 fixture: pending fresh plants exhaust the cap, water remains short, and one more cannot reduce its shortage
-  - L1148 the fresh-only path offers no zero-help order
-  - L1151 the normal water card chooses desalination and its count closes the demand
-- **L1157 priority work waits in front of the first pending plant**
-  - L1185 fixture: even the whole yard needs more than the valued horizon to finish the priority roads before coal
-  - L1188 the first coal quote retains the entire earlier priority delay
-  - L1191 coal that cannot open inside the horizon erases none of the earlier wind's physical benefit
-- **L1196 power delivered for fewer than six months still prevents lost work**
-  - L1222 fixture: constant demand is short, coal will cover it, and wind opens between one and six months earlier
-  - L1229 the sub-six-month service window has positive relief and avoided output loss
-- **L1234 paving is sized to the final order's own opening**
-  - L1265 fixture: paving is worth offering and the growing city needs more than its unprojected paving count
-  - L1269 the paving quote and projection both use the final count's complete opening
-- **L1282 pending capacity keeps its deadline through a real mid-construction save and load**
-  - L1301 fixture: the wires' law is held off for this section (AutoBuilder.wiresOffForTest, main())
-  - L1318 fixture: operating power is short, pending diesel covers it (
-  - L1327 pending capacity covers the shortage before its quoted deadline (
-  - L1357 the original city reaches its unchanged mid-construction save month
-  - L1359 the native additional Oil order precedes the original checkpoint (
-  - L1395 the mid-construction scratch save loaded through DataSave with its original pending date
-  - L1405 both scratch timelines advance every compared month
-  - L1408 fixture: later priority work kept operating power short throughout the original deadline
-  - L1412 fixture: the later priority work finished nothing, so the repairs left the builders a site output at the last pass
-  - L1415 the persistent post-checkpoint industrial load causes a further real power order (
-  - L1417 ...and the plant it orders is the one that opens before the diesels (
-  - L1420 the real loaded city and its unbroken twin place the same later automatic orders, one by one (
+- **L935 pending coal does not hide an earlier forecast power loss**
+  - L970 fixture: unrelated essential services already have their operating capacity
+  - L982 fixture: constant physical power is short and pending coal covers the entire horizon, opening after wind
+  - L987 wind prevents positive physical output loss before the pending coal opens
+  - L1002 fixture: power is covered now, its forecast is short before coal opens, and wind can open sooner
+  - L1030 the original seasonal reserve gap orders ordinary Steam which closes, ahead of the nonclosing wind (
+  - L1038 the faster Steam brings the saved first-completion deadline forward from the coal quote
+- **L1043 native wind bridges a physical month before coal, with its next seasonal peak covered**
+  - L1056 new control reaches the native offered year after Steam retires; all ordinary eligible plants remain on the menu
+  - L1064 new wind control has unrelated essential services in operation
+  - L1120 the automatic path orders the closing wind before the forecast shortage becomes physical (
+  - L1124 the earlier wind's native opening advances the saved pending deadline ahead of coal
+- **L1129 pending fresh water at its cap cannot be called a closing plan**
+  - L1149 fixture: pending fresh plants exhaust the cap, water remains short, and one more cannot reduce its shortage
+  - L1156 the fresh-only path offers no zero-help order
+  - L1159 the normal water card chooses desalination and its count closes the demand
+- **L1165 priority work waits in front of the first pending plant**
+  - L1193 fixture: even the whole yard needs more than the valued horizon to finish the priority roads before coal
+  - L1196 the first coal quote retains the entire earlier priority delay
+  - L1199 coal that cannot open inside the horizon erases none of the earlier wind's physical benefit
+- **L1204 power delivered for fewer than six months still prevents lost work**
+  - L1230 fixture: constant demand is short, coal will cover it, and wind opens between one and six months earlier
+  - L1237 the sub-six-month service window has positive relief and avoided output loss
+- **L1242 paving is sized to the final order's own opening**
+  - L1273 fixture: paving is worth offering and the growing city needs more than its unprojected paving count
+  - L1277 the paving quote and projection both use the final count's complete opening
+- **L1290 pending capacity keeps its deadline through a real mid-construction save and load**
+  - L1309 fixture: the wires' law is held off for this section (AutoBuilder.wiresOffForTest, main())
+  - L1326 fixture: operating power is short, pending diesel covers it (
+  - L1335 pending capacity covers the shortage before its quoted deadline (
+  - L1365 the original city reaches its unchanged mid-construction save month
+  - L1367 the native additional Oil order precedes the original checkpoint (
+  - L1403 the mid-construction scratch save loaded through DataSave with its original pending date
+  - L1413 both scratch timelines advance every compared month
+  - L1416 fixture: later priority work kept operating power short throughout the original deadline
+  - L1420 fixture: the later priority work finished nothing, so the repairs left the builders a site output at the last pass
+  - L1423 the persistent post-checkpoint industrial load causes a further real power order (
+  - L1425 ...and the plant it orders is the one that opens before the diesels (
+  - L1428 the real loaded city and its unbroken twin place the same later automatic orders, one by one (
 
 ## ExchangeCheck.java - 291 labelled assertions
 
@@ -13586,266 +13585,266 @@ _(this harness does not label its checks through a helper - it prints its findin
   - L460 the landlords' contract moved to the foreign crews' part: no home contract of theirs, an abroad one with the points
   - L462 a site handed abroad is not the city's own: no reorder, rush, stop or cancel of it
   - L463 ...and no second record on it while this one stands
-  - L487 fixture:
-  - L491 fixture:
-  - L493 fixture: the terms are read
-  - L497 the points handed are the payer's share of the points owed at home: what is owed less FC2's claim on his book
-  - L498 ...not its points on site
-  - L499 ...nor the points owed with the claim in them
-  - L502 the crews' excess is struck at their month with this work in it
-  - L503 the extra is struck on those points: points x base x (the crews' excess less the home premium, never under nothing)
-  - L505 the pace is those points over the threshold's months, the depot and the build-time cap (BuildersShort.sitePace)
-  - L507 the units of material are the contract's, by the part the points are of its own (FC3)
-  - L512 handed over: the record stands and the stack has work abroad
-  - L514 the stack's progress is what it was
-  - L515 ...its buildings under construction
-  - L516 ...and its buildings finished
-  - L517 the record owes those points
-  - L518 ...and handed those
-  - L519 ...FC2's claim stays on his book, as it was
-  - L520 ...the part abroad is under the points the site owes, the home share and the claim left out of it
-- **L524 3. a half-built site moves on its remaining work alone: its payer's share of the points owed less FC2's claim, not its points on site**
-  - L529 fixture: the landlords' sum is for moving
-  - L536 the city's card is open and it hands the site
-- **L560 4. one order's buildings leave a shared stack as settled: the city's contract untouched, each earned at its own part's fraction**
-  - L566 fixture: the stack is shared: the landlords' contract and the city's on it, the city's the later
-  - L572 fixture: the landlords' share of the site by points is a part of it, under one
-  - L575 ...the terms read it: the contract's points over the home contracts'
-  - L576 ...and the points moved are that share of the points owed
-  - L579 fixture: the landlords' sum is for moving
-  - L582 the landlords handed their share
-  - L584 the city's home contract's value, units, allowance and points are unchanged at the handover (to the bit)
-  - L585 ...the stack's progress
-  - L586 ...its buildings finished
-  - L587 ...and under construction
-  - L588 ...and the points it owes
-  - L590 the landlords' abroad contract is theirs whole, with what they paid over added to its value
-  - L591 ...its units
-  - L592 ...and its allowance
-  - L593 ...its points
-  - L594 ...which are the record's owed (the work the part still has)
-  - L595 the stack is not the city's own and its site is no longer the city's to reorder
-  - L633 fixture: months were played with both parts building
-  - L634 each month the city's contract's value fell by the home part's fraction done
-  - L635 ...and its points by the same
-  - L636 ...the landlords' abroad contract's by the abroad part's fraction done
-  - L637 ...each contract's dues are what its value fell by, the two never mixed
-  - L638 ...and the earned dues of both sum to the stack's revenue due
-- **L661 5. the city's site handed abroad finishes sooner, at the card's price: twins on a long queue, in one the card taken**
-  - L667 fixture: the twins are the same city: the queue at home, the sites' month, the points owed and the treasury
-  - L670 fixture: the queue at home is long, past the knee and the threshold
-  - L675 the card is open on the city's own site
-  - L676 ...with something to pay and something saved
-  - L677 ...the card's twin is the same card
-  - L679 the card's months saved are the months at home less the months abroad
-  - L680 ...its interest saved is BuildersShort.interestSaved on the buildings' cost at the city's long real rate a month (BuildAdvice.lifeRate)
-  - L682 ...its extra is the terms' grossed up for the builders' tax
-  - L684 ...its price a point is the terms'
-  - L688 the city hands the site over: handSiteAbroad returns null
-  - L690 ...the twin's site is its own still: no record
-  - L692 the treasury paid exactly the card's extra
-  - L693 ...which is in the builders' order book: unearned revenue up by it
-  - L694 the record paid is the card's extra
-  - L695 ...at the card's pace and price a point
-  - L696 ...its points the card's
-  - L697 ...its months at home and abroad the card's
-  - L698 ...its interest saved the card's
-  - L699 the site is handed and is no longer open on the card
-  - L700 ...handing it again is refused
-  - L724 the site's last building opened
-  - L725 ...in no more months than the card said (the crews' pace over the points)
-  - L726 ...and in fewer months than in the twin: the twin's site still has buildings on it that month
-  - L727 ...fewer months than the card's months at home as well
-  - L728 each month the crews built the least of what the part owed and their pace, and never over the pace
-  - L729 ...and each month the bill on it is its abroad points x the card's price a point (getAbroadBill)
-  - L730 ...in all the part's points were built and billed at that price: the record's points x the card's price a point
-  - L731 ...every point the card said
-  - L732 the record ended with the part built
-  - L750 ...and the abroad contract carries it: its value is the home contract's and the extra
-  - L777 the part ended and was built in full: the record's points, billed at its price a point
-  - L779 each month's bill is its points built here at the price struck at the handover, the builders' own figures agreeing
-  - L780 ...each month's statement carries the month before's bill as the builders' import from the crews (FOREIGN_CREWS), struck a month on
-  - L781 ...the statements carried every bill: their sum is the sum of the bills
-  - L782 ...in the audit's imports line for the builders and its TRADE scope: the line is the statement's, the trade out at least that
-  - L783 ...and in the national accounts' imports and the foreign accounts' trade imports
-  - L784 ...every month closed the money audit
-  - L785 the payer's payment was earned as the part was built: the abroad contract's dues are all of its value, the extra among them
-- **L791 6. the money is booked once: the payment in the builders' book and earned with the part, the crews' bill an import, every month balanced**
-  - L799 fixture: nothing is on the foreign crews' pooled book, so the only crews billed are the site's
-  - L802 the landlords handed the site
-  - L804 the landlords paid the gross extra out of their cash
-  - L813 the city hands its site
-  - L814 ...the treasury paid its extra and it is in the builders' book
-- **L853 7. the saved choice: a record half done, saved and loaded, is the same and plays on month for month as its live twin**
-  - L862 fixture: the record stands, half done: some of the part built, some owed
-  - L875 the loaded city has the record
-  - L878 ...every field of it the same to the bit
-  - L880 ...the abroad contracts, with their points
-  - L882 ...the home contracts, the city's with its points
-  - L883 ...the stack has work abroad and is not the city's own
-  - L884 ...its progress
-  - L885 ...its buildings under construction
-  - L886 ...and the crews' month last settled (the points they built on the sites)
-  - L888 ...and its bill
-  - L909 the next
-  - L910 ...the record is the live twin's every month, to the bit (or ended in both)
-  - L911 ...the crews' points and bill on the sites, to the bit
-  - L912 ...and the treasury's cash
-- **L958 8. a record from a wait at home that never ends: kept at the greatest finite wait, every figure finite, so that the city saves; loaded, t...**
-  - L967 fixture: the landlords' Houses are on site with terms to hand over
-  - L972 the cause: with no output to build with, the site's wait at home is NaN (siteMonths(): its never)
-  - L974 ...the terms read at it have a wait at home that is +Infinity, and a finite wait abroad
-  - L982 fixture: handed an endless wait, the earnings brought forward at a rate of nothing are endless (what the record must not keep)
-  - L984 ...and the interest saved at the real rate is a figure
-  - L992 the site is handed: the record stands and the stack has work abroad
-  - L994 the terms' wait at home is infinite and the record's is Double.MAX_VALUE, the greatest finite wait
-  - L997 every figure the record keeps is finite
-  - L998 ...the endless earnings brought forward it was handed are kept as nothing
-  - L999 ...its points are the terms'
-  - L1000 ...at the pace and the price a point the terms struck
-  - L1001 ...and the months abroad
-  - L1002 ...it paid the gross extra, which is in the builders' book
-  - L1007 the city saves and loads with the record in it (without BuildingManager's guard the record's infinity is DataSave's Gson refusing it, and this line throws)
-  - L1012 the loaded city has the record
-  - L1015 ...every field of it the same to the bit
-  - L1016 ...its wait at home still the greatest finite wait
-  - L1018 ...the abroad contracts and the home contracts the live city's
-  - L1028 the next
-  - L1029 ...and the treasury's cash
-  - L1035 fixture: standing roads' repairs take every point of the builders' month: the sites' output at every post is nothing
-  - L1037 ...read at that output alone the Houses' wait is endless (NaN)
-  - L1039 ...but orderWaitOutput() adds the contractor's month, which is over nothing, and the wait read at it is a finite number of months
-- **L1068 9. a paving handed abroad: its whole work to the foreign crews, nothing of it at home, the gravel roads retired as the paved roads open, ...**
-  - L1074 fixture: the twins are the same city: the queue at home, the sites' month, the points owed on the Paved Road site and the treasury
-  - L1077 fixture: the Paved Road site is a paving site with PAVINGS gravel roads being paved and none left to pave, the paving the whole of the site
-  - L1080 fixture: the queue at home is long, past the knee and the threshold
-  - L1085 the card is open on the paving site, with months saved and an extra to pay
-  - L1087 fixture: the site owes the paving's work: its pavings' points, nothing worked yet
-  - L1089 the city hands the paving over: handSiteAbroad returns null
-  - L1091 ...the twin keeps its paving at home: no record, the card still open
-  - L1093 the record's points are the paving's work: the site's owed points at the handover, the card's points
-  - L1094 ...the card's
-  - L1095 ...and what it owes is all of them: nothing built yet
-  - L1096 the treasury paid the card's extra (to the rounding of a treasury of a billion: a few of its last digits)
-  - L1097 the site is still the paving site, and open on the card no longer
-  - L1098 nothing of the paving stays at home: the city has no home contract on the site and no share of its home work
-  - L1100 ...the home work on the site is nothing: its owed points less the part abroad
-  - L1102 ...the queue at home fell by the paving's work
-  - L1103 ...and nothing is left to hand: no terms for the city on the site
-  - L1121 the gravel roads retired as the paved roads opened: each month as many retired as had opened, and the pavings left were the rest
-  - L1122 ...every one of them retired and the paving is done
-  - L1124 ...the land ledger was the buildings' footprint every month, to the bit
-  - L1125 they all retired in fewer months than in the twin that keeps the paving at home
-  - L1127 ...and sooner than the card's months at home
-  - L1128 the record ended with the paving built
-- **L1150 10. the payment's two refusals, both sides each: a business that must borrow (the bank lends / will not), the city's treasury (holds the ...**
-  - L1162 fixture: the landlords hold under the gross extra in both, so each is short and must borrow
-  - L1163 fixture: in both the extra, net of the tax recovered, is under the saving at the loan's rate for the shortfall, and the crews would finish it sooner: the sum...
-  - L1166 fixture: the one input that differs: one is under a borrowing ban, and the bank lends the shortfall to the other and not to it
-  - L1179 the landlords the bank lends to move: a record of work abroad on the site
-  - L1182 ...they paid the gross extra, as a business that holds the cash does
-  - L1183 ...their debt rose by the shortfall (the loan grossed for its fee: not under it)
-  - L1185 ...their cash after is the cash less the gross extra plus the loan: what the loan handed them
-  - L1186 ...and the extra is in the builders' book: unearned revenue up by it
-  - L1188 the landlords the bank will not lend to stay: no record, no work abroad, the home contract theirs still
-  - L1190 ...their cash unchanged
-  - L1191 ...their debt unchanged: nothing borrowed
-  - L1192 ...the builders' unearned revenue unchanged
-  - L1193 ...and the builders' cash
-  - L1201 fixture: the card is open on the city's site in both, at the same extra
-  - L1204 fixture: the one input that differs: the treasury holds over the card's extra in one and under it in the other
-  - L1210 the treasury that holds the extra hands the site over: handSiteAbroad returns null and the record stands
-  - L1212 ...it paid the card's extra out of the treasury
-  - L1213 ...which is in the builders' book
-  - L1214 the treasury that holds less is refused with the reason: \"the treasury holds ...\"
-  - L1215 ...no record, no work abroad, no abroad contract: the stack is the city's own as it was
-  - L1217 ...the treasury unchanged
-  - L1218 ...the builders' unearned revenue unchanged
-  - L1219 ...the stack's contract value unchanged
-  - L1220 ...and the card is open still, at the same extra
-  - L1383 ...over its life the sites' book earned what its payers paid, to the cent
-  - L1384 ...and the payers' dues the same
-  - L1385 ...each month its payers' contracts held what the stack did
-  - L1386 ...the material it drew is the material it owed
-  - L1388 ...the builders' book (unearned revenue) kept with the sites' every month, to the cent
-  - L1389 ...the accounts' construction each month is the work the builders recognised the month before
-  - L1390 ...GDP is the sum of its sides every month, and the year's the sum of its twelve months
-  - L1397 ...each part's dues are for the units that part drew, and the contracts' units are the site's still to draw, every month
-  - L1399 ...and the contract holds something while points are owed
-  - L1408 fixture: terms to hand the payer's share of the site stand
-  - L1415 fixture: his book claims some of the site, so a part of the payer's share is handed and a part stays
-  - L1416 fixture: the contract's points are the payer's own points of what the site owes
-  - L1422 fixture: the city's card hands the site
-  - L1428 the record stands and owes the points handed
-  - L1433 the payer has a contract at home still, and one abroad
-  - L1435 ...the one at home keeps 1 less the points handed over its own points of its value
-  - L1436 ...of its units
-  - L1437 ...of its allowance
-  - L1438 ...and of its points: the ones his book claims
-  - L1439 ...the one abroad is the rest of its value, and what was paid over
-  - L1440 ...of its units, allowance and points
-  - L1441 ...nothing made or lost by the move: the two hold what the one did and the payment, and the stack's book with them
-  - L1445 ...the share of the tax its payer gets back is the same on both
-  - L1446 ...and the material the record draws is the units its contract moved, to the bit
-  - L1447 ...which the terms quoted
-- **L1452 11. a site his book claims most of: the points handed take their share of the contract, and the home crews earn the rest as they draw its...**
-  - L1456 fixture: one payer's contract, the city's, on a site of about 100,000 points
-  - L1457 fixture: his book claims over
-  - L1469 fixture: the home crews and his book build most of the site, and go on for months when the part abroad is built
-  - L1471 ...and no month's GDP is under nothing (before FC3 the least was -1,123.76)
-  - L1473 ...the builders recognised it all, the material's escalation apart
-- **L1477 12. a second handover on the same site, with an order placed between them, by the city's card**
-  - L1483 a site with work abroad is not cancelled: refused, and nothing marked
-  - L1485 fixture: the part abroad is built and the site is not
-  - L1487 ...and the city's contract holds the points the site owes still
-  - L1489 fixture: the second schools could be ordered
-  - L1491 fixture: the second order went on at home: his book is what it was, and claims less than the site owes
-  - L1495 ...a record of its own
-  - L1496 ...the crews' excess was paid for over the two handovers
-- **L1503 13. schools of the site demolished while the record stands, and the site cancelled when its part abroad is built**
-  - L1510 fixture: schools of the site stand and its part abroad is building
-  - L1514 fixture: a standing school is put down for demolition
-  - L1515 ...the site's contract, material and buildings are what they were
-  - L1522 fixture: the demolition was on site for months of the handover and is done
-  - L1524 fixture: the part abroad is built and the site is not
-  - L1526 the site is the city's own again, and is put down to be cancelled
-  - L1530 the month's end stops it: a shell stands
-  - L1534 ...the city is refunded what its contract held after the month's work, something
-- **L1541 14. the crews abroad last: the home part is built first, and the site is finished by them**
-  - L1553 the home contract is earned whole with its part: what the stack holds is the one abroad
-  - L1554 ...and its points are what the crews abroad owe
-  - L1557 fixture: the home part was built months before the site, which the crews abroad finished
-  - L1560 ...the record ended with it
-- **L1564 15. a payer that fails in the middle of its handover**
-  - L1575 fixture: the landlords' Houses are ordered past the threshold
-  - L1580 fixture: the part abroad is half built
-  - L1592 fixture: the landlords failed while the site was on: a default on their record, or bills written off
-  - L1612 ...its record the same until it ends in both
-- **L1621 16. a save and load in the middle of a handover: the two contracts as they were, played on to the end as the live twin; and a save from b...**
-  - L1631 fixture: the contract abroad is the payer's whole, none at home, the record owing the points handed: the shape the handover saved before FC3
-  - L1635 fixture: the record stands, half built
-  - L1638 the city saves and loads
-  - L1641 ...the contracts at home and abroad as they were, to the bit
-  - L1643 ...the stack's contract value
-  - L1644 ...its material owed
-  - L1647 ...and the record, every field
-- **L1656 17. his premium earned ahead leaves a site the allowance for the material it has still to draw (BuildingsStacks.earnAhead())**
-  - L1662 fixture: the contract holds an allowance for its material and more than it
-  - L1663 what may be earned ahead is what the contracts hold past their allowance
-  - L1664 under the ceiling all of the amount is earned
-  - L1665 ...off the contract
-  - L1666 over it, what is left past the allowance
-  - L1667 ...and the contract holds its allowance
-  - L1668 ...the stack's book with it
-  - L1669 ...its allowance, units and points untouched
-  - L1670 at the ceiling nothing is earned ahead
-  - L1689 fixture: his premium met the contract's ceiling with months of the site to go
-  - L1690 the contract always holds the allowance for the material it has still to draw
-  - L1691 ...and each month earns at least the allowance for what it drew
-- **L1697 18. two payers with unequal material on a shared, claimed site: the record draws what the payer's contract moved, not its points' share o...**
-  - L1712 fixture: the landlords' Houses are ordered, the yard empty, and the city's after with the yard holding most of theirs
-  - L1723 fixture: the two payers draw unlike units a point, so the split by points is another figure than the contract's
-  - L1726 ...the other payer's contract is untouched
+  - L490 fixture:
+  - L494 fixture:
+  - L496 fixture: the terms are read
+  - L500 the points handed are the payer's share of the points owed at home: what is owed less FC2's claim on his book
+  - L501 ...not its points on site
+  - L502 ...nor the points owed with the claim in them
+  - L505 the crews' excess is struck at their month with this work in it
+  - L506 the extra is struck on those points: points x base x (the crews' excess less the home premium, never under nothing)
+  - L508 the pace is those points over the threshold's months, the depot and the build-time cap (BuildersShort.sitePace)
+  - L510 the units of material are the contract's, by the part the points are of its own (FC3)
+  - L515 handed over: the record stands and the stack has work abroad
+  - L517 the stack's progress is what it was
+  - L518 ...its buildings under construction
+  - L519 ...and its buildings finished
+  - L520 the record owes those points
+  - L521 ...and handed those
+  - L522 ...FC2's claim stays on his book, as it was
+  - L523 ...the part abroad is under the points the site owes, the home share and the claim left out of it
+- **L527 3. a half-built site moves on its remaining work alone: its payer's share of the points owed less FC2's claim, not its points on site**
+  - L532 fixture: the landlords' sum is for moving
+  - L539 the city's card is open and it hands the site
+- **L563 4. one order's buildings leave a shared stack as settled: the city's contract untouched, each earned at its own part's fraction**
+  - L569 fixture: the stack is shared: the landlords' contract and the city's on it, the city's the later
+  - L575 fixture: the landlords' share of the site by points is a part of it, under one
+  - L578 ...the terms read it: the contract's points over the home contracts'
+  - L579 ...and the points moved are that share of the points owed
+  - L582 fixture: the landlords' sum is for moving
+  - L585 the landlords handed their share
+  - L587 the city's home contract's value, units, allowance and points are unchanged at the handover (to the bit)
+  - L588 ...the stack's progress
+  - L589 ...its buildings finished
+  - L590 ...and under construction
+  - L591 ...and the points it owes
+  - L593 the landlords' abroad contract is theirs whole, with what they paid over added to its value
+  - L594 ...its units
+  - L595 ...and its allowance
+  - L596 ...its points
+  - L597 ...which are the record's owed (the work the part still has)
+  - L598 the stack is not the city's own and its site is no longer the city's to reorder
+  - L636 fixture: months were played with both parts building
+  - L637 each month the city's contract's value fell by the home part's fraction done
+  - L638 ...and its points by the same
+  - L639 ...the landlords' abroad contract's by the abroad part's fraction done
+  - L640 ...each contract's dues are what its value fell by, the two never mixed
+  - L641 ...and the earned dues of both sum to the stack's revenue due
+- **L664 5. the city's site handed abroad finishes sooner, at the card's price: twins on a long queue, in one the card taken**
+  - L670 fixture: the twins are the same city: the queue at home, the sites' month, the points owed and the treasury
+  - L673 fixture: the queue at home is long, past the knee and the threshold
+  - L678 the card is open on the city's own site
+  - L679 ...with something to pay and something saved
+  - L680 ...the card's twin is the same card
+  - L682 the card's months saved are the months at home less the months abroad
+  - L683 ...its interest saved is BuildersShort.interestSaved on the buildings' cost at the city's long real rate a month (BuildAdvice.lifeRate)
+  - L685 ...its extra is the terms' grossed up for the builders' tax
+  - L687 ...its price a point is the terms'
+  - L691 the city hands the site over: handSiteAbroad returns null
+  - L693 ...the twin's site is its own still: no record
+  - L695 the treasury paid exactly the card's extra
+  - L696 ...which is in the builders' order book: unearned revenue up by it
+  - L697 the record paid is the card's extra
+  - L698 ...at the card's pace and price a point
+  - L699 ...its points the card's
+  - L700 ...its months at home and abroad the card's
+  - L701 ...its interest saved the card's
+  - L702 the site is handed and is no longer open on the card
+  - L703 ...handing it again is refused
+  - L727 the site's last building opened
+  - L728 ...in no more months than the card said (the crews' pace over the points)
+  - L729 ...and in fewer months than in the twin: the twin's site still has buildings on it that month
+  - L730 ...fewer months than the card's months at home as well
+  - L731 each month the crews built the least of what the part owed and their pace, and never over the pace
+  - L732 ...and each month the bill on it is its abroad points x the card's price a point (getAbroadBill)
+  - L733 ...in all the part's points were built and billed at that price: the record's points x the card's price a point
+  - L734 ...every point the card said
+  - L735 the record ended with the part built
+  - L753 ...and the abroad contract carries it: its value is the home contract's and the extra
+  - L780 the part ended and was built in full: the record's points, billed at its price a point
+  - L782 each month's bill is its points built here at the price struck at the handover, the builders' own figures agreeing
+  - L783 ...each month's statement carries the month before's bill as the builders' import from the crews (FOREIGN_CREWS), struck a month on
+  - L784 ...the statements carried every bill: their sum is the sum of the bills
+  - L785 ...in the audit's imports line for the builders and its TRADE scope: the line is the statement's, the trade out at least that
+  - L786 ...and in the national accounts' imports and the foreign accounts' trade imports
+  - L787 ...every month closed the money audit
+  - L788 the payer's payment was earned as the part was built: the abroad contract's dues are all of its value, the extra among them
+- **L794 6. the money is booked once: the payment in the builders' book and earned with the part, the crews' bill an import, every month balanced**
+  - L802 fixture: nothing is on the foreign crews' pooled book, so the only crews billed are the site's
+  - L805 the landlords handed the site
+  - L807 the landlords paid the gross extra out of their cash
+  - L816 the city hands its site
+  - L817 ...the treasury paid its extra and it is in the builders' book
+- **L856 7. the saved choice: a record half done, saved and loaded, is the same and plays on month for month as its live twin**
+  - L865 fixture: the record stands, half done: some of the part built, some owed
+  - L878 the loaded city has the record
+  - L881 ...every field of it the same to the bit
+  - L883 ...the abroad contracts, with their points
+  - L885 ...the home contracts, the city's with its points
+  - L886 ...the stack has work abroad and is not the city's own
+  - L887 ...its progress
+  - L888 ...its buildings under construction
+  - L889 ...and the crews' month last settled (the points they built on the sites)
+  - L891 ...and its bill
+  - L912 the next
+  - L913 ...the record is the live twin's every month, to the bit (or ended in both)
+  - L914 ...the crews' points and bill on the sites, to the bit
+  - L915 ...and the treasury's cash
+- **L961 8. a record from a wait at home that never ends: kept at the greatest finite wait, every figure finite, so that the city saves; loaded, t...**
+  - L970 fixture: the landlords' Houses are on site with terms to hand over
+  - L975 the cause: with no output to build with, the site's wait at home is NaN (siteMonths(): its never)
+  - L977 ...the terms read at it have a wait at home that is +Infinity, and a finite wait abroad
+  - L985 fixture: handed an endless wait, the earnings brought forward at a rate of nothing are endless (what the record must not keep)
+  - L987 ...and the interest saved at the real rate is a figure
+  - L995 the site is handed: the record stands and the stack has work abroad
+  - L997 the terms' wait at home is infinite and the record's is Double.MAX_VALUE, the greatest finite wait
+  - L1000 every figure the record keeps is finite
+  - L1001 ...the endless earnings brought forward it was handed are kept as nothing
+  - L1002 ...its points are the terms'
+  - L1003 ...at the pace and the price a point the terms struck
+  - L1004 ...and the months abroad
+  - L1005 ...it paid the gross extra, which is in the builders' book
+  - L1010 the city saves and loads with the record in it (without BuildingManager's guard the record's infinity is DataSave's Gson refusing it, and this line throws)
+  - L1015 the loaded city has the record
+  - L1018 ...every field of it the same to the bit
+  - L1019 ...its wait at home still the greatest finite wait
+  - L1021 ...the abroad contracts and the home contracts the live city's
+  - L1031 the next
+  - L1032 ...and the treasury's cash
+  - L1038 fixture: standing roads' repairs take every point of the builders' month: the sites' output at every post is nothing
+  - L1040 ...read at that output alone the Houses' wait is endless (NaN)
+  - L1042 ...but orderWaitOutput() adds the contractor's month, which is over nothing, and the wait read at it is a finite number of months
+- **L1071 9. a paving handed abroad: its whole work to the foreign crews, nothing of it at home, the gravel roads retired as the paved roads open, ...**
+  - L1077 fixture: the twins are the same city: the queue at home, the sites' month, the points owed on the Paved Road site and the treasury
+  - L1080 fixture: the Paved Road site is a paving site with PAVINGS gravel roads being paved and none left to pave, the paving the whole of the site
+  - L1083 fixture: the queue at home is long, past the knee and the threshold
+  - L1088 the card is open on the paving site, with months saved and an extra to pay
+  - L1090 fixture: the site owes the paving's work: its pavings' points, nothing worked yet
+  - L1092 the city hands the paving over: handSiteAbroad returns null
+  - L1094 ...the twin keeps its paving at home: no record, the card still open
+  - L1096 the record's points are the paving's work: the site's owed points at the handover, the card's points
+  - L1097 ...the card's
+  - L1098 ...and what it owes is all of them: nothing built yet
+  - L1099 the treasury paid the card's extra (to the rounding of a treasury of a billion: a few of its last digits)
+  - L1100 the site is still the paving site, and open on the card no longer
+  - L1101 nothing of the paving stays at home: the city has no home contract on the site and no share of its home work
+  - L1103 ...the home work on the site is nothing: its owed points less the part abroad
+  - L1105 ...the queue at home fell by the paving's work
+  - L1106 ...and nothing is left to hand: no terms for the city on the site
+  - L1124 the gravel roads retired as the paved roads opened: each month as many retired as had opened, and the pavings left were the rest
+  - L1125 ...every one of them retired and the paving is done
+  - L1127 ...the land ledger was the buildings' footprint every month, to the bit
+  - L1128 they all retired in fewer months than in the twin that keeps the paving at home
+  - L1130 ...and sooner than the card's months at home
+  - L1131 the record ended with the paving built
+- **L1153 10. the payment's two refusals, both sides each: a business that must borrow (the bank lends / will not), the city's treasury (holds the ...**
+  - L1165 fixture: the landlords hold under the gross extra in both, so each is short and must borrow
+  - L1166 fixture: in both the extra, net of the tax recovered, is under the saving at the loan's rate for the shortfall, and the crews would finish it sooner: the sum...
+  - L1169 fixture: the one input that differs: one is under a borrowing ban, and the bank lends the shortfall to the other and not to it
+  - L1182 the landlords the bank lends to move: a record of work abroad on the site
+  - L1185 ...they paid the gross extra, as a business that holds the cash does
+  - L1186 ...their debt rose by the shortfall (the loan grossed for its fee: not under it)
+  - L1188 ...their cash after is the cash less the gross extra plus the loan: what the loan handed them
+  - L1189 ...and the extra is in the builders' book: unearned revenue up by it
+  - L1191 the landlords the bank will not lend to stay: no record, no work abroad, the home contract theirs still
+  - L1193 ...their cash unchanged
+  - L1194 ...their debt unchanged: nothing borrowed
+  - L1195 ...the builders' unearned revenue unchanged
+  - L1196 ...and the builders' cash
+  - L1204 fixture: the card is open on the city's site in both, at the same extra
+  - L1207 fixture: the one input that differs: the treasury holds over the card's extra in one and under it in the other
+  - L1213 the treasury that holds the extra hands the site over: handSiteAbroad returns null and the record stands
+  - L1215 ...it paid the card's extra out of the treasury
+  - L1216 ...which is in the builders' book
+  - L1217 the treasury that holds less is refused with the reason: \"the treasury holds ...\"
+  - L1218 ...no record, no work abroad, no abroad contract: the stack is the city's own as it was
+  - L1220 ...the treasury unchanged
+  - L1221 ...the builders' unearned revenue unchanged
+  - L1222 ...the stack's contract value unchanged
+  - L1223 ...and the card is open still, at the same extra
+  - L1386 ...over its life the sites' book earned what its payers paid, to the cent
+  - L1387 ...and the payers' dues the same
+  - L1388 ...each month its payers' contracts held what the stack did
+  - L1389 ...the material it drew is the material it owed
+  - L1391 ...the builders' book (unearned revenue) kept with the sites' every month, to the cent
+  - L1392 ...the accounts' construction each month is the work the builders recognised the month before
+  - L1393 ...GDP is the sum of its sides every month, and the year's the sum of its twelve months
+  - L1400 ...each part's dues are for the units that part drew, and the contracts' units are the site's still to draw, every month
+  - L1402 ...and the contract holds something while points are owed
+  - L1411 fixture: terms to hand the payer's share of the site stand
+  - L1418 fixture: his book claims some of the site, so a part of the payer's share is handed and a part stays
+  - L1419 fixture: the contract's points are the payer's own points of what the site owes
+  - L1425 fixture: the city's card hands the site
+  - L1431 the record stands and owes the points handed
+  - L1436 the payer has a contract at home still, and one abroad
+  - L1438 ...the one at home keeps 1 less the points handed over its own points of its value
+  - L1439 ...of its units
+  - L1440 ...of its allowance
+  - L1441 ...and of its points: the ones his book claims
+  - L1442 ...the one abroad is the rest of its value, and what was paid over
+  - L1443 ...of its units, allowance and points
+  - L1444 ...nothing made or lost by the move: the two hold what the one did and the payment, and the stack's book with them
+  - L1448 ...the share of the tax its payer gets back is the same on both
+  - L1449 ...and the material the record draws is the units its contract moved, to the bit
+  - L1450 ...which the terms quoted
+- **L1455 11. a site his book claims most of: the points handed take their share of the contract, and the home crews earn the rest as they draw its...**
+  - L1459 fixture: one payer's contract, the city's, on a site of about 100,000 points
+  - L1460 fixture: his book claims over
+  - L1472 fixture: the home crews and his book build most of the site, and go on for months when the part abroad is built
+  - L1474 ...and no month's GDP is under nothing (before FC3 the least was -1,123.76)
+  - L1476 ...the builders recognised it all, the material's escalation apart
+- **L1480 12. a second handover on the same site, with an order placed between them, by the city's card**
+  - L1486 a site with work abroad is not cancelled: refused, and nothing marked
+  - L1488 fixture: the part abroad is built and the site is not
+  - L1490 ...and the city's contract holds the points the site owes still
+  - L1492 fixture: the second schools could be ordered
+  - L1494 fixture: the second order went on at home: his book is what it was, and claims less than the site owes
+  - L1498 ...a record of its own
+  - L1499 ...the crews' excess was paid for over the two handovers
+- **L1506 13. schools of the site demolished while the record stands, and the site cancelled when its part abroad is built**
+  - L1513 fixture: schools of the site stand and its part abroad is building
+  - L1517 fixture: a standing school is put down for demolition
+  - L1518 ...the site's contract, material and buildings are what they were
+  - L1525 fixture: the demolition was on site for months of the handover and is done
+  - L1527 fixture: the part abroad is built and the site is not
+  - L1529 the site is the city's own again, and is put down to be cancelled
+  - L1533 the month's end stops it: a shell stands
+  - L1537 ...the city is refunded what its contract held after the month's work, something
+- **L1544 14. the crews abroad last: the home part is built first, and the site is finished by them**
+  - L1556 the home contract is earned whole with its part: what the stack holds is the one abroad
+  - L1557 ...and its points are what the crews abroad owe
+  - L1560 fixture: the home part was built months before the site, which the crews abroad finished
+  - L1563 ...the record ended with it
+- **L1567 15. a payer that fails in the middle of its handover**
+  - L1578 fixture: the landlords' Houses are ordered past the threshold
+  - L1583 fixture: the part abroad is half built
+  - L1595 fixture: the landlords failed while the site was on: a default on their record, or bills written off
+  - L1615 ...its record the same until it ends in both
+- **L1624 16. a save and load in the middle of a handover: the two contracts as they were, played on to the end as the live twin; and a save from b...**
+  - L1634 fixture: the contract abroad is the payer's whole, none at home, the record owing the points handed: the shape the handover saved before FC3
+  - L1638 fixture: the record stands, half built
+  - L1641 the city saves and loads
+  - L1644 ...the contracts at home and abroad as they were, to the bit
+  - L1646 ...the stack's contract value
+  - L1647 ...its material owed
+  - L1650 ...and the record, every field
+- **L1659 17. his premium earned ahead leaves a site the allowance for the material it has still to draw (BuildingsStacks.earnAhead())**
+  - L1665 fixture: the contract holds an allowance for its material and more than it
+  - L1666 what may be earned ahead is what the contracts hold past their allowance
+  - L1667 under the ceiling all of the amount is earned
+  - L1668 ...off the contract
+  - L1669 over it, what is left past the allowance
+  - L1670 ...and the contract holds its allowance
+  - L1671 ...the stack's book with it
+  - L1672 ...its allowance, units and points untouched
+  - L1673 at the ceiling nothing is earned ahead
+  - L1692 fixture: his premium met the contract's ceiling with months of the site to go
+  - L1693 the contract always holds the allowance for the material it has still to draw
+  - L1694 ...and each month earns at least the allowance for what it drew
+- **L1700 18. two payers with unequal material on a shared, claimed site: the record draws what the payer's contract moved, not its points' share o...**
+  - L1715 fixture: the landlords' Houses are ordered, the yard empty, and the city's after with the yard holding most of theirs
+  - L1726 fixture: the two payers draw unlike units a point, so the split by points is another figure than the contract's
+  - L1729 ...the other payer's contract is untouched
 
 ## ForeignCrewsCheck.java - 173 labelled assertions
 
@@ -21716,122 +21715,122 @@ _(this harness does not label its checks through a helper - it prints its findin
 >   2. THE REST FALLS TO THE BIDDERS AFTER THE HOUSEHOLDS, AND THE SALE CLEARS OR FALLS SHORT AS BEFORE. What the households no
 > ...
 
-  - L192 fixture: the others bid something at the stop
-  - L193 the firms take their bid at the stop times one pro-rata share
-  - L194 the world takes its bid at the stop times the same share
-  - L195 the bank takes its bid at the stop times the same share
-  - L201 the month's money audit closes to the cent:
-- **L237 1. one large issue takes at most a quarter of each cell's spare**
-  - L252 fixture: nothing is allotted to the households and waiting to settle
-  - L253 fixture: the owners may buy paper, and have something spare
-  - L260 fixture: the sale's bidders carry the cells' spare, none of it pending
-  - L261 fixture: the ledger gained the households' allotment, the probe result's fill
-  - L265 the households' fill is the share of their spare over the dearest a unit of face may cost at the stop, exactly
-  - L267 ...which is at least what a unit of face sold for
-  - L275 main's rule on the same sale fills the households with more
-  - L292 every cell paid at most the share of its own spare
-  - L293 the owners' payment over their spare is the share, at the cash a unit of face was allotted for over the dearest it might have cost
-  - L297 the owners' share of their balance is under what main's rule took
-  - L299 no cell paid out of its cushion: each ends at least at the lesser of what it held and its cushion
-  - L300 what the cells paid, in all, is what the settlement took, to the cent
-- **L308 2. the rest falls to the bidders after the households, and the sale clears or falls short as before**
-  - L316 fixture: the central bank's auction share is open: the law on, the share the dial's
-  - L318 fixture: nothing is allotted to the households and waiting to settle
-  - L325 fixture: the ledger gained the households' allotment, the probe result's fill
-  - L328 fixture: the cap bound the households' fill: main's rule fills them with more
-  - L329 the stop with the cap is no lower than on main's rule
-  - L337 the sale falls short, as before the cap: the bids do not reach the issue at the ceiling, on either rule
-  - L339 it sells what was bid at the ceiling
-  - L340 ...the households' part of it is the capped one, the share over the dearest a unit of face may cost
-  - L344 the others take the same on main's rule: the cap sells less, it gives them nothing
-  - L345 main's rule sells more, by exactly the households' difference
-  - L362 the sale is short: the bids do not reach the issue at the ceiling
-  - L363 ...the ceiling is fair, the cap's
-  - L364 it sells what was bid at the ceiling
-  - L365 ...the households' part of it is the capped one, the share over the dearest a unit of face may cost
-  - L367 main's rule sells more
-  - L368 ...by exactly the households' difference
-  - L380 fixture: below the bank's yield the others' bids do not cover the issue, on either rule
-  - L382 both sales clear: not short, the whole face sold, over fair
-  - L384 the stop with the cap is no lower than on main's rule
-  - L385 the households' part of it is the capped one, the share over the dearest a unit of face may cost
-  - L389 the others take, at the cap, exactly what the households gave up
-  - L403 fixture: the market's sale is one piece waiting to settle
-  - L430 the central bank took its share of the face the market bought
-  - L431 ...at the auction's price on each unit of face: what the market owed the treasury for the piece, over its face
-  - L433 ...and the piece carries it, over what it held of it
-  - L436 the households paid what they were allotted
-  - L437 ...which is at most the share of the spare the sale read
-- **L445 3. a small issue under the cap reads as on main, to the bit**
-  - L448 fixture: nothing is allotted to the households and waiting to settle
-  - L456 fixture: the face is under the cap, at every yield
-  - L457 fixture: the ledger gained the households' allotment, the probe result's fill
-  - L458 ...and sold, whole: not short
-  - L459 the sale is the same as on main's rule (the households' cap read in face, at a share of 1), to the bit (every double of the result)
-  - L461 ...and so is the rule in money at a share of 1, which does not bind on it either
-  - L463 ...and the same run again on the bidders as they are
-  - L464 the households' fill is under the cap
-  - L468 they paid all they were allotted, to the cent
-- **L475 4. nothing holds the bid: every reading after the cap writes is the bare one**
-  - L478 fixture: nothing is allotted to the households and waiting to settle
-  - L488 (a) read twice after the sale, the bidders are equal
-  - L489 (a) ...and their spare is the cells' less what the ledger holds pending, bit for bit
-  - L490 (a) ...which is under what the sale read: the sale's allotment is netted off
-  - L497 fixture: the ledger gained the second allotment, the probe result's fill
-  - L498 (d) the second sale bids against the spare the first left, bit for bit
-  - L499 (d) ...and fills the households with the share of it over the dearest a unit of face may cost, exactly
-  - L512 (b) after the settle the spare is the cells' less what is pending, bit for bit
-  - L513 (b) ...and read twice, the bidders are equal
-  - L518 (c) the bidders read before the settle are not the reading after it
-  - L521 (c) ...their spare is lower by what the settle took, each cell's payment times its debt-free share, to the cent
-  - L523 (c) ...and lower by something, and not by more than the households paid
-  - L527 (e) the bidders carry the share: they are not the bidders at a share of 1
-  - L528 (e) ...and are the bidders at the dial
-  - L529 (e) ...the share the reading carries is the dial
-- **L541 5. the cap fires in a played city**
-  - L569 fixture: the city booked at least one sale
-  - L570 the tally counted each booked sale: its sales rose by the sales the probe saw
-  - L577 ...and its last sale is the last the probe saw
-  - L586 each booked sale is one of the auctions the city ran, on the bidders it ran on
-  - L638 every booked sale has the households' fill within the share of the spare it was run on
-  - L639 ...and none has a lower stop, or sold more, than on main's rule
-  - L640 ...and what the households were allotted in money, the fill at the price, is within the share to the cent
-- **L708 6. a reopening sold over par: the cap is read in money, and no cell pays more than the share**
-  - L711 fixture: nothing is allotted to the households and waiting to settle
-  - L712 fixture: the town has no 30-year line to reopen
-  - L719 fixture: it opened a line, at a coupon over its fair
-  - L721 fixture: its households' allotment is settled
-  - L734 fixture: the sale reopens the line, at its coupon
-  - L735 fixture: at fair, under the line's coupon, it sells over par
-  - L736 fixture: the sale's bidders carry the cells' spare, none of it pending
-  - L737 a unit of face may cost them the paper's price at the stop: its payments are fixed, so the price falls as the yield rises
-  - L740 fixture: the cap binds: read in face it would let the households bid more
-  - L741 the households' fill is the share of their spare over the price of a unit of face
-  - L742 fixture: the ledger gained the households' allotment, the probe result's fill
-  - L744 the money they were allotted is their fill at what a unit of face raised, to the cent
-  - L746 ...which is at most the share of their spare, to the cent
-  - L749 ...where the cap read in face would have taken more than the share, in money
-  - L762 main's rule fills the households its bid in face at its stop, exactly: min(want, spare, face), within what it sold
-  - L764 ...which here is their whole spare in face, so in money it takes more than all of it
-  - L766 the rule in money at a share of 1 is not main on this paper: it fills them with the whole spare over the price, less face
-  - L771 the households paid, in all, what they were allotted, to the cent
-  - L772 ...which is what the cells paid, to the cent
-  - L870 fixture: a new line can sell over par on the town's curve (so its price is read at the stop)
-  - L871 fixture: on the town's bidders, some such sale has the households' bid read in face cost more than the share
-  - L872 on every one of them the households' fill costs at most their share of the spare at the price it sold at
-  - L873 fixture: some of the sales cleared over fair, with a stop to find
-  - L874 ...and each one's stop is the lowest yield the bids cover, to the bisection's tolerance: no stop overstated
-  - L875 the households' bid never falls as the yield rises, and the dearest a unit may cost never rises, on every new line
-  - L876 ...and the dearest a unit may cost is never under what the sale would strike a unit at, at any yield
-- **L884 7. a business's bond at issue has no such cap: the households bid for it by the rule before this one, to the bit**
-  - L894 fixture: a business may borrow
-  - L899 fixture: the book takes a bond of it
-  - L902 fixture: the bidders read the households' spare for paper
-  - L914 fixture: at some of the yields the rule bids more than the share a city's issue takes of the spare
-  - L915 the households' bid is the rule's at every yield, to the bit
-  - L916 fixture: at the coupon too they bid more than that share
-  - L925 the households paid their bid at the coupon times the fill, to the cent
-  - L926 ...more than a city's issue takes of the same spare, so no cap of it reached the sale
+  - L211 fixture: the others bid something at the stop
+  - L212 the firms take their bid at the stop times one pro-rata share
+  - L213 the world takes its bid at the stop times the same share
+  - L214 the bank takes its bid at the stop times the same share
+  - L220 the month's money audit closes to the cent:
+- **L256 1. one large issue takes at most a quarter of each cell's spare**
+  - L271 fixture: nothing is allotted to the households and waiting to settle
+  - L272 fixture: the owners may buy paper, and have something spare
+  - L279 fixture: the sale's bidders carry the cells' spare, none of it pending
+  - L280 fixture: the ledger gained the households' allotment, the probe result's fill
+  - L284 the households' fill is the share of their spare over the dearest a unit of face may cost at the stop, exactly
+  - L286 ...which is at least what a unit of face sold for
+  - L294 main's rule on the same sale fills the households with more
+  - L311 every cell paid at most the share of its own spare
+  - L312 the owners' payment over their spare is the share, at the cash a unit of face was allotted for over the dearest it might have cost
+  - L316 the owners' share of their balance is under what main's rule took
+  - L318 no cell paid out of its cushion: each ends at least at the lesser of what it held and its cushion
+  - L319 what the cells paid, in all, is what the settlement took, to the cent
+- **L327 2. the rest falls to the bidders after the households, and the sale clears or falls short as before**
+  - L335 fixture: the central bank's auction share is open: the law on, the share the dial's
+  - L337 fixture: nothing is allotted to the households and waiting to settle
+  - L344 fixture: the ledger gained the households' allotment, the probe result's fill
+  - L347 fixture: the cap bound the households' fill: main's rule fills them with more
+  - L348 the stop with the cap is no lower than on main's rule
+  - L355 the sale falls short, as before the cap: the bids do not reach the issue at the ceiling, on either rule
+  - L357 it sells what was bid at the ceiling
+  - L358 ...the households' part of it is the capped one, the share over the dearest a unit of face may cost
+  - L362 the others take the same on main's rule: the cap sells less, it gives them nothing
+  - L363 main's rule sells more, by exactly the households' difference
+  - L380 the sale is short: the bids do not reach the issue at the ceiling
+  - L381 ...the ceiling is fair, the cap's
+  - L382 it sells what was bid at the ceiling
+  - L383 ...the households' part of it is the capped one, the share over the dearest a unit of face may cost
+  - L385 main's rule sells more
+  - L386 ...by exactly the households' difference
+  - L398 fixture: below the bank's yield the others' bids do not cover the issue, on either rule
+  - L400 both sales clear: not short, the whole face sold, over fair
+  - L402 the stop with the cap is no lower than on main's rule
+  - L403 the households' part of it is the capped one, the share over the dearest a unit of face may cost
+  - L407 the others take, at the cap, exactly what the households gave up
+  - L421 fixture: the market's sale is one piece waiting to settle
+  - L448 the central bank took its share of the face the market bought
+  - L449 ...at the auction's price on each unit of face: what the market owed the treasury for the piece, over its face
+  - L451 ...and the piece carries it, over what it held of it
+  - L454 the households paid what they were allotted
+  - L455 ...which is at most the share of the spare the sale read
+- **L463 3. a small issue under the cap reads as on main, to the bit**
+  - L466 fixture: nothing is allotted to the households and waiting to settle
+  - L474 fixture: the face is under the cap, at every yield
+  - L475 fixture: the ledger gained the households' allotment, the probe result's fill
+  - L476 ...and sold, whole: not short
+  - L477 the sale is the same as on main's rule (the households' cap read in face, at a share of 1), to the bit (every double of the result)
+  - L479 ...and so is the rule in money at a share of 1, which does not bind on it either
+  - L481 ...and the same run again on the bidders as they are
+  - L482 the households' fill is under the cap
+  - L486 they paid all they were allotted, to the cent
+- **L493 4. nothing holds the bid: every reading after the cap writes is the bare one**
+  - L496 fixture: nothing is allotted to the households and waiting to settle
+  - L506 (a) read twice after the sale, the bidders are equal
+  - L507 (a) ...and their spare is the cells' less what the ledger holds pending, bit for bit
+  - L508 (a) ...which is under what the sale read: the sale's allotment is netted off
+  - L515 fixture: the ledger gained the second allotment, the probe result's fill
+  - L516 (d) the second sale bids against the spare the first left, bit for bit
+  - L517 (d) ...and fills the households with the share of it over the dearest a unit of face may cost, exactly
+  - L530 (b) after the settle the spare is the cells' less what is pending, bit for bit
+  - L531 (b) ...and read twice, the bidders are equal
+  - L536 (c) the bidders read before the settle are not the reading after it
+  - L539 (c) ...their spare is lower by what the settle took, each cell's payment times its debt-free share, to the cent
+  - L541 (c) ...and lower by something, and not by more than the households paid
+  - L545 (e) the bidders carry the share: they are not the bidders at a share of 1
+  - L546 (e) ...and are the bidders at the dial
+  - L547 (e) ...the share the reading carries is the dial
+- **L559 5. the cap fires in a played city**
+  - L587 fixture: the city booked at least one sale
+  - L588 the tally counted each booked sale: its sales rose by the sales the probe saw
+  - L595 ...and its last sale is the last the probe saw
+  - L604 each booked sale is one of the auctions the city ran, on the bidders it ran on
+  - L656 every booked sale has the households' fill within the share of the spare it was run on
+  - L657 ...and none has a lower stop, or sold more, than on main's rule
+  - L658 ...and what the households were allotted in money, the fill at the price, is within the share to the cent
+- **L726 6. a reopening sold over par: the cap is read in money, and no cell pays more than the share**
+  - L729 fixture: nothing is allotted to the households and waiting to settle
+  - L730 fixture: the town has no 30-year line to reopen
+  - L737 fixture: it opened a line, at a coupon over its fair
+  - L739 fixture: its households' allotment is settled
+  - L752 fixture: the sale reopens the line, at its coupon
+  - L753 fixture: at fair, under the line's coupon, it sells over par
+  - L754 fixture: the sale's bidders carry the cells' spare, none of it pending
+  - L755 a unit of face may cost them the paper's price at the stop: its payments are fixed, so the price falls as the yield rises
+  - L758 fixture: the cap binds: read in face it would let the households bid more
+  - L759 the households' fill is the share of their spare over the price of a unit of face
+  - L760 fixture: the ledger gained the households' allotment, the probe result's fill
+  - L762 the money they were allotted is their fill at what a unit of face raised, to the cent
+  - L764 ...which is at most the share of their spare, to the cent
+  - L767 ...where the cap read in face would have taken more than the share, in money
+  - L780 main's rule fills the households its bid in face at its stop, exactly: min(want, spare, face), within what it sold
+  - L782 ...which here is their whole spare in face, so in money it takes more than all of it
+  - L784 the rule in money at a share of 1 is not main on this paper: it fills them with the whole spare over the price, less face
+  - L789 the households paid, in all, what they were allotted, to the cent
+  - L790 ...which is what the cells paid, to the cent
+  - L888 fixture: a new line can sell over par on the town's curve (so its price is read at the stop)
+  - L889 fixture: on the town's bidders, some such sale has the households' bid read in face cost more than the share
+  - L890 on every one of them the households' fill costs at most their share of the spare at the price it sold at
+  - L891 fixture: some of the sales cleared over fair, with a stop to find
+  - L892 ...and each one's stop is the lowest yield the bids cover, to the bisection's tolerance: no stop overstated
+  - L893 the households' bid never falls as the yield rises, and the dearest a unit may cost never rises, on every new line
+  - L894 ...and the dearest a unit may cost is never under what the sale would strike a unit at, at any yield
+- **L902 7. a business's bond at issue has no such cap: the households bid for it by the rule before this one, to the bit**
+  - L912 fixture: a business may borrow
+  - L917 fixture: the book takes a bond of it
+  - L920 fixture: the bidders read the households' spare for paper
+  - L932 fixture: at some of the yields the rule bids more than the share a city's issue takes of the spare
+  - L933 the households' bid is the rule's at every yield, to the bit
+  - L934 fixture: at the coupon too they bid more than that share
+  - L943 the households paid their bid at the coupon times the fill, to the cent
+  - L944 ...more than a city's issue takes of the same spare, so no cap of it reached the sale
 
 ## JunctionCheck.java - 186 labelled assertions
 
@@ -31536,48 +31535,48 @@ _(no printed sections or labelled assertions found)_
 - **L1003 8a (v', v''). the slow row on its last on-time month: a faster row meeting the gap at its opening for less waits it; the slow row the che...**
   - L1030 the slow row on its last on-time month, a faster row closing the gap at its opening for less: the faster row meets the date later, and nothing orders (
   - L1050 the slow row on its last on-time month and the cheaper: it orders (
-  - L1059 fixture: original slow-.5 crossing is already short in the whole month before coal, while faster completion is covered and coal stays cheaper
-  - L1065 original fractional crossing: the slower cheaper row is monthly late and waits for the faster row (
-- **L1068 8a (viii, ix). a faster firm row the calendar brings onto the menu in time is weighed by its arrival and its lead**
-  - L1092 a faster row the calendar brings in time can still meet the need date: the slow row known now waits, and nothing orders (
-- **L1131 8b. the month lacks power when its peak month's peak block goes unserved, shown by the dispatch**
-  - L1154 a city drawing nothing lacks no power
-  - L1166 fixture: every essential service but Power has its operating capacity
-- **L1201 8b (b). the holds read the month's short, through a pass: another essential order waits to preserve Power's quoted first completion only ...**
-  - L1231 the peak block served, Power is not lacked and the roads are ordered, nothing waiting to preserve its completion (
-  - L1234 the peak block unserved, the roads wait to preserve Power's quoted first completion (
-  - L1246 fixture: every essential service but General care has its operating capacity
-- **L1269 8b (b). the holds' guard reads the month's short, through a pass: Power's order waits to preserve a lacked service's completion only when...**
-  - L1296 the peak block served, Power is not lacked and its order waits to preserve
-  - L1299 the peak block unserved, Power is lacked and its order is placed whatever it does to
-- **L1330 9. a works under construction: its rated draw is in the forecast from the month it is due to open, and the power it needs is ordered to b...**
-- **L1414 9a. a small firm plant for a 1906 town (PW9)**
-  - L1434 fixture: 1906, three thousand people, seasonal power short now, oil known and diesel not yet known
-  - L1440 without the small station the same town orders the 86 MW Oil-Fired Plant (
-  - L1445 the 1906 town orders the Small Steam Station through the normal planner (
-  - L1449 the small order closes the peak-hour gap and is quoted before diesel's year
-  - L1454 the automatic path actually places the small stations, with no Oil-Fired Plant on site
-- **L1461 9b. a small station cannot consume the jobless founding endowment (PW9)**
-  - L1476 fixture: no power/water posts stand; the sourced station has nine posts and a positive scarce fill below the old net-loss boundary
-  - L1482 the first small station's preview preserves the endowment and adds its resolved staffed power
-  - L1486 the independent power oracle agrees with the scarce first-station supply and demand
-  - L1493 a physical-month Ahead keeps native growth and firm supply while the independent oracle scales the same demand
-  - L1505 the actual first station's staffed generation agrees with the preview, with the row and jobs intact
-  - L1510 water and substation posts added to the planner cannot derate the founding grid or the existing plant
-  - L1529 native
-  - L1537 water-only posts, fill
-- **L1571 9c. whole monthly generation/load states and the next native seasonal reserve peak**
-  - L1617 9c fixture:
-  - L1626 9c A premise (
-  - L1630 9c A (
-  - L1638 9c B premise (
-  - L1643 9c B (
-  - L1663 9c C premise (
-  - L1666 9c C (
-  - L1671 9c C (
-  - L1688 9c A: sub-month non-need spends nothing and adds no units
-- **L1713 10. how often each fires**
-  - L1716 the reserve test and the spread each fired here
+  - L1061 fixture: the crossing half a month before the last on-time month is already short in the whole month before coal, while faster completion is covered and coal...
+  - L1067 the late crossing: the slower cheaper row is monthly late and waits for the faster row (
+- **L1070 8a (viii, ix). a faster firm row the calendar brings onto the menu in time is weighed by its arrival and its lead**
+  - L1094 a faster row the calendar brings in time can still meet the need date: the slow row known now waits, and nothing orders (
+- **L1133 8b. the month lacks power when its peak month's peak block goes unserved, shown by the dispatch**
+  - L1156 a city drawing nothing lacks no power
+  - L1168 fixture: every essential service but Power has its operating capacity
+- **L1203 8b (b). the holds read the month's short, through a pass: another essential order waits to preserve Power's quoted first completion only ...**
+  - L1233 the peak block served, Power is not lacked and the roads are ordered, nothing waiting to preserve its completion (
+  - L1236 the peak block unserved, the roads wait to preserve Power's quoted first completion (
+  - L1248 fixture: every essential service but General care has its operating capacity
+- **L1271 8b (b). the holds' guard reads the month's short, through a pass: Power's order waits to preserve a lacked service's completion only when...**
+  - L1298 the peak block served, Power is not lacked and its order waits to preserve
+  - L1301 the peak block unserved, Power is lacked and its order is placed whatever it does to
+- **L1332 9. a works under construction: its rated draw is in the forecast from the month it is due to open, and the power it needs is ordered to b...**
+- **L1416 9a. a small firm plant for a 1906 town (PW9)**
+  - L1436 fixture: 1906, three thousand people, seasonal power short now, oil known and diesel not yet known
+  - L1442 without the small station the same town orders the 86 MW Oil-Fired Plant (
+  - L1447 the 1906 town orders the Small Steam Station through the normal planner (
+  - L1451 the small order closes the peak-hour gap and is quoted before diesel's year
+  - L1456 the automatic path actually places the small stations, with no Oil-Fired Plant on site
+- **L1463 9b. a small station cannot consume the jobless founding endowment (PW9)**
+  - L1478 fixture: no power/water posts stand; the sourced station has nine posts and a positive scarce fill below the old net-loss boundary
+  - L1484 the first small station's preview preserves the endowment and adds its resolved staffed power
+  - L1488 the independent power oracle agrees with the scarce first-station supply and demand
+  - L1495 a physical-month Ahead keeps native growth and firm supply while the independent oracle scales the same demand
+  - L1507 the actual first station's staffed generation agrees with the preview, with the row and jobs intact
+  - L1512 water and substation posts added to the planner cannot derate the founding grid or the existing plant
+  - L1531 native
+  - L1539 water-only posts, fill
+- **L1573 9c. whole monthly generation/load states and the next native seasonal reserve peak**
+  - L1619 9c fixture:
+  - L1628 9c A premise (
+  - L1632 9c A (
+  - L1640 9c B premise (
+  - L1645 9c B (
+  - L1665 9c C premise (
+  - L1668 9c C (
+  - L1673 9c C (
+  - L1690 9c A: sub-month non-need spends nothing and adds no units
+- **L1715 10. how often each fires**
+  - L1718 the reserve test and the spread each fired here
 
 ## PowerPlantsCheck.java - 64 labelled assertions
 

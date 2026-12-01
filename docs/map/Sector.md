@@ -1,6 +1,6 @@
 # Sector.java - 4,833 lines · 347 methods · 23 constants · model
 
-`ham/citybuildersim/Sector.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/Sector.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > One business in the city, and the template every sector extends.
 > 

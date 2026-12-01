@@ -1,6 +1,6 @@
-# BuybackCheck.java - 1,615 lines · 50 methods · 9 constants · harnesses
+# BuybackCheck.java - 1,640 lines · 50 methods · 9 constants · harnesses
 
-`ham/citybuildersim/BuybackCheck.java` - generated 2026-11-30 by CodeMap; line numbers are as of that run.
+`ham/citybuildersim/BuybackCheck.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
 > The city's paper bought back in a reverse auction (CD4, spec-city-debt.md
 > section 6.2-6.3; D12, D17-D19, D26, D34): every holder but the central bank
@@ -64,7 +64,7 @@
 >    the same sums.
 > ... (9 more lines in the source)
 
-**Uses:** [Buyback](Buyback.md) (199), [Game](Game.md) (32), [Debt](Debt.md) (28), [Auction](Auction.md) (22), [PriceLevel](PriceLevel.md) (22), [MoneyAudit](MoneyAudit.md) (15), [DebtManager](DebtManager.md) (13), [Founding](Founding.md) (13), [HouseholdBalance](HouseholdBalance.md) (9), [GameFiles](GameFiles.md) (6), [LongTermBond](LongTermBond.md) (5), [CapitalFlows](CapitalFlows.md) (4), [Sectors](Sectors.md) (4), [Bank](Bank.md) (4), [RestructureCheck](RestructureCheck.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [OutwardInvestment](OutwardInvestment.md) (2), [CallTree](CallTree.md) (2), [MediumTermBond](MediumTermBond.md) (2), [CentralBank](CentralBank.md) (1), [ForeignDebtCheck](ForeignDebtCheck.md) (1), [Rollover](Rollover.md) (1), [HistorySave](HistorySave.md) (1), [TempDirs](TempDirs.md) (1), [DebtQuote](DebtQuote.md) (1), [BuildingManager](BuildingManager.md) (1)
+**Uses:** [Buyback](Buyback.md) (199), [Game](Game.md) (32), [Debt](Debt.md) (30), [Auction](Auction.md) (22), [PriceLevel](PriceLevel.md) (22), [MoneyAudit](MoneyAudit.md) (15), [DebtManager](DebtManager.md) (13), [Founding](Founding.md) (13), [HouseholdBalance](HouseholdBalance.md) (9), [GameFiles](GameFiles.md) (6), [LongTermBond](LongTermBond.md) (5), [CapitalFlows](CapitalFlows.md) (4), [Sectors](Sectors.md) (4), [Bank](Bank.md) (4), [RestructureCheck](RestructureCheck.md) (3), [BuildingsTemplate](BuildingsTemplate.md) (2), [OutwardInvestment](OutwardInvestment.md) (2), [CallTree](CallTree.md) (2), [MediumTermBond](MediumTermBond.md) (2), [CentralBank](CentralBank.md) (1), [ForeignDebtCheck](ForeignDebtCheck.md) (1), [Rollover](Rollover.md) (1), [HistorySave](HistorySave.md) (1), [TempDirs](TempDirs.md) (1), [DebtQuote](DebtQuote.md) (1), [BuildingManager](BuildingManager.md) (1)
 
 **Used by (1):** [AshbourneMendsCheck](AshbourneMendsCheck.md)
 
@@ -77,16 +77,16 @@
 | 374 | 2. a hiking city |
 | 407 | the played city |
 | 585 | 3. a played city, half of a line |
-| 706 | 4. the central bank holds part |
-| 751 | 5. no money pump |
-| 922 | 6. dollar paper |
-| 973 | 7. refused |
-| 1055 | 8. the year adds up |
-| 1129 | 9. a line callable now |
-| 1316 | 10. what the auction books and what fair would |
-| 1450 | · 5b. the serial bond, on its own terms |
-| 1522 | · 5c. the bill knows its own term |
-| 1559 | · 5d. yield to maturity |
+| 731 | 4. the central bank holds part |
+| 776 | 5. no money pump |
+| 947 | 6. dollar paper |
+| 998 | 7. refused |
+| 1080 | 8. the year adds up |
+| 1154 | 9. a line callable now |
+| 1341 | 10. what the auction books and what fair would |
+| 1475 | · 5b. the serial bond, on its own terms |
+| 1547 | · 5c. the bill knows its own term |
+| 1584 | · 5d. yield to maturity |
 
 ## Constants
 
@@ -98,9 +98,9 @@
 | 494 | `BuybackCheck.A_PART` | `.02` | A part of a line is a real one when it is this share of it: a fiftieth, against the world's 0.09k of 3,807k on main's path. |
 | 497 | `BuybackCheck.HOUSEHOLDS_SHARE` | `.25` | The share of the sale the households take: the savers' rate is set so their bid at the stop is this much of the issue (HOUSEHOLD_PAPER_APPETITE of it for each unit over the rate). |
 | 500 | `BuybackCheck.BANK_SHARE` | `.55` | The share of the sale the bank takes: its room is set to this much of the issue, the largest part, as the half of a line is the bank's at fair. |
-| 1132 | `BuybackCheck.COUPON_OVER_ASKS` | `.045` | A coupon over what the households ask, and under the market's yield: the line is worth less than par and the households still ask over par. |
-| 1134 | `BuybackCheck.COUPON_OVER_FAIR` | `.08` | A coupon so far over the market's yield that the line's fair is itself over the call price. |
-| 1605 | `BuybackCheck.SerialTerms.DOLLAR_ASK` | `5_000 * PriceLevel.FACTOR` | What the dollar round trip borrows: small against what its city earns, so the world's premium stays low. |
+| 1157 | `BuybackCheck.COUPON_OVER_ASKS` | `.045` | A coupon over what the households ask, and under the market's yield: the line is worth less than par and the households still ask over par. |
+| 1159 | `BuybackCheck.COUPON_OVER_FAIR` | `.08` | A coupon so far over the market's yield that the line's fair is itself over the call price. |
+| 1630 | `BuybackCheck.SerialTerms.DOLLAR_ASK` | `5_000 * PriceLevel.FACTOR` | What the dollar round trip borrows: small against what its city earns, so the world's premium stays low. |
 
 ## Fields (state)
 
@@ -109,15 +109,15 @@
 | 85 | `static int fails` |  |
 | 86 | `static PrintStream out` |  |
 | 87 | `static PrintStream quiet` |  |
-| 1428 | `static int fails` |  |
-| 1429 | `static PrintStream out` |  |
-| 1430 | `static PrintStream quiet` |  |
+| 1453 | `static int fails` |  |
+| 1454 | `static PrintStream out` |  |
+| 1455 | `static PrintStream quiet` |  |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 83 | 1533 | **type** `public class BuybackCheck` | The city's paper bought back in a reverse auction (CD4, spec-city-debt.md section 6.2-6.3; D12, D17-D19, D26, D34): every holder but the central bank offers its holding in slices, each at the price where its own buyin... |
+| 83 | 1558 | **type** `public class BuybackCheck` | The city's paper bought back in a reverse auction (CD4, spec-city-debt.md section 6.2-6.3; D12, D17-D19, D26, D34): every holder but the central bank offers its holding in slices, each at the price where its own buyin... |
 | 89 | 4 | `static void check(String label, boolean ok)` |  |
 | 94 | 9 | `static void near(String label, double actual, double expected, double tol)` |  |
 | 104 | 4 | `static void quietly(Runnable r)` |  |
@@ -166,67 +166,67 @@
 | 575 | 3 | `static boolean allHolderDemand(double[] terms, double minimum)` |  |
 | 580 | 4 | `static boolean eachHoldsAPart(Debt bond)` | The households, the bank and the world each hold at least A_PART of the line. |
 
-### 3. a played city, half of a line (lines 585-705)
+### 3. a played city, half of a line (lines 585-730)
 
 | line | len | member | says |
 |---:|---:|---|---|
 | 587 | 47 | `static void halfOfALine(Game city)` |  |
-| 640 | 65 | `static Buyback.Result part(Game city, Debt bond, double face, String what)` | A part of a settled piece bought back, and everything a part has to hold: the piece scaled, its rate where it was, each holder's principal down by what it sold, each paid its own price, the books of the holders and th... |
+| 640 | 90 | `static Buyback.Result part(Game city, Debt bond, double face, String what)` | A part of a settled piece bought back, and everything a part has to hold: the piece scaled, its rate where it was, each holder's principal down by what it sold, each paid its own price, the books of the holders and th... |
 
-### 4. the central bank holds part (lines 706-750)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 708 | 42 | `static void centralBankHolds()` |  |
-
-### 5. no money pump (lines 751-921)
+### 4. the central bank holds part (lines 731-775)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 753 | 79 | `static void noPump(Game city)` |  |
-| 834 | 46 | `static void typedCancellation()` | The first review's typed face: a whole-piece tolerance closes the entire unpaid sale. |
-| 882 | 39 | `static void cancelReopening(Game city)` | BY1: paid holders keep their own sale proceeds while a reopening's unpaid allotment is cancelled. |
+| 733 | 42 | `static void centralBankHolds()` |  |
 
-### 6. dollar paper (lines 922-972)
+### 5. no money pump (lines 776-946)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 924 | 48 | `static void dollars() throws Exception` |  |
+| 778 | 79 | `static void noPump(Game city)` |  |
+| 859 | 46 | `static void typedCancellation()` | The first review's typed face: a whole-piece tolerance closes the entire unpaid sale. |
+| 907 | 39 | `static void cancelReopening(Game city)` | BY1: paid holders keep their own sale proceeds while a reopening's unpaid allotment is cancelled. |
 
-### 7. refused (lines 973-1054)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 975 | 64 | `static void refused(Game city)` |  |
-| 1041 | 6 | `static double[] snapshot(Game g, Debt d)` | Cash, the piece's principal and holders, the bank's cash and book, the households' savings and paper, the world's paper, the carried buyback, the count of pieces. |
-| 1048 | 6 | `static boolean same(double[] a, double[] b)` |  |
-
-### 8. the year adds up (lines 1055-1128)
+### 6. dollar paper (lines 947-997)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1057 | 71 | `static void theYearAddsUp(Game city)` |  |
+| 949 | 48 | `static void dollars() throws Exception` |  |
 
-### 9. a line callable now (lines 1129-1315)
-
-| line | len | member | says |
-|---:|---:|---|---|
-| 1137 | 7 | `static Buyback.Line lineAt(double coupon, double callPer100)` | The pure fixture's line at another coupon: ten years of months, fair at the market's yield, the call price as given (NaN: not callable now). |
-| 1145 | 5 | `static void callableNow(Game city)` |  |
-| 1151 | 85 | `static void callableByHand()` |  |
-| 1237 | 78 | `static void callableInPlay(Game city)` |  |
-
-### 10. what the auction books and what fair would (lines 1316-1615)
+### 7. refused (lines 998-1079)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 1319 | 18 | `static void figuresAdd(String what, Buyback.Result r)` | What the three figures say of one quote: the identities that hold of every result, whoever the holders. |
-| 1339 | 9 | `static Buyback.Result householdsHold(double between)` | The households hold the whole line, carried at a fraction of the way from its worth at fair to what the auction pays. |
-| 1349 | 76 | `static void fairAndTheAuction(Game city)` |  |
-| 1427 | 188 | **type** `static final class SerialTerms` | Serial amortisation, bill terms and yields, moved intact from RestructureCheck (HA1). |
-| 1435 | 6 | `static void check(String label, double actual, double expected, double tolerance)` _(in BuybackCheck.SerialTerms)_ |  |
-| 1442 | 4 | `static void assertTrue(String label, boolean ok)` _(in BuybackCheck.SerialTerms)_ |  |
-| 1447 | 142 | `static void run() throws Exception` _(in BuybackCheck.SerialTerms)_ |  |
-| 1589 | 14 | `static Game founded(Path root, String name) throws Exception` _(in BuybackCheck.SerialTerms)_ |  |
-| 1607 | 7 | `static void cleanUp(Path root)` _(in BuybackCheck.SerialTerms)_ | today's figure, priced at the founding's level (EP1) |
+| 1000 | 64 | `static void refused(Game city)` |  |
+| 1066 | 6 | `static double[] snapshot(Game g, Debt d)` | Cash, the piece's principal and holders, the bank's cash and book, the households' savings and paper, the world's paper, the carried buyback, the count of pieces. |
+| 1073 | 6 | `static boolean same(double[] a, double[] b)` |  |
+
+### 8. the year adds up (lines 1080-1153)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1082 | 71 | `static void theYearAddsUp(Game city)` |  |
+
+### 9. a line callable now (lines 1154-1340)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1162 | 7 | `static Buyback.Line lineAt(double coupon, double callPer100)` | The pure fixture's line at another coupon: ten years of months, fair at the market's yield, the call price as given (NaN: not callable now). |
+| 1170 | 5 | `static void callableNow(Game city)` |  |
+| 1176 | 85 | `static void callableByHand()` |  |
+| 1262 | 78 | `static void callableInPlay(Game city)` |  |
+
+### 10. what the auction books and what fair would (lines 1341-1640)
+
+| line | len | member | says |
+|---:|---:|---|---|
+| 1344 | 18 | `static void figuresAdd(String what, Buyback.Result r)` | What the three figures say of one quote: the identities that hold of every result, whoever the holders. |
+| 1364 | 9 | `static Buyback.Result householdsHold(double between)` | The households hold the whole line, carried at a fraction of the way from its worth at fair to what the auction pays. |
+| 1374 | 76 | `static void fairAndTheAuction(Game city)` |  |
+| 1452 | 188 | **type** `static final class SerialTerms` | Serial amortisation, bill terms and yields, moved intact from RestructureCheck (HA1). |
+| 1460 | 6 | `static void check(String label, double actual, double expected, double tolerance)` _(in BuybackCheck.SerialTerms)_ |  |
+| 1467 | 4 | `static void assertTrue(String label, boolean ok)` _(in BuybackCheck.SerialTerms)_ |  |
+| 1472 | 142 | `static void run() throws Exception` _(in BuybackCheck.SerialTerms)_ |  |
+| 1614 | 14 | `static Game founded(Path root, String name) throws Exception` _(in BuybackCheck.SerialTerms)_ |  |
+| 1632 | 7 | `static void cleanUp(Path root)` _(in BuybackCheck.SerialTerms)_ | today's figure, priced at the founding's level (EP1) |
 
