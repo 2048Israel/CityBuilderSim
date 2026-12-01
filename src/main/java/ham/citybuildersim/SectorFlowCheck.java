@@ -315,6 +315,9 @@ public class SectorFlowCheck {
 
     /* ============================ 7. POWER SOLD ============================ */
 
+    /** Full staffed inputs through PL1's native market fixture operations (PowerDrawCheck.staff()). */
+    static final double POWER_FILL = 1;
+
     /** Finished generating works and enough demand to pay them, independent of the investors' building decisions. */
     static void powerSales(Path root) {
         out.println("\n--- 7. power sold to the grid: every surplus-generating sector, paid and unpaid months, and reload ---");
@@ -343,18 +346,24 @@ public class SectorFlowCheck {
             double kw = surplus.values().stream().mapToDouble(Double::doubleValue).sum();
             house.setElectricityConsumption((int) Math.ceil(4 * kw / b.getQuantity(house.getId())));
             b.addStack(b.getTemplateByName("Coal Power Plant"), 2, true);
+            powerCapacity(g, b.getTemplateByName("Coal Power Plant"));
             // The book clears after the statement: three months settle staffing and the tariff, then one books it.
             g.simulateMonths(3);
         });
+        settlePowerWorks(g, surplus);
         double tariff = g.getEconomyManager().getWorksPricePerWatt();
+        Map<String, Double> billed = powerSnapshot(g, surplus, "paid");
+        assertTrue("fixture: the paid book actually dispatched fuel at a positive works tariff",
+                tariff > 0 && g.getServicesManager().getUtilitiesHandler().getLatestRows().stream()
+                        .anyMatch(r -> r.fuel != null && r.kwh > 0));
         quietly(() -> g.simulateMonths(1));
         assertTrue("fixture: every generating works is finished, including the pulp mill",
                 works.stream().allMatch(t -> b.getQuantity(t.getId()) == 1));
         for (Map.Entry<String, Double> e : surplus.entrySet()) {
             Sector s = g.getSectors().byKey(e.getKey());
-            assertTrue("fixture: " + s.label() + " sells its templates' surplus at the preceding book's positive tariff",
-                    tariff > 0 && s.getPowerSurplus() == e.getValue()
-                            && Math.abs(s.statement().powerSold - e.getValue() * tariff) <= CENT);
+            assertTrue("fixture: " + s.label() + " sells its preceding actual surplus at the preceding book's positive tariff",
+                    tariff > 0 && billed.get(e.getKey()) > 0 && s.getPowerSurplus() > 0
+                            && Math.abs(s.statement().powerSold - billed.get(e.getKey()) * tariff) <= CENT);
         }
         powerRows(g, surplus, "paid", true);
         reloadPower(g, files, surplus, true);
@@ -362,16 +371,86 @@ public class SectorFlowCheck {
         // The same standing works at a zero-price book: the old paid row must disappear.
         quietly(() -> {
             b.getTemplateByName("House").setElectricityConsumption(0);
+            powerCapacity(g, HydroCheck.hydroOf(g));
             g.simulateMonths(2);
         });
-        assertTrue("fixture: the free grid and works now cover demand at a zero tariff",
-                g.getEconomyManager().getWorksPricePerWatt() == 0);
+        settlePowerWorks(g, surplus);
+        double unpaidTariff = g.getEconomyManager().getWorksPricePerWatt();
+        Map<String, Double> unpaid = powerSnapshot(g, surplus, "unpaid");
+        UtilitiesHandler utility = g.getServicesManager().getUtilitiesHandler();
+        assertTrue("fixture: native hydro, the founding grid and works clear every half-block at zero",
+                unpaidTariff == 0 && java.util.Arrays.stream(utility.getLatestMonth().price).allMatch(p -> p == 0)
+                        && utility.getLatestRows().stream().noneMatch(r -> r.fuel != null && r.kwh > 0));
         quietly(() -> g.simulateMonths(1));
         assertTrue("fixture: the unpaid month keeps every generating works finished and its surplus available",
                 works.stream().allMatch(t -> b.getQuantity(t.getId()) == 1)
-                        && surplus.entrySet().stream().allMatch(e -> g.getSectors().byKey(e.getKey()).getPowerSurplus() == e.getValue()));
+                        && surplus.keySet().stream().allMatch(key -> unpaid.get(key) > 0
+                                && g.getSectors().byKey(key).getPowerSurplus() > 0));
+        for (String key : surplus.keySet()) {
+            Sector s = g.getSectors().byKey(key);
+            assertTrue("unpaid: " + s.label() + " bills its preceding actual surplus at the zero book",
+                    Math.abs(s.statement().powerSold - unpaid.get(key) * unpaidTariff) <= CENT);
+        }
         powerRows(g, surplus, "unpaid with works standing", false);
         reloadPower(g, files, surplus, false);
+    }
+
+    /** Physical supply and wires cover the standing draw even at the worst season; hydro has water as well as a cap. */
+    static void powerCapacity(Game g, BuildingsTemplate plant) {
+        BuildingManager b = g.getBuildingManager();
+        double peakPerDraw = PowerDispatch.PLAN_PEAK_SEASON;
+        double supply = plant.getProduction1() * POWER_FILL;
+        if (plant.isHydro()) {
+            double water = 1;
+            // Latitude only permutes the twelve native months, so this bound covers either hemisphere.
+            for (int m = 1; m <= 12; m++) water = Math.min(water, PowerDispatch.hydroMonth(m, Double.NaN));
+            supply = Math.min(plant.getNameplate() * POWER_FILL, plant.getProduction1() * water);
+        }
+        // Added stations also draw power: reserve their full draw before choosing their count.
+        supply -= peakPerDraw * plant.getElectricityConsumption();
+        if (!(supply > 0) || !Double.isFinite(supply)) throw new IllegalStateException("no firm fixture supply: " + plant.getName());
+        double peak = peakPerDraw * b.getTotalDouble(BuildingsTemplate::getElectricityConsumption);
+        long wanted = Math.max(1L, (long) Math.ceil(peak / supply));
+        long standing = b.getQuantity(plant.getId());
+        if (wanted > standing) b.addStack(plant, wanted - standing, true);
+        SubstationCheck.generationWires(g);
+    }
+
+    /** PL1's actual production pass, then the native dispatch and book, with explicit staffed fixture inputs. */
+    static void settlePowerWorks(Game g, Map<String, Double> catalogue) {
+        double[] fill = new double[JobType.values().length];
+        java.util.Arrays.fill(fill, POWER_FILL);
+        g.getServicesManager().updateJobFillRate(fill);
+        for (String key : catalogue.keySet()) PowerDrawCheck.staff(g, g.getSectors().byKey(key), POWER_FILL);
+        // staff() also supplies a unit-cost fixture price. Hand the actual native book back before any production.
+        handPowerBook(g);
+        PowerDrawCheck.month(g);
+        UtilitiesHandler utility = g.getServicesManager().getUtilitiesHandler();
+        utility.strikePower();
+        handPowerBook(g);
+        assertTrue("fixture: the staffed physical grid serves every half-block before billing",
+                java.util.Arrays.stream(utility.getLatestMonth().unserved).allMatch(shortfall -> shortfall == 0));
+    }
+
+    /** The same struck-book hand-off as SimulationEngine.updateEconomy(), never a substituted price. */
+    static void handPowerBook(Game g) {
+        UtilitiesHandler utility = g.getServicesManager().getUtilitiesHandler();
+        g.getEconomyManager().setPowerPrices(utility.getPricePerWatt(), utility.getIndustryPricePerWatt(), utility.getWorksPricePerWatt());
+        g.getEconomyManager().setPowerSeason(utility.getPowerSeason());
+    }
+
+    static Map<String, Double> powerSnapshot(Game g, Map<String, Double> catalogue, String phase) {
+        Map<String, Double> billed = new LinkedHashMap<>();
+        for (String key : catalogue.keySet()) {
+            Sector s = g.getSectors().byKey(key);
+            billed.put(key, s.getPowerSurplus());
+            out.printf("      %s invoice snapshot %s m%d: made=%.9f drawn=%.9f surplus=%.9f power=%.9f run=%.9f%n",
+                    phase, s.label(), g.getMonth(), s.getPowerMade(), s.getPowerDrawn(), s.getPowerSurplus(),
+                    s.getPowerRatio(), s.getOperatingRate());
+            assertTrue("fixture: " + phase + ": " + s.label() + " actually generated a positive surplus before its invoice",
+                    s.getPowerMade() > 0 && s.getPowerSurplus() > 0);
+        }
+        return billed;
     }
 
     /** Check the row contract and the two revenue totals the Operations and Income pages read. */

@@ -342,6 +342,35 @@ Commands, asset hashes, all CSVs, file hashes and native logs are copied to
 as the orchestrator's 2026-12-01 resume explicitly requires. Subsequent
 fixture/record repairs change no model class used by this comparison.
 
+### PL1 fixture repair, reproduced on newest main
+
+★ Use PL1's native market fixture operations with explicit staffing and
+physical coal/hydro/wires; retain the statement's preceding kW and tariff
+snapshot. An idle works does not make its nameplate by-product power, and a
+standing load is not removed by switching only the houses off. The old
+fixture's conditions must be caused at the new model's actual run. No power
+law, aggregate surplus, price, activity map or conservation tolerance is
+substituted. The utility's native struck book supplies the invoice prices.
+The same standing generating works, finished pulp mill, positive paid and
+zero-price unpaid cases, both reloads and both revenue totals remain.
+
+The helper ran the repaired fixture on unchanged main `0b0ed123e`, with only
+SectorFlowCheck copied in (source `b270b26b2e218c92433dd678021e56c2487d82fb`;
+main SectorFlow `33aced4cf820cd80dafe8df83010d536364ee788`). All generator,
+dispatch, paid/unpaid, invoice and reload premises passed. Main failed
+fourteen assertions: twelve paid-row/totals assertions, live and reloaded,
+plus the original two aggregate-output totals. The native verdict is 1,
+batch 4; summary/exit lines are not counted as assertions.
+
+The pre-invoice m5 surplus was 6,281.969866163 kW for Iron & Steel and
+8,100.246018585 for Wood Products; their m6 receipts were 3.193053293 and
+4.117262224 D$ thousand. Before the unpaid invoice, m8 surplus was
+6,283.070693014 and 8,100.978239835; at m9 both receipts and rows were zero.
+Baseline evidence is the helper's `target/baseline/r1/`. Parent review kept
+the concrete +85/-6 fixture-only patch without alteration and adopted its
+exact source blob. The running picked call still uses the earlier compiled
+fixture; the repaired branch's native green check is pending after that run.
+
 ### Predecessor checkpoint (historical)
 
 Successor recovery of the completed jobs: the predecessor's other-picks
