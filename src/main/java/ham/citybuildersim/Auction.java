@@ -395,7 +395,7 @@ public final class Auction {
      * took (32 passes at most) overstated the stop within one coupon step and
      * invented a short sale past its last pass.
      */
-    private static final class Dearest {
+    static final class Dearest {
 
         /** The least rate a price bound is drawn from, a year (dearestBound()): under it, or under nothing, the price is read. */
         private static final double LEAST_BOUND = 1e-4;
@@ -473,7 +473,7 @@ public final class Auction {
 
         /** What a unit of face may cost at most, at any yield from fair up (of()'s bound); infinite where nothing bounds it. */
         static double dearestBound(Ask a) {
-            if (a.pricer() == null || (a.kind() != Kind.BILL && a.kind() != Kind.BOND)) return Double.POSITIVE_INFINITY;
+            if (a.pricer() == null || a.schedule() != null || (a.kind() != Kind.BILL && a.kind() != Kind.BOND)) return Double.POSITIVE_INFINITY;
             double least = a.pricer().leastRate(a.months());
             if (!(least > LEAST_BOUND)) return Double.POSITIVE_INFINITY;
             double coupon = a.kind() == Kind.BILL ? 0 : a.isNewLine() ? a.fair() + 1e-11 : a.lineCoupon();
