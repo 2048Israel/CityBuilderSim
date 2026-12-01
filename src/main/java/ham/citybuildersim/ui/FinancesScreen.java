@@ -6326,23 +6326,96 @@ final class FinancesScreen {
         private Auction.Result r;
         private Auction.Bidders bidders;
         private java.util.function.DoubleFunction<String> money;
+        private Reading picture;
+        private double pictureWidth = FIRST_W;
+        private final Tooltip stopTip = new Tooltip();
+
+        /** AU1: equality and painting consume these same values, never a Result's bookkeeping or a bidder's identity. */
+        private record Reading(List<Ink> ink) { }
+        private interface Ink { void paint(AuctionChart chart); }
+        private record Stroke(double x1, double y1, double x2, double y2, String colour, double width, List<Double> dash) implements Ink {
+            public void paint(AuctionChart chart) {
+                javafx.scene.shape.Line line = new javafx.scene.shape.Line(x1, y1, x2, y2);
+                line.setStroke(javafx.scene.paint.Color.web(colour));
+                line.setStrokeWidth(width);
+                line.getStrokeDashArray().setAll(dash);
+                chart.getChildren().add(line);
+            }
+        }
+        private record Band(List<Double> points, String colour) implements Ink {
+            public void paint(AuctionChart chart) {
+                javafx.scene.shape.Polygon area = new javafx.scene.shape.Polygon();
+                area.getPoints().setAll(points);
+                area.setFill(javafx.scene.paint.Color.web(colour, .6));
+                area.setStroke(null);
+                chart.getChildren().add(area);
+            }
+        }
+        private record Total(List<Double> points) implements Ink {
+            public void paint(AuctionChart chart) {
+                javafx.scene.shape.Polyline sum = new javafx.scene.shape.Polyline();
+                sum.getPoints().setAll(points);
+                sum.setStroke(javafx.scene.paint.Color.web(Palette.ACCENT));
+                sum.setStrokeWidth(2.2);
+                chart.getChildren().add(sum);
+            }
+        }
+        private record Words(String text, double left, double top, javafx.geometry.Pos align, double wide, String colour) implements Ink {
+            public void paint(AuctionChart chart) { chart.label(this); }
+        }
+        private record StopDot(double x, double y) implements Ink {
+            public void paint(AuctionChart chart) {
+                javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(x, y, 5, javafx.scene.paint.Color.web(Palette.WARN));
+                dot.setStroke(javafx.scene.paint.Color.web(Palette.STAGE));
+                Tooltip.install(dot, chart.stopTip);
+                chart.getChildren().add(dot);
+            }
+        }
+
+        /** JavaFX shape paths consume floats; store and draw that projection, without a pixel quantum or epsilon. Labels retain doubles. */
+        private static double path(double v) { return (double) (float) v; }
+
+        private static Stroke line(double x1, double y1, double x2, double y2, String colour, double width, Double... dash) {
+            return new Stroke(path(x1), path(y1), path(x2), path(y2), colour, width, List.of(dash));
+        }
+
+        private static Words words(String text, double x, double y, javafx.geometry.Pos align, double wide, String colour) {
+            double left = align == javafx.geometry.Pos.CENTER_RIGHT ? x - wide : align == javafx.geometry.Pos.CENTER ? x - wide / 2 : x;
+            return new Words(text, left, y, align, wide, colour);
+        }
 
         /** The picture, its sale to come from set() (Kept, KP5). */
         AuctionChart() {
             super(LEAST_W, FIRST_W, H);
+            stopTip.setShowDelay(Duration.millis(150));
+            stopTip.setWrapText(true);
+            stopTip.setMaxWidth(320);
         }
 
-        /** The sale, and who bids on it: drawn again only when either moved (the money's words are the screen's, a function of the city's mark). */
+        /** Keep the latest inputs for resize; repaint only changed draw commands, and refresh tooltip-only words independently. */
         void set(Auction.Result r, Auction.Bidders bidders, java.util.function.DoubleFunction<String> money) {
             this.money = money;
-            if (!moved(r, bidders)) return;
             this.r = r;
             this.bidders = bidders;
+            Kept.give(stopTip.textProperty(), String.format("Stops at %s, %s over fair: %s sold, %s the issue bid up to %s.",
+                    pct3(r.stop()), bp(r.tail()), money.apply(r.sold()), Formats.times(r.cover()), pct3(r.ceiling())));
+            Reading next = prepare(pictureWidth);
+            if (next.equals(picture)) return;
+            picture = next;
             drawAgain();
         }
 
-        /** The chart at a width: everything in it, drawn again from the sale (the children have been cleared). */
+        /** A resize prepares again from the latest inputs; set() and draw() consume the identical representation at any one width. */
         @Override void draw(double w) {
+            if (picture == null || w != pictureWidth) {
+                pictureWidth = w;
+                picture = prepare(w);
+            }
+            for (Ink ink : picture.ink()) ink.paint(this);
+        }
+
+        private Reading prepare(double w) {
+            List<Ink> ink = new ArrayList<>();
             Auction.Ask ask = r.ask();
             double face = ask.face(), fair = ask.fair();
             boolean fill = r.cap().fill();
@@ -6350,25 +6423,23 @@ final class FinancesScreen {
             double hi = (fill ? r.stop() : r.ceiling()) + .005;
             if (hi - lo < .01) hi = lo + .01;
             final double from = lo, to = hi;
-            final double top = face * 1.4;
             final double plotW = w - LEFT - RIGHT, plotH = H - TOP - FOOT;
             java.util.function.DoubleUnaryOperator x = v -> LEFT + plotW * (v - from) / (to - from);
-            java.util.function.DoubleUnaryOperator y = v -> TOP + plotH * (1 - Math.min(Math.max(v, 0), top) / top);
+            // Divide by face before the fixed 1.4 scale: 0, half and one have invariant positions, avoiding scale-induced dust in label layout's doubles.
+            java.util.function.DoubleUnaryOperator y = v -> TOP + plotH * (1 - Math.min(Math.max(v / face, 0), 1.4) / 1.4);
 
             // The grid: the foot, half the face and the face, labelled in money.
             for (double v : new double[] { 0, face / 2, face }) {
-                javafx.scene.shape.Line grid = new javafx.scene.shape.Line(LEFT, y.applyAsDouble(v), w - RIGHT, y.applyAsDouble(v));
-                grid.setStroke(javafx.scene.paint.Color.web(Palette.EDGE));
-                getChildren().add(grid);
-                label(money.apply(v), LEFT - 6, y.applyAsDouble(v) - 7, javafx.geometry.Pos.CENTER_RIGHT, LEFT - 8, Palette.TEXT_MUTED);
+                ink.add(line(LEFT, y.applyAsDouble(v), w - RIGHT, y.applyAsDouble(v), Palette.EDGE, 1));
+                ink.add(words(money.apply(v), LEFT - 6, y.applyAsDouble(v) - 7, javafx.geometry.Pos.CENTER_RIGHT, LEFT - 8, Palette.TEXT_MUTED));
             }
             // ...and the yield axis, at a step that leaves a handful of ticks.
             double[] steps = { .0005, .001, .0025, .005, .01, .02, .05 };
             double step = steps[steps.length - 1];
             for (double s : steps) if ((to - from) / s <= 8) { step = s; break; }
             for (double v = Math.ceil(from / step) * step; v <= to + 1e-12; v += step) {
-                label(String.format(step < .0025 ? "%.3f%%" : "%.2f%%", v * 100), x.applyAsDouble(v), H - FOOT + 5,
-                        javafx.geometry.Pos.CENTER, 70, Palette.TEXT_MUTED);
+                ink.add(words(String.format(step < .0025 ? "%.3f%%" : "%.2f%%", v * 100), x.applyAsDouble(v), H - FOOT + 5,
+                        javafx.geometry.Pos.CENTER, 70, Palette.TEXT_MUTED));
             }
 
             // The yields the bids are read at: an even grid, and the points where something changes.
@@ -6394,85 +6465,57 @@ final class FinancesScreen {
             }
             // Stacked areas, foot first; each between its running total and the one under it.
             for (int k = 0; k < 4; k++) {
-                javafx.scene.shape.Polygon area = new javafx.scene.shape.Polygon();
-                for (int j = 0; j < n; j++) area.getPoints().addAll(x.applyAsDouble(at[j]), y.applyAsDouble(cum[k][j]));
-                for (int j = n - 1; j >= 0; j--) area.getPoints().addAll(x.applyAsDouble(at[j]), y.applyAsDouble(k == 0 ? 0 : cum[k - 1][j]));
-                area.setFill(javafx.scene.paint.Color.web(WHO_COLOURS[k], .6));
-                area.setStroke(null);
-                getChildren().add(area);
+                List<Double> points = new ArrayList<>();
+                for (int j = 0; j < n; j++) { points.add(path(x.applyAsDouble(at[j]))); points.add(path(y.applyAsDouble(cum[k][j]))); }
+                for (int j = n - 1; j >= 0; j--) { points.add(path(x.applyAsDouble(at[j]))); points.add(path(y.applyAsDouble(k == 0 ? 0 : cum[k - 1][j]))); }
+                ink.add(new Band(List.copyOf(points), WHO_COLOURS[k]));
             }
             // ...and the four summed, the line the stop is read off.
-            javafx.scene.shape.Polyline sum = new javafx.scene.shape.Polyline();
-            for (int j = 0; j < n; j++) sum.getPoints().addAll(x.applyAsDouble(at[j]), y.applyAsDouble(cum[3][j]));
-            sum.setStroke(javafx.scene.paint.Color.web(Palette.ACCENT));
-            sum.setStrokeWidth(2.2);
-            getChildren().add(sum);
+            List<Double> total = new ArrayList<>();
+            for (int j = 0; j < n; j++) { total.add(path(x.applyAsDouble(at[j]))); total.add(path(y.applyAsDouble(cum[3][j]))); }
+            ink.add(new Total(List.copyOf(total)));
 
             // The issue: a line at the face across the whole plot.
-            javafx.scene.shape.Line issue = new javafx.scene.shape.Line(LEFT, y.applyAsDouble(face), w - RIGHT, y.applyAsDouble(face));
-            issue.setStroke(javafx.scene.paint.Color.web(Palette.TEXT_HEAD));
-            issue.setStrokeWidth(1.4);
-            getChildren().add(issue);
-            label("the issue " + money.apply(face), w - RIGHT - 4, y.applyAsDouble(face) - 15, javafx.geometry.Pos.CENTER_RIGHT, 220, Palette.TEXT_HEAD);
+            ink.add(line(LEFT, y.applyAsDouble(face), w - RIGHT, y.applyAsDouble(face), Palette.TEXT_HEAD, 1.4));
+            ink.add(words("the issue " + money.apply(face), w - RIGHT - 4, y.applyAsDouble(face) - 15, javafx.geometry.Pos.CENTER_RIGHT, 220, Palette.TEXT_HEAD));
 
             // Fair, dashed, named over its top at its right.
             double fairX = x.applyAsDouble(fair);
-            vertical(fairX, Palette.TEXT_MUTED, TOP, H - FOOT);
-            label("fair " + pct3(fair), fairX + 4, TOP + 2, javafx.geometry.Pos.CENTER_LEFT, 120, Palette.TEXT_LABEL);
+            ink.add(line(fairX, TOP, fairX, H - FOOT, Palette.TEXT_MUTED, 1.2, 4.0, 3.0));
+            ink.add(words("fair " + pct3(fair), fairX + 4, TOP + 2, javafx.geometry.Pos.CENTER_LEFT, 120, Palette.TEXT_LABEL));
 
             // The highest yield, dashed: shown when there is one, or when Fill it ran out of rules at it. Named at
             // its left over its top - or at its right when fair's name is in the way.
             double ceiling = r.ceiling();
             if ((!fill || r.shortSale()) && ceiling > from && ceiling < to) {
                 double ceilX = x.applyAsDouble(ceiling);
-                vertical(ceilX, Palette.BAD, TOP, H - FOOT);
+                ink.add(line(ceilX, TOP, ceilX, H - FOOT, Palette.BAD, 1.2, 4.0, 3.0));
                 String named = (fill ? "the most any rule bids " : "your highest yield ") + pct3(ceiling);
-                if (ceilX - fairX > 340) label(named, ceilX - 5, TOP + 2, javafx.geometry.Pos.CENTER_RIGHT, 220, Palette.BAD_SOFT);
-                else label(named, ceilX + 5, TOP + 14, javafx.geometry.Pos.CENTER_LEFT, 220, Palette.BAD_SOFT);
+                if (ceilX - fairX > 340) ink.add(words(named, ceilX - 5, TOP + 2, javafx.geometry.Pos.CENTER_RIGHT, 220, Palette.BAD_SOFT));
+                else ink.add(words(named, ceilX + 5, TOP + 14, javafx.geometry.Pos.CENTER_LEFT, 220, Palette.BAD_SOFT));
             }
 
             // The stop: a dot where the sale clears, on the issue when it covers and on the bids when it does not.
             double sx = x.applyAsDouble(r.stop()), sy = y.applyAsDouble(r.sold());
-            javafx.scene.shape.Circle dot = new javafx.scene.shape.Circle(sx, sy, 5, javafx.scene.paint.Color.web(Palette.WARN));
-            dot.setStroke(javafx.scene.paint.Color.web(Palette.STAGE));
-            Tooltip tip = new Tooltip(String.format("Stops at %s, %s over fair: %s sold, %s the issue bid up to %s.",
-                    pct3(r.stop()), bp(r.tail()), money.apply(r.sold()), Formats.times(r.cover()), pct3(ceiling)));
-            tip.setShowDelay(Duration.millis(150));
-            tip.setWrapText(true);
-            tip.setMaxWidth(320);
-            Tooltip.install(dot, tip);
-            getChildren().add(dot);
+            ink.add(new StopDot(path(sx), path(sy)));
             String stopWords = (r.shortSale() ? "short: sells " + money.apply(r.sold()) + " at " : "stops at ") + pct3(r.stop())
                     + " · tail " + bp(r.tail());
             // Under the dot, or over it when it sits too near the axis for the words.
             double wordsY = sy + 18 > H - FOOT ? sy - 20 : sy + 6;
-            if (sx > w - 300) label(stopWords, sx - 9, wordsY, javafx.geometry.Pos.CENTER_RIGHT, 280, Palette.TEXT_HEAD);
-            else label(stopWords, sx + 9, wordsY, javafx.geometry.Pos.CENTER_LEFT, 280, Palette.TEXT_HEAD);
+            if (sx > w - 300) ink.add(words(stopWords, sx - 9, wordsY, javafx.geometry.Pos.CENTER_RIGHT, 280, Palette.TEXT_HEAD));
+            else ink.add(words(stopWords, sx + 9, wordsY, javafx.geometry.Pos.CENTER_LEFT, 280, Palette.TEXT_HEAD));
+            return new Reading(List.copyOf(ink));
         }
 
-        /** A dashed vertical line at x, in a colour, between two heights. */
-        private void vertical(double x, String colour, double from, double to) {
-            javafx.scene.shape.Line line = new javafx.scene.shape.Line(x, from, x, to);
-            line.setStroke(javafx.scene.paint.Color.web(colour));
-            line.setStrokeWidth(1.2);
-            line.getStrokeDashArray().addAll(4.0, 3.0);
-            getChildren().add(line);
-        }
-
-        /**
-         * A label of the chart's: `x` is where the text starts, ends or centres
-         * by `align`, in a box `wide` pixels across (a Pane gives its children
-         * their preferred size, so the box is the alignment's room).
-         */
-        private void label(String text, double x, double y, javafx.geometry.Pos align, double wide, String colour) {
-            Label l = new Label(text);
-            l.setStyle(Palette.figure(Palette.SIZE_CAPTION, colour));
-            l.setAlignment(align);
-            l.setMinWidth(wide);
-            l.setPrefWidth(wide);
-            l.setMaxWidth(wide);
-            double left = align == javafx.geometry.Pos.CENTER_RIGHT ? x - wide : align == javafx.geometry.Pos.CENTER ? x - wide / 2 : x;
-            l.relocate(left, y);
+        /** The label's exact words and double-precision layout, already prepared for comparison, in its alignment's room. */
+        private void label(Words words) {
+            Label l = new Label(words.text());
+            l.setStyle(Palette.figure(Palette.SIZE_CAPTION, words.colour()));
+            l.setAlignment(words.align());
+            l.setMinWidth(words.wide());
+            l.setPrefWidth(words.wide());
+            l.setMaxWidth(words.wide());
+            l.relocate(words.left(), words.top());
             Kept.give(l.mouseTransparentProperty(), true);
             getChildren().add(l);
         }

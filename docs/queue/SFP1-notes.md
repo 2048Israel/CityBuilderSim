@@ -173,6 +173,41 @@ After every owned job ended, the parent fast-forwarded that worktree to
 `b553395b0` before the production fix, preserving its watch patch. Main's
 engine remains `0f89da9c0`; the later merged GB8 commit is records only.
 
+On integrated main `883902655`, AU1 replaces raw Result/bidder invalidation
+with immutable drawing commands. The equality comparison and painter consume
+the same geometry and exact displayed text, including the current Money
+formatter. Lines, polygons, the total and dot use the float coordinates their
+JavaFX peers draw; label layout retains its actual doubles. The four bid
+bands, axes, fair/ceiling/stop marks, branch choices, colours and words remain.
+Every telling retains the latest raw inputs for a later resize. The same
+tooltip is refreshed independently when only its displayed detail changes.
+
+★ Divide the vertical coordinate by face before applying the fixed 1.4 scale.
+The mathematical axis is unchanged, and its zero/half/whole-face label
+positions no longer acquire cancellation dust as face moves. This is a
+shared drawing representation, not a money epsilon or whole-pixel bucket.
+Keep all existing played-city positive repaint assertions; only the newly
+added steady own-city watch can legitimately paint zero of six months.
+
+The focused native gate-box check passed in 17 seconds: 122 AU1 and four
+SFP1 assertions. A 0.0777893-pixel dot move changed 595 pixels while every
+displayed label stayed identical. Unused fields, raw face/bidder dust and
+tooltip-only changes had zero changed pixels and zero chart paints. Four
+fractional/narrow/wide resizes repainted and matched fresh exactly. Geometry,
+each bid band, current formatter text and short/fill states have caused
+positive controls. The actual SectorScreen output rows show their Out's
+name, total money and appropriate power/work caption without a Good.
+
+The temporary focused selector was removed before freezing the two source
+files. Review additionally made the SFP1 name/money assertion inspect the
+row header alone, so its matching caption cannot satisfy the name assertion.
+That stricter final form is covered by the full KeptCheck, whose result is
+recorded below when complete. The frozen source blobs are
+`c5e79e6f0391cd8c7f100fe2e80f5b5de94d041e` (FinancesScreen) and
+`4efe418f0d1a308b6357e589f0acd15a2a5eeb8b` (KeptCheck); the parent's
+adopted copies match both. Focus, fast and frozen-source evidence is retained
+in the chart helper's `target/SFP1-chart-phase2-{focus,fast,frozen}/`.
+
 ## PJC1: independent controlled Partners finding
 
 Queued separately in [PJC1](PJC1.md), ID checked unused by
@@ -213,13 +248,29 @@ diagnostics. Source-only classification and baseline evidence are retained in
   `target/SFP1-evidence/model/` (owned runner PID 37472, finished).
 - Merged main's later GB8 queue record `5514bd914`. It changes no model or
   harness source, so the preceding model verdicts remain applicable.
+- On the orchestrator's instruction, merged `883902655` (0.9.238: UX4,
+  UX8, FAR1, KT4 and KT3) at `a35c98d27`. Four generated indexes conflicted;
+  kept main's copies pending regeneration. The two power-caption changes
+  merged cleanly while retaining the new formatter code. CLAUDE's only
+  changed instruction text is its interface-file count. The helper's idle
+  worktree was fast-forwarded and its watch patch reapplied cleanly with a
+  three-way apply; no production chart edit was lost. Current figures must
+  use Formats/ui/Money. Prior model results remain recorded on their actual
+  earlier engine; affected checks will be rerun on this model.
+- `--fast` on 0.9.238 plus the SFP1/FRW1 mends: exit 0, compile passed,
+  combined indexes regenerated and Stale zero firm findings. Kept at
+  `target/SFP1-evidence/merged-0238/fast.txt` (owned runner PID 45416,
+  finished). The queued chart resume is waiting on the launcher's configured
+  15-session ceiling; that ceiling is not bypassed.
 - Each mend has its own commit. No publisher records, game version, real save
   slots or manual files are edited.
 - The source account is checked against main before each mend, using a fixture
   that causes the condition. Existing conservation and save checks remain.
 - Worktree data paths name main's `earth-2.bin` and `world-1.bin` explicitly.
-- Diagnostic helpers work in separate scratch worktrees, one at a time, and
-  report in at most fifteen lines (contract section 4).
+- Diagnostic helpers work in separate scratch worktrees and report in at
+  most fifteen lines (contract section 4). Once the model was final, a
+  separate MemWatch trace helper was prepared alongside the UI helper's
+  long check; the native runners still enforce gate and memory admission.
 - Initial unchanged-source `./batch-check.sh --fast`: exit 0; compile passed,
   maps regenerated without a diff, Stale reported zero firm findings. Log:
   `target/SFP1-evidence/initial/fast.txt` (owned runner PID 39476, finished).
