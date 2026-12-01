@@ -11,5 +11,7 @@ age, claims first, the net to the heirs, out of the city or the cell. A home wai
 and uninsured loans. A manager's own work is a taxed sale; what it pays on as the owners' agent is not. The landlords never retire a home for money,
 and the city buys out and pulls down only buildings the landlords still hold whole; a fire spares no house for its title: the lot and its owner's
 savings pay the loan, and the owner owes the rest as it did, to pay or default on like any debt. What is common is shared over what stands. Everything is aggregate: no person, home or loan has a record, and a thousandfold city plays the
-same. Real Estate's cash flow carries homes sold and bought; the bank's home book is weighted at 0 and 35%; an older save loads with no owners (no
-format bump). HomeMarketCheck (41 sections, 1,272 checks), SaveFileCheck, and the affected harnesses.
+same. Real Estate's cash flow carries homes sold and bought; the bank's home book is weighted at 0 and 35%, and at 100% what is owed on a home that is gone; an older save loads with no owners (no
+format bump). HomeMarketCheck (41 sections, 1,275 checks), SaveFileCheck, and the affected harnesses.
+## queued
+| AP11 | The month's home search made cheaper bit for bit, as AP-batches do: the homes' part of a late month is half of it (51% at m2405, 41% at m362, thread CPU of LongPlaytest's probe city), the search for a home (`HomeMarket.search`/`plan`, `HomeLoan.regions`/`allocate`) the largest share; profile first | [HO1 notes, "The vintages against the contracts" and "Three lookups made cheaper"](docs/queue/HO1-notes.md) |

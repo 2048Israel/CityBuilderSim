@@ -351,7 +351,8 @@ has more than one home per structure ★; else freehold.
   month is still the homes' (51% at m2405): the search for a home is the largest part of it, the same before and after.
   The save: a row's loans are saved as one Base64 string of their doubles' bits (HouseholdBalance.Packed); one a line, as Gson pretty-prints an array,
   they were 24 MB of a 35 MB save at m913. Packed it is 8 bytes a loan and cannot be made smaller without giving up a bit: the doubles do not compress.
-  8,704 rows of up to 360 is its most here (cell x class x insured x lost, whatever the counts are).
+  8,704 rows of up to 360 is what was measured at m2405 (136 cells x 64 kinds), not the most: that is cells x 128 (HousingRecipe.MAX_CLASSES, 32, x
+  insured x lost), 18,048 rows of 141 cells, whatever the counts are.
 - **Three lookups made cheaper, bit for bit** (a profile of m1300's months: the homes' part was 3,636 of 5,329 samples, 1,431 of them plan() and 349 of
   5,080 the list of every class made again for one of them): HousingInventory.stock(Key) reads the one class; HomeLoan.regions() sorts its cuts in arrays and
   reads each cut's share once (Cuts); search() adds what a cell buys in a table in place of a map of records. A probe city's positions, households and
@@ -554,6 +555,11 @@ Findings 2, 3, 5, 6 and 7 of the first look stood mended. Each mutation below is
    was red: room for 466.7 households, no rent that paid a block) two months' take-home cause it at m153 (14 asked, the bank short, 7 built outright); in
    today's the first month asks and nothing is given. Reds: nothing given, in that town, 2 (the two lines alone); the bank never short of capital 11, both
    lines among them (after all 24 months); a lender that passes nothing 3: the stricter line and not main's.
+
+**The third look** (at 5a1a5b8bd: SHIP, no P1; two P2 mended). What is owed on a home that is gone, an insured loan's too, weighs RISK_HOUSEHOLD in the
+bank's book and not a mortgage's 35%: no property secures it (Game.refreshBank(), HouseholdBalance.lostHomeBalance(); section 40, 98 checks; at 35% 1
+red, 110.4 against 225.8). A save whose contract owes with no payment left, or has payments left and owes nothing, is refused (HomeContracts.restore();
+section 39, 44 checks; let in 2 red). Queued AP11: the home search's cost.
 
 Found while measuring item 1 (the figures are under "The first played figures"): **the save** held each loan on its own line, 24 MB of a 35 MB save at m913;
 packed (Packed; HomeMarketCheck 39's two lines; mutated to a float a loan and no length read: 11 red). **BondPremiumCheck** met one red on 0.9.237's town:
