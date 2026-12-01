@@ -349,6 +349,54 @@ it) is **not ARL1's**: the arm without ARL1 fails it too (2.99%, 8 of 16 in it),
 arm also fails A3 on one seed's spell of 12 months against "< 12" (the 80 does not). K2
 and R2 are not attributed to either. None is a stop (info), and none was chased.
 
+## 5e. The ensemble again, on the merge (80 runs, dd9d91f43, main 0.9.242)
+
+Main d30eb32ed (0.9.242: MKR2, OX2, AP10, NGR1, LPM1, FO2, BMD1, UX5, MWT1) merged;
+the 80 are the baseline that ships, docs/ensemble/SW2.md, scored against
+docs/ensemble/0.9.242.md (MKR2's, ab921334d, renamed at its ship). 80 of 80, hard criteria
+10/10: M1 0, F1 0/16, under all five policies. Two info verdicts moved against it: AUTO2 A3
+FAIL to PASS and HIGH T2 PASS to FAIL; A1 (AUTO2) fails in both.
+
+| criterion | 0.9.242 | SW2 with ARL1 | verdict |
+|---|---|---|---|
+| M1, F1 (all five) | 0, 0/16 | 0, 0/16 | pass (hard) |
+| A1 AUTO2 inflation m240-end | 2.88% | 2.92% (11 of 16 in the band) | FAIL both |
+| A2 AUTO2 longest spell over 10% | 21 m | 22 m | FAIL both |
+| A3 AUTO2 deflation spell | 13 m at most | 11 m at most | FAIL to PASS |
+| S1 ZERO_SLACK excess | 2.79% | 2.61% (16/16 within) | pass |
+| K1, K2 SHOCK | 17.88%, 2.56% | 19.40%, 2.61% | pass |
+| R1, R2, R3 HIGH | -2.91%, 0.46, -3.06% | -2.74%, 0.31, -2.66% | R2 FAIL both |
+| T1 AUTO2 to 40,000 people | 16/16, m590 | 16/16, m624 (latest 1,150) | pass |
+| T2 final population: AUTO2 | 7,278,895 | 7,619,944 (1,213,035 to 13,243,531) | pass |
+| ... ZERO_SLACK | 5,081,386 | 5,065,058 (263,001 at least) | pass |
+| ... ZERO_HOT | 14,697 | 12,973 | pass |
+| ... SHOCK | 184,656 | 156,188 | pass |
+| ... HIGH | 82,142 | 55,488 | PASS to FAIL |
+
+**Its lower tail is ARL1's, measured by the same arm on dd9d91f43**: 16 seeds each of
+AUTO2, ZERO_HOT and HIGH with `-Dplaytest.servicing=interest`, the rest the same source.
+
+| the change | AUTO2 median | ZERO_HOT median | HIGH median |
+|---|---|---|---|
+| SW2 (and PB1) alone, main 0.9.242 to the arm | +1.5%, 9 lower, 6 higher, 1 equal | +0.0%, 15 of 16 equal (seed 6, 0.91) | -4.0%, 6 lower, 8 higher, 2 equal |
+| ARL1 alone, the arm to the 80 | +3.2%, 8 lower, 8 higher | -11.7%, 9 lower, 6 higher | -29.6%, 11 lower, 4 higher |
+| the final populations of the seeds that lag: 1 / 3 / 7, main | 7.19m / 6.97m / 7.19m | 20,107 / 9,773 / 24,040 | 60,355 / 38,913 / 80,285 |
+| ... the arm (SW2 alone) | 8.05m / 8.29m / 6.41m | 20,107 / 9,773 / 24,040 | 60,052 / 37,624 / 80,935 |
+| ... both | 4.44m / 1.21m / 3.63m | 21,122 / 6,525 / 15,205 | 11,011 / 9,153 / 13,620 |
+
+HIGH's T2 fail is ARL1's: SW2 alone has 78,838, which the threshold (61,607) passes.
+Seeds 1, 3 and 7 lag under AUTO2 (0.55, 0.15 and 0.57 of the arm's) and HIGH (0.18, 0.24
+and 0.17, with 2 and 4 at 0.37 and 0.21), and SW2 alone leaves these three where main has
+them. Seed 3's AUTO2 run is equal to main's at m60 and parts by m120 (debt 2,052 on main,
+147 here); it reaches 40,000 people at m1137 against m699, and in the months read (m60 to
+m1600) every one is fully served with water in both, so the rule had nothing to act on:
+that is what ARL1's notes describe (a bond refused at m119), read here from the debt and
+not from the refusals. The arm's
+medians are not all lower: AUTO2's is +3.2% for ARL1 alone, where the pre-merge arm (5d)
+had -11.2%, so **AUTO2's median effect is not a direction, and the tail (three seeds) and
+ZERO_HOT and HIGH's medians are**. ZERO_SLACK and SHOCK were not armed (seeds
+1, 3 and 7 are among their low ones too).
+
 ## 6. For SW3 (next in the queue, not this batch's)
 
 HW1's threshold decides whether a works is ordered at all. Read at the works'
