@@ -271,6 +271,22 @@ The copied harness, wrapper and adapted probe compile together, native exit
 OUT is used after the failed partial compilation. Supporting measurement
 files total 30 added / 21 removed lines: run.sh 29/20, LuxuryProbe.java 1/1.
 
+### Trace movement before the ensemble
+
+The helper compares complete raw prefixes through month 400 against main's
+kept control, with identical headers and no numeric tolerance. All seven
+monthly series have 399 consecutive rows, months 2–400. The first difference
+is month 8's `luxMargin`, 1.5217 to 1.4343. The other first differences are
+bank equity at month 30 (910.961 to 910.969), bond `yld0` at 30 (.061528 to
+.061527), build `uPremium` at 30 (1.24313 to 1.23281), labour arrivals at 30,
+house rent at 31 and adults at 32. OP2's isolated full trace was identical.
+The changed 4,000-month endpoint cannot explain this early prefix: its
+read-only layout windows start at month 1,000 rather than 600, both after
+400, and both simulation loops are far from their endpoint. The eighth,
+event-only borrow stream is still buffered during the live run; its final
+comparison is recorded after close rather than treating an empty live file
+as a completed comparison.
+
 ## For the manual
 
 Luxury Retail's displayed ceiling is 2.5 times landed cost. The planner's
