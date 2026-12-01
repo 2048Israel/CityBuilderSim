@@ -56,7 +56,7 @@ final class FinancesPanel {
         for (FinanceFigures.Fig f : figs) {
             PanelPieces.Figure cell = PanelPieces.Figure.of(f.label(), f.value(), f.tone(), f.note());
             Runnable go = fin.doorOf(f);
-            out.add(go != null || f.tip() != null ? cell.to(f.tip(), go) : cell);
+            out.add(go != null || f.panelTip() != null ? cell.to(f.panelTip(), go) : cell);
         }
         return out;
     }

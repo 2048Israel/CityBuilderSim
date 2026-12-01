@@ -230,6 +230,9 @@ final class FinanceSheets {
         return some ? sheet.found(asked) : sheet;
     }
 
+    /** What the bonds' boxes find one by beside its name, in both tables: the month and the year it falls due, and its coupon. The month it was sold is not: one box, one year. */
+    private static String asked(CorporateBond b) { return CityCalendar.formatShort(b.maturityMonth()) + " " + pct2(b.coupon()); }
+
     /** A row of many bonds has no one price. */
     private static final List<Cell> NO_MARKET = List.of(Cell.words(""), Cell.words(""), Cell.words(""));
 
@@ -242,7 +245,7 @@ final class FinanceSheets {
         cells.add(Cell.of(pct2(market.modelYield(b, month)), market.modelYield(b, month)));
         cells.add(Double.isNaN(last) ? Cell.of("—", Double.NaN).in(Palette.TEXT_MUTED) : Cell.of(FinancesScreen.per100(last), last).over(pct2(market.lastYield(b, month)), "The yield at its last trade, " + CityCalendar.format(market.bookOf(b).lastTradeMonth()) + "."));
         return Row.of("bond:" + b.id(), bondName(b), "sold " + CityCalendar.formatShort(b.issueMonth()) + " · " + CityCalendar.until(month, b.maturityMonth()), cells, () -> book.accept(b.id()))
-                .tipped(bondName(b) + ": a click opens its book.");
+                .tipped(bondName(b) + ": a click opens its book.").askedBy(asked(b));
     }
 
     private static Cell held(double v, Formats.Unit unit) {
@@ -264,7 +267,7 @@ final class FinanceSheets {
             double worth = market.modelPrice(b, month);
             Row row = Row.of("bond:" + b.id(), bondName(b), "due " + CityCalendar.formatShort(b.maturityMonth()),
                     List.of(Cell.of(Formats.cell(b.face(), unit), b.face()), Cell.of(pct2(b.coupon()), b.coupon()), Cell.of(FinancesScreen.per100(worth), worth)), () -> book.accept(b.id()));
-            rows.add(b.id() == shown ? row.tagged("on show", Palette.MONEY) : row);
+            rows.add((b.id() == shown ? row.tagged("on show", Palette.MONEY) : row).askedBy(asked(b)));
         }
         return new Sheet("Bond", 220, groups, rows, null).found(asked);
     }

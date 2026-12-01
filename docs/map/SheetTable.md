@@ -1,4 +1,4 @@
-# SheetTable.java - 529 lines · 38 methods · 14 constants · interface
+# SheetTable.java - 544 lines · 40 methods · 14 constants · interface
 
 `ham/citybuildersim/ui/SheetTable.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -16,7 +16,7 @@
 > <p>Every row is as high as its kind says, so the first column and the others stand level without either asking the
 > other, and a kept redraw moves nothing.
 
-**Uses:** [Kept](Kept.md) (62), [Palette](Palette.md) (51), [Pieces](Pieces.md) (1), [FundScreen](FundScreen.md) (1), [BankScreen](BankScreen.md) (1)
+**Uses:** [Kept](Kept.md) (62), [Palette](Palette.md) (51), [Pieces](Pieces.md) (2), [FundScreen](FundScreen.md) (1), [BankScreen](BankScreen.md) (1)
 
 **Used by (4):** [FinancesBench](FinancesBench.md), [FinancesScreen](FinancesScreen.md), [FundScreen](FundScreen.md), [KeptBench](KeptBench.md)
 
@@ -25,7 +25,7 @@
 | line | section |
 |---:|---|
 | 54 | · what a table is |
-| 174 | · what is drawn |
+| 187 | · what is drawn |
 
 ## Constants
 
@@ -37,23 +37,23 @@
 | 44 | `SheetTable.PAD` | `10` | The room inside a cell, left and right. |
 | 47 | `SheetTable.BAR` | `14` | The room the bar across takes under the rows. |
 | 50 | `SheetTable.SHOWN` | `60` | How many rows are drawn before the rest wait behind "Show the other". |
-| 177 | `SheetTable.SHEET` | `"sheet.table"` | The key in a drawn table's properties for its {@link Sheet}, for a bench to read what is on the screen. |
-| 180 | `SheetTable.DOOR` | `"sheet row"` | The property both halves of a row that opens something carry: its id. |
-| 260 | `SheetTable.IN` | `20` | How far in a row inside another stands. |
-| 263 | `SheetTable.FRAME` | `3` | What the scroller's own edge takes of its width. |
-| 266 | `SheetTable.HIGH` | `"sheet.high", WIDE = "sheet.wide"` | The keys in the scroller's properties for how high and how wide what it holds is. |
-| 291 | `SheetTable.PADDED` | `"-fx-padding: 0 " + PAD + " 0 " + PAD + ";"` | A cell's padding, left and right. |
-| 294 | `SheetTable.EDGE_LEFT` | `"-fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 0 1;", NO_EDGE...` | The edge between two groups of columns. |
-| 422 | `SheetTable.LETTER` | `6.6, LINE = 15` | A letter of a name's usual width, and the height a line more of it takes. |
+| 190 | `SheetTable.SHEET` | `"sheet.table"` | The key in a drawn table's properties for its {@link Sheet}, for a bench to read what is on the screen. |
+| 193 | `SheetTable.DOOR` | `"sheet row"` | The property both halves of a row that opens something carry: its id. |
+| 273 | `SheetTable.IN` | `20` | How far in a row inside another stands. |
+| 276 | `SheetTable.FRAME` | `3` | What the scroller's own edge takes of its width. |
+| 279 | `SheetTable.HIGH` | `"sheet.high", WIDE = "sheet.wide"` | The keys in the scroller's properties for how high and how wide what it holds is. |
+| 304 | `SheetTable.PADDED` | `"-fx-padding: 0 " + PAD + " 0 " + PAD + ";"` | A cell's padding, left and right. |
+| 307 | `SheetTable.EDGE_LEFT` | `"-fx-border-color: " + Palette.EDGE + "; -fx-border-width: 0 0 0 1;", NO_EDGE...` | The edge between two groups of columns. |
+| 437 | `SheetTable.LETTER` | `6.6, LINE = 15` | A letter of a name's usual width, and the height a line more of it takes. |
 
 ## Methods, in file order, under their sections
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 32 | 498 | **type** `final class SheetTable` | The wide sheet's table (batch UX11, mockup 3): a first column that stays where it is, the others in named groups with their unit under their heading, every second row shaded, and a totals row; drawn from a {@link Shee... |
+| 32 | 513 | **type** `final class SheetTable` | The wide sheet's table (batch UX11, mockup 3): a first column that stays where it is, the others in named groups with their unit under their heading, every second row shaded, and a totals row; drawn from a {@link Shee... |
 | 52 | 1 | `private SheetTable()` |  |
 
-### what a table is (lines 54-173)
+### what a table is (lines 54-186)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -66,42 +66,44 @@
 | 73 | 1 | `static Cell drawn(double raw, Supplier<? extends Region> drawn)` _(in SheetTable.Cell)_ |  |
 | 75 | 1 | `Cell in(String tone)` _(in SheetTable.Cell)_ |  |
 | 77 | 1 | `Cell over(String under, String tip)` _(in SheetTable.Cell)_ |  |
-| 86 | 25 | **type** `record Row(Object id, String name, String sub, String tag, String tagTone, List<Cell> cells, String tip, Ru...` | One row: what it is kept under, its name, the line under the name, its tag and the tag's colour, its cells in the columns' order, what hovering its name says, and where a click goes; `news`, in the money's blue beside... |
+| 86 | 27 | **type** `record Row(Object id, String name, String sub, String tag, String tagTone, List<Cell> cells, String tip, Ru...` | One row: what it is kept under, its name, the line under the name, its tag and the tag's colour, its cells in the columns' order, what hovering its name says, and where a click goes; `news`, in the money's blue beside... |
 | 87 | 3 | `static Row of(Object id, String name, String sub, List<Cell> cells, Runnable open)` _(in SheetTable.Row)_ |  |
 | 92 | 1 | `static Row section(String name)` _(in SheetTable.Row)_ | A heading between rows: its words, and no cells. |
 | 94 | 1 | `Row tagged(String tag, String tone)` _(in SheetTable.Row)_ |  |
 | 96 | 1 | `Row tipped(String tip)` _(in SheetTable.Row)_ |  |
 | 98 | 1 | `Row within()` _(in SheetTable.Row)_ |  |
 | 100 | 1 | `Row said(String news, boolean lands)` _(in SheetTable.Row)_ |  |
-| 102 | 1 | `double high()` _(in SheetTable.Row)_ |  |
-| 105 | 5 | `boolean two()` _(in SheetTable.Row)_ | Whether a line stands under its name or under any of its figures. |
-| 113 | 60 | **type** `record Sheet(String first, double firstWide, List<Group> groups, List<Row> rows, Row total)` | A table: what its first column is, the column's least width, its groups of columns, its rows, and its totals (null: none). |
-| 115 | 5 | `List<Column> columns()` _(in SheetTable.Sheet)_ | Every column, in order. |
-| 122 | 5 | `int at(String id)` _(in SheetTable.Sheet)_ | Where a column stands; -1 for one the table has not got. |
-| 129 | 4 | `double raw(Row row, String id)` _(in SheetTable.Sheet)_ | A row's cell in a column: the figure it writes; NaN for none. |
-| 135 | 8 | `double sum(String id)` _(in SheetTable.Sheet)_ | A column's rows, added up: what its total has to be. |
-| 145 | 5 | `int lines()` _(in SheetTable.Sheet)_ | How many rows it has, its headings and the rows inside another left out. |
-| 152 | 20 | `Sheet found(String asked)` _(in SheetTable.Sheet)_ | The rows whose name, tag or line under it has every word of `asked`, whatever the case; a heading stays when a row under it does. |
+| 102 | 1 | `Row askedBy(String asked)` _(in SheetTable.Row)_ |  |
+| 104 | 1 | `double high()` _(in SheetTable.Row)_ |  |
+| 107 | 5 | `boolean two()` _(in SheetTable.Row)_ | Whether a line stands under its name or under any of its figures. |
+| 115 | 71 | **type** `record Sheet(String first, double firstWide, List<Group> groups, List<Row> rows, Row total)` | A table: what its first column is, the column's least width, its groups of columns, its rows, and its totals (null: none). |
+| 117 | 5 | `List<Column> columns()` _(in SheetTable.Sheet)_ | Every column, in order. |
+| 124 | 5 | `int at(String id)` _(in SheetTable.Sheet)_ | Where a column stands; -1 for one the table has not got. |
+| 131 | 4 | `double raw(Row row, String id)` _(in SheetTable.Sheet)_ | A row's cell in a column: the figure it writes; NaN for none. |
+| 137 | 8 | `double sum(String id)` _(in SheetTable.Sheet)_ | A column's rows, added up: what its total has to be. |
+| 147 | 5 | `int lines()` _(in SheetTable.Sheet)_ | How many rows it has, its headings and the rows inside another left out. |
+| 154 | 8 | `boolean openFirst()` _(in SheetTable.Sheet)_ | The first of its rows that opens something, opened (a box's Enter); false when none does. |
+| 164 | 21 | `Sheet found(String asked)` _(in SheetTable.Sheet)_ | The rows whose name and what they are asked by (their tag and the line under it, or Row.asked()) have every word of `asked`, whatever the case; a heading stays when a row under it does. |
 
-### what is drawn (lines 174-529)
+### what is drawn (lines 187-544)
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 183 | 1 | `static Region of(Sheet s)` | The table, every row of it. |
-| 186 | 1 | `static Region of(Sheet s, BiConsumer<Object, Node> seen)` | ...and told of each row's first cell as it is drawn (`seen`: the row's id and the node), for a door that scrolls to a row. |
-| 189 | 1 | `static Region of(Sheet s, boolean all, Runnable more)` | The table: `all` its rows, or the first {@link #SHOWN} and a line that shows the rest (`more`). |
-| 192 | 1 | `static Region of(Sheet s, int shown, Runnable more)` | ...or so many of them (0: every one), and the line that shows the rest. |
-| 194 | 1 | `private static Region of(Sheet s, boolean all, Runnable more, BiConsumer<Object, Node> seen)` |  |
-| 196 | 62 | `private static Region of(Sheet s, int shown, Runnable more, BiConsumer<Object, Node> seen)` |  |
-| 269 | 9 | `private static void fit(ScrollPane across)` | The scroller as high as its rows, and the bar's room under them when the rows are wider than it is. |
-| 279 | 10 | `private static void fix(Region r, double wide, double high)` |  |
-| 297 | 16 | `private static Region firstHead(String words, double groups)` | The first column's heading, at the foot of the two rows of headings. |
-| 315 | 30 | `private static Region heads(List<Group> groups, double named)` | The groups' headings over the columns' with their units. |
-| 346 | 13 | `private static Region head(Column c)` |  |
-| 361 | 47 | `private static void pair(List<Node> firsts, List<Node> rests, Row r, Sheet s, String ground, boolean total)` | A row's two halves, lit together under the pointer and opened by a click on either. |
-| 410 | 4 | `static double high(Row r, double firstWide, boolean total)` | A row's height: its own, and a line more for a name longer than the column that holds it (UX11), which wraps there and is not cut. |
-| 416 | 4 | `private static int lines(Row r, double firstWide)` | How many lines a row's name takes in the first column: its letters at their usual width, in the room its padding, its tag and its step in leave. |
-| 425 | 44 | `private static HBox name(Row r, boolean total)` | A row's first cell: its tag, its name and the line under it. |
-| 471 | 41 | `private static Region cell(Column c, Cell cell, double high, boolean total)` | One cell: a figure at the right of its column (words at the left), a quiet word under it, or what it draws. |
-| 514 | 15 | `private static Region more(int hidden, Runnable more)` | "Show the other 113". |
+| 196 | 1 | `static Region of(Sheet s)` | The table, every row of it. |
+| 199 | 1 | `static Region of(Sheet s, BiConsumer<Object, Node> seen)` | ...and told of each row's first cell as it is drawn (`seen`: the row's id and the node), for a door that scrolls to a row. |
+| 202 | 1 | `static Region of(Sheet s, boolean all, Runnable more)` | The table: `all` its rows, or the first {@link #SHOWN} and a line that shows the rest (`more`). |
+| 205 | 1 | `static Region of(Sheet s, int shown, Runnable more)` | ...or so many of them (0: every one), and the line that shows the rest. |
+| 207 | 1 | `private static Region of(Sheet s, boolean all, Runnable more, BiConsumer<Object, Node> seen)` |  |
+| 209 | 62 | `private static Region of(Sheet s, int shown, Runnable more, BiConsumer<Object, Node> seen)` |  |
+| 282 | 9 | `private static void fit(ScrollPane across)` | The scroller as high as its rows, and the bar's room under them when the rows are wider than it is. |
+| 292 | 10 | `private static void fix(Region r, double wide, double high)` |  |
+| 310 | 16 | `private static Region firstHead(String words, double groups)` | The first column's heading, at the foot of the two rows of headings. |
+| 328 | 30 | `private static Region heads(List<Group> groups, double named)` | The groups' headings over the columns' with their units. |
+| 359 | 13 | `private static Region head(Column c)` |  |
+| 374 | 49 | `private static void pair(List<Node> firsts, List<Node> rests, Row r, Sheet s, String ground, boolean total)` | A row's two halves, lit together under the pointer and opened by a click on either. |
+| 425 | 4 | `static double high(Row r, double firstWide, boolean total)` | A row's height: its own, and a line more for a name longer than the column that holds it (UX11), which wraps there and is not cut. |
+| 431 | 4 | `private static int lines(Row r, double firstWide)` | How many lines a row's name takes in the first column: its letters at their usual width, in the room its padding, its tag and its step in leave. |
+| 440 | 44 | `private static HBox name(Row r, boolean total)` | A row's first cell: its tag, its name and the line under it. |
+| 486 | 41 | `private static Region cell(Column c, Cell cell, double high, boolean total)` | One cell: a figure at the right of its column (words at the left), a quiet word under it, or what it draws. |
+| 529 | 15 | `private static Region more(int hidden, Runnable more)` | "Show the other 113". |
 

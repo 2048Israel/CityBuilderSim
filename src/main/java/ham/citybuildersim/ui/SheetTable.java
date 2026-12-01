@@ -80,24 +80,26 @@ final class SheetTable {
     /**
      * One row: what it is kept under, its name, the line under the name, its tag and the tag's colour, its cells in the columns' order, what hovering
      * its name says, and where a click goes; `news`, in the money's blue beside its sub, is what happened in the month just landed, and `lands` whether
-     * it grows and settles as the month does; a null is none. A row `inside` another is one of those its figures are the sum of: it is drawn in from
+     * it grows and settles as the month does; `asked` is what a box finds it by beside its name (null: its sub and its tag); a null is none. A row `inside` another is one of those its figures are the sum of: it is drawn in from
      * the edge, and a column's sum leaves it out.
      */
-    record Row(Object id, String name, String sub, String tag, String tagTone, List<Cell> cells, String tip, Runnable open, boolean section, boolean inside, String news, boolean lands) {
+    record Row(Object id, String name, String sub, String tag, String tagTone, List<Cell> cells, String tip, Runnable open, boolean section, boolean inside, String news, boolean lands, String asked) {
         static Row of(Object id, String name, String sub, List<Cell> cells, Runnable open) {
-            return new Row(id, name, sub, null, null, cells, null, open, false, false, null, false);
+            return new Row(id, name, sub, null, null, cells, null, open, false, false, null, false, null);
         }
 
         /** A heading between rows: its words, and no cells. */
-        static Row section(String name) { return new Row("section:" + name, name, null, null, null, List.of(), null, null, true, false, null, false); }
+        static Row section(String name) { return new Row("section:" + name, name, null, null, null, List.of(), null, null, true, false, null, false, null); }
 
-        Row tagged(String tag, String tone) { return new Row(id, name, sub, tag, tone, cells, tip, open, section, inside, news, lands); }
+        Row tagged(String tag, String tone) { return new Row(id, name, sub, tag, tone, cells, tip, open, section, inside, news, lands, asked); }
 
-        Row tipped(String tip) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside, news, lands); }
+        Row tipped(String tip) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside, news, lands, asked); }
 
-        Row within() { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, true, news, lands); }
+        Row within() { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, true, news, lands, asked); }
 
-        Row said(String news, boolean lands) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside, news, lands); }
+        Row said(String news, boolean lands) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside, news, lands, asked); }
+
+        Row askedBy(String asked) { return new Row(id, name, sub, tag, tagTone, cells, tip, open, section, inside, news, lands, asked); }
 
         double high() { return section ? SECTION : two() ? ROW_OF_TWO : ROW; }
 
@@ -148,7 +150,17 @@ final class SheetTable {
             return n;
         }
 
-        /** The rows whose name, tag or line under it has every word of `asked`, whatever the case; a heading stays when a row under it does. The totals are the whole table's, so a table asked for some of its rows has none. */
+        /** The first of its rows that opens something, opened (a box's Enter); false when none does. */
+        boolean openFirst() {
+            for (Row r : rows) {
+                if (r.section() || r.open() == null) continue;
+                r.open().run();
+                return true;
+            }
+            return false;
+        }
+
+        /** The rows whose name and what they are asked by (their tag and the line under it, or Row.asked()) have every word of `asked`, whatever the case; a heading stays when a row under it does. The totals are the whole table's, so a table asked for some of its rows has none. */
         Sheet found(String asked) {
             if (asked == null || asked.isBlank()) return this;
             String[] words = asked.toLowerCase(java.util.Locale.ROOT).trim().split("\\s+");
@@ -159,7 +171,8 @@ final class SheetTable {
                     heading = r;
                     continue;
                 }
-                String all = (r.name() + " " + (r.sub() == null ? "" : r.sub()) + " " + (r.tag() == null ? "" : r.tag())).toLowerCase(java.util.Locale.ROOT);
+                String by = r.asked() != null ? r.asked() : (r.sub() == null ? "" : r.sub()) + " " + (r.tag() == null ? "" : r.tag());
+                String all = (r.name() + " " + by).toLowerCase(java.util.Locale.ROOT);
                 boolean has = true;
                 for (String w : words) has &= all.contains(w);
                 if (!has) continue;
@@ -402,6 +415,8 @@ final class SheetTable {
             if (door) half.getProperties().put(DOOR, String.valueOf(r.id()));
             else half.getProperties().remove(DOOR);
         }
+        // The row's first half is what Tab reaches; the other is the same door.
+        Pieces.keyed(name, r.open());
         firsts.add(name);
         rests.add(cells);
     }

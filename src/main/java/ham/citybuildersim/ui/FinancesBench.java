@@ -237,6 +237,71 @@ public final class FinancesBench {
         });
     }
 
+    /**
+     * What the head's figures leave unsaid on the page on show, each a line: a note not written (in the panel its own, wide the whole of it), or
+     * what it means or the whole of a shortened note not said on hovering. The hub laid wide is left out: its strip is its own (kpis()).
+     */
+    public List<String> untold() throws Exception {
+        List<String> words = words();
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FinancesScreen fin = frame.ui.financesScreen;
+            boolean narrow = fin.narrow();
+            if (fin.financeArea == null && !narrow) return out;
+            for (FinanceFigures.Fig f : fin.figures(ham.citybuildersim.CityNeeds.measure(g, SummaryScreen.WORDS))) {
+                String note = narrow ? f.note() : f.wideNote(), says = narrow ? f.panelTip() : f.tip();
+                if (note != null && !note.isEmpty() && !words.contains(note)) out.add(f.label() + " does not write \"" + note + "\"");
+                String tip = tipOver(f.label());
+                if (says != null && !says.equals(tip)) out.add(f.label() + " says \"" + tip + "\" on hovering, and not \"" + says + "\"");
+            }
+            return out;
+        });
+    }
+
+    /** What hovering says over the figure of this label on the page on show: the tip of the cell it stands in; null for none. */
+    private String tipOver(String label) {
+        Node at = labelled(label);
+        for (int up = 0; at != null && up < 3; up++, at = at.getParent()) {
+            javafx.scene.control.Tooltip t = Kept.tipOf(at);
+            if (t != null) return t.getText();
+        }
+        return null;
+    }
+
+    private Node labelled(String label) {
+        Node[] at = {null};
+        FrameBench.walk(frame.ui.rootMenu, n -> {
+            if (at[0] == null && PagePictures.shown(n) && n instanceof Labeled l && (label.equals(l.getText()) || (label + "  ›").equals(l.getText()))) at[0] = n;
+        });
+        return at[0];
+    }
+
+    /** A figure of the head pressed; false when it is no door. */
+    public boolean pressFigure(String label) throws Exception {
+        boolean[] there = {false};
+        frame.act(() -> {
+            Node at = labelled(label);
+            while (at != null && at.getOnMouseClicked() == null && at != frame.ui.rootMenu) at = at.getParent();
+            there[0] = at != null && at.getOnMouseClicked() != null && at != frame.ui.rootMenu;
+            if (there[0]) click(at);
+        });
+        return there[0];
+    }
+
+    /** The ladder's column of this place pressed ("later" is after the years'). */
+    public void column(int place) throws Exception {
+        frame.act(() -> {
+            Pieces.Columns[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof Pieces.Columns c) at[0] = c; });
+            List<Node> hits = new ArrayList<>();
+            for (Node k : at[0].getChildren()) if (k.getOnMouseClicked() != null) hits.add(k);
+            click(hits.get(place));
+        });
+    }
+
+    /** A line of the book as its rows name it, and one of its lines' page open. */
+    public static String lineName(ham.citybuildersim.Debt d) { return FinancesScreen.pieceName(d); }
+
     /** How many figures the page on show has for its head, drawn or not. */
     public int headsGiven() throws Exception { return frame.read(() -> frame.ui.financesScreen.figures(ham.citybuildersim.CityNeeds.measure(g, SummaryScreen.WORDS)).size()); }
 
@@ -315,6 +380,48 @@ public final class FinancesBench {
         });
         return there[0];
     }
+
+    /** The options that are rows on the page on show, in drawing order. */
+    public List<String> rowOptions() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            FrameBench.walk(frame.ui.rootMenu, n -> {
+                if (PagePictures.shown(n) && n instanceof javafx.scene.layout.HBox && n.getProperties().get(Settings.NAME) instanceof String name) out.add(name);
+            });
+            return out;
+        });
+    }
+
+    /** An option of a setting reached and pressed by the keyboard: false when Tab does not stop at it. */
+    public boolean enter(String option) throws Exception { return entered(Settings.NAME, option); }
+
+    /** ...and a row of a table. */
+    public boolean enterRow(String id) throws Exception { return entered(SheetTable.DOOR, id); }
+
+    private boolean entered(String key, String value) throws Exception {
+        boolean[] stops = {false};
+        frame.act(() -> {
+            Node[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n.isFocusTraversable() && value.equals(n.getProperties().get(key))) at[0] = n; });
+            stops[0] = at[0] != null;
+            if (at[0] != null) at[0].requestFocus();
+        });
+        if (stops[0]) frame.key(javafx.scene.input.KeyCode.ENTER);
+        return stops[0];
+    }
+
+    /** Enter pressed in the page's box. */
+    public void enterBox() throws Exception {
+        frame.act(() -> {
+            javafx.scene.control.TextField[] at = {null};
+            FrameBench.walk(frame.ui.rootMenu, n -> { if (at[0] == null && PagePictures.shown(n) && n instanceof javafx.scene.control.TextField f) at[0] = f; });
+            at[0].requestFocus();
+        });
+        frame.key(javafx.scene.input.KeyCode.ENTER);
+    }
+
+    /** The fund's chart over the last months (a range chip pressed), and the page drawn. */
+    public void fundRange(int months) throws Exception { frame.act(() -> { frame.ui.financesScreen.fundScreen.worthWindow.showRange(months); frame.ui.redraw(); }); }
 
     /** Words typed in the page's box. */
     public void type(String words) throws Exception {

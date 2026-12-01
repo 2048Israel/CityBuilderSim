@@ -3313,6 +3313,7 @@ public final class KeptBench {
             s.closeMaxText = "";
             s.closeFaceField = null;
             s.closeMaxField = null;
+            s.bondAsked = "";
             financesOpen(area, page);
         });
     }
@@ -3340,8 +3341,21 @@ public final class KeptBench {
         FinancesScreen s = ui.financesScreen;
         s.financeArea = area;
         s.financePage = page == null ? FinancesScreen.FINANCE_HOME : page;
+        s.bookYear = 0;
+        s.bookOn = false;
         s.fundScreen.security = null;
     }
+
+    /** The book opened on a calendar year's lines, or with `on` every line from it on, as a column of the ladder would (the next draw shows it). */
+    public void financesYear(int year, boolean on) {
+        FinancesScreen s = ui.financesScreen;
+        financesLine(null);
+        s.bookYear = year;
+        s.bookOn = on;
+    }
+
+    /** Words asked in the bonds' box, as typed (the next draw shows them). */
+    public void financesBondAsked(String words) { ui.financesScreen.bondAsked = words; }
 
     /** The pieces of paper on the city's books, as the book lists them (the desk sorts them by when they fall due). */
     public List<ham.citybuildersim.Debt> financesPieces() {

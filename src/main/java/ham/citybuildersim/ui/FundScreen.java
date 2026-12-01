@@ -1121,8 +1121,8 @@ final class FundScreen {
         FundView.RangeWalk walk = h.months() >= 2 && worthWindow.span() > 0
                 ? FundView.rangeWalk(h, FundView.rangeReturn(h, worthWindow.firstMonthShown(), worthWindow.lastMonthShown())) : null;
 
-        // Nothing in it and nothing ever put in, in the window: a line of zeros is no picture.
-        boolean bare = !Money.something(g.fundValue()) && (walk == null
+        // Nothing in it and nothing ever put in, in the window or before it: a line of zeros is no picture.
+        boolean bare = !Money.something(g.fundValue()) && !Money.something(g.getFund().getPutIn()) && !Money.something(g.getFund().getTakenOut()) && (walk == null
                 || !Money.something(walk.start()) && !Money.something(walk.putIn()) && !Money.something(walk.takenOut()) && !Money.something(walk.end()));
 
         /* ----- the hero: its worth, its return, what made it; the chart ----- */
@@ -1348,7 +1348,10 @@ final class FundScreen {
         card.getChildren().add(Kept.scope("find", () -> searchBox(holdingAsked, "Find a holding: a company, a coupon, a year", 360, typed -> {
             holdingAsked = typed;
             redraw();
-        }, () -> { if (ui.rootMenu != null) ui.rootMenu.requestFocus(); })));
+        }, () -> {
+            if (holdingAsked.isBlank() || !FinanceSheets.holdings(g, holdingAsked, false, open, this::fold, this::openSecurity).openFirst())
+                if (ui.rootMenu != null) ui.rootMenu.requestFocus();
+        })));
         SheetTable.Sheet sheet = FinanceSheets.holdings(g, holdingAsked, landed, open, this::fold, this::openSecurity);
         // Kept (KP5): a row is a scope keyed by the lot it shows; a table of other rows is the same table.
         card.getChildren().add(Kept.scope("table", () -> SheetTable.of(sheet, open.contains("fund:everyHolding"), () -> fold("fund:everyHolding"))));

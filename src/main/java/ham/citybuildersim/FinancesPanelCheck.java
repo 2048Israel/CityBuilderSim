@@ -30,7 +30,8 @@ import java.util.List;
  *      nothing is past the sheet's side, cut to an ellipsis, over other words or under the least type. At 1920 x 1080 and
  *      at the laptop's 1536 x 864; and a month lands on each.
  *
- *   2. EACH HEADLINE IS ITS GETTER, and the words it is drawn in are the getter's own: page by page, figure by figure.
+ *   2. EACH HEADLINE IS ITS GETTER, and the words it is drawn in are the getter's own: page by page, figure by figure. Its note
+ *      is written, whole where there is room, and what it means is said on hovering, in both forms (section 1's walk).
  *
  *   3. EACH TABLE ADDS UP: the rows of a column that has a total sum to it, and the total is the model's: the book, every
  *      issue (by business, by due date, a business opened), the fund's holdings, what it did.
@@ -40,7 +41,7 @@ import java.util.List;
  *
  *   5. WHAT THE FUND MADE IS WHAT ITS CHART SHOWS: over each range the worth at its start, what was put in, what was taken
  *      out and what was made come to the worth at its end, the made is the return's own, and the page writes all five; the
- *      chart opens on the worth alone.
+ *      chart opens on the worth alone. A fund emptied before the chart's window is not told that nothing was ever paid in.
  *
  *   6. DEBT SERVICE IS ONE MEASURE IN EVERY CITY: the same label first with paper and with none, on the take and with none.
  *
@@ -52,10 +53,18 @@ import java.util.List;
  *      and each opens its page.
  *
  *   9. FOUND, NOT SCROLLED FOR: words typed on the issues, on the bond's book and on the holdings keep the rows that have
- *      them and no others; a bond's row opens its book; a word nothing has says so.
+ *      them and no others; a year is the year a bond falls due, on both of the bonds' tables; a bond's row opens its book; a word
+ *      nothing has says so.
  *
  *  10. A LINE AND A COLUMN NOT WRITTEN FOR: a table takes a row with more figures than it has columns, one with fewer, a
  *      name longer than its column and a group of columns of its own, and fits.
+ *
+ *  11. A DOOR'S PAGE HAS WHAT THE DOOR NAMED, in the panel: a column of the ladder opens the book on its year's lines, every
+ *      one of them, "later" on every line from its first year, and a year with none on the next; the hub's OWED and COUPON
+ *      open the book and the debt service, as the wide strip's do.
+ *
+ *  12. BY THE KEYBOARD: every option of the hub's two long settings is one Tab stops at and Enter picks, in both forms; a
+ *      table's row opens on Enter; Enter in a box opens the first row it has found.
  */
 public class FinancesPanelCheck {
 
@@ -119,6 +128,8 @@ public class FinancesPanelCheck {
         settings();
         found();
         strange();
+        doors();
+        keyboard();
     }
 
     /* =====================================================================
@@ -230,6 +241,12 @@ public class FinancesPanelCheck {
                 fits(page + " wide, " + at);
             }
         }
+        for (String page : pages) {
+            b.open(page);
+            told(page + " in the panel");
+            b.wide();
+            told(page + " wide");
+        }
         b.frame.size(WINDOWS[0][0], WINDOWS[0][1]);
         for (String page : pages) {
             b.open(page);
@@ -239,6 +256,11 @@ public class FinancesPanelCheck {
             fits(page + " in the panel, a month on");
         }
         b.again();
+    }
+
+    static void told(String what) throws Exception {
+        List<String> untold = b.untold();
+        check("its figures' notes are written and their meanings said: " + what, untold.isEmpty(), untold.toString());
     }
 
     static void fits(String what) throws Exception {
@@ -570,6 +592,7 @@ public class FinancesPanelCheck {
             b.wide();
             fits(page + " of a town with little paper, wide");
         }
+        emptied();
         b.frame.shut();
         b = null;
         fresh();
@@ -578,6 +601,40 @@ public class FinancesPanelCheck {
     /* =====================================================================
        7: TWO RATES, TWO NAMES
        ===================================================================== */
+
+    /** How long after the fund is emptied its chart is read, and over how many months: the window starts after the emptying. */
+    static final int AFTER_EMPTIED = 14, SHOWN = 12;
+
+    /** Section 5's last part, on the town of section 6 that never had a fund: one put in and taken out again, before the chart's window. */
+    static void emptied() throws Exception {
+        out.println("\n--- 5: a fund emptied before its chart's window ---");
+        String never = "Nothing has been paid in";
+        for (boolean wide : new boolean[] {false, true}) {
+            on("finances-the-city-s-fund-portfolio", wide);
+            check("fixture: a town whose fund never had anything, and it says so" + (wide ? ", wide" : ", in the panel"), !Money.something(g.getFund().getPutIn()) && b.says(never));
+        }
+        quietly(() -> {
+            FollowBench.fx(() -> {
+                g.fundPayIn(Math.max(0, g.getCash()) * .1);
+                g.fundDrawOut(g.getFund().getCash());
+                return null;
+            });
+            for (int i = 0; i < AFTER_EMPTIED; i++) b.frame.month();
+            return null;
+        });
+        check("fixture: it was put in and taken out, and holds nothing", Money.something(g.getFund().getPutIn()) && Money.something(g.getFund().getTakenOut()) && !Money.something(g.fundValue()),
+                g.getFund().getPutIn() + " in, " + g.getFund().getTakenOut() + " out, " + g.fundValue() + " in it");
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            on("finances-the-city-s-fund-portfolio", wide);
+            b.fundRange(SHOWN);
+            FundView.RangeWalk w = b.fundWalk();
+            check("fixture: the chart's window starts after it" + form, w != null && !Money.something(w.putIn()) && !Money.something(w.takenOut()), String.valueOf(w));
+            check("it is not told that nothing was paid in" + form, !b.says(never));
+            check("...and its chart is there, with its older months" + form, b.fundChartLines().contains("fundValue"), b.fundChartLines().toString());
+            fits("a fund emptied" + form);
+        }
+    }
 
     static void rates() throws Exception {
         out.println("\n--- 7: two rates are two names ---");
@@ -652,7 +709,27 @@ public class FinancesPanelCheck {
         check("...with no totals row, whose totals are the whole market's", t.total() == null);
         b.type("no business is called this");
         check("a word no bond has says so", b.says("No bond has"));
-        b.type("");
+        // A year is the year a bond falls due, on both tables; the year all of them were sold finds none but those due in it.
+        CorporateBond one = market.getBonds().get(0);
+        int sold = CityCalendar.yearOf(one.issueMonth());
+        check("fixture: a bond sold in a year it does not fall due in", CityCalendar.yearOf(one.maturityMonth()) != sold);
+        for (String page : new String[] {"finances-the-bond-market-every-issue", "finances-the-bond-market-a-bond"}) {
+            on(page, true);
+            for (int year : new int[] {sold, CityCalendar.yearOf(one.maturityMonth())}) {
+                int due = 0;
+                for (CorporateBond c : market.getBonds()) if (CityCalendar.yearOf(c.maturityMonth()) == year) due++;
+                b.type(String.valueOf(year));
+                int got = b.tables().isEmpty() ? 0 : table().rows();
+                check("\"" + year + "\" finds the bonds that fall due in it, " + page, got == due, got + " of " + due);
+            }
+            String coupon = Money.pct2(one.coupon());
+            int same = 0;
+            for (CorporateBond c : market.getBonds()) if (Money.pct2(c.coupon()).contains(coupon)) same++;
+            b.type(coupon);
+            check("\"" + coupon + "\" finds the bonds of that coupon, " + page, table().rows() == same, table().rows() + " of " + same);
+            b.type("");
+        }
+        on("finances-the-bond-market-every-issue", true);
         check("no words is the whole table again", table().rows() == market.byIssuer().size());
         on("finances-the-bond-market-a-bond", true);
         CorporateBond small = null;
@@ -687,5 +764,100 @@ public class FinancesPanelCheck {
         close("...and its column still adds up to its rows", t.sums().get("figure"), 6);
         List<String> faults = b.faults();
         check("...and it fits", faults.isEmpty(), faults.toString());
+    }
+
+    /* =====================================================================
+       11: A DOOR'S PAGE HAS WHAT THE DOOR NAMED
+       ===================================================================== */
+
+    static void doors() throws Exception {
+        out.println("\n--- 11: a door's page has what the door named, in the panel ---");
+        DebtManager.Ladder ladder = g.getDebtManager().ladder(g.getMonth());
+        List<BookDesk.Line> lines = g.bookDesk().lines();
+        int withLines = 0, without = 0, beyond = 0;
+        for (int i = 0; i <= ladder.years().size(); i++) {
+            boolean later = i == ladder.years().size();
+            if (later && ladder.later() == null) continue;
+            int year = later ? ladder.later().fromYear() : ladder.years().get(i).fromYear();
+            List<Debt> due = new ArrayList<>();
+            int first = -1;
+            for (int k = 0; k < lines.size(); k++) {
+                int falls = CityCalendar.yearOf(lines.get(k).debt().getMaturityMonth());
+                if (!(later ? falls >= year : falls == year)) continue;
+                due.add(lines.get(k).debt());
+                if (first < 0) first = k;
+            }
+            on("finances", false);
+            b.column(i);
+            String what = later ? "later, from " + year : String.valueOf(year);
+            check("the column of " + what + " opens the book", b.at().startsWith("The book"), b.at());
+            List<String> words = b.words();
+            if (due.isEmpty()) {
+                without++;
+                check("...which says no line falls due in it", b.says("No line falls due in " + year));
+            } else {
+                withLines++;
+                if (first >= 6) beyond++;
+                List<String> missing = new ArrayList<>();
+                for (Debt d : due) if (!words.contains(FinancesBench.lineName(d))) missing.add(FinancesBench.lineName(d));
+                check("...which names every line that falls due in it (" + due.size() + ")", missing.isEmpty(), missing.toString());
+                check("...and none that does not", lines.stream().map(BookDesk.Line::debt).filter(d -> !due.contains(d)).map(FinancesBench::lineName)
+                        .filter(n -> due.stream().map(FinancesBench::lineName).noneMatch(n::equals)).noneMatch(words::contains));
+            }
+            fits("the book opened on " + what + ", in the panel");
+        }
+        check("fixture: a year with lines and a year with none", withLines > 0 && without > 0, withLines + " with, " + without + " without");
+        check("fixture: a year whose lines are past the six nearest", beyond > 0, lines.size() + " lines");
+        on("finances", false);
+        check("the hub's OWED opens the book", b.pressFigure("OWED") && b.at().startsWith("The book"), b.at());
+        on("finances", false);
+        check("the hub's COUPON opens the debt service", b.pressFigure("COUPON") && b.at().equals("The position › Debt service"), b.at());
+        on("finances-the-book-every-piece", false);
+        check("the book opened by its own door is on the nearest again", b.says("THE NEAREST TO FALL DUE"));
+    }
+
+    /* =====================================================================
+       12: BY THE KEYBOARD
+       ===================================================================== */
+
+    static void keyboard() throws Exception {
+        out.println("\n--- 12: by the keyboard ---");
+        Rollover.Mode rolls = g.getRolloverMode();
+        TreasuryFund.RescueMode saves = g.getRescueMode();
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            on("finances", wide);
+            List<String> options = b.rowOptions();
+            java.util.Set<Rollover.Mode> modes = java.util.EnumSet.noneOf(Rollover.Mode.class);
+            java.util.Set<TreasuryFund.RescueMode> rescues = java.util.EnumSet.noneOf(TreasuryFund.RescueMode.class);
+            for (String option : options) {
+                check("Tab stops at \"" + option + "\"" + form, b.enter(option));
+                modes.add(g.getRolloverMode());
+                rescues.add(g.getRescueMode());
+            }
+            check("Enter picks every mode of the rollover" + form, modes.size() == Rollover.Mode.values().length, modes.toString());
+            check("...and every way a failed bank is met" + form, rescues.size() == TreasuryFund.RescueMode.values().length, rescues.toString());
+        }
+        FollowBench.fx(() -> {
+            g.setRolloverMode(rolls);
+            g.setRescueMode(saves);
+            return null;
+        });
+        CorporateBond small = null;
+        for (CorporateBond c : g.getBondMarket().getBonds()) if (small == null || c.face() < small.face()) small = c;
+        for (boolean wide : new boolean[] {false, true}) {
+            String form = wide ? ", wide" : ", in the panel";
+            on("finances-the-bond-market-a-bond", wide);
+            b.type("#" + largest().id());
+            b.enterBox();
+            check("Enter in the picker's box opens the first bond found" + form, b.head("bond.face") != null && same(b.head("bond.face").raw(), largest().face()));
+            b.type("#" + small.id());
+            check("a found bond's row opens its book on Enter" + form, b.enterRow("bond:" + small.id()) && same(b.head("bond.face").raw(), small.face()));
+        }
+        on("finances-the-city-s-fund-portfolio", true);
+        FundView.Position p = FundView.positions(g).get(0);
+        b.type(p.name());
+        b.enterBox();
+        check("Enter in the holdings' box opens the first holding found", b.head("sec.price") != null, b.at());
     }
 }

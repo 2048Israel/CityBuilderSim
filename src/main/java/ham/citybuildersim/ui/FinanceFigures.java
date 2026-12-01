@@ -26,18 +26,31 @@ final class FinanceFigures {
 
     /**
      * One figure: what it is asked by, its label, the model's figure behind it, its words, its note, its colour, what
-     * hovering says, and the page a click opens (area null: none).
+     * hovering says, the page a click opens (area null: none), and its note in full where a fifth of the panel has no
+     * room for it (null: the note is the whole of it). The wide strip writes the whole note; the panel has it in the tip.
      */
-    record Fig(String id, String label, double raw, String value, String note, String tone, String tip, String area, String page) {
+    record Fig(String id, String label, double raw, String value, String note, String tone, String tip, String area, String page, String whole) {
+        Fig(String id, String label, double raw, String value, String note, String tone, String tip, String area, String page) {
+            this(id, label, raw, value, note, tone, tip, area, page, null);
+        }
+
         static Fig of(String id, String label, double raw, String value, String note) {
             return new Fig(id, label, raw, value, note, Palette.TEXT_HEAD, null, null, null);
         }
 
-        Fig in(String tone) { return new Fig(id, label, raw, value, note, tone, tip, area, page); }
+        Fig in(String tone) { return new Fig(id, label, raw, value, note, tone, tip, area, page, whole); }
 
-        Fig to(String tip, String area, String page) { return new Fig(id, label, raw, value, note, tone, tip, area, page); }
+        Fig to(String tip, String area, String page) { return new Fig(id, label, raw, value, note, tone, tip, area, page, whole); }
 
-        Fig tip(String tip) { return new Fig(id, label, raw, value, note, tone, tip, area, page); }
+        Fig tip(String tip) { return new Fig(id, label, raw, value, note, tone, tip, area, page, whole); }
+
+        Fig inFull(String whole) { return new Fig(id, label, raw, value, note, tone, tip, area, page, whole); }
+
+        /** The note where there is room for it: the wide strip's. */
+        String wideNote() { return whole != null ? whole : note == null ? "" : note; }
+
+        /** What hovering says in the panel: the tip, or the whole note of one shortened there; null for neither. */
+        String panelTip() { return tip != null ? tip : whole == null ? null : FinancesScreen.upFirst(whole) + "."; }
     }
 
     private static Fig money(String id, String label, double raw, String note) { return Fig.of(id, label, raw, Money.money(raw), note); }
@@ -93,10 +106,12 @@ final class FinanceFigures {
         int left = soonest == null ? 0 : soonest.getMaturityMonth() - g.getMonth();
         return List.of(
                 money("treasury", "TREASURY", g.getCash(), g.hasTreasuryMonth() ? "banked " + Money.signed(g.getTreasuryChange(), false) : "no month closed yet").in(treasuryTone),
-                money("owed", "OWED", principal, principal < Money.NOTHING ? "no paper owed" : annual > 0 ? "at face, " + FinancesScreen.pc(principal / annual) + " of GDP" : "the paper at face").in(owedTone),
+                money("owed", "OWED", principal, principal < Money.NOTHING ? "no paper owed" : annual > 0 ? "the paper at face, " + FinancesScreen.pc(principal / annual) + " of GDP" : "the paper at face, no output yet").in(owedTone)
+                        .to("The book: every piece of paper, and what each would cost to retire", "The book", null),
                 yourRate(g),
                 money("coupon", "COUPON", coupon, revenue > 0 ? String.format("%.1f%% of a month's take", coupon / revenue * 100) : "nothing came in")
-                        .in(band >= 2 ? Palette.BAD : band == 1 ? Palette.WARN : Palette.TEXT_HEAD),
+                        .in(band >= 2 ? Palette.BAD : band == 1 ? Palette.WARN : Palette.TEXT_HEAD)
+                        .to("Debt service: what the paper costs against what the city takes in", "The position", "Debt service"),
                 soonest == null ? Fig.of("due", "NEXT DUE", 0, "nothing", "no city debt").in(Palette.TEXT_SPENT)
                         : money("due", "NEXT DUE", soonest.getOustandingPrincipal(), CityCalendar.until(g.getMonth(), soonest.getMaturityMonth())).in(FinancesScreen.urgency(left)));
     }
@@ -242,11 +257,12 @@ final class FinanceFigures {
                         p.putIn() > 0 ? "on " + Money.money(p.putIn()) + " put in" : "nothing put in yet", FinanceSheets.gainTone(p.gain()),
                         "Its worth, plus all it has paid out, less all that was put in: what every year of it has made, the dividends, coupons and lending fees with the prices.", null, null),
                 money("fund.cash", "ITS CASH", p.cash(), p.reserved() > 0 ? Money.money(p.reserved()) + " held for your orders" : "it earns nothing"),
-                // The whole notes are in the tips: a fifth of the panel holds two lines of them.
+                // A fifth of the panel holds two lines of a note: the whole ones are the wide strip's, and in the panel the tips'.
                 new Fig("fund.income", "INCOME LAST MONTH", p.incomeLastMonth(), Money.money(p.incomeLastMonth()),
-                        FundScreen.INCOME_KINDS.equals(h.incomeNote()) ? "dividends, coupons" : h.incomeNote(), Palette.TEXT_HEAD, FinancesScreen.upFirst(FundScreen.INCOME_KINDS) + ".", null, null),
+                        FundScreen.INCOME_KINDS.equals(h.incomeNote()) ? "dividends, coupons" : h.incomeNote(), Palette.TEXT_HEAD, FinancesScreen.upFirst(FundScreen.INCOME_KINDS) + ".", null, null)
+                        .inFull(h.incomeNote()),
                 new Fig("fund.paid", "PAID THE TREASURY", p.transferLastMonth(), Money.money(p.transferLastMonth()), h.transferTone() == null ? "last month" : "not all of it",
-                        h.transferTone() == null ? Palette.TEXT_HEAD : h.transferTone(), FinancesScreen.upFirst(h.transferNote()) + ".", null, null));
+                        h.transferTone() == null ? Palette.TEXT_HEAD : h.transferTone(), null, null, null).inFull(h.transferNote()));
     }
 
     /** A security's page: its price, what the fund holds of it at its mark, and what it has made on it. */
@@ -263,7 +279,7 @@ final class FinanceFigures {
             all += p.totalReturn();
         }
         List<Fig> out = new ArrayList<>();
-        out.add(new Fig("sec.price", "PRICE", s.raw(), s.price(), null, Palette.TEXT_HEAD, s.priceNote(), null, null));
+        out.add(new Fig("sec.price", "PRICE", s.raw(), s.price(), null, Palette.TEXT_HEAD, null, null, null).inFull(s.priceNote()));
         out.add(money("sec.worth", "YOU HOLD", worth, held ? "at cost " + Money.money(cost) : "none of it"));
         out.add(new Fig("sec.unrealized", "UNREALIZED", unrealized, Money.signed(unrealized, false), held && cost > 0 ? FinanceSheets.ofCarried(unrealized / cost) : "", FinanceSheets.gainTone(unrealized), null, null, null));
         out.add(new Fig("sec.all", "MADE IN ALL", all, Money.signed(all, false), "with what it paid", FinanceSheets.gainTone(all), null, null, null));

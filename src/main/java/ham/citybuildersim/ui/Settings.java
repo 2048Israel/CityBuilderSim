@@ -93,6 +93,7 @@ final class Settings {
         Kept.give(option.onMouseEnteredProperty(), e -> option.setStyle(rest + Palette.CONTROL + ";"));
         Kept.give(option.onMouseExitedProperty(), e -> option.setStyle(rest + lies + ";"));
         Kept.give(option.onMouseClickedProperty(), e -> pick.accept(name));
+        Pieces.keyed(option, () -> pick.accept(name));
         if (tip != null) {
             Tooltip t = Kept.tip(option, tip, 250);
             t.setWrapText(true);

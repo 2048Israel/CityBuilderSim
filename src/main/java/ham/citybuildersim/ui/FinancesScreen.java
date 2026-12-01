@@ -100,6 +100,8 @@ final class FinancesScreen {
         lineOpen = null;
         closeFromLine = false;
         bookBondId = -1;
+        bookYear = 0;
+        bookOn = false;
         bondAsked = "";
         fundAsk = 0;
         fundScreen.leaveCity();
@@ -378,6 +380,10 @@ final class FinancesScreen {
     /** Where the page is to be scrolled to once it is drawn: LADDER or RESCUE on the hub, a piece of paper or a calendar year on The book; null for the top. */
     private Object scrollTarget;
 
+    /** The calendar year whose lines the panel's book lists (0: the nearest to fall due), and whether it lists every line from it on. */
+    int bookYear;
+    boolean bookOn;
+
     /** The nodes a door on this tab can scroll to, by the same keys, as the page draws them. */
     private final java.util.Map<Object, Node> targets = new java.util.HashMap<>();
 
@@ -402,7 +408,15 @@ final class FinancesScreen {
      * and NEXT DUE's rows come in here, so a door lands where it says rather
      * than on whatever page was last open.
      */
-    void open(String area, String page, Object anchor) {
+    void open(String area, String page, Object anchor) { open(area, page, anchor, false); }
+
+    /** ...the book opened on a year of the ladder (UX11): that calendar year's lines, or with `on` every line from it on. */
+    void openYear(int year, boolean on) { open("The book", null, year, on); }
+
+    private void open(String area, String page, Object anchor, boolean on) {
+        // The panel's book lists the year a door named; its wide table has every line and scrolls to it.
+        bookYear = "The book".equals(area) && anchor instanceof Integer y ? y : 0;
+        bookOn = on && bookYear > 0;
         financeArea = area;
         financePage = page == null ? FINANCE_HOME : page;
         // A door to Borrow at home or abroad carries the amount across from the other, as its switch does (UX15).
@@ -607,7 +621,13 @@ final class FinancesScreen {
         for (int i = 0; i < cells.length; i++) {
             FinanceFigures.Fig f = figs.get(i);
             Runnable go = doorOf(f);
-            cells[i] = limitCell(f.label(), f.value(), f.note(), f.tone(), go == null ? null : f.tip() == null ? f.label() : f.tip(), go);
+            cells[i] = limitCell(f.label(), f.value(), f.wideNote(), f.tone(), go == null ? null : f.tip() == null ? f.label() : f.tip(), go);
+            // A cell that is no door says its figure's meaning too: limitCell's own tip is a door's.
+            if (go == null && f.tip() != null) {
+                javafx.scene.control.Tooltip t = Kept.tip(cells[i], f.tip(), 250);
+                t.setWrapText(true);
+                t.setMaxWidth(Pieces.POPOVER_WIDTH);
+            }
         }
         return vitalsBar(cells);
     }
@@ -694,9 +714,9 @@ final class FinancesScreen {
 
     /** The tab's (i): what the hub is, in a breath. */
     static final String HEAD_INFO = "What the city owes, when it falls due, and what it does when it does. "
-            + "The ladder is every payment the city's paper still asks - coupons and principal - a column a "
-            + "calendar year; NEXT DUE is the next five pieces. Under them, the two settings the treasury runs "
-            + "by itself, and the six areas, each a card that opens.";
+            + "First the doors, one to each of the tab's pages. The ladder is every payment the city's paper still "
+            + "asks - coupons and principal - a column a calendar year; NEXT DUE is the next pieces to fall due. "
+            + "Under them, the two settings the treasury runs by itself.";
 
     /** Each area's (i), in AREAS' order: the landing's blurbs until 0.7.32 (the spec's T2), with what the card shows. */
     static final String[] AREA_INFO = {
@@ -1430,14 +1450,14 @@ final class FinancesScreen {
             cols.add(new Column(String.valueOf(year), sub, say ? d(r.total()) : null, rungParts(r, extraColour), false,
                     heaviest ? "heaviest" : null, wall ? Palette.BAD : Palette.TEXT_LABEL,
                     rungTip(r, revenueYear, extraName) + (wall ? ": " + WALL_WORDS : ""),
-                    () -> open("The book", null, year)));
+                    () -> openYear(year, false)));
         }
         if (ladder.later() != null) {
             DebtManager.Rung r = ladder.later();
             int year = r.fromYear();
             // Its figure under its name: the last year's "heaviest" was drawn over it (UX11).
             cols.add(new Column("later", d(r.total()), null, rungParts(r, extraColour), true, null, null,
-                    rungTip(r, 0, extraName), () -> open("The book", null, year), broken));
+                    rungTip(r, 0, extraName), () -> openYear(year, true), broken));
         }
         return columns(cols, scale, 0, height);
     }
@@ -3435,16 +3455,36 @@ final class FinancesScreen {
     /** How many of the book's lines the panel names. */
     static final int NEAREST = 6;
 
-    /** THE NEAREST: the book's first lines to fall due, in the panel - their names, what is left of them, their face, and what closing each would book -, and the way to the whole table (UX11). */
+    /**
+     * THE NEAREST: the book's first lines to fall due, in the panel - their names, what is left of them, their face, and what closing each would book -,
+     * and the way to the whole table (UX11). Opened on a year of the ladder, that year's lines in their place, every one of them, and the way back.
+     */
     VBox nearestCard(BookDesk desk) {
         List<BookDesk.Line> lines = desk.lines();
-        int shown = Math.min(NEAREST, lines.size());
-        VBox card = card(caption("THE NEAREST TO FALL DUE", deskInfo()));
-        for (int i = 0; i < shown; i++) {
-            BookDesk.Line l = lines.get(i);
+        List<BookDesk.Line> due = new ArrayList<>();
+        for (BookDesk.Line l : lines) {
+            int year = CityCalendar.yearOf(l.debt().getMaturityMonth());
+            if (year == bookYear || bookOn && year > bookYear) due.add(l);
+        }
+        boolean some = bookYear > 0 && !due.isEmpty();
+        // A year the paper only pays coupons in has no line of its own: the next to fall due after it, as the wide table scrolls to.
+        boolean bare = bookYear > 0 && due.isEmpty();
+        if (!some) {
+            for (BookDesk.Line l : lines) if (!bare || CityCalendar.yearOf(l.debt().getMaturityMonth()) > bookYear) due.add(l);
+            due = due.subList(0, Math.min(NEAREST, due.size()));
+        }
+        VBox card = card(caption(some ? "FALLING DUE " + (bookOn ? "FROM " + bookYear + " ON" : "IN " + bookYear) : bare ? "THE NEXT AFTER " + bookYear : "THE NEAREST TO FALL DUE", deskInfo()));
+        if (bare) card.getChildren().add(Kept.scope("bare", () -> line("No line falls due in " + bookYear + ": what the city pays in it is coupons.")));
+        double face = 0;
+        for (BookDesk.Line l : due) {
+            face += l.face();
             card.getChildren().add(Kept.scope(l.debt(), () -> nearestRow(l)));
         }
+        double listed = face;
+        int n = due.size();
+        if (some) card.getChildren().add(Kept.scope("year", () -> PanelPieces.line(n + (n == 1 ? " line" : " lines"), Money.money(listed) + " at face", null, true)));
         card.getChildren().add(Kept.scope("total", () -> PanelPieces.line("The book", Money.money(desk.face()) + " at face", null, true)));
+        if (bookYear > 0) card.getChildren().add(Kept.scope("nearest", () -> door("The nearest to fall due", Palette.ACCENT, () -> open("The book", null, null))));
         card.getChildren().add(Kept.scope("wide", () -> PanelPieces.openWide(ui, lines.size() + (lines.size() == 1 ? " line" : " lines") + ", each with its price, its yield and what closing it would book",
                 "If closed now, the whole book: " + gainOf(desk.ifClosedNow(), desk.ifClosedNowShare()).both())));
         return card;
@@ -3476,6 +3516,7 @@ final class FinancesScreen {
         Kept.give(row.onMouseEnteredProperty(), e -> row.setStyle(rest + " -fx-background-color: " + Palette.CONTROL + ";"));
         Kept.give(row.onMouseExitedProperty(), e -> row.setStyle(rest));
         Kept.give(row.onMouseClickedProperty(), e -> openLine(debt));
+        keyed(row, () -> openLine(debt));
         targets.put(debt, row);
         targets.putIfAbsent(CityCalendar.yearOf(debt.getMaturityMonth()), row);
         return row;
@@ -6138,12 +6179,14 @@ final class FinancesScreen {
     /** How the issues are laid, as the switch has them. */
     static final String[] ISSUES_BY = {"By business", "By due date"};
 
-    /** The box a bond is found with. */
-    private javafx.scene.control.TextField bondBox(double wide) {
-        return searchBox(bondAsked, "Find a bond: a business, its number, a year", wide, typed -> {
+    /** The box a bond is found with; Enter opens the first of those it has found (`found`: the table it is over). */
+    private javafx.scene.control.TextField bondBox(double wide, java.util.function.Supplier<SheetTable.Sheet> found) {
+        return searchBox(bondAsked, "Find a bond: business, #number, coupon, year due", wide, typed -> {
             bondAsked = typed;
             showFinanceMenu();
-        }, () -> { if (ui.rootMenu != null) ui.rootMenu.requestFocus(); });
+        }, () -> {
+            if (bondAsked.isBlank() || !found.get().openFirst()) if (ui.rootMenu != null) ui.rootMenu.requestFocus();
+        });
     }
 
     /** EVERY ISSUE as a table (UX11, mockup 3): a business a row that opens to its bonds, or every bond by its date, found by a word, the market's totals under them. */
@@ -6154,9 +6197,10 @@ final class FinancesScreen {
             else open.remove(EVERY_BOND);
             showFinanceMenu();
         });
-        HBox top = Kept.row(14, Kept.scope("find", () -> bondBox(360)), by);
+        java.util.function.Supplier<SheetTable.Sheet> found = () -> FinanceSheets.issues(g, bondAsked, flat, open, this::foldRow, this::openBondBook);
+        HBox top = Kept.row(14, Kept.scope("find", () -> bondBox(360, found)), by);
         top.setAlignment(Pos.CENTER_LEFT);
-        SheetTable.Sheet sheet = FinanceSheets.issues(g, bondAsked, flat, open, this::foldRow, this::openBondBook);
+        SheetTable.Sheet sheet = found.get();
         VBox card = card(caption("EVERY ISSUE", PRICES_INFO, hint("a click on a business opens its bonds · a click on a bond opens its book")), top);
         card.getChildren().add(Kept.scope("sheet", () -> SheetTable.of(sheet, open.contains("bonds:all"), () -> foldRow("bonds:all"))));
         if (sheet.lines() == 0) card.getChildren().add(Kept.scope("nothing", () -> line("No bond has \"" + bondAsked.trim() + "\" in its name.")));
@@ -6320,13 +6364,14 @@ final class FinancesScreen {
     /** THE BOND: the one on show, and a box and a table to pick another from (UX11; twelve chips of 173 until then). */
     private VBox pickCard(Game g, CorporateBond b) {
         boolean asked = !bondAsked.isBlank();
-        VBox card = card(caption("WHICH BOND", "Every bond the businesses have out, the largest first. Type a business, a number (\"#142\"), a coupon's line or the year it falls due."));
+        VBox card = card(caption("WHICH BOND", "Every bond the businesses have out, the largest first. Type a business, a number (\"#142\"), a coupon (\"5.25%\") or the year it falls due; Enter opens the first found."));
         if (narrow()) {
             card.getChildren().add(Kept.scope("now", () -> PanelPieces.line(FinanceSheets.bondName(b), "due " + CityCalendar.formatShort(b.maturityMonth()), null, false)));
         }
-        card.getChildren().add(Kept.scope("find", () -> bondBox(narrow() ? PanelPieces.CARD_WIDE : 420)));
+        java.util.function.Supplier<SheetTable.Sheet> found = () -> FinanceSheets.bondPicker(g, bondAsked, b.id(), this::openBondBook);
+        card.getChildren().add(Kept.scope("find", () -> bondBox(narrow() ? PanelPieces.CARD_WIDE : 420, found)));
         if (narrow() && !asked) return card;
-        SheetTable.Sheet sheet = FinanceSheets.bondPicker(g, bondAsked, b.id(), this::openBondBook);
+        SheetTable.Sheet sheet = found.get();
         if (sheet.lines() == 0) {
             card.getChildren().add(Kept.scope("nothing", () -> line("No bond has \"" + bondAsked.trim() + "\" in its name.")));
             return card;
