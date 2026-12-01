@@ -77,7 +77,9 @@ city builds on the ground it has.
   13,224,554 boxes compared; the worst m3012, (3,-4), 27 of 22,636. Replayed from its inputs: (-6,4) at m2010, 2012 and 2013 (4, 12
   and 4 boxes gone, all on newly mined plots; 1, 10 and 3 built again, all on the field) and (3,-4) at m3005, 3008 and 3011 (3, 25 and
   9 gone on mined plots, 3, 25 and 9 built again, 19 and 9 of the last two on the field; the other 24 of m3005 left a freight
-  yard's ground, MF1, which the watch counts apart). M3012LINE
+  yard's ground, MF1, which the watch counts apart). m3012's district was not
+  captured (the capture kept six months, and its rerun never had the box to itself); its 27 boxes are of the same district and class,
+  and the branch's run shows 0.
 - **The branch, the same 4,000 months on the box, beside other checks: 0 boxes moved** of 13,224,458 ("the layout, watched (CL3):
   ... 0 moved outside the spill's districts"); 88 boxes left a mine's ground, 0 of them built on a field again; 171 left a run's
   (157 on main: the layouts differ where the boxes a mine moved went on). The only finding is main's own, "industry stands farther
@@ -92,7 +94,12 @@ city builds on the ground it has.
   against 7,788.
 - **The trace cannot move, and did not:** the two runs' eight trace CSVs (month, borrow, house, pop, bank, bonds, build, labour) are
   byte-identical over all 4,000 months (the two were cut from the same main; only the plan, the watch and the harnesses differ).
-- PICK
+- **The pick, on the merged tree: green but for main's known reds.** `--fast` exit 0 over 0.9.245, 0.9.246 and 0.9.247 (HO1). The
+  pick's 119 harnesses ran on the box in chunks, between its dry runs (the batches' dry runs kept stopping a 35-minute run): four
+  chunks of 20 over 0.9.245 and 0.9.246, "known red only" each (2, 2, 4 and 2 harnesses), then the other 39 with MapCheck over 0.9.247,
+  "known red only, 5 harnesses", exit 3. Over 0.9.247 the pick is 121 of 291: BooksPanelCheck and PanelPagesCheck (new with
+  0.9.246) passed there too (exit 0). Before the merges, over 0.9.244, the pick's 118 of 286 ran whole: "known red only, 14 harnesses". The
+  pick's review line: "not needed - no money, saves or threading in the diff".
 
 ## For the manual
 
