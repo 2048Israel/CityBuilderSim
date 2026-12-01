@@ -1307,10 +1307,38 @@ final class SectorScreen {
     static VBox ratioColumn(double pref, double max, String title, Node... rows) {
         return Kept.scope("ratioColumn", () -> {
             VBox c = Kept.column(8, head(title, null, null));
-            for (Node n : rows) if (n != null) c.getChildren().add(n);
-            c.setMinWidth(260);
-            c.setPrefWidth(pref);
-            c.setMaxWidth(max);
+            boolean narrow = StatementView.narrow();
+            List<Node> pair = new ArrayList<>();
+            List<String> none = new ArrayList<>();
+            StringBuilder why = new StringBuilder();
+            for (Node n : rows) {
+                if (n == null) continue;
+                Object mark = n.getProperties().get(RATIO);
+                if (mark instanceof String[] missing) {
+                    none.add(missing[0].toLowerCase());
+                    if (missing[1] != null) why.append(why.length() == 0 ? "" : "\n\n").append(missing[0]).append(": ").append(missing[1]);
+                } else if (narrow && mark != null) {
+                    pair.add(n);
+                } else {
+                    c.getChildren().add(n);
+                }
+            }
+            // In the panel (UX10) the ratios two abreast, in the column's whole width.
+            if (!pair.isEmpty()) c.getChildren().add(Kept.scope("pairs", () -> {
+                GridPane two = equalColumns(2, Palette.GAP_SECTION);
+                two.setVgap(6);
+                for (int i = 0; i < pair.size(); i++) two.add(pair.get(i), i % 2, i / 2);
+                return two;
+            }));
+            if (!none.isEmpty()) c.getChildren().add(Kept.scope("none", () -> {
+                HBox line = Kept.row(Palette.GAP, caption("none this month: " + String.join(", ", none), Palette.TEXT_MUTED));
+                if (why.length() > 0) line.getChildren().add(Kept.scope("why", () -> infoButton(why.toString(), true)));
+                line.setAlignment(Pos.CENTER_LEFT);
+                return line;
+            }));
+            c.setMinWidth(narrow ? PanelPieces.WIDE : 260);
+            c.setPrefWidth(narrow ? PanelPieces.WIDE : pref);
+            c.setMaxWidth(narrow ? PanelPieces.WIDE : max);
             c.setStyle("-fx-padding: 12 14 12 14; -fx-background-color: " + Palette.PANEL + "; -fx-background-radius: 8;");
             return c;
         });
@@ -1333,6 +1361,13 @@ final class SectorScreen {
             k.setAlignment(Pos.CENTER_LEFT);
             return k;
         });
+    }
+
+    /** What is handed it, side by side and wrapping. */
+    static javafx.scene.layout.FlowPane flowOf(double gap, Node... what) {
+        javafx.scene.layout.FlowPane f = Kept.flow(gap, 2);
+        f.getChildren().addAll(what);
+        return f;
     }
 
     /** A bar's key, wrapping. */
@@ -1945,8 +1980,16 @@ final class SectorScreen {
 
     /** A ratio's row, a scope keyed by its name (KP4): a ratio that comes and goes with the month's figures shifts no other row's nodes. */
     private static HBox ratio(String name, String value, String colour, String info) {
-        return Kept.scope("ratio:" + name, () -> ratioRow(name, value, colour, info));
+        return Kept.scope("ratio:" + name, () -> {
+            HBox row = ratioRow(name, value, colour, info);
+            // A ratio there is none of this month is no pill (UX10): ratioColumn() names it on one line with its reason.
+            row.getProperties().put(RATIO, "—".equals(value) ? new String[] {name, info} : "");
+            return row;
+        });
     }
+
+    /** A ratio row's mark, for ratioColumn(): its name and its (i) when there is none of it this month, else "". */
+    private static final String RATIO = "cbs.ratio";
 
     /** The waterfall's steps: revenue, each cost down to what it kept, the statement's subtotals between them (D14); a bar with a note opens it in the Statement view. */
     List<Step> incomeSteps(Sector sector, SectorStatements.Table t, SectorBooks.SectorMonth now) {
@@ -2160,11 +2203,12 @@ final class SectorScreen {
 
         // The sheet, on one scale.
         String[] ownsColours = { Palette.BUSINESS_LIGHT, Palette.BUSINESS, Palette.BUSINESS_DARK,
-                Palette.RAMP_REST, Palette.ORE, Palette.TEXT_SPENT, Palette.MONEY_LIGHT };
+                Palette.RAMP_REST, Palette.ORE, Palette.TEXT_SPENT, Palette.MONEY_LIGHT, Palette.MONEY_DARK };
         String[] ownsNames = { "cash", "stock", "land", "buildings", "held abroad", "other businesses' bonds",
-                "owed by the shops" };
+                "owed by the shops", "borrowing costs to expense" };
+        // Every part of totalAssets() (UX10: the last was left out, and the bar was shorter than its total).
         double[] owns = { Math.max(0, now.cash()), now.inventory(), now.land(), now.buildings(),
-                now.foreignAssets(), now.bondAssets(), now.tradeReceivables() };
+                now.foreignAssets(), now.bondAssets(), now.tradeReceivables(), now.borrowingCostsToExpense() };
         double equity = now.equity();
         double scale = Math.max(Math.max(0, now.totalAssets()), now.totalLiabilities() + Math.max(0, equity));
         List<Segment> ownParts = new ArrayList<>();
@@ -2207,7 +2251,11 @@ final class SectorScreen {
         String[] ids = { SectorStatements.TOTAL_ASSETS, SectorStatements.TOTAL_LIABILITIES, SectorStatements.TOTAL_EQUITY,
                 SectorStatements.CASH };
         double[] n = nows(t, ids), p = thens(t, ids);
-        page.getChildren().add(Kept.scope("short", () -> StatementView.beside(StatementView.inShort(
+        // In the panel (UX10, mockup 2) the sheet in two columns, its moves on a line, and its ratios under it.
+        if (StatementView.narrow()) {
+            page.getChildren().add(Kept.scope("two", () -> panel.sheet(now, then, t.thenKnown())));
+            page.getChildren().add(Kept.scope("ratios", () -> balanceRatios(sector, t, now, then)));
+        } else page.getChildren().add(Kept.scope("short", () -> StatementView.beside(StatementView.inShort(
                 new String[] { "What it owns", "What it owes", "Owners' equity", "Cash", "Loans and bonds" },
                 new double[] { n[0], n[1], n[2], n[3], now.bondsPayable() },
                 new double[] { p[0], p[1], p[2], p[3], then.bondsPayable() }, t.thenKnown(),
@@ -2269,25 +2317,70 @@ final class SectorScreen {
     Node equityBridge(SectorBooks.SectorMonth now, SectorBooks.SectorMonth then) {
         SectorStatements.Table eq = SectorStatements.equity(now, then);
         if (eq == null) return null;
-        List<Step> steps = new ArrayList<>();
-        steps.add(fallTotal("At the start", eq.now(SectorStatements.EQ_START)));
+        double start = eq.now(SectorStatements.EQ_START), end = eq.now(SectorStatements.EQ_END);
         // ...its owners' three lines (the founders' shares move nothing in all), and the prices and the rest (R6).
         double[] moves = { eq.now(SectorStatements.EQ_PROFIT), eq.now(SectorStatements.EQ_OUTSIDE),
                 eq.now(SectorStatements.EQ_ISSUED) + eq.now(SectorStatements.EQ_PAID) + eq.now(SectorStatements.EQ_BOUGHT),
                 SectorStatements.revaluedTotal(eq) + eq.now(SectorStatements.EQ_REVALUED) };
         String[] names = { "Its profit", "Outside its trading", "Its owners", "Revalued, and the rest" };
-        for (int i = 0; i < moves.length; i++) {
-            if (Math.abs(toDollars(moves[i])) < .5) continue;
-            steps.add(Step.of(names[i], moves[i], moves[i] >= 0 ? Palette.REVENUE_RAMP[2] : Palette.SPENDING_RAMP[2]));
-        }
-        steps.add(fallTotal("At the end", eq.now(SectorStatements.EQ_END)));
-        Waterfall fall = waterfall(steps, SectorScreen::m, 0, 150);
+        // Its steps on a scale of their own (UX10, mockup 2): between two bars of what it is worth a month's move drew as a hairline.
+        double most = 0;
+        for (double v : moves) most = Math.max(most, Math.abs(v));
+        final double scale = most;
+        VBox walk = Kept.scope("walk", () -> {
+            VBox w = Kept.column(5, bridgeEnd("At the start", m(start), "the steps on their own scale: the middle is no change", false));
+            for (int i = 0; i < moves.length; i++) {
+                final int at = i;
+                if (Math.abs(toDollars(moves[i])) < .5) continue;
+                w.getChildren().add(Kept.scope(names[i], () -> bridgeStep(names[at], moves[at], scale)));
+            }
+            double move = end - start;
+            w.getChildren().add(Kept.scope("end", () -> bridgeEnd("At the end", m(end), Math.abs(toDollars(move)) < .5 ? "no change on the month"
+                    : (move > 0 ? "up " : "down ") + m(Math.abs(move)) + " on the month", true)));
+            return w;
+        });
         return card(head("ITS EQUITY THIS MONTH", "Its owners' equity at the start of the month and at its end, and what "
                 + "moved it: its profit; what reached it outside its trading (the subsidy, the interest on its till and "
                 + "its bonds, what its lenders forgave or wrote off, a theft); what its owners put in, were paid and had "
                 + "bought back; and what the model revalued - the stock at today's price, the land and the buildings "
                 + "at today's prices, what it holds abroad - with anything else no line names. The Statement view sets "
-                + "it out as the statement of changes in equity, its share capital in a column of its own.", null), fall);
+                + "it out as the statement of changes in equity, its share capital in a column of its own.", null), walk);
+    }
+
+    /** How wide a bridge's names are, and its figures. */
+    private static final double BRIDGE_NAME = 140, BRIDGE_FIGURE = 84;
+
+    /** One end of the bridge: its name, what is said beside it, and the figure, over a rule when it is the total. */
+    private static HBox bridgeEnd(String name, String figure, String says, boolean total) {
+        return Kept.scope("bridgeEnd:" + name, () -> {
+            Label n = Kept.label(name);
+            n.setStyle(total ? Palette.strong(Palette.SIZE_BODY, Palette.TEXT_HEAD) : Palette.words(Palette.SIZE_BODY, Palette.TEXT_LABEL));
+            n.setMinWidth(BRIDGE_NAME);
+            n.setPrefWidth(BRIDGE_NAME);
+            Label s = caption(says, Palette.TEXT_MUTED);
+            Label f = figure(figure, Palette.SIZE_BODY + 1, Palette.TEXT_HEAD);
+            HBox row = Kept.row(Palette.GAP, n, s, spring(), f);
+            row.setAlignment(Pos.CENTER_LEFT);
+            row.setStyle("-fx-padding: " + (total ? "6 0 0 0" : "0") + "; -fx-border-color: " + Palette.HAIRLINE + "; -fx-border-width: " + (total ? 1 : 0) + " 0 0 0;");
+            return row;
+        });
+    }
+
+    /** One step of it: its name, its bar from the middle, and the figure with its sign. */
+    private static HBox bridgeStep(String name, double move, double scale) {
+        Label n = Kept.label(name);
+        n.setStyle(Palette.words(Palette.SIZE_BODY, Palette.TEXT_BODY));
+        n.setMinWidth(BRIDGE_NAME);
+        n.setPrefWidth(BRIDGE_NAME);
+        SectorPanel.MoveBar bar = Kept.of(SectorPanel.MoveBar.class, SectorPanel.MoveBar::new);
+        bar.set(scale > 0 ? move / scale : 0, move >= 0 ? Palette.REVENUE_RAMP[2] : Palette.SPENDING_RAMP[2]);
+        HBox.setHgrow(bar, Priority.ALWAYS);
+        Label f = figure((move >= 0 ? "+" : "−") + m(Math.abs(move)), Palette.SIZE_BODY, Palette.TEXT_HEAD);
+        f.setPrefWidth(BRIDGE_FIGURE);
+        f.setAlignment(Pos.CENTER_RIGHT);
+        HBox row = Kept.row(Palette.GAP, n, bar, f);
+        row.setAlignment(Pos.CENTER_LEFT);
+        return row;
     }
 
     /** One bar of the sheet: its name, the bar on the sheet's scale, its total, and its key under it. */
@@ -2306,7 +2399,7 @@ final class SectorScreen {
             HBox row = Kept.row(Palette.GAP_LOOSE, n, bar, t);
             row.setAlignment(Pos.CENTER_LEFT);
             javafx.scene.layout.FlowPane k = key(keyParts);
-            vMargin(k, new javafx.geometry.Insets(0, 0, 0, 122));
+            vMargin(k, StatementView.narrow() ? javafx.geometry.Insets.EMPTY : new javafx.geometry.Insets(0, 0, 0, 122));
             return Kept.column(4, row, k);
         });
     }
@@ -2848,10 +2941,13 @@ final class SectorScreen {
                 : lev > Bank.SECTOR_WATCH_LEVERAGE ? Palette.WARN : Palette.GOOD;
         SegmentBar levBar = segmentBar(List.of(Segment.of(Math.min(Math.max(0, lev), BusinessDebtManager.INSOLVENCY_TRIGGER), levTone)),
                 BusinessDebtManager.INSOLVENCY_TRIGGER, List.of(
-                        new Tick(Bank.SECTOR_WATCH_LEVERAGE, Palette.TEXT_LABEL, 2,
-                                String.format("watch %.2f", Bank.SECTOR_WATCH_LEVERAGE), "Past this the bank watches the sector's loans."),
-                        new Tick(1.0, Palette.TEXT_LABEL, 2, "owes all it owns", "Leverage 1: it owes what it owns.")),
+                        new Tick(Bank.SECTOR_WATCH_LEVERAGE, Palette.TEXT_LABEL, 2, null, WATCHED),
+                        new Tick(1.0, Palette.TEXT_LABEL, 2, null, OWES_ALL)),
                 0, 8);
+        // The two marks named on a line under the bar (UX10): their words stood over the marks, and the one ran over the other.
+        javafx.scene.layout.FlowPane levMarks = Kept.scope("marks", () -> flowOf(14,
+                caption(String.format("▏ past %.2f the bank watches it", Bank.SECTOR_WATCH_LEVERAGE), Palette.TEXT_MUTED),
+                caption("▏ at 1.00 it owes all it owns", Palette.TEXT_MUTED)));
 
         // What it owes, by kind.
         double loans = credit.getTermLoanPrincipal(key), bonds = credit.getBondPrincipal(key);
@@ -2885,13 +2981,16 @@ final class SectorScreen {
                         + String.format("%.2f", BusinessDebtManager.INSOLVENCY_TRIGGER) + " - past it the bank lends it "
                         + "nothing until it is under. The bar is its leverage now; its rate is priced off its last "
                         + "quarter's.", figure(String.format("%.2f", unsigned0(lev, 2)), Palette.SIZE_BODY + 3, levTone)),
-                levBar,
+                levBar, levMarks,
                 head("WHAT IT OWES, BY KIND", mixInfo, figure(m(now.tradePayables() > 0 ? now.totalLiabilities()
                         : credit.getPrincipal(key)), Palette.SIZE_BODY + 3, Palette.TEXT_HEAD)),
                 Kept.scope("mix", () -> mix.isEmpty() ? caption("it owes nothing", Palette.TEXT_MUTED) : segmentBar(mix, 0, List.of(), 0, 10)),
                 mix.isEmpty() ? null : Kept.scope("mix key", () -> key(mixKey)));
         return c;
     }
+
+    /** What the gauge's two marks are. */
+    private static final String WATCHED = "Past this the bank watches the sector's loans.", OWES_ALL = "Leverage 1: it owes what it owns.";
 
     /** Every credit line the page had, as lines for the fact grid - its paragraphs as the notes under them (the grid's (i)s). */
     List<Sector.Line> creditLines(Sector sector, SectorBooks.SectorMonth now) {
@@ -3341,8 +3440,8 @@ final class SectorScreen {
             SectorBooks.SectorMonth m = books.get(sector), p = books.previous(sector);
             Formats.Unit unit = scheduleUnit(s, m, p);
             String head = Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_LABEL);
-            c.getChildren().add(scheduleRow(new String[] { unit.roundedHeader(), "at the start", "borrowed",
-                    "repaid", "written off", "at the end", "rate", "runs to" }, head, head));
+            String[] heads = { unit.roundedHeader(), "at the start", "borrowed", "repaid", "written off", "at the end", "rate", "runs to" };
+            c.getChildren().add(scheduleRow(StatementView.narrow() ? java.util.Arrays.copyOf(heads, 6) : heads, head, head));
             double[] total = new double[5];
             int n = SectorBooks.Debt.KINDS.length;
             for (int k = 0; k < n; k++) {
@@ -3393,12 +3492,20 @@ final class SectorScreen {
     }
 
     /** One kind's row of the schedule: its five figures, its rate and when the last of it falls due. */
-    private static HBox scheduleRow(String kind, double[] v, double rate, double runsTo, Formats.Unit unit, boolean total) {
+    private static Node scheduleRow(String kind, double[] v, double rate, double runsTo, Formats.Unit unit, boolean total) {
         String[] words = new String[8];
         words[0] = kind;
         for (int i = 0; i < 5; i++) words[i + 1] = Double.isNaN(v[i]) ? "" : StatementView.figure(v[i], unit);
         words[6] = Double.isFinite(rate) && rate > 0 ? String.format("%.2f%%", rate * 100) : "";
         words[7] = runsTo > 0 ? CityCalendar.formatShort((int) runsTo) : "";
+        if (StatementView.narrow()) {
+            // In the panel (UX10) the rate and the last of it on a line under the kind, its five figures over it.
+            HBox five = scheduleRow(java.util.Arrays.copyOf(words, 6), Palette.words(Palette.SIZE_BODY, total ? Palette.TEXT_HEAD : Palette.TEXT_LABEL),
+                    total ? Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD) : Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_BODY));
+            if (words[6].isEmpty() && words[7].isEmpty()) return five;
+            return Kept.scope("scheduleTwo:" + kind, () -> Kept.column(0, five, caption("at " + (words[6].isEmpty() ? "no rate" : words[6])
+                    + (words[7].isEmpty() ? "" : ", the last of it due " + words[7]), Palette.TEXT_MUTED)));
+        }
         return scheduleRow(words, Palette.words(Palette.SIZE_BODY, total ? Palette.TEXT_HEAD : Palette.TEXT_LABEL),
                 total ? Palette.figure(Palette.SIZE_BODY, Palette.TEXT_HEAD) : Palette.figureRegular(Palette.SIZE_BODY, Palette.TEXT_BODY));
     }
@@ -3407,8 +3514,8 @@ final class SectorScreen {
         // Kept (KP4): a row is a scope keyed by its first word (the kind, or the units on the heading), so a kind that comes and goes takes its own nodes.
         return Kept.scope("scheduleRow:" + words[0], () -> {
             HBox row = Kept.row(Palette.GAP);
-            double[] widths = { DEBT_KIND, DEBT_FIGURE, DEBT_FIGURE, DEBT_FIGURE, DEBT_FIGURE, DEBT_FIGURE, SCHEDULE_RATE,
-                    SCHEDULE_RUNS };
+            double kind = debtKind(), each = debtFigure();
+            double[] widths = { kind, each, each, each, each, each, SCHEDULE_RATE, SCHEDULE_RUNS };
             for (int i = 0; i < words.length; i++) {
                 Label f = Kept.label(words[i]);
                 f.setMinWidth(widths[i]);
@@ -3447,6 +3554,13 @@ final class SectorScreen {
 
     /** The debt card's columns: the kind, then owed, within a year, in one to five, after five, and the month's interest. */
     static final double DEBT_KIND = 130, DEBT_FIGURE = 100;
+
+    /** ...and in the panel (UX10): the kind and five figures in its card's inside. */
+    private static final double PANEL_KIND = 116, PANEL_FIGURE = 66;
+
+    private static double debtKind() { return StatementView.narrow() ? PANEL_KIND : DEBT_KIND; }
+
+    private static double debtFigure() { return StatementView.narrow() ? PANEL_FIGURE : DEBT_FIGURE; }
 
     /**
      * ITS DEBT, BY KIND AND BY WHEN IT FALLS DUE (the Cash & debt
@@ -3508,14 +3622,14 @@ final class SectorScreen {
         return Kept.scope("debtRow:" + words[0], () -> {
             HBox row = Kept.row(Palette.GAP);
             Label k = Kept.label(words[0]);
-            k.setMinWidth(DEBT_KIND);
-            k.setPrefWidth(DEBT_KIND);
+            k.setMinWidth(debtKind());
+            k.setPrefWidth(debtKind());
             k.setStyle(labelStyle);
             row.getChildren().add(k);
             for (int i = 1; i < words.length; i++) {
                 Label f = Kept.label(words[i]);
-                f.setMinWidth(DEBT_FIGURE);
-                f.setPrefWidth(DEBT_FIGURE);
+                f.setMinWidth(debtFigure());
+                f.setPrefWidth(debtFigure());
                 f.setAlignment(Pos.CENTER_RIGHT);
                 f.setStyle(figureStyle);
                 row.getChildren().add(f);
