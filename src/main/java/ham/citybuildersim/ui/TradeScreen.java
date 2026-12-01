@@ -3050,7 +3050,7 @@ final class TradeScreen {
         bar.setMinSize(len, 10);
         bar.setPrefSize(len, 10);
         bar.setMaxSize(len, 10);
-        bar.setVisible(len >= .5);
+        Kept.give(bar.visibleProperty(), len >= .5);
         Region axis = Kept.region();
         axis.setStyle("-fx-background-color: " + Palette.TEXT_SPENT + ";");
         axis.setMinSize(2, 14);

@@ -455,25 +455,25 @@ final class CentralBankScreen {
         double assets = cb.totalAssets();
         double profit = cb.getStruckProfit();
         List<Node> rows = new ArrayList<>();
-        rows.add(SectorScreen.ratioRow("Return on its assets", assets > 0 ? ratePerYear(profit * 12 / assets) : "—",
+        ratio(rows, profit, "Return on its assets", assets > 0 ? ratePerYear(profit * 12 / assets) : "—",
                 profit < 0 ? Palette.BAD : Palette.TEXT_LABEL,
-                "This month's profit over everything it holds, a year at this month's."));
-        rows.add(SectorScreen.ratioRow("The window, of what it earned", of(cb.thisMonth(CentralBank.Line.WINDOW_INTEREST), earned),
-                Palette.TEXT_LABEL, "The interest the commercial bank paid on what it borrowed here, over what it earned."));
-        rows.add(SectorScreen.ratioRow("Its advances, of what it earned", of(cb.thisMonth(CentralBank.Line.ADVANCES_INTEREST), earned),
-                Palette.TEXT_LABEL, "The interest the treasury paid on what the central bank advanced it, over what it earned."));
-        rows.add(SectorScreen.ratioRow("Coupons, of what it earned", of(cb.thisMonth(CentralBank.Line.PAPER_COUPONS), earned),
-                Palette.TEXT_LABEL, "The coupons on the city's paper it holds, over what it earned."));
-        rows.add(SectorScreen.ratioRow("Gains on its paper, of what it earned", of(cb.thisMonth(CentralBank.Line.PAPER_GAINS), earned),
-                Palette.TEXT_LABEL, "A gain or loss on the paper against its face, over what it earned."));
-        rows.add(SectorScreen.ratioRow("Reserves' interest, of what it earned", of(cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), earned),
-                Palette.TEXT_LABEL, "What it paid the commercial bank on the reserves it keeps here, over what it earned."));
-        rows.add(SectorScreen.ratioRow("Owed the treasury, of its profit", profit > 0 ? share1(cb.getToRemit() / profit) : "—",
-                Palette.TEXT_LABEL, "What the strike left to remit, over the month's profit: the rest made good a loss carried."));
-        rows.add(SectorScreen.ratioRow("A loss still carried", m(cb.getLossCarried()),
+                "This month's profit over everything it holds, a year at this month's.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.WINDOW_INTEREST), "The window, of what it earned", of(cb.thisMonth(CentralBank.Line.WINDOW_INTEREST), earned),
+                Palette.TEXT_LABEL, "The interest the commercial bank paid on what it borrowed here, over what it earned.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.ADVANCES_INTEREST), "Its advances, of what it earned", of(cb.thisMonth(CentralBank.Line.ADVANCES_INTEREST), earned),
+                Palette.TEXT_LABEL, "The interest the treasury paid on what the central bank advanced it, over what it earned.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_COUPONS), "Coupons, of what it earned", of(cb.thisMonth(CentralBank.Line.PAPER_COUPONS), earned),
+                Palette.TEXT_LABEL, "The coupons on the city's paper it holds, over what it earned.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.PAPER_GAINS), "Gains on its paper, of what it earned", of(cb.thisMonth(CentralBank.Line.PAPER_GAINS), earned),
+                Palette.TEXT_LABEL, "A gain or loss on the paper against its face, over what it earned.");
+        ratio(rows, cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), "Reserves' interest, of what it earned", of(cb.thisMonth(CentralBank.Line.RESERVES_INTEREST), earned),
+                Palette.TEXT_LABEL, "What it paid the commercial bank on the reserves it keeps here, over what it earned.");
+        ratio(rows, cb.getToRemit(), "Owed the treasury, of its profit", profit > 0 ? share1(cb.getToRemit() / profit) : "—",
+                Palette.TEXT_LABEL, "What the strike left to remit, over the month's profit: the rest made good a loss carried.");
+        ratio(rows, cb.getLossCarried(), "A loss still carried", m(cb.getLossCarried()),
                 cb.getLossCarried() > 0 ? Palette.WARN : Palette.TEXT_LABEL,
-                "Made good from future profit before anything more is remitted."));
-        return SectorScreen.ratioColumn("READ AS RATIOS", rows.toArray(new Node[0]));
+                "Made good from future profit before anything more is remitted.");
+        return ratios(rows);
     }
 
     /** The balance sheet's ratios: its equity and its paper over its assets, its draw on the treasury's ceiling, the parts of M0, its vault, and the market's mark on its paper. */
@@ -482,32 +482,44 @@ final class CentralBankScreen {
         double ceiling = CentralBankStatements.ceilingUsed(cb);
         double mark = ledger.centralBankMarkGain();
         List<Node> rows = new ArrayList<>();
-        rows.add(SectorScreen.ratioRow("Equity, of its assets", of(cb.equity(), assets), cb.equity() < 0 ? Palette.BAD : Palette.TEXT_LABEL,
-                "What it owns past what it owes, over everything it owns."));
-        rows.add(SectorScreen.ratioRow("Its paper, of its assets", of(cb.getPaperHeld(), assets), Palette.TEXT_LABEL,
-                "The city's paper it holds, at face, over everything it owns."));
-        rows.add(SectorScreen.ratioRow("The vault, of its assets", of(cb.getVault(), assets), Palette.TEXT_LABEL, null));
-        rows.add(SectorScreen.ratioRow("Its advances, of the ceiling", Double.isNaN(ceiling) ? "—" : share1(ceiling), Palette.TEXT_LABEL,
-                "What it has advanced the treasury over the most the treasury may owe it."));
-        rows.add(SectorScreen.ratioRow("M0, of its assets", of(cb.m0(), assets), Palette.TEXT_LABEL, null));
-        rows.add(SectorScreen.ratioRow("Reserves, of M0", of(cb.getReserves(), cb.m0()), Palette.TEXT_LABEL,
-                "The commercial bank's account here, over every dollar made and not taken back."));
-        rows.add(SectorScreen.ratioRow("Currency, of M0", of(cb.getCurrency(), cb.m0()), Palette.TEXT_LABEL, null));
-        rows.add(SectorScreen.ratioRow("Its paper, at market against face", mv(mark), mark < 0 ? Palette.WARN : Palette.TEXT_LABEL,
-                "What the market would pay for the paper it holds, less its face: unbooked, so it is not in the equity."));
-        return SectorScreen.ratioColumn("READ AS RATIOS", rows.toArray(new Node[0]));
+        ratio(rows, cb.equity(), "Equity, of its assets", of(cb.equity(), assets), cb.equity() < 0 ? Palette.BAD : Palette.TEXT_LABEL,
+                "What it owns past what it owes, over everything it owns.");
+        ratio(rows, cb.getPaperHeld(), "Its paper, of its assets", of(cb.getPaperHeld(), assets), Palette.TEXT_LABEL,
+                "The city's paper it holds, at face, over everything it owns.");
+        ratio(rows, cb.getVault(), "The vault, of its assets", of(cb.getVault(), assets), Palette.TEXT_LABEL, null);
+        ratio(rows, cb.getAdvancesToTreasury(), "Its advances, of the ceiling", Double.isNaN(ceiling) ? "—" : share1(ceiling), Palette.TEXT_LABEL,
+                "What it has advanced the treasury over the most the treasury may owe it.");
+        ratio(rows, cb.m0(), "M0, of its assets", of(cb.m0(), assets), Palette.TEXT_LABEL, null);
+        ratio(rows, cb.getReserves(), "Reserves, of M0", of(cb.getReserves(), cb.m0()), Palette.TEXT_LABEL,
+                "The commercial bank's account here, over every dollar made and not taken back.");
+        ratio(rows, cb.getCurrency(), "Currency, of M0", of(cb.getCurrency(), cb.m0()), Palette.TEXT_LABEL, null);
+        ratio(rows, mark, "Its paper, at market against face", mv(mark), mark < 0 ? Palette.WARN : Palette.TEXT_LABEL,
+                "What the market would pay for the paper it holds, less its face: unbooked, so it is not in the equity.");
+        return ratios(rows);
     }
 
     /** The money statement's ratios: what was made and what was destroyed against the M0 the month opened with, and what M0 moved by. */
     private VBox moneyRatios(CentralBank cb) {
         List<Node> rows = new ArrayList<>();
-        rows.add(SectorScreen.ratioRow("Made, of the M0 it opened with", of(cb.getIssued(), cb.getM0AtStart()), Palette.TEXT_LABEL,
-                "Every flow that made money this month, over M0 as the month opened."));
-        rows.add(SectorScreen.ratioRow("Destroyed, of the M0 it opened with", of(cb.getRetired(), cb.getM0AtStart()), Palette.TEXT_LABEL,
-                "Every flow that took money back this month, over M0 as the month opened."));
-        rows.add(SectorScreen.ratioRow("M0 moved by", mv(cb.getM0Moved()), Palette.TEXT_LABEL,
-                "What was made less what was destroyed."));
-        return SectorScreen.ratioColumn("READ AS RATIOS", rows.toArray(new Node[0]));
+        ratio(rows, cb.getIssued(), "Made, of the M0 it opened with", of(cb.getIssued(), cb.getM0AtStart()), Palette.TEXT_LABEL,
+                "Every flow that made money this month, over M0 as the month opened.");
+        ratio(rows, cb.getRetired(), "Destroyed, of the M0 it opened with", of(cb.getRetired(), cb.getM0AtStart()), Palette.TEXT_LABEL,
+                "Every flow that took money back this month, over M0 as the month opened.");
+        ratio(rows, cb.getM0Moved(), "M0 moved by", mv(cb.getM0Moved()), Palette.TEXT_LABEL,
+                "What was made less what was destroyed.");
+        return ratios(rows);
+    }
+
+    /** One of a book's ratios; in the panel one of nothing is left out (UX12), as its statement's lines of nothing are. */
+    private void ratio(List<Node> rows, double amount, String name, String value, String tone, String info) {
+        if (ui.narrowNow() && !something(amount)) return;
+        rows.add(Kept.scope(name, () -> SectorScreen.ratioRow(name, value, tone, info)));
+    }
+
+    /** A book's ratios in their column: the panel's whole width, or beside the statement. */
+    private VBox ratios(List<Node> rows) {
+        return ui.narrowNow() ? SectorScreen.ratioColumn(PanelPieces.WIDE, PanelPieces.WIDE, "READ AS RATIOS", rows.toArray(new Node[0]))
+                : SectorScreen.ratioColumn("READ AS RATIOS", rows.toArray(new Node[0]));
     }
 
     /** An (i) for a row of the income statement, by its id; null for a row that needs none. */
@@ -840,10 +852,14 @@ final class CentralBankScreen {
                 cardLine("M0", m(cb.m0()), null),
                 m0Bar(cb),
                 FinancesScreen.keyRow(keySwatch(Palette.MONEY_DARK, "reserves"), keySwatch(Palette.MONEY, "currency")),
-                cardLine("Reserves: the commercial bank's account here", m(cb.getReserves()), null),
-                cardLine("...of M0", of(cb.getReserves(), cb.m0()), Palette.TEXT_MUTED),
-                cardLine("Currency in circulation", m(cb.getCurrency()), null),
-                cardLine("...of M0", of(cb.getCurrency(), cb.m0()), Palette.TEXT_MUTED));
+                part("Reserves: the commercial bank's account here", cb.getReserves(), cb),
+                part("Currency in circulation", cb.getCurrency(), cb));
+    }
+
+    /** One of M0's parts and its share; nothing in the panel for a part of nothing. */
+    private Node part(String name, double held, CentralBank cb) {
+        if (ui.narrowNow() && !something(held)) return null;
+        return Kept.scope(name, () -> Kept.column(6, cardLine(name, m(held), null), cardLine("...of M0", of(held, cb.m0()), Palette.TEXT_MUTED)));
     }
 
     /** M2 AGAINST M0: what the public holds, what the central bank made, and how many times as much. */
