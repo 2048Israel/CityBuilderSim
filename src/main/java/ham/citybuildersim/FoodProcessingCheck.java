@@ -264,6 +264,8 @@ public class FoodProcessingCheck {
          */
         game.getBusinessInvestment().holdSector(fp.key());
 
+        // ...and the playtest's own lines go where its months do: the loop below may reach a month it prints at (LongPlaytest.MARKET_MONTHS, 600).
+        LongPlaytest.out = quiet;
         quietly(() -> {
             LongPlaytest.build(game, "House", 40);
             LongPlaytest.build(game, "Convenience Store", 3);

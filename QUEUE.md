@@ -119,7 +119,6 @@ stuff".
 | BWP1 | Price opening overdue window principal past its due tranche at the OC10 past-due rate, after CBK3; preserve once-only base interest and reserve-capped repayment | docs/queue/CBK3-notes.md#bwp1-deferred-principal-at-the-past-due-rate |
 | PW11 | an order's load read with its own points on the crews, for plants and their wires alike: the 1900 city's month-353 order sized 11 Distribution Substations to 52 MW of pending sites its own points then put past its date | docs/queue/PW9-G-notes.md |
 | HF1 | The families keep their out-of-work adults: a lost job leaves the household standing, and HouseholdMemoryCheck's re-forming pace holds only for real formation | [HF1](docs/queue/HF1.md) |
-| PL1 | A building's power draw follows its output or staffing: an idle works draws its standing share, the orchestrator's call on Ashbourne's finding 11 (real load follows output) | [PL1](docs/queue/PL1.md) |
 | PH1 | A rounding residue in Unemployment.reconcile becomes a cell of 2^-43 households that survives and hands its hunger to the next month's arrivals: DenominationCheck's twins part within a year on ASH4's path | [PH1](docs/queue/PH1.md) |
 | BAY1 | The bay in the renters' choice: Demand.cars and Offer.parking in HousingChoice through Parking.quote(), so lease take-up and car ownership answer the ask as unbundled parking does (VTPI: 10-30% at full cost; RES4 measured an arc elasticity of 0) | docs/queue/BAY1.md |
 | ASH2-N | The rule's neutral real rate is the city's own: the Standard rule's 1% real sits under the economy's 2.1-2.7% (main 0.9.224's AUTO2 replays), so outside its floor spells main runs 4.28% at a 2.10% real rate; ASH2 found it while mending its own +0.48 | docs/queue/ASH2-N.md |
@@ -136,6 +135,7 @@ stuff".
 | GB8 | The gate's tools refuse a word that is no batch (`gate-box.sh --help`, `status`, `--status` each opened a run on the box, four times on 2026-11-30), a look at the box that opens nothing, and no "shipped" mail to a shipped builder | docs/queue/GB8.md |
 | AP10 | Ersia's month (700k people, slot 3's copy, m1234): the auto-builder is 43% of it, its WorksValue.relief and financing quoting a long bond through a whole auction each (quoteLongBondForCash -> runAuction, 22%); measured under load on 2026-11-30, to be measured first on a quiet machine (MWT1's brief, ALSO SEEN) | docs/queue/MWT1.md |
 | UX17 | UI section: the alert row's red from the one verdict (UX4, left to UX3's batch): an alert is red by the list's own level, so a road at 104 to 111% served is a red mark beside an amber "tight" circle; what its steps and its return read is decided with it | docs/queue/UX4-notes.md |
+| PWF1 | The order floors (`flowCostPerUnit`, the refinery's run rule) count the power a run saves, which follows the run since PL1 | [PWF1](docs/queue/PWF1.md) |
 
 ### UI
 

@@ -332,12 +332,16 @@ public final class LicenceFeesCheck {
         double gen0 = mine.getGen(), set = mine.getElectricityConsumption();
         mine.setGen(gen0 + set);
         double withSet = LicenceFees.installedBuildingGain(g, mine, firm, rate);
+        double boughtWith = mine.powerBought(rate), soldWith = mine.powerSold(rate);
         mine.setGen(gen0);
         double without = LicenceFees.installedBuildingGain(g, mine, firm, rate);
+        // ...its set runs as the mine does (PL1): at the rate weighed it makes the rate's part of the set, and the mine buys that much less of its draw.
+        double saved = mine.powerBought(rate) - boughtWith;
         check("fixture: after a struck month Mining is billed below commerce, and the mine runs (its rate over 0)",
                 firm.powerPriceFor(mine) < commerce && rate > 0 && set > 0);
+        check("fixture: the set's power at the mine's rate is less than its draw there, all of it the mine's own", saved > 0 && near(saved, set * rate) && soldWith == 0);
         check("a mine's licence gain prices its own generation at what its owner is billed (PW1: Mining the energy and transmission, not both wires)",
-                near(withSet - without, set * firm.powerPriceFor(mine)) && !near(withSet - without, set * commerce));
+                near(withSet - without, saved * firm.powerPriceFor(mine)) && !near(withSet - without, saved * commerce));
         quietly(() -> {
             // A different, unpatented type keeps the sector producing next
             // month. Its aggregate iron row must not pay for the empty mine.
