@@ -73,9 +73,20 @@ city builds on the ground it has.
 | `moveOffField` never cleared | 4 of 6 |
 | a mined plot no longer marked (DM2's rule out) | 4 of 6 |
 
-- MAINRUN
+- **On main, red: 4,000 months of f8cbfa658 (0.9.244) on the box.** "a building on the map moved" 7 times, m2010 to 3012, 76 of
+  13,224,554 boxes compared; the worst m3012, (3,-4), 27 of 22,636. Replayed from its inputs: (-6,4) at m2010, 2012 and 2013 (4, 12
+  and 4 boxes gone, all on newly mined plots; 1, 10 and 3 built again, all on the field) and (3,-4) at m3005, 3008 and 3011 (3, 25 and
+  9 gone on mined plots, 3, 25 and 9 built again, 19 and 9 of the last two on the field; the other 24 of m3005 left a freight
+  yard's ground, MF1, which the watch counts apart). M3012LINE
+- **The branch, the same 4,000 months on the box, beside other checks: 0 boxes moved** of 13,224,458 ("the layout, watched (CL3):
+  ... 0 moved outside the spill's districts"); 88 boxes left a mine's ground, 0 of them built on a field again; 171 left a run's
+  (157 on main: the layouts differ where the boxes a mine moved went on). The only finding is main's own, "industry stands farther
+  out than the homes" at m4000, which main's run has too (CL7's known red). The nightly over the merged main must show that line
+  with its 0, the new line "...moved off a mine's ground (DM5, counted apart): N box(es) ...; 0 of them were built ...", and no
+  "FAIL a building on the map moved" nor "FAIL a building a mine moved is in its way again".
 - COST
-- TRACE
+- **The trace cannot move, and did not:** the two runs' eight trace CSVs (month, borrow, house, pop, bank, bonds, build, labour) are
+  byte-identical over all 4,000 months (the two were cut from the same main; only the plan, the watch and the harnesses differ).
 - PICK
 
 ## For the manual
