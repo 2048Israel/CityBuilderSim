@@ -1442,7 +1442,8 @@ final class FinancesScreen {
         if (ladder.later() != null) {
             DebtManager.Rung r = ladder.later();
             int year = r.fromYear();
-            cols.add(new Column("later", null, d(r.total()), rungParts(r, extraColour), true, null, null,
+            // Its figure under its name: the last year's "heaviest" was drawn over it (UX11).
+            cols.add(new Column("later", d(r.total()), null, rungParts(r, extraColour), true, null, null,
                     rungTip(r, 0, extraName), () -> open("The book", null, year), broken));
         }
         return columns(cols, scale, 0, height);

@@ -1121,6 +1121,10 @@ final class FundScreen {
         FundView.RangeWalk walk = h.months() >= 2 && worthWindow.span() > 0
                 ? FundView.rangeWalk(h, FundView.rangeReturn(h, worthWindow.firstMonthShown(), worthWindow.lastMonthShown())) : null;
 
+        // Nothing in it and nothing ever put in, in the window: a line of zeros is no picture.
+        boolean bare = !Money.something(g.fundValue()) && (walk == null
+                || !Money.something(walk.start()) && !Money.something(walk.putIn()) && !Money.something(walk.takenOut()) && !Money.something(walk.end()));
+
         /* ----- the hero: its worth, its return, what made it; the chart ----- */
         // Kept (KP5): each part of the page is a scope of its own, and what a part has only sometimes is a scope within it.
         page.getChildren().add(Kept.scope("hero", () -> {
@@ -1138,11 +1142,12 @@ final class FundScreen {
                 }));
             }
             shownWorth = g.fundValue();
-            said.add(ret);
+            if (!bare) said.add(ret);
             if (w.recorded() != null) said.add(Kept.scope("recorded", () -> muted(w.recorded())));
-            Node walked = walk == null ? null : Kept.scope("walk", () -> walkLines(g, walk));
+            Node walked = walk == null || bare ? null : Kept.scope("walk", () -> walkLines(g, walk));
             Node since = Kept.scope("since", () -> infoLine(w.since(), w.sinceInfo(), true, Palette.SIZE_BODY, Palette.TEXT_LABEL, narrow ? PanelPieces.CARD_WIDE : 340));
-            Node picture = h.months() >= 2 ? Kept.scope("chart", () -> {
+            Node picture = bare ? Kept.scope("bare", () -> line("Nothing has been paid in: its worth is drawn from the month something is. Pay in is on Rules & cash."))
+                    : h.months() >= 2 ? Kept.scope("chart", () -> {
                 TimeChart chart = worthChart(g);
                 chart.onSettled(this::redraw);
                 return chart;
@@ -1458,6 +1463,7 @@ final class FundScreen {
                 gain.setWrapText(true);
                 gain.setMinWidth(0);
                 gain.setMaxWidth(150);
+                gain.setAlignment(Pos.CENTER_RIGHT);
                 gain.setTextAlignment(javafx.scene.text.TextAlignment.RIGHT);
                 t.add(gain, 5, at);
                 GridPane.setHalignment(gain, javafx.geometry.HPos.RIGHT);
