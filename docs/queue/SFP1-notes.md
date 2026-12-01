@@ -262,6 +262,13 @@ diagnostics. Source-only classification and baseline evidence are retained in
   `target/SFP1-evidence/merged-0238/fast.txt` (owned runner PID 45416,
   finished). The queued chart resume is waiting on the launcher's configured
   15-session ceiling; that ceiling is not bypassed.
+- The repeated five-model call on 0.9.238 completed green: SectorFlowCheck,
+  SaveFileCheck, ReloadCheck, ReadPathCheck and IndustryViewCheck, five passed,
+  zero failed in 1,334 seconds; Maps regenerated and Stale had zero firm
+  findings. It ran locally while the box held PL1's dry run, with memory
+  admission holds recorded. Kept at `target/SFP1-evidence/model-0238/`
+  (owned runner PID 47604, finished). AU1's later UI/harness source adoption
+  changed none of the model classes compiled for this call.
 - Each mend has its own commit. No publisher records, game version, real save
   slots or manual files are edited.
 - The source account is checked against main before each mend, using a fixture
@@ -274,6 +281,24 @@ diagnostics. Source-only classification and baseline evidence are retained in
 - Initial unchanged-source `./batch-check.sh --fast`: exit 0; compile passed,
   maps regenerated without a diff, Stale reported zero firm findings. Log:
   `target/SFP1-evidence/initial/fast.txt` (owned runner PID 39476, finished).
+
+## What is next
+
+At the orchestrator's 2026-11-30 20:18 warning of the weekly Codex limit,
+all three source mends are committed, AU1's focused controls and the merged
+five-model checks pass, and the source/generated indexes are pushed for
+continuation. Next collect SFP1-chart's full KeptCheck result (owned launcher
+43808, frozen sources adopted at `e34a1572c`), determine whether PJC1's
+controlled Partners failure remains after UX8, and collect the queued
+SFP1-trace helper's same-host eight-CSV comparison against main `883902655`
+at zero and 1,200 months. Run the other 42 final picked names from
+`target/SFP1-other-picks.sh` (the saved pick is 48, bounded, review not needed),
+then final `--fast`, finish these notes and the provisional ship file with
+FRW1/AU1's carried rows and any required PJC1 queued/known-red rows before
+`### UI`. Validate, push that ship file last and mail mends only after those
+checks are complete. No ship file or readiness claim is made yet; no ensemble
+or dry run has been started. Continuation paths, jobs and frozen hashes are
+also in `target/SFP1-resume-current.md`.
 
 ## For the manual
 

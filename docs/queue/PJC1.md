@@ -4,6 +4,12 @@ Found by SFP1's unchanged-main AU1 reproduction on `0f89da9c0`
 (0.9.237), 2026-11-30. Records-only main `5514bd914` has the same
 PartnersPage, KeptBench and committed KeptCheck sources.
 
+After this finding, main 0.9.238 (`883902655`, including UX8) changed the
+chart/probe formatting APIs. The evidence below remains tied to the named
+base; verify the current controlled case before treating it as a current
+failure or choosing a fix. SFP1's final integrated UI run will record that
+result. Do not assume that a former three-pixel count or mechanism persists.
+
 `KeptCheck` section 103's controlled BF1-K probe fails:
 
 > Partners' chart told other places for the buyers to join is the same picture as one built new, to the pixel (pixels that differ: 0 3 0 0 0) FAIL
