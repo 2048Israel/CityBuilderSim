@@ -180,7 +180,6 @@ public final class PlaceBench {
         frame();
     }
 
-    /** A frame of the map's own, and nothing drawn for it: the pulses a press is given. */
     /** The frame that was asked for, drawn: no draw is owed (MapView.dirty), and the pointer's last move is read (MapView.hoverAt). */
     private void frame() throws Exception {
         java.lang.reflect.Field dirty = MapView.class.getDeclaredField("dirty"), hover = MapView.class.getDeclaredField("hoverAt");
