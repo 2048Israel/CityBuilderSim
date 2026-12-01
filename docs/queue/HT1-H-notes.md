@@ -576,6 +576,22 @@ Archives: `target/ht1-h/resume-baselines/FloatLinkCheck/run-{1,2,3}/`,
 with fresh full checks, wrappers, exits, commits and source hashes; combined
 verification: `group3-diagnosis/verification.txt`. All owned jobs terminal.
 
+### DeskCheck — one shared row retired, all skipped laws execute
+
+Three unchanged full named runs on `0b0ed123e` / `d5daf42a1` execute the
+shared fee label green eight times each; native exits 0/0/0. Every current
+section reaches its final downstream laws in every run, including all seven
+formerly null-returning sections from the brief. Per-section labelled OK
+counts are 23/37/28/69/29/61/42/40, zero FAIL; these include shared fixture
+checks as well as Desk's own counter. This is execution coverage, not an
+assumption from one green common label. The first run is on gatebox, later
+ones on admitted laptop; all shared stages pass.
+★ Retire only the old shared fee exemption, with no source change and no
+weakened coupon, cash, curve, books-ahead, sale, price-path or save law.
+Evidence: `target/ht1-h/resume-baselines/DeskCheck/run-{1,2,3}/`, including
+`section-execution.txt` per run; `group3-diagnosis/verification.txt`.
+All owned jobs terminal. The historical tax patch remains unapplied.
+
 ## Checks and integration
 
 ### Successor / 0.9.245 integration — 2026-12-01
