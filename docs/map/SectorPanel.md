@@ -1,4 +1,4 @@
-# SectorPanel.java - 417 lines · 27 methods · 3 constants · interface
+# SectorPanel.java - 419 lines · 27 methods · 3 constants · interface
 
 `ham/citybuildersim/ui/SectorPanel.java` - generated 2026-12-01 by CodeMap; line numbers are as of that run.
 
@@ -45,7 +45,7 @@
 
 | line | len | member | says |
 |---:|---:|---|---|
-| 35 | 383 | **type** `final class SectorPanel` | The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list a row a business, and a business's five pages under its five figures. |
+| 35 | 385 | **type** `final class SectorPanel` | The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list a row a business, and a business's five pages under its five figures. |
 | 48 | 3 | `SectorPanel(SectorScreen s)` |  |
 
 ### THE LIST (lines 52-261)
@@ -77,7 +77,7 @@
 | 284 | 17 | `private Region figures(Sector x, SectorBooks.SectorMonth now, SectorBooks.SectorMonth then, SectorFlow.Plant plant)` | The five figures of a business: the wide strip's own. |
 | 303 | 10 | `private HBox tools(Sector x)` | Under the pages: what the business is, behind the (i), its buildings' door, and on a page with a statement the Summary and Statement switch. |
 
-### THE BALANCE SHEET: what it owns against what it owes and its owners' part (lines 314-417)
+### THE BALANCE SHEET: what it owns against what it owes and its owners' part (lines 314-419)
 
 | line | len | member | says |
 |---:|---:|---|---|
@@ -87,8 +87,8 @@
 | 358 | 5 | `private static Label move(String what, double by, boolean goodUp)` |  |
 | 364 | 10 | `private static VBox side(String heading, List<Line> lines, String total, double sum)` |  |
 | 375 | 13 | `private static HBox line(String name, String figure, String tone, boolean total)` |  |
-| 390 | 27 | **type** `static final class MoveBar extends javafx.scene.layout.Pane` | A step's bar from the middle of its track: to the right for a rise, to the left for a fall, its length its share of the largest step's. |
-| 394 | 8 | `MoveBar()` _(in SectorPanel.MoveBar)_ |  |
-| 403 | 6 | `void set(double share, String colour)` _(in SectorPanel.MoveBar)_ |  |
-| 410 | 6 | `protected void layoutChildren()` _(in SectorPanel.MoveBar)_ |  |
+| 390 | 29 | **type** `static final class MoveBar extends javafx.scene.layout.Pane` | A step's bar from the middle of its track: to the right for a rise, to the left for a fall, its length its share of the largest step's. |
+| 394 | 10 | `MoveBar()` _(in SectorPanel.MoveBar)_ |  |
+| 405 | 6 | `void set(double share, String colour)` _(in SectorPanel.MoveBar)_ |  |
+| 412 | 6 | `protected void layoutChildren()` _(in SectorPanel.MoveBar)_ |  |
 

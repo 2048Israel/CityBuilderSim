@@ -4,7 +4,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 
 **How to use it.** Open this file first. Every source file is one row here; open `docs/map/NAME.md` for the one you need and it lists that file's banner sections and every method with its line number, so you can read the forty lines that matter instead of the file. `docs/dials.md` has every constant, `docs/month-order.md` the order the month runs in, `docs/harnesses.md` what every check asserts.
 
-**The tree:** 708 files, 758,742 lines, 33,808 methods, 7,613 constants. `GameVersion.VERSION` is "0.9.241", `SAVE_FORMAT` 67.
+**The tree:** 708 files, 758,744 lines, 33,808 methods, 7,613 constants. `GameVersion.VERSION` is "0.9.241", `SAVE_FORMAT` 67.
 
 ## model (295 files)
 
@@ -408,7 +408,7 @@ Generated 2026-12-01 by `ham.citybuildersim.tools.CodeMap` - do not edit; regene
 | [ReplayMoveProbe.java](ReplayMoveProbe.md) | 1,162 | 39 | What a replay's camera moves show unpainted, measured: it opens the real window full screen on a recorded city in replay mode, runs the seven moves... | 1 |
 | [ResearchScreen.java](ResearchScreen.md) | 1,197 | 73 | Policy › Research (R5, slice B1; R3b, slice B): the sixth Policy area, drawn in Policy's own style - three pages: the Overview (who is at research ... | 5 |
 | [SchoolingProbe.java](SchoolingProbe.md) | 59 | 2 | Reads the qualification page's actual drawing inputs without starting a JavaFX window. | 1 |
-| [SectorPanel.java](SectorPanel.md) | 417 | 27 | The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list a row a business, and a business's five pages under its five figures. | 3 |
+| [SectorPanel.java](SectorPanel.md) | 419 | 27 | The Sectors tab drawn in the panel beside the map (UX10, mockup 2): the list a row a business, and a business's five pages under its five figures. | 3 |
 | [SectorScreen.java](SectorScreen.md) | 7,740 | 316 | The sector economy: every business in the city as a card, and each one's five pages - what goes in and what comes out, the income statement with la... | 15 |
 | [ServicesScreen.java](ServicesScreen.md) | 3,639 | 145 | The services tab: the four systems the city runs for its people - health, education, utilities and safety - each opening on an Overview whose one p... | 11 |
 | [SignFont.java](SignFont.md) | 71 | 4 | Which signs for the city's money the interface's own faces can draw. | 2 |

@@ -90,12 +90,16 @@ On the PC, `./batch-check.sh --here` with the fourteen harnesses that read the c
 FB13Check, GdpCheck, HistoryCheck, MoneyWordsCheck, FormatsCheck, StepsCheck, BondPremiumCheck, NewUnitCheck, CurrencyCheck
 all green; KeptCheck one red of mine and no other (HT1-H's rows green on that tree), section 54's "a door was found on a
 Sectors page": the wide Operations page's only door was the one to Investors. The pointer goes on the panel form's Build door
-now; the section green run alone, the harness whole on the final code in the line below. `--fast` clean, Stale 0 firm (CLAUDE.md's
+now, and the harness whole is green after it. `--fast` clean, Stale 0 firm (CLAUDE.md's
 count of interface files 67 to 71). The pick is ALL (AllChecks.java); the review line names UserInterface.java.
 
 **On bundle B**: a business's page in the panel lights its works by UX5's hook (the legend beside the panel); MapHooksCheck 7
 asked for "On the map" over a business's wide page, so it takes Sectors' narrow form away for that and now presses Wide and
-Esc in the panel too. NewGameCheck 19 found one new field, `UserInterface.benchNarrow`, a bench's alone: named. @@M3@@
+Esc in the panel too. NewGameCheck 19 found one new field, `UserInterface.benchNarrow`, a bench's alone: named. The eight that read
+the merge's code - UiSteadyCheck, FrameCheck, BooksPanelCheck, MapHooksCheck, NewGameCheck, ReplayCheck, OpeningPoliciesCheck,
+KeptCheck - green but one: UiSteadyCheck 1, 051, "15 moved", a pixel, green the run before. It is mine: the equity bridge's
+bar is a `Pane`, whose preferred width is where its last layout put its parts, so the row shared its room out otherwise at
+the next. It has a width of its own now; UiSteadyCheck twice green after it, BooksPanelCheck with it.
 
 KeptCheck draws both tabs in the panel (`booksInThePanel`): the list with its fold closed and opened, a business's five pages
 in both views, Freight's divisions, Government's four pages with its folds, months stepped, wide and back, each redraw equal
