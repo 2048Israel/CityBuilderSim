@@ -460,6 +460,54 @@ Full nonbank logs, commands and requested names are copied to
 `target/SFP1-evidence/merged-0246/nonbank/`. The current bank verdict,
 repaired rent proof and final-source fast check remain pending.
 
+The latest-main trace matrix is complete: main `47a920150` versus merged
+model `178dd2e13`, all eight CSVs byte-for-byte equal at both zero and
+1,200 months, all 32 archived files verified. The whole-byte manifest is
+also unchanged from the preceding measured model. Both 1,200-month native
+harness/batch verdicts are zero (main 624 seconds, branch 796); both zero
+calls retain the same three deliberately shortened-run assertions. Same
+JERUSALEM Oracle JDK 21.0.4+8, same pinned asset hashes, all observed starts
+67.1236-82.7207% committed. Evidence and report are copied under
+`target/SFP1-evidence/trace-0246/`. All helper-owned jobs ended normally.
+No ensemble is owed, as the resume and unchanged trace require.
+
+### Native rent-dust cause on 0.9.246, repaired and green
+
+★ Change only the dedicated native fixture's input stock and cohort mass:
+one C08 family apartment stack, eight C07 studio stacks, migration 451.5,
+and the same two fixed native billings from m19 to m21. Both housing kinds
+still stand, and every opening/file/continuation/audit law is unchanged.
+Nearby migrations with the old stock split did not cause dust; the helper
+stopped those bounded probes and caused it with actual typed takes. This
+does not search for a later played month, invent an aggregate, turn off the
+typed market, change a reader, or relax a tolerance/equality.
+
+The actual addition order is the cause: family additions sum to
+410.88768708134466, then studio 46.684260805422210 is added, then family
+324.68638645744960 crosses the 512 binary boundary, with a final family
+116.69526286574089. The total and family accumulators round independently.
+At m21 total is 898.95359720995750 (`408c17a0f792f298`), studio
+46.684260805422210 (`40475795dbaa9c8c`), family 852.26933640453510
+(`408aa22799d848ce`), while total minus studio is 852.26933640453520
+(`408aa22799d848cf`): one ulp above the actual saved family weight.
+At m22/m23 all five live/load aggregate comparisons and both native money
+audits pass, including the second m23 subtraction dust. Founding, both
+opening readers, exact JSON/extras and old-format laws all pass.
+
+Full final `./batch-check.sh SaveFileCheck`: exit 0, native one passed,
+zero failed, 246 seconds after a 105-second compile. It routed to the
+laptop at 76% committed while HO1's dry run held the box; Stale zero firm
+findings (219 soft). Source SHA256
+`9475f9c5192f449c12f80f20603edd99d58129c3babcae774783697743425431`,
+git blob `6576be53207fadf534f9b517fcf510c7244fc6c9`. Parent diff review
+kept the exact +5/-3 input/comment patch, with no assertion changed, and
+adopted that tested source. The helper restored generated docs and every
+owned process ended. Probe/strict/full logs, commands, bits, patch and
+report are copied under `target/SFP1-evidence/rent-0246/`. No model or
+shared fixture method changes, so the completed native group and latest
+trace proof remain applicable. The separate bank group and final fast
+check are the remaining verification steps.
+
 ### Predecessor checkpoint (historical)
 
 Successor recovery of the completed jobs: the predecessor's other-picks

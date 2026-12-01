@@ -5389,9 +5389,11 @@ public class SaveFileCheck {
         rentBits("FRW1 founding: ", foundingBack, founding);
         Game live = quietlyGet(() -> ParkingCheck.city("savefile-rent-weights"));
         assertTrue("FRW1 fixture: family apartments and studios stand together",
-                quietlyGet(() -> ParkingCheck.build(live, "C08", 3, true)
-                        && ParkingCheck.build(live, "C07", 4, true)));
-        live.getCohorts().migrate(450);
+                quietlyGet(() -> ParkingCheck.build(live, "C08", 1, true)
+                        && ParkingCheck.build(live, "C07", 8, true)));
+        // Fixed fractional cohort mass and this stock split cause rounding carry
+        // in the native family additions before and after the studio billing.
+        live.getCohorts().migrate(451.5);
         FamilyModel families = live.getFamilies();
         // The probe village ends at m19; these two native billings cause the m21 carry.
         quietly(() -> live.simulateMonths(2));
