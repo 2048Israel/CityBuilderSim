@@ -1121,6 +1121,76 @@ public final class PanelBench {
         return g.isLandPaidFromVault() ? Money.usd(g.landVaultGapUsd(one)) : Money.money(g.landCashGap(one));
     }
 
+    /** The best N as the model says it (D2): its count, how many are listed, the total in the toggle's money, the other money and the button's words. */
+    public String[] best() throws Exception {
+        return frame.read(() -> {
+            LandScreen.Next n = frame.ui.landScreen.next();
+            return new String[] { String.valueOf(n.n()), String.valueOf(n.listed()), n.total(), n.other(), n.button().main() };
+        });
+    }
+
+    /** The figures the worth cards say, from the model (D2): the margin's chip and its two bars, the ground's share of a House and a Bakery, and the ore card's lines while the city owns any ore or oil. */
+    public List<String> worthWords() throws Exception {
+        return frame.read(() -> {
+            LandScreen s = frame.ui.landScreen;
+            List<String> out = new ArrayList<>();
+            LandScreen.Margin m = s.margin();
+            out.addAll(List.of(m.chip(), m.world().figure(), m.investors().figure(), m.lastMonth()));
+            for (LandScreen.OnTop t : s.onTop()) out.addAll(List.of(t.share(), t.words()));
+            if (!s.oreEmpty()) {
+                LandScreen.Ore o = s.ore();
+                out.addAll(List.of(o.deposits(), o.tonnes(), o.mines(), o.oil()));
+            }
+            return out;
+        });
+    }
+
+    /** The strip's figures the figures row does not hold, label and value each (LandScreen.strip(): who waits, what the world asks, what investors pay). */
+    public List<String> stripWords() throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            LandScreen.Cell[] cells = frame.ui.landScreen.strip();
+            for (int i = 1; i < cells.length; i++) out.addAll(List.of(cells[i].label(), cells[i].value()));
+            return out;
+        });
+    }
+
+    /** The ground's words for the best N now, as groundFigures() has them: the free now and its room, and what the best N leaves and its room (the last two empty with none listed). */
+    public String[] groundWords() throws Exception { return frame.read(() -> frame.ui.landScreen.groundFigures(frame.ui.landScreen.next())); }
+
+    /** The size of the first visible button of the sheet that says this, width and height, or null. */
+    public double[] buttonSize(String says) throws Exception {
+        return frame.read(() -> {
+            double[][] at = {null};
+            FrameBench.walk(frame.ui.frame.sheet, n -> {
+                if (at[0] == null && n instanceof javafx.scene.control.Button b && says.equals(b.getText()) && PagePictures.shown(n)) {
+                    at[0] = new double[] { b.getLayoutBounds().getWidth(), b.getLayoutBounds().getHeight() };
+                }
+            });
+            return at[0];
+        });
+    }
+
+    /** Whether the Ore card has nothing to say (no ore, no oil owned): the panel gives it one line. */
+    public boolean oreEmpty() throws Exception { return frame.read(() -> frame.ui.landScreen.oreEmpty()); }
+
+    /** The funding page for the best `n` opened (the office itself where the city can pay them); the plots' ids. */
+    public List<Integer> funding(int n) throws Exception {
+        List<Integer> ids = frame.read(() -> frame.ui.game.nextLandParcels(n));
+        frame.act(() -> { frame.ui.frame.showGround(); frame.ui.landScreen.showLandFunding(ids); });
+        return ids;
+    }
+
+    /** What the funding page says for these plots, from the model: the gap in money and the loans' names. */
+    public List<String> fundingFacts(List<Integer> ids) throws Exception {
+        return frame.read(() -> {
+            List<String> out = new ArrayList<>();
+            out.add(frame.ui.landScreen.funding(ids).gapMoney());
+            for (LandScreen.Offer o : frame.ui.landScreen.offers(ids)) out.add(o.name());
+            return out;
+        });
+    }
+
     /** The side chips' words, by side, and the sectors that wait for ground by name: what the office says of them. */
     public List<String> sideLabels() throws Exception {
         return frame.read(() -> {

@@ -111,6 +111,9 @@ public final class PagePictures {
             out.add(new Page("construction-" + slug(t), () -> { ui.pressRail("build"); ui.constructionScreen.showTab(t); }));
         }
         out.add(new Page("land", () -> ui.pressRail("land")));
+        // The funding page for the best five (the office itself where the city can pay them) and the page for when the city fell short (UX9).
+        out.add(new Page("land-funding", () -> { ui.pressRail("land"); ui.landScreen.showLandFunding(g.nextLandParcels(5)); }));
+        out.add(new Page("land-short", () -> { ui.pressRail("land"); ui.landScreen.showFellShort("bond", 2, 5); }));
         out.add(new Page("people", () -> ui.pressRail("population")));
         out.add(new Page("people-household", () -> { ui.pressRail("population"); ui.peopleScreen.showHouseholdMenu(); }));
         for (String[] sp : KeptBench.servicesPages()) {

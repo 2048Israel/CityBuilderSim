@@ -1547,8 +1547,15 @@ public final class Pieces {
      */
     public static SegmentBar segmentBar(List<Segment> parts, double scale, List<Tick> ticks,
                                         double width, double band) {
+        return segmentBar(parts, scale, ticks, width, band, Palette.SIZE_CAPTION);
+    }
+
+    /** ...with its segments' numbers and its ticks' names in a size of the caller's (UX9: no type under 10 px on the land office's bar). */
+    public static SegmentBar segmentBar(List<Segment> parts, double scale, List<Tick> ticks,
+                                        double width, double band, int caption) {
         // Kept: a bar on a kept page is told its figures by set(); anywhere else this is a new bar, as it was.
         SegmentBar bar = Kept.of(SegmentBar.class, SegmentBar::new);
+        bar.caption = caption;
         bar.set(parts, scale, ticks, width, band);
         return bar;
     }
@@ -1564,6 +1571,8 @@ public final class Pieces {
         private List<Tick> ticks = List.of();
         private double scale, band;
         private boolean told;
+        /** The size of the numbers on its segments and the names under its ticks: a caption, or what captions() sets before the first set(). */
+        private int caption = Palette.SIZE_CAPTION;
         private final Region track = new Region();
         private final List<Region> drawn = new java.util.ArrayList<>(), stripes = new java.util.ArrayList<>();
         private final List<Label> labels = new java.util.ArrayList<>(), names = new java.util.ArrayList<>();
@@ -1626,7 +1635,7 @@ public final class Pieces {
                     Kept.give(stripe.mouseTransparentProperty(), true);
                     Label label = new Label();
                     Kept.give(label.mouseTransparentProperty(), true);
-                    label.setStyle(Palette.figure(Palette.SIZE_CAPTION, Palette.TEXT_HEAD));
+                    label.setStyle(Palette.figure(caption, Palette.TEXT_HEAD));
                     drawn.add(r);
                     stripes.add(stripe);
                     labels.add(label);
@@ -1638,7 +1647,7 @@ public final class Pieces {
                 for (int i = 0; i < newTicks.size(); i++) {
                     Region m = new Region();
                     Label name = new Label();
-                    name.setStyle(Palette.words(Palette.SIZE_CAPTION, Palette.TEXT_MUTED));
+                    name.setStyle(Palette.words(caption, Palette.TEXT_MUTED));
                     marks.add(m);
                     names.add(name);
                     markTips.add(null);

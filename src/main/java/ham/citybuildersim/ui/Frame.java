@@ -66,7 +66,8 @@ final class Frame {
 
     /** The screens whose page has a narrow form for the panel: the alerts' page (UX3), Sectors and Government (UX10), People, Services, Infrastructure and the Land office (UX9); every other page opens wide and unchanged since UX2, and each page row adds its screens. */
     static final Set<String> NARROW = Set.of(AlertsScreen.SCREEN, "showSectorMenu", "showGovernmentMenu",
-            "showPopulationInfoMenu", "showHouseholdMenu", "showServicesStatsMenu", "showInfrastructureMenu", "showLandMenu");
+            "showPopulationInfoMenu", "showHouseholdMenu", "showServicesStatsMenu", "showInfrastructureMenu", "showLandMenu", "showLandFunding",
+            "showLandFellShort");
 
     private final UserInterface ui;
 

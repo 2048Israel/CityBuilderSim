@@ -345,13 +345,23 @@ public class FrameCheck {
         b.key(KeyCode.ESCAPE);
         check("Esc on a wide page with no narrow form folds it onto the map (" + b.screen() + ")", FrameBench.ground().equals(b.screen()));
         b.narrow(government, true);
+        // The land office has a narrow form since UX9 (D1): Esc from the map's tools returns to the panel with the map on the ground; the
+        // hero's is driven with the narrow form taken away, and given back.
+        String land = "showLandMenu";
         b.open("land-map", null, null);
         check("fixture: Expand lays the land office's map head on the ground, no page over it", b.landTools() && "ground".equals(b.mode()) && b.escapeTakes());
         b.key(KeyCode.ESCAPE);
+        check("with the office narrow, Esc from the map's tools returns to the office in the panel, the map on the ground (" + b.screen() + ", " + b.mode() + ")",
+                "showLandMenu".equals(b.screen()) && "panel".equals(b.mode()) && b.grounded() && b.canvasOnGround() != null && !b.canvasInHero() && !b.landTools());
+        b.narrow(land, false);
+        b.open("land-map", null, null);
+        check("fixture: with the office's narrow form taken away, Expand lays the map head on the ground", b.landTools() && "ground".equals(b.mode()) && b.escapeTakes());
+        b.key(KeyCode.ESCAPE);
         check("Esc takes the map head back to the office, whose hero has the canvas (" + b.screen() + ")",
                 "showLandMenu".equals(b.screen()) && !b.grounded() && b.canvasInHero());
+        b.narrow(land, true);
         b.rail("population");
-        check("...and the next page puts the canvas back on the ground", b.grounded() && b.canvasOnGround() != null && "wide".equals(b.mode()));
+        check("...and the next page puts the canvas back on the ground", b.grounded() && b.canvasOnGround() != null && ("wide".equals(b.mode()) || "panel".equals(b.mode())));
         b.rail("population");
         b.key(KeyCode.ESCAPE);
         check("on the map Esc opens the game menu (" + b.screen() + ")", "showMainMenu".equals(b.screen()));

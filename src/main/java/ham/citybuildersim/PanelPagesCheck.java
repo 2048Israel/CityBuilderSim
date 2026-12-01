@@ -1800,6 +1800,53 @@ public class PanelPagesCheck {
         }
         held("land");
 
+        // D2: THE BEST OFFERS - the heading, the stepper's real buttons moving N and the total by the model's own next(), and the button with next's words.
+        String[] best = b.best();
+        int count = Integer.parseInt(best[0]), listedN = Integer.parseInt(best[1]);
+        List<String> listing = b.words();
+        check("land: THE BEST OFFERS is a heading, the count (" + count + "), the total (" + best[2] + ") and the other money (" + best[3] + ") are the model's",
+                listing.contains("THE BEST OFFERS") && listing.contains(String.valueOf(count)) && listing.contains(best[2]) && listing.contains(best[3]), listing.toString());
+        check("...and the button says " + best[4], listing.contains(best[4]), listing.toString());
+        double[] plus = b.buttonSize("+"), minus = b.buttonSize("−");
+        check("land: the stepper's buttons are bordered buttons 26 px or more each way", plus != null && minus != null && plus[0] >= 26 && plus[1] >= 26 && minus[0] >= 26 && minus[1] >= 26,
+                plus == null || minus == null ? "no + or −" : plus[0] + "x" + plus[1] + " " + minus[0] + "x" + minus[1]);
+        if (count < listedN) {
+            b.chip("+");
+            String[] up = b.best();
+            check("land: + moves the best N to " + (count + 1) + " and the page says the model's total " + up[2] + " and button " + up[4],
+                    Integer.parseInt(up[0]) == count + 1 && b.words().contains(up[2]) && b.words().contains(up[4]) && b.words().contains(String.valueOf(count + 1)), java.util.Arrays.toString(up));
+            b.chip("−");
+            String[] down = b.best();
+            check("land: − brings it back to " + count + " and the total to " + best[2], Integer.parseInt(down[0]) == count && b.words().contains(best[2]), java.util.Arrays.toString(down));
+        }
+        // The ground at the panel's width: its words, the model's; the strip's three figures with the ones the figures row has not.
+        String[] ground = b.groundWords();
+        List<String> said = b.words();
+        check("land: the ground says " + ground[0] + " and " + ground[1] + (ground[2].isEmpty() ? "" : ", then " + ground[2] + " and " + ground[3]),
+                said.contains(ground[0]) && (ground[1].isEmpty() || said.contains(ground[1])) && (ground[2].isEmpty() || said.contains(ground[2]) && said.contains(ground[3])), said.toString());
+        List<String> strip = b.stripWords();
+        check("land: the strip's other figures are a second row: " + strip, said.containsAll(strip), said.toString());
+        // What the ground is worth: every figure the model gives for the cards; a card with nothing in it one line.
+        List<String> worth = b.worthWords();
+        check("land: the worth cards' figures are on the page: " + worth, said.containsAll(worth), worth.stream().filter(w -> !said.contains(w)).toList().toString());
+        boolean noOre = b.oreEmpty(), nobodyWaits = b.waiting().isEmpty();
+        check("land: " + (noOre ? "no ore is owned: one line, \"Ore and oil: none owned\"" : "ore is owned: the Ore card, with its heading"),
+                noOre ? said.contains("Ore and oil: none owned") && !said.contains("oil: none owned") : said.contains("Ore and oil") && !said.contains("Ore and oil: none owned"), said.toString());
+        check("land: " + (nobodyWaits ? "nobody waits: one line, \"Waiting on ground: every sector has room to build\"" : "sectors wait: the Waiting card, with its heading"),
+                nobodyWaits ? said.contains("Waiting on ground: every sector has room to build") : said.contains("Waiting on ground") && !said.contains("Waiting on ground: every sector has room to build"), said.toString());
+        check("land: Margin and On top of the build are cards of the page", said.contains("Margin") && said.contains("On top of the build") && said.contains("WHAT THE GROUND IS WORTH"), said.toString());
+        // The shares in words of every row add to 100%.
+        StringBuilder off = new StringBuilder();
+        for (String w : said) {
+            if (!w.matches("<?\\d+% (dry|fresh|sea)( · <?\\d+% (dry|fresh|sea))*")) continue;
+            int sum = 0;
+            boolean tiny = w.contains("<1%");
+            for (String part : w.split(" · ")) if (!part.startsWith("<")) sum += Integer.parseInt(part.substring(0, part.indexOf('%')));
+            if (!tiny && sum != 100) off.append(w).append("; ");
+        }
+        check("land: the shares in words of a row add to 100%", off.length() == 0, off.toString());
+        held("land (the best offers, the ground, what it is worth)");
+
         // A click on an offer on the map picks it in the panel; the city's own ground picks none.
         int[] target = null;
         for (int s = 0; s < CityLand.SIDES && target == null; s++) {
@@ -1840,6 +1887,24 @@ public class PanelPagesCheck {
             check("land: from the vault the figure is the vault's, in dollars (" + vault + "), and the figures row says VAULT", g.isLandPaidFromVault()
                     && b.words().contains(vault) && b.figureWords().contains("VAULT") && !b.figureWords().contains("TREASURY"), b.words().toString());
             b.frame.change(() -> g.setLandPaidFromVault(false));
+        }
+
+        // D2: the funding page in the panel (Fund it ›, "Buy the best N on credit") - the map stays on the ground, the gap and every loan's name are on it, nothing is cut.
+        List<Integer> five = b.funding(5);
+        check("fixture: the best five need funding", g.landNeedsFunding(five), String.valueOf(g.getCash()));
+        if (g.landNeedsFunding(five)) {
+            List<String> facts = b.fundingFacts(five), fw = b.words();
+            check("land funding: the page is drawn in the panel, the map on the ground", "showLandFunding".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+                    && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.screen() + " " + b.frame.mode());
+            check("land funding: it says the gap, " + facts.get(0), fw.contains("short by " + facts.get(0)) && fw.contains("short " + facts.get(0)), fw.toString());
+            StringBuilder missing = new StringBuilder();
+            for (String name : facts.subList(1, facts.size())) if (!fw.contains(name)) missing.append(name).append("; ");
+            check("land funding: every offer's name is on it (" + (facts.size() - 1) + "): " + facts.subList(1, facts.size()), facts.size() > 1 && missing.length() == 0, missing + fw.toString());
+            check("land funding: no title head in the panel (the path line has the way back) and Cancel", !fw.contains("Funding") || b.frame.pathWords().contains("Funding"), fw.toString());
+            held("land funding");
+            b.chip("Cancel");
+            check("land funding: Cancel goes back to the office in the panel, the map on the ground", "showLandMenu".equals(b.frame.screen()) && "panel".equals(b.frame.mode())
+                    && b.frame.grounded() && !b.frame.canvasInHero(), b.frame.screen() + " " + b.frame.mode());
         }
 
         // Wide is today's page: the hero map in it; Esc folds it back.
